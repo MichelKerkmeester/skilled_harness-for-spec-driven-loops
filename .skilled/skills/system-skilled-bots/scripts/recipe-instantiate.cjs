@@ -295,6 +295,13 @@ function checkRecipes(options = {}) {
       const target = join(checkout, 'bots', filled.value.botId, DEFINITION_FILE);
       mkdirSync(dirname(target), { recursive: true });
       writeFileSync(target, filled.value.text);
+      // A recipe that binds a spec folder names one the operator already has, and the
+      // checker refuses a folder that holds no spec.md, so the gate makes the sample's.
+      const specFolder = loaded.value.samples.spec_folder;
+      if (typeof specFolder === 'string' && !specFolder.startsWith('/') && !specFolder.split('/').includes('..')) {
+        mkdirSync(join(checkout, specFolder), { recursive: true });
+        writeFileSync(join(checkout, specFolder, 'spec.md'), '# Sample spec folder for the recipe gate\n');
+      }
 
       const result = spawnSync(process.execPath, [CHECKER, checkout], { env: process.env, encoding: 'utf8' });
       if (result.status === 0) {

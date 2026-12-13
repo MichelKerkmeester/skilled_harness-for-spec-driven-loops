@@ -761,14 +761,49 @@ function compatibilityByInventoryId(entries, inventoryIds, platform) {
   return byInventoryId;
 }
 
+// A hub may hand its command bridges to its own metadata instead of keeping hand
+// rows. Each name must be a real hub, because a standalone skill is already
+// generated and a skill with no metadata has nothing to generate from.
+function metadataBridgedHubs(value, metadata) {
+  if (value === undefined) return new Set();
+  const hubs = stringArray(value, 'scoring-compatibility.json metadataBridgedHubs');
+  const hubRecords = new Map();
+  for (const record of metadata) {
+    if (!hubRecords.has(record.skillId)) hubRecords.set(record.skillId, record);
+  }
+  for (const hub of hubs) {
+    const record = hubRecords.get(hub);
+    if (!record || record.standalone) {
+      throw new Error(
+        `[command-bridges] metadataBridgedHubs names ${hub}, which is not a hub with command metadata`,
+      );
+    }
+  }
+  return new Set(hubs);
+}
+
+// A hand row would win over the metadata and silently undo the hub's choice, so
+// a metadata-bridged hub keeps none. Its doctor route is a separate source.
+function assertNoBridgedHandRows(entries, rows, bridgedHubs) {
+  const owners = new Map(entries.map((entry) => [entry.id, entry.skillId]));
+  for (const { inventoryId } of rows) {
+    const owner = owners.get(inventoryId);
+    if (!inventoryId.startsWith(DOCTOR_PREFIX) && bridgedHubs.has(owner)) {
+      throw new Error(
+        `[command-bridges] ${inventoryId} has a hand row, but ${owner} bridges its commands from metadata`,
+      );
+    }
+  }
+}
+
 // A standalone skill has no hub registry, so the only record of what its
-// commands reach is its own metadata. The match is by command rather than by id
-// because one command can enter the inventory under a row that carries its own
-// historical id.
-function standaloneCommandRecords(entries, metadata) {
+// commands reach is its own metadata; a metadata-bridged hub chose the same.
+// The match is by command rather than by id because one command can enter the
+// inventory under a row that carries its own historical id.
+function standaloneCommandRecords(entries, metadata, bridgedHubs = new Set()) {
   const byCommand = new Map();
   for (const record of metadata) {
-    if (record.standalone) byCommand.set(record.command, record);
+    if (record.standalone || bridgedHubs.has(record.skillId)) byCommand.set(record.command, record);
   }
   return entries
     .filter((entry) => byCommand.has(entry.command))
@@ -794,11 +829,12 @@ function commandNamespace(command) {
   return command.slice(1, command.indexOf(':'));
 }
 
-// A standalone skill's commands are active by construction: the metadata already
-// names the phrases a person types, so a hand row would be a second copy left to
-// drift. A hand row still wins where one exists, because a curated row can carry
-// phrases the metadata cannot know. Orders start past the highest hand-written
-// one so a later hand row never has to renumber a generated one.
+// A standalone skill's commands, and a metadata-bridged hub's, are active by
+// construction: the metadata already names the phrases a person types, so a hand
+// row would be a second copy left to drift. A hand row still wins where one
+// exists for a standalone skill, because a curated row can carry phrases the
+// metadata cannot know. Orders start past the highest hand-written one so a
+// later hand row never has to renumber a generated one.
 function activateStandaloneCommands(byInventoryId, records, platform) {
   let nextOrder = 0;
   for (const row of byInventoryId.values()) {
@@ -813,15 +849,21 @@ function activateStandaloneCommands(byInventoryId, records, platform) {
 
 function standaloneRuntimeRow(entry, record, order, platform) {
   if (platform === 'typescript') {
+    // A hub's command reaches no scorer row through its typed slash string
+    // otherwise, because the hub's own row would answer it first, so a
+    // metadata-bridged hub's row carries the command as its first phrase.
+    const signals = record.standalone
+      ? [...record.ownedSignals]
+      : [entry.command, ...record.ownedSignals];
     return {
       inventoryId: entry.id,
       order,
       id: entry.id,
       name: entry.id,
       description: record.description,
-      keywords: [...record.ownedSignals],
+      keywords: [...signals],
       domains: [commandNamespace(entry.command), 'command'],
-      intentSignals: [...record.ownedSignals],
+      intentSignals: [...signals],
       // The class decides this for every command, not only a doctor route.
       ...(isReadOnlyRoute(record) ? { readOnly: true } : {}),
     };
@@ -848,7 +890,9 @@ function runtimeCompatibility(entries, metadata) {
     'typescript',
   );
   const python = compatibilityByInventoryId(compatibility.python, inventoryIds, 'python');
-  const standalone = standaloneCommandRecords(entries, metadata);
+  const bridgedHubs = metadataBridgedHubs(compatibility.metadataBridgedHubs, metadata);
+  assertNoBridgedHandRows(entries, [...typescript.values(), ...python.values()], bridgedHubs);
+  const standalone = standaloneCommandRecords(entries, metadata, bridgedHubs);
   assertPlainChatSignals(standalone);
   activateStandaloneCommands(typescript, standalone, 'typescript');
   activateStandaloneCommands(python, standalone, 'python');
@@ -1320,6 +1364,8 @@ if (require.main === module) main();
 
 module.exports = {
   metadataEntries,
+  metadataBridgedHubs,
+  assertNoBridgedHandRows,
   commandTreeNames,
   modeCommandRecords,
   validateRiskKeys,

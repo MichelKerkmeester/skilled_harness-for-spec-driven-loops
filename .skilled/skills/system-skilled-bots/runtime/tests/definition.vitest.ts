@@ -238,6 +238,15 @@ describe('runtime-undeclared', () => {
     expect(validatePosture(parsed.value, config)).toMatchObject({ ok: false, reason: 'runtime-undeclared' });
   });
 
+  it('runtime-undeclared: comes before the executor flag check, which needs a declared kind to compare', () => {
+    const parsed = parseDefinition(['---', 'id: b', 'trigger: {kind: manual}', '---', 'Run /deep:review with --executor=cli-codex.', ''].join('\n'));
+    if (!parsed.ok) throw new Error(parsed.reason);
+    expect(validatePosture(parsed.value, config)).toMatchObject({ ok: false, reason: 'runtime-undeclared' });
+    const declared = parseDefinition(['---', 'id: b', 'trigger: {kind: manual}', 'runtime: {kind: cli-claude-code}', '---', 'Run /deep:review with --executor=cli-codex.', ''].join('\n'));
+    if (!declared.ok) throw new Error(declared.reason);
+    expect(validatePosture(declared.value, config)).toMatchObject({ ok: false, reason: 'executor-runtime-mismatch' });
+  });
+
   it('runtime-undeclared: leaves a declared native kind refused as executor-kind-native', () => {
     const parsed = parseDefinition(bot('runtime: {kind: native}'));
     if (!parsed.ok) throw new Error(parsed.reason);

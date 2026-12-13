@@ -44,6 +44,22 @@ const READ_ONLY_GATE_SURFACES = new Set(['permission-mode', 'tool-allowlist', 'p
 /** Runtime keys the runner forwards to the executor config: every key the parser allows past `kind`, so the two never drift. */
 const FORWARDED_RUNTIME_KEYS = RUNTIME_KEYS.filter((key) => key !== 'kind');
 
+// A body that hands a deep-loop command an executor names the kind the workflow
+// then treats as itself. A kind that differs from the bot's own would start that
+// other CLI from inside the run, on whatever login the host holds for it.
+const DEEP_LOOP_COMMAND = /\.skilled\/commands\/deep\/|\/deep:(?:review|research|loop)\b/;
+const EXECUTOR_FLAG = /--executor=([a-z][a-z0-9-]*)/g;
+
+/**
+ * The executor kinds a body passes to a deep-loop command that differ from the
+ * bot's own kind. A body that names no deep-loop command returns none.
+ */
+export function mismatchedExecutorFlags(body: string, kind: string): string[] {
+  if (!DEEP_LOOP_COMMAND.test(body)) return [];
+  const named = [...body.matchAll(EXECUTOR_FLAG)].map((match) => match[1] as string);
+  return [...new Set(named.filter((flag) => flag !== kind))];
+}
+
 // ───────────────────────────────────────────────────────────────────
 // 2. MATRIX
 // ───────────────────────────────────────────────────────────────────
@@ -78,10 +94,11 @@ export function kindsHonoring(sandbox: SandboxMode): ExecutorKind[] {
  * @param access - The install record's full-access grant, false for a bot
  *   installed without it or not installed at all.
  * @returns The honored posture and executor config, or a refusal such as
- *   `isolation-undeclared`, `runtime-undeclared`, `executor-kind-native` or `posture-unhonorable`.
+ *   `isolation-undeclared`, `runtime-undeclared`, `executor-kind-native`,
+ *   `executor-runtime-mismatch` or `posture-unhonorable`.
  */
 export function validatePosture(
-  definition: Pick<BotDefinition, 'posture' | 'runtime' | 'budget' | 'runtimeUndeclared'>,
+  definition: Pick<BotDefinition, 'posture' | 'runtime' | 'budget' | 'runtimeUndeclared'> & { readonly body?: string },
   config: Pick<RepoConfig, 'defaultIsolation' | 'allowedExecutorKinds'>,
   access: { fullAccess: boolean } = { fullAccess: false },
 ): Result<PostureVerdict> {
@@ -101,6 +118,14 @@ export function validatePosture(
   }
   if (config.allowedExecutorKinds !== null && !config.allowedExecutorKinds.includes(kind)) {
     return { ok: false, reason: 'executor-kind-not-allowed', detail: kind };
+  }
+  const mismatched = mismatchedExecutorFlags(definition.body ?? '', kind);
+  if (mismatched.length > 0) {
+    return {
+      ok: false,
+      reason: 'executor-runtime-mismatch',
+      detail: `the body passes --executor=${mismatched.join(', --executor=')} to a deep-loop command, but runtime.kind is ${kind}`,
+    };
   }
 
   const declared = definition.posture.sandbox;

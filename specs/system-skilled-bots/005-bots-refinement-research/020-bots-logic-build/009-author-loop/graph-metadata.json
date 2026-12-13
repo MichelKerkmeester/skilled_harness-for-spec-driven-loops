@@ -201,7 +201,7 @@
     ],
     "causal_summary": "`bot-check.cjs` prints `usage: node bot-check.cjs <checkout-root> [--strict]` and accepts nothing else",
     "created_at": "2026-12-12T19:15:56Z",
-    "last_save_at": "2026-12-13T05:37:30.333Z",
+    "last_save_at": "2026-12-13T05:58:23.181Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -212,13 +212,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:c285f89d5647c7bcc6f5f563b43496e4b2a294d58059587f57c76d55d3b79578",
+    "source_fingerprint": "sha256:51c627deab52df0e19e5150974cd1b6579c40098939840e8a65f524b709298d7",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "249976c94b0199e61cd2e0585c93a97b32c6f94ea98930ac461fc6ccececebaa",
       "plan.md": "09487c434dbe67ad545ca13bcb94854fb4340f5d560d145734f477f11468a4a1",
       "tasks.md": "016389ecde2aa8d6eedaa22dce430f039c729edf6e5f8734880e8f2190495ef0",
-      "implementation-summary.md": "75776d9d6cd7991f3cc8c5c9f6489e483b48662ca87bdeae3c16f98136256480"
+      "implementation-summary.md": "abe4586fbad53d5afd372d2ecea92a26d3e74a1ff31ef7d9ceeb12cf1fb81f97"
     },
     "last_active_at": null
   }

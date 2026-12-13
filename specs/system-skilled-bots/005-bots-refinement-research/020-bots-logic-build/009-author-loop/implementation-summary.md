@@ -140,4 +140,16 @@ Built in worktree `722-r020-009`, fast-forwarded to `14e1815945d`. The baseline 
 | R-08 | A seeded fast-check property (2000 runs) checks the runtime parse equals the first collected refusal over generated valid and broken definitions |
 | R-09 | Every path in the kept-file and `bot-exists` advice is single-quoted for a POSIX shell, an embedded quote escaped. A test fills into a checkout whose path holds a space and a single quote, pastes the advice into `/bin/sh` and checks the rerun reaches the kept file |
 
+
+### Merge with the advisor routing and recipes phase
+
+Merged the integration branch at `018b7a49cbb`, which adds the `executor-runtime-mismatch` posture refusal, its hard invariant, fixture and docs, and the `scheduled-deep-review` recipe. Both refusals stay. Posture order is deliberate: isolation, then an unknown kind, then `runtime-undeclared` or `executor-kind-native`, then a kind the repository does not allow, then `executor-runtime-mismatch`, then the sandbox. An omitted runtime block is named first, because the executor flag check needs a declared kind to compare against. The mismatch refusal reaches the checker through the same posture call, so it prints in a collecting run and under `--bot`. A test pins both. Three recipe tests from that phase filled into a bare temp folder and expected exit 0. They now fill into a checkout with an identity and the sample spec folder, as the gate does, because instantiation checks what it wrote.
+
+| Check after the merge | Result |
+|-------|--------|
+| The 17 affected files plus `capability-report.vitest.ts` | 18 files, 606 passed, 0 failed |
+| `npm run typecheck` | exit 0 |
+| `recipe-instantiate.cjs --check` | 7 recipes PASS, exit 0 |
+| Doctor route checks | route-validate OK (32 routes); route test 23, helper-contract 20, helper-match 31, phrase-reach 3, catalog mirror 14 passed, 0 failed. phrase-reach first failed on a stale advisor build left by the merge, and passed after `npm run build` in the advisor runtime, which writes only ignored files |
+
 <!-- /ANCHOR:limitations -->

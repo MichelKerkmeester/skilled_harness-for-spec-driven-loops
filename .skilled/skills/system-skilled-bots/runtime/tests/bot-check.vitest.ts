@@ -51,6 +51,7 @@ const DEFECTS: Record<string, string> = {
   'reserved-id': 'reserved-id',
   'executor-kind-native': 'executor-kind-native',
   'runtime-undeclared': 'runtime-undeclared',
+  'executor-runtime-mismatch': 'executor-runtime-mismatch',
   'posture-unhonorable': 'posture-unhonorable',
   'apps-unknown-server': 'apps-unknown-server',
   'routine-trigger-conflict': 'definition.routine-trigger-conflict',
@@ -362,6 +363,17 @@ describe('the author loop', () => {
     const triage = run(repo, '--bot', 'triage');
     expect(triage.status).toBe(0);
     expect(triage.lines).toContainEqual(expect.stringMatching(/^PASS: workflow: bots\/review-chain\.workflow\.yaml parses/));
+  });
+
+  it('scope: reports the executor flag mismatch of the named bot and not of another', () => {
+    const repo = copyFixture('executor-runtime-mismatch');
+    cpSync(join(FIXTURES, 'clean', 'bots', 'nightly-digest'), join(repo, 'bots', 'other-digest'), { recursive: true });
+    const other = join(repo, 'bots', 'other-digest', 'BOT.md');
+    writeFileSync(other, readFileSync(other, 'utf8').replace('id: nightly-digest', 'id: other-digest'));
+    const mismatched = runJson(repo, '--bot', 'nightly-digest');
+    expect(mismatched.status).toBe(1);
+    expect(mismatched.document.findings.filter((finding) => finding.status === 'FAIL').map((finding) => finding.id)).toEqual(['executor-runtime-mismatch']);
+    expect(runJson(repo, '--bot', 'other-digest').status).toBe(0);
   });
 
   it('json: prints a usage refusal as one document too', () => {
