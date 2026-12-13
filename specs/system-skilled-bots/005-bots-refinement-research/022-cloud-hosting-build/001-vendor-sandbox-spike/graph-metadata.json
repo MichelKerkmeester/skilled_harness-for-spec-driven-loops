@@ -198,7 +198,7 @@
     ],
     "causal_summary": "The cloud hosting research ranks handing PR-producing bots to the vendors' cloud sandboxes (`claude --cloud`, a Claude Code cloud scheduled task fired through its API trigger, and `codex cloud exec`) as the cheap isolation path, but its open question 5 is still open: can a bots run start one, get a session or task id, and learn when the work finished? Bots has no code that calls any of these surfaces, so phase 008 cannot be designed against a known contract",
     "created_at": "2026-12-12T19:16:05Z",
-    "last_save_at": "2026-12-12T22:28:30.314Z",
+    "last_save_at": "2026-12-13T05:57:36.154Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -208,13 +208,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:afaeeb031714c15c1faae2f175d2548712a50e1d23030bfde9dea9ead859740d",
+    "source_fingerprint": "sha256:f8c6133f8fb9eec975639c5ec49dc4c8180fb63b5cc6a47c8596734a18bb3510",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "fd7f44fab2705e28c55b4ca99ab40b2a8eab2eec57f86f5532bfd234c1111c73",
-      "plan.md": "898cf41467330e85d03b9c75be9cda8778eef440cc2bffcaa78146e09ed82f9f",
-      "tasks.md": "9a55aac0ff744d502ff4b7c3723d6d6958e9782015f8d494b10f6d535519cd2b",
-      "implementation-summary.md": "6c150c8392d6e3a6a1418f36bb81b91e6276d3c532975ddab3ab14d689cd48c5"
+      "spec.md": "ca8b558060e54a893a031243b7700e4217e07a769a32ec9527e91e7a08c4b7dd",
+      "plan.md": "7af9fd2800fd5c0e9ccc15f27c21b711d38e8a8e89f51f340df4f8584e6fabb1",
+      "tasks.md": "cdfd703f102b1a634a7ee93b73d1a649a66ea2f5d1dd823f14109b511de38f75",
+      "implementation-summary.md": "ff47d9fd53cddb2f4636270a7af2ce5fc3577c1215314c151b7c86662dd96bdb"
     },
     "last_active_at": null
   }

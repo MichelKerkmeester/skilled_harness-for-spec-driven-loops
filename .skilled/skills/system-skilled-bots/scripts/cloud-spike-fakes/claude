@@ -8,17 +8,29 @@
 # `<session_id>.txt` there, standing in for the Stop hook a real cloud session
 # runs when its turn ends.
 #
+# Like a strict option parser, it reads a separate value that starts with `-`
+# as a flag, not as the task, so only `--cloud=<task>` carries such a task.
+#
 # Test switches: FAKE_CLOUD_FAIL=1 exits 1 with an error line on stderr, as a
 # disabled organization policy does. FAKE_CLOUD_NO_REPLY=1 starts a session
-# that never finishes.
+# that never finishes. FAKE_CLOUD_BAD_ID=1 exits 0 but prints a session id
+# with characters no real id has. FAKE_PROBE_FILE=<path> writes the task it
+# received and whether the trigger token reached it.
 set -eu
 
 cloud=""
 format="text"
 while [ "$#" -gt 0 ]; do
   case "$1" in
+    --cloud=*)
+      cloud="${1#--cloud=}"
+      shift
+      ;;
     --cloud)
       [ "$#" -ge 2 ] || { echo "Error: --cloud needs a task or a session id" >&2; exit 1; }
+      case "$2" in
+        -*) echo "Error: --cloud needs a task or a session id, got the flag $2" >&2; exit 1 ;;
+      esac
       cloud="$2"
       shift 2
       ;;
@@ -38,6 +50,13 @@ if [ -n "${FAKE_CLOUD_FAIL:-}" ]; then
   exit 1
 fi
 [ -n "$cloud" ] || { echo "Error: this fake answers only --cloud calls" >&2; exit 1; }
+if [ -n "${FAKE_PROBE_FILE:-}" ]; then
+  printf 'task=%s\ntoken=%s\n' "$cloud" "${BOTS_SPIKE_ROUTINE_TOKEN:+present}" > "$FAKE_PROBE_FILE"
+fi
+if [ -n "${FAKE_CLOUD_BAD_ID:-}" ]; then
+  printf '{"ok":true,"session_id":"../session 01FAKE","url":"https://claude.ai/code/session_01FAKEBADID"}\n'
+  exit 0
+fi
 
 case "$cloud" in
   session_*|cse_*)

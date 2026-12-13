@@ -5,9 +5,14 @@
 # exiting 1 for every state except READY.
 #
 # The first status call for a task answers PENDING and the next answers
-# FAKE_CODEX_FINAL (READY by default, or ERROR or APPLIED). The poll count per
-# task lives in FAKE_CODEX_STATE_DIR; without it, status answers the final
-# state at once.
+# FAKE_CODEX_FINAL (READY by default, or ERROR or APPLIED; any other value
+# prints an unreadable label). The poll count per task lives in
+# FAKE_CODEX_STATE_DIR; without it, status answers the final state at once.
+#
+# Like the real parser, exec reads an argument that starts with `-` as a flag
+# unless it follows `--`. FAKE_CODEX_BAD_URL=1 makes exec exit 0 with a URL
+# line that does not parse. FAKE_PROBE_FILE=<path> records the task exec got
+# and whether the trigger token reached it.
 set -eu
 
 task_id="task_e_fakecloudspike0001"
@@ -19,6 +24,7 @@ case "${1:-}" in
   exec)
     shift
     env_id=""
+    query=""
     while [ "$#" -gt 0 ]; do
       case "$1" in
         --env)
@@ -26,7 +32,17 @@ case "${1:-}" in
           env_id="$2"
           shift 2
           ;;
+        --)
+          shift
+          query="$*"
+          break
+          ;;
+        -*)
+          echo "error: unexpected argument '$1' found" >&2
+          exit 2
+          ;;
         *)
+          query="$1"
           shift
           ;;
       esac
@@ -35,13 +51,23 @@ case "${1:-}" in
       echo "error: the following required arguments were not provided: --env <ENV_ID>" >&2
       exit 2
     fi
+    if [ -n "${FAKE_PROBE_FILE:-}" ]; then
+      printf 'task=%s\ntoken=%s\n' "$query" "${BOTS_SPIKE_ROUTINE_TOKEN:+present}" > "$FAKE_PROBE_FILE"
+    fi
+    if [ -n "${FAKE_CODEX_BAD_URL:-}" ]; then
+      printf 'https://[fake-not-a-host/codex/tasks/%s\n' "$task_id"
+      exit 0
+    fi
     printf 'https://chatgpt.com/codex/tasks/%s\n' "$task_id"
     ;;
   status)
-    [ "$#" -ge 2 ] || { echo "error: the following required arguments were not provided: <TASK_ID>" >&2; exit 2; }
+    shift
+    [ "${1:-}" = "--" ] && shift
+    [ "$#" -ge 1 ] || { echo "error: the following required arguments were not provided: <TASK_ID>" >&2; exit 2; }
+    status_id="$1"
     state="${FAKE_CODEX_FINAL:-READY}"
     if [ -n "${FAKE_CODEX_STATE_DIR:-}" ]; then
-      count_file="$FAKE_CODEX_STATE_DIR/$2.polls"
+      count_file="$FAKE_CODEX_STATE_DIR/$status_id.polls"
       count=0
       if [ -f "$count_file" ]; then
         count=$(cat "$count_file")

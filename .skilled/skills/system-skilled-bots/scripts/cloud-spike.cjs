@@ -11,33 +11,43 @@
 // a known contract instead of a guess.
 //
 // Three surfaces:
-//   claude   `claude --cloud <task> --output-format json` starts a cloud session.
-//   codex    `codex cloud exec --env <id> <task>` prints the task URL, and
+//   claude   `claude --cloud=<task> --output-format json` starts a cloud session.
+//   codex    `codex cloud exec --env <id> -- <task>` prints the task URL, and
 //            `codex cloud status <id>` prints `[PENDING|READY|APPLIED|ERROR] ...`.
 //   routine  POST to a Claude Code scheduled task's /fire endpoint, which
 //            returns the new session id and URL.
 //
-// The Claude CLI has no status call for a cloud session. The one completion
-// signal its docs publish is a Stop hook that writes `<session_id>.txt` when a
-// turn ends, so claude and routine runs finish when that file appears in
-// BOTS_SPIKE_REPLY_DIR. Without that folder the harness reports the session as
-// started and unfinished rather than inventing a signal.
+// The task text is bound to its flag (`--cloud=`) or follows `--`, so a task
+// that starts with `-` is never read as a vendor flag.
+//
+// The Claude CLI has no status call for a cloud session. The completion signal
+// its docs describe, documented for self-hosted runners, is a Stop hook that
+// writes `<session_id>.txt` when a turn ends, so claude and routine runs finish
+// when that file appears in BOTS_SPIKE_REPLY_DIR. Without that folder the
+// harness reports the session as started and unfinished rather than inventing
+// a signal.
 //
 // A real vendor call spends the operator's plan usage. Without `--live` the
 // harness refuses any vendor binary outside the fakes folder and any trigger
-// URL that is not loopback, so a test or a stray run can never spend it. The
-// trigger token comes from the environment only and is scrubbed from every
-// line the harness prints.
+// URL whose host is not a loopback address, and it never follows a redirect,
+// so a test or a stray run can never spend it. With `--live` it refuses a fake
+// first on PATH, so a fake answer can never pass as a live one. The trigger
+// token comes from the environment only, is never handed to a vendor CLI, and
+// is scrubbed, raw and encoded, from every line the harness prints.
 //
 // Usage:
 //   node cloud-spike.cjs --vendor claude|codex|routine --task <text>
 //     [--codex-env <id>] [--poll-seconds <n>] [--max-seconds <n>] [--live]
 //
 // Exit 0 done, 1 the vendor reported the task failed, 2 refused or bad usage,
-// 3 the vendor surface is unavailable, 4 not finished (timeout or no signal).
+// 3 unavailable (no vendor task exists), 4 not finished (timeout or no signal),
+// 5 started-unknown: the vendor accepted the task but a later step failed, so
+// the result carries whatever id, URL or raw text came back for finding and
+// stopping it.
 
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
+const net = require('node:net');
 const path = require('node:path');
 const { parseArgs } = require('node:util');
 
@@ -47,7 +57,7 @@ const { parseArgs } = require('node:util');
 
 const FAKES_DIR = path.join(__dirname, 'cloud-spike-fakes');
 const VENDORS = ['claude', 'codex', 'routine'];
-const EXIT_BY_STATE = { done: 0, failed: 1, unavailable: 3, timeout: 4, started: 4 };
+const EXIT_BY_STATE = { done: 0, failed: 1, unavailable: 3, timeout: 4, started: 4, 'started-unknown': 5 };
 const EXIT_REFUSED = 2;
 const DEFAULT_POLL_SECONDS = 30;
 const DEFAULT_MAX_SECONDS = 1800;
@@ -55,7 +65,7 @@ const CALL_TIMEOUT_MS = 60_000;
 const OUTPUT_CAP_BYTES = 64 * 1024;
 const ROUTINE_BETA = 'experimental-cc-routine-2026-04-01';
 const ANTHROPIC_VERSION = '2023-06-01';
-const LOOPBACK_HOSTS = new Set(['127.0.0.1', '::1', '[::1]', 'localhost']);
+const TOKEN_ENV = 'BOTS_SPIKE_ROUTINE_TOKEN';
 // Session and task ids become file names and argv entries, so only plain id characters pass.
 const SAFE_ID = /^[A-Za-z0-9_-]{1,200}$/;
 const CODEX_STATUS = /^\[(PENDING|READY|APPLIED|ERROR)\]/;
@@ -122,12 +132,40 @@ function findBinary(name, envPath) {
   return null;
 }
 
-/** Refuses a real vendor binary unless the operator passed --live. */
+function isFake(binary) {
+  return path.dirname(binary) === fs.realpathSync(FAKES_DIR);
+}
+
+/**
+ * Without --live only a fake may run; with --live a fake may not, so a fake
+ * answer can never be recorded as a live one.
+ */
 function guardBinary(binary, live) {
-  if (live) return;
-  if (path.dirname(binary) !== fs.realpathSync(FAKES_DIR)) {
+  if (!live && !isFake(binary)) {
     throw new Refusal(`refused: ${binary} is not a spike fake; pass --live to call a real vendor CLI`);
   }
+  if (live && isFake(binary)) {
+    throw new Refusal(`refused: ${binary} is a spike fake; --live needs the real vendor CLI first on PATH`);
+  }
+}
+
+/**
+ * True for a loopback address only. A host name is never trusted, because
+ * /etc/hosts or a resolver decides where it points; the URL parser has already
+ * normalized IPv4 shorthand such as `127.1` to dotted form.
+ */
+function isLoopbackHost(hostname) {
+  const host = hostname.replace(/^\[|\]$/g, '');
+  if (net.isIPv4(host)) return host.split('.')[0] === '127';
+  if (net.isIPv6(host)) return host === '::1';
+  return false;
+}
+
+/** The environment a vendor CLI gets: the caller's, minus the trigger token it never needs. */
+function vendorEnv(env) {
+  const copy = { ...env };
+  delete copy[TOKEN_ENV];
+  return copy;
 }
 
 /** Runs one CLI call with no stdin and a bounded wait. Never rejects. */
@@ -136,7 +174,7 @@ function runCommand(file, args, env) {
     const out = { code: null, stdout: '', stderr: '', error: null };
     let child;
     try {
-      child = spawn(file, args, { env, stdio: ['ignore', 'pipe', 'pipe'] });
+      child = spawn(file, args, { env: vendorEnv(env), stdio: ['ignore', 'pipe', 'pipe'] });
     } catch (error) {
       resolve({ ...out, error: error.message });
       return;
@@ -206,8 +244,18 @@ async function awaitReply(base, options, env) {
   return { ...base, ...outcome, completion: 'reply-file' };
 }
 
+/** No vendor task exists: the call failed or was turned down before anything started. */
 function unavailable(base, reason) {
   return { ...base, state: 'unavailable', reason };
+}
+
+/**
+ * The vendor accepted the task, but the harness could not read it back or
+ * follow it. Whatever id, URL and raw text came back stay in the result, so a
+ * caller can find the task and stop it instead of treating it as never started.
+ */
+function startedUnknown(base, reason, raw) {
+  return { ...base, state: 'started-unknown', reason, ...(raw !== undefined ? { raw } : {}) };
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -233,38 +281,57 @@ function parseClaudeStart(stdout) {
   return { id: id ? id[1] : null, url: url ? url[1] : null };
 }
 
+/** The resolved binary and whether it is a spike fake, kept in the result so a fake run can never read as a live one. */
+function binaryBase(vendor, binary) {
+  return { vendor, id: null, url: null, binary, fake: binary ? isFake(binary) : false };
+}
+
+/** The task id at the end of a Codex task URL, or null when the URL does not parse. */
+function codexTaskId(url) {
+  try {
+    return new URL(url).pathname.split('/').filter(Boolean).pop() || null;
+  } catch {
+    return null;
+  }
+}
+
 async function runClaude(options, env) {
-  const base = { vendor: 'claude', id: null, url: null };
   const binary = findBinary('claude', env.PATH);
+  const base = binaryBase('claude', binary);
   if (!binary) return unavailable(base, 'claude was not found on PATH');
   guardBinary(binary, options.live);
 
-  const call = await runCommand(binary, ['--cloud', options.task, '--output-format', 'json'], env);
+  const call = await runCommand(binary, [`--cloud=${options.task}`, '--output-format', 'json'], env);
   if (call.error || call.code !== 0) return unavailable(base, callFailure('claude --cloud', call));
   const started = parseClaudeStart(call.stdout);
   if (started.error) return unavailable(base, `claude --cloud answered ok: false: ${started.error}`);
-  if (!started.id || !SAFE_ID.test(started.id)) return unavailable(base, `claude --cloud printed no usable session id: ${firstLine(call.stdout) || 'no output'}`);
+  if (!started.id || !SAFE_ID.test(started.id)) {
+    return startedUnknown({ ...base, url: started.url }, 'claude --cloud exited 0 but printed no usable session id', call.stdout.replace(ANSI, '').trim());
+  }
   return awaitReply({ ...base, id: started.id, url: started.url }, options, env);
 }
 
 async function runCodex(options, env) {
-  const base = { vendor: 'codex', id: null, url: null };
   const binary = findBinary('codex', env.PATH);
+  const base = binaryBase('codex', binary);
   if (!binary) return unavailable(base, 'codex was not found on PATH');
   guardBinary(binary, options.live);
 
-  const call = await runCommand(binary, ['cloud', 'exec', '--env', options.codexEnv, options.task], env);
+  const call = await runCommand(binary, ['cloud', 'exec', '--env', options.codexEnv, '--', options.task], env);
   if (call.error || call.code !== 0) return unavailable(base, callFailure('codex cloud exec', call));
-  const url = call.stdout.replace(ANSI, '').split('\n').map((line) => line.trim()).filter((line) => /^https?:\/\//.test(line)).pop();
-  const id = url ? new URL(url).pathname.split('/').filter(Boolean).pop() : null;
-  if (!id || !SAFE_ID.test(id)) return unavailable(base, `codex cloud exec printed no task URL: ${firstLine(call.stdout) || 'no output'}`);
+  const printed = call.stdout.replace(ANSI, '').trim();
+  const url = printed.split('\n').map((line) => line.trim()).filter((line) => /^https?:\/\//.test(line)).pop() || null;
+  const id = url ? codexTaskId(url) : null;
+  if (!id || !SAFE_ID.test(id)) {
+    return startedUnknown({ ...base, url }, 'codex cloud exec exited 0 but printed no usable task URL', printed);
+  }
 
   // Status exits 1 for every state except READY, so the exit code alone says nothing; the label line decides.
   const outcome = await pollUntil(async () => {
-    const status = await runCommand(binary, ['cloud', 'status', id], env);
+    const status = await runCommand(binary, ['cloud', 'status', '--', id], env);
     const raw = status.stdout.replace(ANSI, '').trim();
     const label = firstLine(raw).match(CODEX_STATUS);
-    if (status.error || !label) return { state: 'unavailable', raw, reason: callFailure('codex cloud status', status) };
+    if (status.error || !label) return { state: 'started-unknown', raw, reason: callFailure('codex cloud status', status) };
     if (label[1] === 'PENDING') return { state: 'pending', raw };
     return { state: label[1] === 'ERROR' ? 'failed' : 'done', raw };
   }, options.pollMs, options.maxMs);
@@ -272,9 +339,9 @@ async function runCodex(options, env) {
 }
 
 async function runRoutine(options, env) {
-  const base = { vendor: 'routine', id: null, url: null };
+  const base = { vendor: 'routine', id: null, url: null, binary: null, fake: false };
   const target = env.BOTS_SPIKE_ROUTINE_URL;
-  const token = env.BOTS_SPIKE_ROUTINE_TOKEN;
+  const token = env[TOKEN_ENV];
   if (!target || !token) return unavailable(base, 'set BOTS_SPIKE_ROUTINE_URL and BOTS_SPIKE_ROUTINE_TOKEN to the scheduled task\'s API trigger');
   let parsed;
   try {
@@ -283,8 +350,8 @@ async function runRoutine(options, env) {
     return unavailable(base, 'BOTS_SPIKE_ROUTINE_URL is not a URL');
   }
   if (!['http:', 'https:'].includes(parsed.protocol)) return unavailable(base, 'BOTS_SPIKE_ROUTINE_URL must be http or https');
-  if (!options.live && !LOOPBACK_HOSTS.has(parsed.hostname)) {
-    throw new Refusal(`refused: ${parsed.hostname} is not loopback; pass --live to fire a real scheduled task`);
+  if (!options.live && !isLoopbackHost(parsed.hostname)) {
+    throw new Refusal(`refused: ${parsed.hostname} is not a loopback address; pass --live to fire a real scheduled task`);
   }
 
   let response;
@@ -300,21 +367,30 @@ async function runRoutine(options, env) {
       },
       body: JSON.stringify({ text: options.task }),
       signal: AbortSignal.timeout(CALL_TIMEOUT_MS),
+      // A redirect would carry the POST past the loopback check to a host nobody vetted.
+      redirect: 'manual',
     });
     body = (await response.text()).slice(0, OUTPUT_CAP_BYTES);
   } catch (error) {
     return unavailable(base, `the trigger did not answer: ${error.message}`);
   }
+  if (response.status >= 300 && response.status < 400) {
+    throw new Refusal(`refused: the trigger answered HTTP ${response.status} to ${response.headers.get('location') || 'no location'}; redirects are never followed`);
+  }
   if (!response.ok) return unavailable(base, `the trigger answered HTTP ${response.status}: ${firstLine(body) || 'no body'}`);
+  // A 2xx means the fire was accepted, so from here a missing id is an unknown session, not an absent one.
   let fired;
   try {
     fired = JSON.parse(body);
   } catch {
-    return unavailable(base, `the trigger answered non-JSON: ${firstLine(body)}`);
+    return startedUnknown(base, 'the trigger answered 2xx with a body that is not JSON', body.trim());
   }
-  const id = fired.claude_code_session_id;
-  if (typeof id !== 'string' || !SAFE_ID.test(id)) return unavailable(base, 'the trigger answer has no usable claude_code_session_id');
-  return awaitReply({ ...base, id, url: fired.claude_code_session_url ?? null }, options, env);
+  const id = fired && typeof fired === 'object' ? fired.claude_code_session_id : undefined;
+  const url = fired && typeof fired === 'object' && typeof fired.claude_code_session_url === 'string' ? fired.claude_code_session_url : null;
+  if (typeof id !== 'string' || !SAFE_ID.test(id)) {
+    return startedUnknown({ ...base, url }, 'the trigger answered 2xx without a usable claude_code_session_id', body.trim());
+  }
+  return awaitReply({ ...base, id, url }, options, env);
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -337,22 +413,43 @@ async function main(argv, env) {
       finished: outcome.state === 'done' || outcome.state === 'failed',
       polls: outcome.polls ?? 0,
       completion: outcome.completion ?? null,
+      binary: outcome.binary ?? null,
+      fake: outcome.fake ?? false,
+      live: options.live,
       ...(outcome.raw !== undefined ? { raw: outcome.raw } : {}),
       ...(outcome.reason ? { reason: outcome.reason } : {}),
     };
-    return { code: EXIT_BY_STATE[result.state], stdout: `${JSON.stringify(result)}\n`, stderr: '' };
+    return { code: EXIT_BY_STATE[result.state], stdout: `${JSON.stringify(scrubFields(result, env))}\n`, stderr: '' };
   } catch (error) {
     if (error instanceof Refusal) return { code: EXIT_REFUSED, stdout: '', stderr: `cloud-spike: ${error.message}\n` };
     const vendor = options ? options.vendor : null;
     const result = { vendor, id: null, url: null, state: 'unavailable', finished: false, polls: 0, completion: null, reason: `internal error: ${error.message}` };
-    return { code: EXIT_BY_STATE.unavailable, stdout: `${JSON.stringify(result)}\n`, stderr: '' };
+    return { code: EXIT_BY_STATE.unavailable, stdout: `${JSON.stringify(scrubFields(result, env))}\n`, stderr: '' };
   }
 }
 
-/** Replaces every copy of the trigger token, so no printed line can carry it. */
+/**
+ * The trigger token as a server or a serializer might print it: raw, JSON
+ * string-escaped, URL-encoded and base64. Longest first, so a shorter form
+ * never splits a longer one before it is replaced.
+ */
+function tokenForms(token) {
+  const forms = [token, JSON.stringify(token).slice(1, -1), encodeURIComponent(token), Buffer.from(token, 'utf8').toString('base64')];
+  return [...new Set(forms)].filter(Boolean).sort((a, b) => b.length - a.length);
+}
+
+/** Replaces every form of the trigger token, so no printed line can carry it. */
 function scrub(text, env) {
-  const token = env.BOTS_SPIKE_ROUTINE_TOKEN;
-  return token ? text.split(token).join('[redacted]') : text;
+  const token = env[TOKEN_ENV];
+  if (!token) return text;
+  let out = text;
+  for (const form of tokenForms(token)) out = out.split(form).join('[redacted]');
+  return out;
+}
+
+/** Scrubs each string field before serializing, since JSON escaping would hide a token from a scrub of the finished line. */
+function scrubFields(result, env) {
+  return Object.fromEntries(Object.entries(result).map(([key, value]) => [key, typeof value === 'string' ? scrub(value, env) : value]));
 }
 
 if (require.main === module) {

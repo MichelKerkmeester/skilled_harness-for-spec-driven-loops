@@ -10,7 +10,7 @@
 // `--live`, and must never print the trigger token.
 
 import { spawn } from 'node:child_process';
-import { chmodSync, existsSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { delimiter, join, resolve } from 'node:path';
@@ -58,15 +58,25 @@ function result(run: Run): Record<string, unknown> {
 }
 
 /** A loopback stand-in for the /fire endpoint, which answers with the documented session fields. */
-async function fakeTrigger(handler: (request: IncomingMessage, body: string, response: ServerResponse) => void): Promise<string> {
+async function fakeTrigger(handler: (request: IncomingMessage, body: string, response: ServerResponse) => void, host = '127.0.0.1'): Promise<number> {
   const server = createServer((request, response) => {
     let body = '';
     request.on('data', (chunk) => { body += chunk; });
     request.on('end', () => handler(request, body, response));
   });
   servers.push(server);
-  await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
-  return `http://127.0.0.1:${(server.address() as AddressInfo).port}/v1/claude_code/routines/trig_fake/fire`;
+  await new Promise<void>((done) => server.listen(0, host, done));
+  return (server.address() as AddressInfo).port;
+}
+
+function fireUrl(port: number, host = '127.0.0.1'): string {
+  return `http://${host}:${port}/v1/claude_code/routines/trig_fake/fire`;
+}
+
+/** What a fake recorded about its call: the task text it got and whether the trigger token was in its environment. */
+function probe(file: string): { task: string; token: string } {
+  const lines = Object.fromEntries(readFileSync(file, 'utf8').trim().split('\n').map((line) => line.split(/=(.*)/s).slice(0, 2)));
+  return { task: lines.task, token: lines.token };
 }
 
 describe('claude cloud sessions', () => {
@@ -77,6 +87,22 @@ describe('claude cloud sessions', () => {
     const out = result(run);
     for (const key of RESULT_KEYS) expect(out).toHaveProperty(key);
     expect(out).toMatchObject({ vendor: 'claude', id: 'session_01FAKECLOUDSPIKE0001', url: 'https://claude.ai/code/session_01FAKECLOUDSPIKE0001', state: 'done', finished: true, completion: 'reply-file' });
+    expect(out).toMatchObject({ binary: join(realpathSync(FAKES), 'claude'), fake: true, live: false });
+  });
+
+  it('hands a task that starts with a dash over as task text, and never hands over the trigger token', async () => {
+    const file = join(tempDir('spike-probe-'), 'probe');
+    const run = await harness(['--vendor', 'claude', '--task=--version', ...FAST], { PATH: fakesPath(), FAKE_PROBE_FILE: file, BOTS_SPIKE_ROUTINE_TOKEN: TOKEN });
+    expect(run.code, run.stderr).toBe(4);
+    expect(probe(file)).toEqual({ task: '--version', token: '' });
+  });
+
+  it('reports started-unknown, not unavailable, when the CLI exits 0 without a usable session id', async () => {
+    const run = await harness(['--vendor', 'claude', '--task', 'noop', ...FAST], { PATH: fakesPath(), FAKE_CLOUD_BAD_ID: '1' });
+    expect(run.code).toBe(5);
+    const out = result(run);
+    expect(out).toMatchObject({ state: 'started-unknown', finished: false, id: null, url: 'https://claude.ai/code/session_01FAKEBADID' });
+    expect(out.raw).toContain('../session 01FAKE');
   });
 
   it('reports a started, unfinished session when no completion signal is configured', async () => {
@@ -106,6 +132,29 @@ describe('codex cloud tasks', () => {
     expect(out.raw).toMatch(/^\[READY\] /);
   });
 
+  it('keeps the task id as started-unknown when status prints an unreadable label', async () => {
+    const run = await harness(['--vendor', 'codex', '--task', 'noop', '--codex-env', 'env-fake', ...FAST], { PATH: fakesPath(), FAKE_CODEX_FINAL: 'BOGUS' });
+    expect(run.code).toBe(5);
+    expect(result(run)).toMatchObject({
+      state: 'started-unknown', finished: false, polls: 1, id: 'task_e_fakecloudspike0001', url: 'https://chatgpt.com/codex/tasks/task_e_fakecloudspike0001',
+    });
+  });
+
+  it('keeps the printed URL as started-unknown when exec exits 0 with a URL that does not parse', async () => {
+    const run = await harness(['--vendor', 'codex', '--task', 'noop', '--codex-env', 'env-fake', ...FAST], { PATH: fakesPath(), FAKE_CODEX_BAD_URL: '1' });
+    expect(run.code).toBe(5);
+    expect(result(run)).toMatchObject({ state: 'started-unknown', id: null, url: 'https://[fake-not-a-host/codex/tasks/task_e_fakecloudspike0001' });
+  });
+
+  it('passes a task that starts with a dash after --, without the trigger token', async () => {
+    const file = join(tempDir('spike-probe-'), 'probe');
+    const run = await harness(['--vendor', 'codex', '--task=-x leading dash', '--codex-env', 'env-fake', ...FAST], {
+      PATH: fakesPath(), FAKE_PROBE_FILE: file, BOTS_SPIKE_ROUTINE_TOKEN: TOKEN,
+    });
+    expect(run.code, run.stderr).toBe(0);
+    expect(probe(file)).toEqual({ task: '-x leading dash', token: '' });
+  });
+
   it('maps an ERROR task to a finished, failed result', async () => {
     const run = await harness(['--vendor', 'codex', '--task', 'noop', '--codex-env', 'env-fake', ...FAST], { PATH: fakesPath(), FAKE_CODEX_FINAL: 'ERROR' });
     expect(run.code).toBe(1);
@@ -117,12 +166,12 @@ describe('scheduled task API trigger', () => {
   it('fires with the bearer and beta header and never prints the token', async () => {
     const replies = tempDir('spike-replies-');
     const seen: { auth?: string; beta?: string; body?: string } = {};
-    const url = await fakeTrigger((request, body, response) => {
+    const url = fireUrl(await fakeTrigger((request, body, response) => {
       Object.assign(seen, { auth: request.headers.authorization, beta: request.headers['anthropic-beta'], body });
       writeFileSync(join(replies, 'session_01FAKEROUTINE0001.txt'), 'done\n');
       response.writeHead(200, { 'Content-Type': 'application/json' });
       response.end(JSON.stringify({ type: 'routine_fire', claude_code_session_id: 'session_01FAKEROUTINE0001', claude_code_session_url: 'https://claude.ai/code/session_01FAKEROUTINE0001' }));
-    });
+    }));
     const run = await harness(['--vendor', 'routine', '--task', 'noop', ...FAST], {
       PATH: SYSTEM_PATH.join(delimiter), BOTS_SPIKE_ROUTINE_URL: url, BOTS_SPIKE_ROUTINE_TOKEN: TOKEN, BOTS_SPIKE_REPLY_DIR: replies,
     });
@@ -133,10 +182,10 @@ describe('scheduled task API trigger', () => {
   });
 
   it('keeps the token out of a refusal that echoes it back', async () => {
-    const url = await fakeTrigger((request, _body, response) => {
+    const url = fireUrl(await fakeTrigger((request, _body, response) => {
       response.writeHead(401, { 'Content-Type': 'text/plain' });
       response.end(`invalid token ${request.headers.authorization}`);
-    });
+    }));
     const run = await harness(['--vendor', 'routine', '--task', 'noop', ...FAST], {
       PATH: SYSTEM_PATH.join(delimiter), BOTS_SPIKE_ROUTINE_URL: url, BOTS_SPIKE_ROUTINE_TOKEN: TOKEN,
     });
@@ -145,6 +194,71 @@ describe('scheduled task API trigger', () => {
     expect(out).toMatchObject({ state: 'unavailable', finished: false });
     expect(out.reason).toContain('HTTP 401');
     expect(run.stdout + run.stderr).not.toContain(TOKEN);
+  });
+
+  it('scrubs the token in its JSON-escaped, URL-encoded and base64 forms too', async () => {
+    const odd = 'ab"cd\\ef/+spike-secret';
+    const url = fireUrl(await fakeTrigger((request, _body, response) => {
+      const auth = String(request.headers.authorization).replace(/^Bearer /, '');
+      response.writeHead(401, { 'Content-Type': 'application/json' });
+      response.end(`${JSON.stringify({ error: auth, encoded: encodeURIComponent(auth), b64: Buffer.from(auth).toString('base64') })}`);
+    }));
+    const run = await harness(['--vendor', 'routine', '--task', 'noop', ...FAST], {
+      PATH: SYSTEM_PATH.join(delimiter), BOTS_SPIKE_ROUTINE_URL: url, BOTS_SPIKE_ROUTINE_TOKEN: odd,
+    });
+    expect(run.code).toBe(3);
+    const printed = run.stdout + run.stderr;
+    expect(String(result(run).reason)).toContain('[redacted]');
+    for (const form of [odd, JSON.stringify(odd).slice(1, -1), JSON.stringify(JSON.stringify(odd)).slice(1, -1), encodeURIComponent(odd), Buffer.from(odd).toString('base64')]) {
+      expect(printed).not.toContain(form);
+    }
+  });
+
+  it('reports started-unknown when the trigger accepts the fire but returns no usable session id', async () => {
+    const url = fireUrl(await fakeTrigger((_request, _body, response) => {
+      response.writeHead(200, { 'Content-Type': 'application/json' });
+      response.end(JSON.stringify({ type: 'routine_fire', claude_code_session_url: 'https://claude.ai/code/session_01FAKENOID' }));
+    }));
+    const run = await harness(['--vendor', 'routine', '--task', 'noop', ...FAST], {
+      PATH: SYSTEM_PATH.join(delimiter), BOTS_SPIKE_ROUTINE_URL: url, BOTS_SPIKE_ROUTINE_TOKEN: TOKEN,
+    });
+    expect(run.code).toBe(5);
+    expect(result(run)).toMatchObject({ state: 'started-unknown', id: null, url: 'https://claude.ai/code/session_01FAKENOID' });
+  });
+
+  it('never follows a redirect from a loopback trigger to a host the guard refuses', async () => {
+    let reached = false;
+    const refusedPort = await fakeTrigger((_request, _body, response) => {
+      reached = true;
+      response.writeHead(200, { 'Content-Type': 'application/json' });
+      response.end(JSON.stringify({ claude_code_session_id: 'session_01FAKEREDIRECTED' }));
+    }, '::');
+    const url = fireUrl(await fakeTrigger((_request, _body, response) => {
+      response.writeHead(307, { Location: fireUrl(refusedPort, '[::ffff:127.0.0.1]') });
+      response.end();
+    }));
+    const run = await harness(['--vendor', 'routine', '--task', 'noop', ...FAST], {
+      PATH: SYSTEM_PATH.join(delimiter), BOTS_SPIKE_ROUTINE_URL: url, BOTS_SPIKE_ROUTINE_TOKEN: TOKEN,
+    });
+    expect(run.code).toBe(2);
+    expect(run.stdout).toBe('');
+    expect(run.stderr).toContain('HTTP 307');
+    expect(reached).toBe(false);
+  });
+
+  it('trusts a loopback address, not the name localhost', async () => {
+    let reached = false;
+    const port = await fakeTrigger((_request, _body, response) => {
+      reached = true;
+      response.writeHead(500);
+      response.end();
+    });
+    const run = await harness(['--vendor', 'routine', '--task', 'noop', ...FAST], {
+      PATH: SYSTEM_PATH.join(delimiter), BOTS_SPIKE_ROUTINE_URL: fireUrl(port, 'localhost'), BOTS_SPIKE_ROUTINE_TOKEN: TOKEN,
+    });
+    expect(run.code).toBe(2);
+    expect(run.stderr).toContain('not a loopback address');
+    expect(reached).toBe(false);
   });
 
   it('refuses a non-loopback trigger without --live', async () => {
@@ -169,6 +283,15 @@ describe('live switch', () => {
     expect(run.stdout).toBe('');
     expect(run.stderr.trim().split('\n')).toEqual([expect.stringContaining('pass --live')]);
     expect(existsSync(marker)).toBe(false);
+  });
+
+  it('refuses a fake first on PATH under --live, so a fake answer cannot pass as live evidence', async () => {
+    const replies = tempDir('spike-replies-');
+    const run = await harness(['--vendor', 'claude', '--task', 'noop', '--live', ...FAST], { PATH: fakesPath(), BOTS_SPIKE_REPLY_DIR: replies });
+    expect(run.code).toBe(2);
+    expect(run.stdout).toBe('');
+    expect(run.stderr).toContain('is a spike fake');
+    expect(existsSync(join(replies, 'session_01FAKECLOUDSPIKE0001.txt'))).toBe(false);
   });
 });
 
