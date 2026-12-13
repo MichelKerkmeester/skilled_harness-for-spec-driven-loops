@@ -34,12 +34,15 @@ import { actionIdFor, answerFromChat } from './channel-approval.js';
 import { CHANNEL_OFFLINE, errorCodeOf, isPreConnectCode, SEND_TIMEOUT_MS } from './channel-errors.js';
 import { mayStartFromChat, pairChat, resolveLink } from './channel-link.js';
 import { chatTarget, enqueueChannel, listQueueEntries, replyKey } from './channel-queue.js';
-import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, createChatPacer, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, writeSeenRecord } from './channel.js';
+import { ATTACHMENTS_REPLY, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, claimAttachmentNotice, createChatPacer, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, writeSeenRecord } from './channel.js';
 import { addressedBot, channelConversationId, CHAT_SOURCE, cleanMessageText, removeConversation, RESET_REPLY, resetCommand, storeChannelMessage } from './conversation.js';
+import { createListenerBackoff } from './listener-backoff.js';
+import { raiseListenerRejection } from './needs-you.js';
 import { enqueueFromCheckout } from './request-queue.js';
 import { resolveSecret } from './secrets.js';
 
 import type { SendErrorWithWait } from './channel-queue.js';
+import type { ListenerRejection } from './needs-you.js';
 import type { SecretStoreOptions } from './secrets.js';
 import type {
   ChannelAdapter,
@@ -66,7 +69,7 @@ export const TELEGRAM_POLL_TIMEOUT_S = 30;
 /** The update kinds the poll asks for. A press is listed so the provider keeps it, because a press is an event once it carries an action id. */
 export const TELEGRAM_ALLOWED_UPDATES: readonly string[] = Object.freeze(['message', 'callback_query']);
 
-/** How long the loop waits after a failed poll, so a provider outage is not a busy loop. */
+/** How long the loop waits after the first failed poll of a row, so a provider outage is not a busy loop. Each further failure doubles it up to the shared cap. */
 export const TELEGRAM_POLL_RETRY_MS = 5_000;
 
 /** How long the loop waits after a conflict, which a second listener causes and a short wait resolves. */
@@ -135,7 +138,7 @@ export interface TelegramTransportOptions {
 /** What one poll did. */
 export type PollResult =
   | { ok: true; updates: number; emitted: number }
-  | { ok: false; reason: 'poll-conflict' | 'poll-failed'; detail: string };
+  | { ok: false; reason: 'poll-conflict' | 'poll-failed' | 'poll-rejected'; detail: string };
 
 /** The Telegram adapter, with the probe and the single poll a test drives without a loop. */
 export interface TelegramTransport extends ChannelAdapter {
@@ -145,6 +148,8 @@ export interface TelegramTransport extends ChannelAdapter {
   pollOnce(): Promise<PollResult>;
   /** The offset the next getUpdates sends. */
   offset(): number;
+  /** Why the loop stopped on a rejected token, or null while it has not. */
+  rejection(): ListenerRejection | null;
 }
 
 /** The channel name every record this transport writes carries. */
@@ -193,7 +198,20 @@ interface TelegramMessage {
   date?: unknown;
   message_thread_id?: unknown;
   is_topic_message?: unknown;
+  photo?: unknown;
+  document?: unknown;
+  video?: unknown;
+  voice?: unknown;
+  audio?: unknown;
+  animation?: unknown;
+  video_note?: unknown;
+  sticker?: unknown;
+  location?: unknown;
+  contact?: unknown;
 }
+
+/** The message fields that carry an attachment, so a message holding any of them is answered once per chat. */
+const TELEGRAM_ATTACHMENT_FIELDS: readonly (keyof TelegramMessage)[] = ['photo', 'document', 'video', 'voice', 'audio', 'animation', 'video_note', 'sticker', 'location', 'contact'];
 
 /** The fields of the message a press answers, the part of a callback query this transport reads. */
 interface TelegramCallbackMessage {
@@ -325,6 +343,7 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
   let sink: ChannelSink = { push: () => {} };
   let nextOffset = 0;
   let controller: AbortController | null = null;
+  let rejected: ListenerRejection | null = null;
 
   // ─── the call ───
 
@@ -462,6 +481,23 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
       now: now(),
     });
     if (!queued.ok) log(`bots: ${CHANNEL} reply not queued: ${queued.reason}`);
+  };
+
+  /**
+   * Take one message that is not text.
+   *
+   * A linked chat is told once that attachments are not supported yet, so the
+   * message is not dropped in silence. Every other sender is dropped without a
+   * reply, the way an unlinked press is, and a redelivery is dropped here.
+   */
+  const takeAttachment = (event: InboundEvent): void => {
+    if (readSeenRecord(options.stateRoot, options.identity, CHANNEL, event.messageId) !== null) return;
+    const link = resolveLink(options.stateRoot, options.identity, CHANNEL, event.chatId, event.senderId);
+    // A damaged links file must not drop a message, so the event stays unacknowledged.
+    if (!link.ok && link.reason !== 'channel-unlinked') throw new Error(`${link.reason}: ${link.detail ?? ''}`);
+    const tell = link.ok && claimAttachmentNotice(options.stateRoot, options.identity, CHANNEL, event.chatId, now());
+    markSeen(event.messageId, null);
+    if (tell) queueReply(ATTACHMENTS_REPLY, event);
   };
 
   // ─── the inbound pipeline ───
@@ -677,10 +713,11 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
   /**
    * Take one update.
    *
-   * A typed message and a press that carries an action id are events. An
-   * edited message, a bot's own message, a sticker and a press that carries no
-   * action id are not, so each is acknowledged with a seen record and the
-   * acknowledge never runs ahead of one.
+   * A typed message and a press that carries an action id are events. A
+   * photo, a file, a voice note or a sticker is an attachment, answered once
+   * per chat. An edited message, a bot's own message and a press that carries
+   * no action id are neither, so each is acknowledged with a seen record and
+   * the acknowledge never runs ahead of one.
    */
   const handleUpdate = (update: TelegramUpdate, token: string): { emitted: boolean } => {
     const messageId = `update:${update.update_id}`;
@@ -707,6 +744,22 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
         void call('sendChatAction', token, typing).catch(() => {});
       }
       return { emitted: taken.emitted };
+    }
+
+    if (message !== undefined && TELEGRAM_ATTACHMENT_FIELDS.some((field) => message[field] !== undefined)) {
+      const chat = message.chat;
+      takeAttachment({
+        messageId,
+        chatId: String(chat?.id ?? ''),
+        threadId: message.is_topic_message === true && typeof message.message_thread_id === 'number' ? String(message.message_thread_id) : null,
+        isGroup: chat?.type !== 'private',
+        senderId: String(message.from?.id ?? chat?.id ?? ''),
+        text: '',
+        actionId: null,
+        timestampUnixMs: (typeof message.date === 'number' ? message.date : 0) * 1000,
+        raw: update,
+      });
+      return { emitted: false };
     }
 
     /**
@@ -778,6 +831,14 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
       }
 
       if (result.kind !== 'ok') {
+        // The probe's own check, so a token revoked while the loop runs is told apart from an outage the same way.
+        if (isStatus(result, 401)) {
+          return {
+            ok: false,
+            reason: 'poll-rejected',
+            detail: redactToken(`getUpdates rejected with HTTP ${result.status} at ${shownUrl('getUpdates', token)}`, token),
+          };
+        }
         if (isStatus(result, 409)) {
           return {
             ok: false,
@@ -959,13 +1020,42 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
     running = true;
     startedAt = now().toISOString();
     sink = next;
+    const backoff = createListenerBackoff(TELEGRAM_POLL_RETRY_MS);
 
     while (running) {
       const result = await pollOnce();
-      if (result.ok) continue;
-      if (result.reason === 'poll-failed') log(`bots: telegram ${result.detail}`);
+      if (result.ok) {
+        const failures = backoff.succeed();
+        if (failures > 0) log(`bots: telegram recovered after ${failures} failed polls`);
+        continue;
+      }
+
+      // A rejected token never heals on its own, so the loop ends with one notice instead of polling forever.
+      if (result.reason === 'poll-rejected') {
+        const raised = raiseListenerRejection({
+          stateRoot: options.stateRoot,
+          identity: options.identity,
+          channel: CHANNEL,
+          fix: `set a new one with bots secret set ${options.secretName}`,
+          detail: result.detail,
+          now: now(),
+        });
+        rejected = raised.ok
+          ? { itemId: raised.value.itemId, detail: result.detail }
+          : { itemId: null, detail: raised.detail === undefined ? raised.reason : `${raised.reason}: ${raised.detail}` };
+        running = false;
+        break;
+      }
+
       if (!running) break;
-      await sleep(result.reason === 'poll-conflict' ? TELEGRAM_CONFLICT_RETRY_MS : TELEGRAM_POLL_RETRY_MS);
+      // Another poller holding the token is not an outage, so a conflict keeps its own short wait and no log line.
+      if (result.reason === 'poll-conflict') {
+        await sleep(TELEGRAM_CONFLICT_RETRY_MS);
+        continue;
+      }
+      const step = backoff.fail();
+      if (step.first) log(`bots: telegram ${result.detail}`);
+      await sleep(step.waitMs);
     }
   };
 
@@ -987,5 +1077,6 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
     probe,
     pollOnce,
     offset: () => nextOffset,
+    rejection: () => rejected,
   };
 }

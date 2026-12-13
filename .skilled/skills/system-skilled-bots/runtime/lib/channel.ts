@@ -9,7 +9,7 @@
 // has no cycle.
 
 import { createHash, randomBytes } from 'node:crypto';
-import { closeSync, linkSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync, writeSync } from 'node:fs';
+import { closeSync, linkSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync, writeSync } from 'node:fs';
 import { uptime } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 
@@ -19,8 +19,23 @@ import { channelFolder, ensureChannelState, STATE_DIR_MODE, STATE_FILE_MODE, wri
 // 1. TYPES
 // ───────────────────────────────────────────────────────────────────
 
-/** The five chat transports an adapter can serve. */
-export type ChannelName = 'terminal' | 'telegram' | 'slack' | 'signal' | 'whatsapp';
+/**
+ * Every channel name, in the order the runtime reports them. This is the one
+ * list a new channel is added to: the type, the network list and every list
+ * the delivery, conversation and CLI code reads are derived from it.
+ */
+export const CHANNEL_NAMES = ['terminal', 'telegram', 'slack', 'signal', 'whatsapp'] as const;
+
+/** The chat transports an adapter can serve. */
+export type ChannelName = (typeof CHANNEL_NAMES)[number];
+
+/** A transport that reaches a chat over the network, every channel but the local terminal. */
+export type NetworkChannelName = Exclude<ChannelName, 'terminal'>;
+
+/** The network transports, in the order the runtime reports them. */
+export const NETWORK_CHANNEL_NAMES: readonly NetworkChannelName[] = Object.freeze(
+  CHANNEL_NAMES.filter((name): name is NetworkChannelName => name !== 'terminal'),
+);
 
 /** The chat a message arrived in or is sent to. */
 export interface ChannelConversation {
@@ -107,6 +122,12 @@ export interface ChannelDescriptor {
   chunkLimit: number;
   chunkUnit: 'utf8-bytes' | 'code-points';
   ackPolicy: 'after-seen-record' | 'none';
+  /**
+   * How long the provider may deliver one message again, in milliseconds, so a
+   * seen record outlives every redelivery. Null on a transport that keeps no
+   * seen records.
+   */
+  redeliveryWindowMs: number | null;
   /** The least time between two posts to one chat, in milliseconds. Zero means the provider names no figure, so nothing waits. */
   minIntervalMs: number;
   /** The same floor for a group chat, which a provider may cap lower. Equal to minIntervalMs where the provider names no group figure. */
@@ -146,9 +167,6 @@ export type CapabilityKey = keyof ChannelCapabilities;
 // ───────────────────────────────────────────────────────────────────
 // 2. CAPABILITIES
 // ───────────────────────────────────────────────────────────────────
-
-/** Every channel name, in the order the runtime reports them. */
-export const CHANNEL_NAMES: readonly ChannelName[] = ['terminal', 'telegram', 'slack', 'signal', 'whatsapp'];
 
 /** Every capability key, in the order a matrix row lists them. */
 export const CAPABILITY_KEYS: readonly CapabilityKey[] = ['sendText', 'receiveText', 'buttons', 'numberedReply', 'groupKnown', 'edit', 'react', 'file'];
@@ -207,17 +225,32 @@ export const CAPABILITY_MATRIX: Readonly<Record<ChannelName, ChannelCapabilities
   }),
 });
 
-/** The fixed facts of each transport, so a sender never guesses a chunk limit. */
+const HOUR_MS = 3_600_000;
+
+/**
+ * The redelivery window of a provider that documents none, so its seen records
+ * are kept a week until a source settles the real window.
+ */
+const UNDOCUMENTED_REDELIVERY_MS = 7 * 24 * HOUR_MS;
+
+/**
+ * The fixed facts of each transport, so a sender never guesses a chunk limit.
+ * Telegram keeps an update for at most 24 hours and Meta retries a webhook over
+ * 36 hours, the two windows the providers document.
+ */
 export const CHANNEL_DESCRIPTORS: Readonly<Record<ChannelName, ChannelDescriptor>> = Object.freeze({
-  terminal: Object.freeze({ name: 'terminal', chunkLimit: 4096, chunkUnit: 'code-points', ackPolicy: 'none', minIntervalMs: 0, groupMinIntervalMs: 0 }),
+  terminal: Object.freeze({ name: 'terminal', chunkLimit: 4096, chunkUnit: 'code-points', ackPolicy: 'none', redeliveryWindowMs: null, minIntervalMs: 0, groupMinIntervalMs: 0 }),
   // Telegram asks for at most one message a second in a chat and 20 a minute in a group.
-  telegram: Object.freeze({ name: 'telegram', chunkLimit: 4096, chunkUnit: 'utf8-bytes', ackPolicy: 'after-seen-record', minIntervalMs: 1000, groupMinIntervalMs: 3000 }),
+  telegram: Object.freeze({ name: 'telegram', chunkLimit: 4096, chunkUnit: 'utf8-bytes', ackPolicy: 'after-seen-record', redeliveryWindowMs: 24 * HOUR_MS, minIntervalMs: 1000, groupMinIntervalMs: 3000 }),
   // Slack allows about one message a second per channel, a DM or a channel alike.
-  slack: Object.freeze({ name: 'slack', chunkLimit: 3900, chunkUnit: 'code-points', ackPolicy: 'after-seen-record', minIntervalMs: 1000, groupMinIntervalMs: 1000 }),
+  slack: Object.freeze({ name: 'slack', chunkLimit: 3900, chunkUnit: 'code-points', ackPolicy: 'after-seen-record', redeliveryWindowMs: UNDOCUMENTED_REDELIVERY_MS, minIntervalMs: 1000, groupMinIntervalMs: 1000 }),
   // Signal and WhatsApp publish no per-chat figure, so they declare none until a source gives one.
-  signal: Object.freeze({ name: 'signal', chunkLimit: 2000, chunkUnit: 'code-points', ackPolicy: 'none', minIntervalMs: 0, groupMinIntervalMs: 0 }),
-  whatsapp: Object.freeze({ name: 'whatsapp', chunkLimit: 4096, chunkUnit: 'code-points', ackPolicy: 'after-seen-record', minIntervalMs: 0, groupMinIntervalMs: 0 }),
+  signal: Object.freeze({ name: 'signal', chunkLimit: 2000, chunkUnit: 'code-points', ackPolicy: 'none', redeliveryWindowMs: UNDOCUMENTED_REDELIVERY_MS, minIntervalMs: 0, groupMinIntervalMs: 0 }),
+  whatsapp: Object.freeze({ name: 'whatsapp', chunkLimit: 4096, chunkUnit: 'code-points', ackPolicy: 'after-seen-record', redeliveryWindowMs: 36 * HOUR_MS, minIntervalMs: 0, groupMinIntervalMs: 0 }),
 });
+
+/** The margin a seen record is kept past its channel's redelivery window, so a late redelivery near the edge is still recognised. */
+export const SEEN_MARGIN_MS = 2 * HOUR_MS;
 
 /** Spaces the posts one transport makes to each chat, so no chat receives messages faster than its provider allows. */
 export interface ChatPacer {
@@ -315,10 +348,10 @@ export function checkDeclared(
 // ───────────────────────────────────────────────────────────────────
 
 /** The channels a config entry can name. The terminal transport needs no entry. */
-export const CONFIGURED_CHANNELS = ['telegram', 'slack', 'signal', 'whatsapp'] as const;
+export const CONFIGURED_CHANNELS: readonly NetworkChannelName[] = NETWORK_CHANNEL_NAMES;
 
 /** One transport a config entry can name. */
-export type ConfiguredChannel = (typeof CONFIGURED_CHANNELS)[number];
+export type ConfiguredChannel = NetworkChannelName;
 
 /** One channel's entry: the secret's name and whether the channel is on. */
 export interface ChannelConfigEntry {
@@ -671,6 +704,69 @@ export function writeSeenRecord(
   }
 }
 
+/**
+ * Claim the one attachment notice a chat gets.
+ *
+ * The marker is created exclusively, so two listeners or a redelivery never
+ * tell one chat twice. The chat id is hashed, so no provider id reaches a path.
+ *
+ * @returns True when this call claimed the notice, false when the chat was already told.
+ */
+export function claimAttachmentNotice(stateRoot: string, identity: string, channel: ChannelName, chatId: string, now: Date = new Date()): boolean {
+  ensureChannelState(stateRoot, identity);
+  const file = join(channelFolder(stateRoot, identity), 'attachment-notices', channel, `${createHash('sha256').update(chatId).digest('hex')}.json`);
+  mkdirSync(dirname(file), { recursive: true, mode: STATE_DIR_MODE });
+  try {
+    writeFileSync(file, `${JSON.stringify({ schemaVersion: 1, channel, toldAt: now.toISOString() })}\n`, { mode: STATE_FILE_MODE, flag: 'wx' });
+    return true;
+  } catch (error: unknown) {
+    if ((error as NodeJS.ErrnoException | null)?.code === 'EEXIST') return false;
+    throw error;
+  }
+}
+
+/**
+ * Delete the seen records of one channel that are past its redelivery window
+ * plus the margin.
+ *
+ * A record past that age can no longer meet a redelivery, so deleting it
+ * never lets one message run twice. A record whose instant does not read is
+ * aged by its file time instead, and a file that cannot be read or removed is
+ * left for the next sweep.
+ *
+ * @returns How many records were deleted.
+ */
+export function pruneSeenRecords(stateRoot: string, identity: string, channel: ChannelName, now: Date = new Date()): number {
+  const window = CHANNEL_DESCRIPTORS[channel].redeliveryWindowMs;
+  if (window === null) return 0;
+  const cutoff = now.getTime() - window - SEEN_MARGIN_MS;
+  const folder = join(channelFolder(stateRoot, identity), 'seen', channel);
+  let names: string[];
+  try {
+    names = readdirSync(folder);
+  } catch {
+    return 0;
+  }
+
+  let deleted = 0;
+  for (const name of names) {
+    if (!name.endsWith('.json')) continue;
+    const file = join(folder, name);
+    let seenAt = Number.NaN;
+    try {
+      const parsed = JSON.parse(readFileSync(file, 'utf8')) as Partial<SeenRecord> | null;
+      if (typeof parsed?.seenAt === 'string') seenAt = Date.parse(parsed.seenAt);
+      if (!Number.isFinite(seenAt)) seenAt = statSync(file).mtimeMs;
+      if (seenAt >= cutoff) continue;
+      unlinkSync(file);
+      deleted += 1;
+    } catch {
+      // A file another sweep removed or one that does not read waits for the next sweep.
+    }
+  }
+  return deleted;
+}
+
 /** The lease one running listener holds, so a second listener is refused. */
 export interface ListenLease {
   schemaVersion: 1;
@@ -927,6 +1023,24 @@ export type ReplyId = keyof typeof REPLIES;
  * bot nor the request.
  */
 export const RUN_RECEIPT_REPLY = 'Received, run started.';
+
+/**
+ * The line a press gets from a chat that does not hold the prompt. One chat
+ * holds each prompt, so the press answers nothing, and the line says where
+ * the prompt is open instead of leaving the button silent. Once that chat's
+ * entry is gone, a press here answers the item again.
+ */
+export function promptOpenElsewhereReply(f: { channel: ChannelName; sameChannel: boolean }): string {
+  const where = f.sameChannel ? `another ${f.channel} chat` : f.channel;
+  return `This prompt is open in ${where}, so this press was not recorded. Answer it there.`;
+}
+
+/**
+ * The line a chat is sent the first time it sends something that is not
+ * text, a photo, a file or a voice note, so the message is not dropped in
+ * silence. A chat is told once, never on every attachment.
+ */
+export const ATTACHMENTS_REPLY = 'Attachments are not supported yet. Send the message as text.';
 
 /**
  * The line an answered prompt is rewritten to end with, so the chat shows who answered and how.

@@ -7,7 +7,7 @@ trigger_phrases:
   - "refusal causes registry"
 importance_tier: "important"
 contextType: "implementation"
-version: 1.1.1.0
+version: 1.1.2.0
 ---
 
 # Refusals and exit codes
@@ -218,7 +218,8 @@ The checker names are plural (`skills-unknown`) and the run names singular (`ski
 | `HTTP 400 on a signed body that is not JSON`, no refusal name | Inbound, on the WhatsApp webhook after the signature check | - | None, the webhook answers the HTTP request | No | [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-whatsapp.ts:742] |
 | `channel-daemon-unreachable` | Send refusal on the Signal transport, and the start probe refusal of `channel listen` on Signal. The queue keeps the entry | - | 4 on `channel send`, `channel drain` and `channel listen` | No | [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-signal.ts:232] [SOURCE: .skilled/bin/bots.cjs:1807] [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/006-daemon-and-webhook-transports/spec.md, section "6. RISKS & DEPENDENCIES"] |
 | `channel-listening` | Verb refusal (`channel listen`), the per-channel lease is held | - | 4 | No | [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/005-polling-transports/spec.md, REQ-024] |
-| `bots: <channel> rejected the credential`, no refusal name | Failure line of `channel listen` when the provider rejects the credential on the start probe, as a `401` from Telegram's `getMe`. The lease is released | - | 1 | No | [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/005-polling-transports/spec.md, REQ-024 and REQ-025] |
+| `bots: <channel> rejected the credential: <fix>; needs-you item <id>`, no refusal name | Stop line of `channel listen` when the provider rejects the credential, on the start probe (a `401` from Telegram's `getMe`) or in the running loop (a `401` from Telegram's `getUpdates`, or a rejected Slack `apps.connections.open`). One open `failure-notice` item with the bot id `listen:<channel>` is raised, or the open one is reused. The lease is released. Reclassed by section 3.23 | - | 0 | No | [SOURCE: .skilled/bin/bots.cjs:2133-2141] [SOURCE: .skilled/bin/bots.cjs:2246-2251] [SOURCE: .skilled/bin/bots.cjs:2309] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:927] |
+| `bots: <channel> rejected the credential: <fix>; no needs-you item was written: <detail>`, no refusal name | The same stop when the notice cannot be written, so the operator has nothing to see. The lease is released | - | 1 | No | [SOURCE: .skilled/bin/bots.cjs:2136] |
 | `bots: <channel> probe failed`, no refusal name | Failure line of `channel listen` when the start probe returns a kind that is neither `secret`, `rejected` nor `unreachable`. The lease is released | - | 1 | No | [SOURCE: .skilled/bin/bots.cjs:1810] |
 | `channel-config-invalid` | Verb refusal (`channel list`, `channel send`, `channel drain`, `channel listen`, `channel link`, `channel unlink`), the channel config cannot be trusted | - | 4 | No | [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel.ts:299] |
 | `channel-links-invalid` | Verb refusal (`channel list`, `channel send`, `channel link`, `channel unlink`), the link record cannot be trusted | - | 4 | No | [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-link.ts:296] |
@@ -232,7 +233,7 @@ The checker names are plural (`skills-unknown`) and the run names singular (`ski
 | `unsupported` | The adapter result for an undeclared operation, `retryable: false` | - | Not a CLI exit | No | [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/003-link-roster-and-answer-gate/spec.md, REQ-001] |
 | `answer-not-approver`, `item-expired` on a press | Answer refusals, existing names | - | 4 | No | [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/003-link-roster-and-answer-gate/spec.md, REQ-005] [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/004-approval-index-and-send-queue/spec.md, REQ-006] |
 
-A rejected credential exits 1 and carries no name, as 011 chose. The secret resolved, so it is not `secret-unknown`, and the provider's answer is a runtime failure the operator fixes by storing a new value, not a refusal the runtime decides. Exit 1 is also what 011's transport children specify, so the contract and 011 agree. A later name would be a new row here and a new exit for 011.
+A rejected credential carries no name. The secret resolved, so it is not `secret-unknown`, and the operator fixes it by storing a new value, not by a refusal the runtime decides. The stop is deliberate, so `listen` exits 0 and a kept-alive job can tell it from a crash; the needs-you notice is how the operator hears of it. Only a notice that cannot be written exits 1. 011's transport children specified exit 1; section 3.23 records the reclass, and their specs stay as the history of that first choice.
 
 **The drain's exit.** `channel drain` walks every due entry once. It exits 0 when no entry failed and no entry's outcome is unknown, 1 when any entry is `failed` or its outcome is `unknown` after the pass, and 4 when the verb refuses before it walks the queue, such as a queue context that does not resolve or a channel config that cannot be read, or when a drain refusal such as `channel-daemon-unreachable` stops the walk part way. Entries sent before that stop keep their outcomes. An entry that merely stays `queued`, such as a retryable send failure waiting on its backoff, changes no exit code. `channel send` exits 4 on a refusal and 1 on a send failure. This is the rule `bots drain` already follows, where a stopped drain exits 1 and a completed one exits 0. 005 REQ-024 names who runs the pass: `listen` runs it for its own channel after each inbound turn and on a fixed tick, and `bots channel drain` runs it once by hand.
 
@@ -420,6 +421,15 @@ Only `cursor-unreadable` is a run refusal, so it alone joins `REFUSAL_CAUSES`. C
 | `bots: setup-waiting: <step>` with `: <detail>` when the step has one | The run's stop line, when a step waits for the operator: any answer but a typed `yes`, except to the screen build and `brew install rust`, which are recorded `skipped` and the run goes on | - | 5 | No | [SOURCE: .skilled/skills/system-skilled-bots/scripts/setup-bootstrap.cjs:467] [SOURCE: .skilled/bin/bots.cjs:2359] |
 
 `bots ui` keeps its `ui-not-built` line and exit 4. At a tty and outside a bot run it first offers the same `cargo build --release --locked` that setup offers, and only a typed `yes` runs it. A declined or failed build prints the line as before. [SOURCE: .skilled/bin/bots.cjs:3169-3180] [SOURCE: .skilled/bin/bots.cjs:3203-3215]
+
+### 3.23 The listener credentials phase of the logic build
+
+A revoked token used to make the Telegram and Slack listeners retry forever. The listener credentials phase of the logic build (`specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/002-listener-credentials`) makes a rejected credential terminal on both the start probe and the running loop, and it reclasses the section 3.10 row from exit 1 to exit 0. It adds no refusal name and nothing to `REFUSAL_CAUSES`.
+
+| Name | Layer | Class | Exit | `REFUSAL_CAUSES` | Source |
+|------|-------|-------|------|------------------|--------|
+| `bots: <channel> rejected the credential: <fix>; needs-you item <id>` | Reclassed stop line of `channel listen`, the section 3.10 row. Was exit 1 on the start probe only | - | 0 | No | [SOURCE: .skilled/bin/bots.cjs:2139] |
+| `bots: <channel> rejected the credential: <fix>; no needs-you item was written: <detail>` | New stop line of `channel listen` when the notice write fails | - | 1 | No | [SOURCE: .skilled/bin/bots.cjs:2136] |
 
 ---
 

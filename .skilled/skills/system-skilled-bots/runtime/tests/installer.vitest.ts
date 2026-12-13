@@ -46,7 +46,8 @@ import {
   uninstallSchedule,
 } from '../lib/installer.js';
 import { PINNED_IDENTITY_ENV } from '../lib/identity.js';
-import { FULL_ACCESS_ENV, renderBotPlist, renderIntakePlist, SCHEDULED_FIRE_ENV } from '../lib/plist-render.js';
+import { FULL_ACCESS_ENV, QUICK_TUNNEL_WARNING, renderBotPlist, renderIntakePlist, SCHEDULED_FIRE_ENV } from '../lib/plist-render.js';
+import { systemdSeams } from '../lib/systemd-seams.js';
 import { lineageCommandBuilder } from '../lib/dispatch.js';
 import { drainQueue } from '../lib/request-drain.js';
 import { resolveBotContext } from '../lib/runner.js';
@@ -1214,6 +1215,39 @@ describe('the CLI from a shell with another state home', () => {
     return { world, cli, calls, otherHome, label: labelOf(IDENTITY, 'digest') };
   }
 
+  it('bots schedule install prints the quick tunnel warning on stderr and keeps its own stdout lines', () => {
+    const world = botWorld();
+    symlinkSync(resolve(BOTS_CLI, '..', '..'), join(world.checkoutRoot, '.skilled'));
+    const toolDir = tempDir('bots-tool-');
+    const tool = join(toolDir, 'cloudflared');
+    writeFileSync(tool, '#!/bin/sh\nexit 0\n');
+    chmodSync(tool, 0o755);
+    // The first install records the quick kind, so the CLI reinstall below reads it back the way a plain reinstall does.
+    const first = installSchedule({
+      checkoutRoot: world.checkoutRoot,
+      skilledTree: world.skilledTree,
+      botId: 'tunnel:whatsapp',
+      env: world.env,
+      toolPath: tool,
+      tunnel: { kind: 'quick' },
+      seams: { agentsDir: join(world.home, 'Library', 'LaunchAgents'), accountHome: world.home, domain: DOMAIN, launchctl: new FakeScheduler().launchctl, plutil: realPlutil([]), checker: () => ({ exitCode: 0, lines: [] }) },
+    });
+    if (!first.ok) throw new Error(`${first.reason}: ${first.detail ?? ''}`);
+
+    const log = join(tempDir('bots-launchctl-log-'), 'calls.jsonl');
+    const run = spawnSync(process.execPath, ['--require', INTERCEPT, BOTS_CLI, 'schedule', 'install', 'tunnel:whatsapp', '--repo', world.checkoutRoot, '--skilled-tree', world.skilledTree], {
+      cwd: world.checkoutRoot,
+      env: { ...world.env, PATH: `${toolDir}:${world.env.PATH ?? ''}`, BOTS_TEST_LAUNCHCTL_LOG: log, BOTS_TEST_ACCOUNT_HOME: world.home },
+      encoding: 'utf8',
+      timeout: 60_000,
+    });
+    expect(run.status, run.stderr).toBe(0);
+    expect(run.stderr.split('\n').filter((line) => line === QUICK_TUNNEL_WARNING)).toHaveLength(1);
+    expect(run.stdout).toContain('bots: installed ');
+    expect(run.stdout).toContain('bots: check: ');
+    expect(run.stdout).not.toContain('warning');
+  }, 60_000);
+
   it('bots disable writes the switch under the job\'s state root and disables the label', () => {
     const { world, cli, calls, otherHome, label } = cliWorld();
     const run = cli(['disable', 'digest']);
@@ -1946,6 +1980,35 @@ describe('CS-08 the listener, daemon and tunnel jobs install as kept-alive jobs'
     const label = buildTunnelLabel(IDENTITY, 'whatsapp');
     if (!label.ok) throw new Error(label.reason);
     expect(quick.labels).toEqual([label.value]);
+  });
+
+  it('warns once on a kept-alive quick tunnel and still installs it, through launchd and through systemd, and never on a named one', () => {
+    // A systemctl that answers every verb, so the systemd seams install without reaching a real systemd.
+    const linuxSeams = (): InstallerSeams => {
+      const home = tempDir('bots-linux-home-');
+      const systemctl = (args: string[]): CommandResult => (args[0] === 'is-enabled' ? { status: 1, stdout: 'disabled\n', stderr: '' } : { status: 0, stdout: '', stderr: '' });
+      return { ...systemdSeams({ accountHome: home, configHome: join(home, '.config'), systemctl }), checker: () => ({ exitCode: 0, lines: ['PASS: stub: checker stubbed'] }) };
+    };
+
+    for (const backend of ['launchd', 'systemd'] as const) {
+      const extra: Partial<InstallInput> = backend === 'systemd' ? { seams: linuxSeams() } : {};
+
+      const quickWorld = installWorld();
+      const quick = mustInstall(quickWorld, 'tunnel:whatsapp', { toolPath: fakeTool('cloudflared'), tunnel: { kind: 'quick' }, ...extra });
+      expect(quick.warnings, backend).toEqual([QUICK_TUNNEL_WARNING]);
+      expect(QUICK_TUNNEL_WARNING.split('\n')).toHaveLength(1);
+      expect(existsSync(quick.plistPaths[0] as string), backend).toBe(true);
+      // The systemd seams keep the job document beside the units, so the path proves which backend installed it.
+      expect((quick.plistPaths[0] as string).includes(join('.config', 'skilled-bots', 'jobs')), backend).toBe(backend === 'systemd');
+      expect(readInstallRecord(quickWorld.stateRoot, IDENTITY, 'tunnel:whatsapp')?.tunnel, backend).toEqual({ kind: 'quick' });
+
+      const namedWorld = installWorld();
+      const named = mustInstall(namedWorld, 'tunnel:whatsapp', { toolPath: fakeTool('cloudflared'), tunnel: { kind: 'named', name: 'skilled-bots' }, ...extra });
+      expect(named.warnings, backend).toEqual([]);
+    }
+
+    // Any other job installs with no warning.
+    expect(mustInstall(installWorld(), 'listen:telegram').warnings).toEqual([]);
   });
 
   it('refuses a service job with no tool path or no valid tunnel and writes no job file', () => {

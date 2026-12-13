@@ -5,9 +5,10 @@
 // Bots channel: the adapter contract, the config entry, the reply table and
 // token redaction.
 
-import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { userInfo } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -18,6 +19,8 @@ import {
   CHANNEL_DESCRIPTORS,
   CHANNEL_NAMES,
   channelConfigFile,
+  CONFIGURED_CHANNELS,
+  NETWORK_CHANNEL_NAMES,
   checkDeclared,
   createChatPacer,
   listenLeaseFile,
@@ -26,6 +29,8 @@ import {
   redactToken,
   REPLIES,
 } from '../lib/channel.js';
+import { NETWORK_CHAT_CHANNELS } from '../lib/conversation.js';
+import { CHAT_CHANNELS, DELIVERY_CHANNELS } from '../lib/delivery.js';
 import { fakeTransport, runBots, temporaryStateRoot } from './channel-support.js';
 import { cleanupTemp, REAL_CHECKOUT } from './support.js';
 
@@ -365,5 +370,53 @@ describe('per-chat send interval', () => {
     await signal.wait('+15550122', false);
     await signal.wait('+15550122', false);
     expect(none.sleeps).toEqual([]);
+  });
+});
+
+describe('the channel names come from one list', () => {
+  const LIB = resolve(import.meta.dirname, '..', 'lib');
+  const CLI = resolve(import.meta.dirname, '..', '..', '..', '..', 'bin', 'bots.cjs');
+
+  it('derives every runtime and CLI list from the one list', () => {
+    const network = CHANNEL_NAMES.filter((name) => name !== 'terminal');
+    expect(NETWORK_CHANNEL_NAMES).toEqual(network);
+    expect(CONFIGURED_CHANNELS).toEqual(network);
+    expect(CHAT_CHANNELS).toEqual(network);
+    expect(NETWORK_CHAT_CHANNELS).toEqual(network);
+    expect(DELIVERY_CHANNELS).toEqual(['desktop', ...network]);
+    expect(Object.keys(CHANNEL_DESCRIPTORS)).toEqual([...CHANNEL_NAMES]);
+    expect(Object.keys(CAPABILITY_MATRIX)).toEqual([...CHANNEL_NAMES]);
+
+    const { channelLists } = createRequire(import.meta.url)(CLI) as { channelLists: () => { network: string[]; listen: string[] } };
+    expect(channelLists().network).toEqual(network);
+    expect(channelLists().listen).toEqual([...network, 'terminal']);
+  });
+
+  /**
+   * Every channel list one source text holds: an array literal, on one line or
+   * many, or a union type, that names three or more channels.
+   */
+  function channelLists(text: string): string[] {
+    const name = "'(?:terminal|telegram|slack|signal|whatsapp)'";
+    const found: string[] = [];
+    for (const match of text.matchAll(/\[([^[\]]*)\]/g)) {
+      const body = match[1] ?? '';
+      if ((body.match(new RegExp(name, 'g')) ?? []).length >= 3) found.push(`[${body.replace(/\s+/g, ' ').trim()}]`);
+    }
+    for (const match of text.matchAll(new RegExp(`${name}(?:\\s*\\|\\s*${name}){2,}`, 'g'))) found.push(match[0].replace(/\s+/g, ' '));
+    return found;
+  }
+
+  it('finds no second hard-coded list in the runtime or the CLI', () => {
+    // The one list in the channel module is the only one allowed.
+    const files = [...readdirSync(LIB).filter((file) => file.endsWith('.ts')).map((file) => join(LIB, file)), CLI];
+    const lists = files.flatMap((file) => channelLists(readFileSync(file, 'utf8')).map((list) => `${file.slice(file.lastIndexOf('/') + 1)}: ${list}`));
+    expect(lists).toEqual(["channel.ts: ['terminal', 'telegram', 'slack', 'signal', 'whatsapp']"]);
+  });
+
+  it('the drift check sees a list written over several lines and a union type', () => {
+    expect(channelLists("const A = [\n  'telegram',\n  'slack',\n  'whatsapp',\n];")).toEqual(["['telegram', 'slack', 'whatsapp',]"]);
+    expect(channelLists("type B = 'telegram' | 'slack'\n  | 'signal';")).toEqual(["'telegram' | 'slack' | 'signal'"]);
+    expect(channelLists("const C = ['telegram', 'slack'];")).toEqual([]);
   });
 });

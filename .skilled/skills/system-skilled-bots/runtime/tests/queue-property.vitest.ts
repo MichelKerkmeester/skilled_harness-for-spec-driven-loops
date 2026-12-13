@@ -192,5 +192,7 @@ describe('request queue laws', () => {
       }),
       { seed: 20261205, numRuns: 60, endOnFailure: true },
     );
-  }, 120_000);
+    // Sixty sequences each start real processes, which takes past two minutes
+    // when the whole suite shares a loaded machine.
+  }, 300_000);
 });

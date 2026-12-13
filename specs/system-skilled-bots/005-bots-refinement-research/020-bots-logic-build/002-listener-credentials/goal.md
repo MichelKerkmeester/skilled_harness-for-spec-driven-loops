@@ -10,15 +10,15 @@ _memory:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/002-listener-credentials"
     last_updated_at: "2026-12-12T20:00:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    recent_action: "Built the phase and logged the evidence"
+    next_safe_action: "Review and merge into the integration branch"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-020-002"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -51,10 +51,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `npx vitest run --no-coverage tests/listener-credentials.vitest.ts -t telegram` prints 0 failed with a 401 fixture that raises one item and polls no more.
-- [ ] `npx vitest run --no-coverage tests/listener-credentials.vitest.ts -t slack` prints 0 failed with a token_revoked fixture that raises one item.
-- [ ] `npx vitest run --no-coverage tests/listener-credentials.vitest.ts -t backoff` prints 0 failed with waits capped at 60 s.
-- [ ] `npx vitest run --no-coverage` in the bots runtime prints 0 failed.
+- [x] `npx vitest run --no-coverage tests/listener-credentials.vitest.ts -t telegram` prints 0 failed with a 401 fixture that raises one item and polls no more.
+- [x] `npx vitest run --no-coverage tests/listener-credentials.vitest.ts -t slack` prints 0 failed with a token_revoked fixture that raises one item.
+- [x] `npx vitest run --no-coverage tests/listener-credentials.vitest.ts -t backoff` prints 0 failed with waits capped at 60 s.
+- [x] `npx vitest run --no-coverage` in the bots runtime prints 0 failed.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -70,11 +70,17 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| Phase planned | Done | Spec docs written 2026-12-12 on `5bd376a5991`; nothing built yet |
+| Phase planned | Done | Spec docs written 2026-12-12 on `5bd376a5991` |
+| Suite baseline | Done | Whole-suite baseline on base `0b276ed2397`: `Tests  2 failed | 1998 passed (2000)`, the two failures `queue-property` and `race` timing out under a load average near 20 |
+| Phase built | Done | Telegram 2, Slack 2, backoff 3 and restart 1 passed, 0 failed; `cli-channel -t rejected` 1 passed; typecheck exit 0 |
+| Whole suite after | Reported | First run `Tests  3 failed | 2004 passed (2007)`, all load timeouts in untouched files |
+| Review fixes | Done | Stamp, contract, Signal connect and exit-1 test; whole suite `Tests  2009 passed (2009)`, 0 failed |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None yet | The phase has not started |
+| Probe rejection | The start probe's rejection now raises or reuses the notice and exits 0, not 1, so a kept-alive restart is not a crash loop. The parity build's `contracts/refusals.md` section 3.10 is updated in the same change, with section 3.23 recording the reclass |
+| No new item kind | The existing `failure-notice` kind fits (holds no bot, `dismiss` only), with bot id `listen:<channel>` |
+| Whole-suite gate | 0 failed in the final run |
 <!-- /ANCHOR:log -->
