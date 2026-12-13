@@ -141,7 +141,7 @@ export interface AutoRecordResult {
   status: 'recorded' | 'skipped' | 'failed';
   count: number;
   folder?: string;
-  reason?: 'child_session' | 'disabled' | 'nothing_pending' | 'no_transcript' | 'not_one_packet' | 'no_spec' | 'save_in_progress' | 'consumed_not_recorded';
+  reason?: 'child_session' | 'disabled' | 'nothing_pending' | 'no_transcript' | 'not_one_packet' | 'no_spec' | 'not_bound_packet' | 'save_in_progress' | 'consumed_not_recorded';
   detail?: string;
 }
 
@@ -153,11 +153,43 @@ interface QueuedAnswer {
   answer?: unknown;
 }
 
+interface SpecGateState {
+  status?: unknown;
+  boundSpecFolder?: { path?: unknown };
+  validatedResolvedPath?: unknown;
+}
+
+// The spec gate owns its state file, so its own reader says which packet the session
+// is bound to. A missing gate, a skipped or unbound session, or a read that fails all
+// count as not bound.
+async function isSessionBoundPacket(projectDir: string, sessionId: string, absoluteFolder: string): Promise<boolean> {
+  try {
+    const gatePath = join(
+      projectDir, '.skilled', 'skills', 'system-spec-kit', 'runtime', 'hooks', 'lib', 'spec-gate', 'spec-gate-core.mjs',
+    );
+    const gate = (await import(pathToFileURL(gatePath).href)) as {
+      resolveGuardPaths?: (dir: string) => { stateDir: string };
+      readGateState?: (stateDir: string, session: string) => SpecGateState;
+    };
+    if (typeof gate.resolveGuardPaths !== 'function' || typeof gate.readGateState !== 'function') return false;
+    const state = gate.readGateState(gate.resolveGuardPaths(projectDir).stateDir, sessionId);
+    if (state.status !== 'satisfied') return false;
+    const boundPath = typeof state.boundSpecFolder?.path === 'string' ? state.boundSpecFolder.path : null;
+    const target = resolve(absoluteFolder);
+    return [
+      typeof state.validatedResolvedPath === 'string' ? resolve(state.validatedResolvedPath) : null,
+      boundPath ? resolve(projectDir, boundPath.replace(/^\.opencode\//, '')) : null,
+    ].includes(target);
+  } catch {
+    return false;
+  }
+}
+
 // A queued answer becomes durable only once a decision record quotes it. When the
-// session plainly worked in one packet, Stop writes the answers there at the end of
-// the turn, so a session that ends without a save leaves nothing orphaned. Several
-// packets, or none, leave the choice to a person, and the nudge that follows still
-// asks for a save. The keys are consumed here, so no later save offers them again:
+// session plainly worked in one packet and the spec gate bound it there, Stop writes
+// the answers there at the end of the turn, so a session that ends without a save
+// leaves nothing orphaned. Several packets, none, or one the session is not bound
+// to leave the choice to a person, and the nudge that follows still asks for a save. The keys are consumed here, so no later save offers them again:
 // each entry says it was recorded automatically and gives no reason, and a person
 // edits the row to add one. Best-effort: any failure leaves the answers pending.
 export async function autoRecordDecisions(
@@ -206,6 +238,13 @@ export async function autoRecordDecisions(
     const absoluteFolder = join(projectDir, folder);
     if (!existsSync(join(absoluteFolder, 'spec.md'))) {
       return { status: 'skipped', count: 0, folder, reason: 'no_spec' };
+    }
+    // The tail shows where the session ended, not what each answer was about: a
+    // session that answered in one packet and then touched another names only the
+    // second. The tail is trusted only when it agrees with the packet the spec gate
+    // bound the session to, and otherwise the answers wait for a save.
+    if (!(await isSessionBoundPacket(projectDir, sessionId, absoluteFolder))) {
+      return { status: 'skipped', count: 0, folder, reason: 'not_bound_packet' };
     }
 
     // The record is rebuilt from disk and renamed into place, so a save running at

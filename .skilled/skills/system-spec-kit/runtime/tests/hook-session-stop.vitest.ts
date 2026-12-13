@@ -840,6 +840,12 @@ describe('Claude session-stop auto-record of queued answers', () => {
   const lockModuleRelative = join(
     '.skilled', 'skills', 'system-spec-kit', 'runtime', 'cli', 'dist', 'continuity', 'generate-context.js',
   );
+  // The spec-gate core imports built modules by relative path, so the temp project
+  // re-exports it the same way it re-exports the save lock.
+  const realGatePath = resolve(import.meta.dirname, '../hooks/lib/spec-gate/spec-gate-core.mjs');
+  const gateTargetRelative = join(
+    '.skilled', 'skills', 'system-spec-kit', 'runtime', 'hooks', 'lib', 'spec-gate', 'spec-gate-core.mjs',
+  );
   const packet = 'specs/demo-track/001-demo-packet';
   let projectDir: string | null = null;
 
@@ -848,8 +854,24 @@ describe('Claude session-stop auto-record of queued answers', () => {
     pendingRecords(projectRoot: string, sessionId: string): unknown[];
   };
 
+  type SpecGateCore = {
+    resolveGuardPaths(projectDir: string): { stateDir: string };
+    writeGateStateAtomic(stateDir: string, sessionID: string, state: Record<string, unknown>): boolean;
+  };
+
   async function loadCore(): Promise<CaptureCore> {
     return (await import(pathToFileURL(realCorePath).href)) as CaptureCore;
+  }
+
+  async function bindSession(root: string, sessionId: string, folder: string): Promise<void> {
+    const gate = (await import(pathToFileURL(realGatePath).href)) as SpecGateCore;
+    const wrote = gate.writeGateStateAtomic(gate.resolveGuardPaths(root).stateDir, sessionId, {
+      status: 'satisfied',
+      boundSpecFolder: { path: folder, source: 'prior_answer' },
+      validatedResolvedPath: join(root, folder),
+      answeredAtMs: Date.now(),
+    });
+    expect(wrote).toBe(true);
   }
 
   function queuedRecord(sessionId: string, index: number, answer: string) {
@@ -867,7 +889,14 @@ describe('Claude session-stop auto-record of queued answers', () => {
     };
   }
 
-  async function makeProject(packets: string[], sessionId: string, answers: string[]) {
+  // The session is bound to the first packet unless a test says otherwise, as a
+  // session that worked in one packet would be.
+  async function makeProject(
+    packets: string[],
+    sessionId: string,
+    answers: string[],
+    boundTo: string | null = packets[0] ?? null,
+  ) {
     const root = mkdtempSync(join(tmpdir(), 'speckit-stop-autorecord-'));
     const coreTarget = join(root, coreTargetRelative);
     mkdirSync(dirname(coreTarget), { recursive: true });
@@ -879,6 +908,10 @@ describe('Claude session-stop auto-record of queued answers', () => {
       `export { acquireCanonicalSaveLock, releaseCanonicalSaveLock } from '${pathToFileURL(realLockModulePath).href}';\n`,
       'utf-8',
     );
+    const gateTarget = join(root, gateTargetRelative);
+    mkdirSync(dirname(gateTarget), { recursive: true });
+    writeFileSync(gateTarget, `export * from '${pathToFileURL(realGatePath).href}';\n`, 'utf-8');
+    if (boundTo) await bindSession(root, sessionId, boundTo);
     for (const folder of packets) {
       mkdirSync(join(root, folder), { recursive: true });
       writeFileSync(
@@ -1019,6 +1052,29 @@ describe('Claude session-stop auto-record of queued answers', () => {
     const result = await autoRecordDecisions(projectDir, 'nospec', transcriptPath, { env: {} });
 
     expect(result).toMatchObject({ status: 'skipped', reason: 'no_spec' });
+    expect(recordText(projectDir, packet)).toBeNull();
+  });
+
+  it('leaves the answers queued when the one named packet is not the one the session is bound to', async () => {
+    const other = 'specs/demo-track/002-other-packet';
+    projectDir = await makeProject([packet, other], 'elsewhere', ['Alpha'], packet);
+    const transcriptPath = writeTranscript(projectDir, [other]);
+
+    const result = await autoRecordDecisions(projectDir, 'elsewhere', transcriptPath, { env: {} });
+
+    expect(result).toMatchObject({ status: 'skipped', folder: other, reason: 'not_bound_packet' });
+    expect(recordText(projectDir, other)).toBeNull();
+    expect(recordText(projectDir, packet)).toBeNull();
+    expect(await decisionCaptureNudge(projectDir, 'elsewhere')).toMatch(/^1 operator answer\(s\)/);
+  });
+
+  it('leaves the answers queued when the spec gate never bound the session', async () => {
+    projectDir = await makeProject([packet], 'unbound', ['Alpha'], null);
+    const transcriptPath = writeTranscript(projectDir, [packet]);
+
+    const result = await autoRecordDecisions(projectDir, 'unbound', transcriptPath, { env: {} });
+
+    expect(result).toMatchObject({ status: 'skipped', reason: 'not_bound_packet' });
     expect(recordText(projectDir, packet)).toBeNull();
   });
 

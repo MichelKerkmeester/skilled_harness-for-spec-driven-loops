@@ -1,0 +1,22 @@
+{
+  "level": "1",
+  "specFolder": "hooks-plugins-extensions/decision-capture/001-decision-capture/018-auto-record-bound-packet",
+  "description": "Phase 18: auto-record-bound-packet",
+  "keywords": [
+    "phase",
+    "auto-record-bound-packet"
+  ],
+  "lastUpdated": "2026-12-13T07:56:09.663Z",
+  "specId": "018",
+  "folderSlug": "auto-record-bound-packet",
+  "parentChain": [
+    "hooks-plugins-extensions",
+    "decision-capture",
+    "001-decision-capture"
+  ],
+  "memorySequence": 2,
+  "memoryNameHistory": [
+    "12-12-26_22-16__made-the-claude-stop-hook-record-queued-operator.md",
+    "13-12-26_08-56__filed-the-three-operator-answers-that-decided.md"
+  ]
+}
