@@ -463,9 +463,11 @@ export function renderDrainPlist(input: DrainPlistInput): Result<string> {
 /**
  * Render the kept-alive job of one channel listener. RunAtLoad starts it
  * whenever the job loads, at login among others, and KeepAlive starts it
- * again after any exit, so a listener outlives a crash and a reboot. The
- * installer still holds a first install disabled, so nothing starts until
- * the operator enables it.
+ * again only after an exit that is not 0, so a listener outlives a crash and
+ * a reboot while one that stopped on purpose stays stopped. A listener exits 0
+ * when the provider rejects its credential, and restarting it would only meet
+ * the same rejection once a minute. The installer still holds a first install
+ * disabled, so nothing starts until the operator enables it.
  *
  * @returns The property-list text, or `path-not-absolute` naming the field or `throttle-invalid`.
  */
@@ -490,7 +492,7 @@ export function renderListenPlist(input: ListenPlistInput): Result<string> {
     ProgramArguments: listenProgramArguments(input),
     WorkingDirectory: input.checkoutRoot,
     RunAtLoad: true,
-    KeepAlive: true,
+    KeepAlive: { SuccessfulExit: false },
   };
   const environment = environmentValue(input.stateHome, input.pinned, false);
   if (environment !== null) top.EnvironmentVariables = environment;

@@ -328,3 +328,26 @@ describe('command assets', () => {
     expect(problems.some((problem) => problem.startsWith('teleport'))).toBe(true);
   });
 });
+
+describe('the /doctor:bots listener leg', () => {
+  const DOCTOR = join(ROOT, '.skilled', 'commands', 'doctor', 'assets');
+  const DOCTOR_WORKFLOWS = ['doctor-bots-auto.yaml', 'doctor-bots-confirm.yaml'];
+
+  it('reads the listeners through a channel list call the CLI parses, in both workflows', () => {
+    for (const name of DOCTOR_WORKFLOWS) {
+      const listed = commands(readFileSync(join(DOCTOR, name), 'utf8')).filter(({ argv }) => argv[0] === 'channel');
+      expect(listed.map(({ argv }) => argv.slice(0, 3)), name).toEqual([['channel', 'list', '--json']]);
+      const parsed = parseArgs(listed[0].argv);
+      expect('error' in parsed ? parsed.error : null, name).toBeNull();
+      // The listener leg names every unhealthy state the channel list reports.
+      for (const state of ['degraded', 'credential-rejected', 'down']) expect(listed[0].step, `${name} ${state}`).toContain(state);
+    }
+  });
+
+  it('gives each unhealthy listener state its own line and repair in the presentation', () => {
+    const presentation = readFileSync(join(DOCTOR, 'doctor-bots-presentation.txt'), 'utf8');
+    expect(presentation).toContain('- [channel]: degraded since [listenerSince].');
+    expect(presentation).toContain('- [channel]: credential-rejected.');
+    expect(presentation).toContain('- [channel]: down.');
+  });
+});

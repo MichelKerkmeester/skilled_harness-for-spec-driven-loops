@@ -121,7 +121,9 @@ const USAGE = [
   '                 remove one conversation\'s file; memory is never touched',
   '  chat <id> --prune --older-than <days>',
   '                 remove every conversation of the bot whose newest message is older',
-  '                 than the given whole number of days; nothing expires on its own.',
+  '                 than the given whole number of days. A running listener and bots status',
+  '                 --rebuild also remove every conversation past channels.conversationDays',
+  '                 in bots/config.json (default 30, 0 keeps all), shell chats included.',
   '                 --reset, --delete and --prune are refused inside a bot run',
   '  remember <fact> [--bot <id>] [--type <type>] [--as <name>]',
   '                 add one fact to the shared memory file, or with --bot to that',
@@ -1393,7 +1395,7 @@ function renameVerb(chat, title) {
   return 0;
 }
 
-// Retention is a call an operator or a routine makes: one line per conversation removed.
+// The operator's own prune, one line per conversation removed. The listener tick and the status rebuild also prune past channels.conversationDays.
 function pruneVerb(rt, contextValue, botId, days) {
   const pruned = rt.conversation.pruneConversations(contextValue.stateRoot, contextValue.identity, botId, days);
   if (!pruned.ok) {
@@ -1928,7 +1930,8 @@ async function channelVerb(rt, parsed, checkoutRoot, resolveEnv, transports, io)
       writeRefusal(io.stderr, rt, links, parsed.options.json === true);
       return refused;
     }
-    const index = approval.readApprovalIndex(stateRoot, identity);
+    // A list is a report the doctor runs, so it reads the approval index without the lock or the expiry purge.
+    const index = approval.peekApprovalIndex(stateRoot, identity);
     if (!index.ok) {
       writeRefusal(io.stderr, rt, index, parsed.options.json === true);
       return refused;
@@ -1940,8 +1943,13 @@ async function channelVerb(rt, parsed, checkoutRoot, resolveEnv, transports, io)
       const linkedChats = Object.values(links.value.links).filter((record) => record.channel === name).length;
       const queueDepth = entries.filter((queued) => queued.channel === name && (queued.state === 'queued' || queued.state === 'sending')).length;
       const held = prompts.filter((prompt) => prompt.holders.some((holder) => holder.channel === name)).length;
-      const health = channel.readListenerHealth(stateRoot, identity, name);
-      return { name, enabled: entry.enabled, secret: entry.secret, linkedChats, queueDepth, held, listener: health.state, listenerSince: health.state === 'up' ? health.since : null };
+      // The lease says whether a listener runs; the health file beside it says whether its polls work.
+      const health = channel.readListenerState(stateRoot, identity, name);
+      const running = health.state === 'up' || health.state === 'degraded';
+      return {
+        name, enabled: entry.enabled, secret: entry.secret, linkedChats, queueDepth, held, listener: health.state, listenerSince: running ? health.since : null,
+        listenerReason: health.state === 'halted' ? health.reason : null, listenerResumesAt: running ? health.resumesAt : null,
+      };
     });
     // Only an actor with a refusal on record is listed, sorted by name so two reads print the same order.
     const notApprover = index.value.index.notApprover;
@@ -1969,7 +1977,9 @@ async function channelVerb(rt, parsed, checkoutRoot, resolveEnv, transports, io)
     }
     for (const row of rows) {
       io.stdout.write(`${row.name} ${row.enabled ? 'enabled' : 'disabled'} secret ${row.secret} linked ${row.linkedChats} queued ${row.queueDepth}\n`);
-      io.stdout.write(`listener ${row.name} ${row.listener === 'up' ? `up since ${row.listenerSince}` : 'down'}\n`);
+      const listened = row.listenerSince !== null ? `${row.listener} since ${row.listenerSince}` : row.listener;
+      const why = row.listenerReason !== null ? ` (${row.listenerReason})` : row.listenerResumesAt !== null ? ` (resumes at ${row.listenerResumesAt})` : '';
+      io.stdout.write(`listener ${row.name} ${listened}${why}\n`);
     }
     const heldByChat = new Map();
     // A prompt several chats hold counts once in each of them.
@@ -2323,6 +2333,8 @@ async function listenVerb(rt, ctx, io) {
       } else if (probe.kind === 'rejected') {
         // A rejected credential is a deliberate stop, the same as one the running loop meets: one
         // notice the operator answers, reused while it is open so a kept-alive restart adds none.
+        // The health file records the rejection too, so status reads credential-rejected after this exit rather than down.
+        channel.createListenerHealthWriter({ stateRoot, identity, channel: name, log: (line) => io.stderr.write(`${line}\n`) }).rejected();
         const needsYou = await runtimeModule('needs-you');
         const raised = needsYou.raiseListenerRejection({ stateRoot, identity, channel: name, fix: listenRejectionFix(name, secretName), detail: probe.detail });
         return rejectionExit(name, secretName, raised.ok ? { itemId: raised.value.itemId, detail: probe.detail } : { itemId: null, detail: raised.detail === undefined ? raised.reason : `${raised.reason}: ${raised.detail}` }, io);
@@ -2364,10 +2376,14 @@ async function listenVerb(rt, ctx, io) {
 
     // Each tick also sweeps this channel's final queue entries and old seen records, so its state
     // stays bounded. The sweep chains after the drain, so it never deletes under a pass in flight.
+    // The identity's job logs and old conversations are bounded here too, at most every few minutes,
+    // because the listener is the one process that runs all day and its own log is the one that grows.
+    const retention = queue.createRetentionSweeper();
     const tick = () => {
       drainOwn();
       draining = draining.then(() => {
         queue.sweepChannelState({ stateRoot, identity, channel: name });
+        retention.run({ stateRoot, identity, checkoutRoot });
       }).catch((error) => {
         io.stderr.write(`bots: channel ${name} sweep failed: ${error instanceof Error ? error.message : String(error)}\n`);
       });
@@ -2413,8 +2429,8 @@ async function listenVerb(rt, ctx, io) {
     await draining;
     const rejection = typeof transport.rejection === 'function' ? transport.rejection() : null;
     if (rejection !== null) return rejectionExit(name, secretName, rejection, io);
-    // A transport that stopped itself short of a provider penalty, the Discord identify stop line among them,
-    // stops deliberately, so it exits 0 with one line the job's log keeps.
+    // A transport that stopped itself because the provider closed it for good, such as a Discord Gateway
+    // closed for a setting of the bot's app, stops deliberately, so it exits 0 with one line the job's log keeps.
     const halt = typeof transport.halted === 'function' ? transport.halted() : null;
     if (halt !== null) io.stderr.write(`bots: ${name} stopped: ${halt}\n`);
     return 0;

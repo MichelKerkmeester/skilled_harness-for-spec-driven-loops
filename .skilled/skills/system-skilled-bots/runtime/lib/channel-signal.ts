@@ -36,7 +36,7 @@ import { answerFromChat } from './channel-approval.js';
 import { errorCodeOf } from './channel-errors.js';
 import { mayStartFromChat, pairChat, resolveLink } from './channel-link.js';
 import { chatTarget, enqueueChannel, listQueueEntries, replyKey } from './channel-queue.js';
-import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, cursorParts, landedUnrecorded, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, verbRefusedReply, writeSeenRecord } from './channel.js';
+import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, createListenerHealthWriter, cursorParts, landedUnrecorded, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, verbRefusedReply, writeSeenRecord } from './channel.js';
 import { addressedBot, channelConversationId, CHAT_SOURCE, cleanMessageText, removeConversation, RESET_REPLY, resetCommand, storeChannelMessage } from './conversation.js';
 import { createListenerBackoff, LISTENER_BACKOFF_MAX_MS } from './listener-backoff.js';
 import { enqueueFromCheckout } from './request-queue.js';
@@ -848,8 +848,10 @@ export function createSignalTransport(options: SignalTransportOptions): SignalTr
     startedAt = now().toISOString();
     sink = next;
     const backoff = createListenerBackoff(SIGNAL_RECONNECT_MS, SIGNAL_RECONNECT_MAX_MS);
+    const health = createListenerHealthWriter({ stateRoot: options.stateRoot, identity: options.identity, channel: CHANNEL, log, now });
     /** Close the fault row a reconnect ends, so a later, separate outage is logged again. */
     const recovered = (): void => {
+      health.ok();
       const failures = backoff.succeed();
       if (failures > 0) log(`bots: signal recovered after ${failures} failed connects`);
     };
@@ -867,6 +869,7 @@ export function createSignalTransport(options: SignalTransportOptions): SignalTr
       }
 
       // Only the fault that opens a row is logged, so a daemon that stays down writes one line, not one a minute.
+      health.failed();
       const step = backoff.fail();
       if (step.first) log(`bots: signal ${result.detail}`);
       await pause(step.waitMs);

@@ -36,7 +36,7 @@ import { actionIdFor, answerFromChat } from './channel-approval.js';
 import { CHANNEL_OFFLINE, errorCodeOf, isPreConnectCode, SEND_TIMEOUT_MS } from './channel-errors.js';
 import { mayStartFromChat, pairChat, resolveLink } from './channel-link.js';
 import { chatTarget, enqueueChannel, listQueueEntries, replyKey } from './channel-queue.js';
-import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, createChatPacer, cursorParts, drawnButtonLabels, landedUnrecorded, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, verbRefusedReply, writeSeenRecord } from './channel.js';
+import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, createChatPacer, createListenerHealthWriter, cursorParts, drawnButtonLabels, landedUnrecorded, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, verbRefusedReply, writeSeenRecord } from './channel.js';
 import { addressedBot, channelConversationId, CHAT_SOURCE, cleanMessageText, removeConversation, RESET_REPLY, resetCommand, storeChannelMessage } from './conversation.js';
 import { TEAMS_LISTEN_PORT } from './plist-render.js';
 import { enqueueFromCheckout } from './request-queue.js';
@@ -570,6 +570,7 @@ export function createTeamsTransport(options: TeamsTransportOptions): TeamsTrans
   const now = options.now ?? (() => new Date());
   const sleep = options.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
   const log = options.log ?? ((line: string) => { process.stderr.write(`${line}\n`); });
+  const health = createListenerHealthWriter({ stateRoot: options.stateRoot, identity: options.identity, channel: CHANNEL, log, now });
   const secretOptions = options.secretOptions ?? {};
   const parseJson = options.parseJson ?? ((text: string) => JSON.parse(text));
   const loopback = options.testLoopback === true;
@@ -1154,6 +1155,7 @@ export function createTeamsTransport(options: TeamsTransportOptions): TeamsTrans
         created.listen(listenPort, TEAMS_LISTEN_HOST);
       });
     } catch (error: unknown) {
+      health.failed();
       running = false;
       server = null;
       throw error;
@@ -1162,6 +1164,8 @@ export function createTeamsTransport(options: TeamsTransportOptions): TeamsTrans
     const bound = created.address();
     const port = typeof bound === 'object' && bound !== null ? bound.port : listenPort;
     log(`bots: teams listening on ${TEAMS_LISTEN_HOST}:${port}${TEAMS_WEBHOOK_PATH}`);
+    // A webhook listener has no poll to fail: an open port is its one success, so status reads it up rather than without a health file.
+    health.ok();
 
     // A stop during the bind already resolved this, so the wait ends as soon as the port is open.
     await stoppedPromise;

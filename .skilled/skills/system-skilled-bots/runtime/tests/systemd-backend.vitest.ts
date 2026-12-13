@@ -81,12 +81,20 @@ describe('systemd unit rendering', () => {
     expect(units.trigger).toBe('com.skilled.bots.acme-tool.drain.path');
   });
 
-  it('renders a kept-alive listener as a restarting service with no timer', () => {
+  it('renders a kept-alive listener as a service restarted on failure only, with no timer', () => {
     const plist = must(renderListenPlist({ ...FIXED, label: 'com.skilled.bots.acme-tool.listen-telegram', channel: 'telegram', throttleSeconds: 60 }));
     const units = must(renderSystemdUnits(must(parsePlistXml(plist))));
     expect(units.service).toBe(golden('listen.service'));
+    expect(units.service).toContain('Restart=on-failure\n');
+    expect(units.service).not.toContain('Restart=always');
     expect(units.timer).toBeNull();
     expect(units.trigger).toBe('com.skilled.bots.acme-tool.listen-telegram.service');
+  });
+
+  it('keeps a job kept alive after any exit on Restart=always and refuses a KeepAlive shape it has no unit form for', () => {
+    const job = must(parsePlistXml(must(renderListenPlist({ ...FIXED, label: 'com.skilled.bots.acme-tool.listen-telegram', channel: 'telegram', throttleSeconds: 60 }))));
+    expect(must(renderSystemdUnits({ ...job, KeepAlive: true })).service).toContain('Restart=always\n');
+    expect(renderSystemdUnits({ ...job, KeepAlive: { NetworkState: true } })).toEqual({ ok: false, reason: 'systemd-job-invalid', detail: 'KeepAlive' });
   });
 
   it('maps every launchd calendar key, with Sunday as 0 or 7 and an absent key as every value', () => {

@@ -33,7 +33,7 @@ import { actionIdFor, answerFromChat } from './channel-approval.js';
 import { CHANNEL_OFFLINE, errorCodeOf, isPreConnectCode, SEND_TIMEOUT_MS } from './channel-errors.js';
 import { mayStartFromChat, pairChat, resolveLink } from './channel-link.js';
 import { chatTarget, enqueueChannel, listQueueEntries, postedOutsideThread, replyKey } from './channel-queue.js';
-import { ATTACHMENTS_REPLY, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, claimAttachmentNotice, createChatPacer, cursorParts, drawnButtonLabels, landedUnrecorded, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, verbRefusedReply, writeSeenRecord } from './channel.js';
+import { ATTACHMENTS_REPLY, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, claimAttachmentNotice, createChatPacer, createListenerHealthWriter, cursorParts, drawnButtonLabels, landedUnrecorded, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, verbRefusedReply, writeSeenRecord } from './channel.js';
 import { addressedBot, channelConversationId, CHAT_SOURCE, cleanMessageText, removeConversation, RESET_REPLY, resetCommand, storeChannelMessage } from './conversation.js';
 import { createListenerBackoff } from './listener-backoff.js';
 import { raiseListenerRejection, readNeedsYouItem } from './needs-you.js';
@@ -857,9 +857,11 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
     startedAt = now().toISOString();
     sink = next;
     const backoff = createListenerBackoff(SLACK_RECONNECT_MS);
+    const health = createListenerHealthWriter({ stateRoot: options.stateRoot, identity: options.identity, channel: CHANNEL, log, now });
 
     /** Wait out one failed connect, logging only the failure that opens a row. */
     const failed = async (line: string): Promise<void> => {
+      health.failed();
       const step = backoff.fail();
       if (step.first) log(line);
       await sleep(step.waitMs);
@@ -883,6 +885,7 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
           const detail = redactToken(describe('apps.connections.open', opened), app);
           // The probe's own check: a rejected token never heals on its own, so the loop ends with one notice instead of reconnecting forever.
           if (isRejectedToken(opened)) {
+            health.rejected();
             const raised = raiseListenerRejection({
               stateRoot: options.stateRoot,
               identity: options.identity,
@@ -915,8 +918,12 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
       // A stop that landed during the connect await leaves no socket to close, so the loop ends before it opens one.
       if (!running) break;
 
+      // An opened URL is not yet a working listener: the socket counts as healthy once Slack sends
+      // its first frame, and one that closes before any frame counts as a failed connect, so a
+      // socket that keeps dropping reads degraded rather than up.
       const opened = socketFactory(url);
       socket = opened;
+      let heard = false;
       await new Promise<void>((resolve) => {
         let settled = false;
         const settle = (): void => {
@@ -924,11 +931,18 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
           settled = true;
           resolve();
         };
-        opened.addEventListener('message', (event) => { receive(String(event.data)); });
+        opened.addEventListener('message', (event) => {
+          if (!heard) {
+            heard = true;
+            health.ok();
+          }
+          receive(String(event.data));
+        });
         opened.addEventListener('close', settle);
         opened.addEventListener('error', settle);
       });
       socket = null;
+      if (!heard && running) health.failed();
 
       if (!running) break;
       await sleep(SLACK_RECONNECT_MS);

@@ -424,6 +424,33 @@ export function readApprovalIndex(
   return withIndex(stateRoot, identity, now, (read) => ({ value: read, changed: false }));
 }
 
+/**
+ * Read the index of one identity without changing anything: no state folder,
+ * no lock and no rewrite. An entry past its expiresAt is left out of the
+ * result and kept on disk, so the next locked read still sees it as expired
+ * and can answer a press on it with the expired reply. A report that must
+ * write nothing, the doctor's among them, reads through this.
+ *
+ * @param stateRoot - The resolved user-level state root.
+ * @param identity - An `owner/name` identity.
+ * @param now - The instant an entry is judged expired at.
+ * @returns The live index and the entries past expiry, or a named refusal.
+ */
+export function peekApprovalIndex(stateRoot: string, identity: string, now: Date = new Date()): ChannelResult<IndexRead> {
+  const read = readApprovalsFile(stateRoot, identity);
+  if (!read.ok) return read;
+  const index = read.value;
+  const expired: Record<string, ApprovalPrompt> = {};
+  for (const [itemId, prompt] of Object.entries(index.prompts)) {
+    const at = Date.parse(prompt.expiresAt);
+    if (Number.isNaN(at) || at <= now.getTime()) {
+      expired[itemId] = prompt;
+      delete index.prompts[itemId];
+    }
+  }
+  return { ok: true, value: { index, expired } };
+}
+
 // ───────────────────────────────────────────────────────────────────
 // 3. THE ACTION ID
 // ───────────────────────────────────────────────────────────────────

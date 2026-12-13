@@ -33,7 +33,7 @@ import {
   TEAMS_LISTEN_HOST,
   TEAMS_MAX_BODY_BYTES,
 } from '../lib/channel-teams.js';
-import { readSeenRecord, REPLIES, RUN_RECEIPT_REPLY } from '../lib/channel.js';
+import { readListenerHealthRecord, readSeenRecord, REPLIES, RUN_RECEIPT_REPLY } from '../lib/channel.js';
 import { readNeedsYouItem } from '../lib/needs-you.js';
 import { runBot } from '../lib/runner.js';
 import { setSecret } from '../lib/secrets.js';
@@ -410,6 +410,23 @@ describe('the Teams webhook', () => {
     await transport.stop();
     await done;
   }, 120_000);
+
+  it('writes an ok health record once its port is open, and a failed one when the port cannot be bound', async () => {
+    const world = temporaryStateRoot();
+    storeTeamsSecrets(world);
+    const keys = await keyServer();
+    const first = teamsTransport(world, keys);
+    const { port, done } = await listening(first);
+    expect(readListenerHealthRecord(world.stateRoot, world.identity, 'teams')).toMatchObject({ pid: process.pid, lastResult: 'ok', consecutiveFailures: 0 });
+
+    // A second listener on the same port cannot bind, so its start fails and says so in the record.
+    const second = teamsTransport(world, keys, { listenPort: port });
+    await expect(second.start({ push: () => {} })).rejects.toThrow();
+    expect(readListenerHealthRecord(world.stateRoot, world.identity, 'teams')).toMatchObject({ lastResult: 'failed', consecutiveFailures: 1 });
+
+    await first.stop();
+    await done;
+  }, 60_000);
 
   it('listens on loopback only, and a body over 256 KiB or one that is not JSON is malformed and refused', async () => {
     const world = temporaryStateRoot();

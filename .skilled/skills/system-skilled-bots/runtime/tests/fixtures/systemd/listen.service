@@ -10,7 +10,7 @@ Environment="SKILLED_BOTS_STATE_ROOT=/home/ada/.local/state/skilled-bots"
 Environment="SKILLED_BOTS_IDENTITY=acme/tool"
 Environment="SKILLED_BOTS_OPERATOR=ada"
 ExecStart="/usr/bin/node" "/home/ada/skilled/.skilled/bin/bots.cjs" "channel" "listen" "telegram" "--repo" "/home/ada/repo" "--skilled-tree" "/home/ada/skilled"
-Restart=always
+Restart=on-failure
 RestartSec=60
 StandardOutput=append:/home/ada/.local/state/skilled-bots/acme-tool/logs/job.log
 StandardError=append:/home/ada/.local/state/skilled-bots/acme-tool/logs/job.log

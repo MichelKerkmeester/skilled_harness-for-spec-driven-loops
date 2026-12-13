@@ -21,8 +21,9 @@
 // alive listener may be relaunched once a minute, 1,440 times a day. So the
 // session id, the last sequence and the resume address are kept in a session
 // file and a start resumes whenever they exist, which Discord does not count.
-// Each identify is written down before it is sent, and a start that would
-// identify past the stop line refuses, writes a health flag and stops. A
+// Each identify is written down before it is sent, and a connect that would
+// identify past the stop line holds off, writes a health flag and waits,
+// alive, until the oldest counted identify leaves the window. A
 // rejected token is fatal: the listener stops with one notice and never
 // relaunches into a loop of refused calls. Every 401, 403 and 429 is counted,
 // and the transport stops calling well before the count that gets the host's
@@ -43,7 +44,7 @@ import { actionIdFor, answerFromChat } from './channel-approval.js';
 import { CHANNEL_OFFLINE, errorCodeOf, isPreConnectCode, SEND_TIMEOUT_MS } from './channel-errors.js';
 import { mayStartFromChat, pairChat, resolveLink } from './channel-link.js';
 import { chatTarget, enqueueChannel, listQueueEntries, replyKey } from './channel-queue.js';
-import { ATTACHMENTS_REPLY, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, claimAttachmentNotice, createChatPacer, cursorParts, drawnButtonLabels, landedUnrecorded, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, verbRefusedReply, writeSeenRecord } from './channel.js';
+import { ATTACHMENTS_REPLY, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, claimAttachmentNotice, createChatPacer, createListenerHealthWriter, cursorParts, drawnButtonLabels, landedUnrecorded, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, verbRefusedReply, writeSeenRecord } from './channel.js';
 import { addressedBot, channelConversationId, CHAT_SOURCE, cleanMessageText, removeConversation, RESET_REPLY, resetCommand, storeChannelMessage } from './conversation.js';
 import { createListenerBackoff } from './listener-backoff.js';
 import { raiseListenerRejection, readNeedsYouItem } from './needs-you.js';
@@ -97,6 +98,9 @@ export const DISCORD_IDENTIFY_STOP = 900;
 
 /** The window the identify count is taken over. */
 export const DISCORD_IDENTIFY_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+/** The longest single sleep while the identify count waits to clear, so a stop is heard within it. */
+export const DISCORD_IDENTIFY_WAIT_STEP_MS = 60_000;
 
 /** How long an interaction token may edit the message it was pressed on, as Discord documents it. */
 export const DISCORD_INTERACTION_TOKEN_MS = 15 * 60 * 1000;
@@ -261,7 +265,7 @@ export interface DiscordTransport extends ChannelAdapter {
   receive(frame: string): Promise<void>;
   /** Why the loop stopped on a rejected token, or null while it has not. */
   rejection(): ListenerRejection | null;
-  /** Why the loop stopped on its own for any other reason, the identify stop line among them, or null while it has not. */
+  /** Why the loop stopped on its own for any other reason, such as a Gateway closed for good, or null while it has not. */
   halted(): string | null;
 }
 
@@ -464,6 +468,8 @@ export function createDiscordTransport(options: DiscordTransportOptions): Discor
   // One pacer per transport, so the chunks of one message and the next message to the same chat share one spacing.
   const pacer = createChatPacer(CHANNEL_DESCRIPTORS.discord, { sleep, now });
   const log = options.log ?? ((line: string) => { process.stderr.write(`${line}\n`); });
+  // The health file beside the listen lease: a session that goes live is ok, a connect that fails counts, a rejected token ends it.
+  const health = createListenerHealthWriter({ stateRoot: options.stateRoot, identity: options.identity, channel: CHANNEL, log, now });
   const secretOptions = options.secretOptions ?? {};
   const sendTimeoutMs = options.sendTimeoutMs ?? SEND_TIMEOUT_MS;
   const invalidLimit = options.invalidRequestLimit ?? DISCORD_INVALID_GUARD;
@@ -591,6 +597,7 @@ export function createDiscordTransport(options: DiscordTransportOptions): Discor
    */
   const stopOnRejection = (detail: string): void => {
     if (!running || rejected !== null) return;
+    health.rejected();
     const raised = raiseListenerRejection({
       stateRoot: options.stateRoot,
       identity: options.identity,
@@ -1065,11 +1072,13 @@ export function createDiscordTransport(options: DiscordTransportOptions): Discor
         holdSequence = false;
         clearHealth();
         live = true;
+        health.ok();
         return;
       }
       if (payload.t === 'RESUMED') {
         clearHealth();
         live = true;
+        health.ok();
       } else if (payload.t === 'MESSAGE_CREATE') {
         takeMessage(data);
       } else if (payload.t === 'INTERACTION_CREATE') {
@@ -1096,19 +1105,29 @@ export function createDiscordTransport(options: DiscordTransportOptions): Discor
   };
 
   /**
-   * Refuse an identify the stop line forbids, raising the health flag.
+   * Hold off an identify the stop line forbids: raise the health flag, mark
+   * the listener degraded with the time it resumes, and wait, alive, until
+   * the oldest counted identify leaves the window or the listener is stopped.
+   * Exiting instead would leave the job down for good, because a job that
+   * exits cleanly is not relaunched.
    *
-   * @returns True when the start must stop.
+   * @returns True when an identify was held off, so the caller checks again before it connects.
    */
-  const identifyRefused = (): boolean => {
+  const waitedOutIdentifyCap = async (): Promise<boolean> => {
     const session = readDiscordSession(options.stateRoot, options.identity);
     const counted = identifiesInWindow(session, now());
     if (counted.length < DISCORD_IDENTIFY_STOP) return false;
     const clearsAt = new Date(Date.parse(counted[0] as string) + DISCORD_IDENTIFY_WINDOW_MS).toISOString();
     const flag: DiscordHealth = { schemaVersion: 1, state: 'identify-cap', identifies: counted.length, stopAt: DISCORD_IDENTIFY_STOP, clearsAt, flaggedAt: now().toISOString() };
     writeStateFile(discordHealthFile(options.stateRoot, options.identity), flag);
-    halt = `identify-cap: ${counted.length} identifies in 24 hours reached the stop line of ${DISCORD_IDENTIFY_STOP} below Discord's ${DISCORD_IDENTIFY_LIMIT}; the listener may identify again after ${clearsAt}`;
-    log(`bots: discord ${halt}`);
+    health.waiting(clearsAt);
+    log(`bots: discord identify-cap: ${counted.length} identifies in 24 hours reached the stop line of ${DISCORD_IDENTIFY_STOP} below Discord's ${DISCORD_IDENTIFY_LIMIT}; the listener waits and identifies again after ${clearsAt}`);
+    const until = Date.parse(clearsAt);
+    while (running) {
+      const left = until - now().getTime();
+      if (left <= 0) break;
+      await sleep(Math.min(left, DISCORD_IDENTIFY_WAIT_STEP_MS));
+    }
     return true;
   };
 
@@ -1283,6 +1302,7 @@ export function createDiscordTransport(options: DiscordTransportOptions): Discor
     const flagged = readDiscordHealth(options.stateRoot, options.identity);
     if (flagged !== null && flagged.state === 'gateway-closed') {
       halt = gatewayClosedHalt(flagged.code);
+      health.halted(`gateway-closed ${flagged.code}`);
       log(`bots: discord ${halt}`);
       running = false;
       return;
@@ -1290,6 +1310,7 @@ export function createDiscordTransport(options: DiscordTransportOptions): Discor
 
     /** Wait out one failed connect, logging only the failure that opens a row. */
     const failed = async (line: string): Promise<void> => {
+      health.failed();
       const step = backoff.fail();
       if (step.first) log(line);
       await sleep(step.waitMs);
@@ -1311,11 +1332,8 @@ export function createDiscordTransport(options: DiscordTransportOptions): Discor
         session = readDiscordSession(options.stateRoot, options.identity);
       }
       const resumable = session.sessionId !== null && session.resumeUrl !== null && session.sequence !== null;
-      // A start that would identify past the stop line refuses, because Discord resets the token at the limit.
-      if (!resumable && identifyRefused()) {
-        running = false;
-        break;
-      }
+      // A connect that would identify past the stop line waits, because Discord resets the token at the limit.
+      if (!resumable && (await waitedOutIdentifyCap())) continue;
 
       // A stop that landed while the secret was read leaves no socket to close, so the loop ends before it opens one.
       if (!running) break;
@@ -1332,6 +1350,8 @@ export function createDiscordTransport(options: DiscordTransportOptions): Discor
         const flag: DiscordHealth = { schemaVersion: 1, state: 'gateway-closed', code, flaggedAt: now().toISOString() };
         writeStateFile(discordHealthFile(options.stateRoot, options.identity), flag);
         halt = gatewayClosedHalt(code);
+        // The listener's own health record names the halt too, so no earlier rejection outlives it in status.
+        health.halted(`gateway-closed ${code}`);
         log(`bots: discord ${halt}`);
         running = false;
         break;
