@@ -2,8 +2,8 @@
 // MODULE: State Gallery Entries
 // ───────────────────────────────────────────────────────────────────
 
-//! The bodies a pane draws in place of its list: `loading`, `error_body`, `empty_state` and
-//! `first_run`.
+//! The notes the page draws while it holds nothing to show, `empty_state`, and the page a checkout
+//! with no bot draws, `first_run`.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -13,19 +13,12 @@ use ratatui::layout::Rect;
 use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
-use bots_tui::components::empty_state::{
-    activity_empty_body, chat_empty_lines, filter_miss_body, inbox_empty_body, no_row_detail,
-    note_line, routines_empty_body, CHAT_NO_BOT, CHAT_NO_BOTS,
-};
-use bots_tui::components::error_body::error_body;
+use bots_tui::components::empty_state::{chat_empty_lines, note_line, CHAT_NO_BOT, CHAT_NO_BOTS};
 use bots_tui::components::first_run::first_run_body;
-use bots_tui::components::loading::loading_body;
-use bots_tui::components::pane_frame::{paint, Body, Pane};
-use bots_tui::ids::Tab;
+use bots_tui::components::pane_frame::{paint, Body};
 use bots_tui::model::StatusPayload;
 use bots_tui::state::{Payload, Size, State};
 use bots_tui::style::look::Look;
-use bots_tui::style::metrics::DETAIL_WIDTH;
 
 use crate::pane_support;
 use crate::Entry;
@@ -34,25 +27,8 @@ use crate::Entry;
 // 2. CONSTANTS
 // ───────────────────────────────────────────────────────────────────
 
-/// The pane the loading line and the error body title themselves with, so a reader sees which tab
-/// the state belongs to.
-const ACTIVITY: Pane = Pane {
-    name: "Activity",
-    verb: "activity",
-};
-
-/// The columns the detail column draws at, so its lines are cut where the pane cuts them.
-const DETAIL_COLS: u16 = DETAIL_WIDTH as u16;
-
 /// The instant the status index was built at, the same one the status fixture names.
 const BUILT_AT: &str = "2026-11-25T21:13:52.000Z";
-
-/// The first line the activity read prints when the index is locked, so the error body has a line
-/// to show.
-const ERROR_LINE: &str = "bots: activity --json exited 1: index locked";
-
-/// The filter that keeps no row, so the pane says nothing matches it.
-const MISS: &str = "zzz";
 
 // ───────────────────────────────────────────────────────────────────
 // 3. TYPES
@@ -72,48 +48,6 @@ type LinesBuild = Box<dyn Fn(&Look, usize) -> Vec<Line<'static>>>;
 /// Every state of the bodies this file owns, one entry per state of each component.
 pub fn entries() -> Vec<Entry> {
     vec![
-        body_entry(
-            "loading",
-            "before first read",
-            80,
-            3,
-            Box::new(|look, area| loading_body(look, area, &ACTIVITY)),
-        ),
-        body_entry(
-            "error_body",
-            "with a line",
-            80,
-            5,
-            Box::new(|look, area| error_body(look, area, &ACTIVITY, Some(ERROR_LINE))),
-        ),
-        body_entry(
-            "error_body",
-            "without a line",
-            80,
-            5,
-            Box::new(|look, area| error_body(look, area, &ACTIVITY, None)),
-        ),
-        body_entry(
-            "empty_state",
-            "activity",
-            80,
-            4,
-            Box::new(|look, area| activity_empty_body(look, area, "Activity")),
-        ),
-        body_entry(
-            "empty_state",
-            "inbox",
-            80,
-            4,
-            Box::new(|look, area| inbox_empty_body(look, area, "Inbox")),
-        ),
-        body_entry(
-            "empty_state",
-            "routines",
-            80,
-            5,
-            Box::new(|look, area| routines_empty_body(look, area, "Routines")),
-        ),
         lines_entry(
             "empty_state",
             "no bot",
@@ -135,30 +69,6 @@ pub fn entries() -> Vec<Entry> {
             2,
             Box::new(|look, width| chat_empty_lines(look, "reviewer", width)),
         ),
-        body_entry(
-            "empty_state",
-            "filter miss",
-            120,
-            3,
-            Box::new(|look, area| {
-                let separator = look.glyph(|glyphs| glyphs.separator);
-                let title = format!(
-                    "Activity {separator} 0 groups {separator} 0 rows {separator} filter {MISS}"
-                );
-                filter_miss_body(look, area, &title, MISS)
-            }),
-        ),
-        // The pane paints its detail column in one role, so the entry paints the same column.
-        Entry {
-            component: "empty_state",
-            state: "nothing selected",
-            cols: DETAIL_COLS,
-            rows: 3,
-            draw: Box::new(|frame, area, look| {
-                let detail = look.role(|roles| roles.detail);
-                frame.render_widget(Paragraph::new(no_row_detail(look)).style(detail), area);
-            }),
-        },
         body_entry(
             "first_run",
             "index built",
@@ -222,7 +132,6 @@ fn first_run_state(built_at: Option<&str>) -> State {
     let mut state = State {
         size: Size { cols: 80, rows: 9 },
         now: pane_support::now(),
-        active_tab: Tab::Activity,
         ..State::default()
     };
     pane_support::land(

@@ -51,11 +51,12 @@
       "goal"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "goal.md",
       "decision-record.md",
+      ".skilled/skills/system-skilled-bots/scripts/cloud-spike.cjs",
       ".skilled/bin/bots.cjs",
       "001-vendor-sandbox-spike/goal.md",
       "002-headless-executor-logins/goal.md",
@@ -90,6 +91,12 @@
         "name": "decision-record.md",
         "kind": "doc",
         "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "cloud-spike.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/scripts/cloud-spike.cjs",
         "source": "derived"
       },
       {
@@ -203,7 +210,7 @@
     ],
     "causal_summary": "system-skilled-bots has the triggers, chat approvals and inbox of a hosted coding agent, but it runs only on one laptop, stops when the lid closes, never pushes a branch or opens a pull request, and logs three of its executors in through the macOS Keychain",
     "created_at": "2026-12-12T19:15:58Z",
-    "last_save_at": "2026-12-12T19:37:48.911Z",
+    "last_save_at": "2026-12-13T07:07:42.463Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -211,11 +218,11 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:2aa8700530f4e1503b0f5eeafea750af345905da538bf033c5e656ddbb2b7717",
+    "source_fingerprint": "sha256:9ca0daa67afa5e042e0ba50bfd58b800b9507e92b32b184f15f60a22b914d0f2",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "011d4c3c01738d1d419c96b149b2cb5fc8c5f78bf642064da91cc5555ebff031",
-      "decision-record.md": "0f70673072abfed3f73dd1cb4856019430562bfa08e460f48fd8a0f669ff47af"
+      "spec.md": "533f73fabf062160cb3955f64f553dd4a5ddb05222bb8d12c01bb9eaa2a8db4c",
+      "decision-record.md": "24e00197c9760c0de519c09f177b11e72f0dd85f9d8a5065934925a6cbf09bb0"
     },
     "last_active_at": null
   }

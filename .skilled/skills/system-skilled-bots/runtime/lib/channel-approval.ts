@@ -29,7 +29,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { readLinks } from './channel-link.js';
-import { chatTarget, enqueueChannel, listQueueEntries, noticeKey, promptEditKey, promptForm, promptSent, queueEntryFile, readQueueEntry } from './channel-queue.js';
+import { chatTarget, enqueueChannel, ITEM_ANSWERED_KIND, listQueueEntries, noticeKey, promptEditKey, promptForm, promptSent, queueEntryFile, readQueueEntry } from './channel-queue.js';
 import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, CHANNEL_NAMES, REPLIES, TIER_VERBS, answeredPromptLine, channelLockFile, channelVerbCheck, narrowTier, NUMBERED_ANSWERS_ONLY, promptOpenElsewhereReply, readChannelConfig, verbRefusedReply, withStateLock } from './channel.js';
 import { readNeedsYouItem } from './needs-you.js';
 import { readRunRecord, writeRunRecord } from './run-record.js';
@@ -891,7 +891,7 @@ export function escalatePrompts(input: { stateRoot: string; identity: string; no
 
 /** The error a queued escalated prompt ends with when its item was answered first. */
 const ANSWERED_FIRST: Readonly<{ kind: string; message: string; unsupported: boolean; retryable: boolean; sentBeforeError: boolean }> = Object.freeze({
-  kind: 'item-answered',
+  kind: ITEM_ANSWERED_KIND,
   message: 'the item was answered before this prompt went out',
   unsupported: false,
   retryable: false,

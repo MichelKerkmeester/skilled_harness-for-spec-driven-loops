@@ -13,7 +13,7 @@ import { randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { normalizeActor } from './actor.js';
+import { normalizeActor, sameActor } from './actor.js';
 import { channelLockFile, channelVerbCheck, CONFIGURED_CHANNELS, readChannelConfig, withStateLock, writeChannelConfig } from './channel.js';
 import { channelFolder, ensureChannelState, operatorsFile, writeStateFile } from './state-root.js';
 
@@ -195,7 +195,8 @@ export function rosterAdd(
  *
  * The owner is refused rather than removed, because a roster with no owner
  * would leave the host with no one to hand it to. Every other member keeps its
- * place in the order. The roster is read and written under the links lock, so
+ * place in the order. The removed member's links and pending codes on every
+ * channel go with it. The roster is read and written under the links lock, so
  * two roster writes at once both land.
  *
  * @param stateRoot - The resolved user-level state root.
@@ -221,12 +222,17 @@ export function rosterRemove(
       }
       if (!roster.members.includes(name)) return { ok: true, value: { removed: false } };
 
+      // The links are read before the roster is written, so a links file that does not read refuses with nothing changed.
+      const links = readLinks(stateRoot, identity);
+      if (!links.ok) return links;
+
       const next: Roster = {
         schemaVersion: OPERATORS_SCHEMA_VERSION,
         owner: roster.owner,
         members: roster.members.filter((member) => member !== name),
       };
       writeStateFile(operatorsFile(stateRoot, identity), next);
+      dropActorLinks(stateRoot, identity, links.value, name);
       return { ok: true, value: { removed: true } };
     },
   );
@@ -244,6 +250,16 @@ export const SECRET_NAME_MAX = 64;
 
 /** The longest whatsapp secret name, because its longest derived suffix, -phone-number-id, adds 16 characters. */
 export const WHATSAPP_SECRET_MAX = 48;
+
+/** The longest sms secret name, because its longest derived suffixes, -account-sid and -webhook-url, add 12 characters. */
+export const SMS_SECRET_MAX = 52;
+
+/** The longest base secret name a channel takes, so every name derived from it stays inside the vault's grammar. */
+export function channelSecretMax(channel: ConfiguredChannel): number {
+  if (channel === 'whatsapp') return WHATSAPP_SECRET_MAX;
+  if (channel === 'sms') return SMS_SECRET_MAX;
+  return SECRET_NAME_MAX;
+}
 
 /** One chat bound to the person who ran the link verb and to the sender who sent the code. */
 export interface LinkRecord { channel: ConfiguredChannel; chatId: string; senderId: string; actor: string; linkedAt: string; }
@@ -380,6 +396,19 @@ export function readLinks(stateRoot: string, identity: string): ChannelResult<Li
   return { ok: true, value: { schemaVersion: 1, links, codes, lockouts } };
 }
 
+/**
+ * Drop every link and pending code of one actor, on every channel, so no link
+ * outlives the actor's place on the roster. A stale link answers nothing, but
+ * each text from it would still earn a refusal reply, which costs a fee on a
+ * paid channel. The caller holds the links lock.
+ */
+function dropActorLinks(stateRoot: string, identity: string, file: LinksFile, actor: string): void {
+  const links = Object.fromEntries(Object.entries(file.links).filter(([, record]) => !sameActor(record.actor, actor)));
+  const codes = Object.fromEntries(Object.entries(file.codes).filter(([, code]) => code === undefined || !sameActor(code.actor, actor))) as LinksFile['codes'];
+  if (Object.keys(links).length === Object.keys(file.links).length && Object.keys(codes).length === Object.keys(file.codes).length) return;
+  writeLinks(stateRoot, identity, { ...file, links, codes });
+}
+
 /** Write the links.json file of one identity, owner-only, through the one writer of the channel folder. */
 function writeLinks(stateRoot: string, identity: string, file: LinksFile): void {
   ensureChannelState(stateRoot, identity);
@@ -431,7 +460,7 @@ export function startLink(input: StartLinkInput): ChannelResult<{ code: string; 
     if (!/^[a-z0-9][a-z0-9-]*$/.test(secret)) {
       return { ok: false, reason: 'secret-name-invalid', detail: 'a secret name takes lowercase letters, digits and hyphens' };
     }
-    const limit = input.channel === 'whatsapp' ? WHATSAPP_SECRET_MAX : SECRET_NAME_MAX;
+    const limit = channelSecretMax(input.channel);
     if (secret.length > limit) {
       return { ok: false, reason: 'secret-name-invalid', detail: `a ${input.channel} secret name is at most ${limit} characters` };
     }

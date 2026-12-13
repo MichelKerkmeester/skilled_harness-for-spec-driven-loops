@@ -80,6 +80,7 @@ and findings belong here.
 | Merge with the integration branch | Done | branch head `018b7a49cbb` merged, five conflicts resolved keeping both sides. 19 targeted files, `channel-imessage` added: 489 passed (16 files, exit 0) and 234 passed (3 files, exit 0), 723 in all. `npm run typecheck` exit 0 |
 | Second merge | Done | branch head `66e511a86bb` (ntfy answer buttons) merged, three conflicts resolved keeping both sides. 19 targeted files: 509 passed (16 files, exit 0) and 234 passed (3 files, exit 0), 743 in all. `npm run typecheck` exit 0 |
 | Re-check fixes | Done | attachments folder links and hard links refused, the upload link queued from every path that ends an upload unknown, Teams form refusal needs the Bot Connector's error code. 19 files: 511 and 234 passed, 745 in all, both exit 0. `npm run typecheck` exit 0 |
+| Third merge | Done | branch head `40d322e8696` (SMS, reconcile and dead letters) merged, eight conflicts resolved keeping both sides. 20 files: 561 and 249 passed, 810 in all, both exit 0, after one load timeout in `channel-link` that passed on rerun. `npm run typecheck` exit 0 |
 
 ### Deviations and findings
 

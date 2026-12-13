@@ -114,6 +114,7 @@ const SKILLED_TREE = resolve(__dirname, '..', '..', '..', '..');
 const SKILL_INVARIANTS = Object.freeze({
   'skill-unknown': 'skills-unknown',
   'skill-unreadable': 'skills-unreadable',
+  'skill-ref-escapes': 'skills-ref-escapes',
   'skill-too-large': 'skills-too-large',
   'skills-over-budget': 'skills-over-budget',
 });
@@ -427,6 +428,16 @@ async function runCheck(checkoutRoot, options = {}) {
         pass('skills', `${shown}: ${loaded.value.length} skill(s) within ${runtime.skills.SKILL_MAX_BYTES} bytes each and ${runtime.skills.SKILLS_TOTAL_MAX_BYTES} together`);
       } else {
         fail(SKILL_INVARIANTS[loaded.reason] ?? loaded.reason, `${bot.id}: ${loaded.detail}`);
+      }
+    }
+
+    // A reference is never inlined, so no cap applies; it only has to name a SKILL.md the runner can read.
+    if (bot.skillReferences.length > 0) {
+      const resolved = runtime.skills.loadSkillReferences({ skilledTree: SKILLED_TREE, references: bot.skillReferences });
+      if (resolved.ok) {
+        pass('skill-references', `${shown}: ${resolved.value.length} reference(s) resolve under .skilled/skills, read by the child and never inlined`);
+      } else {
+        fail(SKILL_INVARIANTS[resolved.reason] ?? resolved.reason, `${bot.id}: ${resolved.detail}`);
       }
     }
 

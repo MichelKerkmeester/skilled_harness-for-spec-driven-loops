@@ -66,7 +66,8 @@ fn refresh_while_sending_keeps_sending() {
     });
 }
 
-/// Closing the overlay mid-flight and reopening the row comes back locked, so the answer is written once.
+/// Leaving the card mid-flight and walking on never comes back to the question whose answer is
+/// out, so the answer is written once.
 #[test]
 fn reopen_while_in_flight_stays_locked() {
     flow("af-reopen-while-in-flight-stays-locked", "ok", |app, fx| {
@@ -74,11 +75,15 @@ fn reopen_while_in_flight_stays_locked() {
         assert_eq!(press(app, Key::Char('y')), None);
         assert_eq!(press(app, Key::Esc), None);
         assert_eq!(phase(app), None);
-        assert_eq!(press(app, Key::Enter), None);
-        assert_eq!(phase(app), Some(Phase::Sending));
-        assert_eq!(press(app, Key::Char('y')), None);
-        assert_eq!(press(app, Key::Char('n')), None);
-        assert_eq!(phase(app), Some(Phase::Sending));
+        assert_eq!(press(app, Key::Alt('n')), None);
+        assert_ne!(
+            app.state
+                .overlay
+                .as_ref()
+                .map(|open| open.item_id.0.as_str()),
+            Some(HELLO),
+            "the walk came back to the question whose answer is out"
+        );
         assert!(app.settle(SETTLE));
         assert_eq!(answers(fx), vec![answer_line(fx, "once", HELLO, "approve")]);
     });

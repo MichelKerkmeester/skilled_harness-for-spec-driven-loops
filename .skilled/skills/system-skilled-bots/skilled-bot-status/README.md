@@ -1,24 +1,24 @@
 ---
 title: "skilled-bot-status"
 description: "Status mode of system-skilled-bots: read installed bots, last runs, deliveries, activity, routines and needs-you items. Read-only."
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # skilled-bot-status
 
-> The status mode of `system-skilled-bots`. It reads installed bots, their last runs and deliveries, the activity groups, the routine bots and the needs-you inbox through `bots status`, `bots activity`, `bots inbox` and `bots routines`. It writes nothing in the consumer checkout.
+> The status mode of `system-skilled-bots`. It reads installed bots, their last runs and deliveries, the activity groups, the routine bots and the needs-you inbox through `bots status`, `bots activity`, `bots inbox` and `bots routines`, and what a bot did and holds through the pure reads `bots runs`, `bots grants list`, `bots channel list`, `bots remember --list`, `bots workflow check` and `bots help`. It writes nothing in the consumer checkout.
 
 ---
 
 ## 1. OVERVIEW
 
-The status mode answers what the bots did and what they need. Every read goes through the four `bots.cjs` read verbs, and no other Bash runs from this mode. The table names what it covers and what it hands to the sibling modes.
+The status mode answers what the bots did and what they need. Every read goes through the `bots.cjs` read verbs its allowlist names, and no other Bash runs from this mode. The table names what it covers and what it hands to the sibling modes.
 
 | Aspect | What it gives you |
 |---|---|
 | **Use it for** | A request to list installed bots, their last run or its delivery. A request to read the needs-you inbox. A request to see what every bot is doing right now. A request to list the routine bots with their start, outcome, switch and failure streak. A request to check whether a schedule needs a reinstall, a run folder vanished or a channel's listener is up. A request to open the terminal screen, which this mode names and the operator runs |
 | **Command** | `/bots:status` |
-| **Tools** | Read, Bash (only the four read verbs), Grep, Glob. No write or edit tool |
+| **Tools** | Read, Bash (only the read verbs its allowlist names), Grep, Glob. No write or edit tool |
 | **Hands off** | Answering an inbox item, which the run mode owns through `bots answer`. Changing a schedule, which the schedule mode owns. Opening the terminal screen, which the operator runs in a terminal |
 
 `bots inbox` lives here because reading the inbox is a status read. Every status request reaches this mode through the hub's `skilled-bot-status` signal, or through `/bots:status`.
@@ -27,7 +27,7 @@ The status mode answers what the bots did and what they need. Every read goes th
 
 ## 2. VERBS
 
-The mode runs the four read verbs below. Each takes `--repo <path>` for the consumer checkout.
+The mode runs the read verbs below. Each takes `--repo <path>` for the consumer checkout.
 
 ```text
 node .skilled/bin/bots.cjs status --repo <path>
@@ -37,7 +37,16 @@ node .skilled/bin/bots.cjs activity --repo <path> --json
 node .skilled/bin/bots.cjs inbox --repo <path>
 node .skilled/bin/bots.cjs routines --repo <path>
 node .skilled/bin/bots.cjs routines --repo <path> --json
+node .skilled/bin/bots.cjs runs --repo <path> [--json]
+node .skilled/bin/bots.cjs runs show <run-id> --repo <path> [--json]
+node .skilled/bin/bots.cjs grants list --repo <path> [--json]
+node .skilled/bin/bots.cjs channel list --repo <path> [--json]
+node .skilled/bin/bots.cjs remember --list --repo <path> [--json]
+node .skilled/bin/bots.cjs workflow check --repo <path> [--json]
+node .skilled/bin/bots.cjs help [<verb>]
 ```
+
+The pure reads write nothing: `bots runs` lists every run and `runs show` prints what one did, `grants list` the live standing grants, `channel list` the channels and their listeners, `remember --list` the stored facts, `workflow check` the workflow files against the checker and `help` one verb's usage.
 
 `bots status` lists every installed bot with its last run and delivery, and the open needs-you items, read from the status index, then one `listener <identity> <channel>` line per configured channel, up since its lease start or down, and one `quarantined <identity> <reason> <count> <id,id,...>` line per identity and quarantine reason. `--json` returns the same rows as data, with a top-level `listeners` array, a top-level `quarantined` array and a closing `checkout` object. `bots activity` groups every bot as needs you, working, scheduled, done, stopped, failed or recurring, and `--json` returns the groups as one document. `bots inbox` lists open and expired needs-you items. `bots routines` lists every bot with a routine block: its start, what it does, its outcome, the switch it reads as and its failure streak, and `--json` returns the rows as one document. The switch reads as fatigued, disabled, completed, paused or enabled, the first that applies, and fatigued means the failure stop switched the bot off after `fatigueThreshold` failed runs in a row.
 
@@ -56,7 +65,7 @@ A row can report a missing checkout, a changed runner path that needs a reinstal
 ## 4. HOW TO USE
 
 1. Confirm the repository with `--repo <path>`, or add `--all` to `status` or `inbox` to include retired identities and answered items.
-2. Run one of the four read verbs with `--repo <path>`, adding `--json` when the reader wants rows as data.
+2. Run one of the read verbs with `--repo <path>`, adding `--json` when the reader wants rows as data.
 3. Report the rows as printed.
 4. Point each open needs-you item at the run mode, and each reinstall at the schedule mode.
 5. Name `bots ui` when the reader wants the live screen, and leave it to the operator to run in a terminal.

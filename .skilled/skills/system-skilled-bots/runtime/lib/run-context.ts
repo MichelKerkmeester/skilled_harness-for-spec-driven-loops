@@ -80,6 +80,7 @@ export const REFUSAL_CAUSES = Object.freeze({
   'skill-too-large': { reason: 'skill-too-large', class: 'author' },
   'skills-over-budget': { reason: 'skills-over-budget', class: 'author' },
   'skill-changed': { reason: 'skill-changed', class: 'operator' },
+  'skill-ref-escapes': { reason: 'skill-ref-escapes', class: 'author' },
   'prompt-over-budget': { reason: 'prompt-over-budget', class: 'author' },
   'agents-md-too-large': { reason: 'agents-md-too-large', class: 'author' },
   'agents-md-unreadable': { reason: 'agents-md-unreadable', class: 'author' },

@@ -69,7 +69,7 @@ import { readRepoConfig } from './repo-config.js';
 import { listClaimed, listInbox, queueFolders } from './request-queue.js';
 import { checkStartsFloor, cronExpressions } from './routine.js';
 import { resolveBotContext } from './run-context.js';
-import { loadSkills } from './skills.js';
+import { loadSkillReferences, loadSkills } from './skills.js';
 import { schedulePeriodSeconds } from './slot-accounting.js';
 import {
   agentLogFile,
@@ -891,6 +891,9 @@ function preflight(input: InstallInput, seams: InstallerSeams): Result<Preflight
   // The digests come from the same tree a scheduled run reads, so the pin and the loaded bytes name one file.
   const skills = loadSkills({ skilledTree, names: definition.value.skills, pins: null });
   if (!skills.ok) return { ok: false, reason: skills.reason, detail: skills.detail };
+  // A reference is pinned by the approval this install writes, so one that names no file is refused before it.
+  const references = loadSkillReferences({ skilledTree, references: definition.value.skillReferences });
+  if (!references.ok) return { ok: false, reason: references.reason, detail: references.detail };
 
   return { ok: true, value: { ...base, definition: definition.value, definitionDigest, skillDigests: Object.fromEntries(skills.value.map(({ name, digest }) => [name, digest])), translation, label: label.value } };
 }
@@ -1335,7 +1338,7 @@ export function installSchedule(input: InstallInput): Result<InstallReport> {
     };
     writeStateAtomic(installFile(pre.stateRoot, pre.identity, recordKey(input.botId)), record);
     if (pre.definitionDigest !== null) {
-      approveDefinition({ stateRoot: pre.stateRoot, identity: pre.identity, checkoutRoot: pre.checkoutRoot, botId: input.botId, definitionDigest: pre.definitionDigest, by: 'install', now });
+      approveDefinition({ stateRoot: pre.stateRoot, identity: pre.identity, checkoutRoot: pre.checkoutRoot, skilledTree: pre.skilledTree, botId: input.botId, definitionDigest: pre.definitionDigest, by: 'install', now, skillReferences: pre.definition?.skillReferences ?? [] });
     }
     return {
       ok: true,
@@ -1601,7 +1604,7 @@ export function installSchedule(input: InstallInput): Result<InstallReport> {
   };
   writeStateAtomic(installFile(pre.stateRoot, pre.identity, recordKey(input.botId)), record);
   if (pre.definitionDigest !== null) {
-    approveDefinition({ stateRoot: pre.stateRoot, identity: pre.identity, checkoutRoot: pre.checkoutRoot, botId: input.botId, definitionDigest: pre.definitionDigest, by: 'install', now });
+    approveDefinition({ stateRoot: pre.stateRoot, identity: pre.identity, checkoutRoot: pre.checkoutRoot, skilledTree: pre.skilledTree, botId: input.botId, definitionDigest: pre.definitionDigest, by: 'install', now, skillReferences: pre.definition?.skillReferences ?? [] });
   }
   mkdirSync(dirname(logPath), { recursive: true, mode: STATE_DIR_MODE });
 
@@ -1671,7 +1674,24 @@ export function enableSchedule(input: InstallInput): Result<SwitchReport> {
       } catch {
         bytes = null;
       }
-      if (bytes !== null) approveDefinition({ ...approvalTarget, definitionDigest: digestOf(bytes), by: 'enable', ...(input.now !== undefined ? { now: input.now } : {}) });
+      if (bytes !== null) {
+        // The references come from the same bytes the digest names, so the approval never pins a list it did
+        // not read. A definition that does not parse is refused rather than approved with no references, since
+        // the approval could not say which files it pins.
+        const parsed = parseDefinition(bytes.toString('utf8'));
+        if (!parsed.ok) {
+          return { ok: false, reason: 'definition-malformed', detail: `bots/${input.botId}/BOT.md: ${parsed.reason}${parsed.detail !== undefined ? `: ${parsed.detail}` : ''}` };
+        }
+        // A bot with no schedule runs from the queue, so its references are pinned in the tree the drain job reads.
+        const drainTree = readInstallRecord(context.value.stateRoot, context.value.identity, DRAIN_ID)?.skilledTree ?? input.skilledTree;
+        let skilledTree: string;
+        try {
+          skilledTree = realpathSync(drainTree);
+        } catch {
+          return { ok: false, reason: 'skilled-tree-refused', detail: `skilled-tree-missing: ${drainTree}; pass --skilled-tree <primary checkout> or set "skilledTree" in bots/config.json` };
+        }
+        approveDefinition({ ...approvalTarget, skilledTree, definitionDigest: digestOf(bytes), by: 'enable', skillReferences: parsed.value.skillReferences, ...(input.now !== undefined ? { now: input.now } : {}) });
+      }
     }
     return { ok: true, value: { installed: false, labels: [], steps: [] } };
   }
@@ -1683,7 +1703,7 @@ export function enableSchedule(input: InstallInput): Result<SwitchReport> {
     return { ok: false, reason: 'definition-disabled', detail: `${input.botId}'s BOT.md says enabled: false` };
   }
   if (checked.value.definitionDigest !== null) {
-    approveDefinition({ ...approvalTarget, definitionDigest: checked.value.definitionDigest, by: 'enable', ...(input.now !== undefined ? { now: input.now } : {}) });
+    approveDefinition({ ...approvalTarget, skilledTree: checked.value.skilledTree, definitionDigest: checked.value.definitionDigest, by: 'enable', skillReferences: checked.value.definition?.skillReferences ?? [], ...(input.now !== undefined ? { now: input.now } : {}) });
   }
 
   const steps: StepRecord[] = [];

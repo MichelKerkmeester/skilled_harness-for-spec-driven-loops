@@ -2,7 +2,7 @@
 // MODULE: Status Line
 // ───────────────────────────────────────────────────────────────────
 
-//! The status line, outcome marks, toasts and the counts the tab strip, the pane titles and the status bar draw.
+//! The status line, outcome marks, toasts and the counts the header line, the pane titles and the status bar draw.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -82,7 +82,7 @@ pub enum Source {
     ChatSend,
     /// The chat pane's send, whose line is held behind a bot busy with another run.
     ChatWaiting,
-    /// The Chat tab's rename of a conversation.
+    /// The page's rename of a conversation.
     Rename,
     /// The loop's own message.
     Shell,
@@ -143,7 +143,7 @@ pub fn read_failure_text(line: &str) -> String {
 
 /// The items in the inbox that wait on an answer.
 ///
-/// An answer already out leaves the count, so the tab strip agrees with the status line, which
+/// An answer already out leaves the count, so the header line agrees with the status line, which
 /// walks the waiting list the same predicate builds.
 pub fn open_count(state: &State) -> usize {
     state

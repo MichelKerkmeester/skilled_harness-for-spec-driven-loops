@@ -26,7 +26,7 @@ import type { PartForm } from './channel-format.js';
  * list a new channel is added to: the type, the network list and every list
  * the delivery, conversation and CLI code reads are derived from it.
  */
-export const CHANNEL_NAMES = ['terminal', 'telegram', 'slack', 'signal', 'whatsapp', 'ntfy', 'discord', 'teams', 'webpush', 'imessage'] as const;
+export const CHANNEL_NAMES = ['terminal', 'telegram', 'slack', 'signal', 'whatsapp', 'ntfy', 'discord', 'teams', 'webpush', 'imessage', 'sms'] as const;
 
 /** The chat transports an adapter can serve. */
 export type ChannelName = (typeof CHANNEL_NAMES)[number];
@@ -185,7 +185,7 @@ export interface ChannelDescriptor {
   /**
    * How long the provider may deliver one message again, in milliseconds, so a
    * seen record outlives every redelivery. Null on a transport that keeps no
-   * seen records.
+   * seen records, and on one whose seen records are never pruned.
    */
   redeliveryWindowMs: number | null;
   /** How well the transport proves who sent a message, which decides the verbs a chat on it may use. */
@@ -235,6 +235,32 @@ export interface ChannelStatus {
   startedAt: string | null;
 }
 
+/**
+ * One part of a send whose outcome is not known, put to the provider: the
+ * client id the runtime sent with it and where it was posted.
+ */
+export interface ReconcileQuery {
+  /** The queue key the part was sent under, the client id a provider may hold. */
+  idempotencyKey: string;
+  /** The zero-based index of the part in its message. */
+  part: number;
+  conversationId: string;
+  /** The platform thread the part was posted in, or null when it was posted in the chat itself. */
+  threadId: string | null;
+  /** No post of the part is older than this instant, so a lookup searches no further back. */
+  notBefore: Date;
+}
+
+/**
+ * What a provider said about one part. Only `sent` and `not-sent` are
+ * definite. `unresolved` covers every lookup that could not settle it, and
+ * leaves the entry as it was.
+ */
+export type ReconcileAnswer =
+  | { kind: 'sent'; platformMessageId: string }
+  | { kind: 'not-sent' }
+  | { kind: 'unresolved'; detail: string };
+
 /** The one contract every chat transport implements. */
 export interface ChannelAdapter {
   descriptor(): ChannelDescriptor;
@@ -244,6 +270,13 @@ export interface ChannelAdapter {
   /** Post one intent. A cursor makes a long message resumable part by part. An edit is always one part and ignores it. */
   send(intent: ChannelOutboundIntent, cursor?: SendCursor): Promise<ChannelSendResult>;
   status(): ChannelStatus;
+  /**
+   * Ask the provider whether one part whose send may have landed did land.
+   * Only a transport whose provider can look a message up by the client id the
+   * runtime sent implements it; the queue leaves an entry on every other one
+   * for the operator.
+   */
+  reconcile?(query: ReconcileQuery): Promise<ReconcileAnswer>;
 }
 
 /** The result shape every channel helper returns, the same shape the rest of the runtime uses. */
@@ -369,6 +402,17 @@ export const CAPABILITY_MATRIX: Readonly<Record<ChannelName, ChannelCapabilities
     react: false,
     file: false,
   }),
+  // A text reaches any phone but carries no button, so a prompt goes out numbered and a reply answers by its number.
+  sms: Object.freeze({
+    sendText: true,
+    receiveText: true,
+    buttons: false,
+    numberedReply: true,
+    groupKnown: false,
+    edit: false,
+    react: false,
+    file: false,
+  }),
 });
 
 const HOUR_MS = 3_600_000;
@@ -405,6 +449,9 @@ export const CHANNEL_DESCRIPTORS: Readonly<Record<ChannelName, ChannelDescriptor
   webpush: Object.freeze({ name: 'webpush', chunkLimit: 4096, chunkUnit: 'utf8-bytes', ackPolicy: 'none', redeliveryWindowMs: null, minIntervalMs: 0, groupMinIntervalMs: 0, tier: 'd', threadModel: 'none' }),
   // A handle can be spoofed or recycled, so iMessage is tier e. Apple names no rate, and every post goes out as the operator's own Apple ID, so it keeps the chat apps' one a second. The database never redelivers: a seen record only covers a stop between taking a row and saving the cursor.
   imessage: Object.freeze({ name: 'imessage', chunkLimit: 4000, chunkUnit: 'code-points', ackPolicy: 'none', redeliveryWindowMs: HOUR_MS, minIntervalMs: 1000, groupMinIntervalMs: 1000, tier: 'e', threadModel: 'none' }),
+  // Twilio joins a text of up to 1600 characters and a long code sends about one segment a second. A phone number can be spoofed or recycled, so SMS sits at tier e.
+  // A Twilio signature carries no timestamp, so a replayed request is told apart only by its seen record, which is kept for good: a prompt can stay open longer than any window.
+  sms: Object.freeze({ name: 'sms', chunkLimit: 1600, chunkUnit: 'code-points', ackPolicy: 'after-seen-record', redeliveryWindowMs: null, minIntervalMs: 1000, groupMinIntervalMs: 1000, tier: 'e', threadModel: 'none' }),
 });
 
 /**
@@ -502,9 +549,11 @@ export const INTENT_CAPABILITY: Readonly<Record<ChannelIntentKind, CapabilityKey
  * The channels whose typed reply answers only by its number, so a yes or no
  * prompt names the numbers instead of asking for a word. An iMessage prompt
  * lands in a person's ordinary thread with the operator, where a casual yes
- * or no must never approve anything. A channel with no row takes a word too.
+ * or no must never approve anything. A carrier acts on words such as STOP
+ * itself, so SMS never takes a word as an answer. A channel with no row takes
+ * a word too.
  */
-export const NUMBERED_ANSWERS_ONLY: Readonly<Partial<Record<ChannelName, true>>> = Object.freeze({ imessage: true });
+export const NUMBERED_ANSWERS_ONLY: Readonly<Partial<Record<ChannelName, true>>> = Object.freeze({ imessage: true, sms: true });
 
 /** The longest button label each channel draws, in code points. A channel with no row has no cap. Slack caps a button label at 75 and Discord at 80. */
 export const BUTTON_LABEL_MAX: Readonly<Partial<Record<ChannelName, number>>> = Object.freeze({ slack: 75, discord: 80 });

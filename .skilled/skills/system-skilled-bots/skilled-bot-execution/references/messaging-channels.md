@@ -13,7 +13,7 @@ trigger_phrases:
   - "microsoft teams channel"
 importance_tier: normal
 contextType: reference
-version: 1.0.30.0
+version: 1.0.32.0
 ---
 
 # Bot Runs: Messaging Channels
@@ -28,7 +28,7 @@ Every command on this page runs on the host as the operator, and each transport 
 
 Give the operator the credentials to create, the secret names to set, the setup commands to run and the checks that prove a chat transport is ready, for the four transports that need a secret, Telegram, Slack, Signal and WhatsApp, plus the terminal transport, which needs no secret and runs through `bots channel listen terminal`. `bots channel` holds the verbs `roster`, `link`, `unlink`, `list`, `listen`, `send`, `drain` and `setup`, and `bots` means `node .skilled/bin/bots.cjs`. A secret value is never an argument: `bots secret set <name>` reads one line from stdin when stdin is not a terminal and prompts with echo off when it is.
 
-`bots channel listen <channel>` runs one transport until it is stopped. A listener that must outlive the terminal runs as a kept-alive launchd job instead: `bots schedule install listen:<channel>` installs it, held disabled until `bots enable listen:<channel>`, and `bots disable listen:<channel>` or `bots schedule uninstall listen:<channel>` stops it. The job runs `bots channel listen <channel>`, starts at login and restarts after any exit, with at least 60 seconds between starts, and a channel name other than telegram, slack, signal, whatsapp, ntfy, discord, teams, webpush or imessage is refused `listen-channel-invalid`. `listen:imessage` installs only as a launchd job: on a Linux host, where the installer writes systemd units, it is refused `listen-platform-refused` and nothing is written.
+`bots channel listen <channel>` runs one transport until it is stopped. A listener that must outlive the terminal runs as a kept-alive launchd job instead: `bots schedule install listen:<channel>` installs it, held disabled until `bots enable listen:<channel>`, and `bots disable listen:<channel>` or `bots schedule uninstall listen:<channel>` stops it. The job runs `bots channel listen <channel>`, starts at login and restarts after any exit, with at least 60 seconds between starts, and a channel name other than telegram, slack, signal, whatsapp, ntfy, discord, teams, webpush, imessage or sms is refused `listen-channel-invalid`. `listen:imessage` installs only as a launchd job: on a Linux host, where the installer writes systemd units, it is refused `listen-platform-refused` and nothing is written.
 
 Signal and WhatsApp also need a second kept-alive job. `bots schedule install daemon:signal` runs `signal-cli daemon --http 127.0.0.1:8080` with no account flag, and `bots schedule install tunnel:whatsapp` runs the WhatsApp tunnel, the named `skilled-bots` tunnel by default and a quick tunnel on request. A plain install of either pins the host tool the installing shell finds on PATH, and an install with no tool, or a tunnel with no recorded kind, is refused `tool-path-invalid` or `tunnel-kind-invalid` and names `bots channel setup <channel>`. A quick tunnel gets a new hostname on every start, so it cannot back the fixed callback URL Meta posts to: installing `tunnel:whatsapp` as a quick tunnel prints one `bots: warning: a quick tunnel gets a new hostname ...` line on stderr, then installs as before with its usual output. Keep the quick tunnel for a diagnostic run and the named tunnel for the kept-alive job.
 
@@ -124,7 +124,7 @@ Each transport declares one thread model in its descriptor, and a delivery targe
 | `native-thread` | Slack | Under the run's first message, or in the thread the run was started from |
 | `forum-topic` | Telegram | In the forum topic the run was started from |
 | `reply-quote` | None yet | A reply that quotes the message it answers |
-| `none` | Terminal, Signal, WhatsApp, ntfy, Discord, Teams, web push and iMessage | In the chat itself |
+| `none` | Terminal, Signal, WhatsApp, ntfy, Discord, Teams, web push, iMessage and SMS | In the chat itself |
 
 ### What the State Keeps
 
@@ -132,16 +132,64 @@ Each tick of `bots channel listen <channel>` sweeps that channel's own state aft
 
 | State | Kept for | Why |
 |-------|----------|-----|
-| A queue entry that ended `delivered`, `failed` or `unknown` | 14 days after its last move | Recent outcomes stay readable. An entry still `queued` or `sending` is never deleted, whatever its age |
+| A queue entry that ended `delivered`, `failed` or `unknown` | 14 days after its last move | Recent outcomes stay readable. An entry still `queued` or `sending` is never deleted, whatever its age, and neither is a dead letter until you dismiss or resend it. The 14 days then count from that close |
 | A Telegram seen record | 26 hours | Telegram keeps an undelivered update for at most 24 hours, and the record outlives that by a 2-hour margin |
 | A WhatsApp seen record | 38 hours | Meta retries a webhook over 36 hours, plus the same margin |
 | A Slack, Signal or Discord seen record | 7 days plus the margin | None of the three documents a redelivery window, and a Discord resume replays what a dropped socket missed, so the record is kept a week until a source gives one |
+| An SMS seen record | For good | A Twilio signature carries no timestamp, so the seen record is the only thing that keeps a replayed signed request from answering a later prompt |
 
 A seen record is what makes a redelivered message a duplicate, so each is kept past its provider's window and a deleted record can no longer meet a redelivery. Conversations are not swept here.
 
+### Dead Letters
+
+A dead letter is a send that may not have arrived: an entry that ended `unknown` or `failed` and that you have not closed yet. A queued prompt ended `failed` with `item-answered`, because its item was answered first, is no dead letter. Nothing resends a dead letter on its own, because a part that may have landed is never posted again by the runtime.
+
+```text
+$ bots channel dead
+send-3f2a... telegram 81234567 unknown age 2h0m landed 1/3 (Telegram sendMessage failed: socket hang up)
+bots: resend one with bots channel resend <key>, or close it with bots channel dismiss <key>
+$ bots channel resend send-3f2a...
+bots: send-3f2a... to telegram 81234567 is unknown: Telegram sendMessage failed: socket hang up
+bots: parts 1 of 3 landed
+bots: part 2 may have landed too
+bots: a resend posts the whole message again under a new key, so a part that landed arrives twice
+Type yes to resend it: yes
+bots: channel telegram: send-3f2a... resent as resend-9c1e...; it goes out on the next drain
+$ bots channel dismiss send-77b0...
+bots: channel telegram: send-77b0... dismissed
+```
+
+| Verb | What it does |
+|------|--------------|
+| `bots channel dead [--json]` | Lists every dead letter, oldest first, with its key, channel, chat, state, age since its last move, the parts on record as landed out of all parts, and why it stopped. `--json` prints `{ "version": 1, "deadLetters": [...] }`, each with `key`, `channel`, `conversationId`, `chatThreadId`, `state`, `enqueuedAt`, `updatedAt`, `ageSeconds`, `partCount`, `landedParts`, `runId`, `itemId` and `error`. It writes nothing, so a bot run may call it |
+| `bots channel resend <key>` | Shows what landed and asks a typed yes. On yes it queues the whole message again under a new key, `resend-` plus a hash of the old key, and closes the old entry with `resentAs` naming the new one. The new entry goes out on the listener's next tick or the next `bots channel drain`. A prompt whose item is no longer open is refused with `queue-item-closed` |
+| `bots channel dismiss <key>` | Closes the entry without sending anything, so it leaves the list |
+| `bots channel dismiss --older-than <age>` | Closes every dead letter that last moved at least that long ago (`30m`, `12h`, `7d`), after a typed yes that names how many and the oldest. Only the entries that prompt counted are closed, so one that crosses the age while you read it stays open. One a drain or a reconcile holds at that moment stays open and is named, and the verb then exits 1 |
+
+The text list prints the oldest 50 and a line naming how many newer ones it left out; `--json` carries every one. A dead letter stays on disk until it is closed, so a pile left by a removed chat or a revoked credential grows until you close it with `--older-than`.
+
+Both close verbs refuse an entry that is no dead letter with `queue-not-dead-letter` and exit 4, and refuse an entry a drain or a reconcile holds at that moment with `queue-entry-busy`. The run's delivery row in `bots status` keeps the outcome the send ended with. A resend that is delivered updates that row.
+
+**Reconcile.** A listener whose provider can look a send up by the key the runtime posted it with asks about each `unknown` entry of its channel, at most every 5 minutes, once the entry has stood still for 2 minutes and for up to 24 hours after. It asks about the part that may have landed, only in the chat and thread the drain recorded on that part when it went out; a part written before that record existed is left as it is. Lookups run apart from the listener's drain, and one pass stops starting lookups after 60 seconds, so a slow provider never holds a chat's replies. An entry that moved during its lookup, for example under a platform failure report, keeps that move. The entry moves only on a definite answer:
+
+| The provider says | Entry | The dead-letter view |
+|-------------------|-------|----------------------|
+| It holds the part, and no later part is left | `delivered`, with the part's id recorded | Leaves the list |
+| It holds the part, and later parts were never posted | `failed`, `reconcile-incomplete` | Stays, with that part counted as landed |
+| It holds no such part, and can prove the part never existed | `failed`, `reconcile-not-sent` | Stays, ready to resend. No current provider gives this answer |
+| It cannot tell, or the lookup fails | `unknown`, unchanged | Stays |
+
+Reconcile never posts anything. Which providers answer:
+
+| Channel | Lookup |
+|---------|--------|
+| Slack | Sent only. Every posted part carries message metadata of type `skilled_bots_send` naming its key and part, and reconcile reads `conversations.history`, or `conversations.replies` for a part posted in a thread, from 10 minutes before the entry was queued, the clock skew it allows. A match settles the part as landed. No match stays unresolved, never not sent, because a post a person deleted and a host clock further ahead than the skew look the same as a post that never went. A read refused for scope, a body with no message list, or a history longer than 5 pages of 200 messages stays unresolved too. It needs the `channels:history` or `im:history` scope the chat already needs. If the workspace refuses message metadata (an error naming `metadata`), the post goes again once without it, the workspace is recorded in `channels/slack-no-metadata-<secret>.json`, every later post goes without metadata, and every lookup in that workspace stays unresolved. `bots channel list` and the doctor name the file; once the Slack app accepts metadata, delete it. If that record cannot be written, the refused post ends `failed` with `slack-metadata-flag-unwritable`, because nothing was posted |
+| WhatsApp | No lookup. A status webhook that reports a part `failed` after it was posted fails the entry, an `unknown` one included, and names that part, which no longer counts as landed |
+| Telegram, Signal, ntfy, Discord, Teams, web push, iMessage, SMS | No lookup by a client id, so an `unknown` entry waits for you |
+
 ### What `bots channel list` Shows
 
-`bots channel list` prints one row per configured channel, then a `listener <channel> up since <instant>` or `listener <channel> down` line for it. After the rows it prints one `held <channel> <conversation> <count>` line per chat holding a prompt, where a prompt several chats hold counts once in each, then one `window whatsapp <chatId> open until <instant>`, `window whatsapp <chatId> closed since <instant>` or `window whatsapp <chatId> unknown` line per linked WhatsApp chat, then one `notApprover <actor> <count>` line per actor a chat refused. `--json` carries `held`, `listener` and `listenerSince` on each row, a top-level `notApprover` list of `actor`, `failures` and `lastAttemptAt`, and a top-level `windows` list of `channel`, `chatId`, `state`, `until` and `since`.
+`bots channel list` prints one row per configured channel, then a `listener <channel> up since <instant>` or `listener <channel> down` line for it. After the rows it prints one `held <channel> <conversation> <count>` line per chat holding a prompt, where a prompt several chats hold counts once in each, then one `window whatsapp <chatId> open until <instant>`, `window whatsapp <chatId> closed since <instant>` or `window whatsapp <chatId> unknown` line per linked WhatsApp chat, then one `notApprover <actor> <count>` line per actor a chat refused, then one `dead <channel> <count>` line per channel that has a dead letter, then one `slack-no-metadata <secret> since <instant>` line per Slack workspace recorded as refusing message metadata, naming the file to delete once the app accepts it. `--json` carries `held`, `listener` and `listenerSince` on each row, a top-level `notApprover` list of `actor`, `failures` and `lastAttemptAt`, a top-level `windows` list of `channel`, `chatId`, `state`, `until` and `since`, and, only while a dead letter exists, a top-level `dead` list of `channel` and `count`, and, only while a workspace is recorded, a top-level `slackNoMetadata` list of `secret`, `since`, `error` and `file`. The doctor warns when one channel holds 500 or more dead letters, because every drain pass reads every queue file.
 
 ---
 
@@ -172,9 +220,9 @@ What a chat may do also depends on how well its channel proves who sent a messag
 | b | A signed webhook | WhatsApp, Microsoft Teams | answer, start, chat |
 | c | Mail authentication results | none yet | answer only |
 | d | A shared secret in a request from the phone | ntfy (answers through its reply topic once linked), web push (answers on its own page) | answer only |
-| e | A handle that can be spoofed or recycled, such as a phone number | iMessage | answer only after a link, never start |
+| e | A handle that can be spoofed or recycled, such as a phone number | iMessage, SMS | answer only after a link, never start |
 
-The channel's tier is asked first, then the roster, and the tier never stands in for the roster check or the per-item lock. A chat that uses a verb its channel lacks gets one line naming the verb, such as `This email chat lacks the start verb, so no run was started.`, and nothing is queued or stored. Every chat channel shipped today is tier a or b, so none of them lost a verb. ntfy is tier d: a press on its reply topic answers a prompt and nothing else, and passes the tier check, the roster and the per-item lock. Web push is tier d too: its page answers a prompt and nothing else, and every answer passes the tier check, the roster and the per-item lock. iMessage is tier e: a linked handle may answer a prompt it was sent, and nothing it sends starts a run. There is no per-channel override in config: the tier is the policy.
+The channel's tier is asked first, then the roster, and the tier never stands in for the roster check or the per-item lock. A chat that uses a verb its channel lacks gets one line naming the verb, such as `This email chat lacks the start verb, so no run was started.`, and nothing is queued or stored. Every chat channel shipped before iMessage and SMS is tier a or b, so none of them lost a verb. ntfy is tier d: a press on its reply topic answers a prompt and nothing else, and passes the tier check, the roster and the per-item lock. Web push is tier d too: its page answers a prompt and nothing else, and every answer passes the tier check, the roster and the per-item lock. iMessage is tier e: a linked handle may answer a prompt it was sent, and nothing it sends starts a run. SMS is tier e too: a linked phone answers a prompt it was sent, and a text never starts a run or chats. There is no per-channel override in config: the tier is the policy.
 
 A delivery target in a bot's definition names the chat a parked prompt goes to: `delivery.targets: ["telegram:81234567"]`, in the `<channel>:<address>` form `delivery.ts` already parses.
 
@@ -201,12 +249,16 @@ The contract gives each channel one `secret`. Slack needs an app-level token and
 | `webpush` | `<secret>` | The token key that signs each single-use answer token, made on the host | every push of a prompt and every answer |
 | `webpush` | `<secret>-vapid` | The VAPID private key, made on the host | every push |
 | `webpush` | `<secret>-origin` | The page's https origin | every push's link |
+| `sms` | `<secret>` | The Twilio auth token, the key of `X-Twilio-Signature` and half of the send credential | the webhook check and every send |
+| `sms` | `<secret>-account-sid` | The Twilio account SID | the send URL and the send credential |
+| `sms` | `<secret>-from` | The Twilio number every text is sent from | every send |
+| `sms` | `<secret>-webhook-url` | The public https address Twilio calls, the exact address it signs | the webhook check |
 
 With the contract's sample, Slack reads `slack-app-token` and `slack-app-token-bot`. The phone number id and the account number are not credentials, and they sit in the vault because the config has no other place for them and the vault already keeps them off every log. A missing derived name refuses `secret-unknown` before any I/O, the same as a missing primary name.
 
 **The length bound.** A derived name must stay within the 64 characters of the secret-name grammar. The longest suffix is `-phone-number-id`, 16 characters, so a `whatsapp` entry's `secret` is at most 48 characters. `bots channel link whatsapp --secret <name>` refuses a name longer than 48 characters with `secret-name-invalid` and exit 4, before it writes the entry, so the bound is checked where the name is chosen rather than discovered at the first `listen`. A name that reaches the vault anyway derives a name the vault cannot hold: `bots secret set` refuses it `secret-name-invalid`, and `bots channel listen whatsapp` then refuses `secret-unknown`.
 
-**The fixed addresses.** Four addresses are fixed rather than configured: the Signal daemon at `http://127.0.0.1:8080`, the WhatsApp webhook listener at `127.0.0.1:8787`, the web push page server at `127.0.0.1:8789` and the Teams listener at `127.0.0.1:8790`. Start the daemon and the tunnel on those addresses, and the `daemon:signal` and `tunnel:whatsapp` jobs keep them there. `channels/config.json` gains no key for either, so a later key for either counts as an added key.
+**The fixed addresses.** Five addresses are fixed rather than configured: the Signal daemon at `http://127.0.0.1:8080`, the WhatsApp webhook listener at `127.0.0.1:8787`, the SMS webhook listener at `127.0.0.1:8788`, the web push page server at `127.0.0.1:8789` and the Teams listener at `127.0.0.1:8790`. Start the daemon and the tunnel on those addresses, and the `daemon:signal` and `tunnel:whatsapp` jobs keep them there. `channels/config.json` gains no key for either, so a later key for either counts as an added key.
 
 ---
 
@@ -521,15 +573,50 @@ Send `731406` from the phone or account you want to link, a handle other than th
 
 ---
 
-## 13. WHEN SOMETHING FAILS
+## 13. SMS
+
+SMS reaches any phone through Twilio. A phone number can be spoofed or handed to someone else, so SMS is tier e: a linked phone answers a prompt it was sent, and a text never starts a run or talks to a bot, before or after a link. Every text costs a fee, and a US number needs A2P 10DLC registration before carriers deliver its texts. The account, the number, the registration and the fees are the operator's, and Twilio's current pricing page is the source for the fees.
+
+| Item | Detail |
+|------|--------|
+| Credentials | The Twilio auth token, the account SID, the Twilio number and the public webhook address |
+| Public URL | A hostname on the VM's ingress, a named tunnel or a TLS proxy, forwarding to the listener at `127.0.0.1:8788`. Set it as the number's incoming message webhook, method POST, and store the same address as `sms-webhook-url`. Setup installs no tunnel |
+| The signature | Every request must carry `X-Twilio-Signature`: HMAC-SHA1 under the auth token over the stored address followed by each form field's name and value, sorted by name. A missing or wrong signature answers 403 before any field is read, and a form that does not decode answers 400. A signature over the same https address with `:443` written out, or left out, is taken too, as Twilio's own libraries take it |
+| Answers | Only a text that is one bare number answers, so a yes or no prompt asks for 1 or 2. STOP, START, HELP, every other word and a number with anything beside it, such as `1st`, `1.5` or `1, wait`, answer nothing, because the carrier acts on its keywords itself and a misread `1` would approve a yes or no prompt. An out-of-range number gets `Reply with a number from 1 to N, or answer on the host.` A prompt with its own options has no decline by number unless one of its options is one, so decline it on the host with `bots answer` |
+| Replies | A reply goes only to a linked phone, plus the one link confirmation a phone earns by sending the code the host printed. A stranger, a wrong code or a stray word gets no reply, so a forged sender cannot make the host text a number of its choosing. A linked phone gets at most 3 refusal replies an hour and none after, so a sender spoofing it cannot turn each text into a paid one. The line confirming a recorded answer is never held back |
+| Outbound | A bot's `sms:` target must be a linked phone. Delivery to any other number ends `not-attempted` with evidence `channel-not-linked`, and the transport refuses such a send `sms-not-linked` before any call, so no path texts a number that did not link itself |
+| Redelivery | Twilio posting the same text again is dropped by its `MessageSid` seen record. A Twilio signature carries no timestamp, so SMS seen records are never pruned: a replayed signed request can never answer a later prompt, however long it stays open |
+| The token | Read from the vault at every request and every send. It travels in the `Authorization: Basic` header only, never in a URL, an error or a log line, and no log line carries a message body |
+| Pacing | Twilio limits the sending number, not the recipient: a US long code sends about one segment a second, and one 1600-character part is up to 11 GSM-7 or 24 UCS-2 segments. The transport spaces its calls from one sending number a second apart and Twilio queues the excess on its side. The listener and `bots channel drain` each pace their own calls, so they are not spaced against each other. A text longer than 1600 characters goes out in parts |
+
+```text
+$ printf '%s\n' "$TWILIO_AUTH_TOKEN" | bots secret set sms
+$ printf '%s\n' "$TWILIO_ACCOUNT_SID" | bots secret set sms-account-sid
+$ printf '%s\n' '+15550100' | bots secret set sms-from
+$ printf '%s\n' 'https://sms.example.com/sms' | bots secret set sms-webhook-url
+$ bots channel listen sms
+bots: sms listening on 127.0.0.1:8788
+```
+
+`bots channel setup sms` does the same, adds the roster owner, installs the `listen:sms` job and prints the link code you text to the Twilio number. A bot names a linked phone in its delivery targets, for example `delivery.targets: ["sms:+15550123"]`. A base secret name is at most 52 characters, because `-account-sid` and `-webhook-url` add 12, and `bots channel link sms --secret` and `bots channel setup sms` refuse a longer one before they write anything. A recipient who texted STOP fails its entry with `sms-opted-out`, and only a START from that phone undoes it.
+
+| Check | How | Pass |
+|-------|-----|------|
+| Preflight | `bots secret list` | `sms`, `sms-account-sid`, `sms-from` and `sms-webhook-url` are listed |
+| Health | `listen sms` reads the four values and refuses a webhook address that is not https | The first stderr line reads `bots: sms listening on 127.0.0.1:8788` |
+| Rotation | Rotate the auth token in the Twilio console, then set `sms` again | The token is read at every request and send, so the next one uses the new token |
+
+---
+
+## 14. WHEN SOMETHING FAILS
 
 | Symptom | Where it shows | What to do |
 |---------|----------------|------------|
 | `bots: channel-roster-missing` on `link` | stderr, exit 4 | Section 2 step 1 |
 | `bots: secret-unknown: <name>` on `listen` | stderr, exit 4 | Set the named secret. A derived name is listed in section 3 of this page |
 | `bots: channel-listening` | stderr, exit 4 | Another `listen` holds `channels/listen-<channel>.lease`. Stop it first |
-| A notice reads `unknown` in `bots status` | the run's delivery entry | The send may have landed. It is never retried. Check the chat by hand. A Telegram, Slack, WhatsApp, ntfy, Discord or Teams send or edit call that gets no answer within 30 seconds also ends here, the limit applying to each call, so a long message cut into several messages may take 30 seconds per part, because the provider may have taken the message before it went quiet |
-| `bots: channel-offline: <detail>` on `drain` or `send` | stderr, exit 4, and the entry stays `queued` | The host could not reach the Telegram, Slack, WhatsApp, ntfy, Discord or Teams API before the part it was posting left the host. Parts that landed earlier stay recorded, and the retry starts at the first part that did not land. Only a pre-connect cause code counts: `ECONNREFUSED`, `ENOTFOUND`, `EAI_AGAIN`, `ENETUNREACH` or `EHOSTUNREACH`. That part was not sent, so the entry keeps its attempt count and the pass stops. The listener's next tick, or `bots channel drain` once the network is back, sends it. Any other network error, a dropped socket or a TLS failure included, ends `unknown` |
+| A notice reads `unknown` in `bots status` | the run's delivery entry | The send may have landed. It is never retried on its own. On Slack the listener asks the provider and settles it once it finds the post; otherwise check the chat by hand, then close it with `bots channel resend <key>` or `bots channel dismiss <key>` from `bots channel dead`. A Telegram, Slack, WhatsApp, ntfy, Discord, Teams or SMS send or edit call that gets no answer within 30 seconds also ends here, the limit applying to each call, so a long message cut into several messages may take 30 seconds per part, because the provider may have taken the message before it went quiet |
+| `bots: channel-offline: <detail>` on `drain` or `send` | stderr, exit 4, and the entry stays `queued` | The host could not reach the Telegram, Slack, WhatsApp, ntfy, Discord, Teams or Twilio API before the part it was posting left the host. Parts that landed earlier stay recorded, and the retry starts at the first part that did not land. Only a pre-connect cause code counts: `ECONNREFUSED`, `ENOTFOUND`, `EAI_AGAIN`, `ENETUNREACH` or `EHOSTUNREACH`. That part was not sent, so the entry keeps its attempt count and the pass stops. The listener's next tick, or `bots channel drain` once the network is back, sends it. Any other network error, a dropped socket or a TLS failure included, ends `unknown` |
 | `rate-limited` or `pair-rate-limited` on a WhatsApp entry | the queue entry's `error.kind` | Meta throttled the account (codes `130429`, `80007` and `4`) or the one recipient (code `131056`). The kind is read from the body's error code, whatever HTTP status carried it, and the entry waits out the back-off before the next drain retries it |
 | A notice reads `failed` in `bots status` | the run's delivery entry | The provider accepted the send and then could not deliver it, as a WhatsApp send outside the 24-hour window does. Or a later part of a long message was refused after the first parts arrived, so the chat shows the start of the message and not the rest. Each try that ends in a rate limit also spends one of the five attempts, even when it posted parts first, so a long message rate-limited five times ends `failed` part way. The prompt's index entry is gone, so a reply cannot answer it. Answer on the host with `bots answer` |
 | `whatsapp-window-closed` on a WhatsApp entry, or `window whatsapp <chatId> closed since <instant>` in `bots channel list` | the queue entry's `error.kind`, or the window line | The chat has not written in 24 hours, so the send ended before any call and is never retried. Ask the person to send any message in the chat, then send again, or answer on the host with `bots answer` |
@@ -538,6 +625,7 @@ Send `731406` from the phone or account you want to link, a handle other than th
 | `invalid-request-guard` on a Discord entry | the queue entry's `error.kind` | Discord refused 1,000 calls in 10 minutes, so every call is held until the window moves on. The entry is retried after the wait it carries. Look for a bad token or a chat the bot cannot post in |
 | `queueDepth` grows in `bots channel list` | the channel row | The transport is down or rate limited. `bots channel drain` retries due entries and exits 1 when any due entry ended `failed` or `unknown` in that pass, else 0 |
 | `waits for <key> in its chat` on `bots channel drain`, or `bots channel send` prints `queued` | the drain line, the queue entry | An earlier message to the same chat is in back-off or in flight, so this one keeps its place behind it. It goes once the earlier one is delivered, failed or unknown. With no listener running, run `bots channel drain` after the wait. Section 1 under Pacing and Order |
+| `dead <channel> <count>` in `bots channel list` | the dead line | That many sends on the channel may not have arrived. `bots channel dead` lists them; resend or dismiss each. Section 1 under Dead Letters |
 | `listener <channel> down` in `bots channel list` | the listener line | No listener holds that channel's lease. Run `bots channel listen <channel>` by hand, or install the kept-alive job with `bots schedule install listen:<channel>` and lift its first-install hold with `bots enable listen:<channel>` |
 | `held <channel> <conversation> <count>` above 0 in `bots channel list` | the held line | That chat holds a prompt that waits for an answer. Answer it from the chat or on the host with `bots answer` |
 | A prompt sits `queued` with no `listen` running | the queue folder | `bots channel listen <channel>` drains its own channel after every inbound turn and on a 60 s tick, so a prompt leaves the queue while a listener runs. With no listener, run `bots channel drain` by hand, or install the drain job or the channel's kept-alive listener job |

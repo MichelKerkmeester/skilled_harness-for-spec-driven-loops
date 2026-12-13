@@ -10,9 +10,9 @@
 
 use unicode_width::UnicodeWidthStr;
 
-use crate::ids::{Surface, Tab};
+use crate::ids::Surface;
 use crate::layout::overlay::{card_content, card_width};
-use crate::model::{InboxItem, ItemEntry, ItemState, Role};
+use crate::model::{InboxItem, ItemEntry, Role};
 use crate::state::{
     chat_held_step_words, chat_queued_line, file_list_matches, history_matches, is_notice,
     page_item_at, page_items, page_schedule, page_unread, utc_day, ChatFailed, ChatMode, NoticeKey,
@@ -111,11 +111,7 @@ pub fn viewer_max(state: &State) -> usize {
 pub fn chat_width(state: &State) -> usize {
     // The transcript is cut to the chat pane's text columns, the ones a ruled pane keeps inside
     // its rule, which is what the open pane draws in at every width.
-    crate::layout::pane::geometry(
-        crate::layout::frame::body_rect(state),
-        crate::layout::pane::PaneKind::Chat,
-    )
-    .width
+    crate::layout::pane::geometry(crate::layout::frame::body_rect(state)).width
 }
 
 /// Whether the chat composer draws its rounded frame: a body of nine rows or more with a bot chosen.
@@ -130,12 +126,13 @@ pub fn chat_composer_framed(state: &State) -> bool {
 
 /// The open Inbox item the chat's bot waits on, which the chat pane folds above its composer.
 ///
-/// The row costs no read, because it comes from the inbox read the app already makes on every tab.
-/// It stays away where the status row already carries the notice, which is under the width the bots
-/// sidebar draws at. It stays away too where the body cannot hold the whole sentence, so one ask is
-/// never said twice and never arrives cut in half.
+/// The row costs no read, because it comes from the inbox read the app already makes on every screen.
+/// It draws at every width, the stacked layout included, because no other row of the page names the
+/// question. It stays away on a body too short to spare the row, where the transcript's few rows
+/// matter more: a landscape phone, and the page under an 80x24 stacked panel, whose own line for
+/// the bot names the question.
 pub fn chat_ask_item(state: &State) -> Option<&InboxItem> {
-    if !chat_composer_framed(state) || !state.sidebar() || state.body_rows() < CHAT_ASK_ROWS {
+    if !chat_composer_framed(state) || state.body_rows() < CHAT_ASK_ROWS {
         return None;
     }
     let bot = state.chat_view.bot.as_ref()?;
@@ -151,7 +148,9 @@ pub fn chat_ask_item(state: &State) -> Option<&InboxItem> {
         .inbox
         .rows
         .iter()
-        .find(|item| item.state == ItemState::Open && item.bot_id == bot.0)
+        // An ask answered from this screen stops waiting before the next inbox read drops it, so
+        // the row reads the same waiting predicate as the counts and the bots panel.
+        .find(|item| crate::state::waiting(state, item) && item.bot_id == bot.0)
         .filter(|item| !carded.contains(&item.id.0))
 }
 
@@ -199,7 +198,7 @@ pub fn chat_notice_row(state: &State) -> bool {
 /// with the key that acts on it. The status row keeps every screen-wide notice. Absent where the
 /// composer draws no rules, as on a short body, where the status row carries the failure instead.
 pub fn chat_notice(state: &State) -> Option<(&StatusLine, Option<NoticeKey>)> {
-    if state.active_tab != Tab::Chat || !chat_composer_framed(state) {
+    if !chat_composer_framed(state) {
         return None;
     }
     let line = state.last_error.as_ref()?;
@@ -238,7 +237,7 @@ pub fn chat_resend_key(state: &State) -> Option<NoticeKey> {
 /// The status row carries the failure there, so it names the same key the notice row would have
 /// carried, and the reader keeps the step that sends the line again.
 pub fn chat_status_key(state: &State) -> Option<NoticeKey> {
-    if state.active_tab != Tab::Chat || chat_composer_framed(state) {
+    if chat_composer_framed(state) {
         return None;
     }
     let line = state.last_error.as_ref()?;
@@ -270,13 +269,9 @@ pub fn rename_line(text: &str, width: usize) -> String {
 /// The search line drawn above the composer while a search is open: the transcript search's text,
 /// its place among the matches and its keys, or the history search's text and keys.
 pub fn chat_search_line(state: &State) -> Option<String> {
-    // The rename prompt stands where a search line would, on the Chat tab only, so it takes the
-    // row here. The pane draws that row through `rename_line` at its own width, and this unclipped
+    // The rename prompt stands where a search line would, so it takes the row here. The pane draws that row through `rename_line` at its own width, and this unclipped
     // form only counts the row.
     if let Some(prompt) = &state.rename {
-        if state.active_tab != Tab::Chat {
-            return None;
-        }
         return Some(rename_line(&prompt.text, usize::MAX));
     }
     if let Some(search) = &state.transcript_search {
@@ -332,21 +327,21 @@ pub fn file_list_window(state: &State) -> usize {
 }
 
 /// The rows the open file list takes above the composer: its file rows, or the one row that says
-/// it is listing or found no file, and its key row. None while it is closed or off the Chat tab.
+/// it is listing or found no file, and its key row. None while it is closed or off the page.
 pub fn chat_file_list_rows(state: &State) -> usize {
-    if state.file_list.is_none() || state.active_tab != Tab::Chat {
+    if state.file_list.is_none() {
         return 0;
     }
     let files = file_list_matches(state).len().min(file_list_window(state));
     files.max(1) + 1
 }
 
-/// The rows the framed composer takes beside its draft rows: the frame's two edges and the status
-/// line under it.
-pub const COMPOSER_FRAME_ROWS: usize = 3;
+/// The rows the framed composer takes beside its draft rows: its one rule above them, since the
+/// screen's rule under the page closes it.
+pub const COMPOSER_FRAME_ROWS: usize = 1;
 
-/// The rows the composer takes with a one-row draft: its frame, the line inside it and the status
-/// line under it, or its one bare row under the height the frame needs.
+/// The rows the composer takes with a one-row draft: its frame and the line inside it, or its one
+/// bare row under the height the frame needs.
 pub(super) fn chat_composer_rows(state: &State) -> usize {
     if chat_composer_framed(state) {
         1 + COMPOSER_FRAME_ROWS
@@ -687,6 +682,25 @@ pub fn card_scroll(state: &State) -> Option<usize> {
     Some(lines.len().saturating_sub(last + 1))
 }
 
+/// The scroll that ends the transcript window on the last line of the open card's question, so a
+/// window too short for the whole card still draws the whole ask. Absent while no card of the shown
+/// page holds the prompt.
+pub fn ask_scroll(state: &State) -> Option<usize> {
+    let overlay = state.overlay.as_ref()?;
+    let items = page_items(state);
+    let at = items
+        .iter()
+        .position(|item| matches!(item, PageItem::Card(card) if card.id == overlay.item_id))?;
+    let width = chat_width(state);
+    let lines = chat_lines(state, width);
+    let head = lines
+        .iter()
+        .position(|line| matches!(line, ChatLine::Card(item, 0) if *item == at))?;
+    // The card's head is its line 0, so the question's last content line is the card's line `end`.
+    let (_, end) = card_content(state, overlay, card_width(width)).question;
+    Some(lines.len().saturating_sub(head + end + 1))
+}
+
 /// Whether a display line opens an entry of the page: a turn's first line, a run or a card's head.
 /// A window at rest is cut only at such a line, so no entry draws without its start.
 fn opens_entry(line: &ChatLine) -> bool {
@@ -881,6 +895,57 @@ fn rest_window(lines: &[ChatLine], rows: usize) -> RestWindow {
     tail
 }
 
+/// The window a typed answer on the open card takes while the page stands where it moved to show
+/// the card, its window ending on the card's last line, the typed one.
+///
+/// It draws one marker row over the card's lines and, when turns follow the card, one under them,
+/// with no blank beside either. The words being written are what the operator must see, and a
+/// short window keeps the question above them whenever both fit. The card's head comes back once
+/// the typing ends. Absent while no card takes typing, the page stands elsewhere, or the card
+/// stands too near the top to need the window.
+fn typing_window(
+    state: &State,
+    lines: &[ChatLine],
+    rows: usize,
+    scroll: usize,
+) -> Option<Vec<ChatLine>> {
+    let overlay = state.overlay.as_ref()?;
+    if !state.overlay_view.on_card || overlay.phase != crate::state::Phase::Typing {
+        return None;
+    }
+    let items = page_items(state);
+    let at = items
+        .iter()
+        .position(|item| matches!(item, PageItem::Card(card) if card.id == overlay.item_id))?;
+    let end = lines
+        .iter()
+        .rposition(|line| matches!(line, ChatLine::Card(item, _) if *item == at))?
+        + 1;
+    if lines.len() - end != scroll {
+        return None;
+    }
+    let below = scroll > 0;
+    let room = rows - 1 - usize::from(below);
+    if end <= room {
+        return None;
+    }
+    let start = end - room;
+    let above = lines[..start]
+        .iter()
+        .filter(|line| matches!(line, ChatLine::Meta(_)))
+        .count();
+    let mut window = vec![earlier_row(above, start)];
+    window.extend(lines[start..end].iter().cloned());
+    if below {
+        let newer = lines[end..]
+            .iter()
+            .filter(|line| matches!(line, ChatLine::Text(TextLine { first: true, .. })))
+            .count();
+        window.push(ChatLine::Newer(newer));
+    }
+    Some(window)
+}
+
 /// The lines the transcript window draws at rest, top first.
 fn rest_lines(lines: &[ChatLine], rows: usize) -> Vec<ChatLine> {
     let rest = rest_window(lines, rows);
@@ -934,6 +999,11 @@ pub fn chat_window(state: &State, width: usize, rows: usize) -> Vec<ChatLine> {
         .scroll_from_bottom
         .min(scroll_limit(rows, len));
     if rows > 3 {
+        if len > rows {
+            if let Some(window) = typing_window(state, &lines, rows, scroll) {
+                return window;
+            }
+        }
         return if scroll > 0 {
             scrolled_window(&lines, rows, scroll)
         } else {

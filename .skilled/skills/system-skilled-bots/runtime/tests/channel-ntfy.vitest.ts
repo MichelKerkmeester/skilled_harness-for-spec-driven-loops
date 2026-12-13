@@ -17,7 +17,8 @@ import { createServer } from 'node:http';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { writePromptEntry } from '../lib/channel-approval.js';
-import { rosterAdd, rosterRemove } from '../lib/channel-link.js';
+import { readRoster, rosterAdd } from '../lib/channel-link.js';
+import { operatorsFile } from '../lib/state-root.js';
 import { drainQueue, enqueueChannel, listQueueEntries, readQueueEntry } from '../lib/channel-queue.js';
 import {
   answerTokensFile,
@@ -247,6 +248,18 @@ const PARK = 'STUB:decide=Rotate the production database password tonight?\nSTUB
 // ───────────────────────────────────────────────────────────────────
 // 3. THE NOTICE
 // ───────────────────────────────────────────────────────────────────
+
+
+/**
+ * Take a member off the roster file by hand and keep its links, the state a
+ * host left before removing a member also removed its links. A press from such
+ * a stale link must still be refused.
+ */
+function dropFromRosterKeepingLinks(stateRoot: string, identity: string, name: string): void {
+  const roster = readRoster(stateRoot, identity);
+  if (roster === null) throw new Error('no roster');
+  writeFileSync(operatorsFile(stateRoot, identity), `${JSON.stringify({ ...roster, members: roster.members.filter((member) => member !== name) })}\n`);
+}
 
 describe('an ntfy notice carries a title and the deep link and no prompt text', () => {
   it('posts a parked prompt as a title and the link, with no prompt text anywhere on the wire', async () => {
@@ -776,7 +789,7 @@ describe('the reply-topic reader', () => {
   it('roster: a press made as an actor the roster no longer names is refused, and its token stays open for a press that may answer', async () => {
     const { world, server } = await answeringWorld('bob');
     const { itemId, actions } = await parkAndNotify(world, server);
-    expect(rosterRemove(world.stateRoot, IDENTITY, 'bob').ok).toBe(true);
+    dropFromRosterKeepingLinks(world.stateRoot, IDENTITY, 'bob');
     const logs: string[] = [];
     const { transport, running } = await listen(world, server, logs);
 
@@ -861,7 +874,7 @@ describe('the reply-topic reader', () => {
   it('a refusal notice the server never answers does not hold up the next press', async () => {
     const { world, server } = await answeringWorld('bob');
     const { itemId, actions } = await parkAndNotify(world, server);
-    expect(rosterRemove(world.stateRoot, IDENTITY, 'bob').ok).toBe(true);
+    dropFromRosterKeepingLinks(world.stateRoot, IDENTITY, 'bob');
     const logs: string[] = [];
     // Every notice post from the listener hangs until its own timeout, as a stalled server would leave it.
     const stalled: NtfyFetchLike = (url, init) =>

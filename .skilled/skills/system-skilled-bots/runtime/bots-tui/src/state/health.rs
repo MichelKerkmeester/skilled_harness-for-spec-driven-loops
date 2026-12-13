@@ -4,7 +4,8 @@
 
 //! The health page's data and the rows it draws from the status read: a block for each bot that
 //! needs a look, a line for each listener that is not healthy, and a calm line when neither
-//! applies.
+//! applies. The settings page shares its sheet and keys: how the screen was started and the flag
+//! that changes each setting.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -33,15 +34,53 @@ const WAITING_LINE: &str = "No status read has landed yet.";
 /// The line above the rows of an older read, when the newest status read failed.
 const STALE_LINE: &str = "The newest status read failed; this is the read before it.";
 
+/// The line above the settings, which says how one changes.
+const SETTINGS_LINE: &str = "Set when the screen starts; start it again with a flag to change one.";
+
 // ───────────────────────────────────────────────────────────────────
 // 3. TYPES
 // ───────────────────────────────────────────────────────────────────
 
-/// The health page's scroll, the first row it draws.
+/// The health page's scroll, the first row it draws, and whether it shows the settings instead.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Health {
     /// The first row the page draws.
     pub scroll: usize,
+    /// The sheet shows the screen's settings rather than what the bots need.
+    pub settings: bool,
+}
+
+/// How the screen was started, which the settings page reads back. Nothing here is stored: a
+/// setting changes only when the screen starts again with another flag.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Settings {
+    /// The sheet the screen draws in: `dark`, or `mono` without colour.
+    pub theme: &'static str,
+    /// The screen draws ASCII stand-ins for its glyphs.
+    pub ascii: bool,
+    /// The screen draws the Nerd Font icons.
+    pub nerd_font: bool,
+    /// The working mark stands still.
+    pub no_motion: bool,
+    /// A new waiting question posts a notice or rings the bell.
+    pub bell: bool,
+    /// A failed run posts a notice too.
+    pub bell_failed: bool,
+}
+
+/// The screen started with no flag: the dark sheet, Unicode glyphs, no icons, motion and no
+/// notices.
+impl Default for Settings {
+    fn default() -> Self {
+        Self {
+            theme: "dark",
+            ascii: false,
+            nerd_font: false,
+            no_motion: false,
+            bell: false,
+            bell_failed: false,
+        }
+    }
 }
 
 /// One row of the health page, before it is wrapped to the panel's width or styled.
@@ -65,6 +104,13 @@ pub enum HealthRow {
     Listener(String),
     /// A line about the page as a whole: calm, waiting for a read, or reading an older one.
     Note(String),
+    /// One setting's heading: its name and the value the screen started with.
+    Setting {
+        /// The setting's name.
+        name: &'static str,
+        /// The value the screen runs with.
+        value: String,
+    },
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -130,6 +176,66 @@ pub fn health_rows(state: &State) -> Vec<HealthRow> {
     }
     if !said {
         rows.push(HealthRow::Note(CALM_LINE.to_string()));
+    }
+    rows
+}
+
+/// The settings page's rows: a line that says how a setting changes, then each setting with its
+/// value and the flag or variable that changes it.
+pub fn settings_rows(state: &State) -> Vec<HealthRow> {
+    let set = &state.settings;
+    let word = |on: bool| if on { "on" } else { "off" }.to_string();
+    let editor = state.editor.as_ref().map_or_else(
+        || "none".to_string(),
+        |command| printable(&command.join(" ")),
+    );
+    let notices = match (set.bell, set.bell_failed) {
+        (_, true) => "questions and failed runs",
+        (true, false) => "questions",
+        (false, false) => "off",
+    };
+    let settings: [(&'static str, String, &str); 7] = [
+        (
+            "theme",
+            set.theme.to_string(),
+            "--mono or NO_COLOR draws without colour",
+        ),
+        (
+            "mouse",
+            word(state.mouse),
+            "--no-mouse leaves the mouse to the terminal",
+        ),
+        (
+            "notices",
+            notices.to_string(),
+            "--bell for waiting questions, --bell-failed for failed runs as well",
+        ),
+        (
+            "motion",
+            word(!set.no_motion),
+            "--no-motion keeps the working mark still",
+        ),
+        (
+            "icons",
+            word(set.nerd_font),
+            "--nerd-font draws the Nerd Font icons",
+        ),
+        (
+            "glyphs",
+            if set.ascii { "ascii" } else { "unicode" }.to_string(),
+            "--ascii draws plain stand-ins",
+        ),
+        (
+            "editor",
+            editor,
+            "VISUAL or EDITOR names the editor Ctrl+G and e open",
+        ),
+    ];
+    let mut rows = vec![HealthRow::Note(SETTINGS_LINE.to_string())];
+    for (name, value, change) in settings {
+        rows.push(HealthRow::Gap);
+        rows.push(HealthRow::Setting { name, value });
+        rows.push(HealthRow::Detail(change.to_string()));
     }
     rows
 }
@@ -476,6 +582,7 @@ mod tests {
             .iter()
             .map(|row| match row {
                 HealthRow::Bot { name, state } => format!("{name} {state}"),
+                HealthRow::Setting { name, value } => format!("{name} {value}"),
                 HealthRow::Detail(text)
                 | HealthRow::Fix(text)
                 | HealthRow::Listener(text)
