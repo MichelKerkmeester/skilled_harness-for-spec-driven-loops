@@ -613,10 +613,10 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
 
 
 
+
+
    ? hello asks · Decision                                   expires in 23h
      Ship the release?
-       1. Approve once
-       2. Deny
        3. Type an answer…
      typing · Enter arms your answer
      > ship it after the freeze
@@ -628,14 +628,12 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:3-7 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 12:3-3 fg=Red bg=Reset mod=BOLD
-style 12:5-14 fg=Reset bg=Reset mod=BOLD
-style 12:15-17 fg=DarkGray bg=Reset mod=NONE
-style 12:18-25 fg=Red bg=Reset mod=BOLD
-style 12:61-74 fg=Yellow bg=Reset mod=NONE
-style 13:5-21 fg=Reset bg=Reset mod=BOLD
-style 14:7-9 fg=Reset bg=Reset mod=DIM
-style 15:7-9 fg=Reset bg=Reset mod=DIM
+style 14:3-3 fg=Red bg=Reset mod=BOLD
+style 14:5-14 fg=Reset bg=Reset mod=BOLD
+style 14:15-17 fg=DarkGray bg=Reset mod=NONE
+style 14:18-25 fg=Red bg=Reset mod=BOLD
+style 14:61-74 fg=Yellow bg=Reset mod=NONE
+style 15:5-21 fg=Reset bg=Reset mod=BOLD
 style 16:7-9 fg=Reset bg=Reset mod=DIM
 style 17:5-35 fg=Reset bg=Reset mod=DIM
 style 20:3-4 fg=DarkGray bg=Reset mod=DIM
@@ -687,10 +685,10 @@ style 23:65-69 fg=DarkGray bg=Reset mod=NONE
 
 
 
+
+
    ? hello asks · Decision                                                                           expires in 23h
      Ship the release?
-       1. Approve once
-       2. Deny
        3. Type an answer…
      typing · Enter arms your answer
      > ship it after the freeze
@@ -702,14 +700,12 @@ style 23:65-69 fg=DarkGray bg=Reset mod=NONE
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-119 fg=DarkGray bg=Reset mod=DIM
 style 2:3-7 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 28:3-3 fg=Red bg=Reset mod=BOLD
-style 28:5-14 fg=Reset bg=Reset mod=BOLD
-style 28:15-17 fg=DarkGray bg=Reset mod=NONE
-style 28:18-25 fg=Red bg=Reset mod=BOLD
-style 28:101-114 fg=Yellow bg=Reset mod=NONE
-style 29:5-21 fg=Reset bg=Reset mod=BOLD
-style 30:7-9 fg=Reset bg=Reset mod=DIM
-style 31:7-9 fg=Reset bg=Reset mod=DIM
+style 30:3-3 fg=Red bg=Reset mod=BOLD
+style 30:5-14 fg=Reset bg=Reset mod=BOLD
+style 30:15-17 fg=DarkGray bg=Reset mod=NONE
+style 30:18-25 fg=Red bg=Reset mod=BOLD
+style 30:101-114 fg=Yellow bg=Reset mod=NONE
+style 31:5-21 fg=Reset bg=Reset mod=BOLD
 style 32:7-9 fg=Reset bg=Reset mod=DIM
 style 33:5-35 fg=Reset bg=Reset mod=DIM
 style 36:3-4 fg=DarkGray bg=Reset mod=DIM
@@ -738,11 +734,11 @@ style 39:89-93 fg=DarkGray bg=Reset mod=NONE
  bots
 ── hello ───────────────────────────────────────────────────────────────────────
 
-
    ? hello asks · Decision                                   expires in 23h
      Ship the release?
-       1. Approve once
-     ↓ 4 more lines · Ctrl+O read all
+       3. Type an answer…
+     typing · Enter arms your answer
+     > ship it after the freeze
 
    ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
@@ -751,13 +747,14 @@ style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-2 fg=DarkGray bg=Reset mod=DIM
 style 1:3-7 fg=Reset bg=Reset mod=BOLD | DIM | REVERSED
 style 1:8-79 fg=DarkGray bg=Reset mod=DIM
-style 4:3-3 fg=Red bg=Reset mod=BOLD
-style 4:5-14 fg=Reset bg=Reset mod=BOLD
-style 4:15-17 fg=DarkGray bg=Reset mod=NONE
-style 4:18-25 fg=Red bg=Reset mod=BOLD
-style 4:61-74 fg=Yellow bg=Reset mod=NONE
-style 5:5-21 fg=Reset bg=Reset mod=BOLD
-style 6:7-9 fg=Reset bg=Reset mod=DIM
+style 3:3-3 fg=Red bg=Reset mod=BOLD
+style 3:5-14 fg=Reset bg=Reset mod=BOLD
+style 3:15-17 fg=DarkGray bg=Reset mod=NONE
+style 3:18-25 fg=Red bg=Reset mod=BOLD
+style 3:61-74 fg=Yellow bg=Reset mod=NONE
+style 4:5-21 fg=Reset bg=Reset mod=BOLD
+style 5:7-9 fg=Reset bg=Reset mod=DIM
+style 6:5-35 fg=Reset bg=Reset mod=DIM
 style 9:3-17 fg=Reset bg=Reset mod=DIM
 style 10:0-79 fg=DarkGray bg=Reset mod=DIM
 style 11:1-5 fg=Reset bg=Reset mod=DIM
@@ -786,10 +783,10 @@ style 11:65-69 fg=DarkGray bg=Reset mod=NONE
 
 
 
+
+
    ? hello asks · Decision                                   expires in 23h
      Ship the release?
-       1. Approve once
-       2. Deny
        3. Type an answer…
      typing · Enter arms your answer
      > ship it after the freeze
@@ -801,12 +798,10 @@ style 11:65-69 fg=DarkGray bg=Reset mod=NONE
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
 style 2:3-7 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 12:3-3 fg=Reset bg=Reset mod=BOLD
-style 12:5-14 fg=Reset bg=Reset mod=BOLD
-style 12:18-25 fg=Reset bg=Reset mod=BOLD
-style 13:5-21 fg=Reset bg=Reset mod=BOLD
-style 14:7-9 fg=Reset bg=Reset mod=DIM
-style 15:7-9 fg=Reset bg=Reset mod=DIM
+style 14:3-3 fg=Reset bg=Reset mod=BOLD
+style 14:5-14 fg=Reset bg=Reset mod=BOLD
+style 14:18-25 fg=Reset bg=Reset mod=BOLD
+style 15:5-21 fg=Reset bg=Reset mod=BOLD
 style 16:7-9 fg=Reset bg=Reset mod=DIM
 style 17:5-35 fg=Reset bg=Reset mod=DIM
 style 20:3-4 fg=Reset bg=Reset mod=DIM
@@ -835,10 +830,10 @@ style 23:59-64 fg=Reset bg=Reset mod=DIM
 
 
 
+
+
    ! hello asks - Decision                                   expires in 23h
      Ship the release?
-       1. Approve once
-       2. Deny
        3. Type an answer.
      typing - Enter arms your answer
      > ship it after the freeze
@@ -850,14 +845,12 @@ style 23:59-64 fg=Reset bg=Reset mod=DIM
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:3-7 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 12:3-3 fg=Red bg=Reset mod=BOLD
-style 12:5-14 fg=Reset bg=Reset mod=BOLD
-style 12:15-17 fg=DarkGray bg=Reset mod=NONE
-style 12:18-25 fg=Red bg=Reset mod=BOLD
-style 12:61-74 fg=Yellow bg=Reset mod=NONE
-style 13:5-21 fg=Reset bg=Reset mod=BOLD
-style 14:7-9 fg=Reset bg=Reset mod=DIM
-style 15:7-9 fg=Reset bg=Reset mod=DIM
+style 14:3-3 fg=Red bg=Reset mod=BOLD
+style 14:5-14 fg=Reset bg=Reset mod=BOLD
+style 14:15-17 fg=DarkGray bg=Reset mod=NONE
+style 14:18-25 fg=Red bg=Reset mod=BOLD
+style 14:61-74 fg=Yellow bg=Reset mod=NONE
+style 15:5-21 fg=Reset bg=Reset mod=BOLD
 style 16:7-9 fg=Reset bg=Reset mod=DIM
 style 17:5-35 fg=Reset bg=Reset mod=DIM
 style 20:3-4 fg=DarkGray bg=Reset mod=DIM
@@ -2391,12 +2384,12 @@ style 39:81-85 fg=DarkGray bg=Reset mod=NONE
 === panel: a long question scrolled 80x12 color
  bots
 ── hello ───────────────────────────────────────────────────────────────────────
+     ↑ 5 lines above · PgUp
 
+     word40 word41 word42 word43 word44 word45 word46 word47 word48 word49
+     word50 word51 word52 word53 word54 word55 word56 word57
 
-   ? hello asks · Choice                                     expires in 23h
-     word00 word01 word02 word03 word04 word05 word06 word07 word08 word09
-     word10 word11 word12 word13 word14 word15 word16 word17 word18 word19
-     ↓ 19 more lines · Ctrl+O read all
+     ↓ Jump to bottom · End
 
    ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
@@ -2405,13 +2398,8 @@ style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-2 fg=DarkGray bg=Reset mod=DIM
 style 1:3-7 fg=Reset bg=Reset mod=BOLD | DIM | REVERSED
 style 1:8-79 fg=DarkGray bg=Reset mod=DIM
-style 4:3-3 fg=Red bg=Reset mod=BOLD
-style 4:5-14 fg=Reset bg=Reset mod=BOLD
-style 4:15-17 fg=DarkGray bg=Reset mod=NONE
-style 4:18-23 fg=Red bg=Reset mod=BOLD
-style 4:61-74 fg=Yellow bg=Reset mod=NONE
-style 5:5-73 fg=Reset bg=Reset mod=BOLD
-style 6:5-73 fg=Reset bg=Reset mod=BOLD
+style 4:5-73 fg=Reset bg=Reset mod=BOLD
+style 5:5-59 fg=Reset bg=Reset mod=BOLD
 style 9:3-17 fg=Reset bg=Reset mod=DIM
 style 10:0-79 fg=DarkGray bg=Reset mod=DIM
 style 11:1-5 fg=Reset bg=Reset mod=DIM
@@ -2934,10 +2922,10 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
 
 ────────────────────────────────────────────────────────────────────────────────
    hello
+
+
    ? hello asks · Decision                                   expires in 23h
      Ship the release?
-       1. Approve once
-       2. Deny
        3. Type an answer…
      typing · Enter arms your answer
      > abc
@@ -2951,14 +2939,12 @@ style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 3:9-10 fg=DarkGray bg=Reset mod=NONE
 style 10:0-79 fg=DarkGray bg=Reset mod=DIM
 style 11:3-7 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 12:3-3 fg=Red bg=Reset mod=BOLD
-style 12:5-14 fg=Reset bg=Reset mod=BOLD
-style 12:15-17 fg=DarkGray bg=Reset mod=NONE
-style 12:18-25 fg=Red bg=Reset mod=BOLD
-style 12:61-74 fg=Yellow bg=Reset mod=NONE
-style 13:5-21 fg=Reset bg=Reset mod=BOLD
-style 14:7-9 fg=Reset bg=Reset mod=DIM
-style 15:7-9 fg=Reset bg=Reset mod=DIM
+style 14:3-3 fg=Red bg=Reset mod=BOLD
+style 14:5-14 fg=Reset bg=Reset mod=BOLD
+style 14:15-17 fg=DarkGray bg=Reset mod=NONE
+style 14:18-25 fg=Red bg=Reset mod=BOLD
+style 14:61-74 fg=Yellow bg=Reset mod=NONE
+style 15:5-21 fg=Reset bg=Reset mod=BOLD
 style 16:7-9 fg=Reset bg=Reset mod=DIM
 style 17:5-35 fg=Reset bg=Reset mod=DIM
 style 20:3-4 fg=DarkGray bg=Reset mod=DIM
@@ -2994,10 +2980,10 @@ style 23:65-69 fg=DarkGray bg=Reset mod=NONE
 
 ────────────────────────────────────────────────────────────────────────────────
    hello
+
+
    ? hello asks · Decision                                   expires in 23h
      Ship the release?
-       1. Approve once
-       2. Deny
        3. Type an answer…
      typing · Enter arms your answer
      > abc
@@ -3010,12 +2996,10 @@ style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
 style 10:0-79 fg=Reset bg=Reset mod=DIM
 style 11:3-7 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 12:3-3 fg=Reset bg=Reset mod=BOLD
-style 12:5-14 fg=Reset bg=Reset mod=BOLD
-style 12:18-25 fg=Reset bg=Reset mod=BOLD
-style 13:5-21 fg=Reset bg=Reset mod=BOLD
-style 14:7-9 fg=Reset bg=Reset mod=DIM
-style 15:7-9 fg=Reset bg=Reset mod=DIM
+style 14:3-3 fg=Reset bg=Reset mod=BOLD
+style 14:5-14 fg=Reset bg=Reset mod=BOLD
+style 14:18-25 fg=Reset bg=Reset mod=BOLD
+style 15:5-21 fg=Reset bg=Reset mod=BOLD
 style 16:7-9 fg=Reset bg=Reset mod=DIM
 style 17:5-35 fg=Reset bg=Reset mod=DIM
 style 20:3-4 fg=Reset bg=Reset mod=DIM
@@ -3044,10 +3028,10 @@ style 23:59-64 fg=Reset bg=Reset mod=DIM
 
 --------------------------------------------------------------------------------
    hello
+
+
    ! hello asks - Decision                                   expires in 23h
      Ship the release?
-       1. Approve once
-       2. Deny
        3. Type an answer.
      typing - Enter arms your answer
      > abc
@@ -3061,14 +3045,12 @@ style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 3:9-10 fg=DarkGray bg=Reset mod=NONE
 style 10:0-79 fg=DarkGray bg=Reset mod=DIM
 style 11:3-7 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 12:3-3 fg=Red bg=Reset mod=BOLD
-style 12:5-14 fg=Reset bg=Reset mod=BOLD
-style 12:15-17 fg=DarkGray bg=Reset mod=NONE
-style 12:18-25 fg=Red bg=Reset mod=BOLD
-style 12:61-74 fg=Yellow bg=Reset mod=NONE
-style 13:5-21 fg=Reset bg=Reset mod=BOLD
-style 14:7-9 fg=Reset bg=Reset mod=DIM
-style 15:7-9 fg=Reset bg=Reset mod=DIM
+style 14:3-3 fg=Red bg=Reset mod=BOLD
+style 14:5-14 fg=Reset bg=Reset mod=BOLD
+style 14:15-17 fg=DarkGray bg=Reset mod=NONE
+style 14:18-25 fg=Red bg=Reset mod=BOLD
+style 14:61-74 fg=Yellow bg=Reset mod=NONE
+style 15:5-21 fg=Reset bg=Reset mod=BOLD
 style 16:7-9 fg=Reset bg=Reset mod=DIM
 style 17:5-35 fg=Reset bg=Reset mod=DIM
 style 20:3-4 fg=DarkGray bg=Reset mod=DIM
@@ -4090,10 +4072,10 @@ style 23:23-23 fg=Red bg=Reset mod=NONE
  bots
 ────────────────────────────────────────────────────────────────────────────────
 
-                                     ? help
+                        No bots in this repository yet.
+                         Create one with /bots:create.
 
-
-
+                           Tab            bots panel
 
 
 
@@ -4113,6 +4095,9 @@ style 23:23-23 fg=Red bg=Reset mod=NONE
  Ctrl+D exit           ✗ bots-ui: answer timed out after 1s, it may have landed
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
+style 3:24-54 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 4:25-53 fg=DarkGray bg=Reset mod=NONE
+style 6:42-51 fg=DarkGray bg=Reset mod=NONE
 style 22:0-79 fg=DarkGray bg=Reset mod=DIM
 style 23:1-6 fg=Reset bg=Reset mod=DIM
 style 23:7-11 fg=DarkGray bg=Reset mod=NONE
@@ -4141,10 +4126,10 @@ style 13:3-3 fg=Red bg=Reset mod=NONE
  bots
 ────────────────────────────────────────────────────────────────────────────────
 
-                                     ? help
+                        No bots in this repository yet.
+                         Create one with /bots:create.
 
-
-
+                           Tab            bots panel
 
 
 
@@ -4164,6 +4149,7 @@ style 13:3-3 fg=Red bg=Reset mod=NONE
  Ctrl+D exit           ✗ bots-ui: answer timed out after 1s, it may have landed
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
+style 3:24-54 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 22:0-79 fg=Reset bg=Reset mod=DIM
 style 23:1-6 fg=Reset bg=Reset mod=DIM
 
@@ -4171,10 +4157,10 @@ style 23:1-6 fg=Reset bg=Reset mod=DIM
  bots
 --------------------------------------------------------------------------------
 
-                                     ? help
+                        No bots in this repository yet.
+                         Create one with /bots:create.
 
-
-
+                           Tab            bots panel
 
 
 
@@ -4194,6 +4180,9 @@ style 23:1-6 fg=Reset bg=Reset mod=DIM
  Ctrl+D exit           x bots-ui: answer timed out after 1s, it may have landed
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
+style 3:24-54 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 4:25-53 fg=DarkGray bg=Reset mod=NONE
+style 6:42-51 fg=DarkGray bg=Reset mod=NONE
 style 22:0-79 fg=DarkGray bg=Reset mod=DIM
 style 23:1-6 fg=Reset bg=Reset mod=DIM
 style 23:7-11 fg=DarkGray bg=Reset mod=NONE
@@ -4202,13 +4191,10 @@ style 23:23-23 fg=Red bg=Reset mod=NONE
 === palette: the filtered menu 80x24 color
  bots
 ────────────────────────────────────────────────────────────────────────────────
-   digest
-
    ── digest ────────────────────────────────────────────────────────────────
      ❯ Enter to type
-
   ────────────────────────────────────────────────────────────────────────────
-  Commands                                                             1 of 10
+  Commands                                                             1 of 13
 
   /r
 
@@ -4218,6 +4204,9 @@ style 23:23-23 fg=Red bg=Reset mod=NONE
     Ctrl+L redraw     Clear the terminal and draw the whole screen again
     print             write this conversation to the shell on exit
     health            what each bot needs from you
+    settings          the flags this screen started with
+    is:answered       list only the bots with an answered question
+    answered today    list only the bots you answered today
     Ctrl+F search     Search the transcript, then n and N to step
     Ctrl+O transcript Read the whole transcript full screen
     Enter type        Start typing a message to the bot
@@ -4226,27 +4215,31 @@ style 23:23-23 fg=Red bg=Reset mod=NONE
  ↑↓ select  type to filter  Bksp delete  Enter select  Esc close  Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 2:3-8 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 4:3-4 fg=DarkGray bg=Reset mod=DIM
-style 4:5-12 fg=Reset bg=Reset mod=BOLD
-style 4:13-76 fg=DarkGray bg=Reset mod=DIM
-style 5:3-4 fg=DarkGray bg=Reset mod=DIM
-style 5:5-19 fg=Reset bg=Reset mod=DIM
-style 5:75-76 fg=DarkGray bg=Reset mod=DIM
-style 7:2-77 fg=Blue bg=Reset mod=BOLD
-style 8:2-9 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 8:71-77 fg=DarkGray bg=Reset mod=NONE
-style 12:2-4 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 12:22-39 fg=DarkGray bg=Reset mod=NONE
-style 13:4-4 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 13:22-42 fg=DarkGray bg=Reset mod=NONE
-style 14:4-4 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 14:22-57 fg=DarkGray bg=Reset mod=NONE
-style 15:11-11 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 15:22-71 fg=DarkGray bg=Reset mod=NONE
-style 16:5-5 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 2:3-4 fg=DarkGray bg=Reset mod=DIM
+style 2:5-12 fg=Reset bg=Reset mod=BOLD
+style 2:13-76 fg=DarkGray bg=Reset mod=DIM
+style 3:3-4 fg=DarkGray bg=Reset mod=DIM
+style 3:5-19 fg=Reset bg=Reset mod=DIM
+style 3:75-76 fg=DarkGray bg=Reset mod=DIM
+style 4:2-77 fg=Blue bg=Reset mod=BOLD
+style 5:2-9 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 5:71-77 fg=DarkGray bg=Reset mod=NONE
+style 9:2-4 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 9:22-39 fg=DarkGray bg=Reset mod=NONE
+style 10:4-4 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 10:22-42 fg=DarkGray bg=Reset mod=NONE
+style 11:4-4 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 11:22-57 fg=DarkGray bg=Reset mod=NONE
+style 12:11-11 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 12:22-71 fg=DarkGray bg=Reset mod=NONE
+style 13:5-5 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 13:22-65 fg=DarkGray bg=Reset mod=NONE
+style 14:22-49 fg=DarkGray bg=Reset mod=NONE
+style 15:22-55 fg=DarkGray bg=Reset mod=NONE
+style 16:12-12 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 16:22-65 fg=DarkGray bg=Reset mod=NONE
-style 17:22-49 fg=DarkGray bg=Reset mod=NONE
+style 17:9-9 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 17:22-58 fg=DarkGray bg=Reset mod=NONE
 style 18:6-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 18:22-64 fg=DarkGray bg=Reset mod=NONE
 style 19:6-6 fg=Reset bg=Reset mod=BOLD | REVERSED
@@ -4287,14 +4280,11 @@ style 23:72-76 fg=DarkGray bg=Reset mod=NONE
 
 
                                                  digest · 0 bots ready
-                                               Loading the conversation.
-
-                                             type + Enter   send to digest
    ── digest ────────────────────────────────────────────────────────────────────────────────────────────────────────
      ❯ Enter to type
 
   ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-  Commands                                                                                                     1 of 10
+  Commands                                                                                                     1 of 13
 
   /r
 
@@ -4304,6 +4294,9 @@ style 23:72-76 fg=DarkGray bg=Reset mod=NONE
     Ctrl+L redraw     Clear the terminal and draw the whole screen again
     print             write this conversation to the shell on exit
     health            what each bot needs from you
+    settings          the flags this screen started with
+    is:answered       list only the bots with an answered question
+    answered today    list only the bots you answered today
     Ctrl+F search     Search the transcript, then n and N to step
     Ctrl+O transcript Read the whole transcript full screen
     Enter type        Start typing a message to the bot
@@ -4315,28 +4308,31 @@ style 1:0-119 fg=DarkGray bg=Reset mod=DIM
 style 2:3-8 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 16:49-54 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 16:55-69 fg=DarkGray bg=Reset mod=NONE
-style 17:47-71 fg=DarkGray bg=Reset mod=NONE
-style 19:60-73 fg=DarkGray bg=Reset mod=NONE
-style 20:3-4 fg=DarkGray bg=Reset mod=DIM
-style 20:5-12 fg=Reset bg=Reset mod=BOLD
-style 20:13-116 fg=DarkGray bg=Reset mod=DIM
-style 21:3-4 fg=DarkGray bg=Reset mod=DIM
-style 21:5-19 fg=Reset bg=Reset mod=DIM
-style 21:115-116 fg=DarkGray bg=Reset mod=DIM
-style 23:2-117 fg=Blue bg=Reset mod=BOLD
-style 24:2-9 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 24:111-117 fg=DarkGray bg=Reset mod=NONE
-style 28:2-4 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 28:22-39 fg=DarkGray bg=Reset mod=NONE
-style 29:4-4 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 29:22-42 fg=DarkGray bg=Reset mod=NONE
-style 30:4-4 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 30:22-57 fg=DarkGray bg=Reset mod=NONE
-style 31:11-11 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 31:22-71 fg=DarkGray bg=Reset mod=NONE
-style 32:5-5 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 17:3-4 fg=DarkGray bg=Reset mod=DIM
+style 17:5-12 fg=Reset bg=Reset mod=BOLD
+style 17:13-116 fg=DarkGray bg=Reset mod=DIM
+style 18:3-4 fg=DarkGray bg=Reset mod=DIM
+style 18:5-19 fg=Reset bg=Reset mod=DIM
+style 18:115-116 fg=DarkGray bg=Reset mod=DIM
+style 20:2-117 fg=Blue bg=Reset mod=BOLD
+style 21:2-9 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 21:111-117 fg=DarkGray bg=Reset mod=NONE
+style 25:2-4 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 25:22-39 fg=DarkGray bg=Reset mod=NONE
+style 26:4-4 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 26:22-42 fg=DarkGray bg=Reset mod=NONE
+style 27:4-4 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 27:22-57 fg=DarkGray bg=Reset mod=NONE
+style 28:11-11 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 28:22-71 fg=DarkGray bg=Reset mod=NONE
+style 29:5-5 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 29:22-65 fg=DarkGray bg=Reset mod=NONE
+style 30:22-49 fg=DarkGray bg=Reset mod=NONE
+style 31:22-55 fg=DarkGray bg=Reset mod=NONE
+style 32:12-12 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 32:22-65 fg=DarkGray bg=Reset mod=NONE
-style 33:22-49 fg=DarkGray bg=Reset mod=NONE
+style 33:9-9 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 33:22-58 fg=DarkGray bg=Reset mod=NONE
 style 34:6-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 34:22-64 fg=DarkGray bg=Reset mod=NONE
 style 35:6-6 fg=Reset bg=Reset mod=BOLD | REVERSED
@@ -4390,13 +4386,10 @@ Too small · Ctrl+D exit
 === palette: the filtered menu 80x24 ascii
  bots
 --------------------------------------------------------------------------------
-   digest
-
    -- digest ----------------------------------------------------------------
      > Enter to type
-
   ----------------------------------------------------------------------------
-  Commands                                                             1 of 10
+  Commands                                                             1 of 13
 
   /r
 
@@ -4406,6 +4399,9 @@ Too small · Ctrl+D exit
     Ctrl+L redraw     Clear the terminal and draw the whole screen again
     print             write this conversation to the shell on exit
     health            what each bot needs from you
+    settings          the flags this screen started with
+    is:answered       list only the bots with an answered question
+    answered today    list only the bots you answered today
     Ctrl+F search     Search the transcript, then n and N to step
     Ctrl+O transcript Read the whole transcript full screen
     Enter type        Start typing a message to the bot
@@ -4414,27 +4410,31 @@ Too small · Ctrl+D exit
  ^v select  type to filter  Bksp delete  Enter select  Esc close  Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 2:3-8 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 4:3-4 fg=DarkGray bg=Reset mod=DIM
-style 4:5-12 fg=Reset bg=Reset mod=BOLD
-style 4:13-76 fg=DarkGray bg=Reset mod=DIM
-style 5:3-4 fg=DarkGray bg=Reset mod=DIM
-style 5:5-19 fg=Reset bg=Reset mod=DIM
-style 5:75-76 fg=DarkGray bg=Reset mod=DIM
-style 7:2-77 fg=Blue bg=Reset mod=BOLD
-style 8:2-9 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 8:71-77 fg=DarkGray bg=Reset mod=NONE
-style 12:2-4 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 12:22-39 fg=DarkGray bg=Reset mod=NONE
-style 13:4-4 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 13:22-42 fg=DarkGray bg=Reset mod=NONE
-style 14:4-4 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 14:22-57 fg=DarkGray bg=Reset mod=NONE
-style 15:11-11 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 15:22-71 fg=DarkGray bg=Reset mod=NONE
-style 16:5-5 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 2:3-4 fg=DarkGray bg=Reset mod=DIM
+style 2:5-12 fg=Reset bg=Reset mod=BOLD
+style 2:13-76 fg=DarkGray bg=Reset mod=DIM
+style 3:3-4 fg=DarkGray bg=Reset mod=DIM
+style 3:5-19 fg=Reset bg=Reset mod=DIM
+style 3:75-76 fg=DarkGray bg=Reset mod=DIM
+style 4:2-77 fg=Blue bg=Reset mod=BOLD
+style 5:2-9 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 5:71-77 fg=DarkGray bg=Reset mod=NONE
+style 9:2-4 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 9:22-39 fg=DarkGray bg=Reset mod=NONE
+style 10:4-4 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 10:22-42 fg=DarkGray bg=Reset mod=NONE
+style 11:4-4 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 11:22-57 fg=DarkGray bg=Reset mod=NONE
+style 12:11-11 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 12:22-71 fg=DarkGray bg=Reset mod=NONE
+style 13:5-5 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 13:22-65 fg=DarkGray bg=Reset mod=NONE
+style 14:22-49 fg=DarkGray bg=Reset mod=NONE
+style 15:22-55 fg=DarkGray bg=Reset mod=NONE
+style 16:12-12 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 16:22-65 fg=DarkGray bg=Reset mod=NONE
-style 17:22-49 fg=DarkGray bg=Reset mod=NONE
+style 17:9-9 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 17:22-58 fg=DarkGray bg=Reset mod=NONE
 style 18:6-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 18:22-64 fg=DarkGray bg=Reset mod=NONE
 style 19:6-6 fg=Reset bg=Reset mod=BOLD | REVERSED
@@ -4475,14 +4475,11 @@ style 23:72-76 fg=DarkGray bg=Reset mod=NONE
 
 
                                                  digest - 0 bots ready
-                                               Loading the conversation.
-
-                                             type + Enter   send to digest
    -- digest --------------------------------------------------------------------------------------------------------
      > Enter to type
 
   --------------------------------------------------------------------------------------------------------------------
-  Commands                                                                                                     1 of 10
+  Commands                                                                                                     1 of 13
 
   /r
 
@@ -4492,6 +4489,9 @@ style 23:72-76 fg=DarkGray bg=Reset mod=NONE
     Ctrl+L redraw     Clear the terminal and draw the whole screen again
     print             write this conversation to the shell on exit
     health            what each bot needs from you
+    settings          the flags this screen started with
+    is:answered       list only the bots with an answered question
+    answered today    list only the bots you answered today
     Ctrl+F search     Search the transcript, then n and N to step
     Ctrl+O transcript Read the whole transcript full screen
     Enter type        Start typing a message to the bot
@@ -4503,28 +4503,31 @@ style 1:0-119 fg=DarkGray bg=Reset mod=DIM
 style 2:3-8 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 16:49-54 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 16:55-69 fg=DarkGray bg=Reset mod=NONE
-style 17:47-71 fg=DarkGray bg=Reset mod=NONE
-style 19:60-73 fg=DarkGray bg=Reset mod=NONE
-style 20:3-4 fg=DarkGray bg=Reset mod=DIM
-style 20:5-12 fg=Reset bg=Reset mod=BOLD
-style 20:13-116 fg=DarkGray bg=Reset mod=DIM
-style 21:3-4 fg=DarkGray bg=Reset mod=DIM
-style 21:5-19 fg=Reset bg=Reset mod=DIM
-style 21:115-116 fg=DarkGray bg=Reset mod=DIM
-style 23:2-117 fg=Blue bg=Reset mod=BOLD
-style 24:2-9 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 24:111-117 fg=DarkGray bg=Reset mod=NONE
-style 28:2-4 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 28:22-39 fg=DarkGray bg=Reset mod=NONE
-style 29:4-4 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 29:22-42 fg=DarkGray bg=Reset mod=NONE
-style 30:4-4 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 30:22-57 fg=DarkGray bg=Reset mod=NONE
-style 31:11-11 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 31:22-71 fg=DarkGray bg=Reset mod=NONE
-style 32:5-5 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 17:3-4 fg=DarkGray bg=Reset mod=DIM
+style 17:5-12 fg=Reset bg=Reset mod=BOLD
+style 17:13-116 fg=DarkGray bg=Reset mod=DIM
+style 18:3-4 fg=DarkGray bg=Reset mod=DIM
+style 18:5-19 fg=Reset bg=Reset mod=DIM
+style 18:115-116 fg=DarkGray bg=Reset mod=DIM
+style 20:2-117 fg=Blue bg=Reset mod=BOLD
+style 21:2-9 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 21:111-117 fg=DarkGray bg=Reset mod=NONE
+style 25:2-4 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 25:22-39 fg=DarkGray bg=Reset mod=NONE
+style 26:4-4 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 26:22-42 fg=DarkGray bg=Reset mod=NONE
+style 27:4-4 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 27:22-57 fg=DarkGray bg=Reset mod=NONE
+style 28:11-11 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 28:22-71 fg=DarkGray bg=Reset mod=NONE
+style 29:5-5 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 29:22-65 fg=DarkGray bg=Reset mod=NONE
+style 30:22-49 fg=DarkGray bg=Reset mod=NONE
+style 31:22-55 fg=DarkGray bg=Reset mod=NONE
+style 32:12-12 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 32:22-65 fg=DarkGray bg=Reset mod=NONE
-style 33:22-49 fg=DarkGray bg=Reset mod=NONE
+style 33:9-9 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 33:22-58 fg=DarkGray bg=Reset mod=NONE
 style 34:6-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 34:22-64 fg=DarkGray bg=Reset mod=NONE
 style 35:6-6 fg=Reset bg=Reset mod=BOLD | REVERSED
@@ -4578,13 +4581,10 @@ Too small - Ctrl+D exit
 === palette: the filtered menu 80x24 mono
  bots
 ────────────────────────────────────────────────────────────────────────────────
-   digest
-
    ── digest ────────────────────────────────────────────────────────────────
      ❯ Enter to type
-
   ────────────────────────────────────────────────────────────────────────────
-  Commands                                                             1 of 10
+  Commands                                                             1 of 13
 
   /r
 
@@ -4594,6 +4594,9 @@ Too small - Ctrl+D exit
     Ctrl+L redraw     Clear the terminal and draw the whole screen again
     print             write this conversation to the shell on exit
     health            what each bot needs from you
+    settings          the flags this screen started with
+    is:answered       list only the bots with an answered question
+    answered today    list only the bots you answered today
     Ctrl+F search     Search the transcript, then n and N to step
     Ctrl+O transcript Read the whole transcript full screen
     Enter type        Start typing a message to the bot
@@ -4602,19 +4605,20 @@ Too small - Ctrl+D exit
  ↑↓ select  type to filter  Bksp delete  Enter select  Esc close  Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
-style 2:3-8 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 4:3-4 fg=Reset bg=Reset mod=DIM
-style 4:5-12 fg=Reset bg=Reset mod=BOLD
-style 4:13-76 fg=Reset bg=Reset mod=DIM
-style 5:3-19 fg=Reset bg=Reset mod=DIM
-style 5:75-76 fg=Reset bg=Reset mod=DIM
-style 7:2-77 fg=Reset bg=Reset mod=BOLD
-style 8:2-9 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 12:2-4 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 13:4-4 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 14:4-4 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 15:11-11 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 16:5-5 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 2:3-4 fg=Reset bg=Reset mod=DIM
+style 2:5-12 fg=Reset bg=Reset mod=BOLD
+style 2:13-76 fg=Reset bg=Reset mod=DIM
+style 3:3-19 fg=Reset bg=Reset mod=DIM
+style 3:75-76 fg=Reset bg=Reset mod=DIM
+style 4:2-77 fg=Reset bg=Reset mod=BOLD
+style 5:2-9 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 9:2-4 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 10:4-4 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 11:4-4 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 12:11-11 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 13:5-5 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 16:12-12 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 17:9-9 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 18:6-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 19:6-6 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 20:8-8 fg=Reset bg=Reset mod=BOLD | REVERSED
@@ -4991,7 +4995,7 @@ style 23:21-25 fg=DarkGray bg=Reset mod=NONE
 === chat: the menu docks above the input on a short body 92x12 color
  bots                                                                           read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────
-  Commands                                                                         1 of 23
+  Commands                                                                         1 of 30
 
   /
 
@@ -5030,7 +5034,7 @@ style 11:77-81 fg=DarkGray bg=Reset mod=NONE
 === chat: the menu docks above the input on a short body 80x10 color
  bots                                                               read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-  Commands                                                             1 of 23
+  Commands                                                             1 of 30
 
   /
 
@@ -5207,7 +5211,7 @@ style 23:33-37 fg=DarkGray bg=Reset mod=NONE
  bots
 ────────────────────────────────────────────────────────────────────────────────
   ────────────────────────────────────────────────────────────────────────────
-  Commands                                                             1 of 24
+  Commands                                                             1 of 31
 
   /
 
@@ -5220,9 +5224,9 @@ style 23:33-37 fg=DarkGray bg=Reset mod=NONE
     print              write this conversation to the shell on exit
     conversations      read another of digest's conversations
     health             what each bot needs from you
-    Tab bots           Give the keys to the bots panel
-    ? help             Open this list of keys for what you are on
-    r refresh          Read the bots and the page again now
+    settings           the flags this screen started with
+    is:needs           list only the bots that need you
+    is:answered        list only the bots with an answered question
 
    ── digest ────────────────────────────────────────────────────────────────
      ❯ Enter to type
@@ -5243,9 +5247,9 @@ style 12:23-44 fg=DarkGray bg=Reset mod=NONE
 style 13:23-66 fg=DarkGray bg=Reset mod=NONE
 style 14:23-60 fg=DarkGray bg=Reset mod=NONE
 style 15:23-50 fg=DarkGray bg=Reset mod=NONE
-style 16:23-53 fg=DarkGray bg=Reset mod=NONE
-style 17:23-64 fg=DarkGray bg=Reset mod=NONE
-style 18:23-58 fg=DarkGray bg=Reset mod=NONE
+style 16:23-56 fg=DarkGray bg=Reset mod=NONE
+style 17:23-54 fg=DarkGray bg=Reset mod=NONE
+style 18:23-66 fg=DarkGray bg=Reset mod=NONE
 style 20:3-4 fg=DarkGray bg=Reset mod=DIM
 style 20:5-12 fg=Reset bg=Reset mod=BOLD
 style 20:13-76 fg=DarkGray bg=Reset mod=DIM
@@ -5270,7 +5274,7 @@ style 23:72-76 fg=DarkGray bg=Reset mod=NONE
  bots
 ────────────────────────────────────────────────────────────────────────────────
   ────────────────────────────────────────────────────────────────────────────
-  Commands                                                             1 of 24
+  Commands                                                             1 of 31
 
   /
 
@@ -5283,9 +5287,9 @@ style 23:72-76 fg=DarkGray bg=Reset mod=NONE
     print              write this conversation to the shell on exit
     conversations      read another of digest's conversations
     health             what each bot needs from you
-    Tab bots           Give the keys to the bots panel
-    ? help             Open this list of keys for what you are on
-    r refresh          Read the bots and the page again now
+    settings           the flags this screen started with
+    is:needs           list only the bots that need you
+    is:answered        list only the bots with an answered question
 
    ── digest ────────────────────────────────────────────────────────────────
      ❯ Enter to type
@@ -5313,7 +5317,7 @@ style 23:66-71 fg=Reset bg=Reset mod=DIM
  bots
 --------------------------------------------------------------------------------
   ----------------------------------------------------------------------------
-  Commands                                                             1 of 24
+  Commands                                                             1 of 31
 
   /
 
@@ -5326,9 +5330,9 @@ style 23:66-71 fg=Reset bg=Reset mod=DIM
     print              write this conversation to the shell on exit
     conversations      read another of digest's conversations
     health             what each bot needs from you
-    Tab bots           Give the keys to the bots panel
-    ? help             Open this list of keys for what you are on
-    r refresh          Read the bots and the page again now
+    settings           the flags this screen started with
+    is:needs           list only the bots that need you
+    is:answered        list only the bots with an answered question
 
    -- digest ----------------------------------------------------------------
      > Enter to type
@@ -5349,9 +5353,9 @@ style 12:23-44 fg=DarkGray bg=Reset mod=NONE
 style 13:23-66 fg=DarkGray bg=Reset mod=NONE
 style 14:23-60 fg=DarkGray bg=Reset mod=NONE
 style 15:23-50 fg=DarkGray bg=Reset mod=NONE
-style 16:23-53 fg=DarkGray bg=Reset mod=NONE
-style 17:23-64 fg=DarkGray bg=Reset mod=NONE
-style 18:23-58 fg=DarkGray bg=Reset mod=NONE
+style 16:23-56 fg=DarkGray bg=Reset mod=NONE
+style 17:23-54 fg=DarkGray bg=Reset mod=NONE
+style 18:23-66 fg=DarkGray bg=Reset mod=NONE
 style 20:3-4 fg=DarkGray bg=Reset mod=DIM
 style 20:5-12 fg=Reset bg=Reset mod=BOLD
 style 20:13-76 fg=DarkGray bg=Reset mod=DIM
@@ -5534,11 +5538,16 @@ style 23:72-76 fg=DarkGray bg=Reset mod=NONE
  bots
 ────────────────────────────────────────────────────────────────────────────────
   ────────────────────────────────────────────────────────────────────────────
-  Commands                                                             1 of 17
+  Commands                                                             1 of 22
 
   /
 
     health             what each bot needs from you
+    settings           the flags this screen started with
+    is:needs           list only the bots that need you
+    is:answered        list only the bots with an answered question
+    answered today     list only the bots you answered today
+    ask                ask @bot @bot <text>: one message to each bot named
     answer             hello: Ship the release?
     Tab bots           Give the keys to the bots panel
     ? help             Open this list of keys for what you are on
@@ -5549,11 +5558,6 @@ style 23:72-76 fg=DarkGray bg=Reset mod=NONE
     b bot              Choose which bot the chat talks to
     t title            Rename the conversation on screen
     Ctrl+L redraw      Clear the terminal and draw the whole screen again
-    Alt+H highlight    Turn code colouring in replies off or back on
-    d detail           Open the conversation's fields under the transcript
-    Ctrl+Z suspend     Suspend the screen to the shell, fg brings it back
-    Alt+N next waiting Open the next question waiting on you
-    Alt+S health       Open the health page: what each bot needs from you
  ↑↓ select  type to filter  Bksp delete  Enter select  Esc close  Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
@@ -5562,20 +5566,20 @@ style 3:2-9 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:71-77 fg=DarkGray bg=Reset mod=NONE
 style 7:2-3 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 7:23-50 fg=DarkGray bg=Reset mod=NONE
-style 8:23-46 fg=DarkGray bg=Reset mod=NONE
-style 9:23-53 fg=DarkGray bg=Reset mod=NONE
-style 10:23-64 fg=DarkGray bg=Reset mod=NONE
-style 11:23-58 fg=DarkGray bg=Reset mod=NONE
-style 12:23-65 fg=DarkGray bg=Reset mod=NONE
-style 13:23-59 fg=DarkGray bg=Reset mod=NONE
-style 14:23-55 fg=DarkGray bg=Reset mod=NONE
-style 15:23-56 fg=DarkGray bg=Reset mod=NONE
-style 16:23-55 fg=DarkGray bg=Reset mod=NONE
-style 17:23-72 fg=DarkGray bg=Reset mod=NONE
-style 18:23-67 fg=DarkGray bg=Reset mod=NONE
-style 19:23-73 fg=DarkGray bg=Reset mod=NONE
-style 20:23-72 fg=DarkGray bg=Reset mod=NONE
-style 21:23-59 fg=DarkGray bg=Reset mod=NONE
+style 8:23-56 fg=DarkGray bg=Reset mod=NONE
+style 9:23-54 fg=DarkGray bg=Reset mod=NONE
+style 10:23-66 fg=DarkGray bg=Reset mod=NONE
+style 11:23-59 fg=DarkGray bg=Reset mod=NONE
+style 12:23-73 fg=DarkGray bg=Reset mod=NONE
+style 13:23-46 fg=DarkGray bg=Reset mod=NONE
+style 14:23-53 fg=DarkGray bg=Reset mod=NONE
+style 15:23-64 fg=DarkGray bg=Reset mod=NONE
+style 16:23-58 fg=DarkGray bg=Reset mod=NONE
+style 17:23-65 fg=DarkGray bg=Reset mod=NONE
+style 18:23-59 fg=DarkGray bg=Reset mod=NONE
+style 19:23-55 fg=DarkGray bg=Reset mod=NONE
+style 20:23-56 fg=DarkGray bg=Reset mod=NONE
+style 21:23-55 fg=DarkGray bg=Reset mod=NONE
 style 22:23-72 fg=DarkGray bg=Reset mod=NONE
 style 23:1-2 fg=Reset bg=Reset mod=DIM
 style 23:3-9 fg=DarkGray bg=Reset mod=NONE
@@ -5594,11 +5598,16 @@ style 23:72-76 fg=DarkGray bg=Reset mod=NONE
  bots
 ────────────────────────────────────────────────────────────────────────────────
   ────────────────────────────────────────────────────────────────────────────
-  Commands                                                             1 of 17
+  Commands                                                             1 of 22
 
   /
 
     health             what each bot needs from you
+    settings           the flags this screen started with
+    is:needs           list only the bots that need you
+    is:answered        list only the bots with an answered question
+    answered today     list only the bots you answered today
+    ask                ask @bot @bot <text>: one message to each bot named
     answer             hello: Ship the release?
     Tab bots           Give the keys to the bots panel
     ? help             Open this list of keys for what you are on
@@ -5609,11 +5618,6 @@ style 23:72-76 fg=DarkGray bg=Reset mod=NONE
     b bot              Choose which bot the chat talks to
     t title            Rename the conversation on screen
     Ctrl+L redraw      Clear the terminal and draw the whole screen again
-    Alt+H highlight    Turn code colouring in replies off or back on
-    d detail           Open the conversation's fields under the transcript
-    Ctrl+Z suspend     Suspend the screen to the shell, fg brings it back
-    Alt+N next waiting Open the next question waiting on you
-    Alt+S health       Open the health page: what each bot needs from you
  ↑↓ select  type to filter  Bksp delete  Enter select  Esc close  Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
@@ -5631,11 +5635,16 @@ style 23:66-71 fg=Reset bg=Reset mod=DIM
  bots
 --------------------------------------------------------------------------------
   ----------------------------------------------------------------------------
-  Commands                                                             1 of 17
+  Commands                                                             1 of 22
 
   /
 
     health             what each bot needs from you
+    settings           the flags this screen started with
+    is:needs           list only the bots that need you
+    is:answered        list only the bots with an answered question
+    answered today     list only the bots you answered today
+    ask                ask @bot @bot <text>: one message to each bot named
     answer             hello: Ship the release?
     Tab bots           Give the keys to the bots panel
     ? help             Open this list of keys for what you are on
@@ -5646,11 +5655,6 @@ style 23:66-71 fg=Reset bg=Reset mod=DIM
     b bot              Choose which bot the chat talks to
     t title            Rename the conversation on screen
     Ctrl+L redraw      Clear the terminal and draw the whole screen again
-    Alt+H highlight    Turn code colouring in replies off or back on
-    d detail           Open the conversation's fields under the transcript
-    Ctrl+Z suspend     Suspend the screen to the shell, fg brings it back
-    Alt+N next waiting Open the next question waiting on you
-    Alt+S health       Open the health page: what each bot needs from you
  ^v select  type to filter  Bksp delete  Enter select  Esc close  Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
@@ -5659,20 +5663,20 @@ style 3:2-9 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:71-77 fg=DarkGray bg=Reset mod=NONE
 style 7:2-3 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 7:23-50 fg=DarkGray bg=Reset mod=NONE
-style 8:23-46 fg=DarkGray bg=Reset mod=NONE
-style 9:23-53 fg=DarkGray bg=Reset mod=NONE
-style 10:23-64 fg=DarkGray bg=Reset mod=NONE
-style 11:23-58 fg=DarkGray bg=Reset mod=NONE
-style 12:23-65 fg=DarkGray bg=Reset mod=NONE
-style 13:23-59 fg=DarkGray bg=Reset mod=NONE
-style 14:23-55 fg=DarkGray bg=Reset mod=NONE
-style 15:23-56 fg=DarkGray bg=Reset mod=NONE
-style 16:23-55 fg=DarkGray bg=Reset mod=NONE
-style 17:23-72 fg=DarkGray bg=Reset mod=NONE
-style 18:23-67 fg=DarkGray bg=Reset mod=NONE
-style 19:23-73 fg=DarkGray bg=Reset mod=NONE
-style 20:23-72 fg=DarkGray bg=Reset mod=NONE
-style 21:23-59 fg=DarkGray bg=Reset mod=NONE
+style 8:23-56 fg=DarkGray bg=Reset mod=NONE
+style 9:23-54 fg=DarkGray bg=Reset mod=NONE
+style 10:23-66 fg=DarkGray bg=Reset mod=NONE
+style 11:23-59 fg=DarkGray bg=Reset mod=NONE
+style 12:23-73 fg=DarkGray bg=Reset mod=NONE
+style 13:23-46 fg=DarkGray bg=Reset mod=NONE
+style 14:23-53 fg=DarkGray bg=Reset mod=NONE
+style 15:23-64 fg=DarkGray bg=Reset mod=NONE
+style 16:23-58 fg=DarkGray bg=Reset mod=NONE
+style 17:23-65 fg=DarkGray bg=Reset mod=NONE
+style 18:23-59 fg=DarkGray bg=Reset mod=NONE
+style 19:23-55 fg=DarkGray bg=Reset mod=NONE
+style 20:23-56 fg=DarkGray bg=Reset mod=NONE
+style 21:23-55 fg=DarkGray bg=Reset mod=NONE
 style 22:23-72 fg=DarkGray bg=Reset mod=NONE
 style 23:1-2 fg=Reset bg=Reset mod=DIM
 style 23:3-9 fg=DarkGray bg=Reset mod=NONE
@@ -5698,16 +5702,16 @@ style 23:72-76 fg=DarkGray bg=Reset mod=NONE
 
                              digest · 0 bots ready
                            Loading the conversation.
-
    ── digest ────────────────────────────────────────────────────────────────
      ❯ Enter to type
 
   ────────────────────────────────────────────────────────────────────────────
-  Commands                                                              1 of 1
+  Commands                                                              1 of 2
 
   /pause
 
     pause    bots pause -- digest
+    p pause  Pause or resume the shown bot, after a confirm
 
   confirm  Send bots pause -- digest? Nothing is sent before Enter or y.
 ────────────────────────────────────────────────────────────────────────────────
@@ -5718,17 +5722,19 @@ style 2:3-8 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 8:29-34 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 8:35-49 fg=DarkGray bg=Reset mod=NONE
 style 9:27-51 fg=DarkGray bg=Reset mod=NONE
+style 10:3-4 fg=DarkGray bg=Reset mod=DIM
+style 10:5-12 fg=Reset bg=Reset mod=BOLD
+style 10:13-76 fg=DarkGray bg=Reset mod=DIM
 style 11:3-4 fg=DarkGray bg=Reset mod=DIM
-style 11:5-12 fg=Reset bg=Reset mod=BOLD
-style 11:13-76 fg=DarkGray bg=Reset mod=DIM
-style 12:3-4 fg=DarkGray bg=Reset mod=DIM
-style 12:5-19 fg=Reset bg=Reset mod=DIM
-style 12:75-76 fg=DarkGray bg=Reset mod=DIM
-style 14:2-77 fg=Blue bg=Reset mod=BOLD
-style 15:2-9 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 15:72-77 fg=DarkGray bg=Reset mod=NONE
-style 19:2-8 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 19:13-32 fg=DarkGray bg=Reset mod=NONE
+style 11:5-19 fg=Reset bg=Reset mod=DIM
+style 11:75-76 fg=DarkGray bg=Reset mod=DIM
+style 13:2-77 fg=Blue bg=Reset mod=BOLD
+style 14:2-9 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 14:72-77 fg=DarkGray bg=Reset mod=NONE
+style 18:2-8 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 18:13-32 fg=DarkGray bg=Reset mod=NONE
+style 19:6-10 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 19:13-58 fg=DarkGray bg=Reset mod=NONE
 style 22:0-79 fg=DarkGray bg=Reset mod=DIM
 style 23:1-5 fg=Reset bg=Reset mod=DIM
 style 23:6-13 fg=DarkGray bg=Reset mod=NONE
@@ -5750,16 +5756,16 @@ style 23:49-53 fg=DarkGray bg=Reset mod=NONE
 
                              digest · 0 bots ready
                            Loading the conversation.
-
    ── digest ────────────────────────────────────────────────────────────────
      ❯ Enter to type
 
   ────────────────────────────────────────────────────────────────────────────
-  Commands                                                              1 of 1
+  Commands                                                              1 of 2
 
   /pause
 
     pause    bots pause -- digest
+    p pause  Pause or resume the shown bot, after a confirm
 
   confirm  Send bots pause -- digest? Nothing is sent before Enter or y.
 ────────────────────────────────────────────────────────────────────────────────
@@ -5768,14 +5774,15 @@ style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
 style 2:3-8 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 8:29-34 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 11:3-4 fg=Reset bg=Reset mod=DIM
-style 11:5-12 fg=Reset bg=Reset mod=BOLD
-style 11:13-76 fg=Reset bg=Reset mod=DIM
-style 12:3-19 fg=Reset bg=Reset mod=DIM
-style 12:75-76 fg=Reset bg=Reset mod=DIM
-style 14:2-77 fg=Reset bg=Reset mod=BOLD
-style 15:2-9 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 19:2-8 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 10:3-4 fg=Reset bg=Reset mod=DIM
+style 10:5-12 fg=Reset bg=Reset mod=BOLD
+style 10:13-76 fg=Reset bg=Reset mod=DIM
+style 11:3-19 fg=Reset bg=Reset mod=DIM
+style 11:75-76 fg=Reset bg=Reset mod=DIM
+style 13:2-77 fg=Reset bg=Reset mod=BOLD
+style 14:2-9 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 18:2-8 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 19:6-10 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 22:0-79 fg=Reset bg=Reset mod=DIM
 style 23:1-5 fg=Reset bg=Reset mod=DIM
 style 23:17-19 fg=Reset bg=Reset mod=DIM
@@ -5793,16 +5800,16 @@ style 23:43-48 fg=Reset bg=Reset mod=DIM
 
                              digest - 0 bots ready
                            Loading the conversation.
-
    -- digest ----------------------------------------------------------------
      > Enter to type
 
   ----------------------------------------------------------------------------
-  Commands                                                              1 of 1
+  Commands                                                              1 of 2
 
   /pause
 
     pause    bots pause -- digest
+    p pause  Pause or resume the shown bot, after a confirm
 
   confirm  Send bots pause -- digest? Nothing is sent before Enter or y.
 --------------------------------------------------------------------------------
@@ -5813,17 +5820,19 @@ style 2:3-8 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 8:29-34 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 8:35-49 fg=DarkGray bg=Reset mod=NONE
 style 9:27-51 fg=DarkGray bg=Reset mod=NONE
+style 10:3-4 fg=DarkGray bg=Reset mod=DIM
+style 10:5-12 fg=Reset bg=Reset mod=BOLD
+style 10:13-76 fg=DarkGray bg=Reset mod=DIM
 style 11:3-4 fg=DarkGray bg=Reset mod=DIM
-style 11:5-12 fg=Reset bg=Reset mod=BOLD
-style 11:13-76 fg=DarkGray bg=Reset mod=DIM
-style 12:3-4 fg=DarkGray bg=Reset mod=DIM
-style 12:5-19 fg=Reset bg=Reset mod=DIM
-style 12:75-76 fg=DarkGray bg=Reset mod=DIM
-style 14:2-77 fg=Blue bg=Reset mod=BOLD
-style 15:2-9 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 15:72-77 fg=DarkGray bg=Reset mod=NONE
-style 19:2-8 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 19:13-32 fg=DarkGray bg=Reset mod=NONE
+style 11:5-19 fg=Reset bg=Reset mod=DIM
+style 11:75-76 fg=DarkGray bg=Reset mod=DIM
+style 13:2-77 fg=Blue bg=Reset mod=BOLD
+style 14:2-9 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 14:72-77 fg=DarkGray bg=Reset mod=NONE
+style 18:2-8 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 18:13-32 fg=DarkGray bg=Reset mod=NONE
+style 19:6-10 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 19:13-58 fg=DarkGray bg=Reset mod=NONE
 style 22:0-79 fg=DarkGray bg=Reset mod=DIM
 style 23:1-5 fg=Reset bg=Reset mod=DIM
 style 23:6-13 fg=DarkGray bg=Reset mod=NONE
@@ -5836,7 +5845,7 @@ style 23:49-53 fg=DarkGray bg=Reset mod=NONE
 
 === palette: a short panel gives the confirm line the view 24x8 color
  bots
-──Commands      1 of 1──
+──Commands      1 of 2──
 
   /pause
 
@@ -5866,16 +5875,16 @@ style 7:17-21 fg=DarkGray bg=Reset mod=NONE
 
                              digest · 0 bots ready
                            Loading the conversation.
-
    ── digest ────────────────────────────────────────────────────────────────
      ❯ Enter to type
 
   ────────────────────────────────────────────────────────────────────────────
-  Commands                                                              1 of 1
+  Commands                                                              1 of 2
 
   /pause
 
     pause    bots pause -- digest
+    p pause  Pause or resume the shown bot, after a confirm
 
   confirm  Send bots pause -- digest? Nothing is sent before Enter or y.
 ────────────────────────────────────────────────────────────────────────────────
@@ -5884,14 +5893,15 @@ style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
 style 2:3-8 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 8:29-34 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 11:3-4 fg=Reset bg=Reset mod=DIM
-style 11:5-12 fg=Reset bg=Reset mod=BOLD
-style 11:13-76 fg=Reset bg=Reset mod=DIM
-style 12:3-19 fg=Reset bg=Reset mod=DIM
-style 12:75-76 fg=Reset bg=Reset mod=DIM
-style 14:2-77 fg=Reset bg=Reset mod=BOLD
-style 15:2-9 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 19:2-8 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 10:3-4 fg=Reset bg=Reset mod=DIM
+style 10:5-12 fg=Reset bg=Reset mod=BOLD
+style 10:13-76 fg=Reset bg=Reset mod=DIM
+style 11:3-19 fg=Reset bg=Reset mod=DIM
+style 11:75-76 fg=Reset bg=Reset mod=DIM
+style 13:2-77 fg=Reset bg=Reset mod=BOLD
+style 14:2-9 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 18:2-8 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 19:6-10 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 22:0-79 fg=Reset bg=Reset mod=DIM
 style 23:1-5 fg=Reset bg=Reset mod=DIM
 style 23:17-19 fg=Reset bg=Reset mod=DIM
@@ -5909,16 +5919,16 @@ style 23:43-48 fg=Reset bg=Reset mod=DIM
 
                              digest - 0 bots ready
                            Loading the conversation.
-
    -- digest ----------------------------------------------------------------
      > Enter to type
 
   ----------------------------------------------------------------------------
-  Commands                                                              1 of 1
+  Commands                                                              1 of 2
 
   /pause
 
     pause    bots pause -- digest
+    p pause  Pause or resume the shown bot, after a confirm
 
   confirm  Send bots pause -- digest? Nothing is sent before Enter or y.
 --------------------------------------------------------------------------------
@@ -5929,17 +5939,19 @@ style 2:3-8 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 8:29-34 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 8:35-49 fg=DarkGray bg=Reset mod=NONE
 style 9:27-51 fg=DarkGray bg=Reset mod=NONE
+style 10:3-4 fg=DarkGray bg=Reset mod=DIM
+style 10:5-12 fg=Reset bg=Reset mod=BOLD
+style 10:13-76 fg=DarkGray bg=Reset mod=DIM
 style 11:3-4 fg=DarkGray bg=Reset mod=DIM
-style 11:5-12 fg=Reset bg=Reset mod=BOLD
-style 11:13-76 fg=DarkGray bg=Reset mod=DIM
-style 12:3-4 fg=DarkGray bg=Reset mod=DIM
-style 12:5-19 fg=Reset bg=Reset mod=DIM
-style 12:75-76 fg=DarkGray bg=Reset mod=DIM
-style 14:2-77 fg=Blue bg=Reset mod=BOLD
-style 15:2-9 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 15:72-77 fg=DarkGray bg=Reset mod=NONE
-style 19:2-8 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 19:13-32 fg=DarkGray bg=Reset mod=NONE
+style 11:5-19 fg=Reset bg=Reset mod=DIM
+style 11:75-76 fg=DarkGray bg=Reset mod=DIM
+style 13:2-77 fg=Blue bg=Reset mod=BOLD
+style 14:2-9 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 14:72-77 fg=DarkGray bg=Reset mod=NONE
+style 18:2-8 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 18:13-32 fg=DarkGray bg=Reset mod=NONE
+style 19:6-10 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 19:13-58 fg=DarkGray bg=Reset mod=NONE
 style 22:0-79 fg=DarkGray bg=Reset mod=DIM
 style 23:1-5 fg=Reset bg=Reset mod=DIM
 style 23:6-13 fg=DarkGray bg=Reset mod=NONE
@@ -5959,16 +5971,16 @@ style 23:49-53 fg=DarkGray bg=Reset mod=NONE
 
 
 
-
    ── aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ──────────
      ❯ Enter to type
 
   ────────────────────────────────────────────────────────────────────────────
-  Commands                                                              1 of 1
+  Commands                                                              1 of 2
 
   /pause
 
     pause    bots pause -- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    p pause  Pause or resume the shown bot, after a confirm
 
   confirm  Send bots pause --
   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa? Nothing is
@@ -5978,17 +5990,19 @@ style 23:49-53 fg=DarkGray bg=Reset mod=NONE
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:3-62 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 8:3-4 fg=DarkGray bg=Reset mod=DIM
+style 8:5-66 fg=Reset bg=Reset mod=BOLD
+style 8:67-76 fg=DarkGray bg=Reset mod=DIM
 style 9:3-4 fg=DarkGray bg=Reset mod=DIM
-style 9:5-66 fg=Reset bg=Reset mod=BOLD
-style 9:67-76 fg=DarkGray bg=Reset mod=DIM
-style 10:3-4 fg=DarkGray bg=Reset mod=DIM
-style 10:5-19 fg=Reset bg=Reset mod=DIM
-style 10:75-76 fg=DarkGray bg=Reset mod=DIM
-style 12:2-77 fg=Blue bg=Reset mod=BOLD
-style 13:2-9 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 13:72-77 fg=DarkGray bg=Reset mod=NONE
-style 17:2-8 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 17:13-77 fg=DarkGray bg=Reset mod=NONE
+style 9:5-19 fg=Reset bg=Reset mod=DIM
+style 9:75-76 fg=DarkGray bg=Reset mod=DIM
+style 11:2-77 fg=Blue bg=Reset mod=BOLD
+style 12:2-9 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 12:72-77 fg=DarkGray bg=Reset mod=NONE
+style 16:2-8 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 16:13-77 fg=DarkGray bg=Reset mod=NONE
+style 17:6-10 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 17:13-58 fg=DarkGray bg=Reset mod=NONE
 style 22:0-79 fg=DarkGray bg=Reset mod=DIM
 style 23:1-5 fg=Reset bg=Reset mod=DIM
 style 23:6-13 fg=DarkGray bg=Reset mod=NONE
@@ -6008,16 +6022,16 @@ style 23:49-53 fg=DarkGray bg=Reset mod=NONE
 
 
 
-
    ── aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ──────────
      ❯ Enter to type
 
   ────────────────────────────────────────────────────────────────────────────
-  Commands                                                              1 of 1
+  Commands                                                              1 of 2
 
   /pause
 
     pause    bots pause -- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    p pause  Pause or resume the shown bot, after a confirm
 
   confirm  Send bots pause --
   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa? Nothing is
@@ -6027,14 +6041,15 @@ style 23:49-53 fg=DarkGray bg=Reset mod=NONE
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
 style 2:3-62 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 9:3-4 fg=Reset bg=Reset mod=DIM
-style 9:5-66 fg=Reset bg=Reset mod=BOLD
-style 9:67-76 fg=Reset bg=Reset mod=DIM
-style 10:3-19 fg=Reset bg=Reset mod=DIM
-style 10:75-76 fg=Reset bg=Reset mod=DIM
-style 12:2-77 fg=Reset bg=Reset mod=BOLD
-style 13:2-9 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 17:2-8 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 8:3-4 fg=Reset bg=Reset mod=DIM
+style 8:5-66 fg=Reset bg=Reset mod=BOLD
+style 8:67-76 fg=Reset bg=Reset mod=DIM
+style 9:3-19 fg=Reset bg=Reset mod=DIM
+style 9:75-76 fg=Reset bg=Reset mod=DIM
+style 11:2-77 fg=Reset bg=Reset mod=BOLD
+style 12:2-9 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 16:2-8 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 17:6-10 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 22:0-79 fg=Reset bg=Reset mod=DIM
 style 23:1-5 fg=Reset bg=Reset mod=DIM
 style 23:17-19 fg=Reset bg=Reset mod=DIM
@@ -6050,16 +6065,16 @@ style 23:43-48 fg=Reset bg=Reset mod=DIM
 
 
 
-
    -- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ----------
      > Enter to type
 
   ----------------------------------------------------------------------------
-  Commands                                                              1 of 1
+  Commands                                                              1 of 2
 
   /pause
 
     pause    bots pause -- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    p pause  Pause or resume the shown bot, after a confirm
 
   confirm  Send bots pause --
   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa? Nothing is
@@ -6069,17 +6084,19 @@ style 23:43-48 fg=Reset bg=Reset mod=DIM
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:3-62 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 8:3-4 fg=DarkGray bg=Reset mod=DIM
+style 8:5-66 fg=Reset bg=Reset mod=BOLD
+style 8:67-76 fg=DarkGray bg=Reset mod=DIM
 style 9:3-4 fg=DarkGray bg=Reset mod=DIM
-style 9:5-66 fg=Reset bg=Reset mod=BOLD
-style 9:67-76 fg=DarkGray bg=Reset mod=DIM
-style 10:3-4 fg=DarkGray bg=Reset mod=DIM
-style 10:5-19 fg=Reset bg=Reset mod=DIM
-style 10:75-76 fg=DarkGray bg=Reset mod=DIM
-style 12:2-77 fg=Blue bg=Reset mod=BOLD
-style 13:2-9 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 13:72-77 fg=DarkGray bg=Reset mod=NONE
-style 17:2-8 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 17:13-77 fg=DarkGray bg=Reset mod=NONE
+style 9:5-19 fg=Reset bg=Reset mod=DIM
+style 9:75-76 fg=DarkGray bg=Reset mod=DIM
+style 11:2-77 fg=Blue bg=Reset mod=BOLD
+style 12:2-9 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 12:72-77 fg=DarkGray bg=Reset mod=NONE
+style 16:2-8 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 16:13-77 fg=DarkGray bg=Reset mod=NONE
+style 17:6-10 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 17:13-58 fg=DarkGray bg=Reset mod=NONE
 style 22:0-79 fg=DarkGray bg=Reset mod=DIM
 style 23:1-5 fg=Reset bg=Reset mod=DIM
 style 23:6-13 fg=DarkGray bg=Reset mod=NONE
@@ -6092,7 +6109,7 @@ style 23:49-53 fg=DarkGray bg=Reset mod=NONE
 
 === palette: a confirm line the view cannot hold 24x8 color
  bots
-──Commands      1 of 1──
+──Commands      1 of 2──
 
   /pause
 
@@ -6120,16 +6137,16 @@ style 7:17-21 fg=DarkGray bg=Reset mod=NONE
 
 
 
-
    ── aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ──────────
      ❯ Enter to type
 
   ────────────────────────────────────────────────────────────────────────────
-  Commands                                                              1 of 1
+  Commands                                                              1 of 2
 
   /pause
 
     pause    bots pause -- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    p pause  Pause or resume the shown bot, after a confirm
 
   confirm  Send bots pause --
   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa? Nothing is
@@ -6139,14 +6156,15 @@ style 7:17-21 fg=DarkGray bg=Reset mod=NONE
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
 style 2:3-62 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 9:3-4 fg=Reset bg=Reset mod=DIM
-style 9:5-66 fg=Reset bg=Reset mod=BOLD
-style 9:67-76 fg=Reset bg=Reset mod=DIM
-style 10:3-19 fg=Reset bg=Reset mod=DIM
-style 10:75-76 fg=Reset bg=Reset mod=DIM
-style 12:2-77 fg=Reset bg=Reset mod=BOLD
-style 13:2-9 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 17:2-8 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 8:3-4 fg=Reset bg=Reset mod=DIM
+style 8:5-66 fg=Reset bg=Reset mod=BOLD
+style 8:67-76 fg=Reset bg=Reset mod=DIM
+style 9:3-19 fg=Reset bg=Reset mod=DIM
+style 9:75-76 fg=Reset bg=Reset mod=DIM
+style 11:2-77 fg=Reset bg=Reset mod=BOLD
+style 12:2-9 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 16:2-8 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 17:6-10 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 22:0-79 fg=Reset bg=Reset mod=DIM
 style 23:1-5 fg=Reset bg=Reset mod=DIM
 style 23:17-19 fg=Reset bg=Reset mod=DIM
@@ -6162,16 +6180,16 @@ style 23:43-48 fg=Reset bg=Reset mod=DIM
 
 
 
-
    -- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ----------
      > Enter to type
 
   ----------------------------------------------------------------------------
-  Commands                                                              1 of 1
+  Commands                                                              1 of 2
 
   /pause
 
     pause    bots pause -- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    p pause  Pause or resume the shown bot, after a confirm
 
   confirm  Send bots pause --
   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa? Nothing is
@@ -6181,17 +6199,19 @@ style 23:43-48 fg=Reset bg=Reset mod=DIM
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:3-62 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 8:3-4 fg=DarkGray bg=Reset mod=DIM
+style 8:5-66 fg=Reset bg=Reset mod=BOLD
+style 8:67-76 fg=DarkGray bg=Reset mod=DIM
 style 9:3-4 fg=DarkGray bg=Reset mod=DIM
-style 9:5-66 fg=Reset bg=Reset mod=BOLD
-style 9:67-76 fg=DarkGray bg=Reset mod=DIM
-style 10:3-4 fg=DarkGray bg=Reset mod=DIM
-style 10:5-19 fg=Reset bg=Reset mod=DIM
-style 10:75-76 fg=DarkGray bg=Reset mod=DIM
-style 12:2-77 fg=Blue bg=Reset mod=BOLD
-style 13:2-9 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 13:72-77 fg=DarkGray bg=Reset mod=NONE
-style 17:2-8 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 17:13-77 fg=DarkGray bg=Reset mod=NONE
+style 9:5-19 fg=Reset bg=Reset mod=DIM
+style 9:75-76 fg=DarkGray bg=Reset mod=DIM
+style 11:2-77 fg=Blue bg=Reset mod=BOLD
+style 12:2-9 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 12:72-77 fg=DarkGray bg=Reset mod=NONE
+style 16:2-8 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 16:13-77 fg=DarkGray bg=Reset mod=NONE
+style 17:6-10 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 17:13-58 fg=DarkGray bg=Reset mod=NONE
 style 22:0-79 fg=DarkGray bg=Reset mod=DIM
 style 23:1-5 fg=Reset bg=Reset mod=DIM
 style 23:6-13 fg=DarkGray bg=Reset mod=NONE

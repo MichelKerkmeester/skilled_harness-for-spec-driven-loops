@@ -396,6 +396,13 @@ pub enum Effect {
         /// The draft the file starts with, its chips holding their whole pastes.
         draft: String,
     },
+    /// Hand the terminal to the editor command on one file of the checkout, then draw whole.
+    EditFile {
+        /// The editor command, its program first.
+        command: Vec<String>,
+        /// The file the editor opens.
+        path: std::path::PathBuf,
+    },
 }
 
 /// The three scopes the screen writes.

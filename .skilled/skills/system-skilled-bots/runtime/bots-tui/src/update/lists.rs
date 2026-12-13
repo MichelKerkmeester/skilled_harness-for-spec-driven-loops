@@ -2,8 +2,8 @@
 // MODULE: Bot Actions
 // ───────────────────────────────────────────────────────────────────
 
-//! The reducer's bot actions: read everything again, show a bot on its page and walk to the next
-//! question that waits.
+//! The reducer's bot actions: read everything again, show a bot on its page, walk to the next
+//! question that waits, narrow the bots panel and act on the shown bot's schedule.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -11,7 +11,8 @@
 
 use super::reads::refresh;
 use crate::ids::{BotId, ItemId};
-use crate::state::{Effect, OverlayView, State, Toast, TOAST_MS};
+use crate::state::status::{Source, StatusLine};
+use crate::state::{Effect, OverlayView, Palette, PanelFilter, State, Toast, TOAST_MS};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CORE LOGIC
@@ -84,6 +85,96 @@ pub(super) fn open_card(state: &mut State, id: ItemId) -> Vec<Effect> {
         super::overlay::reveal_card(state);
     }
     effects
+}
+
+/// Puts a filter on the bots panel, or takes it off. A shown bot the filter leaves out gives its
+/// page to the first bot the panel still lists, so the page never shows a bot the panel hides.
+pub fn set_filter(state: &mut State, filter: Option<PanelFilter>) -> Vec<Effect> {
+    state.panel_filter = filter;
+    let listed: Vec<String> = crate::state::panel_bots(state)
+        .into_iter()
+        .map(|row| row.bot_id.clone())
+        .collect();
+    let shown = crate::state::shown_bot(state).map(str::to_string);
+    match listed.first() {
+        Some(first) if !shown.is_some_and(|bot| listed.contains(&bot)) => {
+            let first = first.clone();
+            show_bot(state, &first)
+        }
+        _ => Vec::new(),
+    }
+}
+
+/// Opens the menu on its confirm line for pausing or resuming the shown bot, so one stray key
+/// never acts on a bot.
+pub fn confirm_pause(state: &mut State) -> Vec<Effect> {
+    let Some(bot) = crate::state::menu_bot(state) else {
+        return Vec::new();
+    };
+    let verb = crate::state::pause_verb(state, &bot.0);
+    state.palette = Some(Palette {
+        confirm: Some((verb, bot)),
+        ..Palette::default()
+    });
+    Vec::new()
+}
+
+/// The line the status row draws when the screen cannot name the bot's file: it was started
+/// outside a checkout, or the id is not one a folder can carry.
+pub const BOT_FILE_UNKNOWN: &str = "e: no checkout here to find the bot's BOT.md in";
+
+/// The line the status row draws when no editor is named.
+pub const BOT_EDITOR_UNSET: &str = "e: set VISUAL or EDITOR to edit a bot in an editor";
+
+/// Hands the terminal to the operator's editor on the shown bot's `BOT.md`, where its schedule is
+/// written. The screen writes nothing itself: the editor does, and the next read shows the change.
+pub fn edit_bot(state: &mut State) -> Vec<Effect> {
+    let Some(bot) = crate::state::menu_bot(state) else {
+        return Vec::new();
+    };
+    // The id names a folder, so one that could climb out of `bots/` opens nothing.
+    let plain = bot
+        .0
+        .chars()
+        .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
+    let (Some(checkout), true) = (state.checkout.clone(), plain) else {
+        state.last_error = Some(StatusLine {
+            source: Source::Shell,
+            text: BOT_FILE_UNKNOWN.to_string(),
+        });
+        return Vec::new();
+    };
+    let Some(command) = state.editor.clone() else {
+        state.last_error = Some(StatusLine {
+            source: Source::Shell,
+            text: BOT_EDITOR_UNSET.to_string(),
+        });
+        return Vec::new();
+    };
+    let path = std::path::Path::new(&checkout)
+        .join("bots")
+        .join(&bot.0)
+        .join("BOT.md");
+    vec![Effect::EditFile { command, path }]
+}
+
+/// Takes the editor's outcome on a bot's file: a short line that it was edited, or why it was not,
+/// and a read at once so the page shows the change.
+pub fn on_bot_edited(state: &mut State, path: &std::path::Path, outcome: Result<(), String>) {
+    let shown = path
+        .strip_prefix(state.checkout.as_deref().unwrap_or_default())
+        .unwrap_or(path)
+        .display()
+        .to_string();
+    state.toast = Some(Toast {
+        text: match &outcome {
+            Ok(()) => crate::text::printable(&format!("Edited {shown}")),
+            Err(error) => crate::text::printable(&format!("{shown} not edited: {error}")),
+        },
+        failed: outcome.is_err(),
+        until: state.now + TOAST_MS,
+    });
+    state.next_poll_at = state.now;
 }
 
 /// Shows the next or the previous bot in the bots column's order, wrapping.

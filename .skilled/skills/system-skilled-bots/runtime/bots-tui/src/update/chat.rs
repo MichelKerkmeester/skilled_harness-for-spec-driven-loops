@@ -893,6 +893,50 @@ pub fn on_chat_sent(
     text: String,
     outcome: Result<ChatOk, ChatError>,
 ) -> Vec<Effect> {
+    let mut effects = end_chat_send(state, bot, conversation, text, outcome);
+    // Each bot an ask named is its own send, so one that failed or was stopped holds none of the
+    // others back. A line queued behind the send went out first and holds the next one.
+    if state.chat_view.sending.is_none() {
+        effects.extend(next_ask(state));
+    }
+    effects
+}
+
+/// Sends one chat message to each bot an `ask` named, through the send a typed line takes: the
+/// first at once while no send is out, the rest one after another as each send returns.
+pub fn send_asks(state: &mut State, bots: Vec<BotId>, text: &str) -> Vec<Effect> {
+    state
+        .chat_view
+        .asks
+        .extend(bots.into_iter().map(|bot| ChatQueued {
+            bot,
+            conversation: None,
+            text: text.to_string(),
+            removed: 0,
+        }));
+    if state.chat_view.sending.is_some() {
+        return Vec::new();
+    }
+    next_ask(state)
+}
+
+/// Starts the next ask line still waiting, if any.
+fn next_ask(state: &mut State) -> Vec<Effect> {
+    if state.chat_view.asks.is_empty() {
+        return Vec::new();
+    }
+    let ask = state.chat_view.asks.remove(0);
+    start_chat_send(state, ask.bot, ask.conversation, ask.text, ask.removed)
+}
+
+/// The body of `on_chat_sent`, before the next ask line goes out.
+fn end_chat_send(
+    state: &mut State,
+    bot: BotId,
+    conversation: Option<String>,
+    text: String,
+    outcome: Result<ChatOk, ChatError>,
+) -> Vec<Effect> {
     // The count is read before the send in flight is cleared, so the reply of the send that drew
     // the notice does not clear it.
     let removed = match &state.chat_view.sending {

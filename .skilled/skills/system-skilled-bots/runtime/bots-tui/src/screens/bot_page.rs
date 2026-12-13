@@ -102,11 +102,17 @@ pub fn top_lines(state: &State, look: &Look, width: usize) -> Vec<Line<'static>>
         return lines;
     }
     if let Some(schedule) = page_schedule(state) {
+        let pause = state
+            .chat_view
+            .bot
+            .as_ref()
+            .map(|bot| crate::state::pause_verb(state, &bot.0).word());
         lines.push(schedule_line(
             state,
             look,
             &schedule,
             page_stale(state),
+            pause,
             width,
         ));
     }
@@ -776,7 +782,6 @@ pub fn chat_pane(state: &State, look: &Look, area: Rect) -> (Body, Option<Compos
             title,
             lines,
             // A transcript is one column of turns, so the chat draws no detail column beside it.
-            detail: Vec::new(),
             kind,
         },
         composer,

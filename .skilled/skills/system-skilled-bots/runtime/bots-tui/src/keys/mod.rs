@@ -240,6 +240,10 @@ pub enum When {
     StackedPanel,
     /// The page on a narrow terminal took the stacked panel's rows.
     Expanded,
+    /// The bots panel keeps only the bots its filter names.
+    Filtered,
+    /// The page shows a bot, which the keys that act on one need.
+    BotShown,
 }
 
 /// The footer line a label lands on.
@@ -312,6 +316,12 @@ pub enum Action {
     NextNeedsYou,
     /// Put an unsent line asking what went wrong in the shown bot's message box.
     AskFailed,
+    /// Open the shown bot's `BOT.md` in the operator's editor.
+    EditBot,
+    /// Pause the shown bot, or resume a paused one, after the menu's confirm line.
+    PauseBot,
+    /// Clear the bots panel's filter, so it lists every bot again.
+    ClearFilter,
     /// Show the next bot in the bots column's order.
     NextBot,
     /// Show the previous bot in the bots column's order.
@@ -483,6 +493,10 @@ pub struct Cond {
     pub stacked_panel: bool,
     /// The page took the stacked panel's rows.
     pub expanded: bool,
+    /// The bots panel keeps only the bots its filter names.
+    pub filtered: bool,
+    /// The page shows a bot.
+    pub bot_shown: bool,
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -716,6 +730,8 @@ fn when_holds(when: When, cond: &Cond) -> bool {
         When::NotArmed => !cond.armed,
         When::StackedPanel => cond.stacked_panel,
         When::Expanded => cond.expanded,
+        When::Filtered => cond.filtered,
+        When::BotShown => cond.bot_shown,
     }
 }
 

@@ -527,6 +527,49 @@ pub fn panel_news_line(
     clip_spans(spans, width, look.glyph(|glyphs| glyphs.ellipsis))
 }
 
+/// A bot's second line while the panel lists what was answered: the newest answer in words and
+/// the question it closed.
+pub fn panel_answered_line(
+    state: &State,
+    look: &Look,
+    row: &StatusRow,
+    filter: crate::state::PanelFilter,
+    width: usize,
+) -> Line<'static> {
+    let separator = look.glyph(|glyphs| glyphs.separator);
+    let (_, ink) = group_mark(look, Group::Done);
+    let mut spans = vec![Span::raw("   "), Span::styled("Answered", ink)];
+    if let Some(item) = crate::state::answered_items(state, &row.bot_id, filter).first() {
+        spans.push(Span::styled(
+            format!(" {separator} "),
+            look.role(|roles| roles.row_meta),
+        ));
+        spans.push(Span::styled(
+            printable(&format!(
+                "{} {separator} {}",
+                answer_words(item),
+                item.question
+            )),
+            look.role(|roles| roles.row_meta),
+        ));
+    }
+    clip_spans(spans, width, look.glyph(|glyphs| glyphs.ellipsis))
+}
+
+/// An answer in the words a person would say it: the approval or the denial by its scope, or the
+/// typed or chosen text in quotes.
+fn answer_words(item: &crate::model::InboxItem) -> String {
+    let Some(answer) = item.answer.as_ref() else {
+        return "answered here".to_string();
+    };
+    match (answer.scope.as_deref(), answer.text.as_str()) {
+        (Some("deny"), _) | (_, "deny") => "denied".to_string(),
+        (Some("always"), _) => "approved for good".to_string(),
+        (_, "approve") => "approved once".to_string(),
+        (_, text) => format!("\"{text}\""),
+    }
+}
+
 /// The bot page's title at one width: the bot's name in bold, its group's word in the group's
 /// ink and when what that word names began, then, at the right edge while anything waits on the
 /// operator, the key that goes to the next waiting question.

@@ -412,6 +412,24 @@ pub const SHELL_ROWS: &[Row] = &[
         description: "Open the health page: what each bot needs from you",
         line: FooterLine::Help,
     },
+    Row {
+        context: Context::Main,
+        key: KeyMatch::Exact(Key::Char('e')),
+        when: &[When::BotShown],
+        action: Action::EditBot,
+        label: "e edit",
+        description: "Open the shown bot's BOT.md in your editor",
+        line: FooterLine::Help,
+    },
+    Row {
+        context: Context::Main,
+        key: KeyMatch::Exact(Key::Char('p')),
+        when: &[When::BotShown],
+        action: Action::PauseBot,
+        label: "p pause",
+        description: "Pause or resume the shown bot, after a confirm",
+        line: FooterLine::Help,
+    },
 ];
 
 /// The stacked panel's `Enter`, which comes before every other table so it wins over the pane's
@@ -436,6 +454,26 @@ pub const STACK_BACK_ROWS: &[Row] = &[
         action: Action::CollapsePage,
         label: "Esc list",
         description: "Give the bots list its rows back above the page",
+        line: FooterLine::One,
+    },
+    // A filter is undone before the keys leave the page, so one Esc ladder walks back from the
+    // narrowest view: typing, an armed card, the filter, then the page's focus.
+    Row {
+        context: Context::Page,
+        key: KeyMatch::Exact(Key::Esc),
+        when: &[When::Filtered],
+        action: Action::ClearFilter,
+        label: "Esc clear filter",
+        description: "List every bot in the panel again",
+        line: FooterLine::One,
+    },
+    Row {
+        context: Context::Panel,
+        key: KeyMatch::Exact(Key::Esc),
+        when: &[When::Filtered],
+        action: Action::ClearFilter,
+        label: "Esc clear filter",
+        description: "List every bot in the panel again",
         line: FooterLine::One,
     },
     Row {

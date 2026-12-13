@@ -70,17 +70,13 @@ Every offset goes through saturating arithmetic, so a smaller frame yields empty
 
 | `PaneKind` | The body |
 |---|---|
-| `List` | The rows body of a list tab. |
-| `SidebarList` | The rows body of a list tab beside the bots pane. |
-| `Chat` | The rows body of the chat tab. |
-| `Page` | A body that holds no rows, such as the empty, loading, error, filter-miss and first-run pages. |
+| `Chat` | The page's transcript. |
+| `Page` | A body that holds no transcript, such as the first-run page. |
 | `SidebarPage` | A body that holds no rows beside the bots pane. |
 
-A page and a transcript stand in one pane and never split, so the text starts on the first row inside the pane's top rule and runs to the row above its bottom rule at every width. A list body from `DETAIL_FROM` (98) region columns up, which a 100-column terminal reaches, gives its right-hand half to a detail pane of its own: the list's pane keeps `(area.width - 1) / 2` columns and the detail's pane starts one page column past it, each with the page's first line, the bot and what it does now, lifted onto its rule as the title. A list body narrower than that with at least `DOCK_FROM_ROWS` (28) text rows inside its rules docks its detail inside its own pane instead: the bottom `DOCK_ROWS` (6) text rows take one rule row, `DOCK_LINES` (4) detail lines and a blank row, and the list gives those rows up.
+A page and a transcript stand in one pane and never split, so the text starts on the first row inside the pane's top rule and runs to the row above its bottom rule at every width.
 
-Every pane's text stands two columns inside its rule, the side and one blank. `SidebarList` keeps the fixed `SIDEBAR_LIST` (48) text columns for the list inside its own rule, leaves one page column and gives the rest of the region to the detail pane. `List` from `DETAIL_FROM` splits the region into two halves one page column apart. `SidebarPage` keeps the region's whole width.
-
-In every case `visible` is the number of list lines the pane shows, inside the pane's two rules and above any dock, and `width` is the column count list lines are cut to. `Geometry::docked_rows` is the rows a dock takes, which the list window gives up so the selected row never scrolls under the rule.
+Every pane's text stands two columns inside its rule, the side and one blank, and keeps the region's whole width. `visible` is the number of lines the pane shows inside its two rules, and `width` is the column count those lines are cut to.
 
 `rhythm(heights, rows)` hands out the blank rows between blocks: one entry per block, a blank row after every block but the last, which takes none. The entry count follows the blocks, and neither the heights nor the rows change an entry, so a group heading reads as the start of a section at any pane height.
 

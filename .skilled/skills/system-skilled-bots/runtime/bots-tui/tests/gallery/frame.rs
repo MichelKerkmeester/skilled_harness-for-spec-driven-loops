@@ -14,8 +14,8 @@ use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 use ratatui::Frame;
 
-use bots_tui::components::pane_frame::{paint, paint_open, Body, Composer, Pane};
-use bots_tui::components::pane_title::{chat_title, filtered_title, rule_title, stale_title};
+use bots_tui::components::pane_frame::{paint, paint_open, Body, Composer};
+use bots_tui::components::pane_title::chat_title;
 use bots_tui::components::{footer_keys, header, rule, sidebar, status_line, too_small};
 use bots_tui::ids::{BotId, ItemId, Surface};
 use bots_tui::keys::ExitKey;
@@ -38,6 +38,12 @@ pub fn entries() -> Vec<Entry> {
     vec![
         entry("header", "full", 100, 1, |frame, area, look| {
             let state = counts();
+            let _ = header::draw_top_bar(frame, area, &state, look);
+        }),
+        // The checkout's branch stands at the right edge, its icon in front under the Nerd Font.
+        entry("header", "branch", 100, 1, |frame, area, look| {
+            let mut state = counts();
+            state.branch = Some("main".to_string());
             let _ = header::draw_top_bar(frame, area, &state, look);
         }),
         entry("header", "stale flag", 100, 1, |frame, area, look| {
@@ -90,14 +96,16 @@ pub fn entries() -> Vec<Entry> {
             );
             footer_keys::draw(frame, bottom, &state, look, &status);
         }),
-        // The pane rule that holds the keys: the title on the top edge in the accent, the counts in
-        // their state's colour, and the four rounded corners.
+        // The pane rule that holds the keys: the title on the top edge in the accent and a count
+        // in its state's colour.
         entry("rule", "focused with counts", 60, 4, |frame, area, look| {
-            let title = rule_title(
-                "Activity",
-                "1 needs you \u{b7} 2 working \u{b7} 1 failed",
-                look,
-            );
+            let title = Line::from(vec![
+                ratatui::text::Span::raw("Bots 7"),
+                ratatui::text::Span::styled(
+                    " \u{b7} 2 need you",
+                    look.role(|roles| roles.mark_needs_you),
+                ),
+            ]);
             rule::draw(frame, area, &title, true, look)
         }),
         // Every other pane draws its rule and title quiet.
@@ -191,15 +199,14 @@ pub fn entries() -> Vec<Entry> {
             let separator = look.glyph(|glyphs| glyphs.separator);
             let divider = look.glyph(|glyphs| glyphs.divider);
             let body = Body {
-                title: Line::from(format!("Inbox {separator} 2 open {separator} 1 expired")),
+                title: Line::from(format!("hello {separator} 2 messages")),
                 lines: vec![
-                    Line::from("  \u{203a} ! hello     needs_you   2m ago"),
-                    Line::from("    ! digest    needs_you   9m ago"),
-                    Line::from("    \u{b7} archive   running     now"),
-                    Line::from("  \u{25cb} nightly   scheduled   in 4h"),
+                    Line::from("\u{276f} is the release ready to ship?"),
+                    Line::from("  you \u{b7} 13:58"),
+                    Line::from(""),
+                    Line::from("\u{25cf} Almost. It waits on the changelog."),
                 ],
-                detail: Vec::new(),
-                kind: PaneKind::List,
+                kind: PaneKind::Chat,
             };
             let composer = Composer {
                 top: Some(Line::from(divider.repeat(usize::from(area.width)))),
@@ -218,11 +225,6 @@ pub fn entries() -> Vec<Entry> {
                 lines: vec![
                     Line::from("hello  Is the release ready?"),
                     Line::from("       Shipping it now."),
-                ],
-                detail: vec![
-                    Line::from("conversation  hello"),
-                    Line::from("default bot   hello"),
-                    Line::from("messages      4"),
                 ],
                 kind: PaneKind::Chat,
             };
@@ -246,22 +248,6 @@ pub fn entries() -> Vec<Entry> {
                 look.glyph(|glyphs| glyphs.ellipsis),
                 look,
             );
-            title_row(frame, area, &title, look);
-        }),
-        entry("pane_title", "stale", 48, 1, |frame, area, look| {
-            let state = state_on();
-            let pane = Pane {
-                name: "Inbox",
-                verb: "inbox",
-            };
-            let title = stale_title(&state, &pane, Some(state.now - 150_000), look);
-            title_row(frame, area, &title, look);
-        }),
-        // The filter is appended, so a narrowed list says why it is short.
-        entry("pane_title", "filtered", 48, 1, |frame, area, look| {
-            let separator = look.glyph(|glyphs| glyphs.separator);
-            let title = format!("Inbox {separator} 2 open {separator} 0 expired");
-            let title = filtered_title(&title, "hello", look);
             title_row(frame, area, &title, look);
         }),
         // The bar end says nothing until something happens, so the plain bar names keys alone.

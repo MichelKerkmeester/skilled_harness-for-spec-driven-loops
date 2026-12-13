@@ -322,6 +322,14 @@ fn every_bound_label_is_drawn() {
         if row.when.contains(&When::Expanded) {
             state.page_expanded = true;
         }
+        // The filter's way out binds only while a filter is on.
+        if row.when.contains(&When::Filtered) {
+            state.panel_filter = Some(bots_tui::state::PanelFilter::Needs);
+        }
+        // The keys that act on one bot bind only while the page shows one.
+        if row.when.contains(&When::BotShown) && state.chat_view.bot.is_none() {
+            state.chat_view.bot = Some(BotId("hello".to_string()));
+        }
         // The ask key binds only while the shown bot's last run failed.
         if row.when.contains(&When::FailedRun) {
             state = with_failed_audit(activity_two_rows(80, 24));
@@ -932,6 +940,11 @@ fn palette_lists_every_binding() {
             "print",
             "conversations",
             "health",
+            "settings",
+            "is:needs",
+            "is:answered",
+            "answered today",
+            "ask",
             "Tab bots",
             "? help",
             "r refresh",
@@ -946,6 +959,8 @@ fn palette_lists_every_binding() {
             "Ctrl+Z suspend",
             "Alt+N next waiting",
             "Alt+S health",
+            "e edit",
+            "p pause",
             "Esc bots"
         ]
     );
@@ -1105,8 +1120,9 @@ fn palette_esc_closes() {
         .any(|effect| matches!(effect, Effect::Quit { .. })));
 }
 
-/// The menu lists what runs where it was opened: with no bot shown only the health command, with
-/// a bot shown that bot's verbs as well, and a filter that matches nothing says so.
+/// The menu lists what runs where it was opened: with no bot shown the screen's own commands, the
+/// health and settings pages, the panel filters and the ask, with a bot shown that bot's verbs as
+/// well, and a filter that matches nothing says so.
 #[test]
 fn ui_08_the_palette_lists_what_runs_here_and_names_a_miss() {
     let mut state = shell(80, 24);
@@ -1119,7 +1135,14 @@ fn ui_08_the_palette_lists_what_runs_here_and_names_a_miss() {
             .map(|entry| entry.command.clone())
             .filter(|command| !matches!(command, Command::Key(_)))
             .collect::<Vec<_>>(),
-        vec![Command::Health],
+        vec![
+            Command::Health,
+            Command::Settings,
+            Command::Filter(bots_tui::state::PanelFilter::Needs),
+            Command::Filter(bots_tui::state::PanelFilter::Answered),
+            Command::Filter(bots_tui::state::PanelFilter::AnsweredToday),
+            Command::Ask,
+        ],
         "the menu with no bot lists commands that do not run there: {listed:?}"
     );
 
@@ -1147,14 +1170,15 @@ fn ui_08_the_palette_lists_what_runs_here_and_names_a_miss() {
 /// as its content the body it docks in holds every entry.
 #[test]
 fn ui_23_the_palette_fills_the_body_and_counts_the_position() {
-    // The page's menu holds the six verbs, the print, conversations and health commands and the
-    // fifteen keys of the page, so a 44-row window must hold twenty-four rows.
+    // The page's menu holds the six verbs, the print, conversations, health and settings commands,
+    // the three panel filters, the ask and the seventeen keys of the page, so a 44-row window must
+    // hold thirty-one rows.
     let (cols, rows) = (80u16, 44u16);
     let mut state = with_bot_row(routines_state());
     state.size = Size { cols, rows };
     press(&mut state, Key::Ctrl('p'));
     let matches = bots_tui::state::palette_listed(&state).len();
-    assert_eq!(matches, 24, "the page's menu lists {matches} commands");
+    assert_eq!(matches, 31, "the page's menu lists {matches} commands");
 
     let details: Vec<String> = bots_tui::state::palette_listed(&state)
         .into_iter()
@@ -1614,13 +1638,19 @@ fn ui_17_word_start_matches_rank_first() {
             "enable",
             "print",
             "health",
+            "ask",
             "Enter type",
+            "e edit",
             "Esc bots",
             "run",
             "stop",
             "pause",
             "resume",
             "disable",
+            "settings",
+            "is:needs",
+            "is:answered",
+            "answered today",
             "? help",
             "r refresh",
             "Ctrl+F search",
@@ -1629,7 +1659,8 @@ fn ui_17_word_start_matches_rank_first() {
             "d detail",
             "Ctrl+Z suspend",
             "Alt+N next waiting",
-            "Alt+S health"
+            "Alt+S health",
+            "p pause"
         ],
         "the matches inside a word do not follow the word-start match in table order"
     );
@@ -3640,4 +3671,191 @@ fn card_keys_arm_send_and_disarm() {
     assert_eq!(state.overlay_view.armed, None);
     press(&mut state, Key::Esc);
     assert!(state.overlay.is_none(), "the second Esc leaves the card");
+}
+
+// ───────────────────────────────────────────────────────────────────
+// PALETTE COMMANDS AND THE PAGE'S OWN KEYS
+// ───────────────────────────────────────────────────────────────────
+
+/// A shell whose status names two bots the screen can talk to, so an ask line has bots to name.
+fn two_named_bots() -> State {
+    let mut state = shell(80, 24);
+    for id in ["hello", "digest"] {
+        state.status.rows.rows.push(StatusRow {
+            kind: "bot".to_string(),
+            bot_id: id.to_string(),
+            ..StatusRow::default()
+        });
+    }
+    state
+}
+
+/// Opens the menu and types a line into its filter, one key per character.
+fn type_in_menu(state: &mut State, line: &str) {
+    press(state, Key::Ctrl('p'));
+    for c in line.chars() {
+        press(state, Key::Char(c));
+    }
+}
+
+/// The menu's line that names one bot at a time, in the order named, sends to the first bot now and
+/// queues the rest behind it, and the toast names every bot asked.
+#[test]
+fn the_ask_line_sends_one_message_to_each_bot_named() {
+    let mut state = two_named_bots();
+    type_in_menu(&mut state, "ask @hello @DIGEST @hello is main green?");
+    let effects = press(&mut state, Key::Enter);
+    assert!(state.palette.is_none(), "a sent ask closes the menu");
+    assert!(
+        effects.iter().any(|effect| matches!(
+            effect,
+            Effect::ChatSend { bot, text } if bot.0 == "hello" && text == "is main green?"
+        )),
+        "the first bot named is sent to first: {effects:?}"
+    );
+    // A bot named twice is asked once, and the case of a name does not matter.
+    let queued: Vec<&str> = state
+        .chat_view
+        .asks
+        .iter()
+        .map(|ask| ask.bot.0.as_str())
+        .collect();
+    assert_eq!(queued, ["digest"]);
+    let toast = state.toast.as_ref().expect("the ask says whom it asked");
+    assert_eq!(toast.text, "Asked hello, digest");
+}
+
+/// An ask line that names no bot, a bot the checkout does not hold, or no words sends nothing,
+/// keeps the menu open on the typed line and says what is wrong under it.
+#[test]
+fn a_wrong_ask_line_sends_nothing_and_says_why() {
+    for (line, refusal) in [
+        ("ask is main green?", "name a bot first: ask @bot <text>"),
+        (
+            "ask @nobody hi",
+            "no bot named @nobody here; nothing was sent",
+        ),
+        ("ask @hello", "say what to ask after the bots"),
+    ] {
+        let mut state = two_named_bots();
+        type_in_menu(&mut state, line);
+        let effects = press(&mut state, Key::Enter);
+        assert!(effects.is_empty(), "{line:?} asked for {effects:?}");
+        let palette = state
+            .palette
+            .as_ref()
+            .expect("a refused ask keeps the menu");
+        assert_eq!(palette.filter, line, "the typed line is kept to mend");
+        assert_eq!(palette.refusal.as_deref(), Some(refusal), "{line:?}");
+        let drawn = draw(&state, 80, 24).join("\n");
+        assert!(
+            drawn.contains(refusal),
+            "{line:?} draws no refusal:\n{drawn}"
+        );
+        // Typing again clears the refusal, so the line under the filter never outlives its cause.
+        press(&mut state, Key::Char('x'));
+        let palette = state.palette.as_ref().expect("the menu stays open");
+        assert_eq!(palette.refusal, None);
+    }
+}
+
+/// The settings command opens the read-only sheet of how the screen was started, and the health
+/// page's own Esc closes it.
+#[test]
+fn the_settings_command_opens_the_settings_sheet() {
+    let mut state = shell(80, 40);
+    type_in_menu(&mut state, "settings");
+    press(&mut state, Key::Enter);
+    let health = state.health.as_ref().expect("settings opens the sheet");
+    assert!(health.settings);
+    let drawn = draw(&state, 80, 40).join("\n");
+    for words in [
+        "Settings",
+        "theme \u{b7} dark",
+        "icons \u{b7} off",
+        "editor \u{b7} none",
+    ] {
+        assert!(
+            drawn.contains(words),
+            "the sheet draws no {words:?}:\n{drawn}"
+        );
+    }
+    press(&mut state, Key::Esc);
+    assert!(state.health.is_none(), "Esc closes the settings sheet");
+}
+
+/// A filter from the menu narrows the bots panel and names itself on the panel's title, an empty
+/// filter says so in the panel, and Esc takes the filter off before it moves the keys.
+#[test]
+fn a_panel_filter_names_itself_and_esc_takes_it_off() {
+    let mut state = shell(120, 40);
+    type_in_menu(&mut state, "is:answered");
+    press(&mut state, Key::Enter);
+    assert_eq!(
+        state.panel_filter,
+        Some(bots_tui::state::PanelFilter::Answered)
+    );
+    let drawn = draw(&state, 120, 40).join("\n");
+    assert!(drawn.contains("is:answered"), "{drawn}");
+    assert!(drawn.contains("Nothing answered yet."), "{drawn}");
+
+    // On the page the first Esc clears the filter and leaves the keys where they are.
+    state.zone = bots_tui::state::Zone::Pane;
+    press(&mut state, Key::Esc);
+    assert_eq!(state.panel_filter, None);
+    assert_eq!(state.zone, bots_tui::state::Zone::Pane);
+
+    // In the panel, where Esc binds nothing at rest, it still clears a filter.
+    state.panel_filter = Some(bots_tui::state::PanelFilter::Needs);
+    state.zone = bots_tui::state::Zone::Panel;
+    press(&mut state, Key::Esc);
+    assert_eq!(state.panel_filter, None);
+}
+
+/// `p` asks before it pauses: it opens the menu's confirm line on the shown bot, and on a paused
+/// bot the same key offers resume.
+#[test]
+fn p_opens_the_pause_confirm_line_on_the_shown_bot() {
+    let mut state = routines_state();
+    state.zone = bots_tui::state::Zone::Pane;
+    let effects = press(&mut state, Key::Char('p'));
+    assert!(effects.is_empty(), "p runs nothing before the confirm");
+    let palette = state.palette.as_ref().expect("p opens the confirm line");
+    assert_eq!(
+        palette.confirm,
+        Some((Verb::Pause, BotId("digest".to_string())))
+    );
+}
+
+/// `e` names why it cannot open an editor rather than doing nothing: outside a checkout it cannot
+/// find the bot's file, and with no editor named it says which variable to set.
+#[test]
+fn e_says_why_it_opens_no_editor() {
+    let mut state = routines_state();
+    state.zone = bots_tui::state::Zone::Pane;
+    state.editor = None;
+    let effects = press(&mut state, Key::Char('e'));
+    assert!(effects.is_empty());
+    let line = state
+        .last_error
+        .as_ref()
+        .expect("e names why it did nothing");
+    assert!(line.text.contains("no checkout"), "{}", line.text);
+
+    state.last_error = None;
+    state.checkout = Some("/repo".to_string());
+    let effects = press(&mut state, Key::Char('e'));
+    assert!(effects.is_empty());
+    let line = state.last_error.as_ref().expect("e names the unset editor");
+    assert!(line.text.contains("VISUAL or EDITOR"), "{}", line.text);
+
+    state.editor = Some(vec!["vi".to_string()]);
+    let effects = press(&mut state, Key::Char('e'));
+    assert!(
+        effects.iter().any(|effect| matches!(
+            effect,
+            Effect::EditFile { path, .. } if path.ends_with("bots/digest/BOT.md")
+        )),
+        "{effects:?}"
+    );
 }

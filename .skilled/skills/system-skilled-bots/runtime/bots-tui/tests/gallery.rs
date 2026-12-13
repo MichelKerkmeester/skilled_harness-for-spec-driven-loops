@@ -60,30 +60,27 @@ use bots_tui::style::sheet::SHEET;
 /// The state count of each component, alphabetical, so a component cannot lose a state unnoticed.
 ///
 /// A component is a file under `src/components`, named without its `.rs`, and its count is the
-/// number of gallery entries it holds. The counts add up to the library's 160 states.
-const STATES: [(&str, usize); 34] = [
+/// number of gallery entries it holds. The counts add up to the library's 118 states.
+const STATES: [(&str, usize); 31] = [
     ("activity_row", 0),
     ("composer", 7),
-    ("detail_block", 6),
-    ("empty_state", 8),
-    ("error_body", 2),
+    ("detail_block", 2),
+    ("empty_state", 3),
     ("first_run", 2),
     ("footer_keys", 9),
     ("group_heading", 5),
-    ("header", 6),
+    ("header", 7),
     ("health_page", 2),
     ("help_panel", 2),
     ("highlight", 2),
-    ("loading", 1),
     ("markdown", 3),
     ("palette_confirm", 2),
     ("palette_panel", 5),
     ("panel", 4),
     ("pane_frame", 3),
-    ("pane_title", 3),
+    ("pane_title", 1),
     ("picker_row", 4),
     ("question_card", 3),
-    ("routine_row", 2),
     ("rule", 3),
     ("schedule_line", 3),
     ("scroll_marker", 6),
@@ -492,7 +489,7 @@ fn every_role() -> [Line<Role, Roles>; 55] {
 }
 
 /// Every glyph line of the sheet, destructured so a glyph the sheet gains fails to compile here.
-fn every_glyph() -> [Line<Glyph, Glyphs>; 27] {
+fn every_glyph() -> [Line<Glyph, Glyphs>; 28] {
     let Glyphs {
         needs_you,
         working,
@@ -519,10 +516,11 @@ fn every_glyph() -> [Line<Glyph, Glyphs>; 27] {
         idle,
         fold_closed,
         fold_open,
+        branch,
         turn_mark,
         dash,
     } = SHEET.glyphs;
-    let lines: [Line<Glyph, Glyphs>; 27] = [
+    let lines: [Line<Glyph, Glyphs>; 28] = [
         ("needs_you", needs_you, |glyphs| &mut glyphs.needs_you),
         ("working", working, |glyphs| &mut glyphs.working),
         ("scheduled", scheduled, |glyphs| &mut glyphs.scheduled),
@@ -552,6 +550,7 @@ fn every_glyph() -> [Line<Glyph, Glyphs>; 27] {
         ("idle", idle, |glyphs| &mut glyphs.idle),
         ("fold_closed", fold_closed, |glyphs| &mut glyphs.fold_closed),
         ("fold_open", fold_open, |glyphs| &mut glyphs.fold_open),
+        ("branch", branch, |glyphs| &mut glyphs.branch),
         ("turn_mark", turn_mark, |glyphs| &mut glyphs.turn_mark),
         ("dash", dash, |glyphs| &mut glyphs.dash),
     ];

@@ -2,18 +2,13 @@
 // MODULE: Pane Geometry
 // ───────────────────────────────────────────────────────────────────
 
-//! Where a body's panes, list window and detail text sit inside the main region.
+//! Where a body's pane and its text sit inside the main region.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
 // ───────────────────────────────────────────────────────────────────
 
 use ratatui::layout::Rect;
-
-use crate::layout::frame::PANE_GAP;
-use crate::state::State;
-pub use crate::style::metrics::stack_rows;
-use crate::style::metrics::{DETAIL_FROM, DOCK_FROM_ROWS, DOCK_ROWS, SIDEBAR_LIST};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CONSTANTS
@@ -29,65 +24,36 @@ const INSET_ROWS: u16 = 1;
 /// The pane height from which a pane draws its rule: both edges and one row of text between them.
 pub const RULED_FROM_ROWS: u16 = 3;
 
-// ───────────────────────────────────────────────────────────────────
 // 3. TYPES
 // ───────────────────────────────────────────────────────────────────
 
-/// What a body holds, which decides how much room its list keeps and whether a detail pane
-/// stands beside it.
+/// What a body holds, which decides the columns its text keeps.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PaneKind {
     /// The rows body of the page, which holds one pane at every width: the transcript, the
     /// ask and the composer share its text columns.
     Chat,
-    /// A body that holds no rows, such as the empty, loading, error, filter-miss and first-run
-    /// pages, so it holds one pane and no detail pane.
+    /// A body that holds no rows, such as the first-run and picker pages.
     Page,
-    /// The rows body of a list tab, which puts its detail in a pane of its own beside the list once
-    /// the region is wide enough and draws the list alone below that width.
-    List,
-    /// The rows body of a list tab beside the bots column, which keeps the fixed list width and
-    /// hands the room the column leaves to its detail pane.
-    SidebarList,
     /// A body that holds no rows beside the bots column.
     SidebarPage,
-    /// The rows body of a list tab on the ruled look, which takes the whole region beside the
-    /// bots column and draws the selected row's detail under the list, below a thin rule, once
-    /// the body has the rows for both.
-    Stacked,
 }
 
-/// Where one body's panes, list window and detail text sit inside the main region.
+/// Where one body's pane and its text sit inside the main region.
 pub struct Geometry {
-    /// The list's pane, its rule included, which carries the body's title on its top rule.
+    /// The body's pane, its rule included, which carries the body's title on its top rule.
     pub frame: Rect,
-    /// The detail's pane, its rule included, present where a detail pane stands beside the list.
-    pub detail_frame: Option<Rect>,
-    /// The rectangle the list lines draw into.
+    /// The rectangle the body's lines draw into.
     pub list: Rect,
-    /// The column the vertical rule draws in, if the body splits its band with one. No pane splits
-    /// it today, so no geometry sets it.
-    pub rule: Option<u16>,
-    /// The rectangle the detail lines draw into, inside the detail pane.
-    pub detail: Option<Rect>,
-    /// The rectangle a docked detail draws into, present where the body has no room for a detail
-    /// pane and the rows to spare for the dock: one rule row, the detail lines and a blank row.
-    pub dock: Option<Rect>,
-    /// How many list lines fit in the list's pane.
+    /// How many lines fit in the pane.
     pub visible: usize,
-    /// The display width the list lines are cut to.
+    /// The display width the lines are cut to.
     pub width: usize,
 }
 
 // ───────────────────────────────────────────────────────────────────
 // 4. CORE LOGIC
 // ───────────────────────────────────────────────────────────────────
-
-/// The kind of a list tab's rows body: the list with its detail stacked under it. The drawing and
-/// the keys both read it here, so neither picks a layout the other does not measure.
-pub fn list_kind(_state: &State) -> PaneKind {
-    PaneKind::Stacked
-}
 
 /// The text rectangle inside a pane: one row under its top rule and over its bottom rule, and the
 /// rule's column and one blank column in from each side. A pane too short for both rules and a row
@@ -109,124 +75,15 @@ pub fn inset(frame: Rect) -> Rect {
     )
 }
 
-/// Splits the main region into the list's pane, the detail's pane where one stands, and the text
-/// rectangles inside them.
-///
-/// Every body is one pane with its title on the top rule. A list body puts its detail in a second
-/// pane one page column to the right once the region reaches `DETAIL_FROM`, the two halves of the
-/// region, and beside the bots column the list keeps its fixed width and the detail takes the rest.
-/// A list body too narrow for the detail pane and tall enough to spare the bottom rows docks four
-/// lines of the same detail inside its own pane instead.
-pub fn geometry(area: Rect, kind: PaneKind) -> Geometry {
-    if kind == PaneKind::Stacked {
-        return stacked(area);
-    }
-    let split = match kind {
-        PaneKind::SidebarList => Some(SIDEBAR_LIST.saturating_add(INSET_COLUMNS * 2)),
-        PaneKind::List if area.width >= DETAIL_FROM => {
-            Some(area.width.saturating_sub(PANE_GAP) / 2)
-        }
-        _ => None,
-    };
-    if let Some(list_width) = split {
-        let frame = Rect::new(area.x, area.y, list_width.min(area.width), area.height);
-        let taken = frame.width.saturating_add(PANE_GAP);
-        let detail_frame = Rect::new(
-            area.x.saturating_add(taken),
-            area.y,
-            area.width.saturating_sub(taken),
-            area.height,
-        );
-        let list = inset(frame);
-        return Geometry {
-            frame,
-            detail_frame: Some(detail_frame),
-            list,
-            rule: None,
-            detail: Some(inset(detail_frame)),
-            dock: None,
-            visible: usize::from(list.height),
-            width: usize::from(list.width),
-        };
-    }
-    // A list body too narrow for the detail pane and tall enough to spare the bottom rows docks
-    // its detail there instead, because a reader whose keyboard covers the top of the frame cannot
-    // page to a pane the body never had. The rows are counted inside the pane's rules, as every
-    // other row threshold of the frame is.
-    let inner = inset(area);
-    let docked = kind == PaneKind::List && inner.height >= DOCK_FROM_ROWS;
-    let dock = if docked { DOCK_ROWS } else { 0 };
-    let list = Rect::new(
-        inner.x,
-        inner.y,
-        inner.width,
-        inner.height.saturating_sub(dock),
-    );
+/// The body's pane and the text rectangle inside it. Every body is one pane with its title on the
+/// top rule, whatever it holds.
+pub fn geometry(area: Rect, _kind: PaneKind) -> Geometry {
+    let list = inset(area);
     Geometry {
         frame: area,
-        detail_frame: None,
         list,
-        rule: None,
-        detail: None,
-        dock: docked.then(|| {
-            Rect::new(
-                inner.x,
-                inner
-                    .y
-                    .saturating_add(inner.height)
-                    .saturating_sub(DOCK_ROWS),
-                inner.width,
-                DOCK_ROWS,
-            )
-        }),
         visible: usize::from(list.height),
         width: usize::from(list.width),
-    }
-}
-
-/// A stacked list body: the list on top, then a thin rule and the selected row's detail under
-/// it across the pane's whole width, or the list alone in a body too short for both.
-fn stacked(area: Rect) -> Geometry {
-    let inner = inset(area);
-    let taken = stack_rows(inner.height).unwrap_or(0);
-    let list = Rect::new(
-        inner.x,
-        inner.y,
-        inner.width,
-        inner.height.saturating_sub(taken),
-    );
-    let (detail_frame, detail) = match taken {
-        0 => (None, None),
-        _ => {
-            let rule = list.bottom();
-            (
-                Some(Rect::new(area.x, rule, area.width, taken)),
-                Some(Rect::new(
-                    inner.x,
-                    rule.saturating_add(1),
-                    inner.width,
-                    taken - 1,
-                )),
-            )
-        }
-    };
-    Geometry {
-        frame: area,
-        detail_frame,
-        list,
-        rule: None,
-        detail,
-        dock: None,
-        visible: usize::from(list.height),
-        width: usize::from(list.width),
-    }
-}
-
-impl Geometry {
-    /// The rows of the body a dock takes, which the list window gives up so the selected row can
-    /// never scroll under the rule it draws.
-    pub fn docked_rows(&self) -> usize {
-        self.dock.map_or(0, |dock| usize::from(dock.height))
     }
 }
 
@@ -259,41 +116,7 @@ mod tests {
             assert_eq!(g.list, Rect::new(3, 2, 74, 20));
             assert_eq!(g.width, 74);
             assert_eq!(g.visible, 20);
-            assert_eq!(g.detail, None);
-            assert_eq!(g.detail_frame, None);
-            assert_eq!(g.dock, None);
         }
-    }
-
-    /// A list below the split draws alone, and one tall enough docks its detail inside its pane.
-    #[test]
-    fn geometry_list_below_the_split_draws_alone_or_docks() {
-        let g = geometry(Rect::new(1, 1, 97, 22), PaneKind::List);
-        assert_eq!(g.detail, None);
-        assert_eq!(g.dock, None);
-        let g = geometry(Rect::new(1, 1, 44, 34), PaneKind::List);
-        assert_eq!(g.dock, Some(Rect::new(3, 28, 40, DOCK_ROWS)));
-        assert_eq!(g.list, Rect::new(3, 2, 40, 26));
-        assert_eq!(g.visible, 26);
-    }
-
-    /// From the split width the list and its detail stand in two panes one page column apart.
-    #[test]
-    fn geometry_list_splits_into_two_panes() {
-        let g = geometry(Rect::new(1, 1, 98, 28), PaneKind::List);
-        assert_eq!(g.frame, Rect::new(1, 1, 48, 28));
-        assert_eq!(g.detail_frame, Some(Rect::new(50, 1, 49, 28)));
-        assert_eq!(g.list, Rect::new(3, 2, 44, 26));
-        assert_eq!(g.detail, Some(Rect::new(52, 2, 45, 26)));
-    }
-
-    /// Beside the bots column the list keeps its fixed width and the detail takes the rest.
-    #[test]
-    fn geometry_sidebar_list_keeps_the_fixed_list() {
-        let g = geometry(Rect::new(32, 1, 99, 28), PaneKind::SidebarList);
-        assert_eq!(g.frame, Rect::new(32, 1, 52, 28));
-        assert_eq!(g.list.width, SIDEBAR_LIST);
-        assert_eq!(g.detail_frame, Some(Rect::new(85, 1, 46, 28)));
     }
 
     /// A region too small for its own rules draws no negative list.

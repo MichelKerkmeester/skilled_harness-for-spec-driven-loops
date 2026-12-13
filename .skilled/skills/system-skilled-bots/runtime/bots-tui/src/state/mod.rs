@@ -46,14 +46,14 @@ use crate::ids::{BotId, EpochMs, ItemId};
 use crate::model::{ActivityGroup, BoardRow, InboxItem, Routine, StatusPayload, Transcript};
 use crate::style::metrics::{
     stacked_panel_rows, stacked_rows, CHROME_ROWS, MIN_COLS, MIN_ROWS, RULED_SIDEBAR_FROM,
-    RULED_SIDEBAR_MAX, RULED_SIDEBAR_MIN, WIDE,
+    RULED_SIDEBAR_MAX, RULED_SIDEBAR_MIN,
 };
 
 pub use attention::{
-    baseline_seen, bot_working, bots_at_work, bots_by_attention, failed_draft, failed_runs,
-    group_counts, group_of, next_card, next_needs_you, note_seen, quiet_for, run_failed, shown_bot,
-    step_bot, step_order, unseen, unseen_count, waiting_items, waiting_walk, working_row, Group,
-    QUIET_MS,
+    answered_items, baseline_seen, bot_working, bots_at_work, bots_by_attention, failed_draft,
+    failed_runs, group_counts, group_of, next_card, next_needs_you, note_seen, panel_bots,
+    passes_filter, quiet_for, run_failed, shown_bot, step_bot, step_order, unseen, unseen_count,
+    waiting_items, waiting_walk, working_row, Group, PanelFilter, QUIET_MS,
 };
 pub use chat::{
     chat_bots, chat_held, chat_held_step_words, chat_queued_line, chat_unanswered,
@@ -73,7 +73,7 @@ pub use context::{
 pub(crate) use context::detail_open;
 use context::{cond_with, help_stack, stack_of};
 
-pub use health::{health_rows, Health, HealthRow, CALM_LINE};
+pub use health::{health_rows, settings_rows, Health, HealthRow, Settings, CALM_LINE};
 
 pub use help::{help_groups, help_key_rows, help_lines, Help};
 
@@ -93,7 +93,8 @@ pub use overlay::{
 };
 
 pub use palette::{
-    initials_at, menu_bot, palette_armed, palette_listed, Command, MenuEntry, Palette,
+    ask_line, initials_at, menu_bot, palette_armed, palette_listed, pause_verb, Command, MenuEntry,
+    Palette,
 };
 
 pub(crate) use palette::palette_keys;
@@ -219,6 +220,8 @@ pub struct State {
     pub page_expanded: bool,
     /// The quiet panel groups the operator opened, which otherwise draw folded.
     pub panel_open: Vec<Group>,
+    /// The one-list view the bots panel keeps, absent while it lists every bot.
+    pub panel_filter: Option<PanelFilter>,
     /// The chosen bot's conversation, read by the chat pane.
     pub chat: Remote<Transcript>,
     /// The chat pane's bot, mode, draft, history, scroll, send in flight and picker highlight.
@@ -237,6 +240,8 @@ pub struct State {
     pub help: Option<Help>,
     /// The health page, absent while it is closed.
     pub health: Option<Health>,
+    /// How the screen was started, which the settings page reads back.
+    pub settings: Settings,
     /// Whether the terminal has focus, unknown until its first focus report.
     pub focus: Focus,
     /// Whether the page's fields are open in the panel docked under the transcript.
@@ -342,6 +347,7 @@ impl Default for State {
             zone: Zone::Pane,
             page_expanded: false,
             panel_open: Vec::new(),
+            panel_filter: None,
             chat: Default::default(),
             chat_view: Default::default(),
             timelines: Default::default(),
@@ -351,6 +357,7 @@ impl Default for State {
             palette: Default::default(),
             help: Default::default(),
             health: None,
+            settings: Settings::default(),
             focus: Focus::Unknown,
             chat_detail: false,
             mouse: false,
@@ -515,28 +522,6 @@ impl State {
     /// strip, which costs the body one row.
     pub fn title_row(&self) -> bool {
         crate::style::metrics::titles_rows(self.size.rows)
-    }
-
-    /// The list rows a pane can draw, at least one.
-    pub fn page_rows(&self) -> usize {
-        // A list gives the rows under it to the selected row's detail, so a page is the rows the
-        // list keeps above that detail.
-        let body = self.body_rows();
-        let detail = crate::style::metrics::stack_rows(u16::try_from(body).unwrap_or(u16::MAX))
-            .map_or(0, usize::from);
-        body.saturating_sub(detail).max(1)
-    }
-
-    /// Whether a list body draws the selected row's detail, which stands under the list wherever
-    /// the body has the rows for it.
-    pub fn detail_column(&self) -> bool {
-        let rows = u16::try_from(self.body_rows()).unwrap_or(u16::MAX);
-        crate::style::metrics::stack_rows(rows).is_some()
-    }
-
-    /// Whether the terminal is wide enough for the detail column.
-    pub fn wide(&self) -> bool {
-        self.size.cols >= WIDE
     }
 
     /// Whether the frame draws the bots sidebar, which takes the body's left columns from

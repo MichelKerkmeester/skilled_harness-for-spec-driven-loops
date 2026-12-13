@@ -97,7 +97,6 @@ fn ui_20_the_answer_cursor_follows_the_caret() {
 /// On a short screen the card keeps the row the operator types on in view, so a typed answer is
 /// never written blind.
 #[test]
-#[ignore = "the card folds its typed line under the fold on a short screen; the card owns the fix"]
 fn a_short_screen_keeps_the_typed_answer_in_view() {
     flow("ui_20-short-screen-typed-line", "ok", |app, _fx| {
         app.handle(bots_tui::state::Msg::Resize { cols: 60, rows: 14 });

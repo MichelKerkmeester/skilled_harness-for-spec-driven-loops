@@ -12,15 +12,12 @@ use ratatui::layout::Rect;
 use ratatui::text::{Line, Span};
 
 use crate::components::clip_spans;
-use crate::components::empty_state::NO_ROW_SELECTED;
 use crate::components::pane_frame::Body;
 use crate::components::status_mark::{marker, state_color};
 use crate::layout::pane::{geometry, PaneKind};
 use crate::model::RunState;
 use crate::state::State;
 use crate::style::look::Look;
-use crate::style::metrics::DETAIL_WIDTH;
-use crate::text::clip;
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CONSTANTS
@@ -157,17 +154,11 @@ pub fn first_run_body(state: &State, look: &Look, area: Rect) -> Body {
         .into_iter()
         .map(|spans| clip_spans(spans, g.width, ellipsis))
         .collect();
-    let detail = vec![
-        Line::from(clip("Detail", DETAIL_WIDTH, ellipsis)),
-        Line::from(""),
-        Line::from(clip(NO_ROW_SELECTED, DETAIL_WIDTH, ellipsis)),
-    ];
     Body {
         // An empty title hands the caption's own row to the page's first line, so the page starts
         // where the body starts.
         title: Line::default(),
         lines,
-        detail,
         kind: PaneKind::Page,
     }
 }

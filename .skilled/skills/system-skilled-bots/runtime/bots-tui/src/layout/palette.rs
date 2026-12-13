@@ -181,7 +181,11 @@ pub fn health_page_rows(state: &State, width: usize) -> Vec<HealthRow> {
             .map(|line| format!("{pad}{line}"))
             .collect()
     };
-    for row in crate::state::health_rows(state) {
+    let source = match state.health.as_ref().is_some_and(|open| open.settings) {
+        true => crate::state::settings_rows(state),
+        false => crate::state::health_rows(state),
+    };
+    for row in source {
         match row {
             HealthRow::Detail(text) => {
                 rows.extend(wrapped(&text, 2).into_iter().map(HealthRow::Detail));
@@ -447,12 +451,12 @@ mod tests {
     fn menu_docks_under_one_rule_as_tall_as_its_content() {
         let state = menu_state("");
         let placed = menu(&state, main(80, 19));
-        // The head is four rows and the filter names one command, and a 19-row pane spares no
-        // blank row under the content.
-        assert_eq!(placed.panel, Rect::new(1, 15, 78, 6));
-        assert_eq!(placed.window, (0, 1));
+        // The head is four rows and the menu names six commands with no bot shown: health,
+        // settings, the three filters and the ask. A 19-row pane spares no blank row under them.
+        assert_eq!(placed.panel, Rect::new(1, 10, 78, 11));
+        assert_eq!(placed.window, (0, 6));
         assert!(!placed.confirm);
-        assert_eq!(pane(&state, main(80, 19)), Rect::new(0, 2, 80, 13));
+        assert_eq!(pane(&state, main(80, 19)), Rect::new(0, 2, 80, 8));
     }
 
     /// A pane of twenty rows or more also spares the blank row under the menu's content, so the
@@ -460,7 +464,7 @@ mod tests {
     #[test]
     fn menu_takes_the_blank_row_a_tall_pane_spares() {
         let placed = menu(&menu_state(""), main(80, 35));
-        assert_eq!(placed.panel, Rect::new(1, 30, 78, 7));
+        assert_eq!(placed.panel, Rect::new(1, 25, 78, 12));
     }
 
     /// The menu pages its entries with the window the selection keeps, and it is never taller than
@@ -485,7 +489,7 @@ mod tests {
         }
         let placed = menu(&state, main(80, 35));
         assert!(placed.confirm);
-        assert_eq!(placed.window, (0, 8));
+        assert_eq!(placed.window, (0, 13));
         // A five-row pane holds the head and its rule alone, so the line is left out and the keys
         // read that as nothing to send.
         let floor = menu(&state, main(80, 5));

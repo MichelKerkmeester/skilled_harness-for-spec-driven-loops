@@ -78,61 +78,12 @@ pub fn stacked_panel_rows(avail: u16, expanded: bool) -> Option<u16> {
     (room >= floor).then(|| want.min(room))
 }
 
-/// The text rows from which a list draws the selected row's detail under the list, below a
-/// thin rule, rather than the list alone.
-pub const STACK_FROM_ROWS: u16 = 14;
-
-/// The fewest rows a detail under the list takes, its rule included.
-pub const STACK_DETAIL_MIN: u16 = 7;
-
-/// The most rows a detail under the list takes, its rule included, so a tall terminal gives the
-/// rest to the list.
-pub const STACK_DETAIL_MAX: u16 = 16;
-
-/// The rows a detail under a stacked list takes, its rule included, for a list pane of `rows`
-/// text rows: two fifths of them within the detail's bounds, or none where the list would be left
-/// too few rows to read. The geometry and the key logic both read it here.
-pub fn stack_rows(rows: u16) -> Option<u16> {
-    (rows >= STACK_FROM_ROWS).then(|| (rows * 2 / 5).clamp(STACK_DETAIL_MIN, STACK_DETAIL_MAX))
-}
-
 /// Whether a frame of `rows` rows gives each pane a title row of its own, under a rule of the
 /// frame's own beneath the header line. A shorter frame keeps the title on that rule, so a short
 /// terminal loses no row of its list.
 pub fn titles_rows(rows: u16) -> bool {
     rows >= TITLE_ROW_FROM_ROWS
 }
-
-/// The columns a list keeps beside the sidebar, so its rows stay one width as the frame widens
-/// rather than growing with every column the terminal gains.
-pub const SIDEBAR_LIST: u16 = 48;
-
-/// The main region's width from which a list tab draws its detail in a pane beside the list,
-/// which is a 100-column terminal less the body's two margin columns, so a narrower region
-/// draws the list alone.
-pub const DETAIL_FROM: u16 = 98;
-
-/// The width from which the detail column shows, read by the key logic so a key knows it is drawn.
-pub const WIDE: u16 = 120;
-
-/// The columns the detail column and its rule take, read by the key logic to size the transcript.
-pub const DETAIL_BAND: u16 = 48;
-
-/// The columns a detail line is cut to, which is the band less the rule column in front of it.
-pub const DETAIL_WIDTH: usize = 47;
-
-/// The text rows inside a pane's rules from which a list tab too narrow for the detail pane docks
-/// four lines of it under a rule at the pane's foot, read by the geometry so a phone keeps the
-/// selected row's facts on screen where the keyboard hides the top of the frame.
-pub const DOCK_FROM_ROWS: u16 = 28;
-
-/// The rows a docked detail takes at the pane's bottom: the rule row, the four lines under it and
-/// the blank row that keeps the status row off the last of them.
-pub const DOCK_ROWS: u16 = 6;
-
-/// The detail lines a docked detail holds, so a row with nothing left to say keeps its blank line
-/// and every dock is the same height as the next.
-pub const DOCK_LINES: u16 = 4;
 
 /// A panel's widest width, read by the key logic to measure the help panel's inner width.
 pub const PANEL_MAX_COLS: u16 = 100;
@@ -142,15 +93,6 @@ pub const PANEL_MARGIN: u16 = 2;
 
 /// The columns of padding inside a panel border, read by the key logic to fit each help label.
 pub const PANEL_PADDING: u16 = 1;
-
-/// The rows a prompt covers at its tallest, read by the key logic through the layout it pages.
-pub const PROMPT_MAX_ROWS: u16 = 17;
-
-/// The columns a prompt field's key takes, so the typed line wraps at the width the key logic pages.
-pub const PROMPT_LABEL: usize = 9;
-
-/// The display lines one routine takes, read by the key logic to find where a routine starts.
-pub const ROUTINE_LINES: usize = 4;
 
 /// The text rows from which the composer draws its rules, read by the key logic to size the view.
 ///

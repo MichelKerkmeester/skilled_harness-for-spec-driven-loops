@@ -119,7 +119,14 @@ pub fn entries() -> Vec<Entry> {
                 summary: Some("every day at 09:00".to_string()),
                 next_fire_at: Some("2026-11-26T09:00:00.000Z".to_string()),
             };
-            vec![schedule_line(state, look, &schedule, false, width)]
+            vec![schedule_line(
+                state,
+                look,
+                &schedule,
+                false,
+                Some("pause"),
+                width,
+            )]
         }),
         entry(
             "schedule_line",
@@ -131,6 +138,7 @@ pub fn entries() -> Vec<Entry> {
                     look,
                     &ScheduleEntry::default(),
                     true,
+                    Some("resume"),
                     width,
                 )]
             },

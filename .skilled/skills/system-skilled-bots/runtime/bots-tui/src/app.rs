@@ -124,6 +124,17 @@ impl<'t, B: Backend> App<'t, B> {
             mouse: opts.mouse,
             editor: crate::external_editor::resolve_editor_command().ok(),
             select: opts.select,
+            settings: crate::state::Settings {
+                theme: match opts.mono || opts.theme == crate::style::look::ThemeName::Mono {
+                    true => "mono",
+                    false => "dark",
+                },
+                ascii: opts.ascii,
+                nerd_font: opts.nerd_font,
+                no_motion: opts.no_motion,
+                bell: false,
+                bell_failed: false,
+            },
             // The screen opens on Chat with the composer focused, and the checkout names its own
             // identity, so it is read before the program moves on.
             ..crate::state::start_state(Some(program.repo.to_string_lossy().into_owned()))
@@ -216,11 +227,13 @@ impl<'t, B: Backend> App<'t, B> {
     /// Turns the bell on or off.
     pub fn set_bell(&mut self, on: bool) {
         self.bell = on;
+        self.state.settings.bell = on;
     }
 
     /// Turns the notice a failed run posts on or off.
     pub fn set_bell_failed(&mut self, on: bool) {
         self.bell_failed = on;
+        self.state.settings.bell_failed = on;
     }
 
     /// Sets the desktop notification a rise in the open count posts, or `None` for the plain bell.
@@ -267,6 +280,26 @@ impl<'t, B: Backend> App<'t, B> {
         }
         crate::update::chat::on_editor_done(
             &mut self.state,
+            outcome.map_err(|error| error.to_string()),
+        );
+    }
+
+    /// Hands the terminal to the editor on one file, as the draft editor does, then draws whole
+    /// and says how the edit went.
+    fn edit_file(&mut self, command: &[String], path: &std::path::Path) {
+        let _idle = crate::event::pause_input(Duration::from_millis(1500));
+        let outcome =
+            crate::terminal::run_outside(|| crate::external_editor::edit_file(path, command));
+        crate::terminal::drop_interrupt();
+        crate::event::resume_input();
+        self.repaint();
+        // Leaving the modes popped the title the screen pushed, so write it again.
+        if let Some(open) = self.title {
+            self.write_title(open);
+        }
+        crate::update::lists::on_bot_edited(
+            &mut self.state,
+            path,
             outcome.map_err(|error| error.to_string()),
         );
     }
@@ -325,6 +358,7 @@ impl<'t, B: Backend> App<'t, B> {
                     }
                 }
                 Effect::OpenEditor { command, draft } => self.open_editor(&command, &draft),
+                Effect::EditFile { command, path } => self.edit_file(&command, &path),
                 // The listing runs `git` or walks the folder, so it runs off the loop thread and
                 // its answer comes back as a message.
                 Effect::ListFiles { id } => {

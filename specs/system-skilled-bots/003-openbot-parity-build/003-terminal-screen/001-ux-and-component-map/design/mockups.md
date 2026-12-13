@@ -84,7 +84,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
       Done
 ────────────────────────────────────────────────────────────────────────────────
    archive  Done · ran 1h ago                             Alt+N next waiting
-   ↻ no schedule · runs when you ask
+   ↻ no schedule · runs when you ask                       e edit · p pause
                              archive · 4 bots ready
                             ✓ Last run ended 1h ago
 
@@ -104,7 +104,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  bots  ? 2 need you · ◐ 1 working · ✗ 1 failed                                                              read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Bots 4                     │   archive  Done · ran 1h ago                                      Alt+N next waiting
-   Needs you 2                │   ↻ no schedule · runs when you ask
+   Needs you 2                │   ↻ no schedule · runs when you ask                                e edit · p pause
     ? hello            2m ago │
       Needs you · Ship the r… │
     ? digest           9m ago │
@@ -312,10 +312,10 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 
 
+
+
    ? hello asks · Decision                                   expires in 23h
      Ship the release?
-       1. Approve once
-       2. Deny
        3. Type an answer…
      typing · Enter arms your answer
      > ship it after the freeze
@@ -357,10 +357,10 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │
                               │
                               │
+                              │
+                              │
                               │   ? hello asks · Decision                                            expires in 23h
                               │     Ship the release?
-                              │       1. Approve once
-                              │       2. Deny
                               │       3. Type an answer…
                               │     typing · Enter arms your answer
                               │     > ship it after the freeze
@@ -458,7 +458,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
       Needs you · Ship the release?
 ────────────────────────────────────────────────────────────────────────────────
    hello  Needs you · asked 2m ago                        Alt+N next waiting
-   ↻ no schedule · runs when you ask
+   ↻ no schedule · runs when you ask                       e edit · p pause
    ❯ what changed on main since yesterday?
      ada → hello · 11m ago
 
@@ -484,7 +484,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  bots  ? 2 need you · ◐ 1 working · ✗ 1 failed                                                              read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Bots 4                     │   hello  Needs you · asked 2m ago                                 Alt+N next waiting
-   Needs you 2                │   ↻ no schedule · runs when you ask
+   Needs you 2                │   ↻ no schedule · runs when you ask                                e edit · p pause
     ? hello            2m ago │
       Needs you · Ship the r… │
     ? digest           9m ago │
@@ -560,7 +560,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  bots  ? 2 need you · ◐ 1 working · ✗ 1 failed                                                              read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Bots 4                     │   hello  Needs you · asked 2m ago                                 Alt+N next waiting
-   Needs you 2                │   ↻ no schedule · runs when you ask
+   Needs you 2                │   ↻ no schedule · runs when you ask                                e edit · p pause
     ? hello            2m ago │
       Needs you · Ship the r… │
     ? digest           9m ago │
@@ -852,7 +852,7 @@ Too small · Ctrl+D exit
       Done · Ship the release?
 ────────────────────────────────────────────────────────────────────────────────
    hello  Done                                            Alt+N next waiting
-   ↻ no schedule · runs when you ask
+   ↻ no schedule · runs when you ask                       e edit · p pause
 
 
 
@@ -878,7 +878,7 @@ Too small · Ctrl+D exit
  bots  ? 1 need you · ◐ 1 working · ✗ 1 failed                                                              read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Bots 4                     │   hello  Done                                                     Alt+N next waiting
-   Needs you 1                │   ↻ no schedule · runs when you ask
+   Needs you 1                │   ↻ no schedule · runs when you ask                                e edit · p pause
     ? digest           9m ago │
       Needs you · Which chan… │
                               │

@@ -154,6 +154,11 @@ pub const SHEET: Sheet = Sheet {
         idle: glyph("○", "."),
         fold_closed: glyph("▸", "+"),
         fold_open: glyph("▾", "-"),
+        // A Nerd Font icon, drawn only under --nerd-font. It is an icon alone, so a terminal
+        // without the font and every ASCII frame draw nothing in its place. The set holds no bot
+        // icon: the faces draw the robot two cells wide in a one-cell slot, so its right half
+        // was cut off in front of the bot's name.
+        branch: icon("\u{e0a0}"),
         turn_mark: glyph("❯", ">"),
         dash: glyph("╌", "-"),
     },
@@ -220,7 +225,7 @@ mod tests {
     use crate::style::look::{Glyph, Glyphs, Look, Role, Roles, Tier};
 
     /// Every glyph line of the sheet with its name, so a sweep cannot miss one.
-    fn every_glyph() -> [(&'static str, Glyph); 27] {
+    fn every_glyph() -> [(&'static str, Glyph); 28] {
         let Glyphs {
             needs_you,
             working,
@@ -247,6 +252,7 @@ mod tests {
             idle,
             fold_closed,
             fold_open,
+            branch,
             turn_mark,
             dash,
         } = SHEET.glyphs;
@@ -276,6 +282,7 @@ mod tests {
             ("idle", idle),
             ("fold_closed", fold_closed),
             ("fold_open", fold_open),
+            ("branch", branch),
             ("turn_mark", turn_mark),
             ("dash", dash),
         ]

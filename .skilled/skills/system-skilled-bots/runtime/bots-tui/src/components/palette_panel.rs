@@ -62,7 +62,15 @@ pub fn draw_palette(frame: &mut Frame, body: Rect, state: &State, look: &Look) {
         format!("/{}", crate::text::printable(&palette.filter)),
         raised.role(|roles| roles.row),
     ));
-    lines.push(Line::default());
+    // A command that refused says why on the row under the line it read, so the menu keeps its
+    // height and the line stays there to mend.
+    lines.push(match palette.refusal.as_deref() {
+        Some(refusal) => Line::styled(
+            crate::text::printable(refusal),
+            raised.role(|roles| roles.flag_failed),
+        ),
+        None => Line::default(),
+    });
     // A filter that matches nothing says so, so an empty panel never reads as a slow one.
     if entries.is_empty() && !palette.filter.is_empty() {
         lines.push(Line::styled(

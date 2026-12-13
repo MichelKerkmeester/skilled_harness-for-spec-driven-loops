@@ -140,6 +140,7 @@ pub fn on_shell_action(state: &mut State, action: Action) -> Vec<Effect> {
                 palette.filter.push(c);
                 palette.selected = 0;
                 palette.scroll = 0;
+                palette.refusal = None;
                 // The typed filter decides again which row Enter runs, so a move that armed the old list no longer holds.
                 palette.armed_by_move = false;
             }
@@ -150,6 +151,7 @@ pub fn on_shell_action(state: &mut State, action: Action) -> Vec<Effect> {
                 palette.filter.pop();
                 palette.selected = 0;
                 palette.scroll = 0;
+                palette.refusal = None;
                 // The shortened filter decides again which row Enter runs, so a move that armed the old list no longer holds.
                 palette.armed_by_move = false;
             }
@@ -197,6 +199,51 @@ pub fn on_shell_action(state: &mut State, action: Action) -> Vec<Effect> {
                     state.palette = None;
                     state.health = Some(Health::default());
                     Vec::new()
+                }
+                Command::Settings => {
+                    state.palette = None;
+                    state.health = Some(Health {
+                        scroll: 0,
+                        settings: true,
+                    });
+                    Vec::new()
+                }
+                Command::Filter(filter) => {
+                    state.palette = None;
+                    super::lists::set_filter(state, Some(filter))
+                }
+                Command::Ask => {
+                    // The whole line is the ask, so a refusal stays in the menu with the line
+                    // kept, and the operator mends it rather than types it again.
+                    let line = state
+                        .palette
+                        .as_ref()
+                        .map(|palette| palette.filter.clone())
+                        .unwrap_or_default();
+                    match crate::state::ask_line(state, &line) {
+                        Ok((bots, text)) => {
+                            state.palette = None;
+                            let names: Vec<String> = bots
+                                .iter()
+                                .map(|bot| crate::state::bot_name(state, &bot.0))
+                                .collect();
+                            state.toast = Some(Toast {
+                                text: crate::text::printable(&format!(
+                                    "Asked {}",
+                                    names.join(", ")
+                                )),
+                                failed: false,
+                                until: state.now.saturating_add(TOAST_MS),
+                            });
+                            super::chat::send_asks(state, bots, &text)
+                        }
+                        Err(refusal) => {
+                            if let Some(palette) = state.palette.as_mut() {
+                                palette.refusal = Some(refusal);
+                            }
+                            Vec::new()
+                        }
+                    }
                 }
                 Command::Print => {
                     // The text is taken at exit, so a reply that lands after the command is printed too.

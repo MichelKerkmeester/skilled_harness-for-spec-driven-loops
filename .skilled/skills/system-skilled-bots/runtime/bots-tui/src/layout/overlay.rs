@@ -15,7 +15,7 @@ use unicode_width::UnicodeWidthStr;
 
 use crate::layout::frame::docked_rect;
 use crate::model::{parse_utc, InboxItem, ItemState};
-use crate::state::{Overlay, Phase, State};
+use crate::state::{ListRow, Overlay, Phase, State};
 use crate::style::metrics::PANEL_MARGIN;
 use crate::text::age::{age_label, short_date};
 use crate::text::wrap;
@@ -370,6 +370,12 @@ fn replies(
     let mut rows: Vec<(usize, usize)> = Vec::with_capacity(list.len());
     for (index, row) in list.iter().enumerate() {
         let start = lines.len();
+        // While an answer is typed the other replies fold away, so the question, the typed row and
+        // the typed line fit a short screen together and the words are never written blind.
+        if overlay.phase == Phase::Typing && *row != ListRow::Type {
+            rows.push((start, start));
+            continue;
+        }
         let bot = crate::state::bot_name_with_id(state, &overlay.item.bot_id);
         let label = crate::state::row_label(overlay, *row, &bot, state.now, state.local_offset);
         // The reply the keys would send draws bold, and the panel puts the mark in the columns its

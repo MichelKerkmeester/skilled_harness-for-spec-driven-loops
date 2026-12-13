@@ -294,6 +294,97 @@ impl Group {
     }
 }
 
+/// What the bots panel keeps while a filter is on: the one-list views the palette sets.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PanelFilter {
+    /// Only the bots with a question waiting on the operator.
+    Needs,
+    /// Only the bots with an answered question the inbox read still lists.
+    Answered,
+    /// Only the bots with a question answered since the operator's local midnight.
+    AnsweredToday,
+}
+
+impl PanelFilter {
+    /// The words the panel's chip and the palette entry draw for the filter.
+    pub fn word(self) -> &'static str {
+        match self {
+            PanelFilter::Needs => "is:needs",
+            PanelFilter::Answered => "is:answered",
+            PanelFilter::AnsweredToday => "answered today",
+        }
+    }
+
+    /// The line the panel draws when no bot passes the filter.
+    pub fn empty_line(self) -> &'static str {
+        match self {
+            PanelFilter::Needs => "Nothing waits on you.",
+            PanelFilter::Answered => "Nothing answered yet.",
+            PanelFilter::AnsweredToday => "Nothing answered today.",
+        }
+    }
+
+    /// Whether the filter keeps the answered questions on a bot's news line.
+    pub fn answered(self) -> bool {
+        matches!(self, PanelFilter::Answered | PanelFilter::AnsweredToday)
+    }
+}
+
+/// When one item was answered: the answer's own time, or now for an answer sent from this screen
+/// that the inbox read has not caught up with. Absent while the item has no answer.
+fn answered_at(state: &State, item: &InboxItem) -> Option<EpochMs> {
+    if state.answered.iter().any(|mark| mark.id == item.id) {
+        return Some(state.now);
+    }
+    if item.state != ItemState::Answered {
+        return None;
+    }
+    let at = item
+        .answer
+        .as_ref()
+        .and_then(|answer| parse_utc(&answer.answered_at));
+    // A record that names no time still counts as answered, dated by its question.
+    at.or_else(|| parse_utc(&item.at))
+}
+
+/// The day number of an instant in the operator's own zone, so "today" turns at local midnight.
+fn local_day(state: &State, at: EpochMs) -> i64 {
+    let offset = (state.local_offset)(at).saturating_mul(1_000);
+    super::utc_day(at.saturating_add(offset))
+}
+
+/// The answered items of one bot that a filter keeps, the newest answer first.
+pub fn answered_items<'a>(state: &'a State, bot: &str, filter: PanelFilter) -> Vec<&'a InboxItem> {
+    let today = local_day(state, state.now);
+    let mut items: Vec<(EpochMs, &InboxItem)> = state
+        .inbox
+        .rows
+        .iter()
+        .filter(|item| item.bot_id == bot)
+        .filter_map(|item| answered_at(state, item).map(|at| (at, item)))
+        .filter(|(at, _)| filter != PanelFilter::AnsweredToday || local_day(state, *at) == today)
+        .collect();
+    items.sort_by_key(|(at, item)| (Reverse(*at), item.id.0.clone()));
+    items.into_iter().map(|(_, item)| item).collect()
+}
+
+/// Whether a bot passes the panel's filter; every bot passes while no filter is on.
+pub fn passes_filter(state: &State, row: &StatusRow) -> bool {
+    match state.panel_filter {
+        None => true,
+        Some(PanelFilter::Needs) => group_of(state, row) == Group::NeedsYou,
+        Some(filter) => !answered_items(state, &row.bot_id, filter).is_empty(),
+    }
+}
+
+/// The bots the panel lists, in attention order: every bot, or the ones the filter keeps.
+pub fn panel_bots(state: &State) -> Vec<&StatusRow> {
+    bots_by_attention(state)
+        .into_iter()
+        .filter(|row| passes_filter(state, row))
+        .collect()
+}
+
 /// Whether a bot has a fire due: its board row names a next fire or a schedule, or the Activity
 /// read holds a scheduled or recurring row for it.
 fn scheduled(state: &State, bot: &str) -> bool {
@@ -422,12 +513,12 @@ pub fn step_bot(state: &State, forward: bool) -> Option<String> {
     step_order(state, forward).into_iter().next()
 }
 
-/// Every bot but the shown one, in the order a walk meets them from the shown one, wrapping: the
-/// next bot first. With no bot shown the walk starts at the top of the column.
+/// Every bot the panel lists but the shown one, in the order a walk meets them from the shown one,
+/// wrapping: the next bot first. With no bot shown the walk starts at the top of the column.
 ///
 /// A list may hold no row for a bot, so the walk tries each in turn until one can be shown.
 pub fn step_order(state: &State, forward: bool) -> Vec<String> {
-    let bots: Vec<&str> = bots_by_attention(state)
+    let bots: Vec<&str> = panel_bots(state)
         .into_iter()
         .map(|row| row.bot_id.as_str())
         .collect();

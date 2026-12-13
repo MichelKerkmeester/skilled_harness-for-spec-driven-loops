@@ -120,6 +120,9 @@ pub struct ChatView {
     pub send_step: Option<String>,
     /// The line queued behind the send in flight, absent when none is held.
     pub queued: Option<ChatQueued>,
+    /// The lines of an `ask` to several bots still to go out, one per bot, each sent once the send
+    /// before it returns, so every one takes the one send path a typed line takes.
+    pub asks: Vec<ChatQueued>,
     /// The last send the CLI refused in the shown conversation, drawn as a failed turn until a
     /// later send lands, another line is sent or the conversation changes.
     pub failed: Option<ChatFailed>,

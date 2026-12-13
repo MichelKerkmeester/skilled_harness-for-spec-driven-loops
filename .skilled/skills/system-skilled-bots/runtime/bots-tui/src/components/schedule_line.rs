@@ -43,13 +43,16 @@ pub fn schedule_words(state: &State, schedule: &ScheduleEntry, separator: &str) 
     }
 }
 
-/// The schedule line: the recurring mark, the schedule's words and, while the page shows the last
-/// good read after a failed one, the stale word at the right edge.
+/// The schedule line: the recurring mark, the schedule's words and, at the right edge, the stale
+/// word while the page shows the last good read after a failed one, then the keys that edit the
+/// schedule and pause the bot, `pause` naming the verb the pause key sends. The keys give way
+/// first where the line is too narrow, then the stale word.
 pub fn schedule_line(
     state: &State,
     look: &Look,
     schedule: &ScheduleEntry,
     stale: bool,
+    pause: Option<&str>,
     width: usize,
 ) -> Line<'static> {
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
@@ -65,12 +68,28 @@ pub fn schedule_line(
             look.role(|roles| roles.group_heading),
         ),
     ];
-    let right = if stale {
-        vec![Span::styled("stale", look.role(|roles| roles.flag_stale))]
-    } else {
-        Vec::new()
-    };
-    split_line(left, right, width, ellipsis)
+    let mut flag = Vec::new();
+    if stale {
+        flag.push(Span::styled("stale", look.role(|roles| roles.flag_stale)));
+    }
+    let mut right = flag.clone();
+    if let Some(verb) = pause {
+        let key = look.role(|roles| roles.footer_key);
+        let words = look.role(|roles| roles.footer);
+        if stale {
+            right.push(Span::styled(format!(" {separator} "), words));
+        }
+        right.push(Span::styled("e", key));
+        right.push(Span::styled(format!(" edit {separator} "), words));
+        right.push(Span::styled("p", key));
+        right.push(Span::styled(format!(" {verb}"), words));
+    }
+    let drawn = split_line(left.clone(), right, width, ellipsis);
+    // A line that holds the words but not the keys still keeps the stale word.
+    if stale && drawn.width() < width.saturating_sub(2) {
+        return split_line(left, flag, width, ellipsis);
+    }
+    drawn
 }
 
 /// The words that name the sources the page could not read.
@@ -138,7 +157,7 @@ mod tests {
             summary: Some("every day at 03:00".to_string()),
             next_fire_at: Some("2026-11-26T03:00:00.000Z".to_string()),
         };
-        let drawn = text(&schedule_line(&state(), &look, &schedule, true, 60));
+        let drawn = text(&schedule_line(&state(), &look, &schedule, true, None, 60));
         assert!(
             drawn.starts_with("↻ every day at 03:00 · next run in 5h"),
             "{drawn:?}"
@@ -155,9 +174,40 @@ mod tests {
             &look,
             &ScheduleEntry::default(),
             false,
+            None,
             60,
         ));
         assert_eq!(drawn.trim_end(), "↻ no schedule · runs when you ask");
+    }
+
+    /// The line's right side holds the edit and pause keys after the stale word, and a line too
+    /// narrow for the keys keeps the stale word alone.
+    #[test]
+    fn schedule_line_ends_on_the_edit_and_pause_keys() {
+        let look = Look::new(&SHEET, Tier::Rgb, false, false);
+        let schedule = ScheduleEntry::default();
+        let drawn = text(&schedule_line(
+            &state(),
+            &look,
+            &schedule,
+            true,
+            Some("resume"),
+            72,
+        ));
+        assert!(
+            drawn.trim_end().ends_with("stale · e edit · p resume"),
+            "{drawn:?}"
+        );
+        let narrow = text(&schedule_line(
+            &state(),
+            &look,
+            &schedule,
+            true,
+            Some("pause"),
+            44,
+        ));
+        assert!(!narrow.contains("e edit"), "{narrow:?}");
+        assert!(narrow.trim_end().ends_with("stale"), "{narrow:?}");
     }
 
     /// The unread line names what did not read, and a first failure names its reason.

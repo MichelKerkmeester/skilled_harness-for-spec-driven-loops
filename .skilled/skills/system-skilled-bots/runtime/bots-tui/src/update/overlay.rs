@@ -47,6 +47,24 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
             let ask_on_card = on_card && card_shows(state, None, false);
             let cursor_on_card = on_card && card_shows(state, state.overlay_view.cursor, false);
             let confirm_on_card = on_card && card_shows(state, None, true);
+            // The page is paged with the prompt still in the state, so the card is measured at
+            // the size it draws and the page can scroll up to its ask.
+            if on_card && matches!(action, Action::PageUp | Action::PageDown) {
+                super::chat::scroll_page(state, action == Action::PageUp);
+                // A page that cuts the ask in two moves on to end at the ask's last line, so a
+                // window too short for the whole card still reaches a view the answer keys act in.
+                let cut = !card_shows(state, None, false)
+                    && crate::layout::chat::card_lines_shown(state)
+                        .iter()
+                        .any(|row| ask_rows(state).contains(row));
+                if cut {
+                    if let Some(scroll) = crate::layout::chat::ask_scroll(state) {
+                        let most = crate::layout::chat::chat_max_scroll(state);
+                        state.chat_view.scroll_from_bottom = scroll.min(most);
+                    }
+                }
+                return Vec::new();
+            }
             let mut reveal = false;
             let Some(mut overlay) = state.overlay.take() else {
                 return Vec::new();
@@ -164,9 +182,6 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
                     } else {
                         reveal = true;
                     }
-                }
-                Action::PageUp | Action::PageDown if on_card => {
-                    super::chat::scroll_page(state, action == Action::PageUp);
                 }
                 Action::Pick(k) if listing => {
                     if let Some(index) = usize::from(k).checked_sub(1) {
@@ -392,6 +407,16 @@ pub(super) fn open_prompt(state: &mut State, id: &ItemId, on_card: bool) -> Vec<
         rerun: None,
     });
     Vec::new()
+}
+
+/// The card lines the open prompt's question takes, counted from the card's head at line 0.
+fn ask_rows(state: &State) -> std::ops::Range<usize> {
+    let Some(overlay) = state.overlay.as_ref() else {
+        return 0..0;
+    };
+    let width = crate::layout::overlay::card_width(crate::layout::chat::chat_width(state));
+    let (start, end) = crate::layout::overlay::card_content(state, overlay, width).question;
+    start + 1..end + 1
 }
 
 /// Moves the page so its transcript window ends on the open prompt's card, the least it takes to

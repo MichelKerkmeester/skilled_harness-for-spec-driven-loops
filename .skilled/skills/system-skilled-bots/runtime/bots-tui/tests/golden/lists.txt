@@ -3215,11 +3215,16 @@ cursor 5,5
  bots  ! 2 need you - * 1 working - x 1 failed
 --------------------------------------------------------------------------------
   ----------------------------------------------------------------------------
-  Commands                                                             1 of 18
+  Commands                                                             1 of 23
 
   /
 
     health             what each bot needs from you
+    settings           the flags this screen started with
+    is:needs           list only the bots that need you
+    is:answered        list only the bots with an answered question
+    answered today     list only the bots you answered today
+    ask                ask @bot @bot <text>: one message to each bot named
     answer             digest: Which channel?
     answer             hello: Ship the release?
     Tab bots           Give the keys to the bots panel
@@ -3230,11 +3235,6 @@ cursor 5,5
     Enter type         Start typing a message to the bot
     b bot              Choose which bot the chat talks to
     t title            Rename the conversation on screen
-    Ctrl+L redraw      Clear the terminal and draw the whole screen again
-    Alt+H highlight    Turn code colouring in replies off or back on
-    d detail           Open the conversation's fields under the transcript
-    Ctrl+Z suspend     Suspend the screen to the shell, fg brings it back
-    Alt+N next waiting Open the next question waiting on you
  ^v select  type to filter  Bksp delete  Enter select  Esc close  Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:7-18 fg=Red bg=Reset mod=BOLD
@@ -3248,21 +3248,21 @@ style 3:2-9 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:71-77 fg=DarkGray bg=Reset mod=NONE
 style 7:2-3 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 7:23-50 fg=DarkGray bg=Reset mod=NONE
-style 8:23-44 fg=DarkGray bg=Reset mod=NONE
-style 9:23-46 fg=DarkGray bg=Reset mod=NONE
-style 10:23-53 fg=DarkGray bg=Reset mod=NONE
-style 11:23-64 fg=DarkGray bg=Reset mod=NONE
-style 12:23-58 fg=DarkGray bg=Reset mod=NONE
-style 13:23-65 fg=DarkGray bg=Reset mod=NONE
-style 14:23-59 fg=DarkGray bg=Reset mod=NONE
-style 15:23-55 fg=DarkGray bg=Reset mod=NONE
-style 16:23-56 fg=DarkGray bg=Reset mod=NONE
-style 17:23-55 fg=DarkGray bg=Reset mod=NONE
-style 18:23-72 fg=DarkGray bg=Reset mod=NONE
-style 19:23-67 fg=DarkGray bg=Reset mod=NONE
-style 20:23-73 fg=DarkGray bg=Reset mod=NONE
-style 21:23-72 fg=DarkGray bg=Reset mod=NONE
-style 22:23-59 fg=DarkGray bg=Reset mod=NONE
+style 8:23-56 fg=DarkGray bg=Reset mod=NONE
+style 9:23-54 fg=DarkGray bg=Reset mod=NONE
+style 10:23-66 fg=DarkGray bg=Reset mod=NONE
+style 11:23-59 fg=DarkGray bg=Reset mod=NONE
+style 12:23-73 fg=DarkGray bg=Reset mod=NONE
+style 13:23-44 fg=DarkGray bg=Reset mod=NONE
+style 14:23-46 fg=DarkGray bg=Reset mod=NONE
+style 15:23-53 fg=DarkGray bg=Reset mod=NONE
+style 16:23-64 fg=DarkGray bg=Reset mod=NONE
+style 17:23-58 fg=DarkGray bg=Reset mod=NONE
+style 18:23-65 fg=DarkGray bg=Reset mod=NONE
+style 19:23-59 fg=DarkGray bg=Reset mod=NONE
+style 20:23-55 fg=DarkGray bg=Reset mod=NONE
+style 21:23-56 fg=DarkGray bg=Reset mod=NONE
+style 22:23-55 fg=DarkGray bg=Reset mod=NONE
 style 23:1-2 fg=Reset bg=Reset mod=DIM
 style 23:3-9 fg=DarkGray bg=Reset mod=NONE
 style 23:12-15 fg=Reset bg=Reset mod=DIM
@@ -3279,7 +3279,7 @@ style 23:72-76 fg=DarkGray bg=Reset mod=NONE
 === sweep: the palette over the page 24x8 ascii
  bots  ! 2 need you - *
   --------------------
-  Commands     1 of 18
+  Commands     1 of 23
 
   /
 

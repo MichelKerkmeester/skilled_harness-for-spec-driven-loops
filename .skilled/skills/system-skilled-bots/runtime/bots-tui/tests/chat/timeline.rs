@@ -162,7 +162,13 @@ fn runs_unavailable_keeps_a_stale_page_and_names_a_first_failure() {
     let frame = draw_frame(&state, 120, 36);
     let drawn = frame.join("\n");
     let schedule = row_of(&frame, "every day at 09:00").unwrap_or_else(|| panic!("{drawn}"));
-    assert!(frame[schedule].trim_end().ends_with("stale"), "{drawn}");
+    // The stale word stands in front of the schedule line's keys.
+    assert!(
+        frame[schedule]
+            .trim_end()
+            .ends_with("stale \u{b7} e edit \u{b7} p pause"),
+        "{drawn}"
+    );
     assert!(drawn.contains("hello asks"), "{drawn}");
 
     let mut first = support::base(120, 36);

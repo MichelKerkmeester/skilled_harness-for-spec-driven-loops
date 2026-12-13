@@ -703,7 +703,6 @@ fn vr_10_approve_waits_until_the_ask_is_shown() {
 
 /// Paging a small screen brings the card's ask back into view, and `y` then sends the approval.
 #[test]
-#[ignore = "on a 24 by 8 screen the page stops paging before the card's ask; the card owns the fix"]
 fn vr_10_paging_brings_the_ask_back_and_y_approves() {
     flow("vr-10-approve-after-paging", "ok", |app, fx| {
         land_question(app, HELLO, "Ship it before the freeze?");

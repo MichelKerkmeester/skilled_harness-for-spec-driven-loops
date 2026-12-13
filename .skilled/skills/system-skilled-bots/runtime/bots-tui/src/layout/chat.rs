@@ -685,6 +685,25 @@ pub fn card_scroll(state: &State) -> Option<usize> {
     Some(lines.len().saturating_sub(last + 1))
 }
 
+/// The scroll that ends the transcript window on the last line of the open card's question, so a
+/// window too short for the whole card still draws the whole ask. Absent while no card of the shown
+/// page holds the prompt.
+pub fn ask_scroll(state: &State) -> Option<usize> {
+    let overlay = state.overlay.as_ref()?;
+    let items = page_items(state);
+    let at = items
+        .iter()
+        .position(|item| matches!(item, PageItem::Card(card) if card.id == overlay.item_id))?;
+    let width = chat_width(state);
+    let lines = chat_lines(state, width);
+    let head = lines
+        .iter()
+        .position(|line| matches!(line, ChatLine::Card(item, 0) if *item == at))?;
+    // The card's head is its line 0, so the question's last content line is the card's line `end`.
+    let (_, end) = card_content(state, overlay, card_width(width)).question;
+    Some(lines.len().saturating_sub(head + end + 1))
+}
+
 /// Whether a display line opens an entry of the page: a turn's first line, a run or a card's head.
 /// A window at rest is cut only at such a line, so no entry draws without its start.
 fn opens_entry(line: &ChatLine) -> bool {

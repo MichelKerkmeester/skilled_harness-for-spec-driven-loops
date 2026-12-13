@@ -12,7 +12,7 @@ use crate::ids::{BotId, ItemId};
 use crate::keys::{self, Action, Context, KeyMatch};
 use crate::text::printable;
 
-use super::attention::waiting_items;
+use super::attention::{waiting_items, PanelFilter};
 use super::chat::chat_bots;
 use super::identity::bot_name;
 use super::messages::Verb;
@@ -35,6 +35,8 @@ pub struct Palette {
     pub confirm: Option<(Verb, BotId)>,
     /// An arrow armed the first row while no entry matched at a word start.
     pub armed_by_move: bool,
+    /// Why the last command refused to run, drawn in the menu until the filter changes.
+    pub refusal: Option<String>,
 }
 
 /// One command the menu lists.
@@ -48,6 +50,12 @@ pub enum Command {
     Conversations,
     /// Open the health page: what each bot needs from the operator.
     Health,
+    /// Open the settings page: how the screen was started and the flag that changes each setting.
+    Settings,
+    /// Keep only the bots this filter names in the bots panel.
+    Filter(PanelFilter),
+    /// Send the text after the named bots to each of them, one chat message per bot.
+    Ask,
     /// Write the shown conversation to the shell as plain text once the screen exits.
     Print,
     /// Show the waiting item with this id on its bot's card, as the next-waiting key lands on an
@@ -76,6 +84,9 @@ impl Command {
             Command::Key(label) => label,
             Command::Conversations => "conversations",
             Command::Health => "health",
+            Command::Settings => "settings",
+            Command::Filter(filter) => filter.word(),
+            Command::Ask => "ask",
             Command::Print => "print",
             Command::Answer(_) => "answer",
         }
@@ -86,6 +97,25 @@ impl Command {
 pub fn menu_bot(state: &State) -> Option<BotId> {
     // An empty id names no bot, so no command can act on it.
     state.chat_view.bot.clone().filter(|bot| !bot.0.is_empty())
+}
+
+/// Whether the status read says a bot is paused, as its state word or one of its flags.
+fn paused(state: &State, bot: &str) -> bool {
+    state
+        .status
+        .rows
+        .rows
+        .iter()
+        .find(|row| row.kind == "bot" && row.bot_id == bot)
+        .is_some_and(|row| row.state == "paused" || row.flags.iter().any(|flag| flag == "paused"))
+}
+
+/// The verb the schedule line's pause key sends for a bot: resume while it is paused, else pause.
+pub fn pause_verb(state: &State, bot: &str) -> Verb {
+    match paused(state, bot) {
+        true => Verb::Resume,
+        false => Verb::Pause,
+    }
 }
 
 /// The commands the menu lists where it was opened: the word-start matches in table order, then the matches
@@ -122,6 +152,31 @@ pub fn palette_listed(state: &State) -> Vec<MenuEntry> {
     entries.push(MenuEntry {
         command: Command::Health,
         detail: "what each bot needs from you".to_string(),
+    });
+    entries.push(MenuEntry {
+        command: Command::Settings,
+        detail: "the flags this screen started with".to_string(),
+    });
+    // The filters are the one-list views the tabs used to give: what waits, and what was answered.
+    for (filter, detail) in [
+        (PanelFilter::Needs, "list only the bots that need you"),
+        (
+            PanelFilter::Answered,
+            "list only the bots with an answered question",
+        ),
+        (
+            PanelFilter::AnsweredToday,
+            "list only the bots you answered today",
+        ),
+    ] {
+        entries.push(MenuEntry {
+            command: Command::Filter(filter),
+            detail: detail.to_string(),
+        });
+    }
+    entries.push(MenuEntry {
+        command: Command::Ask,
+        detail: "ask @bot @bot <text>: one message to each bot named".to_string(),
     });
     // A waiting question is a command wherever the palette opens, so its entries close the commands and the keys
     // follow them. The questions keep the order the next-waiting key walks, oldest first, and a
@@ -162,6 +217,53 @@ pub fn palette_listed(state: &State) -> Vec<MenuEntry> {
                 .filter(|entry| initials_at(entry.command.name(), &needle).is_some()),
         )
         .collect()
+}
+
+/// The bots and the text an `ask` line names: `ask @a @b <text>` asks each bot once, by its id or
+/// its alias, in the order named. A refusal names what is wrong, so nothing is sent until the line
+/// is right.
+///
+/// # Errors
+///
+/// Returns the line the menu draws when the line names no bot, names a bot this checkout does not
+/// have, or holds no text after the bots.
+pub fn ask_line(state: &State, line: &str) -> Result<(Vec<BotId>, String), String> {
+    let mut words = line.split_whitespace();
+    // The first word is the command the menu matched; the rest is the ask.
+    words.next();
+    let rest: Vec<&str> = words.collect();
+    let named: Vec<&str> = rest
+        .iter()
+        .take_while(|word| word.starts_with('@'))
+        .copied()
+        .collect();
+    let text = rest[named.len()..].join(" ");
+    if named.is_empty() {
+        return Err("name a bot first: ask @bot <text>".to_string());
+    }
+    let known = chat_bots(state);
+    let mut bots: Vec<BotId> = Vec::with_capacity(named.len());
+    for word in named {
+        let wanted = word.trim_start_matches('@').to_lowercase();
+        let found = known.iter().find(|bot| {
+            bot.0.to_lowercase() == wanted
+                || super::bot_alias(state, &bot.0)
+                    .is_some_and(|alias| alias.to_lowercase() == wanted)
+        });
+        match found {
+            Some(bot) if !bots.contains(bot) => bots.push(bot.clone()),
+            Some(_) => {}
+            None => {
+                return Err(printable(&format!(
+                    "no bot named {word} here; nothing was sent"
+                )))
+            }
+        }
+    }
+    if text.trim().is_empty() {
+        return Err("say what to ask after the bots".to_string());
+    }
+    Ok((bots, text.trim().to_string()))
 }
 
 /// The keys the menu lists where it was opened, each label with the action its key runs there.

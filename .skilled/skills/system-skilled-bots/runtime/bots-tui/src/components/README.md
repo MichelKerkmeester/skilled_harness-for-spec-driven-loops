@@ -45,9 +45,9 @@ On a terminal whose look draws surfaces, the parts also give the frame its depth
   pane_frame::paint  ────────────────────▶  ratatui Frame
 ```
 
-A part that returns lines leaves the placement to its caller. `pane_frame::paint` draws the pane title, the list, the detail column or the dock under it and the composer, then sets the terminal cursor on the composer's caret. A part that draws a band is handed one band and a panel part is handed the main pane, so the band split and the sidebar split stay in `screens/` and `layout/`.
+A part that returns lines leaves the placement to its caller. `pane_frame::paint` draws the pane title, the body's lines and the composer, then sets the terminal cursor on the composer's caret. A part that draws a band is handed one band and a panel part is handed the main pane, so the band split and the sidebar split stay in `screens/` and `layout/`.
 
-The fills are painted by the part that owns the rectangle, not by the lines it returns. `pane_frame::paint` draws each pane's rule with its title, paints the selection band across the list behind its picked row, fills an open ask as one block inside the detail pane's rule, and writes the OSC 8 pair into the cells of a web link. `panel::raise` paints a docked panel's rows on the raised fill. A fill reaches the blanks between a part's runs because a `Paragraph` styles only the cells that hold a glyph.
+The fills are painted by the part that owns the rectangle, not by the lines it returns. `pane_frame::paint` draws each pane's rule with its title, paints the selection band across the body behind its picked row, and writes the OSC 8 pair into the cells of a web link. `panel::raise` paints a docked panel's rows on the raised fill. A fill reaches the blanks between a part's runs because a `Paragraph` styles only the cells that hold a glyph.
 
 The look is the only source of a colour, a weight, a border or a glyph. `Look::role` returns the `Style` of a role, `Look::glyph` returns the character a glyph line names, `Look::spacing` returns the column widths and `Look::panel_box` returns the bordered box a frame may draw a panel's rows inside. `Look::on` scopes the look to one surface, so the roles a part asks for resolve against that surface's pair, `Look::surface_style` paints a whole rectangle with its fill, `Look::links` says whether the frame may carry an OSC 8 pair and `Look::banded` says whether the band behind an operator turn draws at this look.
 
@@ -65,10 +65,9 @@ src/components/
 ├── activity_row.rs     # one activity row: the focus mark, the state marker and three columns
 ├── chat_status.rs      # the status line under the chat input: the branch, the message count, the keys from 90 columns and what waits on you
 ├── composer.rs         # the chat composer: draft rows, caret, the two plain rules that name the bot and count the rows they hide, and the bare row a short body draws
-├── detail_block.rs     # the detail text of the selected row, beside a wide list or in the dock a narrow one holds
-├── empty_state.rs      # the empty pane lines, the filter miss note and the notes a pane reuses
-├── error_body.rs       # the body a pane draws when its first read failed
-├── first_run.rs        # the body the three list panes draw while no bot is installed
+├── detail_block.rs     # the shown conversation's fields, docked under the transcript
+├── empty_state.rs      # the notes the page draws while its conversation holds nothing to show
+├── first_run.rs        # the page drawn while the repository holds no bot
 ├── footer_keys.rs      # the status bar: the keys at its left, read from the key table, and the bar end at its right
 ├── group_heading.rs    # the heading line over a group of activity rows
 ├── header.rs           # the header line: the brand, the counts of the bots that need you, work and failed, and the read age or a flag at its right edge
@@ -76,16 +75,14 @@ src/components/
 ├── health_page.rs      # the health page: the rule it docks under, its title and a block per bot that needs a look, paged
 ├── help_panel.rs       # the help panel: the bold rule it docks under and the sections of keys it pages
 ├── inbox_row.rs        # one inbox row: the focus mark, the needs-you gutter and four columns
-├── loading.rs          # the body a pane draws before its first read lands
 ├── markdown.rs         # one rendered line of a reply, each run in the role its meaning names
 ├── overlay_panel.rs    # the answer panel: the rule it docks under, its scrolling view and the cursor mark
 ├── palette_confirm.rs  # the confirm rows a menu draws under its entries and the lone line a frame shows without one
 ├── palette_panel.rs    # the command menu: its rule, title line, filter line, rows and confirm text
-├── pane_frame.rs       # one pane's rule and title, list, detail pane, composer, the fills, the OSC 8 cells and the paint call
-├── pane_title.rs       # the title a pane carries on its rule: the counts, the filter, the stale age and the chat's bot and message count
+├── pane_frame.rs       # one pane's rule and title, its lines, the composer, the fills, the OSC 8 cells and the paint call
+├── pane_title.rs       # the chat's caption: the bot, its message count and what it is doing
 ├── panel.rs            # the bold rule every docked panel draws, the raised rows under it and the bordered box a frame may still use
 ├── picker_row.rs       # the chat picker's bot and conversation rows and the note under them
-├── routine_row.rs      # one routine's four display lines, the first carrying the focus mark
 ├── rule.rs             # a pane's plain rule with its title on the top edge
 ├── scroll_marker.rs    # the markers naming the messages or the earlier lines a scrolled transcript hides
 ├── selection_mark.rs   # the selection role patched over the cells a selection covers
@@ -106,10 +103,10 @@ src/components/
 | File | Item | What it owns |
 |---|---|---|
 | `mod.rs` | `clip_spans` | Cuts styled spans to a display width, keeps each span's style and marks the cut with the sheet ellipsis, so a wide cell is never split. |
-| `pane_frame.rs` | `Pane`, `Body`, `Composer` | The three shapes a pane screen passes on. `Pane` names the pane and the verb its loading line shows, `Body` carries the title, the list lines, the detail lines and the `PaneKind` that says where the detail goes, and `Composer` carries the draft rows, the caret, the frame's two edges and the status line under them. |
-| `pane_frame.rs` | `paint` | Draws one pane, in the detail column beside a wide list or in the dock under a narrow one, and returns the number of list lines it built, which `screens::body::draw` returns to the pane budget test, so a long payload costs no more than a short one. It draws the pane's rule with its title, lifts a detail page's first line onto the detail pane's rule, paints the selection band where the sheet bands its picked row, fills an open ask inside the detail pane's rule and writes the OSC 8 link cells. |
+| `pane_frame.rs` | `Body`, `Composer` | The two shapes a screen passes on. `Body` carries the title, the lines and the `PaneKind` that says which columns the text keeps, and `Composer` carries the draft rows, the caret, the frame's two edges and the status line under them. |
+| `pane_frame.rs` | `paint` | Draws one pane and returns the number of lines it built, which the pane budget test reads, so a long payload costs no more than a short one. It draws the pane's rule with its title, paints the selection band where the sheet bands its picked row and writes the OSC 8 link cells. |
 | `pane_frame.rs` | `band`, `sheet_rows` | Paints a row that stands on the selection fill across the rectangle's whole width, before its paragraph draws. The fill reaches the row's first and last cell and covers the blanks between spans, and a look that draws no surface paints nothing. |
-| `pane_frame.rs` | `link_cells` | Writes one OSC 8 pair into the cells of each `http` or `https` run in a chat reply, a detail page, the detail column or the dock. A look without links writes nothing, so every cell keeps its text, its ink and its fill. |
+| `pane_frame.rs` | `link_cells` | Writes one OSC 8 pair into the cells of each `http` or `https` run in a chat reply or the page. A look without links writes nothing, so every cell keeps its text, its ink and its fill. |
 | `pane_frame.rs` | `LinkRuns` | The backend wrapper the screen draws through. It sends each run of neighbouring same-target link cells in one draw as one open, the bare characters and one close, so a link's bytes grow with its length once per row. |
 | `panel.rs` | `raise` | Paints a docked panel's rows, blank rows included, on the raised surface under its rule and returns the rectangle and the look those rows draw with. |
 | `header.rs` | `draw_top_bar` | Draws the header line on the page: the brand in bold, each count above zero in its state's ink, and the read age or a flag at its right end. No cell of it holds a fill. |
@@ -124,9 +121,9 @@ src/components/
 | `highlight.rs` | `token_style`, `code_spans` | `token_style` is the one place a kind of code meets its role, and a rendered reply's block runs reach it through `md_spans`. `code_spans` tokenizes one standalone line by its tag. No screen calls it: the gallery and this file's tests draw with it. |
 | `health_page.rs` | `row_line`, `draw_health` | The health page's rows in their roles and its draw: a bot's heading in the panel's bold, a listener that is down in the failure role, the calm line in the hint role, and a window of rows under the kept title. |
 | `status_mark.rs` | `marker`, `state_color` | The one place a `RunState` becomes a character and the one place it becomes a style, so a state reads the same in every list. |
-| `pane_title.rs` | `stale_title`, `filtered_title`, `chat_title` | The titles a pane carries on its rule, with the tab filter, the age of the last good read and the chat conversation's own state. |
-| `empty_state.rs` | `ACTIVITY_EMPTY_TITLE`, `ACTIVITY_EMPTY_SENTENCE`, `INBOX_EMPTY_TITLE`, `INBOX_EMPTY_SENTENCE`, `ROUTINES_EMPTY_TITLE`, `ROUTINES_EMPTY_SENTENCE`, `ERROR_NOTE`, `NO_ROW_SELECTED` | The fixed words a pane or the detail column draws when it holds nothing, so one state reads the same in every pane. |
-| `first_run.rs` | `first_run_body` | The page the three list panes draw while the repository holds no bot, naming the setup command and the one gap the reader can close. |
+| `pane_title.rs` | `chat_title` | The chat's caption: the conversation's bot, its title, its message count, a working word while a send is out and the age of a stale read. |
+| `empty_state.rs` | `note_line`, `chat_empty_lines`, `CHAT_ERROR_NOTE`, `CHAT_NO_BOTS`, `CHAT_NO_BOT`, `CHAT_EMPTY_NOTE` | The fixed words the page draws when it holds nothing, so one state reads the same wherever it shows. |
+| `first_run.rs` | `first_run_body` | The page drawn while the repository holds no bot, naming the setup command and the one gap the reader can close. |
 | `footer_keys.rs` | `labels`, `bar_line`, `draw` | The labels the status bar draws, in table order and by priority, so a narrow bar keeps the keys that matter and drops whole labels only, and the bar end's words at its right. |
 
 ---
@@ -146,7 +143,7 @@ src/components/
 | Text | Every runtime string passes `text::printable` before it reaches a cell, so a control character cannot move the cursor. |
 | Clipping | `text::clip` cuts a plain string and `clip_spans` cuts styled spans. Both walk display cells, so a wide character is never split across two cells and later spans are dropped rather than drawn past the width. |
 | Glyphs | A part names a sheet glyph and never a stand-in. The ASCII pass in `screens::draw` replaces a non-ASCII cell at the end of an ASCII frame, so one pass covers every band. |
-| Links | `pane_frame` writes the only OSC 8 pair in the folder, and only for an `http` or `https` run in a chat reply, a detail page, the detail column or the dock. The pair needs `TERM_PROGRAM` to be `Orca`, `iTerm.app`, `WezTerm` or `ghostty`, and the frame to be neither mono nor `--ascii`. Any other scheme and any other terminal leave the label as plain text. |
+| Links | `pane_frame` writes the only OSC 8 pair in the folder, and only for an `http` or `https` run in a chat reply or the page. The pair needs `TERM_PROGRAM` to be `Orca`, `iTerm.app`, `WezTerm` or `ghostty`, and the frame to be neither mono nor `--ascii`. Any other scheme and any other terminal leave the label as plain text. |
 
 ---
 

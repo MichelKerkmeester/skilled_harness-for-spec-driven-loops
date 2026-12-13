@@ -195,6 +195,19 @@ pub fn read_label(state: &State) -> String {
     }
 }
 
+/// The checkout's branch as the header draws it: the branch icon and a blank before the name under
+/// the Nerd Font, the name alone otherwise, nothing where no branch was read.
+pub fn branch_text(state: &State, look: &Look) -> String {
+    let Some(branch) = state.branch.as_deref() else {
+        return String::new();
+    };
+    let icon = look.glyph(|glyphs| glyphs.branch);
+    match icon.is_empty() {
+        true => printable(branch),
+        false => format!("{icon} {}", printable(branch)),
+    }
+}
+
 /// The columns kept blank at the line's right edge.
 const EDGE: u16 = 1;
 
@@ -280,6 +293,28 @@ pub fn top_bar(state: &State, width: u16, look: &Look) -> TopBar {
         column = at;
     }
     let (text, role) = right_text(state);
+    // The checkout's branch stands before the right-hand text, behind its icon under the Nerd
+    // Font, and gives way first when the line cannot hold both.
+    let branch = branch_text(state, look);
+    let joint = match text.is_empty() {
+        true => String::new(),
+        false => separator.clone(),
+    };
+    let whole = text_width(&branch) + text_width(&joint) + text_width(&text);
+    let start = width.saturating_sub(EDGE + whole);
+    if !branch.is_empty() && start > at {
+        push_run(&mut spans, &mut at, start, branch, faint);
+        if !text.is_empty() {
+            let here = at;
+            push_run(&mut spans, &mut at, here, joint, faint);
+            let here = at;
+            push_run(&mut spans, &mut at, here, text, role.style(look));
+        }
+        return TopBar {
+            spans,
+            overflow: None,
+        };
+    }
     let right = width.saturating_sub(EDGE + text_width(&text));
     if text.is_empty() || right <= at {
         return TopBar {
@@ -535,5 +570,27 @@ mod tests {
 
         state.chat.last_ok_at = Some(now - 12_000);
         assert_eq!(read_label(&state), "read 12s ago");
+    }
+
+    /// The checkout's branch stands at the right edge in front of the read age, its icon in front
+    /// only under the Nerd Font, and a line too narrow for it keeps the counts and drops it.
+    #[test]
+    fn the_branch_stands_at_the_right_edge_with_its_icon_under_the_nerd_font() {
+        let mut state = counted();
+        state.branch = Some("main".to_string());
+        let (row, _) = bar(&state, 100);
+        assert!(
+            row.trim_end().ends_with("main \u{b7} read 12s ago"),
+            "{row:?}"
+        );
+        assert!(!row.contains('\u{e0a0}'), "{row:?}");
+
+        assert_eq!(branch_text(&state, &plain_look()), "main");
+        let nerd = plain_look().with_nerd_font(true);
+        assert_eq!(branch_text(&state, &nerd), "\u{e0a0} main");
+
+        let (narrow, _) = bar(&state, 24);
+        assert!(!narrow.contains("main"), "{narrow:?}");
+        assert!(narrow.contains("? 2"), "{narrow:?}");
     }
 }

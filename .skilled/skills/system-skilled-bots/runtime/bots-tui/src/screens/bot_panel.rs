@@ -19,7 +19,7 @@ use crate::components::clip_spans;
 use crate::components::group_heading::{self, Fold};
 use crate::components::sidebar;
 use crate::model::StatusRow;
-use crate::state::{bots_by_attention, group_of, shown_bot, Group, State, Zone};
+use crate::state::{bots_by_attention, group_of, panel_bots, shown_bot, Group, State, Zone};
 use crate::style::look::{Look, Surface};
 
 // ───────────────────────────────────────────────────────────────────
@@ -48,6 +48,8 @@ pub enum Entry {
     Above(usize),
     /// How many bots stand below the window, on its last row.
     Below(usize),
+    /// The line a filter draws when no bot passes it.
+    Note(&'static str),
 }
 
 /// What a click on one row of the panel reaches.
@@ -65,10 +67,11 @@ pub enum Hit {
 // 3. CORE LOGIC
 // ───────────────────────────────────────────────────────────────────
 
-/// The bots of each group in attention order, the empty groups left out.
+/// The bots of each group in attention order, the empty groups left out, keeping only the bots
+/// the panel's filter passes while one is on.
 pub fn groups(state: &State) -> Vec<(Group, Vec<&StatusRow>)> {
     let mut out: Vec<(Group, Vec<&StatusRow>)> = Vec::new();
-    for row in bots_by_attention(state) {
+    for row in panel_bots(state) {
         let group = group_of(state, row);
         match out.iter_mut().find(|(known, _)| *known == group) {
             Some((_, rows)) => rows.push(row),
@@ -80,9 +83,10 @@ pub fn groups(state: &State) -> Vec<(Group, Vec<&StatusRow>)> {
 }
 
 /// Whether a group's rows draw: a group that asks for a look always, and a quiet one while the
-/// operator opened it or the shown bot stands in it, so the shown bot is never hidden.
+/// operator opened it, a filter is on, or the shown bot stands in it, so the shown bot is never
+/// hidden and a filtered list is one list.
 fn open(state: &State, group: Group, rows: &[&StatusRow]) -> bool {
-    if !group.quiet() || state.panel_open.contains(&group) {
+    if !group.quiet() || state.panel_open.contains(&group) || state.panel_filter.is_some() {
         return true;
     }
     let shown = shown_bot(state);
@@ -92,6 +96,11 @@ fn open(state: &State, group: Group, rows: &[&StatusRow]) -> bool {
 /// Every row of the whole panel, before any window is cut from it.
 fn all_entries(state: &State) -> Vec<Entry> {
     let mut entries = Vec::new();
+    if let Some(filter) = state.panel_filter {
+        if panel_bots(state).is_empty() {
+            return vec![Entry::Note(filter.empty_line())];
+        }
+    }
     for (at, (group, rows)) in groups(state).into_iter().enumerate() {
         if at > 0 {
             entries.push(Entry::Blank);
@@ -238,10 +247,23 @@ pub fn strip_lines(state: &State, look: &Look, width: usize, hint: bool) -> Vec<
     ]
 }
 
-/// The panel's title: how many bots it lists, marked stale while the board read failed, because
-/// its groups may then be out of date.
+/// The panel's title: how many bots it lists, the filter and how many bots it hides while one is
+/// on, marked stale while the board read failed, because its groups may then be out of date.
 pub fn title(state: &State, look: &Look) -> Line<'static> {
     let mut line = sidebar::title(state, look);
+    if let Some(filter) = state.panel_filter {
+        let separator = look.glyph(|glyphs| glyphs.separator);
+        let hidden = bots_by_attention(state).len() - panel_bots(state).len();
+        let meta = look.role(|roles| roles.row_meta);
+        line.spans
+            .push(Span::styled(format!(" {separator} "), meta));
+        line.spans.push(Span::styled(
+            filter.word(),
+            look.role(|roles| roles.footer_key),
+        ));
+        line.spans
+            .push(Span::styled(format!(" {separator} {hidden} hidden"), meta));
+    }
     if state.board.error.is_some() {
         let separator = look.glyph(|glyphs| glyphs.separator);
         line.spans.push(Span::styled(
@@ -290,10 +312,22 @@ pub fn lines(state: &State, look: &Look, width: usize, rows: usize) -> Vec<Line<
                     let marked = shown == Some(id.as_str());
                     let row_look = if marked && focused { &banded } else { look };
                     let group = group_of(state, row);
-                    sidebar::panel_news_line(state, row_look, row, group, width)
+                    // An answered filter is the answered list, so each bot's second line says
+                    // what was answered rather than what it asks now.
+                    match state.panel_filter.filter(|filter| filter.answered()) {
+                        Some(filter) => {
+                            sidebar::panel_answered_line(state, row_look, row, filter, width)
+                        }
+                        None => sidebar::panel_news_line(state, row_look, row, group, width),
+                    }
                 }
                 None => Line::default(),
             },
+            Entry::Note(note) => clip_spans(
+                vec![Span::styled(format!(" {note}"), meta)],
+                width,
+                ellipsis,
+            ),
             Entry::Blank => Line::default(),
             Entry::Above(count) => clip_spans(
                 vec![Span::styled(

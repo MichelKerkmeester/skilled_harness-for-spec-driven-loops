@@ -349,7 +349,7 @@ fn every_row_has_a_label() {
             "shell row {key:?} sits in {context:?}"
         );
     }
-    assert_eq!(SHELL_ROWS.len(), 44);
+    assert_eq!(SHELL_ROWS.len(), 46);
 }
 
 /// No tab is left to switch, so Alt plus a digit and the brackets bind nothing in the panel or
@@ -408,8 +408,9 @@ fn tab_toggles_focus_from_every_zone() {
         .all(|row| row.action == Action::ToggleFocus));
 }
 
-/// Esc undoes the nearest thing, never quitting: an armed card disarms, a card at rest closes, a
-/// page at rest gives the keys to the panel, and the panel at rest binds no Esc at all.
+/// Esc undoes the nearest thing, never quitting: an armed card disarms, a card at rest closes, an
+/// expanded page collapses, a panel filter comes off, a page at rest gives the keys to the panel,
+/// and the panel at rest binds no Esc at all.
 #[test]
 fn esc_ladder() {
     let armed = Cond {
@@ -444,6 +445,26 @@ fn esc_ladder() {
     assert_eq!(
         resolve(&page, &Key::Esc, &expanded),
         Some(Action::CollapsePage)
+    );
+    // A panel filter is the next rung down: an expanded page collapses first, then the filter
+    // comes off, and only then do the keys move, on the page and in the panel alike.
+    let filtered = Cond {
+        filtered: true,
+        ..Cond::default()
+    };
+    assert_eq!(
+        resolve(&page, &Key::Esc, &filtered),
+        Some(Action::ClearFilter)
+    );
+    let both = Cond {
+        expanded: true,
+        filtered: true,
+        ..Cond::default()
+    };
+    assert_eq!(resolve(&page, &Key::Esc, &both), Some(Action::CollapsePage));
+    assert_eq!(
+        resolve(&[Context::Panel, Context::Main], &Key::Esc, &filtered),
+        Some(Action::ClearFilter)
     );
     assert_eq!(
         resolve(
@@ -568,9 +589,10 @@ fn palette_up_and_down_move_the_selection() {
     // The shown bot names the bot its six verbs act on, so the menu holds more than two entries.
     state.chat_view.bot = Some(crate::ids::BotId("digest".to_string()));
     crate::update::update(&mut state, crate::state::Msg::Key(Key::Ctrl('p')));
-    // The six verbs, the print and health commands and the fifteen keys of the page.
+    // The six verbs, the print, health and settings commands, the three panel filters, the ask
+    // and the seventeen keys of the page.
     let count = crate::state::palette_listed(&state).len();
-    assert_eq!(count, 23);
+    assert_eq!(count, 30);
 
     crate::update::update(&mut state, crate::state::Msg::Key(Key::Down));
     let palette = state.palette.as_ref().expect("the palette is open");
