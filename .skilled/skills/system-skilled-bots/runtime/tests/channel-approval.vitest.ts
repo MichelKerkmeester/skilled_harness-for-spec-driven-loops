@@ -1090,6 +1090,18 @@ describe('prompt escalation', () => {
     expect(answered).toMatchObject({ kind: 'reply', text: REPLIES.M07({ choice: '2', itemId: i.id, actor: 'ada' }) });
   });
 
+  it('escalation: a target whose prompt asks for a press is queued with its text form as the fallback', async () => {
+    const made = world();
+    const i = item(made, ['merge', 'open a PR']);
+    const start = new Date();
+    const pressed: EscalationTarget = { ...target('telegram', '81234567'), text: 'Which channel?\n\nPress a button to answer.', fallback: 'Which channel?\n\nReply with a number:\n1  merge\n2  open a PR' };
+    escalating(made, i, { channel: 'signal', conversation: '99887766' }, [pressed], start);
+    const transports = { signal: fakeTransport({ name: 'signal' }), telegram: fakeTransport() };
+    await drainQueue({ stateRoot: made.stateRoot, identity: IDENTITY, transports, hooks: cliHooks(made), now: start });
+    await drainQueue({ stateRoot: made.stateRoot, identity: IDENTITY, transports, hooks: cliHooks(made), now: minutesAfter(start, 11) });
+    expect(readQueueEntry(made.stateRoot, IDENTITY, noticeKey(i.runId, 'telegram'))).toMatchObject({ ok: true, value: { rich: { kind: 'buttons', fallback: pressed.fallback }, state: 'delivered' } });
+  });
+
   it('escalation reaches one target per step in the order the bot names them, and a notify-only target gets a notice it never holds', () => {
     const made = world();
     const i = item(made, ['merge', 'open a PR']);

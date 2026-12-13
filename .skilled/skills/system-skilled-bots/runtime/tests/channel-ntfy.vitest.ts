@@ -452,7 +452,19 @@ describe('the probe refuses a server anonymous callers can read', () => {
     const sent = await transportFor(world).send(textIntent('Skilled bot ask: completed'));
 
     expect(sent).toMatchObject({ ok: false, error: { kind: 'rejected', sentBeforeError: false } });
+    expect(sent.ok ? null : sent.error.formRefused).toBeUndefined();
     expect(elsewhere.requests).toEqual([]);
+  }, 120_000);
+
+  it('names only a 400 a refusal of the form, so only that one may send the fallback', async () => {
+    for (const [status, formRefused] of [[400, true], [403, undefined]] as const) {
+      const world = botWorld();
+      const server = await fakeNtfy({ publishStatus: status });
+      storeNtfySecrets(world, server.url);
+      const sent = await transportFor(world).send(textIntent('Skilled bot ask: completed'));
+      expect(sent.ok, String(status)).toBe(false);
+      if (!sent.ok) expect(sent.error.formRefused, String(status)).toBe(formRefused);
+    }
   }, 120_000);
 });
 

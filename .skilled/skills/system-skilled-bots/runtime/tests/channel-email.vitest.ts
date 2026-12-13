@@ -14,6 +14,7 @@ import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { removePromptEntry, writePromptEntry } from '../lib/channel-approval.js';
+import { attachmentsFolder, fileRung, markdownRung, promptFallbackRung, promptRung } from '../lib/channel-format.js';
 import {
   BUTTONS_PROMPT_LINE,
   createEmailTransport,
@@ -29,7 +30,7 @@ import {
   readEmailTokens,
 } from '../lib/channel-email.js';
 import { MAX_PAIR_ATTEMPTS, pairChat, readLinks, rosterAdd, startLink } from '../lib/channel-link.js';
-import { drainQueue, enqueueChannel, listQueueEntries, noticeKey } from '../lib/channel-queue.js';
+import { drainQueue, enqueueChannel, listQueueEntries, noticeKey, readQueueEntry, resendDeadLetter, resendKey } from '../lib/channel-queue.js';
 import { readListenerHealthRecord, REPLIES, verbRefusedReply } from '../lib/channel.js';
 import { choiceBlock } from '../lib/delivery.js';
 import { needsYouExpiry, readNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
@@ -42,6 +43,7 @@ import { cleanupTemp } from './support.js';
 
 import type { EmailClientFactory, EmailFetched, EmailOutbound, EmailTransport } from '../lib/channel-email.js';
 import type { ChannelInbound, SendCursor } from '../lib/channel.js';
+import type { DrainHooks } from '../lib/channel-queue.js';
 import type { NeedsYouItem } from '../lib/needs-you.js';
 import type { BotWorld } from './runner-support.js';
 
@@ -438,6 +440,60 @@ describe('the email notice', () => {
     expect(writePromptEntry({ stateRoot: made.stateRoot, identity: IDENTITY, itemId: asked.id, channel: 'email', conversation: OPS }).ok).toBe(true);
     expect(transport.takeMail({ uid: 1, raw: fixture('genuine', { token: firstToken, inReplyTo: last.messageId }) }, 7).pushed).toBe(true);
     expect(answerOf(made, asked.id)).toBe('open a PR');
+  }, 120_000);
+  it('ladder: a prompt always takes the buttons rung, a refused mail never falls to a second form, and a file goes and is resent as its link', async () => {
+    const made = world();
+    const mail = fakeMail();
+    // Email draws its choices as numbered lines with no count or label cap, shows no Markdown and uploads no file.
+    expect(promptRung('email', Array.from({ length: 40 }, (_, at) => `choice ${at} ${'x'.repeat(120)}`))).toBe('buttons');
+    expect(promptFallbackRung('email')).toBe('numbered');
+    expect(markdownRung('email')).toBe('plain');
+    expect(fileRung('email', 1)).toBe('link');
+
+    const asked = item(made, ['merge', 'open a PR']);
+    const hooks: DrainHooks = {
+      beforeSend: (entry) => {
+        const written = writePromptEntry({ stateRoot: made.stateRoot, identity: IDENTITY, itemId: entry.itemId as string, channel: entry.channel, conversation: entry.conversationId });
+        return written.ok ? { ok: true, value: { choices: written.value.choices } } : written;
+      },
+    };
+    const drain = () => drainQueue({ stateRoot: made.stateRoot, identity: IDENTITY, transports: { email: transportFor(made, mail) }, hooks });
+    const key = noticeKey(asked.runId, 'email');
+    const fallback = 'Which channel?\n\nReply with a number:\n1  merge\n2  open a PR';
+    expect(enqueueChannel({ stateRoot: made.stateRoot, identity: IDENTITY, key, channel: 'email', conversationId: OPS, text: `Which channel?\n\n${BUTTONS_PROMPT_LINE}`, itemId: asked.id, runId: asked.runId, rich: { kind: 'buttons', fallback } }).ok).toBe(true);
+
+    // A mail server's refusal proves nothing about the form, so the prompt ends failed and no plain mail without a reference follows.
+    mail.failures.push(Object.assign(new Error('mailbox unavailable'), { responseCode: 550 }));
+    await drain();
+    expect(mail.failures).toEqual([]);
+    expect(mail.sent).toEqual([]);
+    const refused = readQueueEntry(made.stateRoot, IDENTITY, key);
+    expect(refused.ok && [refused.value.state, refused.value.parts[0].form]).toEqual(['failed', 'buttons']);
+
+    // The resend goes out on the buttons rung again, so the mail carries a fresh reference a reply can answer by.
+    expect(resendDeadLetter({ stateRoot: made.stateRoot, identity: IDENTITY, key }).ok).toBe(true);
+    await drain();
+    expect(mail.sent).toHaveLength(1);
+    expect(mail.sent[0].subject).toMatch(/\[bots-[0-9a-f]{32}\]$/);
+    expect(mail.sent[0].text).toContain('Reply to this email with the number of your choice alone on the first line:');
+    const resent = readQueueEntry(made.stateRoot, IDENTITY, resendKey(key));
+    expect(resent.ok && [resent.value.state, resent.value.parts[0].form]).toEqual(['delivered', 'buttons']);
+
+    // A file part goes out as its link, and a resend of it sends that link text again, never the caption alone.
+    const folder = attachmentsFolder(made.stateRoot, IDENTITY);
+    mkdirSync(folder, { recursive: true });
+    const path = join(folder, 'report.txt');
+    writeFileSync(path, 'report');
+    const link = `Report: ${path}`;
+    expect(enqueueChannel({ stateRoot: made.stateRoot, identity: IDENTITY, key: 'send-email-file', channel: 'email', conversationId: OPS, text: 'Report', rich: { kind: 'file', fallback: link, path } }).ok).toBe(true);
+    mail.sent.length = 0;
+    mail.failures.push(Object.assign(new Error('mailbox unavailable'), { responseCode: 550 }));
+    await drain();
+    const failedFile = readQueueEntry(made.stateRoot, IDENTITY, 'send-email-file');
+    expect(failedFile.ok && [failedFile.value.state, failedFile.value.parts[0].form]).toEqual(['failed', 'link']);
+    expect(resendDeadLetter({ stateRoot: made.stateRoot, identity: IDENTITY, key: 'send-email-file' }).ok).toBe(true);
+    await drain();
+    expect(mail.sent.map((message) => message.text)).toEqual([link]);
   }, 120_000);
 });
 

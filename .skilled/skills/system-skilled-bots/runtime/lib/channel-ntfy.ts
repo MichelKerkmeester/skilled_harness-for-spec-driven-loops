@@ -648,7 +648,10 @@ export function createNtfyTransport(options: NtfyTransportOptions): NtfyTranspor
       if (Number.isFinite(seconds) && seconds >= 0) error.retryAfterMs = seconds * 1000;
       return error;
     }
-    return sendError('rejected', `ntfy publish rejected with HTTP ${result.status} at ${server}`, false, false);
+    const refusal = sendError('rejected', `ntfy publish rejected with HTTP ${result.status} at ${server}`, false, false);
+    // A 400 refuses the notice as sent, its action buttons included, and publishes nothing, so only that one lets the part fall to its fallback.
+    if (result.status === 400) refusal.formRefused = true;
+    return refusal;
   };
 
   /**

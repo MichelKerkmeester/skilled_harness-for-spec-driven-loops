@@ -42,7 +42,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 004-inline-answer |
-| **Completed** | 2026-12-12, AC-001 deferred to 005 (D012) |
+| **Completed** | 2026-12-12; AC-001 closed 2026-12-13 once 005 moved the 46 tests onto the card (D012) |
 | **Level** | 2 |
 | **Base** | `5bd376a5991` on `worktrees/688-bots-redesign-004-answer`, built beside 002 |
 <!-- /ANCHOR:metadata -->

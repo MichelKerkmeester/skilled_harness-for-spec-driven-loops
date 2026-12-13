@@ -44,6 +44,8 @@ const METHOD_SCOPES: Readonly<Record<string, readonly string[]>> = {
   'apps.connections.open': [],
   'chat.postMessage': ['chat:write'],
   'chat.update': ['chat:write'],
+  'files.getUploadURLExternal': ['files:write'],
+  'files.completeUploadExternal': ['files:write'],
 };
 
 /** One method of the transport's own call sites, so a new one fails the manifest check until its scope is granted. */
@@ -343,6 +345,7 @@ describe('CS-04 the shipped Slack manifest and step sheets', () => {
     const scopes = botScopes();
     expect(scopes).toContain('chat:write');
     expect(scopes).toContain('im:history');
+    expect(scopes).toContain('files:write');
   });
 
   it('grants a bot scope for every Slack method the transport calls', () => {

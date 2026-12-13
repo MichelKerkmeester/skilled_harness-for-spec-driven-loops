@@ -14,12 +14,13 @@
 // operator's own answers and no provider is ever called.
 
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { Readable } from 'node:stream';
 
 import { checkDeclared, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, CHANNEL_NAMES, writeChannelConfig } from '../lib/channel.js';
 import { createDiscordTransport } from '../lib/channel-discord.js';
+import { attachmentsFolder } from '../lib/channel-format.js';
 import { createIMessageTransport } from '../lib/channel-imessage.js';
 import { createEmailTransport } from '../lib/channel-email.js';
 import { createNtfyTransport } from '../lib/channel-ntfy.js';
@@ -289,8 +290,8 @@ export interface ConformanceCase {
 export function capabilityMatrix(): Readonly<Record<ChannelName, Readonly<Record<ConformanceOperation, boolean>>>> {
   return Object.freeze({
     terminal: Object.freeze({ sendText: true, buttons: false, edit: false, react: false, file: false }),
-    telegram: Object.freeze({ sendText: true, buttons: true, edit: true, react: false, file: false }),
-    slack: Object.freeze({ sendText: true, buttons: true, edit: true, react: false, file: false }),
+    telegram: Object.freeze({ sendText: true, buttons: true, edit: true, react: false, file: true }),
+    slack: Object.freeze({ sendText: true, buttons: true, edit: true, react: false, file: true }),
     signal: Object.freeze({ sendText: true, buttons: false, edit: false, react: false, file: false }),
     whatsapp: Object.freeze({ sendText: true, buttons: false, edit: false, react: false, file: false }),
     ntfy: Object.freeze({ sendText: true, buttons: true, edit: false, react: false, file: false }),
@@ -523,6 +524,12 @@ export function fakePlatform(channel: ChannelName): FakePlatform {
         observe('edit', String(payload.chat_id));
         return json(200, { ok: true, result: { message_id: Number(payload.message_id), text: payload.text } });
       }
+      // A document goes up as a form, so its chat is read from the form rather than a JSON body.
+      if (path.endsWith('/sendDocument') && init?.body instanceof FormData) {
+        observe('file', String(init.body.get('chat_id')));
+        sent += 1;
+        return json(200, { ok: true, result: { message_id: 1000 + sent } });
+      }
       if (path.endsWith('/getUpdates')) return json(200, { ok: true, result: telegramUpdates.shift() ?? [] });
       if (path.endsWith('/answerCallbackQuery')) return json(200, { ok: true, result: true });
       return json(404, { ok: false, error_code: 404, description: 'Not Found' });
@@ -536,6 +543,13 @@ export function fakePlatform(channel: ChannelName): FakePlatform {
       if (path.endsWith('/chat.update')) {
         observe('edit', String(payload.channel));
         return json(200, { ok: true, channel: payload.channel, ts: payload.ts, text: payload.text });
+      }
+      // A file goes up in three calls, and only the share puts it in a chat, so only the share is an observation.
+      if (path.endsWith('/files.getUploadURLExternal')) return json(200, { ok: true, upload_url: `${UNREACHABLE_BASE}/upload/F0CONFORM1`, file_id: 'F0CONFORM1' });
+      if (path.startsWith('/upload/')) return new Response('OK - 4', { status: 200 });
+      if (path.endsWith('/files.completeUploadExternal')) {
+        observe('file', String(payload.channel_id));
+        return json(200, { ok: true, files: [{ id: 'F0CONFORM1', title: 'conformance.txt' }] });
       }
       return json(200, { ok: false, error: 'unknown_method' });
     }
@@ -687,6 +701,7 @@ export function telegramConformanceTransport(world: ConformanceWorld, platform: 
     env: world.env,
     resolveEnv: world.env,
     fetch: platform.fetch,
+    upload: platform.fetch,
     apiBase: UNREACHABLE_BASE,
     sleep: async () => {},
     log: () => {},
@@ -720,6 +735,7 @@ export function conformanceTransport(world: ConformanceWorld, channel: ChannelNa
         ...shared,
         secretName: 'slack',
         fetch: platform.fetch,
+        upload: platform.fetch,
         socket: () => {
           throw new Error('the conformance suite opens no socket');
         },
@@ -817,6 +833,15 @@ export const CONFORMANCE_EDIT_TARGET: Readonly<Record<ChannelName, string>> = Ob
   sms: 'SMconformance000000000000000000001',
   email: '<conformance-1@example.net>',
 });
+
+/** Write the file a file case uploads, inside the world's state root where a send may read it. */
+export function conformanceFile(world: ConformanceWorld): string {
+  const folder = attachmentsFolder(world.stateRoot, world.identity);
+  mkdirSync(folder, { recursive: true });
+  const path = join(folder, 'conformance.txt');
+  writeFileSync(path, 'Conformance file.\n');
+  return path;
+}
 
 /** The intent one case sends, so every case sends the intent its operation names to the conversation its channel owns. */
 export function conformanceIntent(conformance: ConformanceCase): ChannelOutboundIntent {

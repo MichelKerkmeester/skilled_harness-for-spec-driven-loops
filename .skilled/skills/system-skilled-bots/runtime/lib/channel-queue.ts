@@ -14,15 +14,19 @@
 // stays a dead letter until the operator dismisses it or resends it under a
 // new key. A long message is a list of parts, each recorded
 // as it lands, so a send that stops part way resumes at the first part that did
-// not land and posts no part twice. This module is the only writer of the queue
+// not land and posts no part twice. A rich part carries the fallback text its
+// ladder ends on, the drain sends the best rung the channel shows, a rung the
+// platform refuses outright goes out once more as the fallback, and each part
+// records the form it went out in. This module is the only writer of the queue
 // folder.
 
 import { createHash, randomBytes } from 'node:crypto';
-import { linkSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { linkSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { CHANNEL_OFFLINE } from './channel-errors.js';
-import { BUTTON_COUNT_MAX, BUTTON_LABEL_MAX, CAPABILITY_MATRIX, CHANNEL_NAMES, drawnButtonLabels, pruneSeenRecords } from './channel.js';
+import { BUTTON_LABEL_MAX, CHANNEL_DESCRIPTORS, CHANNEL_NAMES, pruneSeenRecords } from './channel.js';
+import { fileRung, markdownRung, PART_FORMS, promptFallbackRung, promptRung, RICH_KINDS, sendableFile, textCodeLine, UPLOAD_MAY_HAVE_LANDED_LINE } from './channel-format.js';
 import { pruneConversationsReport } from './conversation.js';
 import { needsYouState, readNeedsYouItem } from './needs-you.js';
 import { readRepoConfig } from './repo-config.js';
@@ -30,6 +34,7 @@ import { readRunRecord, writeRunRecord } from './run-record.js';
 import { channelFolder, ensureChannelState, isSafeSegment, STATE_DIR_MODE, STATE_FILE_MODE, trimAgentLogs, writeGenerationStamp, writeStateFile } from './state-root.js';
 
 import type { ChannelAdapter, ChannelIntentKind, ChannelName, ChannelOutboundIntent, ChannelResult, ChannelSendError, ChannelSendResult, SendCursor } from './channel.js';
+import type { PartForm, RichKind } from './channel-format.js';
 
 // ───────────────────────────────────────────────────────────────────
 // 1. TYPES AND CONSTANTS
@@ -77,6 +82,8 @@ export interface QueuePart {
   state: PartState;
   /** The platform ids this part produced, written as it lands. One id, except for an entry read from the older schema, whose one part holds them all. */
   platformMessageIds: string[];
+  /** The form this part went out in once it landed, or the form a send planned for it before then. Absent reads as plain. */
+  form?: PartForm;
   /**
    * Where the send that posted this part aimed it: the chat and the thread, or
    * null for the chat itself. Written when the part goes sending, so a later
@@ -85,6 +92,18 @@ export interface QueuePart {
    * was kept, which a lookup then cannot settle.
    */
   postedIn?: PartTarget;
+}
+
+/**
+ * What a rich part carries beside its text: its kind, the fallback text the
+ * bottom rung of its ladder sends, and on a file part the file to upload.
+ */
+export interface QueueRich {
+  kind: RichKind;
+  /** The text the part goes out as when the channel cannot show the rich form, never empty. */
+  fallback: string;
+  /** Set on a file part: the resolved path of the file, checked against the allowed roots when it was queued. */
+  path?: string;
 }
 
 /** The chat and the thread inside it one part was posted to. */
@@ -117,6 +136,8 @@ export interface QueueEntry {
   editSuffix: string | null;
   /** Set on an edit entry: the form the prompt went out in, buttons or text. Null on every other entry. */
   editForm: PromptForm | null;
+  /** Set on a rich part: its kind and its fallback. Absent or null on a plain message. */
+  rich?: QueueRich | null;
   /** The parts of the message, in posting order, never empty. */
   parts: QueuePart[];
   /** Every platform id the parts produced, in order: a view derived from the parts, kept for the readers that look an id up. */
@@ -156,10 +177,7 @@ export type PromptForm = 'buttons' | 'text';
  * with more choices than the channel draws buttons for goes out as text too.
  */
 export function promptForm(channel: ChannelName, choices: readonly string[]): PromptForm {
-  if (CAPABILITY_MATRIX[channel].buttons !== true) return 'text';
-  if (choices.length > (BUTTON_COUNT_MAX[channel] ?? Infinity)) return 'text';
-  const cap = BUTTON_LABEL_MAX[channel] ?? Infinity;
-  return drawnButtonLabels(choices).every((label) => [...label].length <= cap) ? 'buttons' : 'text';
+  return promptRung(channel, choices) === 'buttons' ? 'buttons' : 'text';
 }
 
 /** The queue folder of one identity. Creates nothing. */
@@ -219,8 +237,11 @@ export function promptEditKey(channel: ChannelName, conversationId: string, item
   return `edit-${digest.slice(0, 32)}`;
 }
 
-/** The channels whose chats hold threads a reply can be posted into. */
-const THREADED_CHANNELS: readonly string[] = ['slack', 'telegram'];
+/** The channels whose chats hold threads a reply can be posted into: every channel whose descriptor declares a thread or a forum topic. */
+const THREADED_CHANNELS: readonly string[] = CHANNEL_NAMES.filter((name) => {
+  const model = CHANNEL_DESCRIPTORS[name].threadModel;
+  return model === 'native-thread' || model === 'forum-topic';
+});
 
 /** The character a delivery target puts between a chat id and the thread inside that chat. */
 export const THREAD_SEPARATOR = '#';
@@ -305,11 +326,26 @@ function readParts(value: unknown): QueuePart[] | null {
     if (typeof fields.text !== 'string') return null;
     if (typeof fields.state !== 'string' || !(PART_STATES as readonly string[]).includes(fields.state)) return null;
     if (!isStringArray(fields.platformMessageIds)) return null;
+    if (fields.form !== undefined && (typeof fields.form !== 'string' || !(PART_FORMS as readonly string[]).includes(fields.form))) return null;
     const target = readTarget(fields.postedIn);
     if (target === false) return null;
-    parts.push({ text: fields.text, state: fields.state as PartState, platformMessageIds: [...fields.platformMessageIds], ...(target !== undefined ? { postedIn: target } : {}) });
+    const part: QueuePart = { text: fields.text, state: fields.state as PartState, platformMessageIds: [...fields.platformMessageIds], ...(target !== undefined ? { postedIn: target } : {}) };
+    if (fields.form !== undefined) part.form = fields.form as PartForm;
+    parts.push(part);
   }
   return parts;
+}
+
+/** Read the rich field of an entry: null when absent, the rich part when whole, or undefined when it is damaged. */
+function readRich(value: unknown): QueueRich | null | undefined {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== 'object' || Array.isArray(value)) return undefined;
+  const fields = value as Record<string, unknown>;
+  if (typeof fields.kind !== 'string' || !(RICH_KINDS as readonly string[]).includes(fields.kind)) return undefined;
+  if (typeof fields.fallback !== 'string' || fields.fallback.trim() === '') return undefined;
+  if (fields.path !== undefined && typeof fields.path !== 'string') return undefined;
+  if ((fields.kind === 'file') !== (typeof fields.path === 'string')) return undefined;
+  return { kind: fields.kind as RichKind, fallback: fields.fallback, ...(typeof fields.path === 'string' ? { path: fields.path } : {}) };
 }
 
 /**
@@ -393,6 +429,8 @@ export function readQueueEntry(stateRoot: string, identity: string, key: string)
   const error = file.error === undefined ? null : file.error;
   if (error !== null && !isSendError(error)) return invalidEntry(key);
 
+  const rich = readRich(file.rich);
+  if (rich === undefined) return invalidEntry(key);
   // The operator's marks are written only once set, so an entry without them keeps the shape it always had.
   const { dismissedAt, resentAs, failedPart, failedMessageId } = file;
   if (dismissedAt !== undefined && typeof dismissedAt !== 'string') return invalidEntry(key);
@@ -419,6 +457,7 @@ export function readQueueEntry(stateRoot: string, identity: string, key: string)
       editMessageId,
       editSuffix,
       editForm: editForm as PromptForm | null,
+      ...(rich !== null ? { rich } : {}),
       parts,
       platformMessageIds: partIds(parts),
       state: state as QueueState,
@@ -489,7 +528,36 @@ export interface EnqueueInput {
   editMessageId?: string | null;
   editSuffix?: string | null;
   editForm?: PromptForm | null;
+  /** Set on a rich part: its kind, its fallback text and, on a file part, the file. The fallback is mandatory, so the part can always go out. */
+  rich?: { kind: RichKind; fallback: string; path?: string } | null;
+  /** Roots beside the identity's attachments folder a file part may name. None of them opens the rest of the state root. */
+  fileRoots?: readonly string[];
   now?: Date;
+}
+
+/**
+ * Check one rich part before it is queued, and resolve its file.
+ *
+ * A rich part with no fallback text is refused, because its ladder would end
+ * on nothing. Buttons answer an item, so a buttons part names one. A file part
+ * names a regular file inside the attachments folder or a root the caller
+ * passed, never elsewhere in the state root, so the queue never holds a path
+ * a send must not read, such as a secret in the vault.
+ */
+function checkRich(input: EnqueueInput, rich: NonNullable<EnqueueInput['rich']>): ChannelResult<QueueRich> {
+  if (!(RICH_KINDS as readonly string[]).includes(rich.kind)) return { ok: false, reason: 'queue-rich-invalid', detail: String(rich.kind) };
+  if (typeof rich.fallback !== 'string' || rich.fallback.trim() === '') return { ok: false, reason: 'queue-fallback-missing', detail: rich.kind };
+  if (rich.kind === 'buttons' && (input.itemId === undefined || input.itemId === null)) {
+    return { ok: false, reason: 'queue-rich-invalid', detail: 'a buttons part answers an item' };
+  }
+  if (rich.kind !== 'file') {
+    if (rich.path !== undefined) return { ok: false, reason: 'queue-rich-invalid', detail: `a ${rich.kind} part names no file` };
+    return { ok: true, value: { kind: rich.kind, fallback: rich.fallback } };
+  }
+  if (typeof rich.path !== 'string') return { ok: false, reason: 'queue-rich-invalid', detail: 'a file part names its file' };
+  const file = sendableFile(rich.path, { stateRoot: input.stateRoot, identity: input.identity, extraRoots: input.fileRoots });
+  if (!file.ok) return { ok: false, reason: 'queue-file-refused', detail: file.detail === undefined ? file.reason : `${file.reason}: ${file.detail}` };
+  return { ok: true, value: { kind: 'file', fallback: rich.fallback, path: file.value.path } };
 }
 
 /** A key names its own file, so it carries a kind prefix and no path separator. */
@@ -505,6 +573,13 @@ const QUEUE_KEY = /^[a-z]+-[A-Za-z0-9._-]+$/;
 export function enqueueChannel(input: EnqueueInput): ChannelResult<{ created: boolean; entry: QueueEntry }> {
   if (!QUEUE_KEY.test(input.key) || !isSafeSegment(input.key)) {
     return { ok: false, reason: 'queue-key-invalid', detail: input.key };
+  }
+
+  let rich: QueueRich | null = null;
+  if (input.rich !== undefined && input.rich !== null) {
+    const checked = checkRich(input, input.rich);
+    if (!checked.ok) return checked;
+    rich = checked.value;
   }
 
   const stamp = (input.now ?? new Date()).toISOString();
@@ -525,6 +600,8 @@ export function enqueueChannel(input: EnqueueInput): ChannelResult<{ created: bo
     editMessageId: input.editMessageId ?? null,
     editSuffix: input.editSuffix ?? null,
     editForm: input.editForm ?? null,
+    // The rich field is written only on a rich part, so a plain entry keeps the shape it always had.
+    ...(rich !== null ? { rich } : {}),
     // One part holds the whole text until the transport's first send cuts it.
     parts: [{ text: input.text, state: 'queued', platformMessageIds: [] }],
     platformMessageIds: [],
@@ -931,14 +1008,156 @@ function passEntries(listed: readonly QueueEntry[], only: string | undefined): Q
  * reports no part on its own. One id per part when the counts agree, else the
  * first part holds every id, as an entry did before parts existed.
  */
-function receiptToParts(parts: readonly QueuePart[], ids: readonly string[]): void {
+function receiptToParts(parts: readonly QueuePart[], ids: readonly string[], form: PartForm): void {
   if (parts.length === 0) return;
+  for (const part of parts) part.form = form;
   if (parts.length === ids.length) {
     parts.forEach((part, at) => { part.platformMessageIds = [ids[at]]; });
     return;
   }
   parts[0].platformMessageIds = [...ids];
   for (const part of parts.slice(1)) part.platformMessageIds = [];
+}
+
+/** The rungs a platform can refuse, each with a lower rung to fall to. */
+const RICH_FORMS: readonly PartForm[] = ['buttons', 'markdown', 'upload'];
+
+/** What one send of an entry posts: the intent kind, the text, and the form its parts record. */
+interface SendPlan {
+  form: PartForm;
+  kind: ChannelIntentKind;
+  text: string;
+  markdown: boolean;
+  filePath: string | null;
+}
+
+/** The size of one file, or null when it cannot be read, so a file that went away falls to its link. */
+function fileSize(path: string): number | null {
+  try {
+    const stat = statSync(path);
+    return stat.isFile() ? stat.size : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Walk one entry's ladder: the best form its channel shows.
+ *
+ * A prompt written before rich parts existed holds the text of the form it was
+ * queued in, so it goes out as buttons or as that text and never falls further.
+ */
+function ladderForm(entry: QueueEntry, choices: readonly string[] | null): PartForm {
+  if (entry.editMessageId !== null) return 'plain';
+  const rich = entry.rich ?? null;
+  if (rich === null) {
+    if (entry.itemId === null || choices === null) return 'plain';
+    return promptRung(entry.channel, choices) === 'buttons' ? 'buttons' : 'numbered';
+  }
+  switch (rich.kind) {
+    case 'buttons':
+      return choices === null ? promptFallbackRung(entry.channel) : promptRung(entry.channel, choices);
+    case 'markdown':
+      return markdownRung(entry.channel);
+    case 'file':
+      return fileRung(entry.channel, rich.path === undefined ? null : fileSize(rich.path));
+  }
+}
+
+/** The rung a refused rich form falls to, or null when the entry carries no fallback. */
+function fallbackFormOf(entry: QueueEntry): PartForm | null {
+  const rich = entry.rich ?? null;
+  if (rich === null) return null;
+  switch (rich.kind) {
+    case 'buttons':
+      return promptFallbackRung(entry.channel);
+    case 'markdown':
+      return 'plain';
+    case 'file':
+      return 'link';
+  }
+}
+
+/** What one entry posts on one rung. Every rung below the rich one sends the entry's fallback text. */
+function planFor(entry: QueueEntry, form: PartForm): SendPlan {
+  const fallback = entry.rich?.fallback ?? entry.text;
+  const plain = { form, kind: 'text' as ChannelIntentKind, markdown: false, filePath: null };
+  switch (form) {
+    case 'buttons':
+      return { ...plain, kind: 'buttons', text: entry.text };
+    case 'numbered':
+    case 'link':
+      return { ...plain, text: fallback };
+    case 'code':
+      return { ...plain, text: entry.itemId === null ? fallback : `${fallback}\n\n${textCodeLine(entry.itemId)}` };
+    case 'markdown':
+      return { ...plain, text: entry.text, markdown: true };
+    case 'upload':
+      return { ...plain, kind: 'file', text: entry.text, filePath: entry.rich?.path ?? null };
+    case 'plain':
+      return { ...plain, kind: entry.editMessageId !== null ? 'edit' : 'text', text: entry.rich?.kind === 'markdown' ? entry.rich.fallback : entry.text };
+  }
+}
+
+/**
+ * The text and form one delivered prompt went out in, read from its last
+ * landed part, so a rewrite rebuilds the message the chat holds. Null for a
+ * prompt whose parts name no form, which was sent before forms were recorded.
+ */
+export function promptSent(entry: QueueEntry): { text: string; form: PromptForm } | null {
+  const last = [...entry.parts].reverse().find((part) => part.state === 'delivered');
+  if (last?.form === undefined) return null;
+  if (last.form === 'buttons') return { text: entry.text, form: 'buttons' };
+  return { text: planFor(entry, last.form).text, form: 'text' };
+}
+
+/** The key of the link that follows an upload which may have landed, one per entry. */
+export function uploadLinkKey(key: string): string {
+  return `uploadlink-${key}`;
+}
+
+/**
+ * Queue the link of a file part whose upload may have landed. It is a new
+ * message, never a second upload, so the at-most-once rule holds for the
+ * file, and its text says the file may already be in the chat. It threads
+ * where the upload would have, and its key makes a second call queue nothing.
+ */
+function queueUploadLink(stateRoot: string, identity: string, entry: QueueEntry, now: Date): void {
+  const fallback = entry.rich?.fallback;
+  if (fallback === undefined) return;
+  enqueueChannel({
+    stateRoot,
+    identity,
+    key: uploadLinkKey(entry.idempotencyKey),
+    channel: entry.channel,
+    conversationId: entry.conversationId,
+    text: `${UPLOAD_MAY_HAVE_LANDED_LINE}\n${fallback}`,
+    threadRunId: entry.runId ?? entry.threadRunId,
+    chatThreadId: entry.chatThreadId ?? null,
+    now,
+  });
+}
+
+/**
+ * Queue the upload link of an entry that ended unknown while its file was
+ * uploading, whichever path ended it: the send's own outcome, the sweep of
+ * an entry a stopped drain left posting, or a part found mid-send. A file
+ * that landed needs no link, even when text after its caption did not.
+ */
+function followUncertainUpload(stateRoot: string, identity: string, entry: QueueEntry, now: Date): void {
+  const upload = entry.parts[0];
+  if (entry.state !== 'unknown' || entry.rich?.kind !== 'file' || upload?.form !== 'upload' || upload.state === 'delivered') return;
+  queueUploadLink(stateRoot, identity, entry, now);
+}
+
+/**
+ * Whether a send error lets the part fall to its fallback: the transport named
+ * it a refusal of the form that proves nothing was posted, and nothing in the
+ * error says it may have landed or should be tried again. An error a transport
+ * did not mark that way never sends a second message, however final it looks.
+ */
+function refusedOutright(error: ChannelSendError): boolean {
+  return error.formRefused === true && !error.sentBeforeError && !error.retryable && !DRAIN_REFUSALS.includes(error.kind);
 }
 
 /**
@@ -1013,6 +1232,7 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
       // The part that was posting may have landed, so it is unknown too, and every part recorded as landed stays on record.
       for (const part of stopped.parts) if (part.state === 'sending') part.state = 'unknown';
       write(stopped);
+      followUncertainUpload(input.stateRoot, input.identity, stopped, now);
       // The listed copy follows the file, so the chat this entry headed is no longer held behind it.
       Object.assign(entry, stopped);
       if (recordOutcome(input.stateRoot, input.identity, stopped)) recorded = true;
@@ -1101,31 +1321,24 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
           sentBeforeError: true,
         };
         write(entry);
+        followUncertainUpload(input.stateRoot, input.identity, entry, now);
         if (recordOutcome(input.stateRoot, input.identity, entry)) recorded = true;
         report.unknown.push(entry);
         report.lines.push({ key: entry.idempotencyKey, channel: entry.channel, state: entry.state, note: entry.error.message });
         continue;
       }
       const edit = entry.editMessageId !== null;
-      const kind: ChannelIntentKind = edit ? 'edit' : choices !== null && promptForm(entry.channel, choices) === 'buttons' ? 'buttons' : 'text';
-      const intent: ChannelOutboundIntent = {
-        kind,
-        idempotencyKey: entry.idempotencyKey,
-        conversationId: entry.conversationId,
-        text: entry.text,
-        itemId: kind === 'buttons' ? entry.itemId : null,
-        choices: kind === 'buttons' ? choices : null,
-        editMessageId: edit ? entry.editMessageId : null,
-        editSuffix: edit ? entry.editSuffix : null,
-        editForm: edit ? entry.editForm : null,
-        threadId: edit ? null : threadOf(entry, listed),
-        chatThreadId: edit ? null : entry.chatThreadId ?? null,
-      };
+      // A message whose parts an earlier send planned keeps the rung it planned, so a resumed send finishes in the form it started in.
+      let form: PartForm = (from === -1 ? undefined : entry.parts[from].form) ?? ladderForm(entry, choices);
+      // Buttons need the choices the hook hands over, so a prompt the hook gave none falls to its text rung.
+      if (form === 'buttons' && choices === null) form = fallbackFormOf(entry) ?? 'plain';
+
       // Where every part of this send goes, by the rule a transport applies: a chat thread first, then the run's thread.
-      const chatThread = intent.chatThreadId ?? null;
+      const chatThread = edit ? null : entry.chatThreadId ?? null;
+      const runThread = edit ? null : threadOf(entry, listed);
       const target: PartTarget = {
         conversationId: entry.conversationId,
-        threadId: chatThread !== null && chatThread !== '' ? chatThread : intent.threadId ?? null,
+        threadId: chatThread !== null && chatThread !== '' ? chatThread : runThread ?? null,
       };
 
       const before = entry.attempts;
@@ -1133,67 +1346,121 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
       entry.attempts = before + 1;
       if (from !== -1) {
         entry.parts[from].state = 'sending';
+        // The form is on record before the post, so a drain that stops mid-send leaves a receipt that names the rung it was posting.
+        entry.parts[from].form ??= form;
         entry.parts[from].postedIn = { ...target };
       }
       write(entry);
 
+      const intentFor = (plan: SendPlan): ChannelOutboundIntent => ({
+        kind: plan.kind,
+        idempotencyKey: entry.idempotencyKey,
+        conversationId: entry.conversationId,
+        text: plan.text,
+        itemId: plan.kind === 'buttons' ? entry.itemId : null,
+        choices: plan.kind === 'buttons' ? choices : null,
+        editMessageId: edit ? entry.editMessageId : null,
+        editSuffix: edit ? entry.editSuffix : null,
+        editForm: edit ? entry.editForm : null,
+        threadId: runThread,
+        chatThreadId: chatThread,
+        // The two rich fields are written only when set, so a plain intent keeps the shape it always had.
+        ...(plan.markdown ? { markdown: true } : {}),
+        ...(plan.filePath !== null ? { filePath: plan.filePath } : {}),
+      });
+
       // Once a part landed the cut is fixed, so a resumed send posts the stored parts from the first open one. Before that the transport cuts the text itself.
       const fixed = entry.parts.some((part) => part.state === 'delivered');
       let landedInSend = 0;
-      const cursor: SendCursor = {
-        parts: fixed ? entry.parts.map((part) => part.text) : null,
-        fromPart: fixed ? from : 0,
-        plan: (texts) => {
-          if (fixed || texts.length === 0) return;
-          entry.parts = texts.map((text, at): QueuePart => (at === 0
-            ? { text, state: 'sending', platformMessageIds: [], postedIn: { ...target } }
-            : { text, state: 'queued', platformMessageIds: [] }));
-        },
-        landed: (part, platformMessageId) => {
-          const landedPart = entry.parts[part];
-          if (landedPart === undefined) return;
-          landedPart.state = 'delivered';
-          landedPart.platformMessageIds = [platformMessageId];
-          landedInSend += 1;
-          const next = entry.parts[part + 1];
-          // The last part's receipt is written with the outcome a moment later, so a one-part message costs no extra write.
-          if (next === undefined) return;
-          // The next part is marked posting in the same write, so a drain that stops before its outcome never posts it again.
-          next.state = 'sending';
-          next.postedIn = { ...target };
-          recordParts(entry);
-        },
-      };
-
-      let result: ChannelSendResult;
-      // A long message keeps its claim fresh while it sends, so no other drain reads it as stopped.
-      const keepAlive = setInterval(() => {
-        try {
-          refreshClaim(input.stateRoot, input.identity, entry.idempotencyKey, wallClock);
-        } catch {
-          // A refresh that fails leaves the stamp it had, which the age limit still covers for a send of normal length.
-        }
-      }, CLAIM_REFRESH_MS);
-      keepAlive.unref();
-      try {
-        // Every part already landed, so there is nothing left to post.
-        result = from === -1
-          ? { ok: true, receipt: { platformMessageIds: [], primaryPlatformMessageId: '' } }
-          : await transport.send(intent, cursor);
-      } catch (error: unknown) {
-        // A send that threw may already have reached the platform.
-        result = {
-          ok: false,
-          error: {
-            kind: 'send-threw',
-            message: error instanceof Error ? error.message : String(error),
-            unsupported: false,
-            retryable: false,
-            sentBeforeError: true,
+      // The first part this send posts, the index a receipt with no part reports is spread from.
+      let sendFrom = from;
+      /**
+       * The cursor one send reports through. A fallback send is never fixed: the
+       * transport cuts the fallback text, and its parts follow the parts already
+       * on record, so nothing that landed is posted again.
+       */
+      const cursorFor = (partForm: PartForm, base: number | null): SendCursor => {
+        const fromRecord = base === null && fixed;
+        const offset = base ?? 0;
+        return {
+          parts: fromRecord ? entry.parts.map((part) => part.text) : null,
+          fromPart: fromRecord ? from : 0,
+          plan: (texts) => {
+            if (fromRecord || texts.length === 0) return;
+            entry.parts = [
+              ...entry.parts.slice(0, offset),
+              ...texts.map((text, at): QueuePart => (at === 0
+                ? { text, state: 'sending', platformMessageIds: [], form: partForm, postedIn: { ...target } }
+                : { text, state: 'queued', platformMessageIds: [], form: partForm })),
+            ];
+            // A fallback's parts are written before its first post, so a drain that stops there leaves a receipt naming the fallback, not the refused form.
+            if (base !== null) recordParts(entry);
+          },
+          landed: (part, platformMessageId, landedForm) => {
+            const landedPart = entry.parts[offset + part];
+            if (landedPart === undefined) return;
+            landedPart.state = 'delivered';
+            landedPart.platformMessageIds = [platformMessageId];
+            landedPart.form = landedForm ?? partForm;
+            landedInSend += 1;
+            const next = entry.parts[offset + part + 1];
+            // The last part's receipt is written with the outcome a moment later, so a one-part message costs no extra write.
+            if (next === undefined) return;
+            // The next part is marked posting in the same write, so a drain that stops before its outcome never posts it again.
+            next.state = 'sending';
+            next.postedIn = { ...target };
+            recordParts(entry);
           },
         };
-      } finally {
-        clearInterval(keepAlive);
+      };
+
+      const runSend = async (intent: ChannelOutboundIntent, cursor: SendCursor): Promise<ChannelSendResult> => {
+        // A long message keeps its claim fresh while it sends, so no other drain reads it as stopped.
+        const keepAlive = setInterval(() => {
+          try {
+            refreshClaim(input.stateRoot, input.identity, entry.idempotencyKey, wallClock);
+          } catch {
+            // A refresh that fails leaves the stamp it had, which the age limit still covers for a send of normal length.
+          }
+        }, CLAIM_REFRESH_MS);
+        keepAlive.unref();
+        try {
+          return await transport.send(intent, cursor);
+        } catch (error: unknown) {
+          // A send that threw may already have reached the platform.
+          return {
+            ok: false,
+            error: {
+              kind: 'send-threw',
+              message: error instanceof Error ? error.message : String(error),
+              unsupported: false,
+              retryable: false,
+              sentBeforeError: true,
+            },
+          };
+        } finally {
+          clearInterval(keepAlive);
+        }
+      };
+
+      // Every part already landed, so there is nothing left to post.
+      let result: ChannelSendResult = from === -1
+        ? { ok: true, receipt: { platformMessageIds: [], primaryPlatformMessageId: '' } }
+        : await runSend(intentFor(planFor(entry, form)), cursorFor(form, null));
+
+      // A rich form the platform refused outright goes out once more as its fallback in the same pass, so a message is never lost to its form.
+      // Only a message none of whose parts landed falls back: once one landed, the fallback would show the chat that content twice, so the refusal stands and the landed parts stay on record.
+      const lower = fallbackFormOf(entry);
+      const noneLanded = !entry.parts.some((part) => part.state === 'delivered');
+      if (!result.ok && lower !== null && lower !== form && noneLanded && RICH_FORMS.includes(form) && refusedOutright(result.error)) {
+        sendFrom = 0;
+        landedInSend = 0;
+        form = lower;
+        const plan = planFor(entry, form);
+        // The fallback is on record as posting before it posts, so a drain that stops here leaves a receipt that names the fallback, never the refused form.
+        entry.parts = [{ text: plan.text, state: 'sending', platformMessageIds: [], form, postedIn: { ...target } }];
+        recordParts(entry);
+        result = await runSend(intentFor(plan), cursorFor(form, 0));
       }
 
       // A platform can report one chunk failed while a later chunk is still posting, so the entry on disk is read again before the send's own result is written.
@@ -1203,7 +1470,7 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
         // The platform's own report is the outcome, so the send's result never overwrites it, while the parts that landed stay on record.
         // The part the send stopped at is closed as the normal outcome would close it, so no part reads as still posting.
         if (result.ok) {
-          if (landedInSend === 0 && from !== -1) receiptToParts(entry.parts.slice(from), result.receipt.platformMessageIds);
+          if (landedInSend === 0 && from !== -1) receiptToParts(entry.parts.slice(sendFrom), result.receipt.platformMessageIds, form);
           for (const part of entry.parts) part.state = 'delivered';
         } else {
           const open = entry.parts.find((part) => part.state === 'sending');
@@ -1226,7 +1493,7 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
         entry.error = null;
         entry.nextAttemptAt = null;
         // The ids are kept so a later message of the run threads under them and an answer can rewrite the prompt in place.
-        if (landedInSend === 0 && from !== -1) receiptToParts(entry.parts.slice(from), result.receipt.platformMessageIds);
+        if (landedInSend === 0 && from !== -1) receiptToParts(entry.parts.slice(sendFrom), result.receipt.platformMessageIds, form);
         for (const part of entry.parts) part.state = 'delivered';
       } else {
         const error = result.error;
@@ -1274,6 +1541,8 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
       }
 
       write(entry);
+      // An upload that may have landed is never sent again, so its link follows as a message of its own that says the file may already be there.
+      followUncertainUpload(input.stateRoot, input.identity, entry, now);
       if (entry.state === 'delivered' || entry.state === 'failed' || entry.state === 'unknown') {
         if (recordOutcome(input.stateRoot, input.identity, entry)) recorded = true;
       }
@@ -1736,7 +2005,8 @@ export function resendDeadLetter(input: DeadLetterInput): ChannelResult<{ entry:
       key: resendKey(old.idempotencyKey),
       channel: old.channel,
       conversationId: old.conversationId,
-      text: old.text,
+      // A file part is resent as its fallback, the text naming its link, and never as a second upload: the first may have landed, and its caption alone would lose the file.
+      text: old.rich?.kind === 'file' ? old.rich.fallback : old.text,
       itemId: old.itemId,
       runId: old.runId,
       threadRunId: old.threadRunId,
