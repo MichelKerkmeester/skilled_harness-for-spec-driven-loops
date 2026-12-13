@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import fc from 'fast-check';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { attachmentsFolder, fileRung, markdownRung, promptRung, readSendableFile, renderMarkdown, sendableFile, stripMarkdown, uploadTimeoutMs } from '../lib/channel-format.js';
+import { attachmentsFolder, fileRung, markdownRung, promptFallbackRung, promptRung, readSendableFile, renderMarkdown, sendableFile, stripMarkdown, uploadTimeoutMs } from '../lib/channel-format.js';
 import { drainQueue, enqueueChannel, readQueueEntry } from '../lib/channel-queue.js';
 import { createTelegramTransport, splitUtf8Bytes, TELEGRAM_CHUNK_BYTES } from '../lib/channel-telegram.js';
 import { setSecret } from '../lib/secrets.js';
@@ -144,7 +144,10 @@ describe('the ladder walk', () => {
   it('ladder: buttons where the channel draws them, a numbered reply where a chat types back, a text code where nothing comes back', () => {
     expect(promptRung('telegram', ['YES', 'NO'])).toBe('buttons');
     expect(promptRung('signal', ['YES', 'NO'])).toBe('numbered');
-    expect(promptRung('ntfy', ['YES', 'NO'])).toBe('code');
+    // ntfy draws buttons but takes no typed reply, so a prompt whose buttons it refuses falls to the text code.
+    expect(promptRung('ntfy', ['YES', 'NO'])).toBe('buttons');
+    expect(promptFallbackRung('ntfy')).toBe('code');
+    expect(promptFallbackRung('signal')).toBe('numbered');
   });
 
   it('ladder: a buttons channel takes the numbered rung for more choices than it draws or a label over its cap', () => {

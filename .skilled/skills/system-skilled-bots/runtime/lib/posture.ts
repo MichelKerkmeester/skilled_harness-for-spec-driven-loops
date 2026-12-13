@@ -94,11 +94,11 @@ export function kindsHonoring(sandbox: SandboxMode): ExecutorKind[] {
  * @param access - The install record's full-access grant, false for a bot
  *   installed without it or not installed at all.
  * @returns The honored posture and executor config, or a refusal such as
- *   `isolation-undeclared`, `executor-kind-native`, `executor-runtime-mismatch` or
- *   `posture-unhonorable`.
+ *   `isolation-undeclared`, `runtime-undeclared`, `executor-kind-native`,
+ *   `executor-runtime-mismatch` or `posture-unhonorable`.
  */
 export function validatePosture(
-  definition: Pick<BotDefinition, 'posture' | 'runtime' | 'budget'> & { readonly body?: string },
+  definition: Pick<BotDefinition, 'posture' | 'runtime' | 'budget' | 'runtimeUndeclared'> & { readonly body?: string },
   config: Pick<RepoConfig, 'defaultIsolation' | 'allowedExecutorKinds'>,
   access: { fullAccess: boolean } = { fullAccess: false },
 ): Result<PostureVerdict> {
@@ -110,6 +110,10 @@ export function validatePosture(
   const kind = definition.runtime.kind;
   if (!isExecutorKind(kind)) return { ok: false, reason: 'executor-kind-unknown', detail: kind };
   if (kind === 'native') {
+    // The parse fills native for a file with no runtime block, and a refusal naming a kind the author never wrote would send them looking for it.
+    if (definition.runtimeUndeclared === true) {
+      return { ok: false, reason: 'runtime-undeclared', detail: 'declare a runtime block, such as runtime: {kind: cli-codex}' };
+    }
     return { ok: false, reason: 'executor-kind-native', detail: 'a native child inherits the full environment' };
   }
   if (config.allowedExecutorKinds !== null && !config.allowedExecutorKinds.includes(kind)) {

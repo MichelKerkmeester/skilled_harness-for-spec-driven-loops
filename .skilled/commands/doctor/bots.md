@@ -1,6 +1,6 @@
 ---
 description: Check a repository's bots/ folder with the bot definition checker, read-only, naming each failed invariant. :auto/:confirm.
-argument-hint: "[--root <dir>] [--strict] [:auto|:confirm]"
+argument-hint: "[--root <dir>] [--strict] [--bot <id>] [--json] [:auto|:confirm]"
 allowed-tools: Read, Bash, Grep, Glob
 ---
 <!-- skill_agent: system-skilled-bots -->
@@ -11,7 +11,7 @@ This command is a thin router. It runs the bot definition checker once over a re
 
 ## 0. OPTIONAL INPUT
 
-`/doctor:bots` takes no positional target. `--root <dir>` names the repository whose `bots/` folder is checked, and the current working directory is used without it. `--strict` turns advisory findings into failures.
+`/doctor:bots` takes no positional target. `--root <dir>` names the repository whose `bots/` folder is checked, and the current working directory is used without it. `--strict` turns advisory findings into failures. `--bot <id>` checks `bots/<id>/BOT.md` alone, with the repository checks it depends on. `--json` has the checker print one JSON document instead of finding lines.
 
 ---
 
@@ -42,7 +42,7 @@ Load the presentation contract before showing the setup display, the check repor
 - The YAML owns workflow behavior. The presentation text owns visible wording and layout.
 
 1. Parse `$ARGUMENTS` for attached suffixes: `:auto` sets `execution_mode = AUTONOMOUS`, `:confirm` sets `INTERACTIVE`, and no suffix uses the confirm workflow.
-2. Parse `--root` and `--strict`, and reject any other argument before the YAML loads, with the argument failure wording from the presentation contract.
+2. Parse `--root`, `--strict`, `--bot` and `--json`, and reject any other argument before the YAML loads, with the argument failure wording from the presentation contract.
 3. Read `.skilled/commands/doctor/assets/doctor-bots-presentation.txt` and run its setup resolution.
 4. Load the workflow YAML bound to the resolved mode from the EXECUTION TARGETS table below.
 5. Execute the selected YAML step by step.
@@ -68,7 +68,7 @@ The argument failure wording, the setup dashboard, the check report, result temp
 
 ## 6. WORKFLOW SUMMARY
 
-The bound workflow YAML runs `bot-check.cjs` once on the repository, shows every finding line as printed with its invariant id, and maps the exit status to a result: 0 passes, 1 names the failed invariants, 2 means the audit could not finish.
+The bound workflow YAML runs `bot-check.cjs` once on the repository, passing `--bot` and `--json` through when given, shows every finding line as printed with its invariant id (every refusal of one BOT.md, not only the first), and maps the exit status to a result: 0 passes, 1 names the failed invariants, 2 means the audit could not finish.
 Lines whose invariant id is `workflow`, `workflow-steps`, `workflow-chain` or starts with `workflow.` report the declared workflow files beside the bot folders, and the presentation contract shows them in their own block beside the bot findings.
 After the checker, the workflow runs `node .skilled/bin/bots.cjs setup --check --json --repo "{root}"` once and shows each setup step with its state and the next command. That leg reads local state only, never runs setup and never changes the status, and it names `node .skilled/bin/bots.cjs setup` when a step is left.
 Last, the workflow runs `node .skilled/bin/bots.cjs channel list --json --repo "{root}"` once and names each listener that is degraded (its polls keep failing), credential-rejected (it stopped because the provider refused its credential), halted (the provider stopped it for a setting a relaunch cannot fix) or down while its channel is enabled, each with its repair. That leg reads local state only and never changes the status.

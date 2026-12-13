@@ -46,7 +46,7 @@
 // test runs against a local fake push service and no test reaches the
 // network.
 
-import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { lookup as dnsLookup } from 'node:dns/promises';
 import { createServer } from 'node:http';
@@ -56,7 +56,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { answerItem } from './answer.js';
-import { actionIdFor, answerFromChat } from './channel-approval.js';
+import { actionIdFor, answerFromChat, issueAnswerToken as issueChoiceToken, verifyAnswerToken as verifyChoiceToken } from './channel-approval.js';
 import { CHANNEL_OFFLINE, errorCodeOf, isPreConnectCode, SEND_TIMEOUT_MS } from './channel-errors.js';
 import { linkKey, linksFile, readLinks } from './channel-link.js';
 import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, channelLockFile, checkDeclared, REPLIES, withStateLock } from './channel.js';
@@ -135,9 +135,6 @@ export const WEBPUSH_TOKEN_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
 
 /** The names a delivery target may give a group of devices: letters, digits, hyphens and underscores, at most 64. */
 export const WEBPUSH_CONVERSATION_PATTERN = /^[-_A-Za-z0-9]{1,64}$/;
-
-/** A token: a 16-byte nonce and a 32-byte HMAC, both base64url. */
-const TOKEN_PATTERN = /^([-_A-Za-z0-9]{22})\.([-_A-Za-z0-9]{43})$/;
 
 /** A page reference: 16 random bytes, base64url. */
 const REF_PATTERN = /^[-_A-Za-z0-9]{22}$/;
@@ -488,13 +485,12 @@ function pinnedPost(
   });
 }
 
-/** The HMAC one token carries, over the nonce, the item and the choice, so a token answers only the pair it was issued for. */
-function tokenMac(tokenKey: string, nonce: string, itemId: string, choice: number): Buffer {
-  return createHmac('sha256', tokenKey).update(`webpush-answer\n${nonce}\n${itemId}\n${choice}`).digest();
-}
+/** The label every web push token's HMAC covers, so a token issued for another channel never answers here. */
+const TOKEN_PURPOSE = 'webpush-answer';
 
 /**
- * Issue one single-use answer token for one item and one choice.
+ * Issue one single-use answer token for one item and one choice, through the
+ * shared token design every answer path uses.
  *
  * @param tokenKey - The stored token key.
  * @param itemId - The needs-you item the token answers.
@@ -502,22 +498,15 @@ function tokenMac(tokenKey: string, nonce: string, itemId: string, choice: numbe
  * @returns The nonce the store keeps and the token text the page posts.
  */
 export function issueAnswerToken(tokenKey: string, itemId: string, choice: number): { nonce: string; token: string } {
-  const nonce = toBase64Url(randomBytes(16));
-  return { nonce, token: `${nonce}.${toBase64Url(tokenMac(tokenKey, nonce, itemId, choice))}` };
+  return issueChoiceToken(tokenKey, TOKEN_PURPOSE, itemId, choice);
 }
 
 /**
  * Whether a token's HMAC matches the item and the choice it is posted with,
- * and the nonce it names when it does. The compare is constant-time and runs
- * only on equal lengths, which the pattern already fixes.
+ * and the nonce it names when it does, compared in constant time.
  */
 export function verifyAnswerToken(tokenKey: string, token: string, itemId: string, choice: number): string | null {
-  const match = TOKEN_PATTERN.exec(token);
-  if (match === null) return null;
-  const given = fromBase64Url(match[2]);
-  const expected = tokenMac(tokenKey, match[1], itemId, choice);
-  if (given.length !== expected.length || !timingSafeEqual(given, expected)) return null;
-  return match[1];
+  return verifyChoiceToken(tokenKey, TOKEN_PURPOSE, token, itemId, choice);
 }
 
 // ───────────────────────────────────────────────────────────────────

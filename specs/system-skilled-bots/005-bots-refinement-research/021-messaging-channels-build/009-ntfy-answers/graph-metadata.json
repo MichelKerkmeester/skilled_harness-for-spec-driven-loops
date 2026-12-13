@@ -18,7 +18,8 @@
       "ntfy answers plan",
       "ntfy answers tasks",
       "ntfy answers acceptance criteria",
-      "ntfy answers goal"
+      "ntfy answers goal",
+      "ntfy answers implementation summary"
     ],
     "key_topics": [
       "ntfy",
@@ -35,14 +36,17 @@
       "acceptance"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "implementation-summary.md",
+      "review/review.md",
       ".skilled/bin/bots.cjs",
+      "runtime/lib/README.md",
       ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md"
     ],
     "entities": [
@@ -77,9 +81,27 @@
         "source": "derived"
       },
       {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "review.md",
+        "kind": "doc",
+        "path": "review/review.md",
+        "source": "derived"
+      },
+      {
         "name": "bots.cjs",
         "kind": "file",
         "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "runtime/lib/README.md",
         "source": "derived"
       },
       {
@@ -171,29 +193,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Measured Behavior",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "An ntfy notice can carry up to three action buttons, but an action that publishes needs write access, and ntfy access tokens grant full account access",
     "created_at": "2026-12-12T19:16:49Z",
-    "last_save_at": "2026-12-12T19:38:12.779Z",
+    "last_save_at": "2026-12-13T06:00:34.163Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -201,14 +205,16 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "goal.md"
+      "goal.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:0c6a652d12f97222caea934a9b48952cac1860d9ee2f886c44a7a080d25ecc08",
+    "source_fingerprint": "sha256:20845009396a94f65ca7c283a34d274a16c517a91e173847e93955bf62095df5",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "37560a1b82d5803f12c8700316e3ac6c1dbb92abc6bc7dcad6fd2bf654227442",
+      "spec.md": "737a7737ec4241cfb0299f28879f9e88c42c661c96257b2b392f0c5a2b514a78",
       "plan.md": "23df5f724503014bc1b64dafe06868930ecc40b25124ee6d493a3911f3a23729",
-      "tasks.md": "a580207414b6dfe3933805cff7d5bae0c4d87449463dde49c7f0aa7d53d0ee05"
+      "tasks.md": "548bb2be2cc09bf8e229813a38321c985d6bf9c20faac978d118dcd534769bea",
+      "implementation-summary.md": "f9d9ee3e880ce3c16ab730d2bda555714252e8edb4157ada6714e44aabdbf593"
     },
     "last_active_at": null
   }
