@@ -1901,6 +1901,26 @@ describe('IO-13 a channel listener installs as a kept-alive job', () => {
     expect(units.value.service).toMatch(/^ExecStart=.* "channel" "listen" "discord" /m);
   });
 
+  it('installs listen:ntfy as a kept-alive job that runs the reply-topic reader, under launchd and under systemd', () => {
+    // The ntfy listener holds the reply stream open, so it must come back after a failed exit and stay stopped after a clean one.
+    const label = buildListenLabel(IDENTITY, 'ntfy');
+    if (!label.ok) throw new Error(label.reason);
+
+    const report = mustInstall(installWorld(), 'listen:ntfy');
+    const job = plistJson(report.plistPaths[0] as string);
+    expect(job.Label).toBe(label.value);
+    expect(job.KeepAlive).toEqual({ SuccessfulExit: false });
+    expect(job.ThrottleInterval).toBe(LISTEN_THROTTLE_SECONDS);
+    expect((job.ProgramArguments as string[]).slice(2, 5)).toEqual(['channel', 'listen', 'ntfy']);
+
+    const parsed = parsePlistXml(readFileSync(report.plistPaths[0] as string, 'utf8'));
+    if (!parsed.ok) throw new Error(parsed.reason);
+    const units = renderSystemdUnits(parsed.value);
+    if (!units.ok) throw new Error(units.reason);
+    expect(units.value.service).toContain('Restart=on-failure');
+    expect(units.value.service).toMatch(/^ExecStart=.* "channel" "listen" "ntfy" /m);
+  });
+
   it('names its check row by its id, and its job pins only the state home, state root, identity and operator', () => {
     const world = installWorld();
     const report = mustInstall(world, 'listen:telegram', { fullAccess: true });

@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.99.0
+version: 1.2.101.0
 ---
 
 # Skilled Bots User Guide
@@ -598,12 +598,16 @@ node .skilled/skills/system-skilled-bots/scripts/recipe-instantiate.cjs nightly-
 
 ```text
 WROTE: <path>
+PASS: config: bots/config.json reads cleanly
+PASS: identity: <owner/name> (from config)
+PASS: definition: bots/nightly-report/BOT.md parses as nightly-report
+...
 COMMAND: bots schedule install nightly-report
 COMMAND: bots enable nightly-report
 COMMAND: bots status
 ```
 
-The script refuses a bot that already exists and a value outside letters, digits, space and `. _ / * , @ + -`. The gate form `node .skilled/skills/system-skilled-bots/scripts/recipe-instantiate.cjs --check` fills every recipe in a temp checkout and checks each copy, printing one `PASS: <recipe>` line per recipe.
+After it writes the file, the script runs `bot-check.cjs --bot <id>` on it and prints those lines between `WROTE` and the commands. When that check fails, it prints every `FAIL` line, then `INFO: kept: <path> was written and kept`, with how to fix the file or remove its folder, prints no `COMMAND` lines and exits 1. A second fill of the same id is refused as `bot-exists` with the same advice. The script refuses a bot that already exists and a value outside letters, digits, space and `. _ / * , @ + -`. The gate form `node .skilled/skills/system-skilled-bots/scripts/recipe-instantiate.cjs --check` fills every recipe in a temp checkout and checks each copy, printing one `PASS: <recipe>` line per recipe.
 
 The copy keeps the recipe's origin comment, so a later change to the recipe never reaches a bot already made from it.
 
@@ -621,7 +625,7 @@ A word that starts with `-` is read as an option, so a bare `--` ends the option
 
 Add `--as <name>` to record who started the run. The name lands in the run record's `actor`, and `bots activity` prints it as `actor <name>`. Without the flag the run records your OS user. A name is letters, digits, dot, dash and underscore, at most 64 characters, starting with a letter or digit. A name outside that grammar is refused `bots: --as takes a name`, and outside a tty a name that is not your OS user is refused `bots: --as needs a tty`.
 
-A run ends with one of seven exit codes:
+A run ends with one of seven exit codes, and an eighth marks a crash:
 
 | Exit | Meaning |
 |---|---|
@@ -632,6 +636,7 @@ A run ends with one of seven exit codes:
 | 4 | refused before dispatch |
 | 5 | awaiting decision |
 | 6 | a chat message saved and waiting for a free bot |
+| 70 | internal error: a crash, not a failed run |
 
 Exit 4 is also what a refused `bots answer` or `bots grants` returns, and those are not runs.
 
@@ -2435,6 +2440,8 @@ node .skilled/skills/system-skilled-bots/scripts/bot-check.cjs .
 
 ```text
 WROTE: <path>
+PASS: definition: bots/clickup-code-review/BOT.md parses as clickup-code-review
+...
 COMMAND: bots secret set clickup-webhook
 COMMAND: bots enable clickup-code-review
 COMMAND: bots schedule install intake:clickup
@@ -2854,7 +2861,7 @@ Every row below is a line the CLI prints or an exit code it returns. Find your l
 | `bots: <id> refused before dispatch (paused)` | `bots pause <id>` was run | `bots resume <id>` |
 | `bots: <id> refused before dispatch (precheck-failed)` | the precheck exited non-zero, was killed or ran past 60 seconds, and the detail reads `exit <n>`, `killed by <signal>` or `timed out after 60000 ms; its process group was ended` | run the `precheck` command by hand in the checkout |
 | `bots: <id> refused before dispatch (precheck-silent)` | the precheck printed `[SILENT]`, so the run was skipped on purpose | nothing, the skip is the outcome you asked for |
-| `bots: <id> refused before dispatch (posture-refused)` | the declared posture cannot be honored, and the detail reads `<reason>: <detail>`. The reason is one of `isolation-undeclared`, `executor-kind-unknown`, `executor-kind-native`, `executor-kind-not-allowed`, `sandbox-invalid`, `posture-unhonorable`, `decision-marker-unreadable` or `executor-config-invalid` | change `isolation`, `sandbox` or `runtime` in the `BOT.md` |
+| `bots: <id> refused before dispatch (posture-refused)` | the declared posture cannot be honored, and the detail reads `<reason>: <detail>`. The reason is one of `isolation-undeclared`, `executor-kind-unknown`, `executor-kind-native`, `runtime-undeclared` (the `BOT.md` has no runtime block), `executor-kind-not-allowed`, `sandbox-invalid`, `posture-unhonorable`, `decision-marker-unreadable` or `executor-config-invalid` | change `isolation`, `sandbox` or `runtime` in the `BOT.md` |
 | `bots: <id> refused before dispatch (apps-unenforceable)` | `apps` is declared and `isolation` is `shared`, so a filtered config has no tree to narrow | set `isolation: worktree` |
 | `bots: <id> refused before dispatch (apps-refused)` | the connector config did not read or write, and the detail names the reason | check `.utcp_config.json` |
 | `bots: <id> refused before dispatch (body-secret)` | the body, a memory block, the question, the answer or the request prompt holds a stored secret, and the detail names the block and the secret | remove the literal from that file |

@@ -84,7 +84,8 @@ exit 1
 
 ### In Scope
 - Add `executor.delegate: claude-cloud | codex-cloud` to BOT.md, refused unless `bots/config.json` sets `delegate.enabled: true`.
-- Start the task with `claude --cloud "<task>"` or `codex cloud exec`, record the vendor id and URL in the run record, and poll on a bounded interval up to the bot's `maxDurationMinutes`.
+- Start the task with `claude --cloud "<task>"` or `codex exec --cloud [--env <id>]`, record the vendor id and URL in the run record, and poll on a bounded interval up to the bot's `maxDurationMinutes`. OpenAI removed the old `codex cloud` command on 2026-12-02 (openai/codex `21e643d32e5`), so the 001 fakes, which follow the last source that shipped it, are updated to the `codex exec --cloud` surface here, and its output shape is pinned by OA6.
+- Read the 001 harness result by its `sent` and `state` fields: `started-unknown` (exit 5, `sent: true`) means a vendor task may exist, so the run records it as open with whatever id or URL came back and never treats it as "no task".
 - End the run `finished`, `failed` or `timeout` from the vendor state, releasing the lease on every path.
 - Map an intake `pull_request` event whose head branch matches the delegated run's recorded branch to that run, adding the pull request URL to its delivery.
 
@@ -118,7 +119,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | ID | Requirement |
 |----|-------------|
 | REQ-001 | With the 001 fake `claude` first on PATH and `delegate.enabled: true`, a manual run of a fixture bot with `delegate: claude-cloud` records the vendor session id and URL and ends `finished` when the fake reports done. |
-| REQ-002 | The same holds for `codex-cloud` through `codex cloud exec` and `codex cloud status`. |
+| REQ-002 | The same holds for `codex-cloud` through `codex exec --cloud` with a validated `--env=<id>`, polling the task the way the current Codex CLI reports it (the retired `codex cloud exec` and `codex cloud status` are not used). |
 | REQ-003 | A fake that never finishes ends the run `timeout` at the bot's `maxDurationMinutes`, and the lease is released. |
 | REQ-004 | An intake `pull_request` opened event whose head branch matches a delegated run's branch adds the pull request URL to that run's delivery; an unmatched event changes no run. |
 | REQ-005 | No delegated argv contains a bypass or skip-permission flag, and `codex-cloud` never names a provider other than OpenAI. |

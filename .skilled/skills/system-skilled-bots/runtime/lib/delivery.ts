@@ -20,9 +20,10 @@
 // known secret literal is withheld rather than sent. The chat channels never
 // send from here. A chat target becomes one entry on the durable send queue
 // that its drain sends, and a chat prompt is checked with its choice block
-// before it is queued. A notify-only channel is queued one title line and no
-// item, so the prompt's text never leaves the host on it and the prompt stays
-// with a chat that can answer it. A bot that opts into escalation queues a
+// before it is queued. A notify-only chat, one whose channel answers nothing
+// or whose reply path the host has not linked, is queued one title line and
+// no item, so the prompt's text never leaves the host on it and the prompt
+// stays with a chat that can answer it. A bot that opts into escalation queues a
 // parked question to its first chat that can hold it, and hands every later
 // chat target to the approval index, which reaches them one at a time.
 
@@ -33,10 +34,10 @@ import { homedir } from 'node:os';
 import { isAbsolute, join, relative } from 'node:path';
 
 import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loop/atomic-state.js';
-import { chatMayHoldPrompt, ESCALATION_WAITING, writeEscalation } from './channel-approval.js';
+import { chatMayHoldPrompt, chatOnlyNotifies, ESCALATION_WAITING, writeEscalation } from './channel-approval.js';
 import { readLinks } from './channel-link.js';
 import { enqueueChannel, noticeKey, promptForm, splitChatThread } from './channel-queue.js';
-import { CAPABILITY_MATRIX, NETWORK_CHANNEL_NAMES, NUMBERED_ANSWERS_ONLY } from './channel.js';
+import { NETWORK_CHANNEL_NAMES, NUMBERED_ANSWERS_ONLY } from './channel.js';
 import { LOCAL_ONLY } from './definition.js';
 import { collectAllKnownSecrets, findSecretLiteral, NO_UPDATE_EVIDENCE } from './dispatch.js';
 import { readNeedsYouItem } from './needs-you.js';
@@ -68,12 +69,6 @@ export type ChatChannel = NetworkChannelName;
 /** Whether a channel queues its notice instead of sending it here. */
 function isChatChannel(channel: string): channel is ChatChannel {
   return (CHAT_CHANNELS as readonly string[]).includes(channel);
-}
-
-/** Whether a chat channel only notifies: nothing comes back on it, so it can neither hold nor answer a prompt. */
-function isNotifyOnly(channel: ChatChannel): boolean {
-  const capabilities = CAPABILITY_MATRIX[channel];
-  return !capabilities.receiveText && !capabilities.buttons;
 }
 
 /**
@@ -461,7 +456,8 @@ export function deliverRecord(input: DeliverInput): Result<DeliverOutcome> {
           entry.evidence = `channel-not-linked: ${entry.channel} sends only to a chat linked with the host's code`;
         } else {
           const form = item !== null ? promptForm(entry.channel, choicesOf(item)) : 'text';
-          const notifyOnly = isNotifyOnly(entry.channel);
+          // Nothing comes back from a chat that only notifies, so it can neither hold nor answer a prompt.
+          const notifyOnly = chatOnlyNotifies(input.stateRoot, input.identity, { channel: entry.channel, conversation });
           // A notify-only channel gets the title and the outcome on one line, never the body or the question.
           const text = notifyOnly
             ? `${message.title}: ${outcomeWord(record)}`
