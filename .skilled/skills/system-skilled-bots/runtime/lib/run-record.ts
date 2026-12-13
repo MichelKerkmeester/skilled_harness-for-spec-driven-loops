@@ -277,7 +277,7 @@ export interface UntilObservation {
 }
 
 /** The post-run causes this runtime records. Each names a finding after the child ran, so the run keeps its own exit. */
-export const POST_RUN_CAUSES = ['memory-proposal-secret', 'remember-type-invalid', 'remember-fact-too-long', 'secret-in-output'] as const;
+export const POST_RUN_CAUSES = ['memory-proposal-full', 'memory-proposal-secret', 'remember-type-invalid', 'remember-fact-too-long', 'secret-in-output'] as const;
 
 /** One finding after the child ran. names lists secret names or known-secret keys, never a value. */
 export interface PostRunCause {

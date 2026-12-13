@@ -173,6 +173,13 @@ function botRecovers(checkoutRoot: string, botId: string): boolean {
   return definition.ok && definition.value.recovery === true;
 }
 
+/** Whether a bot's definition opts in to retrying a timed-out run; a definition that does not read does not. */
+function botRetriesTimeout(checkoutRoot: string, botId: string): boolean {
+  if (!isSafeSegment(botId)) return false;
+  const definition = readDefinition(definitionPath(checkoutRoot, botId));
+  return definition.ok && definition.value.retryTimeout === true;
+}
+
 /** Refusals that would hit every request alike, so the pass stops instead of quarantining. */
 const ENVIRONMENT_CAUSES = new Set(['identity-unknown', 'identity-mismatch', 'run-folder-refused']);
 
@@ -193,6 +200,24 @@ const TRANSIENT_CAUSES = new Set(['lease-held', 'awaiting-resume-hold']);
  * quarantined at once under their own reason, so they stay visible.
  */
 const NO_RETRY_FAILURES = new Set([RESULT_EVENT_UNRECORDED, 'decision-marker-empty', POSTCHECK_FAILED, STOPPED_BY_OPERATOR]);
+
+/**
+ * A run that used its whole time budget, often after it edited files, would spend the same
+ * budget again on the same work, so it is never dispatched a second time.
+ */
+const BUDGET_SPENT = 'maxDurationReached';
+
+/**
+ * An executor timeout with no budget behind it. It is quarantined like a spent budget, unless the
+ * bot opts in with `retry_timeout: true`, for a bot whose run is safe to start over.
+ */
+const EXECUTOR_TIMEOUT = 'timeout';
+
+/** What a bot's definition says about routing its own failures. */
+export interface RouteOptions {
+  /** Whether a timed-out run is retried within the attempt bound. Absent reads as false. */
+  retryTimeout?: boolean;
+}
 
 /**
  * A setup fault, not the request's: the executor is not on the PATH the runs get, which is
@@ -218,7 +243,7 @@ type Route =
  * Decide where a request goes after its run. A cause the drain does not
  * know is treated as a failure, so the retry bound still stops it.
  */
-export function routeOutcome(outcome: RunOutcome): Route {
+export function routeOutcome(outcome: RunOutcome, options: RouteOptions = {}): Route {
   switch (outcome.kind) {
     case 'completed':
     case 'awaiting-decision':
@@ -228,6 +253,8 @@ export function routeOutcome(outcome: RunOutcome): Route {
       if (outcome.reason === PROVIDER_UNAVAILABLE) return { kind: 'defer', cause: PROVIDER_UNAVAILABLE, minDelayMs: PROVIDER_WAIT_MIN_MS };
       if (ENVIRONMENT_FAILURES.has(outcome.reason)) return { kind: 'stop', detail: outcome.reason };
       if (NO_RETRY_FAILURES.has(outcome.reason)) return { kind: 'quarantine', reason: outcome.reason, detail: null };
+      if (outcome.reason === BUDGET_SPENT) return { kind: 'quarantine', reason: outcome.reason, detail: null };
+      if (outcome.reason === EXECUTOR_TIMEOUT && options.retryTimeout !== true) return { kind: 'quarantine', reason: outcome.reason, detail: null };
       return { kind: 'retry' };
     case 'refused': {
       const cause: string = outcome.cause;
@@ -742,7 +769,10 @@ export async function drainQueue(input: DrainInput): Promise<Result<DrainReport>
       }
     }
 
-    let route: Route = outcome === null ? { kind: 'retry' } : routeOutcome(outcome);
+    let route: Route = outcome === null ? { kind: 'retry' } : routeOutcome(outcome, {
+      // The definition is read only for a timed-out run, the one route it changes.
+      retryTimeout: outcome.kind === 'failed' && outcome.reason === EXECUTOR_TIMEOUT && botRetriesTimeout(input.checkoutRoot, request.workflowId),
+    });
     // A chat message is answered once. A second dispatch would answer a conversation the person has already moved on in, so a chat request that would retry is quarantined under its own cause.
     if (route.kind === 'retry' && request.source === CHAT_SOURCE) route = { kind: 'quarantine', reason: lastCause(outcome), detail: null };
     if (route.kind === 'retry' && atRetryBound(request)) {

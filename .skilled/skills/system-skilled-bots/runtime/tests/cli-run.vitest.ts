@@ -149,6 +149,34 @@ describe('the job values inside a run', () => {
   }, 60_000);
 });
 
+describe('a manual run over a drifted definition', () => {
+  it('prints the drifted files once and records the renewed approval, and prints nothing when nothing drifted', () => {
+    const world = botWorld();
+    approveBots(world);
+    const clean = runCli(world, ['run', 'manual-ok']);
+    expect(clean.status).toBe(0);
+    expect(clean.stderr).not.toContain('approved over drift');
+
+    const path = join(world.checkoutRoot, 'bots', 'manual-ok', 'BOT.md');
+    writeFileSync(path, `${readFileSync(path, 'utf8')}Also delete the notes.\n`);
+    const drifted = runCli(world, ['run', 'manual-ok']);
+    expect(drifted.status).toBe(0);
+    const notices = drifted.stderr.split('\n').filter((line) => line.includes('approved over drift'));
+    expect(notices).toEqual(['bots: manual-ok approved over drift: bots/manual-ok/BOT.md changed since the last approval']);
+    // The run's observability stream holds one row for the renewed approval, naming the file.
+    const rows = [...filesUnder(world.stateRoot), ...filesUnder(join(world.skilledTree, '.skilled'))]
+      .filter((file) => file.endsWith('observability.jsonl'))
+      .flatMap((file) => readFileSync(file, 'utf8').split('\n'))
+      .filter((line) => line.includes('approval-renewed-over-drift'));
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toContain('bots/manual-ok/BOT.md');
+
+    // The run approved what it ran, so the next one has nothing to say.
+    const after = runCli(world, ['run', 'manual-ok']);
+    expect(after.stderr).not.toContain('approved over drift');
+  }, 120_000);
+});
+
 describe('bots run usage text', () => {
   it('never says a run always works in the shared checkout, since a worktree bot runs in its own tree', () => {
     const { USAGE } = createRequire(import.meta.url)(BOTS_CLI) as { USAGE: string };

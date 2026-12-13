@@ -145,6 +145,24 @@ export function readApproval(stateRoot: string, identity: string, botId: string)
   }
 }
 
+/** The checkout-relative files whose bytes differ from an approval, in a fixed order. */
+function changedSince(approval: DefinitionApproval, input: ApprovalInput & { definitionDigest: string }): string[] {
+  return [
+    ...(approval.definitionDigest !== input.definitionDigest ? [`bots/${input.botId}/BOT.md`] : []),
+    ...(approval.configDigest !== configDigest(input.checkoutRoot) ? [CONFIG_RELATIVE] : []),
+    ...((approval.agentsDigest ?? ABSENT_DIGEST) !== agentsDigest(input.checkoutRoot, input.botId) ? [`bots/${input.botId}/AGENTS.md`] : []),
+  ];
+}
+
+/**
+ * The files that changed since a bot's recorded approval, so a manual run that approves them anew
+ * can say which. A bot with no readable approval has nothing to drift from, so it reads as none.
+ */
+export function driftedFiles(input: ApprovalInput & { definitionDigest: string }): string[] {
+  const approval = readApproval(input.stateRoot, input.identity, input.botId);
+  return approval === null ? [] : changedSince(approval, input);
+}
+
 /**
  * Decide whether an unattended run may use the definition it read. A bot with
  * no readable approval is refused as unapproved, so a damaged approval file
@@ -160,11 +178,7 @@ export function checkApproval(input: ApprovalInput & { definitionDigest: string 
       detail: `no approval is recorded for ${input.botId}; run bots enable ${input.botId}, reinstall its schedule, or run it by hand once`,
     };
   }
-  const changed = [
-    ...(approval.definitionDigest !== input.definitionDigest ? [`bots/${input.botId}/BOT.md`] : []),
-    ...(approval.configDigest !== configDigest(input.checkoutRoot) ? [CONFIG_RELATIVE] : []),
-    ...((approval.agentsDigest ?? ABSENT_DIGEST) !== agentsDigest(input.checkoutRoot, input.botId) ? [`bots/${input.botId}/AGENTS.md`] : []),
-  ];
+  const changed = changedSince(approval, input);
   if (changed.length === 0) return null;
   return {
     cause: 'definition-drifted',
