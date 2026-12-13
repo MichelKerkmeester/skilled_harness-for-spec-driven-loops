@@ -103,7 +103,7 @@ pub fn title(state: &State) -> String {
 }
 
 /// The warning the bar draws on the right: a failed read first, then the stale label, then each
-/// channel whose listener is down.
+/// channel whose listener needs a look.
 pub fn flag(state: &State) -> Option<String> {
     if state.status.error.is_some() {
         return Some("status failed".to_string());
@@ -117,28 +117,41 @@ pub fn flag(state: &State) -> Option<String> {
     }
 }
 
-/// The listener warning: each channel whose listener is down, absent while every listener is up.
+/// The listener states the bar flags, most urgent first: a credential the provider refused, a stop
+/// the provider forced for a setting a relaunch cannot fix, no listener running, and polls that
+/// keep failing. `up` and any word the bar does not know are left off.
+const FLAGGED_LISTENER_STATES: [&str; 4] = ["credential-rejected", "halted", "down", "degraded"];
+
+/// The listener warning: the channels in each flagged state, grouped by state, absent while every
+/// listener is up. With only down listeners it reads `listener down: a, b` as it always has.
 pub fn listener_flag(state: &State) -> Option<String> {
-    let mut down: Vec<&str> = state
-        .status
-        .rows
-        .listeners
+    let parts: Vec<String> = FLAGGED_LISTENER_STATES
         .iter()
-        .filter(|listener| listener.state == "down")
-        .map(|listener| listener.channel.as_str())
+        .filter_map(|word| {
+            let mut channels: Vec<&str> = state
+                .status
+                .rows
+                .listeners
+                .iter()
+                .filter(|listener| listener.state == *word)
+                .map(|listener| listener.channel.as_str())
+                .collect();
+            channels.sort_unstable();
+            channels.dedup();
+            (!channels.is_empty()).then(|| format!("{word}: {}", channels.join(", ")))
+        })
         .collect();
-    down.sort_unstable();
-    down.dedup();
-    if down.is_empty() {
+    if parts.is_empty() {
         None
     } else {
-        Some(format!("listener down: {}", down.join(", ")))
+        Some(format!("listener {}", parts.join("; ")))
     }
 }
 
-/// Whether a flag word reports a failure, which outranks a reading that is only old.
-fn is_failure(text: &str) -> bool {
-    text == "status failed" || text.starts_with("listener down")
+/// Whether a flag word reports a failure, which outranks a reading that is only old. Every
+/// listener flag is one, whichever states it names.
+pub fn is_failure(text: &str) -> bool {
+    text == "status failed" || text.starts_with("listener ")
 }
 
 /// The bot count as a sentence, singular for one bot.
@@ -545,5 +558,40 @@ mod tests {
 
         state.active_tab = Tab::Chat;
         assert_eq!(read_label(&state), "");
+    }
+
+    /// A listener stopped on a rejected credential and one whose polls keep failing are flagged
+    /// beside a down one, grouped by state with the most urgent first, and the flag reads as a
+    /// failure; with every listener up there is no flag.
+    #[test]
+    fn listener_flag_names_rejected_and_degraded_listeners_beside_down_ones() {
+        use crate::model::ListenerRow;
+        let row = |channel: &str, word: &str| ListenerRow {
+            identity: "o/r".to_string(),
+            channel: channel.to_string(),
+            state: word.to_string(),
+            since: None,
+        };
+        let mut state = mockup(Tab::Activity);
+        state.status.rows.listeners = vec![
+            row("telegram", "down"),
+            row("slack", "credential-rejected"),
+            row("signal", "degraded"),
+            row("discord", "halted"),
+            row("whatsapp", "up"),
+        ];
+        let text = listener_flag(&state).expect("four listeners need a look");
+        assert_eq!(
+            text,
+            "listener credential-rejected: slack; halted: discord; down: telegram; degraded: signal"
+        );
+        assert!(is_failure(&text));
+        state.status.rows.listeners = vec![row("slack", "credential-rejected")];
+        assert_eq!(
+            listener_flag(&state).as_deref(),
+            Some("listener credential-rejected: slack")
+        );
+        state.status.rows.listeners = vec![row("telegram", "up")];
+        assert_eq!(listener_flag(&state), None);
     }
 }

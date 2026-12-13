@@ -45,6 +45,7 @@ describe('readRepoConfig', () => {
           doneRequestsPerIdentity: 200,
           seenMarkerDays: null,
         },
+        channels: { conversationDays: 30 },
         fatigueThreshold: 10,
       },
     });
@@ -67,6 +68,7 @@ describe('readRepoConfig', () => {
         doneRequestsPerIdentity: 5,
         seenMarkerDays: 30,
       },
+      channels: { conversationDays: 14 },
       fatigueThreshold: 4,
     };
     writeConfig(root, full);
@@ -205,5 +207,22 @@ describe('WF-18 retention.seenMarkerDays key', () => {
     expect(reason({ retention: { seenMarkerDays: 1.5 } })).toBe('retention.seenMarkerDays-invalid');
     expect(reason({ retention: { seenMarkerDays: '30' } })).toBe('retention.seenMarkerDays-invalid');
     expect(reason({ retention: { seenMarkerDays: null } })).toBe('retention.seenMarkerDays-invalid');
+  });
+});
+
+describe('channels.conversationDays key', () => {
+  it('defaults to 30 days and reads 0, which keeps every conversation', () => {
+    const missing = readRepoConfig(tempDir());
+    expect(missing.ok && missing.value.channels.conversationDays).toBe(30);
+    const root = tempDir();
+    writeConfig(root, { channels: { conversationDays: 0 } });
+    const result = readRepoConfig(root);
+    expect(result.ok && result.value.channels.conversationDays).toBe(0);
+  });
+
+  it('refuses a value that is not a whole number of days from 0, and a key the block does not know', () => {
+    for (const bad of [-1, 1.5, '30', null]) expect(reason({ channels: { conversationDays: bad } })).toBe('channels.conversationDays-invalid');
+    expect(reason({ channels: 'thirty' })).toBe('channels-invalid');
+    expect(reason({ channels: { keepDays: 3 } })).toBe('unknown-key');
   });
 });

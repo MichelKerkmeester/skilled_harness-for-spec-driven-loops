@@ -152,6 +152,29 @@ describe('rejected definitions', () => {
   });
 });
 
+describe('delivery escalateAfter', () => {
+  const bot = (delivery: string) => `---\nid: b\ntrigger: {kind: manual}\ndelivery: ${delivery}\n---\nbody\n`;
+
+  it('escalateAfter reads minutes or hours as milliseconds, and its absence leaves the delivery as it always was', () => {
+    expect(parseDefinition(bot('{targets: [telegram:1, slack:C1], escalateAfter: 10m}'))).toMatchObject({
+      ok: true,
+      value: { delivery: { mode: 'targets', targets: ['telegram:1', 'slack:C1'], onFailure: null, escalateAfterMs: 600_000 } },
+    });
+    expect(parseDefinition(bot('{targets: [telegram:1], escalateAfter: 2h}'))).toMatchObject({ ok: true, value: { delivery: { escalateAfterMs: 7_200_000 } } });
+    const plain = parseDefinition(bot('{targets: [telegram:1]}'));
+    if (!plain.ok) throw new Error(plain.reason);
+    expect(plain.value.delivery).toEqual({ mode: 'targets', targets: ['telegram:1'], onFailure: null });
+    expect(parseDefinition(bot('{targets: [telegram:1], escalateAfter: null}'))).toMatchObject({ ok: true, value: { delivery: { mode: 'targets', targets: ['telegram:1'], onFailure: null } } });
+  });
+
+  it('escalateAfter refuses a bare number, a zero, seconds and anything past a day', () => {
+    for (const value of ['10', '0m', '30s', '25h', '1441m', '"ten minutes"', '[10m]']) {
+      expect(parseDefinition(bot(`{targets: [telegram:1], escalateAfter: ${value}}`)), value).toMatchObject({ ok: false, reason: 'delivery.escalateAfter-invalid' });
+    }
+    expect(parseDefinition(bot('{targets: [telegram:1], escalateAfter: 24h}'))).toMatchObject({ ok: true, value: { delivery: { escalateAfterMs: 86_400_000 } } });
+  });
+});
+
 describe('runtime keys and spec_folder', () => {
   const bot = (lines: string[]) => ['---', 'id: b', 'trigger: {kind: manual}', ...lines, '---', 'body', ''].join('\n');
 
@@ -472,5 +495,28 @@ describe('WF-15 cursor key', () => {
       '',
     ].join('\n'));
     expect(polled).toMatchObject({ ok: false, reason: 'cursor-needs-cron' });
+  });
+});
+
+describe('deliver key', () => {
+  const bot = (...lines: string[]) => ['---', 'id: b', 'trigger: {kind: manual}', 'runtime: {kind: cli-codex}', ...lines, '---', 'body', ''].join('\n');
+
+  it('reads deliver: pull-request with its base, and leaves a bot that does not opt in without the field', () => {
+    const on = parseDefinition(bot('isolation: worktree', 'deliver: pull-request', 'base: release/2026'));
+    if (!on.ok) throw new Error(on.reason);
+    expect(on.value.pullRequest).toEqual({ base: 'release/2026' });
+    const absent = parseDefinition(bot('isolation: worktree'));
+    if (!absent.ok) throw new Error(absent.reason);
+    expect(Object.keys(absent.value)).not.toContain('pullRequest');
+  });
+
+  it('refuses another value, a missing or unsafe base, a base on its own and a shared run', () => {
+    expect(parseDefinition(bot('deliver: push', 'base: main'))).toMatchObject({ ok: false, reason: 'deliver-invalid' });
+    expect(parseDefinition(bot('deliver: pull-request'))).toMatchObject({ ok: false, reason: 'base-missing' });
+    for (const base of ['-main', '../main', 'main/', 'a..b', 'main.lock', 'has space', '7']) {
+      expect(parseDefinition(bot('deliver: pull-request', `base: ${base}`)), base).toMatchObject({ ok: false, reason: 'base-invalid' });
+    }
+    expect(parseDefinition(bot('base: main'))).toMatchObject({ ok: false, reason: 'base-needs-deliver' });
+    expect(parseDefinition(bot('isolation: shared', 'deliver: pull-request', 'base: main'))).toMatchObject({ ok: false, reason: 'deliver-needs-worktree' });
   });
 });

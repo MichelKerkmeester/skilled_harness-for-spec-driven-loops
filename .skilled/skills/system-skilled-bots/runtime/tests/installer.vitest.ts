@@ -1567,6 +1567,27 @@ describe('a job installed before the checkout\'s identity changed', () => {
   }, 60_000);
 });
 
+describe('a listener job on the old restart rule', () => {
+  it('reports needs-reinstall with restart-rule-changed for a listener still kept alive after any exit, and nothing once reinstalled', () => {
+    const world = installWorld();
+    const report = mustInstall(world, 'listen:telegram');
+    const plistPath = report.plistPaths[0] as string;
+    const fresh = checkInstallsFor({ checkoutRoot: world.checkoutRoot, env: world.env, seams: world.seams });
+    const freshRow = fresh.ok ? fresh.value.find((row) => row.botId === 'listen:telegram') : undefined;
+    expect(freshRow?.reasons ?? []).not.toContain('restart-rule-changed');
+
+    // The job file an install before the rule wrote: KeepAlive true.
+    const text = readFileSync(plistPath, 'utf8');
+    const old = text.replace(/<key>KeepAlive<\/key>\s*<dict>[\s\S]*?<\/dict>/, '<key>KeepAlive</key>\n\t<true/>');
+    expect(old).not.toBe(text);
+    writeFileSync(plistPath, old);
+    const checked = checkInstallsFor({ checkoutRoot: world.checkoutRoot, env: world.env, seams: world.seams });
+    const row = checked.ok ? checked.value.find((candidate) => candidate.botId === 'listen:telegram') : undefined;
+    expect(row).toMatchObject({ status: 'needs-reinstall' });
+    expect(row?.reasons).toContain('restart-rule-changed');
+  });
+});
+
 describe('a job installed for another state root', () => {
   it('refuses a reinstall after the config adds a stateRoot, because the drain job watches the old inbox, and the check says so', () => {
     const world = installWorld();
@@ -1822,7 +1843,7 @@ describe('IO-05 skilled tree resolution', () => {
 });
 
 describe('IO-13 a channel listener installs as a kept-alive job', () => {
-  it('renders a held job that runs channel listen and is kept alive, records it under its own key, and uninstall removes it', () => {
+  it('renders a held job that runs channel listen and is kept alive after a failed exit only, records it under its own key, and uninstall removes it', () => {
     const world = installWorld();
     const label = buildListenLabel(IDENTITY, 'telegram');
     if (!label.ok) throw new Error(label.reason);
@@ -1834,7 +1855,8 @@ describe('IO-13 a channel listener installs as a kept-alive job', () => {
 
     const job = plistJson(report.plistPaths[0] as string);
     expect(job.Label).toBe(label.value);
-    expect(job.KeepAlive).toBe(true);
+    // A listener that exits 0 stopped on purpose, a rejected credential among others, so only a failed exit restarts it.
+    expect(job.KeepAlive).toEqual({ SuccessfulExit: false });
     expect(job.RunAtLoad).toBe(true);
     expect(job.ThrottleInterval).toBe(LISTEN_THROTTLE_SECONDS);
     expect(LISTEN_THROTTLE_SECONDS).toBe(60);
@@ -1864,7 +1886,8 @@ describe('IO-13 a channel listener installs as a kept-alive job', () => {
     const report = mustInstall(installWorld(), 'listen:discord');
     const job = plistJson(report.plistPaths[0] as string);
     expect(job.Label).toBe(label.value);
-    expect(job.KeepAlive).toBe(true);
+    // Every listener job restarts after a failed exit only, so a deliberate exit 0 stays stopped.
+    expect(job.KeepAlive).toEqual({ SuccessfulExit: false });
     expect(job.ThrottleInterval).toBe(LISTEN_THROTTLE_SECONDS);
     expect((job.ProgramArguments as string[]).slice(2, 5)).toEqual(['channel', 'listen', 'discord']);
 
@@ -1873,7 +1896,7 @@ describe('IO-13 a channel listener installs as a kept-alive job', () => {
     if (!parsed.ok) throw new Error(parsed.reason);
     const units = renderSystemdUnits(parsed.value);
     if (!units.ok) throw new Error(units.reason);
-    expect(units.value.service).toContain('Restart=always');
+    expect(units.value.service).toContain('Restart=on-failure');
     expect(units.value.service).toContain(`RestartSec=${LISTEN_THROTTLE_SECONDS}`);
     expect(units.value.service).toMatch(/^ExecStart=.* "channel" "listen" "discord" /m);
   });
@@ -1933,6 +1956,24 @@ describe('IO-13 a channel listener installs as a kept-alive job', () => {
     const refused = installSchedule(world.input('listen:terminal'));
     expect(refused).toMatchObject({ ok: false, reason: 'listen-channel-invalid' });
     expect(readdirSync(world.agentsDir)).toEqual([]);
+  });
+
+  it('installs listen:imessage as a launchd job and refuses it under systemd, writing no unit', () => {
+    const launchd = mustInstall(installWorld(), 'listen:imessage');
+    expect((plistJson(launchd.plistPaths[0] as string).ProgramArguments as string[]).slice(2, 5)).toEqual(['channel', 'listen', 'imessage']);
+
+    // A systemctl that answers every verb, so the systemd seams are reached without a real systemd.
+    const home = tempDir('bots-linux-home-');
+    const systemctl = (args: string[]): CommandResult => (args[0] === 'is-enabled' ? { status: 1, stdout: 'disabled\n', stderr: '' } : { status: 0, stdout: '', stderr: '' });
+    const seams: InstallerSeams = { ...systemdSeams({ accountHome: home, configHome: join(home, '.config'), systemctl }), checker: () => ({ exitCode: 0, lines: ['PASS: stub: checker stubbed'] }) };
+    const world = installWorld();
+    const refused = installSchedule(world.input('listen:imessage', { seams }));
+    expect(refused).toMatchObject({ ok: false, reason: 'listen-platform-refused' });
+    expect(!refused.ok && refused.detail).toContain('never on a Linux host');
+    expect(existsSync(join(home, '.config', 'systemd', 'user'))).toBe(false);
+    expect(readInstallRecord(world.stateRoot, IDENTITY, 'listen:imessage')).toBeNull();
+    // Telegram still installs through the same systemd seams, so only iMessage is refused.
+    expect(installSchedule(installWorld().input('listen:telegram', { seams })).ok).toBe(true);
   });
 });
 

@@ -3,8 +3,8 @@
 // ───────────────────────────────────────────────────────────────────
 //
 // A loopback stand-in for the GitHub REST endpoints bots calls: the
-// installation token exchange, opening a pull request, and reading a branch
-// ref. It checks the App JWT the way GitHub does (RS256 under the App's
+// installation token exchange, opening and listing pull requests, and reading
+// a branch ref. It checks the App JWT the way GitHub does (RS256 under the App's
 // public key, the right issuer, an expiry at most ten minutes out), issues
 // tokens of its own, and records every request so a test can read what was
 // sent. No test reaches the real API, and no real key or token is used.
@@ -55,6 +55,10 @@ export interface FakeGithubOptions {
   grant?: { permissions?: Record<string, string>; fullNames?: string[] };
   /** Answer the token request with a 307 to this base, to play a redirect. */
   redirectTokenTo?: string;
+  /** Answer every create-pull-request call with this status and no pull, to play a refused create. */
+  refuseCreate?: number;
+  /** Hold the answer to every token request after the first this long, to play a slow re-mint. */
+  slowRemintMs?: number;
 }
 
 /** A running fake, its base URL and what it saw. */
@@ -162,6 +166,7 @@ export async function startFakeGithub(options: FakeGithubOptions): Promise<FakeG
         return response.end();
       }
       if (request.method === 'POST' && tokenRoute !== null) {
+        if (options.slowRemintMs !== undefined && tokens.length > 0) await new Promise((done) => setTimeout(done, options.slowRemintMs));
         const checked = checkJwt(authorization, options, Math.floor(now().getTime() / 1000));
         if ('refusal' in checked) {
           entry.refusal = checked.refusal;
@@ -192,12 +197,25 @@ export async function startFakeGithub(options: FakeGithubOptions): Promise<FakeG
         });
       }
 
+      const query = new URL(request.url ?? '/', 'http://fake').searchParams;
       const repoRoute = /^\/repos\/([^/]+)\/([^/]+)\/(pulls|git\/ref\/heads\/(.+))$/.exec(path);
       if (repoRoute !== null) {
         const [, owner, name, rest, branch] = repoRoute;
         const scope = tokenScope(authorization);
         if (scope === null) return send(response, 401, { message: 'Bad credentials' });
         if (!scope.repositories.includes(name)) return send(response, 404, { message: 'Not Found' });
+        if (request.method === 'POST' && rest === 'pulls' && options.refuseCreate !== undefined) {
+          return send(response, options.refuseCreate, { message: 'Validation Failed' });
+        }
+        // Every pull the fake opened stays open, a head filter names it as `owner:branch`, and a base filter by its base.
+        if (request.method === 'GET' && rest === 'pulls') {
+          const head = query.get('head');
+          const base = query.get('base');
+          const open = pulls.filter((pull) => pull.repository === `${owner}/${name}`
+            && (head === null || `${owner}:${pull.head}` === head)
+            && (base === null || pull.base === base));
+          return send(response, 200, open.map((pull) => ({ number: pull.number, state: 'open', head: { ref: pull.head }, base: { ref: pull.base }, html_url: `https://github.com/${owner}/${name}/pull/${pull.number}` })));
+        }
         if (request.method === 'POST' && rest === 'pulls') {
           const fields = (body ?? {}) as { head?: string; base?: string; title?: string };
           const pull = { repository: `${owner}/${name}`, head: String(fields.head), base: String(fields.base), title: String(fields.title), number: pulls.length + 1 };
