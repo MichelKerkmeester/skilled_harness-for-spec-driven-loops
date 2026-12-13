@@ -112,8 +112,12 @@ const key = mapKey(verb, argv);
 const map = readMap(dir);
 const value = Object.prototype.hasOwnProperty.call(map, key) ? map[key] : 'ok';
 
-if (value.indexOf('file:') === 0) {
-  const name = value.slice('file:'.length);
+// A payload by file name, from the harness first and the crate's fixtures next. The fresh-file
+// form moves every expiry in it to 40 minutes and 30 seconds after the read, so a picture taken on
+// any day draws a live question that reads expires in 40m for its first half minute.
+const fresh = value.indexOf('fresh-file:') === 0;
+if (fresh || value.indexOf('file:') === 0) {
+  const name = value.slice(value.indexOf(':') + 1);
   const own = path.join(HARNESS, 'payloads', name);
   const crate = path.join(CRATE, 'tests', 'fixtures', 'payloads', name);
   const chosen = fs.existsSync(own) ? own : crate;
@@ -121,7 +125,12 @@ if (value.indexOf('file:') === 0) {
     process.stderr.write('shim: no payload named ' + name + '\n');
     process.exit(1);
   }
-  process.stdout.write(fs.readFileSync(chosen));
+  let body = fs.readFileSync(chosen, 'utf8');
+  if (fresh) {
+    const deadline = new Date(Date.now() + (40 * 60 + 30) * 1000).toISOString();
+    body = body.replace(/"expiresAt": *"[^"]*"/g, '"expiresAt": "' + deadline + '"');
+  }
+  process.stdout.write(body);
   process.exit(0);
 }
 

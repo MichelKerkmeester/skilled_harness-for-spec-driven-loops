@@ -13,7 +13,7 @@ use bots_tui::cli::Program;
 use bots_tui::components::footer_keys;
 use bots_tui::components::sidebar::sidebar_lines;
 use bots_tui::components::status_line::status_text;
-use bots_tui::ids::{BotId, Surface, Tab};
+use bots_tui::ids::{BotId, Surface};
 use bots_tui::keys::{FooterLine, Key};
 use bots_tui::model::{
     ActivityPayload, ConversationList, ConversationSummary, Message, Role, RunState, StatusPayload,
@@ -198,10 +198,8 @@ fn id_activity_and_inbox_rows_name_the_bot_by_its_alias() {
         Surface::Activity,
         Payload::Activity(activity.groups),
     );
-    state.active_tab = Tab::Activity;
     let drawn = draw_frame(&state, 90, 30).join("\n");
     assert!(drawn.contains("helper"), "{drawn}");
-    state.active_tab = Tab::Inbox;
     let drawn = draw_frame(&state, 90, 30).join("\n");
     assert!(drawn.contains("helper"), "{drawn}");
 }
@@ -286,8 +284,8 @@ fn id_the_list_payload_reads_titles_and_the_alias() {
     assert_eq!(list.conversations[1].title_source.as_deref(), Some("auto"));
 }
 
-/// The pane's title names the conversation's title between the bot and the count, and a
-/// conversation with no title draws today's caption.
+/// The page's title names the bot and its state and never the conversation's own title, which the
+/// turns under it already show.
 #[test]
 fn id_the_chat_title_names_the_conversation_title() {
     let mut state = helper_state(80, 24);
@@ -296,16 +294,9 @@ fn id_the_chat_title_names_the_conversation_title() {
         vec![titled("hello", Some("Release notes"), Some("operator"))],
     );
     let drawn = draw_frame(&state, 80, 24).join("\n");
-    assert!(
-        drawn.contains("helper \u{b7} Release notes \u{b7} "),
-        "{drawn}"
-    );
-    land_list(&mut state, vec![titled("hello", None, None)]);
-    let drawn = draw_frame(&state, 80, 24).join("\n");
+    assert!(drawn.contains("   helper  Needs you"), "{drawn}");
     assert!(!drawn.contains("Release notes"), "{drawn}");
-    assert!(drawn.contains("helper \u{b7} "), "{drawn}");
 }
-
 /// The picker draws each named conversation by its title, with its id after it, and one without a
 /// title by its id alone.
 #[test]
@@ -379,28 +370,20 @@ fn id_long_and_wide_titles_draw_within_the_pane() {
         &mut state,
         vec![titled("hello", Some(&wide), Some("operator"))],
     );
-    // A wide character takes two cells, and the test backend reads the second as a blank.
+    // The page's title never carries the conversation's title, so a wide one cannot push the
+    // state word or the next-waiting key off the line.
     let drawn = draw_frame(&state, 80, 24);
-    let title_row = drawn
-        .iter()
-        .find(|row| row.contains("\u{7d71}"))
-        .expect("drawn");
-    assert!(title_row.contains("helper \u{b7} \u{7d71}"), "{title_row}");
     assert!(
-        title_row.contains("\u{2026}"),
-        "a cut title ends on the ellipsis: {title_row}"
+        drawn
+            .iter()
+            .any(|row| row.starts_with("   helper  Needs you")),
+        "{drawn:#?}"
     );
-    // The cut title stays inside the pane's text columns, so the cells where a box's side and
-    // the blank before it once stood hold no word: the ruled page gives the title a row of its
-    // own and leaves those cells blank.
-    let cells: Vec<char> = title_row.chars().collect();
-    assert_eq!(
-        (cells[cells.len() - 3], cells[cells.len() - 2]),
-        (' ', ' '),
-        "{title_row}"
+    assert!(
+        !drawn.iter().any(|row| row.contains("\u{7d71}")),
+        "{drawn:#?}"
     );
 }
-
 // ───────────────────────────────────────────────────────────────────
 // 5. RENAME
 // ───────────────────────────────────────────────────────────────────
@@ -688,12 +671,14 @@ fn id_a_reply_from_an_addressed_bot_names_its_alias() {
         Surface::Status,
         Payload::Status(aliased_status(&[("hello", "helper"), ("digest", "dee")])),
     );
+    // The addressed bot's turns are its own story, so they draw on its page.
+    state.chat_view.bot = Some(BotId("digest".to_string()));
     land(
         &mut state,
         Surface::Chat,
         Payload::Chat(Transcript {
             version: 1,
-            conversation_id: "hello".to_string(),
+            conversation_id: "digest".to_string(),
             messages: vec![
                 Message {
                     id: "m1".to_string(),
@@ -722,8 +707,7 @@ fn id_a_reply_from_an_addressed_bot_names_its_alias() {
     assert!(drawn.contains("\u{2192} dee"), "{drawn}");
 }
 
-/// The Routines rows name a bot by its alias, the detail column's head keeps the id beside it, and
-/// the Chat tab's ask row names the asking bot by its alias.
+/// The page's ask row names the asking bot by its alias.
 #[test]
 fn id_routines_the_detail_head_and_the_ask_row_name_the_alias() {
     let mut state = support::base(120, 30);
@@ -732,47 +716,7 @@ fn id_routines_the_detail_head_and_the_ask_row_name_the_alias() {
         Surface::Status,
         Payload::Status(aliased_status(&[("hello", "helper"), ("digest", "dee")])),
     );
-    let routines: bots_tui::model::RoutinesPayload = serde_json::from_str(
-        &std::fs::read_to_string(support::payload_path("routines.json")).expect("reads"),
-    )
-    .expect("parses");
-    land(
-        &mut state,
-        Surface::Routines,
-        Payload::Routines(routines.routines),
-    );
-    state.active_tab = Tab::Routines;
-    let drawn = draw_frame(&state, 90, 30).join("\n");
-    assert!(drawn.contains("\u{2713} dee"), "{drawn}");
-    assert!(!drawn.contains("\u{2713} digest"), "{drawn}");
-
-    let activity: ActivityPayload = serde_json::from_str(
-        &std::fs::read_to_string(support::payload_path("activity.json")).expect("reads"),
-    )
-    .expect("parses");
-    land(
-        &mut state,
-        Surface::Activity,
-        Payload::Activity(activity.groups),
-    );
-    state.active_tab = Tab::Activity;
-    let drawn = draw_frame(&state, 120, 30).join("\n");
-    assert!(drawn.contains("helper (hello)"), "{drawn}");
-    state.active_tab = Tab::Inbox;
-    let drawn = draw_frame(&state, 120, 30).join("\n");
-    assert!(
-        drawn.contains("helper (hello)"),
-        "the Inbox detail head: {drawn}"
-    );
-    state.active_tab = Tab::Routines;
-    let drawn = draw_frame(&state, 120, 30).join("\n");
-    assert!(
-        drawn.contains("dee (digest)"),
-        "the Routines detail head: {drawn}"
-    );
-
     // The ask row stands above the composer only beside the bots column, in a tall body.
-    state.active_tab = Tab::Chat;
     state.size = Size {
         cols: 140,
         rows: 40,
@@ -1052,7 +996,7 @@ fn id_the_confirm_line_names_the_alias_and_the_id() {
         Surface::Routines,
         Payload::Routines(routines.routines),
     );
-    state.active_tab = Tab::Routines;
+    state.chat_view.bot = Some(BotId("digest".to_string()));
     update(&mut state, Msg::Key(Key::Char('/')));
     type_keys(&mut state, "pause");
     update(&mut state, Msg::Key(Key::Enter));
@@ -1064,7 +1008,7 @@ fn id_the_confirm_line_names_the_alias_and_the_id() {
     assert!(line.contains("dee (digest)"), "{line}");
 }
 
-/// The answer panel's grant row names the bot by its alias with its id.
+/// The card's grant row names the bot by its alias with its id.
 #[test]
 fn id_the_grant_row_names_the_alias_and_the_id() {
     let mut state = helper_state(100, 30);
@@ -1076,9 +1020,11 @@ fn id_the_grant_row_names_the_alias_and_the_id() {
             });
         }
     }
-    state.active_tab = Tab::Inbox;
-    update(&mut state, Msg::Key(Key::Enter));
-    assert!(state.overlay.is_some(), "Enter opens the answer panel");
+    update(&mut state, Msg::Key(Key::Alt('n')));
+    assert!(
+        state.overlay.is_some(),
+        "the next-waiting key opens the card"
+    );
     let drawn = draw_frame(&state, 100, 30).join("\n");
     assert!(drawn.contains("from helper (hello)"), "{drawn}");
 }

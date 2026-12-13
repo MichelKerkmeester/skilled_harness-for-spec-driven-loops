@@ -6,14 +6,13 @@
 //! the checkout defines listed, a bot that never ran last with its idle mark.
 
 use super::support::*;
-use bots_tui::ids::Tab;
 use bots_tui::model::CheckoutScope;
 use bots_tui::state::{Payload, State};
 use bots_tui::Options;
 
 /// The Activity tab at a size, with the status, inbox and activity fixtures landed.
 fn landed(cols: u16, rows: u16) -> State {
-    let mut state = base(cols, rows, Tab::Activity);
+    let mut state = base(cols, rows);
     land(&mut state, Payload::Inbox(inbox_fixture()));
     land(&mut state, Payload::Activity(activity_fixture()));
     state
@@ -56,20 +55,19 @@ fn from_100_columns_the_ruled_column_grows_with_the_width() {
     }
 }
 
-/// Below 100 columns the ruled frame keeps the list and the detail stacked under it with no
-/// column of bots.
+/// At 100 columns the bots stand beside the page as a column, and one column narrower they stack
+/// above it: the same bots, drawn once in either arrangement.
 #[test]
-fn below_100_columns_no_column_draws() {
-    let state = landed(99, 30);
-    assert_eq!(state.column_width(), 0);
-    let drawn = draw_frame(&state, 99, 30, Options::default());
-    assert!(drawn[2].starts_with("   Activity"), "{drawn:#?}");
-    assert!(
-        drawn
-            .iter()
-            .any(|row| row.contains("hello \u{b7} 1 needs you")),
-        "{drawn:#?}"
-    );
+fn the_column_breakpoint_sits_between_99_and_100_columns() {
+    let wide = landed(100, 30);
+    assert!(wide.sidebar() && !wide.stacked());
+    let narrow = landed(99, 30);
+    assert!(narrow.stacked() && !narrow.sidebar());
+    for (state, cols) in [(&wide, 100u16), (&narrow, 99)] {
+        let drawn = draw_frame(state, cols, 30, Options::default());
+        let counts = drawn.iter().filter(|row| row.contains("Bots 4")).count();
+        assert_eq!(counts, 1, "{cols} columns names the bots once: {drawn:#?}");
+    }
 }
 
 /// The panel lists every bot the checkout defines, and a bot that never ran stands last, in the

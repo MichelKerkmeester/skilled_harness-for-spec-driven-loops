@@ -148,7 +148,9 @@ fn runs_unavailable_marks_the_page_and_keeps_the_turns() {
         "{drawn}"
     );
     assert!(drawn.contains("what changed on main"), "{drawn}");
-    assert!(drawn.contains("Two threads wait on you"), "{drawn}");
+    assert!(drawn.contains("Three merges"), "{drawn}");
+    // The other bot's turns in the same file are its own story, never this page's.
+    assert!(!drawn.contains("Two threads wait on you"), "{drawn}");
 }
 
 /// A read that fails after a good one keeps the page and marks it stale; a first read that fails
@@ -160,7 +162,13 @@ fn runs_unavailable_keeps_a_stale_page_and_names_a_first_failure() {
     let frame = draw_frame(&state, 120, 36);
     let drawn = frame.join("\n");
     let schedule = row_of(&frame, "every day at 09:00").unwrap_or_else(|| panic!("{drawn}"));
-    assert!(frame[schedule].trim_end().ends_with("stale"), "{drawn}");
+    // The stale word stands in front of the schedule line's keys.
+    assert!(
+        frame[schedule]
+            .trim_end()
+            .ends_with("stale \u{b7} e edit \u{b7} p pause"),
+        "{drawn}"
+    );
     assert!(drawn.contains("hello asks"), "{drawn}");
 
     let mut first = support::base(120, 36);
@@ -185,4 +193,27 @@ fn timeline_order_draws_runs_on_a_page_with_no_turn() {
     assert!(drawn.contains("run failed"), "{drawn}");
     assert!(drawn.contains("run working"), "{drawn}");
     assert!(drawn.contains("every day at 09:00"), "{drawn}");
+}
+
+/// The page title's key and the schedule line's keys end in one column, as the mockup draws the
+/// two lines' right edges, at a wide and a narrow size.
+#[test]
+fn the_title_and_schedule_lines_end_in_one_column() {
+    for (cols, rows) in [(140u16, 40u16), (80, 24)] {
+        let mut state = page(cols, rows);
+        state.page_expanded = true;
+        let frame = draw_frame(&state, cols, rows);
+        let end_of = |words: &str| {
+            let row = row_of(&frame, words).unwrap_or_else(|| {
+                panic!("{cols}x{rows} draws no {words:?}:\n{}", frame.join("\n"))
+            });
+            frame[row].trim_end().chars().count()
+        };
+        assert_eq!(
+            end_of("next waiting"),
+            end_of("p pause"),
+            "{cols}x{rows}:\n{}",
+            frame.join("\n")
+        );
+    }
 }

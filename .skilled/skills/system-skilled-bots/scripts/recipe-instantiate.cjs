@@ -15,11 +15,13 @@
 //     [--param <name>=<value>]... [--recipes-dir <path>]
 //   node recipe-instantiate.cjs --check [--recipes-dir <path>]
 //
-// Output: `WROTE: <path>` and one `COMMAND: <command>` line per operator
-// command on a fill, or one `PASS: <recipe-name>` or
-// `FAIL: <recipe-name>: <reason>: <detail>` line per recipe on the gate.
-// Exit 0 on success, 1 when a recipe fails the gate, 2 on a refusal or a
-// usage error.
+// Output on a fill: `WROTE: <path>`, then the definition checker's lines for
+// that one bot, then one `COMMAND: <command>` line per operator command once
+// the check passes. When the check fails, an `INFO: kept:` line names the
+// file, which stays on disk, and how to fix or remove it. On the gate: one `PASS: <recipe-name>` or
+// `FAIL: <recipe-name>: <reason>: <detail>` line per recipe. Exit 0 on
+// success, 1 when a recipe fails the gate or the written bot fails its
+// check, 2 on a refusal, a usage error or a check that could not finish.
 
 'use strict';
 
@@ -293,6 +295,13 @@ function checkRecipes(options = {}) {
       const target = join(checkout, 'bots', filled.value.botId, DEFINITION_FILE);
       mkdirSync(dirname(target), { recursive: true });
       writeFileSync(target, filled.value.text);
+      // A recipe that binds a spec folder names one the operator already has, and the
+      // checker refuses a folder that holds no spec.md, so the gate makes the sample's.
+      const specFolder = loaded.value.samples.spec_folder;
+      if (typeof specFolder === 'string' && !specFolder.startsWith('/') && !specFolder.split('/').includes('..')) {
+        mkdirSync(join(checkout, specFolder), { recursive: true });
+        writeFileSync(join(checkout, specFolder, 'spec.md'), '# Sample spec folder for the recipe gate\n');
+      }
 
       const result = spawnSync(process.execPath, [CHECKER, checkout], { env: process.env, encoding: 'utf8' });
       if (result.status === 0) {
@@ -407,13 +416,47 @@ function main(argv) {
     }
     if (stats.isSymbolicLink()) return refuseLine(recipeName, { reason: 'bot-path-outside', detail: step });
   }
-  if (existsSync(target)) return refuseLine(recipeName, { reason: 'bot-exists', detail: target });
+  if (existsSync(target)) {
+    // A fill whose check failed keeps its file, so a rerun lands here and says what to do with it.
+    return refuseLine(recipeName, { reason: 'bot-exists', detail: `${target} is already there; ${keptAdvice(checkoutRoot, filled.value.botId)}` });
+  }
 
   mkdirSync(dirname(target), { recursive: true });
   writeFileSync(target, filled.value.text, { flag: 'wx' });
   console.log(`WROTE: ${target}`);
+  // The author sees what the checker says of this file now, not at the first install or fire.
+  const check = checkWritten(checkoutRoot, filled.value.botId);
+  for (const line of check.lines) console.log(line);
+  if (check.exitCode !== 0) {
+    console.log(`INFO: kept: ${target} was written and kept; ${keptAdvice(checkoutRoot, filled.value.botId)}`);
+    return check.exitCode;
+  }
   for (const command of filled.value.commands) console.log(`COMMAND: ${command}`);
   return 0;
+}
+
+/** What to do with a bot file a fill left behind: fix and recheck it, or remove its folder to fill again. */
+function keptAdvice(checkoutRoot, botId) {
+  const root = resolve(checkoutRoot);
+  return `fix it and rerun node ${shellQuote(CHECKER)} ${shellQuote(root)} --bot ${botId}, or remove ${shellQuote(join(root, 'bots', botId))} to fill the recipe again`;
+}
+
+/** One path as a POSIX shell word, so advice holding a space or a quote still works when pasted. */
+function shellQuote(value) {
+  return `'${value.replace(/'/g, `'\\''`)}'`;
+}
+
+/**
+ * Run the definition checker on the one bot a fill wrote.
+ *
+ * @returns {{lines: string[], exitCode: 0|1|2}} The checker's lines, and 0 when it passes, 1 when the bot fails an invariant and 2 when the check could not finish.
+ */
+function checkWritten(checkoutRoot, botId) {
+  const result = spawnSync(process.execPath, [CHECKER, resolve(checkoutRoot), '--bot', botId], { env: process.env, encoding: 'utf8' });
+  const lines = (result.stdout ?? '').split(/\r?\n/).filter((line) => line !== '');
+  if (result.status === 0 || result.status === 1) return { lines, exitCode: result.status };
+  const code = result.status === null ? (result.error && result.error.code ? result.error.code : 'null') : result.status;
+  return { lines: [...lines, `FAIL: ${botId}: checker-exit: ${code}`], exitCode: 2 };
 }
 
 if (require.main === module) {

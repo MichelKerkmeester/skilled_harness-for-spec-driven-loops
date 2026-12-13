@@ -7,7 +7,7 @@
 
 use super::support::*;
 use bots_tui::app::App;
-use bots_tui::ids::{BotId, ItemId, Tab};
+use bots_tui::ids::{BotId, ItemId};
 use bots_tui::keys::Key;
 use bots_tui::model::{Grant, ItemState};
 use bots_tui::state::{Msg, Phase, Read};
@@ -18,7 +18,6 @@ use ratatui::backend::TestBackend;
 fn land(app: &mut App<'_, TestBackend>, id: &str) {
     assert_eq!(press(app, Key::Alt('n')), None);
     assert!(app.settle(SETTLE), "the page reads land");
-    assert_eq!(app.state.active_tab, Tab::Chat);
     let open = app
         .state
         .overlay
@@ -66,6 +65,38 @@ fn enter_twice_arms_then_sends_one_approval() {
     });
 }
 
+/// An item whose expiry has passed while the list still shows it open takes no answer: neither
+/// `Enter` nor a digit arms it, nothing is written and the card says why.
+#[test]
+fn an_expired_item_never_arms() {
+    flow("af-card-expired", "ok", |app, fx| {
+        land(app, HELLO);
+        let until = app
+            .state
+            .overlay
+            .as_ref()
+            .map(|open| open.item.expires_at.clone())
+            .expect("the card holds the prompt");
+        let past = bots_tui::model::parse_utc(&until).expect("the fixture's expiry parses") + 1;
+        app.handle(Msg::Tick { now: past });
+        for key in [Key::Enter, Key::Char('1'), Key::Enter] {
+            assert_eq!(press(app, key), None, "{key:?} sends nothing");
+        }
+        assert_eq!(armed(app), None);
+        assert!(answers(fx).is_empty(), "{:?}", answers(fx));
+        let drawn = draw(app);
+        assert!(frame_text(&drawn).contains("takes no answer"), "{drawn:#?}");
+        // The status bar offers no key that would arm or send on it.
+        let bar = drawn.last().cloned().unwrap_or_default();
+        for label in ["Enter arm", "1-9 pick", "t type", "n deny"] {
+            assert!(
+                !bar.contains(label),
+                "{label} offered on an expired item: {bar:?}"
+            );
+        }
+    });
+}
+
 /// A refresh between the two presses that moves the inbox and its selection to another item still
 /// sends the armed answer to the card's own item, and one that closes the item sends nothing.
 #[test]
@@ -85,7 +116,6 @@ fn refresh_between_presses_never_answers_another_item() {
             .expect("the fixture lists the item");
         rows.push(hello);
         inject_inbox(app, rows);
-        app.state.inbox_view.selected = Some(ItemId(DIGEST.to_string()));
         app.state.chat_view.scroll_from_bottom = 0;
 
         assert_eq!(press(app, Key::Enter), None);
@@ -281,6 +311,84 @@ fn a_grant_on_the_card_keeps_its_confirm_step() {
             )]
         );
     });
+}
+
+/// The next-waiting key opens a question on another bot's page before that bot's conversation has
+/// loaded. When a conversation newer than the question lands, the card stays in view and the
+/// footer offers its keys. Paged off the card to the newest turn, the footer stops offering them
+/// and `Enter` brings the card back rather than arming a reply the operator cannot see.
+fn the_card_outlasts_a_conversation_that_lands_after_it(cols: u16, rows: u16) {
+    flow(
+        &format!("af-card-outlasts-the-conversation-{cols}x{rows}"),
+        "ok",
+        |app, _fx| {
+            app.handle(Msg::Resize { cols, rows });
+            select(app, DIGEST);
+            assert!(app.settle(SETTLE), "digest's page reads land");
+            select(app, HELLO);
+            land_conversation_past_the_question(app);
+            let drawn = draw_at(app, cols, rows);
+            let text = frame_text(&drawn);
+            let footer = drawn.last().expect("the frame has rows");
+            assert!(
+                !bots_tui::layout::chat::card_lines_shown(&app.state).is_empty()
+                    && text.contains("Type an answer"),
+                "the card draws at {cols}x{rows}: {drawn:#?}"
+            );
+            // A window that holds the whole card draws its head and question too; a shorter one
+            // ends on the card's last line, as it does when the conversation was already there.
+            if rows >= 24 {
+                assert!(
+                    text.contains(" asks \u{b7} ") && text.contains("Ship the release?"),
+                    "the card's head and question draw at {cols}x{rows}: {drawn:#?}"
+                );
+            }
+            assert!(
+                footer.contains("Enter arm"),
+                "the footer offers the drawn card's keys: {footer:?}"
+            );
+
+            // Paged down to the newest turn, the card leaves the window.
+            for _ in 0..500 {
+                if app.state.chat_view.scroll_from_bottom == 0 {
+                    break;
+                }
+                press(app, Key::PageDown);
+            }
+            assert_eq!(app.state.chat_view.scroll_from_bottom, 0);
+            let drawn = draw_at(app, cols, rows);
+            let text = frame_text(&drawn);
+            let footer = drawn.last().expect("the frame has rows");
+            assert!(
+                bots_tui::layout::chat::card_lines_shown(&app.state).is_empty()
+                    && !text.contains("Type an answer"),
+                "the newest turns leave no room for the card: {drawn:#?}"
+            );
+            for key in ["Enter arm", "Esc close", "move", "type"] {
+                assert!(
+                    !footer.contains(key),
+                    "the footer offers {key:?} for a card it does not draw: {footer:?}"
+                );
+            }
+            assert_eq!(press(app, Key::Enter), None);
+            assert_eq!(armed(app), None, "Enter armed a reply off the screen");
+            let drawn = draw_at(app, cols, rows);
+            assert!(
+                frame_text(&drawn).contains("Type an answer"),
+                "Enter brings the card back: {drawn:#?}"
+            );
+        },
+    );
+}
+
+#[test]
+fn the_card_outlasts_a_newer_conversation_on_a_short_screen() {
+    the_card_outlasts_a_conversation_that_lands_after_it(60, 14);
+}
+
+#[test]
+fn the_card_outlasts_a_newer_conversation_at_the_reference_size() {
+    the_card_outlasts_a_conversation_that_lands_after_it(80, 24);
 }
 
 /// The rows of one frame as one text, so a phrase can be looked for wherever it is drawn.

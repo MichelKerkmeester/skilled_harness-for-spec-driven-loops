@@ -9,11 +9,10 @@ use ratatui::backend::TestBackend;
 use ratatui::Terminal;
 
 use super::support::*;
-use bots_tui::ids::{BotId, ItemId, Tab};
+use bots_tui::ids::BotId;
 use bots_tui::keys::Key;
 use bots_tui::model::{
-    ActivityGroup, ActivityRow, Grant, InboxItem, ItemState, RunState, StatusLastRun,
-    StatusPayload, StatusRow,
+    ActivityGroup, ActivityRow, RunState, StatusLastRun, StatusPayload, StatusRow,
 };
 use bots_tui::screens;
 use bots_tui::state::{Group, Payload, State};
@@ -32,11 +31,6 @@ const LAST_WIDE: usize = 36;
 /// The divider the column of bots closes on.
 const BAR: char = '\u{2502}';
 
-/// Draws the pane body at one size and returns every row's cells.
-fn body(state: &State, cols: u16, rows: u16) -> Vec<String> {
-    draw_body(state, cols, rows, boxed()).0
-}
-
 /// The drawn body rows up to the last one, each with the frame row it draws on.
 fn body_rows<'a>(drawn: &'a [String], last: usize) -> impl Iterator<Item = (usize, &'a str)> + 'a {
     drawn
@@ -45,94 +39,6 @@ fn body_rows<'a>(drawn: &'a [String], last: usize) -> impl Iterator<Item = (usiz
         .take(last.saturating_add(1))
         .skip(FIRST)
         .map(|(y, row)| (y, row.as_str()))
-}
-
-/// The text one drawn row holds right of the bots column's divider, trimmed at both ends.
-fn detail(row: &str) -> String {
-    row.rsplit(BAR).next().unwrap_or(row).trim().to_string()
-}
-
-/// Whether a drawn row is a rule across the pane, as the one the detail stacks under.
-fn rule(row: &str) -> bool {
-    let text = detail(row);
-    !text.is_empty() && text.chars().all(|c| c == '\u{2500}')
-}
-
-/// The row whose detail text holds a phrase.
-fn page_row(drawn: &[String], phrase: &str) -> Option<usize> {
-    body_rows(drawn, LAST_WIDE)
-        .find(|(_, row)| detail(row).contains(phrase))
-        .map(|(y, _)| y)
-}
-
-/// The page stacks under the list on a rule of its own, naming the bot and what it does now and
-/// opening on the ask, and a grant reads as the phrase its rung means.
-#[test]
-fn detail_draws_as_a_text_column_at_120() {
-    let state = frame_state("Shell, Activity tab, rows", 120, 40);
-    let drawn = body(&state, 120, 40);
-    let top = (FIRST..=LAST_WIDE)
-        .find(|y| rule(&drawn[*y]))
-        .expect("the page stacks under a rule");
-    assert_eq!(
-        detail(&drawn[top + 1]),
-        "hello \u{b7} 1 needs you",
-        "the page names the bot and what it does now"
-    );
-    assert_eq!(
-        detail(&drawn[top + 3]),
-        "Ship the release?",
-        "the page opens on the ask"
-    );
-
-    // A grant reads as the phrase its rung means, so the reader learns why the bot asks.
-    let item = InboxItem {
-        id: ItemId("20261125T211204Z-7c1e9a40".to_string()),
-        bot_id: "hello".to_string(),
-        question: "Ship the release?".to_string(),
-        state: ItemState::Open,
-        at: NOW.to_string(),
-        expires_at: NOW.to_string(),
-        grants: Some(Grant {
-            kind: "send".to_string(),
-            rung: "kind".to_string(),
-        }),
-        ..InboxItem::default()
-    };
-    let mut state = base(120, 40, Tab::Inbox);
-    land(&mut state, Payload::Inbox(vec![item.clone()]));
-    let drawn = body(&state, 120, 40);
-    let granted =
-        page_row(&drawn, "asks because of its kind").expect("the page names why the bot asks");
-    assert_eq!(
-        detail(&drawn[granted]),
-        "send \u{b7} asks because of its kind"
-    );
-
-    // An item that carries no grant draws no grant line.
-    let mut state = base(120, 40, Tab::Inbox);
-    land(
-        &mut state,
-        Payload::Inbox(vec![InboxItem {
-            grants: None,
-            ..item
-        }]),
-    );
-    let drawn = body(&state, 120, 40);
-    for (y, row) in body_rows(&drawn, LAST_WIDE) {
-        assert!(
-            !detail(row).contains("asks because"),
-            "row {y} names a grant the item does not carry"
-        );
-    }
-
-    // A page body has no row to stack a page under, so it draws no page.
-    let heading = "Activity, loading";
-    let state = frame_state(heading, 120, 40);
-    let drawn = body(&state, 120, 40);
-    for (y, row) in body_rows(&drawn, LAST_WIDE) {
-        assert!(!rule(row), "{heading} row {y} stacks a page: {row:?}");
-    }
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -167,8 +73,8 @@ fn run(class: Option<&str>, reason: Option<&str>) -> StatusLastRun {
 
 /// A state at 140x40 on one tab whose status read names one bot in the `ok` state, carrying the
 /// last run a case gives it, with no Inbox item and no Activity read to outrank that run.
-fn one_bot(tab: Tab, last_run: Option<StatusLastRun>) -> State {
-    let mut state = base(140, 40, tab);
+fn one_bot(last_run: Option<StatusLastRun>) -> State {
+    let mut state = base(140, 40);
     land(
         &mut state,
         Payload::Status(StatusPayload {
@@ -227,9 +133,10 @@ fn bot_lines(drawn: &[String]) -> (String, String) {
 }
 
 /// The column of bots arrives at the width the key logic measures, so a frame one column narrower
-/// keeps its pane whole while a wider one gives up its left columns to the bots. The column takes
-/// no key of its own, and a status read that names no bot leaves the body whole, so a screen that
-/// never heard of a bot draws exactly the frame it drew before the column existed.
+/// stacks the bots above the page across the whole width while a wider one gives up its left
+/// columns to them. The column takes no key of its own, and a status read that names no bot leaves
+/// the body whole, so a screen that never heard of a bot draws exactly the frame it drew before
+/// the column existed.
 #[test]
 fn vr_14_sidebar_draws_from_100_columns_and_takes_no_key() {
     let bots = status_fixture()
@@ -239,14 +146,19 @@ fn vr_14_sidebar_draws_from_100_columns_and_takes_no_key() {
         .count();
     assert_eq!(bots, 4, "the status fixture lists four bots");
 
-    // One column below the width the state measures at, the pane keeps every column of the body.
+    // One column below the width the state measures at, the bots stack above the page: the
+    // count stands on the body's first row across the whole width and no divider runs down it.
     let below = RULED_SIDEBAR_FROM - 1;
-    let narrow = frame_state("Shell, Activity tab, rows", below, 40);
+    let narrow = frame_state("Page, every read landed", below, 40);
     assert!(!narrow.sidebar(), "{below} columns draws no column of bots");
+    assert!(
+        narrow.stacked(),
+        "{below} columns stacks the bots above the page"
+    );
     let drawn = draw_frame(&narrow, below, 40, boxed());
     assert!(
-        !drawn[TITLE].contains(" Bots "),
-        "{below} columns draws the count: {:?}",
+        drawn[TITLE].trim() == format!("Bots {bots}"),
+        "{below} columns does not name the stacked bots: {:?}",
         drawn[TITLE]
     );
     for (y, row) in body_rows(&drawn, LAST_WIDE) {
@@ -259,7 +171,7 @@ fn vr_14_sidebar_draws_from_100_columns_and_takes_no_key() {
     // From that width the column draws its count on its title row and its divider on every body
     // row.
     for cols in [RULED_SIDEBAR_FROM, 140] {
-        let state = frame_state("Shell, Activity tab, rows", cols, 40);
+        let state = frame_state("Page, every read landed", cols, 40);
         assert!(state.sidebar(), "{cols} columns draws the column of bots");
         let divider = usize::from(state.column_width());
         let drawn = draw_frame(&state, cols, 40, boxed());
@@ -277,23 +189,8 @@ fn vr_14_sidebar_draws_from_100_columns_and_takes_no_key() {
         }
     }
 
-    // A Down press acts on the main pane alone, so it selects the row it selected while the pane
-    // still held the whole body.
-    let mut plain = frame_state("Shell, Activity tab, rows", below, 40);
-    press(&mut plain, Key::Down);
-    let selected = plain.activity_view.selected.clone();
-    assert!(selected.is_some(), "the fixture selects a row");
-    for cols in [RULED_SIDEBAR_FROM, 140] {
-        let mut state = frame_state("Shell, Activity tab, rows", cols, 40);
-        press(&mut state, Key::Down);
-        assert_eq!(
-            state.activity_view.selected, selected,
-            "the Down key lands on another row at {cols} columns"
-        );
-    }
-
     // A status read that names no bot draws no column, so the body stays whole at any width.
-    let mut bare = base(140, 40, Tab::Activity);
+    let mut bare = base(140, 40);
     land(
         &mut bare,
         Payload::Status(StatusPayload {
@@ -345,7 +242,7 @@ fn vr_14_sidebar_line_follows_the_first_rule_that_applies() {
             " \u{b7} crashed \u{b7} operator",
         ),
     ] {
-        let state = one_bot(Tab::Activity, Some(run(class, reason)));
+        let state = one_bot(Some(run(class, reason)));
         let drawn = draw_frame(&state, 140, 40, Options::default());
         let (first, second) = bot_lines(&drawn);
         assert!(
@@ -365,7 +262,7 @@ fn vr_14_sidebar_line_follows_the_first_rule_that_applies() {
         (None, Some("disabled")),
         (None, None),
     ] {
-        let state = one_bot(Tab::Activity, Some(run(class, reason)));
+        let state = one_bot(Some(run(class, reason)));
         let drawn = draw_frame(&state, 140, 40, Options::default());
         let (first, second) = bot_lines(&drawn);
         assert!(
@@ -379,7 +276,7 @@ fn vr_14_sidebar_line_follows_the_first_rule_that_applies() {
     }
 
     // A bot that has recorded no run says so, rather than leaving the line blank.
-    let state = one_bot(Tab::Activity, None);
+    let state = one_bot(None);
     let drawn = draw_frame(&state, 140, 40, Options::default());
     assert_eq!(
         bot_lines(&drawn).1,
@@ -393,9 +290,9 @@ fn vr_14_sidebar_line_follows_the_first_rule_that_applies() {
 /// every tab drawn beside it.
 #[test]
 fn vr_14_sidebar_never_claims_work_from_an_old_read() {
-    for tab in [Tab::Inbox, Tab::Routines, Tab::Chat] {
+    for tab in ["page"] {
         for (age, read) in [(Some(31_000i64), "31s old"), (None, "missing")] {
-            let mut state = one_bot(tab, Some(run(None, None)));
+            let mut state = one_bot(Some(run(None, None)));
             if let Some(age) = age {
                 land_working(&mut state, age);
             }
@@ -419,7 +316,7 @@ fn vr_14_sidebar_never_claims_work_from_an_old_read() {
         }
 
         // A read inside the window is the one the column trusts, so the bot draws at work.
-        let mut fresh = one_bot(tab, Some(run(None, None)));
+        let mut fresh = one_bot(Some(run(None, None)));
         land_working(&mut fresh, 29_000);
         let drawn = draw_frame(&fresh, 140, 40, Options::default());
         let (first, second) = bot_lines(&drawn);
@@ -447,9 +344,6 @@ const PORTRAIT_COLS: u16 = 46;
 
 /// The rows of the portrait phone frame.
 const PORTRAIT_ROWS: u16 = 36;
-
-/// The rows a phone keyboard leaves visible at the bottom of the portrait frame.
-const KEYBOARD_ROWS: usize = 16;
 
 /// The columns of the landscape phone frame.
 const LANDSCAPE_COLS: u16 = 92;
@@ -488,96 +382,6 @@ fn assert_whole_footer(drawn: &[String], rows: u16, first_label: &str, second_la
     }
 }
 
-/// The bottom sixteen rows of the portrait frame, which is what a phone shows with its keyboard
-/// open, hold the selected row with its docked detail on the three list tabs, the composer and the
-/// newest reply's facts on Chat, the first reply of an open approval and the title of an empty
-/// Activity page.
-#[test]
-fn vr_15_portrait_keeps_the_selected_row_in_the_bottom_rows() {
-    let opts = Options::default();
-    let (cols, rows) = (PORTRAIT_COLS, PORTRAIT_ROWS);
-    let first_kept = usize::from(rows) - KEYBOARD_ROWS;
-
-    // Each list tab docks the selected row's first line under one rule, and both stand inside the
-    // rows a keyboard leaves alone.
-    // Each list tab stacks the selected row's detail under a rule across the pane, and the rule and
-    // the line naming the row's bot under it stand inside the rows a keyboard leaves.
-    for (heading, bot) in [
-        ("Shell, Activity tab, rows", "hello"),
-        ("Shell, Inbox tab, open and expired items", "hello"),
-        ("Shell, Routines tab, rows", "digest"),
-    ] {
-        let state = frame_state(heading, cols, rows);
-        let drawn = draw_frame(&state, cols, rows, opts);
-        let rule = (1..drawn.len() - 2)
-            .find(|y| {
-                let row = drawn[*y].trim();
-                row.chars().count() == usize::from(cols) - 2 && row.chars().all(|c| c == DOCK_RULE)
-            })
-            .unwrap_or_else(|| panic!("{heading} stacks no detail: {drawn:#?}"));
-        assert!(
-            rule + 1 >= first_kept,
-            "{heading} stacks its detail on row {rule}, above the rows a keyboard leaves"
-        );
-        assert!(
-            drawn[rule + 1].contains(bot),
-            "{heading} names no {bot} under the detail's rule: {drawn:#?}"
-        );
-    }
-
-    // Chat keeps its composer and the newest reply's facts line in the same rows, because a reply
-    // the reader cannot reach is worse than a transcript that scrolls.
-    let mut chat = base(cols, rows, Tab::Chat);
-    chat.chat_view.bot = Some(BotId("hello".to_string()));
-    land(&mut chat, Payload::Inbox(inbox_fixture()));
-    land(&mut chat, Payload::Chat(chat_fixture()));
-    let drawn = draw_frame(&chat, cols, rows, opts);
-    let composer = drawn
-        .iter()
-        .position(|row| row.contains("Enter to type"))
-        .expect("the chat draws no composer");
-    assert!(
-        composer >= first_kept,
-        "the composer stands on row {composer}, above the rows a keyboard leaves"
-    );
-    let newest = drawn
-        .iter()
-        .position(|row| row.contains("Two threads wait on you"))
-        .expect("the chat draws no newest reply");
-    assert!(
-        newest + 1 >= first_kept,
-        "the newest reply's facts stand on row {}, above the rows a keyboard leaves",
-        newest + 1
-    );
-
-    // An open approval draws its first reply in the same rows, so the key that sends it is never
-    // hidden behind the keyboard.
-    let mut approval = base(cols, rows, Tab::Inbox);
-    land(&mut approval, Payload::Inbox(inbox_fixture()));
-    press(&mut approval, Key::Enter);
-    assert!(
-        approval.overlay.is_some(),
-        "the Enter key opens no approval"
-    );
-    let drawn = draw_frame(&approval, cols, rows, opts);
-    let reply = drawn
-        .iter()
-        .position(|row| row.contains("1. Approve once"))
-        .expect("the approval draws no first reply");
-    assert!(
-        reply >= first_kept,
-        "the approval's first reply stands on row {reply}, above the rows a keyboard leaves"
-    );
-
-    // An empty Activity page names itself, so a phone with no rows to show says why.
-    let empty = frame_state("Activity, empty", cols, rows);
-    let drawn = draw_frame(&empty, cols, rows, opts);
-    assert!(
-        row_of(&drawn, "No items yet").is_some(),
-        "the empty Activity page names nothing: {drawn:?}"
-    );
-}
-
 /// At 92x12 every screen draws without cutting a key: no list tab docks its detail, the chat
 /// composer is one bare row, the approval keeps every reply and the status bar keeps
 /// whole labels.
@@ -590,17 +394,10 @@ fn vr_15_landscape_draws_every_screen_without_a_cut_key() {
 
     // A body of eight rows is too short to spare the six a dock takes, so no row is a rule and no
     // row holds a docked first line.
-    for (heading, head) in [
-        (
-            "Shell, Activity tab, rows",
-            format!("hello  needs you {SEPARATOR} 2m ago"),
-        ),
-        (
-            "Shell, Inbox tab, open and expired items",
-            "hello  Wants your approval".to_string(),
-        ),
-        ("Shell, Routines tab, rows", "digest  every 6h".to_string()),
-    ] {
+    for (heading, head) in [(
+        "Page, every read landed",
+        format!("hello  needs you {SEPARATOR} 2m ago"),
+    )] {
         let state = frame_state(heading, cols, rows);
         let drawn = draw_frame(&state, cols, rows, opts);
         for (y, row) in drawn.iter().enumerate().take(last_body + 1).skip(2) {
@@ -613,12 +410,12 @@ fn vr_15_landscape_draws_every_screen_without_a_cut_key() {
             row_of(&drawn, &head).is_none(),
             "{heading} docks \"{head}\" in a frame too short for a dock"
         );
-        assert_whole_footer(&drawn, rows, "Alt+1..4 tabs", "? help");
+        assert_whole_footer(&drawn, rows, "Tab bots", "? help");
     }
 
     // The chat composer takes the body's last text row alone, with no rule above or below it, so
     // the eight text rows keep both turns of a short conversation whole above it.
-    let mut chat = base(cols, rows, Tab::Chat);
+    let mut chat = base(cols, rows);
     chat.chat_view.bot = Some(BotId("hello".to_string()));
     land(&mut chat, Payload::Inbox(inbox_fixture()));
     land(&mut chat, Payload::Chat(chat_fixture()));
@@ -637,40 +434,26 @@ fn vr_15_landscape_draws_every_screen_without_a_cut_key() {
             "the chat draws a rule over its bare composer on row {y}: {row:?}"
         );
     }
-    assert_whole_footer(&drawn, rows, "Alt+1..4 tabs", "? help");
+    assert_whole_footer(&drawn, rows, "Tab bots", "? help");
 
-    // A panel this short still reaches the reader with its question and every reply.
-    let mut approval = base(cols, rows, Tab::Inbox);
+    // A card this short still reaches the reader with its question and its first reply.
+    let mut approval = base(cols, rows);
     land(&mut approval, Payload::Inbox(inbox_fixture()));
-    press(&mut approval, Key::Enter);
+    press(&mut approval, Key::Alt('n'));
     assert!(
-        approval.overlay.is_some(),
-        "the Enter key opens no approval"
+        approval.overlay.is_some() && approval.overlay_view.on_card,
+        "the next-waiting key puts no card in front of the reader"
     );
     let drawn = draw_frame(&approval, cols, rows, opts);
-    // The body's row the strip gave back holds the panel's title, so every reply still fits.
-    assert!(
-        drawn.iter().any(|row| row.contains("3. Type an answer")),
-        "the approval drops a reply to keep its title: {drawn:?}"
-    );
     assert!(
         drawn.iter().any(|row| row.contains("Ship the release?")),
-        "the approval draws no question: {drawn:?}"
+        "the card draws no question: {drawn:?}"
     );
     assert!(
         drawn.iter().any(|row| row.contains("1. Approve once")),
-        "the approval draws no first reply: {drawn:?}"
+        "the card draws no first reply: {drawn:?}"
     );
-    assert_whole_footer(&drawn, rows, "\u{2191}\u{2193} move", "Enter pick");
-
-    // An empty page still names itself in the landscape frame.
-    let empty = frame_state("Activity, empty", cols, rows);
-    let drawn = draw_frame(&empty, cols, rows, opts);
-    assert!(
-        row_of(&drawn, "No items yet").is_some(),
-        "the empty Activity page names nothing: {drawn:?}"
-    );
-    assert_whole_footer(&drawn, rows, "Alt+1..4 tabs", "? help");
+    assert_whole_footer(&drawn, rows, "Enter arm", "Esc close");
 }
 
 /// Draws one state into a terminal the case owns and returns every row's cells, so a case can
@@ -700,7 +483,7 @@ fn draw_into(terminal: &mut Terminal<TestBackend>, state: &State, opts: &Options
 fn vr_15_a_turn_redraws_the_whole_frame() {
     let opts = Options::default();
     let at = |cols: u16, rows: u16| {
-        let mut state = base(cols, rows, Tab::Activity);
+        let mut state = base(cols, rows);
         land(&mut state, Payload::Inbox(inbox_fixture()));
         land(&mut state, Payload::Activity(activity_fixture()));
         state

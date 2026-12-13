@@ -143,6 +143,7 @@ Under the coordinator's later rule, the whole suite was not rerun after the fixe
 | Ephemeral-label and bypass-flag greps over `git diff -U0 -- .skilled` | no output |
 | Whole suite after the review fixes | Not run, per the coordinator's rule; the coordinator runs it on the integration branch |
 | Re-check fixes | `run-cost`, `run-history`, `runner`, `dispatch`, `import-closure`, `cli-logic`, `cli-verb-aliases`: 195 passed, 0 failed, exit 0. Typecheck exit 0. `git diff d9d0b2f1724 -- lib/run-history.ts` adds only the `costSource` fields, so the plain text is unchanged |
+| Merge of the integration branch at `f09cda52a7b` | Conflicts in `runner.ts` imports and the user-guide version, resolved keeping both sides. The eight files including `cli-golden-output` gave 215 passed, 1 failed of 216 (exit 1). The one failure is the golden `bots help all` block: the branch's help text names `sms` and its golden file does not. This child does not touch the help text or the golden file. A regenerated golden differed from the committed one only in those help lines, so the `bots runs` lines (`cost -`) match unchanged, and the golden file was restored. Typecheck exit 0 |
 <!-- /ANCHOR:verification -->
 
 ---

@@ -13,9 +13,8 @@ use std::path::Path;
 
 use unicode_width::UnicodeWidthStr;
 
-use crate::ids::{EpochMs, Tab};
+use crate::ids::EpochMs;
 use crate::keys::{Cond, Context, ExitKey};
-use crate::model::RunState;
 
 use super::{chat_held, ChatMode, Phase, State};
 
@@ -79,6 +78,11 @@ pub(super) fn stack_of(state: &State, palette_open: bool, help_open: bool) -> Ve
     if state.too_small() {
         return vec![Context::TooSmall];
     }
+    // The prompt on the page's card stands in front of the card's own rows, so Tab and Ctrl+P
+    // reach the card while every answer key reaches the prompt.
+    if state.overlay.is_some() && state.overlay_view.on_card {
+        return vec![Context::Card, Context::Overlay];
+    }
     if state.overlay.is_some() {
         return vec![Context::Overlay];
     }
@@ -94,13 +98,10 @@ pub(super) fn stack_of(state: &State, palette_open: bool, help_open: bool) -> Ve
     if detail_open(state) {
         return vec![Context::Detail];
     }
-    match state.active_tab {
-        Tab::Inbox => vec![Context::Inbox, Context::List],
-        Tab::Activity | Tab::Routines => vec![Context::Main, Context::List],
-        Tab::Chat => match state.chat_view.mode {
-            ChatMode::Main => vec![Context::Main],
-            ChatMode::Typing | ChatMode::Picking => vec![Context::Chat],
-        },
+    match state.chat_view.mode {
+        ChatMode::Typing | ChatMode::Picking => vec![Context::Composer],
+        ChatMode::Main if state.zone == super::Zone::Panel => vec![Context::Panel, Context::Main],
+        ChatMode::Main => vec![Context::Page, Context::Main],
     }
 }
 
@@ -123,25 +124,30 @@ pub fn cond(state: &State) -> Cond {
 pub(super) fn cond_with(state: &State, palette_open: bool) -> Cond {
     let overlay = state.overlay.as_ref();
     // The chat pane's own modes count only while no overlay and no palette hold the keys.
-    let chat = state.overlay.is_none() && !palette_open && state.active_tab == Tab::Chat;
+    let chat = state.overlay.is_none() && !palette_open;
     Cond {
-        inbox_tab: state.active_tab == Tab::Inbox,
         has_options: overlay.is_some_and(|open| !open.options.is_empty()),
         typing: overlay.is_some_and(|open| open.phase == Phase::Typing)
             || (chat && state.chat_view.mode == ChatMode::Typing),
-        gone: overlay.is_some_and(|open| open.phase == Phase::Gone),
+        // An item whose expiry has passed takes no answer, so its keys rest as a gone item's do
+        // even while a list read that predates the expiry still shows it open.
+        gone: overlay.is_some_and(|open| {
+            open.phase == Phase::Gone
+                || crate::model::parse_utc(&open.item.expires_at)
+                    .is_some_and(|until| until <= state.now)
+        }),
         sending: overlay.is_some_and(|open| open.phase == Phase::Sending)
             || (chat && state.chat_view.sending.is_some()),
-        chat_tab: state.active_tab == Tab::Chat,
         picking: chat && state.chat_view.mode == ChatMode::Picking,
-        detail_column: state.detail_column(),
-        drill_pending: state.drill_origin.is_some(),
         empty_draft: state.chat_view.draft.is_empty(),
-        held: state.active_tab == Tab::Chat && chat_held(state).is_some(),
+        held: chat_held(state).is_some(),
         queued: state.chat_view.queued.is_some(),
-        needs_you_row: needs_you_row(state),
         failed_run: super::failed_draft(state).is_some(),
         on_card: overlay.is_some() && state.overlay_view.on_card,
+        stacked_panel: state.stacked() && state.zone == super::Zone::Panel,
+        expanded: state.stacked() && state.page_expanded,
+        filtered: state.panel_filter.is_some(),
+        bot_shown: super::menu_bot(state).is_some(),
         armed: overlay.is_some_and(|open| state.overlay_view.armed.as_ref() == Some(&open.item_id)),
         word_start: chat
             && state.chat_view.mode == ChatMode::Typing
@@ -168,44 +174,14 @@ pub(super) fn cond_with(state: &State, palette_open: bool) -> Cond {
     }
 }
 
-/// Whether the Activity tab is shown and its selected row waits on an answer.
-fn needs_you_row(state: &State) -> bool {
-    if state.active_tab != Tab::Activity {
-        return false;
-    }
-    let Some(selected) = state.activity_view.selected.as_ref() else {
-        return false;
-    };
-    state
-        .activity
-        .rows
-        .iter()
-        .flat_map(|group| group.rows.iter().map(move |row| (group, row)))
-        .any(|(group, row)| {
-            row.state == RunState::NeedsYou && &super::activity_key(group, row) == selected
-        })
-}
-
-/// Whether the detail page is what draws: it was opened and its row is still selected. A read
-/// that leaves no row brings the list or its empty state back, so the keys follow that. On the
-/// Chat tab the docked fields count as the open detail, so the same keys close them.
+/// Whether the conversation's docked fields are what draws, so their keys hold.
 pub(crate) fn detail_open(state: &State) -> bool {
-    (state.detail && selected_row(state)) || chat_fields_open(state)
+    chat_fields_open(state)
 }
 
-/// Whether the Chat tab's fields are open in their docked panel.
+/// Whether the shown conversation's fields are open in their docked panel.
 pub fn chat_fields_open(state: &State) -> bool {
-    state.active_tab == Tab::Chat && state.chat_detail
-}
-
-/// Whether the active list tab has a selected row.
-pub(crate) fn selected_row(state: &State) -> bool {
-    match state.active_tab {
-        Tab::Activity => state.activity_view.selected.is_some(),
-        Tab::Inbox => state.inbox_view.selected.is_some(),
-        Tab::Routines => state.routines_view.selected.is_some(),
-        Tab::Chat => false,
-    }
+    state.chat_detail
 }
 
 /// How long the branch read waits for git before it gives up and draws no branch, short because a

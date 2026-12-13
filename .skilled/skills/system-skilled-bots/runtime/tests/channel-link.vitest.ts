@@ -14,9 +14,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { answerItem } from '../lib/answer.js';
 import { actionIdFor, answerFromChat } from '../lib/channel-approval.js';
-import { GROUP_LINK_WARNING, pairChat, readLinks, readRoster, resolveLink, rosterAdd, rosterRemove, startLink, unlinkChannel } from '../lib/channel-link.js';
+import { GROUP_LINK_WARNING, linksFile, mayStartFromChat, pairChat, readLinks, readRoster, resolveLink, rosterAdd, rosterRemove, startLink, unlinkChannel } from '../lib/channel-link.js';
 import { drainQueue } from '../lib/channel-queue.js';
-import { channelLockFile, REPLIES, withStateLock } from '../lib/channel.js';
+import { CHANNEL_DESCRIPTORS, CHANNEL_NAMES, channelLockFile, REPLIES, verbRefusedReply, withStateLock } from '../lib/channel.js';
 import { needsYouExpiry, writeNeedsYouItem } from '../lib/needs-you.js';
 import { queuePaths } from '../lib/request-queue.js';
 import { newRunId } from '../lib/runner.js';
@@ -25,6 +25,7 @@ import { fakePlatform, keyedAdapter, storeConformanceSecrets, telegramConformanc
 import { botWorld, IDENTITY, writeBot } from './runner-support.js';
 import { cleanupTemp, tempDir } from './support.js';
 
+import type { ChannelTier } from '../lib/channel.js';
 import type { LinksFile } from '../lib/channel-link.js';
 import type { NeedsYouItem } from '../lib/needs-you.js';
 import type { TemporaryStateRoot } from './channel-support.js';
@@ -47,6 +48,17 @@ for (let index = 0; index < 15; index += 1) {
   if (!result.ok) throw new Error(result.reason);
 }
 `;
+
+/**
+ * Take a member off the roster file by hand and keep its links, the state a
+ * host left before removing a member also removed its links. The answer path
+ * must still refuse such a stale link.
+ */
+function dropFromRosterKeepingLinks(stateRoot: string, identity: string, name: string): void {
+  const roster = readRoster(stateRoot, identity);
+  if (roster === null) throw new Error('no roster');
+  writeFileSync(operatorsFile(stateRoot, identity), `${JSON.stringify({ ...roster, members: roster.members.filter((member) => member !== name) })}\n`);
+}
 
 /** The links file of a world, or a throw when the runtime refuses to read it. */
 function linksOf(world: TemporaryStateRoot): LinksFile {
@@ -189,7 +201,7 @@ describe('bots channel link', () => {
       ok: true,
       value: { kind: 'linked', link: { actor: 'grace', senderId: '333' } },
     });
-    expect(rosterRemove(world.stateRoot, world.identity, 'grace').ok).toBe(true);
+    dropFromRosterKeepingLinks(world.stateRoot, world.identity, 'grace');
 
     const item = openItem(world);
     for (let attempt = 0; attempt < 5; attempt += 1) {
@@ -237,7 +249,7 @@ describe('bots channel link', () => {
     });
     expect(linksOf(world).codes.telegram).toBeUndefined();
 
-    expect(rosterRemove(world.stateRoot, world.identity, 'bob').ok).toBe(true);
+    dropFromRosterKeepingLinks(world.stateRoot, world.identity, 'bob');
     const item = openItem(world);
     const before = itemBytes(world, item.id);
 
@@ -299,7 +311,7 @@ describe('IO-02 roster gate refuses a chat run from an actor off the roster', ()
     const paired = pairChat({ stateRoot: world.stateRoot, identity: IDENTITY, channel: 'telegram', chatId: '81234567', senderId: '81234567', text: started.value.code });
     expect(paired).toMatchObject({ ok: true, value: { kind: 'linked' } });
 
-    expect(rosterRemove(world.stateRoot, IDENTITY, 'bob').ok).toBe(true);
+    dropFromRosterKeepingLinks(world.stateRoot, IDENTITY, 'bob');
 
     const platform = fakePlatform('telegram');
     const transport = telegramConformanceTransport(conformance, platform);
@@ -343,7 +355,7 @@ describe('IO-02 roster gate refuses a chat run from an actor off the roster', ()
     const paired = pairChat({ stateRoot: world.stateRoot, identity: IDENTITY, channel: 'telegram', chatId: '81234567', senderId: '81234567', text: started.value.code });
     expect(paired).toMatchObject({ ok: true, value: { kind: 'linked' } });
 
-    expect(rosterRemove(world.stateRoot, IDENTITY, 'bob').ok).toBe(true);
+    dropFromRosterKeepingLinks(world.stateRoot, IDENTITY, 'bob');
 
     const platform = fakePlatform('telegram');
     const transport = telegramConformanceTransport(conformance, platform);
@@ -411,7 +423,7 @@ describe('IO-02 roster gate refuses a chat run from an actor off the roster', ()
     const paired = pairChat({ stateRoot: world.stateRoot, identity: world.identity, channel: 'telegram', chatId: '5550001', senderId: '5550001', text: started.value.code });
     expect(paired).toMatchObject({ ok: true, value: { kind: 'linked' } });
 
-    expect(rosterRemove(world.stateRoot, world.identity, 'bob').ok).toBe(true);
+    dropFromRosterKeepingLinks(world.stateRoot, world.identity, 'bob');
     const item = openItem(world);
 
     const link = resolveLink(world.stateRoot, world.identity, 'telegram', '5550001', '5550001');
@@ -436,6 +448,42 @@ describe('IO-02 roster gate refuses a chat run from an actor off the roster', ()
     expect(outcome.value.text).toBe(REPLIES.M14({ actor: 'bob' }));
     expect(outcome.value.text).not.toBe(REPLIES.M24({ actor: 'bob' }));
   }, 120_000);
+});
+
+describe('roster remove drops the member links', () => {
+  it('drops every link and pending code of the removed member on every channel and keeps the rest', () => {
+    const world = temporaryStateRoot();
+    expect(rosterAdd(world.stateRoot, world.identity, 'ada', 'owner').ok).toBe(true);
+    expect(rosterAdd(world.stateRoot, world.identity, 'bob', 'member').ok).toBe(true);
+    const link = (channel: 'telegram' | 'sms', actor: string, chatId: string): void => {
+      const started = startLink({ stateRoot: world.stateRoot, identity: world.identity, channel, actor });
+      if (!started.ok) throw new Error(started.reason);
+      expect(pairChat({ stateRoot: world.stateRoot, identity: world.identity, channel, chatId, senderId: chatId, text: started.value.code })).toMatchObject({ ok: true, value: { kind: 'linked' } });
+    };
+    link('telegram', 'bob', '5550001');
+    link('sms', 'bob', '+15550001');
+    link('telegram', 'ada', '5550002');
+    // A code bob started and no chat sent yet would link bob after his removal.
+    expect(startLink({ stateRoot: world.stateRoot, identity: world.identity, channel: 'sms', actor: 'bob' }).ok).toBe(true);
+
+    expect(rosterRemove(world.stateRoot, world.identity, 'bob')).toEqual({ ok: true, value: { removed: true } });
+    const after = linksOf(world);
+    expect(Object.values(after.links).map((record) => `${record.channel}:${record.chatId}:${record.actor}`)).toEqual(['telegram:5550002:ada']);
+    expect(after.codes.sms).toBeUndefined();
+    expect(resolveLink(world.stateRoot, world.identity, 'sms', '+15550001', '+15550001')).toMatchObject({ ok: false, reason: 'channel-unlinked' });
+  });
+
+  it('refuses with nothing changed when the links file does not read', () => {
+    const world = temporaryStateRoot();
+    expect(rosterAdd(world.stateRoot, world.identity, 'ada', 'owner').ok).toBe(true);
+    expect(rosterAdd(world.stateRoot, world.identity, 'bob', 'member').ok).toBe(true);
+    expect(startLink({ stateRoot: world.stateRoot, identity: world.identity, channel: 'telegram', actor: 'bob' }).ok).toBe(true);
+    writeFileSync(linksFile(world.stateRoot, world.identity), 'not json');
+    const before = readFileSync(operatorsFile(world.stateRoot, world.identity), 'utf8');
+
+    expect(rosterRemove(world.stateRoot, world.identity, 'bob')).toMatchObject({ ok: false, reason: 'channel-links-invalid' });
+    expect(readFileSync(operatorsFile(world.stateRoot, world.identity), 'utf8')).toBe(before);
+  });
 });
 
 describe('IO-02 unlink drops the pending code and keeps a lockout', () => {
@@ -545,5 +593,90 @@ describe('IO-20 a link completed from a group carries one warning line', () => {
   it('is one line', () => {
     expect(GROUP_LINK_WARNING).not.toContain('\n');
     expect(GROUP_LINK_WARNING.trim()).toBe(GROUP_LINK_WARNING);
+  });
+});
+
+/** Answer an open item's first choice from a linked direct chat on a channel of the given tier, the path the chat transports reach. */
+function pressFrom(world: TemporaryStateRoot, item: NeedsYouItem, actor: string, tier: ChannelTier): ReturnType<typeof answerFromChat> {
+  return answerFromChat({
+    stateRoot: world.stateRoot,
+    identity: world.identity,
+    channel: 'telegram',
+    conversation: { id: '5550002', isGroup: false },
+    actor,
+    actionId: actionIdFor(item.id, 1),
+    text: '',
+    delivered: () => true,
+    tier,
+    answer: ({ itemId, text }) => answerItem({ checkoutRoot: world.checkoutRoot, itemId, text, env: world.env, actor, surface: 'channel' }),
+  });
+}
+
+describe('the channel verb policy', () => {
+  it('refuses an answer only channel a start with a reply naming the verb, and it still answers a prompt', () => {
+    const world = temporaryStateRoot();
+    expect(rosterAdd(world.stateRoot, world.identity, 'ada', 'owner').ok).toBe(true);
+    for (const tier of ['c', 'd'] as const) {
+      // The roster names ada as owner, so only the channel's tier can refuse the start.
+      expect(mayStartFromChat(world.stateRoot, world.identity, 'ada', { tier }, 'start'), tier).toBe('verb-refused');
+      expect(mayStartFromChat(world.stateRoot, world.identity, 'ada', { tier }, 'chat'), tier).toBe('verb-refused');
+      expect(mayStartFromChat(world.stateRoot, world.identity, 'ada', { tier }, 'answer'), tier).toBe('approver');
+    }
+    expect(verbRefusedReply({ channel: 'email', verb: 'start' })).toBe('This email chat lacks the start verb, so no run was started.');
+
+    const item = openItem(world);
+    const outcome = pressFrom(world, item, 'ada', 'c');
+    expect(outcome).toMatchObject({ ok: true, value: { kind: 'reply', reason: null } });
+    if (!outcome.ok || outcome.value.kind !== 'reply') throw new Error('the press reached no reply');
+    expect(outcome.value.text).toBe(REPLIES.M07({ choice: 'YES', itemId: item.id, actor: 'ada' }));
+  }, 120_000);
+
+  it('asks the channel before the roster, so an answer only channel is refused a start even with no roster', () => {
+    const world = temporaryStateRoot();
+    expect(mayStartFromChat(world.stateRoot, world.identity, 'ada', { tier: 'c' }, 'start')).toBe('verb-refused');
+    // An allowed verb still reaches the roster check, which refuses a host with no roster.
+    expect(mayStartFromChat(world.stateRoot, world.identity, 'ada', { tier: 'c' }, 'answer')).toBe('roster-missing');
+  });
+
+  it('refuses a tier e channel a start before and after a link, and lets it answer only after a link', () => {
+    const world = temporaryStateRoot();
+    expect(rosterAdd(world.stateRoot, world.identity, 'ada', 'owner').ok).toBe(true);
+    const tierE = { tier: 'e' } as const;
+
+    expect(mayStartFromChat(world.stateRoot, world.identity, null, tierE, 'start')).toBe('verb-refused');
+    expect(mayStartFromChat(world.stateRoot, world.identity, 'ada', tierE, 'start')).toBe('verb-refused');
+    expect(mayStartFromChat(world.stateRoot, world.identity, 'ada', tierE, 'chat')).toBe('verb-refused');
+    expect(mayStartFromChat(world.stateRoot, world.identity, null, tierE, 'answer')).toBe('link-required');
+    expect(mayStartFromChat(world.stateRoot, world.identity, 'ada', tierE, 'answer')).toBe('approver');
+
+    const item = openItem(world);
+    const outcome = pressFrom(world, item, 'ada', 'e');
+    if (!outcome.ok || outcome.value.kind !== 'reply') throw new Error('the press reached no reply');
+    expect(outcome.value.text).toBe(REPLIES.M07({ choice: 'YES', itemId: item.id, actor: 'ada' }));
+  }, 120_000);
+
+  it('keeps every verb of every chat channel, and the roster verdict as before', () => {
+    const world = temporaryStateRoot();
+    expect(rosterAdd(world.stateRoot, world.identity, 'ada', 'owner').ok).toBe(true);
+    // ntfy and web push are tier d and iMessage and sms tier e, so each grants answer alone; the tier is asked before the roster.
+    // sms grants it only to a linked number; its own suite covers it.
+    for (const name of CHANNEL_NAMES.filter((channel) => CHANNEL_DESCRIPTORS[channel].tier !== 'd' && CHANNEL_DESCRIPTORS[channel].tier !== 'e')) {
+      for (const verb of ['answer', 'start', 'chat'] as const) {
+        expect(mayStartFromChat(world.stateRoot, world.identity, 'ada', CHANNEL_DESCRIPTORS[name], verb), `${name} ${verb}`).toBe('approver');
+        expect(mayStartFromChat(world.stateRoot, world.identity, 'bob', CHANNEL_DESCRIPTORS[name], verb), `${name} ${verb}`).toBe('not-approver');
+      }
+    }
+    for (const name of ['ntfy', 'webpush'] as const) {
+      expect(mayStartFromChat(world.stateRoot, world.identity, 'ada', CHANNEL_DESCRIPTORS[name], 'answer'), name).toBe('approver');
+      expect(mayStartFromChat(world.stateRoot, world.identity, 'bob', CHANNEL_DESCRIPTORS[name], 'answer'), name).toBe('not-approver');
+      for (const verb of ['start', 'chat'] as const) {
+        expect(mayStartFromChat(world.stateRoot, world.identity, 'ada', CHANNEL_DESCRIPTORS[name], verb), `${name} ${verb}`).toBe('verb-refused');
+      }
+    }
+    for (const verb of ['start', 'chat'] as const) {
+      expect(mayStartFromChat(world.stateRoot, world.identity, 'ada', CHANNEL_DESCRIPTORS.imessage, verb), verb).toBe('verb-refused');
+    }
+    expect(mayStartFromChat(world.stateRoot, world.identity, 'ada', CHANNEL_DESCRIPTORS.imessage, 'answer')).toBe('approver');
+    expect(mayStartFromChat(world.stateRoot, world.identity, null, CHANNEL_DESCRIPTORS.imessage, 'answer')).toBe('link-required');
   });
 });

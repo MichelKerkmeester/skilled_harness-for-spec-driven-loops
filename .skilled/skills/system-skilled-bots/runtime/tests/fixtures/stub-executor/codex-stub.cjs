@@ -71,6 +71,19 @@ if (grandchild !== null) {
   child.unref();
 }
 
+// STUB:detached=<seconds> starts a sleeper in a session of its own (setsid), out of the stub's
+// process group, and writes its pid to $HOME/stub-detached.pid, the way a daemonized helper escapes.
+const detached = directive('detached');
+if (detached !== null) {
+  const child = require('node:child_process').spawn('sleep', [String(Number(detached))], { stdio: 'ignore', detached: true });
+  fs.writeFileSync(path.join(home, 'stub-detached.pid'), `${child.pid}\n`);
+  child.unref();
+}
+
+// STUB:ignore-term keeps working through SIGTERM, the way a CLI deep in a tool call may, so a
+// check can see whether SIGKILL follows once the grace has passed.
+if (directive('ignore-term') !== null) process.on('SIGTERM', () => {});
+
 const sleep = directive('sleep');
 if (sleep !== null) sleepSeconds(Number(sleep), false);
 const sleepUnlessFlag = directive('sleep-unless-flag');
@@ -102,6 +115,35 @@ if (decide !== null) {
   process.stdout.write(`working...\n[NEEDS-DECISION] ${decide}\n`);
   const options = prompt.split('\n').filter((line) => line.startsWith('STUB:option=')).map((line) => line.slice('STUB:option='.length));
   for (const option of options) process.stdout.write(`[OPTION] ${option}\n`);
+}
+
+// STUB:commit=<file> writes a file in its working folder and commits it on the branch checked out
+// there, the way a coding bot leaves its work, so a step after the run has a commit to deliver.
+const commitFile = directive('commit');
+if (commitFile !== null) {
+  fs.writeFileSync(path.join(process.cwd(), commitFile), `work of ${runId}\n`);
+  const git = (args) => require('node:child_process').execFileSync('git', ['-c', 'user.email=stub@example.invalid', '-c', 'user.name=stub', ...args], { cwd: process.cwd(), stdio: 'ignore' });
+  git(['add', commitFile]);
+  git(['commit', '-q', '--no-verify', '-m', `stub work ${runId}`]);
+}
+
+// STUB:git-config=<key>=<value>, on as many lines as wanted, sets each key in the config of the
+// checkout it works in, the way a bot could plant config for a step that runs after it.
+for (const line of prompt.split('\n').filter((entry) => entry.startsWith('STUB:git-config='))) {
+  const setting = line.slice('STUB:git-config='.length);
+  const at = setting.indexOf('=');
+  require('node:child_process').execFileSync('git', ['config', setting.slice(0, at), setting.slice(at + 1)], { cwd: process.cwd(), stdio: 'ignore' });
+}
+
+// STUB:upstream=<remote> sets the upstream of the branch checked out in its working folder to the
+// same branch on that remote, a name or a URL, the way a bot that tracks its branch writes the
+// branch's remote and merge keys into the shared config.
+const upstream = directive('upstream');
+if (upstream !== null) {
+  const git = (args) => require('node:child_process').execFileSync('git', args, { cwd: process.cwd(), encoding: 'utf8' }).trim();
+  const branch = git(['rev-parse', '--abbrev-ref', 'HEAD']);
+  git(['config', `branch.${branch}.remote`, upstream]);
+  git(['config', `branch.${branch}.merge`, `refs/heads/${branch}`]);
 }
 
 // STUB:say=<line> prints one line of its own before the closing line, so a scenario can give the

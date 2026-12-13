@@ -200,5 +200,20 @@ export function systemdSeams(input: SystemdSeamInput): Omit<InstallerSeams, 'che
     return fail(64, `plutil ${args[0] ?? ''} has no systemd form`);
   };
 
-  return { agentsDir, accountHome: input.accountHome, domain: SYSTEMD_DOMAIN, launchctl, plutil };
+  // The user manager starts every unit with its own environment, so a key set there (an
+  // environment.d file, a set-environment) reaches every job even though no unit names it.
+  const schedulerEnvironment = (): Record<string, string> | null => {
+    const shown = input.systemctl(['show-environment']);
+    if (shown.status !== 0) return null;
+    const environment: Record<string, string> = {};
+    for (const line of shown.stdout.split('\n')) {
+      const at = line.indexOf('=');
+      if (at <= 0) continue;
+      const name = line.slice(0, at);
+      if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) environment[name] = line.slice(at + 1);
+    }
+    return environment;
+  };
+
+  return { agentsDir, accountHome: input.accountHome, domain: SYSTEMD_DOMAIN, launchctl, plutil, schedulerEnvironment };
 }

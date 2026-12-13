@@ -80,10 +80,13 @@ export const REFUSAL_CAUSES = Object.freeze({
   'skill-too-large': { reason: 'skill-too-large', class: 'author' },
   'skills-over-budget': { reason: 'skills-over-budget', class: 'author' },
   'skill-changed': { reason: 'skill-changed', class: 'operator' },
+  'skill-ref-escapes': { reason: 'skill-ref-escapes', class: 'author' },
   'prompt-over-budget': { reason: 'prompt-over-budget', class: 'author' },
   'agents-md-too-large': { reason: 'agents-md-too-large', class: 'author' },
   'agents-md-unreadable': { reason: 'agents-md-unreadable', class: 'author' },
   'read-only-unconfined': { reason: 'read-only-unconfined', class: 'environment' },
+  'vibe-metered-key': { reason: 'vibe-metered-key', class: 'operator' },
+  'metered-key-in-run': { reason: 'metered-key-in-run', class: 'operator' },
   'result-ledger-unbound': { reason: 'result-ledger-unbound', class: 'environment' },
   'worktree-refused': { reason: 'worktree-refused', class: 'operator' },
   'worktree-setup-failed': { reason: 'worktree-setup-failed', class: 'environment' },
@@ -91,6 +94,7 @@ export const REFUSAL_CAUSES = Object.freeze({
   'resume-posture-changed': { reason: 'resume-posture-changed', class: 'author' },
   'schedule-stale': { reason: 'schedule-stale', class: 'operator' },
   'continuation-superseded': { reason: 'continuation-superseded', class: null },
+  'process-stopping': { reason: 'process-stopping', class: 'environment' },
 } as const satisfies Record<string, { reason: string; class: FailureClass | null }>);
 
 /** The name of one cause a run can be refused for. */

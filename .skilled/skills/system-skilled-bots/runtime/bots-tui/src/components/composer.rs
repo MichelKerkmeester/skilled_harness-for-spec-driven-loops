@@ -175,14 +175,13 @@ fn chat_bare_composer(
     )
 }
 
-/// One edge of the input's rounded frame across the width.
+/// The composer's one rule across the width, above its rows. The screen's own rule under the page
+/// closes the composer, so it draws no edge of its own below them.
 ///
-/// The top edge names the bot the line goes to after its corner, with the bot's icon in front of
-/// the name under the Nerd Font, and either edge carries at its far end the count of draft rows
-/// the frame cannot show: the rows above the drawn ones on the top edge and the rows below them on
-/// the bottom one. The top edge also carries the word stash while a draft is set aside, so the
-/// reader knows Ctrl+S brings it back. A count or the stash that the width cannot hold is dropped
-/// before the name is cut.
+/// The rule names the bot the line goes to and carries at its far end the counts of draft rows the
+/// window cannot show, the rows above the drawn ones and the rows below them. It also carries the
+/// word stash while a draft is set aside, so the reader knows Ctrl+S brings it back. A count or the
+/// stash that the width cannot hold is dropped before the name is cut.
 ///
 /// The frame draws in the sheet's composer ink, the page's grey rule, which runs into the corner
 /// cells so the edge reads as a plain rule. The name takes the focused
@@ -191,29 +190,29 @@ fn chat_bare_composer(
 fn frame_edge(
     look: &Look,
     title: Option<&str>,
-    hidden: Option<usize>,
+    above: Option<usize>,
+    below: Option<usize>,
     stashed: bool,
-    down: bool,
     width: usize,
 ) -> Line<'static> {
     let rule = look.glyph(|glyphs| glyphs.rule);
     let (left, right) = (rule, rule);
-    let arrow = if down {
-        look.glyph(|glyphs| glyphs.arrow_down)
-    } else {
-        look.glyph(|glyphs| glyphs.arrow_up)
-    };
     let frame = look.role(|roles| roles.composer_frame);
     let quiet = look.role(|roles| roles.composer_rule);
     let mut tail: Vec<String> = Vec::new();
     if stashed {
         tail.push("stash".to_string());
     }
-    if let Some(n) = hidden {
-        tail.push(format!(
-            "{arrow} {}",
-            crate::text::count(n, "more line", "more lines")
-        ));
+    for (n, arrow) in [
+        (above, look.glyph(|glyphs| glyphs.arrow_up)),
+        (below, look.glyph(|glyphs| glyphs.arrow_down)),
+    ] {
+        if let Some(n) = n {
+            tail.push(format!(
+                "{arrow} {}",
+                crate::text::count(n, "more line", "more lines")
+            ));
+        }
     }
     // Each field of the tail stands on the rule with a blank at each side and one rule cell after
     // it, so it reads as a label on the edge and never meets the corner.
@@ -222,14 +221,7 @@ fn frame_edge(
             .map(|field| UnicodeWidthStr::width(field.as_str()) + 3)
             .sum()
     };
-    let name = title.map(|title| {
-        let icon = look.glyph(|glyphs| glyphs.bot);
-        if icon.is_empty() {
-            format!(" {title} ")
-        } else {
-            format!(" {icon} {title} ")
-        }
-    });
+    let name = title.map(|title| format!(" {title} "));
     // The corners, the rule cell after the first one and at least one rule cell of fill.
     let fixed = 2 + usize::from(name.is_some()) + 1;
     let name_width = name.as_deref().map_or(0, UnicodeWidthStr::width);
@@ -282,7 +274,7 @@ fn framed_row(look: &Look, row: Line<'static>, width: usize) -> Line<'static> {
     Line::from(spans)
 }
 
-/// The composer and, in a tall body, the rounded frame around it.
+/// The composer and, in a tall body, the rule above it.
 pub fn chat_composer_block(
     state: &State,
     look: &Look,
@@ -300,7 +292,6 @@ pub fn chat_composer_block(
             caret_row,
             caret,
             bottom: None,
-            status: None,
         };
     }
     let inner = width.saturating_sub(COMPOSER_FRAME_COLUMNS);
@@ -313,8 +304,8 @@ pub fn chat_composer_block(
             look,
             Some(&name),
             Some(start).filter(|n| *n > 0),
+            Some(below).filter(|n| *n > 0),
             !state.chat_view.stash.is_empty(),
-            false,
             width,
         )),
         lines: lines
@@ -324,17 +315,7 @@ pub fn chat_composer_block(
         caret_row,
         // The side and the blank after it stand before the row's own first cell.
         caret: caret + COMPOSER_FRAME_COLUMNS / 2,
-        bottom: Some(frame_edge(
-            look,
-            None,
-            Some(below).filter(|n| *n > 0),
-            false,
-            true,
-            width,
-        )),
-        status: Some(crate::components::chat_status::status_line(
-            state, look, width,
-        )),
+        bottom: None,
     }
 }
 
@@ -438,29 +419,26 @@ mod tests {
         let row = |at: usize| text(&drawn(block.lines[at].clone(), COLS));
         assert_eq!(row(0), "  ❯ line 5");
         assert_eq!(row(5), "    line 10");
-        assert_eq!(
-            text(&drawn(block.bottom.expect("the bottom edge draws"), COLS)),
-            "─".repeat(78)
+        assert!(
+            block.bottom.is_none(),
+            "the screen's rule closes the composer"
         );
         // The caret stands after the last row's text, past the side and the prompt's columns.
         assert_eq!((block.caret_row, block.caret), (5, 11));
     }
 
-    /// The ruled sheet draws no box: two plain rules across the width, the top one naming the
-    /// bot, and the line between them with its side cells blank, so every column stays where the
-    /// frame kept it.
+    /// The ruled sheet draws no box: one plain rule across the width naming the bot, and the line
+    /// under it with its side cells blank, so every column stays where the frame kept it; the
+    /// screen's own rule under the page closes it, so it draws no second rule of its own.
     #[test]
-    fn the_ruled_composer_stands_between_two_plain_rules() {
+    fn the_ruled_composer_stands_under_one_plain_rule() {
         let state = state_with(TALL_ROWS, ChatMode::Main, "");
         let block = chat_composer_block(&state, &look(), &hello(), COLS.into(), true);
         assert_eq!(
             text(&drawn(block.top.expect("the top edge draws"), COLS)),
             format!("── hello {}", "─".repeat(69))
         );
-        assert_eq!(
-            text(&drawn(block.bottom.expect("the bottom edge draws"), COLS)),
-            "─".repeat(78)
-        );
+        assert!(block.bottom.is_none(), "the composer drew a second rule");
         assert_eq!(
             text(&drawn(block.lines[0].clone(), COLS)),
             "  ❯ Enter to type"
@@ -479,15 +457,15 @@ mod tests {
         assert!(!top.contains('╮') && !top.contains('╭'), "{top}");
     }
 
-    /// Under the Nerd Font the bot's icon stands in front of its name on the frame's top edge, and
-    /// without the font the name stands alone.
+    /// The frame's top edge names the bot alone under the Nerd Font too, so no icon a face draws
+    /// wider than its cell stands cut off in front of the name.
     #[test]
-    fn the_frame_names_the_bot_with_its_icon_under_the_nerd_font() {
+    fn the_frame_names_the_bot_alone_under_the_nerd_font() {
         let state = state_with(TALL_ROWS, ChatMode::Main, "");
         let font = look().with_nerd_font(true);
         let block = chat_composer_block(&state, &font, &hello(), COLS.into(), true);
         let top = text(&drawn(block.top.expect("the top edge draws"), COLS));
-        assert!(top.starts_with("── \u{f06a9} hello ─"), "{top}");
+        assert!(top.starts_with("── hello ─"), "{top}");
     }
 
     /// At rest the one line between the rules is the muted hint in a single weight, so it never
@@ -576,36 +554,36 @@ mod tests {
         assert_eq!((block.caret_row, block.caret), (0, 5));
     }
 
-    /// Each edge carries the count of draft rows it cannot show at its far end, the rows above the
-    /// drawn ones on the top edge and the rows below them on the bottom one, and an edge too narrow
-    /// for the count keeps the bot's name and drops the count.
+    /// The rule carries the counts of draft rows the window cannot show at its far end, the rows
+    /// above the drawn ones and the rows below them, and a rule too narrow for a count keeps the
+    /// bot's name and drops the count.
     #[test]
     fn composer_edges_count_the_draft_rows_outside_the_window() {
         assert_eq!(
             text(&drawn(
-                frame_edge(&look(), Some("hello"), Some(2), false, false, 40),
+                frame_edge(&look(), Some("hello"), Some(2), None, false, 40),
                 40
             )),
             format!("── hello {} ↑ 2 more lines ──", "─".repeat(13))
         );
         assert_eq!(
             text(&drawn(
-                frame_edge(&look(), None, Some(1), false, true, 30),
+                frame_edge(&look(), None, None, Some(1), false, 30),
                 30
             )),
             format!("─{} ↓ 1 more line ──", "─".repeat(12))
         );
         assert_eq!(
             text(&drawn(
-                frame_edge(&look(), Some("hello"), Some(2), false, false, 20),
+                frame_edge(&look(), Some("hello"), Some(2), None, false, 20),
                 20
             )),
             format!("── hello {}", "─".repeat(11))
         );
     }
 
-    /// A draft longer than the rows the composer draws leaves the rows it cannot show to the rules,
-    /// the ones above the window to the top rule and the ones below it to the bottom one.
+    /// A draft longer than the rows the composer draws counts the rows it cannot show on its rule,
+    /// the ones above the window with an up arrow and the ones below it with a down arrow.
     #[test]
     fn composer_block_counts_a_long_draft_in_its_rules() {
         let mut state = state_with(TALL_ROWS, ChatMode::Typing, &long_draft());
@@ -615,22 +593,14 @@ mod tests {
         );
         let block = chat_composer_block(&state, &look(), &hello(), COLS.into(), true);
         let top = text(&drawn(block.top.expect("the top edge draws"), COLS));
-        let bottom = text(&drawn(block.bottom.expect("the bottom edge draws"), COLS));
-        assert!(top.contains('↑'), "the top rule counts no row: {top}");
-        assert!(
-            !bottom.contains('↓'),
-            "the bottom rule counts a row: {bottom}"
-        );
+        assert!(top.contains('↑'), "the rule counts no row above: {top}");
+        assert!(!top.contains('↓'), "the rule counts a row below: {top}");
 
         state.chat_view.caret = 0;
         let block = chat_composer_block(&state, &look(), &hello(), COLS.into(), true);
         let top = text(&drawn(block.top.expect("the top edge draws"), COLS));
-        let bottom = text(&drawn(block.bottom.expect("the bottom edge draws"), COLS));
-        assert!(!top.contains('↑'), "the top rule counts a row: {top}");
-        assert!(
-            bottom.contains('↓'),
-            "the bottom rule counts no row: {bottom}"
-        );
+        assert!(!top.contains('↑'), "the rule counts a row above: {top}");
+        assert!(top.contains('↓'), "the rule counts no row below: {top}");
     }
 
     /// The frame draws in its one role whether or not a draft is being written, so it holds still
@@ -643,7 +613,6 @@ mod tests {
             let block = chat_composer_block(&state, &look(), &hello(), COLS.into(), true);
             for line in [
                 block.top.expect("the top edge draws"),
-                block.bottom.expect("the bottom edge draws"),
                 block.lines[0].clone(),
             ] {
                 let buffer = drawn(line, COLS);

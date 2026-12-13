@@ -16,7 +16,7 @@ version: 1.0.0.2
 
 `style/` decides how bots-ui looks. `sheet.rs` holds every value the screen draws with, one line per entry, and `look.rs` holds the types behind those entries and the resolver that turns a role into a ratatui `Style`. A component takes a `Look` and names a role or a key, so the value is decided here and nowhere else.
 
-The sheet has seven parts: 22 inks, 59 roles, 29 glyphs, the working mark's ten spinner frames and their four ASCII stand-ins, one border, two column widths and the surface pairs. An ink is a colour of three tiers. A role is an ink, an optional background and the weights it adds, with a second weight set for the 16-colour tier. A glyph is the character and the ASCII stand-in for it, and two glyphs, `bot` and `branch`, are Nerd Font icons alone. A surface pair is a fill and the inks chosen against it. The parts are closed lists, so a role, a glyph or a width the sheet does not name does not compile.
+The sheet has seven parts: 22 inks, 55 roles, 28 glyphs, the working mark's ten spinner frames and their four ASCII stand-ins, one border, two column widths and the surface pairs. An ink is a colour of three tiers. A role is an ink, an optional background and the weights it adds, with a second weight set for the 16-colour tier. A glyph is the character and the ASCII stand-in for it, and one glyph, `branch`, is a Nerd Font icon alone. A surface pair is a fill and the inks chosen against it. The parts are closed lists, so a role, a glyph or a width the sheet does not name does not compile.
 
 There is one sheet. `SHEET` is the sheet as written, chosen for a dark page, and matches Claude Code 2.1.346's dark theme element for element: its inactive grey (246, `#999999`) for every quiet ink, hint and footer label, its periwinkle (147, `#b1b9f9`) for the accent and for what waits on you, Claude orange (173, `#d77757`) for a run at work and its verb alone, its error pink (204) for a failure and its warning amber (214) for a stale reading. It draws a ruled frame with no boxes: grey `#888888` rules, bold white pane titles and no chip behind the active tab. Its two fills are the band behind the picked row, `#2a2726`, and the `#373737` band behind the operator's own chat line. [`../../design/DESIGN.md`](../../design/DESIGN.md) writes the sheet down as a style reference, and the `design_md` test fails when an ink here and its row there disagree. `DARK` is `SHEET` unchanged. The system and dark themes draw `SHEET`, and Mono draws it with every colour dropped.
 
@@ -31,7 +31,7 @@ Every change starts in `sheet.rs`, which holds one line per entry. Change the va
 ### 2.1 A colour
 
 1. Find the ink under `colors` in `src/style/sheet.rs`. The line `dim: tiers(DEFAULT, idx(246), hex("#999999")),` becomes `dim: tiers(DEFAULT, idx(246), hex("#a8a8a8")),`.
-2. Every role drawn in `Dim` follows, because a role names an ink and never a value. `tab`, `pane_rule`, `divider`, `row_closed`, `row_meta`, `tile`, `composer_rule`, `hint`, `footer`, `panel_sending`, `md_bullet` and `code_comment` read `Dim` today.
+2. Every role drawn in `Dim` follows, because a role names an ink and never a value. `pane_rule`, `divider`, `row_meta`, `tile`, `composer_rule`, `hint`, `footer`, `md_bullet` and `code_comment` read `Dim` today.
 
 See the result in every component:
 
@@ -183,30 +183,16 @@ A sentence, a label and a key label stay in the file that holds them. A glyph in
 | `RULED_SIDEBAR_FROM` | 100 | The width from which the frame draws the bots column beside the pane. |
 | `RULED_SIDEBAR_MIN` | 25 | The fewest columns the bots column takes, its rule included. |
 | `RULED_SIDEBAR_MAX` | 40 | The most columns the bots column takes, its rule included; between the two it takes a quarter of the frame. |
-| `STACK_FROM_ROWS` | 14 | The text rows from which a list draws the selected row's detail under it, below a thin rule. |
-| `STACK_DETAIL_MIN` | 7 | The fewest rows a detail under the list takes, its rule included. |
-| `STACK_DETAIL_MAX` | 16 | The most rows a detail under the list takes, its rule included. |
-| `SIDEBAR_LIST` | 48 | The columns a list keeps beside the sidebar. |
-| `DETAIL_FROM` | 98 | The main region's width from which a list tab draws its detail in a pane beside the list, a 100-column terminal less the body's margins. |
-| `WIDE` | 120 | The width from which the detail column shows. |
-| `DETAIL_BAND` | 48 | The columns the detail column and its rule took, which `DETAIL_WIDTH` counts from. |
-| `DETAIL_WIDTH` | 47 | The columns a detail line is cut to. |
-| `DOCK_FROM_ROWS` | 28 | The text rows inside a pane's rules from which a narrow list tab docks four detail lines at the pane's foot. |
-| `DOCK_ROWS` | 6 | The rows a dock takes, its rule, four lines and the blank row under them. |
-| `DOCK_LINES` | 4 | The detail lines a dock holds. |
 | `PANEL_MAX_COLS` | 100 | A panel's widest width. |
 | `PANEL_MARGIN` | 2 | The columns a panel gives up to the body. |
 | `PANEL_PADDING` | 1 | The columns of padding inside a panel border. |
-| `PROMPT_MAX_ROWS` | 17 | The rows a prompt covered at its tallest. |
-| `PROMPT_LABEL` | 9 | The columns a prompt field's key took. |
-| `ROUTINE_LINES` | 4 | The display lines one routine takes. |
 | `COMPOSER_FRAMED_ROWS` | 9 | The pane's text rows from which the composer draws its two rules and the status line under it. |
-| `CHAT_ASK_ROWS` | 28 | The body rows from which the chat pane folds its bot's open ask above the composer. |
+| `CHAT_ASK_ROWS` | 16 | The body rows from which the chat pane folds its bot's open ask above the composer, at every width. |
 | `COMPOSER_MAX_ROWS` | 6 | The rows the composer grows to at most. |
 | `HELP_CELL` | 24 | The columns one help label holds. |
 | `HELP_DESCRIPTION_MIN` | 16 | The fewest columns a key's description keeps beside its cell before it moves under the key. |
 
-These sizes stay out of the sheet because the key logic reads them. A size the keys measure with has to move with the key that measures it. A wrong value here changes what a key does and not only what a frame shows, so such a change needs its own test. Seventeen of the twenty-seven are named in `state/` beside the key logic. The rest are read by `layout/` and by the drawing code that calls it, except `ROUTINE_LINES`, which only the gallery reads, so a key pages through the same value the frame draws. Three of them are read by no code today: `DETAIL_BAND`, `PROMPT_MAX_ROWS` and `PROMPT_LABEL` outlived the frame that measured with them, so a change to one of those three moves nothing on the screen. `PANEL_PADDING` is also read by `Look::panel_box`, so a border's padding and the arithmetic that stands in for it cannot drift apart. The `state/` module names `style::metrics` and `style::look::ThemeName` and nothing else of `style`, so no ink, role or glyph reaches the state.
+These sizes stay out of the sheet because the key logic reads them. A size the keys measure with has to move with the key that measures it. A wrong value here changes what a key does and not only what a frame shows, so such a change needs its own test. Eleven of them are named in `state/` beside the key logic. The rest are read by `layout/` and by the drawing code that calls it, so a key pages through the same value the frame draws. `PANEL_PADDING` is also read by `Look::panel_box`, so a border's padding and the arithmetic that stands in for it cannot drift apart. The `state/` module names `style::metrics` and `style::look::ThemeName` and nothing else of `style`, so no ink, role or glyph reaches the state.
 
 The indent is not a key. `components/activity_row.rs` writes a four-space indent into the rows under a run's name and `components/composer.rs` writes a two-space one into every draft row after the first. The transcript's text column takes two cells for the turn's mark and the viewer takes a two-column body margin, both in `layout/chat.rs`. `layout::chat::chat_text_lines` wraps a turn to that column, which decides how many lines the turn takes and so how far a key scrolls. A key in the sheet would change some of those places and not others, and no test would see the half it missed. Changing the indent is a code change with its tests.
 

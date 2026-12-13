@@ -17,7 +17,9 @@ use crate::components::activity_row::{reason, working_age};
 use crate::components::clip_spans;
 use crate::components::status_mark::{marker, state_color};
 use crate::model::{calm_state_word, parse_utc, InboxItem, ItemState, RunState, StatusRow};
-use crate::state::{bot_name, bots_by_attention, run_failed, unseen, working_row, Group, State};
+use crate::state::{
+    bot_name, bots_by_attention, group_of, run_failed, unseen, working_row, Group, State,
+};
 use crate::style::look::{Look, Surface};
 use crate::text::age::age;
 use crate::text::printable;
@@ -523,6 +525,106 @@ pub fn panel_news_line(
         spans.push(Span::styled(detail, detail_ink));
     }
     clip_spans(spans, width, look.glyph(|glyphs| glyphs.ellipsis))
+}
+
+/// A bot's second line while the panel lists what was answered: the newest answer in words and
+/// the question it closed.
+pub fn panel_answered_line(
+    state: &State,
+    look: &Look,
+    row: &StatusRow,
+    filter: crate::state::PanelFilter,
+    width: usize,
+) -> Line<'static> {
+    let separator = look.glyph(|glyphs| glyphs.separator);
+    let (_, ink) = group_mark(look, Group::Done);
+    let mut spans = vec![Span::raw("   "), Span::styled("Answered", ink)];
+    if let Some(item) = crate::state::answered_items(state, &row.bot_id, filter).first() {
+        spans.push(Span::styled(
+            format!(" {separator} "),
+            look.role(|roles| roles.row_meta),
+        ));
+        spans.push(Span::styled(
+            printable(&format!(
+                "{} {separator} {}",
+                answer_words(item),
+                item.question
+            )),
+            look.role(|roles| roles.row_meta),
+        ));
+    }
+    clip_spans(spans, width, look.glyph(|glyphs| glyphs.ellipsis))
+}
+
+/// An answer in the words a person would say it: the approval or the denial by its scope, or the
+/// typed or chosen text in quotes.
+fn answer_words(item: &crate::model::InboxItem) -> String {
+    let Some(answer) = item.answer.as_ref() else {
+        return "answered here".to_string();
+    };
+    match (answer.scope.as_deref(), answer.text.as_str()) {
+        (Some("deny"), _) | (_, "deny") => "denied".to_string(),
+        (Some("always"), _) => "approved for good".to_string(),
+        (_, "approve") => "approved once".to_string(),
+        (_, text) => format!("\"{text}\""),
+    }
+}
+
+/// The bot page's title at one width: the bot's name in bold, its group's word in the group's
+/// ink and when what that word names began, then, at the right edge while anything waits on the
+/// operator, the key that goes to the next waiting question.
+///
+/// A bot no status read names yet draws its name alone, since it has no group to say. The title
+/// never repeats the conversation's own words, which the turns under it already show.
+pub fn page_title_line(state: &State, look: &Look, bot: &str, width: usize) -> Line<'static> {
+    let name = printable(&bot_name(state, bot));
+    let bold = look
+        .role(|roles| roles.row)
+        .patch(look.role(|roles| roles.row_picked));
+    let mut left = vec![Span::styled(name, bold)];
+    let row = state
+        .status
+        .rows
+        .rows
+        .iter()
+        .find(|row| row.kind == "bot" && row.bot_id == bot);
+    if let Some(row) = row {
+        let group = group_of(state, row);
+        let (_, ink) = group_mark(look, group);
+        left.push(Span::raw("  "));
+        left.push(Span::styled(group.title().to_string(), ink));
+        // An ask answered here leaves the bot's group before the next inbox read closes the item,
+        // so the ask's age names the group only while the bot still waits.
+        let since = match news(state, row) {
+            News::NeedsYou { age, .. } if group == Group::NeedsYou => Some(format!("asked {age}")),
+            News::NeedsYou { .. } => None,
+            News::Working(Some(age)) | News::NeedsLook(Some(age)) => Some(format!("started {age}")),
+            News::Failed(age) | News::Ended(age) => Some(format!("ran {age}")),
+            News::Working(None) | News::NeedsLook(None) | News::Word(_) | News::NoRun => None,
+        };
+        // An instant that does not parse reads as `?`, which says nothing, so the title leaves it out.
+        if let Some(since) = since.filter(|since| !since.ends_with('?')) {
+            let separator = look.glyph(|glyphs| glyphs.separator);
+            left.push(Span::styled(
+                format!(" {separator} {since}"),
+                look.role(|roles| roles.row_meta),
+            ));
+        }
+    }
+    let key = crate::keys::next_waiting_key();
+    let words = " next waiting";
+    let link = UnicodeWidthStr::width(key.as_str()) + words.len();
+    let waiting = !crate::state::waiting_items(state).is_empty();
+    let used: usize = left
+        .iter()
+        .map(|span| UnicodeWidthStr::width(span.content.as_ref()))
+        .sum();
+    if waiting && used + 2 + link <= width {
+        left.push(Span::raw(" ".repeat(width - used - link)));
+        left.push(Span::styled(key, look.role(|roles| roles.footer_key)));
+        left.push(Span::styled(words, look.role(|roles| roles.footer)));
+    }
+    clip_spans(left, width, look.glyph(|glyphs| glyphs.ellipsis))
 }
 
 /// The whole sidebar column: the count of bots, then each bot's two lines and a blank, each cut to

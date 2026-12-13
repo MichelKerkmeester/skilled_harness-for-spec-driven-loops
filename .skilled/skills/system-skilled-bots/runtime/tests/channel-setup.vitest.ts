@@ -14,13 +14,13 @@ import { dirname, join, resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { parse as parseYaml } from 'yaml';
 
-import { LINK_CODE_TTL_MS, pairChat, readLinks } from '../lib/channel-link.js';
+import { LINK_CODE_TTL_MS, linksFile, pairChat, readLinks } from '../lib/channel-link.js';
 import { acquireListenLease, readChannelConfig } from '../lib/channel.js';
 import { channelScope, checkChannel, planChannel, removeChannel, setupChannel } from '../lib/channel-setup.js';
 import { buildTunnelLabel } from '../lib/label.js';
 import { readSecretsIndex, resolveSecret, setSecret } from '../lib/secrets.js';
 import { outcomeExit, readSetupRecord, SETUP_EXIT } from '../lib/setup-steps.js';
-import { identityStatePaths, installFile, setupFile } from '../lib/state-root.js';
+import { identityStatePaths, installFile, setupFile, writeStateFile } from '../lib/state-root.js';
 import { filesUnder } from './runner-support.js';
 import { cleanupTemp, tempDir } from './support.js';
 
@@ -358,7 +358,7 @@ describe('CS-04 the shipped Slack manifest and step sheets', () => {
   });
 
   it('ships a step sheet per channel whose manual steps setup prints', () => {
-    for (const channel of ['telegram', 'slack', 'signal', 'whatsapp']) {
+    for (const channel of ['telegram', 'slack', 'signal', 'whatsapp', 'ntfy', 'discord', 'teams', 'webpush', 'sms']) {
       const text = readFileSync(resolve(ASSETS, `${channel}.md`), 'utf8');
       expect(text, channel).toContain('## Manual steps');
       expect(text, channel).not.toContain('0.0.0.0');
@@ -495,6 +495,56 @@ describe('CS-05 secrets walked through the vault', () => {
       value: verifyToken,
     });
     expect(world.out.filter((line) => line.includes(verifyToken))).toHaveLength(1);
+  });
+
+  it('webpush: makes the token key and the VAPID key on the host, asks only for the origin and links a device by its code', async () => {
+    const world = setupWorld('webpush');
+    world.answers.secrets = ['https://push.example.com'];
+    world.answers.confirm = [true, true];
+    world.onSleep = () => {
+      const line = world.out.find((entry) => entry.startsWith('bots: https://push.example.com/#link='));
+      if (line === undefined) return;
+      // The page's subscribe call pairs the device by the code its link carries.
+      const code = line.slice(line.indexOf('#link=') + 6);
+      expect(code).toMatch(/^[A-Za-z0-9_-]{22}$/);
+      // A chat never takes a web push code; only the page does, and it writes the link as below.
+      expect(pairChat({ stateRoot: world.stateRoot, identity: world.options.identity, channel: 'webpush', chatId: 'device-1', senderId: 'device-1', text: code, now: new Date(world.clock.now) })).toMatchObject({ ok: true, value: { kind: 'not-a-code' } });
+      const read = readLinks(world.stateRoot, world.options.identity);
+      if (!read.ok) throw new Error(read.reason);
+      const pending = read.value.codes.webpush;
+      expect(pending?.code).toBe(code);
+      const { webpush: _spent, ...codes } = read.value.codes;
+      writeStateFile(linksFile(world.stateRoot, world.options.identity), { schemaVersion: 1, links: { ...read.value.links, 'webpush:device-1': { channel: 'webpush', chatId: 'device-1', senderId: 'device-1', actor: pending?.actor, linkedAt: new Date(world.clock.now).toISOString() } }, codes, lockouts: read.value.lockouts });
+    };
+
+    const outcome = await setupChannel(world.options);
+
+    expect(outcome).toMatchObject({ kind: 'done' });
+    expect(world.prompts).toEqual(['webpush-origin']);
+    expect(storedNames(world)).toEqual(['webpush', 'webpush-origin', 'webpush-vapid']);
+    expect(world.jobCalls).toEqual(['install:listen:webpush', 'enable:listen:webpush']);
+    expect(world.out).toContain('bots: open this link on the phone within five minutes and turn on notices; on an iPhone, add the page to the home screen first and paste the link there');
+    expect(world.out.some((entry) => entry.startsWith('bots: send this code'))).toBe(false);
+    // Neither generated key is ever printed.
+    const options = world.options.secretOptions;
+    for (const name of ['webpush', 'webpush-vapid']) {
+      const stored = resolveSecret(world.stateRoot, world.options.identity, name, options);
+      if (!stored.ok) throw new Error(stored.reason);
+      expect(world.out.join('\n')).not.toContain(stored.value);
+    }
+    const links = readLinks(world.stateRoot, world.options.identity);
+    expect(links.ok && links.value.links['webpush:device-1']?.actor).toBe('alice');
+  });
+
+  it('webpush: refuses an origin that is not https at the probe and saves no channel', async () => {
+    const world = setupWorld('webpush');
+    world.answers.secrets = ['http://push.example.com'];
+
+    const outcome = await setupChannel(world.options);
+
+    expect(outcome).toMatchObject({ kind: 'failed', step: 'probe' });
+    expect(world.out).toContain('bots: webpush probe failed: webpush-origin-invalid: the page origin must be https');
+    expect(world.confirms).toEqual([]);
   });
 
   it('stops when signal-cli link fails and asks for no number', async () => {

@@ -205,7 +205,7 @@
     ],
     "causal_summary": "The runner writes `costUsd: null` and `costSource: null` for every executor kind, because no kind reports its spend to the runner yet",
     "created_at": "2026-12-12T19:16:18Z",
-    "last_save_at": "2026-12-13T06:52:05.459Z",
+    "last_save_at": "2026-12-13T07:08:17.766Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -216,13 +216,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:b209af399a18c66f3833deea8903c15a7fd78c19acee2ec0288a533de2d86a08",
+    "source_fingerprint": "sha256:0660fa384423553776c8e456b8124d20c9cc6133264055265ffe1c2bba896cf5",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "38f7d565e0c01a1f27c4fa3462e407bb3b87be6dd6364756d569bba27bce5730",
       "plan.md": "8e83dfc7327f5249fee59b316b63b142d5db9c93f42c263be8c4196f63c9b51b",
       "tasks.md": "38b8be0120bbdeb067146fbaf8617e06e38b0b4d3a5af1ea0243316a2b706cc3",
-      "implementation-summary.md": "deb521bd4d7aaa2e71f2854dc265f45be043a4a4954fdee7bd8cab430447c6b9"
+      "implementation-summary.md": "4c02c6ff85867f87bd770df44e128e4bd1f8975f62a063cb07b94a763417fbdd"
     },
     "last_active_at": null
   }

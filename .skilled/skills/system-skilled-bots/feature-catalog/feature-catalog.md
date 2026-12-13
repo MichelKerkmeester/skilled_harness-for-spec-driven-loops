@@ -10,7 +10,7 @@ trigger_phrases:
   - "recipe gallery"
   - "first-run setup"
 last_updated: "2026-12-10"
-version: 1.0.33.0
+version: 1.0.36.0
 ---
 
 # system-skilled-bots: Feature Catalog
@@ -99,7 +99,7 @@ Shows the daily verbs first in the CLI's help and keeps every replaced verb name
 
 #### Current Reality
 
-`bots --help` prints about ten daily verbs in under 40 lines and `bots help all` prints every verb. `status`, `activity`, `routines` and `inbox` now point at `bots list`, `activity --explain` and `runs show` at `bots show <bot>`, and `channel setup` at `bots setup channel <channel>`; each old name prints its old output and one stderr line naming the new verb, and none prints under `--json`, `--with` or a scheduled fire. Bare `bots` opens the screen on a terminal and prints `bots list` otherwise. The payload contract is 2, so a screen built for contract 1 is refused.
+`bots --help` prints about ten daily verbs in under 40 lines, `bots help all` prints every verb, and `bots help <verb>` or `bots <verb> --help` prints one verb's lines. `status`, `activity`, `routines` and `inbox` now point at `bots list`, `activity --explain` and `runs show` at `bots show <bot>`, and `channel setup` at `bots setup channel <channel>`; each old name prints its old output and one stderr line naming the new verb, and none prints under `--json`, `--with` or a scheduled fire. Bare `bots` opens the screen on a terminal and prints `bots list` otherwise. The payload contract is 2, so a screen built for contract 1 is refused.
 
 #### Source Files
 
@@ -145,11 +145,11 @@ See [`definition/definition-checker.md`](definition/definition-checker.md) for t
 
 #### Description
 
-Ships six BOT.md recipes that run on today's runtime, which /bots:create copies into a new bot with --recipe.
+Ships seven BOT.md recipes that run on today's runtime, which /bots:create copies into a new bot with --recipe.
 
 #### Current Reality
 
-Six recipes ship under `assets/recipes/`: `nightly-report` (a cron report), `commit-reviewer` (a cron review of new commits that reads a vault token), `ci-queue-worker` (a queue bot CI feeds), `review-then-fix` (a manual bot that asks before it fixes), `artifact-hand-off` (a queue bot gated by a precheck on a file an earlier step writes) and `clickup-code-review` (an event bot the ClickUp intake feeds). Each folder holds a `bot.txt` with an origin comment and a `recipe.json` whose parameters are `{name, prompt, required}`. A recipe is copied when a bot is created, so no `BOT.md` points at one. The create route prints the recipe's operator commands and runs none. `scripts/recipe-instantiate.cjs --check` fills every recipe with its samples and runs the definition checker on each, and `runtime/tests/recipe-gate.vitest.ts` runs that gate in the suite.
+Seven recipes ship under `assets/recipes/`: `nightly-report` (a cron report), `commit-reviewer` (a cron review of new commits that reads a vault token), `ci-queue-worker` (a queue bot CI feeds), `review-then-fix` (a manual bot that asks before it fixes), `artifact-hand-off` (a queue bot gated by a precheck on a file an earlier step writes), `clickup-code-review` (an event bot the ClickUp intake feeds) and `scheduled-deep-review` (a cron bot that runs one bounded `/deep:review` loop inside the 3,600 s executor ceiling). `clickup-code-review`, `review-then-fix` and `scheduled-deep-review` declare `isolation: worktree`, because the first acts on untrusted event text, the second edits code and the third writes a review packet. Each folder holds a `bot.txt` with an origin comment and a `recipe.json` whose parameters are `{name, prompt, required}`. A recipe is copied when a bot is created, so no `BOT.md` points at one. The create route prints the recipe's operator commands and runs none. `scripts/recipe-instantiate.cjs --check` fills every recipe with its samples and runs the definition checker on each, and `runtime/tests/recipe-gate.vitest.ts` runs that gate in the suite.
 
 #### Source Files
 
@@ -659,7 +659,7 @@ Lets a bot carry named skill bodies into its prompt whole, inside one labelled b
 
 #### Current Reality
 
-`skills` is a frontmatter key holding a list of skill names, and an absent key reads as an empty list. Each named body is read from `.skilled/skills/<name>/SKILL.md` and reaches the prompt whole inside one `<skill_content name="<name>">` block, in the order the definition lists the names. One body is capped at 16,384 bytes and one list at 20,480 bytes, and neither cap truncates. A body's digest is the lower-case SHA-256 hex of its bytes, and a body that differs from its pin refuses `skill-changed`. `bots skill propose <run-id>` turns one finished run into a draft `SKILL.md` and raises one needs-you item to answer with confirm or reject, and a confirm installs the reviewed draft as `.skilled/skills/<name>/SKILL.md`.
+`skills` is a frontmatter key holding a list of skill names, and an absent key reads as an empty list. Each named body is read from `.skilled/skills/<name>/SKILL.md`, or from `.skilled/bot-skills/<name>/SKILL.md` when no Skilled skill holds the name, and reaches the prompt whole inside one `<skill_content name="<name>">` block, in the order the definition lists the names. One body is capped at 16,384 bytes and one list at 20,480 bytes, and neither cap truncates. A body's digest is the lower-case SHA-256 hex of its bytes, and a body that differs from its pin refuses `skill-changed`. `bots skill propose <run-id>` turns one finished run into a draft `SKILL.md` and raises one needs-you item to answer with confirm or reject, and a confirm installs the reviewed draft as `.skilled/bot-skills/<name>/SKILL.md` once its placeholder description is rewritten.
 
 #### Source Files
 

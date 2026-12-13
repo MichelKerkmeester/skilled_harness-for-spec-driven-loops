@@ -14,12 +14,14 @@ For `:auto`, resolve the inputs from `$ARGUMENTS` and defaults, and show the rep
 |-------|----------|------------|
 | `root` | No | Optional repository root, passed as --root <dir>. Defaults to the current working directory. |
 | `strict` | No | When present, pass --strict so advisory findings count as failures. Defaults to false. |
+| `bot` | No | Optional bot id, passed as --bot <id>. Scopes the check to `bots/<id>/BOT.md` and the repository checks it depends on. Every bot is checked without it. |
+| `json` | No | When present, pass --json so the checker prints one JSON document. Defaults to false. |
 
 ### Argument Failure Display
 
 ```text
 /doctor:bots does not take [argument].
-Usage: /doctor:bots [--root <dir>] [--strict] [:auto|:confirm]
+Usage: /doctor:bots [--root <dir>] [--strict] [--bot <id>] [--json] [:auto|:confirm]
 
 STATUS=FAIL ERROR="Unknown argument: [argument]"
 ```
@@ -30,6 +32,8 @@ STATUS=FAIL ERROR="Unknown argument: [argument]"
 /doctor:bots setup
 - root: [value or default]
 - strict: [value or default]
+- bot: [value or every bot]
+- json: [value or default]
 
 Reply with the change, or "go" to run the check.
 ```
@@ -42,13 +46,15 @@ The confirm workflow stops once, before the checker runs. The checker reads only
 /doctor:bots checkpoint
 - Root: {root}
 - Strict: [yes|no]
+- Bot: [id|every bot]
+- JSON: [yes|no]
 
 Proceed, Change or Cancel?
 ```
 
 ## 3. CHECK REPORT AND RESULTS
 
-Show every finding line exactly as the checker prints it, one `PASS`, `FAIL`, `WARN` or `INFO` line each, with its invariant id.
+Show every finding line exactly as the checker prints it, one `PASS`, `FAIL`, `WARN` or `INFO` line each, with its invariant id. Under `--json` the checker prints one document whose `findings` array holds the same findings: show each as one `[status]: [id]: [message]` line. Every refusal of one BOT.md prints, not only the first, so list each FAIL line. Under `--bot <id>` the report holds that bot, the repository checks it depends on, any id or alias clash it shares with another bot, and the workflow lines of the workflow files whose steps name it.
 
 ### Workflow Findings
 
@@ -72,6 +78,21 @@ Next: [the document's next, or none]
 ```
 
 When a step is left, add one line: `Run node .skilled/bin/bots.cjs setup from the repository to finish it. It asks a typed yes before each change.` When the check could not run, show `Setup check: not run` with the output quoted. The setup check never changes the STATUS line.
+
+### Listener Check
+
+After the setup check, show what `node .skilled/bin/bots.cjs channel list --json --repo {root}` printed for each channel's listener. It reads local state only and changes nothing. Name each listener that needs a look, one line each, with its repair:
+
+```text
+Listener check
+- [channel]: degraded since [listenerSince]. Its polls keep failing; read its job log under agent-logs in the state root.
+- [channel]: degraded since [listenerSince], resumes at [listenerResumesAt]. It waits out a provider limit, alive, and connects again on its own at that time; nothing to repair.
+- [channel]: credential-rejected. The provider refused its credential and the listener stopped on purpose. Set a new one as the open needs-you notice says, then start it again with node .skilled/bin/bots.cjs disable listen:[channel] and node .skilled/bin/bots.cjs enable listen:[channel].
+- [channel]: halted ([listenerReason]). The provider stopped it for a setting a relaunch cannot fix. For a Discord gateway-closed 4010 to 4014, fix the app's privileged intents or shard settings in the Discord developer portal, then run node .skilled/bin/bots.cjs channel setup discord to clear the flag and start it again.
+- [channel]: down. No listener runs for this enabled channel; install or enable it with /bots:schedule.
+```
+
+A disabled channel with no listener is not named. When every listener is up, show `Listener check: every listener up`. When no channel is configured or the read could not run, show `Listener check: not run` with the output quoted. The listener check never changes the STATUS line.
 
 ### Success (checker exit 0)
 
@@ -121,6 +142,7 @@ STATUS=CANCELLED
 | A FAIL line names a field | `/bots:create` | Edit the BOT.md field the invariant names |
 | The setup check lists a step left | `node .skilled/bin/bots.cjs setup` | Run the guided setup, which asks a typed yes before each change |
 | A FAIL line names a `workflow.` invariant | `bots workflow check` | Fix the workflow file or the BOT.md the step names, then re-check the workflows alone |
+| The listener check names a credential-rejected listener | `/bots:status` | Find the open needs-you notice that names the secret to set |
 | The bots folder is clean | `/bots:status` | Read what the installed bots did |
 
 End interactive presentations with a single next-step prompt.

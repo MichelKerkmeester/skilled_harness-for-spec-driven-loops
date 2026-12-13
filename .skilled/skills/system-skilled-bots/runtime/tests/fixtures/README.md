@@ -28,8 +28,12 @@ fixtures/
 ├── event-intake/              # Webhook bodies and an event bot for the intake tests
 ├── stub-executor/             # claude, codex, opencode and vibe stand-ins
 ├── naming-stub/               # Stand-ins for sk-git's worktree numbering script
+├── golden/                    # The committed plain output of the main verbs
+├── throw-in-timer.cjs         # Preloaded to throw outside the CLI's main promise
+├── reject-in-timer.cjs        # Preloaded to reject a promise nobody awaits
 ├── chat-standin.ts           # Feeds a typed line through a network transport's inbound path
 ├── drain-race-driver.cjs
+├── queue-v1-entry.json        # A channel queue entry in the schema written before parts
 ├── launchctl-intercept.cjs
 ├── osascript-stub.sh          # Stand-in for the desktop notice binary
 ├── run-bot-child.ts
@@ -39,7 +43,8 @@ fixtures/
 ├── missing-trigger.md
 ├── queued-event.md
 ├── scheduled-deep-review.md
-└── unknown-key.md
+├── unknown-key.md
+└── approval-index-v1.json    # An approvals.json from before prompts had several holders
 ```
 
 ---
@@ -59,6 +64,12 @@ fixtures/
 | `unknown-key.md` | A misspelled frontmatter key that must not pass silently. |
 
 `definition.vitest.ts` is the suite that reads these files.
+
+### State Files
+
+| File | Responsibility |
+|---|---|
+| `approval-index-v1.json` | An `approvals.json` written before a prompt could have several holders: one prompt naming one chat and no holder list. `channel-approval.vitest.ts` copies it into a temp state root to prove it reads as one holder and stays unchanged until a write. |
 
 ### Runner Scenarios
 
@@ -93,6 +104,10 @@ fixtures/
 | `telegram-` | Ten files: `getMe`, `getUpdates` with and without updates, `sendMessage`, `answerCallbackQuery`, `deleteWebhook`, bad request, conflict, too many requests and unauthorized. |
 | `whatsapp-` | Seven files: the Graph API send, a bad request, a rate limit and four webhook bodies for text, statuses, a failed status and another number. |
 
+### Queue Entry
+
+`queue-v1-entry.json` is one channel queue entry in the schema the queue wrote before entries held parts. `channel-queue.vitest.ts` copies it into a temp queue folder to check that it reads as one part, is left as written until its state moves and drains with the same receipt.
+
 ### Setup Recordings
 
 `channel-setup.vitest.ts` is the only suite that reads these files. It resolves them through `FIXTURES`, which joins the test folder with `fixtures` and `channel-setup`. Each file holds one recorded provider reply as a status with its body, so a setup probe replays the provider's own bytes with no network call. Files are named `<platform>-<case>.json`.
@@ -117,6 +132,8 @@ fixtures/
 | `osascript-stub.sh` | Logs each argument to `OSASCRIPT_STUB_LOG` and exits with `OSASCRIPT_STUB_EXIT`, so no notice is shown. |
 | `launchctl-intercept.cjs` | Loaded with `--require` into a bots CLI a test starts, so every `launchctl` call is answered and logged here. Used by `installer.vitest.ts` and `status.vitest.ts`. |
 | `chat-standin.ts` | Feeds one typed line to a Telegram, Slack, Signal or WhatsApp transport through its own inbound path with the platform replaced in process, so a playbook scenario can hold a test conversation and run the real `bots drain`. `setup <channel>` links the chat; `send <channel> <text> [thread]` prints `conversation=`, `requests=` and one `chat-hears=` line per queued reply. |
+| `golden/cli-plain-output.txt` | The normalised stdout, stderr and exit of each call `cli-golden-output.vitest.ts` makes. |
+| `throw-in-timer.cjs`, `reject-in-timer.cjs` | Loaded with `--require` into a bots CLI by `cli-json-error.vitest.ts`, to fail from a timer outside main's promise. |
 | `drain-race-driver.cjs` | One drain process for `race.vitest.ts`. It loads the runtime, signals ready and waits on a start file so two drains begin together. |
 | `run-bot-child.ts` | Runs one bot through `runBot` in its own process so `isolation.vitest.ts` can hold two runs alive or kill one. |
 

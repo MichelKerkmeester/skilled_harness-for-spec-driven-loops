@@ -7,22 +7,30 @@
 // Every case calls the verb body in this process with a fetch that throws,
 // because a spawned CLI cannot be handed one and a real setup run would
 // install a formula and a launchd job on this machine. One case runs with a
-// tty and answers the typed yes with a no, so it stops at the first step.
+// tty and answers the typed yes with a no, so it stops at the first step. The
+// ntfy probe cases alone hand in the real fetch, pointed at a fake ntfy server
+// on a loopback port, and answer every yes with a no.
 
 import { createHash } from 'node:crypto';
-import { chmodSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
-import { join, relative } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { osActor } from '../lib/actor.js';
+import { readChannelConfig, writeChannelConfig } from '../lib/channel.js';
+import { discordHealthFile, readDiscordHealth } from '../lib/channel-discord.js';
+import { readLinks, rosterAdd, startLink } from '../lib/channel-link.js';
 import { channelSteps } from '../lib/channel-setup.js';
-import { setSecret } from '../lib/secrets.js';
+import { forgetSecret, setSecret } from '../lib/secrets.js';
 import { STEP_STATES } from '../lib/setup-steps.js';
 import { setupFile } from '../lib/state-root.js';
 import { CHANNEL_BOTS_CLI, temporaryStateRoot } from './channel-support.js';
 import { cleanupTemp, tempDir } from './support.js';
 
+import type { AddressInfo } from 'node:net';
 import type { Mock } from 'vitest';
 import type { ChannelSetupOptions } from '../lib/channel-setup.js';
 import type { TemporaryStateRoot } from './channel-support.js';
@@ -116,6 +124,8 @@ interface RunOptions {
   tty?: boolean;
   /** The answer the typed yes reads, so no case waits on a keyboard. */
   readLine?: () => string;
+  /** The fetch a probe uses, for the one case that probes a fake server on a loopback port. Every other case reaches no network. */
+  fetch?: typeof globalThis.fetch;
 }
 
 /**
@@ -158,7 +168,7 @@ async function channelRun(world: TemporaryStateRoot, argv: readonly string[], op
     },
     tty: options.tty === true,
     readLine: options.readLine,
-    fetch,
+    fetch: options.fetch ?? fetch,
   });
   return { code, stdout, stderr, fetch };
 }
@@ -466,5 +476,377 @@ describe('CS-01 consent accepts only a typed yes', () => {
     expect(run.stderr).toContain('Type yes to run them: ');
     expect(existsSync(marker)).toBe(false);
     expect(run.fetch).not.toHaveBeenCalled();
+  }, 120_000);
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 7. NTFY: ONLY A DENY-ALL SERVER PASSES
+// ───────────────────────────────────────────────────────────────────
+
+/** The access token the ntfy cases store, distinct so a leak into any printed line is found by a plain search. */
+const NTFY_TOKEN = 'tk_clisetupntfytoken0123456789';
+
+/**
+ * A fake ntfy server on a loopback port. A deny-all one refuses an anonymous
+ * read and an anonymous publish with 403 and an open one answers the read,
+ * and the account check names a user only for the stored token.
+ */
+async function ntfyServer(open: boolean): Promise<{ url: string; close(): Promise<void> }> {
+  const server = createServer((request, response) => {
+    const path = (request.url ?? '').split('?')[0] ?? '';
+    const authorised = request.headers.authorization === `Bearer ${NTFY_TOKEN}`;
+    const reply = (status: number, value: unknown): void => {
+      response.writeHead(status, { 'content-type': 'application/json' });
+      response.end(JSON.stringify(value));
+    };
+    if (path === '/v1/account') return reply(authorised ? 200 : 401, authorised ? { username: 'ada' } : { code: 40101 });
+    if (path.endsWith('/json')) return reply(open || authorised ? 200 : 403, {});
+    if (request.method === 'POST') return reply(authorised ? 200 : 403, {});
+    return reply(404, {});
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', () => resolve()));
+  const { port } = server.address() as AddressInfo;
+  return { url: `http://127.0.0.1:${port}`, close: () => new Promise<void>((resolve) => server.close(() => resolve())) };
+}
+
+/** Store the three values ntfy setup asks for, so a run goes straight on to the config and the probe. */
+function storeNtfy(world: TemporaryStateRoot, server: string): void {
+  for (const [name, value] of [['ntfy', NTFY_TOKEN], ['ntfy-server', server], ['ntfy-link', 'https://bots.example.com/open']]) {
+    const stored = setSecret({ stateRoot: world.stateRoot, identity: world.identity, name, value, store: 'file', setBy: null, env: { PATH: '' } });
+    expect(stored.ok).toBe(true);
+  }
+}
+
+describe('ntfy setup refuses a server anonymous callers can read', () => {
+  it('passes the probe on a deny-all server and stops at the listener job a no declines', async () => {
+    const world = temporaryStateRoot();
+    const server = await ntfyServer(false);
+    try {
+      storeNtfy(world, server.url);
+
+      const run = await channelRun(world, ['channel', 'setup', 'ntfy'], { tty: true, readLine: () => 'no', fetch: globalThis.fetch });
+
+      expect(run.code).toBe(5);
+      expect(run.stderr).toContain('bots: setup-waiting: job:listen:ntfy: setup-waiting');
+      expect(lines(run.stdout)).toContain('  bots schedule install listen:ntfy');
+      expect(run.stdout).not.toContain('ntfy-server-open');
+      expect(`${run.stdout}${run.stderr}`).not.toContain(NTFY_TOKEN);
+    } finally {
+      await server.close();
+    }
+  }, 120_000);
+
+  it('refuses an open server at the probe and asks for no yes', async () => {
+    const world = temporaryStateRoot();
+    const server = await ntfyServer(true);
+    try {
+      storeNtfy(world, server.url);
+
+      // A no answers any yes, so a probe that let the server pass could still install nothing here.
+      const run = await channelRun(world, ['channel', 'setup', 'ntfy'], { tty: true, readLine: () => 'no', fetch: globalThis.fetch });
+
+      expect(run.code).toBe(1);
+      expect(run.stdout).toContain(`bots: ntfy-server-open: the ntfy server at ${server.url} lets anyone read a topic`);
+      expect(run.stderr).toContain('bots: setup-step-failed: probe');
+      // The probe fails before the job step, so no yes is ever asked and no job is installed.
+      expect(run.stderr).not.toContain('Type yes to run them');
+      expect(`${run.stdout}${run.stderr}`).not.toContain(NTFY_TOKEN);
+      // The probe runs before the config step, so a refused server is never saved as a configured channel.
+      const config = readChannelConfig(world.stateRoot, world.identity);
+      expect(config.ok && config.value.channels.ntfy).toBeFalsy();
+    } finally {
+      await server.close();
+    }
+  }, 120_000);
+
+  it('refuses an ntfy link with no roster before it writes anything, and a test send that names a notice topic', async () => {
+    const world = temporaryStateRoot();
+    const before = snapshot(world.root);
+
+    const linked = await channelRun(world, ['channel', 'link', 'ntfy']);
+    const sent = await channelRun(world, ['channel', 'send', 'ntfy', 'skilled-alerts', 'hello']);
+
+    expect(linked.code).toBe(4);
+    expect(linked.stderr).toBe('bots: channel-roster-missing: add an owner first: run bots channel roster add <name> --role owner\n');
+    expect(linked.stdout).toBe('');
+    expect(sent.code).toBe(4);
+    expect(sent.stderr).toBe("bots: channel-send-only: ntfy links its reply topic, not the topic a send names, so bots channel send cannot reach it; a bot's delivery target does\n");
+    expect(snapshot(world.root)).toEqual(before);
+  }, 120_000);
+
+  it('links the ntfy reply topic to the operator with no code, and prints what the server must allow', async () => {
+    const world = temporaryStateRoot();
+    const operator = osActor() as string;
+    expect(rosterAdd(world.stateRoot, world.identity, operator, 'owner').ok).toBe(true);
+    // Both values exist already, in the file store, so the link reads them and makes none.
+    const reply = 'skilled-reply-0123456789abcdef0123456789abcdef';
+    for (const [name, value] of [['ntfy-reply', reply], ['ntfy-answer-key', 'test-cli-ntfy-answer-key-0123456789abcdef']]) {
+      expect(setSecret({ stateRoot: world.stateRoot, identity: world.identity, name, value, store: 'file', setBy: null, env: { PATH: '' } }).ok).toBe(true);
+    }
+
+    // A channel never set up is refused, because a link must not choose the vault name sends read or turn the channel on.
+    const early = await channelRun(world, ['channel', 'link', 'ntfy']);
+    expect(early.code).toBe(4);
+    expect(early.stderr).toBe('bots: ntfy-not-set-up: set up the channel first with bots channel setup ntfy\n');
+    writeChannelConfig(world.stateRoot, world.identity, { schemaVersion: 1, channels: { ntfy: { secret: 'ntfy', enabled: false } } });
+    const renamed = await channelRun(world, ['channel', 'link', 'ntfy', '--secret', 'other']);
+    expect(renamed.code).toBe(4);
+    expect(renamed.stderr).toBe('bots: secret-name-mismatch: ntfy reads its access token from secret ntfy; link without --secret, or set the channel up again with bots channel setup ntfy --secret other\n');
+
+    const linked = await channelRun(world, ['channel', 'link', 'ntfy']);
+
+    expect(linked.stderr).toBe('');
+    expect(linked.code).toBe(0);
+    expect(lines(linked.stdout)).toEqual([
+      `bots: ntfy answers linked to ${operator} through reply topic ${reply}`,
+      `bots: on the ntfy server, let anyone publish to it and no one read it: ntfy access everyone ${reply} write-only`,
+      `bots: and let the user whose token is in secret ntfy read it: ntfy access <that user> ${reply} read-only`,
+    ]);
+    expect(linked.stdout).not.toContain('test-cli-ntfy-answer-key');
+    const links = readLinks(world.stateRoot, world.identity);
+    expect(links.ok && links.value.links[`ntfy:${reply}`]).toMatchObject({ channel: 'ntfy', chatId: reply, actor: operator });
+    // No code is minted, because nothing carries one back.
+    expect(links.ok && links.value.codes.ntfy).toBeUndefined();
+    // The link left the config as setup made it: still the same vault name, still off.
+    const config = readChannelConfig(world.stateRoot, world.identity);
+    expect(config.ok && config.value.channels.ntfy).toEqual({ secret: 'ntfy', enabled: false });
+
+    // With the answer key gone the link stays but cannot answer, and the channel list says so.
+    expect(forgetSecret({ stateRoot: world.stateRoot, identity: world.identity, name: 'ntfy-answer-key', env: { PATH: '' } }).ok).toBe(true);
+    const listed = await channelRun(world, ['channel', 'list']);
+    expect(listed.code).toBe(0);
+    expect(lines(listed.stdout)).toContain('answers ntfy off: ntfy-answer-key-unset; link again with bots channel link ntfy');
+  }, 120_000);
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 8. SMS: FOUR VALUES, THEN THE CHAT ORDER
+// ───────────────────────────────────────────────────────────────────
+
+/** The auth token the sms cases store, distinct so a leak into any printed line is found by a plain search. */
+const SMS_FAKE_AUTH = 'test-twilio-auth-token-cli-setup-1';
+
+/** Store the four values sms setup asks for, so a run goes straight on to the config and the probe. */
+function storeSms(world: TemporaryStateRoot, webhookUrl = 'https://sms.example.test/sms'): void {
+  for (const [name, value] of [['sms', SMS_FAKE_AUTH], ['sms-account-sid', 'ACclisetup0000000000000000000001'], ['sms-from', '+15550100'], ['sms-webhook-url', webhookUrl]]) {
+    const stored = setSecret({ stateRoot: world.stateRoot, identity: world.identity, name, value, store: 'file', setBy: null, env: { PATH: '' } });
+    expect(stored.ok).toBe(true);
+  }
+}
+
+describe('sms setup stores four values and walks the chat order', () => {
+  it('sms: the table asks the four values, then the config, probe, roster, listener and link', () => {
+    const world = temporaryStateRoot();
+    const ids = channelSteps({ ...stepOptions(world), channel: 'sms' }).map((step) => step.id);
+    expect(ids).toEqual(['secret:sms', 'secret:sms-account-sid', 'secret:sms-from', 'secret:sms-webhook-url', 'config', 'probe', 'roster', 'job:listen:sms', 'link']);
+  });
+
+  it('sms: passes the probe with no network call and stops at the roster yes a no declines', async () => {
+    const world = temporaryStateRoot();
+    storeSms(world);
+    const run = await channelRun(world, ['channel', 'setup', 'sms'], {
+      tty: true,
+      readLine: () => 'no',
+      fetch: async () => {
+        throw new Error('sms setup reached the network');
+      },
+    });
+
+    // The roster step is the first that asks a yes, so the config and the probe before it both ran and passed.
+    expect(run.stderr).toContain('bots: setup-waiting: roster: setup-waiting');
+    expect(run.stderr).not.toContain('setup-step-failed');
+    const config = readChannelConfig(world.stateRoot, world.identity);
+    expect(config.ok && config.value.channels.sms).toEqual({ secret: 'sms', enabled: true });
+    expect(`${run.stdout}${run.stderr}`).not.toContain(SMS_FAKE_AUTH);
+    expect(`${run.stdout}${run.stderr}`).not.toContain('reached the network');
+  }, 120_000);
+
+  it('sms: refuses a base secret name over 52 characters before anything is written, at setup and at link', async () => {
+    const world = temporaryStateRoot();
+    const before = snapshot(world.root);
+    const long = `s${'a'.repeat(52)}`;
+    const setup = await channelRun(world, ['channel', 'setup', 'sms', '--secret', long], { tty: true, readLine: () => 'yes' });
+    expect(setup.code).not.toBe(0);
+    expect(setup.stdout).toContain('bots: secret-name-invalid: a sms secret name is at most 52 characters, nothing changed');
+    expect(setup.stderr).not.toContain('Type yes to run them');
+    expect(snapshot(world.root)).toEqual(before);
+
+    // The link verb takes the same bound, checked after the roster and before the config is written.
+    expect(rosterAdd(world.stateRoot, world.identity, 'ada', 'owner').ok).toBe(true);
+    const rostered = snapshot(world.root);
+    const linked = startLink({ stateRoot: world.stateRoot, identity: world.identity, channel: 'sms', actor: 'ada', secret: long });
+    expect(linked).toMatchObject({ ok: false, reason: 'secret-name-invalid', detail: 'a sms secret name is at most 52 characters' });
+    expect(snapshot(world.root)).toEqual(rostered);
+  }, 120_000);
+
+  it('sms: refuses a webhook URL that is not https at the probe', async () => {
+    const world = temporaryStateRoot();
+    storeSms(world, 'http://sms.example.test/sms');
+    const run = await channelRun(world, ['channel', 'setup', 'sms'], { tty: true, readLine: () => 'no' });
+
+    expect(run.code).toBe(1);
+    expect(run.stdout).toContain('bots: sms probe failed: the stored webhook URL in sms-webhook-url must be the public https address Twilio calls');
+    expect(run.stderr).toContain('bots: setup-step-failed: probe');
+    expect(`${run.stdout}${run.stderr}`).not.toContain(SMS_FAKE_AUTH);
+  }, 120_000);
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 9. DISCORD: ONE BOT TOKEN, PROBED OVER REST
+// ───────────────────────────────────────────────────────────────────
+
+/** The bot token the Discord cases store, distinct so a leak into any printed line is found by a plain search. */
+const DISCORD_TOKEN = 'test-discord-clisetup-token-0123456789';
+
+/** A fetch that answers only Discord's own-user call, with the status a case names, and records every address it was asked for. */
+function discordUserFetch(status: number): { fetch: typeof globalThis.fetch; urls: string[] } {
+  const urls: string[] = [];
+  const fetch = (async (input: string | URL | Request) => {
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+    urls.push(url);
+    const body = status === 200 ? { id: '1090000000000000900', username: 'skilled' } : { message: '401: Unauthorized', code: 0 };
+    return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+  }) as typeof globalThis.fetch;
+  return { fetch, urls };
+}
+
+/** Store the Discord bot token, so a run goes straight on to the config and the probe. */
+function storeDiscord(world: TemporaryStateRoot): void {
+  const stored = setSecret({ stateRoot: world.stateRoot, identity: world.identity, name: 'discord', value: DISCORD_TOKEN, store: 'file', setBy: null, env: { PATH: '' } });
+  expect(stored.ok).toBe(true);
+}
+
+describe('discord setup stores one token and installs the listen:discord job', () => {
+  it('prints the discord plan with no tty and changes nothing', async () => {
+    const world = temporaryStateRoot();
+    const before = snapshot(world.root);
+
+    const run = await channelRun(world, ['channel', 'setup', 'discord']);
+
+    expect(run.code).toBe(4);
+    const printed = lines(run.stdout);
+    expect(printed).toContain('  bots secret set discord');
+    expect(printed).toContain('  bots schedule install listen:discord');
+    expect(printed).toContain('  bots channel link discord');
+    expect(run.fetch).not.toHaveBeenCalled();
+    expect(snapshot(world.root)).toEqual(before);
+  }, 120_000);
+
+  it('probes the token over REST alone, opening no Gateway, clears a closed-Gateway flag, and stops at the roster yes a no declines', async () => {
+    const world = temporaryStateRoot();
+    storeDiscord(world);
+    const wire = discordUserFetch(200);
+    // A listener that met a fatal Gateway close left this flag, and a passing setup probe is what clears it.
+    mkdirSync(dirname(discordHealthFile(world.stateRoot, world.identity)), { recursive: true });
+    writeFileSync(discordHealthFile(world.stateRoot, world.identity), `${JSON.stringify({ schemaVersion: 1, state: 'gateway-closed', code: 4014, flaggedAt: new Date().toISOString() })}\n`);
+
+    const run = await channelRun(world, ['channel', 'setup', 'discord'], { tty: true, readLine: () => 'no', fetch: wire.fetch });
+
+    expect(run.code).toBe(5);
+    expect(run.stderr).toContain('bots: setup-waiting: roster: setup-waiting');
+    expect(wire.urls).toEqual(['https://discord.com/api/v10/users/@me']);
+    expect(`${run.stdout}${run.stderr}`).not.toContain(DISCORD_TOKEN);
+    const config = readChannelConfig(world.stateRoot, world.identity);
+    expect(config.ok && config.value.channels.discord).toEqual({ secret: 'discord', enabled: true });
+    expect(readDiscordHealth(world.stateRoot, world.identity)).toBeNull();
+  }, 120_000);
+
+  it('names the secret to replace when discord rejects the token', async () => {
+    const world = temporaryStateRoot();
+    storeDiscord(world);
+    const wire = discordUserFetch(401);
+
+    const run = await channelRun(world, ['channel', 'setup', 'discord'], { tty: true, readLine: () => 'no', fetch: wire.fetch });
+
+    expect(run.code).toBe(1);
+    expect(run.stdout).toContain('bots: discord rejected the bot token in secret discord: set a new one with bots secret set discord');
+    expect(run.stderr).toContain('bots: setup-step-failed: probe');
+    expect(`${run.stdout}${run.stderr}`).not.toContain(DISCORD_TOKEN);
+  }, 120_000);
+});
+
+describe('teams setup walks to a loopback listener behind the host ingress', () => {
+  /** The app password the teams case stores, distinct so a leak into any printed line is found by a plain search. */
+  const TEAMS_APP_CREDENTIAL = 'test-clisetup-teams-password-5d1e';
+
+  it('probes the three values without the network and names the loopback address before the listener yes', async () => {
+    const world = temporaryStateRoot();
+    for (const [name, value] of [['teams', TEAMS_APP_CREDENTIAL], ['teams-app-id', '00000000-0000-4000-8000-00000000c501'], ['teams-tenant-id', '00000000-0000-4000-8000-00000000c502']]) {
+      const stored = setSecret({ stateRoot: world.stateRoot, identity: world.identity, name, value, store: 'file', setBy: null, env: { PATH: '' } });
+      expect(stored.ok).toBe(true);
+    }
+    // An owner already on the roster leaves the listener job as the first step that asks for a yes.
+    expect(rosterAdd(world.stateRoot, world.identity, 'ada', 'owner').ok).toBe(true);
+
+    const run = await channelRun(world, ['channel', 'setup', 'teams'], { tty: true, readLine: () => 'no' });
+
+    expect(run.code).toBe(5);
+    expect(run.stderr).toContain('bots: setup-waiting: job:listen:teams: setup-waiting');
+    expect(lines(run.stdout)).toContain('  bots schedule install listen:teams');
+    expect(`${run.stdout}${run.stderr}`).toContain("bots: note: Teams reaches this listener only through your HTTPS ingress; forward the bot's messaging endpoint https://<your host>/api/messages to http://127.0.0.1:8790/api/messages");
+    // The sheet's manual steps print first, the Azure registration among them.
+    expect(run.stdout).toContain('1. Create a single-tenant Azure Bot resource in your Azure tenant');
+    expect(run.fetch).not.toHaveBeenCalled();
+    expect(`${run.stdout}${run.stderr}`).not.toContain(TEAMS_APP_CREDENTIAL);
+    const config = readChannelConfig(world.stateRoot, world.identity);
+    expect(config.ok && config.value.channels.teams).toEqual({ secret: 'teams', enabled: true });
+  }, 120_000);
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 9. WEB PUSH: THE HOST MAKES ITS KEYS, THE PAGE TAKES THE LINK CODE
+// ───────────────────────────────────────────────────────────────────
+
+/** Store the three web push values, so a run reads them and asks for nothing. The VAPID key is the published example's throwaway key. */
+function storeWebPush(world: TemporaryStateRoot): void {
+  for (const [name, value] of [['webpush', 'test-cli-webpush-token-key-0123456789'], ['webpush-vapid', 'yfWPiYE-n46HLnH0KqZOF1fJJU3MYrct3AELtAQ-oRw'], ['webpush-origin', 'https://push.example.com']]) {
+    const stored = setSecret({ stateRoot: world.stateRoot, identity: world.identity, name, value, store: 'file', setBy: null, env: { PATH: '' } });
+    expect(stored.ok).toBe(true);
+  }
+}
+
+describe('web push setup and link', () => {
+  it('webpush: probes the stored values with no network and stops at the roster yes a no declines', async () => {
+    const world = temporaryStateRoot();
+    storeWebPush(world);
+
+    const run = await channelRun(world, ['channel', 'setup', 'webpush'], { tty: true, readLine: () => 'no' });
+
+    expect(run.code).toBe(5);
+    expect(run.stderr).toContain('bots: setup-waiting: roster: setup-waiting');
+    expect(run.fetch).not.toHaveBeenCalled();
+    const config = readChannelConfig(world.stateRoot, world.identity);
+    expect(config.ok && config.value.channels.webpush).toEqual({ secret: 'webpush', enabled: true });
+    expect(`${run.stdout}${run.stderr}`).not.toContain('test-cli-webpush-token-key');
+  }, 120_000);
+
+  it('webpush: prints a link carrying a 128-bit code the page takes', async () => {
+    const world = temporaryStateRoot();
+    storeWebPush(world);
+    // The link verb names the operator who runs it, the OS user here, so that user owns the roster.
+    const operator = osActor() as string;
+    expect(rosterAdd(world.stateRoot, world.identity, operator, 'owner').ok).toBe(true);
+
+    const linked = await channelRun(world, ['channel', 'link', 'webpush']);
+
+    expect(linked.stderr).toBe("");
+    expect(linked.code).toBe(0);
+    const printed = /^bots: webpush link, valid for 5 minutes: https:\/\/push\.example\.com\/#link=([A-Za-z0-9_-]{22})\n$/.exec(linked.stdout);
+    expect(printed).not.toBeNull();
+    const links = readLinks(world.stateRoot, world.identity);
+    expect(links.ok && links.value.codes.webpush?.actor).toBe(operator);
+    expect(links.ok && links.value.codes.webpush?.code).toBe(printed?.[1]);
+    // A rerun with no usable origin is refused before it mints, so the link printed above stays the pending one.
+    expect(setSecret({ stateRoot: world.stateRoot, identity: world.identity, name: 'webpush-origin', value: 'http://push.example.com', store: 'file', setBy: null, env: { PATH: '' } }).ok).toBe(true);
+    const refusedLink = await channelRun(world, ['channel', 'link', 'webpush']);
+    expect(refusedLink.code).toBe(4);
+    expect(refusedLink.stdout).toBe('');
+    expect(refusedLink.stderr).toBe('bots: webpush-origin-invalid: set the page origin with bots secret set webpush-origin, then link again\n');
+    const kept = readLinks(world.stateRoot, world.identity);
+    expect(kept.ok && kept.value.codes.webpush?.code).toBe(printed?.[1]);
+    // A send names a group while a link names a device, so the test send is still refused, with the reason.
+    const sent = await channelRun(world, ['channel', 'send', 'webpush', 'phone', 'hello']);
+    expect(sent.code).toBe(4);
+    expect(sent.stderr).toBe("bots: channel-send-only: webpush links devices, not the group a send names, so bots channel send cannot reach it; a bot's delivery target does\n");
   }, 120_000);
 });

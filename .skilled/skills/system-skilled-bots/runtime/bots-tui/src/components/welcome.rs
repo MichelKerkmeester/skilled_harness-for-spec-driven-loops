@@ -17,7 +17,6 @@ use ratatui::text::{Line, Span};
 use unicode_width::UnicodeWidthStr;
 
 use crate::components::status_mark::{marker, state_color};
-use crate::ids::Tab;
 use crate::model::RunState;
 use crate::state::{bot_name, chat_bots, State};
 use crate::style::look::Look;
@@ -48,8 +47,8 @@ pub enum Form {
 pub enum Target {
     /// Focus the composer, as `Enter` at rest does.
     Focus,
-    /// Pick a tab, as its `Alt` digit does.
-    Tab(Tab),
+    /// Give the keys to the bots panel, as `Tab` does.
+    Panel,
     /// Open help, as `?` does.
     Help,
     /// Open the command menu, as `/` does at rest.
@@ -111,7 +110,6 @@ pub fn welcome_rows(
         let end = left + KEY_COLUMN + UnicodeWidthStr::width(words.as_str());
         let targets = match target {
             KeyTarget::One(one) => vec![(left, end, one)],
-            KeyTarget::Tabs => tab_targets(left + KEY_COLUMN, &words),
         };
         built.push((Line::from(spans), targets));
     }
@@ -139,10 +137,9 @@ pub fn form_for_no_bot(state: &State) -> Form {
     }
 }
 
-/// How a key line's click lands: one target over the whole line, or one tab per word.
+/// How a key line's click lands: one target over the whole line.
 enum KeyTarget {
     One(Target),
-    Tabs,
 }
 
 /// The kind of ink one part of a heading takes.
@@ -173,9 +170,9 @@ fn key_lines(state: &State, form: &Form) -> Vec<(String, String, KeyTarget)> {
         ));
     }
     lines.push((
-        "Alt+1 2 3".to_string(),
-        "Activity Inbox Routines".to_string(),
-        KeyTarget::Tabs,
+        "Tab".to_string(),
+        "bots panel".to_string(),
+        KeyTarget::One(Target::Panel),
     ));
     lines.push((
         "?".to_string(),
@@ -183,8 +180,8 @@ fn key_lines(state: &State, form: &Form) -> Vec<(String, String, KeyTarget)> {
         KeyTarget::One(Target::Help),
     ));
     lines.push((
-        "Esc /".to_string(),
-        "command menu".to_string(),
+        "/ Ctrl+P".to_string(),
+        "commands".to_string(),
         KeyTarget::One(Target::Menu),
     ));
     // The click line names what a click does everywhere, so a click on it focuses the composer,
@@ -192,24 +189,11 @@ fn key_lines(state: &State, form: &Form) -> Vec<(String, String, KeyTarget)> {
     if state.mouse {
         lines.push((
             "click".to_string(),
-            "any tab, row, button".to_string(),
+            "any bot, row, button".to_string(),
             KeyTarget::One(Target::Focus),
         ));
     }
     lines
-}
-
-/// The three tab words of the tab line, each the target of its own tab.
-fn tab_targets(start: usize, words: &str) -> Vec<(usize, usize, Target)> {
-    let tabs = [Tab::Activity, Tab::Inbox, Tab::Routines];
-    let mut at = start;
-    let mut out = Vec::new();
-    for (word, tab) in words.split(' ').zip(tabs) {
-        let end = at + UnicodeWidthStr::width(word);
-        out.push((at, end, Target::Tab(tab)));
-        at = end + 1;
-    }
-    out
 }
 
 /// The heading lines of each form, each a list of parts with their ink.
@@ -231,7 +215,7 @@ fn heading(state: &State, look: &Look, form: &Form) -> Vec<Vec<(String, Kind)>> 
         ],
         Form::Loading(bot) => vec![
             vec![
-                (named(look, &bot_name(state, bot)), Kind::Strong),
+                (printable(&bot_name(state, bot)), Kind::Strong),
                 (count, Kind::Quiet),
             ],
             vec![("Loading the conversation.".to_string(), Kind::Quiet)],
@@ -245,22 +229,11 @@ fn heading(state: &State, look: &Look, form: &Form) -> Vec<Vec<(String, Kind)>> 
         }
         Form::Ready(bot) => vec![
             vec![
-                (named(look, &bot_name(state, bot)), Kind::Strong),
+                (printable(&bot_name(state, bot)), Kind::Strong),
                 (count, Kind::Quiet),
             ],
             last_run(state, bot),
         ],
-    }
-}
-
-/// The bot's name as the heading draws it: after the bot's icon and two blanks under the Nerd
-/// Font, alone without it, since the bot's mark is an icon and nothing else.
-fn named(look: &Look, name: &str) -> String {
-    let icon = look.glyph(|glyphs| glyphs.bot);
-    if icon.is_empty() {
-        printable(name)
-    } else {
-        format!("{icon}  {}", printable(name))
     }
 }
 
@@ -402,18 +375,18 @@ mod tests {
             text.iter().any(|row| row.contains("type + Enter")),
             "{text:?}"
         );
-        let tabs = rows
-            .iter()
-            .find(|(line, _)| words(line).contains("Activity Inbox Routines"))
-            .expect("the tab line");
-        assert_eq!(tabs.1.len(), 3);
+        assert!(
+            text.iter()
+                .any(|row| row.contains("Tab") && row.contains("bots panel")),
+            "{text:?}"
+        );
+        assert!(!text.iter().any(|row| row.contains("Activity")), "{text:?}");
         assert!(text.iter().any(|row| row.contains("click")), "{text:?}");
     }
 
-    /// Under the Nerd Font the empty chat's heading opens on the bot's icon, and without the font
-    /// it opens on the bot's name alone.
+    /// The empty chat's heading opens on the bot's name alone, with the Nerd Font and without it.
     #[test]
-    fn the_heading_opens_on_the_bot_icon_under_the_nerd_font() {
+    fn the_heading_opens_on_the_bot_name_under_the_nerd_font() {
         let state = State::default();
         let plain = Look::new(&SHEET, Tier::C256, false, false);
         let heading = |look: &Look| {
@@ -429,7 +402,7 @@ mod tests {
             heading(&plain)
         );
         let font = heading(&plain.with_nerd_font(true));
-        assert!(font.starts_with("\u{f06a9}  hello · "), "{font}");
+        assert!(font.starts_with("hello · "), "{font}");
     }
 
     /// Two rows fold the block to one line, `? help`, which opens help.

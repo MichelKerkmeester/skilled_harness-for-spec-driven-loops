@@ -16,7 +16,6 @@ use ratatui::widgets::Paragraph;
 use ratatui::Frame;
 use unicode_width::UnicodeWidthStr;
 
-use crate::ids::Tab;
 use crate::model::parse_utc;
 use crate::state::{bot_count, bots_at_work, group_counts, Group, State};
 use crate::style::look::{Look, Tier};
@@ -103,7 +102,7 @@ pub fn title(state: &State) -> String {
 }
 
 /// The warning the bar draws on the right: a failed read first, then the stale label, then each
-/// channel whose listener is down.
+/// channel whose listener needs a look.
 pub fn flag(state: &State) -> Option<String> {
     if state.status.error.is_some() {
         return Some("status failed".to_string());
@@ -117,28 +116,41 @@ pub fn flag(state: &State) -> Option<String> {
     }
 }
 
-/// The listener warning: each channel whose listener is down, absent while every listener is up.
+/// The listener states the bar flags, most urgent first: a credential the provider refused, a stop
+/// the provider forced for a setting a relaunch cannot fix, no listener running, and polls that
+/// keep failing. `up` and any word the bar does not know are left off.
+const FLAGGED_LISTENER_STATES: [&str; 4] = ["credential-rejected", "halted", "down", "degraded"];
+
+/// The listener warning: the channels in each flagged state, grouped by state, absent while every
+/// listener is up. With only down listeners it reads `listener down: a, b` as it always has.
 pub fn listener_flag(state: &State) -> Option<String> {
-    let mut down: Vec<&str> = state
-        .status
-        .rows
-        .listeners
+    let parts: Vec<String> = FLAGGED_LISTENER_STATES
         .iter()
-        .filter(|listener| listener.state == "down")
-        .map(|listener| listener.channel.as_str())
+        .filter_map(|word| {
+            let mut channels: Vec<&str> = state
+                .status
+                .rows
+                .listeners
+                .iter()
+                .filter(|listener| listener.state == *word)
+                .map(|listener| listener.channel.as_str())
+                .collect();
+            channels.sort_unstable();
+            channels.dedup();
+            (!channels.is_empty()).then(|| format!("{word}: {}", channels.join(", ")))
+        })
         .collect();
-    down.sort_unstable();
-    down.dedup();
-    if down.is_empty() {
+    if parts.is_empty() {
         None
     } else {
-        Some(format!("listener down: {}", down.join(", ")))
+        Some(format!("listener {}", parts.join("; ")))
     }
 }
 
-/// Whether a flag word reports a failure, which outranks a reading that is only old.
-fn is_failure(text: &str) -> bool {
-    text == "status failed" || text.starts_with("listener down")
+/// Whether a flag word reports a failure, which outranks a reading that is only old. Every
+/// listener flag is one, whichever states it names.
+pub fn is_failure(text: &str) -> bool {
+    text == "status failed" || text.starts_with("listener ")
 }
 
 /// The bot count as a sentence, singular for one bot.
@@ -186,20 +198,26 @@ pub fn waiting_elsewhere(state: &State) -> u64 {
     })
 }
 
-/// How old the shown tab's own last good read is, which the tab strip carries at its right end so
-/// the status bar keeps its room for news, unless the ruled strip gives that end to what waits. A
-/// tab that has never read says nothing there, because another surface's read says nothing about
-/// this one.
+/// How old the page's own last good read is, which the header line carries at its right end so
+/// the status bar keeps its room for news. A page that has never read says nothing there, because
+/// another surface's read says nothing about this one.
 pub fn read_label(state: &State) -> String {
-    let read = match state.active_tab {
-        Tab::Activity => state.activity.last_ok_at,
-        Tab::Inbox => state.inbox.last_ok_at,
-        Tab::Routines => state.routines.last_ok_at,
-        Tab::Chat => state.chat.last_ok_at,
-    };
-    match read {
+    match state.chat.last_ok_at {
         Some(at) => format!("read {}", age_label(state.now, at)),
         None => String::new(),
+    }
+}
+
+/// The checkout's branch as the header draws it: the branch icon and a blank before the name under
+/// the Nerd Font, the name alone otherwise, nothing where no branch was read.
+pub fn branch_text(state: &State, look: &Look) -> String {
+    let Some(branch) = state.branch.as_deref() else {
+        return String::new();
+    };
+    let icon = look.glyph(|glyphs| glyphs.branch);
+    match icon.is_empty() {
+        true => printable(branch),
+        false => format!("{icon} {}", printable(branch)),
     }
 }
 
@@ -288,6 +306,28 @@ pub fn top_bar(state: &State, width: u16, look: &Look) -> TopBar {
         column = at;
     }
     let (text, role) = right_text(state);
+    // The checkout's branch stands before the right-hand text, behind its icon under the Nerd
+    // Font, and gives way first when the line cannot hold both.
+    let branch = branch_text(state, look);
+    let joint = match text.is_empty() {
+        true => String::new(),
+        false => separator.clone(),
+    };
+    let whole = text_width(&branch) + text_width(&joint) + text_width(&text);
+    let start = width.saturating_sub(EDGE + whole);
+    if !branch.is_empty() && start > at {
+        push_run(&mut spans, &mut at, start, branch, faint);
+        if !text.is_empty() {
+            let here = at;
+            push_run(&mut spans, &mut at, here, joint, faint);
+            let here = at;
+            push_run(&mut spans, &mut at, here, text, role.style(look));
+        }
+        return TopBar {
+            spans,
+            overflow: None,
+        };
+    }
     let right = width.saturating_sub(EDGE + text_width(&text));
     if text.is_empty() || right <= at {
         return TopBar {
@@ -322,15 +362,14 @@ mod tests {
     use ratatui::backend::TestBackend;
     use ratatui::Terminal;
 
-    use crate::ids::{ItemId, Tab};
+    use crate::ids::ItemId;
     use crate::model::{InboxItem, ItemState, StatusPayload, StatusRow};
     use crate::state::Remote;
 
     /// A state on one tab with four bots behind a landed status read, one read per surface and two
     /// open inbox items, which is the frame the mockups count.
-    fn mockup(active: Tab) -> State {
+    fn mockup() -> State {
         State {
-            active_tab: active,
             status: Remote {
                 rows: StatusPayload {
                     updated_at: Some("2026-11-25T21:13:52.000Z".to_string()),
@@ -374,14 +413,14 @@ mod tests {
     }
 
     /// The same mockup, named for the strip the cases below read.
-    fn ruled(active: Tab) -> State {
-        mockup(active)
+    fn ruled() -> State {
+        mockup()
     }
 
     /// Three named bots: two wait on an answer and the third has a run at work in a fresh read,
     /// with no failed run, so the header counts two that need you and one at work.
     fn counted() -> State {
-        let mut state = mockup(Tab::Activity);
+        let mut state = mockup();
         state.status.rows.rows = ["alpha", "beta", "gamma"]
             .into_iter()
             .map(|id| StatusRow {
@@ -441,13 +480,13 @@ mod tests {
     /// count of what waits.
     #[test]
     fn the_ruled_strip_falls_back_to_the_read_age_and_yields_to_a_flag() {
-        let mut quiet = ruled(Tab::Activity);
+        let mut quiet = ruled();
         quiet.inbox.rows.clear();
         assert_eq!(
             right_text(&quiet),
             ("read 12s ago".to_string(), RoleName::Quiet)
         );
-        let mut failed = ruled(Tab::Activity);
+        let mut failed = ruled();
         failed.status.error = Some("x".to_string());
         assert_eq!(
             right_text(&failed),
@@ -460,7 +499,7 @@ mod tests {
     #[test]
     fn waiting_counts_past_the_largest_stop_there() {
         use crate::model::{CheckoutScope, WaitingElsewhere};
-        let mut state = mockup(Tab::Activity);
+        let mut state = mockup();
         state.status.rows.checkout = Some(CheckoutScope {
             waiting_elsewhere: vec![
                 WaitingElsewhere {
@@ -519,7 +558,7 @@ mod tests {
     /// The bar counts bot rows only, so a needs-you row is not a bot.
     #[test]
     fn bot_label_counts_only_bot_rows() {
-        let mut state = mockup(Tab::Activity);
+        let mut state = mockup();
         assert_eq!(bot_label(&state), "4 bots");
 
         state.status.rows.rows.truncate(1);
@@ -529,21 +568,77 @@ mod tests {
         assert_eq!(bot_label(&state), "0 bots");
     }
 
-    /// The label names the shown tab's own last good read, so a read of another surface that
-    /// landed a moment ago never passes for this one, and a tab that never read says nothing.
+    /// The label names the page's own last good read, so a read of another surface that landed a
+    /// moment ago never passes for it, and a page that never read says nothing.
     #[test]
-    fn the_label_reads_the_shown_tabs_own_read() {
+    fn the_label_reads_the_pages_own_read() {
         let now = parse_utc("2026-11-25T21:14:04.000Z").expect("the instant parses");
         let mut state = State {
             now,
-            active_tab: Tab::Activity,
             ..State::default()
         };
-        state.activity.last_ok_at = Some(now - 12_000);
+        state.activity.last_ok_at = Some(now);
         state.status.last_ok_at = Some(now);
-        assert_eq!(read_label(&state), "read 12s ago");
-
-        state.active_tab = Tab::Chat;
         assert_eq!(read_label(&state), "");
+
+        state.chat.last_ok_at = Some(now - 12_000);
+        assert_eq!(read_label(&state), "read 12s ago");
+    }
+
+    /// The checkout's branch stands at the right edge in front of the read age, its icon in front
+    /// only under the Nerd Font, and a line too narrow for it keeps the counts and drops it.
+    #[test]
+    fn the_branch_stands_at_the_right_edge_with_its_icon_under_the_nerd_font() {
+        let mut state = counted();
+        state.branch = Some("main".to_string());
+        let (row, _) = bar(&state, 100);
+        assert!(
+            row.trim_end().ends_with("main \u{b7} read 12s ago"),
+            "{row:?}"
+        );
+        assert!(!row.contains('\u{e0a0}'), "{row:?}");
+
+        assert_eq!(branch_text(&state, &plain_look()), "main");
+        let nerd = plain_look().with_nerd_font(true);
+        assert_eq!(branch_text(&state, &nerd), "\u{e0a0} main");
+
+        let (narrow, _) = bar(&state, 24);
+        assert!(!narrow.contains("main"), "{narrow:?}");
+        assert!(narrow.contains("? 2"), "{narrow:?}");
+    }
+
+    /// A listener stopped on a rejected credential and one whose polls keep failing are flagged
+    /// beside a down one, grouped by state with the most urgent first, and the flag reads as a
+    /// failure; with every listener up there is no flag.
+    #[test]
+    fn listener_flag_names_rejected_and_degraded_listeners_beside_down_ones() {
+        use crate::model::ListenerRow;
+        let row = |channel: &str, word: &str| ListenerRow {
+            identity: "o/r".to_string(),
+            channel: channel.to_string(),
+            state: word.to_string(),
+            since: None,
+        };
+        let mut state = mockup();
+        state.status.rows.listeners = vec![
+            row("telegram", "down"),
+            row("slack", "credential-rejected"),
+            row("signal", "degraded"),
+            row("discord", "halted"),
+            row("whatsapp", "up"),
+        ];
+        let text = listener_flag(&state).expect("four listeners need a look");
+        assert_eq!(
+            text,
+            "listener credential-rejected: slack; halted: discord; down: telegram; degraded: signal"
+        );
+        assert!(is_failure(&text));
+        state.status.rows.listeners = vec![row("slack", "credential-rejected")];
+        assert_eq!(
+            listener_flag(&state).as_deref(),
+            Some("listener credential-rejected: slack")
+        );
+        state.status.rows.listeners = vec![row("telegram", "up")];
+        assert_eq!(listener_flag(&state), None);
     }
 }

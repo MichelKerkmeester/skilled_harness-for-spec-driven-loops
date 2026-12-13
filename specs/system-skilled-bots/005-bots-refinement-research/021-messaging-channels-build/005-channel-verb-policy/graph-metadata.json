@@ -17,7 +17,10 @@
       "answer only channel",
       "channel verb policy plan",
       "channel verb policy tasks",
-      "channel verb policy goal"
+      "channel verb policy goal",
+      "channel verb policy summary",
+      "trust tier verbs",
+      "verb refused reply"
     ],
     "key_topics": [
       "channel",
@@ -34,14 +37,23 @@
       "goal"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "goal.md",
-      ".skilled/bin/bots.cjs",
-      ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md"
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/runtime/lib/channel.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/channel-link.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/channel-approval.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/conversation.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/channel.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/channel-conformance.vitest.ts",
+      ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md",
+      ".skilled/skills/system-skilled-bots/ARCHITECTURE.md",
+      ".skilled/bin/bots.cjs"
     ],
     "entities": [
       {
@@ -69,15 +81,69 @@
         "source": "derived"
       },
       {
-        "name": "bots.cjs",
-        "kind": "file",
-        "path": ".skilled/bin/bots.cjs",
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "channel.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/channel.ts",
+        "source": "derived"
+      },
+      {
+        "name": "channel-link.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/channel-link.ts",
+        "source": "derived"
+      },
+      {
+        "name": "channel-approval.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/channel-approval.ts",
+        "source": "derived"
+      },
+      {
+        "name": "conversation.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/conversation.ts",
+        "source": "derived"
+      },
+      {
+        "name": "channel-telegram.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts",
+        "source": "derived"
+      },
+      {
+        "name": "channel.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/channel.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "channel-conformance.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/channel-conformance.vitest.ts",
         "source": "derived"
       },
       {
         "name": "messaging-channels.md",
         "kind": "doc",
         "path": ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md",
+        "source": "derived"
+      },
+      {
+        "name": "ARCHITECTURE.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/ARCHITECTURE.md",
+        "source": "derived"
+      },
+      {
+        "name": "bots.cjs",
+        "kind": "file",
+        "path": ".skilled/bin/bots.cjs",
         "source": "derived"
       },
       {
@@ -133,79 +199,27 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Pattern Capability",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Data Flow An",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Measured Behavior",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "these",
-        "kind": "key_phrase",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "a",
-        "kind": "key_phrase",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "`mayStartFromChat` returns the approver check, so every linked approver on every channel may both answer and start any bot",
     "created_at": "2026-12-12T19:16:40Z",
-    "last_save_at": "2026-12-12T19:37:43.851Z",
+    "last_save_at": "2026-12-12T23:59:56.808Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "goal.md"
+      "goal.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ad737d68703d070e73b474024345309d8ecab5fb3e657c29bd3412fc68609326",
+    "source_fingerprint": "sha256:84f95be125658058957cda5239bdce7d0c1c185100974cc238419679ff836b96",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "8b639ad23556eb4a97a06fc72c802ebc9a24d2eaa1b45379fa77ad262fd4e717",
+      "spec.md": "2674ecbc8be33a14b6d545e10027e90d1f18a2872268a4a84b912e644a8b9c11",
       "plan.md": "5de65c07a21bf68643f97fa944a514f3453ba577686eff1f243a83ec5e09d27f",
-      "tasks.md": "ff3ef70aca40096d713ebe6b5191bc8002582bcdb8e0b1dc25bd5406c6b84909"
+      "tasks.md": "9931f8be106c1716612215e17fe7c15d5fa09a9c12e0ea140ec56db781299840",
+      "implementation-summary.md": "68859a27a2f1a173632b5ac1a0991710dee7d7b9e2e0447bc796e3c4f5cb54ff"
     },
     "last_active_at": null
   }

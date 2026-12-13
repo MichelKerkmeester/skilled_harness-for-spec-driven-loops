@@ -35,13 +35,13 @@ A small transport posts one request per notice. The descriptor marks it tier d w
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] Phase 002 is merged
-- [ ] The baseline pass count is recorded in `goal.md`
+- [x] Phase 002 is merged
+- [x] The baseline pass count is recorded in `goal.md`
 
 ### Definition of Done
-- [ ] Every requirement's acceptance command exits 0
-- [ ] `npx vitest run --no-coverage` exits 0 in `.skilled/skills/system-skilled-bots/runtime` and `npm run typecheck` exits 0
-- [ ] The channel reference describes ntfy and the iOS upstream note
+- [x] Every requirement's acceptance command exits 0
+- [x] `npx vitest run --no-coverage` exits 0 in `.skilled/skills/system-skilled-bots/runtime` and `npm run typecheck` exits 0
+- [x] The channel reference describes ntfy and the iOS upstream note
 <!-- /ANCHOR:quality-gates -->
 
 ---

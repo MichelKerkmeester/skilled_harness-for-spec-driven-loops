@@ -10,7 +10,7 @@
 use ratatui::backend::TestBackend;
 use ratatui::Terminal;
 
-use bots_tui::ids::{BotId, Surface, Tab};
+use bots_tui::ids::{BotId, Surface};
 use bots_tui::model::{
     parse_utc, InboxItem, InboxPayload, StatusPayload, TimelinePayload, Transcript,
 };
@@ -123,7 +123,6 @@ pub fn base(cols: u16, rows: u16) -> State {
     let mut state = State {
         size: Size { cols, rows },
         now: now(),
-        active_tab: Tab::Chat,
         ..State::default()
     };
     land(
@@ -133,6 +132,9 @@ pub fn base(cols: u16, rows: u16) -> State {
     );
     land(&mut state, Surface::Inbox, Payload::Inbox(inbox_items()));
     state.chat_view.bot = Some(hello());
+    // Under 100 columns the bots panel stacks above the page, and a conversation is read there
+    // with its bot opened, the page expanded under the shown bot's strip.
+    state.page_expanded = true;
     state
 }
 

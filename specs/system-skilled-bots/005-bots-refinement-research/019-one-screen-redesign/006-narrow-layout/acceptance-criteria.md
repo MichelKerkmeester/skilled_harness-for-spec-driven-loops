@@ -38,8 +38,8 @@ _memory:
 
 **Packet:** 006-narrow-layout
 **Level:** 2
-**Status:** Draft
-**Date:** 2026-12-12
+**Status:** Complete
+**Date:** 2026-12-13
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -51,11 +51,11 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver |
 |-------|-----|---------------------|--------------|--------|--------|
-| AC-001 | REQ-001 | Given 99 and 100 columns, When the screen draws, Then 99 stacks and 100 sits side by side | `cargo test --locked --lib frame -- split` | Unmet | - |
-| AC-002 | REQ-002 | Given 80x24, When stacked, Then the panel has at least 8 rows and the page shows the composer and 5 timeline rows | `cargo test --locked --test panes -- budget` | Unmet | - |
-| AC-003 | REQ-003 | Given a stacked panel, When Enter then Esc is pressed on a bot, Then the page grows and the list comes back | `cargo test --locked --lib -- page_expanded` | Unmet | - |
-| AC-004 | REQ-004 | Given either arrangement, When a row is clicked, Then that row's item is selected | `cargo test --locked --test panes -- click_stacked` | Unmet | - |
-| AC-005 | REQ-005 | Given the old breakpoint tests, When the phase closes, Then each is rewritten at the new breakpoint | The saved list in `goal.md` against the new test names | Unmet | - |
+| AC-001 | REQ-001 | Given 99 and 100 columns, When the screen draws, Then 99 stacks and 100 sits side by side | `cargo test --locked --lib frame -- split`: 33 passed, 0 failed; `split_stacks_the_panel_under_100_columns` pins 99 stacked and 100 beside | Met | - |
+| AC-002 | REQ-002 | Given 80x24, When stacked, Then the panel has at least 8 rows and the page shows the composer and 5 timeline rows | `cargo test --locked --test panes -- budget`: 2 passed, 0 failed, 1 ignored; `stacked_budget_keeps_eight_panel_rows_and_a_usable_page` checks 80x24 and 80x20, and `window_rows_leave_room_for_the_caption_and_the_composer` pins 8 panel rows, the framed composer and 5 transcript rows at 80x24 | Met | - |
+| AC-003 | REQ-003 | Given a stacked panel, When Enter then Esc is pressed on a bot, Then the page grows and the list comes back | `cargo test --locked --lib -- page_expanded`: 3 passed, 0 failed; `page_expanded_by_enter_and_given_back_by_esc` grows the page to the strip and gives the list back. Tab focus is left to the keymap phase, which owns the Tab key | Met | - |
+| AC-004 | REQ-004 | Given either arrangement, When a row is clicked, Then that row's item is selected | `cargo test --locked --test panes -- click_stacked`: 1 passed, 0 failed; the side-by-side clicks keep passing in `panel.rs` | Met | - |
+| AC-005 | REQ-005 | Given the old breakpoint tests, When the phase closes, Then each is rewritten at the new breakpoint | The saved list in `goal.md` against `rg -n 'fn '` now: every name is still there, `below_100_columns_no_column_draws` is rewritten for the stacked panel and two tests are added | Met | - |
 
 ### Status values
 
@@ -80,7 +80,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-Nothing is built yet, so every criterion is unmet until the phase lands and its checks run.
+Every criterion is `Met` with the command output named in its row. The Tab key of REQ-003 is the keymap phase's to bind; the stacked panel takes focus by a click or the panel keys until then, recorded as a seam in `implementation-summary.md`.
 <!-- /ANCHOR:closure -->

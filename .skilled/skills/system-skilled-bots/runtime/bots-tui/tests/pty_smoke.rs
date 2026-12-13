@@ -33,11 +33,6 @@ const PHONE_ROWS: usize = 36;
 /// The row the frame draws its top bar on, where the active tab's label stands.
 const TOP_ROW: usize = 0;
 
-/// The row the focused pane draws its title on, under the rule beneath the tab strip, where the
-/// Activity pane counts what needs you. The ruled frame gives the title this row of its own from
-/// 24 rows, which every size the smoke draws at reaches.
-const TITLE_ROW: usize = 2;
-
 /// The row the frame draws its status bar on, the frame's last: the keys and, at its right end, a
 /// failure while one stands.
 const BAR_ROW: usize = PHONE_ROWS - 1;
@@ -52,10 +47,6 @@ const CLEAR: &[u8] = b"\x1b[2J";
 /// how a frame with no colour marks the picked row. It lies past the grid's last column and in the
 /// private use area, so no drawn text can hold it.
 const MARK: char = '\u{e000}';
-
-/// The two ways the answer panel opens its first line, one for each shape an ask takes, with the
-/// facts that date it standing two spaces after the title where a group heading has a count.
-const PANEL_TITLES: [&str; 2] = ["Permission needed  ", "Question  "];
 
 /// How often a wait looks at the screen or at the child.
 const POLL: Duration = Duration::from_millis(50);
@@ -471,9 +462,9 @@ fn wait_inbox_count(output: &Arc<Mutex<Vec<u8>>>, limit: Duration) -> Vec<String
     )
 }
 
-/// The screen opens on the Chat tab and focuses the composer once the first status read lands.
-/// A case that reads the lists waits for that composer, then moves to Activity with Alt+1, which a
-/// terminal sends as Esc then the digit, as an operator would, and waits for Activity to be drawn.
+/// The screen opens on the first bot's page and focuses the message box once the first status
+/// read lands. A case that needs the keys off the message box waits for it, then presses Esc, as an
+/// operator would, and waits for the box to give the keys back to the page.
 fn leave_chat_start(output: &Arc<Mutex<Vec<u8>>>, keys: &mut File, cols: usize, rows: usize) {
     wait_screen_from(
         output,
@@ -484,44 +475,46 @@ fn leave_chat_start(output: &Arc<Mutex<Vec<u8>>>, keys: &mut File, cols: usize, 
         Duration::from_secs(15),
         |drawn| drawn.iter().any(|row| row.contains("Enter send")),
     );
-    press(keys, b"\x1b1");
-    wait_screen_from(
-        output,
-        0,
-        cols,
-        rows,
-        "the Activity tab after Alt+1",
-        Duration::from_secs(15),
-        |drawn| !drawn.iter().any(|row| row.contains("Enter send")),
-    );
-}
-
-/// On the Chat tab the screen returns to, with the composer focused on the bot it chose at
-/// start-up, Esc leaves the composer and b opens the bot picker. Each press waits for its frame,
-/// because Esc and b written together arrive as Alt+B.
-fn open_the_picker(output: &Arc<Mutex<Vec<u8>>>, keys: &mut File, cols: usize, rows: usize) {
-    let limit = Duration::from_secs(10);
-    let shows =
-        |text: &'static str| move |drawn: &[String]| drawn.iter().any(|row| row.contains(text));
-    wait_screen_from(
-        output,
-        0,
-        cols,
-        rows,
-        "the focused composer",
-        limit,
-        shows("Enter send"),
-    );
     press(keys, b"\x1b");
     wait_screen_from(
         output,
         0,
         cols,
         rows,
-        "the composer at rest",
-        limit,
-        shows("Enter to type"),
+        "the page after Esc",
+        Duration::from_secs(15),
+        |drawn| !drawn.iter().any(|row| row.contains("Enter send")),
     );
+}
+
+/// On the page of the bot the screen chose at start-up, b opens the bot picker once the message
+/// box is at rest. A box still focused is left with Esc first. Each press waits for its frame,
+/// because Esc and b written together arrive as Alt+B.
+fn open_the_picker(output: &Arc<Mutex<Vec<u8>>>, keys: &mut File, cols: usize, rows: usize) {
+    let limit = Duration::from_secs(10);
+    let shows =
+        |text: &'static str| move |drawn: &[String]| drawn.iter().any(|row| row.contains(text));
+    let drawn = wait_screen_from(
+        output,
+        0,
+        cols,
+        rows,
+        "the message box, focused or at rest",
+        limit,
+        |drawn| shows("Enter send")(drawn) || shows("Enter to type")(drawn),
+    );
+    if shows("Enter send")(&drawn) {
+        press(keys, b"\x1b");
+        wait_screen_from(
+            output,
+            0,
+            cols,
+            rows,
+            "the composer at rest",
+            limit,
+            shows("Enter to type"),
+        );
+    }
     press(keys, b"b");
     wait_screen_from(
         output,
@@ -564,36 +557,6 @@ fn wait_screen_from(
     }
 }
 
-/// Waits until the top bar names `tab` as the active one, and returns the screen it found.
-///
-/// The bar draws the active tab's label in every form it takes, so the label is what a press of a
-/// tab key is read back by.
-fn wait_top_tab(output: &Arc<Mutex<Vec<u8>>>, tab: &str) -> Vec<String> {
-    let what = format!("the {tab} tab on the screen");
-    wait_screen_from(
-        output,
-        0,
-        PHONE_COLS,
-        PHONE_ROWS,
-        &what,
-        PHONE_LIMIT,
-        |rows| shows_tab(rows, tab),
-    )
-}
-
-/// Whether the screen shows a tab. The header line names no tab, so a list tab is read from its
-/// pane title and the Chat tab from its composer, at rest, typing or picking a bot.
-fn shows_tab(rows: &[String], tab: &str) -> bool {
-    match tab {
-        "Chat" => {
-            holds(rows, "Enter to type") || holds(rows, "choose a bot") || holds(rows, "  Message ")
-        }
-        _ => rows
-            .get(TITLE_ROW)
-            .is_some_and(|line| line.trim_start().starts_with(tab)),
-    }
-}
-
 /// Whether `rows` draws `text` on `row`, so one band of the frame is read where the frame draws it.
 fn row_holds(rows: &[String], row: usize, text: &str) -> bool {
     rows.get(row).is_some_and(|line| line.contains(text))
@@ -608,12 +571,6 @@ fn holds(rows: &[String], text: &str) -> bool {
 /// it, absent while no row draws one.
 fn mark_row(rows: &[String]) -> Option<usize> {
     rows.iter().position(|line| line.contains(MARK))
-}
-
-/// Whether the answer panel is open, which the two spaces between its title and its facts prove:
-/// a group heading in the list puts one space between a word and its count.
-fn panel_open(rows: &[String]) -> bool {
-    PANEL_TITLES.iter().any(|title| holds(rows, title))
 }
 
 /// Waits until some row of the drawn screen holds the composer prompt with `first` and the row
@@ -935,8 +892,8 @@ fn spawn_screen_env(
 /// Starts the screen as `start_screen_with` does, with `envs` set in its environment and the shim
 /// `shim` writes.
 ///
-/// It returns once the screen has left the Chat start, so a case that only presses keys begins on
-/// Activity.
+/// It returns once the message box has given the keys back, so a case that only presses keys
+/// begins on the page.
 fn start_screen_env(
     dir: &Path,
     cols: usize,
@@ -1042,7 +999,7 @@ fn piped_screen_steps(dir: &Path, stdout_on_pipe: bool, steps: &[(&[u8], &str)])
     // SAFETY: `master` is the descriptor `open_pty` returned and the writer is its only owner.
     let mut keys = unsafe { File::from_raw_fd(master) };
 
-    // A frame is what stdout carries either way, so waiting for the first tab's label proves one
+    // A frame is what stdout carries either way, so waiting for the bots panel's heading proves one
     // landed before the quit presses are sent.
     let stdout = match &piped {
         Some((bytes, _)) => Arc::clone(bytes),
@@ -1055,7 +1012,7 @@ fn piped_screen_steps(dir: &Path, stdout_on_pipe: bool, steps: &[(&[u8], &str)])
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner())
             .clone();
-        if find(&so_far, b"Activity").is_some() {
+        if find(&so_far, b"Bots").is_some() {
             break;
         }
         assert!(
@@ -1287,6 +1244,9 @@ fn answers_one_item_in_a_pseudo_terminal() {
     std::fs::create_dir_all(&repo).expect("the repo folder is created");
     let log = dir.join("argv.log");
     write_shim(&tree.join(".skilled/bin/bots.cjs"), &log);
+    // The fixture's expiries are fixed dates and the screen reads the real clock, so the item is
+    // served open far into the future; an expired item takes no answer.
+    std::fs::write(dir.join(SCENARIO_FILE), "fresh-expiry").expect("the scenario is written");
 
     let (master, slave) = open_pty();
     set_size(slave);
@@ -1327,13 +1287,14 @@ fn answers_one_item_in_a_pseudo_terminal() {
     let mut keys = unsafe { File::from_raw_fd(master) };
 
     leave_chat_start(&output, &mut keys, COLS, ROWS);
-    wait_screen(&output, "hello", Duration::from_secs(15));
-    press(&mut keys, b"]");
+    wait_screen(&output, "need you", Duration::from_secs(15));
+    // Alt+N, sent as Esc then the letter, puts the waiting question in front of the reader as the
+    // card, and y approves it once.
+    press(&mut keys, b"\x1bn");
     wait_screen(&output, "Ship the release?", Duration::from_secs(10));
-    press(&mut keys, b"\r");
-    wait_screen(&output, "Permission needed", Duration::from_secs(10));
+    wait_screen(&output, "Enter arm", Duration::from_secs(10));
     press(&mut keys, b"y");
-    wait_screen(&output, "approved", Duration::from_secs(15));
+    wait_screen(&output, "Approved once", Duration::from_secs(15));
 
     let written = std::fs::read_to_string(&log).expect("the fixture log is readable");
     let answers: Vec<&str> = written
@@ -1624,10 +1585,8 @@ fn ui_19_ctrl_j_reaches_the_screen_as_its_own_key() {
     // The status row's notice comes from the inbox read, so waiting for it proves the first
     // frame landed and the status read named the bots the Chat tab picks from.
     wait_screen(&session.output, "need you", Duration::from_secs(15));
-    // A terminal sends Alt+4 as Esc then the digit. The screen chose the first bot, archive, at
-    // start-up, so the picker is opened on it with b. Two Downs reach hello, the bot whose
+    // The screen chose the first bot, archive, at start-up, so the picker is opened on it with b. Two Downs reach hello, the bot whose
     // transcript the fixture prints, and Enter keeps it.
-    press(&mut session.keys, b"\x1b4");
     open_the_picker(&session.output, &mut session.keys, COLS, ROWS);
     press(&mut session.keys, b"\x1b[B");
     press(&mut session.keys, b"\x1b[B");
@@ -2000,8 +1959,11 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
     // the frame it caused is read.
     let output = Arc::clone(&session.output);
 
-    // The status row's notice comes from the inbox read, so waiting for it beside the top bar
-    // proves the first frame landed whole at the phone's size.
+    // The start leaves the message box with Esc, so the page holds the keys. The header's count
+    // comes from the inbox read, so waiting for it beside the page at rest proves the first frame
+    // landed whole at the phone's size. Tab moves the keys to the bots panel and back, which the
+    // status bar's first key names: `Enter expand` on the stacked panel and `Enter type` on the
+    // page.
     wait_screen_from(
         &output,
         0,
@@ -2009,82 +1971,99 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
         PHONE_ROWS,
         "the first frame at the phone's size",
         PHONE_LIMIT,
-        |rows| shows_tab(rows, "Activity") && row_holds(rows, TOP_ROW, "need you"),
+        |rows| row_holds(rows, BAR_ROW, "Enter type") && row_holds(rows, TOP_ROW, "need you"),
     );
-
-    // Alt plus a digit is what the rail sends for the four tab keys. The Chat tab keeps the bot the
-    // screen chose at start-up, so b opens the picker, and an open picker holds every key, so its
-    // own arrows and Enter pick the bot before the last digit is pressed. The picker lists the bots in the status order, so two
-    // Downs reach hello, the one bot whose conversation the fixture prints.
-    press(&mut session.keys, b"\x1b2");
-    wait_top_tab(&output, "Inbox");
-    press(&mut session.keys, b"\x1b3");
-    wait_top_tab(&output, "Routines");
-    press(&mut session.keys, b"\x1b4");
-    wait_top_tab(&output, "Chat");
-    open_the_picker(&output, &mut session.keys, PHONE_COLS, PHONE_ROWS);
+    press(&mut session.keys, b"\t");
     wait_screen_from(
         &output,
         0,
         PHONE_COLS,
         PHONE_ROWS,
-        "the Chat tab with its bot picker",
+        "the bots panel holding the keys after Tab",
         PHONE_LIMIT,
-        |rows| holds(rows, "choose a bot"),
+        |rows| row_holds(rows, BAR_ROW, "Enter expand"),
     );
-    press(&mut session.keys, b"\x1b[B");
-    press(&mut session.keys, b"\x1b[B");
-    press(&mut session.keys, b"\r");
-    wait_screen_from(
-        &output,
-        0,
-        PHONE_COLS,
-        PHONE_ROWS,
-        "the Chat composer at rest",
-        PHONE_LIMIT,
-        |rows| holds(rows, "Enter to type"),
-    );
-    press(&mut session.keys, b"\x1b1");
-    wait_top_tab(&output, "Activity");
 
-    // The two brackets step one tab either way. Neither press lands on Chat, where an open composer
-    // would take the bracket as a typed character instead of a tab step.
-    press(&mut session.keys, b"]");
-    wait_top_tab(&output, "Inbox");
-    press(&mut session.keys, b"[");
-    wait_top_tab(&output, "Activity");
-
-    // The two arrows move the list's selection, which only the selected row's own mark shows, so the
-    // row the mark stands on is what proves the press reached the list.
-    let screen = wait_top_tab(&output, "Activity");
-    let Some(marked) = mark_row(&screen) else {
-        panic!(
-            "the Activity list marks no selected row. Last screen:\n{}",
-            screen.join("\n")
-        );
+    // The two arrows walk the bots panel, which shows each bot's page as it lands on it, so the
+    // bot the page's title names is what proves a press reached the panel. Up and then Down land
+    // back on the bot the walk left, and Down walks on until hello, the one bot whose conversation
+    // the fixture prints, is the bot shown.
+    let shown_bot = |rows: &[String]| -> Option<&'static str> {
+        ["archive", "digest", "hello", "nightly-report"]
+            .into_iter()
+            .find(|name| {
+                rows.iter()
+                    .any(|row| row.starts_with(&format!("   {name}  ")))
+            })
     };
-    press(&mut session.keys, b"\x1b[B");
-    wait_screen_from(
+    let start = wait_screen_from(
         &output,
         0,
         PHONE_COLS,
         PHONE_ROWS,
-        "the selection mark on another row",
+        "the panel with a bot shown",
         PHONE_LIMIT,
-        |rows| mark_row(rows) != Some(marked),
+        |rows| shown_bot(rows).is_some(),
     );
+    let first = shown_bot(&start);
     press(&mut session.keys, b"\x1b[A");
     wait_screen_from(
         &output,
         0,
         PHONE_COLS,
         PHONE_ROWS,
-        "the selection mark back on the first row",
+        "another bot shown after Up",
         PHONE_LIMIT,
-        |rows| mark_row(rows) == Some(marked),
+        |rows| shown_bot(rows).is_some() && shown_bot(rows) != first,
+    );
+    press(&mut session.keys, b"\x1b[B");
+    wait_screen_from(
+        &output,
+        0,
+        PHONE_COLS,
+        PHONE_ROWS,
+        "the first bot shown again after Down",
+        PHONE_LIMIT,
+        |rows| shown_bot(rows) == first,
+    );
+    let mut now = first;
+    for _ in 0..4 {
+        if now == Some("hello") {
+            break;
+        }
+        press(&mut session.keys, b"\x1b[B");
+        let after = wait_screen_from(
+            &output,
+            0,
+            PHONE_COLS,
+            PHONE_ROWS,
+            "the next bot shown after Down",
+            PHONE_LIMIT,
+            |rows| shown_bot(rows).is_some() && shown_bot(rows) != now,
+        );
+        now = shown_bot(&after);
+    }
+    assert_eq!(now, Some("hello"), "the panel walk never showed hello");
+    let shown = |name: &'static str| {
+        move |rows: &[String]| {
+            rows.iter()
+                .any(|row| row.starts_with(&format!("   {name}  ")))
+        }
+    };
+
+    // Shift+Tab, which a terminal sends as CSI Z, moves the keys back to the page.
+    press(&mut session.keys, b"\x1b[Z");
+    wait_screen_from(
+        &output,
+        0,
+        PHONE_COLS,
+        PHONE_ROWS,
+        "the page holding the keys after Shift+Tab",
+        PHONE_LIMIT,
+        |rows| row_holds(rows, BAR_ROW, "Enter type"),
     );
 
-    // The two paging keys page the same list. The status bar draws no failure while nothing has
+    // The two paging keys page the transcript. The status bar draws no failure while nothing has
     // failed, so a page that raised one is caught by the mark it would draw there.
     press(&mut session.keys, b"\x1b[5~");
     press(&mut session.keys, b"\x1b[6~");
@@ -2093,43 +2072,23 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
         0,
         PHONE_COLS,
         PHONE_ROWS,
-        "the paged list with no failure in the status row",
+        "the paged page with no failure in the status row",
         PHONE_LIMIT,
-        |rows| {
-            mark_row(rows) != Some(marked)
-                && row_holds(rows, TITLE_ROW, "need you")
-                && !row_holds(rows, BAR_ROW, "\u{2717}")
-        },
-    );
-    press(&mut session.keys, b"\x1b[5~");
-    wait_screen_from(
-        &output,
-        0,
-        PHONE_COLS,
-        PHONE_ROWS,
-        "the list back on its first row",
-        PHONE_LIMIT,
-        |rows| {
-            mark_row(rows) == Some(marked)
-                && row_holds(rows, TITLE_ROW, "need you")
-                && !row_holds(rows, BAR_ROW, "\u{2717}")
-        },
+        |rows| row_holds(rows, BAR_ROW, "Enter type") && !row_holds(rows, BAR_ROW, "\u{2717}"),
     );
 
-    // Enter on the inbox opens the answer panel, whose first line puts two spaces between the ask and
-    // the facts that date it, and Esc closes it again. The two spaces are what tells the panel from
-    // the group heading the list draws with the same word.
-    press(&mut session.keys, b"]");
-    wait_top_tab(&output, "Inbox");
-    press(&mut session.keys, b"\r");
+    // Alt+N, sent as Esc then the letter, puts the next waiting question in front of the reader as
+    // the card, and Esc leaves it again. The fixture's question expired by the real clock, so the
+    // card offers no key but Esc.
+    press(&mut session.keys, b"\x1bn");
     wait_screen_from(
         &output,
         0,
         PHONE_COLS,
         PHONE_ROWS,
-        "the answer panel",
+        "the card after Alt+N",
         PHONE_LIMIT,
-        panel_open,
+        |rows| holds(rows, " asks \u{b7} ") && row_holds(rows, BAR_ROW, "Esc close"),
     );
     press(&mut session.keys, b"\x1b");
     // A lone Esc is one byte, so the pause keeps it out of the read that carries the next key, where
@@ -2140,16 +2099,37 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
         0,
         PHONE_COLS,
         PHONE_ROWS,
-        "the inbox list with the panel closed",
+        "the page with the card left",
         PHONE_LIMIT,
-        |rows| !panel_open(rows),
+        |rows| row_holds(rows, BAR_ROW, "Enter type"),
     );
 
-    // Enter on Chat opens the composer, which the pane words with `Message hello` once a line is being
+    // b opens the bot picker and Esc closes it again on the bot it was opened over.
+    press(&mut session.keys, b"b");
+    wait_screen_from(
+        &output,
+        0,
+        PHONE_COLS,
+        PHONE_ROWS,
+        "the bot picker",
+        PHONE_LIMIT,
+        |rows| holds(rows, "choose a bot"),
+    );
+    press(&mut session.keys, b"\x1b");
+    std::thread::sleep(Duration::from_millis(250));
+    wait_screen_from(
+        &output,
+        0,
+        PHONE_COLS,
+        PHONE_ROWS,
+        "the message box at rest on hello",
+        PHONE_LIMIT,
+        |rows| holds(rows, "Enter to type") && shown("hello")(rows),
+    );
+
+    // Enter opens the message box, which the page words with `Message hello` once a line is being
     // written. The typed line, its last character removed and the draft the clear key empties all
-    // land on the composer row, where the phone shows them.
-    press(&mut session.keys, b"\x1b4");
-    wait_top_tab(&output, "Chat");
+    // land on the box's row, where the phone shows them.
     press(&mut session.keys, b"\r");
     wait_screen_from(
         &output,
@@ -2214,10 +2194,7 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
     );
 
     // The redraw asks the terminal to clear and then draws the frame whole, so the bytes past that
-    // clear have to hold a band of the frame on their own. It is pressed on Activity, the tab this
-    // session started on, where the status row carries the notice the check reads back.
-    press(&mut session.keys, b"\x1b1");
-    wait_top_tab(&output, "Activity");
+    // clear have to hold a band of the frame on their own.
     let before = written(&output);
     press(&mut session.keys, &[0x0c]);
     let tail = wait_bytes(&output, before, CLEAR, PHONE_LIMIT);
@@ -2304,10 +2281,9 @@ fn tx_11_shift_enter_adds_a_line_feed_and_exit_pops_the_flags() {
 
     let mut session = start_screen(&dir);
 
-    // The same path to the Chat draft as the Ctrl+J case: Alt+4, two Downs to hello, Enter keeps
+    // The same path to the draft as the Ctrl+J case: the picker, two Downs to hello, Enter keeps
     // it and Enter starts typing.
     wait_screen(&session.output, "need you", Duration::from_secs(15));
-    press(&mut session.keys, b"\x1b4");
     open_the_picker(&session.output, &mut session.keys, COLS, ROWS);
     press(&mut session.keys, b"\x1b[B");
     press(&mut session.keys, b"\x1b[B");
@@ -2410,7 +2386,6 @@ fn stdin_path(pid: u32) -> String {
 /// Moves the screen to the Chat composer on the `hello` bot and waits for it.
 fn open_hello_composer(session: &mut Screen) {
     wait_screen(&session.output, "need you", Duration::from_secs(15));
-    press(&mut session.keys, b"\x1b4");
     open_the_picker(&session.output, &mut session.keys, COLS, ROWS);
     press(&mut session.keys, b"\x1b[B");
     press(&mut session.keys, b"\x1b[B");
@@ -2665,7 +2640,7 @@ fn interposer_hands_the_real_terminal_to_the_editor() {
 #[test]
 fn interposer_passes_a_resize_at_the_new_size() {
     let dir = case_dir("interposer-resize");
-    let mut session = start_screen_env(&dir, COLS, ROWS, &[], &pinned_envs(), write_shim);
+    let session = start_screen_env(&dir, COLS, ROWS, &[], &pinned_envs(), write_shim);
     let rows = wait_screen(&session.output, "need you", Duration::from_secs(15));
     let bar = rows[ROWS - 1].trim().to_string();
     assert!(!bar.is_empty(), "the 80 by 24 frame drew no status bar");
@@ -2686,7 +2661,6 @@ fn interposer_passes_a_resize_at_the_new_size() {
         Duration::from_secs(10),
         |drawn| drawn[29].contains(&word),
     );
-    press(&mut session.keys, b"\x1b4");
     drop(quit_and_read(session));
 }
 
@@ -2701,7 +2675,6 @@ fn tx_10_a_pasted_run_with_a_return_lands_in_the_draft_and_sends_nothing() {
 
     // The same path to the Chat draft as the Shift+Enter case.
     wait_screen(&session.output, "need you", Duration::from_secs(15));
-    press(&mut session.keys, b"\x1b4");
     open_the_picker(&session.output, &mut session.keys, COLS, ROWS);
     press(&mut session.keys, b"\x1b[B");
     press(&mut session.keys, b"\x1b[B");
@@ -2777,8 +2750,8 @@ fn quit_and_read(mut session: Screen) -> Vec<u8> {
     bytes
 }
 
-/// With --mouse the screen turns capture on, a wheel step moves the selection one row and the exit
-/// turns capture off. Without the flag the screen never turns capture on.
+/// With --mouse the screen turns capture on, a wheel step moves the bot picker's picked row and the
+/// exit turns capture off. Without the flag the screen never turns capture on.
 #[test]
 fn tx_26_mouse_capture_by_default_off_under_no_mouse_and_the_wheel_moves_a_row() {
     let dir = case_dir("mouse");
@@ -2786,8 +2759,11 @@ fn tx_26_mouse_capture_by_default_off_under_no_mouse_and_the_wheel_moves_a_row()
     // The ruled dark page names the picked row by a band this byte reader cannot see, so the case
     // draws without colour, where the row stands in reverse video, and the mouse binds as it does
     // in colour.
-    let session = start_screen_with(&dir, COLS, ROWS, &["--mono"]);
+    let mut session = start_screen_with(&dir, COLS, ROWS, &["--mono"]);
     wait_screen(&session.output, "need you", Duration::from_secs(15));
+    // The bot picker is the one list the page holds, so the wheel walks its picked row.
+    press(&mut session.keys, b"b");
+    wait_screen(&session.output, "choose a bot", Duration::from_secs(10));
     let started = Instant::now();
     let first = loop {
         let bytes = session
@@ -2806,7 +2782,6 @@ fn tx_26_mouse_capture_by_default_off_under_no_mouse_and_the_wheel_moves_a_row()
         std::thread::sleep(POLL);
     };
     // SGR wheel-down at column 20, row 8, the report a capturing terminal sends.
-    let mut session = session;
     press(&mut session.keys, b"\x1b[<65;20;8M");
     let started = Instant::now();
     let moved = loop {
@@ -2854,18 +2829,20 @@ fn tx_26_mouse_capture_by_default_off_under_no_mouse_and_the_wheel_moves_a_row()
     );
 }
 
-/// The conversation `print` writes for the transcript fixture: each operator turn after `> `, each
-/// reply as it was written, one blank line between two turns.
+/// The conversation `print` writes for hello's page from the transcript fixture: each operator turn
+/// after `> `, each reply as it was written, one blank line between two turns. The fixture's turns
+/// with digest are digest's story, so hello's page and its print leave them out.
 const PRINTED: &str = "> what changed on main since yesterday?\n\n\
-Three merges: the lint fix, the changelog and the CI cache bump.\n\n\
-> @digest summarize the open review threads\n\n\
-Two threads wait on you: the release notes and the cache key.\n";
+Three merges: the lint fix, the changelog and the CI cache bump.\n";
 
-/// The keys that choose `print` from the menu on the Chat tab the screen opens on: wait for the
-/// transcript, leave the composer, open the menu, type the command and run it.
+/// The keys that choose `print` from the menu on hello's page: wait for the first reads, leave the
+/// message box the screen opens on, show hello's page through its waiting question and leave the
+/// card, then open the menu, type the command and run it.
 const PRINT_STEPS: &[(&[u8], &str)] = &[
-    (b"", "the cache key."),
+    (b"", "need you"),
     (b"\x1b", "Enter to type"),
+    (b"\x1bn", "Ship the release?"),
+    (b"\x1b", "Enter type"),
     (b"\x10", "Commands"),
     // One key per step, because a run of keys inside the paste window reads as a paste.
     (b"p", "/p "),
@@ -2953,7 +2930,6 @@ fn tx_06_a_line_queued_during_a_held_send_goes_out_after_it() {
 
     let mut session = start_screen_env(&dir, COLS, ROWS, &[], &[], write_holding_shim);
     wait_screen(&session.output, "need you", Duration::from_secs(15));
-    press(&mut session.keys, b"\x1b4");
     open_the_picker(&session.output, &mut session.keys, COLS, ROWS);
     press(&mut session.keys, b"\x1b[B");
     press(&mut session.keys, b"\x1b[B");
@@ -3094,7 +3070,6 @@ fn tx_15_ctrl_g_edits_the_draft_in_editor_and_leaves_no_file() {
     assert!(!stale.exists(), "the start left the dead screen's draft");
 
     wait_screen(&session.output, "need you", Duration::from_secs(15));
-    press(&mut session.keys, b"\x1b4");
     open_the_picker(&session.output, &mut session.keys, COLS, ROWS);
     press(&mut session.keys, b"\x1b[B");
     press(&mut session.keys, b"\x1b[B");
@@ -3198,7 +3173,6 @@ fn tx_15_a_ctrl_c_in_the_editor_leaves_the_screen_up() {
     ];
     let mut session = start_screen_env(&dir, COLS, ROWS, &[], &envs, write_shim);
     wait_screen(&session.output, "need you", Duration::from_secs(15));
-    press(&mut session.keys, b"\x1b4");
     open_the_picker(&session.output, &mut session.keys, COLS, ROWS);
     press(&mut session.keys, b"\x1b[B");
     press(&mut session.keys, b"\x1b[B");
@@ -3242,8 +3216,8 @@ fn dl_03_each_frame_sits_in_a_sync_bracket() {
     let dir = case_dir("dl03-tty");
 
     let mut session = start_screen_with(&dir, COLS, ROWS, &[]);
-    // The Activity heading comes from the inbox read, so waiting for it beside the bar proves the
-    // first frame landed whole at this size.
+    // The header's count comes from the inbox read, so waiting for it beside the bots panel proves
+    // the first frame landed whole at this size.
     wait_screen_from(
         &session.output,
         0,
@@ -3251,12 +3225,20 @@ fn dl_03_each_frame_sits_in_a_sync_bracket() {
         ROWS,
         "the first frame with its header line drawn",
         Duration::from_secs(15),
-        |rows| row_holds(rows, TOP_ROW, "bots") && holds(rows, "Needs you"),
+        |rows| row_holds(rows, TOP_ROW, "need you") && holds(rows, "Bots 4"),
     );
-    // The bracket key steps one tab right and draws a frame of its own, so the run holds a second
+    // Tab moves the keys to the bots panel and draws a frame of its own, so the run holds a second
     // pair after the pairs the start wrote.
-    press(&mut session.keys, b"]");
-    wait_top_tab(&session.output, "Inbox");
+    press(&mut session.keys, b"\t");
+    wait_screen_from(
+        &session.output,
+        0,
+        COLS,
+        ROWS,
+        "the bots panel holding the keys",
+        Duration::from_secs(10),
+        |rows| row_holds(rows, ROWS - 1, "Enter expand"),
+    );
     let bytes = quit_and_read(session);
 
     let open: &[u8] = b"\x1b[?2026h";
@@ -3314,7 +3296,7 @@ fn dl_03_each_frame_sits_in_a_sync_bracket() {
     // The open is written before the frame it holds, so the first label the frame draws comes
     // after the first open.
     let first_open = find(&bytes, open).expect("the terminal wrote a frame");
-    let first_label = find(&bytes, b"Activity").expect("the first frame drew its pane title");
+    let first_label = find(&bytes, b"Bots").expect("the first frame drew the bots panel");
     assert!(
         first_open < first_label,
         "the first open came at {first_open}, after the frame's own text at {first_label}"
@@ -3341,8 +3323,8 @@ fn dl_03_a_piped_stdout_gets_no_bracket() {
 }
 
 /// A screen left alone for a minute starts no more bots calls than its refresh budget allows: a
-/// quiet poll every ten seconds, after the first at five, each one merged read and one board read,
-/// and the chat's own read. The fixture answers every read the same and no key lands in the minute, so the screen
+/// quiet poll every ten seconds, after the first at five, each one merged read, one board read and
+/// the shown bot's two page reads, and the chat's own list read. The fixture answers every read the same and no key lands in the minute, so the screen
 /// stays at the quiet pace, and a pace back at five seconds fails here as a storm on every tick
 /// does. The count comes from the starts the fake CLI logs.
 #[test]
@@ -3367,12 +3349,13 @@ fn a_quiet_minute_starts_few_cli_calls() {
     let before = calls();
     std::thread::sleep(Duration::from_secs(60));
     let started = calls() - before;
-    // Each poll starts the merged read and the board read the bots panel groups by: one poll per
-    // ten seconds at the quiet pace, one more on the minute's first edge and one for the
-    // five-second poll the minute may open with, plus the chat's one title list read and two for
-    // start-up reads that land after the count began. A pace back at five seconds starts at least
-    // twenty-six, and a refresh on every quarter-second tick some four hundred.
-    let budget = 2 * (60 / 10 + 1 + 1) + 1 + 2;
+    // Each poll starts the merged read, the board read the bots panel groups by and the shown
+    // bot's two page reads, its transcript and its timeline, because the page is always on the
+    // screen: one poll per ten seconds at the quiet pace, one more on the minute's first edge and
+    // one for the five-second poll the minute may open with, plus the chat's one title list read
+    // and two for start-up reads that land after the count began. A pace back at five seconds
+    // starts at least fifty, and a refresh on every quarter-second tick some eight hundred.
+    let budget = 4 * (60 / 10 + 1 + 1) + 1 + 2;
     let logged = std::fs::read_to_string(&log).unwrap_or_default();
 
     // The screen is quit and the folder removed before the count is judged, so a failure leaves

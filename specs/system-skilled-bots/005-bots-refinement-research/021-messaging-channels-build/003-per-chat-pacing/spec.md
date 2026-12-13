@@ -22,7 +22,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 1 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-12 |
 | **Branch** | `worktrees/679-bots-claude-code-dark-match` |
 | **Parent Spec** | ../spec.md |
@@ -145,7 +145,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | Type | Item | Impact | Mitigation |
 | --- | --- | --- | --- |
 | Dependency | Phase 001's refusal path in the same drain loop | A merge conflict in `channel-queue.ts` | The coordinator merges 001 first when both are ready; the gate is a separate filter step before the send loop. |
-| Risk | One stuck head blocks its whole chat | Med | The head moves on any final state, and `unknown` is final, so a chat waits at most the back-off ladder's 600 seconds per attempt. |
+| Risk | One stuck head blocks its whole chat | Med | The head moves on any final state, and `unknown` is final, so a chat waits at most the back-off ladder's 600 seconds per attempt. A head left sending by a drain that stopped is ended `unknown` once its process is gone or its claim is older than 15 minutes. |
 <!-- /ANCHOR:risks -->
 
 ---

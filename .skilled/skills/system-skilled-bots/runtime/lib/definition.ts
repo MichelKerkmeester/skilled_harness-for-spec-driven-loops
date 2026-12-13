@@ -18,11 +18,12 @@ import { EXECUTOR_KINDS, executorConfigSchema } from '../../../system-deep-loop/
 import { ISOLATION_VALUES } from './repo-config.js';
 import { EVENT_FIELD_PATH_PATTERN } from './request-record.js';
 import { parseRoutine, renderTrigger, routineDelivery } from './routine.js';
-import { parseSkillList } from './skills.js';
+import { parseSkillEntries } from './skills.js';
 
 import type { Isolation, RepoConfig, Result } from './repo-config.js';
 import type { EventField } from './request-record.js';
 import type { Routine } from './routine.js';
+import type { SkillEntries } from './skills.js';
 
 // ───────────────────────────────────────────────────────────────────
 // 1. TYPES & CONSTANTS
@@ -64,10 +65,22 @@ export interface Budget {
   timeoutSeconds: number;
 }
 
-/** Where a run's outcome is announced. */
+/**
+ * Where a run's outcome is announced. escalateAfterMs is present only when the
+ * bot opts into escalation: a parked question then goes to its first chat that
+ * can answer, and to each later target in turn after it has gone unanswered
+ * that long.
+ */
 export type Delivery =
   | { mode: 'local-only' }
-  | { mode: 'targets'; targets: string[]; onFailure: string[] | null };
+  | { mode: 'targets'; targets: string[]; onFailure: string[] | null; escalateAfterMs?: number };
+
+/** The shortest and the longest escalation time a bot may declare, in minutes. A listener checks once a minute, and a day outlasts any prompt worth escalating. */
+export const ESCALATE_AFTER_MINUTES_MIN = 1;
+export const ESCALATE_AFTER_MINUTES_MAX = 24 * 60;
+
+/** An escalation time: a whole number of minutes or hours, such as `10m` or `2h`. */
+const ESCALATE_AFTER_PATTERN = /^([1-9][0-9]*)(m|h)$/;
 
 /** What the author declares the run may do; null means not declared. */
 export interface Posture {
@@ -95,8 +108,14 @@ export interface BotDefinition {
   cursor: boolean;
   /** Whether a request whose drain died after its run had started is run again as a recovery, at most twice a day. Absent reads as false. */
   recovery: boolean;
+  /** Whether the operator chose metered billing for this bot, so a plain provider key may stand in for a plan sign-in. Absent reads as false. */
+  metered: boolean;
+  /** Whether a queued run that timed out is dispatched again within the attempt bound. Absent reads as false, so a timeout is quarantined. */
+  retryTimeout: boolean;
   /** The skill folders whose SKILL.md this bot's prompt carries, in list order. Absent reads as none. */
   skills: string[];
+  /** The `{ref: ...}` entries of the skills list: skills or hub modes the child reads by path, digest-pinned by the approval and never inlined. */
+  skillReferences: string[];
   delivery: Delivery;
   posture: Posture;
   /** Command whose non-zero exit or `[SILENT]` output skips the run. */
@@ -107,8 +126,23 @@ export interface BotDefinition {
   stallMinutes: number | null;
   /** Spec folder bound before dispatch. */
   specFolder: string | null;
+  /** The pull request a completed run's commits are delivered as. Absent for a bot that does not opt in. */
+  pullRequest?: PullRequestDelivery;
+  /**
+   * Present only when the file declares no runtime block. The parse still fills the default kind so a
+   * reader can show the bot, and posture names the omission instead of the kind the author never wrote.
+   */
+  runtimeUndeclared?: true;
   body: string;
 }
+
+/** Where an opted-in bot's pull request points: the branch a person merges it into. */
+export interface PullRequestDelivery {
+  base: string;
+}
+
+/** The one value the `deliver` key takes. */
+export const DELIVER_PULL_REQUEST = 'pull-request';
 
 /** The literal that sends nothing anywhere. */
 export const LOCAL_ONLY = 'local-only';
@@ -150,11 +184,19 @@ export const SPECS_DIR = 'specs';
 /** The farthest a misspelt key may be from an allowed one and still be named as the likely meaning. */
 const NEAR_KEY_DISTANCE = 2;
 
+/** The unknown top-level keys of one file that get a near-key hint; the rest are named bare, so a file of many unknown keys parses as fast as before. */
+const NEAR_KEY_HINTS_MAX = 3;
+
 const QUEUE_NAME_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 const DOC_VERSION_PATTERN = /^\d+\.\d+\.\d+\.\d+$/;
 const EVENT_TYPE_MAX_LENGTH = 128;
 const EVENT_TYPE_PATTERN = /^[A-Za-z][A-Za-z0-9_.:-]*$/;
 const EVENT_EQUALS_MAX_LENGTH = 256;
+/**
+ * A branch name git accepts and no command line can read as an option: no leading dash or slash,
+ * no `..`, no trailing slash, dot or `.lock`.
+ */
+export const BRANCH_NAME_PATTERN = /^(?![-/.])(?!.*\.\.)(?!.*\/\/)(?!.*(?:\/|\.|\.lock)$)[A-Za-z0-9._/-]{1,200}$/;
 
 const FRONTMATTER_KEYS = new Set([
   'id',
@@ -167,6 +209,8 @@ const FRONTMATTER_KEYS = new Set([
   'memory',
   'cursor',
   'recovery',
+  'metered',
+  'retry_timeout',
   'delivery',
   'isolation',
   'sandbox',
@@ -177,10 +221,14 @@ const FRONTMATTER_KEYS = new Set([
   'postcheck',
   'stall_minutes',
   'spec_folder',
+  'deliver',
+  'base',
   // The document edition sk-doc stamps on every authored asset, the template
   // included. It describes the file, not the bot, so it is checked and dropped.
   'version',
 ]);
+
+const FRONTMATTER_KEY_LIST: readonly string[] = [...FRONTMATTER_KEYS];
 
 const TRIGGER_KEYS: Record<TriggerKind, readonly string[]> = {
   cron: ['kind', 'expression'],
@@ -191,8 +239,6 @@ const TRIGGER_KEYS: Record<TriggerKind, readonly string[]> = {
 };
 
 const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)([\s\S]*)$/;
-
-type Refusal = { ok: false; reason: string; detail?: string };
 
 // ───────────────────────────────────────────────────────────────────
 // 2. FIELD PREDICATES
@@ -295,7 +341,9 @@ function editDistance(a: string, b: string): number {
 
 /** The one allowed key nearest a misspelt one within the hint distance, or null when none is or two tie. */
 function nearestKey(key: string, allowed: readonly string[]): string | null {
+  // A length gap past the hint distance cannot close, so those candidates skip the quadratic distance.
   const ranked = allowed
+    .filter((candidate) => Math.abs(candidate.length - key.length) <= NEAR_KEY_DISTANCE)
     .map((candidate) => ({ candidate, distance: editDistance(key, candidate) }))
     .filter((entry) => entry.distance <= NEAR_KEY_DISTANCE)
     .sort((a, b) => a.distance - b.distance);
@@ -337,13 +385,43 @@ function parseDelivery(raw: unknown): Result<Delivery> {
   if (!isPlainObject(raw)) {
     return { ok: false, reason: 'delivery-invalid', detail: `expected ${LOCAL_ONLY} or an object` };
   }
-  const unknown = Object.keys(raw).find((key) => key !== 'targets' && key !== 'onFailure');
+  const unknown = Object.keys(raw).find((key) => key !== 'targets' && key !== 'onFailure' && key !== 'escalateAfter');
   if (unknown !== undefined) return { ok: false, reason: 'unknown-key', detail: `delivery.${unknown}` };
   const targets = raw.targets ?? [];
   if (!isTargetList(targets)) return { ok: false, reason: 'delivery.targets-invalid' };
   const onFailure = raw.onFailure ?? null;
   if (onFailure !== null && !isTargetList(onFailure)) return { ok: false, reason: 'delivery.onFailure-invalid' };
-  return { ok: true, value: { mode: 'targets', targets: [...targets], onFailure: onFailure === null ? null : [...onFailure] } };
+  const escalate = parseEscalateAfter(raw.escalateAfter);
+  if (!escalate.ok) return escalate;
+  return {
+    ok: true,
+    value: {
+      mode: 'targets',
+      targets: [...targets],
+      onFailure: onFailure === null ? null : [...onFailure],
+      // The key is left out when the bot declares none, so a bot that never escalates parses as it always did.
+      ...(escalate.value === null ? {} : { escalateAfterMs: escalate.value }),
+    },
+  };
+}
+
+/**
+ * Parse the optional escalation time into milliseconds. Absent or null means
+ * the bot never escalates, which is the default: nothing reaches a second chat
+ * unless the author asks for it.
+ */
+function parseEscalateAfter(raw: unknown): Result<number | null> {
+  if (raw === undefined || raw === null) return { ok: true, value: null };
+  const match = typeof raw === 'string' ? ESCALATE_AFTER_PATTERN.exec(raw.trim()) : null;
+  const minutes = match === null ? null : Number(match[1]) * (match[2] === 'h' ? 60 : 1);
+  if (minutes === null || minutes < ESCALATE_AFTER_MINUTES_MIN || minutes > ESCALATE_AFTER_MINUTES_MAX) {
+    return {
+      ok: false,
+      reason: 'delivery.escalateAfter-invalid',
+      detail: `expected minutes or hours such as 10m or 2h, from ${ESCALATE_AFTER_MINUTES_MIN}m to ${ESCALATE_AFTER_MINUTES_MAX / 60}h`,
+    };
+  }
+  return { ok: true, value: minutes * 60_000 };
 }
 
 function optionalString(raw: Record<string, unknown>, key: string): Result<string | null> {
@@ -373,158 +451,209 @@ function parseApps(raw: unknown): Result<string[] | null> {
 // 3. PARSE
 // ───────────────────────────────────────────────────────────────────
 
+/** One defect a definition carries, named by its reason. */
+export type Refusal = { ok: false; reason: string; detail?: string };
+
+/** What the collecting parse finds: every refusal in file order, and the definition when there is none. */
+export interface DefinitionCheck {
+  definition: BotDefinition | null;
+  refusals: Refusal[];
+}
+
 /**
  * Parse BOT.md text into a definition with its defaults filled.
  *
+ * The runtime takes the first refusal of the same check list the collecting
+ * parse runs, so the two can never name a different first defect.
+ *
  * @param text - The whole file.
- * @returns The definition, or a refusal such as `missing-id`, `missing-trigger`, `routine-trigger-conflict`, `skills-name-invalid`, `skills-duplicate`, `cursor-invalid`, `cursor-needs-cron` or `empty-body`, or one the routine block names itself.
+ * @returns The definition, or a refusal such as `missing-id`, `missing-trigger`, `routine-trigger-conflict`, `skills-name-invalid`, `skills-ref-invalid`, `skills-ref-outside`, `skills-duplicate`, `cursor-invalid`, `cursor-needs-cron` or `empty-body`, or one the routine block names itself.
  */
 export function parseDefinition(text: string): Result<BotDefinition> {
+  const checked = collectDefinition(text);
+  const [first] = checked.refusals;
+  if (first !== undefined) return first;
+  return { ok: true, value: checked.definition as BotDefinition };
+}
+
+/**
+ * Run every check on BOT.md text and keep going past a defect, so an author sees
+ * every refusal of one file in one run. Only a file whose frontmatter does not
+ * read as a mapping stops at once, because no key can be checked then. A check
+ * that needs an earlier field skips when that field was refused, so one defect
+ * is never reported twice under two names.
+ *
+ * @param text - The whole file.
+ * @returns Every refusal in the order the runtime meets them, and the definition when the list is empty.
+ */
+export function collectDefinition(text: string): DefinitionCheck {
   const match = FRONTMATTER.exec(text);
-  if (!match) return { ok: false, reason: 'missing-frontmatter' };
+  if (!match) return { definition: null, refusals: [{ ok: false, reason: 'missing-frontmatter' }] };
 
   let raw: unknown;
   try {
     raw = parseYaml(match[1] ?? '');
   } catch {
-    return { ok: false, reason: 'frontmatter-invalid', detail: 'not valid YAML' };
+    return { definition: null, refusals: [{ ok: false, reason: 'frontmatter-invalid', detail: 'not valid YAML' }] };
   }
-  if (!isPlainObject(raw)) return { ok: false, reason: 'frontmatter-invalid', detail: 'expected a mapping' };
+  if (!isPlainObject(raw)) return { definition: null, refusals: [{ ok: false, reason: 'frontmatter-invalid', detail: 'expected a mapping' }] };
 
-  const unknown = Object.keys(raw).find((key) => !FRONTMATTER_KEYS.has(key));
-  if (unknown !== undefined) return { ok: false, reason: 'unknown-key', detail: unknown };
+  const refusals: Refusal[] = [];
+  const refuse = (reason: string, detail?: string): void => {
+    refusals.push(detail === undefined ? { ok: false, reason } : { ok: false, reason, detail });
+  };
+  // A refused result is kept and its value read as absent, so the checks after it still run.
+  const take = <T>(result: Result<T>): T | null => {
+    if (result.ok) return result.value;
+    refusals.push(result);
+    return null;
+  };
 
-  if (raw.id === undefined || raw.id === null || raw.id === '') return { ok: false, reason: 'missing-id' };
-  if (typeof raw.id !== 'string' || !BOT_ID_PATTERN.test(raw.id)) return { ok: false, reason: 'id-invalid' };
+  let hinted = 0;
+  for (const key of Object.keys(raw)) {
+    if (FRONTMATTER_KEYS.has(key)) continue;
+    const near = hinted < NEAR_KEY_HINTS_MAX ? nearestKey(key, FRONTMATTER_KEY_LIST) : null;
+    hinted += 1;
+    refuse('unknown-key', near === null ? key : `${key}; did you mean ${near}?`);
+  }
+
+  if (raw.id === undefined || raw.id === null || raw.id === '') refuse('missing-id');
+  else if (typeof raw.id !== 'string' || !BOT_ID_PATTERN.test(raw.id)) refuse('id-invalid');
 
   let alias: string | null = null;
   if (raw.alias !== undefined && raw.alias !== null) {
     if (typeof raw.alias !== 'string' || raw.alias.length > ALIAS_MAX || !ALIAS_PATTERN.test(raw.alias)) {
-      return { ok: false, reason: 'alias-invalid', detail: `expected lowercase letters, digits and hyphens, starting with a letter or digit, at most ${ALIAS_MAX} characters` };
+      refuse('alias-invalid', `expected lowercase letters, digits and hyphens, starting with a letter or digit, at most ${ALIAS_MAX} characters`);
+    } else {
+      alias = raw.alias;
     }
-    alias = raw.alias;
   }
 
   // One source decides when a bot runs: a routine renders its own trigger, so the two keys never meet.
   let routine: Routine | null = null;
-  if (raw.routine !== undefined) {
-    if (raw.trigger !== undefined) {
-      return { ok: false, reason: 'routine-trigger-conflict', detail: 'a routine renders its own trigger, so remove the trigger key' };
-    }
-    const parsedRoutine = parseRoutine(raw.routine, parseTrigger);
-    if (!parsedRoutine.ok) return parsedRoutine;
-    routine = parsedRoutine.value;
+  let trigger: Trigger | null = null;
+  if (raw.routine !== undefined && raw.trigger !== undefined) {
+    refuse('routine-trigger-conflict', 'a routine renders its own trigger, so remove the trigger key');
+  } else if (raw.routine !== undefined) {
+    routine = take(parseRoutine(raw.routine, parseTrigger));
+    if (routine !== null) trigger = renderTrigger(routine);
+  } else {
+    trigger = take(parseTrigger(raw.trigger));
   }
-  const trigger: Result<Trigger> = routine !== null ? { ok: true, value: renderTrigger(routine) } : parseTrigger(raw.trigger);
-  if (!trigger.ok) return trigger;
 
   const body = (match[2] ?? '').trim();
-  if (body === '') return { ok: false, reason: 'empty-body' };
+  if (body === '') refuse('empty-body');
 
-  const runtime = parseRuntime(raw.runtime);
-  if (!runtime.ok) return runtime;
-  const budget = parseBudget(raw.budget);
-  if (!budget.ok) return budget;
-  const delivery = parseDelivery(raw.delivery);
-  if (!delivery.ok) return delivery;
+  const runtime = take(parseRuntime(raw.runtime));
+  const budget = take(parseBudget(raw.budget));
+  const delivery = take(parseDelivery(raw.delivery));
   // does: tell sends nothing, and a delivery key beside it would name a second policy.
-  let resolvedDelivery = delivery.value;
-  if (routine !== null) {
-    const mapped = routineDelivery(routine, delivery.value, raw.delivery !== undefined);
-    if (!mapped.ok) return mapped;
-    resolvedDelivery = mapped.value;
-  }
+  const resolvedDelivery = routine !== null && delivery !== null ? take(routineDelivery(routine, delivery, raw.delivery !== undefined)) : delivery;
 
   if (raw.version !== undefined && !(typeof raw.version === 'string' && DOC_VERSION_PATTERN.test(raw.version))) {
-    return { ok: false, reason: 'version-invalid', detail: 'expected X.Y.Z.W' };
+    refuse('version-invalid', 'expected X.Y.Z.W');
   }
-  if (raw.enabled !== undefined && typeof raw.enabled !== 'boolean') {
-    return { ok: false, reason: 'enabled-invalid', detail: 'expected true or false' };
-  }
-  if (raw.memory !== undefined && typeof raw.memory !== 'boolean') {
-    return { ok: false, reason: 'memory-invalid', detail: 'expected true or false' };
-  }
-  if (raw.recovery !== undefined && typeof raw.recovery !== 'boolean') {
-    return { ok: false, reason: 'recovery-invalid', detail: 'expected true or false' };
-  }
-  if (raw.cursor !== undefined && typeof raw.cursor !== 'boolean') {
-    return { ok: false, reason: 'cursor-invalid', detail: 'expected true or false' };
+  for (const key of ['enabled', 'memory', 'recovery', 'metered', 'retry_timeout', 'cursor']) {
+    if (raw[key] !== undefined && typeof raw[key] !== 'boolean') refuse(`${key}-invalid`, 'expected true or false');
   }
   // A cursor marks where the last poll stopped, and only a cron fire comes back to read it.
-  if (raw.cursor === true && trigger.value.kind !== 'cron') {
-    return { ok: false, reason: 'cursor-needs-cron', detail: 'a cursor is handed only to a bot whose trigger is a cron start' };
+  if (raw.cursor === true && trigger !== null && trigger.kind !== 'cron') {
+    refuse('cursor-needs-cron', 'a cursor is handed only to a bot whose trigger is a cron start');
   }
   if (raw.isolation !== undefined && !ISOLATION_VALUES.includes(raw.isolation as Isolation)) {
-    return { ok: false, reason: 'isolation-invalid', detail: `expected one of ${ISOLATION_VALUES.join(', ')}` };
+    refuse('isolation-invalid', `expected one of ${ISOLATION_VALUES.join(', ')}`);
   }
 
   const strings: Record<string, string | null> = {};
   for (const key of ['sandbox', 'secrets', 'precheck', 'postcheck', 'spec_folder']) {
-    const value = optionalString(raw, key);
-    if (!value.ok) return value;
-    strings[key] = value.value;
+    strings[key] = take(optionalString(raw, key));
   }
 
   // The child is told to treat this path as its spec folder answer, so it must stay a plain path inside the checkout.
   if (typeof strings.spec_folder === 'string') {
     const unsafe = specFolderDefect(strings.spec_folder);
-    if (unsafe !== null) return { ok: false, reason: 'spec_folder-invalid', detail: unsafe };
+    if (unsafe !== null) refuse('spec_folder-invalid', unsafe);
   }
 
   // The name becomes a file name, a keychain account and an environment key, so only the bot id grammar is safe for all three.
   if (typeof strings.secrets === 'string' && (!BOT_ID_PATTERN.test(strings.secrets) || strings.secrets.length > SECRET_NAME_MAX)) {
-    return {
-      ok: false,
-      reason: 'secret-name-invalid',
-      detail: 'expected lowercase letters, digits and hyphens, starting with a letter or digit, at most 64 characters',
-    };
+    refuse('secret-name-invalid', 'expected lowercase letters, digits and hyphens, starting with a letter or digit, at most 64 characters');
   }
 
-  const apps = parseApps(raw.apps);
-  if (!apps.ok) return apps;
+  const apps = take(parseApps(raw.apps));
 
   const stall = raw.stall_minutes;
   if (stall !== undefined && stall !== null && (typeof stall !== 'number' || !Number.isInteger(stall) || stall <= 0)) {
-    return { ok: false, reason: 'stall_minutes-invalid', detail: 'expected a positive integer' };
-  }
-  // The watchdog judges a child by what it writes while it works. These kinds print their answer
-  // only when they end and report nothing on stderr meanwhile, so a working run would read as stalled.
-  if (typeof stall === 'number' && STALL_UNJUDGED_KINDS.has(runtime.value.kind)) {
-    return { ok: false, reason: 'stall_minutes-unsupported', detail: `${runtime.value.kind} writes nothing until it ends, so a stall cannot be told from work` };
+    refuse('stall_minutes-invalid', 'expected a positive integer');
+  } else if (typeof stall === 'number' && runtime !== null && STALL_UNJUDGED_KINDS.has(runtime.kind)) {
+    // The watchdog judges a child by what it writes while it works. These kinds print their answer
+    // only when they end and report nothing on stderr meanwhile, so a working run would read as stalled.
+    refuse('stall_minutes-unsupported', `${runtime.kind} writes nothing until it ends, so a stall cannot be told from work`);
   }
 
   // The list is shape only here: whether a name resolves is the runner's and the checker's to say.
-  const skills = parseSkillList(raw.skills);
-  if (!skills.ok) return skills;
+  const skills = take(parseSkillEntries(raw.skills));
 
+  const pullRequest = take(parsePullRequestDelivery(raw));
+
+  if (refusals.length > 0) return { definition: null, refusals };
+  // Every field above parsed, so none of these is null; the casts only tell the compiler so.
   return {
-    ok: true,
-    value: {
-      id: raw.id,
+    refusals,
+    definition: {
+      id: raw.id as string,
       alias,
-      trigger: trigger.value,
+      trigger: trigger as Trigger,
       routine,
-      runtime: runtime.value,
-      budget: budget.value,
-      enabled: raw.enabled === undefined ? true : raw.enabled,
-      memory: raw.memory ?? true,
+      runtime: runtime as RuntimeBlock,
+      budget: budget as Budget,
+      enabled: raw.enabled === undefined ? true : (raw.enabled as boolean),
+      memory: (raw.memory as boolean | undefined) ?? true,
       cursor: raw.cursor === true,
       recovery: raw.recovery === true,
-      skills: skills.value,
-      delivery: resolvedDelivery,
+      metered: raw.metered === true,
+      retryTimeout: raw.retry_timeout === true,
+      skills: (skills as SkillEntries).names,
+      skillReferences: (skills as SkillEntries).references,
+      delivery: resolvedDelivery as Delivery,
       posture: {
         isolation: (raw.isolation as Isolation | undefined) ?? null,
         sandbox: strings.sandbox ?? null,
         secrets: strings.secrets ?? null,
-        apps: apps.value,
+        apps,
       },
       precheck: strings.precheck ?? null,
       postcheck: strings.postcheck ?? null,
       stallMinutes: typeof stall === 'number' ? stall : null,
       specFolder: strings.spec_folder ?? null,
+      ...(pullRequest !== null ? { pullRequest } : {}),
+      ...(raw.runtime === undefined ? { runtimeUndeclared: true as const } : {}),
       body,
     },
   };
+}
+
+// A pull request is pushed from the run's own branch, which only a worktree run has: a shared run's
+// branch is whatever the operator's checkout is on. The base is named, never guessed, because it
+// is the branch a person merges the work into.
+function parsePullRequestDelivery(raw: Record<string, unknown>): Result<PullRequestDelivery | null> {
+  if (raw.deliver === undefined || raw.deliver === null) {
+    if (raw.base !== undefined && raw.base !== null) {
+      return { ok: false, reason: 'base-needs-deliver', detail: `base names the branch a pull request targets, so it needs deliver: ${DELIVER_PULL_REQUEST}` };
+    }
+    return { ok: true, value: null };
+  }
+  if (raw.deliver !== DELIVER_PULL_REQUEST) return { ok: false, reason: 'deliver-invalid', detail: `expected ${DELIVER_PULL_REQUEST}` };
+  if (raw.base === undefined || raw.base === null) {
+    return { ok: false, reason: 'base-missing', detail: 'name the branch the pull request targets, such as base: main' };
+  }
+  if (typeof raw.base !== 'string' || !BRANCH_NAME_PATTERN.test(raw.base)) {
+    return { ok: false, reason: 'base-invalid', detail: 'expected a branch name: letters, digits, dot, slash, dash and underscore' };
+  }
+  if (raw.isolation === 'shared') {
+    return { ok: false, reason: 'deliver-needs-worktree', detail: 'a pull request is pushed from the run\'s own branch, so declare isolation: worktree' };
+  }
+  return { ok: true, value: { base: raw.base } };
 }
 
 /** Why a spec_folder value is not a plain checkout-relative path, or null when it is one. */
@@ -573,9 +702,23 @@ export function definitionPath(checkoutRoot: string, botId: string): string {
  * @returns The definition, or a refusal; a missing file is definition-missing and other read failures are definition-unreadable.
  */
 export function readDefinition(path: string): Result<BotDefinition> {
-  let text: string;
+  const text = readDefinitionText(path);
+  return text.ok ? parseDefinition(text.value) : text;
+}
+
+/**
+ * Read one BOT.md file and collect every refusal it carries, for an author's check.
+ *
+ * @returns The collecting parse of the file, or the one read refusal `readDefinition` names.
+ */
+export function readDefinitionCollecting(path: string): DefinitionCheck {
+  const text = readDefinitionText(path);
+  return text.ok ? collectDefinition(text.value) : { definition: null, refusals: [text] };
+}
+
+function readDefinitionText(path: string): Result<string> {
   try {
-    text = readFileSync(path, 'utf8');
+    return { ok: true, value: readFileSync(path, 'utf8') };
   } catch (error: unknown) {
     const code = (error as NodeJS.ErrnoException | null)?.code;
     return {
@@ -584,7 +727,6 @@ export function readDefinition(path: string): Result<BotDefinition> {
       detail: code ?? 'unknown error',
     } satisfies Refusal;
   }
-  return parseDefinition(text);
 }
 
 // ───────────────────────────────────────────────────────────────────

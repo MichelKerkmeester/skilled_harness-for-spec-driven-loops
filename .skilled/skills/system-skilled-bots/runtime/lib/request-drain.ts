@@ -72,8 +72,9 @@ import {
 import { appendMessage, botMessage, CHAT_SOURCE, conversationFile, failedText, needsYouText, readConversationAtDispatch, renderDispatchBlock, replyText } from './conversation.js';
 import { identityKey } from './identity.js';
 import { readNeedsYouItem } from './needs-you.js';
+import { PROCESS_STOPPING, processStopping } from './process-stop.js';
 import { buildRequest } from './request-record.js';
-import { POSTCHECK_FAILED, RESULT_EVENT_UNRECORDED, setRunWorkflow, STOPPED_BY_OPERATOR } from './run-record.js';
+import { POSTCHECK_FAILED, RESULT_EVENT_UNRECORDED, RUNNER_KILLED, setRunWorkflow, STOPPED_BY_OPERATOR } from './run-record.js';
 import { settleRunChild, sideFilesNaming } from './run-control.js';
 import { resolveBotContext, runBot as defaultRunBot } from './runner.js';
 import { definitionPath, readDefinition, resolveIsolation } from './definition.js';
@@ -173,8 +174,18 @@ function botRecovers(checkoutRoot: string, botId: string): boolean {
   return definition.ok && definition.value.recovery === true;
 }
 
-/** Refusals that would hit every request alike, so the pass stops instead of quarantining. */
-const ENVIRONMENT_CAUSES = new Set(['identity-unknown', 'identity-mismatch', 'run-folder-refused']);
+/** Whether a bot's definition opts in to retrying a timed-out run; a definition that does not read does not. */
+function botRetriesTimeout(checkoutRoot: string, botId: string): boolean {
+  if (!isSafeSegment(botId)) return false;
+  const definition = readDefinition(definitionPath(checkoutRoot, botId));
+  return definition.ok && definition.value.retryTimeout === true;
+}
+
+/**
+ * Refusals that would hit every request alike, so the pass stops instead of quarantining. A run
+ * refused because its process was told to end goes back too, for the next drain to run.
+ */
+const ENVIRONMENT_CAUSES = new Set(['identity-unknown', 'identity-mismatch', 'run-folder-refused', PROCESS_STOPPING]);
 
 /**
  * Refusals that say "not now" rather than "never". The request goes back with a not-before time
@@ -188,11 +199,31 @@ const TRANSIENT_CAUSES = new Set(['lease-held', 'awaiting-resume-hold']);
  * Failures a second dispatch cannot mend. A run whose result event went unrecorded already
  * ran, and its work is on disk, so dispatching it again would do that work twice. So did a run
  * whose postcheck failed: it finished and its work stays for the operator to look at. A run an
- * operator stopped was ended on purpose, so it is not started again behind their back. An empty
- * decision marker is the definition's own error and repeats on every attempt. Both are
- * quarantined at once under their own reason, so they stay visible.
+ * operator stopped was ended on purpose, so it is not started again behind their back. A run
+ * whose own process was signalled may have done part of its work before its child was ended, and
+ * the signal came from a reinstall, a bootout or a logout that may come again, so it is not
+ * started again either. An empty decision marker is the definition's own error and repeats on
+ * every attempt. All are quarantined at once under their own reason, so they stay visible.
  */
-const NO_RETRY_FAILURES = new Set([RESULT_EVENT_UNRECORDED, 'decision-marker-empty', POSTCHECK_FAILED, STOPPED_BY_OPERATOR]);
+const NO_RETRY_FAILURES = new Set([RESULT_EVENT_UNRECORDED, 'decision-marker-empty', POSTCHECK_FAILED, STOPPED_BY_OPERATOR, RUNNER_KILLED]);
+
+/**
+ * A run that used its whole time budget, often after it edited files, would spend the same
+ * budget again on the same work, so it is never dispatched a second time.
+ */
+const BUDGET_SPENT = 'maxDurationReached';
+
+/**
+ * An executor timeout with no budget behind it. It is quarantined like a spent budget, unless the
+ * bot opts in with `retry_timeout: true`, for a bot whose run is safe to start over.
+ */
+const EXECUTOR_TIMEOUT = 'timeout';
+
+/** What a bot's definition says about routing its own failures. */
+export interface RouteOptions {
+  /** Whether a timed-out run is retried within the attempt bound. Absent reads as false. */
+  retryTimeout?: boolean;
+}
 
 /**
  * A setup fault, not the request's: the executor is not on the PATH the runs get, which is
@@ -218,7 +249,7 @@ type Route =
  * Decide where a request goes after its run. A cause the drain does not
  * know is treated as a failure, so the retry bound still stops it.
  */
-export function routeOutcome(outcome: RunOutcome): Route {
+export function routeOutcome(outcome: RunOutcome, options: RouteOptions = {}): Route {
   switch (outcome.kind) {
     case 'completed':
     case 'awaiting-decision':
@@ -228,6 +259,8 @@ export function routeOutcome(outcome: RunOutcome): Route {
       if (outcome.reason === PROVIDER_UNAVAILABLE) return { kind: 'defer', cause: PROVIDER_UNAVAILABLE, minDelayMs: PROVIDER_WAIT_MIN_MS };
       if (ENVIRONMENT_FAILURES.has(outcome.reason)) return { kind: 'stop', detail: outcome.reason };
       if (NO_RETRY_FAILURES.has(outcome.reason)) return { kind: 'quarantine', reason: outcome.reason, detail: null };
+      if (outcome.reason === BUDGET_SPENT) return { kind: 'quarantine', reason: outcome.reason, detail: null };
+      if (outcome.reason === EXECUTOR_TIMEOUT && options.retryTimeout !== true) return { kind: 'quarantine', reason: outcome.reason, detail: null };
       return { kind: 'retry' };
     case 'refused': {
       const cause: string = outcome.cause;
@@ -678,6 +711,9 @@ export async function drainQueue(input: DrainInput): Promise<Result<DrainReport>
   const conversations = new Map(listed.map((name) => [name, requestConversation(folders.inbox, name)]));
   /** Handle one entry of the listing. Null lets the pass go on; a result ends the pass with it. */
   const handle = async (name: string): Promise<Result<DrainReport> | null> => {
+    // A process told to end claims nothing more, so every request not yet started stays in the inbox for the next drain.
+    const stopping = processStopping();
+    if (stopping !== null) return { ok: false, reason: 'drain-stopped', detail: `${PROCESS_STOPPING}: ${stopping}` };
     if (wanted !== null && !wanted.has(name.replace(/\.json$/, ''))) return null;
     const conversationId = conversations.get(name) ?? null;
     if (conversationId !== null && held.has(conversationId)) return null;
@@ -742,7 +778,10 @@ export async function drainQueue(input: DrainInput): Promise<Result<DrainReport>
       }
     }
 
-    let route: Route = outcome === null ? { kind: 'retry' } : routeOutcome(outcome);
+    let route: Route = outcome === null ? { kind: 'retry' } : routeOutcome(outcome, {
+      // The definition is read only for a timed-out run, the one route it changes.
+      retryTimeout: outcome.kind === 'failed' && outcome.reason === EXECUTOR_TIMEOUT && botRetriesTimeout(input.checkoutRoot, request.workflowId),
+    });
     // A chat message is answered once. A second dispatch would answer a conversation the person has already moved on in, so a chat request that would retry is quarantined under its own cause.
     if (route.kind === 'retry' && request.source === CHAT_SOURCE) route = { kind: 'quarantine', reason: lastCause(outcome), detail: null };
     if (route.kind === 'retry' && atRetryBound(request)) {
@@ -756,7 +795,9 @@ export async function drainQueue(input: DrainInput): Promise<Result<DrainReport>
     switch (route.kind) {
       case 'stop': {
         // A chat request is never put back, because a second dispatch would answer the conversation twice.
-        if (request.source === CHAT_SOURCE) {
+        // A run refused because its process was told to end never started, so even a chat request goes back.
+        const neverStarted = outcome?.kind === 'refused' && outcome.cause === PROCESS_STOPPING;
+        if (request.source === CHAT_SOURCE && !neverStarted) {
           const quarantine: Route = { kind: 'quarantine', reason: lastCause(outcome), detail: null };
           const moved = quarantineRequest(folders, name, request.id, quarantine.reason, quarantine.detail, now());
           if (!moved.ok) return moved;

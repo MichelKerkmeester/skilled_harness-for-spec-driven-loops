@@ -79,11 +79,12 @@ const OWNERS: Record<string, readonly string[]> = {
   routines: STATUS,
   list: STATUS,
   show: STATUS,
+  runs: STATUS,
   setup: RUN,
 };
 
 /** The verbs no route runs: the CLI or the screen owns them, so no asset may claim one. */
-const CLI_ONLY = ['secret', 'runs', 'ui', 'intake'];
+const CLI_ONLY = ['secret', 'ui', 'intake', 'git-credential'];
 
 /**
  * The options a route leaves to its operator, each with the reason.
@@ -93,6 +94,12 @@ const CLI_ONLY = ['secret', 'runs', 'ui', 'intake'];
  */
 const WAIVERS: Waiver[] = [
   { verb: 'run', option: 'schedule-index', reason: 'only the installed schedule passes it, so a hand-typed route never does' },
+  { verb: 'run', option: 'json', reason: 'the route reports the exit code and the line the CLI prints, not the json document' },
+  { verb: 'answer', option: 'json', reason: 'the route reports the line the CLI prints, not the json document' },
+  { verb: 'enqueue', option: 'json', reason: 'the route reports the line the CLI prints, not the json document' },
+  { verb: 'stop', option: 'json', reason: 'the route quotes the lines the CLI prints, not the json document' },
+  { verb: 'schedule', option: 'json', reason: 'the route quotes the preview lines the CLI prints, not the json document' },
+  { verb: 'runs', option: 'all', reason: 'the route reads the checkout own identity' },
   { verb: 'answer', option: 'as', reason: 'the answer records the OS user as the person who answered' },
   { verb: 'chat', option: 'conversation', reason: 'the route sends or reads one conversation, which the bot id names' },
   { verb: 'chat', option: 'json', reason: 'the route renders the text the operator reads, not the json document' },
@@ -154,6 +161,7 @@ const PLACEHOLDERS: Record<string, string> = {
   'entry-id': 'a1b2c3d4',
   group: 'needs_you',
   channel: 'telegram',
+  verb: 'run',
 };
 
 /** The word a clause hands back to prose at, so only the command is kept. */
@@ -226,6 +234,11 @@ function forwardProblems(assets: Map<string, string>): string[] {
     for (const { argv } of extracted) {
       if (argv.length === 0) {
         problems.push(`${name}: a call prefix carries no command`);
+        continue;
+      }
+      // help is a word the CLI answers before its verb table, so it names all or one verb instead.
+      if (argv[0] === 'help') {
+        if (argv.length > 2 || (argv.length === 2 && argv[1] !== 'all' && !(argv[1] in VERB_SPECS))) problems.push(`${name}: ${argv.join(' ')} -> help takes all or one verb`);
         continue;
       }
       const parsed = parseArgs(argv);
@@ -326,5 +339,38 @@ describe('command assets', () => {
     const grown: VerbSpecs = { ...VERB_SPECS, teleport: { ids: 1, options: [] } };
     const problems = problemsFor(REAL, grown);
     expect(problems.some((problem) => problem.startsWith('teleport'))).toBe(true);
+  });
+});
+
+describe('the /doctor:bots listener leg', () => {
+  const DOCTOR = join(ROOT, '.skilled', 'commands', 'doctor', 'assets');
+  const DOCTOR_WORKFLOWS = ['doctor-bots-auto.yaml', 'doctor-bots-confirm.yaml'];
+
+  it('reads the listeners through a channel list call the CLI parses, in both workflows', () => {
+    for (const name of DOCTOR_WORKFLOWS) {
+      const listed = commands(readFileSync(join(DOCTOR, name), 'utf8')).filter(({ argv }) => argv[0] === 'channel');
+      expect(listed.map(({ argv }) => argv.slice(0, 3)), name).toEqual([['channel', 'list', '--json']]);
+      const parsed = parseArgs(listed[0].argv);
+      expect('error' in parsed ? parsed.error : null, name).toBeNull();
+      // The listener leg names every unhealthy state the channel list reports.
+      for (const state of ['degraded', 'credential-rejected', 'down']) expect(listed[0].step, `${name} ${state}`).toContain(state);
+    }
+  });
+
+  it('documents --bot and --json and passes both to the checker in both workflows', () => {
+    const router = readFileSync(join(ROOT, '.skilled', 'commands', 'doctor', 'bots.md'), 'utf8');
+    const hint = /^argument-hint: "(.*)"$/m.exec(router)?.[1] ?? '';
+    expect(hint).toContain('[--bot <id>]');
+    expect(hint).toContain('[--json]');
+    for (const name of DOCTOR_WORKFLOWS) {
+      expect(readFileSync(join(DOCTOR, name), 'utf8'), name).toContain('bot-check.cjs "{root}", adding --strict, --bot "{bot}" and --json when requested');
+    }
+  });
+
+  it('gives each unhealthy listener state its own line and repair in the presentation', () => {
+    const presentation = readFileSync(join(DOCTOR, 'doctor-bots-presentation.txt'), 'utf8');
+    expect(presentation).toContain('- [channel]: degraded since [listenerSince].');
+    expect(presentation).toContain('- [channel]: credential-rejected.');
+    expect(presentation).toContain('- [channel]: down.');
   });
 });
