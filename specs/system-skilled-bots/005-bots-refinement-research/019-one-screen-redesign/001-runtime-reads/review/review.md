@@ -14,7 +14,32 @@ Done after the merge. The child merged into the integration branch without the i
 - **HEAD checked:** `7babf5c6a28`. `lib/board.ts`, `lib/timeline.ts`, `boardVerb` and `timelineVerb` are byte-identical to `f5f7317da10` (`git diff f5f7317da10 HEAD` is empty for the two modules, and a `diff` of the two verb bodies is empty). Later phases did change the reads these verbs fold, and the CLI contract around them: 020/010 added the `--json` usage object and exit 70, and 007 bumped the contract. The findings below are all checked at HEAD.
 - **Baseline used:** sk-code (`sk-code-review`). **Surface evidence used:** SKILLED.
 
-## Findings
+## Re-check on the fix
+
+- **Worktree:** `734-r019-001-fix`, branch `worktrees/734-r019-001-fix`.
+- **Commits:** base `151c288eb66`, fix `aba9dd75a32` ("keep bots list and show read-only and on the CLI contract").
+- **Read:** the fix diff in full (`bots.cjs`, `lib/status.ts`, `lib/status-index.ts`, `tests/board.vitest.ts`, `tests/timeline.vitest.ts`) and the spec, acceptance-criteria and tasks edits. The findings table below keeps the wording of the first pass, and this table gives each finding's status now.
+
+| id | severity | status | evidence |
+|----|----------|--------|----------|
+| F1 | P1 | fixed | `list` and `show` now pass `readOnly` through `readOnlyPart` (`bots.cjs:3820`), and `readSnapshot` then opens `openIndexInMemory` (`status-index.ts:309`) instead of the file. `openSnapshot` skips the build for a read-only input (`status.ts:543`). The copy is either the file's bytes deserialized into memory, with the header's WAL bytes reset, or a `:memory:` database filled from run records and items with no retention. The stale refresh writes only into that copy. The flag is a top-level field `parseArgs` never sets, and no env var is read for it. `--read-only`, `--readOnly`, `--readonly --json`, `--readOnly=true` and `status --readOnly` all refuse as unknown options with exit 2. A `--require` hook wrapped the `better-sqlite3` constructor across every `list` and `show` call in the probe. It saw only `:memory:` and buffer opens, never the index path, so no `-wal` or `-shm` file can be created, no lock taken and no checkpoint run by these verbs. State-root fingerprints (path, size, mtime) were unchanged in five states: cold, stale, file-loaded, a live `-wal` held by another connection under `locking_mode=EXCLUSIVE`, and a `-wal` and `-shm` left behind by a killed writer. With the live lock, `list --json` and `show --json` answered in 1.6 s, while a normal `status --json` waited out its busy timeout and refused `index-unreadable` (exit 1, 5.8 s). The new board test fingerprints before the first read on a fresh root. My first-pass probe on the old code saw `status.sqlite` change on exactly that read, so the test fails on the old code. |
+| F2 | P1 | fixed | `capturedDocument(read, json)` turns each captured refusal object back into its prose line through `proseRefusals` (`bots.cjs:1170`, `:3847`) unless the outer call asked for `--json`. On a corrupt index, plain `list` printed the same first line as plain `status`: `bots: index-unreadable: <state>/index/status.sqlite: file is not a database; run bots status --rebuild`. Plain `show` printed that prose and `runs unavailable`, with no `{` on stderr. The no-identity case is pinned by the new board test. |
+| F3 | P1 | fixed | Under `--json`, an unknown or ambiguous bot goes through `usageExit` (`bots.cjs:3904`). `show tok_ghp_SECRETVALUE123 --json` (in the test) and `show twin --json` with two bots aliased `twin` (probe) each gave exit 2, `{"version":1,"ok":false,"refusal":"usage",...}` on stdout with the id as `<value>` (`alias-ambiguous: <value>`), and empty stderr. The plain forms keep their prose and exit 2. The spec's edge case, AC-007 and the tasks cite the 020/010 contract. |
+| F4 | P2 | still open | Not addressed by the fix. The payload-contract suite still freezes only `chat-transcript`, `chat-list` and `inbox`. |
+| F5 | P2 | still open | Not addressed by the fix. The golden file gained no step for the new verbs' edge forms. |
+| N1 | P2 | new | `openIndexInMemory`'s rebuild path (`status-index.ts:331-357`) applies no retention. A normal build prunes index rows to `indexRowsPerIdentity` (1000 by default). On a missing index, or while a non-empty `-wal` exists, the in-memory copy can therefore hold run rows that a built index would have pruned. `show` would then reach further back than `status`. The equivalence probe (`statusReport` and `activityReport` with and without `readOnly`, timestamps and paths normalised) matched on a missing index and on a stale index, but both stayed below that cap, and the over-cap case was not run. The same branch rebuilds from every run record on every call while any non-empty `-wal` exists, for example while another process holds the index open. That cost was not measured on a large state root. Fix: state the difference in the `openIndexInMemory` doc comment, or apply the row cap to the copy when filling it. |
+| N2 | P2 | new | Two paths of the fix were proven only by this probe, with no test: (a) the ambiguous-alias `--json` path, and (b) the live and left-behind `-wal` branch of `openIndexInMemory`. The board test's "left behind" case is a stale index, not a `-wal`. Fix: add one `timeline.vitest.ts` case for an ambiguous alias under `--json`, and one board case that writes a non-empty `status.sqlite-wal` beside the index and asserts the fingerprint and a correct answer. |
+
+**Re-check verification:**
+
+- **Fourteen targeted files, run in the fix worktree's runtime folder:** board, timeline, cli-golden-output, cli-json-error, cli-verb-aliases, status, status-index, activity, payload-contract, command-assets, ui-release, hub-routing, cli-run and import-closure. Result: `Test Files 14 passed (14)`, `Tests 263 passed (263)`, exit 0.
+- **Typecheck:** `npm run typecheck` gave exit 0 with no diagnostics.
+- **Equivalence (in-memory against file):** on one world, `list --json` and `show manual-ok --json` printed identical bytes when answered from the in-memory rebuild (no index yet) and when answered from the file's bytes (after `status` built the index).
+- **The normal reads still write:** `inbox --json --with status,activity,routines`, plain `status` and `activity --json`, each run after a new run ended, changed `status.sqlite` as before. `openSnapshot` still builds a missing index with retention when the input is not read-only, and `status-index.vitest.ts` and `status.vitest.ts` pass.
+- **Probe isolation:** all probes ran on `botWorld()` temp worlds. The probe process's own `SKILLED_BOTS_STATE_ROOT` and `HOME` pointed at a fresh scratch folder, which stayed empty, and the scratch subfolder was deleted after the run.
+- **Harness artefact, not a finding:** `show --json -- <id>` through the test helper's `runCli` reads `--repo` as a stray argument, because the helper appends `--repo` after `--`. The crate's `show_argv` puts `--repo` before `--`, so the real caller is unaffected.
+
+## Findings (first pass, `7babf5c6a28`)
 
 | id | severity | file:line | what is wrong | why it matters | suggested fix |
 |----|----------|-----------|---------------|----------------|---------------|
@@ -24,7 +49,7 @@ Done after the merge. The child merged into the integration branch without the i
 | F4 | P2 | `tests/payload-contract.vitest.ts:31-47`, `lib/board.ts:188`, `lib/timeline.ts:220`, `bots-tui/tests/fixtures/payloads/board.json`, `bots-tui/tests/fixtures/payloads/show-hello.json` | The `list --json` and `show --json` shapes are not frozen. `payload-shapes.json` holds only `chat-transcript`, `chat-list` and `inbox`, and the crate samples `board.json` and `show-hello.json` are hand-written with no runtime cross-check. Since 002 to 005 these are the screen's main reads. The shapes appear only as USAGE one-liners and the TS and Rust types: no user-guide or feature-catalog entry lists their fields. Both carry a literal `version: 1` that does not follow `PAYLOAD_CONTRACT` (2). | A field renamed in `board.ts` or `timeline.ts` passes both suites and breaks the screen at run time. That is the failure the payload-contract suite's header says it was built to stop. | Add `board` and `timeline` to the payload-contract suite: print them from a throwaway world, freeze their shapes and map the two crate samples. Add one catalog entry that lists the fields of both documents. |
 | F5 | P2 | `tests/cli-golden-output.vitest.ts:44-101` | The plain forms of the new verbs are pinned only for the happy path: `list` (empty and populated) and `show` of two bots with history. Not pinned: `list` on a checkout with no bot (`bots: no bots` plus the teaching line), `list --state <group>` (including `bots: no bots in <group>`), `show` of a bot with nothing yet (`bots: nothing yet for <bot>`), `show --answered` (the answered item line), `show` with a source unavailable (`runs unavailable`), and the `show nobody` refusal, which is pinned only in `timeline.vitest.ts`. | These lines are user-visible text that the operator's keep-own-output rule protects, and F2 shows that one of these paths already prints the wrong form. | Add those steps to the golden world. |
 
-## What I verified and how
+## What I verified and how (first pass)
 
 - **Spec, plan, tasks, acceptance criteria and implementation summary:** read in full for the child, plus the parent `decision-record.md` (D006, D011). Also read the 020/010 CLI-contracts spec and summary, which define the exit table, the `--json` usage object and the write-nothing test of the status allowlist.
 - **The change:** read `git show f5f7317da10` for `bots.cjs`, and read `lib/board.ts` and `lib/timeline.ts` in full at HEAD. Also read the reads they fold (`inboxVerb`, `statusVerb`, `activityVerb`), `statusReport` and `openSnapshot`, `readSnapshot` and `refreshStale` in `lib/status.ts`, `rebuildIndex` and its retention in `lib/status-index.ts`, and `resolveBotAddress`, `conversationFile`, `readConversation` and `cleanMessageText` in `lib/conversation.ts`.
@@ -39,8 +64,8 @@ Done after the merge. The child merged into the integration branch without the i
 
 Rule sources: none. Overrides: none. Refused: none. Ignored: none. Conflicts: none
 
-Not checked: `cargo test` for the crate payload types (AC-005) and the whole vitest suite were not run, because the brief limits runs to the targeted files and typecheck. NFR-P01 timing was not re-measured.
+Not checked: `cargo test` and the whole vitest suite were not run, because the brief limits runs to the targeted files and typecheck. N1's over-cap case and the in-memory rebuild's cost on a large state root were not measured.
 
-Review status: REQUESTED_CHANGES
+Review status: APPROVED
 
-COUNTS p0=0 p1=3
+COUNTS p0=0 p1=0

@@ -162,7 +162,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 - **NFR-P01**: `bots list --json` on the fixture repo takes at most 120% of today's `inbox --json --with status,activity,routines`, both timed in this phase and recorded in `goal.md`.
 
 ### Security
-- **NFR-S01**: The two verbs only read: no file under the state root changes its mtime during `list` or `show`, checked by a vitest case.
+- **NFR-S01**: The two verbs only read: no file under the state root is added, removed or changes its size or mtime during `list` or `show`, on a state root with no index, after a run ends and on an index left behind, checked by a vitest case. A missing or stale index is answered from a copy in memory and never built or refreshed on disk.
 
 ### Reliability
 - **NFR-R01**: An unreadable transcript still lets `show` print runs and items, with `transcript: "error"` in the JSON and exit 0.
@@ -174,7 +174,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 - Empty input: No bots installed: `list --json` prints an empty `rows` array and exits 0.
 - Maximum input: A bot with more runs than the snapshot keeps: `show` lists what the snapshot holds plus run records, newest 200 at most, and says `truncated: true`.
-- Failure path: An unknown bot id: `show` prints `bots: no bot named <id>` on stderr and exits 2.
+- Failure path: An unknown bot id: plain `show` prints `bots: no bot named <id>` on stderr and exits 2. Under `--json` it follows the CLI contract in `../../020-bots-logic-build/010-cli-contracts-and-status-reads/` instead: exit 2, the usage object `{"version":1,"ok":false,"refusal":"usage","detail":"no bot named <value>"}` on stdout with the typed id masked, and nothing on stderr. The coordinator decided this after the post-merge review (`review/review.md`), because this edge case was written before that contract defined the `--json` usage object.
 <!-- /ANCHOR:edge-cases -->
 
 ---

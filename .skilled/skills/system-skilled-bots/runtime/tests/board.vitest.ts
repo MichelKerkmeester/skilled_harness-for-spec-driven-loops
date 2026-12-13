@@ -8,19 +8,21 @@
 // the CLI cases pin `bots list` against a real world: each bot once, an empty
 // checkout, a bot run calling it as a read, and a read that changes no file.
 
-import { readdirSync, rmSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { buildBoard } from '../lib/board.js';
 import { runBot } from '../lib/runner.js';
+import { statusIndexFile } from '../lib/state-root.js';
 import { writeItem } from './queue-support.js';
 import { botWorld, filesUnder, IDENTITY, runCli } from './runner-support.js';
-import { cleanupTemp } from './support.js';
+import { cleanupTemp, writeConfig } from './support.js';
 
 import type { ActivityGroupId, ActivityPayload, ActivityRow } from '../lib/activity.js';
 import type { BoardPayload } from '../lib/board.js';
+import type { TimelinePayload } from '../lib/timeline.js';
 
 afterEach(cleanupTemp);
 
@@ -122,21 +124,67 @@ describe('bots list', () => {
     expect((JSON.parse(listed.stdout) as BoardPayload).rows).toEqual([]);
   }, 60_000);
 
-  it('stays open inside a bot run and changes no file under the state root', async () => {
+  it('prints a refusal as one prose line, and as the refusal object only under --json', () => {
+    const world = botWorld();
+    writeConfig(world.checkoutRoot, {});
+    const plain = runCli(world, ['list']);
+    expect(plain.status).toBe(4);
+    expect(plain.stdout).toBe('');
+    expect(plain.stderr).toBe('bots: identity-unknown: this repository has no identity; set "identity": "owner/name" in bots/config.json, or add an origin remote\n');
+    const machine = runCli(world, ['list', '--json']);
+    expect(machine.status).toBe(4);
+    expect(JSON.parse(machine.stderr)).toMatchObject({ version: 1, reason: 'identity-unknown' });
+
+    const broken = botWorld();
+    mkdirSync(dirname(statusIndexFile(broken.stateRoot)), { recursive: true });
+    writeFileSync(statusIndexFile(broken.stateRoot), 'not a database');
+    for (const args of [['list'], ['show', 'manual-ok']]) {
+      const read = runCli(broken, args);
+      const first = read.stderr.split('\n')[0] ?? '';
+      expect(first.startsWith('bots: index-unreadable: '), read.stderr).toBe(true);
+      expect(read.stderr).not.toContain('{');
+    }
+    expect(JSON.parse(runCli(broken, ['list', '--json']).stderr.split('\n')[0] ?? '')).toMatchObject({ reason: 'index-unreadable' });
+  }, 120_000);
+
+  it('stays open inside a bot run and changes no file under the state root, cold, stale or warm', async () => {
     const world = botWorld();
     writeItem(world, 'needs-decision');
     expect((await runBot(world.input('manual-ok', { actor: 'ada' }))).kind).toBe('completed');
-    // The first read may bring a stale index up to date; every read after it must write nothing.
-    expect(runCli(world, ['list', '--json']).status).toBe(0);
-    const before = new Map(filesUnder(world.stateRoot).map((file) => [file, statSync(file).mtimeMs]));
+    // Every file's path, size and mtime, taken before the first read ever made on this state root.
+    const fingerprint = (): Array<[string, number, number]> =>
+      filesUnder(world.stateRoot).sort().map((file) => {
+        const stat = statSync(file);
+        return [file, stat.size, stat.mtimeMs];
+      });
+    const runsOf = (id: string): number =>
+      (JSON.parse(runCli(world, ['show', id, '--json']).stdout) as TimelinePayload).entries.filter((entry) => entry.kind === 'run').length;
 
+    const cold = fingerprint();
     const child = { ...world, env: { ...world.env, SKILLED_BOT_RUN_ID: 'r1' } };
     const listed = runCli(child, ['list', '--json']);
     expect(listed.status, listed.stderr).toBe(0);
     expect(listed.stderr).not.toContain('child-write-refused');
+    expect((JSON.parse(listed.stdout) as BoardPayload).rows.find((entry) => entry.id === 'needs-decision')?.group).toBe('needs_you');
+    expect(runCli(world, ['list']).status).toBe(0);
     expect(runCli(world, ['show', 'manual-ok', '--json', '--answered']).status).toBe(0);
+    expect(runCli(world, ['show', 'manual-ok']).status).toBe(0);
+    expect(runsOf('manual-ok')).toBe(1);
+    expect(fingerprint()).toEqual(cold);
 
-    const after = new Map(filesUnder(world.stateRoot).map((file) => [file, statSync(file).mtimeMs]));
-    expect(after).toEqual(before);
-  }, 120_000);
+    // A run that ends after the last read: the next reads see it and still write nothing.
+    expect((await runBot(world.input('manual-ok', { actor: 'ada' }))).kind).toBe('completed');
+    const stale = fingerprint();
+    expect(runCli(world, ['list', '--json']).status).toBe(0);
+    expect(runsOf('manual-ok')).toBe(2);
+    expect(fingerprint()).toEqual(stale);
+
+    // An index the status read built, then left behind by another run, is read but never brought up to date.
+    expect(runCli(world, ['status', '--json']).status).toBe(0);
+    expect((await runBot(world.input('manual-ok', { actor: 'ada' }))).kind).toBe('completed');
+    const behind = fingerprint();
+    expect(runCli(world, ['list', '--json']).status).toBe(0);
+    expect(runsOf('manual-ok')).toBe(3);
+    expect(fingerprint()).toEqual(behind);
+  }, 180_000);
 });
