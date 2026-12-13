@@ -7,8 +7,8 @@
 // first on PATH, so no test reaches a provider, spends money, reads a real
 // credential or opens a keychain.
 
-import { chmodSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { createServer } from 'node:http';
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createServer, request as httpRequest } from 'node:http';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 
@@ -19,6 +19,7 @@ import { dispatchHeadless, METERED_KEYS } from '../lib/dispatch.js';
 import {
   GATEWAY_BIND_REFUSED,
   GATEWAY_KEY_SECRETS,
+  callEstimateUsd,
   gatewayPaths,
   ledgerKeyFor,
   loadGatewayKeys,
@@ -69,6 +70,21 @@ const PRICED = 'gpt-6-sol';
 const CALL_USAGE = { input: 2_000, output: 500 };
 const CALL_USD = 0.009;
 
+/**
+ * A call that declares a 900-token answer on the priced model: its own estimate prices to just
+ * under a cent, so two of them cannot both hold room under a one-cent cap.
+ */
+const NEAR_CAP_BODY = { model: PRICED, input: 'hello', max_output_tokens: 900 };
+
+/** Wait for a condition the gateway reaches asynchronously, polling no longer than the deadline. */
+async function until(condition: () => boolean, deadlineMs = 10_000): Promise<void> {
+  const deadline = Date.now() + deadlineMs;
+  while (!condition()) {
+    if (Date.now() > deadline) throw new Error('timed out waiting for the gateway');
+    await new Promise((resolveWait) => setTimeout(resolveWait, 25));
+  }
+}
+
 interface SeenCall {
   method: string;
   url: string;
@@ -78,9 +94,13 @@ interface SeenCall {
 
 /**
  * A fake provider on loopback. It answers the OpenAI Responses route and the Anthropic Messages
- * route with the usage it is told, streamed when the call asks for a stream.
+ * route with the usage it is told, streamed when the call asks for a stream. Its first calls can
+ * be made to fail, and an answer can be held back, so a case can break a call mid-flight.
  */
-async function fakeUpstream(usage = CALL_USAGE): Promise<{ url: string; calls: SeenCall[]; close: () => Promise<void> }> {
+async function fakeUpstream(
+  usage = CALL_USAGE,
+  options: { failFirst?: number; delayMs?: number } = {},
+): Promise<{ url: string; calls: SeenCall[]; close: () => Promise<void> }> {
   const calls: SeenCall[] = [];
   const server: Server = createServer((req, res) => {
     const chunks: Buffer[] = [];
@@ -88,30 +108,40 @@ async function fakeUpstream(usage = CALL_USAGE): Promise<{ url: string; calls: S
     req.on('end', () => {
       const body = Buffer.concat(chunks).toString('utf8');
       calls.push({ method: req.method ?? '', url: req.url ?? '', headers: req.headers, body });
-      const parsed = JSON.parse(body || '{}') as { model?: string; stream?: boolean };
-      const model = parsed.model ?? PRICED;
-      if (req.url?.startsWith('/v1/messages')) {
-        const anthropicUsage = { input_tokens: usage.input, output_tokens: usage.output, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 };
+      const answer = (): void => {
+        if (res.destroyed) return;
+        if (calls.length <= (options.failFirst ?? 0)) {
+          res.writeHead(500, { 'content-type': 'application/json' });
+          res.end(JSON.stringify({ error: { type: 'server_error', message: 'the fake refused this call' } }));
+          return;
+        }
+        const parsed = JSON.parse(body || '{}') as { model?: string; stream?: boolean };
+        const model = parsed.model ?? PRICED;
+        if (req.url?.startsWith('/v1/messages')) {
+          const anthropicUsage = { input_tokens: usage.input, output_tokens: usage.output, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 };
+          if (parsed.stream === true) {
+            res.writeHead(200, { 'content-type': 'text/event-stream' });
+            res.write(`event: message_start\ndata: ${JSON.stringify({ type: 'message_start', message: { model, usage: { ...anthropicUsage, output_tokens: 1 } } })}\n\n`);
+            res.write(`event: content_block_delta\ndata: ${JSON.stringify({ type: 'content_block_delta', delta: { text: 'hi' } })}\n\n`);
+            res.end(`event: message_delta\ndata: ${JSON.stringify({ type: 'message_delta', usage: { output_tokens: usage.output } })}\n\n`);
+            return;
+          }
+          res.writeHead(200, { 'content-type': 'application/json' });
+          res.end(JSON.stringify({ model, content: [{ type: 'text', text: 'hi' }], usage: anthropicUsage }));
+          return;
+        }
+        const openaiUsage = { input_tokens: usage.input, input_tokens_details: { cached_tokens: 0 }, output_tokens: usage.output };
         if (parsed.stream === true) {
           res.writeHead(200, { 'content-type': 'text/event-stream' });
-          res.write(`event: message_start\ndata: ${JSON.stringify({ type: 'message_start', message: { model, usage: { ...anthropicUsage, output_tokens: 1 } } })}\n\n`);
-          res.write(`event: content_block_delta\ndata: ${JSON.stringify({ type: 'content_block_delta', delta: { text: 'hi' } })}\n\n`);
-          res.end(`event: message_delta\ndata: ${JSON.stringify({ type: 'message_delta', usage: { output_tokens: usage.output } })}\n\n`);
+          res.write(`event: response.output_text.delta\ndata: ${JSON.stringify({ type: 'response.output_text.delta', delta: 'hi' })}\n\n`);
+          res.end(`event: response.completed\ndata: ${JSON.stringify({ type: 'response.completed', response: { model, usage: openaiUsage } })}\n\n`);
           return;
         }
         res.writeHead(200, { 'content-type': 'application/json' });
-        res.end(JSON.stringify({ model, content: [{ type: 'text', text: 'hi' }], usage: anthropicUsage }));
-        return;
-      }
-      const openaiUsage = { input_tokens: usage.input, input_tokens_details: { cached_tokens: 0 }, output_tokens: usage.output };
-      if (parsed.stream === true) {
-        res.writeHead(200, { 'content-type': 'text/event-stream' });
-        res.write(`event: response.output_text.delta\ndata: ${JSON.stringify({ type: 'response.output_text.delta', delta: 'hi' })}\n\n`);
-        res.end(`event: response.completed\ndata: ${JSON.stringify({ type: 'response.completed', response: { model, usage: openaiUsage } })}\n\n`);
-        return;
-      }
-      res.writeHead(200, { 'content-type': 'application/json' });
-      res.end(JSON.stringify({ object: 'response', model, output_text: 'hi', usage: openaiUsage }));
+        res.end(JSON.stringify({ object: 'response', model, output_text: 'hi', usage: openaiUsage }));
+      };
+      if (options.delayMs === undefined) answer();
+      else setTimeout(answer, options.delayMs);
     });
   });
   await new Promise<void>((resolveListen) => server.listen(0, '127.0.0.1', () => resolveListen()));
@@ -129,9 +159,12 @@ function must<T>(result: { ok: true; value: T } | { ok: false; reason: string; d
 }
 
 /** A state root with a fake upstream and a running gateway in front of it. */
-async function world(options: { usage?: typeof CALL_USAGE; now?: () => Date; keys?: GatewayKeys; stateRoot?: string } = {}) {
+async function world(options: { usage?: typeof CALL_USAGE; now?: () => Date; keys?: GatewayKeys; stateRoot?: string; failFirst?: number; delayMs?: number } = {}) {
   const stateRoot = options.stateRoot ?? tempDir('bots-gateway-state-');
-  const upstream = await fakeUpstream(options.usage);
+  const upstream = await fakeUpstream(options.usage, {
+    ...(options.failFirst !== undefined ? { failFirst: options.failFirst } : {}),
+    ...(options.delayMs !== undefined ? { delayMs: options.delayMs } : {}),
+  });
   closers.push(upstream.close);
   const gateway = must(await startGateway({
     stateRoot,
@@ -202,6 +235,8 @@ describe('the credential gateway', () => {
     let clock = new Date('2026-12-13T10:00:00Z');
     const w = await world({ now: () => clock });
     const expired = token(w.paths, 'run-old', { expiresAt: '2026-12-13T10:05:00Z' });
+    // An expiry that does not parse is an expiry this process cannot vouch for, so the token is dead.
+    const unreadable = token(w.paths, 'run-bad', { expiresAt: 'never' });
     const otherRun = token(w.paths, 'run-b', { expiresAt: '2026-12-13T11:00:00Z' });
     const otherProvider = token(w.paths, 'run-a', { provider: 'anthropic', expiresAt: '2026-12-13T11:00:00Z' });
     clock = new Date('2026-12-13T10:06:00Z');
@@ -209,6 +244,7 @@ describe('the credential gateway', () => {
       ['run-a', null, 'token-unknown'],
       ['run-a', 'f'.repeat(64), 'token-unknown'],
       ['run-old', expired, 'token-expired'],
+      ['run-bad', unreadable, 'token-expired'],
       ['run-a', otherRun, 'token-scope'],
       ['run-a', otherProvider, 'token-scope'],
     ];
@@ -231,13 +267,80 @@ describe('the credential gateway', () => {
     expect(refused.text).toContain('cost-capped: cap-reached: spent $0.018 of $0.01');
     expect(w.upstream.calls).toHaveLength(2);
     const ledger = readLedger(w.paths, 'request-run-a');
-    expect(ledger).toMatchObject({ spentUsd: 0.018, capped: { runId: 'run-a' }, runs: { 'run-a': { calls: 2, spentUsd: 0.018, refused: 1 } } });
+    expect(ledger).toMatchObject({ spentUsd: 0.018, inflight: {}, capped: { runId: 'run-a' }, runs: { 'run-a': { calls: 2, spentUsd: 0.018, refused: 1 } } });
 
     // A restarted gateway reads the same ledger, so the spend survives it.
     await w.gateway.close();
     const again = must(await startGateway({ stateRoot: w.stateRoot, identity: IDENTITY, keys: KEYS, port: 0, upstreams: { openai: w.upstream.url } }));
     closers.push(again.close);
     expect((await call(again, 'run-a', capped)).status).toBe(402);
+    expect(w.upstream.calls).toHaveLength(2);
+  });
+
+  it('forwards one of six calls that arrive together when their own reserves fill the cap', async () => {
+    const w = await world();
+    const capped = token(w.paths, 'run-a', { maxCostUsd: 0.01 });
+    // This call's own estimate is what it holds: an answer budget of 900 tokens prices just under a cent.
+    const estimate = callEstimateUsd(Buffer.from(JSON.stringify(NEAR_CAP_BODY)), PRICED);
+    expect(estimate).not.toBeNull();
+    expect(estimate ?? 0).toBeGreaterThan(0.005);
+    expect(estimate ?? 0).toBeLessThan(0.01);
+    const answers = await Promise.all(Array.from({ length: 6 }, () => call(w.gateway, 'run-a', capped, NEAR_CAP_BODY)));
+    expect(answers.filter((answer) => answer.status === 200)).toHaveLength(1);
+    expect(answers.filter((answer) => answer.status === 402)).toHaveLength(5);
+    // One call reached the provider, so the fan-out cannot spend six times the declared cap.
+    expect(w.upstream.calls).toHaveLength(1);
+    const ledger = readLedger(w.paths, 'request-run-a');
+    expect(ledger).toMatchObject({ spentUsd: CALL_USD, inflight: {}, runs: { 'run-a': { calls: 1, refused: 5 } } });
+    // The refusal names the room the calls in flight hold, not a figure the request has spent.
+    const refused = answers.find((answer) => answer.status === 402);
+    expect(refused?.text).toContain('cost-capped: cap-in-flight');
+    expect(refused?.text).toContain('of $0.01');
+  });
+
+  it('releases the room a failed call held, so the next call of the run is forwarded', async () => {
+    const w = await world({ failFirst: 1 });
+    const capped = token(w.paths, 'run-a', { maxCostUsd: 0.01 });
+    expect((await call(w.gateway, 'run-a', capped, NEAR_CAP_BODY)).status).toBe(500);
+    // Nothing was spent, and a hold left behind would refuse the next call for room it no longer needs.
+    expect(readLedger(w.paths, 'request-run-a').inflight).toEqual({});
+    expect((await call(w.gateway, 'run-a', capped, NEAR_CAP_BODY)).status).toBe(200);
+    expect(w.upstream.calls).toHaveLength(2);
+    expect(readLedger(w.paths, 'request-run-a')).toMatchObject({ spentUsd: CALL_USD, inflight: {}, runs: { 'run-a': { calls: 2 } } });
+  });
+
+  it('stops counting a hold whose run is past its token expiry, so a dead call never blocks the request', async () => {
+    const w = await world();
+    mkdirSync(w.paths.spend, { recursive: true });
+    writeFileSync(join(w.paths.spend, 'request-run-a.json'), JSON.stringify({
+      key: 'request-run-a',
+      spentUsd: 0,
+      runs: {},
+      capped: null,
+      updatedAt: null,
+      inflight: { '0d1e2f3a4b5c6d7e': { runId: 'run-gone', usd: 0.5, expiresAt: new Date(Date.now() - 60_000).toISOString() } },
+    }));
+    const capped = token(w.paths, 'run-a', { maxCostUsd: 0.01 });
+    expect((await call(w.gateway, 'run-a', capped, NEAR_CAP_BODY)).status).toBe(200);
+    expect(readLedger(w.paths, 'request-run-a')).toMatchObject({ spentUsd: CALL_USD, inflight: {}, runs: { 'run-a': { calls: 1 } } });
+  });
+
+  it('releases the room a call held when its child gives up on the answer', async () => {
+    const w = await world({ delayMs: 400 });
+    const capped = token(w.paths, 'run-a', { maxCostUsd: 0.01 });
+    const body = JSON.stringify(NEAR_CAP_BODY);
+    const client = httpRequest(`${w.gateway.baseUrl}/r/run-a/openai/v1/responses`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'content-length': Buffer.byteLength(body), authorization: `Bearer ${capped}` },
+    }, (answer) => answer.resume());
+    client.on('error', () => undefined);
+    client.end(body);
+    await until(() => w.upstream.calls.length === 1);
+    client.destroy();
+    // A call nobody reads still cost something, so it settles as an unknown figure with its hold cleared.
+    await until(() => readLedger(w.paths, 'request-run-a').runs['run-a']?.unreported === 1);
+    expect(readLedger(w.paths, 'request-run-a')).toMatchObject({ inflight: {}, runs: { 'run-a': { unreported: 1, spentUsd: 0 } } });
+    expect((await call(w.gateway, 'run-a', capped, NEAR_CAP_BODY)).status).toBe(200);
     expect(w.upstream.calls).toHaveLength(2);
   });
 

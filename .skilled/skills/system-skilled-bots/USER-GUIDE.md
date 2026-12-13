@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.102.0
+version: 1.2.103.0
 ---
 
 # Skilled Bots User Guide
@@ -531,8 +531,12 @@ FAIL: budget.timeoutSeconds-out-of-bounds: bots/digest/BOT.md: budget.timeoutSec
 
 `maxCostUsd` is counted only by the credential gateway, so it needs `gateway: true` and `metered: true` beside it. Without them the checker refuses it `max-cost-needs-gateway`. The INSTALL-GUIDE section on the credential gateway sets the gateway up. The cap works like this:
 
-- The gateway adds each answered call's usage at the price table's rate. Once a request has spent its cap, its next call is refused and the run ends `cost-capped`. A call already in flight finishes, so a request can pass its cap by one call.
+- The gateway adds each answered call's usage at the price table's rate. Once a request has spent its cap, its next call is refused and the run ends `cost-capped`.
+- Calls that overlap cannot spend the cap twice. Before a call is forwarded it reserves what it may cost, priced from its prompt and the answer budget it declares, and the reserve is replaced by the real cost when its answer ends. A call that does not fit beside the calls already in flight is refused and the run ends `cost-capped` with the detail `cap-in-flight: 2 calls in flight reserve $0.018 of $0.01`. Six calls that each reserve about a cent under a one-cent cap therefore forward one, where a cap read only from the settled figure would forward all six.
+- A request can still pass its cap by one call: the call that was already in flight when the settled figure crossed the cap, and a call that costs more than it reserved. The overspend no longer grows with the executor's fan-out width, because the calls that would widen it are refused.
+- A reserve never outlives its run. It is released when the answer ends, when the call fails or when the child gives up on the answer, and it lapses at the run token's expiry, so a call that died with its gateway leaves the request free rather than blocked.
 - A capped run is final. The drain quarantines it at once and never retries it.
+- A capped request stays capped too, even after you raise `maxCostUsd`, because the ledger keeps the first reason it refused. To let the request run again, delete its ledger file, `<state root>/<identity folder>/gateway/spend/request-<request id>.json`, or `run-<run id>.json` for a run with no request. Deleting it forgets every figure that request spent and clears a cap and an `unpriced:<model>` refusal alike.
 - Every run of one request draws on one cap: its retries, its recovery and the resume after you answer its question. A request already at its cap is refused `cost-capped` before any child starts. A run with no request, `bots run` or a scheduled fire, has a cap of its own.
 - A cap needs a priced model. A capped bot whose pinned model is not in the price table, or that pins no model, is refused before the run starts. The run ends `cost-capped` with the detail `unpriced:<model>`, and the checker prints the same refusal: `FAIL: cost-capped: bots/digest/BOT.md: cost-capped (unpriced:claude-opus-5)`. The table prices OpenAI models only, so a capped Claude bot is refused until it lists Claude prices. Without a cap the same model runs, and its record names `unpriced:<model>`.
 

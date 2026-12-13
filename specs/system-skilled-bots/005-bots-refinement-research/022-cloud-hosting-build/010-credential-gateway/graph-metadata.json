@@ -208,7 +208,7 @@
     ],
     "causal_summary": "When an executor runs on an API key, that key sits in the child's environment, where any tool the agent runs can read and send it",
     "created_at": "2026-12-12T19:16:33Z",
-    "last_save_at": "2026-12-13T09:28:58.929Z",
+    "last_save_at": "2026-12-13T13:25:26.671Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -219,13 +219,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:5876b4ccc61e0271d72078778e052cbda8515bd709b14f7b2e4a4ffdefbfcdf4",
+    "source_fingerprint": "sha256:d7444add039212f568d21fbe3521dddb4dcb1bcc0bd30e957d1af614319cda1d",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "aec1362df90052cce5515579dd1ef222cee0f5cf7da0328c085ffe1554554ec0",
+      "spec.md": "fc2b12cd0bec6c72d6c59e496fc859583b417b6df12c323230ac1be1c8325b40",
       "plan.md": "a72207c562d32d2fcb23741d7e084283974392e2b819049001f13c1ad96b816f",
       "tasks.md": "26a3018c407e2ca2521f2b270c68db434e0731ac18089b917f8dd4c7976954dc",
-      "implementation-summary.md": "71416a4210146f2d19eea8823d16a550c424874e8c17e37dba62c32bb9d40e7e"
+      "implementation-summary.md": "553bb4b4727ad9df5d5d5a7db47e5dfba9a6747955e87a9f07a89f22986ef1c9"
     },
     "last_active_at": null
   }

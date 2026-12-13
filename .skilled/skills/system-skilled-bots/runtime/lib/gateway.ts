@@ -16,6 +16,12 @@
 // a resume and a recovery run of one request all draw on one cap. A routed
 // run with no gateway listening is refused: it never falls back to a key.
 //
+// A call takes a hold on the ledger before it is forwarded and settles that
+// hold with its real cost, so calls that arrive together cannot all read the
+// same figure and all pass: the second one sees the first one's hold. A hold
+// expires with its run's token, so a call that died with its gateway leaves
+// nothing that blocks the request for good.
+//
 // Nothing here writes a header, a body or a key to any file or log line. A
 // subscription login is never loaded, minted against or forwarded: only the
 // two API-key names below are read from the vault.
@@ -92,6 +98,14 @@ const MAX_REQUEST_BYTES = 64 * 1024 * 1024;
 /** The most of a JSON answer kept to read its usage from; a larger answer is forwarded whole and its usage reads as unreported. */
 const MAX_SCAN_BYTES = 16 * 1024 * 1024;
 
+/**
+ * What a call that declares no answer budget is assumed to produce, and how many bytes of a
+ * request body are assumed to be one input token. A hold is an estimate of what a call will
+ * cost, never a promise: it prices what the call itself says it will send and produce.
+ */
+const DEFAULT_OUTPUT_TOKENS = 4_096;
+const BYTES_PER_TOKEN = 4;
+
 /** Hop-by-hop headers and the ones the gateway sets itself, never copied between the two legs. */
 const DROPPED_HEADERS = new Set([
   'host',
@@ -163,9 +177,19 @@ export interface SpendLedger {
   key: string;
   spentUsd: number;
   runs: Record<string, RunSpend>;
+  /** The holds the calls in flight have on the cap, keyed by one random id per call. */
+  inflight: Record<string, InflightCall>;
   /** Set once a call or a run was refused at the cap; every later run of the request is refused too. */
   capped: { reason: string; runId: string; at: string } | null;
   updatedAt: string | null;
+}
+
+/** A hold one call has on its request's cap while its answer is outstanding. */
+export interface InflightCall {
+  runId: string;
+  usd: number;
+  /** When the hold lapses: its run's token expiry, so a call that died never blocks the request for good. */
+  expiresAt: string;
 }
 
 /** How a routed run reaches the gateway, read from its bot and its request. */
@@ -327,7 +351,7 @@ export function routedChildEnv(env: NodeJS.ProcessEnv, provider: GatewayProvider
 // ───────────────────────────────────────────────────────────────────
 
 function emptyLedger(key: string): SpendLedger {
-  return { key, spentUsd: 0, runs: {}, capped: null, updatedAt: null };
+  return { key, spentUsd: 0, runs: {}, inflight: {}, capped: null, updatedAt: null };
 }
 
 function emptySpend(): RunSpend {
@@ -359,7 +383,8 @@ export function readLedger(paths: GatewayPaths, key: string): SpendLedger {
   if (!isObject(raw) || typeof raw.spentUsd !== 'number' || !isObject(raw.runs)) {
     return { ...emptyLedger(key), capped: { reason: 'ledger-unreadable', runId: '-', at: new Date(0).toISOString() } };
   }
-  return raw as unknown as SpendLedger;
+  // A ledger written before holds existed has none, and a hold table that does not read holds nothing.
+  return { ...(raw as unknown as SpendLedger), inflight: isObject(raw.inflight) ? (raw.inflight as Record<string, InflightCall>) : {} };
 }
 
 function writeLedger(paths: GatewayPaths, ledger: SpendLedger, now: Date): void {
@@ -402,9 +427,95 @@ function refuseAtCap(paths: GatewayPaths, token: TokenRecord, reason: string, no
   writeLedger(paths, { ...ledger, capped, runs: { ...ledger.runs, [token.runId]: run } }, now);
 }
 
-/** Add one answered call to its run and request, in one read and one write, so two calls never lose a figure. */
-function recordCall(paths: GatewayPaths, token: TokenRecord, call: { usd: number | null; unpriced: string | null; unreported: boolean; upstreamError: boolean }, now: Date): void {
+/**
+ * The holds still in force. A hold whose record is broken or whose expiry has passed protects
+ * nothing, so it is dropped rather than counted: only a live call can still spend.
+ */
+function liveHolds(ledger: SpendLedger, now: Date): Record<string, InflightCall> {
+  const live: Record<string, InflightCall> = {};
+  for (const [id, value] of Object.entries(ledger.inflight)) {
+    if (!isObject(value)) continue;
+    const { usd, expiresAt } = value;
+    if (typeof usd !== 'number' || !Number.isFinite(usd) || usd < 0 || typeof expiresAt !== 'string') continue;
+    const at = Date.parse(expiresAt);
+    if (!Number.isFinite(at) || at <= now.getTime()) continue;
+    live[id] = { runId: typeof value.runId === 'string' ? value.runId : '-', usd, expiresAt };
+  }
+  return live;
+}
+
+function heldUsd(holds: Record<string, InflightCall>): number {
+  return roundUsd(Object.values(holds).reduce((sum, hold) => sum + hold.usd, 0));
+}
+
+/**
+ * What one call may cost, read from the call itself: its prompt as sent, priced at four bytes a
+ * token, plus the answer budget it declares, or a default when it declares none.
+ *
+ * @returns US dollars, or null when the model the call names has no price.
+ */
+export function callEstimateUsd(body: Buffer, model: string | null): number | null {
+  let output = DEFAULT_OUTPUT_TOKENS;
+  try {
+    const parsed = JSON.parse(body.toString('utf8')) as unknown;
+    const declared = isObject(parsed) ? [parsed.max_tokens, parsed.max_output_tokens].find((value) => typeof value === 'number' && Number.isFinite(value) && value >= 0) : undefined;
+    if (typeof declared === 'number') output = declared;
+  } catch {
+    // A body that is not JSON declares no answer budget, so the default bounds it.
+  }
+  return priceUsage(model, { input: Math.ceil(body.length / BYTES_PER_TOKEN), cachedInput: 0, output });
+}
+
+/** Why a call was refused for the room its siblings hold, in the words the run record repeats. */
+function inFlightDetail(held: number, holds: number, cap: number): string {
+  return `cap-in-flight: ${holds === 1 ? '1 call' : `${holds} calls`} in flight reserve $${roundUsd(held)} of $${cap}`;
+}
+
+/** One call's hold, or why it could not take one. */
+type Reserved = { ok: true; id: string; usd: number } | { ok: false; held: number; holds: number };
+
+/**
+ * Take one call's hold on its request's cap, in a single read, decide and write.
+ *
+ * Everything here is synchronous, so two calls that arrive together cannot both read the same
+ * figure and both pass: the second one already sees the first one's hold. A hold never exceeds
+ * the cap itself, so a call that could cost more than the whole cap still runs one at a time
+ * instead of being refused before its run has spent anything.
+ *
+ * @returns The hold's id, or the room the calls in flight had already taken.
+ */
+function reserveCall(paths: GatewayPaths, token: TokenRecord, cap: number, estimateUsd: number, now: Date): Reserved {
   const ledger = readLedger(paths, token.ledgerKey);
+  const holds = liveHolds(ledger, now);
+  const usd = roundUsd(Math.min(estimateUsd, cap));
+  const held = heldUsd(holds);
+  if (roundUsd(held + usd) > cap) {
+    // The pruned table is written back, which is what drops the hold of a call that died.
+    writeLedger(paths, { ...ledger, inflight: holds }, now);
+    return { ok: false, held, holds: Object.keys(holds).length };
+  }
+  const id = randomBytes(8).toString('hex');
+  writeLedger(paths, { ...ledger, inflight: { ...holds, [id]: { runId: token.runId, usd, expiresAt: token.expiresAt } } }, now);
+  return { ok: true, id, usd };
+}
+
+/** Drop every hold one run still has: its token is revoked at that point, so no later call of it can be authorised. */
+function releaseRunHolds(paths: GatewayPaths, ledgerKey: string, runId: string, now: Date): void {
+  const ledger = readLedger(paths, ledgerKey);
+  const held = liveHolds(ledger, now);
+  const kept: Record<string, InflightCall> = {};
+  for (const [id, hold] of Object.entries(held)) if (hold.runId !== runId) kept[id] = hold;
+  if (Object.keys(kept).length !== Object.keys(held).length) writeLedger(paths, { ...ledger, inflight: kept }, now);
+}
+
+/**
+ * Add one settled call to its run and request, and release the room it held, in one read and one
+ * write, so two calls never lose a figure.
+ */
+function recordCall(paths: GatewayPaths, token: TokenRecord, call: { usd: number | null; unpriced: string | null; unreported: boolean; upstreamError: boolean; reservation: string | null }, now: Date): void {
+  const ledger = readLedger(paths, token.ledgerKey);
+  const inflight = liveHolds(ledger, now);
+  if (call.reservation !== null) delete inflight[call.reservation];
   const run = { ...emptySpend(), ...(ledger.runs[token.runId] ?? {}) };
   run.calls += 1;
   if (call.usd !== null) run.spentUsd = roundUsd(run.spentUsd + call.usd);
@@ -412,7 +523,7 @@ function recordCall(paths: GatewayPaths, token: TokenRecord, call: { usd: number
   if (call.unreported) run.unreported += 1;
   if (call.upstreamError) run.upstreamErrors += 1;
   const spentUsd = call.usd === null ? ledger.spentUsd : roundUsd(ledger.spentUsd + call.usd);
-  writeLedger(paths, { ...ledger, spentUsd, runs: { ...ledger.runs, [token.runId]: run } }, now);
+  writeLedger(paths, { ...ledger, inflight, spentUsd, runs: { ...ledger.runs, [token.runId]: run } }, now);
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -446,7 +557,10 @@ function readToken(paths: GatewayPaths, token: string): TokenRecord | null {
   const raw = readJson(tokenFile(paths, token));
   if (!isObject(raw) || typeof raw.runId !== 'string' || typeof raw.ledgerKey !== 'string' || typeof raw.expiresAt !== 'string') return null;
   if (raw.provider !== 'anthropic' && raw.provider !== 'openai') return null;
-  return raw as unknown as TokenRecord;
+  // A cap the record does not spell out as a number or as none is not a cap this gateway can honour.
+  const cap = raw.maxCostUsd ?? null;
+  if (cap !== null && (typeof cap !== 'number' || !Number.isFinite(cap) || cap < 0)) return null;
+  return { ...(raw as unknown as TokenRecord), maxCostUsd: cap };
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -504,6 +618,9 @@ export async function prepareGatewayRun(input: { route: GatewayRoute; kind: stri
   const env = routedChildEnv(input.env, provider, probed.value, input.runId, token);
   const settle = (): GatewaySettlement => {
     revokeRunToken(paths, token);
+    // The run is over, so the room its calls held is not its to keep: a hold left by a call that
+    // died with its gateway would otherwise refuse the request's next run a cap it has not spent.
+    releaseRunHolds(paths, ledgerKey, input.runId, now());
     const ledger = readLedger(paths, ledgerKey);
     const spend = ledger.runs[input.runId];
     const capped = spend !== undefined && spend.refused > 0 ? ledger.capped?.reason ?? 'cap-reached' : null;
@@ -702,7 +819,9 @@ export async function startGateway(options: GatewayOptions): Promise<Result<Runn
       refuse(res, providerName, 401, 'token-unknown', 'token-unknown: this call carries no run token the gateway holds');
       return;
     }
-    if (Date.parse(token.expiresAt) <= now().getTime()) {
+    // An expiry this process cannot read is no expiry it can honour, so the token is refused rather than trusted.
+    const expiresAt = Date.parse(token.expiresAt);
+    if (!Number.isFinite(expiresAt) || expiresAt <= now().getTime()) {
       refuse(res, providerName, 401, 'token-expired', 'token-expired: the run this token was minted for is past its bound');
       return;
     }
@@ -721,6 +840,7 @@ export async function startGateway(options: GatewayOptions): Promise<Result<Runn
       return;
     }
     const model = requestModel(body);
+    let reservation: string | null = null;
     if (token.maxCostUsd !== null) {
       const ledger = readLedger(paths, token.ledgerKey);
       // The run's pinned model was priced at dispatch, but a call may name another, which is checked on its own.
@@ -732,8 +852,17 @@ export async function startGateway(options: GatewayOptions): Promise<Result<Runn
         refuse(res, providerName, 402, 'cost_capped', `${COST_CAPPED}: ${refusal}`);
         return;
       }
+      // The figure above is what the request has settled; the hold is what counts the calls still running.
+      const reserved = reserveCall(paths, token, token.maxCostUsd, callEstimateUsd(body, model) ?? token.maxCostUsd, now());
+      if (!reserved.ok) {
+        const detail = inFlightDetail(reserved.held, reserved.holds, token.maxCostUsd);
+        refuseAtCap(paths, token, detail, now());
+        refuse(res, providerName, 402, 'cost_capped', `${COST_CAPPED}: ${detail}`);
+        return;
+      }
+      reservation = reserved.id;
     }
-    forward({ req, res, body, provider: providerName, key, target: `${upstreams[providerName].replace(/\/$/, '')}${rest}${query}`, token, model, paths, now });
+    forward({ req, res, body, provider: providerName, key, target: `${upstreams[providerName].replace(/\/$/, '')}${rest}${query}`, token, model, paths, now, reservation });
   };
 
   const server: Server = createServer((req, res) => {
@@ -781,12 +910,26 @@ function forward(input: {
   model: string | null;
   paths: GatewayPaths;
   now: () => Date;
+  /** The hold this call took on its cap, released by whichever of its endings arrives first. */
+  reservation: string | null;
 }): void {
-  const { res, provider, token, paths, now } = input;
+  const { res, provider, token, paths, now, reservation } = input;
   const headers = forwardedHeaders(input.req.headers);
   if (provider === 'anthropic') headers['x-api-key'] = input.key;
   else headers.authorization = `Bearer ${input.key}`;
   headers['content-length'] = input.body.length;
+  let settled = false;
+  /**
+   * Record the call once, whichever ending comes first, and release the room it held.
+   *
+   * @returns False when the call was already recorded, so the caller writes nothing more.
+   */
+  const settle = (call: { usd: number | null; unpriced: string | null; unreported: boolean; upstreamError: boolean }): boolean => {
+    if (settled) return false;
+    settled = true;
+    recordCall(paths, token, { ...call, reservation }, now());
+    return true;
+  };
   const target = new URL(input.target);
   const send = target.protocol === 'https:' ? httpsRequest : httpRequest;
   const upstream = send(target, { method: input.req.method ?? 'POST', headers }, (answer) => {
@@ -800,30 +943,40 @@ function forward(input: {
     res.writeHead(status, back);
     answer.on('data', (chunk: Buffer) => {
       reader.push(chunk);
-      res.write(chunk);
+      // A child that went away mid-answer takes nothing more, and writing to its dead response would raise.
+      if (!res.destroyed) res.write(chunk);
     });
     answer.on('end', () => {
       // The spend is written before the answer closes, so the child's next call already meets the new total.
       const usage = status >= 200 && status < 300 ? reader.finish() : null;
       const name = usage?.model ?? input.model;
       const usd = usage === null ? null : priceUsage(name, usage.tokens);
-      recordCall(paths, token, {
+      settle({
         usd,
         unpriced: usage !== null && usd === null ? unpricedSource(name) : null,
         unreported: status >= 200 && status < 300 && usage === null,
         upstreamError: false,
-      }, now());
+      });
       res.end();
     });
-    answer.on('error', () => res.destroy());
+    answer.on('error', () => {
+      // An answer cut mid-stream may still be billed for what it produced, so its figure is not known.
+      settle({ usd: null, unpriced: null, unreported: true, upstreamError: false });
+      res.destroy();
+    });
   });
   upstream.on('error', (error: NodeJS.ErrnoException) => {
-    recordCall(paths, token, { usd: null, unpriced: null, unreported: false, upstreamError: true }, now());
+    if (!settle({ usd: null, unpriced: null, unreported: false, upstreamError: true })) return;
     if (res.headersSent) {
       res.destroy();
       return;
     }
     refuse(res, provider, 502, 'upstream_unreachable', `upstream-unreachable: ${error.code ?? error.name}`);
+  });
+  // A child that gives up on the answer stops a call nobody reads, and frees the room it held at once.
+  res.on('close', () => {
+    if (!settle({ usd: null, unpriced: null, unreported: true, upstreamError: false })) return;
+    upstream.destroy();
   });
   upstream.end(input.body);
 }

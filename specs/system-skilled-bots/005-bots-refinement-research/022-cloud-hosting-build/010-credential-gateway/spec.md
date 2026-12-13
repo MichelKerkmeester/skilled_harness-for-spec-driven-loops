@@ -223,7 +223,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | Risk ID | Description | Impact | Likelihood | Mitigation |
 |---------|-------------|--------|------------|------------|
 | R-001 | A key leaks through a log line | H | L | No request body or header is logged; a test greps written files for the fake key |
-| R-002 | The cap is passed by one call in flight | M | M | The cap applies from the next call; the declared cap is a ceiling the docs describe as approximate by one call |
+| R-002 | The cap is passed by one call in flight | M | M | A call reserves its own estimate on the ledger before it is forwarded, so overlapping calls are counted and a fan-out cannot all pass the same settled figure. The declared cap is still a ceiling passed by one call: the one in flight when the settled figure crossed it, or one that costs more than it reserved |
 | R-003 | The gateway dies mid-run | M | L | Kept-alive job; the run gets connection errors and ends failed, never falls back direct |
 
 ---
