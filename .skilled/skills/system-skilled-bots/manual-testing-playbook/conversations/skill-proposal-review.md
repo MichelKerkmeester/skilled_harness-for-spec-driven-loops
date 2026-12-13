@@ -1,7 +1,7 @@
 ---
 title: "BOT-032 -- A skill proposal writes a draft and a review item, and a stale target is refused"
 description: "This scenario proves that `bots skill propose <run-id>` writes a draft and a `proposal.json` with six keys, writes one `skill-proposal` item under the `skill-proposals` sentinel, refuses a run id with no record, and refuses `proposal-stale` when the target changed after the proposal was read."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-032 -- A skill proposal writes a draft and a review item, and a stale target is refused
@@ -79,12 +79,12 @@ items
 # 7. Turn 5: propose from a run id with no record.
 pbots skill propose no-such-run --name pb-notes; echo "exit=$?"
 # 8. Turn 6: create the target the proposal read as absent, then answer.
-mkdir -p "$W/skilled/.skilled/skills/pb-notes"
-printf -- '---\nname: pb-notes\ndescription: "Hand written after the proposal was read."\n---\n\n# pb-notes\n' > "$W/skilled/.skilled/skills/pb-notes/SKILL.md"
+mkdir -p "$W/skilled/.skilled/bot-skills/pb-notes"
+printf -- '---\nname: pb-notes\ndescription: "Hand written after the proposal was read."\n---\n\n# pb-notes\n' > "$W/skilled/.skilled/bot-skills/pb-notes/SKILL.md"
 pbots answer "$RUN_ID" confirm; echo "exit=$?"
 items
-# 9. Turn 7: confirm nothing was written into the skills tree.
-cat "$W/skilled/.skilled/skills/pb-notes/SKILL.md"
+# 9. Turn 7: confirm nothing was written into the bots-owned folder.
+cat "$W/skilled/.skilled/bot-skills/pb-notes/SKILL.md"
 # Last. Remove the throwaway world.
 rm -rf "$W" && unset -f pbots records items
 ```
@@ -100,7 +100,7 @@ rm -rf "$W" && unset -f pbots records items
 ### Turn 3 -- the draft and the six-key file exist
 
 - Expected: two files under `proposals/<run id>/`, one named `SKILL.md` and one named `proposal.json`.
-- Expected: `proposal.json` holds exactly the keys `schemaVersion`, `targetPath`, `revisionRead`, `runId`, `botId` and `createdAt`, with `schemaVersion` reading `1`, `targetPath` reading the checkout-relative form .skilled/skills/pb-notes/SKILL.md, `revisionRead` reading `null`, `runId` matching the run, `botId` reading `pb-ask` and `createdAt` an ISO 8601 UTC instant.
+- Expected: `proposal.json` holds exactly the keys `schemaVersion`, `targetPath`, `revisionRead`, `runId`, `botId` and `createdAt`, with `schemaVersion` reading `1`, `targetPath` reading the checkout-relative form .skilled/bot-skills/pb-notes/SKILL.md, `revisionRead` reading `null`, `runId` matching the run, `botId` reading `pb-ask` and `createdAt` an ISO 8601 UTC instant.
 - Expected: the draft's first lines carry a `name` and a `description` in frontmatter.
 
 ### Turn 4 -- one review item under the sentinel
@@ -143,7 +143,7 @@ The run line with its exit, the propose line with its exit, the file listing, th
 
 1. `bots: unknown verb: skill`: phase 009 has not landed. Read the verb table in `.skilled/bin/bots.cjs`.
 2. No `proposal.json`: the writer is missing. Read the propose branch in `skill-proposal.ts`.
-3. `revisionRead` reads a digest rather than `null`: the target existed when it should not. Check that the world's skilled tree holds no `.skilled/skills/pb-notes` before turn 6.
+3. `revisionRead` reads a digest rather than `null`: the target existed when it should not. Check that the world's skilled tree holds no `.skilled/bot-skills/pb-notes` before turn 6.
 4. The item's `botId` reads `pb-ask`: the sentinel is not applied. Read the `SKILL_PROPOSALS_BOT_ID` constant in `label.ts`, which `skill-proposal.ts` stamps on the item.
 5. The answer exits 0: the pin is checked after the write. Read the claim step in `specs/system-skilled-bots/003-openbot-parity-build/contracts/answer-seam.md` section 3.
 6. The hand edit is gone: the answer wrote the draft over the target. Read the settle step and confirm it writes only on a matching digest.

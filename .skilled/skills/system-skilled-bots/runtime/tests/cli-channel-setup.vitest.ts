@@ -12,14 +12,15 @@
 // on a loopback port, and answer every yes with a no.
 
 import { createHash } from 'node:crypto';
-import { chmodSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
-import { join, relative } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { readChannelConfig } from '../lib/channel.js';
+import { discordHealthFile, readDiscordHealth } from '../lib/channel-discord.js';
 import { rosterAdd } from '../lib/channel-link.js';
 import { channelSteps } from '../lib/channel-setup.js';
 import { setSecret } from '../lib/secrets.js';
@@ -571,6 +572,80 @@ describe('ntfy setup refuses a server anonymous callers can read', () => {
     expect(sent.stderr).toBe("bots: channel-send-only: ntfy takes no link, so bots channel send cannot reach it; a bot's delivery target does\n");
     expect(sent.stderr).not.toContain('bots channel link');
     expect(snapshot(world.root)).toEqual(before);
+  }, 120_000);
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 8. DISCORD: ONE BOT TOKEN, PROBED OVER REST
+// ───────────────────────────────────────────────────────────────────
+
+/** The bot token the Discord cases store, distinct so a leak into any printed line is found by a plain search. */
+const DISCORD_TOKEN = 'test-discord-clisetup-token-0123456789';
+
+/** A fetch that answers only Discord's own-user call, with the status a case names, and records every address it was asked for. */
+function discordUserFetch(status: number): { fetch: typeof globalThis.fetch; urls: string[] } {
+  const urls: string[] = [];
+  const fetch = (async (input: string | URL | Request) => {
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+    urls.push(url);
+    const body = status === 200 ? { id: '1090000000000000900', username: 'skilled' } : { message: '401: Unauthorized', code: 0 };
+    return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+  }) as typeof globalThis.fetch;
+  return { fetch, urls };
+}
+
+/** Store the Discord bot token, so a run goes straight on to the config and the probe. */
+function storeDiscord(world: TemporaryStateRoot): void {
+  const stored = setSecret({ stateRoot: world.stateRoot, identity: world.identity, name: 'discord', value: DISCORD_TOKEN, store: 'file', setBy: null, env: { PATH: '' } });
+  expect(stored.ok).toBe(true);
+}
+
+describe('discord setup stores one token and installs the listen:discord job', () => {
+  it('prints the discord plan with no tty and changes nothing', async () => {
+    const world = temporaryStateRoot();
+    const before = snapshot(world.root);
+
+    const run = await channelRun(world, ['channel', 'setup', 'discord']);
+
+    expect(run.code).toBe(4);
+    const printed = lines(run.stdout);
+    expect(printed).toContain('  bots secret set discord');
+    expect(printed).toContain('  bots schedule install listen:discord');
+    expect(printed).toContain('  bots channel link discord');
+    expect(run.fetch).not.toHaveBeenCalled();
+    expect(snapshot(world.root)).toEqual(before);
+  }, 120_000);
+
+  it('probes the token over REST alone, opening no Gateway, clears a closed-Gateway flag, and stops at the roster yes a no declines', async () => {
+    const world = temporaryStateRoot();
+    storeDiscord(world);
+    const wire = discordUserFetch(200);
+    // A listener that met a fatal Gateway close left this flag, and a passing setup probe is what clears it.
+    mkdirSync(dirname(discordHealthFile(world.stateRoot, world.identity)), { recursive: true });
+    writeFileSync(discordHealthFile(world.stateRoot, world.identity), `${JSON.stringify({ schemaVersion: 1, state: 'gateway-closed', code: 4014, flaggedAt: new Date().toISOString() })}\n`);
+
+    const run = await channelRun(world, ['channel', 'setup', 'discord'], { tty: true, readLine: () => 'no', fetch: wire.fetch });
+
+    expect(run.code).toBe(5);
+    expect(run.stderr).toContain('bots: setup-waiting: roster: setup-waiting');
+    expect(wire.urls).toEqual(['https://discord.com/api/v10/users/@me']);
+    expect(`${run.stdout}${run.stderr}`).not.toContain(DISCORD_TOKEN);
+    const config = readChannelConfig(world.stateRoot, world.identity);
+    expect(config.ok && config.value.channels.discord).toEqual({ secret: 'discord', enabled: true });
+    expect(readDiscordHealth(world.stateRoot, world.identity)).toBeNull();
+  }, 120_000);
+
+  it('names the secret to replace when discord rejects the token', async () => {
+    const world = temporaryStateRoot();
+    storeDiscord(world);
+    const wire = discordUserFetch(401);
+
+    const run = await channelRun(world, ['channel', 'setup', 'discord'], { tty: true, readLine: () => 'no', fetch: wire.fetch });
+
+    expect(run.code).toBe(1);
+    expect(run.stdout).toContain('bots: discord rejected the bot token in secret discord: set a new one with bots secret set discord');
+    expect(run.stderr).toContain('bots: setup-step-failed: probe');
+    expect(`${run.stdout}${run.stderr}`).not.toContain(DISCORD_TOKEN);
   }, 120_000);
 });
 

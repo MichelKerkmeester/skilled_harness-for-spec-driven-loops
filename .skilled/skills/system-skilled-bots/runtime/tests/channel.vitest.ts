@@ -102,7 +102,7 @@ describe('bots channel', () => {
 
     for (const name of CHANNEL_NAMES) {
       expect(CAPABILITY_MATRIX[name].sendText).toBe(true);
-      expect(CAPABILITY_MATRIX[name].edit).toBe(name === 'slack' || name === 'telegram' || name === 'teams');
+      expect(CAPABILITY_MATRIX[name].edit).toBe(name === 'slack' || name === 'telegram' || name === 'discord' || name === 'teams');
       expect(CAPABILITY_MATRIX[name].react).toBe(false);
       expect(CAPABILITY_MATRIX[name].file).toBe(false);
     }
@@ -343,7 +343,7 @@ describe('per-chat send interval', () => {
     expect(CHANNEL_DESCRIPTORS.telegram).toMatchObject({ minIntervalMs: 1000, groupMinIntervalMs: 3000 });
     expect(CHANNEL_DESCRIPTORS.slack).toMatchObject({ minIntervalMs: 1000, groupMinIntervalMs: 1000 });
     expect(CHANNEL_DESCRIPTORS.teams).toMatchObject({ minIntervalMs: 500, groupMinIntervalMs: 500 });
-    for (const name of ['terminal', 'signal', 'whatsapp', 'ntfy'] as const) {
+    for (const name of ['terminal', 'signal', 'whatsapp', 'ntfy', 'discord'] as const) {
       expect(CHANNEL_DESCRIPTORS[name]).toMatchObject({ minIntervalMs: 0, groupMinIntervalMs: 0 });
     }
   });
@@ -416,7 +416,7 @@ describe('the channel names come from one list', () => {
     // The one list in the channel module is the only one allowed.
     const files = [...readdirSync(LIB).filter((file) => file.endsWith('.ts')).map((file) => join(LIB, file)), CLI];
     const lists = files.flatMap((file) => channelLists(readFileSync(file, 'utf8')).map((list) => `${file.slice(file.lastIndexOf('/') + 1)}: ${list}`));
-    expect(lists).toEqual(["channel.ts: ['terminal', 'telegram', 'slack', 'signal', 'whatsapp', 'ntfy', 'teams']"]);
+    expect(lists).toEqual(["channel.ts: ['terminal', 'telegram', 'slack', 'signal', 'whatsapp', 'ntfy', 'discord', 'teams']"]);
   });
 
   it('the drift check sees a list written over several lines and a union type', () => {
@@ -438,6 +438,7 @@ describe('the channel trust tier', () => {
       signal: 'a',
       whatsapp: 'b',
       ntfy: 'd',
+      discord: 'a',
       teams: 'b',
     });
   });

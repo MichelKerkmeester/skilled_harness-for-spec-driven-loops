@@ -135,5 +135,5 @@ The worktree was fast-forwarded to `8a897d1341d`, and the 19 targeted files and 
 
 - **Degradation ladder.** A typed number already answers a Teams card prompt, because Teams declares numbered replies. The ladder only needs to keep that row.
 - **Shared lists.** `channel.ts` (name list, capability row, descriptor), `channel-setup.ts` (imports, `createProbe`, `channelSteps`, `removalLines`), `bots.cjs` (`LISTEN_TRANSPORTS`, usage line), `delivery.ts` (`CHANNEL_ACKNOWLEDGES`), `installer.ts` (`RESERVED_INTAKE_PORTS`), `plist-render.ts` (port constants), `channel-support.ts` and `channel-conformance.vitest.ts` (matrix rows, counts 35/22/13), `channel.vitest.ts` (list string, tier map, edit row), `cli-setup.vitest.ts` and `first-run-setup.vitest.ts` (channel count), `event-intake.vitest.ts` (reserved ports), the section numbers of `messaging-channels.md`, the step counts in `INSTALL-GUIDE.md` and `assets/channels/README.md`. Siblings 007 Discord, 013 Matrix, 015 web push and 017 SMS touch the same rows.
-- **Install guide counts.** The guide now says fifteen steps. The runtime also has an `executor-login` step the guide's table never listed.
+- **Install guide counts.** After the merge with Discord the guide says sixteen steps. The runtime also has an `executor-login` step the guide's table never listed.
 <!-- /ANCHOR:limitations -->

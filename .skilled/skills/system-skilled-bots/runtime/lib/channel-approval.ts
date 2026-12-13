@@ -8,13 +8,24 @@
 // prompt may be gone by the time the answer arrives. This module is the only
 // writer of the file, and every read-modify-write holds
 // channels/approvals.lock, so two answer paths can never interleave.
+//
+// A prompt is held by the chat it reached first. A bot that opts into
+// escalation adds one more chat at a time, in the order its targets name,
+// each only after the prompt went unanswered for the bot's escalation time,
+// so the holders grow without a broadcast. Who may approve is never decided
+// here: the roster check and the per-item lock inside the answer call are the
+// gate, so a holder only decides which buttons are live and who is told how
+// the prompt was answered.
 
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { enqueueChannel, listQueueEntries, promptEditKey, promptForm } from './channel-queue.js';
-import { BUTTON_LABEL_MAX, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, CHANNEL_NAMES, REPLIES, answeredPromptLine, channelLockFile, channelVerbCheck, drawnButtonLabels, narrowTier, promptOpenElsewhereReply, verbRefusedReply, withStateLock } from './channel.js';
+import { readLinks } from './channel-link.js';
+import { chatTarget, enqueueChannel, listQueueEntries, noticeKey, promptEditKey, promptForm, queueEntryFile, readQueueEntry } from './channel-queue.js';
+import { BUTTON_COUNT_MAX, BUTTON_LABEL_MAX, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, CHANNEL_NAMES, REPLIES, TIER_VERBS, answeredPromptLine, channelLockFile, channelVerbCheck, drawnButtonLabels, narrowTier, promptOpenElsewhereReply, verbRefusedReply, withStateLock } from './channel.js';
 import { readNeedsYouItem } from './needs-you.js';
+import { readRunRecord, writeRunRecord } from './run-record.js';
 import { channelFolder, ensureChannelState, isSafeSegment, writeStateFile } from './state-root.js';
 
 import type { QueueEntry } from './channel-queue.js';
@@ -31,16 +42,74 @@ export const APPROVALS_SCHEMA_VERSION = 1;
 /** The prefix every action id carries, so a press is told apart from a typed line. */
 export const ACTION_ID_PREFIX = 'approval-v1';
 
+/** The evidence a run record row carries while its chat target waits for escalation to reach it. */
+export const ESCALATION_WAITING = 'escalation-waiting';
+
+/** The evidence a waiting row carries once its queued prompt was ended because the item was answered first. */
+export const ESCALATION_CANCELLED = 'escalation-cancelled: item-answered';
+
 /** The two choices a prompt offers when its item names none. */
 export const YES_NO_CHOICES: readonly string[] = Object.freeze(['YES', 'NO']);
 
-/** One prompt a chat is holding, keyed in the index by the item it asks about. */
+/** One chat that holds a prompt, and the instant the prompt was written for it. */
+export interface PromptHolder {
+  channel: ChannelName;
+  conversation: string;
+  sentAt: string;
+}
+
+/**
+ * One prompt the chats are holding, keyed in the index by the item it asks about.
+ *
+ * channel, conversation and sentAt repeat the first holder, so a reader that
+ * knows only one chat per prompt still reads the chat that holds it first.
+ */
 export interface ApprovalPrompt {
   channel: ChannelName;
   conversation: string;
   choices: string[];
   expiresAt: string;
   sentAt: string;
+  /** Every chat that holds the prompt, in the order each was reached. Never empty. */
+  holders: PromptHolder[];
+}
+
+/** One chat escalation may still reach, with the text its message carries. */
+export interface EscalationTarget {
+  channel: ChannelName;
+  conversation: string;
+  /** The platform thread inside the chat the target names, or null. */
+  chatThreadId: string | null;
+  /** The message as delivery built and checked it, so a later send carries exactly what was checked. */
+  text: string;
+  /** Whether the channel only notifies, so the target is sent a notice and never holds the prompt. */
+  notifyOnly: boolean;
+}
+
+/** A chat named by its channel and conversation. */
+export interface PromptChat {
+  channel: ChannelName;
+  conversation: string;
+}
+
+/** The targets one prompt has not reached yet, and when the next one is due. */
+export interface PromptEscalation {
+  /** The run that parked the item, whose notice key each escalated send takes. */
+  runId: string;
+  /** How long a prompt goes unanswered before the next target is reached. */
+  afterMs: number;
+  /** The item's own expiry, after which nothing escalates. */
+  expiresAt: string;
+  /** Whether the clock runs from a real step: the first chat's send, or a step taken on the deadline. */
+  started: boolean;
+  /** When the next target is due. Before the start it is the deadline, delivery plus afterMs, so a first chat that is never sent cannot hold the rest back. */
+  nextAt: string;
+  /** Whether the chats were told how the item was answered, so they are told once however long the entry stays. */
+  told: boolean;
+  /** The targets still to reach, in the order the bot names them. */
+  waiting: EscalationTarget[];
+  /** The chats escalation sent the prompt to, which join the holders when their send goes out. */
+  reached: PromptChat[];
 }
 
 /** How often one actor answered a prompt it may not answer. */
@@ -49,11 +118,12 @@ export interface NotApproverCount {
   lastAt: string;
 }
 
-/** The approvals.json file: every prompt a chat holds and every refusal count. */
+/** The approvals.json file: every prompt a chat holds, every escalation still running and every refusal count. */
 export interface ApprovalIndex {
   schemaVersion: 1;
   prompts: Record<string, ApprovalPrompt>;
   notApprover: Record<string, NotApproverCount>;
+  escalations: Record<string, PromptEscalation>;
 }
 
 /** The index as one read sees it, with the entries that read expired beside it. */
@@ -91,6 +161,85 @@ function isChoiceList(value: unknown): value is string[] {
   return Array.isArray(value) && value.length > 0 && value.every((entry) => typeof entry === 'string');
 }
 
+/** Whether a value names a channel this build knows. */
+function isChannelName(value: unknown): value is ChannelName {
+  return typeof value === 'string' && (CHANNEL_NAMES as readonly string[]).includes(value);
+}
+
+/** Whether two chats are the same chat. */
+function sameChat(left: PromptChat, right: PromptChat): boolean {
+  return left.channel === right.channel && left.conversation === right.conversation;
+}
+
+/** Whether a prompt names a chat among its holders. */
+export function isHolder(prompt: Pick<ApprovalPrompt, 'holders'>, chat: PromptChat): boolean {
+  return prompt.holders.some((holder) => sameChat(holder, chat));
+}
+
+/** Make the first-holder fields repeat the first holder again after the list changed. */
+function mirrorFirstHolder(prompt: ApprovalPrompt): void {
+  const first = prompt.holders[0];
+  prompt.channel = first.channel;
+  prompt.conversation = first.conversation;
+  prompt.sentAt = first.sentAt;
+}
+
+/** Read one holder, or null when it is damaged. */
+function readHolder(value: unknown): PromptHolder | null {
+  if (!isPlainObject(value)) return null;
+  const fields = value as { channel?: unknown; conversation?: unknown; sentAt?: unknown };
+  if (!isChannelName(fields.channel) || !nonEmptyString(fields.conversation) || typeof fields.sentAt !== 'string') return null;
+  return { channel: fields.channel, conversation: fields.conversation, sentAt: fields.sentAt };
+}
+
+/** Read one escalation target, or null when it is damaged. */
+function readEscalationTarget(value: unknown): EscalationTarget | null {
+  if (!isPlainObject(value)) return null;
+  const fields = value as { channel?: unknown; conversation?: unknown; chatThreadId?: unknown; text?: unknown; notifyOnly?: unknown };
+  if (!isChannelName(fields.channel) || !nonEmptyString(fields.conversation) || !nonEmptyString(fields.text)) return null;
+  if (fields.chatThreadId !== null && fields.chatThreadId !== undefined && !nonEmptyString(fields.chatThreadId)) return null;
+  if (typeof fields.notifyOnly !== 'boolean') return null;
+  return { channel: fields.channel, conversation: fields.conversation, chatThreadId: fields.chatThreadId ?? null, text: fields.text, notifyOnly: fields.notifyOnly };
+}
+
+/**
+ * Read one escalation, or null when it is damaged.
+ *
+ * A damaged escalation is dropped whole, so the prompt stays with the chats
+ * that hold it and never reaches a target the file no longer names clearly.
+ */
+function readEscalation(value: unknown): PromptEscalation | null {
+  if (!isPlainObject(value)) return null;
+  const fields = value as { runId?: unknown; afterMs?: unknown; expiresAt?: unknown; started?: unknown; nextAt?: unknown; told?: unknown; waiting?: unknown; reached?: unknown };
+  if (!nonEmptyString(fields.runId) || !isSafeSegment(fields.runId)) return null;
+  if (typeof fields.afterMs !== 'number' || !Number.isInteger(fields.afterMs) || fields.afterMs <= 0) return null;
+  if (typeof fields.expiresAt !== 'string' || typeof fields.nextAt !== 'string') return null;
+  if (!Array.isArray(fields.waiting) || !Array.isArray(fields.reached)) return null;
+  const waiting: EscalationTarget[] = [];
+  for (const raw of fields.waiting) {
+    const target = readEscalationTarget(raw);
+    if (target === null) return null;
+    waiting.push(target);
+  }
+  const reached: PromptChat[] = [];
+  for (const raw of fields.reached) {
+    if (!isPlainObject(raw)) return null;
+    const chat = raw as { channel?: unknown; conversation?: unknown };
+    if (!isChannelName(chat.channel) || !nonEmptyString(chat.conversation)) return null;
+    reached.push({ channel: chat.channel, conversation: chat.conversation });
+  }
+  return {
+    runId: fields.runId,
+    afterMs: fields.afterMs,
+    expiresAt: fields.expiresAt,
+    started: fields.started === true,
+    nextAt: fields.nextAt,
+    told: fields.told === true,
+    waiting,
+    reached,
+  };
+}
+
 /**
  * Read the approvals.json file of one identity.
  *
@@ -100,9 +249,13 @@ function isChoiceList(value: unknown): value is string[] {
  * still holding. A single damaged entry is dropped instead, so one bad entry
  * never costs the rest.
  *
+ * An entry written before prompts had several holders names one chat and no
+ * holder list, and reads as that one chat. The file keeps that shape until a
+ * write changes it, because a read never writes on its own.
+ *
  * @param stateRoot - The resolved user-level state root.
  * @param identity - An `owner/name` identity.
- * @returns Every prompt and refusal count, or a named refusal.
+ * @returns Every prompt, escalation and refusal count, or a named refusal.
  */
 function readApprovalsFile(stateRoot: string, identity: string): ChannelResult<ApprovalIndex> {
   let text: string;
@@ -110,7 +263,7 @@ function readApprovalsFile(stateRoot: string, identity: string): ChannelResult<A
     text = readFileSync(approvalsFile(stateRoot, identity), 'utf8');
   } catch (error: unknown) {
     if ((error as NodeJS.ErrnoException | null)?.code === 'ENOENT') {
-      return { ok: true, value: { schemaVersion: APPROVALS_SCHEMA_VERSION, prompts: {}, notApprover: {} } };
+      return { ok: true, value: { schemaVersion: APPROVALS_SCHEMA_VERSION, prompts: {}, notApprover: {}, escalations: {} } };
     }
     return { ok: false, reason: 'channel-approvals-invalid', detail: 'unreadable' };
   }
@@ -125,7 +278,7 @@ function readApprovalsFile(stateRoot: string, identity: string): ChannelResult<A
     return { ok: false, reason: 'channel-approvals-invalid', detail: 'not an object' };
   }
 
-  const file = parsed as { schemaVersion?: unknown; prompts?: unknown; notApprover?: unknown };
+  const file = parsed as { schemaVersion?: unknown; prompts?: unknown; notApprover?: unknown; escalations?: unknown };
   if (file.schemaVersion !== undefined && file.schemaVersion !== 1) {
     const shown = typeof file.schemaVersion === 'number' ? String(file.schemaVersion) : 'not a number';
     return { ok: false, reason: 'channel-approvals-invalid', detail: `schemaVersion ${shown}` };
@@ -135,6 +288,9 @@ function readApprovalsFile(stateRoot: string, identity: string): ChannelResult<A
   }
   if (file.notApprover !== undefined && !isPlainObject(file.notApprover)) {
     return { ok: false, reason: 'channel-approvals-invalid', detail: 'notApprover not an object' };
+  }
+  if (file.escalations !== undefined && !isPlainObject(file.escalations)) {
+    return { ok: false, reason: 'channel-approvals-invalid', detail: 'escalations not an object' };
   }
 
   const prompts: Record<string, ApprovalPrompt> = {};
@@ -146,18 +302,35 @@ function readApprovalsFile(stateRoot: string, identity: string): ChannelResult<A
       choices?: unknown;
       expiresAt?: unknown;
       sentAt?: unknown;
+      holders?: unknown;
     };
-    if (typeof fields.channel !== 'string' || !(CHANNEL_NAMES as readonly string[]).includes(fields.channel)) continue;
+    if (!isChannelName(fields.channel)) continue;
     if (!nonEmptyString(fields.conversation)) continue;
     if (!isChoiceList(fields.choices)) continue;
     if (typeof fields.expiresAt !== 'string' || typeof fields.sentAt !== 'string') continue;
-    prompts[itemId] = {
-      channel: fields.channel as ChannelName,
-      conversation: fields.conversation,
+    const first: PromptHolder = { channel: fields.channel, conversation: fields.conversation, sentAt: fields.sentAt };
+    // A damaged holder is dropped and a repeated chat is read once, so one bad holder never costs the chats beside it.
+    const holders: PromptHolder[] = [];
+    for (const raw of Array.isArray(fields.holders) ? fields.holders : []) {
+      const holder = readHolder(raw);
+      if (holder !== null && !holders.some((kept) => sameChat(kept, holder))) holders.push(holder);
+    }
+    const prompt: ApprovalPrompt = {
+      channel: first.channel,
+      conversation: first.conversation,
       choices: fields.choices,
       expiresAt: fields.expiresAt,
-      sentAt: fields.sentAt,
+      sentAt: first.sentAt,
+      holders: holders.length > 0 ? holders : [first],
     };
+    mirrorFirstHolder(prompt);
+    prompts[itemId] = prompt;
+  }
+
+  const escalations: Record<string, PromptEscalation> = {};
+  for (const [itemId, entry] of Object.entries((file.escalations ?? {}) as Record<string, unknown>)) {
+    const escalation = readEscalation(entry);
+    if (escalation !== null) escalations[itemId] = escalation;
   }
 
   const notApprover: Record<string, NotApproverCount> = {};
@@ -169,7 +342,13 @@ function readApprovalsFile(stateRoot: string, identity: string): ChannelResult<A
     notApprover[actor] = { failures: fields.failures, lastAt: fields.lastAt };
   }
 
-  return { ok: true, value: { schemaVersion: APPROVALS_SCHEMA_VERSION, prompts, notApprover } };
+  return { ok: true, value: { schemaVersion: APPROVALS_SCHEMA_VERSION, prompts, notApprover, escalations } };
+}
+
+/** The index as the file holds it. An index with no escalation writes no escalations key, so a bot that never escalates keeps the file it always had. */
+function fileShape(index: ApprovalIndex): Omit<ApprovalIndex, 'escalations'> & { escalations?: Record<string, PromptEscalation> } {
+  const { escalations, ...rest } = index;
+  return Object.keys(escalations).length > 0 ? index : rest;
 }
 
 /**
@@ -208,10 +387,19 @@ function withIndex<T>(
         delete index.prompts[itemId];
       }
     }
+    // An escalation ends with its item, so an expired prompt never reaches another chat.
+    let ended = false;
+    for (const [itemId, escalation] of Object.entries(index.escalations)) {
+      const at = Date.parse(escalation.expiresAt);
+      if (Number.isNaN(at) || at <= now.getTime()) {
+        delete index.escalations[itemId];
+        ended = true;
+      }
+    }
 
     const outcome = fn({ index, expired });
-    if (Object.keys(expired).length > 0 || outcome.changed) {
-      writeStateFile(approvalsFile(stateRoot, identity), index);
+    if (Object.keys(expired).length > 0 || ended || outcome.changed) {
+      writeStateFile(approvalsFile(stateRoot, identity), fileShape(index));
     }
     return { ok: true, value: outcome.value };
   });
@@ -295,12 +483,49 @@ export function choicesFor(item: Pick<NeedsYouItem, 'options'>): string[] {
 }
 
 /**
+ * Whether a chat on a channel may hold a prompt.
+ *
+ * A holder's buttons are live, so only a chat that can send an answer back and
+ * whose channel's tier grants the answer verb may hold one. A channel that only
+ * notifies is never a holder, and a tier that grants the verb only after a link
+ * admits only a linked chat.
+ *
+ * @param channel - The channel the chat is on.
+ * @param linked - Whether the chat holds a link record.
+ * @param tier - A tier to narrow the channel's declared tier to. It can only make the channel weaker.
+ */
+export function mayHoldPrompt(channel: ChannelName, linked: boolean, tier?: ChannelTier): boolean {
+  if (CAPABILITY_MATRIX[channel].receiveText !== true) return false;
+  return channelVerbCheck({ tier: narrowTier(CHANNEL_DESCRIPTORS[channel].tier, tier) }, 'answer', linked) === 'allowed';
+}
+
+/** Whether one chat may hold a prompt, reading the links only when the channel's tier asks for one. */
+export function chatMayHoldPrompt(stateRoot: string, identity: string, chat: PromptChat): boolean {
+  if (TIER_VERBS[CHANNEL_DESCRIPTORS[chat.channel].tier].answer !== 'after-link') return mayHoldPrompt(chat.channel, false);
+  const links = readLinks(stateRoot, identity);
+  // A links file that cannot be read proves no link, so the chat is not admitted.
+  const linked = links.ok && Object.values(links.value.links).some((record) => record.channel === chat.channel && record.chatId === chat.conversation);
+  return mayHoldPrompt(chat.channel, linked);
+}
+
+/**
  * Write the index entry of one prompt.
  *
  * The drain calls this before the queue entry goes sending, so a prompt a chat
  * may already hold is on disk before the send can happen. Writing it again for
- * the same chat replaces it, so a drain that stopped after this step writes the
- * same entry on its next pass.
+ * the same chat replaces that chat's holder, so a drain that stopped after this
+ * step writes the same entry on its next pass.
+ *
+ * The first chat a prompt reached holds it, and an escalation's clock starts
+ * when that first chat is written. Another chat joins the holders only when
+ * escalation sent the prompt there, so without escalation a second target's
+ * send never takes or shares the buttons the first chat holds. A chat that may
+ * not hold a prompt is never written, and the write still returns the item's
+ * choices so its send goes out as it would have.
+ *
+ * A chat escalation reached whose item was answered before its prompt went out
+ * is refused `item-answered`, so the drain does not send it: the chat is told
+ * how the item was answered instead.
  *
  * @param input - The identity, the item, the chat and the instant the prompt was sent.
  * @returns The entry the index holds after this write, or a named refusal.
@@ -317,51 +542,332 @@ export function writePromptEntry(input: {
   if (!item.ok) return { ok: false, reason: item.reason, detail: item.detail };
 
   const now = input.now ?? new Date();
+  const chat: PromptChat = { channel: input.channel, conversation: input.conversation };
+  const holder: PromptHolder = { ...chat, sentAt: now.toISOString() };
   const prompt: ApprovalPrompt = {
-    channel: input.channel,
-    conversation: input.conversation,
+    ...chat,
     choices: choicesFor(item.value),
     expiresAt: item.value.expiresAt,
-    sentAt: now.toISOString(),
+    sentAt: holder.sentAt,
+    holders: [holder],
   };
+  const admitted = chatMayHoldPrompt(input.stateRoot, input.identity, chat);
 
-  return withIndex(input.stateRoot, input.identity, now, ({ index }) => {
-    // The first chat a prompt reached keeps the index, so a second target's send never takes the buttons the first one holds.
+  const written = withIndex<ApprovalPrompt | null>(input.stateRoot, input.identity, now, ({ index }) => {
     const held = index.prompts[input.itemId];
-    if (held !== undefined && (held.channel !== prompt.channel || held.conversation !== prompt.conversation)) {
-      return { value: held, changed: false };
+    if (!admitted) return { value: held ?? prompt, changed: false };
+    const escalation = index.escalations[input.itemId];
+    const reached = escalation !== undefined && escalation.reached.some((chatReached) => sameChat(chatReached, chat));
+    if (reached && (held === undefined || !isHolder(held, chat))) {
+      // The item is read again under the lock, so an answer recorded before this write is always seen here or by the answer's own fan-out.
+      const fresh = readNeedsYouItem(input.stateRoot, input.identity, input.itemId);
+      if (escalation.told || !fresh.ok || fresh.value.answer !== null) return { value: null, changed: false };
     }
-    index.prompts[input.itemId] = prompt;
-    return { value: prompt, changed: true };
+    if (held === undefined) {
+      index.prompts[input.itemId] = prompt;
+      if (escalation !== undefined && !escalation.started) {
+        escalation.started = true;
+        escalation.nextAt = new Date(now.getTime() + escalation.afterMs).toISOString();
+      }
+      return { value: prompt, changed: true };
+    }
+    const at = held.holders.findIndex((kept) => sameChat(kept, chat));
+    if (at >= 0) {
+      held.holders[at] = holder;
+      held.choices = prompt.choices;
+      held.expiresAt = prompt.expiresAt;
+      mirrorFirstHolder(held);
+      return { value: held, changed: true };
+    }
+    if (reached) {
+      held.holders.push(holder);
+      return { value: held, changed: true };
+    }
+    return { value: held, changed: false };
   });
+  if (!written.ok) return written;
+  if (written.value === null) return { ok: false, reason: 'item-answered', detail: `${input.itemId} was answered before its prompt reached ${input.channel}` };
+  return { ok: true, value: written.value };
 }
 
 /**
- * Remove the index entry of one item.
+ * Remove one item's entry, or one chat's hold on it.
+ *
+ * With a chat named, only that chat stops holding the prompt, so one target's
+ * failed send never takes the buttons another chat already has. The entry goes
+ * once no chat holds it, and an escalation still waiting is then due at once,
+ * because no chat is left to wait on. With no chat named the whole entry goes
+ * and its escalation reaches no one else, because the item is settled. The
+ * escalation itself stays until the item expires, so a chat it already reached
+ * is still refused the prompt it was queued.
  *
  * @param stateRoot - The resolved user-level state root.
  * @param identity - An `owner/name` identity.
  * @param itemId - The needs-you item whose entry goes.
- * @param chat - The chat the entry must name, or undefined to remove whatever the item holds.
+ * @param chat - The chat whose hold goes, or undefined to remove the whole entry.
  * @param now - The instant an entry is judged expired at.
- * @returns True when an entry was removed, false when the item held none or held another chat's.
+ * @returns True when a hold was removed, false when the item held none or not that chat.
  */
 export function removePromptEntry(
   stateRoot: string,
   identity: string,
   itemId: string,
-  chat?: { channel: ChannelName; conversation: string },
+  chat?: PromptChat,
   now: Date = new Date(),
 ): ChannelResult<boolean> {
   return withIndex(stateRoot, identity, now, ({ index }) => {
     const held = index.prompts[itemId];
+    if (chat === undefined) {
+      const escalation = index.escalations[itemId];
+      const stopped = escalation !== undefined && escalation.waiting.length > 0;
+      if (stopped) escalation.waiting = [];
+      if (held === undefined) return { value: false, changed: stopped };
+      delete index.prompts[itemId];
+      return { value: true, changed: true };
+    }
     if (held === undefined) return { value: false, changed: false };
-    // A failed send removes only the entry its own chat holds, so a second target's failure never takes the buttons the first chat already has.
-    if (chat !== undefined && (held.channel !== chat.channel || held.conversation !== chat.conversation)) {
-      return { value: false, changed: false };
+    const at = held.holders.findIndex((kept) => sameChat(kept, chat));
+    if (at < 0) return { value: false, changed: false };
+    held.holders.splice(at, 1);
+    if (held.holders.length > 0) {
+      mirrorFirstHolder(held);
+      return { value: true, changed: true };
     }
     delete index.prompts[itemId];
+    const escalation = index.escalations[itemId];
+    if (escalation !== undefined && escalation.waiting.length > 0) escalation.nextAt = now.toISOString();
     return { value: true, changed: true };
+  });
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 5. ESCALATION
+// ───────────────────────────────────────────────────────────────────
+
+/**
+ * Record the targets one prompt reaches only if it goes unanswered.
+ *
+ * Delivery calls this for a bot that opts into escalation, after it queued the
+ * prompt to the first chat that may hold it. The first target is due afterMs
+ * after that chat is sent the prompt, or afterMs after delivery when it never
+ * is, so a first chat that is never attempted holds no one back. A second call
+ * for the same item keeps the escalation already recorded, so a delivery pass
+ * run twice never restarts the clock. The first chat is recorded as reached, so
+ * it still joins the holders when its prompt goes out after a later target.
+ *
+ * @returns Whether this call recorded the escalation, or a named refusal.
+ */
+export function writeEscalation(input: {
+  stateRoot: string;
+  identity: string;
+  itemId: string;
+  runId: string;
+  afterMs: number;
+  targets: readonly EscalationTarget[];
+  /** The chat delivery sent the prompt to first, or null when none can hold it. */
+  first?: PromptChat | null;
+  now?: Date;
+}): ChannelResult<boolean> {
+  if (!Number.isInteger(input.afterMs) || input.afterMs <= 0) return { ok: false, reason: 'escalation-invalid', detail: 'afterMs' };
+  if (!isSafeSegment(input.runId)) return { ok: false, reason: 'escalation-invalid', detail: 'runId' };
+  if (input.targets.length === 0) return { ok: true, value: false };
+  const item = readNeedsYouItem(input.stateRoot, input.identity, input.itemId);
+  if (!item.ok) return { ok: false, reason: item.reason, detail: item.detail };
+  const now = input.now ?? new Date();
+  return withIndex(input.stateRoot, input.identity, now, ({ index }) => {
+    if (index.escalations[input.itemId] !== undefined) return { value: false, changed: false };
+    // A drain that already sent the first chat its prompt started the clock then.
+    const first = index.prompts[input.itemId]?.holders[0];
+    const startedAt = first === undefined ? null : Date.parse(first.sentAt);
+    const started = startedAt !== null && Number.isFinite(startedAt);
+    index.escalations[input.itemId] = {
+      runId: input.runId,
+      afterMs: input.afterMs,
+      expiresAt: item.value.expiresAt,
+      started,
+      nextAt: new Date((started ? (startedAt as number) : now.getTime()) + input.afterMs).toISOString(),
+      told: false,
+      waiting: input.targets.map((target) => ({ ...target })),
+      reached: input.first === undefined || input.first === null ? [] : [{ channel: input.first.channel, conversation: input.first.conversation }],
+    };
+    return { value: true, changed: true };
+  });
+}
+
+/** What sending one escalation target came to. */
+type EscalationStep = 'sent' | 'skipped' | { refused: string };
+
+/**
+ * Queue the message of one escalation target.
+ *
+ * A notify-only target is sent its notice and never holds the prompt. A chat
+ * that may not hold a prompt is skipped, so the next target is tried in the
+ * same step. The send takes the run's notice key for its channel, so a channel
+ * already told about this run in another chat is skipped rather than told twice.
+ */
+function sendEscalationTarget(stateRoot: string, identity: string, itemId: string, escalation: PromptEscalation, target: EscalationTarget, now: Date): EscalationStep {
+  const chat: PromptChat = { channel: target.channel, conversation: target.conversation };
+  if (!target.notifyOnly && !chatMayHoldPrompt(stateRoot, identity, chat)) return 'skipped';
+  const queued = enqueueChannel({
+    stateRoot,
+    identity,
+    key: noticeKey(escalation.runId, target.channel),
+    channel: target.channel,
+    conversationId: target.conversation,
+    text: target.text,
+    itemId: target.notifyOnly ? null : itemId,
+    runId: escalation.runId,
+    chatThreadId: target.chatThreadId,
+    now,
+  });
+  if (!queued.ok) return { refused: queued.detail === undefined ? queued.reason : `${queued.reason} (${queued.detail})` };
+  if (queued.value.entry.conversationId !== target.conversation) return 'skipped';
+  if (!target.notifyOnly && !escalation.reached.some((reached) => sameChat(reached, chat))) escalation.reached.push(chat);
+  return 'sent';
+}
+
+/**
+ * Reach the next target of every escalation that is due.
+ *
+ * The listener's drain calls this before each pass, so a target reached here
+ * is sent in that pass through the normal queue, with its chat's pacing and
+ * order. One target is reached per escalation per call, and the next is due
+ * afterMs later, so a prompt never reaches two new chats at once. Before the
+ * first chat is sent the prompt, the delivery-time deadline decides, and a step
+ * taken on it starts the clock so a late first send does not reset it. An answered item reaches
+ * no one else, and an item that is gone or unreadable ends its escalation. A
+ * queue write that is refused leaves the target waiting for the next call.
+ *
+ * @returns How many targets this call sent to, or the index read refusal.
+ */
+export function escalatePrompts(input: { stateRoot: string; identity: string; now?: Date }): ChannelResult<number> {
+  const now = input.now ?? new Date();
+  return withIndex(input.stateRoot, input.identity, now, ({ index }) => {
+    let sent = 0;
+    let changed = false;
+    for (const itemId of Object.keys(index.escalations).sort()) {
+      const escalation = index.escalations[itemId];
+      const item = readNeedsYouItem(input.stateRoot, input.identity, itemId);
+      if (!item.ok) {
+        delete index.escalations[itemId];
+        changed = true;
+        continue;
+      }
+      // An answered item keeps its escalation until it expires, so the chats it reached are told once and refused the prompt they were queued.
+      if (item.value.answer !== null || escalation.told) continue;
+      const due = Date.parse(escalation.nextAt);
+      if (escalation.waiting.length === 0 || (Number.isFinite(due) && due > now.getTime())) continue;
+      let stepped = false;
+      while (escalation.waiting.length > 0) {
+        const step = sendEscalationTarget(input.stateRoot, input.identity, itemId, escalation, escalation.waiting[0], now);
+        if (typeof step === 'object') break;
+        escalation.waiting.shift();
+        changed = true;
+        if (step === 'sent') {
+          sent += 1;
+          stepped = true;
+          break;
+        }
+      }
+      // An escalation with nothing left to reach stays until its item expires, because a chat it reached joins the holders only when its own send goes out.
+      if (stepped) {
+        escalation.started = true;
+        escalation.nextAt = new Date(now.getTime() + escalation.afterMs).toISOString();
+      }
+    }
+    return { value: sent, changed };
+  });
+}
+
+/** The error a queued escalated prompt ends with when its item was answered first. */
+const ANSWERED_FIRST: Readonly<{ kind: string; message: string; unsupported: boolean; retryable: boolean; sentBeforeError: boolean }> = Object.freeze({
+  kind: 'item-answered',
+  message: 'the item was answered before this prompt went out',
+  unsupported: false,
+  retryable: false,
+  sentBeforeError: false,
+});
+
+/**
+ * End the queued prompt escalation sent one chat, when its item was answered
+ * first. Only an entry still queued is ended: one already sending passed the
+ * holder write while the item was open, so its chat holds the prompt and is
+ * told like any holder. The run record row that waited for this send says it
+ * was cancelled, because no send will ever record an outcome on it.
+ */
+function cancelEscalatedPrompt(stateRoot: string, identity: string, itemId: string, runId: string, chat: PromptChat, now: Date): void {
+  const key = noticeKey(runId, chat.channel);
+  const read = readQueueEntry(stateRoot, identity, key);
+  if (!read.ok) return;
+  const entry = read.value;
+  if (entry.state !== 'queued' || entry.itemId !== itemId || entry.conversationId !== chat.conversation) return;
+  entry.state = 'failed';
+  entry.nextAttemptAt = null;
+  entry.error = { ...ANSWERED_FIRST };
+  entry.updatedAt = now.toISOString();
+  writeStateFile(queueEntryFile(stateRoot, identity, key), entry);
+  markRowCancelled(stateRoot, identity, runId, chatTarget(chat.channel, chat.conversation, entry.chatThreadId ?? null), chat.channel, key);
+}
+
+/**
+ * Set the cancelled evidence on the run record row of one cancelled target. A later target's row
+ * waits with `escalation-waiting`, and the first chat's row reads `queued` with its notice key, so
+ * both are matched and both end `not-attempted`. The queue entry stays the authority, so a record
+ * that cannot be read or written is left as it is.
+ */
+function markRowCancelled(stateRoot: string, identity: string, runId: string, target: string, channel: ChannelName, key: string): void {
+  const read = readRunRecord(stateRoot, identity, runId);
+  if (!read.ok) return;
+  const record = read.value.record;
+  let touched = false;
+  for (const row of record.delivery) {
+    if (row.channel !== channel || row.target !== target) continue;
+    const waiting = row.evidence === ESCALATION_WAITING;
+    const queuedFirst = row.state === 'queued' && row.evidence === key;
+    if (!waiting && !queuedFirst) continue;
+    row.state = 'not-attempted';
+    row.evidence = ESCALATION_CANCELLED;
+    touched = true;
+  }
+  if (touched) writeRunRecord(stateRoot, record);
+}
+
+/**
+ * Take the chats to tell how one answered item was answered, once.
+ *
+ * Under the index lock this reads every holder and every chat escalation
+ * reached that does not hold the prompt yet, marks the escalation told and
+ * stops it, and ends the queued prompt of each such chat. With removeEntry it
+ * also removes the item's entry in the same step, so whichever answer removes
+ * the entry is the one that tells the others, whatever order two answers
+ * settle in. A prompt with no escalation has no one else to tell.
+ *
+ * @returns The chats to tell, or the index refusal.
+ */
+export function takeAnswerRecipients(input: { stateRoot: string; identity: string; itemId: string; removeEntry: boolean; now?: Date }): ChannelResult<PromptChat[]> {
+  const now = input.now ?? new Date();
+  return withIndex(input.stateRoot, input.identity, now, ({ index }) => {
+    const held = index.prompts[input.itemId];
+    const escalation = index.escalations[input.itemId];
+    const recipients: PromptChat[] = [];
+    let changed = false;
+    if (escalation !== undefined && !escalation.told) {
+      const holders = held?.holders ?? [];
+      for (const holder of holders) recipients.push({ channel: holder.channel, conversation: holder.conversation });
+      for (const chat of escalation.reached) {
+        if (holders.some((holder) => sameChat(holder, chat))) continue;
+        recipients.push({ ...chat });
+        cancelEscalatedPrompt(input.stateRoot, input.identity, input.itemId, escalation.runId, chat, now);
+      }
+      escalation.told = true;
+      escalation.waiting = [];
+      changed = true;
+    }
+    if (input.removeEntry && held !== undefined) {
+      delete index.prompts[input.itemId];
+      changed = true;
+    }
+    return { value: recipients, changed };
   });
 }
 
@@ -394,7 +900,7 @@ export function countNotApprover(
 }
 
 // ───────────────────────────────────────────────────────────────────
-// 5. PROMPT REWRITES
+// 6. PROMPT REWRITES
 // ───────────────────────────────────────────────────────────────────
 
 /**
@@ -438,12 +944,94 @@ export function queuePromptEdit(input: { stateRoot: string; identity: string; it
   return { ok: true, value: created };
 }
 
+/** The key of the answered note one chat is sent about one item, so a chat is told once. */
+function answeredNoteKey(channel: ChannelName, conversation: string, itemId: string): string {
+  const digest = createHash('sha256').update(`${channel}\n${conversation}\n${itemId}`).digest('hex');
+  return `answered-${digest.slice(0, 32)}`;
+}
+
+/**
+ * The note a holder is sent when another surface answered its prompt and the
+ * prompt cannot be rewritten in place. It names where the answer came from, so
+ * the chat knows its buttons are spent and why.
+ */
+export function answeredViaNote(f: { itemId: string; answer: string; actor: string | null; surface: string | null }): string {
+  const where = f.surface === 'terminal' || f.surface === 'channel:terminal'
+    ? 'the terminal'
+    : f.surface !== null && f.surface.startsWith('channel:')
+      ? f.surface.slice('channel:'.length)
+      : 'another surface';
+  return `Prompt ${f.itemId} was answered via ${where}: ${answeredPromptLine({ answer: f.answer, actor: f.actor, surface: null })}`;
+}
+
+/**
+ * Tell the chats of one answered prompt how it was answered.
+ *
+ * The recipients come from takeAnswerRecipients: the holders and the chats
+ * escalation reached, of a bot that opted into escalation. A prompt without
+ * escalation is told by its own rewrite, as it always was. The chat the answer
+ * came from, and any chat on the channel it names, is told by its own reply. A
+ * holder whose delivered prompt the edit pass rewrites already reads the answer
+ * in place, so it gets no second message. Every other recipient gets one
+ * follow-up note, threaded under the run's message where the chat keeps
+ * threads. Each note is a queue entry, so the whole fan-out is queued at once
+ * and sent in one drain pass under each chat's own pacing. The key names the
+ * chat and the item, so a second call queues nothing.
+ *
+ * @param input - The item, the chats to tell and the chat the answer came from, or null for the host.
+ * @returns How many notes this call created, or a named refusal.
+ */
+export function queueAnsweredNotes(input: {
+  stateRoot: string;
+  identity: string;
+  itemId: string;
+  recipients: readonly PromptChat[];
+  answeredIn: PromptChat | null;
+  now?: Date;
+  list?: () => readonly QueueEntry[];
+}): ChannelResult<number> {
+  if (input.recipients.length === 0) return { ok: true, value: 0 };
+  const item = readNeedsYouItem(input.stateRoot, input.identity, input.itemId);
+  if (!item.ok) return { ok: false, reason: item.reason, detail: item.detail };
+  const answer = item.value.answer;
+  if (answer === null) return { ok: true, value: 0 };
+  const text = answeredViaNote({ itemId: input.itemId, answer: answer.text, actor: answer.by ?? null, surface: answer.surface ?? null });
+  const answeringChannel = answer.surface !== undefined && answer.surface !== null && answer.surface.startsWith('channel:') ? answer.surface.slice('channel:'.length) : null;
+
+  const entries = input.list === undefined ? listQueueEntries(input.stateRoot, input.identity) : input.list();
+  let created = 0;
+  for (const holder of input.recipients) {
+    if (input.answeredIn !== null && sameChat(holder, input.answeredIn)) continue;
+    if (holder.channel === answeringChannel) continue;
+    const prompt = entries.find((entry) =>
+      entry.itemId === input.itemId && entry.editMessageId === null && entry.channel === holder.channel && entry.conversationId === holder.conversation);
+    const rewritten = prompt !== undefined && prompt.state === 'delivered' && prompt.platformMessageIds.length > 0 && CAPABILITY_MATRIX[holder.channel].edit === true;
+    if (rewritten) continue;
+    const queued = enqueueChannel({
+      stateRoot: input.stateRoot,
+      identity: input.identity,
+      key: answeredNoteKey(holder.channel, holder.conversation, input.itemId),
+      channel: holder.channel,
+      conversationId: holder.conversation,
+      text,
+      // The note carries no item and no run, so the drain never treats it as a prompt and the run's record keeps the prompt's own outcome.
+      threadRunId: prompt?.runId ?? null,
+      chatThreadId: prompt?.chatThreadId ?? null,
+      now: input.now,
+    });
+    if (!queued.ok) return { ok: false, reason: queued.reason, detail: queued.detail };
+    if (queued.value.created) created += 1;
+  }
+  return { ok: true, value: created };
+}
+
 /**
  * Queue the rewrite of every prompt the index holds whose item is already answered.
  *
  * An answer given on the host leaves the prompt in the index, so the drain calls this before
  * each pass and the rewrite goes out in that pass. A prompt settled from its chat queued its own
- * rewrite. An item that cannot be read is skipped, so one bad item never stops the rest.
+ * rewrite. An item that cannot be read is skipped, so one bad item never stops the rest. An
+ * answered item whose bot escalates also tells each of its chats the rewrite cannot reach, once.
  *
  * @returns How many edit entries this call created, or the index read refusal.
  */
@@ -460,15 +1048,23 @@ export function queueAnsweredPromptEdits(input: { stateRoot: string; identity: s
   };
   let created = 0;
   for (const itemId of Object.keys(prompts).sort()) {
-    // The index names only the first chat a prompt reached, so every chat is checked each pass and the edit key stops a second queue.
+    // A chat a target's send reached may hold no index entry, so every delivered chat is checked each pass and the edit key stops a second queue.
     const queued = queuePromptEdit({ stateRoot: input.stateRoot, identity: input.identity, itemId, now, list });
     if (queued.ok) created += queued.value;
+  }
+  // An escalation is told once and then marked, so a note is never sent again after retention clears the queue entry that keyed it.
+  for (const itemId of Object.keys(read.value.index.escalations).sort()) {
+    if (read.value.index.escalations[itemId].told) continue;
+    const item = readNeedsYouItem(input.stateRoot, input.identity, itemId);
+    if (!item.ok || item.value.answer === null) continue;
+    const taken = takeAnswerRecipients({ stateRoot: input.stateRoot, identity: input.identity, itemId, removeEntry: false, now });
+    if (taken.ok) queueAnsweredNotes({ stateRoot: input.stateRoot, identity: input.identity, itemId, recipients: taken.value, answeredIn: null, now, list });
   }
   return { ok: true, value: created };
 }
 
 // ───────────────────────────────────────────────────────────────────
-// 6. CHAT ANSWERS
+// 7. CHAT ANSWERS
 // ───────────────────────────────────────────────────────────────────
 
 /** The result of the caller's answer call, the shape answerItem returns. Declared here because this module may not import the answer module. */
@@ -525,10 +1121,24 @@ function replyOutcome(
   return { ok: true, value: { kind: 'reply', text, itemId, reason } };
 }
 
-/** Remove the index entry of one item, ignoring a failure or a throw. */
+/**
+ * Remove the index entry of one settled item and tell its other chats how it was answered, in that
+ * order and from one locked read, ignoring a failure or a throw because the answer is already
+ * recorded. Whichever answer removes the entry tells the others, so two answers settling in either
+ * order tell every chat once.
+ */
 function removeEntry(input: ChatAnswerInput, itemId: string, now: Date): void {
   try {
-    removePromptEntry(input.stateRoot, input.identity, itemId, undefined, now);
+    const taken = takeAnswerRecipients({ stateRoot: input.stateRoot, identity: input.identity, itemId, removeEntry: true, now });
+    if (!taken.ok || taken.value.length === 0) return;
+    queueAnsweredNotes({
+      stateRoot: input.stateRoot,
+      identity: input.identity,
+      itemId,
+      recipients: taken.value,
+      answeredIn: { channel: input.channel, conversation: input.conversation.id },
+      now,
+    });
   } catch {
     // The answer is already recorded, and a stale entry resolves to the duplicate row on the next press.
   }
@@ -561,6 +1171,8 @@ function queueEdit(input: ChatAnswerInput, itemId: string, now: Date): void {
  * duplicate row on the next press.
  *
  * A settled answer, or one given on another surface, also queues the rewrite of the prompt in place.
+ * Whichever answer removes the entry also tells the item's other chats how it was answered, in
+ * the same locked step, so a losing answer that removes it first tells them in the winner's place.
  *
  * @param input - The chat, the actor and the caller's answer call.
  * @param itemId - The item the press named.
@@ -623,12 +1235,14 @@ function answerRefusal(input: ChatAnswerInput, itemId: string | null): ChannelRe
 /**
  * Whether a typed reply may answer a prompt on this channel. A text-form prompt
  * always takes one, and a buttons channel draws buttons except for a prompt
- * whose drawn label is over the channel's cap. A channel that declares
- * numbered replies takes a typed number for a buttons prompt too, because its
- * prompt shows the numbers beside the buttons.
+ * with more choices than it draws, or one whose drawn label is over the
+ * channel's cap. A channel that declares numbered replies takes a typed number
+ * for a buttons prompt too, because its prompt shows the numbers beside the
+ * buttons.
  */
 function takesTypedReply(channel: ChannelName, choices: readonly string[]): boolean {
   if (CAPABILITY_MATRIX[channel].buttons !== true || CAPABILITY_MATRIX[channel].numberedReply === true) return true;
+  if (choices.length > (BUTTON_COUNT_MAX[channel] ?? Infinity)) return true;
   const cap = BUTTON_LABEL_MAX[channel] ?? Infinity;
   return drawnButtonLabels(choices).some((label) => [...label].length > cap);
 }
@@ -660,17 +1274,20 @@ export function answerFromChat(input: ChatAnswerInput): ChannelResult<ChatAnswer
     const read = readApprovalIndex(input.stateRoot, input.identity, now);
     if (!read.ok) return read;
 
-    // Only a prompt whose queue entry is delivered is a prompt the person received.
+    // Only a prompt whose queue entry is delivered is a prompt the person received, and each is ordered by when this chat got it.
+    const chat: PromptChat = { channel: input.channel, conversation: input.conversation.id };
+    const sentHere = (prompt: ApprovalPrompt): string => prompt.holders.find((holder) => sameChat(holder, chat))?.sentAt ?? prompt.sentAt;
     const candidates = Object.entries(read.value.index.prompts)
       .filter(
         ([itemId, prompt]) =>
-          prompt.channel === input.channel &&
-          prompt.conversation === input.conversation.id &&
+          isHolder(prompt, chat) &&
           input.delivered(itemId) &&
           takesTypedReply(input.channel, prompt.choices),
       )
       .sort(([leftId, left], [rightId, right]) => {
-        if (left.sentAt !== right.sentAt) return left.sentAt < right.sentAt ? -1 : 1;
+        const leftAt = sentHere(left);
+        const rightAt = sentHere(right);
+        if (leftAt !== rightAt) return leftAt < rightAt ? -1 : 1;
         return leftId < rightId ? -1 : leftId > rightId ? 1 : 0;
       });
 
@@ -723,13 +1340,14 @@ export function answerFromChat(input: ChatAnswerInput): ChannelResult<ChatAnswer
 
   const entry = read.value.index.prompts[itemId];
   const gone = read.value.expired[itemId];
+  const chat: PromptChat = { channel: input.channel, conversation: input.conversation.id };
 
-  if (gone !== undefined && gone.channel === input.channel && gone.conversation === input.conversation.id) {
+  if (gone !== undefined && isHolder(gone, chat)) {
     return replyOutcome(REPLIES.M15({ itemId, instant: shortInstant(gone.expiresAt) }), itemId, 'item-expired');
   }
 
-  if (entry !== undefined && (entry.channel !== input.channel || entry.conversation !== input.conversation.id)) {
-    // The index holds one chat per item, so another chat's press answers nothing and is told where the prompt is open.
+  if (entry !== undefined && !isHolder(entry, chat)) {
+    // Only a holder's press answers, so another chat's press answers nothing and is told where the prompt was first open.
     const text = promptOpenElsewhereReply({ channel: entry.channel, sameChannel: entry.channel === input.channel });
     return replyOutcome(text, itemId, 'item-open-elsewhere');
   }
@@ -758,7 +1376,7 @@ export function answerFromChat(input: ChatAnswerInput): ChannelResult<ChatAnswer
 }
 
 // ───────────────────────────────────────────────────────────────────
-// 7. REPLY GRAMMAR
+// 8. REPLY GRAMMAR
 // ───────────────────────────────────────────────────────────────────
 
 /** What one typed line means to the reply grammar. */
