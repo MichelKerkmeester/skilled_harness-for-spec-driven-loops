@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.103.0
+version: 1.2.104.0
 ---
 
 # Skilled Bots User Guide
@@ -628,6 +628,8 @@ A word that starts with `-` is read as an option, so a bare `--` ends the option
 `bots run <id>` runs one bot now. A `shared` bot runs in your checkout. A `worktree` bot runs in a worktree of its own. A hand-typed run also approves the bot's current `BOT.md` and `bots/config.json` for its unattended runs.
 
 Add `--as <name>` to record who started the run. The name lands in the run record's `actor`, and `bots activity` prints it as `actor <name>`. Without the flag the run records your OS user. A name is letters, digits, dot, dash and underscore, at most 64 characters, starting with a letter or digit. A name outside that grammar is refused `bots: --as takes a name`, and outside a tty a name that is not your OS user is refused `bots: --as needs a tty`.
+
+`bots run <id> --acceptance` runs one check an author can leave beside the bot. `bots/<id>/acceptance.json` states what one run should produce: an `expect` holding the `outcome` the run must end on, one of `completed`, `awaiting-decision` or `refused`, an optional `answerContains` list of the strings the answer must hold, and an optional `prompt` of at most 4,096 bytes that the run carries after its body. A bot with no stub is refused `REFUSED: acceptance-missing`, and a stub that does not read is refused `REFUSED: acceptance-invalid: <cause>`, both with exit 2 and no child started. A run can bill, so the check names the cost first, as one `COST:` line holding the bot's executor kind and one of the three bases a run bills as: `subscription`, `metered` or `unknown`. Without `--yes` it stops there with `REFUSED: acceptance-needs-yes` and exit 2, and nothing is dispatched. With `--yes` it runs the bot once and prints `ACCEPTANCE: PASS <id>` and exits 0, or `ACCEPTANCE: FAIL <id>: <cause>` naming what it expected and what it saw, and exits 1. Only this command runs a stub: a schedule, the drain, a chain, the terminal screen and the checker never do, and the create mode may write the file and never runs it. `--acceptance` takes no `--json` and no `--schedule-index`.
 
 A run ends with one of seven exit codes, and an eighth marks a crash:
 

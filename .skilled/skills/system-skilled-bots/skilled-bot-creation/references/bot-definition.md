@@ -7,7 +7,7 @@ trigger_phrases:
   - "bot template fields"
 importance_tier: normal
 contextType: reference
-version: 1.0.31.0
+version: 1.0.32.0
 ---
 
 # Bot Definition: Writing a BOT.md
@@ -39,6 +39,7 @@ A consumer repository holds only `bots/`:
 |------|-------|
 | `bots/<id>/BOT.md` | One bot: YAML frontmatter and the standing instructions in the body |
 | `bots/<id>/AGENTS.md` | Optional. Who the bot is and how it behaves: tone, rules and boundaries. Every run and chat reads it just before the body |
+| `bots/<id>/acceptance.json` | Optional. What one run of the bot should produce, read only by `bots run <id> --acceptance` |
 | `bots/<workflow-id>.workflow.yaml` | One workflow: what it is for, an optional event start and its steps, each naming a bot and the precheck that bot declares. Once an operator approves the file, the drain queues each next step |
 | `bots/config.json` | Repository-level settings, such as `identity` for a repository with no remote |
 
@@ -68,8 +69,9 @@ A `skills` entry may instead be a reference, `{ref: sk-git}` for a skill or `{re
 
 `bots/<id>/AGENTS.md` beside the `BOT.md` holds who the bot is and how it behaves, while the body stays the task. It is not a key. Every run and every chat reads it fresh, after the shared memory and the bot's own memory, after the skills and the decision line, and just before the body, under the line `--- Bot personality and standing rules: bots/<id>/AGENTS.md ---`. Only a regular file counts: a missing or blank file adds nothing, a link or a folder is refused `agents-md-unreadable`, and a file over 8,192 bytes is refused `agents-md-too-large`. Its text passes the same secret check as the body, refused `body-secret` naming the key. The approval covers it with `BOT.md`, so after you add or edit it run `bots enable <id>`, install the schedule again or run the bot by hand once, or every unattended run and chat refuses `definition-drifted` naming the file. The runtime never writes it, but a run with write access could edit it, which is why the approval covers it: a run that edits it is held until you approve the change. A resumed run keeps the prompt it parked with. Each bot also has its own memory file beside the shared one, both read on by default; `AGENTS.md` is for what you author, memory for what runs and `bots remember` add.
 
-The template is the field reference. This file does not restate a field rule, because the runtime owns every one of them.
+`bots/<id>/acceptance.json` beside the `BOT.md` states what one run of the bot should produce, and only `bots run <id> --acceptance` reads it. It holds `expect`, which is required: `outcome`, one of `completed`, `awaiting-decision` or `refused`, and an optional `answerContains` list of the strings the answer must hold. `prompt` is optional and at most 4,096 bytes, and a run it is given carries the bot body followed by that text, exactly as a queued request's prompt does. A stub that is not there is refused `acceptance-missing`, and a missing `expect`, an unknown key, an outcome outside the three and a prompt past the ceiling are each refused `acceptance-invalid` naming the cause; none of them starts a child. The check runs once, on request. `bots run <id> --acceptance` prints one `COST:` line naming the bot's executor kind and its billing basis, then stops with `REFUSED: acceptance-needs-yes` until `--yes` is added, so a run that could bill never starts by accident. With `--yes` it runs the bot once as a hand-typed run and prints `ACCEPTANCE: PASS <id>`, exiting 0, or `ACCEPTANCE: FAIL <id>: <cause>` naming what it expected and what it saw, exiting 1. No schedule, drained request, chain or checker run reaches a stub: the checker only reads the file and prints `acceptance` or `acceptance-invalid`, and the create mode may write the stub and never runs it.
 
+The template is the field reference. This file does not restate a field rule, because the runtime owns every one of them.
 ---
 
 ## 4. CHECK THE DEFINITION
@@ -80,7 +82,7 @@ The create mode does not run the checker, because it grants no Bash. Hand the ch
 node .skilled/skills/system-skilled-bots/scripts/bot-check.cjs <checkout-root>
 ```
 
-The checker only reads. It prints one `PASS|FAIL|WARN|INFO: <id>: <message>` line per finding and exits 0 when every hard invariant passes, 1 on any failure and 2 when the target is missing or the audit cannot finish. A folder whose name differs from the bot id fails as `folder-id-mismatch`, so keep `bots/<id>/` and the `id` field equal. Across the checkout it fails `duplicate-alias` and `alias-id-clash`, and for each `AGENTS.md` it prints `agents-md` with the file's size, or fails `agents-md-too-large`, `agents-md-unreadable` or `agents-md-secret`. Its secret scan is the token prefixes, because it reads no vault; the run adds every stored value. Two advisory findings, `workflow.quarantined-events` and `workflow.seen-folder-large`, print as `WARN`, and `--strict` turns them into `FAIL`. A failure names its invariant id, such as `definition.missing-trigger` or `isolation-undeclared`, so the field that id names is the one to fix before the next check. Workflow files print under `workflow`, `workflow-steps`, `workflow-chain` and `workflow.<reason>`, and `bots workflow check` runs the same checker read-only and prints only those lines, exiting 0 when none fails, 1 when one fails and 2 when the check cannot finish.
+The checker only reads. It prints one `PASS|FAIL|WARN|INFO: <id>: <message>` line per finding and exits 0 when every hard invariant passes, 1 on any failure and 2 when the target is missing or the audit cannot finish. A folder whose name differs from the bot id fails as `folder-id-mismatch`, so keep `bots/<id>/` and the `id` field equal. Across the checkout it fails `duplicate-alias` and `alias-id-clash`, and for each `AGENTS.md` it prints `agents-md` with the file's size, or fails `agents-md-too-large`, `agents-md-unreadable` or `agents-md-secret`. For each `acceptance.json` it prints `acceptance` or fails `acceptance-invalid: bots/<id>/acceptance.json: <cause>`, and it runs nothing. Its secret scan is the token prefixes, because it reads no vault; the run adds every stored value. Two advisory findings, `workflow.quarantined-events` and `workflow.seen-folder-large`, print as `WARN`, and `--strict` turns them into `FAIL`. A failure names its invariant id, such as `definition.missing-trigger` or `isolation-undeclared`, so the field that id names is the one to fix before the next check. Workflow files print under `workflow`, `workflow-steps`, `workflow-chain` and `workflow.<reason>`, and `bots workflow check` runs the same checker read-only and prints only those lines, exiting 0 when none fails, 1 when one fails and 2 when the check cannot finish.
 
 ---
 

@@ -35,15 +35,15 @@ The smoke reuses the stub harness: `botWorld` puts the codex stub first on `PATH
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] The build runs in this phase's own worktree, `*-r024-004`, branched off `worktrees/679-bots-claude-code-dark-match`
-- [ ] The baseline vitest count and typecheck exit are in `goal.md` section 4
-- [ ] The network-off probe result (T002) is in `goal.md` section 4
+- [x] The build runs in this phase's own worktree, `*-r024-004`, branched off `worktrees/679-bots-claude-code-dark-match`
+- [x] The baseline vitest count and typecheck exit are in `goal.md` section 4
+- [x] The network-off probe result (T002) is in `goal.md` section 4
 
 ### Definition of Done
-- [ ] Every row of `acceptance-criteria.md` is Met
-- [ ] `(cd $R && npx vitest run tests/recipe-smoke.vitest.ts tests/acceptance.vitest.ts tests/bot-check.vitest.ts tests/cli-golden-output.vitest.ts tests/recipe-gate.vitest.ts)` prints 0 failed
-- [ ] `npm --prefix $R run typecheck` exits 0
-- [ ] The full suite is left to the coordinator's merge gate
+- [x] Every row of `acceptance-criteria.md` is Met
+- [x] `(cd $R && npx vitest run tests/recipe-smoke.vitest.ts tests/acceptance.vitest.ts tests/bot-check.vitest.ts tests/cli-golden-output.vitest.ts tests/recipe-gate.vitest.ts)` prints 0 failed
+- [x] `npm --prefix $R run typecheck` exits 0
+- [x] The full suite is left to the coordinator's merge gate
 <!-- /ANCHOR:quality-gates -->
 
 ---

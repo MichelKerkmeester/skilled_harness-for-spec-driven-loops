@@ -207,10 +207,15 @@ const SIGNAL_CLOSE_MS = 2_000;
  * a parked one after its answer, or a fire of an installed schedule. A queued
  * run carries its request's join fields so the runner writes them in the
  * run's one record. A scheduled fire names its schedule, and its slot is
- * accounted before anything else can refuse it.
+ * accounted before anything else can refuse it. A manual run carries a prompt
+ * only when the operator asked for one, as an acceptance check does.
  */
 export type RunRequest =
-  | { kind: 'manual' }
+  | {
+      kind: 'manual';
+      /** The request text this run carries, or absent for a run of the body alone. */
+      prompt?: string;
+    }
   | {
       kind: 'queued';
       requestId: string;
@@ -2060,7 +2065,10 @@ async function runSeeded(
     if (resumeItem !== null) {
       texts.push(['question', resumeItem.question], ['answer', resumeItem.answer?.text ?? '']);
     }
-    const requestPrompt = request.kind === 'queued' && request.prompt.trim() !== '' ? request.prompt : null;
+    // One seam for every prompt a request brings, so a manual run's prompt joins the same
+    // secret scan and the same child prompt a queued request's does.
+    const carried = request.kind === 'queued' || request.kind === 'manual' ? request.prompt ?? '' : '';
+    const requestPrompt = carried.trim() !== '' ? carried : null;
     if (requestPrompt !== null) texts.push(['request prompt', requestPrompt]);
     for (const [label, text] of texts) {
       const match = findSecretLiteral(text, known);

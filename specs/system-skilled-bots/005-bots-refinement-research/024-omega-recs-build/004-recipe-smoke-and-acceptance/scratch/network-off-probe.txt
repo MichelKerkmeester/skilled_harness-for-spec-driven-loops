@@ -1,0 +1,25 @@
+control (no mode): loopback connected
+mode sandbox-exec: loopback refused EPERM | non-loopback refused EPERM
+mode unshare: loopback unavailable (ENOENT) | non-loopback unavailable (ENOENT)
+mode node-guard: loopback connected | non-loopback refused ERR_NETWORK_DENIED
+probe-port 57005
+{
+  "control": "connected",
+  "results": [
+    {
+      "mode": "sandbox-exec",
+      "loopback": "refused EPERM",
+      "remote": "refused EPERM"
+    },
+    {
+      "mode": "unshare",
+      "loopback": "unavailable (ENOENT)",
+      "remote": "unavailable (ENOENT)"
+    },
+    {
+      "mode": "node-guard",
+      "loopback": "connected",
+      "remote": "refused ERR_NETWORK_DENIED"
+    }
+  ]
+}
