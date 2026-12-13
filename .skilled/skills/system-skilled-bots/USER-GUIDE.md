@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.101.0
+version: 1.2.102.0
 ---
 
 # Skilled Bots User Guide
@@ -881,7 +881,7 @@ A run that never started a child keeps both fields null. No cost caps a run yet.
 
 A record that did not read is named on stderr rather than dropped: `bots: <file> did not read and was left out`. A history with no run prints `bots: no runs recorded` then `A run appears here once a bot has run.` `bots runs` is a read, so it stays open inside a bot run.
 
-`bots runs show <run-id>` prints what one run did, one fact per line, then its answer. A run whose queued request text tripped the injection scan prints one more line after the duration, such as `warning request text tripped override-instructions (high), role-hijack (medium); nothing was refused`, and `--json` carries the same list as `injectionWarnings`. The scan reads every queued request's text, from a chat, a webhook or `bots enqueue`, for an attempt to redirect the bot: overriding its instructions, asking for its prompt or secrets, a fake role tag, a piped download, a role change or hiding something from you. It refuses nothing, because the roster and the signature check decide who may send. The request file and the run record carry the same `injectionWarnings` list, so a warning stays on record. It finds runs of this checkout's repository only; `--all` looks in every repository under the state root. A bot run is refused it, `child-read-refused`, because it prints answers:
+`bots runs show <run-id>` prints what one run did, one fact per line, then its answer. A run whose bot declares a pull request step prints that step's line after the delivery lines, such as `pr-failed (branch pushed): <reason>`, and `--json` carries the step's evidence as `pullRequest` and those words as `pullRequestLine`. A run whose queued request text tripped the injection scan prints one more line after the duration, such as `warning request text tripped override-instructions (high), role-hijack (medium); nothing was refused`, and `--json` carries the same list as `injectionWarnings`. The scan reads every queued request's text, from a chat, a webhook or `bots enqueue`, for an attempt to redirect the bot: overriding its instructions, asking for its prompt or secrets, a fake role tag, a piped download, a role change or hiding something from you. It refuses nothing, because the roster and the signature check decide who may send. The request file and the run record carry the same `injectionWarnings` list, so a warning stays on record. It finds runs of this checkout's repository only; `--all` looks in every repository under the state root. A bot run is refused it, `child-read-refused`, because it prints answers:
 
 ```text
 run <run-id>
@@ -2834,7 +2834,7 @@ A refused or failed step never changes the run's own outcome, and the commits st
 | `pr-refused: deliver-needs-worktree` | The run had no tree of its own | Declare `isolation: worktree` |
 | `pr-skipped: stopping: the process is ending, so no token was minted` | The process was told to end by SIGTERM or SIGHUP before the step began, so nothing was minted or pushed | Push the branch by hand, or rerun the bot |
 | `pr-failed: push-failed: <git's reason>` | Git refused the push, such as a branch that moved on the remote | Merge or rebase the branch yourself, then push. Bots never forces it |
-| `pr-failed: pr-api-failed: HTTP <status>: <message>` | The branch is pushed but GitHub refused the pull request call | Open the pull request from the pushed branch, or fix the App's access |
+| `pr-failed (branch pushed): pr-api-failed: HTTP <status>: <message>` | The branch is pushed but GitHub refused the pull request call | Open the pull request from the pushed branch, or fix the App's access |
 | `pr-failed: github-unconfigured` | `bots/config.json` has no `github` block | Add the block from section 9.4 |
 | `pr-failed: github-app-key-missing` and the other mint causes | No token could be minted | See the mint causes in section 9.4 |
 | `pr-failed: pr-step-threw: <message>` | The step itself broke, such as a token file that could not be written | Read the message. The run's own outcome stands |
