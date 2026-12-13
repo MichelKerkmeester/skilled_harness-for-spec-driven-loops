@@ -11,7 +11,7 @@ trigger_phrases:
   - "web push channel"
 importance_tier: normal
 contextType: reference
-version: 1.0.18.0
+version: 1.0.19.0
 ---
 
 # Bot Runs: Messaging Channels
@@ -155,7 +155,7 @@ With the contract's sample, Slack reads `slack-app-token` and `slack-app-token-b
 
 **The length bound.** A derived name must stay within the 64 characters of the secret-name grammar. The longest suffix is `-phone-number-id`, 16 characters, so a `whatsapp` entry's `secret` is at most 48 characters. `bots channel link whatsapp --secret <name>` refuses a name longer than 48 characters with `secret-name-invalid` and exit 4, before it writes the entry, so the bound is checked where the name is chosen rather than discovered at the first `listen`. A name that reaches the vault anyway derives a name the vault cannot hold: `bots secret set` refuses it `secret-name-invalid`, and `bots channel listen whatsapp` then refuses `secret-unknown`.
 
-**The fixed addresses.** Two addresses are fixed rather than configured: the Signal daemon at `http://127.0.0.1:8080`, the WhatsApp webhook listener at `127.0.0.1:8787` and the web push page server at `127.0.0.1:8788`. Start the daemon and the tunnel on those addresses, and the `daemon:signal` and `tunnel:whatsapp` jobs keep them there. `channels/config.json` gains no key for either, so a later key for either counts as an added key.
+**The fixed addresses.** Two addresses are fixed rather than configured: the Signal daemon at `http://127.0.0.1:8080`, the WhatsApp webhook listener at `127.0.0.1:8787` and the web push page server at `127.0.0.1:8789`. Start the daemon and the tunnel on those addresses, and the `daemon:signal` and `tunnel:whatsapp` jobs keep them there. `channels/config.json` gains no key for either, so a later key for either counts as an added key.
 
 ---
 
@@ -305,7 +305,7 @@ Web push reaches the phone through a small page this host serves and the phone k
 | Item | Detail |
 |------|--------|
 | Credentials | None from a provider. Setup makes the token key and the VAPID key on the host and asks only for the page's https origin |
-| The address | The page server binds `127.0.0.1:8788` only. Give it an https hostname through the VM's named tunnel or TLS proxy, because a service worker runs only on https. Setting up that hostname is an operator step |
+| The address | The page server binds `127.0.0.1:8789` only. Give it an https hostname through the VM's named tunnel or TLS proxy, because a service worker runs only on https. Setting up that hostname is an operator step |
 | What a notice carries | A title and a link, encrypted for the subscribed browser, so the push service relays bytes it cannot read. The title is the first line of the queued notice, cut to 80 characters. The link is the page origin, and for a prompt it ends in a random reference after `#`. Never the question, the choices, the item id or a token |
 | Answers | The page reads the prompt's choices through the reference and posts the item, the choice and that choice's token. The token is an HMAC over the item and the choice, so it answers only that pair. The first answer burns every token of the item on every device, so a replay is refused `webpush-token-replayed` and a forged token `webpush-token-forged`. The answer is made as the roster actor the device was linked to, through the tier check, the roster and the per-item lock |
 | Devices | A device subscribes on the page with a group name and the code `bots channel link webpush` prints, so only a device you linked gets notices. A bot names the group in its delivery targets, for example `webpush:phone`, and every linked device in the group gets one push. A push service that answers 404 or 410 has dropped the subscription, so the device is removed and the line says so |
@@ -316,7 +316,7 @@ Web push reaches the phone through a small page this host serves and the phone k
 $ bots channel setup webpush
 $ bots channel listen webpush
 bots: webpush ready as push.example.com
-bots: webpush page listening on 127.0.0.1:8788
+bots: webpush page listening on 127.0.0.1:8789
 ```
 
 `bots channel setup webpush` stores the three values, probes them with no network call, adds the roster owner, installs the `listen:webpush` job, which serves the page and sends the queued notices on its tick, and prints the link code the page takes. `bots channel send webpush` is refused `channel-send-only`, because a device is linked by its own id and the delivery target names the group.
@@ -324,7 +324,7 @@ bots: webpush page listening on 127.0.0.1:8788
 | Check | How | Pass |
 |-------|-----|------|
 | Preflight | `bots secret list` | `webpush`, `webpush-vapid` and `webpush-origin` are listed |
-| Health | `listen webpush` reads the three values, then binds the page server | The first stderr line reads `bots: webpush ready as <host>`, then `bots: webpush page listening on 127.0.0.1:8788` |
+| Health | `listen webpush` reads the three values, then binds the page server | The first stderr line reads `bots: webpush ready as <host>`, then `bots: webpush page listening on 127.0.0.1:8789` |
 | Rotation | Forget `webpush-vapid` and run setup again | Every device must subscribe again, because push services know the host by its VAPID key |
 
 ---

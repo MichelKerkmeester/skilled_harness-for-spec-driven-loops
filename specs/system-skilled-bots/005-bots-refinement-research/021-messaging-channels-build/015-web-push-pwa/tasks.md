@@ -48,7 +48,7 @@ contextType: "general"
 - [x] T006 Serve the page and service worker on loopback (`$L/channel-webpush.ts`, `$R/assets/webpush/`). Verify: `npx vitest run --no-coverage tests/channel-webpush.vitest.ts -t loopback` exits 0. Evidence: `lib/channel-webpush.ts`, `assets/webpush/` (page, script, style, manifest, service worker); `-t loopback` 1 passed.
 - [x] T007 Send title-and-link pushes to every subscription (`$L/channel-webpush.ts`). Verify: `npx vitest run --no-coverage tests/channel-webpush.vitest.ts -t "no prompt text"` exits 0. Evidence: `-t "no prompt text"` 2 passed, including the empty group and the 410 removal edge cases.
 - [x] T008 Add the token-checked answer endpoint (`$L/channel-webpush.ts`). Verify: `npx vitest run --no-coverage tests/channel-webpush.vitest.ts -t replay` exits 0. Evidence: `-t replay` 1 passed.
-- [x] T009 Add setup and the page server job (`$B`, `$L/channel-setup.ts`, `$L/installer.ts`). Verify: `npx vitest run --no-coverage tests/cli-channel-setup.vitest.ts -t webpush` exits 0. Evidence: `tests/cli-channel-setup.vitest.ts -t webpush` 2 passed; `tests/channel-setup.vitest.ts -t webpush` 2 passed; the installer reserves port 8788 (`tests/event-intake.vitest.ts`).
+- [x] T009 Add setup and the page server job (`$B`, `$L/channel-setup.ts`, `$L/installer.ts`). Verify: `npx vitest run --no-coverage tests/cli-channel-setup.vitest.ts -t webpush` exits 0. Evidence: `tests/cli-channel-setup.vitest.ts -t webpush` 2 passed; `tests/channel-setup.vitest.ts -t webpush` 2 passed; the installer reserves port 8789 (`tests/event-intake.vitest.ts`).
 <!-- /ANCHOR:phase-2 -->
 
 ---

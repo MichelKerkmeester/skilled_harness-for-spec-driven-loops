@@ -15,7 +15,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { adapterFor } from '../lib/event-adapters.js';
 import { DEFAULT_POLL_TOKEN_NAME, defaultSecretName, handleIntakeEvent, INTAKE_HOST, pollIntake, pollStartExpressions, reconcileStatusEntries, startIntake, statusEntryEventId } from '../lib/event-intake.js';
-import { installSchedule, LISTEN_THROTTLE_SECONDS, readInstallRecord, uninstallSchedule } from '../lib/installer.js';
+import { installSchedule, LISTEN_THROTTLE_SECONDS, readInstallRecord, SERVICE_PORTS, uninstallSchedule } from '../lib/installer.js';
+import * as plistRender from '../lib/plist-render.js';
 import { buildIntakeLabel, parseLabel } from '../lib/label.js';
 import { defaultRepoConfig } from '../lib/repo-config.js';
 import { enqueueRequest, queueFolders, queuePaths } from '../lib/request-queue.js';
@@ -706,9 +707,19 @@ describe('WF-09 intake job installs kept alive and never holds the secret', () =
     if (!again.ok) throw new Error(`${again.reason}: ${again.detail ?? ''}`);
   });
 
-  it('refuses the ports the Signal daemon, the WhatsApp listener and the web push page server bind, writing nothing', () => {
+  it('gives every channel listener its own port and reserves each one', () => {
+    const ports = SERVICE_PORTS.map(([port]) => port);
+    // Two listeners on one port would leave the second restarting every minute, so no two service ports may be equal.
+    expect(new Set(ports).size, ports.join(', ')).toBe(ports.length);
+    // Every listen port a channel declares is in the reserved list, so a channel added later cannot skip its row.
+    const declared = Object.entries(plistRender).filter(([name]) => name.endsWith('_LISTEN_PORT')).map(([, value]) => value as number);
+    expect(declared.length).toBeGreaterThanOrEqual(3);
+    for (const port of declared) expect(ports, String(port)).toContain(port);
+  });
+
+  it('refuses the ports the Signal daemon, the WhatsApp and SMS listeners and the web push page server bind, writing nothing', () => {
     const w = intakeInstallWorld();
-    const reserved: Array<[number, string]> = [[8080, 'the Signal daemon'], [8787, 'the WhatsApp listener'], [8788, 'the web push page server']];
+    const reserved: Array<[number, string]> = [[8080, 'the Signal daemon'], [8787, 'the WhatsApp listener'], [8788, 'the SMS listener'], [8789, 'the web push page server']];
     for (const [port, holder] of reserved) {
       const result = installSchedule({ ...w.input('intake:clickup'), port });
       expect(result.ok).toBe(false);

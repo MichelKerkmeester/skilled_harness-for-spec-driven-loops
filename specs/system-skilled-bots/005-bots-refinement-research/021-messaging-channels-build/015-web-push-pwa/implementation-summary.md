@@ -58,7 +58,7 @@ _memory:
 
 `lib/webpush-crypto.ts` writes the VAPID header (ES256 over a JWT for the push service's origin, RFC 8292) and the aes128gcm payload encryption (RFC 8291) on `node:crypto` alone. The body it builds for the published example equals the RFC's header and ciphertext byte for byte.
 
-`lib/channel-webpush.ts` holds the sender, the subscription store and the page server. A push goes to every linked device subscribed to the target's group and carries `{title, url}` only. The title is the first line of the queued text, cut to 80 code points, with `: needs your decision` added for a prompt. For a prompt the URL ends in `#<ref>`, a random reference per device. The reference holds that device's tokens, one per choice, each `<nonce>.<HMAC(item, choice)>`. The page server binds `127.0.0.1:8788` and serves the page, its script, style, manifest and service worker under a strict content security policy, and three JSON endpoints:
+`lib/channel-webpush.ts` holds the sender, the subscription store and the page server. A push goes to every linked device subscribed to the target's group and carries `{title, url}` only. The title is the first line of the queued text, cut to 80 code points, with `: needs your decision` added for a prompt. For a prompt the URL ends in `#<ref>`, a random reference per device. The reference holds that device's tokens, one per choice, each `<nonce>.<HMAC(item, choice)>`. The page server binds `127.0.0.1:8789` and serves the page, its script, style, manifest and service worker under a strict content security policy, and three JSON endpoints:
 
 - `/api/subscribe` takes a group, the code `bots channel link webpush` printed and the browser's subscription. It pairs the device through `pairChat` and stores it.
 - `/api/prompt` returns the title, the choices and their tokens for a live reference.
@@ -126,6 +126,7 @@ The targeted baseline ran on the clean base before the first change to an existi
 | Final affected-file gate, 21 files | 21 files, 815 passed of 815, exit 0 (the 16 baseline files, the new file, and `event-intake`, `cli-intake`, `listener-credentials` and `systemd-backend` for the installer and port change). After two last guards in the transport, the 9 files that reach it reran: 237 passed, exit 0 |
 | Delta on the 16 baseline files | 714 became 725, +11 (conformance +5, channel-setup +2, cli-channel-setup +2, delivery +1, import-closure +1), 0 failed. The four extra files have no baseline run; all pass |
 | `npm run typecheck` | exit 0 |
+| After the port move to 8789: 10 port, setup and transport files | 366 passed, exit 0; typecheck exit 0 |
 | Encrypt and sign one push | 0.293 ms on average over 200 pushes (NFR-P01 asks under 20 ms) |
 | Comment hygiene and hardcoded-secret searches on the diff from the base | both print nothing, exit 1 |
 | `validate.sh --strict` on this folder | Errors 0, Warnings 0, RESULT: PASSED |
@@ -164,6 +165,8 @@ The targeted baseline ran on the clean base before the first change to an existi
 5. **Untested refusals.** A damaged store file (`webpush-store-invalid`), a non-https device endpoint and an invalid stored key on send are refused by name but have no case of their own.
 
 ### Seams for the merge
+
+- **Listen ports.** By coordinator decision SMS keeps 8788 and web push moved to 8789. `plist-render.ts` now declares `SMS_LISTEN_PORT = 8788` beside the WhatsApp and web push ports, and `SERVICE_PORTS` in `installer.ts` reserves 8080, 8787, 8788 and 8789. The SMS child should keep that name or drop its own copy at merge. A test in `event-intake.vitest.ts` fails when two service ports are equal or a `*_LISTEN_PORT` export is not reserved. With web push set back to 8788 it fails (`8080, 8787, 8788, 8788`).
 
 - **Answer tokens.** The ntfy answers child also plans single-use HMAC tokens, in `channel-approval.ts`. This child keeps its own in `channel-webpush.ts` (`issueAnswerToken`, `verifyAnswerToken`), because that child has not landed. Once it does, the two can share one issuer.
 - **The link guard** in `bots.cjs` now admits a channel that declares `buttons`. A sibling channel that declares buttons without a page to take the code would be admitted too.

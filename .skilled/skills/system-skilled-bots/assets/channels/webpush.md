@@ -7,7 +7,7 @@ trigger_phrases:
   - "web push home screen page"
 importance_tier: "normal"
 contextType: "reference"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Web push channel setup
@@ -16,7 +16,7 @@ This is the sheet `bots channel setup webpush` prints, and it lists the steps on
 
 ## Manual steps
 
-1. Give the page an https hostname through the VM's named tunnel or TLS proxy, forwarding to `127.0.0.1:8788` on this host. The page server binds loopback only and never serves plain http to the network.
+1. Give the page an https hostname through the VM's named tunnel or TLS proxy, forwarding to `127.0.0.1:8789` on this host. The page server binds loopback only and never serves plain http to the network.
 2. Keep that origin ready, for example `https://push.example.com`, with no path. Setup asks for it with echo off.
 3. Open the origin on the phone. On an iPhone, add the page to the home screen first, because iOS only lets a home screen web app take push notices.
 4. When setup prints a link code, enter it on the page with a group name such as `phone` and turn on notices.
