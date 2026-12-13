@@ -906,6 +906,26 @@ export function sanitizePromptForClassify(text) {
   return prompt;
 }
 
+// Claude hands a background agent's or command's completion to the prompt
+// hooks as a user turn wrapped in <task-notification>. That text is a report
+// written by an agent, not the operator's words, so a path or a menu letter
+// quoted in it must never open, answer, bind or skip the gate. An unclosed
+// block runs to the end of the text.
+const AGENT_REPORT_BLOCK_REGEX = /<task-notification>[\s\S]*?(?:<\/task-notification>|$)/g;
+
+/**
+ * Remove agent-report blocks from a prompt, leaving only what the operator
+ * typed. A prompt without such a block comes back unchanged.
+ *
+ * @param {unknown} text
+ * @returns {string}
+ */
+export function operatorTextOf(text) {
+  const prompt = typeof text === 'string' ? text : '';
+  if (!prompt.includes('<task-notification>')) return prompt;
+  return prompt.replace(AGENT_REPORT_BLOCK_REGEX, '').trim();
+}
+
 /**
  * Resolve the state directory a runtime adapter must read and write gate
  * state under, anchored to the repository root rather than the caller's cwd.
@@ -2132,11 +2152,19 @@ export function classifyIntent(request) {
     // the question. Returning before any state read keeps it stateless.
     if (isChildSession(environment)) return { status: 'closed', question: null };
 
-    const { prompt, projectDir, classificationOptions } = safeRequest;
+    const { projectDir, classificationOptions } = safeRequest;
+    const prompt = operatorTextOf(safeRequest.prompt);
     sessionID = safeRequest.sessionID;
     const dir = projectDir || process.cwd();
     ({ stateDir } = resolveGuardPaths(dir));
     const state = readGateState(stateDir, sessionID);
+
+    // A turn that is nothing but an agent report leaves the gate exactly as
+    // it was: no question, no answer, no state write.
+    if (!prompt.trim() && typeof safeRequest.prompt === 'string' && safeRequest.prompt.trim()) {
+      const status = ['open', 'satisfied', 'skipped'].includes(state.status) ? state.status : 'closed';
+      return { status, question: null };
+    }
 
     const boundSpecFolder = state.boundSpecFolder;
     const canRebind = state.status === 'satisfied'

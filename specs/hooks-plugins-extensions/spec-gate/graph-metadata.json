@@ -6,7 +6,8 @@
   "children_ids": [
     "hooks-plugins-extensions/spec-gate/001-spec-gate-question-noise",
     "hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction",
-    "hooks-plugins-extensions/spec-gate/003-quoted-path-self-binding"
+    "hooks-plugins-extensions/spec-gate/003-quoted-path-self-binding",
+    "hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter"
   ],
   "manual": {
     "depends_on": [],

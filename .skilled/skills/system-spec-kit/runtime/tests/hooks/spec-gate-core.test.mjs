@@ -1938,6 +1938,65 @@ test('self-bind: a prompt naming two existing spec folders opens the gate instea
   }
 });
 
+function agentReport(text) {
+  return `<task-notification>\n<task-id>a1</task-id>\n<status>completed</status>\n<result>${text}</result>\n</task-notification>`;
+}
+
+test('agent report: a notification asking for a write never opens or binds a fresh session', () => {
+  const { root, folderRel } = makeWorkspace();
+  try {
+    const sessionID = nextSessionID();
+    const result = core.classifyIntent({
+      prompt: agentReport(`Fix the login bug next, use ${folderRel}`),
+      sessionID,
+      projectDir: root,
+    });
+    assert.equal(result.status, 'closed');
+    assert.equal(result.question, null);
+    const { stateDir } = core.resolveGuardPaths(root);
+    assert.deepEqual(core.readGateState(stateDir, sessionID), {});
+  } finally {
+    cleanup(root);
+  }
+});
+
+test('agent report: a notification quoting a folder never answers an open gate', () => {
+  const { root, folderRel } = makeWorkspace();
+  try {
+    const sessionID = nextSessionID();
+    assert.equal(core.classifyIntent({ prompt: 'fix the login bug', sessionID, projectDir: root }).status, 'open');
+    const result = core.classifyIntent({ prompt: agentReport(folderRel), sessionID, projectDir: root });
+    assert.equal(result.status, 'open');
+    const { stateDir } = core.resolveGuardPaths(root);
+    assert.equal(core.readGateState(stateDir, sessionID).status, 'open');
+  } finally {
+    cleanup(root);
+  }
+});
+
+test('agent report: the operator text typed beside a notification still answers the gate', () => {
+  const { root, folderRel } = makeWorkspace();
+  const otherRel = '.opencode/specs/998-other-folder';
+  mkdirSync(join(root, otherRel), { recursive: true });
+  writeFileSync(join(root, otherRel, 'spec.md'), '# Test Spec\n\n| **Status** | Active |\n');
+  writeFileSync(join(root, otherRel, 'description.json'), '{}\n');
+  writeFileSync(join(root, otherRel, 'graph-metadata.json'), '{}\n');
+  try {
+    const sessionID = nextSessionID();
+    core.classifyIntent({ prompt: 'fix the login bug', sessionID, projectDir: root });
+    const result = core.classifyIntent({
+      prompt: `${agentReport(`Reproduced on ${otherRel}`)}\n${folderRel}`,
+      sessionID,
+      projectDir: root,
+    });
+    assert.equal(result.status, 'satisfied');
+    const { stateDir } = core.resolveGuardPaths(root);
+    assert.equal(core.readGateState(stateDir, sessionID).boundSpecFolder?.path, folderRel);
+  } finally {
+    cleanup(root);
+  }
+});
+
 test('WS2 self-bind: a trigger prompt naming no folder at all still opens the gate (unchanged)', () => {
   const { root } = makeWorkspace();
   try {
