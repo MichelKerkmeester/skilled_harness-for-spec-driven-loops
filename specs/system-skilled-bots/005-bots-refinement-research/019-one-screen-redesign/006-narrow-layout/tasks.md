@@ -54,6 +54,7 @@ contextType: "general"
 
 - [x] T006 Review and re-record tiers and the size sweep (`$C/tests/golden/`). Verify: `BOTS_FRAMES_ACCEPT=1 design/write-frames.sh` exits 0 after review and `cargo test --locked --test golden` prints 0 failed. Evidence: the writer rewrote and copied the frames and exited 101 because its plain rerun named one timing test, `a_stop_flag_ends_a_send_that_honours_sigterm`, which passed alone in 0.32 s; golden 8 passed, 0 failed.
 - [x] T007 Run the whole gates (`$C`, `$R`). Verify: `cargo test --locked --no-fail-fast 2>&1 | rg -c 'test result: FAILED'` prints 0, vitest prints 0 failed, clippy exits 0. Evidence: cargo 1309 passed, 0 failed, 1 ignored; vitest 107 files, 2029 passed; clippy and fmt exit 0.
+- [x] T008 Post-merge fix of the UI review's P1 (`review/review.md` F1): with the page expanded and the panel focused, Esc steps back to the list (a Panel row `[Expanded] Esc → CollapsePage`), the strip names `Esc all bots` only where Esc resolves to that step, and Enter reads `Enter page` while the page is already expanded (`$C/src/keys/shell.rs`, `$C/src/screens/mod.rs`). Verify: `cargo test --locked --test panes -- esc_on_the_focused_strip_gives_the_list_back` prints 0 failed. Evidence: 1 passed on `618c5ce3bfe`, fails on the base `978bdedb803`; `design/write-frames.sh` rewrote 10 frames, each only dropping the strip hint while a card, the composer or a send held Esc.
 <!-- /ANCHOR:phase-3 -->
 
 ---
