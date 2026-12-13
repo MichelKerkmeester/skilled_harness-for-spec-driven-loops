@@ -121,7 +121,9 @@ const USAGE = [
   '                 remove one conversation\'s file; memory is never touched',
   '  chat <id> --prune --older-than <days>',
   '                 remove every conversation of the bot whose newest message is older',
-  '                 than the given whole number of days; nothing expires on its own.',
+  '                 than the given whole number of days. bots status --rebuild also removes',
+  '                 every conversation past channels.conversationDays in bots/config.json',
+  '                 (default 30, 0 keeps all).',
   '                 --reset, --delete and --prune are refused inside a bot run',
   '  remember <fact> [--bot <id>] [--type <type>] [--as <name>]',
   '                 add one fact to the shared memory file, or with --bot to that',
@@ -1392,7 +1394,7 @@ function renameVerb(chat, title) {
   return 0;
 }
 
-// Retention is a call an operator or a routine makes: one line per conversation removed.
+// The operator's own prune, one line per conversation removed. The status rebuild also prunes past channels.conversationDays.
 function pruneVerb(rt, contextValue, botId, days) {
   const pruned = rt.conversation.pruneConversations(contextValue.stateRoot, contextValue.identity, botId, days);
   if (!pruned.ok) {
@@ -1936,8 +1938,10 @@ async function channelVerb(rt, parsed, checkoutRoot, resolveEnv, transports, io)
       const linkedChats = Object.values(links.value.links).filter((record) => record.channel === name).length;
       const queueDepth = entries.filter((queued) => queued.channel === name && (queued.state === 'queued' || queued.state === 'sending')).length;
       const held = prompts.filter((prompt) => prompt.channel === name).length;
-      const health = channel.readListenerHealth(stateRoot, identity, name);
-      return { name, enabled: entry.enabled, secret: entry.secret, linkedChats, queueDepth, held, listener: health.state, listenerSince: health.state === 'up' ? health.since : null };
+      // The lease says whether a listener runs; the health file beside it says whether its polls work.
+      const health = channel.readListenerState(stateRoot, identity, name);
+      const running = health.state === 'up' || health.state === 'degraded';
+      return { name, enabled: entry.enabled, secret: entry.secret, linkedChats, queueDepth, held, listener: health.state, listenerSince: running ? health.since : null };
     });
     // Only an actor with a refusal on record is listed, sorted by name so two reads print the same order.
     const notApprover = index.value.index.notApprover;
@@ -1965,7 +1969,7 @@ async function channelVerb(rt, parsed, checkoutRoot, resolveEnv, transports, io)
     }
     for (const row of rows) {
       io.stdout.write(`${row.name} ${row.enabled ? 'enabled' : 'disabled'} secret ${row.secret} linked ${row.linkedChats} queued ${row.queueDepth}\n`);
-      io.stdout.write(`listener ${row.name} ${row.listener === 'up' ? `up since ${row.listenerSince}` : 'down'}\n`);
+      io.stdout.write(`listener ${row.name} ${row.listenerSince !== null ? `${row.listener} since ${row.listenerSince}` : row.listener}\n`);
     }
     const heldByChat = new Map();
     for (const prompt of prompts) {

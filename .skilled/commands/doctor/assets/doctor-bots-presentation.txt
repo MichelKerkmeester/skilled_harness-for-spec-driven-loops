@@ -73,6 +73,19 @@ Next: [the document's next, or none]
 
 When a step is left, add one line: `Run node .skilled/bin/bots.cjs setup from the repository to finish it. It asks a typed yes before each change.` When the check could not run, show `Setup check: not run` with the output quoted. The setup check never changes the STATUS line.
 
+### Listener Check
+
+After the setup check, show what `node .skilled/bin/bots.cjs channel list --json --repo {root}` printed for each channel's listener. It reads local state only and changes nothing. Name each listener that needs a look, one line each, with its repair:
+
+```text
+Listener check
+- [channel]: degraded since [listenerSince]. Its polls keep failing; read its job log under agent-logs in the state root.
+- [channel]: credential-rejected. The provider refused its credential and the listener stopped on purpose. Set a new one as the open needs-you notice says, then start it again with node .skilled/bin/bots.cjs disable listen:[channel] and node .skilled/bin/bots.cjs enable listen:[channel].
+- [channel]: down. No listener runs for this enabled channel; install or enable it with /bots:schedule.
+```
+
+A disabled channel with no listener is not named. When every listener is up, show `Listener check: every listener up`. When no channel is configured or the read could not run, show `Listener check: not run` with the output quoted. The listener check never changes the STATUS line.
+
 ### Success (checker exit 0)
 
 ```text
@@ -121,6 +134,7 @@ STATUS=CANCELLED
 | A FAIL line names a field | `/bots:create` | Edit the BOT.md field the invariant names |
 | The setup check lists a step left | `node .skilled/bin/bots.cjs setup` | Run the guided setup, which asks a typed yes before each change |
 | A FAIL line names a `workflow.` invariant | `bots workflow check` | Fix the workflow file or the BOT.md the step names, then re-check the workflows alone |
+| The listener check names a credential-rejected listener | `/bots:status` | Find the open needs-you notice that names the secret to set |
 | The bots folder is clean | `/bots:status` | Read what the installed bots did |
 
 End interactive presentations with a single next-step prompt.

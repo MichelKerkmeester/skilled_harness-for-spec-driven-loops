@@ -12,7 +12,7 @@ import { dirname } from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { answeredPromptLine, listenLeaseFile, readChannelConfig, recordLastInbound, writeChannelConfig } from '../lib/channel.js';
+import { answeredPromptLine, listenHealthFile, listenLeaseFile, readChannelConfig, recordLastInbound, writeChannelConfig } from '../lib/channel.js';
 import { countNotApprover, writePromptEntry } from '../lib/channel-approval.js';
 import { pairChat, readLinks, resolveLink, rosterAdd, startLink } from '../lib/channel-link.js';
 import { enqueueChannel, listQueueEntries, readQueueEntry, sendKey } from '../lib/channel-queue.js';
@@ -652,6 +652,17 @@ describe('IO-13 channel list shows each listener', () => {
     const up = await verb(world, ['list']);
     expect(up.code).toBe(0);
     expect(up.stdout.split('\n')).toContain(`listener telegram up since ${startedAt}`);
+
+    // Three failed polls in a row written by the live listener read degraded, still since its lease start.
+    writeFileSync(listenHealthFile(world.stateRoot, world.identity, 'telegram'), `${JSON.stringify({ schemaVersion: 1, pid: process.pid, lastResult: 'failed', lastAt: startedAt, consecutiveFailures: 3 })}\n`);
+    const degradedJson = await verb(world, ['list', '--json']);
+    expect(JSON.parse(degradedJson.stdout).channels[0]).toMatchObject({ listener: 'degraded', listenerSince: startedAt });
+
+    // A listener that stopped on a rejected credential reads credential-rejected once its lease is gone.
+    writeFileSync(listenHealthFile(world.stateRoot, world.identity, 'telegram'), `${JSON.stringify({ schemaVersion: 1, pid: process.pid, lastResult: 'credential-rejected', lastAt: startedAt, consecutiveFailures: 0 })}\n`);
+    writeFileSync(leaseFile, '');
+    const rejected = await verb(world, ['list']);
+    expect(rejected.stdout.split('\n')).toContain('listener telegram credential-rejected');
   }, 120_000);
 
   it('routes enable and disable of a listener id to its job, and names the install when none is installed', () => {

@@ -14,11 +14,12 @@ import { join, resolve } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { appendMessage, conversationFile, humanMessage } from '../lib/conversation.js';
 import { identityKey } from '../lib/identity.js';
 import { writeRunRecord } from '../lib/run-record.js';
-import { identityStatePaths, runRoot, statusIndexFile, writeGenerationStamp } from '../lib/state-root.js';
+import { agentLogFile, agentLogFolder, identityStatePaths, runRoot, statusIndexFile, writeGenerationStamp } from '../lib/state-root.js';
 import { formatStatus, statusReport } from '../lib/status.js';
-import { applyRetention, executeRetention, identityRowCount, indexRunRecord, openIndex, readIndex, rebuildIndex, recordUpdatedAt, retireIdentity, summarizeRecord } from '../lib/status-index.js';
+import { AGENT_LOG_CAP_BYTES, applyRetention, executeRetention, identityRowCount, indexRunRecord, openIndex, readIndex, rebuildIndex, recordUpdatedAt, retireIdentity, summarizeRecord } from '../lib/status-index.js';
 import { statusCheckout, statusWorld, writeRecord, writeStatusItem } from './status-support.js';
 import { cleanupTemp, tempDir } from './support.js';
 
@@ -352,10 +353,87 @@ describe('retention', () => {
         { path: join(other.done, 'rq-other.json'), identity: IDENTITY },
         { path: join(own.done, 'rq-link.json'), identity: IDENTITY },
       ],
+      agentLogs: [],
+      conversations: null,
     });
     expect(report.doneRequestsDeleted).toEqual([join(own.done, 'rq-own.json')]);
     expect(readdirSync(own.done)).toEqual(['rq-link.json']);
     expect(readdirSync(other.done)).toEqual(['rq-other.json']);
+  });
+});
+
+describe('retention of agent logs and conversations', () => {
+  /** Store one human message of a conversation at the given time. */
+  function talk(stateRoot: string, conversationId: string, when: string): void {
+    const path = conversationFile(stateRoot, IDENTITY, conversationId);
+    if (!path.ok) throw new Error(path.reason);
+    const appended = appendMessage(path.value, humanMessage({ id: `m-${conversationId}`, conversationId, botId: 'hello', text: 'hi', by: 'ada', at: new Date(when) }), { create: true });
+    if (!appended.ok) throw new Error(appended.reason);
+  }
+
+  it('trims an agent log over the cap to its newest whole lines, in place, and leaves a log under the cap alone', () => {
+    const world = statusWorld();
+    statusCheckout(world, IDENTITY);
+    const big = agentLogFile(world.stateRoot, IDENTITY, 'com.skilled.bots.acme-tool.listen-slack');
+    const small = agentLogFile(world.stateRoot, IDENTITY, 'com.skilled.bots.acme-tool.drain');
+    mkdirSync(agentLogFolder(world.stateRoot, IDENTITY), { recursive: true });
+    // Numbered lines of 40 bytes each, so the oldest and the newest line can be told apart after the cut.
+    const line = (n: number): string => `bots: slack connect failed ${String(n).padStart(11, '0')}\n`;
+    const count = Math.ceil((AGENT_LOG_CAP_BYTES * 2) / line(0).length);
+    writeFileSync(big, Array.from({ length: count }, (_, n) => line(n)).join(''));
+    writeFileSync(small, 'one quiet line\n');
+    const inode = statSync(big).ino;
+
+    const built = rebuildOrThrow(world.stateRoot);
+    const kept = readFileSync(big, 'utf8');
+    expect(Buffer.byteLength(kept)).toBeLessThanOrEqual(AGENT_LOG_CAP_BYTES);
+    expect(kept.endsWith(line(count - 1))).toBe(true);
+    // The cut lands on a line start, so the first kept line is whole and the oldest lines are gone.
+    expect(kept.startsWith('bots: slack connect failed ')).toBe(true);
+    expect(kept).not.toContain(line(0));
+    // Trimmed in place, so a job holding the file open for append keeps writing to the same file.
+    expect(statSync(big).ino).toBe(inode);
+    expect(readFileSync(small, 'utf8')).toBe('one quiet line\n');
+    expect(built.retention.agentLogsTrimmed).toEqual([big]);
+    expect(readdirSync(agentLogFolder(world.stateRoot, IDENTITY)).sort()).toEqual(['com.skilled.bots.acme-tool.drain.log', 'com.skilled.bots.acme-tool.listen-slack.log']);
+  });
+
+  it('never trims through a link in the agent log folder', () => {
+    const world = statusWorld();
+    statusCheckout(world, IDENTITY);
+    const outside = join(tempDir('bots-outside-'), 'kept.log');
+    writeFileSync(outside, 'x'.repeat(AGENT_LOG_CAP_BYTES + 10));
+    mkdirSync(agentLogFolder(world.stateRoot, IDENTITY), { recursive: true });
+    symlinkSync(outside, agentLogFile(world.stateRoot, IDENTITY, 'linked'));
+    const built = rebuildOrThrow(world.stateRoot);
+    expect(statSync(outside).size).toBe(AGENT_LOG_CAP_BYTES + 10);
+    expect(built.retention.agentLogsTrimmed).toEqual([]);
+  });
+
+  it('removes a conversation older than the default conversation age and keeps a recent one, so the removed transcript is gone', () => {
+    const world = statusWorld();
+    statusCheckout(world, IDENTITY);
+    const now = new Date('2026-12-13T00:00:00.000Z');
+    talk(world.stateRoot, 'old-talk', '2026-10-01T00:00:00.000Z');
+    talk(world.stateRoot, 'fresh-talk', '2026-12-10T00:00:00.000Z');
+    const built = rebuildOrThrow(world.stateRoot, now);
+    expect(built.retention.conversationsDeleted).toEqual(['old-talk']);
+    expect(readdirSync(identityStatePaths(world.stateRoot, IDENTITY).conversations)).toEqual(['fresh-talk.jsonl']);
+  });
+
+  it('keeps every conversation when channels.conversationDays is 0, and honours a shorter age a repository sets', () => {
+    const keepAll = statusWorld();
+    statusCheckout(keepAll, IDENTITY, { channels: { conversationDays: 0 } });
+    const now = new Date('2026-12-13T00:00:00.000Z');
+    talk(keepAll.stateRoot, 'ancient', '2019-06-01T00:00:00.000Z');
+    expect(rebuildOrThrow(keepAll.stateRoot, now).retention.conversationsDeleted).toEqual([]);
+    expect(readdirSync(identityStatePaths(keepAll.stateRoot, IDENTITY).conversations)).toEqual(['ancient.jsonl']);
+
+    const short = statusWorld();
+    statusCheckout(short, IDENTITY, { channels: { conversationDays: 2 } });
+    talk(short.stateRoot, 'last-week', '2026-12-06T00:00:00.000Z');
+    talk(short.stateRoot, 'today', '2026-12-12T12:00:00.000Z');
+    expect(rebuildOrThrow(short.stateRoot, now).retention.conversationsDeleted).toEqual(['last-week']);
   });
 });
 

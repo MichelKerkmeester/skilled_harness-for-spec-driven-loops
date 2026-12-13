@@ -34,7 +34,7 @@ import { actionIdFor, answerFromChat } from './channel-approval.js';
 import { CHANNEL_OFFLINE, errorCodeOf, isPreConnectCode, SEND_TIMEOUT_MS } from './channel-errors.js';
 import { mayStartFromChat, pairChat, resolveLink } from './channel-link.js';
 import { chatTarget, enqueueChannel, listQueueEntries, replyKey } from './channel-queue.js';
-import { ATTACHMENTS_REPLY, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, claimAttachmentNotice, createChatPacer, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, verbRefusedReply, writeSeenRecord } from './channel.js';
+import { ATTACHMENTS_REPLY, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, claimAttachmentNotice, createChatPacer, createListenerHealthWriter, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, verbRefusedReply, writeSeenRecord } from './channel.js';
 import { addressedBot, channelConversationId, CHAT_SOURCE, cleanMessageText, removeConversation, RESET_REPLY, resetCommand, storeChannelMessage } from './conversation.js';
 import { createListenerBackoff } from './listener-backoff.js';
 import { raiseListenerRejection } from './needs-you.js';
@@ -1022,10 +1022,12 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
     startedAt = now().toISOString();
     sink = next;
     const backoff = createListenerBackoff(TELEGRAM_POLL_RETRY_MS);
+    const health = createListenerHealthWriter({ stateRoot: options.stateRoot, identity: options.identity, channel: CHANNEL, log, now });
 
     while (running) {
       const result = await pollOnce();
       if (result.ok) {
+        health.ok();
         const failures = backoff.succeed();
         if (failures > 0) log(`bots: telegram recovered after ${failures} failed polls`);
         continue;
@@ -1033,6 +1035,7 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
 
       // A rejected token never heals on its own, so the loop ends with one notice instead of polling forever.
       if (result.reason === 'poll-rejected') {
+        health.rejected();
         const raised = raiseListenerRejection({
           stateRoot: options.stateRoot,
           identity: options.identity,
@@ -1054,6 +1057,7 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
         await sleep(TELEGRAM_CONFLICT_RETRY_MS);
         continue;
       }
+      health.failed();
       const step = backoff.fail();
       if (step.first) log(`bots: telegram ${result.detail}`);
       await sleep(step.waitMs);

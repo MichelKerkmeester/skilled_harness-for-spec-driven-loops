@@ -153,7 +153,7 @@ pub struct ListenerRow {
     pub identity: String,
     /// The channel it listens on.
     pub channel: String,
-    /// `up` or `down`.
+    /// `up`, `degraded`, `credential-rejected` or `down`.
     pub state: String,
     /// When the live listener took its lease, absent while down.
     pub since: Option<String>,

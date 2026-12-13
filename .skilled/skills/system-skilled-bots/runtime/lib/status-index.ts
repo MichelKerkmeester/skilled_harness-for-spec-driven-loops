@@ -13,19 +13,23 @@
 // after a run (its delivery outcome, an item's answer) lives in tables of its
 // own. Retention is a count bound per identity and per bot, applied the same
 // way on every write and every rebuild, so a rebuild lands on the same rows.
+// The same pass caps each job log by size and removes chat transcripts past
+// the repository's conversation age, so neither grows without a reader.
 // A build plans its deletions and carries them out only after the new file
 // is in place, so a build that fails deletes nothing.
 
-import { accessSync, chmodSync, constants, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync } from 'node:fs';
+import { accessSync, chmodSync, closeSync, constants, existsSync, ftruncateSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, realpathSync, renameSync, rmSync, statSync, writeSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { basename, dirname, join, sep } from 'node:path';
 
+import { pruneConversations } from './conversation.js';
 import { identityKey } from './identity.js';
 import { listNeedsYouItems, resumeRequestPending } from './needs-you.js';
 import { DEFAULT_RETENTION, IDENTITY_PATTERN, readRepoConfig } from './repo-config.js';
 import { doneRequestsPastBound, queuePaths } from './request-queue.js';
 import { validateRunRecord } from './run-record.js';
 import {
+  agentLogFolder,
   generationStampFile,
   identityStatePaths,
   needsYouFile,
@@ -40,7 +44,7 @@ import {
 import type BetterSqlite3 from 'better-sqlite3';
 
 import type { NeedsYouItem } from './needs-you.js';
-import type { Result, RetentionConfig } from './repo-config.js';
+import type { RepoConfig, Result, RetentionConfig } from './repo-config.js';
 import type { RunRecord } from './run-record.js';
 
 // ───────────────────────────────────────────────────────────────────
@@ -177,6 +181,10 @@ export interface RetentionReport {
   runFoldersRefused: string[];
   itemsDeleted: string[];
   doneRequestsDeleted: string[];
+  /** Job logs cut down to their newest bytes. */
+  agentLogsTrimmed: string[];
+  /** Conversation ids removed for being older than the repository's conversation age. */
+  conversationsDeleted: string[];
 }
 
 /** The binding loader and the clock a build or an open may take. */
@@ -481,15 +489,15 @@ function readableFolder(path: string): boolean {
 }
 
 /**
- * The retention bounds of one identity, read from `bots/config.json` in the
- * first registered checkout of that identity that is present and whose
- * config reads (a present checkout with no config file has the defaults).
+ * The config of one identity, read from `bots/config.json` in the first
+ * registered checkout of that identity that is present and whose config
+ * reads (a present checkout with no config file has the defaults).
  *
- * @returns The bounds, or null when no checkout of the identity can be read.
+ * @returns The config, or null when no checkout of the identity can be read.
  *   The caller then prunes nothing: a missing or unreadable checkout may have
  *   raised its bounds, and the defaults could delete what it meant to keep.
  */
-export function retentionFor(stateRoot: string, key: string, fallbackPaths: string[] = []): RetentionConfig | null {
+export function repoConfigFor(stateRoot: string, key: string, fallbackPaths: string[] = []): RepoConfig | null {
   let roots: string[] = [];
   try {
     roots = readRegisteredRoots(stateRoot)[key] ?? [];
@@ -499,9 +507,86 @@ export function retentionFor(stateRoot: string, key: string, fallbackPaths: stri
   for (const root of [...roots, ...fallbackPaths]) {
     if (!readableFolder(root)) continue;
     const config = readRepoConfig(root);
-    if (config.ok) return config.value.retention;
+    if (config.ok) return config.value;
   }
   return null;
+}
+
+/** The retention bounds of one identity, or null when no checkout of it can be read. See `repoConfigFor`. */
+export function retentionFor(stateRoot: string, key: string, fallbackPaths: string[] = []): RetentionConfig | null {
+  return repoConfigFor(stateRoot, key, fallbackPaths)?.retention ?? null;
+}
+
+/**
+ * The size a job log is cut back to. A day of a listener's normal lines fits
+ * many times over, while a listener retrying a dead credential every two
+ * seconds no longer fills the disk.
+ */
+export const AGENT_LOG_CAP_BYTES = 1024 * 1024;
+
+/** The job logs of one identity that are plain files over the cap. A link is never followed or trimmed. */
+function agentLogsOverCap(stateRoot: string, identity: string, capBytes: number): string[] {
+  const folder = agentLogFolder(stateRoot, identity);
+  let names: string[];
+  try {
+    names = readdirSync(folder, { withFileTypes: true })
+      .filter((entry) => entry.isFile() && entry.name.endsWith('.log'))
+      .map((entry) => entry.name);
+  } catch {
+    return [];
+  }
+  const over: string[] = [];
+  for (const name of names.sort()) {
+    const path = join(folder, name);
+    try {
+      const stat = lstatSync(path);
+      if (stat.isFile() && !stat.isSymbolicLink() && stat.size > capBytes) over.push(path);
+    } catch {
+      // A log removed between the listing and the check has nothing left to trim.
+    }
+  }
+  return over;
+}
+
+/**
+ * Cut one job log down to its newest bytes, whole lines only, in place.
+ *
+ * Only the tail is read, so a log of any size costs one cap of memory. The
+ * file is truncated and rewritten rather than replaced, because launchd and
+ * systemd hold it open for append: a new file would leave the job writing to
+ * the old one. A line the job appends between the read and the truncate is
+ * lost, which is the one cost of trimming a file in use. The cut bytes are
+ * dropped, never copied anywhere.
+ *
+ * @returns True when the file was trimmed, false when it was at or under the cap or not a plain file.
+ */
+export function trimAgentLog(path: string, capBytes: number = AGENT_LOG_CAP_BYTES): boolean {
+  let stat;
+  try {
+    stat = lstatSync(path);
+  } catch {
+    return false;
+  }
+  if (!stat.isFile() || stat.isSymbolicLink() || stat.size <= capBytes) return false;
+  const fd = openSync(path, constants.O_RDWR | constants.O_NOFOLLOW);
+  try {
+    const start = stat.size - capBytes;
+    const tail = Buffer.alloc(capBytes);
+    const read = readSync(fd, tail, 0, capBytes, start);
+    // The byte before the tail tells whether the tail starts a line or ends one cut in half.
+    const before = Buffer.alloc(1);
+    readSync(fd, before, 0, 1, start - 1);
+    let kept = tail.subarray(0, read);
+    if (before[0] !== 0x0a) {
+      const newline = kept.indexOf(0x0a);
+      kept = newline < 0 ? kept.subarray(kept.length) : kept.subarray(newline + 1);
+    }
+    ftruncateSync(fd, 0);
+    if (kept.length > 0) writeSync(fd, kept, 0, kept.length, 0);
+  } finally {
+    closeSync(fd);
+  }
+  return true;
 }
 
 type PruneOutcome = 'deleted' | 'absent' | 'refused';
@@ -573,6 +658,10 @@ export interface RetentionPlan {
   runFolders: Array<{ path: string; identity: string }>;
   itemFiles: Array<{ itemId: string; path: string }>;
   doneFiles: Array<{ path: string; identity: string }>;
+  /** Job logs over the cap, trimmed when the plan runs. */
+  agentLogs: string[];
+  /** The identity whose conversations past the age are removed when the plan runs, or null to keep every one. */
+  conversations: { stateRoot: string; identity: string; olderThanDays: number; now: Date } | null;
 }
 
 /**
@@ -581,6 +670,9 @@ export interface RetentionPlan {
  * (oldest first), and closed needs-you items past their bound. Nothing on
  * disk is touched here, so a build can delete the files only after its new
  * index is in place.
+ *
+ * Job logs over the cap and conversations older than `conversationDays` are
+ * named here too; 0 days keeps every conversation.
  *
  * Never planned: an open item; an answered item whose resume has not run
  * (no resume request recorded yet, or its request still in the inbox or
@@ -593,9 +685,10 @@ export function planRetention(
   key: string,
   retention: RetentionConfig,
   now: Date = new Date(),
+  conversationDays: number = 0,
 ): RetentionPlan {
   const { db } = index;
-  const plan: RetentionPlan = { rowsDeleted: 0, runFolders: [], itemFiles: [], doneFiles: [] };
+  const plan: RetentionPlan = { rowsDeleted: 0, runFolders: [], itemFiles: [], doneFiles: [], agentLogs: [], conversations: null };
 
   const items = db
     .prepare('SELECT item_id, identity, run_id, expires_at, answered_at, resume_request_id FROM items WHERE identity_key = ? ORDER BY created_at DESC, item_id DESC')
@@ -638,13 +731,15 @@ export function planRetention(
   if (identityKey(holder) === key) {
     const folders = queuePaths(stateRoot, holder);
     for (const name of doneRequestsPastBound(folders, retention.doneRequestsPerIdentity)) plan.doneFiles.push({ path: join(folders.done, name), identity: holder });
+    plan.agentLogs = agentLogsOverCap(stateRoot, holder, AGENT_LOG_CAP_BYTES);
+    if (conversationDays > 0) plan.conversations = { stateRoot, identity: holder, olderThanDays: conversationDays, now };
   }
   return plan;
 }
 
 /** Delete what a plan names. Every path goes through a boundary check again at the moment of deletion. */
 export function executeRetention(plan: RetentionPlan): RetentionReport {
-  const report: RetentionReport = { rowsDeleted: plan.rowsDeleted, runFoldersDeleted: [], runFoldersRefused: [], itemsDeleted: [], doneRequestsDeleted: [] };
+  const report: RetentionReport = { rowsDeleted: plan.rowsDeleted, runFoldersDeleted: [], runFoldersRefused: [], itemsDeleted: [], doneRequestsDeleted: [], agentLogsTrimmed: [], conversationsDeleted: [] };
   for (const target of plan.runFolders) {
     const outcome = pruneRunFolder(target.path, target.identity);
     if (outcome === 'deleted') report.runFoldersDeleted.push(target.path);
@@ -657,6 +752,23 @@ export function executeRetention(plan: RetentionPlan): RetentionReport {
   for (const target of plan.doneFiles) {
     if (!pruneDoneFile(target.path, target.identity)) continue;
     report.doneRequestsDeleted.push(target.path);
+  }
+  for (const path of plan.agentLogs) {
+    try {
+      if (trimAgentLog(path)) report.agentLogsTrimmed.push(path);
+    } catch {
+      // A log that cannot be opened now is tried again by the next pass; it never stops the others.
+    }
+  }
+  if (plan.conversations !== null) {
+    const { stateRoot, identity, olderThanDays, now } = plan.conversations;
+    // A conversation that cannot be removed stays for the next pass, the way a refused run folder does.
+    try {
+      const pruned = pruneConversations(stateRoot, identity, null, olderThanDays, now);
+      if (pruned.ok) report.conversationsDeleted.push(...pruned.value);
+    } catch {
+      // A conversation folder that does not list now is tried again by the next pass.
+    }
   }
   return report;
 }
@@ -764,7 +876,7 @@ export function rebuildIndex(stateRoot: string, options: IndexOptions = {}): Res
     runs: 0,
     items: 0,
     skipped: [],
-    retention: { rowsDeleted: 0, runFoldersDeleted: [], runFoldersRefused: [], itemsDeleted: [], doneRequestsDeleted: [] },
+    retention: { rowsDeleted: 0, runFoldersDeleted: [], runFoldersRefused: [], itemsDeleted: [], doneRequestsDeleted: [], agentLogsTrimmed: [], conversationsDeleted: [] },
     retentionSkipped: [],
   };
 
@@ -789,7 +901,8 @@ export function rebuildIndex(stateRoot: string, options: IndexOptions = {}): Res
         if (generation !== null) recordGeneration(handle, key, generation);
         const { records, skipped } = readRecords(stateRoot, key);
         report.skipped.push(...skipped);
-        const retention = retentionFor(stateRoot, key, records.map((record) => record.identity.repositoryPath));
+        const config = repoConfigFor(stateRoot, key, records.map((record) => record.identity.repositoryPath));
+        const retention = config?.retention ?? null;
         if (retention === null) report.retentionSkipped.push(decodeURIComponent(key));
         const slots = retention?.skippedSlotsPerSummary ?? DEFAULT_RETENTION.skippedSlotsPerSummary;
         for (const record of records) if (indexRunRecord(handle, record, { skippedSlotsPerSummary: slots })) report.runs += 1;
@@ -801,7 +914,7 @@ export function rebuildIndex(stateRoot: string, options: IndexOptions = {}): Res
           report.items += 1;
         }
         if (retention !== null) {
-          const plan = planRetention(handle, stateRoot, key, retention, now);
+          const plan = planRetention(handle, stateRoot, key, retention, now, config?.channels.conversationDays ?? 0);
           report.runs -= plan.rowsDeleted;
           report.items -= plan.itemFiles.length;
           plans.push(plan);
@@ -825,6 +938,8 @@ export function rebuildIndex(stateRoot: string, options: IndexOptions = {}): Res
       report.retention.runFoldersRefused.push(...pruned.runFoldersRefused);
       report.retention.itemsDeleted.push(...pruned.itemsDeleted);
       report.retention.doneRequestsDeleted.push(...pruned.doneRequestsDeleted);
+      report.retention.agentLogsTrimmed.push(...pruned.agentLogsTrimmed);
+      report.retention.conversationsDeleted.push(...pruned.conversationsDeleted);
     }
   } catch (error: unknown) {
     db?.close();

@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots runtime, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.24.0
+version: 1.1.25.0
 ---
 
 # Skilled Bots Install Guide
@@ -538,12 +538,13 @@ The success line is the first one, which means the run finished without asking y
 | `gitHookTrigger` | Opts in to the post-commit hook queueing one request per bot with a git-hook trigger | `false` |
 | `needsYou` | The needs-you expiry in days, as `{"expiryDays": <n>}` | `{"expiryDays": 7}` |
 | `retention` | Bounds how much state is kept: `indexRowsPerIdentity`, `runFoldersPerBot`, `skippedSlotsPerSummary`, `closedNeedsYouPerIdentity`, `doneRequestsPerIdentity` and `seenMarkerDays` | `1000`, `200`, `100`, `200` and `200` for the first five. `seenMarkerDays` is unset by default, which keeps every marker. A value you set there is a positive whole number of days |
+| `channels` | How long chat transcripts are kept, as `{"conversationDays": <n>}`. The retention pass of `bots status --rebuild` removes every conversation whose newest message is older. `0` keeps every conversation | `{"conversationDays": 30}` |
 | `fatigueThreshold` | How many failed runs in a row switch a routine bot off | `10` |
 | `drainLanes` | How many bots one drain pass runs side by side, a whole number from 1 to 8 | absent, one serial lane |
 | `worktreeSharedPaths` | Checkout-relative paths a bot worktree links from the main checkout, replacing the launcher's default list | absent, so `SPECKIT_WORKTREE_SHARED_PATHS` applies when set, else the launcher's own list |
 | `skilledTree` | The primary Skilled checkout a verb uses when no `--skilled-tree` flag is passed. A relative value resolves against the checkout | absent, so the tree the CLI lives in |
 
-A key the file does not name keeps its default. A key the reader does not know is refused `unknown-key` with the key's name, and a value of the wrong shape is refused `<key>-invalid` with what was expected, such as `stateRoot-invalid: expected an absolute path`. A key inside `needsYou` or `retention` is named with its block: an unknown one is refused `unknown-key` with `retention.<key>`, and a bad value is refused `retention.seenMarkerDays-invalid: expected a positive integer`.
+A key the file does not name keeps its default. A key the reader does not know is refused `unknown-key` with the key's name, and a value of the wrong shape is refused `<key>-invalid` with what was expected, such as `stateRoot-invalid: expected an absolute path`. A key inside `needsYou`, `retention` or `channels` is named with its block: an unknown one is refused `unknown-key` with `retention.<key>`, and a bad value is refused `retention.seenMarkerDays-invalid: expected a positive integer`.
 
 The config step of `bots setup` writes up to three keys, and the `commit-trigger` step sets `gitHookTrigger` after its own yes. The config step proposes `defaultIsolation: "worktree"` always. It adds `skilledTree` when `.skilled` is a link or the checkout is a linked worktree. It adds `identity` only when neither the file, `GITHUB_REPOSITORY` nor the origin remote supplies one. A key the file already holds is kept and printed as `bots: kept <key> as <json>`, so the config step never overwrites a value you set. Every other key is yours to add.
 

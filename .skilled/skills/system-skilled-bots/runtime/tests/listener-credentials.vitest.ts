@@ -13,6 +13,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { answerItem } from '../lib/answer.js';
+import { readListenerHealthRecord } from '../lib/channel.js';
 import { createSignalTransport } from '../lib/channel-signal.js';
 import { createSlackTransport } from '../lib/channel-slack.js';
 import { createTelegramTransport, TELEGRAM_POLL_RETRY_MS } from '../lib/channel-telegram.js';
@@ -323,5 +324,46 @@ describe('listener credentials backoff', () => {
     expect(logs[0]).toContain('ECONNREFUSED');
     expect(logs[1]).toBe('bots: signal recovered after 1 failed connects');
     expect(logs[2]).toContain('stream reset');
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 6. HEALTH
+// ───────────────────────────────────────────────────────────────────
+
+describe('listener credentials health', () => {
+  it('writes the failure streak of a telegram outage beside the lease and clears it on the poll that recovers', async () => {
+    const world = temporaryStateRoot();
+    storeSecret(world, 'telegram', TELEGRAM_TOKEN);
+    const streaks: Array<number | null> = [];
+    let transport: ReturnType<typeof createTelegramTransport> | null = null;
+    // Each poll reads the record the poll before it wrote, so the streak is seen as it grows.
+    const wire = scriptedFetch(
+      { getUpdates: [TELEGRAM_SERVER_ERROR, TELEGRAM_SERVER_ERROR, TELEGRAM_SERVER_ERROR, TELEGRAM_EMPTY] },
+      (method, count) => {
+        if (method !== 'getUpdates') return;
+        streaks.push(readListenerHealthRecord(world.stateRoot, world.identity, 'telegram')?.consecutiveFailures ?? null);
+        if (count === 5) void transport?.stop();
+      },
+    );
+    transport = telegramOver(world, wire, [], []);
+
+    await transport.start({ push: () => {} });
+
+    expect(streaks).toEqual([null, 1, 2, 3, 0]);
+    expect(readListenerHealthRecord(world.stateRoot, world.identity, 'telegram')).toMatchObject({ pid: process.pid, lastResult: 'ok', consecutiveFailures: 0 });
+  });
+
+  it('records a rejected credential as the last result, with no token in the file', async () => {
+    const world = temporaryStateRoot();
+    storeSecret(world, 'slack', SLACK_APP_TOKEN);
+    storeSecret(world, 'slack-bot', SLACK_BOT_TOKEN);
+    const transport = slackOver(world, scriptedFetch({ 'apps.connections.open': [SLACK_INTERNAL, SLACK_REVOKED] }), [], []);
+
+    await transport.start({ push: () => {} });
+
+    const record = readListenerHealthRecord(world.stateRoot, world.identity, 'slack');
+    expect(record).toMatchObject({ lastResult: 'credential-rejected', consecutiveFailures: 1 });
+    expect(JSON.stringify(record)).not.toContain('xapp-');
   });
 });

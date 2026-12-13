@@ -1821,7 +1821,7 @@ describe('IO-05 skilled tree resolution', () => {
 });
 
 describe('IO-13 a channel listener installs as a kept-alive job', () => {
-  it('renders a held job that runs channel listen and is kept alive, records it under its own key, and uninstall removes it', () => {
+  it('renders a held job that runs channel listen and is kept alive after a failed exit only, records it under its own key, and uninstall removes it', () => {
     const world = installWorld();
     const label = buildListenLabel(IDENTITY, 'telegram');
     if (!label.ok) throw new Error(label.reason);
@@ -1833,7 +1833,8 @@ describe('IO-13 a channel listener installs as a kept-alive job', () => {
 
     const job = plistJson(report.plistPaths[0] as string);
     expect(job.Label).toBe(label.value);
-    expect(job.KeepAlive).toBe(true);
+    // A listener that exits 0 stopped on purpose, a rejected credential among others, so only a failed exit restarts it.
+    expect(job.KeepAlive).toEqual({ SuccessfulExit: false });
     expect(job.RunAtLoad).toBe(true);
     expect(job.ThrottleInterval).toBe(LISTEN_THROTTLE_SECONDS);
     expect(LISTEN_THROTTLE_SECONDS).toBe(60);

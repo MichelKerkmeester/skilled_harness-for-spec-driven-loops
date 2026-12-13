@@ -982,6 +982,143 @@ export function readListenerHealth(stateRoot: string, identity: string, channel:
   return { state: 'up', since: held.startedAt, pid: held.pid };
 }
 
+/** How many failed polls or connects in a row mark a live listener degraded rather than up. */
+export const LISTENER_DEGRADED_FAILURES = 3;
+
+/** How long a run of successful polls goes without rewriting the health file, so a busy chat is not one write per message. */
+export const LISTENER_HEALTH_HEARTBEAT_MS = 60_000;
+
+/** What the last poll or connect of a listener came to. */
+export type ListenerPollResult = 'ok' | 'failed' | 'credential-rejected';
+
+/** The health file a running listener keeps beside its lease. It holds no provider text, only the outcome and its count. */
+export interface ListenerHealthRecord {
+  schemaVersion: 1;
+  /** The listener process that wrote it, so a record left by an earlier process is never read as the live one's. */
+  pid: number;
+  lastResult: ListenerPollResult;
+  lastAt: string;
+  /** Failed polls or connects since the last success. */
+  consecutiveFailures: number;
+}
+
+/** The health file of one channel's listener. Creates nothing. */
+export function listenHealthFile(stateRoot: string, identity: string, channel: ChannelName): string {
+  return join(channelFolder(stateRoot, identity), `listen-${channel}.health.json`);
+}
+
+/**
+ * Read one listener's health file.
+ *
+ * @returns The record, or null when the file is missing or does not hold one.
+ */
+export function readListenerHealthRecord(stateRoot: string, identity: string, channel: ChannelName): ListenerHealthRecord | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(readFileSync(listenHealthFile(stateRoot, identity, channel), 'utf8'));
+  } catch {
+    return null;
+  }
+  if (typeof parsed !== 'object' || parsed === null) return null;
+  const record = parsed as Partial<ListenerHealthRecord>;
+  if (typeof record.pid !== 'number' || typeof record.lastAt !== 'string') return null;
+  if (record.lastResult !== 'ok' && record.lastResult !== 'failed' && record.lastResult !== 'credential-rejected') return null;
+  if (typeof record.consecutiveFailures !== 'number' || !Number.isSafeInteger(record.consecutiveFailures) || record.consecutiveFailures < 0) return null;
+  return record as ListenerHealthRecord;
+}
+
+/**
+ * One listener's state as status shows it, joined from the lease and the health file.
+ *
+ * `credential-rejected` is a listener that stopped because the provider refused its credential; it
+ * stays stopped until the operator sets a new one. `degraded` is a live listener whose polls or
+ * connects keep failing. A live listener whose health file is missing, unreadable or written by
+ * another process reads `up` with `healthStale` true, so a missing heartbeat is never shown as a
+ * healthy one.
+ */
+export type ListenerState =
+  | { state: 'up' | 'degraded'; since: string; pid: number; failures: number | null; lastPollAt: string | null; healthStale: boolean }
+  | { state: 'credential-rejected'; at: string }
+  | { state: 'down' };
+
+/** Read one listener's state from its lease and its health file. Reads two files and writes nothing. */
+export function readListenerState(stateRoot: string, identity: string, channel: ChannelName): ListenerState {
+  const lease = readListenerHealth(stateRoot, identity, channel);
+  const record = readListenerHealthRecord(stateRoot, identity, channel);
+  if (lease.state === 'down') {
+    return record !== null && record.lastResult === 'credential-rejected' ? { state: 'credential-rejected', at: record.lastAt } : { state: 'down' };
+  }
+  if (record === null || record.pid !== lease.pid) {
+    return { state: 'up', since: lease.since, pid: lease.pid, failures: null, lastPollAt: null, healthStale: true };
+  }
+  // The listener ends its loop on a rejection, so a live lease beside one is a listener on its way out.
+  if (record.lastResult === 'credential-rejected') return { state: 'credential-rejected', at: record.lastAt };
+  const degraded = record.consecutiveFailures >= LISTENER_DEGRADED_FAILURES;
+  return { state: degraded ? 'degraded' : 'up', since: lease.since, pid: lease.pid, failures: record.consecutiveFailures, lastPollAt: record.lastAt, healthStale: false };
+}
+
+/** What a listener loop reports after each poll or connect. */
+export interface ListenerHealthWriter {
+  /** A poll or connect that worked. */
+  ok(): void;
+  /** A poll or connect that failed and will be tried again. */
+  failed(): void;
+  /** The provider rejected the credential, so the loop is ending. */
+  rejected(): void;
+}
+
+/**
+ * The health writer of one listener loop. Every outcome change and every failure is written, and
+ * a run of successes is written at most once a heartbeat. A write that fails never stops the
+ * listener: it logs one line when writes start failing and one when they work again.
+ */
+export function createListenerHealthWriter(input: {
+  stateRoot: string;
+  identity: string;
+  channel: ChannelName;
+  log: (line: string) => void;
+  now?: () => Date;
+}): ListenerHealthWriter {
+  const now = input.now ?? (() => new Date());
+  const path = listenHealthFile(input.stateRoot, input.identity, input.channel);
+  let failures = 0;
+  let lastResult: ListenerPollResult | null = null;
+  let lastWrittenAt = 0;
+  let unwritable = false;
+
+  const record = (result: ListenerPollResult): void => {
+    const at = now();
+    if (result === 'ok' && lastResult === 'ok' && at.getTime() - lastWrittenAt < LISTENER_HEALTH_HEARTBEAT_MS) return;
+    lastResult = result;
+    const health: ListenerHealthRecord = { schemaVersion: 1, pid: process.pid, lastResult: result, lastAt: at.toISOString(), consecutiveFailures: failures };
+    try {
+      writeStateFile(path, health);
+      lastWrittenAt = at.getTime();
+      if (unwritable) input.log(`bots: ${input.channel} health file writes again at ${path}`);
+      unwritable = false;
+    } catch (error: unknown) {
+      // Force the next success to try again rather than wait out a heartbeat it never wrote.
+      lastResult = null;
+      if (!unwritable) input.log(`bots: ${input.channel} health file did not write at ${path}: ${(error as NodeJS.ErrnoException | null)?.code ?? String(error)}`);
+      unwritable = true;
+    }
+  };
+
+  return {
+    ok(): void {
+      failures = 0;
+      record('ok');
+    },
+    failed(): void {
+      failures += 1;
+      record('failed');
+    },
+    rejected(): void {
+      record('credential-rejected');
+    },
+  };
+}
+
 // ───────────────────────────────────────────────────────────────────
 // 8. LAST INBOUND AND THE WHATSAPP WINDOW
 // ───────────────────────────────────────────────────────────────────

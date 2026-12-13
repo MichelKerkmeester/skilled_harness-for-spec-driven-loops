@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots chat"
   - "chat transcript"
   - "at-bot routing"
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # Bot conversations (bots chat)
@@ -49,7 +49,7 @@ A Telegram, Slack, Signal or WhatsApp message takes the same path as a terminal 
 
 ### Search, Reset And Retention
 
-Nothing expires on its own. `bots chat <id> --search <text>` finds every stored message of the bot that holds the text, literally and ignoring case, newest first. `--reset` and `--delete --conversation <name>` remove one conversation file and leave memory alone, and they clear the send-time block each finished or quarantined request of that conversation kept. Run records, a request still waiting or running, and the platform's own copy stay. A reply from a run that was still working when its conversation was cleared is not written back. `--prune --older-than <days>` removes every conversation whose newest message is older than that many days, and a missing or bad count is refused with exit 2 before anything is removed. Search and list are reads that stay open inside a bot run, and reset, delete and prune are refused there.
+The retention pass of `bots status --rebuild` removes every conversation whose newest message is older than `channels.conversationDays` in `bots/config.json`, 30 days by default, and `0` keeps every one. `bots chat <id> --search <text>` finds every stored message of the bot that holds the text, literally and ignoring case, newest first. `--reset` and `--delete --conversation <name>` remove one conversation file and leave memory alone, and they clear the send-time block each finished or quarantined request of that conversation kept. Run records, a request still waiting or running, and the platform's own copy stay. A reply from a run that was still working when its conversation was cleared is not written back. `--prune --older-than <days>` removes every conversation whose newest message is older than that many days, and a missing or bad count is refused with exit 2 before anything is removed. Search and list are reads that stay open inside a bot run, and reset, delete and prune are refused there.
 
 ### The Transcript
 

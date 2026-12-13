@@ -654,13 +654,18 @@ export function drainBackoffFile(stateRoot: string, identity: string): string {
   return join(identityStatePaths(stateRoot, identity).base, 'drain-backoff.json');
 }
 
+/** The folder that holds every job log of one identity, the one the status retention pass caps. Creates nothing. */
+export function agentLogFolder(stateRoot: string, identity: string): string {
+  return join(identityStatePaths(stateRoot, identity).base, 'agent-logs');
+}
+
 /**
  * Where the scheduler writes a job's own stdout and stderr, so a job that dies
  * before the runner writes a record still leaves a trace. Creates nothing.
  * Throws `label-invalid` on an unsafe label.
  */
 export function agentLogFile(stateRoot: string, identity: string, label: string): string {
-  return join(identityStatePaths(stateRoot, identity).base, 'agent-logs', `${segmentOrThrow('label', label)}.log`);
+  return join(agentLogFolder(stateRoot, identity), `${segmentOrThrow('label', label)}.log`);
 }
 
 /**
