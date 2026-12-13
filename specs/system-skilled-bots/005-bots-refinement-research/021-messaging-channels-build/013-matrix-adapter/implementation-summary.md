@@ -98,7 +98,13 @@ The worktree was fast-forwarded to the integration head `8a897d1341d` first, and
 
 | Decision | Rationale |
 |----------|-----------|
-| An uncertain send is `retryable: true, sentBeforeError: false` on Matrix alone | The transaction id makes a repeat return the first event, which is the research's reason for building Matrix, and the transport alone knows its provider dedupes. The queue needed no change |
+| An uncertain send is `sentBeforeError: true` with `idempotentRetry: true` on Matrix alone, and the queue retries such an entry and ends it `unknown`, never `failed` | Review fix. The first build reported it as `sentBeforeError: false`, which told the queue nothing landed, so a fifth uncertain try or a later refusal ended `failed` and dropped the prompt from the answer index while the room held it. At-most-once is the hard rule, so the queue now has one optional flag on the send error and one optional flag on the entry, absent on every other channel, and the coordinator authorized the queue change |
+| A part in doubt is repeated only inside 10 minutes of its first uncertain try and under the same token | Review fix. A homeserver keeps transaction ids for a time of its own and per token, and a host that sleeps retries hours later. The record holds the first try's time and a hash of the token, never the token, in `channels/matrix/uncertain/` |
+| Invites are joined only from a linked person, or as a direct chat close to a waiting link code, and are kept for one later check | Review fix. Any user on the federation could otherwise pull the bot into a room, burn the operator's link code and spend the rate limit. A sync shows an invite once, so an unanswered invite is kept (at most 20) and admitted if a code is issued within 15 minutes after it |
+| A room with more than two people is neither read nor sent to | Review fix. A linked room that gains members would otherwise show them prompts and replies |
+| A limited sync in a linked room is read back with `/messages` between the timeline's `prev_batch` and the saved position, at most 5 pages, and an unclosed gap is told to the room | Review fix. The first build only logged the gap, so a typed answer in it was lost without a word |
+| A 4xx without a Matrix code that proves nothing was stored is uncertain | Review fix. A proxy page or a misrouted 404 proves nothing about what the homeserver kept |
+| A typed choice that replies to a prompt answers that prompt only | Review fix. Matrix carries the reply target, so a reply to an old prompt never answers a different open one |
 | The transaction id is `skilled-<first 32 hex of sha256(entry key)>-<part index>` | It depends on nothing a retry or a restart could change, it is URL-safe, and the key's own characters never reach a path |
 | `groupKnown` is false and every room is linked like a direct chat | The client-server calls this transport makes carry no reliable group flag. The link binds a room to the one sender who sent the code, so anyone else in a shared room is dropped |
 | The first sync skips history | A token-less sync hands over messages from before the listener existed, and answering them could start runs nobody asked for now |
@@ -139,11 +145,15 @@ The worktree was fast-forwarded to the integration head `8a897d1341d` first, and
 
 1. **No live check (OA-4).** Every case runs against a fake homeserver. The live room check waits for the operator's bot account and token.
 2. **Encrypted rooms are refused, not served.** End-to-end encryption needs a crypto store and a library, an operator approval under OA-4. Whether common clients turn encryption on for a new direct chat by default is still UNKNOWN, and if they do the operator must turn it off when creating the chat.
-3. **How long a homeserver remembers a transaction id is the homeserver's choice.** The queue's five tries span about 13 minutes of back-off. A retry after the homeserver forgot an id, or under a new access token, could post a part again.
-4. **An entry still uncertain after its fifth try ends `failed`.** The queue fails a retryable entry once its attempts run out, even when the error kind says a part may have landed. On Matrix that reads `failed` for a send the homeserver may hold. The reference says to check the room by hand; changing the queue's last-attempt rule belongs to the queue's owner.
-5. **A drain that dies mid-send still ends the entry `unknown`.** That is the queue's own rule for a part marked `sending` at the next start, and it applies to every transport. Matrix could resume it safely, which would need a per-transport flag on the queue.
+3. **The retry window is a judgment, not a measured figure.** 10 minutes sits inside the shortest transaction id lifetime believed for Synapse (about 30 minutes in memory), which was not checked against its source. The queue's back-off reaches its fifth try after about 12.5 minutes, so a part uncertain on its first try ends `unknown` at the fifth rather than posting past the window.
+4. **An entry in doubt ends `unknown`, which asks the operator to check the room.** That is the honest state for a part that may have landed; nothing finds the bot's own event by its transaction id to settle it yet.
+5. **A drain that dies mid-send still ends the entry `unknown`.** That is the queue's own rule for a part marked `sending` at the next start, and it applies to every transport.
 6. **Reactions are not answers.** Numbered replies cover answers; reaction support was UNKNOWN in the research and is out of scope.
 7. **The 100-event sync time.** About 0.32 s on a quiet machine (one standalone run of 100 linked-room events through the whole pipeline), and 2.7 s inside the test runner while sibling builders loaded the disk. The in-suite bound is therefore 10 s, wide enough for a loaded machine and still tight enough to catch a pass that grows with the queue.
+
+### Review fixes
+
+The review found three P1 and four P2 findings, all fixed in this child: F1 invites, F2 the may-have-landed signal and the `unknown` end state, F3 the retry window and token fingerprint, F4 the gap read, F5 a 4xx without a Matrix code, F6 shared rooms and F7 the reply target. The queue change is two optional fields: `idempotentRetry` on the send error and `mayHaveLanded` on the entry, and the `channel-queue` and `channel-transports` suites pass unchanged, with no test edited, so every other channel behaves as before.
 
 ### Seams for the merge
 

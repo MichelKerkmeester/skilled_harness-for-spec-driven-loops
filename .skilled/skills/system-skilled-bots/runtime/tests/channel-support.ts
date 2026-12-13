@@ -480,6 +480,7 @@ export function fakePlatform(channel: ChannelName): FakePlatform {
       if (path === '/_matrix/client/v3/account/whoami') return json(200, { user_id: '@skilled:conformance.test' });
       if (path === '/_matrix/client/v3/sync') return json(200, matrixSyncs.shift() ?? { next_batch: `s-conformance-${requests.length}` });
       if (path.endsWith('/state/m.room.encryption')) return json(404, { errcode: 'M_NOT_FOUND', error: 'Event not found.' });
+      if (path.endsWith('/joined_members')) return json(200, { joined: { '@skilled:conformance.test': {}, '@ada:conformance.test': {} } });
       const posted = /^\/_matrix\/client\/v3\/rooms\/([^/]+)\/send\/m\.room\.message\/([^/]+)$/.exec(path);
       if (posted !== null && init?.method === 'PUT') {
         const room = decodeURIComponent(posted[1] ?? '');

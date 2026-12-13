@@ -110,6 +110,13 @@ export interface QueueEntry {
   updatedAt: string;
   /** Why the last attempt failed, null while no attempt has failed. */
   error: ChannelSendError | null;
+  /**
+   * Set while the part the next send starts at had a try that may have landed,
+   * on a transport that repeats that part under the same provider key. Such an
+   * entry is tried again while attempts remain and ends unknown, never failed,
+   * because failed would say the part did not go out. Absent on every other entry.
+   */
+  mayHaveLanded?: true;
 }
 
 /** The form a prompt goes out in, chosen per prompt. */
@@ -380,6 +387,7 @@ export function readQueueEntry(stateRoot: string, identity: string, key: string)
       enqueuedAt,
       updatedAt,
       error,
+      ...(file.mayHaveLanded === true ? { mayHaveLanded: true as const } : {}),
     },
   };
 }
@@ -1087,6 +1095,8 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
           landedPart.state = 'delivered';
           landedPart.platformMessageIds = [platformMessageId];
           landedInSend += 1;
+          // Only the part a send starts at can carry an uncertain try, so once it lands the entry carries none.
+          delete entry.mayHaveLanded;
           const next = entry.parts[part + 1];
           // The last part's receipt is written with the outcome a moment later, so a one-part message costs no extra write.
           if (next === undefined) return;
@@ -1154,11 +1164,15 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
         advance(entry, 'delivered');
         entry.error = null;
         entry.nextAttemptAt = null;
+        delete entry.mayHaveLanded;
         // The ids are kept so a later message of the run threads under them and an answer can rewrite the prompt in place.
         if (landedInSend === 0 && from !== -1) receiptToParts(entry.parts.slice(from), result.receipt.platformMessageIds);
         for (const part of entry.parts) part.state = 'delivered';
       } else {
         const error = result.error;
+        // A part that may have landed on a transport that repeats it under the same provider key is tried again, and the entry keeps that it may have landed.
+        const repeatable = error.sentBeforeError && error.idempotentRetry === true;
+        if (repeatable) entry.mayHaveLanded = true;
         // The stored error is the five fields alone, so a provider wait is read and never written.
         entry.error = {
           kind: error.kind,
@@ -1167,9 +1181,9 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
           retryable: error.retryable,
           sentBeforeError: error.sentBeforeError,
         };
-        // A part that may have landed is unknown. Every other failure left the part unposted, so it waits for the next send.
-        if (stoppedAt !== undefined) stoppedAt.state = error.sentBeforeError ? 'unknown' : 'queued';
-        if (error.sentBeforeError) {
+        // A part that may have landed is unknown, unless the transport repeats it safely. Every other failure left the part unposted, so it waits for the next send.
+        if (stoppedAt !== undefined) stoppedAt.state = error.sentBeforeError && !repeatable ? 'unknown' : 'queued';
+        if (error.sentBeforeError && !repeatable) {
           // The part that failed may have landed, so a retry could post it twice. The parts before it stay on record as landed.
           advance(entry, 'unknown');
           entry.nextAttemptAt = null;
@@ -1183,11 +1197,17 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
           write(entry);
           report.lines.push({ key: entry.idempotencyKey, channel: entry.channel, state: entry.state, note: error.message });
           break;
-        } else if (error.retryable && entry.attempts < MAX_ATTEMPTS) {
+        } else if ((error.retryable || repeatable) && entry.attempts < MAX_ATTEMPTS) {
           const wait = (error as SendErrorWithWait).retryAfterMs;
           const retryAfterMs = typeof wait === 'number' && Number.isFinite(wait) && wait >= 0 ? wait : 0;
           advance(entry, 'queued');
           entry.nextAttemptAt = new Date(now.getTime() + Math.max(BACKOFF_MS[entry.attempts], retryAfterMs)).toISOString();
+        } else if (entry.mayHaveLanded === true) {
+          // An earlier try of this part may have landed, so neither running out of attempts nor a later refusal can say it did not go out.
+          if (stoppedAt !== undefined) stoppedAt.state = 'unknown';
+          advance(entry, 'unknown');
+          entry.nextAttemptAt = null;
+          report.unknown.push(entry);
         } else {
           advance(entry, 'failed');
           entry.nextAttemptAt = null;

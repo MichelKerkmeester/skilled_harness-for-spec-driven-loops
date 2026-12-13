@@ -104,6 +104,13 @@ export interface ChannelSendError {
   unsupported: boolean;
   retryable: boolean;
   sentBeforeError: boolean;
+  /**
+   * Set with sentBeforeError by a transport whose provider dedupes a repeated
+   * send by a key the transport derives from the queue entry, so a send that
+   * may have landed can be tried again and still lands once. Absent on every
+   * other error.
+   */
+  idempotentRetry?: boolean;
 }
 
 /** A send either produced a receipt or a named error. */

@@ -6,17 +6,34 @@
 // test reaches a real homeserver or the network. The fake keeps what a real
 // homeserver would: the events it posted, keyed by transaction id so a send
 // repeated under one id posts nothing new, the rooms that are encrypted and
-// the sync bodies a case queues. It records every request, so a case can
-// prove what left the host and what did not.
+// the sync bodies a case queues, the people each room holds and the pages a
+// gap read returns. It records every request, so a case can prove what left
+// the host and what did not.
 
+import { readdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { pairChat, rosterAdd, startLink } from '../lib/channel-link.js';
-import { createMatrixTransport, MATRIX_CHUNK_BYTES, MATRIX_ENCRYPTED_REPLY, MATRIX_HOMESERVER_SUFFIX, matrixHomeserverBase, matrixTxnId, readSyncToken, roomEncrypted } from '../lib/channel-matrix.js';
+import {
+  createMatrixTransport,
+  MATRIX_CHUNK_BYTES,
+  MATRIX_ENCRYPTED_REPLY,
+  MATRIX_GAP_REPLY,
+  MATRIX_HOMESERVER_SUFFIX,
+  MATRIX_REPLY_TARGET_REPLY,
+  MATRIX_RETRY_WINDOW_MS,
+  matrixHomeserverBase,
+  matrixStateFolder,
+  matrixTxnId,
+  readRoomMembers,
+  readSyncToken,
+  roomEncrypted,
+} from '../lib/channel-matrix.js';
 import { drainQueue, enqueueChannel, listQueueEntries, noticeKey, readQueueEntry } from '../lib/channel-queue.js';
-import { writePromptEntry } from '../lib/channel-approval.js';
+import { readApprovalIndex, writePromptEntry } from '../lib/channel-approval.js';
 import { readSeenRecord, REPLIES } from '../lib/channel.js';
 import { needsYouExpiry, readNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
 import { newRunId } from '../lib/runner.js';
@@ -64,7 +81,7 @@ interface PostedEvent {
 }
 
 /** What one PUT to a transaction id should meet, so a case can make a send uncertain. */
-type SendBehaviour = 'answer' | 'store-then-hang' | 'store-then-500' | 'refuse-500' | 'forbid-403';
+type SendBehaviour = 'answer' | 'store-then-hang' | 'store-then-500' | 'refuse-500' | 'forbid-403' | 'proxy-404';
 
 /** A fake homeserver and the handles a case drives it with. */
 interface FakeHomeserver {
@@ -78,8 +95,18 @@ interface FakeHomeserver {
   encrypted: Set<string>;
   /** What the next PUT of each transaction id meets. A behaviour is used once, then the PUT is answered. */
   behaviour: Map<string, SendBehaviour>;
+  /** What every PUT of a transaction id meets while no one-time behaviour is set. */
+  always: Map<string, SendBehaviour>;
   /** The status and body every sync answers instead of the queue, once each. */
   syncFailures: Array<{ status: number; body: unknown; headers?: Record<string, string> }>;
+  /** The access tokens the homeserver accepts. */
+  tokens: Set<string>;
+  /** The people each room holds. A room not listed holds the bot and ada. */
+  members: Map<string, string[]>;
+  /** The pages a backwards read of each room returns, one per call, then an empty page. */
+  messages: Map<string, Array<{ chunk: unknown[]; end?: string }>>;
+  /** Rooms whose backwards read never runs out of pages. */
+  endless: Set<string>;
 }
 
 const servers: Server[] = [];
@@ -100,8 +127,14 @@ async function fakeHomeserver(): Promise<FakeHomeserver> {
     syncs: [],
     encrypted: new Set(),
     behaviour: new Map(),
+    always: new Map(),
     syncFailures: [],
+    tokens: new Set([TOKEN]),
+    members: new Map(),
+    messages: new Map(),
+    endless: new Set(),
   };
+  let page = 0;
   let batch = 0;
   const server = createServer((request, response) => {
     let body = '';
@@ -115,7 +148,8 @@ async function fakeHomeserver(): Promise<FakeHomeserver> {
         response.writeHead(status, { 'content-type': 'application/json', ...headers });
         response.end(JSON.stringify(value));
       };
-      if (request.headers.authorization !== `Bearer ${TOKEN}`) return reply(401, { errcode: 'M_UNKNOWN_TOKEN', error: 'Invalid access token' });
+      const bearer = (request.headers.authorization ?? '').replace(/^Bearer /, '');
+      if (!fake.tokens.has(bearer)) return reply(401, { errcode: 'M_UNKNOWN_TOKEN', error: 'Invalid access token' });
       const path = parsed.pathname;
       if (path === '/_matrix/client/v3/account/whoami') return reply(200, { user_id: BOT });
       if (path === '/_matrix/client/v3/sync') {
@@ -128,17 +162,35 @@ async function fakeHomeserver(): Promise<FakeHomeserver> {
       if (room === null) return reply(404, { errcode: 'M_UNRECOGNIZED' });
       const roomId = decodeURIComponent(room[1] ?? '');
       const rest = room[2] ?? '';
-      if (rest === 'join' && request.method === 'POST') return reply(200, { room_id: roomId });
+      if ((rest === 'join' || rest === 'leave') && request.method === 'POST') return reply(200, rest === 'join' ? { room_id: roomId } : {});
+      if (rest === 'joined_members' && request.method === 'GET') {
+        const joined: Record<string, unknown> = {};
+        for (const user of fake.members.get(roomId) ?? [BOT, ADA]) joined[user] = { display_name: null };
+        return reply(200, { joined });
+      }
+      if (rest === 'messages' && request.method === 'GET') {
+        if (fake.endless.has(roomId)) {
+          page += 1;
+          return reply(200, { chunk: [textEvent(`$far${page}`, `far ${page}`)], end: `p-far-${page}` });
+        }
+        const next = fake.messages.get(roomId)?.shift();
+        return reply(200, next ?? { chunk: [] });
+      }
       if (rest === 'state/m.room.encryption' && request.method === 'GET') {
         return fake.encrypted.has(roomId) ? reply(200, { algorithm: 'm.megolm.v1.aes-sha2' }) : reply(404, { errcode: 'M_NOT_FOUND' });
       }
       const send = /^send\/m\.room\.message\/(.+)$/.exec(rest);
       if (send !== null && request.method === 'PUT') {
         const txn = decodeURIComponent(send[1] ?? '');
-        const behaviour = fake.behaviour.get(txn) ?? 'answer';
+        const behaviour = fake.behaviour.get(txn) ?? fake.always.get(txn) ?? 'answer';
         fake.behaviour.delete(txn);
         if (behaviour === 'refuse-500') return reply(500, { errcode: 'M_UNKNOWN', error: 'down' });
         if (behaviour === 'forbid-403') return reply(403, { errcode: 'M_FORBIDDEN', error: 'not in the room' });
+        if (behaviour === 'proxy-404') {
+          response.writeHead(404, { 'content-type': 'text/html' });
+          response.end('<html>not found</html>');
+          return;
+        }
         let held = fake.posted.find((event) => event.txn === txn);
         if (held === undefined) {
           held = { room: roomId, txn, eventId: `$event${fake.posted.length + 1}`, content: JSON.parse(body) as Record<string, unknown> };
@@ -173,8 +225,9 @@ function matrixWorld(homeserver: string): TemporaryStateRoot {
 }
 
 /** The transport over one world, with a short send timeout so an uncertain send ends quickly, and every log line kept. */
-function transportFor(world: TemporaryStateRoot, logs: string[] = [], extra: { sleep?: (ms: number) => Promise<void> } = {}): MatrixTransport {
+function transportFor(world: TemporaryStateRoot, logs: string[] = [], extra: { sleep?: (ms: number) => Promise<void>; now?: () => Date } = {}): MatrixTransport {
   return createMatrixTransport({
+    ...(extra.now !== undefined ? { now: extra.now } : {}),
     stateRoot: world.stateRoot,
     identity: world.identity,
     checkoutRoot: world.checkoutRoot,
@@ -264,6 +317,20 @@ function soon(offsetMs = 0): Date {
   return new Date(Date.now() + 1_000 + offsetMs);
 }
 
+/** Every PUT the homeserver received, by the transaction id it named. */
+function putTxns(fake: FakeHomeserver): string[] {
+  return fake.requests.filter((request) => request.method === 'PUT').map((request) => decodeURIComponent(request.path.slice(request.path.lastIndexOf('/') + 1)));
+}
+
+/** Queue one prompt for an open item to the operator's room. */
+function queuePrompt(world: TemporaryStateRoot, item: NeedsYouItem, room = ROOM): string {
+  const key = noticeKey(item.runId, 'matrix');
+  const prompt = `Skilled bot digest: needs your decision\n${item.question}\n\n1  merge\n2  open a PR`;
+  const queued = enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key, channel: 'matrix', conversationId: room, text: prompt, itemId: item.id, runId: null });
+  if (!queued.ok) throw new Error(queued.reason);
+  return key;
+}
+
 /** The text bodies the homeserver holds for one room, in posting order. */
 function bodiesIn(fake: FakeHomeserver, room = ROOM): unknown[] {
   return fake.posted.filter((event) => event.room === room).map((event) => event.content.body);
@@ -327,16 +394,17 @@ describe('txnId: a repeated uncertain send posts one message', () => {
     const transport = transportFor(world);
     const start = soon();
     const first = await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { matrix: transport }, now: start });
-    // The send timed out with the event already stored, and the queue keeps it to retry instead of leaving it unknown.
+    // The send timed out with the event already stored. It may have landed, and the queue keeps it to retry under the same id instead of leaving it unknown.
     expect(first.unknown).toEqual([]);
     const waiting = readQueueEntry(world.stateRoot, world.identity, key);
-    expect(waiting).toMatchObject({ ok: true, value: { state: 'queued', attempts: 1, error: { kind: 'transport-error', retryable: true, sentBeforeError: false } } });
+    expect(waiting).toMatchObject({ ok: true, value: { state: 'queued', attempts: 1, mayHaveLanded: true, error: { kind: 'transport-error', retryable: true, sentBeforeError: true } } });
     expect(fake.posted).toHaveLength(1);
 
     const second = await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { matrix: transport }, now: new Date(start.getTime() + 60_000) });
     expect(second.unknown).toEqual([]);
     const delivered = readQueueEntry(world.stateRoot, world.identity, key);
     expect(delivered).toMatchObject({ ok: true, value: { state: 'delivered', platformMessageIds: ['$event1'] } });
+    expect(delivered.ok && delivered.value.mayHaveLanded).toBeUndefined();
     // Two PUTs under one transaction id, one event in the room.
     const puts = fake.requests.filter((request) => request.method === 'PUT');
     expect(puts.map((request) => request.path)).toEqual([puts[0]?.path, puts[0]?.path]);
@@ -383,19 +451,116 @@ describe('txnId: a repeated uncertain send posts one message', () => {
     expect(report.refusal?.detail).not.toContain(TOKEN);
   });
 
-  it('reads a server error as safe to retry, and a refusal such as a room the bot is not in as final', async () => {
+  it('reads a server error or a 4xx with no Matrix code as may-have-landed and safe to repeat, and a refusal such as a room the bot is not in as final', async () => {
     const fake = await fakeHomeserver();
     const world = matrixWorld(fake.url);
     const transport = transportFor(world);
     fake.behaviour.set(matrixTxnId('send-error-1', 0), 'refuse-500');
     const retried = await transport.send({ kind: 'text', idempotencyKey: 'send-error-1', conversationId: ROOM, text: 'hi', itemId: null, choices: null });
-    expect(retried).toMatchObject({ ok: false, error: { kind: 'server-error', retryable: true, sentBeforeError: false } });
+    expect(retried).toMatchObject({ ok: false, error: { kind: 'server-error', retryable: true, sentBeforeError: true, idempotentRetry: true } });
+    // A proxy page with no Matrix error code proves nothing about what the homeserver stored.
+    fake.behaviour.set(matrixTxnId('send-error-3', 0), 'proxy-404');
+    const proxied = await transport.send({ kind: 'text', idempotencyKey: 'send-error-3', conversationId: ROOM, text: 'hi', itemId: null, choices: null });
+    expect(proxied).toMatchObject({ ok: false, error: { kind: 'unconfirmed-refusal', retryable: true, sentBeforeError: true, idempotentRetry: true } });
     fake.behaviour.set(matrixTxnId('send-error-2', 0), 'forbid-403');
     const refused = await transport.send({ kind: 'text', idempotencyKey: 'send-error-2', conversationId: ROOM, text: 'hi', itemId: null, choices: null });
     expect(refused).toMatchObject({ ok: false, error: { kind: 'rejected', retryable: false, sentBeforeError: false } });
     if (refused.ok) throw new Error('a refused send returned a receipt');
     expect(refused.error.message).toContain('M_FORBIDDEN');
     expect(refused.error.message).not.toContain(TOKEN);
+  });
+
+  it('ends a prompt unknown, never failed, after five uncertain tries, and keeps it in the answer index', async () => {
+    const fake = await fakeHomeserver();
+    const world = matrixWorld(fake.url);
+    const item = openItem(world);
+    const key = queuePrompt(world, item);
+    fake.always.set(matrixTxnId(key, 0), 'store-then-500');
+    const failedHook: string[] = [];
+    const hooks: DrainHooks = { ...promptHooks(world), afterFailed: (entry) => { failedHook.push(entry.idempotencyKey); } };
+
+    const transport = transportFor(world);
+    const start = soon();
+    for (let pass = 0; pass < 5; pass += 1) {
+      await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { matrix: transport }, hooks, now: new Date(start.getTime() + pass * 3_600_000) });
+    }
+    const ended = readQueueEntry(world.stateRoot, world.identity, key);
+    expect(ended).toMatchObject({ ok: true, value: { state: 'unknown', attempts: 5, error: { kind: 'server-error', sentBeforeError: true } } });
+    expect(ended.ok && ended.value.parts.map((part) => part.state)).toEqual(['unknown']);
+    // Five tries under one id, one message in the room, and the prompt can still be answered on the host.
+    expect(putTxns(fake)).toEqual(Array.from({ length: 5 }, () => matrixTxnId(key, 0)));
+    expect(fake.posted).toHaveLength(1);
+    expect(failedHook).toEqual([]);
+    const index = readApprovalIndex(world.stateRoot, world.identity);
+    expect(index.ok && index.value.index.prompts[item.id]).toBeTruthy();
+  });
+
+  it('ends a prompt unknown, never failed, when a retry after an uncertain try meets a definite refusal', async () => {
+    const fake = await fakeHomeserver();
+    const world = matrixWorld(fake.url);
+    const item = openItem(world);
+    const key = queuePrompt(world, item);
+    fake.behaviour.set(matrixTxnId(key, 0), 'store-then-500');
+    const failedHook: string[] = [];
+    const hooks: DrainHooks = { ...promptHooks(world), afterFailed: (entry) => { failedHook.push(entry.idempotencyKey); } };
+
+    const transport = transportFor(world);
+    const start = soon();
+    await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { matrix: transport }, hooks, now: start });
+    fake.behaviour.set(matrixTxnId(key, 0), 'forbid-403');
+    const second = await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { matrix: transport }, hooks, now: new Date(start.getTime() + 60_000) });
+    expect(second.failed).toBe(0);
+    expect(readQueueEntry(world.stateRoot, world.identity, key)).toMatchObject({ ok: true, value: { state: 'unknown', error: { kind: 'rejected' } } });
+    expect(failedHook).toEqual([]);
+    expect(fake.posted).toHaveLength(1);
+    const index = readApprovalIndex(world.stateRoot, world.identity);
+    expect(index.ok && index.value.index.prompts[item.id]).toBeTruthy();
+  });
+});
+
+describe('window: a part in doubt is repeated only while its transaction id still covers it', () => {
+  it('does not repeat a part whose first uncertain try is older than the window, and ends the entry unknown', async () => {
+    const fake = await fakeHomeserver();
+    const world = matrixWorld(fake.url);
+    const key = noticeKey('run-window-1', 'matrix');
+    expect(enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key, channel: 'matrix', conversationId: ROOM, text: 'The digest is ready.', runId: null }).ok).toBe(true);
+    fake.behaviour.set(matrixTxnId(key, 0), 'store-then-500');
+    let clock = Date.now();
+    const transport = transportFor(world, [], { now: () => new Date(clock) });
+
+    const start = soon();
+    await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { matrix: transport }, now: start });
+    expect(readQueueEntry(world.stateRoot, world.identity, key)).toMatchObject({ ok: true, value: { state: 'queued' } });
+
+    // The host slept past the window, so the homeserver may have forgotten the id and a second PUT could post a second message.
+    clock += MATRIX_RETRY_WINDOW_MS + 60_000;
+    const late = await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { matrix: transport }, now: new Date(start.getTime() + 3_600_000) });
+    expect(late.unknown.map((entry) => entry.idempotencyKey)).toEqual([key]);
+    expect(readQueueEntry(world.stateRoot, world.identity, key)).toMatchObject({ ok: true, value: { state: 'unknown', error: { kind: 'retry-window-passed', sentBeforeError: true } } });
+    expect(putTxns(fake)).toHaveLength(1);
+  });
+
+  it('does not repeat a part under a new access token, and keeps only a hash of the token', async () => {
+    const fake = await fakeHomeserver();
+    const world = matrixWorld(fake.url);
+    const key = noticeKey('run-window-2', 'matrix');
+    expect(enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key, channel: 'matrix', conversationId: ROOM, text: 'The digest is ready.', runId: null }).ok).toBe(true);
+    fake.behaviour.set(matrixTxnId(key, 0), 'store-then-500');
+    const transport = transportFor(world);
+    const start = soon();
+    await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { matrix: transport }, now: start });
+
+    const folder = join(matrixStateFolder(world.stateRoot, world.identity), 'uncertain');
+    for (const name of readdirSync(folder)) expect(readFileSync(join(folder, name), 'utf8')).not.toContain(TOKEN);
+
+    // The operator replaced the token, whose transaction ids the new one does not share.
+    const rotated = 'syt_rotatedtoken9876543210fedcba';
+    fake.tokens.add(rotated);
+    expect(setSecret({ stateRoot: world.stateRoot, identity: world.identity, name: 'matrix', value: rotated, store: 'file', setBy: null, env: { PATH: '' } }).ok).toBe(true);
+    await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { matrix: transport }, now: new Date(start.getTime() + 60_000) });
+    expect(readQueueEntry(world.stateRoot, world.identity, key)).toMatchObject({ ok: true, value: { state: 'unknown', error: { kind: 'token-changed' } } });
+    expect(putTxns(fake)).toHaveLength(1);
+    expect(fake.posted).toHaveLength(1);
   });
 });
 
@@ -630,7 +795,7 @@ describe('events the pipeline passes over', () => {
     expect(readSeenRecord(world.stateRoot, world.identity, 'matrix', '$good')).not.toBeNull();
   });
 
-  it('passes over its own messages, notices, edits and other event types, answers one attachment per room, and joins an invite', async () => {
+  it('passes over its own messages, notices, edits and other event types, and answers one attachment per room', async () => {
     const fake = await fakeHomeserver();
     const world = matrixWorld(fake.url);
     linkAda(world);
@@ -649,12 +814,10 @@ describe('events the pipeline passes over', () => {
           image('$img1'),
           image('$img2'),
         ] } } },
-        invite: { '!invited:fake.test': { invite_state: { events: [] } } },
       },
     });
     expect(await transport.syncOnce()).toMatchObject({ ok: true, events: 6, emitted: 0 });
     expect(roomLines(world)).toEqual(['Attachments are not supported yet. Send the message as text.']);
-    expect(fake.requests.some((request) => request.method === 'POST' && request.path === `/_matrix/client/v3/rooms/${encodeURIComponent('!invited:fake.test')}/join`)).toBe(true);
   });
 
   it('takes 500 events across five rooms in order per room, and 100 events in one sync without a slowdown that grows with the batch', async () => {
@@ -689,4 +852,195 @@ describe('events the pipeline passes over', () => {
       expect(pushed.filter((inbound) => inbound.conversation.id === room).map((inbound) => inbound.text)).toEqual(Array.from({ length: 100 }, (_, at) => `line ${at}`));
     }
   }, 120_000);
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 9. INVITES, SHARED ROOMS, GAPS AND REPLY TARGETS
+// ───────────────────────────────────────────────────────────────────
+
+/** An invite as a sync carries it: the bot's own invite from the inviter, the inviter's membership and anyone else already in the room. */
+function inviteFrom(inviter: string, extra: { direct?: boolean; others?: string[] } = {}): Record<string, unknown> {
+  const events = [
+    { type: 'm.room.member', state_key: BOT, sender: inviter, content: { membership: 'invite', ...(extra.direct === true ? { is_direct: true } : {}) } },
+    { type: 'm.room.member', state_key: inviter, sender: inviter, content: { membership: 'join' } },
+    ...(extra.others ?? []).map((user) => ({ type: 'm.room.member', state_key: user, sender: user, content: { membership: 'join' } })),
+  ];
+  return { invite_state: { events } };
+}
+
+/** Whether the bot asked to join one room. */
+function joinedRoom(fake: FakeHomeserver, room: string): boolean {
+  return fake.requests.some((request) => request.method === 'POST' && request.path === `/_matrix/client/v3/rooms/${encodeURIComponent(room)}/join`);
+}
+
+describe('invite: the bot joins only a room a linked person or a waiting link code opens', () => {
+  it('leaves a stranger invite unanswered and joins the direct chat a linked person opens', async () => {
+    const fake = await fakeHomeserver();
+    const world = matrixWorld(fake.url);
+    linkAda(world);
+    const logs: string[] = [];
+    const transport = transportFor(world, logs);
+    await learnPosition(transport, fake);
+
+    const strangers = '!strangers:fake.test';
+    const adas = '!second:fake.test';
+    fake.syncs.push({ next_batch: 's-2', rooms: { invite: { [strangers]: inviteFrom('@mallory:fake.test', { direct: true }), [adas]: inviteFrom(ADA, { direct: true }) } } });
+    expect(await transport.syncOnce()).toMatchObject({ ok: true });
+    expect(joinedRoom(fake, strangers)).toBe(false);
+    expect(joinedRoom(fake, adas)).toBe(true);
+    expect(logs.some((line) => line.includes('left an invite unanswered'))).toBe(true);
+    // Nothing is sent to the stranger's room, and the stranger never reaches the link code.
+    expect(roomLines(world, strangers)).toEqual([]);
+    expect(fake.requests.some((request) => request.path.includes(encodeURIComponent(strangers)) && request.method !== 'GET' && !request.path.endsWith('/join'))).toBe(false);
+  });
+
+  it('joins a direct invite close to a waiting link code, kept from before the code, but never an old one or a room that holds a third person', async () => {
+    const fake = await fakeHomeserver();
+    const world = matrixWorld(fake.url);
+    rosterAdd(world.stateRoot, world.identity, 'ada', 'owner');
+    let clock = Date.now();
+    const transport = transportFor(world, [], { now: () => new Date(clock) });
+    await learnPosition(transport, fake);
+
+    const old = '!old:fake.test';
+    const direct = '!direct-new:fake.test';
+    const plain = '!plain:fake.test';
+    const crowded = '!crowded:fake.test';
+    const hidden = '!hidden-crowd:fake.test';
+    fake.syncs.push({ next_batch: 's-2', rooms: { invite: { [old]: inviteFrom('@mallory:fake.test', { direct: true }) } } });
+    await transport.syncOnce();
+    clock += 30 * 60_000;
+    // The operator opens the direct chat before setup issues the code, so no code waits yet and nothing is joined.
+    fake.syncs.push({ next_batch: 's-3', rooms: { invite: { [direct]: inviteFrom(ADA, { direct: true }) } } });
+    await transport.syncOnce();
+    expect(joinedRoom(fake, old)).toBe(false);
+    expect(joinedRoom(fake, direct)).toBe(false);
+
+    expect(startLink({ stateRoot: world.stateRoot, identity: world.identity, channel: 'matrix', actor: 'ada', now: new Date(clock) }).ok).toBe(true);
+    fake.members.set(hidden, [BOT, ADA, '@grace:fake.test']);
+    // The kept invite is checked again though this sync does not show it.
+    fake.syncs.push({
+      next_batch: 's-4',
+      rooms: {
+        invite: {
+          [plain]: inviteFrom(ADA),
+          [crowded]: inviteFrom(ADA, { direct: true, others: ['@grace:fake.test'] }),
+          [hidden]: inviteFrom(ADA, { direct: true }),
+        },
+      },
+    });
+    await transport.syncOnce();
+    expect(joinedRoom(fake, direct)).toBe(true);
+    expect(joinedRoom(fake, old)).toBe(false);
+    expect(joinedRoom(fake, plain)).toBe(false);
+    expect(joinedRoom(fake, crowded)).toBe(false);
+    // The invite hid the third person, so the bot left once the member list showed them.
+    expect(joinedRoom(fake, hidden)).toBe(true);
+    expect(fake.requests.some((request) => request.method === 'POST' && request.path.endsWith(`${encodeURIComponent(hidden)}/leave`))).toBe(true);
+    expect(readRoomMembers(world.stateRoot, world.identity, hidden)).toBe(3);
+  });
+});
+
+describe('shared: a room with anyone beyond the linked person and the bot is neither read nor sent to', () => {
+  it('refuses a send into a room of three and passes over its messages until it is two again', async () => {
+    const fake = await fakeHomeserver();
+    const world = matrixWorld(fake.url);
+    linkAda(world);
+    const logs: string[] = [];
+    const transport = transportFor(world, logs);
+    await learnPosition(transport, fake);
+
+    fake.members.set(ROOM, [BOT, ADA, '@grace:fake.test']);
+    const refused = await transport.send({ kind: 'text', idempotencyKey: 'shared-1', conversationId: ROOM, text: 'Which way?', itemId: null, choices: null });
+    expect(refused).toMatchObject({ ok: false, error: { kind: 'room-shared', retryable: false, sentBeforeError: false } });
+    expect(fake.posted).toEqual([]);
+
+    const room = (count: number, events: unknown[]): Record<string, unknown> => ({ summary: { 'm.joined_member_count': count }, timeline: { events } });
+    fake.syncs.push({ next_batch: 's-2', rooms: { join: { [ROOM]: room(3, [textEvent('$crowd1', 'hello'), textEvent('$crowd2', 'again')]) } } });
+    expect(await transport.syncOnce()).toMatchObject({ ok: true, emitted: 0 });
+    expect(roomLines(world)).toEqual([]);
+    expect(logs.filter((line) => line.includes('passed over'))).toHaveLength(1);
+
+    fake.syncs.push({ next_batch: 's-3', rooms: { join: { [ROOM]: room(2, [textEvent('$alone', 'hello')]) } } });
+    expect(await transport.syncOnce()).toMatchObject({ ok: true, emitted: 1 });
+  });
+});
+
+describe('gap: a limited sync in a linked room is read back, or the room is told', () => {
+  it('reads the gap back oldest first between the saved position and the timeline, and tells a room whose gap does not close', async () => {
+    const fake = await fakeHomeserver();
+    const world = matrixWorld(fake.url);
+    const far = '!far:fake.test';
+    linkAda(world);
+    linkAda(world, far);
+    const logs: string[] = [];
+    const transport = transportFor(world, logs);
+    await learnPosition(transport, fake);
+
+    fake.messages.set(ROOM, [{ chunk: [textEvent('$g2', 'two'), textEvent('$g1', 'one')], end: 'p-0' }]);
+    fake.endless.add(far);
+    fake.syncs.push({
+      next_batch: 's-2',
+      rooms: {
+        join: {
+          [ROOM]: { timeline: { limited: true, prev_batch: 'p-1', events: [textEvent('$late', 'three')] } },
+          [far]: { timeline: { limited: true, prev_batch: 'p-far', events: [] } },
+        },
+      },
+    });
+    const pushed: ChannelInbound[] = [];
+    await transport.start({
+      push: (inbound) => {
+        pushed.push(inbound);
+        if (pushed.filter((entry) => entry.conversation.id === ROOM).length === 3) void transport.stop();
+      },
+    });
+    expect(pushed.filter((inbound) => inbound.conversation.id === ROOM).map((inbound) => inbound.text)).toEqual(['one', 'two', 'three']);
+    const reads = fake.requests.filter((request) => request.path.endsWith(`${encodeURIComponent(ROOM)}/messages`));
+    expect(reads[0]?.query.get('dir')).toBe('b');
+    expect(reads[0]?.query.get('from')).toBe('p-1');
+    expect(reads[0]?.query.get('to')).toBe('s-first');
+    // The endless room stops at the page bound and is told to send again.
+    expect(fake.requests.filter((request) => request.path.endsWith(`${encodeURIComponent(far)}/messages`))).toHaveLength(5);
+    expect(roomLines(world, far)).toContain(MATRIX_GAP_REPLY);
+    expect(roomLines(world)).not.toContain(MATRIX_GAP_REPLY);
+  });
+});
+
+describe('reply target: a reply answers the prompt it replies to and no other', () => {
+  it('answers the prompt a reply names among two open ones, and answers nothing when the named prompt is closed', async () => {
+    const fake = await fakeHomeserver();
+    const world = matrixWorld(fake.url);
+    linkAda(world);
+    const transport = transportFor(world);
+    await learnPosition(transport, fake);
+
+    const first = openItem(world);
+    const second = openItem(world);
+    queuePrompt(world, first);
+    queuePrompt(world, second);
+    const hooks = promptHooks(world);
+    await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { matrix: transport }, hooks, now: soon() });
+    expect(fake.posted.map((event) => event.eventId)).toEqual(['$event1', '$event2']);
+
+    const replyTo = (eventId: string, target: string, choice: string): Record<string, unknown> => ({
+      type: 'm.room.message',
+      event_id: eventId,
+      sender: ADA,
+      origin_server_ts: 1764104760000,
+      content: { msgtype: 'm.text', body: `> <@skilled:fake.test> Which way?\n\n${choice}`, 'm.relates_to': { 'm.in_reply_to': { event_id: target } } },
+    });
+    // Two prompts are open, and the reply names the first, so it answers the first.
+    fake.syncs.push(batch('s-2', { [ROOM]: [replyTo('$r1', '$event1', '1')] }));
+    await transport.syncOnce();
+    const one = readNeedsYouItem(world.stateRoot, world.identity, first.id);
+    expect(one.ok && one.value.answer).toMatchObject({ text: 'merge', by: 'ada' });
+
+    // A second reply to the answered prompt answers nothing, though the second prompt is still open.
+    fake.syncs.push(batch('s-3', { [ROOM]: [replyTo('$r2', '$event1', '2')] }));
+    await transport.syncOnce();
+    const two = readNeedsYouItem(world.stateRoot, world.identity, second.id);
+    expect(two.ok && two.value.answer).toBeNull();
+    expect(roomLines(world)).toContain(MATRIX_REPLY_TARGET_REPLY);
+  });
 });
