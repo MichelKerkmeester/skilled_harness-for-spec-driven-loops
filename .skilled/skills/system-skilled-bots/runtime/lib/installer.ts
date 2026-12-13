@@ -62,8 +62,9 @@ import { CLICKUP_TEAM_ID_PATTERN } from './event-poll-clickup.js';
 import { findOnPath, HOST_TOOLS } from './host-tools.js';
 import { identityGuard, identityKey, PINNED_IDENTITY_ENV, shellIdentityGuard } from './identity.js';
 import { buildBotLabel, buildDaemonLabel, buildDrainLabel, buildIntakeLabel, buildListenLabel, buildTunnelLabel, LABEL_PREFIX, parseLabel, RESERVED_BOT_IDS } from './label.js';
-import { FULL_ACCESS_ENV, pinnedFromPlist, QUICK_TUNNEL_WARNING, renderBotPlist, renderDaemonPlist, renderDrainPlist, renderIntakePlist, renderListenPlist, renderTunnelPlist, sameSchedule, scheduleFromPlist, SIGNAL_DAEMON_ADDRESS, stateHomeFromPlist, TUNNEL_NAME_PATTERN, WHATSAPP_LISTEN_PORT } from './plist-render.js';
+import { FULL_ACCESS_ENV, pinnedFromPlist, QUICK_TUNNEL_WARNING, renderBotPlist, renderDaemonPlist, renderDrainPlist, renderIntakePlist, renderListenPlist, renderTunnelPlist, sameSchedule, scheduleFromPlist, SIGNAL_DAEMON_ADDRESS, stateHomeFromPlist, SMS_LISTEN_PORT, TEAMS_LISTEN_PORT, TUNNEL_NAME_PATTERN, WEBPUSH_LISTEN_PORT, WHATSAPP_LISTEN_PORT } from './plist-render.js';
 import { validatePosture } from './posture.js';
+import { processStopping } from './process-stop.js';
 import { readRepoConfig } from './repo-config.js';
 import { listClaimed, listInbox, queueFolders } from './request-queue.js';
 import { checkStartsFloor, cronExpressions } from './routine.js';
@@ -128,10 +129,16 @@ export const INTAKE_PORT_MAX = 65535;
  * The ports the hub's own service jobs bind, each with the job that holds it.
  * An intake job on one of them would leave whichever starts second restarting every minute.
  */
-const RESERVED_INTAKE_PORTS: ReadonlyMap<number, string> = new Map([
+export const SERVICE_PORTS: ReadonlyArray<readonly [number, string]> = Object.freeze([
   [Number(SIGNAL_DAEMON_ADDRESS.slice(SIGNAL_DAEMON_ADDRESS.lastIndexOf(':') + 1)), 'the Signal daemon'],
   [WHATSAPP_LISTEN_PORT, 'the WhatsApp listener'],
-]);
+  [SMS_LISTEN_PORT, 'the SMS listener'],
+  [WEBPUSH_LISTEN_PORT, 'the web push page server'],
+  [TEAMS_LISTEN_PORT, 'the Teams listener'],
+] as const);
+
+/** The same ports as a lookup. A list feeds it, so a duplicate port stays visible to a test instead of being folded into one key. */
+const RESERVED_INTAKE_PORTS: ReadonlyMap<number, string> = new Map(SERVICE_PORTS);
 
 /** The channel a `listen:<channel>` id names, or null for any other id. The listener label refuses a channel no listener job runs. */
 export function listenChannel(botId: string): string | null {
@@ -274,7 +281,7 @@ export type SkilledKind = (typeof SKILLED_KINDS)[number];
 export type Hold = 'first-install' | 'definition' | 'operator';
 
 /** The reasons the read-only check gives for a schedule that needs a reinstall. */
-export const REINSTALL_REASONS = ['runner-missing', 'runner-retargeted', 'kind-changed', 'pin-changed', 'record-missing', 'identity-changed', 'state-root-changed', 'executor-missing'] as const;
+export const REINSTALL_REASONS = ['runner-missing', 'runner-retargeted', 'kind-changed', 'pin-changed', 'record-missing', 'identity-changed', 'state-root-changed', 'executor-missing', 'restart-rule-changed'] as const;
 
 /** One of the reasons the read-only check gives for a schedule that needs a reinstall. */
 export type ReinstallReason = (typeof REINSTALL_REASONS)[number];
@@ -1136,15 +1143,18 @@ export function jobEnv(input: { checkoutRoot: string; botId?: string; env?: Node
 /**
  * Why a job of this checkout no longer matches the identity and state root
  * resolved now: its label names another identity, or its log or watched
- * folder sits under another state root. Null when it matches.
+ * folder sits under another state root. A listener job still kept alive after
+ * any exit predates the restart rule that leaves a rejected credential's exit
+ * 0 stopped, so it is told to reinstall too. Null when it matches.
  */
-function jobDrift(job: CheckoutJob, identity: string, stateRoot: string): 'identity-changed' | 'state-root-changed' | null {
+function jobDrift(job: CheckoutJob, identity: string, stateRoot: string): 'identity-changed' | 'state-root-changed' | 'restart-rule-changed' | null {
   if (identityKey(job.parsed.identity) !== identityKey(identity)) return 'identity-changed';
   if (job.job.StandardOutPath !== agentLogFile(stateRoot, identity, job.label)) return 'state-root-changed';
   if (job.parsed.kind === 'drain') {
     const watched = Array.isArray(job.job.QueueDirectories) ? (job.job.QueueDirectories as unknown[]) : [];
     if (watched.length !== 1 || watched[0] !== identityStatePaths(stateRoot, identity).requests.inbox) return 'state-root-changed';
   }
+  if (job.parsed.kind === 'listen' && job.job.KeepAlive === true) return 'restart-rule-changed';
   return null;
 }
 
@@ -1989,8 +1999,9 @@ export function checkInstalls(input: { stateRoot: string; identity: string; agen
 /**
  * The check for one checkout, resolving its identity and state root first.
  * It adds what only the checkout can show: a job of this checkout, found by
- * its `--repo`, whose label names another identity (`identity-changed`) or
- * whose log or watched folder sits under another state root (`state-root-changed`).
+ * its `--repo`, whose label names another identity (`identity-changed`),
+ * whose log or watched folder sits under another state root (`state-root-changed`),
+ * or a listener job on the old always-restart rule (`restart-rule-changed`).
  */
 export function checkInstallsFor(input: { checkoutRoot: string; env?: NodeJS.ProcessEnv; seams?: Partial<InstallerSeams> }): Result<InstallCheck[]> {
   const seams = seamsFor(input);
@@ -2097,6 +2108,9 @@ export async function scheduledDrain(input: DrainInput & { now?: Date; drain?: (
     rmSync(path, { force: true });
     return { kind: 'drained', report: result.value };
   }
+  // A pass a signal stopped found no fault: the process was told to end, by a reinstall, a bootout
+  // or a service stop. The next start drains at once, and any window a real fault opened stands as it was.
+  if (processStopping() !== null) return { kind: 'refused', reason: result.reason, detail: result.detail ?? null, backoffUntil: null };
   const failures = (readDrainBackoff(context.value.stateRoot, context.value.identity)?.failures ?? 0) + 1;
   const until = new Date(now.getTime() + drainBackoffSeconds(failures) * 1000).toISOString();
   const reason = `${result.reason}${result.detail !== undefined ? `: ${result.detail}` : ''}`;

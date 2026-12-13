@@ -64,10 +64,22 @@ export interface Budget {
   timeoutSeconds: number;
 }
 
-/** Where a run's outcome is announced. */
+/**
+ * Where a run's outcome is announced. escalateAfterMs is present only when the
+ * bot opts into escalation: a parked question then goes to its first chat that
+ * can answer, and to each later target in turn after it has gone unanswered
+ * that long.
+ */
 export type Delivery =
   | { mode: 'local-only' }
-  | { mode: 'targets'; targets: string[]; onFailure: string[] | null };
+  | { mode: 'targets'; targets: string[]; onFailure: string[] | null; escalateAfterMs?: number };
+
+/** The shortest and the longest escalation time a bot may declare, in minutes. A listener checks once a minute, and a day outlasts any prompt worth escalating. */
+export const ESCALATE_AFTER_MINUTES_MIN = 1;
+export const ESCALATE_AFTER_MINUTES_MAX = 24 * 60;
+
+/** An escalation time: a whole number of minutes or hours, such as `10m` or `2h`. */
+const ESCALATE_AFTER_PATTERN = /^([1-9][0-9]*)(m|h)$/;
 
 /** What the author declares the run may do; null means not declared. */
 export interface Posture {
@@ -343,13 +355,43 @@ function parseDelivery(raw: unknown): Result<Delivery> {
   if (!isPlainObject(raw)) {
     return { ok: false, reason: 'delivery-invalid', detail: `expected ${LOCAL_ONLY} or an object` };
   }
-  const unknown = Object.keys(raw).find((key) => key !== 'targets' && key !== 'onFailure');
+  const unknown = Object.keys(raw).find((key) => key !== 'targets' && key !== 'onFailure' && key !== 'escalateAfter');
   if (unknown !== undefined) return { ok: false, reason: 'unknown-key', detail: `delivery.${unknown}` };
   const targets = raw.targets ?? [];
   if (!isTargetList(targets)) return { ok: false, reason: 'delivery.targets-invalid' };
   const onFailure = raw.onFailure ?? null;
   if (onFailure !== null && !isTargetList(onFailure)) return { ok: false, reason: 'delivery.onFailure-invalid' };
-  return { ok: true, value: { mode: 'targets', targets: [...targets], onFailure: onFailure === null ? null : [...onFailure] } };
+  const escalate = parseEscalateAfter(raw.escalateAfter);
+  if (!escalate.ok) return escalate;
+  return {
+    ok: true,
+    value: {
+      mode: 'targets',
+      targets: [...targets],
+      onFailure: onFailure === null ? null : [...onFailure],
+      // The key is left out when the bot declares none, so a bot that never escalates parses as it always did.
+      ...(escalate.value === null ? {} : { escalateAfterMs: escalate.value }),
+    },
+  };
+}
+
+/**
+ * Parse the optional escalation time into milliseconds. Absent or null means
+ * the bot never escalates, which is the default: nothing reaches a second chat
+ * unless the author asks for it.
+ */
+function parseEscalateAfter(raw: unknown): Result<number | null> {
+  if (raw === undefined || raw === null) return { ok: true, value: null };
+  const match = typeof raw === 'string' ? ESCALATE_AFTER_PATTERN.exec(raw.trim()) : null;
+  const minutes = match === null ? null : Number(match[1]) * (match[2] === 'h' ? 60 : 1);
+  if (minutes === null || minutes < ESCALATE_AFTER_MINUTES_MIN || minutes > ESCALATE_AFTER_MINUTES_MAX) {
+    return {
+      ok: false,
+      reason: 'delivery.escalateAfter-invalid',
+      detail: `expected minutes or hours such as 10m or 2h, from ${ESCALATE_AFTER_MINUTES_MIN}m to ${ESCALATE_AFTER_MINUTES_MAX / 60}h`,
+    };
+  }
+  return { ok: true, value: minutes * 60_000 };
 }
 
 function optionalString(raw: Record<string, unknown>, key: string): Result<string | null> {

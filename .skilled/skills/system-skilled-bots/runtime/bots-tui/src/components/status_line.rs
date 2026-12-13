@@ -186,9 +186,9 @@ fn lead_parts(
         ]);
     }
     let flag = overflow?;
-    // The header reads its own warning by the same rule, so a flag keeps one meaning in both rows:
-    // a failed read and a listener that is down are failures, and a stale age is not.
-    let style = if flag == "status failed" || flag.starts_with("listener down") {
+    // The header's own rule, so a flag keeps one meaning in both rows: a failed read and a listener
+    // that needs a look are failures, and a stale age is not.
+    let style = if crate::components::header::is_failure(flag) {
         look.role(|roles| roles.flag_failed)
     } else {
         look.role(|roles| roles.flag_stale)

@@ -24,7 +24,7 @@ import { channelFolder, ensureChannelState, STATE_DIR_MODE, STATE_FILE_MODE, wri
  * list a new channel is added to: the type, the network list and every list
  * the delivery, conversation and CLI code reads are derived from it.
  */
-export const CHANNEL_NAMES = ['terminal', 'telegram', 'slack', 'signal', 'whatsapp', 'ntfy'] as const;
+export const CHANNEL_NAMES = ['terminal', 'telegram', 'slack', 'signal', 'whatsapp', 'ntfy', 'discord', 'teams', 'webpush'] as const;
 
 /** The chat transports an adapter can serve. */
 export type ChannelName = (typeof CHANNEL_NAMES)[number];
@@ -297,6 +297,39 @@ export const CAPABILITY_MATRIX: Readonly<Record<ChannelName, ChannelCapabilities
     react: false,
     file: false,
   }),
+  discord: Object.freeze({
+    sendText: true,
+    receiveText: true,
+    buttons: true,
+    numberedReply: false,
+    groupKnown: true,
+    edit: true,
+    react: false,
+    file: false,
+  }),
+  // A prompt is an Adaptive Card whose buttons post back to the webhook, and an answered card is replaced in place.
+  // A typed number answers the card too, for a client that shows only the card's numbered fallback text.
+  teams: Object.freeze({
+    sendText: true,
+    receiveText: true,
+    buttons: true,
+    numberedReply: true,
+    groupKnown: true,
+    edit: true,
+    react: false,
+    file: false,
+  }),
+  // A push carries a title and a link only. Buttons are drawn on the page the link opens, so a prompt is held here and answered there.
+  webpush: Object.freeze({
+    sendText: true,
+    receiveText: false,
+    buttons: true,
+    numberedReply: false,
+    groupKnown: false,
+    edit: false,
+    react: false,
+    file: false,
+  }),
 });
 
 const HOUR_MS = 3_600_000;
@@ -323,6 +356,14 @@ export const CHANNEL_DESCRIPTORS: Readonly<Record<ChannelName, ChannelDescriptor
   whatsapp: Object.freeze({ name: 'whatsapp', chunkLimit: 4096, chunkUnit: 'code-points', ackPolicy: 'after-seen-record', redeliveryWindowMs: 36 * HOUR_MS, minIntervalMs: 0, groupMinIntervalMs: 0, tier: 'b' }),
   // A notice is one post and ntfy publishes no per-topic figure, so it declares no interval.
   ntfy: Object.freeze({ name: 'ntfy', chunkLimit: 4096, chunkUnit: 'utf8-bytes', ackPolicy: 'none', redeliveryWindowMs: null, minIntervalMs: 0, groupMinIntervalMs: 0, tier: 'd' }),
+  // Discord paces each route by its rate-limit headers and names no per-chat figure, so it declares none. A resume replays
+  // what a dropped socket missed and Discord documents no bound on that replay, so its seen records are kept a week.
+  discord: Object.freeze({ name: 'discord', chunkLimit: 2000, chunkUnit: 'code-points', ackPolicy: 'none', redeliveryWindowMs: UNDOCUMENTED_REDELIVERY_MS, minIntervalMs: 0, groupMinIntervalMs: 0, tier: 'a' }),
+  // Teams allows a bot 7 posts a second and 60 in 30 seconds in one conversation, so half a second keeps the tighter window.
+  // Every inbound call carries a token Microsoft signed, the signed-webhook tier.
+  teams: Object.freeze({ name: 'teams', chunkLimit: 4000, chunkUnit: 'code-points', ackPolicy: 'after-seen-record', redeliveryWindowMs: UNDOCUMENTED_REDELIVERY_MS, minIntervalMs: 500, groupMinIntervalMs: 500, tier: 'b' }),
+  // A push service publishes no per-device figure and a prompt is one push, so web push declares no interval.
+  webpush: Object.freeze({ name: 'webpush', chunkLimit: 4096, chunkUnit: 'utf8-bytes', ackPolicy: 'none', redeliveryWindowMs: null, minIntervalMs: 0, groupMinIntervalMs: 0, tier: 'd' }),
 });
 
 /**
@@ -416,8 +457,11 @@ export const INTENT_CAPABILITY: Readonly<Record<ChannelIntentKind, CapabilityKey
   text: 'sendText', buttons: 'buttons', edit: 'edit', react: 'react', file: 'file',
 });
 
-/** The longest button label each channel draws, in code points. A channel with no row has no cap. Slack caps a button label at 75. */
-export const BUTTON_LABEL_MAX: Readonly<Partial<Record<ChannelName, number>>> = Object.freeze({ slack: 75 });
+/** The longest button label each channel draws, in code points. A channel with no row has no cap. Slack caps a button label at 75 and Discord at 80. */
+export const BUTTON_LABEL_MAX: Readonly<Partial<Record<ChannelName, number>>> = Object.freeze({ slack: 75, discord: 80 });
+
+/** The most buttons one prompt draws on each channel. A channel with no row has no cap. Discord takes five rows of five buttons on one message and refuses a sixth row. */
+export const BUTTON_COUNT_MAX: Readonly<Partial<Record<ChannelName, number>>> = Object.freeze({ discord: 25 });
 
 /**
  * The label of each button a prompt draws.
@@ -1027,6 +1071,171 @@ export function readListenerHealth(stateRoot: string, identity: string, channel:
   const held = readLease(listenLeaseFile(stateRoot, identity, channel));
   if (held === null || !leaseLive(held)) return { state: 'down' };
   return { state: 'up', since: held.startedAt, pid: held.pid };
+}
+
+/** How many failed polls or connects in a row mark a live listener degraded rather than up. */
+export const LISTENER_DEGRADED_FAILURES = 3;
+
+/** How long a run of successful polls goes without rewriting the health file, so a busy chat is not one write per message. */
+export const LISTENER_HEALTH_HEARTBEAT_MS = 60_000;
+
+/**
+ * What the last poll or connect of a listener came to. `halted` is a stop the
+ * provider forced for a reason other than the credential, such as a setting
+ * of the bot's app the provider refuses; a relaunch cannot fix it.
+ */
+export type ListenerPollResult = 'ok' | 'failed' | 'credential-rejected' | 'halted';
+
+/** The health file a running listener keeps beside its lease. It holds no provider text, only the outcome and its count. */
+export interface ListenerHealthRecord {
+  schemaVersion: 1;
+  /** The listener process that wrote it, so a record left by an earlier process is never read as the live one's. */
+  pid: number;
+  lastResult: ListenerPollResult;
+  lastAt: string;
+  /** Failed polls or connects since the last success. */
+  consecutiveFailures: number;
+  /** For a halted listener, the provider's reason in a few words, such as a close code. */
+  reason?: string;
+  /** For a listener waiting out a provider limit, when it connects again. */
+  resumesAt?: string;
+}
+
+/** The health file of one channel's listener. Creates nothing. */
+export function listenHealthFile(stateRoot: string, identity: string, channel: ChannelName): string {
+  return join(channelFolder(stateRoot, identity), `listen-${channel}.health.json`);
+}
+
+/**
+ * Read one listener's health file.
+ *
+ * @returns The record, or null when the file is missing or does not hold one.
+ */
+export function readListenerHealthRecord(stateRoot: string, identity: string, channel: ChannelName): ListenerHealthRecord | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(readFileSync(listenHealthFile(stateRoot, identity, channel), 'utf8'));
+  } catch {
+    return null;
+  }
+  if (typeof parsed !== 'object' || parsed === null) return null;
+  const record = parsed as Partial<ListenerHealthRecord>;
+  if (typeof record.pid !== 'number' || typeof record.lastAt !== 'string') return null;
+  if (record.lastResult !== 'ok' && record.lastResult !== 'failed' && record.lastResult !== 'credential-rejected' && record.lastResult !== 'halted') return null;
+  if (typeof record.consecutiveFailures !== 'number' || !Number.isSafeInteger(record.consecutiveFailures) || record.consecutiveFailures < 0) return null;
+  if (record.reason !== undefined && typeof record.reason !== 'string') return null;
+  if (record.resumesAt !== undefined && typeof record.resumesAt !== 'string') return null;
+  return record as ListenerHealthRecord;
+}
+
+/**
+ * One listener's state as status shows it, joined from the lease and the health file.
+ *
+ * `credential-rejected` is a listener that stopped because the provider refused its credential; it
+ * stays stopped until the operator sets a new one. `halted` is a listener the provider stopped
+ * for another reason a relaunch cannot fix, named in `reason`. `degraded` is a live listener whose
+ * polls or connects keep failing, or one waiting out a provider limit until `resumesAt`. A live listener whose health file is missing, unreadable or written by
+ * another process reads `up` with `healthStale` true, so a missing heartbeat is never shown as a
+ * healthy one.
+ */
+export type ListenerState =
+  | { state: 'up' | 'degraded'; since: string; pid: number; failures: number | null; lastPollAt: string | null; healthStale: boolean; resumesAt: string | null }
+  | { state: 'credential-rejected'; at: string }
+  | { state: 'halted'; at: string; reason: string }
+  | { state: 'down' };
+
+/** Read one listener's state from its lease and its health file. Reads two files and writes nothing. */
+export function readListenerState(stateRoot: string, identity: string, channel: ChannelName): ListenerState {
+  const lease = readListenerHealth(stateRoot, identity, channel);
+  const record = readListenerHealthRecord(stateRoot, identity, channel);
+  const stopped = (found: ListenerHealthRecord): ListenerState | null => {
+    if (found.lastResult === 'credential-rejected') return { state: 'credential-rejected', at: found.lastAt };
+    if (found.lastResult === 'halted') return { state: 'halted', at: found.lastAt, reason: found.reason ?? 'stopped by the provider' };
+    return null;
+  };
+  if (lease.state === 'down') return (record === null ? null : stopped(record)) ?? { state: 'down' };
+  if (record === null || record.pid !== lease.pid) {
+    return { state: 'up', since: lease.since, pid: lease.pid, failures: null, lastPollAt: null, healthStale: true, resumesAt: null };
+  }
+  // The listener ends its loop on a rejection or a halt, so a live lease beside one is a listener on its way out.
+  const ended = stopped(record);
+  if (ended !== null) return ended;
+  const resumesAt = record.resumesAt ?? null;
+  const degraded = record.consecutiveFailures >= LISTENER_DEGRADED_FAILURES || resumesAt !== null;
+  return { state: degraded ? 'degraded' : 'up', since: lease.since, pid: lease.pid, failures: record.consecutiveFailures, lastPollAt: record.lastAt, healthStale: false, resumesAt };
+}
+
+/** What a listener loop reports after each poll or connect. */
+export interface ListenerHealthWriter {
+  /** A poll or connect that worked. */
+  ok(): void;
+  /** A poll or connect that failed and will be tried again. */
+  failed(): void;
+  /** The provider rejected the credential, so the loop is ending. */
+  rejected(): void;
+  /** The provider stopped the listener for another reason a relaunch cannot fix, so the loop is ending. */
+  halted(reason: string): void;
+  /** The listener is alive but holds off connecting until a provider limit clears at the given time. */
+  waiting(resumesAt: string): void;
+}
+
+/**
+ * The health writer of one listener loop. Every outcome change and every failure is written, and
+ * a run of successes is written at most once a heartbeat. A write that fails never stops the
+ * listener: it logs one line when writes start failing and one when they work again.
+ */
+export function createListenerHealthWriter(input: {
+  stateRoot: string;
+  identity: string;
+  channel: ChannelName;
+  log: (line: string) => void;
+  now?: () => Date;
+}): ListenerHealthWriter {
+  const now = input.now ?? (() => new Date());
+  const path = listenHealthFile(input.stateRoot, input.identity, input.channel);
+  let failures = 0;
+  let lastResult: ListenerPollResult | null = null;
+  let lastWrittenAt = 0;
+  let unwritable = false;
+
+  const record = (result: ListenerPollResult, extra: { reason?: string; resumesAt?: string } = {}): void => {
+    const at = now();
+    if (result === 'ok' && lastResult === 'ok' && at.getTime() - lastWrittenAt < LISTENER_HEALTH_HEARTBEAT_MS) return;
+    // A waiting record is not a success, so the next success always writes over it.
+    lastResult = extra.resumesAt === undefined ? result : null;
+    const health: ListenerHealthRecord = { schemaVersion: 1, pid: process.pid, lastResult: result, lastAt: at.toISOString(), consecutiveFailures: failures, ...extra };
+    try {
+      writeStateFile(path, health);
+      lastWrittenAt = at.getTime();
+      if (unwritable) input.log(`bots: ${input.channel} health file writes again at ${path}`);
+      unwritable = false;
+    } catch (error: unknown) {
+      // Force the next success to try again rather than wait out a heartbeat it never wrote.
+      lastResult = null;
+      if (!unwritable) input.log(`bots: ${input.channel} health file did not write at ${path}: ${(error as NodeJS.ErrnoException | null)?.code ?? String(error)}`);
+      unwritable = true;
+    }
+  };
+
+  return {
+    ok(): void {
+      failures = 0;
+      record('ok');
+    },
+    failed(): void {
+      failures += 1;
+      record('failed');
+    },
+    rejected(): void {
+      record('credential-rejected');
+    },
+    halted(reason: string): void {
+      record('halted', { reason });
+    },
+    waiting(resumesAt: string): void {
+      record('failed', { resumesAt });
+    },
+  };
 }
 
 // ───────────────────────────────────────────────────────────────────

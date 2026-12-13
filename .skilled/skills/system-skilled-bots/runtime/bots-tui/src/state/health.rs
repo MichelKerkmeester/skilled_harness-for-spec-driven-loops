@@ -3,9 +3,9 @@
 // ───────────────────────────────────────────────────────────────────
 
 //! The health page's data and the rows it draws from the status read: a block for each bot that
-//! needs a look, a line for each listener that is down, and a calm line when neither applies. The
-//! settings page shares its sheet and keys: how the screen was started and the flag that changes
-//! each setting.
+//! needs a look, a line for each listener that is not healthy, and a calm line when neither
+//! applies. The settings page shares its sheet and keys: how the screen was started and the flag
+//! that changes each setting.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -22,6 +22,11 @@ use super::{bot_name, bots_by_attention, PaneState, State};
 
 /// The line the page draws when no bot and no listener needs a look.
 pub const CALM_LINE: &str = "Nothing needs a look.";
+
+/// The listener states that need a look: failing polls, a credential the provider refused, a stop
+/// the provider forced for a setting a relaunch cannot fix, or no listener running at all. Any
+/// other word, `up` among them, is left off the page.
+const UNHEALTHY_LISTENER_STATES: [&str; 4] = ["degraded", "credential-rejected", "halted", "down"];
 
 /// The line the page draws before the first status read lands, when it knows nothing yet.
 const WAITING_LINE: &str = "No status read has landed yet.";
@@ -95,7 +100,7 @@ pub enum HealthRow {
     /// The command that repairs the bot, drawn on a row of its own so it copies whole. The screen
     /// never runs it.
     Fix(String),
-    /// A listener that is down.
+    /// A listener that is degraded, stopped on a rejected credential, or down.
     Listener(String),
     /// A line about the page as a whole: calm, waiting for a read, or reading an older one.
     Note(String),
@@ -154,11 +159,11 @@ pub fn health_rows(state: &State) -> Vec<HealthRow> {
         .rows
         .listeners
         .iter()
-        .filter(|listener| listener.state == "down")
+        .filter(|listener| UNHEALTHY_LISTENER_STATES.contains(&listener.state.as_str()))
         .map(|listener| {
             HealthRow::Listener(printable(&format!(
-                "listener down: {} ({})",
-                listener.channel, listener.identity
+                "listener {}: {} ({})",
+                listener.state, listener.channel, listener.identity
             )))
         })
         .collect();
@@ -440,6 +445,32 @@ mod tests {
         assert_eq!(
             health_rows(&quiet),
             vec![HealthRow::Note(CALM_LINE.to_string())]
+        );
+    }
+
+    /// A degraded listener, one stopped on a rejected credential and one the provider halted each
+    /// get a line naming its state, beside a down one, while an `up` listener and a word the page does not know get none.
+    #[test]
+    fn health_degraded_and_credential_rejected_listeners_are_named() {
+        let state = landed(
+            vec![bot("calm", "ok")],
+            vec![
+                listener("telegram", "degraded"),
+                listener("slack", "credential-rejected"),
+                listener("discord", "halted"),
+                listener("signal", "down"),
+                listener("whatsapp", "up"),
+                listener("ntfy", "unheard-of"),
+            ],
+        );
+        assert_eq!(
+            health_rows(&state),
+            vec![
+                HealthRow::Listener("listener degraded: telegram (o/r)".to_string()),
+                HealthRow::Listener("listener credential-rejected: slack (o/r)".to_string()),
+                HealthRow::Listener("listener halted: discord (o/r)".to_string()),
+                HealthRow::Listener("listener down: signal (o/r)".to_string()),
+            ]
         );
     }
 

@@ -15,11 +15,14 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { channelLockFile, readChannelConfig, readListenerHealth, withStateLock, writeChannelConfig } from './channel.js';
+import { clearDiscordHealth, createDiscordTransport } from './channel-discord.js';
 import { readLinks, readRoster, rosterAdd, startLink, unlinkChannel } from './channel-link.js';
 import { createNtfyTransport, NTFY_LINK_SUFFIX, NTFY_SERVER_SUFFIX } from './channel-ntfy.js';
 import { createSignalTransport, SIGNAL_DAEMON_URL } from './channel-signal.js';
 import { createSlackTransport } from './channel-slack.js';
+import { createTeamsTransport, TEAMS_APP_ID_SUFFIX, TEAMS_LISTEN_HOST, TEAMS_LISTEN_PORT, TEAMS_TENANT_ID_SUFFIX, TEAMS_WEBHOOK_PATH } from './channel-teams.js';
 import { createTelegramTransport } from './channel-telegram.js';
+import { createWebPushTransport, readWebPushOrigin, WEBPUSH_ORIGIN_SUFFIX, WEBPUSH_VAPID_SUFFIX, webpushLinkUrl } from './channel-webpush.js';
 import {
   createWhatsAppTransport,
   WHATSAPP_APP_SECRET_SUFFIX,
@@ -41,12 +44,14 @@ import {
   updateSetupScope,
 } from './setup-steps.js';
 import { identityStatePaths } from './state-root.js';
+import { generateVapidPrivateKey } from './webpush-crypto.js';
 
 import type { ChannelConfig, ConfiguredChannel } from './channel.js';
 import type { LinksFile } from './channel-link.js';
 import type { NtfyProbeResult } from './channel-ntfy.js';
 import type { ProbeResult as SignalProbeResult } from './channel-signal.js';
 import type { ProbeResult as TelegramProbeResult } from './channel-telegram.js';
+import type { WebPushProbeResult } from './channel-webpush.js';
 import type { HostTool } from './host-tools.js';
 import type { InstallerSeams, TunnelSpec } from './installer.js';
 import type { Result } from './repo-config.js';
@@ -167,7 +172,7 @@ interface ProbedName {
  * and a missing secret, then differs in how it names a failure, so the failure
  * line reads this union instead of one transport's own set.
  */
-type ProbeAnswer = SignalProbeResult | TelegramProbeResult | NtfyProbeResult;
+type ProbeAnswer = SignalProbeResult | TelegramProbeResult | NtfyProbeResult | WebPushProbeResult;
 
 /** The probe answers a failure prints a line for, because a passing probe already returned. */
 type ProbeFailure = Extract<ProbeAnswer, { ok: false }>;
@@ -307,6 +312,27 @@ function verifyTokenStep(options: ChannelSetupOptions, name: string): SetupStep 
 }
 
 /**
+ * A key the host makes for itself, stored without ever being shown.
+ *
+ * Nobody types it and nobody reads it: the web push token key and VAPID key
+ * are made here and read only by the transport, so no line, log or command
+ * line ever holds them.
+ */
+function generatedSecretStep(options: ChannelSetupOptions, name: string, make: () => string): SetupStep {
+  const asked = secretStep(options, name);
+  return {
+    id: `secret:${name}`,
+    commands: () => [],
+    check: asked.check,
+    apply: async () => {
+      const stored = storeSecret(options, name, make());
+      if (!stored.ok) return { state: 'failed', detail: stored.reason };
+      return { state: 'done', detail: null, undo: { kind: 'secret', name } };
+    },
+  };
+}
+
+/**
  * The Signal account number, whose step links this machine as a device first.
  *
  * signal-cli prints the QR code it links with on the terminal, so the operator
@@ -384,7 +410,7 @@ function probeStep(options: ChannelSetupOptions, base: string, probed: ProbedNam
       const probe = createProbe(options, base);
       const result = await probe();
       // Only a public handle is worth naming, so an account number never reaches a line or the link step.
-      const publicName = options.channel === 'telegram' || options.channel === 'slack';
+      const publicName = options.channel === 'telegram' || options.channel === 'slack' || options.channel === 'discord';
       if (result.ok) {
         if (publicName) probed.name = result.name;
         return { state: 'done', detail: publicName ? `ready as ${result.name}` : 'probe passed' };
@@ -744,6 +770,10 @@ function linkStep(options: ChannelSetupOptions, base: string, probed: ProbedName
         : { state: 'missing', detail: null };
     },
     apply: async () => {
+      // A web push code is useless without the origin its link names, so the origin is read before a code is
+      // minted, and a refused run leaves any link printed earlier still pending.
+      const origin = options.channel === 'webpush' ? readWebPushOrigin(options.stateRoot, options.identity, base, options.secretOptions) : null;
+      if (origin !== null && !origin.ok) return { state: 'failed', detail: origin.reason };
       const started = startLink({
         stateRoot: options.stateRoot,
         identity: options.identity,
@@ -755,7 +785,13 @@ function linkStep(options: ChannelSetupOptions, base: string, probed: ProbedName
       if (!started.ok) return { state: 'failed', detail: started.reason };
 
       if (options.channel === 'whatsapp') options.io.out(callbackLine(options));
-      options.io.out(`bots: send this code to the bot within five minutes: ${started.value.code}`);
+      if (origin !== null && origin.ok) {
+        // The page takes its code only from this link, so the code is never typed and a six-digit one never exists.
+        options.io.out('bots: open this link on the phone within five minutes and turn on notices; on an iPhone, add the page to the home screen first and paste the link there');
+        options.io.out(`bots: ${webpushLinkUrl(origin.value, started.value.code)}`);
+      } else {
+        options.io.out(`bots: send this code to the bot within five minutes: ${started.value.code}`);
+      }
       const handle = probed.name === null ? null : probed.name.replace(/^@/, '');
       if (options.channel === 'telegram' && handle !== null && handle !== '') {
         options.io.out(`bots: open https://t.me/${handle}`);
@@ -839,12 +875,54 @@ function createProbe(options: ChannelSetupOptions, base: string): () => Promise<
       ...(options.secretOptions ? { secretOptions: options.secretOptions } : {}),
     }).probe;
   }
+  if (options.channel === 'discord') {
+    // The probe reads the bot's own user over REST and never opens the Gateway, so a setup run spends no identify.
+    const transport = createDiscordTransport({
+      stateRoot: options.stateRoot,
+      identity: options.identity,
+      checkoutRoot: options.checkoutRoot,
+      secretName: base,
+      env: options.host.env,
+      resolveEnv: options.host.env,
+      fetch: options.host.fetch,
+      ...(options.secretOptions ? { secretOptions: options.secretOptions } : {}),
+    });
+    return async () => {
+      const result = await transport.probe();
+      // A setup run whose probe passes is the operator's word that the bot is fixed, so a listener's Gateway flag no longer holds it back.
+      if (result.ok) clearDiscordHealth(options.stateRoot, options.identity);
+      return result;
+    };
+  }
+  if (options.channel === 'teams') {
+    return createTeamsTransport({
+      stateRoot: options.stateRoot,
+      identity: options.identity,
+      checkoutRoot: options.checkoutRoot,
+      secretName: base,
+      env: options.host.env,
+      resolveEnv: options.host.env,
+      fetch: options.host.fetch,
+      ...(options.secretOptions ? { secretOptions: options.secretOptions } : {}),
+    }).probe;
+  }
   if (options.channel === 'ntfy') {
     return createNtfyTransport({
       stateRoot: options.stateRoot,
       identity: options.identity,
       secretName: base,
       fetch: options.host.fetch,
+      ...(options.secretOptions ? { secretOptions: options.secretOptions } : {}),
+    }).probe;
+  }
+  if (options.channel === 'webpush') {
+    return createWebPushTransport({
+      stateRoot: options.stateRoot,
+      identity: options.identity,
+      checkoutRoot: options.checkoutRoot,
+      secretName: base,
+      env: options.host.env,
+      resolveEnv: options.host.env,
       ...(options.secretOptions ? { secretOptions: options.secretOptions } : {}),
     }).probe;
   }
@@ -870,6 +948,9 @@ function probeFailureLine(channel: ConfiguredChannel, base: string, result: Prob
     }
     if (channel === 'slack') {
       return `bots: slack rejected a token: check secrets ${base} (xapp-) and ${base}${SLACK_BOT_SUFFIX} (xoxb-)`;
+    }
+    if (channel === 'discord') {
+      return `bots: discord rejected the bot token in secret ${base}: set a new one with bots secret set ${base}`;
     }
     if (channel === 'ntfy') {
       return `bots: ntfy rejected the access token in secret ${base}: set a new one with bots secret set ${base}`;
@@ -922,7 +1003,15 @@ export function channelScope(channel: ConfiguredChannel): string {
  * from the record, so a rerun and a check walk the tunnel the first run
  * installed. ntfy is send-only, so it stores its three values, probes the
  * server before it writes the config and installs the listener that drains
- * its queue, and has no roster step and no link step.
+ * its queue, and has no roster step and no link step. Discord walks the
+ * Telegram order with its own listener job, because it too stores one bot
+ * token and links a chat by a code sent back. Teams stores the app password,
+ * the app id and the tenant id, and its listener step names the loopback
+ * address the host's own ingress must forward to, because setup builds no
+ * tunnel for it.
+ * Web push makes its token key and its VAPID key on the host, asks only for
+ * the page's https origin, and links a device by the code its printed link
+ * carries to the page.
  *
  * @param options - The channel, the identity and the state every step reads.
  * @returns The steps in table order, and an empty table for a channel whose
@@ -934,7 +1023,10 @@ export function channelSteps(options: ChannelSetupOptions): SetupStep[] {
     options.channel !== 'slack' &&
     options.channel !== 'signal' &&
     options.channel !== 'whatsapp' &&
-    options.channel !== 'ntfy'
+    options.channel !== 'ntfy' &&
+    options.channel !== 'discord' &&
+    options.channel !== 'teams' &&
+    options.channel !== 'webpush'
   ) {
     return [];
   }
@@ -975,6 +1067,31 @@ export function channelSteps(options: ChannelSetupOptions): SetupStep[] {
       jobStep(filled, 'listen:ntfy'),
     ];
   }
+  if (filled.channel === 'teams') {
+    const ingress = `bots: note: Teams reaches this listener only through your HTTPS ingress; forward the bot's messaging endpoint https://<your host>${TEAMS_WEBHOOK_PATH} to http://${TEAMS_LISTEN_HOST}:${TEAMS_LISTEN_PORT}${TEAMS_WEBHOOK_PATH}`;
+    return [
+      secretStep(filled, base),
+      secretStep(filled, `${base}${TEAMS_APP_ID_SUFFIX}`),
+      secretStep(filled, `${base}${TEAMS_TENANT_ID_SUFFIX}`),
+      configStep(filled, base),
+      probeStep(filled, base, probed),
+      rosterStep(filled),
+      jobStep(filled, 'listen:teams', ingress),
+      linkStep(filled, base, probed),
+    ];
+  }
+  if (filled.channel === 'webpush') {
+    return [
+      generatedSecretStep(filled, base, () => filled.host.randomHex(32)),
+      generatedSecretStep(filled, `${base}${WEBPUSH_VAPID_SUFFIX}`, generateVapidPrivateKey),
+      secretStep(filled, `${base}${WEBPUSH_ORIGIN_SUFFIX}`),
+      configStep(filled, base),
+      probeStep(filled, base, probed),
+      rosterStep(filled),
+      jobStep(filled, 'listen:webpush'),
+      linkStep(filled, base, probed),
+    ];
+  }
   if (filled.channel === 'whatsapp') {
     const ownWarning =
       tunnelKind(filled) === 'own'
@@ -1001,7 +1118,7 @@ export function channelSteps(options: ChannelSetupOptions): SetupStep[] {
     configStep(filled, base),
     probeStep(filled, base, probed),
     rosterStep(filled),
-    jobStep(filled, 'listen:telegram'),
+    jobStep(filled, filled.channel === 'discord' ? 'listen:discord' : 'listen:telegram'),
     linkStep(filled, base, probed),
   ];
 }
@@ -1226,7 +1343,10 @@ function removalLines(channel: ConfiguredChannel): string[] {
   if (channel === 'signal') return ['bots: remove the linked device skilled-bots in Signal under Settings, Linked devices'];
   if (channel === 'telegram') return ['bots: delete the bot with /deletebot in BotFather if you no longer need it'];
   if (channel === 'slack') return ['bots: delete the app at https://api.slack.com/apps if you no longer need it'];
+  if (channel === 'discord') return ['bots: delete the application at https://discord.com/developers/applications if you no longer need it'];
   if (channel === 'ntfy') return ['bots: remove the user, its access token and the topic on the ntfy server if you no longer need them'];
+  if (channel === 'teams') return ['bots: delete the Azure Bot resource and its app registration in the Azure portal, and remove the app from Teams, if you no longer need them'];
+  if (channel === 'webpush') return ['bots: remove the page from the phone home screen and its hostname from the HTTPS ingress if you no longer need them'];
   return ['bots: remove the app in the Meta developer dashboard if you no longer need it'];
 }
 

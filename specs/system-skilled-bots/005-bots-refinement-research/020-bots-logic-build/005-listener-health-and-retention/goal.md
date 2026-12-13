@@ -8,9 +8,9 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/005-listener-health-and-retention"
-    last_updated_at: "2026-12-12T20:00:00Z"
+    last_updated_at: "2026-12-13T02:50:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Authored the durable directive"
+    recent_action: "Built the phase and logged the evidence"
     next_safe_action: "Execute against the completion criteria"
     blockers: []
     key_files: []
@@ -71,11 +71,15 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| Phase planned | Done | Spec docs written 2026-12-12 on `5bd376a5991`; nothing built yet |
+| Phase planned | Done | Spec docs written 2026-12-12 on `5bd376a5991` |
+| Baseline | Done | Detached copy of `bf660fbff54`: 16 targeted vitest files 587 passed, 0 failed; `cargo test --locked --no-fail-fast` 1309 passed, 0 failed, 1 ignored |
+| Phase built | Done | 16 targeted vitest files 603 passed, 0 failed; typecheck exit 0; cargo 1310 passed, 0 failed; fmt and clippy exit 0 |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None yet | The phase has not started |
+| Whole vitest suite | Not run in the builder worktree by the build brief's rule; the coordinator's merge run is the whole-suite gate |
+| Retention trigger | Runs on the status rebuild's pass, since a plain read applies no retention by design |
+| Health path | In `channel.ts` beside the lease path rather than `state-root.ts` |
 <!-- /ANCHOR:log -->
