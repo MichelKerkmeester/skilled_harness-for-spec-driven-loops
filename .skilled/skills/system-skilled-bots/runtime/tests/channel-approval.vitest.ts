@@ -8,7 +8,7 @@
 // it, and a press or a typed line is answered the way a chat answers it, so
 // the file on disk is the only thing a restart carries.
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -930,6 +930,8 @@ function escalating(made: BotWorld, asked: NeedsYouItem, first: { channel: Chann
     text: 'Which channel?',
     itemId: asked.id,
     runId: asked.runId,
+    // Queued at the start instant, so a pass run at that instant finds it due.
+    now: start,
   });
   if (!queued.ok) throw new Error(queued.reason);
   const recorded = writeEscalation({ stateRoot: made.stateRoot, identity: IDENTITY, itemId: asked.id, runId: asked.runId, afterMs: afterMinutes * 60_000, targets, now: start });
@@ -1011,7 +1013,7 @@ describe('prompt holders', () => {
     const made = world();
     const i = item(made, ['merge', 'open a PR']);
     const start = new Date();
-    prompt(made, i.id, 'telegram', '81234567');
+    prompt(made, i.id, 'telegram', '81234567', start);
     escalating(made, i, { channel: 'telegram', conversation: '81234567' }, [target('ntfy', 'skilled-alerts'), target('slack', 'C1')], start);
 
     // A write for the ntfy chat holds nothing, so its buttons could never look live.
@@ -1060,7 +1062,7 @@ describe('prompt escalation', () => {
     const made = world();
     const i = item(made, ['merge', 'open a PR']);
     const start = new Date();
-    prompt(made, i.id, 'telegram', '81234567');
+    prompt(made, i.id, 'telegram', '81234567', start);
     escalating(made, i, { channel: 'telegram', conversation: '81234567' }, [target('slack', 'C1'), target('ntfy', 'skilled-alerts', true), target('whatsapp', '15550001')], start);
     const reached = (): string[] => listQueueEntries(made.stateRoot, IDENTITY).filter((entry) => entry.channel !== 'telegram').map((entry) => `${entry.channel}:${entry.itemId ?? 'notice'}`);
 
@@ -1084,7 +1086,7 @@ describe('prompt escalation', () => {
     const made = world();
     const i = item(made, ['merge', 'open a PR']);
     const start = new Date();
-    prompt(made, i.id, 'telegram', '81234567');
+    prompt(made, i.id, 'telegram', '81234567', start);
     escalating(made, i, { channel: 'telegram', conversation: '81234567' }, [target('slack', 'C1')], start);
     const settled = answerItem({ checkoutRoot: made.checkoutRoot, itemId: i.id, text: 'merge', env: made.env, surface: 'terminal', actor: 'ada' });
     expect(settled.ok).toBe(true);
@@ -1101,7 +1103,7 @@ describe('prompt escalation', () => {
     const transports = { telegram: fakeTransport(), slack: fakeTransport({ name: 'slack', sends: [refusal] }), signal: fakeTransport({ name: 'signal' }) };
 
     await drainQueue({ stateRoot: made.stateRoot, identity: IDENTITY, transports, hooks: cliHooks(made), now: start });
-    await drainQueue({ stateRoot: made.stateRoot, identity: IDENTITY, transports, hooks: cliHooks(made), now: minutesAfter(start, 10) });
+    await drainQueue({ stateRoot: made.stateRoot, identity: IDENTITY, transports, hooks: cliHooks(made), now: minutesAfter(start, 11) });
     // Slack's send failed for good, so only Slack's hold went and the first chat keeps its buttons.
     expect(readQueueEntry(made.stateRoot, IDENTITY, noticeKey(i.runId, 'slack'))).toMatchObject({ ok: true, value: { state: 'failed' } });
     expect(holdersOf(made, i.id)).toEqual(['telegram:81234567']);
@@ -1109,7 +1111,7 @@ describe('prompt escalation', () => {
     // The first chat's hold goes too, so no chat is left to wait on and the last target is reached on the next pass.
     removePromptEntry(made.stateRoot, IDENTITY, i.id, { channel: 'telegram', conversation: '81234567' });
     expect(holdersOf(made, i.id)).toEqual([]);
-    expect(escalatePrompts({ stateRoot: made.stateRoot, identity: IDENTITY, now: minutesAfter(start, 11) })).toEqual({ ok: true, value: 1 });
+    expect(escalatePrompts({ stateRoot: made.stateRoot, identity: IDENTITY, now: minutesAfter(start, 12) })).toEqual({ ok: true, value: 1 });
     expect(listQueueEntries(made.stateRoot, IDENTITY).filter((entry) => entry.channel === 'signal')).toMatchObject([{ conversationId: '99887766', itemId: i.id }]);
   });
 });
@@ -1206,5 +1208,111 @@ describe('the answered fan-out', () => {
     expect(refused).toMatchObject({ ok: true, value: { kind: 'reply', text: REPLIES.M14({ actor: 'mallory' }), reason: 'answer-not-approver' } });
     expect(readNeedsYouItem(made.stateRoot, IDENTITY, i.id)).toMatchObject({ ok: true, value: { answer: null } });
     expect(holdersOf(made, i.id)).toEqual(['signal:99887766', 'telegram:81234567']);
+  });
+});
+
+describe('review fixes for escalation', () => {
+  /** The answered notes on the queue, as channel and text. */
+  function notesOf(made: BotWorld): Array<[string, string]> {
+    return listQueueEntries(made.stateRoot, IDENTITY).filter((entry) => entry.idempotencyKey.startsWith('answered-')).map((entry) => [entry.channel, entry.text]);
+  }
+
+  it('answered via: a chat escalation queued but did not send yet is told instead of sent the prompt', async () => {
+    const made = world();
+    const i = item(made, ['merge', 'open a PR']);
+    const start = new Date();
+    prompt(made, i.id, 'telegram', '81234567', start);
+    escalating(made, i, { channel: 'telegram', conversation: '81234567' }, [target('signal', '99887766')], start);
+    expect(escalatePrompts({ stateRoot: made.stateRoot, identity: IDENTITY, now: minutesAfter(start, 10) })).toEqual({ ok: true, value: 1 });
+
+    // The answer lands after the signal prompt was queued and before signal's drain sends it.
+    const answered = ask(made, { channel: 'telegram', conversation: { id: '81234567', isGroup: false }, actionId: actionIdFor(i.id, 1), answer: answererVia(made, 'telegram') });
+    expect(answered).toMatchObject({ kind: 'reply', text: REPLIES.M07({ choice: '1', itemId: i.id, actor: 'ada' }) });
+    expect(notesOf(made)).toEqual([['signal', `Prompt ${i.id} was answered via telegram: Answered merge by ada.`]]);
+    expect(readQueueEntry(made.stateRoot, IDENTITY, noticeKey(i.runId, 'signal'))).toMatchObject({ ok: true, value: { state: 'failed', error: { kind: 'item-answered' } } });
+
+    // Signal's drain sends the note and never the stale prompt, and no chat comes to hold the answered item.
+    const signal = fakeTransport({ name: 'signal' });
+    await drainQueue({ stateRoot: made.stateRoot, identity: IDENTITY, transports: { signal }, hooks: cliHooks(made), now: minutesAfter(start, 11) });
+    const sends = signal.calls.filter((call) => call.op === 'send').map((call) => call.intent?.text);
+    expect(sends).toEqual([`Prompt ${i.id} was answered via telegram: Answered merge by ada.`]);
+    expect(holdersOf(made, i.id)).toEqual([]);
+    // A drain that meets the queued prompt before the answer's fan-out ended it is refused at the holder write.
+    expect(writePromptEntry({ stateRoot: made.stateRoot, identity: IDENTITY, itemId: i.id, channel: 'signal', conversation: '99887766' })).toMatchObject({ ok: false, reason: 'item-answered' });
+  });
+
+  it('answered via the terminal: a chat escalation queued but did not send yet is told on the next pass', async () => {
+    const made = world();
+    const i = item(made, ['merge', 'open a PR']);
+    const start = new Date();
+    prompt(made, i.id, 'telegram', '81234567', start);
+    escalating(made, i, { channel: 'telegram', conversation: '81234567' }, [target('signal', '99887766')], start);
+    expect(escalatePrompts({ stateRoot: made.stateRoot, identity: IDENTITY, now: minutesAfter(start, 10) })).toEqual({ ok: true, value: 1 });
+    expect(answerItem({ checkoutRoot: made.checkoutRoot, itemId: i.id, text: 'merge', env: made.env, surface: 'terminal', actor: 'ada' }).ok).toBe(true);
+
+    const signal = fakeTransport({ name: 'signal' });
+    await drainQueue({ stateRoot: made.stateRoot, identity: IDENTITY, transports: { signal }, hooks: cliHooks(made), now: minutesAfter(start, 11) });
+    expect(signal.calls.filter((call) => call.op === 'send').map((call) => call.intent?.text)).toEqual([`Prompt ${i.id} was answered via the terminal: Answered merge by ada.`]);
+    expect(holdersOf(made, i.id)).toEqual(['telegram:81234567']);
+  });
+
+  it('race: a losing answer that removes the entry before the winner tells anyone still tells the third holder', async () => {
+    const made = world();
+    const i = item(made, ['merge', 'open a PR']);
+    const start = new Date();
+    escalating(made, i, { channel: 'signal', conversation: '99887766' }, [target('telegram', '81234567'), target('whatsapp', '15550001')], start);
+    const transports = { signal: fakeTransport({ name: 'signal' }), telegram: fakeTransport(), whatsapp: fakeTransport({ name: 'whatsapp' }) };
+    for (const minutes of [0, 11, 22]) await drainQueue({ stateRoot: made.stateRoot, identity: IDENTITY, transports, hooks: cliHooks(made), now: minutesAfter(start, minutes) });
+    expect(holdersOf(made, i.id)).toEqual(['signal:99887766', 'telegram:81234567', 'whatsapp:15550001']);
+
+    // Telegram's answer is recorded first, and signal's losing answer settles completely before telegram's own settle runs.
+    let loser: ChatAnswerOutcome | null = null;
+    const winnerThenLoser: ChannelAnswerFn = (a) => {
+      const won = answererVia(made, 'telegram')(a);
+      const delivered = (itemId: string): boolean => listQueueEntries(made.stateRoot, IDENTITY).some((entry) => entry.itemId === itemId && entry.channel === 'signal' && entry.state === 'delivered');
+      loser = ask(made, { channel: 'signal', conversation: { id: '99887766', isGroup: false }, text: '1', answer: answererVia(made, 'signal'), delivered });
+      return won;
+    };
+    const winner = ask(made, { channel: 'telegram', conversation: { id: '81234567', isGroup: false }, actionId: actionIdFor(i.id, 2), answer: winnerThenLoser });
+
+    expect(winner).toMatchObject({ kind: 'reply', text: REPLIES.M07({ choice: '2', itemId: i.id, actor: 'ada' }) });
+    expect(loser).toMatchObject({ kind: 'reply', reason: 'item-answered-differently' });
+    expect(readNeedsYouItem(made.stateRoot, IDENTITY, i.id)).toMatchObject({ ok: true, value: { answer: { text: 'open a PR' } } });
+    expect(notesOf(made)).toEqual([['whatsapp', `Prompt ${i.id} was answered via telegram: Answered open a PR by ada.`]]);
+  });
+
+  it('answered via the terminal: a chat is told once even after retention clears the queue entries', async () => {
+    const made = world();
+    const i = item(made, ['merge', 'open a PR']);
+    await twoHolders(made, i);
+    expect(answerItem({ checkoutRoot: made.checkoutRoot, itemId: i.id, text: 'merge', env: made.env, surface: 'terminal', actor: 'ada' }).ok).toBe(true);
+    queueAnsweredPromptEdits({ stateRoot: made.stateRoot, identity: IDENTITY });
+    expect(notesOf(made)).toHaveLength(1);
+
+    // Retention deletes every final entry of an answered item: the prompts, the rewrite and the note.
+    for (const entry of listQueueEntries(made.stateRoot, IDENTITY)) rmSync(queueEntryFile(made.stateRoot, IDENTITY, entry.idempotencyKey));
+    queueAnsweredPromptEdits({ stateRoot: made.stateRoot, identity: IDENTITY });
+    expect(notesOf(made)).toEqual([]);
+  });
+
+  it('escalation: the clock starts when the first chat is sent the prompt, not when the run was delivered', async () => {
+    const made = world();
+    const i = item(made, ['merge', 'open a PR']);
+    const start = new Date();
+    escalating(made, i, { channel: 'telegram', conversation: '81234567' }, [target('signal', '99887766')], start);
+    expect(escalatePrompts({ stateRoot: made.stateRoot, identity: IDENTITY, now: minutesAfter(start, 30) })).toEqual({ ok: true, value: 0 });
+
+    // The first pass in half an hour sends the first chat alone.
+    const telegram = fakeTransport();
+    const signal = fakeTransport({ name: 'signal' });
+    await drainQueue({ stateRoot: made.stateRoot, identity: IDENTITY, transports: { telegram, signal }, hooks: cliHooks(made), now: minutesAfter(start, 30) });
+    expect(telegram.calls.filter((call) => call.op === 'send')).toHaveLength(1);
+    expect(signal.calls.filter((call) => call.op === 'send')).toHaveLength(0);
+
+    // The holder write stamps the wall clock of the send, which here is a moment after start, so the second chat is due ten minutes after it and not before.
+    await drainQueue({ stateRoot: made.stateRoot, identity: IDENTITY, transports: { telegram, signal }, hooks: cliHooks(made), now: minutesAfter(start, 9) });
+    expect(signal.calls.filter((call) => call.op === 'send')).toHaveLength(0);
+    await drainQueue({ stateRoot: made.stateRoot, identity: IDENTITY, transports: { telegram, signal }, hooks: cliHooks(made), now: minutesAfter(start, 11) });
+    expect(signal.calls.filter((call) => call.op === 'send')).toHaveLength(1);
   });
 });

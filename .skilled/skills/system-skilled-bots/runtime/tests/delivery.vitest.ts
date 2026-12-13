@@ -11,7 +11,7 @@ import { dirname, join, resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { answerItem } from '../lib/answer.js';
-import { escalatePrompts, readApprovalIndex } from '../lib/channel-approval.js';
+import { escalatePrompts, readApprovalIndex, writePromptEntry } from '../lib/channel-approval.js';
 import { noticeKey, readQueueEntry } from '../lib/channel-queue.js';
 import { appendMessage, CHAT_SOURCE, conversationFile, humanMessage, removeConversation } from '../lib/conversation.js';
 import { createDesktopSender, deliverRecord, ESCALATION_WAITING, NO_SEND_ENTRY, QUIET_FAILURE_EVIDENCE, resolveDeliveryEntries } from '../lib/delivery.js';
@@ -441,10 +441,46 @@ describe('delivery through the runner', () => {
     expect(index.value.index.escalations[itemId]).toMatchObject({ runId, afterMs: 600_000, waiting: [{ channel: 'slack', conversation: 'C1', notifyOnly: false }] });
     expect(index.value.index.escalations[itemId].waiting[0].text).toContain('Merge the fix branch or open a PR?');
 
+    // Nothing escalates before the first chat is sent the prompt, which a drain marks by writing its holder.
+    expect(escalatePrompts({ stateRoot: world.stateRoot, identity: IDENTITY, now: new Date(Date.now() + 3_600_000) })).toEqual({ ok: true, value: 0 });
+    expect(writePromptEntry({ stateRoot: world.stateRoot, identity: IDENTITY, itemId, channel: 'telegram', conversation: '81234567' }).ok).toBe(true);
+    const started = readApprovalIndex(world.stateRoot, IDENTITY);
+    if (!started.ok) throw new Error(started.reason);
+    expect(started.value.index.escalations[itemId]).toMatchObject({ started: true });
+
     // Once the time passes with no answer, the waiting chat gets the prompt delivery built for it.
-    const later = new Date(Date.parse(index.value.index.escalations[itemId].nextAt) + 1000);
+    const later = new Date(Date.parse(started.value.index.escalations[itemId].nextAt) + 1000);
     expect(escalatePrompts({ stateRoot: world.stateRoot, identity: IDENTITY, now: later })).toEqual({ ok: true, value: 1 });
     expect(readQueueEntry(world.stateRoot, IDENTITY, noticeKey(runId, 'slack'))).toMatchObject({ ok: true, value: { itemId, conversationId: 'C1', runId } });
+  });
+
+  it('escalation: an ntfy target waiting behind the first chat holds and is sent no question text', async () => {
+    const world = botWorld();
+    writeBot(
+      world,
+      'escalate-phone',
+      bot('escalate-phone', '{targets: [telegram:81234567, ntfy:skilled-alerts], escalateAfter: 10m}', 'STUB:decide=Merge the fix branch or open a PR?\nSTUB:option=merge\nSTUB:option=open a PR\n'),
+    );
+    const outcome = await runBot(world.input('escalate-phone'));
+    expect(outcome.kind).toBe('awaiting-decision');
+    const runId = outcome.runId as string;
+    const itemId = outcome.kind === 'awaiting-decision' ? outcome.itemId : '';
+    expect(readQueueEntry(world.stateRoot, IDENTITY, noticeKey(runId, 'ntfy'))).toMatchObject({ ok: false });
+
+    // The stored target is the one title line, never the question or its choices.
+    const index = readApprovalIndex(world.stateRoot, IDENTITY);
+    if (!index.ok) throw new Error(index.reason);
+    const waiting = index.value.index.escalations[itemId].waiting;
+    expect(waiting).toEqual([{ channel: 'ntfy', conversation: 'skilled-alerts', chatThreadId: null, text: 'Skilled bot escalate-phone: needs your decision', notifyOnly: true }]);
+
+    // At its turn the notice goes out with no item, so ntfy never holds the prompt and carries none of its text.
+    expect(writePromptEntry({ stateRoot: world.stateRoot, identity: IDENTITY, itemId, channel: 'telegram', conversation: '81234567' }).ok).toBe(true);
+    expect(escalatePrompts({ stateRoot: world.stateRoot, identity: IDENTITY, now: new Date(Date.now() + 11 * 60_000) })).toEqual({ ok: true, value: 1 });
+    const phone = readQueueEntry(world.stateRoot, IDENTITY, noticeKey(runId, 'ntfy'));
+    if (!phone.ok) throw new Error(phone.reason);
+    expect(phone.value).toMatchObject({ itemId: null, text: 'Skilled bot escalate-phone: needs your decision' });
+    expect(phone.value.text).not.toContain('Merge the fix branch');
+    expect(phone.value.text).not.toContain('open a PR');
   });
 
   it('escalation: a bot that does not opt in still queues its question to every chat target at once', async () => {

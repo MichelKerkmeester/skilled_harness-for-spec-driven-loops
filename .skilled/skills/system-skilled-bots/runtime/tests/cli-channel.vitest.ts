@@ -747,9 +747,11 @@ describe('IO-10 channel list counts the prompts a chat holds', () => {
 });
 
 describe('a failed send drops only its own holder', () => {
-  /** An item prompted in telegram whose escalation to a signal chat is already due. */
+  /** An item whose telegram prompt went out 11 minutes ago, so its escalation to a signal chat is already due. */
   function escalatedPrompt(world: TemporaryStateRoot): NeedsYouItem {
     const item = writeOpenItem(world);
+    const sent = writePromptEntry({ stateRoot: world.stateRoot, identity: world.identity, itemId: item.id, channel: 'telegram', conversation: '81234567', now: new Date(Date.now() - 11 * 60_000) });
+    if (!sent.ok) throw new Error(sent.reason);
     const queued = enqueueChannel({
       stateRoot: world.stateRoot,
       identity: world.identity,
