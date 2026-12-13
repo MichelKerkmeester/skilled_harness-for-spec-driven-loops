@@ -48,9 +48,14 @@ contextType: "general"
 - [x] T006 Add the Panel, Page, Composer and Card contexts (`$C/src/state/context.rs`). Verify: `cargo test --locked --lib context` prints 0 failed. Evidence: `Panel`, `Page`, `Composer` and `Card` contexts in `state/context.rs`; `cargo test --locked --lib context` 0 failed.
 - [x] T007 Map Tab and Shift+Tab to `Key::Tab` after the paste-burst check (`$C/src/event.rs`, `$C/src/keys/mod.rs`). Verify: `cargo test --locked --lib event -- tab paste_with_tab` prints 0 failed. Evidence: `paste_with_tab_keeps_the_tab_in_the_draft` and `tab_toggles_focus_from_every_zone` 1 passed each, `tx_10_` 18 passed, 0 failed.
 - [x] T008 Install the keymap: Ctrl+P opens the palette everywhere, `/` opens it from the panel and page and types in the composer and other text fields, no Ctrl+K palette, digits pick, the Esc ladder, a real Enter per row (`$C/src/keys/`). Verify: `cargo test --locked --test render_keys` prints 0 failed with the `slash` and `ctrl_p` cases, and `rg -c 'Alt\+[1-4]' $C/tests/golden/keys.txt` prints 0. Evidence: `ctrl_p_opens_palette_and_question_mark_opens_help`, `slash_opens_the_menu_only_outside_text_fields`, `the_composer_binds_health_and_palette_keys` (Ctrl+K cuts, no palette), `esc_ladder`, `alt_digits_and_brackets_bind_nothing` pass; `rg -c 'Alt\+[1-4]' tests/golden/keys.txt` prints nothing.
-- [B] T009 Add the palette homes and panel filters (`$C/src/state/palette.rs`, `$C/src/update/shell.rs`). Verify: `cargo test --locked --lib palette -- ask answered conversations health settings` prints 0 failed. Evidence: partial: `conversations` and `health` homes exist (`cargo test --locked --lib palette` 24 passed); `is:answered`, `ask @a @b` and `settings` and the panel filters are not built.
+- [x] T009 Add the palette homes and panel filters (`$C/src/state/palette.rs`, `$C/src/update/shell.rs`). Verify: `cargo test --locked --lib palette -- ask answered conversations health settings` prints 0 failed. Evidence: `settings`, `is:needs`, `is:answered`, `answered today` and `ask @a @b <text>` built beside `conversations` and `health`; `cargo test --locked --lib palette` 24 passed and the render_keys cases `the_ask_line_sends_one_message_to_each_bot_named`, `a_wrong_ask_line_sends_nothing_and_says_why`, `the_settings_command_opens_the_settings_sheet`, `a_panel_filter_names_itself_and_esc_takes_it_off`, `typing_answer_arms_the_waiting_question_before_the_filters` and `palette_lists_every_binding` pass, 0 failed.
 - [x] T010 Rewrite the mapped tests (`$C/tests/`). Verify: every row of `scratch/test-map.md` names a passing test or a reason, and `cargo test --locked --test panes` prints 0 failed. Evidence: every row of `scratch/test-map.md` names a test or a reason; `cargo test --locked --test panes` 52 passed, 0 failed.
-- [x] T014 Migrate the 46 answer_flow tests to the question card; all pass (`$C/tests/answer_flow.rs`, `$C/tests/answer_flow/*.rs`). Verify: `cargo test --locked --test answer_flow` prints 0 failed, and no test in it opens the docked panel. Carried from 004's AC-001 by the parent decision D012. Evidence: `cargo test --locked --test answer_flow` 53 passed, 0 failed, 2 ignored with reasons; no test opens the docked panel, which no longer exists.
+- [x] T014 Migrate the 46 answer_flow tests to the question card; all pass (`$C/tests/answer_flow.rs`, `$C/tests/answer_flow/*.rs`). Verify: `cargo test --locked --test answer_flow` prints 0 failed, and no test in it opens the docked panel. Carried from 004's AC-001 by the parent decision D012. Evidence: `cargo test --locked --test answer_flow` 55 passed, 0 failed, 0 ignored (the two skipped card tests now pass, T016); no test opens the docked panel, which no longer exists.
+- [x] T015 Put `e edit` and `p pause` on the schedule line and bind them (`$C/src/components/schedule_line.rs`, `$C/src/update/lists.rs`, `$C/src/keys/shell.rs`). Verify: `cargo test --locked --lib schedule_line` and `cargo test --locked --test render_keys -- p_opens e_says` print 0 failed. Evidence: `schedule_line_ends_on_the_edit_and_pause_keys`, `p_opens_the_pause_confirm_line_on_the_shown_bot` and `e_says_why_it_opens_no_editor` pass; both keys bind only while the page shows a bot.
+- [x] T016 Unignore the two skipped card tests and make them pass (`$C/src/update/overlay.rs`, `$C/src/layout/overlay.rs`, `$C/src/layout/chat.rs`). Verify: `cargo test --locked --test answer_flow` prints 0 failed, 0 ignored. Evidence: `vr_10_paging_brings_the_ask_back_and_y_approves` and `a_short_screen_keeps_the_typed_answer_in_view` pass; answer_flow 55 passed, 0 ignored.
+- [x] T017 Remove the list code that compiled but drew nothing (`$C/src/components/`, `$C/src/layout/pane.rs`, `$C/src/style/metrics.rs`). Verify: `ls $C/src/components | rg -c 'error_body|loading|routine_row'` prints nothing and clippy exits 0. Evidence: `error_body.rs`, `loading.rs` and `routine_row.rs` deleted, the detail column and dock geometry, list empty states, list titles and list-only sizes removed; clippy exit 0.
+- [x] T018 Make `--nerd-font` draw its icon again (`$C/src/style/sheet.rs`, `$C/src/components/header.rs`). Verify: `cargo test --locked --lib branch_stands an_icon_draws_only` prints 0 failed. Evidence: `the_branch_stands_at_the_right_edge_with_its_icon_under_the_nerd_font` and `an_icon_draws_only_under_the_nerd_font` pass; the gallery's `header` branch state reaches the glyph.
+- [x] T019 Retake the pictures the change draws differently, headless only (`assets/screenshots/terminal-screen/`). Verify: every shot of the run settles and each picture is read by eye. Evidence: shots 27, 115, 118 to 122 retaken and 123 to 125 added with `capture.sh --no-window`, all settled, each read by eye; `validate_document.py` on the index: 0 issues.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -58,9 +63,9 @@ contextType: "general"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [x] T011 Regenerate the key table and help, review the frames, re-record (`$C/tests/golden/`). Verify: `BOTS_FRAMES_ACCEPT=1 design/write-frames.sh` exits 0 after review and `cargo test --locked --test golden` prints 0 failed. Evidence: `bash design/write-frames.sh` exit 0, no test still failing; `cargo test --locked --test golden` 8 passed after review by eye.
+- [x] T011 Regenerate the key table and help, review the frames, re-record (`$C/tests/golden/`). Verify: `BOTS_FRAMES_ACCEPT=1 design/write-frames.sh` exits 0 after review and `cargo test --locked --test golden` prints 0 failed. Evidence: `bash design/write-frames.sh` exit 0, no test still failing; `cargo test --locked --test golden` 8 passed after review by eye; re-recorded again for the palette commands, the page keys and the folded typing card, each diff read.
 - [x] T012 Prove the tabs are gone (`$C`). Verify: `rg -c 'Tab::' $C/src $C/tests` prints nothing. Evidence: `rg -c 'Tab::' src tests` prints nothing.
-- [x] T013 Run the whole gates (`$C`, `$R`). Verify: `cargo test --locked --no-fail-fast 2>&1 | rg -c 'test result: FAILED'` prints 0, vitest prints 0 failed, clippy exits 0. Evidence: `cargo test --locked --no-fail-fast` 1154 passed, 0 failed, 2 ignored; clippy exit 0; vitest not run (no TypeScript changed).
+- [x] T013 Run the whole gates (`$C`, `$R`). Verify: `cargo test --locked --no-fail-fast 2>&1 | rg -c 'test result: FAILED'` prints 0, vitest prints 0 failed, clippy exits 0. Evidence: on the final tree `cargo test --locked --no-fail-fast` 1131 passed, 0 failed, 0 ignored; fmt and clippy exit 0; `npm run typecheck` exit 0 and the 29 vitest files the second merge changed 1054 passed.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -68,9 +73,9 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]` (T009 is blocked on the palette homes)
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Manual verification passed: the ten retaken pictures read by eye (T019)
 - [x] `rg -c 'Tab::'` prints nothing and the key table holds no tab row
 <!-- /ANCHOR:completion -->
 
@@ -166,7 +171,7 @@ N/A: this phase fixes no reported finding, so no finding class applies.
 ## File Organization
 
 - [x] CHK-050 [P1] Temp files in scratch/ only. Verify: `git status --short` lists no new file outside the phase's named paths and `scratch/`. Evidence: `git status --short` lists only crate files, the two frame copies, the screenshot set and this phase folder.
-- [x] CHK-051 [P1] scratch/ cleaned before completion. Verify: `find scratch -type f` prints only `.gitkeep` or files the summary names. Evidence: `scratch/` holds `.gitkeep` and `test-map.md`, which the summary names.
+- [x] CHK-051 [P1] scratch/ cleaned before completion. Verify: `find scratch -type f` prints only `.gitkeep` or files the summary names. Evidence: `scratch/` holds `.gitkeep`, `test-map.md` and `replay-shas.txt`, which the summary names.
 <!-- /ANCHOR:file-org -->
 
 ---

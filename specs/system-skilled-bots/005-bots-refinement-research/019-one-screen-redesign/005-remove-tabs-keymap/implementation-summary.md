@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary: Phase 5: remove-tabs-keymap"
-description: "The tabs, the three list screens, the docked answer panel and the page's own hint line are gone. Tab moves between the bots panel and the page, a waiting question is answered on the card, and the page shows only the shown bot's own story under a title of its name, state word and time."
+description: "The tabs, the three list screens, the docked answer panel and the page's own hint line are gone. The palette carries the settings sheet, the panel filters and a multi-bot ask, the schedule line offers edit and pause, both card gaps are fixed and the dead list code is removed."
 trigger_phrases:
   - "remove tabs keymap implementation summary"
 importance_tier: "normal"
@@ -8,14 +8,15 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/005-remove-tabs-keymap"
-    last_updated_at: "2026-12-13T03:00:00Z"
+    last_updated_at: "2026-12-13T04:20:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Removed the tabs and retook the page pictures"
-    next_safe_action: "Merge into the integration branch; build the missing palette homes before closing"
+    recent_action: "Built the palette homes, page keys and card fixes; retook the pictures"
+    next_safe_action: "Merge into the integration branch"
     blockers: []
     key_files:
-      - ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs"
-      - ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/chat.rs"
+      - ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/palette.rs"
+      - ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/attention.rs"
+      - ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/lists.rs"
       - ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/context.rs"
       - ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs"
       - ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/mod.rs"
@@ -24,7 +25,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "build-019-005"
       parent_session_id: null
-    completion_pct: 90
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -42,7 +43,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 005-remove-tabs-keymap |
-| **Completed** | Not closed: AC-004 is unmet (see Known Limitations) |
+| **Completed** | 2026-12-13, every acceptance row Met |
 | **Level** | 3 |
 | **Base** | `303919a79f0` on `worktrees/703-bots-redesign-005-tabs`, fast-forwarded from the integration head that holds 001, 002, 003, 004, 006 and 007 |
 <!-- /ANCHOR:metadata -->
@@ -60,8 +61,13 @@ The screen carried two models of the same bots: the panel and page beside four t
 - **Only the shown bot's story.** The page keeps only turns whose bot is the shown bot or unaddressed, so another bot's messages never draw there. When a transcript read answers with another bot's conversation, the page says so and draws none of it (shot 122).
 - **Expired items never arm.** An item whose expiry has passed counts as gone for the key table, so the card rests every answer key and the status bar offers only `Esc close`. `an_expired_item_never_arms` checks both.
 - **An answered ask leaves the folded row.** The row above the composer reads the same waiting predicate as the counts and the panel, so an ask answered here leaves it before the next inbox read. Found in the retaken receipt picture.
-- **Answer tests on the card.** The answer_flow tests open the card with Alt+N instead of the docked panel: 53 pass and 2 are ignored with a reason each.
-- **Tab leftovers cleared.** The footers say `Tab bots`, the first-run page shows the four parts of the one screen instead of a tab preview, the gallery's header flag-overflow state draws the flag on the status bar row, and dead style roles (`row_closed`, `mark_done_unseen`, `panel_sending`, `panel_refused`) and the branch glyph are removed. The source READMEs for `screens`, `keys`, `state`, `update`, `style` and `src` drop the deleted files.
+- **Answer tests on the card.** The answer_flow tests open the card with Alt+N instead of the docked panel, and all 55 pass with none ignored.
+- **Palette homes.** `settings` opens a read-only sheet of the flags the screen started with, beside the health page and closed by its keys. `is:needs`, `is:answered` and `answered today` narrow the bots panel, name the filter on its title with the count hidden, rewrite the news line under an answered filter and say so when nothing passes. Esc takes a filter off before it moves the keys. `ask @a @b <text>` sends one message to each bot named, by id or alias, in order, through the chat send path one at a time; a line naming no bot, an unknown bot or no words sends nothing and says why under the filter. The waiting questions rank ahead of the filters, so typing `answer` still arms a question.
+- **Page keys.** The schedule line ends on `e edit · p pause`, as the mockup draws it. `e` opens the shown bot's `BOT.md` in the editor and names why when it cannot; `p` opens the menu's confirm line with pause or resume. Both bind only while the page shows a bot.
+- **Card gaps closed.** Paging the card measured it while the prompt was out of the state, so the limit was 0; it now pages with the prompt in place and snaps to the question. While an answer is typed the other replies fold away, so a 60x14 screen keeps the question and the typed line in view.
+- **Dead list code removed.** The detail column and dock geometry, `error_body.rs`, `loading.rs`, `routine_row.rs`, the list empty states, the stale, filtered and rule titles, the list-only sizes and the activity, inbox and routines details are gone.
+- **`--nerd-font` draws again.** The branch glyph is back, drawn in front of the checkout's branch at the right of the header line.
+- **Tab leftovers cleared.** The footers say `Tab bots`, the first-run page shows the four parts of the one screen instead of a tab preview, the gallery's header flag-overflow state draws the flag on the status bar row, and dead style roles (`row_closed`, `mark_done_unseen`, `panel_sending`, `panel_refused`) are removed. The source READMEs for `screens`, `keys`, `state`, `update`, `style` and `src` drop the deleted files.
 - **Fake CLI scenario.** `fresh-expiry` moves the fixture's expiry to 2099 so a real-clock run (pty, captures) can still answer.
 <!-- /ANCHOR:what-built -->
 
@@ -70,7 +76,7 @@ The screen carried two models of the same bots: the panel and page beside four t
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-The worktree was fast-forwarded to `303919a79f0` and the baseline measured there. The tab model went first, then the page title, hint line and own-turn filter, then the tests, goldens and frame documents. `scratch/test-map.md` lists the 144 removed test functions with the test that now covers each, or the reason none does, plus the dropped golden entries and mockup frames.
+The worktree was fast-forwarded to `303919a79f0` and the baseline measured there. The first three commits were replayed with every hook running (originals in `scratch/replay-shas.txt`: `8b82321db68`, `5d407b517a6`, `23242da6fb9`, each identical to its original), the integration branch was merged twice (`d9eaba0714a`, `d5aafa35263`), and the closing work landed as `355d3f8a737`, `06e9ac92acc` and `918977b37f0`. The tab model went first, then the page title, hint line and own-turn filter, then the tests, goldens and frame documents. `scratch/test-map.md` lists the 144 removed test functions with the test that now covers each, or the reason none does, plus the dropped golden entries and mockup frames.
 
 ### Pictures retaken
 
@@ -83,7 +89,16 @@ All were captured with `capture.sh --no-window` from the repository's harness at
 - `desktop/119-card-receipt.png`: the receipt, hello moved to Done, no folded ask left.
 - `desktop/122-bot-page-digest.png` (new): digest's page while the fixture answers hello's conversation; the page refuses it and names why.
 
-Pictures for item 8 show three different bots: hello (27, 121), archive (120) and digest (122). `assets/screenshots/terminal-screen/index.md` and `contact-sheet.html` carry the new rows. Every other published picture still shows the tabbed screen; the full retake is the docs-and-pictures phase's scope.
+Pictures for item 8 show three different bots: hello (27, 121), archive (120) and digest (122).
+
+A second run from the release build of `06e9ac92acc` (sha256 `c69b216e…6987`) retook 27, 115, 118, 119, 120, 121 and 122, which now end the schedule line on `e edit · p pause`, and added three. Every shot settled and each was read by eye:
+
+- `desktop/115-palette-answer-entry.png`: `/answer` lists the two waiting questions first. The first take of this shot showed the filters ranked above them, which led to the ranking fix.
+- `desktop/123-settings-sheet.png` (new): the settings sheet, each value with the flag that changes it.
+- `desktop/124-panel-filter-needs.png` (new): the panel narrowed to `is:needs`, `2 hidden` on its title, `Esc clear filter` in the bar.
+- `desktop/125-ask-refusal.png` (new): `ask @zz x` refused in red under the kept line.
+
+`assets/screenshots/terminal-screen/index.md` and `contact-sheet.html` carry the new rows. Every other published picture still shows the tabbed screen; the full retake is the docs-and-pictures phase's scope.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -99,6 +114,12 @@ Pictures for item 8 show three different bots: hello (27, 121), archive (120) an
 | The folded ask reads `waiting`, the shared predicate | The counts, the panel and the folded row can no longer disagree about one item |
 | List-only tests are deleted with a reason, not rewritten | They pinned screens that no longer exist; edge cases that still apply were rewritten on the card or page |
 | Pictures retaken only for the page and card | The tab shots need a new shot list, which the docs-and-pictures phase owns |
+| Settings is a read-only sheet on the health overlay | Every setting is a start flag, so the sheet names the flag that changes it instead of offering a toggle the next start would undo |
+| An answered filter narrows the panel and rewrites its news line | The page shows one bot; the panel is where a one-list view of many bots belongs |
+| The ask goes out one bot at a time through the chat send path | It reuses the path that already handles failure and queueing, so a multi-bot ask cannot outrun it |
+| `p` asks through the menu's confirm line | Pausing a bot changes its schedule, so it takes the same second Enter as the menu verbs |
+| Replies other than the typed row fold while typing | The digits type characters then, so the listed replies are inert and a short screen needs the room for the typed line |
+| Card reply clicks are not built | No requirement names them |
 <!-- /ANCHOR:decisions -->
 
 ---
@@ -108,17 +129,18 @@ Pictures for item 8 show three different bots: hello (27, 121), archive (120) an
 
 | Check | Before (`303919a79f0`) | After |
 |-------|--------|-------|
-| `cargo test --locked --no-fail-fast` | 1309 passed, 0 failed, 1 ignored | 1154 passed, 0 failed, 2 ignored, exit 0 (155 fewer: list and tab tests removed with their features, see `scratch/test-map.md`; 1 more ignored) |
-| Per binary after | - | lib 622, answer_flow 53 + 2 ignored, architecture 6, chat 220, cli_client 19, conversations 11, design_md 2, end_to_end 21, gallery 5, golden 8, interposer 5, notices 1, panes 52, pty_smoke 34, render_keys 95 |
-| pty_smoke under load | - | One earlier full run failed `interposer_passes_a_paste_with_escapes_whole`; rerun alone 34 passed, 0 failed; the final full run passed 34 |
+| `cargo test --locked --no-fail-fast` | 1309 passed, 0 failed, 1 ignored | 1131 passed, 0 failed, 0 ignored, exit 0, on the final tree after the second merge. Step by step: 1154 passed and 2 ignored after the tab removal; 1128 after the closing work (the lib lost 34 tests with the deleted modules, answer_flow gained the 2 unignored, render_keys 6); 1129 with the ranking test; 1131 with 2 tests the integration branch brought |
+| Per binary after | - | lib 590, answer_flow 55, architecture 6, chat 220, cli_client 19, conversations 11, design_md 2, end_to_end 21, gallery 5, golden 8, interposer 5, notices 1, panes 52, pty_smoke 34, render_keys 102 |
+| pty_smoke under load | - | One earlier full run failed `interposer_passes_a_paste_with_escapes_whole`; rerun alone 34 passed, 0 failed; every later full run passed 34 |
 | `cargo fmt --check` | - | exit 0 |
 | `cargo clippy --locked --all-targets -- -D warnings` | - | exit 0 |
-| `Tab::` uses in `src` and `tests` | 631 (`git grep -o` at the base) | none: `rg -c 'Tab::' src tests` prints nothing |
-| `cargo test --locked --test answer_flow` | 53 passed | 53 passed, 0 failed, 2 ignored |
+| `Tab::` uses in `src` and `tests` | 631 (`git grep -o` at the base) | none: `rg -c 'Tab::' src tests` prints nothing, exit 1 |
+| `cargo test --locked --test answer_flow` | 53 passed | 55 passed, 0 failed, 0 ignored |
 | `cargo test --locked --lib an_answered_ask` | - | fails without the folded-ask fix, passes with it |
-| `bash design/write-frames.sh` | - | exit 0, both packet copies refreshed, no test still failing |
-| `validate_document.py` on the screenshot index and six source READMEs | - | VALID each |
-| `npx vitest` | - | Not run: no runtime TypeScript changed, and the brief forbids the whole suite |
+| `bash design/write-frames.sh` | - | exit 0, the screen frame copy refreshed, no test still failing |
+| `validate_document.py` on the screenshot index and five source READMEs | - | 0 issues each |
+| `npm run typecheck` | - | exit 0 after the second merge brought TypeScript in |
+| `npx vitest`, the 29 files the second merge changed | - | 29 files, 1054 passed; the merged TypeScript is the integration tip's byte for byte |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -126,13 +148,11 @@ Pictures for item 8 show three different bots: hello (27, 121), archive (120) an
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Palette homes partly built (AC-004 unmet).** `conversations` and `health` reach their homes; `is:answered` / `answered today`, `ask @a @b <text>` and `settings` are not built, and no panel filter exists.
-2. **The schedule line has no `e edit · p pause` part** from the mockup.
-3. **Card gaps found while migrating** (both ignored tests name them): at 24x8 the page stops paging before the card's ask, and at 60x14 the card folds the typed line out of view. Clicks on card replies are not built.
-4. **Fixture expiry versus the real clock.** The fixture's items expired in 2026, so any real-clock run needs `fresh-expiry` to answer.
-5. **Dead list code left behind.** `routine_row.rs`, the list bodies in `empty_state`, `error_body`, `loading`, the list parts of `detail_block`, `PaneKind::List`, the docked overlay layout and comments in `layout/pane.rs`, `pane_title.rs` and `attention_tests` still name lists. They compile and draw nothing on the one screen.
-6. **`--nerd-font` draws no icon now**, since the branch glyph went with the page hint line, and the branch read feeds nothing.
-7. **Spinner frames in `tests/golden/chat.txt`** (9 lines) predate this phase.
+1. **Fixture expiry versus the real clock.** The fixture's items expired in 2026, so any real-clock run needs `fresh-expiry` to answer.
+2. **The non-card prompt path stays in the reducer.** `open_prompt` still takes an on-card flag, and eleven reducer tests in `update/overlay.rs` open the prompt off the card to drive the answer keys without a page. No screen opens it and nothing draws it; moving those tests onto the card is a change of its own.
+3. **Spinner frames in `tests/golden/chat.txt`** (9 lines) predate this phase.
+4. **Cold start (CHK-110)** was not measured.
+5. **Older README drift.** `src/components/README.md` and `tests/gallery/README.md` still name `chat_status`, `inbox_row` and `overlay_panel` from before this phase, and the bots-tui README's key table still describes the list tabs; docs are the docs-and-pictures phase's scope.
 <!-- /ANCHOR:limitations -->
 
 ---
@@ -142,14 +162,14 @@ Pictures for item 8 show three different bots: hello (27, 121), archive (120) an
 | Planned | Actual | Reason |
 |---------|--------|--------|
 | Delete `detail_block`, `picker_row` (T004) | Kept | They hold the chat detail and the bot picker, which the page still draws |
-| Palette homes and panel filters (T009) | Partly | See Known Limitations 1 |
-| Every picture retaken | Six page and card pictures | The tab shots need a new shot list, owned by the docs-and-pictures phase |
-| Commit with every hook gate | Bypassed four gates by their documented variables | The worktree is not provisioned: `@spec-kit/shared` and `js-yaml` are missing, so doc-version-bump, mirror-parity, skill-authoring and spec-remint could not run. The two touched spec packets were validated `--strict` with the provisioned 549 tooling: `RESULT: PASSED` each |
+| Palette homes and panel filters (T009) | Built, plus a settings sheet on the health overlay | - |
+| Every picture retaken | Ten page, card and menu pictures, three of them new | The tab shots need a new shot list, owned by the docs-and-pictures phase |
+| Commit with every hook gate | First three commits bypassed four gates, then replayed with every hook | The first build ran in an unprovisioned worktree; the three commits were replayed with every hook running and no `SPECKIT_SKIP_*`, and the hooks changed nothing |
 | Quiet-minute pty budget | Raised to `4 * (60 / 10 + 1 + 1) + 1 + 2` | The page reads each poll now that it is always on |
 
 ## Seams for the Merge
 
 - **Docs outside the crate** still describe tabs: `skilled-bot-status/references/terminal-screen.md` and `manual-testing-playbook/terminal-screen/tabs-and-navigation.md`. Docs-and-pictures phase.
-- **Published pictures** other than the six above, and the component gallery pictures (the header flag-overflow state is now two rows).
+- **Published pictures** other than the ten above, and the component gallery pictures (the header flag-overflow state is now two rows).
 - **Phone rail tab buttons** in the web or phone surface, if any read the removed tab ids.
-- **Files most likely to conflict:** `keys/mod.rs`, `keys/shell.rs`, `keys/chat.rs`, `state/context.rs`, `state/mod.rs`, `screens/mod.rs`, `screens/bot_page.rs`, `components/sidebar.rs`, `layout/chat.rs`, `update/mod.rs`, `tests/render_keys.rs`, `tests/chat*.rs`, `tests/pty_smoke.rs`, the five goldens, both frame documents and their packet copies, and the screenshot index.
+- **Files most likely to conflict:** `keys/mod.rs`, `keys/shell.rs`, `keys/chat.rs`, `state/context.rs`, `state/mod.rs`, `screens/mod.rs`, `screens/bot_page.rs`, `components/sidebar.rs`, `layout/chat.rs`, `update/mod.rs`, `tests/render_keys.rs`, `tests/chat*.rs`, `tests/pty_smoke.rs`, the five goldens, both frame documents and their packet copies, and the screenshot index. The closing work adds `state/palette.rs`, `state/attention.rs`, `state/health.rs`, `update/lists.rs`, `update/shell.rs`, `components/header.rs`, `components/schedule_line.rs`, `layout/pane.rs` and `components/pane_frame.rs`; `components/header.rs` and `state/health.rs` already met integration work in the second merge.

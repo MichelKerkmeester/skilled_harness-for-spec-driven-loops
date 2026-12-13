@@ -8,7 +8,7 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/005-remove-tabs-keymap"
-    last_updated_at: "2026-12-13T03:00:00Z"
+    last_updated_at: "2026-12-13T04:20:00Z"
     last_updated_by: "claude-opus-5-5"
     recent_action: "Authored the durable directive"
     next_safe_action: "Execute against the completion criteria"
@@ -75,12 +75,16 @@ and findings belong here.
 | Phase planned | Done | Spec docs written 2026-12-12; nothing built yet |
 | Baseline | Done | At `303919a79f0`: cargo 1309 passed, 0 failed, 1 ignored; 631 `Tab::` uses |
 | Tabs removed, keymap on panel and page | Done | `rg -c 'Tab::' src tests` prints nothing; cargo 1154 passed, 0 failed, 2 ignored; fmt and clippy exit 0 |
-| Answer tests on the card | Done | answer_flow 53 passed, 2 ignored with reasons |
-| Palette homes | Open | `conversations` and `health` only; `is:answered`, `ask @a @b`, `settings` not built |
+| Answer tests on the card | Done | answer_flow 55 passed, 0 ignored; both card gaps fixed |
+| Palette homes | Done | `settings`, the three panel filters and `ask @a @b <text>` built beside `conversations` and `health`; AC-004 Met |
+| Page keys, dead list code, `--nerd-font` icon | Done | `e edit · p pause` on the schedule line; list-only components and geometry removed; branch icon on the header |
+| Pictures | Done | 27, 115, 118 to 122 retaken and 123 to 125 added, headless, each read by eye |
+| Final gates | Done | cargo 1131 passed, 0 failed, 0 ignored; fmt and clippy exit 0; typecheck exit 0; 29 merged vitest files 1054 passed |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None yet | The phase has not started |
+| Menu ranking | The first take of shot 115 showed the panel filters ranked above the waiting questions for `answer`; the questions now follow the health command |
+| Second merge | The integration branch met this phase in `state/health.rs` (one doc comment, both kept) and brought a header test that still named the retired tab |
 <!-- /ANCHOR:log -->

@@ -44,6 +44,7 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
+      "scratch/replay-shas.txt",
       "scratch/test-map.md",
       ".skilled/bin/bots.cjs"
     ],
@@ -85,6 +86,12 @@
         "source": "derived"
       },
       {
+        "name": "replay-shas.txt",
+        "kind": "file",
+        "path": "scratch/replay-shas.txt",
+        "source": "derived"
+      },
+      {
         "name": "test-map.md",
         "kind": "doc",
         "path": "scratch/test-map.md",
@@ -115,12 +122,6 @@
         "source": "derived"
       },
       {
-        "name": "In Progress",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
         "name": "Parent Spec",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -128,6 +129,12 @@
       },
       {
         "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -185,17 +192,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "After 004 the panel, page and card do every job the tabs did, but the tabbed model is still compiled in: `Tab::` appears 691 times across the crate and its tests, the key table holds 197 rows with tab, cycle and inbox duplicates, and the event loop has no Tab key, so focus cannot move between the panel and the page",
     "created_at": "2026-12-12T16:56:12Z",
-    "last_save_at": "2026-12-13T02:50:37.800Z",
+    "last_save_at": "2026-12-13T04:04:37.961Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -206,13 +207,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:57f9d57c9a6e78f22ffe5b55378df6cf2a7252cfbe5c658f307dc6cf06bbe6f6",
+    "source_fingerprint": "sha256:421d3bd16a30ee9923daa4b8bc004dd824a2c62d5ff78afc7583f97eac548a9e",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "893afccddab2b7297ee6cd7ea6264f72e72f8a500d72709b97d0f8453ef38240",
+      "spec.md": "c994de10e82f8d115e7210f3337cdd67601cbbaaa77ec7358e45f4352e45d950",
       "plan.md": "442b2c5f3c27a179d9f6708e4c4a43c03d2e7707c1bc535435fca6b96944fe3f",
-      "tasks.md": "971532a3a30b2bc325e55a7d495387306f3845240cd9e7fecf69feef9906afb3",
-      "implementation-summary.md": "9c39fdb2efe81672543c806d5d2bc00603cb83c3f32c193fb016a104863e5725"
+      "tasks.md": "90faab658805496bd0196a2f0c4a5e9b9b982a6f0780b407a53d4a3eaa2f08b8",
+      "implementation-summary.md": "273cee09f024c418666c7fcf76cc42698660e6692f732758be772e322d99927e"
     },
     "last_active_at": null
   }
