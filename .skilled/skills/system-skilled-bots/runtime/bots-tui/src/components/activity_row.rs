@@ -20,16 +20,6 @@ use crate::text::printable;
 // 2. CORE LOGIC
 // ───────────────────────────────────────────────────────────────────
 
-/// The word an activity row draws for its state, with an empty one reading as missing.
-pub fn state_word(row: &ActivityRow) -> String {
-    let raw = row.state.as_str();
-    if raw.is_empty() {
-        "missing".to_string()
-    } else {
-        printable(raw)
-    }
-}
-
 /// How long a working row's run has worked, from its `at`, which the runtime sets to the run's
 /// dispatch. A clock behind the runtime's reads no time at all rather than a span that runs the
 /// wrong way, and an `at` that does not parse has no age.
@@ -140,22 +130,6 @@ fn bytes(n: u64) -> String {
     } else {
         format!("{:.1} MB", value / (KB * KB))
     }
-}
-
-/// Whether a done row's run ended after the run the operator last saw for its bot. Before the
-/// first status read sets what was seen, no run counts as news.
-pub fn done_unseen(state: &State, row: &ActivityRow) -> bool {
-    if row.state != RunState::Done {
-        return false;
-    }
-    let Some(run) = row.run_id.as_deref() else {
-        return false;
-    };
-    state
-        .seen_runs
-        .iter()
-        .find(|(bot, _)| bot == &row.bot_id)
-        .is_some_and(|(_, seen)| run > seen.as_str())
 }
 
 // ───────────────────────────────────────────────────────────────────

@@ -62,6 +62,14 @@ fn label_rows(state: &State, line: FooterLine) -> Vec<&'static Row> {
         {
             continue;
         }
+        // A key a nearer row takes would run that row, so its label here would name a press that
+        // does something else.
+        if let crate::keys::KeyMatch::Exact(key) = row.key {
+            let runs = crate::keys::resolving_row(&stack, &key, &facts);
+            if !runs.is_some_and(|taken| std::ptr::eq(taken, row)) {
+                continue;
+            }
+        }
         if found.iter().any(|kept| kept.label == row.label) {
             continue;
         }

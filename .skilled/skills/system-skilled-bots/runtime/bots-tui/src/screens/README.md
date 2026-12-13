@@ -5,7 +5,7 @@ trigger_phrases:
   - "bots-tui screens"
   - "terminal frame draw order"
   - "pane screen"
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # bots-tui src/screens: what stands where and the order the frame draws in
@@ -87,7 +87,7 @@ src/screens/
 | `bot_page.rs` | `chat_pane` | Builds the picker rows or the transcript window and the composer, and returns them as a `Body` and an optional `Composer`. |
 | `bot_page.rs` | `chat_line`, `STALE_NOTE` | Turns one `ChatLine` into a line through the scroll marker, the turn, the working line or the stale note. |
 
-A pane screen builds a `Body` and never draws it. `pane_frame::Body` carries the title, the list lines, the detail lines and the `PaneKind` that says how much room the list keeps, and `pane_frame::Composer` carries the draft rows and the caret. In a tall body it also carries the frame's top edge titled with the bot's shown name, its alias when it has one and its id otherwise, its bottom edge and the status line under it.
+A pane screen builds a `Body` and never draws it. `pane_frame::Body` carries the title and the lines, and `pane_frame::Composer` carries the draft rows and the caret. In a tall body it also carries the frame's top edge titled with the bot's shown name, its alias when it has one and its id otherwise, its bottom edge and the status line under it.
 
 ---
 

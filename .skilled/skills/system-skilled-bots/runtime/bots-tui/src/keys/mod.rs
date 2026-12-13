@@ -390,6 +390,8 @@ pub enum Action {
     SendArmed,
     /// Take back the card's armed answer, sending nothing.
     Disarm,
+    /// Leave the card's typed answer for its list of replies, keeping the words typed so far.
+    StopTyping,
     /// Leave the prompt's confirm line for the list, sending nothing.
     GrantBack,
     /// Append a character to the typed line.
@@ -566,6 +568,20 @@ pub fn resolve(stack: &[Context], key: &Key, cond: &Cond) -> Option<Action> {
     resolve_in(rows(), stack, key, cond)
 }
 
+/// The row a press of one exact key runs, found the way `resolve` finds its action: the nearest
+/// context first, then table order. A footer draws a row only when it is this row, so a label
+/// never names a key some nearer row takes.
+pub fn resolving_row(stack: &[Context], key: &Key, cond: &Cond) -> Option<&'static Row> {
+    for context in stack {
+        for row in rows() {
+            if row.context == *context && key_matches(row.key, key) && row_holds(row, cond) {
+                return Some(row);
+            }
+        }
+    }
+    None
+}
+
 /// The rows the palette lists, one per distinct label.
 pub fn palette_entries_in<'a>(rows: impl Iterator<Item = &'a Row>) -> Vec<&'a Row> {
     let mut labels: Vec<&'static str> = Vec::new();
@@ -622,6 +638,8 @@ pub fn label_priority(row: &Row) -> u8 {
             | Action::FocusPanel
             | Action::GrantBack
             | Action::Disarm
+            | Action::StopTyping
+            | Action::ClearFilter
             | Action::Close
             | Action::Quit
             | Action::Exit(_) => 3,

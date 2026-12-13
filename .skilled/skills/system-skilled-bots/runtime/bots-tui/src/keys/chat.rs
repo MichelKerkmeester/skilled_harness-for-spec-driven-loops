@@ -564,7 +564,7 @@ pub const CHAT_ROWS: &[Row] = &[
         when: &[],
         action: Action::CloseDetail,
         label: "d/Esc close",
-        description: "Close the detail and return to the list",
+        description: "Close the detail and return to the page",
         line: FooterLine::One,
     },
     Row {
@@ -573,7 +573,7 @@ pub const CHAT_ROWS: &[Row] = &[
         when: &[],
         action: Action::CloseDetail,
         label: "d/Esc close",
-        description: "Close the detail and return to the list",
+        description: "Close the detail and return to the page",
         line: FooterLine::One,
     },
     Row {
@@ -592,6 +592,15 @@ pub const CHAT_ROWS: &[Row] = &[
         action: Action::Suspend,
         label: "Ctrl+Z suspend",
         description: "Suspend the screen to the shell, fg brings it back",
+        line: FooterLine::Help,
+    },
+    Row {
+        context: Context::Detail,
+        key: KeyMatch::Exact(Key::Ctrl('p')),
+        when: &[],
+        action: Action::OpenPalette,
+        label: "Ctrl+P commands",
+        description: "Close this and open the command menu for the page",
         line: FooterLine::Help,
     },
     Row {

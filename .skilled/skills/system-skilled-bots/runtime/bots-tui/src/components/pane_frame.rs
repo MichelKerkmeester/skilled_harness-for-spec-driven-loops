@@ -18,7 +18,7 @@ use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 use ratatui::Frame;
 
-use crate::layout::pane::{geometry, PaneKind};
+use crate::layout::pane::geometry;
 use crate::style::look::{Look, Surface};
 
 // ───────────────────────────────────────────────────────────────────
@@ -32,10 +32,6 @@ pub struct Body {
     pub title: Line<'static>,
     /// The body's lines, drawn below the title and the gap under it.
     pub lines: Vec<Line<'static>>,
-    /// What the body holds, which decides the columns its text keeps. The chat keeps one column
-    /// at every width, so a pane that draws within a margin of its cell says so here rather than
-    /// in the geometry.
-    pub kind: PaneKind,
 }
 
 /// The chat composer's rows and, in a tall body, the frame around them.
@@ -68,8 +64,8 @@ impl Composer {
 ///
 /// A body that names itself elsewhere carries no caption, so its list takes the caption row and
 /// the gap row under it as well.
-pub fn list_rect(area: Rect, kind: PaneKind, _captioned: bool) -> Rect {
-    geometry(area, kind).list
+pub fn list_rect(area: Rect) -> Rect {
+    geometry(area).list
 }
 
 /// The row key drawn at one screen cell, read from the keys a list body built beside its lines.
@@ -84,7 +80,7 @@ pub fn row_at<K: Clone>(
     column: u16,
     row: u16,
 ) -> Option<K> {
-    let list = list_rect(area, body.kind, !body.title.spans.is_empty());
+    let list = list_rect(area);
     if column < list.x || column >= list.right() || row < list.y || row >= list.bottom() {
         return None;
     }
@@ -238,9 +234,9 @@ fn paint_framed(
     caret: bool,
     focused: bool,
 ) -> usize {
-    let Body { title, lines, kind } = body;
+    let Body { title, lines } = body;
     let count = lines.len();
-    let g = geometry(area, kind);
+    let g = geometry(area);
     // The composer and the list share the text rows inside the pane's rule.
     let inner = g.list;
     let has_composer = composer.is_some();
@@ -263,7 +259,7 @@ fn paint_framed(
         .y
         .saturating_add(inner.height.saturating_sub(1))
         .saturating_sub(u16::try_from(under).unwrap_or(u16::MAX));
-    let mut list = list_rect(area, kind, true);
+    let mut list = list_rect(area);
     if has_composer {
         list.height = list
             .height
@@ -510,7 +506,6 @@ mod tests {
         let body = Body {
             title: Line::from("Activity"),
             lines: vec![Line::from("first")],
-            kind: PaneKind::Page,
         };
         terminal
             .draw(|frame| {
@@ -549,7 +544,6 @@ mod tests {
                 Line::from("three"),
                 Line::from("four"),
             ],
-            kind: PaneKind::Page,
         };
         let composer = Composer {
             top: None,
@@ -586,7 +580,6 @@ mod tests {
         let body = Body {
             title: Line::from(""),
             lines: Vec::new(),
-            kind: PaneKind::Chat,
         };
         let composer = Composer {
             top: Some(Line::from("top rule")),
@@ -638,7 +631,6 @@ mod tests {
                 )),
                 Line::from("third"),
             ],
-            kind: PaneKind::Page,
         };
         let mut terminal = Terminal::new(TestBackend::new(20, 4)).expect("the test terminal opens");
         terminal
@@ -646,7 +638,7 @@ mod tests {
                 paint(frame, area, &look, body(&look), None, false, true);
             })
             .expect("the frame draws");
-        let list = list_rect(area, PaneKind::Page, false);
+        let list = list_rect(area);
         let buffer = terminal.backend().buffer();
         for y in list.y..list.bottom() {
             for x in list.x..list.right() {
@@ -688,7 +680,6 @@ mod tests {
         let body = || Body {
             title: Line::from(""),
             lines: vec![Line::from("see https://a.b/c now")],
-            kind: PaneKind::Chat,
         };
         let linked = Look::new(&SHEET, Tier::Rgb, false, false).linked(true);
         let mut terminal = Terminal::new(TestBackend::new(40, 3)).expect("the test terminal opens");
@@ -697,7 +688,7 @@ mod tests {
                 paint(frame, area, &linked, body(), None, false, true);
             })
             .expect("the frame draws");
-        let list = list_rect(area, PaneKind::Chat, false);
+        let list = list_rect(area);
         // The link opens four cells into the line and its last character sits sixteen in.
         let first = list.x.saturating_add(4);
         let last = list.x.saturating_add(16);
@@ -788,7 +779,6 @@ mod tests {
                 let body = Body {
                     title: Line::from(""),
                     lines: lines.iter().cloned().map(Line::from).collect(),
-                    kind: PaneKind::Chat,
                 };
                 paint(frame, area, look, body, None, false, true);
             })
@@ -844,7 +834,6 @@ mod tests {
         let body = |line: &'static str| Body {
             title: Line::from(""),
             lines: vec![Line::from(line)],
-            kind: PaneKind::Chat,
         };
         terminal
             .draw(|frame| {

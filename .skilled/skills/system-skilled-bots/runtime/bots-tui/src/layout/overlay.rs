@@ -309,7 +309,7 @@ fn build(
             .lines
             .extend(lines_of(&gone_options(overlay), width, Ink::Quiet));
     } else {
-        content.rows = replies(state, overlay, width, &mut content.lines);
+        content.rows = replies(state, overlay, width, false, &mut content.lines);
     }
     // The grant's words stand under the replies that offered it.
     if let Some(grant) = item.grants.as_ref() {
@@ -361,6 +361,7 @@ fn replies(
     state: &State,
     overlay: &Overlay,
     width: usize,
+    fold: bool,
     lines: &mut Vec<ContentLine>,
 ) -> Vec<(usize, usize)> {
     let list = crate::state::list_rows(overlay);
@@ -370,9 +371,9 @@ fn replies(
     let mut rows: Vec<(usize, usize)> = Vec::with_capacity(list.len());
     for (index, row) in list.iter().enumerate() {
         let start = lines.len();
-        // While an answer is typed the other replies fold away, so the question, the typed row and
-        // the typed line fit a short screen together and the words are never written blind.
-        if overlay.phase == Phase::Typing && *row != ListRow::Type {
+        // A folded card keeps only the typed row, so the question, that row and the typed line fit
+        // a short screen together and the words are never written blind.
+        if fold && *row != ListRow::Type {
             rows.push((start, start));
             continue;
         }
@@ -598,40 +599,6 @@ pub fn view_size(state: &State, overlay: &Overlay) -> (usize, usize) {
     (usize::from(placed.panel.width), placed.content.room)
 }
 
-/// The list row an open panel draws at one screen cell, so a click picks it the way the arrows
-/// and `Enter` would. The window is the one the panel draws: its rule, the marker that counts the
-/// lines above when it stands at the top, then the content lines from the view's top.
-pub fn list_row_at(state: &State, column: u16, row: u16) -> Option<usize> {
-    let overlay = state.overlay.as_ref()?;
-    let main = docked_rect(state);
-    let (_, panel) = split(main, state);
-    if column < panel.x || column >= panel.right() || row < panel.y || row >= panel.bottom() {
-        return None;
-    }
-    let layout = layout(state, overlay);
-    let top = state
-        .overlay_view
-        .top
-        .min(layout.lines.len().saturating_sub(layout.room));
-    let hidden_below = layout
-        .lines
-        .len()
-        .saturating_sub(top.saturating_add(layout.room));
-    let marker_at_top = (top > 0 || hidden_below > 0) && hidden_below == 0;
-    let first = usize::from(panel.y)
-        .saturating_add(usize::from(rule_rows(main)))
-        .saturating_add(usize::from(marker_at_top));
-    let offset = usize::from(row).checked_sub(first)?;
-    if offset >= layout.room {
-        return None;
-    }
-    let line = top.saturating_add(offset);
-    layout
-        .rows
-        .iter()
-        .position(|(start, end)| line >= *start && line < *end)
-}
-
 /// The columns a card's answer lines wrap to inside a page line of this width.
 pub fn card_width(page_width: usize) -> usize {
     page_width.saturating_sub(CARD_INDENT).max(1)
@@ -644,6 +611,19 @@ pub fn card_width(page_width: usize) -> usize {
 /// The question wraps rather than clips, because an answer given to an ask the operator could not
 /// read whole is not an answer. The card scrolls with the page, so every line is in its room.
 pub fn card_content(state: &State, overlay: &Overlay, width: usize) -> Content {
+    let whole = card_content_folded(state, overlay, width, false);
+    // While an answer is typed on a card taller than the window, the other replies fold away, so
+    // the typed line stays in view; a card that fits keeps every reply in sight.
+    if overlay.phase == Phase::Typing
+        && whole.lines.len() + 1 > crate::layout::chat::chat_window_rows(state)
+    {
+        return card_content_folded(state, overlay, width, true);
+    }
+    whole
+}
+
+/// The card's answer lines, with the replies other than the typed row folded away when `fold`.
+fn card_content_folded(state: &State, overlay: &Overlay, width: usize, fold: bool) -> Content {
     let mut content = Content::default();
     let question = printable(&overlay.item.question);
     content
@@ -655,7 +635,7 @@ pub fn card_content(state: &State, overlay: &Overlay, width: usize) -> Content {
             .lines
             .extend(lines_of(&gone_options(overlay), width, Ink::Quiet));
     } else {
-        content.rows = replies(state, overlay, width, &mut content.lines);
+        content.rows = replies(state, overlay, width, fold, &mut content.lines);
     }
     if let Some(ask) = grant_confirm_text(state, overlay) {
         let start = content.lines.len();

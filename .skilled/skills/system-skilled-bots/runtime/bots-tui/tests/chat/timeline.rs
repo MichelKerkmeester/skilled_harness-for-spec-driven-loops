@@ -194,3 +194,26 @@ fn timeline_order_draws_runs_on_a_page_with_no_turn() {
     assert!(drawn.contains("run working"), "{drawn}");
     assert!(drawn.contains("every day at 09:00"), "{drawn}");
 }
+
+/// The page title's key and the schedule line's keys end in one column, as the mockup draws the
+/// two lines' right edges, at a wide and a narrow size.
+#[test]
+fn the_title_and_schedule_lines_end_in_one_column() {
+    for (cols, rows) in [(140u16, 40u16), (80, 24)] {
+        let mut state = page(cols, rows);
+        state.page_expanded = true;
+        let frame = draw_frame(&state, cols, rows);
+        let end_of = |words: &str| {
+            let row = row_of(&frame, words).unwrap_or_else(|| {
+                panic!("{cols}x{rows} draws no {words:?}:\n{}", frame.join("\n"))
+            });
+            frame[row].trim_end().chars().count()
+        };
+        assert_eq!(
+            end_of("next waiting"),
+            end_of("p pause"),
+            "{cols}x{rows}:\n{}",
+            frame.join("\n")
+        );
+    }
+}

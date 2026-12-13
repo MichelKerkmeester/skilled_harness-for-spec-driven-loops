@@ -111,11 +111,7 @@ pub fn viewer_max(state: &State) -> usize {
 pub fn chat_width(state: &State) -> usize {
     // The transcript is cut to the chat pane's text columns, the ones a ruled pane keeps inside
     // its rule, which is what the open pane draws in at every width.
-    crate::layout::pane::geometry(
-        crate::layout::frame::body_rect(state),
-        crate::layout::pane::PaneKind::Chat,
-    )
-    .width
+    crate::layout::pane::geometry(crate::layout::frame::body_rect(state)).width
 }
 
 /// Whether the chat composer draws its rounded frame: a body of nine rows or more with a bot chosen.
@@ -131,11 +127,12 @@ pub fn chat_composer_framed(state: &State) -> bool {
 /// The open Inbox item the chat's bot waits on, which the chat pane folds above its composer.
 ///
 /// The row costs no read, because it comes from the inbox read the app already makes on every screen.
-/// It stays away where the status row already carries the notice, which is under the width the bots
-/// sidebar draws at. It stays away too where the body cannot hold the whole sentence, so one ask is
-/// never said twice and never arrives cut in half.
+/// It draws at every width, the stacked layout included, because no other row of the page names the
+/// question. It stays away on a body too short to spare the row, where the transcript's few rows
+/// matter more: a landscape phone, and the page under an 80x24 stacked panel, whose own line for
+/// the bot names the question.
 pub fn chat_ask_item(state: &State) -> Option<&InboxItem> {
-    if !chat_composer_framed(state) || !state.sidebar() || state.body_rows() < CHAT_ASK_ROWS {
+    if !chat_composer_framed(state) || state.body_rows() < CHAT_ASK_ROWS {
         return None;
     }
     let bot = state.chat_view.bot.as_ref()?;

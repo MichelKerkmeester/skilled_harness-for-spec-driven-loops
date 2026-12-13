@@ -109,7 +109,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
     ? hello                                             2m ago  Esc all bots
       Needs you · Ship the release?
 ────────────────────────────────────────────────────────────────────────────────
-   hello  Needs you · asked 2m ago                        Alt+N next waiting
+   hello  Needs you · asked 2m ago                         Alt+N next waiting
 
 
 
@@ -123,7 +123,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 
 
 
-
+   ? hello asks: Ship the release? · Alt+N → answer
    ── hello ─────────────────────────────────────────────────────────────────
      ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
@@ -135,7 +135,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  bots  ? 2 need you · ✗ 1 failed
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Bots 4                     │   hello  Needs you · asked 2m ago                                 Alt+N next waiting
+   Bots 4                     │   hello  Needs you · asked 2m ago                                  Alt+N next waiting
    Needs you 2                │
     ? hello            2m ago │
       Needs you · Ship the r… │
@@ -185,7 +185,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
     ? hello                                             2m ago  Esc all bots
       Needs you · Ship the release?
 ────────────────────────────────────────────────────────────────────────────────
-   hello  Needs you · asked 2m ago                        Alt+N next waiting
+   hello  Needs you · asked 2m ago                         Alt+N next waiting
 
 
 
@@ -199,7 +199,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 
 
 
-
+   ? hello asks: Ship the release? · Alt+N → answer
    ── hello ─────────────────────────────────────────────────────────────────
      ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
@@ -211,7 +211,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  bots  ? 2 need you · ✗ 1 failed                                                                            read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Bots 4                     │   hello  Needs you · asked 2m ago                                 Alt+N next waiting
+   Bots 4                     │   hello  Needs you · asked 2m ago                                  Alt+N next waiting
    Needs you 2                │
     ? hello            2m ago │
       Needs you · Ship the r… │
@@ -261,8 +261,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
     ? hello                                             2m ago  Esc all bots
       Needs you · Ship the release?
 ────────────────────────────────────────────────────────────────────────────────
-   hello  Needs you · asked 2m ago                        Alt+N next waiting
-
+   hello  Needs you · asked 2m ago                         Alt+N next waiting
 
 
 
@@ -276,6 +275,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
    ● Three merges: the lint fix, the changelog and the CI cache bump.
      hello · 10m ago
 
+   ? hello asks: Ship the release? · Alt+N → answer
    ── hello ─────────────────────────────────────────────────────────────────
      ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
@@ -287,7 +287,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  bots  ? 2 need you · ✗ 1 failed                                                                            read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Bots 4                     │   hello  Needs you · asked 2m ago                                 Alt+N next waiting
+   Bots 4                     │   hello  Needs you · asked 2m ago                                  Alt+N next waiting
    Needs you 2                │
     ? hello            2m ago │
       Needs you · Ship the r… │
@@ -337,8 +337,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
     ? hello                                             2m ago  Esc all bots
       Needs you · Ship the release?
 ────────────────────────────────────────────────────────────────────────────────
-   hello  Needs you · asked 2m ago                        Alt+N next waiting
-
+   hello  Needs you · asked 2m ago                         Alt+N next waiting
 
 
 
@@ -352,6 +351,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
    ● Three merges: the lint fix, the changelog and the CI cache bump.
      hello · 10m ago
 
+   ? hello asks: Ship the release? · Alt+N → answer
    ── hello ─────────────────────────────────────────────────────────────────
      ❯ is the release ready?
 ────────────────────────────────────────────────────────────────────────────────
@@ -363,7 +363,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  bots  ? 2 need you · ✗ 1 failed                                                                            read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Bots 4                     │   hello  Needs you · asked 2m ago                                 Alt+N next waiting
+   Bots 4                     │   hello  Needs you · asked 2m ago                                  Alt+N next waiting
    Needs you 2                │
     ? hello            2m ago │
       Needs you · Ship the r… │
@@ -413,8 +413,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
     ? hello                                             2m ago  Esc all bots
       Needs you · Ship the release?
 ────────────────────────────────────────────────────────────────────────────────
-   hello  Needs you · asked 2m ago                        Alt+N next waiting
-
+   hello  Needs you · asked 2m ago                         Alt+N next waiting
 
 
    ❯ what changed on main since yesterday?
@@ -428,6 +427,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 
    ⠦ hello · working… 3s · Esc to stop
 
+   ? hello asks: Ship the release? · Alt+N → answer
    ── hello ─────────────────────────────────────────────────────────────────
      ❯
 ────────────────────────────────────────────────────────────────────────────────
@@ -439,7 +439,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  bots  ? 2 need you · ✗ 1 failed                                                                            read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Bots 4                     │   hello  Needs you · asked 2m ago                                 Alt+N next waiting
+   Bots 4                     │   hello  Needs you · asked 2m ago                                  Alt+N next waiting
    Needs you 2                │
     ? hello            2m ago │
       Needs you · Ship the r… │
@@ -489,8 +489,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
     ? hello                                             2m ago  Esc all bots
       Needs you · Ship the release?
 ────────────────────────────────────────────────────────────────────────────────
-   hello  Needs you · asked 2m ago                        Alt+N next waiting
-
+   hello  Needs you · asked 2m ago                         Alt+N next waiting
 
    ❯ what changed on main since yesterday?
      ada → hello · 11m ago
@@ -504,6 +503,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
    ● Yes. CI is green and the changelog is merged.
      hello · now
 
+   ? hello asks: Ship the release? · Alt+N → answer
    ── hello ─────────────────────────────────────────────────────────────────
      ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
@@ -515,7 +515,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  bots  ? 2 need you · ✗ 1 failed                                                                            read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Bots 4                     │   hello  Needs you · asked 2m ago                                 Alt+N next waiting
+   Bots 4                     │   hello  Needs you · asked 2m ago                                  Alt+N next waiting
    Needs you 2                │
     ? hello            2m ago │
       Needs you · Ship the r… │
@@ -565,8 +565,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
     ? hello                                             2m ago  Esc all bots
       Needs you · Ship the release?
 ────────────────────────────────────────────────────────────────────────────────
-   hello  Needs you · asked 2m ago                        Alt+N next waiting
-
+   hello  Needs you · asked 2m ago                         Alt+N next waiting
 
    ❯ what changed on main since yesterday?
      ada → hello · 11m ago
@@ -580,6 +579,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
    ? needs you: Ship the release? (item 20261125T211204Z-7c1e9a40)
      hello · 1m ago
 
+   ? hello asks: Ship the release? · Alt+N → answer
    ── hello ─────────────────────────────────────────────────────────────────
      ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
@@ -591,7 +591,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  bots  ? 2 need you · ✗ 1 failed                                                                            read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Bots 4                     │   hello  Needs you · asked 2m ago                                 Alt+N next waiting
+   Bots 4                     │   hello  Needs you · asked 2m ago                                  Alt+N next waiting
    Needs you 2                │
     ? hello            2m ago │
       Needs you · Ship the r… │
@@ -641,8 +641,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
     ? hello                                             2m ago  Esc all bots
       Needs you · Ship the release?
 ────────────────────────────────────────────────────────────────────────────────
-   hello  Needs you · asked 2m ago                        Alt+N next waiting
-
+   hello  Needs you · asked 2m ago                         Alt+N next waiting
    ❯ what changed on main since yesterday?
      ada → hello · 11m ago
 
@@ -655,6 +654,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
    ✗ failed: executor exited 1
      hello · 1m ago
 
+   ? hello asks: Ship the release? · Alt+N → answer
    ✗ bots: chat --message exited 1: executor exited 1 · Enter type
    ── hello ─────────────────────────────────────────────────────────────────
      ❯ Enter to type
@@ -667,7 +667,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  bots  ? 2 need you · ✗ 1 failed                                                                            read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Bots 4                     │   hello  Needs you · asked 2m ago                                 Alt+N next waiting
+   Bots 4                     │   hello  Needs you · asked 2m ago                                  Alt+N next waiting
    Needs you 2                │
     ? hello            2m ago │
       Needs you · Ship the r… │
@@ -717,8 +717,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
     ? hello                                             2m ago  Esc all bots
       Needs you · Ship the release?
 ────────────────────────────────────────────────────────────────────────────────
-   hello  Needs you · asked 2m ago                        Alt+N next waiting
-
+   hello  Needs you · asked 2m ago                         Alt+N next waiting
 
    ❯ what changed on main since yesterday?
      ada → hello · 11m ago
@@ -732,6 +731,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
    ● It is [redacted: release-token], kept in the vault.
      hello · now
 
+   ? hello asks: Ship the release? · Alt+N → answer
    ── hello ─────────────────────────────────────────────────────────────────
      ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
@@ -743,7 +743,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  bots  ? 2 need you · ✗ 1 failed                                                                            read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Bots 4                     │   hello  Needs you · asked 2m ago                                 Alt+N next waiting
+   Bots 4                     │   hello  Needs you · asked 2m ago                                  Alt+N next waiting
    Needs you 2                │
     ? hello            2m ago │
       Needs you · Ship the r… │
@@ -793,8 +793,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
     ? hello                                             2m ago  Esc all bots
       Needs you · Ship the release?
 ────────────────────────────────────────────────────────────────────────────────
-   hello  Needs you · asked 2m ago                        Alt+N next waiting
-
+   hello  Needs you · asked 2m ago                         Alt+N next waiting
 
 
 
@@ -808,6 +807,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
    ❯ is the release ready?
      ada → hello · 2m ago · no reply yet
 
+   ? hello asks: Ship the release? · Alt+N → answer
    ── hello ─────────────────────────────────────────────────────────────────
      ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
@@ -819,7 +819,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  bots  ? 2 need you · ✗ 1 failed                                                                            read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Bots 4                     │   hello  Needs you · asked 2m ago                                 Alt+N next waiting
+   Bots 4                     │   hello  Needs you · asked 2m ago                                  Alt+N next waiting
    Needs you 2                │
     ? hello            2m ago │
       Needs you · Ship the r… │
@@ -869,8 +869,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
     ? hello                                             2m ago  Esc all bots
       Needs you · Ship the release?
 ────────────────────────────────────────────────────────────────────────────────
-   hello  Needs you · asked 2m ago                        Alt+N next waiting
-
+   hello  Needs you · asked 2m ago                         Alt+N next waiting
 
 
 
@@ -883,6 +882,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 
      Messages from the last successful read stay on screen.
 
+   ? hello asks: Ship the release? · Alt+N → answer
    ✗ bots: chat --transcript --json exited 1: conversation file u… · r retry
    ── hello ─────────────────────────────────────────────────────────────────
      ❯ Enter to type
@@ -895,7 +895,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  bots  ? 2 need you · ✗ 1 failed                                                                            read 2m ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Bots 4                     │   hello  Needs you · asked 2m ago                                 Alt+N next waiting
+   Bots 4                     │   hello  Needs you · asked 2m ago                                  Alt+N next waiting
    Needs you 2                │
     ? hello            2m ago │
       Needs you · Ship the r… │
@@ -945,8 +945,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
     ? hello                                             2m ago  Esc all bots
       Needs you · Ship the release?
 ────────────────────────────────────────────────────────────────────────────────
-   hello  Needs you · asked 2m ago                        Alt+N next waiting
-
+   hello  Needs you · asked 2m ago                         Alt+N next waiting
 
 
 
@@ -959,6 +958,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 
 
 
+   ? hello asks: Ship the release? · Alt+N → answer
    ✗ bots: chat --transcript --json exited 1: conversation file u… · r retry
    ── hello ─────────────────────────────────────────────────────────────────
      ❯ Enter to type
@@ -971,7 +971,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  bots  ? 2 need you · ✗ 1 failed
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Bots 4                     │   hello  Needs you · asked 2m ago                                 Alt+N next waiting
+   Bots 4                     │   hello  Needs you · asked 2m ago                                  Alt+N next waiting
    Needs you 2                │
     ? hello            2m ago │
       Needs you · Ship the r… │

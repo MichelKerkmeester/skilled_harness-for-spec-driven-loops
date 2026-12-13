@@ -1962,7 +1962,8 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
     // The start leaves the message box with Esc, so the page holds the keys. The header's count
     // comes from the inbox read, so waiting for it beside the page at rest proves the first frame
     // landed whole at the phone's size. Tab moves the keys to the bots panel and back, which the
-    // status bar's first key names: `Enter open` on the panel and `Enter type` on the page.
+    // status bar's first key names: `Enter expand` on the stacked panel and `Enter type` on the
+    // page.
     wait_screen_from(
         &output,
         0,
@@ -1980,7 +1981,7 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
         PHONE_ROWS,
         "the bots panel holding the keys after Tab",
         PHONE_LIMIT,
-        |rows| row_holds(rows, BAR_ROW, "Enter open"),
+        |rows| row_holds(rows, BAR_ROW, "Enter expand"),
     );
 
     // The two arrows walk the bots panel, which shows each bot's page as it lands on it, so the
@@ -3236,7 +3237,7 @@ fn dl_03_each_frame_sits_in_a_sync_bracket() {
         ROWS,
         "the bots panel holding the keys",
         Duration::from_secs(10),
-        |rows| row_holds(rows, ROWS - 1, "Enter open"),
+        |rows| row_holds(rows, ROWS - 1, "Enter expand"),
     );
     let bytes = quit_and_read(session);
 

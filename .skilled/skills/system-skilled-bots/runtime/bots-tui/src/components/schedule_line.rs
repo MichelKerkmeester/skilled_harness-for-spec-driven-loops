@@ -10,9 +10,10 @@
 // ───────────────────────────────────────────────────────────────────
 
 use ratatui::text::{Line, Span};
+use unicode_width::UnicodeWidthStr;
 
 use crate::components::clip_spans;
-use crate::components::timeline_event::split_line;
+
 use crate::model::ScheduleEntry;
 use crate::state::{State, Unread};
 use crate::style::look::Look;
@@ -84,12 +85,36 @@ pub fn schedule_line(
         right.push(Span::styled("p", key));
         right.push(Span::styled(format!(" {verb}"), words));
     }
-    let drawn = split_line(left.clone(), right, width, ellipsis);
-    // A line that holds the words but not the keys still keeps the stale word.
-    if stale && drawn.width() < width.saturating_sub(2) {
-        return split_line(left, flag, width, ellipsis);
+    // The right part ends on the line's last column, as the page title's key does above it, so the
+    // two lines' right edges stand in one column.
+    if let Some(line) = right_aligned(left.clone(), right, width) {
+        return line;
     }
-    drawn
+    // A line that holds the words but not the keys still keeps the stale word.
+    right_aligned(left.clone(), flag, width).unwrap_or_else(|| clip_spans(left, width, ellipsis))
+}
+
+/// The left spans, then blanks, then the right spans ending on the line's last column, or nothing
+/// when the right part is empty or the two would come within four columns of each other.
+fn right_aligned(
+    left: Vec<Span<'static>>,
+    right: Vec<Span<'static>>,
+    width: usize,
+) -> Option<Line<'static>> {
+    let measure = |spans: &[Span<'static>]| -> usize {
+        spans
+            .iter()
+            .map(|span| UnicodeWidthStr::width(span.content.as_ref()))
+            .sum()
+    };
+    let (left_width, right_width) = (measure(&left), measure(&right));
+    if right_width == 0 || left_width + 4 + right_width > width {
+        return None;
+    }
+    let mut spans = left;
+    spans.push(Span::raw(" ".repeat(width - left_width - right_width)));
+    spans.extend(right);
+    Some(Line::from(spans))
 }
 
 /// The words that name the sources the page could not read.

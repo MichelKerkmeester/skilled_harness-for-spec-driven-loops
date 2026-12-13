@@ -190,6 +190,15 @@ pub const OVERLAY_ROWS: &[Row] = &[
     Row {
         context: Context::Overlay,
         key: KeyMatch::Exact(Key::Esc),
+        when: &[When::OnCard, When::Typing, When::NotArmed],
+        action: Action::StopTyping,
+        label: "Esc replies",
+        description: "Leave the typed answer for the list of replies; the words stay",
+        line: FooterLine::One,
+    },
+    Row {
+        context: Context::Overlay,
+        key: KeyMatch::Exact(Key::Esc),
         when: &[When::NotConfirming, When::NotArmed],
         action: Action::Close,
         label: "Esc close",

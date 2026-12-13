@@ -357,41 +357,37 @@ fn vr_09_composer_is_one_bare_row_under_nine_body_rows() {
     );
 }
 
-/// The folded ask stands on the row above the composer's top rule beside the sidebar in a body of
-/// 28 rows or more. A narrower body hands the same sentence to the status row, so one ask is never
-/// said twice and never arrives cut in half.
+/// The folded ask stands on the row above the composer's top rule in a body of 16 rows or more, at
+/// every width: beside the sidebar and on the opened page under the stacked panel alike, because no
+/// other row of the page names the question. A body too short to spare the row folds none, and the
+/// header line still counts the bot that waits.
 #[test]
-fn vr_09_folded_ask_draws_from_28_body_rows() {
-    let state = chat_state_at(140, 39, fresh_transcript());
-    // The ruled frame gives a row to the rule under the tab strip and the pane its title row.
-    assert_eq!(state.body_rows(), 34, "140x39 leaves a body of 34 rows");
-    let drawn = draw_frame(&state, 140, 39);
-    assert!(
-        drawn[2].contains('\u{2502}'),
-        "the sidebar is not drawn beside the pane: {:?}",
-        drawn[2]
-    );
-    let above = &drawn[top_rule_row(&drawn) - 1];
-    assert!(
-        above.contains("asks:"),
-        "the folded ask is not drawn above the rule: {above:?}"
-    );
-    assert!(
-        above.contains("Alt+N"),
-        "the folded ask names no key: {above:?}"
-    );
+fn vr_09_folded_ask_draws_from_16_body_rows() {
+    for (cols, rows) in [(140u16, 39u16), (46, 38), (80, 24)] {
+        let state = chat_state_at(cols, rows, fresh_transcript());
+        assert!(
+            state.body_rows() >= 16,
+            "{cols}x{rows}: {}",
+            state.body_rows()
+        );
+        let drawn = draw_frame(&state, cols, rows);
+        let above = &drawn[top_rule_row(&drawn) - 1];
+        assert!(
+            above.contains("asks:") && above.contains("Alt+N"),
+            "{cols}x{rows}: the folded ask is not drawn above the rule: {above:?}"
+        );
+    }
 
-    // The opened page under the stacked panel's strip and its rule keeps 30 body rows at 46x38.
-    let state = chat_state_at(46, 38, fresh_transcript());
-    assert_eq!(state.body_rows(), 30, "46x38 leaves a body of 30 rows");
-    let drawn = draw_frame(&state, 46, 38);
+    // A landscape phone's body keeps its rows for the transcript.
+    let state = chat_state_at(92, 12, fresh_transcript());
+    assert!(state.body_rows() < 16, "92x12 leaves a short body");
+    let drawn = draw_frame(&state, 92, 12);
     for row in &drawn {
         assert!(
             !row.contains("asks:"),
-            "a body beside no sidebar folds the ask: {row:?}"
+            "a short body folds the ask: {row:?}"
         );
     }
-    // The header line counts the bots that wait on you, so a body that folds no ask still says it.
     assert!(
         drawn[0].contains("? 2 need you"),
         "the header line counts no waiting bot: {:?}",
@@ -469,7 +465,9 @@ fn turns_of_different_heights() -> Transcript {
 /// short of the rows the window has and a case that read the last turn drawn would miss the air.
 #[test]
 fn vr_09_a_desktop_window_that_cannot_hold_the_conversation_ends_on_its_last_row() {
-    let state = chat_state_at(100, 30, turns_of_different_heights());
+    let mut state = chat_state_at(100, 30, turns_of_different_heights());
+    // No ask waits, so the row above the composer's rule is the pane's own blank.
+    state.inbox.rows.clear();
     let drawn = draw_frame(&state, 100, 30);
     assert!(
         drawn.iter().any(|row| row.contains("lines above")),
@@ -489,6 +487,7 @@ fn vr_09_a_desktop_window_that_cannot_hold_the_conversation_ends_on_its_last_row
     );
 
     let mut scrolled = chat_state_at(100, 30, turns_of_different_heights());
+    scrolled.inbox.rows.clear();
     update(&mut scrolled, Msg::Key(Key::Up));
     assert!(
         scrolled.chat_view.scroll_from_bottom > 0,

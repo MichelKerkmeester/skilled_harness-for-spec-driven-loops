@@ -33,7 +33,7 @@ use crate::layout::chat::{
     file_list_window, page_holds_card, page_receipt, rename_line, viewer_lines, viewer_max,
     viewer_rows, viewer_width, ChatLine,
 };
-use crate::layout::pane::{geometry, PaneKind};
+use crate::layout::pane::geometry;
 use crate::state::{
     chat_held, chat_held_step_words, chat_queued_line, file_list_matches, notice_key_label,
     page_has_events, page_items, page_schedule, page_stale, page_unread, picker_rows, refusal_of,
@@ -231,13 +231,8 @@ pub fn picker_row_at(
         return None;
     }
     let (body, _) = chat_pane(state, look, area);
-    let kind = if state.sidebar() {
-        PaneKind::SidebarPage
-    } else {
-        PaneKind::Chat
-    };
     let rows = picker_rows(state);
-    let (_, start, end) = picker_window(state, geometry(area, kind).visible);
+    let (_, start, end) = picker_window(state, geometry(area).visible);
     let keys: Vec<Option<PickerRow>> = rows
         .get(start..end)
         .unwrap_or_default()
@@ -255,12 +250,7 @@ pub fn marker_at(state: &State, look: &Look, area: Rect, column: u16, row: u16) 
         return None;
     }
     let (body, _) = chat_pane(state, look, area);
-    let kind = if state.sidebar() {
-        PaneKind::SidebarPage
-    } else {
-        PaneKind::Chat
-    };
-    let width = geometry(area, kind).width;
+    let width = geometry(area).width;
     let rows = chat_window_rows(state);
     let window = chat_window(state, width, rows);
     let pad = chat_top_rows(state) + transcript_pad(rows, window.len());
@@ -275,6 +265,57 @@ pub fn marker_at(state: &State, look: &Look, area: Rect, column: u16, row: u16) 
         };
         if let Some(slot) = keys.get_mut(pad + at) {
             *slot = Some(end);
+        }
+    }
+    row_at(area, &body, &keys, column, row)
+}
+
+/// The reply of the open card under one cell, by its index in the card's list: a click there takes
+/// that reply as its digit would. Absent off the card, on the question or the card's head, and on
+/// a reply the transcript window does not draw.
+pub fn card_reply_at(
+    state: &State,
+    look: &Look,
+    area: Rect,
+    column: u16,
+    row: u16,
+) -> Option<usize> {
+    let overlay = state.overlay.as_ref()?;
+    if !state.overlay_view.on_card || state.chat_view.bot.is_none() {
+        return None;
+    }
+    let items = crate::state::page_items(state);
+    let card = items.iter().position(
+        |item| matches!(item, crate::state::PageItem::Card(card) if card.id == overlay.item_id),
+    )?;
+    let (body, _) = chat_pane(state, look, area);
+    let width = geometry(area).width;
+    let rows = chat_window_rows(state);
+    let window = chat_window(state, width, rows);
+    let content = crate::layout::overlay::card_content(
+        state,
+        overlay,
+        crate::layout::overlay::card_width(crate::layout::chat::chat_width(state)),
+    );
+    let pad = chat_top_rows(state) + transcript_pad(rows, window.len());
+    let mut keys: Vec<Option<usize>> = vec![None; body.lines.len()];
+    for (at, line) in window.iter().enumerate() {
+        // The card's head is its line 0, so its answer line `n` is the card's line `n + 1`.
+        let ChatLine::Card(item, card_row) = line else {
+            continue;
+        };
+        if *item != card {
+            continue;
+        }
+        let Some(answer_line) = card_row.checked_sub(1) else {
+            continue;
+        };
+        let reply = content
+            .rows
+            .iter()
+            .position(|(start, end)| (*start..*end).contains(&answer_line));
+        if let (Some(slot), Some(reply)) = (keys.get_mut(pad + at), reply) {
+            *slot = Some(reply);
         }
     }
     row_at(area, &body, &keys, column, row)
@@ -341,18 +382,10 @@ pub fn welcome_at(state: &State, look: &Look, area: Rect, column: u16, row: u16)
             chat_transcript_rows(state),
             chat_top_rows(state),
         ),
-        None => {
-            let kind = if state.sidebar() {
-                PaneKind::SidebarPage
-            } else {
-                PaneKind::Chat
-            };
-            (form_for_no_bot(state), geometry(area, kind).visible, 0)
-        }
+        None => (form_for_no_bot(state), geometry(area).visible, 0),
     };
     let (body, _) = chat_pane(state, look, area);
-    let kind = body.kind;
-    let width = geometry(area, kind).width;
+    let width = geometry(area).width;
     let mut keys: Vec<Option<Vec<(usize, usize, Target)>>> = vec![None; body.lines.len()];
     for (at, (_, targets)) in welcome_rows(state, look, &form, width, rows)
         .into_iter()
@@ -363,7 +396,7 @@ pub fn welcome_at(state: &State, look: &Look, area: Rect, column: u16, row: u16)
         }
     }
     let targets = row_at(area, &body, &keys, column, row)?;
-    let list = list_rect(area, kind, !body.title.spans.is_empty());
+    let list = list_rect(area);
     let cell = usize::from(column.checked_sub(list.x)?);
     targets
         .into_iter()
@@ -436,14 +469,14 @@ pub fn notice_at(
     row: u16,
 ) -> Option<NoticeKey> {
     let (body, _) = chat_pane(state, look, area);
-    let width = geometry(area, body.kind).width;
+    let width = geometry(area).width;
     let (_, range) = notice_line(state, look, width)?;
     let (start, end, key) = range?;
     let mut keys: Vec<Option<()>> = vec![None; body.lines.len()];
     let at = body.lines.len().checked_sub(1 + rows_below_notice(state))?;
     *keys.get_mut(at)? = Some(());
     row_at(area, &body, &keys, column, row)?;
-    let list = list_rect(area, body.kind, !body.title.spans.is_empty());
+    let list = list_rect(area);
     let cell = usize::from(column.checked_sub(list.x)?);
     (cell >= start && cell < end).then_some(key)
 }
@@ -560,10 +593,10 @@ pub fn composer_index_at(
     column: u16,
     row: u16,
 ) -> Option<usize> {
-    let (body, composer) = chat_pane(state, look, area);
+    let (_, composer) = chat_pane(state, look, area);
     let composer = composer?;
     // The composer stands at the foot of the text inside the pane's rule, not of the whole pane.
-    let g = geometry(area, body.kind);
+    let g = geometry(area);
     let text = g.list;
     let under = composer.rows_under();
     let framed =
@@ -610,7 +643,6 @@ pub fn composer_index_at(
 /// facts line or a marker, which a copy leaves out, holds `None`. Empty off a conversation.
 pub fn transcript_rows(
     state: &State,
-    look: &Look,
     area: Rect,
 ) -> Vec<(u16, Option<(u16, crate::text::markdown::Join)>)> {
     if state.chat_view.mode == ChatMode::Picking || state.chat_view.bot.is_none() {
@@ -619,14 +651,8 @@ pub fn transcript_rows(
     if welcome_form(state).is_some() {
         return Vec::new();
     }
-    let (body, _) = chat_pane(state, look, area);
-    let kind = if state.sidebar() {
-        PaneKind::SidebarPage
-    } else {
-        PaneKind::Chat
-    };
-    let list = list_rect(area, kind, !body.title.spans.is_empty());
-    let width = geometry(area, kind).width;
+    let list = list_rect(area);
+    let width = geometry(area).width;
     let rows = chat_window_rows(state);
     let window = chat_window(state, width, rows);
     let pad = chat_top_rows(state) + transcript_pad(rows, window.len());
@@ -672,12 +698,7 @@ pub fn chat_pane(state: &State, look: &Look, area: Rect) -> (Body, Option<Compos
     // The chat holds one column at every width, so beside the bots sidebar it starts at the pane's
     // own first column, where the blank column and the divider in front of the pane are the margin
     // the other bodies keep.
-    let kind = if state.sidebar() {
-        PaneKind::SidebarPage
-    } else {
-        PaneKind::Chat
-    };
-    let g = geometry(area, kind);
+    let g = geometry(area);
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
     let bot = state.chat_view.bot.as_ref();
     let mode = state.chat_view.mode;
@@ -691,12 +712,9 @@ pub fn chat_pane(state: &State, look: &Look, area: Rect) -> (Body, Option<Compos
         // The title names the bot, the state it is in and since when, on the pane's first row,
         // where a ruled pane's top edge would stand, so it costs the timeline no row.
         match bot {
-            Some(bot) => crate::components::sidebar::page_title_line(
-                state,
-                look,
-                &bot.0,
-                g.width.saturating_sub(1),
-            ),
+            // The title's key ends on the pane's last text column, the column the schedule
+            // line's keys and the composer's rule end on too.
+            Some(bot) => crate::components::sidebar::page_title_line(state, look, &bot.0, g.width),
             None => Line::default(),
         }
     } else if area.height == 1 {
@@ -777,15 +795,7 @@ pub fn chat_pane(state: &State, look: &Look, area: Rect) -> (Body, Option<Compos
         );
     }
 
-    (
-        Body {
-            title,
-            lines,
-            // A transcript is one column of turns, so the chat draws no detail column beside it.
-            kind,
-        },
-        composer,
-    )
+    (Body { title, lines }, composer)
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -1055,7 +1065,7 @@ mod tests {
             );
         }
         // A click on the draft's sixth character puts the caret before it.
-        let list = crate::layout::pane::geometry(area, crate::layout::pane::PaneKind::Chat).list;
+        let list = crate::layout::pane::geometry(area).list;
         let at = composer_index_at(&state, &look(), area, list.x + 4 + 5, line);
         assert_eq!(at, Some(5));
     }
@@ -1204,7 +1214,9 @@ mod tests {
     /// phone reader is waiting for lands in view rather than under the fold.
     #[test]
     fn a_narrow_body_keeps_the_newest_rows_above_the_composer() {
-        let (state, area) = state_at(80, 24);
+        let (mut state, area) = state_at(80, 24);
+        // No ask waits, so the row above the composer is the transcript's own blank.
+        state.inbox.rows.clear();
         let body = pane(&state, &look(), area);
         let drawn = rows(&body);
         // The expanded page under the shown bot's strip leaves the composer fourteen rows.
@@ -1218,10 +1230,10 @@ mod tests {
         assert_eq!(drawn[first + 5], "", "the blank row above the composer");
     }
 
-    /// The folded ask draws on the row above the composer's rule, and only where the status row
-    /// already keeps quiet: beside the bots sidebar and in a body tall enough for the long form.
+    /// The folded ask draws on the row above the composer's rule at every width, the opened page of
+    /// an 80x24 terminal included, and only in a body that can spare the row.
     #[test]
-    fn the_folded_ask_draws_only_above_the_composer_beside_the_sidebar() {
+    fn the_folded_ask_draws_only_above_the_composer_in_a_body_that_spares_the_row() {
         let ask = |cols: u16, rows: u16| {
             let (state, area) = state_at(cols, rows);
             let body = pane(&state, &look(), area);
@@ -1232,10 +1244,10 @@ mod tests {
         };
         assert_eq!(
             ask(80, 24),
-            None,
-            "a phone body says the ask in the status row"
+            Some("? hello asks: Ship the release? · Alt+N → answer".to_string()),
+            "the opened page of an 80x24 terminal names the ask"
         );
-        assert_eq!(ask(140, 20), None, "a short body has no row to spend on it");
+        assert_eq!(ask(140, 16), None, "a short body has no row to spend on it");
         assert_eq!(
             ask(140, 40),
             Some("? hello asks: Ship the release? · Alt+N → answer".to_string())

@@ -80,6 +80,7 @@ and findings belong here.
 | Page keys, dead list code, `--nerd-font` icon | Done | `e edit · p pause` on the schedule line; list-only components and geometry removed; branch icon on the header |
 | Pictures | Done | 27, 115, 118 to 122 retaken and 123 to 125 added, headless, each read by eye |
 | Final gates | Done | cargo 1131 passed, 0 failed, 0 ignored; fmt and clippy exit 0; typecheck exit 0; 29 merged vitest files 1054 passed |
+| UI review fixes | Done | Both P1s, card reply clicks and the P2s closed; cargo 1140 passed, 0 failed, 0 ignored |
 
 ### Deviations and findings
 

@@ -14,7 +14,7 @@ use ratatui::text::{Line, Span};
 use crate::components::clip_spans;
 use crate::components::pane_frame::Body;
 use crate::components::status_mark::{marker, state_color};
-use crate::layout::pane::{geometry, PaneKind};
+use crate::layout::pane::geometry;
 use crate::model::RunState;
 use crate::state::State;
 use crate::style::look::Look;
@@ -112,7 +112,7 @@ fn checks(state: &State) -> [Check; 3] {
 /// what answered, what is still missing with the command that closes it and what each part of the screen holds.
 pub fn first_run_body(state: &State, look: &Look, area: Rect) -> Body {
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
-    let g = geometry(area, PaneKind::Page);
+    let g = geometry(area);
     let title = look.role(|roles| roles.app_title);
     let row = look.role(|roles| roles.row);
     let quiet = look.role(|roles| roles.row_meta);
@@ -159,7 +159,6 @@ pub fn first_run_body(state: &State, look: &Look, area: Rect) -> Body {
         // where the body starts.
         title: Line::default(),
         lines,
-        kind: PaneKind::Page,
     }
 }
 

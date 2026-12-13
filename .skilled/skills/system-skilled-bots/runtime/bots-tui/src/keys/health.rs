@@ -107,4 +107,13 @@ pub const HEALTH_ROWS: &[Row] = &[
         description: "Press twice to leave the screen, the second press quits",
         line: FooterLine::Two,
     },
+    Row {
+        context: Context::Health,
+        key: KeyMatch::Exact(Key::Ctrl('p')),
+        when: &[],
+        action: Action::OpenPalette,
+        label: "Ctrl+P commands",
+        description: "Close this and open the command menu for the page",
+        line: FooterLine::Help,
+    },
 ];

@@ -349,7 +349,7 @@ fn every_row_has_a_label() {
             "shell row {key:?} sits in {context:?}"
         );
     }
-    assert_eq!(SHELL_ROWS.len(), 46);
+    assert_eq!(SHELL_ROWS.len(), 47);
 }
 
 /// No tab is left to switch, so Alt plus a digit and the brackets bind nothing in the panel or
@@ -408,8 +408,8 @@ fn tab_toggles_focus_from_every_zone() {
         .all(|row| row.action == Action::ToggleFocus));
 }
 
-/// Esc undoes the nearest thing, never quitting: an armed card disarms, a card at rest closes, an
-/// expanded page collapses, a panel filter comes off, a page at rest gives the keys to the panel,
+/// Esc undoes the nearest thing, never quitting: an armed card disarms, a typed answer on the card
+/// goes back to the replies, a card at rest closes, an expanded page collapses, a panel filter comes off, a page at rest gives the keys to the panel,
 /// and the panel at rest binds no Esc at all.
 #[test]
 fn esc_ladder() {
@@ -425,6 +425,16 @@ fn esc_ladder() {
         ..Cond::default()
     };
     assert_eq!(resolve(&card, &Key::Esc, &resting), Some(Action::Close));
+    // A typed answer on the card goes back to the replies before the card closes.
+    let typing_on_card = Cond {
+        on_card: true,
+        typing: true,
+        ..Cond::default()
+    };
+    assert_eq!(
+        resolve(&card, &Key::Esc, &typing_on_card),
+        Some(Action::StopTyping)
+    );
     let typing = Cond {
         typing: true,
         ..Cond::default()
@@ -621,7 +631,7 @@ fn palette_up_and_down_move_the_selection() {
 /// Every overlay row binds in the overlay context and carries a label the footer can draw.
 #[test]
 fn overlay_bindings_carry_labels() {
-    assert_eq!(OVERLAY_ROWS.len(), 37);
+    assert_eq!(OVERLAY_ROWS.len(), 38);
     for row in OVERLAY_ROWS {
         let key = row.key;
         assert!(
@@ -842,7 +852,7 @@ fn shell_split_sits_before_the_main_quit_keys() {
 /// The chat rows add no palette entry, so the palette's frame is the same on the panel and the page.
 #[test]
 fn chat_rows_keep_their_count() {
-    assert_eq!(CHAT_ROWS.len(), 65);
+    assert_eq!(CHAT_ROWS.len(), 66);
     assert_eq!(
         CHAT_ROWS
             .iter()

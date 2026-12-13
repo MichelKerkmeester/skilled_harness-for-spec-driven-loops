@@ -56,6 +56,7 @@ contextType: "general"
 - [x] T017 Remove the list code that compiled but drew nothing (`$C/src/components/`, `$C/src/layout/pane.rs`, `$C/src/style/metrics.rs`). Verify: `ls $C/src/components | rg -c 'error_body|loading|routine_row'` prints nothing and clippy exits 0. Evidence: `error_body.rs`, `loading.rs` and `routine_row.rs` deleted, the detail column and dock geometry, list empty states, list titles and list-only sizes removed; clippy exit 0.
 - [x] T018 Make `--nerd-font` draw its icon again (`$C/src/style/sheet.rs`, `$C/src/components/header.rs`). Verify: `cargo test --locked --lib branch_stands an_icon_draws_only` prints 0 failed. Evidence: `the_branch_stands_at_the_right_edge_with_its_icon_under_the_nerd_font` and `an_icon_draws_only_under_the_nerd_font` pass; the gallery's `header` branch state reaches the glyph.
 - [x] T019 Retake the pictures the change draws differently, headless only (`assets/screenshots/terminal-screen/`). Verify: every shot of the run settles and each picture is read by eye. Evidence: shots 27, 115, 118 to 122 retaken and 123 to 125 added with `capture.sh --no-window`, all settled, each read by eye; `validate_document.py` on the index: 0 issues.
+- [x] T020 Close the UI review's findings (`$C/src/`, `$C/tests/`, the source READMEs). Verify: `cargo test --locked --no-fail-fast` prints 0 failed, and the new tests `the_panel_footer_names_only_the_enter_that_runs`, `hostile_text_never_reaches_the_frame_raw`, `two_thousand_bots_draw_the_panel_under_16ms`, `a_wide_bot_name_is_cut_on_a_cell_boundary`, `a_click_on_a_card_reply_arms_it_and_a_second_click_sends_it`, `esc_walks_back_from_an_armed_typed_answer_with_a_filter_on`, `the_title_and_schedule_lines_end_in_one_column`, `ctrl_p_opens_the_page_menu_from_every_sheet` and `the_ask_line_outranks_a_verb_on_a_bot_named_ask` pass. Evidence: 1140 passed, 0 failed, 0 ignored; each new test passes; the dead `state_word`, `done_unseen`, `list_row_at` and `PaneKind` are gone and `geometry` and `list_rect` take only the area; `validate_document.py` 0 issues on the six READMEs touched.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -131,8 +132,8 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] All acceptance criteria met. Verify: every row of `acceptance-criteria.md` reads `Met`. Evidence: AC-004 is Unmet, so not every row reads Met.
-- [ ] CHK-021 [P0] The whole Rust and runtime suites pass. Verify: `cargo test --locked --no-fail-fast 2>&1 | rg -c 'test result: FAILED'` prints 0, and `npx vitest run --no-coverage` prints 0 failed. Evidence: Rust: 1154 passed, 0 failed, 2 ignored. vitest not run: no runtime TypeScript changed and the brief forbids the whole suite.
+- [x] CHK-020 [P0] All acceptance criteria met. Verify: every row of `acceptance-criteria.md` reads `Met`. Evidence: all ten rows read `Met`; AC-006 records that its observed Esc order is nearest-first, five presses.
+- [x] CHK-021 [P0] The whole Rust and runtime suites pass. Verify: `cargo test --locked --no-fail-fast 2>&1 | rg -c 'test result: FAILED'` prints 0, and `npx vitest run --no-coverage` prints 0 failed. Evidence: Rust: 1140 passed, 0 failed, 0 ignored. The whole vitest suite was not run, because the brief forbids it; the 29 files the second merge changed gave 1054 passed and `npm run typecheck` exit 0, and no TypeScript changed since.
 - [ ] CHK-022 [P1] Goldens draw the static working glyph, never a spinner frame. Verify: `rg -c '[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏]' $C/tests/golden/*.txt` prints 0 for every file. Evidence: `tests/golden/chat.txt` holds 9 spinner-frame lines, the same 9 as at `303919a79f0`; not introduced here.
 - [x] CHK-023 [P1] No light theme path came back: 002 removed the light theme (parent D009). Verify: 002's AC-003 sweep prints nothing. Evidence: `rg -i '\blight\b' src tests` finds only the removed-theme notice constants in `src/lib.rs`, unchanged.
 - [x] CHK-024 [P1] No coverage lost. Verify: every row of `scratch/test-map.md` names a passing test or a reason. Evidence: every row of `scratch/test-map.md` names a test or a reason.
@@ -152,7 +153,7 @@ N/A: this phase fixes no reported finding, so no finding class applies.
 ## Security
 
 - [x] CHK-030 [P0] No hardcoded secrets. Verify: `git diff --cached | rg -n -i 'token|secret|password'` prints no added value. Evidence: `git diff 303919a79f0 -- .skilled | rg -i '^\+.*(token|secret|password)'` prints nothing.
-- [x] CHK-031 [P0] Input validation: drawn text from the runtime is sanitized as before. Verify: `cargo test --locked --test panes -- sanitize` prints `0 failed`. Evidence: the list sanitize test went with the lists; `printable_replaces_control_characters` and `status_row_strips_control_characters` still pass in the full run.
+- [x] CHK-031 [P0] Input validation: drawn text from the runtime is sanitized as before. Verify: `cargo test --locked --test panes -- sanitize` prints `0 failed`. Evidence: the list sanitize test is rewritten against the panel and page as `hostile_text_never_reaches_the_frame_raw` (`tests/render_keys.rs`), which fails when `printable` is dropped from the panel line, the card, the menu or the folded ask row; `printable_replaces_control_characters` and `status_row_strips_control_characters` still pass in the full run.
 - [x] CHK-032 [P1] Auth/authz: N/A, the screen calls the same CLI verbs with the same identity filter. Evidence: N/A as written.
 <!-- /ANCHOR:security -->
 
@@ -233,11 +234,11 @@ N/A: the phase adds no dependency and no data handling.
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 10 | 8/10 |
+| P0 Items | 10 | 10/10 |
 | P1 Items | 15 | 13/15 |
 | P2 Items | 0 | 0/0 |
 
-**Verification Date**: 2026-12-13, partial: CHK-020, CHK-021, CHK-022 and CHK-110 open
+**Verification Date**: 2026-12-13, partial: CHK-022 and CHK-110 open (P1, both recorded as known limitations)
 <!-- /ANCHOR:summary -->
 
 ---

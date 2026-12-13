@@ -517,14 +517,22 @@ fn on_click(state: &mut State, column: u16, row: u16) -> Vec<Effect> {
     if let Some(effects) = click_panel(state, column, row) {
         return effects;
     }
-    // An ask's list row takes a click as the arrows and `Enter` would take it, so a choice that
-    // opens a confirm line opens it and a click never answers past one. The rows are measured
-    // where a docked prompt draws them, so a prompt on the card, which the transcript lays out,
-    // takes no click here.
-    if state.overlay.is_some() && !state.overlay_view.confirm && !state.overlay_view.on_card {
-        if let Some(index) = crate::layout::overlay::list_row_at(state, column, row) {
-            state.overlay_view.cursor = Some(index);
-            return on_overlay_action(state, Action::PickRow);
+    // A reply on the card takes a click as its digit would: the first click arms it and a click on
+    // the armed reply sends it, so a click never answers in one step and never past a confirm line.
+    if state.overlay.is_some() && state.overlay_view.on_card && !state.overlay_view.confirm {
+        let area = crate::layout::frame::body_rect(state);
+        let look = plain_look();
+        if let Some(index) =
+            crate::screens::bot_page::card_reply_at(state, &look, area, column, row)
+        {
+            let armed =
+                state.overlay_view.armed.is_some() && state.overlay_view.cursor == Some(index);
+            let action = match (armed, u8::try_from(index + 1)) {
+                (true, _) => Action::SendArmed,
+                (false, Ok(digit)) => Action::Pick(digit),
+                (false, Err(_)) => return Vec::new(),
+            };
+            return on_overlay_action(state, action);
         }
     }
     // The Chat pane's own rows take a click while no panel, prompt or fields panel is open, also
@@ -602,16 +610,12 @@ fn panel_hit_at(state: &State, column: u16, row: u16) -> Option<Hit> {
 /// the bots sidebar's column too, and otherwise the text inside the page's rule, so a copy never
 /// carries a pane's rule or the gap beside it.
 fn select_region(state: &State) -> ratatui::layout::Rect {
-    use crate::layout::pane::{geometry, inset, PaneKind};
+    use crate::layout::pane::{geometry, inset};
     if state.viewer.is_some() {
         return crate::layout::frame::state_bands(state).body;
     }
     let body = crate::layout::frame::body_rect(state);
-    let kind = match state.sidebar() {
-        true => PaneKind::SidebarPage,
-        false => PaneKind::Chat,
-    };
-    inset(geometry(body, kind).frame)
+    inset(geometry(body).frame)
 }
 
 /// The body cell a press lands on, where a drag may start a selection, absent off the body, too
@@ -642,14 +646,14 @@ fn open_at(state: &State, column: u16, row: u16) -> Vec<Effect> {
     }
 }
 
-/// What each drawn row of the body holds for a copy or a link: the transcript's rows on the Chat
-/// tab, and nothing elsewhere, where every row copies as it is drawn.
+/// What each drawn row of the body holds for a copy or a link: the transcript's rows on the page,
+/// and nothing under a viewer, where every row copies as it is drawn.
 fn select_rows(state: &State) -> Vec<(u16, crate::selection::Row)> {
     if state.viewer.is_some() {
         return Vec::new();
     }
     let area = crate::layout::frame::body_rect(state);
-    crate::screens::bot_page::transcript_rows(state, &plain_look(), area)
+    crate::screens::bot_page::transcript_rows(state, area)
         .into_iter()
         .map(|(y, kind)| {
             let kind = match kind {
@@ -976,7 +980,8 @@ pub fn apply(state: &mut State, action: Action) -> Vec<Effect> {
         | Action::GrantBack
         | Action::Arm
         | Action::SendArmed
-        | Action::Disarm => on_overlay_action(state, action),
+        | Action::Disarm
+        | Action::StopTyping => on_overlay_action(state, action),
         Action::Refresh => refresh_now(state),
         Action::OpenDetail => {
             // The fields describe the chosen bot's conversation, so with no bot chosen they open

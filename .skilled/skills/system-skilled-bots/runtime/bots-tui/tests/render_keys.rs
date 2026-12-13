@@ -375,11 +375,11 @@ fn shell_snapshot_120x40() {
 #[test]
 fn footer_names_alt_1_4_brackets_help_ctrl_d() {
     for zone in [bots_tui::state::Zone::Panel, bots_tui::state::Zone::Pane] {
-        let mut state = shell(80, 24);
+        let mut state = shell(120, 40);
         state.chat_view.bot = Some(BotId("hello".to_string()));
         state.zone = zone;
-        let drawn = draw(&state, 80, 24);
-        let footer = drawn[23].clone();
+        let drawn = draw(&state, 120, 40);
+        let footer = drawn[39].clone();
         let named: &[&str] = match zone {
             bots_tui::state::Zone::Panel => &["Enter open", "Tab page"],
             _ => &["Tab bots"],
@@ -392,6 +392,34 @@ fn footer_names_alt_1_4_brackets_help_ctrl_d() {
         }
         for gone in ["Alt+1..4", "tabs", "[ ]"] {
             assert!(!footer.contains(gone), "{zone:?} draws {gone:?}:\n{footer}");
+        }
+    }
+}
+
+/// Every Enter the footer names is the Enter that runs: below 100 columns the focused panel's
+/// Enter expands the page over it, so the footer names that and not the wide panel's open, and a
+/// press does what the label says at both widths.
+#[test]
+fn the_panel_footer_names_only_the_enter_that_runs() {
+    for (cols, rows, label, gone, action) in [
+        (80u16, 24u16, "Enter expand", "Enter open", "expand"),
+        (120, 40, "Enter open", "Enter expand", "open"),
+    ] {
+        let mut state = shell(cols, rows);
+        state.chat_view.bot = Some(BotId("hello".to_string()));
+        state.zone = bots_tui::state::Zone::Panel;
+        let drawn = draw(&state, cols, rows);
+        let footer = drawn[usize::from(rows) - 1].clone();
+        assert!(footer.contains(label), "{cols}x{rows}: {footer}");
+        assert!(!footer.contains(gone), "{cols}x{rows}: {footer}");
+        press(&mut state, Key::Enter);
+        match action {
+            "expand" => assert!(state.page_expanded, "{cols}x{rows}: Enter did not expand"),
+            _ => assert_eq!(
+                state.zone,
+                bots_tui::state::Zone::Pane,
+                "{cols}x{rows}: Enter did not open the page"
+            ),
         }
     }
 }
@@ -1631,17 +1659,18 @@ fn ui_17_word_start_matches_rank_first() {
         bots_tui::state::palette_armed(&state),
         "a word-start match armed no row"
     );
-    // The keys whose label holds a word starting with e rank with enable, and the rest follow.
+    // The names holding a word that starts with e rank first, the keys among them, then the
+    // commands whose detail alone holds one, and the rest follow.
     assert_eq!(
         named,
         [
             "enable",
-            "print",
-            "health",
-            "ask",
             "Enter type",
             "e edit",
             "Esc bots",
+            "print",
+            "health",
+            "ask",
             "run",
             "stop",
             "pause",
@@ -3725,6 +3754,35 @@ fn the_ask_line_sends_one_message_to_each_bot_named() {
     assert_eq!(toast.text, "Asked hello, digest");
 }
 
+/// On the page of a bot whose id opens with `ask`, the ask line still runs the ask command: a
+/// command matched by its own name ranks above a verb whose detail only names the bot, so Enter
+/// sends the ask and never arms a run.
+#[test]
+fn the_ask_line_outranks_a_verb_on_a_bot_named_ask() {
+    let mut state = two_named_bots();
+    state.status.rows.rows.push(StatusRow {
+        kind: "bot".to_string(),
+        bot_id: "asker".to_string(),
+        ..StatusRow::default()
+    });
+    state.chat_view.bot = Some(BotId("asker".to_string()));
+    type_in_menu(&mut state, "ask @hello is main green?");
+    let listed = bots_tui::state::palette_listed(&state);
+    assert_eq!(
+        listed.first().map(|entry| entry.command.clone()),
+        Some(Command::Ask),
+        "the ask command is not first: {listed:?}"
+    );
+    let effects = press(&mut state, Key::Enter);
+    assert!(
+        effects.iter().any(|effect| matches!(
+            effect,
+            Effect::ChatSend { bot, text } if bot.0 == "hello" && text == "is main green?"
+        )),
+        "Enter did not send the ask: {effects:?}"
+    );
+}
+
 /// An ask line that names no bot, a bot the checkout does not hold, or no words sends nothing,
 /// keeps the menu open on the typed line and says what is wrong under it.
 #[test]
@@ -3875,4 +3933,289 @@ fn typing_answer_arms_the_waiting_question_before_the_filters() {
         "{listed:?}"
     );
     assert!(bots_tui::state::palette_armed(&state));
+}
+
+// ───────────────────────────────────────────────────────────────────
+// HOSTILE TEXT ACROSS THE WHOLE FRAME
+// ───────────────────────────────────────────────────────────────────
+
+/// The bot id a hostile payload carries: an escape that would clear the terminal.
+const EVIL_BOT: &str = "evil\u{1b}[2J";
+
+/// The question a hostile payload carries: NUL, DEL, a C1 control and a bidi override.
+const EVIL_QUESTION: &str = "Ship\u{0}it\u{7f}now\u{9b}\u{202e}";
+
+/// The question as a cell draws it, every control and the override replaced.
+const CLEAN_QUESTION: &str = "Ship?it?now??";
+
+/// A screen showing a bot whose id and waiting question come from a hostile payload, through the
+/// status read and the inbox read as the screen takes them.
+fn hostile_screen(cols: u16, rows: u16) -> State {
+    let mut state = shell(cols, rows);
+    state.status.rows.rows.push(StatusRow {
+        kind: "bot".to_string(),
+        bot_id: EVIL_BOT.to_string(),
+        ..StatusRow::default()
+    });
+    on_fetched(
+        &mut state,
+        Surface::Inbox,
+        0,
+        Ok(Read {
+            payload: Payload::Inbox(vec![InboxItem {
+                id: ItemId("i1".to_string()),
+                bot_id: EVIL_BOT.to_string(),
+                question: EVIL_QUESTION.to_string(),
+                state: ItemState::Open,
+                at: "2026-11-25T21:10:00.000Z".to_string(),
+                expires_at: "2099-01-01T00:00:00.000Z".to_string(),
+                ..InboxItem::default()
+            }]),
+            warning: None,
+        }),
+    );
+    state.chat_view.bot = Some(BotId(EVIL_BOT.to_string()));
+    state
+}
+
+/// Asserts no drawn cell holds a control character or a bidi override, and no surface drew the
+/// hostile text unreplaced. The terminal buffer skips a zero-width character, so text that skipped
+/// `printable` shows as its letters run together (`Shipitnow`, `evil[2J`) rather than as a raw
+/// control, and that is what the second check catches.
+fn assert_no_raw_control(rows: &[String], case: &str) {
+    for row in rows {
+        for unreplaced in ["Shipit", "itnow", "evil[2J"] {
+            assert!(
+                !row.contains(unreplaced),
+                "{case} drew hostile text without replacing it in {row:?}"
+            );
+        }
+        for c in row.chars() {
+            assert!(
+                !c.is_control(),
+                "{case} drew the control character {c:?} in {row:?}"
+            );
+            assert!(
+                !matches!(c, '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}'),
+                "{case} drew a bidi override in {row:?}"
+            );
+        }
+    }
+}
+
+/// Text a bot writes crosses a trust boundary, so a control character or a bidi override in a bot
+/// id or a question never reaches a cell raw anywhere it draws: the panel line, the page title,
+/// the folded ask row, the question card and the menu's answer entry, at a wide and a narrow size.
+#[test]
+fn hostile_text_never_reaches_the_frame_raw() {
+    for (cols, rows) in [(140u16, 40u16), (80, 24)] {
+        let mut state = hostile_screen(cols, rows);
+        state.page_expanded = cols < 100;
+        let page = draw(&state, cols, rows);
+        assert_no_raw_control(&page, &format!("the page at {cols}x{rows}"));
+        let text = page.join("\n");
+        assert!(text.contains("evil?[2J"), "{cols}x{rows}: {text}");
+        assert!(text.contains(CLEAN_QUESTION), "{cols}x{rows}: {text}");
+        // The folded ask row above the composer says the question too, at both widths.
+        assert!(
+            page.iter()
+                .any(|row| row.contains("asks: ") && row.contains(CLEAN_QUESTION)),
+            "{cols}x{rows}: no folded ask row names the question: {text}"
+        );
+
+        // The card opens on the waiting question.
+        press(&mut state, Key::Alt('n'));
+        assert!(
+            state.overlay.is_some(),
+            "{cols}x{rows}: Alt+N opened no card"
+        );
+        let card = draw(&state, cols, rows);
+        assert_no_raw_control(&card, &format!("the card at {cols}x{rows}"));
+        assert!(
+            card.join("\n").contains(CLEAN_QUESTION),
+            "{cols}x{rows}: {card:?}"
+        );
+
+        // The menu lists the question as an answer entry.
+        press(&mut state, Key::Esc);
+        press(&mut state, Key::Esc);
+        type_in_menu(&mut state, "answer");
+        let menu = draw(&state, cols, rows);
+        assert_no_raw_control(&menu, &format!("the menu at {cols}x{rows}"));
+        assert!(
+            menu.join("\n").contains("evil?[2J: Ship?it?now"),
+            "{cols}x{rows}: {menu:?}"
+        );
+    }
+}
+
+/// Whether the effects send an answer.
+fn sends_an_answer(effects: &[Effect]) -> bool {
+    effects
+        .iter()
+        .any(|effect| matches!(effect, Effect::Answer { .. }))
+}
+
+/// Under `--mouse` a reply on the card takes a click as its digit does: the first click arms it,
+/// a click on the armed reply sends it, a click on the question takes nothing, and without the
+/// flag a click on a reply does nothing at all.
+#[test]
+fn a_click_on_a_card_reply_arms_it_and_a_second_click_sends_it() {
+    for (cols, rows) in [(140u16, 40u16), (80, 24)] {
+        let mut state = inbox_with_item();
+        state.size = Size { cols, rows };
+        state.chat_view.bot = Some(BotId("digest".to_string()));
+        press(&mut state, Key::Alt('n'));
+        assert!(
+            state.overlay_view.on_card,
+            "{cols}x{rows}: Alt+N opened no card"
+        );
+        let frame = draw(&state, cols, rows);
+        let (column, row) = cell_of(&frame, 0, "Deny");
+
+        let mut still = state.clone();
+        still.mouse = false;
+        assert!(update(&mut still, Msg::Click { column, row }).is_empty());
+        assert_eq!(
+            still.overlay_view.armed, None,
+            "{cols}x{rows}: a click acted without the flag"
+        );
+
+        let (q_column, q_row) = cell_of(&frame, 0, "Ship the release?");
+        let mut question = state.clone();
+        assert!(!sends_an_answer(&click(&mut question, q_column, q_row)));
+        assert_eq!(
+            question.overlay_view.armed, None,
+            "{cols}x{rows}: the question armed"
+        );
+
+        let first = click(&mut state, column, row);
+        assert!(!sends_an_answer(&first), "{cols}x{rows}: one click sent");
+        assert!(
+            state.overlay_view.armed.is_some(),
+            "{cols}x{rows}: the click armed nothing"
+        );
+        let deny = bots_tui::state::list_rows(state.overlay.as_ref().expect("the card stays"))
+            .iter()
+            .position(|row| *row == bots_tui::state::ListRow::Deny);
+        assert_eq!(state.overlay_view.cursor, deny, "{cols}x{rows}");
+        let second = click(&mut state, column, row);
+        assert!(
+            sends_an_answer(&second),
+            "{cols}x{rows}: the second click sent nothing"
+        );
+    }
+}
+
+/// Esc undoes the nearest thing, one step a press, from an armed typed answer on the card with a
+/// panel filter on: the arming, then the typing (the words stay), then the card, then the filter,
+/// then the page's hold on the keys, and no press ever leaves the screen.
+#[test]
+fn esc_walks_back_from_an_armed_typed_answer_with_a_filter_on() {
+    let mut state = inbox_with_item();
+    state.size = Size {
+        cols: 120,
+        rows: 40,
+    };
+    state.chat_view.bot = Some(BotId("digest".to_string()));
+    state.panel_filter = Some(bots_tui::state::PanelFilter::Needs);
+    state.zone = bots_tui::state::Zone::Pane;
+    press(&mut state, Key::Alt('n'));
+    let typed_row = bots_tui::state::list_rows(state.overlay.as_ref().expect("the card opens"))
+        .iter()
+        .position(|row| *row == bots_tui::state::ListRow::Type)
+        .expect("the card offers a typed answer");
+    let digit = char::from_digit(u32::try_from(typed_row + 1).unwrap_or(1), 10).unwrap_or('1');
+    press(&mut state, Key::Char(digit));
+    for c in "ok".chars() {
+        press(&mut state, Key::Char(c));
+    }
+    press(&mut state, Key::Enter);
+    assert!(
+        state.overlay_view.armed.is_some(),
+        "the typed answer is armed"
+    );
+
+    let mut effects = Vec::new();
+    effects.extend(press(&mut state, Key::Esc));
+    let card = state
+        .overlay
+        .as_ref()
+        .expect("the first Esc keeps the card");
+    assert_eq!(state.overlay_view.armed, None, "the first Esc disarms");
+    assert_eq!(card.phase, Phase::Typing);
+
+    effects.extend(press(&mut state, Key::Esc));
+    let card = state
+        .overlay
+        .as_ref()
+        .expect("the second Esc keeps the card");
+    assert_ne!(
+        card.phase,
+        Phase::Typing,
+        "the second Esc leaves the typing"
+    );
+    assert_eq!(card.buffer, "ok", "the typed words stay");
+
+    effects.extend(press(&mut state, Key::Esc));
+    assert!(state.overlay.is_none(), "the third Esc closes the card");
+    assert!(state.panel_filter.is_some());
+
+    effects.extend(press(&mut state, Key::Esc));
+    assert_eq!(
+        state.panel_filter, None,
+        "the fourth Esc takes the filter off"
+    );
+    assert_eq!(state.zone, bots_tui::state::Zone::Pane);
+
+    effects.extend(press(&mut state, Key::Esc));
+    assert_eq!(
+        state.zone,
+        bots_tui::state::Zone::Panel,
+        "the fifth Esc moves the keys"
+    );
+    assert!(
+        !effects
+            .iter()
+            .any(|effect| matches!(effect, Effect::Quit { .. })),
+        "an Esc left the screen: {effects:?}"
+    );
+}
+
+/// Ctrl+P opens the command menu from the help, health and detail sheets too: the sheet closes and
+/// the menu lists the page's own commands, the menu Ctrl+P opens everywhere else.
+#[test]
+fn ctrl_p_opens_the_page_menu_from_every_sheet() {
+    let page_menu = {
+        let mut state = inbox_with_item();
+        state.chat_view.bot = Some(BotId("digest".to_string()));
+        press(&mut state, Key::Ctrl('p'));
+        bots_tui::state::palette_listed(&state)
+    };
+    assert!(!page_menu.is_empty(), "the page's menu lists nothing");
+    for sheet in ["help", "health", "detail"] {
+        let mut state = inbox_with_item();
+        state.chat_view.bot = Some(BotId("digest".to_string()));
+        match sheet {
+            "help" => state.help = Some(Help::default()),
+            "health" => state.health = Some(bots_tui::state::Health::default()),
+            _ => state.chat_detail = true,
+        }
+        assert_eq!(
+            bots_tui::state::context_stack(&state).len(),
+            1,
+            "{sheet} is not a sheet of its own"
+        );
+        press(&mut state, Key::Ctrl('p'));
+        assert!(state.palette.is_some(), "Ctrl+P on {sheet} opened no menu");
+        assert!(
+            state.help.is_none() && state.health.is_none() && !state.chat_detail,
+            "Ctrl+P left {sheet} open"
+        );
+        assert_eq!(
+            bots_tui::state::palette_listed(&state),
+            page_menu,
+            "the menu from {sheet} lists other commands than the page's"
+        );
+    }
 }

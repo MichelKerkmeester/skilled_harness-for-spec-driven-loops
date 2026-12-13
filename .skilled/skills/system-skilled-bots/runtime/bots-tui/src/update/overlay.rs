@@ -175,6 +175,10 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
                     }
                 }
                 Action::Disarm => state.overlay_view.armed = None,
+                // The typed words stay in the buffer, so picking the typed row again resumes them.
+                Action::StopTyping if on_card && overlay.phase == Phase::Typing => {
+                    overlay.phase = Phase::Idle;
+                }
                 Action::GrantConfirm if on_card && answerable && state.overlay_view.confirm => {
                     if confirm_on_card {
                         state.overlay_view.confirm = false;

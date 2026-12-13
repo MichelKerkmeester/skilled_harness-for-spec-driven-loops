@@ -129,11 +129,17 @@ pub fn card_line(
                     ));
                 }
             }
+            // An expired item takes no answer, so its card names the choices it offered and no
+            // key that would open it to answer.
+            let expired = parse_utc(&card.expires_at).is_some_and(|until| until <= state.now);
             let arrow = look.glyph(|glyphs| glyphs.arrow_to);
-            let right = vec![Span::styled(
-                format!("{} {arrow} answer", crate::keys::next_waiting_key()),
-                look.role(|roles| roles.hint),
-            )];
+            let right = match expired {
+                true => Vec::new(),
+                false => vec![Span::styled(
+                    format!("{} {arrow} answer", crate::keys::next_waiting_key()),
+                    look.role(|roles| roles.hint),
+                )],
+            };
             split_line(left, right, width, ellipsis)
         }
     }
@@ -290,13 +296,15 @@ mod tests {
         assert!(drawn[2].ends_with("Alt+N \u{2192} answer"), "{drawn:?}");
     }
 
-    /// A choice numbers its options, and a question past its expiry says it expired.
+    /// A choice numbers its options, and a question past its expiry says it expired and offers no
+    /// key to answer it, because an expired item takes no answer.
     #[test]
     fn question_card_draws_a_choice_that_expired() {
         let drawn = lines(&card(&["email", "chat"], "2026-11-25T21:00:00.000Z"), 70);
         assert!(drawn[0].contains("· Choice"), "{drawn:?}");
         assert!(drawn[0].ends_with("expired"), "{drawn:?}");
         assert!(drawn[2].starts_with("  1 email   2 chat"), "{drawn:?}");
+        assert!(!drawn[2].contains("answer"), "{drawn:?}");
     }
 
     /// The item's own kind wins over what its answers make it.

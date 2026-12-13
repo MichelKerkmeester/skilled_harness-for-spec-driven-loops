@@ -118,8 +118,13 @@ A second run from the release build of `06e9ac92acc` (sha256 `c69b216e…6987`) 
 | An answered filter narrows the panel and rewrites its news line | The page shows one bot; the panel is where a one-list view of many bots belongs |
 | The ask goes out one bot at a time through the chat send path | It reuses the path that already handles failure and queueing, so a multi-bot ask cannot outrun it |
 | `p` asks through the menu's confirm line | Pausing a bot changes its schedule, so it takes the same second Enter as the menu verbs |
-| Replies other than the typed row fold while typing | The digits type characters then, so the listed replies are inert and a short screen needs the room for the typed line |
-| Card reply clicks are not built | No requirement names them |
+| Replies other than the typed row fold while typing, only when the card does not fit | The digits type characters then, so a short screen gives the room to the typed line; a card that fits keeps every reply in view |
+| Card reply clicks are built under `--mouse` | The old docked answer panel took clicks, so losing them would regress; the first click arms a reply and a click on the armed reply sends it |
+| Esc on an unarmed typed answer goes back to the replies and keeps the words | Esc undoes the nearest thing; closing the whole card lost the place a mistaken digit had put the reader in |
+| The footer names a key's row only where that row runs | Under 100 columns `Enter expand` always won, yet the footer also named `Enter open`; dedupe is now by key, not label |
+| The folded ask row draws at every width from 16 body rows | The status row that once said the ask under 100 columns is gone, so the narrow page had nowhere to name it |
+| Ctrl+P from a sheet closes the sheet | The menu lists the page's commands, which a sheet hides |
+| A command matched by its own name ranks above one matched by its detail | A bot whose id starts with `ask` made `run` outrank `ask` for the ask line |
 <!-- /ANCHOR:decisions -->
 
 ---
@@ -129,8 +134,9 @@ A second run from the release build of `06e9ac92acc` (sha256 `c69b216e…6987`) 
 
 | Check | Before (`303919a79f0`) | After |
 |-------|--------|-------|
-| `cargo test --locked --no-fail-fast` | 1309 passed, 0 failed, 1 ignored | 1131 passed, 0 failed, 0 ignored, exit 0, on the final tree after the second merge. Step by step: 1154 passed and 2 ignored after the tab removal; 1128 after the closing work (the lib lost 34 tests with the deleted modules, answer_flow gained the 2 unignored, render_keys 6); 1129 with the ranking test; 1131 with 2 tests the integration branch brought |
-| Per binary after | - | lib 590, answer_flow 55, architecture 6, chat 220, cli_client 19, conversations 11, design_md 2, end_to_end 21, gallery 5, golden 8, interposer 5, notices 1, panes 52, pty_smoke 34, render_keys 102 |
+| `cargo test --locked --no-fail-fast` | 1309 passed, 0 failed, 1 ignored | 1140 passed, 0 failed, 0 ignored, exit 0, after the UI review fixes (nine new tests). Before them: 1131 passed, 0 failed, 0 ignored on the tree after the second merge. Step by step: 1154 passed and 2 ignored after the tab removal; 1128 after the closing work (the lib lost 34 tests with the deleted modules, answer_flow gained the 2 unignored, render_keys 6); 1129 with the ranking test; 1131 with 2 tests the integration branch brought |
+| Per binary after | - | lib 590, answer_flow 55, architecture 6, chat 221, cli_client 19, conversations 11, design_md 2, end_to_end 21, gallery 5, golden 8, interposer 5, notices 1, panes 54, pty_smoke 34, render_keys 108 |
+| Mutation checks on the rewritten sanitize test | - | dropping `printable` from the panel line, the card content, the menu's answer detail or the folded ask row each fails `hostile_text_never_reaches_the_frame_raw`; reversing the name-first ranking fails `the_ask_line_outranks_a_verb_on_a_bot_named_ask` |
 | pty_smoke under load | - | One earlier full run failed `interposer_passes_a_paste_with_escapes_whole`; rerun alone 34 passed, 0 failed; every later full run passed 34 |
 | `cargo fmt --check` | - | exit 0 |
 | `cargo clippy --locked --all-targets -- -D warnings` | - | exit 0 |
@@ -152,7 +158,9 @@ A second run from the release build of `06e9ac92acc` (sha256 `c69b216e…6987`) 
 2. **The non-card prompt path stays in the reducer.** `open_prompt` still takes an on-card flag, and eleven reducer tests in `update/overlay.rs` open the prompt off the card to drive the answer keys without a page. No screen opens it and nothing draws it; moving those tests onto the card is a change of its own.
 3. **Spinner frames in `tests/golden/chat.txt`** (9 lines) predate this phase.
 4. **Cold start (CHK-110)** was not measured.
-5. **Older README drift.** `src/components/README.md` and `tests/gallery/README.md` still name `chat_status`, `inbox_row` and `overlay_panel` from before this phase, and the bots-tui README's key table still describes the list tabs; docs are the docs-and-pictures phase's scope.
+5. **README drift outside the source READMEs.** The source and gallery READMEs no longer name deleted files. The bots-tui README's key table still describes the list tabs, and `manual-testing-playbook/terminal-screen/mouse-click-targets.md` still names `list_row_at`, `tab_bar.rs` and the deleted screens; docs are the docs-and-pictures phase's scope.
+6. **`column_rule` kept.** The UI review counted it dead, but the bots column's divider calls it from `screens/mod.rs`.
+7. **AC-006's order.** On an armed typed answer Esc runs five steps, nearest first: disarm, leave the typing, close the card, take the filter off, move the keys. The criterion's wording lists four, typing before arming.
 <!-- /ANCHOR:limitations -->
 
 ---

@@ -5,7 +5,7 @@ trigger_phrases:
   - "bots-tui component library"
   - "terminal visual parts"
   - "component gallery"
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # bots-tui src/components: the visual parts of the screen
@@ -16,11 +16,11 @@ version: 1.0.1.0
 
 `components/` holds every visible part of the bots-ui screen. Each file owns one part, and each part is a plain function that takes a `Look` and either returns the lines it built or draws them into a ratatui `Frame`. The folder reads the state it is handed. It opens no file, starts no process and never reads the clock.
 
-The parts fall into four kinds. A row part builds one line of a list from one payload row. A body part builds the title, list and detail lines of one pane state, wrapped in `pane_frame::Body`. A shell part draws one band of the frame, such as the header line or the status bar. A panel part docks to the bottom of the main pane under one bold rule, such as the command menu, the help panel or the answer panel. The bots pane is the one shell part that returns the lines its column is drawn from instead of drawing them.
+The parts fall into four kinds. A row part builds one line of a list from one payload row. A body part builds the title, list and detail lines of one pane state, wrapped in `pane_frame::Body`. A shell part draws one band of the frame, such as the header line or the status bar. A panel part docks to the bottom of the main pane under one bold rule, such as the command menu, the help panel or the health page. The question card is a timeline part: the page draws it inline, and while the cursor is on it the card carries the answer flow's lines. The bots pane is the one shell part that returns the lines its column is drawn from instead of drawing them.
 
 On a terminal whose look draws surfaces, the parts also give the frame its depth. A part that draws on a plane names it through `Look::on`, one of the raised, selection or ask surfaces, so the roles it asks for resolve against that plane's pair, a pair of six colours: the fill and the five inks chosen against it. The sheet still names a chrome surface and the ask draws through its pair, but no part paints the chrome fill. The header line and the status bar draw on the page with no fill. The ruled sheet lifts no plane but the selection band behind a picked row, and its other fill is the band behind the operator's chat line. The surfaces draw only at 256 colours and truecolor, so a 16-colour, mono or `--ascii` frame keeps the page and every part draws as it did. No part names a fill value of its own.
 
-`mod.rs` declares the 36 part files and holds `clip_spans`, the styled cut that the row parts share.
+`mod.rs` declares the 31 part files and holds `clip_spans`, the styled cut that the row parts share.
 
 ---
 
@@ -63,7 +63,6 @@ The folder is flat. Every Rust file below holds one part, and `mod.rs` is the ro
 src/components/
 ├── mod.rs              # the library root and clip_spans, the styled cut the row parts share
 ├── activity_row.rs     # one activity row: the focus mark, the state marker and three columns
-├── chat_status.rs      # the status line under the chat input: the branch, the message count, the keys from 90 columns and what waits on you
 ├── composer.rs         # the chat composer: draft rows, caret, the two plain rules that name the bot and count the rows they hide, and the bare row a short body draws
 ├── detail_block.rs     # the shown conversation's fields, docked under the transcript
 ├── empty_state.rs      # the notes the page draws while its conversation holds nothing to show
@@ -74,21 +73,22 @@ src/components/
 ├── highlight.rs        # the role each kind of code draws in, and a one-line block helper the gallery draws with
 ├── health_page.rs      # the health page: the rule it docks under, its title and a block per bot that needs a look, paged
 ├── help_panel.rs       # the help panel: the bold rule it docks under and the sections of keys it pages
-├── inbox_row.rs        # one inbox row: the focus mark, the needs-you gutter and four columns
 ├── markdown.rs         # one rendered line of a reply, each run in the role its meaning names
-├── overlay_panel.rs    # the answer panel: the rule it docks under, its scrolling view and the cursor mark
 ├── palette_confirm.rs  # the confirm rows a menu draws under its entries and the lone line a frame shows without one
 ├── palette_panel.rs    # the command menu: its rule, title line, filter line, rows and confirm text
 ├── pane_frame.rs       # one pane's rule and title, its lines, the composer, the fills, the OSC 8 cells and the paint call
 ├── pane_title.rs       # the chat's caption: the bot, its message count and what it is doing
 ├── panel.rs            # the bold rule every docked panel draws, the raised rows under it and the bordered box a frame may still use
 ├── picker_row.rs       # the chat picker's bot and conversation rows and the note under them
+├── question_card.rs    # the card a waiting question draws in the timeline, and its answer lines while the cursor is on it
 ├── rule.rs             # a pane's plain rule with its title on the top edge
+├── schedule_line.rs    # the line under the page title: when the bot runs next and the keys that edit or pause it
 ├── scroll_marker.rs    # the markers naming the messages or the earlier lines a scrolled transcript hides
 ├── selection_mark.rs   # the selection role patched over the cells a selection covers
 ├── sidebar.rs          # the bots pane's lines: each bot's glyph, name and age, then its group's word and what it asks
 ├── status_line.rs      # the status bar's right end: the exit hint, a toast, the failure, the unplaced flag or a run that just finished
 ├── status_mark.rs      # the marker glyph one run state draws and the style it draws in
+├── timeline_event.rs   # one run or message line of the page's timeline and the split line that sets a right part on the last column
 ├── too_small.rs        # the one line drawn below the size floor
 ├── turn.rs             # one transcript turn: its mark, its text and the muted facts under it, the lines the chat pane raises as one exchange
 ├── welcome.rs          # the Chat block centred while a conversation holds no turn: its forms and its key lines
@@ -103,7 +103,7 @@ src/components/
 | File | Item | What it owns |
 |---|---|---|
 | `mod.rs` | `clip_spans` | Cuts styled spans to a display width, keeps each span's style and marks the cut with the sheet ellipsis, so a wide cell is never split. |
-| `pane_frame.rs` | `Body`, `Composer` | The two shapes a screen passes on. `Body` carries the title, the lines and the `PaneKind` that says which columns the text keeps, and `Composer` carries the draft rows, the caret, the frame's two edges and the status line under them. |
+| `pane_frame.rs` | `Body`, `Composer` | The two shapes a screen passes on. `Body` carries the title and the lines, and `Composer` carries the draft rows, the caret, the frame's two edges and the status line under them. |
 | `pane_frame.rs` | `paint` | Draws one pane and returns the number of lines it built, which the pane budget test reads, so a long payload costs no more than a short one. It draws the pane's rule with its title, paints the selection band where the sheet bands its picked row and writes the OSC 8 link cells. |
 | `pane_frame.rs` | `band`, `sheet_rows` | Paints a row that stands on the selection fill across the rectangle's whole width, before its paragraph draws. The fill reaches the row's first and last cell and covers the blanks between spans, and a look that draws no surface paints nothing. |
 | `pane_frame.rs` | `link_cells` | Writes one OSC 8 pair into the cells of each `http` or `https` run in a chat reply or the page. A look without links writes nothing, so every cell keeps its text, its ink and its fill. |
@@ -114,7 +114,6 @@ src/components/
 | `welcome.rs` | `welcome_rows` | The welcome block's rows, centred on the open page of the chat pane. |
 | `turn.rs` | `text_line`, `meta_line` | The lines of one turn and its facts. The chat pane draws every turn as plain text on the page, a blank row between two exchanges. |
 | `composer.rs` | `chat_composer_block` | The composer's rows and caret and, in a tall body, the frame around them, two plain grey rules, its top edge naming the bot, and the status line under it. The frame grows to six rows and counts the draft rows it hides on its edges. `pane_frame::paint_open` draws it at the foot of the chat pane, on the page. |
-| `chat_status.rs` | `status_line` | The line under the chat input: the checkout's branch, the message count, the keys the input takes from 90 columns up and, at the far end, what waits on you. |
 | `panel.rs` | `rule_line`, `block` | `rule_line` is the bold rule a docked panel draws across its top row, the one mark that sets it off from the pane above. `block` is the bordered box a frame may still draw a panel's rows inside, and a nonzero `above` or `below` adds a right-aligned count of the rows it hides. |
 | `sidebar.rs` | `sidebar_lines`, `sidebar_lines_with_tiles` | The column of bots, two lines per bot in a tall column and one line each in a short one, each name followed by its state mark, the bot the main pane draws in the periwinkle accent. |
 | `markdown.rs` | `md_spans` | The spans of one rendered reply line: the sheet's list mark in place of the typed marker and each block run in its kind's role while highlighting is on. |

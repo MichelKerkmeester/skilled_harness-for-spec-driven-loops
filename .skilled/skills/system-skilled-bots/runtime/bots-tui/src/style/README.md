@@ -187,7 +187,7 @@ A sentence, a label and a key label stay in the file that holds them. A glyph in
 | `PANEL_MARGIN` | 2 | The columns a panel gives up to the body. |
 | `PANEL_PADDING` | 1 | The columns of padding inside a panel border. |
 | `COMPOSER_FRAMED_ROWS` | 9 | The pane's text rows from which the composer draws its two rules and the status line under it. |
-| `CHAT_ASK_ROWS` | 28 | The body rows from which the chat pane folds its bot's open ask above the composer. |
+| `CHAT_ASK_ROWS` | 16 | The body rows from which the chat pane folds its bot's open ask above the composer, at every width. |
 | `COMPOSER_MAX_ROWS` | 6 | The rows the composer grows to at most. |
 | `HELP_CELL` | 24 | The columns one help label holds. |
 | `HELP_DESCRIPTION_MIN` | 16 | The fewest columns a key's description keeps beside its cell before it moves under the key. |

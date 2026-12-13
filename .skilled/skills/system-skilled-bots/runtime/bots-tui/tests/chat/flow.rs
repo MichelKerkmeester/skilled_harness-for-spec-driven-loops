@@ -1140,6 +1140,8 @@ fn ui_15_a_draft_equal_to_the_newest_line_is_not_stored_twice() {
 #[test]
 fn ui_11_a_scrolled_window_counts_the_newer_messages_below_it() {
     let mut state = base(80, 24);
+    // No ask waits, so the transcript's last row stands right above the pane's blank.
+    state.inbox.rows.clear();
     let transcript = ten_messages();
     let texts: Vec<String> = transcript
         .messages
@@ -1330,6 +1332,8 @@ fn ui_11_a_transcript_that_fits_does_not_scroll() {
     // 80x26 keeps the 18 body rows 80x22 kept before the strip and its rule stood above the
     // page and the titled frame's rule under the header took one more.
     let mut state = base(80, 24);
+    // No ask waits, so the folded ask row takes none of the window.
+    state.inbox.rows.clear();
     land(
         &mut state,
         Surface::Chat,

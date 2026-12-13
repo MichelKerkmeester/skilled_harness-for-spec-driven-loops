@@ -306,6 +306,15 @@ pub const SHELL_ROWS: &[Row] = &[
     },
     Row {
         context: Context::Help,
+        key: KeyMatch::Exact(Key::Ctrl('p')),
+        when: &[],
+        action: Action::OpenPalette,
+        label: "Ctrl+P commands",
+        description: "Close this and open the command menu for the page",
+        line: FooterLine::Help,
+    },
+    Row {
+        context: Context::Help,
         key: KeyMatch::Exact(Key::Char('?')),
         when: &[],
         action: Action::Close,

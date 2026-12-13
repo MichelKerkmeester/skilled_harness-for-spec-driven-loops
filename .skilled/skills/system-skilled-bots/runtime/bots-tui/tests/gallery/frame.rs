@@ -19,7 +19,6 @@ use bots_tui::components::pane_title::chat_title;
 use bots_tui::components::{footer_keys, header, rule, sidebar, status_line, too_small};
 use bots_tui::ids::{BotId, ItemId, Surface};
 use bots_tui::keys::ExitKey;
-use bots_tui::layout::pane::PaneKind;
 use bots_tui::model::{InboxItem, ItemState, ListenerRow};
 use bots_tui::state::{
     ChatMode, ExitHint, Help, Overlay, Palette, Payload, Phase, Source, State, StatusLine,
@@ -206,7 +205,6 @@ pub fn entries() -> Vec<Entry> {
                     Line::from(""),
                     Line::from("\u{25cf} Almost. It waits on the changelog."),
                 ],
-                kind: PaneKind::Chat,
             };
             let composer = Composer {
                 top: Some(Line::from(divider.repeat(usize::from(area.width)))),
@@ -226,7 +224,6 @@ pub fn entries() -> Vec<Entry> {
                     Line::from("hello  Is the release ready?"),
                     Line::from("       Shipping it now."),
                 ],
-                kind: PaneKind::Chat,
             };
             paint(frame, area, look, body, None, false, true);
         }),

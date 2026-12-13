@@ -118,8 +118,9 @@ pub fn pause_verb(state: &State, bot: &str) -> Verb {
     }
 }
 
-/// The commands the menu lists where it was opened: the word-start matches in table order, then the matches
-/// inside a word, then the names whose word initials spell the needle, each in table order.
+/// The commands the menu lists where it was opened: the names a word of which opens with the needle,
+/// then the details a word of which does, then the matches inside a word, then the names whose word
+/// initials spell the needle, each in table order.
 pub fn palette_listed(state: &State) -> Vec<MenuEntry> {
     let bot = menu_bot(state);
     let mut entries: Vec<MenuEntry> = Vec::new();
@@ -206,12 +207,18 @@ pub fn palette_listed(state: &State) -> Vec<MenuEntry> {
     let (at_start, elsewhere): (Vec<MenuEntry>, Vec<MenuEntry>) = entries
         .into_iter()
         .partition(|entry| entry_at_word_start(entry, &needle));
+    // A command whose own name opens with the needle is the one being typed, so it ranks above a
+    // command whose detail only names a word that does, such as a bot id inside `bots run -- <id>`.
+    let (by_name, by_detail): (Vec<MenuEntry>, Vec<MenuEntry>) = at_start
+        .into_iter()
+        .partition(|entry| name_at_word_start(entry, &needle));
     // An abbreviation is a looser guess than letters typed in a run, so its rows come last.
     let (inside, rest): (Vec<MenuEntry>, Vec<MenuEntry>) = elsewhere
         .into_iter()
         .partition(|entry| entry_inside_word(entry, &needle));
-    at_start
+    by_name
         .into_iter()
+        .chain(by_detail)
         .chain(inside)
         .chain(
             rest.into_iter()
@@ -350,11 +357,7 @@ pub(super) fn palette_needle(state: &State) -> String {
 /// answer as a near match that only an arrow arms. The split is at the first `: `, so a shown name
 /// that holds one is cut short, which arms less and never more.
 pub(super) fn entry_at_word_start(entry: &MenuEntry, needle: &str) -> bool {
-    let named = entry
-        .command
-        .name()
-        .split_whitespace()
-        .any(|word| word.to_lowercase().starts_with(needle));
+    let named = name_at_word_start(entry, needle);
     let detail = match entry.command {
         Command::Key(_) => "",
         Command::Answer(_) => entry
@@ -367,6 +370,15 @@ pub(super) fn entry_at_word_start(entry: &MenuEntry, needle: &str) -> bool {
         || detail
             .split_whitespace()
             .any(|word| word.to_lowercase().starts_with(needle))
+}
+
+/// Whether one word of the entry's own name opens with the needle.
+fn name_at_word_start(entry: &MenuEntry, needle: &str) -> bool {
+    entry
+        .command
+        .name()
+        .split_whitespace()
+        .any(|word| word.to_lowercase().starts_with(needle))
 }
 
 /// Whether the entry holds the needle inside its name or its detail, the near match that ranks after every

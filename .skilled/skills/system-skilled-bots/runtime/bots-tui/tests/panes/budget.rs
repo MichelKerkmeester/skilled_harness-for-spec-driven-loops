@@ -40,3 +40,95 @@ fn stacked_budget_keeps_eight_panel_rows_and_a_usable_page() {
         );
     }
 }
+
+/// A status read naming this many bots, each with its own id, so the panel has that many rows to
+/// lay out.
+fn many_bots(count: usize) -> bots_tui::model::StatusPayload {
+    let mut status = status_fixture();
+    status.rows = (0..count)
+        .map(|index| bots_tui::model::StatusRow {
+            kind: "bot".to_string(),
+            bot_id: format!("bot-{index:04}"),
+            ..bots_tui::model::StatusRow::default()
+        })
+        .collect();
+    status
+}
+
+/// Two thousand bots cost the panel no more than a frame's budget: the best of five whole-frame
+/// draws stays under 16 ms at the wide and the stacked size, and the panel draws only the rows its
+/// body holds, so the bots past the window never reach the frame.
+#[test]
+fn two_thousand_bots_draw_the_panel_under_16ms() {
+    for (cols, rows) in [(140u16, 40u16), (80, 24)] {
+        let mut state = base(cols, rows);
+        land(&mut state, Payload::Status(many_bots(2000)));
+        // A quiet group opens around the shown bot, so all two thousand stand in the open group.
+        state.chat_view.bot = Some(bots_tui::ids::BotId("bot-0000".to_string()));
+        let mut best = std::time::Duration::MAX;
+        let mut drawn = Vec::new();
+        for _ in 0..5 {
+            let start = std::time::Instant::now();
+            drawn = draw_frame(&state, cols, rows, Options::default());
+            best = best.min(start.elapsed());
+        }
+        assert!(
+            best < std::time::Duration::from_millis(16),
+            "a {cols}x{rows} frame of 2000 bots took {best:?}"
+        );
+        let named = drawn.iter().filter(|row| row.contains("bot-")).count();
+        assert!(
+            named > 0 && named <= usize::from(rows),
+            "{cols}x{rows} drew {named} bot rows"
+        );
+        assert!(
+            !drawn.iter().any(|row| row.contains("bot-1999")),
+            "{cols}x{rows} drew a bot past the window"
+        );
+    }
+}
+
+/// A bot name of wide characters is cut on a cell boundary in the panel, never through a
+/// character: the panel's row shows a whole-character start of the name and ends it on the
+/// ellipsis.
+#[test]
+fn a_wide_bot_name_is_cut_on_a_cell_boundary() {
+    let word = "\u{65e5}\u{672c}\u{8a9e}\u{306e}\u{9577}\u{3044}\u{540d}\u{524d}";
+    let name = word.repeat(4);
+    let mut state = base(140, 40);
+    let mut status = many_bots(0);
+    status.rows.push(bots_tui::model::StatusRow {
+        kind: "bot".to_string(),
+        bot_id: name.clone(),
+        ..bots_tui::model::StatusRow::default()
+    });
+    land(&mut state, Payload::Status(status));
+    state.chat_view.bot = Some(bots_tui::ids::BotId(name.clone()));
+    let drawn = draw_frame(&state, 140, 40, Options::default());
+    // The panel is the part of each row left of its rule.
+    let panel: Vec<String> = drawn
+        .iter()
+        .map(|row| row.split('\u{2502}').next().unwrap_or_default().to_string())
+        .collect();
+    let row = panel
+        .iter()
+        .find(|row| row.contains('\u{65e5}'))
+        .unwrap_or_else(|| panic!("the panel draws no row of the wide name: {panel:#?}"));
+    assert!(
+        row.contains('\u{2026}'),
+        "the cut name ends on no ellipsis: {row:?}"
+    );
+    // A wide character's second cell reads as a blank, so the blanks are dropped before the
+    // shown part is compared with the name.
+    let shown: String = row
+        .chars()
+        .skip_while(|c| *c != '\u{65e5}')
+        .take_while(|c| *c != '\u{2026}')
+        .filter(|c| *c != ' ')
+        .collect();
+    assert!(!shown.is_empty() && shown.len() < name.len(), "{row:?}");
+    assert!(
+        name.starts_with(shown.as_str()),
+        "the panel split a character: {shown:?}"
+    );
+}

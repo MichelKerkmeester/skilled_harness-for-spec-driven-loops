@@ -100,9 +100,11 @@ pub const PANEL_PADDING: u16 = 1;
 /// a two-turn conversation, so the rules start one row higher.
 pub const COMPOSER_FRAMED_ROWS: usize = 9;
 
-/// The body rows from which the chat pane folds its bot's open ask above the composer, read by the
-/// key logic through the transcript's rows and by the pane through the row it takes.
-pub const CHAT_ASK_ROWS: usize = 28;
+/// The body rows from which the chat pane folds its bot's open ask above the composer: the page of
+/// an 80x24 terminal and up, and not a landscape phone or the page under an 80x24 stacked panel,
+/// whose few rows the transcript keeps and whose panel names the question. The key logic reads it
+/// through the transcript's rows and the pane through the row it takes.
+pub const CHAT_ASK_ROWS: usize = 16;
 
 /// The rows the composer grows to at most, read by the key logic to size the transcript window.
 pub const COMPOSER_MAX_ROWS: usize = 6;

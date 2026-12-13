@@ -75,6 +75,11 @@ pub fn on_shell_action(state: &mut State, action: Action) -> Vec<Effect> {
             if state.overlay.is_some() {
                 super::overlay::on_overlay_action(state, Action::Close);
             }
+            // A sheet hides the page whose keys the menu lists, so the menu opened from one closes
+            // it and lists the page's commands, the same menu Ctrl+P opens everywhere else.
+            state.help = None;
+            state.health = None;
+            state.chat_detail = false;
             state.palette = Some(Palette::default());
             Vec::new()
         }

@@ -88,7 +88,7 @@ fn draw_search_marks(frame: &mut Frame, state: &State, look: &Look) {
     let needle: Vec<char> = search.query.to_lowercase().chars().collect();
     let area = crate::layout::frame::body_rect(state);
     let role = look.role(|roles| roles.row_selected);
-    for (y, kind) in crate::screens::bot_page::transcript_rows(state, look, area) {
+    for (y, kind) in crate::screens::bot_page::transcript_rows(state, area) {
         if kind.is_none() {
             continue;
         }

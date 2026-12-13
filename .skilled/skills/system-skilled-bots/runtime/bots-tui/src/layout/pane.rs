@@ -27,18 +27,6 @@ pub const RULED_FROM_ROWS: u16 = 3;
 // 3. TYPES
 // ───────────────────────────────────────────────────────────────────
 
-/// What a body holds, which decides the columns its text keeps.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum PaneKind {
-    /// The rows body of the page, which holds one pane at every width: the transcript, the
-    /// ask and the composer share its text columns.
-    Chat,
-    /// A body that holds no rows, such as the first-run and picker pages.
-    Page,
-    /// A body that holds no rows beside the bots column.
-    SidebarPage,
-}
-
 /// Where one body's pane and its text sit inside the main region.
 pub struct Geometry {
     /// The body's pane, its rule included, which carries the body's title on its top rule.
@@ -77,7 +65,7 @@ pub fn inset(frame: Rect) -> Rect {
 
 /// The body's pane and the text rectangle inside it. Every body is one pane with its title on the
 /// top rule, whatever it holds.
-pub fn geometry(area: Rect, _kind: PaneKind) -> Geometry {
+pub fn geometry(area: Rect) -> Geometry {
     let list = inset(area);
     Geometry {
         frame: area,
@@ -110,22 +98,20 @@ mod tests {
     /// A one-pane body keeps its text one row inside its rules and two columns inside its sides.
     #[test]
     fn geometry_keeps_the_text_inside_the_rule() {
-        for kind in [PaneKind::Chat, PaneKind::Page, PaneKind::SidebarPage] {
-            let g = geometry(Rect::new(1, 1, 78, 22), kind);
-            assert_eq!(g.frame, Rect::new(1, 1, 78, 22));
-            assert_eq!(g.list, Rect::new(3, 2, 74, 20));
-            assert_eq!(g.width, 74);
-            assert_eq!(g.visible, 20);
-        }
+        let g = geometry(Rect::new(1, 1, 78, 22));
+        assert_eq!(g.frame, Rect::new(1, 1, 78, 22));
+        assert_eq!(g.list, Rect::new(3, 2, 74, 20));
+        assert_eq!(g.width, 74);
+        assert_eq!(g.visible, 20);
     }
 
     /// A region too small for its own rules draws no negative list.
     #[test]
     fn geometry_never_draws_a_negative_list() {
-        let g = geometry(Rect::new(0, 0, 1, 1), PaneKind::Page);
+        let g = geometry(Rect::new(0, 0, 1, 1));
         assert_eq!(g.list.width, 0);
         assert_eq!(g.list.area(), 0);
-        let g = geometry(Rect::new(0, 0, 10, 2), PaneKind::Page);
+        let g = geometry(Rect::new(0, 0, 10, 2));
         assert_eq!(
             g.list,
             Rect::new(2, 0, 6, 2),

@@ -79,17 +79,17 @@ Every test function that existed at `303919a79f0` and is gone from the crate aft
 | `tests/panes/activity.rs` | `activity_blank_rows_follow_the_blocks_that_fit` | Activity list drawing is deleted with the screen. |
 | `tests/panes/activity.rs` | `activity_scrolls_the_heading_off_the_top` | Activity list drawing is deleted with the screen. |
 | `tests/panes/activity.rs` | `down_moves_the_mark_and_the_detail` | Activity list drawing is deleted with the screen. |
-| `tests/panes/budget.rs` | `two_thousand_rows_visit_at_most_the_body_height` | The Activity list it measured is deleted. |
-| `tests/panes/budget.rs` | `two_thousand_rows_draw_under_16ms` | The Activity list it measured is deleted. |
-| `tests/panes/clip.rs` | `clip_never_splits_a_wide_cell` | List row clipping is deleted with the lists; page clipping is covered by `chat` identity tests. |
+| `tests/panes/budget.rs` | `two_thousand_rows_visit_at_most_the_body_height` | Rewritten against the panel: `two_thousand_bots_draw_the_panel_under_16ms` (`tests/panes/budget.rs`) draws 2,000 bots and asserts the panel draws at most its own rows and never the last bot. |
+| `tests/panes/budget.rs` | `two_thousand_rows_draw_under_16ms` | Rewritten against the panel: `two_thousand_bots_draw_the_panel_under_16ms` draws the whole frame with 2,000 bots under 16ms at 140x40 and 80x24. |
+| `tests/panes/clip.rs` | `clip_never_splits_a_wide_cell` | Rewritten against the panel: `a_wide_bot_name_is_cut_on_a_cell_boundary` (`tests/panes/budget.rs`) cuts a CJK bot name on a whole cell with the ellipsis; page clipping is covered by `chat` identity tests. |
 | `tests/panes/column.rs` | `below_100_columns_no_column_draws` | The list detail column is deleted. |
 | `tests/panes/dl_07.rs` | `dl_07_detail_is_raised_and_the_list_is_not` | A list design-language check, deleted with the lists. |
 | `tests/panes/dl_08.rs` | `dl_08_the_dark_picked_row_is_banded_with_no_mark` | A list design-language check, deleted with the lists. |
 | `tests/panes/dl_09.rs` | `dl_09_needs_you_and_failed_glyphs_sit_on_a_chip` | A list design-language check, deleted with the lists. |
-| `tests/panes/filter.rs` | `io_25_filter_on_activity_draws_only_matching_bot_ids` | The list tab filters are deleted; no panel filter is built (open item). |
-| `tests/panes/filter.rs` | `io_25_filter_alone_clears_it` | The list tab filters are deleted; no panel filter is built (open item). |
-| `tests/panes/filter.rs` | `io_25_filter_that_matches_nothing_says_so` | The list tab filters are deleted; no panel filter is built (open item). |
-| `tests/panes/filter.rs` | `io_25_filter_on_routines_moves_only_over_shown_rows` | The list tab filters are deleted; no panel filter is built (open item). |
+| `tests/panes/filter.rs` | `io_25_filter_on_activity_draws_only_matching_bot_ids` | The list tab filters are deleted; the panel filter replaces them, covered by `a_panel_filter_names_itself_and_esc_takes_it_off` (`tests/render_keys.rs`). |
+| `tests/panes/filter.rs` | `io_25_filter_alone_clears_it` | The list tab filters are deleted; Esc takes the panel filter off, covered by `a_panel_filter_names_itself_and_esc_takes_it_off`. |
+| `tests/panes/filter.rs` | `io_25_filter_that_matches_nothing_says_so` | The list tab filters are deleted; the panel filter names itself on the panel's head, covered by `a_panel_filter_names_itself_and_esc_takes_it_off`. |
+| `tests/panes/filter.rs` | `io_25_filter_on_routines_moves_only_over_shown_rows` | The Routines tab is deleted; the panel filter narrows the panel's bots, covered by `a_panel_filter_names_itself_and_esc_takes_it_off`. |
 | `tests/panes/fold.rs` | `the_quiet_groups_draw_folded` | List folding of Activity rows is deleted; the panel folds Done, covered by `bot_panel` tests. |
 | `tests/panes/fold.rs` | `failed_reason_lines_fold_the_quiet_groups_before_the_tail_is_clipped` | List folding of Activity rows is deleted; the panel folds Done, covered by `bot_panel` tests. |
 | `tests/panes/fold.rs` | `a_selected_heading_opens_its_group` | List folding of Activity rows is deleted; the panel folds Done, covered by `bot_panel` tests. |
@@ -108,7 +108,7 @@ Every test function that existed at `303919a79f0` and is gone from the crate aft
 | `tests/panes/routines.rs` | `routine_row_draws_bot_id_sentence_and_state` | Routines list drawing is deleted with the screen. |
 | `tests/panes/routines.rs` | `routines_empty_line_says_what_a_routine_is` | Routines list drawing is deleted with the screen. |
 | `tests/panes/routines.rs` | `two_routines_at_92x12_draw_one_whole_routine_and_the_next_started` | Routines list drawing is deleted with the screen. |
-| `tests/panes/sanitize.rs` | `control_characters_never_reach_the_buffer` | Control-character sanitizing of list rows is deleted with the rows; drawn turn text is still sanitized, covered by `printable_replaces_control_characters` (`src/text/mod.rs`) and `status_row_strips_control_characters`. |
+| `tests/panes/sanitize.rs` | `control_characters_never_reach_the_buffer` | Rewritten against the panel and page: `hostile_text_never_reaches_the_frame_raw` (`tests/render_keys.rs`) draws a question with control characters and a bidi override, and a bot id with an escape, through the panel line, the page title, the card, the menu and the folded ask row at 140x40 and 80x24, and asserts none reaches the frame raw. |
 | `tests/panes/states.rs` | `loading_draws_a_named_line` | Loading, empty and error bodies of the list tabs are deleted; the page's own states are covered by `bot_page` and `chat` tests. |
 | `tests/panes/states.rs` | `error_keeps_rows_and_sets_stale` | Loading, empty and error bodies of the list tabs are deleted; the page's own states are covered by `bot_page` and `chat` tests. |
 | `tests/panes/states.rs` | `every_state_frame_matches` | Loading, empty and error bodies of the list tabs are deleted; the page's own states are covered by `bot_page` and `chat` tests. |
@@ -148,7 +148,7 @@ Every test function that existed at `303919a79f0` and is gone from the crate aft
 | `tests/render_keys.rs` | `tx_26_a_row_click_under_a_filter_selects_the_drawn_row` | List clicks and wheel are deleted with the lists; the wheel over the picker is covered in `pty_smoke`. |
 | `tests/render_keys.rs` | `tx_26_a_click_sets_the_anchor_and_a_first_run_selects_nothing` | List clicks and wheel are deleted with the lists; the wheel over the picker is covered in `pty_smoke`. |
 | `tests/render_keys.rs` | `tx_26_a_click_on_the_docked_detail_selects_nothing` | List clicks and wheel are deleted with the lists; the wheel over the picker is covered in `pty_smoke`. |
-| `tests/render_keys.rs` | `tx_26_a_click_on_an_ask_choice_takes_the_key_path` | Clicks on card replies are not built (open item); keys on the card are covered by `tests/answer_flow/card.rs`. |
+| `tests/render_keys.rs` | `tx_26_a_click_on_an_ask_choice_takes_the_key_path` | Rewritten against the card: `a_click_on_a_card_reply_arms_it_and_a_second_click_sends_it` (`tests/render_keys.rs`) clicks a reply under `--mouse` at 140x40 and 80x24; the first click arms it and the second sends it. |
 | `tests/render_keys.rs` | `a_failed_row_offers_the_ask_key_and_a_done_row_does_not` | The Activity row ask key is deleted with the list. |
 
 ## Golden entries
