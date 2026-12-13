@@ -45,6 +45,8 @@
       "goal.md",
       "implementation-summary.md",
       ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/process-stop.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/run-context.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/run-control.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts",
@@ -52,10 +54,10 @@
       ".skilled/skills/system-skilled-bots/runtime/tests/runner-kill.vitest.ts",
       ".skilled/skills/system-skilled-bots/runtime/tests/request-queue.vitest.ts",
       ".skilled/skills/system-skilled-bots/runtime/tests/github-app.vitest.ts",
+      "review/review.md",
       ".skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor/codex-stub.cjs",
       "scratch/stop-path.md",
-      ".skilled/bin/bots.cjs",
-      ".skilled/skills/system-spec-kit/templates/examples/level-2/implementation-summary.md"
+      ".skilled/bin/bots.cjs"
     ],
     "entities": [
       {
@@ -101,6 +103,18 @@
         "source": "derived"
       },
       {
+        "name": "process-stop.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/process-stop.ts",
+        "source": "derived"
+      },
+      {
+        "name": "run-context.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/run-context.ts",
+        "source": "derived"
+      },
+      {
         "name": "run-record.ts",
         "kind": "code",
         "path": ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts",
@@ -140,6 +154,12 @@
         "name": "github-app.vitest.ts",
         "kind": "test",
         "path": ".skilled/skills/system-skilled-bots/runtime/tests/github-app.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "review.md",
+        "kind": "doc",
+        "path": "review/review.md",
         "source": "derived"
       },
       {
@@ -183,29 +203,11 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement No",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "No handler exists in `runtime/lib`: the only `process.on('SIG...')` calls are the CLI's chat and channel handlers (bots.cjs lines 1564 and 4188)",
     "created_at": "2026-12-12T19:15:46Z",
-    "last_save_at": "2026-12-13T01:30:24.908Z",
+    "last_save_at": "2026-12-13T01:57:49.013Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -216,13 +218,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:eb09abd5cf59ec2b12428dffa77f41236a60d11e73c30b52967b4be273444e05",
+    "source_fingerprint": "sha256:0747359861e6efaa00e35a546577cd7dac0a8a8fd77ce2e0a564577a1171b82a",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "f5ad202d33e1b92fefb1b3fb7665691bf231b0e4e3e4c5886da43c63c63ac797",
       "plan.md": "c6f4a997cc0a21719a472bbc5da4dc5eb4bad48e6c29128e5e8d3dd752e09851",
-      "tasks.md": "27da78527d66434302d7d4bffd0ddc2c504f5987d9151bbce4570d510a234004",
-      "implementation-summary.md": "b73923436b7d1b5efb93da6a38290124f4fd5311de78cd2a5ce3114d087033c5"
+      "tasks.md": "aa82829e1a54d6aabcdce133c9850bec2f1307b632681b1ac392a72ed12c6fe7",
+      "implementation-summary.md": "f07118c9f2c1b68937f2947a196a3a5942093391845064a36e9b7aaf00d4b32d"
     },
     "last_active_at": null
   }

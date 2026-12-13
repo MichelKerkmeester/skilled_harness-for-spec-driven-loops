@@ -72,6 +72,7 @@ import {
 import { appendMessage, botMessage, CHAT_SOURCE, conversationFile, failedText, needsYouText, readConversationAtDispatch, renderDispatchBlock, replyText } from './conversation.js';
 import { identityKey } from './identity.js';
 import { readNeedsYouItem } from './needs-you.js';
+import { PROCESS_STOPPING, processStopping } from './process-stop.js';
 import { buildRequest } from './request-record.js';
 import { POSTCHECK_FAILED, RESULT_EVENT_UNRECORDED, RUNNER_KILLED, setRunWorkflow, STOPPED_BY_OPERATOR } from './run-record.js';
 import { settleRunChild, sideFilesNaming } from './run-control.js';
@@ -180,8 +181,11 @@ function botRetriesTimeout(checkoutRoot: string, botId: string): boolean {
   return definition.ok && definition.value.retryTimeout === true;
 }
 
-/** Refusals that would hit every request alike, so the pass stops instead of quarantining. */
-const ENVIRONMENT_CAUSES = new Set(['identity-unknown', 'identity-mismatch', 'run-folder-refused']);
+/**
+ * Refusals that would hit every request alike, so the pass stops instead of quarantining. A run
+ * refused because its process was told to end goes back too, for the next drain to run.
+ */
+const ENVIRONMENT_CAUSES = new Set(['identity-unknown', 'identity-mismatch', 'run-folder-refused', PROCESS_STOPPING]);
 
 /**
  * Refusals that say "not now" rather than "never". The request goes back with a not-before time
@@ -707,6 +711,9 @@ export async function drainQueue(input: DrainInput): Promise<Result<DrainReport>
   const conversations = new Map(listed.map((name) => [name, requestConversation(folders.inbox, name)]));
   /** Handle one entry of the listing. Null lets the pass go on; a result ends the pass with it. */
   const handle = async (name: string): Promise<Result<DrainReport> | null> => {
+    // A process told to end claims nothing more, so every request not yet started stays in the inbox for the next drain.
+    const stopping = processStopping();
+    if (stopping !== null) return { ok: false, reason: 'drain-stopped', detail: `${PROCESS_STOPPING}: ${stopping}` };
     if (wanted !== null && !wanted.has(name.replace(/\.json$/, ''))) return null;
     const conversationId = conversations.get(name) ?? null;
     if (conversationId !== null && held.has(conversationId)) return null;

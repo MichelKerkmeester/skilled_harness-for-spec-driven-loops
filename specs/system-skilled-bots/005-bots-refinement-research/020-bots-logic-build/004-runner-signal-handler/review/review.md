@@ -1,0 +1,62 @@
+---
+title: "Review: 004-runner-signal-handler"
+description: "Independent review of the built child before merge."
+trigger_phrases:
+  - "004-runner-signal-handler review"
+importance_tier: "normal"
+contextType: "general"
+---
+# Review: 004-runner-signal-handler
+
+Reviewed `git diff f8cef094476..HEAD` (commit `5ba2c627a8a`) in worktree `704-r020-004`, against `spec.md`, `acceptance-criteria.md` and the builder's `implementation-summary.md`. Every changed library file was read in full where the diff was not enough. The sibling push step was read from `706-r022-007` (`37076e84d7a`) to judge the combined case. Paths below are relative to `.skilled/skills/system-skilled-bots/runtime/`.
+
+## Findings
+
+| ID | Sev | File:line | What is wrong | Why it matters | Suggested fix |
+|----|-----|-----------|---------------|----------------|---------------|
+| R-01 | P0 | `lib/runner.ts:1349` (`passOn`) | The signal is raised again only when `process.listenerCount(caught) === 0`. In a drain the signalled run returns, the drain routes it and starts the next run, and that run's own handlers are on the process before the first handler's 50 ms poll reaches `passOn`. The count is then above 0, so the signal is never raised and the drain goes on. Observed (scratch test, 3 runs, same result each time): `bots drain` with three queued `slow` requests, SIGTERM during the first run, gave exit `{"code":0,"signal":null}`, 3 stub runs, records `runner-killed:SIGTERM`, `converged`, `converged`. | This is a regression. On the base there is no listener in the drain path, so SIGTERM ends the drain at once. Now a bootout or service stop is swallowed and the drain keeps dispatching new work. launchd then sends SIGKILL after its exit timeout, so the next run is closed as `unknown` and on macOS its child is orphaned. That is the defect this phase exists to fix. The same race applies to `drainLanes > 1`. | (a) In `passOn`, raise when `!signalOwnedElsewhere(caught)`, meaning only run-marked and token-marked listeners are left, instead of when the count is 0. The raised signal then reaches any other run's handler, and any hold's handler, so each of them ends and the last one ends the process. (b) Latch the caught signal for the whole process, so a `runBot` that starts after it refuses before its lease, and have the drain stop its pass on a `runner-killed` outcome. (c) Add a drain CLI test: two queued requests, SIGTERM during the first; expect exit by SIGTERM and one stub run. |
+| R-02 | P1 | `lib/runner.ts:2343` with the sibling PR step | Latent on this branch; it becomes live when the sibling push and PR step merges. `signalledLate` is read once, before `await sendResultEvent` (`runner.ts:2358`), and the sibling's PR step runs after that. A signal caught during the result-event send leaves `result.kind === 'completed'`, so the push and PR still run. `withRunToken` then adds its listeners after the catch, so the hold's listener never fires for that signal. The push is a `spawnSync`, so the handler's timer is already overdue when it returns. At the hold's first `await`, `closeInPlace` writes `runner-killed`, frees the lease and calls `passOn`. The hold's listener keeps the count at 1, so there is no re-raise. The process lives on and opens the PR. The flow's `completed` record, which carries the PR evidence, is then dropped by `signalClosedRuns`, and `bots run` exits with the outcome's code, not by signal. | The record says `runner-killed` and loses the PR it opened. The lease is free while the push and API calls go on, the stop signal is swallowed, and the exit status is wrong. | Fix (a) of R-01 covers the listener half: the re-raised signal goes to the hold's listener, which removes the file and raises it again with the count at 0. The sibling must also gate the PR step on `watch.caught() === null`, and the merge must add the combined tests listed below. |
+| R-03 | P2 | `lib/runner.ts:1499`, `:1510` | `watch.close()` is not in a `finally`. If `closeThrownRun` throws in the catch (`writeGenerationStamp` or `observe` failing on a full disk), `runBot` rejects with both listeners still on the process. | A leaked handler in a long-lived drain or listener answers a later signal for a run that is long over: `closeInPlace` finds no record by that id and writes a stale `runner-killed` record. Its marker also makes later runs read it as a run listener. | Put `watch.close()` in a `finally` around the seeded block. |
+| R-04 | P2 | `lib/runner.ts` (runSeeded catch, `closeThrownRun(context.stateRoot, seed, nonce, error)`) | A signalled run whose flow throws while it is being aborted is recorded as `runner-error`, not `runner-killed`. `closeThrownRun` does not read `watch.caught()`. | The drain retries `runner-error` but quarantines `runner-killed`, so a killed run can be dispatched again. | In the catch, use `closeSignalledRun` when `watch.caught() !== null`. |
+| R-05 | P2 | `lib/runner.ts:1512`; summary "notices stay queued on the record" | Nothing sends a queued notice later: `deliverRecord` has one caller, `runner.ts:700`. A signalled run's failure notice is therefore never sent, not deferred. | The operator is not told that a scheduled run was killed. The summary's wording implies a later send that does not exist. | Keep the skip, which is defensible because the senders are synchronous and the process is going down, but say "dropped" in the summary and the user docs. Or send with a short bound before raising the signal again. |
+| R-06 | P2 | `lib/run-record.ts:77` | `runner-killed` (class `environment`) counts toward the failure streak. The other exits that say nothing about the bot are exempt: `stopped-by-operator` and `stalled`. | A reinstall or logout during a run moves a bot toward the failure notice and fatigue. Before this change the run was `unknown`, which also counted, so this is preserved behavior and not a regression. | Add `RUNNER_KILLED` to `STREAK_EXEMPT_REASONS` in a later phase, or record the decision as an ADR. |
+| R-07 | P2 | `implementation-summary.md` NFR table | NFR-P01 is marked Pass against "grace plus 2 s". The handler's worst case is the grace (5 s) plus the SIGKILL wait (2 s) plus `SIGNAL_CLOSE_MS` (2 s), so 9 s. | The documentation is inaccurate. 9 s is still well under launchd's 20 s exit timeout. | State the 9 s bound, or amend the NFR. |
+| R-08 | P2 | `acceptance-criteria.md` AC-001 | The verification cell reads "line 89 expecting runner-killed", but line 89 still expects `unknown`. The closure statement explains why. | A Met row whose stated verification is not what was checked. The doc's own rules call for an ADR on a superseded criterion. | Reword the cell to name the SIGTERM case, or add an ADR. |
+
+## Judgement of the deviations
+
+- **5 s grace instead of 10 s.** Agree. The aborted dispatch already sends SIGKILL at `DISPATCH_KILL_GRACE_MS` (5 s), so a 10 s handler grace would never be reached. The total bound (R-07) stays under launchd's 20 s and systemd's default 90 s stop timeout.
+- **A signalled run skips delivery.** Acceptable, because the senders are synchronous and would delay a process that is being stopped. The documentation must say the notices are dropped (R-05).
+- **runner-killed counts toward the failure streak.** Acceptable as preserved behavior. Exempting it is the better long-term rule (R-06).
+- **The SIGKILL test still expects `unknown`.** Correct. SIGKILL cannot be caught and the spec's Out of Scope says so. Changing that test would drop the only test of the reclaim path. The issue is only in how the docs record it (R-08).
+
+## Signal-handling and coexistence checks
+
+- **Single `bots run` CLI, SIGTERM and SIGHUP.** One `runner-killed` record with the signal name as its detail. The child group is gone, the lease folder is empty, and the process exits by the signal itself (`{code:null, signal}`). Both are covered by the new test, which passed.
+- **A second signal during the grace.** The listener returns once `caught !== null`. Because the run's listener is still attached, Node does not apply the default action, so the second signal is absorbed. The test sends a second SIGTERM after 1 s and gets one record and an exit at or after the grace.
+- **SIGKILL after the grace.** `endChildGroup` sends SIGTERM, waits 5 s, sends SIGKILL and waits 2 s. The `STUB:ignore-term` case shows the group is gone. The group gets SIGTERM twice, once from the dispatch abort and once from `endChildGroup`; this is harmless and is the only "double" signal.
+- **Handlers removed after a normal run.** `close()` with `caught === null` calls `detach()`. The `handler removed` case shows the process's listener set is the same as before the run. Exception: R-03.
+- **No handler leak across many runs.** No listeners leak after normal runs. In a drain, the signal does not end the process (R-01). Verified with the scratch drain test above. The test was written in the scratchpad, never in the worktree, and has been removed.
+- **Coexistence with `withRunToken`, hold active when the signal arrives.** Listeners are in add order: the run's, then the hold's. The run catches the signal and starts handling. The hold calls `detach()`, which also removes its `exit` listener, then removes the token file and sees the count at 1, so it does not re-raise. The run's `passOn` raises the signal once and the process dies by the signal. A signal death emits no `exit` event, but the file is already gone. Result: exactly one re-raise and no double kill. This is my reading of the code. It cannot be run on this branch, because no run calls `withRunToken` here.
+- **Hold started after the signal.** Broken; see R-02.
+- **Can the marker be spoofed?** No. `tokenListeners` and `runSignalListeners` are module-private `WeakSet`s, filled only inside `withRunToken` and `watchRunSignals`. `isRunTokenListener` only reports membership and nothing else can add to either set. `runner.ts` and the sibling's `pull-request.ts` both import `./github-app.js`, so they share one module instance.
+- **NFR-S01.** `watch.child` is set only from `onSpawn(pid)` and from `runPrecheck`'s own `child.pid`, never from disk. Confirmed in the diff.
+- **Comment hygiene.** `git diff -U0 f8cef094476..HEAD -- .skilled | rg '^\+.*(020-|[Pp]hase [0-9]|T0[0-9]{2}|REQ-0|ADR-|AC-0)'` printed nothing (exit 1).
+- **Merge seam with the sibling.** The sibling adds `runChild` and a SIGKILL inside the same `onSpawn` block where this child adds `watch.child(...)`. Expect a textual conflict there. Keep both lines.
+
+## Combined tests the later merge must add (runner signal handler plus push and PR step)
+
+1. **Hold active at the signal.** Use a `pullRequest` bot with a local bare `pushUrl` and a fake GitHub whose `GET /pulls` response hangs for about 4 s. Start `bots run`, wait until `runTokenFile(...)` exists, then send SIGTERM. Expect: exit `{code:null, signal:'SIGTERM'}`, no token file, an empty lease folder, exactly one run record whose pull-request evidence matches what the fake API received (at most one POST), and no live process in the stub's group.
+2. **Signal caught before the PR step starts.** Send SIGTERM while `sendResultEvent` is awaited, through a delay seam on the result ledger (add one if none exists). Expect: no push reaches the bare repository, the record is `runner-killed`, the process exits by SIGTERM and the lease folder is empty. This test fails today because of R-02.
+3. **Drain variant.** Queue two requests for the PR bot and send SIGTERM during the first push. Expect: exit by SIGTERM, one stub run, and the second request still in the inbox (R-01).
+
+## Verified how
+
+- `npx vitest run --no-coverage tests/runner-kill.vitest.ts tests/request-queue.vitest.ts tests/github-app.vitest.ts` from the runtime folder printed `Test Files 3 passed (3)` and `Tests 84 passed (84)`.
+- `pgrep -f codex-stub.cjs` after the runs printed nothing (exit 1).
+- `npm run typecheck` exit 0.
+- R-01 evidence: a scratch vitest outside the worktree (`bots drain` CLI, three queued `slow` requests, SIGTERM once the first stub receipt appeared, fast flag written right after). Each of three runs printed `{"code":0,"signal":null,"afterMs":5009,"stubRuns":3}` with records `runner-killed:SIGTERM`, `converged:`, `converged:`.
+- The base-branch behavior in R-01 (immediate death) is inferred, not run: the spec's measured `rg` shows no SIGTERM listener in the drain path on the base.
+- The whole suite was not run; per the brief, it runs only on the integration branch.
+
+COUNTS p0=1 p1=1

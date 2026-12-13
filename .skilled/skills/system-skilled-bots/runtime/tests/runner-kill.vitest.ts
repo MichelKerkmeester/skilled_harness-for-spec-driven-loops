@@ -15,10 +15,12 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { DISPATCH_KILL_GRACE_MS } from '../lib/dispatch.js';
 import { runBot, RUNNER_SIGNALS } from '../lib/runner.js';
+import { listInbox, enqueueFromCheckout, queueFolders } from '../lib/request-queue.js';
+import { failureStreak } from '../lib/routine-state.js';
 import { readRunRecord, RUNNER_KILLED } from '../lib/run-record.js';
 import { identityStatePaths } from '../lib/state-root.js';
 import { cleanupTemp } from './support.js';
-import { botWorld, commitAll, IDENTITY, startCli, stubReceipt, waitFor, writeBot } from './runner-support.js';
+import { approveBots, botWorld, commitAll, IDENTITY, startCli, stubReceipt, stubRunCount, waitFor, writeBot } from './runner-support.js';
 
 import type { ChildProcess } from 'node:child_process';
 
@@ -148,12 +150,42 @@ describe('a run whose process is signalled', () => {
     expect(groupAlive(stubPid)).toBe(false);
     // No lock and no side file is left, so the next run takes a free lease rather than reclaiming a stale one.
     expect(readdirSync(leases)).toEqual([]);
+    // A signal says nothing about the bot, so the killed run does not count toward its failure streak.
+    expect(failureStreak(world.stateRoot, IDENTITY, 'slow')).toBe(0);
 
     writeFileSync(join(world.home, 'fast-flag'), '');
     const next = await runBot(world.input('slow'));
     expect(next.kind).toBe('completed');
     const after = readRunRecord(world.stateRoot, IDENTITY, runId);
     expect(after.ok && after.value.record.exit.reason).toBe(RUNNER_KILLED);
+  }, 60_000);
+
+  it('ends a drain at the signal: the running request is recorded as killed and the queued ones stay in the inbox', async () => {
+    const world = botWorld();
+    approveBots(world);
+    for (const eventId of ['evt-1', 'evt-2', 'evt-3']) {
+      const sent = enqueueFromCheckout(world.checkoutRoot, { workflowId: 'slow', source: 'test', eventId }, world.env);
+      if (!sent.ok) throw new Error(sent.reason);
+    }
+    const folders = queueFolders(world.stateRoot, IDENTITY);
+    expect(listInbox(folders)).toHaveLength(3);
+
+    const cli = startCli(world, ['drain']);
+    const runId = await firstStubRun(world);
+    const stubPid = stubReceipt(world, runId)?.pid;
+    if (stubPid === undefined) throw new Error('the stub wrote no pid');
+    orphans.push(stubPid);
+
+    const exited = exitOf(cli);
+    cli.kill('SIGTERM');
+    // Without the stopping state the drain went on to the next request and exited 0; the signal must end it.
+    expect(await exited).toEqual({ code: null, signal: 'SIGTERM' });
+    expect(stubRunCount(world)).toBe(1);
+    const killed = readRunRecord(world.stateRoot, IDENTITY, runId);
+    if (!killed.ok) throw new Error(killed.reason);
+    expect(killed.value.record.exit).toMatchObject({ reason: RUNNER_KILLED, class: 'environment', detail: 'SIGTERM' });
+    expect(listInbox(folders)).toHaveLength(2);
+    expect(groupAlive(stubPid)).toBe(false);
   }, 60_000);
 
   it('ends a child group that ignores SIGTERM with SIGKILL once the grace has passed, whatever a second signal does', async () => {

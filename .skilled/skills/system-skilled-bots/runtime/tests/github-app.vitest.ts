@@ -572,6 +572,45 @@ describe('run end', () => {
     expect(marked).toEqual({ ok: true, value: [true] });
     expect(isRunTokenListener(() => {})).toBe(false);
   });
+
+  it('refuses a hold asked for after the process was told to end, mints nothing, and leaves the signal to end the process', async () => {
+    const api = await fake();
+    const stateRoot = stateWithKey();
+    // The child's own SIGTERM listener stands in for a run's handler: it marks the process as
+    // stopping, then a push step asks for a hold, and then the signal goes on.
+    const script = join(tempDir('bots-gh-script-'), 'late-hold.mjs');
+    writeFileSync(script, [
+      `import { withRunToken } from ${JSON.stringify(join(RUNTIME, 'lib', 'github-app.ts'))};`,
+      `import { markProcessStopping } from ${JSON.stringify(join(RUNTIME, 'lib', 'process-stop.ts'))};`,
+      'const [stateRoot, apiBase] = process.argv.slice(2);',
+      `const github = { appId: ${APP_ID}, installationId: ${INSTALLATION_ID}, keySecret: ${JSON.stringify(DEFAULT_GITHUB_KEY_SECRET_NAME)}, apiBase };`,
+      'const onTerm = async () => {',
+      "  markProcessStopping('SIGTERM');",
+      "  const before = process.listenerCount('SIGTERM');",
+      `  const held = await withRunToken({ stateRoot, identity: ${JSON.stringify(IDENTITY)}, runId: ${JSON.stringify(RUN_ID)}, repository: ${JSON.stringify(IDENTITY)}, github, env: {}, platform: 'linux' }, async () => 'pushed');`,
+      "  process.stdout.write(JSON.stringify({ held, added: process.listenerCount('SIGTERM') - before }) + '\\n');",
+      "  process.removeListener('SIGTERM', onTerm);",
+      "  process.kill(process.pid, 'SIGTERM');",
+      '};',
+      "process.on('SIGTERM', onTerm);",
+      "process.stdout.write('ready\\n');",
+      'setInterval(() => {}, 1000);',
+      '',
+    ].join('\n'));
+    const child = spawn(process.execPath, ['--import', 'tsx', script, stateRoot, api.apiBase], { cwd: RUNTIME });
+    let out = '';
+    child.stdout?.on('data', (chunk) => { out += String(chunk); });
+    const exited = new Promise<{ code: number | null; signal: NodeJS.Signals | null }>((done) => child.once('exit', (code, signal) => done({ code, signal })));
+    await vi.waitFor(() => expect(out).toContain('ready'), { timeout: 20_000 });
+    child.kill('SIGTERM');
+    expect(await exited).toEqual({ code: null, signal: 'SIGTERM' });
+
+    const report = JSON.parse(out.split('\n').find((line) => line.startsWith('{')) ?? 'null') as { held: { ok: boolean; reason?: string }; added: number };
+    expect(report.held).toMatchObject({ ok: false, reason: 'process-stopping' });
+    expect(report.added).toBe(0);
+    expect(api.tokens).toHaveLength(0);
+    expect(existsSync(runTokenFile(stateRoot, IDENTITY, RUN_ID))).toBe(false);
+  }, 60_000);
 });
 
 describe('github config block', () => {

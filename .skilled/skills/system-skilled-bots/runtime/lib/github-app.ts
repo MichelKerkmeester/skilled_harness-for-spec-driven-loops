@@ -27,6 +27,7 @@ import { createPrivateKey, sign } from 'node:crypto';
 import { lstatSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { PROCESS_STOPPING, processStopping } from './process-stop.js';
 import { IDENTITY_PATTERN } from './repo-config.js';
 import { resolveSecret } from './secrets.js';
 import { identityStatePaths, isSafeSegment, writeStateFile } from './state-root.js';
@@ -515,10 +516,16 @@ export function isRunTokenListener(listener: object): boolean {
  * calls ensureRunToken again before each git command, because the credential helper serves no
  * token inside that margin.
  *
- * @returns The work's value, or the mint refusal when no token could be had and the work never ran.
+ * A process already told to end starts no hold: it mints nothing, adds no listener and runs no
+ * work, so a push cannot begin after the stop and the signal is not held up by a hold's listener.
+ *
+ * @returns The work's value, the mint refusal when no token could be had and the work never ran,
+ *   or `process-stopping` when the process was told to end before the hold began.
  * @throws Error `run-id-invalid` when the run id could escape its folder, and whatever the work throws.
  */
 export async function withRunToken<T>(input: RunTokenInput, work: (token: RunToken) => Promise<T>): Promise<Result<T>> {
+  const stopping = processStopping();
+  if (stopping !== null) return { ok: false, reason: PROCESS_STOPPING, detail: `the process was told to end by ${stopping}` };
   const file = runTokenFile(input.stateRoot, input.identity, input.runId);
   holders.set(file, (holders.get(file) ?? 0) + 1);
   const listeners = new Map<NodeJS.Signals, () => void>();

@@ -88,6 +88,7 @@ import { botMemoryFile, checkMemoryAppend, collapseText, MEMORY_LIMITS, MEMORY_T
 import { answerByGrant, buildResumedPrompt, checkStandingGrant, holdForBot, itemAwaitingResume, listNeedsYouItems, needsYouExpiry, needsYouState, readNeedsYouItem, writeNeedsYouItem } from './needs-you.js';
 import { SCHEDULED_FIRE_ENV } from './plist-render.js';
 import { validatePosture } from './posture.js';
+import { markProcessStopping, processStopping } from './process-stop.js';
 import { readRepoConfig } from './repo-config.js';
 import { enqueueRequest } from './request-queue.js';
 import { buildRequest } from './request-record.js';
@@ -1261,6 +1262,16 @@ function closeSignalledRun(stateRoot: string, seed: RecordSeed, signal: NodeJS.S
   return { kind: 'failed', reason: RUNNER_KILLED, class: 'environment', runId: seed.runId, recordPath, recursionGuard: false };
 }
 
+/**
+ * Close a run that threw. A run whose process was signalled threw because the signal was ending it,
+ * so it is closed as killed and the drain does not run it again; any other throw is the runner's.
+ * A record already written for the run stands either way.
+ */
+function closeFailedRun(stateRoot: string, seed: RecordSeed, leaseNonce: string | null, error: unknown, signal: NodeJS.Signals | null): RunOutcome {
+  if (signal === null || existsSync(recordFile(stateRoot, seed.identity, seed.runId))) return closeThrownRun(stateRoot, seed, leaseNonce, error);
+  return closeSignalledRun(stateRoot, seed, signal, leaseNonce);
+}
+
 /** The lease a run holds, with what freeing it takes. */
 interface HeldLease {
   lease: string;
@@ -1324,10 +1335,12 @@ function signalOwnedElsewhere(signal: NodeJS.Signals): boolean {
 /**
  * Watch one run for SIGTERM and SIGHUP. A caught signal ends the run's current child group, SIGTERM
  * and then SIGKILL after the dispatch's own grace, waits for the run to close itself, and closes it
- * when it has not within a short bound. A second signal while that goes on changes nothing. Once
- * the run is closed, the handlers come off and the signal is raised again when no other listener is
- * left to act on it, so the process ends with the signal's own status. A token hold's listener
- * follows the same rule, so a hold inside a run removes its file and leaves the ending to the run.
+ * when it has not within a short bound. A second signal while that goes on changes nothing. The
+ * first catch marks the whole process as stopping, so no new run, drain claim or token hold starts
+ * in it. Once the run is closed, the handlers come off and the signal is raised again whenever only
+ * run handlers and token holds are left to hear it, so the last of them ends the process with the
+ * signal's own status. A hold's listener removes its file and raises it only when nothing else
+ * listens, so inside a run it leaves the ending to the run.
  */
 function watchRunSignals(stateRoot: string, seed: RecordSeed): RunSignalWatch {
   const ending = new AbortController();
@@ -1342,11 +1355,15 @@ function watchRunSignals(stateRoot: string, seed: RecordSeed): RunSignalWatch {
     for (const [signal, listener] of listeners) process.removeListener(signal, listener);
     listeners.clear();
   };
+  // The signal goes on whenever only run handlers and token holds are left to hear it. Another
+  // run's handler then ends that run and passes the signal on in turn, and a hold removes its file
+  // and does the same, so the last of them ends the process. A listener the process added for
+  // itself keeps the signal, as it did before the run began.
   const passOn = (): void => {
     if (passed) return;
     passed = true;
     detach();
-    if (caught !== null && process.listenerCount(caught) === 0) process.kill(process.pid, caught);
+    if (caught !== null && !signalOwnedElsewhere(caught)) process.kill(process.pid, caught);
   };
   const release = (): void => {
     const lease = held;
@@ -1388,6 +1405,8 @@ function watchRunSignals(stateRoot: string, seed: RecordSeed): RunSignalWatch {
     const listener = (): void => {
       if (caught !== null || signalOwnedElsewhere(signal)) return;
       caught = signal;
+      // The process is on its way out, so no run, drain pass or token hold starts in it from here.
+      markProcessStopping(signal);
       ending.abort(signal);
       void handle(signal);
     };
@@ -1420,6 +1439,11 @@ function watchRunSignals(stateRoot: string, seed: RecordSeed): RunSignalWatch {
  *   completed run or a run parked as `awaiting-decision`.
  */
 export async function runBot(input: RunBotInput): Promise<RunOutcome> {
+  // A process already told to end starts no run, and leaves no record: the request that asked for it is untouched.
+  const stopping = processStopping();
+  if (stopping !== null) {
+    return { kind: 'refused', cause: 'process-stopping', detail: `the process was told to end by ${stopping}`, runId: null, recordPath: null, itemId: null };
+  }
   const env = input.env ?? process.env;
   const request: RunRequest = input.request ?? { kind: 'manual' };
   const minuteMs = input.minuteMs ?? MINUTE_MS;
@@ -1489,26 +1513,32 @@ export async function runBot(input: RunBotInput): Promise<RunOutcome> {
   // SIGTERM or SIGHUP the process is sent.
   const watch = watchRunSignals(context.stateRoot, seed);
   let outcome: RunOutcome;
+  // The handlers come off however this block ends, a throw from the closing record included, so a
+  // long-lived process never keeps the handler of a run that is over.
   try {
-    mkdirSync(evidence.ledgerDir as string, { recursive: true, mode: STATE_DIR_MODE });
-    // The audited runner reads its state log before appending a failure row, so it must exist.
-    appendFileSync(join(evidence.ledgerDir as string, 'state.jsonl'), '');
-    observe(seed, 'started', 'running', { mode: request.kind });
-    outcome = await runSeeded(input, context, request, minuteMs, seed, definition, parsed, watch);
-  } catch (error: unknown) {
-    outcome = closeThrownRun(context.stateRoot, seed, null, error);
-  }
-  // The routine state names the newest run, so a routines view shows it without reading every record.
-  if (outcome.runId !== null) {
     try {
-      const terminal = readRunRecord(context.stateRoot, context.identity, outcome.runId);
-      if (terminal.ok) recordLastRun(context.stateRoot, context.identity, input.botId, terminal.value.record);
-    } catch {
-      // The last-run line is a view aid, so losing it never changes the run's outcome.
+      mkdirSync(evidence.ledgerDir as string, { recursive: true, mode: STATE_DIR_MODE });
+      // The audited runner reads its state log before appending a failure row, so it must exist.
+      appendFileSync(join(evidence.ledgerDir as string, 'state.jsonl'), '');
+      observe(seed, 'started', 'running', { mode: request.kind });
+      outcome = await runSeeded(input, context, request, minuteMs, seed, definition, parsed, watch);
+    } catch (error: unknown) {
+      outcome = closeFailedRun(context.stateRoot, seed, null, error, watch.caught());
     }
+    // The routine state names the newest run, so a routines view shows it without reading every record.
+    if (outcome.runId !== null) {
+      try {
+        const terminal = readRunRecord(context.stateRoot, context.identity, outcome.runId);
+        if (terminal.ok) recordLastRun(context.stateRoot, context.identity, input.botId, terminal.value.record);
+      } catch {
+        // The last-run line is a view aid, so losing it never changes the run's outcome.
+      }
+    }
+  } finally {
+    watch.close();
   }
-  watch.close();
-  // A signalled process is on its way out, so it starts no send it may not finish; the notices stay queued on the record.
+  // A signalled process is on its way out, so it starts no send it may not finish. Nothing sends a
+  // record's notices later, so a signalled run's notices are dropped; the record itself says why the run ended.
   if (watch.caught() !== null) return outcome;
   // The terminal record is on disk before the first send starts.
   deliverTerminal(input, context.stateRoot, context.identity, outcome.runId);
@@ -2364,6 +2394,11 @@ async function runSeeded(
       result = { kind: 'failed', reason: exit.reason, class: 'hub', runId, recordPath: null, recursionGuard: false };
       observe(seed, 'result-event-unrecorded', 'stopped', { detail: sent.reason, attempts: sent.attempts });
     }
+    // A signal caught from here on, while the result event was sent, came after the run's work was
+    // done and recorded, so the run keeps its outcome. It still starts nothing new: no memory
+    // proposal, no until check and no continuation, because the process is on its way out. The
+    // cursor still moves, because it records work the run finished.
+    const stoppingAfterEvent = processStopping() !== null;
     // Only a completed run moves the cursor, so a failed or parked run leaves the next run where the last completed one stopped.
     if (definition.cursor && result.kind === 'completed' && answer !== null) {
       const cursor = lastCursorLine(answer);
@@ -2377,7 +2412,7 @@ async function runSeeded(
     }
     // Only a completed run may propose a fact. A run that parked a question or failed has not
     // finished its work, so a fact it names may be about work it did not do. A second line is ignored.
-    const remember = result.kind === 'completed' && answer !== null ? parseRememberMarker(answer) : { kind: 'none' as const };
+    const remember = result.kind === 'completed' && answer !== null && !stoppingAfterEvent ? parseRememberMarker(answer) : { kind: 'none' as const };
     if (remember.kind === 'remember') {
       const fact = collapseText(remember.fact);
       let skippedProposal: string | null = null;
@@ -2460,7 +2495,7 @@ async function runSeeded(
     // state folder when the checkout is gone, with the precheck's own environment and bound.
     let until: UntilObservation | null = null;
     const untilCheck = definition.routine?.untilCheck ?? null;
-    if (result.kind === 'completed' && untilCheck !== null) {
+    if (result.kind === 'completed' && untilCheck !== null && !stoppingAfterEvent) {
       const cwd = existsSync(context.checkoutRoot) ? context.checkoutRoot : identityStatePaths(context.stateRoot, context.identity).base;
       const checked = await runPrecheck(untilCheck, cwd, env, input.precheckTimeoutMs ?? PRECHECK_TIMEOUT_MS, watch.child);
       // The helper reports a printed [SILENT] marker as precheck-silent, but for this check only the exit code counts.
@@ -2492,7 +2527,7 @@ async function runSeeded(
     }
     // The streak is read only for a failed run, so a fire that completes or is refused never lists the records.
     let failureCount = 0;
-    // An operator's stop, a stall and a queued run's provider outage are not the bot's failure, so none counts or tells anyone about a streak.
+    // An operator's stop, a stall, a signal to the runner and a queued run's provider outage are not the bot's failure, so none counts or tells anyone about a streak.
     const counted = result.kind === 'failed' && !streakExempt(result.reason, request.kind === 'queued' || request.kind === 'resume');
     if (counted) {
       failureCount = failureStreak(context.stateRoot, context.identity, input.botId, context.config.fatigueThreshold) + 1;
@@ -2556,9 +2591,9 @@ async function runSeeded(
     const tree = seed.evidence.worktree;
     if (tree !== undefined && tree !== null && tree.disposition === 'active') {
       // A throw may land mid-edit, so the tree is kept for the operator, never removed.
-      seed.evidence.worktree = { ...tree, disposition: 'kept', keptReason: 'runner-error', detail: null };
+      seed.evidence.worktree = { ...tree, disposition: 'kept', keptReason: watch.caught() !== null ? RUNNER_KILLED : 'runner-error', detail: null };
     }
-    return closeThrownRun(context.stateRoot, seed, nonce, error);
+    return closeFailedRun(context.stateRoot, seed, nonce, error, watch.caught());
   } finally {
     // Once only: a signal handler that closed the run in its place has freed the lease already.
     watch.release();

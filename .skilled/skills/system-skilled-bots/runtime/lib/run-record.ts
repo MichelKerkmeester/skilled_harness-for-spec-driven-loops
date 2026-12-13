@@ -70,11 +70,11 @@ export const STALLED = 'stalled';
 export const RUNNER_KILLED = 'runner-killed';
 
 /**
- * Failed exits that say nothing about the bot itself: an operator ended the run
- * or its child went silent. The failure streak passes over them, so neither can
- * switch a routine off.
+ * Failed exits that say nothing about the bot itself: an operator ended the run,
+ * its child went silent, or its own process was told to end. The failure streak
+ * passes over them, so none can switch a routine off.
  */
-export const STREAK_EXEMPT_REASONS: ReadonlySet<string> = new Set([STOPPED_BY_OPERATOR, STALLED]);
+export const STREAK_EXEMPT_REASONS: ReadonlySet<string> = new Set([STOPPED_BY_OPERATOR, STALLED, RUNNER_KILLED]);
 
 /**
  * Whether a failed run stays out of the failure streak. A provider outage does
