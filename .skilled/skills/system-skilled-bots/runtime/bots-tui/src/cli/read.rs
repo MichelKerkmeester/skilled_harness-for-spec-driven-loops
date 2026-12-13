@@ -19,8 +19,8 @@ use crate::state::{FailKind, Payload, Read, ReadError};
 use super::argv::{verb, Program};
 use super::child::{read_output, Stop};
 use super::{
-    check_version_for, exit_line, first_line, no_payload_for, parse_conversations, parse_payload,
-    parse_timeline, parse_transcript, parse_transcript_as,
+    check_version_for, exit_line, first_line, no_payload_for, parse_conversations, parse_grants,
+    parse_payload, parse_run, parse_timeline, parse_transcript, parse_transcript_as,
 };
 
 // ───────────────────────────────────────────────────────────────────
@@ -353,5 +353,42 @@ pub fn show(program: &Program, bot: &BotId, cancel: &AtomicBool) -> Result<Read,
         "show",
         cancel,
         |stdout| parse_timeline(bot, stdout),
+    )
+}
+
+/// Reads the standing grants still live in this checkout on the read worker, under the read
+/// deadline.
+///
+/// # Errors
+///
+/// Returns an error when the child does not start. A read that passes its deadline or sees the
+/// quit flag set fails, and so does a child that exits non-zero or prints a list that does not
+/// parse.
+pub fn grants(program: &Program, cancel: &AtomicBool) -> Result<Read, ReadError> {
+    read_call(
+        program,
+        program.grants_list_argv(),
+        "grants list --json",
+        "grants list",
+        cancel,
+        parse_grants,
+    )
+}
+
+/// Reads one run's detail on the read worker, under the read deadline.
+///
+/// # Errors
+///
+/// Returns an error when the child does not start. A read that passes its deadline or sees the
+/// quit flag set fails, and so does a child that exits non-zero or prints a detail that does not
+/// parse or names another run.
+pub fn run_show(program: &Program, run_id: &str, cancel: &AtomicBool) -> Result<Read, ReadError> {
+    read_call(
+        program,
+        program.run_show_argv(run_id),
+        "runs show --json",
+        "runs show",
+        cancel,
+        |stdout| parse_run(run_id, stdout),
     )
 }

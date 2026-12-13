@@ -22,7 +22,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 1 |
 | **Priority** | P2 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-12 |
 | **Branch** | `worktrees/679-bots-claude-code-dark-match` |
 | **Parent Spec** | ../spec.md |
@@ -78,6 +78,8 @@ $ rg -c 'runs show' .skilled/skills/system-skilled-bots/runtime/bots-tui/src
 ```
 
 Measured on `5bd376a5991`, 2026-12-12, from the checkout root. The counts are measured before the one-screen redesign's remaining phases land; the build re-measures on its base.
+
+Re-measured on the build base `6113862f93b`, 2026-12-13: `src/screens/inbox.rs` no longer exists, because the redesign removed the Inbox screen, and both `rg -c -i 'revoke'` and `rg -c 'runs show'` over the crate's `src` still print nothing (exit 1). On the redesigned page a question that can no longer be answered drew as a card of its own, one per question, and the parked `needs you:` turn that asked it drew as a plain turn.
 <!-- /ANCHOR:measured-behavior -->
 
 ---
@@ -116,11 +118,15 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 | ID | Requirement | Acceptance Criteria |
 |----|-------------|---------------------|
+| REQ-001 | The command menu revokes a live standing grant through `bots grants revoke`, and only after a confirm line | AC-001, AC-002 |
+| REQ-004 | The crate's tests and clippy stay green | AC-005 |
 
 ### P1 - Required (complete OR user-approved deferral)
 
 | ID | Requirement | Acceptance Criteria |
 |----|-------------|---------------------|
+| REQ-002 | A run of the bot page opens a detail view read from `bots runs show --json`, with the reason, times and steps | AC-003 |
+| REQ-003 | Questions that can no longer be answered draw as one folded group with a count, opened on demand | AC-004 |
 
 The build checks these against `acceptance-criteria.md`, which the loop treats as this phase's evidence bar.
 <!-- /ANCHOR:requirements -->

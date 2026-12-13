@@ -74,7 +74,7 @@ import { identityKey } from './identity.js';
 import { readNeedsYouItem } from './needs-you.js';
 import { PROCESS_STOPPING, processStopping } from './process-stop.js';
 import { buildRequest } from './request-record.js';
-import { POSTCHECK_FAILED, RESULT_EVENT_UNRECORDED, RUNNER_KILLED, setRunWorkflow, STOPPED_BY_OPERATOR, STUCK_REPEATING_ERROR } from './run-record.js';
+import { OUTPUT_CAPPED, POSTCHECK_FAILED, RESULT_EVENT_UNRECORDED, RUNNER_KILLED, setRunWorkflow, STOPPED_BY_OPERATOR, STUCK_REPEATING_ERROR } from './run-record.js';
 import { settleRunChild, sideFilesNaming } from './run-control.js';
 import { resolveBotContext, runBot as defaultRunBot } from './runner.js';
 import { definitionPath, readDefinition, resolveIsolation } from './definition.js';
@@ -203,10 +203,11 @@ const TRANSIENT_CAUSES = new Set(['lease-held', 'awaiting-resume-hold']);
  * whose own process was signalled may have done part of its work before its child was ended, and
  * the signal came from a reinstall, a bootout or a logout that may come again, so it is not
  * started again either. An empty decision marker is the definition's own error and repeats on
- * every attempt. A run ended for repeating one tool error would loop on it again. All are
- * quarantined at once under their own reason, so they stay visible.
+ * every attempt. A run ended for repeating one tool error would loop on it again. A run the output
+ * ceiling its own bot set ended wrote that output once already, and a second run would write it
+ * again. All are quarantined at once under their own reason, so they stay visible.
  */
-const NO_RETRY_FAILURES = new Set([RESULT_EVENT_UNRECORDED, 'decision-marker-empty', POSTCHECK_FAILED, STOPPED_BY_OPERATOR, RUNNER_KILLED, STUCK_REPEATING_ERROR]);
+const NO_RETRY_FAILURES = new Set([RESULT_EVENT_UNRECORDED, 'decision-marker-empty', POSTCHECK_FAILED, STOPPED_BY_OPERATOR, RUNNER_KILLED, STUCK_REPEATING_ERROR, OUTPUT_CAPPED]);
 
 /**
  * A run that used its whole time budget, often after it edited files, would spend the same

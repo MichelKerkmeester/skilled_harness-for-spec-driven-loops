@@ -70,6 +70,7 @@ describe('worked shapes', () => {
       stallMinutes: null,
       catchUp: 'run',
       stuckRepeats: null,
+      maxOutputMib: null,
       specFolder: null,
       specValidate: false,
       runtimeUndeclared: true,
@@ -655,5 +656,32 @@ describe('deliver key', () => {
     }
     expect(parseDefinition(bot('base: main'))).toMatchObject({ ok: false, reason: 'base-needs-deliver' });
     expect(parseDefinition(bot('isolation: shared', 'deliver: pull-request', 'base: main'))).toMatchObject({ ok: false, reason: 'deliver-needs-worktree' });
+  });
+});
+
+describe('max_output_mib', () => {
+  const bot = (...lines: string[]) => ['---', 'id: b', 'trigger: {kind: manual}', ...lines, '---', 'body', ''].join('\n');
+
+  it('max_output_mib: keeps a whole number from 1 to 1024 and reads absent as no ceiling', () => {
+    const absent = parseDefinition(bot('runtime: {kind: cli-codex}'));
+    if (!absent.ok) throw new Error(absent.reason);
+    expect(absent.value.maxOutputMib).toBeNull();
+    for (const [value, kept] of [['1', 1], ['1024', 1024]] as const) {
+      const parsed = parseDefinition(bot('runtime: {kind: cli-codex}', `max_output_mib: ${value}`));
+      if (!parsed.ok) throw new Error(parsed.reason);
+      expect(parsed.value.maxOutputMib, value).toBe(kept);
+    }
+  });
+
+  it('max_output_mib: refuses a value outside the range or not a whole number', () => {
+    for (const value of ['0', '1025', '1.5', '"big"']) {
+      expect(parseDefinition(bot('runtime: {kind: cli-codex}', `max_output_mib: ${value}`)), value)
+        .toMatchObject({ ok: false, reason: 'max_output_mib-invalid' });
+    }
+  });
+
+  it('max_output_mib: refuses the key on a kind that writes nothing until it ends', () => {
+    expect(parseDefinition(bot('runtime: {kind: cli-pi}', 'max_output_mib: 8')))
+      .toMatchObject({ ok: false, reason: 'max_output_mib-unsupported' });
   });
 });

@@ -101,6 +101,84 @@ fn panel_draws_a_failed_bot_that_asks_once_in_needs_you() {
     assert!(rows[at + 1].contains("Needs you"), "{rows:#?}");
 }
 
+/// The runs of reverse-video cells that hold a letter or a digit, each as the text it draws. A
+/// state glyph on its own chip is reversed too, so a run of no word does not count.
+fn reversed_words(buffer: &Buffer, cols: u16, rows: u16) -> Vec<String> {
+    let mut runs = Vec::new();
+    for y in 0..rows {
+        let mut run = String::new();
+        for x in 0..=cols {
+            let cell = (x < cols).then(|| &buffer[(x, y)]);
+            match cell {
+                Some(cell) if cell.modifier.contains(Modifier::REVERSED) => {
+                    run.push_str(cell.symbol());
+                }
+                _ => {
+                    if run.chars().any(char::is_alphanumeric) {
+                        runs.push(run.trim().to_string());
+                    }
+                    run.clear();
+                }
+            }
+        }
+    }
+    runs
+}
+
+/// At sixteen colours and in mono the one selection in the zone that holds the keys is the only
+/// name in reverse video: the page title names the shown bot in bold alone, side by side and
+/// stacked, so a focused panel shows one reversed name and a focused page none in its title.
+#[test]
+fn one_reverse_video_name_at_low_colour() {
+    // With no conversation yet the page draws the bot's welcome heading, and with one its turns.
+    let cases = [(140u16, 40u16), (80, 24), (60, 14)]
+        .into_iter()
+        .flat_map(|size| [(size, false), (size, true)]);
+    for ((cols, rows), talked) in cases {
+        for (tier, mono) in [(Tier::C16, false), (Tier::Rgb, true)] {
+            let mut state = base(cols, rows);
+            land(&mut state, Payload::Inbox(inbox_fixture()));
+            if talked {
+                land(&mut state, Payload::Chat(chat_fixture()));
+            }
+            state.page_expanded = false;
+            state.chat_view.bot = Some(bots_tui::ids::BotId("hello".to_string()));
+            let opts = Options {
+                tier,
+                mono,
+                ..Options::default()
+            };
+            let draw = |state: &State| {
+                let mut terminal =
+                    Terminal::new(TestBackend::new(cols, rows)).expect("the test terminal opens");
+                terminal
+                    .draw(|frame| bots_tui::screens::draw(frame, state, &opts))
+                    .expect("the frame draws");
+                terminal.backend().buffer().clone()
+            };
+            let shown = bots_tui::state::shown_bot(&state)
+                .expect("the page shows a bot")
+                .to_string();
+
+            state.zone = Zone::Panel;
+            let words = reversed_words(&draw(&state), cols, rows);
+            assert_eq!(
+                words.len(),
+                1,
+                "{cols}x{rows} {tier:?} mono {mono}: one reversed name, the panel's: {words:?}"
+            );
+            assert!(words[0].contains(&shown), "{words:?}");
+
+            state.zone = Zone::Pane;
+            let words = reversed_words(&draw(&state), cols, rows);
+            assert!(
+                words.iter().all(|word| !word.contains(&shown)),
+                "{cols}x{rows} {tier:?} mono {mono}: the page title is not reversed: {words:?}"
+            );
+        }
+    }
+}
+
 /// Needs you and Failed each read by their own glyph and their own word at every tier, so a
 /// reader who cannot tell orange from red still tells them apart, and the glyph takes its state's
 /// ink wherever the tier draws colour.
@@ -308,4 +386,47 @@ fn click_stacked_lands_on_the_drawn_bot_and_the_strip_brings_the_list_back() {
     );
     assert!(!state.page_expanded);
     assert_eq!(state.zone, Zone::Panel);
+}
+
+/// The strip over an expanded page names `Esc all bots` only while Esc gives the list back: not
+/// while the card holds the keys, where Esc closes the card, and again once Tab hands the strip
+/// the keys, where Esc steps back to the list and `Enter` names the page it hands the keys to.
+#[test]
+fn esc_on_the_focused_strip_gives_the_list_back() {
+    let (cols, rows) = (80u16, 24u16);
+    let mut state = base(cols, rows);
+    land(&mut state, Payload::Inbox(inbox_fixture()));
+    state.page_expanded = false;
+    let strip_row = |state: &State| {
+        let strip = bots_tui::layout::frame::state_split(state)
+            .sidebar
+            .expect("the strip stands above the page");
+        draw_frame(state, cols, rows, Options::default())[usize::from(strip.y)].clone()
+    };
+
+    update(&mut state, Msg::Key(bots_tui::keys::Key::Alt('n')));
+    assert!(state.page_expanded, "the next waiting key opens the page");
+    assert!(state.overlay_view.on_card, "the card holds the keys");
+    let strip = strip_row(&state);
+    assert!(!strip.contains("Esc all bots"), "{strip:?}");
+
+    update(&mut state, Msg::Key(bots_tui::keys::Key::Tab));
+    assert_eq!(state.zone, Zone::Panel);
+    assert!(state.page_expanded);
+    let strip = strip_row(&state);
+    assert!(strip.contains("Esc all bots"), "{strip:?}");
+    let drawn = draw_frame(&state, cols, rows, Options::default());
+    let footer = drawn.last().expect("the frame has rows");
+    assert!(footer.contains("Enter page"), "{footer:?}");
+    assert!(!footer.contains("Enter expand"), "{footer:?}");
+
+    update(&mut state, Msg::Key(bots_tui::keys::Key::Esc));
+    assert!(!state.page_expanded, "Esc gives the list its rows back");
+    assert_eq!(state.zone, Zone::Panel);
+    let drawn = draw_frame(&state, cols, rows, Options::default());
+    assert!(
+        drawn.iter().any(|row| row.contains("Needs you"))
+            && drawn.iter().any(|row| row.contains("? digest")),
+        "the list draws its rows again: {drawn:#?}"
+    );
 }

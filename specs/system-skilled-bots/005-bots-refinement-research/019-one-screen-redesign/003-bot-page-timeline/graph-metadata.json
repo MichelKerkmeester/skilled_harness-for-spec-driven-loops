@@ -44,6 +44,7 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
+      "review/review.md",
       ".skilled/bin/bots.cjs",
       "scratch/.gitkeep"
     ],
@@ -82,6 +83,12 @@
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "review.md",
+        "kind": "doc",
+        "path": "review/review.md",
         "source": "derived"
       },
       {
@@ -185,17 +192,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "A bot's messages live on the Chat tab, its runs on Activity, its schedule on Routines and its questions on Inbox, so reading what one bot did means visiting four tabs",
     "created_at": "2026-12-12T16:56:04Z",
-    "last_save_at": "2026-12-12T18:25:28.896Z",
+    "last_save_at": "2026-12-13T09:25:00.737Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -206,13 +207,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:1b71a871430327af98dcf2740085d2d5e00e824ac7bf3ca738b87da191f5294f",
+    "source_fingerprint": "sha256:1c4ccf01e8ac23d28b743eb9691ac1718fa52466255bec7d73d1d1dc5be2c735",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "775f01cbe2db72a57eda0efafdfece7067ec3be1006d73049a59b92eac799d6c",
       "plan.md": "05c86ef3a70092fec18d099efb45903dcf52406d1b2dffd2f3a2c483356c1e77",
-      "tasks.md": "dde9257ac6ce76ed7659804eea9fe2565bfe4ee332005c278cc880199050d0ea",
-      "implementation-summary.md": "076a37bb0b92e2597c95cbab214c039b3724eae4ff44de9224a378072a71ee20"
+      "tasks.md": "12c323377b7bea95c30031958a47f9cc8e88fb05e5bd92165ce72d47494b1692",
+      "implementation-summary.md": "53b2a2eff16c54cff97c6d8fae0cc91c80ae7e45b22b169adcbf20281f38beef"
     },
     "last_active_at": null
   }

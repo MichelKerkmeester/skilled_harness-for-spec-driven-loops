@@ -578,9 +578,10 @@ fn answer_words(item: &crate::model::InboxItem) -> String {
 /// never repeats the conversation's own words, which the turns under it already show.
 pub fn page_title_line(state: &State, look: &Look, bot: &str, width: usize) -> Line<'static> {
     let name = printable(&bot_name(state, bot));
-    let bold = look
-        .role(|roles| roles.row)
-        .patch(look.role(|roles| roles.row_picked));
+    // The title's name takes the title role, bold and never reversed: at sixteen colours and in
+    // mono reverse video marks the one selection in the zone that holds the keys, and a second
+    // reversed name here would hide which zone that is.
+    let bold = look.role(|roles| roles.pane_title_focus);
     let mut left = vec![Span::styled(name, bold)];
     let row = state
         .status

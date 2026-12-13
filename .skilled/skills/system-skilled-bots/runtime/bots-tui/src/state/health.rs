@@ -5,13 +5,14 @@
 //! The health page's data and the rows it draws from the status read: a block for each bot that
 //! needs a look, a line for each listener that is not healthy, and a calm line when neither
 //! applies. The settings page shares its sheet and keys: how the screen was started and the flag
-//! that changes each setting.
+//! that changes each setting. So does one run's detail: why it ended, when it ran and the steps
+//! it left a trace of.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
 // ───────────────────────────────────────────────────────────────────
 
-use crate::model::{calm_state_word, StatusRow};
+use crate::model::{calm_state_word, RunDetail, StatusRow};
 use crate::text::printable;
 
 use super::{bot_name, bots_by_attention, PaneState, State};
@@ -41,13 +42,27 @@ const SETTINGS_LINE: &str = "Set when the screen starts; start it again with a f
 // 3. TYPES
 // ───────────────────────────────────────────────────────────────────
 
-/// The health page's scroll, the first row it draws, and whether it shows the settings instead.
+/// The health page's scroll, the first row it draws, and whether it shows the settings or one
+/// run's detail instead.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Health {
     /// The first row the page draws.
     pub scroll: usize,
     /// The sheet shows the screen's settings rather than what the bots need.
     pub settings: bool,
+    /// The sheet shows this run's detail rather than what the bots need.
+    pub run: Option<RunRead>,
+}
+
+/// One run's detail read, held by the sheet that shows it, so closing the sheet drops it.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct RunRead {
+    /// The run the sheet shows.
+    pub run_id: String,
+    /// The detail, absent until the read lands.
+    pub detail: Option<RunDetail>,
+    /// The failure line, absent unless the read failed.
+    pub error: Option<String>,
 }
 
 /// How the screen was started, which the settings page reads back. Nothing here is stored: a
@@ -238,6 +253,165 @@ pub fn settings_rows(state: &State) -> Vec<HealthRow> {
         rows.push(HealthRow::Detail(change.to_string()));
     }
     rows
+}
+
+/// One run's rows: why it ended, when it ran and what it cost, the steps it left a trace of, its
+/// answer, and the folder its evidence is in. A read still out or one that failed says so on a
+/// note row instead. Every string the payload carries passes through `printable` here.
+pub fn run_rows(state: &State, read: &RunRead) -> Vec<HealthRow> {
+    let Some(run) = read.detail.as_ref() else {
+        let note = match read.error.as_deref() {
+            Some(error) => format!("The run read failed: {error}"),
+            None => format!("Reading run {}.", read.run_id),
+        };
+        return vec![HealthRow::Note(printable(&note))];
+    };
+    let mut rows = vec![HealthRow::Setting {
+        name: "bot",
+        value: printable(&bot_name(state, &run.bot_id)),
+    }];
+    // The heading row draws on one line, so it holds the reason's words alone and what the reason
+    // rests on wraps on the rows under it.
+    let exit = &run.exit;
+    let mut reason = match exit.reason.is_empty() {
+        true => "unknown".to_string(),
+        false => exit.reason.clone(),
+    };
+    if let Some(class) = exit.class.as_deref() {
+        reason.push_str(&format!(" ({class})"));
+    }
+    rows.push(HealthRow::Setting {
+        name: "reason",
+        value: printable(&reason),
+    });
+    if let Some(refusal) = exit.refusal.as_deref() {
+        rows.push(HealthRow::Detail(printable(&format!("refused {refusal}"))));
+    }
+    if let Some(detail) = exit.detail.as_deref() {
+        rows.push(HealthRow::Detail(printable(detail)));
+    }
+    rows.push(HealthRow::Gap);
+    let started = crate::text::age::when(state.now, &run.dispatched_at, state.local_offset)
+        .map_or_else(
+            || printable(&run.dispatched_at),
+            |(age, date)| format!("{date}, {age}"),
+        );
+    rows.push(HealthRow::Setting {
+        name: "started",
+        value: started,
+    });
+    let ran = match run.duration_minutes {
+        Some(minutes) => format!("ran {minutes:.1} min"),
+        None => "no run time was measured".to_string(),
+    };
+    let cost = match run.cost_usd {
+        Some(cost) => format!("cost ${cost:.4}"),
+        None => "no cost was measured".to_string(),
+    };
+    rows.push(HealthRow::Detail(format!("{ran}, {cost}")));
+    rows.push(HealthRow::Gap);
+    let steps = run_steps(run);
+    rows.push(HealthRow::Setting {
+        name: "steps",
+        value: steps.len().to_string(),
+    });
+    rows.extend(steps.into_iter().map(HealthRow::Detail));
+    rows.push(HealthRow::Gap);
+    let answer: Vec<&str> = run
+        .answer
+        .as_deref()
+        .map_or_else(Vec::new, |answer| answer.lines().collect());
+    rows.push(HealthRow::Setting {
+        name: "answer",
+        value: match answer.len() {
+            0 => "none".to_string(),
+            1 => "1 line".to_string(),
+            n => format!("{n} lines"),
+        },
+    });
+    rows.extend(
+        answer
+            .into_iter()
+            .map(|line| HealthRow::Detail(printable(line))),
+    );
+    if !run.run_folder.is_empty() {
+        rows.push(HealthRow::Gap);
+        rows.push(HealthRow::Detail("its evidence is in:".to_string()));
+        rows.push(HealthRow::Fix(printable(&run.run_folder)));
+    }
+    rows
+}
+
+/// Why a run ended, in words: the reason, its class, the refusal that ended it and what it rests on.
+fn exit_words(run: &RunDetail) -> String {
+    let exit = &run.exit;
+    let mut words = if exit.reason.is_empty() {
+        "unknown".to_string()
+    } else {
+        exit.reason.clone()
+    };
+    if let Some(class) = exit.class.as_deref() {
+        words.push_str(&format!(" ({class})"));
+    }
+    if let Some(refusal) = exit.refusal.as_deref() {
+        words.push_str(&format!(", refused {refusal}"));
+    }
+    if let Some(detail) = exit.detail.as_deref() {
+        words.push_str(&format!(": {detail}"));
+    }
+    words
+}
+
+/// The steps a run left a trace of, oldest first: where it started from, any request text an
+/// injection rule flagged, each delivery, the tree it kept and how it ended.
+fn run_steps(run: &RunDetail) -> Vec<String> {
+    let mut steps = vec![printable(&format!(
+        "started from {}",
+        if run.source.is_empty() {
+            "an unknown source"
+        } else {
+            run.source.as_str()
+        }
+    ))];
+    for warning in &run.injection_warnings {
+        steps.push(printable(&format!(
+            "request text tripped {} ({}); nothing was refused",
+            warning.rule, warning.severity
+        )));
+    }
+    for delivery in &run.delivery {
+        let evidence = delivery
+            .evidence
+            .as_deref()
+            .map_or_else(String::new, |evidence| format!(": {evidence}"));
+        steps.push(printable(&format!(
+            "delivery to {} on {} {}{evidence}",
+            delivery.target, delivery.channel, delivery.state
+        )));
+    }
+    if run.no_update {
+        steps.push("sent no update, as the run asked".to_string());
+    }
+    if let Some(tree) = run.worktree.as_ref() {
+        let branch = tree
+            .branch
+            .as_deref()
+            .map_or_else(String::new, |branch| format!(" on {branch}"));
+        let why = tree
+            .kept_reason
+            .as_deref()
+            .map_or_else(String::new, |why| format!(", {why}"));
+        let changed = tree
+            .diff_stat
+            .as_deref()
+            .map_or_else(String::new, |stat| format!(": {stat}"));
+        steps.push(printable(&format!(
+            "kept its tree at {}{branch}{why}{changed}",
+            tree.path
+        )));
+    }
+    steps.push(printable(&format!("ended {}", exit_words(run))));
+    steps
 }
 
 /// What one bot row says beyond its state word, in the order an operator would act on it: the

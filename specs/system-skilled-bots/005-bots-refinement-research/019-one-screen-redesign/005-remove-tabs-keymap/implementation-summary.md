@@ -8,9 +8,9 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/005-remove-tabs-keymap"
-    last_updated_at: "2026-12-13T06:40:00Z"
+    last_updated_at: "2026-12-13T16:00:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Built the palette homes, page keys and card fixes; retook the pictures"
+    recent_action: "Noted the b key and bot picker removal (D013) and the retaken pictures"
     next_safe_action: "Merge into the integration branch"
     blockers: []
     key_files:
@@ -188,11 +188,17 @@ A fifth run after the second UI re-check, from the release build of `a034dbc58a9
 
 | Planned | Actual | Reason |
 |---------|--------|--------|
-| Delete `detail_block`, `picker_row` (T004) | Kept | They hold the chat detail and the bot picker, which the page still draws |
+| Delete `detail_block`, `picker_row` (T004) | Kept, then the picker removed on 2026-12-13 | They hold the chat detail and the bot picker, which the page still drew. The operator later answered "Yes both" to removing `b bot` and the picker, recorded as D013 in the parent's decision record, so `picker_row` and `pane_title` are now deleted; `detail_block` stays for the chat detail |
 | Palette homes and panel filters (T009) | Built, plus a settings sheet on the health overlay | - |
 | Every picture retaken | Ten page, card and menu pictures, three of them new | The tab shots need a new shot list, owned by the docs-and-pictures phase |
 | Commit with every hook gate | First three commits bypassed four gates, then replayed with every hook | The first build ran in an unprovisioned worktree; the three commits were replayed with every hook running and no `SPECKIT_SKIP_*`, and the hooks changed nothing |
 | Quiet-minute pty budget | Raised to `4 * (60 / 10 + 1 + 1) + 1 + 2` | The page reads each poll now that it is always on |
+
+### Later: the `b` key and the bot picker removed
+
+On 2026-12-13 the operator answered "Yes both" when asked whether to remove `b bot` and the old bot picker this phase had kept. The parent's decision record holds it as D013. The `b` key, the picker mode, its rows, footer, help group, click target and draw code are gone, and the bots list behind Tab and the Ctrl+P command menu are the only ways to pick a bot. Named conversations, which only the picker reached, are now `conversation` entries in the command menu. A test proves `b` on the page does nothing and opens no picker.
+
+Retaken headless with `capture.sh --no-window` from `12facef2960`, each compared with the same shot from the build before it: desktop 16, 18, 25 to 28, 35 to 38, 52, 56, 62, 65, 66, 70, 86, 89, 93, 116, 119, 120, 122, 124 and 125, and phone 11 and 13, all for the dropped `b bot` hint, the dropped help row or the dropped `conversations` menu entry. Shots 30 (the bot picker) and 31 (the picker's conversation rows) are replaced by `30-chat-bots-panel` and `31-chat-menu-conversations`. The gallery's `footer-keys`, `help-panel`, `palette-panel`, `palette-confirm`, `empty-state`, `status-line` and `pane-frame` pictures were redrawn, and `pane-title` and `picker-row` were removed with their components.
 
 ## Seams for the Merge
 

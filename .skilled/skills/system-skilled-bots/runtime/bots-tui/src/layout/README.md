@@ -66,7 +66,7 @@ Every offset goes through saturating arithmetic, so a smaller frame yields empty
 
 ### Pane geometry
 
-`geometry(area)` returns a `Geometry` for one pane. Every body the screen draws, the page's transcript, the first-run page and the picker alike, takes the same geometry.
+`geometry(area)` returns a `Geometry` for one pane. Every body the screen draws, the page's transcript and the first-run page alike, takes the same geometry.
 
 A page and a transcript stand in one pane and never split, so the text starts on the first row inside the pane's top rule and runs to the row above its bottom rule at every width.
 

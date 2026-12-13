@@ -8,9 +8,9 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign"
-    last_updated_at: "2026-12-13T12:00:00Z"
+    last_updated_at: "2026-12-13T16:00:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Recorded D013 to D015 for the bot tabs phase"
+    recent_action: "Recorded D013 to D015 for the bot tabs phase and D016 for the b key removal"
     next_safe_action: "Build 009-bot-tabs after 007, then 008"
     blockers: []
     key_files: []
@@ -32,7 +32,7 @@ _memory:
 <!-- ANCHOR:operator-decisions -->
 ## Operator Decisions
 
-D001 to D008 were decided on 2026-12-12, after the operator reviewed the one-screen hi-fi mockups, and reached this packet through the coordinator's planning brief. D009 and D010 are two later answers from the same day that amend D007 and D005, and D011 is a third that amends D006. D012 is a coordinator sequencing decision from the same day that moves one 004 criterion to 005. D013, D014 and D015 were decided on 2026-12-13, after the operator reviewed the bot tabs mockups; D013 supersedes parts of D001. The amended rows keep their first wording and carry an amendment note, so the history stays readable.
+D001 to D008 were decided on 2026-12-12, after the operator reviewed the one-screen hi-fi mockups, and reached this packet through the coordinator's planning brief. D009 and D010 are two later answers from the same day that amend D007 and D005, and D011 is a third that amends D006. D012 is a coordinator sequencing decision from the same day that moves one 004 criterion to 005. D013, D014 and D015 were decided on 2026-12-13, after the operator reviewed the bot tabs mockups; D013 supersedes parts of D001. D016 is an operator answer from 2026-12-13 that removes the `b` key and the bot picker 005 had kept. It was recorded as D013 on the integration branch while the bot tabs rows were recorded on their own branch, and took the next free number when the two met, so the 005 implementation summary and its review still call it D013. The amended rows keep their first wording and carry an amendment note, so the history stays readable.
 
 | ID | Decided | Why | Supersedes | Carried by |
 |----|---------|-----|------------|------------|
@@ -51,6 +51,7 @@ D001 to D008 were decided on 2026-12-12, after the operator reviewed the one-scr
 | D013 | Bot tabs. The left column stays the grouped bot list with counts on the group headings. Picking a bot opens it as a tab in a strip above the right column, or focuses its tab when it is already open; the active tab is reverse video and each tab shows only a state glyph, the name and a close mark. Ctrl+Left and Ctrl+Right switch tabs and Ctrl+W closes one. The right column shows only that bot's conversation under one schedule line with its `e edit` and `p pause` keys, and a bot's question shows once, as a numbered card at the bottom of its conversation. Removed: the counts in the top bar, the page header's status text, the separate ask line, the Alt+N answer line and the bot-name label above the input. Decided 2026-12-13. | The operator saw the open bot's name, state, question and the counts drawn in several places on the one screen and chose tabs from the mockups. | D001's header line `bots  ? N need you · ◐ N working · ✗ N failed`, D001's "Right: the selected bot's page" as a single page, and the 100-column stacking point of D001's "Narrow widths stack vertically" | specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/009-bot-tabs/spec.md |
 | D014 | The open bot's row in the left list drops its subtitle; other rows, including bots with open background tabs, keep theirs. Decided 2026-12-13. | The open bot's question and state already show in its tab and conversation, so its subtitle repeats them. | None | specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/009-bot-tabs/spec.md |
 | D015 | The `b` key's bot picker is removed, and three of its behaviours are kept: a bot's named conversations are reached through Ctrl+P, a first visit with several bots and no startup bot asks which to open, and the palette gets no per-bot open entry. Decided 2026-12-13. | The panel and the tabs now open bots, so a second bot list would repeat them; the conversations, the first-visit ask and a short palette are what the operator chose to keep. | The `b bot` picker on the page | specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/009-bot-tabs/spec.md |
+| D016 | The `b` key and the old bot picker are removed, with every footer, help row, menu entry, doc line and test that named them. The bots list behind Tab and the Ctrl+P command menu are the only ways to pick a bot, and `b` on the bot page does nothing. Decided 2026-12-13. The picker was the one home of named conversations, so under D008 that home moves into the command menu: opening the menu reads the shown bot's conversation list, and each named conversation is a `conversation` entry reading `<name>: <title>`, with the bot's own conversation first while a named one is shown. A first visit with several bots chooses none and says to press Tab and pick one in the bots list. | The operator answered "Yes both" when asked whether to remove `b bot` and the old bot picker. Two ways to choose a bot, one of them an overlay that took the page over, was one way too many once the bots list held every bot. | 005's recorded deviation that kept the picker and its `b` key | specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/005-remove-tabs-keymap/implementation-summary.md |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -159,4 +160,12 @@ A: Conversations in Ctrl+P, First visit asks, No per-bot menu entry
 ```
 
 All three were kept.
+
+### D016
+
+The question, from the coordinating session on 2026-12-13, was whether to remove `b bot` and the old bot picker. The operator's answer, as the coordinator quoted it:
+
+```text
+Yes both
+```
 <!-- /ANCHOR:operator-answers-verbatim -->

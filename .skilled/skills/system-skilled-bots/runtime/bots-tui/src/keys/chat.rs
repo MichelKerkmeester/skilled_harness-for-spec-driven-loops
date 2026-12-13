@@ -14,7 +14,7 @@ use super::{Action, Context, ExitKey, FooterLine, Key, KeyMatch, Row, When};
 // 2. CONSTANTS
 // ───────────────────────────────────────────────────────────────────
 
-/// The chat pane's rows: the main context's scroll, type and picker keys, and the chat context's typing and picking keys.
+/// The chat pane's rows: the main context's scroll and type keys, and the chat context's typing keys.
 pub const CHAT_ROWS: &[Row] = &[
     Row {
         context: Context::Page,
@@ -114,15 +114,6 @@ pub const CHAT_ROWS: &[Row] = &[
         label: "Enter type",
         description: "Start typing a message to the bot",
         line: FooterLine::One,
-    },
-    Row {
-        context: Context::Page,
-        key: KeyMatch::Exact(Key::Char('b')),
-        when: &[],
-        action: Action::ChatPick,
-        label: "b bot",
-        description: "Choose which bot the chat talks to",
-        line: FooterLine::Two,
     },
     Row {
         context: Context::Page,
@@ -430,51 +421,6 @@ pub const CHAT_ROWS: &[Row] = &[
         label: "Ctrl+C leave",
         description: "Stop typing and keep the draft",
         line: FooterLine::Help,
-    },
-    Row {
-        context: Context::Composer,
-        key: KeyMatch::Exact(Key::Up),
-        when: &[When::Picking],
-        action: Action::MoveUp,
-        label: "↑↓ select",
-        description: "Select the entry above or below in the menu",
-        line: FooterLine::One,
-    },
-    Row {
-        context: Context::Composer,
-        key: KeyMatch::Exact(Key::Down),
-        when: &[When::Picking],
-        action: Action::MoveDown,
-        label: "↑↓ select",
-        description: "Select the entry above or below in the menu",
-        line: FooterLine::One,
-    },
-    Row {
-        context: Context::Composer,
-        key: KeyMatch::Exact(Key::Enter),
-        when: &[When::Picking],
-        action: Action::ChatChoose,
-        label: "Enter choose",
-        description: "Talk to the highlighted bot",
-        line: FooterLine::One,
-    },
-    Row {
-        context: Context::Composer,
-        key: KeyMatch::Exact(Key::Esc),
-        when: &[When::Picking],
-        action: Action::Close,
-        label: "Esc close",
-        description: "Close the open panel or prompt",
-        line: FooterLine::One,
-    },
-    Row {
-        context: Context::Composer,
-        key: KeyMatch::Exact(Key::Ctrl('c')),
-        when: &[When::Picking],
-        action: Action::Close,
-        label: "Ctrl+C close",
-        description: "Close the open panel or prompt",
-        line: FooterLine::Two,
     },
     Row {
         context: Context::Composer,

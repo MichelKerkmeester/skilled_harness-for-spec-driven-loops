@@ -8,17 +8,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/001-pr-pushed-status-line"
-    last_updated_at: "2026-12-13T08:27:17Z"
-    last_updated_by: "scaffold"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    last_updated_at: "2026-12-13T09:46:06Z"
+    last_updated_by: "mistral-vibe"
+    recent_action: "Executed the phase and met every completion criterion"
+    next_safe_action: "Commit the phase; the conductor owns the commit"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "[SESSION-ID]"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -54,10 +54,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run --no-coverage tests/pull-request.vitest.ts tests/run-history.vitest.ts tests/cli-logic.vitest.ts)` prints 0 failed, with a case pinning `pr-failed (branch pushed): pr-api-failed: HTTP 422: Validation Failed`.
-- [ ] `bots runs show <run-id> --json` on a pushed, failed record carries `run.pullRequestLine`, pinned by a passing case.
-- [ ] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run --no-coverage tests/cli-golden-output.vitest.ts)` prints 0 failed with no golden update.
-- [ ] `npm --prefix .skilled/skills/system-skilled-bots/runtime run typecheck` exits 0.
+- [x] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run --no-coverage tests/pull-request.vitest.ts tests/run-history.vitest.ts tests/cli-logic.vitest.ts)` prints 0 failed, with a case pinning `pr-failed (branch pushed): pr-api-failed: HTTP 422: Validation Failed`.
+- [x] `bots runs show <run-id> --json` on a pushed, failed record carries `run.pullRequestLine`, pinned by a passing case.
+- [x] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run --no-coverage tests/cli-golden-output.vitest.ts)` prints 0 failed with no golden update.
+- [x] `npm --prefix .skilled/skills/system-skilled-bots/runtime run typecheck` exits 0.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -74,9 +74,10 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Phase planned | Done | Spec docs written 2026-12-13 against HEAD `3dde91c9091` |
-| Baseline | Pending | Recorded by T001 before any edit |
-| Failing cases on HEAD | Pending | Recorded by T002 to T005: each new case fails on HEAD before the code edit |
-| Build | Pending | Built in its own numbered worktree off `worktrees/679-bots-claude-code-dark-match` |
+| Baseline | Done | T001, before any edit: `(cd $R && npx vitest run --no-coverage tests/pull-request.vitest.ts tests/run-history.vitest.ts tests/cli-logic.vitest.ts tests/cli-golden-output.vitest.ts)` printed `Test Files 4 passed (4)`, `Tests 51 passed (51)`, exit 0 |
+| Failing cases on HEAD | Done | T002 to T005 wrote the cases first and each fails on HEAD. The pinned 422 case and five table rows receive `pr-failed: ...` where `pr-failed (branch pushed): ...` is expected. The run message case finds no such line in the body. Both run detail cases fail on the missing keys, `pullRequest` reading `undefined`, and on the missing `pr` line. The `bots runs show` case prints no `pr` line. The three targeted files print `Tests 10 failed | 59 passed (69)`, exit 1. The other nine failures are the new cases. Of the baseline's 50 tests in these three files, the pinned 422 case is the only one that now fails, and it fails on its changed expectation |
+| Build | Done | Built in its own numbered worktree off `worktrees/679-bots-claude-code-dark-match`: `pullRequestLine` marks a pushed branch, and `RunDetail` carries the evidence and the line |
+| Phase 3 verification | Done | T009 printed `Test Files 4 passed (4)`, `Tests 70 passed (70)`, exit 0, against the 51-test baseline. T010 printed `Tests 1 passed (1)`, exit 0, with no golden move. T011 exited 0. T012's two scans printed nothing. `validate.sh --strict` printed `RESULT: PASSED`, and `check-completion.sh --strict` printed `RESULT: READY FOR COMPLETION` at 23/23 items and 6/6 criteria |
 
 ### Deviations and findings
 

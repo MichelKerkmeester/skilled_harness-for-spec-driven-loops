@@ -70,11 +70,17 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| Phase planned | Done | Spec docs written 2026-12-12; nothing built yet |
+| Phase planned | Done | Spec docs written 2026-12-12 |
+| Baseline | Done | `BASE` is `8a897d1341d`, the integration head the worktree was fast-forwarded to. The builder brief forbids the whole suite in a build worktree, so the baseline is the 18 test files this change touches or that import what it changes: 773 passed of 773, exit 0, 2026-12-13 |
+| Measured behavior re-run | Done | Re-run 2026-12-13 on `BASE`, with line drift: the capability-matrix hits moved to `lib/channel.ts` lines 234 and 238 (were 149 and 153), and `lib/delivery.ts` (35, 70) and `bots.cjs` (2010, 2062) now read `CAPABILITY_MATRIX` too. None is a Matrix transport, and `ls lib` still finds no matrix file (rg exit 1) |
+| Build | Done | The transport, setup, the CLI row, the docs and the tests are in; the gates are in `implementation-summary.md` |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None yet | The phase has not started |
+| Whole suite | `plan.md`, T011 and CHK-021 ask for the whole suite. The builder brief forbids it in a build worktree and the coordinator runs it once at merge, so the targeted affected files are the gate here |
+| Installer | `spec.md` lists `installer.ts` to modify. It needed no change, because the listener label is derived from the one name list; a test pins the `listen:matrix` job instead |
+| Wider docs | The install guide, two feature-catalog pages and `lib/README.md` changed beyond the spec's list, because a new name in the one list changes the output they show |
+| Retries after five tries | An uncertain Matrix send is retried, and after the fifth try the queue fails it even though a part may have landed. Recorded as a known limitation; the queue's last-attempt rule is the queue's own |
 <!-- /ANCHOR:log -->

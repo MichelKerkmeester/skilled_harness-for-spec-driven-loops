@@ -48,12 +48,25 @@ fn label_rows(state: &State, line: FooterLine) -> Vec<&'static Row> {
     // act without it.
     let card_off = stack.contains(&crate::keys::Context::Card)
         && crate::layout::chat::card_lines_shown(state).is_empty();
+    // An armed reply out of the window is not sent: its Enter brings the reply back first, so the
+    // footer offers the send only while the reply and its question are drawn. A typed answer
+    // stands on the card's last line, which the window keeps, so it needs the question alone.
+    let typed = state
+        .overlay
+        .as_ref()
+        .is_some_and(|open| open.phase == crate::state::Phase::Typing);
+    let reply = state.overlay_view.cursor.filter(|_| !typed);
+    let armed_off = stack.contains(&crate::keys::Context::Card)
+        && !crate::layout::chat::card_shows(state, reply, false);
     let mut found: Vec<&'static Row> = Vec::new();
     for row in crate::keys::rows() {
         if !stack.contains(&row.context) {
             continue;
         }
         if card_off && !crate::keys::acts_off_card(&row.action) {
+            continue;
+        }
+        if armed_off && row.action == crate::keys::Action::SendArmed {
             continue;
         }
         if row.line != line {
@@ -373,7 +386,7 @@ mod tests {
         );
         assert_eq!(
             key_line(&page, FooterLine::Two, 80),
-            "/ commands \u{b7} ? help \u{b7} b bot \u{b7} t title \u{b7} Ctrl+D exit"
+            "/ commands \u{b7} ? help \u{b7} t title \u{b7} Ctrl+D exit"
         );
         assert_eq!(
             key_line(&panel, FooterLine::Two, 80),

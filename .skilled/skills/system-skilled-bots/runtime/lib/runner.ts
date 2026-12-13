@@ -75,7 +75,9 @@ import {
   parseRememberMarker,
   READ_ONLY_UNCONFINED,
   readGoalSlice,
+  RUN_END_PREFIX,
   RUN_MARKER_ENV,
+  runEndLine,
   runsOutsideCheckout,
   sessionIdFor,
   VIBE_METERED_KEY,
@@ -105,9 +107,9 @@ import { checkShellIdentity, EXIT_CODES, REFUSAL_CAUSES, resolveBotContext } fro
 import { disabledCause, evaluateFatigue, failureStreak, raiseFailureNotice, readRoutineState, recordLastRun, recordUntilOutcome, streakWasTold } from './routine-state.js';
 import { cronExpressions } from './routine.js';
 import { readRunCost } from './run-cost.js';
-import { AWAITING_DECISION, POSTCHECK_FAILED, PROVIDER_UNAVAILABLE, readRunRecord, RESULT_EVENT_UNRECORDED, RUNNER_KILLED, STALLED, STOPPED_BY_OPERATOR, streakExempt, STUCK_REPEATING_ERROR, writeRunRecord } from './run-record.js';
+import { AWAITING_DECISION, OUTPUT_CAPPED, POSTCHECK_FAILED, PROVIDER_UNAVAILABLE, readRunRecord, RESULT_EVENT_UNRECORDED, RUNNER_KILLED, STALLED, STOPPED_BY_OPERATOR, streakExempt, STUCK_REPEATING_ERROR, writeRunRecord } from './run-record.js';
 import { childGroupAlive, endChildGroup, readStopRequest, settleRunChild, stopFile } from './run-control.js';
-import { createSecretMatcher } from './secret-matcher.js';
+import { createSecretMatcher, encodedSecretForms, unwrapEncodedRuns } from './secret-matcher.js';
 import { resolveSecret, secretEnvKey } from './secrets.js';
 import { loadSkillReferences, loadSkills, renderSkillsPrompt, resolveSkillPins } from './skills.js';
 import { HELD_SLOT_REASON, misfireDetail, recordScheduledFire } from './slot-accounting.js';
@@ -115,6 +117,7 @@ import { createStuckJudge } from './stuck-judge.js';
 import {
   ensureIdentityState,
   generationStampFile,
+  grantCoversQuestion,
   identityStatePaths,
   installFile,
   isSafeSegment,
@@ -187,7 +190,7 @@ const LEASE_HEARTBEAT_INTERVAL_MS = 15_000;
 const MINUTE_MS = 60_000;
 const WORKFLOW = 'system-skilled-bots';
 /** Failed exits whose record keeps the dispatch's detail, because the reason alone does not say what happened. */
-const DETAILED_EXITS: ReadonlySet<string> = new Set([PROVIDER_UNAVAILABLE, STOPPED_BY_OPERATOR, STALLED, RUNNER_KILLED, STUCK_REPEATING_ERROR]);
+const DETAILED_EXITS: ReadonlySet<string> = new Set([PROVIDER_UNAVAILABLE, STOPPED_BY_OPERATOR, STALLED, RUNNER_KILLED, STUCK_REPEATING_ERROR, OUTPUT_CAPPED]);
 /** How often a run's control timer reads its stop request and its output log. */
 const CONTROL_POLL_MS = 1_000;
 
@@ -333,6 +336,7 @@ export const FAILED_RUN_REASONS: readonly string[] = Object.freeze([
   STALLED,
   STOPPED_BY_OPERATOR,
   STUCK_REPEATING_ERROR,
+  OUTPUT_CAPPED,
   'action-kind-invalid',
   'decision-marker-empty',
   POSTCHECK_FAILED,
@@ -942,6 +946,8 @@ function scanForms(known: KnownSecrets): ScanForm[] {
     push(name, encodeURIComponent(value));
     // The escaped form is how a JSON log stream carries a value that holds a quote or a backslash.
     push(name, JSON.stringify(value).slice(1, -1));
+    // The forms the literal check also knows, uppercase hex and base64url among them, so the two checks agree.
+    for (const form of encodedSecretForms(value)) push(name, form);
   }
   return forms;
 }
@@ -949,14 +955,20 @@ function scanForms(known: KnownSecrets): ScanForm[] {
 /**
  * Replace every stretch a known value covers with the name it is filed under.
  *
+ * The text is read with the line breaks inside wrapped encoder output taken
+ * out, so base64 or hex an encoder wrapped over several lines is one stretch,
+ * and a stretch that ran over line breaks is replaced with them.
+ *
  * @param text - The text to redact.
  * @param forms - The values to look for.
  * @param matcher - The one-pass matcher over those values.
  * @returns The redacted text, the names used and how many stretches were replaced.
  */
 function redactText(text: string, forms: ScanForm[], matcher: ReturnType<typeof createSecretMatcher>): { text: string; names: string[]; stretches: number } {
-  const ranges = matcher.ranges(text);
+  const view = unwrapEncodedRuns(text);
+  const ranges = matcher.ranges(view.text);
   if (ranges.length === 0) return { text, names: [], stretches: 0 };
+  const origin = (offset: number): number => (view.offsets === null ? offset : (view.offsets[offset] as number));
   const names: string[] = [];
   let out = '';
   let at = 0;
@@ -965,14 +977,16 @@ function redactText(text: string, forms: ScanForm[], matcher: ReturnType<typeof 
     // begins the stretch wins over one buried inside it.
     let longest: ScanForm | null = null;
     for (const form of forms) {
-      if (!text.startsWith(form.value, start)) continue;
+      if (!view.text.startsWith(form.value, start)) continue;
       if (longest === null || form.value.length > longest.value.length) longest = form;
     }
-    const inside = text.slice(start, end);
+    const inside = view.text.slice(start, end);
     const name = longest?.name ?? forms.filter((form) => inside.includes(form.value)).map((form) => form.name).sort()[0] ?? 'secret';
     names.push(name);
-    out += `${text.slice(at, start)}[redacted: ${name}]`;
-    at = end;
+    const from = origin(start);
+    out += `${text.slice(at, from)}[redacted: ${name}]`;
+    // The last character of the stretch maps back one to one, so the end is the character after it.
+    at = origin(end - 1) + 1;
   }
   return { text: out + text.slice(at), names, stretches: ranges.length };
 }
@@ -993,19 +1007,13 @@ function redactFile(path: string, forms: ScanForm[], matcher: ReturnType<typeof 
   } catch {
     return { names: [], stretches: 0, rewritten: false };
   }
-  const names: string[] = [];
-  let stretches = 0;
-  // No value holds a newline, so a line at a time keeps every stretch inside one line.
-  const lines = text.split('\n').map((line) => {
-    const redacted = redactText(line, forms, matcher);
-    names.push(...redacted.names);
-    stretches += redacted.stretches;
-    return redacted.text;
-  });
+  // The whole file is read at once, so an encoder's output wrapped over several lines is still one stretch.
+  const redacted = redactText(text, forms, matcher);
+  const { names, stretches } = redacted;
   if (stretches === 0) return { names, stretches, rewritten: false };
   const temp = `${path}.${process.pid}.${randomBytes(6).toString('hex')}.tmp`;
   try {
-    writeFileSync(temp, lines.join('\n'), { flag: 'wx', mode: statSync(path).mode & 0o777 });
+    writeFileSync(temp, redacted.text, { flag: 'wx', mode: statSync(path).mode & 0o777 });
     renameSync(temp, path);
     return { names, stretches, rewritten: true };
   } catch {
@@ -1275,6 +1283,26 @@ function placeWorkingLine(prompt: string, place: WorkingPlace): Result<string> {
   }
   lines[at] = current;
   return { ok: true, value: lines.join('\n') };
+}
+
+/**
+ * Give a parked prompt the end time this run was told. A parked line is replaced wherever it sits,
+ * matched by its prefix, because the resumed run is killed on its own bound and the parked time is
+ * now the wrong one to plan against. A prompt parked before the line existed gains it after the
+ * working-place line, which the same resume has just settled. A prompt that never held one and has
+ * no working-place line either gets it near the top, so no run is dispatched without a bound.
+ */
+function placeRunEndLine(prompt: string, endsAt: string, boundMinutes: number): string {
+  const current = runEndLine(endsAt, boundMinutes);
+  const lines = prompt.split('\n');
+  const at = lines.findIndex((line) => line.startsWith(RUN_END_PREFIX));
+  if (at !== -1) {
+    lines[at] = current;
+    return lines.join('\n');
+  }
+  const place = lines.findIndex((line) => line.startsWith(WORKING_PLACE_PREFIX));
+  lines.splice(place === -1 ? 2 : place + 1, 0, current);
+  return lines.join('\n');
 }
 
 /**
@@ -2179,6 +2207,12 @@ async function runSeeded(
     seed.evidence = { ...seed.evidence, branch };
     const workingPlace: WorkingPlace = { path: workDir, branch, runFolder: runFolderPath };
 
+    // The end time a run is told is the bound plus the moment its prompt is settled, so the stated
+    // time is never later than the kill the control timer and the child's own deadline enforce. An
+    // early time is safe, because the child finishes sooner than it was told; a late one is not.
+    const endsAt = new Date(Date.now() + boundSeconds * 1000).toISOString();
+    const boundMinutes = Math.round(boundSeconds / 60);
+
     if (prompt !== null) {
       // Only a resumed run has a prompt here, and it is the parked one, so it is checked rather than recomposed.
       const placed = placeWorkingLine(prompt, workingPlace);
@@ -2187,7 +2221,7 @@ async function runSeeded(
         if (seed.evidence.worktree) seed.evidence.worktree = { ...seed.evidence.worktree, disposition: 'kept', keptReason: AWAITING_DECISION_KEPT_REASON };
         return refusalRecord(context.stateRoot, seed, 'resume-item-invalid', placed.reason, resumeItem?.id ?? null, nonce);
       }
-      prompt = placed.value;
+      prompt = placeRunEndLine(placed.value, endsAt, boundMinutes);
     }
 
     // A request that carries a conversation id is the only one whose prompt holds a conversation block, so only it may be cut.
@@ -2211,6 +2245,8 @@ async function runSeeded(
         recovery: request.kind === 'queued' && request.recoveryOf !== undefined ? { runId: request.recoveryOf } : null,
         conversation: conversationRequest,
         agents,
+        endsAt,
+        boundMinutes,
       });
       if (!built.ok) {
         settleUnusedTree(seed, tree, false, context.checkoutRoot, env);
@@ -2264,10 +2300,11 @@ async function runSeeded(
     mkdirSync(evidence.receiptDir as string, { recursive: true, mode: STATE_DIR_MODE });
     seed.dispatchedAt = new Date().toISOString();
     observe(seed, 'dispatching', 'running', { model: posture.value.posture.model, sandbox: posture.value.posture.sandbox });
-    // The control timer reads two things while the child works: a stop request an operator wrote
-    // beside the lease for this run, and, for a bot that declares a stall bound, how long the
-    // child has written nothing, neither to its output log nor to stderr. Either ends the child's group through the abort signal,
-    // and the run is recorded under its own reason rather than as the crash the kill would read as.
+    // The control timer reads three things while the child works: a stop request an operator wrote
+    // beside the lease for this run; for a bot that declares a stall bound, how long the child has
+    // written nothing, neither to its output log nor to stderr; and, for a bot that sets an output
+    // ceiling, how many bytes its stdout log holds. Each ends the child's group through the abort
+    // signal, and the run is recorded under its own reason rather than as the crash the kill would read as.
     const control = new AbortController();
     let ended: { reason: string; class: FailureClass; detail: string } | null = null;
     const asked = readStopRequest(lease, runId);
@@ -2282,6 +2319,8 @@ async function runSeeded(
     if (watch.ending.aborted) onSignalled();
     else watch.ending.addEventListener('abort', onSignalled, { once: true });
     const stallMs = definition.stallMinutes === null ? null : definition.stallMinutes * minuteMs;
+    // A ceiling is a byte count, and only the log's size is ever read: the output's text stays out of every record.
+    const outputCeilingBytes = definition.maxOutputMib === null ? null : definition.maxOutputMib * 1024 * 1024;
     // A bot that sets stuck_repeats has its child's output read for the same tool error repeating.
     const stuckJudge = definition.stuckRepeats === null ? null : createStuckJudge(definition.stuckRepeats);
     let stuckByExecutor = false;
@@ -2303,13 +2342,21 @@ async function runSeeded(
         control.abort();
         return;
       }
-      if (stallMs === null) return;
+      if (outputCeilingBytes === null && stallMs === null) return;
+      // One size read serves the ceiling and the stall bound, so a bot that sets both pays for one.
       let size = 0;
       try {
         size = statSync(stdoutLog).size;
       } catch {
+        // A log not yet written is an empty one, so it can never reach a ceiling before its child writes.
         size = 0;
       }
+      if (outputCeilingBytes !== null && size >= outputCeilingBytes) {
+        ended = { reason: OUTPUT_CAPPED, class: 'budget', detail: `${size} bytes written of a ${outputCeilingBytes} byte ceiling` };
+        control.abort();
+        return;
+      }
+      if (stallMs === null) return;
       if (size !== lastSize) {
         lastSize = size;
         lastGrowth = Date.now();
@@ -2408,6 +2455,7 @@ async function runSeeded(
       || outcome.reason === STOPPED_BY_OPERATOR
       || outcome.reason === STALLED
       || outcome.reason === STUCK_REPEATING_ERROR
+      || outcome.reason === OUTPUT_CAPPED
       || outcome.reason === RUNNER_KILLED
       || outcome.reason === VIBE_RUN_UNFINISHED
       || outcome.runnerExit !== 0;
@@ -2463,9 +2511,16 @@ async function runSeeded(
           : { decision: decideApproval({ kind: classified.value }), grant: null };
         // Outside text the run was given that tripped a high injection rule may be what steered it to this
         // action, so no standing grant answers for it and the operator is asked. The scan still refuses nothing.
-        const checked = givenTextFlagged && looked.grant !== null ? { decision: decideApproval({ kind: classified.value }), grant: null } : looked;
+        const unflagged = givenTextFlagged && looked.grant !== null ? { decision: decideApproval({ kind: classified.value }), grant: null } : looked;
         if (givenTextFlagged && looked.grant !== null) {
           observe(seed, 'standing-grant', 'skipped', { reason: 'injection-warning-high', detail: looked.grant.grantId });
+        }
+        // A grant narrowed to one target answers only a question whose every named place that target covers, and a
+        // question that names no place it can read goes to the operator, so the narrowing fails closed.
+        const outside = unflagged.grant !== null && !grantCoversQuestion(unflagged.grant, signal.question);
+        const checked = outside ? { decision: decideApproval({ kind: classified.value }), grant: null } : unflagged;
+        if (outside && unflagged.grant !== null) {
+          observe(seed, 'standing-grant', 'skipped', { reason: 'grant-target-not-covered', detail: unflagged.grant.grantId });
         }
         // A chat-started run names its conversation on the item, so the resumed answer is appended where the person asked.
         const conversationId = request.kind === 'queued' || request.kind === 'resume' ? request.conversationId ?? null : null;

@@ -8,10 +8,10 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/002-retry-after-ceiling"
-    last_updated_at: "2026-12-13T08:27:19Z"
-    last_updated_by: "scaffold"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    last_updated_at: "2026-12-13T09:35:00Z"
+    last_updated_by: "claude-opus-5-5"
+    recent_action: "Verified the build against the completion criteria"
+    next_safe_action: "Hand the phase to the coordinator's merge gate"
     blockers: []
     key_files: []
     session_dedup:
@@ -55,10 +55,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/channel-queue-retry-ceiling.vitest.ts)` prints 0 failed, and the same file failed against the code before the change.
-- [ ] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/channel-queue.vitest.ts tests/channel-transports.vitest.ts)` prints 0 failed with the baseline passed count.
-- [ ] `npm --prefix .skilled/skills/system-skilled-bots/runtime run typecheck` exits 0.
-- [ ] `rg -c 'retry-after-too-long' .skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md` prints 2.
+- [x] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/channel-queue-retry-ceiling.vitest.ts)` prints 0 failed, and the same file failed against the code before the change. Observed 2026-12-13: `Tests 8 passed (8)`, 0 failed, exit 0. Before the change it printed `Tests 8 failed (8)`, recorded in section 4.
+- [x] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/channel-queue.vitest.ts tests/channel-transports.vitest.ts)` prints 0 failed with the baseline passed count. Observed 2026-12-13: `Test Files 2 passed (2)`, `Tests 207 passed (207)`, 0 failed, exit 0. The queue file alone printed `Tests 84 passed (84)`, equal to the baseline.
+- [x] `npm --prefix .skilled/skills/system-skilled-bots/runtime run typecheck` exits 0. Observed 2026-12-13: exit 0, no diagnostic.
+- [x] `rg -c 'retry-after-too-long' .skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md` prints 2. Observed 2026-12-13: printed 2, exit 0.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -75,9 +75,10 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Phase planned | Done | Spec docs written 2026-12-13 against HEAD `3dde91c9091` |
-| Baseline | Pending | Recorded by T001 before any edit |
-| Failing first | Pending | Recorded by T002 against the unchanged code |
-| Build | Pending | Built in its own numbered worktree off this branch |
+| Baseline | Done | `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/channel-queue.vitest.ts)` at HEAD `64c90ea1a66` printed `Test Files 1 passed (1)`, `Tests 84 passed (84)`, 0 failed, duration 202.44 s. Run on a throwaway HOME and state root under `$TMPDIR` |
+| Failing first | Done | `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/channel-queue-retry-ceiling.vitest.ts)` against the unchanged code printed `Test Files 1 failed (1)`, `Tests 8 failed (8)`, exit 1. A re-run after one added assertion to make a failure legible printed the same `Tests 8 failed (8)`. The reasons: the over-ceiling entry stays `queued` (cases 1, 3, 7), `RETRY_AFTER_CEILING_MS` and `RETRY_AFTER_TOO_LONG_KIND` read `undefined` (cases 2, 4), the `afterFailed` spy is never called (case 5), and the stored kind is `rate-limited` rather than the ceiling kind (cases 6, 8). `npm --prefix .skilled/skills/system-skilled-bots/runtime run typecheck` exits 2 with the two missing exports as its only errors |
+| Build | Done | Two constants and the asked-wait guard in `lib/channel-queue.ts`, the new test file with eight cases, one sentence and one troubleshooting row in `messaging-channels.md`, one row in `tests/README.md`. Built in its own numbered worktree off this branch |
+| Verification | Done | `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/channel-queue-retry-ceiling.vitest.ts tests/channel-queue.vitest.ts tests/channel-transports.vitest.ts)` printed `Test Files 3 passed (3)`, `Tests 215 passed (215)`, 0 failed, exit 0. The new file alone printed `Tests 8 passed (8)`, and `tests/channel-queue.vitest.ts` alone printed `Tests 84 passed (84)`, equal to the T001 baseline. `npm --prefix .skilled/skills/system-skilled-bots/runtime run typecheck` exited 0. Every run used a throwaway HOME and state root under `$TMPDIR` |
 
 ### Deviations and findings
 

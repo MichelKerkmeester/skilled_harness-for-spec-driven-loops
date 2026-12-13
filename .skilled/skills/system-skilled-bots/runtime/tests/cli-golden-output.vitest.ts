@@ -85,6 +85,7 @@ const STEPS: Array<{ args: string[]; repo?: false }> = [
   { args: ['answer', 'ITEM', 'merge'] },
   { args: ['answer', 'CHOICE_ITEM', 'yes', '--scope', 'always', '--expires', '2'] },
   { args: ['grants', 'list'] },
+  { args: ['grants', 'list', '--history'] },
   { args: ['grants', 'revoke', 'nope'] },
   { args: ['stop', 'manual-ok'] },
   { args: ['stop', 'nosuch'] },

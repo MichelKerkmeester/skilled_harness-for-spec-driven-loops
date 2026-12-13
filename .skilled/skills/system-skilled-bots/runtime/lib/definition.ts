@@ -128,6 +128,8 @@ export interface BotDefinition {
   catchUp: CatchUp;
   /** How many times in a row the child may report the same tool error before the run is ended as stuck. Null means no judge. */
   stuckRepeats: number | null;
+  /** MiB the run's stdout log may reach before the run is ended as output-capped. Null means no ceiling. */
+  maxOutputMib: number | null;
   /** Spec folder bound before dispatch. */
   specFolder: string | null;
   /** Whether a completed run that changed the bound spec folder is checked with validate.sh --strict. Absent reads as false. */
@@ -151,6 +153,13 @@ export const CATCH_UP_MINUTES_MAX = 7 * 24 * 60;
 /** The fewest and the most repeats `stuck_repeats` takes. Fewer would end a run on a tool that failed twice and then worked. */
 export const STUCK_REPEATS_MIN = 3;
 export const STUCK_REPEATS_MAX = 50;
+
+/**
+ * The range `max_output_mib` takes, in MiB. A floor of one keeps a mistyped key from ending every
+ * run at once, and the top is the same unit as the 20 MiB read of a finished run's output.
+ */
+export const MAX_OUTPUT_MIB_MIN = 1;
+export const MAX_OUTPUT_MIB_MAX = 1024;
 
 /** Where an opted-in bot's pull request points: the branch a person merges it into. */
 export interface PullRequestDelivery {
@@ -238,6 +247,7 @@ const FRONTMATTER_KEYS = new Set([
   'stall_minutes',
   'catch_up',
   'stuck_repeats',
+  'max_output_mib',
   'spec_folder',
   'spec_validate',
   'deliver',
@@ -628,6 +638,14 @@ export function collectDefinition(text: string): DefinitionCheck {
     refuse('stuck_repeats-unsupported', `${runtime.kind} writes nothing until it ends, so a repeated error cannot be seen while it runs`);
   }
 
+  const ceiling = raw.max_output_mib;
+  if (ceiling !== undefined && ceiling !== null && (typeof ceiling !== 'number' || !Number.isInteger(ceiling) || ceiling < MAX_OUTPUT_MIB_MIN || ceiling > MAX_OUTPUT_MIB_MAX)) {
+    refuse('max_output_mib-invalid', `expected a whole number of MiB from ${MAX_OUTPUT_MIB_MIN} to ${MAX_OUTPUT_MIB_MAX}`);
+  } else if (typeof ceiling === 'number' && runtime !== null && STALL_UNJUDGED_KINDS.has(runtime.kind)) {
+    // The ceiling reads the bytes a child writes while it works, and these kinds write only when they end.
+    refuse('max_output_mib-unsupported', `${runtime.kind} writes nothing until it ends, so its output cannot be capped while it runs`);
+  }
+
   // The list is shape only here: whether a name resolves is the runner's and the checker's to say.
   const skills = take(parseSkillEntries(raw.skills));
 
@@ -664,6 +682,7 @@ export function collectDefinition(text: string): DefinitionCheck {
       stallMinutes: typeof stall === 'number' ? stall : null,
       catchUp: catchUp ?? 'run',
       stuckRepeats: typeof stuck === 'number' ? stuck : null,
+      maxOutputMib: typeof ceiling === 'number' ? ceiling : null,
       specFolder: strings.spec_folder ?? null,
       specValidate: raw.spec_validate === true,
       ...(pullRequest !== null ? { pullRequest } : {}),

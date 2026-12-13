@@ -35,14 +35,14 @@ tests/gallery.rs
 
 | File | Components it draws | Entries |
 |---|---|---|
-| `frame.rs` | `header`, `sidebar`, `rule`, `selection_mark`, `too_small`, `pane_frame`, `pane_title`, `status_line`, `footer_keys` | 36 |
+| `frame.rs` | `header`, `sidebar`, `rule`, `selection_mark`, `too_small`, `pane_frame`, `status_line`, `footer_keys` | 35 |
 | `lists.rs` | `group_heading`, `status_mark`, `detail_block` | 15 |
-| `chat.rs` | `welcome`, `picker_row`, `turn`, `markdown`, `highlight`, `scroll_marker`, `working_line`, `composer` | 36 |
+| `chat.rs` | `welcome`, `turn`, `markdown`, `highlight`, `scroll_marker`, `working_line`, `composer` | 32 |
 | `states.rs` | `empty_state`, `first_run` | 5 |
 | `panels.rs` | `panel`, `palette_panel`, `palette_confirm`, `help_panel`, `health_page` | 15 |
 | `timeline.rs` | `question_card`, `schedule_line`, `timeline_event` | 11 |
 
-The six counts add up to the 118 states the `STATES` table in `tests/gallery.rs` names. That table holds one row for each of the 31 component files under `src/components`, `activity_row` among them with no state of its own, and every component named in this folder's entries has a row there.
+The six counts add up to the 113 states the `STATES` table in `tests/gallery.rs` names. That table holds one row for each of the 29 component files under `src/components`, `activity_row` among them with no state of its own, and every component named in this folder's entries has a row there.
 
 ---
 

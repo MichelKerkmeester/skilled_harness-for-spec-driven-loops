@@ -62,6 +62,10 @@ pub struct OverlayView {
     /// moves. While the scroll still equals it the operator has not scrolled away, so a read that
     /// lands keeps the card in view.
     pub revealed_at: Option<usize>,
+    /// The page last moved to draw the reply under the card's cursor, on a card taller than the
+    /// window. While the scroll still stands there, the window draws the card's lines down to the
+    /// cursor's reply, so the reply an `Enter` would arm or send is always in sight.
+    pub follows_cursor: bool,
 }
 
 /// The line a landed card answer leaves on its bot's page: what was decided, in words, and the

@@ -57,6 +57,7 @@ contextType: "general"
 
 - [x] T009 Review every changed chat frame by eye, then re-record (`$C/tests/golden/chat.txt`). Verify: `BOTS_FRAMES_ACCEPT=1 design/write-frames.sh` exits 0 and the changed names are in the summary. Evidence: re-recorded with `BOTS_GOLDEN_WRITE=1 cargo test --locked --test golden` (8 passed); the diff adds 8 frames and changes none, read by eye, names in the implementation summary. No picture was captured, so `write-frames.sh` was not run.
 - [x] T010 Run the whole gates (`$C`, `$R`). Verify: `cargo test --locked --no-fail-fast 2>&1 | rg -c 'test result: FAILED'` prints 0, vitest prints 0 failed, clippy exits 0. Evidence: see the Verification Summary below.
+- [x] T011 Post-merge fix of the UI review's P1 (`review/review.md` F1): day lines and their names follow the operator's local day through `state.local_offset`, not UTC (`$C/src/state/timeline.rs` `local_day`, `$C/src/layout/chat.rs`, `$C/src/components/timeline_event.rs`). Verify: `cargo test --locked --test chat -- day_lines_follow_the_operators_own_day` prints 0 failed. Evidence: 1 passed on `618c5ce3bfe`, fails on the base `978bdedb803`; the whole suite also passes under `TZ=America/Los_Angeles` and `TZ=Pacific/Kiritimati`, 1150 passed each.
 <!-- /ANCHOR:phase-3 -->
 
 ---

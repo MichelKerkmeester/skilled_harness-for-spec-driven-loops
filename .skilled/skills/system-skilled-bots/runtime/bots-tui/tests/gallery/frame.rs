@@ -3,7 +3,7 @@
 // ───────────────────────────────────────────────────────────────────
 
 //! The bands and frames around a pane: `header`, `rule`, `sidebar`, `too_small`,
-//! `pane_frame`, `pane_title`, `status_line` and `footer_keys`.
+//! `pane_frame`, `status_line` and `footer_keys`.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -15,7 +15,6 @@ use ratatui::widgets::Paragraph;
 use ratatui::Frame;
 
 use bots_tui::components::pane_frame::{paint, paint_open, Body, Composer};
-use bots_tui::components::pane_title::chat_title;
 use bots_tui::components::{footer_keys, header, rule, sidebar, status_line, too_small};
 use bots_tui::ids::{BotId, ItemId, Surface};
 use bots_tui::keys::ExitKey;
@@ -234,18 +233,20 @@ pub fn entries() -> Vec<Entry> {
             let (body, composer) = bots_tui::screens::bot_page::chat_pane(&state, look, area);
             paint_open(frame, area, look, body, composer, false, true);
         }),
-        entry("pane_title", "plain", 48, 1, |frame, area, look| {
-            let mut state = chat_support::base(80, 24);
-            chat_support::land_chat(&mut state, "chat-transcript.json");
-            let bot = state.chat_view.bot.clone();
-            let title = chat_title(
-                &state,
-                bot.as_ref(),
-                state.chat.pane_state(),
-                look.glyph(|glyphs| glyphs.ellipsis),
-                look,
-            );
-            title_row(frame, area, &title, look);
+        // The at-sign file list stands open above the composer, its highlighted path behind the
+        // focus mark, the one list on the page that draws the mark itself.
+        entry("pane_frame", "file list", 80, 22, |frame, area, look| {
+            let mut state = chat_support::frame_state("Chat, composing", 80, 24);
+            state.chat_view.draft = "@".to_string();
+            state.chat_view.caret = 1;
+            state.file_list = Some(bots_tui::state::FileList {
+                id: 0,
+                at: 0,
+                files: Some(vec!["notes.md".to_string(), "src/main.rs".to_string()]),
+                selected: 0,
+            });
+            let (body, composer) = bots_tui::screens::bot_page::chat_pane(&state, look, area);
+            paint_open(frame, area, look, body, composer, false, true);
         }),
         // The bar end says nothing until something happens, so the plain bar names keys alone.
         entry("status_line", "keys alone", 80, 1, |frame, area, look| {
@@ -331,11 +332,6 @@ pub fn entries() -> Vec<Entry> {
         entry("footer_keys", "panel", 80, 2, |frame, area, look| {
             let mut state = state_on();
             state.zone = bots_tui::state::Zone::Panel;
-            footer_keys::draw(frame, area, &state, look, &[])
-        }),
-        entry("footer_keys", "picking", 80, 2, |frame, area, look| {
-            let mut state = state_on();
-            state.chat_view.mode = ChatMode::Picking;
             footer_keys::draw(frame, area, &state, look, &[])
         }),
         entry("footer_keys", "typing", 80, 2, |frame, area, look| {
@@ -497,14 +493,6 @@ fn overlay() -> Overlay {
         caret: 0,
         rerun: None,
     }
-}
-
-/// A pane title drawn in the title role, which is the role every pane names it in.
-fn title_row(frame: &mut Frame, area: Rect, title: &str, look: &Look) {
-    frame.render_widget(
-        Paragraph::new(title.to_string()).style(look.role(|roles| roles.pane_title)),
-        area,
-    );
 }
 
 /// The status bar as the shell draws it: the keys at its left and the bar end at its right, both on

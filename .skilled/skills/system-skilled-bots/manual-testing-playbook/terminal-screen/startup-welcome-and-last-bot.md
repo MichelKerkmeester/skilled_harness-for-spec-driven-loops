@@ -1,7 +1,7 @@
 ---
 title: "BOT-060 -- The welcome block, the first run page and the bot last chatted with"
-description: "This scenario proves that a repository with no bot greets the Chat tab with `No bots in this repository yet.` and a list tab with the first run check page titled `Your AI teammate`, that a first visit with two enabled bots chooses one silently and keeps the picker closed, and that after a chat with the other bot the screen opens on the bot last chatted with."
-version: 1.0.7.0
+description: "This scenario proves that a repository with no bot greets the Chat tab with `No bots in this repository yet.` and a list tab with the first run check page titled `Your AI teammate`, that a first visit with two enabled bots chooses one silently and opens no bot list, and that after a chat with the other bot the screen opens on the bot last chatted with."
+version: 1.0.8.0
 ---
 
 # BOT-060 -- The welcome block, the first run page and the bot last chatted with
@@ -12,13 +12,13 @@ This document is the execution contract for `BOT-060`. It names the verbs, the r
 
 ## 1. OVERVIEW
 
-The operator builds the release binary and makes a throwaway world whose checkout holds a config and no bot. The first visit opens the Chat tab on the welcome block for a repository with no bot, and `Alt+1` shows the first run check page the list tabs draw instead of rows. The operator leaves the screen, adds two bots of one shape, commits them and enables both, and opens the screen again: one bot is chosen without the picker opening, the first of the two sorted ids. The operator opens the picker, moves the mark to the second bot, chooses it and sends `hi`; the stub executor answers `stub done`. The third visit opens Chat on the bot last chatted with, with the conversation drawn and the picker closed. The operator then reads the conversation from the CLI.
+The operator builds the release binary and makes a throwaway world whose checkout holds a config and no bot. The first visit opens the Chat tab on the welcome block for a repository with no bot, and `Alt+1` shows the first run check page the list tabs draw instead of rows. The operator leaves the screen, adds two bots of one shape, commits them and enables both, and opens the screen again: one bot is chosen without any list opening, the first of the two sorted ids. The operator walks the bots panel to the second bot and sends `hi`; the stub executor answers `stub done`. The third visit opens Chat on the bot last chatted with, with the conversation drawn and no list open. The operator then reads the conversation from the CLI.
 
 A separate visit uses `--skilled-tree /nonexistent-tree`. Its failed status read must appear on Activity, Inbox and Routines, and Chat must show the error instead of its no-bot welcome.
 
 ### Why This Matters
 
-The empty state is the first screen a new operator sees, so a wrong greeting is the first thing they read. The Chat welcome has to say there is no bot and name the one command that writes one, and the list tabs have to show how far the setup got rather than an empty list. The silent first choice matters because a picker that opens uninvited takes the keys before the operator has read anything, while a screen that talks to no bot at all is a dead end. The last-bot record is what makes reopening the screen a return to a conversation instead of a restart, so a screen that opens on the wrong bot breaks the one piece of memory the operator can check by hand.
+The empty state is the first screen a new operator sees, so a wrong greeting is the first thing they read. The Chat welcome has to say there is no bot and name the one command that writes one, and the list tabs have to show how far the setup got rather than an empty list. The silent first choice matters because a list that opens uninvited takes the keys before the operator has read anything, while a screen that talks to no bot at all is a dead end. The last-bot record is what makes reopening the screen a return to a conversation instead of a restart, so a screen that opens on the wrong bot breaks the one piece of memory the operator can check by hand.
 
 ---
 
@@ -27,10 +27,10 @@ The empty state is the first screen a new operator sees, so a wrong greeting is 
 - Objective: Prove the no-bot welcome on Chat, the first run check page on Activity, the silent first choice with two enabled bots and the reopening on the bot last chatted with.
 - Real user request: `Show me what the screen says before any bot exists, and that it remembers the bot I talked to last.`
 - Prompt: `Show me what the screen says before any bot exists, and that it remembers the bot I talked to last.`
-- Expected execution process: build the release binary, open the screen on a world with no bot, read the welcome, press `Alt+1` and read the first run page, leave, add two bots and commit and enable them, reopen the screen, open the picker with `Esc` then `b`, choose `pb-two` with `Down` and `Enter`, press `Enter`, type `hi` and send it, leave, open the screen a third time, then read the conversation with the CLI.
-- Expected signals: the Chat welcome reads `No bots in this repository yet.` and `Create one with /bots:create.`; the Activity pane draws the page's title `Your AI teammate`, the sentence `No bot in this repository yet.`, the check lines `bots CLI answered the status read`, `status index built` and `bot none installed`, and the setup line `bots setup sets up this repository and its first bot.`; the second visit names `pb-chat · 2 bots ready` with the picker closed; the picker marks `pb-chat` then `pb-two` under the pane title `choose a bot`; the reply `stub done` lands and the third visit reads the pane title `pb-two · 2 messages` with the conversation drawn and no picker.
+- Expected execution process: build the release binary, open the screen on a world with no bot, read the welcome, press `Alt+1` and read the first run page, leave, add two bots and commit and enable them, reopen the screen, press `Esc` then `Tab`, show `pb-two` with `Down` and give its page the keys with `Tab`, press `Enter`, type `hi` and send it, leave, open the screen a third time, then read the conversation with the CLI.
+- Expected signals: the Chat welcome reads `No bots in this repository yet.` and `Create one with /bots:create.`; the Activity pane draws the page's title `Your AI teammate`, the sentence `No bot in this repository yet.`, the check lines `bots CLI answered the status read`, `status index built` and `bot none installed`, and the setup line `bots setup sets up this repository and its first bot.`; the second visit names `pb-chat · 2 bots ready` with no list open; the bots panel walk shows `pb-two`; the reply `stub done` lands and the third visit reads the pane title `pb-two · 2 messages` with the conversation drawn.
 - Desired user-visible outcome: the operator sees an empty state that says what is missing and what closes it, and comes back to the conversation they left, on the bot they last talked to.
-- Pass/fail: PASS if the welcome names the no-bot lines on the first visit, the first run page draws its title, checks and setup line, the second visit chooses one bot silently, the picker moves the mark from `pb-chat` to `pb-two`, the reply lands, and the third visit opens on `pb-two`. FAIL if the welcome greets a bot that does not exist, the page drops its title or its setup line, the picker opens uninvited, the chosen bot is not the last one chatted with, or the conversation is missing on the third visit.
+- Pass/fail: PASS if the welcome names the no-bot lines on the first visit, the first run page draws its title, checks and setup line, the second visit chooses one bot silently, the bots panel shows `pb-two`, the reply lands, and the third visit opens on `pb-two`. FAIL if the welcome greets a bot that does not exist, the page drops its title or its setup line, a bot list opens uninvited, the chosen bot is not the last one chatted with, or the conversation is missing on the third visit.
 - Additional pass rule: PASS if the failed status error appears on Activity, Inbox, Routines and Chat, the three data panes do not stay on `Loading`, and Chat does not say `No bots in this repository yet.`
 
 ---
@@ -84,8 +84,8 @@ git -C "$W/checkout" -c user.email=playbook@example.invalid -c user.name=playboo
 git -C "$W/checkout" -c user.email=playbook@example.invalid -c user.name=playbook commit -q --no-verify -m "two chat bots"
 pbots enable pb-chat >/dev/null 2>&1; echo "exit=$?"
 pbots enable pb-two >/dev/null 2>&1; echo "exit=$?"
-# 4. Turn 4: open the screen again. One bot is chosen and the picker does not open.
-#    Press Esc then b for turn 5, choose pb-two with Down and Enter, then press Enter, type hi
+# 4. Turn 4: open the screen again. One bot is chosen and no bot list opens.
+#    Press Esc then Tab for turn 5, show pb-two with Down, press Tab, then press Enter, type hi
 #    and press Enter to send it for turn 6, and press Ctrl+D twice to leave.
 pui
 # 5. Turn 7: open the screen a third time. The chosen bot is pb-two, the last one chatted with.
@@ -115,13 +115,13 @@ rm -rf "$W" && unset -f penv pbots pui pui_missing_tree
 
 - Expected: each `pbots enable` line prints `exit=0`, and the quiet commit prints nothing.
 
-### Turn 4 -- one bot is chosen and the picker does not open
+### Turn 4 -- one bot is chosen and no bot list opens
 
-- Expected: once the first status read lands, the Chat pane's welcome names the chosen bot: the heading `pb-chat · 2 bots ready` with `No run yet` under it, and the send line `type + Enter` naming `send to pb-chat`. The composer hint names `Message pb-chat`, because the composer takes the keys at start-up. The picker does not open: the pane title names the bot rather than `choose a bot`, and no picker row draws. The chosen bot is `pb-chat`, the first of the two sorted ids, because no chat record exists yet.
+- Expected: once the first status read lands, the Chat pane's welcome names the chosen bot: the heading `pb-chat · 2 bots ready` with `No run yet` under it, and the send line `type + Enter` naming `send to pb-chat`. The composer hint names `Message pb-chat`, because the composer takes the keys at start-up. No bot list opens: the page names the bot. The chosen bot is `pb-chat`, the first of the two sorted ids, because no chat record exists yet.
 
-### Turn 5 -- the picker chooses pb-two
+### Turn 5 -- the bots panel shows pb-two
 
-- Expected: after `Esc`, the composer hint reads `❯ Enter to type`. After `b`, the pane title reads `choose a bot` and the picker draws the bot rows with the mark on `pb-chat`, `pb-two` under it, and the note `The bot you pick is the default bot of its own conversation.` After `Down`, the mark sits on `pb-two`. After `Enter`, the picker is closed: the welcome names `pb-two · 2 bots ready` with `No run yet` under it, the send line names `send to pb-two`, the composer hint reads `❯ Enter to type`, and the pane title reads `pb-two · 0 messages`.
+- Expected: after `Esc`, the composer hint reads `❯ Enter to type`. After `Tab`, the bots panel holds the keys with `pb-chat` marked. After `Down`, the mark sits on `pb-two` and the page shows it. After `Tab`, the page holds the keys: the welcome names `pb-two · 2 bots ready` with `No run yet` under it, the send line names `send to pb-two`, the composer hint reads `❯ Enter to type`, and the pane title reads `pb-two · 0 messages`.
 
 ### Turn 6 -- hi goes to pb-two and the reply lands
 
@@ -130,7 +130,7 @@ rm -rf "$W" && unset -f penv pbots pui pui_missing_tree
 
 ### Turn 7 -- the screen reopens on the bot last chatted with
 
-- Expected: the screen opens on Chat with no picker, and the composer takes the keys at start-up, so its one row reads `❯   Message pb-two` and the status bar names `Enter send` and `Esc leave`. Once the transcript read lands, the transcript draws the conversation `❯ hi` and `● stub done`, and the pane title on the chat pane's first row names `pb-two` and `2 messages`, gaining the conversation's own title as `pb-two · hi · 2 messages` when the conversation list read lands, because the list read names the title a conversation takes from its first message. No welcome block draws, because the conversation holds turns. The chosen bot is `pb-two`, the one the send recorded as the last chatted with.
+- Expected: the screen opens on Chat with no bot list, and the composer takes the keys at start-up, so its one row reads `❯   Message pb-two` and the status bar names `Enter send` and `Esc leave`. Once the transcript read lands, the transcript draws the conversation `❯ hi` and `● stub done`, and the pane title on the chat pane's first row names `pb-two` and `2 messages`, gaining the conversation's own title as `pb-two · hi · 2 messages` when the conversation list read lands, because the list read names the title a conversation takes from its first message. No welcome block draws, because the conversation holds turns. The chosen bot is `pb-two`, the one the send recorded as the last chatted with.
 - Expected: `Ctrl+D` twice leaves.
 
 ### Turn 8 -- the CLI reads the conversation the screen wrote
@@ -143,10 +143,10 @@ rm -rf "$W" && unset -f penv pbots pui pui_missing_tree
 - `No bots in this repository yet.` and `Create one with /bots:create.` on the first visit's Chat welcome, with no `type + Enter` line.
 - The first run page on `Alt+1`: `Your AI teammate`, `No bot in this repository yet.`, the three check lines with `bot none installed` drawn scheduled, the nested `/bots:create to write the first one`, and the setup line.
 - `exit=0` from both enables on turn 3.
-- The second visit names `pb-chat · 2 bots ready`, hints `Message pb-chat`, and opens no picker.
-- The pane title `choose a bot` while the picker is open, the picker's rows marked `pb-chat` then `pb-two`, and its note.
+- The second visit names `pb-chat · 2 bots ready`, hints `Message pb-chat`, and opens no bot list.
+- The bots panel marking `pb-chat` then `pb-two`, and the page following the mark.
 - The working line, then `❯ hi` and `● stub done` with the pane title `pb-two · 2 messages`.
-- The third visit names `pb-two` in the pane title and the composer hint, draws the conversation, and opens no picker.
+- The third visit names `pb-two` in the pane title and the composer hint, draws the conversation, and opens no bot list.
 - The CLI transcript read names `pb-two` and holds `hi` and `stub done`.
 
 ### Evidence
@@ -157,8 +157,8 @@ The three screen visits with their turns read off the screen, both enable lines 
 
 ### Pass / Fail
 
-- **Pass**: the welcome names the no-bot lines, the first run page draws its title, checks and setup line, the second visit chooses `pb-chat` silently, the picker moves the mark to `pb-two` and chooses it, the reply lands, and the third visit opens on `pb-two` with the conversation drawn.
-- **Fail**: the welcome greets a bot that does not exist, the page drops its title or its setup line, the picker opens uninvited on the second or third visit, the chosen bot on the third visit is not the one the send recorded, or the conversation read holds no turns.
+- **Pass**: the welcome names the no-bot lines, the first run page draws its title, checks and setup line, the second visit chooses `pb-chat` silently, the bots panel shows `pb-two`, the reply lands, and the third visit opens on `pb-two` with the conversation drawn.
+- **Fail**: the welcome greets a bot that does not exist, the page drops its title or its setup line, a bot list opens uninvited on the second or third visit, the chosen bot on the third visit is not the one the send recorded, or the conversation read holds no turns.
 - **Failed-read pass**: Activity, Inbox, Routines and Chat all show the status error, the three data panes do not stay on `Loading`, and Chat does not claim that no bots exist.
 - **Skip**: only when no interactive terminal is available to run the live screen, when `cargo` is missing, or when the release binary fails to build, naming the missing piece as the blocker.
 
@@ -168,7 +168,7 @@ The three screen visits with their turns read off the screen, both enable lines 
 2. The first visit's welcome reads `No bot chosen.` or names a bot: a bot folder or a stale status read leaked into the world. Read the no-bot form in `welcome.rs` and rebuild the world fresh.
 3. `Alt+1` keeps drawing `Loading activity…`: the first status read never landed. Leave the screen, run `pbots status --json` by hand and read its refusal.
 4. The page's title or setup line is missing: the first run body changed. Read `first_run.rs` and restore the title row and the line the page keeps at every height.
-5. The picker opens on the second visit: the start-up choice is broken. Read `chat_first_choice` in `update/chat.rs` and its `start_on_chat` branch.
+5. A bot list opens on the second visit: the start-up choice is broken. Read `chat_first_choice` in `update/chat.rs` and its `start_on_chat` branch.
 6. The third visit opens `pb-chat`: the send did not record the last bot, or the record does not read. Read the send's record call in the CLI's chat verb and the checkout scope of `pbots status --json`.
 7. The working line never becomes a reply: the stub executor is not on PATH. Read the `penv` PATH line and check the stub folder holds the `codex` stand-in.
 8. The transcript read prints no messages: the screen sent to another conversation id. Read the conversation the send names in the CLI and compare it with the read's id.
@@ -194,11 +194,9 @@ The three screen visits with their turns read off the screen, both enable lines 
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/cli/parse.rs` | Composes the status failure line from the command exit and stderr |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/first_run.rs` | The first run page's title, checks, nested command and setup line |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs` | The start-up choice and the send |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/chat.rs` | The picker |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/chat.rs` | The bots the screen can talk to |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/context.rs` | The exit hint |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs` | The key rows the turns press: `Alt+1`, `Esc`, `b`, `Down`, `Enter`, `h`, `i`, `Ctrl+D` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/picker_row.rs` | The picker's bot rows and its note |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/pane_title.rs` | The pane title that names the bot and the message count, and reads `choose a bot` while the picker is open, drawn as plain text on the pane's first row, because the open chat pane draws no rule |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs` | The key rows the turns press: `Alt+1`, `Esc`, `Enter`, `h`, `i`, `Ctrl+D`; the panel's `Tab` and `Down` are in `src/keys/shell.rs` |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs` | The hints `Enter to type` and `Message <bot>`, and no hint while a send is out |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs` | The working line drawn where the reply will sit |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` | The marks a human turn and a reply open on |

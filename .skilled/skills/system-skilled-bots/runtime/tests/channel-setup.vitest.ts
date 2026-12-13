@@ -17,6 +17,7 @@ import { parse as parseYaml } from 'yaml';
 import { EMAIL_AUTHSERV_NONE_WARNING } from '../lib/channel-email.js';
 import { LINK_CODE_TTL_MS, linksFile, pairChat, readLinks } from '../lib/channel-link.js';
 import { acquireListenLease, readChannelConfig } from '../lib/channel.js';
+import { matrixStateFolder } from '../lib/channel-matrix.js';
 import { channelScope, checkChannel, planChannel, removeChannel, setupChannel } from '../lib/channel-setup.js';
 import { buildTunnelLabel } from '../lib/label.js';
 import { readSecretsIndex, resolveSecret, setSecret } from '../lib/secrets.js';
@@ -362,7 +363,7 @@ describe('CS-04 the shipped Slack manifest and step sheets', () => {
   });
 
   it('ships a step sheet per channel whose manual steps setup prints', () => {
-    for (const channel of ['telegram', 'slack', 'signal', 'whatsapp', 'ntfy', 'discord', 'teams', 'webpush', 'sms', 'email']) {
+    for (const channel of ['telegram', 'slack', 'signal', 'whatsapp', 'ntfy', 'discord', 'teams', 'webpush', 'sms', 'email', 'matrix']) {
       const text = readFileSync(resolve(ASSETS, `${channel}.md`), 'utf8');
       expect(text, channel).toContain('## Manual steps');
       expect(text, channel).not.toContain('0.0.0.0');
@@ -706,6 +707,36 @@ describe('CS-07 the link code and the wait', () => {
     const entry = setup.value.scopes[channelScope('telegram')]?.steps.link;
     expect(entry?.by).toBe('setup');
     expect(entry?.undo).toEqual({ kind: 'link', channel: 'telegram' });
+  });
+
+  it('says when Matrix joined no direct chat because several qualified, and how to get past it', async () => {
+    const world = setupWorld('matrix');
+    world.answers.secrets = ['syt_plantedmatrixtoken0123456789', 'https://matrix.example.org'];
+    world.answers.confirm = [true, true, true, true];
+    world.replies = { '/account/whoami': { status: 200, body: { user_id: '@bot:example.org' } } };
+
+    let polls = 0;
+    world.onSleep = () => {
+      polls += 1;
+      const links = readLinks(world.stateRoot, world.options.identity);
+      const pending = links.ok ? links.value.codes.matrix : undefined;
+      if (pending === undefined) return;
+      // The listener found two direct chats near the code, so it recorded the crowd and joined neither.
+      if (polls === 1) {
+        writeStateFile(join(matrixStateFolder(world.stateRoot, world.options.identity), 'code-window.json'), { schemaVersion: 1, expiresAt: pending.expiresAt, rooms: [], crowd: ['@ada:example.org', '@mallory:example.org'] });
+      }
+      if (polls === 3) {
+        const paired = pairChat({ stateRoot: world.stateRoot, identity: world.options.identity, channel: 'matrix', chatId: '!dm:example.org', senderId: '@ada:example.org', text: pending.code, now: new Date(world.clock.now) });
+        expect(paired).toMatchObject({ ok: true, value: { kind: 'linked' } });
+      }
+    };
+
+    const outcome = await setupChannel(world.options);
+
+    expect(outcome).toEqual({ kind: 'done' });
+    const told = world.out.filter((line) => line.startsWith('bots: matrix joined no direct chat'));
+    expect(told).toEqual(['bots: matrix joined no direct chat for this code, because 2 direct chats qualify, from @ada:example.org, @mallory:example.org']);
+    expect(world.out).toContain('bots: reject the invites that are not yours from the bot account, then run this again, or store your own Matrix user id with bots secret set matrix-operator so only your direct chat is joined');
   });
 
   it('stops waiting when the code expires', async () => {

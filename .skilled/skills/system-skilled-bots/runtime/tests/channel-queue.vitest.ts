@@ -1749,6 +1749,20 @@ describe('reconcile asks the provider about an unknown send and moves it only on
     expect(listDeadLetters(world.stateRoot, world.identity, NOW).map((dead) => [dead.key, dead.state, dead.landedParts])).toEqual([['send-recon2', 'failed', []]]);
   });
 
+  it('reconcile never settles as not sent an entry whose earlier try may have landed, whatever its stored error says', async () => {
+    const world = temporaryStateRoot();
+    // The stored error claims nothing went out, so only the entry's own flag can keep the pass from failing it.
+    planted(world, 'send-recon-doubt', 'unknown', [['hello', 'unknown', []]], {
+      mayHaveLanded: true,
+      error: { kind: 'rejected', message: 'refused', unsupported: false, retryable: false, sentBeforeError: false },
+    });
+
+    const lines = await reconcileUnknown({ stateRoot: world.stateRoot, identity: world.identity, channel: 'slack', transport: lookup({ kind: 'not-sent' }).transport, now: NOW });
+
+    expect(lines).toEqual([{ key: 'send-recon-doubt', state: 'unknown', note: 'unresolved: an earlier try may have landed, so a lookup that finds nothing does not settle it' }]);
+    expect(entryIn(world, 'send-recon-doubt')).toMatchObject({ state: 'unknown', mayHaveLanded: true });
+  });
+
   it('reconcile fails a long message whose uncertain part landed while the parts after it were never sent', async () => {
     const world = temporaryStateRoot();
     planted(world, 'send-recon3', 'unknown', [['a', 'delivered', ['1.1']], ['b', 'unknown', []], ['c', 'queued', []]]);
@@ -1997,6 +2011,29 @@ describe('the dead-letter view lists every send that may not have arrived until 
 
     expect(report).toEqual({ dismissed: ['send-dead-old'], busy: [] });
     expect(listDeadLetters(world.stateRoot, world.identity, NOW).map((dead) => dead.key)).toEqual(['send-dead-new']);
+  });
+
+  it('the dead-letter view carries the entry flag that an earlier try may have landed, read from the entry and never from its error', () => {
+    const world = temporaryStateRoot();
+    settled(world, 'send-dead-doubt', 'unknown', { mayHaveLanded: true, error: { kind: 'rejected', message: 'refused', unsupported: false, retryable: false, sentBeforeError: false } });
+    settled(world, 'send-dead-plain', 'failed', { error: { kind: 'transport-error', message: 'socket hang up', unsupported: false, retryable: false, sentBeforeError: true } });
+
+    expect(listDeadLetters(world.stateRoot, world.identity, NOW).map((dead) => [dead.key, dead.mayHaveLanded])).toEqual([
+      ['send-dead-doubt', true],
+      ['send-dead-plain', false],
+    ]);
+  });
+
+  it('refuses to resend an entry that may have landed until the resend is confirmed with that shown', () => {
+    const world = temporaryStateRoot();
+    settled(world, 'send-dead-landed', 'unknown', { mayHaveLanded: true, error: { kind: 'rejected', message: 'refused', unsupported: false, retryable: false, sentBeforeError: false } });
+
+    const unconfirmed = resendDeadLetter({ stateRoot: world.stateRoot, identity: world.identity, key: 'send-dead-landed', now: NOW });
+    expect(unconfirmed.ok ? null : unconfirmed.reason).toBe('queue-may-have-landed');
+    expect(listQueueEntries(world.stateRoot, world.identity).map((entry) => entry.idempotencyKey)).toEqual(['send-dead-landed']);
+
+    const confirmed = resendDeadLetter({ stateRoot: world.stateRoot, identity: world.identity, key: 'send-dead-landed', now: NOW, confirmedMayHaveLanded: true });
+    expect(confirmed.ok && confirmed.value.entry.idempotencyKey).toBe(resendKey('send-dead-landed'));
   });
 
   it('refuses to resend a prompt whose item is no longer open', () => {

@@ -26,7 +26,7 @@ import type { PartForm } from './channel-format.js';
  * list a new channel is added to: the type, the network list and every list
  * the delivery, conversation and CLI code reads are derived from it.
  */
-export const CHANNEL_NAMES = ['terminal', 'telegram', 'slack', 'signal', 'whatsapp', 'ntfy', 'discord', 'teams', 'webpush', 'imessage', 'sms', 'email'] as const;
+export const CHANNEL_NAMES = ['terminal', 'telegram', 'slack', 'signal', 'whatsapp', 'ntfy', 'discord', 'teams', 'webpush', 'imessage', 'sms', 'email', 'matrix'] as const;
 
 /** The chat transports an adapter can serve. */
 export type ChannelName = (typeof CHANNEL_NAMES)[number];
@@ -118,6 +118,13 @@ export interface ChannelSendError {
    * the drain and never stored.
    */
   formRefused?: boolean;
+  /**
+   * Set with sentBeforeError by a transport whose provider dedupes a repeated
+   * send by a key the transport derives from the queue entry, so a send that
+   * may have landed can be tried again and still lands once. Absent on every
+   * other error.
+   */
+  idempotentRetry?: boolean;
 }
 
 /** A send either produced a receipt or a named error. */
@@ -425,6 +432,17 @@ export const CAPABILITY_MATRIX: Readonly<Record<ChannelName, ChannelCapabilities
     react: false,
     file: false,
   }),
+  // Matrix has no buttons in the core spec, so a prompt is answered by a numbered reply, and every room reads as a direct chat because the provider marks none as a group.
+  matrix: Object.freeze({
+    sendText: true,
+    receiveText: true,
+    buttons: false,
+    numberedReply: true,
+    groupKnown: false,
+    edit: true,
+    react: false,
+    file: false,
+  }),
 });
 
 const HOUR_MS = 3_600_000;
@@ -468,6 +486,9 @@ export const CHANNEL_DESCRIPTORS: Readonly<Record<ChannelName, ChannelDescriptor
   // so its seen records are kept a week like any undocumented window. A From header proves nothing on its own: the mail tier.
   // Each mail stands alone, so an address is never split at a thread mark, which a mailbox local part may legally hold.
   email: Object.freeze({ name: 'email', chunkLimit: 64_000, chunkUnit: 'code-points', ackPolicy: 'none', redeliveryWindowMs: UNDOCUMENTED_REDELIVERY_MS, minIntervalMs: 0, groupMinIntervalMs: 0, tier: 'c', threadModel: 'none' }),
+  // A homeserver caps one event at 65,536 bytes of JSON and an edit carries its text twice, so a part is held to a quarter of that.
+  // Each homeserver sets its own rate limit and answers 429 with the wait, so Matrix declares no interval of its own.
+  matrix: Object.freeze({ name: 'matrix', chunkLimit: 16_384, chunkUnit: 'utf8-bytes', ackPolicy: 'after-seen-record', redeliveryWindowMs: UNDOCUMENTED_REDELIVERY_MS, minIntervalMs: 0, groupMinIntervalMs: 0, tier: 'a', threadModel: 'none' }),
 });
 
 /**
