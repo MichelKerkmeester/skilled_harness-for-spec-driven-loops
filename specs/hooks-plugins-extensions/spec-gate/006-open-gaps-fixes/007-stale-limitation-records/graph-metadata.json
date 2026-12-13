@@ -1,0 +1,216 @@
+{
+  "schema_version": 1,
+  "packet_id": "hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/007-stale-limitation-records",
+  "spec_folder": "hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/007-stale-limitation-records",
+  "parent_id": "hooks-plugins-extensions/spec-gate/006-open-gaps-fixes",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "stale limitation records",
+      "phase 7 stale limitation records",
+      "registration count limitation stale",
+      "002 known limitations correction",
+      "stale limitation records plan",
+      "stale limitation records tasks",
+      "stale limitation records acceptance criteria",
+      "stale limitation records implementation summary"
+    ],
+    "key_topics": [
+      "stale",
+      "limitation",
+      "records",
+      "phase",
+      "registration",
+      "count",
+      "known",
+      "limitations",
+      "correction",
+      "plan",
+      "tasks",
+      "acceptance"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md",
+      "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/implementation-summary.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Known Limitations",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Progress",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Clean Architecture",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Data Flow",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Current Role",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verification Checklist",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verification Protocol",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Impact",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Acceptance Criteria",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Packet 002 limitation 12 says `hook-registration-sync.vitest.ts` pins 119 bindings and the advisor settings parity test expects 9 SessionStart entries, and that both fail",
+    "created_at": "2026-12-13T14:01:15Z",
+    "last_save_at": "2026-12-13T15:27:07.637Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:810cb48f221626ada0af78904b2c5b408f8fe81ec11159975b61d8f9006a5a98",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "c48fa3c61200fb20041d0068fce97bad7dc41c7c4cd331a138fb7da18f7e6aeb",
+      "plan.md": "3903333e9bbeb82f89aad1c76451c962cc5a88025701f1c9138adae5dc86f3f6",
+      "tasks.md": "c5083276a9ac9c8ab647371df0a53f2ac0738e600e32b662c73739301bec11e4",
+      "implementation-summary.md": "0f3249e5ccee19ea9abab5fe5a39184733d0ec29b434c390f0cfea80ff0dbf83"
+    },
+    "last_active_at": null
+  }
+}

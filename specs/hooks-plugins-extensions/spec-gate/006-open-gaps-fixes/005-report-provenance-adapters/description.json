@@ -1,0 +1,19 @@
+{
+  "specFolder": "hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/005-report-provenance-adapters",
+  "description": "Phase 5: report-provenance-adapters",
+  "keywords": [
+    "phase",
+    "report-provenance-adapters"
+  ],
+  "lastUpdated": "2026-12-13T14:01:05.152Z",
+  "specId": "005",
+  "folderSlug": "report-provenance-adapters",
+  "parentChain": [
+    "hooks-plugins-extensions",
+    "spec-gate",
+    "006-open-gaps-fixes"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

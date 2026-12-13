@@ -115,7 +115,7 @@
     ],
     "causal_summary": "The spec gate can bind a session to a packet the operator never chose: a first prompt that only quotes one packet path, or a menu answer to a question that was not about placement",
     "created_at": "2026-12-13T14:00:15Z",
-    "last_save_at": "2026-12-13T14:41:12.070Z",
+    "last_save_at": "2026-12-13T15:22:53.523Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -126,7 +126,7 @@
     "source_doc_hashes": {
       "spec.md": "836dfbb6003bfd7583a8584939b2d8082277572749f21abeeb4d196640776d4b"
     },
-    "last_active_child_id": "hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/002-session-root-resolver",
-    "last_active_at": "2026-12-13T14:41:12.070Z"
+    "last_active_child_id": "hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/004-detection-attempt-flag",
+    "last_active_at": "2026-12-13T15:22:53.523Z"
   }
 }
