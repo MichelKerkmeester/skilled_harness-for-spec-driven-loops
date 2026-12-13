@@ -62,7 +62,15 @@ pub fn draw_palette(frame: &mut Frame, body: Rect, state: &State, look: &Look) {
         format!("/{}", crate::text::printable(&palette.filter)),
         raised.role(|roles| roles.row),
     ));
-    lines.push(Line::default());
+    // A command that refused says why on the row under the line it read, so the menu keeps its
+    // height and the line stays there to mend.
+    lines.push(match palette.refusal.as_deref() {
+        Some(refusal) => Line::styled(
+            crate::text::printable(refusal),
+            raised.role(|roles| roles.flag_failed),
+        ),
+        None => Line::default(),
+    });
     // A filter that matches nothing says so, so an empty panel never reads as a slow one.
     if entries.is_empty() && !palette.filter.is_empty() {
         lines.push(Line::styled(
@@ -275,31 +283,31 @@ mod tests {
     /// draws a box, because the panel's only frame is the rule.
     #[test]
     fn menu_docks_under_one_rule_with_no_box() {
-        // The list's keys are entries too, so the filter keeps the one command this layout reads.
-        let state = state_with("filter", 80, 19);
+        // The keys are entries too, so the filter keeps the health command and its key.
+        let state = state_with("health", 80, 19);
         let rows = drawn(&state, 80, 19);
-        assert_eq!(rows[13].trim_end(), format!(" {}", "\u{2500}".repeat(78)));
-        for row in &rows[14..] {
+        assert_eq!(rows[12].trim_end(), format!(" {}", "\u{2500}".repeat(78)));
+        for row in &rows[13..] {
             for corner in ['\u{250c}', '\u{2510}', '\u{2502}', '\u{2514}', '\u{2518}'] {
                 assert!(!row.contains(corner), "{row:?}");
             }
         }
-        assert!(rows[14].starts_with(" Commands"), "{:?}", rows[14]);
-        assert!(rows[14].trim_end().ends_with("1 of 1"), "{:?}", rows[14]);
+        assert!(rows[13].starts_with(" Commands"), "{:?}", rows[13]);
+        assert!(rows[13].trim_end().ends_with("1 of 2"), "{:?}", rows[13]);
     }
 
     /// The filter line and the one entry stand at the panel's first column, with the mark in front
     /// of the entry Enter runs and the command it would send muted beside the verb.
     #[test]
     fn menu_names_its_filter_its_selection_and_the_command_it_runs() {
-        // Two letters keep the one command, since r refresh holds an f inside a word.
-        let state = state_with("fi", 80, 19);
+        // The command comes before the key that names the same word.
+        let state = state_with("hea", 80, 19);
         let rows = drawn(&state, 80, 19);
-        assert!(rows[14].trim_end().ends_with("1 of 1"), "{:?}", rows[14]);
-        assert_eq!(rows[16].trim_end(), " /fi");
+        assert!(rows[13].trim_end().ends_with("1 of 2"), "{:?}", rows[13]);
+        assert_eq!(rows[15].trim_end(), " /hea");
         assert_eq!(
-            rows[18].trim_end(),
-            "   filter   rows whose bot id contains <text>"
+            rows[17].trim_end(),
+            "   health       what each bot needs from you"
         );
     }
 

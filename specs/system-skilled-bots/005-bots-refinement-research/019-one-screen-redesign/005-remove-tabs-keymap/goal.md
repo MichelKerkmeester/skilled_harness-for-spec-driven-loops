@@ -8,7 +8,7 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/005-remove-tabs-keymap"
-    last_updated_at: "2026-12-12T18:00:00Z"
+    last_updated_at: "2026-12-13T04:20:00Z"
     last_updated_by: "claude-opus-5-5"
     recent_action: "Authored the durable directive"
     next_safe_action: "Execute against the completion criteria"
@@ -18,7 +18,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-019-005"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 90
     open_questions: []
     answered_questions: []
 ---
@@ -54,9 +54,9 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `rg -c 'Tab::' $C/src $C/tests` prints nothing.
-- [ ] `cargo test --locked --test render_keys` prints 0 failed with no Alt+digit row.
-- [ ] `cargo test --locked --no-fail-fast` reports 0 failed and clippy exits 0.
+- [x] `rg -c 'Tab::' $C/src $C/tests` prints nothing.
+- [x] `cargo test --locked --test render_keys` prints 0 failed with no Alt+digit row.
+- [x] `cargo test --locked --no-fail-fast` reports 0 failed and clippy exits 0.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -73,10 +73,23 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Phase planned | Done | Spec docs written 2026-12-12; nothing built yet |
+| Baseline | Done | At `303919a79f0`: cargo 1309 passed, 0 failed, 1 ignored; 631 `Tab::` uses |
+| Tabs removed, keymap on panel and page | Done | `rg -c 'Tab::' src tests` prints nothing; cargo 1154 passed, 0 failed, 2 ignored; fmt and clippy exit 0 |
+| Answer tests on the card | Done | answer_flow 55 passed, 0 ignored; both card gaps fixed |
+| Palette homes | Done | `settings`, the three panel filters and `ask @a @b <text>` built beside `conversations` and `health`; AC-004 Met |
+| Page keys, dead list code, `--nerd-font` icon | Done | `e edit · p pause` on the schedule line; list-only components and geometry removed; branch icon on the header |
+| Pictures | Done | 27, 115, 118 to 122 retaken and 123 to 125 added, headless, each read by eye |
+| Final gates | Done | cargo 1131 passed, 0 failed, 0 ignored; fmt and clippy exit 0; typecheck exit 0; 29 merged vitest files 1054 passed |
+| UI review fixes | Done | Both P1s, card reply clicks and the P2s closed; cargo 1140 passed, 0 failed, 0 ignored |
+| Pictures after the review | Done | 27, 115, 118 to 125 retaken and 126 added from `b37f3dd5421`, headless, each read by eye |
+| UI re-check fixes | Done | F13 to F18 closed; cargo 1141 passed, 0 failed, 0 ignored |
+| Second UI re-check fixes | Done | F19 to F21 closed; cargo 1143 passed, 0 failed, 0 ignored |
+| Pictures after the second re-check | Done | All 11 retaken from `a034dbc58a9`, headless; 121 replaced, reading `expires in 40m` |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None yet | The phase has not started |
+| Menu ranking | The first take of shot 115 showed the panel filters ranked above the waiting questions for `answer`; the questions now follow the health command |
+| Second merge | The integration branch met this phase in `state/health.rs` (one doc comment, both kept) and brought a header test that still named the retired tab |
 <!-- /ANCHOR:log -->

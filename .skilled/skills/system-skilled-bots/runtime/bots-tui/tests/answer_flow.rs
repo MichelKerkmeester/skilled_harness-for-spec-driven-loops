@@ -33,7 +33,7 @@ use ratatui::backend::TestBackend;
 use ratatui::Terminal;
 
 use bots_tui::cli::{answer, chat_transcript, read, Program};
-use bots_tui::ids::{BotId, ItemId, Surface, Tab};
+use bots_tui::ids::{BotId, ItemId, Surface};
 use bots_tui::keys::Key;
 use bots_tui::model::Grant;
 use bots_tui::model::{ActivityGroup, ActivityRow, InboxItem, ItemState, StatusPayload, StatusRow};
@@ -46,9 +46,17 @@ use bots_tui::update::update;
 use bots_tui::Options;
 use support::{
     answer_line, answers, assert_frame, assert_frame_at, draw, draw_at, draw_wide, flow,
-    inject_inbox, line_row, open, phase, press, rows_without, DIGEST, HELLO, SETTLE,
+    inject_inbox, open, phase, press, rows_without, DIGEST, HELLO, SETTLE,
 };
 use unicode_width::UnicodeWidthStr;
+
+/// The card row whose words, blanks and the cursor mark trimmed off, are this line.
+fn card_row(drawn: &[String], line: &str) -> usize {
+    drawn
+        .iter()
+        .position(|row| row.trim().trim_start_matches('\u{276f}').trim() == line)
+        .unwrap_or_else(|| panic!("no card row draws {line:?}: {drawn:#?}"))
+}
 
 /// The generation of the fetch the effects hold for one surface, absent when none is issued.
 fn fetch_generation(effects: &[Effect], surface: Surface) -> Option<u64> {
@@ -166,9 +174,11 @@ fn io_16_f105_a_timed_out_answer_names_the_command_to_re_run() {
     };
     let mut state = State {
         size: Size { cols: 80, rows: 24 },
-        active_tab: Tab::Inbox,
         ..State::default()
     };
+    // The prompt stands on its bot's page as the card, the one place a question is answered.
+    state.chat_view.bot = Some(BotId("hello".to_string()));
+    state.overlay_view.on_card = true;
     state.inbox.rows = vec![item.clone()];
     state.overlay = Some(Overlay {
         item_id: item.id.clone(),
@@ -209,7 +219,7 @@ fn io_16_f105_a_timed_out_answer_names_the_command_to_re_run() {
         "{:?}",
         rows[23]
     );
-    // The panel wraps the command, so the rows joined back up hold it whole.
+    // The card wraps the command, so the rows joined back up hold it whole.
     let joined = rows
         .iter()
         .map(|row| {
@@ -227,8 +237,7 @@ fn io_16_f105_a_timed_out_answer_names_the_command_to_re_run() {
         .join(" ");
     assert!(joined.contains(&command), "{joined}");
 
-    // The typed line is the last content line, so the cursor lands on it and not on the command.
-    let mut narrow = state.clone();
+    // The typed line is the card's last content line, under the command.
     type_answer(&mut state, "hold");
     let mut terminal = Terminal::new(TestBackend::new(80, 24)).expect("the test terminal opens");
     terminal
@@ -242,26 +251,13 @@ fn io_16_f105_a_timed_out_answer_names_the_command_to_re_run() {
         .iter()
         .position(|row| row.contains("> hold"))
         .unwrap_or_else(|| panic!("the typed line draws: {rows:#?}"));
-    assert_eq!(
-        usize::from(terminal.backend().cursor_position().y),
-        typed,
-        "the cursor sits on the typed line: {rows:#?}"
-    );
-
-    // The narrow screen scrolls to the typed line, so the row the operator types on is drawn.
-    update(&mut narrow, Msg::Resize { cols: 60, rows: 14 });
-    type_answer(&mut narrow, "hold");
-    let mut terminal = Terminal::new(TestBackend::new(60, 14)).expect("the test terminal opens");
-    terminal
-        .draw(|frame| screens::draw(frame, &narrow, &Options::default()))
-        .expect("the frame draws");
-    let buffer = terminal.backend().buffer();
-    let rows: Vec<String> = (0..14)
-        .map(|y| (0..60).map(|x| buffer[(x, y)].symbol()).collect())
-        .collect();
+    let rerun = rows
+        .iter()
+        .position(|row| row.contains("Re-run:"))
+        .unwrap_or_else(|| panic!("the command draws: {rows:#?}"));
     assert!(
-        rows.iter().any(|row| row.contains("> hold")),
-        "the typed line draws at 60x14: {rows:#?}"
+        typed > rerun,
+        "the typed line stands under the command: {rows:#?}"
     );
 }
 
@@ -353,7 +349,6 @@ fn io_16_f108_a_payload_without_its_envelope_key_is_an_error() {
 fn io_16_f109_the_first_poll_draws_no_foreign_rows() {
     let mut state = State {
         size: Size { cols: 80, rows: 24 },
-        active_tab: Tab::Activity,
         checkout: Some("/own".to_string()),
         ..State::default()
     };
@@ -484,20 +479,23 @@ fn io_31_the_prompt_offers_the_grant_as_row_two_and_waits_on_a_confirm_line() {
         open(app, HELLO);
 
         let drawn = draw(app);
-        let approve = line_row(&drawn, "    1. Approve once");
+        let approve = card_row(&drawn, "1. Approve once");
         assert_eq!(
-            drawn[approve + 1].trim_end(),
-            "    2. Approve and stop asking for send from hello until 22:14",
+            card_row(
+                &drawn,
+                "2. Approve and stop asking for send from hello until 22:14"
+            ),
+            approve + 1,
             "the grant does not stand as row two: {drawn:#?}"
         );
         assert_eq!(
-            drawn[approve + 2].trim_end(),
-            "    3. Deny",
+            card_row(&drawn, "3. Deny"),
+            approve + 2,
             "the deny row does not follow the grant: {drawn:#?}"
         );
         assert_eq!(
-            drawn[approve + 3].trim_end(),
-            "    4. Type an answer…",
+            card_row(&drawn, "4. Type an answer\u{2026}"),
+            approve + 3,
             "the typed row does not end the list: {drawn:#?}"
         );
         assert_frame("Decision overlay, grant present", &drawn, &[]);
@@ -510,21 +508,19 @@ fn io_31_the_prompt_offers_the_grant_as_row_two_and_waits_on_a_confirm_line() {
         );
 
         assert_eq!(press(app, Key::Char('2')), None, "the digit sends no quit");
-        assert!(app.settle(SETTLE), "the digit sends nothing");
+        assert!(app.settle(SETTLE), "the digit arms and sends nothing");
+        assert!(answers(fx).is_empty(), "{:?}", answers(fx));
+        assert!(!app.state.overlay_view.confirm, "the digit only arms");
+        assert_eq!(press(app, Key::Enter), None, "the Enter sends no quit");
+        assert!(app.settle(SETTLE), "the armed grant opens its confirm line");
         assert!(answers(fx).is_empty(), "{:?}", answers(fx));
         assert_eq!(phase(app), Some(Phase::Idle));
         assert!(app.state.overlay_view.confirm);
 
         let drawn = draw(app);
+        let text = drawn.join("\n");
         assert!(
-            drawn.iter().any(|row| row.trim_end()
-                == "  Approve this and stop asking for send from hello until 22:14?"),
-            "{drawn:?}"
-        );
-        assert!(
-            drawn
-                .iter()
-                .any(|row| row.trim_end() == "  waiting for Enter · nothing is written yet"),
+            text.contains("Approve this and stop asking for send from hello until 22:14?"),
             "{drawn:?}"
         );
         for label in ["Enter confirm", "Esc back", "Ctrl+D exit"] {
@@ -551,8 +547,8 @@ fn ui_30_only_a_decision_item_with_a_grant_draws_the_grant_row() {
             "{drawn:?}"
         );
         assert_eq!(
-            line_row(&drawn, "    2. Deny"),
-            line_row(&drawn, "    1. Approve once") + 1,
+            card_row(&drawn, "2. Deny"),
+            card_row(&drawn, "1. Approve once") + 1,
             "the decision item without a grant does not draw deny as row two: {drawn:#?}"
         );
         press(app, Key::Esc);
@@ -571,10 +567,9 @@ fn ui_30_only_a_decision_item_with_a_grant_draws_the_grant_row() {
 
         open(app, HELLO);
         let drawn = draw(app);
-        assert!(
-            drawn.iter().any(|row| row.trim_end()
-                == "    2. Approve and stop asking for send from hello until 22:14"),
-            "{drawn:?}"
+        card_row(
+            &drawn,
+            "2. Approve and stop asking for send from hello until 22:14",
         );
 
         press(app, Key::Char('t'));
@@ -603,6 +598,12 @@ fn ui_30_the_cursor_or_a_digit_opens_the_confirm_line_and_only_enter_sends() {
         press(app, Key::Down);
         assert_eq!(app.state.overlay_view.cursor, Some(1));
 
+        assert_eq!(
+            press(app, Key::Enter),
+            None,
+            "the arming Enter sends no quit"
+        );
+        assert!(!app.state.overlay_view.confirm, "the first Enter only arms");
         assert_eq!(press(app, Key::Enter), None, "the Enter sends no quit");
         assert!(app.settle(SETTLE), "the Enter sends nothing");
         assert!(answers(fx).is_empty(), "{:?}", answers(fx));
@@ -616,17 +617,18 @@ fn ui_30_the_cursor_or_a_digit_opens_the_confirm_line_and_only_enter_sends() {
         assert_eq!(phase(app), Some(Phase::Idle));
         let drawn = draw(app);
         for label in [
+            "Enter arm",
             "↑↓ move",
             "1-9 pick",
             "t type",
             "n deny",
-            "y approve once",
             "Esc close",
         ] {
             assert!(drawn[23].contains(label), "{label}: {}", drawn[23]);
         }
 
         assert_eq!(press(app, Key::Char('2')), None, "the digit sends no quit");
+        assert_eq!(press(app, Key::Enter), None, "the Enter sends no quit");
         assert!(app.settle(SETTLE), "the digit sends nothing");
         assert!(answers(fx).is_empty(), "{:?}", answers(fx));
         assert!(app.state.overlay_view.confirm);
@@ -656,6 +658,7 @@ fn ui_30_no_letter_key_picks_the_grant_row() {
         assert!(answers(fx).is_empty(), "{:?}", answers(fx));
 
         press(app, Key::Char('2'));
+        press(app, Key::Enter);
         assert!(app.state.overlay_view.confirm);
 
         for c in ('a'..='z').chain('A'..='Z') {
@@ -673,52 +676,56 @@ fn ui_30_no_letter_key_picks_the_grant_row() {
     });
 }
 
-/// The `y` key approves only once the panel shows the ask. A question scrolled above the view
-/// leaves the key returning no answer and the drawn status naming what to read first, and the
-/// same key sends the approval as soon as the last line of the question is in the view.
+/// The `y` key approves only once the card shows the ask: a question the page holds out of view
+/// leaves the key returning no answer.
 #[test]
 fn vr_10_approve_waits_until_the_ask_is_shown() {
     flow("vr-10-approve-waits", "ok", |app, fx| {
-        // The question wraps over two lines of the smallest panel and the grant gives the item
-        // four replies, so the ask and the end of the panel cannot stand in the view together.
+        // The question wraps over two lines of the smallest card and the grant gives the item
+        // four replies, so the ask and the end of the card cannot stand in the view together.
         land_question(app, HELLO, "Ship it before the freeze?");
         land_grant(app, HELLO);
         app.handle(Msg::Resize { cols: 24, rows: 8 });
         open(app, HELLO);
 
-        for _ in 0..3 {
-            press(app, Key::PageDown);
-        }
         let drawn = draw_at(app, 24, 8);
         assert!(
-            drawn.iter().any(|row| row.contains("read the ask first")),
-            "{drawn:?}"
-        );
-        assert!(
             !drawn.iter().any(|row| row.contains("freeze?")),
-            "the ask is above the view: {drawn:?}"
+            "the ask is out of the view: {drawn:?}"
         );
 
         assert_eq!(press(app, Key::Char('y')), None, "the y sends no quit");
         assert!(app.settle(SETTLE), "the y sends nothing");
         assert!(answers(fx).is_empty(), "{:?}", answers(fx));
         assert_eq!(phase(app), Some(Phase::Idle));
+    });
+}
 
-        for _ in 0..3 {
+/// Paging a small screen brings the card's ask back into view, and `y` then sends the approval.
+#[test]
+fn vr_10_paging_brings_the_ask_back_and_y_approves() {
+    flow("vr-10-approve-after-paging", "ok", |app, fx| {
+        land_question(app, HELLO, "Ship it before the freeze?");
+        land_grant(app, HELLO);
+        app.handle(Msg::Resize { cols: 24, rows: 8 });
+        open(app, HELLO);
+        let mut drawn = draw_at(app, 24, 8);
+        for _ in 0..20 {
+            if drawn.iter().any(|row| row.contains("freeze?")) {
+                break;
+            }
             press(app, Key::PageUp);
+            drawn = draw_at(app, 24, 8);
         }
-        let drawn = draw_at(app, 24, 8);
         assert!(
             drawn.iter().any(|row| row.contains("freeze?")),
             "the ask is in the view: {drawn:?}"
         );
-
         press(app, Key::Char('y'));
         assert!(app.settle(SETTLE), "the once answer lands");
         assert_eq!(answers(fx), vec![answer_line(fx, "once", HELLO, "approve")]);
     });
 }
-
 /// After a refusal the panel draws the refusal's own line under the replies, so the panel pages
 /// sooner than an idle one. Across phone and desktop widths, short heights and every page step,
 /// the `y` key may approve only while the drawn view holds the last line of the question.

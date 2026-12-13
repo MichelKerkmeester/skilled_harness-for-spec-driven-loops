@@ -48,6 +48,8 @@
 #   chat-steps        chat --message writes three more step lines, a beat apart, then answers
 #   chat-stoppable    chat --message waits; on SIGTERM it records a stopped reply and exits 1
 #   chat-unstoppable  chat --message ignores SIGTERM and sleeps half a minute
+#   fresh-expiry      inbox prints its payload with every expiry moved to 2099, so a real clock
+#                     still finds the items open
 #
 # Any other scenario name answers normally.
 
@@ -132,7 +134,11 @@ ok_answer() {
       cat "$PAYLOADS/activity.json"
       ;;
     inbox)
-      cat "$PAYLOADS/inbox.json"
+      if [ "$SCENARIO" = "fresh-expiry" ]; then
+        sed 's/"expiresAt": "2026-/"expiresAt": "2099-/' "$PAYLOADS/inbox.json"
+      else
+        cat "$PAYLOADS/inbox.json"
+      fi
       ;;
     routines)
       cat "$PAYLOADS/routines.json"
@@ -238,7 +244,7 @@ if [ "$VERB" = "inbox" ] && [ -n "$WITH" ]; then
   fi
   PART_SCENARIO="ok"
   case "$SCENARIO" in
-    fail-*|empty|warn)
+    fail-*|empty|warn|fresh-expiry)
       PART_SCENARIO="$SCENARIO"
       ;;
   esac

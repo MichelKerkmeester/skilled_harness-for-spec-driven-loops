@@ -308,6 +308,7 @@ pub fn map_key(event: KeyEvent) -> Option<Key> {
         KeyCode::Enter if event.modifiers.contains(KeyModifiers::SHIFT) => Key::ShiftEnter,
         KeyCode::Enter if event.modifiers.contains(KeyModifiers::ALT) => Key::AltEnter,
         KeyCode::Enter => Key::Enter,
+        KeyCode::Tab | KeyCode::BackTab => Key::Tab,
         KeyCode::Esc => Key::Esc,
         KeyCode::Backspace => Key::Backspace,
         KeyCode::Up => Key::Up,

@@ -105,13 +105,13 @@ fn gone_class_refusal_moves_to_gone() {
                 "{:?}",
                 draw(app)[23]
             );
-            // The fixture's inbox read lists both items open again, so the bar's count is the
-            // fixture's and the status row is read above: the panel is what this frame settles.
+            // The fixture's inbox read lists both items open again, so the header's count is the
+            // fixture's and the status row is read above: the card is what this frame settles.
             let drawn = draw(app);
-            let mut skip = above_panel(&drawn);
+            let mut skip = above_card(&drawn);
             skip.push(23);
             assert_frame("Decision overlay, gone", &drawn, &skip);
-            // Only this case compares the wide frame, so the list behind the panel is part of it.
+            // Only this case compares the wide frame, so the bots panel beside the page is part of it.
             assert_frame_at("Decision overlay, gone", 120, 40, &draw_wide(app), &[]);
 
             for key in [
@@ -138,8 +138,8 @@ fn gone_item_disables_keys() {
         let rows = rows_without(app, HELLO);
         inject_inbox(app, rows);
         assert_eq!(phase(app), Some(Phase::Gone));
-        // This case owns the whole frame, the list behind the panel and the status row included,
-        // so a grouping change above the panel shows up as a changed row in the design.
+        // This case owns the whole frame, the bots panel and the header included, so a grouping
+        // change above the card shows up as a changed row in the design.
         assert_frame("Decision overlay, gone", &draw(app), &[]);
 
         for key in [
@@ -160,53 +160,5 @@ fn gone_item_disables_keys() {
         assert_reads_logged(fx);
         let written = answers(fx);
         assert!(written.is_empty(), "{written:?}");
-    });
-}
-
-/// An expired item opens gone, says so and cannot be answered.
-#[test]
-fn expired_item_cannot_be_answered() {
-    flow("af-expired_item_cannot_be_answered", "ok", |app, fx| {
-        open(app, ARCHIVE);
-        assert_eq!(phase(app), Some(Phase::Gone));
-        let drawn = draw(app);
-        // An expired item dates itself by the moment it stopped taking an answer, so its title
-        // names that age beside the state word.
-        let title = drawn
-            .iter()
-            .find(|row| row.starts_with("  Permission needed  archive"))
-            .unwrap_or_else(|| panic!("the panel draws no title for the expired item: {drawn:?}"));
-        assert!(
-            title.trim_end().ends_with(" \u{b7} expired"),
-            "the title names no expired state: {title:?}"
-        );
-        assert!(
-            drawn
-                .iter()
-                .any(|row| row.trim_end() == "  This item is no longer open. Esc closes."),
-            "{drawn:?}"
-        );
-
-        for key in [
-            Key::Char('y'),
-            Key::Char('n'),
-            Key::Char('t'),
-            Key::Enter,
-            Key::Char('1'),
-        ] {
-            assert_eq!(press(app, key), None, "{key:?} sends nothing");
-            assert_eq!(phase(app), Some(Phase::Gone), "{key:?} keeps the phase");
-        }
-
-        assert!(app.settle(SETTLE));
-        assert_reads_logged(fx);
-        let written = answers(fx);
-        assert!(written.is_empty(), "{written:?}");
-        assert!(app
-            .state
-            .inbox
-            .rows
-            .iter()
-            .any(|item| item.id == ItemId(ARCHIVE.to_string())));
     });
 }

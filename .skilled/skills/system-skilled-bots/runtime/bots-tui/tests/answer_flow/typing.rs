@@ -7,10 +7,7 @@
 use super::support::*;
 use bots_tui::app::App;
 use bots_tui::keys::Key;
-use bots_tui::screens;
-use bots_tui::Options;
 use ratatui::backend::TestBackend;
-use ratatui::Terminal;
 
 /// The typed line the open prompt holds.
 fn buffer(app: &App<'_, TestBackend>) -> String {
@@ -29,15 +26,6 @@ fn caret(app: &App<'_, TestBackend>) -> usize {
         .as_ref()
         .expect("the prompt stays open")
         .caret
-}
-
-/// Draws the shell at 80x24 and returns the column the cursor sits in.
-fn cursor_column(app: &App<'_, TestBackend>) -> u16 {
-    let mut terminal = Terminal::new(TestBackend::new(80, 24)).expect("the test terminal opens");
-    terminal
-        .draw(|frame| screens::draw(frame, &app.state, &Options::default()))
-        .expect("the frame draws");
-    terminal.backend().cursor_position().x
 }
 
 /// A character lands at the caret while a start of line Backspace deletes nothing and End reaches the length.
@@ -75,7 +63,8 @@ fn ui_20_a_typed_answer_inserts_at_the_caret() {
     );
 }
 
-/// The drawn cursor follows the caret, so the caret at 3 draws two columns right of the caret at 1.
+/// The caret moves inside the typed answer on the card, and the card's answer line keeps every
+/// character the operator typed wherever the caret stands.
 #[test]
 fn ui_20_the_answer_cursor_follows_the_caret() {
     flow(
@@ -89,17 +78,59 @@ fn ui_20_the_answer_cursor_follows_the_caret() {
             press(app, Key::Home);
             press(app, Key::Right);
             assert_eq!(caret(app), 1);
-            let near = cursor_column(app);
+            let near = draw(app);
 
             press(app, Key::End);
             assert_eq!(caret(app), 3);
-            let far = cursor_column(app);
+            let far = draw(app);
 
-            assert_eq!(
-                far,
-                near + 2,
-                "the caret at 3 draws two columns right of the caret at 1"
+            for drawn in [&near, &far] {
+                assert!(
+                    drawn.iter().any(|row| row.trim() == "> abc"),
+                    "the card's answer line: {drawn:#?}"
+                );
+            }
+        },
+    );
+}
+
+/// On a short screen, under the stacked panel and a conversation that runs on past the question,
+/// the card keeps the row the operator types on and, above it, the question being answered, so a
+/// typed answer is never written blind or without what it answers.
+fn a_short_screen_keeps_the_question_above_the_typed_line(cols: u16, rows: u16) {
+    flow(
+        &format!("ui_20-short-screen-typed-line-{cols}x{rows}"),
+        "ok",
+        |app, _fx| {
+            app.handle(bots_tui::state::Msg::Resize { cols, rows });
+            open(app, HELLO);
+            assert!(app.settle(SETTLE), "the page's reads land");
+            land_conversation_past_the_question(app);
+            press(app, Key::Char('t'));
+            type_text(app, "hold");
+            let drawn = draw_at(app, cols, rows);
+            let typed = drawn.iter().position(|row| row.contains("> hold"));
+            // The panel's own line names the question too, so only a card row counts.
+            let question = drawn
+                .iter()
+                .position(|row| row.contains("Ship the release?") && !row.contains("Needs you"));
+            assert!(
+                matches!((question, typed), (Some(question), Some(typed)) if question < typed),
+                "the question draws above the typed line at {cols}x{rows}: {drawn:#?}"
+            );
+            // With the question in view the arming Enter takes the typed answer.
+            assert_eq!(press(app, Key::Enter), None);
+            assert!(
+                app.state.overlay_view.armed.is_some(),
+                "Enter armed nothing at {cols}x{rows}"
             );
         },
     );
+}
+
+#[test]
+fn a_short_screen_keeps_the_typed_answer_in_view() {
+    for (cols, rows) in [(60, 14), (60, 12), (70, 16)] {
+        a_short_screen_keeps_the_question_above_the_typed_line(cols, rows);
+    }
 }

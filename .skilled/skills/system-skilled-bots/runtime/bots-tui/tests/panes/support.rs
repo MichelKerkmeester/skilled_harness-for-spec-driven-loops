@@ -12,7 +12,7 @@ use ratatui::Terminal;
 use unicode_width::UnicodeWidthStr;
 
 use super::common::frames;
-use bots_tui::ids::{Surface, Tab};
+use bots_tui::ids::Surface;
 use bots_tui::keys::Key;
 use bots_tui::layout::frame::split_in;
 use bots_tui::model::{
@@ -20,8 +20,7 @@ use bots_tui::model::{
     RunState, StatusPayload, Transcript,
 };
 use bots_tui::screens;
-use bots_tui::state::{AnswerOk, FailKind, Msg, Payload, Read, ReadError, Scope, Size, State};
-use bots_tui::update::answers::on_answered;
+use bots_tui::state::{FailKind, Msg, Payload, Read, ReadError, Size, State};
 use bots_tui::update::reads::on_fetched;
 use bots_tui::update::update;
 use bots_tui::Options;
@@ -111,12 +110,11 @@ pub fn bump(state: &mut State, surface: Surface) -> u64 {
     *generation
 }
 
-/// A state at one size on one tab, with the status fixture landed.
-pub fn base(cols: u16, rows: u16, tab: Tab) -> State {
+/// A state at one size, with the status fixture landed.
+pub fn base(cols: u16, rows: u16) -> State {
     let mut state = State {
         size: Size { cols, rows },
         now: now(),
-        active_tab: tab,
         ..State::default()
     };
     land(&mut state, Payload::Status(status_fixture()));
@@ -176,24 +174,12 @@ pub fn land_stale(state: &mut State, payload: Payload) {
     fail(state, surface);
 }
 
-/// The sixteen mockup frames the pane tests compare against.
-pub const PANE_FRAMES: [&str; 16] = [
-    "Shell, Activity tab, rows",
-    "Shell, Inbox tab, open and expired items",
-    "Shell, Routines tab, rows",
-    "Activity, loading",
-    "Activity, empty",
-    "Activity, stale with the rows kept",
-    "Activity, error with no rows",
-    "Inbox, loading",
-    "Inbox, empty, banner hidden",
-    "Inbox, stale with the rows kept",
-    "Inbox, error with no rows",
-    "Routines, loading",
-    "Routines, empty",
-    "Routines, stale with the rows kept",
-    "Routines, error with no rows",
-    "Inbox, answered row",
+/// The page states the pane tests and the golden record build by name.
+pub const PANE_FRAMES: [&str; 4] = [
+    "Page, every read landed",
+    "Page, only the inbox read",
+    "Page, empty reads",
+    "Header, status failed, rows kept",
 ];
 
 /// Presses one key through the reducer, as the event loop does.
@@ -204,120 +190,39 @@ pub fn press(state: &mut State, key: Key) {
 /// The state one mockup frame is drawn from.
 pub fn frame_state(heading: &str, cols: u16, rows: u16) -> State {
     match heading {
-        "Shell, Activity tab, rows" => {
-            let mut state = base(cols, rows, Tab::Activity);
-            land(&mut state, Payload::Inbox(inbox_fixture()));
-            land(&mut state, Payload::Activity(activity_fixture()));
-            state
-        }
-        "Shell, Inbox tab, open and expired items" => {
-            let mut state = base(cols, rows, Tab::Inbox);
-            land(&mut state, Payload::Inbox(inbox_fixture()));
-            state
-        }
-        "Shell, Routines tab, rows" => {
-            let mut state = base(cols, rows, Tab::Routines);
-            land(&mut state, Payload::Inbox(inbox_fixture()));
-            land(&mut state, Payload::Routines(routines_fixture()));
-            state
-        }
-        "Activity, loading" => {
-            let mut state = base(cols, rows, Tab::Activity);
-            land(&mut state, Payload::Inbox(inbox_fixture()));
-            state
-        }
-        "Activity, empty" => {
-            let mut state = base(cols, rows, Tab::Activity);
-            land(&mut state, Payload::Inbox(Vec::new()));
-            land(&mut state, Payload::Activity(Vec::new()));
-            state
-        }
-        "Activity, stale with the rows kept" => {
-            let mut state = base(cols, rows, Tab::Activity);
-            land(&mut state, Payload::Inbox(inbox_fixture()));
-            land_stale(&mut state, Payload::Activity(eight()));
-            state
-        }
-        "Activity, error with no rows" => {
-            let mut state = base(cols, rows, Tab::Activity);
-            land(&mut state, Payload::Inbox(inbox_fixture()));
-            fail(&mut state, Surface::Activity);
-            state
-        }
-        "Inbox, loading" => base(cols, rows, Tab::Inbox),
-        "Inbox, empty, banner hidden" => {
-            let mut state = base(cols, rows, Tab::Inbox);
-            land(&mut state, Payload::Inbox(Vec::new()));
-            state
-        }
-        "Inbox, stale with the rows kept" => {
-            let mut state = base(cols, rows, Tab::Inbox);
-            land_stale(&mut state, Payload::Inbox(inbox_fixture()));
-            state
-        }
-        "Inbox, error with no rows" => {
-            let mut state = base(cols, rows, Tab::Inbox);
-            fail(&mut state, Surface::Inbox);
-            state
-        }
-        "Routines, loading" => {
-            let mut state = base(cols, rows, Tab::Routines);
-            land(&mut state, Payload::Inbox(inbox_fixture()));
-            state
-        }
-        "Routines, empty" => {
-            let mut state = base(cols, rows, Tab::Routines);
-            land(&mut state, Payload::Inbox(inbox_fixture()));
-            land(&mut state, Payload::Routines(Vec::new()));
-            state
-        }
-        "Routines, stale with the rows kept" => {
-            let mut state = base(cols, rows, Tab::Routines);
-            land(&mut state, Payload::Inbox(inbox_fixture()));
-            land_stale(&mut state, Payload::Routines(routines_fixture()));
-            state
-        }
-        "Routines, error with no rows" => {
-            let mut state = base(cols, rows, Tab::Routines);
-            land(&mut state, Payload::Inbox(inbox_fixture()));
-            fail(&mut state, Surface::Routines);
-            state
-        }
         "Header, status failed, rows kept" => {
-            // The rows stay when the status read fails, so the header says so over a whole list.
-            let mut state = base(cols, rows, Tab::Activity);
+            // The rows stay when the status read fails, so the header says so over the page.
+            let mut state = base(cols, rows);
             land(&mut state, Payload::Inbox(inbox_fixture()));
             land(&mut state, Payload::Activity(activity_fixture()));
             fail(&mut state, Surface::Status);
             state
         }
-        "Inbox, answered row" => {
-            let mut state = base(cols, rows, Tab::Inbox);
-            land(&mut state, Payload::Inbox(inbox_fixture()));
-            // The running screen reads Activity too, and the column of bots orders the bots by it.
-            land(&mut state, Payload::Activity(activity_fixture()));
-            let id = inbox_fixture()
-                .into_iter()
-                .next()
-                .map(|item| item.id)
-                .unwrap_or_default();
-            on_answered(
-                &mut state,
-                id,
-                "approve".to_string(),
-                Scope::Once,
-                Ok(AnswerOk { warning: None }),
-            );
-            state
-        }
         "Palette and help, filtered" => {
-            let mut state = base(cols, rows, Tab::Routines);
+            let mut state = base(cols, rows);
             land(&mut state, Payload::Inbox(inbox_fixture()));
             land(&mut state, Payload::Routines(routines_fixture()));
             press(&mut state, Key::Ctrl('p'));
             for c in "able".chars() {
                 press(&mut state, Key::Char(c));
             }
+            state
+        }
+        "Page, every read landed" => {
+            let mut state = base(cols, rows);
+            land(&mut state, Payload::Inbox(inbox_fixture()));
+            land(&mut state, Payload::Activity(activity_fixture()));
+            state
+        }
+        "Page, only the inbox read" => {
+            let mut state = base(cols, rows);
+            land(&mut state, Payload::Inbox(inbox_fixture()));
+            state
+        }
+        "Page, empty reads" => {
+            let mut state = base(cols, rows);
+            land(&mut state, Payload::Inbox(Vec::new()));
+            land(&mut state, Payload::Activity(Vec::new()));
             state
         }
         other => panic!("no frame state is built for {other}"),
@@ -342,7 +247,11 @@ pub fn draw_body(state: &State, cols: u16, rows: u16, opts: Options) -> (Vec<Str
             let body = ratatui::layout::Rect::new(page.x, band.y, page.width, page.height);
             let mut theme = theme;
             theme.titled = state.title_row();
-            count = screens::body::draw(frame, body, state, &theme);
+            let look = theme.look();
+            let (lines, composer) = screens::bot_page::chat_pane(state, &look, body);
+            count = bots_tui::components::pane_frame::paint_open(
+                frame, body, &look, lines, composer, false, true,
+            );
         })
         .expect("the frame draws");
     let buffer = terminal.backend().buffer();
