@@ -33,18 +33,12 @@ const KILLER_PATH = path.join(
   path.dirname(fileURLToPath(import.meta.url)), '..', 'lib', 'killer.cjs',
 );
 
-// Claude lists each artifact subscription a session holds among its background tasks: a
-// comment watch on a page it published, a room and a data watch. A comment watch never
-// finishes, runs no work a hop would cut short and cannot always be ended by the session, so
-// counting it parks the hop for the rest of the session; the room and the data watch are the
-// same kind of subscription. Claude gives these types no friendly label and reports their raw
-// names, so a release that adds a label stops this match, and the `types` field of the
-// deferral log line then shows the new name.
-const SUBSCRIPTION_TASK_TYPES = new Set([
-  'artifact-auto-react',
-  'artifact-room',
-  'artifact-data-watch',
-]);
+// Claude starts a monitor on every artifact page a session publishes, so a comment on the page
+// can wake the session, and lists that monitor among the session's background tasks. It never
+// finishes and runs no work a hop would cut short, so counting it would park the hop for the
+// rest of the session. A monitor the session started itself carries the command or the MCP
+// tool it runs, so only a monitor with neither and the artifact description is skipped.
+const ARTIFACT_WATCH_DESCRIPTION = 'live updates for artifact ';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 3. HELPERS
@@ -62,6 +56,15 @@ function taskType(task) {
     ? task.type.replace(/[^A-Za-z0-9 _-]/g, '').slice(0, 64)
     : '';
   return label === '' ? 'unknown' : label;
+}
+
+function isArtifactWatch(task) {
+  return task?.type === 'monitor'
+    && task.command == null
+    && task.server == null
+    && task.tool == null
+    && typeof task.description === 'string'
+    && task.description.startsWith(ARTIFACT_WATCH_DESCRIPTION);
 }
 
 function taskTypes(tasks, separator) {
@@ -185,9 +188,7 @@ async function armPendingRecord(payload, dependencies = {}) {
   // the next Stop retries once the tasks have drained. An armed record reaches here
   // only when its killer has died, and a fresh killer would end the same live work.
   const backgroundTasks = Array.isArray(payload.background_tasks) ? payload.background_tasks : [];
-  const runningWork = backgroundTasks.filter(
-    (task) => !SUBSCRIPTION_TASK_TYPES.has(taskType(task)),
-  );
+  const runningWork = backgroundTasks.filter((task) => !isArtifactWatch(task));
   if (runningWork.length > 0) {
     // The types name what holds the hop, so a stalled hand-over can be traced from the log.
     logEvent('deferred-background-tasks', {
@@ -274,11 +275,9 @@ async function armPendingRecord(payload, dependencies = {}) {
   // An arm that returns no armed record found none it could arm, so nothing is left pending.
   if (armed === null || armed.status !== 'armed') return null;
 
-  // The subscriptions end with the session this hop replaces, so the log records which ones
+  // The artifact watches end with the session this hop replaces, so the log records how many
   // the armed hop goes ahead past.
-  const subscriptions = backgroundTasks.filter(
-    (task) => SUBSCRIPTION_TASK_TYPES.has(taskType(task)),
-  );
+  const subscriptions = backgroundTasks.filter(isArtifactWatch);
   if (subscriptions.length > 0) {
     logEvent('subscription-tasks', {
       loopId,

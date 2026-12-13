@@ -769,18 +769,43 @@ test('stop-arm strips control characters from a task type before it prints or lo
   assert.equal(/[\u0000-\u001f\u007f]/.test(log.replace(/\n/g, '')), false);
 });
 
+// The comment watch Claude starts when a session publishes an artifact page, as a real Stop
+// payload carries it: a monitor with no command, server or tool.
+const ARTIFACT_WATCH_DESCRIPTION = 'live updates for artifact https://claude.ai/artifact/Ty38qhdZVoPBWfFKaSXFnR (auto-armed on publish)';
+
 test('stop-arm arms past an artifact comment watch and logs it', async (t) => {
   const { record, stateDir } = await armStopPayload(t, {
     background_tasks: [
-      { id: 'watch-1', type: 'artifact-auto-react', status: 'running', description: 'comment watch' },
+      { id: 'sexzcn8v5', type: 'monitor', status: 'running', description: ARTIFACT_WATCH_DESCRIPTION },
     ],
   });
 
   assert.equal(record.status, 'armed');
   assert.match(
     fs.readFileSync(path.join(stateDir, 'relaunch.log'), 'utf8'),
-    /subscription-tasks .*tasks=1 types=artifact-auto-react/,
+    /subscription-tasks .*tasks=1 types=monitor/,
   );
+});
+
+test('stop-arm still defers a monitor that runs a command or an MCP tool', async (t) => {
+  const sandbox = createSandbox(t);
+  const loopId = String(process.pid);
+  const handoffPath = path.join(sandbox.repoRoot, 'handoff.md');
+  fs.writeFileSync(handoffPath, 'handoff');
+  const { recordPath } = createPendingRecord(sandbox, loopId, SESSION_ID, handoffPath);
+  sandbox.env.SKILLED_LOOP_ID = loopId;
+  const result = await runAdapter(sandbox, STOP_ARM_PATH, {
+    ...STOP_PAYLOAD,
+    session_id: SESSION_ID,
+    cwd: sandbox.repoRoot,
+    background_tasks: [
+      { id: 'm-1', type: 'monitor', status: 'running', description: ARTIFACT_WATCH_DESCRIPTION, command: 'tail -f build.log' },
+      { id: 'm-2', type: 'monitor', status: 'running', description: ARTIFACT_WATCH_DESCRIPTION, server: 'srv', tool: 'watch' },
+    ],
+  });
+  assert.equal(result.code, 0, result.stderr);
+  assert.match(JSON.parse(result.stdout.trim()).systemMessage, /waiting on 2 background tasks \(monitor\);/);
+  assert.equal(JSON.parse(fs.readFileSync(recordPath, 'utf8')).status, 'pending');
 });
 
 test('stop-arm still defers running work beside an artifact watch and names its type', async (t) => {
@@ -796,7 +821,7 @@ test('stop-arm still defers running work beside an artifact watch and names its 
     cwd: sandbox.repoRoot,
     background_tasks: [
       { id: 'shell-1', type: 'shell', status: 'running', command: 'sleep 90' },
-      { id: 'watch-1', type: 'artifact-auto-react', status: 'running' },
+      { id: 'sexzcn8v5', type: 'monitor', status: 'running', description: ARTIFACT_WATCH_DESCRIPTION },
     ],
   };
   const result = await runAdapter(sandbox, STOP_ARM_PATH, payload);

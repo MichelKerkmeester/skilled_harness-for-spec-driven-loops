@@ -55,7 +55,7 @@ A missing `Goal packet:` line or `goal_packet` field is not a refusal, and `prep
 
 ### The hop waits on background tasks
 
-A Claude turn that ends with `Session handover is waiting on N background tasks (<types>)` found running work, so its Stop held the hop instead of arming it. The hop goes ahead at the first Stop after those tasks finish. The types in the notice and in the `deferred-background-tasks` log line name what holds it. Stop a `shell` or `monitor` task that never ends, or let a `subagent` or `workflow` finish. A prompt typed while the record waits withdraws it, so prepare again once the tasks are done. An artifact comment watch, room or data watch never holds the hop, because a comment watch never ends.
+A Claude turn that ends with `Session handover is waiting on N background tasks (<types>)` found running work, so its Stop held the hop instead of arming it. The hop goes ahead at the first Stop after those tasks finish. The types in the notice and in the `deferred-background-tasks` log line name what holds it. Stop a `shell` or `monitor` task that never ends, or let a `subagent` or `workflow` finish. A prompt typed while the record waits withdraws it, so prepare again once the tasks are done. The comment watch Claude starts on a page the session published never holds the hop, because it never ends. A `monitor` you started yourself does, so stop it from Claude's task list.
 
 ### Killer log lines
 
