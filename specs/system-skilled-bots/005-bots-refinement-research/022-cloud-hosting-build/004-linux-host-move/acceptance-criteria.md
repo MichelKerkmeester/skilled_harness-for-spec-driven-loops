@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/004-linux-host-move"
-    last_updated_at: "2026-12-12T20:30:00Z"
+    last_updated_at: "2026-12-13T12:00:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Authored the acceptance criteria for this phase"
-    next_safe_action: "Build the phase in its own worktree, then meet each criterion"
+    recent_action: "Met every criterion in the build worktree"
+    next_safe_action: "Coordinator review and merge into the integration branch"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-022-004"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** 004-linux-host-move
 **Level:** 2
-**Status:** Draft
+**Status:** Complete
 **Date:** 2026-12-12
 <!-- /ANCHOR:metadata -->
 
@@ -51,12 +51,12 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver |
 |-------|-----|---------------------|--------------|--------|--------|
-| AC-001 | REQ-001 | Given a linux stub, When a desktop-target run delivers, Then it goes to the chat or records local-only | `(cd $R && npx vitest run tests/delivery.vitest.ts)` prints 0 failed, both linux cases included | Unmet | - |
-| AC-002 | REQ-002 | Given the systemd seams, When tunnel:intake installs, Then the rendered unit equals the golden | `(cd $R && npx vitest run tests/systemd-backend.vitest.ts)` prints 0 failed with the new golden | Unmet | - |
-| AC-003 | REQ-003 | Given fake loginctl and filesystem probes, When the host check runs, Then each item is reported and a failure exits nonzero | `(cd $R && npx vitest run tests/host-check.vitest.ts)` prints 0 failed | Unmet | - |
-| AC-004 | REQ-004 | Given a darwin stub, When a desktop run delivers, Then osascript is called | The existing desktop cases in `tests/delivery.vitest.ts` pass unchanged | Unmet | - |
-| AC-005 | REQ-005 | Given the guide, When grepped, Then the soak, the drill and the fallback are present | `rg -n -e 'reboot drill' -e 'enable-linger' -e 'FileVault' $S/INSTALL-GUIDE.md` prints at least three lines | Unmet | - |
-| AC-006 | REQ-006 | Given the golden folder, When the CI glob runs, Then the new unit is included | `ls $T/fixtures/systemd/ \| rg -c intake` prints at least 1 | Unmet | - |
+| AC-001 | REQ-001 | Given a linux stub, When a desktop-target run delivers, Then it goes to the chat or records local-only | Observed: `tests/delivery.vitest.ts` passed inside the 19-file run (756 passed, 0 failed after the golden rewrite). With `platform: 'linux'` and telegram linked first, the record reads `{channel: telegram, target: telegram:81234567, state: queued}` and the telegram queue holds the notice; with no link it reads `{channel: local-only, state: not-attempted, evidence: desktop unavailable on linux}`, and an unreadable links file adds `: channel-links-invalid`. The desktop sender is called zero times in both | Met | - |
+| AC-002 | REQ-002 | Given the systemd seams, When tunnel:intake installs, Then the rendered unit equals the golden | Observed: 18 passed, 0 failed. The rendered unit equals `tests/fixtures/systemd/tunnel-intake.service`, whose ExecStart is `cloudflared tunnel --url http://127.0.0.1:47800 run skilled-bots-intake`, and an install through the fake `systemctl` with `--port 48123` writes and enables a unit sending to 127.0.0.1:48123 | Met | - |
+| AC-003 | REQ-003 | Given fake loginctl and filesystem probes, When the host check runs, Then each item is reported and a failure exits nonzero | Observed: 10 passed, 0 failed. Linger, state root, loopback and unit environment each fail alone with `fix: <command>` and `checkExit` 1; a linux-stub `checkFirstRun` with `Linger=no` returns exit 1, the code `bots setup --check` returns | Met | - |
+| AC-004 | REQ-004 | Given a darwin stub, When a desktop run delivers, Then osascript is called | Observed: every existing desktop case passed unchanged in the 19-file run, and the new darwin-stub case with a chat linked still calls the desktop sender once and records `attempted` | Met | - |
+| AC-005 | REQ-005 | Given the guide, When grepped, Then the soak, the drill and the fallback are present | Observed: the command prints 8 lines, from section 3.9 and the new section 3.11 | Met | - |
+| AC-006 | REQ-006 | Given the golden folder, When the CI glob runs, Then the new unit is included | Observed: prints 1 (`tunnel-intake.service`). The CI verify loop globs `*.service` and finds a unit's service by the label in its header line, which this golden carries. The CI job itself runs only on GitHub, so its run on this file is the merge's | Met | - |
 
 ### Status values
 
@@ -81,7 +81,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-Every row is Unmet until the phase is built in its own worktree and each criterion's command prints the stated result there.
+Every row is Met in worktree `735-r022-004`. The live soak, the reboot drill and the CI `systemd-analyze` run on the new golden stay with the operator and the merge, as the spec scopes them.
 <!-- /ANCHOR:closure -->

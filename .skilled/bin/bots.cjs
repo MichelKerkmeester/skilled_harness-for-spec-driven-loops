@@ -69,13 +69,16 @@ const USAGE = [
   '  drain [--scheduled]',
   '                 claim every queued request once, run it, and route the outcome;',
   '                 --scheduled backs off after a setup fault (the drain job uses it)',
-  '  schedule install <id> [--full-access] [--metered] [--port <n>] [--team <id>]',
+  '  schedule install <id> [--full-access] [--metered] [--port <n>] [--team <id>] [--tunnel named|own]',
   '                 install a cron bot\'s schedule, held disabled until bots enable;',
   '                 the id drain installs this repository\'s queue-drain job',
   '                 the id listen:<channel> a kept-alive listener for that channel',
   '                 and the id intake:<provider> a kept-alive webhook listener',
   '                 that binds --port, from 1024 to 65535, else the port its last install',
   '                 recorded, else 47800; a port another installed intake holds is refused',
+  '                 the id tunnel:intake a kept-alive cloudflared job that runs the named',
+  '                 skilled-bots-intake tunnel to 127.0.0.1 on --port, else its recorded',
+  '                 port, else 47800; --tunnel own installs nothing, for a TLS reverse proxy',
   '                 --team names the ClickUp team intake:clickup polls on a bot\'s poll start, kept on reinstall',
   '                 --full-access lets a definition\'s danger-full-access sandbox run',
   '                 and needs a tty',
@@ -391,7 +394,7 @@ const VERB_SPECS = {
   secret: { ids: 0, options: ['store'] },
   'git-credential': { ids: 1, options: ['run-id'] },
   skill: { ids: 2, options: ['name'] },
-  schedule: { ids: 2, options: ['full-access', 'metered', 'port', 'team', 'json'] },
+  schedule: { ids: 2, options: ['full-access', 'metered', 'port', 'team', 'tunnel', 'json'] },
   status: { ids: 0, options: STATUS_OPTIONS },
   activity: { ids: 0, options: ['json', 'explain'] },
   stop: { ids: 1, options: ['json'] },
@@ -936,10 +939,12 @@ function parseArgs(argv) {
     if (ids[0] === 'preview' && options['full-access'] === true) return { error: 'schedule preview takes no --full-access' };
     if (ids[0] !== 'install' && options.metered === true) return { error: `schedule ${ids[0]} takes no --metered` };
     if (ids[0] !== 'preview' && options.json === true) return { error: `schedule ${ids[0]} takes no --json` };
-    if (options.port !== undefined && (ids[0] !== 'install' || !ids[1].startsWith('intake:'))) return { error: 'intake-port-invalid: --port is taken only by schedule install intake:<provider>' };
+    if (options.port !== undefined && (ids[0] !== 'install' || !(ids[1].startsWith('intake:') || ids[1] === 'tunnel:intake'))) return { error: 'intake-port-invalid: --port is taken only by schedule install intake:<provider> or tunnel:intake' };
     if (options.port !== undefined && (!/^[1-9]\d{3,4}$/.test(options.port) || Number(options.port) < INTAKE_PORT_MIN || Number(options.port) > 65535)) return { error: 'intake-port-invalid: --port takes a whole number from 1024 to 65535' };
     if (options.team !== undefined && (ids[0] !== 'install' || ids[1] !== 'intake:clickup')) return { error: 'intake-poll-team-invalid: --team is taken only by schedule install intake:clickup' };
     if (options.team !== undefined && !/^[0-9]{1,20}$/.test(options.team)) return { error: 'intake-poll-team-invalid: --team takes a ClickUp team id of 1 to 20 digits' };
+    if (options.tunnel !== undefined && (ids[0] !== 'install' || ids[1] !== 'tunnel:intake')) return { error: 'tunnel-kind-invalid: --tunnel is taken only by schedule install tunnel:intake' };
+    if (options.tunnel !== undefined && !['named', 'own'].includes(options.tunnel)) return { error: 'tunnel-kind-invalid: --tunnel takes named or own for tunnel:intake' };
     return { verb, id: ids[1], args: [ids[0]], options };
   }
   if (verb === 'skill') {
@@ -3642,12 +3647,19 @@ function scheduleVerb(rt, parsed, checkoutRoot, skilledTree) {
     process.stdout.write('bots: run folders and run records were left in place\n');
     return 0;
   }
+  // An own TLS reverse proxy belongs to the operator, so there is no job to install for it.
+  if (parsed.options.tunnel === 'own') {
+    const port = parsed.options.port ?? '47800';
+    process.stdout.write(`bots: an own TLS reverse proxy is yours to run: send its webhook host to http://127.0.0.1:${port}; no tunnel job was installed\n`);
+    return 0;
+  }
   const result = rt.installer.installSchedule({
     ...input,
     fullAccess: parsed.options['full-access'] === true,
     metered: parsed.options.metered === true,
     ...(parsed.options.port === undefined ? {} : { port: Number(parsed.options.port) }),
     ...(parsed.options.team === undefined ? {} : { team: parsed.options.team }),
+    ...(parsed.options.tunnel === 'named' ? { tunnel: { kind: 'named', name: rt.installer.INTAKE_TUNNEL_NAME } } : {}),
   });
   if (!result.ok) return installerRefusal(rt, result);
   if (result.value.recordedOnly !== undefined) {

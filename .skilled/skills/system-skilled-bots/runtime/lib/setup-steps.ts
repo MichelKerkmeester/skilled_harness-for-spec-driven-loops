@@ -620,3 +620,236 @@ export function executorLoginStep(input: {
     },
   };
 }
+
+// ───────────────────────────────────────────────────────────────────
+// 6. HOST CHECK
+// ───────────────────────────────────────────────────────────────────
+
+/** The ids of the host group, in the order a run walks them. The executor login step follows them. */
+export const HOST_STEP_IDS = ['host:linger', 'host:state-root', 'host:loopback', 'host:unit-env'] as const;
+
+/**
+ * Filesystem types that are not the host's own disk. A network mount can drop
+ * out under a running bot and two hosts can share it, and a memory filesystem
+ * loses every pending question at a reboot, so the state root fails on each.
+ */
+export const NON_LOCAL_FILESYSTEMS: readonly string[] = [
+  '9p', 'afs', 'ceph', 'cifs', 'davfs', 'fuse.davfs', 'fuse.gcsfuse', 'fuse.rclone', 'fuse.s3fs', 'fuse.sshfs',
+  'glusterfs', 'lustre', 'nfs', 'nfs4', 'ramfs', 'smb3', 'smbfs', 'tmpfs', 'virtiofs',
+];
+
+/** What one host read runs, so a test hands in fakes and never reaches loginctl, the mount table or the socket tables. */
+export interface HostProbes {
+  /** The account whose linger is read. */
+  user: string;
+  /** The absolute state root. */
+  stateRoot: string;
+  /** Runs loginctl with the given arguments. */
+  loginctl(args: string[]): { status: number | null; stdout: string; stderr: string };
+  /** The mount table in the form of /proc/self/mounts, or null when it does not read. */
+  mounts(): string | null;
+  /** The real path of a folder, or of its nearest parent that exists. */
+  realPath(path: string): string;
+  /** The kernel's TCP tables in the form of /proc/net/tcp and /proc/net/tcp6 joined, or null when they do not read. */
+  sockets(): string | null;
+  /** Every port a bots listener binds, each with the listener that binds it. */
+  ports: ReadonlyArray<readonly [number, string]>;
+  /** The environment the user manager starts every unit with, or null when it does not read. */
+  unitEnvironment(): Record<string, string> | null;
+  /** The provider key names that bill an API budget. */
+  meteredKeys: readonly string[];
+  /** Whether a bot in this checkout chose metered billing with `metered: true`. */
+  meteredChosen(): boolean;
+}
+
+/** One host item's verdict: a pass names what it found, and a fail names the command that fixes it. */
+interface HostVerdict {
+  pass: boolean;
+  detail: string;
+  fix: string | null;
+}
+
+/** A pass. */
+function hostPass(detail: string): HostVerdict {
+  return { pass: true, detail, fix: null };
+}
+
+/** A fail, whose detail ends with the one command that fixes it. */
+function hostFail(detail: string, fix: string): HostVerdict {
+  return { pass: false, detail, fix };
+}
+
+/**
+ * Read `Linger=yes` or `Linger=no` out of `loginctl show-user --property=Linger`.
+ *
+ * @returns True for yes, false for no, and null when the output holds neither.
+ */
+export function lingerOf(stdout: string): boolean | null {
+  for (const line of stdout.split('\n')) {
+    const trimmed = line.trim();
+    if (trimmed === 'Linger=yes') return true;
+    if (trimmed === 'Linger=no') return false;
+  }
+  return null;
+}
+
+/** The mount table escapes a space, tab, newline and backslash in a path as three octal digits. */
+function unescapeMountPath(text: string): string {
+  return text.replace(/\\([0-7]{3})/g, (_, octal: string) => String.fromCharCode(Number.parseInt(octal, 8)));
+}
+
+/**
+ * The mount that holds a path: the longest mount point that is the path or one of its parents.
+ *
+ * @param path - An absolute real path.
+ * @param mounts - The mount table in the form of /proc/self/mounts.
+ * @returns The mount point and its filesystem type, or null when no line covers the path.
+ */
+export function filesystemOf(path: string, mounts: string): { mountPoint: string; type: string } | null {
+  let best: { mountPoint: string; type: string } | null = null;
+  for (const line of mounts.split('\n')) {
+    const fields = line.trim().split(/\s+/);
+    if (fields.length < 3) continue;
+    const mountPoint = unescapeMountPath(fields[1] as string);
+    const covers = mountPoint === '/' || path === mountPoint || path.startsWith(`${mountPoint}/`);
+    // A later line for the same mount point is a mount on top, so it wins a tie.
+    if (covers && (best === null || mountPoint.length >= best.mountPoint.length)) best = { mountPoint, type: fields[2] as string };
+  }
+  return best;
+}
+
+/** One listening TCP socket: its local address in text form and its port. */
+export interface ListeningSocket {
+  address: string;
+  port: number;
+  loopback: boolean;
+}
+
+/** The kernel prints each 32-bit word of an address in host byte order, little-endian on every host bots supports. */
+function addressBytes(hex: string): number[] | null {
+  if (!/^[0-9A-Fa-f]+$/.test(hex) || (hex.length !== 8 && hex.length !== 32)) return null;
+  const bytes: number[] = [];
+  for (let word = 0; word < hex.length; word += 8) {
+    const chunk = hex.slice(word, word + 8);
+    for (let at = 6; at >= 0; at -= 2) bytes.push(Number.parseInt(chunk.slice(at, at + 2), 16));
+  }
+  return bytes;
+}
+
+/**
+ * Every listening socket in the kernel's TCP tables, the rows whose state is 0A.
+ *
+ * @param tables - /proc/net/tcp and /proc/net/tcp6 joined, header lines included.
+ * @returns One entry per listening socket, in table order.
+ */
+export function listeningSockets(tables: string): ListeningSocket[] {
+  const sockets: ListeningSocket[] = [];
+  for (const line of tables.split('\n')) {
+    const fields = line.trim().split(/\s+/);
+    if (fields.length < 4 || fields[3] !== '0A') continue;
+    const [hex = '', portHex = ''] = (fields[1] as string).split(':');
+    const bytes = addressBytes(hex);
+    if (bytes === null || !/^[0-9A-Fa-f]{4}$/.test(portHex)) continue;
+    const port = Number.parseInt(portHex, 16);
+    if (bytes.length === 4) {
+      sockets.push({ address: bytes.join('.'), port, loopback: bytes[0] === 127 });
+      continue;
+    }
+    const mapped = bytes.slice(0, 10).every((byte) => byte === 0) && bytes[10] === 0xff && bytes[11] === 0xff;
+    const v6Loopback = bytes.slice(0, 15).every((byte) => byte === 0) && bytes[15] === 1;
+    const words: string[] = [];
+    for (let at = 0; at < 16; at += 2) words.push((((bytes[at] as number) << 8) | (bytes[at + 1] as number)).toString(16));
+    sockets.push({ address: mapped ? `::ffff:${bytes.slice(12).join('.')}` : words.join(':'), port, loopback: v6Loopback || (mapped && bytes[12] === 127) });
+  }
+  return sockets;
+}
+
+/** Linger keeps the user manager running with nobody logged in, so a timer fires after a reboot or a closed SSH session. */
+function lingerVerdict(probes: HostProbes): HostVerdict {
+  const fix = `sudo loginctl enable-linger ${probes.user}`;
+  const shown = probes.loginctl(['show-user', probes.user, '--property=Linger']);
+  if (shown.status !== 0) {
+    const why = shown.stderr.trim().split('\n')[0] || `exit ${String(shown.status)}`;
+    return hostFail(`loginctl show-user did not answer (${why})`, fix);
+  }
+  const linger = lingerOf(shown.stdout);
+  if (linger === true) return hostPass('Linger=yes');
+  return hostFail(linger === false ? 'Linger=no' : 'loginctl printed no Linger line', fix);
+}
+
+/** The state root holds every lease and pending question, so it must sit on a disk only this host writes and a reboot keeps. */
+function stateRootVerdict(probes: HostProbes): HostVerdict {
+  const fix = 'set "stateRoot" in bots/config.json to a folder on the host\'s own disk';
+  const mounts = probes.mounts();
+  if (mounts === null) return hostFail('the mount table does not read', fix);
+  const real = probes.realPath(probes.stateRoot);
+  const mount = filesystemOf(real, mounts);
+  if (mount === null) return hostFail(`no mount holds ${real}`, fix);
+  if (NON_LOCAL_FILESYSTEMS.includes(mount.type)) return hostFail(`${real} is on ${mount.type} at ${mount.mountPoint}`, fix);
+  return hostPass(`${mount.type} at ${mount.mountPoint}`);
+}
+
+/** The tunnel is the host's only public side, so a bots port bound outside loopback fails, whoever bound it. */
+function loopbackVerdict(probes: HostProbes): HostVerdict {
+  const tables = probes.sockets();
+  if (tables === null) return hostFail('the TCP tables do not read', 'run this check on a Linux host with /proc mounted');
+  const owners = new Map(probes.ports);
+  const exposed = listeningSockets(tables).filter((socket) => owners.has(socket.port) && !socket.loopback);
+  if (exposed.length === 0) return hostPass(`no bots port listens outside loopback (${[...owners.keys()].join(', ')})`);
+  const first = exposed[0] as ListeningSocket;
+  const listed = exposed.map((socket) => `${socket.port} (${owners.get(socket.port) as string}) on ${socket.address}`).join(', ');
+  return hostFail(`listening outside loopback: ${listed}`, `bind port ${first.port} to 127.0.0.1, or stop the process that holds it (ss -ltnp 'sport = :${first.port}')`);
+}
+
+/** A metered key in the user manager's environment reaches every unit, so it fails unless a bot chose metered billing. */
+function unitEnvVerdict(probes: HostProbes): HostVerdict {
+  const environment = probes.unitEnvironment();
+  if (environment === null) return hostFail("the user manager's environment does not read", 'turn linger on, then check systemctl --user show-environment answers');
+  const keys = probes.meteredKeys.filter((key) => Object.hasOwn(environment, key));
+  if (keys.length === 0) return hostPass('no metered key');
+  if (probes.meteredChosen()) return hostPass(`${keys.join(', ')} chosen by a bot with metered: true`);
+  return hostFail(`the user manager hands every unit ${keys.join(', ')}, which no bot chose`, `systemctl --user unset-environment ${keys.join(' ')}, and remove ${keys.length === 1 ? 'it' : 'them'} from ~/.config/environment.d`);
+}
+
+/** The line a host row carries: what a pass found, or what failed and the command that fixes it. */
+function verdictDetail(verdict: HostVerdict): string {
+  return verdict.fix === null ? verdict.detail : `${verdict.detail}; fix: ${verdict.fix}`;
+}
+
+/** One host step. It changes nothing on the host: a failure waits on the operator's own fix. */
+function hostStep(id: string, read: () => HostVerdict): SetupStep {
+  return {
+    id,
+    commands: () => {
+      const verdict = read();
+      return verdict.fix === null ? [] : [verdict.fix];
+    },
+    check: async () => {
+      const verdict = read();
+      return { state: verdict.pass ? 'done' : 'failed', detail: verdictDetail(verdict) };
+    },
+    apply: async () => {
+      const verdict = read();
+      return verdict.pass ? { state: 'done', detail: verdictDetail(verdict), undo: null } : { state: 'manual', detail: verdictDetail(verdict) };
+    },
+  };
+}
+
+/**
+ * The host group: what an always-on Linux host needs before bots can run on it
+ * unattended. Linger is on, the state root sits on the host's own disk, every
+ * bots port listens on loopback only and the unit environment holds no metered
+ * key no bot chose. Each row passes or fails with the command that fixes it,
+ * and setup never runs that command itself.
+ *
+ * @param probes - The host reads, faked in tests.
+ * @returns The four steps, in HOST_STEP_IDS order.
+ */
+export function hostCheckSteps(probes: HostProbes): SetupStep[] {
+  return [
+    hostStep('host:linger', () => lingerVerdict(probes)),
+    hostStep('host:state-root', () => stateRootVerdict(probes)),
+    hostStep('host:loopback', () => loopbackVerdict(probes)),
+    hostStep('host:unit-env', () => unitEnvVerdict(probes)),
+  ];
+}

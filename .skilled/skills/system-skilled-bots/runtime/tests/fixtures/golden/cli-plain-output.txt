@@ -87,13 +87,16 @@ verbs:
   drain [--scheduled]
                  claim every queued request once, run it, and route the outcome;
                  --scheduled backs off after a setup fault (the drain job uses it)
-  schedule install <id> [--full-access] [--metered] [--port <n>] [--team <id>]
+  schedule install <id> [--full-access] [--metered] [--port <n>] [--team <id>] [--tunnel named|own]
                  install a cron bot's schedule, held disabled until bots enable;
                  the id drain installs this repository's queue-drain job
                  the id listen:<channel> a kept-alive listener for that channel
                  and the id intake:<provider> a kept-alive webhook listener
                  that binds --port, from 1024 to 65535, else the port its last install
                  recorded, else 47800; a port another installed intake holds is refused
+                 the id tunnel:intake a kept-alive cloudflared job that runs the named
+                 skilled-bots-intake tunnel to 127.0.0.1 on --port, else its recorded
+                 port, else 47800; --tunnel own installs nothing, for a TLS reverse proxy
                  --team names the ClickUp team intake:clickup polls on a bot's poll start, kept on reinstall
                  --full-access lets a definition's danger-full-access sandbox run
                  and needs a tty

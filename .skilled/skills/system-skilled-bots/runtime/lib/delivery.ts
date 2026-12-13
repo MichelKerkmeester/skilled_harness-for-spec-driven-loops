@@ -14,7 +14,10 @@
 //
 // The first channels are local-only, which sends nothing, and the macOS
 // desktop notice. Nothing acknowledges a desktop notice, so it can claim
-// `attempted` and never `delivered`. A message carries the bot id, run id,
+// `attempted` and never `delivered`. A host with no desktop, such as a
+// Linux server, sends a desktop target to the first chat linked to it
+// instead, or records it local-only when no chat is linked, so a bot that
+// moves off the laptop keeps telling someone without a definition change. A message carries the bot id, run id,
 // outcome, evidence pointers, a kept worktree and a needs-you question:
 // never a command line or an environment value, and a body that holds a
 // known secret literal is withheld rather than sent. The chat channels never
@@ -153,6 +156,8 @@ export interface DeliverInput {
   checkoutRoot?: string | null;
   /** The bot's escalation time, when it opts in. A parked question then reaches its later chat targets one at a time. */
   escalateAfterMs?: number | null;
+  /** The host platform, which decides whether a desktop target can be shown; tests pass a stub. Defaults to this process's own. */
+  platform?: NodeJS.Platform;
 }
 
 /** What one delivery pass reports: the updated record and the number of senders it called. */
@@ -332,6 +337,58 @@ function sendDesktopNotice(binary: string, message: DeliveryMessage): SendResult
 /** The real desktop channel. */
 export const desktopSender: DeliverySender = createDesktopSender();
 
+/** The one platform with a desktop notice this build can show. */
+const DESKTOP_PLATFORM: NodeJS.Platform = 'darwin';
+
+/** The evidence a desktop target records on a host with no desktop notice and no linked chat to take it. */
+export function desktopUnavailableEvidence(platform: NodeJS.Platform): string {
+  return `desktop unavailable on ${platform}`;
+}
+
+/**
+ * The chat a desktop target goes to on a host with no desktop: the chat
+ * linked first, so the answer stays the same as more chats are linked. Only a
+ * chat channel can take it, because only those queue a notice here.
+ *
+ * @returns The chat target as `<channel>:<chat id>`, null when none is linked,
+ * or the refusal of a links file that does not read.
+ */
+export function linkedChatTarget(stateRoot: string, identity: string): Result<string | null> {
+  const links = readLinks(stateRoot, identity);
+  if (!links.ok) return { ok: false, reason: links.reason, detail: links.detail };
+  const chats = Object.values(links.value.links)
+    .filter((link) => isChatChannel(link.channel))
+    .sort((left, right) => left.linkedAt.localeCompare(right.linkedAt) || `${left.channel}:${left.chatId}`.localeCompare(`${right.channel}:${right.chatId}`));
+  const first = chats[0];
+  return { ok: true, value: first === undefined ? null : `${first.channel}:${first.chatId}` };
+}
+
+/**
+ * Turn each queued desktop entry into the linked chat's entry on a host with
+ * no desktop notice, or into a local-only entry that says why when no chat is
+ * linked. macOS keeps its desktop entries as they are.
+ *
+ * @returns True when an entry changed, so the caller writes the record.
+ */
+function resolveDesktopEntries(entries: DeliveryEntry[], stateRoot: string, identity: string, platform: NodeJS.Platform): boolean {
+  if (platform === DESKTOP_PLATFORM) return false;
+  const desktop = entries.filter((entry) => entry.state === 'queued' && entry.channel === 'desktop');
+  if (desktop.length === 0) return false;
+  const chat = linkedChatTarget(stateRoot, identity);
+  for (const entry of desktop) {
+    if (chat.ok && chat.value !== null) {
+      entry.channel = parseTarget(chat.value).channel;
+      entry.target = chat.value;
+      continue;
+    }
+    entry.channel = LOCAL_ONLY;
+    entry.state = 'not-attempted';
+    // A links file that does not read is named, so the operator learns why no chat took the notice.
+    entry.evidence = chat.ok ? desktopUnavailableEvidence(platform) : `${desktopUnavailableEvidence(platform)}: ${chat.reason}`;
+  }
+  return true;
+}
+
 /** The senders a real run uses. */
 export const DEFAULT_SENDERS: Readonly<DeliverySenders> = Object.freeze({ desktop: desktopSender });
 
@@ -424,7 +481,9 @@ export function deliverRecord(input: DeliverInput): Result<DeliverOutcome> {
     failures.length === 0 ? evidence : [evidence, `record write failed: ${failures.join('; ')}`].filter((part) => part !== null).join('; ');
 
   let sends = 0;
-  let changed = false;
+  // The record names where a desktop target went before anything is sent, so a pass that stops early still says so.
+  let changed = resolveDesktopEntries(record.delivery, input.stateRoot, input.identity, input.platform ?? process.platform);
+  if (changed) persist();
   // A bot that opts into escalation sends a parked question to its first chat that may hold it now, and every
   // later chat target waits its turn, so the question reaches one more chat at a time and never all at once.
   const escalateAfterMs = item !== null && typeof input.escalateAfterMs === 'number' && input.escalateAfterMs > 0 ? input.escalateAfterMs : null;
