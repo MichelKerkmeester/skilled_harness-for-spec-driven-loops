@@ -8,14 +8,14 @@
 // systemctl, so nothing here ever installs a unit on the host that runs it.
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { translateCron } from '../lib/cron-translator.js';
-import { defaultSeams, disableSchedule, enableSchedule, installSchedule, uninstallSchedule } from '../lib/installer.js';
-import { renderBotPlist, renderDrainPlist, renderListenPlist } from '../lib/plist-render.js';
+import { defaultSeams, disableSchedule, enableSchedule, INTAKE_TUNNEL_ID, INTAKE_TUNNEL_NAME, installSchedule, uninstallSchedule } from '../lib/installer.js';
+import { renderBotPlist, renderDrainPlist, renderListenPlist, renderTunnelPlist } from '../lib/plist-render.js';
 import { parsePlistXml, renderSystemdUnits, systemdOnCalendar } from '../lib/systemd-render.js';
 import { systemdSeams } from '../lib/systemd-seams.js';
 import { cleanupTemp, isolatedEnv, tempDir, tempRepo, tempSkilledTree, writeConfig } from './support.js';
@@ -89,6 +89,30 @@ describe('systemd unit rendering', () => {
     expect(units.service).not.toContain('Restart=always');
     expect(units.timer).toBeNull();
     expect(units.trigger).toBe('com.skilled.bots.acme-tool.listen-telegram.service');
+  });
+
+  it('renders the intake tunnel as a service restarted after any exit that runs the named tunnel to the intake port, byte for byte', () => {
+    const input = {
+      label: 'com.skilled.bots.acme-tool.tunnel-intake',
+      toolPath: '/usr/bin/cloudflared',
+      checkoutRoot: FIXED.checkoutRoot,
+      logPath: FIXED.logPath,
+      throttleSeconds: 60,
+      stateHome: FIXED.stateHome,
+      pinned: FIXED.pinned,
+      tunnel: { kind: 'named' as const, name: INTAKE_TUNNEL_NAME },
+      originPort: 47800,
+    };
+    const units = must(renderSystemdUnits(must(parsePlistXml(must(renderTunnelPlist(input))))));
+    expect(units.service).toBe(golden('tunnel-intake.service'));
+    expect(units.service).toContain('ExecStart="/usr/bin/cloudflared" "tunnel" "--url" "http://127.0.0.1:47800" "run" "skilled-bots-intake"\n');
+    expect(units.service).toContain('Restart=always\n');
+    expect(units.service).not.toContain('--token');
+    expect(units.timer).toBeNull();
+    expect(units.trigger).toBe('com.skilled.bots.acme-tool.tunnel-intake.service');
+    // The port reaches the argument vector, so a privileged or broken one is refused before any unit is written.
+    expect(renderTunnelPlist({ ...input, originPort: 80 })).toEqual({ ok: false, reason: 'tunnel-origin-invalid' });
+    expect(renderTunnelPlist({ ...input, originPort: 47800.5 })).toEqual({ ok: false, reason: 'tunnel-origin-invalid' });
   });
 
   it('keeps a job kept alive after any exit on Restart=always and refuses a KeepAlive shape it has no unit form for', () => {
@@ -264,6 +288,21 @@ describe('the installer through systemd seams', () => {
 
     const installed = must(installSchedule(world.input({ metered: true })));
     expect(existsSync(installed.plistPaths[0] as string)).toBe(true);
+  });
+
+  it('installs tunnel:intake through systemctl --user, sending to the port its install names', () => {
+    const world = linuxWorld();
+    const tool = join(tempDir('bots-tool-'), 'cloudflared');
+    writeFileSync(tool, '#!/bin/sh\nexit 0\n');
+    chmodSync(tool, 0o755);
+    const installed = must(installSchedule(world.input({ botId: INTAKE_TUNNEL_ID, toolPath: tool, port: 48123 })));
+    const label = installed.labels[0] as string;
+    expect(label.endsWith('.tunnel-intake')).toBe(true);
+    must(enableSchedule(world.input({ botId: INTAKE_TUNNEL_ID })));
+    expect(readdirSync(world.unitDir)).toEqual([`${label}.service`]);
+    const unit = readFileSync(join(world.unitDir, `${label}.service`), 'utf8');
+    expect(unit).toContain(`ExecStart="${tool}" "tunnel" "--url" "http://127.0.0.1:48123" "run" "skilled-bots-intake"\n`);
+    expect([...world.systemctl.enabled]).toEqual([`${label}.service`]);
   });
 
   it('refuses scheduler-env-unreadable when the user manager environment cannot be read', () => {

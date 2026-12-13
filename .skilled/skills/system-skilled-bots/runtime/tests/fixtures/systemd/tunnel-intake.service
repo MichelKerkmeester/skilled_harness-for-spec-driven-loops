@@ -1,0 +1,19 @@
+# Rendered by skilled bots from com.skilled.bots.acme-tool.tunnel-intake.plist. Change it with bots schedule install, never by hand.
+[Unit]
+Description=skilled bots job com.skilled.bots.acme-tool.tunnel-intake
+
+[Service]
+Type=simple
+WorkingDirectory=/home/ada/repo
+Environment="XDG_STATE_HOME=/home/ada/.local/state"
+Environment="SKILLED_BOTS_STATE_ROOT=/home/ada/.local/state/skilled-bots"
+Environment="SKILLED_BOTS_IDENTITY=acme/tool"
+Environment="SKILLED_BOTS_OPERATOR=ada"
+ExecStart="/usr/bin/cloudflared" "tunnel" "--url" "http://127.0.0.1:47800" "run" "skilled-bots-intake"
+Restart=always
+RestartSec=60
+StandardOutput=append:/home/ada/.local/state/skilled-bots/acme-tool/logs/job.log
+StandardError=append:/home/ada/.local/state/skilled-bots/acme-tool/logs/job.log
+
+[Install]
+WantedBy=default.target

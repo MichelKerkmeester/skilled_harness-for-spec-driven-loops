@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.106.0
+version: 1.2.107.0
 ---
 
 # Skilled Bots User Guide
@@ -2049,7 +2049,7 @@ A quick tunnel is one command, `cloudflared tunnel --url http://127.0.0.1:47800`
 
 The listener binds `127.0.0.1` only, so the tunnel is the public side and the signature check is what guards it. Every post that arrives through the tunnel still has to carry a signature the stored secret produces. A post that does not is answered 401 and enqueues nothing.
 
-The shipped tunnel job is `tunnel:whatsapp`, and it forwards to `http://127.0.0.1:8787`, the WhatsApp listener. It is not the intake's job. An intake tunnel is yours to run, and it has to forward to the intake's port.
+The `tunnel:whatsapp` job forwards to `http://127.0.0.1:8787`, the WhatsApp listener, so it is not the intake's. The intake's own job is `tunnel:intake`: `bots schedule install tunnel:intake` runs the named `skilled-bots-intake` tunnel and sends every request to the intake's port, 47800 or the one `--port` names. [INSTALL-GUIDE.md section 3.11](./INSTALL-GUIDE.md) walks it on a Linux host.
 
 ### Recipe 1: A nightly job that ends itself
 

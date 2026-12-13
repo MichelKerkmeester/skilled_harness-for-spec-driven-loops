@@ -35,7 +35,7 @@ import {
 } from './channel-whatsapp.js';
 import { findOnPath, HOST_TOOLS, installPlan, uninstallPlan } from './host-tools.js';
 import { enableSchedule, installSchedule, readInstallRecord, serviceJob, uninstallSchedule } from './installer.js';
-import { WHATSAPP_LOCAL_URL } from './plist-render.js';
+import { TUNNEL_NAME, WHATSAPP_LOCAL_URL } from './plist-render.js';
 import { forgetSecret, readSecretsIndex, resolveSecret, setSecret } from './secrets.js';
 import {
   checkDocument,
@@ -71,9 +71,6 @@ import type { CheckDocument, CheckRow, RunOutcome, SetupStep, StepApply, StepUnd
 
 /** Which tunnel setup asks cloudflared to run for a channel that needs a public address. */
 export type TunnelKind = 'quick' | 'named' | 'own';
-
-/** The name a named tunnel carries, so the callback URL a provider was given survives a restart. */
-export const TUNNEL_NAME = 'skilled-bots';
 
 /**
  * The shape `--hostname` accepts: a host name with an optional port.
