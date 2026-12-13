@@ -1,5 +1,5 @@
 {
-  "manifestHash": "f0d1b47e084562bff5a3d6d913ffd17a83ce64f0fb565990d173dc8492200f7a",
+  "manifestHash": "061bd3c6158b97a7aa0afba46722c71d2d188b99f0b1b7418360bf63f435a264",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -217,6 +217,9 @@
     ],
     "001 playbook quality audit rollup": [
       "001-playbook-quality-audit rollup"
+    ],
+    "001 pr pushed status line review": [
+      "001-pr-pushed-status-line review"
     ],
     "001 prefix registry complete": [
       "001 prefix-registry complete"
@@ -623,6 +626,9 @@
     ],
     "002 resource map deep loop fix resource map": [
       "002-resource-map-deep-loop-fix resource map"
+    ],
+    "002 retry after ceiling review": [
+      "002-retry-after-ceiling review"
     ],
     "002 sandbox testing playbook": [
       "002-sandbox-testing-playbook"
@@ -1278,6 +1284,9 @@
     ],
     "004 legacy phase parent migration": [
       "004-legacy-phase-parent-migration"
+    ],
+    "004 linux host move review": [
+      "004-linux-host-move review"
     ],
     "004 memory save rewrite": [
       "004-memory-save-rewrite"
@@ -2552,6 +2561,9 @@
     "008 routing and release alignment operator decisions": [
       "008-routing-and-release-alignment operator decisions"
     ],
+    "008 run end time and output ceiling review": [
+      "008-run-end-time-and-output-ceiling review"
+    ],
     "008 runtime defect fixes changelog": [
       "008 runtime defect fixes changelog"
     ],
@@ -3323,6 +3335,9 @@
     "012 fix barter 022 handover items for doctor scripts operator decisions": [
       "012-fix-barter-022-handover-items-for-doctor-scripts operator decisions"
     ],
+    "012 grants and secrets review": [
+      "012-grants-and-secrets review"
+    ],
     "012 handover": [
       "012 handover"
     ],
@@ -3541,6 +3556,9 @@
     ],
     "013 implementation summary": [
       "013 implementation summary"
+    ],
+    "013 matrix adapter review": [
+      "013-matrix-adapter review"
     ],
     "013 memory index adr": [
       "013 memory index ADR"
@@ -3808,6 +3826,9 @@
     ],
     "014 review p2 fixes operator decisions": [
       "014-review-p2-fixes operator decisions"
+    ],
+    "014 screen grants and runs review": [
+      "014-screen-grants-and-runs review"
     ],
     "014 skilled and doc alignment operator decisions": [
       "014-skilled-and-doc-alignment operator decisions"
@@ -17835,6 +17856,9 @@
     ],
     "bots channel setup email": [
       "bots channel setup email"
+    ],
+    "bots channel setup matrix": [
+      "bots channel setup matrix"
     ],
     "bots channel setup ntfy": [
       "bots channel setup ntfy"
@@ -39047,6 +39071,9 @@
     "deep loop baseline test failures": [
       "deep-loop baseline test failures"
     ],
+    "deep loop behavior benchmark": [
+      "deep-loop behavior benchmark"
+    ],
     "deep loop benchmark": [
       "deep-loop benchmark"
     ],
@@ -39091,6 +39118,9 @@
     ],
     "deep loop changelog internal ids": [
       "deep loop changelog internal ids"
+    ],
+    "deep loop claude baseline": [
+      "deep loop claude baseline"
     ],
     "deep loop cli executor parity group": [
       "deep-loop cli executor parity group"
@@ -52505,6 +52535,9 @@
     "experiment decision record": [
       "experiment decision record"
     ],
+    "expired questions folded group": [
+      "expired questions folded group"
+    ],
     "explain checklist seat overrides": [
       "explain checklist seat overrides"
     ],
@@ -61400,6 +61433,9 @@
     "grant fixtures": [
       "grant fixtures"
     ],
+    "grant history file decision": [
+      "grant history file decision"
+    ],
     "grant injection warning": [
       "grant injection warning"
     ],
@@ -61424,6 +61460,9 @@
     "grant skip on tool result": [
       "grant skip on tool result"
     ],
+    "grant target decision": [
+      "grant target decision"
+    ],
     "grants and secrets": [
       "grants and secrets"
     ],
@@ -61435,6 +61474,9 @@
     ],
     "grants and secrets plan": [
       "grants and secrets plan"
+    ],
+    "grants and secrets summary": [
+      "grants and secrets summary"
     ],
     "grants and secrets tasks": [
       "grants and secrets tasks"
@@ -65976,6 +66018,9 @@
     "in flight lock": [
       "in-flight lock"
     ],
+    "in flight loop item": [
+      "in flight loop item"
+    ],
     "in flight state classification": [
       "in-flight state classification"
     ],
@@ -70120,6 +70165,9 @@
     "linux host move plan": [
       "linux host move plan"
     ],
+    "linux host move summary": [
+      "linux host move summary"
+    ],
     "linux host move tasks": [
       "linux host move tasks"
     ],
@@ -71169,6 +71217,15 @@
     "loop cjs record": [
       "loop.cjs record"
     ],
+    "loop cjs review": [
+      "loop.cjs review"
+    ],
+    "loop cjs rollback": [
+      "loop.cjs rollback"
+    ],
+    "loop cjs start": [
+      "loop.cjs start"
+    ],
     "loop cjs status": [
       "loop.cjs status"
     ],
@@ -71189,6 +71246,9 @@
     ],
     "loop engineering landscape": [
       "loop engineering landscape"
+    ],
+    "loop executor behavior scenarios": [
+      "loop executor behavior scenarios"
     ],
     "loop failure cap": [
       "loop failure cap"
@@ -71447,6 +71507,12 @@
     ],
     "low signal query": [
       "low signal query"
+    ],
+    "lpo baseline checkpoints": [
+      "LPO baseline checkpoints"
+    ],
+    "lpo scenario contract": [
+      "LPO scenario contract"
     ],
     "lsof self check teardown": [
       "lsof self-check teardown"
@@ -72385,6 +72451,9 @@
     "matcher stopword idf guard": [
       "matcher stopword idf guard"
     ],
+    "matrix access token": [
+      "matrix access token"
+    ],
     "matrix adapter": [
       "matrix adapter"
     ],
@@ -72394,11 +72463,20 @@
     "matrix adapter goal": [
       "matrix adapter goal"
     ],
+    "matrix adapter implementation summary": [
+      "matrix adapter implementation summary"
+    ],
     "matrix adapter plan": [
       "matrix adapter plan"
     ],
     "matrix adapter tasks": [
       "matrix adapter tasks"
+    ],
+    "matrix channel": [
+      "matrix channel"
+    ],
+    "matrix channel setup": [
+      "matrix channel setup"
     ],
     "matrix execution validation": [
       "matrix execution validation"
@@ -98981,6 +99059,9 @@
     "reachability criteria": [
       "reachability criteria"
     ],
+    "reachable gain loop outcome": [
+      "reachable-gain loop outcome"
+    ],
     "react memory context strategy": [
       "react memory_context strategy"
     ],
@@ -103989,6 +104070,9 @@
     "renumber tasks": [
       "renumber tasks"
     ],
+    "reopen a done loop": [
+      "reopen a done loop"
+    ],
     "reopen a settled conclusion": [
       "reopen a settled conclusion"
     ],
@@ -104857,6 +104941,9 @@
     ],
     "requestquality citationpolicy render": [
       "requestQuality citationPolicy render"
+    ],
+    "require review rebind": [
+      "require review rebind"
     ],
     "required artifact gates": [
       "required artifact gates"
@@ -107465,6 +107552,9 @@
     "review closeout timeline": [
       "review closeout timeline"
     ],
+    "review command": [
+      "Review command"
+    ],
     "review confirmed findings": [
       "review confirmed findings"
     ],
@@ -107929,6 +108019,9 @@
     ],
     "review opens every routed file": [
       "review opens every routed file"
+    ],
+    "review opt out": [
+      "review opt-out"
     ],
     "review output additions": [
       "review output additions"
@@ -108828,6 +108921,9 @@
     ],
     "rollback child deep loop packet placement": [
       "rollback child deep-loop packet placement"
+    ],
+    "rollback command": [
+      "Rollback command"
     ],
     "rollback count authorization binding": [
       "rollback count authorization binding"
@@ -111839,6 +111935,9 @@
     "same user boundary": [
       "same-user boundary"
     ],
+    "same user secrets model decision": [
+      "same-user secrets model decision"
+    ],
     "sample cli opencode model": [
       "sample cli-opencode model"
     ],
@@ -112931,6 +113030,9 @@
     "screen grant revoke": [
       "screen grant revoke"
     ],
+    "screen grant revoke built": [
+      "screen grant revoke built"
+    ],
     "screen grants and runs": [
       "screen grants and runs"
     ],
@@ -112943,8 +113045,14 @@
     "screen grants and runs plan": [
       "screen grants and runs plan"
     ],
+    "screen grants and runs summary": [
+      "screen grants and runs summary"
+    ],
     "screen grants and runs tasks": [
       "screen grants and runs tasks"
+    ],
+    "screen run detail sheet": [
+      "screen run detail sheet"
     ],
     "screen run detail view": [
       "screen run detail view"
@@ -130718,6 +130826,9 @@
     "start browser debugging session": [
       "start browser debugging session"
     ],
+    "start command": [
+      "Start command"
+    ],
     "start daemon idempotency synthesis": [
       "start_daemon idempotency synthesis"
     ],
@@ -130762,6 +130873,9 @@
     ],
     "startcalendarinterval": [
       "StartCalendarInterval"
+    ],
+    "started row": [
+      "started row"
     ],
     "started row and rollback row plan": [
       "started row and rollback row plan"
@@ -131444,6 +131558,9 @@
     ],
     "stored route receipts design": [
       "stored route receipts design"
+    ],
+    "stranger refusal cooldown decision": [
+      "stranger refusal cooldown decision"
     ],
     "stranger reply cooldown": [
       "stranger reply cooldown"
@@ -132369,6 +132486,9 @@
     ],
     "superlatives marketing language": [
       "superlatives marketing language"
+    ],
+    "supersede a verified row": [
+      "supersede a verified row"
     ],
     "supersede pi caching build gate": [
       "supersede pi caching build gate"
@@ -139726,6 +139846,9 @@
     "tui ux followup tasks": [
       "tui ux followup tasks"
     ],
+    "tunnel intake host check summary": [
+      "tunnel intake host check summary"
+    ],
     "turbulence displacement filter": [
       "turbulence displacement filter"
     ],
@@ -143253,11 +143376,17 @@
     "verify review blocking or advisory": [
       "verify review blocking or advisory"
     ],
+    "verify review gate": [
+      "Verify review gate"
+    ],
     "verify review gate acceptance": [
       "verify review gate acceptance"
     ],
     "verify review rebind require review plan": [
       "verify review rebind require review plan"
+    ],
+    "verify review row": [
+      "verify review row"
     ],
     "verify review row tasks": [
       "verify review row tasks"
