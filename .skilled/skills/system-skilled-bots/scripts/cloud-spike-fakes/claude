@@ -16,6 +16,10 @@
 # that never finishes. FAKE_CLOUD_BAD_ID=1 exits 0 but prints a session id
 # with characters no real id has. FAKE_CLOUD_HANG=1 prints the started
 # session, then hangs as a slow upload would, until the harness kills it.
+# FAKE_CLOUD_EXIT=<code> prints the started session, then exits with that code,
+# and FAKE_CLOUD_CRASH=1 prints it, then dies by SIGSEGV, as a CLI that fails
+# after the session was created would. FAKE_CLOUD_REFUSE=1 prints the
+# `ok: false` line the docs give for a failed session creation and exits 1.
 # FAKE_PROBE_FILE=<path> writes the task it received and whether the trigger
 # token reached it.
 set -eu
@@ -55,6 +59,10 @@ fi
 if [ -n "${FAKE_PROBE_FILE:-}" ]; then
   printf 'task=%s\ntoken=%s\n' "$cloud" "${BOTS_SPIKE_ROUTINE_TOKEN:+present}" > "$FAKE_PROBE_FILE"
 fi
+if [ -n "${FAKE_CLOUD_REFUSE:-}" ]; then
+  printf '{"ok":false,"error":"Session creation failed"}\n'
+  exit 1
+fi
 if [ -n "${FAKE_CLOUD_BAD_ID:-}" ]; then
   printf '{"ok":true,"session_id":"../session 01FAKE","url":"https://claude.ai/code/session_01FAKEBADID"}\n'
   exit 0
@@ -77,6 +85,12 @@ if [ "$format" = "json" ]; then
   printf '{"ok":true,"session_id":"%s","url":"%s"}\n' "$session" "$url"
 else
   printf 'Sent to cloud session.\nSession ID: %s\nView: %s?from=cli&m=0\n' "$session" "$url"
+fi
+if [ -n "${FAKE_CLOUD_CRASH:-}" ]; then
+  kill -s SEGV "$$"
+fi
+if [ -n "${FAKE_CLOUD_EXIT:-}" ]; then
+  exit "$FAKE_CLOUD_EXIT"
 fi
 if [ -n "${FAKE_CLOUD_HANG:-}" ]; then
   # exec, so the kill reaches the sleeping process and no orphan holds the output pipe open.

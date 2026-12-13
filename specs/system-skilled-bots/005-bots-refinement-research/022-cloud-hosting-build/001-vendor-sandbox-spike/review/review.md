@@ -102,4 +102,81 @@ Not checked: the whole bots suite (the machine is loaded, and the brief limits t
 
 Review status: REQUESTED_CHANGES
 
+First re-check counts: p0=0, p1=1.
+
+## Second re-check
+
+Re-read `git diff abcbdffe42b..58adb55d31d` (the fix) and the merge `68ee4d8ed4a`. The merge changes no cloud-spike file. I used only fakes, loopback servers and throwaway temp folders. A few probes used throwaway stand-in scripts under `--live`: temp shell scripts that are not vendor binaries and reach nothing outside.
+
+### Status
+
+| ID | Status | Evidence |
+|----|--------|----------|
+| F10 | fixed for the three probed paths | All three report exit 5, `started-unknown`, `sent: true`:<br>(a) **Start killed at the bound.** The fake claude with `FAKE_CLOUD_HANG=1` and `--call-seconds 1` kept `id` `session_01FAKECLOUDSPIKE0001`, its `url` and `raw`. A codex stand-in that printed a task URL, then hung, kept `id` `task_e_HANG1` and its `url`.<br>(b) **Trigger never answers.** The server received the POST, and the run returned exit 5 after 1 s.<br>(c) **2xx, then the body breaks off.** Exit 5 when the connection was reset, and exit 5 when the body stalled past the bound.<br>`unavailable` with `sent: false` came only where nothing went out: `ECONNREFUSED` on a closed loopback port (IPv4 and `[::1]`), and a spawn failure (a bad interpreter under `--live`). The tests cover the hang, never-answers and mid-body cases. |
+| F11 | fixed | The fix checks `--codex-env` against `SAFE_ID` and passes it as `--env=<id>`. `--attempts=4`, `a b`, `../x` and `e;rm` each exited 2 with one usage line, and the fake never ran. `env_ok-1` reached the fake as `env=env_ok-1`. |
+| F9 | open, coordinator's | Unchanged by design. |
+
+### Ruling on the builder's call
+
+The builder's call is that a nonzero CLI exit, `ok: false` and any HTTP 4xx or 5xx all mean `unavailable` with `sent: true`. That is not safe for 008 as written.
+
+Four probes report `unavailable` and drop an id the output itself proves exists:
+- A claude stand-in printed `{"ok":true,"session_id":"session_EXIT1",...}`, then exited 1. The result was exit 3 with `id: null`.
+- The same session printed as `Session ID: session_SEGV1`, followed by a SIGSEGV, also gave exit 3 with `id: null`. A crash by signal is not a vendor's answer at all.
+- A codex stand-in printed `https://chatgpt.com/codex/tasks/task_e_EXIT1`, then exited 1. The result was exit 3 with `id: null`, and the URL survived only inside `reason`.
+- An HTTP 500, 502, 503 or 504 whose body held `claude_code_session_id` gave exit 3 with `id: null`.
+
+Why these are ambiguous: in the last Codex source that shipped `codex cloud`, `exec` creates the task and then prints its URL. An error between the two exits 1 with the task already created. A gateway 502 or 504 can come after the backend accepted the fire.
+
+What stays `unavailable` with `sent: true`:
+- **HTTP 4xx.** The documented 4xx answers are auth, validation and rate limits (400, 401, 403, 404, 429), and they reject before anything is created. I agree with your lean.
+- **A claude `{"ok": false, ...}` line.** The docs name it as "Session creation failed".
+
+What must become `started-unknown` (`sent: true`, keeping any id or URL found in the output or body):
+- **HTTP 5xx.**
+- **Any CLI exit after spawn that ended by a signal other than the harness's own timeout kill.**
+- **Any nonzero CLI exit, unless the output proves rejection.** Proof means a claude `ok: false` line, or a Codex parser usage error (exit 2, which clap uses for usage errors before any network call).
+- **Any exit whose output carries a usable session id or task URL**, whatever the exit code.
+
+A short list of documented Claude pre-flight messages, such as an organization policy that disables cloud sessions or a missing claude.ai sign-in, could also count as proof. That list is brittle. I would leave it to the operator's live run (OA6) to record the real outputs, and let 008 narrow from there. This is F12 below.
+
+### Rating of Known Limitation 5
+
+**Known Limitation 5:** an unexpected internal error reports `unavailable` with `sent: false`.
+
+**Rating: P2 (F13).** I found no throwing path after the start goes out:
+- `runCommand` never rejects.
+- Each JSON and URL parse is wrapped.
+- `awaitReply` uses `fs.existsSync`, which does not throw.
+
+So reach is low today. But `plan.md` now tells 008 that `sent: false` is always safe to read as "nothing went out", and the catch-all breaks that contract if a later edit ever reaches it after a spawn or fetch.
+
+**Fix:** set a `sent` marker on the run context just before `spawn` or `fetch`. In the catch, report `started-unknown` with `sent: true` when the marker is set, and keep `unavailable` with `sent: false` only when it is not.
+
+### New findings
+
+| ID | Severity | File:line | What is wrong | Why it matters | Suggested fix |
+|----|----------|-----------|---------------|----------------|---------------|
+| F12 | P1 | `.skilled/skills/system-skilled-bots/scripts/cloud-spike.cjs:273-282` (`failedStart`), `:441` (HTTP non-2xx) | A nonzero CLI exit after spawn, a crash by signal, and an HTTP 5xx are all reported as `unavailable` (exit 3), even when the output proves a task exists. Any printed id or URL is then dropped. The four probes in the ruling above show it. | 008 is told to treat `unavailable` as a refused dispatch. A task the vendor created, shown by its own printed id, would then keep running and spending plan usage with nothing to find or stop it. This is the defect class of F2 and F10. Reach: a network drop or CLI error after the create call, or a gateway 5xx. | Apply the ruling above. Keep `unavailable` with `sent: true` for HTTP 4xx, a claude `ok: false` line and a Codex exit 2. Map 5xx, signal deaths and other nonzero exits to `started-unknown`, and run `claudeLearned` or `codexLearned` (or the fire body parse) on every post-send failure so a printed id survives. Add fakes or test cases: a session printed then exit 1, a URL printed then exit 1, and a 502 with a session id in its body. |
+| F13 | P2 | `.skilled/skills/system-skilled-bots/scripts/cloud-spike.cjs:486-490` | Known Limitation 5: the catch-all reports `sent: false`. | It breaks the "`sent: false` is always safe" contract if it is ever reached after a spawn or fetch. | Add a sent marker on the run context and use it in the catch. |
+| F14 | P2 | `.skilled/skills/system-skilled-bots/scripts/cloud-spike.cjs:77, 284-289, 424-429` | Three fetch failures happen before anything goes out, yet report `started-unknown` with `sent: true`: a token with a control character ("invalid Authorization header", server received 0 requests), a TLS handshake failure (https to a plain server, server received 0 requests), and a fetch-spec blocked port ("bad port"). | This fails in the safe direction, so no task is orphaned. But each of these is a deterministic setup error, and every retry would open a run with no id that can never close. | Check the token against a header-safe pattern before fetching. Treat a `TypeError` that has no network cause, and TLS or certificate error codes, as failures before sending. |
+
+### Checks run
+
+- `(cd runtime && npx vitest run --no-coverage tests/cloud-spike.vitest.ts tests/bot-check.vitest.ts)`: 2 files passed, 113 tests passed (113), exit 0. Of those, 27 cases are in `cloud-spike.vitest.ts`. Load average was near 23.
+- `npm run typecheck` in the runtime: exit 0.
+- Bypass and label grep over the added lines of the three cloud-spike code files: no match.
+- Probes, from scratchpad scripts with temp folders removed afterwards:
+  - the three F10 paths, plus the stalled body;
+  - a refused connection on IPv4 and `[::1]`;
+  - HTTP 400, 401, 429, 500, 502, 503 and 504;
+  - a spawn failure;
+  - the nonzero, signal and `ok: false` exits;
+  - the token with a control character, and the TLS failure;
+  - five `--codex-env` values.
+
+Not checked: the whole bots suite (the machine is loaded, and the brief limits the run to these files), real vendor CLIs and their real exit codes (no live run, by design), and DNS failure (it would need a lookup outside loopback).
+
+Review status: REQUESTED_CHANGES
+
 COUNTS p0=0 p1=1

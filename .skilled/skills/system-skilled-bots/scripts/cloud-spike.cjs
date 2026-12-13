@@ -45,8 +45,10 @@
 // 5 started-unknown: the start went out and then something failed, so the
 // vendor may hold the task, and the result carries whatever id, URL or raw text
 // came back for finding and stopping it. The `sent` field says whether the
-// start went out at all: an `unavailable` with `sent: true` is a definite
-// refusal from the vendor (a nonzero CLI exit, `ok: false`, an HTTP 4xx or 5xx).
+// start went out at all. An `unavailable` with `sent: true` is a definite
+// refusal that proves no task was created: an HTTP 4xx, a Claude `ok: false`
+// line, or a Codex usage error (exit 2) before any network call. Any printed
+// session id or task URL makes the run started-unknown whatever the exit.
 
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
@@ -74,7 +76,13 @@ const SAFE_ID = /^[A-Za-z0-9_-]{1,200}$/;
 const CODEX_STATUS = /^\[(PENDING|READY|APPLIED|ERROR)\]/;
 const ANSI = /\u001b\[[0-9;]*m/g;
 // Fetch failures that happen while connecting, before any byte of the request went out.
-const PRE_SEND_CODES = new Set(['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN', 'EHOSTUNREACH', 'ENETUNREACH', 'UND_ERR_CONNECT_TIMEOUT']);
+const PRE_SEND_CODES = new Set(['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN', 'EHOSTUNREACH', 'ENETUNREACH', 'UND_ERR_CONNECT_TIMEOUT', 'UND_ERR_INVALID_ARG']);
+// TLS fails during the handshake, before any byte of the HTTP request is written.
+const TLS_CODE = /^ERR_(SSL|TLS)_|CERT/;
+// Characters a bearer header value can carry; anything else fails before sending.
+const HEADER_SAFE = /^[\x21-\x7e]+$/;
+// The exit code clap gives a usage error, which it raises before any network call.
+const CODEX_USAGE_EXIT = 2;
 
 class Refusal extends Error {}
 
@@ -266,25 +274,39 @@ function unavailable(base, reason) {
 }
 
 /**
- * How a start call that went out but did not finish cleanly ends. A call
- * killed at the bound may have reached the vendor, so it is started-unknown;
- * a call that exited nonzero on its own is the vendor's definite refusal.
+ * Reads a start call. A call that never spawned sent nothing. Once it spawned,
+ * a printed id or URL always means the vendor may hold that task, whatever the
+ * exit, a crash or a kill. Without one, only `rejected` (proof the vendor
+ * created nothing) keeps the run unavailable. Returns `{ started }` for a clean
+ * start with a usable id, otherwise `{ outcome }`.
  */
-function failedStart(base, label, call, parse) {
-  if (!call.spawned) return unavailable(base, callFailure(label, call));
+function settleStart(base, label, call, learned, rejected) {
+  if (!call.spawned) return { outcome: unavailable(base, callFailure(label, call)) };
   const sent = { ...base, sent: true };
-  if (call.timedOut) {
-    const learned = parse(call.stdout);
-    return startedUnknown({ ...sent, ...learned }, callFailure(label, call), call.stdout.replace(ANSI, '').trim());
-  }
-  return unavailable(sent, callFailure(label, call));
+  const raw = call.stdout.replace(ANSI, '').trim();
+  const clean = !call.error && call.code === 0;
+  if (clean && learned.id) return { started: { ...sent, ...learned } };
+  const reason = clean ? `${label} exited 0 but printed no usable id` : callFailure(label, call);
+  if (learned.id || learned.url) return { outcome: startedUnknown({ ...sent, ...learned }, reason, raw) };
+  if (rejected) return { outcome: unavailable(sent, rejected) };
+  return { outcome: startedUnknown(sent, reason, raw) };
 }
 
-/** True when a fetch failed while connecting, so no part of the request went out. */
+/**
+ * True when a fetch failed before any byte of the request went out: while
+ * building the request, refusing the port, resolving or connecting, or during
+ * the TLS handshake. A timeout or a reset after that may follow a fire the
+ * server accepted, so it is not.
+ */
 function failedBeforeSending(error) {
-  const cause = error && error.cause;
-  const code = cause && (cause.code || (Array.isArray(cause.errors) && cause.errors[0] && cause.errors[0].code));
-  return PRE_SEND_CODES.has(code);
+  if (!error || error.name === 'TimeoutError' || error.name === 'AbortError') return false;
+  const cause = error.cause;
+  // A TypeError with no network cause is fetch refusing to build the request.
+  if (!cause) return error instanceof TypeError;
+  const code = cause.code || (Array.isArray(cause.errors) && cause.errors[0] && cause.errors[0].code) || '';
+  if (PRE_SEND_CODES.has(code) || TLS_CODE.test(code)) return true;
+  // The fetch standard's blocked ports fail with a bare message and no code.
+  return !code && cause.message === 'bad port';
 }
 
 /**
@@ -337,6 +359,20 @@ function codexLearned(stdout) {
   return { id: id && SAFE_ID.test(id) ? id : null, url };
 }
 
+/** The session id and URL a trigger answer names, kept only when the id is usable. */
+function routineLearned(body) {
+  let fired;
+  try {
+    fired = JSON.parse(body);
+  } catch {
+    return { id: null, url: null, json: false };
+  }
+  const object = fired && typeof fired === 'object' ? fired : {};
+  const id = typeof object.claude_code_session_id === 'string' && SAFE_ID.test(object.claude_code_session_id) ? object.claude_code_session_id : null;
+  const url = typeof object.claude_code_session_url === 'string' ? object.claude_code_session_url : null;
+  return { id, url, json: true };
+}
+
 /** The task id at the end of a Codex task URL, or null when the URL does not parse. */
 function codexTaskId(url) {
   try {
@@ -346,37 +382,35 @@ function codexTaskId(url) {
   }
 }
 
-async function runClaude(options, env) {
+async function runClaude(options, env, progress) {
   const binary = findBinary('claude', env.PATH);
   const base = binaryBase('claude', binary);
   if (!binary) return unavailable(base, 'claude was not found on PATH');
   guardBinary(binary, options.live);
 
+  progress.sent = true;
   const call = await runCommand(binary, [`--cloud=${options.task}`, '--output-format', 'json'], env, options.callMs);
-  if (call.error || call.code !== 0) return failedStart(base, 'claude --cloud', call, claudeLearned);
-  const sent = { ...base, sent: true };
-  const started = parseClaudeStart(call.stdout);
-  if (started.error) return unavailable(sent, `claude --cloud answered ok: false: ${started.error}`);
-  if (!started.id || !SAFE_ID.test(started.id)) {
-    return startedUnknown({ ...sent, url: started.url }, 'claude --cloud exited 0 but printed no usable session id', call.stdout.replace(ANSI, '').trim());
-  }
-  return awaitReply({ ...sent, id: started.id, url: started.url }, options, env);
+  // The docs name an `ok: false` line as "Session creation failed", so it proves no session exists.
+  const refused = parseClaudeStart(call.stdout).error;
+  const settled = settleStart(base, 'claude --cloud', call, claudeLearned(call.stdout), refused ? `claude --cloud answered ok: false: ${refused}` : null);
+  if (settled.outcome) return settled.outcome;
+  return awaitReply(settled.started, options, env);
 }
 
-async function runCodex(options, env) {
+async function runCodex(options, env, progress) {
   const binary = findBinary('codex', env.PATH);
   const base = binaryBase('codex', binary);
   if (!binary) return unavailable(base, 'codex was not found on PATH');
   guardBinary(binary, options.live);
 
+  progress.sent = true;
   const call = await runCommand(binary, ['cloud', 'exec', `--env=${options.codexEnv}`, '--', options.task], env, options.callMs);
-  if (call.error || call.code !== 0) return failedStart(base, 'codex cloud exec', call, codexLearned);
-  const sent = { ...base, sent: true };
-  const printed = call.stdout.replace(ANSI, '').trim();
-  const { id, url } = codexLearned(call.stdout);
-  if (!id) {
-    return startedUnknown({ ...sent, url }, 'codex cloud exec exited 0 but printed no usable task URL', printed);
-  }
+  // exec creates the task before it prints the URL, so an exit 1 may follow a created task; only a usage error proves none.
+  const usageError = !call.error && call.code === CODEX_USAGE_EXIT;
+  const settled = settleStart(base, 'codex cloud exec', call, codexLearned(call.stdout), usageError ? `${callFailure('codex cloud exec', call)} (a usage error, before any network call)` : null);
+  if (settled.outcome) return settled.outcome;
+  const sent = settled.started;
+  const { id, url } = sent;
 
   // Status exits 1 for every state except READY, so the exit code alone says nothing; the label line decides.
   const outcome = await pollUntil(async () => {
@@ -390,7 +424,7 @@ async function runCodex(options, env) {
   return { ...sent, id, url, ...outcome, completion: 'codex-status' };
 }
 
-async function runRoutine(options, env) {
+async function runRoutine(options, env, progress) {
   const base = { vendor: 'routine', id: null, url: null, sent: false, binary: null, fake: false };
   const target = env.BOTS_SPIKE_ROUTINE_URL;
   const token = env[TOKEN_ENV];
@@ -406,7 +440,10 @@ async function runRoutine(options, env) {
     throw new Refusal(`refused: ${parsed.hostname} is not a loopback address; pass --live to fire a real scheduled task`);
   }
 
+  if (!HEADER_SAFE.test(token)) return unavailable(base, 'BOTS_SPIKE_ROUTINE_TOKEN holds a space or control character a header cannot carry');
+
   let response;
+  progress.sent = true;
   try {
     response = await fetch(parsed, {
       method: 'POST',
@@ -438,20 +475,19 @@ async function runRoutine(options, env) {
   } catch (error) {
     bodyError = error;
   }
-  if (!response.ok) return unavailable(sent, `the trigger answered HTTP ${response.status}: ${firstLine(body) || (bodyError ? 'body broke off' : 'no body')}`);
+  const learned = routineLearned(body);
+  const { id, url } = learned;
+  if (!response.ok) {
+    const answer = `the trigger answered HTTP ${response.status}: ${firstLine(body) || (bodyError ? 'body broke off' : 'no body')}`;
+    if (id) return startedUnknown({ ...sent, id, url }, answer, body.trim());
+    // A 4xx (auth, validation, rate limit) rejects before anything is created; a 5xx can come after the backend accepted the fire.
+    if (response.status < 500) return unavailable(sent, answer);
+    return startedUnknown({ ...sent, url }, answer, body.trim());
+  }
   // A 2xx means the fire was accepted, so from here a missing id is an unknown session, not an absent one.
-  if (bodyError) return startedUnknown(sent, `the trigger answered HTTP ${response.status}, then its body broke off: ${bodyError.message}`, body.trim());
-  let fired;
-  try {
-    fired = JSON.parse(body);
-  } catch {
-    return startedUnknown(sent, 'the trigger answered 2xx with a body that is not JSON', body.trim());
-  }
-  const id = fired && typeof fired === 'object' ? fired.claude_code_session_id : undefined;
-  const url = fired && typeof fired === 'object' && typeof fired.claude_code_session_url === 'string' ? fired.claude_code_session_url : null;
-  if (typeof id !== 'string' || !SAFE_ID.test(id)) {
-    return startedUnknown({ ...sent, url }, 'the trigger answered 2xx without a usable claude_code_session_id', body.trim());
-  }
+  if (bodyError) return startedUnknown({ ...sent, id, url }, `the trigger answered HTTP ${response.status}, then its body broke off: ${bodyError.message}`, body.trim());
+  if (!learned.json) return startedUnknown(sent, 'the trigger answered 2xx with a body that is not JSON', body.trim());
+  if (!id) return startedUnknown({ ...sent, url }, 'the trigger answered 2xx without a usable claude_code_session_id', body.trim());
   return awaitReply({ ...sent, id, url }, options, env);
 }
 
@@ -464,9 +500,11 @@ const ADAPTERS = { claude: runClaude, codex: runCodex, routine: runRoutine };
 /** Runs one spike and returns the exit code with the text for each stream. */
 async function main(argv, env) {
   let options;
+  // Set just before a start command spawns or the trigger request goes out, so the catch below never reports sent: false after that.
+  const progress = { sent: false };
   try {
     options = readOptions(argv);
-    const outcome = await ADAPTERS[options.vendor](options, env);
+    const outcome = await ADAPTERS[options.vendor](options, env, progress);
     const result = {
       vendor: outcome.vendor,
       id: outcome.id,
@@ -486,8 +524,9 @@ async function main(argv, env) {
   } catch (error) {
     if (error instanceof Refusal) return { code: EXIT_REFUSED, stdout: '', stderr: `cloud-spike: ${error.message}\n` };
     const vendor = options ? options.vendor : null;
-    const result = { vendor, id: null, url: null, state: 'unavailable', finished: false, polls: 0, completion: null, sent: false, reason: `internal error: ${error.message}` };
-    return { code: EXIT_BY_STATE.unavailable, stdout: `${JSON.stringify(scrubFields(result, env))}\n`, stderr: '' };
+    const state = progress.sent ? 'started-unknown' : 'unavailable';
+    const result = { vendor, id: null, url: null, state, finished: false, polls: 0, completion: null, sent: progress.sent, reason: `internal error: ${error.message}` };
+    return { code: EXIT_BY_STATE[state], stdout: `${JSON.stringify(scrubFields(result, env))}\n`, stderr: '' };
   }
 }
 
