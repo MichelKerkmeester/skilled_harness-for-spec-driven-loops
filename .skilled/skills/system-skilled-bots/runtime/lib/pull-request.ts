@@ -357,17 +357,31 @@ export function configKeyName(key: string): string {
   return shown.replace(/[^a-z0-9.*_-]/g, '?');
 }
 
-/** Whether a config key is one of a branch's own `branch.<name>.*` keys, the name compared exactly. */
-function ownBranchKey(key: string, branch: string): boolean {
+/** A config key's section, subsection and variable; the section and variable lowercased, the subsection as written. */
+function keyParts(key: string): { section: string; subsection: string | null; variable: string } {
   const first = key.indexOf('.');
   const last = key.lastIndexOf('.');
-  return first !== last && key.slice(0, first).toLowerCase() === 'branch' && key.slice(first + 1, last) === branch;
+  if (first === last) return { section: key.slice(0, first).toLowerCase(), subsection: null, variable: key.slice(last + 1).toLowerCase() };
+  return { section: key.slice(0, first).toLowerCase(), subsection: key.slice(first + 1, last), variable: key.slice(last + 1).toLowerCase() };
+}
+
+/**
+ * Whether an entry is the upstream of the run's own branch, the branch name compared exactly: its
+ * `merge`, or its `remote` when that names, plainly, a remote the baseline already had. A remote
+ * given as a URL, a push remote, a rebase setting or any other variable of the branch is not one,
+ * because it can send the operator's own push or pull somewhere new.
+ */
+function ownUpstreamEntry(entry: ConfigEntry, branch: string, knownRemotes: ReadonlySet<string>): boolean {
+  const { section, subsection, variable } = keyParts(entry.key);
+  if (section !== 'branch' || subsection !== branch) return false;
+  if (variable === 'merge') return true;
+  return variable === 'remote' && /^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(entry.value) && knownRemotes.has(entry.value);
 }
 
 /**
  * The repository-scope config entries a run added or changed against its baseline: the shared
  * config of the operator's checkout, which a bot tree writes through. A removed entry is not one,
- * and neither is a key of the run's own branch, such as the upstream a bot set for it.
+ * and neither is the upstream a bot set for the run's own branch to a remote the baseline had.
  *
  * @returns The keys as configKeyName shows them, in listing order, or `config-unreadable`.
  */
@@ -376,6 +390,12 @@ export function sharedConfigChanges(workDir: string, env: NodeJS.ProcessEnv, bas
   if (!listed.ok) return listed;
   const before = new Map<string, number>();
   for (const digest of baseline) before.set(digest, (before.get(digest) ?? 0) + 1);
+  // A remote the baseline had is one whose URL entry is in it unchanged.
+  const knownRemotes = new Set<string>();
+  for (const entry of listed.value) {
+    const { section, subsection, variable } = keyParts(entry.key);
+    if (section === 'remote' && subsection !== null && variable === 'url' && before.has(entryDigest(entry))) knownRemotes.add(subsection);
+  }
   const changed: string[] = [];
   for (const entry of listed.value) {
     const digest = entryDigest(entry);
@@ -384,7 +404,7 @@ export function sharedConfigChanges(workDir: string, env: NodeJS.ProcessEnv, bas
       before.set(digest, left - 1);
       continue;
     }
-    if (entry.scope === 'local' && !(ownBranch !== null && ownBranchKey(entry.key, ownBranch))) changed.push(configKeyName(entry.key));
+    if (entry.scope === 'local' && !(ownBranch !== null && ownUpstreamEntry(entry, ownBranch, knownRemotes))) changed.push(configKeyName(entry.key));
   }
   return { ok: true, value: [...new Set(changed)] };
 }

@@ -87,4 +87,5 @@ and findings belong here.
 | Review | Three P0s (submodule recursion, signature program in the title read, followed tags), one P1 (denylist) and four P2s, all fixed with a test each; see `implementation-summary.md` |
 | Fourth round | Merged the runner signal handler and wired its stopping state with three combined signal tests; the config-change notice has its own id. Named set 305 passed (305) |
 | Fifth round | Comparison limited to opted-in bots again (REQ-007 is frozen; the every-run comparison is a proposed follow-up), own branch keys exempt, the push refused only by the step's own check. Eight-file set 335 passed (335) |
+| Sixth round | Own-branch exemption narrowed to `merge` and a `remote` naming a known remote; a URL-valued remote raises the item. Four-file set 216 passed (216) |
 <!-- /ANCHOR:log -->

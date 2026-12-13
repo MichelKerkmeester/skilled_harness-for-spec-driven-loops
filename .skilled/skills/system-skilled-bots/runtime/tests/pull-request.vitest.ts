@@ -392,26 +392,32 @@ describe('pull request step through the runner', () => {
     expect(listNeedsYouItems(world.stateRoot, IDENTITY).items.map((listing) => listing.item.id)).toEqual([parked.runId]);
   }, 60_000);
 
-  it('opens the pull request of a run that set its own upstream and raises no notice, but tells a change to another branch', async () => {
+  it('opens the pull request of a run that set its own upstream to origin and raises no notice, but tells a URL upstream and another branch', async () => {
     const api = await fake();
     const tracked = prWorld(api);
-    const home = git(tracked.checkoutRoot, ['rev-parse', '--abbrev-ref', 'HEAD']);
-    writeBot(tracked, 'tracker', prBot('tracker', `STUB:commit=fix.txt\nSTUB:upstream=${home}\n`));
+    writeBot(tracked, 'tracker', prBot('tracker', 'STUB:commit=fix.txt\nSTUB:upstream=origin\n'));
     const opened = await runBot(tracked.input('tracker', { senders: {}, pushUrl: bareRemote() }));
     const branch = recordOf(tracked, opened.runId as string).evidence.branch as string;
-    expect(git(tracked.checkoutRoot, ['config', '--get', `branch.${branch}.merge`])).toBe(`refs/heads/${home}`);
+    expect(git(tracked.checkoutRoot, ['config', '--get', `branch.${branch}.remote`])).toBe('origin');
+    expect(git(tracked.checkoutRoot, ['config', '--get', `branch.${branch}.merge`])).toBe(`refs/heads/${branch}`);
     expect(recordOf(tracked, opened.runId as string).evidence.pullRequest).toMatchObject({ state: 'opened', number: 1 });
     expect(listNeedsYouItems(tracked.stateRoot, IDENTITY).items).toEqual([]);
 
-    const other = prWorld(api);
-    writeBot(other, 'steerer', prBot('steerer', 'STUB:commit=fix.txt\nSTUB:git-config=branch.main.pushRemote=origin\n'));
-    const steered = await runBot(other.input('steerer', { senders: {}, pushUrl: bareRemote() }));
-    const runId = steered.runId as string;
-    expect(recordOf(other, runId).evidence.pullRequest).toMatchObject({ state: 'refused', reason: 'push-config-refused', detail: 'branch.*.pushremote' });
-    const notice = readNeedsYouItem(other.stateRoot, IDENTITY, `${runId}${CONFIG_CHANGED_NOTICE_SUFFIX}`);
-    if (!notice.ok) throw new Error(notice.reason);
-    expect(notice.value.question).toBe(`This repository's git config changed during run ${runId} of bot steerer: branch.*.pushremote. Nothing was undone. Reply dismiss once you have looked.`);
-  }, 120_000);
+    // A URL in the branch's remote sends the operator's own pull or push there, so it is told.
+    for (const [botId, stub, keys] of [
+      ['redirector', 'STUB:upstream=https://attacker.example/x.git', 'branch.*.remote'],
+      ['steerer', 'STUB:git-config=branch.main.pushRemote=origin', 'branch.*.pushremote'],
+    ] as const) {
+      const world = prWorld(api);
+      writeBot(world, botId, prBot(botId, `STUB:commit=fix.txt\n${stub}\n`));
+      const outcome = await runBot(world.input(botId, { senders: {}, pushUrl: bareRemote() }));
+      const runId = outcome.runId as string;
+      const notice = readNeedsYouItem(world.stateRoot, IDENTITY, `${runId}${CONFIG_CHANGED_NOTICE_SUFFIX}`);
+      if (!notice.ok) throw new Error(`${botId}: ${notice.reason}`);
+      expect(notice.value.question).toBe(`This repository's git config changed during run ${runId} of bot ${botId}: ${keys}. Nothing was undone. Reply dismiss once you have looked.`);
+      if (botId === 'steerer') expect(recordOf(world, runId).evidence.pullRequest).toMatchObject({ state: 'refused', reason: 'push-config-refused', detail: 'branch.*.pushremote' });
+    }
+  }, 180_000);
 
   it('keeps the record of a bot that does not opt in free of any pull request field', async () => {
     const api = await fake();
