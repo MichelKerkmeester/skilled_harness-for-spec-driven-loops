@@ -104,6 +104,8 @@ A third run after the UI review, from the release build of `b37f3dd5421` (sha256
 - `desktop/121-stacked-page.png`: taken with `show=file:show-hello.json`, so hello's question card draws on the stacked page; the fixture item has expired, so it says `expired` and offers no answer key.
 - `desktop/126-stacked-page-ask.png` (new): the stacked page with no timeline read, the folded ask row naming the question at 80 columns.
 
+A fourth run after the UI re-check, from the release build of `1412b1b006a` (sha256 `727fd644…29e3ac`), retook all eleven. Only 121 drew differently: it now uses the harness payload `show-hello-live.json`, whose question expires in 2099, so the card is live and offers `Alt+N → answer`.
+
 `assets/screenshots/terminal-screen/index.md` and `contact-sheet.html` carry the new rows. Every other published picture still shows the tabbed screen; the full retake is the docs-and-pictures phase's scope.
 <!-- /ANCHOR:how-delivered -->
 
