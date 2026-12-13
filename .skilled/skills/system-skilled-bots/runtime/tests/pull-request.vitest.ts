@@ -152,6 +152,12 @@ function recordOf(world: BotWorld, runId: string): RunRecord {
   return read.value.record;
 }
 
+/** The config baselines kept in an identity's state. */
+function baselineFiles(stateRoot: string): string[] {
+  const folder = join(identityStatePaths(stateRoot, IDENTITY).base, 'pr-config-baselines');
+  return existsSync(folder) ? readdirSync(folder) : [];
+}
+
 function tokenFiles(stateRoot: string): string[] {
   const folder = join(identityStatePaths(stateRoot, IDENTITY).base, 'git-tokens');
   return existsSync(folder) ? readdirSync(folder) : [];
@@ -293,27 +299,28 @@ describe('pull request step through the runner', () => {
     const opened = await runBot(own.input('fixer', { senders: {}, pushUrl: bareRemote() }));
     expect(recordOf(own, opened.runId as string).evidence.pullRequest).toMatchObject({ state: 'opened' });
     expect(tokenFiles(own.stateRoot)).toEqual([]);
-    expect(existsSync(join(identityStatePaths(own.stateRoot, IDENTITY).base, 'pr-config-baselines'))
-      ? readdirSync(join(identityStatePaths(own.stateRoot, IDENTITY).base, 'pr-config-baselines')) : []).toEqual([]);
+    expect(baselineFiles(own.stateRoot)).toEqual([]);
+    expect(listNeedsYouItems(own.stateRoot, IDENTITY).items).toEqual([]);
 
-    for (const [planted, keys] of [
-      ['STUB:git-config=core.fsmonitor=/tmp/run-me', 'core.fsmonitor'],
-      ['STUB:git-config=push.autoSetupRemote=false', 'push.autosetupremote'],
-      ['STUB:git-config=submodule.recurse=true', 'submodule.recurse'],
-      ['STUB:git-config=log.showSignature=true\nSTUB:git-config=gpg.program=/tmp/run-me', 'log.showsignature, gpg.program'],
-      ['STUB:git-config=push.followTags=true', 'push.followtags'],
+    for (const [planted, refused, keys] of [
+      ['STUB:git-config=core.fsmonitor=/tmp/run-me', 'core.fsmonitor', 'core.fsmonitor'],
+      ['STUB:git-config=push.autoSetupRemote=false', 'push.autosetupremote', 'push.autosetupremote'],
+      ['STUB:git-config=submodule.recurse=true', 'submodule.recurse', 'submodule.recurse'],
+      ['STUB:git-config=log.showSignature=true\nSTUB:git-config=gpg.program=/tmp/run-me', 'log.showsignature', 'log.showsignature, gpg.program'],
+      ['STUB:git-config=push.followTags=true', 'push.followtags', 'push.followtags'],
     ] as const) {
       const world = prWorld(api);
       operator(world);
       const remote = bareRemote();
       writeBot(world, 'planter', prBot('planter', `STUB:commit=fix.txt\n${planted}\n`));
       const outcome = await runBot(world.input('planter', { senders: {}, pushUrl: remote }));
+      const runId = outcome.runId as string;
       expect(outcome.kind, keys).toBe('completed');
-      expect(recordOf(world, outcome.runId as string).evidence.pullRequest, keys).toMatchObject({ state: 'refused', reason: 'push-config-changed', detail: keys });
+      expect(recordOf(world, runId).evidence.pullRequest, keys).toMatchObject({ state: 'refused', reason: 'push-config-refused', detail: refused });
       expect(remoteHeads(remote), keys).toEqual({});
-      const notice = readNeedsYouItem(world.stateRoot, IDENTITY, `${outcome.runId as string}${CONFIG_CHANGED_NOTICE_SUFFIX}`);
+      const notice = readNeedsYouItem(world.stateRoot, IDENTITY, `${runId}${CONFIG_CHANGED_NOTICE_SUFFIX}`);
       if (!notice.ok) throw new Error(notice.reason);
-      expect(notice.value.question, keys).toContain(`wrote ${keys} into this repository's git config in run ${outcome.runId as string}, so its branch was not sent`);
+      expect(notice.value.question, keys).toBe(`This repository's git config changed during run ${runId} of bot planter: ${keys}. Nothing was undone. Reply dismiss once you have looked.`);
     }
   }, 180_000);
 
@@ -324,7 +331,7 @@ describe('pull request step through the runner', () => {
     const plant = 'STUB:git-config=http.https://github.com/.proxy=http://127.0.0.1:9\nSTUB:git-config=http.https://github.com/.sslVerify=false';
     writeBot(world, 'planter', prBot('planter', `STUB:commit=fix.txt\n${plant}\n`));
     const first = await runBot(world.input('planter', { senders: {}, pushUrl: remote }));
-    expect(recordOf(world, first.runId as string).evidence.pullRequest).toMatchObject({ state: 'refused', reason: 'push-config-changed', detail: 'http.*.proxy, http.*.sslverify' });
+    expect(recordOf(world, first.runId as string).evidence.pullRequest).toMatchObject({ state: 'refused', reason: 'push-config-refused', detail: 'http.*.proxy' });
     const notice = readNeedsYouItem(world.stateRoot, IDENTITY, `${first.runId as string}${CONFIG_CHANGED_NOTICE_SUFFIX}`);
     if (!notice.ok) throw new Error(notice.reason);
     expect(notice.value).toMatchObject({ kind: 'failure-notice', botId: 'planter' });
@@ -350,13 +357,13 @@ describe('pull request step through the runner', () => {
     expect(readConfigBaseline(world.stateRoot, IDENTITY, gone)).toBeNull();
   }, 60_000);
 
-  it('tells a local-only run that failed and wrote the shared config with both notices, though it does not opt in', async () => {
-    const world = botWorld();
-    writeBot(world, 'crasher', ['---', 'id: crasher', 'trigger: {kind: manual}', 'runtime: {kind: cli-codex}', 'isolation: shared', 'delivery: local-only', '---', 'Report on the notes.', 'STUB:git-config=core.fsmonitor=/tmp/run-me', 'STUB:exit=4', ''].join('\n'));
-    const outcome = await runBot(world.input('crasher', { senders: {} }));
+  it('tells an opted-in local-only run that failed and changed the shared config with both notices', async () => {
+    const api = await fake();
+    const world = prWorld(api);
+    writeBot(world, 'crasher', prBot('crasher', 'STUB:git-config=core.fsmonitor=/tmp/run-me\nSTUB:exit=4\n', 'delivery: local-only\n'));
+    const outcome = await runBot(world.input('crasher', { senders: {}, pushUrl: bareRemote() }));
     expect(outcome.kind).toBe('failed');
     const runId = outcome.runId as string;
-    expect(git(world.checkoutRoot, ['config', '--get', 'core.fsmonitor'])).toBe('/tmp/run-me');
 
     const items = listNeedsYouItems(world.stateRoot, IDENTITY).items.map((listing) => listing.item);
     expect(items.map((item) => item.id).sort()).toEqual([runId, `${runId}${CONFIG_CHANGED_NOTICE_SUFFIX}`]);
@@ -364,9 +371,47 @@ describe('pull request step through the runner', () => {
     const failure = items.find((item) => item.id === runId);
     expect(failure?.question).toBe(failureNoticeQuestion('crasher', recordOf(world, runId).exit.reason, runId));
     const changed = items.find((item) => item.id !== runId);
-    expect(changed?.question).toBe(`Bot crasher wrote core.fsmonitor into this repository's git config in run ${runId}. Nothing was undone. Reply dismiss once you have looked.`);
-    expect(Object.keys(recordOf(world, runId).evidence)).not.toContain('pullRequest');
+    expect(changed?.question).toBe(`This repository's git config changed during run ${runId} of bot crasher: core.fsmonitor. Nothing was undone. Reply dismiss once you have looked.`);
+    expect(api.requests).toEqual([]);
   }, 60_000);
+
+  it('takes no baseline and raises no config notice for a bot that does not opt in', async () => {
+    const world = botWorld({ SPECKIT_WORKTREE_BASE: tempDir('bots-wt-base-') });
+    const plain = (id: string, stub: string): string => ['---', `id: ${id}`, 'trigger: {kind: manual}', 'runtime: {kind: cli-codex}', 'isolation: worktree', 'delivery: local-only', '---', 'Report on the notes.', stub, ''].join('\n');
+    writeBot(world, 'writer', plain('writer', 'STUB:git-config=core.fsmonitor=/tmp/run-me'));
+    const wrote = await runBot(world.input('writer', { senders: {} }));
+    expect(wrote.kind).toBe('completed');
+    expect(git(world.checkoutRoot, ['config', '--get', 'core.fsmonitor'])).toBe('/tmp/run-me');
+    expect(listNeedsYouItems(world.stateRoot, IDENTITY).items).toEqual([]);
+
+    // A parked tree keeps an opted-in bot's baseline for its resume; one that does not opt in has none to keep.
+    writeBot(world, 'asker', plain('asker', 'STUB:decide=Which notes?'));
+    const parked = await runBot(world.input('asker', { senders: {} }));
+    expect(parked.kind).toBe('awaiting-decision');
+    expect(baselineFiles(world.stateRoot)).toEqual([]);
+    expect(listNeedsYouItems(world.stateRoot, IDENTITY).items.map((listing) => listing.item.id)).toEqual([parked.runId]);
+  }, 60_000);
+
+  it('opens the pull request of a run that set its own upstream and raises no notice, but tells a change to another branch', async () => {
+    const api = await fake();
+    const tracked = prWorld(api);
+    const home = git(tracked.checkoutRoot, ['rev-parse', '--abbrev-ref', 'HEAD']);
+    writeBot(tracked, 'tracker', prBot('tracker', `STUB:commit=fix.txt\nSTUB:upstream=${home}\n`));
+    const opened = await runBot(tracked.input('tracker', { senders: {}, pushUrl: bareRemote() }));
+    const branch = recordOf(tracked, opened.runId as string).evidence.branch as string;
+    expect(git(tracked.checkoutRoot, ['config', '--get', `branch.${branch}.merge`])).toBe(`refs/heads/${home}`);
+    expect(recordOf(tracked, opened.runId as string).evidence.pullRequest).toMatchObject({ state: 'opened', number: 1 });
+    expect(listNeedsYouItems(tracked.stateRoot, IDENTITY).items).toEqual([]);
+
+    const other = prWorld(api);
+    writeBot(other, 'steerer', prBot('steerer', 'STUB:commit=fix.txt\nSTUB:git-config=branch.main.pushRemote=origin\n'));
+    const steered = await runBot(other.input('steerer', { senders: {}, pushUrl: bareRemote() }));
+    const runId = steered.runId as string;
+    expect(recordOf(other, runId).evidence.pullRequest).toMatchObject({ state: 'refused', reason: 'push-config-refused', detail: 'branch.*.pushremote' });
+    const notice = readNeedsYouItem(other.stateRoot, IDENTITY, `${runId}${CONFIG_CHANGED_NOTICE_SUFFIX}`);
+    if (!notice.ok) throw new Error(notice.reason);
+    expect(notice.value.question).toBe(`This repository's git config changed during run ${runId} of bot steerer: branch.*.pushremote. Nothing was undone. Reply dismiss once you have looked.`);
+  }, 120_000);
 
   it('keeps the record of a bot that does not opt in free of any pull request field', async () => {
     const api = await fake();

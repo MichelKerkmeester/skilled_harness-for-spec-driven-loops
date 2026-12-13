@@ -357,13 +357,21 @@ export function configKeyName(key: string): string {
   return shown.replace(/[^a-z0-9.*_-]/g, '?');
 }
 
+/** Whether a config key is one of a branch's own `branch.<name>.*` keys, the name compared exactly. */
+function ownBranchKey(key: string, branch: string): boolean {
+  const first = key.indexOf('.');
+  const last = key.lastIndexOf('.');
+  return first !== last && key.slice(0, first).toLowerCase() === 'branch' && key.slice(first + 1, last) === branch;
+}
+
 /**
  * The repository-scope config entries a run added or changed against its baseline: the shared
- * config of the operator's checkout, which a bot tree writes through. A removed entry is not one.
+ * config of the operator's checkout, which a bot tree writes through. A removed entry is not one,
+ * and neither is a key of the run's own branch, such as the upstream a bot set for it.
  *
  * @returns The keys as configKeyName shows them, in listing order, or `config-unreadable`.
  */
-export function sharedConfigChanges(workDir: string, env: NodeJS.ProcessEnv, baseline: readonly string[]): Result<string[]> {
+export function sharedConfigChanges(workDir: string, env: NodeJS.ProcessEnv, baseline: readonly string[], ownBranch: string | null = null): Result<string[]> {
   const listed = listCheckoutConfig(workDir, gitEnv(env));
   if (!listed.ok) return listed;
   const before = new Map<string, number>();
@@ -376,7 +384,7 @@ export function sharedConfigChanges(workDir: string, env: NodeJS.ProcessEnv, bas
       before.set(digest, left - 1);
       continue;
     }
-    if (entry.scope === 'local') changed.push(configKeyName(entry.key));
+    if (entry.scope === 'local' && !(ownBranch !== null && ownBranchKey(entry.key, ownBranch))) changed.push(configKeyName(entry.key));
   }
   return { ok: true, value: [...new Set(changed)] };
 }

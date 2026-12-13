@@ -135,6 +135,11 @@ for (const line of prompt.split('\n').filter((entry) => entry.startsWith('STUB:g
   require('node:child_process').execFileSync('git', ['config', setting.slice(0, at), setting.slice(at + 1)], { cwd: process.cwd(), stdio: 'ignore' });
 }
 
+// STUB:upstream=<branch> sets the upstream of the branch checked out in its working folder, the
+// way a bot that tracks a branch writes its own branch keys into the shared config.
+const upstream = directive('upstream');
+if (upstream !== null) require('node:child_process').execFileSync('git', ['branch', `--set-upstream-to=${upstream}`], { cwd: process.cwd(), stdio: 'ignore' });
+
 // STUB:say=<line> prints one line of its own before the closing line, so a scenario can give the
 // answer a marker such as [NO-UPDATE]. STUB:stderr=<text> writes text to stderr, the way a CLI
 // reports a refused provider call, such as a usage limit.

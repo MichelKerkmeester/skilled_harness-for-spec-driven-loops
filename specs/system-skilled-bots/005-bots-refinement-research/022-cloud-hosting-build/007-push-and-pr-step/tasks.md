@@ -55,7 +55,7 @@ contextType: "general"
 ## Phase 3: Verification
 
 - [x] T008 Check the remote URL is unchanged and token-free (`$T/pull-request.vitest.ts`). Verify: the remote URL case prints 0 failed. Evidence: "leaves the remote URL as it was and writes no credential or token into the checkout config" passed.
-- [x] T009 Run the whole gates (`$R`). Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed, and `npm --prefix $R run typecheck` exits 0. Evidence: whole suite left to the coordinator's merge gate per the builder brief; the eleven targeted files printed 368 passed (368), 0 failed after the second review round; after the fourth round the named set (`pull-request`, `runner`, `runner-kill`, `github-app`, `bot-check`, `delivery`, `request-queue`) printed 305 passed (305), and `npm run typecheck` exited 0.
+- [x] T009 Run the whole gates (`$R`). Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed, and `npm --prefix $R run typecheck` exits 0. Evidence: whole suite left to the coordinator's merge gate per the builder brief; the eleven targeted files printed 368 passed (368), 0 failed after the second review round; after the fifth round the named set (`pull-request`, `runner`, `runner-kill`, `github-app`, `bot-check`, `delivery`, `request-queue`, `routine-state`) printed 335 passed (335), and `npm run typecheck` exited 0.
 - [x] T010 Check the whole diff for bypass flags and ephemeral labels (all changed files). Verify: the CHK-011 and CHK-013 commands in this file print nothing. Evidence: CHK-013 prints nothing; CHK-011 prints only `'X-GitHub-Api-Version': '2022-11-28'`, GitHub's API version date.
 <!-- /ANCHOR:phase-3 -->
 
@@ -124,7 +124,7 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 ## Testing Checklist
 
 - [x] CHK-020 [P0] All acceptance criteria met. Verify: every row of `acceptance-criteria.md` reads `Met`. Evidence: all seven rows read `Met`.
-- [x] CHK-021 [P0] The suites this phase touches pass. Verify: `(cd $R && npx vitest run --no-coverage)` reports 0 failed. Evidence: the eleven targeted files 368 passed (368), 0 failed after the second review round, and the seven-file named set 305 passed (305) after the fourth; the whole suite is the coordinator's merge gate per the builder brief.
+- [x] CHK-021 [P0] The suites this phase touches pass. Verify: `(cd $R && npx vitest run --no-coverage)` reports 0 failed. Evidence: the eleven targeted files 368 passed (368), 0 failed after the second review round, and the eight-file named set 335 passed (335) after the fifth; the whole suite is the coordinator's merge gate per the builder brief.
 - [x] CHK-022 [P1] The three edge cases in spec.md each have a test. Verify: the new vitest files hold one case per edge case and print 0 failed. Evidence: no commits, a rejected non-fast-forward push and a refused create call each have a case, all passed.
 - [x] CHK-023 [P1] No real account, network service or spend is used by any test. Verify: `rg -n -e 'api.github.com' -e 'api.anthropic.com' -e 'api.openai.com' $T` finds no URL a test calls without a fake base URL. Evidence: every API call in the new tests goes to the loopback fake's `apiBase`, and every push to a local bare repository.
 <!-- /ANCHOR:testing -->

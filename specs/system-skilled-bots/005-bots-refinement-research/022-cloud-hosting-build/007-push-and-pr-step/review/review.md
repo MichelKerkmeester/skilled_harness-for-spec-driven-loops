@@ -112,4 +112,55 @@ Reviewed `git diff b43ed605408..d0097ea7f5a` (the F-009 fix) and the merge `662a
 
 Open after second re-check: P0 F-011. P2 F-005 (macOS part), F-010, F-012, F-013.
 
-COUNTS p0=1 p1=0
+## Third re-check of 3aba2b3aa4d, merge 70246e702b3 and f061f92eda8
+
+Reviewed `git diff 662a2cb8479..3aba2b3aa4d` (the F-011 fix) and `git diff 70246e702b3..f061f92eda8` (the notice id and comparing every run). For the merge `70246e702b3`, I read only this child's lines in `runner.ts` against the integration side `5960b41cef6`. Every probe ran with tsx against the worktree's `lib/pull-request.ts`, with a throwaway state root under the scratchpad set as `SKILLED_BOTS_STATE_ROOT`, and the folder was removed afterwards.
+
+### Status
+
+| ID | Status | Evidence |
+|----|--------|----------|
+| F-011 | Fixed | My two-run theft, rerun through the real `deliverPullRequest`: run N plants `http.https://github.com/.proxy` and `.sslVerify=false` in the shared config, and run N+1 takes its baseline the way the runner does. Result: `refused` / `push-config-refused` / detail `http.*.proxy`, with `fake API requests: 0`, so nothing was minted. `TRANSPORT_KEY` is matched before the baseline is consulted. An uppercase `[HTTP "https://github.com/"] PROXY` section is listed by git as `http.https://github.com/.proxy` and refused. The old-style `[http.https://github.com/]` section is a config parse error, so the listing fails and the step refuses. Unscoped `http.cookieFile`, `http.sslCAInfo` and `http.curloptResolve` are refused even when they are in the baseline. Shared-config drift during a run refuses that run's push as `push-config-changed`. The new test "never lets transport keys an earlier run planted in the shared config into a later push" covers the two-run case. |
+| F-010 | Fixed | The runner passes `stopping: () => processStopping() !== null` and also checks `stoppingAfterEvent` before the step. The three spawn tests cover a signal while the token is held (token file gone, remote empty, no create call, the process dies by `SIGTERM`), a signal before the step (`pr-skipped: stopping`, no API request) and a drain signalled during its first push (one stub run, the second request left in the inbox, no push). "Dies by `SIGTERM`" is the single re-raise, and an empty remote with 0 create calls is the "no push". |
+| F-012 | Closed, accepted P2 | Now that transport keys never pass through a baseline, a forged baseline file can vouch only for keys that are pinned on the command line or never read by the step's git commands. The file is in the same trust class as the approvals and the token file. No action needed. |
+| F-013 | Fixed | `sweepConfigBaselines` runs at every `runBot` start and removes a file whose `treePath` is gone or that does not read. A parked tree still exists, so its baseline stays. One harmless edge: a concurrent run's sweep can, in a tiny window, remove another run's in-flight temp file. That run then records `pull-request-baseline unwritten`, its in-memory baseline still holds, and only a later resume falls back to the strict list, which fails closed. |
+| F-005 | Open, P2 (unchanged) | macOS part untested. |
+
+### Hunt for transport keys the rule still misses
+
+Each key below was planted by an earlier run, so it sits in the next run's baseline. None of them reaches the push or its credential:
+
+| Key | Result | Why it is not a hole |
+|-----|--------|----------------------|
+| `ssh.variant` | passes | ssh is never reached: the pins set `protocol.allow=never` with only https allowed, and every `protocol.*` and `url.*` key is refused. |
+| `gpg.ssh.defaultKeyCommand` | passes | Nothing signs: `--no-signed`, `push.gpgSign=false`, and the subject is read with `cat-file`. |
+| `uploadpack.packObjectsHook`, `receive.denyCurrentBranch` | pass | These are server-side keys, read by GitHub's receive-pack, never by a push client. |
+| `transfer.bundleURI`, `fetch.bundleURI`, `push.negotiate`, `push.pushOption` | pass | At most `push.negotiate` starts a negotiate-only fetch to the same URL. It inherits the pins through `GIT_CONFIG_PARAMETERS`, and the helper answers only `https://github.com/<identity>`, so a bundle URI elsewhere gets no token. |
+| `core.alternateRefsCommand` (with an alternate added) | passes | A pinned push with this key and `push.negotiate=true` exited 0, and the command did not run (no marker). |
+| `extensions.partialClone`, `core.worktree` | pass | A lazy fetch would go to origin, whose URL must already name the run's own repository. The push never reads the work tree. |
+| env `GIT_SSH_COMMAND`, `GIT_SSH`, `GIT_PROXY_COMMAND`, `GIT_CONFIG_PARAMETERS`, `GIT_CONFIG_COUNT`, `GIT_EXEC_PATH`, `SSL_CERT_FILE`, `CURL_CA_BUNDLE`, `https_proxy` | dropped | `transportEnv` returned only `GIT_CONFIG_GLOBAL`, `GIT_CONFIG_NOSYSTEM`, `GIT_TERMINAL_PROMPT`, `HOME`, `PATH` and the two pins, so the env stays scratch. |
+
+### Test-only seams
+
+`pushUrl` and `beforeResultEvent` live only on `RunBotInput`. `bin/bots.cjs` passes neither. The request drain's `runOptions` is `Pick<RunBotInput, 'guard' | 'buildCommand' | 'minuteMs'>`. No BOT.md key maps to either. Only `tests/support/pr-signal-driver.cjs` sets them. Neither is reachable from production.
+
+### Merge
+
+The merge kept the integration branch's signal handler (`markProcessStopping`, `processStopping`, `endChildGroup`) and this child's step block. They join in one place: the step skips on `stoppingAfterEvent` or `processStopping()`.
+
+### New findings
+
+| ID | Severity | File:line | What is wrong | Why it matters | Suggested fix |
+|----|----------|-----------|---------------|----------------|---------------|
+| F-014 | P1 | `runtime/lib/runner.ts` (baseline taken and compared for every run, the drift notice); `spec.md` REQ-007; `acceptance-criteria.md` AC-007 | f061f92eda8 compares every run, opted-in or not. It writes a baseline file for every worktree run, lists the checkout config for every shared run, and raises a `<runId>.config-changed` inbox item for any bot that writes git config. REQ-007 still says "A bot without `deliver: pull-request` behaves exactly as before". The new test "tells a local-only run that failed and wrote the shared config with both notices, though it does not opt in" asserts the opposite. | The spec and the code disagree on a P1 requirement, and the closure gate (AC-007) is marked Met against wording that no longer holds. This is the coordinator's design choice, so the fix is documentation, not code. | Amend REQ-007 to say that a non-opted bot's run is unchanged except that a write to the repository's git config is reported in the inbox. Add an AC row for that notice, and record the decision. Or limit the comparison to opted-in bots again. |
+| F-015 | P2 | `runtime/lib/runner.ts` (the `changedKeys` refusal and notice) | Any shared-config change refuses the push and raises an item, even an inert one the step's own check passes. Probe: `git branch --set-upstream-to=main` in the bot tree drifted `["branch.*.remote","branch.*.merge"]`, while `checkoutConfigProblem` with the same baseline returned `null`. A bot that runs `git checkout -b x origin/...` (auto setup merge) or sets its upstream loses its PR and raises an item every run. The notice also blames the bot for changes made by a concurrent run or by the operator during the run. | This is noise and a lost PR on a plausible path. It is not a security hole. | Exempt the run's own `branch.<its-branch>.*` keys from both the refusal and the notice, comparing the runner-named branch case-sensitively. Those keys cannot redirect a push that uses an explicit URL and refspec. Keep reporting `branch.<other>.*` (for example `branch.main.pushRemote`), because those steer the operator's own `git push` and `git pull`. For the refusal, push-blocking needs only the step's own rule (transport keys, includes, non-inert added keys). The drift notice can stay broader. Reword the notice to "changed during run X" instead of "Bot X wrote". |
+
+### Third re-check runs
+
+- `npx vitest run --no-coverage tests/pull-request.vitest.ts tests/runner.vitest.ts tests/runner-kill.vitest.ts tests/github-app.vitest.ts tests/bot-check.vitest.ts tests/delivery.vitest.ts tests/request-queue.vitest.ts`: `Test Files 7 passed (7), Tests 305 passed (305)`.
+- `npm run typecheck`: exit 0.
+- Comment hygiene on the new code lines: no spec paths, phase numbers or finding ids.
+
+Open after third re-check: P1 F-014. P2 F-005 (macOS part), F-015.
+
+COUNTS p0=0 p1=1

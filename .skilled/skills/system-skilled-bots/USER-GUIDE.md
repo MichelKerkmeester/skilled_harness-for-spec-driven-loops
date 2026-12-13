@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.94.0
+version: 1.2.95.0
 ---
 
 # Skilled Bots User Guide
@@ -2790,9 +2790,7 @@ The record keeps the number and URL under `evidence.pullRequest`, and the run's 
 
 The push trusts nothing the bot could have changed in its checkout. A bot tree is a linked worktree, so it shares your checkout's git config. When bots makes the tree, before the bot runs, it takes a baseline of that config and of the tree's own worktree config. It keeps the baseline in the run's state, outside the tree. Keys you had before the run, such as `speckit.worktreeBase` or `core.fsmonitor`, are yours and pass.
 
-After the run, bots compares your repository's shared config with that baseline. When the run added or changed a key there, bots refuses the push as `pr-refused: push-config-changed: <keys>` and raises one inbox item that names the keys. It does not undo the change, so look at your `.git/config` and remove what you did not set. Keys are shown as section and name, with any part the bot chose replaced by `*`, such as `http.*.proxy`.
-
-This comparison runs for every bot, not only one that opts in, because any run can write your repository's config: a bot with a tree writes the shared config through it, and a bot without one works in your checkout. A bot that does not opt in has no push to refuse, so it gets only the inbox item. The item has an id of its own, the run id followed by `.config-changed`, so a local-only bot's first-failure notice for the same run still appears beside it. A run that parked a question is told when its resume ends, against the same baseline.
+After the run, bots compares your repository's shared config with that baseline. When a key there was added or changed during the run, bots raises one inbox item that names the keys and the run. It does not undo the change, so look at your `.git/config` and remove what you did not set. Keys are shown as section and name, with any part the bot chose replaced by `*`, such as `http.*.proxy`. The keys of the run's own branch, such as the upstream a bot set for it, are left out, because they steer nothing you push or pull; a key of another branch, such as `branch.main.pushRemote`, is told. The item's id is the run id followed by `.config-changed`, so a local-only bot's first-failure notice for the same run still appears beside it. A run that parked a question is told when its resume ends, against the same baseline. Only a bot that opts in takes a baseline and is compared; a bot without `deliver: pull-request` runs as it did before. Whether the push may still go is the check below, not this comparison.
 
 A baseline only says what the shared config held when the tree was made, and an earlier run may have written it. So it never vouches for a key that steers where the push and its credential go: any `http.*` key, scoped by URL or not, `url.*`, `credential.*`, `protocol.*`, `remote.*`, `core.sshCommand`, `core.gitProxy` and `core.askPass`. On every run, the only such keys that pass are `remote.origin.url` naming the run's own repository on GitHub and `remote.origin.fetch` in the form a clone writes. Any other one refuses the step, even one you set yourself, so keep settings such as `http.postBuffer` or a second remote out of a checkout whose bots open pull requests.
 
@@ -2814,7 +2812,6 @@ A refused or failed step never changes the run's own outcome, and the commits st
 |-------------|---------------|------------|
 | `pr-refused: push-protected-branch` | The run's branch is the base, `main`, `master` or the remote's default branch | Point the bot at work that lands on its own branch |
 | `pr-refused: push-config-refused: <key>` | The checkout's git config holds a key that could reroute the push | Remove the key from the checkout's config, then push by hand or rerun |
-| `pr-refused: push-config-changed: <keys>` | The run wrote these keys into your repository's shared git config. An inbox item names them too | Check `.git/config`, remove what you did not set, then push by hand or rerun |
 | `pr-refused: deliver-needs-worktree` | The run had no tree of its own | Declare `isolation: worktree` |
 | `pr-skipped: stopping: the process is ending, so no token was minted` | The process was told to end by SIGTERM or SIGHUP before the step began, so nothing was minted or pushed | Push the branch by hand, or rerun the bot |
 | `pr-failed: push-failed: <git's reason>` | Git refused the push, such as a branch that moved on the remote | Merge or rebase the branch yourself, then push. Bots never forces it |
