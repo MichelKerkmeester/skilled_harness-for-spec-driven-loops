@@ -63,4 +63,42 @@ All probes ran with `SKILLED_BOTS_STATE_ROOT` and `HOME` pointed at a fresh `mkt
   - The whole suite was not run here. It belongs to the integration branch.
 - **The tests would fail on a revert.** `every refusal` expects three FAIL lines, and the old checker printed one. The `json` cases need the flag. `instantiate` expects check lines and exit 1. The `runtime-undeclared` case expects the new reason.
 
-COUNTS p0=0 p1=1
+The first pass ended with open counts p0=0 p1=1.
+
+## Re-check of 7e364fbe356
+
+I re-read `git diff c943722535f..7e364fbe356` and probed each fix. Every probe, recipe-instantiate included, ran with a fresh `mktemp -d` set as `SKILLED_BOTS_STATE_ROOT` and `HOME`, removed afterwards.
+
+| ID | Status | Evidence |
+|----|--------|----------|
+| R-01 | fixed | A finding about two bots now carries both bots' paths: a duplicate id (`[shown, first owner]`), an alias equal to another bot's id (`[shown, id owner]`) and a duplicate alias (`[shown, alias owner]`). The scoped filter keeps a finding when its scope list holds the scoped bot. **Checker probe: 30 of 30 passed, in both text and `--json`, with each side's folder sorting first and last.** Each case expected `--bot <side>` to exit 1 with the right FAIL id, on every side. The cases: (a) a shared alias; (b) an alias equal to another bot's id; (c) a duplicate id, with the strict pattern requiring `duplicate-id` itself and not only `folder-id-mismatch`; (d) case variants, where `Shared-Alias`, and `AAA-new` as an alias, are refused at parse as `definition.alias-invalid` because the alias grammar is lowercase only, so no case-variant clash can reach the alias loop; (e) three bots sharing one alias; (f) two aliases equal to a third bot's id; (g) mixed, where bot `xx` plus two bots alias `xx`; (h) three bots with one id. A bot that is not part of a clash, beside a clashing pair, still exits 0 with `--bot`. **recipe-instantiate probe: 5 of 5 clash cases exited 1 with no COMMAND lines**, and printed `alias-id-clash` or `duplicate-id` and the `INFO: kept:` line. The cases were a new id equal to an existing alias, with the alias owner sorting first and last; a new id already declared by another folder, sorting first and last; and one clash among three bots. A clean control exited 0 with 3 COMMAND lines. New tests: `scope: reports a shared alias under both bots...`, `scope: reports an alias equal to another bot id under both bots`, `instantiate: fails a fill whose id an existing bot already uses as its alias`. |
+| R-02 | fixed | When argv holds `--json`, a usage error now prints `{checkoutRoot: null, bot: null, exitCode: 2, failed: 1, findings: [{status: FAIL, id: usage, message}]}`. It parsed as JSON with exit 2 and an empty stderr for: `--json` alone; `--json --bogus`; `--json <root> --bot`; `<root> --bot --json`; a doubled `--bot`; and an extra positional argument. `bot-missing` and `target-missing` stay JSON too. Without `--json`, the text line is unchanged. A test covers three of these. |
+| R-03 | fixed | Workflow files are now checked in a scoped run. A step finding carries only the bot its step names (from `finding.step`). The `workflow` and `workflow-chain` lines carry every bot the workflow's steps name. Probes: on `workflow-step-precheck-mismatch`, `--bot review` exits 1 with the mismatch and `--bot triage` exits 0 with the PASS workflow lines. When the review BOT.md is broken, `--bot review` shows its parse refusals plus `workflow.step-bot-unknown`, and `--bot triage` exits 0. On `workflow-step-bot-unknown`, the step names the missing bot `reviewer`, so no existing bot is involved and neither scoped run fails. That is correct. Residual, not counted: a workflow file that does not parse, such as `workflow.file-invalid`, has no steps to name a bot, so every scoped run leaves it out, and only the full run or `/doctor:bots` without `--bot` reports it. None of those refusals depends on a bot's fields. |
+| R-04 | fixed | REQ-004, the in-scope bullet and AC-004 now say that posture refuses the bot when it is checked or run, and that the parse still reads it. The code is unchanged, which is right. |
+| R-05 | fixed | The length filter loses nothing, because edit distance is at least the length gap. The first three unknown keys get a hint, and later ones are named bare. **Hints:** 28 common misspellings (for example `isolaton`, `triger`, `spec-folder`, `retry-timeout`, `stall_minute`, `enable`, `skill`, `deliever`, `bas`, `ids`, `stallminutes`) give the same hint as before the fix, 28 of 28. A fourth unknown key is named bare. **Parse time per parse, base / previous / fixed:** 2000 unknown keys of 500 characters took 128 / 737 / 47 ms. 2000 short unknown keys took 17.2 / 33.6 / 19.4 ms. The clean fixture took 0.06 / 0.06 / 0.05 ms. Parse time is back at base or below it. |
+| R-06 | fixed | `USER-GUIDE.md` instantiation samples now show the check lines and the `INFO: kept:` failure path. The posture reason list and `INSTALL-GUIDE.md` hard ids name `runtime-undeclared`. `assets/recipes/README.md` and `scripts/README.md` describe the check, the kept file and the JSON usage refusal. The presentation and both YAMLs describe the new `--bot` scope. |
+| R-07 | fixed | A failed check now prints `INFO: kept: <path> was written and kept; fix it and rerun node <checker> <root> --bot <id>, or remove <folder> to fill the recipe again`. A second fill is refused as `bot-exists` with the same advice, and the probe confirmed both. |
+| R-08 | fixed | The new property test, `collect: agrees with the runtime parse on generated definitions, valid and broken`, runs with `seed: 42` and 2,000 runs over 18 slots of valid, invalid or absent values. Mutation check in a scratch copy of the runtime: unmutated, it passed. It **failed** on each of three mutants: `parseDefinition` returning the last collected refusal (counterexample after 1 run); the runtime skipping `unknown-key` (after 1 run); and the `cursor-needs-cron` check reading a trigger that an earlier refusal left null (after 8 runs, on a routine plus `cursor: true`). |
+
+### New finding
+
+| ID | Severity | File:line | What is wrong | Why it matters | Suggested fix |
+|----|----------|-----------|---------------|----------------|---------------|
+| R-09 | P2 | `scripts/recipe-instantiate.cjs` (`keptAdvice`) | The advice prints the checker path, the checkout root and the bot folder without shell quoting. | A checkout path with a space gives a rerun command that breaks when pasted. The advice is display text only, so nothing executes it. | Quote each path, for example with `JSON.stringify`, or print the command as the relative `node .skilled/.../bot-check.cjs . --bot <id>`. |
+
+### Gates on 7e364fbe356
+
+- The 17 affected test files: 17 files passed, 591 tests passed, 0 failed, exit 0. That is 585 plus the 6 new tests.
+- `npm run typecheck` exited 0.
+- `route-validate.sh`: `OK: route-validate - 32 routes validated, 11 warnings`, none on `/doctor:bots`, exit 0.
+- `tests/route-validate.test.sh`: 23 passed, 0 failed.
+- `doctor-helper-contract`: 20 passed, 0 failed.
+- `doctor-helper-match`: 31 passed, 0 failed.
+- `doctor-phrase-reach`: 3 passed, 0 failed.
+- `command-catalog-mirror-check`: 14 passed, 0 failed.
+- `validate.sh <child> --strict`: `RESULT: PASSED`.
+- The whole suite was not run here.
+
+Open after the re-check: P2 R-09 only.
+
+COUNTS p0=0 p1=0

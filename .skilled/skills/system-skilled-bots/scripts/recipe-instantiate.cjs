@@ -431,7 +431,12 @@ function main(argv) {
 /** What to do with a bot file a fill left behind: fix and recheck it, or remove its folder to fill again. */
 function keptAdvice(checkoutRoot, botId) {
   const root = resolve(checkoutRoot);
-  return `fix it and rerun node ${CHECKER} ${root} --bot ${botId}, or remove ${join(root, 'bots', botId)} to fill the recipe again`;
+  return `fix it and rerun node ${shellQuote(CHECKER)} ${shellQuote(root)} --bot ${botId}, or remove ${shellQuote(join(root, 'bots', botId))} to fill the recipe again`;
+}
+
+/** One path as a POSIX shell word, so advice holding a space or a quote still works when pasted. */
+function shellQuote(value) {
+  return `'${value.replace(/'/g, `'\\''`)}'`;
 }
 
 /**

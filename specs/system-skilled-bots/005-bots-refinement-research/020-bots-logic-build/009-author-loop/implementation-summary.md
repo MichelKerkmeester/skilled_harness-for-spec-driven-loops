@@ -101,6 +101,7 @@ Built in worktree `722-r020-009`, fast-forwarded to `14e1815945d`. The baseline 
 | Baseline on `14e1815945d`, 17 affected files (apps, bot-check, bot-identity, definition, executor-login, first-run-setup, orphan-recovery, postcheck, posture, recipe-gate, routine, run-logic-review, secrets, until-continue, workflow, installer, command-assets) | 17 files, 571 passed, 0 failed |
 | Same 17 files after the change | 17 files, 585 passed, 0 failed, +14 tests |
 | Same 17 files after the review fixes | 17 files, 591 passed, 0 failed, +6 over the first build |
+| `tests/recipe-gate.vitest.ts` after the quoting fix | 28 passed, 0 failed, +1 |
 | Parse timing, 2000 unknown keys of 500 characters, and 2000 near misspellings, base `14e1815945d` against the fixed head (5-run mean) | 39.1 ms against 42.4 ms, and 29.6 ms against 29.6 ms |
 | `tests/bot-check.vitest.ts -t 'every refusal'` / `-t 'json'` | 1 and 3 passed, 0 failed |
 | `tests/recipe-gate.vitest.ts -t 'instantiate'` | 2 passed, 0 failed |
@@ -137,5 +138,6 @@ Built in worktree `722-r020-009`, fast-forwarded to `14e1815945d`. The baseline 
 | R-06 | The guides and the recipes README show the new output and list `runtime-undeclared` |
 | R-07 | `INFO: kept:` names the kept file and how to fix or remove it, and `bot-exists` gives the same advice |
 | R-08 | A seeded fast-check property (2000 runs) checks the runtime parse equals the first collected refusal over generated valid and broken definitions |
+| R-09 | Every path in the kept-file and `bot-exists` advice is single-quoted for a POSIX shell, an embedded quote escaped. A test fills into a checkout whose path holds a space and a single quote, pastes the advice into `/bin/sh` and checks the rerun reaches the kept file |
 
 <!-- /ANCHOR:limitations -->

@@ -106,6 +106,27 @@ describe('WF-13 every shipped recipe passes the checker', () => {
     expect(again.stdout).toMatch(/FAIL: commit-reviewer: bot-exists: .*is already there; fix it and rerun .* --bot review-bot, or remove /);
   }, 120_000);
 
+  it('instantiate: quotes every path in the kept-file advice so it runs when pasted from a path with a space and a quote', () => {
+    const checkout = join(tempDir(), "my bots's checkout");
+    mkdirSync(checkout);
+    const result = run('commit-reviewer', checkout, '--param', 'bot_id=review-bot');
+    expect(result.status).toBe(1);
+    const kept = /^INFO: kept: .* was written and kept; fix it and rerun (node .* --bot review-bot), or remove (.*) to fill the recipe again$/.exec(result.lines.at(-1) ?? '');
+    if (kept === null) throw new Error(`no kept line in ${result.stdout}`);
+    const [, rerun, folder] = kept;
+
+    // Pasted into a shell, the rerun checks the kept file and the folder names the one that holds it.
+    const pasted = spawnSync('/bin/sh', ['-c', rerun], { encoding: 'utf8', env: isolatedEnv() });
+    expect(pasted.status).toBe(1);
+    expect(pasted.stdout).toMatch(/^FAIL: identity-missing: /m);
+    expect(pasted.stdout).toContain('PASS: definition: bots/review-bot/BOT.md parses as review-bot');
+    expect(spawnSync('/bin/sh', ['-c', `test -f ${folder}/BOT.md`]).status).toBe(0);
+
+    const again = run('commit-reviewer', checkout, '--param', 'bot_id=review-bot');
+    expect(again.status).toBe(2);
+    expect(again.stdout).toContain(`fix it and rerun ${rerun}, or remove ${folder} to fill`);
+  }, 120_000);
+
   it('instantiate: fails a fill whose id an existing bot already uses as its alias', () => {
     const checkout = identifiedCheckout();
     const first = run('commit-reviewer', checkout, '--param', 'bot_id=old-bot');
