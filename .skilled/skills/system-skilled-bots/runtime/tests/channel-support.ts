@@ -442,7 +442,7 @@ export interface ConformanceWorld {
 /** Store every secret a transport reads, so a case that declares a channel and one that does not run in the same world. */
 export function storeConformanceSecrets(world: ConformanceWorld): void {
   for (const [name, value] of CONFORMANCE_SECRETS) {
-    const stored = setSecret({ stateRoot: world.stateRoot, identity: world.identity, name, value, store: 'file', setBy: null });
+    const stored = setSecret({ stateRoot: world.stateRoot, identity: world.identity, name, value, store: 'file', setBy: null, env: { PATH: '' } });
     if (!stored.ok) throw new Error(`${name}: ${stored.reason}`);
   }
 }

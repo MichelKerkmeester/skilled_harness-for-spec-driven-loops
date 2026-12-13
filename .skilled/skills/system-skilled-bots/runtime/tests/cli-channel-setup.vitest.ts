@@ -17,16 +17,16 @@ import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { dirname, join, relative } from 'node:path';
 
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { osActor } from '../lib/actor.js';
 import { readChannelConfig, writeChannelConfig } from '../lib/channel.js';
 import { discordHealthFile, readDiscordHealth } from '../lib/channel-discord.js';
 import { readLinks, rosterAdd } from '../lib/channel-link.js';
 import { channelSteps } from '../lib/channel-setup.js';
-import { forgetSecret, setSecret } from '../lib/secrets.js';
+import { forgetSecret, readSecretsIndex, setSecret } from '../lib/secrets.js';
 import { STEP_STATES } from '../lib/setup-steps.js';
-import { setupFile } from '../lib/state-root.js';
+import { identityStatePaths, setupFile } from '../lib/state-root.js';
 import { CHANNEL_BOTS_CLI, temporaryStateRoot } from './channel-support.js';
 import { cleanupTemp, tempDir } from './support.js';
 
@@ -787,6 +787,23 @@ describe('email setup stores its five values, makes a reference key and stops at
   /** The app password the email case stores, distinct so a leak into any printed line is found by a plain search. */
   const EMAIL_APP_CREDENTIAL = 'test-clisetup-email-password-91af';
 
+  // The CLI names no secret store, and the vault finds a keychain program through this process's PATH. Each case
+  // here runs with a PATH that holds none, so any value the walk stores lands in the temp file store, never in a
+  // keychain of this host.
+  beforeEach(() => {
+    vi.stubEnv('PATH', [dirname(process.execPath), '/bin'].join(':'));
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  /** Every stored name and its backend, so a case proves nothing went to a keychain. */
+  const backends = (world: TemporaryStateRoot): Record<string, string> => {
+    const index = readSecretsIndex(identityStatePaths(world.stateRoot, world.identity).secrets);
+    if (!index.ok) return {};
+    return Object.fromEntries(Object.entries(index.value.entries).map(([name, entry]) => [name, entry.backend]));
+  };
+
   it('email: prints the plan with no tty and changes nothing', async () => {
     const world = temporaryStateRoot();
     const before = snapshot(world.root);
@@ -825,5 +842,19 @@ describe('email setup stores its five values, makes a reference key and stops at
     expect(`${run.stdout}${run.stderr}`).not.toContain(EMAIL_APP_CREDENTIAL);
     const config = readChannelConfig(world.stateRoot, world.identity);
     expect(config.ok && config.value.channels.email).toEqual({ secret: 'email', enabled: true });
+    expect(Object.values(backends(world)).every((backend) => backend === 'file')).toBe(true);
+  }, 120_000);
+
+  it('email: a walk that must make the reference key stores it in the file store when no keychain program is reachable', async () => {
+    const world = temporaryStateRoot();
+    for (const [name, value] of [['email', EMAIL_APP_CREDENTIAL], ['email-address', 'bots@example.net'], ['email-authserv-id', 'mx.example.net'], ['email-imap', 'imap.example.net'], ['email-smtp', 'smtp.example.net:587']]) {
+      expect(setSecret({ stateRoot: world.stateRoot, identity: world.identity, name, value, store: 'file', setBy: null, env: { PATH: '' } }).ok).toBe(true);
+    }
+
+    const run = await channelRun(world, ['channel', 'setup', 'email'], { tty: true, readLine: () => 'no' });
+
+    // With no keychain on PATH the made key lands in the file store, so the walk reaches the probe like any host.
+    expect(run.stdout).toContain('bots: email probe failed: email-client-missing');
+    expect(backends(world)).toEqual({ email: 'file', 'email-address': 'file', 'email-authserv-id': 'file', 'email-imap': 'file', 'email-smtp': 'file', 'email-reference-key': 'file' });
   }, 120_000);
 });

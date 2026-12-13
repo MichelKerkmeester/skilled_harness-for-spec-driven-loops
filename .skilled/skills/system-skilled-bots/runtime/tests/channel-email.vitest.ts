@@ -68,7 +68,7 @@ function world(): BotWorld {
   const made = botWorld();
   expect(rosterAdd(made.stateRoot, IDENTITY, 'ada', 'owner').ok).toBe(true);
   for (const [name, value] of [['email', APP_CREDENTIAL], ['email-address', 'bots@example.net'], ['email-authserv-id', 'mx.example.net'], ['email-imap', 'imap.example.net'], ['email-smtp', 'smtp.example.net:465'], ['email-reference-key', REFERENCE_KEY]]) {
-    const stored = setSecret({ stateRoot: made.stateRoot, identity: IDENTITY, name, value, store: 'file', setBy: null });
+    const stored = setSecret({ stateRoot: made.stateRoot, identity: IDENTITY, name, value, store: 'file', setBy: null, env: { PATH: '' } });
     if (!stored.ok) throw new Error(stored.reason);
   }
   seedEmailLink({ stateRoot: made.stateRoot, identity: IDENTITY, checkoutRoot: made.checkoutRoot, env: made.env }, OPS);
@@ -289,7 +289,7 @@ function answerOf(made: BotWorld, itemId: string): string | null {
 
 /** Store one email value in the world's vault. */
 function storeValue(made: BotWorld, name: string, value: string): void {
-  const stored = setSecret({ stateRoot: made.stateRoot, identity: IDENTITY, name, value, store: 'file', setBy: null });
+  const stored = setSecret({ stateRoot: made.stateRoot, identity: IDENTITY, name, value, store: 'file', setBy: null, env: { PATH: '' } });
   if (!stored.ok) throw new Error(stored.reason);
 }
 
@@ -369,7 +369,7 @@ describe('the email notice', () => {
     expect(() => transportFor(made, mail).takeMail({ uid: 1, raw: authenticMail({ body: '1', subject: `Re: x [bots-${'a'.repeat(32)}]` }) }, 7)).toThrow(/^email-store-invalid: tokens.json does not parse$/);
     expect(readFileSync(emailTokensFile(made.stateRoot, IDENTITY), 'utf8')).toBe(damaged);
     // A stored value that is not usable is named, and the probe says which one, before any client is built.
-    expect(setSecret({ stateRoot: made.stateRoot, identity: IDENTITY, name: 'email-authserv-id', value: 'mx example net', store: 'file', setBy: null }).ok).toBe(true);
+    expect(setSecret({ stateRoot: made.stateRoot, identity: IDENTITY, name: 'email-authserv-id', value: 'mx example net', store: 'file', setBy: null, env: { PATH: '' } }).ok).toBe(true);
     expect(await transportFor(made, mail).send({ ...intent, conversationId: OPS })).toMatchObject({ ok: false, error: { kind: 'email-authserv-invalid', sentBeforeError: false } });
     expect(await transportFor(made, mail).probe()).toMatchObject({ ok: false, kind: 'failed', detail: expect.stringContaining('email-authserv-invalid') });
     expect(mail.sent).toEqual([]);
