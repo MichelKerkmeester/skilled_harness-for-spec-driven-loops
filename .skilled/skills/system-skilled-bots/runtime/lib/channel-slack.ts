@@ -911,15 +911,18 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
         }
       }
 
-      health.ok();
       const failures = backoff.succeed();
       if (failures > 0) log(`bots: slack recovered after ${failures} failed connects`);
 
       // A stop that landed during the connect await leaves no socket to close, so the loop ends before it opens one.
       if (!running) break;
 
+      // An opened URL is not yet a working listener: the socket counts as healthy once Slack sends
+      // its first frame, and one that closes before any frame counts as a failed connect, so a
+      // socket that keeps dropping reads degraded rather than up.
       const opened = socketFactory(url);
       socket = opened;
+      let heard = false;
       await new Promise<void>((resolve) => {
         let settled = false;
         const settle = (): void => {
@@ -927,11 +930,18 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
           settled = true;
           resolve();
         };
-        opened.addEventListener('message', (event) => { receive(String(event.data)); });
+        opened.addEventListener('message', (event) => {
+          if (!heard) {
+            heard = true;
+            health.ok();
+          }
+          receive(String(event.data));
+        });
         opened.addEventListener('close', settle);
         opened.addEventListener('error', settle);
       });
       socket = null;
+      if (!heard && running) health.failed();
 
       if (!running) break;
       await sleep(SLACK_RECONNECT_MS);

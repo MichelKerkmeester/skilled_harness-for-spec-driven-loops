@@ -5,10 +5,10 @@
 // bots channel link, unlink and roster: the pairing code, the link record and
 // the operators.json roster.
 
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { userInfo } from 'node:os';
-import { dirname } from 'node:path';
+import { dirname, join } from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -19,7 +19,7 @@ import { enqueueChannel, listQueueEntries, readQueueEntry, sendKey } from '../li
 import { listNeedsYouItems, needsYouExpiry, writeNeedsYouItem } from '../lib/needs-you.js';
 import { setSecret } from '../lib/secrets.js';
 import { newRunId } from '../lib/runner.js';
-import { identityStatePaths, operatorsFile } from '../lib/state-root.js';
+import { channelFolder, identityStatePaths, operatorsFile } from '../lib/state-root.js';
 import { CHANNEL_BOTS_CLI, fakeTransport, runBots, temporaryStateRoot } from './channel-support.js';
 import { cleanupTemp } from './support.js';
 
@@ -665,6 +665,41 @@ describe('IO-13 channel list shows each listener', () => {
     expect(rejected.stdout.split('\n')).toContain('listener telegram credential-rejected');
   }, 120_000);
 
+  /** Every folder and file under a root with its bytes, so two reads of a tree can be compared whole. */
+  function treeOf(root: string): Record<string, string> {
+    const out: Record<string, string> = {};
+    const walk = (folder: string): void => {
+      for (const entry of readdirSync(folder, { withFileTypes: true })) {
+        const path = `${folder}/${entry.name}`;
+        if (entry.isDirectory()) {
+          out[`${path}/`] = '';
+          walk(path);
+        } else {
+          out[path] = readFileSync(path).toString('base64');
+        }
+      }
+    };
+    walk(root);
+    return out;
+  }
+
+  it('reads the listeners for the doctor without writing: no folder, no lock, and an expired prompt kept on disk', async () => {
+    const world = temporaryStateRoot();
+    writeChannelConfig(world.stateRoot, world.identity, { schemaVersion: 1, channels: { telegram: { secret: 'telegram', enabled: true } } });
+    // A config written by hand leaves the queue and seen folders uncreated, the state of a machine no listener ran on.
+    const channels = channelFolder(world.stateRoot, world.identity);
+    rmSync(join(channels, 'queue'), { recursive: true, force: true });
+    rmSync(join(channels, 'seen'), { recursive: true, force: true });
+    const expired = { channel: 'telegram', conversation: 'tg-1', choices: ['yes', 'no'], expiresAt: '2026-01-01T00:00:00.000Z', sentAt: '2025-12-31T00:00:00.000Z' };
+    writeFileSync(join(channels, 'approvals.json'), `${JSON.stringify({ schemaVersion: 1, prompts: { 'item-old': expired }, notApprover: {} })}\n`);
+    const before = treeOf(world.stateRoot);
+
+    const listed = await verb(world, ['list', '--json']);
+    expect(listed.code).toBe(0);
+    expect(JSON.parse(listed.stdout).channels[0]).toMatchObject({ name: 'telegram', held: 0, listener: 'down' });
+    expect(treeOf(world.stateRoot)).toEqual(before);
+  }, 120_000);
+
   it('routes enable and disable of a listener id to its job, and names the install when none is installed', () => {
     const world = temporaryStateRoot();
 
@@ -909,6 +944,20 @@ describe('bots channel listen after a rejected credential', () => {
     expect(restarted.code).toBe(0);
     expect(restarted.stderr.trim()).toBe(`bots: telegram rejected the credential: set a new one with bots secret set telegram; needs-you item ${itemId}`);
     expect(listNeedsYouItems(world.stateRoot, world.identity).items.filter((listing) => listing.item.botId === 'listen:telegram')).toHaveLength(1);
+  }, 120_000);
+
+  it('reads credential-rejected, not down, after a probe rejection on a listener that never polled', async () => {
+    const world = temporaryStateRoot();
+    writeChannelConfig(world.stateRoot, world.identity, { schemaVersion: 1, channels: { telegram: { secret: 'telegram', enabled: true } } });
+    const stored = setSecret({ stateRoot: world.stateRoot, identity: world.identity, name: 'telegram', value: 'test-telegram-token-rejected-4', store: 'file', setBy: null });
+    if (!stored.ok) throw new Error(stored.reason);
+
+    // A start after a reboot meets the revoked token on its probe, before any poll runs.
+    const run = await listenOver(world, { deleteWebhook: UNAUTHORIZED });
+    expect(run.code).toBe(0);
+    expect(existsSync(listenLeaseFile(world.stateRoot, world.identity, 'telegram'))).toBe(false);
+    const listed = await verb(world, ['list', '--json']);
+    expect(JSON.parse(listed.stdout).channels[0]).toMatchObject({ name: 'telegram', listener: 'credential-rejected', listenerSince: null });
   }, 120_000);
 
   it('exits 1 and says so when the rejected credential notice cannot be written', async () => {

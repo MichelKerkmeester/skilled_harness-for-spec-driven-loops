@@ -367,3 +367,51 @@ describe('listener credentials health', () => {
     expect(JSON.stringify(record)).not.toContain('xapp-');
   });
 });
+
+describe('listener credentials health of a socket', () => {
+  it('counts a slack socket that closes before its first frame as a failed connect, and one that hears a frame as healthy', async () => {
+    const world = temporaryStateRoot();
+    storeSecret(world, 'slack', SLACK_APP_TOKEN);
+    storeSecret(world, 'slack-bot', SLACK_BOT_TOKEN);
+    const opened = { body: { ok: true, url: 'wss://example.invalid/socket' } };
+    const streaks: Array<number | null> = [];
+    let transport: ReturnType<typeof createSlackTransport> | null = null;
+    let sockets = 0;
+    // Three sockets drop before any frame, the fourth hears one, then the stop lands on the fifth connect.
+    const socket: SocketFactory = () => {
+      sockets += 1;
+      const n = sockets;
+      const listeners = new Map<string, Array<(event: { data?: unknown }) => void>>();
+      setImmediate(() => {
+        if (n === 4) for (const fn of listeners.get('message') ?? []) fn({ data: JSON.stringify({ type: 'hello' }) });
+        for (const fn of listeners.get('close') ?? []) fn({});
+      });
+      return {
+        send: () => {},
+        close: () => {},
+        addEventListener: (type, fn) => { listeners.set(type, [...(listeners.get(type) ?? []), fn]); },
+      };
+    };
+    const wire = scriptedFetch({ 'apps.connections.open': [opened] }, (method, count) => {
+      if (method !== 'apps.connections.open') return;
+      streaks.push(readListenerHealthRecord(world.stateRoot, world.identity, 'slack')?.consecutiveFailures ?? null);
+      if (count === 5) void transport?.stop();
+    });
+    transport = createSlackTransport({
+      stateRoot: world.stateRoot,
+      identity: world.identity,
+      checkoutRoot: world.checkoutRoot,
+      secretName: 'slack',
+      env: world.env,
+      resolveEnv: world.env,
+      fetch: wire.fetch,
+      socket,
+      sleep: (ms) => waitTurn([], ms),
+      log: () => {},
+    });
+
+    await transport.start({ push: () => {} });
+
+    expect(streaks).toEqual([null, 1, 2, 3, 0]);
+  });
+});

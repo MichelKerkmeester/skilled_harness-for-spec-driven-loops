@@ -274,7 +274,7 @@ export type SkilledKind = (typeof SKILLED_KINDS)[number];
 export type Hold = 'first-install' | 'definition' | 'operator';
 
 /** The reasons the read-only check gives for a schedule that needs a reinstall. */
-export const REINSTALL_REASONS = ['runner-missing', 'runner-retargeted', 'kind-changed', 'pin-changed', 'record-missing', 'identity-changed', 'state-root-changed', 'executor-missing'] as const;
+export const REINSTALL_REASONS = ['runner-missing', 'runner-retargeted', 'kind-changed', 'pin-changed', 'record-missing', 'identity-changed', 'state-root-changed', 'executor-missing', 'restart-rule-changed'] as const;
 
 /** One of the reasons the read-only check gives for a schedule that needs a reinstall. */
 export type ReinstallReason = (typeof REINSTALL_REASONS)[number];
@@ -1136,15 +1136,18 @@ export function jobEnv(input: { checkoutRoot: string; botId?: string; env?: Node
 /**
  * Why a job of this checkout no longer matches the identity and state root
  * resolved now: its label names another identity, or its log or watched
- * folder sits under another state root. Null when it matches.
+ * folder sits under another state root. A listener job still kept alive after
+ * any exit predates the restart rule that leaves a rejected credential's exit
+ * 0 stopped, so it is told to reinstall too. Null when it matches.
  */
-function jobDrift(job: CheckoutJob, identity: string, stateRoot: string): 'identity-changed' | 'state-root-changed' | null {
+function jobDrift(job: CheckoutJob, identity: string, stateRoot: string): 'identity-changed' | 'state-root-changed' | 'restart-rule-changed' | null {
   if (identityKey(job.parsed.identity) !== identityKey(identity)) return 'identity-changed';
   if (job.job.StandardOutPath !== agentLogFile(stateRoot, identity, job.label)) return 'state-root-changed';
   if (job.parsed.kind === 'drain') {
     const watched = Array.isArray(job.job.QueueDirectories) ? (job.job.QueueDirectories as unknown[]) : [];
     if (watched.length !== 1 || watched[0] !== identityStatePaths(stateRoot, identity).requests.inbox) return 'state-root-changed';
   }
+  if (job.parsed.kind === 'listen' && job.job.KeepAlive === true) return 'restart-rule-changed';
   return null;
 }
 
@@ -1989,8 +1992,9 @@ export function checkInstalls(input: { stateRoot: string; identity: string; agen
 /**
  * The check for one checkout, resolving its identity and state root first.
  * It adds what only the checkout can show: a job of this checkout, found by
- * its `--repo`, whose label names another identity (`identity-changed`) or
- * whose log or watched folder sits under another state root (`state-root-changed`).
+ * its `--repo`, whose label names another identity (`identity-changed`),
+ * whose log or watched folder sits under another state root (`state-root-changed`),
+ * or a listener job on the old always-restart rule (`restart-rule-changed`).
  */
 export function checkInstallsFor(input: { checkoutRoot: string; env?: NodeJS.ProcessEnv; seams?: Partial<InstallerSeams> }): Result<InstallCheck[]> {
   const seams = seamsFor(input);

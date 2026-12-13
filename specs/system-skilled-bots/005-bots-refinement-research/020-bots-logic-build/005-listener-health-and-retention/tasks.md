@@ -58,7 +58,7 @@ The job render change affects installed listeners only on their next install, so
 ## Phase 3: Verification
 
 - [x] T009 Re-render the listener jobs and compare with setup (`$P/scratch/listener-renders.txt`). Verify: the new render differs only in the restart lines. Evidence: the diff appended to `scratch/listener-renders.txt` shows only the `KeepAlive` value and the `Restart=` line changed.
-- [x] T010 Run the whole gates for the suites this phase touches (`$R`, `$C`). Verify: `npx vitest run --no-coverage` prints 0 failed, `cargo test --locked 2>&1 | rg -c 'test result: FAILED'` prints nothing, and `cargo clippy --locked --all-targets -- -D warnings` exits 0. Evidence: targeted 16 files 603 passed, 0 failed (base 587); `cargo test` 1310 passed, 0 failed (base 1309); no `test result: FAILED` line; clippy exit 0. The whole vitest suite is the coordinator's merge gate by the build brief's rule.
+- [x] T010 Run the whole gates for the suites this phase touches (`$R`, `$C`). Verify: `npx vitest run --no-coverage` prints 0 failed, `cargo test --locked 2>&1 | rg -c 'test result: FAILED'` prints nothing, and `cargo clippy --locked --all-targets -- -D warnings` exits 0. Evidence: targeted 16 files 609 passed, 0 failed after the review fixes (base 587); `cargo test` 1311 passed, 0 failed (base 1309); no `test result: FAILED` line; clippy exit 0. The whole vitest suite is the coordinator's merge gate by the build brief's rule.
 - [x] T011 Mark each acceptance row Met with the evidence observed (`$P/acceptance-criteria.md`). Verify: `rg -c '\| Unmet \|' $P/acceptance-criteria.md` prints nothing. Evidence: every row of `acceptance-criteria.md` reads `Met`.
 - [x] T012 Write `implementation-summary.md` in the shape of `.skilled/skills/system-spec-kit/templates/examples/level-2/implementation-summary.md`, naming every changed file and the commands that proved it (`$P/implementation-summary.md`). Verify: `rg -c '0 failed' $P/implementation-summary.md` prints a number above 0. Evidence: `implementation-summary.md` names every changed file and the commands; `rg -c '0 failed'` prints a number above 0.
 - [x] T013 Validate this phase folder (`$P`). Verify: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh $P --strict --quiet` prints `RESULT: PASSED`. Evidence: `validate.sh --strict` on this folder prints `RESULT: PASSED`.
@@ -128,7 +128,7 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 ## Testing Checklist
 
 - [x] CHK-020 [P0] All acceptance criteria met. Verify: every row of `acceptance-criteria.md` reads `Met`. Evidence: AC-001 to AC-007 are Met.
-- [x] CHK-021 [P0] The whole suites pass. Verify: `npx vitest run --no-coverage` prints 0 failed and `cargo test --locked` prints no FAILED line. Evidence: targeted runs only, 603 passed, 0 failed, and cargo 1310 passed, 0 failed; the whole vitest suite is the coordinator's merge gate by the build brief's rule.
+- [x] CHK-021 [P0] The whole suites pass. Verify: `npx vitest run --no-coverage` prints 0 failed and `cargo test --locked` prints no FAILED line. Evidence: targeted runs only, 609 passed, 0 failed, and cargo 1311 passed, 0 failed; the whole vitest suite is the coordinator's merge gate by the build brief's rule.
 - [x] CHK-022 [P1] No test sleeps for a real poll interval. Verify: `rg -n 'setTimeout\(.*[0-9]{4}' $R/tests/status*.vitest.ts` prints nothing new. Evidence: no new `setTimeout` with a four-digit delay in the status tests; the health tests use the injected clock.
 <!-- /ANCHOR:testing -->
 

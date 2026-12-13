@@ -18,18 +18,19 @@
 // A build plans its deletions and carries them out only after the new file
 // is in place, so a build that fails deletes nothing.
 
-import { accessSync, chmodSync, closeSync, constants, existsSync, ftruncateSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, realpathSync, renameSync, rmSync, statSync, writeSync } from 'node:fs';
+import { accessSync, chmodSync, constants, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { basename, dirname, join, sep } from 'node:path';
 
-import { pruneConversations } from './conversation.js';
+import { pruneConversationsReport } from './conversation.js';
 import { identityKey } from './identity.js';
 import { listNeedsYouItems, resumeRequestPending } from './needs-you.js';
 import { DEFAULT_RETENTION, IDENTITY_PATTERN, readRepoConfig } from './repo-config.js';
 import { doneRequestsPastBound, queuePaths } from './request-queue.js';
 import { validateRunRecord } from './run-record.js';
 import {
-  agentLogFolder,
+  AGENT_LOG_CAP_BYTES,
+  agentLogsOverCap,
   generationStampFile,
   identityStatePaths,
   needsYouFile,
@@ -39,6 +40,7 @@ import {
   sharedStatePaths,
   STATE_DIR_MODE,
   statusIndexFile,
+  trimAgentLog,
 } from './state-root.js';
 
 import type BetterSqlite3 from 'better-sqlite3';
@@ -517,77 +519,8 @@ export function retentionFor(stateRoot: string, key: string, fallbackPaths: stri
   return repoConfigFor(stateRoot, key, fallbackPaths)?.retention ?? null;
 }
 
-/**
- * The size a job log is cut back to. A day of a listener's normal lines fits
- * many times over, while a listener retrying a dead credential every two
- * seconds no longer fills the disk.
- */
-export const AGENT_LOG_CAP_BYTES = 1024 * 1024;
-
-/** The job logs of one identity that are plain files over the cap. A link is never followed or trimmed. */
-function agentLogsOverCap(stateRoot: string, identity: string, capBytes: number): string[] {
-  const folder = agentLogFolder(stateRoot, identity);
-  let names: string[];
-  try {
-    names = readdirSync(folder, { withFileTypes: true })
-      .filter((entry) => entry.isFile() && entry.name.endsWith('.log'))
-      .map((entry) => entry.name);
-  } catch {
-    return [];
-  }
-  const over: string[] = [];
-  for (const name of names.sort()) {
-    const path = join(folder, name);
-    try {
-      const stat = lstatSync(path);
-      if (stat.isFile() && !stat.isSymbolicLink() && stat.size > capBytes) over.push(path);
-    } catch {
-      // A log removed between the listing and the check has nothing left to trim.
-    }
-  }
-  return over;
-}
-
-/**
- * Cut one job log down to its newest bytes, whole lines only, in place.
- *
- * Only the tail is read, so a log of any size costs one cap of memory. The
- * file is truncated and rewritten rather than replaced, because launchd and
- * systemd hold it open for append: a new file would leave the job writing to
- * the old one. A line the job appends between the read and the truncate is
- * lost, which is the one cost of trimming a file in use. The cut bytes are
- * dropped, never copied anywhere.
- *
- * @returns True when the file was trimmed, false when it was at or under the cap or not a plain file.
- */
-export function trimAgentLog(path: string, capBytes: number = AGENT_LOG_CAP_BYTES): boolean {
-  let stat;
-  try {
-    stat = lstatSync(path);
-  } catch {
-    return false;
-  }
-  if (!stat.isFile() || stat.isSymbolicLink() || stat.size <= capBytes) return false;
-  const fd = openSync(path, constants.O_RDWR | constants.O_NOFOLLOW);
-  try {
-    const start = stat.size - capBytes;
-    const tail = Buffer.alloc(capBytes);
-    const read = readSync(fd, tail, 0, capBytes, start);
-    // The byte before the tail tells whether the tail starts a line or ends one cut in half.
-    const before = Buffer.alloc(1);
-    readSync(fd, before, 0, 1, start - 1);
-    let kept = tail.subarray(0, read);
-    if (before[0] !== 0x0a) {
-      const newline = kept.indexOf(0x0a);
-      kept = newline < 0 ? kept.subarray(kept.length) : kept.subarray(newline + 1);
-    }
-    ftruncateSync(fd, 0);
-    if (kept.length > 0) writeSync(fd, kept, 0, kept.length, 0);
-  } finally {
-    closeSync(fd);
-  }
-  return true;
-}
+// The job log cap and its trim live with the state layout, so a listener can run them without this module.
+export { AGENT_LOG_CAP_BYTES, trimAgentLog } from './state-root.js';
 
 type PruneOutcome = 'deleted' | 'absent' | 'refused';
 
@@ -764,8 +697,9 @@ export function executeRetention(plan: RetentionPlan): RetentionReport {
     const { stateRoot, identity, olderThanDays, now } = plan.conversations;
     // A conversation that cannot be removed stays for the next pass, the way a refused run folder does.
     try {
-      const pruned = pruneConversations(stateRoot, identity, null, olderThanDays, now);
-      if (pruned.ok) report.conversationsDeleted.push(...pruned.value);
+      // The report form keeps the ids removed before a removal that failed, so the rebuild counts them.
+      const pruned = pruneConversationsReport(stateRoot, identity, null, olderThanDays, now);
+      if (pruned.ok) report.conversationsDeleted.push(...pruned.value.removed);
     } catch {
       // A conversation folder that does not list now is tried again by the next pass.
     }
@@ -773,15 +707,16 @@ export function executeRetention(plan: RetentionPlan): RetentionReport {
   return report;
 }
 
-/** Plan and delete at once, for a writer that changes an index already in place. */
+/** Plan and delete at once, for a writer that changes an index already in place. It prunes conversations only when given the repository's conversation age. */
 export function applyRetention(
   index: Pick<StatusIndex, 'db'>,
   stateRoot: string,
   key: string,
   retention: RetentionConfig,
   now: Date = new Date(),
+  conversationDays: number = 0,
 ): RetentionReport {
-  return executeRetention(planRetention(index, stateRoot, key, retention, now));
+  return executeRetention(planRetention(index, stateRoot, key, retention, now, conversationDays));
 }
 
 // ───────────────────────────────────────────────────────────────────

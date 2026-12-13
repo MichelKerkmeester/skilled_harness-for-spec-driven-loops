@@ -121,9 +121,9 @@ const USAGE = [
   '                 remove one conversation\'s file; memory is never touched',
   '  chat <id> --prune --older-than <days>',
   '                 remove every conversation of the bot whose newest message is older',
-  '                 than the given whole number of days. bots status --rebuild also removes',
-  '                 every conversation past channels.conversationDays in bots/config.json',
-  '                 (default 30, 0 keeps all).',
+  '                 than the given whole number of days. A running listener and bots status',
+  '                 --rebuild also remove every conversation past channels.conversationDays',
+  '                 in bots/config.json (default 30, 0 keeps all), shell chats included.',
   '                 --reset, --delete and --prune are refused inside a bot run',
   '  remember <fact> [--bot <id>] [--type <type>] [--as <name>]',
   '                 add one fact to the shared memory file, or with --bot to that',
@@ -1394,7 +1394,7 @@ function renameVerb(chat, title) {
   return 0;
 }
 
-// The operator's own prune, one line per conversation removed. The status rebuild also prunes past channels.conversationDays.
+// The operator's own prune, one line per conversation removed. The listener tick and the status rebuild also prune past channels.conversationDays.
 function pruneVerb(rt, contextValue, botId, days) {
   const pruned = rt.conversation.pruneConversations(contextValue.stateRoot, contextValue.identity, botId, days);
   if (!pruned.ok) {
@@ -1926,7 +1926,8 @@ async function channelVerb(rt, parsed, checkoutRoot, resolveEnv, transports, io)
       writeRefusal(io.stderr, rt, links, parsed.options.json === true);
       return refused;
     }
-    const index = approval.readApprovalIndex(stateRoot, identity);
+    // A list is a report the doctor runs, so it reads the approval index without the lock or the expiry purge.
+    const index = approval.peekApprovalIndex(stateRoot, identity);
     if (!index.ok) {
       writeRefusal(io.stderr, rt, index, parsed.options.json === true);
       return refused;
@@ -2292,6 +2293,8 @@ async function listenVerb(rt, ctx, io) {
       } else if (probe.kind === 'rejected') {
         // A rejected credential is a deliberate stop, the same as one the running loop meets: one
         // notice the operator answers, reused while it is open so a kept-alive restart adds none.
+        // The health file records the rejection too, so status reads credential-rejected after this exit rather than down.
+        channel.createListenerHealthWriter({ stateRoot, identity, channel: name, log: (line) => io.stderr.write(`${line}\n`) }).rejected();
         const needsYou = await runtimeModule('needs-you');
         const raised = needsYou.raiseListenerRejection({ stateRoot, identity, channel: name, fix: listenRejectionFix(name, secretName), detail: probe.detail });
         return rejectionExit(name, secretName, raised.ok ? { itemId: raised.value.itemId, detail: probe.detail } : { itemId: null, detail: raised.detail === undefined ? raised.reason : `${raised.reason}: ${raised.detail}` }, io);
@@ -2333,10 +2336,14 @@ async function listenVerb(rt, ctx, io) {
 
     // Each tick also sweeps this channel's final queue entries and old seen records, so its state
     // stays bounded. The sweep chains after the drain, so it never deletes under a pass in flight.
+    // The identity's job logs and old conversations are bounded here too, at most every few minutes,
+    // because the listener is the one process that runs all day and its own log is the one that grows.
+    const retention = queue.createRetentionSweeper();
     const tick = () => {
       drainOwn();
       draining = draining.then(() => {
         queue.sweepChannelState({ stateRoot, identity, channel: name });
+        retention.run({ stateRoot, identity, checkoutRoot });
       }).catch((error) => {
         io.stderr.write(`bots: channel ${name} sweep failed: ${error instanceof Error ? error.message : String(error)}\n`);
       });

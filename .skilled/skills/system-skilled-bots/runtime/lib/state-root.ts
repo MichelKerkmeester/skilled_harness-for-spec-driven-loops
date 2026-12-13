@@ -17,7 +17,7 @@
 
 import { randomBytes } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, closeSync, constants, existsSync, ftruncateSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, realpathSync, renameSync, rmSync, unlinkSync, writeFileSync, writeSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 
@@ -666,6 +666,100 @@ export function agentLogFolder(stateRoot: string, identity: string): string {
  */
 export function agentLogFile(stateRoot: string, identity: string, label: string): string {
   return join(agentLogFolder(stateRoot, identity), `${segmentOrThrow('label', label)}.log`);
+}
+
+/**
+ * The size a job log is cut back to. A day of a listener's normal lines fits
+ * many times over, while a listener retrying a dead credential every two
+ * seconds no longer fills the disk.
+ */
+export const AGENT_LOG_CAP_BYTES = 1024 * 1024;
+
+/** The job logs of one identity that are plain files over the cap. A link is never followed or trimmed. */
+export function agentLogsOverCap(stateRoot: string, identity: string, capBytes: number): string[] {
+  const folder = agentLogFolder(stateRoot, identity);
+  let names: string[];
+  try {
+    names = readdirSync(folder, { withFileTypes: true })
+      .filter((entry) => entry.isFile() && entry.name.endsWith('.log'))
+      .map((entry) => entry.name);
+  } catch {
+    return [];
+  }
+  const over: string[] = [];
+  for (const name of names.sort()) {
+    const path = join(folder, name);
+    try {
+      const stat = lstatSync(path);
+      if (stat.isFile() && !stat.isSymbolicLink() && stat.size > capBytes) over.push(path);
+    } catch {
+      // A log removed between the listing and the check has nothing left to trim.
+    }
+  }
+  return over;
+}
+
+/**
+ * Cut one job log down to its newest bytes, whole lines only, in place.
+ *
+ * Only the tail is read, so a log of any size costs one cap of memory. The
+ * file is truncated and rewritten rather than replaced, because launchd and
+ * systemd hold it open for append: a new file would leave the job writing to
+ * the old one. Trimming a file in use can lose lines in two windows: a line
+ * the job appends between the read and the truncate, and one it appends
+ * between the truncate and the rewrite, which the rewrite at offset 0 then
+ * covers. Both are a few microseconds wide, and the lines in them are lost
+ * whole, never torn. The cut bytes are dropped, never copied anywhere.
+ *
+ * @returns True when the file was trimmed, false when it was at or under the cap or not a plain file.
+ */
+export function trimAgentLog(path: string, capBytes: number = AGENT_LOG_CAP_BYTES): boolean {
+  let stat;
+  try {
+    stat = lstatSync(path);
+  } catch {
+    return false;
+  }
+  if (!stat.isFile() || stat.isSymbolicLink() || stat.size <= capBytes) return false;
+  const fd = openSync(path, constants.O_RDWR | constants.O_NOFOLLOW);
+  try {
+    const start = stat.size - capBytes;
+    const tail = Buffer.alloc(capBytes);
+    const read = readSync(fd, tail, 0, capBytes, start);
+    // The byte before the tail tells whether the tail starts a line or ends one cut in half.
+    const before = Buffer.alloc(1);
+    readSync(fd, before, 0, 1, start - 1);
+    let kept = tail.subarray(0, read);
+    if (before[0] !== 0x0a) {
+      const newline = kept.indexOf(0x0a);
+      kept = newline < 0 ? kept.subarray(kept.length) : kept.subarray(newline + 1);
+    }
+    ftruncateSync(fd, 0);
+    if (kept.length > 0) {
+      const written = writeSync(fd, kept, 0, kept.length, 0);
+      if (written !== kept.length) throw new Error(`job log rewrite stopped at ${written} of ${kept.length} bytes: ${path}`);
+    }
+  } finally {
+    closeSync(fd);
+  }
+  return true;
+}
+
+/**
+ * Trim every job log of one identity that is over the cap.
+ *
+ * @returns The paths trimmed. A log that cannot be opened now is skipped and tried again by the next pass.
+ */
+export function trimAgentLogs(stateRoot: string, identity: string, capBytes: number = AGENT_LOG_CAP_BYTES): string[] {
+  const trimmed: string[] = [];
+  for (const path of agentLogsOverCap(stateRoot, identity, capBytes)) {
+    try {
+      if (trimAgentLog(path, capBytes)) trimmed.push(path);
+    } catch {
+      // The next pass tries this log again; one log that fails never stops the others.
+    }
+  }
+  return trimmed;
 }
 
 /**

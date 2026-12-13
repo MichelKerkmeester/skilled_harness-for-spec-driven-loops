@@ -9,7 +9,7 @@
 // queue entry.
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -21,6 +21,7 @@ import {
   BACKOFF_MS,
   chatTarget,
   CLAIM_MAX_AGE_MS,
+  createRetentionSweeper,
   drainQueue,
   enqueueChannel,
   failDeliveredEntry,
@@ -31,11 +32,14 @@ import {
   queueEntryFile,
   queueFolder,
   readQueueEntry,
+  RETENTION_SWEEP_INTERVAL_MS,
   splitChatThread,
   sweepChannelState,
   writeSentRecord,
 } from '../lib/channel-queue.js';
 import { createSlackTransport } from '../lib/channel-slack.js';
+import { appendMessage, conversationFile, humanMessage } from '../lib/conversation.js';
+import { AGENT_LOG_CAP_BYTES, agentLogFile, agentLogFolder } from '../lib/state-root.js';
 import { createTelegramTransport } from '../lib/channel-telegram.js';
 import { createWhatsAppTransport, WHATSAPP_PAIR_RATE_LIMIT_CODE } from '../lib/channel-whatsapp.js';
 import { deliverRecord } from '../lib/delivery.js';
@@ -46,7 +50,7 @@ import { setSecret } from '../lib/secrets.js';
 import { writeStateFile } from '../lib/state-root.js';
 import { fakeTransport } from './channel-support.js';
 import { approveBots, botWorld, IDENTITY, writeBot } from './runner-support.js';
-import { cleanupTemp } from './support.js';
+import { cleanupTemp, tempDir, tempRepo, writeConfig } from './support.js';
 
 import type { ChannelAdapter, ChannelName, ChannelSendError, ChannelSendResult } from '../lib/channel.js';
 import type { DrainHooks, QueueEntry, QueueState } from '../lib/channel-queue.js';
@@ -1023,5 +1027,51 @@ describe('an offline send stays queued', () => {
     expect(report.refusal).toBeNull();
     expect(entryOf(world, key).state).toBe('unknown');
     expect(call).toBe(2);
+  });
+});
+
+describe('the identity retention sweep a listener tick runs', () => {
+  it('trims job logs over the cap and removes conversations past the configured age, at most once per interval', () => {
+    const stateRoot = tempDir('bots-sweep-');
+    const identity = 'acme/tool';
+    const checkoutRoot = tempRepo();
+    writeConfig(checkoutRoot, { identity, channels: { conversationDays: 30 } });
+    const talk = (id: string, when: string): void => {
+      const path = conversationFile(stateRoot, identity, id);
+      if (!path.ok) throw new Error(path.reason);
+      const written = appendMessage(path.value, humanMessage({ id: `m-${id}`, conversationId: id, botId: 'hello', text: 'hi', by: 'ada', at: new Date(when) }), { create: true });
+      if (!written.ok) throw new Error(written.reason);
+    };
+    mkdirSync(agentLogFolder(stateRoot, identity), { recursive: true });
+    const log = agentLogFile(stateRoot, identity, 'com.skilled.bots.acme-tool.listen-slack');
+    writeFileSync(log, 'retry line\n'.repeat(Math.ceil((AGENT_LOG_CAP_BYTES * 2) / 11)));
+    talk('old-talk', '2026-10-01T00:00:00.000Z');
+    talk('fresh-talk', '2026-12-10T00:00:00.000Z');
+
+    const sweeper = createRetentionSweeper();
+    const now = new Date('2026-12-13T00:00:00.000Z');
+    expect(sweeper.run({ stateRoot, identity, checkoutRoot, now })).toEqual({ agentLogsTrimmed: [log], conversationsDeleted: ['old-talk'] });
+    expect(statSync(log).size).toBeLessThanOrEqual(AGENT_LOG_CAP_BYTES);
+
+    // Inside the interval the tick does nothing, however much has grown since.
+    writeFileSync(log, 'retry line\n'.repeat(Math.ceil((AGENT_LOG_CAP_BYTES * 2) / 11)));
+    expect(sweeper.run({ stateRoot, identity, checkoutRoot, now: new Date(now.getTime() + RETENTION_SWEEP_INTERVAL_MS - 1) })).toBeNull();
+    expect(statSync(log).size).toBeGreaterThan(AGENT_LOG_CAP_BYTES);
+    expect(sweeper.run({ stateRoot, identity, checkoutRoot, now: new Date(now.getTime() + RETENTION_SWEEP_INTERVAL_MS) })?.agentLogsTrimmed).toEqual([log]);
+  });
+
+  it('removes no conversation when the age is 0 or the checkout config does not read, and still trims the logs', () => {
+    const stateRoot = tempDir('bots-sweep-');
+    const identity = 'acme/tool';
+    const path = conversationFile(stateRoot, identity, 'ancient');
+    if (!path.ok) throw new Error(path.reason);
+    appendMessage(path.value, humanMessage({ id: 'm1', conversationId: 'ancient', botId: 'hello', text: 'hi', by: 'ada', at: new Date('2019-06-01T00:00:00.000Z') }), { create: true });
+    const keepAll = tempRepo();
+    writeConfig(keepAll, { identity, channels: { conversationDays: 0 } });
+    expect(createRetentionSweeper().run({ stateRoot, identity, checkoutRoot: keepAll })).toEqual({ agentLogsTrimmed: [], conversationsDeleted: [] });
+    const broken = tempRepo();
+    writeConfig(broken, {});
+    writeFileSync(join(broken, 'bots', 'config.json'), '{ not json');
+    expect(createRetentionSweeper().run({ stateRoot, identity, checkoutRoot: broken })).toEqual({ agentLogsTrimmed: [], conversationsDeleted: [] });
   });
 });

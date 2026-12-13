@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots runtime, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.25.0
+version: 1.1.26.0
 ---
 
 # Skilled Bots Install Guide
@@ -538,7 +538,7 @@ The success line is the first one, which means the run finished without asking y
 | `gitHookTrigger` | Opts in to the post-commit hook queueing one request per bot with a git-hook trigger | `false` |
 | `needsYou` | The needs-you expiry in days, as `{"expiryDays": <n>}` | `{"expiryDays": 7}` |
 | `retention` | Bounds how much state is kept: `indexRowsPerIdentity`, `runFoldersPerBot`, `skippedSlotsPerSummary`, `closedNeedsYouPerIdentity`, `doneRequestsPerIdentity` and `seenMarkerDays` | `1000`, `200`, `100`, `200` and `200` for the first five. `seenMarkerDays` is unset by default, which keeps every marker. A value you set there is a positive whole number of days |
-| `channels` | How long chat transcripts are kept, as `{"conversationDays": <n>}`. The retention pass of `bots status --rebuild` removes every conversation whose newest message is older. `0` keeps every conversation | `{"conversationDays": 30}` |
+| `channels` | How long chat transcripts are kept, as `{"conversationDays": <n>}`. A running channel listener, at most every 5 minutes, and `bots status --rebuild` remove every conversation of the identity whose newest message is older: channel chats and `bots chat` shell conversations alike. `0` keeps every conversation | `{"conversationDays": 30}` |
 | `fatigueThreshold` | How many failed runs in a row switch a routine bot off | `10` |
 | `drainLanes` | How many bots one drain pass runs side by side, a whole number from 1 to 8 | absent, one serial lane |
 | `worktreeSharedPaths` | Checkout-relative paths a bot worktree links from the main checkout, replacing the launcher's default list | absent, so `SPECKIT_WORKTREE_SHARED_PATHS` applies when set, else the launcher's own list |

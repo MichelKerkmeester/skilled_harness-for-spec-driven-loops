@@ -1566,6 +1566,27 @@ describe('a job installed before the checkout\'s identity changed', () => {
   }, 60_000);
 });
 
+describe('a listener job on the old restart rule', () => {
+  it('reports needs-reinstall with restart-rule-changed for a listener still kept alive after any exit, and nothing once reinstalled', () => {
+    const world = installWorld();
+    const report = mustInstall(world, 'listen:telegram');
+    const plistPath = report.plistPaths[0] as string;
+    const fresh = checkInstallsFor({ checkoutRoot: world.checkoutRoot, env: world.env, seams: world.seams });
+    const freshRow = fresh.ok ? fresh.value.find((row) => row.botId === 'listen:telegram') : undefined;
+    expect(freshRow?.reasons ?? []).not.toContain('restart-rule-changed');
+
+    // The job file an install before the rule wrote: KeepAlive true.
+    const text = readFileSync(plistPath, 'utf8');
+    const old = text.replace(/<key>KeepAlive<\/key>\s*<dict>[\s\S]*?<\/dict>/, '<key>KeepAlive</key>\n\t<true/>');
+    expect(old).not.toBe(text);
+    writeFileSync(plistPath, old);
+    const checked = checkInstallsFor({ checkoutRoot: world.checkoutRoot, env: world.env, seams: world.seams });
+    const row = checked.ok ? checked.value.find((candidate) => candidate.botId === 'listen:telegram') : undefined;
+    expect(row).toMatchObject({ status: 'needs-reinstall' });
+    expect(row?.reasons).toContain('restart-rule-changed');
+  });
+});
+
 describe('a job installed for another state root', () => {
   it('refuses a reinstall after the config adds a stateRoot, because the drain job watches the old inbox, and the check says so', () => {
     const world = installWorld();

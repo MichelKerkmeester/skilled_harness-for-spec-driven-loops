@@ -12,7 +12,7 @@ _memory:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/005-listener-health-and-retention"
     last_updated_at: "2026-12-13T02:50:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Built the phase and recorded the evidence"
+    recent_action: "Fixed the review findings R1 to R10 and recorded the evidence"
     next_safe_action: "Review and merge into the integration branch"
     blockers: []
     key_files:
@@ -55,7 +55,7 @@ The Telegram, Slack and Signal listener loops now write `listen-<channel>.health
 
 Listener jobs render `KeepAlive: {SuccessfulExit: false}` on launchd and `Restart=on-failure` on systemd, so the exit 0 of a rejected credential stays stopped and a crash still restarts. The Signal daemon, tunnel and intake jobs keep `KeepAlive` true. The systemd renderer refuses a `KeepAlive` shape it has no unit form for.
 
-The status rebuild's retention pass, the one `bots status --rebuild` and the first build run, now trims each plain `agent-logs/*.log` over 1 MiB to its newest whole lines. It reads only the tail and truncates in place, so the job keeps appending to the same inode. The same pass removes every conversation whose newest message is older than the new `channels.conversationDays` key in `bots/config.json`, reusing the chat verb's prune with no bot named.
+A running channel listener's 60-second tick now applies two bounds, at most every 5 minutes, and the status rebuild's retention pass applies the same two. Each plain `agent-logs/*.log` over 1 MiB is trimmed to its newest whole lines. It reads only the tail and truncates in place, so the job keeps appending to the same inode. Every conversation of the identity whose newest message is older than the new `channels.conversationDays` key in `bots/config.json` is removed, shell chats included, reusing the chat verb's prune with no bot named.
 
 ### Chosen values
 
@@ -71,20 +71,24 @@ The status rebuild's retention pass, the one `bots status --rebuild` and the fir
 | File | Action | Purpose |
 |------|--------|---------|
 | `.skilled/skills/system-skilled-bots/runtime/lib/channel.ts` | Modified | Health file path, record reader, `readListenerState`, `createListenerHealthWriter` |
-| `.skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts`, `channel-slack.ts`, `channel-signal.ts` | Modified | Report ok, failed and rejected to the health writer from each loop |
+| `.skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts`, `channel-slack.ts`, `channel-signal.ts` | Modified | Report ok, failed and rejected to the health writer from each loop; a Slack socket counts as ok on its first frame and as failed when it closes before one |
 | `.skilled/skills/system-skilled-bots/runtime/lib/status.ts` | Modified | The four-state listener row with `failures`, `lastPollAt` and `healthStale`, and its text line |
 | `.skilled/skills/system-skilled-bots/runtime/lib/plist-render.ts` | Modified | Listener `KeepAlive` as `{SuccessfulExit: false}` |
 | `.skilled/skills/system-skilled-bots/runtime/lib/systemd-render.ts` | Modified | `Restart=on-failure` for that shape, refusal of any other dictionary |
-| `.skilled/skills/system-skilled-bots/runtime/lib/state-root.ts` | Modified | `agentLogFolder`, which `agentLogFile` now builds on |
-| `.skilled/skills/system-skilled-bots/runtime/lib/status-index.ts` | Modified | `repoConfigFor`, `trimAgentLog`, the log and conversation legs of the retention plan and report |
+| `.skilled/skills/system-skilled-bots/runtime/lib/state-root.ts` | Modified | `agentLogFolder`, which `agentLogFile` now builds on, and the log cap with `trimAgentLog` and `trimAgentLogs`, moved here so a listener can run them |
+| `.skilled/skills/system-skilled-bots/runtime/lib/status-index.ts` | Modified | `repoConfigFor`, the log and conversation legs of the retention plan and report; `applyRetention` takes the conversation age |
 | `.skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts` | Modified | `channels.conversationDays`, default 30, 0 allowed |
-| `.skilled/skills/system-skilled-bots/runtime/lib/conversation.ts` | Modified | `pruneConversations` takes a null bot to cover every conversation of the identity |
-| `.skilled/bin/bots.cjs` | Modified | `channel list` reads the four states; the chat help names the retention |
+| `.skilled/skills/system-skilled-bots/runtime/lib/conversation.ts` | Modified | `pruneConversations` takes a null bot to cover every conversation of the identity; `pruneConversationsReport` carries on past a failed removal and keeps the ids removed |
+| `.skilled/bin/bots.cjs` | Modified | `channel list` reads the four states through a pure approval read; the start probe's rejection writes the health record; the listen tick runs the retention sweep; the chat help names the retention |
+| `.skilled/skills/system-skilled-bots/runtime/lib/channel-approval.ts` | Modified | `peekApprovalIndex`: the index read with no folder, lock or expiry rewrite |
+| `.skilled/skills/system-skilled-bots/runtime/lib/channel-queue.ts` | Modified | `createRetentionSweeper`, the rate-limited log and conversation sweep a listener tick runs |
+| `.skilled/skills/system-skilled-bots/runtime/lib/installer.ts` | Modified | `restart-rule-changed`: a listener job still on `KeepAlive` true reads needs-reinstall |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/header.rs`, `status_line.rs` | Modified | The header flag names credential-rejected, down and degraded listeners, styled as a failure in both rows |
 | `.skilled/commands/doctor/bots.md`, `_routes.yaml`, `assets/doctor-bots-{auto,confirm}.yaml`, `assets/doctor-bots-presentation.txt` | Modified | The read-only listener leg and its per-state repair lines. The runtime mirror `.claude/commands/doctor/bots.md` is a link, so it follows |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/health.rs` | Modified | The health page names degraded, credential-rejected and down listeners |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/model.rs` | Modified | Doc comment of the listener state field only |
 | `runtime/lib/README.md`, `INSTALL-GUIDE.md`, `USER-GUIDE.md`, `ARCHITECTURE.md`, `feature-catalog/conversations/bot-conversations.md`, `feature-catalog/status/status-index.md`, `manual-testing-playbook/conversations/chat-delete-and-prune.md` | Modified | Replace "nothing expires on its own", name `channels.conversationDays`, the log cap and the restart rule |
-| `runtime/tests/status.vitest.ts`, `status-index.vitest.ts`, `installer.vitest.ts`, `systemd-backend.vitest.ts`, `conversation.vitest.ts`, `listener-credentials.vitest.ts`, `repo-config.vitest.ts`, `command-assets.vitest.ts`, `cli-channel.vitest.ts`, `fixtures/systemd/listen.service` | Modified | Cases per state, the restart rule, the cap, the retention, the config key and the doctor leg |
+| `runtime/tests/status.vitest.ts`, `status-index.vitest.ts`, `installer.vitest.ts`, `systemd-backend.vitest.ts`, `conversation.vitest.ts`, `listener-credentials.vitest.ts`, `repo-config.vitest.ts`, `command-assets.vitest.ts`, `cli-channel.vitest.ts`, `channel-queue.vitest.ts`, `fixtures/systemd/listen.service` | Modified | Cases per state, the restart rule, the cap, the retention, the config key and the doctor leg |
 | `scratch/listener-renders.txt` | Created | The listener plist and unit before and after, with their diff |
 <!-- /ANCHOR:what-built -->
 
@@ -106,9 +110,9 @@ Built in worktree `710-r020-005` on top of `bf660fbff54`. The baseline was taken
 | The health file path lives in `channel.ts` beside `listenLeaseFile`, not in `state-root.ts` | The lease path and its reader already live there; "beside the lease" is literal. `state-root.ts` gained the agent log folder instead |
 | `readListenerHealth` keeps its lease-only up or down meaning; `readListenerState` is new | `channel-setup.ts` asks "is a listener running" through it, and a degraded listener is still running |
 | The health writer counts its own failures rather than reading the backoff | The backoff stays a pure wait calculator, and a poll conflict (another poller) counts as neither |
-| Retention runs in the rebuild's pass, not on a plain status read | The status module's existing rule is that a read applies no retention; the spec's decision D3 names the existing pass |
-| The log cap applies only where the identity's config reads | It rides the same plan, and the pass already skips an identity whose checkout cannot be read |
-| `/doctor:bots` reads `bots channel list --json`, not `bots status --json` | Status may build the index and run retention on a first read, and the doctor route must write nothing |
+| Retention runs on the listener tick, at most every 5 minutes, and in the rebuild's pass; never on a plain status read | The listener is the process that runs all day and writes the log that grows; a status read applies no retention by the status module's rule |
+| The tick prunes conversations only when the checkout config reads | An unreadable config may have set a longer age; the logs are trimmed regardless, since their cap is fixed |
+| `/doctor:bots` reads `bots channel list --json`, and `channel list` reads approvals through `peekApprovalIndex` | The doctor route must write nothing; a locked read would create folders, take the lock and drop expired prompts that a later press still needs to see as expired |
 | A disabled channel with no listener is not flagged down by the doctor | Its listener is not meant to run |
 <!-- /ANCHOR:decisions -->
 
@@ -119,16 +123,17 @@ Built in worktree `710-r020-005` on top of `bf660fbff54`. The baseline was taken
 
 | Check | Baseline (`bf660fbff54`) | Final | Delta |
 |-------|--------------------------|-------|-------|
-| Targeted vitest, 16 files (status, status-index, installer, systemd-backend, conversation, listener-credentials, command-assets, repo-config, channel-transports, event-intake, import-closure, suite-shape, channel-queue, cli-chat, cli-channel, cli-setup) | 587 passed, 0 failed | 603 passed, 0 failed | +16 new tests, 0 failed |
+| Targeted vitest, 16 files (status, status-index, installer, systemd-backend, conversation, listener-credentials, command-assets, repo-config, channel-transports, event-intake, import-closure, suite-shape, channel-queue, cli-chat, cli-channel, cli-setup) | 587 passed, 0 failed | 609 passed, 0 failed | +22 new tests, 0 failed |
+| `channel-approval.vitest.ts` (reads the approval module the pure read sits in) | not run at base | 22 passed, 0 failed | none added |
 | `npm run typecheck` | exit 0 | exit 0 | none |
-| `cargo test --locked --no-fail-fast` | 1309 passed, 0 failed, 1 ignored | 1310 passed, 0 failed, 1 ignored | +1 test |
+| `cargo test --locked --no-fail-fast` | 1309 passed, 0 failed, 1 ignored | 1311 passed, 0 failed, 1 ignored | +2 tests |
 | `cargo fmt --check` | - | exit 0 | - |
 | `cargo clippy --locked --all-targets -- -D warnings` | - | exit 0 | - |
 | `route-validate.sh` | 32 routes, 11 warnings | 32 routes, 11 warnings | none |
 
-Filtered runs: `status.vitest.ts -t listener` 6 passed, `status-index.vitest.ts -t 'agent log'` 4 passed, `-t conversation` 4 passed, `-t retention` 14 passed, `listener-credentials.vitest.ts -t health` 2 passed, `cargo test --locked --lib health` 12 passed, all 0 failed.
+Filtered runs: `cargo test --locked --lib header` 10 passed, `status.vitest.ts -t listener` 6 passed, `status-index.vitest.ts -t 'agent log'` 4 passed, `-t conversation` 4 passed, `-t retention` 14 passed, `listener-credentials.vitest.ts -t health` 2 passed, `cargo test --locked --lib health` 12 passed, all 0 failed.
 
-The whole vitest suite was not run here, by the build brief's rule; the coordinator's merge run is the authoritative whole-suite gate. No screen picture changed: the health page draws a new line only for a listener state no screenshot fixture holds, and every snapshot test passed unchanged, so no screenshot was retaken.
+The whole vitest suite was not run here, by the build brief's rule; the coordinator's merge run is the authoritative whole-suite gate. No screen picture changed: the health page and the header draw new text only for a listener state no screenshot fixture holds, a header with only down listeners reads `listener down: ...` exactly as before, and every golden and snapshot test passed unchanged, so no screenshot was retaken.
 <!-- /ANCHOR:verification -->
 
 ---
@@ -171,11 +176,12 @@ The whole vitest suite was not run here, by the build brief's rule; the coordina
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Retention runs on a rebuild only.** A plain status read applies no retention by the status module's design, so logs and transcripts are trimmed when `bots status --rebuild` runs or the index is first built. A routine that runs the rebuild on a schedule would make it periodic; none is installed by this phase.
-2. **Installed listener jobs keep the old rule until reinstalled.** The new `KeepAlive` and `Restart` lines reach a job on its next `bots schedule install`.
-3. **The header flag still names only down listeners.** `components/header.rs` was outside this phase's file list; the health page names all three states.
-4. **The doctor's restart wording is inferred.** It tells the operator to disable then enable `listen:<channel>`, which reloads the job so `RunAtLoad` starts it; this was read from the installer, not run against launchd.
-5. **A line appended between the trim's read and its truncate is lost.** The accepted cost of trimming a file a job holds open.
+1. **The retention sweep needs a running channel listener.** A repository with no listener keeps its bounds through `bots status --rebuild` only. Several listeners of one identity each sweep, which is harmless.
+2. **Installed listener jobs keep the old rule until reinstalled.** The install check now names them `needs-reinstall` with `restart-rule-changed`, and `bots schedule install` moves them to the new rule.
+3. **The doctor's restart wording is inferred.** It tells the operator to disable then enable `listen:<channel>`, which reloads the job so `RunAtLoad` starts it; this was read from the installer, not run against launchd.
+4. **A trim can lose lines in two short windows.** A line appended between the read and the truncate, or between the truncate and the rewrite, is lost whole; a stress run of the reviewer found every kept line whole.
+5. **For the socket channels, `lastPollAt` is the last connect.** Slack and Signal write health on connect, on the first Slack frame and on a failure, not per message, so a hung but live socket still reads `up`.
+
 <!-- /ANCHOR:limitations -->
 
 ---
@@ -188,3 +194,20 @@ The whole vitest suite was not run here, by the build brief's rule; the coordina
 | Whole vitest suite (T001, T010, CHK-021) | Targeted 16 files plus typecheck | The build brief forbids whole-suite runs in a builder worktree; the coordinator runs it at merge |
 | Baselines recorded in a build worktree | Taken from a detached copy of the base commit | The first in-place run read edited tests and was discarded |
 | `.skilled/bin/bots.cjs` not listed | `channel list` reads the four states, help text updated | The doctor needs a read-only source of listener state |
+
+---
+
+## Review fixes
+
+| Finding | Fix | Proof |
+|---------|-----|-------|
+| R1 (P0) start probe rejection wrote no health | The probe's `rejected` branch writes the `credential-rejected` record before the exit | New `cli-channel.vitest.ts` case failed before (`listener: "down"`), passes after |
+| R2 (P1) doctor leg wrote state | `channel list` reads approvals through `peekApprovalIndex`: no folder, no lock, no rewrite | New `cli-channel.vitest.ts` case compares the whole state tree byte for byte; it failed before (rewritten `approvals.json`, new `queue` and `seen` folders) |
+| R3 (P1) header flagged only down | The header flag and its failure style name credential-rejected, down and degraded | New `header.rs` unit test; goldens unchanged |
+| R4 (P1) retention only on rebuild | `createRetentionSweeper` on the listener tick, at most every 5 minutes | Two `channel-queue.vitest.ts` cases: trim, prune, the interval, 0 days and an unreadable config |
+| R5 (P2) old installs never told | `restart-rule-changed` drift reason for a listener with `KeepAlive` true | New `installer.vitest.ts` case |
+| R6 (P2) second loss window, unchecked write | Both windows named in the comment; a short rewrite throws | Code read; the trim tests pass |
+| R7 (P2) `applyRetention` skipped conversations | It takes the conversation age | Typecheck; documented on the function |
+| R8 (P2) Slack socket drops read `up` | ok on the first frame, failed on a close before one | New `listener-credentials.vitest.ts` case: streak 1, 2, 3, then 0 |
+| R9 (P2) shell chats unmentioned | INSTALL-GUIDE, USER-GUIDE, ARCHITECTURE and the catalog say shell conversations are included | Doc read |
+| R10 (P2) removed ids lost on a failure | `pruneConversationsReport` carries on and keeps the ids; both retention paths read it | Conversation and status-index tests pass |
