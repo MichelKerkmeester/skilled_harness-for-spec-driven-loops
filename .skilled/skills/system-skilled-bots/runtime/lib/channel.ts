@@ -24,7 +24,7 @@ import { channelFolder, ensureChannelState, STATE_DIR_MODE, STATE_FILE_MODE, wri
  * list a new channel is added to: the type, the network list and every list
  * the delivery, conversation and CLI code reads are derived from it.
  */
-export const CHANNEL_NAMES = ['terminal', 'telegram', 'slack', 'signal', 'whatsapp', 'ntfy', 'discord', 'teams', 'webpush'] as const;
+export const CHANNEL_NAMES = ['terminal', 'telegram', 'slack', 'signal', 'whatsapp', 'ntfy', 'discord', 'teams', 'webpush', 'imessage'] as const;
 
 /** The chat transports an adapter can serve. */
 export type ChannelName = (typeof CHANNEL_NAMES)[number];
@@ -330,6 +330,17 @@ export const CAPABILITY_MATRIX: Readonly<Record<ChannelName, ChannelCapabilities
     react: false,
     file: false,
   }),
+  // A typed number answers a prompt in a direct chat; a group is never read, so none is known.
+  imessage: Object.freeze({
+    sendText: true,
+    receiveText: true,
+    buttons: false,
+    numberedReply: true,
+    groupKnown: false,
+    edit: false,
+    react: false,
+    file: false,
+  }),
 });
 
 const HOUR_MS = 3_600_000;
@@ -364,6 +375,8 @@ export const CHANNEL_DESCRIPTORS: Readonly<Record<ChannelName, ChannelDescriptor
   teams: Object.freeze({ name: 'teams', chunkLimit: 4000, chunkUnit: 'code-points', ackPolicy: 'after-seen-record', redeliveryWindowMs: UNDOCUMENTED_REDELIVERY_MS, minIntervalMs: 500, groupMinIntervalMs: 500, tier: 'b' }),
   // A push service publishes no per-device figure and a prompt is one push, so web push declares no interval.
   webpush: Object.freeze({ name: 'webpush', chunkLimit: 4096, chunkUnit: 'utf8-bytes', ackPolicy: 'none', redeliveryWindowMs: null, minIntervalMs: 0, groupMinIntervalMs: 0, tier: 'd' }),
+  // A handle can be spoofed or recycled, so iMessage is tier e. Apple names no rate, and every post goes out as the operator's own Apple ID, so it keeps the chat apps' one a second. The database never redelivers: a seen record only covers a stop between taking a row and saving the cursor.
+  imessage: Object.freeze({ name: 'imessage', chunkLimit: 4000, chunkUnit: 'code-points', ackPolicy: 'none', redeliveryWindowMs: HOUR_MS, minIntervalMs: 1000, groupMinIntervalMs: 1000, tier: 'e' }),
 });
 
 /**
@@ -457,6 +470,14 @@ export const INTENT_CAPABILITY: Readonly<Record<ChannelIntentKind, CapabilityKey
   text: 'sendText', buttons: 'buttons', edit: 'edit', react: 'react', file: 'file',
 });
 
+/**
+ * The channels whose typed reply answers only by its number, so a yes or no
+ * prompt names the numbers instead of asking for a word. An iMessage prompt
+ * lands in a person's ordinary thread with the operator, where a casual yes
+ * or no must never approve anything. A channel with no row takes a word too.
+ */
+export const NUMBERED_ANSWERS_ONLY: Readonly<Partial<Record<ChannelName, true>>> = Object.freeze({ imessage: true });
+
 /** The longest button label each channel draws, in code points. A channel with no row has no cap. Slack caps a button label at 75 and Discord at 80. */
 export const BUTTON_LABEL_MAX: Readonly<Partial<Record<ChannelName, number>>> = Object.freeze({ slack: 75, discord: 80 });
 
@@ -525,6 +546,8 @@ export type ConfiguredChannel = NetworkChannelName;
 export interface ChannelConfigEntry {
   secret: string;
   enabled: boolean;
+  /** Set true only by the operator, after reading the provider's terms for a channel that automates their own account. Absent reads as not reviewed. */
+  termsReviewed?: boolean;
 }
 
 /** Which channels are on, and the name of the secret each one reads. */
@@ -589,14 +612,19 @@ export function readChannelConfig(stateRoot: string, identity: string): ChannelR
     if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) {
       return { ok: false, reason: 'channel-config-invalid', detail: `entry ${key}` };
     }
-    const fields = entry as { secret?: unknown; enabled?: unknown };
+    const fields = entry as { secret?: unknown; enabled?: unknown; termsReviewed?: unknown };
     if (typeof fields.secret !== 'string' || fields.secret.length === 0) {
       return { ok: false, reason: 'channel-config-invalid', detail: `entry ${key}` };
     }
     if (typeof fields.enabled !== 'boolean') {
       return { ok: false, reason: 'channel-config-invalid', detail: `entry ${key}` };
     }
-    channels[key as ConfiguredChannel] = { secret: fields.secret, enabled: fields.enabled };
+    if (fields.termsReviewed !== undefined && typeof fields.termsReviewed !== 'boolean') {
+      return { ok: false, reason: 'channel-config-invalid', detail: `entry ${key}` };
+    }
+    channels[key as ConfiguredChannel] = fields.termsReviewed === undefined
+      ? { secret: fields.secret, enabled: fields.enabled }
+      : { secret: fields.secret, enabled: fields.enabled, termsReviewed: fields.termsReviewed };
   }
 
   return { ok: true, value: { schemaVersion: 1, channels } };
@@ -1343,7 +1371,7 @@ export const REPLIES = Object.freeze({
   M17: () => 'The host has no roster, so answers from a chat are refused. The operator runs bots channel roster add <name> --role owner.',
   M18: (f: { itemId: string; instant: string }) => `Item ${f.itemId} was already answered at ${f.instant} from another surface. Your answer was not recorded.`,
   M19: (f: { itemId: string }) => `Item ${f.itemId} is being answered elsewhere right now. Send your answer again in a few seconds.`,
-  M20: (f: { highest: number }) => `Reply with a number from 1 to ${f.highest}, or NO.`,
+  M20: (f: { highest: number; numbersOnly?: boolean }) => (f.numbersOnly === true ? `Reply with a number from 1 to ${f.highest}, or answer on the host.` : `Reply with a number from 1 to ${f.highest}, or NO.`),
   M24: (f: { actor: string }) => `${f.actor} is not an owner or member of this host's roster, so no run was started.`,
 });
 

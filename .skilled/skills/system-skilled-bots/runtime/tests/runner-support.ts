@@ -14,7 +14,7 @@ import { dirname, join, resolve } from 'node:path';
 import { approveDefinition, digestOf } from '../lib/approval.js';
 import { userStateRoot } from '../lib/state-root.js';
 import { defaultRepoConfig } from '../lib/repo-config.js';
-import { isolatedEnv, tempDir, tempRepo, tempSkilledTree, writeConfig } from './support.js';
+import { isolatedEnv, tempDir, tempRepo, tempSkilledTree, TEST_MARKER_ENV, writeConfig } from './support.js';
 
 import type { RunBotInput } from '../lib/runner.js';
 
@@ -59,6 +59,7 @@ export function botWorld(extraEnv: NodeJS.ProcessEnv = {}): BotWorld {
     XDG_STATE_HOME: stateHome,
     GIT_CONFIG_NOSYSTEM: '1',
     TMPDIR: tempDir('bots-tmp-'),
+    ...TEST_MARKER_ENV,
     ...extraEnv,
   };
   const stateRoot = userStateRoot(defaultRepoConfig(), env);

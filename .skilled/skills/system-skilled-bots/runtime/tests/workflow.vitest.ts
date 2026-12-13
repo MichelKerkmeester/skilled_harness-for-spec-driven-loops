@@ -18,7 +18,7 @@ import { runBot } from '../lib/runner.js';
 import { identityStatePaths, readWorkflowApproval } from '../lib/state-root.js';
 import { checkWorkflowSteps, listWorkflowFiles, parseWorkflow, readWorkflow, workflowIdOf } from '../lib/workflow.js';
 import { botWorld, BOTS_CLI, commitAll, IDENTITY, runCli, stubRunCount } from './runner-support.js';
-import { cleanupTemp, tempDir } from './support.js';
+import { cleanupTemp, tempDir, TEST_MARKER_ENV } from './support.js';
 
 import type { BotWorld } from './runner-support.js';
 
@@ -50,7 +50,7 @@ function workflowCheck(fixture: string | null, args: string[] = [], env: NodeJS.
   prepare(repo);
   const run = spawnSync(process.execPath, [BOTS_CLI, 'workflow', 'check', ...args, '--repo', repo], {
     encoding: 'utf8',
-    env: { ...process.env, HOME: repo, ...env },
+    env: { ...process.env, HOME: repo, ...TEST_MARKER_ENV, ...env },
   });
   return { status: run.status, stdout: run.stdout, stderr: run.stderr };
 }

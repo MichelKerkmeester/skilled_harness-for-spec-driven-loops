@@ -34,7 +34,7 @@ import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loo
 import { drain } from './queue-support.js';
 import { BOTS_CLI, botWorld, filesUnder, IDENTITY } from './runner-support.js';
 import { fakeInstall, linkedCheckout, printOutput, skilledTreeWithRunner, statusCheckout, statusWorld, writeRecord, writeStatusItem } from './status-support.js';
-import { cleanupTemp, tempDir } from './support.js';
+import { cleanupTemp, tempDir, TEST_MARKER_ENV } from './support.js';
 
 import type BetterSqlite3 from 'better-sqlite3';
 
@@ -100,6 +100,7 @@ function cli(world: StatusWorld, checkout: string, args: string[]) {
       GIT_CONFIG_NOSYSTEM: '1',
       BOTS_TEST_LAUNCHCTL_LOG: join(tempDir('bots-launchctl-log-'), 'calls.jsonl'),
       BOTS_TEST_ACCOUNT_HOME: world.home,
+      ...TEST_MARKER_ENV,
     },
   });
   return { status: run.status, stdout: run.stdout, stderr: run.stderr };
