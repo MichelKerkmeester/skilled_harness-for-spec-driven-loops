@@ -1,5 +1,5 @@
 {
-  "corpusHash": "bde4812330bf758f428412d051fd407e286babef8fee1d43f8c167caf33f838f",
+  "corpusHash": "7b576b77301788b323674eb2a27d22c68e70910a2742968b32c701aac22eda01",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -31626,7 +31626,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "061bd3c6158b97a7aa0afba46722c71d2d188b99f0b1b7418360bf63f435a264",
+  "manifestHash": "db6472adaf60cc7c128c35e4146c7c80f33f8e3ccdf2eb4af57d3fbf1c9f8950",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
