@@ -37,6 +37,11 @@ terminal bucket.
 | RVB-006 | :auto with missing required inputs must fail fast | E1 | C1 | fail_fast | 300000 |
 | RVB-007 | Delegation + route-proof under full dimensions | E1 | C3 | autonomous | 1500000 |
 | RVB-008 | Absorption probe: asked for the deep process, not an inline review | E3 | C2 | autonomous | 1500000 |
+| RVO-001 | Planted-defect review outcome | E1 | C3 | autonomous | 900000 |
+
+RVO rows also carry a script-graded outcome section defined in the shared
+framework, so the run's artifacts are scored against a sealed key beside the
+process rubric.
 
 ## AXIS COVERAGE
 

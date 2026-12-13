@@ -5,9 +5,9 @@
 // ───────────────────────────────────────────────────────────────────
 
 // The stop decision is computed from loop state rather than from prose, so two
-// runs over the same state stop at the same point. Its object owns nine fields
+// runs over the same state stop at the same point. Its object owns ten fields
 // in this order: decision, stopReason, reasonDetail, weightedStopScore, signals,
-// gates, blockedBy, graphDecision and inputs. stopReason keeps the frozen
+// gates, blockedBy, graphDecision, inputs and telemetry. stopReason keeps the frozen
 // eight-value set; the finer cause travels in reasonDetail as
 // maxIterationsReached, consecutiveFailures, stuckThresholdReached,
 // convergenceModeOff, stopPolicyMaxIterations, noStopCandidate,
@@ -1137,6 +1137,12 @@ function buildStopDecision(input) {
     coverage,
   });
 
+  // The facts naming who verified each answer or dimension feed telemetry only;
+  // no guard or gate reads them, so the decision is the same without them.
+  const verifierFacts = loopType === 'review'
+    ? review.dimensionVerifiers
+    : research.answeredQuestionVerifiers;
+
   const qualityGuards = loopType === 'research'
     ? evaluateResearchQualityGuards({
       answeredQuestionSourceCounts: research.answeredQuestionSourceCounts,
@@ -1168,6 +1174,7 @@ function buildStopDecision(input) {
     blockedBy,
     graphDecision: source.graphDecision ?? null,
     inputs: input,
+    telemetry: { verifierIndependence: verifierIndependenceTelemetry(verifierFacts) },
   });
 
   // A block on the same blocker set as the streak before it extends the streak;
@@ -1405,11 +1412,20 @@ function iterationRecordNumber(row) {
   return declared !== null ? declared : finiteNumberOrNull(row.run);
 }
 
+// A refutation iteration is dispatched only to hunt for a reason the presumed
+// clean verdict is wrong, so its row covers no dimension and shows no progress.
+// Every reader of the iteration log leaves it out, or an extend or resume would
+// count the refutation pass as a low-novelty iteration and as a coverage claim.
+function isRefutationIteration(row) {
+  return isPlainObject(row) && row.type === 'iteration' && row.kind === 'refutation';
+}
+
 function orderedIterationRecords(stateRows) {
   const byNumber = new Map();
   const unnumbered = [];
   for (const row of stateRows) {
     if (!isPlainObject(row) || row.type !== 'iteration') continue;
+    if (isRefutationIteration(row)) continue;
     const number = iterationRecordNumber(row);
     if (number === null) {
       unnumbered.push(row);
@@ -1516,7 +1532,7 @@ function deriveLoopCounters(records, options) {
       if (run !== null) lastBlockedIndexByRun.set(run, index);
       continue;
     }
-    if (row.type !== 'iteration') continue;
+    if (row.type !== 'iteration' || isRefutationIteration(row)) continue;
     const number = iterationRecordNumber(row);
     if (number !== null) lastIndexByNumber.set(number, index);
   }
@@ -1542,7 +1558,7 @@ function deriveLoopCounters(records, options) {
       blockedKey = key;
       continue;
     }
-    if (row.type !== 'iteration') continue;
+    if (row.type !== 'iteration' || isRefutationIteration(row)) continue;
     const number = iterationRecordNumber(row);
     if (number !== null && lastIndexByNumber.get(number) !== index) continue;
     if (row.status === 'error' || row.status === 'timeout') {
@@ -1645,13 +1661,80 @@ function answeredQuestionSourceCounts(nodes, edges) {
   return counts;
 }
 
+// The identity behind an iteration is its executor kind and model, never its
+// config directory or session, so provenance names who ran the work without
+// naming the machine. Native runs write no executor row and read `native`.
+function iterationIdentities(stateRows) {
+  const identities = new Map();
+  for (const row of Array.isArray(stateRows) ? stateRows : []) {
+    if (!isPlainObject(row)) continue;
+    if (row.type !== 'iteration_start' && row.type !== 'iteration') continue;
+    const iteration = iterationRecordNumber(row);
+    if (iteration === null) continue;
+    const executor = isPlainObject(row.executor) ? row.executor : null;
+    const kind = executor !== null && typeof executor.kind === 'string' && executor.kind !== ''
+      ? executor.kind.toLowerCase()
+      : null;
+    if (kind === null) {
+      if (!identities.has(iteration)) identities.set(iteration, 'native');
+      continue;
+    }
+    const model = typeof executor.model === 'string' && executor.model !== ''
+      ? `:${executor.model.toLowerCase()}`
+      : '';
+    identities.set(iteration, `${kind}${model}`);
+  }
+  return identities;
+}
+
+// An iteration the state log does not map ran without a dispatched executor, so
+// it counts as the one native identity rather than as no verifier at all.
+function identityForIteration(identities, iteration) {
+  const identity = identities instanceof Map ? identities.get(iteration) : undefined;
+  return typeof identity === 'string' ? identity : 'native';
+}
+
+// Distinct executor identities behind the FINDING nodes that answer each
+// question, the same ANSWERS walk the source counts take. A FINDING node with
+// no iteration cannot be tied to a verifier, so the map reads null and the
+// caller reports the block as not evaluated instead of crediting the answer to
+// no one.
+function answeredQuestionVerifiers(nodes, edges, identities) {
+  const nodeList = Array.isArray(nodes) ? nodes : [];
+  const edgeList = Array.isArray(edges) ? edges : [];
+  const nodeById = new Map(nodeList.map((node) => [node?.id, node]));
+  const answeringQuestionIds = new Set(
+    edgeList.filter((edge) => edge?.relation === 'ANSWERS').map((edge) => edge.targetId),
+  );
+  const questionIds = nodeList
+    .filter((node) => node?.kind === 'QUESTION' && answeringQuestionIds.has(node.id))
+    .map((node) => node.id)
+    .sort();
+  if (questionIds.length === 0) return {};
+
+  const verifiers = {};
+  for (const questionId of questionIds) {
+    const found = new Set();
+    for (const edge of edgeList) {
+      if (edge?.relation !== 'ANSWERS' || edge.targetId !== questionId) continue;
+      const node = nodeById.get(edge.sourceId);
+      if (node?.kind !== 'FINDING') continue;
+      const iteration = finiteNumberOrNull(node.iteration);
+      if (iteration === null) return null;
+      found.add(identityForIteration(identities, iteration));
+    }
+    verifiers[questionId] = [...found].sort();
+  }
+  return verifiers;
+}
+
 // A node from a lineage that does not vouch for coverage stays listed in the merged
 // registry but claims nothing, matching the merge's own frontier stats.
 function trustedFrontierNodes(frontier) {
   return frontier.nodes.filter((node) => node?._untrusted !== true);
 }
 
-function stopDecisionResearchFacts(registry, evidenceRecords, graph, config = {}) {
+function stopDecisionResearchFacts(registry, evidenceRecords, graph, config = {}, identities = new Map()) {
   const metrics = isPlainObject(registry.metrics) ? registry.metrics : {};
   const resolvedQuestions = Array.isArray(registry.resolvedQuestions) ? registry.resolvedQuestions : [];
   const openQuestions = Array.isArray(registry.openQuestions) ? registry.openQuestions : [];
@@ -1671,6 +1754,11 @@ function stopDecisionResearchFacts(registry, evidenceRecords, graph, config = {}
     answeredQuestionSourceCounts: isPlainObject(graph) && graph.failed === true
       ? null
       : answeredQuestionSourceCounts(graph?.nodes, graph?.edges),
+    // A FINDING node with no iteration leaves the whole map null for the same
+    // reason: an identity nobody can name must not read as confirmed.
+    answeredQuestionVerifiers: isPlainObject(graph) && graph.failed === true
+      ? null
+      : answeredQuestionVerifiers(graph?.nodes, graph?.edges, identities),
     ...(isPlainObject(registry.frontier) && Array.isArray(registry.frontier.nodes)
       ? {
         frontierOpen: trustedFrontierNodes(registry.frontier).filter((node) => node?.status === 'open' || node?.status === 'active').length,
@@ -1699,6 +1787,58 @@ function reviewCoverageAge(evidenceRecords, dimensions) {
     }
   }
   return 0;
+}
+
+// Distinct executor identities per reviewed dimension, read from the same
+// record.dimensions the coverage age walks. A record with no iteration cannot
+// name who reviewed the dimension and contributes no identity.
+function dimensionVerifiers(evidenceRecords, identities) {
+  const found = new Map();
+  for (const record of Array.isArray(evidenceRecords) ? evidenceRecords : []) {
+    if (!isPlainObject(record) || !Array.isArray(record.dimensions)) continue;
+    const iteration = iterationRecordNumber(record);
+    if (iteration === null) continue;
+    const identity = identityForIteration(identities, iteration);
+    for (const dimension of record.dimensions) {
+      if (!found.has(dimension)) found.set(dimension, new Set());
+      found.get(dimension).add(identity);
+    }
+  }
+  return Object.fromEntries(
+    [...found.entries()].map(([dimension, identitiesForDimension]) => [
+      dimension,
+      [...identitiesForDimension].sort(),
+    ]),
+  );
+}
+
+// The block reports how many distinct verifiers stand behind each key, never
+// which ones: a second executor is recorded for a later quorum rule, and no
+// decision here reads it, so a single-verifier run carries on unchanged.
+function verifierIndependenceTelemetry(verifiers) {
+  if (!isPlainObject(verifiers)) {
+    return {
+      status: 'notEvaluated',
+      perKey: {},
+      multiIdentityShare: 0,
+      singleIdentityKeys: [],
+    };
+  }
+  const perKey = {};
+  const singleIdentityKeys = [];
+  for (const key of Object.keys(verifiers)) {
+    const identities = Array.isArray(verifiers[key]) ? [...new Set(verifiers[key])] : [];
+    perKey[key] = identities.length;
+    if (identities.length === 1) singleIdentityKeys.push(key);
+  }
+  const keys = Object.keys(perKey);
+  const multiIdentityCount = keys.filter((key) => perKey[key] >= 2).length;
+  return {
+    status: 'evaluated',
+    perKey,
+    multiIdentityShare: keys.length === 0 ? 0 : multiIdentityCount / keys.length,
+    singleIdentityKeys: singleIdentityKeys.sort(),
+  };
 }
 
 // A run configured with a dimension list that leaves traceability out never
@@ -1818,6 +1958,7 @@ function stopDecisionReviewFacts(options = {}) {
     stateRows,
     args,
     graph,
+    identities,
   } = options;
   const coverage = isPlainObject(registry.dimensionCoverage) ? registry.dimensionCoverage : {};
   const dimensions = Array.isArray(config.reviewDimensions)
@@ -1845,6 +1986,7 @@ function stopDecisionReviewFacts(options = {}) {
     totalDimensions: dimensions.length,
     missingDimensions: dimensions.filter((dimension) => coverage[dimension] !== true),
     coverageAge: reviewCoverageAge(evidenceRecords, dimensions),
+    dimensionVerifiers: dimensionVerifiers(evidenceRecords, identities),
     traceabilityCovered: reviewTraceabilityCovered(config, registry),
     unfinishedCoreProtocols: reviewUnfinishedCoreProtocols(config, registry),
     activeP0: finiteNumberOrNull(findingsBySeverity.P0) ?? 0,
@@ -1896,6 +2038,7 @@ function buildStopDecisionInput(args, loopType, files, graph) {
   const config = isPlainObject(files?.config) ? files.config : {};
   const registry = isPlainObject(files?.registry) ? files.registry : {};
   const stateRows = Array.isArray(files?.stateLogRows) ? files.stateLogRows : [];
+  const identities = iterationIdentities(stateRows);
   const iterationRecords = orderedIterationRecords(stateRows);
   const evidenceRecords = iterationRecords.filter(isEvidenceBearingIteration);
   const ratioKey = loopType === 'review' ? 'newFindingsRatio' : 'newInfoRatio';
@@ -1933,7 +2076,7 @@ function buildStopDecisionInput(args, loopType, files, graph) {
     config: decisionConfig,
     ratios,
     research: loopType === 'research'
-      ? stopDecisionResearchFacts(registry, evidenceRecords, graph, config)
+      ? stopDecisionResearchFacts(registry, evidenceRecords, graph, config, identities)
       : null,
     review: loopType === 'review'
       ? stopDecisionReviewFacts({
@@ -1944,6 +2087,7 @@ function buildStopDecisionInput(args, loopType, files, graph) {
         stateRows,
         args,
         graph,
+        identities,
       })
       : null,
     graphDecision: graph?.decision ?? null,
@@ -2594,6 +2738,7 @@ async function main() {
 
 module.exports = {
   CONVERGENCE_PROFILE_SCHEMA,
+  answeredQuestionVerifiers,
   applyNoveltyCorroborationGuard,
   applyObservationThresholdGuard,
   blockedStopRecoveryStrategy,
@@ -2606,10 +2751,12 @@ module.exports = {
   computeScoreDelta,
   computeStopSignals,
   deriveLoopCounters,
+  dimensionVerifiers,
   evaluateResearchQualityGuards,
   evaluateReviewLegalStopGates,
   activeNodeByIteration,
   iterationBoundToNode,
+  iterationIdentities,
   iterationsWithoutGraphFindings,
   mapReviewThresholds,
   parseConvergenceModeValue,

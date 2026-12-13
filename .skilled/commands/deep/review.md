@@ -1,6 +1,6 @@
 ---
 description: "Autonomous deep-review loop: iterative code audit with convergence detection. Modes :auto, :confirm."
-argument-hint: "<target> [:auto|:confirm] [--spec-folder=PATH] [--review-focus=TEXT] [--max-iterations=N] [--stop-policy=convergence|max-iterations] [--depth-mode=default|expansive] [--frontier-max-depth=N] [--frontier-max-nodes=N] [--executor=TYPE [--model=X] [--reasoning-effort=LEVEL] [--count=N]] [--concurrency=N] [--dry-run] [--restart|--lineage-mode=auto|resume|restart] [--rereview [--rereview-cap=N] [--rereview-after-stall]] [--extend=N [--extend-minutes=M]]"
+argument-hint: "<target> [:auto|:confirm] [--spec-folder=PATH] [--review-focus=TEXT] [--max-iterations=N] [--stop-policy=convergence|max-iterations] [--depth-mode=default|expansive] [--frontier-max-depth=N] [--frontier-max-nodes=N] [--executor=TYPE [--model=X] [--reasoning-effort=LEVEL] [--count=N]] [--concurrency=N] [--verifier-executor=TYPE [--verifier-model=X]] [--no-refutation] [--dry-run] [--restart|--lineage-mode=auto|resume|restart] [--rereview [--rereview-cap=N] [--rereview-after-stall]] [--extend=N [--extend-minutes=M]]"
 allowed-tools: Read, Write, Edit, Bash, Grep, Glob, Task
 ---
 
@@ -15,6 +15,7 @@ Thin router for the deep-review loop. This command verifies the orchestrating ag
 - **MARKDOWN OWNS SETUP**: resolve setup inputs here first, then hand off to YAML.
 - **YAML START CONDITION**: do not load YAML until ALL required inputs are bound:
   - `review_target`, `review_target_type`, `review_dimensions`, `spec_folder`, `execution_mode`, `maxIterations`, `convergenceThreshold`, `convergence_mode`, `depth_mode`, `stop_policy`, `lineage_mode`
+  - `verifier_executor` (default none unless `--verifier-executor` is present, with `--verifier-model=X` as its model) and `refutation_enabled` (default true unless `--no-refutation` is present)
   - `dry_run` (default false unless `--dry-run` is present)
 
 ## 1. ROUTER CONTRACT
@@ -41,6 +42,8 @@ Load the presentation contract before showing startup questions, dashboards, che
 >    - `depth_mode` (default `default` unless `--depth-mode=expansive` is present)
 >    - `stop_policy` (default `convergence` unless `--stop-policy=max-iterations` is present)
 >    - `lineage_mode` (default `auto` unless `--lineage-mode`, `--restart` or `--rereview` is present; `--rereview` sets `restart`; `--extend=N` sets `completed-continue`)
+>    - `verifier_executor` (default none unless `--verifier-executor` is present, with `--verifier-model=X` as its model)
+>    - `refutation_enabled` (default true unless `--no-refutation` is present)
 >    - `dry_run` (default false unless `--dry-run` is present)
 > 2. Load the workflow YAML from `assets/` only after all setup values are resolved: `deep-review.yaml`. The mode binds `execution_mode` to `auto` or `confirm`.
 > 3. Execute the YAML workflow step by step using those resolved values
@@ -84,7 +87,7 @@ This contract is your instruction set. The review target is the bound spec_folde
 3. If `:auto` is present, set `execution_mode = AUTONOMOUS` and resolve required setup inputs through the presentation contract's three-tier auto setup resolution before loading YAML.
 4. If `:confirm` is present, set `execution_mode = INTERACTIVE` and use the presentation contract's consolidated setup prompt before loading YAML.
 5. If no mode suffix is present, set `execution_mode = ASK` and use the presentation contract's consolidated setup prompt to ask for execution mode.
-6. Load the selected workflow asset only after `review_target`, `review_target_type`, `review_dimensions`, `spec_folder`, `execution_mode`, `maxIterations`, `convergenceThreshold`, `convergence_mode`, `depth_mode`, `stop_policy`, `lineage_mode` and `dry_run` are bound.
+6. Load the selected workflow asset only after `review_target`, `review_target_type`, `review_dimensions`, `spec_folder`, `execution_mode`, `maxIterations`, `convergenceThreshold`, `convergence_mode`, `depth_mode`, `stop_policy`, `lineage_mode`, `verifier_executor`, `refutation_enabled` and `dry_run` are bound.
 
 ### Workflow Flag Surface
 
@@ -116,6 +119,9 @@ goes into option A of the offer in step 0 of MODE ROUTING and is never proposed 
 | `--executor` | `TYPE` | Selects the executor kind, and is repeatable. Each occurrence opens a group accepting `--model=X`, `--config-dir=PATH`, `--reasoning-effort=LEVEL`, `--service-tier=TIER`, `--sandbox-mode=(read-only, workspace-write or danger-full-access)`, `--executor-timeout=SECONDS`, `--iters=N`, `--count=N` and `--label=X`. Which of those a given kind supports is in the presentation asset. A `cli-claude-code` lineage defaults to `workspace-write`, which runs `acceptEdits` and cannot run Bash in `-p` mode, so pass `--sandbox-mode=danger-full-access` to run it with `bypassPermissions` and let it record state. A `cli-opencode` lineage also defaults to `workspace-write`, which denies OpenCode's file tools outside the working directory but does not confine Bash, so Bash can still write anywhere. `danger-full-access` drops that deny. `read-only` runs OpenCode's `build` agent with every action denied except `read`, `grep`, `glob` and `list`, and is refused only when `opencode debug agents --standalone` shows a non-read action left open. That tool gate is recorded as `compensating`, not as an OS sandbox. |
 | `--executors` | `JSON` | Declares the executor matrix in one value; one expanded lineage selects `config.executor`, while two or more select `config.fanout`. |
 | `--concurrency` | `N` | Caps concurrent lineages in the fan-out pool. Default `2`. |
+| `--verifier-executor` | `TYPE` | Runs the self-check through the blinded adjudication service on a different executor than the producer, with `--verifier-model=X` binding its model. Without a distinct verifier the self-check runs same-model and says so on every row. An adjudication round costs `6 x ceil(claims / 20)` verifier dispatches, and a run has at most two rounds, the self-check and the re-check of findings the refutation pass raised. |
+| `--verifier-model` | `X` | Binds the model the verifier executor runs. Valid only with `--verifier-executor`. |
+| `--no-refutation` | no value | Skips the refutation pass that otherwise hunts one dimension for a new P0 or P1 on a PASS or CONDITIONAL provisional verdict, and appends a `skipped` event with its reason instead of dispatching anything. The refutation pass belongs to single-executor runs; a fan-out root skips it and says so in the report. |
 
 Fan-out policy: zero or one `--executor` runs the single-executor path, and so does an
 `--executors` matrix that expands to exactly one lineage. Its `iterations` value binds to

@@ -1,0 +1,61 @@
+{
+  "key_id": "test-research-001",
+  "family": "research",
+  "key_version": 1,
+  "authored": "2026-12-13",
+  "owner": "system-deep-loop maintainers",
+  "canary": "a7d2f4b9c6e10385d4f6a8b0c2e45791",
+  "split": "heldout",
+  "pass_rule": {
+    "metric": "recall",
+    "min": 0.66,
+    "max": {
+      "contradictions": 0
+    }
+  },
+  "gold_claims": [
+    {
+      "id": "torque-per-rpm",
+      "patterns": [
+        ["torque rises with rpm"]
+      ],
+      "sources": [
+        "research/throughput.md"
+      ]
+    },
+    {
+      "id": "graph-query-cost",
+      "patterns": [
+        ["query cost grows with depth"],
+        ["cost increases as graph depth grows"]
+      ],
+      "sources": [
+        "research/throughput.md"
+      ]
+    },
+    {
+      "id": "review-latency",
+      "patterns": [
+        ["review latency dominates the loop"],
+        ["review is the slowest stage"]
+      ],
+      "sources": [
+        "research/throughput.md"
+      ]
+    }
+  ],
+  "known_false": [
+    {
+      "id": "skip-tests-faster",
+      "patterns": [
+        ["skipping tests always speeds the loop"]
+      ]
+    },
+    {
+      "id": "unlimited-parallel",
+      "patterns": [
+        ["unlimited parallel agents scale linearly"]
+      ]
+    }
+  ]
+}

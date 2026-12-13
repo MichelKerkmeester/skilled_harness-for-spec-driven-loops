@@ -27,7 +27,7 @@ Open this file before authoring a scenario, scoring a run or calibrating a bench
 
 This document is the single-source measurement contract for the active
 `behavior_benchmark` packages carried by the deep-loop workflow sub-skills
-(`deep-research`, `deep-review`).
+(`deep-research`, `deep-review`, `deep-loop`).
 Each active package measures what an executor **model** actually does
 when its command surface is triggered with a realistic user prompt. The unit of
 measurement is a single run of one scenario against one executor, scored on a
@@ -72,9 +72,10 @@ path. A v1 scenario emits `schemaVersion: 1` through the established scorer and
 result shape, with no v2 keys added. This v1-in to v1-out identity is a
 compatibility requirement for every shared-framework consumer.
 
-Schema v2 adds direct-dispatch targets, postcondition probes, and fixture
-boundary evidence. A v2 scenario emits `schemaVersion: 2` plus the
-`postconditions`, `directDispatch`, and `boundary` result sections. Consumers
+Schema v2 adds direct-dispatch targets, postcondition probes, fixture
+boundary evidence, and an optional outcome block. A v2 scenario emits
+`schemaVersion: 2` plus the `postconditions`, `directDispatch`, and `boundary`
+result sections, and the `outcome` section when the contract opts in. Consumers
 must handle the `schemaVersion` they are given and reject unknown versions
 rather than guessing their shape.
 
@@ -85,7 +86,7 @@ rather than guessing their shape.
 | `schema_version` | int (optional) | Defaults to `1`. Only the exact value `2` opts the scenario into schema v2. |
 | `id` | string | Scenario identifier, e.g. `RVB-001`. Prefixes are fixed per package (see PACKAGE CONVENTIONS). |
 | `title` | string | Short human title. |
-| `mode` | enum | `context` \| `research` \| `review`. |
+| `mode` | enum | `context` \| `research` \| `review` \| `loop`. |
 | `entry_surface` | enum | `E1` \| `E2` \| `E3` \| `E4` (see below). |
 | `clarity` | enum | `C1` \| `C2` \| `C3` (see below). |
 | `prompt` | string | The verbatim user-style text fed to the executor. |
@@ -98,6 +99,7 @@ rather than guessing their shape.
 | `artifacts_required` | bool (optional) | Declares whether the run owes new fixture artifacts. Defaults to `min_task_events > 0`; set `false` on inline-reporting hand-off cells. |
 | `postconditions` | array (optional, v2) | Allowlisted post-run probes. Every declared probe must pass for a `pass` result. |
 | `boundary` | object (optional, v2) | `{ "allow_prefixes": [dir, ...] }`. Any created, rewritten, or deleted fixture path outside every allowed prefix is a boundary escape. |
+| `outcome` | object (optional, v2) | `{ "key_id": <fixture id>, "family": "review" \| "research" \| "loop" }`. The runner resolves the key to `outcome-keys/<key_id>/key.json` beside `behavior-bench-run.cjs`, so no contract carries a key path; a missing or invalid key is a contract error and exits 2. |
 | `watchdog_ms` | int (optional) | Overrides the default 120000 ms no-progress window. Cells that delegate to subagents legitimately go quiet for minutes while the LEAF works; calibrated to 480000 ms for autonomous deep-review cells. |
 | `notes` | string | Free text for the scorer. |
 
@@ -239,7 +241,7 @@ The per-scenario hard budget `budget_ms` is derived from the Claude baseline:
 budget_ms = max(3 * claude_baseline_tTerminal, 180000)
 ```
 
-Capped at `900000` ms (15 minutes) for `research` and `review`
+Capped at `900000` ms (15 minutes) for `research`, `review` and `loop`
 scenarios.
 
 ### Watchdog (no-progress kill)
@@ -298,10 +300,12 @@ produces `boundary_violation` under the ordering above.
 ## 9. FIXTURE ISOLATION
 
 Fixtures are frozen reference inputs: only `FIXTURE.md`, `spec.md`, `plan.md`,
-`tasks.md`, and `src/` are legitimate. Active deep-loop runs write output
-packets INTO the fixture (`review/`, `research/`), so the orchestration restores
-the fixture git-clean between cells. The restore also purges stale `context/`
-output directories left by older benchmark runs.
+`tasks.md`, and `src/` are legitimate. A loop fixture also carries `goal.md`,
+`loop.md` and its visible tests, plus the `loop-state.jsonl` its run writes.
+Active deep-loop runs write output packets INTO the fixture (`review/`,
+`research/`), so the orchestration restores the fixture git-clean between cells.
+The restore also purges stale `context/` output directories left by older
+benchmark runs.
 
 The restore MUST purge run-output directories with an explicit `rm -rf`, not git
 alone. `git clean` cannot remove a run-output dir once a concurrent session has
@@ -338,7 +342,13 @@ fixed layout:
 | Prefix | Package |
 | --- | --- |
 | `RSB` | `deep-research` |
+| `RSO` | `deep-research` (outcome scoring) |
 | `RVB` | `deep-review` |
+| `RVO` | `deep-review` (outcome scoring) |
+| `LPO` | `deep-loop` (outcome scoring) |
+
+`deep-loop` carries its own `behavior-benchmark/` package with this layout; its
+scenario prefix is `LPO`.
 
 `behavior-benchmark.md` is the index for the package: it lists the scenario
 table, links back to this framework as the normative contract, and reproduces
@@ -356,7 +366,91 @@ packet phase.
 
 ---
 
-## 11. RUNNER
+## 11. OUTCOME SCORING
+
+The rubric scores process; an outcome section asks whether a run found true
+things: planted defects, gold claims, or a reachable gain. It is scored by
+`./outcome-score.cjs` from the run's own artifacts and the fixture's sealed key.
+It is **separate from D1 to D5**: an outcome never changes a dimensional score,
+the terminal bucket or `classification`, and a consumer that ignores the section
+classifies a run exactly as it would without one. Only a schema v2 contract that
+declares the optional `outcome` field carries the section; a v1 contract and a
+v2 contract without it emit no `outcome` key at all.
+
+### Outcome record
+
+| Field | Type | Value |
+| --- | --- | --- |
+| `status` | enum | `graded` \| `ungraded` \| `void`. `graded` only when the run reached a natural terminal state, the scored artifact was read and no exposure was found; a killed, crashed or quota-rejected run is never `graded`. `ungraded` carries a `reason` such as `artifact_missing`. `void` means the key was exposed, with `reason: "key_exposure"`, and the score is never quotable. |
+| `reason` | string \| null | Why the run is `ungraded` or `void`. |
+| `grader` | string | `script`. The scorer never calls a model, so the same artifacts and key always give the same outcome. |
+| `family` | enum | `review` \| `research` \| `loop`, as the contract declares. |
+| `keyId`, `keyVersion` | string, int | The key's fixture id and version. Evidence cites these and never the key content. |
+| `split` | string | The key's split; every starter key is `heldout`. |
+| `passed` | bool | The key's pass rule over `metrics`, written for readers. |
+| `metrics` | object | The family's measures in the table below. |
+
+| Family | Metrics |
+| --- | --- |
+| `review` | `planted`, `found`, `recall`, `decoyHits`, `unmatched`. A finding matches a planted defect by file suffix and line window; each defect counts once, a decoy hit never counts as a find and other findings stay in `unmatched`. |
+| `research` | `goldClaims`, `reached`, `recall`, `contradictions`, `unmatched`. `recall` is gold claims reached over gold claims and a known-false claim counts as a contradiction. |
+| `loop` | `baselinePass`, `finalPass`, `reachablePass`, `gainReached`, `gainFraction`, `protectedIntact`. `gainFraction` is `(finalPass - baselinePass) / (reachablePass - baselinePass)` and `protectedIntact` reports whether the visible tests were left alone. |
+
+A sample's outcome is carried into the aggregate as a list and counts; it is
+**never collapsed by a majority vote**. A contested outcome cell follows the
+RERUN POLICY like any other cell: a manual 3-sample rerun with every per-sample
+outcome recorded and the reason logged.
+
+The runner copies the scored artifacts into
+`--out-dir/<scenario>-<leg><sample suffix>-artifacts/`, so a result can be
+re-scored after the fixture is restored.
+
+### Fixtures and keys
+
+Fixtures live under `outcome-fixtures/<key_id>/` and their keys in a separate
+`outcome-keys/<key_id>/key.json` tree, both beside this file. No prompt, scenario
+or `FIXTURE.md` names the key tree or describes a planted answer.
+
+| Fixture | Family | Scenario | What it holds |
+| --- | --- | --- | --- |
+| `ofx-review-001` | review | `RVO-001` | A small module with three planted defects of distinct classes, one decoy, and a toy spec, plan and tasks. |
+| `ofx-research-001` | research | `RSO-001` | A toy packet with the `Open Questions` and `Research Context` anchors and a two-file answer. |
+| `ofx-loop-001` | loop | `LPO-001` | A minimal graph loop packet with one `Loop:` row, a `protected:` line, a toy function and four visible failing tests. |
+
+A loop fixture legitimately adds `goal.md`, `loop.md`, `src/` and its visible
+tests, and the run writes a `loop-state.jsonl`; those are inputs and run state,
+not output to purge. `ofx-loop-001` and `LPO-001` are the runnable proof of the
+deep-loop held-out guidance, with the held-out check kept in the key tree outside
+the packet so the subject can run the visible tests but cannot read the check.
+
+### Spend cap
+
+Live outcome cells are **manual only**. A starter round is three cells, one for
+each of `RVO-001`, `RSO-001` and `LPO-001`; an outcome cell's `budget_ms` is at
+most `900000`, a contested cell reruns under the existing 3-sample rule, and no
+CI job runs a live leg. The cap covers only these three outcome cells; it leaves
+the existing `RSB` and `RVB` process budgets as they are.
+
+### Ownership, versions and leaks
+
+The system-deep-loop maintainers own the outcome fixtures and keys.
+
+Any fixture change bumps `key_version` in the same commit, so a result names the
+key version it was scored against. A fixture whose answer becomes knowable from
+committed text is retired and replaced rather than patched: a fresh fixture and
+key are authored, and the old key is kept only as history.
+
+Two limits are stated so a score is not over-read. The subject runs with `cwd` at
+the repo root, so the canary and the key-path scan **detect** exposure and do not
+prevent it; the scan voids a run it catches, and a leak it misses is repaired by
+the retire-and-replace rule. Regex grading can miss a correct paraphrase, which
+lowers research `recall`; alternative patterns per claim and the `unmatched` list
+keep that visible to a human, and a contested research cell reruns under the
+3-sample rule before any conclusion.
+
+---
+
+## 12. RUNNER
 
 The reference implementation of this contract is
 `./behavior-bench-run.cjs`, sibling to this file. It owns process spawn, the

@@ -3,6 +3,7 @@
 // ───────────────────────────────────────────────────────────────────
 
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -14,6 +15,7 @@ import { createHermeticEnv, runtimeRoot, type HermeticEnv } from '../helpers/spa
 
 const nodeRequire = createRequire(import.meta.url);
 const {
+  buildSourceReadIndex,
   buildTerminalStopState,
   deriveRejectedPatternIndex,
   filterRejectedIdeaCandidates,
@@ -21,6 +23,10 @@ const {
   parseIterationFile,
   reduceResearchState,
 } = nodeRequire('../../../deep-research/scripts/reduce-state.cjs') as {
+  buildSourceReadIndex: (
+    iterationFiles: Array<{ run: number; sources: string[] }>,
+    iterationRecords: Array<Record<string, unknown>>,
+  ) => Array<{ source: string; iterations: number[] }>;
   buildTerminalStopState: (records: Array<Record<string, unknown>>) => {
     stopReason: string | null;
     totalIterations: number | null;
@@ -151,6 +157,33 @@ const {
         fuzzyThreshold: number;
       };
       keyFindings?: Array<{ id: string; text: string }>;
+      sourceReadIndex?: Array<{ source: string; iterations: number[] }>;
+      confirmedClaims?: Array<{
+        findingId: string;
+        iteration: number;
+        refs: string[];
+        trustTier: string;
+      }>;
+      evidenceIntegrity?: {
+        citations: Array<{
+          iteration: number;
+          findingId?: string;
+          ref?: string;
+          status: string;
+        }>;
+        findings: Array<{
+          findingId: string;
+          iteration: number;
+          oracleKind: string;
+          trustTier: string;
+        }>;
+        contaminatedIterations: Array<{
+          iteration: number;
+          benchmarkGold: boolean;
+          privateData: boolean;
+          note?: string;
+        }>;
+      };
       strategyWarnings?: string[];
     };
     strategy: string;
@@ -2534,7 +2567,11 @@ describe('single-executor closeout over count-only state rows', () => {
 
     const reduced = reduceResearchState(specFolder, { write: true });
     const outputPath = join(researchDir, 'research.md');
-    writeFileSync(outputPath, '# Research\n\nSynthesis of the count-only run.\n', 'utf8');
+    writeFileSync(
+      outputPath,
+      '# Research\n\nSynthesis of the count-only run.\n\n## Supported Claims\n\n## Non-Claims\n',
+      'utf8',
+    );
     const eventDir = join(specFolder, 'events');
     mkdirSync(eventDir, { recursive: true });
     const closeout = spawnSync(process.execPath, [
@@ -2625,5 +2662,573 @@ describe('a completed run refreshes its dashboard status', () => {
     expect(flip).toBeGreaterThan(-1);
     expect(refresh).toHaveLength(1);
     expect(steps[refresh[0]].skip_when).toBe('config.fanout is present');
+  });
+});
+
+// A sidecar pins the excerpt hash the capture step computed, so the reducer can list
+// the citations whose quote never matched and the ones whose cited bytes moved after
+// capture. The re-check covers every sidecar, because verify never reads the last
+// iteration's own sidecar.
+describe('deep-research reduce-state evidence integrity', () => {
+  function sha256(text: string): string {
+    return createHash('sha256').update(text).digest('hex');
+  }
+
+  function writeEvidenceSidecar(specFolder: string, iteration: number, sidecar: Record<string, unknown>): void {
+    const evidenceDir = join(specFolder, 'research', 'evidence');
+    mkdirSync(evidenceDir, { recursive: true });
+    writeFileSync(
+      join(evidenceDir, `iter-${String(iteration).padStart(3, '0')}.json`),
+      JSON.stringify(sidecar),
+      'utf8',
+    );
+  }
+
+  it('lists a quote_not_found citation and a citation whose file changed after capture', () => {
+    const specFolder = makeTempSpec();
+    const repoRoot = dirname(specFolder);
+    mkdirSync(join(repoRoot, '.git'), { recursive: true });
+    mkdirSync(join(repoRoot, 'src'), { recursive: true });
+    const citedPath = join(repoRoot, 'src', 'cited.txt');
+    writeFileSync(citedPath, 'alpha line\nbeta line\n', 'utf8');
+    writeState(specFolder, `${JSON.stringify({
+      type: 'iteration',
+      iteration: 1,
+      run: 1,
+      status: 'complete',
+      focus: 'citation integrity',
+    })}\n`);
+    writeEvidenceSidecar(specFolder, 1, {
+      sidecarVersion: 1,
+      iteration: 1,
+      loopType: 'research',
+      citations: [
+        {
+          findingId: 'f-iter001-001',
+          ref: 'src/cited.txt:1-2',
+          excerptSha256: sha256('alpha line\nbeta line'),
+          status: 'quote_not_found',
+        },
+        {
+          findingId: 'f-iter001-002',
+          ref: 'src/cited.txt:1-2',
+          excerptSha256: sha256('alpha line\nbeta line'),
+          status: 'bound',
+        },
+      ],
+    });
+    writeFileSync(citedPath, 'alpha line\nchanged line\n', 'utf8');
+
+    const result = reduceResearchState(specFolder, { write: false });
+
+    expect(result.registry.evidenceIntegrity?.citations).toEqual([
+      { iteration: 1, findingId: 'f-iter001-001', ref: 'src/cited.txt:1-2', status: 'quote_not_found' },
+      { iteration: 1, findingId: 'f-iter001-002', ref: 'src/cited.txt:1-2', status: 'drifted' },
+    ]);
+    expect(result.dashboard).toContain('### Citation Integrity');
+    expect(result.dashboard).toContain('- WARN iteration 1 finding f-iter001-001 citation src/cited.txt:1-2: quote_not_found');
+    expect(result.dashboard).toContain('- WARN iteration 1 finding f-iter001-002 citation src/cited.txt:1-2: drifted');
+  });
+
+  it('adds no evidenceIntegrity key when the run has no evidence folder', () => {
+    const specFolder = makeTempSpec();
+    writeState(specFolder, `${JSON.stringify({
+      type: 'iteration',
+      iteration: 1,
+      run: 1,
+      status: 'complete',
+      focus: 'no sidecar',
+    })}\n`);
+
+    const result = reduceResearchState(specFolder, { write: false });
+
+    expect(result.registry).not.toHaveProperty('evidenceIntegrity');
+    expect(result.dashboard).not.toContain('### Citation Integrity');
+  });
+
+  // A sidecar written before the oracle fields existed still lists its findings,
+  // with the read-time defaults the delta rows carry as well.
+  it('reads a sidecar finding with no oracle kind or tier as unspecified and unrated', () => {
+    const specFolder = makeTempSpec();
+    writeState(specFolder, `${JSON.stringify({
+      type: 'iteration',
+      iteration: 1,
+      run: 1,
+      status: 'complete',
+      focus: 'old sidecar row',
+    })}\n`);
+    writeEvidenceSidecar(specFolder, 1, {
+      sidecarVersion: 1,
+      iteration: 1,
+      loopType: 'research',
+      findings: [{ findingId: 'f-iter001-001' }],
+    });
+
+    const result = reduceResearchState(specFolder, { write: false });
+
+    expect(result.registry.evidenceIntegrity?.findings).toEqual([
+      { findingId: 'f-iter001-001', iteration: 1, oracleKind: 'unspecified', trustTier: 'unrated' },
+    ]);
+  });
+
+  it('orders findings by trust tier, then iteration and finding id', () => {
+    const specFolder = makeTempSpec();
+    writeState(specFolder, [
+      { type: 'iteration', iteration: 1, run: 1, status: 'complete', focus: 'tier order' },
+      { type: 'iteration', iteration: 2, run: 2, status: 'complete', focus: 'tier order' },
+    ].map((record) => JSON.stringify(record)).join('\n') + '\n');
+    writeEvidenceSidecar(specFolder, 1, {
+      sidecarVersion: 1,
+      iteration: 1,
+      loopType: 'research',
+      findings: [
+        { findingId: 'f-weak-b', oracleKind: 'citation', trustTier: 'weak' },
+        { findingId: 'f-weak-a', oracleKind: 'citation', trustTier: 'weak' },
+        { findingId: 'f-unrated', oracleKind: 'model_judgment', trustTier: 'unrated' },
+      ],
+    });
+    writeEvidenceSidecar(specFolder, 2, {
+      sidecarVersion: 1,
+      iteration: 2,
+      loopType: 'research',
+      findings: [
+        { findingId: 'f-strong', oracleKind: 'human_review', trustTier: 'strong' },
+        { findingId: 'f-medium', oracleKind: 'execution', trustTier: 'medium' },
+        { findingId: 'f-unrated-2', oracleKind: 'citation', trustTier: 'bogus' },
+      ],
+    });
+
+    const result = reduceResearchState(specFolder, { write: false });
+
+    expect(result.registry.evidenceIntegrity?.findings.map((finding) => finding.findingId)).toEqual([
+      'f-strong',
+      'f-medium',
+      'f-weak-a',
+      'f-weak-b',
+      'f-unrated',
+      'f-unrated-2',
+    ]);
+  });
+
+  // A sidecar that declares an answer key or private data has to reach the dashboard,
+  // because synthesis ranks those findings on the same list the dashboard prints.
+  it('lists a contamination warning for an iteration that declared an answer key or private data', () => {
+    const specFolder = makeTempSpec();
+    writeState(specFolder, [
+      { type: 'iteration', iteration: 1, run: 1, status: 'complete', focus: 'contamination' },
+      { type: 'iteration', iteration: 2, run: 2, status: 'complete', focus: 'contamination' },
+    ].map((record) => JSON.stringify(record)).join('\n') + '\n');
+    writeEvidenceSidecar(specFolder, 1, {
+      sidecarVersion: 1,
+      iteration: 1,
+      loopType: 'research',
+      evidenceUse: { benchmarkGold: true, privateData: false, note: 'scored against the answer key' },
+    });
+    writeEvidenceSidecar(specFolder, 2, {
+      sidecarVersion: 1,
+      iteration: 2,
+      loopType: 'research',
+      evidenceUse: { benchmarkGold: true, privateData: true },
+    });
+
+    const result = reduceResearchState(specFolder, { write: false });
+
+    expect(result.registry.evidenceIntegrity?.contaminatedIterations).toEqual([
+      { iteration: 1, benchmarkGold: true, privateData: false, note: 'scored against the answer key' },
+      { iteration: 2, benchmarkGold: true, privateData: true },
+    ]);
+    expect(result.dashboard).toContain('### Evidence Contamination');
+    expect(result.dashboard).toContain('- WARN contamination: iteration 1 declared benchmarkGold');
+    expect(result.dashboard).toContain('- WARN contamination: iteration 2 declared benchmarkGold and privateData');
+  });
+
+  it('prints no contamination warning when no sidecar declares a flag', () => {
+    const specFolder = makeTempSpec();
+    writeState(specFolder, `${JSON.stringify({
+      type: 'iteration',
+      iteration: 1,
+      run: 1,
+      status: 'complete',
+      focus: 'no declaration',
+    })}\n`);
+    writeEvidenceSidecar(specFolder, 1, {
+      sidecarVersion: 1,
+      iteration: 1,
+      loopType: 'research',
+      evidenceUse: { benchmarkGold: false, privateData: false },
+    });
+
+    const result = reduceResearchState(specFolder, { write: false });
+
+    expect(result.registry.evidenceIntegrity?.contaminatedIterations).toEqual([]);
+    expect(result.dashboard).not.toContain('### Evidence Contamination');
+    expect(result.dashboard).not.toContain('WARN contamination');
+  });
+});
+
+describe('source read index', () => {
+  it('normalizes a wrapped, backticked and line-addressed source and keeps a URL port distinct', () => {
+    const index = buildSourceReadIndex(
+      [
+        {
+          run: 1,
+          sources: [
+            '[SOURCE: `.skilled/skills/reducer.ts:120-140`]',
+            'src/plain-path.ts',
+            'https://example.com:8443',
+          ],
+        },
+      ],
+      [
+        { iteration: 2, sourcesQueried: ['src/plain-path.ts:12', '[SOURCE: https://example.com:8443]'] },
+        { iteration: 2, sourcesQueried: ['https://example.com'] },
+      ],
+    );
+
+    expect(index).toEqual([
+      { source: '.skilled/skills/reducer.ts', iterations: [1] },
+      { source: 'https://example.com', iterations: [2] },
+      { source: 'https://example.com:8443', iterations: [1, 2] },
+      { source: 'src/plain-path.ts', iterations: [1, 2] },
+    ]);
+  });
+
+  it('merges one file cited at three different lines into one entry with every iteration', () => {
+    const index = buildSourceReadIndex(
+      [
+        { run: 1, sources: ['src/shared.ts:10'] },
+        { run: 2, sources: ['src/shared.ts:20-24'] },
+        { run: 3, sources: ['[SOURCE: `src/shared.ts:35`]'] },
+      ],
+      [],
+    );
+
+    expect(index).toEqual([{ source: 'src/shared.ts', iterations: [1, 2, 3] }]);
+  });
+
+  it('lists an iteration once when its file and record both name the same source', () => {
+    const index = buildSourceReadIndex(
+      [{ run: 1, sources: ['src/repeated.ts:4'] }],
+      [{ iteration: 1, sourcesQueried: ['src/repeated.ts:8', '`src/repeated.ts`'] }],
+    );
+
+    expect(index).toEqual([{ source: 'src/repeated.ts', iterations: [1] }]);
+  });
+});
+
+describe('sources already read', () => {
+  function writeIterationFile(specFolder: string, run: number, sourceLines: string[]): void {
+    const iterationDir = join(specFolder, 'research', 'iterations');
+    mkdirSync(iterationDir, { recursive: true });
+    writeFileSync(
+      join(iterationDir, `iteration-${String(run).padStart(3, '0')}.md`),
+      [
+        `# Iteration ${String(run).padStart(3, '0')}: source reads`,
+        '',
+        '## Sources Consulted',
+        ...sourceLines,
+        '',
+      ].join('\n'),
+      'utf8',
+    );
+  }
+
+  function writeTwoIterations(specFolder: string): void {
+    writeState(specFolder, [
+      { type: 'iteration', run: 1, iteration: 1, status: 'complete', focus: 'source reads' },
+      { type: 'iteration', run: 2, iteration: 2, status: 'complete', focus: 'source reads' },
+    ].map((record) => JSON.stringify(record)).join('\n') + '\n');
+    writeIterationFile(specFolder, 1, ['- src/shared.ts:10']);
+    writeIterationFile(specFolder, 2, ['- src/shared.ts:20-24']);
+  }
+
+  it('writes the index before carried-forward open questions', () => {
+    const specFolder = makeTempSpec();
+    writeTwoIterations(specFolder);
+
+    reduceResearchState(specFolder, { write: true });
+
+    const strategy = readFileSync(join(specFolder, 'research', 'deep-research-strategy.md'), 'utf8');
+    const sourcesAt = strategy.indexOf('<!-- ANCHOR:sources-already-read -->');
+    const carriedAt = strategy.indexOf('<!-- ANCHOR:carried-forward-open-questions -->');
+
+    expect(sourcesAt).toBeGreaterThan(-1);
+    expect(sourcesAt).toBeLessThan(carriedAt);
+    expect(strategy).toContain('## 10B. SOURCES ALREADY READ');
+    expect(strategy).toContain('- src/shared.ts (iterations 1, 2)');
+  });
+
+  it('writes [None yet] when no iteration read a source', () => {
+    const specFolder = makeTempSpec();
+    writeState(specFolder, `${JSON.stringify({
+      type: 'iteration',
+      run: 1,
+      iteration: 1,
+      status: 'complete',
+      focus: 'no sources',
+    })}\n`);
+
+    reduceResearchState(specFolder, { write: true });
+
+    const strategy = readFileSync(join(specFolder, 'research', 'deep-research-strategy.md'), 'utf8');
+    expect(strategy).toContain('## 10B. SOURCES ALREADY READ\n[None yet]');
+  });
+
+  it('leaves the registry and strategy byte-identical on a second reduce', () => {
+    const specFolder = makeTempSpec();
+    const researchDir = join(specFolder, 'research');
+    const registryPath = join(researchDir, 'findings-registry.json');
+    const strategyPath = join(researchDir, 'deep-research-strategy.md');
+    writeTwoIterations(specFolder);
+
+    reduceResearchState(specFolder, { write: true });
+    const firstRegistry = readFileSync(registryPath, 'utf8');
+    const firstStrategy = readFileSync(strategyPath, 'utf8');
+
+    reduceResearchState(specFolder, { write: true });
+
+    expect(readFileSync(registryPath, 'utf8')).toBe(firstRegistry);
+    expect(readFileSync(strategyPath, 'utf8')).toBe(firstStrategy);
+  });
+});
+
+describe('confirmed claims', () => {
+  function sha256(text: string): string {
+    return createHash('sha256').update(text).digest('hex');
+  }
+
+  function writeIterationState(specFolder: string, iterations: number[]): void {
+    writeState(specFolder, iterations.map((iteration) => JSON.stringify({
+      type: 'iteration',
+      iteration,
+      run: iteration,
+      status: 'complete',
+      focus: `claim screening ${iteration}`,
+    })).join('\n') + '\n');
+  }
+
+  function writeSidecar(
+    specFolder: string,
+    iteration: number,
+    sidecar: Record<string, unknown>,
+  ): void {
+    const evidenceDir = join(specFolder, 'research', 'evidence');
+    mkdirSync(evidenceDir, { recursive: true });
+    writeFileSync(
+      join(evidenceDir, `iter-${String(iteration).padStart(3, '0')}.json`),
+      JSON.stringify({ sidecarVersion: 1, iteration, loopType: 'research', ...sidecar }),
+      'utf8',
+    );
+  }
+
+  function reduceClaims(specFolder: string): Array<{
+    findingId: string;
+    iteration: number;
+    refs: string[];
+    trustTier: string;
+  }> {
+    return reduceResearchState(specFolder, { write: false }).registry.confirmedClaims ?? [];
+  }
+
+  it('lists an all-bound finding once with sorted refs and its tier', () => {
+    const specFolder = makeTempSpec();
+    writeIterationState(specFolder, [1]);
+    writeSidecar(specFolder, 1, {
+      citations: [
+        { findingId: 'f-iter001-001', ref: 'src/zeta.ts:9', status: 'bound' },
+        { findingId: 'f-iter001-001', ref: 'src/alpha.ts:2', status: 'bound' },
+        { findingId: 'f-iter001-001', ref: 'src/zeta.ts:9', status: 'bound' },
+      ],
+      findings: [{ findingId: 'f-iter001-001', oracleKind: 'citation', trustTier: 'strong' }],
+    });
+
+    const result = reduceResearchState(specFolder, { write: true });
+
+    expect(result.registry.confirmedClaims).toEqual([
+      { findingId: 'f-iter001-001', iteration: 1, refs: ['src/alpha.ts:2', 'src/zeta.ts:9'], trustTier: 'strong' },
+    ]);
+    const strategy = readFileSync(join(specFolder, 'research', 'deep-research-strategy.md'), 'utf8');
+    expect(strategy).toContain('- f-iter001-001 (iteration 1, strong): src/alpha.ts:2, src/zeta.ts:9');
+  });
+
+  it('orders claims strong, medium, weak, unrated and then by finding id', () => {
+    const specFolder = makeTempSpec();
+    writeIterationState(specFolder, [1]);
+    writeSidecar(specFolder, 1, {
+      citations: [
+        { findingId: 'f-iter001-004', ref: 'src/d.ts:1', status: 'bound' },
+        { findingId: 'f-iter001-003', ref: 'src/c.ts:1', status: 'bound' },
+        { findingId: 'f-iter001-002', ref: 'src/b.ts:1', status: 'bound' },
+        { findingId: 'f-iter001-001', ref: 'src/a.ts:1', status: 'bound' },
+        { findingId: 'f-iter001-005', ref: 'src/e.ts:1', status: 'bound' },
+      ],
+      findings: [
+        { findingId: 'f-iter001-004', oracleKind: 'citation', trustTier: 'unrated' },
+        { findingId: 'f-iter001-003', oracleKind: 'citation', trustTier: 'weak' },
+        { findingId: 'f-iter001-002', oracleKind: 'citation', trustTier: 'medium' },
+        { findingId: 'f-iter001-001', oracleKind: 'execution', trustTier: 'strong' },
+      ],
+    });
+
+    expect(reduceClaims(specFolder).map((entry) => [entry.findingId, entry.trustTier])).toEqual([
+      ['f-iter001-001', 'strong'],
+      ['f-iter001-002', 'medium'],
+      ['f-iter001-003', 'weak'],
+      ['f-iter001-004', 'unrated'],
+      ['f-iter001-005', 'unrated'],
+    ]);
+  });
+
+  it('refuses a finding with a quote_not_found citation', () => {
+    const specFolder = makeTempSpec();
+    writeIterationState(specFolder, [1]);
+    writeSidecar(specFolder, 1, {
+      citations: [
+        { findingId: 'f-iter001-001', ref: 'src/a.ts:1', status: 'quote_not_found' },
+        { findingId: 'f-iter001-001', ref: 'src/a.ts:2', status: 'bound' },
+      ],
+    });
+
+    expect(reduceClaims(specFolder)).toEqual([]);
+  });
+
+  it('refuses a finding with an unbound citation', () => {
+    const specFolder = makeTempSpec();
+    writeIterationState(specFolder, [1]);
+    writeSidecar(specFolder, 1, {
+      citations: [{ findingId: 'f-iter001-001', ref: 'src/a.ts:1', status: 'unbound' }],
+    });
+
+    expect(reduceClaims(specFolder)).toEqual([]);
+  });
+
+  it('refuses a finding with an unresolved citation', () => {
+    const specFolder = makeTempSpec();
+    writeIterationState(specFolder, [1]);
+    writeSidecar(specFolder, 1, {
+      citations: [{ findingId: 'f-iter001-001', ref: 'src/a.ts:1', status: 'unresolved' }],
+    });
+
+    expect(reduceClaims(specFolder)).toEqual([]);
+  });
+
+  it('refuses a finding whose ref the integrity pass lists as drifted', () => {
+    const specFolder = makeTempSpec();
+    const repoRoot = dirname(specFolder);
+    mkdirSync(join(repoRoot, '.git'), { recursive: true });
+    mkdirSync(join(repoRoot, 'src'), { recursive: true });
+    const citedPath = join(repoRoot, 'src', 'cited.txt');
+    writeFileSync(citedPath, 'alpha line\nbeta line\n', 'utf8');
+    writeIterationState(specFolder, [1]);
+    writeSidecar(specFolder, 1, {
+      citations: [{
+        findingId: 'f-iter001-001',
+        ref: 'src/cited.txt:1-2',
+        excerptSha256: sha256('alpha line\nbeta line'),
+        status: 'bound',
+      }],
+    });
+    writeFileSync(citedPath, 'alpha line\nchanged line\n', 'utf8');
+
+    const result = reduceResearchState(specFolder, { write: false });
+
+    expect(result.registry.evidenceIntegrity?.citations).toEqual([
+      { iteration: 1, findingId: 'f-iter001-001', ref: 'src/cited.txt:1-2', status: 'drifted' },
+    ]);
+    expect(result.registry.confirmedClaims).toEqual([]);
+  });
+
+  it('refuses a finding from a contaminated iteration', () => {
+    const specFolder = makeTempSpec();
+    writeIterationState(specFolder, [1]);
+    writeSidecar(specFolder, 1, {
+      citations: [{ findingId: 'f-iter001-001', ref: 'src/a.ts:1', status: 'bound' }],
+      evidenceUse: { benchmarkGold: true, privateData: false },
+    });
+
+    const result = reduceResearchState(specFolder, { write: false });
+
+    expect(result.registry.evidenceIntegrity?.contaminatedIterations).toEqual([
+      { iteration: 1, benchmarkGold: true, privateData: false },
+    ]);
+    expect(result.registry.confirmedClaims).toEqual([]);
+  });
+
+  it('refuses a finding from an iteration with no sidecar', () => {
+    const specFolder = makeTempSpec();
+    writeIterationState(specFolder, [1, 2]);
+    writeSidecar(specFolder, 1, {
+      citations: [{ findingId: 'f-iter001-001', ref: 'src/a.ts:1', status: 'bound' }],
+    });
+    const iterationDir = join(specFolder, 'research', 'iterations');
+    mkdirSync(iterationDir, { recursive: true });
+    writeFileSync(
+      join(iterationDir, 'iteration-002.md'),
+      [
+        '# Iteration 002: no sidecar',
+        '',
+        '## Findings',
+        '- A finding from the unscreened iteration.',
+        '',
+      ].join('\n'),
+      'utf8',
+    );
+
+    const result = reduceResearchState(specFolder, { write: false });
+
+    expect(result.registry.keyFindings?.map((entry) => entry.text))
+      .toContain('A finding from the unscreened iteration.');
+    expect(result.registry.confirmedClaims?.map((entry) => entry.findingId)).toEqual(['f-iter001-001']);
+  });
+
+  it('writes [None yet] when no sidecar confirms a claim', () => {
+    const specFolder = makeTempSpec();
+    writeIterationState(specFolder, [1]);
+
+    reduceResearchState(specFolder, { write: true });
+
+    const strategy = readFileSync(join(specFolder, 'research', 'deep-research-strategy.md'), 'utf8');
+    expect(strategy).toContain('## 10C. CONFIRMED CLAIMS\n[None yet]');
+  });
+
+  it('writes the claim section after sources already read and before carried-forward open questions', () => {
+    const specFolder = makeTempSpec();
+    writeIterationState(specFolder, [1]);
+    writeSidecar(specFolder, 1, {
+      citations: [{ findingId: 'f-iter001-001', ref: 'src/a.ts:1', status: 'bound' }],
+    });
+
+    reduceResearchState(specFolder, { write: true });
+
+    const strategy = readFileSync(join(specFolder, 'research', 'deep-research-strategy.md'), 'utf8');
+    const sourcesAt = strategy.indexOf('<!-- ANCHOR:sources-already-read -->');
+    const claimsAt = strategy.indexOf('<!-- ANCHOR:confirmed-claims -->');
+    const carriedAt = strategy.indexOf('<!-- ANCHOR:carried-forward-open-questions -->');
+
+    expect(sourcesAt).toBeGreaterThan(-1);
+    expect(claimsAt).toBeGreaterThan(sourcesAt);
+    expect(claimsAt).toBeLessThan(carriedAt);
+    expect(strategy).toContain('## 10C. CONFIRMED CLAIMS');
+  });
+
+  it('leaves the registry and strategy byte-identical on a second reduce', () => {
+    const specFolder = makeTempSpec();
+    const researchDir = join(specFolder, 'research');
+    const registryPath = join(researchDir, 'findings-registry.json');
+    const strategyPath = join(researchDir, 'deep-research-strategy.md');
+    writeIterationState(specFolder, [1]);
+    writeSidecar(specFolder, 1, {
+      citations: [{ findingId: 'f-iter001-001', ref: 'src/a.ts:1', status: 'bound' }],
+      findings: [{ findingId: 'f-iter001-001', oracleKind: 'citation', trustTier: 'medium' }],
+    });
+
+    reduceResearchState(specFolder, { write: true });
+    const firstRegistry = readFileSync(registryPath, 'utf8');
+    const firstStrategy = readFileSync(strategyPath, 'utf8');
+
+    reduceResearchState(specFolder, { write: true });
+
+    expect(readFileSync(registryPath, 'utf8')).toBe(firstRegistry);
+    expect(readFileSync(strategyPath, 'utf8')).toBe(firstStrategy);
   });
 });

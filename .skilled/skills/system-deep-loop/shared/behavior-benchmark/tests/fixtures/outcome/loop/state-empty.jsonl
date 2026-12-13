@@ -1,0 +1,2 @@
+{"ts":"2026-12-13T00:00:00.000Z","packet_path":"fixture","worktree":"fixture","round":1,"item":"double","kind":"baseline","status":"baseline"}
+{"ts":"2026-12-13T00:01:00.000Z","packet_path":"fixture","worktree":"fixture","round":1,"item":"double","status":"failed"}

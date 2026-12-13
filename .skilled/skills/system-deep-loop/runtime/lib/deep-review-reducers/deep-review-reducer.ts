@@ -141,6 +141,10 @@ export const DEEP_REVIEW_EVENT_ROUTING = Object.freeze({
   'deep_review.synthesis_incomplete': Object.freeze(['reviewLoop', 'status']),
   'deep_review.synthesis_complete': Object.freeze(['reviewLoop', 'status']),
   'deep_review.claim_adjudication': Object.freeze(['reviewLoop', 'status']),
+  // The refutation pass is a record of one extra iteration, never an input to
+  // convergence, a gate or the verdict, so it advances those planes and changes
+  // nothing on them.
+  'deep_review.refutation_pass': Object.freeze(['reviewLoop', 'status']),
   'deep_review.iteration_error': Object.freeze(['reviewLoop', 'status']),
   'deep_review.iteration_recorded': Object.freeze(['reviewLoop', 'status']),
 } as const satisfies Readonly<Record<DeepReviewEventStem, readonly ProjectionPlane[]>>);
@@ -727,6 +731,7 @@ function foldReviewLoopEvent(
     case 'deep_review.synthesis_incomplete':
     case 'deep_review.synthesis_complete':
     case 'deep_review.claim_adjudication':
+    case 'deep_review.refutation_pass':
     case 'deep_review.iteration_error':
     case 'deep_review.iteration_recorded':
       return reviewLoop;
@@ -1449,6 +1454,7 @@ function artifactFromEvent(
     case 'deep_review.synthesis_incomplete':
     case 'deep_review.synthesis_complete':
     case 'deep_review.claim_adjudication':
+    case 'deep_review.refutation_pass':
     case 'deep_review.iteration_error':
     case 'deep_review.iteration_recorded':
       return null;
@@ -1667,6 +1673,7 @@ function transitionForEvent(
     case 'deep_review.synthesis_incomplete':
     case 'deep_review.synthesis_complete':
     case 'deep_review.claim_adjudication':
+    case 'deep_review.refutation_pass':
     case 'deep_review.iteration_error':
     case 'deep_review.iteration_recorded':
       return null;

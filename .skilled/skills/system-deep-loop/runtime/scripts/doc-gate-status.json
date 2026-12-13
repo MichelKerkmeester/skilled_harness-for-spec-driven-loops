@@ -1,0 +1,9 @@
+{
+  "gates": {
+    "fixCompletenessReplayGate": {
+      "doc": ".skilled/skills/system-deep-loop/deep-review/references/convergence/convergence.md",
+      "marker": "GATE STATUS",
+      "status": "live"
+    }
+  }
+}

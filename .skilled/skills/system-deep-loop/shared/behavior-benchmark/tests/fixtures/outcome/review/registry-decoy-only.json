@@ -1,0 +1,9 @@
+{
+  "openFindings": [
+    {
+      "title": "Trailing hyphen is left in the result",
+      "file": "./src/normalize.cjs",
+      "line": 32
+    }
+  ]
+}

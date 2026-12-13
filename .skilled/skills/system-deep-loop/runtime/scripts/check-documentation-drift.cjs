@@ -28,6 +28,8 @@ const FACTS_SKILLS_ROOT = '.skilled/skills';
 // Sample paths in JSON and command examples describe a reviewed project, not this repository.
 const FACTS_EXAMPLE_PREFIXES = ['src/', 'path/to/', '__tests__/'];
 const FACTS_ASSETS_ROOT = '.skilled/commands/deep/assets';
+const FACTS_GATE_STATUS_MAP = '.skilled/skills/system-deep-loop/runtime/scripts/doc-gate-status.json';
+const FACTS_CONVERGENCE_SCRIPT = '.skilled/skills/system-deep-loop/runtime/scripts/convergence.cjs';
 const FACTS_SKIP_SEGMENTS = new Set(['changelog', 'benchmark', 'behavior-benchmark', 'tests', 'node_modules']);
 const FACTS_FIXED_DOCS = [
   '.skilled/commands/deep/research.md',
@@ -341,7 +343,61 @@ function factsRoutingErrors(lines, relativeFile) {
   ];
 }
 
-/** Checks the facts docs under a root for executor-count, file-reference and routing drift; returns `{ errors }`, or `{ fatal }` when the executor kinds cannot be parsed. */
+/** Returns the source text of the `gates` object a review stop evaluation builds, or an empty string when the script has none. */
+function factsGateObjectText(source) {
+  const declaration = /\b(?:const|let|var)\s+gates\s*=\s*\{/u.exec(source);
+  if (!declaration) return '';
+  const start = declaration.index + declaration[0].length - 1;
+  let depth = 0;
+  for (let index = start; index < source.length; index += 1) {
+    if (source[index] === '{') depth += 1;
+    if (source[index] === '}') {
+      depth -= 1;
+      if (depth === 0) return source.slice(start, index + 1);
+    }
+  }
+  return source.slice(start);
+}
+
+/** Reports a mapped doc that is missing, calls a present gate spec-only or calls a missing gate live, naming the doc and line. */
+function factsGateStatusErrors(root) {
+  const mapPath = path.resolve(root, FACTS_GATE_STATUS_MAP);
+  const convergencePath = path.resolve(root, FACTS_CONVERGENCE_SCRIPT);
+  if (!fs.existsSync(mapPath) || !fs.existsSync(convergencePath)) return [];
+  const gates = JSON.parse(read(mapPath)).gates ?? {};
+  const gateObject = factsGateObjectText(read(convergencePath));
+  const errors = [];
+  for (const [gateId, entry] of Object.entries(gates)) {
+    const present = new RegExp(`(?:^|\\n)\\s*${gateId}\\s*:`, 'u').test(gateObject);
+    const expectedLive = entry.status === 'live';
+    const docPath = path.resolve(root, entry.doc);
+    // A moved or renamed doc would otherwise retire its own check, so a stale
+    // entry fails until it names a doc that exists.
+    if (!fs.existsSync(docPath)) {
+      errors.push(`facts: ${FACTS_GATE_STATUS_MAP}: ${gateId} names ${entry.doc}, which does not exist`);
+      continue;
+    }
+    const marker = new RegExp(`${entry.marker}\\s*:\\s*(SPEC ONLY|LIVE)\\b`, 'iu');
+    read(docPath).split(/\r?\n/u).forEach((line, index) => {
+      if (!line.includes(gateId)) return;
+      const claim = marker.exec(line);
+      if (!claim) return;
+      const saysLive = /^live$/iu.test(claim[1]);
+      // The map is the operator's claim and the gate object is the code's; a line
+      // that agrees with neither would hide a gate that shipped or was removed.
+      if (saysLive !== expectedLive) {
+        errors.push(`facts: ${entry.doc}:${index + 1}: calls ${gateId} ${saysLive ? 'live' : 'spec-only'}, but doc-gate-status.json expects ${entry.status}`);
+      } else if (present !== saysLive) {
+        errors.push(present
+          ? `facts: ${entry.doc}:${index + 1}: calls ${gateId} spec-only, but convergence.cjs defines the gate`
+          : `facts: ${entry.doc}:${index + 1}: calls ${gateId} live, but convergence.cjs does not define the gate`);
+      }
+    });
+  }
+  return errors;
+}
+
+/** Checks the facts docs under a root for executor-count, file-reference, routing and gate-status drift; returns `{ errors }`, or `{ fatal }` when the executor kinds cannot be parsed. */
 function runFacts(root = REPO_ROOT) {
   const executorConfigPath = path.resolve(root, FACTS_EXECUTOR_CONFIG);
   const kindCount = executorKindCount(executorConfigPath);
@@ -352,7 +408,7 @@ function runFacts(root = REPO_ROOT) {
     };
   }
   const baseNames = buildFactsBaseNameSet(root);
-  const errors = [];
+  const errors = factsGateStatusErrors(root);
   for (const filePath of collectFactsFiles(root)) {
     const relativeFile = factsRelative(root, filePath);
     const lines = read(filePath).split(/\r?\n/u);

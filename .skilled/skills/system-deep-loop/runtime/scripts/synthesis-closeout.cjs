@@ -528,6 +528,14 @@ function closeOut(args) {
     }
     const answeredCount = Number(args.answeredCount);
     const totalQuestions = Number(args.totalQuestions);
+    // A synthesis that names no supported claims or non-claims hides what the
+    // evidence does and does not show, so it cannot close as complete.
+    if (hasFile(args.output)) {
+      const synthesis = readFileSync(args.output, 'utf8');
+      if (!/^## Supported Claims\s*$/m.test(synthesis) || !/^## Non-Claims\s*$/m.test(synthesis)) {
+        invariantFailures.push('missing_claim_sections');
+      }
+    }
     if (invariantFailures.length > 0) {
       stage(args.eventDir, scope, mode, {
         event: 'synthesis_incomplete',
