@@ -1,7 +1,7 @@
 ---
 title: "DR-080 -- Resume checks the state log digest index"
 description: "This scenario validates that `state-log-index.cjs record` leaves one digest entry per completed run beside the state log, and that resume reads `ok`, `truncated`, `edited` and `index_missing` as four different results, halting only on the two that mean the log changed, for `DR-080`."
-version: 1.16.14.0
+version: 1.16.15.0
 ---
 
 # DR-080 -- Resume checks the state log digest index
@@ -58,7 +58,7 @@ Operators run `record` and `check` against a probe state log, truncate that log,
 8. `printf 'not json\n' > /tmp/dr-index-probe/deep-research-state.index.json && node .skilled/skills/system-deep-loop/runtime/scripts/state-log-index.cjs check --state-log /tmp/dr-index-probe/deep-research-state.jsonl`
 9. `rg -n "check_state_log_index|on_truncated|on_edited|on_index_missing|on_index_unreadable" .skilled/commands/deep/assets/deep-research.yaml`
 10. `rg -n -A 6 "step_record_state_log_index" .skilled/commands/deep/assets/deep-research.yaml`
-11. `cd .skilled/skills/system-deep-loop/runtime && npx vitest run tests/unit/state-log-index.vitest.ts`
+11. `.skilled/skills/system-deep-loop/runtime/node_modules/.bin/vitest run --config .skilled/skills/system-deep-loop/runtime/vitest.config.ts .skilled/skills/system-deep-loop/runtime/tests/unit/state-log-index.vitest.ts --no-coverage`
 
 ### Expected
 

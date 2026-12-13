@@ -1,7 +1,7 @@
 ---
 title: "DR-079 -- Capped run stops with maxCostReached"
 description: "This scenario validates that a research run with `maxCostUsd` refuses its next dispatch once a settled provider cost reaches the cap, that a cost the provider never reported blocks the run as unknown instead of free, and that a cap set on the native executor is refused before the first admit, for `DR-079`."
-version: 1.16.14.0
+version: 1.16.15.0
 ---
 
 # DR-079 -- Capped run stops with maxCostReached
@@ -56,7 +56,7 @@ Operators run the cost CLI against a probe artifact directory, then read the wor
 6. `mkdir -p /tmp/dr-cost-unknown/iterations && node .skilled/skills/system-deep-loop/runtime/scripts/cost-budget.cjs admit --artifact-dir /tmp/dr-cost-unknown --max-cost-usd 1.00 --iteration 1 && node .skilled/skills/system-deep-loop/runtime/scripts/cost-budget.cjs settle --artifact-dir /tmp/dr-cost-unknown --max-cost-usd 1.00 --iteration 1 && node .skilled/skills/system-deep-loop/runtime/scripts/cost-budget.cjs admit --artifact-dir /tmp/dr-cost-unknown --max-cost-usd 1.00 --iteration 2`
 7. `rg -n "step_check_max_cost|step_settle_iteration_cost|maxCostReached from step_check_max_cost" .skilled/commands/deep/assets/deep-research.yaml`
 8. `rg -n "maxCostReached" .skilled/skills/system-deep-loop/runtime/lib/deep-loop/lifecycle-taxonomy.cjs`
-9. `cd .skilled/skills/system-deep-loop/runtime && npx vitest run tests/unit/run-cost-budget.vitest.ts tests/unit/lifecycle-taxonomy.vitest.ts`
+9. `.skilled/skills/system-deep-loop/runtime/node_modules/.bin/vitest run --config .skilled/skills/system-deep-loop/runtime/vitest.config.ts .skilled/skills/system-deep-loop/runtime/tests/unit/run-cost-budget.vitest.ts .skilled/skills/system-deep-loop/runtime/tests/unit/lifecycle-taxonomy.vitest.ts --no-coverage`
 
 ### Expected
 
