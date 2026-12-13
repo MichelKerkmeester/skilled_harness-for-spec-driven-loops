@@ -45,11 +45,15 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
+      "review/review.md",
       ".skilled/skills/system-skilled-bots/runtime/lib/run-cost.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/run-history.ts",
       ".skilled/skills/system-skilled-bots/runtime/tests/run-cost.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor/vibe-stub.cjs",
       ".skilled/skills/system-skilled-bots/runtime/tests/runner.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/run-history.vitest.ts",
       ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
       ".skilled/bin/bots.cjs"
     ],
@@ -91,6 +95,12 @@
         "source": "derived"
       },
       {
+        "name": "review.md",
+        "kind": "doc",
+        "path": "review/review.md",
+        "source": "derived"
+      },
+      {
         "name": "run-cost.ts",
         "kind": "code",
         "path": ".skilled/skills/system-skilled-bots/runtime/lib/run-cost.ts",
@@ -109,15 +119,33 @@
         "source": "derived"
       },
       {
+        "name": "run-history.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/run-history.ts",
+        "source": "derived"
+      },
+      {
         "name": "run-cost.vitest.ts",
         "kind": "test",
         "path": ".skilled/skills/system-skilled-bots/runtime/tests/run-cost.vitest.ts",
         "source": "derived"
       },
       {
+        "name": "vibe-stub.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor/vibe-stub.cjs",
+        "source": "derived"
+      },
+      {
         "name": "runner.vitest.ts",
         "kind": "test",
         "path": ".skilled/skills/system-skilled-bots/runtime/tests/runner.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "run-history.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/run-history.vitest.ts",
         "source": "derived"
       },
       {
@@ -173,35 +201,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview Dispatch",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Data Flow Executor",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The runner writes `costUsd: null` and `costSource: null` for every executor kind, because no kind reports its spend to the runner yet",
     "created_at": "2026-12-12T19:16:18Z",
-    "last_save_at": "2026-12-12T23:37:21.017Z",
+    "last_save_at": "2026-12-13T06:13:31.978Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -212,13 +216,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:e9292ea618430a7ecf2627ddad5c07506cd7acb48a5c2eec48a688c7e1ed4528",
+    "source_fingerprint": "sha256:8fd51bf0e545243db92d5365814251e725090eba052a7ca678ba547426dcdbfb",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "38f7d565e0c01a1f27c4fa3462e407bb3b87be6dd6364756d569bba27bce5730",
       "plan.md": "8e83dfc7327f5249fee59b316b63b142d5db9c93f42c263be8c4196f63c9b51b",
-      "tasks.md": "50ec4d658730675e599bc2a109d47092de14130cc36a30f7f09a5cd19bfb825f",
-      "implementation-summary.md": "d5323b214bb59b313f29c88eb68ee71ebf26432f779556751158b546c2acb74a"
+      "tasks.md": "38b8be0120bbdeb067146fbaf8617e06e38b0b4d3a5af1ea0243316a2b706cc3",
+      "implementation-summary.md": "08de50b8d98769f27d33c7ece2b26cc1dc102376e7bd29c1f6a93ef414b7be5e"
     },
     "last_active_at": null
   }

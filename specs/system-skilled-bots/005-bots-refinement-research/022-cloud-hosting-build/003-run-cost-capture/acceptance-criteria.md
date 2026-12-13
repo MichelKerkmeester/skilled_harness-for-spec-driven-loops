@@ -10,7 +10,7 @@ _memory:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/003-run-cost-capture"
     last_updated_at: "2026-12-12T20:30:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Marked every criterion Met with observed evidence"
+    recent_action: "Re-verified every criterion after the review fixes"
     next_safe_action: "Coordinator review and merge"
     blockers: []
     key_files: []
@@ -51,12 +51,12 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver |
 |-------|-----|---------------------|--------------|--------|--------|
-| AC-001 | REQ-001 | Given the claude fixture, When a fixture run records, Then costUsd is 0.0421 and costSource is executor | Observed: `tests/run-cost.vitest.ts` 11 passed, 0 failed; the claude case returns `{costUsd: 0.0421, costSource: executor}`, and the runner case writes that record and `bots runs` prints `cost $0.0421` | Met | - |
-| AC-002 | REQ-002 | Given the codex fixture, When it is priced, Then the cost equals the hand-computed figure | Observed: the codex case prices 16,000 fresh, 8,000 cached and 1,200 output tokens of `gpt-6-sol` at 0.0456, the hand-computed figure, source `tokens@2026-12-12`; 0 failed | Met | - |
-| AC-003 | REQ-003 | Given output with no usage, When the record is written, Then costUsd is null and costSource is unreported | Observed: the unreported cases (cursor text, native, empty, plain codex text) and the runner unreported case pass; `rg -n 'costUsd: 0' $L` prints nothing | Met | - |
+| AC-001 | REQ-001 | Given the claude fixture, When a fixture run records, Then costUsd is 0.0421 and costSource is executor | Observed: `tests/run-cost.vitest.ts` 11 passed, 0 failed; the claude case returns `{costUsd: 0.0421, costSource: executor@subscription}`, and the runner case writes that record and `bots runs` prints `cost $0.0421 executor@subscription`. The review asked for the `@<basis>` suffix, so the source starts `executor` and then names who pays | Met | - |
+| AC-002 | REQ-002 | Given the codex fixture, When it is priced, Then the cost equals the hand-computed figure | Observed: the codex case prices 16,000 fresh, 8,000 cached and 1,200 output tokens of `gpt-6-sol` at 0.0456, the hand-computed figure, source `tokens@2026-12-12@subscription`; 0 failed. An unpinned codex bot run through the real builder prices at its default `gpt-6-luna` (0.00228) | Met | - |
+| AC-003 | REQ-003 | Given output with no usage, When the record is written, Then costUsd is null and costSource is unreported | Observed: the unreported cases (cursor text, native, empty, plain codex text) and the runner unreported case pass. A zero printed beside real tokens is never kept: the recorded OpenCode run reads `unpriced:openai/gpt-5.6-sol-fast` (it read `costUsd: 0` before the fix), a Claude Code zero beside usage reads `unreported`, and the recorded Vibe record reads `unpriced:deepseek-flash`. `rg -n 'costUsd: 0' $L` prints nothing | Met | - |
 | AC-004 | REQ-004 | Given an old record with null cost, When `bots runs` reads it, Then it prints cost - | Observed: the old-record case in `tests/runner.vitest.ts` passes: the null/null record reads and `bots runs` ends its line with `cost -` | Met | - |
 | AC-005 | REQ-005 | Given tokens for an unknown model, When priced, Then the source names the model | Observed: the unpriced case returns `unpriced:deepseek-v4.1-flash-1017` for the recorded harness stream and `unpriced:unknown` with no model; 0 failed | Met | - |
-| AC-006 | REQ-006 | Given the table, When read, Then it carries a URL and a date | Observed: `rg -n 'pricedAt'` prints `68:  pricedAt: '2026-12-12',` and line 80, the label that reads it; `sourceUrl` names the OpenAI pricing page | Met | - |
+| AC-006 | REQ-006 | Given the table, When read, Then it carries a URL and a date | Observed: `rg -n 'pricedAt'` prints `68:  pricedAt: '2026-12-12',` and line 80, the label that reads it; `sourceUrl` names the OpenAI pricing page, and `goal.md` section 4 lists the eight rows as read, marked as read by fetch and not checked against an invoice | Met | - |
 
 ### Status values
 

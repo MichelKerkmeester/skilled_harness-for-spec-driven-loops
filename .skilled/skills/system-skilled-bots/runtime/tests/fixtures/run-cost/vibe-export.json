@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "vibe_version": "3.1.2",
+  "outcome": "finished",
+  "usage": {
+    "input_tokens": 256380,
+    "output_tokens": 2457,
+    "cached_input_tokens": 200704,
+    "total_tokens": 258837
+  },
+  "cost_usd": 0.0,
+  "steps": 8,
+  "exit_code": 0,
+  "config": {
+    "active_model": "deepseek-flash"
+  }
+}

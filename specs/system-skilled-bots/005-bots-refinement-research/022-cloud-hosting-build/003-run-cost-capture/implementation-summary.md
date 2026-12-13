@@ -11,7 +11,7 @@ _memory:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/003-run-cost-capture"
     last_updated_at: "2026-12-13T00:00:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Built and verified run cost capture"
+    recent_action: "Fixed the review findings on run cost capture"
     next_safe_action: "Coordinator review and merge into the integration branch"
     blockers: []
     key_files:
@@ -49,36 +49,51 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-A run record's `budget.measured.costUsd` and `costSource` are now filled from what the executor printed. Before this, both were null for every kind.
+A run record's `budget.measured.costUsd` and `costSource` are now filled from what the executor printed. Before this, both were null for every kind. The first build was reviewed (`review/review.md`, one P0 and three P1). The fixes below are part of this summary.
 
 ### The parser
 
-`lib/run-cost.ts` exports `costFor(kind, output, model)` and `PRICE_TABLE`. It has one parser per kind whose output carries usage:
+`lib/run-cost.ts` exports `costFor`, `readRunCost`, `billingBasis`, `PRICE_TABLE` and `VIBE_EXPORT_FILE`. There is one parser per kind whose output carries usage:
 
-- **Claude Code:** the last `result` event's `total_cost_usd`, source `executor`.
-- **OpenCode:** the summed `step_finish` `part.cost`, source `executor`.
-- **Codex:** the summed `turn.completed` usage of `codex exec --json`, priced at the table rate, source `tokens@2026-12-12`.
-- **DeepSeek Harness:** the summed `status` usage, priced the same way.
+- **Claude Code:** the last `result` event's `total_cost_usd`.
+- **OpenCode:** the summed `step_finish` `part.cost`, or the summed `part.tokens` when a step printed a zero cost beside real tokens.
+- **Codex:** the summed `turn.completed` usage of `codex exec --json`.
+- **DeepSeek Harness:** the summed `status` usage, including `cacheReadTokens`.
+- **Vibe:** the `cost_usd`, or its `usage` and `config.active_model`, from the outcome record the dispatch copies to the receipt folder.
 
-Every other kind is `unreported`. So is output with no usage, including empty output. A token count for a model the table lacks is `unpriced:<model>`, and a stream with a line that did not parse, or a usage value that is not a non-negative number, is `parse-error`. No path writes 0 for an unknown cost. A parser fault is caught, so it never fails the run. Only the usage numbers are read from the output.
+A dollar figure the executor reported reads `executor@<basis>`. A figure priced from tokens at the dated table reads `tokens@2026-12-12@<basis>`. The basis is `subscription`, `metered` or `unknown`. A null cost names why: `unreported`, `unpriced:<model>` or `parse-error`.
 
-The table lists five GPT models at standard short-context rates. It names `https://developers.openai.com/api/docs/pricing` and the date it was read, 2026-12-12. Cached input tokens are billed at the cached rate.
+An executor's zero printed beside real tokens is never a known cost. CLIs print 0 for a model they hold no price for, and a recorded 57-step OpenCode run did exactly that. Such a zero is priced from tokens when the table holds the model, and otherwise reads `unpriced:<model>`. A Claude Code zero of that kind reads `unreported`. A genuine 0 is kept only when no token was used.
 
-### The hand-off
+Some stream rules:
 
-`dispatch.ts` now keeps the model the builder resolved (`effectiveConfig.model`, the pinned model or the kind's default) on `DispatchOutcome.model`. The runner calls `costFor` on the redacted stdout of any run that started a child, and falls back to the posture model when the builder named none. A run that started no child, such as a refusal or a recursion-guard stop, keeps both fields null as before.
+- A torn last line with no newline, which a killed child leaves, ends the stream instead of failing it.
+- A broken line inside the stream is a `parse-error`.
+- A parser fault is caught, so it never fails the run. Only usage numbers and the model name are read.
+
+The table lists eight GPT models at standard short-context rates. It names its source page and the date the rates were read, and records that they were read by fetch, not checked against an invoice. The rows are copied into `goal.md` section 4. Cache reads are priced at the cached rate and cache writes as fresh input.
+
+### The hand-off and the display
+
+- **The model:** `lineageCommandBuilder` now forwards the model the fan-out builder resolved (`effectiveConfig.model`), so an unpinned bot is priced at its kind's default. The real-builder runner case shows this.
+- **The record:** the runner calls `readRunCost` for any run that started a child, reading Vibe's kept outcome record from the receipt folder.
+- **The basis:** read from the run's environment. Claude Code and Codex are `subscription` unless their API key variable is set. Vibe off macOS is `metered`.
+- **The display:** `bots runs` and `bots runs show` print the source after the cost, and `bots runs --json` carries `costSource`. A record with no source prints as before.
 
 ### Files Changed
 
 | File | Action | Purpose |
 |------|--------|---------|
-| `.skilled/skills/system-skilled-bots/runtime/lib/run-cost.ts` | Created | Parsers, the dated price table and `costFor` |
-| `.skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts` | Modified | `BuiltCommand.effectiveConfig` and `DispatchOutcome.model` carry the resolved model |
-| `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | Modified | `buildRecord` takes a cost and the terminal path computes it |
-| `.skilled/skills/system-skilled-bots/runtime/tests/run-cost.vitest.ts` | Created | 11 cases: reported, summed, priced, unpriced, unreported, parse error, timing |
-| `.skilled/skills/system-skilled-bots/runtime/tests/fixtures/run-cost/` | Created | Five usage-only streams. The DeepSeek one is a recorded run with its text events removed |
-| `.skilled/skills/system-skilled-bots/runtime/tests/runner.vitest.ts` | Modified | 4 cases: a claude record with 0.0421 printed by `bots runs`, a priced codex record, an unreported record and an old record that prints `cost -` |
-| `.skilled/skills/system-skilled-bots/USER-GUIDE.md` | Modified | One paragraph naming each `costSource` value |
+| `.skilled/skills/system-skilled-bots/runtime/lib/run-cost.ts` | Created | Parsers, the zero guard, the dated price table, billing basis, `costFor` and `readRunCost` |
+| `.skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts` | Modified | `BuiltCommand.effectiveConfig`; the lineage builder forwards the resolved model; `DispatchOutcome.model`; the Vibe record's file name from `run-cost.ts` |
+| `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | Modified | `buildRecord` takes a cost and the terminal path reads it |
+| `.skilled/skills/system-skilled-bots/runtime/lib/run-history.ts` | Modified | `costSource` on the entry, the detail and the printed cost |
+| `.skilled/skills/system-skilled-bots/runtime/tests/run-cost.vitest.ts` | Created | 21 cases |
+| `.skilled/skills/system-skilled-bots/runtime/tests/fixtures/run-cost/` | Created | Usage-only streams, three trimmed from recorded runs (DeepSeek Harness, OpenCode with `cost: 0`, Vibe record) |
+| `.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor/vibe-stub.cjs` | Modified | `STUB:export-cost` writes a cost and usage into the record |
+| `.skilled/skills/system-skilled-bots/runtime/tests/runner.vitest.ts` | Modified | 5 cases: claude subscription figure in `bots runs`, unpinned codex priced through the real builder, Vibe from its kept record, unreported, old record |
+| `.skilled/skills/system-skilled-bots/runtime/tests/run-history.vitest.ts`, `tests/import-closure.vitest.ts` | Modified | The source in the line and the `runs --json` document |
+| `.skilled/skills/system-skilled-bots/USER-GUIDE.md` | Modified | Every source and basis, and that a figure is a charge only on `@metered` |
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -86,7 +101,14 @@ The table lists five GPT models at standard short-context rates. It names `https
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Built in worktree `699-r022-003` after a fast-forward to the integration head `d9d0b2f1724`. The baseline suite ran on that head before any runtime edit. The runner cases were checked against a temporary revert of the record line: the claude and codex cases failed there (2 failed) and pass with the change.
+Built in worktree `699-r022-003` after a fast-forward to the integration head `d9d0b2f1724`. The baseline suite ran on that head before any runtime edit. The review fixes followed in a second commit.
+
+Each new case that guards a defect was run against the code without its fix, and failed there:
+
+- **The real OpenCode zero-cost fixture**, run against the first commit's `run-cost.ts`, read `costUsd: 0, costSource: executor`.
+- **The real-builder codex case**, run with the model forwarding removed, read `unpriced:unknown`.
+
+Under the coordinator's later rule, the whole suite was not rerun after the fixes. The affected files and the type check gate them, and the coordinator runs the whole suite on the integration branch at merge.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -96,12 +118,12 @@ Built in worktree `699-r022-003` after a fast-forward to the integration head `d
 
 | Decision | Why |
 |----------|-----|
-| Parsers are keyed by kind, not by the adapter's log format | Codex's bots log format is `text`, yet its usage lives in the `--json` stream, so a format key would never reach it |
-| A reported 0 from an executor is kept as 0 with source `executor` | The spec takes a reported figure as is. The OpenCode and Claude stubs report 0, and a reported 0 is known, not unknown |
-| Output with no typed JSON event is `unreported`, not `parse-error` | A text kind's answer may itself be JSON. Only a real event stream with a broken line is a parse error |
-| The model comes from the builder's resolved config, then the posture | An unpinned codex bot runs the kind's default model. Without the builder's value, every unpinned run would read `unpriced:unknown` |
-| No Anthropic or DeepSeek rows in the table | Claude reports dollars itself. No DeepSeek price was confirmed, so its runs read `unpriced:<model>` rather than a guessed figure |
-| `dispatch.ts` carries the model, not the output | The runner already holds the dispatch output, so the only missing piece was the resolved model |
+| Parsers are keyed by kind, not by the adapter's log format | Codex's bots log format is `text`, yet its usage lives in the `--json` stream, and Vibe's lives in a file, not stdout |
+| A zero printed beside real tokens is not a cost | Recorded OpenCode and Vibe runs print 0 for models they hold no price for, so trusting it wrote free runs |
+| When any OpenCode step is unpriced, the whole run is priced from tokens | Mixing reported step costs with priced ones would blend two price sources in one figure |
+| The billing basis rides in the source string | Old records and the record validator stay unchanged, and `bots runs` shows it without a new column |
+| Output with no typed JSON event is `unreported`, not `parse-error` | A text kind's answer may itself be JSON. Only a real event stream with a broken line inside it is a parse error |
+| No Anthropic, DeepSeek or Mistral rows | Claude reports dollars itself, and no DeepSeek or Mistral alias price was confirmed, so those runs read `unpriced:<model>` rather than a guessed figure |
 <!-- /ANCHOR:decisions -->
 
 ---
@@ -111,13 +133,15 @@ Built in worktree `699-r022-003` after a fast-forward to the integration head `d
 
 | Check | Result |
 |-------|--------|
-| `npx vitest run --no-coverage tests/run-cost.vitest.ts` | 11 passed, 0 failed |
-| `npx vitest run --no-coverage tests/runner.vitest.ts -t "run cost"` | 4 passed, 77 skipped. With the record line reverted: 2 failed, 2 passed |
-| Whole runtime suite | Baseline at `d9d0b2f1724`: 108 files, 2054 passed, exit 0. Final: 109 files, 2067 passed, 2 failed of 2069 (exit 1), +15 tests. The 2 failures are under full-suite load in files this phase did not touch: `answer` two-answers race (`item-busy` for `item-answered-differently`) and an `isolation` 30 s timeout. Rerun alone: 88 passed in 2 files. `runner` and `run-cost` rerun from the final state: 92 passed |
+| First commit, whole runtime suite | Baseline at `d9d0b2f1724`: 108 files, 2054 passed, exit 0. After the first commit: 2067 passed, 2 failed of 2069; the two (`answer` race, `isolation` timeout) were in untouched files and passed alone, 88 passed |
+| Review fixes: `run-cost`, `run-history`, `runner`, `dispatch`, `import-closure`, `cli-logic` | 183 passed, 1 failed of 184: `import-closure` expected the `runs --json` document without `costSource`. Updated, then `import-closure`, `run-cost`, `run-history` and `cli-verb-aliases`: 68 passed, 0 failed |
+| `npx vitest run tests/runner.vitest.ts -t "run cost"` | 5 passed |
+| Defect cases against the unfixed code | The real OpenCode fixture: 1 failed (`costUsd: 0, executor`). The real-builder codex case: 1 failed (`unpriced:unknown`) |
 | `npm run typecheck` | exit 0 |
 | `rg -n 'costUsd: 0' runtime/lib` | no output |
 | `rg -c -i -e prompt -e content tests/fixtures/run-cost` | no output |
-| `git diff -U0 -- .skilled` grep for ephemeral labels and bypass flags | no output for either |
+| Ephemeral-label and bypass-flag greps over `git diff -U0 -- .skilled` | no output |
+| Whole suite after the review fixes | Not run, per the coordinator's rule; the coordinator runs it on the integration branch |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -125,17 +149,19 @@ Built in worktree `699-r022-003` after a fast-forward to the integration head `d
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Live Codex runs stay `unreported`.** The deep-loop codex builder runs `codex exec` without `--json`, so a real run prints plain text. The parser reads the documented `turn.completed` stream once the command prints it.
-2. **Cursor, Devin, pi and Vibe are `unreported`.** Their bots output is plain text with no documented usage field. Vibe is the kind that moves to metered billing on a Linux host. Its spend needs either a usage-bearing output mode or the gateway phase's measurement.
-3. **Prices drift.** The table is dated, and each priced record names that date. A fast service tier or a long context bills more than the table's standard rate.
-4. **A subscription run priced from tokens is an API-equivalent figure,** not a charge. The user guide says so.
-5. **A timed-out run is priced on its partial output.** A Claude stream cut before its `result` event reads `unreported`. An OpenCode stream sums the steps it finished.
+1. **Open item for the parent: live Codex runs stay `unreported`.** The shared deep-loop codex builder runs `codex exec` without `--json`, and bots has no codex JSON answer reader. Both are outside this child's files. Once the stream is printed, the parser and the model forwarding price it. Until then, a codex answer line shaped like a `turn.completed` event would be read as usage, so the stream should only be read when the command asked for it.
+2. **Cursor, Devin and pi are `unreported`.** Their bots output is plain text with no documented usage field.
+3. **Vibe on its usual models reads `unpriced:<model>`.** The recorded runs print `cost_usd: 0.0` for `deepseek-flash`, and the table holds no price for the aliases Vibe allows. Spend on a Linux host needs a confirmed price or the gateway phase's measurement.
+4. **Prices drift and were not invoice-checked.** The table is dated, and each priced record names that date. A fast service tier or a long context bills more and reads `unpriced`.
+5. **The basis is read from the environment, not from the CLI.** A Claude Code or Codex login switched to an API key by a config file rather than a variable still reads `subscription`. Vibe on macOS reads `unknown`, because the keychain decides.
+6. **The runner sees at most the last 20 MB of stdout,** so a summed stream longer than that undercounts while still naming its source.
+7. **The deep-loop salvage reader** sums the same Claude and OpenCode fields with looser rules. The `run-cost.ts` header names that twin. The salvage reader is outside this child's files, so its header does not name this one yet.
 
 ### Seams for the merge
 
-- None stubbed. `DispatchOutcome` gained an optional `model` and `BuiltCommand` an optional `effectiveConfig`. A sibling that adds fields to either, or edits `buildRecord`'s `extra` parameter or the terminal `buildRecord` call in `runner.ts`, touches the same lines.
+- None stubbed. `DispatchOutcome` gained an optional `model` and `BuiltCommand` an optional `effectiveConfig`, and the lineage builder's return gained a field. `RunHistoryEntry` and `RunDetail` gained `costSource`, so `bots runs --json` carries one more key. A sibling that edits `buildRecord`'s `extra` parameter, the terminal `buildRecord` call in `runner.ts` or `formatRunLine` touches the same lines.
 
 ### Screenshots
 
-None retaken: the terminal screen reads cost through `bots runs`, whose output format did not change.
+None retaken: `rg -n "costUsd|costSource" runtime/bots-tui/src` finds nothing, so the screen draws nothing this change touches.
 <!-- /ANCHOR:limitations -->

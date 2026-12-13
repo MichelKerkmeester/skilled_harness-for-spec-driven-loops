@@ -93,7 +93,7 @@ import { openResultLedger, resultEventKey, sendResultEvent } from './result-ledg
 import { checkShellIdentity, EXIT_CODES, REFUSAL_CAUSES, resolveBotContext } from './run-context.js';
 import { disabledCause, evaluateFatigue, failureStreak, raiseFailureNotice, readRoutineState, recordLastRun, recordUntilOutcome, streakWasTold } from './routine-state.js';
 import { cronExpressions } from './routine.js';
-import { costFor } from './run-cost.js';
+import { readRunCost } from './run-cost.js';
 import { AWAITING_DECISION, POSTCHECK_FAILED, PROVIDER_UNAVAILABLE, readRunRecord, RESULT_EVENT_UNRECORDED, STALLED, STOPPED_BY_OPERATOR, streakExempt, writeRunRecord } from './run-record.js';
 import { readStopRequest, settleRunChild, stopFile } from './run-control.js';
 import { createSecretMatcher } from './secret-matcher.js';
@@ -2150,7 +2150,9 @@ async function runSeeded(
         elapsedMs: outcome.elapsedMs,
         until,
         postRunCauses,
-        cost: outcome.dispatched ? costFor(kind, outcome.stdout, outcome.model ?? posture.value.posture.model) : null,
+        cost: outcome.dispatched
+          ? readRunCost({ kind, stdout: outcome.stdout, model: outcome.model ?? posture.value.posture.model, receiptDir: evidence.receiptDir, env })
+          : null,
       }),
     );
     // The streak counts this run, so the rule is read after its record is written. A refused

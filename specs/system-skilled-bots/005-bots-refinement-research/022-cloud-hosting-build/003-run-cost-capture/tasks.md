@@ -34,7 +34,7 @@ contextType: "general"
 ## Phase 1: Setup
 
 - [x] T001 Record the baselines before any edit (`$R`). Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed, and its passed count is written in `goal.md` section 4 as `Baseline`. Evidence: baseline at `d9d0b2f1724`, 108 files, 2054 passed, 0 failed, exit 0; written in `goal.md` section 4.
-- [x] T002 List each executor kind's usage field from its documented output (`goal.md`). Verify: `rg -n "Usage formats" goal.md` prints the list with every admitted kind named. Evidence: `goal.md` section 4 `Usage formats` names all nine admitted kinds.
+- [x] T002 List each executor kind's usage field from its documented output (`goal.md`). Verify: `rg -n "Usage formats" goal.md` prints the list with every admitted kind named. Evidence: `goal.md` section 4 `Usage formats` names all nine admitted kinds, Vibe's outcome record included after review.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -42,10 +42,10 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [x] T003 Add the claude and codex parsers and the dated table (`$L/run-cost.ts`). Verify: `(cd $R && npx vitest run tests/run-cost.vitest.ts)` prints 0 failed for both cases. Evidence: `tests/run-cost.vitest.ts` claude and codex cases pass, 11 passed in the file.
-- [x] T004 Add the unreported, unpriced and parse-error results (`$L/run-cost.ts`). Verify: the three cases print 0 failed. Evidence: the unreported, unpriced and parse-error cases pass.
+- [x] T003 Add the claude and codex parsers and the dated table (`$L/run-cost.ts`). Verify: `(cd $R && npx vitest run tests/run-cost.vitest.ts)` prints 0 failed for both cases. Evidence: `tests/run-cost.vitest.ts` claude and codex cases pass, 21 passed in the file after the review fixes.
+- [x] T004 Add the unreported, unpriced and parse-error results (`$L/run-cost.ts`). Verify: the three cases print 0 failed. Evidence: the unreported, unpriced, parse-error, torn-tail and zero-beside-tokens cases pass; the real OpenCode zero-cost case failed on the first commit's parser.
 - [x] T005 Record the fixtures with usage fields only (`$T/fixtures/run-cost/`). Verify: `rg -c -i -e prompt -e content $T/fixtures/run-cost` prints nothing. Evidence: `rg -c -i -e prompt -e content $T/fixtures/run-cost` prints nothing.
-- [x] T006 Hand the final output from dispatch to the parser and write the record fields (`$L/dispatch.ts`, `$L/runner.ts`). Verify: `(cd $R && npx vitest run tests/runner.vitest.ts)` prints 0 failed with a non-null cost case. Evidence: `tests/runner.vitest.ts -t "run cost"` 4 passed; with the record line reverted, 2 failed.
+- [x] T006 Hand the final output from dispatch to the parser and write the record fields (`$L/dispatch.ts`, `$L/runner.ts`). Verify: `(cd $R && npx vitest run tests/runner.vitest.ts)` prints 0 failed with a non-null cost case. Evidence: `tests/runner.vitest.ts -t "run cost"` 5 passed, the codex case through the real lineage builder; with the model forwarding removed it read `unpriced:unknown` and failed.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -55,7 +55,7 @@ contextType: "general"
 
 - [x] T007 Check an old record still reads (`$T/runner.vitest.ts`). Verify: the old-record case prints 0 failed and `bots runs` prints `cost -` for it. Evidence: the old-record case passes and `bots runs` ends its line with `cost -`.
 - [x] T008 Time the parser on the largest fixture (`$T/run-cost.vitest.ts`). Verify: the timing case asserts under 50 ms and prints 0 failed. Evidence: the parse-time case reads a hundred copies of the largest fixture under 50 ms and passes.
-- [x] T009 Run the whole gates (`$R`). Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed, and `npm --prefix $R run typecheck` exits 0. Evidence: whole suite 109 files, 2067 passed, 2 failed of 2069 (exit 1); both failures (`answer` two-answers race, `isolation` 30 s timeout) are in files this phase did not touch and pass alone, 88 passed in 2 files. `npm run typecheck` exit 0.
+- [x] T009 Run the whole gates (`$R`). Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed, and `npm --prefix $R run typecheck` exits 0. Evidence: whole suite 109 files, 2067 passed, 2 failed of 2069 (exit 1); both failures (`answer` two-answers race, `isolation` 30 s timeout) are in files this phase did not touch and pass alone, 88 passed in 2 files. `npm run typecheck` exit 0. After the review fixes the whole suite was not rerun, per the coordinator's rule; the affected files passed: 183 of 184, then 68 of 68 after updating the `runs --json` expectation in `import-closure`.
 - [x] T010 Check the whole diff for bypass flags and ephemeral labels (all changed files). Verify: the CHK-011 and CHK-013 commands in this file print nothing. Evidence: both commands over `git diff -U0 -- .skilled` print nothing. Over the whole diff, CHK-011 matches only spec-doc lines, never a code comment.
 <!-- /ANCHOR:phase-3 -->
 
@@ -153,7 +153,7 @@ N/A: this phase fixes no reported finding, so no finding class applies.
 ## Documentation
 
 - [x] CHK-040 [P1] Spec, plan and tasks name the same files. Verify: each path in spec.md's Files to Change appears in plan.md or tasks.md. Evidence: every spec.md path is in plan.md or tasks.md.
-- [x] CHK-041 [P1] User-facing docs describe the change. Verify: `rg -n 'costSource' $S/USER-GUIDE.md` prints at least one line naming the sources. Evidence: `USER-GUIDE.md:863` names every source.
+- [x] CHK-041 [P1] User-facing docs describe the change. Verify: `rg -n 'costSource' $S/USER-GUIDE.md` prints at least one line naming the sources. Evidence: the USER-GUIDE paragraph after the `bots runs` fields names every source, the billing basis and that a figure is a charge only on `@metered`.
 <!-- /ANCHOR:docs -->
 
 ---

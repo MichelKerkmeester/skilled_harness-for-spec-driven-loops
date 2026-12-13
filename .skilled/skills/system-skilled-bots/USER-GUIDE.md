@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.84.0
+version: 1.2.85.0
 ---
 
 # Skilled Bots User Guide
@@ -858,11 +858,18 @@ bots runs
 <time>	<identity>	<bot-id>	<run-id>	<exit-reason>	duration <n>m	cost -
 ```
 
-The seven fields are the dispatch instant, the repository, the bot, the run, the exit reason, the duration and the cost. A duration that was not measured prints `duration -` and a cost that was not measured prints `cost -`, never `0`. A measured cost prints `cost $<n>`.
+The seven fields are the dispatch instant, the repository, the bot, the run, the exit reason, the duration and the cost. A duration that was not measured prints `duration -` and a cost that was not measured prints `cost -`, never `0`. A measured cost prints `cost $<n>`. A record that names where its cost came from prints that source after it, such as `cost $0.0421 executor@subscription` or `cost - unreported`. A record written before costs were captured names none and prints `cost -` alone.
 
-The run record keeps where its cost came from in `budget.measured.costSource`. `executor` is a dollar figure the executor printed itself: Claude Code's `total_cost_usd` or the summed step costs of OpenCode. `tokens@<date>` is a cost priced from the token counts a Codex or DeepSeek Harness JSON stream printed, at the list prices read on that date. That figure is what the same tokens would cost on the API, even for a run billed to a subscription. The cost stays null with a reason when it is not known: `unreported` for output with no usage figure, such as the plain text of Cursor, Devin, pi, Vibe or a Codex run without its JSON stream, `unpriced:<model>` for tokens of a model the price table does not list, and `parse-error` for a stream with a line that did not read. A run that never started a child keeps both fields null. No cost caps a run yet.
+The run record keeps where its cost came from in `budget.measured.costSource`. Every figure is what the run's tokens cost at API list prices. It is a charge only when the source ends in `@metered`.
 
-`bots runs --json` prints `{version: 1, runs: [...], skipped: [...]}`. Each run carries `identity`, `botId`, `runId`, `dispatchedAt`, `exitReason`, `exitClass`, `durationMinutes` and `costUsd`.
+- **`executor@<basis>`** is a dollar figure the executor printed: Claude Code's `total_cost_usd`, the summed step costs of OpenCode, or the `cost_usd` of the outcome record a Vibe run leaves.
+- **`tokens@<date>@<basis>`** is priced from the token counts a Codex or DeepSeek Harness JSON stream printed, or an OpenCode or Vibe run that printed a zero cost beside real tokens. The prices are list prices read on that date.
+- **The basis** says who pays. `subscription` is a Claude Code or Codex run with no API key in its environment, so the figure is an equivalent and not a charge. `metered` is a run that bills per token: Claude Code or Codex with `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, `OPENAI_API_KEY` or `CODEX_API_KEY` set, or Vibe off macOS. `unknown` is every other case, where the provider decides.
+- **A null cost names why.** `unreported` is output with no usage figure, such as the plain text of Cursor, Devin, pi or a Codex run without its JSON stream, or a Claude Code zero beside real tokens. `unpriced:<model>` is token counts for a model the price table does not list. An executor that prints `0` beside real tokens has no price for its model, so that zero is never recorded as a free run. `parse-error` is a stream with a line inside it that did not read. A torn last line, which a killed run leaves, ends the stream instead.
+
+A run that never started a child keeps both fields null. No cost caps a run yet.
+
+`bots runs --json` prints `{version: 1, runs: [...], skipped: [...]}`. Each run carries `identity`, `botId`, `runId`, `dispatchedAt`, `exitReason`, `exitClass`, `durationMinutes`, `costUsd` and `costSource`.
 
 A record that did not read is named on stderr rather than dropped: `bots: <file> did not read and was left out`. A history with no run prints `bots: no runs recorded` then `A run appears here once a bot has run.` `bots runs` is a read, so it stays open inside a bot run.
 

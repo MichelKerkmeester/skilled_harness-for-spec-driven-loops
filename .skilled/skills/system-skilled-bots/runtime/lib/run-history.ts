@@ -41,6 +41,8 @@ export interface RunHistoryEntry {
   durationMinutes: number | null;
   /** Measured cost in US dollars, null when the cost is unknown. */
   costUsd: number | null;
+  /** Where the cost came from and who pays, or why it is unknown; null on a record that names none. */
+  costSource: string | null;
 }
 
 /** What one history read returns: the entries newest first and the record files that did not read. */
@@ -64,6 +66,7 @@ function entryOf(record: RunRecord): RunHistoryEntry {
     exitClass: record.exit.class,
     durationMinutes: record.budget.measured.elapsedMinutes,
     costUsd: record.budget.measured.costUsd,
+    costSource: record.budget.measured.costSource ?? null,
   };
 }
 
@@ -106,7 +109,8 @@ export function formatRunLine(entry: RunHistoryEntry): string {
   // An unknown cost prints a dash and never `$0`, so a run whose cost was
   // not measured cannot read as a run that cost nothing.
   const duration = entry.durationMinutes === null ? 'duration -' : `duration ${Number(entry.durationMinutes.toFixed(1))}m`;
-  const cost = entry.costUsd === null ? 'cost -' : `cost $${Number(entry.costUsd.toFixed(4))}`;
+  // The source follows the figure, so an API-equivalent figure on a subscription never reads as a charge.
+  const cost = `${entry.costUsd === null ? 'cost -' : `cost $${Number(entry.costUsd.toFixed(4))}`}${entry.costSource !== null ? ` ${entry.costSource}` : ''}`;
   return [entry.dispatchedAt, entry.identity, entry.botId, entry.runId, entry.exitReason, duration, cost].join('\t');
 }
 
@@ -124,6 +128,7 @@ export interface RunDetail {
   exit: { reason: string; class: string | null; detail: string | null; refusal: string | null };
   durationMinutes: number | null;
   costUsd: number | null;
+  costSource: string | null;
   noUpdate: boolean;
   delivery: DeliveryEntry[];
   runFolder: string;
@@ -162,6 +167,7 @@ export function runDetail(record: RunRecord, answer: string | null, diffStat: st
     exit: { reason: record.exit.reason, class: record.exit.class, detail: record.exit.detail ?? null, refusal: record.exit.refusal?.cause ?? null },
     durationMinutes: record.budget.measured.elapsedMinutes,
     costUsd: record.budget.measured.costUsd,
+    costSource: record.budget.measured.costSource ?? null,
     noUpdate: record.noUpdate === true,
     delivery: record.delivery,
     runFolder: record.evidence.runFolder,
@@ -174,7 +180,7 @@ export function runDetail(record: RunRecord, answer: string | null, diffStat: st
 /** The detail as terminal lines: one fact per line, then the answer under its own heading. */
 export function formatRunDetail(detail: RunDetail): string[] {
   const duration = detail.durationMinutes === null ? '-' : `${Number(detail.durationMinutes.toFixed(1))}m`;
-  const cost = detail.costUsd === null ? '-' : `$${Number(detail.costUsd.toFixed(4))}`;
+  const cost = `${detail.costUsd === null ? '-' : `$${Number(detail.costUsd.toFixed(4))}`}${detail.costSource !== null ? ` ${detail.costSource}` : ''}`;
   const lines = [
     `run ${detail.runId}`,
     `bot ${detail.botId} (${detail.identity})`,

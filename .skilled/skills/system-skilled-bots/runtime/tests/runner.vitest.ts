@@ -335,23 +335,39 @@ describe('run cost on the record', () => {
     const answer = JSON.stringify({ type: 'assistant', message: { content: [{ type: 'text', text: 'All tidy.' }] } });
     const outcome = await runBot(world.input('cc-cost', { buildCommand: printStream('claude-stream.jsonl', 'claude-opus-5-5', answer) }));
     expect(outcome.kind).toBe('completed');
-    expect(record(world, outcome).budget.measured).toMatchObject({ costUsd: 0.0421, costSource: 'executor' });
+    // No API key in the run's environment, so Claude Code ran on its subscription and the figure is an equivalent.
+    expect(record(world, outcome).budget.measured).toMatchObject({ costUsd: 0.0421, costSource: 'executor@subscription' });
     const runs = runCli(world, ['runs']);
     expect(runs.status).toBe(0);
-    expect(runs.stdout).toContain('cost $0.0421');
+    expect(runs.stdout).toContain('cost $0.0421 executor@subscription');
   });
 
-  it('prices a codex run at the model its builder resolved', async () => {
+  it('prices an unpinned codex run at the default model the real builder resolved', async () => {
     const world = botWorld();
-    const answer = JSON.stringify({ type: 'item.completed', item: { type: 'agent_message', text: 'All tidy.' } });
-    const outcome = await runBot(world.input('manual-ok', { buildCommand: printStream('codex-exec.jsonl', 'gpt-6-sol', answer) }));
-    expect(record(world, outcome).budget.measured).toMatchObject({ costUsd: 0.0456, costSource: 'tokens@2026-12-12' });
+    // The real deep-loop builder runs the codex stub, which prints the usage line the prompt names.
+    const usage = JSON.stringify({ type: 'turn.completed', usage: { input_tokens: 24000, cached_input_tokens: 8000, output_tokens: 1200 } });
+    writeBot(world, 'cx-cost', `---\nid: cx-cost\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\n---\nTidy the notes.\nSTUB:say=${usage}\n`);
+    const outcome = await runBot(world.input('cx-cost'));
+    expect(stubRunCount(world)).toBe(1);
+    const rec = record(world, outcome);
+    expect(rec.posture.model).toBeNull();
+    // 16,000 fresh input at $0.10, 8,000 cached at $0.01 and 1,200 output at $0.50 per million tokens of gpt-6-luna.
+    expect(rec.budget.measured).toMatchObject({ costUsd: 0.00228, costSource: 'tokens@2026-12-12@subscription' });
+  });
+
+  it('reads a vibe run cost from the outcome record its dispatch kept', async () => {
+    const world = botWorld();
+    writeBot(world, 'vibe-cost', '---\nid: vibe-cost\ntrigger: {kind: manual}\nruntime: {kind: cli-mistral-vibe, model: deepseek-flash}\nisolation: shared\nsandbox: read-only\n---\nReview the notes.\nSTUB:export-cost=0.0123\n');
+    const outcome = await runBot(world.input('vibe-cost'));
+    expect(outcome.kind).toBe('completed');
+    expect(record(world, outcome).budget.measured).toMatchObject({ costUsd: 0.0123, costSource: `executor@${process.platform === 'darwin' ? 'unknown' : 'metered'}` });
   });
 
   it('keeps an unknown cost null with its reason, never zero', async () => {
     const world = botWorld();
     const outcome = await runBot(world.input('manual-ok', { buildCommand: speak('All tidy.\n') }));
     expect(record(world, outcome).budget.measured).toMatchObject({ costUsd: null, costSource: 'unreported' });
+    expect(runCli(world, ['runs']).stdout).toContain('cost - unreported');
   });
 
   it('still reads a record written before costs were captured, and prints cost - for it', () => {

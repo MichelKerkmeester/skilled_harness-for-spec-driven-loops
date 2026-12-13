@@ -28,6 +28,7 @@ import {
 } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
 
 import { ANSWER_SOURCE } from './request-record.js';
+import { VIBE_EXPORT_FILE } from './run-cost.js';
 import { PROVIDER_UNAVAILABLE } from './run-record.js';
 import { createSecretMatcher } from './secret-matcher.js';
 import { knownSecretValues } from './secrets.js';
@@ -853,6 +854,8 @@ export const lineageCommandBuilder: CommandBuilder = ({ executor, prompt, env, c
     ...(built.input !== undefined ? { input: built.input } : {}),
     ...(built.cwd !== undefined ? { cwd: built.cwd } : {}),
     ...(built.env !== undefined ? { env: built.env } : {}),
+    // The fan-out builder fills in the kind's default model for an unpinned bot, and the run's cost is priced at it.
+    ...(built.effectiveConfig !== undefined ? { effectiveConfig: { model: built.effectiveConfig.model ?? null } } : {}),
   };
 };
 
@@ -943,7 +946,7 @@ function keepVibeExport(lineageDir: string, receiptDir: string): void {
   const exported = join(lineageDir, 'vibe-output', 'export.json');
   if (!existsSync(exported)) return;
   try {
-    copyFileSync(exported, join(receiptDir, 'vibe-export.json'));
+    copyFileSync(exported, join(receiptDir, VIBE_EXPORT_FILE));
   } catch {
     // The export is evidence only; a run is judged without it.
   }
