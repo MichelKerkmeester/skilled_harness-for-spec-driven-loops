@@ -60,6 +60,7 @@ const HARD_INVARIANTS = Object.freeze([
   'delivery-channel-unknown',
   'reserved-id',
   'executor-kind-native',
+  'executor-runtime-mismatch',
   'posture-unhonorable',
   'apps-unknown-server',
   'definition.routine-trigger-conflict',

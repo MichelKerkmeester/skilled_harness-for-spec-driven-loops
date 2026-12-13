@@ -50,6 +50,7 @@ const DEFECTS: Record<string, string> = {
   'delivery-channel-unknown': 'delivery-channel-unknown',
   'reserved-id': 'reserved-id',
   'executor-kind-native': 'executor-kind-native',
+  'executor-runtime-mismatch': 'executor-runtime-mismatch',
   'posture-unhonorable': 'posture-unhonorable',
   'apps-unknown-server': 'apps-unknown-server',
   'routine-trigger-conflict': 'definition.routine-trigger-conflict',

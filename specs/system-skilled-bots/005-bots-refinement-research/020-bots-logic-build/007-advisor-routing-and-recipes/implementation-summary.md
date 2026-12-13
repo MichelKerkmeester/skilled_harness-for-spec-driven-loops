@@ -66,6 +66,9 @@ The bots metadata gains `post to slack`, `bot on every commit` and `when a commi
 | `.skilled/skills/system-skilled-bots/assets/recipes/clickup-code-review/bot.txt`, `review-then-fix/bot.txt`, `README.md` | Modified | Worktree isolation and the gallery row |
 | `.skilled/skills/system-skilled-bots/assets/recipes/scheduled-deep-review/` | Created | `bot.txt` and `recipe.json` |
 | `.skilled/skills/system-skilled-bots/runtime/tests/recipe-gate.vitest.ts` | Modified | Seventh recipe, the worktree case, the ceiling and spec folder case, the missing spec folder refusal, and the check that no filled recipe pairs a deep-loop workflow with no spec folder or a dispatch ban |
+| `.skilled/skills/system-skilled-bots/runtime/lib/posture.ts`, `scripts/bot-check.cjs`, `scripts/fixtures/executor-runtime-mismatch/` | Modified, created | `executor-runtime-mismatch`: the posture check refuses a body that passes `--executor=<kind>` to a deep-loop command while `runtime.kind` is another kind, so the runner, the installer, `bots check` and the recipe gate all refuse it. The checker lists it as a hard invariant with its defect fixture |
+| `runtime/tests/posture.vitest.ts`, `runtime/tests/bot-check.vitest.ts` (bots runtime) | Modified | The mismatch refusal, a matching flag and a flag outside a deep-loop command, and the fixture's invariant |
+| `INSTALL-GUIDE.md`, `scripts/README.md`, `scripts/fixtures/README.md`, `feature-catalog/runs/executor-posture-and-secret-guard.md` (bots skill) | Modified | The new refusal named where the other posture refusals are |
 | `.skilled/skills/system-skilled-bots/scripts/recipe-instantiate.cjs` | Modified | The gate makes a recipe's sample spec folder in its temp checkout, so the checker can pass a recipe that binds one |
 | `decision-record.md` (this folder) | Created | ADR-001, the nightly probe waiver and the proposed scorer rule |
 | `.skilled/skills/system-skilled-bots/USER-GUIDE.md`, `feature-catalog/feature-catalog.md`, `skilled-bot-creation/references/bot-definition.md` | Modified | Recipe count, the new row and the clickup example's isolation line, which the change made false |
@@ -94,6 +97,8 @@ The review (`review/review.md`) raised two P1s and six P2s, fixed as follows.
 | F6 | The T012 evidence names the one `LEVEL_MATCH` warning |
 | F7 | The routing baseline is re-captured after the fix commit, so `capturedAtSha` names a commit that reproduces it |
 | F8 | The drift guard asserts the refusal for a listed name with no metadata |
+| N1, raised to required by the coordinator | `validatePosture` refuses `executor-runtime-mismatch` when a body passes `--executor=<kind>` to a deep-loop command (`.skilled/commands/deep/` or `/deep:review`, `/deep:research`, `/deep:loop`) and `runtime.kind` differs. It runs before the sandbox check, so `posture-unhonorable` never hides it. The recipe says its runtime must stay `cli-codex`, and a recipe-gate case flips the filled bot to `cli-claude-code` and expects the refusal |
+| N2 | Recorded as Known Limitation 6 |
 <!-- /ANCHOR:how-delivered -->
 ---
 
@@ -118,6 +123,7 @@ The review (`review/review.md`) raised two P1s and six P2s, fixed as follows.
 |-------|--------|
 | Bots baseline: recipe-gate, first-run-setup | 2 files, 119 passed |
 | Bots after: recipe-gate, first-run-setup, capability-report (it reads the feature catalog) | 3 files, 128 passed, 0 failed (recipe-gate 29, +5 cases; capability-report 4) |
+| Bots after the executor check: recipe-gate, first-run-setup, capability-report, bot-check, definition, posture | 6 files, 261 passed, 0 failed (recipe-gate 30) |
 | Advisor baseline: 14 routing and bridge files | 651 passed, 0 failed |
 | `routing-golden-prompts`, drift guard and `command-routing-slice` after the review fixes and a rebuild | 62 passed, 0 failed (golden 42, drift guard 8, slice 12) |
 | `command-routing-slice` after the rebuild | 12 passed, 0 failed, with the re-captured baseline |
@@ -139,6 +145,7 @@ The review (`review/review.md`) raised two P1s and six P2s, fixed as follows.
 2. **Out-of-scope files.** Besides the scope table: the deriver and its README, the compatibility file, the routing baseline, and three bots docs whose recipe lines the change made false. `projection.ts` and `skill_advisor.py` changed only through the deriver.
 3. **Can a full loop fit in one bot run?** Still UNKNOWN. One manual run of a `scheduled-deep-review` bot settles it, and that is an operator action because it spends a run.
 4. **Seams for the merge.** Regenerate with `node .skilled/skills/system-skilled-advisor/runtime/scripts/command-bridges/derive-command-bridges.cjs` after merging any other metadata change, then `npm run build`. Re-capture the command routing baseline if a sibling also moves command routing.
-5. **Likely conflicts.** `command-metadata.json` (bots), `projection.ts` and `skill_advisor.py` generated blocks, `command-routing-baseline.json`, `USER-GUIDE.md` recipe table and clickup example, `feature-catalog.md` recipe entry, `recipe-gate.vitest.ts`.
+5. **Likely conflicts.** `runtime/lib/posture.ts` and the bot-check hard invariant list (bots), `command-metadata.json` (bots), `projection.ts` and `skill_advisor.py` generated blocks, `command-routing-baseline.json`, `USER-GUIDE.md` recipe table and clickup example, `feature-catalog.md` recipe entry, `recipe-gate.vitest.ts`.
+6. **Known coupling with deep-loop.** The recipe relies on the PRE-DISPATCH RULE in the cli-codex branch of `.skilled/commands/deep/assets/deep-review.yaml`, written for fan-out lineages: a run whose `SPECKIT_CLI_DISPATCH_STACK` holds `cli-codex` does each iteration itself. A bot child matches it only through that stack variable. If deep-loop narrows the rule to true lineages, for example by checking `SPECKIT_FANOUT_LINEAGE_ID` alone, every iteration of the recipe would hit the recursion guard's refusal. The guards today are the `executor-runtime-mismatch` check and the open manual run. The lasting fix is for the deep-loop owner to name a non-lineage executor child in the rule's contract.
 
 <!-- /ANCHOR:limitations -->

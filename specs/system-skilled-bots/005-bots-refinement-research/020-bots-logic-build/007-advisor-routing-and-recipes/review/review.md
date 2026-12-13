@@ -43,4 +43,71 @@ Reviewed `git diff 4507185e285..HEAD` (commits `9a32cced47f`, `dd5b5665a56`) in 
 - **Bots state.** No `bots` command was run. `recipe-instantiate.cjs --check` (and the recipe-gate test) run `bot-check.cjs` on temp checkouts. That checker only lists the gate identity's queue folders under the default state root; it does not write. I ran it without a throwaway `SKILLED_BOTS_STATE_ROOT`. My scorer probe temp folders are deleted.
 - **Not run.** The whole bots suite and the whole advisor suite. Per the task, those run on the integration branch.
 
-COUNTS p0=0 p1=2
+Initial review counts: p0=0, p1=2.
+
+## Re-check after d3de9437a4e, c96cec8aa00 and the merge 5aeaf4de7aa
+
+Every probe and test below ran with a fresh `SKILLED_BOTS_STATE_ROOT` and `HOME` under the session scratchpad, deleted afterwards. I ran no `bots` command, no codex and no paid model call.
+
+### Finding status
+
+| ID | Status | Evidence |
+|----|--------|----------|
+| F1 | Fixed | `recipe.json` declares `spec_folder` as required. `bot.txt` binds `spec_folder: {{spec_folder}}` and the body passes `--spec-folder={{spec_folder}}`. The new test `refuses a scheduled deep review with no spec folder` checks the `parameter-missing` refusal and that no BOT.md is written. The gate makes the sample `specs/nightly-review/spec.md` only inside its temp checkout (`recipe-instantiate.cjs:296-302`), with `..` and absolute paths refused. |
+| F2 | Fixed for the shipped `runtime: {kind: cli-codex}`, with a residual (N1, N2) | The dispatch ban is gone. The body routes iterations through the cli-codex branch's PRE-DISPATCH RULE (`deep-review.yaml:1889`). The adversarial trace is below. |
+| F3 | Partly fixed (P2 open) | `on every commit` became `bot on every commit` and `nightly bot` became `schedule a nightly bot`. On the HEAD dist, `run my nightly bot` and `make a github actions workflow that runs on every commit` no longer offer a bots command. `make a workflow for the onboarding docs` still puts `command-bots-create` second at 0.56 behind sk-doc, through `make a workflow`, which this change activated. |
+| F4 | Fixed | `golden-bots-standing-approval` now expects only `command-bots-run`. |
+| F5 | Fixed | ADR-001 adds the hub-vocabulary row with the 0.6915 / 0.7296 measurement, and the five-checks text says what was measured and what was weighed. |
+| F6 | Fixed | The T012 evidence now says Warnings 1 (`LEVEL_MATCH`), which matches `validate.sh --strict`: Errors 0, Warnings 1, RESULT: PASSED. |
+| F7 | Fixed | `capturedAtSha` is `d3de9437a4e`. A fresh capture at the merge HEAD equals the committed file except that sha. Against `4507185e285` the only diffs are still the gains: plain tune top3 19 to 20, and agreement total 10 to 11 with correct still 4. |
+| F8 | Fixed | The drift guard asserts `metadataBridgedHubs(['no-such-hub'], ...)` throws. |
+
+### AC-007 wins kept and the contradiction test
+
+- **AC-007 wins kept.** HEAD dist, force-local: `make my bot post to slack when the commit lands` gives `command-bots-create` 0.70 first, then sk-git 0.596. `grant the bot standing approval to send` gives `command-bots-run` 0.588 first. The nightly prompt still has `command-bots-schedule` second at 0.56, inside its top3 pin. Golden, drift guard and slice give 3 files, 62 passed, exit 0.
+- **The contradiction test fails on the old text.** I lifted `SPEC_FOLDER_WORKFLOW`, `DISPATCH_BAN` and `workflowContradictions` verbatim from `recipe-gate.vitest.ts` and ran them on the `dd5b5665a56` `bot.txt`: `["spec-folder-unbound","dispatch-banned"]`. On the HEAD `bot.txt` they return `[]`. So the test `never pairs a workflow with an order the workflow cannot follow` would have failed on the old recipe.
+
+### Adversarial trace of the F2 fix
+
+**(1) Can a non-codex bot spawn codex or select a GPT model through another provider?**
+
+- **`native` bots never run.** A `native` runtime is refused at run time as `executor-kind-native` (`posture.ts:95-96`). The template says the same.
+- **Every other bot kind gets a dispatch stack.** Each `cli-*` bot child starts through `runAuditedExecutorCommandAsync`, whose env is `buildExecutorDispatchEnv(kind, ...)`. That env sets `SPECKIT_CLI_DISPATCH_STACK` to the bot's own kind (`executor-audit.ts:1188`) and keeps only that kind's key prefixes.
+- **Guard verdicts measured (no spawn).** I called `buildExecutorDispatchEnv` and `validateExecutorDispatchAllowed` through tsx, with a nested `cli-codex` dispatch:
+  - From a `cli-codex` bot child, the dispatch is refused (`recursion-guard-stack`).
+  - From a `cli-claude-code`, `cli-opencode` or `cli-pi` bot child, the dispatch is ALLOWED, and no `OPENAI_API_KEY` reaches that child.
+- **What would spawn codex.** On a bot whose runtime an operator changed to a non-codex kind, nothing in code stops `dispatch-iteration.cjs --executor cli-codex`. Only the YAML prose rule does: it says to work in-process when `SPECKIT_CLI_DISPATCH_STACK` is present, and that variable is present for every `cli-*` bot. If the child skips that rule and runs the script, it starts `codex exec` per iteration with `CODEX_DEFAULT_MODEL` `gpt-6-luna` (`fanout-run.cjs:4197`). It runs on the operator's own codex login, since the child env carries no OpenAI key.
+- **Provider.** That path goes through the codex CLI, the GPT provider's own client. Nothing in the bots or deep-loop code routes a GPT model through DevPass or any other non-GPT provider. Which provider the operator's codex config selects is UNKNOWN: I did not read the real `~/.codex`.
+- **On the shipped recipe.** With its `cli-codex` runtime, the script is refused before any spawn or receipt, so no codex or GPT call can start from the iteration step.
+
+**(2) Supported contract, or an accident of the recursion guard?**
+
+- **What the contract says.** The in-process route is written into the cli-codex branch's PRE-DISPATCH RULE, and its trigger list names `SPECKIT_CLI_DISPATCH_STACK` explicitly. `loop-protocol.md:301` states the same rule, "the lineage is the executor, so it works in-process". So the bot child meets a documented trigger rather than slipping through a guard gap.
+- **Where it falls short.** Both texts are framed for fan-out lineages. A bot child is not one: it has no `SPECKIT_FANOUT_LINEAGE_ID` and no fanout write containment.
+- **Only the codex branch has the rule.** The claude-code and opencode branches have no PRE-DISPATCH rule. For them the own-kind dispatch is refused by the stack layer with exit 3, a route error. So the route is supported for codex only, by the env clause, and no run has shown it end to end. The spec's open question still covers that run.
+- **Honest alternatives.** `--executor=cli-codex` already is the bot's own kind, which is the honest value for this recipe. `--executor=native` dispatches a `deep-review` agent with `model: opus` (`deep-review.yaml:1817-1820`), which a codex child cannot do. `review.md` and its YAML document no other inline option. So the current value is the most honest one available. What remains is that nothing ties it to the runtime (N1).
+
+**(3) Does the recipe text tell the truth about who runs the iterations?**
+
+- **For the shipped runtime: yes.** "You are already the cli-codex executor" holds. "The workflow's cli-codex branch has you run each iteration in this process" matches the PRE-DISPATCH RULE, whose trigger holds. "Its recursion guard refuses a codex started from inside a codex run" holds: I measured `recursion-guard-stack`. The recipes README says the same.
+- **If an operator changes `runtime.kind`: no.** All three sentences become false, and the stated reason, that the guard refuses, no longer applies. That pushes the child toward the script and an unchosen codex spawn.
+
+### New findings
+
+| ID | Severity | File:line | What is wrong | Why it matters | Suggested fix |
+|----|----------|-----------|---------------|----------------|---------------|
+| N1 | P2 | `.skilled/skills/system-skilled-bots/assets/recipes/scheduled-deep-review/bot.txt:5`, `:12` | `--executor=cli-codex` and "You are already the cli-codex executor" are fixed text. Nothing checks them against `runtime.kind`. | After a runtime edit, the measured guard lets a nested codex start, and only prose stops it (see (1)). The shipped recipe is safe. | Add a recipe-gate assertion that the body's `--executor=` value equals `runtime.kind`. Add one line to the recipes README: the recipe supports `cli-codex` only, and changing the runtime breaks it. |
+| N2 | P2 | `.skilled/commands/deep/assets/deep-review.yaml:1889` (owned by deep-loop) | The bot route depends on a rule written for fan-out lineages and present only in the cli-codex branch. | If deep-loop narrows that rule to true lineages (for example, by checking `SPECKIT_FANOUT_LINEAGE_ID` only), the recipe silently starts running into the stack refusal. | Ask the deep-loop owner to name a non-lineage executor child in the rule's contract, or keep N1's test plus the open question's manual run as the guard. |
+
+### Checks run on the re-check
+
+- Bots tests: `vitest run --no-coverage` on recipe-gate, first-run-setup and capability-report gives 3 files, 128 passed, exit 0.
+- `recipe-instantiate.cjs --check` prints PASS for all 7 recipes, exit 0.
+- Bots typecheck: exit 0.
+- Advisor tests: golden, drift guard and command-routing-slice give 62 passed, exit 0. The dist build contains `schedule a nightly bot`.
+- Advisor typecheck: exit 0.
+- `derive-command-bridges.cjs --check` reports fresh, with nothing changed.
+- `validate.sh --strict` prints RESULT: PASSED, Errors 0, Warnings 1.
+- The throwaway state root stayed empty after every run. Only `.npm` appeared under the throwaway HOME.
+
+COUNTS p0=0 p1=0

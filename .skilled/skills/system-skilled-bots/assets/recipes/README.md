@@ -6,7 +6,7 @@ trigger_phrases:
   - "bot recipes"
   - "bots create --recipe"
   - "scheduled deep review recipe"
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # system-skilled-bots / assets / recipes
@@ -37,7 +37,7 @@ Each cron expression is that recipe's default. A create run that supplies its ow
 
 `clickup-code-review`, `review-then-fix` and `scheduled-deep-review` declare `isolation: worktree`, and the others declare `isolation: shared`. The first acts on ClickUp text it does not control, the second edits code and the third writes a whole review packet, so each runs in a numbered worktree of its own instead of your checkout. What such a run writes stays in that tree, and the run record names the tree's path and branch when the run keeps it.
 
-`scheduled-deep-review` requires `spec_folder`, a folder under `specs/` that already holds `spec.md`, because `/deep:review` keeps its state under `<spec_folder>/review/`. The copy refuses `parameter-missing` without one, the bot binds it as its `spec_folder` and the body passes it as `--spec-folder`. The body also passes `--executor=cli-codex`: the bot is already the codex executor, so the workflow runs each iteration in that same process rather than starting a codex inside a codex run, which its recursion guard refuses. The gate makes the sample's spec folder in its temp checkout.
+`scheduled-deep-review` requires `spec_folder`, a folder under `specs/` that already holds `spec.md`, because `/deep:review` keeps its state under `<spec_folder>/review/`. The copy refuses `parameter-missing` without one, the bot binds it as its `spec_folder` and the body passes it as `--spec-folder`. The body also passes `--executor=cli-codex`: the bot is already the codex executor, so the workflow runs each iteration in that same process rather than starting a codex inside a codex run, which its recursion guard refuses. The recipe supports `cli-codex` only: the checker refuses a bot whose body passes `--executor=<kind>` to a deep-loop command while its `runtime.kind` is another kind, as `executor-runtime-mismatch`. The gate makes the sample's spec folder in its temp checkout.
 
 A `scheduled-deep-review` run is one executor call, and deep-loop caps one executor call at 3,600 s. The loop, its synthesis and its report all have to finish inside that hour, so keep `max_iterations` small. Whether a full loop fits in one bot run has not been measured yet: one manual run of the bot settles it.
 

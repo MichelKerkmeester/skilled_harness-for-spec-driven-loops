@@ -58,8 +58,8 @@
       ".skilled/skills/system-skilled-bots/command-metadata.json",
       ".skilled/skills/system-skilled-bots/assets/recipes/clickup-code-review/bot.txt",
       ".skilled/skills/system-skilled-bots/runtime/tests/recipe-gate.vitest.ts",
-      ".skilled/skills/system-skilled-bots/scripts/recipe-instantiate.cjs",
-      ".skilled/skills/system-skilled-bots/USER-GUIDE.md"
+      ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts",
+      "scripts/README.md"
     ],
     "entities": [
       {
@@ -171,15 +171,9 @@
         "source": "derived"
       },
       {
-        "name": "recipe-instantiate.cjs",
-        "kind": "file",
-        "path": ".skilled/skills/system-skilled-bots/scripts/recipe-instantiate.cjs",
-        "source": "derived"
-      },
-      {
-        "name": "USER-GUIDE.md",
-        "kind": "doc",
-        "path": ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+        "name": "posture.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts",
         "source": "derived"
       },
       {
@@ -205,11 +199,17 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "On `5bd376a5991`, \"schedule a nightly bot to run the deep review\" ranks `/deep:review` at 0.95 and `sk-code` at 0.8463 above `/bots:schedule` at 0.82; \"make my bot post to slack when the commit lands\" returns only `sk-git`; \"grant the bot standing approval to send\" returns bots with no command",
     "created_at": "2026-12-12T19:15:53Z",
-    "last_save_at": "2026-12-13T05:01:16.919Z",
+    "last_save_at": "2026-12-13T05:21:57.408Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -221,14 +221,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:4cc21046cb9c577cb3f223c5f11a08b8d455bbf8f45a95121a3716086c064f56",
+    "source_fingerprint": "sha256:d4975126e344890119254cc59eca7de2fbc8082be541a0caa0da0fde79816c8e",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "ea3e1fdce56b38093766d4a296111aaf0e5adebb1a8c4edbf4c2be6a5e59524f",
       "plan.md": "51117dea98916ae586be3f299b9bb28641d0efe085b4305856bf15a4eeea81d9",
       "tasks.md": "fc5f34241b2abf2a48dece89c65ac4de33d45f73fa31fb6d85c516b8f131a5b1",
       "decision-record.md": "08379f85236a0f171ddffb4e977e8e9bf2dac19194126300c3ad379798f88277",
-      "implementation-summary.md": "c9dd23001e2cc0f5d773a8afb422b09730783d568a0eb0289fe6c415a0bd3d8a"
+      "implementation-summary.md": "6fabcd8d7ea6466c536b8d062f423f68591c09561ff8211d8d9b829937ecfe80"
     },
     "last_active_at": null
   }

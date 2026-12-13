@@ -19,6 +19,7 @@ import { cleanupTemp, isolatedEnv, tempDir } from './support.js';
 
 const SCRIPTS = resolve(import.meta.dirname, '..', '..', 'scripts');
 const HELPER = join(SCRIPTS, 'recipe-instantiate.cjs');
+const CHECKER = join(SCRIPTS, 'bot-check.cjs');
 const RECIPES = resolve(import.meta.dirname, '..', '..', 'assets', 'recipes');
 // A recipe's definition ships as plain text, not markdown: the skill doc checks
 // read every markdown file under assets/ as a skill doc, and a definition's
@@ -102,6 +103,37 @@ describe('WF-13 every shipped recipe passes the checker', () => {
     expect(bot).toContain('expression: "0 3 * * *"');
     expect(bot).not.toContain('{{');
     expect(result.lines).toContain('COMMAND: bots schedule install nightly-review');
+  });
+
+  // The body hands the workflow cli-codex as its executor, so a bot moved to another
+  // runtime would have that workflow start codex from inside a different CLI.
+  it('refuses a scheduled deep review whose runtime no longer matches its executor flag', () => {
+    const checkout = tempDir();
+    const filled = run(
+      'scheduled-deep-review', checkout,
+      '--param', 'bot_id=nightly-review',
+      '--param', 'spec_folder=specs/nightly-review',
+    );
+    expect(filled.status).toBe(0);
+    mkdirSync(join(checkout, 'specs', 'nightly-review'), { recursive: true });
+    writeFileSync(join(checkout, 'specs', 'nightly-review', 'spec.md'), '# Nightly review\n');
+    writeFileSync(join(checkout, 'bots', 'config.json'), '{"identity": "local/recipes"}');
+    const definition = join(checkout, 'bots', 'nightly-review', 'BOT.md');
+    const codex = readFileSync(definition, 'utf8');
+    expect(codex).toContain('runtime: {kind: cli-codex}');
+
+    const check = (): { status: number | null; stdout: string } => {
+      const result = spawnSync(process.execPath, [CHECKER, checkout], { encoding: 'utf8', env: isolatedEnv() });
+      return { status: result.status, stdout: result.stdout };
+    };
+    const passing = check();
+    expect(passing.stdout).not.toContain('executor-runtime-mismatch');
+    expect(passing.status).toBe(0);
+
+    writeFileSync(definition, codex.replace('runtime: {kind: cli-codex}', 'runtime: {kind: cli-claude-code}'));
+    const refused = check();
+    expect(refused.status).toBe(1);
+    expect(refused.stdout).toMatch(/^FAIL: executor-runtime-mismatch: .*--executor=cli-codex.*cli-claude-code/m);
   });
 
   it('refuses a scheduled deep review with no spec folder', () => {
