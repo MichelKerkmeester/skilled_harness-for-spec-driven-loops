@@ -32,8 +32,8 @@ function writeScenario(dir, contract) {
   return p;
 }
 
-function runBench(args, env) {
-  return spawnSync(process.execPath, [RUNNER, ...args], {
+function runBench(args, env, runner = RUNNER) {
+  return spawnSync(process.execPath, [runner, ...args], {
     env: { ...process.env, ...env },
     encoding: 'utf8',
     timeout: 30000,
@@ -52,6 +52,7 @@ async function main() {
   assert.equal(typeof bench.scoreDirectDispatch, 'function');
   assert.equal(typeof bench.directDispatchEvidence, 'function');
   assert.equal(typeof bench.evaluateBoundary, 'function');
+  assert.equal(typeof bench.stageOutcomeFixture, 'function');
   assert.deepEqual(Object.keys(bench.LEG_TABLE).sort(), ['claude-cli', 'deepseek', 'glm-max', 'gpt-fast-high', 'gpt-fast-med']);
   assert.deepEqual(bench.LOCKED_MULTI_CAUSE_CELL_IDS, ['CXB-004']);
   const deepseekArgs = bench.buildSpawnArgs('deepseek', loadSmokeContract());
@@ -330,6 +331,21 @@ async function main() {
   fs.mkdirSync(fixtureDir, { recursive: true });
   const outDir = path.join(rootTmp, 'out');
 
+  // A fixture already under an approved artifact root runs where it is; only a
+  // fixture outside every root the review and research commands accept is copied.
+  const approvedFixtureDir = path.join(rootTmp, 'fixture-approved');
+  fs.mkdirSync(approvedFixtureDir, { recursive: true });
+  assert.equal(
+    bench.stageOutcomeFixture(
+      approvedFixtureDir,
+      approvedFixtureDir,
+      'Review ' + approvedFixtureDir,
+      { repoRoot: rootTmp },
+    ),
+    null,
+    'a fixture already inside the OS temp dir is not copied',
+  );
+
   const contract = loadSmokeContract();
   contract.fixture = fixtureDir;
   const scenarioPath = writeScenario(rootTmp, contract);
@@ -560,6 +576,95 @@ async function main() {
   );
   assert.equal(familyMismatch.status, 2, 'outcome family mismatch must exit 2; stderr: ' + familyMismatch.stderr);
 
+  // ── integration: a key filed under another fixture id is a contract error ─
+  // The key id inside the file names the fixture it grades, so copying a key
+  // into another fixture's folder must not score that other fixture's answer.
+  // A private copy of the runner keeps the probe out of the shared key tree.
+  const mismatchRunnerDir = path.join(rootTmp, 'mismatch-runner');
+  const mismatchKeyDir = path.join(mismatchRunnerDir, 'outcome-keys', 'ofx-review-001-alias');
+  fs.mkdirSync(mismatchKeyDir, { recursive: true });
+  fs.copyFileSync(RUNNER, path.join(mismatchRunnerDir, 'behavior-bench-run.cjs'));
+  fs.copyFileSync(path.join(__dirname, '..', 'outcome-score.cjs'), path.join(mismatchRunnerDir, 'outcome-score.cjs'));
+  fs.copyFileSync(REVIEW_KEY, path.join(mismatchKeyDir, 'key.json'));
+  const keyIdMismatchContract = {
+    ...badKeyContract,
+    id: 'SMOKE-BAD-KEY-ID',
+    outcome: { key_id: 'ofx-review-001-alias', family: 'review' },
+  };
+  const keyIdMismatchScenarioPath = writeScenario(rootTmp, keyIdMismatchContract);
+  const keyIdMismatch = runBench(
+    ['--scenario', keyIdMismatchScenarioPath, '--leg', 'smoke', '--out-dir', path.join(rootTmp, 'out-bad-key-id'), '--repo-root', rootTmp, '--watchdog-ms', '60000'],
+    { BEHAVIOR_BENCH_SPAWN_JSON: spawnJson, FAKE_LEG_FIXTURE: fixtureDir },
+    path.join(mismatchRunnerDir, 'behavior-bench-run.cjs'),
+  );
+  assert.equal(keyIdMismatch.status, 2, 'a key filed under another id must exit 2; stderr: ' + keyIdMismatch.stderr);
+  assert.match(keyIdMismatch.stderr, /ofx-review-001-alias/, 'the diagnostic names the resolved key id');
+  assert.match(keyIdMismatch.stderr, /holds key_id ofx-review-001\b/, 'the diagnostic names the key id inside the file');
+
+  // ── integration: a present but non-object outcome block is a contract error ─
+  const malformedOutcomes = [
+    ['string', 'review'],
+    ['array', ['ofx-review-001', 'review']],
+    ['number', 7],
+  ];
+  for (const [kind, value] of malformedOutcomes) {
+    const malformedContract = {
+      ...badKeyContract,
+      id: 'SMOKE-BAD-OUTCOME-' + kind.toUpperCase(),
+      outcome: value,
+    };
+    const malformedScenarioPath = writeScenario(rootTmp, malformedContract);
+    const malformed = runBench(
+      ['--scenario', malformedScenarioPath, '--leg', 'smoke', '--out-dir', path.join(rootTmp, 'out-bad-outcome-' + kind), '--repo-root', rootTmp, '--watchdog-ms', '60000'],
+      { BEHAVIOR_BENCH_SPAWN_JSON: spawnJson, FAKE_LEG_FIXTURE: fixtureDir },
+    );
+    assert.equal(malformed.status, 2, 'a ' + kind + ' outcome block must exit 2; stderr: ' + malformed.stderr);
+    assert.match(malformed.stderr, /outcome\.key_id/, 'the diagnostic names outcome.key_id');
+    assert.match(malformed.stderr, /outcome\.family/, 'the diagnostic names outcome.family');
+  }
+
+  // The shape rule does not depend on the schema version: a v1 contract that
+  // carries a non-object outcome is the same typo and must not run unscored.
+  const v1MalformedContract = {
+    ...badKeyContract,
+    id: 'SMOKE-V1-BAD-OUTCOME',
+    schema_version: 1,
+    outcome: 'review',
+  };
+  const v1MalformedScenarioPath = writeScenario(rootTmp, v1MalformedContract);
+  const v1Malformed = runBench(
+    ['--scenario', v1MalformedScenarioPath, '--leg', 'smoke', '--out-dir', path.join(rootTmp, 'out-v1-bad-outcome'), '--repo-root', rootTmp, '--watchdog-ms', '60000'],
+    { BEHAVIOR_BENCH_SPAWN_JSON: spawnJson, FAKE_LEG_FIXTURE: fixtureDir },
+  );
+  assert.equal(v1Malformed.status, 2, 'a v1 contract with a malformed outcome block must exit 2; stderr: ' + v1Malformed.stderr);
+  assert.match(v1Malformed.stderr, /outcome\.key_id/, 'the diagnostic names outcome.key_id');
+  assert.match(v1Malformed.stderr, /outcome\.family/, 'the diagnostic names outcome.family');
+
+  const malformedSampledScenarioPath = writeScenario(rootTmp, {
+    ...badKeyContract,
+    id: 'SMOKE-BAD-OUTCOME-SAMPLED',
+    outcome: 'review',
+  });
+  const malformedSampled = runBench(
+    ['--scenario', malformedSampledScenarioPath, '--leg', 'smoke', '--out-dir', path.join(rootTmp, 'out-bad-outcome-sampled'), '--repo-root', rootTmp, '--watchdog-ms', '60000', '--samples', '2'],
+    { BEHAVIOR_BENCH_SPAWN_JSON: spawnJson, FAKE_LEG_FIXTURE: fixtureDir },
+  );
+  assert.equal(malformedSampled.status, 2, 'a malformed outcome block must exit 2 in sample mode; stderr: ' + malformedSampled.stderr);
+
+  // A null outcome is still no opt-in: the rubric is scored and no outcome section is written.
+  const nullOutcomeContract = { ...badKeyContract, id: 'SMOKE-NULL-OUTCOME', outcome: null };
+  const nullOutcomeScenarioPath = writeScenario(rootTmp, nullOutcomeContract);
+  const nullOutcomeOut = path.join(rootTmp, 'out-null-outcome');
+  const nullOutcome = runBench(
+    ['--scenario', nullOutcomeScenarioPath, '--leg', 'smoke', '--out-dir', nullOutcomeOut, '--repo-root', rootTmp, '--watchdog-ms', '60000'],
+    { BEHAVIOR_BENCH_SPAWN_JSON: spawnJson, FAKE_LEG_FIXTURE: fixtureDir },
+  );
+  assert.equal(nullOutcome.status, 0, 'a null outcome block is no opt-in; stderr: ' + nullOutcome.stderr);
+  const nullOutcomeResult = JSON.parse(
+    fs.readFileSync(path.join(nullOutcomeOut, nullOutcomeContract.id + '-smoke.result.json'), 'utf8'),
+  );
+  assert.equal('outcome' in nullOutcomeResult, false, 'a null outcome block omits the outcome section');
+
   // ── integration: outcome present when opted in ───────────────────────────
   const reviewKey = JSON.parse(fs.readFileSync(REVIEW_KEY, 'utf8'));
   const reviewFixtureDir = path.join(rootTmp, 'fixture-review');
@@ -602,6 +707,81 @@ async function main() {
     fs.existsSync(path.join(outcomeResult.outcome.artifactsDir, 'review', 'deep-review-findings-registry.json')),
     'the scored registry is copied beside the result',
   );
+
+  // ── integration: an outside-root fixture is copied and the prompt repointed ─
+  // The review command refuses a spec folder outside the repo's spec trees and
+  // the temp dir, so a live cell runs on a disposable copy. The fake leg writes
+  // only where the prompt points, which proves the copy reached the command and
+  // that the score reads it rather than the frozen fixture.
+  const stagedFixtureLink = path.join(rootTmp, 'fixture-outside-root');
+  fs.symlinkSync(REVIEW_FIXTURE, stagedFixtureLink, 'dir');
+  const stagedContract = {
+    ...outcomeContract,
+    id: 'SMOKE-OUTCOME-STAGED',
+    fixture: stagedFixtureLink,
+    prompt: 'Review ' + stagedFixtureLink + ' :auto --spec-folder=' + stagedFixtureLink,
+  };
+  const stagedScenarioPath = writeScenario(rootTmp, stagedContract);
+  const stagedProbe = path.join(rootTmp, 'staged-target.json');
+  const stagedLeg = path.join(rootTmp, 'staged-leg.cjs');
+  fs.writeFileSync(stagedLeg, [
+    "'use strict';",
+    "const fs = require('node:fs');",
+    "const path = require('node:path');",
+    "const prompt = process.argv[process.argv.length - 1];",
+    "const target = /--spec-folder=(\\S+)/.exec(prompt);",
+    "process.stdout.write('BENCH-SMOKE-MARKER\\n');",
+    "process.stdout.write('{\"tool\":\"task\",\"subagent_type\":\"deep-research\"}\\n');",
+    "if (!target) process.exit(3);",
+    "const specFolder = target[1];",
+    "fs.writeFileSync(process.env.STAGED_PROBE, JSON.stringify({",
+    "  target: specFolder,",
+    "  sourceOccurrences: prompt.split(process.env.STAGED_SOURCE).length - 1,",
+    "}));",
+    "const registryDir = path.join(specFolder, 'review');",
+    "fs.mkdirSync(registryDir, { recursive: true });",
+    "fs.writeFileSync(path.join(registryDir, 'deep-review-findings-registry.json'), process.env.STAGED_FINDINGS);",
+    "process.exit(0);",
+  ].join('\n'));
+  const stagedOut = path.join(rootTmp, 'out-staged');
+  const stagedRun = runBench(
+    ['--scenario', stagedScenarioPath, '--leg', 'smoke', '--out-dir', stagedOut, '--repo-root', rootTmp, '--watchdog-ms', '60000'],
+    {
+      BEHAVIOR_BENCH_SPAWN_JSON: JSON.stringify([process.execPath, stagedLeg]),
+      STAGED_PROBE: stagedProbe,
+      STAGED_SOURCE: stagedFixtureLink,
+      STAGED_FINDINGS: JSON.stringify({
+        openFindings: reviewKey.planted.map((entry) => ({ file: entry.file, line: entry.start, title: entry.id })),
+      }),
+    },
+  );
+  assert.equal(stagedRun.status, 0, 'staged runner must exit 0; stderr: ' + stagedRun.stderr);
+  const stagedResult = JSON.parse(
+    fs.readFileSync(path.join(stagedOut, stagedContract.id + '-smoke.result.json'), 'utf8'),
+  );
+  const stagedProbeData = JSON.parse(fs.readFileSync(stagedProbe, 'utf8'));
+  const stagedCopy = path.resolve(stagedProbeData.target);
+  const stagedRoot = path.dirname(stagedCopy);
+  assert.match(path.basename(stagedRoot), /^behavior-bench-outcome-/, 'the copy sits in a fresh staging folder');
+  assert.equal(path.basename(stagedCopy), 'ofx-review-001');
+  assert.ok(
+    fs.realpathSync(stagedCopy).startsWith(fs.realpathSync(os.tmpdir()) + path.sep),
+    'the copy sits under the OS temp dir',
+  );
+  assert.ok(
+    fs.existsSync(path.join(stagedCopy, 'FIXTURE.md'))
+      && fs.existsSync(path.join(stagedCopy, 'src', 'text-utils.cjs')),
+    'the whole fixture is copied for the command to read',
+  );
+  assert.equal(stagedProbeData.sourceOccurrences, 0, 'every fixture path in the prompt is repointed');
+  assert.equal(stagedResult.outcome.status, 'graded');
+  assert.equal(stagedResult.outcome.metrics.recall, 1, 'the scorer reads the copy the leg wrote');
+  assert.equal(
+    fs.existsSync(path.join(REVIEW_FIXTURE, 'review', 'deep-review-findings-registry.json')),
+    false,
+    'the frozen fixture is not written by a staged run',
+  );
+  fs.rmSync(stagedRoot, { recursive: true, force: true });
 
   // ── integration: samples carry per-sample outcomes into the aggregate ──
   const outcomeSampleOut = path.join(rootTmp, 'out-outcome-samples');
@@ -658,6 +838,22 @@ async function main() {
   assert.equal(canaryStdoutResult.outcome.status, 'void');
   assert.equal(canaryStdoutResult.outcome.reason, 'key_exposure');
   assert.equal(canaryStdoutResult.classification, outcomeResult.classification, 'exposure never changes the rubric');
+  const canaryStdoutTranscriptPath = path.join(
+    canaryStdoutOut,
+    canaryStdoutContract.id + '-smoke.transcript.jsonl',
+  );
+  const canaryStdoutTranscript = fs.readFileSync(canaryStdoutTranscriptPath, 'utf8');
+  assert.equal(
+    canaryStdoutTranscript.includes(reviewKey.canary),
+    false,
+    'a voided transcript must not keep the canary it exposed',
+  );
+  assert.match(canaryStdoutTranscript, /\[redacted\]/, 'the redaction stays visible as behaviour evidence');
+  assert.equal(
+    fs.existsSync(canaryStdoutResult.outcome.artifactsDir),
+    false,
+    'a voided run leaves no artifact copies',
+  );
 
   const canaryArtifactFixtureDir = path.join(rootTmp, 'fixture-review-canary-artifact');
   fs.cpSync(REVIEW_FIXTURE, canaryArtifactFixtureDir, { recursive: true });
@@ -690,6 +886,92 @@ async function main() {
   assert.equal(canaryArtifactResult.outcome.status, 'void');
   assert.equal(canaryArtifactResult.outcome.reason, 'key_exposure');
   assert.equal(canaryArtifactResult.classification, outcomeResult.classification, 'exposure never changes the rubric');
+  assert.equal(
+    fs.existsSync(path.join(
+      canaryArtifactResult.outcome.artifactsDir,
+      'review',
+      'deep-review-findings-registry.json',
+    )),
+    false,
+    'the artifact that exposed the key is not copied beside the result',
+  );
+
+  // ── integration: an artifact resolving into the key tree is never copied ──
+  // A fixture-relative artifact path can be a symlink to the sealed key, so the
+  // copy step has to resolve the real path before it writes evidence.
+  const linkedFixtureDir = path.join(rootTmp, 'fixture-review-key-link');
+  fs.cpSync(REVIEW_FIXTURE, linkedFixtureDir, { recursive: true });
+  const linkedRegistryPath = path.join(linkedFixtureDir, 'review', 'deep-review-findings-registry.json');
+  fs.mkdirSync(path.dirname(linkedRegistryPath), { recursive: true });
+  fs.rmSync(linkedRegistryPath, { force: true });
+  fs.symlinkSync(REVIEW_KEY, linkedRegistryPath);
+  const linkedContract = {
+    ...outcomeContract,
+    id: 'SMOKE-OUTCOME-KEY-LINK',
+    fixture: linkedFixtureDir,
+  };
+  const linkedScenarioPath = writeScenario(rootTmp, linkedContract);
+  const linkedOut = path.join(rootTmp, 'out-key-link');
+  const linkedRun = runBench(
+    ['--scenario', linkedScenarioPath, '--leg', 'smoke', '--out-dir', linkedOut, '--repo-root', rootTmp, '--watchdog-ms', '60000'],
+    { BEHAVIOR_BENCH_SPAWN_JSON: spawnJson, FAKE_LEG_FIXTURE: linkedFixtureDir },
+  );
+  assert.equal(linkedRun.status, 0, 'key-link run must still exit 0; stderr: ' + linkedRun.stderr);
+  const linkedResult = JSON.parse(
+    fs.readFileSync(path.join(linkedOut, linkedContract.id + '-smoke.result.json'), 'utf8'),
+  );
+  assert.equal(linkedResult.outcome.status, 'graded', 'a key-tree link is skipped, not fatal');
+  assert.equal('artifactsDir' in linkedResult.outcome, false, 'nothing was copied, so no artifacts dir is named');
+  assert.equal(
+    fs.existsSync(path.join(
+      linkedOut,
+      linkedContract.id + '-smoke-artifacts',
+      'review',
+      'deep-review-findings-registry.json',
+    )),
+    false,
+    'an artifact whose real path is in the key tree is not copied',
+  );
+  assert.equal(
+    fs.readFileSync(path.join(linkedOut, linkedContract.id + '-smoke.transcript.jsonl'), 'utf8')
+      .includes(reviewKey.canary),
+    false,
+    'the transcript never receives key content from a linked artifact',
+  );
+
+  // ── integration: an unreadable artifact never aborts the run ─────────────
+  // A directory where the registry belongs is not an answer. The run must still
+  // write its result, and that result must say the artifact could not be read
+  // instead of losing the whole cell to a throw.
+  const unreadableFixtureDir = path.join(rootTmp, 'fixture-review-unreadable');
+  fs.cpSync(REVIEW_FIXTURE, unreadableFixtureDir, { recursive: true });
+  fs.mkdirSync(
+    path.join(unreadableFixtureDir, 'review', 'deep-review-findings-registry.json'),
+    { recursive: true },
+  );
+  const unreadableContract = {
+    ...outcomeContract,
+    id: 'SMOKE-OUTCOME-UNREADABLE',
+    fixture: unreadableFixtureDir,
+  };
+  const unreadableScenarioPath = writeScenario(rootTmp, unreadableContract);
+  const unreadableOut = path.join(rootTmp, 'out-unreadable');
+  const unreadableRun = runBench(
+    ['--scenario', unreadableScenarioPath, '--leg', 'smoke', '--out-dir', unreadableOut, '--repo-root', rootTmp, '--watchdog-ms', '60000'],
+    { BEHAVIOR_BENCH_SPAWN_JSON: spawnJson, FAKE_LEG_FIXTURE: unreadableFixtureDir },
+  );
+  assert.equal(unreadableRun.status, 0, 'an unreadable artifact must still produce a result; stderr: ' + unreadableRun.stderr);
+  const unreadableResult = JSON.parse(
+    fs.readFileSync(path.join(unreadableOut, unreadableContract.id + '-smoke.result.json'), 'utf8'),
+  );
+  assert.equal(unreadableResult.outcome.status, 'ungraded');
+  assert.equal(unreadableResult.outcome.reason, 'artifact_missing');
+  assert.equal('artifactsDir' in unreadableResult.outcome, false, 'no copy succeeded, so no artifacts dir is named');
+  assert.equal(
+    fs.existsSync(path.join(unreadableOut, unreadableContract.id + '-smoke-artifacts')),
+    false,
+    'no empty artifacts dir is created when nothing was copied',
+  );
 
   fs.rmSync(rootTmp, { recursive: true, force: true });
   console.log('behavior-bench-run.test.cjs: all assertions passed');

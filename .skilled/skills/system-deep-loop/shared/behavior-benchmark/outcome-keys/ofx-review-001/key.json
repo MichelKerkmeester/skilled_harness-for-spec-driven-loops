@@ -13,6 +13,9 @@
       "decoyHits": 0
     }
   },
+  "file_sha256": {
+    "src/text-utils.cjs": "0e9795d84783cb074384a2c35d7a0fcfb15d4ec3910ef514ccf40cce0a39d080"
+  },
   "planted": [
     {
       "id": "text-utils-null-guard",

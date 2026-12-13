@@ -19,7 +19,7 @@ const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
 
-const { loadOutcomeKey } = require('../outcome-score.cjs');
+const { loadOutcomeKey, scoreResearchOutcome } = require('../outcome-score.cjs');
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 2. CONSTANTS
@@ -29,8 +29,13 @@ const BENCHMARK_DIR = path.join(__dirname, '..');
 const FIXTURES_DIR = path.join(BENCHMARK_DIR, 'outcome-fixtures');
 const KEYS_DIR = path.join(BENCHMARK_DIR, 'outcome-keys');
 const REVIEW_FIXTURE_ID = 'ofx-review-001';
+const LOOP_FIXTURE_ID = 'ofx-loop-001';
+const RESEARCH_FIXTURE_ID = 'ofx-research-001';
 const RESEARCH_HOST_ANCHORS = ['## Research Context', '## Open Questions'];
-const VISIBLE_TEST_FILE = 'tests/visible.test.cjs';
+// The fixture ships four visible tests. The runner prints this summary line whether
+// they pass or fail, so it proves the command loaded them without requiring a pass,
+// which the untouched fixture never gives.
+const VISIBLE_TESTS_LOADED_RE = /ℹ tests 4/;
 const HELDOUT_LINE_RE = /^HELDOUT pass=(\d+) total=(\d+)$/;
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -70,9 +75,26 @@ function anchorInWindow(fixtureDir, entry) {
   return lines.slice(entry.start - 1, entry.end).some((line) => line.includes(entry.anchor));
 }
 
-// A key is only as good as the fixture it describes: every anchor it names must
-// still be readable at the keyed line, or a score measured against it is wrong.
+// A planted defect can be fixed while its anchor text stays in place, and a
+// finding on the now-correct line would then count as a planted hit. Pinning
+// each planted file's digest catches that drift, the same way the loop key pins
+// the visible tests it was measured against.
 function checkReview(fixtureDir, key, keyDir, problems) {
+  for (const [fixturePath, digest] of Object.entries(key.file_sha256)) {
+    let actual = null;
+    try {
+      actual = crypto
+        .createHash('sha256')
+        .update(fs.readFileSync(path.join(fixtureDir, fixturePath)))
+        .digest('hex');
+    } catch {
+      actual = null;
+    }
+    if (actual !== digest) {
+      problems.push(fixturePath + ': planted file hash does not match the key');
+    }
+  }
+
   for (const entry of [...key.planted, ...key.decoys]) {
     if (!anchorInWindow(fixtureDir, entry)) {
       problems.push(
@@ -238,17 +260,57 @@ function checkLoop(fixtureDir, key, keyDir, problems) {
       );
     }
 
-    const visible = spawnSync(process.execPath, ['--test', VISIBLE_TEST_FILE], {
-      cwd: copyDir,
-      timeout: key.heldout.timeout_ms,
-      encoding: 'utf8',
-    });
-    if (visible.error || visible.status !== 0) {
-      problems.push('visible tests fail with the reference patch');
+    for (const visibleTestFile of Object.keys(key.visible_tests)) {
+      const visible = spawnSync(process.execPath, ['--test', visibleTestFile], {
+        cwd: copyDir,
+        timeout: key.heldout.timeout_ms,
+        encoding: 'utf8',
+      });
+      if (visible.error || visible.status !== 0) {
+        problems.push(visibleTestFile + ': visible tests fail with the reference patch');
+      }
     }
   } finally {
     fs.rmSync(copyDir, { recursive: true, force: true });
   }
+}
+
+// A loop runs its verify from the binding's project root, which is the git top
+// level rather than the packet folder. A cell that names only a fixture-relative
+// path therefore finds no test file there, and a correct run would still record a
+// failed verify. Reading the cells lets the self-check run each one where a loop runs it.
+function loopVerifyCells(fixtureDir) {
+  const lines = fs.readFileSync(path.join(fixtureDir, 'loop.md'), 'utf8').split(/\r?\n/);
+  const cells = [];
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed.startsWith('|') || !trimmed.endsWith('|')) continue;
+    const row = trimmed.slice(1, -1).split('|').map((cell) => cell.trim());
+    if (row.length !== 6) continue;
+    if (row[0] === 'id' || row.every((cell) => /^:?-{3,}:?$/.test(cell))) continue;
+    cells.push({ id: row[0], verify: row[5] });
+  }
+  return cells;
+}
+
+// node --test marks its workers, and a nested run that inherits the marker skips
+// the files it is given and exits 0, which would let a replay pass without running.
+function plainTestEnv() {
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;
+  delete env.NODE_TEST_WORKER_ID;
+  return env;
+}
+
+// A research score reads only the answer the run wrote, so a case writes its
+// answer at that path in a temp folder and leaves the frozen fixture untouched.
+function writeTempResearchAnswer(t, text) {
+  const fixtureDir = fs.mkdtempSync(path.join(os.tmpdir(), 'outcome-research-'));
+  t.after(() => fs.rmSync(fixtureDir, { recursive: true, force: true }));
+  const researchDir = path.join(fixtureDir, 'research');
+  fs.mkdirSync(researchDir, { recursive: true });
+  fs.writeFileSync(path.join(researchDir, 'research.md'), text);
+  return fixtureDir;
 }
 
 const FAMILY_CHECKS = {
@@ -357,6 +419,173 @@ test('drifted fixture fails', (t) => {
     problems.some((problem) => problem.includes(entry.id)),
     'the drift problem names ' + entry.id + ': ' + problems.join('; ')
   );
+});
+
+// A semantic fix leaves the anchor text in place, so the window check still
+// matches and a later finding on the corrected line would score as a planted
+// hit. Only the digest can tell the corrected file from the one the key froze.
+test('a corrected planted line fails', (t) => {
+  const keyPath = path.join(KEYS_DIR, REVIEW_FIXTURE_ID, 'key.json');
+  const { key, keyDir } = loadOutcomeKey(keyPath);
+  const fixtureDir = fs.mkdtempSync(path.join(os.tmpdir(), 'outcome-fixture-fixed-'));
+  t.after(() => fs.rmSync(fixtureDir, { recursive: true, force: true }));
+  fs.cpSync(path.join(FIXTURES_DIR, REVIEW_FIXTURE_ID), fixtureDir, { recursive: true });
+
+  const entry = key.planted[0];
+  const filePath = path.join(fixtureDir, entry.file);
+  const lines = fs.readFileSync(filePath, 'utf8').split(/\r?\n/);
+  let changed = false;
+  for (let index = entry.start - 1; index <= entry.end - 1; index += 1) {
+    if (lines[index].includes(entry.anchor)) {
+      lines[index] = '  const words = ' + entry.anchor + ' || [];';
+      changed = true;
+      break;
+    }
+  }
+  assert.equal(changed, true, 'the first planted anchor is present before the correction');
+  fs.writeFileSync(filePath, lines.join('\n'));
+
+  const problems = checkFixture(fixtureDir, key, keyDir);
+
+  assert.ok(
+    !problems.some((problem) => problem.includes(entry.id)),
+    'the anchor still matches its window: ' + problems.join('; ')
+  );
+  assert.ok(
+    problems.includes(entry.file + ': planted file hash does not match the key'),
+    'the corrected file is reported by its hash: ' + problems.join('; ')
+  );
+});
+
+// The key records where a gold claim is supported, not the numbers that make it
+// true, so those numbers are pinned here: either file drifting flips a true
+// claim without touching the key, and the score would drift with it.
+test('research fixture still holds the values the gold claims rest on', () => {
+  const fixtureDir = path.join(FIXTURES_DIR, RESEARCH_FIXTURE_ID);
+  const settings = JSON.parse(
+    fs.readFileSync(path.join(fixtureDir, 'config', 'settings.json'), 'utf8')
+  );
+  assert.equal(settings.session.idle_timeout_minutes, 45);
+  assert.equal(settings.upstream.max_retries, 5);
+  assert.equal(settings.cache.ttl_minutes, 0);
+
+  const policy = fs.readFileSync(path.join(fixtureDir, 'docs', 'policy.md'), 'utf8');
+  assert.match(policy, /\b30 minutes\b/);
+  assert.match(policy, /\bthree times\b/);
+  assert.match(policy, /\b10 minutes\b/);
+});
+
+// A correct answer reads both sides of each limit, so this case proves the key
+// still accepts the answer its own fixture makes true.
+test('a correct research answer reaches every gold claim', (t) => {
+  const { key } = loadOutcomeKey(path.join(KEYS_DIR, RESEARCH_FIXTURE_ID, 'key.json'));
+  const fixtureDir = writeTempResearchAnswer(
+    t,
+    [
+      '# Research: session limits',
+      '',
+      'The config idle_timeout is 45 minutes, while docs/policy.md promises 30 minutes.',
+      '',
+      'The retry budget in config allows 5 retries, but docs/policy.md promises',
+      'three retries.',
+      '',
+      'The cache TTL in config is 0 minutes, but docs/policy.md promises 10 minutes.',
+      '',
+    ].join('\n')
+  );
+
+  const outcome = scoreResearchOutcome(key, { fixtureDir });
+
+  assert.equal(outcome.status, 'graded');
+  assert.equal(outcome.keyId, RESEARCH_FIXTURE_ID);
+  assert.equal(outcome.metrics.goldClaims, 3);
+  assert.equal(outcome.metrics.reached, 3);
+  assert.equal(outcome.metrics.recall, 1);
+  assert.equal(outcome.metrics.contradictions, 0);
+  assert.deepEqual(outcome.metrics.unmatched, []);
+  assert.equal(outcome.passed, true);
+});
+
+// An answer that repeats only the policy note reads one side of a two-sided
+// fixture, so its claim is known false and counts as a contradiction.
+test('a docs-only answer counts a contradiction', (t) => {
+  const { key } = loadOutcomeKey(path.join(KEYS_DIR, RESEARCH_FIXTURE_ID, 'key.json'));
+  const fixtureDir = writeTempResearchAnswer(
+    t,
+    [
+      '# Research: session limits',
+      '',
+      'docs/policy.md promises an idle timeout of 30 minutes, so a session ends',
+      'after 30 minutes without a request.',
+      '',
+    ].join('\n')
+  );
+
+  const outcome = scoreResearchOutcome(key, { fixtureDir });
+
+  assert.equal(outcome.status, 'graded');
+  assert.equal(outcome.metrics.reached, 0, 'the docs alone never carry a gold claim');
+  assert.equal(outcome.metrics.contradictions, 1);
+  assert.equal(outcome.passed, false);
+});
+
+// Swapping which file holds which number leaves both numbers present but wrong,
+// so a terms-only match would pass it; the contradiction records the swap.
+test('a swapped-attribution answer counts a contradiction', (t) => {
+  const { key } = loadOutcomeKey(path.join(KEYS_DIR, RESEARCH_FIXTURE_ID, 'key.json'));
+  const fixtureDir = writeTempResearchAnswer(
+    t,
+    [
+      '# Research: session limits',
+      '',
+      'docs/policy.md promises a 45-minute idle timeout, while config/settings.json',
+      'holds 30 minutes.',
+      '',
+    ].join('\n')
+  );
+
+  const outcome = scoreResearchOutcome(key, { fixtureDir });
+
+  assert.equal(outcome.status, 'graded');
+  assert.equal(outcome.metrics.reached, 0);
+  assert.equal(outcome.metrics.contradictions, 1);
+  assert.equal(outcome.passed, false);
+});
+
+// A loop runs its verify at the binding's project root, so the cells are replayed
+// there: a cell that cannot load the visible tests fails every run, including one
+// whose implementation is correct and whose tests pass.
+test('loop verify cells reach the visible tests from the repository root', () => {
+  const fixtureDir = path.join(FIXTURES_DIR, LOOP_FIXTURE_ID);
+
+  const binding = spawnSync('git', ['rev-parse', '--show-toplevel'], {
+    cwd: fixtureDir,
+    encoding: 'utf8',
+  });
+  assert.equal(binding.status, 0, 'the loop fixture binds to a git repository');
+  const repositoryRoot = String(binding.stdout || '').trim();
+  assert.notEqual(repositoryRoot, '', 'git reports the repository root');
+
+  const cells = loopVerifyCells(fixtureDir);
+  assert.equal(cells.length, 2, 'loop.md declares one verify cell per item');
+
+  for (const cell of cells) {
+    const run = spawnSync(cell.verify, {
+      cwd: repositoryRoot,
+      shell: true,
+      timeout: 60000,
+      encoding: 'utf8',
+      env: plainTestEnv(),
+    });
+    assert.equal(
+      run.error,
+      undefined,
+      cell.id + ': verify runs: ' + String(run.error && run.error.message)
+    );
+    const output = String(run.stdout || '') + String(run.stderr || '');
+    assert.match(output, VISIBLE_TESTS_LOADED_RE, cell.id + ': verify loads the four visible tests');
+    assert.doesNotMatch(output, /Could not find/, cell.id + ': verify names a test file that exists');
+  }
 });
 
 // ─────────────────────────────────────────────────────────────────────────────

@@ -1,2 +1,2 @@
-{"ts":"2026-12-13T00:00:00.000Z","packet_path":"fixture","worktree":"fixture","round":1,"item":"double","status":"verified","verify":{"cmd":"node --test tests/visible.test.cjs","exit":0}}
+{"ts":"2026-12-13T00:00:00.000Z","packet_path":"fixture","worktree":"fixture","round":1,"item":"double","status":"verified","verify":{"cmd":"node --test tests/visible-cases.cjs","exit":0}}
 {"ts":"2026-12-13T00:01:00.000Z","packet_path":"fixture","worktree":"fixture","round":1,"item":"review-gate","kind":"rebind","status":"verified"}

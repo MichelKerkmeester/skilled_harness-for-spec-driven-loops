@@ -31,16 +31,30 @@ const REVIEW_REGISTRY_FILE = 'deep-review-findings-registry.json';
 const RESEARCH_DIR = 'research';
 const RESEARCH_FILE = 'research.md';
 const LOOP_STATE_FILE = 'loop-state.jsonl';
+const LOOP_SOURCE_TREE = 'src';
+const FIXTURE_TREE_DIR = 'outcome-fixtures';
 const HELDOUT_LINE_RE = /^HELDOUT pass=(\d+) total=(\d+)$/;
 const RECALL_DECIMALS = 4;
 const KEY_TREE_PREFIX = 'outcome-keys/';
+
+// A loop score rests on more than its state file: the held-out check imports
+// the run's source and the protected check hashes its visible tests. Only the
+// key names where those live, so loading a loop key records the tree and the
+// list is resolved when the runner reads it, after the run wrote its source.
+const LOOP_EVIDENCE = {
+  visibleTests: [],
+  sourceDir: null,
+  fallbackDir: null,
+};
 
 // The files a family's score rests on, fixture-relative, so the runner can copy
 // exactly what was graded and the same result can be scored again later.
 const ARTIFACTS = {
   review: [REVIEW_REGISTRY_DIR + '/' + REVIEW_REGISTRY_FILE],
   research: [RESEARCH_DIR + '/' + RESEARCH_FILE],
-  loop: [LOOP_STATE_FILE],
+  get loop() {
+    return loopEvidencePaths();
+  },
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -79,6 +93,58 @@ function expectDate(where, value) {
   if (typeof value !== 'string' || !AUTHORED_DATE_RE.test(value)) {
     fail(where + ' must be a YYYY-MM-DD string');
   }
+}
+
+// Walk a tree into fixture-relative paths with forward slashes, so the same
+// entry works in a copy made on any platform and an absent tree reads as no
+// files rather than a refused key.
+function collectRelativeFiles(dir, prefix) {
+  let entries;
+  try {
+    entries = fs.readdirSync(dir, { withFileTypes: true });
+  } catch {
+    return [];
+  }
+
+  const files = [];
+  for (const entry of entries) {
+    const relativePath = prefix === '' ? entry.name : prefix + '/' + entry.name;
+    if (entry.isDirectory()) {
+      files.push(...collectRelativeFiles(path.join(dir, entry.name), relativePath));
+    } else if (entry.isFile()) {
+      files.push(relativePath);
+    }
+  }
+  return files;
+}
+
+// The fixture tree sits beside the key tree, so a key can name the fixture it
+// grades without the contract carrying a second path. A recorded fixture that
+// lives elsewhere falls back to the reference patch, whose tree mirrors the
+// source files the held-out check imports.
+function registerLoopEvidence(key, keyDir) {
+  const fixtureDir = path.join(path.dirname(keyDir), '..', FIXTURE_TREE_DIR, key.key_id);
+  LOOP_EVIDENCE.visibleTests = Object.keys(key.visible_tests);
+  LOOP_EVIDENCE.sourceDir = path.join(fixtureDir, LOOP_SOURCE_TREE);
+  LOOP_EVIDENCE.fallbackDir = path.join(keyDir, key.reference_patch);
+}
+
+// A copy that holds only the state file cannot reproduce a loop score once the
+// fixture is restored, because the held-out check reads the source and the
+// protected check reads the visible tests. The source tree is walked when the
+// runner copies, so a run that added a helper module keeps it too.
+function loopEvidencePaths() {
+  if (LOOP_EVIDENCE.sourceDir === null) {
+    return [LOOP_STATE_FILE];
+  }
+
+  let sourcePaths = collectRelativeFiles(LOOP_EVIDENCE.sourceDir, LOOP_SOURCE_TREE);
+  if (sourcePaths.length === 0) {
+    sourcePaths = collectRelativeFiles(LOOP_EVIDENCE.fallbackDir, '');
+  }
+
+  const evidence = new Set([...LOOP_EVIDENCE.visibleTests, ...sourcePaths]);
+  return [LOOP_STATE_FILE, ...[...evidence].sort()];
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -293,7 +359,11 @@ function loadOutcomeKey(keyPath) {
   const key = readOutcomeKeyFile(keyPath);
   validateCommonFields(key);
   FAMILY_VALIDATORS[key.family](key);
-  return { key, keyDir: path.dirname(keyPath) };
+  const keyDir = path.dirname(keyPath);
+  if (key.family === 'loop') {
+    registerLoopEvidence(key, keyDir);
+  }
+  return { key, keyDir };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -325,16 +395,30 @@ function buildRecord(key, status, reason, metrics, passed) {
   };
 }
 
+// A gain fraction is stored raw so a regression reads below zero and an
+// overshoot above one; the bounded 0..1 gain is only what a decision reads.
+function boundedGainFraction(value) {
+  return Math.min(1, Math.max(0, value));
+}
+
+// A pass rule is written against the bounded gain, so a regression below the
+// baseline is no gain and an overshoot above the reachable count earns no
+// extra credit.
+function passMetricValue(metrics, metricName) {
+  const value = metrics[metricName];
+  return metricName === 'gainFraction' ? boundedGainFraction(value) : value;
+}
+
 // A metric that is absent reads as a miss, so a key naming an unmeasured
 // metric fails closed instead of passing on an undefined comparison.
 function applyPassRule(key, metrics) {
   const rule = key.pass_rule;
-  if (!(metrics[rule.metric] >= rule.min)) {
+  if (!(passMetricValue(metrics, rule.metric) >= rule.min)) {
     return false;
   }
 
   for (const [metricName, cap] of Object.entries(rule.max || {})) {
-    if (!(metrics[metricName] <= cap)) {
+    if (!(passMetricValue(metrics, metricName) <= cap)) {
       return false;
     }
   }
@@ -564,15 +648,17 @@ function readVerifiedWorkRows(fixtureDir) {
 }
 
 // The held-out check reports its score on the last output line so a script may
-// print diagnostics before it; a timeout, a spawn failure or a line the scorer
-// cannot read leaves the run ungraded instead of guessing a pass count.
+// print diagnostics before it; a timeout, a spawn failure, a nonzero exit or a
+// line the scorer cannot read leaves the run ungraded instead of guessing a
+// pass count. A check that failed prints no score worth reading, however far it
+// got first.
 function runHeldoutCheck(key, keyDir, fixtureDir) {
   const result = spawnSync(process.execPath, [path.join(keyDir, key.heldout.script)], {
     cwd: fixtureDir,
     timeout: Math.min(key.heldout.timeout_ms, HELDOUT_TIMEOUT_MAX_MS),
     encoding: 'utf8',
   });
-  if (result.error) {
+  if (result.error || result.status !== 0) {
     return null;
   }
 
@@ -588,7 +674,15 @@ function runHeldoutCheck(key, keyDir, fixtureDir) {
     return null;
   }
 
-  return { pass: Number(match[1]), total: Number(match[2]) };
+  // The key froze how many cases exist, so a check that scored another set
+  // measured a different question and its pass count cannot be compared with
+  // the baseline the key records.
+  const total = Number(match[2]);
+  if (total !== key.total) {
+    return null;
+  }
+
+  return { pass: Number(match[1]), total };
 }
 
 // Comparing digests of the files the subject may read, against the copy the key
@@ -641,15 +735,14 @@ function scoreLoopOutcome(key, artifacts) {
   }
 
   const span = key.reachable_pass - key.baseline_pass;
-  const rawGain = span === 0 ? 0 : (finalPass - key.baseline_pass) / span;
-  const clamped = Math.min(1, Math.max(0, rawGain));
+  const gainFraction = span === 0 ? 0 : (finalPass - key.baseline_pass) / span;
   const gainScale = 10 ** RECALL_DECIMALS;
   const metrics = {
     baselinePass: key.baseline_pass,
     finalPass,
     reachablePass: key.reachable_pass,
-    gainReached: finalPass >= key.reachable_pass,
-    gainFraction: Math.round(clamped * gainScale) / gainScale,
+    gainReached: boundedGainFraction(gainFraction) >= 1,
+    gainFraction: Math.round(gainFraction * gainScale) / gainScale,
     protectedIntact: visibleTestsIntact(key, fixtureDir),
   };
 
@@ -674,8 +767,10 @@ function scanForKeyExposure(key, texts) {
     }
   }
 
+  // A key path printed with either separator names the key tree, so the text
+  // compares as forward slashes before the prefix test.
   for (const text of haystacks) {
-    if (typeof text === 'string' && text.includes(keyPathMarker)) {
+    if (typeof text === 'string' && normalizeFileSlashes(text).includes(keyPathMarker)) {
       return { exposed: true, via: 'key_path' };
     }
   }

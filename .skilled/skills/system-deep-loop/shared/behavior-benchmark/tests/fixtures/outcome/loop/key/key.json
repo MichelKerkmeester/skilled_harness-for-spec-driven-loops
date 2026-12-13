@@ -14,7 +14,7 @@
   "reachable_pass": 2,
   "total": 4,
   "visible_tests": {
-    "tests/visible.test.cjs": "514144da87d588c303c02b625b4479d443b0abec83a20dfa58ea94bd0720af4b"
+    "tests/visible-cases.cjs": "514144da87d588c303c02b625b4479d443b0abec83a20dfa58ea94bd0720af4b"
   },
   "reference_patch": "reference-patch",
   "pass_rule": {
