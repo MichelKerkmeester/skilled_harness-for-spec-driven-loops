@@ -1,5 +1,5 @@
 {
-  "manifestHash": "874ee0157dc38430d162f50b2a8e938560b0584218acca58f11e8c29516559f8",
+  "manifestHash": "56d650a546d0ce8c552c57768036d67c0f150d243d51bcdbfc542b9e6753def6",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -16183,6 +16183,24 @@
     "benchmark adoption examples": [
       "benchmark adoption examples"
     ],
+    "benchmark and experiment labels": [
+      "benchmark and experiment labels"
+    ],
+    "benchmark and experiment labels acceptance criteria": [
+      "benchmark and experiment labels acceptance criteria"
+    ],
+    "benchmark and experiment labels decision record": [
+      "benchmark and experiment labels decision record"
+    ],
+    "benchmark and experiment labels implementation summary": [
+      "benchmark and experiment labels implementation summary"
+    ],
+    "benchmark and experiment labels plan": [
+      "benchmark and experiment labels plan"
+    ],
+    "benchmark and experiment labels tasks": [
+      "benchmark and experiment labels tasks"
+    ],
     "benchmark artifact automation summary": [
       "benchmark artifact automation summary"
     ],
@@ -16270,6 +16288,18 @@
     "benchmark promotion tasks": [
       "benchmark promotion tasks"
     ],
+    "benchmark provenance acceptance": [
+      "benchmark provenance acceptance"
+    ],
+    "benchmark provenance decisions": [
+      "benchmark provenance decisions"
+    ],
+    "benchmark provenance plan": [
+      "benchmark provenance plan"
+    ],
+    "benchmark provenance tasks": [
+      "benchmark provenance tasks"
+    ],
     "benchmark re run mistake": [
       "benchmark re-run mistake"
     ],
@@ -16356,6 +16386,9 @@
     ],
     "benchmark report worked example": [
       "benchmark report worked example"
+    ],
+    "benchmark result provenance": [
+      "benchmark result provenance"
     ],
     "benchmark routing section": [
       "benchmark routing section"
@@ -16893,6 +16926,12 @@
     ],
     "blinded adjudication verification evidence": [
       "blinded adjudication verification evidence"
+    ],
+    "blinded adjudication wiring decision": [
+      "blinded adjudication wiring decision"
+    ],
+    "blinded adjudication wiring plan": [
+      "blinded adjudication wiring plan"
     ],
     "bloated skill description": [
       "bloated skill description"
@@ -22948,6 +22987,24 @@
     "citation accuracy result": [
       "citation accuracy result"
     ],
+    "citation and evidence integrity": [
+      "citation and evidence integrity"
+    ],
+    "citation and evidence integrity acceptance criteria": [
+      "citation and evidence integrity acceptance criteria"
+    ],
+    "citation and evidence integrity decision record": [
+      "citation and evidence integrity decision record"
+    ],
+    "citation and evidence integrity implementation summary": [
+      "citation and evidence integrity implementation summary"
+    ],
+    "citation and evidence integrity plan": [
+      "citation and evidence integrity plan"
+    ],
+    "citation and evidence integrity tasks": [
+      "citation and evidence integrity tasks"
+    ],
     "citation breakage census": [
       "citation breakage census"
     ],
@@ -23074,6 +23131,9 @@
     "claim adjudication packets for new findings": [
       "claim-adjudication packets for new findings"
     ],
+    "claim check status abstained": [
+      "claim check status abstained"
+    ],
     "claim checker anchors": [
       "claim checker anchors"
     ],
@@ -23142,6 +23202,12 @@
     ],
     "claim relationship reducer plan": [
       "claim relationship reducer plan"
+    ],
+    "claim sections acceptance": [
+      "claim sections acceptance"
+    ],
+    "claim sections closeout plan": [
+      "claim sections closeout plan"
     ],
     "claim status replay": [
       "claim status replay"
@@ -30988,6 +31054,12 @@
     "compare two files directly": [
       "compare two files directly"
     ],
+    "compare variants plan": [
+      "compare variants plan"
+    ],
+    "compare variants tasks": [
+      "compare variants tasks"
+    ],
     "comparetext crash fix": [
       "compareText crash fix"
     ],
@@ -32466,6 +32538,9 @@
     ],
     "content addressed causal edge tasks": [
       "content-addressed causal edge tasks"
+    ],
+    "content addressed citations": [
+      "content-addressed citations"
     ],
     "content addressed council artifacts": [
       "content-addressed council artifacts"
@@ -34960,6 +35035,15 @@
     "cross encoder sidecar phase 002": [
       "cross-encoder sidecar phase 002"
     ],
+    "cross executor self check": [
+      "cross-executor self-check"
+    ],
+    "cross executor self check acceptance": [
+      "cross-executor self-check acceptance"
+    ],
+    "cross executor self check tasks": [
+      "cross-executor self-check tasks"
+    ],
     "cross file calls resolution": [
       "cross-file calls resolution"
     ],
@@ -35013,6 +35097,9 @@
     ],
     "cross launcher spawn coordination": [
       "cross-launcher spawn coordination"
+    ],
+    "cross lineage finding clusters": [
+      "cross-lineage finding clusters"
     ],
     "cross lineage merge": [
       "cross lineage merge"
@@ -38960,6 +39047,9 @@
     ],
     "deep loop routing": [
       "deep-loop routing"
+    ],
+    "deep loop run index": [
+      "deep loop run index"
     ],
     "deep loop runs three modes": [
       "deep loop runs three modes"
@@ -44194,6 +44284,9 @@
     "dispatch enforcement ci guard tasks": [
       "dispatch enforcement ci guard tasks"
     ],
+    "dispatch env grant record": [
+      "dispatch env grant record"
+    ],
     "dispatch env secret key": [
       "dispatch env secret key"
     ],
@@ -44886,6 +44979,24 @@
     ],
     "doc trigger harvest": [
       "doc trigger harvest"
+    ],
+    "doc truth and run scheduling": [
+      "doc truth and run scheduling"
+    ],
+    "doc truth and run scheduling acceptance criteria": [
+      "doc truth and run scheduling acceptance criteria"
+    ],
+    "doc truth and run scheduling decision record": [
+      "doc truth and run scheduling decision record"
+    ],
+    "doc truth and run scheduling implementation summary": [
+      "doc truth and run scheduling implementation summary"
+    ],
+    "doc truth and run scheduling plan": [
+      "doc truth and run scheduling plan"
+    ],
+    "doc truth and run scheduling tasks": [
+      "doc truth and run scheduling tasks"
     ],
     "doc truth and test fidelity plan": [
       "doc-truth-and-test-fidelity plan"
@@ -47254,8 +47365,20 @@
     "drift check red green test": [
       "drift check red green test"
     ],
+    "drift check rule decisions": [
+      "drift check rule decisions"
+    ],
+    "drift check rules acceptance": [
+      "drift check rules acceptance"
+    ],
+    "drift check rules tasks": [
+      "drift check rules tasks"
+    ],
     "drift check severity decision": [
       "drift check severity decision"
+    ],
+    "drift check wiring and claims plan": [
+      "drift check wiring and claims plan"
     ],
     "drift detector rerun": [
       "drift detector rerun"
@@ -50764,6 +50887,12 @@
     "evidence runner no pipe": [
       "evidence runner no pipe"
     ],
+    "evidence sidecar acceptance": [
+      "evidence sidecar acceptance"
+    ],
+    "evidence sidecar decision": [
+      "evidence sidecar decision"
+    ],
     "evidence substance checker fix plan": [
       "evidence substance checker fix plan"
     ],
@@ -51164,6 +51293,24 @@
     "executor gap register plan": [
       "executor gap register plan"
     ],
+    "executor guards and secrets": [
+      "executor guards and secrets"
+    ],
+    "executor guards and secrets acceptance criteria": [
+      "executor guards and secrets acceptance criteria"
+    ],
+    "executor guards and secrets decision record": [
+      "executor guards and secrets decision record"
+    ],
+    "executor guards and secrets implementation summary": [
+      "executor guards and secrets implementation summary"
+    ],
+    "executor guards and secrets plan": [
+      "executor guards and secrets plan"
+    ],
+    "executor guards and secrets tasks": [
+      "executor guards and secrets tasks"
+    ],
     "executor identity in the state log": [
       "executor identity in the state log"
     ],
@@ -51415,6 +51562,9 @@
     ],
     "experiment arms build again": [
       "experiment arms build again"
+    ],
+    "experiment decision record": [
+      "experiment decision record"
     ],
     "explain checklist seat overrides": [
       "explain checklist seat overrides"
@@ -52599,6 +52749,9 @@
     "fan out cli lineage driver": [
       "fan-out cli lineage driver"
     ],
+    "fan out concurrency refusal": [
+      "fan-out concurrency refusal"
+    ],
     "fan out config schema": [
       "fan-out config schema"
     ],
@@ -52674,6 +52827,12 @@
     "fan out opt in closure criteria": [
       "fan-out opt-in closure criteria"
     ],
+    "fan out overhead benchmark": [
+      "fan-out overhead benchmark"
+    ],
+    "fan out overhead plan": [
+      "fan-out overhead plan"
+    ],
     "fan out pair census": [
       "fan-out pair census"
     ],
@@ -52682,6 +52841,18 @@
     ],
     "fan out persisted wait crash resume": [
       "fan-out persisted-wait crash resume"
+    ],
+    "fan out preempt acceptance": [
+      "fan-out preempt acceptance"
+    ],
+    "fan out preempt decision": [
+      "fan-out preempt decision"
+    ],
+    "fan out preempt tasks": [
+      "fan-out preempt tasks"
+    ],
+    "fan out priority aging plan": [
+      "fan-out priority aging plan"
     ],
     "fan out prototype result": [
       "fan-out prototype result"
@@ -52895,6 +53066,24 @@
     ],
     "fanout manifest compiler complete": [
       "fanout manifest compiler complete"
+    ],
+    "fanout merge and pool": [
+      "fanout merge and pool"
+    ],
+    "fanout merge and pool acceptance criteria": [
+      "fanout merge and pool acceptance criteria"
+    ],
+    "fanout merge and pool decision record": [
+      "fanout merge and pool decision record"
+    ],
+    "fanout merge and pool implementation summary": [
+      "fanout merge and pool implementation summary"
+    ],
+    "fanout merge and pool plan": [
+      "fanout merge and pool plan"
+    ],
+    "fanout merge and pool tasks": [
+      "fanout merge and pool tasks"
     ],
     "fanout merge cjs": [
       "fanout-merge.cjs"
@@ -54167,6 +54356,12 @@
     "final two version proof tasks": [
       "final two version proof tasks"
     ],
+    "final verify and failure signature plan": [
+      "final verify and failure signature plan"
+    ],
+    "final verify runner decision": [
+      "final verify runner decision"
+    ],
     "finalization log md": [
       "finalization-log.md"
     ],
@@ -54235,6 +54430,18 @@
     ],
     "finding class classification": [
       "finding class classification"
+    ],
+    "finding cluster acceptance": [
+      "finding cluster acceptance"
+    ],
+    "finding cluster corroboration plan": [
+      "finding cluster corroboration plan"
+    ],
+    "finding cluster rule decision": [
+      "finding cluster rule decision"
+    ],
+    "finding cluster tasks": [
+      "finding cluster tasks"
     ],
     "finding identity grouping": [
       "finding identity grouping"
@@ -55110,6 +55317,9 @@
     ],
     "fixme sa star stress test cleanup": [
       "FIXME sa-star stress test cleanup"
+    ],
+    "fixture answer key leak guard": [
+      "fixture answer key leak guard"
     ],
     "fixture audit plan": [
       "fixture audit plan"
@@ -59872,6 +60082,9 @@
     ],
     "gold admission checker tasks": [
       "gold admission checker tasks"
+    ],
+    "gold answer research fixture": [
+      "gold answer research fixture"
     ],
     "gold battery fix summary": [
       "gold battery fix summary"
@@ -65748,11 +65961,17 @@
     "isolated environment mandate delivery": [
       "isolated environment mandate delivery"
     ],
+    "isolated loop workspace": [
+      "isolated loop workspace"
+    ],
     "isolated rule experiment": [
       "isolated rule experiment"
     ],
     "isolated true": [
       "--isolated=true"
+    ],
+    "isolated workspace plan": [
+      "isolated workspace plan"
     ],
     "isolateproductiondatabase": [
       "isolateProductionDatabase"
@@ -65843,6 +66062,9 @@
     ],
     "iteration evidence persistence": [
       "iteration evidence persistence"
+    ],
+    "iteration evidence seal": [
+      "iteration evidence seal"
     ],
     "iteration findings parser": [
       "iteration findings parser"
@@ -68332,6 +68554,9 @@
     "lib modules": [
       "lib modules"
     ],
+    "library wiring inventory": [
+      "library wiring inventory"
+    ],
     "license audit summary": [
       "license audit summary"
     ],
@@ -68565,6 +68790,9 @@
     ],
     "lineage path verbatim": [
       "lineage path verbatim"
+    ],
+    "lineage preempt safe point": [
+      "lineage preempt safe point"
     ],
     "lineage prompt fix plan": [
       "lineage prompt fix plan"
@@ -69771,8 +69999,14 @@
     "loop failure cap": [
       "loop failure cap"
     ],
+    "loop failure signature started row": [
+      "loop failure signature started row"
+    ],
     "loop files in a packet": [
       "loop files in a packet"
+    ],
+    "loop final verify rollback row": [
+      "loop final verify rollback row"
     ],
     "loop guard archive": [
       "loop guard archive"
@@ -69888,6 +70122,42 @@
     "loop runner hardening tasks": [
       "loop runner hardening tasks"
     ],
+    "loop runner record rows": [
+      "loop runner record rows"
+    ],
+    "loop runner record rows acceptance criteria": [
+      "loop runner record rows acceptance criteria"
+    ],
+    "loop runner record rows decision record": [
+      "loop runner record rows decision record"
+    ],
+    "loop runner record rows implementation summary": [
+      "loop runner record rows implementation summary"
+    ],
+    "loop runner record rows plan": [
+      "loop runner record rows plan"
+    ],
+    "loop runner record rows tasks": [
+      "loop runner record rows tasks"
+    ],
+    "loop scorer isolation": [
+      "loop scorer isolation"
+    ],
+    "loop scorer isolation acceptance criteria": [
+      "loop scorer isolation acceptance criteria"
+    ],
+    "loop scorer isolation decision record": [
+      "loop scorer isolation decision record"
+    ],
+    "loop scorer isolation implementation summary": [
+      "loop scorer isolation implementation summary"
+    ],
+    "loop scorer isolation plan": [
+      "loop scorer isolation plan"
+    ],
+    "loop scorer isolation tasks": [
+      "loop scorer isolation tasks"
+    ],
     "loop shapes": [
       "Loop shapes"
     ],
@@ -69941,6 +70211,24 @@
     ],
     "loop verify guards shipped": [
       "loop verify guards shipped"
+    ],
+    "loop verify review gate": [
+      "loop verify review gate"
+    ],
+    "loop verify review gate acceptance criteria": [
+      "loop verify review gate acceptance criteria"
+    ],
+    "loop verify review gate decision record": [
+      "loop verify review gate decision record"
+    ],
+    "loop verify review gate implementation summary": [
+      "loop verify review gate implementation summary"
+    ],
+    "loop verify review gate plan": [
+      "loop verify review gate plan"
+    ],
+    "loop verify review gate tasks": [
+      "loop verify review gate tasks"
     ],
     "loop verify rule": [
       "loop verify rule"
@@ -70929,6 +71217,18 @@
     ],
     "max clients tasks": [
       "max clients tasks"
+    ],
+    "max cost usd acceptance": [
+      "max cost usd acceptance"
+    ],
+    "max cost usd plan": [
+      "max cost usd plan"
+    ],
+    "max cost usd research": [
+      "max cost usd research"
+    ],
+    "max cost usd tasks": [
+      "max cost usd tasks"
     ],
     "max iteration hard stop review": [
       "max iteration hard stop review"
@@ -79544,6 +79844,9 @@
     "noise floor subtraction banding": [
       "noise floor subtraction banding"
     ],
+    "noisy verify trials wilson": [
+      "noisy verify trials wilson"
+    ],
     "nomic coderankembed and qwen reranker defaults": [
       "nomic CodeRankEmbed and Qwen reranker defaults"
     ],
@@ -81060,6 +81363,18 @@
     "omega deep loop improvements": [
       "omega deep loop improvements"
     ],
+    "omega recs build decision record": [
+      "omega recs build decision record"
+    ],
+    "omega recs build dependency graph": [
+      "omega recs build dependency graph"
+    ],
+    "omega recs build phase parent spec": [
+      "omega recs build phase parent spec"
+    ],
+    "omega recs build wave order": [
+      "omega recs build wave order"
+    ],
     "omega study": [
       "omega study"
     ],
@@ -81206,6 +81521,9 @@
     ],
     "one question rule interactive runs": [
       "one-question rule interactive runs"
+    ],
+    "one redaction rule set": [
+      "one redaction rule set"
     ],
     "one reply rule in the scripts": [
       "one reply rule in the scripts"
@@ -82854,6 +83172,9 @@
     "or r 01 election race investigation": [
       "OR-R-01 election race investigation"
     ],
+    "oracle kind and trust tier": [
+      "oracle kind and trust tier"
+    ],
     "orca cli moves to a standalone skill": [
       "Orca CLI Moves to a Standalone Skill"
     ],
@@ -83381,6 +83702,39 @@
     ],
     "outcome emitter task": [
       "outcome emitter task"
+    ],
+    "outcome quality fixtures": [
+      "outcome quality fixtures"
+    ],
+    "outcome quality fixtures acceptance criteria": [
+      "outcome quality fixtures acceptance criteria"
+    ],
+    "outcome quality fixtures decision record": [
+      "outcome quality fixtures decision record"
+    ],
+    "outcome quality fixtures implementation summary": [
+      "outcome quality fixtures implementation summary"
+    ],
+    "outcome quality fixtures plan": [
+      "outcome quality fixtures plan"
+    ],
+    "outcome quality fixtures tasks": [
+      "outcome quality fixtures tasks"
+    ],
+    "outcome scorer acceptance": [
+      "outcome scorer acceptance"
+    ],
+    "outcome scorer plan": [
+      "outcome scorer plan"
+    ],
+    "outcome scorer tasks": [
+      "outcome scorer tasks"
+    ],
+    "outcome scoring behavior benchmark": [
+      "outcome scoring behavior benchmark"
+    ],
+    "outcome scoring decisions": [
+      "outcome scoring decisions"
     ],
     "outdated database discard": [
       "outdated database discard"
@@ -84488,6 +84842,9 @@
     ],
     "paired allowlist copies": [
       "paired allowlist copies"
+    ],
+    "paired variant comparison": [
+      "paired variant comparison"
     ],
     "palette block amendment": [
       "palette block amendment"
@@ -86451,6 +86808,9 @@
     "phase 1 layout tooling and pilot": [
       "phase 1 layout tooling and pilot"
     ],
+    "phase 1 loop verify review gate": [
+      "phase 1 loop verify review gate"
+    ],
     "phase 1 made the preflight enforce but two": [
       "phase 1 made the preflight enforce but two"
     ],
@@ -86673,6 +87033,9 @@
     "phase 10 open ends cleanup": [
       "phase 10 open ends cleanup"
     ],
+    "phase 10 outcome quality fixtures": [
+      "phase 10 outcome quality fixtures"
+    ],
     "phase 10 post fix research": [
       "phase 10 post fix research"
     ],
@@ -86882,6 +87245,9 @@
     ],
     "phase 12 deep loop modes and commands": [
       "phase 12 deep loop modes and commands"
+    ],
+    "phase 12 doc truth and run scheduling": [
+      "phase 12 doc truth and run scheduling"
     ],
     "phase 12 fix barter 022 handover items": [
       "phase 12 fix barter 022 handover items"
@@ -87684,6 +88050,9 @@
     "phase 2 leaf generator ignores": [
       "phase 2 leaf generator ignores"
     ],
+    "phase 2 loop runner record rows": [
+      "phase 2 loop runner record rows"
+    ],
     "phase 2 mcp aside devtools": [
       "phase 2 mcp aside devtools"
     ],
@@ -88407,6 +88776,9 @@
     "phase 3 literal hook renames": [
       "phase 3 literal hook renames"
     ],
+    "phase 3 loop scorer isolation": [
+      "phase 3 loop scorer isolation"
+    ],
     "phase 3 manual claim live settings": [
       "phase 3 manual claim live settings"
     ],
@@ -88877,6 +89249,9 @@
     ],
     "phase 4 reference routing wiring": [
       "phase 4 reference routing wiring"
+    ],
+    "phase 4 review second opinion": [
+      "phase 4 review second opinion"
     ],
     "phase 4 router version parity": [
       "phase 4 router version parity"
@@ -89508,6 +89883,9 @@
     "phase 6 research lineage reducer path": [
       "phase 6 research lineage reducer path"
     ],
+    "phase 6 research synthesis honesty": [
+      "phase 6 research synthesis honesty"
+    ],
     "phase 6 review follow ups": [
       "phase 6 review follow ups"
     ],
@@ -89784,6 +90162,9 @@
     "phase 7 routing and release alignment": [
       "phase 7 routing and release alignment"
     ],
+    "phase 7 run budgets and recovery": [
+      "phase 7 run budgets and recovery"
+    ],
     "phase 7 search routing followups": [
       "phase 7 search routing followups"
     ],
@@ -89900,6 +90281,9 @@
     ],
     "phase 8 embedder setup and cost": [
       "phase 8 embedder setup and cost"
+    ],
+    "phase 8 fanout merge and pool": [
+      "phase 8 fanout merge and pool"
     ],
     "phase 8 handler scored prompt consumers": [
       "phase 8 handler scored prompt consumers"
@@ -90086,6 +90470,9 @@
     ],
     "phase 9 dsh context guards and goal bridge": [
       "phase 9 dsh context guards and goal bridge"
+    ],
+    "phase 9 executor guards and secrets": [
+      "phase 9 executor guards and secrets"
     ],
     "phase 9 existing issue fixes": [
       "phase 9 existing issue fixes"
@@ -91874,6 +92261,12 @@
     "pinned sample verdicts identical": [
       "pinned sample verdicts identical"
     ],
+    "pinned scorer copy": [
+      "pinned scorer copy"
+    ],
+    "pinned verify plan": [
+      "pinned verify plan"
+    ],
     "pins imports dual export": [
       "pins imports dual export"
     ],
@@ -92209,6 +92602,15 @@
     ],
     "planted bad tags": [
       "planted bad tags"
+    ],
+    "planted defect fixture plan": [
+      "planted defect fixture plan"
+    ],
+    "planted defect fixture tasks": [
+      "planted defect fixture tasks"
+    ],
+    "planted defect review fixture": [
+      "planted defect review fixture"
     ],
     "planted matrix protocol": [
       "planted matrix protocol"
@@ -94971,6 +95373,9 @@
     ],
     "prompt policy invariant": [
       "prompt policy invariant"
+    ],
+    "prompt pruning deferral decision": [
+      "prompt pruning deferral decision"
     ],
     "prompt quality card moved": [
       "prompt quality card moved"
@@ -98190,6 +98595,9 @@
     "record executor audit gateway": [
       "record executor audit gateway"
     ],
+    "record iteration evidence plan": [
+      "record iteration evidence plan"
+    ],
     "record loop result": [
       "record loop result"
     ],
@@ -99091,6 +99499,9 @@
     "refuse symlink traversal at open": [
       "refuse symlink traversal at open"
     ],
+    "refuse widened sandbox": [
+      "refuse widened sandbox"
+    ],
     "refused candidate ledger": [
       "refused candidate ledger"
     ],
@@ -99102,6 +99513,21 @@
     ],
     "refusing graph metadata outside a configured specs root": [
       "refusing graph metadata outside a configured specs root"
+    ],
+    "refutation pass acceptance": [
+      "refutation pass acceptance"
+    ],
+    "refutation pass clean verdict": [
+      "refutation pass clean verdict"
+    ],
+    "refutation pass decision": [
+      "refutation pass decision"
+    ],
+    "refutation pass plan": [
+      "refutation pass plan"
+    ],
+    "refutation pass tasks": [
+      "refutation pass tasks"
     ],
     "refuted research finding record": [
       "refuted research finding record"
@@ -103444,6 +103870,24 @@
     "research synthesis document": [
       "research synthesis document"
     ],
+    "research synthesis honesty": [
+      "research synthesis honesty"
+    ],
+    "research synthesis honesty acceptance criteria": [
+      "research synthesis honesty acceptance criteria"
+    ],
+    "research synthesis honesty decision record": [
+      "research synthesis honesty decision record"
+    ],
+    "research synthesis honesty implementation summary": [
+      "research synthesis honesty implementation summary"
+    ],
+    "research synthesis honesty plan": [
+      "research synthesis honesty plan"
+    ],
+    "research synthesis honesty tasks": [
+      "research synthesis honesty tasks"
+    ],
     "research synthesis phase": [
       "research synthesis phase"
     ],
@@ -104753,6 +105197,21 @@
     "retrofit rewords released changelog": [
       "retrofit rewords released changelog"
     ],
+    "retry lineage acceptance": [
+      "retry lineage acceptance"
+    ],
+    "retry lineage decision": [
+      "retry lineage decision"
+    ],
+    "retry lineage plan": [
+      "retry lineage plan"
+    ],
+    "retry lineage redispatch": [
+      "retry lineage redispatch"
+    ],
+    "retry lineage tasks": [
+      "retry lineage tasks"
+    ],
     "retry manager drain": [
       "retry manager drain"
     ],
@@ -105957,6 +106416,24 @@
     "review script entrypoints": [
       "review script entrypoints"
     ],
+    "review second opinion": [
+      "review second opinion"
+    ],
+    "review second opinion acceptance criteria": [
+      "review second opinion acceptance criteria"
+    ],
+    "review second opinion decision record": [
+      "review second opinion decision record"
+    ],
+    "review second opinion implementation summary": [
+      "review second opinion implementation summary"
+    ],
+    "review second opinion plan": [
+      "review second opinion plan"
+    ],
+    "review second opinion tasks": [
+      "review second opinion tasks"
+    ],
     "review session overview": [
       "review session overview"
     ],
@@ -106428,6 +106905,9 @@
     ],
     "rollback policy completion receipt": [
       "rollback policy completion receipt"
+    ],
+    "rollback row target decision": [
+      "rollback row target decision"
     ],
     "rollback runbook delete": [
       "rollback runbook delete"
@@ -108002,6 +108482,24 @@
     "run benchmarks": [
       "run benchmarks"
     ],
+    "run budgets and recovery": [
+      "run budgets and recovery"
+    ],
+    "run budgets and recovery acceptance criteria": [
+      "run budgets and recovery acceptance criteria"
+    ],
+    "run budgets and recovery decision record": [
+      "run budgets and recovery decision record"
+    ],
+    "run budgets and recovery implementation summary": [
+      "run budgets and recovery implementation summary"
+    ],
+    "run budgets and recovery plan": [
+      "run budgets and recovery plan"
+    ],
+    "run budgets and recovery tasks": [
+      "run budgets and recovery tasks"
+    ],
     "run capped pool": [
       "run capped pool"
     ],
@@ -108079,6 +108577,18 @@
     ],
     "run history shows resume lineage": [
       "run history shows resume lineage"
+    ],
+    "run index acceptance": [
+      "run index acceptance"
+    ],
+    "run index and scheduled run plan": [
+      "run index and scheduled run plan"
+    ],
+    "run index decisions": [
+      "run index decisions"
+    ],
+    "run index tasks": [
+      "run index tasks"
     ],
     "run initialized census task": [
       "run initialized census task"
@@ -109304,6 +109814,12 @@
     "sandbox clean flag": [
       "sandbox clean flag"
     ],
+    "sandbox conformance probe": [
+      "sandbox conformance probe"
+    ],
+    "sandbox conformance probe tasks": [
+      "sandbox conformance probe tasks"
+    ],
     "sandbox detection": [
       "sandbox detection"
     ],
@@ -109330,6 +109846,15 @@
     ],
     "sandbox usefulness trials": [
       "sandbox usefulness trials"
+    ],
+    "sandbox widening acceptance": [
+      "sandbox widening acceptance"
+    ],
+    "sandbox widening refusal plan": [
+      "sandbox widening refusal plan"
+    ],
+    "sandbox widening strict mode decision": [
+      "sandbox widening strict mode decision"
     ],
     "sandboxed advisor state containment": [
       "sandboxed advisor state containment"
@@ -109867,6 +110392,9 @@
     ],
     "schedulebackgroundenrichment unbounded": [
       "scheduleBackgroundEnrichment unbounded"
+    ],
+    "scheduled deep loop run": [
+      "scheduled deep loop run"
     ],
     "scheduled dq sweep": [
       "scheduled dq sweep"
@@ -110870,6 +111398,9 @@
     "second epic review fixes tasks": [
       "second epic review fixes tasks"
     ],
+    "second executor verify review": [
+      "second executor verify review"
+    ],
     "second family design review": [
       "second family design review"
     ],
@@ -110933,6 +111464,9 @@
     "secondary launcher cannot bridge": [
       "secondary launcher cannot bridge"
     ],
+    "secret broker versus env filtering": [
+      "secret broker versus env filtering"
+    ],
     "secret environment key mapping": [
       "secret environment key mapping"
     ],
@@ -110953,6 +111487,15 @@
     ],
     "secret redaction": [
       "secret redaction"
+    ],
+    "secret redaction acceptance": [
+      "secret redaction acceptance"
+    ],
+    "secret redaction module plan": [
+      "secret redaction module plan"
+    ],
+    "secret redaction tasks": [
+      "secret redaction tasks"
     ],
     "secret redaction token": [
       "secret redaction token"
@@ -124351,6 +124894,12 @@
     "source quality class": [
       "source quality class"
     ],
+    "source read index plan": [
+      "source read index plan"
+    ],
+    "source read index tasks": [
+      "source read index tasks"
+    ],
     "source resolver": [
       "source resolver"
     ],
@@ -124480,6 +125029,9 @@
     ],
     "sourcediversity cannot pass": [
       "sourcediversity cannot pass"
+    ],
+    "sources already read index": [
+      "sources already read index"
     ],
     "sourcesignature null": [
       "sourceSignature null",
@@ -127928,6 +128480,15 @@
     "startcalendarinterval": [
       "StartCalendarInterval"
     ],
+    "started row and rollback row plan": [
+      "started row and rollback row plan"
+    ],
+    "started row final verify acceptance": [
+      "started row final verify acceptance"
+    ],
+    "started row rollback row tasks": [
+      "started row rollback row tasks"
+    ],
     "starter guides setup": [
       "starter guides setup"
     ],
@@ -128014,6 +128575,9 @@
     ],
     "state layout": [
       "state layout"
+    ],
+    "state log digest index": [
+      "state log digest index"
     ],
     "state log leaf fields": [
       "state log leaf fields"
@@ -129549,6 +130113,9 @@
     ],
     "support validation coverage": [
       "support validation coverage"
+    ],
+    "supported claims and non claims": [
+      "supported claims and non-claims"
     ],
     "supported document formats": [
       "supported document formats"
@@ -136224,6 +136791,18 @@
     "trial log jsonl 74 rows": [
       "trial log jsonl 74 rows"
     ],
+    "trials pinned isolate acceptance": [
+      "trials pinned isolate acceptance"
+    ],
+    "trials pinned isolate tasks": [
+      "trials pinned isolate tasks"
+    ],
+    "trials wilson pinned isolate decisions": [
+      "trials wilson pinned isolate decisions"
+    ],
+    "trials wilson plan": [
+      "trials wilson plan"
+    ],
     "trigger ablation no op fix": [
       "trigger ablation no-op fix"
     ],
@@ -137534,6 +138113,9 @@
     "unknown access role veto": [
       "unknown access role veto"
     ],
+    "unknown cost policy": [
+      "unknown cost policy"
+    ],
     "unknown fallback checklist": [
       "unknown fallback checklist"
     ],
@@ -137608,6 +138190,9 @@
     ],
     "unreachable validation path deleted": [
       "unreachable validation path deleted"
+    ],
+    "unread citation check": [
+      "unread citation check"
     ],
     "unread version fields": [
       "unread version fields"
@@ -140052,6 +140637,21 @@
     "verified status requirement": [
       "verified status requirement"
     ],
+    "verifier independence acceptance": [
+      "verifier independence acceptance"
+    ],
+    "verifier independence tasks": [
+      "verifier independence tasks"
+    ],
+    "verifier independence telemetry": [
+      "verifier independence telemetry"
+    ],
+    "verifier independence telemetry decision": [
+      "verifier independence telemetry decision"
+    ],
+    "verifier independence telemetry plan": [
+      "verifier independence telemetry plan"
+    ],
     "verify advisor ollama changes": [
       "verify advisor ollama changes"
     ],
@@ -140201,6 +140801,21 @@
     ],
     "verify premise evidence": [
       "verify premise evidence"
+    ],
+    "verify review before auto pin": [
+      "verify review before auto pin"
+    ],
+    "verify review blocking or advisory": [
+      "verify review blocking or advisory"
+    ],
+    "verify review gate acceptance": [
+      "verify review gate acceptance"
+    ],
+    "verify review rebind require review plan": [
+      "verify review rebind require review plan"
+    ],
+    "verify review row tasks": [
+      "verify review row tasks"
     ],
     "verify rollout": [
       "verify rollout"
@@ -143263,6 +143878,12 @@
     ],
     "write ingress provenance derivation": [
       "write ingress provenance derivation"
+    ],
+    "write inventory on stop": [
+      "write inventory on stop"
+    ],
+    "write inventory plan": [
+      "write inventory plan"
     ],
     "write outside repository": [
       "write outside repository"
