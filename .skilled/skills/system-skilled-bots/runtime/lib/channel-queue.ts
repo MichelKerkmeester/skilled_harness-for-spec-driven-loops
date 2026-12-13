@@ -1862,6 +1862,8 @@ export interface DeadLetter {
   runId: string | null;
   itemId: string | null;
   error: ChannelSendError | null;
+  /** True when a try that may have landed was made, read from the entry and never from its stored error. */
+  mayHaveLanded: boolean;
 }
 
 /** The one-based parts of an entry on record as landed, leaving out a part the platform reported failed. */
@@ -1892,6 +1894,7 @@ export function listDeadLetters(stateRoot: string, identity: string, now: Date =
       runId: entry.runId,
       itemId: entry.itemId,
       error: entry.error,
+      mayHaveLanded: entry.mayHaveLanded === true,
     };
   });
 }
@@ -1904,6 +1907,12 @@ export interface DeadLetterInput {
   now?: Date;
   /** The wall clock the claim is stamped and aged by. Defaults to the system clock. */
   wallClock?: () => Date;
+  /**
+   * The operator saw that the entry may have landed and confirmed the resend
+   * anyway. A resend of an entry carrying mayHaveLanded is refused without it,
+   * so no caller sends such a message again on the strength of its error.
+   */
+  confirmedMayHaveLanded?: boolean;
 }
 
 /**
@@ -2015,6 +2024,9 @@ export function resendKey(key: string): string {
 export function resendDeadLetter(input: DeadLetterInput): ChannelResult<{ entry: QueueEntry; previous: QueueEntry }> {
   return withDeadLetter(input, (old) => {
     const now = input.now ?? new Date();
+    if (old.mayHaveLanded === true && input.confirmedMayHaveLanded !== true) {
+      return { ok: false, reason: 'queue-may-have-landed', detail: `${input.key} may have landed, and its resend was not confirmed with that shown` };
+    }
     if (old.itemId !== null) {
       const item = readNeedsYouItem(input.stateRoot, input.identity, old.itemId);
       if (!item.ok || needsYouState(item.value, now) !== 'open') {
@@ -2198,7 +2210,13 @@ export async function reconcileUnknown(input: ReconcileInput): Promise<Reconcile
         lines.push({ key, state: again.ok ? again.value.state : 'unknown', note: 'unresolved: the entry moved during the lookup' });
         continue;
       }
+      // An entry whose earlier try may have landed under a provider key the lookup does not search is never settled as not sent.
+      if (answer.kind === 'not-sent' && entry.mayHaveLanded === true) {
+        lines.push({ key, state: 'unknown', note: 'unresolved: an earlier try may have landed, so a lookup that finds nothing does not settle it' });
+        continue;
+      }
       const note = settleUnknown(entry, part, answer);
+      if (entry.state === 'delivered') delete entry.mayHaveLanded;
       entry.updatedAt = now.toISOString();
       entry.platformMessageIds = partIds(entry.parts);
       writeStateFile(queueEntryFile(input.stateRoot, input.identity, key), entry);

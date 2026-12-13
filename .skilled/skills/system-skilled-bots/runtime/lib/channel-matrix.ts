@@ -1437,6 +1437,8 @@ export function createMatrixTransport(options: MatrixTransportOptions): MatrixTr
         if (Object.keys(waiting).length > 0) log(`bots: ${CHANNEL} left an invite unanswered: the bot joins only a direct chat from a linked person, or the one direct chat opened close to a waiting link code`);
       }
 
+      // Every read the batch needs is made before any message is taken, so a read that fails stops the sync before it took a message, never partway between two rooms.
+      const prepared: Array<{ roomId: string; state: unknown[]; gap: unknown[]; timeline: unknown[] }> = [];
       for (const [roomId, room] of Object.entries(asRecord(rooms?.join) ?? {})) {
         const joined = asRecord(room);
         const state = asArray(asRecord(joined?.state)?.events);
@@ -1480,7 +1482,10 @@ export function createMatrixTransport(options: MatrixTransportOptions): MatrixTr
           const members = await membersOf(base, token, roomId);
           if (!members.ok) return { ok: false, reason: 'sync-failed', detail: members.error.message, retryAfterMs: members.error.retryAfterMs ?? null };
         }
+        prepared.push({ roomId, state, gap, timeline });
+      }
 
+      for (const { roomId, state, gap, timeline } of prepared) {
         // The encryption state is read before any message of the room, so a message is never answered into a room that turned encrypted in the same batch.
         for (const entry of [...state, ...gap, ...timeline]) {
           if (asRecord(entry)?.type === 'm.room.encryption') markRoomEncrypted(options.stateRoot, options.identity, roomId, now());

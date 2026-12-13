@@ -911,12 +911,14 @@ function cancelEscalatedPrompt(stateRoot: string, identity: string, itemId: stri
   if (!read.ok) return;
   const entry = read.value;
   if (entry.state !== 'queued' || entry.itemId !== itemId || entry.conversationId !== chat.conversation) return;
-  entry.state = 'failed';
+  // A queued prompt whose earlier try may have landed is not one that never went out, so it ends unknown and keeps the cancel's kind.
+  const landed = entry.mayHaveLanded === true;
+  entry.state = landed ? 'unknown' : 'failed';
   entry.nextAttemptAt = null;
-  entry.error = { ...ANSWERED_FIRST };
+  entry.error = landed ? { ...ANSWERED_FIRST, message: `${ANSWERED_FIRST.message}, though an earlier try may have landed`, sentBeforeError: true } : { ...ANSWERED_FIRST };
   entry.updatedAt = now.toISOString();
   writeStateFile(queueEntryFile(stateRoot, identity, key), entry);
-  markRowCancelled(stateRoot, identity, runId, chatTarget(chat.channel, chat.conversation, entry.chatThreadId ?? null), chat.channel, key);
+  markRowCancelled(stateRoot, identity, runId, chatTarget(chat.channel, chat.conversation, entry.chatThreadId ?? null), chat.channel, key, landed ? `${key}: ${entry.error.message}` : null);
 }
 
 /**
@@ -925,7 +927,7 @@ function cancelEscalatedPrompt(stateRoot: string, identity: string, itemId: stri
  * both are matched and both end `not-attempted`. The queue entry stays the authority, so a record
  * that cannot be read or written is left as it is.
  */
-function markRowCancelled(stateRoot: string, identity: string, runId: string, target: string, channel: ChannelName, key: string): void {
+function markRowCancelled(stateRoot: string, identity: string, runId: string, target: string, channel: ChannelName, key: string, mayHaveLanded: string | null = null): void {
   const read = readRunRecord(stateRoot, identity, runId);
   if (!read.ok) return;
   const record = read.value.record;
@@ -935,8 +937,9 @@ function markRowCancelled(stateRoot: string, identity: string, runId: string, ta
     const waiting = row.evidence === ESCALATION_WAITING;
     const queuedFirst = row.state === 'queued' && row.evidence === key;
     if (!waiting && !queuedFirst) continue;
-    row.state = 'not-attempted';
-    row.evidence = ESCALATION_CANCELLED;
+    // A prompt that may have landed was attempted, so its row says so instead of not-attempted.
+    row.state = mayHaveLanded === null ? 'not-attempted' : 'unknown';
+    row.evidence = mayHaveLanded ?? ESCALATION_CANCELLED;
     touched = true;
   }
   if (touched) writeRunRecord(stateRoot, record);

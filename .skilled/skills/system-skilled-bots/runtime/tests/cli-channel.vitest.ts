@@ -1146,6 +1146,23 @@ describe('bots channel dead, resend and dismiss', () => {
     expect((await verb(world, ['dead', '--json'])).stdout).toBe('{"version":1,"deadLetters":[]}\n');
   });
 
+  it('resend of an entry that may have landed says so before the typed yes, even when its stored error says nothing went out', async () => {
+    const world = temporaryStateRoot();
+    deadEntry(world, 'send-dead-doubt', 'unknown', ['queued']);
+    const file = queueEntryFile(world.stateRoot, world.identity, 'send-dead-doubt');
+    const read = readQueueEntry(world.stateRoot, world.identity, 'send-dead-doubt');
+    if (!read.ok) throw new Error(read.reason);
+    writeStateFile(file, { ...read.value, mayHaveLanded: true, error: { kind: 'rejected', message: 'refused', unsupported: false, retryable: false, sentBeforeError: false } });
+
+    const listed = await verb(world, ['dead']);
+    expect(listed.stdout).toContain(' may have landed (refused)');
+    const resent = await answered(world, ['resend', 'send-dead-doubt'], 'yes');
+    expect(resent.code).toBe(0);
+    expect(resent.stdout).toContain('bots: an earlier try of part 1 may have landed, so a resend may post it a second time\n');
+    expect(resent.stdout.indexOf('may post it a second time')).toBeLessThan(resent.stdout.indexOf('resent as'));
+    expect(listQueueEntries(world.stateRoot, world.identity)).toHaveLength(2);
+  });
+
   it('resend of a file part queues its fallback text naming the link and no upload, after the typed yes', async () => {
     const world = temporaryStateRoot();
     const folder = attachmentsFolder(world.stateRoot, world.identity);

@@ -14,7 +14,7 @@ trigger_phrases:
   - "matrix channel"
 importance_tier: normal
 contextType: reference
-version: 1.0.34.0
+version: 1.0.35.0
 ---
 
 # Bot Runs: Messaging Channels
@@ -143,7 +143,7 @@ A seen record is what makes a redelivered message a duplicate, so each is kept p
 
 ### Dead Letters
 
-A dead letter is a send that may not have arrived: an entry that ended `unknown` or `failed` and that you have not closed yet. A queued prompt ended `failed` with `item-answered`, because its item was answered first, is no dead letter. Nothing resends a dead letter on its own, because a part that may have landed is never posted again by the runtime.
+A dead letter is a send that may not have arrived: an entry that ended `unknown` or `failed` and that you have not closed yet. A queued prompt ended `failed` with `item-answered`, because its item was answered first, is no dead letter. If a try of that prompt may already have landed, as a Matrix retry may, it ends `unknown` with `item-answered` instead, and its run row reads `unknown`. Nothing resends a dead letter on its own, because a part that may have landed is never posted again by the runtime.
 
 ```text
 $ bots channel dead
@@ -162,8 +162,8 @@ bots: channel telegram: send-77b0... dismissed
 
 | Verb | What it does |
 |------|--------------|
-| `bots channel dead [--json]` | Lists every dead letter, oldest first, with its key, channel, chat, state, age since its last move, the parts on record as landed out of all parts, and why it stopped. `--json` prints `{ "version": 1, "deadLetters": [...] }`, each with `key`, `channel`, `conversationId`, `chatThreadId`, `state`, `enqueuedAt`, `updatedAt`, `ageSeconds`, `partCount`, `landedParts`, `runId`, `itemId` and `error`. It writes nothing, so a bot run may call it |
-| `bots channel resend <key>` | Shows what landed and asks a typed yes. On yes it queues the whole message again under a new key, `resend-` plus a hash of the old key, and closes the old entry with `resentAs` naming the new one. The new entry goes out on the listener's next tick or the next `bots channel drain`. A file part is resent as its fallback text, the one that names the link, and is never uploaded again. A prompt whose item is no longer open is refused with `queue-item-closed`. |
+| `bots channel dead [--json]` | Lists every dead letter, oldest first, with its key, channel, chat, state, age since its last move, the parts on record as landed out of all parts, and why it stopped. `--json` prints `{ "version": 1, "deadLetters": [...] }`, each with `key`, `channel`, `conversationId`, `chatThreadId`, `state`, `enqueuedAt`, `updatedAt`, `ageSeconds`, `partCount`, `landedParts`, `runId`, `itemId`, `error` and `mayHaveLanded`. `mayHaveLanded` is true when an earlier try of the entry may have landed, read from the entry and never from its error, and the text line then says `may have landed`. It writes nothing, so a bot run may call it |
+| `bots channel resend <key>` | Shows what landed and asks a typed yes. On yes it queues the whole message again under a new key, `resend-` plus a hash of the old key, and closes the old entry with `resentAs` naming the new one. The new entry goes out on the listener's next tick or the next `bots channel drain`. A file part is resent as its fallback text, the one that names the link, and is never uploaded again. A prompt whose item is no longer open is refused with `queue-item-closed`. An entry whose earlier try may have landed says so before the typed yes, and the runtime refuses its resend with `queue-may-have-landed` unless that was shown |
 | `bots channel dismiss <key>` | Closes the entry without sending anything, so it leaves the list |
 | `bots channel dismiss --older-than <age>` | Closes every dead letter that last moved at least that long ago (`30m`, `12h`, `7d`), after a typed yes that names how many and the oldest. Only the entries that prompt counted are closed, so one that crosses the age while you read it stays open. One a drain or a reconcile holds at that moment stays open and is named, and the verb then exits 1 |
 
@@ -171,7 +171,7 @@ The text list prints the oldest 50 and a line naming how many newer ones it left
 
 Both close verbs refuse an entry that is no dead letter with `queue-not-dead-letter` and exit 4, and refuse an entry a drain or a reconcile holds at that moment with `queue-entry-busy`. The run's delivery row in `bots status` keeps the outcome the send ended with. A resend that is delivered updates that row.
 
-**Reconcile.** A listener whose provider can look a send up by the key the runtime posted it with asks about each `unknown` entry of its channel, at most every 5 minutes, once the entry has stood still for 2 minutes and for up to 24 hours after. It asks about the part that may have landed, only in the chat and thread the drain recorded on that part when it went out; a part written before that record existed is left as it is. Lookups run apart from the listener's drain, and one pass stops starting lookups after 60 seconds, so a slow provider never holds a chat's replies. An entry that moved during its lookup, for example under a platform failure report, keeps that move. The entry moves only on a definite answer:
+**Reconcile.** A listener whose provider can look a send up by the key the runtime posted it with asks about each `unknown` entry of its channel, at most every 5 minutes, once the entry has stood still for 2 minutes and for up to 24 hours after. It asks about the part that may have landed, only in the chat and thread the drain recorded on that part when it went out; a part written before that record existed is left as it is. Lookups run apart from the listener's drain, and one pass stops starting lookups after 60 seconds, so a slow provider never holds a chat's replies. An entry that moved during its lookup, for example under a platform failure report, keeps that move. An entry whose earlier try may have landed is never moved to not sent, because that try went out under a key the lookup does not search. The entry moves only on a definite answer:
 
 | The provider says | Entry | The dead-letter view |
 |-------------------|-------|----------------------|
