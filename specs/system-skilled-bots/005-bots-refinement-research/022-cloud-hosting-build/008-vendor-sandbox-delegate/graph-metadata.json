@@ -192,7 +192,7 @@
     ],
     "causal_summary": "Even on its own host, bots runs every PR task beside the host's state root and credentials",
     "created_at": "2026-12-12T19:16:29Z",
-    "last_save_at": "2026-12-12T19:37:48.843Z",
+    "last_save_at": "2026-12-13T06:28:06.115Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -202,10 +202,10 @@
       "acceptance-criteria.md",
       "goal.md"
     ],
-    "source_fingerprint": "sha256:daab250740fbea9e3e631a447e405e79cdc0d4cee1d933af31282767757858aa",
+    "source_fingerprint": "sha256:83261bb1459ae3d3d2273a5ef75bcc1acbb3a98adfc1448229bb8e5ea3835f01",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "ea6b8c0c92959a0c275e78ff26ba20050311b99c407a037f94de454986ceef55",
+      "spec.md": "c1c578a6c7f850efe0d41e966a2bc1823e90a08c0d542ae43fa60efb1caa9f29",
       "plan.md": "5da729e5a32bff605e585653e01145b04f63c0e59cce0daf27376597d7a2e365",
       "tasks.md": "676b2788fc3a3b1c5fe1f13f179daf6c03289abf98d20be86adf721a5e709629"
     },
