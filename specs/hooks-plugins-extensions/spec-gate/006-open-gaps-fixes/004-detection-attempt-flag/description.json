@@ -1,0 +1,21 @@
+{
+  "level": "2",
+  "specFolder": "hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/004-detection-attempt-flag",
+  "description": "Phase 4: detection-attempt-flag",
+  "keywords": [
+    "phase",
+    "detection-attempt-flag"
+  ],
+  "lastUpdated": "2026-12-13T15:22:53.497Z",
+  "specId": "004",
+  "folderSlug": "detection-attempt-flag",
+  "parentChain": [
+    "hooks-plugins-extensions",
+    "spec-gate",
+    "006-open-gaps-fixes"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "13-12-26_16-22__child-004-docs-written-luna-xhigh-fast-is.md"
+  ]
+}

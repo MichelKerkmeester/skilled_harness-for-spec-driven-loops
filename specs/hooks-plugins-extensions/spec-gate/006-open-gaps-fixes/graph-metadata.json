@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "packet_id": "hooks-plugins-extensions/spec-gate/006-open-gaps-fixes",
+  "spec_folder": "hooks-plugins-extensions/spec-gate/006-open-gaps-fixes",
+  "parent_id": "hooks-plugins-extensions/spec-gate",
+  "children_ids": [
+    "hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/001-trigger-turn-placement-cue",
+    "hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/002-session-root-resolver",
+    "hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/003-question-destination-intent",
+    "hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/004-detection-attempt-flag",
+    "hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/005-report-provenance-adapters",
+    "hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/006-windows-path-containment",
+    "hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/007-stale-limitation-records"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "open gaps fixes phase parent spec"
+    ],
+    "key_topics": [
+      "open",
+      "gaps",
+      "phase",
+      "parent",
+      "spec",
+      "gate",
+      "bind",
+      "session",
+      "packet",
+      "operator",
+      "never",
+      "chose"
+    ],
+    "importance_tier": "important",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs",
+      ".skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts",
+      ".skilled/hooks/decision-capture/claude/decision-capture-posttooluse.mjs",
+      ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs",
+      "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "spec-gate-core.mjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs",
+        "source": "derived"
+      },
+      {
+        "name": "session-stop.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts",
+        "source": "derived"
+      },
+      {
+        "name": "decision-capture-posttooluse.mjs",
+        "kind": "file",
+        "path": ".skilled/hooks/decision-capture/claude/decision-capture-posttooluse.mjs",
+        "source": "derived"
+      },
+      {
+        "name": "spec-gate-core.test.mjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Packet",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Purpose Every",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The spec gate can bind a session to a packet the operator never chose: a first prompt that only quotes one packet path, or a menu answer to a question that was not about placement",
+    "created_at": "2026-12-13T14:00:15Z",
+    "last_save_at": "2026-12-13T15:22:53.523Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md"
+    ],
+    "source_fingerprint": "sha256:1c6e2d47b7ff7b45cc9dc67954ed26cd946574faa925678da16f7a35a2c8d004",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "836dfbb6003bfd7583a8584939b2d8082277572749f21abeeb4d196640776d4b"
+    },
+    "last_active_child_id": "hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/004-detection-attempt-flag",
+    "last_active_at": "2026-12-13T15:22:53.523Z"
+  }
+}

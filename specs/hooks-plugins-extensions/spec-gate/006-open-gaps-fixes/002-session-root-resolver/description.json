@@ -1,0 +1,21 @@
+{
+  "level": "2",
+  "specFolder": "hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/002-session-root-resolver",
+  "description": "Phase 2: session-root-resolver",
+  "keywords": [
+    "phase",
+    "session-root-resolver"
+  ],
+  "lastUpdated": "2026-12-13T14:41:12.006Z",
+  "specId": "002",
+  "folderSlug": "session-root-resolver",
+  "parentChain": [
+    "hooks-plugins-extensions",
+    "spec-gate",
+    "006-open-gaps-fixes"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "13-12-26_15-41__gap-1-fixed-the-claude-stop-hook-now-resolves-its.md"
+  ]
+}
