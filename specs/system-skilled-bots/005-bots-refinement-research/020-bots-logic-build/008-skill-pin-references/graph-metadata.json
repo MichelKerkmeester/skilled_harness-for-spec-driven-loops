@@ -53,6 +53,7 @@
       ".skilled/skills/system-skilled-bots/scripts/bot-check.cjs",
       ".skilled/skills/system-skilled-bots/assets/bot-template.txt",
       ".skilled/skills/system-skilled-bots/assets/recipes/commit-reviewer/bot.txt",
+      ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts",
       ".skilled/bin/bots.cjs",
       "scratch/digest-inputs.md",
       ".skilled/skills/system-spec-kit/templates/examples/level-1/implementation-summary.md",
@@ -150,6 +151,12 @@
         "source": "derived"
       },
       {
+        "name": "run-record.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts",
+        "source": "derived"
+      },
+      {
         "name": "bots.cjs",
         "kind": "file",
         "path": ".skilled/bin/bots.cjs",
@@ -196,17 +203,11 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Problem Statement Skill",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "Skill names must match `SKILLNAMEPATTERN` (`^[a-z0-9][a-z0-9-]$`) and resolve to `.skilled/skills/<name>/SKILL.md`, so a hub mode cannot be named",
     "created_at": "2026-12-12T19:15:54Z",
-    "last_save_at": "2026-12-13T04:45:03.614Z",
+    "last_save_at": "2026-12-13T05:23:07.316Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -217,13 +218,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:737c48821876736f02e46ba3bd4d68293c82153d91166637028a4d06643991ff",
+    "source_fingerprint": "sha256:d9e24cb610cd88baf90c51b569b8ffc331f4ecf9eb5370dc3c6c2137798c1765",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "bd8c8c7e5ea6e0b271545d6fa69184bb798d66669139e79cffa40b3405556b5d",
       "plan.md": "4fcb41a65df6bac5f23ab06210bacf159f6dcd3abb9931692e07da041a4db529",
       "tasks.md": "892404fd9b00b04eda66633371f5ade5ca3886535022f2366748dd5fc66477fa",
-      "implementation-summary.md": "ed2d2a9cd0465cd22dbd0e11a00eaed8c8cf6e1701cde98cc43814462d55c1cd"
+      "implementation-summary.md": "7ae5d2baabec57daef70375344807ce8a05cc347f84e279f59d9bc01f685e947"
     },
     "last_active_at": null
   }

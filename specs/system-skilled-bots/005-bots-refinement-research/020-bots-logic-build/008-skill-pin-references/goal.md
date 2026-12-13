@@ -73,6 +73,7 @@ and findings belong here.
 | Phase planned | Done | Spec docs written 2026-12-12 on `5bd376a5991` |
 | Targeted baseline | Recorded | On `4507185e285`: the ten affected test files 488 passed (488), typecheck exit 0 |
 | Build | Done | 2026-12-13: the ten affected files 503 passed (503), typecheck exit 0; the whole runtime suite is the coordinator's merge gate |
+| Review fixes | Done | 2026-12-13: links refused below .skilled/skills, real paths pinned, pin gaps refused, enable refuses an unparsable BOT.md, dispatch-time digest check, run record field; the ten files 510 passed (510), typecheck exit 0 |
 
 ### Deviations and findings
 

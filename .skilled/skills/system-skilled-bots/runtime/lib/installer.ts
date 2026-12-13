@@ -1671,10 +1671,22 @@ export function enableSchedule(input: InstallInput): Result<SwitchReport> {
         bytes = null;
       }
       if (bytes !== null) {
-        // The references come from the same bytes the digest names, so the approval never pins a list it did not read.
+        // The references come from the same bytes the digest names, so the approval never pins a list it did
+        // not read. A definition that does not parse is refused rather than approved with no references, since
+        // the approval could not say which files it pins.
         const parsed = parseDefinition(bytes.toString('utf8'));
-        const skillReferences = parsed.ok ? parsed.value.skillReferences : [];
-        approveDefinition({ ...approvalTarget, skilledTree: input.skilledTree, definitionDigest: digestOf(bytes), by: 'enable', skillReferences, ...(input.now !== undefined ? { now: input.now } : {}) });
+        if (!parsed.ok) {
+          return { ok: false, reason: 'definition-malformed', detail: `bots/${input.botId}/BOT.md: ${parsed.reason}${parsed.detail !== undefined ? `: ${parsed.detail}` : ''}` };
+        }
+        // A bot with no schedule runs from the queue, so its references are pinned in the tree the drain job reads.
+        const drainTree = readInstallRecord(context.value.stateRoot, context.value.identity, 'drain')?.skilledTree ?? input.skilledTree;
+        let skilledTree: string;
+        try {
+          skilledTree = realpathSync(drainTree);
+        } catch {
+          return { ok: false, reason: 'skilled-tree-refused', detail: `skilled-tree-missing: ${drainTree}; pass --skilled-tree <primary checkout> or set "skilledTree" in bots/config.json` };
+        }
+        approveDefinition({ ...approvalTarget, skilledTree, definitionDigest: digestOf(bytes), by: 'enable', skillReferences: parsed.value.skillReferences, ...(input.now !== undefined ? { now: input.now } : {}) });
       }
     }
     return { ok: true, value: { installed: false, labels: [], steps: [] } };

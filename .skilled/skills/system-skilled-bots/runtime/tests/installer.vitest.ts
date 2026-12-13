@@ -9,7 +9,7 @@
 
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -60,7 +60,7 @@ import { resolveBotContext } from '../lib/runner.js';
 import { readSwitch, setSwitch } from '../lib/switches.js';
 import { enqueueFromCheckout } from '../lib/request-queue.js';
 import { defaultRepoConfig } from '../lib/repo-config.js';
-import { checkRunFolder, drainBackoffFile, identityStatePaths, installFile, PINNED_STATE_ROOT_ENV, runRoot, userStateRoot, writeStateFile } from '../lib/state-root.js';
+import { approvalFile, checkRunFolder, drainBackoffFile, identityStatePaths, installFile, PINNED_STATE_ROOT_ENV, runRoot, userStateRoot, writeStateFile } from '../lib/state-root.js';
 import { entries, queueOf } from './queue-support.js';
 import { approveBots, botWorld, BOTS_CLI, filesUnder } from './runner-support.js';
 import { cleanupTemp, isolatedEnv, tempDir, tempRepo, tempSkilledTree, writeConfig } from './support.js';
@@ -2624,5 +2624,24 @@ describe('a metered provider key never reaches a job unless the install chose it
     expect(meteredKeysInJob(plist, {})).toEqual(['MISTRAL_API_KEY']);
     expect(meteredKeysInJob(plist, { ANTHROPIC_AUTH_TOKEN: 'x', HOME: '/home' })).toEqual(['ANTHROPIC_AUTH_TOKEN', 'MISTRAL_API_KEY']);
     expect(meteredKeysInJob(plist.replace('MISTRAL_API_KEY', 'XDG_STATE_HOME'), {})).toEqual([]);
+  });
+});
+
+describe('enable of a bot with no schedule and skill references', () => {
+  it('pins each reference against the real tree, and refuses to approve a definition that does not parse', () => {
+    const world = installWorld();
+    const skill = join(world.skilledTree, '.skilled', 'skills', 'sk-code', 'sk-code-review', 'SKILL.md');
+    mkdirSync(dirname(skill), { recursive: true });
+    writeFileSync(skill, 'review\n');
+    const bot = join(world.checkoutRoot, 'bots', 'digest', 'BOT.md');
+    writeFileSync(bot, cronBot('digest', '*/15 * * * *', 'cli-codex', ['skills: [{ref: sk-code/sk-code-review}]']));
+    expect(enableSchedule(world.input()).ok).toBe(true);
+    const approval = JSON.parse(readFileSync(approvalFile(world.stateRoot, IDENTITY, 'digest'), 'utf8')) as { skillReferenceDigests?: Record<string, { path: string }> };
+    expect(approval.skillReferenceDigests?.['sk-code/sk-code-review']?.path).toBe(realpathSync(skill));
+
+    rmSync(approvalFile(world.stateRoot, IDENTITY, 'digest'));
+    writeFileSync(bot, cronBot('digest', '*/15 * * * *', 'cli-codex', ['skills: [{ref: ../outside}]']));
+    expect(enableSchedule(world.input())).toMatchObject({ ok: false, reason: 'definition-malformed', detail: expect.stringContaining('skills-ref-outside') });
+    expect(existsSync(approvalFile(world.stateRoot, IDENTITY, 'digest'))).toBe(false);
   });
 });

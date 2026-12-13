@@ -49,7 +49,7 @@ import {
 import { classifyAction, clipAction, declaredKinds, grantKinds, mentionedKinds, wordKind } from './action-kind.js';
 import { resolveActor } from './actor.js';
 import { decideApproval } from './approval-ladder.js';
-import { approveDefinition, checkApproval, digestOf, driftedFiles } from './approval.js';
+import { approveDefinition, checkApproval, digestOf, driftedFiles, unpinnedReferenceReads } from './approval.js';
 import { resolveApps, restoreTreeUtcpConfig, UTCP_CONFIG_NAME, writeRunUtcpConfig } from './apps.js';
 import { CHAT_SOURCE } from './conversation.js';
 import { definitionPath, parseDefinition, readAgentsFile } from './definition.js';
@@ -1571,7 +1571,16 @@ async function runSeeded(
   const runFolderPath = evidence.runFolder;
 
   // An unattended run trusts nothing a drifted file says, its trigger included, so this comes first.
-  const approval = { stateRoot: context.stateRoot, identity: context.identity, checkoutRoot: context.checkoutRoot, skilledTree: context.skilledTree, botId: input.botId, definitionDigest: seed.definitionDigest };
+  // The references come from the same bytes as the digest, so a listed reference the approval never pinned is refused too.
+  const approval = {
+    stateRoot: context.stateRoot,
+    identity: context.identity,
+    checkoutRoot: context.checkoutRoot,
+    skilledTree: context.skilledTree,
+    botId: input.botId,
+    definitionDigest: seed.definitionDigest,
+    listedReferences: parsed.ok ? parsed.value.skillReferences : null,
+  };
   if (request.kind !== 'manual') {
     const unapproved = checkApproval(approval);
     if (unapproved !== null) return refusalRecord(context.stateRoot, seed, unapproved.cause, unapproved.detail, null, null);
@@ -1895,7 +1904,16 @@ async function runSeeded(
     if (resumeItem === null && definition.skillReferences.length > 0) {
       const resolved = loadSkillReferences({ skilledTree: context.skilledTree, references: definition.skillReferences });
       if (!resolved.ok) return refusalRecord(context.stateRoot, seed, resolved.reason as RefusalCause, resolved.detail ?? null, null, nonce);
+      // The approval was checked when the run started; a file that changed since is caught here. The child
+      // reads the file after this, by path, so the window between this read and its own stays open.
+      if (request.kind !== 'manual') {
+        const moved = unpinnedReferenceReads({ stateRoot: context.stateRoot, identity: context.identity, botId: input.botId }, resolved.value);
+        if (moved.length > 0) {
+          return refusalRecord(context.stateRoot, seed, 'definition-drifted', `${moved.join(' and ')} changed after the run's approval check; review the change, then run bots enable ${input.botId} or run it by hand to approve it`, null, nonce);
+        }
+      }
       skillReferences = resolved.value;
+      seed.posture = { ...seed.posture, skillReferences: skillReferences.map(({ ref, digest }) => ({ ref, digest })) };
     }
     if (resumeItem !== null) {
       const parked = readRunRecord(context.stateRoot, context.identity, resumeItem.runId);

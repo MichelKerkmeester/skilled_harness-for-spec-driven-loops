@@ -6,7 +6,7 @@ trigger_phrases:
   - "skills key"
   - "bots skill propose"
   - "skill body in the prompt"
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # Bot skills
@@ -27,7 +27,7 @@ A bot that repeats a procedure the repository already documents names that skill
 
 ### References
 
-An entry may instead be a reference, `{ref: <skill>}` or `{ref: <skill>/<mode>}`, which names a skill or a hub mode too large to inline. It resolves only to that `SKILL.md` under `.skilled/skills/` and never to a proposal under `.skilled/bot-skills/`, which loads by name alone. A path with `..`, a slash at either end, a backslash or a third segment refuses `skills-ref-outside`, and a malformed entry refuses `skills-ref-invalid`. The body never reaches the prompt, so neither byte cap applies: the prompt names the file in one line, labelled untrusted, for the child to read. The definition approval records the digest of each referenced file, so a changed or deleted file refuses the next unattended run `definition-drifted`, and a file that names nothing refuses `skill-unknown`.
+An entry may instead be a reference, `{ref: <skill>}` or `{ref: <skill>/<mode>}`, which names a skill or a hub mode too large to inline. It resolves only to that `SKILL.md` under `.skilled/skills/` and never to a proposal under `.skilled/bot-skills/`, which loads by name alone. A path with `..`, a slash at either end, a backslash or a third segment refuses `skills-ref-outside`, and a malformed entry refuses `skills-ref-invalid`. The body never reaches the prompt, so neither byte cap applies: the prompt names the file in one line, labelled untrusted, for the child to read. The definition approval records the digest of each referenced file, so a changed or deleted file refuses the next unattended run `definition-drifted`, and a file that names nothing refuses `skill-unknown`. No symbolic link below `.skilled/skills/` is followed: a linked folder or a linked `SKILL.md` refuses `skill-ref-escapes`. The pin records the file's real path, an approval with no pin for a listed reference refuses `definition-drifted`, and the run record keeps each reference with the digest of the bytes the run read.
 
 ### The block
 

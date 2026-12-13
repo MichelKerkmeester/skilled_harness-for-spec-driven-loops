@@ -48,7 +48,9 @@ A bot's `skills` list now takes a reference entry beside a name: `{ref: sk-git}`
 
 The prompt gets one line per reference, after the skill blocks and before the decision marker. The line names the absolute SKILL.md to read, labels the file untrusted the way a skill block is, and names the folder its relative links resolve against.
 
-The definition approval is the pin. Each approval write (install, enable, manual run) records, per reference, the file relative to the Skilled tree and the `sha256:` digest of its bytes. An unattended run whose referenced file changed or went away is refused as `definition-drifted`, and the refusal names the file. As decision D1 says, every reference, one segment or two, resolves only to its SKILL.md under `.skilled/skills`. A reference never reaches `.skilled/bot-skills`, so a file a run wrote there can never answer one, even with identical bytes. Proposals still load by name through the existing loader. A check given no Skilled tree reads every pinned reference as changed, and a damaged reference map makes the approval unreadable, so both cases fail closed.
+The definition approval is the pin. Each approval write (install, enable, manual run) records, per reference, the real path of its SKILL.md and the `sha256:` digest of its bytes. An unattended run whose referenced file changed or went away is refused as `definition-drifted`, and the refusal names the file. As decision D1 says, every reference, one segment or two, resolves only to its SKILL.md under `.skilled/skills`. A reference never reaches `.skilled/bot-skills`, so a file a run wrote there can never answer one, even with identical bytes. Proposals still load by name through the existing loader. A check given no Skilled tree reads every pinned reference as changed, and a damaged reference map makes the approval unreadable, so both cases fail closed.
+
+After review, references stopped following links. `readSkillReference` resolves the `.skilled/skills` root once with realpath, because a vendored or linked checkout reaches its tree through a link above it. Below the root, it lstat-s each folder of the reference and the SKILL.md and refuses any link as `skill-ref-escapes`. The file must be a regular file whose real path sits under the real root. Its bytes are read through a descriptor opened with O_NOFOLLOW and checked again with fstat. The approval pin uses the same reader and records the real path, so swapping SKILL.md for a link, or repointing a linked root at another tree, refuses as drifted. The approval check also takes the reference list parsed from the same BOT.md bytes, and refuses an unattended run when a listed reference has no pin, as in an approval an older runtime wrote, or when a pin's reference is no longer listed. The no-schedule `enable` refuses `definition-malformed` rather than approve a BOT.md that does not parse, and it pins against the real tree the drain job reads. At dispatch an unattended run compares the bytes it read with the pin once more. The run record keeps each reference and its digest under `posture.skillReferences`.
 
 Install refuses a reference that names no file (`skill-unknown`), as it already did for names. The checker gives a resolving reference a `PASS: skill-references` line and fails one that resolves nowhere as `skills-unknown`. Both review recipes now pin sk-code-review by reference. The template and the four operator docs that describe skills entries document the form.
 
@@ -66,7 +68,8 @@ Install refuses a reference that names no file (`skill-unknown`), as it already 
 | `.skilled/skills/system-skilled-bots/assets/bot-template.txt` | Modified | Documents the reference form |
 | `.skilled/skills/system-skilled-bots/assets/recipes/commit-reviewer/bot.txt`, `.../review-then-fix/bot.txt` | Modified | `skills: [{ref: sk-code/sk-code-review}]` |
 | `skilled-bot-creation/references/bot-definition.md`, `feature-catalog/skills/bot-skills.md`, `feature-catalog/definition/bot-definition-contract.md`, `USER-GUIDE.md` (under `.skilled/skills/system-skilled-bots/`) | Modified | One short paragraph each on the reference form |
-| `runtime/tests/skills.vitest.ts`, `approval.vitest.ts`, `dispatch.vitest.ts`, `definition.vitest.ts`, `bot-check.vitest.ts`, `recipe-gate.vitest.ts` | Modified | Fifteen new cases: parse, resolve, a proposal-only name refused as a reference, outside paths, malformed entries, the inline form, drift by edit and by a deleted skill with a same-bytes proposal beside it, fail-closed checks, the prompt line, the checker and the recipe pins |
+| `.skilled/skills/system-skilled-bots/runtime/lib/run-record.ts`, `run-context.ts` | Modified | `posture.skillReferences` and its check; the `skill-ref-escapes` refusal cause |
+| `runtime/tests/skills.vitest.ts`, `approval.vitest.ts`, `dispatch.vitest.ts`, `definition.vitest.ts`, `bot-check.vitest.ts`, `recipe-gate.vitest.ts`, `installer.vitest.ts` | Modified | Cases for links (a linked SKILL.md, two linked folders, a linked root, a post-approval swap to a link), an approval with no reference pins, the pin gaps, the dispatch-time read, the no-schedule enable, the run record field and, from the first build, fifteen cases: parse, resolve, a proposal-only name refused as a reference, outside paths, malformed entries, the inline form, drift by edit and by a deleted skill with a same-bytes proposal beside it, fail-closed checks, the prompt line, the checker and the recipe pins |
 
 <!-- /ANCHOR:what-built -->
 ---
@@ -92,7 +95,8 @@ The tests came first: before the code, the skills, dispatch and definition files
 | The approval, not the install record's `skillDigests`, pins references | The spec asks for refuse-as-drifted, and the approval already covers every unattended kind (scheduled, queued, resume) |
 | Every reference resolves only under `.skilled/skills` | Decision D1, confirmed by the coordinator. A bot-written proposal can never answer a reference |
 | The prompt names the absolute file under the Skilled tree | That is the file whose digest the approval pinned, and a child that starts in a worktree would otherwise resolve a relative path against the wrong tree |
-| Reference digests stay out of the run record | The run record schema was not in scope, and the approval already holds the pin |
+| A linked `.skilled/skills` root resolves once, and its real path is pinned | A vendored or linked checkout reaches its tree through a link. Pinning the real path makes a repointed root read as drift |
+| The run record keeps `{ref, digest}` per reference | The approval is overwritten on the next re-approval, so the record is what shows which bytes a run was told to read |
 
 <!-- /ANCHOR:decisions -->
 ---
@@ -103,8 +107,8 @@ The tests came first: before the code, the skills, dispatch and definition files
 | Test Type | Status | Notes |
 |-----------|--------|-------|
 | Targeted baseline | Pass | On `4507185e285`: the ten affected files 488 passed (488), `npm run typecheck` exit 0 |
-| Targeted final | Pass | `npx vitest run --no-coverage` on skills, approval, dispatch, recipe-gate, definition, bot-check, installer, runner, skill-proposal and cli-run: 503 passed (503), 0 failed, delta +15 |
-| Acceptance filters | Pass | skills `-t reference` 7 passed; skills `-t outside` 2 passed; skills `-t inline` 2 passed; approval `-t reference` 3 passed; dispatch `-t reference` 2 passed; 0 failed in each |
+| Targeted final | Pass | `npx vitest run --no-coverage` on skills, approval, dispatch, recipe-gate, definition, bot-check, installer, runner, skill-proposal and cli-run: 510 passed (510), 0 failed, delta +22 over the baseline (503 after the first build, +7 for the review fixes); `tests/run-record.vitest.ts` 20 passed |
+| Acceptance filters | Pass | skills `-t reference` 9 passed; skills `-t outside` 2 passed; skills `-t inline` 2 passed; approval `-t reference` 7 passed; dispatch `-t reference` 2 passed; 0 failed in each |
 | Typecheck | Pass | `npm run typecheck` exit 0 |
 | Whole suite | Not run here | The builder brief leaves the whole suite to the coordinator at merge time |
 
@@ -115,6 +119,6 @@ The tests came first: before the code, the skills, dispatch and definition files
 ## Known Limitations
 
 1. **A manual run re-approves.** A run a person types approves the referenced files as they are, the way it approves the definition. The refusal covers unattended runs only, as the spec asks.
-2. **Symlinks are followed.** A reference resolves lexically under `.skilled/skills`, and a symlinked skill folder is read through, the same way the name loader reads one.
+2. **The child's own read is unchecked.** The run compares the bytes it reads at dispatch with the pin, but a reference is never inlined, and the child reads the file later by path. A change in that last window is not caught.
 
 <!-- /ANCHOR:limitations -->

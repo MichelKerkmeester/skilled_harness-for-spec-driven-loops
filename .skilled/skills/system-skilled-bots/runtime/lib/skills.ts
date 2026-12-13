@@ -18,12 +18,14 @@
 // refuses the next unattended run as drifted.
 
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { closeSync, constants as fsConstants, fstatSync, lstatSync, openSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
+import { dirname, join, sep } from 'node:path';
 
 import { escapeReservedTags } from './memory.js';
 import { readRunRecord } from './run-record.js';
 import { identityStatePaths, installFile } from './state-root.js';
+
+import type { Stats } from 'node:fs';
 
 import type { Result } from './repo-config.js';
 
@@ -71,7 +73,7 @@ export interface SkillEntries {
   references: string[];
 }
 
-/** One reference resolved: the reference as written, the absolute SKILL.md it names and the SHA-256 hex of its bytes. */
+/** One reference resolved: the reference as written, the real path of the SKILL.md it names and the SHA-256 hex of its bytes. */
 export interface ResolvedSkillReference {
   ref: string;
   path: string;
@@ -109,15 +111,88 @@ export function botSkillFile(skilledTree: string, name: string): string {
 }
 
 /**
- * The one file a reference resolves to: its SKILL.md under `.skilled/skills`.
+ * The file a reference names, as written: its SKILL.md under `.skilled/skills`.
  * A reference never reaches the bots-owned proposal folder, so a file a run
- * wrote can never answer it; a proposal is pinned by name instead.
+ * wrote there can never answer it; a proposal is pinned by name instead. This
+ * path is only a label for a refusal: `readSkillReference` decides what is read.
  *
  * @param skilledTree - The folder that holds `.skilled`.
  * @param ref - A reference that already passed the parse.
  */
 export function skillReferenceFile(skilledTree: string, ref: string): string {
   return join(skilledTree, '.skilled', 'skills', ...ref.split('/'), 'SKILL.md');
+}
+
+/** The error code of a failed file call, or `unknown error`. */
+function errorCode(error: unknown): string {
+  return (error as NodeJS.ErrnoException | null)?.code ?? 'unknown error';
+}
+
+/**
+ * Read the one SKILL.md a reference names, refusing every way a link could
+ * point it somewhere else. The `.skilled/skills` root is resolved once with
+ * realpath, because a vendored or linked checkout reaches its Skilled tree
+ * through a link above it, and the real file path that comes back is what a
+ * pin records, so a root repointed at another tree reads as a change. Below
+ * the root no link is followed: each folder of the reference and the SKILL.md
+ * itself are lstat-ed and a link refuses, the file must be a regular file, its
+ * real path must sit under the real root, and its bytes are read through a
+ * descriptor opened with O_NOFOLLOW where the platform has it, then checked
+ * again with fstat.
+ *
+ * @param skilledTree - The folder that holds `.skilled`.
+ * @param ref - A reference that already passed the parse.
+ * @returns The real path and the bytes read, or `skill-unknown`, `skill-ref-escapes` or `skill-unreadable`.
+ */
+export function readSkillReference(skilledTree: string, ref: string): Result<{ path: string; bytes: Buffer }> {
+  let root: string;
+  try {
+    root = realpathSync(join(skilledTree, '.skilled', 'skills'));
+  } catch (error: unknown) {
+    const code = errorCode(error);
+    if (code === 'ENOENT' || code === 'ENOTDIR') return { ok: false, reason: 'skill-unknown', detail: ref };
+    return { ok: false, reason: 'skill-unreadable', detail: `${ref} (${code})` };
+  }
+  let path = root;
+  for (const part of [...ref.split('/'), 'SKILL.md']) {
+    path = join(path, part);
+    let stat: Stats;
+    try {
+      stat = lstatSync(path);
+    } catch (error: unknown) {
+      const code = errorCode(error);
+      if (code === 'ENOENT' || code === 'ENOTDIR') return { ok: false, reason: 'skill-unknown', detail: ref };
+      return { ok: false, reason: 'skill-unreadable', detail: `${ref} (${code})` };
+    }
+    if (stat.isSymbolicLink()) return { ok: false, reason: 'skill-ref-escapes', detail: `${ref}: ${path} is a symbolic link` };
+    if (part === 'SKILL.md' && !stat.isFile()) return { ok: false, reason: 'skill-unreadable', detail: `${ref} (not a regular file)` };
+  }
+  let real: string;
+  try {
+    real = realpathSync(path);
+  } catch (error: unknown) {
+    return { ok: false, reason: 'skill-unreadable', detail: `${ref} (${errorCode(error)})` };
+  }
+  if (real !== path || !real.startsWith(`${root}${sep}`)) return { ok: false, reason: 'skill-ref-escapes', detail: `${ref}: ${real} is outside ${root}` };
+  // O_NOFOLLOW is absent on Windows; there the lstat walk above is the guard.
+  const noFollow = fsConstants.O_NOFOLLOW ?? 0;
+  let fd: number;
+  try {
+    fd = openSync(path, fsConstants.O_RDONLY | noFollow);
+  } catch (error: unknown) {
+    const code = errorCode(error);
+    if (code === 'ELOOP' || code === 'EMLINK') return { ok: false, reason: 'skill-ref-escapes', detail: `${ref}: ${path} is a symbolic link` };
+    if (code === 'ENOENT') return { ok: false, reason: 'skill-unknown', detail: ref };
+    return { ok: false, reason: 'skill-unreadable', detail: `${ref} (${code})` };
+  }
+  try {
+    if (!fstatSync(fd).isFile()) return { ok: false, reason: 'skill-unreadable', detail: `${ref} (not a regular file)` };
+    return { ok: true, value: { path, bytes: readFileSync(fd) } };
+  } catch (error: unknown) {
+    return { ok: false, reason: 'skill-unreadable', detail: `${ref} (${errorCode(error)})` };
+  } finally {
+    closeSync(fd);
+  }
 }
 
 /**
@@ -292,14 +367,15 @@ export function loadSkills(input: {
 /**
  * Resolve every reference once, in list order, reading each file only for its
  * digest, and stop at the first refusal so no run starts with a reference that
- * names nothing. No cap applies, because no body reaches the prompt.
+ * names nothing or reaches through a link. No cap applies, because no body
+ * reaches the prompt.
  *
- * @returns Each reference with its file and digest, or `skill-unknown` or `skill-unreadable`.
+ * @returns Each reference with its real file and digest, or `skill-unknown`, `skill-ref-escapes` or `skill-unreadable`.
  */
 export function loadSkillReferences(input: { skilledTree: string; references: readonly string[] }): Result<ResolvedSkillReference[]> {
   const resolved: ResolvedSkillReference[] = [];
   for (const ref of input.references) {
-    const read = readFirstSkillFile([skillReferenceFile(input.skilledTree, ref)], ref);
+    const read = readSkillReference(input.skilledTree, ref);
     if (!read.ok) return read;
     resolved.push({ ref, path: read.value.path, digest: skillDigest(read.value.bytes) });
   }

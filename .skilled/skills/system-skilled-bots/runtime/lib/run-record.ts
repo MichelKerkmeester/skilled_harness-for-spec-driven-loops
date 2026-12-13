@@ -205,6 +205,8 @@ export interface HonoredPosture {
   secretsUsed?: string[];
   /** Each skill body the run loaded, by name and the SHA-256 hex of its bytes, in list order and never the text. A record written before the field, or a run that loaded none, reads as none. */
   skills?: Array<{ name: string; digest: string }>;
+  /** Each skill reference the run's prompt named, by reference and the SHA-256 hex of the bytes the run read, in list order. A record written before the field, or a run that named none, reads as none. */
+  skillReferences?: Array<{ ref: string; digest: string }>;
 }
 
 /** How a run ended: its raw reason, its failure class, the item it parked and any refusal. */
@@ -364,6 +366,14 @@ function isOptionalNameList(value: unknown): boolean {
   return value === undefined || (Array.isArray(value) && value.every((name) => typeof name === 'string'));
 }
 
+/** True for an absent list or an array of reference and digest pairs, each digest a lower-case SHA-256 hex. */
+function isOptionalReferenceList(value: unknown): boolean {
+  return value === undefined || (Array.isArray(value) && value.every((entry) => isPlainObject(entry)
+    && typeof entry.ref === 'string'
+    && typeof entry.digest === 'string'
+    && /^[0-9a-f]{64}$/.test(entry.digest)));
+}
+
 /** True for an absent list or an array of name and digest pairs, each digest a lower-case SHA-256 hex. */
 function isOptionalSkillList(value: unknown): boolean {
   return value === undefined || (Array.isArray(value) && value.every((entry) => isPlainObject(entry)
@@ -388,6 +398,7 @@ export function validateRunRecord(raw: unknown): Result<RunRecord> {
   const record = raw as unknown as RunRecord;
   if (!isOptionalNameList((record.posture as unknown as Record<string, unknown>).secretsUsed)) return { ok: false, reason: 'record-field-invalid', detail: 'posture.secretsUsed' };
   if (!isOptionalSkillList((record.posture as unknown as Record<string, unknown>).skills)) return { ok: false, reason: 'record-field-invalid', detail: 'posture.skills' };
+  if (!isOptionalReferenceList((record.posture as unknown as Record<string, unknown>).skillReferences)) return { ok: false, reason: 'record-field-invalid', detail: 'posture.skillReferences' };
   if (!isInjectionWarningList((record.request as unknown as Record<string, unknown>).injectionWarnings)) return { ok: false, reason: 'record-field-invalid', detail: 'request.injectionWarnings' };
 
   if (typeof record.identity.runId !== 'string' || record.identity.runId === '') {

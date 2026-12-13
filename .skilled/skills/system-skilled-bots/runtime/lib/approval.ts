@@ -21,10 +21,10 @@
 
 import { createHash } from 'node:crypto';
 import { lstatSync, mkdirSync, readFileSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { dirname, join } from 'node:path';
 
 import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loop/atomic-state.js';
-import { parseSkillEntries, skillReferenceFile } from './skills.js';
+import { parseSkillEntries, readSkillReference, skillReferenceFile } from './skills.js';
 import { approvalFile, STATE_DIR_MODE } from './state-root.js';
 
 // ───────────────────────────────────────────────────────────────────
@@ -34,7 +34,7 @@ import { approvalFile, STATE_DIR_MODE } from './state-root.js';
 /** The operator act an approval came from. */
 export type ApprovalSource = 'install' | 'enable' | 'manual-run';
 
-/** One approved skill reference: the file it resolved to, relative to the Skilled tree, and the digest of its bytes. */
+/** One approved skill reference: the real path of the file it resolved to and the digest of its bytes. */
 export interface ReferencePin {
   path: string;
   digest: string;
@@ -109,26 +109,25 @@ export function agentsDigest(checkoutRoot: string, botId: string): string {
   }
 }
 
+/** The pin marker of a reference that reaches its file through a symbolic link. */
+const LINKED_REFERENCE_DIGEST = 'link';
+
 /**
- * The pin of one skill reference as the Skilled tree holds it now: its file
- * relative to the tree and the digest of its bytes. A file that is not there
- * pins `absent`, so one that appears later reads as a change; one that does not
- * read pins the fixed marker the AGENTS.md digest uses, and the run then names
- * the refusal.
+ * The pin of one skill reference as the Skilled tree holds it now: the real
+ * path of its SKILL.md and the digest of the bytes read through the same
+ * link-refusing reader the run uses. A file that is not there pins `absent`,
+ * so one that appears later reads as a change. A file reached through a link
+ * pins `link` and one that does not read pins `unreadable`, so either fails
+ * the approval check, and the run then names the refusal.
  *
  * @param skilledTree - The folder that holds `.skilled`.
  * @param ref - A reference that already passed the parse.
  */
 export function referencePin(skilledTree: string, ref: string): ReferencePin {
-  const path = skillReferenceFile(skilledTree, ref);
-  const shown = relative(skilledTree, path);
-  try {
-    return { path: shown, digest: digestOf(readFileSync(path)) };
-  } catch (error: unknown) {
-    const code = (error as NodeJS.ErrnoException | null)?.code;
-    if (code === 'ENOENT' || code === 'ENOTDIR') return { path: shown, digest: ABSENT_DIGEST };
-    return { path: shown, digest: UNREADABLE_AGENTS_DIGEST };
-  }
+  const read = readSkillReference(skilledTree, ref);
+  if (read.ok) return { path: read.value.path, digest: digestOf(read.value.bytes) };
+  const marker = read.reason === 'skill-unknown' ? ABSENT_DIGEST : read.reason === 'skill-ref-escapes' ? LINKED_REFERENCE_DIGEST : UNREADABLE_AGENTS_DIGEST;
+  return { path: skillReferenceFile(skilledTree, ref), digest: marker };
 }
 
 /** The digest of a checkout's `bots/config.json`. */
@@ -148,6 +147,12 @@ export interface ApprovalInput {
   botId: string;
   /** The folder that holds `.skilled`, where skill references resolve. A check without it reads every pinned reference as changed. */
   skilledTree?: string;
+  /**
+   * The references the definition being checked lists, parsed from the same bytes as its digest. Given, a
+   * listed reference with no pin, or a pin for one no longer listed, reads as a change, so an approval written
+   * before references were pinned never lets a reference run unpinned. Null when the definition does not parse.
+   */
+  listedReferences?: readonly string[] | null;
 }
 
 /**
@@ -205,26 +210,65 @@ export function readApproval(stateRoot: string, identity: string, botId: string)
 }
 
 /**
- * The referenced skill files that differ from their pins, each named by its
- * file relative to the Skilled tree. Every pin counts as changed when no
- * Skilled tree was given to read it in.
+ * The pinned reference files whose real path or bytes changed, each named by
+ * its path now. Every pin counts as changed when no Skilled tree was given to
+ * read it in.
  */
-function changedReferences(approval: DefinitionApproval, skilledTree: string | undefined): string[] {
+function changedReferences(approval: DefinitionApproval, input: ApprovalInput): string[] {
   return Object.entries(approval.skillReferenceDigests ?? {}).flatMap(([ref, pinned]) => {
-    if (skilledTree === undefined) return [pinned.path];
-    const now = referencePin(skilledTree, ref);
+    if (input.skilledTree === undefined) return [pinned.path];
+    const now = referencePin(input.skilledTree, ref);
     return now.path === pinned.path && now.digest === pinned.digest ? [] : [now.path];
   });
 }
 
-/** The checkout-relative files whose bytes differ from an approval, in a fixed order, then the referenced skill files relative to the Skilled tree. */
+/**
+ * The listed references the approval holds no pin for, and the pins whose
+ * reference the definition no longer lists. An approval written before
+ * references were pinned, or one written over a definition that did not
+ * parse, holds no pins, and without this check its references would run
+ * unpinned.
+ */
+function referencePinGaps(approval: DefinitionApproval, listed: readonly string[] | null | undefined): string[] {
+  if (listed === null || listed === undefined) return [];
+  const pins = approval.skillReferenceDigests ?? {};
+  return [
+    ...listed.filter((ref) => !Object.hasOwn(pins, ref)),
+    ...Object.keys(pins).filter((ref) => !listed.includes(ref)),
+  ];
+}
+
+/** The checkout-relative files whose bytes differ from an approval, in a fixed order, then the references that differ. */
 function changedSince(approval: DefinitionApproval, input: ApprovalInput & { definitionDigest: string }): string[] {
   return [
     ...(approval.definitionDigest !== input.definitionDigest ? [`bots/${input.botId}/BOT.md`] : []),
     ...(approval.configDigest !== configDigest(input.checkoutRoot) ? [CONFIG_RELATIVE] : []),
     ...((approval.agentsDigest ?? ABSENT_DIGEST) !== agentsDigest(input.checkoutRoot, input.botId) ? [`bots/${input.botId}/AGENTS.md`] : []),
-    ...changedReferences(approval, input.skilledTree),
+    ...changedReferences(approval, input),
   ];
+}
+
+/**
+ * The references whose bytes, read at dispatch, differ from the bot's approval
+ * pins, by real path. The approval check runs when the run starts, and the
+ * run reads the files again later to build its prompt, so a file that changed
+ * in between is caught here. The child reads the file after this, by path,
+ * because a reference is never inlined; that last window stays open.
+ *
+ * @param resolved - Each reference with the real path and the SHA-256 hex digest the run read.
+ * @returns The paths that differ, empty when every one matches its pin.
+ */
+export function unpinnedReferenceReads(
+  input: { stateRoot: string; identity: string; botId: string },
+  resolved: ReadonlyArray<{ ref: string; path: string; digest: string }>,
+): string[] {
+  const pins = readApproval(input.stateRoot, input.identity, input.botId)?.skillReferenceDigests ?? {};
+  return resolved
+    .filter(({ ref, path, digest }) => {
+      const pin = Object.hasOwn(pins, ref) ? pins[ref] : undefined;
+      return pin === undefined || pin.path !== path || pin.digest !== `sha256:${digest}`;
+    })
+    .map(({ path }) => path);
 }
 
 /**
@@ -233,7 +277,8 @@ function changedSince(approval: DefinitionApproval, input: ApprovalInput & { def
  */
 export function driftedFiles(input: ApprovalInput & { definitionDigest: string }): string[] {
   const approval = readApproval(input.stateRoot, input.identity, input.botId);
-  return approval === null ? [] : changedSince(approval, input);
+  if (approval === null) return [];
+  return [...changedSince(approval, input), ...referencePinGaps(approval, input.listedReferences).map((ref) => `the pin of the reference ${ref}`)];
 }
 
 /**
@@ -252,7 +297,14 @@ export function checkApproval(input: ApprovalInput & { definitionDigest: string 
     };
   }
   const changed = changedSince(approval, input);
-  if (changed.length === 0) return null;
+  if (changed.length === 0) {
+    const gaps = referencePinGaps(approval, input.listedReferences);
+    if (gaps.length === 0) return null;
+    return {
+      cause: 'definition-drifted',
+      detail: `the ${approval.approvedBy} approval at ${approval.approvedAt} pins no digest for the skill reference ${gaps.join(' and ')}; run bots enable ${input.botId} or run it by hand to approve the references as they are`,
+    };
+  }
   return {
     cause: 'definition-drifted',
     detail: `${changed.join(' and ')} changed since the ${approval.approvedBy} approval at ${approval.approvedAt}; review the change, then run bots enable ${input.botId} or run it by hand to approve it`,

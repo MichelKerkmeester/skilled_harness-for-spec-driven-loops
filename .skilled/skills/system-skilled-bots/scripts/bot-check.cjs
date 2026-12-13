@@ -104,6 +104,7 @@ const SKILLED_TREE = resolve(__dirname, '..', '..', '..', '..');
 const SKILL_INVARIANTS = Object.freeze({
   'skill-unknown': 'skills-unknown',
   'skill-unreadable': 'skills-unreadable',
+  'skill-ref-escapes': 'skills-ref-escapes',
   'skill-too-large': 'skills-too-large',
   'skills-over-budget': 'skills-over-budget',
 });

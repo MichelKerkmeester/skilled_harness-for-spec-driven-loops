@@ -10,7 +10,7 @@
 // The cap tests build their bodies with 'x'.repeat(n), so the byte count is
 // exact and no large file sits in the repository.
 
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, realpathSync, renameSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
@@ -274,7 +274,7 @@ describe('skill references', () => {
     expect(loadSkills({ skilledTree: tree, names: parsed.value.names, pins: null })).toEqual({ ok: true, value: [] });
     expect(loadSkillReferences({ skilledTree: tree, references: parsed.value.references })).toEqual({
       ok: true,
-      value: [{ ref: 'sk-code/sk-code-review', path, digest: skillDigest(Buffer.from(body)) }],
+      value: [{ ref: 'sk-code/sk-code-review', path: realpathSync(path), digest: skillDigest(Buffer.from(body)) }],
     });
   });
 
@@ -286,7 +286,7 @@ describe('skill references', () => {
     expect(loadSkillReferences({ skilledTree: tree, references: ['digest'] })).toEqual({ ok: false, reason: 'skill-unknown', detail: 'digest' });
     expect(loadSkills({ skilledTree: tree, names: ['digest'], pins: null })).toMatchObject({ ok: true, value: [{ name: 'digest' }] });
     const real = writeSkillAt(tree, 'digest', 'skilled');
-    expect(loadSkillReferences({ skilledTree: tree, references: ['digest'] })).toMatchObject({ ok: true, value: [{ path: real }] });
+    expect(loadSkillReferences({ skilledTree: tree, references: ['digest'] })).toMatchObject({ ok: true, value: [{ path: realpathSync(real) }] });
   });
 
   it('refuses a reference that names no SKILL.md, and never looks for a hub mode among the proposals', () => {
@@ -299,6 +299,33 @@ describe('skill references', () => {
     const proposal = join(tree, '.skilled', 'bot-skills', 'sk-code', 'sk-code-review', 'SKILL.md');
     mkdirSync(dirname(proposal), { recursive: true });
     writeFileSync(proposal, 'bot written');
+    expect(loadSkillReferences({ skilledTree: tree, references: ['sk-code/sk-code-review'] })).toMatchObject({ ok: false, reason: 'skill-unknown' });
+  });
+
+  it('refuses a SKILL.md that is a symbolic link out of the tree, and a skill folder that is one', () => {
+    const tree = tempDir();
+    const outside = tempDir();
+    writeFileSync(join(outside, 'SKILL.md'), 'outside');
+    const file = join(tree, '.skilled', 'skills', 'evil1', 'SKILL.md');
+    mkdirSync(dirname(file), { recursive: true });
+    symlinkSync(join(outside, 'SKILL.md'), file);
+    expect(loadSkillReferences({ skilledTree: tree, references: ['evil1'] })).toMatchObject({ ok: false, reason: 'skill-ref-escapes' });
+
+    symlinkSync(outside, join(tree, '.skilled', 'skills', 'evil2'));
+    expect(loadSkillReferences({ skilledTree: tree, references: ['evil2'] })).toMatchObject({ ok: false, reason: 'skill-ref-escapes' });
+    writeSkillAt(tree, 'sk-code/placeholder', 'x');
+    symlinkSync(outside, join(tree, '.skilled', 'skills', 'sk-code', 'evil3'));
+    expect(loadSkillReferences({ skilledTree: tree, references: ['sk-code/evil3'] })).toMatchObject({ ok: false, reason: 'skill-ref-escapes' });
+  });
+
+  it('resolves a linked .skilled/skills root once and returns the real path below it', () => {
+    const real = tempDir();
+    const path = writeSkillAt(real, 'sk-code/sk-code-review', 'review');
+    const tree = tempDir();
+    mkdirSync(join(tree, '.skilled'), { recursive: true });
+    symlinkSync(join(real, '.skilled', 'skills'), join(tree, '.skilled', 'skills'));
+    expect(loadSkillReferences({ skilledTree: tree, references: ['sk-code/sk-code-review'] })).toMatchObject({ ok: true, value: [{ path: realpathSync(path) }] });
+    renameSync(join(real, '.skilled', 'skills', 'sk-code', 'sk-code-review'), join(real, '.skilled', 'skills', 'sk-code', 'moved'));
     expect(loadSkillReferences({ skilledTree: tree, references: ['sk-code/sk-code-review'] })).toMatchObject({ ok: false, reason: 'skill-unknown' });
   });
 
