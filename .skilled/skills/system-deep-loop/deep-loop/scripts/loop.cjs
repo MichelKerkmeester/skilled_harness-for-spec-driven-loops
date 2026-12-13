@@ -13,6 +13,33 @@ const EXPECTED_COLUMNS = ['id', 'after', 'executor', 'mutates', 'evidence bar', 
 const ID_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 const DEFAULT_FAILURE_CAP = 3;
 
+// A review is answered by a second executor, so only the cli modes that can
+// dispatch one are accepted. The list is kept here rather than read from the
+// runtime's executor config, so a route file cannot widen the reviewer choice.
+const REVIEW_EXECUTOR_KINDS = [
+  'cli-codex',
+  'cli-claude-code',
+  'cli-opencode',
+  'cli-cursor',
+  'cli-devin',
+  'cli-pi',
+  'cli-deepseek-harness',
+  'cli-mistral-vibe',
+];
+// The reviewer answers one line per mutating item with three fixed questions. A
+// value that is not a bare yes or no is not an answer, so an echoed prompt line
+// cannot be read as one. The prompt's template line is built from these two
+// lists, so the question set the reviewer reads and the set the parser accepts
+// change together.
+const VERIFY_REVIEW_QUESTIONS = ['independent', 'covers', 'fails_on_wrong'];
+const VERIFY_REVIEW_ANSWERS = ['yes', 'no'];
+const VERIFY_REVIEW_ITEM_PATTERN = new RegExp(
+  '^ITEM\\s+([a-z0-9][a-z0-9-]*)\\s+'
+  + VERIFY_REVIEW_QUESTIONS.map((question) => question + '=(' + VERIFY_REVIEW_ANSWERS.join('|') + ')').join('\\s+')
+  + '$',
+);
+const VERIFY_REVIEW_FLAW_PATTERN = /^FLAW\s+([a-z0-9][a-z0-9-]*)\s*:\s*(.+)$/;
+
 class UsageError extends Error {
   constructor(message) {
     super(message);
@@ -598,6 +625,134 @@ function checkPacket(packetDir, projectRoot) {
   return result;
 }
 
+// A review is the only independent check on a verify, so an answer that is
+// missing, repeated, unknown or unreadable can never pass: a pass here is what
+// authorizes a pin or a verify swap without a person.
+function parseVerifyReview(text, mutatingIds) {
+  const ids = Array.isArray(mutatingIds) ? mutatingIds.map((id) => String(id)) : [];
+  const known = new Set(ids);
+  const answers = new Map();
+  const reasons = new Map();
+  const flaws = [];
+
+  for (const rawLine of String(text === undefined || text === null ? '' : text).split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (line.length === 0) continue;
+
+    const itemMatch = VERIFY_REVIEW_ITEM_PATTERN.exec(line);
+    if (itemMatch) {
+      const [, id, independent, covers, failsOnWrong] = itemMatch;
+      if (!known.has(id)) {
+        addError(flaws, 'answer names unknown item "' + id + '"');
+      } else if (answers.has(id)) {
+        addError(flaws, 'answer names item "' + id + '" more than once');
+      } else {
+        answers.set(id, { independent, covers, fails_on_wrong: failsOnWrong });
+      }
+      continue;
+    }
+
+    const flawMatch = VERIFY_REVIEW_FLAW_PATTERN.exec(line);
+    if (flawMatch) {
+      const [, id, flawText] = flawMatch;
+      if (!known.has(id)) {
+        addError(flaws, 'flaw names unknown item "' + id + '"');
+      } else if (reasons.has(id)) {
+        addError(flaws, 'flaw names item "' + id + '" more than once');
+      } else {
+        reasons.set(id, flawText.trim());
+      }
+      continue;
+    }
+
+    const echoed = /^ITEM\s+(\S+)/.exec(line);
+    addError(flaws, echoed
+      ? 'ITEM line for ' + echoed[1] + ' must read independent=yes|no covers=yes|no fails_on_wrong=yes|no'
+      : 'unreadable answer line "' + line + '"');
+  }
+
+  if (ids.length === 0) {
+    addError(flaws, 'loop.md has no mutating item to review');
+  }
+
+  const items = [];
+  for (const id of ids) {
+    const answer = answers.get(id) || null;
+    const flaw = reasons.has(id) ? reasons.get(id) : null;
+    items.push({
+      id,
+      independent: answer === null ? null : answer.independent,
+      covers: answer === null ? null : answer.covers,
+      fails_on_wrong: answer === null ? null : answer.fails_on_wrong,
+      flaw,
+    });
+    if (answer === null) {
+      addError(flaws, 'no ITEM line for ' + id);
+    } else if (answer.independent === 'no' || answer.covers === 'no' || answer.fails_on_wrong === 'no') {
+      const answered = VERIFY_REVIEW_QUESTIONS
+        .filter((question) => answer[question] === 'no')
+        .map((question) => question + '=no')
+        .join(', ');
+      addError(flaws, flaw === null ? id + ' answers ' + answered : id + ': ' + flaw);
+    }
+  }
+
+  return {
+    verdict: flaws.length === 0 ? 'pass' : 'fail',
+    items,
+    flaws,
+  };
+}
+
+function verifyReviewItemTemplate(id) {
+  return 'ITEM ' + id + VERIFY_REVIEW_QUESTIONS
+    .map((question) => ' ' + question + '=' + VERIFY_REVIEW_ANSWERS.join('|'))
+    .join('');
+}
+
+// The reviewer must judge the bar and the command without being handed the work,
+// and protected files stay paths so the runner never copies one into an answer.
+// Each template line comes from the parser's own constants, so a prompt this
+// runner prints is always an answer it can read back.
+function buildReviewPrompt(packetDir, contract) {
+  const loopRow = findDecisionLoopRows(
+    fs.readFileSync(path.join(path.resolve(packetDir), 'goal.md'), 'utf8'),
+  )[0];
+  const mutating = contract.items.filter((item) => item.mutates);
+  const lines = [loopRow ? loopRow.text : '', '', 'Mutating items:'];
+
+  for (const item of mutating) {
+    lines.push('- ' + item.id);
+    lines.push('  evidence bar: ' + item.evidenceBar);
+    lines.push('  verify: ' + item.verify);
+  }
+
+  lines.push('');
+  lines.push('Protected paths (read them yourself; their contents are not included):');
+  const protectedFiles = contract.protectedFiles || [];
+  if (protectedFiles.length === 0) {
+    lines.push('- none');
+  } else {
+    for (const protectedFile of protectedFiles) {
+      lines.push('- ' + protectedFile);
+    }
+  }
+
+  lines.push('');
+  lines.push('Answer these three questions for each mutating item:');
+  lines.push('- independent: was this verify written so it does not depend on the agent that does the work');
+  lines.push('- covers: does it check the evidence bar');
+  lines.push('- fails_on_wrong: would it exit nonzero if the item\'s work were wrong or missing');
+
+  lines.push('');
+  lines.push('Answer format, one line per mutating item:');
+  for (const item of mutating) {
+    lines.push(verifyReviewItemTemplate(item.id));
+  }
+  lines.push('Add a FLAW <id>: <text> line for every no answer.');
+  return lines.join('\n');
+}
+
 function sha256File(filePath) {
   return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
 }
@@ -635,6 +790,61 @@ function contractChangeReason(approved, current) {
     : 'protected file "' + changedPath + '" changed since the loop was approved; run rebind to re-approve';
 }
 
+// The shape digest leaves every verify out, so a passing review can authorize a
+// verify swap while any other contract change still shows as a different shape.
+function loopShapeSha256(contract) {
+  const shape = {
+    ...contract,
+    items: contract.items.map((item) => {
+      const copy = { ...item };
+      delete copy.verify;
+      return copy;
+    }),
+  };
+  return crypto.createHash('sha256').update(JSON.stringify(shape)).digest('hex');
+}
+
+function reviewedDigestsMatch(reviewed, digests) {
+  if (!reviewed || typeof reviewed !== 'object') return false;
+  if (reviewed.goal_sha256 !== digests.goal_sha256 || reviewed.loop_sha256 !== digests.loop_sha256) {
+    return false;
+  }
+  const reviewedProtected = reviewed.protected_sha256 || {};
+  const currentProtected = digests.protected_sha256 || {};
+  const paths = [...new Set([...Object.keys(reviewedProtected), ...Object.keys(currentProtected)])];
+  return paths.every((protectedFile) => reviewedProtected[protectedFile] === currentProtected[protectedFile]);
+}
+
+// Only the latest review counts, because an earlier pass covered an older
+// contract. A pin or a swap may trust it only when its digests are the ones the
+// rebind is about to write.
+function latestPassingReview(rows, digests) {
+  let latest = null;
+  for (const row of rows) {
+    if (row.kind === 'verify_review') {
+      latest = row;
+    }
+  }
+  if (latest === null || latest.verdict !== 'pass') return null;
+  return reviewedDigestsMatch(latest.reviewed, digests) ? latest : null;
+}
+
+// A review scores the verifies, so it can authorize only a verify-cell change.
+// goal.md and the protected files stay operator-only, and their digests prove it.
+function approvedScopeChangeReason(approved, current) {
+  if (approved.goal_sha256 !== current.goal_sha256) {
+    return 'goal.md changed since the loop was approved; a verify review authorizes only a verify cell change, so run rebind after operator approval';
+  }
+
+  const previousProtected = approved.protected_sha256 || {};
+  const currentProtected = current.protected_sha256 || {};
+  const paths = [...new Set([...Object.keys(previousProtected), ...Object.keys(currentProtected)])];
+  const changedPath = paths.find((protectedFile) => previousProtected[protectedFile] !== currentProtected[protectedFile]);
+  return changedPath === undefined
+    ? null
+    : 'protected file "' + changedPath + '" changed since the loop was approved; a verify review authorizes only a verify cell change, so run rebind after operator approval';
+}
+
 function verifySwapReason(itemId) {
   return 'repair verify for ' + itemId + ' differs from loop.md; edit the verify cell in loop.md, then run rebind';
 }
@@ -667,22 +877,42 @@ class RefusalError extends Error {
 function parseRunnerArgs(command, argv) {
   const allowed = new Set(['--packet']);
   const required = ['packet'];
+  const usage = 'usage: ' + command + ' --packet <dir>' + (
+    command === 'record'
+      ? ' --item <id> (--run | --status <failed|repaired>) [options]'
+      : command === 'review'
+        ? ' --executor <kind> [--model <name>] (--output <file> | --unavailable --reason <text>)'
+        : command === 'rebind'
+          ? ' [--require-review | --no-review]'
+          : ''
+  );
   if (command === 'record') {
     for (const flag of ['--item', '--status', '--run', '--area', '--verify-cmd', '--exit', '--p0', '--p1', '--fixed', '--old-cmd', '--reason', '--new-cmd', '--note']) {
       allowed.add(flag);
     }
     required.push('item');
   }
+  if (command === 'review') {
+    for (const flag of ['--executor', '--model', '--output', '--reason', '--unavailable']) {
+      allowed.add(flag);
+    }
+    required.push('executor');
+  }
+  if (command === 'rebind') {
+    allowed.add('--require-review');
+    allowed.add('--no-review');
+  }
 
   const values = {};
   const switches = new Set();
   for (let index = 0; index < argv.length; index += 1) {
     const flag = argv[index];
-    const repeated = flag === '--run' ? switches.has(flag) : Object.prototype.hasOwnProperty.call(values, flag);
+    const isSwitch = flag === '--run' || flag === '--unavailable' || flag === '--require-review' || flag === '--no-review';
+    const repeated = isSwitch ? switches.has(flag) : Object.prototype.hasOwnProperty.call(values, flag);
     if (!allowed.has(flag) || repeated) {
-      throw new UsageError('usage: ' + command + ' --packet <dir>' + (command === 'record' ? ' --item <id> (--run | --status <failed|repaired>) [options]' : ''));
+      throw new UsageError(usage);
     }
-    if (flag === '--run') {
+    if (isSwitch) {
       switches.add(flag);
       continue;
     }
@@ -708,6 +938,12 @@ function parseRunnerArgs(command, argv) {
     reason: values['--reason'],
     newCmd: values['--new-cmd'],
     note: values['--note'] === undefined ? null : values['--note'],
+    executor: values['--executor'] || null,
+    model: values['--model'],
+    output: values['--output'],
+    unavailable: switches.has('--unavailable'),
+    requireReview: switches.has('--require-review'),
+    noReview: switches.has('--no-review'),
   };
 
   for (const name of required) {
@@ -729,6 +965,17 @@ function parseRunnerArgs(command, argv) {
       throw new UsageError('--run executes the item verify, so it takes no repair flags; record a repair with --status repaired');
     }
     options.status = options.run ? null : options.status;
+  }
+  if (command === 'review') {
+    if (options.unavailable && options.reason === undefined) {
+      throw new UsageError('missing --reason: --unavailable must say why the reviewer did not answer');
+    }
+    if (!options.unavailable && options.output === undefined) {
+      throw new UsageError('missing --output: pass the reviewer answer file, or --unavailable with --reason');
+    }
+  }
+  if (options.noReview && options.requireReview) {
+    throw new UsageError('--no-review and --require-review name opposite review policies; pass at most one');
   }
 
   for (const [flag, key] of [['--exit', 'exit'], ['--p0', 'p0'], ['--p1', 'p1'], ['--fixed', 'fixed']]) {
@@ -852,10 +1099,16 @@ function ensureTrailingNewline(statePath) {
   }
 }
 
+// A row that carries a kind is bookkeeping, not an item's work, so it must never
+// move progress, readiness or the failure count.
+function isWorkRow(row) {
+  return row.kind === undefined || row.kind === null;
+}
+
 function latestRowsByItem(rows) {
   const latest = new Map();
   for (const row of rows) {
-    if (row.kind === 'rebind' || row.kind === 'baseline') continue;
+    if (!isWorkRow(row)) continue;
     latest.set(row.item, row);
   }
   return latest;
@@ -864,7 +1117,7 @@ function latestRowsByItem(rows) {
 function latestUnitRow(rows, itemId, area, round) {
   let latest = null;
   for (const row of rows) {
-    if (row.kind === 'rebind' || row.kind === 'baseline') continue;
+    if (!isWorkRow(row)) continue;
     if (row.item === itemId && row.area === area && (round === undefined || row.round === round)) {
       latest = row;
     }
@@ -889,7 +1142,7 @@ function completedRounds(contract, rows) {
   if (contract.shape !== 'rotation' || !contract.repeat) return 0;
   let maximumRound = 0;
   for (const row of rows) {
-    if (row.kind === 'rebind' || row.kind === 'baseline') continue;
+    if (!isWorkRow(row)) continue;
     if (Number.isInteger(row.round) && row.round > maximumRound) maximumRound = row.round;
   }
   let completed = 0;
@@ -908,7 +1161,7 @@ function roundFindings(contract, rows, round) {
   let p1 = 0;
   let fixed = 0;
   const repeatSet = repeatItemSet(contract);
-  const latestNonRepeatRows = latestRowsByItem(rows.filter((row) => row.kind !== 'rebind' && row.round === round));
+  const latestNonRepeatRows = latestRowsByItem(rows.filter((row) => isWorkRow(row) && row.round === round));
   const rowsToCount = [];
   for (const itemId of contract.repeat.items) {
     for (const area of contract.repeat.areas) {
@@ -982,8 +1235,7 @@ function getStatus(contract, rows) {
   for (const item of contract.items) {
     const areas = repeatSet.has(item.id) ? contract.repeat.areas : [null];
     for (const area of areas) {
-      const failures = rows.filter((row) => row.kind !== 'rebind'
-        && row.kind !== 'baseline'
+      const failures = rows.filter((row) => isWorkRow(row)
         && row.item === item.id
         && unitArea(row) === area
         && row.status === 'failed').length;
@@ -1206,7 +1458,7 @@ function unitArea(row) {
 function latestUnitRowFor(rows, itemId, area) {
   let latest = null;
   for (const row of rows) {
-    if (row.kind === 'rebind' || row.kind === 'baseline') continue;
+    if (!isWorkRow(row)) continue;
     if (row.item !== itemId || unitArea(row) !== area) continue;
     latest = row;
   }
@@ -1307,21 +1559,79 @@ function validateRecordOptions(contract, rows, options) {
   return { item, isRepeat };
 }
 
+// The agent that drafted a verify cannot score it, and an unknown kind has no
+// dispatch path, so a review refuses both rather than record a verdict nobody gave.
+function assertReviewExecutor(executor) {
+  const accepted = 'Use one of: ' + REVIEW_EXECUTOR_KINDS.join(', ');
+  if (executor === 'native') {
+    throw new RefusalError('review needs a second executor; native drafted the loop. ' + accepted);
+  }
+  if (!REVIEW_EXECUTOR_KINDS.includes(executor)) {
+    throw new RefusalError('unknown review executor "' + executor + '". ' + accepted);
+  }
+}
+
+// The verdict comes from the reviewer's own answer file, so the row records the
+// file's digest and its last characters and never a caller-supplied pass.
+function buildVerifyReviewRow(options, contract, digests, binding) {
+  const row = {
+    ts: new Date().toISOString(),
+    packet_path: binding.packet_path,
+    worktree: binding.worktree,
+    kind: 'verify_review',
+    reviewer: {
+      executor: options.executor,
+      model: options.model === undefined ? null : options.model,
+    },
+    reviewed: digests,
+    items: [],
+    verdict: 'unavailable',
+    output_sha256: null,
+    output_tail: null,
+  };
+  if (options.unavailable) {
+    row.reason = options.reason;
+    return row;
+  }
+
+  const answerPath = path.resolve(options.output);
+  const answer = fs.readFileSync(answerPath, 'utf8');
+  const review = parseVerifyReview(answer, contract.items.filter((item) => item.mutates).map((item) => item.id));
+  row.items = review.items;
+  row.verdict = review.verdict;
+  row.output_sha256 = sha256File(answerPath);
+  row.output_tail = outputTail(answer);
+  return row;
+}
+
 function runRunner(command, argv) {
   let options;
   try {
     options = parseRunnerArgs(command, argv);
+    if (command === 'review') {
+      assertReviewExecutor(options.executor);
+    }
     const contract = checkPacket(options.packet);
     if (!contract.ok) {
       printResult(contract);
       return 1;
     }
 
+    // The prompt describes an edited contract before it is pinned, so it runs
+    // checkPacket alone and never opens the state log.
+    if (command === 'review-prompt') {
+      process.stdout.write(buildReviewPrompt(options.packet, contract) + '\n');
+      return 0;
+    }
+
     const binding = resolveBinding(options.packet);
     const digests = contractDigests(options.packet, contract, binding.project_root);
     const { rows, statePath } = readState(options.packet, binding, { anyBinding: command === 'rebind' });
 
-    if (command !== 'rebind') {
+    // A review scores an edited contract before the pin, so it skips the approved
+    // digests and the verify swap exactly as a rebind does. Only the binding
+    // still has to match, because the review row joins this state log.
+    if (command !== 'rebind' && command !== 'review') {
       let approved = null;
       for (const row of rows) {
         if (row.contract && typeof row.contract === 'object') {
@@ -1353,13 +1663,48 @@ function runRunner(command, argv) {
       return 0;
     }
     if (command === 'rebind') {
+      const loopShape = loopShapeSha256(contract);
+      if (options.requireReview) {
+        const hasMutatingItem = contract.items.some((item) => item.mutates);
+        if (hasMutatingItem && latestPassingReview(rows, digests) === null) {
+          throw new RefusalError('no passing verify review covers the current contract; run review --packet <dir> on the current loop.md');
+        }
+
+        let approved = null;
+        for (const row of rows) {
+          if (row.contract && typeof row.contract === 'object') {
+            approved = row;
+          }
+        }
+        if (approved) {
+          const scopeChange = approvedScopeChangeReason(approved.contract, digests);
+          if (scopeChange) throw new RefusalError(scopeChange);
+          if (approved.loop_shape_sha256 !== loopShape) {
+            throw new RefusalError('verify review authorizes only a verify cell change; run rebind after operator approval');
+          }
+        }
+      }
       const row = {
         ts: new Date().toISOString(),
         packet_path: binding.packet_path,
         worktree: binding.worktree,
         kind: 'rebind',
         contract: digests,
+        loop_shape_sha256: loopShape,
       };
+      // An opt-out lives only in the caller's memory unless the pin records it,
+      // so the row that approves without a review carries that fact.
+      if (options.noReview) {
+        row.review_opt_out = true;
+      }
+      assertRegularStateFile(statePath);
+      ensureTrailingNewline(statePath);
+      fs.appendFileSync(statePath, JSON.stringify(row) + '\n', 'utf8');
+      printResult(row);
+      return 0;
+    }
+    if (command === 'review') {
+      const row = buildVerifyReviewRow(options, contract, digests, binding);
       assertRegularStateFile(statePath);
       ensureTrailingNewline(statePath);
       fs.appendFileSync(statePath, JSON.stringify(row) + '\n', 'utf8');
@@ -1452,11 +1797,11 @@ function runRunner(command, argv) {
 
 function main(args) {
   const argv = Array.isArray(args) ? args : process.argv.slice(2);
-  if (['next', 'record', 'status', 'rebind'].includes(argv[0])) {
+  if (['next', 'record', 'status', 'rebind', 'review', 'review-prompt'].includes(argv[0])) {
     return runRunner(argv[0], argv.slice(1));
   }
   if (argv[0] !== 'check') {
-    printResult({ ok: false, errors: ['unknown subcommand. usage: next, record, status, rebind or check --packet <dir>'] });
+    printResult({ ok: false, errors: ['unknown subcommand. usage: next, record, status, rebind, review, review-prompt or check --packet <dir>'] });
     return 2;
   }
 
@@ -1475,7 +1820,7 @@ function main(args) {
   }
 }
 
-module.exports = { parseGoal, parseLoop, checkPacket, main };
+module.exports = { parseGoal, parseLoop, parseVerifyReview, checkPacket, main };
 
 if (require.main === module) {
   process.exitCode = main(process.argv.slice(2));

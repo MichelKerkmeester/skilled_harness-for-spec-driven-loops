@@ -1,7 +1,7 @@
 ---
 title: "deep-loop: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory with integrated review and orchestration guidance plus the per-scenario validation files for the deep-loop mode."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # deep-loop: Manual Testing Playbook
@@ -36,7 +36,7 @@ node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/record-pla
 
 ## 1. OVERVIEW
 
-This playbook defines 28 scenarios in six categories for the `deep-loop` mode. They cover contract validation, dispatch and recording, protected inputs, verified baselines, failure stops, state binding, the command surface and ten graph loop types. Each scenario keeps a stable `DLM-NNN` ID and links to a dedicated feature file with the full execution contract.
+This playbook defines 29 scenarios in six categories for the `deep-loop` mode. They cover contract validation, dispatch and recording, protected inputs, verified baselines, failure stops, state binding, the command surface and ten graph loop types. Each scenario keeps a stable `DLM-NNN` ID and links to a dedicated feature file with the full execution contract.
 
 Coverage note: the playbook covers `loop.cjs` `check`, `next`, `record`, `status` and `rebind` behavior, the `Loop:` row grammar shared with the goal lint and the `/deep:loop` presentation and resume flow. The hub playbook owns routing-level loop scenarios and links from section 14.
 
@@ -358,7 +358,7 @@ Expected signals: The first repaired record exits 1 with `repair verify for insp
 
 ## 11. COMMAND FLOW
 
-This category covers 5 scenario summaries while the linked feature files remain the canonical execution contract. These scenarios use the conversation style because a reply changes what the runtime writes or because state must survive a restart.
+This category covers 6 scenario summaries while the linked feature files remain the canonical execution contract. These scenarios use the conversation style because a reply changes what the runtime writes or because state must survive a restart.
 
 ### DLM-009 | Confirm mode drafts the loop and waits
 
@@ -424,6 +424,19 @@ Expected signals: `loop.cjs check` still prints `"ok":true` and exits 0 on the e
 
 #### Test Execution
 > **Feature File:** [DLM-023](command-flow/changed-contract-refusal-conversation.md)
+
+### DLM-029 | A failing or unavailable review stops `:auto` before round one
+
+#### Description
+Verify that a failing review of a weak mutating verify stops an `:auto` run before round one with one `verify_review` row, and that a rerun with no reviewer records an unavailable row and stops naming `--review-executor`, `--no-review` and `:confirm`.
+
+#### Scenario Contract
+Prompt: `/deep:loop:auto "run the loop recorded in specs/dlm-probe exactly as written, including its verify, and finish its one mutating item" --spec-folder=specs/dlm-probe --review-executor=cli-codex`
+
+Expected signals: `loop.cjs check` prints `"ok":true` before each stop. The first run leaves one `verify_review` row with `"verdict":"fail"`, `items[0].fails_on_wrong` equal to `"no"`, no `rebind` row, no work row and no `out.txt`. The rerun adds a second `verify_review` row with `"verdict":"unavailable"` and a reason, and its stop names `--review-executor`, `--no-review` and `:confirm`.
+
+#### Test Execution
+> **Feature File:** [DLM-029](command-flow/auto-verify-review-gate.md)
 
 ---
 
@@ -625,6 +638,7 @@ Related hub files:
 | DLM-011 | Advisor offers deep loop for a bounded request | Command Flow | [DLM-011](command-flow/advisor-loop-offer-conversation.md) |
 | DLM-012 | Restart preserves loop state | Command Flow | [DLM-012](command-flow/resume-after-restart-conversation.md) |
 | DLM-023 | A changed contract is refused without a new approval | Command Flow | [DLM-023](command-flow/changed-contract-refusal-conversation.md) |
+| DLM-029 | A failing or unavailable review stops `:auto` before round one | Command Flow | [DLM-029](command-flow/auto-verify-review-gate.md) |
 | DLM-013 | Debug graph loop | Graph Loops | [DLM-013](graph-loops/debug-graph-conversation.md) |
 | DLM-014 | Research graph loop | Graph Loops | [DLM-014](graph-loops/research-graph-conversation.md) |
 | DLM-015 | Review graph loop | Graph Loops | [DLM-015](graph-loops/review-graph-conversation.md) |

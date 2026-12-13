@@ -203,7 +203,7 @@
     ],
     "causal_summary": "In `:auto`, `stepautoready` proceeds to the pin as soon as `stepcheckcontract` exits 0 [SOURCE: .skilled/commands/deep/assets/deep-loop.yaml:52-54] and the command doc says the same [SOURCE: .skilled/commands/deep/loop.md:74]",
     "created_at": "2026-12-13T06:28:01Z",
-    "last_save_at": "2026-12-13T07:58:16.336Z",
+    "last_save_at": "2026-12-13T10:17:16.127Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -214,12 +214,12 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:25b9857b0509fef10c91f20041d53c7c16524f1fff188da51997e935935adb28",
+    "source_fingerprint": "sha256:374307be150b2b000c1d60c4459bd99da73345f36e256273c228751ad45e58b5",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "df898f1db833ee5ec4b1561c7f46a21b16c03e463fdc2806e4370597fa3c29f7",
       "plan.md": "0cc4c8ae118d36bac58837cd08dd8400b1050d672ff2f4c54f3b00cad83ba3ac",
-      "tasks.md": "7ae5f8776a8efe022b268993689f6c04cb7f32ffa501fd98e393c2dfd56aee95",
+      "tasks.md": "092d979606e98e0b3cd9ce1fe06a5a905daec96afa89d24b307d0bc3288f0a1d",
       "decision-record.md": "d3c338bbe0e465f31f4aeedff2a9e0642dfb39d02c97376e1d82af269f089732",
       "implementation-summary.md": "a680fa126b5b679344eefcd2f969147dc5de68b5232ef545c8b76f7ba2812762"
     },

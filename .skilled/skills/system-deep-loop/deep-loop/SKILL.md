@@ -60,7 +60,7 @@ After the check passes, run this cycle:
 2. Continue only when `stop` is `continue`. On `blocked`, repair the failed item as step 5 describes, then return to step 1. Any other value leaves the cycle for the close.
 3. Dispatch the ready items to assistants. The script never spawns them. It returns at most one ready mutating item so only one writer changes the worktree at a time.
 4. Record each result with `record --run` from the project root. The runner executes the item's declared `verify` under a 120-second timeout, then appends a `verified` row on exit zero or a `failed` row with the exit code it observed and a short output tail. A repaired row's `new_cmd` must match the declared `verify`. Read the diff for changes before moving on.
-5. Read the row the runner printed. Report it as `Item failed` when its status is `failed`, including a verify that hit the timeout. Repair a `blocked` item with `record --status repaired --old-cmd <command> --reason <text> --new-cmd <command>`, then record the rerun. If the repair needs a different verify command, edit the `verify` cell in `loop.md` and run `rebind` first. A mismatch prints `repair verify for <id> differs from loop.md; edit the verify cell in loop.md, then run rebind`.
+5. Read the row the runner printed. Report it as `Item failed` when its status is `failed`, including a verify that hit the timeout. Repair a `blocked` item with `record --status repaired --old-cmd <command> --reason <text> --new-cmd <command>`, then record the rerun. If the repair needs a different verify command, edit the `verify` cell in `loop.md` and run `rebind` first; the review of the edited contract runs before that re-approval. A mismatch prints `repair verify for <id> differs from loop.md; edit the verify cell in loop.md, then run rebind`.
 6. Return to step 1.
 7. At the close, run `status` once. It prints `stop`, `reason`, `open_items` and `findings`, and the orchestrator reports them as printed.
 
@@ -73,6 +73,8 @@ The `protected: <path>, <path>` line hashes each listed file under `contract.pro
 Before a mutating item runs, `next` captures its verify result as a baseline. If that verify exits zero on the untouched state, a later success is refused with `verified is refused because the baseline already passed for <unit>`. Use `baseline: skip <id> because <reason>` only when that item cannot be meaningfully checked before the change. The reason is required.
 
 The `failure cap: <n>` line defaults to `3` and counts `failed` rows per item, or per item and area for repeated work. `repaired` rows do not count. Once the cap is reached, `status` reports `stop: "no_progress"` before the `blocked` check. Further `record` calls print `record is refused while the loop stop is no_progress (<unit> failed <count> times, reaching the failure cap of <cap>)`.
+
+A mutating verify can exit zero without proving the change, so `step_verify_review` asks a second executor whether each one can fail. `review-prompt` prints the rubric and the exact answer lines, `review` parses the reviewer's own output into a `verify_review` row, and the `:auto` pin runs `rebind --require-review`, which accepts only a passing review of the current contract. The verdict is shown in `:confirm`, and `--no-review` opts out and records `review_opt_out: true` on the pin row.
 
 For every exact integrity refusal from `check`, `record`, `next` or `status`, see [the loop contract](./references/loop-contract.md#integrity-refusal-messages).
 
@@ -106,7 +108,7 @@ For every exact integrity refusal from `check`, `record`, `next` or `status`, se
 ## 5. REFERENCES
 
 - [`references/loop-contract.md`](./references/loop-contract.md) defines loop files, shapes, commands, state fields and stop conditions.
-- [`scripts/loop.cjs`](./scripts/loop.cjs) implements `check`, `next`, `record`, `status` and `rebind`. `rebind` re-approves an edited contract or a moved packet after operator approval.
+- [`scripts/loop.cjs`](./scripts/loop.cjs) implements `check`, `next`, `record`, `status`, `rebind`, `review-prompt` and `review`. `rebind` re-approves an edited contract or a moved packet after operator approval, `rebind --require-review` demands a passing review of the current contract, `rebind --no-review` records an explicit opt-out and the `step_verify_review` workflow step runs the `review-prompt` and `review` pair.
 - `/deep:loop` is the command surface for the `loop` mode.
 
 ---

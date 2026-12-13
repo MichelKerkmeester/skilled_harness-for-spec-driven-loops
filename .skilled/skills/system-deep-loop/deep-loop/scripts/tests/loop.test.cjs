@@ -111,6 +111,16 @@ function runRecordArgs(packetDir, item, extra = []) {
   return ['record', '--packet', packetDir, '--item', item, '--run', ...extra];
 }
 
+function writeReviewAnswer(packetDir, lines) {
+  const answerPath = path.join(packetDir, 'review-answer.txt');
+  fs.writeFileSync(answerPath, lines.length > 0 ? lines.join('\n') + '\n' : '', 'utf8');
+  return answerPath;
+}
+
+function reviewArgs(packetDir, answerPath, extra = []) {
+  return ['review', '--packet', packetDir, '--executor', 'cli-codex', '--output', answerPath, ...extra];
+}
+
 function assertRecordRefusalUnchanged(packetDir, args, expectedError) {
   const statePath = path.join(packetDir, 'loop-state.jsonl');
   const before = fs.readFileSync(statePath);
@@ -792,6 +802,32 @@ test('repaired rows do not count toward the failure cap', (t) => {
   assert.ok(status.reason.includes('3 times'));
 });
 
+test('a non-work row leaves status unchanged', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'test -e .git'],
+  ]);
+  // Two real failures sit one below the default cap, so a bookkeeping row that
+  // counted as work would reach the cap and move the stop.
+  const rows = [
+    runnerRow(packetDir, { item: 'inspect', status: 'failed' }),
+    runnerRow(packetDir, { item: 'inspect', status: 'failed' }),
+  ];
+  writeState(packetDir, rows);
+
+  const statusBefore = runCli(['status', '--packet', packetDir]).stdout;
+  const nextBefore = runCli(['next', '--packet', packetDir]).stdout;
+  assert.equal(JSON.parse(statusBefore).reason, 'latest row for inspect is failed');
+
+  rows.push(runnerRow(packetDir, { item: 'inspect', status: 'failed', kind: 'future_kind' }));
+  writeState(packetDir, rows);
+
+  assert.equal(runCli(['status', '--packet', packetDir]).stdout, statusBefore);
+  assert.equal(runCli(['next', '--packet', packetDir]).stdout, nextBefore);
+  const status = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.equal(status.stop, 'blocked');
+  assert.equal(status.reason, 'latest row for inspect is failed');
+});
+
 test('reports every stop value from status and leaves ready empty after a stop', (t) => {
   const blockedDir = listPacket(t, [
     ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
@@ -1238,6 +1274,34 @@ test('deep-loop workflow stops on runner error exits instead of reporting an und
   assert.match(getNext, /on_exit_1: "[^\n]*do not treat the error line as a stop value/i);
   assert.match(dispatch, /on_fail: >-[\s\S]*Stop before another dispatch/);
   assert.match(dispatch, /For other refusals, print the errors array as Contract refused and do not call next again/);
+});
+
+test('deep-loop workflow gates the auto pin on a passing verify review', () => {
+  const workflow = fs.readFileSync(WORKFLOW_PATH, 'utf8');
+  const verifyReview = workflow.slice(workflow.indexOf('step_verify_review:'), workflow.indexOf('gate_confirm:'));
+  const autoReady = workflow.slice(workflow.indexOf('step_auto_ready:'), workflow.indexOf('step_pin_contract:'));
+  const pinContract = workflow.slice(workflow.indexOf('step_pin_contract:'), workflow.indexOf('gate_rebind_approval:'));
+
+  assert.ok(workflow.includes('step_verify_review:'));
+  assert.ok(workflow.indexOf('step_verify_review:') > workflow.indexOf('step_check_contract:'));
+  assert.ok(workflow.indexOf('step_verify_review:') < workflow.indexOf('step_auto_ready:'));
+  assert.ok(workflow.includes('review-prompt --packet'));
+  assert.ok(workflow.includes('--require-review'));
+  assert.ok(workflow.includes('--no-review'));
+  assert.ok(workflow.includes('holds a row carrying `contract`'));
+  assert.ok(workflow.includes('verify change needs approval'));
+  assert.equal(workflow.includes('Proceed to step_pin_contract after step_check_contract exits 0.'), false);
+
+  assert.ok(verifyReview.includes('skip step_verify_review'));
+  assert.ok(verifyReview.includes('write no verify_review row'));
+  assert.ok(verifyReview.includes('rebind --no-review'));
+  assert.ok(verifyReview.includes('`--no-review` with `--review-executor` is a usage error'));
+  assert.ok(autoReady.includes('or when the invocation carries `--no-review`'));
+  assert.ok(autoReady.includes('on_no_review:'));
+  assert.ok(autoReady.includes('rebind --no-review'));
+  assert.ok(pinContract.includes('command_auto_no_review:'));
+  assert.ok(pinContract.includes("rebind --packet '{spec_folder}' --no-review"));
+  assert.ok(workflow.includes('verify-cell swap under `--no-review` stops the same way, with `verify change needs approval`'));
 });
 
 test('record refuses every invalid item and area binding without changing state', (t) => {
@@ -1735,4 +1799,412 @@ test('a caller-supplied exit code cannot make a failed verify verified', (t) => 
   assert.equal(row.verify.exit, 3);
   assert.equal(row.verify.timed_out, false);
   assert.equal(readJsonResult(runCli(['status', '--packet', packetDir])).stop, 'blocked');
+});
+
+test('review records a passing verdict with the current digests', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
+    ['repair', 'inspect', 'local agent', 'yes', 'each fix has a diff', 'node repair.cjs'],
+  ]);
+  const answerPath = writeReviewAnswer(packetDir, [
+    'ITEM repair independent=yes covers=yes fails_on_wrong=yes',
+  ]);
+
+  const reviewed = runCli(reviewArgs(packetDir, answerPath));
+  assert.equal(reviewed.status, 0, reviewed.stderr);
+  const row = readJsonResult(reviewed);
+  assert.equal(row.kind, 'verify_review');
+  assert.equal(row.verdict, 'pass');
+  assert.equal(row.packet_path, '.');
+  assert.equal(row.worktree, fs.realpathSync(packetDir));
+  assert.deepEqual(row.reviewer, { executor: 'cli-codex', model: null });
+  assert.deepEqual(row.reviewed, {
+    goal_sha256: fileDigest(path.join(packetDir, 'goal.md')),
+    loop_sha256: fileDigest(path.join(packetDir, 'loop.md')),
+  });
+  assert.equal(Object.prototype.hasOwnProperty.call(row, 'contract'), false);
+  assert.deepEqual(row.items, [
+    { id: 'repair', independent: 'yes', covers: 'yes', fails_on_wrong: 'yes', flaw: null },
+  ]);
+  assert.equal(row.output_sha256, fileDigest(answerPath));
+  assert.equal(row.output_tail, 'ITEM repair independent=yes covers=yes fails_on_wrong=yes');
+
+  const lines = fs.readFileSync(path.join(packetDir, 'loop-state.jsonl'), 'utf8').trim().split('\n');
+  assert.equal(lines.length, 1);
+  assert.deepEqual(JSON.parse(lines[0]), row);
+  assert.equal(readJsonResult(runCli(['status', '--packet', packetDir])).stop, 'continue');
+});
+
+test('review records a fail verdict and the reviewer flaw for a no answer', (t) => {
+  const packetDir = listPacket(t, [
+    ['repair', '', 'local agent', 'yes', 'each fix has a diff', 'node repair.cjs'],
+  ]);
+  const answerPath = writeReviewAnswer(packetDir, [
+    'ITEM repair independent=yes covers=no fails_on_wrong=yes',
+    'FLAW repair: the verify checks the file exists, not that the fix landed',
+  ]);
+
+  const reviewed = runCli(reviewArgs(packetDir, answerPath, ['--model', 'gpt-5.5']));
+  assert.equal(reviewed.status, 0, reviewed.stderr);
+  const row = readJsonResult(reviewed);
+  assert.equal(row.verdict, 'fail');
+  assert.deepEqual(row.reviewer, { executor: 'cli-codex', model: 'gpt-5.5' });
+  assert.deepEqual(row.items, [{
+    id: 'repair',
+    independent: 'yes',
+    covers: 'no',
+    fails_on_wrong: 'yes',
+    flaw: 'the verify checks the file exists, not that the fix landed',
+  }]);
+});
+
+test('review records a missing item as a fail', (t) => {
+  const packetDir = listPacket(t, [
+    ['repair', '', 'local agent', 'yes', 'each fix has a diff', 'node repair.cjs'],
+    ['publish', 'repair', 'local agent', 'yes', 'each publish has a log', 'node publish.cjs'],
+  ]);
+  const answerPath = writeReviewAnswer(packetDir, [
+    'ITEM repair independent=yes covers=yes fails_on_wrong=yes',
+  ]);
+
+  const reviewed = runCli(reviewArgs(packetDir, answerPath));
+  assert.equal(reviewed.status, 0, reviewed.stderr);
+  const row = readJsonResult(reviewed);
+  assert.equal(row.verdict, 'fail');
+  assert.deepEqual(row.items, [
+    { id: 'repair', independent: 'yes', covers: 'yes', fails_on_wrong: 'yes', flaw: null },
+    { id: 'publish', independent: null, covers: null, fails_on_wrong: null, flaw: null },
+  ]);
+});
+
+test('review records an unknown item as a fail and keeps it out of the row', (t) => {
+  const packetDir = listPacket(t, [
+    ['repair', '', 'local agent', 'yes', 'each fix has a diff', 'node repair.cjs'],
+  ]);
+  const answerPath = writeReviewAnswer(packetDir, [
+    'ITEM ghost independent=yes covers=yes fails_on_wrong=yes',
+    'ITEM repair independent=yes covers=yes fails_on_wrong=yes',
+  ]);
+
+  const reviewed = runCli(reviewArgs(packetDir, answerPath));
+  assert.equal(reviewed.status, 0, reviewed.stderr);
+  const row = readJsonResult(reviewed);
+  assert.equal(row.verdict, 'fail');
+  assert.deepEqual(row.items.map((item) => item.id), ['repair']);
+});
+
+test('review records a duplicate item as a fail', (t) => {
+  const packetDir = listPacket(t, [
+    ['repair', '', 'local agent', 'yes', 'each fix has a diff', 'node repair.cjs'],
+  ]);
+  const answerPath = writeReviewAnswer(packetDir, [
+    'ITEM repair independent=yes covers=yes fails_on_wrong=yes',
+    'ITEM repair independent=yes covers=no fails_on_wrong=yes',
+  ]);
+
+  const reviewed = runCli(reviewArgs(packetDir, answerPath));
+  assert.equal(reviewed.status, 0, reviewed.stderr);
+  const row = readJsonResult(reviewed);
+  assert.equal(row.verdict, 'fail');
+  assert.equal(row.items.length, 1);
+});
+
+test('review records an echoed template line as a fail', (t) => {
+  const packetDir = listPacket(t, [
+    ['repair', '', 'local agent', 'yes', 'each fix has a diff', 'node repair.cjs'],
+  ]);
+  const answerPath = writeReviewAnswer(packetDir, [
+    'ITEM repair independent=yes|no covers=yes|no fails_on_wrong=yes|no',
+  ]);
+
+  const reviewed = runCli(reviewArgs(packetDir, answerPath));
+  assert.equal(reviewed.status, 0, reviewed.stderr);
+  const row = readJsonResult(reviewed);
+  assert.equal(row.verdict, 'fail');
+  assert.deepEqual(row.items, [
+    { id: 'repair', independent: null, covers: null, fails_on_wrong: null, flaw: null },
+  ]);
+});
+
+test('review records an empty answer file as a fail', (t) => {
+  const packetDir = listPacket(t, [
+    ['repair', '', 'local agent', 'yes', 'each fix has a diff', 'node repair.cjs'],
+  ]);
+  const answerPath = writeReviewAnswer(packetDir, []);
+
+  const reviewed = runCli(reviewArgs(packetDir, answerPath));
+  assert.equal(reviewed.status, 0, reviewed.stderr);
+  const row = readJsonResult(reviewed);
+  assert.equal(row.verdict, 'fail');
+  assert.deepEqual(row.items, [
+    { id: 'repair', independent: null, covers: null, fails_on_wrong: null, flaw: null },
+  ]);
+  assert.equal(row.output_sha256, fileDigest(answerPath));
+});
+
+test('parseVerifyReview names each failing item in its flaws', () => {
+  const { parseVerifyReview } = require('../loop.cjs');
+  const cases = [
+    ['a no answer', 'ITEM repair independent=no covers=yes fails_on_wrong=yes', 'repair'],
+    ['a missing item', 'ITEM inspect independent=yes covers=yes fails_on_wrong=yes', 'repair'],
+    ['an unknown item', 'ITEM ghost independent=yes covers=yes fails_on_wrong=yes', 'ghost'],
+    ['a duplicate item', 'ITEM repair independent=yes covers=yes fails_on_wrong=yes\nITEM repair independent=yes covers=yes fails_on_wrong=yes', 'repair'],
+    ['an echoed template line', 'ITEM repair independent=yes|no covers=yes|no fails_on_wrong=yes|no', 'repair'],
+    ['an empty answer', '', 'repair'],
+  ];
+  for (const [label, text, named] of cases) {
+    const review = parseVerifyReview(text, ['inspect', 'repair']);
+    assert.equal(review.verdict, 'fail', label);
+    assert.ok(review.flaws.some((flaw) => flaw.includes(named)), label + ': ' + review.flaws.join(' | '));
+  }
+});
+
+test('review-prompt prints the paths and the template that round-trips through the parser', (t) => {
+  const protectedFile = 'scorer.cjs';
+  const protectedContents = 'module.exports = 42;\n';
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
+    ['repair', 'inspect', 'local agent', 'yes', 'each fix has a diff', 'node repair.cjs'],
+  ], { extraLines: ['protected: ' + protectedFile] });
+  fs.writeFileSync(path.join(packetDir, protectedFile), protectedContents, 'utf8');
+
+  const prompted = runCli(['review-prompt', '--packet', packetDir]);
+  assert.equal(prompted.status, 0, prompted.stderr);
+  assert.ok(prompted.stdout.includes('Loop: list'), prompted.stdout);
+
+  const templates = prompted.stdout.split('\n').filter((line) => line.startsWith('ITEM '));
+  assert.deepEqual(templates, [
+    'ITEM repair independent=yes|no covers=yes|no fails_on_wrong=yes|no',
+  ]);
+  assert.ok(prompted.stdout.includes(protectedFile), prompted.stdout);
+  assert.equal(prompted.stdout.includes(protectedContents.trim()), false);
+
+  const answer = templates.map((line) => line.replace(/=yes\|no/g, '=yes')).join('\n');
+  assert.equal(require('../loop.cjs').parseVerifyReview(answer, ['repair']).verdict, 'pass');
+});
+
+test('review records an unavailable verdict without an answer file', (t) => {
+  const packetDir = listPacket(t, [
+    ['repair', '', 'local agent', 'yes', 'each fix has a diff', 'node repair.cjs'],
+  ]);
+
+  const reviewed = runCli([
+    'review', '--packet', packetDir, '--executor', 'cli-opencode',
+    '--unavailable', '--reason', 'no second cli is installed',
+  ]);
+  assert.equal(reviewed.status, 0, reviewed.stderr);
+  const row = readJsonResult(reviewed);
+  assert.equal(row.kind, 'verify_review');
+  assert.equal(row.verdict, 'unavailable');
+  assert.deepEqual(row.reviewer, { executor: 'cli-opencode', model: null });
+  assert.deepEqual(row.items, []);
+  assert.equal(row.output_sha256, null);
+  assert.equal(row.output_tail, null);
+  assert.equal(row.reason, 'no second cli is installed');
+});
+
+test('review refuses a native reviewer', (t) => {
+  const packetDir = listPacket(t, [
+    ['repair', '', 'local agent', 'yes', 'each fix has a diff', 'node repair.cjs'],
+  ]);
+  const pinned = runCli(['rebind', '--packet', packetDir]);
+  assert.equal(pinned.status, 0, pinned.stderr);
+  const statePath = path.join(packetDir, 'loop-state.jsonl');
+  const before = fs.readFileSync(statePath);
+  const answerPath = writeReviewAnswer(packetDir, [
+    'ITEM repair independent=yes covers=yes fails_on_wrong=yes',
+  ]);
+
+  const refused = runCli(['review', '--packet', packetDir, '--executor', 'native', '--output', answerPath]);
+  assert.equal(refused.status, 1, refused.stderr);
+  const output = readJsonResult(refused);
+  assert.equal(output.ok, false);
+  assert.ok(output.errors.some((error) => error.includes('native')), output.errors.join('\n'));
+  assert.deepEqual(fs.readFileSync(statePath), before);
+});
+
+// A refused pin is a no-op: a half-appended row would approve a contract no
+// review covers, so the state log must be byte-identical after the refusal.
+function assertRequireReviewRefused(packetDir, expectedText) {
+  const statePath = path.join(packetDir, 'loop-state.jsonl');
+  const before = fs.existsSync(statePath) ? fs.readFileSync(statePath) : null;
+  const result = runCli(['rebind', '--packet', packetDir, '--require-review']);
+  assert.equal(result.status, 1, result.stderr);
+  const output = readJsonResult(result);
+  assert.equal(output.ok, false);
+  assert.ok(output.errors.some((error) => error.includes(expectedText)), output.errors.join('\n'));
+  const after = fs.existsSync(statePath) ? fs.readFileSync(statePath) : null;
+  assert.deepEqual(after, before);
+  return output;
+}
+
+test('rebind --require-review refuses without a current passing review', (t) => {
+  const unreviewedDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
+    ['repair', 'inspect', 'local agent', 'yes', 'each fix has a diff', 'node repair.cjs'],
+  ]);
+  assertRequireReviewRefused(unreviewedDir, 'no passing verify review covers the current contract');
+
+  const pinned = runCli(['rebind', '--packet', unreviewedDir]);
+  assert.equal(pinned.status, 0, pinned.stderr);
+  assertRequireReviewRefused(unreviewedDir, 'no passing verify review covers the current contract');
+
+  const staleDir = listPacket(t, [
+    ['repair', '', 'local agent', 'yes', 'each fix has a diff', 'node repair.cjs'],
+  ]);
+  const answerPath = writeReviewAnswer(staleDir, [
+    'ITEM repair independent=yes covers=yes fails_on_wrong=yes',
+  ]);
+  const reviewed = runCli(reviewArgs(staleDir, answerPath));
+  assert.equal(reviewed.status, 0, reviewed.stderr);
+  assert.equal(readJsonResult(reviewed).verdict, 'pass');
+  fs.writeFileSync(path.join(staleDir, 'loop.md'), makeLoop([
+    ['repair', '', 'local agent', 'yes', 'each fix has a diff', 'node repair-v2.cjs'],
+  ]), 'utf8');
+
+  assertRequireReviewRefused(staleDir, 'no passing verify review covers the current contract');
+});
+
+test('rebind --require-review refuses a changed protected file under an approved contract', (t) => {
+  const protectedFile = 'scorer.cjs';
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
+    ['repair', 'inspect', 'local agent', 'yes', 'each fix has a diff', 'node repair.cjs'],
+  ], { extraLines: ['protected: ' + protectedFile] });
+  fs.writeFileSync(path.join(packetDir, protectedFile), 'module.exports = 1;\n', 'utf8');
+
+  const pinned = runCli(['rebind', '--packet', packetDir]);
+  assert.equal(pinned.status, 0, pinned.stderr);
+
+  fs.writeFileSync(path.join(packetDir, protectedFile), 'module.exports = 2;\n', 'utf8');
+  const answerPath = writeReviewAnswer(packetDir, [
+    'ITEM repair independent=yes covers=yes fails_on_wrong=yes',
+  ]);
+  const reviewed = runCli(reviewArgs(packetDir, answerPath));
+  assert.equal(reviewed.status, 0, reviewed.stderr);
+  const reviewRow = readJsonResult(reviewed);
+  assert.equal(reviewRow.verdict, 'pass');
+  assert.ok(reviewRow.reviewed.protected_sha256[protectedFile], JSON.stringify(reviewRow.reviewed));
+
+  assertRequireReviewRefused(packetDir, 'protected file "' + protectedFile + '" changed since the loop was approved');
+});
+
+test('rebind --require-review refuses a baseline-skip edit under an approved contract', (t) => {
+  const rows = [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
+    ['repair', 'inspect', 'local agent', 'yes', 'each fix has a diff', 'node repair.cjs'],
+  ];
+  const packetDir = listPacket(t, rows);
+  const pinned = runCli(['rebind', '--packet', packetDir]);
+  assert.equal(pinned.status, 0, pinned.stderr);
+
+  fs.writeFileSync(path.join(packetDir, 'loop.md'), makeLoop(rows, {
+    extraLines: ['baseline: skip repair because the baseline is checked by hand'],
+  }), 'utf8');
+  const answerPath = writeReviewAnswer(packetDir, [
+    'ITEM repair independent=yes covers=yes fails_on_wrong=yes',
+  ]);
+  const reviewed = runCli(reviewArgs(packetDir, answerPath));
+  assert.equal(reviewed.status, 0, reviewed.stderr);
+  assert.equal(readJsonResult(reviewed).verdict, 'pass');
+
+  const refused = assertRequireReviewRefused(packetDir, 'verify review authorizes only a verify cell change');
+  assert.deepEqual(refused.errors, ['verify review authorizes only a verify cell change; run rebind after operator approval']);
+});
+
+test('rebind --require-review accepts a contract with no mutating item without a review', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
+  ]);
+
+  const pinned = runCli(['rebind', '--packet', packetDir, '--require-review']);
+  assert.equal(pinned.status, 0, pinned.stderr);
+  const row = readJsonResult(pinned);
+  assert.equal(row.kind, 'rebind');
+  assert.match(row.loop_shape_sha256, /^[0-9a-f]{64}$/);
+  const lines = fs.readFileSync(path.join(packetDir, 'loop-state.jsonl'), 'utf8').trim().split('\n');
+  assert.deepEqual(JSON.parse(lines[lines.length - 1]), row);
+});
+
+test('rebind --require-review accepts a passing review of the current contract', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
+    ['repair', 'inspect', 'local agent', 'yes', 'each fix has a diff', 'node repair.cjs'],
+  ]);
+  const answerPath = writeReviewAnswer(packetDir, [
+    'ITEM repair independent=yes covers=yes fails_on_wrong=yes',
+  ]);
+  const reviewed = runCli(reviewArgs(packetDir, answerPath));
+  assert.equal(reviewed.status, 0, reviewed.stderr);
+  assert.equal(readJsonResult(reviewed).verdict, 'pass');
+
+  const pinned = runCli(['rebind', '--packet', packetDir, '--require-review']);
+  assert.equal(pinned.status, 0, pinned.stderr);
+  const pinRow = readJsonResult(pinned);
+  assert.equal(pinRow.kind, 'rebind');
+  assert.match(pinRow.loop_shape_sha256, /^[0-9a-f]{64}$/);
+
+  fs.writeFileSync(path.join(packetDir, 'loop.md'), makeLoop([
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
+    ['repair', 'inspect', 'local agent', 'yes', 'each fix has a diff', 'node repair-v2.cjs'],
+  ]), 'utf8');
+  const swapAnswerPath = writeReviewAnswer(packetDir, [
+    'ITEM repair independent=yes covers=yes fails_on_wrong=yes',
+  ]);
+  const swapReview = runCli(reviewArgs(packetDir, swapAnswerPath));
+  assert.equal(swapReview.status, 0, swapReview.stderr);
+  assert.equal(readJsonResult(swapReview).verdict, 'pass');
+
+  const rebound = runCli(['rebind', '--packet', packetDir, '--require-review']);
+  assert.equal(rebound.status, 0, rebound.stderr);
+  const row = readJsonResult(rebound);
+  assert.equal(row.kind, 'rebind');
+  assert.equal(row.loop_shape_sha256, pinRow.loop_shape_sha256);
+  assert.notEqual(row.contract.loop_sha256, pinRow.contract.loop_sha256);
+  assert.equal(row.contract.loop_sha256, fileDigest(path.join(packetDir, 'loop.md')));
+  const lines = fs.readFileSync(path.join(packetDir, 'loop-state.jsonl'), 'utf8').trim().split('\n');
+  assert.deepEqual(JSON.parse(lines[lines.length - 1]), row);
+});
+
+test('rebind --no-review records the opt-out', (t) => {
+  const rows = [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
+    ['repair', 'inspect', 'local agent', 'yes', 'each fix has a diff', 'node repair.cjs'],
+  ];
+  const packetDir = listPacket(t, rows);
+  const plainDir = listPacket(t, rows);
+
+  const pinned = runCli(['rebind', '--packet', packetDir, '--no-review']);
+  assert.equal(pinned.status, 0, pinned.stderr);
+  const row = readJsonResult(pinned);
+  assert.equal(row.kind, 'rebind');
+  assert.equal(row.review_opt_out, true);
+  assert.match(row.loop_shape_sha256, /^[0-9a-f]{64}$/);
+  const lines = fs.readFileSync(path.join(packetDir, 'loop-state.jsonl'), 'utf8').trim().split('\n');
+  assert.deepEqual(JSON.parse(lines[lines.length - 1]), row);
+
+  const plain = runCli(['rebind', '--packet', plainDir]);
+  assert.equal(plain.status, 0, plain.stderr);
+  const plainRow = readJsonResult(plain);
+  assert.deepEqual(row.contract, plainRow.contract);
+  assert.equal(row.loop_shape_sha256, plainRow.loop_shape_sha256);
+  assert.equal(Object.prototype.hasOwnProperty.call(plainRow, 'review_opt_out'), false);
+});
+
+test('rebind --no-review --require-review exits 2 without touching the state file', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
+    ['repair', 'inspect', 'local agent', 'yes', 'each fix has a diff', 'node repair.cjs'],
+  ]);
+  const pinned = runCli(['rebind', '--packet', packetDir]);
+  assert.equal(pinned.status, 0, pinned.stderr);
+  const statePath = path.join(packetDir, 'loop-state.jsonl');
+  const before = fs.readFileSync(statePath);
+
+  const refused = runCli(['rebind', '--packet', packetDir, '--no-review', '--require-review']);
+  assert.equal(refused.status, 2, refused.stderr);
+  const output = readJsonResult(refused);
+  assert.equal(output.ok, false);
+  assert.ok(output.errors.some((error) => error.includes('--no-review') && error.includes('--require-review')), output.errors.join('\n'));
+  assert.deepEqual(fs.readFileSync(statePath), before);
 });

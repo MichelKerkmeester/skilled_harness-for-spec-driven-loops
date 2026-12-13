@@ -6,8 +6,8 @@ trigger_phrases:
   - "dynamic loop mode"
   - "bounded verified loop"
   - "loop contract and runner"
-last_updated: "2026-12-12"
-version: 1.0.2.0
+last_updated: "2026-12-13"
+version: 1.0.3.0
 ---
 
 # deep-loop: Feature Catalog
@@ -24,8 +24,8 @@ Use this catalog as the canonical inventory for the live `deep-loop` feature sur
 |---|---|---|
 | Command surface | The `/deep:loop` entry point, its execution modes and its visible setup and result lines | [loop.md command router](../../../../commands/deep/loop.md), [deep-loop workflow](../../../../commands/deep/assets/deep-loop.yaml), [presentation contract](../../../../commands/deep/assets/deep-loop-presentation.txt) |
 | Loop contract | The goal decision, work table and shape rules that define a loop before work starts | [loop contract](./../references/loop-contract.md), [loop runner](./../scripts/loop.cjs) |
-| Runner commands | The five subcommands that check, select, record, report and re-approve loop work | [loop runner](./../scripts/loop.cjs), [runner tests](./../scripts/tests/loop.test.cjs) |
-| Safety guards | The dispatch, verification, protected-file and failure-cap rules that keep closure tied to evidence and location | [mode skill](./../SKILL.md), [loop runner](./../scripts/loop.cjs) |
+| Runner commands | The seven subcommands that check, select, record, report, re-approve and review loop work | [loop runner](./../scripts/loop.cjs), [runner tests](./../scripts/tests/loop.test.cjs) |
+| Safety guards | The dispatch, verification, verify-review, protected-file and failure-cap rules that keep closure tied to evidence and location | [mode skill](./../SKILL.md), [loop runner](./../scripts/loop.cjs) |
 | Routing | Advisor and hub routing that reaches the loop mode through the single deep-loop identity | [hub skill](../../SKILL.md), [mode registry](../../mode-registry.json), [hub router](../../hub-router.json) |
 
 ---
@@ -58,7 +58,7 @@ Runs the loop setup and dispatch as an autonomous or approval-gated execution.
 
 #### How It Works
 
-`:auto` resolves setup without a prompt, fails fast when a required field is missing and proceeds to the first round after the contract check passes and the approved contract is pinned. `:confirm` or no suffix shows the consolidated setup prompt, and the approval gate displays the drafted Loop row and the complete table before round one. Both modes pin the approved contract with `rebind` before that first round, and a packet whose recorded loop still matches its contract resumes at `next`.
+`:auto` resolves setup without a prompt, fails fast when a required field is missing and proceeds to the first round after the contract check passes, the verify review passes or is explicitly skipped with `--no-review`, and the approved contract is pinned. `:confirm` or no suffix shows the consolidated setup prompt, and the approval gate displays the drafted Loop row, the complete table and the review verdict before round one. Both modes pin the approved contract with `rebind` before that first round, and a packet whose recorded loop still matches its contract resumes at `next`.
 
 #### Source Files
 
@@ -136,7 +136,7 @@ See [`loop-contract/loop-shapes.md`](loop-contract/loop-shapes.md) for full impl
 
 ## 4. RUNNER COMMANDS
 
-These entries cover the five `loop.cjs` subcommands. Every subcommand validates the contract first, and the state-writing commands refuse a changed contract until a rebind approves it.
+These entries cover the seven `loop.cjs` subcommands. Every subcommand validates the contract first, and the state-writing commands refuse a changed contract until a rebind approves it.
 
 ### Check command
 
@@ -210,11 +210,27 @@ Re-approves an edited contract or a moved packet for the existing state log.
 
 #### How It Works
 
-`rebind` appends one row with `kind` set to `rebind`, the current packet and worktree binding and the current digests of `goal.md` and `loop.md`. It runs only after the operator approves an edited contract or a move. Later runner commands accept the new digest and binding from that row.
+`rebind` appends one row with `kind` set to `rebind`, the current packet and worktree binding, the current digests of `goal.md` and `loop.md` and a loop-shape digest. It runs only after the operator approves an edited contract or a move. Later runner commands accept the new digest and binding from that row. `--require-review` accepts the pin only when a passing review covers the current contract, and `--no-review` records an explicit opt-out on the row.
 
 #### Source Files
 
 See [`runner-commands/rebind-command.md`](runner-commands/rebind-command.md) for full implementation and validation file listings.
+
+---
+
+### Review command
+
+#### Description
+
+Asks a second executor whether each mutating verify can fail, and records the verdict as a `verify_review` row.
+
+#### How It Works
+
+`review-prompt` prints the review rubric and the exact answer lines without launching anything. `review` parses the reviewer's own answer file and appends one row with `kind: "verify_review"`, the reviewer identity, the per-item answers, a `pass`, `fail` or `unavailable` verdict and the answer's `output_sha256`. Missing, unknown, duplicate or unreadable answers fail closed, and the row stores its digests under `reviewed` so it never approves a contract.
+
+#### Source Files
+
+See [`runner-commands/review-command.md`](runner-commands/review-command.md) for full implementation and validation file listings.
 
 ---
 
@@ -236,7 +252,7 @@ See [`runner-commands/stop-values.md`](runner-commands/stop-values.md) for full 
 
 ## 5. SAFETY GUARDS
 
-These entries cover the rules that keep one writer active, tie verified closure to a meaningful command and runner-observed exit, require a baseline for mutating work, pin protected files into the approved contract, limit repeated failures and bind state to one packet and checkout.
+These entries cover the rules that keep one writer active, tie verified closure to a meaningful command and runner-observed exit, require a baseline for mutating work, require an independent review of a mutating verify before an unattended pin, pin protected files into the approved contract, limit repeated failures and bind state to one packet and checkout.
 
 ### Single-writer rule
 
@@ -267,6 +283,22 @@ A verified row is written only by `record --run`, which runs the item's declared
 #### Source Files
 
 See [`safety-guards/verified-record-guard.md`](safety-guards/verified-record-guard.md) for full implementation and validation file listings.
+
+---
+
+### Verify review gate
+
+#### Description
+
+Requires a passing second-executor review of every mutating verify before an `:auto` pin or verify swap.
+
+#### How It Works
+
+In `:auto`, `step_verify_review` runs after the contract check and `rebind --require-review` refuses the pin unless the latest review passed and covers the current contract digests. A verify-cell swap is re-reviewed, while a change to the goal, a protected file or the loop shape stays operator-only. `--no-review` opts out and records `review_opt_out: true` on the pin row. A forged answer file remains auditable through `output_sha256` but is not prevented.
+
+#### Source Files
+
+See [`safety-guards/verify-review-gate.md`](safety-guards/verify-review-gate.md) for full implementation and validation file listings.
 
 ---
 

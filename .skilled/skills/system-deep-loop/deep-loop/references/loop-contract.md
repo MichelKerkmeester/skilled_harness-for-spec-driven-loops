@@ -8,7 +8,7 @@ trigger_phrases:
   - "loop state JSONL"
 importance_tier: important
 contextType: reference
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # Loop Contract
@@ -132,14 +132,14 @@ repeat: inspect, repair over source files, test files
 
 ## 4. THE LOOP-STATE.JSONL LOG
 
-Place `loop-state.jsonl` beside `goal.md`. The file is append-only and only `loop.cjs record` and `loop.cjs rebind` write it. Each line is one JSON object with these fields:
+Place `loop-state.jsonl` beside `goal.md`. The file is append-only and only `loop.cjs record`, `loop.cjs rebind` and `loop.cjs review` write it. Each line is one JSON object with these fields:
 
 | Field | Value |
 | --- | --- |
 | `ts` | Timestamp |
 | `packet_path` | Repository-relative packet path |
 | `worktree` | Absolute repository top level |
-| `kind` | `"rebind"` on a rebind row or `"baseline"` on a baseline row, absent on a work row |
+| `kind` | `"rebind"` on a rebind row, `"baseline"` on a baseline row or `"verify_review"` on a review row, absent on a work row |
 | `round` | Round number |
 | `item` | Loop item id |
 | `area` | Area name or `null` |
@@ -148,7 +148,29 @@ Place `loop-state.jsonl` beside `goal.md`. The file is append-only and only `loo
 | `findings` | An object with `p0`, `p1` and `fixed` when a count flag was passed, or `null` when none was. A verified rotation repeat-item record always carries the object |
 | `repair` | An object with `old_cmd`, `reason` and `new_cmd`, or `null` |
 | `note` | Note text or `null` |
-| `contract` | An object with `goal_sha256` and `loop_sha256`, plus `protected_sha256` keyed by path when `protected:` is present |
+| `contract` | An object with `goal_sha256` and `loop_sha256`, plus `protected_sha256` keyed by path when `protected:` is present. A review row never carries it |
+| `reviewer` | A `verify_review` row only: an object with `executor` and `model`. `model` is `null` when `--model` was not given |
+| `reviewed` | A `verify_review` row only: the `goal_sha256`, `loop_sha256` and `protected_sha256` digests the reviewer checked |
+| `items` | A `verify_review` row only: one object per mutating item with `id`, `independent`, `covers`, `fails_on_wrong` and `flaw`. An unanswered question is `null`, and `flaw` is `null` when the reviewer gave none |
+| `verdict` | A `verify_review` row only: `pass`, `fail` or `unavailable` |
+| `output_sha256` | A `verify_review` row only: the SHA-256 of the reviewer's answer file, or `null` when the verdict is `unavailable` |
+| `output_tail` | A `verify_review` row only: the last 2000 characters of the reviewer's answer, as a verify's `output_tail` is, or `null` when the verdict is `unavailable` |
+| `reason` | A `verify_review` row with `verdict: "unavailable"` only: the text given to `--reason` |
+| `loop_shape_sha256` | A `rebind` row only: the SHA-256 of the `check` result with every item's `verify` removed |
+| `review_opt_out` | A `rebind` row only: `true` when `--no-review` recorded an explicit opt-out, absent otherwise |
+
+### Row kinds
+
+A row's `kind` decides whether it is work. Only a row with no `kind` counts as a work row, so a bookkeeping row never moves progress, readiness, findings or the failure count.
+
+| Row | What it records | Work row | Carries `contract` |
+| --- | --- | --- | --- |
+| Work row, no `kind` | One item's recorded result | Yes | Yes |
+| `"baseline"` | The verify result on the untouched state | No | Yes |
+| `"rebind"` | An approved contract and binding | No | Yes |
+| `"verify_review"` | One review of the mutating verifies: `ts`, `packet_path`, `worktree`, `reviewer`, `reviewed`, `items`, `verdict`, `output_sha256` and `output_tail` | No | Never |
+
+A review row stores its digests under `reviewed`, never `contract`, because the runner reads the last row that carries `contract` as the approved contract. A review row with `contract` would approve an edit nobody pinned.
 
 ### What the counts mean
 
@@ -184,7 +206,7 @@ The runner binds every row to its checkout. `packet_path` is relative to the Git
 
 ### Check loop status
 
-Run `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs status --packet <dir>`. It prints `shape`, `cap`, `round`, `items_done`, `items_total`, `open_items`, `findings`, `stop` and `reason`. `open_items` lists each unfinished unit as `id` and `area`. `findings` holds the last completed round's counts for a rotation. For a list or graph it sums the counts on the latest row of every item, so a review verdict shows up in status. Only the latest row of an item counts, so a correcting record replaces the counts an earlier row carried. For a rotation, `round` is completed rounds plus one. Progress counts each non-repeat item once and each repeated item once per area.
+Run `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs status --packet <dir>`. It prints `shape`, `cap`, `round`, `items_done`, `items_total`, `open_items`, `findings`, `stop` and `reason`. `open_items` lists each unfinished unit as `id` and `area`. `findings` holds the last completed round's counts for a rotation. For a list or graph it sums the counts on the latest row of every item, so the latest record for each item shows up in status. Only the latest row of an item counts, so a correcting record replaces the counts an earlier row carried. A `verify_review`, `baseline` or `rebind` row never counts, so it changes no finding, progress, readiness or failure count. For a rotation, `round` is completed rounds plus one. Progress counts each non-repeat item once and each repeated item once per area.
 
 `stop` is chosen in this order:
 
@@ -199,6 +221,29 @@ At `no_progress` from the failure cap, `record` prints `record is refused while 
 
 When one item hides its own repeated cycle, such as a review that repeats over several areas until it is clean, make that cycle a child loop: its own folder with its own `goal.md`, `loop.md` and cap. The parent row's verify is `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs status --packet <child> | grep -q '"stop":"done"'`, which exits 1 for every stop other than `done`.
 
+### Review the mutating verifies
+
+A mutating verify can exit zero without proving the change, so a second executor checks each one before an `:auto` pin and before a verify-cell swap. `:auto` requires the review, while `:confirm` shows its verdict to the operator. A contract with no mutating item has nothing to review, so the workflow dispatches nothing and writes no row.
+
+Run `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs review-prompt --packet <dir>` to print the prompt. It prints the goal.md Loop row, each mutating item's `id`, `evidence bar` and `verify`, the protected paths, the three questions and the exact answer lines. It reads no state file, so it works on an edited contract that is not pinned yet, and it launches nothing.
+
+The reviewer answers with one line per mutating item in this form:
+
+```text
+ITEM <id> independent=yes|no covers=yes|no fails_on_wrong=yes|no
+FLAW <id>: <text>
+```
+
+The three questions ask whether the reviewer is independent of the work, whether the verify covers the evidence bar, and whether the verify fails when the work is wrong. A `FLAW` line names what is wrong with that item; a `no` answer without one still fails, and the row records the question that was answered `no`.
+
+Save the reviewer's own answer to a file, then run `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs review --packet <dir> --executor <kind> [--model <name>] --output <file>`. `--executor` is a `cli-*` kind that can dispatch a second executor. `native` and an unknown kind are refused with exit `1`, and no row is written. `--model` records the model the executor used; without it the row stores `reviewer.model: null`.
+
+`review` reads the answer file, parses it fail-closed and appends one `kind: "verify_review"` row. The verdict is `pass` only when every mutating item appears once with three `yes` answers. A missing item, an unknown id, a duplicate line, a line that is not exactly the form above and an empty answer each make the verdict `fail`, and the row keeps the flaws. The parser reads the reviewer's file, never a verdict a caller passes in, so a caller cannot declare a pass.
+
+Run `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs review --packet <dir> --executor <kind> --unavailable --reason <text>` when the named reviewer could not be dispatched. It appends a row with `verdict: "unavailable"` and the reason, so the gap is recorded instead of passing as a review. `--unavailable` without `--reason`, and a review with neither `--output` nor `--unavailable`, each exit `2`.
+
+The runner cannot prove the orchestrator did not write the answer file itself. The row stores `output_sha256`, the executor and the model so the claim can be audited. A forged pass still cannot change a protected file or `goal.md`, because those changes stay operator-only.
+
 ### Rebind
 
 Run `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs rebind --packet <dir>`. It appends one row with `kind` set to `"rebind"`, the current binding and the digests of `goal.md`, `loop.md` and any protected files, then prints that row.
@@ -206,6 +251,12 @@ Run `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs rebind --p
 Run it once straight after the operator approves the loop, or straight after `:auto` checks it, before the first `record`. Until a row carries a contract digest, the first record stamps whatever `goal.md` and `loop.md` hold at that moment, so an edit made between the check and the first record would become the approved contract. The pin closes that window.
 
 Use it again after the operator approves an edited `goal.md` or `loop.md`, or after the packet moves. Without that row, `next`, `record` and `status` refuse a changed contract or a different binding, and the refusal names `rebind` as the repair.
+
+Every rebind row also carries `loop_shape_sha256`, the SHA-256 of the `check` result with every item's `verify` removed. The value changes when any other contract field changes, so a review of the current verifies can be told apart from a review of a different contract.
+
+`:auto` pins with `rebind --require-review` unless `--no-review` opted out. The flag refuses unless the latest `verify_review` row has `verdict: "pass"` and its `reviewed` digests equal the digests the rebind writes. It also refuses a review of an older `loop.md`, and, once a contract is approved, a changed `goal.md` or protected file. With an approved contract it additionally refuses with `verify review authorizes only a verify cell change; run rebind after operator approval` when the approved row's `loop_shape_sha256` is missing or differs from the current one. A passing review therefore authorizes only a verify cell change: a baseline skip, failure cap, evidence bar, item or `after` cell edited beside the swap needs the operator. The first pin has no approved contract, so that shape check does not apply, and a contract with no mutating item needs no review row.
+
+Run `rebind --no-review` to pin or re-approve a loop without a review. It appends the same pin row as plain `rebind` plus `review_opt_out: true`, so an explicit opt-out is in the state log. `--no-review` together with `--require-review` is a usage error and exits `2`. A verify-cell swap under an opt-out still stops with `verify change needs approval`. `rebind` without either flag is unchanged apart from `loop_shape_sha256`.
 
 ---
 

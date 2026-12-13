@@ -24,7 +24,7 @@ A situation that names a missing report, decision, finding, file path or prior r
 Deep loop setup
 1. Situation: what should this loop finish? One sentence.
 2. Owning spec folder: A) <detected folder>  B) another folder: <path>  C) a new packet
-3. Execution mode: A) :confirm, show the drafted loop and wait  B) :auto, start after the contract check passes
+3. Execution mode: A) :confirm, show the drafted loop and wait  B) :auto, start once the contract check and the verify review pass
 Reply: "<situation>; A; A"
 ```
 
@@ -41,7 +41,14 @@ STATUS=FAIL ERROR="<field> missing"
 
 ### Approval Display
 
-In `:confirm`, show the drafted `Loop:` row from `goal.md`, then the complete `loop.md`. Also show the paths from the `protected:` line as project-root-relative paths, or show `Protected files: none`. Then ask:
+In `:confirm`, show the drafted `Loop:` row from `goal.md`, then the complete `loop.md`. Also show the paths from the `protected:` line as project-root-relative paths, or show `Protected files: none`. When a verify review ran, show its verdict with the reviewer and every per-item flaw:
+
+```text
+Verify review: <verdict>  Reviewer: <reviewer.executor>  Model: <reviewer.model or none>
+Item <id>: independent=<yes|no> covers=<yes|no> fails_on_wrong=<yes|no>  Flaw: <flaw or none>
+```
+
+Then ask:
 
 ```text
 Start round one of this loop? A) approve  B) edit the loop first  C) cancel
@@ -49,7 +56,7 @@ Start round one of this loop? A) approve  B) edit the loop first  C) cancel
 
 ### Rebind Approval Display
 
-When rebind is required after a verify change, protected file change, baseline skip edit or packet move, show the exact runner error, the complete `loop.md` and the protected file paths. For a changed protected file, show its path and current diff. Wait for explicit approval before running:
+When rebind is required after a verify change, protected file change, baseline skip edit or packet move, show the exact runner error, the complete `loop.md` and the protected file paths. For a changed protected file, show its path and current diff. When a verify review ran on the edited contract, show its verdict with the reviewer and every per-item flaw, in the same lines the approval display uses. Wait for explicit approval before running:
 
 ```text
 Approve the updated loop contract and rebind? A) approve  B) edit the contract  C) cancel
@@ -149,6 +156,33 @@ STATUS=FAIL ERROR="item <item id> failed with exit <observed exit code>"
 ```
 
 Never merge the two. A Contract refused result appends no row for that command, while an Item failed result adds one row and leaves that item unfinished. A baseline-passed refusal is separate because its baseline row remains. A repaired row's `--new-cmd` must match the item's `verify` cell in `loop.md`. If the new command differs, edit that cell, get approval, run `rebind` and then retry the repaired record and record the item with `--run`.
+
+### Verify Review Failed
+
+Use this when `step_verify_review` records `verdict: fail`, before round one or on a verify change. Show every flaw the reviewer wrote. In `:auto` the run does not pin and does not start. On a verify change under an approved contract, the `:auto` stop is `verify change needs approval`.
+
+```text
+Deep loop stopped before round one: verify review failed
+Verdict: <verdict>
+Reviewer: <reviewer.executor>  Model: <reviewer.model or none>
+Item <id>: independent=<yes|no> covers=<yes|no> fails_on_wrong=<yes|no>
+Flaw: <flaw>
+Repair: <fix the evidence bar or verify the reviewer named, then run check, step_verify_review and rebind again>
+STATUS=FAIL ERROR="verify review failed"
+```
+
+### Verify Review Unavailable
+
+Use this when no reviewer was given, or its dispatch failed or timed out, so `step_verify_review` records `verdict: unavailable` with a reason and no pass exists. In `:auto` the run does not pin and does not start.
+
+```text
+Deep loop stopped before round one: verify review unavailable
+Verdict: unavailable
+Reviewer: <reviewer.executor or none>  Model: <reviewer.model or none>
+Reason: <reason>
+Repair: <name --review-executor with an installed cli kind, --no-review to log the opt-out, or :confirm to decide at the gate>
+STATUS=FAIL ERROR="verify review unavailable"
+```
 
 ### Cancelled
 

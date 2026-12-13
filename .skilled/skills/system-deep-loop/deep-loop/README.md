@@ -6,7 +6,7 @@ trigger_phrases:
   - "dynamic loop mode"
   - "bounded verified loop"
   - "/deep:loop"
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # deep-loop
@@ -68,6 +68,14 @@ Before a mutating item is offered, `next` runs its declared `verify` against the
 
 The failure cap defaults to `3` and counts `failed` rows per item, or per item and area for repeated work. `repaired` rows do not count. Once the cap is reached, `status` reports `stop: "no_progress"` before `blocked`. Further `record` calls print `record is refused while the loop stop is no_progress (<unit> failed <count> times, reaching the failure cap of <cap>)`. The [loop contract](./references/loop-contract.md#integrity-refusal-messages) lists every integrity refusal.
 
+### Verify Review
+
+A mutating `verify` can exit zero without proving the change, so `:auto` asks a second executor before the first mutating item runs. `review-prompt` prints each mutating item's id, evidence bar and verify, the protected paths, the three questions and the exact answer lines. `review` parses the reviewer's own output into one `verify_review` row and never trusts a caller-supplied verdict. The reviewer answers three questions per mutating item: `independent` (the verify does not lean on the work under test), `covers` (it checks what the evidence bar claims) and `fails_on_wrong` (it would fail if the change were wrong).
+
+The verdict is `pass` only when every mutating item appears once with three yes answers. A missing, unknown, duplicate or empty answer records `fail` with the flaw named. In `:auto` a `fail` or `unavailable` verdict stops the run before round one, and the pin runs `rebind --require-review`, which refuses unless the latest `pass` row's `reviewed` digests equal the current contract. A verify swap reviews the edited contract, so a pass authorizes a verify-cell change while every other contract change stays operator-only. In `:confirm` the verdict is shown at the approval gate and the operator decides.
+
+`--no-review` opts out: in `:auto` it skips the review, writes no row and pins with `rebind --no-review`, which records `review_opt_out: true` on the pin row. A verify swap under it still stops with `verify change needs approval`. The row's `output_sha256`, executor and model make the answer auditable, but a review cannot prove the reviewer read the work, only that its answer is on record.
+
 ### Key Files
 
 | File | Role |
@@ -75,7 +83,7 @@ The failure cap defaults to `3` and counts `failed` rows per item, or per item a
 | [`SKILL.md`](./SKILL.md) | Mode workflow and operating rules |
 | [`ROUTER.md`](./ROUTER.md) | Packet-local resource router |
 | [`references/loop-contract.md`](./references/loop-contract.md) | Goal row, table, state and command contract |
-| [`scripts/loop.cjs`](./scripts/loop.cjs) | `check`, `next`, `record` and `status` runner |
+| [`scripts/loop.cjs`](./scripts/loop.cjs) | `check`, `next`, `record`, `status`, `rebind` and the `review-prompt` and `review` pair |
 
 ---
 
@@ -94,6 +102,8 @@ Use it when the current work needs a small, explicit loop with bounded retries a
 | `check` returns errors | The goal row or table does not match the contract | Fix the named rows and rerun `check` |
 | `next` returns no ready work | Dependencies remain open or a stop status was reached | Run `status` and inspect the reason |
 | `record` rejects the state log | The log belongs to another packet or worktree | Resume from the original packet and checkout |
+| `:auto` stops with a verify review flaw | The reviewer marked a mutating verify as unable to fail | Fix the evidence bar or the verify cell, then run the review again |
+| `rebind --require-review` refuses | No passing review of the current contract | Run `review-prompt`, then `review`, then rebind |
 
 ---
 
@@ -106,6 +116,10 @@ No. The orchestrator dispatches the ready items. The runner checks the plan, sel
 ### What counts as verified?
 
 The runner executed the declared verification command and observed exit code `0`. A repaired row's `new_cmd` must match that command. A caller cannot state the outcome, a timeout is recorded as `failed`, and a successful baseline on the untouched state blocks a later `verified` row unless that item has a reasoned `baseline: skip` line.
+
+### Does every run need a reviewer?
+
+Only `:auto` with a mutating item, and only before the pin or a verify swap. `:confirm` shows the verdict and the operator decides, and `--no-review` opts out for the run while recording `review_opt_out: true` on the pin row.
 
 ---
 
