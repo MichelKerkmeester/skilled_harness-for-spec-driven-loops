@@ -545,8 +545,6 @@ export function bindGate3Answer(request = {}) {
   }
 }
 
-// Matches a question that asks where work should be documented, so that an
-// answer to any other question is never read as a spec-folder choice.
 const SPEC_QUESTION_TEXT_REGEX = /\bspecs?[- ]?(?:kit )?folders?\b|\bpackets?\b|\bgate[- ]?3\b|\bdocument(?:ed|ation|s)?\b/i;
 // The answer has to carry the menu's own shape, a lettered A to C label with
 // a path or the bare path, because many questions mention the spec folder
@@ -556,16 +554,37 @@ const QUESTION_TOOL_PATH_LABEL_REGEX = /^\s*(?:option\s+)?[A-C]\s*[).:(-]/i;
 // that merely starts with D ("D) No") or says skip in passing.
 const QUESTION_TOOL_SKIP_REGEX = /^\s*(?:option\s+)?D\s*(?:$|[).:(,-]\s*\(?\s*skip\b)/i;
 
+function isDestinationQuestion(questionText) {
+  const text = typeof questionText === 'string' ? questionText : '';
+  if (/\bgate(?: |-)3\b|\bspec folder question\b/i.test(text)) return true;
+
+  const headerEnd = text.indexOf(':');
+  const header = headerEnd >= 0 ? text.slice(0, headerEnd) : '';
+  const question = (headerEnd >= 0 ? text.slice(headerEnd + 1) : text).trim().split('?')[0].trim();
+  const folderContext = /\b(?:(?:specs?|spec[- ]kit)\s+)?folders?\b|\bpackets?\b/i.test(`${header} ${question}`);
+  const whereQuestion = /\bwhere\b[\s\S]*?\b(?:work|change|fix|docs?|documentation|it|this|that)\b[\s\S]*?\b(?:go(?:es)?|live(?:s|d)?|land(?:s|ed)?|belong(?:s|ed)?|document(?:s|ed)?|record(?:s|ed)?|put|track(?:s|ed)?|file(?:s|d)?)\b/i.test(text)
+    || /\bwhere\b[\s\S]*?\b(?:document|record|put|track(?:s|ed)?|file(?:s|d)?)\b[\s\S]*?\b(?:work|change|fix|docs?|documentation|it|this|that)\b/i.test(text);
+  if (whereQuestion) return true;
+
+  if (!folderContext || !/^\s*(?:which|what)\b/i.test(question)) return false;
+  const bareQuestion = /^\s*(?:which|what)\s+(?:(?:existing|new)\s+)?(?:(?:specs?|spec[- ]kit)\s+)?(?:folders?|packets?)\s*[?.]?\s*$/i.test(question)
+    || (header && /^\s*(?:which|what)\s+one\s*[?.]?\s*$/i.test(question));
+  const destinationVerb = /\b(?:live|go|hold|house|use|own|belong|land|document|record|put|track|file)(?:s|d|ed)?\b/i.test(question);
+  return Boolean(bareQuestion || destinationVerb);
+}
+
 /**
  * Bind, rebind or skip a session from the answer a question tool returned
  * (AskUserQuestion and its equivalents). Those answers come back as tool
  * results, never as a user prompt, so the prompt hook cannot see them.
  *
- * Accepted only when the question itself asks about the spec folder. An answer
- * carrying exactly one spec path binds it, the same way a typed answer to an
- * open gate does, and a D or skip answer records a skip. Works on an open,
- * satisfied or skipped gate, so the re-ask for new work mid-session moves the
- * session; a folder the operator set by flag is never moved.
+ * Accepted only for a marked folder prompt, a where question about the work, or
+ * a bare or destination-verb folder question. A topic mention alone is
+ * insufficient. An answer carrying exactly one spec path binds it, the same
+ * way a typed answer to an open gate does, and a D or skip answer records a
+ * skip. Works on an open, satisfied or skipped gate, so the re-ask for new
+ * work mid-session moves the session; a folder the operator set by flag is
+ * never moved.
  *
  * @param {{ questionText?: string, answerText?: string, sessionID?: string,
  *   projectDir?: string, env?: object }} request
@@ -598,6 +617,7 @@ export function bindQuestionToolAnswer(request = {}) {
     if (paths.length > 1) return reject('ambiguous_path', state.status);
     if (paths.length === 0) {
       if (!QUESTION_TOOL_SKIP_REGEX.test(answerText)) return reject('no_path', state.status);
+      if (!isDestinationQuestion(questionText)) return reject('not_destination_question', state.status);
       const wrote = writeGateStateAtomic(stateDir, safe.sessionID, { status: 'skipped', answeredAtMs: Date.now() });
       return wrote
         ? { accepted: true, status: 'skipped', resolvedPath: null, reason: null }
@@ -608,6 +628,7 @@ export function bindQuestionToolAnswer(request = {}) {
     if (!QUESTION_TOOL_PATH_LABEL_REGEX.test(answerText) && !extractTypedRebindPath(answerText)) {
       return reject('not_menu_answer', state.status);
     }
+    if (!isDestinationQuestion(questionText)) return reject('not_destination_question', state.status);
     const binding = acceptPriorAnswerBinding(candidatePath, projectDir);
     if (!binding.accepted) return reject('binding_rejected', state.status);
     const answeredAtMs = Date.now();
