@@ -1,7 +1,7 @@
 ---
 title: "deep-review: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, integrated review protocol, orchestration guidance, and per-scenario validation files for the deep-review skill."
-version: 1.13.21.0
+version: 1.13.22.0
 ---
 
 # deep-review: Manual Testing Playbook
@@ -383,12 +383,12 @@ Expected signals: The config includes crossReference with core and overlay proto
 ### DRV-012 | Adversarial self-check runs on P0 findings
 
 #### Description
-Verify that the Hunter/Skeptic/Referee adversarial self-check runs on P0 candidates before recording them as confirmed findings.
+Verify that the Hunter/Skeptic/Referee adversarial self-check runs on P0 candidates before recording them as confirmed findings, and that a distinct verifier, the refutation pass and an optional reproduction follow the same claim path.
 
 #### Scenario Contract
-Prompt: `Validate that deep-review runs adversarial self-checks on P0 findings before accepting them.`
+Prompt: `Validate that deep-review runs adversarial self-checks on P0 findings before accepting them, including the cross-executor verifier, the refutation pass and an optional reproduction.`
 
-Expected signals: Rule 10 in SKILL.md mandates adversarial self-check for P0. The iteration checklist includes it as step 5. The YAML has a claim adjudication step that checks for P0/P1 self-check evidence. The agent definitions describe the Hunter/Skeptic/Referee roles.
+Expected signals: ALWAYS rule 5 in SKILL.md requires a re-read of the cited code before recording a P0. The iteration checklist runs the self-check as item 4, and the agent definitions describe the Hunter/Skeptic/Referee roles. The YAML has a claim adjudication step that checks for P0/P1 self-check evidence. With `--verifier-executor` set to a different kind and its model bound by `--verifier-model`, `step_adversarial_selfcheck` runs `adjudicate-claims.cjs` and every `deep_review.claim_adjudication` row records `producer`, `verifier`, `verifierRelation: "cross-executor"`, `adjudicationEvidenceId` and a `checkStatus` of `confirmed`, `refuted` or `abstained`; without a distinct verifier every row records `same-model`. `step_refutation_pass` sits between the self-check and `step_derive_verdict`, dispatches one iteration whose row carries `kind: refutation` on a provisional PASS or CONDITIONAL and records a `deep_review.refutation_pass` event with `dimension`, `outcome` and `findingIds`; a provisional FAIL, a zero-iteration stop and `--no-refutation` record a `skipped` event with its reason and dispatch nothing. A correctness or security P0 packet may carry one `reproduction` object that `run-reproduction.cjs` runs in a scratch copy and reports as `reproduced`, `not-reproduced` or `not-run`.
 
 #### Test Execution
 > **Feature File:** [DRV-012](../manual-testing-playbook/iteration-execution-and-state-discipline/adversarial-self-check-runs-on-p0-findings.md)
@@ -833,8 +833,11 @@ Automated coverage for `deep-review` lives in the deep-loop runtime test tree an
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/deep-review-state-contract.vitest.ts` | Deep-review state contract |
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/deep-review-state-reducer.vitest.ts` | Deep-review state reducer |
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/deep-review-strategy-heading.vitest.ts` | Deep-review strategy heading handling |
+| `.skilled/skills/system-deep-loop/runtime/tests/unit/adjudicate-claims.vitest.ts` | Cross-executor claim adjudication and its check status |
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/frontier-admit-review.vitest.ts` | Expansive review seeding, admission prunes and the review target bound |
+| `.skilled/skills/system-deep-loop/runtime/tests/unit/refutation-pass-yaml-contract.vitest.ts` | Refutation step wiring in the workflow YAML |
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/review-depth-mode-golden.vitest.ts` | Default review artifacts, the lineage prompt among them, unchanged by the depth-mode code |
+| `.skilled/skills/system-deep-loop/runtime/tests/unit/run-reproduction.vitest.ts` | Scratch-copy reproduction runner |
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/stop-decision.vitest.ts` | Stop decision order, the frontier veto and `frontier_drained` |
 | `.skilled/skills/system-deep-loop/runtime/tests/unit/stop-decision-yaml-contract.vitest.ts` | Stop decision wiring in the workflow YAML |
 | `.skilled/skills/system-deep-loop/runtime/tests/integration/review-depth-convergence.vitest.ts` | Review-depth convergence integration |

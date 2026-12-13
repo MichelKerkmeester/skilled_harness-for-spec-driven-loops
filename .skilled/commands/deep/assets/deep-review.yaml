@@ -69,6 +69,8 @@ user_inputs:
   frontier_max_depth: "[FRONTIER_MAX_DEPTH] - Positive integer N from --frontier-max-depth=N, written to expansiveDepth.maxDepth: the deepest level the frontier may grow to. Only valid with --depth-mode=expansive. Default: unset, which keeps 3."
   frontier_max_nodes: "[FRONTIER_MAX_NODES] - Positive integer N from --frontier-max-nodes=N, written to expansiveDepth.maxFrontierNodes: the run-wide frontier node cap. Only valid with --depth-mode=expansive. Default: unset, which keeps null, so the cap derives as half the iteration budget."
   stop_policy: "[convergence|max-iterations] - Stop behavior. Default: convergence. max-iterations treats convergence as telemetry until the hard iteration ceiling."
+  verifier_executor: "[VERIFIER_EXECUTOR] - Executor kind from --verifier-executor that checks the P0 and P1 claims through the blinded adjudication service, on a kind that differs from the producer. Stored as selfCheck.verifierExecutor in the config. Default: unset, which keeps the same-model self-check."
+  verifier_model: "[VERIFIER_MODEL] - Model from --verifier-model for the verifier executor, stored as the model of selfCheck.verifierExecutor with null when absent. Only valid with --verifier-executor. Default: unset."
   no_refutation: "[NO_REFUTATION] - Boolean from --no-refutation. Skips the refutation pass that otherwise hunts one dimension for a new P0 or P1 on a PASS or CONDITIONAL provisional verdict, and appends a skipped event with its reason. Default: false."
   dry_run: "[DRY_RUN] - Boolean pre-flight flag. Default: false."
   lineage_timeout_hours: "[LINEAGE_TIMEOUT_HOURS] - Optional per-lineage wall-clock ceiling in hours for fan-out runs, at most 4. Default: unset, which keeps the 4 hour ceiling."
@@ -958,6 +960,8 @@ workflow:
           status: "initialized"
           releaseReadinessState: "in-progress"
           executionMode: "{execution_mode}"
+          # The self-check reads the verifier back from this block; null keeps the same-model check.
+          selfCheck.verifierExecutor: "The object {kind, model} when verifier_executor is bound: kind is {verifier_executor}, model is {verifier_model} when bound and null otherwise; null when verifier_executor is unbound."
         output: "{state_paths.config}"
 
       step_frontier_scope:
@@ -2448,7 +2452,6 @@ workflow:
             - refutation_enabled: "The `refutation_enabled` setup value, which is `false` when `--no-refutation` was present and `true` otherwise"
             - refutation_iteration_count: "Count of {state_paths.state_log} lines whose type is 'iteration' and whose kind is not 'refutation'; the pass's own row never counts toward its admission"
             - refutation_dimension: "registry.dimensionYield.refutationFocus from {state_paths.findings_registry}, the dimension with the highest share of refuted plus abstained checks among its P0 and P1 claims, with ties broken by the canonical order; when the registry carries no yield or an empty focus, the first canonical dimension present in {review_dimensions}, in the order correctness, security, traceability, maintainability, else `correctness`, so a custom dimension never leads the pass"
-            - refutation_finding_ids: "The P0 and P1 finding ids the pass raised as a JSON array, [] when it raised none"
           outputs:
             - refutation_report_line: "One Executive Summary line naming what the pass did, or why it was skipped"
           branch_on: "refutation_enabled == false"
@@ -2485,12 +2488,16 @@ workflow:
                   When it raised one or more, bind refutation_outcome to `finding-raised`, run the
                   typed packet check of step_post_iteration_claim_adjudication and the check of
                   step_adversarial_selfcheck on exactly those findings, then refresh the reducer
-                  again so step_derive_verdict reads a registry that holds them.
+                  again so step_derive_verdict reads a registry that holds them. In both cases bind
+                  refutation_finding_ids to the `id` of each P0 or P1 entry in the pass's
+                  `findingDetails`, [] when it raised none.
                   An iteration that times out or fails writes no finding: bind
                   refutation_skip_reason to `pass-failed: <cause>` and append the skipped event,
                   never bind `none-found`, and never retry the pass.
                 after_dispatch:
                   bind:
+                    # The extraction ran before the dispatch, so the pass's own iteration row is the only source of what it raised.
+                    refutation_finding_ids: "The `id` of every `findingDetails` entry at P0 or P1 in the newest iteration row of {state_paths.state_log} whose `kind` is `refutation`, as a JSON array, [] when the pass raised none"
                     refutation_outcome: "`finding-raised` when the pass raised a P0 or P1, else `none-found`"
                     refutation_report_line: "`Refutation pass: none-found in {refutation_dimension}` or `Refutation pass: raised {refutation_finding_ids} in {refutation_dimension}`"
                   command: |

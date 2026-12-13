@@ -9,7 +9,7 @@ trigger_phrases:
   - "review iteration file structure"
 importance_tier: important
 contextType: implementation
-version: 1.11.21.0
+version: 1.11.22.0
 ---
 
 # Deep Review State Format
@@ -101,6 +101,9 @@ Created during initialization, or on a fan-out run by `step_fanout_root_config` 
   "createdAt": "2026-03-24T14:00:00Z",
   "status": "initialized",
   "executionMode": "auto",
+  "selfCheck": {
+    "verifierExecutor": null
+  },
   "fileProtection": {
     "deep-review-config.json": "immutable",
     "deep-review-state.jsonl": "append-only",
@@ -152,6 +155,7 @@ Created during initialization, or on a fan-out run by `step_fanout_root_config` 
 | releaseReadinessState | string | `"in-progress"` | `in-progress`, `converged`, `release-blocking` |
 | fileProtection | object | -- | Mutability declarations (see protection levels below) |
 | reducer | object | -- | Canonical reducer inputs, outputs, and metrics names |
+| selfCheck | object | `{ verifierExecutor: null }` | Optional second executor that checks the P0 and P1 claim rows before the verdict. `verifierExecutor` is `null` for the same-model self-check, or an executor block (`kind` plus the fields its kind supports, such as `model`); the step takes `--verifier-executor` with `--verifier-model` first and falls back to this block |
 | antiConvergence | object | `{ minIterations: 2, convergenceMode: "default", depthMode: "default", stopPolicy: "fail-closed" }` | Anti-convergence settings: the review iteration floor, the convergence mode and the depth mode |
 | expansiveDepth | object | `{ maxDepth: 3, maxChildrenPerNode: 6, budgetSplit: {depth1: 0.5, depth2: 0.35, depth3: 0.15}, maxFrontierNodes }` | Caps for `--depth-mode=expansive`; `--frontier-max-depth=N` and `--frontier-max-nodes=N` set `maxDepth` and `maxFrontierNodes` when the config is created, and `maxFrontierNodes` otherwise defaults to half of `maxIterations` unless the config sets a number. Under a defaulted budget `step_frontier_budget` runs `frontier-admit.cjs budget`, which rewrites `maxIterations` itself to the budget derived from the seed and adds no other key |
 
@@ -519,7 +523,7 @@ Before the verdict, `step_adversarial_selfcheck` checks every active P0 and P1 c
 | `adjudicationEvidenceId` | string | The service verdict's `verdictEvidenceId`, so the row points at the replayable adjudication evidence |
 | `reproductionStatus` | `"reproduced"` \| `"not-reproduced"` \| `"not-run"` | Optional, only for a finding whose packet carried a `reproduction` |
 | `reproductionObservedExit` | number \| null | Optional, the exit the scratch-copy run observed, null when it never ran |
-| `reproductionTail` | string \| null | Optional, a short redacted tail of the run's stdout and stderr |
+| `reproductionTail` | string \| null | Optional, a short tail of the run's stdout and stderr. `run-reproduction.cjs` passes it through the secret-redaction module when one is present; a tree without that module stores the tail as the command wrote it, and a module that cannot load or redact withholds the tail as an empty string |
 
 A `refuted` row is written as `finalSeverity: none`, so the existing false-positive path retires the finding. A `confirmed` or `abstained` row keeps the finding's severity: no check may raise a severity or change the verdict rule. The registry carries `checkStatus` and the identities onto the open finding, `review-verdict.cjs` prints `abstained_p0` and `abstained_p1` in registry mode, and the report lists every P0 whose check abstained along with both identities of every retired finding. Every field is optional, so a row written before the cross-executor check existed still validates and reduces to the adjudication it always carried. A run with no active P0 or P1 makes no verifier dispatch and writes no self-check row.
 

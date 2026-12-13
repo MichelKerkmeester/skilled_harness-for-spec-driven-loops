@@ -1,7 +1,7 @@
 ---
 title: "deep-review: Feature Catalog"
 description: "Unified reference combining the complete feature inventory and current-reality reference for the deep-review review-loop system."
-version: 1.11.13.0
+version: 1.11.14.0
 ---
 
 # deep-review: Feature Catalog
@@ -16,8 +16,8 @@ Use this catalog as the canonical inventory for the live `deep-review` feature s
 
 | Category | Coverage | Primary Surfaces |
 |---|---:|---|
-| Loop lifecycle | 12 features | [`SKILL.md`](../SKILL.md), [`references/protocol/loop-protocol.md`](../references/protocol/loop-protocol.md), deep-review workflows, fan-out runtime primitives |
-| State management | 8 features | [`references/state/state-format.md`](../references/state/state-format.md), review packet files, reducer outputs |
+| Loop lifecycle | 13 features | [`SKILL.md`](../SKILL.md), [`references/protocol/loop-protocol.md`](../references/protocol/loop-protocol.md), deep-review workflows, fan-out runtime primitives |
+| State management | 9 features | [`references/state/state-format.md`](../references/state/state-format.md), review packet files, reducer outputs |
 | Review dimensions | 5 features | `assets/review-mode-contract.yaml`, [`assets/deep-review-strategy.md`](../assets/deep-review-strategy.md) |
 | Severity system | 9 features | [`references/convergence/convergence.md`](../references/convergence/convergence.md), [`references/state/state-format.md`](../references/state/state-format.md), review contract, divergent review pivots |
 
@@ -72,6 +72,22 @@ The stop path combines hard stops, a three-signal weighted vote, blocked-stop pe
 #### Source Files
 
 See [`loop-lifecycle/convergence-check.md`](../feature-catalog/loop-lifecycle/convergence-check.md) for full implementation and validation file listings.
+
+---
+
+### Refutation pass
+
+#### Description
+
+Dispatches one bounded extra iteration before a clean provisional verdict locks, hunting for a P0 or P1 the earlier rounds ruled out too early.
+
+#### How It Works
+
+On a single-executor run whose provisional verdict from `review-verdict.cjs` is PASS or CONDITIONAL, `step_refutation_pass` dispatches exactly one iteration in the dimension the registry names in `dimensionYield.refutationFocus`, with ties and an empty yield broken by the canonical order. The pass records a `deep_review.refutation_pass` event whose outcome is `none-found`, `finding-raised` or `skipped`, and its iteration row carries `kind: refutation`, which `convergence.cjs` leaves out of the iteration order, the stuck and failure counts and the coverage signals. A provisional FAIL, a zero-iteration run, `--no-refutation` and a fan-out root dispatch nothing and say why.
+
+#### Source Files
+
+See [`loop-lifecycle/refutation-pass.md`](loop-lifecycle/refutation-pass.md) for full implementation and validation file listings.
 
 ---
 
@@ -296,6 +312,22 @@ Holds the reducer-owned view of active, resolved, repeated, and blocked findings
 #### Source Files
 
 See [`state-management/findings-registry.md`](../feature-catalog/state-management/findings-registry.md) for full implementation and validation file listings.
+
+---
+
+### Dimension yield
+
+#### Description
+
+The registry's advisory per-dimension account of what the review raised and what its checks made of it.
+
+#### How It Works
+
+`dimensionYield` sits on `deep-review-findings-registry.json` with one entry per configured dimension and a block-level `refutationFocus` scalar. Each entry counts the dimension's P0 and P1 claims as `raised`, `confirmed`, `refuted`, `abstained`, `falsePositive` and `refutationRaised`, and reports `missRate` as `refutationRaised / max(1, confirmed + refutationRaised)` plus `sampleSize`. The focus is the dimension with the highest `(refuted + abstained) / max(1, raised)`, with ties and an empty yield broken by the canonical order. The block is advisory: it picks the refutation dimension and appears in the dashboard and the report, and no convergence weight, gate or verdict reads it.
+
+#### Source Files
+
+See [`state-management/dimension-yield.md`](state-management/dimension-yield.md) for full implementation and validation file listings.
 
 ---
 
