@@ -1345,6 +1345,7 @@ test('deep-loop workflow stops on runner error exits instead of reporting an und
 
 test('deep-loop workflow gates the auto pin on a passing verify review', () => {
   const workflow = fs.readFileSync(WORKFLOW_PATH, 'utf8');
+  const resume = workflow.slice(workflow.indexOf('step_resume_check:'), workflow.indexOf('step_draft_packet:'));
   const verifyReview = workflow.slice(workflow.indexOf('step_verify_review:'), workflow.indexOf('gate_confirm:'));
   const autoReady = workflow.slice(workflow.indexOf('step_auto_ready:'), workflow.indexOf('step_pin_contract:'));
   const pinContract = workflow.slice(workflow.indexOf('step_pin_contract:'), workflow.indexOf('gate_rebind_approval:'));
@@ -1355,7 +1356,8 @@ test('deep-loop workflow gates the auto pin on a passing verify review', () => {
   assert.ok(workflow.includes('review-prompt --packet'));
   assert.ok(workflow.includes('--require-review'));
   assert.ok(workflow.includes('--no-review'));
-  assert.ok(workflow.includes('holds a row carrying `contract`'));
+  assert.ok(workflow.includes('holds a row whose kind is `rebind`'));
+  assert.match(resume, /no_contract_row:\n\s+proceed_to: step_check_contract/);
   assert.ok(workflow.includes('verify change needs approval'));
   assert.equal(workflow.includes('Proceed to step_pin_contract after step_check_contract exits 0.'), false);
 
@@ -1926,6 +1928,7 @@ test('review records a passing verdict with the current digests', (t) => {
   assert.deepEqual(row.items, [
     { id: 'repair', independent: 'yes', covers: 'yes', fails_on_wrong: 'yes', flaw: null },
   ]);
+  assert.deepEqual(row.flaws, []);
   assert.equal(row.output_sha256, fileDigest(answerPath));
   assert.equal(row.output_tail, 'ITEM repair independent=yes covers=yes fails_on_wrong=yes');
 
@@ -1956,6 +1959,31 @@ test('review records a fail verdict and the reviewer flaw for a no answer', (t) 
     fails_on_wrong: 'yes',
     flaw: 'the verify checks the file exists, not that the fix landed',
   }]);
+  assert.deepEqual(row.flaws, [
+    'repair: the verify checks the file exists, not that the fix landed',
+  ]);
+});
+
+test('review derives the item flaw when the answer carries no FLAW line', (t) => {
+  const packetDir = listPacket(t, [
+    ['repair', '', 'local agent', 'yes', 'each fix has a diff', 'node repair.cjs'],
+  ]);
+  const answerPath = writeReviewAnswer(packetDir, [
+    'ITEM repair independent=yes covers=no fails_on_wrong=yes',
+  ]);
+
+  const reviewed = runCli(reviewArgs(packetDir, answerPath));
+  assert.equal(reviewed.status, 0, reviewed.stderr);
+  const row = readJsonResult(reviewed);
+  assert.equal(row.verdict, 'fail');
+  assert.deepEqual(row.items, [{
+    id: 'repair',
+    independent: 'yes',
+    covers: 'no',
+    fails_on_wrong: 'yes',
+    flaw: 'repair answers covers=no',
+  }]);
+  assert.deepEqual(row.flaws, ['repair answers covers=no']);
 });
 
 test('review records a missing item as a fail', (t) => {
@@ -1973,8 +2001,9 @@ test('review records a missing item as a fail', (t) => {
   assert.equal(row.verdict, 'fail');
   assert.deepEqual(row.items, [
     { id: 'repair', independent: 'yes', covers: 'yes', fails_on_wrong: 'yes', flaw: null },
-    { id: 'publish', independent: null, covers: null, fails_on_wrong: null, flaw: null },
+    { id: 'publish', independent: null, covers: null, fails_on_wrong: null, flaw: 'no ITEM line for publish' },
   ]);
+  assert.deepEqual(row.flaws, ['no ITEM line for publish']);
 });
 
 test('review records an unknown item as a fail and keeps it out of the row', (t) => {
@@ -1991,6 +2020,7 @@ test('review records an unknown item as a fail and keeps it out of the row', (t)
   const row = readJsonResult(reviewed);
   assert.equal(row.verdict, 'fail');
   assert.deepEqual(row.items.map((item) => item.id), ['repair']);
+  assert.deepEqual(row.flaws, ['answer names unknown item "ghost"']);
 });
 
 test('review records a duplicate item as a fail', (t) => {
@@ -2007,6 +2037,7 @@ test('review records a duplicate item as a fail', (t) => {
   const row = readJsonResult(reviewed);
   assert.equal(row.verdict, 'fail');
   assert.equal(row.items.length, 1);
+  assert.deepEqual(row.flaws, ['answer names item "repair" more than once']);
 });
 
 test('review records an echoed template line as a fail', (t) => {
@@ -2022,7 +2053,11 @@ test('review records an echoed template line as a fail', (t) => {
   const row = readJsonResult(reviewed);
   assert.equal(row.verdict, 'fail');
   assert.deepEqual(row.items, [
-    { id: 'repair', independent: null, covers: null, fails_on_wrong: null, flaw: null },
+    { id: 'repair', independent: null, covers: null, fails_on_wrong: null, flaw: 'no ITEM line for repair' },
+  ]);
+  assert.deepEqual(row.flaws, [
+    'ITEM line for repair must read independent=yes|no covers=yes|no fails_on_wrong=yes|no',
+    'no ITEM line for repair',
   ]);
 });
 
@@ -2037,8 +2072,9 @@ test('review records an empty answer file as a fail', (t) => {
   const row = readJsonResult(reviewed);
   assert.equal(row.verdict, 'fail');
   assert.deepEqual(row.items, [
-    { id: 'repair', independent: null, covers: null, fails_on_wrong: null, flaw: null },
+    { id: 'repair', independent: null, covers: null, fails_on_wrong: null, flaw: 'no ITEM line for repair' },
   ]);
+  assert.deepEqual(row.flaws, ['no ITEM line for repair']);
   assert.equal(row.output_sha256, fileDigest(answerPath));
 });
 
@@ -2098,9 +2134,28 @@ test('review records an unavailable verdict without an answer file', (t) => {
   assert.equal(row.verdict, 'unavailable');
   assert.deepEqual(row.reviewer, { executor: 'cli-opencode', model: null });
   assert.deepEqual(row.items, []);
+  assert.deepEqual(row.flaws, []);
   assert.equal(row.output_sha256, null);
   assert.equal(row.output_tail, null);
   assert.equal(row.reason, 'no second cli is installed');
+});
+
+test('review refuses an unavailable verdict with a blank reason', (t) => {
+  const packetDir = listPacket(t, [
+    ['repair', '', 'local agent', 'yes', 'each fix has a diff', 'node repair.cjs'],
+  ]);
+
+  for (const reason of ['', '   ']) {
+    const refused = runCli([
+      'review', '--packet', packetDir, '--executor', 'cli-opencode',
+      '--unavailable', '--reason', reason,
+    ]);
+    assert.equal(refused.status, 2, refused.stderr);
+    const output = readJsonResult(refused);
+    assert.equal(output.ok, false);
+    assert.deepEqual(output.errors, ['missing --reason: --unavailable must say why the reviewer did not answer']);
+  }
+  assert.equal(fs.existsSync(path.join(packetDir, 'loop-state.jsonl')), false);
 });
 
 test('review refuses a native reviewer', (t) => {
@@ -2264,6 +2319,71 @@ test('rebind --require-review accepts a passing review of the current contract',
   assert.equal(row.contract.loop_sha256, fileDigest(path.join(packetDir, 'loop.md')));
   const lines = fs.readFileSync(path.join(packetDir, 'loop-state.jsonl'), 'utf8').trim().split('\n');
   assert.deepEqual(JSON.parse(lines[lines.length - 1]), row);
+});
+
+test('rebind --require-review accepts a verify swap after baseline and failed work rows', (t) => {
+  const packetDir = listPacket(t, [
+    ['repair', '', 'local agent', 'yes', 'each fix has a diff', 'test -f out.txt'],
+  ]);
+  const pinned = runCli(['rebind', '--packet', packetDir]);
+  assert.equal(pinned.status, 0, pinned.stderr);
+
+  const started = runCli(['next', '--packet', packetDir]);
+  assert.equal(started.status, 0, started.stderr);
+  const recorded = runCli(runRecordArgs(packetDir, 'repair'));
+  assert.equal(recorded.status, 0, recorded.stderr);
+  assert.equal(readJsonResult(recorded).status, 'failed');
+
+  // A baseline and a work row carry the contract digests but no shape digest,
+  // so a later pin must ignore them when it looks for the approved contract.
+  const stateRows = fs.readFileSync(path.join(packetDir, 'loop-state.jsonl'), 'utf8').trim().split('\n').map(JSON.parse);
+  const baselineRow = stateRows.find((row) => row.kind === 'baseline');
+  assert.ok(baselineRow.contract);
+  assert.equal(Object.prototype.hasOwnProperty.call(baselineRow, 'loop_shape_sha256'), false);
+  const workRow = stateRows.find((row) => row.kind === undefined && row.status === 'failed');
+  assert.ok(workRow.contract);
+  assert.equal(Object.prototype.hasOwnProperty.call(workRow, 'loop_shape_sha256'), false);
+
+  fs.writeFileSync(path.join(packetDir, 'loop.md'), makeLoop([
+    ['repair', '', 'local agent', 'yes', 'each fix has a diff', 'test -f done.txt'],
+  ]), 'utf8');
+  const answerPath = writeReviewAnswer(packetDir, [
+    'ITEM repair independent=yes covers=yes fails_on_wrong=yes',
+  ]);
+  const reviewed = runCli(reviewArgs(packetDir, answerPath));
+  assert.equal(reviewed.status, 0, reviewed.stderr);
+  assert.equal(readJsonResult(reviewed).verdict, 'pass');
+
+  const rebound = runCli(['rebind', '--packet', packetDir, '--require-review']);
+  assert.equal(rebound.status, 0, rebound.stderr);
+  const pinRow = readJsonResult(rebound);
+  assert.equal(pinRow.kind, 'rebind');
+  assert.equal(pinRow.loop_shape_sha256, readJsonResult(pinned).loop_shape_sha256);
+  assert.notEqual(pinRow.contract.loop_sha256, readJsonResult(pinned).contract.loop_sha256);
+});
+
+test('rebind --require-review accepts a first pin after a pre-pin baseline row', (t) => {
+  const packetDir = listPacket(t, [
+    ['repair', '', 'local agent', 'yes', 'each fix has a diff', 'test -f out.txt'],
+  ]);
+  const started = runCli(['next', '--packet', packetDir]);
+  assert.equal(started.status, 0, started.stderr);
+  const stateRows = fs.readFileSync(path.join(packetDir, 'loop-state.jsonl'), 'utf8').trim().split('\n').map(JSON.parse);
+  assert.deepEqual(stateRows.map((row) => row.kind), ['baseline']);
+  assert.ok(stateRows[0].contract);
+
+  const answerPath = writeReviewAnswer(packetDir, [
+    'ITEM repair independent=yes covers=yes fails_on_wrong=yes',
+  ]);
+  const reviewed = runCli(reviewArgs(packetDir, answerPath));
+  assert.equal(reviewed.status, 0, reviewed.stderr);
+  assert.equal(readJsonResult(reviewed).verdict, 'pass');
+
+  const pinned = runCli(['rebind', '--packet', packetDir, '--require-review']);
+  assert.equal(pinned.status, 0, pinned.stderr);
+  const row = readJsonResult(pinned);
+  assert.equal(row.kind, 'rebind');
+  assert.match(row.loop_shape_sha256, /^[0-9a-f]{64}$/);
 });
 
 test('rebind --no-review records the opt-out', (t) => {

@@ -757,7 +757,21 @@ function parseVerifyReview(text, mutatingIds) {
   const items = [];
   for (const id of ids) {
     const answer = answers.get(id) || null;
-    const flaw = reasons.has(id) ? reasons.get(id) : null;
+    const declared = reasons.has(id) ? reasons.get(id) : null;
+    let flaw = declared;
+    if (answer === null) {
+      flaw = 'no ITEM line for ' + id;
+      addError(flaws, flaw);
+    } else if (answer.independent === 'no' || answer.covers === 'no' || answer.fails_on_wrong === 'no') {
+      const answered = VERIFY_REVIEW_QUESTIONS
+        .filter((question) => answer[question] === 'no')
+        .map((question) => question + '=no')
+        .join(', ');
+      // A fail the reviewer never explained still needs a reason on the item,
+      // so the derived answer is the flaw rather than null.
+      flaw = declared === null ? id + ' answers ' + answered : declared;
+      addError(flaws, declared === null ? flaw : id + ': ' + flaw);
+    }
     items.push({
       id,
       independent: answer === null ? null : answer.independent,
@@ -765,15 +779,6 @@ function parseVerifyReview(text, mutatingIds) {
       fails_on_wrong: answer === null ? null : answer.fails_on_wrong,
       flaw,
     });
-    if (answer === null) {
-      addError(flaws, 'no ITEM line for ' + id);
-    } else if (answer.independent === 'no' || answer.covers === 'no' || answer.fails_on_wrong === 'no') {
-      const answered = VERIFY_REVIEW_QUESTIONS
-        .filter((question) => answer[question] === 'no')
-        .map((question) => question + '=no')
-        .join(', ');
-      addError(flaws, flaw === null ? id + ' answers ' + answered : id + ': ' + flaw);
-    }
   }
 
   return {
@@ -1164,7 +1169,9 @@ function parseRunnerArgs(command, argv) {
     options.status = options.run ? null : options.status;
   }
   if (command === 'review') {
-    if (options.unavailable && options.reason === undefined) {
+    // An unavailable verdict with no reason records a blank why, so a missing,
+    // empty or whitespace-only one is refused the same way.
+    if (options.unavailable && (options.reason === undefined || options.reason.trim().length === 0)) {
       throw new UsageError('missing --reason: --unavailable must say why the reviewer did not answer');
     }
     if (!options.unavailable && options.output === undefined) {
@@ -2128,6 +2135,7 @@ function buildVerifyReviewRow(options, contract, digests, binding) {
     },
     reviewed: digests,
     items: [],
+    flaws: [],
     verdict: 'unavailable',
     output_sha256: null,
     output_tail: null,
@@ -2141,6 +2149,7 @@ function buildVerifyReviewRow(options, contract, digests, binding) {
   const answer = fs.readFileSync(answerPath, 'utf8');
   const review = parseVerifyReview(answer, contract.items.filter((item) => item.mutates).map((item) => item.id));
   row.items = review.items;
+  row.flaws = review.flaws;
   row.verdict = review.verdict;
   row.output_sha256 = sha256File(answerPath);
   row.output_tail = outputTail(answer);
@@ -2222,7 +2231,10 @@ function runRunner(command, argv) {
 
         let approved = null;
         for (const row of rows) {
-          if (row.contract && typeof row.contract === 'object') {
+          // Baseline, work and final rows carry the contract digests too, but
+          // only a pin is a rebind row and only a pin stores the shape digest
+          // this check compares, so those rows must not stand in for it.
+          if (row.kind === 'rebind' && row.contract && typeof row.contract === 'object') {
             approved = row;
           }
         }

@@ -8,11 +8,11 @@ workflow:
           - "goal.md carries the Loop decision row."
           - "loop.md exists in the packet."
           - "loop-state.jsonl exists in the packet."
-          - "loop-state.jsonl holds a row carrying `contract`, because only a pin approves a contract and a log that holds only verify_review rows approves nothing."
+          - "loop-state.jsonl holds a row whose kind is `rebind`, because only a pin approves a contract and the review, baseline and work rows an unpinned run leaves behind carry `contract` without approving one."
         on_condition_unmet:
           no_contract_row:
             proceed_to: step_check_contract
-            note: "All three files exist but no row carries `contract`, so the log holds only reviews from a run that stopped before its pin. The existing loop.md is checked again, then reviewed and pinned, so round one cannot start on a contract no pin approved."
+            note: "All three files exist but no row has kind `rebind`, so no pin approves the contract: the log holds only the review, baseline and work rows a run wrote before its pin. The existing loop.md is checked again, then reviewed and pinned, so round one cannot start on a contract no pin approved."
           no_state_file:
             proceed_to: step_draft_packet
             note: "A missing goal.md Loop row, loop.md or loop-state.jsonl leaves nothing resumable, so the draft starts. Skip the status call instead of reading it as a resume, because a packet with no approved row answers status without refusing."
@@ -56,6 +56,7 @@ workflow:
         record_command: "node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs review --packet '{spec_folder}' --executor {review_executor} --output '{spec_folder}/scratch/<review answer file>'"
         model_argument: "Add --model {review_model} only when --review-model was given. Without it the row stores reviewer.model: null."
         unavailable_command: "node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs review --packet '{spec_folder}' --executor {review_executor} --unavailable --reason '<text>'"
+        unavailable_quoting_rule: "In `review --unavailable`, the `--reason` value is one single-quoted argument: write each embedded single quote inside it as the four-character shell sequence '\\'', so an apostrophe in the reason does not end the argument early. Never wrap the reason in double quotes, because the shell would expand $, backticks and variables, or end the argument at an embedded double quote before loop.cjs sees the reason."
         unavailable_rule: "Run the unavailable command when neither `--review-executor` nor `--no-review` was given, or when the dispatch failed or timed out. When no reviewer was named, record the cli kind of the runtime running the workflow as the executor, because the runner needs a kind, and let the reason say no reviewer was named."
         on_exit_0: "Read `verdict` and `items` from the printed row. Continue to gate_confirm in :confirm, which shows the verdict, and to step_auto_ready in :auto."
         on_exit_1: "Print the errors array as Contract refused. Do not pin and do not start a round."

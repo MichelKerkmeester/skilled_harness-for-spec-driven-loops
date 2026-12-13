@@ -6,7 +6,7 @@ trigger_phrases:
   - "loop.cjs review"
   - "verify review row"
   - "second executor verify review"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Review command (loop.cjs review-prompt and review)
@@ -40,7 +40,7 @@ A `FLAW` line names what is wrong with that item; a `no` answer without one stil
 
 `review --packet <dir> --executor <kind> [--model <name>] --output <file>` appends one row with `ts`, `packet_path`, `worktree`, `kind: "verify_review"`, `reviewer: {executor, model}`, `reviewed`, `items`, `verdict`, `output_sha256` and `output_tail`. `items` carries `independent`, `covers`, `fails_on_wrong` and `flaw` per mutating item. `reviewed` holds the current `goal_sha256`, `loop_sha256` and any `protected_sha256` the contract declares. The row never carries a `contract` field, so it cannot approve an edited contract; the pin gate compares the `reviewed` digests instead. A missing `--model` stores `reviewer.model: null`.
 
-`--unavailable --reason <text>` records `verdict: "unavailable"` with the `reason` text and no answer digest, so a failed dispatch is visible instead of becoming a pass. The verdict is `pass` only when every mutating item appears once with three `yes` answers and no flaw.
+`--unavailable --reason <text>` records `verdict: "unavailable"` with the `reason` text and no answer digest, so a failed dispatch is visible instead of becoming a pass. The verdict is `pass` only when every mutating item appears once with three `yes` answers. A `FLAW` line is recorded on its item but does not fail an item that answered `yes` three times.
 
 ### Verdicts And Refusals
 

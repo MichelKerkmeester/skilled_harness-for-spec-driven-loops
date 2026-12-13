@@ -41,11 +41,12 @@ STATUS=FAIL ERROR="<field> missing"
 
 ### Approval Display
 
-In `:confirm`, show the drafted `Loop:` row from `goal.md`, then the complete `loop.md`. Also show the paths from the `protected:` line as project-root-relative paths, or show `Protected files: none`. When a verify review ran, show its verdict with the reviewer and every per-item flaw:
+In `:confirm`, show the drafted `Loop:` row from `goal.md`, then the complete `loop.md`. Also show the paths from the `protected:` line as project-root-relative paths, or show `Protected files: none`. When a verify review ran, show its verdict with the reviewer, one line for each entry in the row's `flaws` list and every per-item flaw:
 
 ```text
 Verify review: <verdict>  Reviewer: <reviewer.executor>  Model: <reviewer.model or none>
 Item <id>: independent=<yes|no> covers=<yes|no> fails_on_wrong=<yes|no>  Flaw: <flaw or none>
+Review flaw: <one line per entry in flaws, or none>
 ```
 
 Then ask:
@@ -190,14 +191,14 @@ Never merge the two. A Contract refused result appends no row for that command, 
 
 ### Verify Review Failed
 
-Use this when `step_verify_review` records `verdict: fail`, before round one or on a verify change. Show every flaw the reviewer wrote. In `:auto` the run does not pin and does not start. On a verify change under an approved contract, the `:auto` stop is `verify change needs approval`.
+Use this when `step_verify_review` records `verdict: fail`, before round one or on a verify change. Show one line for each entry in the row's `flaws` list beside every per-item flaw, because a missing, unknown, duplicate, unreadable or empty answer fails without a per-item FLAW line and only the `flaws` list names why. In `:auto` the run does not pin and does not start. On a verify change under an approved contract, the `:auto` stop is `verify change needs approval`.
 
 ```text
 Deep loop stopped before round one: verify review failed
 Verdict: <verdict>
 Reviewer: <reviewer.executor>  Model: <reviewer.model or none>
-Item <id>: independent=<yes|no> covers=<yes|no> fails_on_wrong=<yes|no>
-Flaw: <flaw>
+Item <id>: independent=<yes|no> covers=<yes|no> fails_on_wrong=<yes|no>  Flaw: <flaw or none>
+Review flaw: <one line per entry in flaws>
 Repair: <fix the evidence bar or verify the reviewer named, then run check, step_verify_review and rebind again>
 STATUS=FAIL ERROR="verify review failed"
 ```
