@@ -2,9 +2,11 @@
 // MODULE: compare-variants tests
 // ───────────────────────────────────────────────────────────────────
 // Pin that two result directories pair by scenario and sample, that only
-// graded, held-out, executed rows survive the filter, that an identity
-// difference refuses with exit 2 naming the scenario, and that the verdict
-// follows the Wilson bound and the regression cap rather than the raw win count.
+// graded, held-out, executed rows survive the filter, that a differing identity
+// or an ambiguous leg refuses with exit 2 naming the scenario, that an
+// unreadable result file fails naming its path, and that the verdict follows the
+// pair minimum, the Wilson bound and the regression cap rather than the raw win
+// count.
 'use strict';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -188,6 +190,26 @@ test('fewer pairs than the minimum stays inconclusive', (t) => {
   assert.equal(report.verdict, 'inconclusive');
 });
 
+test('a below-minimum sample of pure losses stays inconclusive', (t) => {
+  const { incumbentDir, challengerDir } = writePairedDirs(
+    t,
+    scenarioIds(3),
+    (scenarioId) => gradedRow({ scenarioId, leg: 'incumbent' }),
+    (scenarioId) => gradedRow({ scenarioId, leg: 'challenger', score: CHALLENGER_LOSS })
+  );
+
+  const report = parseReport(compareDirs(incumbentDir, challengerDir));
+  assert.equal(report.pairs, 3);
+  assert.equal(report.b, 0);
+  assert.equal(report.c, 3);
+  assert.ok(report.interval.upper > 0.5, 'only the regression cap could reject this sample');
+  assert.equal(report.verdict, 'inconclusive');
+
+  const atMinimum = parseReport(compareDirs(incumbentDir, challengerDir, ['--min-pairs', '3']));
+  assert.equal(atMinimum.pairs, 3);
+  assert.equal(atMinimum.verdict, 'reject');
+});
+
 test('regressions over the cap with no gain reject', (t) => {
   const scenarios = scenarioIds(12);
   const losses = new Set(scenarios.slice(0, 2));
@@ -293,6 +315,25 @@ test('a differing key version exits 2 naming only that scenario', (t) => {
   assert.equal(result.stdout, '');
 });
 
+test('two legs of one scenario in a directory exit 2 naming the scenario', (t) => {
+  const { incumbentDir, challengerDir } = writePairedDirs(
+    t,
+    scenarioIds(12),
+    (scenarioId) => gradedRow({ scenarioId, leg: 'incumbent' }),
+    (scenarioId) => gradedRow({ scenarioId, leg: 'challenger', score: CHALLENGER_WIN })
+  );
+
+  writeRows(challengerDir, [
+    gradedRow({ scenarioId: 'rvb-scenario-01', leg: 'other-leg', score: CHALLENGER_LOSS }),
+  ]);
+
+  const result = compareDirs(incumbentDir, challengerDir);
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /rvb-scenario-01/);
+  assert.match(result.stderr, /challenger and other-leg/);
+  assert.equal(result.stdout, '');
+});
+
 // ─────────────────────────────────────────────────────────────────────────────
 // 5. FILTERING AND LOADING
 // ─────────────────────────────────────────────────────────────────────────────
@@ -350,6 +391,23 @@ test('an aggregate result file is skipped', (t) => {
   const report = parseReport(compareDirs(incumbentDir, challengerDir));
   assert.equal(report.pairs, 12);
   assert.equal(report.dropped, 0);
+});
+
+test('a result file that is not a JSON object names the file', (t) => {
+  const { incumbentDir, challengerDir } = writePairedDirs(
+    t,
+    scenarioIds(12),
+    (scenarioId) => gradedRow({ scenarioId, leg: 'incumbent' }),
+    (scenarioId) => gradedRow({ scenarioId, leg: 'challenger', score: CHALLENGER_WIN })
+  );
+
+  fs.writeFileSync(path.join(incumbentDir, 'rvb-null.result.json'), 'null\n');
+
+  assert.throws(() => loadResults(incumbentDir), /rvb-null\.result\.json/);
+  const result = compareDirs(incumbentDir, challengerDir);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /rvb-null\.result\.json/);
+  assert.equal(result.stdout, '');
 });
 
 test('an artifacts folder holding a result file is never read', (t) => {

@@ -3,7 +3,7 @@
 // ───────────────────────────────────────────────────────────────────
 
 import { spawnSync, type SpawnSyncReturns } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 import { afterAll, describe, expect, it } from 'vitest';
@@ -70,6 +70,12 @@ function runBench(env: HermeticEnv, args: string[]): SpawnSyncReturns<string> {
   });
 }
 
+// The script creates its temp root under os.tmpdir(), which the hermetic env points at
+// env.tmpDir, so any root left behind shows up there.
+function benchTempRoots(env: HermeticEnv): string[] {
+  return readdirSync(env.tmpDir).filter((entry) => entry.startsWith('bench-fanout-overhead-'));
+}
+
 afterAll(() => {
   while (hermeticEnvs.length > 0) hermeticEnvs.pop()?.cleanup();
 });
@@ -104,6 +110,7 @@ describe('bench-fanout-overhead.cjs', () => {
     expect(Number.isInteger(twoLineages.containment_git_contention_count)).toBe(true);
     expect(twoLineages.provider_cost_usd).toEqual({ value: null, label: 'unknown' });
     expect(twoLineages.runs[0].provider_cost_usd).toEqual({ value: null, label: 'unknown' });
+    expect(benchTempRoots(env)).toEqual([]);
   });
 
   it('refuses width 9 with the fan-out schema error', () => {
@@ -135,5 +142,26 @@ describe('bench-fanout-overhead.cjs', () => {
     expect(result.stderr).toContain('first PATH entry');
     expect(result.stderr).toContain('stub executor directory');
     expect(existsSync(outPath)).toBe(false);
+    expect(benchTempRoots(env)).toEqual([]);
+  });
+
+  it('keeps the temp root and the report written into it when --keep-temp is passed', () => {
+    const env = makeHermeticEnv();
+
+    const result = runBench(env, [
+      '--widths', '1',
+      '--runs', '1',
+      '--stub-latency-ms', '20',
+      '--keep-temp',
+    ]);
+
+    expect(result.status, result.stderr).toBe(0);
+    const roots = benchTempRoots(env);
+    expect(roots).toHaveLength(1);
+    expect(existsSync(join(env.tmpDir, roots[0], 'stub-bin'))).toBe(true);
+    const reportPath = join(env.tmpDir, roots[0], 'fanout-overhead-report.json');
+    const report = JSON.parse(readFileSync(reportPath, 'utf8')) as Report;
+    expect(report.evidenceClass).toBe('fake-executor');
+    expect(report.widths.map((width) => width.width)).toEqual([1]);
   });
 });

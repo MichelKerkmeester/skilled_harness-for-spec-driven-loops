@@ -226,15 +226,21 @@ Save a run from the repository root as soon as it ends. Put the verdicts in a CS
 ```bash
 node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/record-playbook-run.cjs \
   --playbook .skilled/skills/<skill-id>/manual-testing-playbook --results <verdicts.csv> \
-  --label manual-testing-playbook--<variant> --executor "<runtime and model>"
+  --label manual-testing-playbook--<variant> --executor "<runtime and model>" \
+  --grader "<who judged the scenarios>" --evidence-class "<what the evidence stands for>"
 ```
 
 A conversation run is saved from the runner's evidence folder. The runner prints this command when it ends:
 
 ```bash
 node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/record-playbook-run.cjs \
-  --runner-out <evidence dir> --label manual-testing-playbook--<variant> --executor "<runtime and model>"
+  --runner-out <evidence dir> --label manual-testing-playbook--<variant> --executor "<runtime and model>" \
+  --grader "<who judged the scenarios>" --evidence-class "<what the evidence stands for>"
 ```
+
+Both commands fill the run's `Grader` and `Evidence class` rows in `source.md` from `--grader` and
+`--evidence-class`. `Scenario hash` is a sha256 over the contents of the recorded scenarios' files, read in
+sorted path order, so an edit to any of them changes it, and a flag the run leaves out renders `not recorded`.
 
 A mode packet with no `benchmark/` of its own saves into its hub's report tree. Add
 `--reports .skilled/skills/<hub-id>/benchmark/reports` to either command, and pass the same `--reports` to

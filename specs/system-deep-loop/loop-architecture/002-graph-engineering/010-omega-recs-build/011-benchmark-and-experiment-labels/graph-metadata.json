@@ -201,7 +201,7 @@
     ],
     "causal_summary": "A behavior-benchmark result records the scenario, the leg, timings, scores and the bucket, but no grader, evidence class, execution state or scenario hash [SOURCE: .skilled/skills/system-deep-loop/shared/behavior-benchmark/behavior-bench-run.cjs:1498-1520]",
     "created_at": "2026-12-13T06:28:36Z",
-    "last_save_at": "2026-12-13T18:31:35.705Z",
+    "last_save_at": "2026-12-13T19:00:49.282Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -212,12 +212,12 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:a60a9fe88c1bc9d8cc82965dfb59cb9d4d2b0ebcb3586b5087447445ad0ab5c1",
+    "source_fingerprint": "sha256:7cb6c17a5c93976c63ac989118da3bd028d28b86e0a57d09a38615979628d930",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "3d6dc8eabe76682669168a79be58ab5bb77298744f4566f7e4f4ee2b85772122",
       "plan.md": "19873d01644933c7f0716e39345ccd8c990181e1f584d7d3feb5b2bd1fd5e16b",
-      "tasks.md": "40a9cbf326d082725c8973be561b6707290ba5b58aa14bb0074c34d9c1f1ae0f",
+      "tasks.md": "f8c525576e4e11b297087316a1bb6a652625cbf00ba034f5b1f4d81a2a818a46",
       "decision-record.md": "f134f1b5bd81ee6bb2b2f28927479995150e81059561fdd3cb96bf66db9bf0ef",
       "implementation-summary.md": "ee0c80bfb7440e460abcc7a11a6b0ab5bbe45b1d0c840ae2a13bb334d30bbe53"
     },

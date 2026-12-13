@@ -5,7 +5,7 @@
 // the same held-out scenarios, not when one run happened to score higher. This
 // tool pairs the two runs by scenario and sample, compares the family's primary
 // metric and asks the Wilson bound whether the win count clears a coin flip, so
-// a small or noisy sample cannot read as a win.
+// a small or noisy sample reads as neither a win nor a loss.
 'use strict';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -52,7 +52,7 @@ function isPlainObject(value) {
 // The runner writes one aggregate beside its per-sample results; an aggregate
 // carries the requested count, which no single result or sample ever does.
 function isAggregate(row) {
-  return Object.prototype.hasOwnProperty.call(row, 'samplesRequested');
+  return isPlainObject(row) && Object.prototype.hasOwnProperty.call(row, 'samplesRequested');
 }
 
 // A single-sample result carries no index, so it pairs as the first sample.
@@ -61,11 +61,40 @@ function sampleIndexOf(row) {
 }
 
 // Pairing needs a stable identity; a row without a scenario id can never match.
+// The leg stays out of the key because the two sides of a comparison run
+// different legs, so a directory that holds one leg per scenario needs no leg in
+// the key and a directory that holds two is refused by duplicateKeys.
 function pairKey(row) {
   if (!isPlainObject(row) || typeof row.scenarioId !== 'string' || row.scenarioId.length === 0) {
     return null;
   }
   return row.scenarioId + '#' + sampleIndexOf(row);
+}
+
+// One directory is one leg's run, so two rows claiming the same scenario and
+// sample leave no rule for which row belongs on this side of the comparison.
+// Picking the first would silently compare one leg with another leg's score.
+function duplicateKeys(rows) {
+  const seen = new Map();
+  const duplicates = [];
+
+  for (const row of rows) {
+    const key = pairKey(row);
+    if (key === null) {
+      continue;
+    }
+    const first = seen.get(key);
+    if (first === undefined) {
+      seen.set(key, row);
+      continue;
+    }
+    duplicates.push({
+      scenarioId: row.scenarioId,
+      sampleIndex: sampleIndexOf(row),
+      legs: [first.leg, row.leg],
+    });
+  }
+  return duplicates;
 }
 
 // Only a graded, held-out, executed row measured the same question as a live
@@ -158,6 +187,21 @@ function parseArgs(argv) {
 // 4. LOADING
 // ─────────────────────────────────────────────────────────────────────────────
 
+// A result file that parses to anything but an object cannot be a result, so it
+// fails closed with its own path rather than surfacing as an unnamed error.
+function readResultFile(resultPath) {
+  let row;
+  try {
+    row = JSON.parse(fs.readFileSync(resultPath, 'utf8'));
+    if (!isPlainObject(row)) {
+      throw new Error('the file does not hold a JSON object');
+    }
+  } catch (error) {
+    throw new Error('cannot read result file ' + resultPath + ': ' + error.message);
+  }
+  return row;
+}
+
 /**
  * Read a result directory's top-level result files.
  *
@@ -185,13 +229,7 @@ function loadResults(dir) {
 
   const results = [];
   for (const name of names) {
-    const resultPath = path.join(dir, name);
-    let row;
-    try {
-      row = JSON.parse(fs.readFileSync(resultPath, 'utf8'));
-    } catch (error) {
-      throw new Error('cannot read result file ' + resultPath + ': ' + error.message);
-    }
+    const row = readResultFile(path.join(dir, name));
     if (isAggregate(row)) {
       continue;
     }
@@ -212,14 +250,18 @@ function loadResults(dir) {
  * and counted, so the verdict never rests on a silently smaller sample. An
  * identity difference is kept apart from the drops because the two runs then
  * measured different bytes or different keys, which no verdict may paper over.
+ * A directory holding two legs of one scenario is reported too, because the
+ * counterpart of such a row is ambiguous rather than merely dropped.
  *
  * @param {Object[]} incumbent - Results from the current hub version.
  * @param {Object[]} challenger - Results from the candidate hub version.
- * @returns {{pairs: Object[], mismatches: Object[], dropped: number}} The
- *   comparable pairs, the identity refusals and the number of pairs and rows
- *   that did not enter the comparison.
+ * @returns {{pairs: Object[], mismatches: Object[], duplicates: Object[],
+ *   dropped: number}} The comparable pairs, the identity refusals, the
+ *   ambiguous scenario and sample keys, and the number of pairs and rows that
+ *   did not enter the comparison.
  */
 function pairResults(incumbent, challenger) {
+  const duplicates = duplicateKeys(incumbent).concat(duplicateKeys(challenger));
   const challengerByKey = new Map();
   let dropped = 0;
 
@@ -269,7 +311,7 @@ function pairResults(incumbent, challenger) {
   }
 
   dropped += challengerByKey.size - matched.size;
-  return { pairs, mismatches, dropped };
+  return { pairs, mismatches, duplicates, dropped };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -331,10 +373,13 @@ function scorePairs(pairs) {
 /**
  * Decide whether a challenger's win record justifies adopting it.
  *
- * Adopt requires enough pairs, a Wilson lower bound above one half and no more
- * regressions than the cap. Reject requires the upper bound below one half, or
- * regressions over the cap while the challenger won nothing. Everything else is
- * inconclusive, which is a real answer: the sample did not settle the question.
+ * A sample under the minimum pair count is inconclusive before either decisive
+ * branch, so an adopt and a reject rest on the same amount of evidence. Above
+ * it, adopt requires a Wilson lower bound above one half and no more
+ * regressions than the cap, and reject requires the upper bound below one half,
+ * or regressions over the cap while the challenger won nothing. Everything else
+ * is inconclusive, which is a real answer: the sample did not settle the
+ * question.
  *
  * @param {{pairs: number, b: number, c: number, ties: number}} counts - Pair counts.
  * @param {Object} [opts] - Decision thresholds.
@@ -350,8 +395,12 @@ function verdict(counts, opts = {}) {
     ? DEFAULT_MAX_REGRESSIONS
     : opts.maxRegressions;
 
+  if (counts.pairs < minPairs) {
+    return INCONCLUSIVE;
+  }
+
   const interval = wilsonInterval(counts.b, counts.b + counts.c, z);
-  if (counts.pairs >= minPairs && interval.lower > NULL_PROPORTION && counts.c <= maxRegressions) {
+  if (interval.lower > NULL_PROPORTION && counts.c <= maxRegressions) {
     return ADOPT;
   }
   if (interval.upper < NULL_PROPORTION || (counts.b === 0 && counts.c > maxRegressions)) {
@@ -382,6 +431,16 @@ function runCli(argv) {
   }
 
   const paired = pairResults(incumbent, challenger);
+  if (paired.duplicates.length > 0) {
+    for (const duplicate of paired.duplicates) {
+      console.error(
+        '[compare-variants] scenario ' + duplicate.scenarioId + ' sample ' + duplicate.sampleIndex +
+        ' appears in legs ' + duplicate.legs.join(' and ') +
+        '; a result directory holds one leg, so the pair is ambiguous'
+      );
+    }
+    return EXIT_REFUSED;
+  }
   if (paired.mismatches.length > 0) {
     for (const mismatch of paired.mismatches) {
       console.error(

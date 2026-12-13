@@ -49,10 +49,13 @@ function usage() {
   return [
     'Usage: node bench-fanout-overhead.cjs [--widths <csv>] [--runs <n>]',
     '       [--stub-latency-ms <ms>] [--out <file>] [--extra-path-first <dir>]',
+    '       [--keep-temp]',
     '',
     'Runs fanout-run.cjs at each width with stub executor binaries leading PATH',
     'and writes a JSON report of wall time, lineage duration, contention and cost.',
     'The width 1 baseline always runs first, even when it is not listed.',
+    'The run removes its temp root on exit, except for a report written into that root;',
+    '--keep-temp keeps the whole root for inspection.',
     '--extra-path-first is a test hook that proves the PATH guard refuses to run.',
   ].join('\n');
 }
@@ -78,6 +81,7 @@ function parseArgs(argv) {
     stubLatencyMs: DEFAULT_STUB_LATENCY_MS,
     out: null,
     extraPathFirst: null,
+    keepTemp: false,
     help: false,
   };
   const flags = new Map([
@@ -92,6 +96,10 @@ function parseArgs(argv) {
     const token = argv[index];
     if (token === '--help' || token === '-h') {
       options.help = true;
+      continue;
+    }
+    if (token === '--keep-temp') {
+      options.keepTemp = true;
       continue;
     }
     if (!token.startsWith('--')) {
@@ -334,6 +342,48 @@ function readGitCommit() {
   return GIT_COMMIT_PATTERN.test(commit) ? commit : null;
 }
 
+// The report is a run's only durable output, so a report written into the temp root
+// outlives the cleanup while the stub binaries and the run trees do not.
+function reportEntryToKeep(tempRoot, outPath) {
+  if (!fs.existsSync(outPath)) return null;
+  const relative = path.relative(tempRoot, outPath);
+  if (relative === '' || path.isAbsolute(relative)) return null;
+  if (relative === '..' || relative.startsWith(`..${path.sep}`)) return null;
+  return path.join(tempRoot, relative.split(path.sep)[0]);
+}
+
+function removeTempRoot(tempRoot, outPath) {
+  if (!fs.existsSync(tempRoot)) return;
+  const keptEntry = reportEntryToKeep(tempRoot, outPath);
+  for (const entry of fs.readdirSync(tempRoot)) {
+    const entryPath = path.join(tempRoot, entry);
+    if (entryPath === keptEntry) continue;
+    fs.rmSync(entryPath, { recursive: true, force: true });
+  }
+  if (keptEntry === null) fs.rmSync(tempRoot, { recursive: true, force: true });
+}
+
+function registerTempRootCleanup(tempRoot, outPath, keepTemp) {
+  if (keepTemp) return () => {};
+  let cleared = false;
+  const clear = () => {
+    if (cleared) return;
+    cleared = true;
+    try {
+      removeTempRoot(tempRoot, outPath);
+    } catch (error) {
+      // A leftover temp tree cannot invalidate a finished run, so the exit status stands;
+      // the note keeps the surviving tree visible instead of silent.
+      const message = error instanceof Error ? error.message : String(error);
+      process.stderr.write(`${LOG_PREFIX} could not remove ${tempRoot}: ${message}\n`);
+    }
+  };
+  // process.exit() from a refusal unwinds no stack, so the exit hook is the only handler
+  // those paths reach.
+  process.once('exit', clear);
+  return clear;
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // 4. CORE LOGIC
 // ─────────────────────────────────────────────────────────────────────────────
@@ -423,45 +473,54 @@ function main(argv) {
   const extraPathFirst = options.extraPathFirst === null ? null : path.resolve(options.extraPathFirst);
 
   const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'bench-fanout-overhead-'));
-  const stubDir = path.join(tempRoot, 'stub-bin');
-  fs.mkdirSync(path.join(tempRoot, SPEC_FOLDER, LOOP_TYPE), { recursive: true });
-  writeStub(stubDir, stubLatencyMs);
-  const childEnv = buildChildEnv(stubDir, extraPathFirst);
   const outPath = options.out === null
     ? path.join(tempRoot, 'fanout-overhead-report.json')
     : path.resolve(options.out);
+  const clearTempRoot = registerTempRootCleanup(tempRoot, outPath, options.keepTemp);
+  if (options.keepTemp) process.stdout.write(`${LOG_PREFIX} keeping the temp root: ${tempRoot}\n`);
 
-  const widthReports = [];
-  let baselineMedian = null;
-  for (const width of widths) {
-    const samples = [];
-    for (let runIndex = 1; runIndex <= runs; runIndex += 1) {
-      process.stdout.write(`${LOG_PREFIX} width ${width} run ${runIndex}/${runs}\n`);
-      const sample = runOnce({ width, runIndex, tempRoot, stubDir, childEnv });
-      const duration = sample.lineage_duration_ms === null ? UNKNOWN_LABEL : `${sample.lineage_duration_ms} ms`;
-      process.stdout.write(
-        `${LOG_PREFIX} width ${width} run ${runIndex} wall ${sample.wall_ms} ms, lineage duration ${duration}\n`,
-      );
-      samples.push(sample);
+  try {
+    const stubDir = path.join(tempRoot, 'stub-bin');
+    fs.mkdirSync(path.join(tempRoot, SPEC_FOLDER, LOOP_TYPE), { recursive: true });
+    writeStub(stubDir, stubLatencyMs);
+    const childEnv = buildChildEnv(stubDir, extraPathFirst);
+
+    const widthReports = [];
+    let baselineMedian = null;
+    for (const width of widths) {
+      const samples = [];
+      for (let runIndex = 1; runIndex <= runs; runIndex += 1) {
+        process.stdout.write(`${LOG_PREFIX} width ${width} run ${runIndex}/${runs}\n`);
+        const sample = runOnce({ width, runIndex, tempRoot, stubDir, childEnv });
+        const duration = sample.lineage_duration_ms === null
+          ? UNKNOWN_LABEL
+          : `${sample.lineage_duration_ms} ms`;
+        process.stdout.write(
+          `${LOG_PREFIX} width ${width} run ${runIndex} wall ${sample.wall_ms} ms, lineage duration ${duration}\n`,
+        );
+        samples.push(sample);
+      }
+      const widthReport = buildWidthReport(width, samples, baselineMedian);
+      if (width === MIN_WIDTH) baselineMedian = widthReport.wall_ms.median;
+      widthReports.push(widthReport);
     }
-    const widthReport = buildWidthReport(width, samples, baselineMedian);
-    if (width === MIN_WIDTH) baselineMedian = widthReport.wall_ms.median;
-    widthReports.push(widthReport);
-  }
 
-  const report = {
-    schemaVersion: REPORT_SCHEMA_VERSION,
-    evidenceClass: EVIDENCE_CLASS,
-    generatedAt: new Date().toISOString(),
-    gitCommit: readGitCommit(),
-    stubLatencyMs,
-    runsPerWidth: runs,
-    widths: widthReports,
-  };
-  fs.mkdirSync(path.dirname(outPath), { recursive: true });
-  fs.writeFileSync(outPath, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
-  process.stdout.write(`${LOG_PREFIX} report: ${outPath}\n`);
-  return 0;
+    const report = {
+      schemaVersion: REPORT_SCHEMA_VERSION,
+      evidenceClass: EVIDENCE_CLASS,
+      generatedAt: new Date().toISOString(),
+      gitCommit: readGitCommit(),
+      stubLatencyMs,
+      runsPerWidth: runs,
+      widths: widthReports,
+    };
+    fs.mkdirSync(path.dirname(outPath), { recursive: true });
+    fs.writeFileSync(outPath, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
+    process.stdout.write(`${LOG_PREFIX} report: ${outPath}\n`);
+    return 0;
+  } finally {
+    clearTempRoot();
+  }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

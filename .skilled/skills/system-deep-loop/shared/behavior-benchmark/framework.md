@@ -293,9 +293,11 @@ lower, `adopt` requires the pair count to reach the minimum, the Wilson lower
 bound of `b` over `b + c` to clear `0.5` and `c` to stay within the regression
 cap. `reject` applies when the upper bound falls below `0.5`, or when `c` passes
 the cap with no gain. Every other result is `inconclusive`. The interval comes
-from `trial-stats.cjs`, the tool keeps no copy, and the minimum pair count and
-the regression cap are the run's own `--min-pairs` and `--max-regressions`
-settings, so a comparison states the bar it used.
+from `trial-stats.cjs`, the tool keeps no copy, and the minimum pair count, the
+regression cap and the interval quantile are the run's own `--min-pairs`,
+`--max-regressions` and `--z` settings (`--z` defaults to `1.96`, the 95%
+two-sided quantile), so a comparison states the bar it used and the confidence
+behind its verdict.
 
 The three starter outcome fixtures give three pairs at one sample each, so their
 first comparison is `inconclusive` until extra samples lift the pair count over

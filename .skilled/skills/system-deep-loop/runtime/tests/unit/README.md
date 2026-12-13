@@ -31,6 +31,7 @@ The FILES table lists every direct file in this folder. Test names are the publi
 | `atomic-state.vitest.ts` | Executable checks for the atomic state runtime contract. |
 | `authorized-ledger.vitest.ts` | Executable checks for the authorized ledger runtime contract. |
 | `bayesian-scorer.vitest.ts` | Executable checks for the bayesian scorer runtime contract. |
+| `bench-fanout-overhead.vitest.ts` | Runs `bench-fanout-overhead.cjs` with stub executors: a width 2 run records the width 1 baseline and two lineages in a `fake-executor` report whose provider cost stays unknown, while width 9 and a `PATH` that does not lead with the stub directory are both refused. |
 | `blinded-adjudication.vitest.ts` | Executable checks for the blinded adjudication runtime contract. |
 | `check-contract-drift.vitest.ts` | Executable checks for the check contract drift runtime contract. |
 | `check-direct-append-cli.vitest.ts` | Checks the direct-append detection CLI `check-direct-append`. |
