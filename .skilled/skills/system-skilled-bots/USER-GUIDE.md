@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.91.0
+version: 1.2.92.0
 ---
 
 # Skilled Bots User Guide
@@ -2668,6 +2668,8 @@ Two byte caps refuse a body by name rather than cut it:
 | every body of one list | 20,480 bytes |
 
 A body over the first cap refuses the run `skill-too-large`, and a list that passes the second refuses it `skills-over-budget`, so in practice a bot carries one skill. A name with no `SKILL.md` refuses the run `skill-unknown`, and a repeated name is refused by the checker as `FAIL: definition.skills-duplicate: <detail>`.
+
+For a skill too large to inline, such as `sk-git` or a hub mode, write a reference instead of a name: `skills: [{ref: sk-code/sk-code-review}]`. A reference resolves only to that `SKILL.md` under `.skilled/skills/`, never to a proposal under `.skilled/bot-skills/`. The prompt names the file for the child to read and carries none of its text, so no cap applies. Every approval pins the file's digest, so after the file changes an unattended run refuses `definition-drifted` until `bots enable <id>` or a hand-typed `bots run <id>` approves it again.
 
 `bots skill propose <run-id> [--name <skill-name>]` turns one finished run into a draft `SKILL.md` and raises one review item. `--name` defaults to the run's bot id.
 

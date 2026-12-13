@@ -79,6 +79,6 @@ and findings belong here.
 | Item | Note |
 |------|------|
 | Whole suite not run here | The builder brief forbids whole-suite runs in a builder worktree, since parallel runs filled the disk; the coordinator runs it once at merge, so the fourth completion criterion is checked there |
-| One-segment references reach bot-skills | D1 says references resolve under .skilled/skills. A one-segment reference keeps a name's precedence, the Skilled skill first and the bots-owned proposal only when none holds the name, as the coordinator asked. The approval pins the resolved file, so a proposal can never stand in for an approved Skilled skill; a two-segment reference resolves only under .skilled/skills |
-| Runner and installer touched | spec.md lists skills.ts, definition.ts, approval.ts and dispatch.ts. The approval writes live in runner.ts and installer.ts, and the checker in scripts/bot-check.cjs, so each gained the references; without them a reference would never be pinned |
+| D1 holds | Every reference, one-segment and two-segment, resolves only to its SKILL.md under .skilled/skills. A name that exists only in .skilled/bot-skills is refused as a reference (`skill-unknown`) and still loads by name through the existing loader. The coordinator confirmed on 2026-12-13 that D1 wins over the builder brief |
+| Runner, installer and docs touched | spec.md lists skills.ts, definition.ts, approval.ts and dispatch.ts. The approval writes live in runner.ts and installer.ts, and the checker in scripts/bot-check.cjs, so each gained the references, since without them a reference would never be pinned. The coordinator put the four operator docs that describe skills entries in scope on 2026-12-13 |
 <!-- /ANCHOR:log -->

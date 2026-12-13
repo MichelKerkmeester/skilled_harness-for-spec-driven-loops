@@ -162,7 +162,7 @@ describe('a pinned skill reference', () => {
     expect((await runBot(world.input('tick', { request: queued('rq-3') }))).kind).toBe('completed');
   }, 60_000);
 
-  it('refuses the next unattended run when a bot-written proposal stands in for the Skilled skill a reference was approved against, even with the same bytes', async () => {
+  it('refuses the next unattended run when the Skilled skill a reference was approved against is gone, even with a same-bytes proposal in the bots-owned folder', async () => {
     const world = botWorld();
     const body = 'Write the digest.\n';
     const real = writeReferenced(world.skilledTree, 'digest', body);
@@ -174,7 +174,7 @@ describe('a pinned skill reference', () => {
     mkdirSync(dirname(standIn), { recursive: true });
     writeFileSync(standIn, body);
     const refused = await runBot(world.input('tick', { request: queued('rq-1') }));
-    expect(refused).toMatchObject({ kind: 'refused', cause: 'definition-drifted', detail: expect.stringContaining('.skilled/bot-skills/digest/SKILL.md') });
+    expect(refused).toMatchObject({ kind: 'refused', cause: 'definition-drifted', detail: expect.stringContaining('.skilled/skills/digest/SKILL.md') });
     expect(stubRunCount(world)).toBe(1);
   }, 60_000);
 

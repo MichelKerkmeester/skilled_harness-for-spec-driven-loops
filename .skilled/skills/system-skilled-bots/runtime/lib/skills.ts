@@ -109,18 +109,15 @@ export function botSkillFile(skilledTree: string, name: string): string {
 }
 
 /**
- * The files a reference may resolve to, in precedence order. A one-segment
- * reference follows a name's order, the Skilled skill and then the installed
- * proposal. A hub mode lives only in the Skilled tree, so a two-segment
- * reference has the one candidate and a bot-written file never answers it.
+ * The one file a reference resolves to: its SKILL.md under `.skilled/skills`.
+ * A reference never reaches the bots-owned proposal folder, so a file a run
+ * wrote can never answer it; a proposal is pinned by name instead.
  *
  * @param skilledTree - The folder that holds `.skilled`.
  * @param ref - A reference that already passed the parse.
  */
-export function skillReferenceFiles(skilledTree: string, ref: string): string[] {
-  const segments = ref.split('/');
-  if (segments.length === 1) return [skillFile(skilledTree, ref), botSkillFile(skilledTree, ref)];
-  return [join(skilledTree, '.skilled', 'skills', ...segments, 'SKILL.md')];
+export function skillReferenceFile(skilledTree: string, ref: string): string {
+  return join(skilledTree, '.skilled', 'skills', ...ref.split('/'), 'SKILL.md');
 }
 
 /**
@@ -302,7 +299,7 @@ export function loadSkills(input: {
 export function loadSkillReferences(input: { skilledTree: string; references: readonly string[] }): Result<ResolvedSkillReference[]> {
   const resolved: ResolvedSkillReference[] = [];
   for (const ref of input.references) {
-    const read = readFirstSkillFile(skillReferenceFiles(input.skilledTree, ref), ref);
+    const read = readFirstSkillFile([skillReferenceFile(input.skilledTree, ref)], ref);
     if (!read.ok) return read;
     resolved.push({ ref, path: read.value.path, digest: skillDigest(read.value.bytes) });
   }

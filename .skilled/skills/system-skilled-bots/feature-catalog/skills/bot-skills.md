@@ -6,7 +6,7 @@ trigger_phrases:
   - "skills key"
   - "bots skill propose"
   - "skill body in the prompt"
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # Bot skills
@@ -24,6 +24,10 @@ A bot that repeats a procedure the repository already documents names that skill
 ### The skills key
 
 `skills` is a frontmatter key on a bot definition and holds a list of skill names. An absent key reads as an empty list, so a bot written before skills existed keeps its definition. Each name must match the bot id grammar, lowercase letters, digits and hyphens, so a name is always safe as a folder name. A duplicate name refuses with `skills-duplicate` and a name outside the grammar refuses with `skills-name-invalid`, and both reach the operator as the detail of `definition-malformed`.
+
+### References
+
+An entry may instead be a reference, `{ref: <skill>}` or `{ref: <skill>/<mode>}`, which names a skill or a hub mode too large to inline. It resolves only to that `SKILL.md` under `.skilled/skills/` and never to a proposal under `.skilled/bot-skills/`, which loads by name alone. A path with `..`, a slash at either end, a backslash or a third segment refuses `skills-ref-outside`, and a malformed entry refuses `skills-ref-invalid`. The body never reaches the prompt, so neither byte cap applies: the prompt names the file in one line, labelled untrusted, for the child to read. The definition approval records the digest of each referenced file, so a changed or deleted file refuses the next unattended run `definition-drifted`, and a file that names nothing refuses `skill-unknown`.
 
 ### The block
 

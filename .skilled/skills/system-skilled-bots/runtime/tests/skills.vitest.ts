@@ -278,12 +278,13 @@ describe('skill references', () => {
     });
   });
 
-  it('resolves a one-segment reference to the Skilled skill first, and to an installed proposal only when no Skilled skill holds the name', () => {
+  it('refuses a one-segment reference whose name exists only among the installed proposals, and resolves it once a Skilled skill holds the name', () => {
     const tree = tempDir();
     const proposal = botSkillFile(tree, 'digest');
     mkdirSync(dirname(proposal), { recursive: true });
     writeFileSync(proposal, 'bot written');
-    expect(loadSkillReferences({ skilledTree: tree, references: ['digest'] })).toMatchObject({ ok: true, value: [{ path: proposal }] });
+    expect(loadSkillReferences({ skilledTree: tree, references: ['digest'] })).toEqual({ ok: false, reason: 'skill-unknown', detail: 'digest' });
+    expect(loadSkills({ skilledTree: tree, names: ['digest'], pins: null })).toMatchObject({ ok: true, value: [{ name: 'digest' }] });
     const real = writeSkillAt(tree, 'digest', 'skilled');
     expect(loadSkillReferences({ skilledTree: tree, references: ['digest'] })).toMatchObject({ ok: true, value: [{ path: real }] });
   });

@@ -15,16 +15,16 @@
 // refused for drift, because the operator typing it is the approval.
 //
 // A referenced skill is read by the child, never inlined, so this approval is
-// its only pin. It records the file the reference resolved to as well as the
-// bytes, so a proposal a run wrote into the bots-owned folder can never stand
-// in for the Skilled skill the operator approved, even with the same bytes.
+// its only pin: the bytes of the one SKILL.md under .skilled/skills that the
+// reference names. A reference never resolves into the bots-owned proposal
+// folder, so a file a run wrote there can never stand in for it.
 
 import { createHash } from 'node:crypto';
 import { lstatSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 
 import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loop/atomic-state.js';
-import { parseSkillEntries, skillReferenceFiles } from './skills.js';
+import { parseSkillEntries, skillReferenceFile } from './skills.js';
 import { approvalFile, STATE_DIR_MODE } from './state-root.js';
 
 // ───────────────────────────────────────────────────────────────────
@@ -110,27 +110,25 @@ export function agentsDigest(checkoutRoot: string, botId: string): string {
 }
 
 /**
- * The pin of one skill reference as the Skilled tree holds it now: the first
- * candidate file that exists and the digest of its bytes. A reference that
- * names no file pins `absent` at its first candidate, so a file that appears
- * later reads as a change; one that does not read pins the fixed marker the
- * AGENTS.md digest uses, and the run then names the refusal.
+ * The pin of one skill reference as the Skilled tree holds it now: its file
+ * relative to the tree and the digest of its bytes. A file that is not there
+ * pins `absent`, so one that appears later reads as a change; one that does not
+ * read pins the fixed marker the AGENTS.md digest uses, and the run then names
+ * the refusal.
  *
  * @param skilledTree - The folder that holds `.skilled`.
  * @param ref - A reference that already passed the parse.
  */
 export function referencePin(skilledTree: string, ref: string): ReferencePin {
-  const candidates = skillReferenceFiles(skilledTree, ref);
-  for (const path of candidates) {
-    try {
-      return { path: relative(skilledTree, path), digest: digestOf(readFileSync(path)) };
-    } catch (error: unknown) {
-      const code = (error as NodeJS.ErrnoException | null)?.code;
-      if (code === 'ENOENT' || code === 'ENOTDIR') continue;
-      return { path: relative(skilledTree, path), digest: UNREADABLE_AGENTS_DIGEST };
-    }
+  const path = skillReferenceFile(skilledTree, ref);
+  const shown = relative(skilledTree, path);
+  try {
+    return { path: shown, digest: digestOf(readFileSync(path)) };
+  } catch (error: unknown) {
+    const code = (error as NodeJS.ErrnoException | null)?.code;
+    if (code === 'ENOENT' || code === 'ENOTDIR') return { path: shown, digest: ABSENT_DIGEST };
+    return { path: shown, digest: UNREADABLE_AGENTS_DIGEST };
   }
-  return { path: relative(skilledTree, candidates[0] ?? skilledTree), digest: ABSENT_DIGEST };
 }
 
 /** The digest of a checkout's `bots/config.json`. */
@@ -207,9 +205,9 @@ export function readApproval(stateRoot: string, identity: string, botId: string)
 }
 
 /**
- * The referenced skill files that differ from their pins, each named by the
- * file the reference resolves to now. A moved resolution counts as a change,
- * and so does every pin when no Skilled tree was given to read it in.
+ * The referenced skill files that differ from their pins, each named by its
+ * file relative to the Skilled tree. Every pin counts as changed when no
+ * Skilled tree was given to read it in.
  */
 function changedReferences(approval: DefinitionApproval, skilledTree: string | undefined): string[] {
   return Object.entries(approval.skillReferenceDigests ?? {}).flatMap(([ref, pinned]) => {
