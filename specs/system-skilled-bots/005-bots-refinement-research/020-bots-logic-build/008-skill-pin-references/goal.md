@@ -74,6 +74,7 @@ and findings belong here.
 | Targeted baseline | Recorded | On `4507185e285`: the ten affected test files 488 passed (488), typecheck exit 0 |
 | Build | Done | 2026-12-13: the ten affected files 503 passed (503), typecheck exit 0; the whole runtime suite is the coordinator's merge gate |
 | Review fixes | Done | 2026-12-13: links refused below .skilled/skills, real paths pinned, pin gaps refused, enable refuses an unparsable BOT.md, dispatch-time digest check, run record field; the ten files 510 passed (510), typecheck exit 0 |
+| Second review round | Done | 2026-12-13: non-blocking open, device and inode comparison after the open, drain-tree enable test with DRAIN_ID; the eleven files 536 passed (536), typecheck exit 0 |
 
 ### Deviations and findings
 

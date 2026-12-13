@@ -36,4 +36,44 @@ Reviewed `git diff 4507185e285..HEAD` (commits `2175bf3424d`, `ed2fb45b758`) in 
 - **Comment hygiene.** `grep` over the added code lines finds no spec paths, phase numbers or task, REQ or decision ids.
 - **Cleanup.** I deleted the probe scripts and the throwaway state roots afterwards. `git status` in the worktree is clean apart from this file.
 
-COUNTS p0=1 p1=1
+Counts at the first review: p0=1 p1=1.
+
+## Re-check
+
+This re-check covers fix commit `304dcf06992` and the merge of integration commit `ade17bc30d6` in `3239c4359ed`. I read `git diff ed2fb45b758 304dcf06992` in full and the merge's combined diff. Probes ran against the worktree's own modules from temp folders, with `HOME` and `SKILLED_BOTS_STATE_ROOT` pointed at a throwaway folder. Races were staged by wrapping `fs.lstatSync` and `fs.realpathSync` and calling `syncBuiltinESMExports`, so a swap lands at an exact point inside `readSkillReference`.
+
+### Status of the first findings
+
+| ID | Status | Evidence |
+|----|--------|----------|
+| F1 | Fixed | `readSkillReference` (`skills.ts`) now does all of this: resolves the `.skilled/skills` root once, `lstat`s every segment and refuses a link as `skill-ref-escapes`, requires a regular file, requires `realpath(file) === path` under the real root, then opens with `O_NOFOLLOW` and checks `fstat`. The loader, the pin, the installer and the checker all go through it. Probe results: a SKILL.md link out, a skill folder link out, a hub folder link (`sk-code` pointing out), a mode folder link (`sk-code/sk-code-review` pointing out), an in-tree relative link to `../sk-git/SKILL.md`, and a link to `/dev/null` all refuse as `skill-ref-escapes`. The post-approval swap to a link to a same-bytes proposal now pins `link`, which differs from the approved pin, so the run drifts. Two races were caught: a SKILL.md swapped for a link after the walk, caught by the realpath check, and one swapped after realpath, caught by `O_NOFOLLOW` (ELOOP), both as `skill-ref-escapes`. |
+| F2 | Fixed | The runner passes `listedReferences`, parsed from the same BOT.md bytes as the digest, and `referencePinGaps` refuses in both directions: a listed reference with no pin (the old-format approval) and a pin for a reference no longer listed. Both are covered by `approval.vitest.ts` ("refuses an unattended run whose approval was written without reference pins", "names a listed reference with no pin, and a pin no longer listed"). `driftedFiles` reports the gaps for the manual-run notice. The no-schedule enable now refuses a BOT.md that does not parse (`definition-malformed`, no approval written; `installer.vitest.ts:2649`). |
+| F3 | Fixed | `unpinnedReferenceReads` compares the bytes read at dispatch with the approval pin and refuses `definition-drifted` on unattended runs. The child's own later read stays open and is documented in the code comment. |
+| F4 | Fixed | The no-schedule enable pins against the drain job's recorded tree (falling back to `--skilled-tree`) after `realpathSync`, and refuses `skilled-tree-refused` when that tree is missing. Pins now record the real path, so the form a tree path is written in no longer matters. See N4 for the untested branch. |
+| F5 | Fixed | `posture.skillReferences` records `{ref, digest}`, and `validateRunRecord` checks the field. |
+
+### Documented exception: a linked `.skilled/skills` root
+
+The root is followed once, and the pin records the real file path. Probe E1 repointed a root link from tree A to tree B with identical bytes, and the pin path changed from `treeA/sk-git/SKILL.md` to `treeB/sk-git/SKILL.md`, so the next unattended run refuses as drifted. Bots-owned writes cannot move the link: proposals land in `.skilled/bot-skills/<name>/` under the name grammar, which has no dot, slash or `..`, so they never touch the sibling `.skilled/skills` entry. A run child with shell write access to the checkout could repoint it, but the real-path pin refuses that, as E1 shows.
+
+### Merge
+
+`git show --cc 3239c4359ed` shows the only resolved hunks in `runner.ts` are two import lines, and each keeps both sides: `childGroupAlive` and `PullRequestEvidence` from the integration side, `loadSkillReferences` and `ResolvedSkillReference` from this child. The integration side's `runner.ts` patch (`4507185e285..ade17bc30d6`) and the merge's patch over the fix commit (`304dcf06992..3239c4359ed`) carry identical changed lines (`diff` exit 0). The merge's diff over `ade17bc30d6` is exactly this child's runner changes.
+
+### New findings
+
+| ID | Severity | File:line | What is wrong | Why it matters | Suggested fix |
+|----|----------|-----------|---------------|----------------|---------------|
+| N1 | P2 | `runtime/lib/skills.ts` (`readSkillReference`, the `openSync` after the realpath check) | `O_NOFOLLOW` guards only the last path segment. In probe C3, the mode folder was swapped for a link to an outside folder after the realpath check and before the open, and the read returned the outside bytes while reporting the in-tree path. | With identical bytes the pin matches, so an outside file is read once. With different bytes, the approval check and the dispatch compare still refuse. Doing this needs write access to `.skilled/skills` and precise timing, and with that access an attacker can edit the file anyway. | After `openSync`, compare `fstat(fd).dev` and `.ino` with the SKILL.md `lstat` from the walk, and refuse `skill-ref-escapes` on a mismatch. |
+| N2 | P2 | same `openSync` | A SKILL.md swapped for a FIFO between the walk and the open blocks `openSync(O_RDONLY)` indefinitely. In probe C4 the 10 s alarm killed the wrapper, and the node child was still blocked about 18 minutes later until I killed it. A FIFO already in place before the call is refused (`skill-unreadable`, not a regular file). | A run hangs before dispatch while holding its lease. This is the same write-access-plus-timing precondition as N1. | Add `O_NONBLOCK` to the open flags (it has no effect on regular files), so the `fstat` regular-file check then refuses. |
+| N3 | P2 | `readSkillReference` | A hard link to an outside file on the same filesystem is accepted (probe B1). `lstat` cannot tell a hard link from the file, and only `st_nlink > 1` hints at it. | This is outside the threat model in practice. Creating one needs write access to `.skilled/skills`, where the attacker could just edit the file. The content pin still holds, because an edit through either name changes the digest and drifts the run. Advisory. | Optional: refuse `nlink > 1`. First check that no supported checkout layout hard-links tracked files. |
+| N4 | P2 | `runtime/lib/installer.ts:1686`; `runtime/tests/installer.vitest.ts:2649` | The drain-tree branch of the no-schedule enable (`readInstallRecord(..., 'drain')?.skilledTree`) has no test. The installer test has no drain record, so it only exercises the `--skilled-tree` fallback. The code also uses a `'drain'` literal where `DRAIN_ID` exists (both are `drain` today). | A regression back to the invoking shell's tree would go unnoticed. | Add a case with a drain install record whose tree differs from `--skilled-tree`, and assert the pin path sits under the drain tree. Use `DRAIN_ID`. |
+
+### Checks run for the re-check
+
+- The ten affected files plus `run-record.vitest.ts`, with throwaway `HOME` and `SKILLED_BOTS_STATE_ROOT`: `Test Files 11 passed (11)`, `Tests 534 passed (534)`, exit 0.
+- `npm run typecheck`: exit 0.
+- Comment hygiene over the new code lines: `grep` finds no spec paths or ids.
+- Cleanup: I removed all probe folders, killed the hung FIFO-probe process, and confirmed with `pgrep` that none remains. Apart from this file, `git status` is clean.
+
+COUNTS p0=0 p1=0

@@ -10,7 +10,8 @@
 // The cap tests build their bodies with 'x'.repeat(n), so the byte count is
 // exact and no large file sits in the repository.
 
-import { mkdirSync, realpathSync, renameSync, symlinkSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
@@ -20,6 +21,7 @@ import {
   loadSkillReferences,
   loadSkills,
   parseSkillEntries,
+  readSkillReference,
   parseSkillList,
   renderSkillsPrompt,
   skillDigest,
@@ -316,6 +318,44 @@ describe('skill references', () => {
     writeSkillAt(tree, 'sk-code/placeholder', 'x');
     symlinkSync(outside, join(tree, '.skilled', 'skills', 'sk-code', 'evil3'));
     expect(loadSkillReferences({ skilledTree: tree, references: ['sk-code/evil3'] })).toMatchObject({ ok: false, reason: 'skill-ref-escapes' });
+  });
+
+  it('refuses a SKILL.md swapped for a FIFO between the check and the open, without blocking', () => {
+    const tree = tempDir();
+    const file = writeSkillAt(tree, 'sk-git', 'git');
+    const started = Date.now();
+    const read = readSkillReference(tree, 'sk-git', {
+      beforeOpen: () => {
+        rmSync(file);
+        execFileSync('mkfifo', [file]);
+      },
+    });
+    expect(read).toMatchObject({ ok: false, reason: 'skill-unreadable', detail: 'sk-git (not a regular file)' });
+    expect(Date.now() - started).toBeLessThan(2_000);
+  });
+
+  it('refuses a mode folder or a SKILL.md swapped between the check and the open, even for the same bytes', () => {
+    const tree = tempDir();
+    const file = writeSkillAt(tree, 'sk-code/sk-code-review', 'review');
+    const outside = tempDir();
+    writeFileSync(join(outside, 'SKILL.md'), 'review');
+    const folder = dirname(file);
+    expect(readSkillReference(tree, 'sk-code/sk-code-review', {
+      beforeOpen: () => {
+        renameSync(folder, `${folder}-moved`);
+        symlinkSync(outside, folder);
+      },
+    })).toMatchObject({ ok: false, reason: 'skill-ref-escapes' });
+
+    rmSync(folder);
+    renameSync(`${folder}-moved`, folder);
+    expect(readSkillReference(tree, 'sk-code/sk-code-review')).toMatchObject({ ok: true });
+    expect(readSkillReference(tree, 'sk-code/sk-code-review', {
+      beforeOpen: () => {
+        rmSync(file);
+        writeFileSync(file, 'review');
+      },
+    })).toMatchObject({ ok: false, reason: 'skill-ref-escapes' });
   });
 
   it('resolves a linked .skilled/skills root once and returns the real path below it', () => {

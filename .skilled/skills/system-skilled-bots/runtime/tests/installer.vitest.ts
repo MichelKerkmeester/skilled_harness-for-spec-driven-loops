@@ -2657,6 +2657,19 @@ describe('enable of a bot with no schedule and skill references', () => {
     const approval = JSON.parse(readFileSync(approvalFile(world.stateRoot, IDENTITY, 'digest'), 'utf8')) as { skillReferenceDigests?: Record<string, { path: string }> };
     expect(approval.skillReferenceDigests?.['sk-code/sk-code-review']?.path).toBe(realpathSync(skill));
 
+    // With a drain job installed, the pin is taken in the tree that job's runs read, not the invoking shell's.
+    const drainTree = tempSkilledTree(true);
+    const drainSkill = join(drainTree, '.skilled', 'skills', 'sk-code', 'sk-code-review', 'SKILL.md');
+    mkdirSync(dirname(drainSkill), { recursive: true });
+    writeFileSync(drainSkill, 'review\n');
+    const drainRecord = installFile(world.stateRoot, IDENTITY, DRAIN_ID);
+    mkdirSync(dirname(drainRecord), { recursive: true });
+    writeFileSync(drainRecord, JSON.stringify({ schemaVersion: 1, labels: [], skilledTree: drainTree }));
+    expect(enableSchedule(world.input()).ok).toBe(true);
+    const drained = JSON.parse(readFileSync(approvalFile(world.stateRoot, IDENTITY, 'digest'), 'utf8')) as { skillReferenceDigests?: Record<string, { path: string }> };
+    expect(drained.skillReferenceDigests?.['sk-code/sk-code-review']?.path).toBe(realpathSync(drainSkill));
+    rmSync(drainRecord);
+
     rmSync(approvalFile(world.stateRoot, IDENTITY, 'digest'));
     writeFileSync(bot, cronBot('digest', '*/15 * * * *', 'cli-codex', ['skills: [{ref: ../outside}]']));
     expect(enableSchedule(world.input())).toMatchObject({ ok: false, reason: 'definition-malformed', detail: expect.stringContaining('skills-ref-outside') });

@@ -137,14 +137,20 @@ function errorCode(error: unknown): string {
  * the root no link is followed: each folder of the reference and the SKILL.md
  * itself are lstat-ed and a link refuses, the file must be a regular file, its
  * real path must sit under the real root, and its bytes are read through a
- * descriptor opened with O_NOFOLLOW where the platform has it, then checked
- * again with fstat.
+ * descriptor opened with O_NOFOLLOW and O_NONBLOCK where the platform has
+ * them, whose fstat must show a regular file with the device and inode the
+ * walk saw, with every folder of the walk unchanged as well.
  *
  * @param skilledTree - The folder that holds `.skilled`.
  * @param ref - A reference that already passed the parse.
+ * @param options.beforeOpen - Called between the walk and the open; only tests pass it, to swap a path in that window.
  * @returns The real path and the bytes read, or `skill-unknown`, `skill-ref-escapes` or `skill-unreadable`.
  */
-export function readSkillReference(skilledTree: string, ref: string): Result<{ path: string; bytes: Buffer }> {
+export function readSkillReference(
+  skilledTree: string,
+  ref: string,
+  options: { beforeOpen?: () => void } = {},
+): Result<{ path: string; bytes: Buffer }> {
   let root: string;
   try {
     root = realpathSync(join(skilledTree, '.skilled', 'skills'));
@@ -153,6 +159,9 @@ export function readSkillReference(skilledTree: string, ref: string): Result<{ p
     if (code === 'ENOENT' || code === 'ENOTDIR') return { ok: false, reason: 'skill-unknown', detail: ref };
     return { ok: false, reason: 'skill-unreadable', detail: `${ref} (${code})` };
   }
+  // Each folder of the reference and the SKILL.md, with the device and inode the walk saw, so a
+  // folder or file swapped between this walk and the open is caught by comparing them again after.
+  const walked: Array<{ path: string; dev: number; ino: number }> = [];
   let path = root;
   for (const part of [...ref.split('/'), 'SKILL.md']) {
     path = join(path, part);
@@ -166,6 +175,7 @@ export function readSkillReference(skilledTree: string, ref: string): Result<{ p
     }
     if (stat.isSymbolicLink()) return { ok: false, reason: 'skill-ref-escapes', detail: `${ref}: ${path} is a symbolic link` };
     if (part === 'SKILL.md' && !stat.isFile()) return { ok: false, reason: 'skill-unreadable', detail: `${ref} (not a regular file)` };
+    walked.push({ path, dev: stat.dev, ino: stat.ino });
   }
   let real: string;
   try {
@@ -174,11 +184,14 @@ export function readSkillReference(skilledTree: string, ref: string): Result<{ p
     return { ok: false, reason: 'skill-unreadable', detail: `${ref} (${errorCode(error)})` };
   }
   if (real !== path || !real.startsWith(`${root}${sep}`)) return { ok: false, reason: 'skill-ref-escapes', detail: `${ref}: ${real} is outside ${root}` };
-  // O_NOFOLLOW is absent on Windows; there the lstat walk above is the guard.
-  const noFollow = fsConstants.O_NOFOLLOW ?? 0;
+  options.beforeOpen?.();
+  // O_NOFOLLOW refuses a link in the last segment and O_NONBLOCK keeps a FIFO swapped in from
+  // blocking the open; both are absent on Windows, where the walk above is the guard. Neither
+  // changes how a regular file reads.
+  const flags = fsConstants.O_RDONLY | (fsConstants.O_NOFOLLOW ?? 0) | (fsConstants.O_NONBLOCK ?? 0);
   let fd: number;
   try {
-    fd = openSync(path, fsConstants.O_RDONLY | noFollow);
+    fd = openSync(path, flags);
   } catch (error: unknown) {
     const code = errorCode(error);
     if (code === 'ELOOP' || code === 'EMLINK') return { ok: false, reason: 'skill-ref-escapes', detail: `${ref}: ${path} is a symbolic link` };
@@ -186,7 +199,28 @@ export function readSkillReference(skilledTree: string, ref: string): Result<{ p
     return { ok: false, reason: 'skill-unreadable', detail: `${ref} (${code})` };
   }
   try {
-    if (!fstatSync(fd).isFile()) return { ok: false, reason: 'skill-unreadable', detail: `${ref} (not a regular file)` };
+    const opened = fstatSync(fd);
+    if (!opened.isFile()) return { ok: false, reason: 'skill-unreadable', detail: `${ref} (not a regular file)` };
+    const file = walked[walked.length - 1];
+    if (file === undefined || opened.dev !== file.dev || opened.ino !== file.ino) {
+      return { ok: false, reason: 'skill-ref-escapes', detail: `${ref}: ${path} changed between its check and its open` };
+    }
+    // The open went through the folders by name, so each must still be the folder the walk saw and
+    // still resolve to itself; a folder swapped for a link in between fails one or the other.
+    for (const folder of walked.slice(0, -1)) {
+      let now: Stats;
+      try {
+        now = lstatSync(folder.path);
+      } catch (error: unknown) {
+        return { ok: false, reason: 'skill-unreadable', detail: `${ref} (${errorCode(error)})` };
+      }
+      if (now.isSymbolicLink() || now.dev !== folder.dev || now.ino !== folder.ino) {
+        return { ok: false, reason: 'skill-ref-escapes', detail: `${ref}: ${folder.path} changed between its check and its open` };
+      }
+    }
+    if (realpathSync(dirname(path)) !== dirname(path)) {
+      return { ok: false, reason: 'skill-ref-escapes', detail: `${ref}: ${dirname(path)} changed between its check and its open` };
+    }
     return { ok: true, value: { path, bytes: readFileSync(fd) } };
   } catch (error: unknown) {
     return { ok: false, reason: 'skill-unreadable', detail: `${ref} (${errorCode(error)})` };

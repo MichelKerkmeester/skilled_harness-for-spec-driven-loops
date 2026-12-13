@@ -1683,7 +1683,7 @@ export function enableSchedule(input: InstallInput): Result<SwitchReport> {
           return { ok: false, reason: 'definition-malformed', detail: `bots/${input.botId}/BOT.md: ${parsed.reason}${parsed.detail !== undefined ? `: ${parsed.detail}` : ''}` };
         }
         // A bot with no schedule runs from the queue, so its references are pinned in the tree the drain job reads.
-        const drainTree = readInstallRecord(context.value.stateRoot, context.value.identity, 'drain')?.skilledTree ?? input.skilledTree;
+        const drainTree = readInstallRecord(context.value.stateRoot, context.value.identity, DRAIN_ID)?.skilledTree ?? input.skilledTree;
         let skilledTree: string;
         try {
           skilledTree = realpathSync(drainTree);
