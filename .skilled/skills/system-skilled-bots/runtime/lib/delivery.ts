@@ -33,7 +33,7 @@ import { homedir } from 'node:os';
 import { isAbsolute, join, relative } from 'node:path';
 
 import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loop/atomic-state.js';
-import { chatMayHoldPrompt, writeEscalation } from './channel-approval.js';
+import { chatMayHoldPrompt, ESCALATION_WAITING, writeEscalation } from './channel-approval.js';
 import { enqueueChannel, noticeKey, promptForm, splitChatThread } from './channel-queue.js';
 import { CAPABILITY_MATRIX, NETWORK_CHANNEL_NAMES } from './channel.js';
 import { LOCAL_ONLY } from './definition.js';
@@ -75,8 +75,8 @@ function isNotifyOnly(channel: ChatChannel): boolean {
   return !capabilities.receiveText && !capabilities.buttons;
 }
 
-/** The evidence of a chat target that waits for escalation to reach it. */
-export const ESCALATION_WAITING = 'escalation-waiting';
+/** The evidence of a chat target that waits for escalation to reach it, kept with the escalation it waits on. */
+export { ESCALATION_WAITING };
 
 /** Whether a channel's sender can learn that its notice arrived. Only such a channel may record `delivered`. */
 const CHANNEL_ACKNOWLEDGES: Readonly<Record<DeliveryChannel, boolean>> = Object.freeze({
@@ -407,6 +407,7 @@ export function deliverRecord(input: DeliverInput): Result<DeliverOutcome> {
   // later chat target waits its turn, so the question reaches one more chat at a time and never all at once.
   const escalateAfterMs = item !== null && typeof input.escalateAfterMs === 'number' && input.escalateAfterMs > 0 ? input.escalateAfterMs : null;
   let holderQueued = false;
+  let firstHolder: { channel: NetworkChannelName; conversation: string } | null = null;
   const waiting: Array<{ entry: DeliveryEntry; target: EscalationTarget }> = [];
   for (const entry of record.delivery) {
     if (entry.state !== 'queued') continue;
@@ -467,7 +468,10 @@ export function deliverRecord(input: DeliverInput): Result<DeliverOutcome> {
             // The entry reads queued until the drain writes its final state, so no reader sees a prompt as delivered before the platform took it.
             entry.state = state === 'delivered' || state === 'failed' || state === 'unknown' ? state : 'queued';
             entry.evidence = key;
-            if (!notifyOnly && chatMayHoldPrompt(input.stateRoot, input.identity, { channel: entry.channel, conversation })) holderQueued = true;
+            if (!notifyOnly && !holderQueued && chatMayHoldPrompt(input.stateRoot, input.identity, { channel: entry.channel, conversation })) {
+              holderQueued = true;
+              firstHolder = { channel: entry.channel, conversation };
+            }
           }
         }
       }
@@ -541,6 +545,7 @@ export function deliverRecord(input: DeliverInput): Result<DeliverOutcome> {
       runId: input.runId,
       afterMs: escalateAfterMs,
       targets: waiting.map(({ target }) => target),
+      first: firstHolder,
     });
     if (!recorded.ok) {
       // Nothing will reach these targets, so each says why instead of reading as still waiting.

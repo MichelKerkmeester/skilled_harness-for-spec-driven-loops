@@ -770,6 +770,7 @@ describe('a failed send drops only its own holder', () => {
       runId: item.runId,
       afterMs: 10 * 60_000,
       targets: [{ channel: 'signal', conversation: '+15550001', chatThreadId: null, text: 'Merge or open a PR?\n\nReply with a number:\n1  merge\n2  open a PR', notifyOnly: false }],
+      first: { channel: 'telegram', conversation: '81234567' },
       now: new Date(Date.now() - 11 * 60_000),
     });
     if (!recorded.ok) throw new Error(recorded.reason);

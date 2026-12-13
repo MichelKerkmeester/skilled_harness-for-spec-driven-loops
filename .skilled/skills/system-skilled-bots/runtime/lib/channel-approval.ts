@@ -22,9 +22,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { readLinks } from './channel-link.js';
-import { enqueueChannel, listQueueEntries, noticeKey, promptEditKey, promptForm, queueEntryFile, readQueueEntry } from './channel-queue.js';
+import { chatTarget, enqueueChannel, listQueueEntries, noticeKey, promptEditKey, promptForm, queueEntryFile, readQueueEntry } from './channel-queue.js';
 import { BUTTON_LABEL_MAX, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, CHANNEL_NAMES, REPLIES, TIER_VERBS, answeredPromptLine, channelLockFile, channelVerbCheck, drawnButtonLabels, narrowTier, promptOpenElsewhereReply, verbRefusedReply, withStateLock } from './channel.js';
 import { readNeedsYouItem } from './needs-you.js';
+import { readRunRecord, writeRunRecord } from './run-record.js';
 import { channelFolder, ensureChannelState, isSafeSegment, writeStateFile } from './state-root.js';
 
 import type { QueueEntry } from './channel-queue.js';
@@ -40,6 +41,12 @@ export const APPROVALS_SCHEMA_VERSION = 1;
 
 /** The prefix every action id carries, so a press is told apart from a typed line. */
 export const ACTION_ID_PREFIX = 'approval-v1';
+
+/** The evidence a run record row carries while its chat target waits for escalation to reach it. */
+export const ESCALATION_WAITING = 'escalation-waiting';
+
+/** The evidence a waiting row carries once its queued prompt was ended because the item was answered first. */
+export const ESCALATION_CANCELLED = 'escalation-cancelled: item-answered';
 
 /** The two choices a prompt offers when its item names none. */
 export const YES_NO_CHOICES: readonly string[] = Object.freeze(['YES', 'NO']);
@@ -93,9 +100,9 @@ export interface PromptEscalation {
   afterMs: number;
   /** The item's own expiry, after which nothing escalates. */
   expiresAt: string;
-  /** Whether the first chat has been sent the prompt. The clock starts then, so a later target never goes out in the same pass as the first. */
+  /** Whether the clock runs from a real step: the first chat's send, or a step taken on the deadline. */
   started: boolean;
-  /** When the next target is due, once the escalation has started. */
+  /** When the next target is due. Before the start it is the deadline, delivery plus afterMs, so a first chat that is never sent cannot hold the rest back. */
   nextAt: string;
   /** Whether the chats were told how the item was answered, so they are told once however long the entry stays. */
   told: boolean;
@@ -641,11 +648,12 @@ export function removePromptEntry(
  * Record the targets one prompt reaches only if it goes unanswered.
  *
  * Delivery calls this for a bot that opts into escalation, after it queued the
- * prompt to the first chat that may hold it. The clock starts when that chat is
- * sent the prompt, and the first target is due afterMs later, so a host that
- * drained nothing for a while never sends the first and the second chat in one
- * pass. A second call for the same item keeps the escalation already recorded,
- * so a delivery pass run twice never restarts the clock.
+ * prompt to the first chat that may hold it. The first target is due afterMs
+ * after that chat is sent the prompt, or afterMs after delivery when it never
+ * is, so a first chat that is never attempted holds no one back. A second call
+ * for the same item keeps the escalation already recorded, so a delivery pass
+ * run twice never restarts the clock. The first chat is recorded as reached, so
+ * it still joins the holders when its prompt goes out after a later target.
  *
  * @returns Whether this call recorded the escalation, or a named refusal.
  */
@@ -656,6 +664,8 @@ export function writeEscalation(input: {
   runId: string;
   afterMs: number;
   targets: readonly EscalationTarget[];
+  /** The chat delivery sent the prompt to first, or null when none can hold it. */
+  first?: PromptChat | null;
   now?: Date;
 }): ChannelResult<boolean> {
   if (!Number.isInteger(input.afterMs) || input.afterMs <= 0) return { ok: false, reason: 'escalation-invalid', detail: 'afterMs' };
@@ -678,7 +688,7 @@ export function writeEscalation(input: {
       nextAt: new Date((started ? (startedAt as number) : now.getTime()) + input.afterMs).toISOString(),
       told: false,
       waiting: input.targets.map((target) => ({ ...target })),
-      reached: [],
+      reached: input.first === undefined || input.first === null ? [] : [{ channel: input.first.channel, conversation: input.first.conversation }],
     };
     return { value: true, changed: true };
   });
@@ -722,8 +732,9 @@ function sendEscalationTarget(stateRoot: string, identity: string, itemId: strin
  * The listener's drain calls this before each pass, so a target reached here
  * is sent in that pass through the normal queue, with its chat's pacing and
  * order. One target is reached per escalation per call, and the next is due
- * afterMs later, so a prompt never reaches two new chats at once. Nothing is
- * reached before the first chat was sent the prompt. An answered item reaches
+ * afterMs later, so a prompt never reaches two new chats at once. Before the
+ * first chat is sent the prompt, the delivery-time deadline decides, and a step
+ * taken on it starts the clock so a late first send does not reset it. An answered item reaches
  * no one else, and an item that is gone or unreadable ends its escalation. A
  * queue write that is refused leaves the target waiting for the next call.
  *
@@ -743,7 +754,7 @@ export function escalatePrompts(input: { stateRoot: string; identity: string; no
         continue;
       }
       // An answered item keeps its escalation until it expires, so the chats it reached are told once and refused the prompt they were queued.
-      if (item.value.answer !== null || escalation.told || !escalation.started) continue;
+      if (item.value.answer !== null || escalation.told) continue;
       const due = Date.parse(escalation.nextAt);
       if (escalation.waiting.length === 0 || (Number.isFinite(due) && due > now.getTime())) continue;
       let stepped = false;
@@ -759,7 +770,10 @@ export function escalatePrompts(input: { stateRoot: string; identity: string; no
         }
       }
       // An escalation with nothing left to reach stays until its item expires, because a chat it reached joins the holders only when its own send goes out.
-      if (stepped) escalation.nextAt = new Date(now.getTime() + escalation.afterMs).toISOString();
+      if (stepped) {
+        escalation.started = true;
+        escalation.nextAt = new Date(now.getTime() + escalation.afterMs).toISOString();
+      }
     }
     return { value: sent, changed };
   });
@@ -778,7 +792,8 @@ const ANSWERED_FIRST: Readonly<{ kind: string; message: string; unsupported: boo
  * End the queued prompt escalation sent one chat, when its item was answered
  * first. Only an entry still queued is ended: one already sending passed the
  * holder write while the item was open, so its chat holds the prompt and is
- * told like any holder.
+ * told like any holder. The run record row that waited for this send says it
+ * was cancelled, because no send will ever record an outcome on it.
  */
 function cancelEscalatedPrompt(stateRoot: string, identity: string, itemId: string, runId: string, chat: PromptChat, now: Date): void {
   const key = noticeKey(runId, chat.channel);
@@ -791,6 +806,21 @@ function cancelEscalatedPrompt(stateRoot: string, identity: string, itemId: stri
   entry.error = { ...ANSWERED_FIRST };
   entry.updatedAt = now.toISOString();
   writeStateFile(queueEntryFile(stateRoot, identity, key), entry);
+  markRowCancelled(stateRoot, identity, runId, chatTarget(chat.channel, chat.conversation, entry.chatThreadId ?? null), chat.channel);
+}
+
+/** Set the cancelled evidence on the run record row that waited for one target. The queue entry stays the authority, so a record that cannot be read or written is left as it is. */
+function markRowCancelled(stateRoot: string, identity: string, runId: string, target: string, channel: ChannelName): void {
+  const read = readRunRecord(stateRoot, identity, runId);
+  if (!read.ok) return;
+  const record = read.value.record;
+  let touched = false;
+  for (const row of record.delivery) {
+    if (row.channel !== channel || row.target !== target || row.evidence !== ESCALATION_WAITING) continue;
+    row.evidence = ESCALATION_CANCELLED;
+    touched = true;
+  }
+  if (touched) writeRunRecord(stateRoot, record);
 }
 
 /**

@@ -934,7 +934,7 @@ function escalating(made: BotWorld, asked: NeedsYouItem, first: { channel: Chann
     now: start,
   });
   if (!queued.ok) throw new Error(queued.reason);
-  const recorded = writeEscalation({ stateRoot: made.stateRoot, identity: IDENTITY, itemId: asked.id, runId: asked.runId, afterMs: afterMinutes * 60_000, targets, now: start });
+  const recorded = writeEscalation({ stateRoot: made.stateRoot, identity: IDENTITY, itemId: asked.id, runId: asked.runId, afterMs: afterMinutes * 60_000, targets, first, now: start });
   if (!recorded.ok) throw new Error(recorded.reason);
 }
 
@@ -1295,24 +1295,37 @@ describe('review fixes for escalation', () => {
     expect(notesOf(made)).toEqual([]);
   });
 
-  it('escalation: the clock starts when the first chat is sent the prompt, not when the run was delivered', async () => {
+  it('escalation: a first chat that is never sent holds no one back past the delivery deadline', async () => {
     const made = world();
     const i = item(made, ['merge', 'open a PR']);
     const start = new Date();
     escalating(made, i, { channel: 'telegram', conversation: '81234567' }, [target('signal', '99887766')], start);
-    expect(escalatePrompts({ stateRoot: made.stateRoot, identity: IDENTITY, now: minutesAfter(start, 30) })).toEqual({ ok: true, value: 0 });
 
-    // The first pass in half an hour sends the first chat alone.
-    const telegram = fakeTransport();
+    // The first chat has no transport, so its prompt never goes out, and the second chat is reached on the deadline alone.
     const signal = fakeTransport({ name: 'signal' });
-    await drainQueue({ stateRoot: made.stateRoot, identity: IDENTITY, transports: { telegram, signal }, hooks: cliHooks(made), now: minutesAfter(start, 30) });
-    expect(telegram.calls.filter((call) => call.op === 'send')).toHaveLength(1);
+    await drainQueue({ stateRoot: made.stateRoot, identity: IDENTITY, transports: { signal }, hooks: cliHooks(made), now: minutesAfter(start, 9) });
     expect(signal.calls.filter((call) => call.op === 'send')).toHaveLength(0);
-
-    // The holder write stamps the wall clock of the send, which here is a moment after start, so the second chat is due ten minutes after it and not before.
-    await drainQueue({ stateRoot: made.stateRoot, identity: IDENTITY, transports: { telegram, signal }, hooks: cliHooks(made), now: minutesAfter(start, 9) });
-    expect(signal.calls.filter((call) => call.op === 'send')).toHaveLength(0);
-    await drainQueue({ stateRoot: made.stateRoot, identity: IDENTITY, transports: { telegram, signal }, hooks: cliHooks(made), now: minutesAfter(start, 11) });
+    await drainQueue({ stateRoot: made.stateRoot, identity: IDENTITY, transports: { signal }, hooks: cliHooks(made), now: minutesAfter(start, 11) });
     expect(signal.calls.filter((call) => call.op === 'send')).toHaveLength(1);
+    expect(holdersOf(made, i.id)).toEqual(['signal:99887766']);
+
+    // When the first chat's prompt does go out later, it joins the holders and does not restart the clock.
+    const late = writePromptEntry({ stateRoot: made.stateRoot, identity: IDENTITY, itemId: i.id, channel: 'telegram', conversation: '81234567', now: minutesAfter(start, 15) });
+    expect(late.ok).toBe(true);
+    expect(holdersOf(made, i.id)).toEqual(['signal:99887766', 'telegram:81234567']);
+    const read = readApprovalIndex(made.stateRoot, IDENTITY);
+    if (!read.ok) throw new Error(read.reason);
+    expect(read.value.index.escalations[i.id]).toMatchObject({ started: true, nextAt: minutesAfter(start, 21).toISOString() });
+  });
+
+  it('escalation: a first chat sent before the deadline restarts the clock from its send', () => {
+    const made = world();
+    const i = item(made, ['merge', 'open a PR']);
+    const start = new Date();
+    escalating(made, i, { channel: 'telegram', conversation: '81234567' }, [target('signal', '99887766')], start);
+    // The first chat is sent five minutes after delivery, so the second is due ten minutes after that send.
+    expect(writePromptEntry({ stateRoot: made.stateRoot, identity: IDENTITY, itemId: i.id, channel: 'telegram', conversation: '81234567', now: minutesAfter(start, 5) }).ok).toBe(true);
+    expect(escalatePrompts({ stateRoot: made.stateRoot, identity: IDENTITY, now: minutesAfter(start, 11) })).toEqual({ ok: true, value: 0 });
+    expect(escalatePrompts({ stateRoot: made.stateRoot, identity: IDENTITY, now: minutesAfter(start, 16) })).toEqual({ ok: true, value: 1 });
   });
 });

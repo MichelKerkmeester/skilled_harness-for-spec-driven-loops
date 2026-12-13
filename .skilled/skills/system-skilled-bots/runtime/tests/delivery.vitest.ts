@@ -11,7 +11,7 @@ import { dirname, join, resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { answerItem } from '../lib/answer.js';
-import { escalatePrompts, readApprovalIndex, writePromptEntry } from '../lib/channel-approval.js';
+import { escalatePrompts, queueAnsweredPromptEdits, readApprovalIndex, writePromptEntry } from '../lib/channel-approval.js';
 import { noticeKey, readQueueEntry } from '../lib/channel-queue.js';
 import { appendMessage, CHAT_SOURCE, conversationFile, humanMessage, removeConversation } from '../lib/conversation.js';
 import { createDesktopSender, deliverRecord, ESCALATION_WAITING, NO_SEND_ENTRY, QUIET_FAILURE_EVIDENCE, resolveDeliveryEntries } from '../lib/delivery.js';
@@ -441,8 +441,8 @@ describe('delivery through the runner', () => {
     expect(index.value.index.escalations[itemId]).toMatchObject({ runId, afterMs: 600_000, waiting: [{ channel: 'slack', conversation: 'C1', notifyOnly: false }] });
     expect(index.value.index.escalations[itemId].waiting[0].text).toContain('Merge the fix branch or open a PR?');
 
-    // Nothing escalates before the first chat is sent the prompt, which a drain marks by writing its holder.
-    expect(escalatePrompts({ stateRoot: world.stateRoot, identity: IDENTITY, now: new Date(Date.now() + 3_600_000) })).toEqual({ ok: true, value: 0 });
+    // Nothing escalates before the delivery deadline, and the first chat's send, which a drain marks by writing its holder, restarts the clock from that send.
+    expect(escalatePrompts({ stateRoot: world.stateRoot, identity: IDENTITY, now: new Date(Date.now() + 5 * 60_000) })).toEqual({ ok: true, value: 0 });
     expect(writePromptEntry({ stateRoot: world.stateRoot, identity: IDENTITY, itemId, channel: 'telegram', conversation: '81234567' }).ok).toBe(true);
     const started = readApprovalIndex(world.stateRoot, IDENTITY);
     if (!started.ok) throw new Error(started.reason);
@@ -481,6 +481,29 @@ describe('delivery through the runner', () => {
     expect(phone.value).toMatchObject({ itemId: null, text: 'Skilled bot escalate-phone: needs your decision' });
     expect(phone.value.text).not.toContain('Merge the fix branch');
     expect(phone.value.text).not.toContain('open a PR');
+  });
+
+  it('escalation: a target whose queued prompt is cancelled because the item was answered first says so in the run record', async () => {
+    const world = botWorld();
+    writeBot(
+      world,
+      'escalate-cancel',
+      bot('escalate-cancel', '{targets: [telegram:81234567, slack:C1], escalateAfter: 10m}', 'STUB:decide=Merge the fix branch or open a PR?\nSTUB:option=merge\n'),
+    );
+    const outcome = await runBot(world.input('escalate-cancel'));
+    expect(outcome.kind).toBe('awaiting-decision');
+    const runId = outcome.runId as string;
+    const itemId = outcome.kind === 'awaiting-decision' ? outcome.itemId : '';
+    const sentAt = new Date();
+    expect(writePromptEntry({ stateRoot: world.stateRoot, identity: IDENTITY, itemId, channel: 'telegram', conversation: '81234567', now: sentAt }).ok).toBe(true);
+    expect(escalatePrompts({ stateRoot: world.stateRoot, identity: IDENTITY, now: new Date(sentAt.getTime() + 11 * 60_000) })).toEqual({ ok: true, value: 1 });
+    expect(recordOf(world, runId).delivery.find((entry) => entry.channel === 'slack')).toMatchObject({ state: 'not-attempted', evidence: ESCALATION_WAITING });
+
+    // The item is answered before the slack prompt goes out, so the next pass ends that prompt and the record says why.
+    expect(answerItem({ checkoutRoot: world.checkoutRoot, itemId, text: 'merge', env: world.env, surface: 'terminal' }).ok).toBe(true);
+    queueAnsweredPromptEdits({ stateRoot: world.stateRoot, identity: IDENTITY });
+    expect(readQueueEntry(world.stateRoot, IDENTITY, noticeKey(runId, 'slack'))).toMatchObject({ ok: true, value: { state: 'failed', error: { kind: 'item-answered' } } });
+    expect(recordOf(world, runId).delivery.find((entry) => entry.channel === 'slack')).toMatchObject({ state: 'not-attempted', evidence: 'escalation-cancelled: item-answered' });
   });
 
   it('escalation: a bot that does not opt in still queues its question to every chat target at once', async () => {

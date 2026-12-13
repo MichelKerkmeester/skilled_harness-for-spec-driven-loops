@@ -196,7 +196,7 @@
     ],
     "causal_summary": "The approval index holds one chat per item, a recorded choice in the code",
     "created_at": "2026-12-12T19:16:42Z",
-    "last_save_at": "2026-12-13T02:06:00.995Z",
+    "last_save_at": "2026-12-13T02:34:46.874Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -207,13 +207,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:4c45eb98c87fd326bb233069edd827c0e7ca7f2fd27ebda94984624cd139709a",
+    "source_fingerprint": "sha256:ff7676b11dd0f700761eb18e46a8d7a5086ea89b4bb2e2a0bb45d4307dbf52ca",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "a82c6f22070f8a797a737b7c90106d055bb7ee2ba6cd77d8ee34781c91dee863",
       "plan.md": "3c246d41b832c60827479f65e4660cc28313655d9928178fff3d16f1564333a0",
       "tasks.md": "2d22affc7d2cec16a8318e198cbe30d2d0e76762e56bbb12d1692d33d7de462f",
-      "implementation-summary.md": "0ff770c9ca7c3ded45a3d8b1e788199589ecd4903c0878cbdd4cd2ea5162862d"
+      "implementation-summary.md": "1853a1fe432c589b4839d213714d5788fd8200ba816150851e2388f1238785af"
     },
     "last_active_at": null
   }
