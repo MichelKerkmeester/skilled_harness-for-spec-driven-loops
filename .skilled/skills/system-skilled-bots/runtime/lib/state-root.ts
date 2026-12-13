@@ -17,7 +17,7 @@
 
 import { randomBytes } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, closeSync, constants, existsSync, ftruncateSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, realpathSync, renameSync, rmSync, unlinkSync, writeFileSync, writeSync } from 'node:fs';
+import { chmodSync, closeSync, constants, existsSync, fstatSync, ftruncateSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, realpathSync, renameSync, rmSync, unlinkSync, writeFileSync, writeSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 
@@ -699,6 +699,41 @@ export function agentLogsOverCap(stateRoot: string, identity: string, capBytes: 
   return over;
 }
 
+/** How old a trim lock must be before a later trim takes it over: far longer than any trim runs. */
+export const AGENT_LOG_TRIM_LOCK_STALE_MS = 60_000;
+
+/**
+ * Take the trim lock of one log: a file beside it created exclusively, so
+ * two processes never hold it at once. A lock older than the stale age was
+ * left by a trim that died, and is taken over once.
+ *
+ * @returns The lock path to remove when the trim ends, or null while another trim holds it.
+ */
+function takeTrimLock(path: string): string | null {
+  const lock = `${path}.trim.lock`;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      closeSync(openSync(lock, constants.O_CREAT | constants.O_EXCL | constants.O_WRONLY | constants.O_NOFOLLOW, STATE_FILE_MODE));
+      return lock;
+    } catch (error: unknown) {
+      if ((error as NodeJS.ErrnoException | null)?.code !== 'EEXIST') throw error;
+    }
+    try {
+      if (Date.now() - lstatSync(lock).mtimeMs < AGENT_LOG_TRIM_LOCK_STALE_MS) return null;
+      rmSync(lock, { force: true });
+    } catch {
+      // The holder released it between the two calls, so the next attempt takes it.
+    }
+  }
+  return null;
+}
+
+/** A test's window into one trim, so an overlapping trim can be placed exactly where a race would put it. */
+export interface TrimHooks {
+  /** Runs once the trim knows the log's size and before it reads the tail. */
+  afterSizeRead?: () => void;
+}
+
 /**
  * Cut one job log down to its newest bytes, whole lines only, in place.
  *
@@ -713,7 +748,7 @@ export function agentLogsOverCap(stateRoot: string, identity: string, capBytes: 
  *
  * @returns True when the file was trimmed, false when it was at or under the cap or not a plain file.
  */
-export function trimAgentLog(path: string, capBytes: number = AGENT_LOG_CAP_BYTES): boolean {
+export function trimAgentLog(path: string, capBytes: number = AGENT_LOG_CAP_BYTES, hooks: TrimHooks = {}): boolean {
   let stat;
   try {
     stat = lstatSync(path);
@@ -721,26 +756,39 @@ export function trimAgentLog(path: string, capBytes: number = AGENT_LOG_CAP_BYTE
     return false;
   }
   if (!stat.isFile() || stat.isSymbolicLink() || stat.size <= capBytes) return false;
-  const fd = openSync(path, constants.O_RDWR | constants.O_NOFOLLOW);
+  // Every listener of an identity and the rebuild trim the same logs. Two trims that overlap would
+  // each read the other's half-done file, so one trim at a time holds the log, and a log another
+  // trim holds is left to it.
+  const lock = takeTrimLock(path);
+  if (lock === null) return false;
   try {
-    const start = stat.size - capBytes;
-    const tail = Buffer.alloc(capBytes);
-    const read = readSync(fd, tail, 0, capBytes, start);
-    // The byte before the tail tells whether the tail starts a line or ends one cut in half.
-    const before = Buffer.alloc(1);
-    readSync(fd, before, 0, 1, start - 1);
-    let kept = tail.subarray(0, read);
-    if (before[0] !== 0x0a) {
-      const newline = kept.indexOf(0x0a);
-      kept = newline < 0 ? kept.subarray(kept.length) : kept.subarray(newline + 1);
-    }
-    ftruncateSync(fd, 0);
-    if (kept.length > 0) {
-      const written = writeSync(fd, kept, 0, kept.length, 0);
-      if (written !== kept.length) throw new Error(`job log rewrite stopped at ${written} of ${kept.length} bytes: ${path}`);
+    const fd = openSync(path, constants.O_RDWR | constants.O_NOFOLLOW);
+    try {
+      // The size is read again under the lock, because a trim that just finished has already cut it.
+      const size = fstatSync(fd).size;
+      if (size <= capBytes) return false;
+      hooks.afterSizeRead?.();
+      const start = size - capBytes;
+      const tail = Buffer.alloc(capBytes);
+      const read = readSync(fd, tail, 0, capBytes, start);
+      // The byte before the tail tells whether the tail starts a line or ends one cut in half.
+      const before = Buffer.alloc(1);
+      readSync(fd, before, 0, 1, start - 1);
+      let kept = tail.subarray(0, read);
+      if (before[0] !== 0x0a) {
+        const newline = kept.indexOf(0x0a);
+        kept = newline < 0 ? kept.subarray(kept.length) : kept.subarray(newline + 1);
+      }
+      ftruncateSync(fd, 0);
+      if (kept.length > 0) {
+        const written = writeSync(fd, kept, 0, kept.length, 0);
+        if (written !== kept.length) throw new Error(`job log rewrite stopped at ${written} of ${kept.length} bytes: ${path}`);
+      }
+    } finally {
+      closeSync(fd);
     }
   } finally {
-    closeSync(fd);
+    rmSync(lock, { force: true });
   }
   return true;
 }

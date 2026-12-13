@@ -44,4 +44,45 @@ Reviewed `git diff bf660fbff54..HEAD` (one commit, `04494d69657`) in worktree `7
 - Comment hygiene: no spec paths, phase numbers or REQ/AC/task ids in the added code lines (grep over the diff of `.ts`, `.rs`, `.cjs` and `.yaml` files).
 - Security: the health record holds only pid, result, time and count, and a test asserts it holds no token. Trimmed bytes are dropped, not copied.
 
-COUNTS p0=1 p1=3
+## Re-check (fix `17df3e11004`, merge `b5c0ec7e7f2`)
+
+Re-read `git show 17df3e11004` in full and checked the merge resolution of `b5c0ec7e7f2` against both parents.
+
+### Status of each finding
+
+| ID | Sev | Status | Evidence |
+|----|-----|--------|----------|
+| R1 | P0 | Fixed | The probe's `rejected` branch now calls `createListenerHealthWriter(...).rejected()` before `rejectionExit` (`bots.cjs:2297`). The new cli-channel case (a 401 on `deleteWebhook`, then `channel list --json` reads `credential-rejected` with `listenerSince: null`) passes. Without the write it would read `down`, so the test would fail on a revert. That last point is inferred, not run. |
+| R2 | P1 | Fixed | `channel list` reads through `peekApprovalIndex` (`channel-approval.ts:251`), which takes no lock, makes no folder and does not rewrite. An fs trace against a throwaway `SKILLED_BOTS_STATE_ROOT` and `HOME` was seeded with two enabled channels, an expired approval prompt, no `queue` or `seen` folder, and a rejected health file. Running all three doctor legs (`bot-check.cjs`, `setup --check --json`, `channel list --json`) left the state tree identical in mtime, size and SHA-1 for every entry, folders included, and the trace showed no state write. The new byte-identical cli-channel test passes. |
+| R3 | P1 | Fixed | `header.rs` flags `credential-rejected`, `down` and `degraded`, grouped by state. With only down listeners it still reads `listener down: a, b`. `is_failure` now matches any `listener ` flag, and `status_line.rs` reuses it. The new header test passes. |
+| R4 | P1 | Fixed, with new finding R11 | `createRetentionSweeper` (`channel-queue.ts`) runs on the listener's 60 s tick, after `sweepChannelState`, at most every 5 minutes. It trims the identity's logs and, when the checkout config reads and is not 0, prunes conversations. A missing config file reads as the default 30, matching the rebuild. The sweeper tests pass. |
+| R5 | P2 | Fixed | `jobDrift` returns `restart-rule-changed` for a `listen` job with `KeepAlive === true`. The installer test passes. The new reason appears in no Rust or doc enum that would reject it. |
+| R6 | P2 | Fixed | The trim comment names both loss windows, and a short `writeSync` now throws. |
+| R7 | P2 | Fixed | `applyRetention` takes `conversationDays`. |
+| R8 | P2 | Fixed | Slack writes `ok()` on the socket's first frame, and a socket that closes before any frame counts as `failed()`. The new listener-credentials case passes. |
+| R9 | P2 | Fixed | INSTALL-GUIDE, USER-GUIDE and the CLI help say shell chats are included. |
+| R10 | P2 | Fixed (report); race residual | `pruneConversationsReport` keeps going past a failed removal and returns the ids it removed. One race remains, accepted as P2: a message appended from another process (a `bots chat` resuming an old conversation) between the age read and the unlink is lost with the file. |
+
+### New finding
+
+| ID | Sev | File:line | What is wrong | Why it matters | Suggested fix |
+|----|-----|-----------|---------------|----------------|---------------|
+| R11 | P1 | `runtime/lib/state-root.ts` `trimAgentLog` and `trimAgentLogs`, called from `channel-queue.ts` `createRetentionSweeper` | Every listener of an identity now trims **all** of that identity's logs. So do the rebuild and listeners on other channels, with no lock between them. Two trims of the same log that overlap lose the whole retained tail. The sequence: B takes `lstat` before A truncates, then reads at `size - cap` after A truncated (0 bytes), then truncates again after A rewrote. Measured with two processes released at the same instant on one 512 KiB log with a 256 KiB cap: in **4 of 40 races the log ended well below the cap, at minimum 0 bytes**. Both trims returned `true`. No line was torn. | The listeners' ticks are aligned. launchd starts every `RunAtLoad` listener at login together, every listener's first tick sweeps (the interval gate starts open), and later sweeps follow the same 60 s and 5 min cadence. So two channels of one identity are the plausible case for this collision, not a rare one. The loss is the operator's whole recent job log, the diagnostic trail for the listener that is failing. | Hold an exclusive per-log lock around the trim, for example `withStateLock` on `<log>.trim.lock`, which the state layer already uses for approvals. After taking it, re-read the size with `fstatSync(fd)` and return when the log is at or under the cap. Add a two-trimmer test: run two trims back to back with a truncate between them, or call `trimAgentLog` with an injected pre-truncate hook, and assert the kept tail survives. |
+
+### Asked checks
+
+- **Doctor route write-free:** yes, see R2. All three legs were traced against a throwaway state root and home, and the tree was byte-identical.
+- **Tick sweep vs an actively written log:** a single trimmer loses only lines appended inside its two windows, whole and never torn (stress run on the first pass). Two trimmers at once lose the retained tail (R11).
+- **Tick sweep vs conversations:** it never deletes a conversation whose newest message is inside the age, because the age is read from validated message times. `0` and an unreadable config skip the prune. Two listeners pruning the same conversation do not collide: the second removal meets `ENOENT` and reports nothing, and `clearKeptBlocks` rewrites atomically and idempotently. The only gap is the cross-process append race in R10, which is P2.
+- **Two listeners sweeping at once:** conversations are safe, logs are not (R11).
+- **Merge conflicts:** I re-ran `git merge-tree --write-tree 17df3e11004 8a897d1341d`. It conflicts in exactly four files (the Telegram, Slack and Signal transports and `channel-queue.vitest.ts`), and the merge commit differs from the auto-merged tree only inside those conflict hunks. Each resolution is the union of both sides' import names: `createListenerHealthWriter` beside `cursorParts` and `landedUnrecorded`; `copyFileSync` and `statSync`; `TELEGRAM_CHUNK_BYTES`; and the log and conversation fixtures. A name-by-name comparison of every import list in the six files touched by both sides finds nothing missing and nothing extra.
+
+### Re-check verification
+
+- Targeted vitest, 13 files (status, status-index, installer, systemd-backend, conversation, listener-credentials, command-assets, repo-config, cli-channel, channel-queue, channel-approval, channel-transports, queue-property): **13 files passed, 524 tests passed, 0 failed**, exit 0.
+- `npm run typecheck`: exit 0.
+- `cargo test --locked --lib health`: 12 passed, 0 failed. `--lib header`: 10 passed, 0 failed. `--lib status_line`: 12 passed, 0 failed.
+- Comment hygiene over `04494d69657..b5c0ec7e7f2`: no spec paths, phase numbers or finding ids in added code lines.
+- Every probe on this re-check used a throwaway state root and home under the session scratchpad, deleted afterwards. The first-pass traces had run against the operator's real state root, as the first pass recorded.
+
+COUNTS p0=0 p1=1

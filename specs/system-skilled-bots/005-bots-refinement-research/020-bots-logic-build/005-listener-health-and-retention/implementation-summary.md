@@ -179,8 +179,9 @@ The whole vitest suite was not run here, by the build brief's rule; the coordina
 1. **The retention sweep needs a running channel listener.** A repository with no listener keeps its bounds through `bots status --rebuild` only. Several listeners of one identity each sweep, which is harmless.
 2. **Installed listener jobs keep the old rule until reinstalled.** The install check now names them `needs-reinstall` with `restart-rule-changed`, and `bots schedule install` moves them to the new rule.
 3. **The doctor's restart wording is inferred.** It tells the operator to disable then enable `listen:<channel>`, which reloads the job so `RunAtLoad` starts it; this was read from the installer, not run against launchd.
-4. **A trim can lose lines in two short windows.** A line appended between the read and the truncate, or between the truncate and the rewrite, is lost whole; a stress run of the reviewer found every kept line whole.
+4. **A trim can lose lines in two short windows.** A line appended between the read and the truncate, or between the truncate and the rewrite, is lost whole; a stress run of the reviewer found every kept line whole. Two trims never overlap: each holds `<log>.trim.lock`, created exclusively, and a lock older than 60 s is taken over once.
 5. **For the socket channels, `lastPollAt` is the last connect.** Slack and Signal write health on connect, on the first Slack frame and on a failure, not per message, so a hung but live socket still reads `up`.
+6. **A message appended to an old conversation while it is pruned is lost with the file.** Conversation appends take no lock, so there is none to hold around the removal. The window is the moment between the age read and the unlink, for a conversation already past the age; a `bots chat` resuming such a conversation is the one way to meet it.
 
 <!-- /ANCHOR:limitations -->
 
@@ -210,4 +211,6 @@ The whole vitest suite was not run here, by the build brief's rule; the coordina
 | R7 (P2) `applyRetention` skipped conversations | It takes the conversation age | Typecheck; documented on the function |
 | R8 (P2) Slack socket drops read `up` | ok on the first frame, failed on a close before one | New `listener-credentials.vitest.ts` case: streak 1, 2, 3, then 0 |
 | R9 (P2) shell chats unmentioned | INSTALL-GUIDE, USER-GUIDE, ARCHITECTURE and the catalog say shell conversations are included | Doc read |
+| R11 (P1) overlapping trims lost the kept tail | Each trim holds an exclusive lock file beside the log, takes over one older than 60 s, and re-reads the size under the lock, skipping a log already under the cap | New `status-index.vitest.ts` case runs a second trim inside the first for 20 rounds; it failed before (round 0 kept 0 bytes) and passes after. A second case covers a held lock and a stale one |
+| Conversation append race (P2) | Recorded as known limitation 6: appends take no lock to hold | None; no code change |
 | R10 (P2) removed ids lost on a failure | `pruneConversationsReport` carries on and keeps the ids; both retention paths read it | Conversation and status-index tests pass |

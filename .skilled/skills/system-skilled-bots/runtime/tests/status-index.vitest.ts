@@ -9,7 +9,7 @@
 // rebuild named, never answered from the run folders. Every case runs in
 // temp folders.
 
-import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
@@ -19,7 +19,7 @@ import { identityKey } from '../lib/identity.js';
 import { writeRunRecord } from '../lib/run-record.js';
 import { agentLogFile, agentLogFolder, identityStatePaths, runRoot, statusIndexFile, writeGenerationStamp } from '../lib/state-root.js';
 import { formatStatus, statusReport } from '../lib/status.js';
-import { AGENT_LOG_CAP_BYTES, applyRetention, executeRetention, identityRowCount, indexRunRecord, openIndex, readIndex, rebuildIndex, recordUpdatedAt, retireIdentity, summarizeRecord } from '../lib/status-index.js';
+import { AGENT_LOG_CAP_BYTES, applyRetention, executeRetention, identityRowCount, indexRunRecord, openIndex, readIndex, rebuildIndex, recordUpdatedAt, retireIdentity, summarizeRecord, trimAgentLog } from '../lib/status-index.js';
 import { statusCheckout, statusWorld, writeRecord, writeStatusItem } from './status-support.js';
 import { cleanupTemp, tempDir } from './support.js';
 
@@ -396,6 +396,38 @@ describe('retention of agent logs and conversations', () => {
     expect(readFileSync(small, 'utf8')).toBe('one quiet line\n');
     expect(built.retention.agentLogsTrimmed).toEqual([big]);
     expect(readdirSync(agentLogFolder(world.stateRoot, IDENTITY)).sort()).toEqual(['com.skilled.bots.acme-tool.drain.log', 'com.skilled.bots.acme-tool.listen-slack.log']);
+  });
+
+  it('keeps the newest lines when a second trim of the same log runs inside the first, round after round', () => {
+    const folder = tempDir('bots-trim-race-');
+    const log = join(folder, 'job.log');
+    const cap = 4096;
+    const line = (n: number): string => `retry ${String(n).padStart(8, '0')}\n`;
+    let next = 0;
+    for (let round = 0; round < 20; round += 1) {
+      // Each round the job has written past the cap again, and two sweeps meet on the log.
+      writeFileSync(log, Array.from({ length: 600 }, () => line(next++)).join(''), { flag: 'a' });
+      trimAgentLog(log, cap, { afterSizeRead: () => { trimAgentLog(log, cap); } });
+      const kept = readFileSync(log, 'utf8');
+      expect(Buffer.byteLength(kept), `round ${round}`).toBeGreaterThan(cap / 2);
+      expect(Buffer.byteLength(kept), `round ${round}`).toBeLessThanOrEqual(cap);
+      expect(kept.endsWith(line(next - 1)), `round ${round}`).toBe(true);
+    }
+  });
+
+  it('leaves a log another trim holds, and takes over a lock a dead trim left behind', () => {
+    const folder = tempDir('bots-trim-lock-');
+    const log = join(folder, 'job.log');
+    const cap = 4096;
+    writeFileSync(log, 'retry line\n'.repeat(1000));
+    writeFileSync(`${log}.trim.lock`, '');
+    expect(trimAgentLog(log, cap)).toBe(false);
+    expect(statSync(log).size).toBe(11_000);
+    const old = new Date(Date.now() - 10 * 60_000);
+    utimesSync(`${log}.trim.lock`, old, old);
+    expect(trimAgentLog(log, cap)).toBe(true);
+    expect(statSync(log).size).toBeLessThanOrEqual(cap);
+    expect(existsSync(`${log}.trim.lock`)).toBe(false);
   });
 
   it('never trims through a link in the agent log folder', () => {
