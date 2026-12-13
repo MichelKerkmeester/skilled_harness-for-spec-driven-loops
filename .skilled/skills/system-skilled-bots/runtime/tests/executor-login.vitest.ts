@@ -58,9 +58,11 @@ const ANSWER_LINE = "const sum = prompt.match(/What is (\\d+) plus (\\d+)/); con
  * A fake claude. `auth status` always passes, the way a status command can on a host whose
  * login a prompt then refuses. A prompt is answered only when the variable it checks is set.
  */
-function claudeScript(opts: { answers: 'token' | 'never' | 'token-or-key' | 'echo' }): string {
+function claudeScript(opts: { answers: 'token' | 'never' | 'token-or-key' | 'echo' | 'keychain' }): string {
   const loggedIn = {
     token: 'Boolean(process.env.CLAUDE_CODE_OAUTH_TOKEN)',
+    // A macOS Keychain login is found only when the account's USER and LOGNAME are set.
+    keychain: 'Boolean(process.env.USER && process.env.LOGNAME)',
     never: 'false',
     'token-or-key': 'Boolean(process.env.CLAUDE_CODE_OAUTH_TOKEN || process.env.ANTHROPIC_API_KEY)',
     echo: 'true',
@@ -179,7 +181,7 @@ function codexSetupWorld(input: {
     fonts: { platform: 'linux', folders: [] },
     schedulerEnv: () => input.scheduler(codexHome),
   } as unknown as FirstRunOptions;
-  return { checkoutRoot, stateRoot, lines, confirms, argvFile, options };
+  return { checkoutRoot, stateRoot, lines, confirms, argvFile, options, env };
 }
 
 /** The setup table's login step for a world. */
@@ -309,6 +311,7 @@ describe('a Vibe run off macOS never bills a plain Mistral key unless the bot ch
     const reaching: Array<[string, string]> = [
       ['ANTHROPIC_API_KEY', 'cli-claude-code'],
       ['ANTHROPIC_AUTH_TOKEN', 'cli-claude-code'],
+      ['AZURE_OPENAI_API_KEY', 'cli-codex'],
       ['CODEX_API_KEY', 'cli-codex'],
       ['OPENAI_API_KEY', 'cli-codex'],
       ['MISTRAL_API_KEY', 'cli-mistral-vibe'],
@@ -390,7 +393,9 @@ describe('the executor-login step', () => {
     const step = loginStep(world.options);
     expect(firstRunSteps(world.options).at(-1)?.id).toBe(EXECUTOR_LOGIN_STEP);
     expect(await step.check()).toEqual({ state: 'missing', detail: 'not proven: cli-codex' });
-    const probeFolders = () => readdirSync(tmpdir()).filter((name) => name.startsWith('skilled-bot-login-'));
+    // On macOS the probe keeps the account's TMPDIR, elsewhere it falls back to this process's.
+    const probeFolders = () =>
+      [tmpdir(), String(world.env.TMPDIR)].flatMap((folder) => readdirSync(folder).filter((name) => name.startsWith('skilled-bot-login-')));
     const before = probeFolders();
 
     const outcome = await runSteps({ stateRoot: world.stateRoot, identity: IDENTITY, scope: 'first-run', steps: [step], now: () => new Date('2026-12-12T10:00:00Z') });
@@ -424,7 +429,7 @@ describe('the executor-login step', () => {
 
   it('builds the probe environment a scheduled claude run gets: no shell token or key, the vault token in', () => {
     const world = codexSetupWorld({ scheduler: () => ({ LLMGATEWAY_API_KEY: GATEWAY_VALUE }), authFile: false, shell: { CLAUDE_CODE_OAUTH_TOKEN: `${MARKER}-shell`, ANTHROPIC_API_KEY: MARKER } });
-    const without = scheduledProbeEnv(world.options, 'cli-claude-code');
+    const without = scheduledProbeEnv(world.options, 'cli-claude-code', 'linux');
     expect(without?.CLAUDE_CODE_OAUTH_TOKEN).toBeUndefined();
     expect(without?.ANTHROPIC_API_KEY).toBeUndefined();
     expect(without?.LLMGATEWAY_API_KEY).toBe(GATEWAY_VALUE);
@@ -434,6 +439,22 @@ describe('the executor-login step', () => {
     expect(scheduledProbeEnv(world.options, 'cli-claude-code')?.CLAUDE_CODE_OAUTH_TOKEN).toBe(MARKER);
     expect(scheduledProbeEnv({ ...world.options, schedulerEnv: () => null }, 'cli-claude-code')).toBeNull();
   });
+
+  it('keeps the account variables launchd hands a macOS job, so a Keychain login answers, and drops every other shell export', async () => {
+    const bin = fakeBin('claude', claudeScript({ answers: 'keychain' }));
+    const account = { USER: 'tester', LOGNAME: 'tester', SHELL: '/bin/zsh', TMPDIR: tempDir('bots-login-tmp-'), __CF_USER_TEXT_ENCODING: '0x1F5:0x0:0x0' };
+    // launchd has no environment of its own here, as on a laptop with nothing set through launchctl setenv.
+    const world = codexSetupWorld({ scheduler: () => ({}), authFile: false, shell: { PATH: `${bin}:/usr/bin:/bin`, ...account, EDITOR: 'vim', ANTHROPIC_API_KEY: MARKER } });
+    const parentEnv = scheduledProbeEnv(world.options, 'cli-claude-code', 'darwin');
+    if (parentEnv === null) throw new Error('no probe environment');
+    expect(parentEnv).toMatchObject(account);
+    expect(parentEnv.EDITOR).toBeUndefined();
+    expect(parentEnv.ANTHROPIC_API_KEY).toBeUndefined();
+    const probed = await probeExecutorLogin({ executor: claudeExecutor(), cwd: tempDir('bots-login-cwd-'), parentEnv, metered: false, guard: NO_ANCESTRY });
+    expect(probed).toMatchObject({ ok: true, detail: 'ok' });
+    // A Linux user unit gets none of them from the shell.
+    expect(scheduledProbeEnv(world.options, 'cli-claude-code', 'linux')?.USER).toBeUndefined();
+  }, 60_000);
 
   it('fails a claude probe whose only login is a token the setup shell exports', async () => {
     const bin = fakeBin('claude', claudeScript({ answers: 'token-or-key' }));

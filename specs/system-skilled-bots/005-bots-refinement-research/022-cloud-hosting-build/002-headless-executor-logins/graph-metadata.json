@@ -201,7 +201,7 @@
     ],
     "causal_summary": "On a Linux host three executor logins break or change billing: the child env allowlist keeps `USER` and `LOGNAME` for the claude OAuth Keychain lookup, pi's repo providers read keys with a `!security` Keychain command, and Vibe's sign-in key read returns null off macOS, so Vibe falls back to a plain Mistral key that bills the API budget",
     "created_at": "2026-12-12T19:16:16Z",
-    "last_save_at": "2026-12-13T00:34:50.385Z",
+    "last_save_at": "2026-12-13T00:44:26.320Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -212,13 +212,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:4efa74576fefadfdbbb9b7e2469e3b3bd478a0c62f254ea7c1f4fd0af9119ad8",
+    "source_fingerprint": "sha256:29af340ab6048f4947b1bf1085d6107e8377aae28552d5b7b91b35956bd7a61d",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "74d5947f9520a3c537f00fa6e7192054d25f7569b393b4804031706177d64f80",
       "plan.md": "cd0c9d191b081c95e3e700947b044aa942446bdf9403c4df806a4949e0bacd89",
-      "tasks.md": "03758162732f212f46e4e3c82fffb57efd7b7a5eddaa55f08e31ff699d72e862",
-      "implementation-summary.md": "6a14f0377955affcf8ad7f08388f2758eaad325f06b15584aad68709a6e8e7a3"
+      "tasks.md": "45eb54e126135b6471f46bedf14b55b4a003e4d08e5ce33b88d87582b68d3a2e",
+      "implementation-summary.md": "57063f80c6e6ec1364a09a3ee9f5d84a61ef1862548b477884a776e5030936ec"
     },
     "last_active_at": null
   }

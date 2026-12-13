@@ -17,7 +17,7 @@ For `:auto`, resolve the inputs from `$ARGUMENTS` and defaults. Ask only for a r
 | `repo` | No | Optional consumer checkout, passed as --repo <path>. Defaults to the current working directory. |
 | `skilled_tree` | No | Optional primary Skilled checkout, passed as --skilled-tree <path> on schedule install only, when the operator gives it. |
 | `full_access` | No | Optional. Pass --full-access on schedule install only, when the request asks for it. Without it a definition's danger-full-access sandbox is capped to workspace-write. The flag needs a tty. |
-| `metered` | No | Optional. Pass --metered on schedule install only, when the operator chooses metered billing. Without it an install whose job would start with ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, CODEX_API_KEY, MISTRAL_API_KEY or OPENAI_API_KEY is refused metered-key-in-unit, an install whose scheduler environment cannot be read is refused scheduler-env-unreadable, and nothing is written. |
+| `metered` | No | Optional. Pass --metered on schedule install only, when the operator chooses metered billing. Without it an install whose job would start with ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, AZURE_OPENAI_API_KEY, CODEX_API_KEY, MISTRAL_API_KEY or OPENAI_API_KEY is refused metered-key-in-unit, an install whose scheduler environment cannot be read is refused scheduler-env-unreadable, and nothing is written. |
 | `port` | No | Optional. Pass --port <n> on schedule install intake:<provider> only, a whole number from 1024 to 65535. |
 | `team` | No | Optional. Pass --team <id> on schedule install intake:clickup only, a ClickUp team id of 1 to 20 digits. |
 

@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots runtime, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.21.0
+version: 1.1.22.0
 ---
 
 # Skilled Bots Install Guide
@@ -417,12 +417,12 @@ On macOS several executors log in through the keychain. A Linux host has none, s
 | `cli-mistral-vibe` | A plain `MISTRAL_API_KEY`, because the Vibe sign-in key is read from the macOS keychain | The host environment. The key bills the Mistral API budget, so a run is refused `vibe-metered-key` unless its `BOT.md` sets `metered: true` |
 | Any other kind | Its own login in the account's home folder | The kind's own CLI. The check below proves it the same way |
 
-**Keep metered keys out of scheduled jobs.** `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, `CODEX_API_KEY`, `MISTRAL_API_KEY` and `OPENAI_API_KEY` bill an API budget, not a plan. Claude Code takes `ANTHROPIC_AUTH_TOKEN`, then `ANTHROPIC_API_KEY`, over its OAuth login whenever one is set, and Codex reads `CODEX_API_KEY` as an API key login, so one stray key moves every run of that kind to metered billing. Two checks keep that from happening unchosen:
+**Keep metered keys out of scheduled jobs.** `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, `AZURE_OPENAI_API_KEY`, `CODEX_API_KEY`, `MISTRAL_API_KEY` and `OPENAI_API_KEY` bill an API budget, not a plan. Claude Code takes `ANTHROPIC_AUTH_TOKEN`, then `ANTHROPIC_API_KEY`, over its OAuth login whenever one is set, and Codex reads `CODEX_API_KEY`, or `AZURE_OPENAI_API_KEY` for an Azure provider, as an API key login, so one stray key moves every run of that kind to metered billing. Two checks keep that from happening unchosen:
 
 - `bots schedule install` refuses a job that would start with one of these keys with `metered-key-in-unit` and writes nothing, unless you pass `--metered`. It reads the job file and the scheduler's own environment: on Linux the user manager's, which every user unit starts with (`systemctl --user show-environment` lists it), and on macOS each key through `launchctl getenv`. When that read fails the install is refused `scheduler-env-unreadable`, because a failed read cannot rule a key out.
 - A key added after the install, such as a new line in `~/.config/environment.d`, is not seen by the install. Each run checks again before its child starts: a child that would start with a metered key its executor reads is refused `metered-key-in-run` (`vibe-metered-key` for Vibe), unless the bot's `BOT.md` sets `metered: true`.
 
-**Prove each login.** `bots setup` ends with the `executor-login` step. After one yes it sends one fixed prompt to each executor kind your bots use, each bounded at 60 seconds, and passes only when the answer is the sum the prompt asks for, which the prompt never states. Each probe starts from the environment a scheduled run gets: the scheduler's PATH and environment, the account home and the vault's login token, never what your setup shell exports. So a key or token only your shell holds does not pass the probe, and a metered key the scheduler would hand a job fails it with `metered-key-in-run`. A kind that honors the read-only sandbox is probed read-only. It never asks a status command such as `claude auth status` or `pi auth check`, because those can pass while a real prompt fails. It prints one line per kind:
+**Prove each login.** `bots setup` ends with the `executor-login` step. After one yes it sends one fixed prompt to each executor kind your bots use, each bounded at 60 seconds, and passes only when the answer is the sum the prompt asks for, which the prompt never states. Each probe starts from the environment a scheduled run gets: the scheduler's PATH and environment, the account home and the vault's login token, plus on macOS the account variables launchd hands every user job (`USER`, `LOGNAME`, `SHELL`, `TMPDIR` and `__CF_USER_TEXT_ENCODING`), which a Keychain login reads. It never takes anything else your setup shell exports. So a key or token only your shell holds does not pass the probe, and a metered key the scheduler would hand a job fails it with `metered-key-in-run`. A kind that honors the read-only sandbox is probed read-only. It never asks a status command such as `claude auth status` or `pi auth check`, because those can pass while a real prompt fails. It prints one line per kind:
 
 ```text
 bots: login cli-claude-code: ok

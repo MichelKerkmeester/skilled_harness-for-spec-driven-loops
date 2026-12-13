@@ -522,22 +522,34 @@ export function executorKindsInUse(checkoutRoot: string): string[] {
   return [...kinds].sort();
 }
 
+/** The account variables launchd hands every user job on macOS, beside PATH and HOME. */
+const LAUNCHD_ACCOUNT_VARIABLES = ['USER', 'LOGNAME', 'SHELL', 'TMPDIR', '__CF_USER_TEXT_ENCODING'] as const;
+
 /**
  * The environment a scheduled run of one kind starts from, so a probe proves the login a job
  * will use rather than the one the setup shell happens to carry.
  *
  * A scheduled job starts with the scheduler's bare PATH, the account home and the scheduler's
  * own environment, then the run puts the executor's folder and the interpreter's folder first on
- * PATH and fills the login token from the vault. Nothing else the setup shell exports is kept.
+ * PATH and fills the login token from the vault. On macOS launchd also hands every user job the
+ * account's own variables, and a Keychain login reads `USER` and `LOGNAME`, so those come along.
+ * Nothing else the setup shell exports is kept.
  *
  * @returns The environment, or null when the scheduler's environment could not be read.
  */
-export function scheduledProbeEnv(options: FirstRunOptions, kind: string): NodeJS.ProcessEnv | null {
+export function scheduledProbeEnv(options: FirstRunOptions, kind: string, platform: NodeJS.Platform = process.platform): NodeJS.ProcessEnv | null {
   const read = options.schedulerEnv ?? defaultSeams().schedulerEnvironment ?? ((): Record<string, string> => ({}));
   const scheduler = read();
   if (scheduler === null) return null;
   const home = options.host.env.HOME ?? accountHome();
-  const base: NodeJS.ProcessEnv = { ...launchdJobEnv({ accountHome: home }), ...scheduler };
+  const account: NodeJS.ProcessEnv = {};
+  if (platform === 'darwin') {
+    for (const name of LAUNCHD_ACCOUNT_VARIABLES) {
+      const value = options.host.env[name];
+      if (value !== undefined && value !== '') account[name] = value;
+    }
+  }
+  const base: NodeJS.ProcessEnv = { ...account, ...launchdJobEnv({ accountHome: home }), ...scheduler };
   const pinned = pinExecutor(kind, options.host.env)?.path ?? null;
   const first = [...new Set([...(pinned === null ? [] : [dirname(pinned)]), dirname(process.execPath)])];
   const rest = String(base.PATH ?? '').split(delimiter).filter((entry) => entry !== '' && !first.includes(entry));

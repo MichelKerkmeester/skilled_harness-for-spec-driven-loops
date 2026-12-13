@@ -79,10 +79,11 @@ export const METERED_KEY_IN_RUN = 'metered-key-in-run';
 /**
  * Provider credentials that bill an API budget rather than a plan. Claude Code takes
  * `ANTHROPIC_AUTH_TOKEN`, then `ANTHROPIC_API_KEY`, over its OAuth login whenever either is
- * set, and Codex takes `CODEX_API_KEY` or `OPENAI_API_KEY` over its ChatGPT login. The install
- * check, the run guard and the login probe all read this one list.
+ * set, and Codex takes `CODEX_API_KEY` or `OPENAI_API_KEY` over its ChatGPT login, or
+ * `AZURE_OPENAI_API_KEY` for an Azure provider. The install check, the run guard and the
+ * login probe all read this one list.
  */
-export const METERED_KEYS = ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'CODEX_API_KEY', 'MISTRAL_API_KEY', 'OPENAI_API_KEY'] as const;
+export const METERED_KEYS = ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'AZURE_OPENAI_API_KEY', 'CODEX_API_KEY', 'MISTRAL_API_KEY', 'OPENAI_API_KEY'] as const;
 
 /** Values shorter than this are too common to be a secret and would refuse ordinary text. */
 export const MIN_SECRET_LENGTH = 8;
