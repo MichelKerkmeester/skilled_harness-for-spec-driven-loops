@@ -17,7 +17,7 @@ use super::lists::open_card;
 use crate::state::status::{Source, StatusLine, Toast, TOAST_MS};
 use crate::state::{
     menu_bot, palette_armed, palette_keys, palette_listed, AnswerError, AnswerOk, Command, Effect,
-    Health, Help, Palette, Payload, Read, ReadError, RunRead, State,
+    Health, Help, MenuEntry, Palette, Payload, Read, ReadError, RunRead, State,
 };
 
 // ───────────────────────────────────────────────────────────────────
@@ -376,7 +376,24 @@ pub fn on_grants_listed(state: &mut State, generation: u64, outcome: Result<Read
             payload: Payload::Grants(rows),
             ..
         }) => {
+            // The menu lists the grants between other commands, so a read that adds or drops one
+            // moves the rows under the cursor; the selection follows the entry it was on.
+            let held = state
+                .palette
+                .as_ref()
+                .and_then(|palette| palette_listed(state).get(palette.selected).cloned());
             state.grants.rows = rows;
+            if let Some(held) = held {
+                let same = |entry: &MenuEntry| match (&entry.command, &held.command) {
+                    (Command::Revoke(now), Command::Revoke(was)) => now.grant_id == was.grant_id,
+                    (now, was) => now == was,
+                };
+                if let Some(at) = palette_listed(state).iter().position(same) {
+                    if let Some(palette) = state.palette.as_mut() {
+                        palette.selected = at;
+                    }
+                }
+            }
             state.grants.last_ok_at = Some(state.now);
             state.grants.error = None;
         }

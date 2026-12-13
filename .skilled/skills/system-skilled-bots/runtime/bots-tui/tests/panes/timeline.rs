@@ -193,6 +193,41 @@ fn run_detail_opens_from_the_menu_and_draws_reason_times_and_steps() {
     }
 }
 
+/// A run's menu entry leads with the run id's short form and fits the panel: whole where it fits,
+/// and else cut at a character with the ellipsis, never run into the panel's edge.
+#[test]
+fn run_detail_entry_names_its_run_and_fits_the_menu() {
+    let long_reason = TimelineEntry::Run(RunEntry {
+        reason: Some("git push rejected by the remote".to_string()),
+        ..match failed_run() {
+            TimelineEntry::Run(run) => run,
+            _ => unreachable!(),
+        }
+    });
+    let whole = "e7d1c0a5 failed (git push rejected by the remote) 10m ago";
+    for cols in [80, 70, 60] {
+        let rows = 24;
+        let mut state = page_with(cols, rows, vec![long_reason.clone()]);
+        type_in_menu(&mut state, "detail");
+        let frame = draw_frame(&state, cols, rows, Options::default());
+        let row = frame
+            .iter()
+            .find(|row| row.contains("run detail"))
+            .unwrap_or_else(|| {
+                panic!("{cols} columns: no run detail entry:\n{}", frame.join("\n"))
+            });
+        let drawn = row.trim_end();
+        assert!(
+            drawn.contains("e7d1c0a5"),
+            "{cols} columns: the entry does not name its run: {row:?}"
+        );
+        assert!(
+            drawn.ends_with(whole) || drawn.ends_with('…'),
+            "{cols} columns: the entry is cut with no ellipsis: {row:?}"
+        );
+    }
+}
+
 /// A run read that fails says so on the sheet rather than drawing an empty run, and a reply for
 /// a run the sheet no longer shows is dropped.
 #[test]
@@ -272,6 +307,30 @@ fn expired_questions_fold_into_one_group_with_a_count() {
         press(&mut state, Key::Enter);
         assert!(state.timelines.expired_open.is_empty());
     }
+}
+
+/// An open question whose time runs out while the page is shown joins the group on the next draw:
+/// the count rises by one and its card leaves the page, with no new read.
+#[test]
+fn an_open_question_joins_the_group_when_the_clock_passes_its_expiry() {
+    let mut entries = expired_items(2);
+    entries.push(TimelineEntry::Item(ItemEntry {
+        id: ItemId("soon".to_string()),
+        at: "2026-11-25T21:10:00.000Z".to_string(),
+        question: "Ship the release?".to_string(),
+        state: ItemState::Open,
+        expires_at: "2026-11-25T21:20:00.000Z".to_string(),
+        ..ItemEntry::default()
+    }));
+    let mut state = page_with(140, 40, entries);
+    let before = draw_frame(&state, 140, 40, Options::default()).join("\n");
+    assert!(before.contains("2 expired questions"), "{before}");
+    assert!(before.contains("Ship the release?"), "{before}");
+
+    state.now += 10 * 60 * 1000;
+    let after = draw_frame(&state, 140, 40, Options::default()).join("\n");
+    assert!(after.contains("3 expired questions"), "{after}");
+    assert!(!after.contains("Ship the release?"), "{after}");
 }
 
 /// A question still open folds into no group, and the parked-question turn of an expired one

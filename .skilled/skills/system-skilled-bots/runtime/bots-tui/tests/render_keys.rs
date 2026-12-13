@@ -4407,6 +4407,49 @@ fn revoke_a_grant_waits_on_its_confirm_line_then_reads_again() {
     assert!(!menu_names(&state).contains(&"revoke".to_string()));
 }
 
+/// A live grant with a real `<bot>.<kind>` id.
+fn grant_of(bot: &str, kind: &str) -> bots_tui::model::StandingGrant {
+    bots_tui::model::StandingGrant {
+        grant_id: format!("{bot}.{kind}"),
+        bot_id: bot.to_string(),
+        kind: kind.to_string(),
+        ..standing_grant()
+    }
+}
+
+/// A grants read that lands while the menu is open and adds a grant above the highlighted one
+/// keeps the highlight on the grant the operator chose, so Enter confirms that grant and not the
+/// one that slid under the cursor.
+#[test]
+fn a_grants_read_landing_before_enter_keeps_the_highlighted_grant() {
+    let mut state = routines_state();
+    open_menu_with_grants(
+        &mut state,
+        vec![grant_of("digest", "send"), grant_of("hello", "send")],
+    );
+    type_filter(&mut state, "revoke");
+    press(&mut state, Key::Down);
+    let generation = state.grants.generation;
+    update(
+        &mut state,
+        Msg::GrantsListed {
+            generation,
+            outcome: Ok(Read {
+                payload: Payload::Grants(vec![
+                    grant_of("digest", "post"),
+                    grant_of("digest", "send"),
+                    grant_of("hello", "send"),
+                ]),
+                warning: None,
+            }),
+        },
+    );
+    let effects = press(&mut state, Key::Enter);
+    assert!(effects.is_empty(), "one Enter sent {effects:?}");
+    let palette = state.palette.as_ref().expect("the menu stays open");
+    assert_eq!(palette.revoke, Some(grant_of("hello", "send")));
+}
+
 /// Esc on the revoke confirm line steps back to the list and revokes nothing, and a revoke the
 /// CLI refuses takes the status row and keeps the grant listed.
 #[test]

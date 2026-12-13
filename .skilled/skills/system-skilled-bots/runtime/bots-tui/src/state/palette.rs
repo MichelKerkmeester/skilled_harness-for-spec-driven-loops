@@ -302,10 +302,13 @@ fn page_runs(state: &State) -> Vec<MenuEntry> {
                 .reason
                 .as_deref()
                 .map_or_else(String::new, |reason| format!(" ({reason})"));
+            // The id leads in its short form, so the part that tells two runs apart is never the
+            // part a narrow menu cuts; the sheet the entry opens names the whole id.
             MenuEntry {
                 command: Command::RunDetail(id.clone()),
                 detail: printable(&format!(
-                    "{}{reason} {}: {id}",
+                    "{} {}{reason} {}",
+                    short_run_id(id),
                     run.state,
                     crate::text::age::age(state.now, &run.at)
                 )),
@@ -314,6 +317,15 @@ fn page_runs(state: &State) -> Vec<MenuEntry> {
         .collect();
     runs.reverse();
     runs
+}
+
+/// A run id's short form: the tail after its time stamp, which tells a bot's runs apart while the
+/// entry's age already says when the run started. An id with no such tail stays whole.
+fn short_run_id(id: &str) -> &str {
+    match id.rsplit_once('-') {
+        Some((stamp, tail)) if !stamp.is_empty() && !tail.is_empty() => tail,
+        _ => id,
+    }
 }
 
 /// How many expired questions the shown page folds into its one group.

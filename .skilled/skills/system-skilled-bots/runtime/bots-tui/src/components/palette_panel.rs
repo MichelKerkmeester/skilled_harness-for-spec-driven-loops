@@ -102,7 +102,14 @@ pub fn draw_palette(frame: &mut Frame, body: Rect, state: &State, look: &Look) {
             true => raised.on(Surface::Selection),
             false => raised,
         };
-        lines.push(entry_line(&entry_look, entry, marked, columns, needle));
+        lines.push(entry_line(
+            &entry_look,
+            entry,
+            marked,
+            columns,
+            needle,
+            usize::from(rows.width),
+        ));
     }
     if placed.confirm {
         if let Some(confirm) = crate::layout::palette::confirm_line(state, true) {
@@ -146,6 +153,7 @@ fn entry_line(
     marked: bool,
     columns: usize,
     needle: &str,
+    width: usize,
 ) -> Line<'static> {
     let name = entry.command.name();
     // Where no band marks the armed entry, its mark and its verb take the picked ink.
@@ -182,10 +190,19 @@ fn entry_line(
     }
     let pad = columns.saturating_sub(UnicodeWidthStr::width(name));
     spans.push(Span::styled(" ".repeat(pad), row));
-    spans.push(Span::styled(
-        crate::text::printable(&entry.detail),
-        look.role(|roles| roles.row_meta),
-    ));
+    // A detail wider than the room left ends on the ellipsis, so a cut entry reads as cut rather
+    // than running into the panel's edge.
+    // The ellipsis follows the last letter kept, not a blank the cut left before it.
+    let room = width.saturating_sub(2 + UnicodeWidthStr::width(name).max(columns));
+    let detail = crate::text::printable(&entry.detail);
+    let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
+    let mut fitted = crate::text::clip(&detail, room, ellipsis);
+    if fitted != detail {
+        if let Some(kept) = fitted.strip_suffix(ellipsis) {
+            fitted = format!("{}{ellipsis}", kept.trim_end());
+        }
+    }
+    spans.push(Span::styled(fitted, look.role(|roles| roles.row_meta)));
     Line::from(spans)
 }
 
