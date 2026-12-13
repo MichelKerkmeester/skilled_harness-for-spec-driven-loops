@@ -8,7 +8,7 @@ trigger_phrases:
   - "loop state JSONL"
 importance_tier: important
 contextType: reference
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # Loop Contract
@@ -123,17 +123,17 @@ The `isolate:` line copies tracked and untracked files only, never an ignored de
 | A trials line names an item twice | `loop.md trials line names item id "<id>" more than once` |
 | A trials line has no run count | `loop.md trials line for "<id>" must include a run count` |
 | The trials run count is outside 4 to 20 | `loop.md trials line for "<id>" must use a run count from 4 to 20` |
-| A trials line names a read-only item | `loop.md trials line names a read-only item "<id>"` |
+| A trials line names a read-only item | `loop.md trials line names read-only item "<id>"` |
 | A trials item is also baseline-skipped | `loop.md trials line names item "<id>" that its baseline skip excludes` |
 | More than one verify from line is present | `loop.md may contain only one verify from line` |
 | The verify from value is not pinned | `loop.md verify from must be "verify from: pinned"` |
 | Pinned mode has no protected line | `loop.md verify from: pinned requires a protected line` |
 | A mutating verify does not name the pinned store | `loop.md item "<id>" verify must reference $LOOP_PINNED_DIR in pinned mode` |
 | More than one isolate line is present | `loop.md may contain only one isolate line` |
-| An isolate line has no item ids | `loop.md isolate line must use "isolate: <id>, <id>"` |
+| An isolate line has no item ids | `loop.md isolate line must use "isolate: <id>, <id>" with at least one item id` |
 | An isolate line names an unknown item | `loop.md isolate line names unknown item id "<id>"` |
 | An isolate line names an item twice | `loop.md isolate line names item id "<id>" more than once` |
-| An isolate line names a read-only item | `loop.md isolate line names a read-only item "<id>"` |
+| An isolate line names a read-only item | `loop.md isolate line names read-only item "<id>"` |
 | A successful verify already passed at baseline | `verified is refused because the baseline already passed for <unit>` |
 | A record is attempted after a unit reaches its failure cap | `record is refused while the loop stop is no_progress (<unit> failed <count> times, reaching the failure cap of <cap>)` |
 | An isolated record has no open workspace | `isolated item <id> has no open workspace; run start first` |
@@ -298,6 +298,8 @@ The runner refuses a line past the end of the log with `rollback refuses line <n
 
 Run `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs status --packet <dir>`. It prints `shape`, `cap`, `round`, `items_done`, `items_total`, `open_items`, `findings`, `stop`, `reason`, `stalls`, `in_flight` and `stale`. `open_items` lists each unfinished unit as `id` and `area`. `findings` holds the last completed round's counts for a rotation. For a list or graph it sums the counts on the latest row of every item, so the latest record for each item shows up in status. Only the latest row of an item counts, so a correcting record replaces the counts an earlier row carried. A `verify_review`, `baseline`, `started`, `final` or `rebind` row never counts, so it changes no finding, progress, readiness or failure count. `stalls` lists each unit whose last two failed rows share a `verify.failure_signature`, as `item`, `area` and `failure_signature`. The stall list is advisory: it changes no stop and refuses no record, because only the failure cap may end a loop. `in_flight` lists each unit whose latest started row has no later work row, as `item`, `area`, `owner`, `started_at`, `lease_ms` and `lease_expired`. `stale` lists each verified item whose scoped content changed since its row, as `item` and `line`, and is empty when no item has a `scope:` line. For a rotation, `round` is completed rounds plus one. Progress counts each non-repeat item once and each repeated item once per area.
 
+`writes` is printed only when `stop` is not `continue`, because a running loop still has writes ahead of it and nothing to recover yet. It holds `completed` and `uncertain`, and every entry names `item` and `area`, with `area` `null` for a non-repeat item. A read-only item never appears in either list. `completed` lists a mutating unit whose latest row is `verified` or `failed`, and one whose latest row is a `rollback` row, because a rollback withdraws a verdict and leaves the files where they are. `uncertain` lists a mutating unit the stop may have left half done: one under `in_flight`, whose latest started row has no later work row, and one with a `baseline` row and no work row of its own, which keeps a log written before started rows conservative. An uncertain entry whose open started row carries `workspace.path` also carries `workspace_path`, that throwaway copy, because an isolated unit's writes sit there rather than in the live tree.
+
 `stop` is chosen in this order:
 
 1. `no_progress` when one item, or one repeated item and area, has reached its `failure cap` in `failed` rows. The reason names the unit and count, such as `inspect failed 3 times, reaching the failure cap of 3`.
@@ -360,6 +362,6 @@ Run `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs check --pa
 {"ok":true,"shape":"graph","cap":3,"items":[{"id":"define-contract","after":[],"executor":"local agent","mutates":false,"evidenceBar":"contract fields are listed","verify":"node check-contract.cjs"}],"repeat":null}
 ```
 
-The `mutates` value is a boolean in the output. A valid repeat line appears as `{"items":["inspect","repair"],"areas":["source files","test files"]}`. A declared `final verify:` line appears as `"finalVerify":"<command>"`, and `scope:` lines appear as a `scopes` object keyed by item id, such as `{"inspect":["src/a.cjs","docs"]}`. A `trials:` line appears as a `trials` object keyed by item id, such as `{"inspect":8}`, and `verify from: pinned` appears as `"verifyFrom":"pinned"`. No key is printed when its line is absent. An invalid contract prints one JSON line with `ok` set to `false` and an `errors` array.
+The `mutates` value is a boolean in the output. A valid repeat line appears as `{"items":["inspect","repair"],"areas":["source files","test files"]}`. A declared `final verify:` line appears as `"finalVerify":"<command>"`, and `scope:` lines appear as a `scopes` object keyed by item id, such as `{"inspect":["src/a.cjs","docs"]}`. A `trials:` line appears as a `trials` object keyed by item id, such as `{"inspect":8}`, an `isolate:` line appears as an `isolate` array of item ids, such as `["inspect","repair"]`, and `verify from: pinned` appears as `"verifyFrom":"pinned"`. No key is printed when its line is absent. An invalid contract prints one JSON line with `ok` set to `false` and an `errors` array.
 
 The command exits with code `0` for a valid contract, `1` when a contract rule fails and `2` for a usage error such as an unknown subcommand, a missing `--packet` argument or a packet without `goal.md` or `loop.md`.

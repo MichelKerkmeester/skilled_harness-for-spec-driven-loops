@@ -1651,7 +1651,7 @@ workflow:
           log: "Iteration {current_iteration}: Continuing. Dimension: {next_dimension}"
 
       step_normalize_pause_events:
-        action: "Rewrite raw pause and recovery events to the frozen STOP_REASONS enum at emission time: converged, maxIterationsReached, blockedStop, stuckRecovery, error, manualStop, userPaused, maxDurationReached"
+        action: "Rewrite raw pause and recovery events to the frozen STOP_REASONS enum at emission time: converged, maxIterationsReached, blockedStop, stuckRecovery, error, manualStop, userPaused, maxDurationReached, maxCostReached"
         if_pending_pause_event:
           append_jsonl: '{"stem":"deep_review.pause_recorded","scope":{"runId":"{session_id}","sessionId":"{session_id}","generation":{generation},"iterationId":"iteration-{current_iteration}"},"data":{"normalizedStopReason":"userPaused","sentinelCause":"sentinel-file-detected","fromIterationId":"iteration-{current_iteration}","strategy":"await-operator-resume","targetDimensionId":"{next_dimension}","outcome":"paused","lineageRef":"{session_id}","priorTailDigest":"{prior_tail_digest}"}}'
           dry_run_event_policy: preview-only
@@ -2247,7 +2247,7 @@ workflow:
           - dimension_coverage: "covered / total"
           - ac_coverage_signal: "For spec-folder targets only: if level is 2+ and acceptance-criteria.md exists and implementation-summary.md is in-progress or later, surface the AC_COVERAGE advisory status; otherwise mark exempt."
           - last_3_summaries: "Summarize the latest 3 iteration records"
-          - reason: "Use the latest stop reason if present: read stopReason from the last line of {state_paths.state_log} with type === 'event' and event === 'terminal_gates' when it is newer than the latest stop event, since a manual stop is stored only there. On a fan-out root (direct lineage state logs exist and the root state log holds no such stop row): take each lineage that {state_paths.packet_dir}/orchestration-summary.json lists with status succeeded, and read the stopReason of the last row carrying a stopReason in {state_paths.packet_dir}/lineages/<label>/deep-review-state.jsonl; when they agree use it, when they differ use the one whose row has the latest timestamp, since the run ended when that lineage stopped. Only when neither yields a reason, the frozen default 'converged'. (Must be a member of the STOP_REASONS enum: converged, maxIterationsReached, blockedStop, stuckRecovery, error, manualStop, userPaused, maxDurationReached.)"
+          - reason: "Use the latest stop reason if present: read stopReason from the last line of {state_paths.state_log} with type === 'event' and event === 'terminal_gates' when it is newer than the latest stop event, since a manual stop is stored only there. On a fan-out root (direct lineage state logs exist and the root state log holds no such stop row): take each lineage that {state_paths.packet_dir}/orchestration-summary.json lists with status succeeded, and read the stopReason of the last row carrying a stopReason in {state_paths.packet_dir}/lineages/<label>/deep-review-state.jsonl; when they agree use it, when they differ use the one whose row has the latest timestamp, since the run ended when that lineage stopped. Only when neither yields a reason, the frozen default 'converged'. (Must be a member of the STOP_REASONS enum: converged, maxIterationsReached, blockedStop, stuckRecovery, error, manualStop, userPaused, maxDurationReached, maxCostReached.)"
 
       # ─── APPROVAL GATE: Pre-Synthesis ───
       gate_pre_synthesis:

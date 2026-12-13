@@ -27,6 +27,7 @@ describe('lifecycle taxonomy (promoted contract)', () => {
       'stuckRecovery',
       'userPaused',
       'maxDurationReached',
+      'maxCostReached',
     ]);
   });
 

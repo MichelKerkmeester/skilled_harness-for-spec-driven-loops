@@ -6,7 +6,7 @@ trigger_phrases:
   - "loop stop condition"
   - "no_progress stop"
   - "capped loop"
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # Stop values
@@ -52,6 +52,20 @@ When the stop is not `continue`, `next` returns an empty ready array. The orches
 The stop also decides whether a write lands. Every record is refused while the stop is `done`, `capped` or `no_progress`, including a `failed` or `repaired` row. A failure-cap refusal reads `record is refused while the loop stop is no_progress (<item> failed <count> times, reaching the failure cap of <cap>)`. A `blocked` stop still accepts records below the failure cap, because the unit whose latest row is `failed` or `repaired` has to stay recordable for the loop to recover. The cap and rotation no-progress exit therefore hold at the write, not only at dispatch.
 
 A final row is written by `next`, not by `record`, and a failed final row is not a unit failure. A `blocked` stop whose reason is `final verify failed` is not a stop-based record refusal; a unit record still answers to the readiness and cap checks. A `rollback` is accepted at every stop, including `done`, because it changes how the log reads and never the worktree.
+
+### Writes At A Stop
+
+`status` prints a `writes` object only when the stop is not `continue`. It holds `completed` and `uncertain`, and every entry names `item` and `area`, with `area` `null` for a non-repeat item. A read-only item never appears in either list.
+
+`completed` lists a mutating unit whose latest row is `verified` or `failed`, and one whose latest row is a `rollback` row, because a rollback withdraws a verdict and leaves the files where they are. `uncertain` lists a mutating unit the stop may have left half done: one under `in_flight`, whose latest started row has no later work row, and one with a `baseline` row and no work row of its own, which keeps a log written before started rows conservative. An uncertain entry whose open started row carries `workspace.path` also carries `workspace_path`, that throwaway copy, because an isolated unit's writes sit there rather than in the live tree. A unit whose latest row is `repaired` names neither list, because that row records a fixed command rather than a write.
+
+Each stop reports as follows.
+
+- `continue`: no `writes` key at all, because the loop is still running.
+- `done`: every unit a verified row closed is `completed`, and a rotation leaves a unit with an open started row under `uncertain` until a work row closes it.
+- `blocked`: the unit whose `failed` row caused the block is `completed`, since its writes stay in the tree, and a unit still open is `uncertain`. That pair is what a resume reads to decide what to inspect.
+- `no_progress`: a unit at the failure cap is `completed` through its latest `failed` row, and any unit still open is `uncertain`.
+- `capped`: every unit a row closed is `completed`, and any unit still open is `uncertain`.
 
 ### Close Reporting
 

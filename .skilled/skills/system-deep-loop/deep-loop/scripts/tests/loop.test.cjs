@@ -2812,6 +2812,7 @@ test('a log without rollback rows keeps its status', (t) => {
     stalls: [],
     in_flight: [],
     stale: [],
+    writes: { completed: [{ item: 'repair', area: null }], uncertain: [] },
   });
 });
 
@@ -3765,6 +3766,94 @@ test('a started unit past a tiny lease reports an expired lease', (t) => {
   // An expired lease is advisory, so the unit stays pending and the stop holds.
   assert.equal(status.items_done, 0);
   assert.equal(status.stop, 'continue');
+});
+
+test('status lists a started unrecorded writer under writes.uncertain when the loop is blocked', (t) => {
+  const packetDir = listPacket(t, [
+    ['write-first', '', 'local agent', 'yes', 'the change passes its verify', 'test -e .git'],
+    ['write-second', '', 'local agent', 'yes', 'the change passes its verify', 'test -e .git'],
+  ]);
+  const started = runCli(['start', '--packet', packetDir, '--item', 'write-first', '--owner', 'cli-codex']);
+  assert.equal(started.status, 0, started.stderr);
+  appendState(packetDir, runnerRow(packetDir, { item: 'write-second', status: 'failed' }));
+
+  const status = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.equal(status.stop, 'blocked');
+  assert.deepEqual(status.writes.uncertain, [{ item: 'write-first', area: null }]);
+  assert.deepEqual(status.writes.completed, [{ item: 'write-second', area: null }]);
+});
+
+test('a done loop lists every mutating unit under writes.completed', (t) => {
+  const packetDir = listPacket(t, [
+    ['write-first', '', 'local agent', 'yes', 'the change passes its verify', 'test -e .git'],
+    ['write-second', '', 'local agent', 'yes', 'the change passes its verify', 'test -e .git'],
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'test -e .git'],
+  ]);
+  writeState(packetDir, [
+    runnerRow(packetDir, { item: 'write-first', status: 'verified' }),
+    runnerRow(packetDir, { item: 'write-second', status: 'verified' }),
+    runnerRow(packetDir, { item: 'inspect', status: 'verified' }),
+  ]);
+
+  const status = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.equal(status.stop, 'done');
+  assert.deepEqual(status.writes.completed, [
+    { item: 'write-first', area: null },
+    { item: 'write-second', area: null },
+  ]);
+  assert.deepEqual(status.writes.uncertain, []);
+});
+
+test('a continue loop carries no writes field', (t) => {
+  const packetDir = listPacket(t, [
+    ['write-first', '', 'local agent', 'yes', 'the change passes its verify', 'test -e .git'],
+  ]);
+
+  const status = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.equal(status.stop, 'continue');
+  assert.equal(Object.prototype.hasOwnProperty.call(status, 'writes'), false);
+});
+
+test('a rolled back verified row counts as completed, not uncertain', (t) => {
+  const packetDir = listPacket(t, [
+    ['write-first', '', 'local agent', 'yes', 'the change passes its verify', 'test -e .git'],
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'test -e .git'],
+    ['audit', '', 'local agent', 'no', 'finding is listed', 'test -e .git'],
+  ]);
+  writeState(packetDir, [
+    runnerRow(packetDir, { item: 'write-first', status: 'verified' }),
+    runnerRow(packetDir, { item: 'inspect', status: 'verified' }),
+    runnerRow(packetDir, { item: 'audit', status: 'failed' }),
+  ]);
+  const rolledBack = runCli(['rollback', '--packet', packetDir, '--line', '1', '--reason', 'the verify no longer holds']);
+  assert.equal(rolledBack.status, 0, rolledBack.stderr);
+
+  const status = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.equal(status.stop, 'blocked');
+  assert.deepEqual(status.writes.completed, [{ item: 'write-first', area: null }]);
+  assert.deepEqual(status.writes.uncertain, []);
+});
+
+test('a started isolated unit is uncertain and names its workspace path', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'yes', 'the change passes its verify', 'test -f made.txt'],
+    ['audit', '', 'local agent', 'no', 'finding is listed', 'test -e .git'],
+  ], { extraLines: ['isolate: inspect'] });
+  const started = runCli(['start', '--packet', packetDir, '--item', 'inspect']);
+  assert.equal(started.status, 0, started.stderr);
+  const startRow = readJsonResult(started);
+  assert.equal(typeof startRow.workspace.path, 'string');
+  t.after(() => fs.rmSync(startRow.workspace.path, { recursive: true, force: true }));
+  appendState(packetDir, runnerRow(packetDir, { item: 'audit', status: 'failed' }));
+
+  const status = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.equal(status.stop, 'blocked');
+  assert.deepEqual(status.writes.uncertain, [{
+    item: 'inspect',
+    area: null,
+    workspace_path: startRow.workspace.path,
+  }]);
+  assert.deepEqual(status.writes.completed, []);
 });
 
 // The packet log grows on every row, so a byte-identical comparison covers the

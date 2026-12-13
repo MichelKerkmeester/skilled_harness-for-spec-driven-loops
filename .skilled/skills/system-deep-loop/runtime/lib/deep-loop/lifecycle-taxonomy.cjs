@@ -11,7 +11,7 @@
 
 /**
  * @typedef {'running' | 'waiting' | 'paused' | 'idle' | 'stopped'} LoopActiveStatusValue
- * @typedef {'converged' | 'maxIterationsReached' | 'blockedStop' | 'manualStop' | 'error' | 'stuckRecovery' | 'userPaused' | 'maxDurationReached'} LoopStopReasonValue
+ * @typedef {'converged' | 'maxIterationsReached' | 'blockedStop' | 'manualStop' | 'error' | 'stuckRecovery' | 'userPaused' | 'maxDurationReached' | 'maxCostReached'} LoopStopReasonValue
  * @typedef {{
  *   waitForResume: () => Promise<void>,
  *   resolveResume: () => boolean,
@@ -54,6 +54,9 @@ const STOP_REASONS = Object.freeze({
   // values append to preserve the contractual error-string order above.
   userPaused: 'userPaused',
   maxDurationReached: 'maxDurationReached',
+  // Money cap reached: the run still synthesizes what it gathered, so the
+  // reason names the spend bound rather than an iteration or wall-time bound.
+  maxCostReached: 'maxCostReached',
 });
 
 /**

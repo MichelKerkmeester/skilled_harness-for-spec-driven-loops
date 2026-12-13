@@ -128,6 +128,55 @@ describe('executor-audit dispatch receipts', () => {
     expect(read(`dispatch-${dispatchId}.completion.json`).facts.exitStatus).toBe(0);
   });
 
+  it('stamps attempt and retryOf on both halves and keeps the focus digest on the INTENT only', () => {
+    const dispatchId = 'research-i2-feedface';
+    const focusDigest = 'ab'.repeat(32);
+    const secret = 'attempt-lineage-test-secret';
+    __setRunMasterSecretForTesting(secret);
+
+    const dispatch = (exitCode: number, digest?: string) => runAuditedExecutorCommand({
+      command: NODE,
+      args: ['-e', `process.exit(${exitCode})`],
+      cwd: dir,
+      timeoutSeconds: 10,
+      stateLogPath,
+      executor: makeExecutor(),
+      iteration: 2,
+      guardContext: { env: cleanGuardEnv(), ancestryCmdlines: [], statePaths: [] },
+      receiptDir,
+      dispatchId,
+      ...(digest === undefined ? {} : { focusDigest: digest }),
+    });
+
+    try {
+      dispatch(7);
+      dispatch(0, focusDigest);
+
+      const read = (name: string) => JSON.parse(readFileSync(join(receiptDir, name), 'utf8'));
+      const retryOf = `dispatch-${dispatchId}.attempt-1.intent.json`;
+      const archivedIntent = read(`dispatch-${dispatchId}.attempt-1.intent.json`);
+      const intent = read(`dispatch-${dispatchId}.intent.json`);
+      const completion = read(`dispatch-${dispatchId}.completion.json`);
+
+      expect(archivedIntent.facts.attempt).toBe(1);
+      expect(archivedIntent.facts.retryOf).toBeNull();
+
+      expect(intent.facts.attempt).toBe(2);
+      expect(completion.facts.attempt).toBe(2);
+      expect(intent.facts.retryOf).toBe(retryOf);
+      expect(completion.facts.retryOf).toBe(retryOf);
+
+      expect(intent.facts.focusDigest).toBe(focusDigest);
+      expect(completion.facts.focusDigest).toBeUndefined();
+
+      const key = deriveReceiptKey(secret, dispatchId);
+      expect(verifyReceipt(intent, intent.mac, key)).toBe(true);
+      expect(verifyReceipt(completion, completion.mac, key)).toBe(true);
+    } finally {
+      __setRunMasterSecretForTesting(undefined);
+    }
+  });
+
   it('does not write receipts when receiptDir is omitted (opt-in, backward compatible)', () => {
     runAuditedExecutorCommand({
       command: NODE,

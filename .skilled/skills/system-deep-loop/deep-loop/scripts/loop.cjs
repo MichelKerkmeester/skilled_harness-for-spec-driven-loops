@@ -2069,6 +2069,41 @@ function inFlightUnits(contract, rows, now = Date.now()) {
   return inFlight;
 }
 
+// A stopped loop must name the writes it finished and the ones it may have left
+// half done. The inventory comes from rows the log already holds, so it never
+// becomes a second truth, and a unit still working in an isolated copy reports
+// that copy because the live tree never saw its writes.
+function writeInventory(contract, rows, inFlight) {
+  const repeatSet = repeatItemSet(contract);
+  const completed = [];
+  const uncertain = [];
+  for (const item of contract.items) {
+    if (!item.mutates) continue;
+    const areas = repeatSet.has(item.id) ? contract.repeat.areas : [null];
+    for (const area of areas) {
+      const latest = latestUnitRowFor(rows, item.id, area);
+      const settled = latest !== null
+        && (latest.status === 'verified' || latest.status === 'failed' || latest.kind === 'rollback');
+      if (settled) {
+        completed.push({ item: item.id, area });
+        continue;
+      }
+      // A start with no later work row is the precise signal; a baseline with no
+      // work row after it keeps a log written before started rows conservative.
+      const open = inFlight.some((unit) => unit.item === item.id && unit.area === area);
+      const baselineOnly = latest === null && baselineFor(rows, item.id, area) !== null;
+      if (!open && !baselineOnly) continue;
+      const entry = { item: item.id, area };
+      const start = latestOpenStart(rows, item.id, area);
+      if (start !== null && start.row.workspace && typeof start.row.workspace.path === 'string') {
+        entry.workspace_path = start.row.workspace.path;
+      }
+      uncertain.push(entry);
+    }
+  }
+  return { completed, uncertain };
+}
+
 // The final verify covers the whole loop, so it decides `done` only once every
 // unit is finished. A final row written before the latest work row describes a
 // tree that has changed since, and a rollback takes a final row back with the
@@ -2213,7 +2248,8 @@ function getStatus(contract, rows, projectRoot, statePath) {
     }
   }
 
-  return {
+  const inFlight = inFlightUnits(contract, rows);
+  const status = {
     shape: contract.shape,
     cap: contract.cap,
     round,
@@ -2226,9 +2262,15 @@ function getStatus(contract, rows, projectRoot, statePath) {
     final_gate: finalGate,
     completedRounds: completed,
     stalls: stalledUnits(contract, rows),
-    in_flight: inFlightUnits(contract, rows),
+    in_flight: inFlight,
     stale: staleItems(contract, latestByItem, projectRoot, statePath),
   };
+  // A continue loop is still running, so its writes are not a recovery question
+  // yet; only a stop is worth the completed and uncertain split.
+  if (stop !== 'continue') {
+    status.writes = writeInventory(contract, rows, inFlight);
+  }
+  return status;
 }
 
 function dependencyIsDone(contract, rows, dependencyId, round, area) {

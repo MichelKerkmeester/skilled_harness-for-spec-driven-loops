@@ -185,13 +185,13 @@
         "source": "derived"
       },
       {
-        "name": "Supported Claims",
+        "name": "Test Files",
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
       },
       {
-        "name": "Completion Criteria",
+        "name": "Supported Claims",
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
@@ -199,7 +199,7 @@
     ],
     "causal_summary": "A single-executor research run is bounded only by `maxIterations` and `maxDurationMinutes` [SOURCE: .skilled/skills/system-deep-loop/deep-research/assets/deep-research-config.json:3] [SOURCE: .skilled/skills/system-deep-loop/deep-research/assets/deep-research-config.json:18], and only the Claude branch writes a per-iteration cost file, which a redispatch overwrites [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs:469] [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs:485-492]",
     "created_at": "2026-12-13T06:28:23Z",
-    "last_save_at": "2026-12-13T07:32:57.834Z",
+    "last_save_at": "2026-12-13T18:54:38.046Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -210,12 +210,12 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:7563695b03323a7a57e594881aede2298e26244802bd9252869124412d8b06eb",
+    "source_fingerprint": "sha256:9d37bee9fcd9f4b1d8a579378c1e5b47c7d0bf5b4366a6435a75297bdf9b05dc",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "c6781804488a805e3aff7a7a77b4602d771f0c0dd25b0957fc594632e7bcedbf",
       "plan.md": "c10876bafe20e25cb6fcabd1da392d4f568c23d8d4f3c0f2c478ef5738c2e157",
-      "tasks.md": "3b8f2bf9fa928d86dfed60b2c6cf1f326cc372f976adf8dd18b5bb2184609654",
+      "tasks.md": "e754b2213d17dadc3ac09fd25bf14f3ac3ef9f987d2a1dc490d0f794fd39d57a",
       "decision-record.md": "92a6b4c358666f4d6a20216f8c3d750c87ad0ae3d3b8d20eba1b92f459f499e5",
       "implementation-summary.md": "703716dfe56d34d1f825c7cfb61565635822113da8b7bfdf2d9132416c9e86a5"
     },

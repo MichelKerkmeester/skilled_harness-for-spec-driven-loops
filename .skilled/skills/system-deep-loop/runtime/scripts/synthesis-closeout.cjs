@@ -46,6 +46,12 @@ const FINDING_FIELDS = Object.freeze({
 });
 const REPOSITORY_ROOT = resolve(__dirname, '../../../../..');
 
+const DISPATCH_RECEIPTS_DIRNAME = 'dispatch-receipts';
+// One receipt file, with the archive slot a retried dispatch moved an earlier
+// pair into.
+const DISPATCH_RECEIPT_FILE = /^dispatch-(.+?)\.(?:attempt-(\d+)\.)?(intent|completion)\.json$/;
+const READ_ONLY_SANDBOX_MODE = 'read-only';
+
 const FLAG_KEYS = Object.freeze({
   '--mode': 'mode',
   '--event-dir': 'eventDir',
@@ -192,6 +198,73 @@ function lineageStateLogs(artifactDir, mode) {
       }
       return [candidatePath];
     });
+}
+
+function factsSandboxMode(facts) {
+  const mode = facts?.executor?.sandboxMode;
+  return typeof mode === 'string' ? mode.trim().toLowerCase() : '';
+}
+
+function receiptAttempt(facts, archiveSlot) {
+  const recorded = Number(facts?.attempt);
+  if (Number.isInteger(recorded) && recorded > 0) return recorded;
+  return archiveSlot === undefined ? 1 : Number(archiveSlot);
+}
+
+// One entry per dispatch attempt: the base receipt names the latest attempt and
+// the archived names hold the ones a retry replaced.
+function receiptSlots(receiptsDir) {
+  let entries;
+  try {
+    entries = readdirSync(receiptsDir, { withFileTypes: true });
+  } catch {
+    // A folder the close cannot list holds nothing the inventory could claim, so
+    // the stop reports no writes instead of failing the synthesis it stages.
+    return [];
+  }
+  const slots = new Map();
+  for (const entry of entries) {
+    if (!entry.isFile()) continue;
+    const match = DISPATCH_RECEIPT_FILE.exec(entry.name);
+    if (match === null) continue;
+    const [, dispatchId, archiveSlot, phase] = match;
+    const key = `${dispatchId}\u0000${archiveSlot ?? ''}`;
+    const slot = slots.get(key) ?? { dispatchId, archiveSlot };
+    slot[phase] = join(receiptsDir, entry.name);
+    slots.set(key, slot);
+  }
+  return [...slots.values()];
+}
+
+// A dispatch's writes are recorded in its receipts and nowhere else, so an intent
+// with no completion, or one whose completion recorded a kill or a failure,
+// leaves writes behind that the stop has to name. A dispatch that ran read-only
+// could not write, so it belongs to neither list, and a receipt naming no sandbox
+// is read as write-capable because it cannot prove otherwise.
+function dispatchWriteInventory(artifactDir) {
+  const completed = [];
+  const uncertain = [];
+  const receiptsDir = join(artifactDir, DISPATCH_RECEIPTS_DIRNAME);
+  if (!existsSync(receiptsDir)) return { completed, uncertain };
+  for (const slot of receiptSlots(receiptsDir)) {
+    const intent = slot.intent === undefined ? null : readJson(slot.intent);
+    const completion = slot.completion === undefined ? null : readJson(slot.completion);
+    const completionFacts = completion?.facts;
+    const mode = factsSandboxMode(intent?.facts) || factsSandboxMode(completionFacts);
+    if (mode === READ_ONLY_SANDBOX_MODE) continue;
+    const entry = {
+      dispatchId: slot.dispatchId,
+      attempt: receiptAttempt(intent?.facts, slot.archiveSlot),
+    };
+    const exitedCleanly = completionFacts !== undefined
+      && completionFacts !== null
+      && completionFacts.exitStatus === 0
+      && (completionFacts.signal === null || completionFacts.signal === undefined);
+    (exitedCleanly ? completed : uncertain).push(entry);
+  }
+  const byDispatch = (left, right) => left.dispatchId.localeCompare(right.dispatchId)
+    || left.attempt - right.attempt;
+  return { completed: completed.sort(byDispatch), uncertain: uncertain.sort(byDispatch) };
 }
 
 function countIterationFindings(record, fields) {
@@ -543,6 +616,10 @@ function closeOut(args) {
         invariantFailures.push('missing_claim_sections');
       }
     }
+    // Both stops of a research run name the writes they finished and the ones
+    // they could not account for, so a stop that reports no findings still says
+    // what it may have left half written.
+    const writes = dispatchWriteInventory(args.artifactDir);
     if (invariantFailures.length > 0) {
       stage(args.eventDir, scope, mode, {
         event: 'synthesis_incomplete',
@@ -563,6 +640,7 @@ function closeOut(args) {
         sourceFindingCount: Number.isFinite(sourceFindingCount) ? sourceFindingCount : null,
         reconstructionGapCount: Number.isFinite(reconstructionGapCount) ? reconstructionGapCount : null,
         stateParseFailureCount,
+        writes,
       });
       // Research incompleteness is an error the workflow must surface.
       process.stderr.write(
@@ -577,6 +655,7 @@ function closeOut(args) {
       answeredCount,
       totalQuestions,
       stopReason: args.stopReason,
+      writes,
     });
     return;
   }

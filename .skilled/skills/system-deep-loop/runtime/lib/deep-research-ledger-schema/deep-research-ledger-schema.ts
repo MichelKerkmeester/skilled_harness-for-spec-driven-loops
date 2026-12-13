@@ -689,6 +689,16 @@ const OPTIONAL_DATA_FIELD_RULES: Readonly<
     // The model-written stamp, kept beside the gateway's occurrence time.
     claimedTimestamp: 'timestamp',
   }),
+  // A stop record names the dispatches whose writes it finished and the ones whose
+  // completion it never saw, built from the receipt files beside the artifacts. A
+  // ledger written before the inventory existed carries no value for it, so it
+  // cannot join the required set.
+  'deep_research.synthesis_incomplete': Object.freeze({
+    writes: 'json',
+  }),
+  'deep_research.synthesis_complete': Object.freeze({
+    writes: 'json',
+  }),
   // The idea rows are hand-written, so beyond the idea text they carry only the
   // fields their writer gave them; the projection writes back exactly those.
   'deep_research.idea_promoted': Object.freeze({

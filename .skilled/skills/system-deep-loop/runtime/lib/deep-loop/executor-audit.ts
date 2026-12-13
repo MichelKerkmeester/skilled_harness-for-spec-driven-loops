@@ -276,6 +276,9 @@ type RunAuditedExecutorCommandInput = {
   // optional; the engine generates a filename-safe unique one when omitted.
   receiptDir?: string;
   dispatchId?: string;
+  // sha256 of the trimmed focus text this dispatch works on. INTENT only: the
+  // digest names the focus without putting the focus text into a receipt.
+  focusDigest?: string;
   // Keys a single-lineage branch must set on the child itself. The cli-deepseek-harness
   // home and spec-folder marker are keys the per-kind allowlist drops on purpose, and the
   // cli-opencode workspace-write deny replaces any inherited inline config. They are merged
@@ -765,6 +768,13 @@ type ReceiptContext = {
   key: string;
   intentPath: string;
   completionPath: string;
+  attempt: number;
+  retryOf: string | null;
+};
+
+type ReceiptLineage = {
+  attempt: number;
+  retryOf: string | null;
 };
 
 function generateDispatchId(input: RunAuditedExecutorCommandInput): string {
@@ -797,13 +807,20 @@ function writeReceiptAtomic(receiptPath: string, record: object): void {
   renameSync(tmpPath, receiptPath);
 }
 
-function buildReceiptFacts(input: RunAuditedExecutorCommandInput): Record<string, unknown> {
+function buildReceiptFacts(
+  input: RunAuditedExecutorCommandInput,
+  lineage: ReceiptLineage,
+  focusDigest?: string,
+): Record<string, unknown> {
   return {
     command: input.command,
     args: input.args,
     cwd: input.cwd,
     executor: buildExecutorAuditRecord(input.executor, input.lineageId),
     iteration: input.iteration,
+    attempt: lineage.attempt,
+    retryOf: lineage.retryOf,
+    ...(focusDigest === undefined ? {} : { focusDigest }),
   };
 }
 
@@ -863,45 +880,61 @@ function tryWriteReceipt(
   }
 }
 
+// Filename of an archived attempt's receipt. The archive names and the retryOf
+// fact must agree, so both build the name here.
+function archivedReceiptName(dispatchId: string, attempt: number, phase: ReceiptPhase): string {
+  return `dispatch-${dispatchId}.attempt-${attempt}.${phase}.json`;
+}
+
 // A workflow re-dispatches a failed iteration under the same dispatch id, so the
 // retry's receipts would overwrite the only record of the first attempt's exit.
 // Earlier pairs move to `dispatch-<id>.attempt-<n>.*` names, keeping the base
 // names for the latest attempt, which is the pair validators read. A rename that
-// fails leaves the old pair in place to be overwritten, as before.
-function archivePriorAttempt(receiptDir: string, dispatchId: string): void {
+// fails leaves the old pair in place to be overwritten, as before. The returned
+// number is the archive slot the earlier pair now occupies, so the new receipts
+// can name the attempt they follow; null means there was no pair to archive.
+function archivePriorAttempt(receiptDir: string, dispatchId: string): number | null {
   const current = receiptPaths(receiptDir, dispatchId);
   if (!existsSync(current.intentPath) && !existsSync(current.completionPath)) {
-    return;
+    return null;
   }
   let attempt = 1;
-  while (existsSync(join(receiptDir, `dispatch-${dispatchId}.attempt-${attempt}.intent.json`))
-    || existsSync(join(receiptDir, `dispatch-${dispatchId}.attempt-${attempt}.completion.json`))) {
+  while (existsSync(join(receiptDir, archivedReceiptName(dispatchId, attempt, 'intent')))
+    || existsSync(join(receiptDir, archivedReceiptName(dispatchId, attempt, 'completion')))) {
     attempt += 1;
   }
+  let archived = false;
   for (const phase of ['intent', 'completion'] as const) {
     const from = phase === 'intent' ? current.intentPath : current.completionPath;
     if (!existsSync(from)) continue;
     try {
-      renameSync(from, join(receiptDir, `dispatch-${dispatchId}.attempt-${attempt}.${phase}.json`));
+      renameSync(from, join(receiptDir, archivedReceiptName(dispatchId, attempt, phase)));
+      archived = true;
     } catch {
       // Overwriting the old receipt is the pre-existing behaviour; never block a dispatch on it.
     }
   }
+  return archived ? attempt : null;
 }
 
 // Pre-dispatch: write the INTENT receipt (engine-signed, no child id yet). The
 // dispatch has not happened, so the facts carry only what the engine intends.
+// The first dispatch is attempt 1; a redispatch follows the attempt its earlier
+// pair was archived under, which is the lineage a reader follows backwards.
 function beginReceipt(input: RunAuditedExecutorCommandInput): ReceiptContext | null {
   if (!input.receiptDir) {
     return null;
   }
   const dispatchId = input.dispatchId ?? generateDispatchId(input);
   const key = deriveReceiptKey(getRunMasterSecret(), dispatchId);
-  archivePriorAttempt(input.receiptDir, dispatchId);
+  const archivedAttempt = archivePriorAttempt(input.receiptDir, dispatchId);
+  const attempt = archivedAttempt === null ? 1 : archivedAttempt + 1;
+  const retryOf = archivedAttempt === null ? null : archivedReceiptName(dispatchId, archivedAttempt, 'intent');
   const paths = receiptPaths(input.receiptDir, dispatchId);
-  const record = buildReceiptRecord('intent', dispatchId, buildReceiptFacts(input), key);
+  const facts = buildReceiptFacts(input, { attempt, retryOf }, input.focusDigest);
+  const record = buildReceiptRecord('intent', dispatchId, facts, key);
   tryWriteReceipt(input.stateLogPath, input.executor, input.iteration, 'intent', paths.intentPath, record, input.sessionId);
-  return { dispatchId, key, intentPath: paths.intentPath, completionPath: paths.completionPath };
+  return { dispatchId, key, intentPath: paths.intentPath, completionPath: paths.completionPath, attempt, retryOf };
 }
 
 // Post-dispatch: countersign a COMPLETION receipt with the facts the audited
@@ -921,7 +954,7 @@ function completeReceipt(
   completion: CompletionFacts,
 ): void {
   const facts = {
-    ...buildReceiptFacts(input),
+    ...buildReceiptFacts(input, { attempt: ctx.attempt, retryOf: ctx.retryOf }),
     childPid: completion.childPid,
     exitStatus: completion.exitStatus,
     signal: completion.signal,

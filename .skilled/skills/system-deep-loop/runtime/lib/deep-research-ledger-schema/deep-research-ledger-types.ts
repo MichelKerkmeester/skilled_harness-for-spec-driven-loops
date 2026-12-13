@@ -491,15 +491,21 @@ export interface RunNowAcceptedData extends RunNowRequestedData {
 
 export type RunNowRestoredData = RunNowRequestedData;
 
+/**
+ * A stopped run's write inventory: the dispatches whose writes it finished and the ones it may have left half done.
+ * Each entry keeps the facts the intent and completion receipts carried for that dispatch, because those facts are the
+ * executor's to name.
+ */
+export interface SynthesisWritesData extends JsonObject {
+  readonly completed: JsonObject[];
+  readonly uncertain: JsonObject[];
+}
+
 // The synthesis report is the last write of a run, so its payload carries the
 // reconciliation counts a reader needs to tell a complete report from one that
 // only looked complete; nullable counts stay null when the source artifact was
 // unreadable rather than collapsing to zero.
-/**
- * Payload for `deep_research.synthesis_incomplete`: stop reason, invariant failures, missing artifacts and the finding
- * counts that did not reconcile.
- */
-export interface SynthesisIncompleteData extends JsonObject {
+interface SynthesisIncompleteCoreData extends JsonObject {
   readonly mode: string;
   readonly severity: string;
   readonly totalIterations: Uint32;
@@ -519,13 +525,30 @@ export interface SynthesisIncompleteData extends JsonObject {
   readonly stateParseFailureCount: Uint32;
 }
 
-/** Payload for `deep_research.synthesis_complete`, with iteration and answered-question totals and the stop reason. */
-export interface SynthesisCompleteData extends JsonObject {
+// A ledger written before the write inventory existed carries no value for it, so each persisted shape models the
+// field without an optional property that would fall outside JsonObject's JsonValue index contract.
+/**
+ * Payload for `deep_research.synthesis_incomplete`: stop reason, invariant failures, missing artifacts, the finding
+ * counts that did not reconcile and, when the run reports one, its write inventory.
+ */
+export type SynthesisIncompleteData =
+  | SynthesisIncompleteCoreData
+  | (SynthesisIncompleteCoreData & { readonly writes: SynthesisWritesData });
+
+interface SynthesisCompleteCoreData extends JsonObject {
   readonly totalIterations: Uint32;
   readonly answeredCount: Uint32;
   readonly totalQuestions: Uint32;
   readonly stopReason: string;
 }
+
+/**
+ * Payload for `deep_research.synthesis_complete`: iteration and answered-question totals, the stop reason and, when the
+ * run reports one, its write inventory.
+ */
+export type SynthesisCompleteData =
+  | SynthesisCompleteCoreData
+  | (SynthesisCompleteCoreData & { readonly writes: SynthesisWritesData });
 
 /**
  * Payload for `deep_research.run_completed`: terminal status, the convergence, synthesis and memory-save event ids, the

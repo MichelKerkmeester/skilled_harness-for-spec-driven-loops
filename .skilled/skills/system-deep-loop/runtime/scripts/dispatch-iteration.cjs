@@ -42,7 +42,8 @@ function usageLine(kinds) {
     + ' --loop-type research|review --repo-root <dir> --prompt-file <path> --state-log <path>'
     + ' --packet-dir <dir> --artifact-dir <dir> --iteration <n> --generation <n> --session-id <id>'
     + ' --model <m|null> --reasoning-effort <e|null> --service-tier <t|null> --sandbox-mode <s|null>'
-    + ' --timeout-seconds <n> [--claude-config-dir <dir>] [--spec-folder <dir>]';
+    + ' --timeout-seconds <n> [--claude-config-dir <dir>] [--spec-folder <dir>]'
+    + ' [--focus-file <path>] [--max-dispatch-attempts <n>] [--max-retries-per-focus <n>]';
 }
 
 /**
@@ -81,6 +82,7 @@ if (require.main === module) {
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { createHash } = require('node:crypto');
 const { execFileSync, spawnSync } = require('node:child_process');
 
 require('tsx/cjs');
@@ -137,6 +139,9 @@ const FLAG_NAMES = [
   'timeout-seconds',
   'claude-config-dir',
   'spec-folder',
+  'focus-file',
+  'max-dispatch-attempts',
+  'max-retries-per-focus',
 ];
 
 const REQUIRED_FLAGS = [
@@ -165,6 +170,19 @@ const REVIEW_PREAMBLE =
   + 'state_source=externalized_files; do_not_switch_mode=true';
 
 const REVIEW_BASELINE_PREFIX = 'deep-review-baseline.';
+
+// A refused dispatch is a route decision rather than an executor outcome: it must not read
+// as a clean dispatch, and it is not a usage error the operator fixes by retyping a flag,
+// so it exits distinctly from success (0), from a usage error (64) and from the recursion
+// guard's own refusal (3).
+const RETRY_LIMIT_EXIT_CODE = 75;
+
+// One redispatch is the default: an iteration may run, fail and be run once more, and a
+// focus that keeps failing may spend two retries across the whole run.
+const DEFAULT_MAX_DISPATCH_ATTEMPTS = 2;
+const DEFAULT_MAX_RETRIES_PER_FOCUS = 2;
+
+const RECEIPT_INTENT_SUFFIX = '.intent.json';
 
 const FLAG_KEY_BY_NAME = new Map(
   FLAG_NAMES.map((name) => [name, name.replace(/-([a-z])/g, (_, char) => char.toUpperCase())]),
@@ -246,6 +264,16 @@ function usageExit(reason) {
   return 64;
 }
 
+/** Reads a count flag, defaulting when it is absent. A value that is not a positive integer is a usage error, so a ceiling is never silently off. */
+function positiveIntegerFlag(value, flag, fallback) {
+  if (value === undefined) return fallback;
+  const count = Number(value);
+  if (!Number.isInteger(count) || count < 1) {
+    throw new UsageError(`flag '--${flag}' must be a positive integer, got '${value}'`);
+  }
+  return count;
+}
+
 // ───────────────────────────────────────────────────────────────────
 // 4. SHARED HELPERS
 // ───────────────────────────────────────────────────────────────────
@@ -253,6 +281,51 @@ function usageExit(reason) {
 // The orchestrator renders an unset config value as the literal string "null".
 function nullable(value) {
   return value === 'null' ? null : value;
+}
+
+// The focus file is written by the workflow before the dispatch, and only its digest
+// reaches a receipt: the audit record names what the iteration was asked to pursue
+// without carrying the focus text into the run's files.
+function readFocusDigest(focusFile) {
+  let text;
+  try {
+    text = fs.readFileSync(focusFile, 'utf8');
+  } catch (error) {
+    throw new UsageError(`flag '--focus-file' could not be read: ${error.message}`);
+  }
+  return createHash('sha256').update(text.trim(), 'utf8').digest('hex');
+}
+
+// Every attempt of one dispatch id leaves one intent receipt: under the base name while it
+// is the current attempt and under `.attempt-<n>.` once a retry archives it.
+function intentReceiptNames(receiptDir) {
+  try {
+    return fs.readdirSync(receiptDir)
+      .filter((name) => name.startsWith('dispatch-') && name.endsWith(RECEIPT_INTENT_SUFFIX));
+  } catch {
+    return [];
+  }
+}
+
+/** Counts the attempts one dispatch id already spent, read from its current intent receipt and its archived ones. */
+function countDispatchAttempts(receiptDir, dispatchId) {
+  const prefix = `dispatch-${dispatchId}.`;
+  return intentReceiptNames(receiptDir).filter((name) => name.startsWith(prefix)).length;
+}
+
+/** Counts the retries this focus text already spent in the run, across every iteration, since a focus that keeps failing must stop consuming dispatches. */
+function countFocusRetries(receiptDir, focusDigest) {
+  let retries = 0;
+  for (const name of intentReceiptNames(receiptDir)) {
+    try {
+      const { facts = {} } = JSON.parse(fs.readFileSync(path.join(receiptDir, name), 'utf8'));
+      if (Number(facts.attempt) > 1 && facts.focusDigest === focusDigest) retries += 1;
+    } catch {
+      // An intent this process cannot read carries no focus to match; its attempt still
+      // counts in the dispatch id's own total.
+    }
+  }
+  return retries;
 }
 
 /** Turns validated flag values into the dispatch context the executors read, deriving the leaf agent from the loop type. */
@@ -279,6 +352,22 @@ function buildContext(values) {
     specFolder: hasFlag(values, 'specFolder') ? values.specFolder : '',
     dispatchId: `${loopType}-i${values.iteration}-g${values.generation}`,
     receiptDir: `${values.packetDir}/dispatch-receipts`,
+    maxDispatchAttempts: positiveIntegerFlag(
+      values.maxDispatchAttempts,
+      'max-dispatch-attempts',
+      DEFAULT_MAX_DISPATCH_ATTEMPTS,
+    ),
+    maxRetriesPerFocus: positiveIntegerFlag(
+      values.maxRetriesPerFocus,
+      'max-retries-per-focus',
+      DEFAULT_MAX_RETRIES_PER_FOCUS,
+    ),
+    // Both ceilings are the research loop's, so only a research dispatch names the focus it
+    // works on. A review dispatch through this script keeps its own redispatch rule and
+    // ignores the flag, so its receipts never carry a focus digest.
+    focusDigest: loopType === 'research' && hasFlag(values, 'focusFile')
+      ? readFocusDigest(values.focusFile)
+      : null,
   };
 }
 
@@ -479,6 +568,7 @@ function buildClaudeDispatch(context) {
     receiptDir: context.receiptDir,
     dispatchId: context.dispatchId,
     sessionId: context.sessionId,
+    focusDigest: context.focusDigest ?? undefined,
     // The stream-json log is read here for its cost, not by the orchestrator.
     echoStdout: false,
     // Written whatever the exit, since a failed iteration still spent. A stream with no
@@ -541,6 +631,7 @@ function runLineageBuiltin(context) {
       receiptDir: context.receiptDir,
       dispatchId: context.dispatchId,
       sessionId: context.sessionId,
+      focusDigest: context.focusDigest ?? undefined,
     },
     repoRoot,
     artifactDir: context.artifactDir,
@@ -583,6 +674,7 @@ function runResearchOpencode(context) {
       receiptDir: context.receiptDir,
       dispatchId: context.dispatchId,
       sessionId: context.sessionId,
+      focusDigest: context.focusDigest ?? undefined,
     },
     repoRoot,
     artifactDir: context.artifactDir,
@@ -644,6 +736,7 @@ function runDeepseekHarness(context) {
       receiptDir: context.receiptDir,
       dispatchId: context.dispatchId,
       sessionId: context.sessionId,
+      focusDigest: context.focusDigest ?? undefined,
       dispatchEnv: {
         DSH_HOME: dshHome,
         DSH_SPEC_FOLDER: path.resolve(repoRoot, context.specFolder),
@@ -765,6 +858,7 @@ function runMistralVibe(context) {
       receiptDir: context.receiptDir,
       dispatchId: context.dispatchId,
       sessionId: context.sessionId,
+      focusDigest: context.focusDigest ?? undefined,
       // The env filter replaces an inherited VIBE_HOME, so the builder's home and the
       // absolute packet path the session-start hook reads ride in after it.
       dispatchEnv: {
@@ -939,6 +1033,7 @@ function stageAndDispatchReviewOpencode(context, eventDir) {
     receiptDir: context.receiptDir,
     dispatchId: context.dispatchId,
     sessionId: context.sessionId,
+    focusDigest: context.focusDigest ?? undefined,
   };
   // The caller reports containment after the staged-event drain: the gateway rewrites
   // the state log from its ledger, so a row appended before the drain is lost.
@@ -1073,6 +1168,7 @@ function runCodex(context) {
       receiptDir: context.receiptDir,
       dispatchId: context.dispatchId,
       sessionId: context.sessionId,
+      focusDigest: context.focusDigest ?? undefined,
     },
     repoRoot: context.repoRoot,
     artifactDir: context.artifactDir,
@@ -1087,8 +1183,31 @@ function runCodex(context) {
 // 9. MAIN
 // ───────────────────────────────────────────────────────────────────
 
+// Both research ceilings are counted from the receipts already on disk, before any handler
+// runs: the handler that would run next archives the iteration's current receipt pair and
+// writes a fresh intent, so a refusal here is what leaves the receipt directory untouched.
+// A review dispatch keeps its own redispatch rule and is never refused by either ceiling.
+function retryLimitRefusal(context) {
+  const attempts = countDispatchAttempts(context.receiptDir, context.dispatchId);
+  if (attempts >= context.maxDispatchAttempts) {
+    return `retry_limit_exceeded: ${context.dispatchId} already used ${attempts} of `
+      + `${context.maxDispatchAttempts} dispatch attempts (--max-dispatch-attempts)`;
+  }
+  // The first dispatch of an iteration spends no retry, so there is nothing to count yet.
+  if (context.focusDigest === null || attempts === 0) return null;
+  const retries = countFocusRetries(context.receiptDir, context.focusDigest);
+  if (retries < context.maxRetriesPerFocus) return null;
+  return `retry_limit_exceeded: focus ${context.focusDigest.slice(0, 12)} already used ${retries} of `
+    + `${context.maxRetriesPerFocus} retries (--max-retries-per-focus)`;
+}
+
 function runDispatch(values) {
   const context = buildContext(values);
+  const refusal = context.loopType === 'research' ? retryLimitRefusal(context) : null;
+  if (refusal !== null) {
+    console.error(refusal);
+    return RETRY_LIMIT_EXIT_CODE;
+  }
   switch (context.executorKind) {
     case 'cli-claude-code':
       return runClaude(context);
@@ -1142,13 +1261,15 @@ function main(argv) {
     throw error;
   }
 
-  // A missing executor binary and an artifact dir outside the git worktree are both refused
-  // before any child spawns, and both are fixed by the operator's setup, so they exit as usage
-  // errors. Every other throw stays a crash with its stack.
+  // A missing executor binary, an artifact dir outside the git worktree and a focus file that
+  // cannot be read are all refused before any child spawns, and all are fixed by the operator's
+  // setup, so they exit as usage errors. Every other throw stays a crash with its stack.
   try {
     return runDispatch(values);
   } catch (error) {
-    if (error instanceof ExecutorUnavailableError || error?.code === 'ARTIFACT_OUTSIDE_WORKTREE') {
+    if (error instanceof ExecutorUnavailableError
+      || error instanceof UsageError
+      || error?.code === 'ARTIFACT_OUTSIDE_WORKTREE') {
       return usageExit(error.message);
     }
     throw error;

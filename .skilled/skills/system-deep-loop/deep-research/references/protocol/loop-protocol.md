@@ -10,7 +10,7 @@ trigger_phrases:
   - "research synthesis phase"
 importance_tier: important
 contextType: implementation
-version: 1.14.44.0
+version: 1.14.45.0
 ---
 
 # Loop Protocol Reference
@@ -277,6 +277,15 @@ Candidate categories:
 
 When all candidates in a category are suppressed, continue with the next eligible category or halt for operator input rather than reusing the rejected idea.
 
+#### Step 2e: Check Cost Cap
+
+With `maxCostUsd` set in the config, the workflow calls `cost-budget.cjs admit` before every dispatch. The step is skipped entirely when `maxCostUsd` is null, so an uncapped run behaves as it did before the field existed. The run's spend lives in the append-only ledger under `{artifact_dir}/cost-budget-ledger/`, which `runtime/lib/deep-loop/run-cost-budget.ts` opens once per run through `HierarchicalBudgetAuthority`.
+
+- Each admit reserves the whole remaining cost, so any iteration may run while money remains, and the first settle above that reservation records an anomaly that blocks the next admit.
+- A settled spend that reaches the cap refuses the next admit with `maxCostReached`. The loop stops with stop reason `maxCostReached` and still runs synthesis, as the `maxDurationReached` stop does, so the findings gathered so far are written.
+- A provider cost that is null or exactly 0 settles as unknown and blocks the next admit with `costUnknown: true`, never as zero spend. That is why a config that sets `maxCostUsd` with the `native` executor is refused at init with a message that names the field: a native dispatch reports no provider cost, so a capped native run would stop one iteration after it started.
+- The settle runs after the iteration's post-dispatch check and sums that iteration's live and rotated `.out` logs. A run that stops between admit and settle leaves a reservation holding the remaining money, and the next admit settles it from those logs first, so a resumed run is never denied as budget-exhausted by its own stale reservation.
+
 #### Step 3: Dispatch Agent
 Dispatch `@deep-research` with explicit context:
 ```text
@@ -359,6 +368,17 @@ When agent dispatch fails after the earlier recovery tiers are exhausted:
 5. If direct mode also fails, escalate to the final user-escalation tier
 
 **Note**: Direct mode iterations are logged with `"directMode": true` in their JSONL record for diagnostic tracking.
+
+#### Step 3c: Dispatch Retry Ceilings
+
+The one redispatch an iteration was always allowed in prose is enforced in `dispatch-iteration.cjs`, and both ceilings are the research loop's alone, because review dispatches through the same script and keeps its own rule.
+
+- `--max-dispatch-attempts` comes from `maxDispatchAttempts` (default 2) and refuses a dispatch once its dispatch id already spent that many attempts.
+- `--max-retries-per-focus` comes from `maxRetriesPerFocus` (default 2) and refuses a retry once earlier intents with an `attempt` above 1 carry the same `focusDigest` as this one. A first dispatch spends no retry, so this ceiling never refuses one.
+- The focus is the text the workflow writes to `{artifact_dir}/dispatch-focus.txt` and passes as `--focus-file`, and its sha256 travels as the `focusDigest` INTENT fact. The focus is never read from the `iteration_start` row or from the leaf-written iteration `focus`, which does not exist yet for the iteration being retried.
+- A refusal prints `retry_limit_exceeded:` with the ceiling it reached and exits 75 before writing any receipt, so the receipt directory keeps the pair that recorded the attempt which already failed. The workflow records the iteration as an error and the run continues on another focus.
+
+Every dispatch receipt carries `attempt` and `retryOf` in both its INTENT and COMPLETION facts. The shapes are in `../state/state-format.md`.
 
 #### Step 4: Evaluate Results
 After agent completes:

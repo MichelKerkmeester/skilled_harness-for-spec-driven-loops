@@ -10,6 +10,7 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import {
   chmodSync,
@@ -1145,5 +1146,183 @@ describe.skipIf(detectFromAncestry('cli-mistral-vibe'))('dispatch-iteration sing
     expect(run.status).toBe(64);
     expect(run.stderr).toContain("missing required flag '--spec-folder'");
     expect(run.seen).toBeNull();
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Dispatch Iteration Retry Ceilings
+// ───────────────────────────────────────────────────────────────────
+//
+// A research iteration that keeps failing must stop consuming dispatches. Both ceilings
+// are counted from the receipts already on disk, so a refusal has to show up as an
+// unchanged receipt directory rather than as a missing record, and review keeps its own
+// redispatch rule. The focus the ceilings count is never read from the state log: the
+// fixture writes the focus file the workflow writes, and the receipt keeps its digest.
+
+describe.skipIf(detectFromAncestry('cli-devin'))('dispatch-iteration retry ceilings', () => {
+  const tempDirs: string[] = [];
+
+  afterEach(() => {
+    for (const dir of tempDirs.splice(0)) {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  type CeilingFixture = { root: string; packet: string; receipts: string };
+
+  // The shim answers the version probe and exits cleanly, so every spawn writes a real
+  // INTENT/COMPLETION pair through the audited dispatch path.
+  function createCeilingFixture(): CeilingFixture {
+    const root = mkdtempSync(join(tmpdir(), 'dispatch-retry-ceiling-'));
+    tempDirs.push(root);
+    const repo = join(root, 'repo');
+    const binDir = join(root, 'bin');
+    const packet = join(repo, 'packet');
+    mkdirSync(binDir);
+    mkdirSync(join(repo, '.skilled', 'agents'), { recursive: true });
+    mkdirSync(packet);
+    for (const agent of ['deep-research', 'deep-review']) {
+      writeFileSync(join(repo, '.skilled', 'agents', `${agent}.md`), 'persona\n', 'utf8');
+    }
+    writeFileSync(join(root, 'prompt.md'), 'fixture prompt\n', 'utf8');
+    writeFileSync(join(root, 'state.jsonl'), '', 'utf8');
+    spawnSync('git', ['init', '-q', repo], { encoding: 'utf8' });
+    const shimPath = join(binDir, 'devin');
+    writeFileSync(
+      shimPath,
+      '#!/usr/bin/env node\n'
+        + "if (process.argv[2] === '--version') { process.stdout.write('devin 0.0.0\\n'); process.exit(0); }\n"
+        + 'process.exit(0);\n',
+      'utf8',
+    );
+    chmodSync(shimPath, 0o755);
+    return { root, packet, receipts: join(packet, 'dispatch-receipts') };
+  }
+
+  type DispatchOptions = {
+    iteration: number;
+    loopType?: 'research' | 'review';
+    focus?: string;
+    flags?: string[];
+  };
+
+  function dispatch(
+    fixture: CeilingFixture,
+    { iteration, loopType = 'research', focus, flags = [] }: DispatchOptions,
+  ): { status: number | null; stderr: string } {
+    const args = [
+      '--executor', 'cli-devin',
+      '--loop-type', loopType,
+      '--repo-root', join(fixture.root, 'repo'),
+      '--prompt-file', join(fixture.root, 'prompt.md'),
+      '--state-log', join(fixture.root, 'state.jsonl'),
+      '--packet-dir', fixture.packet,
+      '--artifact-dir', fixture.packet,
+      '--iteration', String(iteration),
+      '--generation', '1',
+      '--session-id', 's',
+      '--model', 'null',
+      '--reasoning-effort', 'null',
+      '--service-tier', 'null',
+      '--sandbox-mode', 'null',
+      '--timeout-seconds', '60',
+    ];
+    if (focus !== undefined) {
+      const focusPath = join(fixture.root, 'dispatch-focus.txt');
+      writeFileSync(focusPath, focus, 'utf8');
+      args.push('--focus-file', focusPath);
+    }
+    args.push(...flags);
+    const result = spawnSync(process.execPath, [SCRIPT, ...args], {
+      cwd: join(fixture.root, 'repo'),
+      encoding: 'utf8',
+      timeout: 60_000,
+      env: {
+        PATH: `${join(fixture.root, 'bin')}:${process.env.PATH}`,
+        HOME: fixture.root,
+        TMPDIR: process.env.TMPDIR,
+      },
+    });
+    return { status: result.status, stderr: result.stderr ?? '' };
+  }
+
+  function intentFacts(fixture: CeilingFixture, name: string): Record<string, unknown> {
+    return (JSON.parse(readFileSync(join(fixture.receipts, name), 'utf8')) as {
+      facts: Record<string, unknown>;
+    }).facts;
+  }
+
+  function focusDigestOf(text: string): string {
+    return createHash('sha256').update(text.trim(), 'utf8').digest('hex');
+  }
+
+  function receiptNames(fixture: CeilingFixture): string[] {
+    return readdirSync(fixture.receipts).sort();
+  }
+
+  it('refuses the third dispatch of one research iteration and writes no receipt', () => {
+    const fixture = createCeilingFixture();
+    // The workflow writes the focus verbatim, so the digest is taken over the trimmed text.
+    const focus = '\n  the admit path  \n';
+    expect(dispatch(fixture, { iteration: 1, focus }).status).toBe(0);
+    expect(dispatch(fixture, { iteration: 1, focus }).status).toBe(0);
+    expect(intentFacts(fixture, 'dispatch-research-i1-g1.intent.json')).toMatchObject({
+      attempt: 2,
+      retryOf: 'dispatch-research-i1-g1.attempt-1.intent.json',
+      focusDigest: focusDigestOf('the admit path'),
+    });
+    const before = receiptNames(fixture);
+
+    const refused = dispatch(fixture, { iteration: 1, focus });
+
+    expect(refused.status).toBe(75);
+    expect(refused.stderr).toContain('retry_limit_exceeded');
+    expect(refused.stderr).toContain('--max-dispatch-attempts');
+    expect(receiptNames(fixture)).toEqual(before);
+  });
+
+  it('refuses a retry whose focus text already spent its retries in another iteration', () => {
+    const fixture = createCeilingFixture();
+    const focus = 'the receipt ceiling';
+    const flags = ['--max-dispatch-attempts', '3', '--max-retries-per-focus', '1'];
+    expect(dispatch(fixture, { iteration: 1, focus, flags }).status).toBe(0);
+    // The first iteration's retry spends the only retry this focus text has.
+    expect(dispatch(fixture, { iteration: 1, focus, flags }).status).toBe(0);
+    // A second iteration's first dispatch is not a retry, so the focus ceiling leaves it be.
+    expect(dispatch(fixture, { iteration: 2, focus, flags }).status).toBe(0);
+    const before = receiptNames(fixture);
+
+    const refused = dispatch(fixture, { iteration: 2, focus, flags });
+
+    expect(refused.status).toBe(75);
+    expect(refused.stderr).toContain('retry_limit_exceeded');
+    expect(refused.stderr).toContain('--max-retries-per-focus');
+    expect(receiptNames(fixture)).toEqual(before);
+  });
+
+  it('does not refuse a retry whose focus text is new', () => {
+    const fixture = createCeilingFixture();
+    const flags = ['--max-dispatch-attempts', '3', '--max-retries-per-focus', '1'];
+    expect(dispatch(fixture, { iteration: 1, focus: 'first focus', flags }).status).toBe(0);
+    expect(dispatch(fixture, { iteration: 1, focus: 'second focus', flags }).status).toBe(0);
+    expect(dispatch(fixture, { iteration: 1, focus: 'third focus', flags }).status).toBe(0);
+
+    expect(intentFacts(fixture, 'dispatch-research-i1-g1.intent.json')).toMatchObject({
+      attempt: 3,
+      focusDigest: focusDigestOf('third focus'),
+    });
+    expect(readdirSync(fixture.receipts)).toHaveLength(2 * 3);
+  });
+
+  it('never refuses a review dispatch, whose redispatch rule is its own', () => {
+    const fixture = createCeilingFixture();
+    for (const attempt of [1, 2, 3]) {
+      const run = dispatch(fixture, { loopType: 'review', iteration: 1, focus: 'the review scope' });
+      expect(run.status, `${attempt}: ${run.stderr}`).toBe(0);
+    }
+
+    const facts = intentFacts(fixture, 'dispatch-review-i1-g1.intent.json');
+    expect(facts.attempt).toBe(3);
+    expect(facts).not.toHaveProperty('focusDigest');
   });
 });
