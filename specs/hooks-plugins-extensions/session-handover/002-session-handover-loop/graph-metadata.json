@@ -265,7 +265,7 @@
     ],
     "causal_summary": "A session near the context limit needs to write a handoff note, end and restart in the same terminal",
     "created_at": "2026-10-16T20:16:19Z",
-    "last_save_at": "2026-12-13T08:18:26.248Z",
+    "last_save_at": "2026-12-13T09:19:49.387Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -274,10 +274,10 @@
       "decision-record.md",
       "research/research.md"
     ],
-    "source_fingerprint": "sha256:915a0b2164182a4f96e617d71caf4bcf058fb814c111c9393ac19fcfcbc5400a",
+    "source_fingerprint": "sha256:73a917d8f180d3ed4a4eaac37aa0fb0cbe4f57fae7f84562cd32980164af7b54",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "79d1aa606c40b7e83d45bb38c3787e24e8d15203076a2ffdefc78b08508904ba",
+      "spec.md": "0c96f130fb1bde41e21a0e6fc3b3621c8c7688e8f43143676ccb2c891852b36c",
       "decision-record.md": "2074cb7ca1ccbf3f48d0b2ee7bcf99ee60dd455fce0f5c81d129b0c9a2c9fc35",
       "research/research.md": "cd715f66fe738274ad12d39730f4c477ce7e636d424fd5c75d0c9ad949f3d338"
     },
