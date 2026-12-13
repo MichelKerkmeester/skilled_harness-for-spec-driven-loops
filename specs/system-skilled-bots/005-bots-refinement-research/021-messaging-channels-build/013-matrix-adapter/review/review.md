@@ -89,4 +89,76 @@ I re-read the fix diff (`b418cec82b1..65079962d66`) and the merge of the integra
 - **Probe.** A tsx script ran against the fake homeserver, as described at the top of this section. It covered F2, F3, F5, the other-channel stub, the F1 flood and window, and the F6 no-summary path. Its output is quoted in the tables above.
 - **Comment hygiene.** The added comment lines of the fix commit carry no spec paths or ids.
 
-COUNTS p0=0 p1=1
+## Second re-check: 4dd1bb6dbd0, 0089b8e1e4c and 11fe23963bb
+
+I left the code untouched. Mutations ran on a copy under my scratchpad, with the runtime's `node_modules` symlinked in. Probes ran against a local fake homeserver, with a fake token and a throwaway `SKILLED_BOTS_STATE_ROOT` and `HOME`.
+
+### Status of the first re-check's findings
+
+| id | status | evidence |
+| --- | --- | --- |
+| R1 | Fixed as asked, but the fix opens N1 below | Each inviter now holds one slot, a flood of one stranger's invites plus the operator's invite joins nothing, and a window room still unlinked when its code closes is left (builder tests). Mutations: making a lone qualifier unnecessary fails the flood test (M8). Removing the slot rule in the loop alone does not fail it (M7), because `writePendingInvites` dedupes as well. Removing both fails it (M7b). Undoing the wrong-code rule fails the window test (M9). |
+| R2 | Fixed | When the count is unknown, the room is counted through `/joined_members` before its messages are read, and the filter now sets `lazy_load_members`. Undoing the count-first block fails "counts the members before reading" (M10). |
+| R3 | Fixed | The `mayHaveLanded` branch stores `sentBeforeError: true`. Removing that line fails the uncertain-then-refused Matrix test (M6). |
+| R4 | Fixed | `sweepMatrixUncertainTries` removes a record once its entry is delivered, failed, unknown or gone. A record without a key goes after 24 hours, and a queued entry's record is kept (builder test). |
+| R5 | Fixed | `implementation-summary.md` now says resending is safe only under the same key, inside the window and under the same token. |
+
+### The mayHaveLanded rules
+
+Each rule's test fails with that rule undone. These mutation runs were on the copy, each test run alone.
+
+| rule | mutation | result |
+| --- | --- | --- |
+| Reconcile never settles a flagged entry as not sent | the guard made `false` (M1) | "reconcile never settles as not sent..." failed |
+| The dead-letter view reads the entry's flag | the flag read from `error.sentBeforeError` instead (M2) | "the dead-letter view carries..." failed |
+| The queue refuses an unconfirmed resend (`queue-may-have-landed`) | the refusal made `false` (M3) | "refuses to resend an entry that may have landed..." failed |
+| `channel resend` names the doubt before the yes | `doubted = false` (M4) | "resend of an entry that may have landed says so..." failed |
+| Answered-first cancel ends a flagged entry `unknown` | `landed = false` (M5) | "escalation: a queued prompt whose earlier try may have landed..." failed |
+
+One write outside these rules can still end an `unknown` entry `failed`: `failDeliveredEntry`, which accepts `unknown`. Only a platform's own failure report calls it, and Matrix never sends one, so it is not a finding here.
+
+### The stall fix and ordering
+
+`syncOnce` now makes every read a batch needs first: summary or member count, gap backfill, and `/joined_members` for rooms with an unknown count. Only then does it handle any message. Rooms are handled in the same `Object.entries` order as before, and events within a room in the same `gap` then `timeline` order. Encryption marks still come before each room's messages, and a gap notice is still queued ahead of that room's replies, keyed by its gap token. The one change is that a failed read now stops the batch before any room's events are taken, where before it stopped after earlier rooms had been taken. The position is not saved in either case, and seen records already made a refetch harmless. The ordering semantics are unchanged.
+
+### New findings
+
+| id | severity | file:line | what is wrong | why it matters | suggested fix |
+| --- | --- | --- | --- | --- | --- |
+| N1 | P0 | `lib/channel-matrix.ts` `takeEvent`, the block starting `if (windowRoom(event.chatId) && /^[0-9]{6}$/.test(...))` | In a room joined for the code window, a wrong six-digit code is dropped before `pairChat`, so it counts toward neither the code's 5-failure limit nor the per-chat lockout. The right code still pairs. Probe: a stranger's direct invite was pending when the code was issued (the operator follows setup's own order, code first, then the direct chat). The stranger's room won the window and was joined. 2000 wrong codes from it left `failures: 0`, no lockout and the code pending. Then the right code linked `@mallory:evil` as actor `ada`, the roster owner. | Before this fix, 5 wrong codes deleted the code, so guessing it was hopeless. Now the only bound is how fast the bot takes events: 5 to 17 ms per event on this machine, which is about 18,000 to 60,000 guesses in one 5-minute code, or roughly 2 to 6 percent against a 6-digit code. The stranger keeps a fresh invite pending and gets that chance on every setup run. Success gives a stranger the owner's chat powers: starting runs and answering approvals. The odds depend on homeserver delivery rates I could not measure, so they may be lower in practice, but impact and reach are both real. | Count wrong codes from a window room against a cap of its own (for example 3), then leave the room and close the window without spending the operator's code. Better still, take the operator's Matrix user id at setup and admit only that inviter, and pair only that sender, in the window. That also closes N2. Add a test: N wrong codes from a window room, then the right one, does not link. |
+| N2 | P2 | `lib/channel-matrix.ts` the `qualifying.length > 1` branch | One stranger's fresh direct invite, sent alongside the operator's, makes the window join nothing. Renewing it every few minutes keeps that true. The log names both inviters, but nothing lets the operator choose. | Matrix onboarding can be blocked by anyone who knows the bot's id. This is an availability problem, not a privilege one. | The same operator-id rule as N1, or a setup prompt that picks one of the logged inviters. |
+
+### Conformance count
+
+The branch has 12 channels, not 13, and Matrix is one of them. `CHANNEL_NAMES` is terminal, telegram, slack, signal, whatsapp, ntfy, discord, teams, webpush, imessage, sms, matrix. Every name, Matrix included, has a row in `CAPABILITY_MATRIX` and in the test copy in `channel-support.ts`, and `conformanceCases()` walks `CHANNEL_NAMES` times 5 operations, which gives 60. Declared, cell by cell (sendText, buttons, edit, react, file):
+
+- terminal 1
+- telegram 4 (sendText, buttons, edit, file)
+- slack 4 (same)
+- signal 1
+- whatsapp 1
+- ntfy 2
+- discord 3
+- teams 3
+- webpush 2
+- imessage 1
+- sms 1
+- matrix 2 (sendText, edit)
+
+That makes 25 declared and 35 undeclared. The lib matrix and the test copy agree. The 23 of the first re-check became 25 because the degradation ladder (merged in 0089b8e1e4c) gave telegram and slack `file`. The builder's 60/25 is right, and so is the test's 60/35/25.
+
+The next merge: the integration head `64c90ea1a66` has email as its twelfth name and expects 60/35/25, with the same eleven shared rows plus email 2. Once merged, the branch should read 13 names and `13 x 5 = 65` cases. Declared is 23 shared + email 2 + matrix 2 = 27, leaving 38 undeclared. Check that all 13 names are in `CHANNEL_NAMES`, both capability tables and `LISTEN_TRANSPORTS`, that the test expects 65/38/27, and that the declared cells add up the same in the lib and in `channel-support.ts`.
+
+### Merge 0089b8e1e4c
+
+No conflict markers are left. `LISTEN_TRANSPORTS` holds no duplicate rows. The golden fixture's two help lines name Matrix (`tests/fixtures/golden/cli-plain-output.txt:161` and `:189`).
+
+### What I ran
+
+- **Tests.** `channel-matrix`, `channel-conformance`, `channel-queue`, `channel-transports` and `cli-channel` in the worktree, with a throwaway state root and HOME: 5 files passed, 380 tests passed, exit 0.
+- **Type check.** `npm run typecheck` exited 0.
+- **Mutations.** M1 to M10 and M7b ran on the scratch copy, as listed above.
+- **Probe N1.** Run against the fake homeserver. At 2000 guesses the follow-up sync failed because the fake closed an idle socket, a fake-side artifact. A 20-guess run linked the stranger as `ada`, with `failures: 0`.
+- **Comment hygiene.** The added comment lines of both fix commits carry no spec paths or ids.
+
+COUNTS p0=1 p1=0

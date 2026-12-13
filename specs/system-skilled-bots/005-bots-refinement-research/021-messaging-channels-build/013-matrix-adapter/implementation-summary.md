@@ -8,9 +8,9 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/013-matrix-adapter"
-    last_updated_at: "2026-12-13T07:30:00Z"
+    last_updated_at: "2026-12-13T10:30:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Built the Matrix transport for unencrypted rooms"
+    recent_action: "Counted every wrong link code against the window and told setup when a crowd joined nothing"
     next_safe_action: "Review, then merge into the integration branch"
     blockers: []
     key_files:
@@ -167,6 +167,12 @@ The review found three P1 and four P2 findings, all fixed in this child: F1 invi
 ### Re-check fixes
 
 The re-check found one P1 and four P2. R1: the invite list keeps one slot per inviter, a code admits one room and only when one direct chat alone qualifies, a room joined for the code is left if still unlinked when the code closes, and a wrong code from it never counts against the pending code. R2: a room whose count is unknown after a membership change is counted through `/joined_members` before its messages are read, and the sync filter lazy-loads members so a homeserver sends the summary. R3: an entry ended `unknown` because an earlier try may have landed stores `sentBeforeError: true`. R4: the records of uncertain tries carry their queue key and are swept once that entry ends or is gone, never while it is still queued. R5: the reconcile seam below. A volume case also found that the reply-target check listed the whole queue on every message; the list is now read only when a prompt or a reply target needs it.
+
+### Second re-check fixes
+
+The second re-check found that the R1 fix let a room joined for the code window guess without limit: it dropped a wrong six-digit code before the pairing step, so the guess counted toward nothing. Every wrong code now spends the pending code's own count, whichever room sends it, so five spend the code from any mix of rooms and no per-room lockout is written for them. The lock that follows is recorded once for the whole window in `channels/matrix/code-lockout.json`, so not even the right code pairs until its five minutes pass, and each room is told once rather than once per guess, so a flood of thousands of guesses queues one reply per room. A record whose time has passed is removed on the next read. A code that does match is still left to the path that can use it, so a linked room reads it as chat exactly as before. The builder case sends 2000 wrong codes, four from the room that won the window and 1996 from an already-linked room, so the fifth only spends the code if both rooms share one count; it then asserts the right code links nobody and the closed window leaves the room, and it fails on the code before this fix with the reviewer's symptom, `failures: 0` and the code still pending.
+
+The second finding was an availability one: a crowd of direct chats made Matrix join nothing, and nothing said so. A crowded window now records who opened the qualifying chats in `channels/matrix/code-window.json`, and setup prints them while the code still lives, with the two ways past it: reject the other invites from the bot account and run setup again, or store the operator's own Matrix user id first. That id is the optional `<secret>-operator` value: once it is set, only a direct chat from that user can qualify, so a stranger's fresh invite can neither win the window nor crowd it. The fake homeserver also keeps idle connections for two minutes, as a homeserver does, so a sync after thousands of events never meets a socket it closed.
 
 ### Reconcile and dead-letter integration
 

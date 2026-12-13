@@ -42,14 +42,14 @@
 // network call, clock and pause is injected, so a test runs the whole loop
 // against a local fake homeserver and no test reaches a real one.
 
-import { createHash, timingSafeEqual } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 import { answerItem } from './answer.js';
 import { answerFromChat, parseReply } from './channel-approval.js';
 import { CHANNEL_OFFLINE, errorCodeOf, isPreConnectCode, SEND_TIMEOUT_MS } from './channel-errors.js';
-import { LINK_CODE_TTL_MS, linkKey, mayStartFromChat, pairChat, readLinks, resolveLink } from './channel-link.js';
+import { LINK_CODE_TTL_MS, linkKey, MAX_PAIR_ATTEMPTS, mayStartFromChat, PAIR_LOCKOUT_SECS, pairChat, readLinks, resolveLink, spendPendingCode } from './channel-link.js';
 import { chatTarget, enqueueChannel, listQueueEntries, readQueueEntry, replyKey } from './channel-queue.js';
 import { fitUtf8Head, splitUtf8Bytes } from './channel-telegram.js';
 import { ATTACHMENTS_REPLY, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, claimAttachmentNotice, createChatPacer, cursorParts, landedUnrecorded, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, verbRefusedReply, writeSeenRecord } from './channel.js';
@@ -82,6 +82,13 @@ import type {
 
 /** The suffix the homeserver address is stored under, derived from the channel's base secret name. */
 export const MATRIX_HOMESERVER_SUFFIX = '-homeserver';
+
+/**
+ * The suffix the operator's own Matrix user id is stored under, an optional
+ * value. Once it is set, a link code admits only a direct chat that user
+ * opens, so no other invite can win the code's window or crowd it.
+ */
+export const MATRIX_OPERATOR_SUFFIX = '-operator';
 
 /** The most UTF-8 bytes one message part carries, the channel descriptor's own limit. */
 export const MATRIX_CHUNK_BYTES = CHANNEL_DESCRIPTORS.matrix.chunkLimit;
@@ -557,6 +564,8 @@ interface CodeWindow {
   /** The expiry of the code the window belongs to, which names it. */
   expiresAt: string;
   rooms: string[];
+  /** The inviters whose direct chats all qualified, so none was joined. Absent unless the window was crowded. */
+  crowd?: string[];
 }
 
 /** The file the open code window is kept in. Creates nothing. */
@@ -574,7 +583,27 @@ function readCodeWindow(stateRoot: string, identity: string): CodeWindow | null 
   }
   const file = asRecord(parsed);
   if (typeof file?.expiresAt !== 'string' || !Array.isArray(file.rooms)) return null;
-  return { schemaVersion: 1, expiresAt: file.expiresAt, rooms: file.rooms.filter((room): room is string => typeof room === 'string') };
+  const crowd = Array.isArray(file.crowd) ? file.crowd.filter((inviter): inviter is string => typeof inviter === 'string') : [];
+  return {
+    schemaVersion: 1,
+    expiresAt: file.expiresAt,
+    rooms: file.rooms.filter((room): room is string => typeof room === 'string'),
+    ...(crowd.length > 0 ? { crowd } : {}),
+  };
+}
+
+/**
+ * The inviters whose direct chats all qualified for one link code, so the
+ * listener joined none of them. Setup reads it while it waits for the link,
+ * so the operator learns why nothing was joined.
+ *
+ * @param expiresAt - The expiry of the code setup issued, which names its window.
+ * @returns The inviters, or null when that code's window was not crowded.
+ */
+export function readMatrixWindowCrowd(stateRoot: string, identity: string, expiresAt: string): string[] | null {
+  const window = readCodeWindow(stateRoot, identity);
+  if (window === null || window.expiresAt !== expiresAt || window.rooms.length > 0 || window.crowd === undefined) return null;
+  return window.crowd;
 }
 
 /** Save the code window, or remove it once it closed. */
@@ -585,6 +614,38 @@ function writeCodeWindow(stateRoot: string, identity: string, window: CodeWindow
   }
   ensureChannelState(stateRoot, identity);
   writeStateFile(windowFile(stateRoot, identity), window);
+}
+
+/** The lockout one window's wrong codes earned, kept across restarts because Matrix counts those codes across every room. */
+interface LinkWindowLockout {
+  schemaVersion: 1;
+  /** The expiry of the code whose wrong guesses caused the lock. */
+  expiresAt: string;
+  lockedUntil: string;
+}
+
+/** The file the link-window lockout is kept in. Creates nothing. */
+function windowLockoutFile(stateRoot: string, identity: string): string {
+  return join(matrixStateFolder(stateRoot, identity), 'code-lockout.json');
+}
+
+/** Read the link-window lockout, or null when none was recorded or the file does not read. */
+function readWindowLockout(stateRoot: string, identity: string): LinkWindowLockout | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(readFileSync(windowLockoutFile(stateRoot, identity), 'utf8'));
+  } catch {
+    return null;
+  }
+  const file = asRecord(parsed);
+  if (typeof file?.expiresAt !== 'string' || typeof file.lockedUntil !== 'string') return null;
+  return { schemaVersion: 1, expiresAt: file.expiresAt, lockedUntil: file.lockedUntil };
+}
+
+/** Save the link-window lockout. */
+function writeWindowLockout(stateRoot: string, identity: string, lockout: LinkWindowLockout): void {
+  ensureChannelState(stateRoot, identity);
+  writeStateFile(windowLockoutFile(stateRoot, identity), lockout);
 }
 
 /** The file the unanswered invites are kept in. Creates nothing. */
@@ -693,6 +754,10 @@ export function createMatrixTransport(options: MatrixTransportOptions): MatrixTr
   let sweptAt: number | null = null;
   // The rooms this process already logged as shared, so a busy shared room writes one line and not one per message.
   const sharedLogged = new Set<string>();
+  // The window rooms a per-chat lockout closed, so a stranger who keeps sending codes gets one lockout reply and no more.
+  const lockedWindowRooms = new Set<string>();
+  // The lockout id each room was last told about, so the hundreds of guesses after it starts raise one reply per room and no more.
+  const windowLockoutTold = new Map<string, string>();
   // A stop that lands during a pause resolves this gate, so the loop wakes at once instead of waiting the delay out.
   let releaseStop: () => void = () => {};
   const stopGate = new Promise<void>((resolve) => { releaseStop = resolve; });
@@ -920,25 +985,53 @@ export function createMatrixTransport(options: MatrixTransportOptions): MatrixTr
 
     // P3. The link decides whether this room may speak for an actor at all.
     const link = resolveLink(options.stateRoot, options.identity, CHANNEL, event.chatId, event.senderId);
-    if (!link.ok) {
-      // A damaged links file must not drop a message, so the event stays without a seen record.
-      if (link.reason !== 'channel-unlinked') throw new Error(`${link.reason}: ${link.detail ?? ''}`);
+    // A damaged links file must not drop a message, so the event stays without a seen record.
+    if (!link.ok && link.reason !== 'channel-unlinked') throw new Error(`${link.reason}: ${link.detail ?? ''}`);
 
+    // Matrix can open several rooms around one code, so the code's attempts and its lockout belong to the window and not to any one room.
+    if (/^[0-9]{6}$/.test(event.text.trim())) {
+      // A sender the room never linked gets no reply on any of these paths, which is this transport's rule everywhere, though their guess still counts against the window.
+      const senderMismatch = !link.ok && link.detail === 'sender mismatch';
+      const windowLockout = activeWindowLockout();
+      if (windowLockout !== null) {
+        // A room is told once while the lock holds, so a flood of guesses never queues a flood of replies.
+        const told = windowLockoutTold.get(event.chatId) === windowLockout.lockedUntil;
+        windowLockoutTold.set(event.chatId, windowLockout.lockedUntil);
+        markSeen(event.messageId, null);
+        queueReply(told || senderMismatch ? null : REPLIES.M13({ seconds: windowLockout.secondsLeft }), event);
+        return { emitted: false, runStarted: false };
+      }
+
+      const linksForCode = readLinks(options.stateRoot, options.identity);
+      if (!linksForCode.ok) throw new Error(`${linksForCode.reason}: ${linksForCode.detail ?? ''}`);
+      const pendingCode = linksForCode.value.codes[CHANNEL];
+      if (pendingCode !== undefined && Date.parse(pendingCode.expiresAt) > now().getTime()) {
+        const attempt = spendPendingCode(options.stateRoot, options.identity, CHANNEL, event.text, now());
+        if (!attempt.ok) throw new Error(`${attempt.reason}: ${attempt.detail ?? ''}`);
+        if (attempt.value === 'wrong') {
+          // The count lives on the code itself, so the fifth guess spends it whichever room sent it, and the window closes with it.
+          const failures = pendingCode.failures + 1;
+          let pairReply: string;
+          if (failures >= MAX_PAIR_ATTEMPTS) {
+            const lockedUntil = new Date(now().getTime() + PAIR_LOCKOUT_SECS * 1000).toISOString();
+            writeWindowLockout(options.stateRoot, options.identity, { schemaVersion: 1, expiresAt: pendingCode.expiresAt, lockedUntil });
+            windowLockoutTold.set(event.chatId, lockedUntil);
+            pairReply = REPLIES.M13({ seconds: PAIR_LOCKOUT_SECS });
+          } else {
+            pairReply = REPLIES.M12({ codesLeft: MAX_PAIR_ATTEMPTS - failures });
+          }
+          markSeen(event.messageId, null);
+          queueReply(senderMismatch ? null : pairReply, event);
+          return { emitted: false, runStarted: false };
+        }
+      }
+    }
+
+    if (!link.ok) {
       // A sender who is not the person the room linked is dropped in silence.
       if (link.detail === 'sender mismatch') {
         markSeen(event.messageId, null);
         return { emitted: false, runStarted: false };
-      }
-
-      // A room joined only for the code window never spends the pending code: a six-digit line that is not the code is dropped without a reply.
-      if (windowRoom(event.chatId) && /^[0-9]{6}$/.test(event.text.trim())) {
-        const links = readLinks(options.stateRoot, options.identity);
-        const pending = links.ok ? links.value.codes[CHANNEL] : undefined;
-        const attempt = Buffer.from(event.text.trim());
-        if (pending === undefined || pending.code.length !== attempt.length || !timingSafeEqual(Buffer.from(pending.code), attempt)) {
-          markSeen(event.messageId, null);
-          return { emitted: false, runStarted: false };
-        }
       }
 
       // A room with no link pairs by the code it sends back.
@@ -971,6 +1064,11 @@ export function createMatrixTransport(options: MatrixTransportOptions): MatrixTr
           break;
         case 'locked':
           pairReply = REPLIES.M13({ seconds: pair.value.secondsLeft });
+          // Every wrong code counted against the code, so a window room is locked out with the rest; it is told once and left when the window closes.
+          if (windowRoom(event.chatId)) {
+            if (lockedWindowRooms.has(event.chatId)) pairReply = null;
+            lockedWindowRooms.add(event.chatId);
+          }
           break;
       }
 
@@ -1265,6 +1363,30 @@ export function createMatrixTransport(options: MatrixTransportOptions): MatrixTr
     writeCodeWindow(options.stateRoot, options.identity, null);
   };
 
+  /**
+   * The operator's own Matrix user id, when it is stored. A value that is not
+   * a user id is logged and read as unset, so a typo never admits anyone.
+   */
+  const operatorId = (): string | null => {
+    const read = resolveSecret(options.stateRoot, options.identity, `${options.secretName}${MATRIX_OPERATOR_SUFFIX}`, secretOptions);
+    if (!read.ok) return null;
+    const value = read.value.trim();
+    if (/^@[^\s:]+:\S+$/.test(value)) return value;
+    log(`bots: ${CHANNEL} secret ${options.secretName}${MATRIX_OPERATOR_SUFFIX} is not a Matrix user id such as @you:example.org, so it is ignored`);
+    return null;
+  };
+
+  /** The active window-wide pairing lock, or null when none is recorded or its time has passed. */
+  const activeWindowLockout = (): { lockedUntil: string; secondsLeft: number } | null => {
+    const lockout = readWindowLockout(options.stateRoot, options.identity);
+    if (lockout === null) return null;
+    const leftMs = Date.parse(lockout.lockedUntil) - now().getTime();
+    if (leftMs > 0) return { lockedUntil: lockout.lockedUntil, secondsLeft: Math.ceil(leftMs / 1000) };
+    // A lock whose time has passed is dropped, so the folder holds no record that reads as a lock.
+    rmSync(windowLockoutFile(options.stateRoot, options.identity), { force: true });
+    return null;
+  };
+
   /** Whether one room was joined under the open code window and is not linked yet. */
   const windowRoom = (roomId: string): boolean => readCodeWindow(options.stateRoot, options.identity)?.rooms.includes(roomId) === true;
 
@@ -1419,12 +1541,19 @@ export function createMatrixTransport(options: MatrixTransportOptions): MatrixTr
         await joinInvited(base, token, roomId);
       }
       // The code window admits one direct chat, and only when one alone qualifies, so a flood of invites wins nothing.
-      const qualifying = Object.entries(waiting).filter(([, invite]) => fromWindow(invite, links));
+      // With the operator's own id stored, only that person's invite can qualify, so no stranger can win or crowd the window.
+      const operator = operatorId();
+      const qualifying = Object.entries(waiting).filter(([, invite]) => fromWindow(invite, links) && (operator === null || invite.inviter === operator));
       const pendingCode = links.ok ? links.value.codes[CHANNEL] : undefined;
       const window = readCodeWindow(options.stateRoot, options.identity);
       const windowUsed = window !== null && pendingCode !== undefined && window.expiresAt === pendingCode.expiresAt && window.rooms.length > 0;
-      if (qualifying.length > 1 && !windowUsed) {
-        log(`bots: ${CHANNEL} joined no invite for the link code, because ${qualifying.length} direct chats qualify, from ${qualifying.map(([, invite]) => invite.inviter).join(', ')}`);
+      if (qualifying.length > 1 && !windowUsed && pendingCode !== undefined) {
+        const crowd = qualifying.map(([, invite]) => invite.inviter);
+        log(`bots: ${CHANNEL} joined no invite for the link code, because ${qualifying.length} direct chats qualify, from ${crowd.join(', ')}`);
+        // The crowd is recorded under the code, so setup can tell the operator while it waits.
+        if (JSON.stringify(window?.crowd ?? null) !== JSON.stringify(crowd) || window?.expiresAt !== pendingCode.expiresAt) {
+          writeCodeWindow(options.stateRoot, options.identity, { schemaVersion: 1, expiresAt: pendingCode.expiresAt, rooms: [], crowd });
+        }
       } else if (qualifying.length === 1 && !windowUsed && pendingCode !== undefined) {
         const [roomId] = qualifying[0];
         delete waiting[roomId];

@@ -18,7 +18,7 @@ import { channelLockFile, readChannelConfig, readListenerHealth, withStateLock, 
 import { clearDiscordHealth, createDiscordTransport } from './channel-discord.js';
 import { createIMessageTransport, realIMessageDatabasePath } from './channel-imessage.js';
 import { channelSecretMax, readLinks, readRoster, rosterAdd, startLink, unlinkChannel } from './channel-link.js';
-import { createMatrixTransport, MATRIX_HOMESERVER_SUFFIX } from './channel-matrix.js';
+import { createMatrixTransport, MATRIX_HOMESERVER_SUFFIX, MATRIX_OPERATOR_SUFFIX, readMatrixWindowCrowd } from './channel-matrix.js';
 import { createNtfyTransport, NTFY_LINK_SUFFIX, NTFY_SERVER_SUFFIX } from './channel-ntfy.js';
 import { createSignalTransport, SIGNAL_DAEMON_URL } from './channel-signal.js';
 import { createSlackTransport } from './channel-slack.js';
@@ -880,12 +880,20 @@ function linkStep(options: ChannelSetupOptions, base: string, probed: ProbedName
       }
 
       const expiresAt = Date.parse(started.value.expiresAt);
+      let crowdTold = '';
       while (options.host.now().getTime() < expiresAt) {
         await options.host.sleep(LINK_POLL_MS);
         const links = readLinks(options.stateRoot, options.identity);
         if (!links.ok) return { state: 'failed', detail: links.reason };
         if (hasLink(links.value, options.channel)) {
           return { state: 'done', detail: null, undo: { kind: 'link', channel: options.channel } };
+        }
+        // A crowded Matrix window joins no direct chat at all, so the operator learns who opened them and how to get past it while the code still lives.
+        const crowd = options.channel === 'matrix' ? readMatrixWindowCrowd(options.stateRoot, options.identity, started.value.expiresAt) : null;
+        if (crowd !== null && crowd.join(',') !== crowdTold) {
+          crowdTold = crowd.join(',');
+          options.io.out(`bots: matrix joined no direct chat for this code, because ${crowd.length} direct chats qualify, from ${crowd.join(', ')}`);
+          options.io.out(`bots: reject the invites that are not yours from the bot account, then run this again, or store your own Matrix user id with bots secret set ${base}${MATRIX_OPERATOR_SUFFIX} so only your direct chat is joined`);
         }
       }
 

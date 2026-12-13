@@ -16,7 +16,7 @@ import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { pairChat, readLinks, rosterAdd, startLink } from '../lib/channel-link.js';
+import { LINK_CODE_TTL_MS, PAIR_LOCKOUT_SECS, pairChat, readLinks, rosterAdd, startLink } from '../lib/channel-link.js';
 import {
   BOT_UNKNOWN_REPLY,
   createMatrixTransport,
@@ -24,11 +24,13 @@ import {
   MATRIX_ENCRYPTED_REPLY,
   MATRIX_GAP_REPLY,
   MATRIX_HOMESERVER_SUFFIX,
+  MATRIX_OPERATOR_SUFFIX,
   MATRIX_REPLY_TARGET_REPLY,
   MATRIX_RETRY_WINDOW_MS,
   matrixHomeserverBase,
   matrixStateFolder,
   matrixTxnId,
+  readMatrixWindowCrowd,
   readRoomMembers,
   readSyncToken,
   roomEncrypted,
@@ -207,6 +209,8 @@ async function fakeHomeserver(): Promise<FakeHomeserver> {
     });
   });
   servers.push(server);
+  // A homeserver keeps a client's connection open across a long pause, so the fake does too and a sync after thousands of events never meets a socket it closed.
+  server.keepAliveTimeout = 120_000;
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', () => resolve()));
   const { port } = server.address() as AddressInfo;
   return { ...fake, url: `http://127.0.0.1:${port}` };
@@ -978,42 +982,133 @@ describe('invite: the bot joins only a room a linked person or a waiting link co
     for (let at = 0; at < 25; at += 1) flood[`!flood${at}:fake.test`] = inviteFrom('@mallory:fake.test', { direct: true });
     fake.syncs.push({ next_batch: 's-3', rooms: { invite: flood } });
     await transport.syncOnce();
-    expect(startLink({ stateRoot: world.stateRoot, identity: world.identity, channel: 'matrix', actor: 'ada' }).ok).toBe(true);
+    const code = startLink({ stateRoot: world.stateRoot, identity: world.identity, channel: 'matrix', actor: 'ada' });
+    if (!code.ok) throw new Error(code.reason);
     await transport.syncOnce();
 
     expect(fake.requests.filter((request) => request.path.endsWith('/join'))).toEqual([]);
+    // The crowd is recorded under the code, so setup can tell the operator who opened the chats.
+    expect(readMatrixWindowCrowd(world.stateRoot, world.identity, code.value.expiresAt)?.slice().sort()).toEqual([ADA, '@mallory:fake.test']);
     const kept = JSON.parse(readFileSync(join(matrixStateFolder(world.stateRoot, world.identity), 'invites.json'), 'utf8')) as { invites: Record<string, { inviter: string }> };
     expect(Object.values(kept.invites).map((invite) => invite.inviter).sort()).toEqual([ADA, '@mallory:fake.test']);
     expect(Object.keys(kept.invites)).toContain(operators);
     expect(logs.some((line) => line.includes('joined no invite for the link code') && line.includes(ADA) && line.includes('@mallory:fake.test'))).toBe(true);
   });
 
-  it('never lets wrong codes from a room joined for the window spend the pending code, and leaves that room when the code runs out unused', async () => {
+  it('counts a wrong code from any window room toward one limit, so 2000 guesses spend the code and the right one never links', async () => {
+    const fake = await fakeHomeserver();
+    const world = matrixWorld(fake.url);
+    linkAda(world);
+    const transport = transportFor(world, [], { sendTimeoutMs: 30_000 });
+    await learnPosition(transport, fake);
+    const strangers = '!won-window:fake.test';
+    const mallory = '@mallory:fake.test';
+    fake.members.set(strangers, [BOT, mallory]);
+    const code = startLink({ stateRoot: world.stateRoot, identity: world.identity, channel: 'matrix', actor: 'ada' });
+    if (!code.ok) throw new Error(code.reason);
+    // The stranger's direct chat is the only one near the code, so it wins the window and is joined.
+    fake.syncs.push({ next_batch: 's-2', rooms: { invite: { [strangers]: inviteFrom(mallory, { direct: true }) } } });
+    await transport.syncOnce();
+    expect(joinedRoom(fake, strangers)).toBe(true);
+
+    const wrong = (at: number): string => String((Number(code.value.code) + 1 + at) % 1_000_000).padStart(6, '0');
+    // Four guesses come from the room that won the window and the rest from a room already linked, so the fifth guess only spends the code if both rooms share one count.
+    const guesses = [
+      ...Array.from({ length: 4 }, (_, at) => textEvent(`$guess${at}`, wrong(at), mallory)),
+      ...Array.from({ length: 1996 }, (_, at) => textEvent(`$guess${at + 4}`, wrong(at + 4), ADA)),
+    ];
+    fake.syncs.push(batch('s-3', { [strangers]: guesses.slice(0, 4), [ROOM]: guesses.slice(4) }));
+    expect(await transport.syncOnce()).toMatchObject({ ok: true, events: 2000 });
+    const spent = readLinks(world.stateRoot, world.identity);
+    if (!spent.ok) throw new Error(spent.reason);
+    expect(spent.value.codes.matrix).toBeUndefined();
+    expect(spent.value.lockouts).toEqual({});
+    expect(roomLines(world, strangers)).toEqual([
+      REPLIES.M12({ codesLeft: 4 }),
+      REPLIES.M12({ codesLeft: 3 }),
+      REPLIES.M12({ codesLeft: 2 }),
+      REPLIES.M12({ codesLeft: 1 }),
+    ]);
+    const locked = roomLines(world, ROOM);
+    expect(locked).toHaveLength(1);
+    expect(locked[0]).toMatch(/^This chat is locked for [0-9]+ more seconds after five wrong codes\.$/);
+
+    // The right code afterwards meets the window's lock rather than pairing, and the closed window leaves the room.
+    fake.syncs.push(batch('s-4', { [strangers]: [textEvent('$late', code.value.code, mallory)] }));
+    expect(await transport.syncOnce()).toMatchObject({ ok: true });
+    const after = readLinks(world.stateRoot, world.identity);
+    if (!after.ok) throw new Error(after.reason);
+    expect(after.value.links[`matrix:${strangers}`]).toBeUndefined();
+    expect(roomLines(world, strangers)).toHaveLength(5);
+    expect(roomLines(world, strangers)[4]).toMatch(/^This chat is locked for [0-9]+ more seconds after five wrong codes\.$/);
+    expect(fake.requests.some((request) => request.method === 'POST' && request.path.endsWith(`${encodeURIComponent(strangers)}/leave`))).toBe(true);
+  }, 120_000);
+
+  it('lifts the window lock once its five minutes pass, so a new code counts from zero', async () => {
+    const fake = await fakeHomeserver();
+    const world = matrixWorld(fake.url);
+    linkAda(world);
+    let clock = Date.now();
+    const transport = transportFor(world, [], { now: () => new Date(clock) });
+    await learnPosition(transport, fake);
+    const wrong = (code: string, at: number): string => String((Number(code) + 1 + at) % 1_000_000).padStart(6, '0');
+    const first = startLink({ stateRoot: world.stateRoot, identity: world.identity, channel: 'matrix', actor: 'ada', now: new Date(clock) });
+    if (!first.ok) throw new Error(first.reason);
+
+    // Five guesses from the room already linked spend the code and lock the window, though no room was joined for it.
+    fake.syncs.push(batch('s-2', { [ROOM]: Array.from({ length: 5 }, (_, at) => textEvent(`$spent${at}`, wrong(first.value.code, at), ADA)) }));
+    await transport.syncOnce();
+    expect(roomLines(world, ROOM).at(-1)).toMatch(/^This chat is locked for [0-9]+ more seconds after five wrong codes\.$/);
+
+    // Past the lock a guess counts again, so a fresh code is guessed against normally instead of being refused as locked.
+    clock += PAIR_LOCKOUT_SECS * 1000 + 60_000;
+    const second = startLink({ stateRoot: world.stateRoot, identity: world.identity, channel: 'matrix', actor: 'ada', now: new Date(clock) });
+    if (!second.ok) throw new Error(second.reason);
+    fake.syncs.push(batch('s-3', { [ROOM]: [textEvent('$fresh', wrong(second.value.code, 0), ADA)] }));
+    await transport.syncOnce();
+    expect(roomLines(world, ROOM).at(-1)).toBe(REPLIES.M12({ codesLeft: 4 }));
+  });
+
+  it('leaves a room joined for a code that ran out unused', async () => {
     const fake = await fakeHomeserver();
     const world = matrixWorld(fake.url);
     rosterAdd(world.stateRoot, world.identity, 'ada', 'owner');
     let clock = Date.now();
     const transport = transportFor(world, [], { now: () => new Date(clock) });
     await learnPosition(transport, fake);
-    const strangers = '!won-window:fake.test';
-    const mallory = '@mallory:fake.test';
-    fake.members.set(strangers, [BOT, mallory]);
+    const room = '!ran-out:fake.test';
+    fake.members.set(room, [BOT, ADA]);
     const code = startLink({ stateRoot: world.stateRoot, identity: world.identity, channel: 'matrix', actor: 'ada', now: new Date(clock) });
     if (!code.ok) throw new Error(code.reason);
-    fake.syncs.push({ next_batch: 's-2', rooms: { invite: { [strangers]: inviteFrom(mallory, { direct: true }) } } });
+    fake.syncs.push({ next_batch: 's-2', rooms: { invite: { [room]: inviteFrom(ADA, { direct: true }) } } });
     await transport.syncOnce();
-    expect(joinedRoom(fake, strangers)).toBe(true);
+    expect(joinedRoom(fake, room)).toBe(true);
 
-    const wrong = code.value.code === '000000' ? '111111' : '000000';
-    fake.syncs.push(batch('s-3', { [strangers]: Array.from({ length: 6 }, (_, at) => textEvent(`$wrong${at}`, wrong, mallory)) }));
+    // Nobody sent the code, so the next sync past its expiry closes the window and leaves the room it had joined.
+    clock += LINK_CODE_TTL_MS + 60_000;
+    fake.syncs.push({ next_batch: 's-3' });
     await transport.syncOnce();
-    const links = readLinks(world.stateRoot, world.identity);
-    expect(links.ok && links.value.codes.matrix).toMatchObject({ code: code.value.code, failures: 0 });
-    expect(roomLines(world, strangers)).toEqual([]);
+    expect(fake.requests.some((request) => request.method === 'POST' && request.path.endsWith(`${encodeURIComponent(room)}/leave`))).toBe(true);
+  });
 
-    clock += 6 * 60_000;
+  it('admits only the operator\'s own invite to the window once their Matrix id is stored, so a stranger\'s fresh invite neither wins nor crowds it', async () => {
+    const fake = await fakeHomeserver();
+    const world = matrixWorld(fake.url);
+    rosterAdd(world.stateRoot, world.identity, 'ada', 'owner');
+    const stored = setSecret({ stateRoot: world.stateRoot, identity: world.identity, name: `matrix${MATRIX_OPERATOR_SUFFIX}`, value: ADA, store: 'file', setBy: null, env: { PATH: '' } });
+    if (!stored.ok) throw new Error(stored.reason);
+    const transport = transportFor(world);
+    await learnPosition(transport, fake);
+    const operators = '!operator:fake.test';
+    const strangers = '!stranger:fake.test';
+    const code = startLink({ stateRoot: world.stateRoot, identity: world.identity, channel: 'matrix', actor: 'ada' });
+    if (!code.ok) throw new Error(code.reason);
+    fake.syncs.push({ next_batch: 's-2', rooms: { invite: { [strangers]: inviteFrom('@mallory:fake.test', { direct: true }), [operators]: inviteFrom(ADA, { direct: true }) } } });
     await transport.syncOnce();
-    expect(fake.requests.some((request) => request.method === 'POST' && request.path.endsWith(`${encodeURIComponent(strangers)}/leave`))).toBe(true);
+
+    expect(joinedRoom(fake, operators)).toBe(true);
+    expect(joinedRoom(fake, strangers)).toBe(false);
+    expect(readMatrixWindowCrowd(world.stateRoot, world.identity, code.value.expiresAt)).toBeNull();
   });
 });
 
