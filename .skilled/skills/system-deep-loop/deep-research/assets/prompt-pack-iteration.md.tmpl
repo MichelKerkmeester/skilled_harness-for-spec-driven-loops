@@ -90,10 +90,16 @@ Every `finding` row MUST carry `"sources":["<repo-relative file path or URL>", .
 
 In the iteration narrative, cite code as `[SOURCE: <repo-relative path>:<line>]` with the path as it is now. `validate.sh --strict` resolves each one through its `SOURCE_TAGS` rule and warns on a file that is gone, a file that moved, or a line past the end. A resolved tag only proves the path and line exist, so the cited lines must still say what you claim.
 
+A `finding` row may also carry `"citations":[{"ref":"<repo-relative file path:start-end or URL>","quote":"<verbatim text from the cited lines>","snapshot":"<snapshot path for a URL ref>"}]`. `ref` is `path:start-end` for a file or a URL, and `quote` is verbatim text from the cited lines, because a resolved path and line only prove that the lines exist. For a web page, save the fetched page under `<artifact_dir>/source-snapshots/iter-NNN/` in this run's artifact directory (the directory that holds `iterations/` and `deltas/`), and name that file in the optional `snapshot` field; the runner redacts and hashes it and keeps it untracked.
+
+A `finding` row may also carry `"oracleKind"` with one of `execution`, `static_analysis`, `citation`, `external`, `model_judgment`, `benchmark` or `human_review`. `oracleKind` is a declaration only: the runner derives the trust tier from it and ignores any tier you write.
+
+The `iteration` row may also carry `"evidenceUse":{"benchmarkGold":<true|false>,"privateData":<true|false>,"note":"<what was used>"}` — `{benchmarkGold, privateData, note}` — to declare that the iteration used an answer key or private data. Omit it when neither applies; a missing field reads as not declared.
+
 Example delta file contents (one iteration):
 ```json
-{"type":"iteration","iteration":3,"runId":"<run session id>","sessionId":"<run session id>","lineageId":"<run session id>","mode":"research","target_agent":"deep-research","agent_definition_loaded":true,"resolved_route":"Resolved route: mode=research target_agent=deep-research","newInfoRatio":0.62,"status":"insight","focus":"...","answeredQuestions":["<exact text of each strategy key question this iteration answered>"]}
-{"type":"finding","id":"f-iter003-001","severity":"P1","label":"...","iteration":3,"sources":["<repo-relative file path or URL>"]}
+{"type":"iteration","iteration":3,"runId":"<run session id>","sessionId":"<run session id>","lineageId":"<run session id>","mode":"research","target_agent":"deep-research","agent_definition_loaded":true,"resolved_route":"Resolved route: mode=research target_agent=deep-research","newInfoRatio":0.62,"status":"insight","focus":"...","answeredQuestions":["<exact text of each strategy key question this iteration answered>"],"evidenceUse":{"benchmarkGold":false,"privateData":false,"note":"..."}}
+{"type":"finding","id":"f-iter003-001","severity":"P1","label":"...","iteration":3,"sources":["<repo-relative file path or URL>"],"citations":[{"ref":"<repo-relative file path:start-end or URL>","quote":"<verbatim text from the cited lines>","snapshot":"<snapshot path for a URL ref>"}],"oracleKind":"citation"}
 {"type":"invariant","id":"inv-iter003-001","label":"...","iteration":3}
 {"type":"observation","id":"obs-iter003-001","packet":"007","classification":"real","iteration":3}
 {"type":"edge","id":"e-iter003-001","relation":"VIOLATES","source":"obs-001","target":"inv-001","iteration":3}

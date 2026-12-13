@@ -17,6 +17,8 @@ const require = createRequire(import.meta.url);
 type LineageDataFixture = {
   label: string;
   registry: Record<string, unknown> | null;
+  lineageDir?: string;
+  stateRecords?: Array<Record<string, unknown>>;
   kind?: string;
   model?: string;
   reasoningEffort?: string | null;
@@ -1106,6 +1108,98 @@ describe('mergeReviewRegistries — strongest-restriction', () => {
     expect(result.lineageExecutors).toEqual({
       bare: { kind: 'unknown', model: 'unknown', reasoningEffort: null },
       glm: { kind: 'cli-opencode', model: 'llmgateway/glm-5.3-flash', reasoningEffort: 'max' },
+    });
+  });
+});
+
+describe('merge registries — evidence trust tiers', () => {
+  it('carries every lineage tier list into the merged research registry, strongest first', () => {
+    const result = mergeResearchRegistries([
+      {
+        label: 'beta',
+        registry: {
+          keyFindings: [{ id: 'F2', title: 'Beta finding' }],
+          openQuestions: [],
+          ruledOutDirections: [],
+          evidenceIntegrity: {
+            findings: [
+              { findingId: 'F2', iteration: 2, oracleKind: 'citation', trustTier: 'weak' },
+              // Capture caps a research tier at medium, so a stronger claim is read down.
+              { findingId: 'F3', iteration: 3, oracleKind: 'execution', trustTier: 'strong' },
+            ],
+          },
+        },
+      },
+      {
+        label: 'alpha',
+        registry: {
+          keyFindings: [{ id: 'F1', title: 'Alpha finding' }],
+          openQuestions: [],
+          ruledOutDirections: [],
+          evidenceIntegrity: {
+            findings: [{ findingId: 'F1', iteration: 1, oracleKind: 'execution', trustTier: 'medium' }],
+          },
+        },
+      },
+    ]);
+
+    expect(result.evidenceIntegrity).toEqual({
+      findings: [
+        { findingId: 'F1', iteration: 1, oracleKind: 'execution', trustTier: 'medium', lineage: 'alpha' },
+        { findingId: 'F3', iteration: 3, oracleKind: 'execution', trustTier: 'medium', lineage: 'beta' },
+        { findingId: 'F2', iteration: 2, oracleKind: 'citation', trustTier: 'weak', lineage: 'beta' },
+      ],
+    });
+  });
+
+  it('adds no evidenceIntegrity key when no lineage carries a tier list', () => {
+    const result = mergeResearchRegistries([
+      { label: 'alpha', registry: { keyFindings: [{ id: 'F1', title: 'Alpha finding' }], openQuestions: [], ruledOutDirections: [] } },
+    ]);
+
+    expect(result).not.toHaveProperty('evidenceIntegrity');
+  });
+
+  it('raises a review lineage sidecar tier to strong only when its own state log confirmed it cross-executor', () => {
+    const reviewDir = makeTempDir('fanout-merge-evidence-tier-');
+    mkdirSync(join(reviewDir, 'evidence'), { recursive: true });
+    writeFileSync(
+      join(reviewDir, 'evidence', 'iter-001.json'),
+      `${JSON.stringify({
+        sidecarVersion: 1,
+        iteration: 1,
+        loopType: 'review',
+        findings: [
+          { findingId: 'R1-P1-001', oracleKind: 'execution', trustTier: 'medium' },
+          { findingId: 'R1-P1-002', oracleKind: 'citation', trustTier: 'weak' },
+        ],
+      })}\n`,
+    );
+
+    const result = mergeReviewRegistries([
+      {
+        label: 'alpha',
+        registry: {
+          openFindings: [
+            { findingId: 'R1-P1-001', severity: 'P1', status: 'active', title: 'Stop reason dropped' },
+            { findingId: 'R1-P1-002', severity: 'P2', status: 'active', title: 'Naming nit' },
+          ],
+        },
+        lineageDir: reviewDir,
+        // A second executor confirmed only the first claim; the same-model row on the
+        // second proves nothing about the executor that produced it.
+        stateRecords: [
+          { type: 'event', event: 'claim_adjudication', findingId: 'R1-P1-001', verifierRelation: 'cross-executor', checkStatus: 'confirmed' },
+          { type: 'event', event: 'claim_adjudication', findingId: 'R1-P1-002', verifierRelation: 'same-model', checkStatus: 'confirmed' },
+        ],
+      },
+    ]);
+
+    expect(result.evidenceIntegrity).toEqual({
+      findings: [
+        { findingId: 'R1-P1-001', iteration: 1, oracleKind: 'execution', trustTier: 'strong', lineage: 'alpha' },
+        { findingId: 'R1-P1-002', iteration: 1, oracleKind: 'citation', trustTier: 'weak', lineage: 'alpha' },
+      ],
     });
   });
 });

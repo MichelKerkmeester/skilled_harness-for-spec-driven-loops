@@ -1747,6 +1747,14 @@ workflow:
             - "executor_missing — non-native executor did not record provenance"
             - "dispatch_failure_logged — last record is an explicit dispatch_failure event"
 
+      step_record_iteration_evidence:
+        description: "Capture the accepted iteration's citation, seal, read-coverage, trust-tier and evidence-use sidecar"
+        enabled_when: "post_dispatch_validate exited 0"
+        dry_run_boundary: "state-mutation"
+        command: "node .skilled/skills/system-deep-loop/runtime/scripts/record-iteration-evidence.cjs --loop-type research --artifact-dir {artifact_dir} --iteration {current_iteration}"
+        working_directory: "{repo_root}"
+        on_failure: "Exit 2 means the capture threw: log its stderr line as a config_warning bookkeeping event and continue, so a failed capture never stops the loop."
+
       step_run_now_restore_check:
         action: "Record a run-now sentinel recreated during the completed dispatch"
         command: |
@@ -2054,6 +2062,9 @@ workflow:
             6. After the mandatory `## Eliminated Alternatives` section and before Section 12 Open Questions, add `## Divergence Map` with saturated directions, pivots taken, evidence and Council artifact references, pivot failures and audited overrides, and the remaining frontier from `{state_paths.registry}`.
           Divergence Map documents breadth. Never claim the topic converged merely because divergent mode broadened the investigated frontier.
           Preserve machine-owned markers so the reducer-owned registry, dashboard, and strategy anchors can be refreshed on re-run without mutating prior synthesis. (Note: a `completed-continue` extension keeps the prior synthesis as `synthesis-v{generation}-r{continuedFromRun}.md` before re-synthesis. See `deep-research/references/protocol/loop-protocol.md §Lifecycle Branch Contract`.)
+          Order the synthesized claims by `trustTier` from the `evidenceIntegrity.findings` list in `{state_paths.registry}`, strong first.
+          Flag every citation entry in `evidenceIntegrity.citations` as unverified.
+          When `evidenceIntegrity.contaminatedIterations` is not empty, state a contamination warning naming each iteration it lists with its declared flags.
         output: "{state_paths.research_output}"
 
       step_convergence_report:

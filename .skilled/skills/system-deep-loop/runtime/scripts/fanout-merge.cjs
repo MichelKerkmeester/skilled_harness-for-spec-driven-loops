@@ -26,12 +26,16 @@ const {
   findingKeys,
 } = require('../lib/deep-loop/iteration-findings.cjs');
 const { assertKnownFlags } = require('./lib/cli-guards.cjs');
+const { deriveEvidenceSeal } = require('./record-iteration-evidence.cjs');
 const { countDistinctFindings } = require('../lib/deep-loop/finding-identity.cjs');
 const {
   readLineageProviderCostUsd,
   summarizeProviderCost,
   passEvidence,
   readLineageCommits,
+  readTimedToolEvents,
+  isSourceRead,
+  readPathsFromToolEvent,
 } = require('./fanout-salvage.cjs');
 const { NODE_STATUSES } = require('./frontier-admit.cjs');
 const { compareCodeUnit: compareText, summarizeTraceabilityResults } = require('./reduce-state.cjs');
@@ -819,6 +823,67 @@ function mergeResearchFrontier(lineageData, frontierPartition) {
   };
 }
 
+// A runner-derived tier says how the evidence behind a finding was established, and the
+// order below is the order synthesis reads it in: the strongest evidence first, and a
+// finding whose tier nobody could read listed last rather than dropped.
+const EVIDENCE_TRUST_TIER_ORDER = ['strong', 'medium', 'weak', 'unrated'];
+
+function evidenceTrustRank(tier) {
+  const index = EVIDENCE_TRUST_TIER_ORDER.indexOf(tier);
+  return index === -1 ? EVIDENCE_TRUST_TIER_ORDER.length - 1 : index;
+}
+
+// Capture caps a research tier at medium because it runs before any second executor can
+// confirm a claim, so a registry that names a stronger tier for research evidence is read
+// with that same cap instead of trusted.
+function normalizeEvidenceTrustTier(value, allowStrong) {
+  const tier = typeof value === 'string' ? value.trim().toLowerCase() : '';
+  if (!EVIDENCE_TRUST_TIER_ORDER.includes(tier)) return 'unrated';
+  return !allowStrong && tier === 'strong' ? 'medium' : tier;
+}
+
+// One merged row per sidecar finding, so a reader can open the pass that reported it and
+// see which lineage produced it. A row naming no finding id names nothing to open, and an
+// unreadable tier is listed as unrated rather than dropped.
+function evidenceFindingRow(entry, lineage, iteration, allowStrong) {
+  if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return null;
+  const findingId = typeof entry.findingId === 'string' ? entry.findingId.trim() : '';
+  if (!findingId) return null;
+  const ownIteration = Number(entry.iteration);
+  const oracleKind = typeof entry.oracleKind === 'string' ? entry.oracleKind.trim() : '';
+  return {
+    findingId,
+    iteration: Number.isFinite(ownIteration) ? ownIteration : iteration,
+    oracleKind: oracleKind || 'unspecified',
+    trustTier: normalizeEvidenceTrustTier(entry.trustTier, allowStrong),
+    lineage,
+  };
+}
+
+function sortEvidenceFindings(findings) {
+  return findings.sort((left, right) =>
+    evidenceTrustRank(left.trustTier) - evidenceTrustRank(right.trustTier)
+    || compareText(left.lineage, right.lineage)
+    || left.iteration - right.iteration
+    || compareText(left.findingId, right.findingId));
+}
+
+// The registry's tier list is what synthesis ranks by, so the fan-in concatenates every
+// lineage's list rather than re-deriving a tier it cannot see the sidecars for.
+function collectResearchEvidenceFindings(lineageData) {
+  const findings = [];
+  for (const lineage of lineagesByLabel(lineageData)) {
+    const entries = Array.isArray(lineage.registry?.evidenceIntegrity?.findings)
+      ? lineage.registry.evidenceIntegrity.findings
+      : [];
+    for (const entry of entries) {
+      const row = evidenceFindingRow(entry, lineage.label, 0, false);
+      if (row) findings.push(row);
+    }
+  }
+  return sortEvidenceFindings(findings);
+}
+
 /**
  * Merge research findings registries from all lineages.
  * Deduplicates by findingId; cross-model attribution via lineage labels.
@@ -860,7 +925,9 @@ function mergeResearchRegistries(lineageData, options = {}) {
     ? flattenFindingBucketIndex(findingById, 'id', ['id', 'title'])
     : flattenFindingBuckets(findingById, 'id', ['id', 'title']);
   labelUntrustedFindings(mergedFindings, lineageData, untrustByLineage, 'id');
+  const evidenceFindings = collectResearchEvidenceFindings(lineageData);
   const untrustedLineages = listUntrustedLineages(lineageData);
+  const readCoverage = listReadCoverage(lineageData);
   const openQuestionsById = new Map();
   const resolvedQuestionsById = new Map();
   const ruledOutById = new Map();
@@ -925,6 +992,7 @@ function mergeResearchRegistries(lineageData, options = {}) {
     resolvedQuestions: sortByContentThenId([...resolvedQuestionsById.values()], ['id', 'question', 'text']),
     keyFindings: mergedFindings,
     ruledOutDirections: sortByContentThenId([...ruledOutById.values()], ['id', 'direction']),
+    ...(evidenceFindings.length > 0 ? { evidenceIntegrity: { findings: evidenceFindings } } : {}),
     metrics: {
       iterationsCompleted: totalIters,
       openQuestions: openQuestionsById.size,
@@ -942,6 +1010,7 @@ function mergeResearchRegistries(lineageData, options = {}) {
       coverageBySources: {},
     },
     ...(untrustedLineages.length > 0 ? { untrustedLineages } : {}),
+    ...(readCoverage.length > 0 ? { readCoverage } : {}),
     ...(schemaWarnings.length > 0 ? { schema_mismatch: schemaWarnings } : {}),
     ...(hasFrontier ? { frontier: mergeResearchFrontier(lineageData, options.frontierPartition) } : {}),
   };
@@ -1074,6 +1143,268 @@ function mergeRuledOutCandidates(lineages) {
 }
 
 const LINEAGE_LOG_PATTERN = /^fanout-lineage(\.\d+)?\.out$/;
+const EVIDENCE_SIDECAR_PATTERN = /^iter-(\d+)\.json$/;
+const FILE_REF_PATTERN = /^(.*):(\d+)(?:-(\d+))?$/;
+
+// Comparing two seal references needs the sealed-artifact library's exact-equality
+// helper, which is TypeScript and resolves only once the tsx hook is loaded. Deriving
+// a seal already loads that hook on this path, and a second require is cached.
+function loadSealedReferenceHelpers() {
+  require('tsx/cjs');
+  return require('../lib/sealed-reference-artifacts/index.ts');
+}
+
+/**
+ * List the iterations whose sealed bytes no longer derive the reference their sidecar
+ * recorded. A seal binds a pass to a digest of the narrative and delta captured with it,
+ * so a lineage whose files changed after capture cannot vouch for what that pass found.
+ * The capture script owns the derivation, and reusing it keeps one definition of the
+ * store factory, material and derive call on both sides of the check.
+ *
+ * A lineage with no evidence folder, or with a sidecar missing its seal or loop type,
+ * yields nothing: an absent seal is an unsealed capture, not a broken one.
+ *
+ * @returns {number[]} mismatched iterations, ascending
+ */
+function readLineageSealMismatches(lineageDir) {
+  let names;
+  try {
+    names = fs.readdirSync(path.join(lineageDir, 'evidence'))
+      .filter((entry) => EVIDENCE_SIDECAR_PATTERN.test(entry))
+      .sort();
+  } catch {
+    return [];
+  }
+  const helpers = names.length > 0 ? loadSealedReferenceHelpers() : null;
+  const mismatched = [];
+  for (const name of names) {
+    const iteration = Number(EVIDENCE_SIDECAR_PATTERN.exec(name)[1]);
+    let sidecar;
+    try {
+      sidecar = JSON.parse(fs.readFileSync(path.join(lineageDir, 'evidence', name), 'utf8'));
+    } catch {
+      continue;
+    }
+    if (!sidecar || typeof sidecar !== 'object' || Array.isArray(sidecar)) continue;
+    if (!sidecar.seal || typeof sidecar.seal !== 'object' || Array.isArray(sidecar.seal)) continue;
+    if (sidecar.loopType !== 'research' && sidecar.loopType !== 'review') continue;
+    // A reference that will not derive from the bytes on disk is as unconfirmed as one
+    // that derives to something else, so a failed re-derivation is a mismatch too.
+    try {
+      const derived = deriveEvidenceSeal(sidecar.loopType, lineageDir, iteration);
+      if (derived && helpers.sameReference(derived.binding, sidecar.seal.binding)) continue;
+    } catch {
+      // Fall through: the seal cannot be confirmed.
+    }
+    mismatched.push(iteration);
+  }
+  return mismatched;
+}
+
+// A citation is recorded relative to the checkout while an executor may name an absolute
+// path or reach one through a relative segment, so both sides of every comparison are made
+// repo-relative first. A path outside its checkout is dropped because no citation may reach
+// one, and a dropped path counts as uncovered rather than as a silent match.
+function findCheckoutRoot(startDir) {
+  let current = path.resolve(startDir);
+  while (true) {
+    if (fs.existsSync(path.join(current, '.git'))) return current;
+    const parent = path.dirname(current);
+    if (parent === current) return null;
+    current = parent;
+  }
+}
+
+function normalizeRepoPath(root, value) {
+  if (typeof value !== 'string' || value.trim() === '') return null;
+  const absolute = path.resolve(root, value.trim());
+  const relative = path.relative(root, absolute);
+  if (relative === '' || relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {
+    return null;
+  }
+  return relative.split(path.sep).join('/');
+}
+
+// A read path from one lineage may come from that lineage's own worktree, whose bytes
+// mirror the base checkout at a different prefix, so an absolute path is measured from the
+// checkout that holds it instead of from the merging one.
+function normalizeReadPath(repoRoot, value) {
+  if (typeof value !== 'string' || value.trim() === '') return null;
+  if (!path.isAbsolute(value.trim())) return normalizeRepoPath(repoRoot, value);
+  const ownRoot = findCheckoutRoot(path.dirname(value.trim()));
+  return ownRoot ? normalizeRepoPath(ownRoot, value) : null;
+}
+
+// A file citation keeps its line range for the reader, but a read comparison covers the
+// whole file, so only the path part of the ref is normalized.
+function citationFilePath(ref) {
+  const match = FILE_REF_PATTERN.exec(ref);
+  return match && match[1] ? match[1] : ref;
+}
+
+/**
+ * Compute the file citations of each deferred lineage pass that no read in its own
+ * window covered.
+ *
+ * A lineage writes its log only after its subprocess returns, so the capture step defers
+ * coverage to this merge. Each pass is the tool calls between the previous gateway commit
+ * and its own, the same window the pass-evidence row uses. Only the two JSONL formats
+ * `readTimedToolEvents` parses are compared; any other format, and a log that is missing,
+ * is reported as unsupported instead of flagging honest citations.
+ *
+ * @param {string} lineageDir - The lineage's artifact directory.
+ * @returns {Object<number, {status:string, logFormat:string|null, unreadCitations?:string[], uncertain?:boolean, reason?:string}>}
+ */
+function readLineageUnreadCitations(lineageDir) {
+  let names;
+  try {
+    names = fs.readdirSync(path.join(lineageDir, 'evidence'))
+      .filter((entry) => EVIDENCE_SIDECAR_PATTERN.test(entry))
+      .sort();
+  } catch {
+    return {};
+  }
+
+  const deferred = [];
+  for (const name of names) {
+    let sidecar;
+    try {
+      sidecar = JSON.parse(fs.readFileSync(path.join(lineageDir, 'evidence', name), 'utf8'));
+    } catch {
+      continue;
+    }
+    if (!sidecar || typeof sidecar !== 'object' || Array.isArray(sidecar)) continue;
+    const coverage = sidecar.readCoverage;
+    if (!coverage || coverage.status !== 'deferred') continue;
+    deferred.push({
+      iteration: Number(EVIDENCE_SIDECAR_PATTERN.exec(name)[1]),
+      sidecar,
+      logFormat: typeof coverage.logFormat === 'string' ? coverage.logFormat : null,
+    });
+  }
+  if (deferred.length === 0) return {};
+
+  let log = null;
+  try {
+    log = fs.readFileSync(path.join(lineageDir, 'logs', 'fanout-lineage.out'), 'utf8');
+  } catch {
+    // A missing log cannot prove or disprove a read, so it is reported below.
+  }
+
+  const repoRoot = findCheckoutRoot(__dirname) ?? process.cwd();
+  const windowsByIteration = new Map();
+  let windowStartMs = null;
+  for (const commit of readLineageCommits(lineageDir)) {
+    const committedMs = Date.parse(commit.committedAt);
+    if (!Number.isFinite(committedMs)) continue;
+    if (Number.isInteger(commit.iteration)) {
+      if (!windowsByIteration.has(commit.iteration)) windowsByIteration.set(commit.iteration, []);
+      windowsByIteration.get(commit.iteration).push({ startMs: windowStartMs, endMs: committedMs });
+    }
+    windowStartMs = committedMs;
+  }
+  const events = log === null ? null : readTimedToolEvents(log);
+
+  const byIteration = {};
+  for (const { iteration, sidecar, logFormat } of deferred) {
+    if (logFormat !== 'claude-stream-json' && logFormat !== 'opencode-json') {
+      byIteration[iteration] = { status: 'unsupported', logFormat };
+      continue;
+    }
+    if (log === null) {
+      byIteration[iteration] = { status: 'unsupported', logFormat, reason: 'log_missing' };
+      continue;
+    }
+
+    const windows = windowsByIteration.get(iteration) || [];
+    const inPass = Array.isArray(events)
+      ? events.filter((event) => windows.some(
+        (window) => (window.startMs === null || event.atMs > window.startMs) && event.atMs <= window.endMs,
+      ))
+      : [];
+    // A log the parser cannot time, or one with no event in this pass, leaves a miss
+    // unproven rather than proven, and a source read naming no path is a shell read the
+    // log cannot attribute to a file.
+    let uncertain = !Array.isArray(events) || inPass.length === 0;
+    const readPaths = new Set();
+    for (const event of inPass) {
+      if (!isSourceRead(event)) continue;
+      const named = readPathsFromToolEvent(event);
+      if (named.length === 0) {
+        uncertain = true;
+        continue;
+      }
+      for (const value of named) {
+        const normalized = normalizeReadPath(repoRoot, value);
+        if (normalized) readPaths.add(normalized);
+      }
+    }
+
+    const unreadCitations = [];
+    for (const citation of Array.isArray(sidecar.citations) ? sidecar.citations : []) {
+      const ref = citation && typeof citation.ref === 'string' ? citation.ref.trim() : '';
+      // A web citation is checked against its snapshot, not against reads.
+      if (!ref || /^https?:\/\//.test(ref)) continue;
+      const cited = normalizeRepoPath(repoRoot, citationFilePath(ref));
+      if (!cited || !readPaths.has(cited)) unreadCitations.push(ref);
+    }
+    byIteration[iteration] = { status: 'supported', logFormat, unreadCitations, uncertain };
+  }
+  return byIteration;
+}
+
+// The adversarial self-check that runs after the last capture is the only writer of a
+// claim's second opinion, so the merge is the first reader that can see another executor
+// confirmed a finding this lineage reported. A row missing either field proves no second
+// opinion and leaves the sidecar's tier standing.
+function confirmedCrossExecutorFindings(lineage) {
+  const confirmed = new Set();
+  for (const record of Array.isArray(lineage?.stateRecords) ? lineage.stateRecords : []) {
+    if (!record || typeof record !== 'object') continue;
+    if (record.type !== 'event' || record.event !== 'claim_adjudication') continue;
+    if (record.verifierRelation !== 'cross-executor' || record.checkStatus !== 'confirmed') continue;
+    const findingId = typeof record.findingId === 'string' ? record.findingId.trim() : '';
+    if (findingId) confirmed.add(findingId);
+  }
+  return confirmed;
+}
+
+// A review lineage's sidecar is written per accepted pass, so the merged list can carry
+// every tier without re-reading each lineage. A lineage with no sidecars contributes
+// nothing, which keeps a merge over lineages that never ran the capture step unchanged.
+function readReviewEvidenceFindings(lineage) {
+  const lineageDir = typeof lineage?.lineageDir === 'string' ? lineage.lineageDir : '';
+  if (!lineageDir) return [];
+  let names;
+  try {
+    names = fs.readdirSync(path.join(lineageDir, 'evidence'))
+      .filter((entry) => EVIDENCE_SIDECAR_PATTERN.test(entry))
+      .sort();
+  } catch {
+    return [];
+  }
+  const confirmed = confirmedCrossExecutorFindings(lineage);
+  const findings = [];
+  for (const name of names) {
+    const iteration = Number(EVIDENCE_SIDECAR_PATTERN.exec(name)[1]);
+    let sidecar;
+    try {
+      sidecar = JSON.parse(fs.readFileSync(path.join(lineageDir, 'evidence', name), 'utf8'));
+    } catch {
+      continue;
+    }
+    if (!sidecar || typeof sidecar !== 'object' || Array.isArray(sidecar)) continue;
+    for (const entry of Array.isArray(sidecar.findings) ? sidecar.findings : []) {
+      const row = evidenceFindingRow(entry, lineage.label, iteration, false);
+      if (!row) continue;
+      // Capture runs before the self-check, so only this read can lift a tier, and only
+      // the lineage that reported the finding may lift it.
+      if (confirmed.has(row.findingId)) row.trustTier = 'strong';
+      findings.push(row);
+    }
+  }
+  return findings;
+}
 
 /**
  * Read what the runner decided about a lineage and which of its passes its own log flags.
@@ -1083,7 +1414,7 @@ const LINEAGE_LOG_PATTERN = /^fanout-lineage(\.\d+)?\.out$/;
  * log collection and untimed-log guard as the progress row, and only a pass flagged
  * `unexamined: true` counts: a pass that cannot be judged is unknown, not fabricated.
  *
- * @returns {{runnerStatus:string, failureClass:string|null, unexaminedPasses:Object<number,string[]>}}
+ * @returns {{runnerStatus:string, failureClass:string|null, unexaminedPasses:Object<number,string[]>, sealMismatchIterations:number[], unreadCitationsByIteration:Object}}
  */
 function readLineageTrust(orchestrationSummary, label, lineageDir) {
   const outcomes = Array.isArray(orchestrationSummary?.lineages) ? orchestrationSummary.lineages : [];
@@ -1109,6 +1440,8 @@ function readLineageTrust(orchestrationSummary, label, lineageDir) {
     runnerStatus: outcome && typeof outcome.status === 'string' ? outcome.status : 'succeeded',
     failureClass: outcome && typeof outcome.failure_class === 'string' ? outcome.failure_class : null,
     unexaminedPasses,
+    sealMismatchIterations: readLineageSealMismatches(lineageDir),
+    unreadCitationsByIteration: readLineageUnreadCitations(lineageDir),
   };
 }
 
@@ -1129,7 +1462,9 @@ function findingUntrustReason(lineage, iteration) {
   if (!trust) return null;
   if (trust.runnerStatus === 'failed') return `runner_failed:${trust.failureClass ?? 'unknown'}`;
   const reasons = trust.unexaminedPasses?.[iteration];
-  return reasons ? `unexamined_pass:${iteration}:${reasons.join(',')}` : null;
+  if (reasons) return `unexamined_pass:${iteration}:${reasons.join(',')}`;
+  const sealMismatches = Array.isArray(trust.sealMismatchIterations) ? trust.sealMismatchIterations : [];
+  return sealMismatches.includes(Number(iteration)) ? `evidence_seal_mismatch:${iteration}` : null;
 }
 
 function recordUntrustReason(untrustByLineage, label, id, reason) {
@@ -1167,6 +1502,21 @@ function listUntrustedLineages(lineageData) {
       failureClass: lineage.trust.failureClass,
       unexaminedPasses: lineageUnexaminedIterations(lineage),
     }));
+}
+
+// Every deferred pass the merge could judge, one row per lineage and iteration, so a
+// reader sees which citations the run never read without walking each sidecar. Ordered
+// by label then iteration so a merged registry never depends on arrival order.
+function listReadCoverage(lineageData) {
+  const entries = [];
+  for (const lineage of lineagesByLabel(lineageData)) {
+    const byIteration = lineage?.trust?.unreadCitationsByIteration;
+    if (!byIteration || typeof byIteration !== 'object') continue;
+    for (const [iteration, entry] of Object.entries(byIteration)) {
+      entries.push({ lineage: lineage.label, iteration: Number(iteration), ...entry });
+    }
+  }
+  return entries.sort((a, b) => compareText(a.lineage, b.lineage) || a.iteration - b.iteration);
 }
 
 function mergeReviewCoverageSurfaces(lineageData) {
@@ -1261,7 +1611,11 @@ function mergeReviewRegistries(lineageData, options = {}) {
     : flattenFindingBuckets(findingById, 'findingId', ['findingId', 'title']);
   // Untrusted findings keep their severity, so a rejected lineage's P1 still moves the verdict.
   labelUntrustedFindings(mergedFindings, lineageData, untrustByLineage, 'findingId');
+  const evidenceFindings = sortEvidenceFindings(
+    lineageData.flatMap((lineage) => readReviewEvidenceFindings(lineage)),
+  );
   const untrustedLineages = listUntrustedLineages(lineageData);
+  const readCoverage = listReadCoverage(lineageData);
   const activeP0 = mergedFindings.filter((f) => f.severity === 'P0' && (f.disposition ?? f.status) === 'active').length;
   const activeP1 = mergedFindings.filter((f) => f.severity === 'P1' && (f.disposition ?? f.status) === 'active').length;
   const activeP2 = mergedFindings.filter((f) => f.severity === 'P2' && (f.disposition ?? f.status) === 'active').length;
@@ -1334,7 +1688,9 @@ function mergeReviewRegistries(lineageData, options = {}) {
     findingIdentities: distinct.identities.map(({ identityKey, file, severity, findingIds }) => ({ identityKey, file, severity, findingIds })),
     searchDebt: mergedSearchDebt,
     ...mergeReviewCoverageSurfaces(lineageData),
+    ...(evidenceFindings.length > 0 ? { evidenceIntegrity: { findings: evidenceFindings } } : {}),
     ...(untrustedLineages.length > 0 ? { untrustedLineages } : {}),
+    ...(readCoverage.length > 0 ? { readCoverage } : {}),
     ...(schemaWarnings.length > 0 ? { schema_mismatch: schemaWarnings } : {}),
     ...(hasFrontier ? { frontier: mergeResearchFrontier(lineageData, options.frontierPartition) } : {}),
   };

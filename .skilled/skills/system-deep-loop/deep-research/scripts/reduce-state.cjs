@@ -2727,6 +2727,219 @@ function resolveNextFocus(registry, iterationFiles, iterationRecords) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Evidence sidecars pin the excerpt hash the capture step computed, so the reducer
+// can re-check every one of them after the last verify and list what moved. A run
+// with no sidecar keeps the registry byte-identical to a run before the sidecar
+// existed.
+// ─────────────────────────────────────────────────────────────────────────────
+
+const EVIDENCE_SIDECAR_PATTERN = /^iter-(\d+)\.json$/;
+const CITATION_FILE_REF_PATTERN = /^(.*):(\d+)(?:-(\d+))?$/;
+// Synthesis reads the list in this order, so the strongest oracle comes first.
+const TRUST_TIER_RANK = new Map([
+  ['strong', 0],
+  ['medium', 1],
+  ['weak', 2],
+  ['unrated', 3],
+]);
+
+function isNonEmptyString(value) {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+function readFindingOracleKind(value) {
+  return isNonEmptyString(value) ? value.trim() : 'unspecified';
+}
+
+// A sidecar from before the tier fields existed, or a tier this reader does not
+// recognize, reads as unrated instead of vanishing from the list.
+function readFindingTrustTier(value) {
+  const tier = isNonEmptyString(value) ? value.trim().toLowerCase() : '';
+  return TRUST_TIER_RANK.has(tier) ? tier : 'unrated';
+}
+
+// Only an explicit true is a declaration, so a missing field and a false one read
+// the same, and a malformed value is already reported by the capture and verify
+// steps rather than repeated here. The note travels with the flags so the warning
+// can say what the use was.
+function readEvidenceUseWarning(iteration, evidenceUse) {
+  if (!evidenceUse || typeof evidenceUse !== 'object' || Array.isArray(evidenceUse)) return null;
+  const benchmarkGold = evidenceUse.benchmarkGold === true;
+  const privateData = evidenceUse.privateData === true;
+  if (!benchmarkGold && !privateData) return null;
+  return {
+    iteration,
+    benchmarkGold,
+    privateData,
+    ...(isNonEmptyString(evidenceUse.note) ? { note: evidenceUse.note } : {}),
+  };
+}
+
+function readEvidenceSidecars(artifactDir) {
+  const evidenceDir = path.join(artifactDir, 'evidence');
+  let names;
+  try {
+    names = fs.readdirSync(evidenceDir);
+  } catch {
+    return { sidecars: [], malformed: [] };
+  }
+
+  const sidecars = [];
+  const malformed = [];
+  const candidates = names
+    .map((name) => {
+      const match = EVIDENCE_SIDECAR_PATTERN.exec(name);
+      return { name, iteration: match ? parseInt(match[1], 10) : NaN };
+    })
+    .filter((entry) => Number.isInteger(entry.iteration))
+    .sort((left, right) => left.iteration - right.iteration);
+
+  for (const entry of candidates) {
+    const file = path.join(evidenceDir, entry.name);
+    let sidecar;
+    try {
+      sidecar = JSON.parse(fs.readFileSync(file, 'utf8'));
+    } catch {
+      malformed.push({ iteration: entry.iteration, file });
+      continue;
+    }
+    if (!sidecar || typeof sidecar !== 'object' || !('sidecarVersion' in sidecar)) {
+      malformed.push({ iteration: entry.iteration, file });
+      continue;
+    }
+    sidecars.push({ iteration: entry.iteration, sidecar });
+  }
+
+  return { sidecars, malformed };
+}
+
+// Citations name paths relative to the checkout, not to the caller's working
+// directory. The artifact dir sits inside that checkout in every run, so the root
+// is found by walking up from it, matching the root the capture step recorded refs
+// against.
+function findCitationRoot(startDir) {
+  let current = path.resolve(startDir);
+  while (true) {
+    if (fs.existsSync(path.join(current, '.git'))) return current;
+    const parent = path.dirname(current);
+    if (parent === current) return process.cwd();
+    current = parent;
+  }
+}
+
+// Refuse every path that resolves outside the root before the file is opened: the
+// leaf chose the ref, and a re-read must not reach the host filesystem.
+function resolveInsideCitationRoot(root, refPath) {
+  const absolute = path.resolve(root, refPath);
+  const relative = path.relative(root, absolute);
+  if (relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {
+    return null;
+  }
+  return absolute;
+}
+
+// Recompute the excerpt hash the capture step recorded, from the bytes on disk now:
+// the cited lines joined the same way, or the snapshot's raw bytes. Null when the
+// ref cannot be resolved or read any more, which reads as drift too.
+function recheckCitation(artifactDir, repoRoot, citation) {
+  if (isNonEmptyString(citation.snapshotPath)) {
+    const absolute = resolveInsideCitationRoot(path.resolve(artifactDir), citation.snapshotPath);
+    if (!absolute) return null;
+    try {
+      return crypto.createHash('sha256').update(fs.readFileSync(absolute)).digest('hex');
+    } catch {
+      return null;
+    }
+  }
+
+  const ref = isNonEmptyString(citation.ref) ? citation.ref.trim() : '';
+  const match = CITATION_FILE_REF_PATTERN.exec(ref);
+  const start = match ? parseInt(match[2], 10) : 0;
+  const end = match ? (match[3] === undefined ? start : parseInt(match[3], 10)) : 0;
+  const absolute = match && match[1] && start >= 1 && end >= start
+    ? resolveInsideCitationRoot(repoRoot, match[1])
+    : null;
+  if (!absolute) return null;
+
+  let raw;
+  try {
+    raw = fs.readFileSync(absolute, 'utf8');
+  } catch {
+    return null;
+  }
+  const lines = raw.split(/\r?\n/);
+  // A file ending in a newline carries a final empty element that is not a line,
+  // so the line numbers match what the capture step hashed.
+  if (lines.length > 0 && lines[lines.length - 1] === '') lines.pop();
+  if (start > lines.length) return null;
+  return crypto.createHash('sha256').update(lines.slice(start - 1, end).join('\n')).digest('hex');
+}
+
+// Every sidecar is re-checked, including the last iteration's, because verify only
+// reads the sidecars below the iteration it accepts. A citation lists once: as the
+// unresolved quote it already was, or as drift, never both.
+function buildEvidenceIntegrity(artifactDir) {
+  if (!isNonEmptyString(artifactDir)) return null;
+  const { sidecars, malformed } = readEvidenceSidecars(artifactDir);
+  if (sidecars.length === 0) return null;
+  const repoRoot = findCitationRoot(artifactDir);
+  const citations = [];
+  const findings = [];
+  const contaminatedIterations = [];
+
+  for (const { iteration, sidecar } of sidecars) {
+    const contamination = readEvidenceUseWarning(iteration, sidecar.evidenceUse);
+    if (contamination) contaminatedIterations.push(contamination);
+
+    const entries = Array.isArray(sidecar.citations) ? sidecar.citations : [];
+    for (const citation of entries) {
+      if (!citation || typeof citation !== 'object') continue;
+      if (citation.status === 'quote_not_found') {
+        citations.push({
+          iteration,
+          findingId: citation.findingId,
+          ref: citation.ref,
+          status: 'quote_not_found',
+        });
+        continue;
+      }
+      if (!isNonEmptyString(citation.excerptSha256)) continue;
+      if (recheckCitation(artifactDir, repoRoot, citation) === citation.excerptSha256) continue;
+      citations.push({
+        iteration,
+        findingId: citation.findingId,
+        ref: citation.ref,
+        status: 'drifted',
+      });
+    }
+
+    const findingEntries = Array.isArray(sidecar.findings) ? sidecar.findings : [];
+    for (const finding of findingEntries) {
+      if (!finding || typeof finding !== 'object' || !isNonEmptyString(finding.findingId)) continue;
+      findings.push({
+        findingId: finding.findingId.trim(),
+        iteration,
+        oracleKind: readFindingOracleKind(finding.oracleKind),
+        trustTier: readFindingTrustTier(finding.trustTier),
+      });
+    }
+  }
+
+  findings.sort((left, right) =>
+    TRUST_TIER_RANK.get(left.trustTier) - TRUST_TIER_RANK.get(right.trustTier)
+    || left.iteration - right.iteration
+    || compareCodeUnit(left.findingId, right.findingId));
+  contaminatedIterations.sort((left, right) => left.iteration - right.iteration);
+
+  return {
+    citations,
+    findings,
+    contaminatedIterations,
+    ...(malformed.length ? { malformed } : {}),
+  };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // 4. CORE LOGIC
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -2892,6 +3105,7 @@ function buildRegistry(strategyQuestions, iterationFiles, iterationRecords, even
     rejectedIndex: rejectedPatternIndex,
   });
   const uncoveredQuestions = keyedQuestions.filter((question) => !question.resolved).map((question) => question.text);
+  const evidenceIntegrity = buildEvidenceIntegrity(reducerState.artifactDir);
 
   return {
     sessionId: lineage.sessionId || '',
@@ -2930,6 +3144,7 @@ function buildRegistry(strategyQuestions, iterationFiles, iterationRecords, even
     graphBlockers: graphConvergence.graphBlockers,
     divergence,
     ...(questionConflicts.length ? { questionConflicts } : {}),
+    ...(evidenceIntegrity ? { evidenceIntegrity } : {}),
     metrics: {
       iterationsCompleted: distinctIterationRecords(iterationRecords).length,
       openQuestions: keyedQuestions.filter((question) => !question.resolved).length,
@@ -3236,6 +3451,30 @@ function renderDashboard(config, registry, iterationRecords, iterationFiles, sta
       '<!-- /ANCHOR:frontier -->',
     ]
     : [];
+  const citationIntegritySection = Array.isArray(registry.evidenceIntegrity?.citations)
+    && registry.evidenceIntegrity.citations.length > 0
+    ? [
+      '### Citation Integrity',
+      ...registry.evidenceIntegrity.citations.map(
+        (entry) => `- WARN iteration ${entry.iteration} finding ${entry.findingId} citation ${entry.ref}: ${entry.status}`,
+      ),
+      '',
+    ]
+    : [];
+  const contaminationSection = Array.isArray(registry.evidenceIntegrity?.contaminatedIterations)
+    && registry.evidenceIntegrity.contaminatedIterations.length > 0
+    ? [
+      '### Evidence Contamination',
+      ...registry.evidenceIntegrity.contaminatedIterations.map((entry) => {
+        const declared = [
+          entry.benchmarkGold ? 'benchmarkGold' : null,
+          entry.privateData ? 'privateData' : null,
+        ].filter(Boolean).join(' and ');
+        return `- WARN contamination: iteration ${entry.iteration} declared ${declared}`;
+      }),
+      '',
+    ]
+    : [];
   const divergenceSection = [
     '<!-- ANCHOR:divergent-pivots -->',
     '## 6A. DIVERGENT PIVOTS',
@@ -3386,6 +3625,8 @@ function renderDashboard(config, registry, iterationRecords, iterationFiles, sta
         ]))
       : ['No blocked-stop events recorded.', '']),
     '<!-- /ANCHOR:blocked-stops -->',
+    ...citationIntegritySection,
+    ...contaminationSection,
     '<!-- ANCHOR:graph-convergence -->',
     '## 10. GRAPH CONVERGENCE',
     `- graphConvergenceScore: ${Number.isFinite(registry.graphConvergenceScore) ? registry.graphConvergenceScore.toFixed(2) : '[Not recorded]'}`,
@@ -3493,6 +3734,7 @@ function reduceResearchState(specFolder, options = {}) {
   const status = deriveDashboardStatus(config, records, events, terminalStop);
   const frontierWarnings = [];
   const registry = buildRegistry(questionInputs, iterationFiles, records, events, {
+    artifactDir: researchDir,
     lineage,
     terminalStop,
     status,

@@ -51,6 +51,11 @@ const VERIFIER_RELATIONS = new Set(['cross-executor', 'same-model']);
 // as a pass that came back clean.
 const REFUTATION_OUTCOMES = new Set(['none-found', 'finding-raised', 'skipped']);
 
+// The order the registry lists evidence findings in, strongest first. A tier
+// outside this list was not one the runner writes, so it reads as unrated.
+const TRUST_TIER_ORDER = ['strong', 'medium', 'weak', 'unrated'];
+const EVIDENCE_SIDECAR_PATTERN = /^iter-(\d+)\.json$/;
+
 // ─────────────────────────────────────────────────────────────────────────────
 // 3. HELPERS
 // ─────────────────────────────────────────────────────────────────────────────
@@ -246,6 +251,91 @@ function loadDeltaPayloads(deltaDir) {
     });
 
   return { payloads, corruptionWarnings: deltaCorruptionWarnings };
+}
+
+// The capture step names an iteration's evidence by its number, so the file name
+// is the iteration that applies when the sidecar's own field is missing. A file
+// that does not parse is skipped rather than guessed at: the registry already
+// warns about corrupt inputs elsewhere, and a half-read sidecar would report a
+// tier its capture never concluded.
+function readEvidenceSidecars(artifactDir) {
+  const evidenceDir = path.join(artifactDir, 'evidence');
+  let names;
+  try {
+    names = fs.readdirSync(evidenceDir);
+  } catch {
+    return [];
+  }
+
+  const sidecars = [];
+  const candidates = names
+    .map((name) => {
+      const match = EVIDENCE_SIDECAR_PATTERN.exec(name);
+      return { name, iteration: match ? parseInt(match[1], 10) : NaN };
+    })
+    .filter((entry) => Number.isInteger(entry.iteration))
+    .sort((left, right) => left.iteration - right.iteration);
+
+  for (const entry of candidates) {
+    let sidecar;
+    try {
+      sidecar = readJson(path.join(evidenceDir, entry.name));
+    } catch {
+      continue;
+    }
+    if (!sidecar || typeof sidecar !== 'object' || Array.isArray(sidecar)) continue;
+    sidecars.push({
+      iteration: isFiniteNumber(sidecar.iteration) ? sidecar.iteration : entry.iteration,
+      sidecar,
+    });
+  }
+
+  return sidecars;
+}
+
+function normalizeTrustTier(value) {
+  const normalized = normalizeText(value).toLowerCase();
+  return TRUST_TIER_ORDER.includes(normalized) ? normalized : 'unrated';
+}
+
+// A cross-executor confirmation is the one read-time fact that outranks what
+// capture could prove: capture runs before the end-of-run self-check writes the
+// row. Every field on that row is optional, so a row from before the check
+// existed leaves the sidecar's tier exactly as written.
+function raisesToStrong(claimAdjudication) {
+  return claimAdjudication?.verifierRelation === 'cross-executor'
+    && claimAdjudication?.checkStatus === 'confirmed';
+}
+
+function buildEvidenceIntegrity(artifactDir, claimAdjudicationByFinding) {
+  const sidecars = readEvidenceSidecars(artifactDir);
+  if (sidecars.length === 0) return null;
+
+  const findings = [];
+  for (const { iteration, sidecar } of sidecars) {
+    for (const row of Array.isArray(sidecar.findings) ? sidecar.findings : []) {
+      if (!row || typeof row !== 'object') continue;
+      const findingId = normalizeText(row.findingId || '');
+      if (!findingId) continue;
+      const claimAdjudication = claimAdjudicationByFinding.get(findingId);
+      findings.push({
+        findingId,
+        iteration: isFiniteNumber(row.iteration) ? row.iteration : iteration,
+        oracleKind: normalizeText(row.oracleKind || '') || 'unspecified',
+        trustTier: raisesToStrong(claimAdjudication) ? 'strong' : normalizeTrustTier(row.trustTier),
+      });
+    }
+  }
+
+  const rank = (tier) => {
+    const index = TRUST_TIER_ORDER.indexOf(tier);
+    return index === -1 ? TRUST_TIER_ORDER.length - 1 : index;
+  };
+  findings.sort((left, right) => rank(left.trustTier) - rank(right.trustTier)
+    || left.iteration - right.iteration
+    || left.findingId.localeCompare(right.findingId));
+
+  return { findings };
 }
 
 function extractSection(markdown, heading) {
@@ -3290,6 +3380,13 @@ function reduceReviewState(specFolder, options = {}) {
       ? readReviewFrontierStore(path.join(reviewDir, 'frontier-nodes.jsonl'))
       : null,
   );
+  // The sidecar records an oracle and a tier capture could prove; the state log adds
+  // the second executor's confirmation, which arrives after capture ran. A run with
+  // no sidecar keeps the registry shape it had before evidence capture existed.
+  const evidenceIntegrity = buildEvidenceIntegrity(reviewDir, buildClaimAdjudicationByFinding(records));
+  if (evidenceIntegrity) {
+    registry.evidenceIntegrity = evidenceIntegrity;
+  }
   let strategy = strategyContent;
   let strategyWarning = null;
   try {

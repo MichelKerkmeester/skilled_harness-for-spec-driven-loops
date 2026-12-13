@@ -115,6 +115,14 @@ const { reduceReviewState, parseIterationFile } = nodeRequire('../../scripts/red
         frontier?: boolean;
       }[];
       frontier?: FrontierProjection;
+      evidenceIntegrity?: {
+        findings: {
+          findingId: string;
+          iteration: number;
+          oracleKind: string;
+          trustTier: string;
+        }[];
+      };
     };
     dashboard: string;
     strategy: string;
@@ -2077,5 +2085,59 @@ describe('reduceReviewState — dimension yield', () => {
     const yieldSection = sectionAfter(result.dashboard, '## 13. DIMENSION YIELD', '<!--');
     expect(yieldSection).toContain('- Refutation focus: correctness');
     expect(yieldSection).toContain('| correctness | 0 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 |');
+  });
+});
+
+describe('reduceReviewState — evidence sidecar trust tiers', () => {
+  function writeSidecar(reviewDir: string, iteration: number, findings: Record<string, unknown>[]) {
+    mkdirSync(join(reviewDir, 'evidence'), { recursive: true });
+    writeFileSync(
+      join(reviewDir, 'evidence', `iter-${String(iteration).padStart(3, '0')}.json`),
+      `${JSON.stringify({ sidecarVersion: 1, iteration, loopType: 'review', findings })}\n`,
+    );
+  }
+
+  it('raises a cross-executor confirmed finding to strong and leaves a same-model check as the sidecar wrote it', () => {
+    const { specFolder, reviewDir } = makeReviewDir();
+    writeFileSync(join(reviewDir, 'deep-review-config.json'), JSON.stringify({ maxIterations: 5, reviewTarget: 'evidence-tier-raise' }));
+    const rows = [
+      { type: 'iteration', iteration: 1, run: 1, status: 'complete', focus: 'correctness', newFindingsRatio: 0.5, findingsSummary: { P0: 0, P1: 1, P2: 1 } },
+      // The second executor's confirmation lands after capture wrote the sidecar,
+      // so only a read that joins these rows can lift the tier.
+      {
+        type: 'event',
+        event: 'claim_adjudication',
+        findingId: 'R1-P1-001',
+        finalSeverity: 'P1',
+        verifier: { executor: 'codex', model: 'gpt-5.5' },
+        verifierRelation: 'cross-executor',
+        checkStatus: 'confirmed',
+      },
+      {
+        type: 'event',
+        event: 'claim_adjudication',
+        findingId: 'R1-P2-001',
+        finalSeverity: 'P2',
+        verifier: { executor: 'claude-code', model: 'opus-5' },
+        verifierRelation: 'same-model',
+        checkStatus: 'confirmed',
+      },
+    ];
+    writeFileSync(join(reviewDir, 'deep-review-state.jsonl'), `${rows.map((row) => JSON.stringify(row)).join('\n')}\n`);
+    // The medium row is listed first, so the expected order proves the tier sort
+    // rather than the order the sidecar happened to write.
+    writeSidecar(reviewDir, 1, [
+      { findingId: 'R1-P2-001', oracleKind: 'citation', trustTier: 'medium' },
+      { findingId: 'R1-P1-001', oracleKind: 'execution', trustTier: 'medium' },
+    ]);
+
+    const result = reduceReviewState(specFolder, { write: false, artifactDir: reviewDir });
+
+    expect(result.registry.evidenceIntegrity).toEqual({
+      findings: [
+        { findingId: 'R1-P1-001', iteration: 1, oracleKind: 'execution', trustTier: 'strong' },
+        { findingId: 'R1-P2-001', iteration: 1, oracleKind: 'citation', trustTier: 'medium' },
+      ],
+    });
   });
 });
