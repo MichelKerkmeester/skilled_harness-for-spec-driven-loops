@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** 006-open-gaps-fixes/004-detection-attempt-flag
 **Level:** 2
-**Status:** In Progress
+**Status:** Complete
 **Date:** 2026-12-13
 <!-- /ANCHOR:metadata -->
 
@@ -51,10 +51,10 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver |
 |-------|-----|---------------------|--------------|--------|--------|
-| AC-001 | REQ-001 | Given a linked worktree with one changed packet and a `classify-deferral` marker on an open gate, When the first Write runs, Then it returns `autoBound: true` and binds that packet with source `detected` | New deferral test; red against the pre-change core | Unmet | - |
-| AC-002 | REQ-002 | Given no candidate, When the first Write runs and a packet appears before the second Write, Then the second Write does not bind it | New no-candidate test | Unmet | - |
-| AC-003 | REQ-003 | Given the deferral marker, When the two Writes run, Then `questionDeliveredCount` is unchanged | Same test asserts the count | Unmet | - |
-| AC-004 | REQ-004 | Given the suite baseline, When the whole suite runs, Then no new failure appears | Test output | Unmet | - |
+| AC-001 | REQ-001 | Given a linked worktree with one changed packet and a `classify-deferral` marker on an open gate, When the first Write runs, Then it returns `autoBound: true` and binds that packet with source `detected` | `TEST:3700` passes; against the pre-change core it fails with `autoBound` undefined, expected true | Met | - |
+| AC-002 | REQ-002 | Given no candidate, When the first Write runs and a packet appears before the second Write, Then the second Write does not bind it | `TEST:3728` passes; the reviewer made detection run on every write and this test then failed | Met | - |
+| AC-003 | REQ-003 | Given the deferral marker, When the two Writes run, Then `questionDeliveredCount` is unchanged | `TEST:3728` asserts `questionDeliveredCount` unchanged after both Writes | Met | - |
+| AC-004 | REQ-004 | Given the suite baseline, When the whole suite runs, Then no new failure appears | Whole suite: 172 tests, 169 pass, 0 fail, 3 skipped (167 pass, 3 skipped before) | Met | - |
 
 ### Status values
 
@@ -79,7 +79,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-The code change has not landed, so no criterion is met yet.
+Every criterion is Met with observed evidence, and the code review returned APPROVED.
 <!-- /ANCHOR:closure -->

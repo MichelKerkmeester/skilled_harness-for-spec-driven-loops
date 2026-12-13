@@ -35,7 +35,7 @@
       "acceptance"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -118,12 +118,6 @@
         "source": "derived"
       },
       {
-        "name": "In Progress",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
         "name": "Parent Spec",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -143,6 +137,12 @@
       },
       {
         "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Claude",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -198,8 +198,8 @@
     ],
     "causal_summary": "`operatorTextOf` returns the prompt unchanged unless it contains the literal `<task-notification>`, then strips only that tag's blocks (`spec-gate-core.mjs:917-929`)",
     "created_at": "2026-12-13T14:00:59Z",
-    "last_save_at": "2026-12-13T14:56:31.845Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-13T16:05:56.655Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
@@ -208,13 +208,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:3832a5e8882f215dfe6b8d3737d1f9eb12b0c645b092f039880676e009824f3c",
+    "source_fingerprint": "sha256:e1d4b7d188a0f103440fe97e36561899433ba457702613beb27e79122bfaba79",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "6f12f8f25d96671007fc97e213ca50ae6a6c4881045a2568819a7aecb17750d6",
+      "spec.md": "5513066d5014dbb6fb6c159a306ebd33ae8d8c3e3ca98be6a69cb3b99c863bbe",
       "plan.md": "698d6eb8307e45e7a943ab4fc9c106a6db65875e66472306802552e54abc7cf1",
-      "tasks.md": "92a8821988cfa229b47a065bc51736d51569719ccdcf8766ec9b042113e7a094",
-      "implementation-summary.md": "f7ed278f42eefaaec128fdf6addc41ba29a8ad61e18ac10bc164060bf01580d9"
+      "tasks.md": "37c8e475de13bad7915a85502e23553cb2f37c0bc26b070207c3a63346930186",
+      "implementation-summary.md": "6aaa0e19e0741fed2675fefd95631a7a9da923f5d9a245c824768f2fa869d0c6"
     },
     "last_active_at": null
   }

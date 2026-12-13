@@ -6,7 +6,7 @@
     "phase",
     "detection-attempt-flag"
   ],
-  "lastUpdated": "2026-12-13T15:22:53.497Z",
+  "lastUpdated": "2026-12-13T15:43:27.003Z",
   "specId": "004",
   "folderSlug": "detection-attempt-flag",
   "parentChain": [
@@ -14,8 +14,9 @@
     "spec-gate",
     "006-open-gaps-fixes"
   ],
-  "memorySequence": 1,
+  "memorySequence": 2,
   "memoryNameHistory": [
-    "13-12-26_16-22__child-004-docs-written-luna-xhigh-fast-is.md"
+    "13-12-26_16-22__child-004-docs-written-luna-xhigh-fast-is.md",
+    "13-12-26_16-43__collected-the-detection-attempt-field-separated.md"
   ]
 }
