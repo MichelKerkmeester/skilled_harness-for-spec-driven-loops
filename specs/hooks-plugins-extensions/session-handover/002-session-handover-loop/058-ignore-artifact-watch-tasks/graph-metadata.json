@@ -192,7 +192,7 @@
     ],
     "causal_summary": "A Claude session that publishes an artifact page gets a comment watch on that page, and Claude lists the watch among the session's background tasks as `artifact-auto-react`",
     "created_at": "2026-12-13T06:29:52Z",
-    "last_save_at": "2026-12-13T06:37:08.077Z",
+    "last_save_at": "2026-12-13T07:15:03.110Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -201,13 +201,13 @@
       "tasks.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:b46507ed442aae0419273fdf4e259dd91f54407e009d7e3fc4aeecbd46b42ba8",
+    "source_fingerprint": "sha256:82e9e0cdbc61620aafc4bce4c98d9199951a70c30110923d43ad3332c4966f41",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "30d881365ab56113bb42207df08ce5f49073c7363a12169407be590ba8dc585a",
       "plan.md": "519c23941d7c963b0fb97e2abc830058dfc42807126188ecc1ca89307dcf90e5",
       "tasks.md": "b65b6e92dd1d70e53eed184507b91db5f0f03ea7f5e784ea1cfdc6cd9b9f24ea",
-      "implementation-summary.md": "90a34efb7e2526f611768b029c9c2d3069f91093a018660860354f2ff8e4ea02"
+      "implementation-summary.md": "64bdf3dbc75b359a9625ffb3948b2c93ccf7f54979297478243e2879cabee555"
     },
     "last_active_at": null
   }

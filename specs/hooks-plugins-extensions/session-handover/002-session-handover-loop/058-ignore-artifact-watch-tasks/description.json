@@ -6,7 +6,7 @@
     "phase",
     "ignore-artifact-watch-tasks"
   ],
-  "lastUpdated": "2026-12-13T06:37:08.077Z",
+  "lastUpdated": "2026-12-13T07:15:03.110Z",
   "specId": "058",
   "folderSlug": "ignore-artifact-watch-tasks",
   "parentChain": [
@@ -14,8 +14,9 @@
     "session-handover",
     "002-session-handover-loop"
   ],
-  "memorySequence": 1,
+  "memorySequence": 2,
   "memoryNameHistory": [
-    "13-12-26_07-37__traced-the-stalled-claude-hand-over-to-the.md"
+    "13-12-26_07-37__traced-the-stalled-claude-hand-over-to-the.md",
+    "13-12-26_08-15__the-merged-fix-matched-artifact-auto-react-but.md"
   ]
 }

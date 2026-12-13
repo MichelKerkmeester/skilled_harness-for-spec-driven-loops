@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "hooks-plugins-extensions/session-handover/002-session-handover-loop/058-ignore-artifact-watch-tasks"
-    last_updated_at: "2026-12-13T06:37:08Z"
+    last_updated_at: "2026-12-13T07:15:03Z"
     last_updated_by: "generate-context"
-    recent_action: "Skipped artifact subscription tasks in the Claude Stop arm; tests and review pass"
-    next_safe_action: "Verify the live hand-over after merging worktree 725 to main"
+    recent_action: "Captured the real watch entry from a live Stop payload; merged matcher is wrong"
+    next_safe_action: "Verify a monitor-shape matcher against the captured payload, then retest live"
     packet_purpose: "Purpose: The Stop arm skips artifact subscription tasks, still waits for every other background task, and names the task types in its deferral notice and log line."
     blockers: []
     key_files:
@@ -24,11 +24,11 @@ _memory:
     session_ref:
       runtime: "claude"
       sessionId: "4b281574-38bc-4b4b-92d5-5281c052dbd1"
-      workspace: "/Users/michelkerkmeester/worktrees/public/725-handover-artifact-watch"
-      savedAt: "2026-12-13T06:37:08Z"
+      workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
+      savedAt: "2026-12-13T07:15:03Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 90
+    completion_pct: 70
     open_questions: []
     answered_questions: []
 ---
