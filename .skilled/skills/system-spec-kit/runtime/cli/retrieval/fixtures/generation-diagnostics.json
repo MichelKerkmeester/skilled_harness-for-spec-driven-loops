@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 50,
     "missing-frontmatter": 7865,
-    "ok": 22041,
+    "ok": 22077,
     "valid-empty-list": 1583
   },
-  "documentsScanned": 31539,
+  "documentsScanned": 31575,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "e70554b5e15129bacbd0283882c4d8ad3a15487f1dbcb01ecee9a199567beeba",
+  "manifestHash": "f0d1b47e084562bff5a3d6d913ffd17a83ce64f0fb565990d173dc8492200f7a",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 31,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 48542,
+      "ok": 48599,
       "prose-sentence": 23,
       "single-token": 154,
       "stop-word-only": 1,
@@ -61720,6 +61720,34 @@
     },
     {
       "path": "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/001-trigger-turn-placement-cue/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/002-session-root-resolver/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/003-question-destination-intent/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/004-detection-attempt-flag/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/005-report-provenance-adapters/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/006-windows-path-containment/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/007-stale-limitation-records/scratch",
       "reason": "excluded directory"
     },
     {

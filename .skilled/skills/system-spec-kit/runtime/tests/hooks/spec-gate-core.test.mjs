@@ -1884,6 +1884,40 @@ test('WS2 self-bind: a trigger prompt naming a valid bare NNN-slug folder satisf
   }
 });
 
+test('WS2 self-bind: a report scope mention keeps the spec-folder question open', () => {
+  const { root, folderRel } = makeWorkspace();
+  try {
+    const sessionID = nextSessionID();
+    const result = core.classifyIntent({
+      prompt: `fix the login bug, details below.\n\n## Review report\nScope: ${folderRel}\n- P1: the parser drops the last line.`,
+      sessionID,
+      projectDir: root,
+    });
+    assert.equal(result.status, 'open');
+    assert.ok(result.question && result.question.includes('SPEC FOLDER QUESTION'));
+  } finally {
+    cleanup(root);
+  }
+});
+
+test('WS2 self-bind: every direct placement cue satisfies on the same turn', () => {
+  const { root, folderRel } = makeWorkspace();
+  const placementCues = ['use', 'in', 'under', 'into', 'put it in', 'bind to', 'for this work'];
+  try {
+    for (const cue of placementCues) {
+      const sessionID = nextSessionID();
+      const result = core.classifyIntent({
+        prompt: `fix the login bug, ${cue} ${folderRel}`,
+        sessionID,
+        projectDir: root,
+      });
+      assert.equal(result.status, 'satisfied', `cue "${cue}" should bind`);
+    }
+  } finally {
+    cleanup(root);
+  }
+});
+
 test('WS2 self-bind: a trigger prompt naming an INVALID folder still opens the gate (never guesses)', () => {
   const { root } = makeWorkspace();
   try {
@@ -3391,6 +3425,74 @@ test('a question-tool answer needs the menu shape, and any spec or Gate 3 questi
   ]) {
     assert.equal(answerTool(early, question, answer).accepted, true, question);
     assert.equal(core.readGateState(stateDir, early).boundSpecFolder.path, expected, question);
+  }
+});
+
+test('question-tool answers to non-destination questions leave the open gate unchanged', (t) => {
+  const { worktreeRoot, firstSpecFolderRel } = makeGitWorktreeFixture(t);
+  const stateDir = core.resolveGuardPaths(worktreeRoot).stateDir;
+  const questions = [
+    'Which spec folder should I validate?',
+    'Spec folder: Which one should I run the tests on?',
+  ];
+
+  for (const questionText of questions) {
+    const sessionID = nextSessionID();
+    core.classifyIntent({ prompt: 'implement the first change', sessionID, projectDir: worktreeRoot });
+    const before = core.readGateState(stateDir, sessionID);
+    const result = core.bindQuestionToolAnswer({
+      questionText,
+      answerText: `A) ${firstSpecFolderRel}`,
+      sessionID,
+      projectDir: worktreeRoot,
+      env: {},
+    });
+    assert.equal(result.reason, 'not_destination_question', questionText);
+    assert.deepEqual(core.readGateState(stateDir, sessionID), before, questionText);
+  }
+
+  const skipSession = nextSessionID();
+  core.classifyIntent({ prompt: 'implement the first change', sessionID: skipSession, projectDir: worktreeRoot });
+  const beforeSkip = core.readGateState(stateDir, skipSession);
+  const skipped = core.bindQuestionToolAnswer({
+    questionText: 'Spec folder: Which one should I run the tests on?',
+    answerText: 'D) Skip',
+    sessionID: skipSession,
+    projectDir: worktreeRoot,
+    env: {},
+  });
+  assert.equal(skipped.reason, 'not_destination_question');
+  assert.deepEqual(core.readGateState(stateDir, skipSession), beforeSkip);
+});
+
+test('recorded destination-question wordings bind a folder answer', (t) => {
+  const { worktreeRoot, firstSpecFolderRel } = makeGitWorktreeFixture(t);
+  const stateDir = core.resolveGuardPaths(worktreeRoot).stateDir;
+  const questions = [
+    'Spec folder: Where should it be documented?',
+    'Spec folder: Where should the root-finding fix go?',
+    'Which spec folder should hold it?',
+    'Where should this close-out work be documented? (spec folder, required for file changes)',
+    'Spec folder: Where should this change live?',
+    'Where should this work be documented: an existing packet or a new one?',
+    'Quick check before I edit? Where should this change be documented?',
+    'Spec folder: Where to put this change?',
+    'Which spec folder should this be tracked in?',
+    'Packet: Which existing packet?',
+  ];
+
+  for (const questionText of questions) {
+    const sessionID = nextSessionID();
+    core.classifyIntent({ prompt: 'implement the first change', sessionID, projectDir: worktreeRoot });
+    const result = core.bindQuestionToolAnswer({
+      questionText,
+      answerText: `A) ${firstSpecFolderRel}`,
+      sessionID,
+      projectDir: worktreeRoot,
+      env: {},
+    });
+    assert.equal(result.accepted, true, questionText);
+    assert.equal(core.readGateState(stateDir, sessionID).boundSpecFolder.path, firstSpecFolderRel, questionText);
   }
 });
 
