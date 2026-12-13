@@ -561,6 +561,34 @@ check_rc "a bot commit that passed --trailer itself exits 0" 0 "$RC"
 git -C "$TMP" log -1 --format=%B > "$TMP/committed.txt"
 check_count "a bot commit that passed --trailer carries one bot trailer" '^Skilled-Bot:' 1 "$TMP/committed.txt"
 
+# ── 18d. a bot id longer than 64 characters is stamped, since bot ids set no length ──
+setup_repo
+LONG_LINE="Skilled-Bot: $(printf 'a%.0s' {1..80}) run 20261213T000000Z-0a1b2c3d"
+printf 'docs(notes): tidy the notes\n\nThe bot tidied the notes.\n' > "$TMP/message.txt"
+( cd "$TMP" && SKILLED_BOT_COMMIT_TRAILER="$LONG_LINE" bash "$HOOK" "$TMP/message.txt" message >"$TMP/out.log" 2>&1 ); RC=$?
+check_rc "a long bot id exits 0" 0 "$RC"
+check_count "a long bot id is stamped once" "^${LONG_LINE}\$" 1 "$TMP/message.txt"
+
+# ── 18e. rules that predate the key get no stamp, and the bot's commit still lands ──
+setup_repo
+mkdir -p "$TMP/old-rules"
+sed 's/"strictKeys": \["Spec", "Commit-Id", "Skilled-Bot"\]/"strictKeys": ["Spec", "Commit-Id"]/' \
+  "$REPO_ROOT/.opencode/skills/sk-git/assets/commit-message-template.md" > "$TMP/old-rules/commit-message-template.md"
+check_count "the older rules fixture lacks the key" '"Skilled-Bot"' 0 "$TMP/old-rules/commit-message-template.md"
+mkdir -p "$TMP/hooks"
+ln -s "$HOOK" "$TMP/hooks/prepare-commit-msg"
+ln -s "$COMMIT_MSG_HOOK" "$TMP/hooks/commit-msg"
+git -C "$TMP" config core.hooksPath "$TMP/hooks"
+git -C "$TMP" config skgit.contractDir "$TMP/old-rules"
+echo change > "$TMP/change.txt"
+git -C "$TMP" add change.txt
+SKILLED_BOT_COMMIT_TRAILER="$BOT_LINE" git -C "$TMP" commit -q -m "docs(notes): tidy the notes" -m "The bot tidied the notes." >"$TMP/out.log" 2>&1; RC=$?
+check_rc "a bot commit under rules that predate the key exits 0" 0 "$RC"
+check_count "the stamper names why it did not stamp" 'commit rules do not list the Skilled-Bot trailer key' 1 "$TMP/out.log"
+git -C "$TMP" log -1 --format=%B > "$TMP/committed.txt"
+check_absent "a commit under older rules carries no bot trailer" '^Skilled-Bot:' "$TMP/committed.txt"
+check_count "a commit under older rules still carries its Commit-Id" '^Commit-Id: [0-9]{7}$' 1 "$TMP/committed.txt"
+
 echo ""
 echo "PASS=$PASS FAIL=$FAIL"
 [[ "$FAIL" -eq 0 ]]

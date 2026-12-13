@@ -49,6 +49,8 @@
       "decision-record.md",
       "implementation-summary.md",
       ".skilled/bin/bots.cjs",
+      ".skilled/scripts/git-hooks/lib/message-contract-gate.sh",
+      "lib/README.md",
       ".skilled/skills/sk-git/assets/commit-message-template.md",
       ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts",
       ".skilled/scripts/git-hooks/README.md",
@@ -106,6 +108,18 @@
         "source": "derived"
       },
       {
+        "name": "message-contract-gate.sh",
+        "kind": "script",
+        "path": ".skilled/scripts/git-hooks/lib/message-contract-gate.sh",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "lib/README.md",
+        "source": "derived"
+      },
+      {
         "name": "commit-message-template.md",
         "kind": "doc",
         "path": ".skilled/skills/sk-git/assets/commit-message-template.md",
@@ -115,12 +129,6 @@
         "name": "executor-audit.ts",
         "kind": "code",
         "path": ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts",
-        "source": "derived"
-      },
-      {
-        "name": "README.md",
-        "kind": "doc",
-        "path": ".skilled/scripts/git-hooks/README.md",
         "source": "derived"
       },
       {
@@ -194,17 +202,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "No runtime file reads `goal.md` or runs `validate.sh` (count 0): `specfolder` is one prompt line",
     "created_at": "2026-12-12T19:16:05Z",
-    "last_save_at": "2026-12-13T08:26:38.509Z",
+    "last_save_at": "2026-12-13T09:04:20.367Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -216,14 +218,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:eeed3adbecb7edd0ce7bdeb3a8a524cfbae9749d2e785ab4ebd853cf3fa2c9b0",
+    "source_fingerprint": "sha256:1ebf3474e5aa9248de72bcdf3207671374eb782c6cd7ca42988e6a91c88a8338",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "6a9a106f74458ea9c92eb74f9410bcc342642d7273a4df4feb228ca2fc6fa1eb",
       "plan.md": "27433188a1791dd5f06aa846f79d1e54f98b25d6dbd78b82646baa87cbec66a0",
       "tasks.md": "f2bd5fd61197fa470d2cea7b03291836cd4ae8c6eeb203e29a41d00ab1ad701b",
-      "decision-record.md": "5a3b73b7a4f4ff365ea8a9372b4e985fcdb350b3bde50601903b7a995c48364f",
-      "implementation-summary.md": "6bec71f077485a59dc9165b8b45898674113ea8ba8b933dec1c02fe865a7be81"
+      "decision-record.md": "791170bd34df88e136dd6e2ba8790f8d73a0f8d147eee057843f8d0ba58ddc5c",
+      "implementation-summary.md": "e3a1dc2e71319c0cb4f28a5b2e8275086118cb6cfe17e73167cb69f2d38ea96f"
     },
     "last_active_at": null
   }

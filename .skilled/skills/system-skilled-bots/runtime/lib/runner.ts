@@ -840,11 +840,19 @@ export function specValidatorPath(skilledTree: string): string {
 
 /**
  * The script the spec postcheck runs: the validator on the bound folder in
- * strict mode. Only a `RESULT: PASSED` line passes it, because the
- * validator's exit status alone has read clean on a failed run before.
+ * strict mode. It passes only when all three hold: the validator exits 0, it
+ * prints a `RESULT: PASSED` line, and it prints no other `RESULT:` line. A
+ * phase parent is validated folder by folder, one RESULT line each and no
+ * overall line, so one passed line among failed ones must not pass; and
+ * neither the exit status nor the lines alone have always told the truth.
  * Nothing is printed on a pass, so no output can read as a silent skip.
  */
-const SPEC_VALIDATE_SCRIPT = 'out=$(bash "$1" "$2" --strict 2>&1); printf \'%s\\n\' "$out" | grep -q \'^RESULT: PASSED\' && exit 0; exit 1';
+const SPEC_VALIDATE_SCRIPT = [
+  'out=$(bash "$1" "$2" --strict 2>&1) || exit 1',
+  'printf \'%s\\n\' "$out" | grep -q \'^RESULT: PASSED$\' || exit 1',
+  'printf \'%s\\n\' "$out" | grep \'^RESULT: \' | grep -qv \'^RESULT: PASSED$\' && exit 1',
+  'exit 0',
+].join('; ');
 
 /**
  * A fingerprint of every file under a folder: each relative path with its

@@ -328,12 +328,18 @@ fi
 # A bot run hands its commits one line naming the bot and the run. The line lands
 # verbatim, so only that one shape is taken: a forged value cannot open a second
 # line or a second key, and a commit that already carries the key keeps its own.
+# The id class is the bot id grammar, which sets no length. A repository whose
+# commit rules predate the key would read the line as prose beside Commit-Id and
+# refuse the commit, so there the line is not stamped and the reason is printed.
 REQUIRE_BOT=0
 if [[ -n "${SKILLED_BOT_COMMIT_TRAILER:-}" && "$HAS_BOT" -eq 0 ]]; then
-  if [[ "$SKILLED_BOT_COMMIT_TRAILER" =~ ^Skilled-Bot:\ [a-z0-9][a-z0-9-]{0,63}\ run\ [A-Za-z0-9][A-Za-z0-9-]{0,63}$ ]]; then
-    REQUIRE_BOT=1
-  else
+  if [[ ! "$SKILLED_BOT_COMMIT_TRAILER" =~ ^Skilled-Bot:\ [a-z0-9][a-z0-9-]*\ run\ [A-Za-z0-9][A-Za-z0-9-]{0,63}$ ]]; then
     printf 'prepare-commit-msg: SKILLED_BOT_COMMIT_TRAILER is not a Skilled-Bot line; it was not stamped.\n' >&2
+  elif [[ -r "$HOOK_DIR/lib/message-contract-gate.sh" ]] \
+    && ( . "$HOOK_DIR/lib/message-contract-gate.sh" && ! mcg_rules_allow_trailer_key "$REPO_ROOT" Skilled-Bot ); then
+    printf 'prepare-commit-msg: this repository'"'"'s commit rules do not list the Skilled-Bot trailer key; it was not stamped.\n' >&2
+  else
+    REQUIRE_BOT=1
   fi
 fi
 

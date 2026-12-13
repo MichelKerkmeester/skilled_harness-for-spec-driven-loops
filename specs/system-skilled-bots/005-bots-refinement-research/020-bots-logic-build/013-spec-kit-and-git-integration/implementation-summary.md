@@ -73,7 +73,8 @@ _memory:
 | `runtime/lib/request-queue.ts` | Modified | `supersedeRewritten`, `SUPERSEDED_REASON`, one shared commit request builder |
 | `.skilled/bin/bots.cjs` | Modified | `enqueue --git-rewrite <amend|rebase>`, its usage refusals and help lines |
 | `.skilled/scripts/git-hooks/post-rewrite` | Modified | The bots supersede leg |
-| `.skilled/scripts/git-hooks/prepare-commit-msg` | Modified | The `Skilled-Bot` stamp and block recognition |
+| `.skilled/scripts/git-hooks/prepare-commit-msg` | Modified | The `Skilled-Bot` stamp, gated on the repository's rules, and block recognition |
+| `.skilled/scripts/git-hooks/lib/message-contract-gate.sh`, `lib/README.md` | Modified | `mcg_rules_dir` split out of `mcg_repo_declares_rules`, and `mcg_rules_allow_trailer_key` |
 | `.skilled/skills/sk-git/assets/commit-message-template.md` | Modified | `Skilled-Bot` in `strictKeys`, one prose sentence |
 | `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts` | Modified | `SKILLED_BOT_COMMIT_TRAILER` in the caller namespace |
 | `assets/bot-template.txt`, `skilled-bot-creation/references/bot-definition.md`, `.skilled/scripts/git-hooks/README.md` | Modified | The new key, the goal block and the two hook legs documented |
@@ -101,6 +102,13 @@ The baselines ran on the untouched base, the ADRs were written, then each item l
 - `system-deep-loop/.../executor-audit.ts`: one alternation in `CALLER_DISPATCH_ENV_KEY`.
 - `sk-git/assets/commit-message-template.md`: `strictKeys` and one sentence.
 - Likely conflicts with 011 (queue guards: `request-queue.ts`, `runner.ts`) and 012 (grants and secrets: `runner.ts`, `dispatch.ts`, `executor-audit.ts` if it widens the secret namespace).
+### Review fixes
+
+- **F1 (P1)**: the spec postcheck now passes only when validate exits 0, prints a `RESULT: PASSED` line and prints no other `RESULT:` line, so a phase parent with one broken child fails. Three new stub cases (passed plus failed with exit 2, passed only with exit 1, passed plus failed with exit 0) failed on the earlier script and pass now.
+- **F2 (P2)**: a replay test pins that the same rewrite applied twice supersedes nothing and changes no queue folder.
+- **F3 (P2)**: left open. No retention prunes request quarantine anywhere in the runtime, so there is no existing mechanism to reuse; ADR-002 records that the superseded count grows without bound.
+- **F5 (P2)**: the stamper's id class is now the bot id grammar with no length cap, and it stamps only when the repository's commit rules list `Skilled-Bot` (or it declares none), printing why otherwise; `message-contract-gate.sh` gained `mcg_rules_dir` and `mcg_rules_allow_trailer_key` for that. A bot's commit under older rules lands without the line. ADR-003 records the vendor-name and older-rules interactions.
+- **F4 (P2)**: left open as directed; ADR-003 and the hooks README say the trailer is attribution only.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -125,16 +133,17 @@ The baselines ran on the untouched base, the ADRs were written, then each item l
 
 | Check | Command | Result |
 |-------|---------|--------|
-| Targeted vitest, 20 files | `npx vitest run --no-coverage tests/{dispatch,postcheck,request-queue,runner,definition,bot-check,cli-golden-output,cli-logic,bot-identity,cli-json-error,cli-verb-aliases,command-assets,import-closure,suite-shape,queue-property,cli-run,apps,secrets,until-continue,hub-routing}.vitest.ts` | 598 passed, 3 failed (expected-shape rows); after updating those rows, `definition`, `apps`, `command-assets` rerun: 79 passed, 0 failed. Baseline on the base: 16 of these files, 500 passed, 0 failed |
+| Targeted vitest, 20 files, after the review fixes | same 20 files | 605 passed, 0 failed, exit 0 |
+| Targeted vitest, 20 files, first build | `npx vitest run --no-coverage tests/{dispatch,postcheck,request-queue,runner,definition,bot-check,cli-golden-output,cli-logic,bot-identity,cli-json-error,cli-verb-aliases,command-assets,import-closure,suite-shape,queue-property,cli-run,apps,secrets,until-continue,hub-routing}.vitest.ts` | 598 passed, 3 failed (expected-shape rows); after updating those rows, `definition`, `apps`, `command-assets` rerun: 79 passed, 0 failed. Baseline on the base: 16 of these files, 500 passed, 0 failed |
 | Goal slice | `npx vitest run --no-coverage tests/dispatch.vitest.ts -t 'goal slice'` | 4 passed, 0 failed |
-| Spec postcheck | `npx vitest run --no-coverage tests/postcheck.vitest.ts -t 'validate'` | 4 passed, 0 failed |
-| Supersede | `npx vitest run --no-coverage tests/request-queue.vitest.ts -t 'supersede'` | 3 passed, 0 failed |
+| Spec postcheck | `npx vitest run --no-coverage tests/postcheck.vitest.ts -t 'validate'` | 7 passed, 0 failed (the three mixed-output cases fail on the earlier script) |
+| Supersede | `npx vitest run --no-coverage tests/request-queue.vitest.ts -t 'supersede'` | 4 passed, 0 failed, replay included |
 | Trailer | `npx vitest run --no-coverage tests/runner.vitest.ts -t 'trailer'` | 2 passed, 0 failed |
 | CLI rewrite verb | `npx vitest run --no-coverage tests/cli-run.vitest.ts -t 'git-rewrite'` | 2 passed, 0 failed |
 | Typecheck | `npm run typecheck` | exit 0 (baseline exit 0) |
 | Rewrite leg | `bash tests/post-rewrite-leg.test.sh` | 38 passed, 0 failed, exit 0; on the base hook 29 passed, 9 failed, exit 1 |
 | Commit leg | `bash tests/post-commit-leg.test.sh` | 34 passed, 0 failed (baseline 34) |
-| Stamper | `bash .skilled/scripts/git-hooks/tests/prepare-commit-msg.test.sh` | PASS=100 FAIL=0 (baseline 87); without the contract key 4 rows fail |
+| Stamper | `bash .skilled/scripts/git-hooks/tests/prepare-commit-msg.test.sh` | PASS=107 FAIL=0 after the review fixes (baseline 87); without the contract key 4 rows fail |
 | Commit rules | `bash .skilled/scripts/git-hooks/tests/commit-msg.test.sh` | PASS=50 FAIL=0 (baseline 48); without the contract key 2 rows fail |
 | Other hook harnesses | `autostash-orphan-guard`, `gate-config`, `source-root-selection` | 14, 25 and 74 passed, 0 failed (unchanged from baseline) |
 | sk-git contract | `node --test .skilled/skills/sk-git/scripts/lib/message-contract.test.mjs` | 41 pass, 0 fail (baseline 41) |

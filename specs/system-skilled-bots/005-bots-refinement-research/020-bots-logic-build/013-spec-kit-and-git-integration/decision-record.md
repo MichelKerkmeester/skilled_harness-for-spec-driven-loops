@@ -57,7 +57,7 @@ A bot bound to a packet got one prompt line, `Bound spec folder: <path>`, and ne
 
 **Goal slice**: when a run builds a fresh prompt for a bound spec folder, the runner starts `node <skilled tree>/.skilled/hooks/goal/bin/goal.cjs packet <spec_folder> --workspace <checkout>` and reads its `chat_slice` line. Bots never parse `goal.md` themselves. The slice lands in its own `goal` block right after the spec folder line, under a header naming the file it came from. A slice over 4,096 UTF-8 bytes is not inlined: the block then names `goal.md` and tells the child to read it. A folder with no goal, a failed or slow hook (5 s bound) or a hook missing from the tree adds no block and refuses nothing. A resumed run keeps its parked prompt, as every other block does.
 
-**Postcheck**: a new definition key, `spec_validate: true`, turns it on. It needs `spec_folder` and is refused without one (`spec_validate-needs-spec_folder`). The runner fingerprints the bound folder in the working folder (every file's relative path and content hash) before the child starts and again after a run that claimed success and passed its own postcheck. When the fingerprint changed, it runs `bash <skilled tree>/.skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh <folder> --strict` with the precheck's environment and bound, and a run whose output holds no `RESULT: PASSED` line fails as `postcheck-failed`, the reason the drain already never retries. A run that did not touch the folder runs no validate.
+**Postcheck**: a new definition key, `spec_validate: true`, turns it on. It needs `spec_folder` and is refused without one (`spec_validate-needs-spec_folder`). The runner fingerprints the bound folder in the working folder (every file's relative path and content hash) before the child starts and again after a run that claimed success and passed its own postcheck. When the fingerprint changed, it runs `bash <skilled tree>/.skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh <folder> --strict` with the precheck's environment and bound, and the run fails as `postcheck-failed`, the reason the drain already never retries, unless all three hold: validate exits 0, it prints a `RESULT: PASSED` line, and it prints no other `RESULT:` line. A phase parent is validated recursively, one `RESULT:` line per folder with no overall line and the worst child's exit code, so a passed line alone proves nothing there. A run that did not touch the folder runs no validate.
 <!-- /ANCHOR:adr-001-decision -->
 
 ---
@@ -204,6 +204,7 @@ Cherry-pick keeps one request per commit, since both commits exist and git sends
 | Risk | Impact | Mitigation |
 |------|--------|------------|
 | A drain claims the old request between post-commit and post-rewrite | L | The run goes ahead on the old SHA; nothing runs twice for the new one beyond what post-commit queued |
+| Superseded files accumulate | M | No retention prunes request quarantine anywhere in the runtime today, so each amend or rebase adds one file per git-hook bot per rewritten commit and the status count grows without bound. Left open: a quarantine retention belongs with the existing done-folder bound, as its own change |
 <!-- /ANCHOR:adr-002-consequences -->
 
 ---
@@ -293,7 +294,10 @@ sk-git's rules: every commit ends with one trailer paragraph, `Spec:` and `Commi
 
 | Risk | Impact | Mitigation |
 |------|--------|------------|
-| A forged variable writes a second key | L | The stamper takes only `Skilled-Bot: <id> run <runId>` with id and run characters from the id grammars |
+| A forged variable writes a second key | L | The stamper takes only `Skilled-Bot: <id> run <runId>`, the id from the bot id grammar (no length cap) and the run id from its own |
+| A repository whose rules predate the key | M | The stamper stamps only when that repository's commit rules list `Skilled-Bot` in `strictKeys` or `looseKeys`, or it declares none, and otherwise prints why; the bot's commit then lands without the line. The prompt's `--trailer` line is not gated, so there a bot that follows it has its commit refused |
+| A bot id containing a vendor name | L | The contract's `forbiddenTrailerValuePattern` refuses any trailer naming the vendor, so such a bot's trailered commits are refused; choose another id |
+| Forged or suppressed attribution | L | The trailer marks attribution, not provenance: any shell can set the variable, and a child's own `--trailer` stops the stamp. Nothing may gate behavior on it (left open as a review finding) |
 <!-- /ANCHOR:adr-003-consequences -->
 
 ---

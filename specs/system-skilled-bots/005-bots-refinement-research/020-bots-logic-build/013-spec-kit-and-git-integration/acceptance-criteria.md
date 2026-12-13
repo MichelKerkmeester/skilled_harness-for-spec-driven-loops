@@ -53,7 +53,7 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 |-------|-----|---------------------|--------------|--------|--------|
 | AC-001 | REQ-001 | Given this phase, When its decision record is read, Then ADR-001 to ADR-003 exist and ADR-002 quotes the rebase result | `rg -c '^### ADR-00[123]' $P/decision-record.md` prints 3; ADR-002 quotes the scratch rebase trace | Met | - |
 | AC-002 | REQ-002 | Given a bot bound to a packet with a goal, When its prompt is built, Then it holds the goal slice within the budget | `npx vitest run --no-coverage tests/dispatch.vitest.ts -t 'goal slice'`: 4 passed, 0 failed, a no-goal case included | Met | - |
-| AC-003 | REQ-003 | Given the postcheck on and a run that broke a spec doc, When the run ends, Then it fails as postcheck-failed | `npx vitest run --no-coverage tests/postcheck.vitest.ts -t 'validate'`: 4 passed, 0 failed | Met | - |
+| AC-003 | REQ-003 | Given the postcheck on and a run that broke a spec doc, When the run ends, Then it fails as postcheck-failed | `npx vitest run --no-coverage tests/postcheck.vitest.ts -t 'validate'`: 7 passed, 0 failed, mixed phase-parent output included | Met | - |
 | AC-004 | REQ-004 | Given a git-hook bot and an amend, When the hooks run, Then one live request remains, for the new SHA | `bash $R/tests/post-rewrite-leg.test.sh`: 38 passed, 0 failed, exit 0 (29/9 on the base hook) | Met | - |
 | AC-005 | REQ-005 | Given a bot run that commits, When the commit is read, Then it carries Skilled-Bot: <id> run <runId> and the commit-msg hook accepted it | `npx vitest run --no-coverage tests/runner.vitest.ts -t 'trailer'`: 2 passed, 0 failed; real commit-msg hook accepts it (prepare-commit-msg.test.sh row 18c, PASS=100) | Met | - |
 

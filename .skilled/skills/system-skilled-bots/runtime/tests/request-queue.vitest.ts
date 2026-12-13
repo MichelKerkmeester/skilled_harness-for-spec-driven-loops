@@ -563,6 +563,19 @@ describe('a rewrite supersedes the waiting request of each replaced commit', () 
     expect(readQuarantineReasons(folders)).toMatchObject([{ requestId: requestIdFor(OLD, world), reason: SUPERSEDED_REASON, detail: `rewritten as ${NEW}` }]);
   });
 
+  it('supersedes nothing when the same rewrite is replayed', () => {
+    const { world, folders } = hookWorld();
+    expect(enqueueCommit(world.checkoutRoot, OLD, world.env).ok).toBe(true);
+    expect(enqueueCommit(world.checkoutRoot, NEW, world.env).ok).toBe(true);
+    const first = supersedeRewritten(world.checkoutRoot, [{ oldSha: OLD, newSha: NEW }], world.env);
+    if (!first.ok) throw new Error(first.reason);
+    expect(first.value).toHaveLength(1);
+    const snapshot = () => REQUEST_FOLDERS.filter((folder) => folder !== 'tmp').map((folder) => [folder, readdirSync(folders[folder]).sort()]);
+    const before = snapshot();
+    expect(supersedeRewritten(world.checkoutRoot, [{ oldSha: OLD, newSha: NEW }], world.env)).toEqual({ ok: true, value: [] });
+    expect(snapshot()).toEqual(before);
+  });
+
   it('enqueues the new SHA itself when post-commit never queued it', () => {
     const { world, folders } = hookWorld();
     expect(enqueueCommit(world.checkoutRoot, OLD, world.env).ok).toBe(true);
