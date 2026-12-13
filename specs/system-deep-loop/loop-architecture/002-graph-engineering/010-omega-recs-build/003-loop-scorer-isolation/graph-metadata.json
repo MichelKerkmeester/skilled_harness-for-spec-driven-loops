@@ -1,0 +1,228 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/003-loop-scorer-isolation",
+  "spec_folder": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/003-loop-scorer-isolation",
+  "parent_id": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "loop scorer isolation",
+      "phase 3 loop scorer isolation",
+      "noisy verify trials wilson",
+      "pinned scorer copy",
+      "isolated loop workspace",
+      "loop scorer isolation plan",
+      "trials wilson plan",
+      "pinned verify plan",
+      "isolated workspace plan",
+      "loop scorer isolation tasks",
+      "trials pinned isolate tasks",
+      "loop scorer isolation acceptance criteria"
+    ],
+    "key_topics": [
+      "loop",
+      "scorer",
+      "isolation",
+      "phase",
+      "noisy",
+      "verify",
+      "trials",
+      "wilson",
+      "pinned",
+      "copy",
+      "isolated",
+      "workspace"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      ".claude/commands/deep/loop.md",
+      ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs",
+      "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/research.md",
+      ".skilled/commands/deep/assets/deep-loop.yaml",
+      ".skilled/skills/system-deep-loop/deep-loop/SKILL.md",
+      ".skilled/skills/system-deep-loop/deep-loop/README.md",
+      ".skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "loop.md",
+        "kind": "doc",
+        "path": ".claude/commands/deep/loop.md",
+        "source": "derived"
+      },
+      {
+        "name": "loop.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "deep-loop.yaml",
+        "kind": "config",
+        "path": ".skilled/commands/deep/assets/deep-loop.yaml",
+        "source": "derived"
+      },
+      {
+        "name": "SKILL.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/deep-loop/SKILL.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/deep-loop/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "loop-contract.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Opt",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Data Flow",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Improvement Loops",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The loop runner grades each item with one run of the live scorer in the live project root, so noise, an unlisted scorer import and a failed edit all reach the result unchecked",
+    "created_at": "2026-12-13T06:28:07Z",
+    "last_save_at": "2026-12-13T07:33:09.316Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:7398a276f5c06bb728d9407ba7f94e79c69ea9d55ab42508e06565c204d5f09c",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "e77c56e7663eedd478571ef203e0fdb6a84943a0eea066d62fb24bf765823f83",
+      "plan.md": "1eb7e864a217e82ea057a2c295b71344e125dac7add8b470efc62ddf603fbed5",
+      "tasks.md": "3a7380800857a3c99c11c3d709f0e36d7df2f4dea2e1c081d42a712983b0e9f6",
+      "decision-record.md": "7fcb52d64ca8274ebbe7f45bae6910e327db7469f1a3b3cb55967f49493c7fd2",
+      "implementation-summary.md": "c0fe954b0ef0a24e9fae69f7da9871eefe02e05b0baf007382b80afcc90d25bb"
+    },
+    "last_active_at": null
+  }
+}

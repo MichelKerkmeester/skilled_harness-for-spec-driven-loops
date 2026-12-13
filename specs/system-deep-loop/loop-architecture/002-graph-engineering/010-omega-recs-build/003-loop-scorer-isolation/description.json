@@ -1,0 +1,29 @@
+{
+  "level": "2",
+  "specFolder": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/003-loop-scorer-isolation",
+  "description": "The loop runner grades each item with one run of the live scorer in the live project root, so noise",
+  "keywords": [
+    "loop",
+    "runner",
+    "grades",
+    "item",
+    "one",
+    "run",
+    "live",
+    "scorer",
+    "project",
+    "root",
+    "noise"
+  ],
+  "lastUpdated": "2026-12-13T06:37:30.209Z",
+  "specId": "003",
+  "folderSlug": "loop-scorer-isolation",
+  "parentChain": [
+    "system-deep-loop",
+    "loop-architecture",
+    "002-graph-engineering",
+    "010-omega-recs-build"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

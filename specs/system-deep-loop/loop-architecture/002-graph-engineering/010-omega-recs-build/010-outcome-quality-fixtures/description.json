@@ -1,0 +1,29 @@
+{
+  "level": "2",
+  "specFolder": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/010-outcome-quality-fixtures",
+  "description": "The behavior benchmark scores five dimensions and all five are process: D1 checks the interaction, D2 the presentation markers, D3 delegation",
+  "keywords": [
+    "behavior",
+    "benchmark",
+    "scores",
+    "five",
+    "dimensions",
+    "process",
+    "checks",
+    "interaction",
+    "presentation",
+    "markers",
+    "delegation"
+  ],
+  "lastUpdated": "2026-12-13T06:37:07.114Z",
+  "specId": "010",
+  "folderSlug": "outcome-quality-fixtures",
+  "parentChain": [
+    "system-deep-loop",
+    "loop-architecture",
+    "002-graph-engineering",
+    "010-omega-recs-build"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}
