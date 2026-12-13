@@ -13,7 +13,8 @@
 //
 // Changes from the source: this header and the numbered section dividers
 // were added and comment sentences that held a semicolon were reworded.
-// The code is unchanged.
+// The matcher code is unchanged. Section 5, the encoded forms of a stored
+// value, is this runtime's own addition and not part of the lifted code.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. TYPES & CONSTANTS
@@ -229,4 +230,40 @@ function scanningMatcher(values: readonly string[]): SecretMatcher {
       return present.some((value) => text.includes(value));
     },
   };
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 5. ENCODED FORMS
+// ───────────────────────────────────────────────────────────────────
+
+/**
+ * The shortest stored value, in UTF-8 bytes, whose encoded forms are matched.
+ * Hex and base64 of a shorter value are short runs of letters and digits that
+ * ordinary text holds by chance, so only longer values earn them.
+ */
+export const ENCODED_FORM_MIN_BYTES = 12;
+
+/**
+ * The encoded forms a child is likely to print instead of a stored value:
+ * lowercase and uppercase hex, base64 and base64url without padding (the
+ * unpadded text starts the padded one, so one form matches both), and the
+ * percent-encoded form when it differs from the value. Each form encodes the
+ * whole value, so a value cut or embedded inside a longer encoded run is not
+ * one of them.
+ *
+ * @param value - One stored value.
+ * @returns The distinct forms other than the value itself, none when the value
+ *   is shorter than ENCODED_FORM_MIN_BYTES.
+ */
+export function encodedSecretForms(value: string): string[] {
+  const bytes = Buffer.from(value, 'utf8');
+  if (bytes.length < ENCODED_FORM_MIN_BYTES) return [];
+  const hex = bytes.toString('hex');
+  const forms = [hex, hex.toUpperCase(), bytes.toString('base64').replace(/=+$/, ''), bytes.toString('base64url')];
+  try {
+    forms.push(encodeURIComponent(value));
+  } catch {
+    // A lone surrogate has no percent-encoded form, so there is none to match.
+  }
+  return [...new Set(forms)].filter((form) => form !== value);
 }

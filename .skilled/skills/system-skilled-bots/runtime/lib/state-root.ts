@@ -17,7 +17,7 @@
 
 import { randomBytes } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, closeSync, constants, existsSync, fstatSync, ftruncateSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, realpathSync, renameSync, rmSync, unlinkSync, writeFileSync, writeSync } from 'node:fs';
+import { appendFileSync, chmodSync, closeSync, constants, existsSync, fstatSync, ftruncateSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, realpathSync, renameSync, rmSync, unlinkSync, writeFileSync, writeSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 
@@ -360,7 +360,23 @@ export function readWorkflowApproval(stateRoot: string, identity: string, workfl
 /** The longest standing grant, in hours. Every grant ends within this many hours of when it was given. */
 export const GRANT_MAX_HOURS = 24;
 
-/** One standing grant: one bot and one action kind, approved until it ends. */
+/** The three things a grant target may name: a person, a chat channel or a domain. */
+export const GRANT_TARGET_TYPES = ['recipient', 'channel', 'domain'] as const;
+
+/** The kind of place a grant target names. */
+export type GrantTargetType = (typeof GRANT_TARGET_TYPES)[number];
+
+/** The one place a narrowed grant approves actions toward, lower-cased. */
+export interface GrantTarget {
+  type: GrantTargetType;
+  value: string;
+}
+
+/**
+ * One standing grant: one bot and one action kind, approved until it ends. A
+ * grant that names a target approves only an action toward that target; one
+ * with no target approves every action of its kind, as grants always did.
+ */
 export interface StandingGrant {
   schemaVersion: 1;
   grantId: string;
@@ -369,6 +385,8 @@ export interface StandingGrant {
   grantedBy: string;
   grantedAt: string;
   expiresAt: string;
+  /** Absent on a grant that names no target, so such a file keeps the shape it always had. */
+  target?: GrantTarget;
 }
 
 /** The folder that holds one identity's standing grants. */
@@ -402,7 +420,7 @@ export function grantFile(stateRoot: string, identity: string, grantId: string):
 export function writeStandingGrant(
   stateRoot: string,
   identity: string,
-  input: { botId: string; kind: ActionKind; grantedBy: string; hours: number | null | undefined; now?: Date },
+  input: { botId: string; kind: ActionKind; grantedBy: string; hours: number | null | undefined; target?: GrantTarget | null; now?: Date },
 ): Result<StandingGrant> {
   const hours = input.hours;
   if (hours === null || hours === undefined || !Number.isInteger(hours) || hours < 1) {
@@ -412,6 +430,8 @@ export function writeStandingGrant(
   // The fallback kind covers every question the word lists cannot place, so a grant on it would approve them all.
   if (input.kind === 'other') return { ok: false, reason: 'grant-kind-too-wide', detail: 'other' };
   if (!isSafeSegment(input.botId)) return { ok: false, reason: 'bot-id-invalid', detail: input.botId };
+  const target = input.target ?? null;
+  if (target !== null && !isGrantTarget(target)) return { ok: false, reason: 'grant-target-invalid', detail: JSON.stringify(target) };
   const now = input.now ?? new Date();
   const grant: StandingGrant = {
     schemaVersion: 1,
@@ -421,12 +441,26 @@ export function writeStandingGrant(
     grantedBy: input.grantedBy,
     grantedAt: now.toISOString(),
     expiresAt: new Date(now.getTime() + hours * 3_600_000).toISOString(),
+    ...(target !== null ? { target } : {}),
   };
+  // A live grant of the same id is about to be overwritten, and the history says so.
+  const replaced = readLiveGrant(stateRoot, identity, input.botId, input.kind, now) !== null;
   try {
     writeStateFile(grantFile(stateRoot, identity, grant.grantId), grant);
   } catch (error) {
     return { ok: false, reason: 'grant-unwritten', detail: error instanceof Error ? error.message : String(error) };
   }
+  appendGrantHistory(stateRoot, identity, {
+    schemaVersion: 1,
+    at: grant.grantedAt,
+    event: replaced ? 'replace' : 'issue',
+    grantId: grant.grantId,
+    botId: grant.botId,
+    kind: grant.kind,
+    target,
+    by: grant.grantedBy,
+    expiresAt: grant.expiresAt,
+  });
   return { ok: true, value: grant };
 }
 
@@ -462,6 +496,8 @@ export function readLiveGrant(stateRoot: string, identity: string, botId: string
   if (expires <= granted || granted > now.getTime()) return null;
   if (expires - granted > GRANT_MAX_HOURS * 3_600_000) return null;
   if (now.getTime() >= expires) return null;
+  // A target that does not read as one could be wider than the operator meant, so the grant grants nothing.
+  if (record.target !== undefined && !isGrantTarget(record.target)) return null;
   return record as unknown as StandingGrant;
 }
 
@@ -514,15 +550,245 @@ export function listLiveGrants(stateRoot: string, identity: string, now: Date = 
  *   grant is written under, `grant-unknown` when no grant has that id and
  *   `grant-unrevoked` when the file could not be removed.
  */
-export function revokeStandingGrant(stateRoot: string, identity: string, grantId: string): Result<string> {
-  if (grantIdParts(grantId) === null) return { ok: false, reason: 'grant-id-invalid', detail: grantId };
+export function revokeStandingGrant(
+  stateRoot: string,
+  identity: string,
+  grantId: string,
+  options: { by?: string | null; now?: Date } = {},
+): Result<string> {
+  const parts = grantIdParts(grantId);
+  if (parts === null) return { ok: false, reason: 'grant-id-invalid', detail: grantId };
+  // The target is read before the file goes, so the revoke line names what was revoked.
+  const target = grantFileTarget(stateRoot, identity, grantId);
   try {
     unlinkSync(grantFile(stateRoot, identity, grantId));
   } catch (error: unknown) {
     if ((error as NodeJS.ErrnoException | null)?.code === 'ENOENT') return { ok: false, reason: 'grant-unknown', detail: grantId };
     return { ok: false, reason: 'grant-unrevoked', detail: error instanceof Error ? error.message : String(error) };
   }
+  appendGrantHistory(stateRoot, identity, {
+    schemaVersion: 1,
+    at: (options.now ?? new Date()).toISOString(),
+    event: 'revoke',
+    grantId,
+    botId: parts.botId,
+    kind: parts.kind,
+    target,
+    by: options.by ?? null,
+    expiresAt: null,
+  });
   return { ok: true, value: grantId };
+}
+
+/** The target a grant file names, or null when it names none or cannot be read, so a revoke line never waits on a damaged file. */
+function grantFileTarget(stateRoot: string, identity: string, grantId: string): GrantTarget | null {
+  try {
+    const parsed: unknown = JSON.parse(readFileSync(grantFile(stateRoot, identity, grantId), 'utf8'));
+    const target = typeof parsed === 'object' && parsed !== null ? (parsed as Record<string, unknown>).target : undefined;
+    return isGrantTarget(target) ? target : null;
+  } catch {
+    return null;
+  }
+}
+
+// The target a narrowed grant names, read from the operator's flag and checked
+// against the places a parked question names.
+
+/** An email address, the whole of a recipient target or one found in a question. */
+const EMAIL_PATTERN = /[a-z0-9._%+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+/gi;
+
+/** A chat handle: an `@` that no word, dot or address precedes. */
+const HANDLE_PATTERN = /(?<![\w.@])@([a-z0-9_][a-z0-9_.-]*)/gi;
+
+/** A chat channel: a `#` that no word, entity or second `#` precedes. */
+const CHANNEL_PATTERN = /(?<![\w&#])#([a-z0-9][a-z0-9_-]*)/gi;
+
+/** A URL with a scheme, whose host a domain target is checked against. */
+const URL_PATTERN = /\bhttps?:\/\/[^\s<>"']+/gi;
+
+/** A host name of at least two labels, each a letter or digit run with inner hyphens, ending in a letter label. */
+const HOST_PATTERN = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$/;
+
+/** Whether a whole string matches a global pattern, so the shared patterns serve both a target and a scan. */
+function wholeMatch(pattern: RegExp, text: string): RegExpExecArray | null {
+  const anchored = new RegExp(`^(?:${pattern.source})$`, 'i');
+  return anchored.exec(text);
+}
+
+/** Whether a value is a target this runtime writes: a known type and a value in that type's lower-cased grammar. */
+export function isGrantTarget(value: unknown): value is GrantTarget {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+  const { type, value: text } = value as Record<string, unknown>;
+  if (typeof text !== 'string' || text !== text.toLowerCase()) return false;
+  if (type === 'recipient') return wholeMatch(EMAIL_PATTERN, text) !== null || wholeMatch(HANDLE_PATTERN, text) !== null;
+  if (type === 'channel') return wholeMatch(CHANNEL_PATTERN, text) !== null;
+  if (type === 'domain') return HOST_PATTERN.test(text);
+  return false;
+}
+
+/**
+ * Read a grant target as the operator writes it: `recipient:<email or @handle>`,
+ * `channel:#<name>` or `domain:<host>`. A channel may leave out its `#`, and
+ * every value is lower-cased.
+ *
+ * @returns The target, or `grant-target-invalid` naming the text.
+ */
+export function parseGrantTarget(text: string): Result<GrantTarget> {
+  const colon = text.indexOf(':');
+  const type = colon === -1 ? '' : text.slice(0, colon).trim().toLowerCase();
+  let value = colon === -1 ? '' : text.slice(colon + 1).trim().toLowerCase();
+  if (type === 'channel' && value !== '' && !value.startsWith('#')) value = `#${value}`;
+  const target = { type, value };
+  if (!isGrantTarget(target)) {
+    return { ok: false, reason: 'grant-target-invalid', detail: `${text} (expected recipient:<email or @handle>, channel:#<name> or domain:<host>)` };
+  }
+  return { ok: true, value: target };
+}
+
+/** The target as the operator writes it, so a list line and a history line read the same as the flag. */
+export function formatGrantTarget(target: GrantTarget): string {
+  return `${target.type}:${target.value}`;
+}
+
+/** One place a question names: a person with the domain of their address, a channel, or the host of a URL. */
+type Destination = { type: 'recipient'; value: string; domain: string | null } | { type: 'channel'; value: string } | { type: 'domain'; value: string };
+
+/**
+ * Every place a parked question names. URLs are read and taken out first, so a
+ * path or fragment in one never reads as a handle or a channel, then addresses,
+ * then handles and channels. A bare host with no scheme is not read.
+ */
+function questionDestinations(question: string): Destination[] {
+  const found: Destination[] = [];
+  let rest = question.replace(URL_PATTERN, (url) => {
+    const authority = url.replace(/^https?:\/\//i, '').split(/[/?#]/)[0] ?? '';
+    const host = (authority.slice(authority.lastIndexOf('@') + 1).split(':')[0] ?? '').toLowerCase().replace(/\.+$/, '');
+    // A URL whose host does not read is still a place the action goes, so it is one no target covers.
+    found.push({ type: 'domain', value: host === '' ? url : host });
+    return ' ';
+  });
+  rest = rest.replace(EMAIL_PATTERN, (address) => {
+    const value = address.toLowerCase().replace(/\.+$/, '');
+    found.push({ type: 'recipient', value, domain: value.slice(value.indexOf('@') + 1) });
+    return ' ';
+  });
+  for (const match of rest.matchAll(HANDLE_PATTERN)) {
+    found.push({ type: 'recipient', value: `@${(match[1] ?? '').toLowerCase().replace(/[.-]+$/, '')}`, domain: null });
+  }
+  for (const match of rest.matchAll(CHANNEL_PATTERN)) found.push({ type: 'channel', value: `#${(match[1] ?? '').toLowerCase()}` });
+  return found;
+}
+
+/** Whether a host is the target domain or a subdomain of it. */
+function onDomain(host: string, domain: string): boolean {
+  return host === domain || host.endsWith(`.${domain}`);
+}
+
+/**
+ * Whether a standing grant may answer a parked question. A grant with no target
+ * answers as it always did. A targeted grant answers only a question that names
+ * at least one place and whose every named place the target covers: a recipient
+ * the same address or handle, a channel the same channel, a domain an address or
+ * URL on that host or below it. A question that names no place it can read asks,
+ * so the check fails closed.
+ *
+ * @returns True when the grant may answer the question.
+ */
+export function grantCoversQuestion(grant: Pick<StandingGrant, 'target'>, question: string): boolean {
+  const target = grant.target;
+  if (target === undefined) return true;
+  const places = questionDestinations(question);
+  if (places.length === 0) return false;
+  return places.every((place) => {
+    if (target.type === 'recipient') return place.type === 'recipient' && place.value === target.value;
+    if (target.type === 'channel') return place.type === 'channel' && place.value === target.value;
+    if (place.type === 'channel') return false;
+    if (place.type === 'domain') return onDomain(place.value, target.value);
+    return place.domain !== null && onDomain(place.domain, target.value);
+  });
+}
+
+// The append-only record of every grant issue, replacement and revoke.
+
+/** What happened to a grant: given, given again over a live one, or ended by an operator. */
+export type GrantHistoryEvent = 'issue' | 'replace' | 'revoke';
+
+/** One line of the grant history. It names ids, bots, kinds, targets, actors and times, and never a secret value. */
+export interface GrantHistoryLine {
+  schemaVersion: 1;
+  at: string;
+  event: GrantHistoryEvent;
+  grantId: string;
+  botId: string;
+  kind: ActionKind;
+  target: GrantTarget | null;
+  by: string | null;
+  /** When the grant ends, on an issue or a replace, and null on a revoke. */
+  expiresAt: string | null;
+}
+
+/** The append-only history of one identity's grants, beside the grants folder so a revoke never removes it. */
+export function grantHistoryFile(stateRoot: string, identity: string): string {
+  return join(identityStatePaths(stateRoot, identity).base, 'grants-history.jsonl');
+}
+
+/**
+ * Append one line to the grant history. A failed append never undoes or blocks
+ * the grant change it records, so it is told on one stderr line and dropped.
+ */
+function appendGrantHistory(stateRoot: string, identity: string, line: GrantHistoryLine): void {
+  const path = grantHistoryFile(stateRoot, identity);
+  try {
+    mkdirSync(dirname(path), { recursive: true, mode: STATE_DIR_MODE });
+    appendFileSync(path, `${JSON.stringify(line)}\n`, { mode: STATE_FILE_MODE });
+  } catch (error: unknown) {
+    process.stderr.write(`bots: grant history not written for ${line.event} of ${line.grantId}: ${error instanceof Error ? error.message : String(error)}\n`);
+  }
+}
+
+/** Whether a parsed line is one the history writes, so a torn or foreign line is skipped. */
+function isHistoryLine(value: unknown): value is GrantHistoryLine {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+  const line = value as Record<string, unknown>;
+  return (
+    line.schemaVersion === 1 &&
+    typeof line.at === 'string' &&
+    (line.event === 'issue' || line.event === 'replace' || line.event === 'revoke') &&
+    typeof line.grantId === 'string' &&
+    typeof line.botId === 'string' &&
+    (ALL_ACTION_KINDS as readonly unknown[]).includes(line.kind) &&
+    (line.target === null || isGrantTarget(line.target)) &&
+    (line.by === null || typeof line.by === 'string') &&
+    (line.expiresAt === null || typeof line.expiresAt === 'string')
+  );
+}
+
+/**
+ * Read the grant history, oldest line first.
+ *
+ * @returns Every line that reads, none when there is no history yet, or
+ *   `grants-unreadable` when the file exists but cannot be read. A torn line,
+ *   such as the last one of a write that stopped, is skipped.
+ */
+export function readGrantHistory(stateRoot: string, identity: string): Result<GrantHistoryLine[]> {
+  let text: string;
+  try {
+    text = readFileSync(grantHistoryFile(stateRoot, identity), 'utf8');
+  } catch (error: unknown) {
+    if ((error as NodeJS.ErrnoException | null)?.code === 'ENOENT') return { ok: true, value: [] };
+    return { ok: false, reason: 'grants-unreadable', detail: error instanceof Error ? error.message : String(error) };
+  }
+  const lines: GrantHistoryLine[] = [];
+  for (const raw of text.split('\n')) {
+    if (raw.trim() === '') continue;
+    try {
+      const parsed: unknown = JSON.parse(raw);
+      if (isHistoryLine(parsed)) lines.push(parsed);
+    } catch {
+      // A torn line is skipped, so one stopped write never hides the rest.
+    }
+  }
+  return { ok: true, value: lines };
 }
 
 /** The install record of one bot. Throws `bot-id-invalid` on an unsafe id. */

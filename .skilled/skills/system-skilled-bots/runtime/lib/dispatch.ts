@@ -29,8 +29,8 @@ import {
 
 import { ANSWER_SOURCE } from './request-record.js';
 import { PROVIDER_UNAVAILABLE } from './run-record.js';
-import { createSecretMatcher } from './secret-matcher.js';
-import { knownSecretValues, resolveSecret } from './secrets.js';
+import { createSecretMatcher, encodedSecretForms } from './secret-matcher.js';
+import { knownSecretValues, resolveSecret, VAULT_KEY_PREFIX } from './secrets.js';
 
 import type {
   ExecutorConfig,
@@ -425,11 +425,17 @@ export function collectAllKnownSecrets(env: NodeJS.ProcessEnv, checkoutRoot: str
  * @returns The first match, or null when the text holds no secret literal.
  */
 export function findSecretLiteral(text: string, known: KnownSecrets): SecretMatch | null {
-  const values = [...known.values()].filter((value) => value.length >= MIN_SECRET_LENGTH);
-  // One pass over the text decides whether any known value occurs, and only then is the map walked to name the first one, so many stored values cost one pass.
-  if (values.length > 0 && createSecretMatcher(values).test(text)) {
-    for (const [key, value] of known) {
-      if (value.length >= MIN_SECRET_LENGTH && text.includes(value)) return { kind: 'key', name: key };
+  // A stored value is also looked for in the encoded forms a child prints it in, so hex or base64 of it is caught as the value is.
+  const forms: Array<[string, string]> = [];
+  for (const [key, value] of known) {
+    if (value.length < MIN_SECRET_LENGTH) continue;
+    forms.push([key, value]);
+    if (key.startsWith(VAULT_KEY_PREFIX)) for (const form of encodedSecretForms(value)) forms.push([key, form]);
+  }
+  // One pass over the text decides whether any form occurs, and only then are the forms walked to name the first one, so many stored values cost one pass.
+  if (forms.length > 0 && createSecretMatcher(forms.map(([, form]) => form)).test(text)) {
+    for (const [key, form] of forms) {
+      if (text.includes(form)) return { kind: 'key', name: key };
     }
   }
   for (const { name, pattern } of SECRET_PREFIXES) {

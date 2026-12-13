@@ -7,7 +7,7 @@ trigger_phrases:
   - "grant scope"
 importance_tier: normal
 contextType: reference
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # Bot Runs: The Approval Ladder
@@ -84,6 +84,8 @@ An answer grants one of two scopes.
 A NO records `deny`. A text of `deny`, `no`, `n` or `reject`, trimmed and in any case, records `deny` even when the answer asks for `once`, so a refusal is never recorded as an approval. On a memory-proposal review item, `reject` records `deny` and `confirm` records `once` whatever the answer asks for.
 
 `always` is not a third scope. `bots answer <item-id> <text> --scope always --expires <hours>` records `once` on the item and also writes a standing grant for the item's bot and kind of action, which ends after 1 to 24 whole hours. It is refused `grant-expiry-required` with no `--expires`, `grant-expiry-over-cap` past 24 hours, `grant-answer-is-no` for a NO, `grant-kind-too-wide` for the kind `other` and `grant-item-unsupported` on an item the question gate did not raise. `bots grants list` shows each live grant and `bots grants revoke <bot>.<kind>` ends one, so the bot asks again.
+
+`--target <type>:<value>` beside `--scope always` narrows the grant to one place: `recipient:<email or @handle>`, `channel:#<name>` or `domain:<host>`, lower-cased. The narrowed grant answers only a question that names at least one place, and only when it covers every place the question names: an email address, an `@handle`, a `#channel` and the host of a URL are read. A domain covers an address or URL on that host or on a subdomain of it. A question that names no place it can read, or a place the target does not cover, goes to the operator, and the run's observability stream records `grant-target-not-covered`. A bare host with no scheme is not read as a place. A malformed target exits 2 with `bots: --target: grant-target-invalid`, and `--target` without `--scope always` exits 2. A new grant for the same bot and kind replaces the old one whatever its target. Every issue, replace and revoke appends one line to `grants-history.jsonl` in the identity folder, and `bots grants list --history` prints it, oldest first, with `--json` for one document. The history holds ids, bots, kinds, targets, actors and times and survives every revoke.
 
 `conversation` is refused `grant-scope-unsupported`, because no store holds a conversation-wide allow. Any other value is refused as a scope that takes `once`, `deny` or `always`.
 

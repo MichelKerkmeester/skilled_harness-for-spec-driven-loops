@@ -34,7 +34,7 @@ import { createServer } from 'node:http';
 import { join } from 'node:path';
 
 import { answerItem } from './answer.js';
-import { answerFromChat } from './channel-approval.js';
+import { answerFromChat, notApproverReply } from './channel-approval.js';
 import { CHANNEL_OFFLINE, errorCodeOf, isPreConnectCode, SEND_TIMEOUT_MS } from './channel-errors.js';
 import { mayStartFromChat, pairChat, resolveLink } from './channel-link.js';
 import { enqueueChannel, listQueueEntries, replyKey } from './channel-queue.js';
@@ -523,7 +523,7 @@ export function createSmsTransport(options: SmsTransportOptions): SmsTransport {
       if (inbound.body.trimStart().startsWith('@')) {
         const start = mayStartFromChat(options.stateRoot, options.identity, actor, CHANNEL_DESCRIPTORS[CHANNEL], 'start');
         if (start === 'roster-missing') replyText = REPLIES.M17();
-        else if (start === 'not-approver') replyText = REPLIES.M24({ actor });
+        else if (start === 'not-approver') replyText = notApproverReply(options.stateRoot, options.identity, actor, REPLIES.M24({ actor }), now());
         else replyText = verbRefusedReply({ channel: CHANNEL, verb: 'start' });
       }
     } else {

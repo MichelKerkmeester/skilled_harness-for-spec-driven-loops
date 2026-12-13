@@ -19,7 +19,10 @@
       "grants and secrets plan",
       "grants and secrets tasks",
       "grants and secrets acceptance criteria",
-      "grants and secrets goal"
+      "grants and secrets goal",
+      "grant target decision",
+      "grant history file decision",
+      "same-user secrets model decision"
     ],
     "key_topics": [
       "grants",
@@ -36,14 +39,24 @@
       "stranger"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/runtime/lib/secrets.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/secret-matcher.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/channel-approval.ts",
       ".skilled/bin/bots.cjs",
+      "runtime/lib/README.md",
       ".skilled/skills/system-spec-kit/templates/examples/level-2/implementation-summary.md"
     ],
     "entities": [
@@ -78,9 +91,69 @@
         "source": "derived"
       },
       {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "secrets.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/secrets.ts",
+        "source": "derived"
+      },
+      {
+        "name": "secret-matcher.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/secret-matcher.ts",
+        "source": "derived"
+      },
+      {
+        "name": "dispatch.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts",
+        "source": "derived"
+      },
+      {
+        "name": "runner.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
+        "source": "derived"
+      },
+      {
+        "name": "state-root.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts",
+        "source": "derived"
+      },
+      {
+        "name": "answer.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts",
+        "source": "derived"
+      },
+      {
+        "name": "channel-approval.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/channel-approval.ts",
+        "source": "derived"
+      },
+      {
         "name": "bots.cjs",
         "kind": "file",
         "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "runtime/lib/README.md",
         "source": "derived"
       },
       {
@@ -130,71 +203,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Overview Grants",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Pattern Narrowing",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Data Flow An",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Setup The",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Checklist",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "A grant covers one bot and one kind, so a send grant approves every send for 24 hours, and issuing or revoking one leaves no history (no history in state-root.ts)",
     "created_at": "2026-12-12T19:16:03Z",
-    "last_save_at": "2026-12-13T07:06:37.443Z",
+    "last_save_at": "2026-12-13T08:44:51.650Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -202,14 +215,18 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "goal.md"
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:0391b3cc95f6452d1bc2bc08c8c66e2d11f5e3d07e0f1b69c7942755b1c72a15",
+    "source_fingerprint": "sha256:da3c8d31ac88276826ed04d2ce0a1c9b97af225f8b7a85840ee95a0dc9906318",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "cfad81d81f65aed872719a680e8f6baa97152f96db50cf5099285f6b5e65e2b7",
+      "spec.md": "0bd985f47acc49be95cbf602724c3eca6f1f2c2c3e4f0fb60303c8ec14558810",
       "plan.md": "c68f65dbdabc9e171c0a26df1b7f91794f0aee6ab4941f9d574c1077bf8107ed",
-      "tasks.md": "17953976cf58344aefa6de1efe45cdab00b3814587ae0d487a31eec8bf85b2b9"
+      "tasks.md": "003d1bd0cff206c5148abfd2ffa1aaeefe03bd32fe310b676ef943e55ca48760",
+      "decision-record.md": "5f251a2b4330476d3f71fa744fac2e636213368c03b00ac44e37dd58593670e4",
+      "implementation-summary.md": "d5ddb10b43645836639d5e2645359b55f71bd32abe0555e7b1d360da124141a5"
     },
     "last_active_at": null
   }

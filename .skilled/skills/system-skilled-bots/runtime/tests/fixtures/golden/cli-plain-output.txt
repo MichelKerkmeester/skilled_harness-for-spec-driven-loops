@@ -107,7 +107,7 @@ verbs:
   schedule preview <id> [--json]
                  print a cron bot's next five fire times in the local zone; writes nothing;
                  --json prints them as one document
-  answer <item-id> <text> [--as <name>] [--scope once|deny|always] [--expires <hours>] [--json]
+  answer <item-id> <text> [--as <name>] [--scope once|deny|always] [--expires <hours>] [--target <type>:<value>] [--json]
                  answer a needs-you item and queue the run that continues it, or
                  confirm or reject a memory or skill proposal, or dismiss a failure
                  notice; --as records who answered
@@ -115,10 +115,13 @@ verbs:
                  answer grants, once or deny, and a NO with no --scope records
                  deny; --scope always approves the item once and lets its bot
                  act on that kind of action without asking for --expires hours,
-                 1 to 24, which it needs; conversation is refused grant-scope-unsupported;
+                 1 to 24, which it needs; --target narrows that grant to one
+                 recipient:<email or @handle>, channel:#<name> or domain:<host>;
+                 conversation is refused grant-scope-unsupported;
                  --json prints what the answer recorded as one document
-  grants list [--json]
-                 list each live standing grant with its bot, kind and expiry
+  grants list [--history] [--json]
+                 list each live standing grant with its bot, kind, expiry and target;
+                 --history prints every grant issue, replace and revoke instead
   grants revoke <grant-id>
                  end one standing grant now, so its bot asks again; both grant
                  verbs are refused inside a bot run
@@ -704,6 +707,12 @@ $ bots grants list
 --- stdout
 bots: no live grants
 A grant appears here once you answer a question with --scope always --expires <hours>.
+--- stderr
+--- exit 0
+
+$ bots grants list --history
+--- stdout
+bots: no grant history
 --- stderr
 --- exit 0
 

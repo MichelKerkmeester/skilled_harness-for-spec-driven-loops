@@ -5,10 +5,11 @@
 // The store is the one module that holds a value, so these tests pin the
 // name grammar, the two backends, the index's refusal of damage and the
 // lock under racing and stopped writers. Every keychain case runs against
-// two fake programs placed first on PATH, because a case that reached the
-// operator's login keychain would either prompt or write a real item. The
-// one exception is the scratch keychain case, which makes its own keychain
-// file and deletes it again.
+// two fake programs placed first on PATH and names a scratch keychain,
+// because under a test runner the store reaches no keychain program without
+// one, and a case that reached the operator's login keychain would either
+// prompt or write a real item. The scratch keychain case makes its own
+// keychain file and deletes it again.
 
 import { execFileSync, spawn } from 'node:child_process';
 import { chmodSync, existsSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
@@ -20,8 +21,10 @@ import { vi } from 'vitest';
 
 import { parseDefinition } from '../lib/definition.js';
 import { collectAllKnownSecrets } from '../lib/dispatch.js';
+import { TEST_RUNNER_MARKERS } from '../lib/channel-imessage.js';
 import {
   KEYCHAIN_LINE_MAX_BYTES,
+  KEYCHAIN_TEST_MARKERS,
   forgetSecret,
   hostKeychainProgram,
   isSecretName,
@@ -81,6 +84,8 @@ function vault(): { root: string; identity: string; folder: string } {
 interface FakeKeychain {
   bin: string;
   dir: string;
+  /** The scratch keychain path every case names, so the store's test guard lets the fake run. */
+  keychain: string;
   env: NodeJS.ProcessEnv;
   log(): Array<{ program: string; argv: string[]; stdin: string }>;
   mode(m: string): void;
@@ -129,6 +134,7 @@ function fakeKeychain(): FakeKeychain {
   return {
     bin,
     dir,
+    keychain: join(dir, 'scratch.keychain-db'),
     env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, FAKE_KEYCHAIN_DIR: dir },
     log() {
       const path = join(dir, 'argv.log');
@@ -146,12 +152,12 @@ function fakeKeychain(): FakeKeychain {
 
 /** The macOS options that reach one fake keychain. */
 function mac(k: FakeKeychain): SecretStoreOptions {
-  return { env: k.env, platform: 'darwin' };
+  return { env: k.env, platform: 'darwin', keychainPath: k.keychain };
 }
 
 /** The Linux options that reach one fake keychain, with a bus address so secret-tool counts as present. */
 function linux(k: FakeKeychain): SecretStoreOptions {
-  return { env: { ...k.env, DBUS_SESSION_BUS_ADDRESS: 'unix:path=/fake-bus' }, platform: 'linux' };
+  return { env: { ...k.env, DBUS_SESSION_BUS_ADDRESS: 'unix:path=/fake-bus' }, platform: 'linux', keychainPath: k.keychain };
 }
 
 /** A BOT.md declaring one secret name, so the parser is checked against the same grammar as the store. */
@@ -217,6 +223,71 @@ describe('login keychain guard', () => {
   // No case may reach the operator's login keychain, so every keychain case runs against this fake.
   it('finds the fake security first on PATH', () => {
     expect(hostKeychainProgram(mac(shared))?.path).toBe(join(shared.bin, 'security'));
+  });
+});
+
+describe('test marker keeps the store off the login keychain', () => {
+  /** The options of a host whose PATH offers the fake program, naming no scratch keychain. */
+  const bare = (k: FakeKeychain, platform: NodeJS.Platform): SecretStoreOptions => {
+    const options = platform === 'darwin' ? mac(k) : linux(k);
+    return { env: options.env, platform };
+  };
+
+  it('test marker: a set with no store named lands in the file store and runs no keychain program', () => {
+    for (const platform of ['darwin', 'linux'] as const) {
+      const k = fakeKeychain();
+      const v = vault();
+      const options = bare(k, platform);
+      expect(options.env?.VITEST).not.toBe(undefined);
+      expect(hostKeychainProgram(options)).toBeNull();
+      const set = setSecret({ stateRoot: v.root, identity: v.identity, name: 'demo', value: VALUE, setBy: null, ...options });
+      expect(valueOf(set)).toEqual({ backend: 'file', warning: null });
+      expect(valueOf(resolveSecret(v.root, v.identity, 'demo', options))).toBe(VALUE);
+      expect(setSecret({ stateRoot: v.root, identity: v.identity, name: 'other', value: VALUE, store: 'keychain', setBy: null, ...options })).toMatchObject({
+        ok: false,
+        reason: 'secret-keychain-unavailable',
+      });
+      expect(valueOf(forgetSecret({ stateRoot: v.root, identity: v.identity, name: 'demo', ...options }))).toEqual({ held: true, leftover: null });
+      expect(k.log()).toEqual([]);
+    }
+  });
+
+  it('test marker: either marker alone is enough, and no marker reaches the program', () => {
+    const k = fakeKeychain();
+    // The worker's own VITEST is blanked so each case reads only the environment it names.
+    vi.stubEnv('VITEST', '');
+    try {
+      const options = bare(k, 'darwin');
+      expect(hostKeychainProgram({ ...options, env: { ...options.env, VITEST: '', SKILLED_BOTS_TEST: '1' } })).toBeNull();
+      expect(hostKeychainProgram({ ...options, env: { ...options.env, VITEST: 'true', SKILLED_BOTS_TEST: '' } })).toBeNull();
+      expect(hostKeychainProgram({ ...options, env: { ...options.env, VITEST: '', SKILLED_BOTS_TEST: '' } })?.path).toBe(join(k.bin, 'security'));
+    } finally {
+      vi.unstubAllEnvs();
+    }
+    expect(KEYCHAIN_TEST_MARKERS).toEqual(TEST_RUNNER_MARKERS);
+  });
+
+  it('test marker: a CLI secret set with no store named stays in the file store', () => {
+    const k = fakeKeychain();
+    const world = botWorld({ FAKE_KEYCHAIN_DIR: k.dir });
+    const run = (env: NodeJS.ProcessEnv, name: string) =>
+      spawnSync(process.execPath, [BOTS_CLI, 'secret', 'set', name, '--repo', world.checkoutRoot, '--skilled-tree', world.skilledTree], {
+        cwd: world.checkoutRoot,
+        env: { ...env, PATH: `${k.bin}:${env.PATH}` },
+        input: `${VALUE}\n`,
+        encoding: 'utf8',
+        timeout: 60_000,
+      });
+    expect(world.env.SKILLED_BOTS_TEST).toBe('1');
+    const marked = run(world.env, 'demo');
+    expect(marked.stderr).toBe('');
+    expect(marked.stdout).toBe('bots: secret demo stored (file)\n');
+    expect(k.log()).toEqual([]);
+    // The same command with no marker reaches the program first on PATH, which here is the fake, so the case above is a real guard.
+    const { SKILLED_BOTS_TEST: _marker, VITEST: _vitest, ...unmarked } = world.env;
+    const reached = run(unmarked, 'demo-two');
+    expect(reached.stdout).toBe('bots: secret demo-two stored (keychain)\n');
+    expect(k.log().length).toBeGreaterThan(0);
   });
 });
 
@@ -325,10 +396,13 @@ describe('keychain backend', () => {
     const v = vault();
     const account = keychainAccount('demo', v.folder);
     const prefix = `add-generic-password -a ${account} -s skilled-bots -U -w `;
-    const prefixBytes = Buffer.byteLength(prefix, 'utf8');
+    // The scratch keychain path rides at the end of the line, so its length is picked to keep the room even.
+    const fixedBytes = (path: string): number => Buffer.byteLength(prefix, 'utf8') + Buffer.byteLength(` "${path}"`, 'utf8');
+    const keychainPath = (KEYCHAIN_LINE_MAX_BYTES + 1 - fixedBytes(k.keychain)) % 2 === 0 ? k.keychain : `${k.keychain}x`;
+    const prefixBytes = fixedBytes(keychainPath);
     expect((KEYCHAIN_LINE_MAX_BYTES + 1 - prefixBytes) % 2).toBe(0);
     const longest = (KEYCHAIN_LINE_MAX_BYTES + 1 - prefixBytes) / 2;
-    const base = { stateRoot: v.root, identity: v.identity, name: 'demo', setBy: null, ...mac(k) };
+    const base = { stateRoot: v.root, identity: v.identity, name: 'demo', setBy: null, ...mac(k), keychainPath };
     expect(setSecret({ ...base, value: 'x'.repeat(longest) })).toMatchObject({ ok: false, reason: 'secret-too-long', detail: `the keychain holds at most ${longest - 1} bytes for a value named demo, use --store file` });
     expect(k.log()).toEqual([]);
     expect(valueOf(setSecret({ ...base, value: 'x'.repeat(longest - 1) })).backend).toBe('keychain');
@@ -419,6 +493,18 @@ describe('keychain backend', () => {
     if (result.warning === null) throw new Error('expected a warning');
     expect(result.warning).toContain('the old keychain value was not removed');
     expect(valueOf(resolveSecret(v.root, v.identity, 'demo', mac(k)))).toBe('second-value-33cc');
+  });
+
+  it('a set with no store named keeps a held name where it is and puts a new one in the keychain', () => {
+    const k = fakeKeychain();
+    const v = vault();
+    valueOf(setSecret({ stateRoot: v.root, identity: v.identity, name: 'demo', value: VALUE, store: 'file', setBy: null, ...mac(k) }));
+    const again = setSecret({ stateRoot: v.root, identity: v.identity, name: 'demo', value: 'second-value-33cc', setBy: null, ...mac(k) });
+    expect(valueOf(again)).toEqual({ backend: 'file', warning: null });
+    expect(k.log()).toEqual([]);
+    expect(valueOf(resolveSecret(v.root, v.identity, 'demo', mac(k)))).toBe('second-value-33cc');
+    const fresh = setSecret({ stateRoot: v.root, identity: v.identity, name: 'other', value: VALUE, setBy: null, ...mac(k) });
+    expect(valueOf(fresh).backend).toBe('keychain');
   });
 
   it('stores through secret-tool on Linux', () => {
@@ -1293,12 +1379,15 @@ describe('secret verb', () => {
     () => {
       const fixture = cliFixture();
       const k = fixtureKeychain(fixture);
-      const set = secretCli(fixture, ['set', 'demo'], `${VALUE}\n`);
+      // Under a test runner marker the store reaches no keychain at all, so the markers are blanked here and the
+      // program the CLI finds first on PATH is the fake one.
+      const unmarked = { VITEST: '', SKILLED_BOTS_TEST: '' };
+      const set = secretCli(fixture, ['set', 'demo'], `${VALUE}\n`, unmarked);
       expect(set.status).toBe(0);
       expect(set.stdout).toBe('bots: secret demo stored (keychain)\n');
       expect(readdirSync(join(k.dir, 'items'))).toHaveLength(1);
 
-      const forgotten = secretCli(fixture, ['forget', 'demo']);
+      const forgotten = secretCli(fixture, ['forget', 'demo'], '', unmarked);
       expect(forgotten.status).toBe(0);
       expect(readdirSync(join(k.dir, 'items'))).toEqual([]);
     },

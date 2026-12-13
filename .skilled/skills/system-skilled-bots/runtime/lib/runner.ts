@@ -103,13 +103,14 @@ import { disabledCause, evaluateFatigue, failureStreak, raiseFailureNotice, read
 import { cronExpressions } from './routine.js';
 import { AWAITING_DECISION, POSTCHECK_FAILED, PROVIDER_UNAVAILABLE, readRunRecord, RESULT_EVENT_UNRECORDED, RUNNER_KILLED, STALLED, STOPPED_BY_OPERATOR, streakExempt, writeRunRecord } from './run-record.js';
 import { childGroupAlive, endChildGroup, readStopRequest, settleRunChild, stopFile } from './run-control.js';
-import { createSecretMatcher } from './secret-matcher.js';
+import { createSecretMatcher, encodedSecretForms } from './secret-matcher.js';
 import { resolveSecret, secretEnvKey } from './secrets.js';
 import { loadSkillReferences, loadSkills, renderSkillsPrompt, resolveSkillPins } from './skills.js';
 import { HELD_SLOT_REASON, recordScheduledFire } from './slot-accounting.js';
 import {
   ensureIdentityState,
   generationStampFile,
+  grantCoversQuestion,
   identityStatePaths,
   installFile,
   isSafeSegment,
@@ -871,6 +872,8 @@ function scanForms(known: KnownSecrets): ScanForm[] {
     push(name, encodeURIComponent(value));
     // The escaped form is how a JSON log stream carries a value that holds a quote or a backslash.
     push(name, JSON.stringify(value).slice(1, -1));
+    // The forms the literal check also knows, uppercase hex and base64url among them, so the two checks agree.
+    for (const form of encodedSecretForms(value)) push(name, form);
   }
   return forms;
 }
@@ -2366,9 +2369,16 @@ async function runSeeded(
           : { decision: decideApproval({ kind: classified.value }), grant: null };
         // Outside text the run was given that tripped a high injection rule may be what steered it to this
         // action, so no standing grant answers for it and the operator is asked. The scan still refuses nothing.
-        const checked = givenTextFlagged && looked.grant !== null ? { decision: decideApproval({ kind: classified.value }), grant: null } : looked;
+        const unflagged = givenTextFlagged && looked.grant !== null ? { decision: decideApproval({ kind: classified.value }), grant: null } : looked;
         if (givenTextFlagged && looked.grant !== null) {
           observe(seed, 'standing-grant', 'skipped', { reason: 'injection-warning-high', detail: looked.grant.grantId });
+        }
+        // A grant narrowed to one target answers only a question whose every named place that target covers, and a
+        // question that names no place it can read goes to the operator, so the narrowing fails closed.
+        const outside = unflagged.grant !== null && !grantCoversQuestion(unflagged.grant, signal.question);
+        const checked = outside ? { decision: decideApproval({ kind: classified.value }), grant: null } : unflagged;
+        if (outside && unflagged.grant !== null) {
+          observe(seed, 'standing-grant', 'skipped', { reason: 'grant-target-not-covered', detail: unflagged.grant.grantId });
         }
         // A chat-started run names its conversation on the item, so the resumed answer is appended where the person asked.
         const conversationId = request.kind === 'queued' || request.kind === 'resume' ? request.conversationId ?? null : null;

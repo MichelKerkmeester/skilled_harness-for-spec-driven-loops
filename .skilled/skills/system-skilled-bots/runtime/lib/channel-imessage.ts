@@ -42,7 +42,7 @@ import { homedir, tmpdir, userInfo } from 'node:os';
 import { basename, dirname, join, resolve, sep } from 'node:path';
 
 import { answerItem } from './answer.js';
-import { answerFromChat, readApprovalIndex } from './channel-approval.js';
+import { answerFromChat, notApproverReply, readApprovalIndex } from './channel-approval.js';
 import { errorCodeOf, SEND_TIMEOUT_MS } from './channel-errors.js';
 import { linkKey, mayStartFromChat, pairChat, readLinks, resolveLink, spendPendingCode } from './channel-link.js';
 import { enqueueChannel, listQueueEntries, replyKey } from './channel-queue.js';
@@ -843,7 +843,7 @@ export function createIMessageTransport(options: IMessageTransportOptions): IMes
       if (text.startsWith('@') || resetCommand(text, null) !== null) {
         // The tier refuses the start before the roster is asked, and this module has no path that queues a run either way.
         const start = mayStartFromChat(options.stateRoot, options.identity, actor, CHANNEL_DESCRIPTORS[CHANNEL], 'start');
-        replyText = start === 'roster-missing' ? REPLIES.M17() : start === 'not-approver' ? REPLIES.M24({ actor }) : verbRefusedReply({ channel: CHANNEL, verb: 'start' });
+        replyText = start === 'roster-missing' ? REPLIES.M17() : start === 'not-approver' ? notApproverReply(options.stateRoot, options.identity, actor, REPLIES.M24({ actor }), now()) : verbRefusedReply({ channel: CHANNEL, verb: 'start' });
       }
     }
 
