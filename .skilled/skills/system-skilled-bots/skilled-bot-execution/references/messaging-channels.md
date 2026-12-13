@@ -10,7 +10,7 @@ trigger_phrases:
   - "whatsapp webhook channel"
 importance_tier: normal
 contextType: reference
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # Bot Runs: Messaging Channels
@@ -25,7 +25,7 @@ Every command on this page runs on the host as the operator, and each transport 
 
 Give the operator the credentials to create, the secret names to set, the setup commands to run and the checks that prove a chat transport is ready, for the four transports that need a secret, Telegram, Slack, Signal and WhatsApp, plus the terminal transport, which needs no secret and runs through `bots channel listen terminal`. `bots channel` holds the verbs `roster`, `link`, `unlink`, `list`, `listen`, `send`, `drain` and `setup`, and `bots` means `node .skilled/bin/bots.cjs`. A secret value is never an argument: `bots secret set <name>` reads one line from stdin when stdin is not a terminal and prompts with echo off when it is.
 
-`bots channel listen <channel>` runs one transport until it is stopped. A listener that must outlive the terminal runs as a kept-alive launchd job instead: `bots schedule install listen:<channel>` installs it, held disabled until `bots enable listen:<channel>`, and `bots disable listen:<channel>` or `bots schedule uninstall listen:<channel>` stops it. The job runs `bots channel listen <channel>`, starts at login and restarts after any exit, with at least 60 seconds between starts, and a channel name other than telegram, slack, signal or whatsapp is refused `listen-channel-invalid`.
+`bots channel listen <channel>` runs one transport until it is stopped. A listener that must outlive the terminal runs as a kept-alive launchd job instead: `bots schedule install listen:<channel>` installs it, held disabled until `bots enable listen:<channel>`, and `bots disable listen:<channel>` or `bots schedule uninstall listen:<channel>` stops it. The job runs `bots channel listen <channel>`, starts at login and restarts after any exit, with at least 60 seconds between starts, and a channel name other than telegram, slack, signal, whatsapp or ntfy is refused `listen-channel-invalid`.
 
 Signal and WhatsApp also need a second kept-alive job. `bots schedule install daemon:signal` runs `signal-cli daemon --http 127.0.0.1:8080` with no account flag, and `bots schedule install tunnel:whatsapp` runs the WhatsApp tunnel, the named `skilled-bots` tunnel by default and a quick tunnel on request. A plain install of either pins the host tool the installing shell finds on PATH, and an install with no tool, or a tunnel with no recorded kind, is refused `tool-path-invalid` or `tunnel-kind-invalid` and names `bots channel setup <channel>`. A quick tunnel gets a new hostname on every start, so it cannot back the fixed callback URL Meta posts to: installing `tunnel:whatsapp` as a quick tunnel prints one `bots: warning: a quick tunnel gets a new hostname ...` line on stderr, then installs as before with its usual output. Keep the quick tunnel for a diagnostic run and the named tunnel for the kept-alive job.
 
@@ -223,7 +223,39 @@ Then set the webhook URL in the Meta app to the tunnel's public HTTPS URL with t
 
 ---
 
-## 8. WHEN SOMETHING FAILS
+## 8. NTFY
+
+ntfy reaches the phone with no chat-platform account. It is send-only: a notice goes out and nothing comes back, so it takes no link code, holds no prompt and never answers or starts a run. A prompt sent to a bot with both an ntfy target and a chat target is held by the chat alone.
+
+| Item | Detail |
+|------|--------|
+| Credentials | An access token for a user on the ntfy server, the server address and the deep link a notice opens |
+| The server | Must refuse anonymous reads. On your own server set `auth-default-access: deny-all`. ntfy's own default lets anyone read and write any topic, so setup and `listen ntfy` probe an unused topic without a credential and refuse a server that answers it. An ntfy.sh account keeps the open default for any topic it has not reserved, so the probe refuses it too |
+| The address | https, or plain http only for a server on this machine, because the token travels in a header |
+| What a notice carries | A title and the deep link, never the prompt, the question, its options or the run's text. The title is the first line of the queued notice, for example `Skilled bot nightly-review: needs your decision`, cut to 80 characters. The body and the tap target are the deep link, which must be https |
+| The token | Only in the `Authorization: Bearer` header of each call. Never in a URL, a body, a queue entry, an error or a log line |
+| iOS | A self-hosted server reaches an iPhone through the ntfy.sh upstream, and what passes through it carries only "New message", not the notice. See `https://docs.ntfy.sh/config/` |
+| Public URL | None. Every call is outbound from the host |
+
+```text
+$ printf '%s\n' "$NTFY_TOKEN" | bots secret set ntfy
+$ printf '%s\n' 'https://ntfy.example.com' | bots secret set ntfy-server
+$ printf '%s\n' 'https://t.me/my_skilled_bot' | bots secret set ntfy-link
+$ bots channel listen ntfy
+bots: ntfy ready as ada at ntfy.example.com
+```
+
+`bots channel setup ntfy` does the same and installs the `listen:ntfy` job, whose tick sends the queued notices. A bot names the topic in its delivery targets, for example `delivery.targets: ["ntfy:skilled-alerts"]`. A topic holds 1 to 64 letters, digits, hyphens or underscores, and any other is `failed` with `ntfy-topic-invalid` before a call. `bots channel link ntfy` is refused `channel-send-only`.
+
+| Check | How | Pass |
+|-------|-----|------|
+| Preflight | `bots secret list` | `ntfy`, `ntfy-server` and `ntfy-link` are listed |
+| Health | `listen ntfy` reads an unused topic without a credential, then calls `/v1/account` with the token | The first stderr line reads `bots: ntfy ready as <user> at <host>`. An open server prints `the ntfy server at <address> lets anyone read a topic` and the listener exits 1 |
+| Rotation | Create a new token with ntfy token add, then set `ntfy` again | The token is read at every send, so the next notice uses the new one |
+
+---
+
+## 9. WHEN SOMETHING FAILS
 
 | Symptom | Where it shows | What to do |
 |---------|----------------|------------|

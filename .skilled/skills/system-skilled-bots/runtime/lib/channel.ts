@@ -24,7 +24,7 @@ import { channelFolder, ensureChannelState, STATE_DIR_MODE, STATE_FILE_MODE, wri
  * list a new channel is added to: the type, the network list and every list
  * the delivery, conversation and CLI code reads are derived from it.
  */
-export const CHANNEL_NAMES = ['terminal', 'telegram', 'slack', 'signal', 'whatsapp'] as const;
+export const CHANNEL_NAMES = ['terminal', 'telegram', 'slack', 'signal', 'whatsapp', 'ntfy'] as const;
 
 /** The chat transports an adapter can serve. */
 export type ChannelName = (typeof CHANNEL_NAMES)[number];
@@ -219,6 +219,17 @@ export const CAPABILITY_MATRIX: Readonly<Record<ChannelName, ChannelCapabilities
     react: false,
     file: false,
   }),
+  // A notice goes out and nothing comes back, so a chat on it can never answer, start a run or talk to a bot.
+  ntfy: Object.freeze({
+    sendText: true,
+    receiveText: false,
+    buttons: false,
+    numberedReply: false,
+    groupKnown: false,
+    edit: false,
+    react: false,
+    file: false,
+  }),
 });
 
 const HOUR_MS = 3_600_000;
@@ -240,6 +251,7 @@ export const CHANNEL_DESCRIPTORS: Readonly<Record<ChannelName, ChannelDescriptor
   slack: Object.freeze({ name: 'slack', chunkLimit: 3900, chunkUnit: 'code-points', ackPolicy: 'after-seen-record', redeliveryWindowMs: UNDOCUMENTED_REDELIVERY_MS }),
   signal: Object.freeze({ name: 'signal', chunkLimit: 2000, chunkUnit: 'code-points', ackPolicy: 'none', redeliveryWindowMs: UNDOCUMENTED_REDELIVERY_MS }),
   whatsapp: Object.freeze({ name: 'whatsapp', chunkLimit: 4096, chunkUnit: 'code-points', ackPolicy: 'after-seen-record', redeliveryWindowMs: 36 * HOUR_MS }),
+  ntfy: Object.freeze({ name: 'ntfy', chunkLimit: 4096, chunkUnit: 'utf8-bytes', ackPolicy: 'none', redeliveryWindowMs: null }),
 });
 
 /** The margin a seen record is kept past its channel's redelivery window, so a late redelivery near the edge is still recognised. */

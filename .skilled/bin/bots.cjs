@@ -147,7 +147,7 @@ const USAGE = [
   '                 send every due queued message once; exits 1 when one failed or may',
   '                 have landed, and never resends a message that may have landed',
   '  channel listen <channel>',
-  '                 run one transport until stopped: telegram, slack, signal, whatsapp or terminal',
+  '                 run one transport until stopped: telegram, slack, signal, whatsapp, ntfy or terminal',
   '  setup channel <channel> [--check [--json]] [--remove] [--secret <name>] [--as <name>]',
   '                 [--tunnel quick|named|own] [--hostname <host>]',
   '                 take a channel from nothing to a linked chat: store its secrets, start its jobs',
@@ -1872,6 +1872,7 @@ const LISTEN_TRANSPORTS = Object.freeze({
   slack: Object.freeze({ module: 'channel-slack', create: 'createSlackTransport' }),
   signal: Object.freeze({ module: 'channel-signal', create: 'createSignalTransport', private: true }),
   whatsapp: Object.freeze({ module: 'channel-whatsapp', create: 'createWhatsAppTransport', announces: true }),
+  ntfy: Object.freeze({ module: 'channel-ntfy', create: 'createNtfyTransport' }),
   terminal: Object.freeze({ module: 'channel-terminal', create: 'createTerminalTransport' }),
 });
 
@@ -2031,6 +2032,11 @@ async function channelVerb(rt, parsed, checkoutRoot, resolveEnv, transports, io)
     return listenVerb(rt, { stateRoot, identity, checkoutRoot, resolveEnv, name: first, channel, queue, approval }, io);
   }
   if (sub === 'link') {
+    // A send-only channel never carries a code back, so a link on it would wait forever.
+    if (channel.CAPABILITY_MATRIX[first]?.receiveText !== true) {
+      io.stderr.write(`bots: channel-send-only: ${first} takes no link, because nothing comes back on it\n`);
+      return refused;
+    }
     const actor = rt.actor.resolveActor({
       as: parsed.options.as === undefined ? null : parsed.options.as.trim(),
       env: io.env,

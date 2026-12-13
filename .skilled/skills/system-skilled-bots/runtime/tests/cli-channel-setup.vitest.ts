@@ -7,10 +7,13 @@
 // Every case calls the verb body in this process with a fetch that throws,
 // because a spawned CLI cannot be handed one and a real setup run would
 // install a formula and a launchd job on this machine. One case runs with a
-// tty and answers the typed yes with a no, so it stops at the first step.
+// tty and answers the typed yes with a no, so it stops at the first step. The
+// ntfy probe cases alone hand in the real fetch, pointed at a fake ntfy server
+// on a loopback port, and answer every yes with a no.
 
 import { createHash } from 'node:crypto';
 import { chmodSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { join, relative } from 'node:path';
 
@@ -23,6 +26,7 @@ import { setupFile } from '../lib/state-root.js';
 import { CHANNEL_BOTS_CLI, temporaryStateRoot } from './channel-support.js';
 import { cleanupTemp, tempDir } from './support.js';
 
+import type { AddressInfo } from 'node:net';
 import type { Mock } from 'vitest';
 import type { ChannelSetupOptions } from '../lib/channel-setup.js';
 import type { TemporaryStateRoot } from './channel-support.js';
@@ -116,6 +120,8 @@ interface RunOptions {
   tty?: boolean;
   /** The answer the typed yes reads, so no case waits on a keyboard. */
   readLine?: () => string;
+  /** The fetch a probe uses, for the one case that probes a fake server on a loopback port. Every other case reaches no network. */
+  fetch?: typeof globalThis.fetch;
 }
 
 /**
@@ -158,7 +164,7 @@ async function channelRun(world: TemporaryStateRoot, argv: readonly string[], op
     },
     tty: options.tty === true,
     readLine: options.readLine,
-    fetch,
+    fetch: options.fetch ?? fetch,
   });
   return { code, stdout, stderr, fetch };
 }
@@ -466,5 +472,94 @@ describe('CS-01 consent accepts only a typed yes', () => {
     expect(run.stderr).toContain('Type yes to run them: ');
     expect(existsSync(marker)).toBe(false);
     expect(run.fetch).not.toHaveBeenCalled();
+  }, 120_000);
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 7. NTFY: ONLY A DENY-ALL SERVER PASSES
+// ───────────────────────────────────────────────────────────────────
+
+/** The access token the ntfy cases store, distinct so a leak into any printed line is found by a plain search. */
+const NTFY_TOKEN = 'tk_clisetupntfytoken0123456789';
+
+/**
+ * A fake ntfy server on a loopback port. A deny-all one refuses an anonymous
+ * read with 403 and an open one answers it, and the account check names a
+ * user only for the stored token.
+ */
+async function ntfyServer(open: boolean): Promise<{ url: string; close(): Promise<void> }> {
+  const server = createServer((request, response) => {
+    const path = (request.url ?? '').split('?')[0] ?? '';
+    const authorised = request.headers.authorization === `Bearer ${NTFY_TOKEN}`;
+    const reply = (status: number, value: unknown): void => {
+      response.writeHead(status, { 'content-type': 'application/json' });
+      response.end(JSON.stringify(value));
+    };
+    if (path === '/v1/account') return reply(authorised ? 200 : 401, authorised ? { username: 'ada' } : { code: 40101 });
+    if (path.endsWith('/json')) return reply(open || authorised ? 200 : 403, {});
+    return reply(404, {});
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', () => resolve()));
+  const { port } = server.address() as AddressInfo;
+  return { url: `http://127.0.0.1:${port}`, close: () => new Promise<void>((resolve) => server.close(() => resolve())) };
+}
+
+/** Store the three values ntfy setup asks for, so a run goes straight on to the config and the probe. */
+function storeNtfy(world: TemporaryStateRoot, server: string): void {
+  for (const [name, value] of [['ntfy', NTFY_TOKEN], ['ntfy-server', server], ['ntfy-link', 'https://bots.example.com/open']]) {
+    const stored = setSecret({ stateRoot: world.stateRoot, identity: world.identity, name, value, store: 'file', setBy: null, env: { PATH: '' } });
+    expect(stored.ok).toBe(true);
+  }
+}
+
+describe('ntfy setup refuses a server anonymous callers can read', () => {
+  it('passes the probe on a deny-all server and stops at the listener job a no declines', async () => {
+    const world = temporaryStateRoot();
+    const server = await ntfyServer(false);
+    try {
+      storeNtfy(world, server.url);
+
+      const run = await channelRun(world, ['channel', 'setup', 'ntfy'], { tty: true, readLine: () => 'no', fetch: globalThis.fetch });
+
+      expect(run.code).toBe(5);
+      expect(run.stderr).toContain('bots: setup-waiting: job:listen:ntfy: setup-waiting');
+      expect(lines(run.stdout)).toContain('  bots schedule install listen:ntfy');
+      expect(run.stdout).not.toContain('ntfy-server-open');
+      expect(`${run.stdout}${run.stderr}`).not.toContain(NTFY_TOKEN);
+    } finally {
+      await server.close();
+    }
+  }, 120_000);
+
+  it('refuses an open server at the probe and asks for no yes', async () => {
+    const world = temporaryStateRoot();
+    const server = await ntfyServer(true);
+    try {
+      storeNtfy(world, server.url);
+
+      // A no answers any yes, so a probe that let the server pass could still install nothing here.
+      const run = await channelRun(world, ['channel', 'setup', 'ntfy'], { tty: true, readLine: () => 'no', fetch: globalThis.fetch });
+
+      expect(run.code).toBe(1);
+      expect(run.stdout).toContain(`bots: ntfy-server-open: the ntfy server at ${server.url} lets anyone read a topic`);
+      expect(run.stderr).toContain('bots: setup-step-failed: probe');
+      // The probe fails before the job step, so no yes is ever asked and no job is installed.
+      expect(run.stderr).not.toContain('Type yes to run them');
+      expect(`${run.stdout}${run.stderr}`).not.toContain(NTFY_TOKEN);
+    } finally {
+      await server.close();
+    }
+  }, 120_000);
+
+  it('refuses a link code on ntfy, because nothing comes back on it', async () => {
+    const world = temporaryStateRoot();
+    const before = snapshot(world.root);
+
+    const run = await channelRun(world, ['channel', 'link', 'ntfy']);
+
+    expect(run.code).toBe(4);
+    expect(run.stderr).toBe('bots: channel-send-only: ntfy takes no link, because nothing comes back on it\n');
+    expect(run.stdout).toBe('');
+    expect(snapshot(world.root)).toEqual(before);
   }, 120_000);
 });

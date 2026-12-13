@@ -398,6 +398,25 @@ describe('delivery through the runner', () => {
     expect(messages).toHaveLength(2);
   });
 
+  it('queues an ntfy notice as one title line with no item, so the chat beside it holds the prompt', async () => {
+    const world = botWorld();
+    writeBot(
+      world,
+      'notify-phone',
+      bot('notify-phone', '{targets: [ntfy:skilled-alerts, telegram:81234567]}', 'STUB:decide=Merge the fix branch or open a PR?\nSTUB:option=merge\n'),
+    );
+    const outcome = await runBot(world.input('notify-phone'));
+    expect(outcome.kind).toBe('awaiting-decision');
+    const itemId = outcome.kind === 'awaiting-decision' ? outcome.itemId : '';
+
+    const phone = readQueueEntry(world.stateRoot, IDENTITY, noticeKey(outcome.runId as string, 'ntfy'));
+    expect(phone).toMatchObject({ ok: true, value: { channel: 'ntfy', conversationId: 'skilled-alerts', text: 'Skilled bot notify-phone: needs your decision', itemId: null } });
+    // The chat still gets the whole prompt and holds its item, so an answer has somewhere to land.
+    const chat = readQueueEntry(world.stateRoot, IDENTITY, noticeKey(outcome.runId as string, 'telegram'));
+    expect(chat).toMatchObject({ ok: true, value: { itemId } });
+    expect(chat.ok && chat.value.text).toContain('Merge the fix branch or open a PR?');
+  });
+
   it('tells only the chat that asked, never the declared targets of the bot', async () => {
     const world = botWorld();
     writeBot(world, 'notify-chat', bot('notify-chat', '{targets: [telegram:declared, desktop:team]}'));

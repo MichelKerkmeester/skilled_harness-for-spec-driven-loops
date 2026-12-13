@@ -19,6 +19,7 @@ import { dirname, join, resolve } from 'node:path';
 import { Readable } from 'node:stream';
 
 import { checkDeclared, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, CHANNEL_NAMES } from '../lib/channel.js';
+import { createNtfyTransport } from '../lib/channel-ntfy.js';
 import { createSignalTransport } from '../lib/channel-signal.js';
 import { createSlackTransport } from '../lib/channel-slack.js';
 import { createTelegramTransport } from '../lib/channel-telegram.js';
@@ -281,6 +282,7 @@ export function capabilityMatrix(): Readonly<Record<ChannelName, Readonly<Record
     slack: Object.freeze({ sendText: true, buttons: true, edit: true, react: false, file: false }),
     signal: Object.freeze({ sendText: true, buttons: false, edit: false, react: false, file: false }),
     whatsapp: Object.freeze({ sendText: true, buttons: false, edit: false, react: false, file: false }),
+    ntfy: Object.freeze({ sendText: true, buttons: false, edit: false, react: false, file: false }),
   });
 }
 
@@ -312,6 +314,7 @@ export const CONFORMANCE_CONVERSATION: Readonly<Record<ChannelName, string>> = O
   slack: 'C07CONFORM1',
   signal: '+15550101',
   whatsapp: '15550102',
+  ntfy: 'skilled-conformance',
 });
 
 /** Every transport is pointed at a dead loopback port, so a call the fake does not catch fails on the host instead of leaving it. */
@@ -327,6 +330,9 @@ export const CONFORMANCE_SECRETS: ReadonlyArray<readonly [string, string]> = Obj
   ['whatsapp-app-secret', 'test-whatsapp-app-secret-conformance-1'],
   ['whatsapp-verify-token', 'test-whatsapp-verify-conformance-1'],
   ['whatsapp-phone-number-id', '106540352242922'],
+  ['ntfy', 'test-ntfy-token-conformance-1'],
+  ['ntfy-server', UNREACHABLE_BASE],
+  ['ntfy-link', 'https://bots.example.com/conformance'],
 ] as const);
 
 /** The four things a transport reads from its caller, so a case builds one world and every channel shares it. */
@@ -442,6 +448,14 @@ export function fakePlatform(channel: ChannelName): FakePlatform {
       }
       return json(404, {});
     }
+    if (channel === 'ntfy') {
+      if (init?.method === 'POST' && path === '/') {
+        observe('sendText', String(payload.topic));
+        sent += 1;
+        return json(200, { id: `ntfyconformance${sent}`, event: 'message', topic: payload.topic });
+      }
+      return json(404, {});
+    }
     throw new Error('the terminal has no HTTP API');
   }) as typeof globalThis.fetch;
 
@@ -537,6 +551,9 @@ export function conformanceTransport(world: ConformanceWorld, channel: ChannelNa
         listenPort: 0,
         log: () => {},
       });
+    case 'ntfy':
+      // The server address is a stored value here, so the dead port is in the conformance secrets.
+      return createNtfyTransport({ ...shared, secretName: 'ntfy', fetch: platform.fetch });
   }
 }
 
@@ -559,6 +576,7 @@ export const CONFORMANCE_EDIT_TARGET: Readonly<Record<ChannelName, string>> = Ob
   slack: '1764104700.000001',
   signal: '1764104700001',
   whatsapp: 'wamid.conformance-1',
+  ntfy: 'ntfyconformance1',
 });
 
 /** The intent one case sends, so every case sends the intent its operation names to the conversation its channel owns. */

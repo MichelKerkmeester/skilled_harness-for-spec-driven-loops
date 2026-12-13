@@ -16,7 +16,8 @@
       "phone push notify only",
       "ntfy notify plan",
       "ntfy notify tasks",
-      "ntfy notify goal"
+      "ntfy notify goal",
+      "ntfy notify implementation summary"
     ],
     "key_topics": [
       "ntfy",
@@ -29,17 +30,19 @@
       "plan",
       "tasks",
       "goal",
-      "runtime",
-      "reaches"
+      "implementation",
+      "summary"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "goal.md",
+      "implementation-summary.md",
       ".skilled/bin/bots.cjs",
+      "runtime/lib/README.md",
       ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md"
     ],
     "entities": [
@@ -68,9 +71,21 @@
         "source": "derived"
       },
       {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
         "name": "bots.cjs",
         "kind": "file",
         "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "runtime/lib/README.md",
         "source": "derived"
       },
       {
@@ -174,37 +189,27 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "these",
-        "kind": "key_phrase",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "the",
-        "kind": "key_phrase",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The runtime reaches the operator only through chat platforms, so an operator with no Telegram, Slack, Signal or WhatsApp account gets nothing on the phone",
     "created_at": "2026-12-12T19:16:47Z",
-    "last_save_at": "2026-12-12T19:38:05.116Z",
+    "last_save_at": "2026-12-13T00:37:33.554Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "goal.md"
+      "goal.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:5c7b5d2a0df4b2bc0a2c51c2c4245b956912cb5ddf825230ff53261d4ed9ea67",
+    "source_fingerprint": "sha256:535858418fd5d05c04675bf2759305d260d471aa53c940251d1f78d45b602d05",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "ae566844b7b6a35afaed185b44b619eb9b66ee4bd40f6d38d5a9d1fe88b6dc41",
-      "plan.md": "cfa961d4383fc2a21b6b26b76958610a1f38e2a8de7897e235810ba8f55ec972",
-      "tasks.md": "74bc28ee079d38261c99c7a6e78ea4fd4bc9cdeec7aef69c120b22db99bbe9d9"
+      "spec.md": "8f667d2f689ced339e90f725ed3b39578d2b4263b1f1b90536c6dccc4c69f8df",
+      "plan.md": "a7d110793fa20c57cd17420033550bfecf0c7caa7daffccd4dfa9e9bdfd7929b",
+      "tasks.md": "e91d298aceb4d8bead7bc4807f0ea7eab0a4f114e4fcdb77ce7702f9d32eca21",
+      "implementation-summary.md": "4535f1709c5905ee11806bc8a37ce135474348e834ce09158dc957c65bb463e6"
     },
     "last_active_at": null
   }

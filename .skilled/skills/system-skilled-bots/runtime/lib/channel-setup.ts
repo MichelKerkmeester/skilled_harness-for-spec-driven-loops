@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 
 import { channelLockFile, readChannelConfig, readListenerHealth, withStateLock, writeChannelConfig } from './channel.js';
 import { readLinks, readRoster, rosterAdd, startLink, unlinkChannel } from './channel-link.js';
+import { createNtfyTransport, NTFY_LINK_SUFFIX, NTFY_SERVER_SUFFIX } from './channel-ntfy.js';
 import { createSignalTransport, SIGNAL_DAEMON_URL } from './channel-signal.js';
 import { createSlackTransport } from './channel-slack.js';
 import { createTelegramTransport } from './channel-telegram.js';
@@ -43,6 +44,7 @@ import { identityStatePaths } from './state-root.js';
 
 import type { ChannelConfig, ConfiguredChannel } from './channel.js';
 import type { LinksFile } from './channel-link.js';
+import type { NtfyProbeResult } from './channel-ntfy.js';
 import type { ProbeResult as SignalProbeResult } from './channel-signal.js';
 import type { ProbeResult as TelegramProbeResult } from './channel-telegram.js';
 import type { HostTool } from './host-tools.js';
@@ -165,7 +167,7 @@ interface ProbedName {
  * and a missing secret, then differs in how it names a failure, so the failure
  * line reads this union instead of one transport's own set.
  */
-type ProbeAnswer = SignalProbeResult | TelegramProbeResult;
+type ProbeAnswer = SignalProbeResult | TelegramProbeResult | NtfyProbeResult;
 
 /** The probe answers a failure prints a line for, because a passing probe already returned. */
 type ProbeFailure = Extract<ProbeAnswer, { ok: false }>;
@@ -837,6 +839,15 @@ function createProbe(options: ChannelSetupOptions, base: string): () => Promise<
       ...(options.secretOptions ? { secretOptions: options.secretOptions } : {}),
     }).probe;
   }
+  if (options.channel === 'ntfy') {
+    return createNtfyTransport({
+      stateRoot: options.stateRoot,
+      identity: options.identity,
+      secretName: base,
+      fetch: options.host.fetch,
+      ...(options.secretOptions ? { secretOptions: options.secretOptions } : {}),
+    }).probe;
+  }
   throw new Error(`probe not wired yet for ${options.channel}`);
 }
 
@@ -852,12 +863,16 @@ function probeFailureLine(channel: ConfiguredChannel, base: string, result: Prob
   if (result.kind === 'unreachable') {
     return `bots: signal daemon unreachable at ${SIGNAL_DAEMON_URL}: start it with bots enable daemon:signal`;
   }
+  if (result.kind === 'open') return `bots: ntfy-server-open: ${result.detail}`;
   if (result.kind === 'rejected') {
     if (channel === 'telegram') {
       return `bots: telegram rejected the token in secret ${base}: set a new one with bots secret set ${base}`;
     }
     if (channel === 'slack') {
       return `bots: slack rejected a token: check secrets ${base} (xapp-) and ${base}${SLACK_BOT_SUFFIX} (xoxb-)`;
+    }
+    if (channel === 'ntfy') {
+      return `bots: ntfy rejected the access token in secret ${base}: set a new one with bots secret set ${base}`;
     }
   }
   return `bots: ${channel} probe failed: ${result.detail}`;
@@ -905,7 +920,9 @@ export function channelScope(channel: ConfiguredChannel): string {
  * runs, and the handshake comes after both because it proves the two answer
  * together. A run that names no tunnel flag reads the kind and the host back
  * from the record, so a rerun and a check walk the tunnel the first run
- * installed.
+ * installed. ntfy is send-only, so it stores its three values, probes the
+ * server and installs the listener that drains its queue, and has no roster
+ * step and no link step.
  *
  * @param options - The channel, the identity and the state every step reads.
  * @returns The steps in table order, and an empty table for a channel whose
@@ -916,7 +933,8 @@ export function channelSteps(options: ChannelSetupOptions): SetupStep[] {
     options.channel !== 'telegram' &&
     options.channel !== 'slack' &&
     options.channel !== 'signal' &&
-    options.channel !== 'whatsapp'
+    options.channel !== 'whatsapp' &&
+    options.channel !== 'ntfy'
   ) {
     return [];
   }
@@ -944,6 +962,16 @@ export function channelSteps(options: ChannelSetupOptions): SetupStep[] {
       rosterStep(filled),
       jobStep(filled, 'listen:slack'),
       linkStep(filled, base, probed),
+    ];
+  }
+  if (filled.channel === 'ntfy') {
+    return [
+      secretStep(filled, base),
+      secretStep(filled, `${base}${NTFY_SERVER_SUFFIX}`),
+      secretStep(filled, `${base}${NTFY_LINK_SUFFIX}`),
+      configStep(filled, base),
+      probeStep(filled, base, probed),
+      jobStep(filled, 'listen:ntfy'),
     ];
   }
   if (filled.channel === 'whatsapp') {
@@ -1197,6 +1225,7 @@ function removalLines(channel: ConfiguredChannel): string[] {
   if (channel === 'signal') return ['bots: remove the linked device skilled-bots in Signal under Settings, Linked devices'];
   if (channel === 'telegram') return ['bots: delete the bot with /deletebot in BotFather if you no longer need it'];
   if (channel === 'slack') return ['bots: delete the app at https://api.slack.com/apps if you no longer need it'];
+  if (channel === 'ntfy') return ['bots: remove the user, its access token and the topic on the ntfy server if you no longer need them'];
   return ['bots: remove the app in the Meta developer dashboard if you no longer need it'];
 }
 
