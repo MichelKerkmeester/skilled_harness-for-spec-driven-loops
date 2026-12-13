@@ -198,7 +198,7 @@
     ],
     "causal_summary": "Telegram sends every chunk as plain text with no parse mode, and no transport can send a file, so rich output either loses its structure or fails",
     "created_at": "2026-12-12T19:16:54Z",
-    "last_save_at": "2026-12-13T05:47:44.463Z",
+    "last_save_at": "2026-12-13T06:13:09.066Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -209,13 +209,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:298e22a04db6f4ebad00779327af41ea2c5e2e6048c6c9974de88900708d1c28",
+    "source_fingerprint": "sha256:2227443b13a20ba8a9a74009ff1f8301a58825a9bac2585bb2dce277de3329f1",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "d1e4114e4405195562db3d276360ee7b35a65e9229058c5ec9527cfa5950ec89",
       "plan.md": "4283db98b2ba73900f193aea73d3d95b8d4663cd627006e294222920dda4b3d1",
       "tasks.md": "a0c1bef6ce30bc0e3899c048ee0adcfa88f2e2ad36d313a75f73eeb8082dd4f1",
-      "implementation-summary.md": "8010c37cdd615fab49ec9c8906d8ed02ed6f4d8e05f9d8c5016550c998946d2b"
+      "implementation-summary.md": "57d854435f75dacce7a0d925418ee2013d3d16978daedd4147dfd1811ecc48ab"
     },
     "last_active_at": null
   }

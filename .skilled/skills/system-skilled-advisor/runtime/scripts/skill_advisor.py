@@ -2800,7 +2800,7 @@ GENERATED_COMMAND_BRIDGES = {
         "routing_enabled": True,
     },
     "command-bots-create": {
-        "description": "",
+        "description": "Write or edit a bot's BOT.md from the template or a recipe, then hand the check to /doctor:bots. :auto/:confirm.",
         "slash_markers": ["/bots:create", "bots:create"],
         "owning_skill": "system-skilled-bots",
         "inventory_id": "command-bots-create",
@@ -2810,7 +2810,7 @@ GENERATED_COMMAND_BRIDGES = {
         "routing_enabled": True,
     },
     "command-bots-run": {
-        "description": "",
+        "description": "Run, queue or drain runs, answer an item, chat, manage channels, remember or propose a skill. :auto/:confirm.",
         "slash_markers": ["/bots:run", "bots:run"],
         "owning_skill": "system-skilled-bots",
         "inventory_id": "command-bots-run",
@@ -2820,7 +2820,7 @@ GENERATED_COMMAND_BRIDGES = {
         "routing_enabled": True,
     },
     "command-bots-schedule": {
-        "description": "",
+        "description": "Preview, install or remove a cron bot's schedule or a listener, daemon, tunnel, intake or drain job, or enable, disable, pause or resume a bot. :auto/:confirm.",
         "slash_markers": ["/bots:schedule", "bots:schedule"],
         "owning_skill": "system-skilled-bots",
         "inventory_id": "command-bots-schedule",
@@ -2830,7 +2830,7 @@ GENERATED_COMMAND_BRIDGES = {
         "routing_enabled": True,
     },
     "command-bots-status": {
-        "description": "",
+        "description": "Read every bot once with bots list, or one bot's timeline with bots show. Read-only. :auto/:confirm.",
         "slash_markers": ["/bots:status", "bots:status"],
         "owning_skill": "system-skilled-bots",
         "inventory_id": "command-bots-status",

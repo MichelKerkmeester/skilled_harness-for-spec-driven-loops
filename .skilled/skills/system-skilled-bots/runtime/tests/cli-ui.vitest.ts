@@ -15,7 +15,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { PAYLOAD_CONTRACT } from '../lib/contract.js';
 import { BOTS_CLI } from './runner-support.js';
-import { cleanupTemp, tempDir } from './support.js';
+import { cleanupTemp, tempDir, TEST_MARKER_ENV } from './support.js';
 
 afterEach(cleanupTemp);
 
@@ -37,7 +37,7 @@ interface UiRun {
 
 /** A copy of the caller's environment with the two variables this verb reads removed. */
 function uiEnv(extra: Record<string, string> = {}): NodeJS.ProcessEnv {
-  const env: NodeJS.ProcessEnv = { ...process.env };
+  const env: NodeJS.ProcessEnv = { ...process.env, ...TEST_MARKER_ENV };
   delete env.BOTS_UI_BIN;
   delete env.NO_COLOR;
   return { ...env, ...extra };

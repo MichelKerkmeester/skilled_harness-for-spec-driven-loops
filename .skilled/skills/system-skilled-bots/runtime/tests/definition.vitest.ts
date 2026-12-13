@@ -497,3 +497,26 @@ describe('WF-15 cursor key', () => {
     expect(polled).toMatchObject({ ok: false, reason: 'cursor-needs-cron' });
   });
 });
+
+describe('deliver key', () => {
+  const bot = (...lines: string[]) => ['---', 'id: b', 'trigger: {kind: manual}', 'runtime: {kind: cli-codex}', ...lines, '---', 'body', ''].join('\n');
+
+  it('reads deliver: pull-request with its base, and leaves a bot that does not opt in without the field', () => {
+    const on = parseDefinition(bot('isolation: worktree', 'deliver: pull-request', 'base: release/2026'));
+    if (!on.ok) throw new Error(on.reason);
+    expect(on.value.pullRequest).toEqual({ base: 'release/2026' });
+    const absent = parseDefinition(bot('isolation: worktree'));
+    if (!absent.ok) throw new Error(absent.reason);
+    expect(Object.keys(absent.value)).not.toContain('pullRequest');
+  });
+
+  it('refuses another value, a missing or unsafe base, a base on its own and a shared run', () => {
+    expect(parseDefinition(bot('deliver: push', 'base: main'))).toMatchObject({ ok: false, reason: 'deliver-invalid' });
+    expect(parseDefinition(bot('deliver: pull-request'))).toMatchObject({ ok: false, reason: 'base-missing' });
+    for (const base of ['-main', '../main', 'main/', 'a..b', 'main.lock', 'has space', '7']) {
+      expect(parseDefinition(bot('deliver: pull-request', `base: ${base}`)), base).toMatchObject({ ok: false, reason: 'base-invalid' });
+    }
+    expect(parseDefinition(bot('base: main'))).toMatchObject({ ok: false, reason: 'base-needs-deliver' });
+    expect(parseDefinition(bot('isolation: shared', 'deliver: pull-request', 'base: main'))).toMatchObject({ ok: false, reason: 'deliver-needs-worktree' });
+  });
+});

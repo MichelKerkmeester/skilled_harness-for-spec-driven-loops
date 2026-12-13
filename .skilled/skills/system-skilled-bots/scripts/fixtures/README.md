@@ -57,10 +57,12 @@ fixtures/
 ├── delivery-channel-unknown/
 ├── empty-body/
 ├── executor-kind-native/
+├── executor-runtime-mismatch/
 ├── git-hook-disabled/
 ├── identity-invalid/
 ├── isolation-invalid/
 ├── isolation-undeclared/
+├── deliver-github-unconfigured/
 ├── missing-id/
 ├── missing-trigger/
 ├── no-identity/
@@ -120,11 +122,13 @@ The clean bot is `nightly-digest`: a `cron` trigger at `0 9 * * *`, the `cli-cod
 | `no-identity/` | `identity-missing` |
 | `identity-invalid/` | `config.identity-invalid` |
 | `isolation-undeclared/` | `isolation-undeclared` |
+| `deliver-github-unconfigured/` | `deliver-github-unconfigured` |
 | `isolation-invalid/` | `definition.isolation-invalid` |
 | `worktree-shared-paths-unresolved/` | `worktree-shared-paths-unresolved` |
 | `delivery-channel-unknown/` | `delivery-channel-unknown` |
 | `reserved-id/` | `reserved-id` |
 | `executor-kind-native/` | `executor-kind-native` |
+| `executor-runtime-mismatch/` | `executor-runtime-mismatch` |
 | `posture-unhonorable/` | `posture-unhonorable` |
 | `apps-unknown-server/` | `apps-unknown-server` |
 | `runtime-unknown-key/` | `definition.unknown-key` |

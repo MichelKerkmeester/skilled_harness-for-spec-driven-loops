@@ -77,6 +77,7 @@ and findings belong here.
 | Build | Done | `channel-format.ts`, the `rich` field and part `form` in the queue, the ladder walk and outright-refusal fallback in the drain, Telegram HTML parse mode with a plain retry, Telegram and Slack uploads, `threadModel` on every descriptor |
 | Final gates | Done | the 14 baseline files plus `channel-format.vitest.ts`, 584 passed, exit 0, no failure. Delta +32 over the 552 baseline, all new cases: 14 in `channel-format`, 7 in `channel-queue`, 8 in `channel-transports`, 1 in `channel-approval`, 2 in `channel-conformance` (its two file cells moved from refused to declared, net 0) |
 | Review fixes | Done | ten findings fixed. 18 targeted files 685 passed, exit 0, in groups of 451 and 234, `channel-setup` included. `npm run typecheck` exit 0 |
+| Merge with the integration branch | Done | branch head `018b7a49cbb` merged, five conflicts resolved keeping both sides. 19 targeted files, `channel-imessage` added: 489 passed (16 files, exit 0) and 234 passed (3 files, exit 0), 723 in all. `npm run typecheck` exit 0 |
 
 ### Deviations and findings
 
