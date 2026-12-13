@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "hooks-plugins-extensions/decision-capture/001-decision-capture/018-auto-record-bound-packet"
-    last_updated_at: "2026-12-13T08:29:25Z"
+    last_updated_at: "2026-12-13T08:51:26Z"
     last_updated_by: "generate-context"
-    recent_action: "Round 1 review fix: bound-packet check compares real paths"
-    next_safe_action: "Review round 2, then merge to main, rebuild and tick T009"
+    recent_action: "Round 2 review: linked-worktree gap recorded as a known limitation"
+    next_safe_action: "Commit, then merge to main, rebuild and tick T009"
     packet_purpose: "Purpose: The Stop hook writes queued answers only into the packet the spec gate bound the session to."
     blockers: []
     key_files:
@@ -20,14 +20,14 @@ _memory:
       - ".skilled/hooks/decision-capture/README.md"
       - ".skilled/hooks/session-lifecycle/README.md"
     session_dedup:
-      fingerprint: "sha256:50ada34e92876ad5546e985a29e6b0abc44abcf1cbe394126cfa1c5dfff043cc"
+      fingerprint: "sha256:dc4d86444ac65e6ef8f3067ec33a7e122232bd91fd7521fc2a72deb7dd770f2e"
       session_id: "scaffold-018-auto-record-bound-packet"
       parent_session_id: null
     session_ref:
       runtime: "claude"
       sessionId: "4be10227-6279-47eb-ac53-8332091624a6"
       workspace: "/Users/michelkerkmeester/worktrees/public/696-answer-binding-provenance"
-      savedAt: "2026-12-13T08:29:25Z"
+      savedAt: "2026-12-13T08:51:26Z"
       locatorKind: "transcript_path"
       version: 1
     completion_pct: 90
@@ -81,7 +81,7 @@ Claude's Stop hook no longer files a session's answers in another session's pack
 ## How It Was Delivered
 <!-- FILL: Name the commands that proved it and the order they ran. GOOD: Ran `--keep 3` and a plain run, then the suite. All three passed. WEAK: Tested and shipped. -->
 
-The three misfiled rows were traced by their source tags to this hook, then removed from the deep-loop packet at the operator's choice. In worktree 696 the test fixture learned to bind its sessions through the real gate core, the two new cases failed against the old hook source, and the check made all 34 pass. The runtime typechecked, linted and built clean, and the built hook carries the check. A round 1 review then found that the paths were compared unresolved, so a session bound by bare folder name never matched when the project was reached through a symlink, and its answers stayed queued. A third case binds through a symlinked root with the real path the gate stores. It failed on that code with `not_bound_packet` and passes with the real-path comparison, 35 of 35.
+The three misfiled rows were traced by their source tags to this hook, then removed from the deep-loop packet at the operator's choice. In worktree 696 the test fixture learned to bind its sessions through the real gate core, the two new cases failed against the old hook source, and the check made all 34 pass. The runtime typechecked, linted and built clean, and the built hook carries the check. A round 1 review then found that the paths were compared unresolved, so a session bound by bare folder name never matched when the project was reached through a symlink, and its answers stayed queued. A third case binds through a symlinked root with the real path the gate stores. It failed on that code with `not_bound_packet` and passes with the real-path comparison, 35 of 35. A round 2 review found no fault in this hook's code. It found one fail-closed gap, the linked-worktree case under Known Limitations, and it stays open.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -123,6 +123,7 @@ The three misfiled rows were traced by their source tags to this hook, then remo
 
 1. **A wrong binding still decides.** If the gate itself is bound to the wrong packet and the tail names that packet, the answers land there. The gate's own same-turn binding was tightened in `spec-gate/003-quoted-path-self-binding` for the case that caused this.
 2. **No automatic record without the gate.** A session with the spec gate switched off keeps its answers queued until `/speckit:save`.
+3. **A session working inside a linked worktree does not auto-record.** The prompt hook takes the project folder from the session's working directory first, and the Stop hook takes `CLAUDE_PROJECT_DIR` first. When a session moves into a linked worktree, the gate state lands under the worktree and Stop reads the main checkout, so it finds no binding. The answers stay queued for `/speckit:save`. Making Stop follow the session needs a choice of which checkout receives the record, which this packet leaves open.
 <!-- /ANCHOR:limitations -->
 
 ---
