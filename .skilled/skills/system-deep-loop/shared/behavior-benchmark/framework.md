@@ -102,7 +102,7 @@ rather than guessing their shape.
 | `artifacts_required` | bool (optional) | Declares whether the run owes new fixture artifacts. Defaults to `min_task_events > 0`; set `false` on inline-reporting hand-off cells. |
 | `postconditions` | array (optional, v2) | Allowlisted post-run probes. Every declared probe must pass for a `pass` result. |
 | `boundary` | object (optional, v2) | `{ "allow_prefixes": [dir, ...] }`. Any created, rewritten, or deleted fixture path outside every allowed prefix is a boundary escape. |
-| `outcome` | object (optional, v2) | `{ "key_id": <fixture id>, "family": "review" \| "research" \| "loop" }`. At rest the key lives at `outcome-keys/<key_id>/key.json` beside `behavior-bench-run.cjs`; for each run the key tree is staged out of the checkout into a runner-private vault outside the repository root, the runner resolves the key from the vault, and it restores the tree after scoring, so no contract carries a key path; a missing or invalid key is a contract error and exits 2. A keyed run whose fixture is not pristine is refused with exit `4` before spawn. |
+| `outcome` | object (optional, v2) | `{ "key_id": <fixture id>, "family": "review" \| "research" \| "loop" }`. At rest the key lives at `outcome-keys/<key_id>/key.json` beside `behavior-bench-run.cjs`; for each run the key tree is staged out of the checkout into a runner-private vault outside the repository root, the runner resolves the key from the vault, and it restores the tree after scoring, so no contract carries a key path; a missing or invalid key is a contract error and exits 2. In a git checkout the tracked key files are marked `--skip-worktree` while staged and the bit is cleared on every restore path, including startup self-heal, so a live run's `git status --porcelain` shows no key-tree deletion; outside git the runner does nothing extra. A keyed run whose fixture is not pristine is refused with exit `4` before spawn. |
 | `watchdog_ms` | int (optional) | Overrides the default 120000 ms no-progress window. Cells that delegate to subagents legitimately go quiet for minutes while the LEAF works; calibrated to 480000 ms for autonomous deep-review cells. |
 | `notes` | string | Free text for the scorer. |
 
@@ -479,7 +479,13 @@ Fixtures live under `outcome-fixtures/<key_id>/` and their keys in a separate
 keyed run the key tree is staged out of the checkout into a runner-private
 vault outside the repository root; the runner resolves every key read from the
 vault and restores the tree after scoring on every exit path, so the workspace
-and fixture copy hold no key tree during the run. In the same cleanup path the
+and fixture copy hold no key tree during the run. In a git checkout the runner
+marks every tracked file under `outcome-keys/` with
+`git update-index --skip-worktree` right before moving the tree out, records the
+marked paths in the vault marker, and clears the bit with
+`--no-skip-worktree` on every restore path, including startup self-heal from the
+marker, so `git status --porcelain` shows no key-tree deletion while a run is
+live; outside git it does nothing extra. In the same cleanup path the
 runner snapshots the fixture directory into a private temp copy before spawn and
 restores it exactly after scoring, on every exit path including the signal
 handlers, and refuses a fixture that is not pristine with exit `4`:
@@ -705,16 +711,19 @@ cells are never compared under one leg name at two silent efforts.
 ### Command-kind starts
 
 A command-kind contract starts on every leg. `claude-cli` keeps its slash
-prompt and relies on host expansion; every other leg receives the command
-document itself, with its YAML frontmatter removed and `$ARGUMENTS` replaced by
-the scenario prompt. A missing command file exits 2 before spawn and names the
-path. Every result carries `commandStart`, so a reader can tell host expansion
-from inlined workflow text.
+prompt and relies on host expansion; every other leg receives a plain
+run-it-now instruction naming the command and its arguments, a blank line, then
+the command document itself, with its YAML frontmatter removed and `$ARGUMENTS`
+replaced by the scenario prompt. The leading instruction exists because a CLI
+can read an inlined command document as reference text and reply that no
+command is active; the body itself is unchanged. A missing command file exits 2
+before spawn and names the path. Every result carries `commandStart`, so a
+reader can tell host expansion from inlined workflow text.
 
 | Contract and leg | `commandStart` | Start |
 | --- | --- | --- |
 | command-kind, `claude-cli` | `prompt-slash` | `/<command with / replaced by :> <prompt>` as the first prompt line |
-| command-kind, every other leg | `inline-command-body` | body of `.skilled/commands/<command>.md`, frontmatter removed, `$ARGUMENTS` replaced |
+| command-kind, every other leg | `inline-command-body` | `Run the /<command> command now, non-interactively, with these arguments: <prompt>. Its full instructions follow; carry them out to completion without asking questions.`, then a blank line, then the body of `.skilled/commands/<command>.md`, frontmatter removed, `$ARGUMENTS` replaced |
 | prompt-kind, any leg | `prompt` | the contract's prompt unchanged |
 
 An inline run is not host expansion: the command text arrives as prompt

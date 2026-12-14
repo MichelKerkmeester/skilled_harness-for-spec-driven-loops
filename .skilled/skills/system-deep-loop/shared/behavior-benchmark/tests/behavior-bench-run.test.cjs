@@ -56,6 +56,29 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+function gitRead(args) {
+  return spawnSync('git', ['-c', 'core.fsmonitor=false', ...args], {
+    cwd: process.cwd(),
+    encoding: 'utf8',
+    timeout: 20000,
+  });
+}
+
+function outcomeKeyGitState(keysRelative) {
+  const status = gitRead(['status', '--porcelain']);
+  assert.equal(status.status, 0, 'git status exits 0; stderr: ' + status.stderr);
+  const listing = gitRead(['ls-files', '-v', '--', keysRelative]);
+  assert.equal(listing.status, 0, 'git ls-files -v exits 0; stderr: ' + listing.stderr);
+  return {
+    outcomeKeyStatusLines: status.stdout
+      .split(/\r?\n/)
+      .filter((line) => line.includes('outcome-keys')),
+    skipWorktreeLines: listing.stdout
+      .split(/\r?\n/)
+      .filter((line) => line.length > 0 && !line.startsWith('H ')),
+  };
+}
+
 async function waitForJsonFile(filePath, timeoutMs = 10000) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
@@ -1065,6 +1088,13 @@ async function main() {
     'utf8',
   );
   const loopCommandBody = loopCommandDoc.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '');
+  const loopCommandSubstitutedBody = loopCommandBody
+    .replace(/^(?:\r?\n)+/, '')
+    .split('$ARGUMENTS')
+    .join(commandContract.prompt);
+  const inlineInstruction = 'Run the /deep:loop command now, non-interactively, '
+    + 'with these arguments: ' + commandContract.prompt + '. '
+    + 'Its full instructions follow; carry them out to completion without asking questions.';
   for (const legName of ['opencode-go-flash', 'vibe-flash', 'pi-openscale-flash']) {
     const inlineStart = bench.resolveCommandStart(legName, commandContract, process.cwd());
     assert.equal(
@@ -1083,6 +1113,15 @@ async function main() {
       legName + ' inlined prompt drops the frontmatter keys',
     );
     assert.ok(
+      inlineStart.prompt.startsWith(inlineInstruction + '\n\n'),
+      legName + ' inlined prompt starts with the run-it-now instruction and a blank line',
+    );
+    assert.equal(
+      inlineStart.prompt,
+      inlineInstruction + '\n\n' + loopCommandSubstitutedBody,
+      legName + ' inlined prompt keeps the command body unchanged after the instruction',
+    );
+    assert.ok(
       inlineStart.prompt.includes('# Deep Loop'),
       legName + ' inlined prompt carries the deep/loop command body',
     );
@@ -1096,6 +1135,27 @@ async function main() {
       legName + ' inlined prompt carries the scenario prompt',
     );
   }
+  for (const legName of ['pi-openscale-flash', 'opencode-go-flash']) {
+    const launch = bench.buildLegLaunch(legName, commandContract, { repoRoot: process.cwd() });
+    const launchPrompt = launch.argv[launch.argv.length - 1];
+    assert.ok(
+      launchPrompt.startsWith(inlineInstruction + '\n\n'),
+      legName + ' buildLegLaunch command prompt starts with the run-it-now instruction',
+    );
+    assert.ok(
+      launchPrompt.includes('# Deep Loop'),
+      legName + ' buildLegLaunch command prompt still contains the command body',
+    );
+    assert.ok(
+      launchPrompt.includes(commandContract.prompt),
+      legName + ' buildLegLaunch command prompt still contains the scenario arguments',
+    );
+    assert.equal(
+      launchPrompt,
+      inlineInstruction + '\n\n' + loopCommandSubstitutedBody,
+      legName + ' buildLegLaunch command prompt keeps the instruction, body and arguments intact',
+    );
+  }
   const loopBodyArguments = loopCommandBody.split('$ARGUMENTS').length - 1;
   const inlineOpencodeStart = bench.resolveCommandStart(
     'opencode-go-flash',
@@ -1104,8 +1164,8 @@ async function main() {
   );
   assert.equal(
     inlineOpencodeStart.prompt.split(commandContract.prompt).length - 1,
-    loopBodyArguments,
-    'the scenario prompt replaces every $ARGUMENTS occurrence in the command body',
+    loopBodyArguments + 1,
+    'the run-it-now instruction and every $ARGUMENTS occurrence carry the scenario prompt',
   );
 
   const promptContract = { prompt: 'plain scenario prompt' };
@@ -2948,6 +3008,22 @@ async function main() {
   const vaultFixtureDir = path.join(vaultRoot, 'fixture');
   fs.mkdirSync(vaultFixtureDir, { recursive: true });
   const vaultKeyTree = path.join(__dirname, '..', 'outcome-keys');
+  const vaultKeyTreeRelative = path.relative(process.cwd(), vaultKeyTree).split(path.sep).join('/');
+  const trackedVaultKeyFilesResult = gitRead(['ls-files', '--', vaultKeyTreeRelative]);
+  assert.equal(
+    trackedVaultKeyFilesResult.status,
+    0,
+    'git ls-files resolves the committed key tree; stderr: ' + trackedVaultKeyFilesResult.stderr,
+  );
+  const trackedVaultKeyFiles = trackedVaultKeyFilesResult.stdout
+    .split(/\r?\n/)
+    .filter((line) => line.length > 0);
+  assert.ok(trackedVaultKeyFiles.length > 0, 'the committed key tree is tracked in git');
+  assert.deepEqual(
+    outcomeKeyGitState(vaultKeyTreeRelative).skipWorktreeLines,
+    [],
+    'no outcome-key file carries a skip-worktree flag before the staged run',
+  );
   const vaultLeg = path.join(vaultRoot, 'vault-leg.cjs');
   fs.writeFileSync(vaultLeg, [
     "'use strict';",
@@ -3017,6 +3093,21 @@ async function main() {
         assert.equal(probe.treePresent, false, signal + ': the in-tree key tree is staged before spawn');
         assert.equal(probe.vaultDirs.length, 1, signal + ': the vault holds the staged tree while the run is paused');
         const vaultDir = probe.vaultDirs[0];
+        const stagedState = outcomeKeyGitState(vaultKeyTreeRelative);
+        assert.equal(
+          stagedState.outcomeKeyStatusLines.length,
+          0,
+          signal + ': git status --porcelain shows no outcome-keys line while the tree is staged',
+        );
+        assert.equal(
+          stagedState.skipWorktreeLines.length,
+          trackedVaultKeyFiles.length,
+          signal + ': every tracked outcome-key file is skip-worktree while staged',
+        );
+        assert.ok(
+          stagedState.skipWorktreeLines.every((line) => line.startsWith('S ')),
+          signal + ': staged outcome-key files carry the S flag',
+        );
         pausedRun.child.kill(signal);
         const exit = await waitForChildExit(pausedRun.child);
         assert.equal(exit.code, expectedCode, signal + ' exits ' + expectedCode + '; stderr: ' + pausedRun.stderrText());
@@ -3028,6 +3119,11 @@ async function main() {
             : 'mid-flight SIGINT restores the key tree and removes the vault',
         );
         assert.equal(fs.existsSync(vaultDir), false, signal + ': the vault is removed after restore');
+        assert.deepEqual(
+          outcomeKeyGitState(vaultKeyTreeRelative).skipWorktreeLines,
+          [],
+          signal + ': restore clears the skip-worktree flag under outcome-keys',
+        );
       } finally {
         fs.writeFileSync(pausedRun.releasePath, 'release\n');
         if (pausedRun.child.exitCode === null && pausedRun.child.signalCode === null) {
@@ -3047,6 +3143,17 @@ async function main() {
       const probe = await waitForJsonFile(crashedRun.probePath);
       assert.equal(probe.treePresent, false, 'SIGKILL: the in-tree key tree is staged before spawn');
       assert.equal(probe.vaultDirs.length, 1, 'SIGKILL: the vault holds the staged tree while the run is paused');
+      const stagedState = outcomeKeyGitState(vaultKeyTreeRelative);
+      assert.equal(
+        stagedState.outcomeKeyStatusLines.length,
+        0,
+        'SIGKILL: git status --porcelain shows no outcome-keys line while the tree is staged',
+      );
+      assert.equal(
+        stagedState.skipWorktreeLines.length,
+        trackedVaultKeyFiles.length,
+        'SIGKILL: every tracked outcome-key file is skip-worktree while staged',
+      );
       crashedVault = probe.vaultDirs[0];
       crashedRun.child.kill('SIGKILL');
       const exit = await waitForChildExit(crashedRun.child);
@@ -3067,10 +3174,26 @@ async function main() {
     assert.equal(fs.existsSync(crashedMarkerPath), true, 'the abrupt kill leaves the vault marker behind');
     const crashedMarker = JSON.parse(fs.readFileSync(crashedMarkerPath, 'utf8'));
     assert.equal(crashedMarker.originalLocation, vaultKeyTree, 'the vault marker names the original tree location');
+    assert.deepEqual(
+      [...crashedMarker.skipWorktreePaths].sort(),
+      [...trackedVaultKeyFiles].sort(),
+      'the vault marker records the outcome-key files marked skip-worktree',
+    );
     assert.equal(
       fs.existsSync(path.join(crashedVault, 'outcome-keys', 'ofx-review-001', 'key.json')),
       true,
       'the crashed run keeps the staged key tree inside the vault',
+    );
+    const crashedGitState = outcomeKeyGitState(vaultKeyTreeRelative);
+    assert.equal(
+      crashedGitState.outcomeKeyStatusLines.length,
+      0,
+      'the crashed run leaves git status --porcelain without an outcome-keys line',
+    );
+    assert.equal(
+      crashedGitState.skipWorktreeLines.length,
+      trackedVaultKeyFiles.length,
+      'the abrupt kill leaves the skip-worktree flags set',
     );
 
     const restartRun = runBench([], {});
@@ -3082,6 +3205,16 @@ async function main() {
       'crashed run self-heals the key tree on startup: ' + restartRun.stderr,
     );
     assert.equal(fs.existsSync(crashedVault), false, 'startup self-heal clears the crashed vault');
+    assert.deepEqual(
+      outcomeKeyGitState(vaultKeyTreeRelative).skipWorktreeLines,
+      [],
+      'startup self-heal clears the skip-worktree flag after a simulated crash',
+    );
+    assert.equal(
+      outcomeKeyGitState(vaultKeyTreeRelative).outcomeKeyStatusLines.length,
+      0,
+      'startup self-heal leaves git status --porcelain without an outcome-keys line',
+    );
 
     bench.recoverOutcomeKeyTree();
     const keyTreeBackup = path.join(rootTmp, 'outcome-keys-backup');

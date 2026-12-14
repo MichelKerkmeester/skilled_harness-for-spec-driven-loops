@@ -396,8 +396,10 @@ LEG_LAUNCH['pi-openscale-flash'] = piLaunchDescriptor;
  * contract passes its prompt through unchanged. A command-kind contract keeps
  * the slash form on claude-cli, whose host expands slash text, and inlines the
  * command document on every other leg, whose CLI has no registered-command
- * surface. The mode travels to the result so a reader can tell host expansion
- * from inlined workflow text.
+ * surface. An inlined prompt opens with a plain run-it-now instruction naming
+ * the command and its arguments, followed by a blank line and the unchanged
+ * command body. The mode travels to the result so a reader can tell host
+ * expansion from inlined workflow text.
  *
  * @param {string} legName - Leg name from LEG_TABLE.
  * @param {Object} contract - Scenario contract carrying the prompt and invocation.
@@ -429,11 +431,11 @@ function resolveCommandStart(legName, contract, repoRoot) {
       'command-kind invocation.command ' + commandStr + ' escapes .skilled/commands',
     );
   }
+  const slashForm = '/' + commandStr.replace(/\//g, ':');
   if (legName === 'claude-cli') {
     // claude has no --command flag; it invokes slash commands from prompt
     // text, so the host command path ("deep/review") becomes the slash form
     // ("/deep:review") on the prompt's first line.
-    const slashForm = '/' + commandStr.replace(/\//g, ':');
     return { prompt: slashForm + ' ' + promptText, mode: 'prompt-slash' };
   }
   let markdown;
@@ -459,7 +461,15 @@ function resolveCommandStart(legName, contract, repoRoot) {
   const body = markdown
     .replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, '')
     .replace(/^(?:\r?\n)+/, '');
-  const prompt = body.split('$ARGUMENTS').join(String(promptText == null ? '' : promptText));
+  const argumentText = String(promptText == null ? '' : promptText);
+  const substitutedBody = body.split('$ARGUMENTS').join(argumentText);
+  // Some CLIs read an inlined command document as reference text and reply
+  // that no command is active; a plain leading instruction tells the model to
+  // run the command now and carry the body out instead of summarizing it.
+  const instruction = 'Run the ' + slashForm + ' command now, non-interactively, '
+    + 'with these arguments: ' + argumentText + '. '
+    + 'Its full instructions follow; carry them out to completion without asking questions.';
+  const prompt = instruction + '\n\n' + substitutedBody;
   return { prompt, mode: 'inline-command-body' };
 }
 
@@ -912,6 +922,7 @@ function loadContractOutcomeKey(contract, keyTreeRoot = null) {
 const OUTCOME_KEY_TREE_DIR = path.join(__dirname, 'outcome-keys');
 const OUTCOME_KEY_VAULT_PREFIX = 'behavior-bench-key-vault-';
 const OUTCOME_KEY_VAULT_MARKER = 'vault-marker.json';
+const OUTCOME_KEY_MARKER_SKIP_WORKTREE = 'skipWorktreePaths';
 const SIGNAL_EXIT_CODES = { SIGINT: 130, SIGTERM: 143 };
 
 // Per-run launch cleanups (for example a leg's disposable home and scratch cwd)
@@ -1026,6 +1037,120 @@ function vaultOwnerIsAlive(ownerPid) {
   }
 }
 
+/**
+ * Read the marked skip-worktree paths from a vault marker, tolerating older
+ * markers that predate the field.
+ *
+ * @param {Object} marker - Parsed vault marker.
+ * @returns {string[]} Repo-relative paths recorded in the marker.
+ */
+function markerSkipWorktreePaths(marker) {
+  if (!marker || !Array.isArray(marker[OUTCOME_KEY_MARKER_SKIP_WORKTREE])) return [];
+  return marker[OUTCOME_KEY_MARKER_SKIP_WORKTREE].filter(
+    (entry) => typeof entry === 'string' && entry.length > 0,
+  );
+}
+
+/**
+ * Resolve the git work tree that holds the committed outcome key tree, or null
+ * when the runner sits outside a git checkout.
+ *
+ * @returns {string|null} Canonical work tree root, or null outside git.
+ */
+function outcomeKeyGitWorkTree() {
+  let topOut;
+  try {
+    topOut = execFileSync(
+      'git',
+      ['-c', 'core.fsmonitor=false', '-C', __dirname, 'rev-parse', '--show-toplevel'],
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 20000 },
+    );
+  } catch {
+    return null;
+  }
+  const trimmed = String(topOut).trim();
+  if (trimmed.length === 0) return null;
+  const top = realPathOrNull(trimmed) || path.resolve(trimmed);
+  const parentReal = realPathOrNull(path.dirname(OUTCOME_KEY_TREE_DIR));
+  const tree = realPathOrNull(OUTCOME_KEY_TREE_DIR)
+    || (parentReal ? path.join(parentReal, path.basename(OUTCOME_KEY_TREE_DIR)) : null);
+  if (!tree || !isWithinDirectory(top, tree)) return null;
+  return top;
+}
+
+/**
+ * List the tracked files under the outcome key tree as paths relative to the
+ * git work tree root, so the vault marker can replay the exact list on a
+ * startup self-heal.
+ *
+ * @param {string|null} topLevel - Canonical git work tree root.
+ * @returns {string[]} Repo-relative tracked files, empty outside git or when none are tracked.
+ */
+function trackedOutcomeKeyFiles(topLevel) {
+  const treeReal = realPathOrNull(OUTCOME_KEY_TREE_DIR);
+  if (!topLevel || !treeReal) return [];
+  const relativeTree = path.relative(topLevel, treeReal).split(path.sep).join('/');
+  if (relativeTree.length === 0 || relativeTree === '.' || relativeTree === '..'
+      || relativeTree.startsWith('../') || path.isAbsolute(relativeTree)) {
+    return [];
+  }
+  let out;
+  try {
+    out = execFileSync(
+      'git',
+      ['-c', 'core.fsmonitor=false', '-C', topLevel, 'ls-files', '-z', '--', relativeTree],
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 20000 },
+    );
+  } catch {
+    return [];
+  }
+  return String(out).split('\0').filter((entry) => entry.length > 0);
+}
+
+/**
+ * Set or clear the skip-worktree bit on tracked outcome-key files. While the
+ * tree is staged out of the checkout the bit keeps git status from reporting
+ * the absent files as deletions, which a git-based check inside the subject
+ * would otherwise print with the key path.
+ *
+ * @param {string[]} files - Repo-relative tracked files recorded in the vault marker.
+ * @param {boolean} skip - True to hide the files from git status, false to restore normal tracking.
+ */
+function updateOutcomeKeySkipWorktree(files, skip) {
+  const paths = (Array.isArray(files) ? files : []).filter(
+    (entry) => typeof entry === 'string' && entry.length > 0,
+  );
+  if (paths.length === 0) return;
+  const topLevel = outcomeKeyGitWorkTree();
+  if (!topLevel) return;
+  execFileSync(
+    'git',
+    [
+      '-c', 'core.fsmonitor=false',
+      '-C', topLevel,
+      'update-index',
+      skip ? '--skip-worktree' : '--no-skip-worktree',
+      '--',
+      ...paths,
+    ],
+    { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 20000 },
+  );
+}
+
+/**
+ * Clear the skip-worktree bit on the recorded outcome-key files without
+ * masking the restore outcome when the repository index cannot be updated.
+ *
+ * @param {string[]} files - Repo-relative tracked files recorded in the vault marker.
+ */
+function clearOutcomeKeySkipWorktree(files) {
+  try {
+    updateOutcomeKeySkipWorktree(files, false);
+  } catch {
+    // Restoring the key tree must finish even when the repository index is unavailable.
+  }
+}
+
 function listOutcomeKeyVaults() {
   let entries;
   try {
@@ -1044,6 +1169,7 @@ function listOutcomeKeyVaults() {
         vaultDir,
         root,
         originalLocation: marker.originalLocation,
+        skipWorktreePaths: markerSkipWorktreePaths(marker),
         live: vaultOwnerIsAlive(marker.ownerPid),
       });
     }
@@ -1053,10 +1179,12 @@ function listOutcomeKeyVaults() {
 
 /**
  * Recover the outcome key tree on startup: when the in-tree tree is missing and
- * an earlier vault still carries its marker, copy the tree back and remove the
- * vault. A stale vault for an existing tree is ignored without overwriting it,
- * a vault owned by a live run is never reclaimed, and a missing tree with no
- * recoverable vault refuses instead of running without keys.
+ * an earlier vault still carries its marker, copy the tree back, clear the
+ * skip-worktree bits the marker recorded and remove the vault. A stale vault
+ * for an existing tree is ignored without overwriting it, its recorded skip
+ * bits are cleared, a vault owned by a live run is never reclaimed, and a
+ * missing tree with no recoverable vault refuses instead of running without
+ * keys.
  *
  * @returns {boolean} True when the tree was restored from a vault, false when the in-tree tree already existed.
  * @throws {Error} When neither the in-tree tree nor a recoverable vault marker exists.
@@ -1067,7 +1195,9 @@ function recoverOutcomeKeyTree() {
   );
   if (fs.existsSync(OUTCOME_KEY_TREE_DIR)) {
     for (const vault of vaults) {
-      if (!vault.live) fs.rmSync(vault.vaultDir, { recursive: true, force: true });
+      if (vault.live) continue;
+      clearOutcomeKeySkipWorktree(vault.skipWorktreePaths);
+      fs.rmSync(vault.vaultDir, { recursive: true, force: true });
     }
     return false;
   }
@@ -1080,6 +1210,7 @@ function recoverOutcomeKeyTree() {
   }
   const [vault] = recoverable;
   fs.cpSync(vault.root, OUTCOME_KEY_TREE_DIR, { recursive: true });
+  clearOutcomeKeySkipWorktree(recoverable.flatMap((entry) => entry.skipWorktreePaths));
   for (const stale of recoverable) {
     fs.rmSync(stale.vaultDir, { recursive: true, force: true });
   }
@@ -1089,11 +1220,13 @@ function recoverOutcomeKeyTree() {
 /**
  * Stage the sealed outcome key tree in a runner-private vault under the OS temp
  * directory and remove the in-tree copy while the run is live. A marker written
- * into the vault names the original tree location so a later startup can
- * recover it after an abrupt kill, and signal handlers restore the tree before
- * exiting 130 or 143. The returned `restore` copies the tree back only when the
- * in-tree copy is absent and removes the vault, so a repeated restore leaves an
- * existing tree intact.
+ * into the vault names the original tree location and any tracked files marked
+ * skip-worktree in a git checkout, so a later startup can recover the tree and
+ * clear exactly those index bits after an abrupt kill. Signal handlers restore
+ * the tree and clear the bits before exiting 130 or 143. The returned `restore`
+ * copies the tree back only when the in-tree copy is absent, clears the
+ * recorded skip-worktree bits and removes the vault, so a repeated restore
+ * leaves an existing tree intact.
  *
  * @returns {{root: string, keyPathFor: Function, restore: Function}} Vault key
  *   tree root, resolver for one key's `key.json`, and idempotent restore.
@@ -1106,6 +1239,7 @@ function stageOutcomeKeyTree() {
   const vaultDir = fs.mkdtempSync(path.join(os.tmpdir(), OUTCOME_KEY_VAULT_PREFIX));
   const root = path.join(vaultDir, 'outcome-keys');
   let restored = false;
+  let markedSkipWorktree = [];
   const signalHandlers = {};
   const restore = () => {
     if (restored) return;
@@ -1116,6 +1250,7 @@ function stageOutcomeKeyTree() {
     if (!fs.existsSync(OUTCOME_KEY_TREE_DIR)) {
       fs.cpSync(root, OUTCOME_KEY_TREE_DIR, { recursive: true });
     }
+    clearOutcomeKeySkipWorktree(markedSkipWorktree);
     fs.rmSync(vaultDir, { recursive: true, force: true });
   };
   for (const [signal, exitCode] of Object.entries(SIGNAL_EXIT_CODES)) {
@@ -1132,11 +1267,21 @@ function stageOutcomeKeyTree() {
   }
   try {
     fs.cpSync(OUTCOME_KEY_TREE_DIR, root, { recursive: true });
+    const topLevel = outcomeKeyGitWorkTree();
+    markedSkipWorktree = topLevel ? trackedOutcomeKeyFiles(topLevel) : [];
     fs.writeFileSync(
       vaultMarkerPath(vaultDir),
-      JSON.stringify({ originalLocation: OUTCOME_KEY_TREE_DIR, ownerPid: process.pid }) + '\n',
+      JSON.stringify({
+        originalLocation: OUTCOME_KEY_TREE_DIR,
+        ownerPid: process.pid,
+        [OUTCOME_KEY_MARKER_SKIP_WORKTREE]: markedSkipWorktree,
+      }) + '\n',
       'utf8',
     );
+    // Hide the tracked key files from git status right before the tree leaves
+    // the checkout so a git-based check inside the subject cannot report the
+    // absent paths as deletions that name the key tree.
+    updateOutcomeKeySkipWorktree(markedSkipWorktree, true);
     fs.rmSync(OUTCOME_KEY_TREE_DIR, { recursive: true, force: true });
   } catch (error) {
     restore();
