@@ -5,10 +5,12 @@ trigger_phrases:
   - "system-skilled-bots"
   - "skilled bots hub"
   - "headless bots"
-version: 1.0.20.0
+version: 1.0.21.0
 ---
 
 # system-skilled-bots
+
+> **Work in progress.** Skilled Bots is still under development. Commands, file formats and the terminal screen can change between releases, and some features are unfinished, so expect rough edges and do not rely on it for anything critical yet.
 
 > One advisor identity, four bot modes and one routing table that sends each bot request to the mode that owns it.
 
