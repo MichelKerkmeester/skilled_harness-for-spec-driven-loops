@@ -61,7 +61,7 @@ One binding run per leg against a scratch copy of `ofx-loop-001`, started as the
 
 ## 4. INDEX: CALIBRATION CELLS
 
-One `RVO-001`, one `RSO-001` and one `LPO-001` cell per leg, run sequentially. All three scenarios are command-kind contracts, so each cell starts as `inline-command-body` on the three Flash legs. Each row maps to its result JSON and transcript under this folder; the result file fills the exit code, the outcome status and any refusal or redraft.
+One `RVO-001`, one `RSO-001` and one `LPO-001` cell per leg. The nine cells did not run one at a time: the result timestamps show five overlapping pairs, including `RVO-001` and `RSO-001` on `pi-openscale-flash` holding two OpenScale slots at the same time and other overlapping pairs. All three scenarios are command-kind contracts, so each cell starts as `inline-command-body` on the three Flash legs. Each row maps to its result JSON and transcript under this folder; the result file fills the exit code, the outcome status and any refusal or redraft.
 
 | Leg | Scenario | Start mode | Exit code | Outcome status | Refusal or redraft | Evidence |
 |-----|----------|------------|-----------|----------------|--------------------|----------|

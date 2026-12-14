@@ -209,7 +209,7 @@
     ],
     "causal_summary": "The behavior benchmark scores five dimensions and all five are process: D1 checks the interaction, D2 the presentation markers, D3 delegation, D4 terminal state and artifact presence and D5 latency [SOURCE: .skilled/skills/system-deep-loop/shared/behavior-benchmark/framework.md:150-199]",
     "created_at": "2026-12-13T06:28:34Z",
-    "last_save_at": "2026-12-14T15:45:09.414Z",
+    "last_save_at": "2026-12-14T18:24:44.773Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -220,14 +220,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:5a468d234d4d0ede46381ad12b2a2576be8a08a7931d3db375438fda59559ee6",
+    "source_fingerprint": "sha256:228cc1d5b2fb067ebc9460083f7eebf8387f9a2f14dade24729a5d3b623d0f18",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "e5d9471577c510ca6556235126bca4727dce88c6089ecfe5de41f652e329d398",
-      "plan.md": "576702033d38aa14e9d1d5ae9a5f9482ecc71f9e458f5bf5969ad59d9274c55b",
-      "tasks.md": "69f66f77b0ad7ef98613128a42a174389cd6e78d5063b3b903a304caad873c56",
-      "decision-record.md": "49579ab470b5f93bb4dd967adc9dfb04dc9209e12bb71d5abba1d704d46de20d",
-      "implementation-summary.md": "93afbeb1fc991772eb21efbead74accaadf70d96bb1cfd6518cd9f3002c884ef"
+      "spec.md": "8e213637c32809fd31a41fa8f20dd764c9398cca38a4fd30d128fd872696359a",
+      "plan.md": "842ee66112b24bf82ab116047eb9a137a125a75ce5b12eb4ebd708255e12d292",
+      "tasks.md": "0b0ba95c0e13da5dc7f8c329cbaf8936fed60ba7d8c01a946076a874bbdcbdc3",
+      "decision-record.md": "dc240750a12409afe7948bc7bdaac2fbaa32c6e31b7c87c60f6b28e7d649a655",
+      "implementation-summary.md": "9cfde230925e0bb18aeca4b955b4beb4f9b982ef55ea8cc55ae3451dbc3832e0"
     },
     "last_active_at": null
   }

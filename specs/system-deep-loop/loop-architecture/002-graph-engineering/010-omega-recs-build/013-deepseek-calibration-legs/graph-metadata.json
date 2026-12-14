@@ -204,7 +204,7 @@
     ],
     "causal_summary": "The behavior benchmark's `LEGTABLE` holds five legs, `deepseek`, `glm-max`, `gpt-fast-med`, `gpt-fast-high` and `claude-cli`, and none of them is DeepSeek V4.1 Flash [SOURCE: .skilled/skills/system-deep-loop/shared/behavior-benchmark/behavior-bench-run.cjs:62-68]",
     "created_at": "2026-12-14T12:50:20Z",
-    "last_save_at": "2026-12-14T15:53:23.863Z",
+    "last_save_at": "2026-12-14T17:40:37.573Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -214,7 +214,7 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:723c7c5cdc1b67554a93f00c9a6b578e8334dedae26fb0337cd7db208efd1395",
+    "source_fingerprint": "sha256:0d8f5859a7a244c9ac1ba82c8cab73588b3224dc856b737991bdc49f25e0e7cf",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "3ea139fef40d82372d2fb35038d27ebcb0beffda709a3381359895ea01446a3b",

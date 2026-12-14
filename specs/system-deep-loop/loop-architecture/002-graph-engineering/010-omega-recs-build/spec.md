@@ -53,7 +53,7 @@ _memory:
 | **Predecessor** | [009-omega-study](../009-omega-study/spec.md) |
 | **Successor** | None |
 | **Handoff Criteria** | Every child phase passes its tests, `validate.sh --strict` and its review, and closes through its own `acceptance-criteria.md` |
-| **Remaining** | Phase 010 waits on a live calibration round on the `claude-cli` leg, which the operator excluded from this build. |
+| **Remaining** | T004 and T032 closed on the three Flash legs with the 016 calibration evidence (`016-calibration-isolation-rerun/evidence/README.md`), and the operator-excluded `claude-cli` leg no longer blocks phase 010. |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -163,6 +163,7 @@ Audit summary of the files more than one phase edits. Per-phase detail lives in 
 | 13 | [013-deepseek-calibration-legs/](013-deepseek-calibration-legs/spec.md) | Three DeepSeek Flash benchmark legs with a command-kind start rule, plus phase 010's live binding and calibration runs on all three | R9 follow-up | Draft |
 | 14 | [014-remove-cost-tracking/](014-remove-cost-tracking/spec.md) | Remove the research cost cap and every provider dollar figure the hub reports, keeping the state-log digest index and retry lineage | R17 removal | Draft |
 | 15 | [015-open-ends/](015-open-ends/spec.md) | Close the report index mismatch, record the main-merge and follow-up operator decisions, check the root folders and record the comment-hygiene exemption as out of scope | None | Draft |
+| 16 | [016-calibration-isolation-rerun/](016-calibration-isolation-rerun/spec.md) | Keep sealed keys out of subject reach, fix the Vibe and Pi legs, rerun the nine calibration cells strictly sequentially and point phase 010's evidence here | R9 follow-up | Draft |
 
 ### Build Order
 

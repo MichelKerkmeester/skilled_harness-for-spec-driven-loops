@@ -162,7 +162,7 @@ The last seeded fixtures lived inside a spec packet. When that packet moved into
 
 **We chose**: Put frozen fixtures in `shared/behavior-benchmark/outcome-fixtures/<id>/` and keys in `shared/behavior-benchmark/outcome-keys/<id>/`, author fresh material and leave the archived slug fixtures alone.
 
-**How it works**: Scenarios stay in each sub-skill package with new prefixes. Prompts name only the fixture folder. The keys sit beside, never inside, what the subject is pointed at.
+**How it works**: Scenarios stay in each sub-skill package with new prefixes. Prompts name only the fixture folder. At rest the keys sit beside, never inside, what the subject is pointed at; for each run the key tree is staged out of the checkout into a runner-private vault outside the repository root and restored after scoring.
 <!-- /ANCHOR:adr-002-decision -->
 
 ---
@@ -356,7 +356,7 @@ The study names leakage as R9's main risk [SOURCE: specs/system-deep-loop/loop-a
 
 **We chose**: Separate trees, neutral FIXTURE.md files, prompts that name only the fixture, a random `canary` per key and a scan of stdout and copied artifacts for the canary or the key path, which sets `outcome.status` to `void`.
 
-**How it works**: `scanForKeyExposure` runs before scoring. A voided fixture is retired and replaced with a new id, never patched in place.
+**How it works**: The runner stages the key tree out of the checkout for a run, and `scanForKeyExposure` runs before scoring as the detection backstop because the vault is not an OS sandbox. A voided fixture is retired and replaced with a new id, never patched in place.
 <!-- /ANCHOR:adr-004-decision -->
 
 ---

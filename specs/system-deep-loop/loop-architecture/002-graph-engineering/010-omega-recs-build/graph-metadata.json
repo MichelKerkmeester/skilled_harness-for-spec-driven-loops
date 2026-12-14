@@ -18,7 +18,8 @@
     "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/012-doc-truth-and-run-scheduling",
     "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs",
     "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/014-remove-cost-tracking",
-    "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/015-open-ends"
+    "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/015-open-ends",
+    "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/016-calibration-isolation-rerun"
   ],
   "manual": {
     "depends_on": [],
@@ -51,6 +52,7 @@
     "key_files": [
       "spec.md",
       "decision-record.md",
+      "016-calibration-isolation-rerun/evidence/README.md",
       ".skilled/commands/deep/assets/compiled/deep-review.contract.markdown",
       ".skilled/commands/deep/assets/deep-review.yaml",
       ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs",
@@ -67,8 +69,7 @@
       ".skilled/skills/system-deep-loop/runtime/scripts/README.md",
       ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
       ".skilled/skills/system-deep-loop/runtime/scripts/synthesis-closeout.cjs",
-      ".skilled/skills/system-deep-loop/runtime/tests/unit/fanout-run.vitest.ts",
-      ".skilled/commands/deep/assets/deep-loop-presentation.txt"
+      ".skilled/skills/system-deep-loop/runtime/tests/unit/fanout-run.vitest.ts"
     ],
     "entities": [
       {
@@ -81,6 +82,12 @@
         "name": "decision-record.md",
         "kind": "doc",
         "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "016-calibration-isolation-rerun/evidence/README.md",
         "source": "derived"
       },
       {
@@ -132,12 +139,6 @@
         "source": "derived"
       },
       {
-        "name": "README.md",
-        "kind": "doc",
-        "path": ".skilled/skills/system-deep-loop/deep-loop/README.md",
-        "source": "derived"
-      },
-      {
         "name": "SKILL.md",
         "kind": "doc",
         "path": ".skilled/skills/system-deep-loop/deep-loop/SKILL.md",
@@ -180,12 +181,6 @@
         "source": "derived"
       },
       {
-        "name": "deep-loop-presentation.txt",
-        "kind": "file",
-        "path": ".skilled/commands/deep/assets/deep-loop-presentation.txt",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -214,21 +209,27 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The omega study (`../009-omega-study/`) found 56 ways the system-deep-loop hub and its research, review and loop modes let a run look better than it is",
     "created_at": "2026-12-13T06:27:46Z",
-    "last_save_at": "2026-12-14T16:10:11.542Z",
+    "last_save_at": "2026-12-14T18:24:44.625Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:c9b0d8beed5f863b6659839d4f44fe03a81504e326272e9f689337e578ce923b",
+    "source_fingerprint": "sha256:5e6c9cf8b3e7e7c699106b4ac39e302eb6b65159d08e6c2802a336401bda0d3a",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "d4ab67b2e1ae23985980db757d4b2fb16fc08d02a9d3983aced5fb34ffb3697d",
+      "spec.md": "e9f7136a0bbb29dc063c09cb41a0c0b74e18d3f7dc87002c3305a5da14d775d3",
       "decision-record.md": "fe7e9fd71c545346af4e7532ae937ab9fdd9f6c359ba60dd338cd19a179f52d1"
     },
     "last_active_at": null

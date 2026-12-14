@@ -189,7 +189,7 @@ A blocked task keeps its `[B]` marker and the command that refused it. No task s
 <!-- ANCHOR:security -->
 ## Security
 
-- [x] CHK-030 [P0] No outcome key content reaches a result or a report: `rg -n 'outcome-keys' BB/compare-variants.cjs BB/behavior-bench-run.cjs` prints no new read of the key tree from this phase. [EVIDENCE: `compare-variants.cjs` prints nothing; the three `behavior-bench-run.cjs` hits at `:213`, `:886` and `:1760` are phase 010's key loading, which `git blame` attributes to `70f589c766ec` and `f988a3fac665`, both before this phase's `dde3fa97673`. This phase's new files read no key content.]
+- [x] CHK-030 [P0] No outcome key content reaches a result or a report: `rg -n 'outcome-keys' BB/compare-variants.cjs BB/behavior-bench-run.cjs` prints no new read of the key tree from this phase. [EVIDENCE: `compare-variants.cjs` prints nothing; the three `behavior-bench-run.cjs` hits at `:213`, `:886` and `:1760` are phase 010's key loading, which `git blame` attributes to `70f589c766ec` and `f988a3fac665`, both before this phase's `dde3fa97673`. This phase's new files read no key content.] The `outcome-keys/` tree is staged out of the checkout for a run, so the key tree is absent from the checkout during a spawn.
 - [x] CHK-031 [P0] The overhead script cannot reach a real executor: `bench-fanout-overhead.vitest.ts` holds the refusal when the stub directory does not lead `PATH`. [EVIDENCE: `refuses a run whose PATH does not lead with the stub directory` at `:127` passes in the four-case run.]
 - [x] CHK-032 [P1] No credential name or value is written to the overhead report: `rg -n 'API_KEY|TOKEN' RT/scripts/bench-fanout-overhead.cjs` prints nothing. [EVIDENCE: the grep printed nothing and exited 1.]
 <!-- /ANCHOR:security -->
