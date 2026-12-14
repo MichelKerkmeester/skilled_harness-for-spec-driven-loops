@@ -1,5 +1,5 @@
 {
-  "manifestHash": "72803a64942ba6c6e2f8107e4f7f85a468688cb1894816c3c801160004000b46",
+  "manifestHash": "02cb3a8af0985002556a91f67ab47e534349a16a8fde3433793a6eac8ff842b5",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -41636,6 +41636,21 @@
     "deepseek cache stack adoption": [
       "deepseek cache stack adoption"
     ],
+    "deepseek calibration legs": [
+      "deepseek calibration legs"
+    ],
+    "deepseek calibration legs acceptance criteria": [
+      "deepseek calibration legs acceptance criteria"
+    ],
+    "deepseek calibration legs implementation summary": [
+      "deepseek calibration legs implementation summary"
+    ],
+    "deepseek calibration legs plan": [
+      "deepseek calibration legs plan"
+    ],
+    "deepseek calibration legs tasks": [
+      "deepseek calibration legs tasks"
+    ],
     "deepseek census units": [
       "deepseek census units"
     ],
@@ -82010,6 +82025,12 @@
     "open an obsidian plugin action": [
       "open an Obsidian plugin action"
     ],
+    "open ends": [
+      "open ends"
+    ],
+    "open ends acceptance criteria": [
+      "open ends acceptance criteria"
+    ],
     "open ends cleanup": [
       "open ends cleanup"
     ],
@@ -82021,6 +82042,12 @@
     ],
     "open ends cleanup tasks": [
       "open ends cleanup tasks"
+    ],
+    "open ends implementation summary": [
+      "open ends implementation summary"
+    ],
+    "open ends plan": [
+      "open ends plan"
     ],
     "open ends remediation": [
       "open ends remediation"
@@ -82036,6 +82063,9 @@
     ],
     "open ends research phase parent spec": [
       "open ends research phase parent spec"
+    ],
+    "open ends tasks": [
+      "open ends tasks"
     ],
     "open every routed file": [
       "open every routed file"
@@ -87896,6 +87926,9 @@
     "phase 13 corpus wide validation repair": [
       "phase 13 corpus wide validation repair"
     ],
+    "phase 13 deepseek calibration legs": [
+      "phase 13 deepseek calibration legs"
+    ],
     "phase 13 devin compaction fallback budget": [
       "phase 13 devin compaction fallback budget"
     ],
@@ -88016,6 +88049,9 @@
     "phase 14 prompt improver model eligibility": [
       "phase 14 prompt improver model eligibility"
     ],
+    "phase 14 remove cost tracking": [
+      "phase 14 remove cost tracking"
+    ],
     "phase 14 removed template reality sweep": [
       "phase 14 removed template reality sweep"
     ],
@@ -88129,6 +88165,9 @@
     ],
     "phase 15 lane rules as heal modes": [
       "phase 15 lane rules as heal modes"
+    ],
+    "phase 15 open ends": [
+      "phase 15 open ends"
     ],
     "phase 15 own run sandboxes": [
       "phase 15 own run sandboxes"
@@ -102481,6 +102520,21 @@
     ],
     "remove conformance benchmark command benchmark cascade": [
       "remove conformance-benchmark command-benchmark cascade"
+    ],
+    "remove cost tracking": [
+      "remove cost tracking"
+    ],
+    "remove cost tracking acceptance criteria": [
+      "remove cost tracking acceptance criteria"
+    ],
+    "remove cost tracking implementation summary": [
+      "remove cost tracking implementation summary"
+    ],
+    "remove cost tracking plan": [
+      "remove cost tracking plan"
+    ],
+    "remove cost tracking tasks": [
+      "remove cost tracking tasks"
     ],
     "remove deep pi acceptance criteria": [
       "remove deep pi acceptance criteria"
