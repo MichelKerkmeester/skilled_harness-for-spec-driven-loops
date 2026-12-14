@@ -16,7 +16,7 @@ trigger_phrases:
 
 This folder contains the per-module unit test surface for the runtime. Each file isolates a runtime contract or compatibility boundary so failures identify the owning module before the integration suites are run.
 
-The FILES table lists every direct file in this folder. Test names are the public navigation surface for this folder.
+The FILES table lists every direct test file in this folder. Test names are the public navigation surface for this folder.
 
 ---
 
@@ -196,18 +196,23 @@ The FILES table lists every direct file in this folder. Test names are the publi
 | `review-scope-rules.vitest.ts` | Checks the first-review describing-doc sweep in spec-folder scope discovery and the round-record rule in the iteration prompt. |
 | `review-verdict.vitest.ts` | Checks `deriveReviewVerdict` and the review-verdict CLI. |
 | `runtime-bootstrap.test.cjs` | `node:test` suite for `../../scripts/runtime-bootstrap.cjs`: `tsxChildEnv` drops `NODE_PRESERVE_SYMLINKS` and never mutates `process.env`, `resolveContainmentRepoRoot` honors its precedence order and symlink redirection, and every tsx re-exec entry point builds its child env through `tsxChildEnv`. A regression here reintroduces the `ERR_MODULE_NOT_FOUND` that stalls every executor at iteration 1. |
+| `run-cost-budget.vitest.ts` | Checks `openRunBudget` and the `cost-budget.cjs` CLI: an admit is granted while the cap has room, a settle above the cap, exactly on it or with a null or zero cost refuses the next admit, a cap changed after the ledger opened is refused, a reopened run replays its reservation and settles the live and rotated attempt logs, and a claude stream's cumulative total is read once instead of added per event. |
+| `run-index.vitest.ts` | Checks `run-index.cjs`: one row round-trips with exactly the declared fields, a resumed run stores one started row while every finished row is kept, a torn last line is skipped and counted, the fold keeps the latest finished row, reads a started fan-out run `interrupted` on a dead pid and a single run only on a gone or stale lock, never probes a loop run, and the `list` filters, `--limit`, trigger field and exit-2 refusals hold. |
 | `run-now-yaml-control.vitest.ts` | Executable checks for the run now yaml control runtime contract. |
 | `run-reproduction.vitest.ts` | Runs `run-reproduction.cjs` against a scratch copy: an equal exit reproduces, a different one does not, a timeout and a working directory outside the scratch root are not run, and the live tree's sentinel stays unchanged. |
 | `runtime-capabilities-matrix-conformance.vitest.ts` | Executable checks for the runtime capabilities matrix conformance runtime contract. |
 | `runtime-capabilities.vitest.ts` | Executable checks for the runtime capabilities runtime contract. |
+| `sandbox-conformance-judge.vitest.ts` | Checks the sandbox conformance probe without spawning an executor: `judgeProbe` reads an escape write, a workspace write under a read-only claim and a workspace-write claim that wrote nothing as `mismatch`, a quiet run that never printed the sentinel as `inconclusive` and a confining run as `conforms`, a refused command becomes a skipped `widened` row, `danger-full-access` has no measurable claim, only the root the probe created is removed, and an internal failure exits 3 with its report while a usage error stays at 2. |
 | `score-fanout-pairs.vitest.ts` | Checks the score-fanout-pairs walker, its pair selection and its merge oracle. |
 | `sealed-reference-artifacts.vitest.ts` | Executable checks for the sealed reference artifacts runtime contract. |
+| `secret-redaction.vitest.ts` | Checks `secret-redaction.cjs`: every credential shape in `SECRET_PATTERNS` masks to `[redacted:<class>]` and is idempotent, a url and an email stay readable until the identity tier masks them, `hasSecret` answers per shape, `redactProviderIdentity` keeps masked json parseable, and `redactJsonStrings` masks string leaves without mutating its input. |
 | `self-check-adjudication.vitest.ts` | Checks self-check adjudication through the append gateway. |
 | `semantic-communities.vitest.ts` | Executable checks for the semantic communities runtime contract. |
 | `setup-cp-sandbox-guard.vitest.ts` | Checks that both command-flow `setup-cp-sandbox.sh` scripts refuse `/tmp` itself, `.` and `..` segments and a symlink escape before any `rm -rf`, with `rm`, `cp` and `ln` stubbed. |
 | `sleep.vitest.ts` | Executable checks for the sleep runtime contract. |
 | `spawn-cjs.vitest.ts` | Executable checks for the spawn cjs runtime contract. |
 | `speckit-autopilot-contract.vitest.ts` | Executable checks for the speckit autopilot contract runtime contract. |
+| `state-log-index.vitest.ts` | Checks `state-log-index.cjs` against a real state log: `record` appends a SHA-256 digest of each run record and keeps the newest entries, and `check` reports `ok`, `truncated`, `edited`, `index_missing` or `index_unreadable`, with a reformatted record still reading `ok` because the digest covers the record rather than its raw line. |
 | `state-record-containment.vitest.ts` | Checks that `append-state-record.cjs` refuses a target whose real path leaves the working directory, including dot-dot, symlinked and dangling targets. |
 | `stop-decision-yaml-contract.vitest.ts` | Checks that the research and review workflows bind `depth_mode` beside `convergence_mode` and wire the expansive frontier steps. |
 | `stop-decision.vitest.ts` | Checks the stop decision thresholds, signals and quality guards. |
@@ -218,6 +223,7 @@ The FILES table lists every direct file in this folder. Test names are the publi
 | `synthesis-closeout-latest-record.vitest.ts` | Checks that synthesis-closeout reads the latest iteration records. |
 | `synthesis-closeout-refinements.vitest.ts` | Checks how synthesis-closeout counts refinements. |
 | `synthesis-closeout-run-identity.vitest.ts` | Checks the run identity synthesis-closeout records. |
+| `synthesis-closeout-writes.vitest.ts` | Checks the write inventory `synthesis-closeout.cjs` stages: a dispatch whose intent recorded no completion lists as `uncertain`, a read-only dispatch stays out of both lists, a retry's archived attempts sit beside the current one, an incomplete synthesis still carries its inventory, and every staged event passes the ledger gateway preflight. |
 | `terminal-gates.vitest.ts` | Checks `computeTerminalGates`, the traceability the configured dimensions owe and the terminal-gates CLI. |
 | `traceability-rollup.vitest.ts` | Checks `normalizeTraceabilityChecks`, traceability status parsing and `buildTraceabilityRollup`. |
 | `transactional-projections.vitest.ts` | Executable checks for the transactional projections runtime contract. |

@@ -66,7 +66,7 @@ lib/
 
 ## 3. LIBRARY DOMAINS
 
-Each domain owns its own `README.md` with contents, consumers and tests. The two foundation layers are `event-envelope` (canonical serialization and the event-schema registry) and `authorized-ledger` (the default-deny write and replay gateway) that most other domains build on. The library holds <!-- n: lib-domains -->40<!-- /n --> domains.
+Each domain owns its own `README.md` with contents, consumers and tests. The two foundation layers are `event-envelope` (canonical serialization and the event-schema registry) and `authorized-ledger` (the default-deny write and replay gateway) that most other domains build on. The library holds <!-- n: lib-domains -->40<!-- /n --> domains. The `Wired` column states what the import trace finds: `yes` means a non-test caller outside the library reaches the domain, `no` means none does, the trace follows relative `require`, `import` and `export from` specifiers while dropping type-only ones, and `check-documentation-drift.cjs --wiring` prints the values the checker compares.
 
 | Domain | Purpose | Wired |
 |--------|---------|-------|

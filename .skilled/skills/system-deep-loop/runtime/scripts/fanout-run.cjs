@@ -5950,17 +5950,27 @@ async function main() {
   // that wrote its own would show one run as several. The started row lands here, after
   // every refusal and after the preview returned, so a run that dispatched nothing leaves
   // no row, and before the first summary write, so no summary exists without it.
-  const appendFanoutRunRow = (status, stopReason = null, costUsd = null) => appendRunIndexRow({
-    run_id: runId,
-    loop_type: loopType,
-    runner: 'fanout',
-    spec_folder: specFolder,
-    status,
-    stop_reason: stopReason,
-    cost_usd: costUsd,
-    pid: process.pid,
-    lock_path: null,
-  });
+  // The index records a run, never gates it: an index that cannot be written says so on
+  // stderr and the run keeps its dispatch, its summary and the exit code its lineages earned.
+  const appendFanoutRunRow = (status, stopReason = null, costUsd = null) => {
+    try {
+      return appendRunIndexRow({
+        run_id: runId,
+        loop_type: loopType,
+        runner: 'fanout',
+        spec_folder: specFolder,
+        status,
+        stop_reason: stopReason,
+        cost_usd: costUsd,
+        pid: process.pid,
+        lock_path: null,
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      process.stderr.write(`[fanout-run] run index row not written (${status}): ${message}\n`);
+      return null;
+    }
+  };
   appendFanoutRunRow('started');
 
   const progressHeartbeatMs = normalizeProgressHeartbeatMs(fanoutConfig.progressHeartbeatSeconds);

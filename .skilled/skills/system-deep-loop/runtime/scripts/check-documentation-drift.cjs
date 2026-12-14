@@ -79,6 +79,9 @@ const FACTS_NAMED_PATH_HUB_PREFIX = 'benchmark/';
 const FACTS_NAMED_PATH_PLACEHOLDERS = ['<', '{', '[', '*', '$', '...'];
 const FACTS_NAMED_PATH_TEMPLATE_SEGMENT = /^N{2,}/u;
 const FACTS_NAMED_PATH_LINE_RANGE = /:\d+(?:-\d+)?$/u;
+// A path named mid-sentence carries the sentence's punctuation, so that punctuation is
+// dropped before the path is resolved against the tree.
+const FACTS_NAMED_PATH_TRAILING_PUNCTUATION = /[.,;:)]+$/u;
 // The run-time state and database roots and an alias root with nothing under it exist
 // on an operator's machine, never in the checkout the facts run reads.
 const FACTS_NAMED_PATH_STATE_ROOT = `${FACTS_SKILLS_ROOT}/.state/`;
@@ -923,10 +926,10 @@ function applyIncludeFixes(root = REPO_ROOT) {
   return { written, errors };
 }
 
-/** Returns the number a claim states, as digits or as a word from zero to ninety-nine, or null when the text states none. */
+/** Returns the number a claim states, as digits of any length or as a word from zero to ninety-nine, or null when the text states neither. */
 function factsClaimNumber(text) {
   const stated = text.trim().toLowerCase();
-  if (/^\d{1,2}$/u.test(stated)) return Number(stated);
+  if (/^\d+$/u.test(stated)) return Number(stated);
   if (FACTS_NUMBER_WORDS.has(stated)) return FACTS_NUMBER_WORDS.get(stated);
   const [tens, unit] = stated.split('-');
   if (unit === undefined) return null;
@@ -1108,7 +1111,9 @@ function factsNamedPathErrors(root) {
   for (const filePath of collectFactsNamedPathFiles(root)) {
     const relativeFile = factsRelative(root, filePath);
     const hubRelative = relativeFile === FACTS_BENCHMARK_README;
-    for (const { token, line } of factsNamedPathTokens(read(filePath).split(/\r?\n/u))) {
+    for (const { token: rawToken, line } of factsNamedPathTokens(read(filePath).split(/\r?\n/u))) {
+      const token = rawToken.replace(FACTS_NAMED_PATH_TRAILING_PUNCTUATION, '');
+      if (token === '') continue;
       const repositoryToken = FACTS_NAMED_PATH_PREFIXES.some((prefix) => token.startsWith(prefix));
       const hubToken = !repositoryToken && hubRelative && token.startsWith(FACTS_NAMED_PATH_HUB_PREFIX);
       if (!repositoryToken && !hubToken) continue;

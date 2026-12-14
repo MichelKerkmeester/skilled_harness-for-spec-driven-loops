@@ -2615,17 +2615,25 @@ function appendFinalVerifyRow(contract, rows, statePath, binding, digests) {
 // the loop lets the next stop write a later one.
 function appendFinishedRunRow(packetDir, specFolder, status) {
   if (!['done', 'capped', 'no_progress'].includes(status.stop)) return;
-  appendRunIndexRow({
-    run_id: loopRunId(packetDir),
-    loop_type: 'loop',
-    runner: 'loop',
-    spec_folder: specFolder,
-    status: 'finished',
-    stop_reason: status.reason,
-    cost_usd: null,
-    pid: null,
-    lock_path: null,
-  });
+  try {
+    appendRunIndexRow({
+      run_id: loopRunId(packetDir),
+      loop_type: 'loop',
+      runner: 'loop',
+      spec_folder: specFolder,
+      status: 'finished',
+      stop_reason: status.reason,
+      cost_usd: null,
+      pid: null,
+      lock_path: null,
+    });
+  } catch (error) {
+    // The state row that ends the loop is already on disk, and a refused retry
+    // would leave the index without it, so a bookkeeping failure is reported and
+    // the command keeps the outcome it recorded.
+    const message = error instanceof Error ? error.message : String(error);
+    process.stderr.write(`loop: run index row not written: ${message}\n`);
+  }
 }
 
 function unitArea(row) {

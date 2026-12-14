@@ -3318,6 +3318,43 @@ test('record writes the finished run row and a reopened loop writes a later one'
   assert.ok(Date.parse(rows[1].at) >= Date.parse(rows[0].at));
 });
 
+// A failed index write must not turn a run that already recorded its outcome into
+// a reported failure, so the row stays and the note goes to stderr.
+test('record exits 0 and keeps its row when the run index cannot be written', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
+  ]);
+  const blockedIndex = path.join(packetDir, 'run-index-dir');
+  fs.mkdirSync(blockedIndex);
+  const env = { DEEP_LOOP_RUN_INDEX: blockedIndex, SKILLED_BOT_RUN_ID: '' };
+  fs.writeFileSync(path.join(packetDir, 'inspect.cjs'), 'process.exitCode = 0;\n', 'utf8');
+
+  const recorded = runCli(runRecordArgs(packetDir, 'inspect'), { env });
+  assert.equal(recorded.status, 0, recorded.stderr);
+  assert.equal(readJsonResult(recorded).status, 'verified');
+  assert.match(recorded.stderr, /loop: run index row not written: /);
+  assert.equal(fs.readFileSync(path.join(packetDir, 'loop-state.jsonl'), 'utf8').trim().split('\n').length, 1);
+});
+
+test('next exits 0 and keeps its final row when the run index cannot be written', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
+  ], { extraLines: ['final verify: node final.cjs'] });
+  writeState(packetDir, [runnerRow(packetDir, { item: 'inspect', status: 'verified' })]);
+  fs.writeFileSync(path.join(packetDir, 'final.cjs'), 'process.exitCode = 0;\n', 'utf8');
+  const blockedIndex = path.join(packetDir, 'run-index-dir');
+  fs.mkdirSync(blockedIndex);
+  const env = { DEEP_LOOP_RUN_INDEX: blockedIndex, SKILLED_BOT_RUN_ID: '' };
+
+  const next = runCli(['next', '--packet', packetDir], { env });
+  assert.equal(next.status, 0, next.stderr);
+  assert.equal(readJsonResult(next).stop, 'done');
+  assert.match(next.stderr, /loop: run index row not written: /);
+  const stateRows = fs.readFileSync(path.join(packetDir, 'loop-state.jsonl'), 'utf8').trim().split('\n').map(JSON.parse);
+  assert.equal(stateRows.length, 2);
+  assert.equal(stateRows[1].kind, 'final');
+});
+
 test('after a failed final, rolling back an item returns continue and next offers the item', (t) => {
   const packetDir = listPacket(t, [
     ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],

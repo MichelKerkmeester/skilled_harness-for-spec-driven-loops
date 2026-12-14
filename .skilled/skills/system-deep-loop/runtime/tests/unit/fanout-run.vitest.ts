@@ -6218,6 +6218,24 @@ describe('fanout-run.cjs — run index rows', () => {
     expect(payload.skipped_lines).toBe(0);
   });
 
+  it('keeps its dispatch and exit code when the index cannot be written', async () => {
+    // A directory at the index path fails the started write and the finished write, so one
+    // run proves the index record never gates the run it describes.
+    const indexDir = makeTempDir('fanout-run-index-blocked-');
+    const { result } = await spawnIndexedRun('blocked-index', {
+      config: twoLineageConfig(),
+      indexFile: indexDir,
+    });
+
+    expect(result.exitCode, `${result.stdout}${result.stderr}`).toBe(0);
+    expect(result.stderr).toContain('run index row not written (started)');
+    expect(result.stderr).toContain('run index row not written (finished)');
+    // The summary still reaches stdout: an index failure must not divert the run into the
+    // error envelope and its non-zero exit.
+    expect(JSON.parse(result.stdout.split('\n').filter(Boolean).at(-1) ?? '{}'))
+      .toMatchObject({ status: 'ok', summary: { total: 2, succeeded: 2 } });
+  });
+
   it('writes no row for a --preview run', async () => {
     const indexFile = runIndexFile('preview');
     const { result } = await spawnIndexedRun('preview', {

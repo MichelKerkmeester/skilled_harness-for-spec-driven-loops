@@ -1505,7 +1505,8 @@ describe.skipIf(detectFromAncestry('cli-devin'))('dispatch-iteration retry ceili
     };
 
     for (const ceiling of [undefined, '', 'null']) {
-      const bound = ceiling === undefined ? {} : { maxDispatchAttempts: ceiling, maxRetriesPerFocus: ceiling };
+      const bound: Record<string, string> =
+        ceiling === undefined ? {} : { maxDispatchAttempts: ceiling, maxRetriesPerFocus: ceiling };
       const context = dispatcher.buildContext({ ...base, ...bound });
 
       expect(

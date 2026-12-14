@@ -823,6 +823,21 @@ describe('check-documentation-drift.cjs --facts', () => {
     );
   });
 
+  it('reads a three-digit claim span that states a number above the word range', () => {
+    const claimed = 100;
+    withFixture(
+      {
+        ...libDomainFixtures(claimed),
+        [CLAIM_DOC_REL]: claimDoc(claimSpan('lib-domains', '100')),
+      },
+      (root) => {
+        const result = runFacts(root);
+        expect(result.status).toBe(0);
+        expect(factsErrors(result)).toEqual([]);
+      },
+    );
+  });
+
   it('reports a claim key the registry does not know', () => {
     withFixture(
       { [CLAIM_DOC_REL]: claimDoc(claimSpan('ghost-count', '1')) },
@@ -924,6 +939,32 @@ describe('check-documentation-drift.cjs --facts', () => {
         expect(factsErrors(result)).toEqual([
           `facts: ${NAMED_PATH_SCENARIO_REL}:6 names missing path ${missing}`,
         ]);
+      },
+    );
+  });
+
+  it('reads a prompt path that a sentence period follows', () => {
+    const packet = 'specs/gone-track/001-packet';
+    const scenario = [
+      '# RSB-902',
+      '',
+      '```json',
+      '{',
+      '  "id": "RSB-902",',
+      `  "prompt": "/deep:review:auto target --spec-folder=${packet}. Follow the packet rules.",`,
+      '}',
+      '```',
+      '',
+    ].join('\n');
+    withFixture(
+      {
+        [`${packet}/README.md`]: '# Packet\n',
+        [NAMED_PATH_SCENARIO_REL]: scenario,
+      },
+      (root) => {
+        const result = runFacts(root);
+        expect(result.status).toBe(0);
+        expect(factsErrors(result)).toEqual([]);
       },
     );
   });
