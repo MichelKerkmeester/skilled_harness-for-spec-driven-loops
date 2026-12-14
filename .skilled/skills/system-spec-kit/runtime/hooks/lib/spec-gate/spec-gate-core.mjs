@@ -54,7 +54,7 @@ import {
   unlinkSync,
   writeFileSync,
 } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import path, { dirname, join, resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { findRepoRoot } from '../workspace/repo-root.mjs';
@@ -927,27 +927,43 @@ export function sanitizePromptForClassify(text) {
   return prompt;
 }
 
-// Claude hands a background agent's or command's completion to the prompt
-// hooks as a user turn wrapped in <task-notification>. That text is a report
-// written by an agent, not the operator's words, so a path or a menu letter
-// quoted in it must never open, answer, bind or skip the gate. Claude writes
-// each tag on a line of its own, so a block counts only where its tag opens a
-// line and ends only at a closing tag that stands alone on its line: the
-// operator can name the tag in prose, and a report can quote the closing tag
-// mid-sentence. An unclosed block runs to the end of the text.
-const AGENT_REPORT_BLOCK_REGEX = /(^|\n)<task-notification>[\s\S]*?(?:\n<\/task-notification>[ \t]*(?=\n|$)|$)/g;
+/**
+ * Build the block pattern for the report wrapper names a runtime hands in.
+ * The name of a report wrapper belongs to the runtime that sends it, so the
+ * core knows none of its own and strips exactly what it is told. Each block
+ * keeps the same line-anchored rules: it starts where its opening tag opens
+ * a line and ends only at a closing tag that stands alone on its line, and
+ * an unclosed block runs to the end of the text. An operator can name a tag
+ * in prose, and a report can quote a closing tag mid-sentence.
+ *
+ * @param {string[]} reportWrappers
+ * @returns {RegExp}
+ */
+function reportBlockPattern(reportWrappers) {
+  const blocks = reportWrappers.map((name) => {
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return `<${escaped}>[\\s\\S]*?(?:\\n</${escaped}>[ \\t]*(?=\\n|$)|$)`;
+  });
+  return new RegExp(`(^|\\n)(?:${blocks.join('|')})`, 'g');
+}
 
 /**
- * Remove agent-report blocks from a prompt, leaving only what the operator
- * typed. A prompt without such a block comes back unchanged.
+ * Remove the report blocks a runtime names from a prompt, leaving only what
+ * the operator typed. A prompt without one of those blocks comes back
+ * unchanged, and so does a prompt when no wrapper names are passed.
  *
  * @param {unknown} text
+ * @param {string[]} [reportWrappers]
  * @returns {string}
  */
-export function operatorTextOf(text) {
+export function operatorTextOf(text, reportWrappers = []) {
   const prompt = typeof text === 'string' ? text : '';
-  if (!prompt.includes('<task-notification>')) return prompt;
-  return prompt.replace(AGENT_REPORT_BLOCK_REGEX, '$1').trim();
+  const names = (Array.isArray(reportWrappers) ? reportWrappers : [])
+    .filter((name) => typeof name === 'string' && name.trim())
+    .map((name) => name.trim());
+  if (names.length === 0) return prompt;
+  if (!names.some((name) => prompt.includes(`<${name}>`))) return prompt;
+  return prompt.replace(reportBlockPattern(names), '$1').trim();
 }
 
 /**
@@ -1394,6 +1410,28 @@ const NATURAL_LEAD_IN_LETTER_REGEX = /^\s*(?:option|choice|answer|go with|use op
 const SKIP_NEGATION_REGEX = /\b(?:not|n't|isn't|is not|never)\b[^.;]{0,30}\bskip\b|\bskip\b[^.;]{0,30}\b(?:not|n't|isn't|is not)\b/i;
 const SKIP_ALTERNATIVE_OPTION_REGEX = /\b(?:use|go with|choose|pick|option|choice|answer)\s+[a-cA-C]\b/;
 const SPEC_PATH_REGEX = /(?:\.opencode\/specs|specs)\/[a-zA-Z0-9][\w./-]*/;
+const SEPARATOR_TOLERANT_SPEC_PATH_REGEX = /(?:\.opencode[\\/])?specs[\\/][a-zA-Z0-9][\w.\\/-]*/g;
+const PACKET_SEGMENT_REGEX = /^\d{3}-[a-z0-9]/i;
+
+/**
+ * Rewrite backslashes to `/` inside Windows spec paths of a prompt. Every spec
+ * path pattern reads `/` only, so a Windows path typed as an answer would
+ * otherwise never bind. A token is rewritten only when its first separator is
+ * a backslash and it names a packet segment, so a forward-slash path followed
+ * by an escape such as `\n`, or a regex such as `specs\d+`, reads as before.
+ *
+ * @param {string} text
+ * @returns {string}
+ */
+function normalizePromptSpecPaths(text) {
+  if (!text.includes('\\')) return text;
+  return text.replace(SEPARATOR_TOLERANT_SPEC_PATH_REGEX, (match) => (
+    match[match.search(/[\\/]/)] === '\\'
+      && match.split(/[\\/]/).some((segment) => PACKET_SEGMENT_REGEX.test(segment))
+      ? match.replace(/\\/g, '/')
+      : match
+  ));
+}
 const BARE_FOLDER_TOKEN_REGEX = /\b\d{3}-[a-z0-9][a-z0-9-]*\b/i;
 const TRAILING_PUNCTUATION_REGEX = /[.,;:)]+$/;
 
@@ -1863,9 +1901,11 @@ function detectCandidatePacket(projectDir) {
     ]).split(/\r?\n/).filter(Boolean);
     const baseRef = refs.includes('main') ? 'main' : refs.includes('origin/main') ? 'origin/main' : null;
     const changedPaths = new Set();
+    // Every check below reads `/`-joined segments, so the separator is normalized
+    // once here instead of at each comparison.
     const addPaths = (output) => {
       for (const relativePath of output.split(/\r?\n/)) {
-        if (relativePath) changedPaths.add(relativePath);
+        if (relativePath) changedPaths.add(relativePath.split('\\').join('/'));
       }
     };
 
@@ -1878,7 +1918,7 @@ function detectCandidatePacket(projectDir) {
     for (const line of status.split(/\r?\n/)) {
       if (line.length < 4) continue;
       for (const relativePath of line.slice(3).split(' -> ')) {
-        if (relativePath) changedPaths.add(relativePath);
+        if (relativePath) changedPaths.add(relativePath.split('\\').join('/'));
       }
     }
 
@@ -1927,8 +1967,22 @@ function detectCandidatePacket(projectDir) {
 // 7. HELPERS -- PATH-CLASS EXEMPTIONS
 // ───────────────────────────────────────────────────────────────────
 
-function isPathWithin(parentAbsolute, candidateAbsolute) {
-  return candidateAbsolute === parentAbsolute || candidateAbsolute.startsWith(`${parentAbsolute}/`);
+/**
+ * True when the candidate is the parent itself or lies underneath it.
+ *
+ * The verdict comes from the path API's own relative(), so a Windows separator
+ * or drive letter is read the same way as a POSIX one; a string prefix test
+ * calls every backslash child outside its parent and misclassifies the
+ * exemption classes built on this helper.
+ */
+export function isPathWithin(parentAbsolute, candidateAbsolute, pathApi = path) {
+  const relativePath = pathApi.relative(parentAbsolute, candidateAbsolute);
+  if (relativePath === '') return true;
+  if (pathApi.isAbsolute(relativePath)) return false;
+  // `..foo` is a legal child name, so only `..` itself and `..<sep>` escape.
+  return relativePath !== '..'
+    && !relativePath.startsWith(`..${pathApi.sep}`)
+    && !relativePath.startsWith('../');
 }
 
 const SPEC_ROOT_RELATIVE_PATHS = ['specs', '.opencode/specs'];
@@ -1999,7 +2053,7 @@ export function isExemptTargetPath(filePath, projectDir) {
   const resolvedProjectDir = resolve(dir).replace(/\/+$/, '');
   // Resolve away any `..` segments before classifying so a crafted or
   // relative path cannot masquerade as an exempt root (e.g. "/tmp/../real").
-  const lexicalAbsolute = resolve(filePath.startsWith('/') ? filePath : join(resolvedProjectDir, filePath));
+  const lexicalAbsolute = resolve(path.isAbsolute(filePath) ? filePath : join(resolvedProjectDir, filePath));
 
   // Canonicalize both sides through real symlinks so an in-repo symlink whose
   // real target lands outside the repo (or vice versa) cannot be
@@ -2010,25 +2064,25 @@ export function isExemptTargetPath(filePath, projectDir) {
 
   if (!isPathWithin(projectDirReal, absolute)) return true;
 
-  const relative = absolute.slice(projectDirReal.length + 1);
-  if (relative === `${GATE_STATE_DIR_RELATIVE_PATH}/${WORKTREE_BINDING_FILENAME}`) return false;
-  if (relative === '.opencode/specs' || relative.startsWith('.opencode/specs/')) return true;
-  if (relative === 'specs' || relative.startsWith('specs/')) return true;
+  const relativePath = path.relative(projectDirReal, absolute).split(path.sep).join('/');
+  if (relativePath === `${GATE_STATE_DIR_RELATIVE_PATH}/${WORKTREE_BINDING_FILENAME}`) return false;
+  if (relativePath === '.opencode/specs' || relativePath.startsWith('.opencode/specs/')) return true;
+  if (relativePath === 'specs' || relativePath.startsWith('specs/')) return true;
   const specsDirOverride = (process.env.SPEC_KIT_SPECS_DIR || process.env.SPECKIT_SPECS_DIR || '').trim();
   if (specsDirOverride) {
     const overrideReal = realpathOrNearestExisting(resolve(resolvedProjectDir, specsDirOverride));
     if (isPathWithin(overrideReal, absolute)) return true;
   }
-  if (relative === '.git' || relative.startsWith('.git/')) return true;
+  if (relativePath === '.git' || relativePath.startsWith('.git/')) return true;
   // Runtime state is gitignored session data, such as a relaunch handoff note
   // written near the context limit, so it is never documented work. Git keeps
   // one concern README per state dir, and that README stays gated.
-  if (relative.startsWith(`${RUNTIME_STATE_RELATIVE_PATH}/`)) {
-    const stateSegments = relative.slice(RUNTIME_STATE_RELATIVE_PATH.length + 1).split('/');
+  if (relativePath.startsWith(`${RUNTIME_STATE_RELATIVE_PATH}/`)) {
+    const stateSegments = relativePath.slice(RUNTIME_STATE_RELATIVE_PATH.length + 1).split('/');
     if (!(stateSegments.length === 2 && stateSegments[1] === 'README.md')) return true;
   }
-  if (relative.includes('/node_modules/') || relative.startsWith('node_modules/')) return true;
-  if (relative === 'dist' || relative.startsWith('dist/') || relative.includes('/dist/')) return true;
+  if (relativePath.includes('/node_modules/') || relativePath.startsWith('node_modules/')) return true;
+  if (relativePath === 'dist' || relativePath.startsWith('dist/') || relativePath.includes('/dist/')) return true;
 
   return false;
 }
@@ -2191,7 +2245,7 @@ function existingMutationTargetPath(filePath, projectDir) {
   try {
     if (typeof filePath !== 'string' || !filePath.trim()) return null;
     const projectPath = resolve(projectDir || process.cwd());
-    const absolutePath = resolve(filePath.startsWith('/') ? filePath : join(projectPath, filePath));
+    const absolutePath = resolve(path.isAbsolute(filePath) ? filePath : join(projectPath, filePath));
     if (!statSync(absolutePath).isFile()) return null;
     return realpathSync.native(absolutePath);
   } catch (_) {
@@ -2218,7 +2272,7 @@ function existingMutationTargetPath(filePath, projectDir) {
  * writes gate state and never surfaces the question, because it has no user
  * turn to answer Gate 3 (see isChildSession).
  *
- * @param {{ prompt?: string, sessionID?: string, projectDir?: string, env?: NodeJS.ProcessEnv, classificationOptions?: { executionMode?: string, boundSpecFolder?: object|null, commandContract?: object|null } }} request
+ * @param {{ prompt?: string, reportWrappers?: string[], sessionID?: string, projectDir?: string, env?: NodeJS.ProcessEnv, classificationOptions?: { executionMode?: string, boundSpecFolder?: object|null, commandContract?: object|null } }} request
  * @returns {{ status: 'open'|'satisfied'|'skipped'|'closed', question: string|null }}
  */
 export function classifyIntent(request) {
@@ -2243,7 +2297,7 @@ export function classifyIntent(request) {
     if (isChildSession(environment)) return { status: 'closed', question: null };
 
     const { projectDir, classificationOptions } = safeRequest;
-    const prompt = operatorTextOf(safeRequest.prompt);
+    const prompt = normalizePromptSpecPaths(operatorTextOf(safeRequest.prompt, safeRequest.reportWrappers));
     sessionID = safeRequest.sessionID;
     const dir = projectDir || process.cwd();
     ({ stateDir } = resolveGuardPaths(dir));
@@ -2557,7 +2611,10 @@ export function evaluateMutation(request) {
     }
 
     const undelivered = !gate3DeliveryMarker(state) || gate3EmissionAlwaysOn(environment);
-    if (tool !== 'bash' && undelivered) {
+    // The delivery marker stops a notice from repeating; it must not also decide whether detection ran.
+    if (tool !== 'bash' && (undelivered || state.detectionAttemptedForAskedAtMs !== state.askedAtMs)) {
+      state = { ...state, detectionAttemptedForAskedAtMs: state.askedAtMs };
+      writeGateStateAtomic(stateDir, sessionID, state);
       const candidatePath = isLinkedWorktree(dir) ? detectCandidatePacket(dir) : null;
       let candidateSpecMtimeMs = null;
       if (candidatePath && typeof state.askedAtMs === 'number' && Number.isFinite(state.askedAtMs)) {
@@ -2639,13 +2696,13 @@ export function evaluateMutation(request) {
  * observer. The adapter writes its envelope first and calls `observe()` after,
  * so delivery is recorded only once the runtime has the text.
  *
- * @param {{prompt: string, sessionID: string|undefined, projectDir: string, env?: NodeJS.ProcessEnv, runtimeLabel: string}} request
+ * @param {{prompt: string, reportWrappers?: string[], sessionID: string|undefined, projectDir: string, env?: NodeJS.ProcessEnv, runtimeLabel: string}} request
  * @returns {{question: string|null, observe: () => void}}
  */
 export function runClassifyGate(request = {}) {
   const env = request.env ?? process.env;
-  const { prompt, sessionID, projectDir, runtimeLabel } = request;
-  const result = classifyIntent({ prompt, sessionID, projectDir, env });
+  const { prompt, sessionID, projectDir, runtimeLabel, reportWrappers } = request;
+  const result = classifyIntent({ prompt, sessionID, projectDir, env, reportWrappers });
   if (!result || !result.question) return { question: null, observe: () => {} };
   const { stateDir } = resolveGuardPaths(projectDir);
   const lifecycleEpoch = currentGate3LifecycleEpoch(sessionID);

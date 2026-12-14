@@ -29,6 +29,7 @@ interface ResearchFacts {
   answeredCount: number;
   totalQuestions: number;
   answeredQuestionSourceCounts: Record<string, number> | null;
+  answeredQuestionVerifiers: Record<string, string[]> | null;
   iterationRecords: IterationRecord[];
   frontierOpen?: number;
   frontierTotal?: number;
@@ -46,6 +47,7 @@ interface ReviewFacts {
   totalDimensions: number;
   missingDimensions: string[];
   coverageAge: number;
+  dimensionVerifiers: Record<string, string[]>;
   traceabilityCovered: boolean;
   unfinishedCoreProtocols: string[];
   activeP0: number;
@@ -145,18 +147,34 @@ interface StopDecision {
   blockedBy: string[];
   graphDecision: GraphDecision | null;
   inputs: StopDecisionInput;
+  telemetry: { verifierIndependence: VerifierIndependenceTelemetry };
+}
+
+interface VerifierIndependenceTelemetry {
+  status: 'evaluated' | 'notEvaluated';
+  perKey: Record<string, number>;
+  multiIdentityShare: number;
+  singleIdentityKeys: string[];
 }
 
 const {
+  answeredQuestionVerifiers,
   buildStopDecision,
   buildStopDecisionInput,
   combineGraphDecision,
   computeStopSignals,
+  dimensionVerifiers,
   evaluateResearchQualityGuards,
   evaluateReviewLegalStopGates,
+  iterationIdentities,
   mapReviewThresholds,
   reviewUnfinishedCoreProtocols,
 } = requireCjs('../../scripts/convergence.cjs') as {
+  answeredQuestionVerifiers: (
+    nodes: Array<Record<string, unknown>>,
+    edges: Array<Record<string, unknown>>,
+    identities: Map<number, string>,
+  ) => Record<string, string[]> | null;
   buildStopDecision: (input: StopDecisionInput) => StopDecision;
   buildStopDecisionInput: (
     args: Record<string, unknown>,
@@ -169,6 +187,10 @@ const {
     graphDecision: GraphDecision | null | undefined,
     graphBlockers: unknown[],
   ) => GraphCombination;
+  dimensionVerifiers: (
+    evidenceRecords: Array<Record<string, unknown>>,
+    identities: Map<number, string>,
+  ) => Record<string, string[]>;
   computeStopSignals: (args: {
     loopType: LoopType;
     ratios: number[];
@@ -183,6 +205,7 @@ const {
     review: ReviewFacts,
     options: { weightedStopScore: number; hardStop: boolean },
   ) => LegalStopGatesResult;
+  iterationIdentities: (stateRows: Array<Record<string, unknown>>) => Map<number, string>;
   mapReviewThresholds: (convergenceThreshold?: number) => {
     convergenceThreshold: number;
     rollingAverageCutoff: number;
@@ -204,6 +227,7 @@ const researchBase = (): ResearchFacts => ({
   answeredCount: 4,
   totalQuestions: 4,
   answeredQuestionSourceCounts: { q1: 2 },
+  answeredQuestionVerifiers: { q1: ['native'] },
   iterationRecords: [{ answeredQuestions: ['q1'], keyQuestions: ['q1', 'q2'] }],
 });
 
@@ -211,6 +235,7 @@ const reviewBase = (): ReviewFacts => ({
   totalDimensions: 4,
   missingDimensions: [],
   coverageAge: 1,
+  dimensionVerifiers: {},
   traceabilityCovered: true,
   unfinishedCoreProtocols: [],
   activeP0: 0,
@@ -996,6 +1021,38 @@ describe('order', () => {
   });
 });
 
+// A refutation iteration hunts for a reason the presumed clean verdict is wrong,
+// so its row covers no dimension and shows no progress. A resume or an extend
+// rebuilds the counters from the log and must read them unchanged.
+describe('refutation rows', () => {
+  const graph = { nodes: [], edges: [] };
+  const files = (stateLogRows: Array<Record<string, unknown>>) => ({
+    config: { maxIterations: 10, stuckThreshold: 3 },
+    registry: {},
+    stateLogRows,
+  });
+  const lowNoveltyPass = {
+    type: 'iteration',
+    iteration: 2,
+    status: 'complete',
+    newFindingsRatio: 0.02,
+  };
+
+  it('leaves the stuck count and the failure count unchanged', () => {
+    const plain = buildStopDecisionInput({}, 'review', files([lowNoveltyPass]), graph);
+    const withRefutation = buildStopDecisionInput({}, 'review', files([
+      lowNoveltyPass,
+      { type: 'iteration', iteration: 3, status: 'complete', kind: 'refutation', newFindingsRatio: 0 },
+      { type: 'iteration', iteration: 4, status: 'error', kind: 'refutation' },
+    ]), graph);
+
+    expect(plain.stuckCount).toBe(1);
+    expect(plain.consecutiveFailureCount).toBe(0);
+    expect(withRefutation.stuckCount).toBe(plain.stuckCount);
+    expect(withRefutation.consecutiveFailureCount).toBe(plain.consecutiveFailureCount);
+  });
+});
+
 describe('inputs', () => {
   it('echoes the input unchanged', () => {
     const input = researchInput();
@@ -1016,6 +1073,7 @@ describe('inputs', () => {
       'blockedBy',
       'graphDecision',
       'inputs',
+      'telemetry',
     ]);
   });
 
@@ -1054,6 +1112,222 @@ describe('reviewUnfinishedCoreProtocols', () => {
 
   it('lists nothing when the config names no core protocols', () => {
     expect(reviewUnfinishedCoreProtocols({}, { traceability: { results: [] } })).toEqual([]);
+  });
+});
+
+describe('iteration identities', () => {
+  it('names the executor kind and model in lower case', () => {
+    const identities = iterationIdentities([
+      { type: 'iteration_start', iteration: 1, executor: { kind: 'Claude', model: 'Opus' } },
+    ]);
+
+    expect(identities.get(1)).toBe('claude:opus');
+  });
+
+  it('keeps the kind alone when the executor names no model', () => {
+    const identities = iterationIdentities([
+      { type: 'iteration', iteration: 2, executor: { kind: 'Codex' } },
+    ]);
+
+    expect(identities.get(2)).toBe('codex');
+  });
+
+  it('reads native for an iteration with no executor row', () => {
+    const identities = iterationIdentities([
+      { type: 'iteration_start', iteration: 1 },
+      { type: 'iteration', iteration: 2, status: 'complete' },
+    ]);
+
+    expect(identities.get(1)).toBe('native');
+    expect(identities.get(2)).toBe('native');
+  });
+});
+
+describe('answered question verifiers', () => {
+  const answeringNodes: Array<Record<string, unknown>> = [
+    { id: 'q1', kind: 'QUESTION' },
+    { id: 'f1', kind: 'FINDING', iteration: 1 },
+    { id: 'f2', kind: 'FINDING', iteration: 2 },
+  ];
+  const answeringEdges: Array<Record<string, unknown>> = [
+    { relation: 'ANSWERS', sourceId: 'f1', targetId: 'q1' },
+    { relation: 'ANSWERS', sourceId: 'f2', targetId: 'q1' },
+  ];
+
+  it('lists both identities when two executors answered the question', () => {
+    const verifiers = answeredQuestionVerifiers(
+      answeringNodes,
+      answeringEdges,
+      new Map([[1, 'claude:opus'], [2, 'codex:gpt-5']]),
+    );
+
+    expect(verifiers).toEqual({ q1: ['claude:opus', 'codex:gpt-5'] });
+  });
+
+  it('reads null when an answering FINDING node carries no iteration', () => {
+    const verifiers = answeredQuestionVerifiers(
+      [{ id: 'q1', kind: 'QUESTION' }, { id: 'f1', kind: 'FINDING' }],
+      [{ relation: 'ANSWERS', sourceId: 'f1', targetId: 'q1' }],
+      new Map([[1, 'claude:opus']]),
+    );
+
+    expect(verifiers).toBeNull();
+  });
+});
+
+describe('dimension verifiers', () => {
+  it('lists the sorted identities that covered each dimension', () => {
+    const verifiers = dimensionVerifiers(
+      [
+        { iteration: 1, dimensions: ['security', 'correctness'] },
+        { iteration: 2, dimensions: ['correctness'] },
+        { iteration: 3, dimensions: ['security'] },
+      ],
+      new Map([[1, 'codex:gpt-5'], [2, 'claude:opus'], [3, 'codex:gpt-5']]),
+    );
+
+    expect(verifiers).toEqual({
+      correctness: ['claude:opus', 'codex:gpt-5'],
+      security: ['codex:gpt-5'],
+    });
+  });
+});
+
+describe('verifier independence telemetry', () => {
+  const answeringGraph = (iterations: number[]) => ({
+    nodes: [
+      { id: 'q1', kind: 'QUESTION' },
+      ...iterations.map((iteration, index) => ({
+        id: `f${index + 1}`,
+        kind: 'FINDING',
+        iteration,
+      })),
+    ],
+    edges: iterations.map((_, index) => ({
+      relation: 'ANSWERS',
+      sourceId: `f${index + 1}`,
+      targetId: 'q1',
+    })),
+  });
+
+  const researchFiles = (stateLogRows: Array<Record<string, unknown>>) => ({
+    config: {
+      maxIterations: 10,
+      minIterations: 0,
+      convergenceThreshold: 0.05,
+      stopPolicy: 'convergence',
+      stuckThreshold: 3,
+    },
+    registry: { metrics: { resolvedQuestions: 1, openQuestions: 0 } },
+    stateLogRows,
+  });
+
+  function withoutVerifierFacts(input: StopDecisionInput): StopDecisionInput {
+    const stripped = {
+      ...input,
+      research: input.research === null ? null : { ...input.research },
+      review: input.review === null ? null : { ...input.review },
+    };
+    if (stripped.research !== null) {
+      delete (stripped.research as Partial<ResearchFacts>).answeredQuestionVerifiers;
+    }
+    if (stripped.review !== null) {
+      delete (stripped.review as Partial<ReviewFacts>).dimensionVerifiers;
+    }
+    return stripped;
+  }
+
+  function expectDecisionUnchanged(input: StopDecisionInput): StopDecision {
+    const decision = buildStopDecision(input);
+    const baseline = buildStopDecision(withoutVerifierFacts(input));
+
+    expect(decision.decision).toBe(baseline.decision);
+    expect(decision.stopReason).toBe(baseline.stopReason);
+    expect(decision.blockedBy).toEqual(baseline.blockedBy);
+    return decision;
+  }
+
+  it('counts two executor identities behind one answered question', () => {
+    const input = buildStopDecisionInput({}, 'research', researchFiles([
+      { type: 'iteration_start', iteration: 1, executor: { kind: 'Claude', model: 'Opus' } },
+      { type: 'iteration_start', iteration: 2, executor: { kind: 'Codex', model: 'GPT-5' } },
+      { type: 'iteration', iteration: 1, status: 'complete', newInfoRatio: 0.4 },
+      { type: 'iteration', iteration: 2, status: 'complete', newInfoRatio: 0.3 },
+    ]), answeringGraph([1, 2]));
+
+    const decision = expectDecisionUnchanged(input);
+
+    expect(decision.telemetry.verifierIndependence).toEqual({
+      status: 'evaluated',
+      perKey: { q1: 2 },
+      multiIdentityShare: 1,
+      singleIdentityKeys: [],
+    });
+  });
+
+  it('counts one executor identity and reports the key as single', () => {
+    const input = buildStopDecisionInput({}, 'research', researchFiles([
+      { type: 'iteration_start', iteration: 1, executor: { kind: 'Claude', model: 'Opus' } },
+      { type: 'iteration', iteration: 1, status: 'complete', newInfoRatio: 0.4 },
+    ]), answeringGraph([1]));
+
+    const decision = expectDecisionUnchanged(input);
+
+    expect(decision.telemetry.verifierIndependence).toEqual({
+      status: 'evaluated',
+      perKey: { q1: 1 },
+      multiIdentityShare: 0,
+      singleIdentityKeys: ['q1'],
+    });
+  });
+
+  it('reads a native-only run as the one native identity', () => {
+    const input = buildStopDecisionInput({}, 'research', researchFiles([
+      { type: 'iteration', iteration: 1, status: 'complete', newInfoRatio: 0.4 },
+    ]), answeringGraph([1]));
+
+    const decision = expectDecisionUnchanged(input);
+
+    expect(input.research?.answeredQuestionVerifiers).toEqual({ q1: ['native'] });
+    expect(decision.telemetry.verifierIndependence.perKey).toEqual({ q1: 1 });
+    expect(decision.telemetry.verifierIndependence.multiIdentityShare).toBe(0);
+    expect(decision.telemetry.verifierIndependence.singleIdentityKeys).toEqual(['q1']);
+  });
+
+  it('reports the block as not evaluated when the graph failed', () => {
+    const input = buildStopDecisionInput({}, 'research', researchFiles([
+      { type: 'iteration', iteration: 1, status: 'complete', newInfoRatio: 0.4 },
+    ]), { failed: true });
+
+    const decision = expectDecisionUnchanged(input);
+
+    expect(input.research?.answeredQuestionVerifiers).toBeNull();
+    expect(decision.telemetry.verifierIndependence).toEqual({
+      status: 'notEvaluated',
+      perKey: {},
+      multiIdentityShare: 0,
+      singleIdentityKeys: [],
+    });
+  });
+
+  it('reads the review dimension verifiers', () => {
+    const input = reviewInput({
+      review: {
+        dimensionVerifiers: {
+          correctness: ['claude:opus', 'codex:gpt-5'],
+          security: ['native'],
+        },
+      },
+    });
+
+    const decision = expectDecisionUnchanged(input);
+
+    expect(decision.telemetry.verifierIndependence).toEqual({
+      status: 'evaluated',
+      perKey: { correctness: 2, security: 1 },
+      multiIdentityShare: 0.5,
+      singleIdentityKeys: ['security'],
+    });
   });
 });
 

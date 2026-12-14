@@ -202,7 +202,7 @@
     ],
     "causal_summary": "Deep-research tells every finding to cite a URL or a file and line [SOURCE: .skilled/skills/system-deep-loop/deep-research/SKILL.md:205], and the only check, the spec-kit `SOURCETAGS` rule, proves that the path and line exist and \"never says the lines support the claim\" [SOURCE: .skilled/skills/system-spec-kit/runtime/cli/rules/check-source-tags.sh:11-13]",
     "created_at": "2026-12-13T06:28:15Z",
-    "last_save_at": "2026-12-13T07:57:58.154Z",
+    "last_save_at": "2026-12-13T12:01:05.524Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -213,12 +213,12 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:cab75228d233eff26a72063c1a9f309de6a238a88bb6b1655f2149e5f69ac903",
+    "source_fingerprint": "sha256:c53210167ad011164b075646c1fd69435887a2a27574fdb8820062dd7046a385",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "97c8b014826a4a559a8caa0be434587bc70cb55e41303be22ef64adaa428cb2d",
+      "spec.md": "5e31c9396f6c3fa78747adc7242889371b1b9f5715c3eda6510abbef7c3d8fc4",
       "plan.md": "6578b4a724a56f9d96e866373c839ab8de76319e701fb4d3de3bb683837d2919",
-      "tasks.md": "f7c3938cedf6f6604f12aaea6024d9aa35501360a6e7c45a65f0322747c25986",
+      "tasks.md": "b938112b5c93be76cba8a118b19c78bd82e77b45fc710aa805662c226946d432",
       "decision-record.md": "460fdd78280b10dc0c0a749a351993345cb679c284ab0cb50d2587aace3524b6",
       "implementation-summary.md": "44e5247de7f28acf1da0ba7a7239955e95923b37f000492dc5cd4debede514e3"
     },

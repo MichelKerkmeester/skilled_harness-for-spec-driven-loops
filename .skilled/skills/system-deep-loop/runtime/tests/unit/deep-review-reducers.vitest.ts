@@ -3439,3 +3439,41 @@ describe('run_extended', () => {
     expect(result.projection.status.terminal).toBe(false);
   });
 });
+
+describe('refutation_pass', () => {
+  // The refutation pass is recorded for the reader, never folded into
+  // convergence: no weight, gate or verdict reads it, and a refutation
+  // iteration row stays out of the stuck and failure counts. A projection that
+  // sees one therefore reports everything it reported before.
+  it('folds a refutation pass without touching the loop, status or findings', () => {
+    const refutation = event(
+      'deep_review.refutation_pass',
+      2,
+      { runId: 'run-1', sessionId: 'session-1' },
+      {
+        mode: 'review',
+        sessionId: 'session-1',
+        generation: 1,
+        dimension: 'security',
+        outcome: 'none-found',
+        findingIds: [],
+        reason: null,
+      },
+    );
+    const baseline = foldDeepReviewEvents([runInitialized()]);
+    expect(baseline.outcome).toBe('projected');
+    if (baseline.outcome !== 'projected') return;
+
+    const result = foldDeepReviewEvents([runInitialized(), refutation]);
+    expect(result.outcome).toBe('projected');
+    if (result.outcome !== 'projected') return;
+
+    const { reviewLoop, findingLedger, status } = result.projection;
+    expect(reviewLoop.outcome).toBe(baseline.projection.reviewLoop.outcome);
+    expect(reviewLoop.blockerIds).toEqual(baseline.projection.reviewLoop.blockerIds);
+    expect(reviewLoop.obligations).toEqual(baseline.projection.reviewLoop.obligations);
+    expect(findingLedger.findings).toEqual(baseline.projection.findingLedger.findings);
+    expect(status.state).toBe(baseline.projection.status.state);
+    expect(status.provenance).toEqual(baseline.projection.status.provenance);
+  });
+});

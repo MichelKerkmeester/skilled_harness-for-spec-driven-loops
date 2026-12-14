@@ -6,7 +6,7 @@ trigger_phrases:
   - "loop.cjs record"
   - "record loop result"
   - "verified record"
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # Record command (loop.cjs record)
@@ -15,7 +15,7 @@ version: 1.0.2.0
 
 Records loop outcomes after checking verify, baseline, repair and stop guards.
 
-`record` is the only command that appends work rows to `loop-state.jsonl`. With `--run` it executes the item's declared verify, decides `verified` or `failed` from the exit it observed and stores the result in the row. It supplies the timestamp and round, then prints the row it wrote. A refusal leaves the state file unchanged.
+`record` is the only command that appends work rows to `loop-state.jsonl`. With `--run` it executes the item's declared verify, decides `verified` or `failed` from the exit it observed and stores the result in the row. It supplies the timestamp and round, and it stamps the run's duration, producer, verify source and tree fingerprint. Then it prints the row it wrote. A refusal leaves the state file unchanged.
 
 ---
 
@@ -35,11 +35,19 @@ If the baseline has `verify.exit` 0 and `verify.timed_out` is false, a later ver
 
 `record --run` runs the declared verify, or the latest repaired row's `repair.new_cmd`, from the project root under a 120-second timeout. That repaired command must match the item's declared `verify`. Exit zero writes `verified`. A nonzero exit, timeout or signal kill writes `failed` with the observed exit, `timed_out` and an `output_tail` of at most 2000 characters. `LOOP_VERIFY_TIMEOUT_MS` can lower the 120-second timeout for a test run but cannot raise it. The command exits 0 when it appends a row, so a failed verify is recorded output rather than a command failure. Read the row's `status` for the outcome.
 
+A failed run row also stores `verify.failure_signature`, a 16-character SHA-256 prefix of the whole normalized output tail. Lowercasing, replacing hex and integer runs and collapsing whitespace makes a repeat failure with only changed addresses or counts hash the same, while a timeout is hashed apart from a plain failure. `status` reports two consecutive failures with the same signature in `stalls`; the signature refuses nothing and changes no stop. A failed row recorded without a tail gets no signature.
+
 `--status verified` is refused with `verified is recorded only by --run, which executes the item verify itself; rerun with record --packet <dir> --item <id> --run`. A caller-supplied `--exit` cannot create a verified row. A verified row for a rotation repeat item also requires `--p0`, `--p1` and `--fixed`.
 
 `--status repaired` requires `--old-cmd`, `--reason` and `--new-cmd`. The new command must be non-empty, cannot be recognized as always true and must match the item's declared `verify`. The refusal for an always-true repair is `repaired verify command "<command>" is always true and could not fail`. A mismatch is refused with `repair verify for <id> differs from loop.md; edit the verify cell in loop.md, then run rebind`.
 
 The check and repair paths also reject an empty verify. `check` returns `loop.md item "<id>" has an empty verify value ""`, and a repaired record returns `repaired verify command must not be empty`. An always-true declared verify is refused with `loop.md item "<id>" has an always-true verify command "<command>"`. The detector recognizes forms such as `true`, `:`, `exit 0`, `echo done` and `false || true`.
+
+### Run Provenance
+
+`record --run` times the verify and stores `verify.duration_ms`. Every work row carries `producer` with the item's `executor` cell and `model` null, because the runner knows the declared executor but not the model a caller used. `verify.source` records where the command came from: `from` is `loop.md` for a declared verify and `repair` for a repaired one, and `approved_line` is the line of the latest rebind row, or null before the first pin.
+
+A run row also carries `tree` with the git `head` and `scope_sha256`. When `loop.md` has a `scope: <id> <path>, <path>` line for the item, the digest covers the sorted tracked and untracked files under those paths, including a file the verify created. An item without a scope line stores the current `head` and `scope_sha256: null`. `status` reports `stale` when the current scope content no longer matches the digest; staleness is advisory and changes no stop. The fingerprint is taken after the verify, so it describes the content the observed result covered. A `--status failed` or `--status repaired` row carries no `tree` and no `duration_ms`, because no command ran.
 
 ### Finding Counts And Stops
 
@@ -49,7 +57,7 @@ Every record is refused while the stop is `done`, `capped` or `no_progress`, inc
 
 ### Row Shape
 
-Work rows carry `ts`, `packet_path`, `worktree`, `round`, `item`, `area`, `status`, `verify`, `findings`, `repair`, `note` and `contract`. A run's `verify` object holds `cmd`, `exit`, `timed_out` and `output_tail`. The `contract` object carries `goal_sha256`, `loop_sha256` and, when `protected` files are listed, a `protected_sha256` map keyed by path. Baseline rows also carry `kind: "baseline"` and `status: "baseline"`. A normal work row has no `kind` field.
+Work rows carry `ts`, `packet_path`, `worktree`, `round`, `item`, `area`, `status`, `verify`, `producer`, `findings`, `repair`, `note` and `contract`. A run's `verify` object holds `cmd`, `exit`, `timed_out`, `output_tail`, `duration_ms` and `source`, plus `failure_signature` on a failed run. `producer` holds `executor` and `model`. A run row also carries `tree`, which holds `head` and `scope_sha256`. The `contract` object carries `goal_sha256`, `loop_sha256` and, when `protected` files are listed, a `protected_sha256` map keyed by path. Baseline rows also carry `kind: "baseline"` and `status: "baseline"`. A normal work row has no `kind` field.
 
 ### Refusals
 
@@ -73,7 +81,7 @@ The workflow reports a refusal as Contract refused, and reports Item failed only
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs` | Automated test | Covers baseline capture and refusal, verify swaps, empty and always-true commands, failure-cap stops, observed exits, writer guards and unchanged state after refusals. |
+| `.skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs` | Automated test | Covers baseline capture and refusal, verify swaps, empty and always-true commands, failure-cap stops, observed exits, run provenance and scope staleness, failure signatures, writer guards and unchanged state after refusals. |
 | `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/dispatch-and-recording/record-verified-guard.md` | Manual playbook | Checks the verified guard and the unchanged state after a refusal. |
 
 ---

@@ -22,7 +22,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | In Progress |
+| **Status** | Complete |
 | **Created** | 2026-12-13 |
 | **Branch** | `worktrees/748-spec-gate-open-gaps-fixes` |
 | **Parent Spec** | ../spec.md |
@@ -162,7 +162,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- ANCHOR:edge-cases -->
 ## L2: EDGE CASES
 
-- Empty input: a state with no `askedAtMs` keys the attempt to the missing value and still runs detection once.
+- Empty input: a state with no `askedAtMs` skips detection once the notice is delivered, since a bind needs a finite `askedAtMs`. The one writer of an open state always sets it.
 - Maximum input: many writes on an open gate run detection only on the first.
 - Failure path: a detection that throws records the attempt and falls through to the notice path.
 <!-- /ANCHOR:edge-cases -->

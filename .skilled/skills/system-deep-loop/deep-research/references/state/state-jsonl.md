@@ -10,7 +10,7 @@ trigger_phrases:
   - "research event records"
 importance_tier: normal
 contextType: implementation
-version: 1.14.6.0
+version: 1.14.8.0
 ---
 
 # Deep Research JSONL State Reference
@@ -399,3 +399,65 @@ Graph convergence event shape lives in `../convergence/convergence-graph.md`.
 Emission-time normalization maps legacy labels into canonical `stopReason` values before persistence. The mapping lives in `../convergence/convergence.md`.
 
 Malformed lines are handled by the reducer according to its strict/lenient mode. Fault tolerance and reconstruction are documented in `state-reducer-registry.md`.
+
+---
+
+## 9. DELTA ROWS AND THE EVIDENCE SIDECAR
+
+A delta file, `deltas/iter-NNN.jsonl`, holds the iteration's own records: the iteration row plus its finding, invariant, observation, edge and ruled_out rows. The leaf writes it. Three of its fields are declarations the runner checks instead of trusting, and the runner answers them in a sidecar per accepted iteration.
+
+### Leaf Declarations
+
+```json
+{"type":"iteration","iteration":3,"evidenceUse":{"benchmarkGold":false,"privateData":false,"note":"Synthetic fixture data"}}
+{"type":"finding","id":"f-iter003-001","iteration":3,"sources":["src/retry.ts"],"citations":[{"ref":"src/retry.ts:12-14","quote":"const attempts = retries + 1;"}],"oracleKind":"citation"}
+```
+
+| Field | Row | Notes |
+|-------|-----|-------|
+| `citations` | finding | `[{ref, quote, snapshot?}]`. `ref` is `<repo-relative path>:<start>-<end>` or a URL. `quote` is verbatim text from the cited lines, because a path that resolves proves only that the lines exist. `snapshot` names a leaf-written page copy under `{artifact_dir}/source-snapshots/iter-NNN/`; the runner redacts it in place, hashes the rewritten bytes and keeps the file untracked |
+| `oracleKind` | finding | One of `execution`, `static_analysis`, `citation`, `external`, `model_judgment`, `benchmark` or `human_review`. A declaration only: the runner derives the trust tier from it and ignores any tier the leaf writes |
+| `evidenceUse` | iteration | `{benchmarkGold, privateData, note}` declares that the iteration used an answer key or private data. Omit it when neither applies; a missing field reads as not declared |
+
+### Evidence Sidecar
+
+`evidence/iter-NNN.json` is written by the runner after `post_dispatch_validate` passes, one file per accepted iteration. It holds hashes, refs, statuses and derived values only: no snapshot text and no log text. It is not a delta row and the leaf never writes it.
+
+```json
+{"sidecarVersion":1,"iteration":3,"loopType":"research",
+ "seal":{"binding":{},"files":{"narrative":"<sha256>","delta":"<sha256>"}},
+ "citations":[{"findingId":"f-iter003-001","ref":"src/retry.ts:12-14","excerptSha256":"<sha256>","status":"bound"}],
+ "readCoverage":{"status":"supported","logFormat":"claude-stream-json","unreadCitations":[],"uncertain":false},
+ "findings":[{"findingId":"f-iter003-001","oracleKind":"citation","trustTier":"weak"}],
+ "evidenceUse":{"benchmarkGold":false,"privateData":false}}
+```
+
+| Field | Notes |
+|-------|-------|
+| `sidecarVersion` | `1` |
+| `iteration` | The iteration the sidecar was captured for |
+| `loopType` | `research` or `review` |
+| `seal` | `{binding, files}`. `files` holds the sha256 of the iteration narrative and of its delta, and `binding` is the reference derived from those digests |
+| `citations` | `[{findingId, ref, excerptSha256, status}]`, one entry per finding citation. `excerptSha256` is the sha256 of the cited lines, or of the redacted snapshot for a URL ref. `status` is `bound`, `quote_not_found`, `unresolved`, `unbound` or `unverifiable` |
+| `readCoverage` | `{status, logFormat, unreadCitations, uncertain}`. `status` is `supported`, `deferred` or `unsupported`. A fan-out lineage records `deferred`, because its log is written after capture and the merge computes its unread citations |
+| `findings` | `[{findingId, oracleKind, trustTier}]`. `trustTier` is runner-derived as `strong`, `medium`, `weak` or `unrated`, and a leaf-written tier is ignored |
+| `evidenceUse` | The iteration row's declaration, copied for readers that never open the delta |
+
+### Warnings
+
+`verify-iteration.cjs` reads the sidecars of every iteration below the current one, because an iteration's own sidecar is written only after its verify passes. It warns and never fails the iteration:
+
+| Warning | Meaning |
+|---------|---------|
+| `citation_drift` | A cited excerpt no longer hashes to the `excerptSha256` recorded for it |
+| `evidence_seal_mismatch` | The narrative or the delta no longer hashes to the digest in `seal.files` |
+| `evidence_sidecar_malformed` | The sidecar does not parse or misses a required field |
+| `evidence_use_malformed` | `evidenceUse` is not an object of two booleans and one string |
+
+The fan-out merge re-derives each lineage's seal and marks a finding untrusted with the reason `evidence_seal_mismatch:<n>` when the pass that first reported it is one whose seal failed, where `<n>` is that pass's iteration number.
+
+### Seal Limits
+
+The seal is not a signature. It is a digest list plus the reference derived from it, so anyone who can write the files can recompute both and write a sidecar that matches. A match shows the bytes did not change after capture; it never shows who wrote them. Read a match as tamper evidence only, and a mismatch as a reason to distrust that pass rather than proof of tampering.
+
+Old rows are never rewritten. A finding with no `oracleKind` reads as `oracleKind: unspecified`, and a missing or unrecognized tier reads as `trustTier: unrated`. Both defaults are applied at read time by the research reducer, the review reducer and the fan-out merge, so an existing state log and its deltas stay valid as written.

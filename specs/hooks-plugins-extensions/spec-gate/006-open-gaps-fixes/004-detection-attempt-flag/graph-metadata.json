@@ -35,7 +35,7 @@
       "tasks"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -43,7 +43,9 @@
       "acceptance-criteria.md",
       "implementation-summary.md",
       ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs",
-      ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs"
+      ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs",
+      ".vibe/plugins/repo-guards/spec-gate-classify.mjs",
+      "hooks/pi/spec-gate-classify.ts"
     ],
     "entities": [
       {
@@ -89,13 +91,19 @@
         "source": "derived"
       },
       {
-        "name": "Feature Specification",
-        "kind": "proper_noun",
-        "path": "spec.md",
+        "name": "spec-gate-classify.mjs",
+        "kind": "file",
+        "path": ".vibe/plugins/repo-guards/spec-gate-classify.mjs",
         "source": "derived"
       },
       {
-        "name": "In Progress",
+        "name": "spec-gate-classify.ts",
+        "kind": "code",
+        "path": "hooks/pi/spec-gate-classify.ts",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -120,6 +128,12 @@
       },
       {
         "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement Detection",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -177,24 +191,12 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Verification Checklist",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Protocol",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "Detection runs only while `undelivered` is true, `!gate3DeliveryMarker(state) || gate3EmissionAlwaysOn(environment)` (`spec-gate-core.mjs:2538`)",
     "created_at": "2026-12-13T14:00:49Z",
-    "last_save_at": "2026-12-13T14:56:18.342Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-13T15:43:27.003Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
@@ -203,13 +205,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:7ff498841c1c907ef015ca77e52a128bb9c4e09b82a98cb0d3191eb18bfcc997",
+    "source_fingerprint": "sha256:333dd889946d18eabac7d5f380029aac4adb5a40bbf2c3f78c7599fd4f1b3838",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "78a99860ffb3115ff2936c949dbf2b48e158eb76fa3882a1c2ce9032f233c56f",
+      "spec.md": "20755802ef8ca07cb83f9681b4ef4ba5296ed7b93be57f440486b50134ba2ac5",
       "plan.md": "52d0605333de1b9b7ffeae4788256a8086c48416fd348dfe5cd30e34377f80e4",
-      "tasks.md": "9d4f19713b2f60d7a63aba2912f5a03e4e27aa04f88e672934bb06ee5c7154d9",
-      "implementation-summary.md": "ea5f1c204682473beb3ad6d30f127fb785ce40f7429f0565237432448c7b4839"
+      "tasks.md": "612e286e01bd2def728cabd82a94e5d12047e1f432557ca2da407b193a9bb64b",
+      "implementation-summary.md": "a2af2c8fb5b5b75c6c4e6c92b0bc56baac88dd7a9eedf6025b0ec7eefb70700b"
     },
     "last_active_at": null
   }

@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** 006-open-gaps-fixes/005-report-provenance-adapters
 **Level:** 2
-**Status:** In Progress
+**Status:** Complete
 **Date:** 2026-12-13
 <!-- /ANCHOR:metadata -->
 
@@ -51,10 +51,10 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver |
 |-------|-----|---------------------|--------------|--------|--------|
-| AC-001 | REQ-001 | Given the change, When `rg -n "task-notification"` runs on the core and on the Claude classify adapter, Then the core prints nothing and the adapter prints its list | `rg` output | Unmet | - |
-| AC-002 | REQ-002 | Given a report-only `<task-notification>` payload, When it runs through the Claude adapter, Then the gate state is unchanged, and the existing wrapper tests pass with the list passed | `spec-gate-claude.test.mjs` and core wrapper tests | Unmet | - |
-| AC-003 | REQ-003 | Given two wrapper names, When a report-only prompt uses the second, Then state is unchanged, and mixed operator text still classifies | New second-wrapper test | Unmet | - |
-| AC-004 | REQ-004 | Given a prompt naming the tag in prose and the whole suites, When they run, Then the prose is kept and both suites print `fail 0` | Test output | Unmet | - |
+| AC-001 | REQ-001 | Given the change, When `rg -n "task-notification"` runs on the core and on the Claude classify adapter, Then the core prints nothing and the adapter prints its list | `rg -n "task-notification"` prints nothing on the core and prints `CLAUDE_REPORT_WRAPPERS` at `hooks/claude/spec-gate-classify.mjs:16` | Met | - |
+| AC-002 | REQ-002 | Given a report-only `<task-notification>` payload, When it runs through the Claude adapter, Then the gate state is unchanged, and the existing wrapper tests pass with the list passed | `spec-gate-claude.test.mjs:163` passes with the state file byte-identical; the reviewer saw the gate become satisfied without the list; five core wrapper tests pass with the list | Met | - |
+| AC-003 | REQ-003 | Given two wrapper names, When a report-only prompt uses the second, Then state is unchanged, and mixed operator text still classifies | `spec-gate-core.test.mjs:2156` and `:2175` pass; the report-only one fails against the pre-change core | Met | - |
+| AC-004 | REQ-004 | Given a prompt naming the tag in prose and the whole suites, When they run, Then the prose is kept and both suites print `fail 0` | Prose test `spec-gate-core.test.mjs:2120` passes; core 176 tests, 173 pass, 0 fail, 3 skipped; Claude 15/15 | Met | - |
 
 ### Status values
 
@@ -79,7 +79,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-The code change has not landed, so no criterion is met yet.
+Every criterion is Met with observed evidence, and the code review returned APPROVED.
 <!-- /ANCHOR:closure -->

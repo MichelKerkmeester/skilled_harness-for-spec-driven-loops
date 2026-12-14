@@ -36,6 +36,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const { createHash } = require('node:crypto');
 const { parseIterationMarkdownFindings, deltaRowIteration } = require('../lib/deep-loop/iteration-findings.cjs');
 
 // ───────────────────────────────────────────────────────────────────
@@ -84,6 +85,13 @@ const CONFIG_BY_LOOP = {
 };
 
 const INVOCATION_METADATA = 'invocation-metadata.json';
+
+const EVIDENCE_DIR = 'evidence';
+
+const EVIDENCE_SIDECAR_PATTERN = /^iter-(\d+)\.json$/;
+
+// Same shape the capture step binds: `<repo-relative path>:<start>[-<end>]`.
+const FILE_REF_PATTERN = /^(.*):(\d+)(?:-(\d+))?$/;
 
 // ───────────────────────────────────────────────────────────────────
 // 3. HELPERS
@@ -246,6 +254,80 @@ function findIterationNarrative(iterationsDir, iteration) {
 
 function isNonEmptyString(value) {
   return typeof value === 'string' && value.trim().length > 0;
+}
+
+// A leaf declares whether an iteration leaned on benchmark gold or private data.
+// Only an object of boolean flags and a string note carries that declaration; any
+// other shape is reported rather than read as "not declared", because the reader's
+// contamination warning is only as trustworthy as the flags it was given.
+function isMalformedEvidenceUse(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return true;
+  if ('benchmarkGold' in value && typeof value.benchmarkGold !== 'boolean') return true;
+  if ('privateData' in value && typeof value.privateData !== 'boolean') return true;
+  if ('note' in value && typeof value.note !== 'string') return true;
+  return false;
+}
+
+// Citations name paths relative to the checkout, not to the caller's working
+// directory. The artifact dir sits inside that checkout in every run, so the root
+// is found by walking up from it, matching the root the capture step derives from
+// its own location.
+function findRepoRoot(startDir) {
+  let current = path.resolve(startDir);
+  while (true) {
+    if (fs.existsSync(path.join(current, '.git'))) return current;
+    const parent = path.dirname(current);
+    if (parent === current) return process.cwd();
+    current = parent;
+  }
+}
+
+// Refuse every path that resolves outside the root before the file is opened: the
+// leaf chose the ref, and a re-read must not reach the host filesystem.
+function resolveInsideRoot(root, refPath) {
+  const absolute = path.resolve(root, refPath);
+  const relative = path.relative(root, absolute);
+  if (relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {
+    return null;
+  }
+  return absolute;
+}
+
+// Recompute the hash the capture step recorded, from the bytes on disk now: the
+// cited lines joined the same way, or the snapshot's raw bytes. Null when the ref
+// cannot be resolved or read any more, which reads as drift too.
+function recomputeExcerptSha256(artifactDir, repoRoot, citation) {
+  if (isNonEmptyString(citation.snapshotPath)) {
+    const absolute = resolveInsideRoot(path.resolve(artifactDir), citation.snapshotPath);
+    if (!absolute) return null;
+    try {
+      return createHash('sha256').update(fs.readFileSync(absolute)).digest('hex');
+    } catch {
+      return null;
+    }
+  }
+
+  const ref = isNonEmptyString(citation.ref) ? citation.ref.trim() : '';
+  const match = FILE_REF_PATTERN.exec(ref);
+  const start = match ? parseInt(match[2], 10) : 0;
+  const end = match ? (match[3] === undefined ? start : parseInt(match[3], 10)) : 0;
+  const absolute = match && match[1] && start >= 1 && end >= start
+    ? resolveInsideRoot(repoRoot, match[1])
+    : null;
+  if (!absolute) return null;
+
+  let raw;
+  try {
+    raw = fs.readFileSync(absolute, 'utf8');
+  } catch {
+    return null;
+  }
+  const lines = raw.split(/\r?\n/);
+  // A file ending in a newline carries a final empty element that is not a line,
+  // so the line numbers match what the capture step hashed.
+  if (lines.length > 0 && lines[lines.length - 1] === '') lines.pop();
+  if (start > lines.length) return null;
+  return createHash('sha256').update(lines.slice(start - 1, end).join('\n')).digest('hex');
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -426,6 +508,103 @@ function checkExecutorProvenance(loopType, artifactDir, stateRecords, iterationR
   return `iteration ${iteration} ran under executor kind '${kind}' but neither its iteration record nor its iteration_start row in ${STATE_LOG_BY_LOOP[loopType]} names an executor`;
 }
 
+// The seal pins the narrative and the delta an earlier iteration was accepted on.
+// Their digests are recomputed here rather than through the sealed-artifact library
+// because verify is plain node and only needs the bytes, not a second reference: the
+// fan-out merge, which already runs under tsx, re-derives that. A file that no longer
+// exists cannot match the digest it was sealed with, so it reports as drift too.
+function sealFileMismatches(artifactDir, iteration, seal) {
+  const sealed = seal && typeof seal === 'object' && seal.files && typeof seal.files === 'object'
+    ? seal.files
+    : null;
+  if (!sealed) return [];
+
+  const root = path.resolve(artifactDir);
+  const sealedFiles = [
+    { file: 'narrative', filePath: path.join(root, 'iterations', `iteration-${pad3(iteration)}.md`) },
+    { file: 'delta', filePath: path.join(root, 'deltas', `iter-${pad3(iteration)}.jsonl`) },
+  ];
+  const mismatched = [];
+  for (const { file, filePath } of sealedFiles) {
+    const expected = sealed[file];
+    if (!isNonEmptyString(expected)) continue;
+    const actual = readFileDigest(filePath);
+    if (actual !== expected) mismatched.push(file);
+  }
+  return mismatched;
+}
+
+/** Returns the sha256 hex of a file's bytes, or null when it cannot be read. */
+function readFileDigest(filePath) {
+  try {
+    return createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
+  } catch {
+    return null;
+  }
+}
+
+// An earlier iteration's sidecar pins the bytes it cited and sealed, so a later
+// iteration's verify is the first point where those bytes can be shown to have moved:
+// an iteration's own sidecar is written only after its verify passes. Every sidecar
+// below the current iteration is re-read and each recorded excerpt hash, seal file
+// digest recomputed. Drift is a warning, never a reason, because a landed iteration
+// refuses a redispatch and the evidence still needs to stay visible to the reader.
+function checkEvidenceSidecar(loopType, artifactDir, iteration) {
+  const evidenceDir = path.join(artifactDir, EVIDENCE_DIR);
+  let names;
+  try {
+    names = fs.readdirSync(evidenceDir);
+  } catch {
+    return [];
+  }
+
+  const candidates = names
+    .map((name) => {
+      const match = EVIDENCE_SIDECAR_PATTERN.exec(name);
+      return { name, iteration: match ? parseInt(match[1], 10) : NaN };
+    })
+    .filter((entry) => Number.isInteger(entry.iteration) && entry.iteration < iteration)
+    .sort((a, b) => a.iteration - b.iteration);
+  if (candidates.length === 0) return [];
+
+  const warnings = [];
+  const repoRoot = findRepoRoot(artifactDir);
+  for (const entry of candidates) {
+    const file = path.join(evidenceDir, entry.name);
+    let sidecar;
+    try {
+      sidecar = JSON.parse(fs.readFileSync(file, 'utf8'));
+    } catch {
+      warnings.push({ code: 'evidence_sidecar_malformed', iteration: entry.iteration, file });
+      continue;
+    }
+    if (!sidecar || typeof sidecar !== 'object' || !('sidecarVersion' in sidecar)) {
+      warnings.push({ code: 'evidence_sidecar_malformed', iteration: entry.iteration, file });
+      continue;
+    }
+    // A shared evidence dir must not report another mode's sidecars as this run's.
+    if (isNonEmptyString(sidecar.loopType) && sidecar.loopType !== loopType) continue;
+
+    const citations = Array.isArray(sidecar.citations) ? sidecar.citations : [];
+    for (const citation of citations) {
+      if (!citation || typeof citation !== 'object') continue;
+      if (!isNonEmptyString(citation.excerptSha256)) continue;
+      if (recomputeExcerptSha256(artifactDir, repoRoot, citation) === citation.excerptSha256) continue;
+      warnings.push({
+        code: 'citation_drift',
+        iteration: entry.iteration,
+        findingId: citation.findingId,
+        ref: citation.ref,
+      });
+    }
+
+    for (const file of sealFileMismatches(artifactDir, entry.iteration, sidecar.seal)) {
+      warnings.push({ code: 'evidence_seal_mismatch', iteration: entry.iteration, file });
+    }
+  }
+  return warnings;
+}
+
 function readReceipt(filePath) {
   try {
     return JSON.parse(fs.readFileSync(filePath, 'utf8'));
@@ -560,7 +739,8 @@ function verify(loopType, artifactDir, iteration) {
   // is a failure.
   const routeWarnings = [];
   const stateRouteReason = checkRouteProof(iterationRecord, loopType, leaf);
-  const deltaRouteReason = checkRouteProof(deltaRecords.findLast((r) => r && r.type === 'iteration'), loopType, leaf);
+  const deltaIterationRecord = deltaRecords.findLast((r) => r && r.type === 'iteration');
+  const deltaRouteReason = checkRouteProof(deltaIterationRecord, loopType, leaf);
   if (stateRouteReason && deltaRouteReason) {
     return {
       ok: false,
@@ -572,11 +752,23 @@ function verify(loopType, artifactDir, iteration) {
     routeWarnings.push(`route proof for iteration ${iteration} came from deltas/iter-${pad3(iteration)}.jsonl; the ${stateLogName} state row failed route proof (${stateRouteReason}), so the delta carried it`);
   }
 
+  // 4b. The same delta row carries the leaf's evidence-use declaration. A malformed
+  // value is warned on, never failed: a landed iteration refuses a redispatch, and the
+  // declaration only feeds the reader's contamination warning.
+  const evidenceUseWarning = deltaIterationRecord
+    && 'evidenceUse' in deltaIterationRecord
+    && isMalformedEvidenceUse(deltaIterationRecord.evidenceUse)
+    ? { code: 'evidence_use_malformed', iteration }
+    : null;
+
   // 5. Executor provenance for a run the config gives a non-native executor.
   const executorMissing = checkExecutorProvenance(loopType, artifactDir, stateRecords, iterationRecord, iteration);
   if (executorMissing) {
     return { ok: false, reason: REASONS.EXECUTOR_MISSING, detail: executorMissing };
   }
+
+  // 6. Warning-only re-check of every earlier iteration's evidence sidecar.
+  const sidecarWarnings = checkEvidenceSidecar(loopType, artifactDir, iteration);
 
   // 2b. Structural ledger-backing gate (default on; DEEP_LOOP_LEDGER_BACKING_GATE=0
   // disables it as an emergency escape). Under ledger authority a complete-looking
@@ -622,7 +814,7 @@ function verify(loopType, artifactDir, iteration) {
       ? `gateway receipt check inconclusive for ${stateLogName}: ${gatewayCheck.detail}`
       : null;
 
-  const warnings = [...routeWarnings, gatewayWarning, ledgerRootWarning].filter(Boolean);
+  const warnings = [...routeWarnings, gatewayWarning, ledgerRootWarning, evidenceUseWarning, ...sidecarWarnings].filter(Boolean);
   return {
     ok: true,
     reason: null,
@@ -656,9 +848,20 @@ function main(argv = process.argv.slice(2)) {
     process.stderr.write(`${result.reason} ${result.detail}\n`);
   }
   // Warnings ride on an ok:true result, so a plain OK line would otherwise hide
-  // them from a human running this outside --json.
+  // them from a human running this outside --json. Structured evidence warnings
+  // name their code and the iteration they belong to.
   if (result.warnings) {
-    for (const warning of result.warnings) process.stderr.write(`WARNING ${warning}\n`);
+    for (const warning of result.warnings) {
+      if (warning && typeof warning === 'object') {
+        const parts = [warning.code, `iteration ${warning.iteration}`];
+        if (warning.file) parts.push(warning.file);
+        if (warning.findingId) parts.push(warning.findingId);
+        if (warning.ref) parts.push(warning.ref);
+        process.stderr.write(`WARN ${parts.join(' ')}\n`);
+      } else {
+        process.stderr.write(`WARNING ${warning}\n`);
+      }
+    }
   }
   return result.ok ? 0 : 1;
 }
@@ -671,4 +874,4 @@ if (require.main === module) {
 // 6. EXPORTS
 // ───────────────────────────────────────────────────────────────────
 
-module.exports = { verify, checkGatewayReceipt, checkLedgerBacking, checkRouteProof, findIterationNarrative, readJsonlRecords, readJsonlRecordsDetailed, pad3, REASONS, LEAF_BY_LOOP, STATE_LOG_BY_LOOP, ARTIFACT_ID_BY_LOOP };
+module.exports = { verify, checkGatewayReceipt, checkLedgerBacking, checkEvidenceSidecar, checkRouteProof, findIterationNarrative, readJsonlRecords, readJsonlRecordsDetailed, pad3, REASONS, LEAF_BY_LOOP, STATE_LOG_BY_LOOP, ARTIFACT_ID_BY_LOOP };

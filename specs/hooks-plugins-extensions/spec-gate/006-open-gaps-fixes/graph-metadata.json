@@ -36,7 +36,7 @@
       "chose"
     ],
     "importance_tier": "important",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs",
@@ -115,18 +115,18 @@
     ],
     "causal_summary": "The spec gate can bind a session to a packet the operator never chose: a first prompt that only quotes one packet path, or a menu answer to a question that was not about placement",
     "created_at": "2026-12-13T14:00:15Z",
-    "last_save_at": "2026-12-13T15:22:53.523Z",
+    "last_save_at": "2026-12-13T16:36:39.220Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md"
     ],
-    "source_fingerprint": "sha256:1c6e2d47b7ff7b45cc9dc67954ed26cd946574faa925678da16f7a35a2c8d004",
+    "source_fingerprint": "sha256:4bc34cce115ddf046dbfd27f136fa51f2ee532f9dd0b7feed094a2d935e7afb8",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "836dfbb6003bfd7583a8584939b2d8082277572749f21abeeb4d196640776d4b"
+      "spec.md": "71f5527a8aa8ef91461c16bc744ca683c8ca3389175fb1bca04e66e5acbfe62d"
     },
-    "last_active_child_id": "hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/004-detection-attempt-flag",
-    "last_active_at": "2026-12-13T15:22:53.523Z"
+    "last_active_child_id": "hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/007-stale-limitation-records",
+    "last_active_at": "2026-12-13T16:35:12.909Z"
   }
 }

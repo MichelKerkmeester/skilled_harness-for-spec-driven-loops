@@ -10,7 +10,7 @@ trigger_phrases:
   - "spec anchoring output"
 importance_tier: normal
 contextType: implementation
-version: 1.14.3.0
+version: 1.14.4.0
 ---
 
 # Deep Research Output Files Reference
@@ -51,6 +51,8 @@ Required sections:
 - What Failed
 - Exhausted Approaches
 - Ruled-Out Directions
+- `10B. SOURCES ALREADY READ` (Sources Already Read)
+- `10C. CONFIRMED CLAIMS` (Confirmed Claims)
 - Next Focus
 
 Update protocol:

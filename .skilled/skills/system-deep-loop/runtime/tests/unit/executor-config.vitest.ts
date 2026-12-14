@@ -17,6 +17,7 @@ import {
   WEB_SEARCH_POLICIES,
   assertExecutorWebSearchCapability,
   parseExecutorConfig,
+  parseSelfCheckConfig,
   resolveExecutorConfig,
   parseFanoutConfig,
   expandLineages,
@@ -334,6 +335,40 @@ describe('executor-config', () => {
     expect(() => parseExecutorConfig({ kind: 'native', model: 'foo' })).toThrowError(
       /model.*not supported by executor kind 'native'/,
     );
+  });
+
+  it('parses a configured selfCheck verifier executor', () => {
+    expect(parseSelfCheckConfig({
+      verifierExecutor: { kind: 'cli-codex', model: 'gpt-6-sol' },
+    })).toMatchObject({
+      kind: 'cli-codex',
+      model: 'gpt-6-sol',
+    });
+  });
+
+  it('returns null when the selfCheck block or its verifierExecutor is absent', () => {
+    // A run without a second executor is a supported configuration, not a malformed one.
+    expect(parseSelfCheckConfig(undefined)).toBeNull();
+    expect(parseSelfCheckConfig({})).toBeNull();
+  });
+
+  it('rejects a malformed verifier block where the executor config is loaded', () => {
+    // A verifier the executor rules reject cannot dispatch the self-check, so the load
+    // path must fail the run before it starts rather than at the first adjudication.
+    expect(() => resolveExecutorConfig({
+      file: { kind: 'cli-opencode', model: 'opencode-go/glm-5.1' },
+      selfCheck: { verifierExecutor: { kind: 'cli-codex', reasoningEffort: 'ultra' } },
+    })).toThrow(/above the 'max' ceiling of cli-codex model 'gpt-6-luna'/);
+  });
+
+  it('keeps the resolved executor when the verifier block is valid or absent', () => {
+    expect(resolveExecutorConfig({
+      file: { kind: 'cli-opencode', model: 'opencode-go/glm-5.1' },
+      selfCheck: { verifierExecutor: { kind: 'cli-codex', model: 'gpt-6-sol' } },
+    })).toMatchObject({ kind: 'cli-opencode', model: 'opencode-go/glm-5.1' });
+    expect(resolveExecutorConfig({
+      file: { kind: 'cli-opencode', model: 'opencode-go/glm-5.1' },
+    }).kind).toBe('cli-opencode');
   });
 
   // ─────────────────────────────────────────────────────────────────────────

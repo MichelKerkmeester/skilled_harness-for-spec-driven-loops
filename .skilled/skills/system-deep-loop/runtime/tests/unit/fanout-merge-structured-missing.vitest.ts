@@ -36,7 +36,10 @@ function writeLineage(
 
 function mergeAndClose(artifactDir: string) {
   const merge = spawnSync(process.execPath, [mergeScript, '--loop-type', 'research', '--artifact-dir', artifactDir], { encoding: 'utf8' });
-  fs.writeFileSync(join(artifactDir, 'research.md'), '# Research\n');
+  fs.writeFileSync(
+    join(artifactDir, 'research.md'),
+    '# Research\n\n## Supported Claims\n\n## Non-Claims\n',
+  );
   fs.writeFileSync(join(artifactDir, 'deep-research-state.jsonl'), '');
   const eventDir = fs.mkdtempSync(path.join(os.tmpdir(), 'fanout-merge-structured-events-'));
   const closeout = spawnSync(process.execPath, [

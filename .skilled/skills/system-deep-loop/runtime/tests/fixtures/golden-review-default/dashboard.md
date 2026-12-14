@@ -113,3 +113,17 @@ traceability
 - 1 active P1 finding(s) — required before release; not a P0 but still blocks PASS.
 
 <!-- /ANCHOR:active-risks -->
+
+<!-- ANCHOR:dimension-yield -->
+## 13. DIMENSION YIELD
+- Refutation focus: correctness
+- Advisory only: no convergence weight, gate or verdict reads this block.
+
+| Dimension | Raised | Confirmed | Refuted | Abstained | False positives | Refutation-raised | Miss rate | Sample size |
+|-----------|-------:|----------:|--------:|----------:|----------------:|------------------:|----------:|------------:|
+| correctness | 1 | 0 | 0 | 0 | 0 | 0 | 0.00 | 1 |
+| security | 0 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 |
+| traceability | 0 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 |
+| maintainability | 0 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 |
+
+<!-- /ANCHOR:dimension-yield -->

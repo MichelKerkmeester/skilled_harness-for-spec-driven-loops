@@ -500,6 +500,32 @@ const DATA_FIELD_RULES = Object.freeze({
     // second typed record. `none` marks a claim that is not a finding.
     findingId: optionalFieldRule('identifier'),
     finalSeverity: optionalFieldRule(SEVERITY_RULE),
+    // A check by a second executor carries what it concluded and the identities
+    // on both sides, so a reader can tell a second opinion from the producer's
+    // own review. A claim with no reproduction records `not-run`, and the exit
+    // code and output tail stay optional because a reproduction may be refused
+    // or time out before either exists.
+    checkStatus: optionalFieldRule(enumRule('confirmed', 'refuted', 'abstained')),
+    producer: optionalFieldRule('json'),
+    verifier: optionalFieldRule('json'),
+    verifierRelation: optionalFieldRule(enumRule('cross-executor', 'same-model')),
+    adjudicationEvidenceId: optionalFieldRule('identifier'),
+    reproductionStatus: optionalFieldRule(enumRule('reproduced', 'not-reproduced', 'not-run')),
+    reproductionObservedExit: optionalFieldRule('nullable-uint32'),
+    reproductionTail: optionalFieldRule('nullable-prose'),
+  },
+  // The refutation pass records the one extra iteration spent hunting for a
+  // missed P0 or P1 before a provisional verdict locks. A pass that never ran
+  // records `skipped` with its reason, so an absent step is never read as a
+  // clean one, and a skipped pass carries no dimension and no findings.
+  'deep_review.refutation_pass': {
+    mode: 'code',
+    sessionId: 'identifier',
+    generation: 'uint32',
+    dimension: 'nullable-identifier',
+    outcome: enumRule('none-found', 'finding-raised', 'skipped'),
+    findingIds: 'identifier-array',
+    reason: 'nullable-prose',
   },
   'deep_review.iteration_error': {
     type: enumRule('iteration'),
@@ -595,6 +621,7 @@ const SCOPE_FIELDS = Object.freeze({
   'deep_review.synthesis_incomplete': ['runId', 'sessionId'],
   'deep_review.synthesis_complete': ['runId', 'sessionId'],
   'deep_review.claim_adjudication': ['runId', 'sessionId'],
+  'deep_review.refutation_pass': ['runId', 'sessionId'],
   'deep_review.iteration_error': ['runId', 'sessionId'],
   'deep_review.iteration_recorded': ['runId', 'sessionId'],
 } as const satisfies Readonly<Record<DeepReviewEventStem, readonly string[]>>);

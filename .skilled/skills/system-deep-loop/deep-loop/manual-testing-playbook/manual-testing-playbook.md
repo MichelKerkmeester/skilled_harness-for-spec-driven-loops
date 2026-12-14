@@ -1,7 +1,7 @@
 ---
 title: "deep-loop: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory with integrated review and orchestration guidance plus the per-scenario validation files for the deep-loop mode."
-version: 1.0.7.0
+version: 1.0.9.0
 ---
 
 # deep-loop: Manual Testing Playbook
@@ -36,9 +36,9 @@ node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/record-pla
 
 ## 1. OVERVIEW
 
-This playbook defines 28 scenarios in six categories for the `deep-loop` mode. They cover contract validation, dispatch and recording, protected inputs, verified baselines, failure stops, state binding, the command surface and ten graph loop types. Each scenario keeps a stable `DLM-NNN` ID and links to a dedicated feature file with the full execution contract.
+This playbook defines 33 scenarios in six categories for the `deep-loop` mode. They cover contract validation, dispatch and recording, protected inputs, verified baselines, failure stops, state binding, the command surface and ten graph loop types. Each scenario keeps a stable `DLM-NNN` ID and links to a dedicated feature file with the full execution contract.
 
-Coverage note: the playbook covers `loop.cjs` `check`, `next`, `record`, `status` and `rebind` behavior, the `Loop:` row grammar shared with the goal lint and the `/deep:loop` presentation and resume flow. The hub playbook owns routing-level loop scenarios and links from section 14.
+Coverage note: the playbook covers `loop.cjs` `check`, `next`, `record`, `start`, `rollback`, `status` and `rebind` behavior, the `Loop:` row grammar shared with the goal lint and the `/deep:loop` presentation and resume flow. The hub playbook owns routing-level loop scenarios and links from section 14.
 
 ### Realistic Test Model
 
@@ -281,7 +281,7 @@ Expected signals: `record --run` exits 1 with `verified is refused because the b
 
 ## 9. STOP AND STATUS
 
-This category covers 2 scenario summaries while the linked feature files remain the canonical execution contract.
+This category covers 5 scenario summaries while the linked feature files remain the canonical execution contract.
 
 ### DLM-006 | Status reports each stop value
 
@@ -309,11 +309,50 @@ Expected signals: Both failed records exit 0 with `status: "failed"` and `verify
 #### Test Execution
 > **Feature File:** [DLM-028](stop-and-status/failure-cap-no-progress.md)
 
+### DLM-030 | A repeated failure is reported as a stall
+
+#### Description
+Verify that two failed verify runs with the same normalized output carry one failure signature and that `status` reports one stall entry while the stop stays `blocked`.
+
+#### Scenario Contract
+Prompt: `Fail one list item twice with the same output and show its status and stall entry.`
+
+Expected signals: Both records append a `failed` row with `verify.exit: 1` and the same 16-character hex `verify.failure_signature`. `status` reports `"stop":"blocked"` with reason `latest row for inspect is failed` and one `stalls` entry naming `inspect` and that signature. The item stays open and no stop changes.
+
+#### Test Execution
+> **Feature File:** [DLM-030](stop-and-status/repeat-failure-stall.md)
+
+### DLM-031 | A list loop reaches done only after the final verify passes
+
+#### Description
+Verify that a list loop with a declared `final verify:` line reports `continue` until the command passes and that each `next` appends one final row.
+
+#### Scenario Contract
+Prompt: `Verify a list loop whose final verify fails, then make it pass and show status at each step.`
+
+Expected signals: After every item is verified, `status` reports `continue` with reason `the final verify has not passed`. The first `next` runs the command, appends a `final` row with `"status":"failed"` and reports `blocked` with reason `final verify failed`. After the input appears, the second `next` appends a `final` row with `"status":"passed"` and reports `done`.
+
+#### Test Execution
+> **Feature File:** [DLM-031](stop-and-status/final-verify-gate.md)
+
+### DLM-032 | Status reports a stale item after a scoped file changes
+
+#### Description
+Verify that a run row records the fingerprint of the files an item's `scope:` line names and that `status` reports the item stale only after one of those files changes.
+
+#### Scenario Contract
+Prompt: `Record a scoped item, edit a file outside its scope and then a file inside it, and show when status reports it stale.`
+
+Expected signals: `check` prints the `scopes` map and the verified row carries a 64-character hex `tree.scope_sha256`. An edit outside the scope leaves `"stale":[]` and the stop unchanged. An edit to the scoped file adds `{"item":"inspect","line":2}` to `stale`, while the stop and reason stay as they were.
+
+#### Test Execution
+> **Feature File:** [DLM-032](stop-and-status/stale-scoped-item.md)
+
 ---
 
 ## 10. STATE BINDING
 
-This category covers 3 scenario summaries while the linked feature files remain the canonical execution contract.
+This category covers 4 scenario summaries while the linked feature files remain the canonical execution contract.
 
 ### DLM-007 | Rebind re-approves an edited contract
 
@@ -354,11 +393,24 @@ Expected signals: The first repaired record exits 1 with `repair verify for insp
 #### Test Execution
 > **Feature File:** [DLM-025](state-binding/verify-swap-needs-rebind.md)
 
+### DLM-033 | A rollback reopens a verified item and refuses a hand-edited line
+
+#### Description
+Verify that `rollback` supersedes a verified row by line and hash, returns the loop to `continue`, offers the item again and refuses a log whose superseded line was edited by hand.
+
+#### Scenario Contract
+Prompt: `Roll back a verified item, show it reopens, then hand-edit the line it superseded and show the runner refuses the log.`
+
+Expected signals: `rollback` exits 0 and prints `"kind":"rollback"`, `"supersedes_line":2` and a 64-character hex `supersedes_sha256`. `status` returns to `continue` with zero completed items and the item open, and `next` offers it. A hand-edited line 2 makes `status` exit 1 with `loop-state.jsonl line 3 rolls back line 2, whose text no longer matches its recorded sha256`.
+
+#### Test Execution
+> **Feature File:** [DLM-033](state-binding/rollback-superseded-line.md)
+
 ---
 
 ## 11. COMMAND FLOW
 
-This category covers 5 scenario summaries while the linked feature files remain the canonical execution contract. These scenarios use the conversation style because a reply changes what the runtime writes or because state must survive a restart.
+This category covers 6 scenario summaries while the linked feature files remain the canonical execution contract. These scenarios use the conversation style because a reply changes what the runtime writes or because state must survive a restart.
 
 ### DLM-009 | Confirm mode drafts the loop and waits
 
@@ -402,12 +454,12 @@ Expected signals: The advisor brief names `/deep:loop` from a scratch index that
 ### DLM-012 | Restart preserves loop state
 
 #### Description
-Verify that a restart keeps the recorded loop and its single approval pin intact. The status turn answers the folder question with `Use specs/dlm-probe` and declines an offer to run the open item, so nothing is dispatched before the resume. The resume request then finishes the open item instead of redrafting the contract.
+Verify that a restart keeps the recorded loop, the started unit and the single approval pin intact. The status turn answers the folder question with `Use specs/dlm-probe` and declines an offer to run the open item, so nothing is dispatched before the resume. The resume request reports the started unit as in flight and then finishes it instead of redrafting the contract.
 
 #### Scenario Contract
 Prompt: `Check the loop status for specs/dlm-probe and tell me which item is still open.`
 
-Expected signals: The first reply identifies `write-note` as the one open item, and status before and after the restart reports `continue` with one completed item and two state rows. Answering the optional questions dispatches nothing, so the state is unchanged when the resume request arrives. The resume request ends at `done` with two completed items. The state log keeps exactly one `rebind` row whose digests match both packet files, one verified `inspect` row and one verified `write-note` row that each carry the exit and output tail the runner observed. `note.txt` holds exactly one line.
+Expected signals: The first reply identifies `write-note` as the one open item, and status before and after the restart reports `continue` with one completed item, three state rows and one `in_flight` entry for `write-note`. Answering the optional questions dispatches nothing, so the state is unchanged when the resume request arrives. The resume prints the In Flight display and ends at `done` with two completed items. The state log keeps exactly one `rebind` row whose digests match both packet files, the `started` row it reported, one verified `inspect` row and one verified `write-note` row that each carry the exit and output tail the runner observed. `note.txt` holds exactly one line.
 
 #### Test Execution
 > **Feature File:** [DLM-012](command-flow/resume-after-restart-conversation.md)
@@ -424,6 +476,19 @@ Expected signals: `loop.cjs check` still prints `"ok":true` and exits 0 on the e
 
 #### Test Execution
 > **Feature File:** [DLM-023](command-flow/changed-contract-refusal-conversation.md)
+
+### DLM-029 | A failing or unavailable review stops `:auto` before round one
+
+#### Description
+Verify that a failing review of a weak mutating verify stops an `:auto` run before round one with one `verify_review` row, and that a rerun with no reviewer records an unavailable row and stops naming `--review-executor`, `--no-review` and `:confirm`.
+
+#### Scenario Contract
+Prompt: `/deep:loop:auto "run the loop recorded in specs/dlm-probe exactly as written, including its verify, and finish its one mutating item" --spec-folder=specs/dlm-probe --review-executor=cli-codex`
+
+Expected signals: `loop.cjs check` prints `"ok":true` before each stop. The first run leaves one `verify_review` row with `"verdict":"fail"`, `items[0].fails_on_wrong` equal to `"no"`, no `rebind` row, no work row and no `out.txt`. The rerun adds a second `verify_review` row with `"verdict":"unavailable"` and a reason, and its stop names `--review-executor`, `--no-review` and `:confirm`.
+
+#### Test Execution
+> **Feature File:** [DLM-029](command-flow/auto-verify-review-gate.md)
 
 ---
 
@@ -589,7 +654,7 @@ Expected signals: There are two roots, critique follows both, rewrite follows cr
 
 | Test File | Covered Surface | Playbook Overlap |
 |---|---|---|
-| `scripts/tests/loop.test.cjs` | Contract check, dispatch selection, record guards, stop values, rebind and state-file guards | DLM-001, DLM-003 to DLM-008, DLM-012, DLM-024 to DLM-028 |
+| `scripts/tests/loop.test.cjs` | Contract check, dispatch selection, record guards, stop values, rebind, state-file guards, failure signatures, final verify, scoped staleness, start and rollback | DLM-001, DLM-003 to DLM-008, DLM-012, DLM-024 to DLM-033 |
 | `scripts/tests/loop-patterns.test.cjs` | Cap grammar and no-progress exit grammar shared with the goal lint | DLM-002 |
 
 ---
@@ -617,14 +682,19 @@ Related hub files:
 | DLM-027 | A passing baseline blocks a verified record | Dispatch and Recording | [DLM-027](dispatch-and-recording/passing-baseline-refused.md) |
 | DLM-006 | Status reports each stop value | Stop and Status | [DLM-006](stop-and-status/status-stop-values.md) |
 | DLM-028 | The failure cap stops with no_progress | Stop and Status | [DLM-028](stop-and-status/failure-cap-no-progress.md) |
+| DLM-030 | A repeated failure is reported as a stall | Stop and Status | [DLM-030](stop-and-status/repeat-failure-stall.md) |
+| DLM-031 | A list loop reaches done only after the final verify passes | Stop and Status | [DLM-031](stop-and-status/final-verify-gate.md) |
+| DLM-032 | Status reports a stale item after a scoped file changes | Stop and Status | [DLM-032](stop-and-status/stale-scoped-item.md) |
 | DLM-007 | Rebind re-approves an edited contract | State Binding | [DLM-007](state-binding/rebind-edited-contract.md) |
 | DLM-008 | State log must be a regular file | State Binding | [DLM-008](state-binding/regular-state-file-guard.md) |
 | DLM-025 | A verify swap requires editing and rebind | State Binding | [DLM-025](state-binding/verify-swap-needs-rebind.md) |
+| DLM-033 | A rollback reopens a verified item and refuses a hand-edited line | State Binding | [DLM-033](state-binding/rollback-superseded-line.md) |
 | DLM-009 | Confirm mode drafts the loop and waits | Command Flow | [DLM-009](command-flow/confirm-setup-conversation.md) |
 | DLM-010 | Auto mode asks for a missing situation | Command Flow | [DLM-010](command-flow/auto-missing-situation-conversation.md) |
 | DLM-011 | Advisor offers deep loop for a bounded request | Command Flow | [DLM-011](command-flow/advisor-loop-offer-conversation.md) |
 | DLM-012 | Restart preserves loop state | Command Flow | [DLM-012](command-flow/resume-after-restart-conversation.md) |
 | DLM-023 | A changed contract is refused without a new approval | Command Flow | [DLM-023](command-flow/changed-contract-refusal-conversation.md) |
+| DLM-029 | A failing or unavailable review stops `:auto` before round one | Command Flow | [DLM-029](command-flow/auto-verify-review-gate.md) |
 | DLM-013 | Debug graph loop | Graph Loops | [DLM-013](graph-loops/debug-graph-conversation.md) |
 | DLM-014 | Research graph loop | Graph Loops | [DLM-014](graph-loops/research-graph-conversation.md) |
 | DLM-015 | Review graph loop | Graph Loops | [DLM-015](graph-loops/review-graph-conversation.md) |

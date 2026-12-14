@@ -83,7 +83,7 @@ $ rg -n "^module.exports" -A9 .skilled/skills/system-deep-loop/runtime/scripts/f
 (no output, exit 1)
 ```
 
-No script or command seals iteration evidence, no file in the hub names an excerpt hash, an oracle kind, a trust tier or an evidence-use flag, and the log parser `readTimedToolEvents` with `isSourceRead` is not exported [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/fanout-salvage.cjs:550-559]. The runtime vitest suite count is captured by T001 before the first edit, before the first edit.
+No script or command seals iteration evidence, no file in the hub names an excerpt hash, an oracle kind, a trust tier or an evidence-use flag, and the log parser `readTimedToolEvents` with `isSourceRead` is not exported [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/fanout-salvage.cjs:550-559]. Before the first edit the runtime vitest suite ran 243 test files and 4203 tests with 4182 passed, 3 failed and 18 skipped.
 <!-- /ANCHOR:measured-behavior -->
 
 ### Current Behavior by Recommendation

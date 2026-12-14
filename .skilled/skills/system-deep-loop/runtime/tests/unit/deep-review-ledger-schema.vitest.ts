@@ -582,6 +582,15 @@ function dataFor<TStem extends DeepReviewEventStem>(
       sessionId: 'session-1',
       generation: 1,
     },
+    'deep_review.refutation_pass': {
+      mode: 'review',
+      sessionId: 'session-1',
+      generation: 1,
+      dimension: 'security',
+      outcome: 'finding-raised',
+      findingIds: ['finding-4'],
+      reason: 'The pass raised a P1 the earlier dimensions missed.',
+    },
     'deep_review.iteration_error': {
       type: 'iteration',
       iteration: 1,
@@ -1021,6 +1030,138 @@ describe('deep-review typed ledger schema', () => {
     }, registry)).toThrow();
 
     expect(() => prepareDeepReviewEvent(flat, registry)).not.toThrow();
+  });
+
+  // The self-check and its reproduction ride on the same gate row as optional
+  // fields, so the reducer reads what the check concluded without a second
+  // stem, and rows written before the fields existed still validate.
+  it('accepts an optional self-check verdict and reproduction on the gate summary', () => {
+    const registry = createDeepReviewEventRegistry();
+    const flat = eventInput('deep_review.claim_adjudication', 13, '0'.repeat(64));
+
+    const selfChecked = prepareDeepReviewEvent({
+      ...flat,
+      data: {
+        ...flat.data,
+        checkStatus: 'refuted',
+        producer: { executor: 'codex', model: 'gpt-5.5' },
+        verifier: { executor: 'claude', model: 'opus-5' },
+        verifierRelation: 'cross-executor',
+        adjudicationEvidenceId: 'verdict-evidence-1',
+        reproductionStatus: 'not-reproduced',
+        reproductionObservedExit: 0,
+        reproductionTail: 'expected exit 1, observed 0',
+      },
+    }, registry);
+    expect(selfChecked.envelope.payload.data).toMatchObject({
+      checkStatus: 'refuted',
+      verifierRelation: 'cross-executor',
+      adjudicationEvidenceId: 'verdict-evidence-1',
+      reproductionStatus: 'not-reproduced',
+      reproductionObservedExit: 0,
+      reproductionTail: 'expected exit 1, observed 0',
+    });
+    // Each identity stays the same `{executor, model}` object shape the review
+    // row uses, so one identity vocabulary covers both records.
+    expect(selfChecked.envelope.payload.data.producer).toEqual({
+      executor: 'codex',
+      model: 'gpt-5.5',
+    });
+    expect(selfChecked.envelope.payload.data.verifier).toEqual({
+      executor: 'claude',
+      model: 'opus-5',
+    });
+
+    // A reproduction that was refused or timed out has neither an exit code nor
+    // an output tail, and a check that could not decide is abstained.
+    const withoutReproduction = prepareDeepReviewEvent({
+      ...flat,
+      data: {
+        ...flat.data,
+        checkStatus: 'abstained',
+        reproductionStatus: 'not-run',
+        reproductionObservedExit: null,
+        reproductionTail: null,
+      },
+    }, registry);
+    expect(withoutReproduction.envelope.payload.data).toMatchObject({
+      checkStatus: 'abstained',
+      reproductionStatus: 'not-run',
+      reproductionObservedExit: null,
+      reproductionTail: null,
+    });
+
+    expect(() => prepareDeepReviewEvent(flat, registry)).not.toThrow();
+
+    for (const outOfVocabulary of [
+      { checkStatus: 'maybe' },
+      { verifierRelation: 'other' },
+      { reproductionStatus: 'skipped' },
+    ] as const) {
+      expect(() => prepareDeepReviewEvent({
+        ...flat,
+        data: { ...flat.data, ...outOfVocabulary },
+      }, registry)).toThrow();
+    }
+  });
+
+  // The refutation pass records the one extra iteration a clean provisional
+  // verdict buys: the dimension it hunted in, what it found and, when it never
+  // ran, why. A skipped pass names no dimension and carries no finding.
+  it('accepts a refutation pass and refuses an outcome outside its vocabulary', () => {
+    const registry = createDeepReviewEventRegistry();
+    const input = eventInput('deep_review.refutation_pass', 27, '0'.repeat(64));
+
+    const raised = prepareDeepReviewEvent(input, registry);
+    expect(raised.envelope.payload.data).toMatchObject({
+      dimension: 'security',
+      outcome: 'finding-raised',
+      findingIds: ['finding-4'],
+      reason: 'The pass raised a P1 the earlier dimensions missed.',
+    });
+
+    const clean = prepareDeepReviewEvent({
+      ...input,
+      data: {
+        ...input.data,
+        outcome: 'none-found',
+        findingIds: [],
+        reason: null,
+      },
+    }, registry);
+    expect(clean.envelope.payload.data).toMatchObject({
+      dimension: 'security',
+      outcome: 'none-found',
+      findingIds: [],
+      reason: null,
+    });
+
+    const skipped = prepareDeepReviewEvent({
+      ...input,
+      data: {
+        ...input.data,
+        dimension: null,
+        outcome: 'skipped',
+        findingIds: [],
+        reason: 'A zero-iteration stop dispatches no refutation pass.',
+      },
+    }, registry);
+    expect(skipped.envelope.payload.data).toMatchObject({
+      dimension: null,
+      outcome: 'skipped',
+      findingIds: [],
+    });
+
+    for (const outOfVocabulary of [
+      { outcome: 'other' },
+      { dimension: '' },
+      { reason: '   ' },
+    ] as const) {
+      expect(() => prepareDeepReviewEvent({
+        ...input,
+        data: { ...input.data, ...outOfVocabulary },
+      }, registry)).toThrow();
+    }
   });
 
   it('preserves raw observations separately from derived severity and verdict', () => {

@@ -48,7 +48,12 @@
       "decision-record.md",
       "implementation-summary.md",
       ".skilled/commands/deep/assets/deep-review.yaml",
-      ".skilled/commands/deep/review.md"
+      ".skilled/commands/deep/review.md",
+      ".claude/commands/deep/review.md",
+      ".cursor/commands/deep-review.md",
+      ".skilled/commands/deep/assets/compiled/deep-review.contract.markdown",
+      ".skilled/skills/system-deep-loop/runtime/scripts/adjudicate-claims.cjs",
+      ".skilled/skills/system-deep-loop/runtime/scripts/run-reproduction.cjs"
     ],
     "entities": [
       {
@@ -97,6 +102,30 @@
         "name": "review.md",
         "kind": "doc",
         "path": ".skilled/commands/deep/review.md",
+        "source": "derived"
+      },
+      {
+        "name": "deep-review.md",
+        "kind": "doc",
+        "path": ".cursor/commands/deep-review.md",
+        "source": "derived"
+      },
+      {
+        "name": "deep-review.contract.markdown",
+        "kind": "file",
+        "path": ".skilled/commands/deep/assets/compiled/deep-review.contract.markdown",
+        "source": "derived"
+      },
+      {
+        "name": "adjudicate-claims.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/adjudicate-claims.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "run-reproduction.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/run-reproduction.cjs",
         "source": "derived"
       },
       {
@@ -170,35 +199,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Workflow Flag Surface",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Planning Packet",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The final self-check runs Hunter, Skeptic and Referee over active P0 and P1 findings inside the orchestrator that wrote them [SOURCE: .skilled/commands/deep/assets/deep-review.yaml:2279] [SOURCE: .skilled/commands/deep/assets/deep-review.yaml:2283-2286], while a reviewer-blind service that refuses producer self-scoring sits unused [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/blinded-adjudication/README.md:12]",
     "created_at": "2026-12-13T06:28:10Z",
-    "last_save_at": "2026-12-13T07:57:58.058Z",
+    "last_save_at": "2026-12-13T10:45:47.713Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -209,12 +214,12 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:788684ea10c7daf49ddfd82067550ce1c3b195d7fb774249382fad1651ee2a44",
+    "source_fingerprint": "sha256:c6ccec2aadfd9affc650fb174b415777869dd2e2f804baa9a63c969432ffe0d8",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "798da64392121f6f5a86e069e243f30736e4e03eb22f5cbd029a99edb884324c",
       "plan.md": "c7900d90f5861f82bc1b51036c270c97c7f20952a3a6b8d0fdf82313998ee82f",
-      "tasks.md": "1d931667122f339a9f2081c6afec65ce1d804db178502efb9186b40a4e8eba66",
+      "tasks.md": "5c383414931124713b37491bafda5cd0f5cc61270baf5e58acdf075ec2d07b8c",
       "decision-record.md": "8acb5e538a9b68ad170a931c82abf1cbb9111b922f9be40a75f1a9939821796f",
       "implementation-summary.md": "9e218097bc94defe3ff0ef0b56a4255245ba35befadeb4e15af3898c543cbe5c"
     },
