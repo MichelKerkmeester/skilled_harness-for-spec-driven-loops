@@ -773,7 +773,7 @@ describe('verify-iteration findings enumeration', () => {
 describe('verify-iteration executor provenance', () => {
   let root: string;
   const previousLineageId = process.env.SPECKIT_FANOUT_LINEAGE_ID;
-  const executor = { kind: 'cli-deepseek-harness', model: 'deepseek-v4.1-flash-1017', executable: 'cli-deepseek-harness' };
+  const executor = { kind: 'cli-pi', model: 'deepseek-v4.1-flash-1017', executable: 'cli-pi' };
 
   beforeEach(() => {
     root = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-iter-executor-'));
@@ -825,7 +825,7 @@ describe('verify-iteration executor provenance', () => {
     const r = verify('review', dir, 1);
     expect(r.ok).toBe(false);
     expect(r.reason).toBe('executor_missing');
-    expect(r.detail).toContain("'cli-deepseek-harness'");
+    expect(r.detail).toContain("'cli-pi'");
   });
 
   it('returns executor_missing only for a landed iteration: removing any artifact changes the reason', () => {

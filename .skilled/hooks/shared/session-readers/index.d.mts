@@ -39,22 +39,6 @@ export const capabilities: Readonly<{
         locatorKind: "session-store";
         storeRoot: "$XDG_DATA_HOME/opencode/opencode.db";
     }>;
-    devin: Readonly<{
-        status: "ready";
-        locatorKind: "transcript_file";
-        storeRoot: "$XDG_DATA_HOME/devin/cli/sessions.db";
-    }>;
-    dsh: Readonly<{
-        status: "ready";
-        locatorKind: "session_log";
-        storeRoot: "$DSH_HOME/sessions";
-    }>;
-    cursor: Readonly<{
-        status: "gated";
-        locatorKind: "capability_flag";
-        storeRoot: "(unconfirmed)";
-        reason: "PreCompact delivery is unconfirmed, so there is no trustworthy capture point";
-    }>;
     vibe: Readonly<{
         status: "ready";
         locatorKind: "transcript_path";

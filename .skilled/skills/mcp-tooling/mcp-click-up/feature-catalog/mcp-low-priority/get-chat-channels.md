@@ -5,7 +5,7 @@ trigger_phrases:
   - "clickup_get_chat_channels"
   - "chat channels"
   - "list channels"
-version: 1.0.0.0
+version: 1.0.1.0
 importance_tier: "normal"
 contextType: "implementation"
 ---
@@ -24,7 +24,7 @@ List chat channels in the workspace with pagination support.
 
 | Parameter | Type | Required | Server description |
 |-----------|------|----------|--------------------|
-| `cursor` | string | no | Cursor for pagination. Use the next_cursor value from the previous response to fetch the next page of results. |
+| `cursor` | string | no | cursor for pagination. Use the next_cursor value from the previous response to fetch the next page of results. |
 | `limit` | number | no | Maximum number of channels to return (1-100). |
 | `workspace_id` | string | no | Workspace ID (digits only). Only needed when you have multiple workspaces. |
 

@@ -92,7 +92,7 @@ pub enum SelectKey {
     Fn,
     /// iTerm2: hold Option while dragging.
     Option,
-    /// VS Code, Cursor and most other terminals: hold Shift while dragging.
+    /// VS Code and most other terminals: hold Shift while dragging.
     #[default]
     Shift,
 }

@@ -19,11 +19,10 @@ version: 1.0.0.0
 Current state:
 
 - Every preflight in this concern uses the rule engine.
-- Cursor reaches the engine through the Claude preflight it spawns.
 - The audit adapters use the audit core. Vibe runs preflight only.
 - No core writes to stdout or stderr.
 
-Failures stay local. A rule check that throws counts as satisfied. A version probe that fails returns `unknown`. An audit write that cannot happen returns `false`. The DSH preflight is the exception in this tree, because it denies when the shared rule check throws.
+Failures stay local. A rule check that throws counts as satisfied. A version probe that fails returns `unknown`. An audit write that cannot happen returns `false`.
 
 ---
 
@@ -165,7 +164,7 @@ cd .skilled/hooks/cli-dispatch/lib && ../../../node_modules/.bin/vitest run disp
 
 Expected result: `Test Files  1 passed (1)` and `Tests  133 passed (133)`. The runner exits 0.
 
-The rule engine suite also reads every `cli-*` sidecar and fails when a rule names a check id that `CHECKS` does not hold.
+The rule engine suite also reads every governed `cli-*` sidecar and fails when a rule names a check id that `CHECKS` does not hold.
 
 ---
 
@@ -173,5 +172,4 @@ The rule engine suite also reads every `cli-*` sidecar and fails when a rule nam
 
 - [The dispatch concern](../README.md) holds runtime registration and the kill switches.
 - [The Claude adapters](../claude/README.md) call these cores from preflight and post-tool hooks.
-- [The DSH adapter tests](../tests/dsh-dispatch.test.mjs) compare the DSH wrappers with the shared cores.
 - [The hooks library](../../README.md) lists the hook folders and their switches.

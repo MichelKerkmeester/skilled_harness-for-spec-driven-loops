@@ -68,9 +68,7 @@ Config Files Scanned:
   .mcp.json             Claude Code
   .claude/mcp.json      Claude Code
   .codex/config.toml    Codex
-  .cursor/mcp.json      Cursor
   .pi/mcp.json          Pi
-  .devin/mcp_config.json Devin
 HELP
 }
 
@@ -323,9 +321,7 @@ detect_and_check_configs() {
     ".mcp.json|claude|Claude Code"
     ".claude/mcp.json|claude|Claude Code MCP"
     ".codex/config.toml|codex|Codex"
-    ".cursor/mcp.json|cursor|Cursor"
     ".pi/mcp.json|pi|Pi"
-    ".devin/mcp_config.json|devin|Devin"
   )
 
   local cfg_entry cfg_path cfg_runtime cfg_label cfg_status cfg_detail

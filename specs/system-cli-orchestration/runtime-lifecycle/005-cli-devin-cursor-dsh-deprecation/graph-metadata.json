@@ -1,0 +1,212 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation",
+  "spec_folder": "system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation",
+  "parent_id": "system-cli-orchestration/runtime-lifecycle",
+  "children_ids": [
+    "system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/001-executor-runtime-code",
+    "system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/002-runtime-hosting-support",
+    "system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/003-packets-folders-and-docs",
+    "system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/004-regeneration-changelog-and-sweep"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "cli devin cursor dsh deprecation phase parent spec",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "005-cli-devin-cursor-dsh-deprecation operator decisions"
+    ],
+    "key_topics": [
+      "cli",
+      "devin",
+      "cursor",
+      "dsh",
+      "deprecation",
+      "phase",
+      "parent",
+      "spec",
+      "packet",
+      "goal",
+      "durable",
+      "directive"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "goal.md",
+      "decision-record.md",
+      "001-executor-runtime-code/goal.md",
+      "002-runtime-hosting-support/goal.md",
+      "003-packets-folders-and-docs/goal.md",
+      "004-regeneration-changelog-and-sweep/goal.md",
+      ".skilled/skills/system-cli-orchestration/mode-registry.json",
+      ".skilled/commands/doctor/assets/agents-md-manifest.json"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "mode-registry.json",
+        "kind": "config",
+        "path": ".skilled/skills/system-cli-orchestration/mode-registry.json",
+        "source": "derived"
+      },
+      {
+        "name": "agents-md-manifest.json",
+        "kind": "config",
+        "path": ".skilled/commands/doctor/assets/agents-md-manifest.json",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Packet",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement Skilled",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Purpose Remove Devin",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Decisions Frozen",
+        "kind": "proper_noun",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "every",
+        "kind": "key_phrase",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "git",
+        "kind": "key_phrase",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "its",
+        "kind": "key_phrase",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "the",
+        "kind": "key_phrase",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "1. DURABLE DIRECTIVE",
+        "kind": "heading",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "Decision Record",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "Operator Decisions",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "Mistral Vibe",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Luna",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verbatim Operator Answers Each",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "Exclude Rust",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Skilled ships three integrations the operator no longer uses",
+    "created_at": "2026-12-13T12:55:20Z",
+    "last_save_at": "2026-12-14T07:33:19.094Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "goal.md",
+      "decision-record.md"
+    ],
+    "source_fingerprint": "sha256:c49f0481c0ec8cf6e37cb91b69aafc238a43b9218bbd77c4bbfe4912cb24e12a",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "425e3c4130a322aec57cce48af7a52838aec9154c434f77a146c35b6966ee62d",
+      "decision-record.md": "8f9d98bd094e8159ed932178cdb1b549a661fdf5fddd969e173cfc8f489a0120"
+    },
+    "last_active_child_id": "system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/001-executor-runtime-code",
+    "last_active_at": "2026-12-13T20:58:54.045Z"
+  }
+}

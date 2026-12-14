@@ -37,8 +37,7 @@ export default function sessionStartContext(pi: ExtensionAPI): void {
       if (!sessionId) return;
 
       // session-prime.js writes plain text to stdout, unlike user-prompt-submit.js's
-      // hookSpecificOutput envelope -- devin's own JSON wrapping happens downstream
-      // of this same raw-text return, in emitDevinContext, not in session-prime.js itself.
+      // hookSpecificOutput envelope.
       const context = runClaudeHookAdapter(
         ctx.cwd,
         "session-prime.js",

@@ -8,7 +8,7 @@ trigger_phrases:
   - "extended thinking"
   - "deep reasoning"
   - "anthropic"
-version: 1.5.10.0
+version: 1.5.11.0
 ---
 
 # cli-claude-code
@@ -211,10 +211,7 @@ The cli-X packets each dispatch to a different binary and never overlap.
 | `cli-claude-code` | Reasoning passes, diff-based edits, `--json-schema` output and agent delegation through Claude Code |
 | `cli-codex` | Sandboxed coding, repo analysis, PR review and web research |
 | `cli-opencode` | Full OpenCode runtime dispatch, including parallel detached sessions |
-| `cli-cursor` | Composer-model work with read-only plan and ask passes |
-| `cli-devin` | Print-mode coding through `devin -p`, with subagent delegation and a cloud handoff through `/handoff` |
 | `cli-pi` | Guarded headless print and JSON-event dispatch |
-| `cli-deepseek-harness` | Pinned headless one-task dispatch, experimental |
 | `cli-mistral-vibe` | Pinned print-mode one-task dispatch with the outcome read from `export.json`, experimental |
 
 Most packets refuse to load inside their own runtime. A Pi session may still dispatch `cli-pi`, and `cli-opencode` accepts an explicit request for a parallel detached session. Otherwise use a different runtime or exit first.

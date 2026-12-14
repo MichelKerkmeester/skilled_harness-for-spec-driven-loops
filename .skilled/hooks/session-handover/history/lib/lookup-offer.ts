@@ -27,8 +27,7 @@ export const HISTORY_LOOKUP_MAX_RESULTS = 10;
  * The bound is on the quoted form because quoting is what grows the command:
  * each apostrophe expands to four characters. 66 quoted characters keep every
  * runtime's section under the 600-character bound. A plain id may run to 64
- * characters, which covers the longest id a supported runtime issues today:
- * the 44-character `session-<uuid>` that DSH uses.
+ * characters, which covers UUID-shaped ids with a prefix.
  */
 export const HISTORY_LOOKUP_MAX_QUOTED_SESSION_ID = 66;
 

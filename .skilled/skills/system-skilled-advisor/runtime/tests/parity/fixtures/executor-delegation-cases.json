@@ -57,12 +57,6 @@
       "branch": "direct-alias"
     },
     {
-      "id": "direct-alias-dsh-headless",
-      "prompt": "run this task through dsh headless",
-      "expectedTop": "system-cli-orchestration",
-      "branch": "direct-alias"
-    },
-    {
       "id": "direct-alias-delegate-to-vibe",
       "prompt": "delegate to vibe",
       "expectedTop": "system-cli-orchestration",

@@ -5,9 +5,6 @@ trigger_phrases:
   - "post edit quality"
   - "comment hygiene hook"
   - "dist staleness hook"
-  - "cursor post edit quality"
-  - "cursor post tool use"
-  - "cursor quality proxy"
   - "opencode post edit quality"
   - "opencode quality plugin"
   - "opencode system context findings"
@@ -33,7 +30,7 @@ The shared core is `lib/post-edit-router.cjs`. Every runtime uses it through an 
 
 `runChecks()` starts the selected checker under a shared deadline. It returns bounded findings after redacting secret-shaped values. A missing checker returns one `quality-notice` finding. A spawn error or timeout returns no finding. An exit code outside 0 or 1 does the same.
 
-`runDistStalenessCheck()` runs as a separate check for the edited file. It returns a warning banner or `null`. Claude, Codex, Devin, Pi, DSH and Vibe call it. Cursor sends `Write` to Claude's adapter. OpenCode has a separate freshness guard in `.opencode/plugins/system-dist-freshness-guard.js`.
+`runDistStalenessCheck()` runs as a separate check for the edited file. It returns a warning banner or `null`. Claude, Codex, Pi and Vibe call it. OpenCode has a separate freshness guard in `.opencode/plugins/system-dist-freshness-guard.js`.
 
 ---
 
@@ -43,18 +40,15 @@ The shared core is `lib/post-edit-router.cjs`. Every runtime uses it through an 
 |---|---|---|---|---|
 | Claude | `PostToolUse` (`Write|Edit`) | `claude/post-edit-quality.cjs` | `.skilled/hooks/post-edit-quality/claude/post-edit-quality.cjs` | Findings as `hookSpecificOutput.additionalContext` JSON on stdout. Errors are swallowed and exit 0. |
 | Codex | `PostToolUse` (`apply_patch|edit`) | `codex/post-edit-quality.cjs` | `.skilled/hooks/post-edit-quality/codex/post-edit-quality.cjs` | Finding text on stdout. Errors are swallowed and exit 0. |
-| Cursor | `postToolUse` (`Write`) | `cursor/post-tool-use.mjs` | `.skilled/skills/system-spec-kit/runtime/hooks/cursor/post-tool-use.mjs` | Allows the call and returns Claude's output as `agent_message`. A top-level error writes to stderr before approval. |
-| Devin | `PostToolUse` (`^(edit|write)$`) | `devin/post-edit-quality.cjs` | `.skilled/hooks/post-edit-quality/devin/post-edit-quality.cjs` | Findings as `hookSpecificOutput.additionalContext` JSON on stdout. Errors are swallowed and exit 0. |
 | OpenCode | Tool execution and system transform | `opencode/sk-code-post-edit-quality.js` | `.opencode/plugins/sk-code-post-edit-quality.js` | Buffers findings for the next system transform and writes a log. Hook errors are swallowed. |
 | Pi | `tool_result` (`edit|write`) | `pi/post-edit-quality.ts` | `.skilled/hooks/post-edit-quality/pi/post-edit-quality.ts` | Appends finding text to the tool result. Errors leave the result unchanged. |
-| DSH | `tools/post-execute` | `dsh/post-edit-quality.mjs` | `.skilled/hooks/post-edit-quality/dsh/post-edit-quality.mjs` | Adds context to accepted results. It logs errors and returns the downstream result. |
 | Vibe | `post_tool` (`write_file|edit`) | `vibe/post-edit-quality.mjs` | `.vibe/plugins/repo-guards/post-edit-quality.mjs` | Adds findings as `hook_specific_output.additional_context`. Errors go to stderr and exit 0. |
 
 OpenCode stashes the edited path on `tool.execute.before` and checks it on `tool.execute.after`. It drains findings through `experimental.chat.system.transform`.
 
-Claude registers its `PostToolUse` command for `Write|Edit` in `.claude/settings.json`. Codex registers `PostToolUse` for `apply_patch|edit` in `.codex/hooks.json`. Devin registers `PostToolUse` for `^(edit|write)$` in `.devin/hooks.v1.json`. These command entries use a 10-second timeout.
+Claude registers its `PostToolUse` command for `Write|Edit` in `.claude/settings.json`. Codex registers `PostToolUse` for `apply_patch|edit` in `.codex/hooks.json`. These command entries use a 10-second timeout.
 
-Cursor registers the proxy under `postToolUse` in `.cursor/hooks.json` with a 10-second timeout. OpenCode loads plugins through the flat `.opencode/plugins/*.js` glob. Pi loads `.pi/extensions/post-edit-quality.ts`, which imports the adapter. The DSH guard bundle registers it through `.dsh/plugins/repo-guards/index.mjs`. Vibe registers `post_tool` in `.vibe/hooks.toml`.
+OpenCode loads plugins through the flat `.opencode/plugins/*.js` glob. Pi loads `.pi/extensions/post-edit-quality.ts`, which imports the adapter. Vibe registers `post_tool` in `.vibe/hooks.toml`.
 
 ---
 
@@ -65,16 +59,12 @@ post-edit-quality/
 +-- lib/post-edit-router.cjs
 +-- claude/post-edit-quality.cjs
 +-- codex/post-edit-quality.cjs
-+-- cursor/post-tool-use.mjs (symlink to ../../../skills/system-spec-kit/runtime/hooks/cursor/post-tool-use.mjs)
-+-- devin/post-edit-quality.cjs
-+-- dsh/post-edit-quality.mjs
 +-- opencode/sk-code-post-edit-quality.js (symlink to ../../../../.opencode/plugins/sk-code-post-edit-quality.js)
 +-- pi/post-edit-quality.ts
 +-- tests/
 |   +-- post-edit-router.test.cjs
 |   +-- codex-post-edit-quality.test.cjs
-|   +-- devin-post-edit-quality.test.cjs
-|   `-- dsh-post-edit-quality.test.mjs
+|   `-- codex-post-edit-quality.test.cjs
 `-- vibe/post-edit-quality.mjs (symlink to ../../../../.vibe/plugins/repo-guards/post-edit-quality.mjs)
 ```
 
@@ -121,9 +111,6 @@ node --test .skilled/hooks/post-edit-quality/tests/*.test.cjs
 Expected output includes `pass 13` and `fail 0`. The command exits 0.
 
 ```bash
-node --test .skilled/hooks/post-edit-quality/tests/dsh-post-edit-quality.test.mjs
-```
-
 Expected output includes `pass 2` and `fail 0`. The command exits 0.
 
 ```bash

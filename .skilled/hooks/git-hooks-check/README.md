@@ -1,6 +1,6 @@
 ---
 title: "Git Hooks Check: Installed-Hook Verification"
-description: "Checks installed Git hook links during session startup for Claude, Codex, Cursor, Devin, OpenCode, Pi, DSH and Vibe."
+description: "Checks installed Git hook links during session startup for Claude, Codex, OpenCode, Pi and Vibe."
 trigger_phrases:
   - "check git hooks"
   - "git hook verification"
@@ -10,10 +10,6 @@ trigger_phrases:
   - "sessionstart hook guard"
   - "codex git hooks check"
   - "codex sessionstart guard"
-  - "cursor git hooks check"
-  - "cursor sessionstart guard"
-  - "devin git hooks check"
-  - "devin sessionstart guard"
 importance_tier: "normal"
 contextType: "reference"
 ---
@@ -26,7 +22,7 @@ contextType: "reference"
 
 `git-hooks-check/` compares the repository's versioned Git hooks with Git's effective hooks directory. It warns when a hook link is invalid and exits with status 0 so the check does not stop a session.
 
-Claude, Codex, Cursor and Devin have browsing links in this folder. All eight runtimes call `.skilled/bin/check-git-hooks.sh`, directly or through a startup adapter.
+Claude and Codex have browsing links in this folder. All five runtimes call `.skilled/bin/check-git-hooks.sh`, directly or through a startup adapter.
 
 The concern key is `git-hooks-check`. Its switch is `SYSTEM_GIT_HOOKS_CHECK_DISABLED`. `SYSTEM_HOOKS_DISABLED=1` is the master switch.
 
@@ -59,20 +55,16 @@ On drift, the script writes one line to stderr with each invalid hook and the fi
 |---|---|---|---|---|
 | Claude | `SessionStart` | `.skilled/hooks/git-hooks-check/claude/check-git-hooks.sh` | `.skilled/bin/check-git-hooks.sh` | The drift warning on stderr. Timeout: 3 seconds. |
 | Codex | `SessionStart` | `.skilled/hooks/git-hooks-check/codex/check-git-hooks.sh` | `.skilled/bin/check-git-hooks.sh` | The drift warning on stderr. Timeout: 3 seconds. |
-| Cursor | `sessionStart` | `.skilled/hooks/git-hooks-check/cursor/check-git-hooks.sh` | `.skilled/bin/check-git-hooks.sh` | The drift warning on stderr. Timeout: 10 seconds. |
-| Devin | `SessionStart` | `.skilled/hooks/git-hooks-check/devin/check-git-hooks.sh` | `.skilled/bin/check-git-hooks.sh` | The drift warning on stderr. Timeout: 3 seconds. |
 | OpenCode | `session.created` | `.opencode/plugins/session-cleanup.js` | `.opencode/plugins/session-cleanup.js` | A startup warning in the system context. Guard timeout: 8 seconds. |
 | Pi | `session_start` for `startup` or `new` | `.pi/extensions/session-start-advisories.ts` | `.skilled/skills/system-spec-kit/runtime/hooks/pi/session-start-advisories.ts` | A warning notification. Timeout: 5 seconds. |
-| DSH | `agent/created` for `startup` | `.dsh/plugins/repo-guards/adapters/session-start-advisories.mjs` | `.skilled/skills/system-spec-kit/runtime/hooks/dsh/session-start-advisories.mjs` | An injected notice labelled `check-git-hooks`. Timeout: 5 seconds. |
 | Vibe | `session_start` | `.vibe/hooks.toml` entry `session-start` | `.skilled/hooks/session-lifecycle/vibe/session-start.mjs` | A guard warning in `additional_context`. |
 
-Claude registers the check in `.claude/settings.json`. Codex registers it in `.codex/hooks.json`. Cursor registers it in `.cursor/hooks.json`. Devin registers it in `.devin/hooks.v1.json`.
+Claude registers the check in `.claude/settings.json`. Codex registers it in `.codex/hooks.json`.
 
 OpenCode loads plugins through the flat `.opencode/plugins/` glob. `session-cleanup.js` runs this check with its other startup guards.
 
 Pi's extension entry is `.pi/extensions/session-start-advisories.ts`. It imports the adapter in the table.
 
-`.dsh/patches/guards.patch.yml` loads `.dsh/plugins/repo-guards/index.mjs`. The bundle imports the DSH adapter from its `adapters/` directory.
 
 Vibe registers `session-start` in `.vibe/hooks.toml`. The handler calls `.skilled/hooks/session-lifecycle/vibe/session-start.mjs`, which gets startup guard warnings from `.vibe/plugins/repo-guards/session-cleanup.mjs`.
 
@@ -87,10 +79,6 @@ git-hooks-check/
 |   `-- check-git-hooks.sh -> ../../../bin/check-git-hooks.sh
 +-- codex/
 |   `-- check-git-hooks.sh -> ../../../bin/check-git-hooks.sh
-+-- cursor/
-|   `-- check-git-hooks.sh -> ../../../bin/check-git-hooks.sh
-`-- devin/
-    `-- check-git-hooks.sh -> ../../../bin/check-git-hooks.sh
 ```
 
 These four folders hold browsing symlinks. The other runtime entries live in their runtime integration folders.

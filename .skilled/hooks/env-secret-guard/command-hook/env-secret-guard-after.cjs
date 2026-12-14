@@ -3,7 +3,7 @@
 // MODULE: Command-Hook env-secret-guard After-Call Entry
 // ───────────────────────────────────────────────────────────────────
 // STATUS: wired through hook-registry.json as a PostToolUse hook for Claude
-// Code, Codex and Devin and a postToolUse hook for Cursor.
+// Code and Codex.
 //
 // The Codex hook installer identifies a hook by its script path, so one script
 // cannot be registered on two events. This entry gives the after-call

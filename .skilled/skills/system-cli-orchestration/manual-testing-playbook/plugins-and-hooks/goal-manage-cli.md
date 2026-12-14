@@ -11,7 +11,7 @@ stage: routing
 expected_intent: UNKNOWN
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
-version: 1.5.2.0
+version: 1.5.3.0
 ---
 
 # Goal Manage CLI: Session Isolation And Legacy Cutover
@@ -20,13 +20,13 @@ version: 1.5.2.0
 
 This scenario validates the runtime-neutral goal core without touching operator state. It proves that two sessions keep different goals, missing identity never writes or injects, aggregate diagnostics do not reveal raw session ids, legacy state requires explicit ownership, malformed legacy data can only be archived, and rollback disables injection while preserving every state layout.
 
-OpenCode's native `opencode-goal` plugin is a separate regression control. Pi is the fully supported cross-runtime path. Cursor and Devin are injection-only because their prompt surfaces do not receive the hook's native session id; Cursor additionally answers a session-free packet read. Claude Code and Codex keep their native host goal command and are outside this scenario. Section G proves the packet-bound path: the packet's `goal.md` is the directive, its frontmatter never reaches an output, and the resend reminder tracks the durable slice.
+OpenCode's native `opencode-goal` plugin is a separate regression control. Pi is the fully supported cross-runtime path. Claude Code and Codex keep their native host goal command and are outside this scenario. Section G proves the packet-bound path: the packet's `goal.md` is the directive, its frontmatter never reaches an output, and the resend reminder tracks the durable slice.
 
 ---
 
 ## 2. SCENARIO CONTRACT
 
-- Preconditions: Node is available; the goal core, CLI, Pi adapter, and Cursor adapter exist; every command uses a fresh `OPENCODE_GOAL_STATE_DIR`.
+- Preconditions: Node is available; the goal core, CLI and Pi adapter exist; every command uses a fresh `OPENCODE_GOAL_STATE_DIR`.
 - Real user request: `Keep two Pi sessions focused on different goals without either session seeing or replacing the other goal.`
 - Prompt: `Verify the goal system keeps two native sessions isolated, refuses unbound access, migrates legacy state only to an explicit owner, archives malformed legacy state without data loss, and can be disabled without deleting state.`
 - Expected signals: Session A and B show distinct objectives; all unbound current-session actions fail with `MISSING_SESSION_ID`; `doctor` reports counts but not raw ids; legacy-only scoped reads return no goal; explicit migration binds exactly one empty target and archives the singleton; an occupied target stays unchanged; malformed legacy bytes survive `legacy-archive`; disabled adapters emit no goal block.
@@ -135,12 +135,9 @@ Expected: inspect reports `malformed`; migrate fails with `LEGACY_GOAL_MALFORMED
 
 ```bash
 OPENCODE_GOAL_DISABLED=1 node "$GOAL_CLI" --runtime pi --session session-b --workspace "$WORKSPACE" show
-
-printf '%s' '{"session_id":"session-b","workspace_roots":["'"$WORKSPACE"'"]}' \
-  | OPENCODE_GOAL_DISABLED=1 node .skilled/hooks/goal/cursor/goal-inject.mjs
 ```
 
-Expected: CLI management fails with `PLUGIN_DISABLED`; Cursor returns only `{"permission":"allow"}` with no `agent_message`. Pi rollback uses `-extensions/goal-context.ts` in `.pi/settings.json`; preserve the state root and do not merge scoped files into `active-goal.json`.
+Expected: CLI management fails with `PLUGIN_DISABLED`. Pi rollback uses `-extensions/goal-context.ts` in `.pi/settings.json`; preserve the state root and do not merge scoped files into `active-goal.json`.
 
 ### G. Packet binding, frontmatter containment and the resend reminder
 
@@ -155,12 +152,10 @@ node "$GOAL_CLI" show --runtime pi --session session-c --workspace "$WORKSPACE"
 node "$GOAL_CLI" resent --runtime pi --session session-c --workspace "$WORKSPACE"
 node "$GOAL_CLI" log "playbook run | Done | section G" --runtime pi --session session-c --workspace "$WORKSPACE"
 node "$GOAL_CLI" bind ../outside --runtime pi --session session-c --workspace "$WORKSPACE"
-printf '%s' '{"session_id":"session-c","workspace_roots":["'"$WORKSPACE"'"]}' | node .skilled/hooks/goal/cursor/goal-inject.mjs
-printf '%s' '{"session_id":"session-c","hook_event_name":"UserPromptSubmit","cwd":"'"$WORKSPACE"'"}' | node .skilled/hooks/goal/devin/goal-inject.mjs
 node "$GOAL_CLI" unbind --runtime pi --session session-c --workspace "$WORKSPACE"
 ```
 
-Expected: `packet` reports `packet_nested=true`, `packet_budget=`, and a `chat_slice` with no `---` fence and no `session_id:` line; `bind` reports `mutation=bound`, `packet_bound=true`, `resend_pending=true`; `show` reports an `objective=` starting with `Execute <packet>/goal.md.` and an `injection_preview` carrying the packet's `criteria:` lines and no frontmatter; `resent` flips `resend_pending=false`; `log` appends one row below the packet's log anchor and leaves everything above it byte-identical; `bind ../outside` fails with `PACKET_GOAL_NOT_FOUND`; the Cursor and Devin adapters carry the brief and, before `resent`, a `[goal_resend_pending]` line; `unbind` reports `packet_state=unbound` and `packet_bound=false`. A second `bind` through `specs/.../038-goal-unification` from another session while the first still logs must not lose rows: both take the same real-path lock under the workspace state root. Revert the appended log row afterwards, or run against a scratch copy of the packet.
+Expected: `packet` reports `packet_nested=true`, `packet_budget=`, and a `chat_slice` with no `---` fence and no `session_id:` line; `bind` reports `mutation=bound`, `packet_bound=true`, `resend_pending=true`; `show` reports an `objective=` starting with `Execute <packet>/goal.md.` and an `injection_preview` carrying the packet's `criteria:` lines and no frontmatter; `resent` flips `resend_pending=false`; `log` appends one row below the packet's log anchor and leaves everything above it byte-identical; `bind ../outside` fails with `PACKET_GOAL_NOT_FOUND`; `unbind` reports `packet_state=unbound` and `packet_bound=false`. A second `bind` through `specs/.../038-goal-unification` from another session while the first still logs must not lose rows: both take the same real-path lock under the workspace state root. Revert the appended log row afterwards, or run against a scratch copy of the packet.
 
 ### Automated companion gate
 
@@ -169,9 +164,7 @@ node --test \
   .skilled/hooks/goal/lib/goal-slice.test.cjs \
   .skilled/hooks/goal/lib/goal-core.test.cjs \
   .skilled/hooks/goal/bin/goal.test.cjs \
-  .skilled/hooks/goal/pi/goal-pi.test.mjs \
-  .skilled/hooks/goal/cursor/goal-cursor.test.mjs \
-  .skilled/hooks/goal/devin/goal-devin.test.mjs
+  .skilled/hooks/goal/pi/goal-pi.test.mjs
 ```
 
 ---
@@ -183,8 +176,6 @@ node --test \
 | `.skilled/hooks/goal/lib/goal-core.cjs` | Scope validation, isolated lifecycle, aggregate diagnostics, and legacy quarantine. |
 | `.skilled/hooks/goal/bin/goal.cjs` | Session-bound management and explicit legacy action envelope. |
 | `.skilled/hooks/goal/pi/goal-context.ts` | Pi native identity and `/goal-pi`. |
-| `.skilled/hooks/goal/cursor/goal-inject.mjs` | Cursor session-bound injection. |
-| `.skilled/hooks/goal/devin/goal-inject.mjs` | Devin session-bound injection. |
 | `.skilled/hooks/goal/lib/goal-slice.cjs` | Packet `goal.md` projections shared with the OpenCode plugin. |
 | `.skilled/hooks/goal/README.md` | Current state layout, support matrix, failure contract, and rollback. |
 

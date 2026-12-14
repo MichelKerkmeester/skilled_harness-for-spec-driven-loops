@@ -21,7 +21,7 @@ import { definePlugin } from './lib/v2-bridge.js';
 import { tool } from './lib/tool-identity.js';
 
 const require = createRequire(import.meta.url);
-// The policy is a .cjs core so the command hooks, Pi and DSH run the same rules.
+// The policy is a .cjs core so the command hooks and Pi run the same rules.
 const guardCore = require('../hooks/env-secret-guard/lib/env-secret-guard.cjs');
 const guardWatch = require('../hooks/env-secret-guard/lib/env-secret-watch.cjs');
 

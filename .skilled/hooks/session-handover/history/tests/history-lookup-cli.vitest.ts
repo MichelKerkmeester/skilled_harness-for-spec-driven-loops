@@ -12,7 +12,6 @@ import { DatabaseSync } from 'node:sqlite';
 
 import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { dshProjectKey } from '../../../shared/session-readers/dsh.mjs';
 import { piProjectDirectory } from '../../../shared/session-readers/pi.mjs';
 import {
   ensureStateDir,
@@ -241,98 +240,6 @@ function createPiFixture(label: string): LocatorFixture {
   return { home, locator };
 }
 
-function createDevinFixture(label: string): LocatorFixture {
-  const sessionId = sessionIdFor(label);
-  const home = tempHome();
-  const workspace = process.cwd();
-  const dataDirectory = join(home, '.local', 'share', 'devin', 'cli');
-  writeJson(join(dataDirectory, 'transcripts', `${sessionId}.json`), {
-    schema_version: 'ATIF-v1.7',
-    session_id: sessionId,
-    steps: [
-      {
-        step_id: 1,
-        timestamp: new Date(NOW_MS).toISOString(),
-        source: 'user',
-        message: 'Find the authenticate handler in src/auth.ts.',
-      },
-      {
-        step_id: 2,
-        timestamp: new Date(NOW_MS + 1000).toISOString(),
-        source: 'agent',
-        message: 'The authenticate handler is in src/auth.ts.',
-      },
-    ],
-  });
-
-  const database = new DatabaseSync(join(dataDirectory, 'sessions.db'));
-  try {
-    database.exec('CREATE TABLE sessions (id TEXT, working_directory TEXT, last_activity_at INTEGER)');
-    database
-      .prepare('INSERT INTO sessions (id, working_directory, last_activity_at) VALUES (?, ?, ?)')
-      .run(sessionId, workspace, NOW_MS);
-  } finally {
-    database.close();
-  }
-
-  const locator = buildLocator({
-    runtime: 'devin',
-    sessionId,
-    cwd: workspace,
-    mintedAt: new Date(NOW_MS).toISOString(),
-  });
-  return { home, locator };
-}
-
-function createDshFixture(label: string, sessionFolder = process.cwd()): LocatorFixture {
-  const sessionId = sessionIdFor(label);
-  const home = tempHome();
-  const workspace = sessionFolder;
-  const directory = join(home, '.dsh', 'sessions', dshProjectKey(workspace), sessionId);
-  writeJsonl(join(directory, 'session.v1.jsonl'), [
-    {
-      type: 'session',
-      version: 4,
-      id: sessionId,
-      timestamp: new Date(NOW_MS).toISOString(),
-      cwd: workspace,
-    },
-    {
-      type: 'user/message',
-      seq: 1,
-      data: {
-        role: 'user',
-        id: 'dsh-u1',
-        source: { kind: 'user' },
-        content: [{ type: 'text', text: 'Find the authenticate handler in src/auth.ts.' }],
-      },
-    },
-    {
-      type: 'assistant/message',
-      seq: 2,
-      data: {
-        turn: 1,
-        step: 1,
-        message: {
-          role: 'assistant',
-          id: 'dsh-a1',
-          content: [{ type: 'text', text: 'The authenticate handler is in src/auth.ts.' }],
-        },
-      },
-    },
-  ]);
-
-  const locator = buildLocator({
-    runtime: 'dsh',
-    sessionId,
-    cwd: workspace,
-    mintedAt: new Date(NOW_MS).toISOString(),
-  });
-  return { home, locator };
-}
-
-// Vibe keeps one folder per session under its home; the folder is the
-// `transcript_path` a hook receives and the reader parses its journal.
 function createVibeFixture(label: string): LocatorFixture {
   const sessionId = sessionIdFor(label);
   const home = tempHome();
@@ -615,43 +522,6 @@ describe('history lookup CLI', () => {
   });
 });
 
-describe('history lookup CLI for a session started in a subfolder', () => {
-  it('redeems from the checkout root and reads the session where it ran', async () => {
-    const folder = join(WORKSPACE, 'packages', 'app');
-    mkdirSync(folder, { recursive: true });
-    const fixture = createDshFixture('dsh-subfolder', folder);
-    expect(fixture.locator.workspace).toBe(WORKSPACE);
-    expect(fixture.locator.sessionDirectory).toBe(folder);
-    saveLocator(fixture.locator.sessionId, fixture.locator);
-
-    const payload = payloadFrom(await invoke(fixture, 'search', { query: 'authenticate' }, { runtime: 'dsh' }));
-    expect((payload.references as unknown[]).length).toBeGreaterThan(0);
-  });
-
-  it('refuses a locator whose session folder was swapped after minting', async () => {
-    const folder = join(WORKSPACE, 'packages', 'app');
-    const other = join(WORKSPACE, 'packages', 'other');
-    mkdirSync(folder, { recursive: true });
-    mkdirSync(other, { recursive: true });
-    const fixture = createDshFixture('dsh-swapped-folder', folder);
-    saveLocator(fixture.locator.sessionId, { ...fixture.locator, sessionDirectory: other });
-
-    const result = await invoke(fixture, 'search', { query: 'authenticate' }, { runtime: 'dsh' });
-    expect(result.exitCode).toBe(2);
-    expect(result.output).toMatch(/session_not_found|session_mismatch|handle_mismatch/);
-  });
-});
-
-describe('history lookup CLI on a Devin store', () => {
-  it('prints the search reply for a Devin locator', async () => {
-    const fixture = createDevinFixture('devin-ready');
-    saveLocator(fixture.locator.sessionId, fixture.locator);
-
-    const payload = payloadFrom(await invoke(fixture, 'search', { query: 'authenticate' }, { runtime: 'devin' }));
-    expect((payload.references as unknown[]).length).toBeGreaterThan(0);
-  });
-});
-
 describe('history lookup CLI on a Vibe journal', () => {
   it('prints the search reply for a Vibe locator', async () => {
     const fixture = createVibeFixture('vibe-ready');
@@ -668,7 +538,6 @@ describe('history lookup CLI on a Vibe journal', () => {
 
 describe.each([
   ['pi', createPiFixture],
-  ['dsh', createDshFixture],
 ] as const)('history lookup CLI on %s fixtures', (runtime, createStoreFixture) => {
   it('prints the search reply for a locator built from the session identity', async () => {
     const fixture = createStoreFixture(`${runtime}-happy`);

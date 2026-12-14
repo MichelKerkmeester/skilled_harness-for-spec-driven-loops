@@ -373,13 +373,13 @@ describe('matchDispatchShape', () => {
   });
 
   it('does not expose prose or quoted payloads as direct matches', () => {
-    expect(matchDispatchShape('printf "devin -p task"')).toBeNull();
-    expect(matchDispatchShape('echo "cursor-agent -p task"')).toBeNull();
-    expect(matchDispatchShape('"devin -p task"')).toBeNull();
+    expect(matchDispatchShape('printf "claude -p task"')).toBeNull();
+    expect(matchDispatchShape('echo "claude -p task"')).toBeNull();
+    expect(matchDispatchShape('"claude -p task"')).toBeNull();
   });
 
   it('records a quote-safe command-position executor as a direct dispatch', () => {
-    expect(matchDispatchShape('"devin" -p "task"')).toEqual({ skill: 'cli-devin' });
+    expect(matchDispatchShape('"claude" -p "task"')).toEqual({ skill: 'cli-claude-code' });
     expect(matchDispatchShape('"/usr/local/bin/pi" --offline -p "x"')).toEqual({ skill: 'cli-pi' });
   });
 
@@ -410,52 +410,50 @@ describe('inspectDispatch', () => {
     ['direct OpenCode', 'opencode run "task"', { kind: 'direct', executor: 'cli-opencode' }],
     ['direct Claude', 'claude --print "task"', { kind: 'direct', executor: 'cli-claude-code' }],
     ['direct Codex', 'codex exec --full-auto -p "task"', { kind: 'direct', executor: 'cli-codex' }],
-    ['direct Devin', 'devin -p "task"', { kind: 'direct', executor: 'cli-devin' }],
-    ['direct Cursor', 'cursor-agent -p "task"', { kind: 'direct', executor: 'cli-cursor' }],
     ['direct Pi', 'pi --offline -p "task"', { kind: 'direct', executor: 'cli-pi' }],
-    ['transparent env wrapper', 'env KEY=value devin -p "task"', { kind: 'direct', executor: 'cli-devin' }],
-    ['prose payload', 'printf "devin -p task"', { kind: 'none' }],
-    ['echo payload', 'echo "cursor-agent -p task"', { kind: 'none' }],
-    ['quoted prose', '"devin -p task"', { kind: 'none' }],
+    ['transparent env wrapper', 'env KEY=value claude -p "task"', { kind: 'direct', executor: 'cli-claude-code' }],
+    ['prose payload', 'printf "claude -p task"', { kind: 'none' }],
+    ['echo payload', 'echo "claude -p task"', { kind: 'none' }],
+    ['quoted prose', '"claude -p task"', { kind: 'none' }],
     // A quote-safe command-position executor is the unquoted binary by another name; quoting it
     // must not drop the command out of authorization or the audit trail.
-    ['quote-safe executor', '"devin" -p "task"', { kind: 'direct', executor: 'cli-devin' }],
-    ['quote-safe path executor', '"/usr/local/bin/cursor-agent" -p task', { kind: 'direct', executor: 'cli-cursor' }],
-    ['quoted executor without print flag', '"devin" auth status', { kind: 'none' }],
-    ['bare executor without print flag', 'devin auth status', { kind: 'none' }],
+    ['quote-safe executor', '"claude" -p "task"', { kind: 'direct', executor: 'cli-claude-code' }],
+    ['quote-safe path executor', '"/usr/local/bin/pi" -p task', { kind: 'direct', executor: 'cli-pi' }],
+    ['quoted executor without print flag', '"claude" auth status', { kind: 'none' }],
+    ['bare executor without print flag', 'claude auth status', { kind: 'none' }],
     // A bare pi CLI subcommand (list/auth/doctor/...) is not a dispatch: no print flag, no
     // payload. The preflight lint must not treat it as ambiguous dispatch evidence.
     ['bare pi subcommand', 'pi list', { kind: 'none' }],
     ['bare pi flagless run', 'pi --offline --approve', { kind: 'none' }],
     // A print flag in an unrelated segment must not turn a bare executor token elsewhere
     // into dispatch evidence (echo -p prints a literal flag).
-    ['stray print flag in unrelated segment', 'git status && echo -p && devin auth status', { kind: 'none' }],
-    ['quoted executor as an argument stays prose', 'echo "devin" -p "hi"', { kind: 'none' }],
+    ['stray print flag in unrelated segment', 'git status && echo -p && claude auth status', { kind: 'none' }],
+    ['quoted executor as an argument stays prose', 'echo "claude" -p "hi"', { kind: 'none' }],
     ['variable executor', '$CLI -p task', { kind: 'ambiguous' }],
-    ['alias-shaped command', 'alias d=devin; d -p task', { kind: 'ambiguous' }],
-    ['command substitution', '$(devin -p task)', { kind: 'ambiguous' }],
-    ['quoted command substitution', 'echo "$(devin -p task)"', { kind: 'ambiguous' }],
+    ['alias-shaped command', 'alias d=claude; d -p task', { kind: 'ambiguous' }],
+    ['command substitution', '$(claude -p task)', { kind: 'ambiguous' }],
+    ['quoted command substitution', 'echo "$(claude -p task)"', { kind: 'ambiguous' }],
     ['quoted codex substitution', 'echo "$(codex exec task)"', { kind: 'ambiguous' }],
     ['codex substitution', '$(codex exec task)', { kind: 'ambiguous' }],
     ['backtick codex substitution', 'echo "`codex exec task`"', { kind: 'ambiguous' }],
     ['variable then executor words', 'echo $X codex exec', { kind: 'none' }],
-    ['unknown wrapper', 'unknown-wrapper devin -p task', { kind: 'ambiguous' }],
-    ['variable prompt', 'devin -p "$TASK"', { kind: 'ambiguous' }],
+    ['unknown wrapper', 'unknown-wrapper claude -p task', { kind: 'ambiguous' }],
+    ['variable prompt', 'claude -p "$TASK"', { kind: 'ambiguous' }],
     ['print flag beside a variable argument', 'mkdir -p "$DIR"', { kind: 'none' }],
     ['node print flag beside a variable argument', 'node -p "$EXPR"', { kind: 'none' }],
-    ['bash -c wrapped dispatch', "bash -c 'devin -p task'", { kind: 'direct', executor: 'cli-devin' }],
+    ['bash -c wrapped dispatch', "bash -c 'claude -p task'", { kind: 'direct', executor: 'cli-claude-code' }],
     ['sh -c wrapped dispatch', "sh -c 'opencode run task'", { kind: 'direct', executor: 'cli-opencode' }],
     ['zsh -c wrapped dispatch', "zsh -c 'codex exec task'", { kind: 'direct', executor: 'cli-codex' }],
     // A double-quoted payload ends at its closing quote, not at the first escaped one inside it.
-    ['bash -c payload with escaped quotes', String.raw`bash -c "devin -p \"fix the bug\" </dev/null"`, { kind: 'direct', executor: 'cli-devin' }],
-    ['bash -c payload with an escaped quoted path', String.raw`bash -c "cd \"/tmp/my dir\" && devin -p task </dev/null"`, { kind: 'direct', executor: 'cli-devin' }],
+    ['bash -c payload with escaped quotes', String.raw`bash -c "claude -p \"fix the bug\" </dev/null"`, { kind: 'direct', executor: 'cli-claude-code' }],
+    ['bash -c payload with an escaped quoted path', String.raw`bash -c "cd \"/tmp/my dir\" && claude -p task </dev/null"`, { kind: 'direct', executor: 'cli-claude-code' }],
     // An expansion inside the payload still fails closed, so `bash -c "$CMD"` never reads as none.
-    ['bash -c payload with an expansion', String.raw`bash -c "cd \"$DIR\" && devin -p task </dev/null"`, { kind: 'ambiguous' }],
-    ['bash -c payload that only quotes a dispatch', String.raw`bash -c "echo \"devin -p task\""`, { kind: 'none' }],
+    ['bash -c payload with an expansion', String.raw`bash -c "cd \"$DIR\" && claude -p task </dev/null"`, { kind: 'ambiguous' }],
+    ['bash -c payload that only quotes a dispatch', String.raw`bash -c "echo \"claude -p task\""`, { kind: 'none' }],
     // Every wrapper is read, so a dispatch in a later wrapper is still seen.
-    ['dispatch in the second of two wrappers', String.raw`bash -c 'true' ; bash -c "devin -p task </dev/null"`, { kind: 'direct', executor: 'cli-devin' }],
-    ['dispatches in two wrappers', "bash -c 'devin -p task' ; sh -c 'opencode run task'", { kind: 'ambiguous' }],
-    ['two dispatch segments', 'devin -p task && cursor-agent -p task', { kind: 'ambiguous' }],
+    ['dispatch in the second of two wrappers', String.raw`bash -c 'true' ; bash -c "claude -p task </dev/null"`, { kind: 'direct', executor: 'cli-claude-code' }],
+    ['dispatches in two wrappers', "bash -c 'claude -p task' ; sh -c 'opencode run task'", { kind: 'ambiguous' }],
+    ['two dispatch segments', 'claude -p task && claude -p task', { kind: 'ambiguous' }],
     ['unsupported redirection without dispatch', 'cat x >> out', { kind: 'none' }],
     ['pipeline without dispatch', 'npm run build 2>&1 | tee log', { kind: 'none' }],
     ['heredoc without dispatch', 'cat <<EOF\nplain text\nEOF', { kind: 'none' }],
@@ -465,12 +463,12 @@ describe('inspectDispatch', () => {
   });
 
   it('inspects a dispatch segment without borrowing a match from another segment', () => {
-    expect(inspectDispatch('printf "devin -p task"; git status')).toEqual({ kind: 'none' });
-    expect(inspectDispatch('git status && devin -p task')).toEqual({ kind: 'direct', executor: 'cli-devin' });
+    expect(inspectDispatch('printf "claude -p task"; git status')).toEqual({ kind: 'none' });
+    expect(inspectDispatch('git status && claude -p task')).toEqual({ kind: 'direct', executor: 'cli-claude-code' });
   });
 
   it('bounds malformed and overlong input without throwing', () => {
-    expect(inspectDispatch('devin -p "unterminated')).toEqual({ kind: 'ambiguous' });
+    expect(inspectDispatch('claude -p "unterminated')).toEqual({ kind: 'ambiguous' });
     expect(inspectDispatch('x'.repeat(100_000))).toEqual({ kind: 'none' });
     expect(inspectDispatch(null)).toEqual({ kind: 'none' });
   });
@@ -515,38 +513,6 @@ describe('resolveDispatchPacket', () => {
     expect(commands).toHaveLength(1);
     expect(commands[0].entry.skill).toBe('cli-opencode');
     expect(commands[0].text).toBe("opencode run -m p/m 'x' </dev/null");
-  });
-
-  it('recognizes dsh headless tasks through env, shell and pipe wrappers', () => {
-    const commands = [
-      ['headless shorthand', 'dsh headless -'],
-      ['profile form', 'dsh --profile headless --json -'],
-      ['profile form with task text', 'dsh --profile headless --json "task" -'],
-      ['environment prefix', 'DSH_HOME=/tmp/dsh-home dsh --profile headless --json -'],
-      ['expanded home prefix', 'DSH_HOME="$RUN_DIR/.dsh-home" dsh --profile headless --json -'],
-      ['env with a cleared environment', 'env -i DSH_HOME=/tmp/dsh-home dsh --profile headless --json -'],
-      ['npm package', 'npx -y @deepseek-ai/dsh@0.2.2 --profile headless --json -'],
-      ['bash wrapper', "bash -c 'dsh --profile headless --json -'"],
-      ['sh wrapper', 'sh -c "dsh headless --json -"'],
-      ['stdin pipe', 'printf prompt | dsh --profile headless --json -'],
-    ];
-    for (const [label, command] of commands) {
-      expect(resolveDispatchPacket(command)?.skill, `dsh dispatch not resolved (${label})`).toBe('cli-deepseek-harness');
-    }
-  });
-
-  it('does not recognize dsh management, help, version or config-dump commands', () => {
-    const commands = [
-      'dsh plugin --profile x add y',
-      'dsh --profile headless --help',
-      'dsh --profile headless -h',
-      'dsh --profile headless --version',
-      'dsh --profile headless -V',
-      'dsh --profile headless --dump-config',
-      'dsh --profile headless --dump-default-config',
-      'dsh --profile headless --dump-config-schema',
-    ];
-    for (const command of commands) expect(resolveDispatchPacket(command)).toBeNull();
   });
 
   it('reads a heredoc operator inside a quoted prompt as text', () => {
@@ -614,8 +580,7 @@ describe('Mistral Vibe dispatch recognition', () => {
 describe('DISPATCH_SHAPES', () => {
   it('exposes the skill + packetPath pairs the preflight lint twin resolves SKILL.md from', () => {
     expect(DISPATCH_SHAPES.map((shape) => shape.skill)).toEqual([
-      'cli-opencode', 'cli-claude-code', 'cli-codex', 'cli-devin', 'cli-cursor', 'cli-pi', 'cli-deepseek-harness',
-      'cli-mistral-vibe',
+      'cli-opencode', 'cli-claude-code', 'cli-codex', 'cli-pi', 'cli-mistral-vibe',
     ]);
     expect(DISPATCH_SHAPES.every((shape) => typeof shape.packetPath === 'string' && shape.test instanceof RegExp)).toBe(true);
   });
@@ -632,13 +597,9 @@ describe('DISPATCH_SHAPES', () => {
     expect(skillFor('opencode run "x" </dev/null')).toBe('cli-opencode');
     expect(skillFor('claude -p "x"')).toBe('cli-claude-code');
     expect(skillFor('codex exec --full-auto -p "x"')).toBe('cli-codex');
-    expect(skillFor('devin -p "x" </dev/null')).toBe('cli-devin');
-    expect(skillFor('cursor-agent -p "x" --model composer-2.5')).toBe('cli-cursor');
     expect(skillFor('grep -q pattern file.txt')).toBeNull();
     expect(skillFor('pi --offline -p "x" </dev/null')).toBe('cli-pi');
     // A bare interactive launch (no print flag) or unrelated bash is never a dispatch.
-    expect(skillFor('devin auth status')).toBe(null);
-    expect(skillFor('cursor-agent --help')).toBe(null);
     expect(skillFor('git status && ls -la')).toBe(null);
     // A print flag after a shell separator belongs to the second command, not the first.
     expect(skillFor('pi install && claude -p "x"')).toBe('cli-claude-code');
@@ -661,11 +622,7 @@ describe('executorSkill', () => {
       // Any `opencode<digits>` basename stays the OpenCode executor, so a renamed launcher is audited.
       ['opencode9', 'cli-opencode'],
       ['cli-opencode', 'cli-opencode'],
-      ['devin', 'cli-devin'],
-      ['pi', 'cli-pi'],
-      ['cursor-agent', 'cli-cursor'],
-      ['cursor', 'cli-cursor'],
-      ['cli-cursor', 'cli-cursor'],
+        ['pi', 'cli-pi'],
     ];
     for (const [name, skill] of cases) expect(executorSkill(name), name).toBe(skill);
 

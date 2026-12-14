@@ -130,8 +130,8 @@ describe('root coverage parity', () => {
     }
   });
 
-  it('keeps root README.md and the five runtime mirrors out of both lanes', () => {
-    const decidedOut = ['README.md', '.claude', '.codex', '.cursor', '.devin', '.pi'];
+  it('keeps root README.md and the runtime mirrors out of both lanes', () => {
+    const decidedOut = ['README.md', '.claude', '.codex', '.pi'];
     for (const entry of decidedOut) {
       expect(CORPUS_ROOTS, `${entry} must not join the trigger-index roots`).not.toContain(entry);
       expect(DEFAULT_ROOTS, `${entry} must not join the ripgrep roots`).not.toContain(entry);

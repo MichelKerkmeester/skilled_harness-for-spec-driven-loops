@@ -140,7 +140,7 @@ Discover before invoking (`search_tools()` / `tool_info()`). The route choice pe
 2. **NEVER auto-apply the yolo `app.asar` patch** without explicit consent and a stated `figma-ds-cli unpatch` rollback. Never patch during install or routine startup.
 3. **NEVER run a destructive verb via the active-selection fallback**, and require an explicit target id/name.
 4. **NEVER expose or paste the daemon token** (`~/.figma-ds-cli/.daemon-token`) in user-facing output, and keep all local services bound to `127.0.0.1`.
-5. **NEVER run or recommend `init-agent` by default**, because it writes `AGENTS.md`/`.cursor/rules` into the working repo.
+5. **NEVER run or recommend `init-agent` by default**, because it writes `AGENTS.md` and an editor rules file into the working repo.
 6. **NEVER claim a Figma MCP route works** until discovery confirms it: `list_tools()`/`tool_info()` for the Code Mode `figma` manual, the runtime's tool list for the native server.
 7. **NEVER register the official server under another client's name** to get past Figma's OAuth allowlist. That bypasses Figma's policy and is not supported.
 

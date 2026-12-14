@@ -1,1 +1,0 @@
-../../.skilled/hooks/mcp-route-guard/devin/mcp-route-guard.cjs

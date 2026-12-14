@@ -1,6 +1,6 @@
 ---
 title: "Codex Global Hooks Check: Session-Start Drift Check"
-description: "Checks the Codex user-global hook file for duplicate or orphaned repository entries. Claude, Cursor, Devin, OpenCode, Pi and DSH run the check at session start."
+description: "Checks the Codex user-global hook file for duplicate or orphaned repository entries. Claude, OpenCode and Pi run the check at session start."
 trigger_phrases:
   - "codex global hooks check"
   - "codex hook drift"
@@ -13,8 +13,6 @@ trigger_phrases:
   - "codex hook drift check"
   - "codex hooks watchdog link"
   - "codex watchdog opencode entry"
-  - "cursor codex hook drift"
-  - "devin codex hook drift"
   - "sessionstart hook drift"
 importance_tier: "normal"
 contextType: "reference"
@@ -28,7 +26,7 @@ contextType: "reference"
 
 `codex-global-hooks-check/` indexes the check for duplicate and stale Codex hook entries. The installer compares the project hook list in `.codex/hooks.json` with the user-global file at `~/.codex/hooks.json`.
 
-The shared check lives in `.skilled/bin/install-codex-hooks.mjs`. Claude, Cursor, Devin, OpenCode, Pi and DSH run it at session start. Codex has no runtime entry for the check. Its user-global file is the target.
+The shared check lives in `.skilled/bin/install-codex-hooks.mjs`. Claude, OpenCode and Pi run it at session start. Codex has no runtime entry for the check. Its user-global file is the target.
 
 Two concern keys control these paths. `hook-install` uses `SYSTEM_HOOK_INSTALL_DISABLED`. `codex-watchdog` uses `CODEX_HOOKS_WATCHDOG_DISABLED`. `SYSTEM_HOOKS_DISABLED` turns off both concerns.
 
@@ -64,20 +62,15 @@ The check runs from linked worktrees because it writes nothing. A dry run or rec
 |---|---|---|---|---|
 | Claude | `SessionStart` | `node .skilled/bin/install-codex-hooks.mjs --check` | `.skilled/bin/install-codex-hooks.mjs` | Adds one context line on failure. The check output stays hidden. |
 | Codex | None | None | None | Nothing. The installer checks Codex user-global hooks from other runtimes. |
-| Cursor | `sessionStart` | `node .skilled/bin/install-codex-hooks.mjs --check` | `.skilled/bin/install-codex-hooks.mjs` | Keeps permission at `allow` and sends an `agent_message` on failure. |
-| Devin | `SessionStart` | `node .skilled/bin/install-codex-hooks.mjs --check` | `.skilled/bin/install-codex-hooks.mjs` | Prints one warning line on failure. |
 | OpenCode | `session.created` | `.opencode/plugins/*.js` | `.opencode/plugins/codex-hooks-watchdog.js` | Logs one line on failure. The plugin writes no stdout or stderr. |
 | Pi | `session_start` for `startup` or `new` | `.pi/extensions/session-start-advisories.ts` | `.skilled/skills/system-spec-kit/runtime/hooks/pi/session-start-advisories.ts` | Shows non-empty check output as a warning and hides the clean `OK` line. |
-| DSH | `agent/created` for `startup` | `.dsh/plugins/repo-guards/index.mjs` | `.skilled/skills/system-spec-kit/runtime/hooks/dsh/session-start-advisories.mjs` | Adds a notice when the check prints warning text. It skips fan-out leaves. |
 | Vibe | None | None | None | Nothing. Its startup guard list does not run this check. |
 
-Claude uses `.claude/settings.json` with a five-second timeout. Cursor uses `.cursor/hooks.json` with a ten-second timeout. Devin uses `.devin/hooks.v1.json` with a five-second timeout. Their generated entries come from `hook-registry.json`.
+Claude uses `.claude/settings.json` with a five-second timeout. Its generated entry comes from `hook-registry.json`.
 
 OpenCode registers through `.opencode/plugins/*.js`. The watchdog listens for `session.created` and gives the check five seconds.
 
 Pi registers through `.pi/extensions/session-start-advisories.ts`. The extension re-exports the Pi implementation in the table. The `install-codex-hooks` row in `hook-registry.json` names that extension. Pi runs it for `startup` or `new` sessions.
-
-DSH registers through `.dsh/plugins/repo-guards/index.mjs`. The bundle imports `session-start-advisories.mjs` through `.dsh/plugins/repo-guards/adapters/session-start-advisories.mjs`. The adapter runs at startup and skips fan-out leaves.
 
 Codex stores its project hook list in `.codex/hooks.json`, which the installer reads as its source. That file has no registration for this check. Vibe registers its session-start composer in `.vibe/hooks.toml`. The composer uses a startup guard list that does not include the installer.
 
@@ -90,17 +83,13 @@ codex-global-hooks-check/
 +-- README.md
 +-- claude/
 |   `-- install-codex-hooks.mjs
-+-- cursor/
-|   `-- install-codex-hooks.mjs
-+-- devin/
-|   `-- install-codex-hooks.mjs
 `-- opencode/
     `-- codex-hooks-watchdog.js
 ```
 
 The runtime folders have no separate README. This file covers their index entries.
 
-The Claude entry links to `../../../bin/install-codex-hooks.mjs` from its folder. Cursor and Devin use the same target. The OpenCode entry links to `../../../../.opencode/plugins/codex-hooks-watchdog.js` for browsing. OpenCode loads the plugin from `.opencode/plugins/`.
+The Claude entry links to `../../../bin/install-codex-hooks.mjs` from its folder. The OpenCode entry links to `../../../../.opencode/plugins/codex-hooks-watchdog.js` for browsing. OpenCode loads the plugin from `.opencode/plugins/`.
 
 ---
 
@@ -114,7 +103,6 @@ The Claude entry links to `../../../bin/install-codex-hooks.mjs` from its folder
 | `.skilled/hooks/shared/hook-flags.cjs` | Resolves the `hook-install` and `codex-watchdog` switches. |
 | `.skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/hook-registry.json` | Canonical runtime binding registry. It feeds the generated settings files and names the Pi extension entry. |
 | `.skilled/skills/system-spec-kit/runtime/hooks/pi/session-start-advisories.ts` | Runs the installer check in the Pi startup advisory chain. |
-| `.skilled/skills/system-spec-kit/runtime/hooks/dsh/session-start-advisories.mjs` | Runs the installer check in the DSH startup advisory chain. |
 | `.codex/hooks.json` | Supplies the project hook list that the installer compares with the user-global file. |
 
 ---
@@ -150,7 +138,7 @@ The installer accepts these flags:
 
 The installer cases are in `.skilled/bin/tests/install-codex-hooks-source-root.test.cjs`. They cover source-root aliases and linked worktrees. They also check that duplicates and orphaned entries are removed while unrelated entries stay.
 
-Pi and DSH advisory behavior has tests in `.skilled/hooks/session-lifecycle/tests/pi-session-start-advisories.test.ts` and `.skilled/hooks/session-lifecycle/tests/dsh-session-lifecycle.test.mjs`.
+Pi advisory behavior has a test in `.skilled/hooks/session-lifecycle/tests/pi-session-start-advisories.test.ts`.
 
 Run this smoke check from the repository root. It sets the installer switch, so the command returns before reading either hook file.
 
@@ -166,6 +154,6 @@ Expected result: no output and exit status 0.
 
 - [hooks index](../README.md): the concern tree and runtime coverage matrix.
 - [switch resolver](../shared/README.md): flag names, aliases and precedence.
-- [session lifecycle adapters](../session-lifecycle/README.md): the Pi and DSH startup advisory chains.
+- [session lifecycle adapters](../session-lifecycle/README.md): the Pi startup advisory chain.
 - [runtime mirror registry](../../skills/system-spec-kit/runtime/cli/runtime-mirrors/hook-registry.json): the generated runtime bindings.
 

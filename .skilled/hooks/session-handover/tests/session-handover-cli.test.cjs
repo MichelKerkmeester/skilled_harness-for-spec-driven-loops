@@ -1524,50 +1524,6 @@ test('prepare names the selected runtime in its exit-three command', (t) => {
   assert.ok(result.stdout.includes(manualCommand), result.stdout);
 });
 
-test('prepare prints the devin seed form as its exit-three command', (t) => {
-  const sandbox = createSandbox(t);
-  const handoffPath = writeHandoff(sandbox);
-  sandbox.env.CLAUDE_CODE_SESSION_ID = SESSION_ID;
-  sandbox.env.SKILLED_LOOP_RUNTIME = 'devin';
-
-  const result = runCli(sandbox, [
-    'prepare',
-    '--handoff',
-    handoffPath,
-    '--session',
-    SESSION_ID,
-  ]);
-  const manualCommand = [
-    'skilled-loop devin -- "[session-handover] ',
-    `claim and continue handoff ${handoffPath}${SPEC_FOLDER_SUFFIX}"`,
-  ].join('');
-
-  assert.equal(result.status, 3, result.stderr);
-  assert.equal(result.stdout, `${manualCommand}\n`);
-});
-
-test('prepare --runtime devin prints the devin manual claim command', (t) => {
-  const sandbox = createSandbox(t);
-  const handoffPath = writeHandoff(sandbox);
-
-  const result = runCli(sandbox, [
-    'prepare',
-    '--handoff',
-    handoffPath,
-    '--session',
-    SESSION_ID,
-    '--runtime',
-    'devin',
-  ]);
-  const manualCommand = [
-    'skilled-loop devin -- "[session-handover] ',
-    `claim and continue handoff ${handoffPath}${SPEC_FOLDER_SUFFIX}"`,
-  ].join('');
-
-  assert.equal(result.status, 3, result.stderr);
-  assert.equal(result.stdout, `${manualCommand}\n`);
-});
-
 test('prepare exits two for an unknown --runtime value', (t) => {
   const sandbox = createSandbox(t);
   const handoffPath = writeHandoff(sandbox);
@@ -1585,10 +1541,10 @@ test('prepare exits two when --runtime conflicts with the loop runtime', (t) => 
   sandbox.env.SKILLED_LOOP_RUNTIME = 'codex';
   sandbox.env.CLAUDE_CODE_SESSION_ID = SESSION_ID;
 
-  const result = runCli(sandbox, ['prepare', '--handoff', handoffPath, '--runtime', 'devin']);
+  const result = runCli(sandbox, ['prepare', '--handoff', handoffPath, '--runtime', 'claude']);
 
   assert.equal(result.status, 2, result.stderr);
-  assert.match(result.stderr, /--runtime devin conflicts with SKILLED_LOOP_RUNTIME codex/);
+  assert.match(result.stderr, /--runtime claude conflicts with SKILLED_LOOP_RUNTIME codex/);
 });
 
 test('should-relaunch exits zero and prints JSON for an armed fresh record', (t) => {
@@ -2504,7 +2460,7 @@ test('claim refuses a handoffs directory whose parent links outside the reposito
 const GOAL_PACKET = SPEC_FOLDER;
 const GOAL_HEADLINE = '# Goal: Session handover loop';
 const GOAL_CLAIM_LINE = `Goal packet: ${GOAL_PACKET}`;
-const GOAL_RECORD_RUNTIMES = ['opencode', 'pi', 'devin', 'cursor'];
+const GOAL_RECORD_RUNTIMES = ['opencode', 'pi'];
 
 function writeGoalFile(root, packet = GOAL_PACKET) {
   fs.mkdirSync(path.join(root, packet), { recursive: true });
@@ -2598,29 +2554,6 @@ test('one goal reason on stderr for a Codex sender', (t) => {
       + ' The loop ends this session when it goes idle and a fresh session continues from '
       + `${handoffPath}.\n`,
   );
-});
-
-test('manual route for a cursor or devin session', (t) => {
-  const outputs = [];
-
-  for (const runtime of ['cursor', 'devin']) {
-    const sandbox = createSandbox(t);
-    const handoffPath = writeHandoff(sandbox);
-    sandbox.env.SKILLED_LOOP_ID = LOOP_ID;
-    sandbox.env.SKILLED_LOOP_RUNTIME = runtime;
-    sandbox.env.CLAUDE_PID = String(process.pid);
-    const result = runCli(sandbox, ['prepare', '--handoff', handoffPath, '--session', SESSION_ID]);
-
-    assert.equal(result.status, 0, result.stderr);
-    outputs.push(result.stdout);
-  }
-
-  assert.deepEqual(outputs, [
-    '[session-handover] handoff prepared; nothing ends this session. '
-      + 'Exit it and run the claim command the wrapper prints.\n',
-    '[session-handover] handoff prepared; nothing ends this session. '
-      + 'Exit it and run the claim command the wrapper prints.\n',
-  ]);
 });
 
 test('a vibe session with a session folder is told to stop, a made-up id is told to end by hand', (t) => {
@@ -3143,64 +3076,11 @@ test('prepare records neither value when the sender log is missing or holds no t
   assert.equal(emptyRecord.status, 'pending');
 });
 
-// Cursor keeps one model selection for every session in its CLI config, so a selection
-// counts as this session's only when the file changed after this hop's launch.
-function writeCursorConfig(sandbox, config) {
-  const configPath = path.join(sandbox.env.HOME, '.cursor', 'cli-config.json');
-  fs.mkdirSync(path.dirname(configPath), { recursive: true });
-  fs.writeFileSync(configPath, JSON.stringify({ version: 1, ...config }));
-  return configPath;
-}
-
-test('prepare records a Cursor model selected during this hop, with its parameters', (t) => {
-  const sandbox = createSandbox(t);
-  sandbox.env.SKILLED_LOOP_LAUNCHED_AT = String(Date.now() - 60000);
-  writeCursorConfig(sandbox, {
-    model: { modelId: 'grok-4.7', displayModelId: 'grok-4.7' },
-    selectedModel: {
-      modelId: 'grok-4.7',
-      parameters: [{ id: 'context', value: '256k' }, { id: 'reasoning_effort', value: 'xhigh' }],
-    },
-  });
-
-  const record = prepareUnderLoop(sandbox, 'cursor');
-
-  assert.equal(record.model, 'grok-4.7[context=256k,reasoning_effort=xhigh]');
-});
-
-test('prepare records the current Cursor model when the parameterized selection names another', (t) => {
-  const sandbox = createSandbox(t);
-  sandbox.env.SKILLED_LOOP_LAUNCHED_AT = String(Date.now() - 60000);
-  writeCursorConfig(sandbox, {
-    model: { modelId: 'gpt-5.6-luna', displayModelId: 'gpt-5.6-luna' },
-    selectedModel: { modelId: 'grok-4.7', parameters: [{ id: 'context', value: '256k' }] },
-  });
-
-  const record = prepareUnderLoop(sandbox, 'cursor');
-
-  assert.equal(record.model, 'gpt-5.6-luna');
-});
-
-test('prepare ignores a Cursor selection made before this hop launched', (t) => {
-  const sandbox = createSandbox(t);
-  const configPath = writeCursorConfig(sandbox, {
-    model: { modelId: 'grok-4.7', displayModelId: 'grok-4.7' },
-    selectedModel: { modelId: 'grok-4.7', parameters: [] },
-  });
-  const old = new Date(Date.now() - 120000);
-  fs.utimesSync(configPath, old, old);
-  sandbox.env.SKILLED_LOOP_LAUNCHED_AT = String(Date.now() - 60000);
-
-  const record = prepareUnderLoop(sandbox, 'cursor');
-
-  assert.equal(Object.hasOwn(record, 'model'), false);
-});
-
 test('prepare records no live values for a runtime with no session log to read', (t) => {
   const sandbox = createSandbox(t);
   writeClaudeGoalLog(sandbox, [{ type: 'assistant', requestedModel: 'claude-sonnet-5-5' }]);
 
-  const record = prepareUnderLoop(sandbox, 'devin');
+  const record = prepareUnderLoop(sandbox, 'vibe');
 
   assert.equal(Object.hasOwn(record, 'model'), false);
 });
@@ -3912,7 +3792,7 @@ test('claim prints no history lookup section when the sender session log is gone
 test('claim prints no history lookup section for a runtime with no locator contract', (t) => {
   const sandbox = createSandbox(t);
   const { handoffPath } = claimableHandoff(sandbox);
-  setNoteLine(handoffPath, /^runtime: .*$/m, 'runtime: cursor');
+  setNoteLine(handoffPath, /^runtime: .*$/m, 'runtime: unknown');
   writeClaudeSessionLog(sandbox, SESSION_ID);
 
   const result = runCli(sandbox, ['claim', handoffPath, '--session', RECEIVER_SESSION_ID]);

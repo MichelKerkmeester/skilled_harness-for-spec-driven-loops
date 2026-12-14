@@ -1,8 +1,8 @@
 // ───────────────────────────────────────────────────────────────────
 // MODULE: Side-Effect Proof
 // ───────────────────────────────────────────────────────────────────
-// Every reader runs against a real fixture store. The proof is a before-and-
-// after hash, size and mtime of all seven store artifacts plus a full listing,
+// Every present reader runs against a real fixture store. The proof is a before-and-
+// after hash, size and mtime of all four store artifacts plus a full listing,
 // so a write, a queue file or a stray WAL file shows up as a diff.
 
 import assert from 'node:assert/strict';
@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 import { readSession } from '../../session-readers/index.mjs';
-import { DECOY, presentStores, SESSION } from './fixtures.mjs';
+import { presentStores, SESSION } from './fixtures.mjs';
 import { withTempAsync } from './helpers.mjs';
 
 function snapshotStore(filePath) {
@@ -34,7 +34,7 @@ function listTree(directory) {
   return paths.sort();
 }
 
-test('all seven stores keep their bytes, sizes and mtimes after every reader runs', async () => {
+test('all four stores keep their bytes, sizes and mtimes after every reader runs', async () => {
   await withTempAsync('side-effects', async (root) => {
     const projectDir = join(root, 'project');
     const { mkdirSync } = await import('node:fs');
@@ -49,22 +49,17 @@ test('all seven stores keep their bytes, sizes and mtimes after every reader run
       readSession({ runtime: 'codex', sessionId: SESSION, ...world.codex.options }),
       readSession({ runtime: 'pi', sessionId: SESSION, ...world.pi.options }),
       readSession({ runtime: 'opencode', sessionId: SESSION, ...world.opencode.options }),
-      readSession({ runtime: 'devin', sessionId: SESSION, ...world.devin.options }),
-      readSession({ runtime: 'dsh', sessionId: SESSION, ...world.dsh.options }),
-      readSession({ runtime: 'cursor', sessionId: DECOY, env: {}, config: {} }),
     ]);
 
-    for (const result of results.slice(0, 6)) {
+    for (const result of results) {
       assert.equal(result.ok, true, `reader failed: ${result.code}`);
     }
-    assert.equal(results[6].ok, false);
-    assert.equal(results[6].code, 'capability_gated');
 
     const after = world.storePaths.map(snapshotStore);
     assert.deepEqual(after, before);
     assert.deepEqual(listTree(root), treeBefore);
 
     console.log(`stores unchanged: ${before.length}`);
-    assert.equal(before.length, 7);
+    assert.equal(before.length, 4);
   });
 });

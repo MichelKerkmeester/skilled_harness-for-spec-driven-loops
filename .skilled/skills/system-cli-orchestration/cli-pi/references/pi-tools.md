@@ -9,12 +9,12 @@ trigger_phrases:
   - "pi tool surface"
 importance_tier: normal
 contextType: implementation
-version: 1.5.9.0
+version: 1.5.10.0
 ---
 
 # Pi CLI Unique Capabilities
 
-Reference for the Pi CLI surfaces that have **no analog**, or only a partial analog, in `cli-codex`, `cli-claude-code`, `cli-opencode`, `cli-cursor`, or `cli-devin`. Confidence rule: anything marked **Per Pi docs, unconfirmed** is documentation-only for this packet. The local contract pin is the authority for live observations: [Pi contract pin](../../../../../specs/system-cli-orchestration/z_archive/031-cli-pi-creation/001-pi-contract-pin/implementation-summary.md).
+Reference for the Pi CLI surfaces that have **no analog**, or only a partial analog, in `cli-codex`, `cli-claude-code` or `cli-opencode`. Confidence rule: anything marked **Per Pi docs, unconfirmed** is documentation-only for this packet. The local contract pin is the authority for live observations: [Pi contract pin](../../../../../specs/system-cli-orchestration/z_archive/031-cli-pi-creation/001-pi-contract-pin/implementation-summary.md).
 
 ---
 
@@ -51,7 +51,7 @@ Pi ships a small built-in core plus three first-party resource surfaces (skills,
 
 ### Compared to Other CLI Executors
 
-None of the other 5 CLI executors in this hub expose an equivalent persistent, bidirectional protocol. `cli-devin` and `cli-cursor` both offer session continuation instead — `cli-devin` via `-c`/`--continue` and `-r`/`--resume`, `cli-cursor` via `--continue` and `--resume [chatId]` only (no short forms) — which re-attaches to prior conversation context across separate process invocations, a different shape from one process serving many requests over one connection. `cli-codex`'s and `cli-claude-code`'s JSON output modes are single-response, not a standing session.
+None of the other 4 CLI executors in this hub expose an equivalent persistent, bidirectional protocol. `cli-codex`'s and `cli-claude-code`'s JSON output modes are single-response, not a standing session.
 
 ### Best For
 
@@ -76,14 +76,14 @@ None of the other 5 CLI executors in this hub expose an equivalent persistent, b
 
 ### Compared to Other CLI Executors
 
-`cli-cursor` and `cli-devin` both read an external JSON hooks-config file (`hooks.json` / `hooks.v1.json`), rendered from the shared hook registry, that maps event names to shell-command adapters — the logic lives outside the runtime as scripts the config merely points at. `cli-claude-code` similarly drives hooks from `settings.json` shell-command entries. Pi's extensions are executable code loaded directly by the runtime, not a config file pointing at external scripts — a first-party in-process API, closer in shape to a plugin system than a hooks manifest.
+`cli-claude-code` drives hooks from `settings.json` shell-command entries. Pi's extensions are executable code loaded directly by the runtime, not a config file pointing at external scripts — a first-party in-process API, closer in shape to a plugin system than a hooks manifest.
 
 ### Best For
 
 - Bridging this repo's shared guard-core modules into Pi without inventing a second adapter shape
 - A guard that needs to inspect or block a specific tool call, not just log after the fact
 
-**Avoid for:** Anything the shared guard-core modules don't already implement — this packet's extensions delegate to the same cores `cli-cursor`/`cli-devin`/`cli-claude-code` already call; a Pi-specific reimplementation of guard logic is out of scope (see `references/agent-delegation.md`'s "never a second adapter" framing, applied identically here).
+**Avoid for:** Anything the shared guard-core modules don't already implement — this packet's extensions delegate to the same cores `cli-claude-code` already calls; a Pi-specific reimplementation of guard logic is out of scope (see `references/agent-delegation.md`'s "never a second adapter" framing, applied identically here).
 
 ---
 
@@ -100,7 +100,7 @@ None of the other 5 CLI executors in this hub expose an equivalent persistent, b
 
 ### Compared to Other CLI Executors
 
-`cli-codex`'s `.codex/prompts/*.md` stubs are the closest sibling analog (also generated pointer stubs, also first-party to Codex). `cli-cursor`'s `.cursor/commands/*.md` and `cli-devin`'s `.devin/skills/<flat>/SKILL.md` are both **symlink mirrors** onto `.skilled/commands/**`, not a native prompt-template surface those CLIs discover on their own — Pi and Codex are the only two siblings with a genuinely native, first-party slash-command mechanism.
+`cli-codex`'s `.codex/prompts/*.md` stubs are the closest sibling analog (also generated pointer stubs, also first-party to Codex). Pi and Codex are the only two siblings with a genuinely native, first-party slash-command mechanism.
 
 ### Best For
 
@@ -118,7 +118,7 @@ None of the other 5 CLI executors in this hub expose an equivalent persistent, b
 
 ### Compared to Other CLI Executors
 
-Devin's built-in surface is materially larger (file ops, shell, fetch, `run_subagent`, `ask_user_question`, MCP subcommands) and is scoped by a 4-tier `--permission-mode` plus `Read(glob)`/`Write(glob)`/`Exec(prefix)` matchers, not a flat tool-name allowlist. Cursor has no `--tools`-equivalent flag at all — its read-only boundary comes from `--mode plan`/`--mode ask` instead. Pi's `--tools` flag is the most direct "name the exact tools" mechanism among the 6 siblings, at the cost of a much smaller built-in surface to restrict in the first place.
+Pi's `--tools` flag is the most direct "name the exact tools" mechanism among the 4 siblings, at the cost of a much smaller built-in surface to restrict in the first place.
 
 ### Best For
 
@@ -134,7 +134,7 @@ Devin's built-in surface is materially larger (file ops, shell, fetch, `run_suba
 
 ### Compared to Other CLI Executors
 
-`cli-cursor` bakes reasoning effort into the model id itself (`cursor-grok-4.6-high`, `glm-5.2-max`) and explicitly rejects a separate effort flag or bracket syntax. `cli-devin` is different again: its model ids carry no effort tier at all (`opus`, `sonnet`, `swe`, `gpt`, `codex`, `gemini`, `adaptive`); reasoning depth is instead toggled mid-session via `Alt+T`/`Opt+T`, not a dispatch-time flag or an id suffix. `cli-codex` uses a config-level `model_reasoning_effort` rather than a bare CLI flag. Pi's `--thinking` is a standalone flag, not folded into model-id selection and not a mid-session toggle — confirm the target model actually honors it before assuming a tier changes behavior; the pin did not exhaustively test every model/tier pairing.
+`cli-codex` uses a config-level `model_reasoning_effort` rather than a bare CLI flag. Pi's `--thinking` is a standalone flag, not folded into model-id selection and not a mid-session toggle — confirm the target model actually honors it before assuming a tier changes behavior; the pin did not exhaustively test every model/tier pairing.
 
 ---
 

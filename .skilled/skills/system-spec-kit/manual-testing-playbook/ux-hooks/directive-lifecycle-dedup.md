@@ -1,7 +1,7 @@
 ---
 title: "457 -- Cross-runtime directive-lifecycle dedup"
 description: "Validate lifecycle-scoped directive delivery through the canonical decision, registered runtime adapters, plugin and Pi seams, and separately classified native-host receipts."
-version: 1.7.9.0
+version: 1.7.10.0
 id: ux-hooks-directive-lifecycle-dedup
 expected_workflow_mode: system-spec-kit
 expected_leaf_resources:
@@ -16,11 +16,11 @@ expected_leaf_resources:
 Use this scenario to prove that constant advisor policy is delivered in full on the first message and after a lifecycle boundary. Model-context runtimes retain only the dynamic `Advisor:` route line on a proven repeat; Pi contributes no prompt text on a proven repeat because its transform is visible to the operator. Evidence must identify the rung it proves:
 
 - **`unit`**: lifecycle, transcript high-water, fail-open, generation, and secure-store behavior.
-- **`registered-path`**: native payload normalization and native output-envelope transport for Claude, Codex, Cursor, and Devin.
+- **`registered-path`**: native payload normalization and native output-envelope transport for Claude and Codex.
 - **`adapter-driven`**: OpenCode plugin and Pi adapter behavior without a native host receipt.
 - **`native-host-delivered`**: a real CLI event fired and model-visible context was observed. Lack of such a receipt is `SKIP`, not adapter failure and not host `PASS`.
 
-A `PASS` at one rung never upgrades another rung. In particular, Cursor can be registered-adapter `PASS` while native-host delivery remains `SKIP` because the installed CLI does not fire `beforeSubmitPrompt`.
+A `PASS` at one rung never upgrades another rung.
 
 ---
 
@@ -75,7 +75,7 @@ npx vitest run \
   --sequence.shuffle --sequence.seed=18018
 ```
 
-3. Run registered Claude/Codex/Cursor/Devin native-payload and lifecycle-bridge tests:
+3. Run registered Claude and Codex native-payload and lifecycle-bridge tests:
 
 ```bash
 cd .skilled/skills/system-spec-kit/runtime
@@ -105,10 +105,9 @@ node specs/hooks-plugins-extensions/directive-lifecycle/001-injection-bloat-redu
 ### Expected
 
 - Canonical and registered-adapter commands exit `0` with nonzero test counts.
-- Harness `summary.json` reports `passed: true` for Claude, Codex, Cursor, and Devin.
-- Claude/Codex/Cursor/Devin JSON records the native envelope and full/route-only/full cadence. Pi evidence records full/unmodified/full cadence, unchanged receipt count on repeat, kill-switch result, uncertainty disposition, evidence class, and host-delivery status.
+- Harness `summary.json` reports `passed: true` for Claude and Codex.
+- Claude and Codex JSON records the native envelope and full/route-only/full cadence. Pi evidence records full/unmodified/full cadence, unchanged receipt count on repeat, kill-switch result, uncertainty disposition, evidence class, and host-delivery status.
 - OpenCode remains `test-seam` evidence unless a real OpenCode host receipt is captured.
-- Cursor native-host status remains `SKIP` while `beforeSubmitPrompt` is dormant.
 - The hand-recorded report names the verdict, reason and repo-relative evidence path, with each evidence file's byte count and SHA-256 value. `providerModel` stays `null` unless a model was directly observed.
 
 ### Evidence

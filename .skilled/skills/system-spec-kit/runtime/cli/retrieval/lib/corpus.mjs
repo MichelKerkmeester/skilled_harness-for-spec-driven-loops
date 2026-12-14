@@ -23,7 +23,7 @@ import { compareCodeUnits } from './normalize.mjs';
  * carries the goal contract documents, which an operator asks for by name and
  * which no skill document restates in full. `.skilled/changelog/skilled` carries
  * the framework release notes, which an operator asks for by version. Root `README.md`
- * and the five runtime mirrors (`.claude`, `.codex`, `.cursor`, `.devin`,
+ * and the three runtime mirrors (`.claude`, `.codex`,
  * `.pi`) are deliberately excluded from both lanes; see
  * `references/retrieval/retrieval-conventions.md` for the full coverage table
  * and the reason for every root decision.

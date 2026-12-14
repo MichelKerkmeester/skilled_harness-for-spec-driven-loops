@@ -52,9 +52,8 @@ const LOCK_WAIT_BUFFER = new Int32Array(new SharedArrayBuffer(4));
 // 3. IDENTITY KEYS
 // ─────────────────────────────────────────────────────────────────────────────
 
-// The decision-record writer accepts only these characters in a source key, and
-// runtimes mint ids outside them: Devin's call ids carry `#`. Every producer
-// builds keys here, so a hook and a save-time reader still agree on one key.
+// Keep source keys within the queue's safe token format. Every producer builds
+// keys here, so a hook and a save-time reader agree on one identity.
 const KEY_UNSAFE = /[^A-Za-z0-9:._-]/g;
 
 function keyPart(value) {

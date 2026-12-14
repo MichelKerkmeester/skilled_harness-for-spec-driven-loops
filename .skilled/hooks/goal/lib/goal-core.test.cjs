@@ -201,14 +201,14 @@ test('two sessions keep independent goals through lifecycle mutations', () => {
 
 test('runtime and workspace namespaces cannot collide', () => {
   const pi = core.resolveGoalScope(scopedOpts('pi', 'same-session'));
-  const cursor = core.resolveGoalScope(scopedOpts('cursor', 'same-session'));
+  const codex = core.resolveGoalScope(scopedOpts('codex', 'same-session'));
   const otherWorkspaceRoot = join(stateDir, 'other-workspace');
   mkdirSync(join(otherWorkspaceRoot, '.skilled', 'skills'), { recursive: true });
   const otherWorkspace = core.resolveGoalScope({
     stateDir,
     scope: { runtime: 'pi', sessionId: 'same-session', workspace: otherWorkspaceRoot },
   });
-  assert.notEqual(pi.statePath, cursor.statePath);
+  assert.notEqual(pi.statePath, codex.statePath);
   assert.notEqual(pi.statePath, otherWorkspace.statePath);
 });
 
@@ -376,7 +376,7 @@ test('malformed legacy state cannot migrate but can be archived byte-for-byte', 
 
   assert.equal(core.inspectLegacyGoal(unscopedOpts()).status, 'malformed');
   assert.throws(
-    () => core.migrateLegacyGoal(scopedOpts('cursor', 'session-a')),
+    () => core.migrateLegacyGoal(scopedOpts('codex', 'session-a')),
     (error) => error?.code === 'LEGACY_GOAL_MALFORMED',
   );
   assert.equal(readFileSync(legacyPath, 'utf8'), malformedBytes);
@@ -624,14 +624,14 @@ test('renderGoalBrief embeds the parameterized Role line for the given runtime l
 });
 
 test('renderGoalBrief parameterizes a different runtime label', () => {
-  const goal = { ...FIXTURE_GOAL, goalPrompt: core.buildGoalPrompt('Ship the widget', { runtimeLabel: 'Cursor' }) };
-  const block = core.renderGoalBrief({ goal, runtimeLabel: 'Cursor', maxChars: 4800 });
-  assert.ok(block.includes('Role: Focused Cursor execution agent operating under the active session goal.'));
+  const goal = { ...FIXTURE_GOAL, goalPrompt: core.buildGoalPrompt('Ship the widget', { runtimeLabel: 'Codex' }) };
+  const block = core.renderGoalBrief({ goal, runtimeLabel: 'Codex', maxChars: 4800 });
+  assert.ok(block.includes('Role: Focused Codex execution agent operating under the active session goal.'));
 });
 
 test('renderGoalBrief relabels the Role line to the reading runtime, not the set-time runtime', () => {
   const goal = { ...FIXTURE_GOAL, goalPrompt: core.buildGoalPrompt('Ship the widget', { runtimeLabel: 'OpenCode' }) };
-  for (const readingRuntime of ['Cursor', 'Pi']) {
+  for (const readingRuntime of ['Codex', 'Pi']) {
     const block = core.renderGoalBrief({ goal, runtimeLabel: readingRuntime, maxChars: 4800 });
     assert.ok(block.includes(`Role: Focused ${readingRuntime} execution agent operating under the active session goal.`));
     assert.ok(!block.includes('Role: Focused OpenCode execution agent'));

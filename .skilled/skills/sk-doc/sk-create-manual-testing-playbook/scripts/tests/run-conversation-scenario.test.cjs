@@ -1704,7 +1704,6 @@ function adapterScreens() {
   openCodeScreens();
   codexScreens();
   piScreens();
-  devinScreens();
 
   const runtimes = Object.entries(runner.ADAPTERS).filter(([id]) => id !== 'fake');
   state.probed = runtimes.filter(([, runtime]) => runtime.probed).length;
@@ -1728,48 +1727,6 @@ function quotaScreen() {
       `${entry.name} is not a quota screen`,
     );
   }
-}
-
-/** Devin's recorded dialog screens, its trust screen and its idle and busy lines. */
-function devinScreens() {
-  const adapter = runner.ADAPTERS.devin;
-  assert.strictEqual(adapter.probed, true, 'Devin is marked probed');
-  assert.deepStrictEqual(adapter.resume({}), ['devin', '--continue', '--permission-mode', 'dangerous']);
-  const multi = adapter.parseQuestion(readQuestionScreen('devin.txt'));
-  assert.deepStrictEqual(multi, {
-    text: 'Which should I try next to resolve the `mk devin` hook issue? (multi-select)',
-    options: ['Build runtime package', 'Inspect hook config', 'Check npm logs'],
-    multi: true,
-  });
-  const single = adapter.parseQuestion(readQuestionScreen('devin-single.txt'));
-  assert.deepStrictEqual(
-    single,
-    { text: 'Which colour do you choose?', options: ['red', 'green', 'blue'], multi: false },
-  );
-  // While Other is typed the rows lose their numbers, so no new question is reported.
-  for (const name of ['devin-ready.txt', 'devin-trust.txt', 'devin-other.txt']) {
-    assert.strictEqual(adapter.parseQuestion(readQuestionScreen(name)), null, `${name} is not a question`);
-  }
-  assert(adapter.startupScreens[0].detect.test(readQuestionScreen('devin-trust.txt')), 'the trust screen is passed');
-  const ready = readQuestionScreen('devin-ready.txt');
-  assert(ready.split('\n').some((line) => adapter.ready.test(line)), 'the input line marks ready');
-  assert(
-    !readQuestionScreen('devin-trust.txt').split('\n').some((line) => adapter.ready.test(line)),
-    'a trust row is not ready',
-  );
-  assert(!adapter.busy.test(ready), 'the idle screen is not busy');
-  assert(adapter.busy.test('⠉⠁ Thinking · 2s (esc twice to interrupt)'), 'the thinking line marks busy');
-  assert(adapter.keyAfterTextMs > 0, 'Enter waits until typed text is no longer read as a paste');
-
-  assert.deepStrictEqual(adapter.answerKeys(single, { select: ['green'] }), [{ key: 'Down' }, { key: 'Enter' }]);
-  assert.deepStrictEqual(
-    adapter.answerKeys(multi, { select: ['Build runtime package', 'Check npm logs'], multi: true }),
-    [{ key: 'Space' }, { key: 'Down' }, { key: 'Down' }, { key: 'Space' }, { key: 'Enter' }],
-  );
-  assert.deepStrictEqual(
-    adapter.answerKeys(single, { other: 'teal' }),
-    [{ key: 'Down' }, { key: 'Down' }, { key: 'Down' }, { text: 'teal' }, { key: 'Enter' }],
-  );
 }
 
 /** Vibe's recorded question box, its rendered home and its launch, resume and exit arguments. */

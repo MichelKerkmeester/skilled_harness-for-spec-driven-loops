@@ -27,12 +27,10 @@ test('every repository path a goal document cites still exists', () => {
     '.skilled/skills/system-skilled-advisor/manual-testing-playbook/cli-hooks-and-plugin/goal-opencode-plugin.md',
     '.skilled/skills/system-cli-orchestration/cli-opencode/manual-testing-playbook/goal-hook/goal-hook.md',
     '.skilled/skills/system-cli-orchestration/cli-pi/manual-testing-playbook/goal-hook/goal-hook.md',
-    '.skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/goal-hook/goal-hook.md',
-    '.skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/goal-hook/goal-hook.md',
   ];
   // Only paths inside the two trees this contract owns; a reference to a spec
   // packet or an external file is not this test's business.
-  const CITED = /`((?:\.(?:skilled|opencode)\/(?:hooks|plugins|commands)|\.claude|\.codex|\.cursor|\.devin|\.pi)\/[A-Za-z0-9._/-]+\.(?:cjs|mjs|js|ts|md|json|yaml))`/g;
+  const CITED = /`((?:\.(?:skilled|opencode)\/(?:hooks|plugins|commands)|\.claude|\.codex|\.pi|\.vibe)\/[A-Za-z0-9._/-]+\.(?:cjs|mjs|js|ts|md|json|yaml))`/g;
   const citedPaths = [];
   const missing = [];
   for (const doc of DOCS) {

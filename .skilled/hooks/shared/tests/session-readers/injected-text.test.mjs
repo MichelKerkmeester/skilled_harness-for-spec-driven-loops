@@ -6,7 +6,7 @@
 // it is injected; operator text that merely opens with '<' must survive.
 
 import assert from 'node:assert/strict';
-import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
@@ -14,15 +14,13 @@ import { test } from 'node:test';
 import { loadSession, readSession } from '../../session-readers/index.mjs';
 import {
   codexSession,
-  devinSession,
-  dshSession,
   NOW,
   opencodeSession,
   piSession,
   SESSION,
   T0,
 } from './fixtures.mjs';
-import { withTempAsync, writeJson } from './helpers.mjs';
+import { withTempAsync } from './helpers.mjs';
 
 // The head of a live advisor brief, used as the text a harness injects into a
 // session through an entry that is not a turn.
@@ -138,60 +136,6 @@ test('loadSession carries the Pi custom message while readSession leaves it out'
     const projected = await readSession({ runtime: 'pi', sessionId: SESSION, ...fixture.options });
     assert.equal(projected.ok, true);
     assert.equal(projected.items.some((item) => item.id === 'pi-context'), false);
-  });
-});
-
-test('Devin keeps an operator step that opens with a tag and ignores system steps in a transcript-only store', async () => {
-  await withTempAsync('devin-injected-text', async (root) => {
-    const projectDir = join(root, 'project');
-    mkdirSync(projectDir, { recursive: true });
-    const fixture = devinSession({ root, projectDir, withSessionsRow: false });
-    const transcript = JSON.parse(readFileSync(fixture.filePath, 'utf8'));
-    transcript.steps.push(
-      { step_id: 90, timestamp: NOW, source: 'system', message: '<system>injected</system>' },
-      { step_id: 91, timestamp: NOW, source: 'user', message: '<div>hello</div>' },
-    );
-    writeJson(fixture.filePath, transcript);
-
-    const result = await readSession({ runtime: 'devin', sessionId: SESSION, ...fixture.options });
-    assert.equal(result.ok, true);
-    assert.equal(result.items.some((item) => item.id === 'devin-90'), false);
-    assert.equal(result.items.find((item) => item.id === 'devin-91')?.content[0].text, '<div>hello</div>');
-  });
-});
-
-test('DSH keeps an operator message that opens with a tag and ignores injected source kinds', async () => {
-  await withTempAsync('dsh-injected-text', async (root) => {
-    const projectDir = join(root, 'project');
-    mkdirSync(projectDir, { recursive: true });
-    const fixture = dshSession({ root, projectDir });
-    appendJsonLines(fixture.filePath, [
-      {
-        type: 'user/message',
-        seq: 5,
-        data: {
-          role: 'user',
-          id: 'dsh-injected',
-          source: { kind: 'repo-guards' },
-          content: [{ type: 'text', text: '<system>injected</system>' }],
-        },
-      },
-      {
-        type: 'user/message',
-        seq: 6,
-        data: {
-          role: 'user',
-          id: 'dsh-div',
-          source: { kind: 'user' },
-          content: [{ type: 'text', text: '<div>hello</div>' }],
-        },
-      },
-    ]);
-
-    const result = await readSession({ runtime: 'dsh', sessionId: SESSION, ...fixture.options });
-    assert.equal(result.ok, true);
-    assert.equal(result.items.some((item) => item.id === 'dsh-injected'), false);
-    assert.equal(result.items.find((item) => item.id === 'dsh-div')?.content[0].text, '<div>hello</div>');
   });
 });
 

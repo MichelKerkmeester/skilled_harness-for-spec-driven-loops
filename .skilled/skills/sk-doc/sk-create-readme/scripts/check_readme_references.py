@@ -178,8 +178,8 @@ KNOWN_SUFFIXES = {
 }
 REPOSITORY_ROOT_PREFIXES = (
     ".github/",
-    ".dsh/", ".vibe/", ".skilled/", ".opencode/",
-    ".claude/", ".codex/", ".cursor/", ".devin/", ".pi/",
+    ".vibe/", ".skilled/", ".opencode/",
+    ".claude/", ".codex/", ".pi/",
     "specs/",
     "opencode.json",
     ".utcp_config.json",

@@ -22,9 +22,6 @@ export const ADAPTER_KINDS = [
   'cli-opencode',
   'cli-pi',
   'cli-claude-code',
-  'cli-devin',
-  'cli-cursor',
-  'cli-deepseek-harness',
   'cli-mistral-vibe',
 ] as const;
 
@@ -34,9 +31,6 @@ const BINARY_BY_KIND: Record<AdapterKind, string> = {
   'cli-opencode': 'opencode',
   'cli-pi': 'pi',
   'cli-claude-code': 'claude',
-  'cli-devin': 'devin',
-  'cli-cursor': 'cursor-agent',
-  'cli-deepseek-harness': 'dsh',
   'cli-mistral-vibe': 'vibe',
 };
 
@@ -44,9 +38,6 @@ const SHIM_BY_KIND: Record<AdapterKind, string> = {
   'cli-opencode': 'opencode-shim.cjs',
   'cli-pi': 'pi-shim.cjs',
   'cli-claude-code': 'claude-code-shim.cjs',
-  'cli-devin': 'devin-shim.cjs',
-  'cli-cursor': 'cursor-shim.cjs',
-  'cli-deepseek-harness': 'dsh-shim.cjs',
   'cli-mistral-vibe': 'vibe-shim.cjs',
 };
 
@@ -54,9 +45,6 @@ export const MODEL_BY_KIND: Record<AdapterKind, string> = {
   'cli-opencode': 'anthropic/claude-opus-4-8',
   'cli-pi': 'gpt-6-luna',
   'cli-claude-code': 'claude-opus-4-8',
-  'cli-devin': 'swe-2-1-max',
-  'cli-cursor': 'composer-2.5',
-  'cli-deepseek-harness': 'deepseek-v4.1-flash-1017',
   'cli-mistral-vibe': 'deepseek-flash',
 };
 
@@ -176,7 +164,7 @@ export async function runAdapterFanout(
   };
   if (fixture.kind === 'cli-claude-code') executor.configDir = configDir;
   if (fixture.kind === 'cli-opencode' || fixture.kind === 'cli-pi' || fixture.kind === 'cli-claude-code'
-    || fixture.kind === 'cli-deepseek-harness') {
+  ) {
     executor.reasoningEffort = 'high';
   }
   if (options.sandboxMode) {
@@ -227,9 +215,6 @@ export function preflightAdapterLive(kind: AdapterKind, env: NodeJS.ProcessEnv):
   readonly ready: boolean;
   readonly reason: string | null;
 } {
-  if (kind === 'cli-deepseek-harness') {
-    return { ready: false, reason: 'dsh stress coverage uses the hermetic shim only' };
-  }
   const flag = `DEEP_LOOP_${kind.replaceAll('-', '_').toUpperCase()}_LIVE`;
   if (env[flag] !== '1') {
     return { ready: false, reason: `live probe disabled: set ${flag}=1` };

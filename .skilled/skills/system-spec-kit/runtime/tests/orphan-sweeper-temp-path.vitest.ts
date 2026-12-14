@@ -148,10 +148,6 @@ describe('orphan sweeper session tree', () => {
     expect(args.split(' ')).not.toContain('-a');
   });
 
-  it('searches every session runtime the repo drives, not only Claude Code', () => {
-    const args = pgrepArguments('Darwin');
-    expect(args).toContain('pi|devin|cursor-agent');
-  });
 });
 
 // The advisor launcher retires itself on its own idle timer, so a sweep that lands

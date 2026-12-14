@@ -9,7 +9,7 @@ trigger_phrases:
   - "resource map scoring"
 importance_tier: normal
 contextType: implementation
-version: 1.6.5.0
+version: 1.6.6.0
 ---
 
 # Shared Smart-Router Helpers (cli-* family)
@@ -144,7 +144,7 @@ def route_<PROVIDER>_resources(task):
     return result
 ```
 
-Replace `<PROVIDER>` with the provider slug (`claude_code`, `codex`, `cursor`, `devin`, `opencode`, `pi`).
+Replace `<PROVIDER>` with the provider slug (`claude_code`, `codex`, `opencode`, `pi`).
 
 ---
 

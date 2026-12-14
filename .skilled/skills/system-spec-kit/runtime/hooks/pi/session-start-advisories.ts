@@ -47,7 +47,7 @@ const CHECKS: AdvisoryCheck[] = [
   { label: "install-codex-hooks", concern: "hook-install", command: "node", args: [".skilled/bin/install-codex-hooks.mjs", "--check"], quietOnSuccess: true },
 ];
 
-/** Runs the same warn-only, always-exit-0 SessionStart advisory scripts cursor/devin wire into their SessionStart chain, surfacing any warning text via a Pi notification. */
+/** Runs warn-only SessionStart advisory scripts and surfaces warning text via a Pi notification. */
 export default function sessionStartAdvisories(pi: ExtensionAPI): void {
   if (!sessionLifecycleHookEnabled()) return undefined;
   pi.on("session_start", async (event, ctx) => {

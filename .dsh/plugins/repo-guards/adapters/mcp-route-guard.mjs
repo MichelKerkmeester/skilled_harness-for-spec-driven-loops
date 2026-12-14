@@ -1,1 +1,0 @@
-../../../../.skilled/hooks/mcp-route-guard/dsh/mcp-route-guard.mjs

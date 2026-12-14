@@ -1,1 +1,0 @@
-../../.skilled/skills/system-spec-kit/runtime/dist/hooks/devin/user-prompt-submit.js

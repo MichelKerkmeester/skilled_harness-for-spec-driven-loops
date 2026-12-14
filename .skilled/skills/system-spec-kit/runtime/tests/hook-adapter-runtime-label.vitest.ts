@@ -4,8 +4,6 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { runClaudeHookAdapter as runCodexHookAdapter } from '../hooks/codex/shared.js';
-import { runClaudeHookAdapter as runCursorHookAdapter } from '../hooks/cursor/shared.js';
-import { runClaudeHookAdapter as runDevinHookAdapter } from '../hooks/devin/shared.js';
 
 const childProcessState = vi.hoisted(() => ({
   options: [] as Array<{ env?: Record<string, string | undefined> } | undefined>,
@@ -38,8 +36,6 @@ afterEach(() => {
 
 const runtimeAdapters = [
   { name: 'Codex', runtime: 'codex', run: runCodexHookAdapter },
-  { name: 'Cursor', runtime: 'cursor', run: runCursorHookAdapter },
-  { name: 'Devin', runtime: 'devin', run: runDevinHookAdapter },
 ] as const;
 
 describe.each(runtimeAdapters)('$name hook adapter runtime label', ({ runtime, run }) => {

@@ -7,9 +7,6 @@ export const CLI_ADAPTER_SUBJECTS = [
   'cli-opencode',
   'cli-pi',
   'cli-claude-code',
-  'cli-devin',
-  'cli-cursor',
-  'cli-deepseek-harness',
   'cli-mistral-vibe',
   'fanout-run',
 ] as const;
@@ -64,9 +61,6 @@ export const SHARED_SUITE_ADAPTER_SUBJECTS = [
   'cli-opencode',
   'cli-pi',
   'cli-claude-code',
-  'cli-devin',
-  'cli-cursor',
-  'cli-deepseek-harness',
   'cli-mistral-vibe',
 ] as const satisfies readonly CliAdapterSubject[];
 

@@ -1689,7 +1689,7 @@
             "runtime mirror drift",
             "agent command mirror parity",
             "command catalog drift",
-            "cursor devin codex sync check",
+            "codex mirror sync check",
             "discovery mirror out of sync",
             "runtime copies drift from source",
             "runtime prompts out of date after a pull",

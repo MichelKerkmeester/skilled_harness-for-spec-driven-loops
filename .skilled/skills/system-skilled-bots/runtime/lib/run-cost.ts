@@ -261,20 +261,6 @@ function codexUsage(output: string): Usage {
   });
 }
 
-/**
- * DeepSeek Harness `--json`: the `usage` of every `status` event that closes a
- * step, summed. Its `inputTokens` leaves out the cache reads, which arrive in
- * `cacheReadTokens`.
- */
-function dshUsage(output: string): Usage {
-  return summedTokens(output, (event) => (event.type === 'status' ? event.usage : undefined), {
-    input: 'inputTokens',
-    cachedInput: 'cacheReadTokens',
-    output: 'outputTokens',
-    cachedInInput: false,
-  });
-}
-
 /** Sum the token counts of every event that carries a usage object, read through the kind's own key names. */
 function summedTokens(
   output: string,
@@ -344,7 +330,6 @@ const PARSERS: Partial<Record<ExecutorKind, (output: string) => Usage>> = {
   'cli-claude-code': claudeUsage,
   'cli-opencode': opencodeUsage,
   'cli-codex': codexUsage,
-  'cli-deepseek-harness': dshUsage,
   'cli-mistral-vibe': vibeUsage,
 };
 
@@ -430,7 +415,7 @@ const METERED_KEYS: Partial<Record<ExecutorKind, readonly string[]>> = {
  * kind whose last event carries the run's total reads it from the tail.
  */
 export const STDOUT_READ_BYTES = 20 * 1024 * 1024;
-const SUMMED_KINDS: ReadonlySet<ExecutorKind> = new Set(['cli-opencode', 'cli-codex', 'cli-deepseek-harness']);
+const SUMMED_KINDS: ReadonlySet<ExecutorKind> = new Set(['cli-opencode', 'cli-codex']);
 
 /**
  * Who pays for one kind's tokens. Claude Code and Codex sign in to a

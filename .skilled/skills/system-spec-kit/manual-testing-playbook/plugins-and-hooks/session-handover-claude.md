@@ -6,7 +6,7 @@ trigger_phrases:
   - "session-handover-claude"
   - "skilled-loop handoff"
   - "Claude context nudge"
-version: 1.0.32.0
+version: 1.0.33.0
 id: session-handover-claude
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -410,7 +410,7 @@ Evidence: every test whose name starts with `compact-pointer` passes, including 
 
 #### Shell shim resolution (Automatable)
 
-Run the shell shim suite. It sources `.skilled/bin/skilled-loop-shell.sh` under bash and zsh in a sandbox repository whose `.skilled` is a symlink to this checkout's `.skilled`. It checks that every runtime's interactive forms resolve the wrapper from the repository root and a nested directory. Subcommands, print modes, version and help resolve nothing. A directory with no `.skilled` above it and a session that already has `SKILLED_LOOP_ID` resolve nothing too. Stub `bash`, `claude` and `cursor-agent` binaries then show that a terminal launch goes through the wrapper and a piped launch runs the binary.
+Run the shell shim suite. It sources `.skilled/bin/skilled-loop-shell.sh` under bash and zsh in a sandbox repository whose `.skilled` is a symlink to this checkout's `.skilled`. It checks that every runtime's interactive forms resolve the wrapper from the repository root and a nested directory. Subcommands, print modes, version and help resolve nothing. A directory with no `.skilled` above it and a session that already has `SKILLED_LOOP_ID` resolve nothing too. Stub `bash` and `claude` binaries then show that a terminal launch goes through the wrapper and a piped launch runs the binary.
 
 ~~~bash
 node --test .skilled/hooks/session-handover/tests/skilled-loop-shell.test.cjs

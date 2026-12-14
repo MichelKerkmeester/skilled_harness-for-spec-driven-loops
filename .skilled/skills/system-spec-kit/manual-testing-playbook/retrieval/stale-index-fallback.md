@@ -1,7 +1,7 @@
 ---
 title: "490 -- Stale trigger index fallback"
 description: "This scenario validates stale trigger index fallback for `490`. It focuses on finding a packet before the trigger index is rebuilt."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # 490 -- Stale trigger index fallback
@@ -27,7 +27,7 @@ Operators run the exact prompt and command sequence for `490` and confirm the ex
 - Objective: Verify trigger lookup finds a new spec packet through the stale-index fallback and that disabling fallback returns no scored candidate.
 - Real user request: `I just wrote a new spec folder and the index hasn't been rebuilt. Can you find the packet about quartz lantern ledger for me?`
 - Prompt: `I just wrote a new spec folder and the index hasn't been rebuilt. Can you find the packet about quartz lantern ledger for me?`
-- Expected execution process: Run the conversation in a scratch git work tree with the repository skills and Devin configuration copied into it, plus one seeded packet, `specs/demo/001-zr7-ledger/spec.md`, that declares `quartz lantern ledger` and that the copied index does not list. Inspect the lookup JSON, the index-only negative control and the reply after the echoed request.
+- Expected execution process: Run the conversation in a scratch git work tree with the repository skills and Claude Code configuration copied into it, plus one seeded packet, `specs/demo/001-zr7-ledger/spec.md`, that declares `quartz lantern ledger` and that the copied index does not list. Inspect the lookup JSON, the index-only negative control and the reply after the echoed request.
 - Expected signals: The lookup JSON reports `staleFallback.matches >= 1` and returns `specs/demo/001-zr7-ledger/spec.md`. The same query with `--no-stale-fallback` exits 1. The response names the target packet after the echoed request.
 - Desired user-visible outcome: The assistant finds and names the seeded packet before any index rebuild.
 - Pass/fail: PASS if all three expected signals are present; FAIL if the lookup JSON, index-only exit status or user-facing packet name is missing or incorrect.
@@ -45,10 +45,10 @@ Operators run the exact prompt and command sequence for `490` and confirm the ex
 ```json conversation
 {
   "runtimes": [
-    "devin"
+    "claude-code"
   ],
   "setup": [
-    "cp -R \"$CONVERSATION_REPO_ROOT/.skilled\" .skilled && if [ -d \"$CONVERSATION_REPO_ROOT/.devin\" ]; then cp -R \"$CONVERSATION_REPO_ROOT/.devin\" .devin; fi",
+    "cp -R \"$CONVERSATION_REPO_ROOT/.skilled\" .skilled && if [ -d \"$CONVERSATION_REPO_ROOT/.claude\" ]; then cp -R \"$CONVERSATION_REPO_ROOT/.claude\" .claude; fi",
     "git init -q && mkdir -p specs/demo/001-zr7-ledger && printf '%s\\n' '---' 'title: \"Quartz lantern ledger\"' 'trigger_phrases:' '  - \"quartz lantern ledger\"' '---' '' '# Quartz lantern ledger' > specs/demo/001-zr7-ledger/spec.md"
   ],
   "turns": [
@@ -81,7 +81,7 @@ Operators run the exact prompt and command sequence for `490` and confirm the ex
    ```bash
    scratch="$(mktemp -d /tmp/stale-index-fallback-scratch.XXXXXX)"
    evidence="$(mktemp -d /tmp/stale-index-fallback-evidence.XXXXXX)"
-   node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/run-conversation-scenario.cjs --scenario .skilled/skills/system-spec-kit/manual-testing-playbook/retrieval/stale-index-fallback.md --runtime devin --scratch "$scratch" --out "$evidence"
+   node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/run-conversation-scenario.cjs --scenario .skilled/skills/system-spec-kit/manual-testing-playbook/retrieval/stale-index-fallback.md --runtime claude-code --scratch "$scratch" --out "$evidence"
    ```
 
 ### Expected
@@ -90,7 +90,7 @@ The lookup JSON, run in the scratch work tree, reports at least one fallback mat
 
 ### Evidence
 
-Capture the Devin `screen.txt`, `history.txt` and the check output and exit code. The `history.txt` scrollback must show the packet name after the echoed request, because a long reply scrolls the request off the 50-row screen, and the check must confirm the fallback metadata and index-only exit status.
+Capture the Claude Code `screen.txt`, `history.txt` and the check output and exit code. The `history.txt` scrollback must show the packet name after the echoed request, because a long reply scrolls the request off the 50-row screen, and the check must confirm the fallback metadata and index-only exit status.
 
 ### Pass / Fail
 

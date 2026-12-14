@@ -78,6 +78,66 @@
       }
     },
     {
+      "id": "status-bots-list",
+      "prompt": "bots list",
+      "expectedAction": "route",
+      "expectedSelectionKind": "single",
+      "expectedModes": [
+        "skilled-bot-status"
+      ],
+      "gold": {
+        "expectedIntents": [
+          "skilled-bot-status"
+        ],
+        "expectedResources": []
+      }
+    },
+    {
+      "id": "status-list-my-bots",
+      "prompt": "list my bots and the group each one is in",
+      "expectedAction": "route",
+      "expectedSelectionKind": "single",
+      "expectedModes": [
+        "skilled-bot-status"
+      ],
+      "gold": {
+        "expectedIntents": [
+          "skilled-bot-status"
+        ],
+        "expectedResources": []
+      }
+    },
+    {
+      "id": "status-bots-show-bot",
+      "prompt": "bots show nightly-digest",
+      "expectedAction": "route",
+      "expectedSelectionKind": "single",
+      "expectedModes": [
+        "skilled-bot-status"
+      ],
+      "gold": {
+        "expectedIntents": [
+          "skilled-bot-status"
+        ],
+        "expectedResources": []
+      }
+    },
+    {
+      "id": "status-bot-timeline",
+      "prompt": "open the bot timeline for nightly-digest",
+      "expectedAction": "route",
+      "expectedSelectionKind": "single",
+      "expectedModes": [
+        "skilled-bot-status"
+      ],
+      "gold": {
+        "expectedIntents": [
+          "skilled-bot-status"
+        ],
+        "expectedResources": []
+      }
+    },
+    {
       "id": "run-answer-needs-you",
       "prompt": "answer the release bot's needs-you question",
       "expectedAction": "route",
@@ -448,6 +508,36 @@
       "gold": {
         "expectedIntents": [
           "skilled-bot-status"
+        ],
+        "expectedResources": []
+      }
+    },
+    {
+      "id": "status-plural-bots-runs",
+      "prompt": "bots runs",
+      "expectedAction": "route",
+      "expectedSelectionKind": "single",
+      "expectedModes": [
+        "skilled-bot-status"
+      ],
+      "gold": {
+        "expectedIntents": [
+          "skilled-bot-status"
+        ],
+        "expectedResources": []
+      }
+    },
+    {
+      "id": "run-singular-bots-run-named",
+      "prompt": "bots run my-bot",
+      "expectedAction": "route",
+      "expectedSelectionKind": "single",
+      "expectedModes": [
+        "skilled-bot-execution"
+      ],
+      "gold": {
+        "expectedIntents": [
+          "skilled-bot-execution"
         ],
         "expectedResources": []
       }
@@ -997,6 +1087,81 @@
     {
       "id": "alias-recipe-pause-bot-built-from-recipe",
       "prompt": "pause the bot I built from a recipe",
+      "expectedAction": "route",
+      "expectedSelectionKind": "single",
+      "expectedModes": [
+        "skilled-bot-scheduling"
+      ],
+      "gold": {
+        "expectedIntents": [
+          "skilled-bot-scheduling"
+        ],
+        "expectedResources": []
+      }
+    },
+    {
+      "id": "run-grants-list",
+      "prompt": "bots grants list",
+      "expectedAction": "route",
+      "expectedSelectionKind": "single",
+      "expectedModes": [
+        "skilled-bot-execution"
+      ],
+      "gold": {
+        "expectedIntents": [
+          "skilled-bot-execution"
+        ],
+        "expectedResources": []
+      }
+    },
+    {
+      "id": "run-workflow-approve",
+      "prompt": "bots workflow approve nightly-digest",
+      "expectedAction": "route",
+      "expectedSelectionKind": "single",
+      "expectedModes": [
+        "skilled-bot-execution"
+      ],
+      "gold": {
+        "expectedIntents": [
+          "skilled-bot-execution"
+        ],
+        "expectedResources": []
+      }
+    },
+    {
+      "id": "run-stop-live-run",
+      "prompt": "bots stop the nightly-digest bot",
+      "expectedAction": "route",
+      "expectedSelectionKind": "single",
+      "expectedModes": [
+        "skilled-bot-execution"
+      ],
+      "gold": {
+        "expectedIntents": [
+          "skilled-bot-execution"
+        ],
+        "expectedResources": []
+      }
+    },
+    {
+      "id": "run-link-slack-channel",
+      "prompt": "link my Slack channel to the release bot",
+      "expectedAction": "route",
+      "expectedSelectionKind": "single",
+      "expectedModes": [
+        "skilled-bot-execution"
+      ],
+      "gold": {
+        "expectedIntents": [
+          "skilled-bot-execution"
+        ],
+        "expectedResources": []
+      }
+    },
+    {
+      "id": "schedule-channel-listener",
+      "prompt": "start the signal channel listener for the release bot",
       "expectedAction": "route",
       "expectedSelectionKind": "single",
       "expectedModes": [

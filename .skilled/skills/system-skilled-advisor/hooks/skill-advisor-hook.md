@@ -13,15 +13,6 @@ trigger_phrases:
   - "skill advisor codex hook"
   - "codex user prompt submit"
   - "codex advisor adapter"
-  - "skill advisor cursor hook"
-  - "cursor before submit prompt"
-  - "cursor advisor adapter"
-  - "skill advisor devin hook"
-  - "devin user prompt submit"
-  - "devin advisor adapter"
-  - "skill advisor dsh hook"
-  - "dsh prompt advisor"
-  - "dsh advisor adapter"
   - "skill advisor opencode plugin"
   - "opencode system transform advisor"
   - "opencode advisor status tool"
@@ -33,7 +24,7 @@ trigger_phrases:
   - "vibe advisor adapter"
 importance_tier: normal
 contextType: reference
-version: 3.6.27.0
+version: 3.6.28.0
 ---
 
 # Skill Advisor: Prompt Routing Context
@@ -58,7 +49,7 @@ The exported `handleClaudeUserPromptSubmit` accepts a prompt payload. It checks 
 
 `decideDirectiveLifecycleDelivery` reduces repeated context for a known session. It keeps the brief head and drops the repeated `Directives:` block. The handler returns `hookSpecificOutput.additionalContext`. It returns `{}` when its switch is off. It also returns `{}` when input is invalid. When its own code throws, it returns the outage fallback, or the skipped fallback for a skipped prompt; it returns `{}` only when the payload carries no prompt string or that fallback cannot be rendered.
 
-Pi calls the shared handler from its input extension. DSH calls it from the repo-guards adapter. Vibe's turn-start composer calls `buildAdvisorPart`. The OpenCode plugin handles its own `experimental.chat.system.transform` event.
+Pi calls the shared handler from its input extension. Vibe's turn-start composer calls `buildAdvisorPart`. The OpenCode plugin handles its own `experimental.chat.system.transform` event.
 
 ---
 
@@ -68,24 +59,17 @@ Pi calls the shared handler from its input extension. DSH calls it from the repo
 |---|---|---|---|---|
 | **Claude** | `UserPromptSubmit` | `.skilled/hooks/skill-advisor/claude/user-prompt-submit.js`, the compiled adapter the runtime runs | [Claude source shim, compiled to `dist/`](../../system-spec-kit/runtime/hooks/claude/user-prompt-submit.ts) | `Advisor:` text in `hookSpecificOutput.additionalContext`, or `{}` when disabled or when the shim itself fails. A crash inside the handler returns the outage fallback. |
 | **Codex** | `UserPromptSubmit` | `.skilled/hooks/skill-advisor/codex/user-prompt-submit.js`, the compiled adapter the runtime runs | [Codex source shim, compiled to `dist/`](../../system-spec-kit/runtime/hooks/codex/user-prompt-submit.ts) | Advisor context in the hook response. No response is emitted when the child has no output. |
-| **Cursor** | `beforeSubmitPrompt` | `.skilled/hooks/skill-advisor/cursor/user-prompt-submit.js`, the compiled adapter the runtime runs | [Cursor source shim, compiled to `dist/`](../../system-spec-kit/runtime/hooks/cursor/user-prompt-submit.ts) | Advisor context in Cursor's response when the hook fires. Missing context returns `permission: allow`. Delivery is unconfirmed, because `beforeSubmitPrompt` did not fire under the tested Cursor CLI build. |
-| **Devin** | `UserPromptSubmit` | `.skilled/hooks/skill-advisor/devin/user-prompt-submit.js`, the compiled adapter the runtime runs | [Devin source shim, compiled to `dist/`](../../system-spec-kit/runtime/hooks/devin/user-prompt-submit.ts) | Advisor context in `hookSpecificOutput.additionalContext`. Invalid child output adds no context. |
 | **OpenCode** | `experimental.chat.system.transform` | [OpenCode plugin entry](../../../hooks/skill-advisor/opencode/system-skilled-advisor.js) | [OpenCode plugin file](../../../../.opencode/plugins/system-skilled-advisor.js) | Appends the advisor brief to `output.system`. A caught error adds a fallback directive when enabled. |
 | **Pi** | `input` | [Pi extension entry](../../../hooks/skill-advisor/pi/prompt-advisor.ts) | [Pi extension file](pi/prompt-advisor.ts) | Transforms the input to add advisor context. Without context the input stays unchanged, unless `SPECKIT_PI_ADVISOR_DEBUG` is on and adds its debug block. |
-| **DSH** | `agent/pre-step` | [DSH adapter entry](../../../hooks/skill-advisor/dsh/prompt-advisor.mjs) | [DSH adapter file](dsh/prompt-advisor.mjs) | Adds an advisor message to the step. An adapter error keeps the downstream result. |
 | **Vibe** | `pre_agent` | [Vibe adapter entry](../../../hooks/skill-advisor/vibe/prompt-advisor.mjs) | [Vibe adapter file](vibe/prompt-advisor.mjs) | Adds advisor text to `additional_context`. A failed part adds no text. |
 
 Claude registers the compiled adapter in [Claude settings](../../../../.claude/settings.json). The event is `UserPromptSubmit` with an empty matcher. The timeout is 3 seconds. It runs `.skilled/skills/system-spec-kit/runtime/dist/hooks/claude/user-prompt-submit.js`.
 
 Codex registers the compiled adapter in [Codex hooks](../../../../.codex/hooks.json). It uses `UserPromptSubmit` with a 3-second timeout. It runs `.skilled/skills/system-spec-kit/runtime/dist/hooks/codex/user-prompt-submit.js`.
 
-Cursor registers the adapter in [Cursor hooks](../../../../.cursor/hooks.json). It uses `beforeSubmitPrompt` with a 10-second timeout. It runs `.skilled/skills/system-spec-kit/runtime/dist/hooks/cursor/user-prompt-submit.js`.
-
-Devin registers the compiled adapter in [Devin hooks](../../../../.devin/hooks.v1.json). The event is `UserPromptSubmit` with an empty matcher. The timeout is 10 seconds. It runs `.skilled/skills/system-spec-kit/runtime/dist/hooks/devin/user-prompt-submit.js`.
-
 The `.opencode/plugins/` glob loads the plugin's default export from `.opencode/plugins/system-skilled-advisor.js`. Pi loads [the Pi extension entry](../../../../.pi/extensions/prompt-advisor.ts), which re-exports the advisor adapter.
 
-The DSH bundle registers its adapter from `.dsh/plugins/repo-guards/index.mjs`. It skips registration only when the `promptAdvisor` option is `false`. Vibe registers `turn-start` in [.vibe/hooks.toml](../../../../.vibe/hooks.toml). The turn-start composer calls `buildAdvisorPart`.
+Vibe registers `turn-start` in [.vibe/hooks.toml](../../../../.vibe/hooks.toml). The turn-start composer calls `buildAdvisorPart`.
 
 ---
 
@@ -96,9 +80,6 @@ The DSH bundle registers its adapter from `.dsh/plugins/repo-guards/index.mjs`. 
 +-- README.md
 +-- claude/
 +-- codex/
-+-- cursor/
-+-- devin/
-+-- dsh/
 +-- opencode/
 +-- pi/
 `-- vibe/
@@ -118,7 +99,6 @@ The DSH bundle registers its adapter from `.dsh/plugins/repo-guards/index.mjs`. 
 | `.skilled/hooks/shared/hook-flags.cjs` | Resolves the concern switch and the master switch. |
 | `.opencode/plugins/system-skilled-advisor.js` | Adds advisor context through OpenCode's system transform. |
 | `.pi/extensions/prompt-advisor.ts` | Re-exports the Pi advisor extension. |
-| `.dsh/plugins/repo-guards/index.mjs` | Registers the DSH adapter. |
 | `.skilled/hooks/session-lifecycle/vibe/turn-start.mjs` | Calls the Vibe advisor part. |
 
 ---

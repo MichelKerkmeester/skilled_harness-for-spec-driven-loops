@@ -189,18 +189,6 @@ const TOOL_TABLES = Object.freeze({
     shell: Object.freeze(['bash', 'powershell']),
     skill: Object.freeze(['Skill']),
   }),
-  devin: Object.freeze({
-    read: Object.freeze(['read_file', 'read']),
-    write: Object.freeze(['write', 'edit', 'apply_patch']),
-    shell: Object.freeze(['bash', 'exec', 'run_command', 'run-command']),
-    skill: Object.freeze(['Skill']),
-  }),
-  dsh: Object.freeze({
-    read: Object.freeze(['read']),
-    write: Object.freeze(['write', 'edit', 'apply_patch']),
-    shell: Object.freeze(['bash', 'shell', 'exec']),
-    skill: Object.freeze(['Skill']),
-  }),
   // Vibe namespaces its tool names, and these are the ones its journals record. A
   // process tool and a skill tool are left out until a recorded call shows their
   // names and arguments.

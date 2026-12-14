@@ -6,7 +6,7 @@ trigger_phrases:
   - "vibe print mode"
   - "delegate to vibe"
   - "vibe cli"
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # cli-mistral-vibe
@@ -153,9 +153,8 @@ Stay out when the work needs an interactive session, because an unattended run h
 | Skill | Relationship |
 |---|---|
 | `system-cli-orchestration` (hub) | Owns advisor identity, mode registration and the routing rows that select this mode |
-| `cli-deepseek-harness` | The same packet shape for a second CLI, with its own pinned headless contract and closed roster |
 | `cli-opencode` | OpenCode runtime dispatch, plugins and in-OpenCode parallel sessions, for work that needs more than one task |
-| `cli-pi`, `cli-codex`, `cli-cursor`, `cli-claude-code`, `cli-devin` | Their own CLI contracts. A request that names one of them routes there. |
+| `cli-pi`, `cli-codex`, `cli-claude-code` | Their own CLI contracts. A request that names one of them routes there. |
 | `sk-prompt` | Owns the canonical prompt card that the packet's prompt asset delegates to |
 | `system-spec-kit` | Owns the spec folder, the session gate and the continuity records |
 

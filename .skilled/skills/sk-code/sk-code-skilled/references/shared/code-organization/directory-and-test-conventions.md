@@ -9,7 +9,7 @@ trigger_phrases:
   - "test temp folder isolation"
 importance_tier: normal
 contextType: implementation
-version: 1.1.4.0
+version: 1.1.5.0
 ---
 
 # Directory & Test File Conventions
@@ -105,8 +105,6 @@ mcp-server/
 │   ├── shared-provenance.ts
 │   ├── claude/                 # Claude Code adapters
 │   ├── codex/                  # Codex CLI adapters
-│   ├── cursor/
-│   ├── devin/
 │   ├── opencode/
 │   └── pi/
 ├── lib/                        # Libraries and utilities

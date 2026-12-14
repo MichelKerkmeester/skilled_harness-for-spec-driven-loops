@@ -2,8 +2,7 @@
 // MODULE: Hook Adapter Path Parity
 // ───────────────────────────────────────────────────────────────────
 //
-// Every runtime hook registration (Claude, Codex, Cursor, Devin, Pi and
-// OpenCode) names an adapter file by path, directly or through a shell
+// Every runtime hook registration (Claude, Codex, Pi and OpenCode) names an adapter file by path, directly or through a shell
 // command string. This suite resolves every one of those paths against the
 // repository root and asserts it exists on disk, so a renamed or deleted
 // adapter is caught here instead of surfacing only as a live fallback.
@@ -52,8 +51,7 @@ function readJson(relativePath: string): unknown {
 }
 
 // Shared shape: { hooks: { <event>: [ { hooks: [ { command } ] } ] } }.
-// Claude, Codex and Devin (`.devin/hooks.v1.json` is the same shape one
-// level up, with no wrapping `hooks` key) all use this nesting.
+// Claude and Codex both use this nesting.
 function nestedCommandRegistrations(
   runtime: string,
   eventGroups: Record<string, unknown>,
@@ -81,26 +79,6 @@ function claudeRegistrations(): Registration[] {
 function codexRegistrations(): Registration[] {
   const doc = readJson('.codex/hooks.json') as { hooks?: Record<string, unknown> };
   return nestedCommandRegistrations('codex', doc.hooks ?? {});
-}
-
-function devinRegistrations(): Registration[] {
-  const doc = readJson('.devin/hooks.v1.json') as Record<string, unknown>;
-  return nestedCommandRegistrations('devin', doc);
-}
-
-function cursorRegistrations(): Registration[] {
-  const doc = readJson('.cursor/hooks.json') as { hooks?: Record<string, unknown> };
-  const out: Registration[] = [];
-  for (const [event, entries] of Object.entries(doc.hooks ?? {})) {
-    if (!Array.isArray(entries)) continue;
-    for (const entry of entries as Array<{ command?: unknown }>) {
-      if (typeof entry.command !== 'string') continue;
-      for (const path of extractAdapterPaths(entry.command)) {
-        out.push({ runtime: 'cursor', event, path });
-      }
-    }
-  }
-  return out;
 }
 
 // Pi has no JSON registration: hooks are discovered by scanning
@@ -204,36 +182,11 @@ function codexCommands(): CommandRegistration[] {
   return out;
 }
 
-function cursorCommands(): CommandRegistration[] {
-  const doc = readJson('.cursor/hooks.json') as { hooks?: Record<string, unknown> };
-  const out: CommandRegistration[] = [];
-  for (const [event, entries] of Object.entries(doc.hooks ?? {})) {
-    if (!Array.isArray(entries)) continue;
-    for (const entry of entries as Array<{ command?: unknown }>) {
-      if (typeof entry.command === 'string') out.push({ runtime: 'cursor', event, command: entry.command });
-    }
-  }
-  return out;
-}
-
 // Fire-and-forget background task: no host reads its stdout, so it runs without
 // a fallback branch on purpose -- the same deliberate exception the codex
 // config carries for its own backgrounded reconcile command.
 function isBackgroundedReconcile(command: string): boolean {
   return command.includes('git-primary-reconcile.sh') && command.includes('&');
-}
-
-// A binding the hook registry marks `fallback: "none"` is registered bare on
-// purpose. On Cursor the drift chain would turn a refusing hook's exit 2 into
-// an allow, so a guard that refuses writes must stay unwrapped there.
-function unwrappedScripts(runtime: string): string[] {
-  const registry = readJson('.skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/hook-registry.json') as {
-    hooks?: Array<{ bindings?: Record<string, Array<{ script?: string; fallback?: string }>> }>;
-  };
-  return (registry.hooks ?? [])
-    .flatMap((hook) => hook.bindings?.[runtime] ?? [])
-    .filter((binding) => binding.fallback === 'none' && typeof binding.script === 'string')
-    .map((binding) => binding.script as string);
 }
 
 // The `|| { ... }` branch is the only form that answers the host: a progress
@@ -255,8 +208,6 @@ function fallbackEnvelope(command: string): Record<string, unknown> {
 const allRegistrations: Registration[] = [
   ...claudeRegistrations(),
   ...codexRegistrations(),
-  ...devinRegistrations(),
-  ...cursorRegistrations(),
   ...piRegistrations(),
   ...openCodeRegistrations(),
 ];
@@ -264,7 +215,7 @@ const allRegistrations: Registration[] = [
 describe('hook adapter path parity', () => {
   it('collects at least one registration for every covered runtime', () => {
     const covered = new Set(allRegistrations.map((registration) => registration.runtime));
-    expect(covered).toEqual(new Set(['claude', 'codex', 'devin', 'cursor', 'pi', 'opencode']));
+    expect(covered).toEqual(new Set(['claude', 'codex', 'pi', 'opencode']));
   });
 
   it.each(
@@ -300,21 +251,6 @@ describe('hook adapter path parity', () => {
     expect(commands.length).toBeGreaterThan(0);
     for (const { runtime, event, command } of commands) {
       if (isBackgroundedReconcile(command)) continue;
-      expect(command, `${runtime}:${event}`).toContain('mkHookDrift');
-      expect(command, `${runtime}:${event}`).toContain(`mk-hook-drift host=${runtime} event=${event} `);
-    }
-  });
-
-  it('wraps every cursor adapter invocation in the drift-marker fallback', () => {
-    const commands = cursorCommands();
-    const unwrapped = unwrappedScripts('cursor');
-    expect(commands.length).toBeGreaterThan(0);
-    for (const { runtime, event, command } of commands) {
-      if (isBackgroundedReconcile(command)) continue;
-      if (unwrapped.some((script) => command.includes(script))) {
-        expect(command, `${runtime}:${event}`).not.toContain('|| {');
-        continue;
-      }
       expect(command, `${runtime}:${event}`).toContain('mkHookDrift');
       expect(command, `${runtime}:${event}`).toContain(`mk-hook-drift host=${runtime} event=${event} `);
     }

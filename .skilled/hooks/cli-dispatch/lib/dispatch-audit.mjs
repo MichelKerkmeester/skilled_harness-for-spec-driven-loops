@@ -39,13 +39,6 @@ export function isAuditDisabled(env = process.env) {
 // 3. DISPATCH CLASSIFICATION
 // ─────────────────────────────────────────────────────────────────────────────
 
-const DSH_BINARY_HEADLESS_SHAPE = /\bdsh\b(?=[^\n;&|]*(?:--profile(?:=|\s|$)|\sheadless\b))/;
-const DSH_NPX_HEADLESS_SHAPE = /\bnpx\s+-y\s+@deepseek-ai\/dsh(?:@\S+)?[^\n;&|]*(?:--profile(?:=|\s)|\sheadless\b)/;
-// `D=dsh; $D --profile headless ...` hides the binary name, but the headless profile is dsh's alone.
-const DSH_VARIABLE_HEADLESS_SHAPE = /(?:^|[\s;&|(])\$\{?[A-Za-z_]\w*\}?(?=[^\n;&|]*--profile(?:=|\s+)headless\b)/;
-const DSH_HEADLESS_SHAPE = new RegExp(
-  `(?:${DSH_BINARY_HEADLESS_SHAPE.source}|${DSH_NPX_HEADLESS_SHAPE.source}|${DSH_VARIABLE_HEADLESS_SHAPE.source})`,
-);
 // Vibe's launcher and its two binaries are one dispatch surface. The session-free forms --
 // version and help output, and the `config`, `mcp` and `help` subcommands -- print and exit,
 // so they start no run and are not dispatches.
@@ -59,21 +52,13 @@ export const DISPATCH_SHAPES = [
     packetPath: 'system-cli-orchestration/cli-opencode',
   },
   { test: /\bclaude\s+(-p|--print)\b/, skill: 'cli-claude-code', packetPath: 'system-cli-orchestration/cli-claude-code' },
-  // Intervening flags (e.g. pi's required `--offline`, devin's `--model`) may sit
+  // Intervening flags (e.g. pi's required `--offline`) may sit
   // between the binary and the print flag, so allow any chars EXCEPT a shell
   // separator -- a `-p` after `&&`/`;`/`|` belongs to a different command.
   // Codex has no print flag: `exec` IS its headless subcommand, so requiring one here
   // matched no real dispatch and left every cli-codex rule unevaluated.
   { test: /\bcodex\s+exec\b/, skill: 'cli-codex', packetPath: 'system-cli-orchestration/cli-codex' },
-  { test: /\bdevin\b[^\n;&|]*\s(-p|--print)\b/, skill: 'cli-devin', packetPath: 'system-cli-orchestration/cli-devin' },
-  { test: /\bcursor-agent\b[^\n;&|]*\s(-p|--print)\b/, skill: 'cli-cursor', packetPath: 'system-cli-orchestration/cli-cursor' },
   { test: /\bpi\b[^\n;&|]*\s(-p|--print)\b/, skill: 'cli-pi', packetPath: 'system-cli-orchestration/cli-pi' },
-  // Expanded DSH arguments obscure direct parsing, so the profile shape still routes them to its hard rules.
-  {
-    test: DSH_HEADLESS_SHAPE,
-    skill: 'cli-deepseek-harness',
-    packetPath: 'system-cli-orchestration/cli-deepseek-harness',
-  },
   // A bare `vibe` is the interactive client and `vibe-acp` a stdio agent, neither a print run.
   // Both are classified so the packet's print-mode rule can refuse them; only the
   // session-free forms are excluded.
@@ -89,10 +74,7 @@ const ASSIGNMENT_TOKEN = /^[A-Za-z_][A-Za-z0-9_]*=(.*)$/s;
 const EXECUTOR_BASENAMES = new Set([
   'claude',
   'codex',
-  'devin',
-  'cursor-agent',
   'pi',
-  'dsh',
   'vibe',
   'vibe-rs',
   'vibe-acp',
@@ -100,18 +82,14 @@ const EXECUTOR_BASENAMES = new Set([
 const OPENCODE_EXECUTOR_RE = /^opencode\d*$/;
 // One binary-basename-to-skill table, shared by `directExecutor`'s classification and the
 // exported `executorSkill` lookup so the two can never name one executor differently. It also
-// carries the alias spellings (`cursor`, `claude-code`) another caller may hold for the same
+// carries the alias spelling (`claude-code`) another caller may hold for the same
 // binary; `isExecutorBasename` stays the only gate on what may actually run, so a key here
 // never widens what `directExecutor` accepts.
 const EXECUTOR_SKILLS = new Map([
   ['claude', 'cli-claude-code'],
   ['claude-code', 'cli-claude-code'],
   ['codex', 'cli-codex'],
-  ['devin', 'cli-devin'],
-  ['cursor-agent', 'cli-cursor'],
-  ['cursor', 'cli-cursor'],
   ['pi', 'cli-pi'],
-  ['dsh', 'cli-deepseek-harness'],
   ['vibe', 'cli-mistral-vibe'],
   ['vibe-rs', 'cli-mistral-vibe'],
   ['vibe-acp', 'cli-mistral-vibe'],
@@ -133,8 +111,8 @@ function isExecutorBasename(value) {
 
 /**
  * Resolve the skill one executor spelling belongs to, so two names for the same CLI compare
- * equal. Accepts every shape a caller can hold: a binary basename (`cursor-agent`), a skill
- * name (`cli-cursor`) and a packet folder name (`cli-claude-code`), in any case.
+ * equal. Accepts every shape a caller can hold: a binary basename (`claude`), a skill
+ * name (`cli-claude-code`) and a packet folder name (`cli-claude-code`), in any case.
  * @param {unknown} name - executor name as the caller writes it.
  * @returns {string | null} the owning skill name, or null when the name is not an executor.
  */
@@ -147,9 +125,6 @@ export function executorSkill(name) {
     entry.skill === value || basename(entry.packetPath) === value
   ));
   if (shape) return shape.skill;
-  // cursor-agent's skill is cli-cursor, so the prefixed spelling of that one binary does not
-  // follow from the map and needs its own entry.
-  if (value === 'cli-cursor-agent') return EXECUTOR_SKILLS.get('cursor-agent');
   if (OPENCODE_EXECUTOR_RE.test(value)) return OPENCODE_SKILL;
   return EXECUTOR_SKILLS.get(value) ?? null;
 }
@@ -290,57 +265,6 @@ function commandStart(tokens) {
   return { index, opaque: false };
 }
 
-function dshHomeAssignmentTokens(tokens) {
-  // DSH_HOME may use a runtime path without changing which executable the shell launches.
-  return tokens.map((token) => (
-    token.expanded && token.value.startsWith('DSH_HOME=')
-      ? { ...token, quoted: false, expanded: false }
-      : token
-  ));
-}
-
-// Only flags dsh itself prints and exits on. A prefix match would let an invented
-// `--dump-anything` hide a task run from every dsh rule.
-const DSH_MANAGEMENT_FLAGS = new Set([
-  '--help', '-h', '--version', '-V', '--dump-config', '--dump-config-schema', '--dump-default-config',
-]);
-// Launch wrappers that run the next word as the command, so `exec dsh ...` is still dsh.
-const DSH_LAUNCH_WRAPPERS = new Set(['exec', 'nohup', 'command', 'time', 'xargs', 'sudo', 'nice', 'stdbuf']);
-// Per wrapper, the options that take a separate value word, such as `sudo -u root` or `nice -n 10`.
-const DSH_WRAPPER_VALUE_OPTIONS = {
-  sudo: new Set(['-u', '-g', '-C', '-D', '-U', '-p', '-h', '-r', '-t', '-T']),
-  nice: new Set(['-n']),
-  stdbuf: new Set(['-i', '-o', '-e']),
-  xargs: new Set(['-n', '-I', '-L', '-P', '-s', '-E', '-d', '-a']),
-};
-
-function isDshManagementInvocation(tokens) {
-  return tokens[0]?.value === 'plugin' || tokens.some((token) => (
-    !token.quoted && DSH_MANAGEMENT_FLAGS.has(token.value)
-  ));
-}
-
-/** Step past launch wrappers and their options to the word the shell actually runs. */
-function skipDshLaunchWrappers(tokens, index) {
-  let cursor = index;
-  while (cursor < tokens.length && !tokens[cursor].quoted && DSH_LAUNCH_WRAPPERS.has(tokens[cursor].value)) {
-    const valueOptions = DSH_WRAPPER_VALUE_OPTIONS[tokens[cursor].value];
-    cursor += 1;
-    while (cursor < tokens.length && tokens[cursor].value.startsWith('-')) {
-      cursor += valueOptions?.has(tokens[cursor].value) ? 2 : 1;
-    }
-  }
-  return cursor;
-}
-
-/** A variable in command position followed by a dsh task profile still launches a task. */
-function isVariableDshProfile(tokens, index) {
-  const rest = tokens.slice(index + 1);
-  return Boolean(tokens[index]?.expanded) && !isDshManagementInvocation(rest)
-    && rest.some((token) => !token.quoted && (token.value === '--profile' || token.value.startsWith('--profile=')))
-    && rest.some((token) => token.value === 'headless' || token.value === '--profile=headless');
-}
-
 // Only the forms Vibe prints and exits on. A prefix match would let an invented
 // `--conf` hide a run, and the subcommands are matched as whole words for the same reason.
 // Exported because the hard-rule engine reads the same session-free forms; one
@@ -355,37 +279,17 @@ function isVibeSessionFree(tokens) {
 
 function directExecutor(tokens) {
   if (tokens.length === 0) return null;
-  const startTokens = dshHomeAssignmentTokens(tokens);
-  const start = commandStart(startTokens);
+  const start = commandStart(tokens);
   if (start.opaque || start.index >= tokens.length) return null;
   const executable = tokens[start.index];
   // A quoted command-position token still names the binary the shell will run, so
-  // `"devin" -p x` invokes devin exactly as the bare form does. Set membership below only
-  // admits a recognized executor basename, so a multi-word quoted payload (e.g. "devin -p task")
+  // `"claude" -p x` invokes claude exactly as the bare form does. Set membership below only
+  // admits a recognized executor basename, so a multi-word quoted payload (e.g. "claude -p task")
   // stays out on its own — dropping quoted executors here instead let them evade both the
   // authorization gate and the audit trail.
-  const wrappedIndex = skipDshLaunchWrappers(tokens, start.index);
-  if (wrappedIndex !== start.index && basename(tokens[wrappedIndex]?.value || '') === 'dsh') {
-    const rest = tokens.slice(wrappedIndex + 1);
-    if (isDshManagementInvocation(rest)) return null;
-    const hasProfile = rest.some((token) => token.value === '--profile' || token.value.startsWith('--profile='));
-    return hasProfile || rest[0]?.value === 'headless' ? EXECUTOR_SKILLS.get('dsh') : null;
-  }
   const binary = basename(executable.value);
-  if (binary === 'npx') {
-    let packageIndex = start.index + 1;
-    while (['--yes', '-y'].includes(tokens[packageIndex]?.value)) packageIndex += 1;
-    const packageSpec = tokens[packageIndex]?.value || '';
-    if (!/^@deepseek-ai\/dsh(?:@[^/\s]+)?$/.test(packageSpec)) return null;
-    const args = tokens.slice(packageIndex + 1);
-    if (isDshManagementInvocation(args)) return null;
-    const hasProfile = args.some((token) => token.value === '--profile' || token.value.startsWith('--profile='));
-    return hasProfile || args[0]?.value === 'headless' ? EXECUTOR_SKILLS.get('dsh') : null;
-  }
   if (!isExecutorBasename(binary)) return null;
-  if (tokens.some((token) => token.expanded)
-    && (binary !== 'dsh' || tokens.some((token, index) => token.expanded
-      && (index >= start.index || !token.value.startsWith('DSH_HOME='))))) return null;
+  if (tokens.some((token) => token.expanded)) return null;
 
   if (OPENCODE_EXECUTOR_RE.test(binary) && tokens[start.index + 1]?.value === 'run') {
     return OPENCODE_SKILL;
@@ -393,18 +297,10 @@ function directExecutor(tokens) {
   // `exec` is Codex's headless subcommand and takes no print flag, so its presence alone
   // is the dispatch evidence; demanding a print flag here recorded no codex run at all.
   if (binary === 'codex' && tokens[start.index + 1]?.value === 'exec') return EXECUTOR_SKILLS.get(binary);
-  if (binary === 'claude' || binary === 'devin' || binary === 'cursor-agent' || binary === 'pi') {
+  if (binary === 'claude' || binary === 'pi') {
     return tokens.slice(start.index + 1).some((token) => PRINT_FLAGS.has(token.value))
       ? EXECUTOR_SKILLS.get(binary)
       : null;
-  }
-  if (binary === 'dsh') {
-    // DSH task profiles carry dispatch intent without the print flags other runtimes use.
-    const rest = tokens.slice(start.index + 1);
-    if (isDshManagementInvocation(rest)) return null;
-    const hasProfile = rest.some((token) => token.value === '--profile' || token.value.startsWith('--profile='));
-    const usesHeadlessShorthand = rest[0]?.value === 'headless';
-    return hasProfile || usesHeadlessShorthand ? EXECUTOR_SKILLS.get(binary) : null;
   }
   // Every Vibe form that starts a session is classified, print mode or not, so the packet's
   // print-mode rule can refuse the interactive client and `vibe-acp`; only the session-free
@@ -422,9 +318,8 @@ function hasKnownExecutorToken(tokens) {
 function hasDispatchText(value) {
   return (
     /\bopencode\d*\s+run\b/.test(value)
-    || /\b(?:claude|devin|cursor-agent|pi)\b[^\n;&|]*\s(?:-p|--print)\b/.test(value)
+    || /\b(?:claude|pi)\b[^\n;&|]*\s(?:-p|--print)\b/.test(value)
     || /\bcodex\s+exec\b/.test(value)
-    || DSH_HEADLESS_SHAPE.test(value)
     || VIBE_DISPATCH_SHAPE.test(value)
   );
 }
@@ -452,29 +347,18 @@ function hasDispatchEvidence(tokens, commandHasPrintFlag) {
   const hasPrintFlag = tokens.some((token) => PRINT_FLAGS.has(token.value));
   const knownExecutor = hasKnownExecutorToken(tokens);
   // An executor token only signals dispatch intent when it is embedded (alias value, env
-  // assignment, path — `d=devin`, `x/pi`) AND a print flag is present: a bare `pi list` or
-  // `devin auth status` is a plain CLI subcommand, not a dispatch. The flag is read
+  // assignment, path — `d=claude`, `x/pi`) AND a print flag is present: a bare `pi list`
+  // is a plain CLI subcommand, not a dispatch. The flag is read
   // command-wide because the embedded signal can sit in a different segment than the flag
-  // it belongs to (e.g. `alias d=devin; d -p task`).
+  // it belongs to (e.g. `alias d=claude; d -p task`).
   const embeddedExecutor = commandHasPrintFlag && tokens.some((token) => (
     !token.quoted
-    && /(?:=|\/)(?:opencode\d*|claude|codex|devin|cursor-agent|pi)$/.test(token.value)
+    && /(?:=|\/)(?:opencode\d*|claude|codex|pi)$/.test(token.value)
   ));
   // An expanded token stands in for the executor only in command position: `mkdir -p "$DIR"`
   // carries a print-shaped flag and a variable but runs mkdir, not a dispatch.
   const start = commandStart(tokens);
   const variableExecutor = hasPrintFlag && !start.opaque && Boolean(tokens[start.index]?.expanded);
-  const dshTokens = dshHomeAssignmentTokens(tokens);
-  const dshStart = commandStart(dshTokens);
-  const dshIndex = dshStart.opaque ? dshStart.index : skipDshLaunchWrappers(dshTokens, dshStart.index);
-  const dshCommand = dshTokens[dshIndex];
-  const dshArguments = dshTokens.slice(dshIndex + 1);
-  const dshProfileDispatch = !dshStart.opaque
-    && basename(dshCommand?.value || '') === 'dsh'
-    && !isDshManagementInvocation(dshArguments)
-    && (dshArguments[0]?.value === 'headless'
-      || dshArguments.some((token) => !token.quoted
-        && (token.value === '--profile' || token.value.startsWith('--profile='))));
   // An unquoted expansion is split on its spaces, so the token carries only its first word
   // (`$(codex`); read that substitution through its closing token with it, or a bare
   // `$(codex exec task)` stays invisible while its quoted form is caught. Stop at the close
@@ -482,9 +366,8 @@ function hasDispatchEvidence(tokens, commandHasPrintFlag) {
   // and the words after it are ordinary arguments (`echo $X codex exec` dispatches nothing).
   const expandedDispatch = tokens.some((token, index) => token.expanded
     && hasDispatchText(expansionText(tokens, index)));
-  const variableDsh = !dshStart.opaque && isVariableDshProfile(dshTokens, dshIndex);
   return (knownExecutor && hasPrintFlag) || embeddedExecutor || variableExecutor
-    || dshProfileDispatch || variableDsh || expandedDispatch;
+    || expandedDispatch;
 }
 
 /**

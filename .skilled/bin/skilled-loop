@@ -280,8 +280,8 @@ permission_mode_is_replayable() {
 }
 
 # A model id the sender's own log reported becomes one argument of the relaunch, so it must
-# look like an id: no leading dash, no whitespace, a bounded length. Cursor's bracketed
-# parameters are part of an id.
+# look like an id: no leading dash, no whitespace, a bounded length, bracketed parameters
+# allowed.
 model_is_valid() {
   local model_pattern='^[A-Za-z0-9][][A-Za-z0-9._:/@=,+-]*$'
   ((${#1} <= 128)) && [[ "$1" =~ $model_pattern ]]
@@ -612,9 +612,9 @@ shell_quote_argument() {
   printf '%s' "$quoted"
 }
 
-# Matches this runtime's --help list of options that take a value. The Codex, Cursor, Devin
-# and OpenCode name entries below have no name flag in their help; they stay so a hop strips
-# the option and its value instead of handing them to the runtime as a prompt.
+# Matches this runtime's --help list of options that take a value. The Codex and OpenCode
+# name entries below have no name flag in their help; they stay so a hop strips the option
+# and its value instead of handing them to the runtime as a prompt.
 skilled_loop_replay_takes_value() {
   case "$1:$2" in
     claude:--add-dir|claude:--agent|claude:--agents|claude:--allowedTools|\
@@ -632,8 +632,7 @@ skilled_loop_replay_takes_value() {
       claude:--settings|claude:--system-prompt|claude:--system-prompt-file|\
       claude:--system-prompt-snapshot|\
       claude:--teleport|claude:--tools|claude:--worktree|claude:-w|\
-      codex:-n|codex:--name|cursor:-n|cursor:--name|devin:-n|devin:--name|\
-      opencode:-n|opencode:--name)
+      codex:-n|codex:--name|opencode:-n|opencode:--name)
       return 0 ;;
     pi:--provider|pi:--model|pi:--api-key|pi:--system-prompt|\
       pi:--append-system-prompt|pi:--mode|pi:--session|pi:--session-id|pi:--fork|\
@@ -650,15 +649,6 @@ skilled_loop_replay_takes_value() {
       codex:--model|codex:--local-provider|codex:-p|codex:--profile|codex:-s|\
       codex:--sandbox|codex:-C|codex:--cd|codex:--add-dir|codex:-a|\
       codex:--ask-for-approval)
-      return 0 ;;
-    cursor:--api-key|cursor:-H|cursor:--header|cursor:-e|cursor:--endpoint|\
-      cursor:--output-format|cursor:--mode|cursor:--model|cursor:--resume|\
-      cursor:--sandbox|cursor:--workspace|cursor:--add-dir|cursor:--plugin-dir|\
-      cursor:-w|cursor:--worktree|cursor:--worktree-base)
-      return 0 ;;
-    devin:--prompt-file|devin:--config|devin:--permission-mode|devin:--model|\
-      devin:--export|devin:-r|devin:--resume|devin:--respect-workspace-trust|\
-      devin:--print|devin:-p|devin:--verbosity)
       return 0 ;;
     vibe:--workdir|\
       vibe:--resume|\
@@ -718,14 +708,6 @@ skilled_loop_replay_takes_none() {
       codex:--no-alt-screen|codex:--no-daemon|codex:-h|codex:--help|\
       codex:-V|codex:--version)
       return 0 ;;
-    cursor:--print|cursor:-p|cursor:--stream-partial-output|cursor:--plan|\
-      cursor:--list-models|cursor:--continue|cursor:--force|cursor:-f|\
-      cursor:--yolo|cursor:--auto-review|cursor:--approve-mcps|cursor:--trust|\
-      cursor:--skip-worktree-setup|cursor:-v|cursor:--version|cursor:-h|cursor:--help)
-      return 0 ;;
-    devin:--sandbox|devin:--cloud|devin:--continue|devin:-c|devin:-h|\
-      devin:--help|devin:-V|devin:--version)
-      return 0 ;;
     vibe:-v|vibe:--version|vibe:-c|vibe:--continue|vibe:--setup|\
       vibe:--auto-approve|vibe:--yolo|vibe:--smart-approve|vibe:--trust|\
       vibe:--check-upgrade|vibe:-h|vibe:--help)
@@ -743,10 +725,7 @@ skilled_loop_replay_denied() {
       pi:-c|pi:--continue|pi:-r|pi:--resume|pi:--session|pi:--session-id|pi:--fork|\
       opencode:-c|opencode:--continue|opencode:-s|opencode:--session|opencode:--prompt|\
       codex:-i|codex:--image|codex:--worktree|codex:--last|codex:--all|\
-      codex:--include-non-interactive|devin:-c|devin:--continue|devin:-p|\
-      devin:--print|devin:-r|devin:--resume|devin:--prompt-file|cursor:--resume|\
-      cursor:--continue|cursor:-w|cursor:--worktree|cursor:--worktree-base|\
-      cursor:--skip-worktree-setup|vibe:-c|vibe:--continue|vibe:--resume|\
+      codex:--include-non-interactive|vibe:-c|vibe:--continue|vibe:--resume|\
       vibe:-p|vibe:--prompt|vibe:--prompt-file|vibe:--worktree|vibe:--model)
       return 0 ;;
   esac
@@ -754,15 +733,14 @@ skilled_loop_replay_denied() {
 }
 
 # Identifies record-backed settings; the other option lists follow this runtime's --help. The
-# Codex, Cursor, Devin and OpenCode name entries have no name flag in that help; they are
-# listed only so a hop strips them.
+# Codex and OpenCode name entries have no name flag in that help; they are listed only so a
+# hop strips them.
 skilled_loop_replay_recorded() {
   case "$1:$2" in
     claude:--model|claude:--effort|claude:--permission-mode|claude:-n|claude:--name|\
       pi:--model|pi:--provider|pi:--thinking|pi:-n|pi:--name|pi:-e|\
       pi:--extension|pi:-ne|pi:--no-extensions|opencode:--model|opencode:-m|\
       opencode:-n|opencode:--name|codex:-m|codex:--model|codex:-n|codex:--name|\
-      cursor:--model|cursor:-n|cursor:--name|devin:--model|devin:-n|devin:--name|\
       codex:--no-daemon|opencode:--standalone)
       return 0 ;;
   esac
@@ -859,23 +837,6 @@ build_relaunch_arguments() {
       launch_arguments+=("$seed")
       relaunch_seed_index=$((${#launch_arguments[@]} - 1))
       ;;
-    cursor)
-      if [[ -n "${SKILLED_LOOP_MODEL:-}" ]]; then
-        launch_arguments+=(--model "$SKILLED_LOOP_MODEL")
-      fi
-      launch_arguments+=("$seed")
-      relaunch_seed_index=$((${#launch_arguments[@]} - 1))
-      ;;
-    devin)
-      if [[ -n "${SKILLED_LOOP_MODEL:-}" ]]; then
-        launch_arguments+=(--model "$SKILLED_LOOP_MODEL")
-      fi
-      if [[ ${#replayed_extra_arguments[@]} -gt 0 ]]; then
-        launch_arguments+=("${replayed_extra_arguments[@]}")
-      fi
-      launch_arguments+=(-- "$seed")
-      relaunch_seed_index=$((${#launch_arguments[@]} - 1))
-      ;;
     vibe)
       # Vibe's --model is headless-only, so an interactive relaunch keeps the configured
       # active_model and passes only the seed.
@@ -886,7 +847,7 @@ build_relaunch_arguments() {
   # A manual claim command replays the same launch flags as an automatic hop: it starts
   # the receiver the operator would otherwise get, so a flag such as Vibe's --trust must
   # survive into the printed command.
-  if [[ "$runtime" != 'devin' ]] && [[ ${#replayed_extra_arguments[@]} -gt 0 ]]; then
+  if [[ ${#replayed_extra_arguments[@]} -gt 0 ]]; then
     if [[ "$runtime" == 'pi' ]] && [[ -n "$pi_hop_mode" ]]; then
       for argument in "${replayed_extra_arguments[@]}"; do
         case "$argument" in
@@ -962,14 +923,9 @@ runtime=claude
 runtime_command=claude
 if [[ $# -gt 0 ]]; then
   case "$1" in
-    claude|pi|opencode|codex|devin|vibe)
+    claude|pi|opencode|codex|vibe)
       runtime="$1"
       runtime_command="$1"
-      shift
-      ;;
-    cursor)
-      runtime=cursor
-      runtime_command=cursor-agent
       shift
       ;;
   esac
@@ -1031,7 +987,7 @@ while ((index < original_argument_count)); do
 
       case "$runtime:$argument" in
         claude:--model|pi:--model|opencode:--model|opencode:-m|\
-          codex:-m|codex:--model|cursor:--model|devin:--model)
+          codex:-m|codex:--model)
           if ((index + 1 < original_argument_count)) && [[ "$next_argument" != -* ]]; then
             SKILLED_LOOP_MODEL="$next_argument"
             export SKILLED_LOOP_MODEL
@@ -1039,7 +995,7 @@ while ((index < original_argument_count)); do
           fi
           ;;
         claude:--model=*|pi:--model=*|opencode:--model=*|\
-          codex:--model=*|cursor:--model=*|devin:--model=*)
+          codex:--model=*)
           if [[ "${argument#--model=}" != -* ]]; then
             SKILLED_LOOP_MODEL="${argument#--model=}"
             export SKILLED_LOOP_MODEL
@@ -1203,8 +1159,7 @@ while ((index < original_argument_count)); do
       optional_value=0
       case "$runtime:$option_name" in
         claude:-d|claude:--debug|claude:--prompt-suggestions|\
-          claude:--remote-control|devin:--export|devin:--respect-workspace-trust|\
-          pi:--list-models|pi:--export)
+          claude:--remote-control|pi:--list-models|pi:--export)
           optional_value=1 ;;
       esac
       value_count=0
@@ -1334,8 +1289,8 @@ relaunched_spec_folder=''
 started_wrapper_checksum=$(wrapper_checksum)
 
 while true; do
-  # Cursor keeps one model selection for all its sessions, so the CLI counts a selection as
-  # this session's only when it changed after this launch.
+  # The timestamp identifies this runtime session, so a selection counts as this session's
+  # only when it was made after this launch.
   SKILLED_LOOP_LAUNCHED_AT="$(date +%s)000"
   export SKILLED_LOOP_LAUNCHED_AT
   # Keep the wrapper alive so it can inspect relaunch state after the runtime exits.

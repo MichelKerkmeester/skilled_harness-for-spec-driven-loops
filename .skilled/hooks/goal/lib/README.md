@@ -16,7 +16,7 @@ version: 1.0.0.0
 
 `.skilled/hooks/goal/lib/` holds the shared goal engine. `goal-core.cjs` owns the session scope, the stored record, the lifecycle, the steering block and packet binding. `goal-slice.cjs` owns every read of a packet's `goal.md`.
 
-The runtime adapters for Cursor, Devin, DSH, Pi and Vibe require the core. The manage CLI does the same. The OpenCode plugin loads both modules.
+The runtime adapters for Pi and Vibe require the core. The manage CLI does the same. The OpenCode plugin loads both modules.
 
 Current state:
 
@@ -180,5 +180,5 @@ A failed assertion fails the test process with a nonzero status. Both suites bui
 
 - [The goal hooks README](../README.md) covers the runtime matrix and the state layout.
 - [The manage CLI](../bin/README.md) turns an action name into a core call.
-- [The goal adapter tests](../tests/README.md) cover the DSH wrappers and the CLI bridge.
+- [The goal adapter tests](../tests/README.md) cover the runtime adapters and the CLI bridge.
 - [The hooks library](../../README.md) lists every hook folder.

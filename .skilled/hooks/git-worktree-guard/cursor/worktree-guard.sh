@@ -1,1 +1,0 @@
-../../../bin/worktree-guard.sh

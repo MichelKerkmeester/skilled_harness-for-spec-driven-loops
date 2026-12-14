@@ -57,7 +57,6 @@ const PROCESS_TABLE = [
   }),
   psRow({ pid: 1006, rssKb: 6144, command: 'pi --model test-model' }),
   psRow({ pid: 1007, rssKb: 7168, command: 'codex exec --model test-model' }),
-  psRow({ pid: 1008, rssKb: 8192, command: 'devin -p run task' }),
   psRow({
     pid: 1009,
     rssKb: 9216,

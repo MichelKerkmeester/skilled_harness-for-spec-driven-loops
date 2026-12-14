@@ -31,7 +31,6 @@ const {
   checkMirrors,
   collapseDrift,
   commandVisibility,
-  dshAdapterLinks,
   findOrphans,
   writeMirrors,
 } = require(join(dirname(fileURLToPath(import.meta.url)), '..', 'runtime-mirrors', 'sync-runtime-mirrors.cjs'));
@@ -40,15 +39,10 @@ const FIXTURE_FILES = [
   '.gitignore',
   'source.md',
   'private/agent.md',
-  '.claude/agents/kept.md',
-  '.claude/agents/dropped.md',
-  '.claude/agents/local-file.md',
-  '.claude/agents/local-link.md',
-  '.claude/agents/fixture-agent.md',
-  '.claude/commands/public/command.md',
-  '.cursor/agents/fixture-agent.md',
-  '.cursor/commands/public-command.md',
-  '.devin/agents/fixture-agent/AGENT.md',
+  '.opencode/commands/kept.md',
+  '.opencode/commands/dropped.md',
+  '.opencode/commands/local-file.md',
+  '.opencode/commands/local-link.md',
   '.skilled/commands/README.txt',
   '.skilled/commands/deep/command.md',
   '.skilled/commands/assets/private-command.md',
@@ -65,16 +59,8 @@ const FIXTURE_FILES = [
 
 const FIXTURE_DIRECTORIES = [
   'private',
-  '.claude/agents',
-  '.claude/commands/public',
-  '.claude/commands',
-  '.claude',
-  '.cursor/agents',
-  '.cursor/commands',
-  '.cursor',
-  '.devin/agents/fixture-agent',
-  '.devin/agents',
-  '.devin',
+  '.opencode/commands',
+  '.opencode',
   '.skilled/commands/deep',
   '.skilled/commands/assets',
   '.skilled/commands/expected-root',
@@ -118,24 +104,22 @@ function startFixture() {
 
 function fixture() {
   const root = startFixture();
-  const mirrorDir = join(root, '.claude', 'agents');
+  const mirrorDir = join(root, '.opencode', 'commands');
   mkdirSync(mirrorDir, { recursive: true });
   writeFileSync(join(root, 'source.md'), '# source\n');
   symlinkSync(join('..', '..', 'source.md'), join(mirrorDir, 'kept.md'));
-  const expected = [{ mirror: '.claude/agents/kept.md', source: 'source.md' }];
+  const expected = [{ mirror: '.opencode/commands/kept.md', source: 'source.md' }];
   return { root, mirrorDir, expected };
 }
 
 function commandRootFixture() {
   const root = startFixture();
   writeFileSync(join(root, '.gitignore'), '/.opencode/commands/assets\n/.opencode/commands/scripts\n');
-  mkdirSync(join(root, '.claude', 'agents'), { recursive: true });
   mkdirSync(join(root, '.claude', 'commands'), { recursive: true });
   mkdirSync(join(root, '.opencode', 'commands'), { recursive: true });
   mkdirSync(join(root, '.skilled', 'commands', 'assets'), { recursive: true });
   mkdirSync(join(root, '.skilled', 'commands', 'expected-root'), { recursive: true });
   mkdirSync(join(root, '.skilled', 'commands', 'scripts'), { recursive: true });
-  writeFileSync(join(root, '.claude', 'agents', 'fixture-agent.md'), '# agent\n');
   writeFileSync(join(root, '.skilled', 'commands', 'assets', 'private-command.md'), '# private\n');
   writeFileSync(join(root, '.skilled', 'commands', 'expected-root', 'command.md'), '# expected\n');
   writeFileSync(join(root, '.skilled', 'commands', 'scripts', 'tool.cjs'), 'module.exports = {};\n');
@@ -166,7 +150,7 @@ afterEach(clearFixture);
 test('reports an entry no canonical source expects as an orphan', () => {
   const env = fixture();
   writeFileSync(join(env.mirrorDir, 'dropped.md'), '# dropped\n');
-  assert.deepEqual(findOrphans(env.expected, env.root), ['.claude/agents/dropped.md']);
+  assert.deepEqual(findOrphans(env.expected, env.root), ['.opencode/commands/dropped.md']);
 });
 
 test('never reports a private local-* entry as an orphan, as a file or as a link', () => {
@@ -231,46 +215,13 @@ test('keeps the OpenCode native goal command and a mirrored README, but flags a 
   assert.deepEqual(findOrphans(expected, root), ['.opencode/commands/stray.md']);
 });
 
-test('derives each DSH adapter link from the hook library and flags a real file or a missing link', () => {
-  const root = mkdtempSync(join(tmpdir(), 'sync-runtime-mirrors-dsh-'));
-  try {
-    const write = (relativePath, text = 'export {};\n') => {
-      mkdirSync(dirname(join(root, relativePath)), { recursive: true });
-      writeFileSync(join(root, relativePath), text);
-    };
-    write('.dsh/plugins/repo-guards/index.mjs');
-    write('.skilled/hooks/overlay-guard/dsh/overlay-guard.mjs');
-    write('.skilled/hooks/overlay-guard/dsh/overlay-guard.test.mjs');
-    write('.skilled/skills/owner/hooks/dsh/owned.mjs');
-    mkdirSync(join(root, '.skilled/hooks/owned/dsh'), { recursive: true });
-    symlinkSync(join('..', '..', '..', 'skills', 'owner', 'hooks', 'dsh', 'owned.mjs'), join(root, '.skilled/hooks/owned/dsh/owned.mjs'));
-
-    const links = dshAdapterLinks(root);
-    assert.deepEqual(links.map(({ mirror, source }) => ({ mirror, source })), [
-      { mirror: '.dsh/plugins/repo-guards/adapters/overlay-guard.mjs', source: '.skilled/hooks/overlay-guard/dsh/overlay-guard.mjs' },
-      { mirror: '.dsh/plugins/repo-guards/adapters/owned.mjs', source: '.skilled/skills/owner/hooks/dsh/owned.mjs' },
-    ]);
-
-    write('.dsh/plugins/repo-guards/adapters/overlay-guard.mjs');
-    const result = captureConsole('error', () => checkMirrors(links, root));
-    assert.equal(result.value, false);
-    assert.equal(result.messages.some((line) => line.includes('STALE .dsh/plugins/repo-guards/adapters/overlay-guard.mjs')), true);
-    assert.equal(result.messages.some((line) => line.includes('MISSING .dsh/plugins/repo-guards/adapters/owned.mjs')), true);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
-
-test('counts what each runtime shows and flags a collapsed folder', () => {
+test('counts what Claude Code shows and flags a collapsed folder', () => {
   const expected = [
     { tree: 'claude-commands', mirror: '.claude/commands/speckit/skill.md', source: '.skilled/commands/speckit/skill.md' },
     { tree: 'claude-commands', mirror: '.claude/commands/speckit/plan.md', source: '.skilled/commands/speckit/plan.md' },
     { tree: 'claude-commands', mirror: '.claude/commands/deep/review.md', source: '.skilled/commands/deep/review.md' },
   ];
-  assert.deepEqual(commandVisibility(expected), {
-    claude: { visible: 2, total: 3 },
-    cursor: { visible: 3, total: 3 },
-  });
+  assert.deepEqual(commandVisibility(expected), { claude: { visible: 2, total: 3 } });
   assert.deepEqual(collapseDrift(expected), [
     'COLLAPSE speckit/skill.md hides 1 sibling commands on Claude Code',
   ]);

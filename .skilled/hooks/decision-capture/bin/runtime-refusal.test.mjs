@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const RUNTIMES = ['Claude', 'Codex', 'Cursor', 'Devin', 'OpenCode', 'Pi', 'DSH', 'Vibe'];
+const RUNTIMES = ['Claude', 'Codex', 'OpenCode', 'Pi', 'Vibe'];
 const EXPECTED_NO_SURFACE = [];
 const README_PATH = process.env.DECISION_CAPTURE_README_PATH
   ?? fileURLToPath(new URL('../../README.md', import.meta.url));
@@ -58,7 +58,7 @@ test('the README decision-capture row follows the runtime-cell convention', () =
 
 test('a bare n/a state is rejected', () => {
   const result = checkRuntimeRow(makeRow([
-    '✓ covered', 'n/a', '✓ covered', '✓ covered', '✓ covered', '✓ covered', '✓ covered', '✓ covered',
+    '✓ covered', 'n/a', '✓ covered', '✓ covered', '✓ covered',
   ]));
 
   assert.equal(result.violations.length, 1);
@@ -66,7 +66,7 @@ test('a bare n/a state is rejected', () => {
 
 test('n/a with an empty reason is rejected', () => {
   const result = checkRuntimeRow(makeRow([
-    '✓ covered', 'n/a: ', '✓ covered', '✓ covered', '✓ covered', '✓ covered', '✓ covered', '✓ covered',
+    '✓ covered', 'n/a: ', '✓ covered', '✓ covered', '✓ covered',
   ]));
 
   assert.equal(result.violations.length, 1);
@@ -74,7 +74,7 @@ test('n/a with an empty reason is rejected', () => {
 
 test('an unknown state is rejected', () => {
   const result = checkRuntimeRow(makeRow([
-    '✓ covered', 'unsupported: no question tool', '✓ covered', '✓ covered', '✓ covered', '✓ covered', '✓ covered', '✓ covered',
+    '✓ covered', 'unsupported: no question tool', '✓ covered', '✓ covered', '✓ covered',
   ]));
 
   assert.equal(result.violations.length, 1);
@@ -90,7 +90,7 @@ test('a row with six runtime cells is rejected', () => {
 
 test('a valid n/a cell passes and is reported as no-surface', () => {
   const result = checkRuntimeRow(makeRow([
-    '✓ covered', 'n/a: no question tool', '✓ covered', '✓ covered', '✓ covered', '✓ covered', '✓ covered', '✓ covered',
+    '✓ covered', 'n/a: no question tool', '✓ covered', '✓ covered', '✓ covered',
   ]));
 
   assert.deepEqual(result.violations, []);

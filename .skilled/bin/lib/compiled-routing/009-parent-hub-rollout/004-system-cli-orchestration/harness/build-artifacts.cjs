@@ -74,16 +74,6 @@ function sourceInputs() {
       'cli-codex',
       'SKILL.md',
     ),
-    'system-cli-orchestration/cli-cursor/SKILL.md': path.join(
-      SKILL_ROOT,
-      'cli-cursor',
-      'SKILL.md',
-    ),
-    'system-cli-orchestration/cli-devin/SKILL.md': path.join(
-      SKILL_ROOT,
-      'cli-devin',
-      'SKILL.md',
-    ),
     'system-cli-orchestration/cli-opencode/SKILL.md': path.join(
       SKILL_ROOT,
       'cli-opencode',
@@ -92,11 +82,6 @@ function sourceInputs() {
     'system-cli-orchestration/cli-pi/SKILL.md': path.join(
       SKILL_ROOT,
       'cli-pi',
-      'SKILL.md',
-    ),
-    'system-cli-orchestration/cli-deepseek-harness/SKILL.md': path.join(
-      SKILL_ROOT,
-      'cli-deepseek-harness',
       'SKILL.md',
     ),
     'system-cli-orchestration/cli-mistral-vibe/SKILL.md': path.join(SKILL_ROOT, 'cli-mistral-vibe', 'SKILL.md'),

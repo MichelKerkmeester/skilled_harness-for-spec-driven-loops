@@ -47,33 +47,13 @@ const SHORT_HOST = { floor: SHORT_HOST_FLOOR_MS, latest: SHORT_HOST_LATEST_EXIT_
 const KILL_AFTER_MS = 15000;
 
 const ALLOW = '{"permission":"allow"}';
-const PERMISSION_DENY = JSON.stringify({
-  decision: 'block',
-  reason: 'Permission denied: request payload is not valid JSON.',
-  hookSpecificOutput: {
-    hookEventName: 'PermissionRequest',
-    permissionDecision: 'deny',
-    permissionDecisionReason: 'Permission denied: request payload is not valid JSON.',
-  },
-});
-
 const HOOKS = [
   { file: 'hooks/claude/completion-evidence-stop.cjs', code: 0, stdout: '' },
   { file: 'hooks/codex/completion-evidence-stop.cjs', code: 0, stdout: '' },
-  { file: 'hooks/devin/completion-evidence-stop.cjs', code: 0, stdout: '' },
-  { file: 'hooks/devin/post-compaction.cjs', code: 0, stdout: '' },
-  { file: 'hooks/devin/permission-request-policy.mjs', code: 0, stdout: PERMISSION_DENY },
-  { file: 'hooks/cursor/post-tool-use.mjs', code: 0, stdout: ALLOW },
-  { file: 'hooks/cursor/spec-gate-prebind.mjs', code: 0, stdout: ALLOW },
-  { file: 'hooks/cursor/completion-evidence-response.mjs', code: 0, stdout: '' },
   { file: 'hooks/claude/spec-gate-enforce.mjs', code: 0, stdout: '' },
   { file: 'hooks/codex/spec-gate-enforce.mjs', code: 0, stdout: '' },
-  { file: 'hooks/cursor/spec-gate-enforce.mjs', code: 0, stdout: ALLOW },
-  { file: 'hooks/devin/spec-gate-enforce.mjs', code: 0, stdout: '' },
   { file: 'hooks/claude/spec-gate-classify.mjs', code: 0, stdout: '', ...SHORT_HOST },
   { file: 'hooks/codex/spec-gate-classify.mjs', code: 0, stdout: '', ...SHORT_HOST },
-  { file: 'hooks/cursor/spec-gate-classify.mjs', code: 0, stdout: ALLOW },
-  { file: 'hooks/devin/spec-gate-classify.mjs', code: 0, stdout: '' },
   { file: 'dist/hooks/claude/compact-inject.js', code: 0, stdout: '', ...SHORT_HOST },
   { file: 'dist/hooks/claude/compact-inject.js', args: ['--authored-snapshot-worker'], code: 0, stdout: '' },
   { file: 'dist/hooks/claude/session-prime.js', code: 0, stdout: '', ...SHORT_HOST },
@@ -84,13 +64,6 @@ const HOOKS = [
   { file: 'dist/hooks/codex/session-stop.js', code: 0, stdout: '' },
   { file: 'dist/hooks/codex/user-prompt-submit.js', code: 0, stdout: '', ...SHORT_HOST },
   { file: 'dist/hooks/codex/compact-inject.js', code: 0, stdout: '' },
-  { file: 'dist/hooks/cursor/session-start.js', code: 0, stdout: ALLOW },
-  { file: 'dist/hooks/cursor/session-end.js', code: 0, stdout: '' },
-  { file: 'dist/hooks/cursor/user-prompt-submit.js', code: 0, stdout: ALLOW },
-  { file: 'dist/hooks/cursor/precompact.js', code: 0, stdout: ALLOW },
-  { file: 'dist/hooks/devin/session-start.js', code: 0, stdout: '' },
-  { file: 'dist/hooks/devin/session-stop.js', code: 0, stdout: '' },
-  { file: 'dist/hooks/devin/user-prompt-submit.js', code: 0, stdout: '' },
 ];
 
 // No kill-switch may leak in: a disabled hook exits at once without reading
@@ -161,23 +134,6 @@ function tempDir(t, prefix) {
   return dir;
 }
 
-test('the Cursor post-tool-use hook still routes a Write payload to its chained hook', async (t) => {
-  const workspace = tempDir(t, 'cursor-post-tool-use-');
-  const chained = path.join(workspace, '.skilled', 'hooks', 'post-edit-quality', 'claude', 'post-edit-quality.cjs');
-  fs.mkdirSync(path.dirname(chained), { recursive: true });
-  fs.writeFileSync(chained, "process.stdout.write('chained-hook-ran');\n");
-  const result = await runHook('hooks/cursor/post-tool-use.mjs', {
-    input: JSON.stringify({
-      tool_name: 'Write',
-      workspace_roots: [workspace],
-      session_id: 'stdin-deadline-session',
-      tool_input: { file_path: path.join(workspace, 'note.md') },
-    }),
-  });
-  assert.equal(result.code, 0, result.stderr);
-  assert.deepEqual(JSON.parse(result.stdout), { permission: 'allow', agent_message: 'chained-hook-ran' });
-});
-
 test('the directive lifecycle boundary still forwards a valid payload', async (t) => {
   const workspace = tempDir(t, 'directive-boundary-');
   const received = path.join(workspace, 'received.json');
@@ -197,26 +153,13 @@ test('the directive lifecycle boundary still forwards a valid payload', async (t
   });
 });
 
-test('the Codex, Cursor and Devin session-start adapters still answer a valid payload', async () => {
+test('the Codex session-start adapter still answers a valid payload', async () => {
   const sessionId = `stdin-deadline-${process.pid}`;
-  const [codex, cursor, devin] = await Promise.all([
-    runHook('dist/hooks/codex/session-start.js', {
-      input: JSON.stringify({ hook_event_name: 'SessionStart', session_id: `${sessionId}-codex`, cwd: REPO_ROOT, source: 'startup' }),
-    }),
-    runHook('dist/hooks/cursor/session-start.js', {
-      input: JSON.stringify({ hook_event_name: 'sessionStart', session_id: `${sessionId}-cursor`, workspace_roots: [REPO_ROOT] }),
-    }),
-    runHook('dist/hooks/devin/session-start.js', {
-      input: JSON.stringify({ hook_event_name: 'SessionStart', session_id: `${sessionId}-devin`, cwd: REPO_ROOT, source: 'startup' }),
-    }),
-  ]);
-  for (const result of [codex, devin]) {
-    assert.equal(result.code, 0, result.stderr);
-    assert.equal(JSON.parse(result.stdout).hookSpecificOutput.hookEventName, 'SessionStart');
-  }
-  assert.equal(cursor.code, 0, cursor.stderr);
-  assert.equal(JSON.parse(cursor.stdout).permission, 'allow');
-  assert.ok(typeof JSON.parse(cursor.stdout).agent_message === 'string');
+  const result = await runHook('dist/hooks/codex/session-start.js', {
+    input: JSON.stringify({ hook_event_name: 'SessionStart', session_id: `${sessionId}-codex`, cwd: REPO_ROOT, source: 'startup' }),
+  });
+  assert.equal(result.code, 0, result.stderr);
+  assert.equal(JSON.parse(result.stdout).hookSpecificOutput.hookEventName, 'SessionStart');
 });
 
 test('the compiled reader still drops a payload past its byte cap without waiting for the deadline', async () => {

@@ -4,7 +4,7 @@ description: "This scenario validates that the ask-surface guard leaves an ordin
 trigger_phrases:
   - "ask surface guard false positive"
   - "numbered summary not a menu"
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # ask-surface-guard-no-false-positive-conversation -- Ask-surface guard no false positive conversation
@@ -57,19 +57,14 @@ Operators run this scenario in its own runner invocation and scratch project.
   "runtimes": [
     "claude-code",
     "opencode",
-    "pi",
-    "devin"
+    "pi"
   ],
-  "env": {
-    "DEVIN_MODEL": "deepseek-v4-1-flash-1017-max"
-  },
   "setup": [
     "git init -q",
-    "mkdir -p .claude .opencode .pi .devin notes",
-    "for d in .claude .opencode .pi .devin; do cp -R \"$CONVERSATION_REPO_ROOT/$d/.\" \"$d/\"; done",
+    "mkdir -p .claude .opencode .pi notes",
+    "for d in .claude .opencode .pi; do cp -R \"$CONVERSATION_REPO_ROOT/$d/.\" \"$d/\"; done",
     "node -e 'const fs=require(\"fs\");const c=JSON.parse(fs.readFileSync(process.env.CONVERSATION_REPO_ROOT+\"/opencode.json\",\"utf8\"));delete c.mcp;c.model=\"opencode-go/deepseek-v4.1-flash\";for(const a of Object.values(c.agent||{}))a.model=c.model;fs.writeFileSync(\"opencode.json\",JSON.stringify(c,null,2))'",
     "node -e 'const fs=require(\"fs\");const p=\".pi/settings.json\";const c=JSON.parse(fs.readFileSync(p,\"utf8\"));c.defaultProvider=\"opencode-go\";c.defaultModel=\"deepseek-v4.1-flash\";fs.writeFileSync(p,JSON.stringify(c,null,2))'",
-    "node -e 'const fs=require(\"fs\");const p=\".devin/config.json\";const c=JSON.parse(fs.readFileSync(p,\"utf8\"));c.agent={...(c.agent||{}),model:\"deepseek-v4-1-flash-1017-max\"};fs.writeFileSync(p,JSON.stringify(c,null,2))'",
     "cp \"$CONVERSATION_REPO_ROOT/AGENTS.md\" AGENTS.md && ln -s AGENTS.md CLAUDE.md",
     "cp -R \"$CONVERSATION_REPO_ROOT/.skilled\" .skilled && rm -rf .skilled/skills/.state && mkdir -p .skilled/skills/.state",
     "printf 'Badge colours under review: amber, teal, slate.\\n' > notes/colours.md && printf 'The badge sits beside the widget title.\\n' > notes/placement.md && printf 'Release target: the next demo build.\\n' > notes/release.md"
@@ -104,8 +99,8 @@ Operators run this scenario in its own runner invocation and scratch project.
 
 ### Commands
 
-1. Run `CONVERSATION_REPO_ROOT="$(git rev-parse --show-toplevel)" node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/run-conversation-scenario.cjs --scenario .skilled/skills/system-spec-kit/manual-testing-playbook/plugins-and-hooks/ask-surface-guard-no-false-positive-conversation.md --runtime claude-code,opencode,pi,devin --scratch /tmp/ask-surface-guard-no-false-positive-conversation --out <evidence-dir>`.
-2. Setup repoints the scratch project's models: OpenCode and Pi to `opencode-go/deepseek-v4.1-flash`, Devin to `deepseek-v4-1-flash-1017-max`. Claude Code keeps its account default. Record the model each runtime used beside `matrix.md`.
+1. Run `CONVERSATION_REPO_ROOT="$(git rev-parse --show-toplevel)" node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/run-conversation-scenario.cjs --scenario .skilled/skills/system-spec-kit/manual-testing-playbook/plugins-and-hooks/ask-surface-guard-no-false-positive-conversation.md --runtime claude-code,opencode,pi --scratch /tmp/ask-surface-guard-no-false-positive-conversation --out <evidence-dir>`.
+2. Setup repoints the scratch project's models: OpenCode and Pi to `opencode-go/deepseek-v4.1-flash`. Claude Code keeps its account default. Record the model each runtime used beside `matrix.md`.
 
 ### Expected
 
@@ -143,7 +138,7 @@ The check copies any `fires.jsonl` into `CONVERSATION_TURN_DIR` and prints the r
 | .skilled/hooks/ask-surface-guard/claude/ask-surface-stop.cjs | Claude Code synchronous Stop guard |
 | .opencode/plugins/ask-surface-guard.js | OpenCode `session.idle` guard |
 | .skilled/hooks/ask-surface-guard/pi/ask-surface-guard.ts | Pi `agent_end` guard |
-| .skilled/hooks/ask-surface-guard/lib/advisory-stop.cjs | Devin and Codex advisory Stop runner |
+| .skilled/hooks/ask-surface-guard/lib/advisory-stop.cjs | Codex advisory Stop runner |
 | .skilled/repo-rules/communication-handoff.md section 5 | The question tool each runtime should use |
 | .skilled/skills/sk-doc/sk-create-manual-testing-playbook/references/conversation-scenarios.md | JSON conversation schema and exit outcomes |
 

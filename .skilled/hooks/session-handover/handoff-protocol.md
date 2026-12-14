@@ -84,7 +84,7 @@ Prepare does not walk every descendant of the runtime, because a background work
 
 The runtime pid comes from `CLAUDE_PID` while that process descends from the loop. Otherwise the check resolves the runtime as the direct child of the loop on prepare's ancestor chain. Runtimes without the variable resolve the same way. When no runtime resolves, it logs `running-work-check-skipped` and skips. A shell that is prepare's own ancestor does not count.
 
-`--runtime` must name one of Claude, Pi, OpenCode, Codex, Cursor, Devin or Vibe. Outside `skilled-loop` it overrides the environment or Claude default. Inside the loop, a supplied value must match `SKILLED_LOOP_RUNTIME` or prepare exits 2. The nudge includes the selected runtime in its prepare command.
+`--runtime` must name one of Claude, Pi, OpenCode, Codex or Vibe. Outside `skilled-loop` it overrides the environment or Claude default. Inside the loop, a supplied value must match `SKILLED_LOOP_RUNTIME` or prepare exits 2. The nudge includes the selected runtime in its prepare command.
 
 A successful prepare writes a pending record and exits 0. At the hop cap it writes no record. It prints the hop-limit line with the manual claim command and exits 3.
 

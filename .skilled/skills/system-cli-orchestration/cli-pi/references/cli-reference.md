@@ -10,7 +10,7 @@ trigger_phrases:
   - "pi api key"
 importance_tier: important
 contextType: implementation
-version: 1.5.4.0
+version: 1.5.5.0
 ---
 
 # Pi CLI - Complete Command Reference
@@ -238,6 +238,6 @@ The shared runtime must keep the process alive, write newline-delimited JSON req
 
 Pi is a multi-provider passthrough with no enforced allowlist at this layer and no fixed default model. Pi's own `--provider` default is `google`, which is not authenticated here, so every real dispatch names its provider and model explicitly. Select models with `--provider <name>` plus `--model <pattern>`, or a single `--model provider/id` form; `--model` also accepts an inline thinking suffix (`--model sonnet:high`).
 
-Reasoning effort is a first-class flag independent of the model id: `--thinking off|minimal|low|medium|high|xhigh|max` (installed help, confirmed live). Unlike `cli-cursor`/`cli-devin`, no effort tier is baked into any model id. Codex's config-level `-c model_reasoning_effort=...` and `-c service_tier=...` forms are Codex-specific syntax and must NOT be copied into a Pi invocation; Pi has no confirmed service-tier control surface.
+Reasoning effort is a first-class flag independent of the model id: `--thinking off|minimal|low|medium|high|xhigh|max` (installed help, confirmed live). No effort tier is baked into any model id. Codex's config-level `-c model_reasoning_effort=...` and `-c service_tier=...` forms are Codex-specific syntax and must NOT be copied into a Pi invocation; Pi has no confirmed service-tier control surface.
 
 **Full authenticated provider/model roster, the `--thinking` scale, and the GPT-6 and GPT-6.1 Terra ceiling cross-map → [providers-and-models.md](./providers-and-models.md).**

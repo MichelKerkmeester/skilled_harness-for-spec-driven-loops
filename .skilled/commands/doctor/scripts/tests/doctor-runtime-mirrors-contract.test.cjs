@@ -11,8 +11,8 @@
  * omits is the failure mode worth a test, because a local run then reports in
  * sync while the remote run fails on the same tree.
  *
- * DSH and Vibe checks are asserted in the shape their neighbours use,
- * including the n/a rule: an absent runtime tree is reported as n/a rather than
+ * Vibe checks are asserted in the shape their neighbours use, including
+ * the n/a rule: an absent runtime tree is reported as n/a rather than
  * created, so a read-only diagnostic never has a write side effect.
  *
  * Both files resolve through an environment override so the removed-line case can
@@ -45,26 +45,6 @@ const AGENT_BODY_PARITY = {
 
 // Each mirror check names its surface, runtime tree and upstream_assets key. The
 // surface and tree are asserted so the diagnostic says what it checks and skips.
-const DSH_CHECKS = [
-  {
-    key: 'dsh_skills',
-    script: '.skilled/skills/system-spec-kit/runtime/cli/dsh/sync-skills-dsh.cjs',
-    surface: '.dsh/skills',
-    tree: '.dsh/',
-  },
-  {
-    key: 'dsh_prompts',
-    script: '.skilled/skills/system-spec-kit/runtime/cli/dsh/sync-prompts-dsh.cjs',
-    surface: '.dsh/prompts',
-    tree: '.dsh/',
-  },
-  {
-    key: 'dsh_agents',
-    script: '.skilled/skills/system-spec-kit/runtime/cli/dsh/sync-agents-dsh.cjs',
-    surface: '.dsh/agents',
-    tree: '.dsh/',
-  },
-];
 const VIBE_CHECKS = [
   {
     key: 'vibe_prompts',
@@ -85,7 +65,7 @@ const VIBE_CHECKS = [
     tree: '.vibe/',
   },
 ];
-const MIRROR_CHECKS = [...DSH_CHECKS, ...VIBE_CHECKS];
+const MIRROR_CHECKS = [...VIBE_CHECKS];
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 2. READERS AND SMALL HELPERS
@@ -200,7 +180,7 @@ function repairGaps(workflowText) {
 // 4. THE MANIFEST AND WORKFLOW AS THEY SHIP
 // ─────────────────────────────────────────────────────────────────────────────
 
-test('the route declares every DSH and Vibe check in its check-only form', () => {
+test('the route declares every Vibe check in its check-only form', () => {
   assert.deepEqual(routeGaps(read(ROUTES_PATH)), []);
 });
 
@@ -243,7 +223,6 @@ test('agent body parity output names the real-file and generated mirror repairs'
   assert.match(repair, /\.claude\/agents is a hand-maintained real-file mirror/u);
   assert.match(repair, /runtime\/cli\/codex\/sync-agents\.cjs/u);
   assert.match(repair, /runtime\/cli\/pi\/sync-agents-pi\.cjs/u);
-  assert.match(repair, /runtime\/cli\/runtime-mirrors\/sync-runtime-mirrors\.cjs/u);
 });
 
 test('the route stays read-only and never runs a mirror generator in write mode', () => {

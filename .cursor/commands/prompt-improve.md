@@ -1,1 +1,0 @@
-../../.skilled/commands/prompt/improve.md

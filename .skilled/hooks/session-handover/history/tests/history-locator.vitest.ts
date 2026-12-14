@@ -131,9 +131,8 @@ describe('runtime labeling', () => {
     expect(detectHistoryRuntime(undefined)).toBe('claude');
     expect(detectHistoryRuntime('claude')).toBe('claude');
     expect(detectHistoryRuntime('codex')).toBe('codex');
-    expect(detectHistoryRuntime('devin')).toBeNull();
+    expect(detectHistoryRuntime('unknown')).toBeNull();
     expect(detectHistoryRuntime('opencode')).toBeNull();
-    expect(detectHistoryRuntime('cursor')).toBeNull();
   });
 });
 
@@ -174,9 +173,9 @@ describe('history locator session id shape', () => {
     }
   });
 
-  it('accepts the prefixed UUID shape that DSH issues', () => {
-    const dshId = 'session-41989989-4ae8-42c5-9e7b-1ac1cd04587b';
-    expect(HistoryLocatorSchema.safeParse(validLocator({ sessionId: dshId })).success).toBe(true);
+  it('accepts a prefixed UUID-shaped session id', () => {
+    const sessionId = 'session-41989989-4ae8-42c5-9e7b-1ac1cd04587b';
+    expect(HistoryLocatorSchema.safeParse(validLocator({ sessionId })).success).toBe(true);
   });
 });
 

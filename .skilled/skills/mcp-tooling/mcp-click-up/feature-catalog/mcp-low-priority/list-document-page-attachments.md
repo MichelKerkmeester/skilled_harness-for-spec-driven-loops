@@ -4,7 +4,7 @@ description: "List the files and images embedded in a document page."
 trigger_phrases:
   - "clickup_list_document_page_attachments"
   - "doc page attachments"
-version: 1.0.0.0
+version: 1.0.1.0
 importance_tier: "normal"
 contextType: "implementation"
 ---
@@ -24,7 +24,7 @@ List metadata for files attached to a ClickUp doc page (images and files embedde
 | Parameter | Type | Required | Server description |
 |-----------|------|----------|--------------------|
 | `page_id` | string | yes | ID of the doc page (e.g. 'ad-2675877'). In ClickUp doc URLs, the page_id is the second ID after /docs/ or /v/dc/. Use list_document_pages to discover page IDs. |
-| `cursor` | string | no | Cursor from a previous response to fetch the next page of results. |
+| `cursor` | string | no | cursor from a previous response to fetch the next page of results. |
 | `limit` | integer | no | Maximum number of attachments to return (1-100, default 50). |
 | `workspace_id` | string | no | Workspace ID (digits only). Only needed when you have multiple workspaces. |
 

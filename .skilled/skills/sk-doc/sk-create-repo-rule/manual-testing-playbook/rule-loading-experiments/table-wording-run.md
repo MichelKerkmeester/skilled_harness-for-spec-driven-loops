@@ -2,7 +2,7 @@
 title: "RRX-002 -- Table wording run"
 description: "This scenario validates the table wording run for `RRX-002`. It focuses on a small limited run on one executor, pooled scoring that prints aggregates only, and reading the arm difference against the preregistered decision rule."
 stage: routing
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # RRX-002 -- Table wording run
@@ -51,14 +51,14 @@ Operators run the exact prompt and command sequence for `RRX-002` and confirm th
 
 ### Commands
 
-Run every step in one shell from the repository root. Step 3 may use `--executor deepseek` instead of `--executor luna`. The `deepseek` executor keeps its name but now runs Devin with `swe-2-1-high`, because the cli-devin roster is SWE-2.1 only. The `luna` executor is Codex with `gpt-6-luna` at max reasoning on the fast tier. Devin first needs the prerequisites listed in `RRX-005`.
+Run every step in one shell from the repository root. The `luna` executor is Codex with `gpt-6-luna` at max reasoning on the fast tier.
 
 1. `bash: T=$(mktemp -d) && X=.skilled/skills/sk-doc/sk-create-repo-rule/scripts && E=specs/agents-md/repo-rule-operations/002-repo-rule-advisor-surfacing/007-table-wording-experiment/experiment`
 2. `bash: python3 "$X/rule-experiment.py" build --arms "$E/arms.json" --out "$T/envs"`
 3. `bash: python3 "$X/rule-experiment.py" run --arms "$E/arms.json" --envs "$T/envs" --prompts "$E/prompts.json" --executor luna --out "$T/runs.jsonl" --limit 8 --jobs 2`
 4. `bash: python3 "$X/rule-experiment.py" score --runs "$T/runs.jsonl" --arms "$E/arms.json" --pool`
 5. `bash: python3 "$X/rule-experiment.py" score --runs "$T/runs.jsonl" --arms "$E/arms.json" --pool --json`
-6. `bash: rm -rf "$T"` once the evidence is recorded, because Devin transcripts live inside `$T`
+6. `bash: rm -rf "$T"` once the evidence is recorded, because the transcripts live inside `$T`
 
 ### Expected
 

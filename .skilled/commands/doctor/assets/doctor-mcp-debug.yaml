@@ -18,9 +18,7 @@ scope:
     - .mcp.json
     - .claude/mcp.json
     - .codex/config.toml
-    - .cursor/mcp.json
     - .pi/mcp.json
-    - .devin/mcp_config.json
 
 inputs:
   fix:
@@ -44,7 +42,7 @@ repair_actions:
     condition: "package.json exists and dist/index.js is missing or stale"
   runtime_wiring:
     condition: "A supported runtime config is invalid or lacks the Code Mode launcher and UTCP_CONFIG_FILE entry"
-    files: [opencode.json, .mcp.json, .claude/mcp.json, .codex/config.toml, .cursor/mcp.json, .pi/mcp.json, .devin/mcp_config.json]
+    files: [opencode.json, .mcp.json, .claude/mcp.json, .codex/config.toml, .pi/mcp.json]
     entry:
       command: node
       launcher: .skilled/bin/mcp-code-mode-launcher.cjs

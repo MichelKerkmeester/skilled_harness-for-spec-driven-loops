@@ -3,9 +3,7 @@
     {
       "leaves": [
         "manual-testing-playbook/doctor-commands/README.md",
-        "manual-testing-playbook/doctor-commands/doctor-agents-md-block-devin-quote.md",
         "manual-testing-playbook/doctor-commands/doctor-agents-md-check.md",
-        "manual-testing-playbook/doctor-commands/doctor-agents-md-cursor-mirror-load.md",
         "manual-testing-playbook/doctor-commands/doctor-agents-md-embed-restore.md",
         "manual-testing-playbook/doctor-commands/doctor-ci-report.md",
         "manual-testing-playbook/doctor-commands/doctor-ci-scaffold.md",

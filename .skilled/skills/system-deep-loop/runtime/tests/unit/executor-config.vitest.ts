@@ -21,16 +21,9 @@ import {
   parseFanoutConfig,
   expandLineages,
   preflightFanoutCapabilities,
-  resolveCursorApprovalMode,
-  CURSOR_SUPPORTED_MODELS,
-  CURSOR_DEFAULT_MODEL,
-  isCursorModelAllowed,
   PI_SUPPORTED_MODELS,
   PI_DEFAULT_MODEL,
   isPiModelAllowed,
-  DSH_SUPPORTED_MODELS,
-  DSH_DEFAULT_MODEL,
-  isDshModelAllowed,
   VIBE_SUPPORTED_MODELS,
   isVibeSupportedModel,
   isFlashMaxPinnedModel,
@@ -42,43 +35,17 @@ const here = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(here, '..', '..', '..', '..', '..', '..');
 
 describe('executor-config', () => {
-  it('defines nine executor kinds including the experimental cli-deepseek-harness and cli-mistral-vibe kinds', () => {
-    expect(EXECUTOR_KINDS).toHaveLength(9);
+  it('defines the six supported executor kinds', () => {
+    expect(EXECUTOR_KINDS).toHaveLength(6);
     expect([...EXECUTOR_KINDS]).toEqual([
       'native',
       'cli-codex',
       'cli-claude-code',
       'cli-opencode',
-      'cli-cursor',
-      'cli-devin',
       'cli-pi',
-      'cli-deepseek-harness',
       'cli-mistral-vibe',
     ]);
     expect(parseExecutorConfig({}).kind).toBe('native');
-  });
-
-  it('allows only the configured cli-deepseek-harness fields', () => {
-    expect(EXECUTOR_KIND_FLAG_SUPPORT['cli-deepseek-harness']).toEqual([
-      'model', 'reasoningEffort', 'sandboxMode', 'timeoutSeconds', 'liveTools', 'agentPersona',
-    ]);
-    expect(parseExecutorConfig({
-      kind: 'cli-deepseek-harness',
-      model: 'deepseek-v4.1-flash-1017',
-      reasoningEffort: 'high',
-      timeoutSeconds: 120,
-      agentPersona: 'researcher',
-    })).toMatchObject({
-      kind: 'cli-deepseek-harness',
-      model: 'deepseek-v4.1-flash-1017',
-      reasoningEffort: 'high',
-      timeoutSeconds: 120,
-      agentPersona: 'researcher',
-    });
-    expect(parseExecutorConfig({ kind: 'cli-deepseek-harness', sandboxMode: 'read-only' }).sandboxMode)
-      .toBe('read-only');
-    expect(() => parseExecutorConfig({ kind: 'cli-deepseek-harness', configDir: '/tmp/dsh-home' }))
-      .toThrow(/not supported by executor kind 'cli-deepseek-harness'/);
   });
 
   it('allows only confirmed-safe cli-pi fields', () => {
@@ -234,30 +201,6 @@ describe('executor-config', () => {
     );
   });
 
-  it('accepts cli-cursor with its supported execution flags', () => {
-    expect(parseExecutorConfig({
-      kind: 'cli-cursor',
-      model: 'composer-2.5',
-      sandboxMode: 'workspace-write',
-    })).toMatchObject({
-      kind: 'cli-cursor',
-      model: 'composer-2.5',
-      sandboxMode: 'workspace-write',
-    });
-  });
-
-  it('rejects reasoningEffort for cli-cursor (no --reasoning-effort flag, no model[effort=...] bracket)', () => {
-    expect(() => parseExecutorConfig({ kind: 'cli-cursor', model: 'composer-2.5', reasoningEffort: 'high' })).toThrowError(
-      /reasoningEffort.*not supported by executor kind 'cli-cursor'/,
-    );
-  });
-
-  it('rejects configDir for cli-cursor', () => {
-    expect(() => parseExecutorConfig({ kind: 'cli-cursor', configDir: '~/.cursor' })).toThrowError(
-      /configDir.*not supported by executor kind 'cli-cursor'/,
-    );
-  });
-
 
   it('accepts a cli-claude-code executor with a model', () => {
     expect(parseExecutorConfig({ kind: 'cli-claude-code', model: 'claude-opus-4-6' })).toMatchObject({
@@ -400,28 +343,18 @@ describe('executor-config', () => {
 });
 
 describe('executor MCP server list', () => {
-  it('lets cli-deepseek-harness mount code_mode and nothing else', () => {
-    const mounted = parseExecutorConfig({ kind: 'cli-deepseek-harness', liveTools: { mcpServers: ['code_mode'] } });
-    expect(() => assertExecutorMcpServerCapability(mounted)).not.toThrow();
-    const other = parseExecutorConfig({ kind: 'cli-deepseek-harness', liveTools: { mcpServers: ['code_mode', 'gitkraken'] } });
-    expect(() => assertExecutorMcpServerCapability(other)).toThrow(/may name only code_mode; got gitkraken/);
-  });
-
   it('rejects a name that cannot be a toolset name', () => {
     expect(() => parseExecutorConfig({
-      kind: 'cli-deepseek-harness',
+      kind: 'cli-pi',
       liveTools: { mcpServers: ['code mode'] },
     })).toThrow(ExecutorConfigError);
   });
 
-  it('refuses a non-empty list on every kind but cli-deepseek-harness and rejects names outside its roster', () => {
-    for (const kind of EXECUTOR_KINDS.filter((candidate) => candidate !== 'cli-deepseek-harness')) {
+  it('refuses a non-empty list for every executor kind', () => {
+    for (const kind of EXECUTOR_KINDS) {
       const config = parseExecutorConfig({ kind, liveTools: { mcpServers: ['code_mode'] } });
-      expect(() => assertExecutorMcpServerCapability(config, ['lineages', 0])).toThrow(/only cli-deepseek-harness names MCP servers/);
-    }
-    for (const reserved of ['delegation', 'Memory', 'clarify']) {
-      const config = parseExecutorConfig({ kind: 'cli-deepseek-harness', liveTools: { mcpServers: [reserved] } });
-      expect(() => assertExecutorMcpServerCapability(config)).toThrow(ExecutorConfigError);
+      expect(() => assertExecutorMcpServerCapability(config, ['lineages', 0]))
+        .toThrow(/liveTools.mcpServers is not supported by executor kind/);
     }
   });
 });
@@ -449,19 +382,11 @@ describe('executor web-search policy', () => {
     );
   });
 
-  it('carries an agent persona only for the kind that declares it', () => {
-    expect(parseExecutorConfig({
-      kind: 'cli-deepseek-harness',
-      model: 'deepseek-v4.1-flash-1017',
-      agentPersona: 'markdown',
-    }).agentPersona).toBe('markdown');
-    // A kind without persona support must reject the field rather than imply it was applied.
-    expect(() => parseExecutorConfig({
-      kind: 'cli-pi',
-      model: 'deepseek-v4.1-flash-1017',
-      agentPersona: 'markdown',
-    })).toThrowError(/agentPersona.*not supported by executor kind 'cli-pi'/);
-    expect(parseExecutorConfig({ kind: 'cli-deepseek-harness', model: 'deepseek-v4.1-flash-1017' }).agentPersona).toBeNull();
+  it('rejects an agent persona for every supported executor kind', () => {
+    for (const kind of EXECUTOR_KINDS) {
+      expect(() => parseExecutorConfig({ kind, agentPersona: 'markdown' }))
+        .toThrowError(new RegExp(`agentPersona.*not supported by executor kind '${kind}'`));
+    }
   });
 
   it('declares every executor-kind by policy cell explicitly', () => {
@@ -474,10 +399,7 @@ describe('executor web-search policy', () => {
       'cli-codex': { inherit: true, disabled: true, cached: false, live: true },
       'cli-claude-code': { inherit: true, disabled: false, cached: false, live: false },
       'cli-opencode': { inherit: true, disabled: false, cached: false, live: true },
-      'cli-cursor': { inherit: true, disabled: false, cached: false, live: false },
-      'cli-devin': { inherit: true, disabled: false, cached: false, live: false },
       'cli-pi': { inherit: true, disabled: false, cached: false, live: false },
-      'cli-deepseek-harness': { inherit: true, disabled: false, cached: false, live: false },
       'cli-mistral-vibe': { inherit: true, disabled: false, cached: false, live: false },
     });
   });
@@ -493,15 +415,11 @@ describe('executor web-search policy', () => {
       'cli-codex': true,
       'cli-claude-code': false,
       'cli-opencode': false,
-      'cli-cursor': true,
-      'cli-devin': false,
       'cli-pi': false,
-      'cli-deepseek-harness': true,
       'cli-mistral-vibe': false,
     });
-    // Claude Code's --permission-mode is an approval mode, the class the matrix excludes, so
-    // it sits with Devin, Pi, and OpenCode: none of them has a preventive OS sandbox.
-    expect(['cli-claude-code', 'cli-devin', 'cli-pi', 'cli-opencode'].every(
+    // Claude Code's --permission-mode is an approval mode, the class the matrix excludes.
+    expect(['cli-claude-code', 'cli-pi', 'cli-opencode'].every(
       (kind) => EXECUTOR_PREVENTIVE_SANDBOX_CAPABILITY[kind as keyof typeof EXECUTOR_PREVENTIVE_SANDBOX_CAPABILITY] === false,
     )).toBe(true);
     // Every kind that accepts sandboxMode as a supported field but has no preventive
@@ -632,13 +550,6 @@ describe('parseFanoutConfig', () => {
       executors: [{ kind: 'cli-codex', model: 'gpt-5.6-codex', label: 'codex' }],
     });
     expect(config.executors[0]).toMatchObject({ kind: 'cli-codex', model: 'gpt-5.6-codex' });
-  });
-
-  it('accepts cli-cursor as a fan-out lineage', () => {
-    const config = parseFanoutConfig({
-      executors: [{ kind: 'cli-cursor', model: 'composer-2.5', label: 'cursor' }],
-    });
-    expect(config.executors[0]).toMatchObject({ kind: 'cli-cursor', model: 'composer-2.5' });
   });
 
   it('accepts per-lineage cli-claude-code configDir in fan-out config', () => {
@@ -952,76 +863,6 @@ describe('expandLineages', () => {
   });
 });
 
-describe('resolveCursorApprovalMode', () => {
-  it('maps read-only to plan (cursor --mode plan read-only mode)', () => {
-    expect(resolveCursorApprovalMode('read-only')).toBe('plan');
-  });
-
-  it('maps both write modes (and the null/undefined default) to force, never auto-review', () => {
-    expect(resolveCursorApprovalMode('workspace-write')).toBe('force');
-    expect(resolveCursorApprovalMode(null)).toBe('force');
-    expect(resolveCursorApprovalMode(undefined)).toBe('force');
-  });
-
-  it('maps danger-full-access to force (--force/--yolo), never a sandbox value', () => {
-    expect(resolveCursorApprovalMode('danger-full-access')).toBe('force');
-  });
-});
-
-describe('CURSOR_SUPPORTED_MODELS / isCursorModelAllowed', () => {
-  it('is exactly the 29-id enforced allowlist (Gemini 3.8 Flash High, GPT-5.6 Luna Max, plus Grok 4.5, 4.6 and 4.7), with auto excluded', () => {
-    expect([...CURSOR_SUPPORTED_MODELS].sort()).toEqual([
-      'composer-2.5',
-      'composer-2.5-fast',
-      'cursor-grok-4.5-high',
-      'cursor-grok-4.5-high-fast',
-      'cursor-grok-4.5-low',
-      'cursor-grok-4.5-low-fast',
-      'cursor-grok-4.5-medium',
-      'cursor-grok-4.5-medium-fast',
-      'cursor-grok-4.6-high',
-      'cursor-grok-4.6-high-fast',
-      'cursor-grok-4.6-low',
-      'cursor-grok-4.6-low-fast',
-      'cursor-grok-4.6-medium',
-      'cursor-grok-4.6-medium-fast',
-      'cursor-grok-4.6-xhigh',
-      'cursor-grok-4.6-xhigh-fast',
-      'gemini-3.8-flash-high',
-      'glm-5.2-high',
-      'glm-5.2-max',
-      'gpt-5.6-luna-max',
-      'gpt-5.6-luna-max-fast',
-      'grok-4.7-high',
-      'grok-4.7-high-fast',
-      'grok-4.7-low',
-      'grok-4.7-low-fast',
-      'grok-4.7-medium',
-      'grok-4.7-medium-fast',
-      'grok-4.7-xhigh',
-      'grok-4.7-xhigh-fast',
-    ]);
-    expect(CURSOR_SUPPORTED_MODELS).not.toContain('auto');
-  });
-
-  it('defaults to composer-2.5, which is itself an allowed model', () => {
-    expect(CURSOR_DEFAULT_MODEL).toBe('composer-2.5');
-    expect(isCursorModelAllowed(CURSOR_DEFAULT_MODEL)).toBe(true);
-  });
-
-  it('accepts every allowlisted id and rejects auto plus out-of-roster ids', () => {
-    for (const model of CURSOR_SUPPORTED_MODELS) {
-      expect(isCursorModelAllowed(model)).toBe(true);
-    }
-    expect(isCursorModelAllowed('auto')).toBe(false);
-    expect(isCursorModelAllowed('gpt-6-sol-high-fast')).toBe(false);
-    expect(isCursorModelAllowed('claude-opus-4-8-xhigh')).toBe(false);
-    expect(isCursorModelAllowed('gemini-3.8-flash-low')).toBe(false);
-    expect(isCursorModelAllowed('gemini-3.7-flash-high')).toBe(false);
-    expect(isCursorModelAllowed('cursor-grok-4.7-high')).toBe(false);
-  });
-});
-
 describe('PI_SUPPORTED_MODELS / isPiModelAllowed', () => {
   it('contains exactly the operator-confirmed picker ids plus the OpenRouter-routed Flash and GLM variants, the DevPass GLM-5.3-Flash literal, and the provider-qualified DeepSeek routes for opencode-go and OpenScale', () => {
     expect([...PI_SUPPORTED_MODELS].sort()).toEqual([
@@ -1106,19 +947,6 @@ describe('PI_SUPPORTED_MODELS / isPiModelAllowed', () => {
   });
 });
 
-describe('DSH_SUPPORTED_MODELS / isDshModelAllowed', () => {
-  it('restricts dsh to its two route-patch model ids and defaults to the gateway route', () => {
-    expect([...DSH_SUPPORTED_MODELS]).toEqual([
-      'deepseek-v4.1-flash-1017',
-      'deepseek-v4.1-flash',
-    ]);
-    expect(DSH_DEFAULT_MODEL).toBe('deepseek-v4.1-flash-1017');
-    for (const model of DSH_SUPPORTED_MODELS) expect(isDshModelAllowed(model)).toBe(true);
-    expect(isDshModelAllowed('deepseek-v4-flash')).toBe(false);
-    expect(isDshModelAllowed('opencode-go/deepseek-v4.1-flash')).toBe(false);
-  });
-});
-
 describe('VIBE_SUPPORTED_MODELS / isVibeSupportedModel', () => {
   it('restricts Vibe to its two roster aliases', () => {
     expect([...VIBE_SUPPORTED_MODELS]).toEqual(['deepseek-flash', 'glm-flash']);
@@ -1147,7 +975,7 @@ describe('isFlashMaxPinnedModel / pinReasoningEffortForModel', () => {
     expect(isFlashMaxPinnedModel('z-ai/glm-5.3-flash')).toBe(true);
   });
 
-  it('does not match the devin -max uid, an off-roster OpenRouter id, the OpenRouter Luna, or other models', () => {
+  it('does not match other max variants, an off-roster OpenRouter id, the OpenRouter Luna, or other models', () => {
     expect(isFlashMaxPinnedModel('deepseek-v4-flash-max')).toBe(false);
     expect(isFlashMaxPinnedModel('deepseek/deepseek-v4-flash-max')).toBe(false);
     expect(isFlashMaxPinnedModel('qwen3.8-max')).toBe(false);

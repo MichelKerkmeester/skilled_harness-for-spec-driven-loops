@@ -1,7 +1,7 @@
 ---
 title: "DOC-375 -- Doctor mcp install"
 description: "Manual scenario validating that /doctor:mcp install builds Code Mode, updates .utcp_config.json and registers the selected runtime, with an explicit approval requested before each write."
-version: 1.2.1.0
+version: 1.2.2.0
 id: doctor-commands-doctor-mcp-install
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -45,7 +45,7 @@ Install Code Mode and register it in my runtime.
 1. `cd .worktrees/.doctor-test-environment`, run `git fetch origin` and `git merge --ff-only origin/main`, and confirm `git status --porcelain` prints nothing.
 2. In the environment, remove `.skilled/skills/mcp-code-mode/mcp-server/node_modules` first when an earlier install left it, then confirm that npm is available, that `.skilled/skills/mcp-code-mode/mcp-server/package.json` exists, that `.skilled/skills/mcp-code-mode/mcp-server/node_modules` is absent, and that `.skilled/skills/mcp-code-mode/mcp-server/dist/index.js` is missing or older than a build input.
 3. Remove the Code Mode entry from `.mcp.json` and `.claude/mcp.json` in the environment so the runtime wiring starts incomplete.
-4. Record the baselines: `bash .skilled/commands/doctor/scripts/mcp-doctor.sh --json` and `shasum -a 256 .utcp_config.json .mcp.json .claude/mcp.json opencode.json .codex/config.toml .cursor/mcp.json .pi/mcp.json .devin/mcp_config.json`.
+4. Record the baselines: `bash .skilled/commands/doctor/scripts/mcp-doctor.sh --json` and `shasum -a 256 .utcp_config.json .mcp.json .claude/mcp.json opencode.json .codex/config.toml .pi/mcp.json`.
 5. Run `/doctor:mcp install --runtime claude` through the real runtime.
 6. Capture the setup dashboard, the assessment row and the choice menu.
 7. Approve the dependency install, the build and the `.utcp_config.json` edit one at a time. At the runtime step, decline the `.mcp.json` proposal and confirm that no command runs and that the file keeps its baseline checksum, then approve the `.claude/mcp.json` proposal. Confirm that the declined proposal is not offered again.

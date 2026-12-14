@@ -2,11 +2,10 @@
 // MODULE: Pi Extension - Session Compact Context
 // ───────────────────────────────────────────────────────────────────
 //
-// Native port of the devin PostCompaction adapter's recovery chain, not a
-// spawnSync proxy: Pi's session_compact event already carries the real
-// compactionEntry.summary in-process, so there is no transcript-shaped
-// payload to synthesize. Reuses the same shared tmpdir state file
-// devin's post-compaction.cjs reads.
+// Native post-compaction recovery: Pi's session_compact event already carries
+// the real compactionEntry.summary in-process, so there is no transcript-shaped
+// payload to synthesize. It reads the shared tmpdir state file written by the
+// Claude lifecycle hook.
 
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { createHash } from "node:crypto";
@@ -77,7 +76,7 @@ export function buildRecoveryPointer(): string {
   return "## Recovery\nRun `/speckit:resume` against the active packet to recover session state.";
 }
 
-/** Rehydrates spec-folder continuity after a compaction, mirroring the devin PostCompaction recovery chain. */
+/** Rehydrates spec-folder continuity after a compaction. */
 export default function sessionCompactContext(pi: ExtensionAPI): void {
   if (!sessionLifecycleHookEnabled()) return undefined;
   pi.on("session_compact", async (event, ctx) => {

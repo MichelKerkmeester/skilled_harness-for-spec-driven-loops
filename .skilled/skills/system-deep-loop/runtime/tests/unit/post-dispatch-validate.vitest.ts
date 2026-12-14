@@ -468,7 +468,7 @@ describe('post-dispatch-validate', () => {
   it('takes the executor from the iteration_start row of a log with no ledger', () => {
     withTempPaths(({ iterationFile, stateLogPath }) => {
       writeFileSync(iterationFile, '# Iteration 1\n', 'utf8');
-      const openingRow = `${JSON.stringify({ type: 'iteration_start', iteration: 1, executor: { kind: 'cli-deepseek-harness', model: 'deepseek-v4.1-flash-1017' } })}\n`;
+      const openingRow = `${JSON.stringify({ type: 'iteration_start', iteration: 1, executor: { kind: 'cli-codex', model: 'gpt-5.6-codex' } })}\n`;
       writeFileSync(stateLogPath, openingRow, 'utf8');
       const previousStateLogSize = statSync(stateLogPath).size;
 
@@ -484,7 +484,7 @@ describe('post-dispatch-validate', () => {
           stateLogPath,
           previousStateLogSize,
           requiredJsonlFields: ['type', 'iteration', 'newInfoRatio', 'status', 'focus'],
-          executorKind: 'cli-deepseek-harness',
+          executorKind: 'cli-codex',
         }),
       ).toEqual({ ok: true });
     });

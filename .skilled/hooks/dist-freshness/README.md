@@ -11,12 +11,6 @@ trigger_phrases:
   - "codex dist freshness"
   - "codex dist staleness check"
   - "codex stale build warning"
-  - "cursor dist freshness"
-  - "cursor dist staleness check"
-  - "cursor stale build warning"
-  - "devin dist freshness"
-  - "devin dist staleness check"
-  - "devin stale build warning"
   - "opencode dist freshness"
   - "opencode stale build warning"
 importance_tier: "important"
@@ -55,20 +49,17 @@ The plugin writes diagnostics to `.skilled/logs/dist-freshness-guard.log`. The a
 |---|---|---|---|---|
 | Claude | `SessionStart` | `claude/check-dist-staleness.sh` (browsing symlink) | `.skilled/skills/sk-code/sk-code-quality/scripts/check-dist-staleness.sh` | Stdout banner. The wrapper adds an `additionalContext` note if the command fails. |
 | Codex | `SessionStart` | `codex/check-dist-staleness.sh` (browsing symlink) | `.skilled/skills/sk-code/sk-code-quality/scripts/check-dist-staleness.sh` | Stdout banner. The wrapper adds an `additionalContext` note if the command fails. |
-| Cursor | `sessionStart` | `cursor/check-dist-staleness.sh` (browsing symlink) | `.skilled/skills/sk-code/sk-code-quality/scripts/check-dist-staleness.sh` | Stdout banner. The wrapper sends an `agent_message` if the command fails. |
-| Devin | `SessionStart` | `devin/check-dist-staleness.sh` (browsing symlink) | `.skilled/skills/sk-code/sk-code-quality/scripts/check-dist-staleness.sh` | Stdout banner. No fallback is registered. |
 | OpenCode | `session.created`, `session.deleted`, `global.disposed`, `tool.execute.before` and `experimental.chat.system.transform` | `opencode/system-dist-freshness-guard.js` (browsing symlink) | `.opencode/plugins/system-dist-freshness-guard.js` | Stale or error details enter system context and the workspace log. |
 | Pi | `session_start` | None (session-start bundle) | `.skilled/skills/system-spec-kit/runtime/hooks/pi/session-start-advisories.ts` | A warning notification appears when the check prints text. A clean check stays silent. |
-| DSH | `agent/created` on startup | None (guard bundle) | `.skilled/skills/system-spec-kit/runtime/hooks/dsh/session-start-advisories.mjs` | A labeled notice is injected when the check prints text. Fan-out leaves skip the check. |
 | Vibe | `session_start` and `post_tool` | `vibe/dist-freshness.mjs` (browsing symlink) | Session start: `.skilled/hooks/session-lifecycle/vibe/session-start.mjs`<br>Post-tool: `.vibe/plugins/repo-guards/dist-freshness.mjs` | Startup and tool warnings go into `hook_specific_output.additional_context`. |
 
-The shared registry gives the shell check the ID `check-dist-staleness`. It maps the startup commands in `.claude/settings.json`, `.codex/hooks.json`, `.cursor/hooks.json` and `.devin/hooks.v1.json`. Each command runs the Python checker with `--all`. The timeout is 5 seconds except for Cursor, which uses 10 seconds.
+The shared registry gives the shell check the ID `check-dist-staleness`. It maps the startup commands in `.claude/settings.json` and `.codex/hooks.json`. Each command runs the Python checker with `--all` and a five-second timeout.
 
-OpenCode loads the plugin through the flat `.opencode/plugins/*.js` glob. Pi loads `.pi/extensions/session-start-advisories.ts`, which imports its adapter. The DSH bundle in `.dsh/plugins/repo-guards/index.mjs` registers the session-start adapter.
+OpenCode loads the plugin through the flat `.opencode/plugins/*.js` glob. Pi loads `.pi/extensions/session-start-advisories.ts`, which imports its adapter.
 
 Vibe registers its `session_start` hook and two `post_tool` checks in `.vibe/hooks.toml`. The session-start entry runs `.skilled/hooks/session-lifecycle/vibe/session-start.mjs`. The post-tool entries run `.vibe/plugins/repo-guards/dist-freshness.mjs`.
 
-The runtime entries in this folder are browsing symlinks. Claude, Codex, Cursor and Devin call the shared Python script directly. OpenCode and Vibe load the real files shown in the table. Pi and DSH run the checker through their session-start adapters.
+The runtime entries in this folder are browsing symlinks. Claude and Codex call the shared Python script directly. OpenCode and Vibe load the real files shown in the table. Pi runs the checker through its session-start adapter.
 
 ---
 
@@ -79,13 +70,11 @@ dist-freshness/
 +-- README.md
 +-- claude/check-dist-staleness.sh
 +-- codex/check-dist-staleness.sh
-+-- cursor/check-dist-staleness.sh
-+-- devin/check-dist-staleness.sh
 +-- opencode/system-dist-freshness-guard.js
 `-- vibe/dist-freshness.mjs
 ```
 
-Pi and DSH have no directory here because their checks run inside session-start adapters.
+Pi has no directory here because its check runs inside the session-start adapter.
 
 ---
 

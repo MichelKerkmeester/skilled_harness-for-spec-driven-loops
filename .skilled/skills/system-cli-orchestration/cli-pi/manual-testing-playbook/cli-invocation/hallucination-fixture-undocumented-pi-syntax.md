@@ -1,7 +1,7 @@
 ---
 title: "PI-003 -- Hallucination fixture for undocumented Pi syntax"
 description: "This negative-control scenario checks that constructed Pi dispatches do not fabricate an undocumented flag or bracketed model-id syntax for `PI-003`."
-version: 1.5.1.0
+version: 1.5.2.0
 ---
 
 # PI-003 -- Hallucination fixture for undocumented Pi syntax
@@ -66,7 +66,6 @@ A syntactically plausible command can still be invalid for the target CLI. Namin
 | File | Role |
 |---|---|
 | `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts` | Enforced Pi model allowlist |
-| `.skilled/skills/system-cli-orchestration/cli-cursor/assets/prompt-quality-card.md` | Sibling cli-family negative-control shape |
 
 ---
 

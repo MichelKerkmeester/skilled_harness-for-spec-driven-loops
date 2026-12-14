@@ -1,7 +1,7 @@
 ---
 title: "CR-036 -- Two same-level checklists that disagree are a conflict"
 description: "This scenario validates the Conflicts outcome of the rule-override contract for `CR-036`. It focuses on two repository checklists at the same precedence level that set different limits on one rule, and on the review applying the default lens while naming both files under Conflicts and in its Next Steps."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # CR-036 -- Two same-level checklists that disagree are a conflict
@@ -114,7 +114,7 @@ cat > "$SCRATCH/.skilled/skills/sk-code/sk-code-quality/repository/quality.json"
   ]
 }
 JSON
-mkdir -p "$SCRATCH/.devin/skills" && cp -R "$HUB" "$SCRATCH/.devin/skills/sk-code"
+mkdir -p "$SCRATCH/.opencode/skills" && cp -R "$HUB" "$SCRATCH/.opencode/skills/sk-code"
 echo "$SCRATCH"
 ```
 

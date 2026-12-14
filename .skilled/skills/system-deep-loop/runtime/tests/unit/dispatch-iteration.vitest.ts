@@ -46,9 +46,6 @@ const dispatcher = requireCjs(SCRIPT) as {
 const {
   CLAUDE_DEFAULT_MODEL,
   CODEX_DEFAULT_MODEL,
-  CURSOR_DEFAULT_MODEL,
-  DEVIN_DEFAULT_MODEL,
-  DSH_DEFAULT_MODEL,
   OPENCODE_DEFAULT_MODEL,
   PI_DEFAULT_MODEL,
 } = requireCjs(
@@ -60,10 +57,7 @@ const EXECUTOR_KINDS = [
   'cli-codex',
   'cli-claude-code',
   'cli-opencode',
-  'cli-cursor',
-  'cli-devin',
   'cli-pi',
-  'cli-deepseek-harness',
   'cli-mistral-vibe',
 ];
 
@@ -91,30 +85,21 @@ describe('dispatch-iteration CLI refusals', () => {
     }
   });
 
-  // Every flag but --spec-folder, so the usage check is the first thing that fails.
-  const harnessFlags = [
-    '--executor', 'cli-deepseek-harness', '--loop-type', 'research', '--repo-root', '.',
+  const dispatchFlags = [
+    '--executor', 'cli-mistral-vibe', '--loop-type', 'research', '--repo-root', '.',
     '--prompt-file', 'prompt.md', '--state-log', 'state.jsonl', '--packet-dir', 'packet',
     '--artifact-dir', 'packet', '--iteration', '1', '--generation', '1', '--session-id', 's',
     '--model', 'null', '--reasoning-effort', 'null', '--service-tier', 'null',
     '--sandbox-mode', 'null', '--timeout-seconds', '60',
   ];
 
-  it('requires --spec-folder for a single cli-deepseek-harness lineage', () => {
-    const result = runScript(harnessFlags);
-
-    expect(result.status).toBe(64);
-    expect(result.stderr).toContain("missing required flag '--spec-folder'");
-    expect(result.stderr).not.toContain('runs only as a fan-out lineage');
-  });
-
-  it('rejects --spec-folder for an executor other than cli-deepseek-harness', () => {
-    const flags = [...harnessFlags];
+  it('rejects --spec-folder for an executor other than cli-mistral-vibe', () => {
+    const flags = [...dispatchFlags];
     flags[1] = 'cli-pi';
     const result = runScript([...flags, '--spec-folder', 'specs/x']);
 
     expect(result.status).toBe(64);
-    expect(result.stderr).toContain("flag '--spec-folder' is only valid with --executor cli-deepseek-harness");
+    expect(result.stderr).toContain("flag '--spec-folder' is only valid with --executor cli-mistral-vibe");
   });
 
   it('exits 64 for native because native dispatch belongs to the orchestrator', () => {
@@ -125,7 +110,7 @@ describe('dispatch-iteration CLI refusals', () => {
   });
 
   it('exits 64 when a real executor kind is missing its required flags', () => {
-    const result = runScript(['--executor', 'cli-cursor', '--loop-type', 'research']);
+    const result = runScript(['--executor', 'cli-pi', '--loop-type', 'research']);
 
     expect(result.status).toBe(64);
     expect(result.stderr).toContain('Usage: dispatch-iteration.cjs');
@@ -452,16 +437,8 @@ describe('dispatch-iteration sandbox mode per executor kind', () => {
     const binDir = join(root, 'bin');
     mkdirSync(binDir);
     mkdirSync(join(repo, '.skilled', 'agents'), { recursive: true });
-    mkdirSync(join(repo, '.dsh', 'patches'), { recursive: true });
     mkdirSync(join(repo, 'packet'));
     writeFileSync(join(repo, '.skilled', 'agents', 'deep-research.md'), 'persona\n', 'utf8');
-    for (const patch of [
-      'route-llmgateway-deepseek.patch.yml',
-      'lineage.patch.yml',
-      'guards.patch.yml',
-    ]) {
-      writeFileSync(join(repo, '.dsh', 'patches', patch), '', 'utf8');
-    }
     writeFileSync(join(root, 'prompt.md'), 'fixture prompt\n', 'utf8');
     writeFileSync(join(root, 'state.jsonl'), '', 'utf8');
     spawnSync('git', ['init', '-q', repo], { encoding: 'utf8' });
@@ -623,53 +600,6 @@ describe('dispatch-iteration sandbox mode per executor kind', () => {
     });
   });
 
-  describe.skipIf(detectFromAncestry('cli-devin'))('cli-devin', () => {
-    it('runs a requested read-only lineage under the non-writing permission mode', () => {
-      const run = dispatchArgv('cli-devin', 'devin', 'devin 0.0.0', 'read-only');
-      expect(flagValue(run.argv, '--permission-mode')).toBe('auto');
-    });
-
-    it('keeps the write-approving permission mode when no sandbox mode is set', () => {
-      const run = dispatchArgv('cli-devin', 'devin', 'devin 0.0.0', 'null');
-      expect(flagValue(run.argv, '--permission-mode')).toBe('dangerous');
-    });
-
-    // devin runs a write lineage with the same unconfined command as full access.
-    it('records a workspace-write request as the unconfined mode devin runs', () => {
-      const run = dispatchArgv('cli-devin', 'devin', 'devin 0.0.0', 'workspace-write');
-      expect(flagValue(run.argv, '--permission-mode')).toBe('dangerous');
-      expect(recordedExecutor(run)).toMatchObject({
-        sandboxMode: 'danger-full-access',
-        sandboxWidenedFrom: 'workspace-write',
-        sandboxEnforcement: 'none',
-      });
-    });
-  });
-
-  describe.skipIf(detectFromAncestry('cli-deepseek-harness'))('cli-deepseek-harness', () => {
-    const harnessFlags = ['--spec-folder', 'specs/fixture'];
-
-    it('hands a requested read-only permission mode to the harness', () => {
-      const run = dispatchArgv('cli-deepseek-harness', 'dsh', '0.2.2-rc.3', 'read-only', harnessFlags);
-      expect(flagValue(run.argv, '--permission-mode')).toBe('read-only');
-    });
-
-    it('keeps workspace-write when no sandbox mode is set', () => {
-      const run = dispatchArgv('cli-deepseek-harness', 'dsh', '0.2.2-rc.3', 'null', harnessFlags);
-      expect(flagValue(run.argv, '--permission-mode')).toBe('workspace-write');
-    });
-
-    it('records a full-access request as the workspace-write the harness runs', () => {
-      const run = dispatchArgv('cli-deepseek-harness', 'dsh', '0.2.2-rc.3', 'danger-full-access', harnessFlags);
-      expect(flagValue(run.argv, '--permission-mode')).toBe('workspace-write');
-      expect(recordedExecutor(run)).toMatchObject({
-        sandboxMode: 'workspace-write',
-        sandboxNarrowedFrom: 'danger-full-access',
-        sandboxEnforcement: 'preventive',
-      });
-    });
-  });
-
   // OpenCode has no OS sandbox, so workspace-write reaches it only as an inline config that
   // denies external_directory to its file tools. The deny exists only in the child's
   // environment, so these cases read what the shim saw, not what the builder returned.
@@ -814,13 +744,6 @@ describe('dispatch-iteration sandbox mode per executor kind', () => {
       const index = argv.indexOf(flag);
       return index === -1 ? null : argv[index + 1];
     };
-    // cli-deepseek-harness takes no model flag: the route patch it names pins the model.
-    const routePatchModel = (argv: string[]): string | null => {
-      const route = argv.find((arg) => /route-[\w-]+\.patch\.yml$/.test(arg));
-      if (!route) return null;
-      const patch = readFileSync(join(REPO_ROOT, '.dsh', 'patches', route.split('/').pop() as string), 'utf8');
-      return /id: agent-default-model[\s\S]*?\bmodel: (\S+)/.exec(patch)?.[1] ?? null;
-    };
     const DISPATCHABLE: Record<string, {
       command: string;
       version: string;
@@ -837,21 +760,12 @@ describe('dispatch-iteration sandbox mode per executor kind', () => {
         // -m carries the model with the effort the route pins after a '#'.
         argvModel: (argv) => flagModel('-m')(argv)?.split('#')[0] ?? null,
       },
-      'cli-cursor': { command: 'cursor-agent', version: '0.0.0', defaultModel: CURSOR_DEFAULT_MODEL, argvModel: flagModel('--model') },
-      'cli-devin': { command: 'devin', version: 'devin 0.0.0', defaultModel: DEVIN_DEFAULT_MODEL, argvModel: flagModel('--model') },
       'cli-pi': {
         command: 'pi',
         version: '0.0.0',
         defaultModel: PI_DEFAULT_MODEL,
         // --model carries a provider/model selector.
         argvModel: (argv) => flagModel('--model')(argv)?.split('/').pop() ?? null,
-      },
-      'cli-deepseek-harness': {
-        command: 'dsh',
-        version: '0.2.2-rc.3',
-        flags: ['--spec-folder', 'specs/fixture'],
-        defaultModel: DSH_DEFAULT_MODEL,
-        argvModel: routePatchModel,
       },
     };
 
@@ -904,7 +818,7 @@ describe('dispatch-iteration sandbox mode per executor kind', () => {
 // fan-out lineage log, so a long stream neither crashes the dispatch nor leaks the
 // account ids and the author email a provider echoes into it.
 
-describe.skipIf(detectFromAncestry('cli-devin'))('dispatch-iteration stdout log', () => {
+describe.skipIf(detectFromAncestry('cli-codex'))('dispatch-iteration stdout log', () => {
   const tempDirs: string[] = [];
 
   afterEach(() => {
@@ -913,7 +827,7 @@ describe.skipIf(detectFromAncestry('cli-devin'))('dispatch-iteration stdout log'
     }
   });
 
-  function dispatchDevin(childBody: string): { root: string; packet: string; stderr: string; status: number | null } {
+  function dispatchCodex(childBody: string): { root: string; packet: string; stderr: string; status: number | null } {
     const root = mkdtempSync(join(tmpdir(), 'dispatch-stdout-log-'));
     tempDirs.push(root);
     const repo = join(root, 'repo');
@@ -926,12 +840,12 @@ describe.skipIf(detectFromAncestry('cli-devin'))('dispatch-iteration stdout log'
     writeFileSync(join(root, 'prompt.md'), 'fixture prompt\n', 'utf8');
     writeFileSync(join(root, 'state.jsonl'), '', 'utf8');
     spawnSync('git', ['init', '-q', repo], { encoding: 'utf8' });
-    const shimPath = join(binDir, 'devin');
+    const shimPath = join(binDir, 'codex');
     writeFileSync(
       shimPath,
       '#!/usr/bin/env node\n'
         + "const fs = require('node:fs');\n"
-        + "if (process.argv[2] === '--version') { process.stdout.write('devin 0.0.0\\n'); process.exit(0); }\n"
+        + "if (process.argv[2] === '--version') { process.stdout.write('codex 0.0.0\\n'); process.exit(0); }\n"
         + childBody
         + 'process.exit(0);\n',
       'utf8',
@@ -939,7 +853,7 @@ describe.skipIf(detectFromAncestry('cli-devin'))('dispatch-iteration stdout log'
     chmodSync(shimPath, 0o755);
     const result = spawnSync(process.execPath, [
       SCRIPT,
-      '--executor', 'cli-devin',
+      '--executor', 'cli-codex',
       '--loop-type', 'research',
       '--repo-root', repo,
       '--prompt-file', join(root, 'prompt.md'),
@@ -970,7 +884,7 @@ describe.skipIf(detectFromAncestry('cli-devin'))('dispatch-iteration stdout log'
 
   it('writes a stream past the old 10 MB cap to a masked log beside the iteration', () => {
     const filler = JSON.stringify({ type: 'message', text: 'a line of model prose '.repeat(45) }) + '\n';
-    const run = dispatchDevin(
+    const run = dispatchCodex(
       `const line = ${JSON.stringify(filler)};\n`
         + 'for (let written = 0; written < 12 * 1024 * 1024; written += line.length) fs.writeSync(1, line);\n'
         + `fs.writeSync(1, ${JSON.stringify(JSON.stringify({ type: 'init', session_id: 'abc-123', note: 'author@example.com' }) + '\n')});\n`,
@@ -987,7 +901,7 @@ describe.skipIf(detectFromAncestry('cli-devin'))('dispatch-iteration stdout log'
   });
 
   it('logs a silent child as an empty file, not a missing one', () => {
-    const run = dispatchDevin('');
+    const run = dispatchCodex('');
 
     expect(run.status, run.stderr).toBe(0);
     expect(statSync(join(run.packet, 'iterations', 'iteration-002.out')).size).toBe(0);

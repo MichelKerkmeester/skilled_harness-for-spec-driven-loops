@@ -12,7 +12,7 @@ trigger_phrases:
 
 ## 1. OVERVIEW
 
-`hooks/pi/lib/` holds `claude-hook-adapter.ts`, the one shared utility the Pi session-lifecycle bridges in `../` (the parent `hooks/pi/` folder) use to reach the compiled Claude lifecycle-hook `dist/` files. It is a per-runtime proxy, the same role `hooks/devin/shared.ts` and `hooks/cursor/shared.ts` play for their own runtimes: `session-prime.js`, `user-prompt-submit.js` and `session-stop.js` stay the single owner of startup/prompt/stop state and transcript semantics, so Pi never re-derives that logic.
+`hooks/pi/lib/` holds `claude-hook-adapter.ts`, the shared utility Pi's session-lifecycle bridges use to reach the compiled Claude lifecycle-hook `dist/` files. `session-prime.js`, `user-prompt-submit.js` and `session-stop.js` stay the single owner of startup, prompt and stop state and transcript semantics, so Pi never re-derives that logic.
 
 Current state:
 
@@ -113,7 +113,7 @@ npx tsc --noEmit --composite false -p tsconfig.json
 
 Expected result: exit 0, no type errors.
 
-There is no dedicated unit test for this file. Its two callers (`../session-start-context.ts`, `../session-stop-context.ts`) exercise it indirectly; the cross-runtime `directive-lifecycle-adapter-parity.vitest.ts` suite covers the claude/codex/cursor/devin proxy shape but does not include a Pi case.
+There is no dedicated unit test for this file. Its two callers (`../session-start-context.ts`, `../session-stop-context.ts`) exercise it indirectly; `directive-lifecycle-adapter-parity.vitest.ts` covers the Claude and Codex proxy shape.
 
 ---
 

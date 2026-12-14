@@ -15,7 +15,7 @@ the cards and the project AGENTS.md vary between arms.
 Usage:
     rule-experiment.py build --arms ARMS.json --out DIR [--repo ROOT]
     rule-experiment.py run --arms ARMS.json --envs DIR --prompts PROMPTS.json
-                           --executor deepseek|luna --out RUNS.jsonl
+                           --executor deepseek-oc|luna --out RUNS.jsonl
                            [--repeat N] [--jobs J] [--seed S] [--limit N]
     rule-experiment.py score --runs RUNS.jsonl [RUNS.jsonl ...] [--json]
 
@@ -60,8 +60,6 @@ SESSION_ID = re.compile(r"^session id: ([0-9a-f-]{36})", re.M)
 RUN_TIMEOUT = 900
 
 EXECUTORS = {
-    "deepseek": ["devin", "-p", "--model", "swe-2-1-high", "--permission-mode", "dangerous"],
-    "swe": ["devin", "-p", "--model", "swe-2-1-max", "--permission-mode", "dangerous"],
     "deepseek-oc": ["opencode", "run", "-m", "opencode-go/deepseek-v4.1-flash", "--variant", "max", "--format", "json",
                     "--auto"],
     "luna": ["codex", "exec", "--model", "gpt-6-luna", "-c", 'model_reasoning_effort="max"',
@@ -151,11 +149,7 @@ def run_one(executor: str, template: str, run_dir: str, prompt: Dict, suffix: st
     env = dict(os.environ, AI_SESSION_CHILD="1", SYSTEM_SPEC_GATE_ENFORCE="0")
     started = time.time()
     record = {"run_dir": run_dir}
-    if EXECUTORS[executor][0] == "devin":
-        export = run_dir + ".devin.json"
-        cmd = EXECUTORS[executor] + ["--export", export, "--", text]
-        record["transcript"] = export
-    elif EXECUTORS[executor][0] == "opencode":
+    if EXECUTORS[executor][0] == "opencode":
         # The JSON event stream on stdout is the transcript.
         record["transcript"] = run_dir + ".opencode.jsonl"
         cmd = EXECUTORS[executor] + ["--dir", run_dir, text]
@@ -246,31 +240,6 @@ def relative(path: str, run_dir: str) -> str:
     return path
 
 
-def devin_events(path: str, run_dir: str) -> List[Tuple]:
-    data = json.load(open(path))
-    events = []
-    for step in data.get("steps", []):
-        if step.get("source") != "agent":
-            continue
-        calls = step.get("tool_calls") or []
-        for call in calls:
-            name = call.get("function_name")
-            arguments = call.get("arguments") or {}
-            if name == "read":
-                for ref in RULE_REF.findall(arguments.get("file_path", "")):
-                    events.append(("read", ref))
-            elif name == "exec":
-                command = arguments.get("command", "")
-                if MRC.READ_VERB.search(command):
-                    for ref in RULE_REF.findall(command):
-                        events.append(("read", ref))
-            elif name in ("edit", "write", "notebook_edit"):
-                events.append(("write", relative(arguments.get("file_path", ""), run_dir)))
-        if not calls and step.get("message"):
-            events.append(("reply", step["message"]))
-    return events
-
-
 def codex_events(path: str, run_dir: str) -> List[Tuple]:
     events = []
     for line in open(path, errors="ignore"):
@@ -325,7 +294,7 @@ def opencode_events(path: str, run_dir: str) -> List[Tuple]:
     return events
 
 
-TRANSCRIPT_PARSERS = {"devin": devin_events, "codex": codex_events, "opencode": opencode_events}
+TRANSCRIPT_PARSERS = {"codex": codex_events, "opencode": opencode_events}
 
 
 def rule_key(ref: str) -> Tuple[str, bool]:

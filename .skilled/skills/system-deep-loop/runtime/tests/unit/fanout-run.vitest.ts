@@ -14,7 +14,6 @@ import {
   realpathSync,
   rmSync,
   symlinkSync,
-  utimesSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -39,14 +38,8 @@ import { detectSameKindFromStack } from '../../lib/deep-loop/executor-audit.js';
 import { VIBE_ROSTER_ALIASES } from '../../../../../hooks/cli-dispatch/lib/dispatch-rule-checks.mjs';
 import { gatewayAppendShell } from '../helpers/gateway-backed-lineage';
 import {
-  CURSOR_DEFAULT_MODEL as TS_CURSOR_DEFAULT_MODEL,
-  CURSOR_SUPPORTED_MODELS,
-  DEVIN_DEFAULT_MODEL as TS_DEVIN_DEFAULT_MODEL,
-  DEVIN_SUPPORTED_MODELS,
   PI_DEFAULT_MODEL as TS_PI_DEFAULT_MODEL,
   PI_SUPPORTED_MODELS,
-  DSH_DEFAULT_MODEL as TS_DSH_DEFAULT_MODEL,
-  DSH_SUPPORTED_MODELS,
   VIBE_SUPPORTED_MODELS,
 } from '../../lib/deep-loop/executor-config.js';
 
@@ -75,38 +68,6 @@ describe('fanout-run.cjs — withAgentPersona', () => {
     const repoRoot = makeTempDir('fanout-persona-missing-');
     expect(() => withAgentPersona('deep-research', 'iteration prompt', repoRoot))
       .toThrow(`Agent persona file not found: ${join(repoRoot, '.skilled', 'agents', 'deep-research.md')}`);
-  });
-});
-
-describe('fanout-run.cjs — stale harness home sweep', () => {
-  it('removes only an old default home, keeping a young home, a named home and a link', () => {
-    const { sweepStaleDshHomes } = requireCjs('../../scripts/fanout-run.cjs') as {
-      sweepStaleDshHomes: (now?: number, tmpRoot?: string) => string[];
-    };
-    const now = Date.now();
-    const hour = 60 * 60 * 1000;
-    const tmpRoot = makeTempDir('fanout-stale-homes-');
-    const targetRoot = makeTempDir('fanout-stale-home-target-');
-    const oldHome = join(tmpRoot, 'dsh-home-AbC123');
-    const youngHome = join(tmpRoot, 'dsh-home-XyZ789');
-    const namedHome = join(tmpRoot, 'dsh-home-archive');
-    const linkHome = join(tmpRoot, 'dsh-home-Lnk456');
-    const linkTarget = join(targetRoot, 'kept-target');
-
-    for (const dir of [oldHome, youngHome, namedHome, linkTarget]) mkdirSync(dir);
-    symlinkSync(linkTarget, linkHome);
-    utimesSync(oldHome, new Date(now - 25 * hour), new Date(now - 25 * hour));
-    utimesSync(youngHome, new Date(now - hour), new Date(now - hour));
-    utimesSync(namedHome, new Date(now - 25 * hour), new Date(now - 25 * hour));
-    // An old link target proves the sweep never follows the link to judge its age.
-    utimesSync(linkTarget, new Date(now - 25 * hour), new Date(now - 25 * hour));
-
-    expect(sweepStaleDshHomes(now, tmpRoot)).toEqual(['dsh-home-AbC123']);
-    expect(existsSync(oldHome)).toBe(false);
-    expect(existsSync(youngHome)).toBe(true);
-    expect(existsSync(namedHome)).toBe(true);
-    expect(lstatSync(linkHome).isSymbolicLink()).toBe(true);
-    expect(existsSync(linkTarget)).toBe(true);
   });
 });
 
@@ -226,11 +187,8 @@ function writeStubBinary(binDir: string, name: string): string {
     [
       '#!/bin/sh',
       ...(name === 'opencode' ? [OPENCODE_VERSION_PROBE] : []),
-      ...(name === 'dsh' ? ['if [ "$1" = "--version" ]; then echo 0.2.2-rc.3; exit 0; fi'] : []),
       'write_fanout_artifacts',
-      ...(name === 'dsh'
-        ? ['printf \'{"type":"final","reason":{"kind":"completed"}}\\n\'']
-        : ['echo "stub-done"']),
+      'echo "stub-done"',
       'exit 0',
       '',
     ].join('\n')
@@ -467,7 +425,7 @@ function shellQuote(value: string): string {
 function writeFanoutArtifactsShell({ completedState = true }: { completedState?: boolean } = {}): string {
   return [
     'lineage_dir=""',
-    'for state_dir in "$SPECKIT_OPENCODE_STATE_DIR" "$SPECKIT_CLAUDE_CODE_STATE_DIR" "$SPECKIT_DEEPSEEK_HARNESS_STATE_DIR"; do',
+    'for state_dir in "$SPECKIT_OPENCODE_STATE_DIR" "$SPECKIT_CLAUDE_CODE_STATE_DIR"; do',
     '  if [ -n "$state_dir" ]; then',
     '    lineage_dir=$(dirname "$state_dir")',
     '    break',
@@ -1338,19 +1296,17 @@ describe('fanout-run.cjs — cli-codex adapter', () => {
     expect(omitted.invocationFingerprint).toBe(inherited.invocationFingerprint);
   });
 
-  it('returns the complete adapter contract for every executor kind', () => {
+  it('returns the shared adapter contract for codex, claude-code and opencode', () => {
     const binDir = makeTempDir('fanout-run-adapter-contract-');
     writeStubBinary(binDir, 'codex');
     writeStubBinary(binDir, 'claude');
     writeStubBinary(binDir, 'opencode');
-    writeStubBinary(binDir, 'cursor-agent');
     const cases = [
       { kind: 'cli-codex', label: 'codex', model: 'gpt-6-sol', sandbox: 'workspace-write' },
       { kind: 'cli-claude-code', label: 'claude', model: 'claude-fable-5', sandbox: 'workspace-write' },
       // cli-opencode has no OS-level sandbox; this case pins the plain --auto mode, and
       // read-only fails closed because its Bash tool can write anywhere.
       { kind: 'cli-opencode', label: 'opencode', model: 'opencode-go/glm-5.1', sandbox: 'danger-full-access' },
-      { kind: 'cli-cursor', label: 'cursor', model: 'composer-2.5', sandbox: 'workspace-write' },
     ];
     for (const { sandbox, ...lineage } of cases) {
       const command = buildLineageCommand(
@@ -1500,336 +1456,14 @@ describe('fanout-run.cjs — cli-codex adapter', () => {
   });
 });
 
-describe('fanout-run.cjs — cli-cursor adapter', () => {
-  const { buildLineageCommand, isCursorBinaryAvailable } = requireCjs(fanoutRunScript) as {
-    buildLineageCommand: (
-      lineage: Record<string, unknown>,
-      prompt: string,
-      resolvedSandbox: string,
-      resolvedPermission: string,
-      options?: { env?: NodeJS.ProcessEnv; executableVersion?: string },
-    ) => {
-      command: string;
-      args: string[];
-      input?: string;
-      effectiveConfig: Record<string, unknown>;
-      invocationFingerprint: string;
-    };
-    isCursorBinaryAvailable: (env?: NodeJS.ProcessEnv) => boolean;
-  };
-
-  it('builds the non-interactive cursor-agent command for workspace-write (force + sandbox enabled)', () => {
-    const binDir = makeTempDir('fanout-run-cursor-');
-    writeStubBinary(binDir, 'cursor-agent');
-    const command = buildLineageCommand(
-      { kind: 'cli-cursor', model: 'composer-2.5' },
-      'bounded prompt',
-      'workspace-write',
-      'default',
-      { env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` }, executableVersion: 'cursor-agent 2026.07.23-e383d2b' },
-    );
-    expect({ command: command.command, args: command.args, input: command.input }).toEqual({
-      command: 'cursor-agent',
-      args: [
-        '-p', 'bounded prompt',
-        '--output-format', 'text',
-        '--model', 'composer-2.5',
-        '--force', '--sandbox', 'enabled',
-      ],
-      input: undefined,
-    });
-    expect(command.effectiveConfig).toMatchObject({
-      kind: 'cli-cursor',
-      executable: 'cursor-agent',
-      model: 'composer-2.5',
-      reasoningEffort: null,
-      sandboxMode: 'workspace-write',
-      webSearch: 'inherit',
-    });
-    expect(command.invocationFingerprint).toMatch(/^inv:[a-f0-9]{64}$/);
-  });
-
-  it('maps read-only to --mode plan --trust, workspace-write to --force --sandbox enabled, and danger-full-access to --force --sandbox disabled', () => {
-    const binDir = makeTempDir('fanout-run-cursor-sandbox-');
-    writeStubBinary(binDir, 'cursor-agent');
-    const opts = { env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` } };
-
-    const neutralWorkspace = join(tmpdir(), 'deep-loop-cursor-neutral-workspace');
-    const repoRoot = process.cwd();
-    const readOnly = buildLineageCommand({ kind: 'cli-cursor', model: 'composer-2.5' }, 'p', 'read-only', 'plan', opts);
-    expect(readOnly.args).toEqual([
-      '-p', 'p', '--output-format', 'text', '--model', 'composer-2.5',
-      '--mode', 'plan', '--trust', '--workspace', neutralWorkspace, '--add-dir', repoRoot,
-    ]);
-    expect(readOnly.args).not.toContain('--force');
-    expect(readOnly.args).not.toContain('--auto-review');
-    expect(readOnly.args).not.toContain('--sandbox');
-
-    const workspace = buildLineageCommand({ kind: 'cli-cursor', model: 'composer-2.5' }, 'p', 'workspace-write', 'default', opts);
-    expect(workspace.args).toEqual(['-p', 'p', '--output-format', 'text', '--model', 'composer-2.5', '--force', '--sandbox', 'enabled']);
-    expect(workspace.args).not.toContain('--auto-review');
-
-    const danger = buildLineageCommand({ kind: 'cli-cursor', model: 'composer-2.5' }, 'p', 'danger-full-access', 'bypassPermissions', opts);
-    expect(danger.args).toEqual(['-p', 'p', '--output-format', 'text', '--model', 'composer-2.5', '--force', '--sandbox', 'disabled']);
-  });
-
-  it('read-only cursor fails closed when the neutral workspace is unsafe (a planted .cursor/), and accepts a clean one', () => {
-    const binDir = makeTempDir('fanout-run-cursor-neutral-');
-    writeStubBinary(binDir, 'cursor-agent');
-    const neutral = makeTempDir('cursor-neutral-ws-');
-    const opts = { env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}`, DEEP_LOOP_CURSOR_NEUTRAL_WORKSPACE: neutral } };
-
-    // A clean, owner-owned, empty neutral workspace is accepted, and --workspace points at it.
-    const ok = buildLineageCommand({ kind: 'cli-cursor', model: 'composer-2.5' }, 'p', 'read-only', 'plan', opts);
-    expect(ok.args[ok.args.indexOf('--workspace') + 1]).toBe(neutral);
-
-    // A squatted neutral path carrying a planted .cursor/ config must be rejected fail-closed,
-    // so cursor can never load smuggled hooks/MCP under --trust.
-    mkdirSync(join(neutral, '.cursor'), { recursive: true });
-    expect(() => buildLineageCommand({ kind: 'cli-cursor', model: 'composer-2.5' }, 'p', 'read-only', 'plan', opts))
-      .toThrow(/not a safe/);
-  });
-
-  it('defaults an omitted model to composer-2.5 (auto is no longer an allowed id)', () => {
-    const binDir = makeTempDir('fanout-run-cursor-default-model-');
-    writeStubBinary(binDir, 'cursor-agent');
-    const command = buildLineageCommand(
-      { kind: 'cli-cursor' },
-      'p',
-      'workspace-write',
-      'default',
-      { env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` } },
-    );
-    expect(command.args).toContain('composer-2.5');
-    expect(command.effectiveConfig.model).toBe('composer-2.5');
-  });
-
-  it('accepts every model in the enforced allowlist', () => {
-    const binDir = makeTempDir('fanout-run-cursor-allowlist-');
-    writeStubBinary(binDir, 'cursor-agent');
-    const opts = { env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` } };
-    const allowed = [
-      'composer-2.5', 'composer-2.5-fast',
-      'cursor-grok-4.5-high', 'cursor-grok-4.5-high-fast',
-      'cursor-grok-4.5-low', 'cursor-grok-4.5-low-fast',
-      'cursor-grok-4.5-medium', 'cursor-grok-4.5-medium-fast',
-      'cursor-grok-4.6-high', 'cursor-grok-4.6-high-fast',
-      'cursor-grok-4.6-low', 'cursor-grok-4.6-low-fast',
-      'cursor-grok-4.6-medium', 'cursor-grok-4.6-medium-fast',
-      'cursor-grok-4.6-xhigh', 'cursor-grok-4.6-xhigh-fast',
-      'gemini-3.8-flash-high',
-      'glm-5.2-high', 'glm-5.2-max',
-      'gpt-5.6-luna-max', 'gpt-5.6-luna-max-fast',
-      'grok-4.7-high', 'grok-4.7-high-fast',
-      'grok-4.7-low', 'grok-4.7-low-fast',
-      'grok-4.7-medium', 'grok-4.7-medium-fast',
-      'grok-4.7-xhigh', 'grok-4.7-xhigh-fast',
-    ];
-    for (const model of allowed) {
-      const command = buildLineageCommand({ kind: 'cli-cursor', model }, 'p', 'workspace-write', 'default', opts);
-      expect(command.args).toContain(model);
-    }
-  });
-
-  it('rejects a model outside the enforced allowlist, including the retired auto default', () => {
-    const binDir = makeTempDir('fanout-run-cursor-rejected-model-');
-    writeStubBinary(binDir, 'cursor-agent');
-    const opts = { env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` } };
-    for (const model of ['auto', 'gpt-6-sol-high-fast', 'claude-opus-4-8-xhigh', 'gemini-3.8-flash-medium', 'gemini-3.7-flash-high']) {
-      expect(() => buildLineageCommand({ kind: 'cli-cursor', model }, 'p', 'workspace-write', 'default', opts))
-        .toThrow(/not in the enforced allowlist/);
-    }
-  });
-
-  it('fails closed before command construction when cursor-agent is absent, ignoring the always-0 -p exit code', () => {
-    const env = { ...process.env, PATH: makeTempDir('fanout-run-no-cursor-') };
-    expect(isCursorBinaryAvailable(env)).toBe(false);
-    expect(() => buildLineageCommand(
-      { kind: 'cli-cursor', model: 'composer-2.5' },
-      'bounded prompt',
-      'workspace-write',
-      'default',
-      { env },
-    )).toThrow(/command -v cursor-agent failed/);
-  });
-});
-
-describe('fanout-run.cjs — cli-devin adapter', () => {
-  const { buildLineageCommand, isDevinBinaryAvailable } = requireCjs(fanoutRunScript) as {
-    buildLineageCommand: (
-      lineage: Record<string, unknown>,
-      prompt: string,
-      resolvedSandbox: string,
-      resolvedPermission: string,
-      options?: { env?: NodeJS.ProcessEnv; executableVersion?: string },
-    ) => {
-      command: string;
-      args: string[];
-      input?: string;
-      effectiveConfig: Record<string, unknown>;
-      invocationFingerprint: string;
-    };
-    isDevinBinaryAvailable: (env?: NodeJS.ProcessEnv) => boolean;
-  };
-
-  it('builds the non-interactive devin command for workspace-write (dangerous without sandbox)', () => {
-    const binDir = makeTempDir('fanout-run-devin-');
-    writeStubBinary(binDir, 'devin');
-    const command = buildLineageCommand(
-      { kind: 'cli-devin', model: 'swe-2-1-max' },
-      'bounded prompt',
-      'workspace-write',
-      'default',
-      { env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` }, executableVersion: 'devin 1.0.0' },
-    );
-    expect({ command: command.command, args: command.args, input: command.input }).toEqual({
-      command: 'devin',
-      args: [
-        '-p', 'bounded prompt',
-        '--model', 'swe-2-1-max',
-        '--permission-mode', 'dangerous',
-        '--respect-workspace-trust', 'false',
-      ],
-      input: undefined,
-    });
-    expect(command.effectiveConfig).toMatchObject({
-      kind: 'cli-devin',
-      executable: 'devin',
-      model: 'swe-2-1-max',
-      reasoningEffort: null,
-      sandboxMode: 'danger-full-access',
-      sandboxWidenedFrom: 'workspace-write',
-      webSearch: 'inherit',
-    });
-    expect(command.invocationFingerprint).toMatch(/^inv:[a-f0-9]{64}$/);
-  });
-
-  it('maps read-only to permission-mode auto, and workspace-write and danger-full-access to dangerous, all WITHOUT --sandbox', () => {
-    const binDir = makeTempDir('fanout-run-devin-sandbox-');
-    writeStubBinary(binDir, 'devin');
-    const opts = { env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` } };
-
-    // read-only must NOT pass --sandbox: --sandbox forces autonomous mode and,
-    // without granted Write scopes, defaults to a writable cwd, so the leaf could
-    // write. "auto" alone cleanly rejects exec/write in non-interactive mode.
-    const readOnly = buildLineageCommand({ kind: 'cli-devin', model: 'swe-2-1-max' }, 'p', 'read-only', 'plan', opts);
-    expect(readOnly.args).toEqual(['-p', 'p', '--model', 'swe-2-1-max', '--permission-mode', 'auto', '--respect-workspace-trust', 'false']);
-    expect(readOnly.args).not.toContain('--sandbox');
-
-    const workspace = buildLineageCommand({ kind: 'cli-devin', model: 'swe-2-1-max' }, 'p', 'workspace-write', 'default', opts);
-    expect(workspace.args).toEqual(['-p', 'p', '--model', 'swe-2-1-max', '--permission-mode', 'dangerous', '--respect-workspace-trust', 'false']);
-    expect(workspace.args).not.toContain('--sandbox');
-
-    const danger = buildLineageCommand({ kind: 'cli-devin', model: 'swe-2-1-max' }, 'p', 'danger-full-access', 'bypassPermissions', opts);
-    expect(danger.args).toEqual(['-p', 'p', '--model', 'swe-2-1-max', '--permission-mode', 'dangerous', '--respect-workspace-trust', 'false']);
-    expect(danger.args).not.toContain('--sandbox');
-  });
-
-  it('never forwards reasoningEffort or serviceTier, since Devin bakes both into the model uid', () => {
-    const binDir = makeTempDir('fanout-run-devin-no-effort-');
-    writeStubBinary(binDir, 'devin');
-    const command = buildLineageCommand(
-      { kind: 'cli-devin', model: 'swe-2-1-max', reasoningEffort: 'high', serviceTier: 'fast' },
-      'p',
-      'workspace-write',
-      'default',
-      { env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` } },
-    );
-    expect(command.args).not.toContain('--reasoning-effort');
-    expect(command.args).not.toContain('--service-tier');
-    expect(command.effectiveConfig).toMatchObject({ reasoningEffort: null, serviceTier: null });
-  });
-
-  it('defaults an omitted model to the pinned SWE-2.1 Max id', () => {
-    const binDir = makeTempDir('fanout-run-devin-default-model-');
-    writeStubBinary(binDir, 'devin');
-    const command = buildLineageCommand(
-      { kind: 'cli-devin' },
-      'p',
-      'workspace-write',
-      'default',
-      { env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` } },
-    );
-    expect(command.args).toContain('swe-2-1-max');
-    expect(command.effectiveConfig.model).toBe('swe-2-1-max');
-  });
-
-  it('accepts every model in the enforced allowlist', () => {
-    const binDir = makeTempDir('fanout-run-devin-allowlist-');
-    writeStubBinary(binDir, 'devin');
-    const opts = { env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` } };
-    const allowed = [
-      'swe-2-1', 'swe-2-1-high', 'swe-2-1-high-lightning',
-      'swe-2-1-high-priority', 'swe-2-1-lightning', 'swe-2-1-low',
-      'swe-2-1-low-lightning', 'swe-2-1-low-priority', 'swe-2-1-max',
-      'swe-2-1-max-lightning', 'swe-2-1-max-priority', 'swe-2-1-medium',
-      'swe-2-1-medium-lightning', 'swe-2-1-medium-priority', 'swe-2-1-priority',
-      'swe-2-1-xhigh', 'swe-2-1-xhigh-lightning', 'swe-2-1-xhigh-priority',
-    ];
-    // The fixture is the whole roster on purpose, so an id added to the allowlist
-    // without a passing dispatch shape fails here rather than at run time.
-    expect([...allowed].sort()).toEqual([...DEVIN_SUPPORTED_MODELS].sort());
-    for (const model of allowed) {
-      const command = buildLineageCommand({ kind: 'cli-devin', model }, 'p', 'workspace-write', 'default', opts);
-      expect(command.args).toContain(model);
-    }
-  });
-
-  it('rejects a model outside the enforced allowlist', () => {
-    const binDir = makeTempDir('fanout-run-devin-rejected-model-');
-    writeStubBinary(binDir, 'devin');
-    const opts = { env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` } };
-    for (const model of ['swe', 'swe-2-max', 'swe-2-1-ultra', 'swe-2-flash-max', 'swe-1-7', 'glm-5-2', 'gpt-6-luna-max', 'deepseek-v4-flash-max', 'gemini-3-8-flash-high', 'adaptive', 'opus', 'kimi-k3-high']) {
-      expect(() => buildLineageCommand({ kind: 'cli-devin', model }, 'p', 'workspace-write', 'default', opts))
-        .toThrow(/not in the enforced allowlist/);
-    }
-  });
-
-  it('fails closed before command construction when devin is absent', () => {
-    const env = { ...process.env, PATH: makeTempDir('fanout-run-no-devin-') };
-    expect(isDevinBinaryAvailable(env)).toBe(false);
-    expect(() => buildLineageCommand(
-      { kind: 'cli-devin', model: 'swe-2-1-max' },
-      'bounded prompt',
-      'workspace-write',
-      'default',
-      { env },
-    )).toThrow(/command -v devin failed/);
-  });
-});
-
 describe('fanout-run.cjs — executor model mirror parity with the TS source', () => {
   const {
-    DEVIN_ALLOWED_MODELS,
-    DEVIN_DEFAULT_MODEL,
-    CURSOR_ALLOWED_MODELS,
-    CURSOR_DEFAULT_MODEL,
     PI_ALLOWED_MODELS,
     PI_DEFAULT_MODEL,
   } = requireCjs(fanoutRunScript) as {
-    DEVIN_ALLOWED_MODELS: Set<string>;
-    DEVIN_DEFAULT_MODEL: string;
-    CURSOR_ALLOWED_MODELS: Set<string>;
-    CURSOR_DEFAULT_MODEL: string;
     PI_ALLOWED_MODELS: Set<string>;
     PI_DEFAULT_MODEL: string;
   };
-
-  it('keeps the Devin CJS allowlist aligned with the TS source', () => {
-    expect([...DEVIN_ALLOWED_MODELS].sort()).toEqual([...DEVIN_SUPPORTED_MODELS].sort());
-  });
-
-  it('keeps the Devin CJS default aligned with the TS source', () => {
-    expect(DEVIN_DEFAULT_MODEL).toBe(TS_DEVIN_DEFAULT_MODEL);
-  });
-
-  it('keeps the Cursor CJS allowlist aligned with the TS source', () => {
-    expect([...CURSOR_ALLOWED_MODELS].sort()).toEqual([...CURSOR_SUPPORTED_MODELS].sort());
-  });
-
-  it('keeps the Cursor CJS default aligned with the TS source', () => {
-    expect(CURSOR_DEFAULT_MODEL).toBe(TS_CURSOR_DEFAULT_MODEL);
-  });
 
   it('keeps the Pi CJS allowlist aligned with the TS source', () => {
     expect([...PI_ALLOWED_MODELS].sort()).toEqual([...PI_SUPPORTED_MODELS].sort());
@@ -1840,11 +1474,8 @@ describe('fanout-run.cjs — executor model mirror parity with the TS source', (
   });
 });
 
-// Three builders read an inline literal that had drifted from what their packet published,
-// with nothing failing, while the four reading a named constant had not. All seven are
-// constants now, and a packet names the model FAMILY rather than a version or effort tier so
-// its prose does not go stale on a point release. This keeps the two in the same family: a
-// constant moved to another family fails, a version bump inside the family does not.
+// Every current builder uses a named fallback, and each executor packet names its model family
+// so the contract catches a change of family while allowing a point release.
 describe('fanout-run.cjs — unpinned lineage fallbacks match their packets', () => {
   const runner = requireCjs(fanoutRunScript) as Record<string, string>;
   const packetDir = resolve(
@@ -1854,8 +1485,6 @@ describe('fanout-run.cjs — unpinned lineage fallbacks match their packets', ()
     ['CODEX_DEFAULT_MODEL', 'cli-codex', 'GPT Luna', /gpt-[\d.]+-luna/],
     ['CLAUDE_DEFAULT_MODEL', 'cli-claude-code', 'Opus', /claude-opus-/],
     ['OPENCODE_DEFAULT_MODEL', 'cli-opencode', 'DeepSeek V4.1 Flash', /deepseek-v4\.1-flash/],
-    ['CURSOR_DEFAULT_MODEL', 'cli-cursor', 'Composer', /composer-/],
-    ['DEVIN_DEFAULT_MODEL', 'cli-devin', 'SWE 2.1 Max', /swe-2-1-max/],
     ['PI_DEFAULT_MODEL', 'cli-pi', 'DeepSeek V4.1 Flash', /deepseek-v4\.1-flash/],
   ];
 
@@ -1879,252 +1508,6 @@ describe('fanout-run.cjs — unpinned lineage fallbacks match their packets', ()
       expect(line, `${packet} publishes no fan-out fallback line`).toBeTruthy();
       expect(line, `${packet} publishes a family the runner does not use`).toContain(family);
     }
-  });
-});
-
-describe('fanout-run.cjs — cli-deepseek-harness adapter', () => {
-  const {
-    buildLineageCommand,
-    DSH_ALLOWED_MODELS,
-    DSH_DEFAULT_MODEL,
-    DSH_VERSION,
-    validateDshCompletion,
-  } = requireCjs(fanoutRunScript) as {
-    buildLineageCommand: (
-      lineage: Record<string, unknown>,
-      prompt: string,
-      resolvedSandbox: string,
-      resolvedPermission: string,
-      options?: { env?: NodeJS.ProcessEnv; repoRoot?: string; lineageDir?: string },
-    ) => {
-      command: string;
-      args: string[];
-      input?: string;
-      cwd?: string;
-      effectiveConfig: { model: string; reasoningEffort: string | null };
-    };
-    DSH_ALLOWED_MODELS: ReadonlySet<string>;
-    DSH_DEFAULT_MODEL: string;
-    DSH_VERSION: string;
-    validateDshCompletion: (exitCode: number, stdout: string, stderr?: string) => string | null;
-  };
-
-  function writeDshStub(binDir: string, version = '0.2.2-rc.3'): string {
-    const stubPath = join(binDir, 'dsh');
-    writeFileSync(stubPath, `#!/bin/sh\nif [ "$1" = "--version" ]; then printf '%s\\n' '${version}'; exit 0; fi\nexit 0\n`, { mode: 0o755 });
-    return stubPath;
-  }
-
-  function makeDshPatchRepo(withPersona = true, withGuards = true): string {
-    const repoRoot = makeTempDir('fanout-run-dsh-patches-');
-    const patchDir = join(repoRoot, '.dsh', 'patches');
-    mkdirSync(patchDir, { recursive: true });
-    writeFileSync(join(patchDir, 'route-llmgateway-deepseek.patch.yml'), 'route: gateway\n');
-    writeFileSync(join(patchDir, 'route-opencode-go-deepseek.patch.yml'), 'route: opencode-go\n');
-    writeFileSync(join(patchDir, 'lineage.patch.yml'), 'lineage: true\n');
-    if (withGuards) writeFileSync(join(patchDir, 'guards.patch.yml'), 'guards: true\n');
-    if (withPersona) {
-      const agentsDir = join(repoRoot, '.dsh', 'agents');
-      mkdirSync(agentsDir, { recursive: true });
-      writeFileSync(join(agentsDir, 'researcher.patch.yml'), 'persona: researcher\n');
-    }
-    return repoRoot;
-  }
-
-  it('matches the closed model roster and builds exact argv, stdin, and lineage cwd', () => {
-    const binDir = makeTempDir('fanout-run-dsh-bin-');
-    writeDshStub(binDir);
-    const repoRoot = makeDshPatchRepo();
-    const lineageDir = makeTempDir('fanout-run-dsh-lineage-');
-    const env = { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` };
-    const routePatch = join(repoRoot, '.dsh', 'patches', 'route-opencode-go-deepseek.patch.yml');
-    const lineagePatch = join(repoRoot, '.dsh', 'patches', 'lineage.patch.yml');
-    const personaPatch = join(repoRoot, '.dsh', 'agents', 'researcher.patch.yml');
-    const guardsPatch = join(repoRoot, '.dsh', 'patches', 'guards.patch.yml');
-
-    expect([...DSH_ALLOWED_MODELS]).toEqual([...DSH_SUPPORTED_MODELS]);
-    expect(DSH_DEFAULT_MODEL).toBe(TS_DSH_DEFAULT_MODEL);
-    expect(DSH_VERSION).toBe('0.2.2-rc.3');
-    const command = buildLineageCommand({
-      kind: 'cli-deepseek-harness',
-      model: 'deepseek-v4.1-flash',
-      reasoningEffort: 'low',
-      agentPersona: 'researcher',
-    }, 'prompt on stdin\nsecond line', 'workspace-write', 'default', {
-      env,
-      repoRoot,
-      lineageDir,
-    });
-
-    expect(command).toMatchObject({ command: 'dsh', cwd: lineageDir, input: 'prompt on stdin\nsecond line' });
-    expect(command.args).toEqual([
-      '--profile', 'headless',
-      '--patch', routePatch,
-      '--patch', lineagePatch,
-      '--patch', personaPatch,
-      '--patch', guardsPatch,
-      '--json', '--permission-mode', 'workspace-write', '--approval-policy', 'never', '-',
-    ]);
-    expect(command.effectiveConfig.model).toBe('deepseek-v4.1-flash');
-    expect(command.effectiveConfig.reasoningEffort).toBe('max');
-    expect(command.args).not.toContain('prompt on stdin\nsecond line');
-  });
-
-  it('omits a missing persona patch and selects the read-only preset for read-only loops', () => {
-    const binDir = makeTempDir('fanout-run-dsh-readonly-bin-');
-    writeDshStub(binDir);
-    const repoRoot = makeDshPatchRepo(false, true);
-    const lineageDir = makeTempDir('fanout-run-dsh-readonly-lineage-');
-    const command = buildLineageCommand(
-      { kind: 'cli-deepseek-harness', model: 'deepseek-v4.1-flash-1017' },
-      'read only prompt', 'read-only', 'plan', {
-        env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` },
-        repoRoot,
-        lineageDir,
-      },
-    );
-
-    expect(command.args).toEqual([
-      '--profile', 'headless',
-      '--patch', join(repoRoot, '.dsh', 'patches', 'route-llmgateway-deepseek.patch.yml'),
-      '--patch', join(repoRoot, '.dsh', 'patches', 'lineage.patch.yml'),
-      '--patch', join(repoRoot, '.dsh', 'patches', 'guards.patch.yml'),
-      '--json', '--permission-mode', 'read-only', '--approval-policy', 'never', '-',
-    ]);
-    expect(command.cwd).toBe(lineageDir);
-    expect(command.input).toBe('read only prompt');
-  });
-
-  it('adds the MCP patch only for a lineage that names code_mode', () => {
-    const binDir = makeTempDir('fanout-run-dsh-mcp-bin-');
-    writeDshStub(binDir);
-    const repoRoot = makeDshPatchRepo(false, true);
-    const mcpPatch = join(repoRoot, '.dsh', 'patches', 'mcp-code-mode.patch.yml');
-    writeFileSync(mcpPatch, 'mcp: true\n');
-    const opts = {
-      env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` },
-      repoRoot,
-      lineageDir: makeTempDir('fanout-run-dsh-mcp-lineage-'),
-    };
-    const plain = buildLineageCommand({ kind: 'cli-deepseek-harness' }, 'p', 'workspace-write', 'default', opts);
-    expect(plain.args).not.toContain(mcpPatch);
-    const mounted = buildLineageCommand(
-      { kind: 'cli-deepseek-harness', liveTools: { mcpServers: ['code_mode'] } }, 'p', 'workspace-write', 'default', opts,
-    );
-    expect(mounted.args.slice(mounted.args.indexOf('--json') - 2, mounted.args.indexOf('--json'))).toEqual(['--patch', mcpPatch]);
-    expect(() => buildLineageCommand(
-      { kind: 'cli-deepseek-harness', liveTools: { mcpServers: ['gitkraken'] } }, 'p', 'workspace-write', 'default', opts,
-    )).toThrow(/may name only code_mode/);
-  });
-
-  it('refuses to build an unguarded dispatch when the guards patch is missing', () => {
-    const binDir = makeTempDir('fanout-run-dsh-unguarded-bin-');
-    writeDshStub(binDir);
-    const opts = {
-      env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` },
-      repoRoot: makeDshPatchRepo(true, false),
-      lineageDir: makeTempDir('fanout-run-dsh-unguarded-lineage-'),
-    };
-    expect(() => buildLineageCommand(
-      { kind: 'cli-deepseek-harness' }, 'p', 'workspace-write', 'default', opts,
-    )).toThrow(/guards patch is missing/);
-  });
-
-  it('rejects a dsh version other than the pinned release', () => {
-    const binDir = makeTempDir('fanout-run-dsh-wrong-version-');
-    writeDshStub(binDir, '0.2.2-alpha.3');
-    const opts = {
-      env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` },
-      repoRoot: makeDshPatchRepo(),
-      lineageDir: makeTempDir('fanout-run-dsh-wrong-version-lineage-'),
-    };
-    expect(() => buildLineageCommand(
-      { kind: 'cli-deepseek-harness' }, 'p', 'workspace-write', 'default', opts,
-    )).toThrow(/requires dsh 0\.2\.2-rc\.3; found '0\.2\.2-alpha\.3'/);
-  });
-
-  it.each([
-    ['non-zero exit', 1, '{"type":"final","reason":{"kind":"completed"}}\n', /exited with code 1/],
-    ['missing final', 0, '{"type":"event","event":"message"}\n', /did not emit a final event/],
-    ['error event', 0, '{"type":"event","event":"error"}\n{"type":"final","reason":{"kind":"completed"}}\n', /emitted an error event/],
-    ['incomplete final', 0, '{"type":"final","reason":{"kind":"cancelled"}}\n', /did not complete successfully/],
-    ['error final reason', 0, '{"type":"final","reason":{"kind":"error"}}\n', /reported an error final reason/],
-  ])('rejects dsh completion with %s', (_case, exitCode, stdout, expected) => {
-    expect(validateDshCompletion(exitCode as number, stdout as string)).toMatch(expected as RegExp);
-  });
-
-  it('rejects a completed run whose stderr reports a plugin that did not activate', () => {
-    const completed = '{"type":"final","reason":{"kind":"completed"}}\n';
-    expect(validateDshCompletion(0, completed, '')).toBeNull();
-    expect(validateDshCompletion(0, completed, 'dsh: warning: 1 entry did not activate\n'))
-      .toMatch(/plugin that did not activate/);
-  });
-
-  it('passes a fresh DSH_HOME outside the checkout, removes it afterwards and requires a completed final event', async () => {
-    const binDir = makeTempDir('fanout-run-dsh-home-bin-');
-    writeFileSync(join(binDir, 'dsh'), [
-      '#!/bin/sh',
-      'if [ "$1" = "--version" ]; then printf "0.2.2-rc.3\\n"; exit 0; fi',
-      'lineage_dir=$(dirname "$SPECKIT_DEEPSEEK_HARNESS_STATE_DIR")',
-      'mkdir -p "$lineage_dir"',
-      'printf "%s\\n" "$@" > "$lineage_dir/dsh-argv.txt"',
-      'pwd > "$lineage_dir/dsh-cwd.txt"',
-      'printf "%s\\n" "$DSH_HOME" > "$lineage_dir/dsh-home.txt"',
-      'printf "%s\\n" "$DSH_SPEC_FOLDER" > "$lineage_dir/dsh-spec-folder.txt"',
-      'test -d "$DSH_HOME" && printf "yes\\n" > "$lineage_dir/dsh-home-exists.txt"',
-      'cat > "$lineage_dir/dsh-stdin.txt"',
-      writeFanoutArtifactsShell(),
-      'printf \'{"type":"final","reason":{"kind":"completed"}}\\n\'',
-      'exit 0',
-      '',
-    ].join('\n'), { mode: 0o755 });
-    const baseDir = makeTempDir('fanout-run-dsh-home-base-');
-    const fanoutConfig = JSON.stringify({
-      executors: [{ label: 'dsh-home', kind: 'cli-deepseek-harness', model: 'deepseek-v4.1-flash-1017', iterations: 1 }],
-      concurrency: 1,
-      maxRetries: 0,
-    });
-    const { hermetic, result } = await spawnFanout('dsh-home', [
-      '--spec-folder', 'specs/test-fanout-dsh-home',
-      '--loop-type', 'research',
-      '--fanout-config-json', fanoutConfig,
-      '--base-artifact-dir', baseDir,
-    ], { env: { PATH: `${binDir}:${process.env.PATH ?? ''}` } });
-
-    expect(result.exitCode).toBe(0);
-    const lineageDir = join(hermetic.tmpDir, 'specs/test-fanout-dsh-home/research/fanout-test-artifacts/lineages/dsh-home');
-    const dshHome = readFileSync(join(lineageDir, 'dsh-home.txt'), 'utf8').trim();
-    expect(dshHome).toMatch(/\/dsh-home-[^/]+$/);
-    expect(isPathInside(dshHome, realpathSync(tmpdir())) || isPathInside(dshHome, tmpdir())).toBe(true);
-    expect(isPathInside(dshHome, lineageDir)).toBe(false);
-    expect(existsSync(dshHome)).toBe(false);
-    expect(readFileSync(join(lineageDir, 'dsh-home-exists.txt'), 'utf8').trim()).toBe('yes');
-    expect(realpathSync(readFileSync(join(lineageDir, 'dsh-spec-folder.txt'), 'utf8').trim()))
-      .toBe(realpathSync(join(hermetic.tmpDir, 'specs/test-fanout-dsh-home')));
-    expect(realpathSync(readFileSync(join(lineageDir, 'dsh-cwd.txt'), 'utf8').trim())).toBe(realpathSync(lineageDir));
-    expect(readFileSync(join(lineageDir, 'dsh-stdin.txt'), 'utf8')).toContain('FANOUT_LINEAGE_COMPLETE:dsh-home');
-    expect(readFileSync(join(lineageDir, 'dsh-argv.txt'), 'utf8')).toContain('--permission-mode\nworkspace-write\n');
-  });
-
-  it('leaves no harness home behind when a lineage throws before it spawns', async () => {
-    const binDir = makeTempDir('fanout-run-dsh-prespawn-bin-');
-    writeDshStub(binDir, '0.2.2-alpha.3');
-    const tempRoot = makeTempDir('fanout-run-dsh-prespawn-tmp-');
-    const baseDir = makeTempDir('fanout-run-dsh-prespawn-base-');
-    const fanoutConfig = JSON.stringify({
-      executors: [{ label: 'dsh-prespawn', kind: 'cli-deepseek-harness', model: 'deepseek-v4.1-flash-1017', iterations: 1 }],
-      concurrency: 1,
-      maxRetries: 0,
-    });
-    const { result } = await spawnFanout('dsh-prespawn', [
-      '--spec-folder', 'specs/test-fanout-dsh-prespawn',
-      '--loop-type', 'research',
-      '--fanout-config-json', fanoutConfig,
-      '--base-artifact-dir', baseDir,
-    ], { env: { PATH: `${binDir}:${process.env.PATH ?? ''}`, TMPDIR: tempRoot } });
-
-    expect(result.exitCode).not.toBe(0);
-    expect(readdirSync(tempRoot).filter((name) => name.startsWith('dsh-home-'))).toEqual([]);
   });
 });
 

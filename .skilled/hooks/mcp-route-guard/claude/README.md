@@ -26,8 +26,6 @@ Both values go to `evaluateNativeMcpCall()` in `.skilled/hooks/mcp-route-guard/l
 
 The concern key is `mcp-route-guard`. Its switch is `MCP_ROUTE_GUARD_DISABLED`, and `SYSTEM_HOOKS_DISABLED` is the master switch. Every failure ends the same way: exit 0 with no output on either stream. An unexpected throw takes that path, and so does a stdin error.
 
-Cursor reaches this file through `.skilled/hooks/mcp-route-guard/cursor/mcp-route-guard.mjs`. That adapter packs the server and tool into `mcp__<server>__<tool>`, spawns this file and reads the advisory from its stdout.
-
 ---
 
 ## 2. DIRECTORY TREE

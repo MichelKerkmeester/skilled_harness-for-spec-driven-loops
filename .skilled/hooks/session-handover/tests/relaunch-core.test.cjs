@@ -1205,8 +1205,6 @@ test('manualClaimCommand places the quoted seed where each runtime expects it', 
     pi: `skilled-loop pi ${seed}`,
     opencode: `skilled-loop opencode --prompt ${seed}`,
     codex: `skilled-loop codex ${seed}`,
-    cursor: `skilled-loop cursor ${seed}`,
-    devin: `skilled-loop devin -- ${seed}`,
   };
   for (const [runtime, expected] of Object.entries(commands)) {
     assert.equal(manualClaimCommand(runtime, handoffPath), expected);
@@ -1959,7 +1957,7 @@ test('armableRecord gives every arm path one verdict, ownership before state', (
   assert.deepEqual(armableRecord({ ...mine, runtime: 'claude' }, caller), refused('other-runtime'));
   // A caller that names no runtime takes any; a record without one was prepared for Claude.
   assert.deepEqual(
-    armableRecord({ ...mine, runtime: 'devin' }, { ...caller, runtime: undefined }),
+    armableRecord({ ...mine, runtime: 'vibe' }, { ...caller, runtime: undefined }),
     { armable: true, reason: 'pending' },
   );
   const unnamed = { ...mine };
@@ -1991,7 +1989,7 @@ test('the core owns the handoff sections and the runtime list as frozen exports'
   assert.equal(Object.isFrozen(relaunchCore.HANDOFF_SECTIONS), true);
   assert.deepEqual(
     relaunchCore.RUNTIMES,
-    ['claude', 'pi', 'opencode', 'codex', 'cursor', 'devin', 'vibe'],
+    ['claude', 'pi', 'opencode', 'codex', 'vibe'],
   );
   assert.equal(Object.isFrozen(relaunchCore.RUNTIMES), true);
 });
@@ -2704,7 +2702,7 @@ test('goalSwitchOn is on unless the operator turns it off', () => {
   assert.equal(goalSwitchOn({}), true);
 });
 
-for (const runtime of ['opencode', 'pi', 'devin', 'cursor']) {
+for (const runtime of ['opencode', 'pi']) {
   test(`resolveGoalPacket reads the ${runtime} goal record`, (t) => {
     const sandbox = createSandbox(t);
     writeGoalPacket(sandbox.repoRoot);
@@ -3155,42 +3153,6 @@ test('the resolver result carries the packet and the reason together', (t) => {
     reason: 'the active goal names no packet this hand-over can find',
     ended: false,
   });
-});
-
-test('hands a devin or cursor session the hand-over packet', (t) => {
-  const sessionId = 'a8bb5429-9c44-4a93-89d3-f8ee3d53bb2c';
-  const recordPacket = 'specs/hooks/042-recorded-goal';
-  const outcomes = [];
-
-  for (const runtime of ['devin', 'cursor']) {
-    const sandbox = createSandbox(t);
-    writeGoalPacket(sandbox.repoRoot);
-    writeGoalPacket(sandbox.repoRoot, recordPacket);
-    const roots = [sandbox.repoRoot];
-    const env = { ...sandbox.env, SESSION_HANDOVER_GOAL_PACKET: GOAL_PACKET };
-    const resolve = (overrides = {}) => resolveGoalPacket({
-      runtime,
-      sessionId,
-      roots,
-      env: { ...env, ...overrides },
-    });
-
-    const refused = resolve({ SESSION_HANDOVER_GOAL_PACKET: '../outside' });
-    const handover = resolve();
-    writeGoalRecord(
-      sandbox.repoRoot,
-      runtime,
-      { status: 'active', packetPath: recordPacket },
-      sessionId,
-    );
-    const recorded = resolve();
-    outcomes.push({ runtime, refused, handover, recorded });
-  }
-
-  assert.deepEqual(outcomes, [
-    { runtime: 'devin', refused: '', handover: GOAL_PACKET, recorded: recordPacket },
-    { runtime: 'cursor', refused: '', handover: GOAL_PACKET, recorded: recordPacket },
-  ]);
 });
 
 test('hands a vibe session its named or claimed packet', (t) => {

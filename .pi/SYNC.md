@@ -168,4 +168,4 @@ Each check prints a pass line or one line for each problem it finds. The agents 
 | [`../.skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/README.md`](../.skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/README.md) | The hook registry, the renderer and the entry check |
 | [`../.skilled/hooks/README.md`](../.skilled/hooks/README.md) | The shared guard cores and the coverage matrix |
 | [`../.skilled/skills/system-cli-orchestration/cli-pi/manual-testing-playbook/manual-testing-playbook.md`](../.skilled/skills/system-cli-orchestration/cli-pi/manual-testing-playbook/manual-testing-playbook.md) | Executable scenarios for this runtime |
-| [`../.claude/SYNC.md`](../.claude/SYNC.md), [`../.codex/SYNC.md`](../.codex/SYNC.md), [`../.cursor/SYNC.md`](../.cursor/SYNC.md), [`../.devin/SYNC.md`](../.devin/SYNC.md), [`../.opencode/SYNC.md`](../.opencode/SYNC.md), [`../.vibe/SYNC.md`](../.vibe/SYNC.md) | Sibling runtime manifests |
+| [`../.claude/SYNC.md`](../.claude/SYNC.md), [`../.codex/SYNC.md`](../.codex/SYNC.md), [`../.opencode/SYNC.md`](../.opencode/SYNC.md), [`../.vibe/SYNC.md`](../.vibe/SYNC.md) | Sibling runtime manifests |

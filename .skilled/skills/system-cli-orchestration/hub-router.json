@@ -1,6 +1,6 @@
 {
   "skill": "system-cli-orchestration",
-  "version": "2.1.3.0",
+  "version": "2.1.4.0",
   "routerPolicy": {
     "defaultMode": null,
     "ambiguityDelta": 1,
@@ -8,10 +8,7 @@
       "cli-opencode",
       "cli-claude-code",
       "cli-codex",
-      "cli-cursor",
-      "cli-devin",
       "cli-pi",
-      "cli-deepseek-harness",
       "cli-mistral-vibe"
     ],
     "outcomes": {
@@ -61,26 +58,6 @@
         "cli-codex/SKILL.md"
       ]
     },
-    "cli-cursor": {
-      "weight": 4,
-      "classes": [
-        "cli-cursor-aliases",
-        "cursor-dispatch"
-      ],
-      "resources": [
-        "cli-cursor/SKILL.md"
-      ]
-    },
-    "cli-devin": {
-      "weight": 4,
-      "classes": [
-        "cli-devin-aliases",
-        "devin-dispatch"
-      ],
-      "resources": [
-        "cli-devin/SKILL.md"
-      ]
-    },
     "cli-pi": {
       "weight": 4,
       "classes": [
@@ -89,16 +66,6 @@
       ],
       "resources": [
         "cli-pi/SKILL.md"
-      ]
-    },
-    "cli-deepseek-harness": {
-      "weight": 4,
-      "classes": [
-        "cli-deepseek-harness-aliases",
-        "deepseek-harness-dispatch"
-      ],
-      "resources": [
-        "cli-deepseek-harness/SKILL.md"
       ]
     },
     "cli-mistral-vibe": {
@@ -180,47 +147,6 @@
         "gpt codex dispatch"
       ]
     },
-    "cli-cursor-aliases": {
-      "keywords": [
-        "cursor",
-        "cursor cli",
-        "delegate to cursor",
-        "cursor agent",
-        "cli-cursor"
-      ]
-    },
-    "cursor-dispatch": {
-      "keywords": [
-        "composer",
-        "cursor composer",
-        "cursor plan mode",
-        "cursor ask mode",
-        "cursor worktree",
-        "cursor cloud worker"
-      ]
-    },
-    "cli-devin-aliases": {
-      "keywords": [
-        "devin",
-        "devin cli",
-        "delegate to devin",
-        "cognition cli",
-        "cognition cli second opinion",
-        "devin handoff",
-        "cli-devin",
-        "cognition-cli",
-        "devin subagent"
-      ]
-    },
-    "devin-dispatch": {
-      "keywords": [
-        "devin handoff",
-        "cognition devin",
-        "devin subagent",
-        "devin cloud handoff",
-        "swe-2.1 dispatch"
-      ]
-    },
     "cli-pi-aliases": {
       "keywords": [
         "pi cli",
@@ -250,22 +176,6 @@
         "cli dispatch",
         "cross-ai delegation",
         "executor delegation"
-      ]
-    },
-    "cli-deepseek-harness-aliases": {
-      "keywords": [
-        "dsh",
-        "dsh headless",
-        "deepseek harness",
-        "delegate to dsh",
-        "opencode go route"
-      ]
-    },
-    "deepseek-harness-dispatch": {
-      "keywords": [
-        "dsh headless dispatch",
-        "deepseek harness dispatch",
-        "opencode go route"
       ]
     },
     "cli-mistral-vibe-aliases": {

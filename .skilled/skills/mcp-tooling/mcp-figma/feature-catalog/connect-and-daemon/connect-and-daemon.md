@@ -8,7 +8,7 @@ trigger_phrases:
   - "figma yolo connect"
   - "figma unpatch"
 importance_tier: "important"
-version: 1.0.0.2
+version: 1.0.1.0
 ---
 
 # Connect and daemon (figma-ds-cli connect / daemon)
@@ -29,7 +29,7 @@ Safe connect (`figma-ds-cli connect --safe`) runs the FigCli plugin bridge with 
 
 ### Daemon model and health
 
-The daemon is a local HTTP server on `127.0.0.1:3456` (not a Unix socket), authed with `X-Daemon-Token` from `~/.figma-ds-cli/.daemon-token`, idle around 60 minutes, and not reboot-persistent. The status and diagnose verbs (`figma-ds-cli status`, `figma-ds-cli diagnose`, `figma-ds-cli daemon status [--debug]`, `figma-ds-cli daemon diagnose`) are read-only: they report health and cause without changing app or daemon state. The start, stop, restart, and reconnect verbs (`figma-ds-cli daemon start [--force] | stop | restart`, `figma-ds-cli daemon reconnect`) change daemon state and are MUTATING at the app level. For an "Unauthorized" result the recovery is diagnose then restart, never token deletion, and the token is never printed into output. `init-agent` (`figma-ds-cli init-agent [--tool claude|cursor|both] [--force]`) writes `AGENTS.md` and `.cursor/rules/figma-cli.mdc` into the repo and is off by default, and it is never run as part of normal connect flow.
+The daemon is a local HTTP server on `127.0.0.1:3456` (not a Unix socket), authed with `X-Daemon-Token` from `~/.figma-ds-cli/.daemon-token`, idle around 60 minutes, and not reboot-persistent. The status and diagnose verbs (`figma-ds-cli status`, `figma-ds-cli diagnose`, `figma-ds-cli daemon status [--debug]`, `figma-ds-cli daemon diagnose`) are read-only: they report health and cause without changing app or daemon state. The start, stop, restart, and reconnect verbs (`figma-ds-cli daemon start [--force] | stop | restart`, `figma-ds-cli daemon reconnect`) change daemon state and are MUTATING at the app level. For an "Unauthorized" result the recovery is diagnose then restart, never token deletion, and the token is never printed into output. `init-agent` (`figma-ds-cli init-agent [--tool <agent>] [--force]`) writes `AGENTS.md` and an editor rules file into the repo and is off by default, and it is never run as part of normal connect flow.
 
 ---
 

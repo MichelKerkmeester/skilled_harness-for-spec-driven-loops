@@ -15,7 +15,7 @@ trigger_phrases:
 
 ## 1. OVERVIEW
 
-`hooks/` contains the per-runtime hook adapters for Claude Code, Codex, Cursor, Devin and Pi, together with the runtime-neutral policy core they all call.
+`hooks/` contains the per-runtime hook adapters for Claude Code, Codex, OpenCode, Pi and Vibe, together with the runtime-neutral policy core they call.
 
 Current state:
 
@@ -35,8 +35,8 @@ Current state:
 
 ┌────────────────┐      ┌────────────────────┐      ┌────────────────────┐
 │ Claude, Codex  │ ───▶ │ hooks/<runtime>/   │ ───▶ │ per-runtime        │
-│ Cursor, Devin  │      │ payload adapters   │      │ response envelope  │
-│ Pi             │      └─────────┬──────────┘      └────────────────────┘
+│ OpenCode, Pi   │      │ payload adapters   │      │ response envelope  │
+│ Vibe           │      └─────────┬──────────┘      └────────────────────┘
 └────────────────┘                │
                                   ▼
                          ┌────────────────────┐      ┌────────────────────┐
@@ -61,8 +61,6 @@ Dependency direction: runtime folders ───▶ hooks/lib ───▶ filesy
 runtime/hooks/
 ├── claude/                  # Claude Code lifecycle, transcript and spec-gate hooks
 ├── codex/                   # Codex CLI adapters onto the Claude implementations
-├── cursor/                  # Cursor CLI adapters and the sessionStart prebind
-├── devin/                   # Devin CLI adapters, permission policy and post-compaction
 ├── pi/                      # Pi extension factories (imported by .pi/extensions/)
 ├── opencode/                # Browsability symlink -> .opencode/plugins/system-spec-gate.js
 ├── lib/                     # Runtime-neutral spec-gate core, adapter and workspace helpers
@@ -78,7 +76,7 @@ runtime/hooks/
 | File or directory | Responsibility |
 |---|---|
 | `claude/` | Claude Code lifecycle hooks (session prime, compact inject, session stop, transcript parsing) plus the Gate-3 pair. The other runtimes delegate their lifecycle semantics here. |
-| `codex/`, `cursor/`, `devin/` | Per-runtime adapters that normalize each CLI's payload onto the Claude implementations, plus that runtime's spec-gate pair. Envelope shapes differ: Codex and Devin use `hookSpecificOutput`, and Cursor uses `{permission, user_message, agent_message}`. |
+| `codex/` | Codex adapters that normalize payloads onto the Claude implementations, plus the spec-gate pair. |
 | `pi/` | Pi extension factories, discovered through entry files at `.pi/extensions/`. Pi discovers each through the entry file that imports it, so it loads from this folder and every import Pi resolves in those files is relative to this folder. |
 | `opencode/` | Browsability-only symlink to `.opencode/plugins/system-spec-gate.js`. OpenCode discovers plugins solely from `.opencode/plugins/`, so the real file stays there and nothing loads through this symlink. |
 | `lib/spec-gate/spec-gate-core.mjs` | The Gate-3 policy core. Owns `classifyIntent()` and `evaluateMutation()`, the two orchestration calls every adapter makes (`runClassifyGate()` and `runEnforceGate()`, which build the delivery observation and the warning-log event once), and the persisted once-per-session delivery marker (`shouldDeliverGate3Deferral`, `recordGate3NoticeDelivered`, `bindGate3Answer`, `rearmGate3NoticeDelivery`). An adapter keeps only its payload parsing and its envelope. |
@@ -150,14 +148,14 @@ Main flow:
 
 ## 7. REGISTRATION
 
-Which event calls which script, on which runtime, is declared once in `../cli/runtime-mirrors/hook-registry.json`: every hook appears one time with its concern, its script and a binding per runtime (event, matcher, group and slot in that runtime's file, timeout, wrapper fallback). `../cli/runtime-mirrors/sync-hook-registrations.cjs` renders the four JSON registration files from it, each in its own shape: the `hooks` key of `.claude/settings.json` (every other key in that file is left as found), the whole of `.codex/hooks.json`, `.cursor/hooks.json` with its flat per-event arrays, and `.devin/hooks.v1.json` with its top-level event map and anchored matchers. Pi has no JSON registration. The registry names the `.pi/extensions/*.ts` entry each hook binds through, and the synchronizer renders each one from a single template and verifies that its adapter exists.
+Which event calls which script is declared in `../cli/runtime-mirrors/hook-registry.json`. `../cli/runtime-mirrors/sync-hook-registrations.cjs` renders the Claude and Codex JSON registrations and the Pi entry files from the registry, verifying that each entry names an adapter that exists.
 
 ```bash
 node .skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/sync-hook-registrations.cjs --check   # drift report, writes nothing
-node .skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/sync-hook-registrations.cjs           # regenerate the four files
+node .skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/sync-hook-registrations.cjs           # regenerate the registered files
 ```
 
-To add, move or retime a hook, edit the registry and regenerate. A hand edit to one of the four files is drift the `--check` reports and CI's mirrors job runs. `hook-registration-sync.vitest.ts` proves the registry reproduces the committed files byte for byte.
+To add, move or retime a hook, edit the registry and regenerate. A hand edit to a generated registration is drift the `--check` reports and CI's mirrors job runs. `hook-registration-sync.vitest.ts` proves the registry reproduces the committed files byte for byte.
 
 ---
 
@@ -173,7 +171,7 @@ node --test tests/hooks/spec-gate-codex.test.mjs
 node --test hooks/lib/hook-stdin-deadline.test.mjs
 ```
 
-Expected result: every listed Vitest file passes, and each `node --test` spec-gate suite passes. Cursor and Devin carry their own spec-gate suites, described in their READMEs.
+Expected result: every listed Vitest file passes, and each `node --test` spec-gate suite passes.
 
 **Residual risk of the 500 ms short-host deadline.** Seven entries run under a host that kills them after 3 seconds: the Claude and Codex `spec-gate-classify.mjs`, Claude `compact-inject`, `session-prime` and `user-prompt-submit`, and Codex `session-start` and `user-prompt-submit`. Each stops reading stdin 500 ms after it starts. A host that closes stdin after writing is unaffected, because the read ends at end of stream. A host that writes the payload more than 500 ms after start and leaves stdin open loses that turn's payload: the entry takes its empty-payload path, so the classifier records no gate state, the prime and compact hooks inject nothing and the prompt hooks return no advisor brief. The entry still exits 0 and fails open, so the turn is never blocked. `hooks/lib/hook-stdin-deadline.test.mjs` proves both sides for all seven entries: a payload written at once is acted on, and the same payload written at 800 ms is dropped. The 500 ms value lives in `shared-stdin.ts`, `lib/hook-adapter-shared.mjs` and `claude/user-prompt-submit.ts`, which cannot import it, and the same test fails if the three differ.
 

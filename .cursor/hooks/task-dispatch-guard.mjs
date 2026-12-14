@@ -1,1 +1,0 @@
-../../.skilled/hooks/subagent-dispatch-guard/cursor/task-dispatch-guard.mjs

@@ -1,1 +1,0 @@
-../../.skilled/commands/create/with-human-voice.md

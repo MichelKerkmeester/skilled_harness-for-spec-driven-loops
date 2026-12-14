@@ -48,9 +48,6 @@ goal_prompting:
       pi:
         command: 'node .skilled/hooks/goal/bin/goal.cjs bind <spec_path> when <spec_path>/goal.md exists, otherwise node .skilled/hooks/goal/bin/goal.cjs set <objective>'
         note: "Scope flags --runtime, --session and --workspace carry the native session identity and the repository root."
-      cursor:
-        surface: "injection-only; no management surface"
-        handoff: "Report the objective for the operator to set; do not fabricate a call."
       default:
         surface: "native session-goal command, when the runtime provides one"
         handoff: "Report the objective for the operator to set; do not fabricate a call."
@@ -71,8 +68,6 @@ goal_prompting:
     bind_by_runtime:
       opencode: 'opencode_goal({ action: "bind", packetPath: spec_path })'
       pi: 'node .skilled/hooks/goal/bin/goal.cjs bind <spec_path> --runtime Pi --session <native session id> --workspace <repo root>'
-      cursor: "injection-only; report the objective for the operator to set, do not fabricate a call"
-      devin: "injection-only; report the objective for the operator to set, do not fabricate a call"
       claude-code: "native goal command. Render the chat slice per resend.payload as one fenced code block that holds the slice and nothing else, and ask the operator to set it. There is no session record here, so hold the slice hash for the session instead."
       codex: "native goal command. Render the chat slice per resend.payload and ask the operator to set it. There is no session record here, so hold the slice hash for the session instead."
     resend:

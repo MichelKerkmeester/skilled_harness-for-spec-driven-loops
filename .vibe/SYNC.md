@@ -17,7 +17,7 @@ trigger_phrases:
 
 Vibe walks up from the working directory to find `.vibe/config.toml`, nearest first, and reads that folder root only. It looks no deeper. `config.toml`, `hooks.toml` and the `agents/`, `skills/`, `plugins/` and `prompts/` folders all resolve from that one root. A discovered config applies only when its own folder is trusted, so an untrusted run uses the home config alone and none of the rows below apply. `--trust` from a subdirectory trusts that subdirectory, never the checkout root. The root `AGENTS.md` loads from the project tree outermost first, so the shared instructions arrive with no wiring.
 
-The folder follows the split `.dsh/` uses. `config.toml` and `hooks.toml` are hand-authored, and so is the `plugins/` bundle. The generated trees are `agents/`, `skills/` and `prompts/`, and `manual-testing-playbook` is a link rather than a copy. This file is hand-authored too. The generated trees cannot be authored here, because each generator derives its output from `.skilled/` and a write run prunes anything it did not write.
+The folder keeps hand-authored files and generated trees apart. `config.toml` and `hooks.toml` are hand-authored, and so is the `plugins/` bundle. The generated trees are `agents/`, `skills/` and `prompts/`, and `manual-testing-playbook` is a link rather than a copy. This file is hand-authored too. The generated trees cannot be authored here, because each generator derives its output from `.skilled/` and a write run prunes anything it did not write.
 
 `config.toml` closes the selectable models by each row's `name`, not its `alias`. An alias list only warns and leaves every configured model selectable. Each row pins `thinking = "max"`, and a dispatch leaves out the `--thinking` flag that would override it.
 
@@ -150,7 +150,7 @@ The header names the source file. `description` is copied, and `agent_type` is a
 | Prompt stubs match their commands | `node .skilled/skills/system-spec-kit/runtime/cli/vibe/sync-prompts-vibe.cjs --check` | 0 in sync, 1 on drift |
 | Agent profiles match their sources | `node .skilled/skills/system-spec-kit/runtime/cli/vibe/sync-agents-vibe.cjs --check` | 0 in sync, 1 on drift |
 | Every runtime carries the agent roster | `node .skilled/commands/doctor/scripts/agent-roster-mirror-check.cjs` | 0 covered, 1 on drift, 2 on a checker error |
-| Mirror, generator and roster checks for every runtime | `/doctor:runtime-mirrors`, from a Claude Code, OpenCode, Codex, Cursor or Pi session | read-only |
+| Mirror, generator and roster checks for every runtime | `/doctor:runtime-mirrors`, from a Claude Code, OpenCode, Codex or Pi session | read-only |
 
 The three tree checks print a `PASS` line and exit 0 in sync. The roster check ends with `STATUS=OK`. None of the four writes.
 
@@ -177,7 +177,6 @@ The three tree checks print a `PASS` line and exit 0 in sync. The roster check e
 | [`manual-testing-playbook.md`](./manual-testing-playbook/manual-testing-playbook.md) | The Vibe playbook and its scenario verdicts |
 | [`../.skilled/hooks/README.md`](../.skilled/hooks/README.md) | The hook cores and the switch index |
 | [`runtime-folder-and-sync.md`](../.skilled/skills/system-cli-orchestration/cli-mistral-vibe/references/runtime-folder-and-sync.md) | The folder contract, the trust gate, the VIBE_HOME rules and the skill precedence note |
-| [`../.dsh/SYNC.md`](../.dsh/SYNC.md) | A sibling manifest that uses the same split |
 | [`../AGENTS.md`](../AGENTS.md) | The shared instructions a session loads |
 
 <!-- readme-check

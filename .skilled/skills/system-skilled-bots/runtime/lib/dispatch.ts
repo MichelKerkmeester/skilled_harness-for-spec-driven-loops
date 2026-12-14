@@ -287,7 +287,7 @@ function fanoutModule(): FanoutModule {
 }
 
 /** Output formats whose final answer this module knows how to read. */
-export const READABLE_LOG_FORMATS: ReadonlySet<ExecutorLogFormat> = new Set(['text', 'claude-stream-json', 'dsh-json', 'opencode-json']);
+export const READABLE_LOG_FORMATS: ReadonlySet<ExecutorLogFormat> = new Set(['text', 'claude-stream-json', 'opencode-json']);
 
 /** Kinds whose builder keeps a home and a prompt file in a lineage folder of its own. */
 const LINEAGE_FOLDER_KINDS: ReadonlySet<ExecutorKind> = new Set(['cli-mistral-vibe']);
@@ -813,35 +813,6 @@ export function buildGuardEnv(parentEnv: NodeJS.ProcessEnv, runId: string): Reco
 // ───────────────────────────────────────────────────────────────────
 
 /**
- * Read the DeepSeek Harness `--json` stream: one JSON event per line, ending
- * on a `final` event whose `text` is the answer. A stream cut off before its
- * `final` event falls back to the `text` events it had printed so far.
- *
- * @returns The final answer, or null when the output holds no harness event.
- */
-function readDshFinalText(output: string): string | null {
-  let isStream = false;
-  let finalText: string | null = null;
-  const texts: string[] = [];
-  for (const line of output.split('\n')) {
-    const trimmed = line.trim();
-    if (!trimmed.startsWith('{')) continue;
-    let event: { type?: unknown; text?: unknown };
-    try {
-      event = JSON.parse(trimmed) as { type?: unknown; text?: unknown };
-    } catch {
-      continue;
-    }
-    if (event === null || typeof event !== 'object' || typeof event.type !== 'string') continue;
-    isStream = true;
-    if (event.type === 'final' && typeof event.text === 'string') finalText = event.text;
-    else if (event.type === 'text' && typeof event.text === 'string') texts.push(event.text);
-  }
-  if (!isStream) return null;
-  return finalText ?? texts.join('\n');
-}
-
-/**
  * Read the OpenCode `--format json` stream: one JSON event per line, where a
  * `text` event carries one text part of an assistant message in `part.text`.
  * The final answer is the text parts of the last message that printed any,
@@ -887,7 +858,6 @@ export function finalAnswerText(kind: ExecutorKind, output: string): string | nu
   const format = EXECUTOR_ADAPTER_CAPABILITIES[kind].logFormat;
   if (format === 'text') return output;
   if (format === 'claude-stream-json') return cliGuards.readClaudeStreamFinalText(output) ?? output;
-  if (format === 'dsh-json') return readDshFinalText(output) ?? output;
   if (format === 'opencode-json') return readOpencodeFinalText(output) ?? output;
   return null;
 }

@@ -144,7 +144,7 @@ For documentation-only changes, also run the relevant `sk-doc` structure check a
 
 ## 8. CROSS-RUNTIME RELATIONSHIP
 
-This plugin is the OpenCode-native goal system. Cursor, Pi and Devin reach the same passive-goal behavior through a runtime-neutral sibling under `.skilled/hooks/goal/`, not this plugin. Both implementations read the bound packet through one module, `.skilled/hooks/goal/lib/goal-slice.cjs`, so a goal bound on one runtime renders the same slice on another.
+This plugin is the OpenCode-native goal system. Pi reaches the same passive-goal behavior through a runtime-neutral sibling under `.skilled/hooks/goal/`, not this plugin. Both implementations read the bound packet through one module, `.skilled/hooks/goal/lib/goal-slice.cjs`, so a goal bound on one runtime renders the same slice on another.
 
 **State model.** `opencode-goal` keeps per-OpenCode-session state and native token accounting under `<full-sha256-of-session-id>.json`. Valid files from the earlier reversible hex-key format migrate lazily on active reads, injection, orphan sweeps, and history access; occupied digest targets remain authoritative. The sibling core hashes the unambiguous serialization of repository root, runtime, and native session id into one opaque `<full-sha256>.json` basename with a matching archive namespace. Its legacy `active-goal.json` is diagnostic-only and never supplies prompt injection. Cross-runtime usage accounting remains `turn-count-estimate` because these adapters do not expose OpenCode's native token feed.
 
@@ -154,8 +154,6 @@ This plugin is the OpenCode-native goal system. Cursor, Pi and Devin reach the s
 |---|---|---|---|
 | OpenCode | Native plugin | `/goal-opencode` | Native verifier and guarded continuation |
 | Pi | Native session-bound extension | Native registered `/goal-pi` | `turn_end` heuristic; no forced continuation |
-| Cursor | Session-bound `sessionStart` hook, with the resend reminder | `/goal-cursor packet <path>` only; binding needs identity the command lacks | Turn touch only; no continuation |
-| Devin | `SessionStart` + `UserPromptSubmit` hook, with the resend reminder | None; the repository exposes no Devin command surface | Turn touch only |
 | Claude Code | Native host goal command | Native; the speckit workflows render the stripped durable slice to set | Outside this contract |
 | Codex | Native host goal command | Same as Claude Code | Outside this contract; both hosts operator-confirmed 2026-09-12 |
 
@@ -164,7 +162,6 @@ This plugin is the OpenCode-native goal system. Cursor, Pi and Devin reach the s
 | Runtime | Command | Source | Drives |
 |---|---|---|---|
 | OpenCode | `/goal-opencode` | `.opencode/commands/goal-opencode.md` | `opencode_goal` / `opencode_goal_status` plugin tools |
-| Cursor | `/goal-cursor` | `.cursor/commands/goal-cursor.md` | `packet <path>` through the session-free CLI read; every other action fails with `UNSUPPORTED_SESSION_BINDING` |
 | Pi | `/goal-pi` | Registered by `.skilled/hooks/goal/pi/goal-context.ts` | Shared CLI with native runtime/session/workspace flags appended by the extension |
 
 The shared CLI keeps the base OpenCode action envelope and adds `bind`, `unbind`, `resent`, `log`, `packet` and the explicit `legacy-inspect`, `legacy-migrate`, and `legacy-archive` actions. All current-session actions require explicit native binding; only aggregate diagnostics and non-binding legacy inspection/archive work without it. See `.skilled/hooks/goal/README.md` for state layout, error behavior, rollback, and verification.

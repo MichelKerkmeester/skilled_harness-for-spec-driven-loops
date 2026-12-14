@@ -1,7 +1,7 @@
 ---
 title: "Skill Advisor Install + Setup Guide"
 description: "Bootstrap, verification, runtime hooks, local scorer, rollback, operator notes and reference commands for the daemon-backed skill advisor CLI."
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # Skill Advisor Install + Setup Guide
@@ -120,8 +120,7 @@ The prompt-time brief ships with the repository, so there is nothing to register
 | Runtime | Hook Surface |
 | --- | --- |
 | Claude Code | `.skilled/skills/system-skilled-advisor/hooks/claude/user-prompt-submit.ts`, with the runtime shim at `.skilled/skills/system-spec-kit/runtime/hooks/claude/user-prompt-submit.ts` |
-| Codex and Devin | shims at `.skilled/skills/system-spec-kit/runtime/hooks/codex/user-prompt-submit.ts` and `.../devin/user-prompt-submit.ts`, which delegate to the Claude shim |
-| Cursor | `.skilled/skills/system-spec-kit/runtime/hooks/cursor/user-prompt-submit.ts` |
+| Codex | a shim at `.skilled/skills/system-spec-kit/runtime/hooks/codex/user-prompt-submit.ts`, which delegates to the Claude shim |
 | Pi | `.skilled/skills/system-skilled-advisor/hooks/pi/prompt-advisor.ts`, loaded as a Pi extension through the entry file at `.pi/extensions/prompt-advisor.ts` that imports it |
 | OpenCode | `.opencode/plugins/system-skilled-advisor.js` |
 

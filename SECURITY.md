@@ -30,7 +30,7 @@ Report it through GitHub's private vulnerability reporting. Open the repository'
 Include what you can of the following:
 
 - The affected file, hook, command or skill, with the commit SHA you tested against
-- The runtime and its version: Claude Code, Codex, Cursor, Devin, OpenCode, Pi, DeepSeek Harness or Mistral Vibe
+- The runtime and its version: Claude Code, Codex, OpenCode, Pi or Mistral Vibe
 - Every setting you changed from the shipped defaults: the permission mode, any dispatch flag and any hook switch set in your shell or in `.skilled/hooks/hook-flags.env`
 - Steps to reproduce, or a proof of concept
 - The impact you expect, such as code execution, credential exposure or a sandbox escape
@@ -55,20 +55,19 @@ Only the latest release on `main` receives security fixes.
 
 ## 5. SCOPE
 
-This repository ships the skills, commands, agents, hooks and scripts under `.skilled/`, plus the configuration in each of the eight runtime folders. Out of scope are the AI assistants themselves and third-party MCP servers. Report those to their own maintainers.
+This repository ships the skills, commands, agents, hooks and scripts under `.skilled/`, plus the configuration in each of the five runtime folders. Out of scope are the AI assistants themselves and third-party MCP servers. Report those to their own maintainers.
 
 The in-scope surfaces live here:
 
 | Surface | Where it lives |
 |---|---|
-| AI runtime hooks | `.skilled/hooks/`. `.claude/settings.json`, `.codex/hooks.json`, `.cursor/hooks.json`, `.devin/hooks.v1.json` and `.vibe/hooks.toml` register them. OpenCode loads `.opencode/plugins/` and Pi loads `.pi/extensions/` |
-| DeepSeek Harness | `.dsh/` and its guard bundle in `.dsh/plugins/repo-guards/`, which `.dsh/patches/guards.patch.yml` loads. Each run sets its own permission mode |
+| AI runtime hooks | `.skilled/hooks/`. `.claude/settings.json`, `.codex/hooks.json` and `.vibe/hooks.toml` register them. OpenCode loads `.opencode/plugins/` and Pi loads `.pi/extensions/` |
 | Mistral Vibe | `.vibe/`. Its config and hooks apply only when the checkout root is trusted |
 | Git hooks | `.skilled/scripts/git-hooks/`, installed by `.skilled/scripts/install-git-hooks.sh` |
 | Skills and their scripts | `.skilled/skills/` |
 | Commands and agents | `.skilled/commands/`, `.skilled/agents/` and the agent, command and prompt folders inside each runtime folder |
 | Launchers and repo scripts | `.skilled/bin/` and `.skilled/scripts/` |
-| MCP wiring | `.mcp.json`, which links to `.claude/mcp.json`, plus `opencode.json`, `.codex/config.toml`, `.cursor/mcp.json`, `.devin/mcp_config.json`, `.pi/mcp.json`, `.dsh/patches/mcp-code-mode.patch.yml` and `.utcp_config.json` |
+| MCP wiring | `.mcp.json`, which links to `.claude/mcp.json`, plus `opencode.json`, `.codex/config.toml`, `.pi/mcp.json` and `.utcp_config.json` |
 
 Some spec packets keep copies of third-party repositories as research material under `specs/**/context/`. Git ignores that path, so those copies stay on the machine that fetched them and are not part of what Skilled ships.
 
@@ -82,7 +81,7 @@ Each risk below names the file that sets the behavior, so you can check it yours
 
 `.claude/settings.json` registers hook commands on seven events, and each other runtime registers its own through the files in section 5. Every hook runs with your account and your environment.
 
-Most guards fail open. When one crashes or reads input it cannot parse, the tool call goes through and your session keeps working. A few fail closed instead. The Devin permission policy denies on any error. On DeepSeek Harness, the dispatch preflight, the spec gate and the MCP route guard deny when their core check fails. Its git message gate denies on a `ContractError` and logs any other error before it lets the command run.
+Most guards fail open. When one crashes or reads input it cannot parse, the tool call goes through and your session keeps working. A few fail closed instead. The dispatch preflight, the spec gate and the MCP route guard deny when their core check fails, and the git message gate denies on a `ContractError` and logs any other error before it lets the command run.
 
 An edited hook script changes what runs on your machine at the next session. Review hook changes the way you review code you run.
 
@@ -98,14 +97,9 @@ The CLI bridges and the deep-loop fan-out start other AI CLIs with no terminal a
 
 | CLI | What a lane gets |
 |---|---|
-| Devin | `--permission-mode dangerous` for any lane that may write. A single `cli-devin` dispatch uses it too, unless you name another mode |
 | OpenCode | `run --standalone -m provider/model#effort --format json`, plus `--auto` only for a `danger-full-access` sandbox. The executor exposes no sandbox flag, so any other requested sandbox mode fails closed before dispatch |
-| Cursor | `--force`, with its sandbox on for workspace writes and off for full access |
 | Codex | `approval_policy=never`, confined only by the sandbox mode it is given |
 | Mistral Vibe | `--trust --auto-approve` on every lane |
-| DeepSeek Harness | `--approval-policy never`, which confines nothing. Its permission mode decides what it may touch |
-
-DeepSeek Harness also loads the `.env` file of the folder it starts in, so a run started from the repository root reads its keys.
 
 A lane learns from its prompt which paths it may write. Nothing stops a write outside them while the lane runs. In one recorded incident, a review dispatch running with `--dangerously-skip-permissions` deleted 44 files across two phase folders.
 
@@ -121,7 +115,7 @@ Live sync is on by default in the main checkout. In a session started through th
 
 ### Tools Reach The Network
 
-The Claude Code, Codex, Cursor, Devin, OpenCode and Pi configs each register one MCP server, Code Mode, which starts the servers listed in `.utcp_config.json`. A DeepSeek Harness dispatch registers it only when it adds the Code Mode patch, and Mistral Vibe has no registration.
+The Claude Code, Codex, OpenCode and Pi configs each register one MCP server, Code Mode, which starts the servers listed in `.utcp_config.json`. Mistral Vibe has no registration.
 
 Apart from the three Chrome DevTools entries, every `npx` entry in `.utcp_config.json` names no fixed version or names `@latest`. A launch can fetch a release you have never run. Four entries connect to remote endpoints through `mcp-remote`. One entry, `aside`, runs a binary from your `PATH`. Code Mode reads the API keys those servers need from the `.env` file at the repository root.
 
@@ -131,9 +125,9 @@ Git ignores `.env` and `.env.*` (`.env.example` excepted), `*.key`, `*.pem`, `*.
 
 A project linked with `/doctor:symlink link --include env` links the checkout's `.env`, so every tool started in that project reads its secrets.
 
-The dotenv guard keeps an agent from reading `.env` through its tools, but it judges a list of programs, not every command. A script that prints a loaded variable gets past that check. So does interpreter code that loads the file without naming it. A second check after each shell call undoes a dotenv write and looks for a dotenv value in the output. On Claude Code, Codex, Cursor, Devin and DeepSeek Harness it can only report a value the model has already read. It does not find a value printed encoded or split, or one shorter than 12 characters. Mistral Vibe runs the first check only.
+The dotenv guard keeps an agent from reading `.env` through its tools, but it judges a list of programs, not every command. A script that prints a loaded variable gets past that check. So does interpreter code that loads the file without naming it. A second check after each shell call undoes a dotenv write and looks for a dotenv value in the output. It can only report a value the model has already read. It does not find a value printed encoded or split, or one shorter than 12 characters. Mistral Vibe runs the first check only.
 
-Claude Code, Devin and Cursor also carry their own deny lists for dotenv files. In a live check with permissions bypassed, Claude Code refused `Read`, `Edit` and `cat` and still let `python3 -c` read the file. Devin refused reads in `auto` mode only. In `dangerous` mode it refused nothing, and its write entries stopped no write. DeepSeek Harness refuses a command that prints a value it loaded, but a script that prints the environment gets past it.
+Claude Code also carries its own deny list for dotenv files. In a live check with permissions bypassed, Claude Code refused `Read`, `Edit` and `cat` and still let `python3 -c` read the file.
 
 The guard lowers the odds of a leak. It does not make a dotenv file a safe place for real values, so keep them in a secret manager where you can.
 
@@ -149,12 +143,12 @@ The git hook installer writes to the hooks directory git resolves. When you have
 
 ### Read What Runs
 
-Read the hook registrations before your first AI session: the `hooks` block in `.claude/settings.json`, `.codex/hooks.json`, `.cursor/hooks.json`, `.devin/hooks.v1.json`, `.opencode/plugins/`, `.pi/extensions/`, `.dsh/patches/guards.patch.yml` and `.vibe/hooks.toml`. The [hooks README](.skilled/hooks/README.md) indexes every hook the repository authors, by concern and runtime.
+Read the hook registrations before your first AI session: the `hooks` block in `.claude/settings.json`, `.codex/hooks.json`, `.opencode/plugins/`, `.pi/extensions/` and `.vibe/hooks.toml`. The [hooks README](.skilled/hooks/README.md) indexes every hook the repository authors, by concern and runtime.
 
 Several entries under `.skilled/hooks/` are links to code inside a skill, so the command below also covers `.skilled/skills`. After a pull, it shows what changed in the code that runs on your machine:
 
 ```bash
-git diff --stat ORIG_HEAD HEAD -- .claude/settings.json .claude/mcp.json .codex .cursor .devin .dsh .opencode/plugins opencode.json .pi .vibe .skilled/hooks .skilled/bin .skilled/scripts .skilled/skills .skilled/commands/doctor/scripts .utcp_config.json
+git diff --stat ORIG_HEAD HEAD -- .claude/settings.json .claude/mcp.json .codex .opencode/plugins opencode.json .pi .vibe .skilled/hooks .skilled/bin .skilled/scripts .skilled/skills .skilled/commands/doctor/scripts .utcp_config.json
 ```
 
 ### Turn Approval Back On
@@ -182,9 +176,7 @@ In OpenCode, change `"bash"` and `"edit"` under `permission` in `opencode.json` 
 
 ### Choose Dispatch Modes Deliberately
 
-Use a read-only mode for review and research: `--permission-mode plan` for Claude Code and `--mode plan` or `--mode ask` for Cursor. `codex exec` is read-only unless you pass `--sandbox workspace-write`. `cli-devin` approves tool calls by default, so name a narrower mode when you dispatch it.
-
-For DeepSeek Harness, pick `read-only` or `workspace-write` on purpose. Run it from a scratch folder outside the checkout with a disposable `DSH_HOME`. Never run it from the repository root.
+Use a read-only mode for review and research: `--permission-mode plan` for Claude Code. `codex exec` is read-only unless you pass `--sandbox workspace-write`.
 
 When a dispatch must write, run it in a fresh git worktree, so a stray delete hits a tree you can throw away.
 
@@ -194,7 +186,7 @@ Replace `@latest` and the unversioned `npx` entries in `.utcp_config.json` with 
 
 ### Switch Hooks Off With Care
 
-`SYSTEM_HOOKS_DISABLED=1` turns off every AI hook except the git message gate. It turns off every pre-commit gate too. The [hooks README](.skilled/hooks/README.md) lists one switch per hook. Some switches widen access instead of narrowing it. With `SYSTEM_HOOKS_DISABLED=1` or `SYSTEM_PERMISSION_POLICY_DISABLED=1`, Devin approves every permission request. `SYSTEM_GIT_COMMIT_HOOKS_DISABLED=1` turns off every pre-commit gate.
+`SYSTEM_HOOKS_DISABLED=1` turns off every AI hook except the git message gate. It turns off every pre-commit gate too. The [hooks README](.skilled/hooks/README.md) lists one switch per hook. Some switches widen access instead of narrowing it. `SYSTEM_GIT_COMMIT_HOOKS_DISABLED=1` turns off every pre-commit gate.
 
 The dotenv guard reads its off switches from the environment only. A line in `hook-flags.env` does not turn it off, because an agent can write that file.
 
@@ -217,7 +209,6 @@ bash .skilled/scripts/install-git-hooks.sh --uninstall
 | Message contract in CI | `git push --no-verify` skips every `pre-push` gate. This workflow checks each pushed commit, new branch name and pull request description on GitHub. It blocks a merge only when the branch rules make it a required check | `.github/workflows/message-contract.yml` |
 | Dispatch preflight | Reads the `hard-rules.json` file beside each CLI bridge's `SKILL.md` and denies a dispatch that breaks a blocking rule, such as an `opencode run` that leaves stdin open | `.skilled/hooks/cli-dispatch/` |
 | Git preflight advisory | Warns before a git command with a surprising result, such as `reset --hard` over uncommitted changes or a force push without a lease. It runs on every runtime except Mistral Vibe | `.skilled/skills/sk-git/hard-rules.json` |
-| Devin permission policy | Answers each Devin permission request and denies on malformed input, a missing field, an unknown tool or any internal error | `.skilled/hooks/permission-policy/` |
 | Overlay guard | Denies an edit to a file that a copied project's overlay owns. It covers every runtime, and `SYSTEM_OVERLAY_GUARD_DISABLED=1` turns it off | `.skilled/hooks/overlay-guard/` |
 | Dotenv guard | Denies an agent's read or write of a `.env` file on every runtime, through file tools, patches and the common shell reads. It answers with key names, syntax errors or a keyed fingerprint instead of a value. `SYSTEM_ENV_SECRET_GUARD_DISABLED=1` in the environment turns it off | `.skilled/hooks/env-secret-guard/` |
 | Fan-out write containment | Diffs the tree after each dispatch and reports every change outside the lane's folder. It keeps a copy of each change it can blame on the lane and undoes nothing unless a run opts in | `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/write-containment.ts` |
@@ -233,7 +224,6 @@ bash .skilled/scripts/install-git-hooks.sh --uninstall
 - **[README: Off Switches](README.md#off-switches)** - the switches most people set
 - **[Hooks README](.skilled/hooks/README.md)** - the full hook index with its off switches and per-runtime coverage
 - **[Git Hooks README](.skilled/scripts/git-hooks/README.md)** - each git hook gate, its bypass and the trust setting
-- **[Permission Policy](.skilled/hooks/permission-policy/README.md)** - the fail-closed Devin permission decision
 - **[Dispatch Hooks](.skilled/hooks/cli-dispatch/README.md)** - the preflight lint and the audit log redaction
 - **[Destructive Scope Violations](.skilled/skills/system-cli-orchestration/cli-opencode/references/destructive-scope-violations.md)** - the recorded deletion incident and the four-layer mitigation
 - **[Code Mode Install Guide](.skilled/skills/mcp-code-mode/INSTALL-GUIDE.md)** - `.env` setup and prefixed variable names

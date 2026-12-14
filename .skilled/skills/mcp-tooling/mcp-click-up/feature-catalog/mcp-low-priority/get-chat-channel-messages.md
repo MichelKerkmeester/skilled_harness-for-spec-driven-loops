@@ -5,7 +5,7 @@ trigger_phrases:
   - "clickup_get_chat_channel_messages"
   - "read chat"
   - "channel messages"
-version: 1.0.0.0
+version: 1.0.1.0
 importance_tier: "normal"
 contextType: "implementation"
 ---
@@ -25,7 +25,7 @@ Get messages for a chat channel. Messages with has_replies=true have threads fet
 | Parameter | Type | Required | Server description |
 |-----------|------|----------|--------------------|
 | `channel_id` | string | yes | ID of the chat channel to get messages from. |
-| `cursor` | string | no | Cursor for pagination. Use the next_cursor value from the previous response to fetch the next page of results. |
+| `cursor` | string | no | cursor for pagination. Use the next_cursor value from the previous response to fetch the next page of results. |
 | `limit` | number | no | Maximum number of messages to return (1-100). |
 | `content_format` | string (`text/plain`, `text/md`) | no | Response content format. |
 | `workspace_id` | string | no | Workspace ID (digits only). Only needed when you have multiple workspaces. |

@@ -1,6 +1,6 @@
 ---
 title: Memory Handback Protocol for cli-* Skills
-description: Canonical 7-step Memory Handback procedure shared across the eight cli-* sibling skills. Covers MEMORY_HANDBACK extraction, structured-JSON normalization, generate-context.js dispatch modes, and the post-010 save gates.
+description: Canonical 7-step Memory Handback procedure shared across the five cli-* sibling skills. Covers MEMORY_HANDBACK extraction, structured-JSON normalization, generate-context.js dispatch modes, and the post-010 save gates.
 trigger_phrases:
   - "memory handback protocol"
   - "memory handback extraction"
@@ -8,12 +8,12 @@ trigger_phrases:
   - "structured json handback"
 importance_tier: normal
 contextType: implementation
-version: 1.6.5.0
+version: 1.6.6.0
 ---
 
 # Memory Handback Protocol (cli-* family)
 
-When a calling AI delegates to one of the eight cli-* skills and needs to preserve the resulting session context, the agent runs the same 7-step procedure below. Four prompt templates include both `<!-- MEMORY_HANDBACK_START -->` and `<!-- MEMORY_HANDBACK_END -->`: cli-claude-code, cli-codex, cli-devin, and cli-opencode. The other four do not. Section 4 maps each packet reference to its actual template section and marker status.
+When a calling AI delegates to one of the five cli-* skills and needs to preserve the resulting session context, the agent runs the same 7-step procedure below. Three prompt templates include both `<!-- MEMORY_HANDBACK_START -->` and `<!-- MEMORY_HANDBACK_END -->`: cli-claude-code, cli-codex and cli-opencode. The other two do not. Section 4 maps each packet reference to its actual template section and marker status.
 
 ---
 
@@ -21,13 +21,13 @@ When a calling AI delegates to one of the eight cli-* skills and needs to preser
 
 ### Purpose
 
-Canonical 7-step Memory Handback procedure shared across the eight cli-* sibling skills. Covers MEMORY_HANDBACK extraction, structured-JSON normalization, generate-context.js dispatch modes, and the save gates that run after normalization.
+Canonical 7-step Memory Handback procedure shared across the five cli-* sibling skills. Covers MEMORY_HANDBACK extraction, structured-JSON normalization, generate-context.js dispatch modes, and the save gates that run after normalization.
 
 ### When to Use
 
-- Use when a calling AI delegates to one of the eight cli-* skills and needs to preserve the resulting session context.
+- Use when a calling AI delegates to one of the five cli-* skills and needs to preserve the resulting session context.
 
-Four prompt templates include both `<!-- MEMORY_HANDBACK_START -->` and `<!-- MEMORY_HANDBACK_END -->`: cli-claude-code, cli-codex, cli-devin, and cli-opencode. The other four do not. Section 4 maps each packet reference to its actual template section and marker status.
+Three prompt templates include both `<!-- MEMORY_HANDBACK_START -->` and `<!-- MEMORY_HANDBACK_END -->`: cli-claude-code, cli-codex and cli-opencode. The other two do not. Section 4 maps each packet reference to its actual template section and marker status.
 
 ---
 
@@ -68,15 +68,12 @@ Four prompt templates include both `<!-- MEMORY_HANDBACK_START -->` and `<!-- ME
 
 ## 4. PER-SKILL TEMPLATE MAP
 
-The table gives each packet's `SKILL.md` citation beside the actual template heading, for all eight packets.
+The table gives each packet's `SKILL.md` citation beside the actual template heading, for all five packets.
 
 | Packet | `SKILL.md` handback reference | `assets/prompt-templates.md` section | Marker pair |
 |---|---|---|---|
 | `cli-claude-code` | §13 | §13 MEMORY EPILOGUE | Both |
 | `cli-codex` | §13 | §13 MEMORY EPILOGUE | Both |
-| `cli-cursor` | File link only; no section number | §8 MEMORY EPILOGUE (HANDBACK) | Neither |
-| `cli-devin` | §12 | §12 MEMORY EPILOGUE | Both |
 | `cli-opencode` | §14 | §14 TEMPLATE 13: MEMORY EPILOGUE (REUSABLE TAIL) | Both |
 | `cli-pi` | No Memory Handback Protocol; general file link only | §10 STRUCTURED HANDBACK | Neither |
-| `cli-deepseek-harness` | No Memory Handback Protocol; general file link only | §7 STRUCTURED HANDBACK | Neither |
 | `cli-mistral-vibe` | No Memory Handback Protocol | No `assets/prompt-templates.md` | Neither |

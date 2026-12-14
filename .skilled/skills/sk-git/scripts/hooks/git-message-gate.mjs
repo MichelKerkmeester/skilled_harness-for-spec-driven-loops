@@ -13,8 +13,7 @@
 // CI check still stand behind it; refusing what it cannot read would block legitimate work while
 // adding no guarantee. There is no suppression switch.
 //
-// One file serves Claude and Codex 0.160+ (`Bash`), older Codex and Devin (`exec`) and Cursor (`Shell`). Cursor takes a
-// different deny envelope, chosen from the payload shape.
+// One file serves Claude and Codex 0.160+ (`Bash`) and older Codex (`exec`).
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -386,13 +385,7 @@ export function evaluateCommand(command, cwd) {
 // 6. ENTRYPOINT
 // ─────────────────────────────────────────────────────────────────────────────
 
-function deny(payload, reason) {
-  // Cursor names its shell tool `Shell` and carries workspace_roots; it takes its own envelope.
-  const isCursor = String(payload?.tool_name || '').toLowerCase() === 'shell' || Array.isArray(payload?.workspace_roots);
-  if (isCursor) {
-    process.stdout.write(JSON.stringify({ permission: 'deny', user_message: reason, agent_message: reason }));
-    process.exit(2);
-  }
+function deny(reason) {
   process.stdout.write(JSON.stringify({
     hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: reason },
   }));
@@ -414,10 +407,9 @@ async function main() {
     return process.exit(0);
   }
   const tool = String(payload?.tool_name || '').toLowerCase();
-  if (!['bash', 'exec', 'shell'].includes(tool)) return process.exit(0);
+  if (!['bash', 'exec'].includes(tool)) return process.exit(0);
 
-  const cursorRoot = payload?.workspace_roots?.[0];
-  const cwd = payload?.cwd || (typeof cursorRoot === 'string' && cursorRoot.trim() ? cursorRoot : '')
+  const cwd = payload?.cwd
     || process.env.CLAUDE_PROJECT_DIR || process.env.CODEX_PROJECT_DIR || process.cwd();
 
   let reason = null;
@@ -427,7 +419,7 @@ async function main() {
     // A rulebook that exists but cannot be read would block the commit anyway; say so now.
     if (err instanceof ContractError) reason = unreadableRulesReason(err);
   }
-  if (reason) return deny(payload, reason);
+  if (reason) return deny(reason);
   return process.exit(0);
 }
 

@@ -1,12 +1,7 @@
 {"row_id":"f020-001","order":0,"pick":"cli-opencode","status":"measured"}
 {"row_id":"f020-001","order":1,"pick":"cli-opencode","status":"measured"}
 {"row_id":"f020-001","order":2,"pick":"cli-opencode","status":"measured"}
-{"row_id":"f020-002","order":0,"pick":"cli-devin","status":"measured"}
-{"row_id":"f020-002","order":1,"pick":"cli-cursor","status":"measured"}
-{"row_id":"f020-002","order":2,"pick":"cli-devin","status":"measured"}
-{"row_id":"f020-003","order":0,"pick":"cli-cursor","status":"measured"}
 {"row_id":"f020-003","order":1,"pick":"cli-claude-code","status":"measured"}
-{"row_id":"f020-003","order":2,"pick":"cli-cursor","status":"measured"}
 {"row_id":"f020-004","order":0,"pick":"none_of_these","status":"measured"}
 {"row_id":"f020-004","order":1,"pick":"none_of_these","status":"measured"}
 {"row_id":"f020-004","order":2,"pick":"none_of_these","status":"measured"}
@@ -55,9 +50,7 @@
 {"row_id":"f020-019","order":0,"pick":"cli-opencode","status":"measured"}
 {"row_id":"f020-019","order":1,"pick":"cli-opencode","status":"measured"}
 {"row_id":"f020-019","order":2,"pick":"cli-opencode","status":"measured"}
-{"row_id":"f020-020","order":0,"pick":"cli-devin","status":"measured"}
 {"row_id":"f020-020","order":1,"pick":"none_of_these","status":"measured"}
-{"row_id":"f020-020","order":2,"pick":"cli-devin","status":"measured"}
 {"row_id":"f020-021","order":0,"pick":"none_of_these","status":"measured"}
 {"row_id":"f020-021","order":1,"pick":"none_of_these","status":"measured"}
 {"row_id":"f020-021","order":2,"pick":"none_of_these","status":"measured"}

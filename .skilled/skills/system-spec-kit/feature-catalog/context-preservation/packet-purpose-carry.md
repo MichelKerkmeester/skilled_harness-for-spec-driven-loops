@@ -6,7 +6,7 @@ trigger_phrases:
   - "packet purpose across handovers"
   - "compaction packet purpose"
   - "purpose line on resume"
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # Packet purpose carry
@@ -37,9 +37,9 @@ The reader prints one of three labels. `Purpose:` names the packet's own sentenc
 
 The resume brief puts the sentence in its second row. The relaunch note opens its `## Goal` with the sentence. Both follow the rule in their command text.
 
-The compaction hooks on Claude, Codex, Pi and DSH print the section through the reader. The section leads the output, so the reason the work exists survives the budget cut.
+The compaction hooks on Claude, Codex and Pi print the section through the reader. The section leads the output, so the reason the work exists survives the budget cut.
 
-Each save stores the sentence as `packet_purpose` in the continuity block. Devin and OpenCode print none.
+Each save stores the sentence as `packet_purpose` in the continuity block. OpenCode prints none.
 
 ---
 

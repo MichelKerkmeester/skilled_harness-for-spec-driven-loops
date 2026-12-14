@@ -1,1 +1,0 @@
-../../../skills/system-spec-kit/runtime/hooks/devin/user-prompt-submit.ts

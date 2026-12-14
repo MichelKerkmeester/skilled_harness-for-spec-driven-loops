@@ -61,20 +61,6 @@ const RUNTIMES = [
     marker: 'hooks/codex/user-prompt-submit.js',
   },
   {
-    id: 'cursor',
-    dir: '.cursor',
-    file: '.cursor/hooks.json',
-    event: 'beforeSubmitPrompt',
-    marker: 'hooks/cursor/user-prompt-submit.js',
-  },
-  {
-    id: 'devin',
-    dir: '.devin',
-    file: '.devin/hooks.v1.json',
-    event: 'UserPromptSubmit',
-    marker: 'hooks/devin/user-prompt-submit.js',
-  },
-  {
     id: 'vibe',
     dir: '.vibe',
     file: '.vibe/hooks.toml',
@@ -126,7 +112,7 @@ function parseArgs(argv) {
 }
 
 // Hook files either wrap their events in a `hooks` object or place them at the
-// top level, and the cursor file omits the nested hook array the others carry.
+// top level.
 // A mention is not a wired hook, so only a command that runs the script counts:
 // the event's entries and their nested hooks arrays are walked for command
 // entries, and a runtime is wired when one starts node on the marker path.

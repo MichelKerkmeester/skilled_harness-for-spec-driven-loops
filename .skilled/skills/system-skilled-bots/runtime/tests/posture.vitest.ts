@@ -34,10 +34,7 @@ describe('posture matrix', () => {
     'cli-codex': { readOnly: 'honored', write: 'honored' },
     'cli-claude-code': { readOnly: 'honored', write: 'posture-unhonorable' },
     'cli-opencode': { readOnly: 'honored', write: 'posture-unhonorable' },
-    'cli-cursor': { readOnly: 'honored', write: 'honored' },
-    'cli-devin': { readOnly: 'honored', write: 'posture-unhonorable' },
     'cli-pi': { readOnly: 'honored', write: 'posture-unhonorable' },
-    'cli-deepseek-harness': { readOnly: 'honored', write: 'honored' },
     'cli-mistral-vibe': { readOnly: 'honored', write: 'posture-unhonorable' },
   };
 
@@ -103,7 +100,7 @@ describe('posture matrix', () => {
   });
 
   it('refuses a kind the repository config does not allow', () => {
-    const config = { ...defaultRepoConfig(), allowedExecutorKinds: ['cli-cursor'] };
+    const config = { ...defaultRepoConfig(), allowedExecutorKinds: ['cli-opencode'] };
     expect(validatePosture(definition('cli-codex', null), config)).toMatchObject({ ok: false, reason: 'executor-kind-not-allowed' });
   });
 

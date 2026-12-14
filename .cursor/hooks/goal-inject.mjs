@@ -1,1 +1,0 @@
-../../.skilled/hooks/goal/cursor/goal-inject.mjs

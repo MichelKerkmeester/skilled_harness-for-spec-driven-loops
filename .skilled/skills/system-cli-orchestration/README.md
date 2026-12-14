@@ -1,26 +1,20 @@
 ---
 title: system-cli-orchestration
-description: "One hub that routes cross-AI work to the external CLI that fits it best: OpenCode, Claude Code, Codex, Cursor, Devin, Pi, DeepSeek Harness or Mistral Vibe, each dispatched as a nested workflow packet under a single advisor identity."
+description: "One hub that routes cross-AI work to the external CLI that fits it best: OpenCode, Claude Code, Codex, Pi or Mistral Vibe, each dispatched as a nested workflow packet under a single advisor identity."
 trigger_phrases:
   - "opencode cli"
   - "claude cli"
   - "codex cli"
   - "codex exec"
   - "delegate to codex"
-  - "cursor cli"
-  - "cursor agent"
-  - "devin cli"
-  - "delegate to devin"
   - "pi cli"
   - "delegate to pi"
-  - "dsh headless"
-  - "delegate to dsh"
   - "mistral vibe"
   - "vibe -p"
   - "delegate to vibe"
   - "cli dispatch"
   - "cross-ai delegation"
-version: 1.8.13.0
+version: 1.8.14.0
 ---
 
 # system-cli-orchestration
@@ -35,14 +29,14 @@ version: 1.8.13.0
 
 | Aspect | What you get |
 |---|---|
-| **Use it for** | Cross-AI dispatch of a coding pass, a review, a research question or a second opinion to one of eight external CLI runtimes |
+| **Use it for** | Cross-AI dispatch of a coding pass, a review, a research question or a second opinion to one of five external CLI runtimes |
 | **Invoke with** | A trigger phrase that names an executor, such as `delegate to codex` or `mistral vibe`. No mode has a bound slash command |
 | **Works on** | Requests that carry executor vocabulary and the repository workspace the dispatched session writes to |
 | **Produces** | One dispatched CLI session whose writes land in this repository or a request for disambiguation |
 
 ### What It Does
 
-The hub is the front door for external CLI dispatch. It reads the request and hands the task to one of eight workflow packets. The hub carries no per-mode logic, so each packet keeps its own dispatch contract and references.
+The hub is the front door for external CLI dispatch. It reads the request and hands the task to one of five workflow packets. The hub carries no per-mode logic, so each packet keeps its own dispatch contract and references.
 
 Start with `node .skilled/bin/compiled-route.cjs --hub system-cli-orchestration --prompt-file <task-file>` (write the task there with your file tool, never a heredoc) when you want the decision before a dispatch. The reply names the mode the hub picked.
 
@@ -50,17 +44,14 @@ Work with no cross-AI handoff belongs to the skill that owns it. Application-cod
 
 ### The Mode Roster
 
-Eight packets sit under the hub. Each one is a `workflow` packet with `mutatesWorkspace: true`, and each runs one CLI binary.
+Five packets sit under the hub. Each one is a `workflow` packet with `mutatesWorkspace: true`, and each runs one CLI binary.
 
 | Mode | What the packet dispatches |
 |---|---|
 | [cli-opencode](./cli-opencode/SKILL.md) | `opencode run` sessions, including parallel detached workers and the full runtime with its plugins and MCP tools |
 | [cli-claude-code](./cli-claude-code/SKILL.md) | `claude -p` runs for reasoning passes and structured JSON output |
 | [cli-codex](./cli-codex/SKILL.md) | `codex exec` runs for coding, repo analysis, review and web research |
-| [cli-cursor](./cli-cursor/SKILL.md) | `cursor-agent` runs, including read-only plan mode and a worktree-isolated worker |
-| [cli-devin](./cli-devin/SKILL.md) | `devin -p` runs, including subagent delegation and a cloud handoff |
 | [cli-pi](./cli-pi/SKILL.md) | `pi` headless runs, including print mode and JSON-event output |
-| [cli-deepseek-harness](./cli-deepseek-harness/SKILL.md) | `dsh --profile headless` one-task runs over a closed two-route set. Experimental |
 | [cli-mistral-vibe](./cli-mistral-vibe/SKILL.md) | `vibe -p` one-task runs over a closed two-alias roster. Experimental |
 
 ### Guards Stay Inside The Packets
@@ -143,7 +134,7 @@ Routing runs in two stages. The hub scores the request against the vocabulary in
 | `orderedBundle` | Several explicitly requested executors run in `tieBreak` order |
 | `defer` | Unclear or contradictory intent asks for disambiguation |
 
-`defaultMode` is `null`, so the router never picks a fallback for you. A prompt that names no executor takes the `defer` outcome. A DeepSeek model name alone does not choose a mode either, because the runtime named in the request decides that. `composer` is the exception. It names Cursor's own model, so it routes to `cli-cursor`.
+`defaultMode` is `null`, so the router never picks a fallback for you. A prompt that names no executor takes the `defer` outcome. A DeepSeek model name alone does not choose a mode either, because the runtime named in the request decides that.
 
 ### Compiled Routing
 
@@ -172,7 +163,7 @@ Reach for the hub when the work should run in another CLI. That covers a second 
 
 | What you see | Why | Fix |
 |---|---|---|
-| `action` reads `defer` or `clarify` | The prompt named no executor, or named several with no clear winner | Name one of the eight modes and run the router again |
+| `action` reads `defer` or `clarify` | The prompt named no executor, or named several with no clear winner | Name one of the five modes and run the router again |
 | A packet refuses to load | The caller runs inside that packet's own CLI | Dispatch from another runtime. `cli-pi` is the one packet a Pi session may call |
 | The compiled router returns a legacy sentinel or an error | The compiled path cannot serve the request | Follow `hub-router.json` or set `SPECKIT_COMPILED_ROUTING=0` to force the registry path |
 

@@ -16,9 +16,6 @@ runtime_agent_path_resolution:
   default: .skilled/agents
   claude: .claude/agents
   codex: .codex/agents
-  cursor: .cursor/agents
-  devin: .devin/agents
-  dsh: .dsh/agents
   opencode: .opencode/agents
   pi: .pi/agents
 

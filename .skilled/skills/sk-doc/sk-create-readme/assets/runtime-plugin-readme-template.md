@@ -8,12 +8,12 @@ trigger_phrases:
   - "hook mirror readme"
 importance_tier: normal
 contextType: general
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Runtime Plugin and Extension Folder README Template
 
-Use this template for the README of a folder a runtime loads its hooks from, such as `.pi/extensions/`, `.opencode/plugins/`, `.dsh/plugins/repo-guards/` or `.vibe/plugins/`. It also fits a hook mirror such as `.claude/hooks/`, which indexes the hook scripts without running them.
+Use this template for the README of a folder a runtime loads its hooks from, such as `.pi/extensions/`, `.opencode/plugins/` or `.vibe/plugins/`. It also fits a hook mirror such as `.claude/hooks/`, which indexes the hook scripts without running them.
 
 ---
 

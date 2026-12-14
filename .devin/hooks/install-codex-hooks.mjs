@@ -1,1 +1,0 @@
-../../.skilled/bin/install-codex-hooks.mjs

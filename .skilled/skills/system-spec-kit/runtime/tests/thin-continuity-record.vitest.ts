@@ -419,8 +419,6 @@ describe('thin continuity session_ref', () => {
     ['claude', 'transcript_path'],
     ['codex', 'transcript_path'],
     ['pi', 'live_branch_or_session_log'],
-    ['devin', 'transcript_file'],
-    ['dsh', 'session_log'],
   ])('accepts the shared locator-kind vocabulary for %s', (runtime, locatorKind) => {
     const result = validateThinContinuityRecord(makeContinuityInput({
       session_ref: {
@@ -441,8 +439,6 @@ describe('thin continuity session_ref', () => {
     ['claude', 'transcript'],
     ['codex', 'transcript'],
     ['pi', 'session-store'],
-    ['devin', 'transcript'],
-    ['dsh', 'session-store'],
   ])('rejects the retired %s locator alias %s', (runtime, legacyLocatorKind) => {
     const result = validateThinContinuityRecord(makeContinuityInput({
       session_ref: {
@@ -464,10 +460,8 @@ describe('thin continuity session_ref', () => {
   });
 
   it.each([
-    ['devin', 'transcript_path'],
     ['pi', 'session_log'],
     ['claude', 'session-store'],
-    ['dsh', 'transcript_file'],
   ])('rejects the %s locator kind %s when it belongs to another runtime', (runtime, locatorKind) => {
     const result = validateThinContinuityRecord(makeContinuityInput({
       session_ref: {

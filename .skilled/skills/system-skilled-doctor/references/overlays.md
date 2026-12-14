@@ -12,7 +12,7 @@ trigger_phrases:
   - "roll back a re-pin"
 importance_tier: normal
 contextType: general
-version: 1.0.66.0
+version: 1.0.67.0
 ---
 
 # Vendored Skilled Overlays
@@ -331,7 +331,7 @@ A file reads `is a file` in place of `is a folder`.
 
 ### An Edit to an Owned File
 
-The `overlay-guard` hook refuses an agent's edit to a file an overlay owns, before it is written, and names the overlay file to edit instead. It asks the engine for each path, so it follows the same manifest. It is one runtime-neutral core with an adapter per runtime, for Claude, Codex, Cursor, Devin, Pi, DSH, OpenCode and Vibe, and the OpenCode adapter sits at `.skilled/hooks/overlay-guard/opencode/overlay-guard.js`. In a repository with no overlay folder it allows every edit at once. `SYSTEM_OVERLAY_GUARD_DISABLED=1` turns it off.
+The `overlay-guard` hook refuses an agent's edit to a file an overlay owns, before it is written, and names the overlay file to edit instead. It asks the engine for each path, so it follows the same manifest. It is one runtime-neutral core with an adapter per runtime, for Claude, Codex, Pi, OpenCode and Vibe, and the OpenCode adapter sits at `.skilled/hooks/overlay-guard/opencode/overlay-guard.js`. In a repository with no overlay folder it allows every edit at once. `SYSTEM_OVERLAY_GUARD_DISABLED=1` turns it off.
 
 ### A Write No Overlay Owns
 
@@ -414,7 +414,7 @@ A re-pin replaces the vendored copy with a newer upstream commit and puts the ov
 ### What a Re-Pin Copies
 
 - **`.skilled`:** only the paths upstream added or changed between the two commits. Files the project regenerates, such as the trigger index, stay untouched unless upstream changed them.
-- **The runtime folders:** each one whole, so an upstream runtime file that drifted comes back. A project's own files in those folders stay, because upstream never ships them. With no `repin.runtimeFolders` in the manifest they are `.claude`, `.codex`, `.cursor`, `.devin`, `.dsh`, `.opencode`, `.pi` and `.vibe`.
+- **The runtime folders:** each one whole, so an upstream runtime file that drifted comes back. A project's own files in those folders stay, because upstream never ships them. With no `repin.runtimeFolders` in the manifest they are `.claude`, `.codex`, `.opencode`, `.pi` and `.vibe`.
 - **Deleted paths:** whatever upstream removed between the two commits is removed here too.
 
 A path in the manifest's `repin.exclude` list is never copied over, which keeps a project's real folder where upstream ships a link. Root files such as `AGENTS.md` and `CONTRIBUTING.md` are never copied, so a re-pin never overwrites the project's own copy.
@@ -427,7 +427,7 @@ What the overlays write over after the copy, it lists too. Each prints as an `up
 
 ```json
 "repin": {
-  "runtimeFolders": [".claude", ".codex", ".cursor", ".devin", ".dsh", ".opencode", ".pi", ".vibe"],
+  "runtimeFolders": [".claude", ".codex", ".opencode", ".pi", ".vibe"],
   "exclude": [".opencode/scripts"]
 }
 ```

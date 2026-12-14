@@ -1,7 +1,7 @@
 ---
 title: "DOC-391 -- Doctor setup umbrella run"
 description: "Manual scenario validating that /doctor:setup lists every doctor target with what it checks, runs the six read-only legs once, names the repair command for each failing leg and leaves the working tree unchanged."
-version: 1.0.12.0
+version: 1.0.13.0
 id: doctor-commands-doctor-setup-run
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -55,7 +55,7 @@ Run every command from the repository root.
 
 1. Run `git status --porcelain > /tmp/doc-391-before.txt`.
 
-2. In an AI session in this repository, run `/doctor:setup`. An agent without slash commands runs the six legs directly instead, each from the repository root, recording exit code and last line. Replace `<name>` with the runtime running the scenario: claude, codex, devin, cursor, opencode or pi. On any other runtime, drop `--tool=<name>`:
+2. In an AI session in this repository, run `/doctor:setup`. An agent without slash commands runs the six legs directly instead, each from the repository root, recording exit code and last line. Replace `<name>` with the runtime running the scenario: claude, codex, opencode or pi. On any other runtime, drop `--tool=<name>`:
 
 ```bash
 node .skilled/commands/doctor/scripts/sk-code-setup-check.cjs

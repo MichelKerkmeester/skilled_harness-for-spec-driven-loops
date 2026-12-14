@@ -347,7 +347,7 @@ test('derived key: --write composes the same derived key and writes only the man
 // ─────────────────────────────────────────────────────────────────────────────
 
 test('pins: every consumer file still holds the text its pin promises', () => {
-  assert.ok(manifest.pins.length >= 28, 'the pin set covers the canary strings, the delivery anchors and the tooling reads');
+  assert.ok(manifest.pins.length >= 27, 'the pin set covers the canary strings, the delivery anchors and the tooling reads');
   for (const pin of manifest.pins) {
     const consumerPath = path.join(REPO_ROOT, pin.consumer);
     assert.ok(fs.existsSync(consumerPath), `${pin.id}: consumer ${pin.consumer} exists`);
@@ -392,15 +392,6 @@ test('pins: the rule-copy canary finds every AGENTS.md string inside the pin set
   assert.equal(result.status, 0, `the canary passes on the pin set alone:\n${output}`);
   assert.match(output, /OK: all rule invariants present/);
   assert.doesNotMatch(output, /MISSING: AGENTS\.md/);
-});
-
-test('pins: the gate 1 lookup first appears inside its named section', { skip: NOT_SOURCE }, () => {
-  const pin = manifest.pins.find((entry) => entry.id === 'gate1-lookup');
-  assert.ok(pin, 'the gate 1 lookup is a pin');
-  const { sections } = segment(rootText, manifest.markers, manifest.sections);
-  const gateOne = sections.find((section) => section.id === pin.section);
-  const first = Buffer.byteLength(rootText.slice(0, rootText.indexOf(pin.texts[0])), 'utf8');
-  assert.ok(first >= gateOne.start && first < gateOne.end, `first occurrence at ${first} sits inside ${pin.section}`);
 });
 
 // A prompt passed in argv is readable by any local user from the process table, so the

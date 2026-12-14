@@ -717,8 +717,6 @@ test('Gate-3 adapters: classify emits no question, enforce acknowledges its noti
   const classifyAdapters = [
     'claude/spec-gate-classify.mjs',
     'codex/spec-gate-classify.mjs',
-    'cursor/spec-gate-classify.mjs',
-    'devin/spec-gate-classify.mjs',
   ];
   for (const rel of classifyAdapters) {
     const source = readFileSync(join(hooksRoot, rel), 'utf8');
@@ -732,8 +730,6 @@ test('Gate-3 adapters: classify emits no question, enforce acknowledges its noti
   const enforceAdapters = [
     'claude/spec-gate-enforce.mjs',
     'codex/spec-gate-enforce.mjs',
-    'cursor/spec-gate-enforce.mjs',
-    'devin/spec-gate-enforce.mjs',
   ];
   for (const rel of enforceAdapters) {
     const source = readFileSync(join(hooksRoot, rel), 'utf8');

@@ -134,7 +134,6 @@ function hookEnv(extra = {}) {
   delete env.SYSTEM_OVERLAY_GUARD_DISABLED;
   delete env.CLAUDE_PROJECT_DIR;
   delete env.CODEX_PROJECT_DIR;
-  delete env.DEVIN_PROJECT_DIR;
   return env;
 }
 
@@ -341,49 +340,6 @@ test('codex: apply_patch file headers and Move to targets map to paths', () => {
   const free = runAdapter(root, 'codex/overlay-guard.cjs', {
     tool_name: 'apply_patch', tool_input: { input: '*** Begin Patch\n*** Update File: .skilled/owned/free.txt\n*** End Patch' }, cwd: root,
   });
-  assert.equal(free.stdout, '');
-});
-
-test('cursor: Write maps file_path and answers with its own permission envelope', () => {
-  const root = makeTree({ withHook: true });
-  const denied = runAdapter(root, 'cursor/overlay-guard.mjs', { tool_name: 'Write', tool_input: { file_path: OWNED }, workspace_roots: [root] });
-  assert.equal(denied.status, 2, denied.stderr);
-  const parsed = JSON.parse(denied.stdout);
-  assert.equal(parsed.permission, 'deny');
-  assert.match(parsed.agent_message, /skilled-overlays\/files\/owned\.txt/);
-  const allowed = runAdapter(root, 'cursor/overlay-guard.mjs', { tool_name: 'Write', tool_input: { file_path: UNOWNED }, workspace_roots: [root] });
-  assert.equal(allowed.status, 0);
-  assert.equal(JSON.parse(allowed.stdout).permission, 'allow');
-});
-
-test('cursor: the registered command delivers the deny intact', () => {
-  // Cursor blocks on exit 2. A `|| { fallback }` chain after the adapter would
-  // run on that exit, append an allow envelope to stdout and exit 0, so the
-  // registration has to carry no fallback for the deny to reach Cursor.
-  const repoRoot = path.resolve(HOOK_SOURCE, '..', '..', '..');
-  const hooks = JSON.parse(fs.readFileSync(path.join(repoRoot, '.cursor', 'hooks.json'), 'utf8')).hooks.preToolUse;
-  const entry = hooks.find((hook) => hook.command.includes('overlay-guard/cursor/overlay-guard.mjs'));
-  assert.ok(entry, 'the cursor adapter is registered');
-  const root = makeTree({ withHook: true });
-  const proc = spawnSync('bash', ['-c', entry.command], {
-    cwd: root,
-    input: JSON.stringify({ tool_name: 'Write', tool_input: { file_path: OWNED }, workspace_roots: [root] }),
-    encoding: 'utf8',
-    env: hookEnv(),
-    timeout: 15_000,
-  });
-  assert.equal(proc.status, 2, proc.stderr);
-  assert.equal(JSON.parse(proc.stdout).permission, 'deny', 'stdout is exactly one deny envelope');
-});
-
-test('devin: edit and write map file_path', () => {
-  const root = makeTree({ withHook: true });
-  for (const tool of ['edit', 'write']) {
-    const proc = runAdapter(root, 'devin/overlay-guard.cjs', { tool_name: tool, tool_input: { file_path: OWNED }, cwd: root });
-    assert.equal(proc.status, 0, proc.stderr);
-    assert.match(denyReason(proc.stdout), /skilled-overlays\/files\/owned\.txt/, tool);
-  }
-  const free = runAdapter(root, 'devin/overlay-guard.cjs', { tool_name: 'edit', tool_input: { file_path: UNOWNED }, cwd: root });
   assert.equal(free.stdout, '');
 });
 

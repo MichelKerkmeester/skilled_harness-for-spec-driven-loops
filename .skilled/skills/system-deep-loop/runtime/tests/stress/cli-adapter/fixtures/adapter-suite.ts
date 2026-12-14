@@ -62,7 +62,6 @@ function lineageFor(kind: AdapterKind): Record<string, unknown> {
     kind,
     model: MODEL_BY_KIND[kind],
     ...(kind === 'cli-opencode' || kind === 'cli-pi' || kind === 'cli-claude-code'
-      || kind === 'cli-deepseek-harness'
       ? { reasoningEffort: 'high' }
       : {}),
   };
@@ -78,14 +77,8 @@ function authEnv(kind: AdapterKind): NodeJS.ProcessEnv {
       return { OPENCODE_API_KEY: 'shim-opencode-token' };
     case 'cli-claude-code':
       return { ANTHROPIC_API_KEY: 'shim-anthropic-token' };
-    case 'cli-devin':
-      return { DEVIN_API_KEY: 'shim-devin-token' };
-    case 'cli-cursor':
-      return { CURSOR_AUTH_TOKEN: 'shim-cursor-token' };
     case 'cli-pi':
       return {};
-    case 'cli-deepseek-harness':
-      return { LLMGATEWAY_API_KEY: 'shim-llmgateway-token' };
     case 'cli-mistral-vibe':
       return { MISTRAL_API_KEY: 'shim-mistral-token' };
   }
@@ -110,34 +103,6 @@ function expectSuccessArgs(kind: AdapterKind, args: readonly string[]): void {
         '--output-format', 'stream-json', '--verbose', '--effort', 'high',
       ]));
       break;
-    case 'cli-devin':
-      expect(args).toEqual(expect.arrayContaining([
-        '-p', '--model', MODEL_BY_KIND[kind], '--permission-mode', 'dangerous',
-        '--respect-workspace-trust', 'false',
-      ]));
-      // The devin CLI's --sandbox forces an autonomous permission mode that rejects every
-      // write tool call in non-interactive print mode, so a write lineage must never carry it.
-      expect(args).not.toContain('--sandbox');
-      break;
-    case 'cli-cursor':
-      expect(args).toEqual(expect.arrayContaining([
-        '-p', '--output-format', 'text', '--model', MODEL_BY_KIND[kind],
-        '--force', '--sandbox', 'enabled',
-      ]));
-      expect(args).not.toContain('--auto-review');
-      break;
-    case 'cli-deepseek-harness': {
-      expect(args).toEqual(expect.arrayContaining([
-        '--profile', 'headless', '--patch', '--json', '--permission-mode', 'workspace-write',
-        '--approval-policy', 'never', '-',
-      ]));
-      const patchArgs = args.flatMap((argument, index) => (
-        argument === '--patch' ? [args[index + 1]] : []
-      ));
-      expect(patchArgs[0]).toMatch(/route-llmgateway-deepseek\.patch\.yml$/);
-      expect(patchArgs[1]).toMatch(/lineage\.patch\.yml$/);
-      break;
-    }
     case 'cli-mistral-vibe':
       expect(args).toEqual(expect.arrayContaining([
         '--prompt-file', expect.stringMatching(/vibe-prompt\.txt$/),
@@ -221,7 +186,7 @@ export function defineAdapterStressSuite(kind: AdapterKind): void {
       {
         env: fixture.env,
         cwd,
-        ...(kind === 'cli-deepseek-harness' || kind === 'cli-mistral-vibe' ? { lineageDir: cwd } : {}),
+        ...(kind === 'cli-mistral-vibe' ? { lineageDir: cwd } : {}),
         executableVersion: 'shim',
       },
     );
@@ -295,90 +260,26 @@ export function defineAdapterStressSuite(kind: AdapterKind): void {
         expect(captures[0].env.CLAUDE_CONFIG_DIR).toMatch(/\.claude-stress$/);
         expect(captures[0].env.ANTHROPIC_API_KEY).toBe('shim-anthropic-token');
       }
-      if (kind === 'cli-devin') {
-        expect(captures[0].env).toMatchObject({ DEVIN_API_KEY: 'shim-devin-token' });
-      }
-      if (kind === 'cli-cursor') {
-        expect(captures[0].env).toMatchObject({ CURSOR_AUTH_TOKEN: 'shim-cursor-token' });
-      }
     });
 
-    if (kind === 'cli-deepseek-harness') {
-      it('emits dsh JSON events and keeps each process exit code independent', async () => {
-        const scenarios: readonly {
-          readonly mode: string;
-          readonly status: number;
-          readonly eventTypes: readonly string[];
-        }[] = [
-          { mode: 'success', status: 0, eventTypes: ['session', 'status', 'final'] },
-          { mode: 'keyless-failure', status: 1, eventTypes: ['session', 'status', 'final'] },
-          { mode: 'error-event', status: 0, eventTypes: ['session', 'status', 'error', 'final'] },
-          { mode: 'missing-final', status: 0, eventTypes: ['session', 'status'] },
-        ];
-
-        for (const scenario of scenarios) {
-          const fixture = useShim(scenario.mode);
-          if (scenario.mode === 'success') fixture.env.LLMGATEWAY_API_KEY = 'shim-llmgateway-token';
-          if (scenario.mode === 'keyless-failure') fixture.env.LLMGATEWAY_API_KEY = '';
-          const result = await runBuiltCommand(fixture, fixture.root);
-          const events = result.stdout.trim().split(/\r?\n/).filter(Boolean).map((line) => (
-            JSON.parse(line) as {
-              readonly type?: string;
-              readonly reason?: {
-                readonly kind?: string;
-                readonly error?: { readonly code?: string };
-              };
-            }
-          ));
-
-          expect(result.status).toBe(scenario.status);
-          expect(result.timedOut).toBe(false);
-          expect(events.map((event) => event.type)).toEqual(scenario.eventTypes);
-          expect(readAdapterCaptures(fixture)).toHaveLength(1);
-
-          if (scenario.mode === 'success') {
-            expect(events.at(-1)).toMatchObject({
-              type: 'final',
-              reason: { kind: 'completed' },
-            });
-          } else if (scenario.mode === 'keyless-failure') {
-            expect(events.at(-1)).toMatchObject({
-              type: 'final',
-              reason: { kind: 'error', error: { code: 'MISSING_CREDENTIAL' } },
-            });
-          } else if (scenario.mode === 'error-event') {
-            expect(events.at(-1)).toMatchObject({
-              type: 'final',
-              reason: { kind: 'completed' },
-            });
-          } else {
-            expect(events.some((event) => event.type === 'final')).toBe(false);
-          }
-        }
-      });
-    }
-
     it(testName(0), async () => {
-      const fixture = useShim(kind === 'cli-deepseek-harness' ? 'keyless-failure' : 'auth-denial');
+      const fixture = useShim('auth-denial');
       const run = await runAdapterFanout(fixture, {
         mode: 'auth',
-        ...(kind === 'cli-deepseek-harness' ? { extraEnv: { LLMGATEWAY_API_KEY: '' } } : {}),
       });
       expect(run.result.exitCode).not.toBe(0);
-      expect(fanoutLog(run.lineageDir)).toContain(kind === 'cli-deepseek-harness'
-        ? 'MISSING_CREDENTIAL'
-        : `${kind} OAuth authentication unavailable`);
+      expect(fanoutLog(run.lineageDir)).toContain(`${kind} OAuth authentication unavailable`);
     });
 
     it(testName(1), async () => {
-      const fixture = useShim(kind === 'cli-deepseek-harness' ? 'error-event' : 'model-not-found');
+      const fixture = useShim('model-not-found');
       const run = await runAdapterFanout(fixture, { mode: 'model' });
       expect(run.result.exitCode).not.toBe(0);
       expect(fanoutLog(run.lineageDir)).toContain('model not found or insufficient balance');
     });
 
     it(testName(2), async () => {
-      const fixture = useShim(kind === 'cli-deepseek-harness' ? 'missing-final' : 'rate-limit');
+      const fixture = useShim('rate-limit');
       const run = await runAdapterFanout(fixture, { mode: 'rate-limit' });
       expect(run.result.exitCode).not.toBe(0);
       expect(fanoutLog(run.lineageDir)).toContain('429 rate limit: throttled');
@@ -414,14 +315,8 @@ export function defineAdapterStressSuite(kind: AdapterKind): void {
       const run = await runAdapterFanout(fixture, { mode: 'stdin' });
       const capture = readAdapterCaptures(fixture)[0];
       expect(run.result.exitCode).toBe(0);
-      if (kind === 'cli-deepseek-harness') {
-        // These CLIs read the prompt from stdin, so the pipe must close after one write.
-        expect(capture.stdin.length).toBeGreaterThan(0);
-        expect(fanoutLog(run.lineageDir)).toContain(`stdin-closed:${capture.stdin.length}`);
-      } else {
-        expect(capture.stdin).toBe('');
-        expect(fanoutLog(run.lineageDir)).toContain('stdin-closed:0');
-      }
+      expect(capture.stdin).toBe('');
+      expect(fanoutLog(run.lineageDir)).toContain('stdin-closed:0');
     });
 
     it(testName(5), async () => {
@@ -472,13 +367,6 @@ export function defineAdapterStressSuite(kind: AdapterKind): void {
           });
       } else if (kind === 'cli-claude-code') {
         expect(readOnlyArgs).toEqual(expect.arrayContaining(['--permission-mode', 'plan']));
-      } else if (kind === 'cli-devin') {
-        expect(readOnlyArgs).toEqual(expect.arrayContaining(['--permission-mode', 'auto']));
-        expect(readOnlyArgs).not.toContain('--sandbox');
-      } else if (kind === 'cli-deepseek-harness') {
-        expect(readOnlyArgs).toEqual(expect.arrayContaining([
-          '--permission-mode', 'read-only', '--approval-policy', 'never',
-        ]));
       } else if (kind === 'cli-mistral-vibe') {
         // Vibe exposes no confinement or approval flag. A read-only request narrows its tools
         // to the read tools and is recorded as that compensating control, never a boundary.
@@ -494,9 +382,6 @@ export function defineAdapterStressSuite(kind: AdapterKind): void {
           permissionMode: null,
           sandboxEnforcement: 'compensating',
         });
-      } else {
-        expect(readOnlyArgs).toEqual(expect.arrayContaining(['--mode', 'plan', '--trust']));
-        expect(readOnlyArgs).not.toContain('--force');
       }
     });
 
@@ -640,15 +525,7 @@ export function defineAdapterStressSuite(kind: AdapterKind): void {
       });
     }
 
-    if (kind === 'cli-devin') {
-      it('keeps the captured Devin failure diagnostic bounded', async () => {
-        const fixture = useShim('model-not-found');
-        const run = await runAdapterFanout(fixture, { mode: 'bounded-output' });
-        const output = fanoutLog(run.lineageDir);
-        expect(output).toContain('model not found or insufficient balance');
-        expect(Buffer.byteLength(output)).toBeLessThan(1_024);
-      });
-    }
+
   });
 
   describe.sequential(`${kind} fixture integrity`, () => {

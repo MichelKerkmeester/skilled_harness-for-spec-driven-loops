@@ -17,8 +17,6 @@ const STATE_ENV_BY_KIND = Object.freeze({
   'cli-opencode': 'SPECKIT_OPENCODE_STATE_DIR',
   'cli-pi': 'SPECKIT_PI_STATE_DIR',
   'cli-claude-code': 'SPECKIT_CLAUDE_CODE_STATE_DIR',
-  'cli-devin': 'SPECKIT_DEVIN_STATE_DIR',
-  'cli-cursor': 'SPECKIT_CURSOR_STATE_DIR',
 });
 
 function runAdapterShim(kind) {
@@ -59,9 +57,6 @@ function runAdapterShim(kind) {
         OPENCODE_API_KEY: process.env.OPENCODE_API_KEY || null,
         ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY || null,
         CLAUDE_CODE_SESSION_ID: process.env.CLAUDE_CODE_SESSION_ID || null,
-        DEVIN_API_KEY: process.env.DEVIN_API_KEY || null,
-        CURSOR_AUTH_TOKEN: process.env.CURSOR_AUTH_TOKEN || null,
-        LLMGATEWAY_API_KEY: process.env.LLMGATEWAY_API_KEY || null,
       },
       ...extra,
     })}\n`, 'utf8');

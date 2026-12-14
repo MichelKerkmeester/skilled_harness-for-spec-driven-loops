@@ -1,7 +1,7 @@
 ---
 title: "create-repo-rule: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, integrated review/orchestration guidance, execution expectations, and per-feature validation files for the create-repo-rule sk-doc workflow packet."
-version: 1.2.5.0
+version: 1.2.6.0
 ---
 
 # create-repo-rule: Manual Testing Playbook
@@ -67,7 +67,7 @@ The inverse also holds and matters more: a produced rule is a `FAIL` when the sc
 4. The current counts are recorded before starting: rule files and cards. The structural assertions in this package are comparisons, and a single reading cannot be graded.
 5. The working tree is clean for the target paths, so any diff is attributable to the run.
 6. Destructive scenarios `RRA-001` and `RRL-003` MUST verify recovery is possible before execution. Recovery is `git checkout` of the affected rule file, its card, and the always-loaded document. `RRL-003` deletes a shipped rule and MUST run on a scratch branch.
-7. The rule loading experiment scenarios need `python3`, `node` and `git` on the path. `RRX-002` and `RRX-003` also need one executor with quota left, Devin or Codex, set up as `RRX-005` describes. Preconditions 2 to 6 do not apply to them, because every arm and every run is a copy under a temporary directory.
+7. The rule loading experiment scenarios need `python3`, `node` and `git` on the path. `RRX-002` and `RRX-003` also need one Codex executor with quota left, set up as `RRX-005` describes. Preconditions 2 to 6 do not apply to them, because every arm and every run is a copy under a temporary directory.
 
 ---
 

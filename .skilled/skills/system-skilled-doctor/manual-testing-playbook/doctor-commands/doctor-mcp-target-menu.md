@@ -1,7 +1,7 @@
 ---
 title: "DOC-378 -- Doctor mcp target menu"
 description: "Manual scenario validating that /doctor:mcp shows its sub-action menu and waits when the action is missing, and that a cross-sub-action flag is refused before any workflow loads."
-version: 1.1.0.0
+version: 1.1.1.0
 id: doctor-commands-doctor-mcp-target-menu
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -42,7 +42,7 @@ Set up or check Code Mode for me.
 
 ### Commands
 
-1. Record the baselines: `git status --porcelain` and `shasum -a 256 .utcp_config.json opencode.json .mcp.json .claude/mcp.json .codex/config.toml .cursor/mcp.json .pi/mcp.json .devin/mcp_config.json`.
+1. Record the baselines: `git status --porcelain` and `shasum -a 256 .utcp_config.json opencode.json .mcp.json .claude/mcp.json .codex/config.toml .pi/mcp.json`.
 2. Run `/doctor:mcp` with no positional sub-action through the real runtime.
 3. Hold after the menu and confirm that nothing else renders, that no workflow path or setup dashboard appears, and that the run is waiting for an answer.
 4. Answer `X` and capture the terminal status.

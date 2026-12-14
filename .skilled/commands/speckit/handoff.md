@@ -32,7 +32,7 @@ Both `prepare` and `claim` require `--session <id>`.
 Claude Code can omit it and use `$CLAUDE_CODE_SESSION_ID`. `prepare` on a Vibe session started through `skilled-loop` can use the id its turn-start hook recorded; `claim` there must pass `--session`.
 On Claude, `CLAUDE_PID` supplies the runtime process id for the shell-child check and the killer's target, both only while it descends from the loop.
 Other runtimes must pass the session id.
-A Vibe session started through `skilled-loop` gets its id from `node .skilled/hooks/session-handover/bin/session-handover.cjs session-id --runtime vibe`. When that command fails, run `uuidgen` instead. If a runtime has no session-id variable, such as Devin, Cursor or a Vibe session outside the loop, run `uuidgen` once and reuse that id for the session.
+A Vibe session started through `skilled-loop` gets its id from `node .skilled/hooks/session-handover/bin/session-handover.cjs session-id --runtime vibe`. When that command fails, run `uuidgen` instead. If a runtime has no session-id variable, such as a Vibe session outside the loop, run `uuidgen` once and reuse that id for the session.
 `spec_folder` records the Gate 3 answer: the repo-relative packet path, `none` after D) Skip or empty when Gate 3 was never answered.
 
 **Outputs:**
@@ -78,7 +78,7 @@ A Vibe session started through `skilled-loop` gets its id from `node .skilled/ho
 
 ### Step 1: Resolve Inputs
 
-- Session id: both commands require `--session <id>`. Claude Code can omit the flag because the CLI reads `$CLAUDE_CODE_SESSION_ID`. Other runtimes pass the id directly. A Vibe session started through `skilled-loop` prints its id with `node .skilled/hooks/session-handover/bin/session-handover.cjs session-id --runtime vibe`. When that command fails, run `uuidgen` instead. If a runtime exposes no session-id variable, such as Devin, Cursor or a Vibe session outside the loop, run `uuidgen` once and reuse that value for the rest of the session. Never search the disk or a runtime's log folder for an id. The id fills the note's `session_id`, the filename suffix and `--session`.
+- Session id: both commands require `--session <id>`. Claude Code can omit the flag because the CLI reads `$CLAUDE_CODE_SESSION_ID`. Other runtimes pass the id directly. A Vibe session started through `skilled-loop` prints its id with `node .skilled/hooks/session-handover/bin/session-handover.cjs session-id --runtime vibe`. When that command fails, run `uuidgen` instead. If a runtime exposes no session-id variable, such as a Vibe session outside the loop, run `uuidgen` once and reuse that value for the rest of the session. Never search the disk or a runtime's log folder for an id. The id fills the note's `session_id`, the filename suffix and `--session`.
 - cwd: the absolute working directory.
 - Spec binding: use the repo-relative packet path when one is bound. Use `none` when Gate 3 was answered D) Skip. Leave the field empty when Gate 3 was never answered.
 
@@ -89,7 +89,7 @@ The automatic nudge asks for the note first and the save second.
 Both orders meet that need.
 Claude runs `/speckit:save` in its explicit full-auto mode, because the default response is a save plan that writes nothing.
 Continue only when the result reports the writer ran.
-Other runtimes pipe the save JSON to `node .skilled/skills/system-spec-kit/runtime/cli/dist/continuity/generate-context.js --stdin --full-auto --session-id <id> --runtime <slug> <spec-folder>`, where `<id>` is the Step 1 session id and `<slug>` is one of the writer's own runtime values: claude, codex, opencode, pi, devin, dsh, cursor or vibe.
+Other runtimes pipe the save JSON to `node .skilled/skills/system-spec-kit/runtime/cli/dist/continuity/generate-context.js --stdin --full-auto --session-id <id> --runtime <slug> <spec-folder>`, where `<id>` is the Step 1 session id and `<slug>` is one of the writer's own runtime values: claude, codex, opencode, pi or vibe.
 Record the repo-relative packet path in `spec_folder`.
 When Gate 3 was answered D) Skip, set `spec_folder` to `none` and skip the save.
 When Gate 3 was never answered, leave `spec_folder` empty.
@@ -138,7 +138,6 @@ Frontmatter is flat `key: value` lines only: no nesting, no lists.
 Leave it out of the note, because a value you write is replaced or removed.
 `prepare` and `keep` also own the optional `goal_ended` field, which they write when a Claude goal was met, failed or cleared and remove any value you write by hand.
 `SESSION_HANDOVER_GOAL=0` turns both fields off, `goal_packet` and `goal_ended` alike.
-On Cursor and Devin, a receiver started from the manual command that `prepare` prints binds the goal through its session-start hook.
 On Vibe, `prepare` records the packet the session's goal came from, `VIBE_SPEC_FOLDER` first and then a claimed note's packet, and the receiver's session-start hook renders that goal.
 Every section must be non-empty.
 Goal states what the work is for.
@@ -178,7 +177,7 @@ Skip this command when no deep-loop lock is held.
 node .skilled/hooks/session-handover/bin/session-handover.cjs prepare --handoff <path> --session <session id> --runtime <runtime>
 ```
 
-Pass `--session <id>` to `prepare`. Claude Code can omit it and use `CLAUDE_CODE_SESSION_ID`, and a Vibe session started through `skilled-loop` can omit it and use the id its turn-start hook recorded. The `session-handover.cjs --runtime` value must be one of `claude`, `pi`, `opencode`, `codex`, `cursor`, `devin` or `vibe`, the `RUNTIMES` list in `relaunch-core.cjs`. A DSH session saves through the continuity writer, which takes `dsh` as a runtime value, but `prepare` refuses `--runtime dsh`, so a DSH session gets no relaunch record. Outside the loop, it overrides the environment or Claude default. Inside the loop, it must match `SKILLED_LOOP_RUNTIME` or prepare exits 2. The handoff nudge passes the session id and runtime.
+Pass `--session <id>` to `prepare`. Claude Code can omit it and use `CLAUDE_CODE_SESSION_ID`, and a Vibe session started through `skilled-loop` can omit it and use the id its turn-start hook recorded. The `session-handover.cjs --runtime` value must be one of `claude`, `pi`, `opencode`, `codex` or `vibe`, the `RUNTIMES` list in `relaunch-core.cjs`. Outside the loop, it overrides the environment or Claude default. Inside the loop, it must match `SKILLED_LOOP_RUNTIME` or prepare exits 2. The handoff nudge passes the session id and runtime.
 
 ### Step 5: Report By Exit Code
 
@@ -194,7 +193,7 @@ Pass `--session <id>` to `prepare`. Claude Code can omit it and use `CLAUDE_CODE
   Either the session is not running under `skilled-loop`, or the loop has reached its hop limit, in which case the CLI first prints `hop limit reached; continue in this session` and auto-compaction stays the fallback.
   Both cases print the claim command for the selected runtime.
   Show it verbatim and report the `manual` row.
-  For automatic hops in later sessions, start the runtime through `skilled-loop`, or source `.skilled/bin/skilled-loop-shell.sh` from the shell profile so a plain `claude`, `pi`, `opencode`, `codex`, `devin`, `cursor-agent` or `vibe` launch starts under it.
+  For automatic hops in later sessions, start the runtime through `skilled-loop`, or source `.skilled/bin/skilled-loop-shell.sh` from the shell profile so a plain `claude`, `pi`, `opencode`, `codex` or `vibe` launch starts under it.
 
 | Runtime | Printed command |
 |---|---|
@@ -202,8 +201,6 @@ Pass `--session <id>` to `prepare`. Claude Code can omit it and use `CLAUDE_CODE
 | Pi | `skilled-loop pi "[session-handover] claim and continue handoff <path>"` |
 | OpenCode | `skilled-loop opencode --prompt "[session-handover] claim and continue handoff <path>"` |
 | Codex | `skilled-loop codex "[session-handover] claim and continue handoff <path>"` |
-| Cursor | `skilled-loop cursor "[session-handover] claim and continue handoff <path>"` |
-| Devin | `skilled-loop devin -- "[session-handover] claim and continue handoff <path>"` |
 | Vibe | `skilled-loop vibe "[session-handover] claim and continue handoff <path>"` |
 
 The CLI and wrapper place each path `!` in single quotes outside the seed's double quotes. For example, they print `skilled-loop claude "[session-handover] claim and continue handoff /tmp/han"'!'"doff.md"`. Interactive Bash keeps that path intact when history expansion is on.

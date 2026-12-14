@@ -244,9 +244,6 @@ routes:
       - 'node .skilled/skills/system-spec-kit/runtime/cli/codex/sync-prompts.cjs --check'
       - 'node .skilled/skills/system-spec-kit/runtime/cli/pi/sync-agents-pi.cjs --check'
       - 'node .skilled/skills/system-spec-kit/runtime/cli/pi/sync-prompts-pi.cjs --check'
-      - 'node .skilled/skills/system-spec-kit/runtime/cli/dsh/sync-skills-dsh.cjs --check  # n/a, not run, while .dsh/ is absent'
-      - 'node .skilled/skills/system-spec-kit/runtime/cli/dsh/sync-prompts-dsh.cjs --check  # n/a, not run, while .dsh/ is absent'
-      - 'node .skilled/skills/system-spec-kit/runtime/cli/dsh/sync-agents-dsh.cjs --check  # n/a, not run, while .dsh/ is absent'
       - 'node .skilled/skills/system-spec-kit/runtime/cli/vibe/sync-prompts-vibe.cjs --check  # n/a, not run, while .vibe/ is absent'
       - 'node .skilled/skills/system-spec-kit/runtime/cli/vibe/sync-agents-vibe.cjs --check  # n/a, not run, while .vibe/ is absent'
       - 'node .skilled/skills/system-spec-kit/runtime/cli/vibe/sync-skills-vibe.cjs --check  # n/a, not run, while .vibe/ is absent'
@@ -258,7 +255,7 @@ routes:
       - "runtime mirror drift"
       - "agent command mirror parity"
       - "command catalog drift"
-      - "cursor devin codex sync check"
+      - "codex mirror sync check"
       - "discovery mirror out of sync"
       - "runtime copies drift from source"
       - "runtime prompts out of date after a pull"
@@ -348,7 +345,7 @@ routes:
     default_target: true
     yaml: doctor-git-setup.yaml
     setup_vars: [execution_mode, tool]
-    allowed_flags: ["--tool=<claude|codex|devin|cursor|opencode|pi|dsh>"]
+    allowed_flags: ["--tool=<claude|codex|opencode|pi>"]
     mutating: read-only
     gate3_location: "n/a (read-only setup battery; inspects each sk-git surface in its check-only form and prints repair commands, writes nothing)"
     mcp_tools: []   # script-only battery; no MCP calls
@@ -525,7 +522,7 @@ routes:
     setup_vars: [execution_mode, root, dry_run, plan_digest, digest_confirmation, keep_claude_md]
     allowed_flags: ["--dry-run", "--root <dir>", "--plan-digest <digest>", "--keep-claude-md", "--remove-claude-md"]
     mutating: mutates
-    gate3_location: "AGENTS.md (created when absent, replaced with the shipped sections plus the composed block), CLAUDE.md and .codex/AGENTS.md (folded into the block and removed, unless --keep-claude-md), .cursor/rules/repo-local.md (the generated mirror of a non-empty block), with a copy of every touched path taken to the plan's backup folder, .skilled/output/doctor-agents-md/<first 16 characters of the plan digest>/ or the folder of that name under the operating system's temporary directory when git does not ignore that path, before the first byte, and .cursor/rules/skill-routing.md rewritten by the pointer generator the engine calls; the write runs only against the plan digest the operator approved"
+    gate3_location: "AGENTS.md (created when absent, replaced with the shipped sections plus the composed block), CLAUDE.md and .codex/AGENTS.md (folded into the block and removed, unless --keep-claude-md), with a copy of every touched path taken to the plan's backup folder, .skilled/output/doctor-agents-md/<first 16 characters of the plan digest>/ or the folder of that name under the operating system's temporary directory when git does not ignore that path, before the first byte; the write runs only against the plan digest the operator approved"
     mcp_tools: []   # script-only; no MCP calls
     script_invocations:
       - 'node .skilled/commands/doctor/scripts/agents-md-embed.cjs plan  # read-only: composes every target in memory and prints the targets, the diffs, the block, the budget, the preservation ledger, the backup folder and the plan digest; the workflow adds --root <dir>, --keep-claude-md and --dry-run only when the operator passed them'
@@ -547,7 +544,7 @@ routes:
     setup_vars: [execution_mode, run_dir, yes, dry_run]
     allowed_flags: ["--run <dir>", "--yes", "--dry-run"]
     mutating: mutates
-    gate3_location: "the paths one run's own manifest.json under its backup directory records, each one re-checked against the engine's write allowlist before it is touched: a recorded file is copied back from its copy and a path the recorded run created (an AGENTS.md, CLAUDE.md, .codex/AGENTS.md, .cursor/rules/repo-local.md or REPO RULES.md it created) is removed along with each folder the run created for it that is empty again, and the backup directory itself is read and kept"
+    gate3_location: "the paths one run's own manifest.json under its backup directory records, each one re-checked against the engine's write allowlist before it is touched: a recorded file is copied back from its copy and a path the recorded run created (an AGENTS.md, CLAUDE.md, .codex/AGENTS.md or REPO RULES.md it created) is removed along with each folder the run created for it that is empty again, and the backup directory itself is read and kept"
     mcp_tools: []   # script-only; no MCP calls
     script_invocations:
       - 'node .skilled/commands/doctor/scripts/agents-md-embed.cjs restore --run=<dir> --dry-run  # prints the restore plan the record and its copies describe and writes nothing'

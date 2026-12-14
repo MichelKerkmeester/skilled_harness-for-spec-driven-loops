@@ -941,15 +941,6 @@ test('a misused repin command line prints the usage and exits 2', (t) => {
 // 6. WHAT A RE-PIN COPIES, WHAT IT LEAVES, AND WHAT STOPS IT
 // ─────────────────────────────────────────────────────────────────────────────
 
-test('a re-pin copies .dsh with the other runtime folders when the manifest names none', (t) => {
-  const fixture = createRepinFixture(t, { newEntries: { '.dsh/skills/hub.md': 'dsh hub\n' } });
-  const result = fixture.repin();
-  assert.equal(result.code, 0, result.output);
-  // The base set plus the one new .dsh file, and nothing else.
-  assert.match(result.output, /^copy 10 paths, delete 2 paths$/m);
-  assert.equal(read(fixture.tree, '.dsh/skills/hub.md'), 'dsh hub\n');
-});
-
 test('a re-pin copies .vibe with the other runtime folders when the manifest names none', (t) => {
   const fixture = createRepinFixture(t, { newEntries: { '.vibe/hooks.toml': 'vibe hooks\n' } });
   const result = fixture.repin();

@@ -10,7 +10,7 @@ trigger_phrases:
   - "vibe glm-flash alias"
 importance_tier: important
 contextType: implementation
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # Mistral Vibe - Providers and Models
@@ -140,7 +140,7 @@ The two roster rows are the repository's own rows (`deepseek-flash` and `glm-fla
 
 ## 6. DEFAULTS
 
-Vibe is never a default route. OpenScale (`openscale/deepseek/deepseek-v4.1-flash`) is the direct-dispatch default on cli-opencode and cli-pi, DevPass, the LLM Gateway route at `llmgateway/deepseek-v4.1-flash-1017`, stays the deep-loop fan-out default, and a Mistral route is named per dispatch. The LLM Gateway row is the one that completed a keyed request on 2026-11-06 (`.skilled/skills/system-cli-orchestration/cli-deepseek-harness/references/providers-and-models.md` section 2).
+Vibe is never a default route. OpenScale (`openscale/deepseek/deepseek-v4.1-flash`) is the direct-dispatch default on cli-opencode and cli-pi, DevPass, the LLM Gateway route at `llmgateway/deepseek-v4.1-flash-1017`, stays the deep-loop fan-out default, and a Mistral route is named per dispatch. The LLM Gateway row is the one that completed a keyed request on 2026-11-06.
 
 Nothing in this packet changes a default. The deep-loop executor kind is phase 009's, and this reference only fixes which aliases a named Vibe dispatch may carry.
 

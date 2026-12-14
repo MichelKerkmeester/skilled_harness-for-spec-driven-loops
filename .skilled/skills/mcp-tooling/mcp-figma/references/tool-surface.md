@@ -9,7 +9,7 @@ trigger_phrases:
   - "figma eval raw run rule"
 importance_tier: "normal"
 contextType: "implementation"
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # Figma CLI Tool Surface
@@ -78,7 +78,7 @@ Source-verified against repo `main` `src/commands/*.js`, `REFERENCE.md`, and `CL
 | Daemon | `daemon stop` | MUTATING | Stops daemon. App-level. |
 | Daemon | `daemon restart` | MUTATING | Restarts daemon, regenerates token. App-level. |
 | Daemon | `daemon reconnect` | MUTATING | Reconnects daemon to Figma. App-level. |
-| Agent setup | `init-agent [--tool claude\|cursor\|both] [--force]` | MUTATING | Writes `AGENTS.md` and/or `.cursor/rules/figma-cli.mdc` into the **working repo**. Not default-run. |
+| Agent setup | `init-agent [--tool <agent>] [--force]` | MUTATING | Writes `AGENTS.md` and/or an editor rules file into the **working repo**. Not default-run. |
 | Design I/O | `extract [output] [--pages] [--sections] [--selection] [--split\|--no-split]` | READ-ONLY | Writes `DESIGN.md`; auto-splits large structure into `DESIGN-structure/`. Explicit output path; no overwrite. |
 | Design I/O | `spec <component> [-f file] [--check nodeId] [--tolerance px]` | READ-ONLY | Reads `DESIGN.md` spec; `--check` measures a built node, non-zero exit on mismatch. |
 | Design I/O | `import <source> [-c] [--save] [--type ...] [--print-context]` | MUTATING | Imports DESIGN.md / Tailwind / CSS / tokens.json / Storybook into variables. |
@@ -184,7 +184,7 @@ Call these without ceremony, with one constraint: any read that **writes a local
 
 Before any of these, state the effect and a one-line rollback, name the explicit target node/file/collection, and stop for confirmation:
 
-- **App-level:** `connect` (yolo patch, rollback `figma-ds-cli unpatch`), `unpatch`, `daemon start\|stop\|restart\|reconnect`, `config set`, `plugins install\|setup`, `api setup`, and **`init-agent`** (writes `AGENTS.md` / `.cursor/rules` into the working repo, never default-run).
+- **App-level:** `connect` (yolo patch, rollback `figma-ds-cli unpatch`), `unpatch`, `daemon start\|stop\|restart\|reconnect`, `config set`, `plugins install\|setup`, `api setup`, and **`init-agent`** (writes `AGENTS.md` and an editor rules file into the working repo, never default-run).
 - **Doc-level authoring:** all `create*` / `render*` / primitive aliases, `tokens *` writes, `var create\|create-batch\|bind-batch\|set-batch\|rename-batch\|visualize`, `bind *`, `set *`, layout verbs (`sizing\|padding\|gap\|align\|set autolayout\|set pin\|unstack`), `duplicate`, `use\|theme`, `node to-component`, `slot` writes, `sizes\|variants\|combos`, `shadcn add`, `blocks create`, `component prop add\|combine`, `dev link\|edit`, `section create\|add`, `grid set`, `annotate add`, `import`, `lint --fix`, `screenshot-url`, `recreate-url`, `remove-bg`, `gradient extract --apply-to`, `gradient mesh`, and `fj` write verbs.
 
 ### OMIT from the default path (destructive + arbitrary, explicit request only)

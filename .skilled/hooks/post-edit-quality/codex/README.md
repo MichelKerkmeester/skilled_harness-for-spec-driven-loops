@@ -14,7 +14,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-`.skilled/hooks/post-edit-quality/codex/` holds the Codex adapter for the post-edit quality concern. It runs at `PostToolUse` and prints its findings as plain text on stdout. A clean edit prints nothing. Claude, Devin, DSH, OpenCode, Pi and Vibe keep their own adapters in the sibling folders. Cursor's folder holds only a link to the shared `postToolUse` proxy, which spawns the Claude adapter.
+`.skilled/hooks/post-edit-quality/codex/` holds the Codex adapter for the post-edit quality concern. It runs at `PostToolUse` and prints its findings as plain text on stdout. A clean edit prints nothing. Claude, OpenCode, Pi and Vibe keep their own adapters in the sibling folders.
 
 `.codex/hooks.json` registers the adapter under `PostToolUse` with the matcher `apply_patch|edit` and a 10 second timeout. No other runtime registers this file. The entry runs the adapter from the project directory and wraps the command in a drift fallback. When the adapter is missing or `node` fails, the fallback prints `mk-hook-drift host=codex event=PostToolUse adapter=post-edit-quality.cjs` to stderr. It then prints a `hookSpecificOutput.additionalContext` message that asks the operator to build the spec-kit runtime or restore the missing adapter.
 
