@@ -8,10 +8,12 @@ trigger_phrases:
   - "child-write bar"
   - "bots request queue and drain"
 importance_tier: "important"
-version: 1.0.112.0
+version: 1.0.113.0
 ---
 
 # Architecture: system-skilled-bots
+
+> **Work in progress.** Skilled Bots is still under development. Commands, file formats and the terminal screen can change between releases, and some features are unfinished, so expect rough edges and do not rely on it for anything critical yet. See [WORK-IN-PROGRESS.md](./WORK-IN-PROGRESS.md).
 
 > Current-reality architecture for the `system-skilled-bots` package, with a tag on each connection a later change added. The package runs file-defined headless bots, reached through the `bots` CLI at `.skilled/bin/bots.cjs`.
 

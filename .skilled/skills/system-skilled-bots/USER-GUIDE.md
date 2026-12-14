@@ -6,10 +6,12 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.107.0
+version: 1.2.108.0
 ---
 
 # Skilled Bots User Guide
+
+> **Work in progress.** Skilled Bots is still under development. Commands, file formats and the terminal screen can change between releases, and some features are unfinished, so expect rough edges and do not rely on it for anything critical yet. See [WORK-IN-PROGRESS.md](./WORK-IN-PROGRESS.md).
 
 This guide is for anyone who has the bots runtime installed and wants to use it day to day: write a bot, run it, answer it when it asks a question, put it on a schedule, read it from the terminal screen or a chat client and see what several bots can do together. [INSTALL-GUIDE.md](./INSTALL-GUIDE.md) sets the runtime up first, so read that one if `bots` does not answer yet.
 

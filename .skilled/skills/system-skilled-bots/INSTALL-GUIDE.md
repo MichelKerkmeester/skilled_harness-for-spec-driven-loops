@@ -1,10 +1,12 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots runtime, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.34.0
+version: 1.1.35.0
 ---
 
 # Skilled Bots Install Guide
+
+> **Work in progress.** Skilled Bots is still under development. Commands, file formats and the terminal screen can change between releases, and some features are unfinished, so expect rough edges and do not rely on it for anything critical yet. See [WORK-IN-PROGRESS.md](./WORK-IN-PROGRESS.md).
 
 Skilled bots are file-defined headless bots. Each bot is one `BOT.md` under a repository's `bots/` folder, and the runtime runs it by hand, from a launchd schedule or from a queued request while keeping every piece of control state outside your checkout. This guide takes you from a fresh checkout to a first bot run, with a check after every step. Two paths reach that run: `bots setup` does the whole install in one guided run, and section 3 does the same steps one at a time so you can see each one. [USER-GUIDE.md](./USER-GUIDE.md) covers daily use once the install is done.
 
