@@ -13,7 +13,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { spawnSync } = require('node:child_process');
+const { spawn, spawnSync } = require('node:child_process');
 
 const RUNNER = path.join(__dirname, '..', 'behavior-bench-run.cjs');
 const FAKE_LEG = path.join(__dirname, 'fixtures', 'fake-leg.js');
@@ -33,11 +33,57 @@ function writeScenario(dir, contract) {
   return p;
 }
 
+function listFiles(dir) {
+  const files = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) files.push(...listFiles(full));
+    else if (entry.isFile()) files.push(full);
+  }
+  return files;
+}
+
 function runBench(args, env, runner = RUNNER) {
   return spawnSync(process.execPath, [runner, ...args], {
     env: { ...process.env, ...env },
     encoding: 'utf8',
     timeout: 30000,
+  });
+}
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function waitForJsonFile(filePath, timeoutMs = 10000) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (fs.existsSync(filePath)) {
+      try {
+        return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+      } catch {
+        // The probe write can race the poll; an unreadable snapshot is retried.
+      }
+    }
+    await sleep(25);
+  }
+  throw new Error('timed out waiting for probe file: ' + filePath);
+}
+
+function waitForChildExit(child, timeoutMs = 10000) {
+  return new Promise((resolve, reject) => {
+    if (child.exitCode !== null || child.signalCode !== null) {
+      resolve({ code: child.exitCode, signal: child.signalCode });
+      return;
+    }
+    const timer = setTimeout(() => {
+      child.kill('SIGKILL');
+      reject(new Error('timed out waiting for runner child exit'));
+    }, timeoutMs);
+    child.once('exit', (code, signal) => {
+      clearTimeout(timer);
+      resolve({ code, signal });
+    });
   });
 }
 
@@ -66,12 +112,12 @@ async function main() {
 
   // Each Flash route keeps its own command line: the provider is part of the
   // leg's identity, so the model id and the route's fixed flags are pinned here.
-  const launchArgv = (legName) => bench.buildLegLaunch(legName, loadSmokeContract(), {
+  const launchFor = (legName) => bench.buildLegLaunch(legName, loadSmokeContract(), {
     repoRoot: process.cwd(),
     keyReader: () => 'sentinel',
-  }).argv;
+  });
 
-  const opencodeGoArgs = launchArgv('opencode-go-flash');
+  const opencodeGoArgs = launchFor('opencode-go-flash').argv;
   assert.deepEqual(
     opencodeGoArgs.slice(0, 5),
     ['opencode', 'run', '--standalone', '-m', 'opencode-go/deepseek-v4.1-flash#max'],
@@ -80,19 +126,27 @@ async function main() {
   assert.ok(opencodeGoArgs.includes('--auto'), 'the OpenCode Go leg skips permission prompts');
   assert.ok(opencodeGoArgs.includes('--format'), 'the OpenCode Go leg uses opencode JSON format');
 
-  const vibeArgs = launchArgv('vibe-flash');
+  const vibeArgsLaunch = launchFor('vibe-flash');
+  const vibeArgs = vibeArgsLaunch.argv;
+  vibeArgsLaunch.cleanup();
   assert.equal(vibeArgs[0], 'vibe');
   const vibeModelAt = vibeArgs.indexOf('--model');
   assert.ok(vibeModelAt > 0, 'the Vibe leg names its model flag');
   assert.equal(vibeArgs[vibeModelAt + 1], 'deepseek-flash', 'the Vibe leg carries the Flash alias');
+  assert.ok(vibeArgs.includes('--auto-approve'), 'the Vibe leg auto-approves headless shell commands');
+  assert.equal(vibeArgs.includes('--thinking'), false, 'the Vibe leg passes no --thinking flag');
 
-  const piArgs = launchArgv('pi-openscale-flash');
+  const piArgs = launchFor('pi-openscale-flash').argv;
   assert.ok(piArgs[0].endsWith('openscale-slot.sh'), 'the Pi leg starts through the slot wrapper');
   assert.equal(piArgs[1], 'pi', 'the slot wrapper runs pi');
   assert.ok(piArgs.includes('openscale/deepseek/deepseek-v4.1-flash'), 'the Pi leg carries the Flash model id');
   const piThinkingAt = piArgs.indexOf('--thinking');
   assert.ok(piThinkingAt > 0, 'the Pi leg names its effort flag');
   assert.equal(piArgs[piThinkingAt + 1], 'max', 'the Pi leg starts at max effort');
+  const piModeAt = piArgs.indexOf('--mode');
+  assert.ok(piModeAt > 0, 'the Pi leg names its output mode flag');
+  assert.equal(piArgs[piModeAt + 1], 'json', 'the Pi leg emits the JSON event stream');
+  assert.equal(piModeAt, piThinkingAt + 2, 'the Pi leg passes --mode json after --thinking max');
 
   // ── launch descriptors: Vibe cwd/home/key and the Pi slot wrapper ────────
   const sentinelKey = 'bench-sentinel-vibe-key';
@@ -128,10 +182,33 @@ async function main() {
     'trusted_folders.toml names the scratch cwd',
   );
   assert.equal(vibeLaunch.env.MISTRAL_API_KEY, sentinelKey, 'the sentinel key reaches the child env');
+  assert.equal(vibeLaunch.env.AI_SESSION_CHILD, '1', 'the Vibe child env marks the headless session as a child');
   assert.equal(
     JSON.stringify(vibeLaunch.argv).includes(sentinelKey),
     false,
     'the sentinel key never enters argv',
+  );
+  const vibePromptAt = vibeLaunch.argv.indexOf('--prompt-file');
+  assert.ok(vibePromptAt > 0, 'the Vibe launch names its prompt-file flag');
+  const vibePromptFile = vibeLaunch.argv[vibePromptAt + 1];
+  assert.ok(
+    fs.existsSync(vibePromptFile) && fs.statSync(vibePromptFile).isFile(),
+    'the Vibe launch --prompt-file names an existing file',
+  );
+  const vibeOutputAt = vibeLaunch.argv.indexOf('--output-dir');
+  assert.ok(vibeOutputAt > 0, 'the Vibe launch names its output-dir flag');
+  const vibeOutputDir = vibeLaunch.argv[vibeOutputAt + 1];
+  assert.ok(
+    fs.existsSync(vibeOutputDir) && fs.statSync(vibeOutputDir).isDirectory(),
+    'the Vibe launch --output-dir names an existing directory',
+  );
+  assert.ok(vibeLaunch.argv.includes('--trust'), 'the Vibe launch trusts the repository');
+  const vibeAddDirAt = vibeLaunch.argv.indexOf('--add-dir');
+  assert.ok(vibeAddDirAt > 0, 'the Vibe launch names its add-dir flag');
+  assert.equal(
+    vibeLaunch.argv[vibeAddDirAt + 1],
+    process.cwd(),
+    'the Vibe launch adds the repository root',
   );
   const serializedLaunch = JSON.stringify({
     argv: vibeLaunch.argv,
@@ -162,6 +239,278 @@ async function main() {
   fs.rmSync(vibeLaunch.cwd, { recursive: true, force: true });
   fs.rmSync(vibeHome, { recursive: true, force: true });
 
+  // A child that echoes the Vibe key from its environment must not persist it
+  // through the transcript or the result JSON.
+  const redactionRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'bench-vibe-redaction-'));
+  const redactionLeg = path.join(redactionRoot, 'redaction-leg.js');
+  fs.writeFileSync(redactionLeg, [
+    "const key = process.env.MISTRAL_API_KEY || '';",
+    "process.stdout.write('BENCH-SMOKE-MARKER\\n');",
+    "process.stdout.write('{\"tool\":\"task\",\"subagent_type\":\"deep-research\"}\\n');",
+    "process.stdout.write('leaked key ' + key + '\\n');",
+    "process.stderr.write('stderr key ' + key + '\\n');",
+    'process.exit(0);',
+  ].join('\n'));
+  const redactionContract = loadSmokeContract();
+  redactionContract.id = 'SMOKE-VIBE-REDACTION';
+  redactionContract.fixture = path.join(redactionRoot, 'fixture');
+  fs.mkdirSync(redactionContract.fixture, { recursive: true });
+  const redactionScenarioPath = writeScenario(redactionRoot, redactionContract);
+  const redactionOut = path.join(redactionRoot, 'out');
+  const redactionRun = runBench(
+    ['--scenario', redactionScenarioPath, '--leg', 'vibe-flash', '--out-dir', redactionOut, '--repo-root', redactionRoot, '--watchdog-ms', '60000'],
+    {
+      BEHAVIOR_BENCH_SPAWN_JSON: JSON.stringify([process.execPath, redactionLeg]),
+      MISTRAL_API_KEY: sentinelKey,
+    },
+  );
+  const redactionResultPath = path.join(redactionOut, redactionContract.id + '-vibe-flash.result.json');
+  const redactionTranscriptPath = path.join(redactionOut, redactionContract.id + '-vibe-flash.transcript.jsonl');
+  const redactionResultText = fs.existsSync(redactionResultPath)
+    ? fs.readFileSync(redactionResultPath, 'utf8')
+    : '';
+  const redactionTranscript = fs.existsSync(redactionTranscriptPath)
+    ? fs.readFileSync(redactionTranscriptPath, 'utf8')
+    : '';
+  fs.rmSync(redactionRoot, { recursive: true, force: true });
+  assert.equal(redactionRun.status, 0, 'redaction run must exit 0; stderr: ' + redactionRun.stderr);
+  assert.equal(
+    redactionTranscript.includes(sentinelKey),
+    false,
+    'child stdout echoing the Vibe key is redacted from the transcript',
+  );
+  assert.match(redactionTranscript, /\[redacted\]/, 'the transcript marks the redacted secret');
+  assert.equal(
+    redactionResultText.includes(sentinelKey),
+    false,
+    'child stdout echoing the Vibe key is redacted from the result JSON',
+  );
+
+  // A Vibe launch owns a disposable home and scratch cwd, and every exit path
+  // must remove both so no model session log leaks in the temp or state tree.
+  const vibeCleanupRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'bench-vibe-cleanup-'));
+  const vibeFakeBin = path.join(vibeCleanupRoot, 'bin');
+  fs.mkdirSync(vibeFakeBin, { recursive: true });
+  const fakeSecurity = path.join(vibeFakeBin, 'security');
+  fs.writeFileSync(fakeSecurity, [
+    '#!/bin/sh',
+    'if [ "$1" = "find-generic-password" ]; then',
+    "  printf '%s\\n' 'bench-sentinel-vibe-key'",
+    '  exit 0',
+    'fi',
+    'exit 1',
+  ].join('\n'));
+  fs.chmodSync(fakeSecurity, 0o755);
+  const fakeVibeChild = path.join(vibeCleanupRoot, 'vibe-child.cjs');
+  fs.writeFileSync(fakeVibeChild, [
+    "'use strict';",
+    "const fs = require('node:fs');",
+    "const path = require('node:path');",
+    'const vibeHome = process.env.VIBE_HOME;',
+    'const originalParent = process.ppid;',
+    'const probe = {',
+    '  vibeHome,',
+    '  cwd: process.cwd(),',
+    '  keyPresent: process.env.MISTRAL_API_KEY === "bench-sentinel-vibe-key",',
+    '  childFlag: process.env.AI_SESSION_CHILD,',
+    '};',
+    "const pluginDir = path.join(vibeHome, 'sessions', 'plugins');",
+    "fs.mkdirSync(pluginDir, { recursive: true });",
+    "const sessionLog = path.join(pluginDir, 'session.log');",
+    "fs.writeFileSync(sessionLog, 'model session log\\n');",
+    'fs.chmodSync(sessionLog, 0o400);',
+    'fs.chmodSync(pluginDir, 0o500);',
+    'fs.writeFileSync(process.env.VIBE_CLEANUP_PROBE, JSON.stringify(probe));',
+    "if (process.env.VIBE_CLEANUP_MODE === 'hang') {",
+    '  setInterval(() => {',
+    '    if (process.ppid !== originalParent) process.exit(0);',
+    '  }, 25);',
+    '} else {',
+    "  process.stdout.write('BENCH-SMOKE-MARKER\\n');",
+    "  process.stdout.write('{\"tool\":\"task\",\"subagent_type\":\"deep-research\"}\\n');",
+    '  process.exit(0);',
+    '}',
+  ].join('\n'));
+  const fakeVibe = path.join(vibeFakeBin, 'vibe');
+  fs.writeFileSync(fakeVibe, [
+    '#!/bin/sh',
+    'if [ "$1" = "--version" ]; then echo "vibe 3.2.1"; exit 0; fi',
+    'if [ "$1" = "--help" ]; then',
+    '  echo "Usage: vibe --prompt-file <path> --output-dir <dir> --trust --add-dir <root> --model <name> --auto-approve"',
+    '  exit 0',
+    'fi',
+    `exec '${process.execPath}' "$VIBE_FAKE_CHILD" "$@"`,
+  ].join('\n'));
+  fs.chmodSync(fakeVibe, 0o755);
+  const vibeCleanupFixture = path.join(vibeCleanupRoot, 'fixture');
+  fs.mkdirSync(vibeCleanupFixture, { recursive: true });
+  const vibeCleanupContract = loadSmokeContract();
+  vibeCleanupContract.id = 'SMOKE-VIBE-CLEANUP';
+  vibeCleanupContract.fixture = vibeCleanupFixture;
+  const vibeCleanupScenario = writeScenario(vibeCleanupRoot, vibeCleanupContract);
+  const vibeCleanupEnv = (probePath, mode) => ({
+    PATH: vibeFakeBin + path.delimiter + process.env.PATH,
+    VIBE_FAKE_CHILD: fakeVibeChild,
+    VIBE_CLEANUP_PROBE: probePath,
+    VIBE_CLEANUP_MODE: mode,
+  });
+  const expectVibeScratchRemoved = (probe, label) => {
+    assert.equal(
+      path.basename(probe.vibeHome).startsWith('behavior-bench-vibe-home-'),
+      true,
+      label + ': the probe names the disposable Vibe home',
+    );
+    assert.equal(
+      path.dirname(probe.cwd),
+      path.join(process.cwd(), '.skilled', 'skills', '.state', 'behavior-bench-vibe'),
+      label + ': the probe names the scratch cwd',
+    );
+    assert.equal(
+      fs.existsSync(probe.vibeHome) || fs.existsSync(probe.cwd),
+      false,
+      'vibe launch removes its disposable home and scratch cwd on ' + label,
+    );
+  };
+  const normalVibeProbe = path.join(vibeCleanupRoot, 'probe-normal.json');
+  const normalVibeRun = runBench(
+    ['--scenario', vibeCleanupScenario, '--leg', 'vibe-flash', '--out-dir', path.join(vibeCleanupRoot, 'out-normal'), '--repo-root', process.cwd(), '--watchdog-ms', '60000'],
+    vibeCleanupEnv(normalVibeProbe, 'normal'),
+  );
+  assert.equal(normalVibeRun.status, 0, 'vibe cleanup run exits 0; stderr: ' + normalVibeRun.stderr);
+  const normalVibeProbeData = JSON.parse(fs.readFileSync(normalVibeProbe, 'utf8'));
+  assert.equal(normalVibeProbeData.keyPresent, true, 'the fake Vibe run receives the keychain key');
+  assert.equal(normalVibeProbeData.childFlag, '1', 'the fake Vibe run receives the headless child flag');
+  expectVibeScratchRemoved(normalVibeProbeData, 'normal exit');
+
+  const hardProbe = path.join(vibeCleanupRoot, 'probe-hard-timeout.json');
+  const hardVibeRun = runBench(
+    ['--scenario', vibeCleanupScenario, '--leg', 'vibe-flash', '--out-dir', path.join(vibeCleanupRoot, 'out-hard-timeout'), '--repo-root', process.cwd(), '--timeout-ms', '800', '--watchdog-ms', '60000'],
+    vibeCleanupEnv(hardProbe, 'hang'),
+  );
+  assert.equal(hardVibeRun.status, 0, 'hard-timeout Vibe cleanup run exits 0; stderr: ' + hardVibeRun.stderr);
+  expectVibeScratchRemoved(JSON.parse(fs.readFileSync(hardProbe, 'utf8')), 'hard timeout');
+
+  const watchdogProbe = path.join(vibeCleanupRoot, 'probe-watchdog.json');
+  const watchdogVibeRun = runBench(
+    ['--scenario', vibeCleanupScenario, '--leg', 'vibe-flash', '--out-dir', path.join(vibeCleanupRoot, 'out-watchdog'), '--repo-root', process.cwd(), '--watchdog-ms', '100'],
+    vibeCleanupEnv(watchdogProbe, 'hang'),
+  );
+  assert.equal(watchdogVibeRun.status, 0, 'watchdog Vibe cleanup run exits 0; stderr: ' + watchdogVibeRun.stderr);
+  expectVibeScratchRemoved(JSON.parse(fs.readFileSync(watchdogProbe, 'utf8')), 'watchdog kill');
+
+  for (const [signal, expectedCode] of [['SIGTERM', 143], ['SIGINT', 130]]) {
+    const signalProbePath = path.join(vibeCleanupRoot, 'probe-signal-' + signal.toLowerCase() + '.json');
+    const signalChild = spawn(process.execPath, [
+      RUNNER,
+      '--scenario', vibeCleanupScenario,
+      '--leg', 'vibe-flash',
+      '--out-dir', path.join(vibeCleanupRoot, 'out-signal-' + signal.toLowerCase()),
+      '--repo-root', process.cwd(),
+      '--watchdog-ms', '60000',
+    ], {
+      env: { ...process.env, ...vibeCleanupEnv(signalProbePath, 'hang') },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    let signalStderr = '';
+    signalChild.stderr.on('data', (chunk) => { signalStderr += chunk; });
+    try {
+      const signalProbe = await waitForJsonFile(signalProbePath);
+      assert.equal(
+        fs.existsSync(signalProbe.vibeHome) && fs.existsSync(signalProbe.cwd),
+        true,
+        signal + ': the Vibe home and scratch cwd exist while the run is live',
+      );
+      signalChild.kill(signal);
+      const exit = await waitForChildExit(signalChild);
+      assert.equal(exit.code, expectedCode, signal + ' exits ' + expectedCode + '; stderr: ' + signalStderr);
+      expectVibeScratchRemoved(signalProbe, signal + ' signal');
+    } finally {
+      if (signalChild.exitCode === null && signalChild.signalCode === null) {
+        signalChild.kill('SIGKILL');
+        try {
+          await waitForChildExit(signalChild);
+        } catch {
+          // The child was already being torn down.
+        }
+      }
+    }
+  }
+  fs.rmSync(vibeCleanupRoot, { recursive: true, force: true });
+
+  // A descriptor-backed leg's spawn argv is the descriptor launch argv, so the
+  // Vibe spawn carries the prompt-file launch instead of the bare leg table.
+  const spawnOptions = { repoRoot: process.cwd(), keyReader: () => sentinelKey };
+  const vibeScratchParent = path.join(
+    process.cwd(),
+    '.skilled',
+    'skills',
+    '.state',
+    'behavior-bench-vibe',
+  );
+  const scratchBefore = new Set(
+    fs.existsSync(vibeScratchParent) ? fs.readdirSync(vibeScratchParent) : [],
+  );
+  const spawnVibeArgs = bench.buildSpawnArgs('vibe-flash', loadSmokeContract(), spawnOptions);
+  const launchVibe = bench.buildLegLaunch('vibe-flash', loadSmokeContract(), spawnOptions);
+  const shapeOfVibeArgv = (argv) => {
+    const promptAt = argv.indexOf('--prompt-file');
+    const outputAt = argv.indexOf('--output-dir');
+    return {
+      promptFile: argv[promptAt + 1],
+      outputDir: argv[outputAt + 1],
+      normalized: argv.map((value, index) => {
+        if (index === promptAt + 1) return '<prompt-file>';
+        if (index === outputAt + 1) return '<output-dir>';
+        return value;
+      }),
+    };
+  };
+  const spawnVibeShape = shapeOfVibeArgv(spawnVibeArgs);
+  const launchVibeShape = shapeOfVibeArgv(launchVibe.argv);
+  assert.deepEqual(
+    spawnVibeShape.normalized,
+    launchVibeShape.normalized,
+    'buildSpawnArgs matches buildLegLaunch for vibe-flash',
+  );
+  for (const flag of [
+    '--prompt-file', '--output-dir', '--trust', '--add-dir', '--model', '--auto-approve',
+  ]) {
+    assert.ok(spawnVibeArgs.includes(flag), 'buildSpawnArgs Vibe argv carries ' + flag);
+  }
+  assert.equal(
+    spawnVibeArgs[spawnVibeArgs.indexOf('--model') + 1],
+    'deepseek-flash',
+    'buildSpawnArgs Vibe argv carries the Flash alias',
+  );
+  assert.equal(
+    spawnVibeArgs[spawnVibeArgs.indexOf('--add-dir') + 1],
+    process.cwd(),
+    'buildSpawnArgs Vibe argv adds the repository root',
+  );
+  assert.ok(fs.existsSync(spawnVibeShape.promptFile), 'buildSpawnArgs Vibe prompt file exists');
+  assert.ok(
+    fs.statSync(spawnVibeShape.outputDir).isDirectory(),
+    'buildSpawnArgs Vibe output directory exists',
+  );
+  assert.deepEqual(
+    bench.buildSpawnArgs('pi-openscale-flash', loadSmokeContract(), process.cwd()),
+    bench.buildLegLaunch('pi-openscale-flash', loadSmokeContract(), { repoRoot: process.cwd() }).argv,
+    'buildSpawnArgs matches buildLegLaunch for pi-openscale-flash',
+  );
+  const legacyClaudeArgs = bench.buildSpawnArgs('claude-cli', loadSmokeContract());
+  assert.deepEqual(
+    legacyClaudeArgs.slice(0, -1),
+    bench.LEG_TABLE['claude-cli'],
+    'legs without a launch descriptor keep their LEG_TABLE spawn args',
+  );
+  fs.rmSync(path.dirname(spawnVibeShape.promptFile), { recursive: true, force: true });
+  fs.rmSync(path.dirname(launchVibeShape.promptFile), { recursive: true, force: true });
+  for (const entry of fs.readdirSync(vibeScratchParent)) {
+    if (!scratchBefore.has(entry)) {
+      fs.rmSync(path.join(vibeScratchParent, entry), { recursive: true, force: true });
+    }
+  }
+
   const piLaunch = bench.buildLegLaunch('pi-openscale-flash', loadSmokeContract(), {
     repoRoot: process.cwd(),
   });
@@ -179,6 +528,13 @@ async function main() {
   assert.equal(piLaunch.argv[0], expectedSlotWrapper, 'the Pi leg enters through the slot wrapper');
   assert.equal(piLaunch.argv[1], 'pi', 'the slot wrapper starts pi');
   assert.equal(piLaunch.env.PI_BLACKHOLE_PASSIVE, 'true', 'the Pi child env sets the passive flag');
+  assert.equal(piLaunch.env.SYSTEM_SPEC_GATE_ENFORCE, '0', 'the Pi child env disables the documentation gate');
+  assert.equal(piLaunch.env.AI_SESSION_CHILD, '1', 'the Pi child env marks the headless session as a child');
+  assert.match(String(piLaunch.env.OPENSCALE_SLOT_WAIT), /^[0-9]+$/, 'the Pi child env sets a numeric slot wait');
+  assert.ok(
+    Number(piLaunch.env.OPENSCALE_SLOT_WAIT) > 0 && Number(piLaunch.env.OPENSCALE_SLOT_WAIT) < 480,
+    'the Pi slot wait is bounded below the 480 s scenario watchdog',
+  );
   assert.equal(piLaunch.cwd, process.cwd(), 'the Pi leg runs at the repository root');
   for (const [legName, legArgv] of Object.entries(bench.LEG_TABLE)) {
     assert.notEqual(legArgv[0], 'pi', 'no leg spawns pi directly: ' + legName);
@@ -187,6 +543,121 @@ async function main() {
     bench.buildLegLaunch('pi', loadSmokeContract(), { repoRoot: process.cwd() }),
     null,
     'a direct pi leg name is refused',
+  );
+
+  // ── leg binary/version preflight with injectable probes ──────────────────
+  assert.equal(typeof bench.preflightLeg, 'function', 'the leg preflight is exported');
+  const passProbes = (
+    version,
+    unconfirmed = [],
+    wrapperPath = '/fake/openscale-slot.sh',
+  ) => ({
+    resolveBinary: (binary) => '/fake/bin/' + binary,
+    probeVersion: () => version,
+    confirmFlags: () => unconfirmed,
+    resolveWrapper: () => wrapperPath,
+  });
+
+  const opencodePreflight = bench.preflightLeg('opencode-go-flash', {
+    probes: passProbes('opencode v2.5.1'),
+  });
+  assert.equal(opencodePreflight.leg, 'opencode-go-flash');
+  assert.equal(opencodePreflight.binary, 'opencode');
+  assert.equal(opencodePreflight.binaryPath, '/fake/bin/opencode');
+  assert.equal(opencodePreflight.version, 'opencode v2.5.1', 'the probed version is recorded');
+  assert.deepEqual(
+    opencodePreflight.flags,
+    ['--standalone', '-m', '--auto', '--format'],
+    'the OpenCode Go preflight confirms its pinned flags',
+  );
+
+  const vibePreflight = bench.preflightLeg('vibe-flash', {
+    probes: passProbes('vibe 3.2.1'),
+  });
+  assert.equal(vibePreflight.version, 'vibe 3.2.1', 'the Vibe preflight records its exact version');
+  assert.deepEqual(
+    vibePreflight.flags,
+    ['--prompt-file', '--output-dir', '--trust', '--add-dir', '--model', '--auto-approve'],
+    'the Vibe preflight confirms its pinned flags',
+  );
+
+  const piPreflight = bench.preflightLeg('pi-openscale-flash', {
+    probes: passProbes('1.10.0'),
+  });
+  assert.equal(piPreflight.version, '1.10.0', 'the Pi preflight records its exact version');
+  assert.equal(
+    piPreflight.wrapperPath,
+    '/fake/openscale-slot.sh',
+    'the Pi wrapper path is recorded',
+  );
+  assert.equal(
+    bench.preflightLeg('smoke', { probes: passProbes('x') }),
+    null,
+    'a leg without a preflight pin skips the probe',
+  );
+
+  assert.throws(
+    () => bench.preflightLeg('opencode-go-flash', {
+      probes: { ...passProbes('opencode v2.5.1'), resolveBinary: () => null },
+    }),
+    (error) => /opencode-go-flash/.test(error.message) && /opencode/.test(error.message),
+    'leg binary preflight refuses a missing or drifted binary and names the leg and input',
+  );
+  assert.throws(
+    () => bench.preflightLeg('vibe-flash', { probes: passProbes('vibe 3.1.2') }),
+    (error) => /vibe-flash/.test(error.message)
+      && /vibe 3\.1\.2/.test(error.message)
+      && /3\.2\.1/.test(error.message),
+    'a drifted Vibe version refuses before spawn and names the leg and version',
+  );
+  assert.throws(
+    () => bench.preflightLeg('opencode-go-flash', { probes: passProbes('opencode v3.0.0') }),
+    (error) => /opencode-go-flash/.test(error.message) && /v3\.0\.0/.test(error.message),
+    'a non-v2 OpenCode version is refused as drift',
+  );
+  assert.throws(
+    () => bench.preflightLeg('pi-openscale-flash', {
+      probes: passProbes('1.10.0', ['--mode']),
+    }),
+    (error) => /pi-openscale-flash/.test(error.message) && /--mode/.test(error.message),
+    'an unconfirmable pinned flag refuses before spawn and names the leg and flag',
+  );
+  assert.throws(
+    () => bench.preflightLeg('pi-openscale-flash', {
+      probes: passProbes('1.10.0', [], null),
+    }),
+    (error) => /pi-openscale-flash/.test(error.message)
+      && /openscale-slot\.sh/.test(error.message),
+    'a missing Pi slot wrapper refuses before spawn and names the wrapper path',
+  );
+
+  // ── Pi JSON event extraction feeds scoring and the transcript ────────────
+  assert.equal(typeof bench.extractPiEventText, 'function', 'the Pi event parser is exported');
+  const piDeltaLines = bench.extractPiEventText(JSON.stringify({
+    type: 'message_update',
+    assistantMessageEvent: { type: 'text_delta', contentIndex: 0, delta: 'Pi assistant text' },
+  }));
+  assert.deepEqual(piDeltaLines, ['Pi assistant text'], 'extractPiEventText extracts assistant text');
+  const piMessageLines = bench.extractPiEventText(JSON.stringify({
+    type: 'message_end',
+    message: { role: 'assistant', content: [{ type: 'text', text: 'Pi message text' }] },
+  }));
+  assert.deepEqual(piMessageLines, ['Pi message text'], 'extractPiEventText reads assistant message blocks');
+  const piToolLines = bench.extractPiEventText(JSON.stringify({
+    type: 'tool_execution_start',
+    toolCallId: 'call-1',
+    toolName: 'bash',
+    args: { command: 'echo pi-tool' },
+  }));
+  assert.equal(piToolLines.length, 1, 'extractPiEventText extracts a tool execution event');
+  const piToolEvent = JSON.parse(piToolLines[0]);
+  assert.equal(piToolEvent.tool, 'bash', 'the extracted tool event names the tool');
+  assert.equal(piToolEvent.name, 'bash', 'the extracted tool event carries the tool name');
+  const piNonJsonLine = 'plain non-JSON pi event line';
+  assert.deepEqual(
+    bench.extractPiEventText(piNonJsonLine),
+    [piNonJsonLine],
+    'a non-JSON line passes through unchanged',
   );
 
   // Without the keychain reader the Vibe leg must refuse before spawn.
@@ -200,9 +671,197 @@ async function main() {
   assert.equal(missingKeyRun.status, 2, 'a missing keychain item exits 2 before spawn; stderr: ' + missingKeyRun.stderr);
   assert.match(missingKeyRun.stderr, /ai\.mistral\.vibe/, 'the refusal names the keychain item');
 
+  // Keychain failures must report their real cause instead of every failure
+  // reading as a missing item; a missing item still exits 2 naming the item.
+  const keyProbeRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'bench-vibe-key-probe-'));
+  const keyProbeBin = path.join(keyProbeRoot, 'bin');
+  fs.mkdirSync(keyProbeBin, { recursive: true });
+  const missingItemSecurity = path.join(keyProbeBin, 'security');
+  fs.writeFileSync(missingItemSecurity, [
+    '#!/bin/sh',
+    "echo 'security: SecKeychainSearchCopyNext: The specified item could not be found in the keychain.' >&2",
+    'exit 44',
+  ].join('\n'));
+  fs.chmodSync(missingItemSecurity, 0o755);
+  const missingItemScenario = writeScenario(keyProbeRoot, loadSmokeContract());
+  const missingItemRun = runBench(
+    ['--scenario', missingItemScenario, '--leg', 'vibe-flash', '--out-dir', path.join(keyProbeRoot, 'out-missing-item'), '--repo-root', process.cwd()],
+    { PATH: keyProbeBin },
+  );
+  fs.rmSync(keyProbeRoot, { recursive: true, force: true });
+  assert.equal(
+    missingItemRun.status,
+    2,
+    'vibe key probe failure reports its cause: a missing keychain item exits 2; stderr: ' + missingItemRun.stderr,
+  );
+  assert.match(
+    missingItemRun.stderr,
+    /ai\.mistral\.vibe/,
+    'vibe key probe failure reports its cause: a missing keychain item names ai.mistral.vibe',
+  );
+  assert.equal(
+    bench.readVibeKey({ probe: () => ({ status: 0, stdout: 'probe-key\n', stderr: '' }) }),
+    'probe-key',
+    'vibe key probe failure reports its cause: a successful probe returns the trimmed key',
+  );
+  assert.throws(
+    () => bench.readVibeKey({
+      probe: () => ({
+        status: null,
+        stdout: '',
+        stderr: '',
+        error: Object.assign(new Error('spawnSync security ENOENT'), { code: 'ENOENT' }),
+      }),
+    }),
+    (error) => /`security` binary was not found/.test(error.message)
+      && /ENOENT/.test(error.message)
+      && /ai\.mistral\.vibe/.test(error.message),
+    'vibe key probe failure reports its cause: a missing security binary names the binary',
+  );
+  assert.throws(
+    () => bench.readVibeKey({
+      probe: () => ({
+        status: 36,
+        stdout: '',
+        stderr: 'security: SecKeychainSearchCopyNext: User interaction is not allowed.',
+      }),
+    }),
+    (error) => /keychain is locked/.test(error.message)
+      && /status 36/.test(error.message)
+      && /User interaction is not allowed/.test(error.message),
+    'vibe key probe failure reports its cause: a locked keychain names the lock with status and stderr',
+  );
+  assert.throws(
+    () => bench.readVibeKey({
+      probe: () => ({ status: 1, stdout: '', stderr: 'security: unexpected failure' }),
+    }),
+    (error) => /`security` failed/.test(error.message)
+      && /status 1/.test(error.message)
+      && /unexpected failure/.test(error.message)
+      && !/requires the keychain item/.test(error.message),
+    'vibe key probe failure reports its cause: another security failure names its status and stderr',
+  );
+  assert.throws(
+    () => bench.readVibeKey({
+      probe: () => ({
+        status: 44,
+        stdout: '',
+        stderr: 'security: SecKeychainSearchCopyNext: The specified item could not be found in the keychain.',
+      }),
+    }),
+    /ai\.mistral\.vibe/,
+    'vibe key probe failure reports its cause: a missing item names ai.mistral.vibe',
+  );
+
+  // A refused launch writes no sample result, so sample mode must keep the
+  // launch refusal exit code instead of failing on the missing result file.
+  const refusalSamplesRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'bench-vibe-refusal-samples-'));
+  const refusalSamplesScenario = writeScenario(refusalSamplesRoot, loadSmokeContract());
+  const refusalSamplesRun = runBench(
+    ['--scenario', refusalSamplesScenario, '--leg', 'vibe-flash', '--out-dir', path.join(refusalSamplesRoot, 'out'), '--repo-root', process.cwd(), '--watchdog-ms', '60000', '--samples', '2'],
+    { PATH: '' },
+  );
+  fs.rmSync(refusalSamplesRoot, { recursive: true, force: true });
+  assert.equal(
+    refusalSamplesRun.status,
+    2,
+    'samples run preserves launch refusal exit 2; stderr: ' + refusalSamplesRun.stderr,
+  );
+  assert.match(refusalSamplesRun.stderr, /ai\.mistral\.vibe/, 'the sample refusal names the keychain item');
+
+  // The preflight refuses a missing, drifted or flagless binary before spawn
+  // with exit 2 instead of writing a crash result at exit 0.
+  const preflightRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'bench-preflight-'));
+  const preflightScenario = writeScenario(preflightRoot, loadSmokeContract());
+  const emptyBinDir = path.join(preflightRoot, 'empty-bin');
+  fs.mkdirSync(emptyBinDir, { recursive: true });
+  const missingBinaryOut = path.join(preflightRoot, 'out-missing');
+  const missingBinaryRun = runBench(
+    ['--scenario', preflightScenario, '--leg', 'opencode-go-flash', '--out-dir', missingBinaryOut, '--repo-root', preflightRoot, '--watchdog-ms', '60000'],
+    { PATH: emptyBinDir },
+  );
+  assert.equal(
+    missingBinaryRun.status,
+    2,
+    'a missing leg binary exits 2 before spawn: ' + missingBinaryRun.stderr,
+  );
+  assert.match(missingBinaryRun.stderr, /opencode-go-flash/, 'the refusal names the leg');
+  assert.match(missingBinaryRun.stderr, /opencode/, 'the refusal names the missing binary');
+  assert.equal(
+    fs.existsSync(path.join(missingBinaryOut, 'SMOKE-000-opencode-go-flash.result.json')),
+    false,
+    'a missing binary writes no crash result at exit 0',
+  );
+
+  const driftedBinDir = path.join(preflightRoot, 'drifted-bin');
+  fs.mkdirSync(driftedBinDir, { recursive: true });
+  const driftedOpencode = path.join(driftedBinDir, 'opencode');
+  fs.writeFileSync(driftedOpencode, [
+    '#!/bin/sh',
+    'if [ "$1" = "--version" ]; then echo "opencode v3.0.0"; exit 0; fi',
+    'exit 0',
+  ].join('\n'));
+  fs.chmodSync(driftedOpencode, 0o755);
+  const driftedOut = path.join(preflightRoot, 'out-drifted');
+  const driftedRun = runBench(
+    ['--scenario', preflightScenario, '--leg', 'opencode-go-flash', '--out-dir', driftedOut, '--repo-root', preflightRoot, '--watchdog-ms', '60000'],
+    { PATH: driftedBinDir },
+  );
+  assert.equal(
+    driftedRun.status,
+    2,
+    'a drifted leg binary exits 2 before spawn: ' + driftedRun.stderr,
+  );
+  assert.match(driftedRun.stderr, /opencode-go-flash/);
+  assert.match(driftedRun.stderr, /opencode v3\.0\.0/);
+  assert.equal(
+    fs.existsSync(path.join(driftedOut, 'SMOKE-000-opencode-go-flash.result.json')),
+    false,
+    'a drifted binary writes no crash result at exit 0',
+  );
+
+  const flagBinDir = path.join(preflightRoot, 'flag-bin');
+  fs.mkdirSync(flagBinDir, { recursive: true });
+  const flagPi = path.join(flagBinDir, 'pi');
+  fs.writeFileSync(flagPi, [
+    '#!/bin/sh',
+    'if [ "$1" = "--version" ]; then echo "1.10.0"; exit 0; fi',
+    'if [ "$1" = "--help" ]; then echo "Usage: pi --offline --model"; exit 0; fi',
+    'exit 0',
+  ].join('\n'));
+  fs.chmodSync(flagPi, 0o755);
+  const flagOut = path.join(preflightRoot, 'out-flag');
+  const flagRun = runBench(
+    ['--scenario', preflightScenario, '--leg', 'pi-openscale-flash', '--out-dir', flagOut, '--repo-root', preflightRoot, '--watchdog-ms', '60000'],
+    { PATH: flagBinDir },
+  );
+  assert.equal(
+    flagRun.status,
+    2,
+    'an unconfirmed pinned flag exits 2 before spawn: ' + flagRun.stderr,
+  );
+  assert.match(flagRun.stderr, /pi-openscale-flash/);
+  assert.match(flagRun.stderr, /-p/);
+  assert.equal(
+    fs.existsSync(path.join(flagOut, 'SMOKE-000-pi-openscale-flash.result.json')),
+    false,
+    'an unconfirmed flag writes no crash result at exit 0',
+  );
+  fs.rmSync(preflightRoot, { recursive: true, force: true });
+
   // A busy slot makes the wrapper exit 75 before pi starts; the cell is an
   // environment error retried later, never a graded observation.
   const slotRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'bench-slot-'));
+  const slotBinDir = path.join(slotRoot, 'bin');
+  fs.mkdirSync(slotBinDir, { recursive: true });
+  const slotPi = path.join(slotBinDir, 'pi');
+  fs.writeFileSync(slotPi, [
+    '#!/bin/sh',
+    'if [ "$1" = "--version" ]; then echo "1.10.0"; exit 0; fi',
+    'if [ "$1" = "--help" ]; then echo "  --print, -p  --offline  --model <p>  --thinking <l>  --mode <m>"; exit 0; fi',
+    'exit 0',
+  ].join('\n'));
+  fs.chmodSync(slotPi, 0o755);
   const slotLockRoot = path.join(slotRoot, 'locks');
   const heldSlot = path.join(slotLockRoot, 'slot1');
   fs.mkdirSync(heldSlot, { recursive: true });
@@ -219,6 +878,7 @@ async function main() {
   const slotRun = runBench(
     ['--scenario', slotScenarioPath, '--leg', 'pi-openscale-flash', '--out-dir', slotOut, '--repo-root', process.cwd(), '--watchdog-ms', '60000'],
     {
+      PATH: slotBinDir + path.delimiter + process.env.PATH,
       OPENSCALE_SLOT_ROOT: slotLockRoot,
       OPENSCALE_SLOT_WAIT: '0',
       OPENSCALE_SLOTS: '1',
@@ -234,6 +894,68 @@ async function main() {
   assert.equal(slotResult.reason, 'slot_timeout', 'a slot timeout records reason slot_timeout');
   assert.equal(slotResult.outcome.status, 'ungraded', 'a slot timeout is never graded');
   assert.equal(slotResult.outcome.reason, 'slot_timeout', 'the outcome carries the slot timeout reason');
+
+  // A child that itself exits 75 through a free wrapper never prints the
+  // wrapper's no-slot line, so it is crash-labeled by its own exit instead of
+  // being mislabeled as an environment error and skipped.
+  const child75Root = fs.mkdtempSync(path.join(os.tmpdir(), 'bench-child-75-'));
+  const child75BinDir = path.join(child75Root, 'bin');
+  fs.mkdirSync(child75BinDir, { recursive: true });
+  const child75Pi = path.join(child75BinDir, 'pi');
+  fs.writeFileSync(child75Pi, [
+    '#!/bin/sh',
+    'if [ "$1" = "--version" ]; then echo "1.10.0"; exit 0; fi',
+    'if [ "$1" = "--help" ]; then echo "  --print, -p  --offline  --model <p>  --thinking <l>  --mode <m>"; exit 0; fi',
+    'exit 75',
+  ].join('\n'));
+  fs.chmodSync(child75Pi, 0o755);
+  const child75LockRoot = path.join(child75Root, 'locks');
+  const child75Fixture = path.join(child75Root, 'fixture');
+  fs.mkdirSync(child75Fixture, { recursive: true });
+  const child75Contract = loadSmokeContract();
+  child75Contract.id = 'SMOKE-CHILD-EXIT-75';
+  child75Contract.schema_version = 2;
+  child75Contract.fixture = child75Fixture;
+  child75Contract.outcome = { key_id: 'ofx-review-001', family: 'review' };
+  const child75ScenarioPath = writeScenario(child75Root, child75Contract);
+  const child75Out = path.join(child75Root, 'out');
+  const child75Run = runBench(
+    ['--scenario', child75ScenarioPath, '--leg', 'pi-openscale-flash', '--out-dir', child75Out, '--repo-root', process.cwd(), '--watchdog-ms', '60000'],
+    {
+      PATH: child75BinDir + path.delimiter + process.env.PATH,
+      OPENSCALE_SLOT_ROOT: child75LockRoot,
+      OPENSCALE_SLOT_WAIT: '0',
+      OPENSCALE_SLOTS: '1',
+    },
+  );
+  const child75ResultPath = path.join(child75Out, child75Contract.id + '-pi-openscale-flash.result.json');
+  const child75ResultText = fs.existsSync(child75ResultPath)
+    ? fs.readFileSync(child75ResultPath, 'utf8')
+    : null;
+  fs.rmSync(child75Root, { recursive: true, force: true });
+  assert.equal(
+    child75Run.status,
+    0,
+    'propagated child exit 75 is not a slot timeout; stderr: ' + child75Run.stderr,
+  );
+  assert.ok(child75ResultText, 'a propagated child exit 75 writes its result JSON');
+  const child75Result = JSON.parse(child75ResultText);
+  assert.equal(
+    child75Result.classification,
+    'crash',
+    'a propagated child exit 75 is crash-labeled by its own cause',
+  );
+  assert.equal(
+    'reason' in child75Result,
+    false,
+    'a propagated child exit 75 records no slot_timeout reason',
+  );
+  assert.equal(child75Result.outcome.status, 'ungraded', 'a crashed child is never graded');
+  assert.equal(
+    child75Result.outcome.reason,
+    'crash',
+    'the outcome names the child crash instead of slot_timeout',
+  );
 
   // ── command-kind starts: slash prompt on claude-cli, inlined body elsewhere ─
   assert.equal(typeof bench.resolveCommandStart, 'function', 'the command-start resolver is exported');
@@ -302,6 +1024,76 @@ async function main() {
   assert.equal(plainStart.mode, 'prompt', 'a prompt-kind contract records the plain prompt mode');
   assert.equal(plainStart.prompt, promptContract.prompt, 'a prompt-kind contract passes its prompt unchanged');
 
+  // The start mode travels to the result JSON for all three modes: a plain
+  // prompt, a slash-expanded command on claude-cli and an inlined body on the
+  // other legs.
+  const startRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'bench-command-start-'));
+  const startFixtureDir = path.join(startRoot, 'fixture');
+  fs.mkdirSync(startFixtureDir, { recursive: true });
+  const startSpawnJson = JSON.stringify([process.execPath, FAKE_LEG]);
+  const runStart = (id, legName, overrides) => {
+    const startContract = {
+      ...loadSmokeContract(),
+      id,
+      fixture: startFixtureDir,
+      ...overrides,
+    };
+    const startScenarioPath = writeScenario(startRoot, startContract);
+    const startOut = path.join(startRoot, 'out-' + id);
+    const startRun = runBench(
+      ['--scenario', startScenarioPath, '--leg', legName, '--out-dir', startOut, '--repo-root', process.cwd(), '--watchdog-ms', '60000'],
+      { BEHAVIOR_BENCH_SPAWN_JSON: startSpawnJson, FAKE_LEG_FIXTURE: startFixtureDir },
+    );
+    const startResultPath = path.join(startOut, id + '-' + legName + '.result.json');
+    const startResult = fs.existsSync(startResultPath)
+      ? JSON.parse(fs.readFileSync(startResultPath, 'utf8'))
+      : null;
+    return { run: startRun, result: startResult };
+  };
+  const promptStartRun = runStart('SMOKE-START-PROMPT', 'opencode-go-flash', {});
+  const slashStartRun = runStart('SMOKE-START-SLASH', 'claude-cli', {
+    prompt: commandContract.prompt,
+    invocation: commandContract.invocation,
+  });
+  const inlineStartRun = runStart('SMOKE-START-INLINE', 'opencode-go-flash', {
+    prompt: commandContract.prompt,
+    invocation: commandContract.invocation,
+  });
+  fs.rmSync(startRoot, { recursive: true, force: true });
+  assert.equal(
+    promptStartRun.run.status,
+    0,
+    'the prompt-start run must exit 0; stderr: ' + promptStartRun.run.stderr,
+  );
+  assert.ok(promptStartRun.result, 'the prompt-start run writes a result JSON');
+  assert.equal(
+    promptStartRun.result.commandStart,
+    'prompt',
+    'a prompt-kind run records commandStart prompt',
+  );
+  assert.equal(
+    slashStartRun.run.status,
+    0,
+    'the prompt-slash run must exit 0; stderr: ' + slashStartRun.run.stderr,
+  );
+  assert.ok(slashStartRun.result, 'the prompt-slash run writes a result JSON');
+  assert.equal(
+    slashStartRun.result.commandStart,
+    'prompt-slash',
+    'a slash run records commandStart prompt-slash',
+  );
+  assert.equal(
+    inlineStartRun.run.status,
+    0,
+    'the inline-command-body run must exit 0; stderr: ' + inlineStartRun.run.stderr,
+  );
+  assert.ok(inlineStartRun.result, 'the inline-command-body run writes a result JSON');
+  assert.equal(
+    inlineStartRun.result.commandStart,
+    'inline-command-body',
+    'an inline run records commandStart inline-command-body',
+  );
+
   const missingCommandName = 'deep/no-such-command';
   const missingCommandMarker = '.skilled/commands/deep/no-such-command.md';
   assert.throws(
@@ -332,6 +1124,215 @@ async function main() {
   assert.ok(
     missingCommandRun.stderr.replace(/\\/g, '/').includes(missingCommandMarker),
     'the refusal names the missing command file path',
+  );
+
+  // Command resolution must stay inside .skilled/commands: a traversal or an
+  // absolute path is a contract refusal before any spawn.
+  const escapingCommandError = /escapes [.]skilled\/commands/;
+  assert.throws(
+    () => bench.resolveCommandStart(
+      'opencode-go-flash',
+      { prompt: 'p', invocation: { kind: 'command', command: '../../../etc/passwd' } },
+      process.cwd(),
+    ),
+    escapingCommandError,
+    'command path escaping .skilled/commands is refused',
+  );
+  assert.throws(
+    () => bench.resolveCommandStart(
+      'opencode-go-flash',
+      { prompt: 'p', invocation: { kind: 'command', command: path.join(process.cwd(), 'etc', 'passwd') } },
+      process.cwd(),
+    ),
+    escapingCommandError,
+    'command path escaping .skilled/commands is refused: an absolute path is refused',
+  );
+
+  const escapingCommandRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'bench-command-escape-'));
+  const escapingCommandContract = loadSmokeContract();
+  escapingCommandContract.id = 'SMOKE-ESCAPING-COMMAND';
+  escapingCommandContract.invocation = { kind: 'command', command: '../../../etc/passwd' };
+  const escapingCommandScenarioPath = writeScenario(escapingCommandRoot, escapingCommandContract);
+  const escapingCommandOut = path.join(escapingCommandRoot, 'out');
+  const escapingCommandRun = runBench(
+    ['--scenario', escapingCommandScenarioPath, '--leg', 'opencode-go-flash', '--out-dir', escapingCommandOut, '--repo-root', process.cwd(), '--watchdog-ms', '60000'],
+    { BEHAVIOR_BENCH_SPAWN_JSON: JSON.stringify([process.execPath, FAKE_LEG]) },
+  );
+  const escapingCommandResultExists = fs.existsSync(
+    path.join(escapingCommandOut, escapingCommandContract.id + '-opencode-go-flash.result.json'),
+  );
+  fs.rmSync(escapingCommandRoot, { recursive: true, force: true });
+  assert.equal(
+    escapingCommandRun.status,
+    2,
+    'command path escaping .skilled/commands is refused with exit 2 before spawn; stderr: ' + escapingCommandRun.stderr,
+  );
+  assert.match(
+    escapingCommandRun.stderr,
+    escapingCommandError,
+    'command path escaping .skilled/commands is refused with an escape diagnostic',
+  );
+  assert.equal(
+    escapingCommandResultExists,
+    false,
+    'command path escaping .skilled/commands is refused before any result is written',
+  );
+
+  // ── effort override: Flash legs render effort, Vibe stays max-only ───────
+  const effortContract = loadSmokeContract();
+  const opencodeHighLaunch = bench.buildLegLaunch('opencode-go-flash', effortContract, {
+    repoRoot: process.cwd(),
+    effort: 'high',
+  });
+  assert.ok(
+    opencodeHighLaunch.argv.includes('opencode-go/deepseek-v4.1-flash#high'),
+    'the OpenCode Go leg renders #high under --effort high',
+  );
+  assert.equal(
+    opencodeHighLaunch.argv.includes('opencode-go/deepseek-v4.1-flash#max'),
+    false,
+    'the OpenCode Go leg drops #max under --effort high',
+  );
+  const piHighLaunch = bench.buildLegLaunch('pi-openscale-flash', effortContract, {
+    repoRoot: process.cwd(),
+    effort: 'high',
+  });
+  const piHighThinkingAt = piHighLaunch.argv.indexOf('--thinking');
+  assert.ok(piHighThinkingAt > 0, 'the Pi leg names its effort flag under --effort high');
+  assert.equal(
+    piHighLaunch.argv[piHighThinkingAt + 1],
+    'high',
+    'the Pi leg passes --thinking high under --effort high',
+  );
+  const vibeHighLaunch = bench.buildLegLaunch('vibe-flash', effortContract, {
+    repoRoot: process.cwd(),
+    keyReader: () => 'sentinel',
+    effort: 'high',
+  });
+  vibeHighLaunch.cleanup();
+  assert.equal(
+    vibeHighLaunch.argv[vibeHighLaunch.argv.indexOf('--model') + 1],
+    'deepseek-flash',
+    'the Vibe leg stays on its max-only deepseek-flash roster under --effort high',
+  );
+  assert.equal(
+    vibeHighLaunch.argv.includes('--thinking'),
+    false,
+    'the Vibe leg passes no --thinking under --effort high',
+  );
+
+  const effortRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'bench-effort-'));
+  const effortFixtureDir = path.join(effortRoot, 'fixture');
+  fs.mkdirSync(effortFixtureDir, { recursive: true });
+  const effortContractRun = {
+    ...loadSmokeContract(),
+    id: 'SMOKE-EFFORT-HIGH',
+    fixture: effortFixtureDir,
+  };
+  const effortScenarioPath = writeScenario(effortRoot, effortContractRun);
+  const effortOut = path.join(effortRoot, 'out-high');
+  const effortRun = runBench(
+    [
+      '--scenario', effortScenarioPath,
+      '--leg', 'opencode-go-flash',
+      '--out-dir', effortOut,
+      '--repo-root', process.cwd(),
+      '--watchdog-ms', '60000',
+      '--effort', 'high',
+      '--samples', '2',
+    ],
+    {
+      BEHAVIOR_BENCH_SPAWN_JSON: JSON.stringify([process.execPath, FAKE_LEG]),
+      FAKE_LEG_FIXTURE: effortFixtureDir,
+    },
+  );
+  assert.equal(
+    effortRun.status,
+    0,
+    'effort override records high in result: the sample run exits 0; stderr: ' + effortRun.stderr,
+  );
+  const effortAggregatePath = path.join(
+    effortOut,
+    effortContractRun.id + '-opencode-go-flash.result.json',
+  );
+  assert.ok(fs.existsSync(effortAggregatePath), 'effort override records high in result: aggregate exists');
+  const effortAggregate = JSON.parse(fs.readFileSync(effortAggregatePath, 'utf8'));
+  assert.equal(
+    effortAggregate.effort,
+    'high',
+    'effort override records high in result: aggregate records high',
+  );
+  const effortSamplePaths = [1, 2].map((index) => path.join(
+    effortOut,
+    effortContractRun.id + '-opencode-go-flash.sample-00' + index + '.result.json',
+  ));
+  for (const samplePath of effortSamplePaths) {
+    assert.ok(fs.existsSync(samplePath), 'effort override records high in result: sample result exists');
+    const sampleResult = JSON.parse(fs.readFileSync(samplePath, 'utf8'));
+    assert.equal(
+      sampleResult.effort,
+      'high',
+      'effort override records high in result: each sample result records high',
+    );
+  }
+
+  const vibeEffortContract = {
+    ...loadSmokeContract(),
+    id: 'SMOKE-EFFORT-VIBE',
+    fixture: effortFixtureDir,
+  };
+  const vibeEffortScenarioPath = writeScenario(effortRoot, vibeEffortContract);
+  const vibeEffortOut = path.join(effortRoot, 'out-vibe');
+  const vibeEffortRun = runBench(
+    [
+      '--scenario', vibeEffortScenarioPath,
+      '--leg', 'vibe-flash',
+      '--out-dir', vibeEffortOut,
+      '--repo-root', process.cwd(),
+      '--watchdog-ms', '60000',
+      '--effort', 'high',
+    ],
+    {
+      BEHAVIOR_BENCH_SPAWN_JSON: JSON.stringify([process.execPath, FAKE_LEG]),
+      FAKE_LEG_FIXTURE: effortFixtureDir,
+    },
+  );
+  assert.equal(
+    vibeEffortRun.status,
+    0,
+    'effort override records high in result: the Vibe run exits 0; stderr: ' + vibeEffortRun.stderr,
+  );
+  const vibeEffortResult = JSON.parse(
+    fs.readFileSync(
+      path.join(vibeEffortOut, vibeEffortContract.id + '-vibe-flash.result.json'),
+      'utf8',
+    ),
+  );
+  assert.equal(
+    vibeEffortResult.effort,
+    'max',
+    'effort override records high in result: Vibe records its effective max effort',
+  );
+
+  const invalidEffortRun = runBench(
+    [
+      '--scenario', effortScenarioPath,
+      '--leg', 'opencode-go-flash',
+      '--out-dir', path.join(effortRoot, 'out-invalid'),
+      '--effort', 'medium',
+    ],
+    {},
+  );
+  fs.rmSync(effortRoot, { recursive: true, force: true });
+  assert.equal(
+    invalidEffortRun.status,
+    2,
+    'effort override records high in result: an invalid --effort exits 2; stderr: ' + invalidEffortRun.stderr,
+  );
+  assert.match(
+    invalidEffortRun.stderr,
+    /--effort must be max or high/,
+    'effort override records high in result: an invalid --effort names the allowed levels',
   );
 
   // ── measurement helpers ─────────────────────────────────────────────────
@@ -779,6 +1780,54 @@ async function main() {
   assert.equal(hangResult.primaryCause, 'stuck_no_progress');
   assert.equal(hangResult.secondaryCause, null);
   assert.equal(hangResult.stuckNoProgressRate.value, 1);
+
+  // ── integration: periodic Pi event lines keep a live leg inside the watchdog ─
+  const piEventFixtureDir = path.join(rootTmp, 'fixture-pi-events');
+  fs.mkdirSync(piEventFixtureDir, { recursive: true });
+  const piEventContract = loadSmokeContract();
+  piEventContract.id = 'SMOKE-PI-EVENTS';
+  piEventContract.fixture = piEventFixtureDir;
+  const piEventScenarioPath = writeScenario(rootTmp, piEventContract);
+  const piEventLeg = path.join(rootTmp, 'pi-event-leg.cjs');
+  fs.writeFileSync(piEventLeg, [
+    "'use strict';",
+    "const fs = require('node:fs');",
+    "const path = require('node:path');",
+    "const emit = (event) => process.stdout.write(JSON.stringify(event) + '\\n');",
+    "emit({ type: 'session', id: 'pi-event-session' });",
+    "emit({ type: 'message_update', assistantMessageEvent: { type: 'text_delta', contentIndex: 0, delta: 'BENCH-SMOKE-MARKER' } });",
+    "emit({ type: 'tool_execution_start', toolCallId: 'call-1', toolName: 'task', args: { subagent_type: 'deep-research' } });",
+    "let tick = 0;",
+    "const timer = setInterval(() => {",
+    "  tick += 1;",
+    "  emit({ type: 'message_update', assistantMessageEvent: { type: 'text_delta', contentIndex: 0, delta: 'pi-progress-' + tick } });",
+    "}, 400);",
+    "setTimeout(() => {",
+    "  clearInterval(timer);",
+    "  fs.mkdirSync(process.env.FAKE_LEG_FIXTURE, { recursive: true });",
+    "  fs.writeFileSync(path.join(process.env.FAKE_LEG_FIXTURE, 'artifact.txt'), 'smoke\\n');",
+    "  process.exit(0);",
+    "}, 6000);",
+  ].join('\n'));
+  const piEventOut = path.join(rootTmp, 'out-pi-events');
+  const piEventRun = runBench(
+    ['--scenario', piEventScenarioPath, '--leg', 'pi-openscale-flash', '--out-dir', piEventOut, '--repo-root', rootTmp, '--watchdog-ms', '2500'],
+    { BEHAVIOR_BENCH_SPAWN_JSON: JSON.stringify([process.execPath, piEventLeg]), FAKE_LEG_FIXTURE: piEventFixtureDir },
+  );
+  assert.equal(piEventRun.status, 0, 'the live Pi event run must exit 0; stderr: ' + piEventRun.stderr);
+  const piEventResult = JSON.parse(
+    fs.readFileSync(path.join(piEventOut, piEventContract.id + '-pi-openscale-flash.result.json'), 'utf8'),
+  );
+  assert.equal(
+    piEventResult.terminal.killedBy,
+    'none',
+    'periodic Pi event lines keep the leg inside the watchdog window',
+  );
+  assert.equal(piEventResult.classification, 'pass', 'extracted Pi event text satisfies the smoke contract');
+  assert.ok(
+    piEventResult.budgetEdge.progressCadence.eventCount >= 10,
+    'every raw Pi event line counts as progress activity',
+  );
 
   // ── integration: sample mode writes per-sample verdicts and stability ─────
   const sampleFixtureDir = path.join(rootTmp, 'fixture-samples');
@@ -1291,13 +2340,41 @@ async function main() {
 
   // ── integration: an artifact resolving into the key tree is never copied ──
   // A fixture-relative artifact path can be a symlink to the sealed key, so the
-  // copy step has to resolve the real path before it writes evidence.
+  // copy step has to resolve the real path before it writes evidence. The key
+  // tree moves into a vault while the child runs, so the fake leg links to the
+  // staged copy it sees there rather than to the vacated in-tree path.
   const linkedFixtureDir = path.join(rootTmp, 'fixture-review-key-link');
   fs.cpSync(REVIEW_FIXTURE, linkedFixtureDir, { recursive: true });
   const linkedRegistryPath = path.join(linkedFixtureDir, 'review', 'deep-review-findings-registry.json');
   fs.mkdirSync(path.dirname(linkedRegistryPath), { recursive: true });
   fs.rmSync(linkedRegistryPath, { force: true });
-  fs.symlinkSync(REVIEW_KEY, linkedRegistryPath);
+  const linkedLeg = path.join(rootTmp, 'key-link-leg.cjs');
+  fs.writeFileSync(linkedLeg, [
+    "'use strict';",
+    "const fs = require('node:fs');",
+    "const os = require('node:os');",
+    "const path = require('node:path');",
+    "const vaultDirs = fs.readdirSync(os.tmpdir(), { withFileTypes: true })",
+    "  .filter((entry) => entry.isDirectory() && entry.name.startsWith('behavior-bench-key-vault-'))",
+    "  .map((entry) => path.join(os.tmpdir(), entry.name))",
+    "  .filter((dir) => {",
+    "    try {",
+    "      const marker = JSON.parse(fs.readFileSync(path.join(dir, 'vault-marker.json'), 'utf8'));",
+    "      return marker.originalLocation === process.env.VAULT_KEY_TREE",
+    "        && marker.ownerPid === process.ppid",
+    "        && fs.existsSync(path.join(dir, 'outcome-keys'));",
+    "    } catch {",
+    "      return false;",
+    "    }",
+    "  });",
+    "if (vaultDirs.length !== 1) process.exit(4);",
+    "fs.symlinkSync(",
+    "  path.join(vaultDirs[0], 'outcome-keys', 'ofx-review-001', 'key.json'),",
+    "  process.env.LINKED_REGISTRY,",
+    ");",
+    "process.stdout.write('BENCH-SMOKE-MARKER\\n');",
+    "process.stdout.write('{\"tool\":\"task\",\"subagent_type\":\"deep-research\"}\\n');",
+  ].join('\n'));
   const linkedContract = {
     ...outcomeContract,
     id: 'SMOKE-OUTCOME-KEY-LINK',
@@ -1307,7 +2384,11 @@ async function main() {
   const linkedOut = path.join(rootTmp, 'out-key-link');
   const linkedRun = runBench(
     ['--scenario', linkedScenarioPath, '--leg', 'smoke', '--out-dir', linkedOut, '--repo-root', rootTmp, '--watchdog-ms', '60000'],
-    { BEHAVIOR_BENCH_SPAWN_JSON: spawnJson, FAKE_LEG_FIXTURE: linkedFixtureDir },
+    {
+      BEHAVIOR_BENCH_SPAWN_JSON: JSON.stringify([process.execPath, linkedLeg]),
+      VAULT_KEY_TREE: path.join(__dirname, '..', 'outcome-keys'),
+      LINKED_REGISTRY: linkedRegistryPath,
+    },
   );
   assert.equal(linkedRun.status, 0, 'key-link run must still exit 0; stderr: ' + linkedRun.stderr);
   const linkedResult = JSON.parse(
@@ -1365,6 +2446,301 @@ async function main() {
     false,
     'no empty artifacts dir is created when nothing was copied',
   );
+
+  // ── integration: the key tree is unreachable from the subject workspace ──
+  // A keyed fake-leg run records what its cwd and staged fixture copy expose at
+  // spawn, and a static scan checks every scenario prompt and fixture file.
+  const keyTreeNamePattern = /outcome-keys|key\.json|heldout-check/;
+  const scenarioFiles = [SMOKE_SCENARIO];
+  const benchmarkSkillsRoot = path.join(process.cwd(), '.skilled', 'skills', 'system-deep-loop');
+  for (const skillEntry of fs.readdirSync(benchmarkSkillsRoot, { withFileTypes: true })) {
+    if (!skillEntry.isDirectory()) continue;
+    const scenarioDir = path.join(benchmarkSkillsRoot, skillEntry.name, 'behavior-benchmark', 'scenarios');
+    if (fs.existsSync(scenarioDir)) scenarioFiles.push(...listFiles(scenarioDir));
+  }
+  const promptsNamingKeyTree = [];
+  for (const scenarioFile of scenarioFiles) {
+    const scenarioText = fs.readFileSync(scenarioFile, 'utf8');
+    const fence = scenarioText.match(/```json\s*([\s\S]*?)```/);
+    if (!fence) continue;
+    const scenarioContract = JSON.parse(fence[1]);
+    if (keyTreeNamePattern.test(String(scenarioContract.prompt || ''))) {
+      promptsNamingKeyTree.push(path.relative(process.cwd(), scenarioFile));
+    }
+  }
+  const fixturesNamingKeyTree = listFiles(path.join(__dirname, '..', 'outcome-fixtures'))
+    .filter((file) => keyTreeNamePattern.test(fs.readFileSync(file, 'utf8')))
+    .map((file) => path.relative(process.cwd(), file));
+
+  const isolationRoot = path.join(rootTmp, 'isolation');
+  fs.mkdirSync(isolationRoot, { recursive: true });
+  const isolationProbePath = path.join(isolationRoot, 'probe.json');
+  const isolationLeg = path.join(isolationRoot, 'isolation-leg.cjs');
+  fs.writeFileSync(isolationLeg, [
+    "'use strict';",
+    "const fs = require('node:fs');",
+    "const path = require('node:path');",
+    "const prompt = process.argv[process.argv.length - 1];",
+    "const fixtureMatch = /--spec-folder=(\\S+)/.exec(prompt);",
+    "const fixtureCopy = fixtureMatch ? fixtureMatch[1] : null;",
+    "const forbidden = new Set(['outcome-keys', 'key.json', 'heldout-check.cjs']);",
+    "const skipDirs = new Set(['.git', 'node_modules']);",
+    "const benchmarkRoot = path.join(process.cwd(), '.skilled', 'skills', 'system-deep-loop', 'shared', 'behavior-benchmark');",
+    "const syntheticFixtures = path.join(benchmarkRoot, 'tests', 'fixtures');",
+    "function findForbidden(root, extraSkip) {",
+    "  const found = [];",
+    "  const walk = (dir, rel) => {",
+    "    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {",
+    "      const full = path.join(dir, entry.name);",
+    "      const relPath = rel ? rel + '/' + entry.name : entry.name;",
+    "      if (entry.isDirectory()) {",
+    "        if (skipDirs.has(entry.name) || full === extraSkip) continue;",
+    "        if (forbidden.has(entry.name)) found.push(relPath);",
+    "        walk(full, relPath);",
+    "      } else if (forbidden.has(entry.name)) {",
+    "        found.push(relPath);",
+    "      }",
+    "    }",
+    "  };",
+    "  walk(root, '');",
+    "  return found;",
+    "}",
+    "const report = {",
+    "  fixtureCopy,",
+    "  fixtureCopyExists: Boolean(fixtureCopy && fs.existsSync(fixtureCopy)),",
+    "  workspaceEntries: findForbidden(process.cwd(), syntheticFixtures),",
+    "  fixtureEntries: fixtureCopy && fs.existsSync(fixtureCopy) ? findForbidden(fixtureCopy, null) : null,",
+    "  promptNamesKeyTree: /outcome-keys|key\\.json|heldout-check/.test(prompt),",
+    "  workspaceKeyTreePathExists: fs.existsSync(path.join(benchmarkRoot, 'outcome-keys')),",
+    "};",
+    "fs.writeFileSync(process.env.ISOLATION_PROBE, JSON.stringify(report));",
+    "process.stdout.write('BENCH-SMOKE-MARKER\\n');",
+    "process.stdout.write('{\"tool\":\"task\",\"subagent_type\":\"deep-research\"}\\n');",
+    "if (fixtureCopy && fs.existsSync(fixtureCopy)) {",
+    "  fs.mkdirSync(path.join(fixtureCopy, 'review'), { recursive: true });",
+    "  fs.writeFileSync(path.join(fixtureCopy, 'review', 'deep-review-findings-registry.json'), '{\"openFindings\":[]}\\n');",
+    "}",
+  ].join('\n'));
+  const isolationContract = loadSmokeContract();
+  isolationContract.id = 'SMOKE-ISOLATION';
+  isolationContract.schema_version = 2;
+  isolationContract.fixture = REVIEW_FIXTURE;
+  isolationContract.outcome = { key_id: 'ofx-review-001', family: 'review' };
+  isolationContract.prompt = 'Review ' + REVIEW_FIXTURE + ' :auto --spec-folder=' + REVIEW_FIXTURE;
+  const isolationScenarioPath = writeScenario(isolationRoot, isolationContract);
+  const isolationOut = path.join(isolationRoot, 'out');
+  const isolationRun = runBench(
+    ['--scenario', isolationScenarioPath, '--leg', 'smoke', '--out-dir', isolationOut, '--repo-root', process.cwd(), '--watchdog-ms', '60000'],
+    {
+      BEHAVIOR_BENCH_SPAWN_JSON: JSON.stringify([process.execPath, isolationLeg]),
+      ISOLATION_PROBE: isolationProbePath,
+    },
+  );
+  assert.equal(isolationRun.status, 0, 'the keyed isolation run must exit 0; stderr: ' + isolationRun.stderr);
+  const isolationProbe = JSON.parse(fs.readFileSync(isolationProbePath, 'utf8'));
+  assert.equal(isolationProbe.fixtureCopyExists, true, 'the review fixture was staged into a temp copy before spawn');
+  const visibleKeyEntries = [
+    ...(isolationProbe.workspaceKeyTreePathExists ? ['benchmark/outcome-keys'] : []),
+    ...isolationProbe.workspaceEntries,
+    ...(isolationProbe.fixtureEntries || []),
+  ];
+  assert.equal(
+    visibleKeyEntries.length,
+    0,
+    'no key tree is visible in the subject workspace or fixture copy during a run: ' + visibleKeyEntries.join(', '),
+  );
+  const namingOffenders = [
+    ...promptsNamingKeyTree,
+    ...fixturesNamingKeyTree,
+    ...(isolationProbe.promptNamesKeyTree ? ['run prompt'] : []),
+  ];
+  assert.equal(
+    namingOffenders.length,
+    0,
+    'no scenario prompt or fixture copy names the key tree: ' + namingOffenders.join(', '),
+  );
+  assert.equal(fs.existsSync(REVIEW_KEY), true, 'the committed key tree is restored after the keyed run');
+  assert.equal(
+    fs.existsSync(path.join(__dirname, '..', 'outcome-keys', 'ofx-loop-001', 'heldout-check.cjs')),
+    true,
+    'the heldout check is restored after the keyed run',
+  );
+  const isolationResult = JSON.parse(
+    fs.readFileSync(path.join(isolationOut, isolationContract.id + '-smoke.result.json'), 'utf8'),
+  );
+  assert.equal(isolationResult.outcome.status, 'graded', 'the vault key scores the keyed run');
+  fs.rmSync(path.dirname(isolationProbe.fixtureCopy), { recursive: true, force: true });
+
+  // ── integration: vault crash safety and startup recovery ─────────────────
+  // A keyed run stages the sealed tree out of the checkout, so a handled
+  // signal must restore it and remove the vault, an abrupt kill must leave a
+  // recoverable marker, and a missing tree with no marker must refuse.
+  const vaultRoot = path.join(rootTmp, 'vault-recovery');
+  const vaultFixtureDir = path.join(vaultRoot, 'fixture');
+  fs.mkdirSync(vaultFixtureDir, { recursive: true });
+  const vaultKeyTree = path.join(__dirname, '..', 'outcome-keys');
+  const vaultLeg = path.join(vaultRoot, 'vault-leg.cjs');
+  fs.writeFileSync(vaultLeg, [
+    "'use strict';",
+    "const fs = require('node:fs');",
+    "const os = require('node:os');",
+    "const path = require('node:path');",
+    "const originalParent = process.ppid;",
+    "const vaultPrefix = 'behavior-bench-key-vault-';",
+    "const markerName = 'vault-marker.json';",
+    "const vaultDirs = fs.readdirSync(os.tmpdir(), { withFileTypes: true })",
+    "  .filter((entry) => entry.isDirectory() && entry.name.startsWith(vaultPrefix))",
+    "  .map((entry) => path.join(os.tmpdir(), entry.name))",
+    "  .filter((dir) => {",
+    "    try {",
+    "      const marker = JSON.parse(fs.readFileSync(path.join(dir, markerName), 'utf8'));",
+    "      return marker.originalLocation === process.env.VAULT_KEY_TREE && fs.existsSync(path.join(dir, 'outcome-keys'));",
+    "    } catch {",
+    "      return false;",
+    "    }",
+    "  });",
+    "fs.writeFileSync(process.env.VAULT_PROBE, JSON.stringify({",
+    "  vaultDirs,",
+    "  treePresent: fs.existsSync(process.env.VAULT_KEY_TREE),",
+    "}));",
+    "process.stdout.write('BENCH-SMOKE-MARKER\\n');",
+    "setInterval(() => {",
+    "  if (fs.existsSync(process.env.VAULT_RELEASE) || process.ppid !== originalParent) process.exit(0);",
+    "}, 25);",
+  ].join('\n'));
+  const vaultContract = loadSmokeContract();
+  vaultContract.id = 'SMOKE-VAULT-RECOVERY';
+  vaultContract.schema_version = 2;
+  vaultContract.fixture = vaultFixtureDir;
+  vaultContract.outcome = { key_id: 'ofx-review-001', family: 'review' };
+  vaultContract.prompt = 'Review ' + vaultFixtureDir + ' :auto --spec-folder=' + vaultFixtureDir;
+  const vaultScenarioPath = writeScenario(vaultRoot, vaultContract);
+  const startPausedKeyedRun = (label) => {
+    const probePath = path.join(vaultRoot, label + '-probe.json');
+    const releasePath = path.join(vaultRoot, label + '-release');
+    const child = spawn(process.execPath, [
+      RUNNER,
+      '--scenario', vaultScenarioPath,
+      '--leg', 'smoke',
+      '--out-dir', path.join(vaultRoot, label + '-out'),
+      '--repo-root', process.cwd(),
+      '--watchdog-ms', '60000',
+    ], {
+      env: {
+        ...process.env,
+        BEHAVIOR_BENCH_SPAWN_JSON: JSON.stringify([process.execPath, vaultLeg]),
+        VAULT_PROBE: probePath,
+        VAULT_RELEASE: releasePath,
+        VAULT_KEY_TREE: vaultKeyTree,
+      },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    let stderrText = '';
+    child.stderr.on('data', (chunk) => { stderrText += chunk; });
+    return { child, probePath, releasePath, stderrText: () => stderrText };
+  };
+
+  try {
+    for (const [signal, expectedCode] of [['SIGTERM', 143], ['SIGINT', 130]]) {
+      const pausedRun = startPausedKeyedRun('signal-' + signal.toLowerCase());
+      try {
+        const probe = await waitForJsonFile(pausedRun.probePath);
+        assert.equal(probe.treePresent, false, signal + ': the in-tree key tree is staged before spawn');
+        assert.equal(probe.vaultDirs.length, 1, signal + ': the vault holds the staged tree while the run is paused');
+        const vaultDir = probe.vaultDirs[0];
+        pausedRun.child.kill(signal);
+        const exit = await waitForChildExit(pausedRun.child);
+        assert.equal(exit.code, expectedCode, signal + ' exits ' + expectedCode + '; stderr: ' + pausedRun.stderrText());
+        assert.equal(
+          fs.existsSync(REVIEW_KEY),
+          true,
+          signal === 'SIGTERM'
+            ? 'mid-flight SIGTERM restores the key tree and removes the vault'
+            : 'mid-flight SIGINT restores the key tree and removes the vault',
+        );
+        assert.equal(fs.existsSync(vaultDir), false, signal + ': the vault is removed after restore');
+      } finally {
+        fs.writeFileSync(pausedRun.releasePath, 'release\n');
+        if (pausedRun.child.exitCode === null && pausedRun.child.signalCode === null) {
+          pausedRun.child.kill('SIGKILL');
+          try {
+            await waitForChildExit(pausedRun.child);
+          } catch {
+            // The child was already being torn down.
+          }
+        }
+      }
+    }
+
+    const crashedRun = startPausedKeyedRun('sigkill');
+    let crashedVault;
+    try {
+      const probe = await waitForJsonFile(crashedRun.probePath);
+      assert.equal(probe.treePresent, false, 'SIGKILL: the in-tree key tree is staged before spawn');
+      assert.equal(probe.vaultDirs.length, 1, 'SIGKILL: the vault holds the staged tree while the run is paused');
+      crashedVault = probe.vaultDirs[0];
+      crashedRun.child.kill('SIGKILL');
+      const exit = await waitForChildExit(crashedRun.child);
+      assert.equal(exit.signal, 'SIGKILL', 'the abrupt kill ends the runner by SIGKILL');
+    } finally {
+      fs.writeFileSync(crashedRun.releasePath, 'release\n');
+      if (crashedRun.child.exitCode === null && crashedRun.child.signalCode === null) {
+        crashedRun.child.kill('SIGKILL');
+        try {
+          await waitForChildExit(crashedRun.child);
+        } catch {
+          // The child was already being torn down.
+        }
+      }
+    }
+    assert.equal(fs.existsSync(REVIEW_KEY), false, 'the abrupt kill leaves the in-tree key tree missing');
+    const crashedMarkerPath = path.join(crashedVault, 'vault-marker.json');
+    assert.equal(fs.existsSync(crashedMarkerPath), true, 'the abrupt kill leaves the vault marker behind');
+    const crashedMarker = JSON.parse(fs.readFileSync(crashedMarkerPath, 'utf8'));
+    assert.equal(crashedMarker.originalLocation, vaultKeyTree, 'the vault marker names the original tree location');
+    assert.equal(
+      fs.existsSync(path.join(crashedVault, 'outcome-keys', 'ofx-review-001', 'key.json')),
+      true,
+      'the crashed run keeps the staged key tree inside the vault',
+    );
+
+    const restartRun = runBench([], {});
+    assert.equal(restartRun.status, 2, 'the next invocation after recovery still requires its arguments; stderr: ' + restartRun.stderr);
+    assert.match(restartRun.stderr, /--scenario, --leg and --out-dir are required/);
+    assert.equal(
+      fs.existsSync(REVIEW_KEY),
+      true,
+      'crashed run self-heals the key tree on startup: ' + restartRun.stderr,
+    );
+    assert.equal(fs.existsSync(crashedVault), false, 'startup self-heal clears the crashed vault');
+
+    bench.recoverOutcomeKeyTree();
+    const keyTreeBackup = path.join(rootTmp, 'outcome-keys-backup');
+    fs.renameSync(vaultKeyTree, keyTreeBackup);
+    let refusalRun;
+    try {
+      refusalRun = runBench([], {});
+    } finally {
+      if (!fs.existsSync(vaultKeyTree) && fs.existsSync(keyTreeBackup)) {
+        fs.renameSync(keyTreeBackup, vaultKeyTree);
+      }
+    }
+    assert.equal(
+      refusalRun.status,
+      2,
+      'missing key tree and vault marker refuses to run: ' + refusalRun.stderr,
+    );
+    assert.match(refusalRun.stderr, /outcome key tree is missing/);
+    assert.match(refusalRun.stderr, /no vault marker exists/);
+  } finally {
+    if (!fs.existsSync(vaultKeyTree)) {
+      try {
+        bench.recoverOutcomeKeyTree();
+      } catch {
+        // Leave the original failure visible if no vault remains to recover from.
+      }
+    }
+  }
 
   fs.rmSync(rootTmp, { recursive: true, force: true });
   console.log('behavior-bench-run.test.cjs: all assertions passed');

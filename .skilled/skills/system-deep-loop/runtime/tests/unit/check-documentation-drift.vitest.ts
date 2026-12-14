@@ -8,10 +8,11 @@
 // column of the library table against the wiring trace, each
 // `verified-by` marker against the script its fence runs, each `include`
 // marker against the declaration or line span it quotes, every countable-fact
-// span against the count its key names, and every path a facts doc, the
-// benchmark README or a behavior-benchmark scenario names. Facts
-// cases build a fixture root and spawn the real script with --facts, so the
-// tested surface is the CLI the operator runs. The packet-count case spawns the
+// span against the count its key names, every path a facts doc, the
+// benchmark README or a behavior-benchmark scenario names, and every literal
+// committed outcome key path in a Markdown doc outside the benchmark tests.
+// Facts cases build a fixture root and spawn the real script with --facts, so
+// the tested surface is the CLI the operator runs. The packet-count case spawns the
 // same CLI with --mismatch, and the live-tree case records the state the later
 // documentation fixes must reach. The marker case calls the exported
 // `scanMarkers` directly, because no flag reaches that shared helper. The wiring
@@ -57,6 +58,11 @@ const INCLUDE_SOURCE_REL = '.skilled/skills/system-deep-loop/runtime/lib/deep-lo
 const INCLUDE_DOC_REL = '.skilled/skills/system-deep-loop/runtime/references/state-format.md';
 const CLAIM_DOC_REL = '.skilled/skills/system-deep-loop/deep-research/count-claims.md';
 const MODE_REGISTRY_REL = '.skilled/skills/system-deep-loop/mode-registry.json';
+const OUTCOME_KEYS_REL =
+  '.skilled/skills/system-deep-loop/shared/behavior-benchmark/outcome-keys';
+const OUTCOME_KEY_DOC_REL = 'specs/example/outcome-key-paths.md';
+const OUTCOME_KEY_BENCHMARK_TEST_DOC_REL =
+  '.skilled/skills/system-deep-loop/shared/behavior-benchmark/tests/fixtures/leak-note.md';
 const INCLUDE_SOURCE = [
   'export interface IncludeSample {',
   '  name: string;',
@@ -1041,6 +1047,48 @@ describe('check-documentation-drift.cjs --facts', () => {
     );
     expect(errors).toEqual([]);
     expect(result.status).toBe(raw.length === errors.length ? 0 : 1);
+  });
+});
+
+describe('check-documentation-drift.cjs OUTCOME_KEY_PATH_LITERAL', () => {
+  it('reports a Markdown doc that spells a literal committed outcome key path and names the doc and line', () => {
+    withFixture(
+      {
+        [`${OUTCOME_KEYS_REL}/ofx-review-001/key.json`]: '{}\n',
+        [OUTCOME_KEY_DOC_REL]:
+          '# Keys\n\nRead `outcome-keys/ofx-review-001/key.json` before the run.\n',
+      },
+      (root) => {
+        const result = runFacts(root);
+        expect(result.status).toBe(1);
+        expect(factsErrors(result)).toContain(
+          `facts: ${OUTCOME_KEY_DOC_REL}:3: OUTCOME_KEY_PATH_LITERAL names literal key path `
+            + 'outcome-keys/ofx-review-001; write outcome-keys/<key_id>',
+        );
+      },
+    );
+  });
+
+  it('accepts placeholder and wildcard forms and skips non-doc files and benchmark test fixtures', () => {
+    withFixture(
+      {
+        [`${OUTCOME_KEYS_REL}/ofx-review-001/key.json`]: '{}\n',
+        [OUTCOME_KEY_DOC_REL]: [
+          '# Keys',
+          '',
+          'Use `outcome-keys/<key_id>/key.json`, `outcome-keys/*/key.json` or `outcome-keys/ofx-*`.',
+          '',
+        ].join('\n'),
+        'tools/note.cjs': "const literal = 'outcome-keys/ofx-review-001/key.json';\n",
+        [OUTCOME_KEY_BENCHMARK_TEST_DOC_REL]:
+          'Fixture note naming outcome-keys/ofx-review-001/key.json.\n',
+      },
+      (root) => {
+        const result = runFacts(root);
+        expect(result.status).toBe(0);
+        expect(factsErrors(result)).toEqual([]);
+      },
+    );
   });
 });
 

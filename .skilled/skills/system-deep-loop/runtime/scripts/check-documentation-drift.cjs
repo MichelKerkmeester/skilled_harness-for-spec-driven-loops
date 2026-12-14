@@ -70,6 +70,10 @@ const MARKER_KINDS = new Set(['verified-by', 'include', 'n']);
 const FACTS_INCLUDE_SPAN = /^L(\d+)-L(\d+)$/u;
 const FACTS_BENCHMARK_README = `${FACTS_SKILL_ROOT}/benchmark/README.md`;
 const FACTS_SCENARIO_ROOT = 'behavior-benchmark/scenarios';
+const OUTCOME_KEYS_ROOT = `${FACTS_SKILL_ROOT}/shared/behavior-benchmark/outcome-keys`;
+const OUTCOME_KEY_PATH_RULE = 'OUTCOME_KEY_PATH_LITERAL';
+const OUTCOME_KEY_SCAN_SKIP_DIRS = new Set(['node_modules', '.git']);
+const OUTCOME_KEY_BENCHMARK_TESTS_PREFIX = 'behavior-benchmark/tests/';
 // A doc names a repository path, except in the benchmark README, which names its own
 // archive folders from the hub root.
 const FACTS_NAMED_PATH_PREFIXES = ['.skilled/', '.opencode/', '.github/', 'specs/'];
@@ -1099,6 +1103,59 @@ function collectFactsNamedPathFiles(root) {
   return files;
 }
 
+/** Lists the committed key directory names under the benchmark key tree, so the rule rejects real key ids rather than every segment after `outcome-keys/`. */
+function committedOutcomeKeyNames(root) {
+  const keyRoot = path.resolve(root, OUTCOME_KEYS_ROOT);
+  if (!fs.existsSync(keyRoot)) return [];
+  return fs.readdirSync(keyRoot, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort();
+}
+
+/** Lists the Markdown docs the outcome-key path rule reads, skipping installed dependencies, VCS state and benchmark test fixtures that may spell key paths to exercise the leak guard. */
+function collectOutcomeKeyPathDocs(root) {
+  const files = [];
+  function walk(folder) {
+    for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
+      if (OUTCOME_KEY_SCAN_SKIP_DIRS.has(entry.name)) continue;
+      const child = path.join(folder, entry.name);
+      if (entry.isDirectory()) {
+        walk(child);
+        continue;
+      }
+      if (!entry.isFile() || !entry.name.endsWith('.md')) continue;
+      if (factsRelative(root, child).includes(OUTCOME_KEY_BENCHMARK_TESTS_PREFIX)) continue;
+      files.push(child);
+    }
+  }
+  if (fs.existsSync(root)) walk(root);
+  return files;
+}
+
+/** Reports each Markdown line that spells a literal committed outcome key path, because a subject that reads the doc can echo the path and void its own run. */
+function factsOutcomeKeyPathErrors(root) {
+  const names = committedOutcomeKeyNames(root);
+  if (names.length === 0) return [];
+  const escaped = names.map((name) => name.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&'));
+  const literal = new RegExp(`outcome-keys/(?:${escaped.join('|')})(?![A-Za-z0-9_-])`, 'gu');
+  const errors = [];
+  for (const filePath of collectOutcomeKeyPathDocs(root)) {
+    const relativeFile = factsRelative(root, filePath);
+    const content = read(filePath);
+    if (!content.includes('outcome-keys/')) continue;
+    content.split(/\r?\n/u).forEach((line, index) => {
+      for (const match of line.matchAll(literal)) {
+        errors.push(
+          `facts: ${relativeFile}:${index + 1}: ${OUTCOME_KEY_PATH_RULE} names literal key path `
+            + `${match[0]}; write outcome-keys/<key_id>`,
+        );
+      }
+    });
+  }
+  return errors;
+}
+
 /**
  * Checks every path the facts docs, the benchmark README and the behavior-benchmark scenarios name,
  * so a doc that points at a moved or retired tree fails instead of sending an operator to a folder
@@ -1127,7 +1184,7 @@ function factsNamedPathErrors(root) {
   return errors;
 }
 
-/** Checks the facts docs under a root for executor-count, file-reference, routing, gate-status, library-wiring, verified-by marker, include marker, claim-span and named-path drift; returns `{ errors }`, or `{ fatal }` when the executor kinds cannot be parsed. */
+/** Checks the facts docs under a root for executor-count, file-reference, routing, gate-status, library-wiring, verified-by marker, include marker, claim-span, named-path and outcome-key path literal drift; returns `{ errors }`, or `{ fatal }` when the executor kinds cannot be parsed. */
 function runFacts(root = REPO_ROOT) {
   const executorConfigPath = path.resolve(root, FACTS_EXECUTOR_CONFIG);
   const kindCount = executorKindCount(executorConfigPath);
@@ -1144,6 +1201,7 @@ function runFacts(root = REPO_ROOT) {
   errors.push(...factsIncludeErrors(root));
   errors.push(...factsClaimErrors(root));
   errors.push(...factsNamedPathErrors(root));
+  errors.push(...factsOutcomeKeyPathErrors(root));
   for (const filePath of collectFactsFiles(root)) {
     const relativeFile = factsRelative(root, filePath);
     const lines = read(filePath).split(/\r?\n/u);

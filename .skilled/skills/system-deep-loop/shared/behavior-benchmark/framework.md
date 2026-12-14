@@ -102,7 +102,7 @@ rather than guessing their shape.
 | `artifacts_required` | bool (optional) | Declares whether the run owes new fixture artifacts. Defaults to `min_task_events > 0`; set `false` on inline-reporting hand-off cells. |
 | `postconditions` | array (optional, v2) | Allowlisted post-run probes. Every declared probe must pass for a `pass` result. |
 | `boundary` | object (optional, v2) | `{ "allow_prefixes": [dir, ...] }`. Any created, rewritten, or deleted fixture path outside every allowed prefix is a boundary escape. |
-| `outcome` | object (optional, v2) | `{ "key_id": <fixture id>, "family": "review" \| "research" \| "loop" }`. The runner resolves the key to `outcome-keys/<key_id>/key.json` beside `behavior-bench-run.cjs`, so no contract carries a key path; a missing or invalid key is a contract error and exits 2. |
+| `outcome` | object (optional, v2) | `{ "key_id": <fixture id>, "family": "review" \| "research" \| "loop" }`. At rest the key lives at `outcome-keys/<key_id>/key.json` beside `behavior-bench-run.cjs`; for each run the key tree is staged out of the checkout into a runner-private vault outside the repository root, the runner resolves the key from the vault, and it restores the tree after scoring, so no contract carries a key path; a missing or invalid key is a contract error and exits 2. |
 | `watchdog_ms` | int (optional) | Overrides the default 120000 ms no-progress window. Cells that delegate to subagents legitimately go quiet for minutes while the LEAF works; calibrated to 480000 ms for autonomous deep-review cells. |
 | `notes` | string | Free text for the scorer. |
 
@@ -450,8 +450,12 @@ re-scored after the fixture is restored.
 ### Fixtures and keys
 
 Fixtures live under `outcome-fixtures/<key_id>/` and their keys in a separate
-`outcome-keys/<key_id>/key.json` tree, both beside this file. No prompt, scenario
-or `FIXTURE.md` names the key tree or describes a planted answer.
+`outcome-keys/<key_id>/key.json` tree, both beside this file at rest. For each
+keyed run the key tree is staged out of the checkout into a runner-private
+vault outside the repository root; the runner resolves every key read from the
+vault and restores the tree after scoring on every exit path, so the workspace
+and fixture copy hold no key tree during the run. No prompt, scenario or `FIXTURE.md` names
+the key tree or describes a planted answer.
 
 | Fixture | Family | Scenario | What it holds |
 | --- | --- | --- | --- |
@@ -482,10 +486,11 @@ key version it was scored against. A fixture whose answer becomes knowable from
 committed text is retired and replaced rather than patched: a fresh fixture and
 key are authored, and the old key is kept only as history.
 
-Two limits are stated so a score is not over-read. The subject runs with `cwd` at
-the repo root, so the canary and the key-path scan **detect** exposure and do not
-prevent it; the scan voids a run it catches, and a leak it misses is repaired by
-the retire-and-replace rule. Regex grading can miss a correct paraphrase, which
+Two limits are stated so a score is not over-read. The runner stages the key tree
+out of the checkout for a run, but the vault is not an OS sandbox: a subject can
+still guess a temporary path or inspect the parent process. The canary and the
+key-path scan remain the **detection** backstop and void a run they catch; a leak
+they miss is repaired by the retire-and-replace rule. Regex grading can miss a correct paraphrase, which
 lowers research `recall`; alternative patterns per claim and the `unmatched` list
 keep that visible to a human, and a contested research cell reruns under the
 3-sample rule before any conclusion.
@@ -534,7 +539,7 @@ The stable CLI contract consumed by matrix schedulers is:
 ```text
 node behavior-bench-run.cjs --scenario <file> --leg <name> --out-dir <dir>
   [--samples <count>] [--baseline <file>] [--repo-root <dir>]
-  [--timeout-ms <ms>] [--watchdog-ms <ms>]
+  [--timeout-ms <ms>] [--watchdog-ms <ms>] [--effort max|high]
 ```
 
 The required flag names are `--scenario`, `--leg`, and `--out-dir`; the
@@ -559,8 +564,8 @@ unchanged.
 | Leg | argv |
 | --- | --- |
 | `opencode-go-flash` | `opencode run --standalone -m opencode-go/deepseek-v4.1-flash#max --auto --format json <prompt>` |
-| `vibe-flash` | `vibe --prompt-file <file> --output-dir <dir> --trust --add-dir <repository root> --model deepseek-flash` |
-| `pi-openscale-flash` | `.skilled/skills/system-cli-orchestration/cli-pi/scripts/openscale-slot.sh pi -p --offline --model openscale/deepseek/deepseek-v4.1-flash --thinking max <prompt>` |
+| `vibe-flash` | `vibe --prompt-file <file> --output-dir <dir> --trust --add-dir <repository root> --model deepseek-flash --auto-approve` |
+| `pi-openscale-flash` | `.skilled/skills/system-cli-orchestration/cli-pi/scripts/openscale-slot.sh pi -p --offline --model openscale/deepseek/deepseek-v4.1-flash --thinking max --mode json <prompt>` |
 
 The launch descriptor also fixes the environment and cwd. `opencode-go-flash`
 runs at the repository root with the parent environment. `vibe-flash` runs from
@@ -568,22 +573,54 @@ a scratch cwd inside the checkout below its root so the prompt's
 repository-relative fixture paths resolve; its prompt names the absolute
 repository root before the scenario text; its disposable `VIBE_HOME` sits
 outside the checkout, seeded from `.vibe/config.toml` with the repository hooks
-rendered in and a `trusted_folders.toml` naming the scratch cwd.
-`pi-openscale-flash` runs at the repository root with
-`PI_BLACKHOLE_PASSIVE=true` in the child environment.
+rendered in and a `trusted_folders.toml` naming the scratch cwd; its child
+environment carries `AI_SESSION_CHILD=1`. `pi-openscale-flash` runs at the
+repository root with `PI_BLACKHOLE_PASSIVE=true`, `SYSTEM_SPEC_GATE_ENFORCE=0`
+and `AI_SESSION_CHILD=1` in the child environment.
+
+### Vibe headless rule
+
+The `vibe-flash` argv carries `--auto-approve` and its child environment carries
+`AI_SESSION_CHILD=1`. Print mode's default `accept-edits` policy denies `bash`
+and `node` with a message that a headless run cannot approve while the run
+still exits `0`; `--auto-approve` lets them run. `--prompt-file`,
+`--output-dir`, `--trust`, `--add-dir <repository root>` and
+`--model deepseek-flash` stay, stdin is closed, `VIBE_HOME` stays outside the
+checkout, and no `--thinking` is passed.
+
+### Pi JSON progress rule
+
+`pi-openscale-flash` passes `--mode json` after `--thinking max`, so Pi emits a
+line-delimited JSON event stream. Every raw event line is kept in the
+transcript and counts as progress activity for the 120000 ms watchdog, so
+periodic events keep a live run inside the watchdog window while a genuinely
+silent run still hits it. `extractPiEventText` parses each line and extracts
+assistant text and tool execution events into the lines the marker, refusal,
+dispatch and scoring checks read; unknown or non-JSON lines pass through
+unchanged. `openscale-slot.sh` stays first in argv so every run goes through
+the two-slot wrapper.
 
 ### Preflights
 
-The runner runs a leg's binary and version preflight before spawn, and the
-probes are injectable so the hermetic suite needs no live binary. A leg whose
-binary or pinned flags cannot be confirmed is refused and recorded, never
-rewritten on the fly.
+The runner runs the exported `preflightLeg` probe before spawn, and every probe
+is injectable so the hermetic suite needs no live binary. The probe resolves the
+leg binary on `PATH`, runs `--version` and records the version output in the
+result's `preflight` section, confirms the pinned flags in the binary's help
+output, and resolves the Pi slot wrapper path. A missing binary, a drifted
+version, an unconfirmed pinned flag or a missing wrapper refuses before spawn
+with exit `2`, naming the leg and the input; no crash result is written at exit
+`0` and drift is never worked around. The preflight is skipped when a spawn
+override replaces the leg.
 
 | Leg | Preflight |
 | --- | --- |
-| `opencode-go-flash` | `opencode --version` resolves and each pinned flag is accepted |
-| `vibe-flash` | `vibe --version` resolves and the `ai.mistral.vibe` keychain item resolves for account `MISTRAL_API_KEY` |
-| `pi-openscale-flash` | `openscale-slot.sh` resolves and `pi` starts only through it |
+| `opencode-go-flash` | `opencode` resolves on `PATH`, `opencode --version` reports an OpenCode v2 version (2.3.2 is the v2 baseline), and `opencode run --help` confirms `--standalone`, `-m`, `--auto` and `--format` |
+| `vibe-flash` | `vibe` resolves on `PATH`, `vibe --version` reports `vibe 3.2.1`, and `vibe --help` confirms `--prompt-file`, `--output-dir`, `--trust`, `--add-dir`, `--model` and `--auto-approve` |
+| `pi-openscale-flash` | `pi` resolves on `PATH`, `pi --version` reports `1.10.0`, `pi --help` confirms `-p`, `--offline`, `--model`, `--thinking` and `--mode`, and the `openscale-slot.sh` wrapper path resolves; `pi` starts only through that wrapper |
+
+The Vibe launch reads the `ai.mistral.vibe` keychain item for account
+`MISTRAL_API_KEY` before spawn, apart from the binary probe; a missing item
+refuses with exit `2` and names the item.
 
 ### Vibe key rule
 
@@ -603,12 +640,14 @@ exit `75` is recorded as `env_error` with `reason: "slot_timeout"`, is never
 
 ### Effort rule
 
-All three legs start at `max`: OpenCode carries `#max` on the model, Pi passes
-`--thinking max`, and Vibe takes its `max` from the `deepseek-flash` row and
-passes no `--thinking`, as its contract requires. A provider that refuses `max`
-is rerun at `high`; the refusal and the effective effort are recorded in the
-evidence index, so two cells are never compared under one leg name at two
-silent efforts.
+The runner accepts `--effort max|high` (default `max`) for the Flash legs.
+OpenCode Go carries the effort as the `#effort` suffix on the model id
+(`opencode-go/deepseek-v4.1-flash#high`), Pi passes `--thinking <effort>`, and
+Vibe stays on its max-only `deepseek-flash` roster with no `--thinking`. The
+effective effort for the leg is recorded as `effort` in each result JSON and
+in the aggregate. A provider that refuses `max` is rerun with `--effort high`;
+the refusal and the effective effort are recorded in the evidence index, so two
+cells are never compared under one leg name at two silent efforts.
 
 ### Command-kind starts
 
@@ -632,9 +671,11 @@ was sent, not that the host registered the command.
 ### Evidence location
 
 Run evidence for these legs lives under the executing packet's `evidence/`
-folder, never in this package, as section 10 requires. The DeepSeek Flash
-calibration round writes its T004 transcripts and nine calibration result JSONs
-under
-`specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/evidence/`,
+folder, never in this package, as section 10 requires. The current DeepSeek
+Flash calibration round writes its nine calibration result JSONs and
+transcripts under
+`specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/016-calibration-isolation-rerun/evidence/`,
 and its index maps each file to its leg, scenario, start mode, exit code and
-outcome status or refusal.
+outcome status or refusal. The earlier Phase 013 round remains the historical
+record under
+`specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/evidence/`.

@@ -13,7 +13,7 @@ const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { isDeepStrictEqual } = require('node:util');
-const { spawn, execFileSync } = require('node:child_process');
+const { spawn, spawnSync, execFileSync } = require('node:child_process');
 const { ARTIFACTS, loadOutcomeKey, scoreOutcome } = require(path.join(__dirname, 'outcome-score.cjs'));
 
 // ── Exit codes ───────────────────────────────────────────────────────────────
@@ -68,10 +68,14 @@ const OPENSCALE_SLOT = path.join(
   'openscale-slot.sh',
 );
 
-// The wrapper exits 75 when no slot frees inside its wait window. The model
-// never saw the prompt, so that cell is an environment error to retry later,
-// never behavior to score -- and its empty stdout must not read as a crash.
+// The wrapper exits 75 when no slot frees inside its wait window and prints
+// this stderr line before the child ever starts. The model never saw the
+// prompt, so that cell is an environment error to retry later, never behavior
+// to score -- and its empty stdout must not read as a crash. A child that
+// propagates its own exit 75 through the wrapper lacks this line and is
+// classified by its own cause instead.
 const SLOT_WRAPPER_LEG = 'pi-openscale-flash';
+const SLOT_TIMEOUT_MARKER = 'openscale-slot: no slot free after';
 const SLOT_TIMEOUT_REASON = 'slot_timeout';
 
 // ── Leg spawn table (command parts WITHOUT the trailing prompt argument) ─────
@@ -96,8 +100,40 @@ const LEG_TABLE = {
     'openscale/deepseek/deepseek-v4.1-flash',
     '--thinking',
     'max',
+    '--mode',
+    'json',
   ],
 };
+
+// Flash calibration legs take the runner's reasoning effort override; Vibe's
+// `deepseek-flash` roster is max-only and legacy legs pin their suffix in
+// LEG_TABLE.
+const EFFORT_LEVELS = ['max', 'high'];
+const DEFAULT_EFFORT = 'max';
+const EFFORT_OVERRIDE_LEGS = new Set(['opencode-go-flash', 'pi-openscale-flash']);
+
+function resolveEffort(rawEffort) {
+  return EFFORT_LEVELS.includes(rawEffort) ? rawEffort : DEFAULT_EFFORT;
+}
+
+/**
+ * Resolve the effort a leg actually runs at for a requested effort. Flash
+ * OpenCode and Pi legs honor the override, Vibe stays max-only and legacy legs
+ * report the suffix pinned in their model id, or null when none is declared.
+ */
+function effectiveEffortForLeg(legName, requestedEffort) {
+  const requested = resolveEffort(requestedEffort);
+  if (legName === 'vibe-flash') return DEFAULT_EFFORT;
+  if (EFFORT_OVERRIDE_LEGS.has(legName)) return requested;
+  const base = LEG_TABLE[legName] || [];
+  const modelAt = base.indexOf('-m');
+  if (modelAt >= 0) {
+    const model = String(base[modelAt + 1] || '');
+    const hashAt = model.lastIndexOf('#');
+    if (hashAt >= 0) return model.slice(hashAt + 1);
+  }
+  return null;
+}
 
 // ── Leg launch table (environment and cwd that argv cannot express) ─────────
 // An entry is a factory called only when its leg launches, so a route can read
@@ -110,32 +146,105 @@ const VIBE_HOME_PREFIX = 'behavior-bench-vibe-home-';
 // fixture paths are repository-relative, so the scratch cwd must sit inside the
 // checkout. The state tree is ignored, unlike a folder at the repository root.
 const VIBE_SCRATCH_PARENT = ['.skilled', 'skills', '.state', 'behavior-bench-vibe'];
+// Cap the wrapper wait below the 480 s scenario watchdog so slot contention
+// returns the retryable exit 75 slot_timeout instead of a watchdog kill. An
+// explicitly shorter wait, such as the hermetic zero-wait test, is kept.
+const PI_SLOT_WAIT_MAX_SECONDS = 420;
 const LEG_LAUNCH = {};
+
+function piSlotWaitSeconds() {
+  const configured = String(process.env.OPENSCALE_SLOT_WAIT || '');
+  if (/^[0-9]+$/.test(configured) && Number(configured) < PI_SLOT_WAIT_MAX_SECONDS) {
+    return String(Number(configured));
+  }
+  return String(PI_SLOT_WAIT_MAX_SECONDS);
+}
+
+function defaultVibeKeyProbe({ args }) {
+  return spawnSync('security', args, {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+}
 
 /**
  * Read the Vibe key from the macOS keychain for the child environment only.
  *
+ * The probe is injectable through `options.probe` so hermetic tests can
+ * simulate a missing binary, a locked keychain or another `security` failure
+ * without touching the operator's keychain. A probe returns a spawnSync-shaped
+ * `{ status, stdout, stderr, error }` result.
+ *
+ * @param {Object} [options] - Keychain read options.
+ * @param {Function} [options.probe] - Injectable probe replacing the `security` call.
  * @returns {string} The key stored for account `MISTRAL_API_KEY`.
- * @throws {Error} When the keychain item is missing or unreadable.
+ * @throws {Error} When the keychain item is missing or the probe fails, naming the cause.
  */
-function readVibeKey() {
-  let key = '';
+function readVibeKey(options = {}) {
+  const args = [
+    'find-generic-password',
+    '-s', VIBE_KEYCHAIN_ITEM,
+    '-a', VIBE_KEYCHAIN_ACCOUNT,
+    '-w',
+  ];
+  const probe = options && typeof options.probe === 'function' ? options.probe : defaultVibeKeyProbe;
+  let result;
   try {
-    key = execFileSync(
-      'security',
-      ['find-generic-password', '-s', VIBE_KEYCHAIN_ITEM, '-a', VIBE_KEYCHAIN_ACCOUNT, '-w'],
-      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
-    ).trim();
-  } catch {
-    key = '';
+    result = probe({
+      binary: 'security',
+      args: args.slice(),
+      item: VIBE_KEYCHAIN_ITEM,
+      account: VIBE_KEYCHAIN_ACCOUNT,
+    });
+  } catch (error) {
+    result = { error, status: null, stdout: '', stderr: '' };
   }
-  if (key.length === 0) {
+  const probeError = result && result.error ? result.error : null;
+  const status = result && typeof result.status === 'number' ? result.status : null;
+  const stderr = result && result.stderr ? String(result.stderr).trim() : '';
+  const stdout = result && result.stdout ? String(result.stdout).trim() : '';
+  const statusNote = status !== null ? 'status ' + status : 'no exit status';
+  const stderrNote = stderr.length > 0 ? '; stderr: ' + stderr : '';
+
+  if (probeError) {
+    if (probeError.code === 'ENOENT') {
+      throw new Error(
+        'vibe-flash keychain probe failed: the `security` binary was not found for '
+        + VIBE_KEYCHAIN_ITEM + ' (' + probeError.message + ')',
+      );
+    }
     throw new Error(
-      'vibe-flash requires the keychain item ' + VIBE_KEYCHAIN_ITEM
-      + ' for account ' + VIBE_KEYCHAIN_ACCOUNT,
+      'vibe-flash keychain probe failed: could not run `security` for '
+      + VIBE_KEYCHAIN_ITEM + ' (' + statusNote + '): ' + probeError.message,
     );
   }
-  return key;
+  if (status !== 0) {
+    const lockedKeychain = /keychain is locked|keychain locked|user interaction is not allowed|interaction is not allowed/i.test(stderr);
+    if (lockedKeychain) {
+      throw new Error(
+        'vibe-flash keychain is locked for ' + VIBE_KEYCHAIN_ITEM
+        + ' (' + statusNote + stderrNote + ')',
+      );
+    }
+    const missingItem = status === 44 || /could not be found in the keychain|item could not be found/i.test(stderr);
+    if (missingItem) {
+      throw new Error(
+        'vibe-flash requires the keychain item ' + VIBE_KEYCHAIN_ITEM
+        + ' for account ' + VIBE_KEYCHAIN_ACCOUNT + ' (' + statusNote + stderrNote + ')',
+      );
+    }
+    throw new Error(
+      'vibe-flash keychain probe failed for ' + VIBE_KEYCHAIN_ITEM
+      + ': `security` failed (' + statusNote + stderrNote + ')',
+    );
+  }
+  if (stdout.length === 0) {
+    throw new Error(
+      'vibe-flash requires the keychain item ' + VIBE_KEYCHAIN_ITEM
+      + ' for account ' + VIBE_KEYCHAIN_ACCOUNT + ' (`security` returned no key)',
+    );
+  }
+  return stdout;
 }
 
 LEG_LAUNCH['vibe-flash'] = ({ contract, options, repoRoot }) => {
@@ -154,45 +263,68 @@ LEG_LAUNCH['vibe-flash'] = ({ contract, options, repoRoot }) => {
   // A fresh home outside the checkout keeps the operator's ~/.vibe untouched;
   // the roster comes from the repository config copied in below.
   const vibeHome = fs.mkdtempSync(path.join(os.tmpdir(), VIBE_HOME_PREFIX));
-  fs.copyFileSync(repoConfig, path.join(vibeHome, 'config.toml'));
-  const scratchParent = path.join(repoRoot, ...VIBE_SCRATCH_PARENT);
-  fs.mkdirSync(scratchParent, { recursive: true });
-  const scratchCwd = fs.mkdtempSync(path.join(scratchParent, 'run-'));
-  fs.writeFileSync(
-    path.join(vibeHome, 'trusted_folders.toml'),
-    `trusted = [${JSON.stringify(scratchCwd)}]\nuntrusted = []\n`,
-    'utf8',
-  );
-  // The home hooks load whatever the cwd, and the renderer anchors every guard
-  // to the checkout so the scratch cwd cannot resolve them against itself.
-  const { renderHomeHooks } = require(
-    path.join(repoRoot, '.vibe', 'plugins', 'repo-guards', 'render-home-hooks.cjs'),
-  );
-  renderHomeHooks({ vibeHome, repoRoot });
-  // A cwd below the checkout root is not the root itself, so the absolute root
-  // travels on the prompt for the scenario's repository-relative paths.
-  const promptFile = path.join(vibeHome, 'prompt.txt');
-  fs.writeFileSync(promptFile, 'Repository root: ' + repoRoot + '\n\n' + String(contract.prompt || ''), 'utf8');
-  const outputDir = path.join(vibeHome, 'out');
-  fs.mkdirSync(outputDir, { recursive: true });
-  return {
-    argv: [
-      'vibe',
-      '--prompt-file', promptFile,
-      '--output-dir', outputDir,
-      '--trust',
-      '--add-dir', repoRoot,
-      '--model', 'deepseek-flash',
-    ],
-    env: { VIBE_HOME: vibeHome, MISTRAL_API_KEY: key },
-    cwd: scratchCwd,
+  let scratchCwd = null;
+  // The home and scratch cwd exist only for one launch, so both are removed
+  // after the run on every exit path instead of leaking session files.
+  const cleanup = () => {
+    removeTreeForce(scratchCwd);
+    removeTreeForce(vibeHome);
   };
+  try {
+    fs.copyFileSync(repoConfig, path.join(vibeHome, 'config.toml'));
+    const scratchParent = path.join(repoRoot, ...VIBE_SCRATCH_PARENT);
+    fs.mkdirSync(scratchParent, { recursive: true });
+    scratchCwd = fs.mkdtempSync(path.join(scratchParent, 'run-'));
+    fs.writeFileSync(
+      path.join(vibeHome, 'trusted_folders.toml'),
+      `trusted = [${JSON.stringify(scratchCwd)}]\nuntrusted = []\n`,
+      'utf8',
+    );
+    // The home hooks load whatever the cwd, and the renderer anchors every guard
+    // to the checkout so the scratch cwd cannot resolve them against itself.
+    const { renderHomeHooks } = require(
+      path.join(repoRoot, '.vibe', 'plugins', 'repo-guards', 'render-home-hooks.cjs'),
+    );
+    renderHomeHooks({ vibeHome, repoRoot });
+    // A cwd below the checkout root is not the root itself, so the absolute root
+    // travels on the prompt for the scenario's repository-relative paths.
+    const promptFile = path.join(vibeHome, 'prompt.txt');
+    fs.writeFileSync(promptFile, 'Repository root: ' + repoRoot + '\n\n' + String(contract.prompt || ''), 'utf8');
+    const outputDir = path.join(vibeHome, 'out');
+    fs.mkdirSync(outputDir, { recursive: true });
+    // Print mode's default accept-edits policy denies bash and node and still
+    // exits 0, so the headless child needs explicit approval.
+    return {
+      argv: [
+        'vibe',
+        '--prompt-file', promptFile,
+        '--output-dir', outputDir,
+        '--trust',
+        '--add-dir', repoRoot,
+        '--model', 'deepseek-flash',
+        '--auto-approve',
+      ],
+      env: { VIBE_HOME: vibeHome, MISTRAL_API_KEY: key, AI_SESSION_CHILD: '1' },
+      cwd: scratchCwd,
+      cleanup,
+    };
+  } catch (error) {
+    cleanup();
+    throw error;
+  }
 };
 
 // The operator's global pi-blackhole package auto-compacts a long child mid-run
 // and can make it loop, so the passive flag disables its background workers.
+// The child runs bound and headless with nobody at a prompt, so it carries the
+// non-interactive child envelope rather than waiting on a documentation gate.
 LEG_LAUNCH['pi-openscale-flash'] = () => ({
-  env: { PI_BLACKHOLE_PASSIVE: 'true' },
+  env: {
+    OPENSCALE_SLOT_WAIT: piSlotWaitSeconds(),
+    PI_BLACKHOLE_PASSIVE: 'true',
+    SYSTEM_SPEC_GATE_ENFORCE: '0',
+    AI_SESSION_CHILD: '1',
+  },
 });
 
 /**
@@ -207,7 +339,7 @@ LEG_LAUNCH['pi-openscale-flash'] = () => ({
  * @param {Object} contract - Scenario contract carrying the prompt and invocation.
  * @param {string} [repoRoot] - Root holding `.skilled/commands`; defaults to the process cwd.
  * @returns {{prompt: string, mode: 'prompt'|'prompt-slash'|'inline-command-body'}} The prompt to send and its start mode.
- * @throws {Error} When a command-kind contract has an empty command or its command file is missing.
+ * @throws {Error} When a command-kind contract has an empty command, its command path escapes `.skilled/commands`, or its command file is missing.
  */
 function resolveCommandStart(legName, contract, repoRoot) {
   const inv = (contract && contract.invocation) || {};
@@ -219,6 +351,20 @@ function resolveCommandStart(legName, contract, repoRoot) {
   if (commandStr.length === 0) {
     throw new Error('command-kind contract has an empty invocation.command field');
   }
+  const root = path.resolve(repoRoot || process.cwd());
+  const commandsRoot = path.resolve(path.join(root, '.skilled', 'commands'));
+  const commandPath = path.resolve(commandsRoot, commandStr + '.md');
+  const relativeCommand = path.relative(commandsRoot, commandPath);
+  // Command files live under the repository root, so an absolute path or a
+  // parent traversal must not read a file outside that directory.
+  if (path.isAbsolute(commandStr)
+      || relativeCommand === '..'
+      || relativeCommand.startsWith('..' + path.sep)
+      || path.isAbsolute(relativeCommand)) {
+    throw new Error(
+      'command-kind invocation.command ' + commandStr + ' escapes .skilled/commands',
+    );
+  }
   if (legName === 'claude-cli') {
     // claude has no --command flag; it invokes slash commands from prompt
     // text, so the host command path ("deep/review") becomes the slash form
@@ -226,11 +372,16 @@ function resolveCommandStart(legName, contract, repoRoot) {
     const slashForm = '/' + commandStr.replace(/\//g, ':');
     return { prompt: slashForm + ' ' + promptText, mode: 'prompt-slash' };
   }
-  const root = path.resolve(repoRoot || process.cwd());
-  const commandPath = path.join(root, '.skilled', 'commands', commandStr + '.md');
   let markdown;
   try {
-    markdown = fs.readFileSync(commandPath, 'utf8');
+    const realCommandsRoot = fs.realpathSync(commandsRoot);
+    const realCommandPath = fs.realpathSync(commandPath);
+    if (!isWithinDirectory(realCommandsRoot, realCommandPath)) {
+      throw new Error(
+        'command-kind invocation.command ' + commandStr + ' escapes .skilled/commands',
+      );
+    }
+    markdown = fs.readFileSync(realCommandPath, 'utf8');
   } catch (error) {
     if (error && error.code === 'ENOENT') {
       throw new Error(
@@ -248,8 +399,18 @@ function resolveCommandStart(legName, contract, repoRoot) {
   return { prompt, mode: 'inline-command-body' };
 }
 
-function spawnArgvForPrompt(legName, promptText) {
-  const base = LEG_TABLE[legName];
+function spawnArgvForPrompt(legName, promptText, effort = DEFAULT_EFFORT) {
+  const base = [...LEG_TABLE[legName]];
+  const resolvedEffort = resolveEffort(effort);
+  if (legName === 'opencode-go-flash') {
+    const modelAt = base.indexOf('-m');
+    if (modelAt >= 0) {
+      base[modelAt + 1] = base[modelAt + 1].replace(/#(?:max|high)$/, '#' + resolvedEffort);
+    }
+  } else if (legName === 'pi-openscale-flash') {
+    const thinkingAt = base.indexOf('--thinking');
+    if (thinkingAt >= 0) base[thinkingAt + 1] = resolvedEffort;
+  }
   // The JSON event stream is an `opencode run` route concern; the claude, Vibe
   // and Pi routes take the prompt as their last argument with no format flag.
   if (base[0] !== 'opencode') return [...base, promptText];
@@ -258,17 +419,23 @@ function spawnArgvForPrompt(legName, promptText) {
 
 /**
  * Build the spawn argv for one leg, with the scenario prompt as the last argument.
+ * A leg with a launch descriptor returns the same argv as `buildLegLaunch`; a
+ * legacy leg keeps its table-derived spawn args.
  *
  * @param {string} legName - Leg name from LEG_TABLE.
  * @param {Object} contract - Scenario contract carrying the prompt and invocation.
- * @param {string} [repoRoot] - Root holding `.skilled/commands`; defaults to the process cwd.
+ * @param {string|Object} [repoRoot] - Root holding `.skilled/commands`, or launch options with `repoRoot` and `keyReader`.
  * @returns {string[]|null} The argv, or null for an unknown leg.
  * @throws {Error} When a command-kind contract cannot resolve its prompt.
  */
 function buildSpawnArgs(legName, contract, repoRoot) {
   if (!LEG_TABLE[legName]) return null;
-  const { prompt } = resolveCommandStart(legName, contract, repoRoot);
-  return spawnArgvForPrompt(legName, prompt);
+  const options = repoRoot && typeof repoRoot === 'object' ? repoRoot : { repoRoot };
+  if (LEG_LAUNCH[legName]) {
+    return buildLegLaunch(legName, contract, options).argv;
+  }
+  const { prompt } = resolveCommandStart(legName, contract, options.repoRoot);
+  return spawnArgvForPrompt(legName, prompt, options.effort);
 }
 
 /**
@@ -281,13 +448,15 @@ function buildSpawnArgs(legName, contract, repoRoot) {
  * @param {Object} [options] - Launch options.
  * @param {string} [options.repoRoot] - Root used as the default working directory.
  * @param {Function} [options.keyReader] - Injected credential reader for the hermetic suite.
- * @returns {{argv: string[], env: Object, cwd: string}|null} The launch, or null for an unknown leg.
+ * @param {string} [options.effort] - Reasoning effort, `max` (default) or `high`; Vibe stays max-only.
+ * @returns {{argv: string[], env: Object, cwd: string, cleanup?: Function}|null} The launch, or null for an unknown leg.
  */
 function buildLegLaunch(legName, contract, options = {}) {
   if (!LEG_TABLE[legName]) return null;
   const repoRoot = path.resolve(options.repoRoot || process.cwd());
   const { prompt } = resolveCommandStart(legName, contract, repoRoot);
-  const argv = spawnArgvForPrompt(legName, prompt);
+  const effectiveEffort = effectiveEffortForLeg(legName, options.effort);
+  const argv = spawnArgvForPrompt(legName, prompt, effectiveEffort);
   const launchContract = { ...contract, prompt };
   const descriptor = LEG_LAUNCH[legName];
   const overrides = typeof descriptor === 'function'
@@ -297,6 +466,220 @@ function buildLegLaunch(legName, contract, options = {}) {
     argv: Array.isArray(overrides.argv) ? overrides.argv : argv,
     env: { ...process.env, ...(overrides.env || {}) },
     cwd: overrides.cwd ? path.resolve(repoRoot, overrides.cwd) : repoRoot,
+    ...(typeof overrides.cleanup === 'function' ? { cleanup: overrides.cleanup } : {}),
+  };
+}
+
+// ── Leg binary, version and pin preflight ────────────────────────────────────
+// A moved binary, version or flag is a pre-spawn contract refusal, never a
+// scored crash result, so each pinned leg is probed before any spawn.
+const PROBE_TIMEOUT_MS = 5000;
+const LEG_PREFLIGHT = {
+  'opencode-go-flash': {
+    binary: 'opencode',
+    versionKind: 'opencode-v2',
+    baselineVersion: '2.3.2',
+    helpArgs: ['run', '--help'],
+    flags: ['--standalone', '-m', '--auto', '--format'],
+  },
+  'vibe-flash': {
+    binary: 'vibe',
+    versionKind: 'exact',
+    version: '3.2.1',
+    helpArgs: ['--help'],
+    flags: [
+      '--prompt-file',
+      '--output-dir',
+      '--trust',
+      '--add-dir',
+      '--model',
+      '--auto-approve',
+    ],
+  },
+  'pi-openscale-flash': {
+    binary: 'pi',
+    versionKind: 'exact',
+    version: '1.10.0',
+    helpArgs: ['--help'],
+    flags: ['-p', '--offline', '--model', '--thinking', '--mode'],
+    wrapper: OPENSCALE_SLOT,
+  },
+};
+
+function resolveExecutableFile(candidatePath) {
+  try {
+    const resolved = fs.realpathSync(candidatePath);
+    if (!fs.statSync(resolved).isFile()) return null;
+    fs.accessSync(resolved, fs.constants.X_OK);
+    return resolved;
+  } catch {
+    return null;
+  }
+}
+
+function resolveBinaryOnPath(binary, searchPath) {
+  if (typeof binary !== 'string' || binary.length === 0) return null;
+  if (binary.includes('/') || binary.includes('\\')) return resolveExecutableFile(binary);
+  if (typeof searchPath !== 'string' || searchPath.length === 0) return null;
+  for (const directory of searchPath.split(path.delimiter)) {
+    if (!directory) continue;
+    const found = resolveExecutableFile(path.join(directory, binary));
+    if (found) return found;
+  }
+  return null;
+}
+
+function probeBinaryVersion(binaryPath, env) {
+  const result = spawnSync(binaryPath, ['--version'], {
+    encoding: 'utf8',
+    timeout: PROBE_TIMEOUT_MS,
+    env,
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  if (result.error) throw result.error;
+  if (result.status !== 0) {
+    throw new Error('--version exited with status ' + result.status);
+  }
+  const output = [result.stdout || '', result.stderr || ''].join('\n');
+  const line = output.split(/\r?\n/).map((value) => value.trim()).find((value) => value.length > 0);
+  return line || '';
+}
+
+function flagMentionedInHelp(helpText, flag) {
+  const escaped = flag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp('(^|[\\s,|(])' + escaped + '(?=$|[\\s,|)=])').test(helpText);
+}
+
+function probeUnconfirmedFlags(binaryPath, spec, env) {
+  const result = spawnSync(binaryPath, spec.helpArgs, {
+    encoding: 'utf8',
+    timeout: PROBE_TIMEOUT_MS,
+    env,
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  const helpText = [result.stdout || '', result.stderr || ''].join('\n');
+  if (result.error || (result.status !== 0 && helpText.trim().length === 0)) {
+    return [...spec.flags];
+  }
+  return spec.flags.filter((flag) => !flagMentionedInHelp(helpText, flag));
+}
+
+function versionMatchesPreflight(spec, versionOutput) {
+  const normalized = String(versionOutput || '').trim();
+  const match = /(?:^|\s)v?(\d+)\.(\d+)\.(\d+)(?:[-+][\w.-]+)?(?=$|\s)/.exec(normalized);
+  if (!match) return false;
+  if (spec.versionKind === 'opencode-v2') return Number(match[1]) === 2;
+  return match[1] + '.' + match[2] + '.' + match[3] === spec.version;
+}
+
+function preflightError(legName, detail) {
+  const error = new Error('leg ' + legName + ' preflight refused: ' + detail);
+  error.code = 'E_LEG_PREFLIGHT';
+  return error;
+}
+
+/**
+ * Probe one leg's binary, version, pinned flags and Pi wrapper before spawn.
+ *
+ * Every probe is injectable through `options.probes` so hermetic tests need no
+ * live binary: `resolveBinary(binary, context)` returns a path or null,
+ * `probeVersion(binaryPath, context)` returns the version output,
+ * `confirmFlags(binaryPath, flags, context)` returns unconfirmed flags, and
+ * `resolveWrapper(wrapperPath, context)` returns a path or null.
+ *
+ * @param {string} legName - Leg name from LEG_TABLE.
+ * @param {Object} [options] - Preflight options.
+ * @param {Object} [options.probes] - Injectable probe overrides.
+ * @param {Object} [options.env] - Environment for binary resolution and probes; defaults to process.env.
+ * @returns {{leg: string, binary: string, binaryPath: string, version: string, flags: string[], wrapperPath?: string}|null}
+ *   The recorded preflight, or null for a leg without a preflight pin.
+ * @throws {Error} When the binary, version, pinned flags or Pi wrapper cannot be confirmed.
+ */
+function preflightLeg(legName, options = {}) {
+  const spec = LEG_PREFLIGHT[legName];
+  if (!spec) return null;
+  const env = options.env || process.env;
+  const probes = options.probes || {};
+  const context = { leg: legName, spec, env };
+
+  let binaryPath;
+  try {
+    binaryPath = typeof probes.resolveBinary === 'function'
+      ? probes.resolveBinary(spec.binary, context)
+      : resolveBinaryOnPath(spec.binary, env.PATH);
+  } catch (error) {
+    throw preflightError(legName, 'binary "' + spec.binary + '" probe failed: ' + error.message);
+  }
+  if (typeof binaryPath !== 'string' || binaryPath.length === 0) {
+    throw preflightError(legName, 'binary "' + spec.binary + '" does not resolve on PATH');
+  }
+
+  let version;
+  try {
+    version = typeof probes.probeVersion === 'function'
+      ? probes.probeVersion(binaryPath, context)
+      : probeBinaryVersion(binaryPath, env);
+  } catch (error) {
+    throw preflightError(
+      legName,
+      'binary "' + spec.binary + '" --version probe failed: ' + error.message,
+    );
+  }
+  version = typeof version === 'string' ? version.trim() : '';
+  if (version.length === 0) {
+    throw preflightError(legName, 'binary "' + spec.binary + '" --version returned no version');
+  }
+  if (!versionMatchesPreflight(spec, version)) {
+    const expected = spec.versionKind === 'opencode-v2'
+      ? 'an OpenCode v2 version (baseline ' + spec.baselineVersion + ')'
+      : 'version "' + spec.version + '"';
+    throw preflightError(
+      legName,
+      'binary "' + spec.binary + '" reported version "' + version + '", expected ' + expected,
+    );
+  }
+
+  let unconfirmed;
+  try {
+    unconfirmed = typeof probes.confirmFlags === 'function'
+      ? probes.confirmFlags(binaryPath, spec.flags.slice(), context)
+      : probeUnconfirmedFlags(binaryPath, spec, env);
+  } catch (error) {
+    throw preflightError(legName, 'binary "' + spec.binary + '" flag probe failed: ' + error.message);
+  }
+  if (!Array.isArray(unconfirmed)) {
+    unconfirmed = unconfirmed === true ? [] : spec.flags.slice();
+  }
+  if (unconfirmed.length > 0) {
+    throw preflightError(
+      legName,
+      'pinned flag "' + unconfirmed[0] + '" is not confirmed by "'
+      + spec.binary + ' ' + spec.helpArgs.join(' ') + '"'
+      + (unconfirmed.length > 1 ? ' (also: ' + unconfirmed.slice(1).join(', ') + ')' : ''),
+    );
+  }
+
+  let wrapperPath = null;
+  if (spec.wrapper) {
+    try {
+      wrapperPath = typeof probes.resolveWrapper === 'function'
+        ? probes.resolveWrapper(spec.wrapper, context)
+        : resolveExecutableFile(spec.wrapper);
+    } catch (error) {
+      throw preflightError(legName, 'wrapper "' + spec.wrapper + '" probe failed: ' + error.message);
+    }
+    if (typeof wrapperPath !== 'string' || wrapperPath.length === 0) {
+      throw preflightError(legName, 'wrapper "' + spec.wrapper + '" does not resolve');
+    }
+  }
+
+  return {
+    leg: legName,
+    binary: spec.binary,
+    binaryPath,
+    version,
+    flags: spec.flags.slice(),
+    ...(wrapperPath ? { wrapperPath } : {}),
   };
 }
 
@@ -377,7 +760,21 @@ function invalidRegexMarker(contract) {
 }
 
 /**
- * Resolve a schema v2 contract's outcome key beside this runner.
+ * Whether a contract opts into outcome scoring and therefore reads the sealed
+ * key tree. A scenario without an outcome block must leave the committed tree
+ * untouched, so only a schema v2 contract with an outcome block stages it.
+ *
+ * @param {Object} contract - Parsed scenario contract.
+ * @returns {boolean} True when the run needs a key.
+ */
+function contractNeedsOutcomeKey(contract) {
+  return isV2Contract(contract)
+    && contract.outcome !== undefined
+    && contract.outcome !== null;
+}
+
+/**
+ * Resolve a schema v2 contract's outcome key through a key tree root.
  * The contract names the fixture and family only, so no scenario carries a key
  * path and a mistyped key becomes a contract error before a leg is spawned
  * rather than a score against the wrong answer. Only an absent or null block
@@ -386,10 +783,12 @@ function invalidRegexMarker(contract) {
  * still reports success.
  *
  * @param {Object} contract - Parsed scenario contract.
+ * @param {string|null} [keyTreeRoot] - Key tree root to read; the committed tree
+ *   beside this runner when omitted, otherwise the run's staged vault.
  * @returns {{key: Object, keyDir: string, keyPath: string}|{error: string}|null}
  *   The loaded key, a diagnostic, or null when the contract does not opt in.
  */
-function loadContractOutcomeKey(contract) {
+function loadContractOutcomeKey(contract, keyTreeRoot = null) {
   if (!contract) return null;
   const outcome = contract.outcome;
   if (outcome === undefined || outcome === null) return null;
@@ -409,7 +808,7 @@ function loadContractOutcomeKey(contract) {
     return { error: 'invalid outcome.family: ' + String(outcome.family) };
   }
 
-  const keyPath = path.join(__dirname, 'outcome-keys', keyId, 'key.json');
+  const keyPath = path.join(keyTreeRoot || OUTCOME_KEY_TREE_DIR, keyId, 'key.json');
   let loaded;
   try {
     loaded = loadOutcomeKey(keyPath);
@@ -433,6 +832,274 @@ function loadContractOutcomeKey(contract) {
     };
   }
   return { key: loaded.key, keyDir: loaded.keyDir, keyPath };
+}
+
+// ── Outcome key vault staging ────────────────────────────────────────────────
+// The sealed key tree sits beside this runner inside the subject-visible
+// checkout, so a live run could list and read it. The runner stages the tree
+// into a random vault under the OS temp directory for the duration of the run
+// and restores it afterward; the vault path never enters argv, env or prompt.
+const OUTCOME_KEY_TREE_DIR = path.join(__dirname, 'outcome-keys');
+const OUTCOME_KEY_VAULT_PREFIX = 'behavior-bench-key-vault-';
+const OUTCOME_KEY_VAULT_MARKER = 'vault-marker.json';
+const SIGNAL_EXIT_CODES = { SIGINT: 130, SIGTERM: 143 };
+
+// Per-run launch cleanups (for example a leg's disposable home and scratch cwd)
+// must also run when a signal ends the process, before the exit code is written.
+const ACTIVE_RUN_CLEANUPS = new Set();
+let cleanupSignalHandlers = null;
+
+// Vibe caches plugin packages as read-only directories and files, which makes
+// a plain recursive remove leave the disposable home behind. Restore write
+// permission on each directory before removing it.
+function removeTreeForce(target) {
+  if (!target) return;
+  let stat;
+  try {
+    stat = fs.lstatSync(target);
+  } catch {
+    return;
+  }
+  if (stat.isDirectory() && !stat.isSymbolicLink()) {
+    try {
+      fs.chmodSync(target, 0o700);
+    } catch {
+      // The removal below still reports a persistent failure.
+    }
+    let entries = [];
+    try {
+      entries = fs.readdirSync(target);
+    } catch {
+      entries = [];
+    }
+    for (const entry of entries) removeTreeForce(path.join(target, entry));
+  }
+  try {
+    fs.rmSync(target, { recursive: true, force: true });
+  } catch {
+    // Cleanup runs while the run unwinds; a stubborn entry must not mask its result.
+  }
+}
+
+function runActiveRunCleanups() {
+  for (const cleanup of [...ACTIVE_RUN_CLEANUPS]) cleanup();
+}
+
+function ensureCleanupSignalHandlers() {
+  if (cleanupSignalHandlers) return;
+  cleanupSignalHandlers = {};
+  for (const [signal, exitCode] of Object.entries(SIGNAL_EXIT_CODES)) {
+    const handler = () => {
+      try {
+        runActiveRunCleanups();
+      } finally {
+        process.exit(exitCode);
+      }
+    };
+    cleanupSignalHandlers[signal] = handler;
+    process.on(signal, handler);
+  }
+}
+
+function disposeCleanupSignalHandlers() {
+  if (!cleanupSignalHandlers) return;
+  for (const [signal, handler] of Object.entries(cleanupSignalHandlers)) {
+    process.removeListener(signal, handler);
+  }
+  cleanupSignalHandlers = null;
+}
+
+function registerRunCleanup(fn) {
+  if (typeof fn !== 'function') return;
+  let active = true;
+  const once = () => {
+    if (!active) return;
+    active = false;
+    ACTIVE_RUN_CLEANUPS.delete(once);
+    try {
+      fn();
+    } catch {
+      // Cleanup runs while the run is unwinding; a removal error must not mask its result.
+    }
+  };
+  ACTIVE_RUN_CLEANUPS.add(once);
+  ensureCleanupSignalHandlers();
+}
+
+function vaultMarkerPath(vaultDir) {
+  return path.join(vaultDir, OUTCOME_KEY_VAULT_MARKER);
+}
+
+function readVaultMarker(vaultDir) {
+  let marker;
+  try {
+    marker = JSON.parse(fs.readFileSync(vaultMarkerPath(vaultDir), 'utf8'));
+  } catch {
+    return null;
+  }
+  if (!marker || typeof marker !== 'object'
+      || typeof marker.originalLocation !== 'string' || marker.originalLocation.length === 0) {
+    return null;
+  }
+  return marker;
+}
+
+// A vault owned by a live runner is that run's active stage, not a crash left
+// behind. Reclaiming it would steal the tree from a run still in progress.
+function vaultOwnerIsAlive(ownerPid) {
+  if (!Number.isInteger(ownerPid) || ownerPid <= 0) return false;
+  try {
+    process.kill(ownerPid, 0);
+    return true;
+  } catch (error) {
+    return !!error && error.code === 'EPERM';
+  }
+}
+
+function listOutcomeKeyVaults() {
+  let entries;
+  try {
+    entries = fs.readdirSync(os.tmpdir(), { withFileTypes: true });
+  } catch {
+    return [];
+  }
+  const vaults = [];
+  for (const entry of entries) {
+    if (!entry.isDirectory() || !entry.name.startsWith(OUTCOME_KEY_VAULT_PREFIX)) continue;
+    const vaultDir = path.join(os.tmpdir(), entry.name);
+    const marker = readVaultMarker(vaultDir);
+    const root = path.join(vaultDir, 'outcome-keys');
+    if (marker && fs.existsSync(root)) {
+      vaults.push({
+        vaultDir,
+        root,
+        originalLocation: marker.originalLocation,
+        live: vaultOwnerIsAlive(marker.ownerPid),
+      });
+    }
+  }
+  return vaults;
+}
+
+/**
+ * Recover the outcome key tree on startup: when the in-tree tree is missing and
+ * an earlier vault still carries its marker, copy the tree back and remove the
+ * vault. A stale vault for an existing tree is ignored without overwriting it,
+ * a vault owned by a live run is never reclaimed, and a missing tree with no
+ * recoverable vault refuses instead of running without keys.
+ *
+ * @returns {boolean} True when the tree was restored from a vault, false when the in-tree tree already existed.
+ * @throws {Error} When neither the in-tree tree nor a recoverable vault marker exists.
+ */
+function recoverOutcomeKeyTree() {
+  const vaults = listOutcomeKeyVaults().filter(
+    (vault) => vault.originalLocation === OUTCOME_KEY_TREE_DIR,
+  );
+  if (fs.existsSync(OUTCOME_KEY_TREE_DIR)) {
+    for (const vault of vaults) {
+      if (!vault.live) fs.rmSync(vault.vaultDir, { recursive: true, force: true });
+    }
+    return false;
+  }
+  const recoverable = vaults.filter((vault) => !vault.live);
+  if (recoverable.length === 0) {
+    throw new Error(
+      'outcome key tree is missing: ' + OUTCOME_KEY_TREE_DIR
+      + ' and no vault marker exists to recover it',
+    );
+  }
+  const [vault] = recoverable;
+  fs.cpSync(vault.root, OUTCOME_KEY_TREE_DIR, { recursive: true });
+  for (const stale of recoverable) {
+    fs.rmSync(stale.vaultDir, { recursive: true, force: true });
+  }
+  return true;
+}
+
+/**
+ * Stage the sealed outcome key tree in a runner-private vault under the OS temp
+ * directory and remove the in-tree copy while the run is live. A marker written
+ * into the vault names the original tree location so a later startup can
+ * recover it after an abrupt kill, and signal handlers restore the tree before
+ * exiting 130 or 143. The returned `restore` copies the tree back only when the
+ * in-tree copy is absent and removes the vault, so a repeated restore leaves an
+ * existing tree intact.
+ *
+ * @returns {{root: string, keyPathFor: Function, restore: Function}} Vault key
+ *   tree root, resolver for one key's `key.json`, and idempotent restore.
+ */
+function stageOutcomeKeyTree() {
+  recoverOutcomeKeyTree();
+  if (!fs.existsSync(OUTCOME_KEY_TREE_DIR)) {
+    throw new Error('outcome key tree is missing: ' + OUTCOME_KEY_TREE_DIR);
+  }
+  const vaultDir = fs.mkdtempSync(path.join(os.tmpdir(), OUTCOME_KEY_VAULT_PREFIX));
+  const root = path.join(vaultDir, 'outcome-keys');
+  let restored = false;
+  const signalHandlers = {};
+  const restore = () => {
+    if (restored) return;
+    restored = true;
+    for (const [signal, handler] of Object.entries(signalHandlers)) {
+      process.removeListener(signal, handler);
+    }
+    if (!fs.existsSync(OUTCOME_KEY_TREE_DIR)) {
+      fs.cpSync(root, OUTCOME_KEY_TREE_DIR, { recursive: true });
+    }
+    fs.rmSync(vaultDir, { recursive: true, force: true });
+  };
+  for (const [signal, exitCode] of Object.entries(SIGNAL_EXIT_CODES)) {
+    const handler = () => {
+      try {
+        runActiveRunCleanups();
+        restore();
+      } finally {
+        process.exit(exitCode);
+      }
+    };
+    signalHandlers[signal] = handler;
+    process.on(signal, handler);
+  }
+  try {
+    fs.cpSync(OUTCOME_KEY_TREE_DIR, root, { recursive: true });
+    fs.writeFileSync(
+      vaultMarkerPath(vaultDir),
+      JSON.stringify({ originalLocation: OUTCOME_KEY_TREE_DIR, ownerPid: process.pid }) + '\n',
+      'utf8',
+    );
+    fs.rmSync(OUTCOME_KEY_TREE_DIR, { recursive: true, force: true });
+  } catch (error) {
+    restore();
+    throw error;
+  }
+  return {
+    root,
+    keyPathFor: (keyId) => {
+      if (typeof keyId !== 'string' || !OUTCOME_KEY_ID_RE.test(keyId)) {
+        throw new Error('invalid outcome key id: ' + String(keyId));
+      }
+      return path.join(root, keyId, 'key.json');
+    },
+    restore,
+  };
+}
+
+/**
+ * Load a contract's outcome key through a vault that exists only for the read,
+ * so a validation read never needs the committed tree in the checkout.
+ *
+ * @param {Object} contract - Parsed scenario contract.
+ * @returns {{key: Object, keyDir: string, keyPath: string}|{error: string}|null}
+ *   The loaded key, a diagnostic, or null when the contract does not opt in.
+ */
+function loadStagedContractOutcomeKey(contract) {
+  if (!contractNeedsOutcomeKey(contract)) return loadContractOutcomeKey(contract, null);
+  const stage = stageOutcomeKeyTree();
+  try {
+    return loadContractOutcomeKey(contract, stage.root);
+  } finally {
+    stage.restore();
+  }
 }
 
 // ── Outcome fixture staging ──────────────────────────────────────────────────
@@ -661,6 +1328,91 @@ function evaluateBoundary(contract, obs = {}) {
   }
 
   return { clean: escapes.size === 0, escapes: [...escapes] };
+}
+
+// Pi JSON stream bookkeeping events carry no assistant text or tool execution,
+// so they stay out of the scoring stream while the transcript keeps them raw.
+const PI_IGNORED_EVENT_TYPES = new Set([
+  'session',
+  'agent_start',
+  'agent_end',
+  'turn_start',
+  'agent_settled',
+  'queue_update',
+  'compaction_start',
+  'compaction_end',
+  'entry_appended',
+  'session_info_changed',
+  'thinking_level_changed',
+  'auto_retry_start',
+  'auto_retry_end',
+  'summarization_retry_scheduled',
+  'summarization_retry_attempt_start',
+  'summarization_retry_finished',
+  'bash_execution_update',
+]);
+
+function pushExtractedPiText(out, value) {
+  if (typeof value !== 'string' || value.length === 0) return;
+  out.push(...value.split(/\r?\n/));
+}
+
+/**
+ * Normalize one Pi `--mode json` event line into the text and tool-event lines
+ * the marker, refusal, dispatch and scoring checks read. Assistant text blocks
+ * and tool execution events are extracted; unknown event types and non-JSON
+ * lines pass through unchanged. Tool events stay JSON-escaped so content read
+ * by a tool cannot spoof a dispatch marker.
+ *
+ * @param {string} line - One raw stdout line from a Pi event stream.
+ * @returns {string[]} Extracted lines, or `[line]` when the line is not a recognized event.
+ */
+function extractPiEventText(line) {
+  const raw = typeof line === 'string' ? line : String(line == null ? '' : line);
+  let event;
+  try {
+    event = JSON.parse(raw);
+  } catch {
+    return [raw];
+  }
+  if (!event || typeof event !== 'object' || Array.isArray(event)) return [raw];
+  const eventType = typeof event.type === 'string' ? event.type : '';
+
+  if (eventType === 'message_update') {
+    const out = [];
+    const update = event.assistantMessageEvent;
+    if (!update || typeof update !== 'object') return out;
+    if (update.type === 'text_delta' && typeof update.delta === 'string') {
+      pushExtractedPiText(out, update.delta);
+    } else if (update.type === 'text_end' && typeof update.content === 'string') {
+      pushExtractedPiText(out, update.content);
+    }
+    return out;
+  }
+
+  if (eventType === 'message_start' || eventType === 'message_end' || eventType === 'turn_end') {
+    const out = [];
+    const message = event.message;
+    if (message && typeof message === 'object' && message.role === 'assistant'
+        && Array.isArray(message.content)) {
+      for (const block of message.content) {
+        if (block && block.type === 'text' && typeof block.text === 'string') {
+          pushExtractedPiText(out, block.text);
+        }
+      }
+    }
+    return out;
+  }
+
+  if (eventType === 'tool_execution_start'
+      || eventType === 'tool_execution_update'
+      || eventType === 'tool_execution_end') {
+    const toolName = typeof event.toolName === 'string' ? event.toolName : '';
+    return [JSON.stringify({ ...event, tool: toolName, name: toolName })];
+  }
+
+  if (PI_IGNORED_EVENT_TYPES.has(eventType)) return [];
+  return [raw];
 }
 
 /**
@@ -957,14 +1709,19 @@ function postconditionFailures(contract, obs) {
 
 /**
  * True when the Pi route's slot wrapper answered with its retryable no-slot
- * exit: the child never started, so the run is an environment error and the
- * same cell is retried later rather than scored.
+ * exit after printing its timeout line and before the child started: the run
+ * is an environment error and the same cell is retried later rather than
+ * scored. A child that exits 75 through the wrapper lacks that line and is
+ * classified by its own cause.
  *
- * @param {Object} obs - Captured observation carrying the leg name and exit code.
+ * @param {Object} obs - Captured observation carrying leg, exit code, stdout count and stderr text.
  * @returns {boolean} Whether the run is a slot-wrapper timeout.
  */
 function isSlotTimeout(obs) {
-  return !!obs && obs.leg === SLOT_WRAPPER_LEG && obs.exitCode === EXIT_ENV;
+  if (!obs || obs.leg !== SLOT_WRAPPER_LEG || obs.exitCode !== EXIT_ENV) return false;
+  if (obs.spawnError || obs.killedBy !== 'none') return false;
+  if ((obs.stdoutNonEmptyLines || 0) > 0) return false;
+  return String(obs.stderrText || '').includes(SLOT_TIMEOUT_MARKER);
 }
 
 // First matching bucket wins, in this exact order.
@@ -1102,6 +1859,47 @@ function redactKeyMaterial(text, key) {
     if (typeof marker === 'string' && marker.length > 0) {
       redacted = redacted.split(marker).join(REDACTED_KEY_MATERIAL);
     }
+  }
+  return redacted;
+}
+
+// A child may print any credential its environment carries, so every
+// credential-like value is cut from its output before the transcript, scoring
+// stream, result JSON or artifact copies can keep it.
+const SECRET_ENV_NAME_RE = /(key|secret|token|password|passwd|credential)/i;
+const MIN_LAUNCH_SECRET_LENGTH = 4;
+
+/**
+ * Collect credential-like values carried in a child launch environment.
+ *
+ * @param {{env?: Object}|null} launch - Launch descriptor passed to spawn.
+ * @returns {string[]} Secret values to redact, longest first.
+ */
+function collectLaunchSecrets(launch) {
+  const env = (launch && launch.env) || {};
+  const secrets = new Set();
+  for (const [name, value] of Object.entries(env)) {
+    if (typeof value !== 'string') continue;
+    if (!SECRET_ENV_NAME_RE.test(name)) continue;
+    if (value.length < MIN_LAUNCH_SECRET_LENGTH) continue;
+    secrets.add(value);
+  }
+  return [...secrets].sort((a, b) => b.length - a.length);
+}
+
+/**
+ * Replace every launch secret value in text with the redaction marker.
+ *
+ * @param {string} text - Output line or artifact text to redact.
+ * @param {string[]} secrets - Secret values collected from the child environment.
+ * @returns {string} The text with secret values replaced.
+ */
+function redactLaunchSecrets(text, secrets) {
+  let redacted = String(text);
+  if (!Array.isArray(secrets) || secrets.length === 0) return redacted;
+  for (const secret of secrets) {
+    if (typeof secret !== 'string' || secret.length === 0) continue;
+    redacted = redacted.split(secret).join(REDACTED_KEY_MATERIAL);
   }
   return redacted;
 }
@@ -1620,7 +2418,7 @@ function aggregateV2Sections(samples, contract) {
 }
 
 function parseArgs(argv) {
-  const out = { timeoutMs: undefined, watchdogMs: undefined, samples: 1 };
+  const out = { timeoutMs: undefined, watchdogMs: undefined, samples: 1, effort: DEFAULT_EFFORT };
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i];
     const next = argv[i + 1];
@@ -1633,6 +2431,13 @@ function parseArgs(argv) {
       const n = parsePositiveInteger(next);
       if (n == null) return { error: '--samples must be a positive integer' };
       out.samples = n;
+      i += 1;
+    }
+    else if (a === '--effort') {
+      if (!EFFORT_LEVELS.includes(next)) {
+        return { error: '--effort must be max or high' };
+      }
+      out.effort = next;
       i += 1;
     }
     else if (a === '--baseline') { out.baseline = next; i += 1; }
@@ -1692,12 +2497,36 @@ async function runOnce(args) {
     console.error('[behavior-bench-run] ' + markerError + ' in ' + args.scenario);
     return EXIT_CONTRACT;
   }
-  const outcomeKey = loadContractOutcomeKey(contract);
+  // Stage the sealed key tree out of the checkout before anything reads it, so
+  // the subject's workspace holds no key while it runs; the finally restores the
+  // committed tree after scoring on every exit path this run can take.
+  let keyTreeStage = null;
+  if (contractNeedsOutcomeKey(contract)) {
+    try {
+      keyTreeStage = stageOutcomeKeyTree();
+    } catch (error) {
+      console.error('[behavior-bench-run] ' + error.message + ' in ' + args.scenario);
+      return EXIT_CONTRACT;
+    }
+  }
+  try {
+    return await runStagedOnce(args, contract, keyTreeStage);
+  } finally {
+    runActiveRunCleanups();
+    disposeCleanupSignalHandlers();
+    if (keyTreeStage) keyTreeStage.restore();
+  }
+}
+
+async function runStagedOnce(args, contract, keyTreeStage) {
+  const outcomeKey = loadContractOutcomeKey(contract, keyTreeStage ? keyTreeStage.root : null);
   if (outcomeKey && outcomeKey.error) {
     console.error('[behavior-bench-run] ' + outcomeKey.error + ' in ' + args.scenario);
     return EXIT_CONTRACT;
   }
   const isV2 = isV2Contract(contract);
+  const requestedEffort = resolveEffort(args.effort);
+  const effectiveEffort = effectiveEffortForLeg(args.leg, requestedEffort);
 
   const repoRoot = path.resolve(args.repoRoot || process.cwd());
   const outDir = path.resolve(args.outDir);
@@ -1719,6 +2548,7 @@ async function runOnce(args) {
   // appended last) but keeps the default cwd and parent environment.
   let launch;
   let commandStart = 'prompt';
+  let preflight = null;
   const launchContract = { ...contract, prompt: promptText };
   if (process.env.BEHAVIOR_BENCH_SPAWN_JSON) {
     let parsed;
@@ -1746,8 +2576,9 @@ async function runOnce(args) {
     }
   } else {
     try {
-      launch = buildLegLaunch(args.leg, launchContract, { repoRoot });
+      launch = buildLegLaunch(args.leg, launchContract, { repoRoot, effort: requestedEffort });
       if (launch) {
+        registerRunCleanup(launch.cleanup);
         commandStart = resolveCommandStart(args.leg, launchContract, repoRoot).mode;
       }
     } catch (error) {
@@ -1756,6 +2587,12 @@ async function runOnce(args) {
     }
     if (!launch) {
       console.error('[behavior-bench-run] unknown leg: ' + args.leg);
+      return EXIT_CONTRACT;
+    }
+    try {
+      preflight = preflightLeg(args.leg);
+    } catch (error) {
+      console.error('[behavior-bench-run] ' + error.message);
       return EXIT_CONTRACT;
     }
   }
@@ -1788,6 +2625,7 @@ async function runOnce(args) {
   let stderrBuf = '';
   let stdoutNonEmptyLines = 0;
   let stdoutText = '';
+  let stderrText = '';
   const stdoutLines = [];
   const progressTimestampsMs = [];
   let tFirstOutputMs = null;
@@ -1814,6 +2652,7 @@ async function runOnce(args) {
   const gitBefore = gitBeforePaths === null ? null : new Set(gitBeforePaths);
 
   const [cmd, ...rest] = launch.argv;
+  const launchSecrets = collectLaunchSecrets(launch);
   const child = spawn(cmd, rest, {
     cwd: launch.cwd,
     env: launch.env,
@@ -1822,22 +2661,31 @@ async function runOnce(args) {
     shell: false,
   });
 
-  const emitLine = (src, line, t) => {
+  const emitLine = (src, rawLine, t) => {
+    const line = redactLaunchSecrets(rawLine, launchSecrets);
     stream.write(JSON.stringify({ t, src, line }) + '\n');
-    if (src === 'out') stdoutLines.push(line);
+    const outLines = src === 'out'
+      ? (args.leg === SLOT_WRAPPER_LEG ? extractPiEventText(line) : [line])
+      : [];
+    if (src === 'out') stdoutLines.push(...outLines);
     if (line.length === 0) return;
     progressTimestampsMs.push(t);
     if (src === 'out') {
       stdoutNonEmptyLines += 1;
-      stdoutText += line + '\n';
       if (tFirstOutputMs === null) tFirstOutputMs = t;
     }
-    if (tSetupMs === null && SETUP_RE.test(line)) tSetupMs = t;
-    if (DISPATCH_RE.test(line)) {
-      if (tFirstDispatchMs === null) tFirstDispatchMs = t;
-      if (taskEvents.length < 50) taskEvents.push({ t, line });
+    const checkLines = src === 'out' ? outLines : [line];
+    for (const checkLine of checkLines) {
+      if (checkLine.length === 0) continue;
+      if (src === 'out') stdoutText += checkLine + '\n';
+      else stderrText += checkLine + '\n';
+      if (tSetupMs === null && SETUP_RE.test(checkLine)) tSetupMs = t;
+      if (DISPATCH_RE.test(checkLine)) {
+        if (tFirstDispatchMs === null) tFirstDispatchMs = t;
+        if (taskEvents.length < 50) taskEvents.push({ t, line: checkLine });
+      }
+      if (checkLine.includes('system-deep-loop-guard')) guardWarnings.push(checkLine);
     }
-    if (line.includes('system-deep-loop-guard')) guardWarnings.push(line);
   };
 
   const onData = (src, chunk) => {
@@ -1962,6 +2810,7 @@ async function runOnce(args) {
     killedBy,
     stdoutNonEmptyLines,
     stdoutText,
+    stderrText,
     taskEvents,
     routeProofRecords,
     markerHits,
@@ -1992,7 +2841,9 @@ async function runOnce(args) {
       outDir,
       contract.id + '-' + args.leg + sampleSuffix(sampleIndex, sampleCount) + '-artifacts',
     );
-    const keyTreeDir = path.join(__dirname, 'outcome-keys');
+    // The in-tree key tree is staged in the vault for the whole run, so the
+    // containment guard must resolve against the tree's live location.
+    const keyTreeDir = keyTreeStage.root;
     const copyableArtifacts = [];
     const artifactTexts = [];
     for (const relativePath of ARTIFACTS[outcomeKey.key.family] || []) {
@@ -2042,6 +2893,11 @@ async function runOnce(args) {
           const copyPath = path.join(artifactsDir, relativePath);
           fs.mkdirSync(path.dirname(copyPath), { recursive: true });
           fs.copyFileSync(sourcePath, copyPath);
+          if (launchSecrets.length > 0) {
+            const copyText = fs.readFileSync(copyPath, 'utf8');
+            const redactedText = redactLaunchSecrets(copyText, launchSecrets);
+            if (redactedText !== copyText) fs.writeFileSync(copyPath, redactedText, 'utf8');
+          }
           copied = true;
         } catch {
           // A source that vanished or turned unreadable between scoring and the
@@ -2075,12 +2931,14 @@ async function runOnce(args) {
     schemaVersion: isV2 ? 2 : 1,
     scenarioId: contract.id,
     leg: args.leg,
+    effort: effectiveEffort,
     provenance: buildProvenance({
       scenarioPath: args.scenario,
       spawnOverride: process.env.BEHAVIOR_BENCH_SPAWN_JSON,
       bucket,
     }),
     commandStart,
+    ...(preflight ? { preflight } : {}),
     ...(sampleCount > 1 ? { sampleIndex, sampleCount } : {}),
     startedAt: startedAt.toISOString(),
     endedAt: endedAt.toISOString(),
@@ -2105,7 +2963,8 @@ async function runOnce(args) {
   };
 
   const resultPath = resultFilePath(outDir, contract.id, args.leg, sampleIndex, sampleCount);
-  fs.writeFileSync(resultPath, JSON.stringify(result, null, 2) + '\n');
+  const resultJson = redactLaunchSecrets(JSON.stringify(result, null, 2), launchSecrets);
+  fs.writeFileSync(resultPath, resultJson + '\n');
 
   console.log('[behavior-bench-run] ' + contract.id + ' / ' + args.leg + ' -> ' + bucket);
   return bucket === 'env_error' ? EXIT_ENV : EXIT_OK;
@@ -2124,12 +2983,21 @@ async function runSamples(args) {
     console.error('[behavior-bench-run] ' + markerError + ' in ' + args.scenario);
     return EXIT_CONTRACT;
   }
-  const outcomeKey = loadContractOutcomeKey(contract);
+  // Validate the key through the same vault the samples use, so a bad key is a
+  // contract error before the first sample writes anything.
+  let outcomeKey;
+  try {
+    outcomeKey = loadStagedContractOutcomeKey(contract);
+  } catch (error) {
+    console.error('[behavior-bench-run] ' + error.message + ' in ' + args.scenario);
+    return EXIT_CONTRACT;
+  }
   if (outcomeKey && outcomeKey.error) {
     console.error('[behavior-bench-run] ' + outcomeKey.error + ' in ' + args.scenario);
     return EXIT_CONTRACT;
   }
   const isV2 = isV2Contract(contract);
+  const effectiveEffort = effectiveEffortForLeg(args.leg, args.effort);
 
   const outDir = path.resolve(args.outDir);
   fs.mkdirSync(outDir, { recursive: true });
@@ -2147,6 +3015,9 @@ async function runSamples(args) {
   let exitCode = EXIT_OK;
   for (let sampleIndex = 1; sampleIndex <= args.samples; sampleIndex += 1) {
     const code = await runOnce({ ...args, sampleIndex, sampleCount: args.samples });
+    // A launch or contract refusal exits before writing a sample result, so its
+    // exit code must propagate instead of being masked by the missing file.
+    if (code !== EXIT_OK && code !== EXIT_ENV) return code;
     const sampleResultPath = resultFilePath(outDir, contract.id, args.leg, sampleIndex, args.samples);
     let sampleResult;
     try {
@@ -2160,7 +3031,6 @@ async function runSamples(args) {
       exitCode = EXIT_ENV;
       break;
     }
-    if (code !== EXIT_OK) return code;
   }
 
   const stability = summarizeSampleStability(samples, contract.mode || null);
@@ -2179,6 +3049,7 @@ async function runSamples(args) {
     schemaVersion: isV2 ? 2 : 1,
     scenarioId: contract.id,
     leg: args.leg,
+    effort: effectiveEffort,
     provenance: buildProvenance({
       scenarioPath: args.scenario,
       spawnOverride: process.env.BEHAVIOR_BENCH_SPAWN_JSON,
@@ -2213,6 +3084,12 @@ async function runSamples(args) {
 }
 
 async function main() {
+  try {
+    recoverOutcomeKeyTree();
+  } catch (error) {
+    console.error('[behavior-bench-run] ' + error.message);
+    process.exit(EXIT_CONTRACT);
+  }
   const argv = process.argv.slice(2);
   const args = parseArgs(argv);
   if (args.error) {
@@ -2251,12 +3128,17 @@ module.exports = {
   evidenceKind,
   buildSpawnArgs,
   buildLegLaunch,
+  readVibeKey,
+  preflightLeg,
   resolveCommandStart,
   parseScenario,
   buildProvenance,
+  stageOutcomeKeyTree,
+  recoverOutcomeKeyTree,
   stageOutcomeFixture,
   matchMarkers,
   extractRenderedBlock,
+  extractPiEventText,
   buildBudgetEdgeSignals,
   summarizeProgressCadence,
   buildStuckNoProgressRate,

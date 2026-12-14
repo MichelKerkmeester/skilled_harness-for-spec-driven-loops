@@ -9,7 +9,7 @@ description: "Hermetic tests that pin the behavior-bench-run.cjs scoring functio
 
 ## 1. OVERVIEW
 
-Hermetic test suite for `../behavior-bench-run.cjs`. Pins the pure scoring and classification functions against synthetic inputs and pins the live runner CLI against a fake executor leg injected through `BEHAVIOR_BENCH_SPAWN_JSON`, so the suite needs no live model session. The outcome suites pin `../outcome-score.cjs` over the recorded artifacts under `fixtures/outcome/` and check every fixture against its sealed key. The compare suite pins `../compare-variants.cjs` over synthetic result directories.
+Hermetic test suite for `../behavior-bench-run.cjs`. Pins the pure scoring and classification functions against synthetic inputs and pins the live runner CLI against a fake executor leg injected through `BEHAVIOR_BENCH_SPAWN_JSON`, so the suite needs no live model session. The outcome suites pin `../outcome-score.cjs` over the recorded artifacts under `fixtures/outcome/` and check every fixture against its sealed key. For a keyed run the `outcome-keys/` tree is staged out of the checkout into a runner-private vault outside the repository root and restored after scoring, so the workspace and fixture copy hold no key tree during a spawn. The compare suite pins `../compare-variants.cjs` over synthetic result directories.
 
 ---
 
@@ -43,8 +43,11 @@ tests/
 |------|----------------|
 | `LEG_TABLE` holds `opencode-go-flash`, `vibe-flash` and `pi-openscale-flash` beside the five existing legs | The three Flash routes are registered with the old legs kept, so a table edit cannot silently rename or drop a leg. |
 | `opencode-go-flash` argv | The leg starts `opencode run --standalone -m opencode-go/deepseek-v4.1-flash#max --auto --format json <prompt>`, pinning the model id, the max effort suffix and the JSON format flag. |
-| `vibe-flash` argv | The leg starts `vibe ... --model deepseek-flash`, pinning the route's Flash alias rather than inferring it from the model family. |
-| `pi-openscale-flash` argv | `openscale-slot.sh` is the first element, `pi` the second, and the OpenScale Flash model id with `--thinking max` follows, so the leg cannot bypass the two-slot cap or start below max effort. |
+| `vibe-flash` argv | The leg starts `vibe ... --model deepseek-flash --auto-approve` with no `--thinking`, pinning the route's Flash alias and the headless approval flag so print-mode `bash` and `node` execute instead of being denied at exit `0`. |
+| `pi-openscale-flash` argv | `openscale-slot.sh` is the first element, `pi` the second, and the OpenScale Flash model id with `--thinking max --mode json` follows, so the leg cannot bypass the two-slot wrapper, start below max effort or run without the JSON event stream. |
+| Vibe headless environment | `AI_SESSION_CHILD=1` is in the `vibe-flash` child environment, so the headless child envelope matches the `--auto-approve` launch rule. |
+| Pi JSON progress and watchdog | `--mode json` emits one JSON event per line; `extractPiEventText` extracts assistant text and tool execution events for scoring and passes a non-JSON line through, while the transcript keeps the raw lines and periodic event lines keep a live run inside the 120000 ms watchdog window. The child environment carries `SYSTEM_SPEC_GATE_ENFORCE=0` and `AI_SESSION_CHILD=1` beside `PI_BLACKHOLE_PASSIVE=true`. |
+| Key staging and isolation | For a keyed run the runner stages `outcome-keys/` out of the checkout into a runner-private vault and restores it after scoring; the subject workspace and fixture copy hold no key tree during a spawn, no scenario prompt or fixture names it, and the leak guard still voids a canary or key-path hit. |
 | `buildLegLaunch('vibe-flash', ...)` | The launch returns a cwd that is not the repository root, a `VIBE_HOME` outside the checkout, and a sentinel key only in `env`; the serialized launch and every written artifact hold no sentinel. |
 | Missing Vibe keychain item | A key reader that throws refuses before spawn with exit 2 and names `ai.mistral.vibe`, so a missing key is a preflight failure and not a model call. |
 | `buildLegLaunch('pi-openscale-flash', ...)` | The child environment carries `PI_BLACKHOLE_PASSIVE=true` and no argv names a direct `pi` spawn, so every Pi run enters through the wrapper. |
@@ -52,6 +55,10 @@ tests/
 | `resolveCommandStart('claude-cli', ...)` | A command-kind contract returns `prompt-slash`, recording the one host that expands a slash prompt as host expansion. |
 | `resolveCommandStart` on each new leg | Each Flash leg returns `inline-command-body`, the prompt carries the command document's body plus the scenario prompt, and `$ARGUMENTS` is substituted; a missing command file exits 2 and names the path. |
 | `commandStart` on every result | A prompt-kind run records `prompt`, a slash run `prompt-slash` and an inline run `inline-command-body`, so a result states how its command began. |
+
+### Evidence location
+
+Live calibration evidence lives under the executing packet's `evidence/` folder, never in this package. The current DeepSeek Flash calibration round writes its transcripts and nine calibration result JSONs under `specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/016-calibration-isolation-rerun/evidence/`.
 
 ---
 
