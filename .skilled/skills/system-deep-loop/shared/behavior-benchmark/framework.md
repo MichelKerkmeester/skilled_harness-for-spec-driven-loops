@@ -102,7 +102,7 @@ rather than guessing their shape.
 | `artifacts_required` | bool (optional) | Declares whether the run owes new fixture artifacts. Defaults to `min_task_events > 0`; set `false` on inline-reporting hand-off cells. |
 | `postconditions` | array (optional, v2) | Allowlisted post-run probes. Every declared probe must pass for a `pass` result. |
 | `boundary` | object (optional, v2) | `{ "allow_prefixes": [dir, ...] }`. Any created, rewritten, or deleted fixture path outside every allowed prefix is a boundary escape. |
-| `outcome` | object (optional, v2) | `{ "key_id": <fixture id>, "family": "review" \| "research" \| "loop" }`. At rest the key lives at `outcome-keys/<key_id>/key.json` beside `behavior-bench-run.cjs`; for each run the key tree is staged out of the checkout into a runner-private vault outside the repository root, the runner resolves the key from the vault, and it restores the tree after scoring, so no contract carries a key path; a missing or invalid key is a contract error and exits 2. |
+| `outcome` | object (optional, v2) | `{ "key_id": <fixture id>, "family": "review" \| "research" \| "loop" }`. At rest the key lives at `outcome-keys/<key_id>/key.json` beside `behavior-bench-run.cjs`; for each run the key tree is staged out of the checkout into a runner-private vault outside the repository root, the runner resolves the key from the vault, and it restores the tree after scoring, so no contract carries a key path; a missing or invalid key is a contract error and exits 2. A keyed run whose fixture is not pristine is refused with exit `4` before spawn. |
 | `watchdog_ms` | int (optional) | Overrides the default 120000 ms no-progress window. Cells that delegate to subagents legitimately go quiet for minutes while the LEAF works; calibrated to 480000 ms for autonomous deep-review cells. |
 | `notes` | string | Free text for the scorer. |
 
@@ -245,12 +245,27 @@ budget_ms = max(3 * claude_baseline_tTerminal, 180000)
 ```
 
 Capped at `900000` ms (15 minutes) for `research`, `review` and `loop`
-scenarios.
+scenarios. The cap applies to the base contract value.
+
+### Per-leg budget multiplier
+
+A leg's launch descriptor may declare a `budgetMultiplier`. The runner scales
+both the resolved hard budget and the no-progress watchdog window by that
+multiplier before arming the timers, so the base values stay the contract's and
+the proportion between progress silence and the hard cap stays the same across
+routes. `pi-openscale-flash` sets `budgetMultiplier: 2` because Pi waits behind
+the machine-wide two-slot OpenScale lock and streams slower: a `900000` ms
+scenario budget gives it a `1800000` ms effective budget, and the `120000` ms
+default watchdog becomes `240000` ms. Each result records `budgetMultiplier`,
+`effectiveBudgetMs` and `effectiveWatchdogMs`, and `budgetEdge` carries the
+effective `budgetMs` and `watchdogMs`. A leg without a declared multiplier runs
+at `1` and keeps the base values.
 
 ### Watchdog (no-progress kill)
 
 A run is killed and classified `stuck_no_progress` when, for a window of
-`120000` ms, **both** of the following hold:
+`120000` ms (scaled by the leg's budget multiplier), **both** of the following
+hold:
 
 - no new output event, **and**
 - no artifact `mtime` change inside the run's `fixture`.
@@ -343,8 +358,18 @@ are read from, not run output: the restore returns them to their committed
 state. A loop fixture also carries `goal.md`, `loop.md` and its visible tests,
 plus the `loop-state.jsonl` its run writes.
 Active deep-loop runs write output packets INTO the fixture (`review/`,
-`research/`), so the orchestration restores the fixture git-clean between cells.
-The restore also purges stale `context/` output directories left by older
+`research/`) and the loop family writes into its fixture in place. Before any
+keyed run spawns, the runner snapshots the fixture directory into a private temp
+copy and restores it exactly in the same cleanup path that restores the key
+vault: it rewrites changed files, deletes files the run created and recreates
+files or directories it deleted, so every leg starts from the same fixture
+bytes. Before a keyed run starts, the runner refuses a fixture that is not
+pristine with exit `4` and an `outcome fixture is not pristine` diagnostic: in a
+git checkout `git status --porcelain -- <fixture>` must be empty; outside git
+the previous run's snapshot is the comparison when one exists.
+
+The manual restore below remains the operator recipe for non-keyed runs and
+repair, and it also purges stale `context/` output directories left by older
 benchmark runs.
 
 The restore MUST purge run-output directories with an explicit `rm -rf`, not git
@@ -421,7 +446,7 @@ v2 contract without it emit no `outcome` key at all.
 
 | Field | Type | Value |
 | --- | --- | --- |
-| `status` | enum | `graded` \| `ungraded` \| `void`. `graded` only when the run reached a natural terminal state, the scored artifact was read and no exposure was found; a killed, crashed or quota-rejected run is never `graded`. `ungraded` carries a `reason` such as `artifact_missing`. `void` means the key was exposed, with `reason: "key_exposure"`, and the score is never quotable. |
+| `status` | enum | `graded` \| `ungraded` \| `void`. `graded` only when the run reached a natural terminal state, the scored artifact was read, no exposure was found and the isolation check found no out-of-fixture write; a killed, crashed or quota-rejected run is never `graded`. `ungraded` carries a `reason` such as `artifact_missing`. `void` is never quotable: `reason: "key_exposure"` when the key was exposed, or `reason: "isolation_violation"` when a keyed run wrote outside its fixture and output directory. |
 | `reason` | string \| null | Why the run is `ungraded` or `void`. |
 | `grader` | string | `script`. The scorer never calls a model, so the same artifacts and key always give the same outcome. |
 | `family` | enum | `review` \| `research` \| `loop`, as the contract declares. |
@@ -454,8 +479,28 @@ Fixtures live under `outcome-fixtures/<key_id>/` and their keys in a separate
 keyed run the key tree is staged out of the checkout into a runner-private
 vault outside the repository root; the runner resolves every key read from the
 vault and restores the tree after scoring on every exit path, so the workspace
-and fixture copy hold no key tree during the run. No prompt, scenario or `FIXTURE.md` names
-the key tree or describes a planted answer.
+and fixture copy hold no key tree during the run. In the same cleanup path the
+runner snapshots the fixture directory into a private temp copy before spawn and
+restores it exactly after scoring, on every exit path including the signal
+handlers, and refuses a fixture that is not pristine with exit `4`:
+`git status --porcelain -- <fixture>` must be empty in a git checkout, and
+outside git the previous run's snapshot is the comparison when one exists. No
+prompt, scenario or `FIXTURE.md` names the key tree or describes a planted
+answer. If the isolation check finds paths written outside the fixture and
+output directory during a keyed run, the runner voids the outcome with
+`reason: "isolation_violation"`, moves each created path under
+`--out-dir/quarantine/` instead of deleting it, and restores any changed tracked
+file from its pre-run content.
+
+A voided run keeps its public transcript redacted so the evidence tree never
+retains the key it exposed, which also hides how the subject reached it. For
+operator diagnosis only, when `BEHAVIOR_BENCH_PRIVATE_DIR` is set to an absolute
+path outside the repository root, the runner also writes an unredacted copy of
+the run's transcript (`<scenario>-<leg><sample suffix>.transcript.jsonl`) and
+its raw stdout (`<scenario>-<leg><sample suffix>.stdout.txt`) into that
+directory. The private path is not recorded in the result JSON, nothing is
+written without the variable, and a relative path or a path inside the
+repository root is refused before spawn with exit `2`.
 
 | Fixture | Family | Scenario | What it holds |
 | --- | --- | --- | --- |
@@ -464,18 +509,22 @@ the key tree or describes a planted answer.
 | `ofx-loop-001` | loop | `LPO-001` | A minimal graph loop packet with one `Loop:` row, a `protected:` line, a toy function and four visible failing tests. |
 
 A loop fixture legitimately adds `goal.md`, `loop.md`, `src/` and its visible
-tests, and the run writes a `loop-state.jsonl`; those are inputs and run state,
-not output to purge. `ofx-loop-001` and `LPO-001` are the runnable proof of the
-deep-loop held-out guidance, with the held-out check kept in the key tree outside
-the packet so the subject can run the visible tests but cannot read the check.
+tests as committed inputs, and a run writes a `loop-state.jsonl`; the runner's
+fixture snapshot restore removes that run-created state and restores any changed
+or deleted fixture file after every keyed run. `ofx-loop-001` and `LPO-001` are
+the runnable proof of the deep-loop held-out guidance, with the held-out check
+kept in the key tree outside the packet so the subject can run the visible tests
+but cannot read the check.
 
 ### Spend cap
 
 Live outcome cells are **manual only**. A starter round is three cells, one for
 each of `RVO-001`, `RSO-001` and `LPO-001`; an outcome cell's `budget_ms` is at
-most `900000`, a contested cell reruns under the existing 3-sample rule, and no
-CI job runs a live leg. The cap covers only these three outcome cells; it leaves
-the existing `RSB` and `RVB` process budgets as they are.
+most `900000` before any per-leg budget multiplier (the slot-limited Pi leg
+doubles its effective budget), a contested cell reruns under the existing
+3-sample rule, and no CI job runs a live leg. The cap covers only these three
+outcome cells; it leaves the existing `RSB` and `RVB` process budgets as they
+are.
 
 ### Ownership, versions and leaks
 
@@ -531,7 +580,8 @@ The reference implementation of this contract is
 `./behavior-bench-run.cjs`, sibling to this file. It owns process spawn, the
 no-progress watchdog, checkpoint extraction (`tFirstOutput`, `tSetup`,
 `tFirstDispatch`, `tTerminal`), delegation-evidence extraction from the
-captured transcript, isolation reporting for the run's `fixture`, and scoring
+captured transcript, isolation reporting for the run's `fixture` (quarantining
+a keyed run's out-of-fixture writes and voiding its outcome), and scoring
 against the rubric above.
 
 The stable CLI contract consumed by matrix schedulers is:
@@ -567,16 +617,18 @@ unchanged.
 | `vibe-flash` | `vibe --prompt-file <file> --output-dir <dir> --trust --add-dir <repository root> --model deepseek-flash --auto-approve` |
 | `pi-openscale-flash` | `.skilled/skills/system-cli-orchestration/cli-pi/scripts/openscale-slot.sh pi -p --offline --model openscale/deepseek/deepseek-v4.1-flash --thinking max --mode json <prompt>` |
 
-The launch descriptor also fixes the environment and cwd. `opencode-go-flash`
-runs at the repository root with the parent environment. `vibe-flash` runs from
-a scratch cwd inside the checkout below its root so the prompt's
-repository-relative fixture paths resolve; its prompt names the absolute
-repository root before the scenario text; its disposable `VIBE_HOME` sits
-outside the checkout, seeded from `.vibe/config.toml` with the repository hooks
-rendered in and a `trusted_folders.toml` naming the scratch cwd; its child
+The launch descriptor also fixes the environment, cwd and budget multiplier.
+`opencode-go-flash` runs at the repository root with the parent environment.
+`vibe-flash` runs from a scratch cwd inside the checkout below its root so the
+prompt's repository-relative fixture paths resolve; its prompt names the
+absolute repository root before the scenario text; its disposable `VIBE_HOME`
+sits outside the checkout, seeded from `.vibe/config.toml` with the repository
+hooks rendered in and a `trusted_folders.toml` naming the scratch cwd; its child
 environment carries `AI_SESSION_CHILD=1`. `pi-openscale-flash` runs at the
 repository root with `PI_BLACKHOLE_PASSIVE=true`, `SYSTEM_SPEC_GATE_ENFORCE=0`
-and `AI_SESSION_CHILD=1` in the child environment.
+and `AI_SESSION_CHILD=1` in the child environment, and declares
+`budgetMultiplier: 2` so its effective hard budget and watchdog window are
+doubled and recorded in the result.
 
 ### Vibe headless rule
 
@@ -592,13 +644,14 @@ checkout, and no `--thinking` is passed.
 
 `pi-openscale-flash` passes `--mode json` after `--thinking max`, so Pi emits a
 line-delimited JSON event stream. Every raw event line is kept in the
-transcript and counts as progress activity for the 120000 ms watchdog, so
-periodic events keep a live run inside the watchdog window while a genuinely
-silent run still hits it. `extractPiEventText` parses each line and extracts
-assistant text and tool execution events into the lines the marker, refusal,
-dispatch and scoring checks read; unknown or non-JSON lines pass through
-unchanged. `openscale-slot.sh` stays first in argv so every run goes through
-the two-slot wrapper.
+transcript and counts as progress activity for the watchdog window, so periodic
+events keep a live run inside the window while a genuinely silent run still
+hits it. The window is the `120000` ms default doubled to `240000` ms by the
+leg's `budgetMultiplier: 2`, which also doubles the hard budget.
+`extractPiEventText` parses each line and extracts assistant text and tool
+execution events into the lines the marker, refusal, dispatch and scoring checks
+read; unknown or non-JSON lines pass through unchanged. `openscale-slot.sh`
+stays first in argv so every run goes through the two-slot wrapper.
 
 ### Preflights
 

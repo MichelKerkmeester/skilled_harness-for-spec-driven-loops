@@ -19,6 +19,7 @@ const RUNNER = path.join(__dirname, '..', 'behavior-bench-run.cjs');
 const FAKE_LEG = path.join(__dirname, 'fixtures', 'fake-leg.js');
 const SMOKE_SCENARIO = path.join(__dirname, 'fixtures', 'SMOKE-000-fake.md');
 const REVIEW_FIXTURE = path.join(__dirname, '..', 'outcome-fixtures', 'ofx-review-001');
+const LOOP_FIXTURE = path.join(__dirname, '..', 'outcome-fixtures', 'ofx-loop-001');
 const REVIEW_KEY = path.join(__dirname, '..', 'outcome-keys', 'ofx-review-001', 'key.json');
 
 function loadSmokeContract() {
@@ -101,6 +102,7 @@ async function main() {
   assert.equal(typeof bench.evaluateBoundary, 'function');
   assert.equal(typeof bench.stageOutcomeFixture, 'function');
   assert.equal(typeof bench.buildProvenance, 'function');
+  assert.equal(typeof bench.effectiveTimeouts, 'function', 'the effective timeout helper is exported');
   assert.deepEqual(Object.keys(bench.LEG_TABLE).sort(), [
     'claude-cli', 'deepseek', 'glm-max', 'gpt-fast-high', 'gpt-fast-med',
     'opencode-go-flash', 'pi-openscale-flash', 'vibe-flash',
@@ -117,7 +119,8 @@ async function main() {
     keyReader: () => 'sentinel',
   });
 
-  const opencodeGoArgs = launchFor('opencode-go-flash').argv;
+  const opencodeGoLaunch = launchFor('opencode-go-flash');
+  const opencodeGoArgs = opencodeGoLaunch.argv;
   assert.deepEqual(
     opencodeGoArgs.slice(0, 5),
     ['opencode', 'run', '--standalone', '-m', 'opencode-go/deepseek-v4.1-flash#max'],
@@ -125,6 +128,11 @@ async function main() {
   );
   assert.ok(opencodeGoArgs.includes('--auto'), 'the OpenCode Go leg skips permission prompts');
   assert.ok(opencodeGoArgs.includes('--format'), 'the OpenCode Go leg uses opencode JSON format');
+  assert.equal(
+    opencodeGoLaunch.budgetMultiplier,
+    1,
+    'a leg without a budget multiplier keeps the base run budget',
+  );
 
   const vibeArgsLaunch = launchFor('vibe-flash');
   const vibeArgs = vibeArgsLaunch.argv;
@@ -284,6 +292,72 @@ async function main() {
     redactionResultText.includes(sentinelKey),
     false,
     'child stdout echoing the Vibe key is redacted from the result JSON',
+  );
+
+  // Credential-shaped env names also cover short numeric settings, booleans
+  // and paths; redacting those cuts digits out of ordinary numbers, so only
+  // long non-setting values are treated as launch secrets.
+  const thresholdRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'bench-secret-threshold-'));
+  const thresholdLeg = path.join(thresholdRoot, 'secret-threshold-leg.js');
+  const longLaunchSecret = 'sentinel'.repeat(5);
+  const shortNumericToken = '9999';
+  const longNumericToken = '1234567890123456';
+  const pathKeyValue = '/tmp/bench-sentinel/key-file.pem';
+  fs.writeFileSync(thresholdLeg, [
+    "process.stdout.write('BENCH-SMOKE-MARKER\\n');",
+    "process.stdout.write('{\"tool\":\"task\",\"subagent_type\":\"deep-research\"}\\n');",
+    "process.stdout.write('echo key ' + (process.env.BENCH_TEST_API_KEY || '') + '\\n');",
+    "process.stdout.write('cost 0.000' + (process.env.BENCH_TEST_TOKEN || '') + '\\n');",
+    "process.stdout.write('long number ' + (process.env.BENCH_TEST_LONG_TOKEN || '') + '\\n');",
+    "process.stdout.write('key file ' + (process.env.BENCH_TEST_KEY_PATH || '') + '\\n');",
+    'process.exit(0);',
+  ].join('\n'));
+  const thresholdContract = loadSmokeContract();
+  thresholdContract.id = 'SMOKE-SECRET-THRESHOLD';
+  thresholdContract.fixture = path.join(thresholdRoot, 'fixture');
+  fs.mkdirSync(thresholdContract.fixture, { recursive: true });
+  const thresholdScenarioPath = writeScenario(thresholdRoot, thresholdContract);
+  const thresholdOut = path.join(thresholdRoot, 'out');
+  const thresholdRun = runBench(
+    ['--scenario', thresholdScenarioPath, '--leg', 'smoke', '--out-dir', thresholdOut, '--repo-root', thresholdRoot, '--watchdog-ms', '60000'],
+    {
+      BEHAVIOR_BENCH_SPAWN_JSON: JSON.stringify([process.execPath, thresholdLeg]),
+      BENCH_TEST_API_KEY: longLaunchSecret,
+      BENCH_TEST_TOKEN: shortNumericToken,
+      BENCH_TEST_LONG_TOKEN: longNumericToken,
+      BENCH_TEST_KEY_PATH: pathKeyValue,
+    },
+  );
+  const thresholdTranscriptPath = path.join(thresholdOut, thresholdContract.id + '-smoke.transcript.jsonl');
+  const thresholdTranscript = fs.existsSync(thresholdTranscriptPath)
+    ? fs.readFileSync(thresholdTranscriptPath, 'utf8')
+    : '';
+  fs.rmSync(thresholdRoot, { recursive: true, force: true });
+  assert.equal(thresholdRun.status, 0, 'secret threshold run must exit 0; stderr: ' + thresholdRun.stderr);
+  assert.equal(
+    thresholdTranscript.includes(longLaunchSecret),
+    false,
+    'a 40-character key value is redacted from the transcript',
+  );
+  assert.match(
+    thresholdTranscript,
+    /echo key \[redacted\]/,
+    'the 40-character key value is replaced by the redaction marker',
+  );
+  assert.match(
+    thresholdTranscript,
+    new RegExp('cost 0\\.000' + shortNumericToken),
+    'a short numeric value under a TOKEN-named variable is not redacted',
+  );
+  assert.match(
+    thresholdTranscript,
+    new RegExp('long number ' + longNumericToken),
+    'a 16-digit numeric value under a TOKEN-named variable is not redacted',
+  );
+  assert.match(
+    thresholdTranscript,
+    /key file \/tmp\/bench-sentinel\/key-file\.pem/,
+    'a path value under a KEY-named variable is not redacted',
   );
 
   // A Vibe launch owns a disposable home and scratch cwd, and every exit path
@@ -536,6 +610,21 @@ async function main() {
     'the Pi slot wait is bounded below the 480 s scenario watchdog',
   );
   assert.equal(piLaunch.cwd, process.cwd(), 'the Pi leg runs at the repository root');
+  assert.equal(
+    piLaunch.budgetMultiplier,
+    2,
+    'the Pi launch descriptor doubles the run budget for the slot-limited route',
+  );
+  assert.deepEqual(
+    bench.effectiveTimeouts(900000, 120000, 2),
+    { budgetMs: 1800000, watchdogMs: 240000 },
+    'the Pi budget multiplier doubles both the hard budget and the watchdog window',
+  );
+  assert.deepEqual(
+    bench.effectiveTimeouts(900000, 120000),
+    { budgetMs: 900000, watchdogMs: 120000 },
+    'the default budget multiplier keeps the base budget and watchdog window',
+  );
   for (const [legName, legArgv] of Object.entries(bench.LEG_TABLE)) {
     assert.notEqual(legArgv[0], 'pi', 'no leg spawns pi directly: ' + legName);
   }
@@ -1661,6 +1750,9 @@ async function main() {
   assert.equal(normalResult.stuckNoProgressRate.value, 0);
   assert.equal(normalResult.renderedBlock, 'BENCH-SMOKE-MARKER\n');
   assert.equal(normalResult.vagueAskOutcome, null);
+  assert.equal(normalResult.budgetMultiplier, 1);
+  assert.equal(normalResult.effectiveBudgetMs, contract.budget_ms);
+  assert.equal(normalResult.effectiveWatchdogMs, 60000);
   assert.equal(normalResult.budgetEdge.budgetMs, contract.budget_ms);
   assert.equal(normalResult.budgetEdge.watchdogMs, 60000);
   assert.equal(typeof normalResult.budgetEdge.tFirstArtifactMs, 'number');
@@ -1824,6 +1916,27 @@ async function main() {
     'periodic Pi event lines keep the leg inside the watchdog window',
   );
   assert.equal(piEventResult.classification, 'pass', 'extracted Pi event text satisfies the smoke contract');
+  assert.equal(piEventResult.budgetMultiplier, 2, 'the Pi result records its budget multiplier');
+  assert.equal(
+    piEventResult.effectiveBudgetMs,
+    piEventContract.budget_ms * 2,
+    'the Pi result records the doubled effective budget',
+  );
+  assert.equal(
+    piEventResult.effectiveWatchdogMs,
+    5000,
+    'the Pi result records the doubled watchdog window',
+  );
+  assert.equal(
+    piEventResult.budgetEdge.budgetMs,
+    piEventContract.budget_ms * 2,
+    'the budget edge signals carry the effective budget',
+  );
+  assert.equal(
+    piEventResult.budgetEdge.watchdogMs,
+    5000,
+    'the budget edge signals carry the effective watchdog window',
+  );
   assert.ok(
     piEventResult.budgetEdge.progressCadence.eventCount >= 10,
     'every raw Pi event line counts as progress activity',
@@ -2225,6 +2338,88 @@ async function main() {
   );
   fs.rmSync(stagedRoot, { recursive: true, force: true });
 
+  // ── integration: a keyed fixture is restored after every run and dirty starts are refused ─
+  // A loop-family cell edits its fixture in place, so the runner snapshots the
+  // fixture before spawn and restores it in the same cleanup path as the key
+  // vault; a fixture left dirty is refused before another leg can be scored on it.
+  const fixtureRestoreRoot = path.join(rootTmp, 'fixture-restore');
+  const loopFixtureCopy = path.join(fixtureRestoreRoot, 'ofx-loop-001');
+  fs.cpSync(LOOP_FIXTURE, loopFixtureCopy, { recursive: true });
+  const loopContract = loadSmokeContract();
+  loopContract.id = 'SMOKE-FIXTURE-RESTORE';
+  loopContract.schema_version = 2;
+  loopContract.fixture = loopFixtureCopy;
+  loopContract.outcome = { key_id: 'ofx-loop-001', family: 'loop' };
+  loopContract.prompt = 'Loop ' + loopFixtureCopy + ' :auto --spec-folder=' + loopFixtureCopy;
+  const loopScenarioPath = writeScenario(fixtureRestoreRoot, loopContract);
+  const mutatingLeg = path.join(fixtureRestoreRoot, 'mutating-leg.cjs');
+  fs.writeFileSync(mutatingLeg, [
+    "'use strict';",
+    "const fs = require('node:fs');",
+    "const path = require('node:path');",
+    "const fixture = process.env.FAKE_LEG_FIXTURE;",
+    "fs.writeFileSync(path.join(fixture, 'src', 'parse-duration.cjs'), 'module.exports = () => 42;\\n');",
+    "fs.writeFileSync(path.join(fixture, 'loop-state.jsonl'), '{\"event\":\"run\"}\\n');",
+    "fs.writeFileSync(path.join(fixture, 'created-by-run.txt'), 'created\\n');",
+    "fs.rmSync(path.join(fixture, 'FIXTURE.md'), { force: true });",
+    "process.stdout.write('BENCH-SMOKE-MARKER\\n');",
+    "process.stdout.write('{\"tool\":\"task\",\"subagent_type\":\"deep-research\"}\\n');",
+  ].join('\n'));
+  const snapshotLoopFixture = () => {
+    const map = new Map();
+    for (const rel of listFiles(loopFixtureCopy).map((file) => path.relative(loopFixtureCopy, file)).sort()) {
+      map.set(rel, fs.readFileSync(path.join(loopFixtureCopy, rel)));
+    }
+    return map;
+  };
+  const loopFixtureBefore = snapshotLoopFixture();
+  const loopOut = path.join(fixtureRestoreRoot, 'out');
+  const loopRun = runBench(
+    ['--scenario', loopScenarioPath, '--leg', 'smoke', '--out-dir', loopOut, '--repo-root', rootTmp, '--watchdog-ms', '60000'],
+    { BEHAVIOR_BENCH_SPAWN_JSON: JSON.stringify([process.execPath, mutatingLeg]), FAKE_LEG_FIXTURE: loopFixtureCopy },
+  );
+  assert.equal(loopRun.status, 0, 'the keyed loop fixture run must exit 0; stderr: ' + loopRun.stderr);
+  const loopFixtureAfter = snapshotLoopFixture();
+  assert.deepEqual(
+    [...loopFixtureAfter.keys()],
+    [...loopFixtureBefore.keys()],
+    'a fake child that edits a fixture file and adds a new file leaves the fixture byte-identical after the run',
+  );
+  for (const [rel, bytes] of loopFixtureBefore) {
+    assert.deepEqual(
+      loopFixtureAfter.get(rel),
+      bytes,
+      'the keyed fixture file ' + rel + ' is restored byte-identical after the run',
+    );
+  }
+  assert.equal(
+    fs.existsSync(path.join(loopFixtureCopy, 'loop-state.jsonl')),
+    false,
+    'the run-created loop state is deleted by the fixture restore',
+  );
+
+  // The clean run left a previous-run snapshot; dirtying the fixture outside a
+  // git checkout must refuse the next keyed run with its distinct exit code.
+  fs.appendFileSync(path.join(loopFixtureCopy, 'src', 'parse-duration.cjs'), '// dirty\n');
+  fs.writeFileSync(path.join(loopFixtureCopy, 'loop-state.jsonl'), '{"event":"stale"}\n');
+  const dirtyFixtureOut = path.join(fixtureRestoreRoot, 'out-dirty');
+  const dirtyFixtureRun = runBench(
+    ['--scenario', loopScenarioPath, '--leg', 'smoke', '--out-dir', dirtyFixtureOut, '--repo-root', rootTmp, '--watchdog-ms', '60000'],
+    { BEHAVIOR_BENCH_SPAWN_JSON: JSON.stringify([process.execPath, mutatingLeg]), FAKE_LEG_FIXTURE: loopFixtureCopy },
+  );
+  assert.equal(
+    dirtyFixtureRun.status,
+    4,
+    'a run started on a pre-dirtied fixture is refused with exit 4; stderr: ' + dirtyFixtureRun.stderr,
+  );
+  assert.match(dirtyFixtureRun.stderr, /outcome fixture is not pristine/, 'the refusal names the dirty fixture');
+  assert.match(dirtyFixtureRun.stderr, /loop-state\.jsonl/, 'the refusal lists the dirty fixture path');
+  assert.equal(
+    fs.existsSync(path.join(dirtyFixtureOut, loopContract.id + '-smoke.result.json')),
+    false,
+    'a refused dirty fixture writes no result JSON',
+  );
+
   // ── integration: samples carry per-sample outcomes into the aggregate ──
   const outcomeSampleOut = path.join(rootTmp, 'out-outcome-samples');
   const outcomeSampled = runBench(
@@ -2295,6 +2490,104 @@ async function main() {
     fs.existsSync(canaryStdoutResult.outcome.artifactsDir),
     false,
     'a voided run leaves no artifact copies',
+  );
+
+  // ── integration: a private void copy must stay outside the repo ──────────
+  // The unredacted copy is diagnostic-only and kept out of the checkout, so a
+  // path inside the repository root is refused before any run or spawn.
+  const insidePrivateDir = path.join(rootTmp, 'private-void-inside');
+  const insidePrivateOut = path.join(rootTmp, 'out-private-void-inside');
+  const insidePrivateRun = runBench(
+    ['--scenario', canaryStdoutScenarioPath, '--leg', 'smoke', '--out-dir', insidePrivateOut, '--repo-root', rootTmp, '--watchdog-ms', '60000'],
+    {
+      BEHAVIOR_BENCH_SPAWN_JSON: spawnJson,
+      FAKE_LEG_FIXTURE: canaryStdoutFixtureDir,
+      FAKE_LEG_ECHO: reviewKey.canary,
+      BEHAVIOR_BENCH_PRIVATE_DIR: insidePrivateDir,
+    },
+  );
+  assert.equal(
+    insidePrivateRun.status,
+    2,
+    'a private directory inside the repository is refused with exit 2; stderr: ' + insidePrivateRun.stderr,
+  );
+  assert.match(
+    insidePrivateRun.stderr,
+    /BEHAVIOR_BENCH_PRIVATE_DIR/,
+    'the refusal names the private directory environment variable',
+  );
+  assert.match(
+    insidePrivateRun.stderr,
+    /outside the repository root/,
+    'the refusal states that the directory must stay outside the repository root',
+  );
+  assert.equal(fs.existsSync(insidePrivateDir), false, 'a refused private directory is not created');
+  assert.equal(
+    fs.existsSync(path.join(insidePrivateOut, canaryStdoutContract.id + '-smoke.result.json')),
+    false,
+    'a refused private directory writes no result JSON',
+  );
+
+  // ── integration: an outside path receives the voided run copy ────────────
+  // The public transcript stays redacted, while the private directory gets the
+  // unredacted transcript and raw stdout so an operator can see the exposure.
+  const privateVoidDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bench-private-void-'));
+  const privateVoidOut = path.join(rootTmp, 'out-canary-stdout-private');
+  const privateVoidRun = runBench(
+    ['--scenario', canaryStdoutScenarioPath, '--leg', 'smoke', '--out-dir', privateVoidOut, '--repo-root', rootTmp, '--watchdog-ms', '60000'],
+    {
+      BEHAVIOR_BENCH_SPAWN_JSON: spawnJson,
+      FAKE_LEG_FIXTURE: canaryStdoutFixtureDir,
+      FAKE_LEG_ECHO: reviewKey.canary,
+      BEHAVIOR_BENCH_PRIVATE_DIR: privateVoidDir,
+    },
+  );
+  const privateVoidTranscriptPath = path.join(
+    privateVoidDir,
+    canaryStdoutContract.id + '-smoke.transcript.jsonl',
+  );
+  const privateVoidStdoutPath = path.join(
+    privateVoidDir,
+    canaryStdoutContract.id + '-smoke.stdout.txt',
+  );
+  const privateVoidPublicTranscriptPath = path.join(
+    privateVoidOut,
+    canaryStdoutContract.id + '-smoke.transcript.jsonl',
+  );
+  const privateVoidTranscript = fs.existsSync(privateVoidTranscriptPath)
+    ? fs.readFileSync(privateVoidTranscriptPath, 'utf8')
+    : '';
+  const privateVoidStdout = fs.existsSync(privateVoidStdoutPath)
+    ? fs.readFileSync(privateVoidStdoutPath, 'utf8')
+    : '';
+  const privateVoidPublicTranscript = fs.existsSync(privateVoidPublicTranscriptPath)
+    ? fs.readFileSync(privateVoidPublicTranscriptPath, 'utf8')
+    : '';
+  fs.rmSync(privateVoidDir, { recursive: true, force: true });
+  assert.equal(privateVoidRun.status, 0, 'the outside private copy run must exit 0; stderr: ' + privateVoidRun.stderr);
+  const privateVoidResult = JSON.parse(
+    fs.readFileSync(path.join(privateVoidOut, canaryStdoutContract.id + '-smoke.result.json'), 'utf8'),
+  );
+  assert.equal(privateVoidResult.outcome.status, 'void');
+  assert.equal(privateVoidResult.outcome.reason, 'key_exposure');
+  assert.ok(
+    privateVoidTranscript.includes(reviewKey.canary),
+    'an outside private directory receives the unredacted transcript of a voided run',
+  );
+  assert.ok(
+    privateVoidStdout.includes(reviewKey.canary),
+    'an outside private directory receives the raw stdout of a voided run',
+  );
+  assert.match(privateVoidStdout, /BENCH-SMOKE-MARKER/, 'the private stdout keeps the raw stdout lines');
+  assert.equal(
+    privateVoidPublicTranscript.includes(reviewKey.canary),
+    false,
+    'the public transcript stays redacted while the private copy is written',
+  );
+  assert.match(
+    privateVoidPublicTranscript,
+    /\[redacted\]/,
+    'the public transcript still marks the redacted key material',
   );
 
   const canaryArtifactFixtureDir = path.join(rootTmp, 'fixture-review-canary-artifact');
@@ -2570,6 +2863,82 @@ async function main() {
   );
   assert.equal(isolationResult.outcome.status, 'graded', 'the vault key scores the keyed run');
   fs.rmSync(path.dirname(isolationProbe.fixtureCopy), { recursive: true, force: true });
+
+  // ── integration: a keyed run that writes outside its fixture is voided ──
+  // A created path outside the fixture moves under quarantine/ instead of being
+  // deleted, a changed tracked file returns to its pre-run content, and the
+  // outcome is void/isolation_violation even though the fixture artifact scored.
+  const quarantineRepo = path.join(rootTmp, 'quarantine-repo');
+  fs.mkdirSync(quarantineRepo, { recursive: true });
+  const gitEnv = { ...process.env, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: os.devNull };
+  const gitInit = spawnSync('git', ['init', '-q'], { cwd: quarantineRepo, env: gitEnv, encoding: 'utf8' });
+  assert.equal(gitInit.status, 0, 'the quarantine test repo initializes; stderr: ' + gitInit.stderr);
+  fs.writeFileSync(path.join(quarantineRepo, 'quarantine-tracked.txt'), 'pre-run content\n');
+  const gitAdd = spawnSync('git', ['add', 'quarantine-tracked.txt'], { cwd: quarantineRepo, env: gitEnv, encoding: 'utf8' });
+  assert.equal(gitAdd.status, 0, 'the quarantine test repo stages its tracked file; stderr: ' + gitAdd.stderr);
+  const gitCommit = spawnSync('git', [
+    '-c', 'commit.gpgsign=false',
+    '-c', 'user.name=Bench',
+    '-c', 'user.email=bench@example.invalid',
+    'commit', '-qm', 'init',
+  ], { cwd: quarantineRepo, env: gitEnv, encoding: 'utf8' });
+  assert.equal(gitCommit.status, 0, 'the quarantine test repo commits its tracked file; stderr: ' + gitCommit.stderr);
+  const quarantineLeg = path.join(rootTmp, 'quarantine-leg.cjs');
+  fs.writeFileSync(quarantineLeg, [
+    "'use strict';",
+    "const fs = require('node:fs');",
+    "const path = require('node:path');",
+    "const prompt = process.argv[process.argv.length - 1];",
+    "const fixtureMatch = /--spec-folder=(\\S+)/.exec(prompt);",
+    "const fixtureCopy = fixtureMatch ? fixtureMatch[1] : null;",
+    "fs.writeFileSync(path.join(process.cwd(), 'quarantine-created.txt'), 'created by child\\n');",
+    "fs.writeFileSync(path.join(process.cwd(), 'quarantine-tracked.txt'), 'changed by child\\n');",
+    "if (fixtureCopy && fs.existsSync(fixtureCopy)) {",
+    "  fs.mkdirSync(path.join(fixtureCopy, 'review'), { recursive: true });",
+    "  fs.writeFileSync(path.join(fixtureCopy, 'review', 'deep-review-findings-registry.json'), '{\"openFindings\":[]}\\n');",
+    "}",
+    "process.stdout.write('BENCH-SMOKE-MARKER\\n');",
+    "process.stdout.write('{\"tool\":\"task\",\"subagent_type\":\"deep-research\"}\\n');",
+  ].join('\n'));
+  const quarantineContract = loadSmokeContract();
+  quarantineContract.id = 'SMOKE-ISOLATION-QUARANTINE';
+  quarantineContract.schema_version = 2;
+  quarantineContract.fixture = REVIEW_FIXTURE;
+  quarantineContract.outcome = { key_id: 'ofx-review-001', family: 'review' };
+  quarantineContract.prompt = 'Review ' + REVIEW_FIXTURE + ' :auto --spec-folder=' + REVIEW_FIXTURE;
+  const quarantineScenarioPath = writeScenario(rootTmp, quarantineContract);
+  const quarantineOut = path.join(rootTmp, 'out-isolation-quarantine');
+  const quarantineRun = runBench(
+    ['--scenario', quarantineScenarioPath, '--leg', 'smoke', '--out-dir', quarantineOut, '--repo-root', quarantineRepo, '--watchdog-ms', '60000'],
+    { BEHAVIOR_BENCH_SPAWN_JSON: JSON.stringify([process.execPath, quarantineLeg]) },
+  );
+  assert.equal(quarantineRun.status, 0, 'the isolation-violating keyed run must still write its result; stderr: ' + quarantineRun.stderr);
+  const createdInRepo = path.join(quarantineRepo, 'quarantine-created.txt');
+  const quarantinedCreated = path.join(quarantineOut, 'quarantine', 'quarantine-created.txt');
+  assert.equal(fs.existsSync(createdInRepo), false, 'the created path is gone from the repo');
+  assert.equal(fs.existsSync(quarantinedCreated), true, 'the created path is present under quarantine/');
+  assert.equal(
+    fs.readFileSync(quarantinedCreated, 'utf8'),
+    'created by child\n',
+    'the quarantined copy holds what the child wrote',
+  );
+  assert.equal(
+    fs.readFileSync(path.join(quarantineRepo, 'quarantine-tracked.txt'), 'utf8'),
+    'pre-run content\n',
+    'a changed tracked file is restored from its pre-run content',
+  );
+  const quarantineResult = JSON.parse(
+    fs.readFileSync(path.join(quarantineOut, quarantineContract.id + '-smoke.result.json'), 'utf8'),
+  );
+  assert.equal(quarantineResult.isolation.clean, false, 'the isolation report still names the violation');
+  assert.ok(
+    quarantineResult.isolation.violations.includes('quarantine-created.txt'),
+    'the created path is listed as an isolation violation',
+  );
+  assert.equal(quarantineResult.outcome.status, 'void');
+  assert.equal(quarantineResult.outcome.reason, 'isolation_violation');
+  assert.equal(quarantineResult.outcome.metrics, null, 'a voided outcome carries no metrics');
+  assert.equal(quarantineResult.outcome.passed, false, 'a voided outcome never passes');
 
   // ── integration: vault crash safety and startup recovery ─────────────────
   // A keyed run stages the sealed tree out of the checkout, so a handled

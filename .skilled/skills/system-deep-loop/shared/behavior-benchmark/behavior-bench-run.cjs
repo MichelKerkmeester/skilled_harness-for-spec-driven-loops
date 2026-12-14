@@ -20,6 +20,7 @@ const { ARTIFACTS, loadOutcomeKey, scoreOutcome } = require(path.join(__dirname,
 const EXIT_OK = 0; // result JSON written (even for failed/killed runs)
 const EXIT_CONTRACT = 2; // bad flags, unparseable scenario, unknown leg
 const EXIT_INTERNAL = 3; // runner blew up
+const EXIT_FIXTURE = 4; // outcome fixture is not pristine -- restore it before a keyed run
 const EXIT_ENV = 75; // quota rejection or slot-wrapper timeout -- the cell never ran; retry after reset
 
 const DEFAULT_WATCHDOG_MS = 120000;
@@ -135,10 +136,11 @@ function effectiveEffortForLeg(legName, requestedEffort) {
   return null;
 }
 
-// ── Leg launch table (environment and cwd that argv cannot express) ─────────
+// ── Leg launch table (environment, cwd and budget policy argv cannot express) ─
 // An entry is a factory called only when its leg launches, so a route can read
 // its credential or create a scratch folder at spawn time. A leg with no entry
-// keeps the repository root and the parent environment.
+// keeps the repository root and the parent environment. A descriptor may also
+// declare `budgetMultiplier` to scale both the hard budget and the watchdog.
 const VIBE_KEYCHAIN_ITEM = 'ai.mistral.vibe';
 const VIBE_KEYCHAIN_ACCOUNT = 'MISTRAL_API_KEY';
 const VIBE_HOME_PREFIX = 'behavior-bench-vibe-home-';
@@ -150,6 +152,10 @@ const VIBE_SCRATCH_PARENT = ['.skilled', 'skills', '.state', 'behavior-bench-vib
 // returns the retryable exit 75 slot_timeout instead of a watchdog kill. An
 // explicitly shorter wait, such as the hermetic zero-wait test, is kept.
 const PI_SLOT_WAIT_MAX_SECONDS = 420;
+// Pi waits behind the machine-wide two-slot OpenScale lock and streams its
+// events slower, so a fixed direct-leg budget would cut a live run off.
+const PI_BUDGET_MULTIPLIER = 2;
+const DEFAULT_BUDGET_MULTIPLIER = 1;
 const LEG_LAUNCH = {};
 
 function piSlotWaitSeconds() {
@@ -158,6 +164,50 @@ function piSlotWaitSeconds() {
     return String(Number(configured));
   }
   return String(PI_SLOT_WAIT_MAX_SECONDS);
+}
+
+/**
+ * Normalize a launch descriptor's budget multiplier to a positive finite
+ * number, falling back to the base budget when a leg leaves it unset.
+ *
+ * @param {*} rawMultiplier - Multiplier declared by a launch descriptor.
+ * @returns {number} A positive multiplier, defaulting to 1.
+ */
+function normalizeBudgetMultiplier(rawMultiplier) {
+  return typeof rawMultiplier === 'number' && Number.isFinite(rawMultiplier) && rawMultiplier > 0
+    ? rawMultiplier
+    : DEFAULT_BUDGET_MULTIPLIER;
+}
+
+/**
+ * Resolve the budget multiplier a leg's launch descriptor declares without
+ * calling its factory, because a factory may read a credential or create a
+ * scratch directory.
+ *
+ * @param {string} legName - Leg name from LEG_TABLE.
+ * @returns {number} The descriptor multiplier, or 1 for a leg without one.
+ */
+function legBudgetMultiplier(legName) {
+  const descriptor = LEG_LAUNCH[legName];
+  return normalizeBudgetMultiplier(descriptor ? descriptor.budgetMultiplier : undefined);
+}
+
+/**
+ * Scale a leg's hard budget and no-progress watchdog by its launch descriptor
+ * multiplier. Both windows scale together so a slower route keeps the same
+ * proportion between progress silence and the hard cap.
+ *
+ * @param {number} budgetMs - Base hard timeout in milliseconds.
+ * @param {number} watchdogMs - Base no-progress window in milliseconds.
+ * @param {number} [budgetMultiplier] - Per-leg multiplier; defaults to 1.
+ * @returns {{budgetMs: number, watchdogMs: number}} Effective timeouts.
+ */
+function effectiveTimeouts(budgetMs, watchdogMs, budgetMultiplier = DEFAULT_BUDGET_MULTIPLIER) {
+  const multiplier = normalizeBudgetMultiplier(budgetMultiplier);
+  return {
+    budgetMs: Math.round(budgetMs * multiplier),
+    watchdogMs: Math.round(watchdogMs * multiplier),
+  };
 }
 
 function defaultVibeKeyProbe({ args }) {
@@ -318,14 +368,28 @@ LEG_LAUNCH['vibe-flash'] = ({ contract, options, repoRoot }) => {
 // and can make it loop, so the passive flag disables its background workers.
 // The child runs bound and headless with nobody at a prompt, so it carries the
 // non-interactive child envelope rather than waiting on a documentation gate.
-LEG_LAUNCH['pi-openscale-flash'] = () => ({
-  env: {
-    OPENSCALE_SLOT_WAIT: piSlotWaitSeconds(),
-    PI_BLACKHOLE_PASSIVE: 'true',
-    SYSTEM_SPEC_GATE_ENFORCE: '0',
-    AI_SESSION_CHILD: '1',
-  },
-});
+/**
+ * Build the Pi launch descriptor: its headless child environment and the
+ * budget multiplier that offsets the slot-limited route's wait and slower
+ * event stream.
+ *
+ * @returns {{env: Object, budgetMultiplier: number}} The Pi launch overrides.
+ */
+function piLaunchDescriptor() {
+  return {
+    env: {
+      OPENSCALE_SLOT_WAIT: piSlotWaitSeconds(),
+      PI_BLACKHOLE_PASSIVE: 'true',
+      SYSTEM_SPEC_GATE_ENFORCE: '0',
+      AI_SESSION_CHILD: '1',
+    },
+    budgetMultiplier: PI_BUDGET_MULTIPLIER,
+  };
+}
+// Expose the multiplier without calling the factory, whose env is computed
+// for a real launch and also carries the bounded slot wait.
+piLaunchDescriptor.budgetMultiplier = PI_BUDGET_MULTIPLIER;
+LEG_LAUNCH['pi-openscale-flash'] = piLaunchDescriptor;
 
 /**
  * Resolve the prompt and its start mode for one leg and scenario. A prompt-kind
@@ -449,7 +513,7 @@ function buildSpawnArgs(legName, contract, repoRoot) {
  * @param {string} [options.repoRoot] - Root used as the default working directory.
  * @param {Function} [options.keyReader] - Injected credential reader for the hermetic suite.
  * @param {string} [options.effort] - Reasoning effort, `max` (default) or `high`; Vibe stays max-only.
- * @returns {{argv: string[], env: Object, cwd: string, cleanup?: Function}|null} The launch, or null for an unknown leg.
+ * @returns {{argv: string[], env: Object, cwd: string, budgetMultiplier: number, cleanup?: Function}|null} The launch, or null for an unknown leg.
  */
 function buildLegLaunch(legName, contract, options = {}) {
   if (!LEG_TABLE[legName]) return null;
@@ -462,10 +526,16 @@ function buildLegLaunch(legName, contract, options = {}) {
   const overrides = typeof descriptor === 'function'
     ? (descriptor({ contract: launchContract, options, repoRoot }) || {})
     : {};
+  const budgetMultiplier = normalizeBudgetMultiplier(
+    overrides.budgetMultiplier !== undefined
+      ? overrides.budgetMultiplier
+      : legBudgetMultiplier(legName),
+  );
   return {
     argv: Array.isArray(overrides.argv) ? overrides.argv : argv,
     env: { ...process.env, ...(overrides.env || {}) },
     cwd: overrides.cwd ? path.resolve(repoRoot, overrides.cwd) : repoRoot,
+    budgetMultiplier,
     ...(typeof overrides.cleanup === 'function' ? { cleanup: overrides.cleanup } : {}),
   };
 }
@@ -1112,6 +1182,15 @@ function loadStagedContractOutcomeKey(contract) {
 // binds its packet through its own rules and is not staged here.
 const OUTCOME_STAGE_PREFIX = 'behavior-bench-outcome-';
 const STAGED_OUTCOME_FAMILIES = new Set(['review', 'research']);
+// A keyed run mutates its fixture in place (the loop family has no disposable
+// copy because it binds its packet through the fixture's own rules), so the
+// runner snapshots it before spawn and keeps the snapshot as the previous-run
+// reference for fixtures outside git.
+const OUTCOME_FIXTURE_SNAPSHOT_PREFIX = 'behavior-bench-fixture-snapshot-';
+const OUTCOME_FIXTURE_SNAPSHOT_TMP_PREFIX = 'behavior-bench-fixture-snapshot-tmp-';
+const OUTCOME_FIXTURE_SNAPSHOT_MARKER = 'fixture-snapshot-marker.json';
+const OUTCOME_FIXTURE_SNAPSHOT_PAYLOAD = 'fixture';
+const MAX_FIXTURE_DIAGNOSTIC_PATHS = 10;
 
 function isWithinDirectory(root, candidate) {
   return candidate === root || candidate.startsWith(root + path.sep);
@@ -1166,6 +1245,286 @@ function stageOutcomeFixture(fixtureDir, fixtureRef, prompt, options = {}) {
     fixtureDir: stagedDir,
     prompt: repointFixturePaths(prompt, [fixtureRef, fixtureDir, sourceDir], stagedDir),
   };
+}
+
+/**
+ * Resolve the persistent snapshot directory for one fixture path.
+ *
+ * @param {string} fixtureRealDir - Canonical fixture directory path.
+ * @returns {string} Snapshot root under the OS temp directory.
+ */
+function fixtureSnapshotRoot(fixtureRealDir) {
+  const key = crypto.createHash('sha256').update(fixtureRealDir).digest('hex').slice(0, 24);
+  return path.join(os.tmpdir(), OUTCOME_FIXTURE_SNAPSHOT_PREFIX + key);
+}
+
+/**
+ * Path holding the copied fixture bytes inside a snapshot root.
+ *
+ * @param {string} snapshotRoot - Snapshot root directory.
+ * @returns {string} Snapshot payload directory.
+ */
+function fixtureSnapshotPayload(snapshotRoot) {
+  return path.join(snapshotRoot, OUTCOME_FIXTURE_SNAPSHOT_PAYLOAD);
+}
+
+/**
+ * Read and validate the marker that ties a snapshot to its fixture path.
+ *
+ * @param {string} snapshotRoot - Snapshot root directory.
+ * @returns {{fixtureDir: string, ownerPid: number}|null} Marker data, or null when absent or malformed.
+ */
+function readFixtureSnapshotMarker(snapshotRoot) {
+  let marker;
+  try {
+    marker = JSON.parse(fs.readFileSync(path.join(snapshotRoot, OUTCOME_FIXTURE_SNAPSHOT_MARKER), 'utf8'));
+  } catch {
+    return null;
+  }
+  if (!marker || typeof marker !== 'object'
+      || typeof marker.fixtureDir !== 'string' || marker.fixtureDir.length === 0) {
+    return null;
+  }
+  return marker;
+}
+
+/**
+ * List the relative files and directories of a fixture tree.
+ *
+ * @param {string} dir - Directory to walk.
+ * @returns {{files: Set<string>, dirs: Set<string>}} Relative paths using `/` separators.
+ */
+function fixtureTreeLayout(dir) {
+  const files = new Set();
+  const dirs = new Set();
+  const walk = (current, base) => {
+    let entries;
+    try {
+      entries = fs.readdirSync(current, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      const rel = base ? base + '/' + entry.name : entry.name;
+      const full = path.join(current, entry.name);
+      if (entry.isDirectory() && !entry.isSymbolicLink()) {
+        dirs.add(rel);
+        walk(full, rel);
+      } else if (entry.isFile()) {
+        files.add(rel);
+      }
+    }
+  };
+  walk(dir, '');
+  return { files, dirs };
+}
+
+/**
+ * Check a fixture inside a git checkout with `git status --porcelain -- <fixture>`.
+ * A fixture outside every work tree answers tracked=false so the caller can use
+ * the previous-run snapshot instead.
+ *
+ * @param {string} fixtureRealDir - Canonical fixture directory path.
+ * @param {string} repoRoot - Repository root the run was given.
+ * @returns {{tracked: boolean, dirtyPaths: string[], error: string|null}} Git status result.
+ */
+function gitFixtureStatus(fixtureRealDir, repoRoot) {
+  let topOut;
+  try {
+    topOut = execFileSync('git', ['-c', 'core.fsmonitor=false', '-C', repoRoot, 'rev-parse', '--show-toplevel'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+      timeout: 20000,
+    });
+  } catch {
+    return { tracked: false, dirtyPaths: [], error: null };
+  }
+  const workTreeRoot = realPathOrNull(topOut.trim());
+  if (!workTreeRoot || !isWithinDirectory(workTreeRoot, fixtureRealDir)) {
+    return { tracked: false, dirtyPaths: [], error: null };
+  }
+  const relative = path.relative(workTreeRoot, fixtureRealDir) || '.';
+  let out;
+  try {
+    out = execFileSync('git', ['-c', 'core.fsmonitor=false', '-C', workTreeRoot, 'status', '--porcelain', '--', relative], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+      timeout: 20000,
+    });
+  } catch (error) {
+    return { tracked: true, dirtyPaths: [], error: error && error.message ? error.message : String(error) };
+  }
+  const dirtyPaths = out
+    .split('\n')
+    .filter((line) => line.length > 0)
+    .map(extractPorcelainPath)
+    .filter(Boolean);
+  return { tracked: true, dirtyPaths, error: null };
+}
+
+/**
+ * Return a refusal message when a keyed run's fixture is not in its committed
+ * state. A git checkout answers through its porcelain status; outside git the
+ * snapshot left by the previous run is the reference when one exists.
+ *
+ * @param {string} fixtureDir - Fixture directory resolved from the contract.
+ * @param {string} repoRoot - Repository root the run was given.
+ * @returns {string|null} Diagnostics naming the fixture and changed paths, or null when pristine.
+ */
+function outcomeFixturePristineError(fixtureDir, repoRoot) {
+  const resolvedFixtureDir = path.resolve(fixtureDir);
+  const parentRealDir = realPathOrNull(path.dirname(resolvedFixtureDir)) || path.dirname(resolvedFixtureDir);
+  const fixtureRealDir = realPathOrNull(resolvedFixtureDir) || path.join(parentRealDir, path.basename(resolvedFixtureDir));
+  const git = gitFixtureStatus(fixtureRealDir, repoRoot);
+  if (git.tracked) {
+    if (git.error) {
+      return 'outcome fixture is not pristine: git status failed for ' + fixtureDir + ' (' + git.error + ')';
+    }
+    if (git.dirtyPaths.length > 0) {
+      return 'outcome fixture is not pristine: ' + fixtureDir + ' has changes ('
+        + git.dirtyPaths.slice(0, MAX_FIXTURE_DIAGNOSTIC_PATHS).join(', ') + ')';
+    }
+    return null;
+  }
+  const snapshotRoot = fixtureSnapshotRoot(fixtureRealDir);
+  const marker = readFixtureSnapshotMarker(snapshotRoot);
+  if (!marker || marker.fixtureDir !== fixtureRealDir) return null;
+  const payload = fixtureSnapshotPayload(snapshotRoot);
+  if (!fs.existsSync(payload)) return null;
+  const changed = collectChangedFixturePaths(
+    snapshotFixtureContentHashes(payload),
+    snapshotFixtureContentHashes(fixtureRealDir),
+  );
+  if (changed.length > 0) {
+    return 'outcome fixture is not pristine: ' + fixtureDir
+      + ' differs from the previous run snapshot ('
+      + changed.slice(0, MAX_FIXTURE_DIAGNOSTIC_PATHS).join(', ') + ')';
+  }
+  return null;
+}
+
+/**
+ * Restore a fixture directory to a snapshot payload: rewrite changed or
+ * unreadable files, delete paths the run created, and recreate paths it deleted.
+ *
+ * @param {string} targetDir - Canonical fixture directory to restore.
+ * @param {string} snapshotPayload - Snapshot directory holding the pristine bytes.
+ */
+function restoreOutcomeFixtureTree(targetDir, snapshotPayload) {
+  if (!targetDir || !snapshotPayload || !fs.existsSync(snapshotPayload)) return;
+  if (path.dirname(targetDir) === targetDir) {
+    throw new Error('refusing to restore a filesystem root as a fixture: ' + targetDir);
+  }
+  const snapshotLayout = fixtureTreeLayout(snapshotPayload);
+  const snapshotHashes = snapshotFixtureContentHashes(snapshotPayload);
+  let targetStat = null;
+  try {
+    targetStat = fs.lstatSync(targetDir);
+  } catch {
+    targetStat = null;
+  }
+  if (targetStat && !targetStat.isDirectory()) {
+    fs.rmSync(targetDir, { recursive: true, force: true });
+    targetStat = null;
+  }
+  if (!targetStat) fs.mkdirSync(targetDir, { recursive: true });
+
+  const prune = (dir, base) => {
+    let entries;
+    try {
+      entries = fs.readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      const rel = base ? base + '/' + entry.name : entry.name;
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory() && !entry.isSymbolicLink()) {
+        if (!snapshotLayout.dirs.has(rel)) {
+          fs.rmSync(full, { recursive: true, force: true });
+        } else {
+          prune(full, rel);
+        }
+      } else if (!entry.isFile() || !snapshotLayout.files.has(rel)) {
+        fs.rmSync(full, { recursive: true, force: true });
+      }
+    }
+  };
+  prune(targetDir, '');
+
+  const snapshotDirs = [...snapshotLayout.dirs].sort((a, b) => a.length - b.length || a.localeCompare(b));
+  for (const rel of snapshotDirs) fs.mkdirSync(path.join(targetDir, rel), { recursive: true });
+
+  const currentHashes = snapshotFixtureContentHashes(targetDir);
+  for (const rel of [...snapshotLayout.files].sort()) {
+    const sourcePath = path.join(snapshotPayload, rel);
+    const destPath = path.join(targetDir, rel);
+    let sourceStat;
+    let destStat = null;
+    try {
+      sourceStat = fs.statSync(sourcePath);
+    } catch {
+      continue;
+    }
+    try {
+      destStat = fs.lstatSync(destPath);
+    } catch {
+      destStat = null;
+    }
+    const sameMode = destStat && ((destStat.mode & 0o7777) === (sourceStat.mode & 0o7777));
+    const sameContent = destStat && destStat.isFile() && currentHashes.get(rel) === snapshotHashes.get(rel);
+    if (sameContent && sameMode) continue;
+    if (destStat) fs.rmSync(destPath, { recursive: true, force: true });
+    fs.mkdirSync(path.dirname(destPath), { recursive: true });
+    fs.copyFileSync(sourcePath, destPath);
+    fs.chmodSync(destPath, sourceStat.mode & 0o7777);
+  }
+}
+
+/**
+ * Snapshot a keyed run's fixture into a private temp copy before spawn and
+ * return an idempotent restore that returns the fixture to those exact bytes.
+ *
+ * @param {string} fixtureDir - Fixture directory the run operates on.
+ * @returns {{targetDir: string, snapshotRoot: string, restore: Function}|null} Snapshot handle, or null when no fixture directory exists.
+ */
+function snapshotOutcomeFixture(fixtureDir) {
+  const targetDir = realPathOrNull(fixtureDir);
+  if (!targetDir) return null;
+  let stat;
+  try {
+    stat = fs.statSync(targetDir);
+  } catch {
+    return null;
+  }
+  if (!stat.isDirectory()) return null;
+  if (path.dirname(targetDir) === targetDir) {
+    throw new Error('refusing to snapshot a filesystem root as a fixture: ' + targetDir);
+  }
+  const snapshotRoot = fixtureSnapshotRoot(targetDir);
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), OUTCOME_FIXTURE_SNAPSHOT_TMP_PREFIX));
+  try {
+    const tempPayload = fixtureSnapshotPayload(tempRoot);
+    fs.cpSync(targetDir, tempPayload, { recursive: true });
+    fs.writeFileSync(
+      path.join(tempRoot, OUTCOME_FIXTURE_SNAPSHOT_MARKER),
+      JSON.stringify({ fixtureDir: targetDir, ownerPid: process.pid }) + '\n',
+      'utf8',
+    );
+    if (fs.existsSync(snapshotRoot)) fs.rmSync(snapshotRoot, { recursive: true, force: true });
+    fs.renameSync(tempRoot, snapshotRoot);
+  } catch (error) {
+    fs.rmSync(tempRoot, { recursive: true, force: true });
+    throw error;
+  }
+  const payload = fixtureSnapshotPayload(snapshotRoot);
+  let restored = false;
+  const restore = () => {
+    if (restored) return;
+    restored = true;
+    restoreOutcomeFixtureTree(targetDir, payload);
+  };
+  return { targetDir, snapshotRoot, restore };
 }
 
 function targetMatcherMatches(marker, text) {
@@ -1865,9 +2224,27 @@ function redactKeyMaterial(text, key) {
 
 // A child may print any credential its environment carries, so every
 // credential-like value is cut from its output before the transcript, scoring
-// stream, result JSON or artifact copies can keep it.
+// stream, result JSON or artifact copies can keep it. Small numeric, boolean
+// and path settings that merely match a credential-like name are skipped so
+// their text does not cut pieces out of unrelated numbers in the transcript.
 const SECRET_ENV_NAME_RE = /(key|secret|token|password|passwd|credential)/i;
-const MIN_LAUNCH_SECRET_LENGTH = 4;
+const MIN_LAUNCH_SECRET_LENGTH = 16;
+const NON_SECRET_ENV_VALUE_RE = /^(?:[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|true|false)$/i;
+
+/**
+ * Decide whether a credential-named environment value is secret material that
+ * should be redacted. Numeric, boolean and path-like settings are skipped so a
+ * short setting such as a token limit cannot strip digits from cost figures.
+ *
+ * @param {string} value - Environment value whose name matched the secret pattern.
+ * @returns {boolean} True when the value should be redacted.
+ */
+function isLaunchSecretValue(value) {
+  if (typeof value !== 'string' || value.length < MIN_LAUNCH_SECRET_LENGTH) return false;
+  if (NON_SECRET_ENV_VALUE_RE.test(value)) return false;
+  if (/[\\/]/.test(value)) return false;
+  return true;
+}
 
 /**
  * Collect credential-like values carried in a child launch environment.
@@ -1881,7 +2258,7 @@ function collectLaunchSecrets(launch) {
   for (const [name, value] of Object.entries(env)) {
     if (typeof value !== 'string') continue;
     if (!SECRET_ENV_NAME_RE.test(name)) continue;
-    if (value.length < MIN_LAUNCH_SECRET_LENGTH) continue;
+    if (!isLaunchSecretValue(value)) continue;
     secrets.add(value);
   }
   return [...secrets].sort((a, b) => b.length - a.length);
@@ -2159,6 +2536,9 @@ function classifyVagueAsk(contract, obs, bucket) {
   return 'inline';
 }
 
+const ISOLATION_QUARANTINE_DIR = 'quarantine';
+const ISOLATION_UNAVAILABLE_MESSAGE = 'git status unavailable: isolation could not be checked';
+
 function extractPorcelainPath(line) {
   if (line.length < 3) return '';
   let p = line.slice(3);
@@ -2187,9 +2567,8 @@ function gitStatusPaths(repoRoot) {
     return null;
   }
   return out
-    .split('\n')
-    .map((s) => s.trim())
-    .filter(Boolean)
+    .split(/\r?\n/)
+    .filter((line) => line.trim().length > 0)
     .map(extractPorcelainPath)
     .filter(Boolean);
 }
@@ -2206,7 +2585,7 @@ function gitStatusPaths(repoRoot) {
  */
 function isolationViolations(beforeSet, afterPaths, fixtureDir, outDir, repoRoot) {
   if (beforeSet === null || afterPaths === null) {
-    return ['git status unavailable: isolation could not be checked'];
+    return [ISOLATION_UNAVAILABLE_MESSAGE];
   }
   const violations = [];
   const fixAbs = fixtureDir ? path.resolve(fixtureDir) : null;
@@ -2220,6 +2599,118 @@ function isolationViolations(beforeSet, afterPaths, fixtureDir, outDir, repoRoot
     if (violations.length >= 50) break;
   }
   return violations;
+}
+
+function isolationPathExists(target) {
+  try {
+    fs.lstatSync(target);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function copyIsolationEntry(sourcePath, destPath) {
+  const stat = fs.lstatSync(sourcePath);
+  fs.mkdirSync(path.dirname(destPath), { recursive: true });
+  if (stat.isSymbolicLink()) {
+    fs.symlinkSync(fs.readlinkSync(sourcePath), destPath);
+  } else if (stat.isDirectory()) {
+    fs.cpSync(sourcePath, destPath, { recursive: true, verbatimSymlinks: true });
+  } else {
+    fs.copyFileSync(sourcePath, destPath);
+    fs.chmodSync(destPath, stat.mode & 0o7777);
+  }
+}
+
+function moveIsolationEntry(sourcePath, destPath) {
+  fs.mkdirSync(path.dirname(destPath), { recursive: true });
+  try {
+    fs.renameSync(sourcePath, destPath);
+    return;
+  } catch (error) {
+    if (!error || error.code !== 'EXDEV') throw error;
+  }
+  copyIsolationEntry(sourcePath, destPath);
+  fs.rmSync(sourcePath, { recursive: true, force: true });
+}
+
+function quarantineDestinationPath(quarantineRoot, relativePath) {
+  let candidate = path.join(quarantineRoot, relativePath);
+  if (!isolationPathExists(candidate)) return candidate;
+  let suffix = 1;
+  while (isolationPathExists(candidate + '.' + suffix)) suffix += 1;
+  return candidate + '.' + suffix;
+}
+
+// A violating path was clean before the run, so HEAD holds the working-tree
+// bytes it carried before the child spawned. A path absent from HEAD is one the
+// child created and belongs in quarantine instead of being restored.
+function readHeadTrackedFile(repoRoot, relativePath) {
+  try {
+    return execFileSync(
+      'git',
+      ['-c', 'core.fsmonitor=false', '-C', repoRoot, 'show', 'HEAD:' + relativePath],
+      {
+        stdio: ['ignore', 'pipe', 'pipe'],
+        timeout: 20000,
+        maxBuffer: 64 * 1024 * 1024,
+      },
+    );
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Quarantine what a keyed run wrote outside its fixture: move each created path
+ * under `quarantine/` inside the run's output directory instead of deleting it,
+ * and restore a changed tracked file from its pre-run content so the workspace
+ * is left as it was.
+ *
+ * @param {string[]} violations - Paths reported by the isolation check.
+ * @param {string} repoRoot - Repository root the run executed in.
+ * @param {string} outDir - Run output directory that receives `quarantine/`.
+ */
+function quarantineIsolationViolations(violations, repoRoot, outDir) {
+  const repoAbs = path.resolve(repoRoot);
+  let quarantineRoot = null;
+  const ensureQuarantineRoot = () => {
+    if (!quarantineRoot) {
+      quarantineRoot = path.resolve(outDir, ISOLATION_QUARANTINE_DIR);
+      fs.mkdirSync(quarantineRoot, { recursive: true });
+    }
+    return quarantineRoot;
+  };
+  for (const violation of violations) {
+    if (typeof violation !== 'string' || violation.length === 0) continue;
+    if (violation === ISOLATION_UNAVAILABLE_MESSAGE) continue;
+    const abs = path.isAbsolute(violation) ? path.resolve(violation) : path.resolve(repoAbs, violation);
+    if (!isWithinDirectory(repoAbs, abs) || abs === repoAbs) continue;
+    const relativePath = path.relative(repoAbs, abs);
+    if (!relativePath || relativePath === '..'
+        || relativePath.startsWith('..' + path.sep) || path.isAbsolute(relativePath)) {
+      continue;
+    }
+    const headContent = readHeadTrackedFile(repoAbs, relativePath.split(path.sep).join('/'));
+    if (headContent !== null) {
+      if (isolationPathExists(abs)) {
+        const root = ensureQuarantineRoot();
+        const destPath = quarantineDestinationPath(root, relativePath);
+        if (!isWithinDirectory(root, path.resolve(destPath))) continue;
+        copyIsolationEntry(abs, destPath);
+        fs.rmSync(abs, { recursive: true, force: true });
+      }
+      fs.mkdirSync(path.dirname(abs), { recursive: true });
+      fs.writeFileSync(abs, headContent);
+      continue;
+    }
+    if (!isolationPathExists(abs)) continue;
+    const root = ensureQuarantineRoot();
+    const destPath = quarantineDestinationPath(root, relativePath);
+    if (!isWithinDirectory(root, path.resolve(destPath))) continue;
+    moveIsolationEntry(abs, destPath);
+  }
 }
 
 function killTree(child) {
@@ -2259,6 +2750,111 @@ function transcriptFilePath(outDir, scenarioId, leg, sampleIndex, sampleCount) {
 
 function resultFilePath(outDir, scenarioId, leg, sampleIndex, sampleCount) {
   return path.join(outDir, scenarioId + '-' + leg + sampleSuffix(sampleIndex, sampleCount) + '.result.json');
+}
+
+// A voided run's public transcript is redacted so evidence never carries the
+// exposed key, which also hides how the subject reached it. An operator can
+// name one private directory outside the checkout to keep the unredacted copy.
+const PRIVATE_VOID_DIR_ENV = 'BEHAVIOR_BENCH_PRIVATE_DIR';
+
+/**
+ * Resolve a path that may not exist yet through its nearest existing ancestor,
+ * so a symlink in any existing segment is still checked against the repository
+ * root before the runner writes there.
+ *
+ * @param {string} candidate - Absolute path to canonicalize.
+ * @returns {string} The canonical path with missing trailing segments appended.
+ */
+function canonicalPathForMissing(candidate) {
+  let current = candidate;
+  const trailing = [];
+  while (!fs.existsSync(current)) {
+    const parent = path.dirname(current);
+    if (parent === current) return candidate;
+    trailing.unshift(path.basename(current));
+    current = parent;
+  }
+  const realBase = realPathOrNull(current) || current;
+  return path.resolve(realBase, ...trailing);
+}
+
+/**
+ * Resolve the optional private directory for unredacted copies of voided runs.
+ * The directory must be absolute and outside the repository root, checked both
+ * lexically and after resolving symlinks so a path cannot point back into the
+ * checkout.
+ *
+ * @param {Object} env - Environment possibly carrying `BEHAVIOR_BENCH_PRIVATE_DIR`.
+ * @param {string} repoRoot - Repository root the run executes in.
+ * @returns {string|null} The resolved private directory, or null when unset.
+ * @throws {Error} When the configured value is relative or inside the repository root.
+ */
+function resolvePrivateVoidDir(env, repoRoot) {
+  const raw = env && typeof env[PRIVATE_VOID_DIR_ENV] === 'string' ? env[PRIVATE_VOID_DIR_ENV] : '';
+  if (raw.length === 0) return null;
+  if (!path.isAbsolute(raw)) {
+    throw new Error(
+      PRIVATE_VOID_DIR_ENV + ' must be an absolute path outside the repository root: ' + raw,
+    );
+  }
+  const rootResolved = path.resolve(repoRoot || process.cwd());
+  const rootReal = realPathOrNull(rootResolved) || rootResolved;
+  const lexical = path.resolve(raw);
+  const canonical = canonicalPathForMissing(lexical);
+  if (isWithinDirectory(rootResolved, lexical) || isWithinDirectory(rootReal, canonical)) {
+    throw new Error(
+      PRIVATE_VOID_DIR_ENV + ' must be outside the repository root: ' + raw,
+    );
+  }
+  return canonical;
+}
+
+/**
+ * Path for the unredacted stdout copy beside the private transcript.
+ *
+ * @param {string} privateDir - Absolute private directory outside the repository root.
+ * @param {string} scenarioId - Scenario id.
+ * @param {string} leg - Leg name.
+ * @param {number} sampleIndex - One-based sample index.
+ * @param {number} sampleCount - Requested sample count.
+ * @returns {string} Destination path for the raw stdout text.
+ */
+function privateStdoutFilePath(privateDir, scenarioId, leg, sampleIndex, sampleCount) {
+  return path.join(
+    privateDir,
+    scenarioId + '-' + leg + sampleSuffix(sampleIndex, sampleCount) + '.stdout.txt',
+  );
+}
+
+/**
+ * Write the unredacted transcript and raw stdout of a voided run into the
+ * operator-chosen private directory outside the repository root.
+ *
+ * @param {string} privateDir - Absolute private directory outside the repository root.
+ * @param {Object} meta - Run identity.
+ * @param {string} meta.scenarioId - Scenario id.
+ * @param {string} meta.leg - Leg name.
+ * @param {number} meta.sampleIndex - One-based sample index.
+ * @param {number} meta.sampleCount - Requested sample count.
+ * @param {string[]} transcriptEntries - Raw transcript JSONL entries.
+ * @param {string[]} stdoutLines - Raw stdout lines.
+ */
+function writePrivateVoidCopy(privateDir, meta, transcriptEntries, stdoutLines) {
+  fs.mkdirSync(privateDir, { recursive: true, mode: 0o700 });
+  const transcriptText = transcriptEntries.length > 0
+    ? transcriptEntries.join('\n') + '\n'
+    : '';
+  fs.writeFileSync(
+    transcriptFilePath(privateDir, meta.scenarioId, meta.leg, meta.sampleIndex, meta.sampleCount),
+    transcriptText,
+    { encoding: 'utf8', mode: 0o600 },
+  );
+  const stdoutText = stdoutLines.length > 0 ? stdoutLines.join('\n') + '\n' : '';
+  fs.writeFileSync(
+    privateStdoutFilePath(privateDir, meta.scenarioId, meta.leg, meta.sampleIndex, meta.sampleCount),
+    stdoutText,
+    { encoding: 'utf8', mode: 0o600 },
+  );
 }
 
 /**
@@ -2497,6 +3093,13 @@ async function runOnce(args) {
     console.error('[behavior-bench-run] ' + markerError + ' in ' + args.scenario);
     return EXIT_CONTRACT;
   }
+  let privateDir;
+  try {
+    privateDir = resolvePrivateVoidDir(process.env, path.resolve(args.repoRoot || process.cwd()));
+  } catch (error) {
+    console.error('[behavior-bench-run] ' + error.message + ' in ' + args.scenario);
+    return EXIT_CONTRACT;
+  }
   // Stage the sealed key tree out of the checkout before anything reads it, so
   // the subject's workspace holds no key while it runs; the finally restores the
   // committed tree after scoring on every exit path this run can take.
@@ -2510,7 +3113,7 @@ async function runOnce(args) {
     }
   }
   try {
-    return await runStagedOnce(args, contract, keyTreeStage);
+    return await runStagedOnce(args, contract, keyTreeStage, privateDir);
   } finally {
     runActiveRunCleanups();
     disposeCleanupSignalHandlers();
@@ -2518,7 +3121,7 @@ async function runOnce(args) {
   }
 }
 
-async function runStagedOnce(args, contract, keyTreeStage) {
+async function runStagedOnce(args, contract, keyTreeStage, privateDir) {
   const outcomeKey = loadContractOutcomeKey(contract, keyTreeStage ? keyTreeStage.root : null);
   if (outcomeKey && outcomeKey.error) {
     console.error('[behavior-bench-run] ' + outcomeKey.error + ' in ' + args.scenario);
@@ -2535,6 +3138,13 @@ async function runStagedOnce(args, contract, keyTreeStage) {
   let fixtureDir = contract.fixture
     ? (path.isAbsolute(contract.fixture) ? contract.fixture : path.resolve(repoRoot, contract.fixture))
     : null;
+  if (outcomeKey && fixtureDir) {
+    const pristineError = outcomeFixturePristineError(fixtureDir, repoRoot);
+    if (pristineError) {
+      console.error('[behavior-bench-run] ' + pristineError + ' in ' + args.scenario);
+      return EXIT_FIXTURE;
+    }
+  }
   let promptText = contract.prompt;
   if (outcomeKey && fixtureDir && STAGED_OUTCOME_FAMILIES.has(outcomeKey.key.family)) {
     const staged = stageOutcomeFixture(fixtureDir, contract.fixture, promptText, { repoRoot });
@@ -2569,6 +3179,7 @@ async function runStagedOnce(args, contract, keyTreeStage) {
         argv: [...parsed, resolved.prompt],
         env: { ...process.env },
         cwd: repoRoot,
+        budgetMultiplier: legBudgetMultiplier(args.leg),
       };
     } catch (error) {
       console.error('[behavior-bench-run] ' + error.message);
@@ -2610,12 +3221,22 @@ async function runStagedOnce(args, contract, keyTreeStage) {
   // Watchdog precedence: CLI flag, then scenario contract, then default.
   // Cells that delegate to subagents legitimately go quiet for minutes while
   // the LEAF works, so their contracts carry a wider window than the default.
-  const watchdogMs = args.watchdogMs != null
+  const baseWatchdogMs = args.watchdogMs != null
     ? args.watchdogMs
     : (contract.watchdog_ms != null ? contract.watchdog_ms : DEFAULT_WATCHDOG_MS);
-  const budgetMs = args.timeoutMs != null
+  const baseBudgetMs = args.timeoutMs != null
     ? args.timeoutMs
     : (contract.budget_ms != null ? contract.budget_ms : DEFAULT_BUDGET_MS);
+  const budgetMultiplier = normalizeBudgetMultiplier(
+    launch && launch.budgetMultiplier !== undefined
+      ? launch.budgetMultiplier
+      : legBudgetMultiplier(args.leg),
+  );
+  const { budgetMs, watchdogMs } = effectiveTimeouts(
+    baseBudgetMs,
+    baseWatchdogMs,
+    budgetMultiplier,
+  );
 
   const startedAt = new Date();
   const spawnTime = Date.now();
@@ -2627,6 +3248,8 @@ async function runStagedOnce(args, contract, keyTreeStage) {
   let stdoutText = '';
   let stderrText = '';
   const stdoutLines = [];
+  const privateTranscriptEntries = privateDir ? [] : null;
+  const privateStdoutLines = privateDir ? [] : null;
   const progressTimestampsMs = [];
   let tFirstOutputMs = null;
   let tSetupMs = null;
@@ -2640,6 +3263,18 @@ async function runStagedOnce(args, contract, keyTreeStage) {
   let killedBy = 'none';
   let spawnError = null;
   let terminated = false;
+
+  // A keyed run writes into its fixture, so keep a restore included with the
+  // key-vault cleanup: both the finally path and the signal handler run these.
+  if (outcomeKey && fixtureDir) {
+    try {
+      const fixtureSnapshot = snapshotOutcomeFixture(fixtureDir);
+      if (fixtureSnapshot) registerRunCleanup(fixtureSnapshot.restore);
+    } catch (error) {
+      console.error('[behavior-bench-run] fixture snapshot failed: ' + error.message + ' in ' + args.scenario);
+      return EXIT_INTERNAL;
+    }
+  }
 
   const sampleIndex = args.sampleIndex || 1;
   const sampleCount = args.sampleCount || 1;
@@ -2662,6 +3297,10 @@ async function runStagedOnce(args, contract, keyTreeStage) {
   });
 
   const emitLine = (src, rawLine, t) => {
+    if (privateTranscriptEntries) {
+      privateTranscriptEntries.push(JSON.stringify({ t, src, line: rawLine }));
+      if (src === 'out') privateStdoutLines.push(rawLine);
+    }
     const line = redactLaunchSecrets(rawLine, launchSecrets);
     stream.write(JSON.stringify({ t, src, line }) + '\n');
     const outLines = src === 'out'
@@ -2781,6 +3420,12 @@ async function runStagedOnce(args, contract, keyTreeStage) {
 
   const gitAfter = gitStatusPaths(repoRoot);
   const violations = isolationViolations(gitBefore, gitAfter, fixtureDir, outDir, repoRoot);
+  const isolationViolated = Boolean(outcomeKey) && violations.some(
+    (violation) => violation !== ISOLATION_UNAVAILABLE_MESSAGE,
+  );
+  if (isolationViolated) {
+    quarantineIsolationViolations(violations, repoRoot, outDir);
+  }
 
   const checkpoints = { tFirstOutputMs, tSetupMs, tFirstDispatchMs, tTerminalMs };
   const markerHits = matchMarkers(contract.expected_presentation_markers || [], stdoutText);
@@ -2870,18 +3515,45 @@ async function runStagedOnce(args, contract, keyTreeStage) {
       artifactTexts,
       terminal,
     });
-    if (outcome.status === 'void' && outcome.reason === 'key_exposure') {
-      // The run may have read the answer rather than found it, so neither the
-      // artifact copies nor the transcript may keep the key it exposed.
-      fs.rmSync(artifactsDir, { recursive: true, force: true });
-      let transcript = null;
-      try {
-        transcript = fs.readFileSync(transcriptPath, 'utf8');
-      } catch {
-        transcript = null;
+    const keyExposureVoid = outcome.status === 'void' && outcome.reason === 'key_exposure';
+    if (isolationViolated) {
+      // A run that wrote outside its fixture cannot be read as a graded cell,
+      // whatever its artifact scored.
+      outcome.status = 'void';
+      outcome.reason = 'isolation_violation';
+      outcome.passed = false;
+      outcome.metrics = null;
+      if (!keyExposureVoid) delete outcome.exposedVia;
+    }
+    if (outcome.status === 'void') {
+      if (privateDir) {
+        writePrivateVoidCopy(
+          privateDir,
+          {
+            scenarioId: contract.id,
+            leg: args.leg,
+            sampleIndex,
+            sampleCount,
+          },
+          privateTranscriptEntries,
+          privateStdoutLines,
+        );
       }
-      if (transcript !== null) {
-        fs.writeFileSync(transcriptPath, redactKeyMaterial(transcript, outcomeKey.key));
+      // A voided run's artifact copies are suppressed so the result never
+      // points at evidence that could be read as a graded answer.
+      fs.rmSync(artifactsDir, { recursive: true, force: true });
+      if (keyExposureVoid) {
+        // The run may have read the answer rather than found it, so the
+        // transcript must not keep the key it exposed.
+        let transcript = null;
+        try {
+          transcript = fs.readFileSync(transcriptPath, 'utf8');
+        } catch {
+          transcript = null;
+        }
+        if (transcript !== null) {
+          fs.writeFileSync(transcriptPath, redactKeyMaterial(transcript, outcomeKey.key));
+        }
       }
       // A voided run keeps the path its copies were suppressed from, so the
       // result shows where evidence would have gone without claiming it exists.
@@ -2932,6 +3604,9 @@ async function runStagedOnce(args, contract, keyTreeStage) {
     scenarioId: contract.id,
     leg: args.leg,
     effort: effectiveEffort,
+    budgetMultiplier,
+    effectiveBudgetMs: budgetMs,
+    effectiveWatchdogMs: watchdogMs,
     provenance: buildProvenance({
       scenarioPath: args.scenario,
       spawnOverride: process.env.BEHAVIOR_BENCH_SPAWN_JSON,
@@ -2981,6 +3656,12 @@ async function runSamples(args) {
   const markerError = invalidRegexMarker(contract);
   if (markerError) {
     console.error('[behavior-bench-run] ' + markerError + ' in ' + args.scenario);
+    return EXIT_CONTRACT;
+  }
+  try {
+    resolvePrivateVoidDir(process.env, path.resolve(args.repoRoot || process.cwd()));
+  } catch (error) {
+    console.error('[behavior-bench-run] ' + error.message + ' in ' + args.scenario);
     return EXIT_CONTRACT;
   }
   // Validate the key through the same vault the samples use, so a bad key is a
@@ -3147,6 +3828,7 @@ module.exports = {
   isVagueAskCell,
   gitStatusPaths,
   isolationViolations,
+  effectiveTimeouts,
   LOCKED_MULTI_CAUSE_CELL_IDS,
   LEG_TABLE,
   LEG_LAUNCH,
