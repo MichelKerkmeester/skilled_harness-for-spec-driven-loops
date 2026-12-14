@@ -1,0 +1,8 @@
+{
+  "suite": "git-hooks",
+  "exit": 0,
+  "stable": true,
+  "digest": "62377b36ed44b5f7b4c812b06e90b086de5f542b8f562d7eac5bdc444b5b7f6c",
+  "summary": "suite=git-hooks passed=10 failed=0 baseline_passed=10 baseline_failed=0 new_failures=0",
+  "finishedAt": "2026-12-14T10:25:37.770Z"
+}

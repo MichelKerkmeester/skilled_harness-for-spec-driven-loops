@@ -1,0 +1,108 @@
+## executor-config
+rg_exit=1
+export const EXECUTOR_KINDS = [
+  'native',
+  'cli-codex',
+  'cli-claude-code',
+  'cli-opencode',
+  'cli-pi',
+  'cli-mistral-vibe',
+] as const;
+residue area=deep-loop hits=0
+exit=0
+residue area=bots-advisor-dispatch hits=0
+exit=0
+residue area=hooks hits=0
+exit=0
+residue area=tooling hits=0
+exit=0
+residue area=docs hits=0
+exit=0
+residue area=all hits=0
+exit=0
+## cli-dispatch dirs
+claude
+codex
+lib
+opencode
+pi
+README.md
+vibe
+## hooks find
+.skilled/hooks/session-handover/history/tests/history-cursor-reconstruction.vitest.ts
+## runtime/hooks
+claude codex lib opencode pi README.md shared-provenance.ts shared-stdin.ts vibe 
+## six paths
+ls: .cursor: No such file or directory
+ls: .devin: No such file or directory
+ls: .dsh: No such file or directory
+ls: .skilled/skills/system-cli-orchestration/cli-cursor: No such file or directory
+ls: .skilled/skills/system-cli-orchestration/cli-deepseek-harness: No such file or directory
+ls: .skilled/skills/system-cli-orchestration/cli-devin: No such file or directory
+## modes
+5
+## parent-skill-check
+INFO: Policy: advisory findings count as FAIL; hard failures always FAIL.
+PASS: 3b: mode-registry.json declares 5 modes
+OK: parent-skill-check — all hard invariants passed, 0 warnings
+## catalog
+PASS: 0 violations (all enforced catalog checks).
+## playbook
+exit=0
+## compiled
+all 8 hubs resolve
+all 63 served copies match their authored files
+exit=0
+move-simulation OK: all 8 hubs resolve; 0 reads under .opencode/specs
+exit=0
+## drift
+[CONTRACT DRIFT] OK commands=2
+exit=0
+## trigger
+exit=0
+## graph
+
+WEIGHT-BAND WARNINGS (1):
+  - WEIGHT-BAND: system-skilled-advisor edges.enhances[0] weight 0.75 outside recommended band [0.3, 0.7]
+VALIDATION PASSED: all metadata files are valid
+rgc_exit=1
+## playbook
+PASS package=system-cli-orchestration tier=FAIL_CLOSED scenarios=27 categories=4 operator=14 routing_gold_excluded=13 violations=0 warnings=0
+## mirrors
+[hook-registration-sync] PASS: 2 registration files match the 34-hook registry; 22 Pi extensions resolve.
+exit=0
+[runtime-mirror-sync] PASS: 125 mirrors across 4 trees are in sync.
+exit=0
+## changelogs
+ M .skilled/skills/system-deep-loop/changelog/v2.3.1.0.md
+ M specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/004-regeneration-changelog-and-sweep/description.json
+ M specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/004-regeneration-changelog-and-sweep/graph-metadata.json
+ M specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/004-regeneration-changelog-and-sweep/implementation-summary.md
+ M specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/004-regeneration-changelog-and-sweep/spec.md
+?? .skilled/skills/sk-prompt/changelog/v4.0.6.0.md
+?? .skilled/skills/system-skilled-bots/changelog/v1.0.1.0.md
+?? specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/004-regeneration-changelog-and-sweep/scratch/.gitkeep
+.skilled/changelog/skilled/v4.2.2.0.md
+.skilled/skills/system-spec-kit/changelog/v2.18.0.1.md
+.skilled/changelog/skilled/v4.2.2.0.md exit=0
+.skilled/skills/mcp-tooling/changelog/v1.10.3.0.md exit=0
+.skilled/skills/sk-code/changelog/v3.12.11.0.md exit=0
+.skilled/skills/sk-doc/changelog/v3.0.1.0.md exit=0
+.skilled/skills/sk-git/changelog/v1.11.18.0.md exit=0
+.skilled/skills/system-cli-orchestration/changelog/v2.1.4.0.md exit=0
+.skilled/skills/system-deep-loop/changelog/v2.3.1.0.md exit=0
+.skilled/skills/system-skilled-advisor/changelog/v2.1.4.0.md exit=0
+.skilled/skills/system-skilled-doctor/changelog/v2.0.1.0.md exit=0
+.skilled/skills/system-spec-kit/changelog/v2.18.1.0.md exit=0
+.skilled/skills/sk-prompt/changelog/v4.0.6.0.md exit=0
+.skilled/skills/system-skilled-bots/changelog/v1.0.1.0.md exit=0
+## typecheck system-deep-loop exit=0, system-skilled-bots exit=0 (no output)
+## receipt receipt suite=doctor exit=0 stable=true fresh=true suite=doctor passed=1715 failed=0 baseline_passed=1727 baseline_failed=0 new_failures=0
+## receipt receipt suite=advisor exit=0 stable=true fresh=true suite=advisor passed=3595 failed=0 baseline_passed=3602 baseline_failed=12 new_failures=0
+## receipt receipt suite=bots exit=0 stable=true fresh=true suite=bots passed=2973 failed=0 baseline_passed=2820 baseline_failed=1 new_failures=0
+## receipt receipt suite=deep-loop exit=0 stable=true fresh=true suite=deep-loop passed=4174 failed=0 baseline_passed=4145 baseline_failed=6 new_failures=0
+## receipt receipt suite=hooks exit=0 stable=true fresh=true suite=hooks passed=494 failed=0 baseline_passed=505 baseline_failed=0 new_failures=0
+## receipt receipt suite=speckit exit=0 stable=true fresh=true suite=speckit passed=1299 failed=0 baseline_passed=1391 baseline_failed=0 new_failures=0
+## receipt receipt suite=cli-dispatch exit=0 stable=true fresh=true suite=cli-dispatch passed=65 failed=1 baseline_passed=74 baseline_failed=1 new_failures=0
+## receipt receipt suite=git-hooks exit=0 stable=true fresh=true suite=git-hooks passed=10 failed=0 baseline_passed=10 baseline_failed=0 new_failures=0
+## receipt receipt suite=sk-git-hooks exit=0 stable=true fresh=true suite=sk-git-hooks passed=7 failed=0 baseline_passed=9 baseline_failed=0 new_failures=0

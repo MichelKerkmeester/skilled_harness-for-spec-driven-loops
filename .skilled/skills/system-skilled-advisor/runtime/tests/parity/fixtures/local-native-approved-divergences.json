@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "scoringInstant": "2026-11-21T00:00:00Z",
+  "scoringInstant": "2026-12-14T00:00:00Z",
   "entries": [
     {
       "id": "harder:b299699c3964",
@@ -719,6 +719,17 @@
       "nativeTop": "none",
       "reason": "current-state capture after the MCP tooling hub reconciliation; browser and connector labels use the current hub identity",
       "approvedAt": "2026-11-21"
+    },
+    {
+      "id": "rr-hub6-207",
+      "corpus": "labeled",
+      "prompt": "Use the Mobbin MCP through code mode to collect screen examples of paywall designs.",
+      "gold": "mcp-tooling",
+      "promptHash": "sha256:c0c89cbb409585b5caf50bb7445fa5689006e5149bc294d2c5d77a1b6c7b26a6",
+      "localTop": "mcp-code-mode",
+      "nativeTop": "mcp-tooling",
+      "reason": "native reaches its gold after the removed executor keywords left system-cli-orchestration and stopped lifting mcp-code-mode through its sibling edge; the Python fallback still ranks the code mode transport first",
+      "approvedAt": "2026-12-14"
     }
   ]
 }

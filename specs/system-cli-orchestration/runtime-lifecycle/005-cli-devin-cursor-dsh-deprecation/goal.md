@@ -105,10 +105,21 @@ and findings belong here.
 |------|-------|----------|
 | Packet scaffold | Done | `create.sh --phase --phases 4` created the parent and four children |
 | Planning | Done | parent + 4 children validate --recursive --strict 5/5 PASSED; loop.md passes loop.cjs check; 4 decisions in decision-record.md |
+| Removal committed and pushed | Done | `5cb83c7f013`, merged with origin/main as `8e007264dca` |
+| Loop | Done | `loop.cjs status` printed `stop: done`, 10/10 items verified, p0 0, p1 0, fixed 65, on 2026-12-14 |
+| Suite gates | Done | All nine `gate-receipt.cjs check` runs exit 0 on the final tree, new_failures=0 in each |
+| Residue | Done | `residue-check.cjs --all` printed `hits=0` |
+| Independent review | Done | DeepSeek V4.1 Flash max through cli-pi found 4 stale counts, all fixed. `scratch/review-round-1.md` |
+| Closeout | In progress | loop stop done; bots and sk-prompt changelog entries added; acceptance closure and receipts remain |
+| closeout | done | 9 fresh receipts new_failures=0, all AC closed, recursive strict PASSED x5, residue --all hits=0 exit 0, pushed 33f9e0f81eb |
+| changelog refresh | done | v2.1.4.0 and v4.2.2.0 stale suite lines fixed, Pi default added, validate and shape pass, no new HVR blockers |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
 | `/speckit:plan` step 5 parallel `@context` exploration | Skipped because the operator forbade native Claude agents. The workflow's inline fallback ran instead, using the read-only exploration done during planning |
+| Six deep-loop failures from main | Fixed here (Q021). Two fixtures gained the claim headings main's synthesis check requires. The Pi fan-out default moved to `opencode-go/deepseek-v4.1-flash` (Q022) after main removed the llmgateway provider |
+| Late baselines | Seven items carry a baseline skip (approved rebind), because the work shipped before the runner took their baseline |
+| Follow-ups | The remaining llmgateway references in deep-loop and the cli-pi docs. The `cli-copilot` rule in cli-opencode, which predates this work. The hub README version field that lags SKILL.md |
 <!-- /ANCHOR:log -->

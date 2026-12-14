@@ -34,7 +34,7 @@
       "skilled"
     ],
     "importance_tier": "normal",
-    "status": "planned",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -44,18 +44,18 @@
       "implementation-summary.md",
       ".skilled/hooks/session-handover/lib/relaunch-core.cjs",
       ".skilled/skills/sk-doc/scripts/tests/test_rule_experiment.py",
-      ".cursor/hooks.json",
-      ".devin/hooks.v1.json",
       ".skilled/hooks/session-handover/pi/session-handover.test.ts",
       "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/scripts/residue-check.cjs",
-      ".skilled/hooks/shared/tests/dsh-llm.test.mjs",
-      ".skilled/hooks/shared/tests/dsh-plugin-harness.mjs",
       ".skilled/hooks/README.md",
-      "runtime/tests/hooks/spec-gate-devin.test.mjs",
       "runtime/tests/hook-adapter-runtime-label.vitest.ts",
       ".skilled/commands/doctor/assets/symlink-manifest.json",
       ".skilled/scripts/git-hooks/tests/pre-commit.test.sh",
-      ".skilled/scripts/orphan-mcp-sweeper.sh"
+      ".skilled/scripts/orphan-mcp-sweeper.sh",
+      ".skilled/bin/skilled-loop-shell.sh",
+      ".skilled/bin/agent-mirror-crosswalk.md",
+      ".skilled/bin/README.md",
+      ".skilled/bin/lib/mirror-sync-verify.cjs",
+      ".skilled/bin/mirror-sync-verify.vitest.ts"
     ],
     "entities": [
       {
@@ -107,18 +107,6 @@
         "source": "derived"
       },
       {
-        "name": "hooks.json",
-        "kind": "config",
-        "path": ".cursor/hooks.json",
-        "source": "derived"
-      },
-      {
-        "name": "hooks.v1.json",
-        "kind": "config",
-        "path": ".devin/hooks.v1.json",
-        "source": "derived"
-      },
-      {
         "name": "session-handover.test.ts",
         "kind": "test",
         "path": ".skilled/hooks/session-handover/pi/session-handover.test.ts",
@@ -131,27 +119,9 @@
         "source": "derived"
       },
       {
-        "name": "dsh-llm.test.mjs",
-        "kind": "file",
-        "path": ".skilled/hooks/shared/tests/dsh-llm.test.mjs",
-        "source": "derived"
-      },
-      {
-        "name": "dsh-plugin-harness.mjs",
-        "kind": "file",
-        "path": ".skilled/hooks/shared/tests/dsh-plugin-harness.mjs",
-        "source": "derived"
-      },
-      {
         "name": "README.md",
         "kind": "doc",
         "path": ".skilled/hooks/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "spec-gate-devin.test.mjs",
-        "kind": "file",
-        "path": "runtime/tests/hooks/spec-gate-devin.test.mjs",
         "source": "derived"
       },
       {
@@ -179,6 +149,30 @@
         "source": "derived"
       },
       {
+        "name": "skilled-loop-shell.sh",
+        "kind": "script",
+        "path": ".skilled/bin/skilled-loop-shell.sh",
+        "source": "derived"
+      },
+      {
+        "name": "agent-mirror-crosswalk.md",
+        "kind": "doc",
+        "path": ".skilled/bin/agent-mirror-crosswalk.md",
+        "source": "derived"
+      },
+      {
+        "name": "mirror-sync-verify.cjs",
+        "kind": "file",
+        "path": ".skilled/bin/lib/mirror-sync-verify.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "mirror-sync-verify.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/bin/mirror-sync-verify.vitest.ts",
+        "source": "derived"
+      },
+      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -201,11 +195,17 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "Skilled hosts Cursor, Devin and DeepSeek Harness in a per-runtime folder under almost every hook, in three session readers, a `dsh` package, two decision sweeps and a relaunch core",
     "created_at": "2026-12-13T12:55:25Z",
-    "last_save_at": "2026-12-13T13:55:39.842Z",
+    "last_save_at": "2026-12-14T10:32:53.723Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -216,13 +216,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:978af263ce1487638f42807abe946411a21b5498af9b986f69a3f132b5259f55",
+    "source_fingerprint": "sha256:318aa4e5cba1601c1eabd1d348b61a137485c1d13230cc43d519bbdce7369b4c",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "48f167a31c6a154e142e7791ab22ed552d5bef2daf9bce05fb4a2a9dc378e8a4",
+      "spec.md": "da54b0b50255693b1fc4e9f58596d0c5cfa159dcab2673674b3e9b0189de385d",
       "plan.md": "04823ddee92cd27c680b5109b0f80dfa5618d15964931217e74e4949da010a1f",
-      "tasks.md": "61fb3da27a279839ab44a1d736c93de17b79dd9b0cb6ee03f346e50bae5ac3be",
-      "implementation-summary.md": "527b6d6ad9d544606d71c1232bc3d15fc01ce301c4d82d0f4fe4c0713dbccced"
+      "tasks.md": "ddcdb1e8de5fc76cf9adf7d3231647472c81f09a629113c44d8b541a4cc1dc9b",
+      "implementation-summary.md": "c500e485fb1942a6435e7ac6fdfcd7f868d6e62adeedd179cdcc69834907f983"
     },
     "last_active_at": null
   }

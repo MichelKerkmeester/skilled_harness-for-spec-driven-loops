@@ -1,5 +1,5 @@
 {
-  "corpusHash": "e178ac886c9aa34c2a6a23ee25abdee77fc5c364bd065e35822bf6022d834782",
+  "corpusHash": "04f7e2db4fcc905162f18eec2733fce1db4dfc79073353455c28ad12074f6315",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31112,
+  "includedPathCount": 31115,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -5875,6 +5875,7 @@
     ".skilled/skills/sk-prompt/changelog/v4.0.3.0.md",
     ".skilled/skills/sk-prompt/changelog/v4.0.4.0.md",
     ".skilled/skills/sk-prompt/changelog/v4.0.5.0.md",
+    ".skilled/skills/sk-prompt/changelog/v4.0.6.0.md",
     ".skilled/skills/sk-prompt/manual-testing-playbook/checklist-pass/change-report-length-warning.md",
     ".skilled/skills/sk-prompt/manual-testing-playbook/checklist-pass/clashing-rules-resolved.md",
     ".skilled/skills/sk-prompt/manual-testing-playbook/checklist-pass/deliver-first-open-items.md",
@@ -8167,6 +8168,7 @@
     ".skilled/skills/system-skilled-bots/benchmark/reports/2026-11-28--manual-testing-playbook--openbot-parity/source.md",
     ".skilled/skills/system-skilled-bots/benchmark/reports/README.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.0.0.0.md",
+    ".skilled/skills/system-skilled-bots/changelog/v1.0.1.0.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/activity/activity-report.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/apps/per-bot-apps.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/conversations/bot-conversations.md",
@@ -17176,6 +17178,7 @@
     "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/003-packets-folders-and-docs/spec.md",
     "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/003-packets-folders-and-docs/tasks.md",
     "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/004-regeneration-changelog-and-sweep/acceptance-criteria.md",
+    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/004-regeneration-changelog-and-sweep/decision-record.md",
     "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/004-regeneration-changelog-and-sweep/goal.md",
     "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/004-regeneration-changelog-and-sweep/implementation-summary.md",
     "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/004-regeneration-changelog-and-sweep/plan.md",
@@ -31136,7 +31139,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "d163f29f8e7f136cf2d222b9d8dbd542fe0c5f77df47bc8b78685c6c15ba64ec",
+  "manifestHash": "72803a64942ba6c6e2f8107e4f7f85a468688cb1894816c3c801160004000b46",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -38292,6 +38295,26 @@
     },
     {
       "path": "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/001-executor-runtime-code/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/002-runtime-hosting-support/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/003-packets-folders-and-docs/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/004-regeneration-changelog-and-sweep/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/scratch",
       "reason": "excluded directory"
     },
     {

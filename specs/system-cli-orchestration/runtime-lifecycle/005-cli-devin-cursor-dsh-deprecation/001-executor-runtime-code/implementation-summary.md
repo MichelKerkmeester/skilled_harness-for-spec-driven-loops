@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Open with a hook: what changed and why it matters. One paragraph, impact first."
+description: "What this phase removed or rebuilt, how it was verified on the final tree, and what remains as follow-up."
 trigger_phrases:
   - "executor runtime code implementation summary"
 importance_tier: "normal"
@@ -31,7 +31,7 @@ _memory:
       savedAt: "2026-12-13T20:58:54Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 40
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -49,7 +49,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 001-executor-runtime-code |
-| **Completed** | 2026-12-13 |
+| **Completed** | 2026-12-14 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -58,23 +58,23 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Pending. The phase has not run. When it does, no executor table, dispatch rule, adapter suite, bots rule or catalog page will name cli-devin, cli-cursor or cli-deepseek-harness.
+The deep-loop runtime, the bots, the advisor and the cli-dispatch hook now know five executor kinds, and none of them can route a run to cli-devin, cli-cursor or cli-deepseek-harness. A config that names a removed kind is refused as an unknown kind, so a dispatch never falls back to an executor the operator retired.
 
 ### Phase 1: executor-runtime-code
 
-The kind list drops from nine names to six, and each of the three removed names takes its per-kind config, audit row, dispatch branch, stress suite, scan shim, model allowlist and catalog page with it. A config that names a removed kind is refused as an unknown kind rather than falling back to `native`, so a dispatch never runs an executor the operator retired.
+Each removed kind took its per-kind config, audit row, dispatch branch, stress suite, model allowlist and catalog page with it. The bots keep their own polling cursor, which is a resume value and not an executor. The advisor keeps its delegation scorer for the remaining kinds.
 
-The bots keep their own polling cursor, which is a resume value and not an executor. The advisor keeps its delegation scorer for the six remaining kinds, and the cli-dispatch preflight rules keep one rule set per remaining kind.
+After the merge with main, deep-loop also had to follow main's removal of the llmgateway Pi provider. Its Pi fan-out default is now `opencode-go/deepseek-v4.1-flash`, and two synthesis fixtures gained the claim headings that main's closeout check requires.
 
 ### Files Changed
 
 | File | Action | Purpose |
 |------|--------|---------|
-| `.skilled/skills/system-deep-loop/runtime/{lib/deep-loop,scripts,tests,feature-catalog}/**` | Modify/Delete | Pending. Removes the three kinds from the registry, the dispatch path, the suites and the catalogs |
-| `.skilled/commands/deep/assets/*.yaml`, `*-presentation.txt`, `research.md`, `review.md` | Modify | Pending. Removes the three single-executor branches, allowlists and dry-run prose |
-| `.skilled/skills/system-skilled-bots/{runtime,assets,USER-GUIDE.md}/**` | Modify | Pending. Removes the three from the sandbox, stall and cost rules and the docs |
-| `.skilled/skills/system-skilled-advisor/**` | Delete/Modify | Pending. Removes the dsh hook adapter and the three from the delegation scorer |
-| `.skilled/hooks/cli-dispatch/**` | Delete/Modify | Pending. Removes three adapter folders, the audit rows and the preflight rules |
+| `.skilled/skills/system-deep-loop/runtime/**`, `.skilled/commands/deep/assets/**` | Modify/Delete | Drops the three kinds from the registry, the dispatch path, the suites and the catalogs |
+| `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts`, `scripts/fanout-run.cjs` | Modify | Moves the Pi fan-out default off the removed llmgateway provider |
+| `.skilled/skills/system-skilled-bots/**` | Modify | Drops the three from the sandbox, stall and cost rules and the docs |
+| `.skilled/skills/system-skilled-advisor/**` | Delete/Modify | Removes the dsh hook adapter and the three kinds from the delegation scorer, and records one captured divergence |
+| `.skilled/hooks/cli-dispatch/**` | Delete/Modify | Removes three adapter folders, their audit rows and preflight rules |
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -82,7 +82,7 @@ The bots keep their own polling cursor, which is a resume value and not an execu
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Pending. The commands that will prove it are the `deep-loop` and `bots-advisor-dispatch` residue checks and the four suite gates named in `tasks.md`.
+The code changes shipped in `5cb83c7f013` and were merged with origin/main as `8e007264dca`. On 2026-12-14 the advisor routing regressions were closed, the six deep-loop failures that came in from main were fixed, and the `deep-loop`, `bots`, `advisor` and `cli-dispatch` suite gates were rerun on the final tree. The loop then recorded `deep-loop-executors` and `bots-advisor-dispatch` as verified.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -92,7 +92,9 @@ Pending. The commands that will prove it are the `deep-loop` and `bots-advisor-d
 
 | Decision | Why |
 |----------|-----|
-| Pending | The phase has not run. |
+| A removed kind is refused, not mapped to `native` | A silent fallback would run work on an executor the operator never chose |
+| rr-hub6-207 is recorded as a captured divergence | The native scorer reaches the gold answer after the removed keywords left. Tuning Python instead would have moved three pinned counts (Q019) |
+| The Pi fan-out default is `opencode-go/deepseek-v4.1-flash` | Main removed llmgateway, and OpenScale's two-request cap would stall a wide fan-out (Q022) |
 <!-- /ANCHOR:decisions -->
 
 ---
@@ -102,7 +104,11 @@ Pending. The commands that will prove it are the `deep-loop` and `bots-advisor-d
 
 | Check | Result |
 |-------|--------|
-| Pending | The phase has not run. `node specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/scripts/suite-gate.cjs deep-loop` must print `new_failures=0` before this row reads PASS. |
+| `residue-check.cjs --area deep-loop` and `--area bots-advisor-dispatch` | hits=0 |
+| `suite-gate.cjs deep-loop` | passed=4174 failed=0 new_failures=0 |
+| `suite-gate.cjs advisor` | passed=3592 failed=3 new_failures=0 (all three are baseline failures) |
+| `suite-gate.cjs bots` | passed=2973 failed=0 new_failures=0 |
+| `suite-gate.cjs cli-dispatch` | passed=65 failed=1 new_failures=0 |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -110,7 +116,8 @@ Pending. The commands that will prove it are the `deep-loop` and `bots-advisor-d
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Pending.** The phase has not run, so no limitation is known yet.
+1. **Other llmgateway references remain.** The OpenCode fan-out default, the `glm-5.3-flash` provider mapping and the cli-pi provider docs still name llmgateway. They are recorded as a follow-up.
+2. **One advisor run flaked under load.** The advisor gate showed one new failure while three suite lanes ran at once, and passed with none when run alone.
 <!-- /ANCHOR:limitations -->
 
 ---

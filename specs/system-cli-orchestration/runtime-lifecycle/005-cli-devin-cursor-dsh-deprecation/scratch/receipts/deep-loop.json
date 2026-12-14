@@ -1,0 +1,8 @@
+{
+  "suite": "deep-loop",
+  "exit": 0,
+  "stable": true,
+  "digest": "62377b36ed44b5f7b4c812b06e90b086de5f542b8f562d7eac5bdc444b5b7f6c",
+  "summary": "suite=deep-loop passed=4174 failed=0 baseline_passed=4145 baseline_failed=6 new_failures=0",
+  "finishedAt": "2026-12-14T10:13:50.154Z"
+}

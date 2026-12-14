@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Open with a hook: what changed and why it matters. One paragraph, impact first."
+description: "What this phase removed or rebuilt, how it was verified on the final tree, and what remains as follow-up."
 trigger_phrases:
   - "packets folders and docs implementation summary"
 importance_tier: "normal"
@@ -9,16 +9,16 @@ _memory:
   continuity:
     packet_pointer: "system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/003-packets-folders-and-docs"
     last_updated_at: "2026-12-13T12:55:33Z"
-    last_updated_by: "template-author"
-    recent_action: "Initialized Level 2 template"
-    next_safe_action: "Replace continuity placeholders"
+    last_updated_by: "claude-opus-5-5"
+    recent_action: "Recorded the phase as Complete with observed evidence"
+    next_safe_action: "None. Phase closed; parent packet commit pending"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-003-packets-folders-and-docs"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -37,7 +37,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 003-packets-folders-and-docs |
-| **Completed** | 2026-12-13 |
+| **Completed** | 2026-12-14 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -45,60 +45,60 @@ _memory:
 
 <!-- ANCHOR:what-built -->
 ## What Was Built
-<!-- FILL: Open with the user-visible change in two sentences, then list each changed file. GOOD: `--keep 3` leaves three archives in `logs/archive`. A plain run leaves all ten. WEAK: Implemented the feature. -->
 
-No implementation has shipped yet. The hub still advertises eight executor modes, and three of them exist only because a runtime this phase removes is still on disk.
+The hub now advertises five executor modes, and the three removed packets and the three runtime folders are gone from the tree. No live document outside specs, released changelogs and pinned fixtures names the three integrations.
 
 ### Phase 3: packets-folders-and-docs
 
-The phase deletes the three executor packets and the three runtime folders, cuts the hub to five modes, and clears every live document that names them. The work is ordered in `tasks.md` and approach detail lives in `plan.md`; nothing in this summary is delivered.
+The `cli-devin`, `cli-cursor` and `cli-deepseek-harness` packets and the `.devin/`, `.cursor/` and `.dsh/` folders were hard-deleted, with git as the only backup. The hub registry, router, README and catalogs were cut to five modes. A DeepSeek review afterwards found four stale counts the name checker cannot see, and they were corrected.
 
 ### Files Changed
 
 | File | Action | Purpose |
 |------|--------|---------|
-| `.skilled/skills/system-cli-orchestration/cli-{devin,cursor,deepseek-harness}/`, `.devin/`, `.cursor/`, `.dsh/` | Delete | Pending. Removes the three executor packets and the three runtime folders |
-| Hub surfaces and live documents named in `spec.md` section 3 | Modify | Pending. Cuts the roster to five modes and clears the references |
+| `.skilled/skills/system-cli-orchestration/cli-{devin,cursor,deepseek-harness}/`, `.devin/`, `.cursor/`, `.dsh/` | Delete | Removes the three executor packets and the three runtime folders |
+| `.skilled/skills/system-cli-orchestration/mode-registry.json`, `hub-router.json`, `README.md`, `feature-catalog/**` | Modify | Cuts the roster to five modes and fixes the stale counts the review found |
+| `README.md` | Modify | Corrects the hub mode total from 47 to 44 |
 <!-- /ANCHOR:what-built -->
 
 ---
 
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
-<!-- FILL: Name the commands that proved it and the order they ran. GOOD: Ran `--keep 3` and a plain run, then the suite. All three passed. WEAK: Tested and shipped. -->
 
-Not delivered. The packet was authored on 2026-12-13; the implementation follows `plan.md` and the ordered tasks in `tasks.md`, and the per-task `Verify:` commands supply the evidence when it runs.
+The deletions and the documentation sweep shipped in `5cb83c7f013`. On 2026-12-14 a DeepSeek V4.1 Flash max reviewer, dispatched read-only through cli-pi, checked the hub and root documents for stale counts and broken links. Its four in-scope findings were fixed by hand, and the loop recorded `delete-packets-folders` and `docs-sweep` as verified.
 <!-- /ANCHOR:how-delivered -->
 
 ---
 
 <!-- ANCHOR:decisions -->
 ## Key Decisions
-<!-- FILL: Write one decision per row. Give the reason, not the label. GOOD: Option over environment variable: one run can pick a different count without editing config. WEAK: Used the best approach. -->
 
 | Decision | Why |
 |----------|-----|
-| Delete the six folders before editing a document | The folders are the visible edges. Once they are gone, every remaining hit is a document, and the residue checker measures exactly the work left |
+| Delete the six folders before editing a document | Once the folders are gone, every remaining hit is a document, and the residue checker measures exactly the work left |
+| Fix counts by hand after the review | The loop row for the alignment review gives the fixes to the orchestrator, and each fix was one line |
 <!-- /ANCHOR:decisions -->
 
 ---
 
 <!-- ANCHOR:verification -->
 ## Verification
-<!-- FILL: Write one check per row with the exact output. GOOD: `ls logs/archive | wc -l` after `--keep 3`: 3. After a plain run: 10. Suite: PASSED. WEAK: All tests pass. -->
 
 | Check | Result |
 |-------|--------|
-| Strict packet validation | Not run yet for the work. The authoring run is recorded in `goal.md` section 4 |
+| `test ! -e` on the six folders and `mode-registry.json` mode count | all six absent, 5 modes |
+| `parent-skill-check.cjs .skilled/skills/system-cli-orchestration` | exit 0 |
+| `residue-check.cjs --area docs` | hits=0 |
+| DeepSeek review, `scratch/review-round-1.md` | VERDICT: FAIL with 4 in-scope P1 count findings, all 4 fixed and rechecked with grep |
 <!-- /ANCHOR:verification -->
 
 ---
 
 <!-- ANCHOR:limitations -->
 ## Known Limitations
-<!-- FILL: Name one real limit and the workaround. GOOD: `--keep` deletes the older archives for good. Copy `logs/archive/` aside first when a run may cut too deep. WEAK: No limitations. -->
 
-1. **Planning only.** No code, packet or document has been removed yet. Every task in `tasks.md` is pending, and the residue count stays at its measured baseline until they run.
+1. **Findings outside scope.** The reviewer also reported a `cli-copilot` rule in cli-opencode that predates this work, a stale archive path in the hub benchmark README and a hub README version field behind SKILL.md. All three are recorded as follow-ups.
 <!-- /ANCHOR:limitations -->
 
 ---

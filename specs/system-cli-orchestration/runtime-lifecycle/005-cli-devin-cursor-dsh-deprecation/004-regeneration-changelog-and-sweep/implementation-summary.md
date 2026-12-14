@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Open with a hook: what changed and why it matters. One paragraph, impact first."
+description: "What this phase removed or rebuilt, how it was verified on the final tree, and what remains as follow-up."
 trigger_phrases:
   - "regeneration changelog and sweep implementation summary"
 importance_tier: "normal"
@@ -8,17 +8,30 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/004-regeneration-changelog-and-sweep"
-    last_updated_at: "2026-12-13T12:55:37Z"
-    last_updated_by: "template-author"
-    recent_action: "Initialized Level 2 template"
-    next_safe_action: "Replace continuity placeholders"
+    last_updated_at: "2026-12-14T11:15:31Z"
+    last_updated_by: "generate-context"
+    recent_action: "Refreshed stale suite facts in the v2.1.4.0 and v4.2.2.0 changelogs"
+    next_safe_action: "None. Removal packet complete and pushed"
+    packet_purpose: "Purpose: Regenerate every derived layer from its source, record the removal in the changelogs, and prove no live file still names Devin, Cursor or DeepSeek Harness."
     blockers: []
-    key_files: []
+    key_files:
+      - "loop.md"
+      - "decision-record.md"
+      - "goal.md"
+      - "scratch/review-round-1.md"
+      - "scripts/gate-receipt.cjs"
     session_dedup:
-      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      fingerprint: "sha256:b917d596f58edd41ff6b402ff5b8fadc632e4cf5221e5d9213d44257df2d0a2b"
       session_id: "scaffold-004-regeneration-changelog-and-sweep"
       parent_session_id: null
-    completion_pct: 0
+    session_ref:
+      runtime: "claude"
+      sessionId: "d1c38651-c0d9-4dbf-8928-a12b79578db4"
+      workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
+      savedAt: "2026-12-14T11:15:31Z"
+      locatorKind: "transcript_path"
+      version: 1
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -37,7 +50,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 004-regeneration-changelog-and-sweep |
-| **Completed** | 2026-12-13 |
+| **Completed** | 2026-12-14 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -45,60 +58,69 @@ _memory:
 
 <!-- ANCHOR:what-built -->
 ## What Was Built
-<!-- FILL: Open with the user-visible change in two sentences, then list each changed file. GOOD: `--keep 3` leaves three archives in `logs/archive`. A plain run leaves all ten. WEAK: Implemented the feature. -->
 
-This phase is planned and has not run yet. The summary will record the regeneration, changelog and sweep results after implementation.
+Every derived layer was rebuilt from its source, the removal is recorded in 11 new skill changelog entries plus the extended global v4.2.2.0 entry, and the repository-wide residue sweep finds no live mention of the three integrations. Routing, the trigger index and the deep command contracts match the five-mode hub.
 
 ### Phase 4: regeneration-changelog-and-sweep
 
-[What this feature does and why it exists. 1-2 paragraphs. Use direct address.
-Explain what the user gains, not what files you touched.]
+The trigger index, the compiled routing copies for all eight hubs, the deep command contracts, the skill graph and the sk-doc baselines were regenerated. Eleven changelog entries under the skill changelog folders, plus the extended v4.2.2.0 release entry, describe what left and why. Nine shipped in `5cb83c7f013`. The `system-skilled-bots` v1.0.1.0 and `sk-prompt` v4.0.6.0 entries were added at closeout, with the matching version bumps.
 
 ### Files Changed
 
 | File | Action | Purpose |
 |------|--------|---------|
-| Pending | Pending | The phase has not run. |
+| `.skilled/skills/*/changelog/*.md` (9 new entries in `5cb83c7f013`), `.skilled/changelog/skilled/v4.2.2.0.md` | Create/Modify | Records the removal |
+| `.skilled/skills/system-skilled-bots/changelog/v1.0.1.0.md`, bots `SKILL.md`, `mode-registry.json`, `description.json`, `hub-router.json` | Create/Modify | Records the bots change and bumps the hub to 1.0.1.0 |
+| `.skilled/skills/sk-prompt/changelog/v4.0.6.0.md`, sk-prompt `SKILL.md` | Create/Modify | Records the sk-prompt change and bumps it to 4.0.6.0 |
+| Trigger index, compiled routing copies, deep contracts, skill graph, sk-doc baselines | Regenerate | Brings every derived layer in line with the five-mode hub |
 <!-- /ANCHOR:what-built -->
 
 ---
 
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
-<!-- FILL: Name the commands that proved it and the order they ran. GOOD: Ran `--keep 3` and a plain run, then the suite. All three passed. WEAK: Tested and shipped. -->
 
-Pending. The commands that will prove it are the freshness checks, the nine suite gates, the residue sweep, the cli-codex review and the parent validator named in `tasks.md`.
+The regeneration and changelog entries shipped in `5cb83c7f013`. On 2026-12-14 the freshness checks, the residue sweep and all nine suite gates ran on the final tree, and the loop recorded `changelog-entries`, `regenerate-derived` and `alignment-review` as verified, reaching `stop: done`.
 <!-- /ANCHOR:how-delivered -->
 
 ---
 
 <!-- ANCHOR:decisions -->
 ## Key Decisions
-<!-- FILL: Write one decision per row. Give the reason, not the label. GOOD: Option over environment variable: one run can pick a different count without editing config. WEAK: Used the best approach. -->
 
 | Decision | Why |
 |----------|-----|
-| Pending | The phase has not run. |
+| Extend the untagged v4.2.2.0 entry instead of a new v4.2.3.0 | One global entry per unreleased release, released entries unchanged (`decision-record.md` ADR-001) |
+| Review on DeepSeek through cli-pi, not GPT-6 Luna through cli-codex | D4 and Q010 make DeepSeek the only worker model (`decision-record.md` ADR-002) |
+| Count committed changelog entries in the verify | The entries were committed before the item was recorded, so the original untracked-file count read zero (Q020) |
+| Run all nine suites once on the final tree | The receipt digest covers the whole tree outside specs, so an earlier receipt goes stale on any edit (Q016) |
 <!-- /ANCHOR:decisions -->
 
 ---
 
 <!-- ANCHOR:verification -->
 ## Verification
-<!-- FILL: Write one check per row with the exact output. GOOD: `ls logs/archive | wc -l` after `--keep 3`: 3. After a plain run: 10. Suite: PASSED. WEAK: All tests pass. -->
 
 | Check | Result |
 |-------|--------|
-| Pending | The phase has not run. |
+| `generate-trigger-index.mjs --check`, `compiled-route-sync.cjs --check`, `check-contract-drift.cjs` | all exit 0 |
+| `compiled-route-status.cjs --all --no-probe` | all 8 hubs compiled-serving |
+| Changelog entries added by `5cb83c7f013` | 9 |
+| Changelog entries added at closeout | 2 (bots, sk-prompt) |
+| `validate_document.py` on all 12 new or extended entries | all exit 0 |
+| `residue-check.cjs --all` | hits=0 |
+| Nine `gate-receipt.cjs check` runs | all exit 0 |
+| `loop.cjs status` | stop: done, 10/10 items, p0 0, p1 0 |
+| Nine fresh `gate-receipt.cjs check` runs at closeout, 2026-12-14 | all `new_failures=0`; advisor rerun alone after one load flake, 3595 passed, 0 failed |
+| `validate.sh <parent> --recursive --strict` at closeout | `RESULT: PASSED` on all five folders, Errors 0, Warnings 0 |
 <!-- /ANCHOR:verification -->
 
 ---
 
 <!-- ANCHOR:limitations -->
 ## Known Limitations
-<!-- FILL: Name one real limit and the workaround. GOOD: `--keep` deletes the older archives for good. Copy `logs/archive/` aside first when a run may cut too deep. WEAK: No limitations. -->
 
-1. **Pending.** The phase has not run, so no limitation is known yet.
+1. **Seven items carry a baseline skip.** The work shipped before the runner took their baselines, so the operator approved skips. Each verify still ran in full when it was recorded.
 <!-- /ANCHOR:limitations -->
 
 ---

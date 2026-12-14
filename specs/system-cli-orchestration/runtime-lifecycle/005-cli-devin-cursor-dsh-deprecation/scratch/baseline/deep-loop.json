@@ -1,0 +1,12 @@
+{
+  "suite": "deep-loop",
+  "passed": 4145,
+  "failed": [
+    "tests/lifecycle/db-open-close.vitest.ts :: deep-loop graph script DB lifecycle returns a DB error when overlapping writers contend for the graph lock",
+    "tests/stress/cli-adapter/cli-deepseek-harness.vitest.ts :: cli-deepseek-harness adapter contracts times out and terminates the captured cli-deepseek-harness process",
+    "tests/stress/cli-adapter/fanout.vitest.ts :: fan-out scheduler contracts reports one externally killed lineage without erasing surviving artifacts",
+    "tests/unit/deep-research-ledger-schema.vitest.ts :: deep-research typed ledger schema authorizes and appends every event stem with replay-addressable metadata",
+    "tests/unit/executor-audit-process-group.vitest.ts :: executor-audit process-group supervisor kills a SIGTERM-ignoring child and grandchild process group after timeout escalation",
+    "tests/unit/fanout-run-reap.vitest.ts :: runLineageProcess reap kills a reaped child that ignores SIGTERM"
+  ]
+}

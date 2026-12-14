@@ -39,7 +39,7 @@
       "criteria"
     ],
     "importance_tier": "normal",
-    "status": "planned",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -47,6 +47,7 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
+      ".skilled/skills/system-cli-orchestration/mode-registry.json",
       ".skilled/CROSS-CLI.md",
       ".skilled/skills/system-cli-orchestration/shared/references/delegation-and-orchestration.md"
     ],
@@ -85,6 +86,12 @@
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "mode-registry.json",
+        "kind": "config",
+        "path": ".skilled/skills/system-cli-orchestration/mode-registry.json",
         "source": "derived"
       },
       {
@@ -188,17 +195,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Verification Checklist",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The hub still advertises eight executor modes, and three of them exist only because Devin, Cursor and DeepSeek Harness ship as runtimes",
     "created_at": "2026-12-13T12:55:30Z",
-    "last_save_at": "2026-12-13T13:37:29.629Z",
+    "last_save_at": "2026-12-14T10:32:53.688Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -209,13 +210,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:a7ae097dc9dadbf20c05b3ba215e59f68f99305f2bc6d7b36fe278f1ee2877d1",
+    "source_fingerprint": "sha256:41d381d2462f26c4ac5997ac5c92ee87bfe4affa322e614ae6d84258773eeb77",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "1345b803e4a3ae5a1b2243596f9576d81e81d322f8e78ef17423fd59373a1a77",
+      "spec.md": "51d6cb43d49679d67d9b4af54ef852ffb02191809a3503d40166e8c4707c1d03",
       "plan.md": "dd48cd3a16562ca8c7b28343da3a2aa69668a408e14af53b99d2f20ea80ce011",
-      "tasks.md": "a92c589f71304f4237508b2994eeaefbf38a05d1ec1212216af2d18d6a615d60",
-      "implementation-summary.md": "b01ca07e826c9999036d9a65be63ba958342701b416aaa9c481b6f524bd71ba2"
+      "tasks.md": "8605085a854e7c2cd61f953ba4b29646371df18872a027a27685e9b8f5b6e205",
+      "implementation-summary.md": "1fbc1469723c4e7f9fad93aac6fb3c8db028f5f3e710ec6621dff4e2d838c9b4"
     },
     "last_active_at": null
   }

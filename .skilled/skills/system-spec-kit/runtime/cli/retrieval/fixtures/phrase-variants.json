@@ -1,5 +1,5 @@
 {
-  "manifestHash": "d163f29f8e7f136cf2d222b9d8dbd542fe0c5f77df47bc8b78685c6c15ba64ec",
+  "manifestHash": "72803a64942ba6c6e2f8107e4f7f85a468688cb1894816c3c801160004000b46",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -18156,6 +18156,9 @@
     ],
     "bots run assets drift": [
       "bots run assets drift"
+    ],
+    "bots run on five executors": [
+      "bots run on five executors"
     ],
     "bots runtime architecture": [
       "bots runtime architecture"
@@ -43365,6 +43368,9 @@
     ],
     "devin cursor deepseek removal": [
       "Devin Cursor DeepSeek removal"
+    ],
+    "devin cursor dsh changelog version decision": [
+      "devin cursor dsh changelog version decision"
     ],
     "devin cursor dsh removal loop": [
       "devin cursor dsh removal loop"
@@ -95848,6 +95854,9 @@
     "prompt cache uniqueness": [
       "prompt cache uniqueness"
     ],
+    "prompt card covers five clis": [
+      "prompt card covers five clis"
+    ],
     "prompt card precedence": [
       "prompt card precedence"
     ],
@@ -100434,6 +100443,9 @@
     "regeneration changelog and sweep acceptance criteria": [
       "regeneration changelog and sweep acceptance criteria"
     ],
+    "regeneration changelog and sweep decision record": [
+      "regeneration changelog and sweep decision record"
+    ],
     "regeneration changelog and sweep implementation summary": [
       "regeneration changelog and sweep implementation summary"
     ],
@@ -102718,6 +102730,9 @@
     ],
     "removed dead advisor settings": [
       "removed dead advisor settings"
+    ],
+    "removed executor refused in a bot": [
+      "removed executor refused in a bot"
     ],
     "removed folder classification": [
       "removed folder classification"
@@ -122375,6 +122390,9 @@
     "sk prompt 4 0 5 0": [
       "sk-prompt 4.0.5.0"
     ],
+    "sk prompt 4 0 6 0": [
+      "sk-prompt 4.0.6.0"
+    ],
     "sk prompt architecture decision summary": [
       "sk-prompt architecture decision summary"
     ],
@@ -122713,6 +122731,9 @@
     ],
     "sk prompt v4 0 5 0": [
       "sk-prompt v4.0.5.0"
+    ],
+    "sk prompt v4 0 6 0": [
+      "sk-prompt v4.0.6.0"
     ],
     "sk skill command name": [
       "sk-skill command name"
@@ -133661,6 +133682,9 @@
     "system skilled bots 1 0 0 0": [
       "system-skilled-bots 1.0.0.0"
     ],
+    "system skilled bots 1 0 1 0": [
+      "system-skilled-bots 1.0.1.0"
+    ],
     "system skilled bots architecture": [
       "system-skilled-bots architecture"
     ],
@@ -133696,6 +133720,9 @@
     ],
     "system skilled bots v1 0 0 0": [
       "system-skilled-bots v1.0.0.0"
+    ],
+    "system skilled bots v1 0 1 0": [
+      "system-skilled-bots v1.0.1.0"
     ],
     "system skilled doctor 1 0 0 0": [
       "system-skilled-doctor 1.0.0.0"
