@@ -1,5 +1,5 @@
 {
-  "corpusHash": "28d1ba865ea4cd9cbbe29b658c6d8a0a4147b4c0c8540fab718cfd4a0b6fc80a",
+  "corpusHash": "93fb41867ecb76c44d58c07d4ba0ddcd39bca70257e7e1db41b55ea475761ee3",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31130,
+  "includedPathCount": 31143,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -7372,7 +7372,6 @@
     ".skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/command-flow-stress-tests/spec-fence-writeback.md",
     ".skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/anti-convergence-floor.md",
     ".skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/blocked-stop-reducer-surfacing.md",
-    ".skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/capped-run-cost-stop.md",
     ".skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/composite-convergence-stop-behavior.md",
     ".skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/convergence-passes-guard-fails-override.md",
     ".skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/divergent-convergence-mode.md",
@@ -19021,6 +19020,20 @@
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/012-doc-truth-and-run-scheduling/spec.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/012-doc-truth-and-run-scheduling/tasks.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/acceptance-criteria.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/evidence/README.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/evidence/lpo-001/LPO-001-opencode-go-flash.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/evidence/lpo-001/LPO-001-pi-openscale-flash.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/evidence/lpo-001/LPO-001-vibe-flash.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/evidence/lpo-001/opencode-go-flash/ofx-loop-001/FIXTURE.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/evidence/lpo-001/opencode-go-flash/ofx-loop-001/goal.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/evidence/lpo-001/opencode-go-flash/ofx-loop-001/loop.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/evidence/lpo-001/pi-openscale-flash/ofx-loop-001/FIXTURE.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/evidence/lpo-001/pi-openscale-flash/ofx-loop-001/goal.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/evidence/lpo-001/pi-openscale-flash/ofx-loop-001/loop.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/evidence/lpo-001/vibe-flash/ofx-loop-001/FIXTURE.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/evidence/lpo-001/vibe-flash/ofx-loop-001/goal.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/evidence/lpo-001/vibe-flash/ofx-loop-001/loop.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/evidence/t004-opencode-go-flash/binding.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/implementation-summary.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/plan.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/spec.md",
@@ -31154,7 +31167,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "02cb3a8af0985002556a91f67ab47e534349a16a8fde3433793a6eac8ff842b5",
+  "manifestHash": "bdd4b80536c60ce78b4325bde9dc7600649ede4f4d77e0e619d0633e80180080",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -39006,6 +39019,14 @@
     },
     {
       "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/012-doc-truth-and-run-scheduling/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/evidence/t004-pi-openscale-flash/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/evidence/t004-vibe-flash/scratch",
       "reason": "excluded directory"
     },
     {
