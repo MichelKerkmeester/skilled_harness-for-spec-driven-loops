@@ -1,5 +1,5 @@
 {
-  "manifestHash": "02cb3a8af0985002556a91f67ab47e534349a16a8fde3433793a6eac8ff842b5",
+  "manifestHash": "12a8985725999e7649399195f5108ac2c882ace33dae48c525084926d55ff9bd",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -19536,6 +19536,27 @@
     "calibration ab implementation summary": [
       "calibration ab implementation summary"
     ],
+    "calibration evidence rerun": [
+      "calibration evidence rerun"
+    ],
+    "calibration isolation rerun": [
+      "calibration isolation rerun"
+    ],
+    "calibration isolation rerun acceptance criteria": [
+      "calibration isolation rerun acceptance criteria"
+    ],
+    "calibration isolation rerun evidence": [
+      "calibration isolation rerun evidence"
+    ],
+    "calibration isolation rerun implementation summary": [
+      "calibration isolation rerun implementation summary"
+    ],
+    "calibration isolation rerun plan": [
+      "calibration isolation rerun plan"
+    ],
+    "calibration isolation rerun tasks": [
+      "calibration isolation rerun tasks"
+    ],
     "calibration perturbation harness": [
       "calibration perturbation harness"
     ],
@@ -30619,6 +30640,9 @@
     "command inventory and risk metadata tasks": [
       "command inventory and risk metadata tasks"
     ],
+    "command kind scenario start": [
+      "command-kind scenario start"
+    ],
     "command listed battery leg": [
       "command-listed battery leg"
     ],
@@ -41636,20 +41660,8 @@
     "deepseek cache stack adoption": [
       "deepseek cache stack adoption"
     ],
-    "deepseek calibration legs": [
-      "deepseek calibration legs"
-    ],
-    "deepseek calibration legs acceptance criteria": [
-      "deepseek calibration legs acceptance criteria"
-    ],
     "deepseek calibration legs implementation summary": [
       "deepseek calibration legs implementation summary"
-    ],
-    "deepseek calibration legs plan": [
-      "deepseek calibration legs plan"
-    ],
-    "deepseek calibration legs tasks": [
-      "deepseek calibration legs tasks"
     ],
     "deepseek census units": [
       "deepseek census units"
@@ -41692,6 +41704,24 @@
     ],
     "deepseek exclusion patch": [
       "deepseek exclusion patch"
+    ],
+    "deepseek flash calibration baseline": [
+      "deepseek flash calibration baseline"
+    ],
+    "deepseek flash calibration evidence": [
+      "deepseek flash calibration evidence"
+    ],
+    "deepseek flash calibration legs": [
+      "deepseek flash calibration legs"
+    ],
+    "deepseek flash calibration legs acceptance criteria": [
+      "deepseek flash calibration legs acceptance criteria"
+    ],
+    "deepseek flash calibration legs plan": [
+      "deepseek flash calibration legs plan"
+    ],
+    "deepseek flash calibration legs tasks": [
+      "deepseek flash calibration legs tasks"
     ],
     "deepseek flash spec authoring": [
       "deepseek flash spec authoring"
@@ -66584,6 +66614,18 @@
     "keyed versus free text retrieval": [
       "keyed versus free-text retrieval"
     ],
+    "keys out of subject reach": [
+      "keys out of subject reach"
+    ],
+    "keys out of subject reach acceptance": [
+      "keys out of subject reach acceptance"
+    ],
+    "keys out of subject reach plan": [
+      "keys out of subject reach plan"
+    ],
+    "keys out of subject reach tasks": [
+      "keys out of subject reach tasks"
+    ],
     "keyword collision": [
       "keyword collision"
     ],
@@ -70568,6 +70610,18 @@
     ],
     "main field removed": [
       "main field removed"
+    ],
+    "main merge decision acceptance": [
+      "main merge decision acceptance"
+    ],
+    "main merge decision record plan": [
+      "main merge decision record plan"
+    ],
+    "main merge decision tasks": [
+      "main merge decision tasks"
+    ],
+    "main merge operator decision": [
+      "main merge operator decision"
     ],
     "main protection ruleset relax plan": [
       "main-protection ruleset relax plan"
@@ -82529,6 +82583,18 @@
     "opencode go deepseek default": [
       "opencode-go deepseek default"
     ],
+    "opencode go flash leg": [
+      "opencode-go flash leg"
+    ],
+    "opencode go flash leg acceptance": [
+      "opencode-go flash leg acceptance"
+    ],
+    "opencode go flash leg plan": [
+      "opencode-go flash leg plan"
+    ],
+    "opencode go flash leg tasks": [
+      "opencode-go flash leg tasks"
+    ],
     "opencode go removal": [
       "OpenCode Go Removal"
     ],
@@ -87926,9 +87992,6 @@
     "phase 13 corpus wide validation repair": [
       "phase 13 corpus wide validation repair"
     ],
-    "phase 13 deepseek calibration legs": [
-      "phase 13 deepseek calibration legs"
-    ],
     "phase 13 devin compaction fallback budget": [
       "phase 13 devin compaction fallback budget"
     ],
@@ -88051,6 +88114,9 @@
     ],
     "phase 14 remove cost tracking": [
       "phase 14 remove cost tracking"
+    ],
+    "phase 14 remove cost tracking plan": [
+      "phase 14 remove cost tracking plan"
     ],
     "phase 14 removed template reality sweep": [
       "phase 14 removed template reality sweep"
@@ -92525,6 +92591,18 @@
     "pi json mode": [
       "pi json mode"
     ],
+    "pi json progress acceptance": [
+      "pi json progress acceptance"
+    ],
+    "pi json progress leg": [
+      "pi json progress leg"
+    ],
+    "pi json progress leg plan": [
+      "pi json progress leg plan"
+    ],
+    "pi json progress tasks": [
+      "pi json progress tasks"
+    ],
     "pi json template": [
       "pi json template"
     ],
@@ -92647,6 +92725,18 @@
     ],
     "pi openscale deepseek route": [
       "pi openscale deepseek route"
+    ],
+    "pi openscale flash leg": [
+      "pi openscale flash leg"
+    ],
+    "pi openscale flash leg acceptance": [
+      "pi openscale flash leg acceptance"
+    ],
+    "pi openscale flash leg plan": [
+      "pi openscale flash leg plan"
+    ],
+    "pi openscale flash leg tasks": [
+      "pi openscale flash leg tasks"
     ],
     "pi openscale provider": [
       "pi openscale provider"
@@ -102506,6 +102596,9 @@
     "remove bots tabs": [
       "remove bots tabs"
     ],
+    "remove capped run stop": [
+      "remove capped run stop"
+    ],
     "remove chat reply": [
       "remove chat reply"
     ],
@@ -102620,6 +102713,18 @@
     "remove markdown from cocoindex": [
       "remove markdown from cocoindex"
     ],
+    "remove maxcostusd": [
+      "remove maxCostUsd"
+    ],
+    "remove maxcostusd acceptance": [
+      "remove maxCostUsd acceptance"
+    ],
+    "remove maxcostusd plan": [
+      "remove maxCostUsd plan"
+    ],
+    "remove maxcostusd tasks": [
+      "remove maxCostUsd tasks"
+    ],
     "remove memory cocoindex integration": [
       "remove memory cocoindex integration"
     ],
@@ -102655,6 +102760,18 @@
     ],
     "remove project cancel index": [
       "remove project cancel index"
+    ],
+    "remove provider cost acceptance": [
+      "remove provider cost acceptance"
+    ],
+    "remove provider cost plan": [
+      "remove provider cost plan"
+    ],
+    "remove provider cost reporting": [
+      "remove provider cost reporting"
+    ],
+    "remove provider cost tasks": [
+      "remove provider cost tasks"
     ],
     "remove react native decision": [
       "remove react native decision"
@@ -103767,6 +103884,18 @@
     ],
     "report graph health": [
       "report graph health"
+    ],
+    "report index acceptance": [
+      "report index acceptance"
+    ],
+    "report index fix plan": [
+      "report index fix plan"
+    ],
+    "report index mismatch": [
+      "report index mismatch"
+    ],
+    "report index tasks": [
+      "report index tasks"
     ],
     "report only freshness": [
       "report-only freshness"
@@ -110880,6 +111009,12 @@
     ],
     "rvb scenario contract": [
       "RVB scenario contract"
+    ],
+    "rvo rso lpo calibration results": [
+      "rvo rso lpo calibration results"
+    ],
+    "rvo rso lpo rerun results": [
+      "rvo rso lpo rerun results"
     ],
     "s 004 shadow sink containment": [
       "S-004 shadow sink containment"
@@ -135218,6 +135353,9 @@
     "t001 t012 vec rebuild": [
       "T001 T012 vec rebuild"
     ],
+    "t004 binding transcript index": [
+      "t004 binding transcript index"
+    ],
     "t1 t2 t3 t4 peck teachings": [
       "T1 T2 T3 T4 peck teachings"
     ],
@@ -142674,6 +142812,18 @@
     "vibe authenticated dispatch evidence": [
       "vibe authenticated dispatch evidence"
     ],
+    "vibe auto approve acceptance": [
+      "vibe auto-approve acceptance"
+    ],
+    "vibe auto approve leg": [
+      "vibe auto-approve leg"
+    ],
+    "vibe auto approve leg plan": [
+      "vibe auto-approve leg plan"
+    ],
+    "vibe auto approve tasks": [
+      "vibe auto-approve tasks"
+    ],
     "vibe automatic handover": [
       "vibe automatic handover"
     ],
@@ -142832,6 +142982,18 @@
     ],
     "vibe export json fields": [
       "vibe export.json fields"
+    ],
+    "vibe flash leg": [
+      "vibe flash leg"
+    ],
+    "vibe flash leg acceptance": [
+      "vibe flash leg acceptance"
+    ],
+    "vibe flash leg plan": [
+      "vibe flash leg plan"
+    ],
+    "vibe flash leg tasks": [
+      "vibe flash leg tasks"
     ],
     "vibe glm flash alias": [
       "vibe glm-flash alias"
