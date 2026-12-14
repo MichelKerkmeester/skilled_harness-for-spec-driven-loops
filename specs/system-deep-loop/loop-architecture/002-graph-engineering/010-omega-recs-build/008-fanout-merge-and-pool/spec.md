@@ -23,7 +23,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P2 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-13 |
 | **Branch** | `worktrees/726-omega-recs-build` |
 | **Parent Spec** | ../spec.md |
@@ -264,8 +264,8 @@ The open design choices are fixed here as proposals and argued in `decision-reco
 <!-- ANCHOR:questions -->
 ## 10. OPEN QUESTIONS
 
-- How does a lineage that halts at its pause step settle in the pool today? Not traced. `rg -n userPaused` on `fanout-run.cjs` prints nothing at HEAD, so the runner does not read the pause record. T005 confirms the settle path before T019 builds the preempt check.
-- Should an untrusted lineage count toward corroboration? Proposed in ADR-002: an untrusted lineage, or a report from a pass with an untrust reason, joins clusters and does not count toward `_corroboration`. Trust is judged per finding, so a lineage with one seal-mismatch pass still counts for findings from its other passes.
+- How does a lineage that halts at its pause step settle in the pool today? Answered by the T005 trace: the completion gate accepts no pause record as a terminal row, so the lineage settles as `exit`, a fatal failure that is not retried. The preempt path now reads the pause record first and returns a `preempted` result, so a requested pause settles as `preempted` and an unrequested one still settles as today.
+- Should an untrusted lineage count toward corroboration? Settled as proposed in ADR-002: an untrusted lineage, or a report from a pass with an untrust reason, joins clusters and does not count toward `_corroboration`. Trust is judged per finding, so a lineage with one seal-mismatch pass still counts for findings from its other passes.
 <!-- /ANCHOR:questions -->
 
 ---

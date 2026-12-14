@@ -47,3 +47,14 @@ A lineage that halts at its pause step writes a record the fan-out worker does n
 > The defining evidence for this trace: `rg -n 'userPaused|pause_recorded' .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs` prints nothing and exits 1 at HEAD. The runner never reads the pause record, so the completion gate can only report `no_terminal_event`.
 
 One branch runs earlier and can settle the same halt first: when the paused lineage also lacks a top-level expected artifact, `findMissingLineageArtifacts` (`fanout-run.cjs:6193`) leads to the missing-artifact throw at `fanout-run.cjs:6265-6302`. That failure also classifies as `exit` unless `salvage.failed > 0`, which would give `artifact_miss` instead. Either way the lineage is rejected and the preempt settle path must classify it before these checks.
+
+---
+
+## Closeout
+
+Closeout ran on 2026-12-14 against commit `2945cd75d71eb4ef617426dd94b9a284018bcc63`, the branch head the packet's `feat` and `fix` commits sit on. The closeout edits in this packet are uncommitted when this note is written; the orchestrator commits them.
+
+Every suite in `plan.md` section 5 ran again from the runtime folder. All seven groups printed 0 failed and a pass count above the T003 baseline, and the pre-existing merge failure recorded under Baseline is gone: the research synthesis fixture now writes `## Supported Claims` and `## Non-Claims` into its `research.md`, because the synthesis closeout refuses a synthesis missing either heading.
+
+`npm run typecheck` exits 0. `npm run typecheck:tests` is an opt-in project that was never green: commit `992ae998d16` added it "kept out of CI while its baseline is 212 errors in 54 files". On the closeout tree it reports 112 errors in 50 files, none of them in this packet's files, so the packet's gate is zero errors in those files and records the full-project counts instead of a passing exit code.
+

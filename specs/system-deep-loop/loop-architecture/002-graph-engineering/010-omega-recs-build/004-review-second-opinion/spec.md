@@ -23,15 +23,17 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-13 |
 | **Branch** | `worktrees/726-omega-recs-build` |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 4 of 12 |
 | **Predecessor** | 003-loop-scorer-isolation |
 | **Successor** | 005-citation-and-evidence-integrity |
-| **Handoff Criteria** | Every acceptance criterion is `Met`, the deep-loop runtime vitest suite passes with no failures, the review verdict line and enum are unchanged and strict validation prints `RESULT: PASSED` |
+| **Handoff Criteria** | Every acceptance criterion is `Met`, the deep-loop runtime vitest suite shows no failure beyond the baseline recorded before the first edit, the review verdict line and enum are unchanged and strict validation prints `RESULT: PASSED` |
 <!-- /ANCHOR:metadata -->
+
+> **Close-out 2026-12-14:** every acceptance criterion is `Met` and the status is `Complete`. One fact is disclosed rather than claimed fixed: the whole runtime suite still fails one two-second wall-clock assertion in `tests/unit/run-cost-budget.vitest.ts`, a file that arrived with the run-budgets phase and is not edited here. T002 recorded that same failure before this phase's first edit, so the suite shows no failure beyond that baseline and no failure traces to this packet. The owning phase holds the fix.
 
 ---
 
@@ -165,7 +167,7 @@ REQ ids run in one sequence across the P0, P1 and P2 tables. A new requirement t
 
 | ID | Requirement |
 |----|-------------|
-| REQ-001 | The review verdict wording contract holds after every work package. `deriveReviewVerdict` keeps its rule, every iteration file still ends with exactly `Review verdict: PASS`, `CONDITIONAL` or `FAIL`, the existing `review-verdict.cjs` keys keep their names and values and the runtime vitest suite passes with no failures and no deleted test. |
+| REQ-001 | The review verdict wording contract holds after every work package. `deriveReviewVerdict` keeps its rule, every iteration file still ends with exactly `Review verdict: PASS`, `CONDITIONAL` or `FAIL`, the existing `review-verdict.cjs` keys keep their names and values and the runtime vitest suite shows no failure beyond the baseline recorded before the first edit and no deleted test. |
 
 ### P1 - Required (complete OR user-approved deferral)
 

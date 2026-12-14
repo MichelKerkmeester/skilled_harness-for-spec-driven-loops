@@ -23,7 +23,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-13 |
 | **Branch** | `worktrees/726-omega-recs-build` |
 | **Parent Spec** | ../spec.md |
@@ -192,6 +192,14 @@ The choices the work packages depend on are fixed here and argued in `decision-r
 | ADR-004 | How the seal is computed | `SealedArtifactStore.derive` over file digests, with no blob published. The check needs the digest, not a second copy of the bytes. |
 | ADR-005 | Which executor logs R39 reads | Only the two formats `readTimedToolEvents` already parses. The rest report `unsupported`. |
 | ADR-006 | Who sets the trust tier and how old rows migrate | The capture step derives the tier from the oracle kind and the log up to `medium`, and readers raise it to `strong` from 004 rows and default old rows at read time. |
+
+### Recommendation classes
+
+Each recommendation is classed by how far its fix has to reach. R8, R16 and R39 are `cross-consumer`: each adds a producer and changes readers that must agree on the same sidecar. R25 is `matrix/evidence`: it adds a field pair whose order is read by the registry and both merges. R48 is `instance-only`: one declaration on the iteration row plus the warnings that read it.
+
+### Same-class producers
+
+`rg -n 'deltas/iter-|iterations/iteration-' .skilled/skills/system-deep-loop/runtime/scripts` returns `verify-iteration.cjs`, which reads the delta and iteration paths, and `fanout-run.cjs`, which lists the iteration files and names them in two comments. No script there writes the two sealed files: the leaf writes `iterations/iteration-NNN.md` and `deltas/iter-NNN.jsonl`, `dispatch-iteration.cjs` keeps the child stdout as `iterations/iteration-NNN.out`, and the capture step only reads the leaf's files to hash them. The seal therefore pins the leaf's bytes rather than a runner copy.
 <!-- /ANCHOR:decisions -->
 
 ---

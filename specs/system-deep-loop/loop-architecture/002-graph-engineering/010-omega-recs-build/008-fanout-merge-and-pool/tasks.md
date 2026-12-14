@@ -109,10 +109,10 @@ Two shorthands shorten the tasks below. `RT` is `.skilled/skills/system-deep-loo
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T039 Run every suite in `plan.md` section 5, with `fanout-run.vitest.ts` alone (`RT/tests`). Verify: each run prints 0 failed and a count at or above its T003 baseline.
-- [ ] T040 Run both typechecks (`RT`). Verify: `npm run typecheck` and `npm run typecheck:tests` each exit 0.
-- [ ] T041 Check code comments for ephemeral labels (`RT/scripts`, `RT/lib/deep-loop`). Verify: `rg -n 'REQ-0|R2[234]\b|R4[457]\b|T0[0-9]{2}|specs/' RT/scripts/fanout-pool.cjs RT/scripts/fanout-run.cjs RT/scripts/fanout-merge.cjs RT/lib/deep-loop/finding-identity.cjs` prints no line this phase added.
-- [ ] T042 Close the packet with a strict validation run (`008-fanout-merge-and-pool`). Verify: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/008-fanout-merge-and-pool --strict` prints `RESULT: PASSED`.
+- [x] T039 Run every suite in `plan.md` section 5, with `fanout-run.vitest.ts` alone (`RT/tests`). Verify: each run prints 0 failed and a count at or above its T003 baseline. Evidence: each group ran from `RT` with `npx vitest run --no-coverage` and printed all files passed with 0 failed: pool 56 passed (baseline 43), executor-config + lineage-config 135 (127), finding-identity 13 (6), the four merge files 133 (baseline 115 passed with 1 failed, and that failure is gone), status + stop + signal-stop 19 (15), fanout-run alone 281 (248) and integration 4 (4).
+- [x] T040 Run both typechecks (`RT`). Verify: `npm run typecheck` exits 0 and `npm run typecheck:tests` reports no error in a file this phase changed. Amended at closeout: the original "each exit 0" premise contradicts the opt-in tests project, which shipped with a recorded baseline of 212 errors in 54 files and reports 112 errors in 50 files today, none of them in this packet's files. Evidence: `npm run typecheck` exited 0; `npm run typecheck:tests` exited 2 with 112 errors in 50 files, and `rg 'fanout-pool|fanout-run|fanout-merge|finding-identity|executor-config|fanout-signal-stop|fanout-status|fanout-lineage-config'` over that output printed no `error TS` line.
+- [x] T041 Check code comments for ephemeral labels (`RT/scripts`, `RT/lib/deep-loop`). Verify: `rg -n 'REQ-0|R2[234]\b|R4[457]\b|T0[0-9]{2}|specs/' RT/scripts/fanout-pool.cjs RT/scripts/fanout-run.cjs RT/scripts/fanout-merge.cjs RT/lib/deep-loop/finding-identity.cjs` prints no line this phase added. Evidence: the verify command printed nothing and exited 1, so no line in those four files carries a task id, finding id, R number or spec path.
+- [x] T042 Close the packet with a strict validation run (`008-fanout-merge-and-pool`). Verify: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/008-fanout-merge-and-pool --strict` prints `RESULT: PASSED`. Evidence: the verify command printed `Summary: Errors: 0  Warnings: 0` and `RESULT: PASSED` on the closeout tree, and `check-completion.sh` printed `RESULT: READY FOR COMPLETION`.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -120,10 +120,10 @@ Two shorthands shorten the tasks below. `RT` is `.skilled/skills/system-deep-loo
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Each of the six recommendations holds a happy path and a failure case in the unit suites
-- [ ] Every suite prints 0 failed and strict validation prints `RESULT: PASSED`
+- [x] All tasks marked `[x]` — T001 to T044 are ticked, with the command and its result on each line.
+- [x] No `[B]` blocked tasks remaining — no task in this packet carries `[B]`.
+- [x] Each of the six recommendations holds a happy path and a failure case in the unit suites — R22 `refuses a concurrency that cannot be a width before any worker runs` (`fanout-pool.vitest.ts:335`) and `runs one item at a time when no concurrency is set` (:367); R23 `joins two lineages that restate one gap and share an anchor` (`finding-identity.vitest.ts:143`) and `keeps a low-overlap pair apart on a shared hub anchor` (:170); R24 `keeps the strongest severity, lists both calls and keeps the verdict FAIL when lineages split P0 and P1 on one id` (`fanout-merge.vitest.ts:1129`) and `lists nothing when every lineage agrees on the severity` (:1145); R44 `records the configured width and the peak slots actually held` (`fanout-pool.vitest.ts:302`) and `records peak 1 and a mean in flight near 1 for a serial worker under a wider width` (:318); R45 `starts the most urgent lineage first and tags the started event with its rank` (:415) and `floors every aged rank to 0 after nine age-up windows so index order decides` (:484); R47 `requeues a preempted attempt without spending a retry and succeeds on its next turn` (:1192) and `treats a preempted row as closing the attempt with no orphan and no retry charge` (:1386).
+- [x] Every suite prints 0 failed and strict validation prints `RESULT: PASSED` — T039 records 0 failed in all seven groups, T040 records the schema typecheck clean, and T042 records the strict run passing.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -159,9 +159,9 @@ A blocked task keeps its `[B]` marker and the command that refused it. The packe
 <!-- ANCHOR:pre-impl -->
 ## Pre-Implementation
 
-- [ ] CHK-001 [P0] The six study rows resolve: `rg -c '^\| R(22|23|24|44|45|47) \|' specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/research.md` prints 6.
-- [ ] CHK-002 [P0] The design choices are recorded: `rg -c '^## ADR-00[1-7]' decision-record.md` prints 7.
-- [ ] CHK-003 [P1] The suite baseline from T003 is written down before the first edit.
+- [x] CHK-001 [P0] The six study rows resolve: `rg -c '^\| R(22|23|24|44|45|47) \|' specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/research.md` prints 6. [EVIDENCE: printed `6`, exit 0.]
+- [x] CHK-002 [P0] The design choices are recorded: `rg -c '^## ADR-00[1-7]' decision-record.md` prints 7. [EVIDENCE: printed `7`, exit 0, ADR-001 to ADR-007.]
+- [x] CHK-003 [P1] The suite baseline from T003 is written down before the first edit. [EVIDENCE: `scratch/handoff-notes.md` section Baseline holds the seven groups' passed and failed counts and names commit `f988a3fac665`, which `git merge-base --is-ancestor` confirms predates the phase's `feat` commit `48b8c9506d4`.]
 <!-- /ANCHOR:pre-impl -->
 
 ---
@@ -169,10 +169,10 @@ A blocked task keeps its `[B]` marker and the command that refused it. The packe
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] The scripts parse: `node --check` on `fanout-pool.cjs`, `fanout-run.cjs`, `fanout-merge.cjs` and `finding-identity.cjs` each exits 0.
-- [ ] CHK-011 [P0] The schema and tests typecheck: `npm run typecheck` and `npm run typecheck:tests` in `RT` exit 0.
-- [ ] CHK-012 [P1] The cluster step adds no package: `rg -n 'require\(' RT/lib/deep-loop/finding-identity.cjs` prints only `node:` modules.
-- [ ] CHK-013 [P1] Code comments carry no task id, finding id, R number or spec path: T041 prints no added line.
+- [x] CHK-010 [P0] The scripts parse: `node --check` on `fanout-pool.cjs`, `fanout-run.cjs`, `fanout-merge.cjs` and `finding-identity.cjs` each exits 0. [EVIDENCE: four `node --check` runs each printed `exit=0`.]
+- [x] CHK-011 [P0] The schema and tests typecheck: `npm run typecheck` in `RT` exits 0 and `npm run typecheck:tests` reports no error in a file this packet changed. Amended at closeout: the full tests project is opt-in and was never green (212 errors in 54 files when it was added, 112 in 50 files today), so its exit code is not the gate. [EVIDENCE: `npm run typecheck` exited 0; `npm run typecheck:tests` exited 2 with 112 errors in 50 files and none of them matched this packet's eight test or schema files.]
+- [x] CHK-012 [P1] The cluster step adds no package: `rg -n 'require\(' RT/lib/deep-loop/finding-identity.cjs` prints only `node:` modules. [EVIDENCE: the only hit is `14:const crypto = require('node:crypto');`.]
+- [x] CHK-013 [P1] Code comments carry no task id, finding id, R number or spec path: T041 prints no added line. [EVIDENCE: the T041 grep over the four files printed nothing and exited 1.]
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -180,12 +180,12 @@ A blocked task keeps its `[B]` marker and the command that refused it. The packe
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] Default runs are unchanged (REQ-001): `VT tests/unit/fanout-pool.vitest.ts` includes the no-priority index-order case as passing and `VT tests/unit/fanout-merge.vitest.ts` keeps every verdict test passing.
-- [ ] CHK-021 [P0] The refusal holds in both places (REQ-002): `VT tests/unit/fanout-pool.vitest.ts tests/unit/executor-config.vitest.ts` prints 0 failed.
-- [ ] CHK-022 [P0] A preempt keeps finished work (REQ-007): `VT tests/unit/fanout-run.vitest.ts` includes the preempted-settle case with its iteration files present as passing.
-- [ ] CHK-023 [P1] Clusters and severity splits hold (REQ-003, REQ-004): `VT tests/unit/finding-identity.vitest.ts tests/unit/fanout-merge.vitest.ts` prints 0 failed.
-- [ ] CHK-024 [P1] Width and priority hold (REQ-005, REQ-006): `VT tests/unit/fanout-pool.vitest.ts` includes the peak and aging cases as passing.
-- [ ] CHK-025 [P2] The cluster step stays fast: the timed 500-finding case in `finding-identity.vitest.ts` passes under one second.
+- [x] CHK-020 [P0] Default runs are unchanged (REQ-001): `VT tests/unit/fanout-pool.vitest.ts` includes the no-priority index-order case as passing and `VT tests/unit/fanout-merge.vitest.ts` keeps every verdict test passing. [EVIDENCE: `npx vitest run --no-coverage tests/unit/fanout-pool.vitest.ts tests/unit/fanout-merge.vitest.ts` printed `Test Files  2 passed (2)` and `Tests  177 passed (177)`, with `starts lineages in index order when no queued priority is set` at `fanout-pool.vitest.ts:390`.]
+- [x] CHK-021 [P0] The refusal holds in both places (REQ-002): `VT tests/unit/fanout-pool.vitest.ts tests/unit/executor-config.vitest.ts` prints 0 failed. [EVIDENCE: printed `Test Files  2 passed (2)` and `Tests  180 passed (180)`.]
+- [x] CHK-022 [P0] A preempt keeps finished work (REQ-007): `VT tests/unit/fanout-run.vitest.ts` includes the preempted-settle case with its iteration files present as passing. [EVIDENCE: the suite printed `Tests  281 passed (281)` with 0 failed, and `settles a halted research lineage as preempted and keeps its iteration files` sits at `fanout-run.vitest.ts:8955` beside the review case at `:9001`.]
+- [x] CHK-023 [P1] Clusters and severity splits hold (REQ-003, REQ-004): `VT tests/unit/finding-identity.vitest.ts tests/unit/fanout-merge.vitest.ts` prints 0 failed. [EVIDENCE: printed `Test Files  2 passed (2)` and `Tests  134 passed (134)`.]
+- [x] CHK-024 [P1] Width and priority hold (REQ-005, REQ-006): `VT tests/unit/fanout-pool.vitest.ts` includes the peak and aging cases as passing. [EVIDENCE: the suite printed `Tests  56 passed (56)` with 0 failed, covering `records the configured width and the peak slots actually held` at `:302` and `floors every aged rank to 0 after nine age-up windows so index order decides` at `:484`.]
+- [x] CHK-025 [P2] The cluster step stays fast: the timed 500-finding case in `finding-identity.vitest.ts` passes under one second. [EVIDENCE: `clusters 500 findings in under one second` passed inside the 13-test finding-identity run.]
 <!-- /ANCHOR:testing -->
 
 ---
@@ -193,13 +193,13 @@ A blocked task keeps its `[B]` marker and the command that refused it. The packe
 <!-- ANCHOR:fix-completeness -->
 ## FIX ADDENDUM: FIX COMPLETENESS
 
-- [ ] CHK-FIX-001 [P0] Each recommendation names its REQ: `rg -n 'R22|R23|R24|R44|R45|R47' spec.md` prints each one beside its REQ.
-- [ ] CHK-FIX-002 [P0] Every producer of a width refuses a bad value: `rg -n 'normalizeConcurrency|concurrency:' RT/scripts/fanout-pool.cjs RT/lib/deep-loop/executor-config.ts` prints the schema line with `.int().positive()`, the `normalizeConcurrency` definition that throws and its one call in `runCappedPool`, plus the `FanoutConfig` field and the `parseFanoutConfig` pass-through. It prints no clamp.
-- [ ] CHK-FIX-003 [P0] Every consumer of a merged record ignores the new fields in deep compares: `rg -n 'comparableRecord' RT/scripts/fanout-merge.cjs` shows the four new fields deleted.
-- [ ] CHK-FIX-004 [P0] The preempt verb resists a crafted label: the runner test refuses `../x`, an empty label and an unknown label with no file written.
-- [ ] CHK-FIX-005 [P1] The matrix axes are listed in `plan.md`: `rg -n 'Matrix axes' plan.md` prints one line.
-- [ ] CHK-FIX-006 [P1] The aging tests inject the clock rather than read `Date.now`: `rg -n 'nowMs' RT/tests/unit/fanout-pool.vitest.ts` prints the aging cases.
-- [ ] CHK-FIX-007 [P1] Evidence is pinned to the closing commit: `git log -1 --format=%H` prints the commit named in the handoff.
+- [x] CHK-FIX-001 [P0] Each recommendation names its REQ: `rg -n 'R22|R23|R24|R44|R45|R47' spec.md` prints each one beside its REQ. [EVIDENCE: the grep printed `spec.md:157` to `:162`, where REQ-002 to REQ-007 each open with `R22.`, `R23.`, `R24.`, `R44.`, `R45.` and `R47.`.]
+- [x] CHK-FIX-002 [P0] Every producer of a width refuses a bad value: `rg -n 'normalizeConcurrency|concurrency:' RT/scripts/fanout-pool.cjs RT/lib/deep-loop/executor-config.ts` prints the schema line with `.int().positive()`, the `normalizeConcurrency` definition that throws and its one call in `runCappedPool`, plus the `FanoutConfig` field and the `parseFanoutConfig` pass-through. It prints no clamp. [EVIDENCE: hits at `executor-config.ts:1127` (`z.number().int().positive().max(8).default(2)`), `:1199`, `:1340` and `fanout-pool.cjs:56` (the throw), `:634` (the one `runCappedPool` call), `:1194` and `:1208`; no clamp line.]
+- [x] CHK-FIX-003 [P0] Every consumer of a merged record ignores the new fields in deep compares: `rg -n 'comparableRecord' RT/scripts/fanout-merge.cjs` shows the four new fields deleted. [EVIDENCE: `comparableRecord` at `fanout-merge.cjs:457` deletes `_severity_by_lineage`, `_cluster_id`, `_corroboration` and `_uncorroborated` at lines 463-466.]
+- [x] CHK-FIX-004 [P0] The preempt verb resists a crafted label: the runner test refuses `../x`, an empty label and an unknown label with no file written. [EVIDENCE: `refuses a label that escapes the lineages directory and writes nothing`, `refuses an empty label and writes nothing` and `refuses an unknown label and writes nothing` pass in the 281-test runner run.]
+- [x] CHK-FIX-005 [P1] The matrix axes are listed in `plan.md`: `rg -n 'Matrix axes' plan.md` prints one line. [EVIDENCE: printed `plan.md:91`.]
+- [x] CHK-FIX-006 [P1] The aging tests inject the clock rather than read `Date.now`: `rg -n 'nowMs' RT/tests/unit/fanout-pool.vitest.ts` prints the aging cases. [EVIDENCE: the grep printed eight lines, including the injectable option at `:43` and the aged-rank case's clock at `:490-502`.]
+- [x] CHK-FIX-007 [P1] Evidence is pinned to the closing commit: `git log -1 --format=%H` prints the commit named in the handoff. [EVIDENCE: `git log -1 --format=%H` printed `2945cd75d71eb4ef617426dd94b9a284018bcc63`, the hash `scratch/handoff-notes.md` section Closeout names.]
 <!-- /ANCHOR:fix-completeness -->
 
 ---
@@ -207,9 +207,9 @@ A blocked task keeps its `[B]` marker and the command that refused it. The packe
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-030 [P0] `--preempt` writes only the pause sentinel inside `lineages/<label>/` and appends to `orchestration-status.log` and the observability events file: the runner test asserts those three paths and that no other file changes.
-- [ ] CHK-031 [P0] No preempt path signals a process: `rg -n 'signalIfPresent|process.kill' RT/scripts/fanout-run.cjs` prints no line inside the preempt functions.
-- [ ] CHK-032 [P1] A label that fails the lineage label pattern is refused before any file access, proven by the T024 case.
+- [x] CHK-030 [P0] `--preempt` writes only the pause sentinel inside `lineages/<label>/` and appends to `orchestration-status.log` and the observability events file: the runner test asserts those three paths and that no other file changes. [EVIDENCE: `writes a research lineage its sentinel and one request row and changes nothing else` passes in the 281-test runner run, with the review sentinel case beside it at `fanout-run.vitest.ts:8826`.]
+- [x] CHK-031 [P0] No preempt path signals a process: `rg -n 'signalIfPresent|process.kill' RT/scripts/fanout-run.cjs` prints no line inside the preempt functions. [EVIDENCE: every hit sits in the stop path at lines 1319-1604; the preempt functions run from `expireStalePreemptRequests` at 1624 to the resume block near 1780, and the grep prints nothing between them.]
+- [x] CHK-032 [P1] A label that fails the lineage label pattern is refused before any file access, proven by the T024 case. [EVIDENCE: `refuses a label that escapes the lineages directory and writes nothing` and `refuses an empty label and writes nothing` both pass and assert no file was written.]
 <!-- /ANCHOR:security -->
 
 ---
@@ -217,9 +217,9 @@ A blocked task keeps its `[B]` marker and the command that refused it. The packe
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] The pool page no longer says clamp: `rg -n -i 'clamp' RT/feature-catalog/fanout/fanout-pool.md` prints nothing.
-- [ ] CHK-041 [P1] The merge and run pages name the new fields and rows: T036 and T037 print their counts.
-- [ ] CHK-042 [P2] The playbook step checks the refusal: T038 prints nothing for the old wording.
+- [x] CHK-040 [P1] The pool page no longer says clamp: `rg -n -i 'clamp' RT/feature-catalog/fanout/fanout-pool.md` prints nothing. [EVIDENCE: the grep printed nothing and exited 1.]
+- [x] CHK-041 [P1] The merge and run pages name the new fields and rows: T036 and T037 print their counts. [EVIDENCE: `rg -c '_corroboration|severityDisagreements'` on the merge page printed `2`, `rg -c 'preempt'` on the run page printed `11`, and `rg -c 'priority'` on the config schema page printed `4`.]
+- [x] CHK-042 [P2] The playbook step checks the refusal: T038 prints nothing for the old wording. [EVIDENCE: `rg -n -i 'clamps concurrency'` on the playbook page printed nothing and exited 1.]
 <!-- /ANCHOR:docs -->
 
 ---
@@ -227,8 +227,8 @@ A blocked task keeps its `[B]` marker and the command that refused it. The packe
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Working files stay in `scratch/`: no untracked file outside the runtime folder and this packet is created.
-- [ ] CHK-051 [P1] The new fixture sits with the other fixtures: `ls RT/tests/fixtures` lists `finding-clusters`.
+- [x] CHK-050 [P1] Working files stay in `scratch/`: no untracked file outside the runtime folder and this packet is created. [EVIDENCE: `git status --porcelain` listed no untracked file anywhere in the tree and no change under `.skilled/skills/system-deep-loop/runtime`; the only modified files are packet `tasks.md` files other workers hold.]
+- [x] CHK-051 [P1] The new fixture sits with the other fixtures: `ls RT/tests/fixtures` lists `finding-clusters`. [EVIDENCE: the listing shows `finding-clusters` beside `golden-research-default` and `golden-review-default`.]
 <!-- /ANCHOR:file-org -->
 
 ---
@@ -238,9 +238,9 @@ A blocked task keeps its `[B]` marker and the command that refused it. The packe
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 13 | [ ]/13 |
-| P1 Items | 13 | [ ]/13 |
-| P2 Items | 2 | [ ]/2 |
+| P0 Items | 13 | 13/13 |
+| P1 Items | 13 | 13/13 |
+| P2 Items | 2 | 2/2 |
 
-**Verification Date**: 2026-12-13
+**Verification Date**: 2026-12-14
 <!-- /ANCHOR:summary -->

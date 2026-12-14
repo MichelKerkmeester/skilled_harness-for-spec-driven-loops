@@ -39,7 +39,7 @@
       "workspace"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -204,7 +204,7 @@
     ],
     "causal_summary": "The loop runner grades each item with one run of the live scorer in the live project root, so noise, an unlisted scorer import and a failed edit all reach the result unchecked",
     "created_at": "2026-12-13T06:28:07Z",
-    "last_save_at": "2026-12-13T17:41:10.937Z",
+    "last_save_at": "2026-12-14T06:57:15.600Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -215,14 +215,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:91c558e985b15482b7bd13caf3c0b306d76631bbbd7eb7e2be974c033db93646",
+    "source_fingerprint": "sha256:140696741e7c1533af5e66c9743df65e4a4090250ef83699527414ba4a24f8ed",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "e77c56e7663eedd478571ef203e0fdb6a84943a0eea066d62fb24bf765823f83",
+      "spec.md": "4fc5192f5399fbf03275d3534cd7a0a05b755d432f49d54978b2c41aac70f1a7",
       "plan.md": "e8f929a4a38e6a7c3bc00bb995d6c6c7eb0d1486e6268d283e03dcfa48a2b779",
-      "tasks.md": "576ef2f5c6d5ab6a7115bb0207d92319b5664b8ff08c71f9ee2f6783e9c18caf",
+      "tasks.md": "ac8ceead93f270ee39959caaec0437f3f082582e3073427d79301fd68efb3ed0",
       "decision-record.md": "7fcb52d64ca8274ebbe7f45bae6910e327db7469f1a3b3cb55967f49493c7fd2",
-      "implementation-summary.md": "c0fe954b0ef0a24e9fae69f7da9871eefe02e05b0baf007382b80afcc90d25bb"
+      "implementation-summary.md": "20ead786efccee4de2cc6ffdb7ae767cc038706485352cef4f5536a82e588acb"
     },
     "last_active_at": null
   }

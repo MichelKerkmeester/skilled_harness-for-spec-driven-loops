@@ -23,7 +23,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | In Progress |
 | **Created** | 2026-12-13 |
 | **Branch** | `worktrees/726-omega-recs-build` |
 | **Parent Spec** | ../spec.md |
@@ -31,6 +31,7 @@ contextType: "implementation"
 | **Predecessor** | 009-executor-guards-and-secrets |
 | **Successor** | 011-benchmark-and-experiment-labels |
 | **Handoff Criteria** | Every criterion in `acceptance-criteria.md` is `Met`, the three existing behavior-bench suites and the two new outcome suites pass with no failures and strict validation prints `RESULT: PASSED` |
+| **Remaining** | The live `claude-cli` calibration round (T032) and the live `/deep:loop` binding run (T004), both excluded from this build by the operator, plus T002, whose expected line numbers predate the build. Every acceptance criterion is `Met` and every other task is ticked. |
 <!-- /ANCHOR:metadata -->
 
 ---

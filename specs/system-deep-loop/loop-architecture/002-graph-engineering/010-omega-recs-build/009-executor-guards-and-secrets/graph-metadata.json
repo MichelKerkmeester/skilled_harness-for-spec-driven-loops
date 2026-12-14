@@ -39,7 +39,7 @@
       "rule"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -200,7 +200,7 @@
     ],
     "causal_summary": "Executor sandbox claims go unmeasured, the no-question rule is prose only, widened sandboxes cannot be refused, secrets are masked by three drifting value-pattern copies and no dispatch records the credentials it received",
     "created_at": "2026-12-13T06:28:32Z",
-    "last_save_at": "2026-12-13T20:32:27.151Z",
+    "last_save_at": "2026-12-14T08:35:00.000Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -211,14 +211,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:495b424c3e5542832fce1cc26bb9f43fbb231c1dc8e8c620cda8555cb053e447",
+    "source_fingerprint": "sha256:60f3ae2a9cf5e7495584df7ce22a7c97fc522308524e3e4477ef79ede0978b85",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "4e94f8635ab6a1537845cb12fdca0fddc213651b392fcaee8af6f37f1f4349cd",
+      "spec.md": "2dabe1ce38509600894077c5b637e8ddf352e82895593aee210503de4a0503bb",
       "plan.md": "204ae5178938c1cf329ffb50011ffdfcd39a460b134e437f41ad3dd6a3746c7f",
-      "tasks.md": "85c4991dbc7391081d1315dc3d9f91f267cf8998f6305a62d8f24ee64083df8f",
+      "tasks.md": "939a14c284a17955c91f88fffe266e8ad5172b031ce0ecde7625f8539125af91",
       "decision-record.md": "9488816d4af99ac94530dff915f3cfc457ee0b5c659c34cb1bfe5e8d4176c042",
-      "implementation-summary.md": "5bdd5d3a197bac0168ddcf194e2ba44644b23ad98c0d529238849353607fe238"
+      "implementation-summary.md": "93ab73884ebca3c45f81af4eb731bddfb257c0c2e8dfc9b37b8fc60b29396612"
     },
     "last_active_at": null
   }

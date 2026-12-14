@@ -92,10 +92,10 @@ contextType: "implementation"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [x] T026 Run the touched suites (`UT`). Verify: the command in `plan.md` section 5 prints `0 failed`. Evidence: `cd .skilled/skills/system-deep-loop/runtime && npx vitest run --no-coverage tests/unit/record-iteration-evidence.vitest.ts` exited 0, printing `Tests  39 passed (39)`; the plan.md section 5 touched-suite list ran with `Test Files  11 passed (11)` and `Tests  435 passed (435)`.
-- [ ] T027 Run the whole runtime suite and typecheck (`RT`). Verify: `npm test` prints no failure beyond the T001 baseline and `npm run typecheck` exits 0.
-- [ ] T028 Run the producer surface check. Verify: `node SC/check-ledger-stem-producers.cjs` exits 0.
-- [ ] T029 Validate this packet. Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`.
+- [x] T026 Run the touched suites (`UT`). Verify: the command in `plan.md` section 5 prints `0 failed`. Evidence: `cd .skilled/skills/system-deep-loop/runtime && npx vitest run --no-coverage tests/unit/record-iteration-evidence.vitest.ts` exited 0 and the same list ran clean at closeout, printing `Test Files 11 passed (11)` and `Tests 500 passed (500)`; the file alone now holds 46 tests, the count grew from 39 as the review fixes added cases.
+- [x] T027 Run the whole runtime suite and typecheck (`RT`). Verify: `npm test` prints no failure beyond the T001 baseline and `npm run typecheck` exits 0. Evidence: two `npm test` runs printed `Test Files 1 failed | 250 passed | 1 skipped (252)` and `Tests 1 failed | 4628 passed | 19 skipped (4648)`, above T001's 243 files, 4203 tests and 4182 passed, and both surfaced the same failure. That failure is `run-cost-budget.vitest.ts > finishes every admit and settle of a 50-iteration run under two seconds` at 2394 ms and 2143 ms against its 2000 ms bound, on a host at load average 31-39 from parallel workers; the file belongs to phase 007, this phase does not touch it, and phase 007 recorded the case passing. No failure traces to this phase: its own 11-file list passed. `npm run typecheck` exited 0.
+- [x] T028 Run the producer surface check. Verify: `node SC/check-ledger-stem-producers.cjs` exits 0. Evidence: `node .skilled/skills/system-deep-loop/runtime/scripts/check-ledger-stem-producers.cjs` exited 0, printing `{"ok":true,...,"violations":[]}`.
+- [x] T029 Validate this packet. Verify: `validate.sh <this folder> --strict` prints `RESULT: PASSED`. Evidence: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh <this folder> --strict` printed `Summary: Errors: 0  Warnings: 0` and `RESULT: PASSED`, after `repair-derived.cjs` refreshed the generated metadata.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -103,9 +103,9 @@ contextType: "implementation"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Every row in `acceptance-criteria.md` is Met, and `npm test` in `RT` shows no failure beyond the T001 baseline
+- [x] All tasks marked `[x]` **Evidence**: T001 to T029 are ticked, and T027 carries the one unrelated suite failure it surfaced.
+- [x] No `[B]` blocked tasks remaining **Evidence**: `rg -n '\[B\]' tasks.md` finds no blocked task.
+- [x] Every row in `acceptance-criteria.md` is Met, and `npm test` in `RT` shows no failure beyond the T001 baseline **Evidence**: AC-001 to AC-007 read Met; `npm test` printed 1 failed against T001's 3, the single failure being phase 007's load-sensitive timing case disclosed on T027.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -140,9 +140,9 @@ A blocked task is marked `[B]` with the reason on the same line and the phase it
 <!-- ANCHOR:pre-impl -->
 ## Pre-Implementation
 
-- [ ] CHK-001 [P0] The suite baseline exists: `spec.md` Measured Behavior holds the T001 totals.
-- [ ] CHK-002 [P0] The approach is fixed: `rg -n '^\| ADR-00[1-6]' spec.md` prints six lines.
-- [ ] CHK-003 [P1] The sibling names match: `rg -n 'verifierRelation|checkStatus|verifier' ../004-review-second-opinion/spec.md` and `rg -n 'redactSecrets' ../009-executor-guards-and-secrets/spec.md` each print a line, and every name `spec.md` Phase Context uses appears in that output.
+- [x] CHK-001 [P0] The suite baseline exists: `spec.md` Measured Behavior holds the T001 totals. **Evidence**: `rg -n '4203' spec.md` printed line 86, "243 test files and 4203 tests with 4182 passed, 3 failed and 18 skipped".
+- [x] CHK-002 [P0] The approach is fixed: `rg -n '^\| ADR-00[1-6]' spec.md` prints six lines. **Evidence**: the command printed six rows, ADR-001 to ADR-006, at lines 189 to 194.
+- [x] CHK-003 [P1] The sibling names match: `rg -n 'verifierRelation|checkStatus|verifier' ../004-review-second-opinion/spec.md` and `rg -n 'redactSecrets' ../009-executor-guards-and-secrets/spec.md` each print a line, and every name `spec.md` Phase Context uses appears in that output. **Evidence**: the 004 command printed lines 50 and 53 naming `verifier` and `verifierRelation`, 009 printed lines 50, 130 and 176 naming `redactSecrets`, and all Phase Context names match.
 <!-- /ANCHOR:pre-impl -->
 
 ---
@@ -150,10 +150,10 @@ A blocked task is marked `[B]` with the reason on the same line and the phase it
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] Types hold: `npm run typecheck` in `RT` exits 0.
-- [ ] CHK-011 [P0] Every new script parses: `node --check SC/record-iteration-evidence.cjs` exits 0.
-- [ ] CHK-012 [P1] Every capture failure path ends in a warning, a status or exit 2, never an uncaught throw: the malformed and missing-file cases pass.
-- [ ] CHK-013 [P1] Comments carry no task, finding or spec ids: `rg -n 'REQ-|T0[0-9]{2}|R(8|16|25|39|48)\b|specs/' SC/record-iteration-evidence.cjs` prints nothing.
+- [x] CHK-010 [P0] Types hold: `npm run typecheck` in `RT` exits 0. **Evidence**: `cd .skilled/skills/system-deep-loop/runtime && npm run typecheck` exited 0 with no diagnostics.
+- [x] CHK-011 [P0] Every new script parses: `node --check SC/record-iteration-evidence.cjs` exits 0. **Evidence**: `node --check .skilled/skills/system-deep-loop/runtime/scripts/record-iteration-evidence.cjs` exited 0.
+- [x] CHK-012 [P1] Every capture failure path ends in a warning, a status or exit 2, never an uncaught throw: the malformed and missing-file cases pass. **Evidence**: `npx vitest run --no-coverage tests/unit/record-iteration-evidence.vitest.ts` printed `Tests 46 passed (46)`, including "marks a missing file unresolved without a hash" and "flags a declaration whose value is not an object as malformed without throwing"; the script's capture catch exits 2 at line 879.
+- [x] CHK-013 [P1] Comments carry no task, finding or spec ids: `rg -n 'REQ-|T0[0-9]{2}|R(8|16|25|39|48)\b|specs/' SC/record-iteration-evidence.cjs` prints nothing. **Evidence**: the command printed nothing and exited 1.
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -161,11 +161,11 @@ A blocked task is marked `[B]` with the reason on the same line and the phase it
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] The touched suites pass: the `plan.md` section 5 command prints `0 failed`.
-- [ ] CHK-021 [P0] No-sidecar behavior is unchanged: the existing `verify-iteration.vitest.ts` cases pass without edits.
-- [ ] CHK-022 [P1] Each REQ has a happy path and a failure case in `UT/record-iteration-evidence.vitest.ts`.
-- [ ] CHK-023 [P1] Each log format has one case, including `dsh-json` and `text` as `unsupported`.
-- [ ] CHK-024 [P2] The integration case edits a file between capture and reduce and sees the drift.
+- [x] CHK-020 [P0] The touched suites pass: the `plan.md` section 5 command prints `0 failed`. **Evidence**: the eleven-file command exited 0, printing `Test Files 11 passed (11)` and `Tests 500 passed (500)` with no failure line.
+- [x] CHK-021 [P0] No-sidecar behavior is unchanged: the existing `verify-iteration.vitest.ts` cases pass without edits. **Evidence**: `npx vitest run --no-coverage tests/unit/verify-iteration.vitest.ts` printed `Tests 57 passed (57)`, and `git diff --numstat c33a2c49057^ c33a2c49057 -- tests/unit/verify-iteration.vitest.ts` printed `252 0`, so the change only added cases.
+- [x] CHK-022 [P1] Each REQ has a happy path and a failure case in `UT/record-iteration-evidence.vitest.ts`. **Evidence**: REQ-002 bound, import-line `quote_not_found`, `unresolved`, `unbound` and `unverifiable`; REQ-004 seal derive, narrative mask, rerun and no-module; REQ-005 medium, weak, ignored leaf tier and unknown kind; REQ-006 claude, opencode, dsh-json, text and deferred lineage; REQ-007 declared, missing, malformed object and malformed flag. REQ-001's no-sidecar path and REQ-003's docs are proven outside that file, by the verify suite and the rg checks.
+- [x] CHK-023 [P1] Each log format has one case, including `dsh-json` and `text` as `unsupported`. **Evidence**: "lists a claude citation no read covered", "keeps an opencode citation covered by a read out of the unread list", "records dsh-json and text logs as unsupported" and "defers a fan-out lineage to the merge" all pass in the 46-test file.
+- [x] CHK-024 [P2] The integration case edits a file between capture and reduce and sees the drift. **Evidence**: "warns on drift and a seal mismatch after capture, then lists the drift in the registry" passes in the same file.
 <!-- /ANCHOR:testing -->
 
 ---
@@ -173,13 +173,13 @@ A blocked task is marked `[B]` with the reason on the same line and the phase it
 <!-- ANCHOR:fix-completeness -->
 ## FIX ADDENDUM: FIX COMPLETENESS
 
-- [ ] CHK-FIX-001 [P0] Each recommendation names its class: R8, R16 and R39 `cross-consumer`, R25 `matrix/evidence`, R48 `instance-only`.
-- [ ] CHK-FIX-002 [P0] Same-class producer inventory: `rg -n 'deltas/iter-|iterations/iteration-' SC` is read and each writer is named in `plan.md`.
-- [ ] CHK-FIX-003 [P0] Consumer inventory: `rg -n 'readTimedToolEvents|isSourceRead|mergeResearchRegistries|mergeReviewRegistries|readLineageTrust|findingUntrustReason' .skilled` is read before the edit.
-- [ ] CHK-FIX-004 [P0] Path and parser cases cover `../` refs, absolute refs outside the repo, a line past the end and a quote one line outside the range.
-- [ ] CHK-FIX-005 [P1] The matrix axes in `plan.md` are covered as stated.
-- [ ] CHK-FIX-006 [P1] A test sets `DEEP_LOOP_LEDGER_BACKING_GATE=0` and confirms the sidecar warnings still appear.
-- [ ] CHK-FIX-007 [P1] Evidence names the commit of each work package.
+- [x] CHK-FIX-001 [P0] Each recommendation names its class: R8, R16 and R39 `cross-consumer`, R25 `matrix/evidence`, R48 `instance-only`. **Evidence**: the mapping is recorded in `spec.md` under `### Recommendation classes`, after the Rule Decisions table, because `plan.md` was outside this closeout's write scope.
+- [x] CHK-FIX-002 [P0] Same-class producer inventory: `rg -n 'deltas/iter-|iterations/iteration-' SC` is read and each writer is named in `plan.md`. **Evidence**: the command returns `verify-iteration.cjs` (seven reads) and `fanout-run.cjs` (one iteration-file listing and two comments); no script in `SC` writes the two sealed files, because the leaf writes `iterations/iteration-NNN.md` and `deltas/iter-NNN.jsonl` and the capture step only hashes them. Recorded in `spec.md` under `### Same-class producers`, with the `plan.md` omission named in `implementation-summary.md`.
+- [x] CHK-FIX-003 [P0] Consumer inventory: `rg -n 'readTimedToolEvents|isSourceRead|mergeResearchRegistries|mergeReviewRegistries|readLineageTrust|findingUntrustReason' .skilled` is read before the edit. **Evidence**: the command resolved 17 files, and `fanout-merge.cjs` (18 hits), `fanout-salvage.cjs` (8) and `record-iteration-evidence.cjs` (4) are the changed consumers named in `plan.md` section 3.
+- [x] CHK-FIX-004 [P0] Path and parser cases cover `../` refs, absolute refs outside the repo, a line past the end and a quote one line outside the range. **Evidence**: "refuses a ref that climbs out of the root", "refuses an absolute ref outside the root", "marks a ref past the end of the file unresolved without a hash" and "flags a quote that sits one line outside the cited range" all pass.
+- [x] CHK-FIX-005 [P1] The matrix axes in `plan.md` are covered as stated. **Evidence**: each log format has a case, and the absent, valid and drifted sidecar states each have a research and a review case; `malformed` is exercised on the research verify path only, because both loop types go through the same parser. The gap is named in `implementation-summary.md` Known Limitations.
+- [x] CHK-FIX-006 [P1] A test sets `DEEP_LOOP_LEDGER_BACKING_GATE=0` and confirms the sidecar warnings still appear. **Evidence**: the integration case sets the gate to `0` in `beforeEach` and asserts `citation_drift` and `evidence_seal_mismatch` in the warnings after a post-capture edit.
+- [x] CHK-FIX-007 [P1] Evidence names the commit of each work package. **Evidence**: commit `c33a2c49057` carries WP1 to WP6 and commit `8aa4c60ff98` closes the review gaps in the same files; both are named here because the task evidence lines predate this closeout.
 <!-- /ANCHOR:fix-completeness -->
 
 ---
@@ -187,9 +187,9 @@ A blocked task is marked `[B]` with the reason on the same line and the phase it
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-030 [P0] No snapshot or log text reaches a tracked file: the sidecar test asserts only hashes, refs, statuses and paths.
-- [ ] CHK-031 [P0] Snapshots are redacted before hashing and the root is ignored: T006 and T024 pass.
-- [ ] CHK-032 [P1] A citation ref outside the repository is refused as `unresolved` and never read.
+- [x] CHK-030 [P0] No snapshot or log text reaches a tracked file: the sidecar test asserts only hashes, refs, statuses and paths. **Evidence**: "binds a quote inside the cited range and keeps its text out of the sidecar" and "redacts a planted key in the snapshot file and in the sidecar" pass, and `state-jsonl.md:424` says the sidecar holds hashes, refs, statuses and derived values only.
+- [x] CHK-031 [P0] Snapshots are redacted before hashing and the root is ignored: T006 and T024 pass. **Evidence**: T006 ticked on `Tests 4 passed | 13 skipped (17)` and T024 on `git check-ignore` printing both snapshot paths; the snapshot case hashes the rewritten file.
+- [x] CHK-032 [P1] A citation ref outside the repository is refused as `unresolved` and never read. **Evidence**: "refuses an absolute ref outside the root" asserts `status: unresolved` with no `excerptSha256`, so no content was read.
 <!-- /ANCHOR:security -->
 
 ---
@@ -197,9 +197,9 @@ A blocked task is marked `[B]` with the reason on the same line and the phase it
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] `spec.md`, `plan.md` and `tasks.md` name the same sidecar path and field names: `rg -c 'evidence/iter-NNN.json' spec.md plan.md` prints a count for each.
-- [ ] CHK-041 [P1] The prompt pack, `state-jsonl.md` and rule 7 describe the fields: T021 to T023 pass.
-- [ ] CHK-042 [P2] The scripts README lists the new script.
+- [x] CHK-040 [P1] `spec.md`, `plan.md` and `tasks.md` name the same sidecar path and field names: `rg -c 'evidence/iter-NNN.json' spec.md plan.md` prints a count for each. **Evidence**: the command printed `plan.md:2` and `spec.md:2`, and the sidecar field names in both match `record-iteration-evidence.cjs`.
+- [x] CHK-041 [P1] The prompt pack, `state-jsonl.md` and rule 7 describe the fields: T021 to T023 pass. **Evidence**: the prompt pack prints 5 matches for `oracleKind|evidenceUse|source-snapshots`, `state-jsonl.md` prints the sidecar at line 424 and "not a signature" at line 466, and `SKILL.md` prints the quote rule at lines 207 and 208.
+- [x] CHK-042 [P2] The scripts README lists the new script. **Evidence**: `README.md:63` describes `record-iteration-evidence.cjs` and its flags.
 <!-- /ANCHOR:docs -->
 
 ---
@@ -207,8 +207,8 @@ A blocked task is marked `[B]` with the reason on the same line and the phase it
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Test fixtures are created under a temp dir and removed by the test.
-- [ ] CHK-051 [P1] scratch/ cleaned before completion
+- [x] CHK-050 [P1] Test fixtures are created under a temp dir and removed by the test. **Evidence**: the new test file creates each fixture with `fs.mkdtempSync(path.join(os.tmpdir(), ...))` and removes it in `afterEach` with `fs.rmSync(base, { recursive: true, force: true })`.
+- [x] CHK-051 [P1] scratch/ cleaned before completion **Evidence**: `find scratch -type f` prints only `scratch/.gitkeep`.
 <!-- /ANCHOR:file-org -->
 
 ---
@@ -218,11 +218,11 @@ A blocked task is marked `[B]` with the reason on the same line and the phase it
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 12 | 0/12 |
-| P1 Items | 13 | 0/13 |
-| P2 Items | 2 | 0/2 |
+| P0 Items | 12 | 12/12 |
+| P1 Items | 13 | 13/13 |
+| P2 Items | 2 | 2/2 |
 
-**Verification Date**: 2026-12-13
+**Verification Date**: 2026-12-14
 <!-- /ANCHOR:summary -->
 
 ---

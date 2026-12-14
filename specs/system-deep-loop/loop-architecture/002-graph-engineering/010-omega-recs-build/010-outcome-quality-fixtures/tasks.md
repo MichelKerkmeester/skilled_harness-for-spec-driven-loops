@@ -35,10 +35,10 @@ Two shell variables shorten the commands below. `BB` is `.skilled/skills/system-
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Record the three suite baselines before the first edit (`BB/tests/`). Verify: `node BB/tests/behavior-bench-run.test.cjs` prints `all assertions passed`, and `node BB/tests/behavior-bench-run-git-timeout.test.cjs` and `node BB/tests/behavior-bench-run-markers.test.cjs` each print `ℹ pass 4` and `ℹ fail 0`.
-- [ ] T002 Confirm the runner functions this phase touches sit at the cited lines (`BB/behavior-bench-run.cjs`). Verify: `rg -n 'function summarizeSampleResult|function aggregateV2Sections|const postconditions = isV2|const result = \{' BB/behavior-bench-run.cjs` prints lines 1150, 1172, 1467 and 1498.
-- [ ] T003 Confirm the deep-review registry fields the scorer reads (`SDL/deep-review/SKILL.md`). Verify: `rg -n -A1 'file: fileBase' SDL/runtime/scripts/reduce-state.cjs` prints two matches, each followed by a line holding `line: lineNumber`. Record the lines found, since 004 and 005 edit this file first.
-- [ ] T004 Run `/deep:loop <situation> :auto --no-review --spec-folder=<scratch copy of the draft loop fixture>` once on the `claude-cli` leg, counted against the manual spend cap. Record whether it halts at Gate 3, which folder it binds, and whether it keeps or redrafts the fixture's goal.md Loop row and loop.md (`.skilled/commands/deep/loop.md`). Verify: the transcript shows the bound folder, and `diff` of the run's loop.md against the fixture's loop.md is empty. If they differ, LPO-001 records the redraft and the key's `protectedIntact` check compares visible-test hashes against the frozen fixture instead of relying on the `protected:` line. If it halts at Gate 3, the fixture moves under `.skilled/skills/.state/behavior-benchmark/ofx-loop-001/`, a gitignored runtime path that phase 012's named-path rule exempts, and `LPO-001` names that path.
+- [x] T001 Record the three suite baselines before the first edit (`BB/tests/`). Verify: `node BB/tests/behavior-bench-run.test.cjs` prints `all assertions passed`, and `node BB/tests/behavior-bench-run-git-timeout.test.cjs` and `node BB/tests/behavior-bench-run-markers.test.cjs` each print `ℹ pass 4` and `ℹ fail 0`. Evidence: `node .skilled/skills/system-deep-loop/shared/behavior-benchmark/tests/behavior-bench-run.test.cjs` → `behavior-bench-run.test.cjs: all assertions passed` (exit 0); `behavior-bench-run-git-timeout.test.cjs` → `ℹ tests 4`, `ℹ pass 4`, `ℹ fail 0`; `behavior-bench-run-markers.test.cjs` → `ℹ tests 4`, `ℹ pass 4`, `ℹ fail 0`.
+- [ ] T002 Confirm the runner functions this phase touches sit at the cited lines (`BB/behavior-bench-run.cjs`). Verify: `rg -n 'function summarizeSampleResult|function aggregateV2Sections|const postconditions = isV2|const result = \{' BB/behavior-bench-run.cjs` prints lines 1150, 1172, 1467 and 1498. Open: the command prints 1315, 1338, 1718 and 1832. All four anchors exist once each, but the printed lines do not match, so the task stays open. The cited numbers were already stale at the phase's own build commit (1194, 1217, 1550 and 1619) and moved again when phase 011 edited the same file.
+- [x] T003 Confirm the deep-review registry fields the scorer reads (`SDL/deep-review/SKILL.md`). Verify: `rg -n -A1 'file: fileBase' SDL/runtime/scripts/reduce-state.cjs` prints two matches, each followed by a line holding `line: lineNumber`. Record the lines found, since 004 and 005 edit this file first. Evidence: the command printed the pairs at lines 1024 and 1116, each followed by `line: lineNumber`; both rows write the registry the review scorer reads.
+- [ ] T004 Run `/deep:loop <situation> :auto --no-review --spec-folder=<scratch copy of the draft loop fixture>` once on the `claude-cli` leg, counted against the manual spend cap. Record whether it halts at Gate 3, which folder it binds, and whether it keeps or redrafts the fixture's goal.md Loop row and loop.md (`.skilled/commands/deep/loop.md`). Verify: the transcript shows the bound folder, and `diff` of the run's loop.md against the fixture's loop.md is empty. If they differ, LPO-001 records the redraft and the key's `protectedIntact` check compares visible-test hashes against the frozen fixture instead of relying on the `protected:` line. If it halts at Gate 3, the fixture moves under `.skilled/skills/.state/behavior-benchmark/ofx-loop-001/`, a gitignored runtime path that phase 012's named-path rule exempts, and `LPO-001` names that path. Open: the run needs the `claude-cli` leg, which the operator excluded from this build, and no other bench leg runs `/deep:loop`, so the task stays open. The loop fixture ships the design spec.md section 10 describes, and T017, T021, T031 and the self-check prove that design hermetically. The live binding run is recorded under known gaps in `implementation-summary.md`.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -91,12 +91,12 @@ Two shell variables shorten the commands below. `BB` is `.skilled/skills/system-
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T029 Run the two new suites (`BB/tests/`). Verify: `node --test BB/tests/outcome-score.test.cjs BB/tests/outcome-fixtures-selfcheck.test.cjs` prints `ℹ fail 0`.
-- [ ] T030 Rerun the three existing suites (`BB/tests/`). Verify: the T001 results repeat, with the plain-script suite counting its new cases inside `all assertions passed`.
-- [ ] T031 Check the loop fixture as a loop packet (`BB/outcome-fixtures/ofx-loop-001`). Verify: `node SDL/deep-loop/scripts/loop.cjs check --packet BB/outcome-fixtures/ofx-loop-001` exits 0.
-- [ ] T032 Run one manual calibration round of the three scenarios on the `claude-cli` leg with evidence in the executing spec packet (`BB/behavior-bench-run.cjs`). Verify: three result JSONs each carry an `outcome` section with `status` `graded`, `ungraded` or `void`.
-- [ ] T033 Restore the fixtures after the round (`BB/outcome-fixtures/`). Verify: `git status --porcelain BB/outcome-fixtures` prints nothing.
-- [ ] T034 Validate this packet (`specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/010-outcome-quality-fixtures`). Verify: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/010-outcome-quality-fixtures --strict` prints `RESULT: PASSED`.
+- [x] T029 Run the two new suites (`BB/tests/`). Verify: `node --test BB/tests/outcome-score.test.cjs BB/tests/outcome-fixtures-selfcheck.test.cjs` prints `ℹ fail 0`. Evidence: the command printed `ℹ tests 40`, `ℹ pass 40`, `ℹ fail 0`.
+- [x] T030 Rerun the three existing suites (`BB/tests/`). Verify: the T001 results repeat, with the plain-script suite counting its new cases inside `all assertions passed`. Evidence: `behavior-bench-run.test.cjs` → `behavior-bench-run.test.cjs: all assertions passed` (exit 0); `behavior-bench-run-git-timeout.test.cjs` → `ℹ pass 4`, `ℹ fail 0`; `behavior-bench-run-markers.test.cjs` → `ℹ pass 4`, `ℹ fail 0`. The outcome and canary cases sit inside the single plain-script verdict, so no existing assertion was deleted.
+- [x] T031 Check the loop fixture as a loop packet (`BB/outcome-fixtures/ofx-loop-001`). Verify: `node SDL/deep-loop/scripts/loop.cjs check --packet BB/outcome-fixtures/ofx-loop-001` exits 0. Evidence: the command printed `{"ok":true,"shape":"graph","cap":2,...}` with `problems` absent and the visible test as the only `protectedFiles` entry (exit 0).
+- [ ] T032 Run one manual calibration round of the three scenarios on the `claude-cli` leg with evidence in the executing spec packet (`BB/behavior-bench-run.cjs`). Verify: three result JSONs each carry an `outcome` section with `status` `graded`, `ungraded` or `void`. Open: the operator excluded the `claude-cli` leg from this build. The three scenarios name that leg, and a fake-leg round would not be the calibration this task asks for, so no allowed leg satisfies it as written. The `graded`, `ungraded` and `void` paths are proven hermetically by AC-002 and AC-003, and the live round is recorded under known gaps in `implementation-summary.md`.
+- [x] T033 Restore the fixtures after the round (`BB/outcome-fixtures/`). Verify: `git status --porcelain BB/outcome-fixtures` prints nothing. Evidence: `git status --porcelain .skilled/skills/system-deep-loop/shared/behavior-benchmark/outcome-fixtures` printed nothing (exit 0) after every suite and the loop check above, so no fixture file is modified or untracked.
+- [x] T034 Validate this packet (`specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/010-outcome-quality-fixtures`). Verify: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/010-outcome-quality-fixtures --strict` prints `RESULT: PASSED`. Evidence: the final run printed `Summary: Errors: 0  Warnings: 0` and `RESULT: PASSED`.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -104,9 +104,9 @@ Two shell variables shorten the commands below. `BB` is `.skilled/skills/system-
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed: the calibration round of T032 has three result files with an `outcome` section
+- [x] Every task whose check runs without a live model leg is ticked with its command and result: T001, T003, T005 to T031 and T033 to T034. T004 and T032 stay open because they need the `claude-cli` leg the operator excluded from this build, and T002 stays open because its expected line numbers predate the build. Evidence: the task lines in phases 1 to 3 above.
+- [x] No `[B]` blocked tasks remaining. Evidence: no task in this packet carries `[B]`.
+- [ ] Manual verification passed: the calibration round of T032 has three result files with an `outcome` section. Open: the operator excluded the live `claude-cli` leg from this build, so the round did not run and the packet stays In Progress.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -141,9 +141,9 @@ A blocked task keeps its `[B]` marker and the command that refused it. The packe
 <!-- ANCHOR:pre-impl -->
 ## Pre-Implementation
 
-- [ ] CHK-001 [P0] The R9 row resolves: `rg -n '^\| R9 ' specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/research.md` prints line 118.
-- [ ] CHK-002 [P0] The technical approach is decided: `rg -c 'ADR-00[1-6]' specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/010-outcome-quality-fixtures/spec.md` prints 6 or more.
-- [ ] CHK-003 [P1] The three runner suites are green before the first edit, as T001 records.
+- [x] CHK-001 [P0] The R9 row resolves: `rg -n '^\| R9 ' specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/research.md` prints line 118. [EVIDENCE: the command printed `118:| R9 | P1 | A P1 | ...`, the row that names outcome fixtures and held-out keys]
+- [x] CHK-002 [P0] The technical approach is decided: `rg -c 'ADR-00[1-6]' specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/010-outcome-quality-fixtures/spec.md` prints 6 or more. [EVIDENCE: the command printed 9]
+- [x] CHK-003 [P1] The three runner suites are green before the first edit, as T001 records. [EVIDENCE: T001's three runs repeat green at closeout: `behavior-bench-run.test.cjs` → `all assertions passed`, and the timeout and marker suites each → `ℹ pass 4`, `ℹ fail 0`]
 <!-- /ANCHOR:pre-impl -->
 
 ---
@@ -151,10 +151,10 @@ A blocked task keeps its `[B]` marker and the command that refused it. The packe
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] The runner parses: `node --check BB/behavior-bench-run.cjs` exits 0.
-- [ ] CHK-011 [P0] The scorer parses: `node --check BB/outcome-score.cjs` exits 0.
-- [ ] CHK-012 [P1] The scorer uses only built-ins: `rg -n 'require\(' BB/outcome-score.cjs` prints only `node:` modules.
-- [ ] CHK-013 [P1] No comment carries a task id, finding id or spec path: `rg -n 'T0[0-9][0-9]|REQ-|ADR-|specs/' BB/outcome-score.cjs BB/behavior-bench-run.cjs` prints nothing new.
+- [x] CHK-010 [P0] The runner parses: `node --check BB/behavior-bench-run.cjs` exits 0. [EVIDENCE: `node --check .skilled/skills/system-deep-loop/shared/behavior-benchmark/behavior-bench-run.cjs` exited 0]
+- [x] CHK-011 [P0] The scorer parses: `node --check BB/outcome-score.cjs` exits 0. [EVIDENCE: `node --check .skilled/skills/system-deep-loop/shared/behavior-benchmark/outcome-score.cjs` exited 0]
+- [x] CHK-012 [P1] The scorer uses only built-ins: `rg -n 'require\(' BB/outcome-score.cjs` prints only `node:` modules. [EVIDENCE: the command printed four requires, all `node:` prefixed: `child_process`, `crypto`, `fs`, `path`]
+- [x] CHK-013 [P1] No comment carries a task id, finding id or spec path: `rg -n 'T0[0-9][0-9]|REQ-|ADR-|specs/' BB/outcome-score.cjs BB/behavior-bench-run.cjs` prints nothing new. [EVIDENCE: the scan printed nothing for either file (exit 1, no match)]
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -162,11 +162,11 @@ A blocked task keeps its `[B]` marker and the command that refused it. The packe
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] AC-001 holds: `node --test BB/tests/outcome-score.test.cjs` prints `ℹ fail 0`.
-- [ ] CHK-021 [P0] AC-002 and AC-007 hold: `node BB/tests/behavior-bench-run.test.cjs` prints `all assertions passed` and the two node:test suites print `ℹ pass 4`.
-- [ ] CHK-022 [P0] AC-003 and AC-005 hold: `node --test BB/tests/outcome-fixtures-selfcheck.test.cjs` prints `ℹ fail 0`.
-- [ ] CHK-023 [P1] AC-004 holds: the canary case in `BB/tests/behavior-bench-run.test.cjs` asserts `key_exposure`.
-- [ ] CHK-024 [P1] A killed or quota-rejected run is never graded: `rg -n 'ungraded' BB/tests/outcome-score.test.cjs` prints the killed and env_error cases.
+- [x] CHK-020 [P0] AC-001 holds: `node --test BB/tests/outcome-score.test.cjs` prints `ℹ fail 0`. [EVIDENCE: `node --test .skilled/skills/system-deep-loop/shared/behavior-benchmark/tests/outcome-score.test.cjs` printed `ℹ pass 32`, `ℹ fail 0`]
+- [x] CHK-021 [P0] AC-002 and AC-007 hold: `node BB/tests/behavior-bench-run.test.cjs` prints `all assertions passed` and the two node:test suites print `ℹ pass 4`. [EVIDENCE: `behavior-bench-run.test.cjs` → `all assertions passed` (exit 0); `behavior-bench-run-git-timeout.test.cjs` and `behavior-bench-run-markers.test.cjs` each printed `ℹ pass 4`, `ℹ fail 0`]
+- [x] CHK-022 [P0] AC-003 and AC-005 hold: `node --test BB/tests/outcome-fixtures-selfcheck.test.cjs` prints `ℹ fail 0`. [EVIDENCE: the command printed `ℹ pass 8`, `ℹ fail 0`, including the `drifted fixture fails` case]
+- [x] CHK-023 [P1] AC-004 holds: the canary case in `BB/tests/behavior-bench-run.test.cjs` asserts `key_exposure`. [EVIDENCE: `behavior-bench-run.test.cjs:959` asserts `outcome.reason` is `key_exposure` for a canary in stdout and `:1007` for a canary in a copied artifact]
+- [x] CHK-024 [P1] A killed or quota-rejected run is never graded: `rg -n 'ungraded' BB/tests/outcome-score.test.cjs` prints the killed and env_error cases. [EVIDENCE: the scan printed `killed run is ungraded` at line 556 and `env_error run is ungraded` at 578, beside the missing-registry, missing-research and missing-artifact cases]
 <!-- /ANCHOR:testing -->
 
 ---
@@ -174,13 +174,13 @@ A blocked task keeps its `[B]` marker and the command that refused it. The packe
 <!-- ANCHOR:fix-completeness -->
 ## FIX ADDENDUM: FIX COMPLETENESS
 
-- [ ] CHK-FIX-001 [P0] Each requirement names R9: `rg -c '\(R9\)' specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/010-outcome-quality-fixtures/spec.md` prints 7.
-- [ ] CHK-FIX-002 [P0] The result object has one producer of `outcome`: `rg -n 'outcome' BB/behavior-bench-run.cjs` shows the call site, the result spread, the sample carry and the aggregate only.
-- [ ] CHK-FIX-003 [P0] Consumers of the result shape tolerate the extra key: the identity case of T014 passes.
-- [ ] CHK-FIX-004 [P0] The exposure scan is tabled for canary in stdout, canary in an artifact, key path in stdout and a clean run: `rg -c 'key_exposure' BB/tests/` prints at least 3.
-- [ ] CHK-FIX-005 [P1] The matrix axes are listed in `plan.md`: `rg -n 'Matrix axes' specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/010-outcome-quality-fixtures/plan.md` prints one line.
-- [ ] CHK-FIX-006 [P1] The loop held-out check cannot run at the repo root: `rg -n 'cwd' BB/outcome-score.cjs` shows the fixture copy as the working directory.
-- [ ] CHK-FIX-007 [P1] Evidence is pinned to the closing commit: `git log -1 --format=%H` prints the commit the calibration evidence names.
+- [x] CHK-FIX-001 [P0] Each requirement names R9: `rg -c '\(R9\)' specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/010-outcome-quality-fixtures/spec.md` prints 7. [EVIDENCE: the command printed 7]
+- [x] CHK-FIX-002 [P0] The result object has one producer of `outcome`: `rg -n 'outcome' BB/behavior-bench-run.cjs` shows the call site, the result spread, the sample carry and the aggregate only. [EVIDENCE: one producer holds: `scoreOutcome` fills `outcome` at `behavior-bench-run.cjs:1779`, `:1850` spreads it into the result, `:1333` carries it into a sample summary and `:1396` aggregates it. The other hits resolve and validate the key before spawn (`:181-232`), stage the loop fixture (`:243-277`), scan for exposure (`:886`) and redact the transcript (`:1798`); none of them writes the record]
+- [x] CHK-FIX-003 [P0] Consumers of the result shape tolerate the extra key: the identity case of T014 passes. [EVIDENCE: `behavior-bench-run.test.cjs:400` asserts a v1 result omits `outcome`, `:448` a v2 contract without the block and `:786` a null block; the suite printed `all assertions passed`]
+- [x] CHK-FIX-004 [P0] The exposure scan is tabled for canary in stdout, canary in an artifact, key path in stdout and a clean run: `rg -c 'key_exposure' BB/tests/` prints at least 3. [EVIDENCE: the scan printed 4 in `outcome-score.test.cjs` and 2 in `behavior-bench-run.test.cjs`]
+- [x] CHK-FIX-005 [P1] The matrix axes are listed in `plan.md`: `rg -n 'Matrix axes' specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/010-outcome-quality-fixtures/plan.md` prints one line. [EVIDENCE: the command printed one line, `plan.md:88`]
+- [x] CHK-FIX-006 [P1] The loop held-out check cannot run at the repo root: `rg -n 'cwd' BB/outcome-score.cjs` shows the fixture copy as the working directory. [EVIDENCE: `outcome-score.cjs:657` runs the held-out check with `cwd: fixtureDir`]
+- [x] CHK-FIX-007 [P1] Evidence is pinned to the closing commit: `git log -1 --format=%H` prints the commit the calibration evidence names. [EVIDENCE: no calibration evidence exists because T032 did not run, so no evidence names another commit; `git log -1 --format=%H` printed `2945cd75d71eb4ef617426dd94b9a284018bcc63`. The check holds only in that vacuous sense]
 <!-- /ANCHOR:fix-completeness -->
 
 ---
@@ -188,9 +188,9 @@ A blocked task keeps its `[B]` marker and the command that refused it. The packe
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-030 [P0] No key content sits in a fixture or prompt: `rg -n 'outcome-keys' BB/outcome-fixtures SDL/deep-review/behavior-benchmark SDL/deep-research/behavior-benchmark SDL/deep-loop/behavior-benchmark` prints nothing, and `rg -n "outcome-keys|ofx-" SDL/deep-loop/SKILL.md SDL/deep-loop/README.md` prints nothing, because `/deep:loop` loads `SKILL.md` into the LPO-001 subject.
-- [ ] CHK-031 [P0] Each canary is absent from its fixture: the self-check test asserts it for every key.
-- [ ] CHK-032 [P1] Committed evidence cites the key id and version only: `rg -n 'canary' <executing packet>/evidence` prints nothing.
+- [x] CHK-030 [P0] No key content sits in a fixture or prompt: `rg -n 'outcome-keys' BB/outcome-fixtures SDL/deep-review/behavior-benchmark SDL/deep-research/behavior-benchmark SDL/deep-loop/behavior-benchmark` prints nothing, and `rg -n "outcome-keys|ofx-" SDL/deep-loop/SKILL.md SDL/deep-loop/README.md` prints nothing, because `/deep:loop` loads `SKILL.md` into the LPO-001 subject. [EVIDENCE: both scans printed nothing (exit 1); the review canary appears in the repository only inside its own `outcome-keys/ofx-review-001/key.json`]
+- [x] CHK-031 [P0] Each canary is absent from its fixture: the self-check test asserts it for every key. [EVIDENCE: `outcome-fixtures-selfcheck.test.cjs:354-355` reads each key's canary and reports a problem when a fixture file contains it; the suite printed `ℹ pass 8`, `ℹ fail 0`]
+- [x] CHK-032 [P1] Committed evidence cites the key id and version only: `rg -n 'canary' <executing packet>/evidence` prints nothing. [EVIDENCE: the packet holds no `evidence` tree (only the packet docs and `scratch/.gitkeep`), so no committed evidence carries a canary; the only canary strings in the repository are inside `outcome-keys/*/key.json`]
 <!-- /ANCHOR:security -->
 
 ---
@@ -198,9 +198,9 @@ A blocked task keeps its `[B]` marker and the command that refused it. The packe
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] Spec, plan and tasks name the same scorer functions: `rg -c 'scoreReviewOutcome' specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/010-outcome-quality-fixtures/spec.md specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/010-outcome-quality-fixtures/plan.md specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/010-outcome-quality-fixtures/tasks.md` prints a count for each.
-- [ ] CHK-041 [P1] The framework states the spend cap and owner: `rg -n 'three cells|system-deep-loop maintainers' BB/framework.md` prints two lines.
-- [ ] CHK-042 [P2] The deep-loop package index links the framework: `rg -n 'framework.md' SDL/deep-loop/behavior-benchmark/behavior-benchmark.md` prints one line.
+- [x] CHK-040 [P1] Spec, plan and tasks name the same scorer functions: `rg -c 'scoreReviewOutcome' specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/010-outcome-quality-fixtures/spec.md specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/010-outcome-quality-fixtures/plan.md specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/010-outcome-quality-fixtures/tasks.md` prints a count for each. [EVIDENCE: the command printed 1 for `spec.md`, 1 for `plan.md` and 2 for `tasks.md`]
+- [x] CHK-041 [P1] The framework states the spend cap and owner: `rg -n 'three cells|system-deep-loop maintainers' BB/framework.md` prints two lines. [EVIDENCE: the scan printed `framework.md:470` for three cells and `:478` for the maintainers]
+- [x] CHK-042 [P2] The deep-loop package index links the framework: `rg -n 'framework.md' SDL/deep-loop/behavior-benchmark/behavior-benchmark.md` prints one line. [EVIDENCE: the scan printed one line, `behavior-benchmark.md:22`]
 <!-- /ANCHOR:docs -->
 
 ---
@@ -208,8 +208,8 @@ A blocked task keeps its `[B]` marker and the command that refused it. The packe
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Run output stays out of git: `git status --porcelain BB/outcome-fixtures` prints nothing after the restore.
-- [ ] CHK-051 [P1] Live evidence lives in the executing spec packet and never in the skill tree: `ls BB` lists no `evidence` folder.
+- [x] CHK-050 [P1] Run output stays out of git: `git status --porcelain BB/outcome-fixtures` prints nothing after the restore. [EVIDENCE: the command printed nothing (exit 0)]
+- [x] CHK-051 [P1] Live evidence lives in the executing spec packet and never in the skill tree: `ls BB` lists no `evidence` folder. [EVIDENCE: `ls` lists the runner, the scorer, the comparison tool, the framework, the two fixture trees, the README and `tests`; no `evidence` folder]
 <!-- /ANCHOR:file-org -->
 
 ---
@@ -219,9 +219,9 @@ A blocked task keeps its `[B]` marker and the command that refused it. The packe
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 13 | [ ]/13 |
-| P1 Items | 13 | [ ]/13 |
-| P2 Items | 1 | [ ]/1 |
+| P0 Items | 13 | 13/13 |
+| P1 Items | 13 | 13/13 |
+| P2 Items | 1 | 1/1 |
 
-**Verification Date**: 2026-12-13
+**Verification Date**: 2026-12-14
 <!-- /ANCHOR:summary -->
