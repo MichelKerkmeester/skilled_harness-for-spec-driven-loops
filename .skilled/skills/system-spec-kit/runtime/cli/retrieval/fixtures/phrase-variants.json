@@ -1,5 +1,5 @@
 {
-  "manifestHash": "68440f526dbe690ac3530259afd0ee32f0eb322b08921f55eaead742c4d90545",
+  "manifestHash": "d163f29f8e7f136cf2d222b9d8dbd542fe0c5f77df47bc8b78685c6c15ba64ec",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -16530,6 +16530,9 @@
     ],
     "benchmark evidence for skills": [
       "Benchmark Evidence for Skills"
+    ],
+    "benchmark experiment record": [
+      "benchmark experiment record"
     ],
     "benchmark first procedural pending": [
       "benchmark first procedural pending"
@@ -35419,6 +35422,9 @@
     "cross executor self check acceptance": [
       "cross-executor self-check acceptance"
     ],
+    "cross executor self check summary": [
+      "cross-executor self-check summary"
+    ],
     "cross executor self check tasks": [
       "cross-executor self-check tasks"
     ],
@@ -38489,6 +38495,9 @@
     "deep loop benchmark baseline": [
       "deep-loop benchmark baseline"
     ],
+    "deep loop benchmark experiments": [
+      "deep-loop benchmark experiments"
+    ],
     "deep loop blast radius synthesis": [
       "deep-loop blast radius synthesis"
     ],
@@ -41171,6 +41180,9 @@
     "deep review refusals": [
       "deep review refusals"
     ],
+    "deep review refutation pass": [
+      "deep_review.refutation_pass"
+    ],
     "deep review remediation": [
       "deep review remediation"
     ],
@@ -43822,8 +43834,14 @@
     "dimension scoring signals": [
       "dimension scoring signals"
     ],
+    "dimension yield": [
+      "dimension yield"
+    ],
     "dimensioncoveragegate": [
       "dimensionCoverageGate"
+    ],
+    "dimensionyield": [
+      "dimensionYield"
     ],
     "direct api token": [
       "direct api token"
@@ -44196,6 +44214,9 @@
     ],
     "dispatch enforcement ci guard tasks": [
       "dispatch enforcement ci guard tasks"
+    ],
+    "dispatch env grant": [
+      "dispatch env grant"
     ],
     "dispatch env grant record": [
       "dispatch env grant record"
@@ -51373,6 +51394,9 @@
     "experiment decision record": [
       "experiment decision record"
     ],
+    "experiment decision template": [
+      "experiment decision template"
+    ],
     "experiment executor roster": [
       "experiment executor roster"
     ],
@@ -52639,6 +52663,9 @@
     ],
     "fan out overhead benchmark": [
       "fan-out overhead benchmark"
+    ],
+    "fan out overhead evidence": [
+      "fan-out overhead evidence"
     ],
     "fan out overhead plan": [
       "fan-out overhead plan"
@@ -65948,6 +65975,9 @@
     "isolate ai sessions git worktree": [
       "isolate ai sessions git worktree"
     ],
+    "isolate line": [
+      "isolate line"
+    ],
     "isolated browser instances": [
       "isolated browser instances"
     ],
@@ -65965,6 +65995,9 @@
     ],
     "isolated true": [
       "--isolated=true"
+    ],
+    "isolated workspace guard": [
+      "Isolated workspace guard"
     ],
     "isolated workspace plan": [
       "isolated workspace plan"
@@ -66626,6 +66659,9 @@
     ],
     "kimi k2 6 scenario suite blocked preflight": [
       "kimi-k2.6 scenario suite blocked preflight"
+    ],
+    "kind refutation": [
+      "kind: refutation"
     ],
     "kiss dry enforcement checks": [
       "kiss dry enforcement checks"
@@ -70063,6 +70099,9 @@
     ],
     "loop decision row": [
       "Loop decision row"
+    ],
+    "loop diff apply": [
+      "loop diff apply"
     ],
     "loop dispatch safety": [
       "loop dispatch safety"
@@ -77376,6 +77415,9 @@
     "misspelled enforcement value": [
       "misspelled enforcement value"
     ],
+    "missrate": [
+      "missRate"
+    ],
     "mistral deepseek v4 1 flash 1017 route": [
       "mistral deepseek v4 1 flash 1017 route"
     ],
@@ -79906,6 +79948,9 @@
     "no redispatch landed iteration tasks": [
       "no redispatch landed iteration tasks"
     ],
+    "no refutation": [
+      "no-refutation"
+    ],
     "no replacement surface": [
       "no replacement surface"
     ],
@@ -80061,6 +80106,9 @@
     ],
     "noise floor subtraction banding": [
       "noise floor subtraction banding"
+    ],
+    "noisy verify trials guard": [
+      "Noisy verify trials guard"
     ],
     "noisy verify trials wilson": [
       "noisy verify trials wilson"
@@ -85217,6 +85265,9 @@
     "paired variant comparison": [
       "paired variant comparison"
     ],
+    "paired variant comparison policy": [
+      "paired variant comparison policy"
+    ],
     "palette block amendment": [
       "palette block amendment"
     ],
@@ -86175,6 +86226,9 @@
     ],
     "per concern hook kill switch": [
       "per-concern hook kill-switch"
+    ],
+    "per dimension yield": [
+      "per-dimension yield"
     ],
     "per doc quality sla": [
       "per doc quality sla"
@@ -100290,6 +100344,12 @@
     "refusing graph metadata outside a configured specs root": [
       "refusing graph metadata outside a configured specs root"
     ],
+    "refutation focus": [
+      "refutation focus"
+    ],
+    "refutation pass": [
+      "refutation pass"
+    ],
     "refutation pass acceptance": [
       "refutation pass acceptance"
     ],
@@ -100301,6 +100361,9 @@
     ],
     "refutation pass plan": [
       "refutation pass plan"
+    ],
+    "refutation pass summary": [
+      "refutation pass summary"
     ],
     "refutation pass tasks": [
       "refutation pass tasks"
@@ -103124,6 +103187,9 @@
     ],
     "repeated remember fact count": [
       "repeated remember fact count"
+    ],
+    "repeated verify runs": [
+      "repeated verify runs"
     ],
     "repeating findings": [
       "repeating findings"
@@ -130240,6 +130306,9 @@
     "step refresh lineage context": [
       "step_refresh_lineage_context"
     ],
+    "step refutation pass": [
+      "step_refutation_pass"
+    ],
     "stock chart register": [
       "stock chart register"
     ],
@@ -137118,6 +137187,9 @@
     "threshold proposal retired": [
       "threshold proposal retired"
     ],
+    "throwaway loop workspace": [
+      "throwaway loop workspace"
+    ],
     "throwaway world fixture": [
       "throwaway world fixture"
     ],
@@ -138181,6 +138253,9 @@
     ],
     "trial log jsonl 74 rows": [
       "trial log jsonl 74 rows"
+    ],
+    "trials line": [
+      "trials line"
     ],
     "trials pinned isolate acceptance": [
       "trials pinned isolate acceptance"
@@ -144428,6 +144503,9 @@
     ],
     "wikilink registry row": [
       "wikilink registry row"
+    ],
+    "wilson interval verify": [
+      "Wilson interval verify"
     ],
     "windows path containment": [
       "windows path containment"
