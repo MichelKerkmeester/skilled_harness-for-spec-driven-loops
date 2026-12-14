@@ -2,7 +2,7 @@
 // MODULE: Chat
 // ───────────────────────────────────────────────────────────────────
 
-//! The chat's data and the questions the screen asks about it: picker rows, searches, held asks and notices.
+//! The chat's data and the questions the screen asks about it: searches, held asks and notices.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -10,7 +10,7 @@
 
 use crate::ids::{BotId, EpochMs};
 use crate::keys::Key;
-use crate::model::{ConversationSummary, Role};
+use crate::model::{ConversationSummary, Role, Transcript};
 
 use super::State;
 
@@ -76,7 +76,7 @@ pub struct FileList {
     pub selected: usize,
 }
 
-/// The chat pane's own state, kept across tab switches.
+/// The chat pane's own state, kept across focus moves.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct ChatView {
     /// The chosen bot, which is also the conversation id.
@@ -85,7 +85,7 @@ pub struct ChatView {
     pub conversation: Option<String>,
     /// Where the pane is.
     pub mode: ChatMode,
-    /// The line being written, kept across Esc and tab switches.
+    /// The line being written, kept across Esc and focus moves.
     pub draft: String,
     /// The caret, a character index into the draft from 0 to its length.
     pub caret: usize,
@@ -120,6 +120,9 @@ pub struct ChatView {
     pub send_step: Option<String>,
     /// The line queued behind the send in flight, absent when none is held.
     pub queued: Option<ChatQueued>,
+    /// The lines of an `ask` to several bots still to go out, one per bot, each sent once the send
+    /// before it returns, so every one takes the one send path a typed line takes.
+    pub asks: Vec<ChatQueued>,
     /// The last send the CLI refused in the shown conversation, drawn as a failed turn until a
     /// later send lands, another line is sent or the conversation changes.
     pub failed: Option<ChatFailed>,
@@ -128,10 +131,6 @@ pub struct ChatView {
     /// key draws only where this names the conversation on screen, so `Enter` never sends a line
     /// into a conversation whose draft never held it.
     pub notice_target: Option<(BotId, Option<String>)>,
-    /// The highlighted bot, by id, absent when no bot is listed.
-    pub picker_selected: Option<BotId>,
-    /// The highlighted conversation row, absent while a bot row is highlighted.
-    pub picker_conversation: Option<String>,
     /// The conversations of the bot named in `conversations_for`, newest first, from its last good list read.
     pub conversations: Vec<ConversationSummary>,
     /// The bot the conversation list belongs to, absent before the first good list read.
@@ -148,7 +147,7 @@ pub struct ChatView {
     pub highlight_off: bool,
 }
 
-/// Where the chat pane is: the main context, or one of the chat context's two modes.
+/// Where the chat pane is: the main context, or typing in the message box.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ChatMode {
     /// The main context, with the transcript in view and no text entry.
@@ -156,18 +155,6 @@ pub enum ChatMode {
     Main,
     /// Every printable key is text for the draft.
     Typing,
-    /// The bot picker is open.
-    Picking,
-}
-
-/// One row of the bot picker: a bot's own conversation, or one named conversation of the bot whose
-/// row it follows.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum PickerRow {
-    /// A bot's own conversation, the row the picker chooses the bot on.
-    Bot(BotId),
-    /// One named conversation of the bot whose row sits above it.
-    Conversation(BotId, String),
 }
 
 /// The reverse history search: the text typed, how many older matches it has stepped past, and
@@ -257,7 +244,7 @@ pub fn print_text(state: &State) -> Option<String> {
     Some(text)
 }
 
-/// The bots the picker lists: the bots the checkout defines when the last status read names them,
+/// The bots the screen can talk to: the bots the checkout defines when the last status read names them,
 /// else every bot row of that read, sorted and without repeats.
 pub fn chat_bots(state: &State) -> Vec<BotId> {
     if let Some(scope) = &state.status.rows.checkout {
@@ -282,43 +269,6 @@ pub fn chat_bots(state: &State) -> Vec<BotId> {
     bots.sort();
     bots.dedup();
     bots
-}
-
-/// The picker's rows: every listed bot in order, each followed by the named conversations of the
-/// bot whose list the last good read carried.
-///
-/// The conversations sit under the bot they belong to, so Enter on a bot row still chooses that
-/// bot while Enter on a conversation row chooses one of its named conversations.
-pub fn picker_rows(state: &State) -> Vec<PickerRow> {
-    let conversations_for = state.chat_view.conversations_for.as_ref();
-    let mut rows: Vec<PickerRow> = Vec::new();
-    for bot in chat_bots(state) {
-        rows.push(PickerRow::Bot(bot.clone()));
-        if conversations_for != Some(&bot) {
-            continue;
-        }
-        for summary in &state.chat_view.conversations {
-            // The bot's own conversation is the row above, so only the named ones are listed here.
-            if summary.conversation_id == bot.0 {
-                continue;
-            }
-            rows.push(PickerRow::Conversation(
-                bot.clone(),
-                summary.conversation_id.clone(),
-            ));
-        }
-    }
-    rows
-}
-
-/// The picker's highlighted row: the named conversation when one is highlighted over its bot,
-/// else the bot's own row, absent when no bot is listed.
-pub fn picker_highlighted_row(state: &State) -> Option<PickerRow> {
-    let selected = state.chat_view.picker_selected.clone()?;
-    match &state.chat_view.picker_conversation {
-        Some(conversation) => Some(PickerRow::Conversation(selected, conversation.clone())),
-        None => Some(PickerRow::Bot(selected)),
-    }
 }
 
 /// The history lines holding the search text, newest first, each once. An empty search text holds
@@ -460,7 +410,7 @@ pub fn refusal_words(reason: &str, detail: &str) -> (String, Option<&'static str
     match reason {
         "bot-unknown" if !detail.is_empty() => (
             format!("{detail} is not a bot in this repository."),
-            Some("Press b to choose another bot, or run /bots:create."),
+            Some("Pick another bot in the bots list, or run /bots:create."),
         ),
         _ if detail.is_empty() => (reason.to_string(), None),
         _ => (format!("{reason}: {detail}"), None),
@@ -529,6 +479,23 @@ pub fn chat_unanswered(state: &State, index: usize) -> bool {
     true
 }
 
+/// The turns of a transcript that belong on one bot's page: the operator's lines addressed to it
+/// and its own replies.
+///
+/// A conversation file can hold a line the operator addressed to another bot with `@name`, and
+/// that bot's reply. Those turns are the other bot's story, so they draw on its page and never on
+/// this one. A turn that names no bot, as an older payload writes it, stays where it was read.
+pub fn own_turns(transcript: Transcript, bot: &BotId) -> Transcript {
+    Transcript {
+        messages: transcript
+            .messages
+            .into_iter()
+            .filter(|message| message.bot_id.is_empty() || message.bot_id == bot.0)
+            .collect(),
+        ..transcript
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -541,5 +508,47 @@ mod tests {
         assert!(file_list_passes(Key::Ctrl('l')));
         assert!(file_list_passes(Key::Ctrl('z')));
         assert!(!file_list_passes(Key::Char('l')));
+    }
+
+    /// One message of a conversation, addressed to or written by one bot.
+    fn turn(bot: &str, role: Role, text: &str) -> crate::model::Message {
+        crate::model::Message {
+            bot_id: bot.to_string(),
+            role,
+            text: text.to_string(),
+            ..crate::model::Message::default()
+        }
+    }
+
+    /// A conversation that holds a line addressed to another bot keeps only the page bot's turns,
+    /// in their order.
+    #[test]
+    fn a_page_keeps_only_its_own_bots_turns() {
+        let transcript = Transcript {
+            conversation_id: "hello".to_string(),
+            messages: vec![
+                turn("hello", Role::Human, "what changed?"),
+                turn("hello", Role::Bot, "Three merges."),
+                turn("digest", Role::Human, "@digest summarize"),
+                turn("digest", Role::Bot, "Two threads."),
+            ],
+            ..Transcript::default()
+        };
+        let kept = own_turns(transcript, &BotId("hello".to_string()));
+        let texts: Vec<&str> = kept.messages.iter().map(|m| m.text.as_str()).collect();
+        assert_eq!(texts, ["what changed?", "Three merges."]);
+        assert_eq!(kept.conversation_id, "hello");
+    }
+
+    /// A turn that names no bot, as an older payload writes it, is kept rather than dropped.
+    #[test]
+    fn a_turn_that_names_no_bot_stays() {
+        let transcript = Transcript {
+            messages: vec![turn("", Role::Human, "hi"), turn("digest", Role::Bot, "no")],
+            ..Transcript::default()
+        };
+        let kept = own_turns(transcript, &BotId("archive".to_string()));
+        assert_eq!(kept.messages.len(), 1);
+        assert_eq!(kept.messages[0].text, "hi");
     }
 }

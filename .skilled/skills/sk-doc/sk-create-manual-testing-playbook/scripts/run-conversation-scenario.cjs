@@ -1096,76 +1096,6 @@ function codexAnswerKeys(question, answer) {
   return [...moveClaudeCursor(0, indexes[0]), keyStep('Enter')];
 }
 
-/**
- * Parse Devin's `ask_user_question` dialog. A titled rule opens it, the question line follows,
- * then numbered rows with a description line under each, a checkbox on each row of a
- * multi-select, and a free-text `Other (type your own)` row. The footer names `↵ confirm`.
- *
- * @param {string} screen - Captured pane text.
- * @returns {{text: string, options: string[], multi: boolean}|null} Parsed question or null.
- */
-function parseDevinQuestion(screen) {
-  const lines = String(screen).split('\n').map((line) => line.replace(/\s+$/, ''));
-  let footerIndex = -1;
-  lines.forEach((line, index) => {
-    if (/↑↓ select .*↵ confirm/.test(line)) footerIndex = index;
-  });
-  if (footerIndex < 0) return null;
-  let titleIndex = -1;
-  for (let index = footerIndex - 1; index >= 0; index -= 1) {
-    if (/^── .+ ─+$/.test(lines[index].trim())) {
-      titleIndex = index;
-      break;
-    }
-  }
-  if (titleIndex < 0) return null;
-  let text = '';
-  const rows = [];
-  for (let index = titleIndex + 1; index < footerIndex; index += 1) {
-    const line = lines[index].trim();
-    if (!line || /^─+$/.test(line)) continue;
-    const row = /^(?:❭\s*)?([□■])?\s*(\d+)\s+(.*)$/.exec(line);
-    if (row) {
-      rows.push({ label: row[3].trim(), checkbox: Boolean(row[1]) });
-    } else if (!text) {
-      text = line;
-    }
-  }
-  const choices = rows.filter((row) => !/^Other \(type your own\)$/.test(row.label));
-  if (!text || choices.length === 0) return null;
-  return { text, options: choices.map((row) => row.label), multi: choices.some((row) => row.checkbox) };
-}
-
-/**
- * Answer Devin's dialog. The cursor starts on the first row. Space toggles a row of a
- * multi-select and Enter confirms; the free-text row follows the options and takes typed text
- * directly.
- *
- * @param {{options: string[], multi: boolean}|null} question - Parsed question.
- * @param {Object} answer - Script answer with one of `select`, `other` or `reply`.
- * @returns {Array<Object>} Ordered tmux send-keys steps.
- */
-function devinAnswerKeys(question, answer) {
-  if (!answer) return [];
-  if (typeof answer.reply === 'string') return [typeStep(answer.reply), keyStep('Enter')];
-  if (typeof answer.other === 'string') {
-    return [...moveClaudeCursor(0, question.options.length), typeStep(answer.other), keyStep('Enter')];
-  }
-  if (!Array.isArray(answer.select) || answer.select.length === 0) return [];
-  if (!question.multi) {
-    return [...moveClaudeCursor(0, findOptionIndex(question.options, answer.select[0])), keyStep('Enter')];
-  }
-  const steps = [];
-  let cursor = 0;
-  for (const label of answer.select) {
-    const target = findOptionIndex(question.options, label);
-    steps.push(...moveClaudeCursor(cursor, target), keyStep('Space'));
-    cursor = target;
-  }
-  steps.push(keyStep('Enter'));
-  return steps;
-}
-
 /** Rows of Pi's dialog that are not answer choices. */
 const PI_CONTROL_ROW = /^(?:Type your own answer|Add a custom answer|Done \(.*\))$/;
 
@@ -1631,24 +1561,6 @@ const ADAPTERS = {
     busyAnywhere: true,
     parseQuestion: parsePiQuestion,
     answerKeys: piAnswerKeys,
-  }),
-  devin: makeAdapter('devin', {
-    probed: true,
-    bin: 'devin',
-    launch: () => ['devin', '--permission-mode', 'dangerous'],
-    // Devin names its own sessions, and `--continue` takes the latest one in the current folder,
-    // which is the scratch project and holds only this run's session.
-    resume: () => ['devin', '--continue', '--permission-mode', 'dangerous'],
-    compact: '/compact',
-    exitKeys: [typeStep('/exit'), keyStep('Enter')],
-    ready: /^❭ /,
-    busy: /esc twice to interrupt|Compacting…/,
-    busyAnywhere: true,
-    keyAfterTextMs: 500,
-    startupScreens: [{ detect: /Do you trust the authors of this directory\?/, keys: [keyStep('Enter')] }],
-    echoGlyph: '❭',
-    parseQuestion: parseDevinQuestion,
-    answerKeys: devinAnswerKeys,
   }),
   vibe: makeAdapter('vibe', {
     // Confirmed by a live pass of the runner's own sample scenario: the ready line, the busy line

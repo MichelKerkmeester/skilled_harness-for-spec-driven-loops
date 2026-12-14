@@ -1,7 +1,7 @@
 ---
 title: "BOT-074 -- A modified click opens a reply's link and a missing opener says why"
 description: "This scenario proves that a Cmd-click on macOS, or a Ctrl-click elsewhere, opens an `https` link from a reply in the browser, that a plain click on the link selects nothing, that a double-click selects the link as one word and copies it on release, that a modified click on a file path opens nothing, and that a screen whose `PATH` holds no opener reads `Open failed:` with the reason on the status bar."
-version: 1.0.5.0
+version: 1.0.7.0
 ---
 
 # BOT-074 -- A modified click opens a reply's link and a missing opener says why
@@ -99,7 +99,7 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 1 -- the send draws the reply with the link and the file path
 
 - Action: type `links please`, then press `Enter`.
-- Expected: the operator's own line draws as typed behind the accent bar `▎`, so the row reads `▎ links please`.
+- Expected: the operator's own line draws as typed behind the grey `❯` on its band, so the row reads `❯ links please`.
 - Expected: the stand-in prints `$W/reply.md`, so the send appends one bot turn that draws under the mark `●` and reads `Docs at https://example.com/docs and the file src/app.rs`, the line whole on one row.
 - Expected: the facts row under the reply names `pb-chat` and the age of the turn, and no row of the reply draws a backtick.
 
@@ -144,7 +144,7 @@ rm -rf "$W" && unset -f penv pbots pui
 
 ### Expected
 
-- The reply draws under `●` as `Docs at https://example.com/docs and the file src/app.rs`, with the operator's line above it behind `▎`.
+- The reply draws under `●` as `Docs at https://example.com/docs and the file src/app.rs`, with the operator's line above it behind the grey `❯`.
 - The modified click opens `https://example.com/docs` in the browser and draws nothing on the status bar.
 - The plain click draws no selection, names no copy line and opens nothing.
 - The double-click draws the link reversed as one word, and the release draws `Copied 24 characters with` the tools this machine takes, or `Copy failed:` where it has none.

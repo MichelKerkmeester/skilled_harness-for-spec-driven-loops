@@ -4,8 +4,9 @@
 
 //! The byte filter the interposer runs between the real terminal and crossterm's reader.
 //!
-//! It takes exactly two sequences out of the stream, the colour-scheme reports a terminal sends
-//! under mode 2031, and passes every other byte on unchanged and in order. A strict prefix of a
+//! It takes exactly two sequences out of the stream, the colour-scheme reports a terminal or a
+//! multiplexer can send under mode 2031, and passes every other byte on unchanged and in order. The
+//! screen never asks for the reports, so a report is dropped, never read. A strict prefix of a
 //! report is held until it completes or breaks; only a lone escape byte is let go after a short
 //! hold, because only it is a whole key. Inside a bracketed paste nothing is held or taken, so a
 //! pasted report stays the operator's text.
@@ -20,11 +21,9 @@ use std::time::Duration;
 // 2. CONSTANTS
 // ───────────────────────────────────────────────────────────────────
 
-/// The report a terminal sends under mode 2031 when it switches to a dark scheme.
-pub const DARK_REPORT: &[u8] = b"\x1b[?997;1n";
-
-/// The report a terminal sends under mode 2031 when it switches to a light scheme.
-pub const LIGHT_REPORT: &[u8] = b"\x1b[?997;2n";
+/// The two reports a terminal sends under mode 2031 when its colour scheme changes, one per
+/// scheme. Both are the same length.
+pub const SCHEME_REPORTS: [&[u8]; 2] = [b"\x1b[?997;1n", b"\x1b[?997;2n"];
 
 /// The bytes that open a bracketed paste.
 const PASTE_START: &[u8] = b"\x1b[200~";
@@ -71,8 +70,8 @@ pub struct Filter {
 
 impl Filter {
     /// Feeds one read's bytes. Bytes that are no report are appended to `out` in order, and each
-    /// whole report pushes its scheme, dark or not, onto `reports`.
-    pub fn feed(&mut self, bytes: &[u8], out: &mut Vec<u8>, reports: &mut Vec<bool>) {
+    /// whole report taken out adds one to `reports`.
+    pub fn feed(&mut self, bytes: &[u8], out: &mut Vec<u8>, reports: &mut usize) {
         for &byte in bytes {
             self.feed_byte(byte, out, reports);
         }
@@ -125,14 +124,14 @@ impl Filter {
     }
 
     /// One byte through the filter.
-    fn feed_byte(&mut self, byte: u8, out: &mut Vec<u8>, reports: &mut Vec<bool>) {
+    fn feed_byte(&mut self, byte: u8, out: &mut Vec<u8>, reports: &mut usize) {
         if self.in_paste {
             self.pass(byte, out);
             return;
         }
         self.held.push(byte);
-        if let Some(dark) = report(&self.held) {
-            reports.push(dark);
+        if SCHEME_REPORTS.contains(&self.held.as_slice()) {
+            *reports += 1;
             self.held.clear();
             self.carried = false;
             return;
@@ -173,19 +172,11 @@ impl Filter {
     }
 }
 
-/// The scheme a whole report names: dark or light. Any other bytes name none.
-fn report(held: &[u8]) -> Option<bool> {
-    match held {
-        DARK_REPORT => Some(true),
-        LIGHT_REPORT => Some(false),
-        _ => None,
-    }
-}
-
 /// Whether the held bytes are a strict prefix of a report.
 fn is_report_prefix(held: &[u8]) -> bool {
-    held.len() < DARK_REPORT.len()
-        && (DARK_REPORT.starts_with(held) || LIGHT_REPORT.starts_with(held))
+    SCHEME_REPORTS
+        .iter()
+        .any(|report| held.len() < report.len() && report.starts_with(held))
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -196,12 +187,12 @@ fn is_report_prefix(held: &[u8]) -> bool {
 mod tests {
     use super::*;
 
-    /// What the reads come out as: the bytes passed on and the reports taken. The held bytes are
-    /// flushed at the end, as the hold running out would.
-    fn run(reads: &[&[u8]]) -> (Vec<u8>, Vec<bool>) {
+    /// What the reads come out as: the bytes passed on and how many reports were taken. The held
+    /// bytes are flushed at the end, as the hold running out would.
+    fn run(reads: &[&[u8]]) -> (Vec<u8>, usize) {
         let mut filter = Filter::default();
         let mut out = Vec::new();
-        let mut reports = Vec::new();
+        let mut reports = 0;
         for read in reads {
             filter.feed(read, &mut out, &mut reports);
         }
@@ -209,21 +200,21 @@ mod tests {
         (out, reports)
     }
 
-    /// A dark and a light report are taken out and named, and the keys around them pass on.
+    /// Both reports are taken out, and the keys around them pass on.
     #[test]
-    fn a_report_is_taken_out_and_named() {
-        assert_eq!(run(&[b"\x1b[?997;1n"]), (Vec::new(), vec![true]));
-        assert_eq!(run(&[b"\x1b[?997;2nab"]), (b"ab".to_vec(), vec![false]));
+    fn a_report_is_taken_out() {
+        assert_eq!(run(&[b"\x1b[?997;1n"]), (Vec::new(), 1));
+        assert_eq!(run(&[b"\x1b[?997;2nab"]), (b"ab".to_vec(), 1));
     }
 
     /// A report split across reads at every byte is still one report, and nothing of it passes.
     #[test]
     fn a_report_split_across_reads_is_one_report() {
-        for at in 1..LIGHT_REPORT.len() {
-            let (head, tail) = LIGHT_REPORT.split_at(at);
+        for at in 1..SCHEME_REPORTS[1].len() {
+            let (head, tail) = SCHEME_REPORTS[1].split_at(at);
             assert_eq!(
                 run(&[head, tail, b"q"]),
-                (b"q".to_vec(), vec![false]),
+                (b"q".to_vec(), 1),
                 "split after {at} bytes"
             );
         }
@@ -234,16 +225,13 @@ mod tests {
     fn reports_between_keys_lose_no_key() {
         assert_eq!(
             run(&[b"hi\x1b[?997;1nyo\x1b[?997;2n!"]),
-            (b"hiyo!".to_vec(), vec![true, false])
+            (b"hiyo!".to_vec(), 2)
         );
-        assert_eq!(
-            run(&[b"a\x1b[?99", b"7;1", b"nb"]),
-            (b"ab".to_vec(), vec![true])
-        );
+        assert_eq!(run(&[b"a\x1b[?99", b"7;1", b"nb"]), (b"ab".to_vec(), 1));
     }
 
     /// Every other escape sequence passes byte for byte, an unknown `CSI ?` one and a report with a
-    /// value outside dark and light included, and an escape that breaks a report opens the next.
+    /// value outside the two schemes included, and an escape that breaks a report opens the next.
     #[test]
     fn every_other_sequence_passes_unchanged() {
         for bytes in [
@@ -254,12 +242,9 @@ mod tests {
             b"\x1b[?99\x1b[B",
             b"\x1b\x1b",
         ] {
-            assert_eq!(run(&[bytes]), (bytes.to_vec(), Vec::new()), "{bytes:?}");
+            assert_eq!(run(&[bytes]), (bytes.to_vec(), 0), "{bytes:?}");
         }
-        assert_eq!(
-            run(&[b"\x1b[?99\x1b[?997;2n"]),
-            (b"\x1b[?99".to_vec(), vec![false])
-        );
+        assert_eq!(run(&[b"\x1b[?99\x1b[?997;2n"]), (b"\x1b[?99".to_vec(), 1));
     }
 
     /// A bracketed paste holding escape sequences, a report among them, passes byte for byte, and
@@ -267,14 +252,14 @@ mod tests {
     #[test]
     fn a_paste_passes_whole() {
         let paste = b"\x1b[200~one\x1b[?997;2ntwo\x1b[Bthree\x1b\x1b[201~";
-        assert_eq!(run(&[paste]), (paste.to_vec(), Vec::new()));
+        assert_eq!(run(&[paste]), (paste.to_vec(), 0));
         let mut after = paste.to_vec();
         after.extend_from_slice(b"\x1b[?997;1nz");
         let mut wanted = paste.to_vec();
         wanted.push(b'z');
-        assert_eq!(run(&[&after]), (wanted, vec![true]));
+        assert_eq!(run(&[&after]), (wanted, 1));
         let (head, tail) = paste.split_at(4);
-        assert_eq!(run(&[head, tail]), (paste.to_vec(), Vec::new()));
+        assert_eq!(run(&[head, tail]), (paste.to_vec(), 0));
     }
 
     /// Only a strict prefix of a report is held: a lone escape for the short hold, a longer prefix
@@ -283,7 +268,7 @@ mod tests {
     fn the_hold_covers_only_a_report_prefix() {
         let mut filter = Filter::default();
         let mut out = Vec::new();
-        let mut reports = Vec::new();
+        let mut reports = 0;
         filter.feed(b"\x1b", &mut out, &mut reports);
         assert_eq!(filter.hold(), Some(ESC_HOLD));
         assert!(out.is_empty());
@@ -298,7 +283,7 @@ mod tests {
         filter.flush(&mut out);
         assert_eq!(filter.hold(), None);
         assert_eq!(out, b"\x1b[?9x\x1b");
-        assert!(reports.is_empty());
+        assert_eq!(reports, 0);
     }
 
     /// A lone escape that ended its read and is let go, by a byte that does not continue it or by
@@ -307,7 +292,7 @@ mod tests {
     #[test]
     fn a_released_lone_escape_ends_at_a_cut() {
         let mut filter = Filter::default();
-        let (mut out, mut reports) = (Vec::new(), Vec::new());
+        let (mut out, mut reports) = (Vec::new(), 0);
         filter.feed(b"\x1b", &mut out, &mut reports);
         filter.feed(b"\x1b[<35;10;5M", &mut out, &mut reports);
         assert_eq!(out, b"\x1b\x1b[<35;10;5M");
@@ -329,7 +314,7 @@ mod tests {
     #[test]
     fn a_pause_lets_only_a_lone_escape_go() {
         let mut filter = Filter::default();
-        let (mut out, mut reports) = (Vec::new(), Vec::new());
+        let (mut out, mut reports) = (Vec::new(), 0);
         filter.feed(b"\x1b", &mut out, &mut reports);
         filter.ready_for_pause(&mut out);
         assert_eq!(out, b"\x1b");
@@ -338,6 +323,6 @@ mod tests {
         filter.ready_for_pause(&mut out);
         assert!(out.is_empty() && !filter.holding());
         filter.feed(b"zab", &mut out, &mut reports);
-        assert_eq!((out, reports), (b"zab".to_vec(), Vec::new()));
+        assert_eq!((out, reports), (b"zab".to_vec(), 0));
     }
 }

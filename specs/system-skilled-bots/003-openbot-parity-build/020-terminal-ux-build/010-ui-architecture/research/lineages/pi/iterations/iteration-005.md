@@ -44,7 +44,7 @@ Two remaining questions at once, because they share the same decision: RQ5 ranks
 
 ## Ruled Out
 
-- A storybook-style web gallery: it needs a browser, a server and a templating layer, and Orca's fixture explorer is a web app; the terminal equivalent is a binary that draws into a terminal or a buffer, which `TestBackend` already gives. [SOURCE: specs/system-skilled-bots/context/orca-main/src/renderer/src/component-fixtures/component-fixture-explorer.tsx:1]
+- A storybook-style web gallery: it needs a browser, a server and a templating layer, and Orca's fixture explorer is a web app; the terminal equivalent is a binary that draws into a terminal or a buffer, which `TestBackend` already gives. [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/src/renderer/src/component-fixtures/component-fixture-explorer.tsx:1]
 - `insta` as the snapshot library: it is a new dev-dependency, and the crate already has design-frame goldens and a fixture loader that do the same job without a crate.
 - A workspace split into `bots-tui-core` and `bots-tui-view`: it changes the manifest and the build for a layering rule that a source-reading test can enforce for free.
 - A component reference generated from the code: the code carries no doc comments per drawn part today, so generation would invent a structure before the components exist; a short hand-written reference that names each element and its states is the smaller first step. [SOURCE: .skilled/crates/bots-tui/src/view/panes.rs:168]
@@ -79,7 +79,7 @@ Two remaining questions at once, because they share the same decision: RQ5 ranks
 - `.skilled/crates/bots-tui/tests/fixtures/payloads/README.md`
 - `/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ratatui-core-0.1.2/src/widgets/widget.rs`
 - `/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ratatui-core-0.1.2/src/backend/test.rs`
-- `specs/system-skilled-bots/context/orca-main/src/renderer/src/component-fixtures/component-fixture-explorer.tsx`
+- `specs/system-skilled-bots/context/repositories/orca-main/src/renderer/src/component-fixtures/component-fixture-explorer.tsx`
 
 ## Assessment
 

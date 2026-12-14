@@ -10,25 +10,27 @@
 // the stub executor is the fixture that gives a transport a prompt to answer.
 
 import { createHmac } from 'node:crypto';
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, truncateSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { userInfo } from 'node:os';
-import { join, sep } from 'node:path';
+import { dirname, join, sep } from 'node:path';
 import { Readable } from 'node:stream';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { answerItem } from '../lib/answer.js';
 import { approvalsFile, queueAnsweredPromptEdits, readApprovalIndex, writePromptEntry } from '../lib/channel-approval.js';
+import { CHANNEL_OFFLINE } from '../lib/channel-errors.js';
+import { attachmentsFolder, UPLOAD_MAY_HAVE_LANDED_LINE } from '../lib/channel-format.js';
 import { pairChat, rosterAdd, startLink } from '../lib/channel-link.js';
-import { drainQueue, enqueueChannel, listQueueEntries, readQueueEntry, replyKey } from '../lib/channel-queue.js';
+import { drainQueue, enqueueChannel, listQueueEntries, queueEntryFile, readQueueEntry, replyKey, uploadLinkKey } from '../lib/channel-queue.js';
 import { BOT_UNKNOWN_REPLY as SIGNAL_BOT_UNKNOWN_REPLY, createSignalTransport, SIGNAL_RECONNECT_MS } from '../lib/channel-signal.js';
-import { BOT_UNKNOWN_REPLY as SLACK_BOT_UNKNOWN_REPLY, createSlackTransport, escapeSlackText, SLACK_CHUNK_CHARS, splitSlackText } from '../lib/channel-slack.js';
+import { BOT_UNKNOWN_REPLY as SLACK_BOT_UNKNOWN_REPLY, createSlackTransport, escapeSlackText, SLACK_CHUNK_CHARS, SLACK_RECONCILE_PAGES, slackNoMetadataFile, splitSlackText } from '../lib/channel-slack.js';
 import { BOT_UNKNOWN_REPLY as TELEGRAM_BOT_UNKNOWN_REPLY, createTelegramTransport, splitUtf8Bytes, TELEGRAM_CHUNK_BYTES, TELEGRAM_CONFLICT_RETRY_MS } from '../lib/channel-telegram.js';
 import { BOT_UNKNOWN_REPLY as TERMINAL_BOT_UNKNOWN_REPLY, createTerminalTransport } from '../lib/channel-terminal.js';
 import { BOT_UNKNOWN_REPLY as WHATSAPP_BOT_UNKNOWN_REPLY, createWhatsAppTransport } from '../lib/channel-whatsapp.js';
-import { acquireListenLease, answeredPromptLine, listenLeaseFile, readLastInbound, readSeenRecord, recordLastInbound, redactToken, releaseListenLease, REPLIES, RUN_RECEIPT_REPLY } from '../lib/channel.js';
+import { acquireListenLease, answeredPromptLine, ATTACHMENTS_REPLY, listenLeaseFile, readLastInbound, readSeenRecord, recordLastInbound, redactToken, releaseListenLease, REPLIES, RUN_RECEIPT_REPLY, writeSeenRecord } from '../lib/channel.js';
 import { appendMessage, channelConversationId, conversationFile, CONVERSATION_LABEL, humanMessage, readConversation, RESET_REPLY, SECRET_REFUSED_REPLY, TRANSCRIPT_MAX_MESSAGES } from '../lib/conversation.js';
 import { botMemoryFile } from '../lib/memory.js';
 import { listNeedsYouItems, readNeedsYouItem } from '../lib/needs-you.js';
@@ -36,8 +38,8 @@ import { queuePaths } from '../lib/request-queue.js';
 import { readRunRecord } from '../lib/run-record.js';
 import { runBot } from '../lib/runner.js';
 import { setSecret } from '../lib/secrets.js';
-import { identityStatePaths } from '../lib/state-root.js';
-import { CHANNEL_BOTS_CLI, temporaryStateRoot } from './channel-support.js';
+import { identityStatePaths, writeStateFile } from '../lib/state-root.js';
+import { CHANNEL_BOTS_CLI, CONFORMANCE_CONVERSATION, conformanceTransport, fakePlatform, storeConformanceSecrets, temporaryStateRoot } from './channel-support.js';
 import { botWorld, filesUnder, IDENTITY, waitFor, writeBot } from './runner-support.js';
 import { drain } from './queue-support.js';
 import { cleanupTemp, REAL_CHECKOUT } from './support.js';
@@ -45,11 +47,11 @@ import { cleanupTemp, REAL_CHECKOUT } from './support.js';
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import type { DrainHooks, QueueEntry } from '../lib/channel-queue.js';
 import type { SignalTransport } from '../lib/channel-signal.js';
-import type { SlackTransport, SocketFactory, SocketLike } from '../lib/channel-slack.js';
+import type { FetchResponseLike, SlackTransport, SocketFactory, SocketLike } from '../lib/channel-slack.js';
 import type { TelegramTransport, FetchLike } from '../lib/channel-telegram.js';
 import type { TerminalPrompt } from '../lib/channel-terminal.js';
 import type { WhatsAppTransport, WhatsAppTransportOptions } from '../lib/channel-whatsapp.js';
-import type { ChannelSendError, ChannelSendResult } from '../lib/channel.js';
+import type { ChannelSendError, ChannelSendResult, SendCursor } from '../lib/channel.js';
 import type { NeedsYouItem } from '../lib/needs-you.js';
 import type { QueuedRequest } from '../lib/request-record.js';
 import type { RunBotInput, RunOutcome } from '../lib/runner.js';
@@ -617,13 +619,14 @@ describe('transport telegram', () => {
     expect(heldWire.calls).toEqual([]);
     releaseListenLease(held.stateRoot, held.identity, 'telegram', lease.value);
 
-    // A rejected credential exits 1 with a plain line and leaves no lease behind.
+    // A rejected credential is a deliberate stop: exit 0, a plain line naming the notice, and no lease left behind.
     const rejected = temporaryStateRoot();
     storeSecret(rejected.stateRoot, rejected.identity, 'telegram', 'test-telegram-token-rejected-1');
     const rejectedWire = recordedFetch({ deleteWebhook: { status: 401, body: fixture('telegram-unauthorized.json') } });
     const rejectedRun = await listenRun(rejected, rejectedWire, new AbortController().signal);
-    expect(rejectedRun.code).toBe(1);
+    expect(rejectedRun.code).toBe(0);
     expect(rejectedRun.err.text()).toContain('bots: telegram rejected the credential');
+    expect(rejectedRun.err.text()).toMatch(/needs-you item listen-telegram-\d+/);
     expect(rejectedRun.err.text()).toContain('set a new one with bots secret set telegram');
     expect(rejectedWire.calls.some((call) => call.method === 'getUpdates')).toBe(false);
     expect(existsSync(listenLeaseFile(rejected.stateRoot, rejected.identity, 'telegram'))).toBe(false);
@@ -977,13 +980,14 @@ describe('transport slack', () => {
     expect(missingRun.err.text()).toContain('secret-unknown');
     expect(missingWire.calls).toEqual([]);
 
-    // A rejected credential exits 1 with a plain line.
+    // A rejected credential is a deliberate stop: exit 0 and a plain line naming the notice.
     const rejected = temporaryStateRoot();
     storeSlackTokens(rejected.stateRoot, rejected.identity);
     const rejectedWire = recordedFetch({ 'auth.test': { body: fixture('slack-invalid-auth.json') } });
     const rejectedRun = await slackListenRun(rejected, rejectedWire, fakeSockets().factory, new AbortController().signal);
-    expect(rejectedRun.code).toBe(1);
+    expect(rejectedRun.code).toBe(0);
     expect(rejectedRun.err.text()).toContain('bots: slack rejected the credential');
+    expect(rejectedRun.err.text()).toMatch(/needs-you item listen-slack-\d+/);
     expect(rejectedRun.err.text()).toContain('check secrets slack (xapp-) and slack-bot (xoxb-)');
 
     // A good pair of tokens prints the ready line, then opens the socket the probe's URL names.
@@ -1710,6 +1714,7 @@ describe('transport shared', () => {
     expect(slackOne.calls[0]?.payload).toEqual({
       channel: 'D07ADA0001',
       text: E,
+      metadata: { event_type: 'skilled_bots_send', event_payload: { key: 's1', part: 0 } },
       blocks: [
         { type: 'section', text: { type: 'mrkdwn', text: E } },
         {
@@ -1752,6 +1757,11 @@ describe('transport shared', () => {
     expect([...String(slackFirst?.payload.text)]).toHaveLength(3900);
     expect(slackSecond?.payload.blocks).toBeDefined();
     expect(`${String(slackFirst?.payload.text)}${String(slackSecond?.payload.text)}`).toBe(escaped(LONG_M02));
+    // Each part names its key and its own index, the client id a later lookup finds it by.
+    expect([slackFirst?.payload.metadata, slackSecond?.payload.metadata]).toEqual([
+      { event_type: 'skilled_bots_send', event_payload: { key: 's3', part: 0 } },
+      { event_type: 'skilled_bots_send', event_payload: { key: 's3', part: 1 } },
+    ]);
 
     // ─── terminal ───
 
@@ -4377,4 +4387,1235 @@ describe('channel chats: an alias addresses the bot as its id does', () => {
       await chat.close();
     }, 120_000);
   }
+});
+
+describe('chunk spacing', () => {
+  /** A clock that moves only when the transport sleeps, and the instant each post reached the wire. */
+  function pacedClock() {
+    let at = Date.parse('2026-12-12T10:00:00.000Z');
+    const posts: number[] = [];
+    return {
+      posts,
+      onCall: () => { posts.push(at); },
+      now: () => new Date(at),
+      sleep: async (ms: number) => { at += ms; },
+    };
+  }
+
+  /** The gaps between consecutive posts, in milliseconds. */
+  function gaps(posts: readonly number[]): number[] {
+    return posts.slice(1).map((at, index) => at - posts[index]);
+  }
+
+  it('spaces the five chunks of one Telegram message and the next message by the chat interval', async () => {
+    const world = temporaryStateRoot();
+    storeSecret(world.stateRoot, IDENTITY, 'telegram', 'test-telegram-token-pacing-1');
+    const clock = pacedClock();
+    const wire = recordedFetch({ sendMessage: { body: fixture('telegram-send-message.json') } }, clock.onCall);
+    const transport = createTelegramTransport({
+      stateRoot: world.stateRoot,
+      identity: IDENTITY,
+      checkoutRoot: world.checkoutRoot,
+      secretName: 'telegram',
+      env: world.env,
+      resolveEnv: world.env,
+      fetch: wire.fetch,
+      sleep: clock.sleep,
+      now: clock.now,
+      log: () => {},
+    });
+
+    const long = 'a'.repeat(TELEGRAM_CHUNK_BYTES * 4 + 10);
+    const sent = await transport.send({ kind: 'text', idempotencyKey: 'pace-tg1', conversationId: '81234567', text: long, itemId: null, choices: null });
+    expect(sent.ok).toBe(true);
+    expect(clock.posts).toHaveLength(5);
+    for (const gap of gaps(clock.posts)) expect(gap).toBeGreaterThanOrEqual(1000);
+
+    // The next message to the same chat keeps the spacing, so two entries drained back to back never burst.
+    const next = await transport.send({ kind: 'text', idempotencyKey: 'pace-tg2', conversationId: '81234567', text: 'short', itemId: null, choices: null });
+    expect(next.ok).toBe(true);
+    expect(clock.posts).toHaveLength(6);
+    expect(gaps(clock.posts).at(-1)).toBeGreaterThanOrEqual(1000);
+
+    // A group is capped at 20 a minute, so its chunks are three seconds apart.
+    const groupStart = clock.posts.length;
+    const group = await transport.send({ kind: 'text', idempotencyKey: 'pace-tg3', conversationId: '-1001234567890', text: 'a'.repeat(TELEGRAM_CHUNK_BYTES + 1), itemId: null, choices: null });
+    expect(group.ok).toBe(true);
+    const groupPosts = clock.posts.slice(groupStart);
+    expect(groupPosts).toHaveLength(2);
+    // Its first post waits for nothing, because the group is another chat.
+    expect(groupPosts[0]).toBe(clock.posts[groupStart - 1]);
+    expect(gaps(groupPosts)).toEqual([3000]);
+  });
+
+  it('spaces an edit after a post to the same chat', async () => {
+    const world = temporaryStateRoot();
+    storeSecret(world.stateRoot, IDENTITY, 'telegram', 'test-telegram-token-pacing-2');
+    const clock = pacedClock();
+    const wire = recordedFetch(
+      {
+        sendMessage: { body: fixture('telegram-send-message.json') },
+        editMessageText: { body: { ok: true, result: { message_id: 601 } } },
+      },
+      clock.onCall,
+    );
+    const transport = createTelegramTransport({
+      stateRoot: world.stateRoot,
+      identity: IDENTITY,
+      checkoutRoot: world.checkoutRoot,
+      secretName: 'telegram',
+      env: world.env,
+      resolveEnv: world.env,
+      fetch: wire.fetch,
+      sleep: clock.sleep,
+      now: clock.now,
+      log: () => {},
+    });
+
+    const posted = await transport.send({ kind: 'text', idempotencyKey: 'pace-tg-edit1', conversationId: '81234567', text: 'Which channel?', itemId: null, choices: null });
+    expect(posted.ok).toBe(true);
+    const edited = await transport.send({
+      kind: 'edit',
+      idempotencyKey: 'pace-tg-edit2',
+      conversationId: '81234567',
+      text: 'Which channel?',
+      itemId: null,
+      choices: null,
+      editMessageId: '601',
+      editSuffix: 'Answered merge by ada from the terminal.',
+      editForm: 'text',
+    });
+    expect(edited.ok).toBe(true);
+    expect(wire.calls.map((call) => call.method)).toEqual(['sendMessage', 'editMessageText']);
+    expect(gaps(clock.posts)).toEqual([1000]);
+  });
+
+  it('spaces the chunks of one Slack message by the channel interval', async () => {
+    const world = temporaryStateRoot();
+    storeSlackTokens(world.stateRoot, IDENTITY);
+    const clock = pacedClock();
+    const wire = recordedFetch({ 'chat.postMessage': { body: fixture('slack-post-message.json') } }, clock.onCall);
+    const transport = createSlackTransport({
+      stateRoot: world.stateRoot,
+      identity: IDENTITY,
+      checkoutRoot: world.checkoutRoot,
+      secretName: 'slack',
+      env: world.env,
+      resolveEnv: world.env,
+      fetch: wire.fetch,
+      socket: fakeSockets().factory,
+      sleep: clock.sleep,
+      now: clock.now,
+      log: () => {},
+    });
+
+    const sent = await transport.send({ kind: 'text', idempotencyKey: 'pace-sl1', conversationId: SLACK_CHAT, text: 'a'.repeat(SLACK_CHUNK_CHARS * 2 + 5), itemId: null, choices: null });
+    expect(sent.ok).toBe(true);
+    expect(clock.posts).toHaveLength(3);
+    expect(gaps(clock.posts)).toEqual([1000, 1000]);
+  });
+});
+
+/** A chat that sends attachments through one transport's own inbound path, linked or not. */
+interface AttachmentDriver {
+  /** Deliver one attachment from the chat, linked unless the test says otherwise. A Slack file may come without its `file_share` subtype. */
+  send(linked?: boolean, withSubtype?: boolean): Promise<void>;
+  close(): Promise<void>;
+}
+
+/** One transport whose linked chat and one unlinked chat send attachments, each delivery a new message id. */
+async function attachmentDriver(world: BotWorld, channel: 'telegram' | 'slack' | 'whatsapp'): Promise<AttachmentDriver> {
+  let counter = 0;
+  if (channel === 'telegram') {
+    storeSecret(world.stateRoot, IDENTITY, 'telegram', 'test-telegram-token-attach-1');
+    linkChat(world.stateRoot, IDENTITY, 'telegram', '81234567', '81234567', 'ada');
+    const wire = telegramWire();
+    const transport = telegramTransport(world, IDENTITY, wire);
+    return {
+      close: async () => {},
+      send: async (linked = true) => {
+        counter += 1;
+        const chat = linked ? 81234567 : 70000001;
+        const update = messageUpdate(300 + counter, '') as unknown as { message: Record<string, unknown> };
+        delete update.message.text;
+        Object.assign(update.message, { chat: { id: chat, type: 'private' }, from: { id: chat, is_bot: false, first_name: 'Ada' }, photo: [{ file_id: `photo-${counter}`, width: 90, height: 90 }] });
+        wire.queue.push(update);
+        const polled = await transport.pollOnce();
+        if (!polled.ok) throw new Error(polled.detail);
+      },
+    };
+  }
+  if (channel === 'slack') {
+    storeSlackTokens(world.stateRoot, IDENTITY);
+    linkChat(world.stateRoot, IDENTITY, 'slack', 'D07ADA0001', 'U07ADA0001', 'ada');
+    const frames = fixture('slack-frames.json') as SlackFramesFixture;
+    const transport = slackTransport(world, IDENTITY, recordedFetch({}), fakeSockets().factory);
+    return {
+      close: async () => {},
+      send: async (linked = true, withSubtype = true) => {
+        counter += 1;
+        const event: Record<string, unknown> = {
+          ...frames.message.payload.event,
+          channel: linked ? 'D07ADA0001' : 'D07EVE0001',
+          user: linked ? 'U07ADA0001' : 'U07EVE0001',
+          ts: `17641050${String(counter).padStart(2, '0')}.000100`,
+          text: 'here is the file',
+          ...(withSubtype ? { subtype: 'file_share' } : {}),
+          files: [{ id: `F0${counter}`, name: 'notes.pdf' }],
+        };
+        transport.receive(JSON.stringify({ ...frames.message, envelope_id: `env-attach-${counter}`, payload: { ...frames.message.payload, event } }));
+      },
+    };
+  }
+  storeWhatsAppSecrets(world.stateRoot, IDENTITY);
+  linkChat(world.stateRoot, IDENTITY, 'whatsapp', WHATSAPP_SENDER, WHATSAPP_SENDER, 'ada');
+  const transport = whatsappTransport(world, recordedFetch({ messages: { body: fixture('whatsapp-send-message.json') } }));
+  const { base, done } = await listening(transport);
+  return {
+    close: async () => {
+      await transport.stop();
+      await done;
+    },
+    send: async (linked = true) => {
+      counter += 1;
+      const parsed = JSON.parse(rawFixture('whatsapp-webhook-text.json')) as {
+        entry: Array<{ changes: Array<{ value: { messages: Array<Record<string, unknown>> } }> }>;
+      };
+      const value = parsed.entry[0]?.changes[0]?.value;
+      const message = value?.messages[0];
+      if (value === undefined || message === undefined) throw new Error('the fixture holds no message');
+      const from = linked ? WHATSAPP_SENDER : '15550199';
+      value.messages = [{ id: `wamid.TEST.attach.${counter}`, timestamp: message.timestamp, from, type: 'image', image: { id: `media-${counter}`, mime_type: 'image/jpeg' } }];
+      const raw = JSON.stringify(parsed);
+      const posted = await post(base, raw, signed(raw));
+      if (posted.status !== 200) throw new Error(`webhook answered ${posted.status}`);
+    },
+  };
+}
+
+describe('attachments get one reply per chat on Telegram, Slack and WhatsApp', () => {
+  it('slack: a file sent with text and no subtype also gets the attachments notice, and starts no run', async () => {
+    const world = botWorld();
+    const chat = await attachmentDriver(world, 'slack');
+    await chat.send(true, false);
+    expect(queuedTexts(world)).toEqual([ATTACHMENTS_REPLY]);
+    expect(inboxFiles(world)).toEqual([]);
+  }, 60_000);
+
+  for (const channel of ['telegram', 'slack', 'whatsapp'] as const) {
+    it(`${channel}: a linked chat is told once that attachments are not supported yet, and an unlinked chat is not told`, async () => {
+      const world = botWorld();
+      const chat = await attachmentDriver(world, channel);
+      try {
+        await chat.send();
+        expect(queuedTexts(world)).toEqual([ATTACHMENTS_REPLY]);
+
+        // A second attachment in the same chat is taken in silence, so the chat is told once.
+        await chat.send();
+        expect(queuedTexts(world)).toEqual([ATTACHMENTS_REPLY]);
+
+        // A chat with no link is never answered, so a stranger learns nothing from an attachment.
+        await chat.send(false);
+        expect(queuedTexts(world)).toEqual([ATTACHMENTS_REPLY]);
+        expect(inboxFiles(world)).toEqual([]);
+      } finally {
+        await chat.close();
+      }
+    }, 60_000);
+  }
+});
+
+describe('retention runs on the listener tick', () => {
+  it('telegram: one tick of bots channel listen deletes an old final entry and an old seen record and keeps a fresh one', async () => {
+    const world = temporaryStateRoot();
+    storeSecret(world.stateRoot, world.identity, 'telegram', 'test-telegram-token-sweep-1');
+    const hour = 3_600_000;
+    const old = new Date(Date.now() - 15 * 24 * hour);
+    const made = enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key: 'sweep-old', channel: 'telegram', conversationId: '81234567', text: 'old', now: old });
+    if (!made.ok) throw new Error(made.reason);
+    writeStateFile(queueEntryFile(world.stateRoot, world.identity, 'sweep-old'), { ...made.value.entry, state: 'delivered', nextAttemptAt: null, updatedAt: old.toISOString() });
+    writeSeenRecord(world.stateRoot, world.identity, { channel: 'telegram', messageId: 'update:old', requestId: null }, new Date(Date.now() - 30 * hour));
+    writeSeenRecord(world.stateRoot, world.identity, { channel: 'telegram', messageId: 'update:fresh', requestId: null }, new Date(Date.now() - hour));
+
+    // Each call waits a few milliseconds, so the poll loop yields to the tick's timer.
+    const wire = telegramWire();
+    const fetchImpl: FetchLike = async (url, init) => {
+      await new Promise((done) => setTimeout(done, 5));
+      return wire.fetch(url, init);
+    };
+    const controller = new AbortController();
+    const err = collect();
+    const run = runChannelVerb(['channel', 'listen', 'telegram', '--repo', world.checkoutRoot], {}, {
+      env: world.env,
+      stdout: collect(),
+      stderr: err,
+      fetch: fetchImpl,
+      socket: fakeSockets().factory,
+      sleep: async () => {},
+      tickMs: 20,
+      signal: controller.signal,
+    });
+    try {
+      await waitFor(() => !existsSync(queueEntryFile(world.stateRoot, world.identity, 'sweep-old')) && readSeenRecord(world.stateRoot, world.identity, 'telegram', 'update:old') === null);
+    } finally {
+      controller.abort();
+    }
+    expect(await run).toBe(0);
+    expect(readSeenRecord(world.stateRoot, world.identity, 'telegram', 'update:fresh')).not.toBeNull();
+    expect(err.text()).not.toContain('sweep failed');
+  }, 60_000);
+});
+
+// ───────────────────────────────────────────────────────────────────
+// OFFLINE, HUNG AND UNCERTAIN SENDS
+// ───────────────────────────────────────────────────────────────────
+
+/** What Node's fetch throws for a network failure: the same message every time, and the code on the cause. */
+function fetchFailed(code: string): TypeError {
+  return new TypeError('fetch failed', { cause: Object.assign(new Error(`connect ${code}`), { code }) });
+}
+
+/** A fetch that throws one error on every call and counts the calls. */
+function throwingFetch(error: unknown): { fetch: FetchLike; calls: number } {
+  const wire = {
+    calls: 0,
+    fetch: (async () => {
+      wire.calls += 1;
+      throw error;
+    }) as FetchLike,
+  };
+  return wire;
+}
+
+/** A local server that reads each request and never answers it, so only the send timeout ends the call. */
+async function silentServer(): Promise<string> {
+  const server = createServer(() => {});
+  await new Promise<void>((done) => server.listen(0, '127.0.0.1', () => done()));
+  openServers.push(server);
+  const address = server.address();
+  if (address === null || typeof address === 'string') throw new Error('the silent server bound no port');
+  return `http://127.0.0.1:${address.port}`;
+}
+
+/** A local server that reads the whole request body and then drops the socket with no answer. */
+async function resettingServer(): Promise<string> {
+  const server = createServer((request) => {
+    request.resume();
+    request.on('end', () => request.socket.destroy());
+  });
+  await new Promise<void>((done) => server.listen(0, '127.0.0.1', () => done()));
+  openServers.push(server);
+  const address = server.address();
+  if (address === null || typeof address === 'string') throw new Error('the resetting server bound no port');
+  return `http://127.0.0.1:${address.port}`;
+}
+
+/** One text send to the chat each cloud transport test addresses. */
+function hello(conversationId: string, key = 'offline-e1'): Parameters<TelegramTransport['send']>[0] {
+  return { kind: 'text', idempotencyKey: key, conversationId, text: 'hello', itemId: null, choices: null };
+}
+
+/** The three cloud transports over one fetch and one base URL, each with the send timeout a test names. */
+function cloudTransports(
+  world: TransportWorld,
+  identity: string,
+  fetch: FetchLike | undefined,
+  base: string | undefined,
+  sendTimeoutMs?: number,
+): Array<{ name: string; conversationId: string; send: TelegramTransport['send']; token: string }> {
+  storeWhatsAppSecrets(world.stateRoot, identity);
+  recordLastInbound(world.stateRoot, identity, 'whatsapp', WHATSAPP_SENDER, new Date());
+  const shared = {
+    stateRoot: world.stateRoot,
+    identity,
+    checkoutRoot: world.checkoutRoot,
+    env: world.env,
+    resolveEnv: world.env,
+    log: () => {},
+    ...(fetch === undefined ? {} : { fetch }),
+    ...(sendTimeoutMs === undefined ? {} : { sendTimeoutMs }),
+  };
+  const telegram = createTelegramTransport({ ...shared, secretName: 'telegram', sleep: async () => {}, ...(base === undefined ? {} : { apiBase: base }) });
+  const slack = createSlackTransport({ ...shared, secretName: 'slack', sleep: async () => {}, socket: fakeSockets().factory, ...(base === undefined ? {} : { apiBase: base }) });
+  const whatsapp = createWhatsAppTransport({ ...shared, secretName: 'whatsapp', listenPort: 0, ...(base === undefined ? {} : { graphBase: base }) });
+  return [
+    { name: 'telegram', conversationId: '81234567', send: telegram.send, token: GOLD_TELEGRAM_TOKEN },
+    { name: 'slack', conversationId: 'D07ADA0001', send: slack.send, token: GOLD_SLACK_BOT_TOKEN },
+    { name: 'whatsapp', conversationId: WHATSAPP_SENDER, send: whatsapp.send, token: WHATSAPP_TOKEN },
+  ];
+}
+
+describe('a cloud send tells offline from uncertain', () => {
+  it('returns the offline refusal for every pre-connect code before any chunk landed', async () => {
+    for (const code of ['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN', 'ENETUNREACH', 'EHOSTUNREACH']) {
+      const world = tokenWorld();
+      const wire = throwingFetch(fetchFailed(code));
+      for (const transport of cloudTransports(world, world.identity, wire.fetch, undefined)) {
+        const error = errorOf(await transport.send(hello(transport.conversationId)));
+        expect(error.kind, `${transport.name} ${code}`).toBe(CHANNEL_OFFLINE);
+        expect(error.sentBeforeError).toBe(false);
+        expect(error.retryable).toBe(false);
+        expect(error.message).toContain(code);
+        expect(error.message).not.toContain(transport.token);
+      }
+      expect(wire.calls).toBe(3);
+    }
+  });
+
+  it('reads a real refused port as offline', async () => {
+    const world = tokenWorld();
+    const base = `http://127.0.0.1:${await closedPort()}`;
+    for (const transport of cloudTransports(world, world.identity, undefined, base)) {
+      const error = errorOf(await transport.send(hello(transport.conversationId)));
+      expect(error.kind, transport.name).toBe(CHANNEL_OFFLINE);
+      expect(error.message).toContain('ECONNREFUSED');
+      expect(error.message).not.toContain(transport.token);
+    }
+  });
+
+  it('keeps an offline code after a landed chunk uncertain', async () => {
+    const world = tokenWorld();
+    let telegramCalls = 0;
+    const halfway: FetchLike = async () => {
+      telegramCalls += 1;
+      if (telegramCalls > 1) throw fetchFailed('ECONNREFUSED');
+      return { status: 200, headers: { get: () => null }, text: async () => JSON.stringify(fixture('telegram-send-message.json')) };
+    };
+    const [telegram] = cloudTransports(world, world.identity, halfway, undefined);
+    if (telegram === undefined) throw new Error('no telegram transport');
+    const error = errorOf(await telegram.send({ ...hello(telegram.conversationId), text: 'a'.repeat(5000) }));
+    expect(error.kind).toBe('transport-error');
+    expect(error.sentBeforeError).toBe(true);
+    expect(telegramCalls).toBe(2);
+  });
+
+  it('keeps a thrown socket hang up, a reset after the body and a TLS failure uncertain', async () => {
+    const world = tokenWorld();
+    // A dropped socket and a refused certificate may each follow a request the provider already read, so neither is on the allowlist.
+    const uncertain: unknown[] = [
+      new Error('socket hang up'),
+      Object.assign(new Error('socket hang up'), { code: 'ECONNRESET' }),
+      fetchFailed('UND_ERR_SOCKET'),
+      fetchFailed('DEPTH_ZERO_SELF_SIGNED_CERT'),
+      new DOMException('The operation was aborted due to timeout', 'TimeoutError'),
+    ];
+    for (const thrown of uncertain) {
+      for (const transport of cloudTransports(world, world.identity, throwingFetch(thrown).fetch, undefined)) {
+        const error = errorOf(await transport.send(hello(transport.conversationId)));
+        expect(error.kind, transport.name).toBe('transport-error');
+        expect(error.sentBeforeError).toBe(true);
+        expect(error.retryable).toBe(false);
+      }
+    }
+
+    // A real server that reads the body and drops the socket gives the code the allowlist leaves out.
+    const base = await resettingServer();
+    for (const transport of cloudTransports(world, world.identity, undefined, base)) {
+      const error = errorOf(await transport.send(hello(transport.conversationId)));
+      expect(error.kind, transport.name).toBe('transport-error');
+      expect(error.sentBeforeError).toBe(true);
+    }
+  });
+
+  it('ends a hung send and a hung edit unknown after the timeout', async () => {
+    const world = botWorld();
+    storeSecret(world.stateRoot, IDENTITY, 'telegram', GOLD_TELEGRAM_TOKEN);
+    storeSecret(world.stateRoot, IDENTITY, 'slack-bot', GOLD_SLACK_BOT_TOKEN);
+    const base = await silentServer();
+    const transports = cloudTransports(world, IDENTITY, undefined, base, 150);
+
+    for (const transport of transports) {
+      const started = Date.now();
+      const error = errorOf(await transport.send(hello(transport.conversationId)));
+      expect(error.kind, transport.name).toBe('transport-error');
+      expect(error.sentBeforeError).toBe(true);
+      expect(Date.now() - started).toBeLessThan(10_000);
+    }
+
+    // An edit rewrites a message the chat already holds, so a hung one is as uncertain as a hung send.
+    for (const transport of transports.filter((held) => held.name !== 'whatsapp')) {
+      const error = errorOf(
+        await transport.send({ kind: 'edit', idempotencyKey: 'offline-edit', conversationId: transport.conversationId, text: 'hello', itemId: null, choices: null, editMessageId: '42' }),
+      );
+      expect(error.kind, transport.name).toBe('transport-error');
+      expect(error.sentBeforeError).toBe(true);
+    }
+
+    // Through the drain the hung send ends unknown and is never retried.
+    const key = `send-${'e'.repeat(32)}`;
+    expect(enqueueChannel({ stateRoot: world.stateRoot, identity: IDENTITY, key, channel: 'telegram', conversationId: '81234567', text: 'hello' }).ok).toBe(true);
+    const [telegram] = transports;
+    if (telegram === undefined) throw new Error('no telegram transport');
+    const report = await drainQueue({ stateRoot: world.stateRoot, identity: IDENTITY, transports: { telegram: { send: telegram.send } } });
+    expect(report.unknown.map((entry) => entry.idempotencyKey)).toEqual([key]);
+    expect(entryOf(world, key).state).toBe('unknown');
+  }, 120_000);
+});
+
+describe('WhatsApp classifies a refusal by its error code', () => {
+  /** One recorded WhatsApp error body with the code a case names. */
+  function graphError(code: number | string): unknown {
+    return { error: { message: `(#${code}) refused`, type: 'OAuthException', code, fbtrace_id: 'TESTTRACE000003' } };
+  }
+
+  it('backs off a recorded 130429 body whatever status carried it, and the other throttle codes with it', async () => {
+    const world = botWorld();
+    storeWhatsAppSecrets(world.stateRoot, IDENTITY);
+    recordLastInbound(world.stateRoot, IDENTITY, 'whatsapp', WHATSAPP_SENDER, new Date());
+
+    const cases: Array<{ reply: Reply; kind: string; retryable: boolean }> = [
+      { reply: { status: 400, body: fixture('whatsapp-rate-limited.json') }, kind: 'rate-limited', retryable: true },
+      { reply: { status: 429, body: fixture('whatsapp-rate-limited.json') }, kind: 'rate-limited', retryable: true },
+      // A server status never outranks the code: a throttled 5xx backs off instead of ending unknown.
+      { reply: { status: 500, body: fixture('whatsapp-rate-limited.json') }, kind: 'rate-limited', retryable: true },
+      { reply: { status: 400, body: graphError(80007) }, kind: 'rate-limited', retryable: true },
+      { reply: { status: 400, body: graphError(4) }, kind: 'rate-limited', retryable: true },
+      { reply: { status: 400, body: graphError('130429') }, kind: 'rate-limited', retryable: true },
+      { reply: { status: 400, body: graphError(131056) }, kind: 'pair-rate-limited', retryable: true },
+      // A code outside the throttle set is the refusal it always was.
+      { reply: { status: 400, body: fixture('whatsapp-bad-request.json') }, kind: 'rejected', retryable: false },
+    ];
+    for (const held of cases) {
+      const result = await whatsappTransport(world, recordedFetch({ messages: held.reply })).send(hello(WHATSAPP_SENDER));
+      const error = errorOf(result);
+      expect(error.kind, JSON.stringify(held.reply.body)).toBe(held.kind);
+      expect(error.retryable).toBe(held.retryable);
+      expect(error.sentBeforeError).toBe(false);
+      expect(error.message).not.toContain(WHATSAPP_TOKEN);
+    }
+
+    // Through the drain a 130429 keeps the entry queued behind the back-off wait.
+    const key = `send-${'f'.repeat(32)}`;
+    expect(enqueueChannel({ stateRoot: world.stateRoot, identity: IDENTITY, key, channel: 'whatsapp', conversationId: WHATSAPP_SENDER, text: 'hello' }).ok).toBe(true);
+    const now = new Date();
+    const transport = whatsappTransport(world, recordedFetch({ messages: { status: 400, body: fixture('whatsapp-rate-limited.json') } }));
+    await drainQueue({ stateRoot: world.stateRoot, identity: IDENTITY, transports: { whatsapp: transport }, now });
+    const entry = entryOf(world, key);
+    expect(entry.state).toBe('queued');
+    expect(entry.attempts).toBe(1);
+    expect(Date.parse(entry.nextAttemptAt ?? '')).toBeGreaterThan(now.getTime());
+  });
+});
+
+describe('a network transport sends from part k and reports each part', () => {
+  /** A cursor that records what the transport planned and which parts landed. */
+  function recordingCursor(parts: readonly string[] | null, fromPart: number): SendCursor & { planned: string[][]; landedParts: Array<[number, string]> } {
+    const cursor = {
+      parts,
+      fromPart,
+      planned: [] as string[][],
+      landedParts: [] as Array<[number, string]>,
+      plan: (texts: readonly string[]) => {
+        cursor.planned.push([...texts]);
+      },
+      landed: (part: number, platformMessageId: string) => {
+        cursor.landedParts.push([part, platformMessageId]);
+      },
+    };
+    return cursor;
+  }
+
+  /** The text one cloud post carried, read from the payload each provider takes. */
+  function postedText(payload: Record<string, unknown>): string {
+    if (typeof payload.text === 'string') return payload.text;
+    return String((payload.text as { body?: unknown } | undefined)?.body);
+  }
+
+  /** A fetch that answers every cloud post with a fresh id and records the text each carried, or fails the posts a test names. */
+  function cloudWire(failAt: number | null = null): { fetch: FetchLike; texts: string[] } {
+    const texts: string[] = [];
+    let n = 0;
+    const fetch: FetchLike = async (url, init) => {
+      n += 1;
+      if (failAt !== null && n === failAt) throw fetchFailed('ECONNREFUSED');
+      texts.push(postedText(JSON.parse(init.body) as Record<string, unknown>));
+      const body = url.includes('telegram') || url.includes('/bot')
+        ? { ok: true, result: { message_id: 100 + n } }
+        : url.includes('slack')
+          ? { ok: true, ts: `1764104800.0001${String(n).padStart(2, '0')}` }
+          : { messages: [{ id: `wamid.TEST.part.${n}` }] };
+      return { status: 200, headers: { get: () => null }, text: async () => JSON.stringify(body) };
+    };
+    return { fetch, texts };
+  }
+
+  it('posts only the stored parts from part 2 on telegram, slack and whatsapp, and reports each as it lands', async () => {
+    const world = tokenWorld();
+    for (const name of ['telegram', 'slack', 'whatsapp']) {
+      const wire = cloudWire();
+      const transport = cloudTransports(world, world.identity, wire.fetch, undefined).find((held) => held.name === name);
+      if (transport === undefined) throw new Error(`no ${name} transport`);
+      const cursor = recordingCursor(['part one', 'part two', 'part three'], 1);
+      const result = await transport.send({ ...hello(transport.conversationId, `from-part-${name}`), text: 'ignored once the parts are fixed' }, cursor);
+      expect(result.ok, name).toBe(true);
+      expect(wire.texts, name).toEqual(['part two', 'part three']);
+      expect(cursor.planned, name).toEqual([]);
+      expect(cursor.landedParts.map(([part]) => part), name).toEqual([1, 2]);
+      if (result.ok) expect(result.receipt.platformMessageIds, name).toEqual(cursor.landedParts.map(([, id]) => id));
+    }
+  });
+
+  it('plans its own cut from part 0 and reads a later offline part as offline once the cursor holds the landed part', async () => {
+    const world = tokenWorld();
+    const long = 'a'.repeat(5000);
+    for (const name of ['telegram', 'slack', 'whatsapp']) {
+      const wire = cloudWire(2);
+      const transport = cloudTransports(world, world.identity, wire.fetch, undefined).find((held) => held.name === name);
+      if (transport === undefined) throw new Error(`no ${name} transport`);
+      const cursor = recordingCursor(null, 0);
+      const error = errorOf(await transport.send({ ...hello(transport.conversationId, `from-part-plan-${name}`), text: long }, cursor));
+      expect(cursor.planned, name).toHaveLength(1);
+      expect(cursor.planned[0]?.length, name).toBeGreaterThan(1);
+      expect(cursor.planned[0]?.join(''), name).toBe(long);
+      expect(cursor.landedParts.map(([part]) => part), name).toEqual([0]);
+      expect(error.kind, name).toBe(CHANNEL_OFFLINE);
+      expect(error.sentBeforeError, name).toBe(false);
+    }
+  });
+
+  it('posts only the stored parts from part 2 on signal, and reads a refused daemon on a resumed part as unreachable', async () => {
+    const world = botWorld();
+    storeSecret(world.stateRoot, IDENTITY, 'signal', SIGNAL_ACCOUNT);
+    const daemon = await fakeDaemon();
+    daemon.rpcReplies.push(
+      { status: 200, body: { jsonrpc: '2.0', result: { timestamp: 1764104702001 }, id: 'x' } },
+      { status: 200, body: { jsonrpc: '2.0', result: { timestamp: 1764104702002 }, id: 'y' } },
+    );
+    const cursor = recordingCursor(['part one', 'part two', 'part three'], 1);
+    const result = await signalTransport(world, daemon.url, []).send({ ...hello(SIGNAL_SENDER, 'from-part-signal'), text: 'ignored' }, cursor);
+    expect(result.ok).toBe(true);
+    expect(daemon.rpc.map((call) => (call.params as { message: string }).message)).toEqual(['part two', 'part three']);
+    expect(cursor.landedParts).toEqual([[1, '1764104702001'], [2, '1764104702002']]);
+
+    const refused = recordingCursor(['part one', 'part two'], 1);
+    const offline = errorOf(await signalTransport(world, `http://127.0.0.1:${await closedPort()}`, []).send(hello(SIGNAL_SENDER, 'from-part-signal-2'), refused));
+    expect(offline.kind).toBe('channel-daemon-unreachable');
+    expect(offline.sentBeforeError).toBe(false);
+  });
+});
+
+describe('the degradation ladder sends each part in the best form its channel shows', () => {
+  /** A drain hook that hands over the prompt's choices, as the approval index does when a prompt goes out. */
+  const choicesHook = (choices: string[]): DrainHooks => ({ beforeSend: () => ({ ok: true, value: { choices } }) });
+
+  /** The prompt a parked run sends a buttons channel, and the text form it falls back to. */
+  const PROMPT = 'Deploy acme/widgets?\n\nPress a button to answer.';
+  const PROMPT_FALLBACK = 'Deploy acme/widgets?\n\nReply with a number:\n1  now\n2  later\n3  never';
+
+  /** The forms one entry's parts record, or the read refusal. */
+  function formsOf(world: TemporaryStateRoot, key: string): unknown {
+    const read = readQueueEntry(world.stateRoot, world.identity, key);
+    return read.ok ? read.value.parts.map((part) => part.form) : read.reason;
+  }
+
+  /** A file under the world's state root, where a file part may be read from. */
+  function stateFile(world: TemporaryStateRoot, name: string, body: string): string {
+    const folder = attachmentsFolder(world.stateRoot, world.identity);
+    mkdirSync(folder, { recursive: true });
+    const path = join(folder, name);
+    writeFileSync(path, body);
+    return path;
+  }
+
+  it('ladder: a buttons part on Signal goes out as its numbered fallback and the receipt says numbered', async () => {
+    const world = temporaryStateRoot();
+    storeConformanceSecrets(world);
+    const platform = fakePlatform('signal');
+    const queued = enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key: 'notice-ladder-signal', channel: 'signal', conversationId: CONFORMANCE_CONVERSATION.signal, text: PROMPT, itemId: 'ny-ladder-signal', rich: { kind: 'buttons', fallback: PROMPT_FALLBACK } });
+    expect(queued.ok).toBe(true);
+
+    const report = await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { signal: conformanceTransport(world, 'signal', platform) }, hooks: choicesHook(['now', 'later', 'never']) });
+    expect(report.lines.map((line) => line.state)).toEqual(['delivered']);
+    const messages = platform.requests.map((request) => JSON.parse(request.body) as { method: string; params: { message: string } }).filter((body) => body.method === 'send');
+    expect(messages.map((body) => body.params.message)).toEqual([PROMPT_FALLBACK]);
+    expect(formsOf(world, 'notice-ladder-signal')).toEqual(['numbered']);
+  });
+
+  it('ladder: the same buttons part on Telegram goes out with its keyboard and the receipt says buttons', async () => {
+    const world = temporaryStateRoot();
+    storeConformanceSecrets(world);
+    const platform = fakePlatform('telegram');
+    enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key: 'notice-ladder-telegram', channel: 'telegram', conversationId: CONFORMANCE_CONVERSATION.telegram, text: PROMPT, itemId: 'ny-ladder-telegram', rich: { kind: 'buttons', fallback: PROMPT_FALLBACK } });
+
+    await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { telegram: conformanceTransport(world, 'telegram', platform) }, hooks: choicesHook(['now', 'later', 'never']) });
+    const posted = platform.requests.filter((request) => request.url.endsWith('/sendMessage')).map((request) => JSON.parse(request.body) as { text: string; reply_markup?: unknown });
+    expect(posted).toHaveLength(1);
+    expect(posted[0]?.text).toBe(PROMPT);
+    expect(posted[0]?.reply_markup).toBeDefined();
+    expect(formsOf(world, 'notice-ladder-telegram')).toEqual(['buttons']);
+  });
+
+  it('ladder: a Markdown part on Signal goes out as its plain fallback and says plain', async () => {
+    const world = temporaryStateRoot();
+    storeConformanceSecrets(world);
+    const platform = fakePlatform('signal');
+    enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key: 'send-ladder-md', channel: 'signal', conversationId: CONFORMANCE_CONVERSATION.signal, text: '**Done** in `prod`', rich: { kind: 'markdown', fallback: 'Done in prod' } });
+
+    await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { signal: conformanceTransport(world, 'signal', platform) } });
+    const messages = platform.requests.map((request) => JSON.parse(request.body) as { method: string; params: { message: string } }).filter((body) => body.method === 'send');
+    expect(messages.map((body) => body.params.message)).toEqual(['Done in prod']);
+    expect(formsOf(world, 'send-ladder-md')).toEqual(['plain']);
+  });
+
+  /** One upload the fake received: the URL, the form or bytes it carried. */
+  interface Upload {
+    url: string;
+    body: FormData | Uint8Array;
+  }
+
+  /** A Telegram transport whose uploads are recorded and answered from a script. */
+  function telegramUploads(world: TemporaryStateRoot): { uploads: Upload[]; transport: TelegramTransport } {
+    const uploads: Upload[] = [];
+    const transport = createTelegramTransport({
+      stateRoot: world.stateRoot,
+      identity: world.identity,
+      checkoutRoot: world.checkoutRoot,
+      secretName: 'telegram',
+      env: world.env,
+      resolveEnv: world.env,
+      fetch: async () => {
+        throw new Error('a file part sends no JSON call');
+      },
+      upload: async (url, init) => {
+        uploads.push({ url, body: init.body });
+        return { status: 200, headers: { get: () => null }, text: async () => JSON.stringify({ ok: true, result: { message_id: 900 + uploads.length } }) };
+      },
+      sleep: async () => {},
+      log: () => {},
+    });
+    return { uploads, transport };
+  }
+
+  it('file: Telegram uploads a file part with sendDocument, its text as the caption, and the receipt says upload', async () => {
+    const world = temporaryStateRoot();
+    storeConformanceSecrets(world);
+    const path = stateFile(world, 'report.txt', 'twelve bytes');
+    enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key: 'send-file-telegram', channel: 'telegram', conversationId: '81234567', text: 'The nightly report', rich: { kind: 'file', fallback: `The nightly report: ${path}`, path } });
+    const { uploads, transport } = telegramUploads(world);
+
+    await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { telegram: transport } });
+    expect(uploads).toHaveLength(1);
+    expect(uploads[0]?.url.endsWith('/sendDocument')).toBe(true);
+    const form = uploads[0]?.body as FormData;
+    expect(form.get('chat_id')).toBe('81234567');
+    expect(form.get('caption')).toBe('The nightly report');
+    expect((form.get('document') as File).name).toBe('report.txt');
+    expect(await (form.get('document') as File).text()).toBe('twelve bytes');
+    const entry = readQueueEntry(world.stateRoot, world.identity, 'send-file-telegram');
+    expect(entry.ok && entry.value.parts.map((part) => [part.form, part.platformMessageIds])).toEqual([['upload', ['901']]]);
+  });
+
+  it('file: an upload Telegram refuses outright goes out as its link, and a file over the cap never uploads', async () => {
+    const world = temporaryStateRoot();
+    storeConformanceSecrets(world);
+    const path = stateFile(world, 'report.txt', 'report');
+    const big = stateFile(world, 'huge.bin', '');
+    truncateSync(big, 50 * 1024 * 1024 + 1);
+    enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key: 'send-file-refused', channel: 'telegram', conversationId: '81234567', text: 'Report', rich: { kind: 'file', fallback: `Report: ${path}`, path } });
+    enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key: 'send-file-huge', channel: 'telegram', conversationId: '81234568', text: 'Huge', rich: { kind: 'file', fallback: `Huge: ${big}`, path: big } });
+    const uploads: Upload[] = [];
+    const platform = fakePlatform('telegram');
+    // The link goes out as a message over the fake platform, and the upload over the scripted one.
+    const transport = createTelegramTransport({
+      stateRoot: world.stateRoot,
+      identity: world.identity,
+      checkoutRoot: world.checkoutRoot,
+      secretName: 'telegram',
+      env: world.env,
+      resolveEnv: world.env,
+      fetch: platform.fetch,
+      upload: async (url, init) => {
+        uploads.push({ url, body: init.body });
+        return { status: 400, headers: { get: () => null }, text: async () => JSON.stringify({ ok: false, error_code: 400, description: 'Bad Request: wrong file' }) };
+      },
+      apiBase: 'http://127.0.0.1:9',
+      sleep: async () => {},
+      log: () => {},
+    });
+
+    await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { telegram: transport } });
+    expect(uploads).toHaveLength(1);
+    const texts = platform.requests.filter((request) => request.url.endsWith('/sendMessage')).map((request) => (JSON.parse(request.body) as { text: string }).text);
+    expect(texts).toEqual([`Report: ${path}`, `Huge: ${big}`]);
+    expect(formsOf(world, 'send-file-refused')).toEqual(['link']);
+    expect(formsOf(world, 'send-file-huge')).toEqual(['link']);
+  });
+
+  it('file: Slack uploads a file part in three steps and shares it in the chat under the run thread', async () => {
+    const world = temporaryStateRoot();
+    storeConformanceSecrets(world);
+    const path = stateFile(world, 'report.txt', 'report');
+    const calls: Array<{ url: string; contentType: string; body: string }> = [];
+    const posted: Uint8Array[] = [];
+    const transport = createSlackTransport({
+      stateRoot: world.stateRoot,
+      identity: world.identity,
+      checkoutRoot: world.checkoutRoot,
+      secretName: 'slack',
+      env: world.env,
+      resolveEnv: world.env,
+      fetch: async (url, init) => {
+        calls.push({ url, contentType: init.headers['content-type'] ?? '', body: init.body });
+        const body = url.endsWith('/files.getUploadURLExternal')
+          ? { ok: true, upload_url: 'https://files.example.com/upload/v1/abc', file_id: 'F0REPORT1' }
+          : { ok: true, files: [{ id: 'F0REPORT1', shares: { public: { C07REPORT: [{ ts: '1764104800.000200' }] } } }] };
+        return { status: 200, headers: { get: () => null }, text: async () => JSON.stringify(body) };
+      },
+      upload: async (url, init) => {
+        posted.push(init.body);
+        expect(url).toBe('https://files.example.com/upload/v1/abc');
+        return { status: 200, headers: { get: () => null }, text: async () => 'OK' };
+      },
+      socket: () => {
+        throw new Error('a send opens no socket');
+      },
+      sleep: async () => {},
+      log: () => {},
+    });
+    const result = await transport.send({ kind: 'file', idempotencyKey: 'send-file-slack', conversationId: 'C07REPORT', text: 'The nightly report', itemId: null, choices: null, threadId: '1764104700.000001', filePath: path });
+
+    // The receipt is the share's message ts, so a later reply can thread under the file.
+    expect(result).toEqual({ ok: true, receipt: { platformMessageIds: ['1764104800.000200'], primaryPlatformMessageId: '1764104800.000200' } });
+    expect(calls.map((call) => call.url.slice(call.url.lastIndexOf('/') + 1))).toEqual(['files.getUploadURLExternal', 'files.completeUploadExternal']);
+    expect(calls[0]?.contentType).toBe('application/x-www-form-urlencoded');
+    expect(Object.fromEntries(new URLSearchParams(calls[0]?.body))).toEqual({ filename: 'report.txt', length: '6' });
+    expect(Buffer.from(posted[0] ?? []).toString('utf8')).toBe('report');
+    expect(JSON.parse(calls[1]?.body ?? '{}')).toEqual({ files: [{ id: 'F0REPORT1', title: 'report.txt' }], channel_id: 'C07REPORT', thread_ts: '1764104700.000001', initial_comment: 'The nightly report' });
+  });
+
+  it('file: Signal sends a file part as its link, the rung below an upload', async () => {
+    const world = temporaryStateRoot();
+    storeConformanceSecrets(world);
+    const platform = fakePlatform('signal');
+    const path = stateFile(world, 'report.txt', 'report');
+    enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key: 'send-file-signal', channel: 'signal', conversationId: CONFORMANCE_CONVERSATION.signal, text: 'Report', rich: { kind: 'file', fallback: `Report: ${path}`, path } });
+
+    await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { signal: conformanceTransport(world, 'signal', platform) } });
+    const messages = platform.requests.map((request) => JSON.parse(request.body) as { method: string; params: { message: string } }).filter((body) => body.method === 'send');
+    expect(messages.map((body) => body.params.message)).toEqual([`Report: ${path}`]);
+    expect(formsOf(world, 'send-file-signal')).toEqual(['link']);
+  });
+
+  it('file path: a file part naming a path outside the allowed roots is refused and reaches no platform', async () => {
+    const world = temporaryStateRoot();
+    storeConformanceSecrets(world);
+    const outside = join(world.root, 'outside.txt');
+    writeFileSync(outside, 'not for sending');
+    const { uploads, transport } = telegramUploads(world);
+    const result = await transport.send({ kind: 'file', idempotencyKey: 'send-file-outside', conversationId: '81234567', text: 'Outside', itemId: null, choices: null, filePath: outside });
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error).toMatchObject({ kind: 'file-path-refused', sentBeforeError: false, retryable: false });
+    expect(uploads).toEqual([]);
+    expect(enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key: 'send-file-outside', channel: 'telegram', conversationId: '81234567', text: 'Outside', rich: { kind: 'file', fallback: 'Outside', path: outside } })).toMatchObject({ ok: false, reason: 'queue-file-refused' });
+  });
+
+  it('file path: a file part naming the secret vault is refused at enqueue and in the transport, and reaches no platform', async () => {
+    const world = temporaryStateRoot();
+    storeConformanceSecrets(world);
+    const secret = join(identityStatePaths(world.stateRoot, world.identity).secrets, 'telegram.value');
+    expect(existsSync(secret)).toBe(true);
+    const { uploads, transport } = telegramUploads(world);
+    const result = await transport.send({ kind: 'file', idempotencyKey: 'send-file-vault', conversationId: '81234567', text: 'Token', itemId: null, choices: null, filePath: secret });
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error).toMatchObject({ kind: 'file-path-refused', sentBeforeError: false });
+    expect(uploads).toEqual([]);
+    for (const fileRoots of [undefined, [world.stateRoot]]) {
+      expect(enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key: 'send-file-vault', channel: 'telegram', conversationId: '81234567', text: 'Token', rich: { kind: 'file', fallback: 'Token', path: secret }, fileRoots })).toMatchObject({ ok: false, reason: 'queue-file-refused' });
+    }
+  });
+
+  /** One call a scripted Slack API received: its method and its body, read as JSON or as a form. */
+  interface SlackCall {
+    method: string;
+    body: Record<string, unknown>;
+  }
+
+  /** One scripted Slack answer: a status and body, or an error to throw as a timeout or a dropped connection does. */
+  type SlackReply = { status?: number; body?: unknown } | { throws: Error };
+
+  /**
+   * A Slack transport over a scripted API, so a test reads every call it made.
+   * Each method answers from its own script, the last answer repeating, and a
+   * chat post with no script answers ok with a fresh ts.
+   */
+  function slackScripted(world: TemporaryStateRoot, script: Record<string, SlackReply[]>, upload?: () => Promise<FetchResponseLike>): { calls: SlackCall[]; uploads: number[]; transport: SlackTransport } {
+    const calls: SlackCall[] = [];
+    const uploads: number[] = [];
+    const answer = (reply: SlackReply): FetchResponseLike => {
+      if ('throws' in reply) throw reply.throws;
+      const raw = JSON.stringify(reply.body ?? {});
+      return { status: reply.status ?? 200, headers: { get: () => null }, text: async () => raw };
+    };
+    const transport = createSlackTransport({
+      stateRoot: world.stateRoot,
+      identity: world.identity,
+      checkoutRoot: world.checkoutRoot,
+      secretName: 'slack',
+      env: world.env,
+      resolveEnv: world.env,
+      fetch: async (url, init) => {
+        const method = url.slice(url.lastIndexOf('/') + 1);
+        let body: Record<string, unknown>;
+        try {
+          body = JSON.parse(init.body) as Record<string, unknown>;
+        } catch {
+          body = Object.fromEntries(new URLSearchParams(init.body));
+        }
+        calls.push({ method, body });
+        const replies = script[method];
+        if (replies !== undefined && replies.length > 0) return answer(replies.length > 1 ? (replies.shift() as SlackReply) : replies[0]);
+        if (method === 'chat.postMessage') return answer({ body: { ok: true, ts: `1764104900.0000${calls.length}` } });
+        if (method === 'files.getUploadURLExternal') return answer({ body: { ok: true, upload_url: 'https://files.example.com/upload/v1/abc', file_id: 'F0SCRIPT1' } });
+        return answer({ body: { ok: true, files: [{ id: 'F0SCRIPT1' }] } });
+      },
+      upload: async (_url, init) => {
+        uploads.push(init.body.byteLength);
+        if (upload !== undefined) return upload();
+        return { status: 200, headers: { get: () => null }, text: async () => 'OK' };
+      },
+      socket: () => {
+        throw new Error('a send opens no socket');
+      },
+      sleep: async () => {},
+      log: () => {},
+    });
+    return { calls, uploads, transport };
+  }
+
+  /** The chat posts one scripted Slack API received, each read as whether it carried blocks. */
+  const slackPosts = (calls: SlackCall[]): Array<[string, boolean]> => calls.filter((call) => call.method === 'chat.postMessage').map((call) => [String(call.body.text), call.body.blocks !== undefined]);
+
+  it('at most once: a Slack buttons prompt answered internal_error makes exactly one post and never falls to its numbered text', async () => {
+    const world = temporaryStateRoot();
+    storeConformanceSecrets(world);
+    enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key: 'notice-once-slack', channel: 'slack', conversationId: 'D07ADA0001', text: PROMPT, itemId: 'ny-once-slack', rich: { kind: 'buttons', fallback: PROMPT_FALLBACK } });
+    const { calls, transport } = slackScripted(world, { 'chat.postMessage': [{ body: { ok: false, error: 'internal_error' } }] });
+    await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { slack: transport }, hooks: choicesHook(['now', 'later', 'never']) });
+    expect(slackPosts(calls)).toEqual([[PROMPT, true]]);
+    const entry = readQueueEntry(world.stateRoot, world.identity, 'notice-once-slack');
+    expect(entry.ok && [entry.value.state, entry.value.parts.map((part) => part.form)]).toEqual(['unknown', ['buttons']]);
+  });
+
+  it('at most once: on Slack a server error, a timeout, a rate limit, an ambiguous or an unknown error code skips the fallback, and invalid_blocks takes it', async () => {
+    const cases: Array<[string, SlackReply, number]> = [
+      ['internal', { body: { ok: false, error: 'internal_error' } }, 1],
+      ['fatal', { body: { ok: false, error: 'fatal_error' } }, 1],
+      ['request-timeout', { body: { ok: false, error: 'request_timeout' } }, 1],
+      ['unavailable', { body: { ok: false, error: 'service_unavailable' } }, 1],
+      ['unknown-code', { body: { ok: false, error: 'something_new' } }, 1],
+      ['http-500', { status: 500, body: { ok: false } }, 1],
+      ['timeout', { throws: new DOMException('The operation was aborted due to timeout', 'TimeoutError') }, 1],
+      ['reset', { throws: Object.assign(new Error('read ECONNRESET'), { code: 'ECONNRESET' }) }, 1],
+      ['rate-limit', { status: 429, body: { ok: false, error: 'ratelimited' } }, 1],
+      ['invalid-blocks', { body: { ok: false, error: 'invalid_blocks' } }, 2],
+    ];
+    for (const [name, reply, posts] of cases) {
+      const key = `notice-slack-${name}`;
+      // Each case has a state root of its own, so a rate limit's pause on the channel never holds the next case.
+      const world = temporaryStateRoot();
+      storeConformanceSecrets(world);
+      enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key, channel: 'slack', conversationId: 'D07ADA0001', text: PROMPT, itemId: `ny-${key}`, rich: { kind: 'buttons', fallback: PROMPT_FALLBACK } });
+      const { calls, transport } = slackScripted(world, { 'chat.postMessage': [reply, { body: { ok: true, ts: '1764104900.000999' } }] });
+      await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { slack: transport }, hooks: choicesHook(['now', 'later', 'never']), only: key });
+      expect(slackPosts(calls).length, name).toBe(posts);
+      if (posts === 2) {
+        expect(slackPosts(calls)[1], name).toEqual([PROMPT_FALLBACK, false]);
+        expect(formsOf(world, key), name).toEqual(['numbered']);
+      }
+    }
+  });
+
+  it('at most once: on Telegram a server error, a timeout and a rate limit skip the fallback, and a refused keyboard takes it', async () => {
+    const cases: Array<[string, Reply, number]> = [
+      ['http-502', { status: 502, raw: 'Bad Gateway' }, 1],
+      ['timeout', { throws: 'The operation was aborted due to timeout' }, 1],
+      ['rate-limit', { status: 429, body: { ok: false, error_code: 429, description: 'Too Many Requests: retry after 3', parameters: { retry_after: 3 } } }, 1],
+      ['chat-gone', { status: 400, body: { ok: false, error_code: 400, description: 'Bad Request: chat not found' } }, 1],
+      ['keyboard', { status: 400, body: { ok: false, error_code: 400, description: 'Bad Request: BUTTON_DATA_INVALID' } }, 2],
+    ];
+    for (const [name, reply, posts] of cases) {
+      const key = `notice-telegram-${name}`;
+      // Each case has a state root of its own, so a rate limit's pause on the channel never holds the next case.
+      const world = temporaryStateRoot();
+      storeConformanceSecrets(world);
+      enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key, channel: 'telegram', conversationId: '81234567', text: PROMPT, itemId: `ny-${key}`, rich: { kind: 'buttons', fallback: PROMPT_FALLBACK } });
+      const wire = recordedFetch({ sendMessage: [reply, { body: { ok: true, result: { message_id: 77 } } }] });
+      await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { telegram: telegramTransport(world, world.identity, wire) }, hooks: choicesHook(['now', 'later', 'never']), only: key });
+      expect(wire.calls.length, name).toBe(posts);
+      if (posts === 2) expect([wire.calls[1]?.payload.text, wire.calls[1]?.payload.reply_markup, formsOf(world, key)], name).toEqual([PROMPT_FALLBACK, undefined, ['numbered']]);
+    }
+  });
+
+  it('upload: a Slack upload that times out before the share goes out as its link at once, never spending its attempts', async () => {
+    const world = temporaryStateRoot();
+    storeConformanceSecrets(world);
+    const path = stateFile(world, 'report.txt', 'report');
+    enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key: 'send-upload-slow', channel: 'slack', conversationId: 'C07REPORT', text: 'Report', rich: { kind: 'file', fallback: `Report: ${path}`, path } });
+    const { calls, uploads, transport } = slackScripted(world, {}, async () => {
+      throw new DOMException('The operation was aborted due to timeout', 'TimeoutError');
+    });
+    const report = await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { slack: transport } });
+    expect(report.lines.map((line) => line.state)).toEqual(['delivered']);
+    expect(uploads).toEqual([6]);
+    expect(calls.map((call) => call.method)).toEqual(['files.getUploadURLExternal', 'chat.postMessage']);
+    expect(slackPosts(calls)).toEqual([[`Report: ${path}`, false]]);
+    const entry = readQueueEntry(world.stateRoot, world.identity, 'send-upload-slow');
+    expect(entry.ok && [entry.value.attempts, entry.value.parts.map((part) => part.form)]).toEqual([1, ['link']]);
+  });
+
+  it('upload: a Slack share that may have landed ends unknown, and its link follows as a message that says so, never a second upload', async () => {
+    const world = temporaryStateRoot();
+    storeConformanceSecrets(world);
+    const path = stateFile(world, 'report.txt', 'report');
+    enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key: 'send-upload-maybe', channel: 'slack', conversationId: 'C07REPORT', text: 'Report', rich: { kind: 'file', fallback: `Report: ${path}`, path } });
+    const { calls, uploads, transport } = slackScripted(world, { 'files.completeUploadExternal': [{ body: { ok: false, error: 'internal_error' } }] });
+    await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { slack: transport } });
+    await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { slack: transport } });
+
+    expect(uploads).toHaveLength(1);
+    expect(calls.filter((call) => call.method === 'files.completeUploadExternal')).toHaveLength(1);
+    expect(slackPosts(calls)).toEqual([[`${UPLOAD_MAY_HAVE_LANDED_LINE}\nReport: ${path}`, false]]);
+    const entry = readQueueEntry(world.stateRoot, world.identity, 'send-upload-maybe');
+    expect(entry.ok && entry.value.state).toBe('unknown');
+    const link = readQueueEntry(world.stateRoot, world.identity, uploadLinkKey('send-upload-maybe'));
+    expect(link.ok && link.value.state).toBe('delivered');
+  });
+
+  it('upload: a Telegram upload that times out ends unknown, and its link follows as a message that says the file may have landed', async () => {
+    const world = temporaryStateRoot();
+    storeConformanceSecrets(world);
+    const path = stateFile(world, 'report.txt', 'report');
+    enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key: 'send-upload-tg', channel: 'telegram', conversationId: '81234567', text: 'Report', rich: { kind: 'file', fallback: `Report: ${path}`, path } });
+    const platform = fakePlatform('telegram');
+    let uploads = 0;
+    const transport = createTelegramTransport({
+      stateRoot: world.stateRoot,
+      identity: world.identity,
+      checkoutRoot: world.checkoutRoot,
+      secretName: 'telegram',
+      env: world.env,
+      resolveEnv: world.env,
+      fetch: platform.fetch,
+      upload: async () => {
+        uploads += 1;
+        throw new DOMException('The operation was aborted due to timeout', 'TimeoutError');
+      },
+      apiBase: 'http://127.0.0.1:9',
+      sleep: async () => {},
+      log: () => {},
+    });
+    await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { telegram: transport } });
+    await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { telegram: transport } });
+
+    expect(uploads).toBe(1);
+    const texts = platform.requests.filter((request) => request.url.endsWith('/sendMessage')).map((request) => (JSON.parse(request.body) as { text: string }).text);
+    expect(texts).toEqual([`${UPLOAD_MAY_HAVE_LANDED_LINE}\nReport: ${path}`]);
+    const entry = readQueueEntry(world.stateRoot, world.identity, 'send-upload-tg');
+    expect(entry.ok && entry.value.state).toBe('unknown');
+  });
+
+  it('file: a Telegram caption over 1,024 characters goes out as the caption, then the rest as a message after it', async () => {
+    const world = temporaryStateRoot();
+    storeConformanceSecrets(world);
+    const path = stateFile(world, 'report.txt', 'report');
+    const text = `${'c'.repeat(1024)}${'r'.repeat(10)}`;
+    const platform = fakePlatform('telegram');
+    const uploads: Upload[] = [];
+    const transport = createTelegramTransport({
+      stateRoot: world.stateRoot,
+      identity: world.identity,
+      checkoutRoot: world.checkoutRoot,
+      secretName: 'telegram',
+      env: world.env,
+      resolveEnv: world.env,
+      fetch: platform.fetch,
+      upload: async (url, init) => {
+        uploads.push({ url, body: init.body });
+        return { status: 200, headers: { get: () => null }, text: async () => JSON.stringify({ ok: true, result: { message_id: 950 } }) };
+      },
+      apiBase: 'http://127.0.0.1:9',
+      sleep: async () => {},
+      log: () => {},
+    });
+    enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key: 'send-file-caption', channel: 'telegram', conversationId: '81234567', text, rich: { kind: 'file', fallback: `Report: ${path}`, path } });
+    await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { telegram: transport } });
+
+    expect((uploads[0]?.body as FormData).get('caption')).toBe('c'.repeat(1024));
+    const texts = platform.requests.filter((request) => request.url.endsWith('/sendMessage')).map((request) => (JSON.parse(request.body) as { text: string }).text);
+    expect(texts).toEqual(['r'.repeat(10)]);
+    expect(formsOf(world, 'send-file-caption')).toEqual(['upload', 'plain']);
+  });
+});
+
+describe('slack reconcile looks a part up by the metadata it was posted with', () => {
+  /** A fetch that answers the history reads page by page and records each form it was posted. */
+  function historyFetch(pages: Array<Record<string, unknown> | { status: number; body: Record<string, unknown> }>): { fetch: FetchLike; forms: Array<{ method: string; form: Record<string, string>; contentType: string }> } {
+    const forms: Array<{ method: string; form: Record<string, string>; contentType: string }> = [];
+    const script = [...pages];
+    const fetchImpl: FetchLike = async (url, init) => {
+      const method = url.slice(url.lastIndexOf('/') + 1);
+      forms.push({ method, form: Object.fromEntries(new URLSearchParams(init.body)), contentType: init.headers['content-type'] ?? '' });
+      const next = script.length > 1 ? script.shift() : script[0];
+      const reply = next !== undefined && 'status' in next && typeof next.status === 'number' ? next as { status: number; body: Record<string, unknown> } : { status: 200, body: next ?? {} };
+      return { status: reply.status, headers: { get: () => null }, text: async () => JSON.stringify(reply.body) };
+    };
+    return { fetch: fetchImpl, forms };
+  }
+
+  /** One history message as the provider returns it with all metadata. */
+  const posted = (ts: string, key: string, part: number): Record<string, unknown> => ({
+    type: 'message',
+    ts,
+    text: 'hello',
+    metadata: { event_type: 'skilled_bots_send', event_payload: { key, part } },
+  });
+
+  const query = { idempotencyKey: 'send-abc', part: 1, conversationId: 'C0SLACK', threadId: null, notBefore: new Date('2026-12-12T11:00:00Z') };
+
+  it('slack reconcile answers sent with the ts of the message that carries the key and the part', async () => {
+    const world = tokenWorld();
+    const wire = historyFetch([{ ok: true, messages: [posted('1.1', 'send-abc', 0), posted('1.2', 'send-abc', 1), posted('1.3', 'send-other', 1)], has_more: false }]);
+
+    const answer = await slackTransport(world, world.identity, wire, fakeSockets().factory).reconcile?.(query);
+
+    expect(answer).toEqual({ kind: 'sent', platformMessageId: '1.2' });
+    expect(wire.forms).toEqual([{
+      method: 'conversations.history',
+      form: { channel: 'C0SLACK', oldest: '1797073200.000000', inclusive: 'true', limit: '200', include_all_metadata: 'true' },
+      contentType: 'application/x-www-form-urlencoded',
+    }]);
+  });
+
+  it('slack reconcile reads every page and a thread through its replies, and still never reads an absent post as not sent', async () => {
+    const world = tokenWorld();
+    const wire = historyFetch([
+      { ok: true, messages: [posted('1.1', 'send-abc', 0)], has_more: true, response_metadata: { next_cursor: 'page2' } },
+      { ok: true, messages: [], has_more: false },
+    ]);
+
+    const answer = await slackTransport(world, world.identity, wire, fakeSockets().factory).reconcile?.({ ...query, threadId: '1765000000.000100' });
+
+    // A person may have deleted the post, or the host clock may have started the read after it, so no match proves nothing.
+    expect(answer?.kind).toBe('unresolved');
+    expect(wire.forms.map((call) => [call.method, call.form.ts, call.form.cursor])).toEqual([
+      ['conversations.replies', '1765000000.000100', undefined],
+      ['conversations.replies', '1765000000.000100', 'page2'],
+    ]);
+  });
+
+  it('slack reconcile runs on the listener tick and settles an unknown entry without posting anything', async () => {
+    const world = temporaryStateRoot();
+    storeSlackTokens(world.stateRoot, world.identity);
+    const stopped = new Date(Date.now() - 10 * 60_000);
+    const made = enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key: 'send-tick', channel: 'slack', conversationId: SLACK_CHAT, text: 'hello', now: stopped });
+    if (!made.ok) throw new Error(made.reason);
+    writeStateFile(queueEntryFile(world.stateRoot, world.identity, 'send-tick'), {
+      ...made.value.entry,
+      state: 'unknown',
+      nextAttemptAt: null,
+      updatedAt: stopped.toISOString(),
+      parts: [{ text: 'hello', state: 'unknown', platformMessageIds: [], postedIn: { conversationId: SLACK_CHAT, threadId: null } }],
+    });
+
+    const json = recordedFetch({
+      'auth.test': { body: fixture('slack-auth-test.json') },
+      'apps.connections.open': { body: fixture('slack-connections-open.json') },
+    });
+    const methods: string[] = [];
+    const fetchImpl: FetchLike = async (url, init) => {
+      const method = url.slice(url.lastIndexOf('/') + 1);
+      methods.push(method);
+      if (method !== 'conversations.history') return json.fetch(url, init);
+      const body = { ok: true, has_more: false, messages: [posted('1765540800.000300', 'send-tick', 0)] };
+      return { status: 200, headers: { get: () => null }, text: async () => JSON.stringify(body) };
+    };
+    const controller = new AbortController();
+    const out = collect();
+    const run = runChannelVerb(['channel', 'listen', 'slack', '--repo', world.checkoutRoot], {}, {
+      env: world.env,
+      stdout: out,
+      stderr: collect(),
+      fetch: fetchImpl,
+      socket: fakeSockets().factory,
+      sleep: async () => {},
+      tickMs: 20,
+      signal: controller.signal,
+    });
+    try {
+      await waitFor(() => {
+        const read = readQueueEntry(world.stateRoot, world.identity, 'send-tick');
+        return read.ok && read.value.state === 'delivered';
+      });
+    } finally {
+      controller.abort();
+    }
+    expect(await run).toBe(0);
+    expect(out.text()).toContain('bots: channel slack: send-tick delivered (the provider holds part 1 of 1, so the message arrived)');
+    expect(methods).not.toContain('chat.postMessage');
+  }, 60_000);
+
+  it('slack reconcile stays unresolved on a refused read and on a history past the page cap', async () => {
+    const world = tokenWorld();
+    const refused = historyFetch([{ ok: false, error: 'missing_scope' }]);
+    expect(await slackTransport(world, world.identity, refused, fakeSockets().factory).reconcile?.(query)).toEqual({
+      kind: 'unresolved',
+      detail: 'conversations.history failed: HTTP 200 missing_scope',
+    });
+
+    const endless = historyFetch([{ ok: true, messages: [], has_more: true, response_metadata: { next_cursor: 'more' } }]);
+    expect(await slackTransport(world, world.identity, endless, fakeSockets().factory).reconcile?.(query)).toEqual({
+      kind: 'unresolved',
+      detail: `conversations.history holds more than ${SLACK_RECONCILE_PAGES} pages since the send`,
+    });
+    expect(endless.forms).toHaveLength(SLACK_RECONCILE_PAGES);
+
+    const bodiless = historyFetch([{ ok: true, has_more: false }]);
+    expect(await slackTransport(world, world.identity, bodiless, fakeSockets().factory).reconcile?.(query)).toEqual({
+      kind: 'unresolved',
+      detail: 'conversations.history answered with no message list',
+    });
+  });
+
+  it('slack reports a metadata-refused post as not posted when the record of the refusal cannot be written', async () => {
+    const world = tokenWorld();
+    const folder = dirname(slackNoMetadataFile(world.stateRoot, world.identity, 'slack'));
+    mkdirSync(folder, { recursive: true });
+    const wire = recordedFetch({ 'chat.postMessage': { body: { ok: false, error: 'invalid_metadata_format' } } });
+    chmodSync(folder, 0o500);
+    let sent: Awaited<ReturnType<SlackTransport['send']>>;
+    try {
+      sent = await slackTransport(world, world.identity, wire, fakeSockets().factory).send({ kind: 'text', idempotencyKey: 'send-meta3', conversationId: 'C0SLACK', text: 'one', itemId: null, choices: null });
+    } finally {
+      chmodSync(folder, 0o700);
+    }
+
+    expect(sent.ok ? null : [sent.error.kind, sent.error.sentBeforeError]).toEqual(['slack-metadata-flag-unwritable', false]);
+    expect(wire.calls).toHaveLength(1);
+    expect(existsSync(slackNoMetadataFile(world.stateRoot, world.identity, 'slack'))).toBe(false);
+  });
+
+  it('slack posts again without metadata once a workspace refuses it, remembers that, and stops looking posts up', async () => {
+    const world = tokenWorld();
+    const wire = recordedFetch({
+      'chat.postMessage': [
+        { body: { ok: false, error: 'invalid_metadata_format' } },
+        { body: { ok: true, channel: 'C0SLACK', ts: '1.1' } },
+        { body: { ok: true, channel: 'C0SLACK', ts: '1.2' } },
+      ],
+    });
+    const transport = slackTransport(world, world.identity, wire, fakeSockets().factory);
+
+    const first = await transport.send({ kind: 'text', idempotencyKey: 'send-meta1', conversationId: 'C0SLACK', text: 'one', itemId: null, choices: null });
+    expect(first).toEqual({ ok: true, receipt: { platformMessageIds: ['1.1'], primaryPlatformMessageId: '1.1' } });
+    // A transport built later, as the next process would, reads the refusal from the state file.
+    const later = slackTransport(world, world.identity, wire, fakeSockets().factory);
+    const second = await later.send({ kind: 'text', idempotencyKey: 'send-meta2', conversationId: 'C0SLACK', text: 'two', itemId: null, choices: null });
+    expect(second.ok).toBe(true);
+
+    expect(wire.calls.map((call) => call.payload.metadata !== undefined)).toEqual([true, false, false]);
+    expect(existsSync(slackNoMetadataFile(world.stateRoot, world.identity, 'slack'))).toBe(true);
+    expect(await later.reconcile?.(query)).toEqual({ kind: 'unresolved', detail: 'this workspace refuses message metadata, so a post cannot be looked up' });
+  });
 });

@@ -6,7 +6,7 @@ trigger_phrases:
   - "advisor cli fallback"
   - "trusted mutation gate"
   - "SYSTEM_SKILLED_ADVISOR_CLI_TRUSTED"
-version: 0.8.5.0
+version: 0.8.6.0
 ---
 
 # Daemon-backed skill-advisor CLI
@@ -54,7 +54,7 @@ A resident daemon started from an older build rejects the newer request options 
 | `runtime/skill-advisor-cli-manifest.ts` | CLI manifest | Hand-maintained command registry, held byte-identical to `TOOL_DEFINITIONS` by the manifest parity suite |
 | `runtime/advisor-server.ts` | Daemon | Daemon-side trust default (`SYSTEM_SKILLED_ADVISOR_TRUST_DEFAULT`) |
 | `.skilled/bin/skill-advisor.cjs` | Advisor CLI | The plugin's advisor path: front door over the daemon-backed commands |
-| `hooks/lib/skill-advisor-cli-fallback.ts` | Hook helper | Shared CLI fallback that runs `--no-warm-only` for the Claude prompt handler, which the Pi, DSH and Vibe adapters also call |
+| `hooks/lib/skill-advisor-cli-fallback.ts` | Hook helper | Shared CLI fallback that runs `--no-warm-only` for the Claude prompt handler, which the Pi and Vibe adapters also call |
 
 ### Validation And Tests
 

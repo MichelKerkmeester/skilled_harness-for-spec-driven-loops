@@ -223,7 +223,7 @@ Rules the sequence fixes:
 
 ## 5. THE CLASSIFIER
 
-The six kinds in this plan's own order, then the declaration floor, then `other`. The order follows the rows of OpenBot's "What asks" table, and no OpenBot line ranks the kinds. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md:38-43]
+The six kinds in this plan's own order, then the declaration floor, then `other`. The order follows the rows of OpenBot's "What asks" table, and no OpenBot line ranks the kinds. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md:38-43]
 
 ```mermaid
 flowchart TD
@@ -264,7 +264,7 @@ Rules the flow fixes:
 
 ## 6. THE LADDER
 
-Four rungs and a fallback. Only rung 1 and the fallback are implemented, and the diagram marks the three that are not. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md:3]
+Four rungs and a fallback. Only rung 1 and the fallback are implemented, and the diagram marks the three that are not. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md:3]
 
 ```mermaid
 flowchart TD

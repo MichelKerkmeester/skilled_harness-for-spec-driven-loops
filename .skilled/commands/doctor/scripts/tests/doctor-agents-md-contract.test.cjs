@@ -137,14 +137,12 @@ test('the route manifest header lists every router file in the folder', () => {
 
 test('the writing routes name every place the engines write and nothing else', () => {
   const embed = routeFor('embed').gate3_location;
-  // Exactly the five paths a composition writes, the backup that makes the write reversible and
+  // Exactly the three paths a composition writes, the backup that makes the write reversible and
   // the digest that decides whether the approved bytes are the bytes on disk.
   for (const expected of [
     /AGENTS\.md/,
     /CLAUDE\.md/,
     /\.codex\/AGENTS\.md/,
-    /\.cursor\/rules\/repo-local\.md/,
-    /\.cursor\/rules\/skill-routing\.md/,
     /backup/i,
     /plan digest/i,
   ]) {
@@ -646,8 +644,8 @@ test('every phrase on the three routes ranks its own route first', () => {
 // ─────────────────────────────────────────────────────────────────────────────
 
 // A line an engine prints and neither the workflow keep-list nor the presentation names is
-// a line an agent can only drop, and a dropped pointer-sync line is a mirror reported as
-// verified when nothing wrote it.
+// a line an agent can only drop, and a dropped line is work reported as done when nothing
+// did it.
 const embedRun = (args) => {
   const result = spawnSync(process.execPath, [EMBED_SCRIPT, ...args], { encoding: 'utf8', input: '' });
   return { code: result.status, out: result.stdout || '', err: result.stderr || '' };
@@ -716,7 +714,6 @@ const PRINTED_FIELDS = new Map([
   ['plan-digest', { shown: /^Plan digest: /mu, kept: /the plan-digest line/u }],
   ['wrote', { shown: /^Files changed: /mu, kept: /one wrote or removed line per path/u }],
   ['removed', { shown: /^Files changed: /mu, kept: /one wrote or removed line per path/u }],
-  ['pointer-sync', { shown: /^Pointer sync: /mu, kept: /the pointer-sync line/u }],
   ['check-after', { shown: /^Re-read: /mu, kept: /the check-after line/u }],
   ['cp', { shown: /one copy line per overwritten file/u, kept: /one copy line per overwritten file/u }],
 ]);
@@ -746,12 +743,6 @@ test('every field the writing engines print has a field in the presentation and 
   assert.equal(printField(applied.out, 'backup'), printField(planned.out, 'backup'), 'apply backs up where the plan pointed');
   assert.equal(printField(applied.out, 'undo'), printField(planned.out, 'undo'), 'the undo that was approved is the undo apply printed');
 
-  // The generator rewrites an existing pointer file and never creates a missing one, so a
-  // repository without one carries a nonzero verdict on a run that still ends STATUS=OK.
-  // That is the case the result template has to be able to show.
-  assert.match(applied.out, /^pointer-sync: exit 1 \(.*skill-routing\.md: missing/mu);
-  assert.doesNotMatch(applied.out, /wrote \.cursor\/rules\/skill-routing\.md/u);
-
   const printed = [...printedLabels(planned.out), ...printedLabels(applied.out)];
   const unnamed = [...new Set(printed)].filter((label) => !PRINTED_FIELDS.has(label)).sort();
   assert.deepEqual(unnamed, [], 'an engine line no field carries');
@@ -762,17 +753,14 @@ test('every field the writing engines print has a field in the presentation and 
     assert.ok(where.shown.test(PRESENTATION), `${label}: the presentation shows no field for it`);
   }
 
-  // The restore templates carry the same obligation. The apply above created a .cursor
-  // folder for the mirror, so its plan prints the folder lines the result has to be able
-  // to show, and the run that removes them prints the other form of the same line.
+  // The restore templates carry the same obligation, so a plan and the run it approves
+  // both print through them.
   const backup = printField(applied.out, 'backup');
   const restorePlan = embedRun(['restore', `--run=${backup}`, '--root', dir, '--dry-run']);
   assert.equal(restorePlan.code, 0, restorePlan.err);
-  assert.match(restorePlan.out, /^restore \.cursor\/rules\/: remove if empty \(this run created it\)$/mu);
 
   const restored = embedRun(['restore', `--run=${backup}`, '--root', dir, '--yes']);
   assert.equal(restored.code, 0, restored.err);
-  assert.match(restored.out, /^restore \.cursor\/rules\/: removed the empty folder this run created$/mu);
 
   const restorePrinted = [...printedLabels(restorePlan.out), ...printedLabels(restored.out)];
   const restoreUnnamed = [...new Set(restorePrinted)].filter((label) => !RESTORE_FIELDS.has(label)).sort();
@@ -812,28 +800,4 @@ test('a plan whose backup falls outside the repository names the backup note', (
   assert.match(PRESENTATION, /<create\|replace\|remove\|unchanged>/u);
   assert.match(PRESENTATION, /^Backup note: /mu);
   assert.match(phaseText(EMBED_WORKFLOW, 'phase_2_plan'), /backup-fallback/u);
-});
-
-test('an embed whose pointer sync did not verify names the mirror it could not write', () => {
-  const embedded = PRESENTATION.split('### Embedded')[1].split('### Unchanged')[0];
-  for (const name of ['Pointer sync:', 'Next:']) {
-    assert.match(embedded, new RegExp(`^${name} `, 'mu'), `${name} is not a field of the result`);
-  }
-
-  const write = phaseText(EMBED_WORKFLOW, 'phase_4_write');
-  assert.match(write, /nonzero/u);
-  assert.match(write, /Next:.*\/doctor:runtime-mirrors/u, 'a nonzero pointer sync names the mirror route as the next step');
-  assert.match(write, /never creates/u, 'the generator cannot create a missing pointer file');
-  assert.match(write, /Files changed/u, 'the file it cannot create is never listed as written');
-
-  // A repair for the row the re-read still reports, and a next step for the line that says
-  // why: the check route can only report that row again.
-  const troubleshooting = PRESENTATION.split('## 7. Troubleshooting Display')[1].split(/\n## 8\./u)[0];
-  const row = troubleshooting.split('\n').find((line) => /^\| `A10`/u.test(line));
-  assert.ok(row, 'the troubleshooting table has no A10 row');
-  assert.match(row, /\/doctor:runtime-mirrors/u);
-
-  const nextRow = PRESENTATION.split('## 8. Next Step')[1].split('\n').find((line) => /pointer-sync/u.test(line));
-  assert.ok(nextRow, 'the next-step table has no pointer-sync row');
-  assert.match(nextRow, /\/doctor:runtime-mirrors/u);
 });

@@ -54,7 +54,7 @@ The lane writes one research document and one clone index and changes no product
 Read-only code review
 
 ### Key Components
-- **Clone index**: `context/REFERENCE-REPOS.md` names each clone's URL, license, commit and folder so a later lane can find and trust it.
+- **Clone index**: `context/repositories/REFERENCE-REPOS.md` names each clone's URL, license, commit and folder so a later lane can find and trust it.
 - **Findings**: `research/research.md` holds the confirmation table, claim checks, score tables and ranked adoption lists.
 
 ### Data Flow
@@ -67,7 +67,7 @@ A name from the write-up goes to web search, then to `gh api` for the canonical 
 <!-- ANCHOR:phases -->
 ## 4. IMPLEMENTATION PHASES
 
-Setup reads the skill's `README.md` and `ARCHITECTURE.md` and confirms each repo by `gh api`. Implementation clones the confirmed repos, writes `context/REFERENCE-REPOS.md` and writes `research/research.md` from targeted code reads. Verification checks the clone count and runs the recursive strict validate on the 004 parent. The ordered work is in `tasks.md`.
+Setup reads the skill's `README.md` and `ARCHITECTURE.md` and confirms each repo by `gh api`. Implementation clones the confirmed repos, writes `context/repositories/REFERENCE-REPOS.md` and writes `research/research.md` from targeted code reads. Verification checks the clone count and runs the recursive strict validate on the 004 parent. The ordered work is in `tasks.md`.
 <!-- /ANCHOR:phases -->
 
 ---
@@ -75,7 +75,7 @@ Setup reads the skill's `README.md` and `ARCHITECTURE.md` and confirms each repo
 <!-- ANCHOR:testing -->
 ## 5. TESTING STRATEGY
 
-`rg -c '^\| .* \| https://github.com/' specs/system-skilled-bots/context/REFERENCE-REPOS.md` prints 22 after the Tellurion lane (21 before it), and the recursive strict validate prints `RESULT: PASSED`. Citation line numbers were spot-checked with `grep -n` against the clones.
+`rg -c '^\| .* \| https://github.com/' specs/system-skilled-bots/context/repositories/REFERENCE-REPOS.md` prints 22 after the Tellurion lane (21 before it), and the recursive strict validate prints `RESULT: PASSED`. Citation line numbers were spot-checked with `grep -n` against the clones.
 <!-- /ANCHOR:testing -->
 
 ---
@@ -91,7 +91,7 @@ Setup reads the skill's `README.md` and `ARCHITECTURE.md` and confirms each repo
 <!-- ANCHOR:rollback -->
 ## 7. ROLLBACK PLAN
 
-Trigger: the review is withdrawn. Delete this folder and the `*-main` folders that `context/REFERENCE-REPOS.md` lists, then delete that index. No product file changed.
+Trigger: the review is withdrawn. Delete this folder and the `*-main` folders that `context/repositories/REFERENCE-REPOS.md` lists, then delete that index. No product file changed.
 <!-- /ANCHOR:rollback -->
 
 ---

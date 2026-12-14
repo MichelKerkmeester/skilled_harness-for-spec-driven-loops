@@ -5,15 +5,15 @@ trigger_phrases:
   - "runtime hook authoring"
   - "hook entrypoints registration"
   - "dynamic load hook pattern"
-  - "claude cursor opencode copilot hooks"
+  - "claude opencode copilot hooks"
 importance_tier: normal
 contextType: implementation
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # Runtime Hooks - Entrypoint Authoring, Wiring, and Maintenance
 
-Reference for the current runtime-hook surfaces in this workspace: checked-in Claude Code hook wiring, checked-in Cursor CLI/editor hook wiring, OpenCode plugin-bridge delivery, and GitHub/Copilot-adjacent hook wrappers. Keep this file aligned with the authoritative hook contract in `system-spec-kit/references/config/hook-system.md` and the live runtime wiring in `.claude/settings.json` / `.cursor/hooks.json`.
+Reference for the current runtime-hook surfaces in this workspace: checked-in Claude Code hook wiring, OpenCode plugin-bridge delivery, and GitHub/Copilot-adjacent hook wrappers. Keep this file aligned with the authoritative hook contract in `system-spec-kit/references/config/hook-system.md` and the live runtime wiring in `.claude/settings.json`.
 
 ---
 
@@ -29,7 +29,7 @@ This reference documents the runtime-hook entrypoint pattern for OpenCode-family
 - Adding a new hook to one or more runtimes
 - Removing a hook (must update both source and runtime registration)
 - Triaging a static analysis report flagging hook code as dead
-- Reviewing parity across the four runtimes
+- Reviewing parity across the three runtimes
 
 ### Core Principle
 
@@ -42,8 +42,6 @@ This reference documents the runtime-hook entrypoint pattern for OpenCode-family
 | Hook system reference | `.skilled/skills/system-spec-kit/references/config/hook-system.md` | Runtime-specific hook system deep-dive |
 | Hook helper inventory | `.skilled/skills/system-spec-kit/runtime/hooks/README.md` | Current hook helper tree; states OpenCode advice is delivered by the plugin |
 | Claude settings | `.claude/settings.json` | Live checked-in Claude hook wiring |
-| Cursor hooks | `.cursor/hooks.json` | Live checked-in Cursor CLI/editor hook wiring |
-| Cursor hook contract | `.skilled/skills/system-cli-orchestration/cli-cursor/references/hook-contract.md` | Cursor-specific hook schema, discovery order, and event-delivery caveats |
 | OpenCode skill-advisor plugin | `.opencode/plugins/system-skilled-advisor.js` | OpenCode prompt-time advisor plugin using `experimental.chat.system.transform` |
 | Advisor CLI front door | `.skilled/bin/skill-advisor.cjs` | The nine-command CLI the plugin spawns for every advisor call |
 
@@ -58,7 +56,6 @@ Static `import` analysis (e.g. `tsc --noUnusedLocals`, `ts-prune`, `knip`) walks
 | Surface | Registration source | Wiring shape |
 |---|---|---|
 | Claude Code | `.claude/settings.json` | Nested `hooks.<Event>[].hooks[]` array; each entry has `type: "command"` + `command` string |
-| Cursor CLI | `.cursor/hooks.json` (project scope; merges with `~/.cursor/hooks.json` user scope, shared with the Cursor editor) | Flat `hooks.<event>[]` array; each entry has `command`, `type: "command"`, `timeout`, and an optional `matcher` for tool-name-scoped routing |
 | OpenCode | `.opencode/plugins/*.js` and user/workspace OpenCode runtime config | Plugin objects exposing `experimental.chat.system.transform`, `event`, and/or tools |
 | GitHub/Copilot side | lifecycle scripts under `.github/hooks/scripts/` | Copilot session-priming scripts; no checked-in wrapper config |
 
@@ -111,75 +108,7 @@ The nested shape (`hooks.<Event>[].hooks[]`) is required. A flat shape with top-
 
 ---
 
-## 4. CURSOR HOOKS
-
-Cursor CLI hook wiring is checked in at `.cursor/hooks.json` (project scope). Unlike every sibling runtime, this file is **the exact same hooks.json the Cursor desktop editor reads** — project scope merges with (does not shadow) the pre-existing `~/.cursor/hooks.json` user scope, so registering a hook here also applies to any teammate opening this repo in the editor. Use `.cursor/hooks.json` as the live wiring source for matchers, command strings, and timeouts.
-
-| Event | Matcher | Command | Timeout | Purpose |
-|---|---|---:|---:|---|
-| `sessionStart` | none | `node .skilled/skills/system-spec-kit/runtime/dist/hooks/cursor/session-start.js` | 10 | Startup context priming (proxies to `session-prime.js`). |
-| `sessionStart` | none | `node .skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-prebind.mjs` | 10 | Validates `SYSTEM_SPEC_FOLDER` or opens explicitly enabled Gate-3 state for an identifiable top-level session. |
-| `sessionStart` | none | `bash .skilled/bin/worktree-guard.sh` | 10 | Workspace safety guard. |
-| `sessionStart` | none | `bash .skilled/bin/check-git-hooks.sh` | 10 | Git-hooks-installed guard. |
-| `sessionStart` | none | `python3 .skilled/skills/sk-code/sk-code-quality/scripts/check-dist-staleness.sh --all` | 10 | Dist-staleness warning across every watched package. |
-| `sessionStart` | none | `node .skilled/bin/install-codex-hooks.mjs --check` | 10 | Codex hook-drift warning. |
-| `sessionEnd` | none | `node .skilled/skills/system-spec-kit/runtime/dist/hooks/cursor/session-end.js` | 10 | Session-stop accounting (proxies to `session-stop.js`; Cursor's `stop` event never fires under the CLI, so `sessionEnd` is the confirmed substitute). |
-| `sessionEnd` | none | `bash .skilled/scripts/session-cleanup.sh` | 10 | Session-scoped MCP-helper cleanup. |
-| `preToolUse` | none | `node .skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-enforce.mjs` | 10 | Evaluates the shared spec-gate mutation policy before every tool call (`Shell`/`Write`). |
-| `preToolUse` | `Task` | `node .skilled/hooks/subagent-dispatch-guard/cursor/task-dispatch-guard.mjs` | 10 | Deep-loop dispatch policy for a delegated subagent (`Task`) tool call; fires alongside the unmatched entry above, not instead of it. |
-| `postToolUse` | none | `node .skilled/skills/system-spec-kit/runtime/hooks/cursor/post-tool-use.mjs` | 10 | Chains `Write`/`Shell` tool calls into the Claude post-edit-quality, code-graph-freshness, and CLI-dispatch-audit hooks. |
-| `beforeSubmitPrompt` | none | `node .skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-classify.mjs` | 10 | Advisory Gate-3 classification. Registered for parity; confirmed dormant under the installed CLI build (event never fires). |
-| `beforeSubmitPrompt` | none | `node .skilled/skills/system-spec-kit/runtime/dist/hooks/cursor/user-prompt-submit.js` | 10 | Prompt-time skill-advisor brief. Registered for parity; confirmed dormant alongside the classify hook above. |
-| `beforeMCPExecution` | none | `node .skilled/hooks/mcp-route-guard/cursor/mcp-route-guard.mjs` | 10 | Advises routing an external MCP call through Code Mode. Recombines Cursor's split `mcp_server_name` + bare `tool_name` into the packed shape the shared core parses (see the split-shape caveat below). |
-| `preCompact` | none | `node .skilled/skills/system-spec-kit/runtime/dist/hooks/cursor/precompact.js` | 10 | Compaction payload pre-caching (proxies to `compact-inject.js`). Registered for parity; delivery unconfirmed and untestable in isolation (no CLI-reachable compaction trigger exists). |
-
-Helper module (statically imported by every entrypoint, NOT directly wired): `shared.ts` — the Cursor-to-Claude payload bridge (`readCursorHookInput`, `toClaudeShape`, `runClaudeHookAdapter`, `emitCursorResponse`).
-
-### Wiring Shape
-
-```jsonc
-"preToolUse": [
-  {
-    "command": "node .skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-enforce.mjs",
-    "type": "command",
-    "timeout": 10
-  },
-  {
-    "command": "node .skilled/hooks/subagent-dispatch-guard/cursor/task-dispatch-guard.mjs",
-    "type": "command",
-    "matcher": "Task",
-    "timeout": 10
-  }
-]
-```
-
-The flat shape (`hooks.<event>[]`, each entry optionally carrying `matcher`) is Cursor's own schema — distinct from Claude's nested `hooks.<Event>[].hooks[]` shape above. A `matcher`-scoped entry fires alongside an unmatched entry for the same event, not instead of it (confirmed live: a `Task` tool call fires both the unmatched `spec-gate-enforce.mjs` entry and the `matcher: "Task"` entry).
-
-### Startup Prebinding Boundary
-
-`spec-gate-prebind.mjs` compensates only for Cursor CLI's missing prompt-classification delivery. It writes no state for disabled sessions, dispatched children, malformed input, or missing session identity; enforcement remains off unless `SYSTEM_SPEC_GATE_ENFORCE=1` is explicitly present.
-
-### MCP Config And The Split-Shape Caveat
-
-- `.cursor/mcp.json` is a symlink to the repo's own `.mcp.json`.
-- Cursor's documented MCP schema is byte-compatible with Claude's (`mcpServers` / `command` string / `args` array / `env` object), so one file serves both.
-- `opencode.json` cannot participate — its schema differs (`mcp` key, `command` as an array, `environment` rather than `env`).
-- Cursor's MCP hook payloads split the server and tool across **two** fields — `mcp_server_name: "sequential_thinking"` alongside a BARE `tool_name: "sequentialthinking"` — where Claude packs both into one `mcp__<server>__<tool>` string.
-- The shared `mcp-route-guard` core parses only the packed forms, so a Cursor adapter MUST recombine the two fields before forwarding; passing the bare tool name through matches nothing and the guard silently never advises.
-- Confirmed by testing the core directly: `mcp__figma__get_screenshot` and `figma_get_screenshot` both advise, bare `get_screenshot` does not.
-- `afterMCPExecution` also fires (adding `result_json` + `duration`) but has no Claude-side counterpart to proxy to, so nothing is wired for it.
-
-### Discovery Mirror — `.cursor/hooks/`
-
-- `.cursor/hooks/` holds a symlink to every file `.cursor/hooks.json` invokes, purely so the scripts are visible at Cursor's own documented conventional path (`.cursor/hooks/<script>`).
-- `.cursor/hooks.json`'s `command` fields still point at the real paths above, not these symlinks.
-- Invoking `session-start.js`/`session-end.js`/`user-prompt-submit.js`/`precompact.js` through the symlink produces **zero output** (confirmed by direct testing): each compiles from a `.ts` source ending in `runCursorHook(import.meta.url, main)`, whose entrypoint guard compares `process.argv[1]` (stays the symlink path) against the ESM-loader-resolved `import.meta.url` (resolves through the symlink to the real path) — they never match, so `main()` never runs.
-- The plain `.mjs` files have no such guard and work through either path, but every `command` entry stays pointed at the real path for consistency.
-- See `.cursor/hooks/README.md` for the full explanation.
-
----
-
-## 5. SKILLED HOOKS
+## 4. SKILLED HOOKS
 
 The removed `system-spec-kit/runtime/hooks/opencode/` suite is not present in this checkout. Current OpenCode prompt-time advice is delivered by the plugin:
 
@@ -194,7 +123,7 @@ Deprecated/stale references to `system-spec-kit/runtime/hooks/opencode/*` should
 
 ---
 
-## 6. GITHUB / COPILOT SIDE
+## 5. GITHUB / COPILOT SIDE
 
 The removed `system-spec-kit/runtime/hooks/copilot/` suite is not present in this checkout. There is no longer a checked-in Copilot bridge wrapper; the `.github/hooks/scripts/` lifecycle scripts remain and run the spec-kit Copilot session-priming.
 
@@ -202,7 +131,7 @@ Do not copy the Claude nested hook block into GitHub/Copilot-facing files. `hook
 
 ---
 
-## 7. MAINTENANCE CHECKLIST
+## 6. MAINTENANCE CHECKLIST
 
 ### Editing an Existing Hook
 
@@ -221,7 +150,7 @@ Do not copy the Claude nested hook block into GitHub/Copilot-facing files. `hook
 □ Register the wiring entry in the matching runtime registration surface
 □ Build to confirm any required dist artifact emits
 □ Smoke-test with the runtime's documented invocation form (advisor hook ref §4 has examples)
-□ Consider parity: if the feature applies to other runtimes, register there too (see §7)
+□ Consider parity: if the feature applies to other runtimes, register there too (see §6)
 ```
 
 ### Removing a Hook
@@ -240,14 +169,14 @@ Hooks are RUNTIME-SPECIFIC. Adding `compact-inject` to Claude does NOT auto-add 
 
 | Question | Action |
 |---|---|
-| Does the feature need session-start priming? | Add to the runtime's startup/session surface; for Claude this is `SessionStart` in `.claude/settings.json`, for Cursor this is `sessionStart` in `.cursor/hooks.json`. |
-| Does the feature run per-prompt? | Add to the runtime's prompt surface; for OpenCode advisor context this is the plugin bridge, for Cursor this is `beforeSubmitPrompt` (confirmed dormant under the current CLI build — register for parity, do not assume delivery). |
-| Does the feature run on compaction? | Map runtime-specific event names; for Claude this is `PreCompact` in `.claude/settings.json`, for Cursor this is `preCompact` in `.cursor/hooks.json` (also unconfirmed/untestable in isolation). |
-| Does the feature need per-tool routing? | Only Cursor's schema supports a `matcher` field for a SECOND entry on the same event (e.g. `preToolUse` + `matcher: "Task"`) that fires alongside, not instead of, an unmatched entry; Claude achieves the same via its own nested `matcher` field per event. |
+| Does the feature need session-start priming? | Add to the runtime's startup/session surface; for Claude this is `SessionStart` in `.claude/settings.json`. |
+| Does the feature run per-prompt? | Add to the runtime's prompt surface; for OpenCode advisor context this is the plugin bridge. |
+| Does the feature run on compaction? | Map runtime-specific event names; for Claude this is `PreCompact` in `.claude/settings.json`. |
+| Does the feature need per-tool routing? | Claude expresses per-tool routing through its own nested `matcher` field on each event entry. |
 
 ---
 
-## 8. RELATED RESOURCES
+## 7. RELATED RESOURCES
 
 ### Canonical Evidence
 

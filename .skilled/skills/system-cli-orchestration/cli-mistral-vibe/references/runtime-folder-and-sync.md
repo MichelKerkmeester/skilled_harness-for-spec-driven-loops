@@ -10,7 +10,7 @@ trigger_phrases:
   - "vibe home isolation"
 importance_tier: normal
 contextType: implementation
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # Mistral Vibe - Runtime Folder and Sync
@@ -81,7 +81,7 @@ There is no `.vibe/commands/`. Vibe has no command-file loader and no `$ARGUMENT
 
 ## 3. LAYOUT
 
-The folder mirrors the `.dsh/` split: a hand-authored config and sync manifest, generated mirrors of the agent, skill and prompt sources, and hand-authored guard files that another phase owns.
+The folder splits the same way: a hand-authored config and sync manifest, generated mirrors of the agent, skill and prompt sources, and hand-authored guard files that another phase owns.
 
 | Path | Kind | Source | Holds |
 |---|---|---|---|
@@ -161,6 +161,5 @@ The schema describes `skill_paths` as additional directories to search, absolute
 
 - [providers-and-models.md](./providers-and-models.md) - the `mistral` provider row, the two model rows and the `allowed_models` close this config carries.
 - [cli-reference.md](./cli-reference.md) - the flag set, including `--trust`, and the dispatch shape.
-- [../../cli-deepseek-harness/references/runtime-folder-and-sync.md](../../cli-deepseek-harness/references/runtime-folder-and-sync.md) - the same three-way split for `.dsh/`, which this folder mirrors.
 - [../hard-rules.json](../hard-rules.json) - the `isolated-vibe-home` rule.
 - `.vibe/SYNC.md` - the inventory and drift commands the runtime-folder phase writes.

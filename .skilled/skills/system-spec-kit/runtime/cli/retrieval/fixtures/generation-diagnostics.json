@@ -1,11 +1,11 @@
 {
   "counts": {
     "duplicate-phrase": 50,
-    "missing-frontmatter": 7862,
-    "ok": 21538,
+    "missing-frontmatter": 7446,
+    "ok": 22021,
     "valid-empty-list": 1583
   },
-  "documentsScanned": 31033,
+  "documentsScanned": 31100,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,32 +17,38 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "56d650a546d0ce8c552c57768036d67c0f150d243d51bcdbfc542b9e6753def6",
+  "manifestHash": "68440f526dbe690ac3530259afd0ee32f0eb322b08921f55eaead742c4d90545",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
       "editor-fallback": 1,
-      "folder-token-fallback": 47,
+      "folder-token-fallback": 45,
       "generic-workflow-word": 71,
       "numeric-only": 38,
       "prose-sentence": 14,
-      "single-token": 349,
+      "single-token": 347,
       "stop-word-only": 9,
       "template-default": 22
     },
     "phrases": {
       "editor-fallback": 1,
-      "folder-token-fallback": 31,
+      "folder-token-fallback": 29,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 47760,
+      "ok": 48276,
       "prose-sentence": 23,
-      "single-token": 154,
+      "single-token": 152,
       "stop-word-only": 1,
       "template-default": 19
     }
   },
   "rows": [
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/hooks/shared/tests/README.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
     {
       "category": "missing-frontmatter",
       "line": 2,
@@ -25520,2550 +25526,6 @@
     {
       "category": "missing-frontmatter",
       "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/SKILL.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-07-29--manual-testing-playbook--goal-hook/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-07-29--manual-testing-playbook--goal-hook/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-07-29--manual-testing-playbook--goal-hook/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-07-29--manual-testing-playbook--goal-hook/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-07-29--manual-testing-playbook--goal-hook/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--agents-skills-rules/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--agents-skills-rules/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--agents-skills-rules/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--agents-skills-rules/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--agents-skills-rules/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-10/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-10/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-10/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-10/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-10/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-11/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-11/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-11/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-11/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-11/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-12/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-12/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-12/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-12/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-12/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-13/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-13/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-13/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-13/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-13/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-14/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-14/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-14/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-14/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-14/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-15/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-15/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-15/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-15/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-15/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-16/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-16/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-16/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-16/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-16/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-17/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-17/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-17/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-17/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-17/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-18/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-18/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-18/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-18/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-18/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-19/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-19/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-19/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-19/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-19/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-2/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-2/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-2/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-2/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-2/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-20/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-20/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-20/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-20/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-20/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-21/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-21/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-21/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-21/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-21/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-22/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-22/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-22/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-22/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-22/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-23/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-23/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-23/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-23/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-23/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-24/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-24/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-24/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-24/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-24/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-25/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-25/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-25/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-25/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-25/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-26/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-26/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-26/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-26/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-26/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-27/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-27/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-27/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-27/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-27/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-28/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-28/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-28/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-28/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-28/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-3/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-3/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-3/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-3/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-3/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-4/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-4/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-4/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-4/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-4/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-5/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-5/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-5/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-5/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-5/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-6/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-6/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-6/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-6/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-6/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-7/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-7/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-7/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-7/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-7/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-8/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-8/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-8/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-8/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-8/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-9/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-9/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-9/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-9/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-9/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--execution-modes/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--execution-modes/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--execution-modes/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--execution-modes/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--execution-modes/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--git-preflight-advisory/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--git-preflight-advisory/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--git-preflight-advisory/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--git-preflight-advisory/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--git-preflight-advisory/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--mcp-integration/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--mcp-integration/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--mcp-integration/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--mcp-integration/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--mcp-integration/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/agents-skills-rules/agent-mirror-integrity.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/agents-skills-rules/agent-roster-enumeration.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/agents-skills-rules/command-roster-invocation.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/agents-skills-rules/mirrored-agent-dispatch.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/approvals-and-sandbox/auto-review-smart-auto.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/approvals-and-sandbox/force-yolo-sandbox-toggle.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/cli-invocation/auth-fail-exit-zero-safety-gotcha.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/cli-invocation/default-invocation.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/cli-invocation/hallucination-fixture-fake-flag.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/cloud-worker/worker-help-inspection-skip-default.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/execution-modes/ask-mode-read-only.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/execution-modes/default-agent-write-capable.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/execution-modes/plan-mode-read-only.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/git-preflight-advisory/git-preflight-advisory.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/goal-hook/goal-hook.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/hooks/confirmed-fires-smoke-test.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/hooks/confirmed-non-delivery-documentation.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/hooks/spec-gate-prebind-session-start.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/hooks/task-dispatch-guard-live-fire.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/manual-testing-playbook.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/mcp-integration/mcp-json-precedence-approve-mcps.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/mcp-integration/mcp-list-list-tools.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/prompt-templates/clear-scoring-quality-card.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/session-continuity/continue-same-session.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/session-continuity/resume-explicit-chat-id.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/stress/auth-failure.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/stress/budget-rejection.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/stress/child-spec-gate.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/stress/model-or-balance.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/stress/node-modules-integrity.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/stress/orphan-cleanup.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/stress/partial-lineage-death.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/stress/rate-limit.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/stress/sandbox-permission.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/stress/self-invocation.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/stress/stdin-hang.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/stress/timeout.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/stress/transport-missing.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/stress/worktree-collision.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/worktree-isolation/worktree-dry-run-inspection.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/worktree-isolation/worktree-real-creation-destructive.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/SKILL.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/cli-invocation/keyless-boot-per-route.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/cli-invocation/repo-root-dispatch-refusal.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/fanout/deep-research-lineage.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/guards/dispatch-rule-check-suite.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/guards/repo-guards-plugin-suite.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/manual-testing-playbook.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/mirrors/sync-generator-checks.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/model-dispatch/llmgateway-route.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/model-dispatch/opencode-go-route.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/patches/guards-patch-boot.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/patches/mcp-code-mode-row.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/patches/route-and-lineage-composition.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/stress/auth-failure.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/stress/budget-rejection.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/stress/child-spec-gate.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/stress/model-or-balance.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/stress/node-modules-integrity.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/stress/orphan-cleanup.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/stress/partial-lineage-death.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/stress/rate-limit.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/stress/sandbox-permission.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/stress/self-invocation.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/stress/stdin-hang.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/stress/timeout.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/stress/transport-missing.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/stress/worktree-collision.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/SKILL.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--commands-and-skills-2/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--commands-and-skills-2/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--commands-and-skills-2/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--commands-and-skills-2/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--commands-and-skills-2/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--commands-and-skills/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--commands-and-skills/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--commands-and-skills/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--commands-and-skills/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--commands-and-skills/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-10/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-10/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-10/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-10/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-10/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-11/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-11/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-11/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-11/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-11/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-12/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-12/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-12/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-12/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-12/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-13/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-13/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-13/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-13/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-13/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-14/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-14/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-14/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-14/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-14/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-15/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-15/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-15/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-15/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-15/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-16/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-16/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-16/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-16/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-16/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-17/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-17/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-17/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-17/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-17/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-18/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-18/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-18/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-18/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-18/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-19/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-19/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-19/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-19/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-19/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-2/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-2/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-2/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-2/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-2/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-20/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-20/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-20/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-20/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-20/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-21/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-21/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-21/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-21/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-21/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-22/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-22/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-22/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-22/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-22/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-3/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-3/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-3/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-3/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-3/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-4/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-4/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-4/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-4/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-4/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-5/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-5/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-5/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-5/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-5/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-6/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-6/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-6/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-6/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-6/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-7/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-7/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-7/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-7/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-7/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-8/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-8/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-8/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-8/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-8/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-9/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-9/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-9/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-9/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-9/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--hooks-2/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--hooks-2/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--hooks-2/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--hooks-2/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--hooks-2/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--hooks/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--hooks/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--hooks/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--hooks/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--hooks/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--subagents/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--subagents/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--subagents/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--subagents/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--subagents/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-09--manual-testing-playbook--commands-and-skills/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-09--manual-testing-playbook--commands-and-skills/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-09--manual-testing-playbook--commands-and-skills/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-09--manual-testing-playbook--commands-and-skills/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-09--manual-testing-playbook--commands-and-skills/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-09--manual-testing-playbook--hooks/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-09--manual-testing-playbook--hooks/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-09--manual-testing-playbook--hooks/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-09--manual-testing-playbook--hooks/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-09--manual-testing-playbook--hooks/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-09--manual-testing-playbook--subagents/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-09--manual-testing-playbook--subagents/failed-runs.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-09--manual-testing-playbook--subagents/findings-and-recommendations.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-09--manual-testing-playbook--subagents/skill-benchmark-report.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-09--manual-testing-playbook--subagents/source.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/cli-invocation/availability-probe.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/cli-invocation/default-invocation.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/cli-invocation/hallucination-fixture-fabricated-flag.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/cli-invocation/smart-permission-doc-runtime-mismatch.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/cloud-handoff/handoff-surface-skip.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/commands-and-skills/mirrored-command-invocation.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/commands-and-skills/skills-roster.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/commands-and-skills/unquoted-colon-frontmatter-regression.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/git-preflight-advisory/git-preflight-advisory.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/goal-hook/goal-hook-conversation.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/goal-hook/goal-hook.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/hooks/confirmed-events-smoke-matrix.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/hooks/permission-request-auto-vs-bypass.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/hooks/pretooluse-still-fires-under-bypass.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/manual-testing-playbook.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/mcp-integration/mcp-surface.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/permission-modes/autonomous-sandbox-write-attempt.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/permission-modes/write-attempt-mode-matrix.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/rules/rules-list-and-paths.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/session-continuity/resume-continue-conversation.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/session-continuity/resume-continue.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/stress/auth-failure.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/stress/budget-rejection.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/stress/child-spec-gate.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/stress/model-or-balance.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/stress/node-modules-integrity.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/stress/orphan-cleanup.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/stress/partial-lineage-death.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/stress/rate-limit.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/stress/sandbox-permission.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/stress/self-invocation.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/stress/stdin-hang.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/stress/timeout.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/stress/transport-missing.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/stress/worktree-collision.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/subagents/builtin-profile.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/subagents/mirrored-roster-agent.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/subagents/missing-profile-negative.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/subagents/roster-enumeration.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
       "path": ".skilled/skills/system-cli-orchestration/cli-mistral-vibe/SKILL.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
@@ -31788,6 +29250,12 @@
     },
     {
       "category": "missing-frontmatter",
+      "line": 1,
+      "path": ".skilled/skills/system-deep-loop/deep-loop/behavior-benchmark/scenarios/LPO-001-reachable-gain.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
       "line": 2,
       "path": ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/command-flow/advisor-loop-offer-conversation.md",
       "reason": "no trigger_phrases key in frontmatter"
@@ -31796,6 +29264,12 @@
       "category": "missing-frontmatter",
       "line": 2,
       "path": ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/command-flow/auto-missing-situation-conversation.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/command-flow/auto-verify-review-gate.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {
@@ -31945,6 +29419,12 @@
     {
       "category": "missing-frontmatter",
       "line": 2,
+      "path": ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/state-binding/rollback-superseded-line.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
       "path": ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/state-binding/verify-swap-needs-rebind.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
@@ -31952,6 +29432,24 @@
       "category": "missing-frontmatter",
       "line": 2,
       "path": ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/stop-and-status/failure-cap-no-progress.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/stop-and-status/final-verify-gate.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/stop-and-status/repeat-failure-stall.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/stop-and-status/stale-scoped-item.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {
@@ -32012,6 +29510,12 @@
       "category": "missing-frontmatter",
       "line": 1,
       "path": ".skilled/skills/system-deep-loop/deep-research/behavior-benchmark/scenarios/RSB-008-absorption-probe.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": ".skilled/skills/system-deep-loop/deep-research/behavior-benchmark/scenarios/RSO-001-gold-answer.md",
       "reason": "no opening frontmatter delimiter"
     },
     {
@@ -32547,6 +30051,12 @@
       "category": "missing-frontmatter",
       "line": 1,
       "path": ".skilled/skills/system-deep-loop/deep-review/behavior-benchmark/scenarios/RVB-008-absorption-probe.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": ".skilled/skills/system-deep-loop/deep-review/behavior-benchmark/scenarios/RVO-001-planted-defects.md",
       "reason": "no opening frontmatter delimiter"
     },
     {
@@ -34473,6 +31983,18 @@
     {
       "category": "missing-frontmatter",
       "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/manual-testing-playbook/foundations/old-verb-names-notice.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/manual-testing-playbook/foundations/short-help-and-help-all.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
       "path": ".skilled/skills/system-skilled-bots/manual-testing-playbook/hub-routing/author-new-bot.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
@@ -34851,18 +32373,6 @@
     {
       "category": "missing-frontmatter",
       "line": 2,
-      "path": ".skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/compact-bots-column.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/compact-tile-prefix.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
       "path": ".skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/composer-editing-and-stash.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
@@ -35097,12 +32607,6 @@
     {
       "category": "missing-frontmatter",
       "line": 2,
-      "path": ".skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/themes-and-theme-list.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
       "path": ".skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/ui-download-verified-release.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
@@ -35235,19 +32739,7 @@
     {
       "category": "missing-frontmatter",
       "line": 2,
-      "path": ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-agents-md-block-devin-quote.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
       "path": ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-agents-md-check.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-agents-md-cursor-mirror-load.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {
@@ -37397,18 +34889,6 @@
     },
     {
       "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-spec-kit/runtime/hooks/cursor/README.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-spec-kit/runtime/hooks/devin/README.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
       "line": 1,
       "path": ".skilled/skills/system-spec-kit/runtime/tests/adversarial/README.md",
       "reason": "no opening frontmatter delimiter"
@@ -39025,6 +36505,12 @@
       "category": "missing-frontmatter",
       "line": 1,
       "path": "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/review/scope-sweep.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/research/research.md",
       "reason": "no opening frontmatter delimiter"
     },
     {
@@ -47309,6 +44795,24 @@
       "category": "missing-frontmatter",
       "line": 1,
       "path": "specs/system-skilled-bots/005-bots-refinement-research/002-tui-ux-followup/research/research.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/017-messaging-channels-research/research/research.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/018-cloud-hosting-research/research/research.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/023-omega-research/research/research.md",
       "reason": "no opening frontmatter delimiter"
     },
     {
@@ -58657,10 +56161,6 @@
       "reason": "symlink not followed"
     },
     {
-      "path": ".skilled/hooks/cli-dispatch/cursor/post-tool-use.mjs",
-      "reason": "symlink not followed"
-    },
-    {
       "path": ".skilled/hooks/cli-dispatch/opencode/cli-dispatch-audit.js",
       "reason": "symlink not followed"
     },
@@ -58673,14 +56173,6 @@
       "reason": "symlink not followed"
     },
     {
-      "path": ".skilled/hooks/codex-global-hooks-check/cursor/install-codex-hooks.mjs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/codex-global-hooks-check/devin/install-codex-hooks.mjs",
-      "reason": "symlink not followed"
-    },
-    {
       "path": ".skilled/hooks/codex-global-hooks-check/opencode/codex-hooks-watchdog.js",
       "reason": "symlink not followed"
     },
@@ -58690,18 +56182,6 @@
     },
     {
       "path": ".skilled/hooks/completion-evidence/codex/completion-evidence-stop.cjs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/completion-evidence/cursor/completion-evidence-response.mjs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/completion-evidence/devin/completion-evidence-stop.cjs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/completion-evidence/dsh/completion-evidence.mjs",
       "reason": "symlink not followed"
     },
     {
@@ -58729,10 +56209,6 @@
       "reason": "excluded directory"
     },
     {
-      "path": ".skilled/hooks/decision-capture/devin/fixtures",
-      "reason": "excluded directory"
-    },
-    {
       "path": ".skilled/hooks/decision-capture/opencode/decision-capture.js",
       "reason": "symlink not followed"
     },
@@ -58750,14 +56226,6 @@
     },
     {
       "path": ".skilled/hooks/dist-freshness/codex/check-dist-staleness.sh",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/dist-freshness/cursor/check-dist-staleness.sh",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/dist-freshness/devin/check-dist-staleness.sh",
       "reason": "symlink not followed"
     },
     {
@@ -58785,31 +56253,11 @@
       "reason": "symlink not followed"
     },
     {
-      "path": ".skilled/hooks/git-hooks-check/cursor/check-git-hooks.sh",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/git-hooks-check/devin/check-git-hooks.sh",
-      "reason": "symlink not followed"
-    },
-    {
       "path": ".skilled/hooks/git-live-follow/claude/git-live-follow.sh",
       "reason": "symlink not followed"
     },
     {
       "path": ".skilled/hooks/git-live-follow/codex/git-live-follow.sh",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/git-live-follow/cursor/git-live-follow.sh",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/git-live-follow/devin/git-live-follow.sh",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/git-live-follow/dsh/git-live-follow.sh",
       "reason": "symlink not followed"
     },
     {
@@ -58819,10 +56267,6 @@
     {
       "path": ".skilled/hooks/git-message-gate/README.md",
       "reason": "duplicate of an already-indexed document"
-    },
-    {
-      "path": ".skilled/hooks/git-message-gate/dsh/git-message-gate.mjs",
-      "reason": "symlink not followed"
     },
     {
       "path": ".skilled/hooks/git-message-gate/opencode/sk-git-message-gate.js",
@@ -58845,10 +56289,6 @@
       "reason": "duplicate of an already-indexed document"
     },
     {
-      "path": ".skilled/hooks/git-preflight/dsh/git-preflight-advisory.mjs",
-      "reason": "symlink not followed"
-    },
-    {
       "path": ".skilled/hooks/git-preflight/opencode/sk-git-preflight-advisory.js",
       "reason": "symlink not followed"
     },
@@ -58869,18 +56309,6 @@
       "reason": "symlink not followed"
     },
     {
-      "path": ".skilled/hooks/git-primary-reconcile/cursor/git-primary-reconcile.sh",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/git-primary-reconcile/devin/git-primary-reconcile.sh",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/git-primary-reconcile/dsh/git-primary-reconcile.sh",
-      "reason": "symlink not followed"
-    },
-    {
       "path": ".skilled/hooks/git-primary-reconcile/pi/git-primary-reconcile.sh",
       "reason": "symlink not followed"
     },
@@ -58890,14 +56318,6 @@
     },
     {
       "path": ".skilled/hooks/git-worktree-guard/codex/worktree-guard.sh",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/git-worktree-guard/cursor/worktree-guard.sh",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/git-worktree-guard/devin/worktree-guard.sh",
       "reason": "symlink not followed"
     },
     {
@@ -58925,14 +56345,6 @@
       "reason": "symlink not followed"
     },
     {
-      "path": ".skilled/hooks/permission-policy/devin/permission-request-policy.mjs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/post-edit-quality/cursor/post-tool-use.mjs",
-      "reason": "symlink not followed"
-    },
-    {
       "path": ".skilled/hooks/post-edit-quality/opencode/sk-code-post-edit-quality.js",
       "reason": "symlink not followed"
     },
@@ -58946,14 +56358,6 @@
     },
     {
       "path": ".skilled/hooks/session-cleanup/codex/session-cleanup.sh",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/session-cleanup/cursor/session-cleanup.sh",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/session-cleanup/devin/session-cleanup.sh",
       "reason": "symlink not followed"
     },
     {
@@ -59021,66 +56425,6 @@
       "reason": "symlink not followed"
     },
     {
-      "path": ".skilled/hooks/session-lifecycle/cursor/precompact.js",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/session-lifecycle/cursor/precompact.ts",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/session-lifecycle/cursor/session-end.js",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/session-lifecycle/cursor/session-end.ts",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/session-lifecycle/cursor/session-start.js",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/session-lifecycle/cursor/session-start.ts",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/session-lifecycle/devin/post-compaction.cjs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/session-lifecycle/devin/session-start.js",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/session-lifecycle/devin/session-start.ts",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/session-lifecycle/devin/session-stop.js",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/session-lifecycle/devin/session-stop.ts",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/session-lifecycle/dsh/session-compact-context.mjs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/session-lifecycle/dsh/session-start-advisories.mjs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/session-lifecycle/dsh/session-start-context.mjs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/session-lifecycle/dsh/session-stop-context.mjs",
-      "reason": "symlink not followed"
-    },
-    {
       "path": ".skilled/hooks/session-lifecycle/pi/session-compact-context.ts",
       "reason": "symlink not followed"
     },
@@ -59129,26 +56473,6 @@
       "reason": "symlink not followed"
     },
     {
-      "path": ".skilled/hooks/skill-advisor/cursor/user-prompt-submit.js",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/skill-advisor/cursor/user-prompt-submit.ts",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/skill-advisor/devin/user-prompt-submit.js",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/skill-advisor/devin/user-prompt-submit.ts",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/skill-advisor/dsh/prompt-advisor.mjs",
-      "reason": "symlink not followed"
-    },
-    {
       "path": ".skilled/hooks/skill-advisor/opencode/system-skilled-advisor.js",
       "reason": "symlink not followed"
     },
@@ -59186,38 +56510,6 @@
     },
     {
       "path": ".skilled/hooks/spec-gate/codex/spec-gate-enforce.mjs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/spec-gate/cursor/spec-gate-classify.mjs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/spec-gate/cursor/spec-gate-enforce.mjs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/spec-gate/cursor/spec-gate-prebind.mjs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/spec-gate/devin/spec-gate-answer.mjs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/spec-gate/devin/spec-gate-classify.mjs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/spec-gate/devin/spec-gate-enforce.mjs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/spec-gate/dsh/spec-gate-classify.mjs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/spec-gate/dsh/spec-gate-enforce.mjs",
       "reason": "symlink not followed"
     },
     {
@@ -59398,6 +56690,10 @@
     },
     {
       "path": ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/fixtures",
+      "reason": "excluded directory"
+    },
+    {
+      "path": ".skilled/skills/system-deep-loop/shared/behavior-benchmark/outcome-fixtures",
       "reason": "excluded directory"
     },
     {
@@ -60349,6 +57645,14 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/hooks-plugins-extensions/cli-dispatch/002-dispatch-line-continuation/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/cli-dispatch/003-dispatch-split-cli-name/scratch",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/hooks-plugins-extensions/cli-dispatch/z_archive",
       "reason": "excluded directory"
     },
@@ -60418,6 +57722,10 @@
     },
     {
       "path": "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/017-orphan-session-adopt/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/018-auto-record-bound-packet/scratch",
       "reason": "excluded directory"
     },
     {
@@ -61613,6 +58921,10 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/058-ignore-artifact-watch-tasks/scratch",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/research/lineages",
       "reason": "excluded directory"
     },
@@ -61658,6 +58970,62 @@
     },
     {
       "path": "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/003-quoted-path-self-binding/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/research/deep-research-audit-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/research/deep-research-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/research/locks-and-fencing-v1",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/001-trigger-turn-placement-cue/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/002-session-root-resolver/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/003-question-destination-intent/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/004-detection-attempt-flag/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/005-report-provenance-adapters/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/006-windows-path-containment/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/007-stale-limitation-records/scratch",
       "reason": "excluded directory"
     },
     {
@@ -68570,6 +65938,394 @@
     },
     {
       "path": "specs/system-skilled-bots/005-bots-refinement-research/015-alignment-residuals/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/016-skilled-integration-research/research/deep-research-audit-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/016-skilled-integration-research/research/deep-research-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/016-skilled-integration-research/research/deltas",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/016-skilled-integration-research/research/iterations",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/016-skilled-integration-research/research/locks-and-fencing-v1",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/016-skilled-integration-research/research/prompts",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/016-skilled-integration-research/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/017-messaging-channels-research/research/deep-research-audit-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/017-messaging-channels-research/research/deep-research-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/017-messaging-channels-research/research/deltas",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/017-messaging-channels-research/research/iterations",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/017-messaging-channels-research/research/locks-and-fencing-v1",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/017-messaging-channels-research/research/prompts",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/017-messaging-channels-research/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/018-cloud-hosting-research/research/deep-research-audit-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/018-cloud-hosting-research/research/deep-research-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/018-cloud-hosting-research/research/deltas",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/018-cloud-hosting-research/research/iterations",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/018-cloud-hosting-research/research/locks-and-fencing-v1",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/018-cloud-hosting-research/research/prompts",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/018-cloud-hosting-research/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/001-runtime-reads/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/002-grouped-panel/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/003-bot-page-timeline/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/004-inline-answer/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/005-remove-tabs-keymap/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/006-narrow-layout/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/007-cli-commands/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/008-docs-and-pictures/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/001-drain-grants-and-review-items/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/002-listener-credentials/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/003-definition-checks/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/004-runner-signal-handler/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/005-listener-health-and-retention/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/006-skill-proposal-hygiene/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/007-advisor-routing-and-recipes/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/008-skill-pin-references/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/009-author-loop/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/010-cli-contracts-and-status-reads/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/012-grants-and-secrets/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/013-spec-kit-and-git-integration/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/014-screen-grants-and-runs/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/001-offline-send-classification/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/002-channel-names-and-hygiene/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/003-per-chat-pacing/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/004-per-part-cursor/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/005-channel-verb-policy/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/006-prompt-escalation/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/007-discord-adapter/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/008-ntfy-notify/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/009-ntfy-answers/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/010-email-channel/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/011-degradation-ladder/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/012-reconcile-dead-letter/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/013-matrix-adapter/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/014-imessage-host-mac/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/015-web-push-pwa/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/016-teams-channel/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/017-sms-channel/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/018-channel-list-alignment/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/001-vendor-sandbox-spike/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/002-headless-executor-logins/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/003-run-cost-capture/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/004-linux-host-move/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/005-host-deploy-routine/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/006-github-app-tokens/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/007-push-and-pr-step/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/008-vendor-sandbox-delegate/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/009-approval-narrowing/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/010-credential-gateway/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/011-egress-allowlist/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/012-team-roles/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/013-shared-state-lease/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/014-executor-bridge/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/015-own-run-sandboxes/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/023-omega-research/research/deep-research-audit-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/023-omega-research/research/deep-research-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/023-omega-research/research/deltas",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/023-omega-research/research/iterations",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/023-omega-research/research/locks-and-fencing-v1",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/023-omega-research/research/prompts",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/023-omega-research/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/001-pr-pushed-status-line/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/002-retry-after-ceiling/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/003-memory-proposal-sightings/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/004-recipe-smoke-and-acceptance/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/005-seatbelt-nesting-spike/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/006-tool-result-scan/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/007-withdrawn-and-success-line/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/008-run-end-time-and-output-ceiling/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/009-bot-readiness-report/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/010-cross-run-spend-window/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/011-eval-labels-and-doc-markers/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/012-regression-fixture-candidates/scratch",
       "reason": "excluded directory"
     },
     {

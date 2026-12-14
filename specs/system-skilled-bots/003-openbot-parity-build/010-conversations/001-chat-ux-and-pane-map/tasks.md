@@ -66,7 +66,7 @@ It prints `1 4 9`.
 
 - [x] T001 Confirm the placeholder this phase replaces (`003-terminal-screen/001-ux-and-component-map/design/component-inventory.md`). Verify: `rg -n '^\| 6 \| Chat' specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/001-ux-and-component-map/design/component-inventory.md` prints `30:| 6 | Chat | None | None | `placeholder` | 4 |`
 - [x] T002 Confirm the contracts this phase reads (`contracts/`). Verify: `ls specs/system-skilled-bots/003-openbot-parity-build/contracts/*.md | wc -l` prints 10 and `rg -n '^\| D2 \|' specs/system-skilled-bots/003-openbot-parity-build/contracts/decisions.md` prints one row
-- [x] T003 Confirm the reference sources resolve (`specs/system-skilled-bots/context/`). Verify: `test -f specs/system-skilled-bots/context/turnstone-main/turnstone/cli.py && test -f specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/composer.rs && echo ok` prints `ok`
+- [x] T003 Confirm the reference sources resolve (`specs/system-skilled-bots/context/`). Verify: `test -f specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/cli.py && test -f specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/composer.rs && echo ok` prints `ok`
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -92,7 +92,7 @@ It prints `1 4 9`.
 - [x] T012 Check every frame (`$D/mockups.md`). Verify: the frame check prints `frames=26 bad=0`
 - [x] T013 Check every drawn label is in a frame (`$D/key-map-delta.md`). Verify: the label check prints `0`
 - [x] T014 Check every footer line fits 67 columns (`$D/key-map-delta.md`). Verify: `awk -F'|' '/^## 3\. THE FOOTER LINES/,/^## 4\./' $D/key-map-delta.md | rg '^\| `' | awk -F'|' '{print $4; print $6}' | tr -d ' ' | sort -nr | head -1` prints 67
-- [x] T015 Check no line of the openhuman source appears in the design (`$D/`). Verify: `comm -12 <(sort -u specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/composer.rs specs/system-skilled-bots/context/openhuman-main/LICENSE | awk 'length>30') <(sort -u $D/*.md)` prints nothing
+- [x] T015 Check no line of the openhuman source appears in the design (`$D/`). Verify: `comm -12 <(sort -u specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/composer.rs specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE | awk 'length>30') <(sort -u $D/*.md)` prints nothing
 - [x] T016 Run the validator (`$P`). Verify: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh $P --strict` prints `RESULT: PASSED`
 <!-- /ANCHOR:phase-3 -->
 

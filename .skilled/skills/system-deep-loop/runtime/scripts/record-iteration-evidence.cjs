@@ -106,10 +106,7 @@ const LOG_FORMAT_BY_EXECUTOR = Object.freeze({
   'cli-claude-code': 'claude-stream-json',
   'cli-opencode': 'opencode-json',
   'cli-codex': 'text',
-  'cli-cursor': 'text',
-  'cli-devin': 'text',
   'cli-pi': 'text',
-  'cli-deepseek-harness': 'dsh-json',
   'cli-mistral-vibe': 'text',
 });
 

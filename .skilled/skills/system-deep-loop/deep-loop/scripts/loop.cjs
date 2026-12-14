@@ -40,10 +40,7 @@ const REVIEW_EXECUTOR_KINDS = [
   'cli-codex',
   'cli-claude-code',
   'cli-opencode',
-  'cli-cursor',
-  'cli-devin',
   'cli-pi',
-  'cli-deepseek-harness',
   'cli-mistral-vibe',
 ];
 // The reviewer answers one line per mutating item with three fixed questions. A

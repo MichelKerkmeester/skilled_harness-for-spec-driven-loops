@@ -29,9 +29,6 @@ const SEVEN_AXIS_MATRIX: Record<typeof ADVISOR_RUNTIME_VALUES[number], Record<ty
   // An invented axis reading would pass for a measured one, so a runtime nobody probed reads not-recorded.
   pi:       { inputFieldNames: 'not-recorded', cwdResolution: 'not-recorded', inputSource: 'not-recorded', outputShape: 'not-recorded', timeoutHandling: 'not-recorded', renderThresholdOverride: 'not-recorded', sideEffectsBeyondReturn: 'not-recorded' },
   codex:    { inputFieldNames: 'not-recorded', cwdResolution: 'not-recorded', inputSource: 'not-recorded', outputShape: 'not-recorded', timeoutHandling: 'not-recorded', renderThresholdOverride: 'not-recorded', sideEffectsBeyondReturn: 'not-recorded' },
-  cursor:   { inputFieldNames: 'not-recorded', cwdResolution: 'not-recorded', inputSource: 'not-recorded', outputShape: 'not-recorded', timeoutHandling: 'not-recorded', renderThresholdOverride: 'not-recorded', sideEffectsBeyondReturn: 'not-recorded' },
-  devin:    { inputFieldNames: 'not-recorded', cwdResolution: 'not-recorded', inputSource: 'not-recorded', outputShape: 'not-recorded', timeoutHandling: 'not-recorded', renderThresholdOverride: 'not-recorded', sideEffectsBeyondReturn: 'not-recorded' },
-  dsh:      { inputFieldNames: 'not-recorded', cwdResolution: 'not-recorded', inputSource: 'not-recorded', outputShape: 'not-recorded', timeoutHandling: 'not-recorded', renderThresholdOverride: 'not-recorded', sideEffectsBeyondReturn: 'not-recorded' },
   vibe:     { inputFieldNames: 'not-recorded', cwdResolution: 'not-recorded', inputSource: 'not-recorded', outputShape: 'not-recorded', timeoutHandling: 'not-recorded', renderThresholdOverride: 'not-recorded', sideEffectsBeyondReturn: 'not-recorded' },
 };
 

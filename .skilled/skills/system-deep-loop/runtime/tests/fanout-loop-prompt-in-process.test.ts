@@ -19,7 +19,7 @@ import { dirname, join } from 'node:path';
 const requireCjs = createRequire(import.meta.url);
 const fanoutRunScript = join(dirname(fileURLToPath(import.meta.url)), '..', 'scripts', 'fanout-run.cjs');
 
-type LineageKind = 'cli-codex' | 'cli-opencode' | 'cli-pi' | 'cli-cursor' | 'cli-devin';
+type LineageKind = 'cli-codex' | 'cli-opencode' | 'cli-pi';
 
 const { buildLoopPrompt } = requireCjs(fanoutRunScript) as {
   buildLoopPrompt: (
@@ -64,7 +64,7 @@ describe('fanout-run.cjs — buildLoopPrompt in-process execution directive', ()
   });
 
   it('renders the directive for every CLI lineage kind', () => {
-    for (const kind of ['cli-codex', 'cli-opencode', 'cli-pi', 'cli-cursor', 'cli-devin'] as const) {
+    for (const kind of ['cli-codex', 'cli-opencode', 'cli-pi'] as const) {
       const prompt = researchPrompt(kind);
       expect(prompt, `${kind} carries the in-process directive`).toContain(DIRECTIVE_HEADLINE);
       expect(prompt, `${kind} forbids nested dispatch`).toContain(DIRECTIVE_PROHIBITION);

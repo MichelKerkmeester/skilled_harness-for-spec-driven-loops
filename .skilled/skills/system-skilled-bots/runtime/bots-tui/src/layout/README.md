@@ -1,11 +1,11 @@
 ---
 title: "bots-tui src/layout: where things go on the screen"
-description: "The geometry of the bots-ui frame: the three bands, the body split beside the bots pane, a pane's rule, list, detail pane and dock, the answer panel's docked rows and the menu, help panel, health page and theme list docks."
+description: "The geometry of the bots-ui frame: the three bands, the body split beside the bots pane, a pane's rule, list, detail pane and dock, the answer panel's docked rows and the menu, help panel and health page docks."
 trigger_phrases:
   - "bots-tui layout geometry"
   - "frame bands and pane geometry"
   - "answer panel rows and palette confirm fit"
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # bots-tui src/layout: where things go on the screen
@@ -28,9 +28,9 @@ The folder holds no style. It names no colour, no weight, no border and no glyph
 layout/
 ├── mod.rs      # declares the five modules
 ├── frame.rs    # the three bands, the body split and the body rectangle
-├── pane.rs     # a pane's geometry by kind and the blank rows between groups
+├── pane.rs     # a pane's geometry and the blank rows between groups
 ├── overlay.rs  # the answer panel's dock, lines, rows, mark and view
-├── palette.rs  # the menu, the help panel, the health page and the theme list, their windows and the confirm line
+├── palette.rs  # the menu, the help panel and the health page, their windows and the confirm line
 ├── chat.rs     # the transcript's lines, rows, windows and scroll steps, and the viewer's sizes
 └── README.md
 ```
@@ -43,9 +43,9 @@ layout/
 |---|---|
 | `mod.rs` | `chat`, `frame`, `overlay`, `palette`, `pane` |
 | `frame.rs` | `Bands`, `BodySplit`, `bands`, `split_body`, `body_rect` |
-| `pane.rs` | `PaneKind`, `Geometry`, `geometry`, `rhythm` |
+| `pane.rs` | `Geometry`, `geometry`, `rhythm` |
 | `overlay.rs` | `Ink`, `Run`, `ContentLine`, `Content`, `ListLayout`, `rule_rows`, `dock`, `split`, `content`, `ask_shown`, `status_text`, `grant_confirm_text`, `answer_value`, `view_size`, `layout` |
-| `palette.rs` | `Menu`, `HelpRow`, `Help`, `HealthPage`, `menu`, `help`, `health`, `health_page_rows`, `themes`, `panels_main`, `above_input`, `chat_input_drawn`, `menu_entry_at`, `theme_row_at`, `pane`, `help_rows`, `palette_window`, `window_start`, `confirm_text`, `confirm_view`, `palette_confirm_shown` |
+| `palette.rs` | `Menu`, `HelpRow`, `Help`, `HealthPage`, `menu`, `help`, `health`, `health_page_rows`, `panels_main`, `above_input`, `chat_input_drawn`, `menu_entry_at`, `pane`, `help_rows`, `palette_window`, `window_start`, `confirm_text`, `confirm_view`, `palette_confirm_shown` |
 | `chat.rs` | `TextLine`, `ChatLine`, `ChatScroll`, `viewer_lines`, `viewer_width`, `viewer_rows`, `viewer_max`, `chat_width`, `chat_composer_framed`, `chat_transcript_rows`, `chat_window_rows`, `chat_draft_width`, `chat_draft_rows`, `chat_draft_drawn_rows`, `chat_text_lines`, `chat_turn_lines`, `chat_lines`, `transcript_matches`, `chat_window`, `chat_max_scroll`, `chat_scroll` |
 
 `mod.rs` declares the five modules and holds no code of its own.
@@ -56,31 +56,21 @@ layout/
 
 | Band | Where it sits |
 |---|---|
-| `top` | The first row, the tab strip. |
+| `top` | The first row, the header line. |
 | `body` | Every row between the strip and the status bar, `area.height - CHROME_ROWS` rows tall, and `CHROME_ROWS` is 2. |
 | `footer` | The last row, the status bar. |
 
 Every offset goes through saturating arithmetic, so a smaller frame yields empty rectangles and never an underflow. `body_rect(state)` builds a rectangle from the state's size, takes the body band from `bands` and splits it with `split_body`, so the reducer and the frame never disagree about where the pane sits or how wide a line in it is. `components::too_small` owns the one line the shell draws when the terminal is below the floor.
 
-`split_body(body, column)` returns a `BodySplit` with the bots column's pane and the region the main panes draw into, rules included. `column` is the column's width, 0 for none. The body keeps `BODY_MARGIN` (1) page column at each side. With no column the main region is the body less those margins. Beside it the column's pane takes `column` columns, its rule included, and the main region starts `PANE_GAP` (1) blank column after it. `State::column_width` gives `SIDEBAR_WIDTH` (30) from `SIDEBAR_FROM` (132) columns up, `COMPACT_COLUMN_WIDTH` (6) from `COMPACT_COLUMN_FROM` (107) to 131, and 0 below, while a status read names a bot. The compact pane's text sits in `pane::compact_inset`, one column in from each side. Inside a region `pane::geometry` draws a rule around each pane from `RULED_FROM_ROWS` (3) rows and splits a list from its detail pane once the region is `DETAIL_FROM` (98) columns wide.
+`split_body(body, column)` returns a `BodySplit` with the bots column's pane and the region the main panes draw into, rules included. `column` is the column's width, 0 for none. The body keeps `BODY_MARGIN` (1) page column at each side. With no column the main region is the body less those margins. Beside it the column's pane takes `column` columns, its rule included, and the main region starts `PANE_GAP` (1) blank column after it. `State::column_width` gives a quarter of the terminal's width, between `RULED_SIDEBAR_MIN` (25) and `RULED_SIDEBAR_MAX` (40), from `RULED_SIDEBAR_FROM` (100) columns up while a status read names a bot, and 0 below, where the bots panel stacks above the page. Inside a region `pane::geometry` draws a rule around each pane from `RULED_FROM_ROWS` (3) rows.
 
 ### Pane geometry
 
-`geometry(area, kind)` returns a `Geometry` for one pane, and `kind` says what the body holds:
+`geometry(area)` returns a `Geometry` for one pane. Every body the screen draws, the page's transcript and the first-run page alike, takes the same geometry.
 
-| `PaneKind` | The body |
-|---|---|
-| `List` | The rows body of a list tab. |
-| `SidebarList` | The rows body of a list tab beside the bots pane. |
-| `Chat` | The rows body of the chat tab. |
-| `Page` | A body that holds no rows, such as the empty, loading, error, filter-miss and first-run pages. |
-| `SidebarPage` | A body that holds no rows beside the bots pane. |
+A page and a transcript stand in one pane and never split, so the text starts on the first row inside the pane's top rule and runs to the row above its bottom rule at every width.
 
-A page and a transcript stand in one pane and never split, so the text starts on the first row inside the pane's top rule and runs to the row above its bottom rule at every width. A list body from `DETAIL_FROM` (98) region columns up, which a 100-column terminal reaches, gives its right-hand half to a detail pane of its own: the list's pane keeps `(area.width - 1) / 2` columns and the detail's pane starts one page column past it, each with the page's first line, the bot and what it does now, lifted onto its rule as the title. A list body narrower than that with at least `DOCK_FROM_ROWS` (28) text rows inside its rules docks its detail inside its own pane instead: the bottom `DOCK_ROWS` (6) text rows take one rule row, `DOCK_LINES` (4) detail lines and a blank row, and the list gives those rows up.
-
-Every pane's text stands two columns inside its rule, the side and one blank. `SidebarList` keeps the fixed `SIDEBAR_LIST` (48) text columns for the list inside its own rule, leaves one page column and gives the rest of the region to the detail pane. `List` from `DETAIL_FROM` splits the region into two halves one page column apart. `SidebarPage` keeps the region's whole width.
-
-In every case `visible` is the number of list lines the pane shows, inside the pane's two rules and above any dock, and `width` is the column count list lines are cut to. `Geometry::docked_rows` is the rows a dock takes, which the list window gives up so the selected row never scrolls under the rule.
+Every pane's text stands two columns inside its rule, the side and one blank, and keeps the region's whole width. `visible` is the number of lines the pane shows inside its two rules, and `width` is the column count those lines are cut to.
 
 `rhythm(heights, rows)` hands out the blank rows between blocks: one entry per block, a blank row after every block but the last, which takes none. The entry count follows the blocks, and neither the heights nor the rows change an entry, so a group heading reads as the start of a section at any pane height.
 
@@ -120,7 +110,7 @@ The private `build` writes the lines in this order:
 
 A list row wraps its label at the width left after the number column and the indent. Its first line is `  <n>. <text>` and a continuation line is indented to the same column. The row's range is recorded around its lines, so `rows` names exactly where each row starts and ends.
 
-`update/overlay.rs` imports `ListLayout` and calls `layout` to page the list, to tell whether a picked row is in full view and to bring the confirm line into view. `components/overlay_panel.rs` reads `lines`, `mark` and `room` to draw the mark and the rows the view shows.
+`update/overlay.rs` imports `ListLayout` and calls `layout` to page the list, to tell whether a picked row is in full view and to bring the confirm line into view. `card_content` builds the same rows at the card's width for `components/question_card.rs`, which draws them under the card's head in the timeline.
 
 ### The command menu and the help panel
 
@@ -130,7 +120,7 @@ A list row wraps its label at the width left after the number column and the ind
 
 `health(state, main)` returns a `HealthPage` the same way: the page's own rectangle, every row under its title wrapped to the panel's width, a detail indented under its bot and the fix command deeper still, and the rows it shows at once under the kept title. `health_page_rows` is that wrap, so the scroll counts the rows the page draws.
 
-`pane(state, main)` returns the rows of the main pane the pane above keeps while a panel is open. The answer panel is already taken off the rectangle the caller passes. The command menu, the help panel, the health page and the theme list dock to the bottom of what is left, and the help panel draws over the menu, so the one that starts higher decides where the pane's own rows end.
+`pane(state, main)` returns the rows of the main pane the pane above keeps while a panel is open. The answer panel is already taken off the rectangle the caller passes. The command menu, the help panel and the health page dock to the bottom of what is left, and the help panel draws over the menu, so the one that starts higher decides where the pane's own rows end.
 
 `help_rows(state, width)` lays the key list out with one section name before the keys it heads and one blank row between two sections. A row holds one key in a cell of `HELP_CELL` (24) columns with its description beside it, or the description on the rows under it where fewer than `HELP_DESCRIPTION_MIN` (16) columns are left beside the cell, so no word is cut.
 
@@ -150,7 +140,7 @@ A list row wraps its label at the width left after the number column and the ind
 | Style | The only style name is `style::metrics`, for the sizes the frame, the key logic and the layout share. No file names a colour, a weight, a border or a glyph. |
 | Imports | The crate modules this folder may name are `ids`, `model`, `state`, `text` and `style`, and the import table in `tests/architecture.rs` narrows `style` to `style::metrics`. From `ratatui` it takes only `layout::Rect`, and `overlay.rs` and `chat.rs` measure text with `unicode_width::UnicodeWidthStr`. |
 | State | Every function reads a `&State` or a rectangle and returns a value. Nothing here changes the state. |
-| Shared measurement | `update/overlay.rs` imports `layout::overlay::ListLayout` and calls `layout::overlay::layout`, and `update/shell.rs` calls `layout::palette::palette_confirm_shown`. In the other direction `overlay.rs` calls `state::list_rows`, `state::row_label`, `state::grant_expiry` and `state::bot_name_with_id`, and `palette.rs` calls `state::palette_listed`, `state::bot_name_with_id`, `state::theme_choices`, `state::help_groups` and `state::help_key_rows`. The reducer and the frame therefore page and draw from one measurement. |
+| Shared measurement | `update/overlay.rs` imports `layout::overlay::ListLayout` and calls `layout::overlay::layout`, and `update/shell.rs` calls `layout::palette::palette_confirm_shown`. In the other direction `overlay.rs` calls `state::list_rows`, `state::row_label`, `state::grant_expiry` and `state::bot_name_with_id`, and `palette.rs` calls `state::palette_listed`, `state::bot_name_with_id`, `state::help_groups` and `state::help_key_rows`. The reducer and the frame therefore page and draw from one measurement. |
 | Ownership | The row labels and the entry list belong to `state/` and the wrapped lines to `text/`. The colours, the glyphs and the cells belong to `style/` and to the component that draws. |
 
 `overlay.rs` reads the inbox payload through `model::parse_utc`, `InboxItem` and `ItemState`, and it calls `text::age::age_label` for the facts beside the question and `text::age::short_date` for the grant sentence. `text::head_within`, `text::printable` and `text::tail_within` measure the typed line.

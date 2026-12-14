@@ -131,7 +131,7 @@ node --test .skilled/hooks/decision-capture/lib/capture-core.test.mjs .skilled/h
 
 Expected result: `pass 39` and `fail 0`, with exit status 0.
 
-The core suite covers the queue paths, normalization, byte-exact answers, deduplication, the process filter and the nudge counter. It spawns the Claude and Devin adapters. It also drives the OpenCode plugin. A live capture and a sweep then agree on one key. The chat suite covers candidate detection, the per-message cap, the tool-turn reset and the evidence rules.
+The core suite covers the queue paths, normalization, byte-exact answers, deduplication, the process filter and the nudge counter. It spawns the Claude adapter. It also drives the OpenCode plugin. A live capture and a sweep then agree on one key. The chat suite covers candidate detection, the per-message cap, the tool-turn reset and the evidence rules.
 
 ---
 

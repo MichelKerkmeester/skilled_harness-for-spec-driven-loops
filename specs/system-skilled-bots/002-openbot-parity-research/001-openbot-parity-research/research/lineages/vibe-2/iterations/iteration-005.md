@@ -13,18 +13,18 @@ Frontier node F-2-008 (depth 2, scope `turnstone-main`, `OpenMausBot-main`, `rak
 
 ## Findings
 
-1. All three are **Apache 2.0**, so code can be lifted with attribution and a NOTICE. [SOURCE: specs/system-skilled-bots/context/turnstone-main/LICENSE:1] [SOURCE: specs/system-skilled-bots/context/OpenMausBot-main/LICENSE:1] [SOURCE: specs/system-skilled-bots/context/rakazo-main/LICENSE:1]
-2. rakazo's secret model is the **closest to a drop-in**: the bot calls `request_secret` with a reference name and an HTTPS service origin, the value is encrypted in Postgres `vault_credentials`, and `list_secrets` returns names, destinations and auth configuration without values. [SOURCE: specs/system-skilled-bots/context/rakazo-main/docs/bot-secrets.md:3]
-3. rakazo **injects by proxying the request**, not by handing over the value: the bot calls `secret_request` with `name`, `url` and `method`, and the backend decrypts and injects. [SOURCE: specs/system-skilled-bots/context/rakazo-main/docs/bot-secrets.md:25]
-4. rakazo states the boundary as a rule: "The model has no tool for reading these values … Injecting a site credential into an AI-controlled shell command, file or arbitrary environment variable would let those commands read it, so those paths are not exposed." [SOURCE: specs/system-skilled-bots/context/rakazo-main/docs/bot-secrets.md:37]
-5. rakazo's computer is a **pluggable sandbox provider** (E2B / Daytona / Boat / Docker / desktop-fake) behind an `AgentHomeStore`, and the agent runtime runs in the API/worker process, not inside the sandbox. [SOURCE: specs/system-skilled-bots/context/rakazo-main/docs/computer-runtime.md:3]
-6. turnstone does **per-(user, MCP server) OAuth 2.1 + PKCE delegation**, so each user authorizes a remote MCP server with their own identity "rather than sharing a single bearer token across the deployment." [SOURCE: specs/system-skilled-bots/context/turnstone-main/docs/mcp-oauth.md:3]
-7. turnstone's per-user OAuth is **opt-in per `mcp_servers` row and dark by default**: "Local-auth Turnstone installs with no `oauth_user` rows exercise zero new code paths." [SOURCE: specs/system-skilled-bots/context/turnstone-main/docs/mcp-oauth.md:5]
-8. turnstone keeps tokens in **one encrypted store with a deployment keyring**: a Fernet key in `config.toml`, accepted only from that file and not from environment variables, with an ordered list for rotation where the first key encrypts new writes and all keys are tried on read. [SOURCE: specs/system-skilled-bots/context/turnstone-main/docs/oauth-storage.md:8]
-9. turnstone's sandbox is **kernel-enforced and layered**: Landlock for filesystem, network namespace + seccomp + HTTP CONNECT proxy for network, `setuid` drop for process, and proxy-level secret resolution so API keys never sit in sandbox memory. [SOURCE: specs/system-skilled-bots/context/turnstone-main/docs/openshell.md:5]
-10. OpenMausBot **delegates secrets to an external password manager**: Bitwarden (beside 1Password) connected in Settings → Vault, with `bw://<item>[/<field>]` references, values read at the moment a bot uses one and masked wherever text crosses to a bot or a transcript. [SOURCE: specs/system-skilled-bots/context/OpenMausBot-main/docs/bitwarden.md:3]
-11. OpenMausBot's computer is **the desktop itself**: an Electron main process with a CUA host spawning `cua-driver` over a private socket, plus a `WebContentsView` pool with per-bot persist partitions driven over CDP. [SOURCE: specs/system-skilled-bots/context/OpenMausBot-main/docs/computer-use-integration.md:12]
-12. OpenMausBot's connector is a **host agent with its own sandbox profiles** — an AppArmor profile and a seccomp JSON — rather than a cloud service. [SOURCE: specs/system-skilled-bots/context/OpenMausBot-main/connector/profiles/omb-home-narrow.apparmor:1]
+1. All three are **Apache 2.0**, so code can be lifted with attribution and a NOTICE. [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/LICENSE:1] [SOURCE: specs/system-skilled-bots/context/repositories/OpenMausBot-main/LICENSE:1] [SOURCE: specs/system-skilled-bots/context/repositories/rakazo-main/LICENSE:1]
+2. rakazo's secret model is the **closest to a drop-in**: the bot calls `request_secret` with a reference name and an HTTPS service origin, the value is encrypted in Postgres `vault_credentials`, and `list_secrets` returns names, destinations and auth configuration without values. [SOURCE: specs/system-skilled-bots/context/repositories/rakazo-main/docs/bot-secrets.md:3]
+3. rakazo **injects by proxying the request**, not by handing over the value: the bot calls `secret_request` with `name`, `url` and `method`, and the backend decrypts and injects. [SOURCE: specs/system-skilled-bots/context/repositories/rakazo-main/docs/bot-secrets.md:25]
+4. rakazo states the boundary as a rule: "The model has no tool for reading these values … Injecting a site credential into an AI-controlled shell command, file or arbitrary environment variable would let those commands read it, so those paths are not exposed." [SOURCE: specs/system-skilled-bots/context/repositories/rakazo-main/docs/bot-secrets.md:37]
+5. rakazo's computer is a **pluggable sandbox provider** (E2B / Daytona / Boat / Docker / desktop-fake) behind an `AgentHomeStore`, and the agent runtime runs in the API/worker process, not inside the sandbox. [SOURCE: specs/system-skilled-bots/context/repositories/rakazo-main/docs/computer-runtime.md:3]
+6. turnstone does **per-(user, MCP server) OAuth 2.1 + PKCE delegation**, so each user authorizes a remote MCP server with their own identity "rather than sharing a single bearer token across the deployment." [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/docs/mcp-oauth.md:3]
+7. turnstone's per-user OAuth is **opt-in per `mcp_servers` row and dark by default**: "Local-auth Turnstone installs with no `oauth_user` rows exercise zero new code paths." [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/docs/mcp-oauth.md:5]
+8. turnstone keeps tokens in **one encrypted store with a deployment keyring**: a Fernet key in `config.toml`, accepted only from that file and not from environment variables, with an ordered list for rotation where the first key encrypts new writes and all keys are tried on read. [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/docs/oauth-storage.md:8]
+9. turnstone's sandbox is **kernel-enforced and layered**: Landlock for filesystem, network namespace + seccomp + HTTP CONNECT proxy for network, `setuid` drop for process, and proxy-level secret resolution so API keys never sit in sandbox memory. [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/docs/openshell.md:5]
+10. OpenMausBot **delegates secrets to an external password manager**: Bitwarden (beside 1Password) connected in Settings → Vault, with `bw://<item>[/<field>]` references, values read at the moment a bot uses one and masked wherever text crosses to a bot or a transcript. [SOURCE: specs/system-skilled-bots/context/repositories/OpenMausBot-main/docs/bitwarden.md:3]
+11. OpenMausBot's computer is **the desktop itself**: an Electron main process with a CUA host spawning `cua-driver` over a private socket, plus a `WebContentsView` pool with per-bot persist partitions driven over CDP. [SOURCE: specs/system-skilled-bots/context/repositories/OpenMausBot-main/docs/computer-use-integration.md:12]
+12. OpenMausBot's connector is a **host agent with its own sandbox profiles** — an AppArmor profile and a seccomp JSON — rather than a cloud service. [SOURCE: specs/system-skilled-bots/context/repositories/OpenMausBot-main/connector/profiles/omb-home-narrow.apparmor:1]
 
 ## Ruled Out
 
@@ -45,17 +45,17 @@ Frontier node F-2-008 (depth 2, scope `turnstone-main`, `OpenMausBot-main`, `rak
 
 ## Sources Consulted
 
-- specs/system-skilled-bots/context/turnstone-main/LICENSE:1
-- specs/system-skilled-bots/context/turnstone-main/docs/mcp-oauth.md:1-35
-- specs/system-skilled-bots/context/turnstone-main/docs/oauth-storage.md:1-35
-- specs/system-skilled-bots/context/turnstone-main/docs/openshell.md:1-20
-- specs/system-skilled-bots/context/OpenMausBot-main/LICENSE:1
-- specs/system-skilled-bots/context/OpenMausBot-main/docs/bitwarden.md:1-40
-- specs/system-skilled-bots/context/OpenMausBot-main/docs/computer-use-integration.md:1-30
-- specs/system-skilled-bots/context/OpenMausBot-main/connector/profiles/omb-home-narrow.apparmor:1
-- specs/system-skilled-bots/context/rakazo-main/LICENSE:1
-- specs/system-skilled-bots/context/rakazo-main/docs/bot-secrets.md:1-40
-- specs/system-skilled-bots/context/rakazo-main/docs/computer-runtime.md:1-35
+- specs/system-skilled-bots/context/repositories/turnstone-main/LICENSE:1
+- specs/system-skilled-bots/context/repositories/turnstone-main/docs/mcp-oauth.md:1-35
+- specs/system-skilled-bots/context/repositories/turnstone-main/docs/oauth-storage.md:1-35
+- specs/system-skilled-bots/context/repositories/turnstone-main/docs/openshell.md:1-20
+- specs/system-skilled-bots/context/repositories/OpenMausBot-main/LICENSE:1
+- specs/system-skilled-bots/context/repositories/OpenMausBot-main/docs/bitwarden.md:1-40
+- specs/system-skilled-bots/context/repositories/OpenMausBot-main/docs/computer-use-integration.md:1-30
+- specs/system-skilled-bots/context/repositories/OpenMausBot-main/connector/profiles/omb-home-narrow.apparmor:1
+- specs/system-skilled-bots/context/repositories/rakazo-main/LICENSE:1
+- specs/system-skilled-bots/context/repositories/rakazo-main/docs/bot-secrets.md:1-40
+- specs/system-skilled-bots/context/repositories/rakazo-main/docs/computer-runtime.md:1-35
 
 ## Assessment
 

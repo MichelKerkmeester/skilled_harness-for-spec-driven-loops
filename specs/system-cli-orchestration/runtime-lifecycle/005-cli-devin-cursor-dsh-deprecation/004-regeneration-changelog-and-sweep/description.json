@@ -1,0 +1,19 @@
+{
+  "specFolder": "system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/004-regeneration-changelog-and-sweep",
+  "description": "After the source edits, the derived layers still describe the removed integrations",
+  "keywords": [
+    "phase",
+    "regeneration-changelog-and-sweep"
+  ],
+  "lastUpdated": "2026-12-13T12:55:37.034Z",
+  "specId": "004",
+  "folderSlug": "regeneration-changelog-and-sweep",
+  "parentChain": [
+    "system-cli-orchestration",
+    "runtime-lifecycle",
+    "005-cli-devin-cursor-dsh-deprecation"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

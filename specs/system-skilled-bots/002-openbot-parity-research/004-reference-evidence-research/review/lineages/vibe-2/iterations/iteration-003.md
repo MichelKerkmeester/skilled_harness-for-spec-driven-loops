@@ -12,13 +12,13 @@
 - `specs/system-skilled-bots/002-openbot-parity-research/004-reference-evidence-research/research/regrade-log.md:1-120`, `:200-215`, `:240-250`, `:310-372` (all 332 rows parsed by script; the seven group tables and their outcome columns)
 - `specs/system-skilled-bots/002-openbot-parity-research/004-reference-evidence-research/research/research.md:5-32` (section 1, the origin-id and grade scheme), `:621-644` (section 8), `:731-740` (section 13)
 - `specs/system-skilled-bots/002-openbot-parity-research/004-reference-evidence-research/research/lineages/vibe-1/iterations/iteration-010.md:16-42`, `:134-146`
-- `specs/system-skilled-bots/context/openhuman-main/vendor/` (21 folders, each empty)
-- `specs/system-skilled-bots/context/openhuman-full/vendor/tinyeventqueues/crates` and `vendor` (`.rs` line counts)
-- `specs/system-skilled-bots/context/openhuman-full/vendor/tinymcp/crates/tinymcp/src/lib.rs:1-30`, `README.md:1-12`
-- `specs/system-skilled-bots/context/openhuman-full/vendor/tiny-artifacts/README.md:1-4`
-- `specs/system-skilled-bots/context/OpenMausBot-main/evals/README.md:19-23`
-- `specs/system-skilled-bots/context/openhuman-full/vendor/tinysecurity/crates/tinysecurity-policy/src/host_tool.rs:15-28`
-- `specs/system-skilled-bots/context/OpenBot-main/app/src/lib/routines/plan.ts:40-75`
+- `specs/system-skilled-bots/context/repositories/openhuman-main/vendor/` (21 folders, each empty)
+- `specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinyeventqueues/crates` and `vendor` (`.rs` line counts)
+- `specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinymcp/crates/tinymcp/src/lib.rs:1-30`, `README.md:1-12`
+- `specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tiny-artifacts/README.md:1-4`
+- `specs/system-skilled-bots/context/repositories/OpenMausBot-main/evals/README.md:19-23`
+- `specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinysecurity/crates/tinysecurity-policy/src/host_tool.rs:15-28`
+- `specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/routines/plan.ts:40-75`
 - `specs/system-skilled-bots/003-openbot-parity-build/001-activity-and-actor/spec.md:150-156`, `tasks.md:78-82`
 - `specs/system-skilled-bots/003-openbot-parity-build/013-manual-testing-scenarios/plan.md:125-129`
 - `specs/system-skilled-bots/002-openbot-parity-research/001-openbot-parity-research/research/research.md:113-118`

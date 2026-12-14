@@ -14,17 +14,24 @@
 // secret detector. It also checks across definitions what one file cannot:
 // ids and aliases unique, and no alias equal to an id.
 // It restates no field rule, so it cannot pass a file the runtime would
-// refuse. Workflow files, `bots/<workflow-id>.workflow.yaml`, are checked
-// the same way and print under `workflow.<reason>`, and a `workflow-chain`
-// line says how the drain follows each one as a chain. It only reads.
+// refuse. A definition is read with the collecting parse, so every refusal
+// in one file prints at once rather than one per round. Workflow files,
+// `bots/<workflow-id>.workflow.yaml`, are checked the same way and print
+// under `workflow.<reason>`, and a `workflow-chain` line says how the drain
+// follows each one as a chain. It only reads.
 //
 // Usage:
-//   node bot-check.cjs <checkout-root> [--strict]
+//   node bot-check.cjs <checkout-root> [--strict] [--bot <id>] [--json]
 //
-// Output: one `PASS|FAIL|WARN|INFO: <id>: <message>` line per finding.
-// Exit 0 when every hard invariant passes, 1 on any failure, 2 when the
-// target is missing or the audit cannot finish. `--strict` turns advisory
-// findings from WARN into FAIL; it never changes a hard failure.
+// Output: one `PASS|FAIL|WARN|INFO: <id>: <message>` line per finding, or
+// with --json one JSON document holding the same findings. `--bot <id>`
+// keeps the findings of bots/<id>/BOT.md and the repository checks it
+// depends on (config and identity), any clash it shares with another bot and
+// the workflow findings of steps that name it, and leaves out every other
+// bot and the queue folders. Exit 0 when every hard invariant
+// passes, 1 on any failure, 2 when the target or the named bot is missing or
+// the audit cannot finish. `--strict` turns advisory findings from WARN
+// into FAIL; it never changes a hard failure.
 
 'use strict';
 
@@ -60,6 +67,8 @@ const HARD_INVARIANTS = Object.freeze([
   'delivery-channel-unknown',
   'reserved-id',
   'executor-kind-native',
+  'runtime-undeclared',
+  'executor-runtime-mismatch',
   'posture-unhonorable',
   'apps-unknown-server',
   'definition.routine-trigger-conflict',
@@ -81,6 +90,10 @@ const HARD_INVARIANTS = Object.freeze([
   'workflow.needs-unknown',
   'workflow.needs-cycle',
   'workflow.event-source-unknown',
+  'definition.unknown-key',
+  'trigger.git-hook-disabled',
+  'spec-folder-missing',
+  'deliver-github-unconfigured',
 ]);
 
 /**
@@ -101,6 +114,7 @@ const SKILLED_TREE = resolve(__dirname, '..', '..', '..', '..');
 const SKILL_INVARIANTS = Object.freeze({
   'skill-unknown': 'skills-unknown',
   'skill-unreadable': 'skills-unreadable',
+  'skill-ref-escapes': 'skills-ref-escapes',
   'skill-too-large': 'skills-too-large',
   'skills-over-budget': 'skills-over-budget',
 });
@@ -156,27 +170,43 @@ async function loadRuntime() {
  * Audit one checkout's bots/ folder.
  *
  * @param {string} checkoutRoot - The repository checkout that holds bots/.
- * @param {{strict?: boolean, env?: NodeJS.ProcessEnv, seenLimit?: number}} options - seenLimit is the seen marker count past which the queue advisory fires, the runtime's own limit when absent.
- * @returns {Promise<{lines: string[], exitCode: 0|1|2}>}
+ * @param {{strict?: boolean, bot?: string, env?: NodeJS.ProcessEnv, seenLimit?: number}} options - bot keeps the findings of bots/<bot>/BOT.md and the repository checks; seenLimit is the seen marker count past which the queue advisory fires, the runtime's own limit when absent.
+ * @returns {Promise<{lines: string[], findings: {status: string, id: string, message: string}[], exitCode: 0|1|2}>}
  */
 async function runCheck(checkoutRoot, options = {}) {
   const strict = options.strict === true;
   const env = options.env ?? process.env;
-  const lines = [];
-  let failed = false;
+  const scopedBot = options.bot ?? null;
+  // Every finding carries what it is about: null for the repository, the shown path of each bot it
+  // concerns, or a workflow or queue mark. A clash between two bots names both, so a scoped run of
+  // either side sees it. A scoped run keeps the repository and the findings that name its bot.
+  const findings = [];
+  let scope = null;
   // A message can quote file text, so a control character becomes a space and every finding stays one line.
   const oneLine = (message) => String(message).replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, ' ');
-  const pass = (id, message) => lines.push(`PASS: ${id}: ${oneLine(message)}`);
-  const info = (id, message) => lines.push(`INFO: ${id}: ${oneLine(message)}`);
-  const fail = (id, message) => {
-    failed = true;
-    lines.push(`FAIL: ${id}: ${oneLine(message)}`);
+  const record = (status, id, message) => findings.push({ status, id, message: oneLine(message), scope });
+  const pass = (id, message) => record('PASS', id, message);
+  const info = (id, message) => record('INFO', id, message);
+  const fail = (id, message) => record('FAIL', id, message);
+  const advise = (id, message) => record(strict ? 'FAIL' : 'WARN', id, message);
+  let scopedShown = null;
+  const finish = (exitCode) => {
+    const kept = findings
+      .filter((finding) => scopedBot === null || finding.scope === null || finding.scope === scopedShown
+        || (Array.isArray(finding.scope) && finding.scope.includes(scopedShown)))
+      .map(({ status, id, message }) => ({ status, id, message }));
+    const failed = kept.some((finding) => finding.status === 'FAIL');
+    return {
+      lines: kept.map(({ status, id, message }) => `${status}: ${id}: ${message}`),
+      findings: kept,
+      exitCode: exitCode ?? (failed ? 1 : 0),
+    };
   };
-  const advise = (id, message) => {
-    if (strict) fail(id, message);
-    else lines.push(`WARN: ${id}: ${oneLine(message)}`);
+  const stop = (id, message) => {
+    scope = null;
+    fail(id, message);
+    return finish(2);
   };
-  const stop = (id, message) => ({ lines: [...lines, `FAIL: ${id}: ${oneLine(message)}`], exitCode: 2 });
 
   const root = resolve(checkoutRoot);
   if (!existsSync(root) || !statSync(root).isDirectory()) return stop('target-missing', `${root} is not a folder`);
@@ -190,18 +220,29 @@ async function runCheck(checkoutRoot, options = {}) {
   // Every bot that parses, by id, so a workflow step is checked against the BOT.md it names.
   const knownBots = new Map();
   // Workflow files sit beside the bot folders and are checked after every bot, so a step sees every bot.
+  // A parsed workflow's lines name every bot its steps name, and a step finding names that step's bot,
+  // so a scoped run shows what an edit to its bot's precheck breaks.
+  const botShown = (id) => relative(root, join(botsDir, id, DEFINITION_FILE));
   const auditWorkflows = () => {
     for (const name of runtime.workflow.listWorkflowFiles(botsDir)) {
       const path = join(botsDir, name);
       const shown = relative(root, path);
+      scope = 'workflow';
       const parsed = runtime.workflow.readWorkflow(path);
       if (!parsed.ok) {
         fail(`workflow.${parsed.reason}`, describe(shown, parsed));
         continue;
       }
+      const named = parsed.value.steps.map((step) => botShown(step.bot));
+      scope = named;
       pass('workflow', `${shown} parses as ${parsed.value.id} with ${parsed.value.steps.length} step(s)`);
       const findings = runtime.workflow.checkWorkflowSteps(parsed.value, knownBots);
-      for (const finding of findings) fail(`workflow.${finding.reason}`, `${shown}: ${finding.detail}`);
+      for (const finding of findings) {
+        const step = parsed.value.steps.find((candidate) => candidate.id === finding.step);
+        scope = step === undefined ? named : [botShown(step.bot)];
+        fail(`workflow.${finding.reason}`, `${shown}: ${finding.detail}`);
+      }
+      scope = named;
       if (findings.length === 0) pass('workflow-steps', `${shown}: every step names a parsed bot and the precheck it declares`);
       // The drain starts a chain run when the first step completes and follows it under the step cap.
       const steps = parsed.value.steps;
@@ -219,6 +260,7 @@ async function runCheck(checkoutRoot, options = {}) {
 
   // The queue's own folders, read only: event requests the drain quarantined, and the seen markers a prune would clear.
   const auditQueue = () => {
+    scope = 'queue';
     if (!config.ok || identity === null) return;
     const folders = runtime.stateRoot.identityStatePaths(runtime.stateRoot.userStateRoot(config.value, env), identity).requests;
     const sources = runtime.definition.EVENT_SOURCES;
@@ -270,11 +312,17 @@ async function runCheck(checkoutRoot, options = {}) {
   const definitions = folders
     .map((folder) => join(botsDir, folder, DEFINITION_FILE))
     .filter((path) => existsSync(path));
+  if (scopedBot !== null) {
+    // The name is matched against the folders read, never joined into a path, so it cannot reach outside bots/.
+    const path = folders.includes(scopedBot) ? join(botsDir, scopedBot, DEFINITION_FILE) : null;
+    if (path === null || !definitions.includes(path)) return stop('bot-missing', `no bots/${scopedBot}/${DEFINITION_FILE} under ${botsDir}`);
+    scopedShown = relative(root, path);
+  }
   if (definitions.length === 0) {
     info('no-definitions', `no bots/<id>/${DEFINITION_FILE} under ${relative(process.cwd(), botsDir) || botsDir}`);
     auditWorkflows();
     auditQueue();
-    return { lines, exitCode: failed ? 1 : 0 };
+    return finish();
   }
 
   const seen = new Map();
@@ -282,18 +330,21 @@ async function runCheck(checkoutRoot, options = {}) {
   const aliases = [];
   for (const path of definitions) {
     const shown = relative(root, path);
+    scope = shown;
     const folder = relative(botsDir, path).split(/[\\/]/)[0];
-    const parsed = runtime.definition.readDefinition(path);
-    if (!parsed.ok) {
-      fail(`definition.${parsed.reason}`, describe(shown, parsed));
+    const checked = runtime.definition.readDefinitionCollecting(path);
+    if (checked.definition === null) {
+      for (const refusal of checked.refusals) fail(`definition.${refusal.reason}`, describe(shown, refusal));
       continue;
     }
-    const bot = parsed.value;
+    const bot = checked.definition;
     pass('definition', `${shown} parses as ${bot.id}`);
     if (!knownBots.has(bot.id)) knownBots.set(bot.id, { precheck: bot.precheck });
 
     if (seen.has(bot.id)) {
+      scope = [shown, seen.get(bot.id)];
       fail('duplicate-id', `${shown} reuses id ${bot.id} from ${seen.get(bot.id)}`);
+      scope = shown;
     } else {
       seen.set(bot.id, shown);
     }
@@ -337,6 +388,27 @@ async function runCheck(checkoutRoot, options = {}) {
       }
     }
 
+    // A pull request is opened as the GitHub App, so a bot that asks for one in a repository that
+    // names no App would only ever record a failed step.
+    if (bot.pullRequest !== undefined && config.ok) {
+      if (config.value.github !== undefined) pass('deliver', `${shown}: completed runs open a pull request into ${bot.pullRequest.base}`);
+      else fail('deliver-github-unconfigured', `${shown}: deliver: pull-request needs the github block in bots/config.json, which names the App the pull request is opened as`);
+    }
+
+    // The queue's own gate: a commit enqueues a git-hook bot only when the repository sets
+    // gitHookTrigger, so without it the bot installs and never runs.
+    if (bot.trigger.kind === 'git-hook' && config.ok) {
+      if (config.value.gitHookTrigger) pass('trigger', `${shown}: git-hook is queued on each commit, because bots/config.json sets gitHookTrigger`);
+      else fail('trigger.git-hook-disabled', `${shown}: a git-hook bot is never queued while bots/config.json leaves gitHookTrigger false; set "gitHookTrigger": true`);
+    }
+
+    // The child takes spec_folder as its spec folder answer, so a path that holds no spec.md would bind it to nothing.
+    if (bot.specFolder !== null) {
+      const bound = runtime.definition.checkSpecFolder(root, bot.specFolder);
+      if (bound.ok) pass('spec-folder', `${shown}: ${bot.specFolder} holds spec.md`);
+      else fail(bound.reason, `${shown}: ${bound.detail}`);
+    }
+
     // The runner's own resolver, so a name the runner would refuse fails here first. A config
     // that is not there is a checkout defect and is reported, never failed. A config that does
     // not read is failed, because the runner refuses every run of a bot with apps then.
@@ -356,6 +428,16 @@ async function runCheck(checkoutRoot, options = {}) {
         pass('skills', `${shown}: ${loaded.value.length} skill(s) within ${runtime.skills.SKILL_MAX_BYTES} bytes each and ${runtime.skills.SKILLS_TOTAL_MAX_BYTES} together`);
       } else {
         fail(SKILL_INVARIANTS[loaded.reason] ?? loaded.reason, `${bot.id}: ${loaded.detail}`);
+      }
+    }
+
+    // A reference is never inlined, so no cap applies; it only has to name a SKILL.md the runner can read.
+    if (bot.skillReferences.length > 0) {
+      const resolved = runtime.skills.loadSkillReferences({ skilledTree: SKILLED_TREE, references: bot.skillReferences });
+      if (resolved.ok) {
+        pass('skill-references', `${shown}: ${resolved.value.length} reference(s) resolve under .skilled/skills, read by the child and never inlined`);
+      } else {
+        fail(SKILL_INVARIANTS[resolved.reason] ?? resolved.reason, `${bot.id}: ${resolved.detail}`);
       }
     }
 
@@ -399,11 +481,14 @@ async function runCheck(checkoutRoot, options = {}) {
   // An alias answers `@<alias>` beside every id, so it must be unique and equal no id, reserved ones included.
   const aliasOwners = new Map();
   for (const { shown, id, alias } of aliases) {
+    scope = shown;
     if (alias === id) {
       fail('alias-id-clash', `${shown}: alias ${alias} is the bot's own id`);
     } else if (seen.has(alias) || runtime.label.RESERVED_BOT_IDS.includes(alias)) {
+      if (seen.has(alias)) scope = [shown, seen.get(alias)];
       fail('alias-id-clash', `${shown}: alias ${alias} is the id of another bot`);
     } else if (aliasOwners.has(alias)) {
+      scope = [shown, aliasOwners.get(alias)];
       fail('duplicate-alias', `${shown} reuses alias ${alias} from ${aliasOwners.get(alias)}`);
     } else {
       aliasOwners.set(alias, shown);
@@ -412,9 +497,9 @@ async function runCheck(checkoutRoot, options = {}) {
   }
 
   auditWorkflows();
-  auditQueue();
+  if (scopedBot === null) auditQueue();
 
-  return { lines, exitCode: failed ? 1 : 0 };
+  return finish();
 }
 
 function describe(subject, refusal) {
@@ -444,22 +529,54 @@ function readSource(path) {
 // 4. CLI
 // ───────────────────────────────────────────────────────────────────
 
+const USAGE = 'usage: node bot-check.cjs <checkout-root> [--strict] [--bot <id>] [--json]';
+
+/** The command line read into options, or the reason it does not read. */
+function parseArgs(argv) {
+  const options = { strict: false, json: false, bot: null, root: null };
+  for (let index = 0; index < argv.length; index += 1) {
+    const arg = argv[index];
+    if (arg === '--strict') options.strict = true;
+    else if (arg === '--json') options.json = true;
+    else if (arg === '--bot') {
+      const value = argv[index + 1];
+      if (value === undefined || value.startsWith('-') || options.bot !== null) return { error: '--bot takes one bot id' };
+      options.bot = value;
+      index += 1;
+    } else if (arg.startsWith('-')) return { error: `unknown option ${arg}` };
+    else if (options.root !== null) return { error: `unexpected argument ${arg}` };
+    else options.root = arg;
+  }
+  if (options.root === null) return { error: 'missing checkout root' };
+  return options;
+}
+
 async function main(argv) {
-  const args = argv.filter((arg) => arg !== '--strict');
-  const strict = args.length !== argv.length;
-  const unknown = args.find((arg) => arg.startsWith('-'));
-  if (args.length !== 1 || unknown !== undefined) {
-    console.log(`FAIL: usage: node bot-check.cjs <checkout-root> [--strict]${unknown ? ` (unknown option ${unknown})` : ''}`);
+  const options = parseArgs(argv);
+  if (options.error !== undefined) {
+    const message = `${USAGE} (${options.error})`;
+    // A caller that asked for JSON reads a usage refusal as a document too.
+    if (argv.includes('--json')) {
+      console.log(JSON.stringify({ checkoutRoot: null, bot: null, exitCode: 2, failed: 1, findings: [{ status: 'FAIL', id: 'usage', message }] }, null, 2));
+    } else {
+      console.log(`FAIL: ${message}`);
+    }
     return 2;
   }
+  let result;
   try {
-    const result = await runCheck(args[0], { strict });
-    for (const line of result.lines) console.log(line);
-    return result.exitCode;
+    result = await runCheck(options.root, { strict: options.strict, bot: options.bot ?? undefined });
   } catch (error) {
-    console.log(`FAIL: checker-error: ${error && error.message ? error.message : String(error)}`);
-    return 2;
+    const message = `${error && error.message ? error.message : String(error)}`;
+    result = { lines: [`FAIL: checker-error: ${message}`], findings: [{ status: 'FAIL', id: 'checker-error', message }], exitCode: 2 };
   }
+  if (options.json) {
+    const failed = result.findings.filter((finding) => finding.status === 'FAIL').length;
+    console.log(JSON.stringify({ checkoutRoot: resolve(options.root), bot: options.bot, exitCode: result.exitCode, failed, findings: result.findings }, null, 2));
+  } else {
+    for (const line of result.lines) console.log(line);
+  }
+  return result.exitCode;
 }
 
 if (require.main === module) {

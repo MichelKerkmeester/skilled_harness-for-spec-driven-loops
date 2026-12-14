@@ -1,0 +1,19 @@
+{
+  "specFolder": "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/002-retry-after-ceiling",
+  "description": "Phase 2: retry-after-ceiling",
+  "keywords": [
+    "phase",
+    "retry-after-ceiling"
+  ],
+  "lastUpdated": "2026-12-13T08:27:19.899Z",
+  "specId": "002",
+  "folderSlug": "retry-after-ceiling",
+  "parentChain": [
+    "system-skilled-bots",
+    "005-bots-refinement-research",
+    "024-omega-recs-build"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

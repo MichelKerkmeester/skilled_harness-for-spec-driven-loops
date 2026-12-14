@@ -19,7 +19,7 @@ import {
 // ───────────────────────────────────────────────────────────────────
 
 type ContextName = 'advisor' | 'fallback' | 'gate' | 'readOnly';
-type RuntimeName = 'claude' | 'codex' | 'devin' | 'cursor' | 'opencode' | 'pi';
+type RuntimeName = 'claude' | 'codex' | 'opencode' | 'pi';
 
 interface ParityCase {
   readonly name: string;
@@ -102,7 +102,6 @@ function serializeNative(runtime: RuntimeName, context: string | null, inputText
   switch (runtime) {
     case 'claude':
     case 'codex':
-    case 'devin':
       return JSON.stringify(context === null
         ? {}
         : {
@@ -111,10 +110,6 @@ function serializeNative(runtime: RuntimeName, context: string | null, inputText
             additionalContext: context,
           },
         });
-    case 'cursor':
-      return JSON.stringify(context === null
-        ? { permission: 'allow' }
-        : { permission: 'allow', agent_message: context });
     case 'opencode':
       return JSON.stringify({ system: context === null ? [] : [context] });
     case 'pi':
@@ -151,19 +146,15 @@ function diffForCase(fixture: RuntimeFixture, parityCase: ParityCase): string {
 // ───────────────────────────────────────────────────────────────────
 
 describe('policy planner native serializer parity', () => {
-  it('loads the complete six-runtime, five-case fixture matrix', () => {
+  it('loads the complete four-runtime, five-case fixture matrix', () => {
     expect(RUNTIME_FIXTURES.map((fixture) => fixture.runtime)).toEqual([
       'claude',
       'codex',
-      'cursor',
-      'devin',
       'opencode',
       'pi',
     ]);
     expect(RUNTIME_FIXTURES.map((fixture) => fixture.serializer)).toEqual([
       'claude-derived-envelope',
-      'claude-derived-envelope',
-      'cursor-beforeSubmitPrompt',
       'claude-derived-envelope',
       'opencode-output.system',
       'pi-input-transform',

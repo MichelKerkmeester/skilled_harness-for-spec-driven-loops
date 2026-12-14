@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build",
+  "spec_folder": "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build",
+  "parent_id": "system-skilled-bots/005-bots-refinement-research",
+  "children_ids": [
+    "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/001-vendor-sandbox-spike",
+    "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/002-headless-executor-logins",
+    "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/003-run-cost-capture",
+    "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/004-linux-host-move",
+    "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/005-host-deploy-routine",
+    "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/006-github-app-tokens",
+    "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/007-push-and-pr-step",
+    "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/008-vendor-sandbox-delegate",
+    "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/009-approval-narrowing",
+    "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/010-credential-gateway",
+    "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/011-egress-allowlist",
+    "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/012-team-roles",
+    "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/013-shared-state-lease",
+    "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/014-executor-bridge",
+    "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/015-own-run-sandboxes"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "cloud hosting build phase parent spec",
+      "bots on one linux vm",
+      "bots push and pull request build",
+      "cloud hosting build goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "cloud hosting build operator decisions"
+    ],
+    "key_topics": [
+      "cloud",
+      "hosting",
+      "phase",
+      "parent",
+      "spec",
+      "bots",
+      "one",
+      "linux",
+      "push",
+      "pull",
+      "request",
+      "goal"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "goal.md",
+      "decision-record.md",
+      ".skilled/skills/system-skilled-bots/scripts/cloud-spike.cjs",
+      ".skilled/bin/bots.cjs",
+      "001-vendor-sandbox-spike/goal.md",
+      "002-headless-executor-logins/goal.md",
+      "003-run-cost-capture/goal.md",
+      "004-linux-host-move/goal.md",
+      "005-host-deploy-routine/goal.md",
+      "006-github-app-tokens/goal.md",
+      "007-push-and-pr-step/goal.md",
+      "008-vendor-sandbox-delegate/goal.md",
+      "009-approval-narrowing/goal.md",
+      "010-credential-gateway/goal.md",
+      "011-egress-allowlist/goal.md",
+      "012-team-roles/goal.md",
+      "013-shared-state-lease/goal.md",
+      "014-executor-bridge/goal.md",
+      "015-own-run-sandboxes/goal.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "cloud-spike.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/scripts/cloud-spike.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "bots.cjs",
+        "kind": "file",
+        "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Packet",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Purpose Bots",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Decisions Frozen",
+        "kind": "proper_noun",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "Claude Code",
+        "kind": "proper_noun",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "headless",
+        "kind": "key_phrase",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "1. DURABLE DIRECTIVE",
+        "kind": "heading",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "Decisions",
+        "kind": "heading",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "2. BINDING",
+        "kind": "heading",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "Decision Record",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "Operator Decisions",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "Claude Duet",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Level",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "Operator Actions",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "system-skilled-bots has the triggers, chat approvals and inbox of a hosted coding agent, but it runs only on one laptop, stops when the lid closes, never pushes a branch or opens a pull request, and logs three of its executors in through the macOS Keychain",
+    "created_at": "2026-12-12T19:15:58Z",
+    "last_save_at": "2026-12-13T07:07:42.463Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "goal.md",
+      "decision-record.md"
+    ],
+    "source_fingerprint": "sha256:9ca0daa67afa5e042e0ba50bfd58b800b9507e92b32b184f15f60a22b914d0f2",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "533f73fabf062160cb3955f64f553dd4a5ddb05222bb8d12c01bb9eaa2a8db4c",
+      "decision-record.md": "24e00197c9760c0de519c09f177b11e72f0dd85f9d8a5065934925a6cbf09bb0"
+    },
+    "last_active_at": null
+  }
+}

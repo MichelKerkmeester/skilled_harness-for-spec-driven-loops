@@ -1,10 +1,9 @@
 // ───────────────────────────────────────────────────────────────────
 // MODULE: Runtime-by-State Matrix
 // ───────────────────────────────────────────────────────────────────
-// Seven runtimes by four states gives the required 28 rows. A present id must
+// Four runtimes by four states gives the required 16 rows. A present id must
 // resolve, an absent id must be not-found, a disagreeing identity must be a
-// mismatch and a broken store must be unreadable. Cursor is gated in every
-// state, so its four rows assert the gate rather than a read.
+// mismatch and a broken store must be unreadable.
 
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
@@ -16,8 +15,6 @@ import {
   claudeSession,
   codexSession,
   DECOY,
-  devinSession,
-  dshSession,
   opencodeSession,
   piSession,
   SESSION,
@@ -150,67 +147,9 @@ const ROWS = [
     });
   } },
 
-  // Devin
-  { runtime: 'devin', state: 'present', expect: 'ok', run: async (base) => {
-    const projectDir = projectAt(base);
-    const fixture = devinSession({ root: base, projectDir });
-    return readSession({ runtime: 'devin', sessionId: SESSION, ...fixture.options });
-  } },
-  { runtime: 'devin', state: 'absent', expect: 'session_not_found', run: async (base) => {
-    const projectDir = projectAt(base);
-    const fixture = devinSession({ root: base, projectDir, sessionId: DECOY });
-    return readSession({ runtime: 'devin', sessionId: SESSION, devinDataHome: fixture.root, projectDir });
-  } },
-  { runtime: 'devin', state: 'mismatched', expect: 'session_mismatch', run: async (base) => {
-    const projectDir = projectAt(base);
-    const otherDir = projectAt(base, 'other');
-    const fixture = devinSession({ root: base, projectDir, workingDirectory: otherDir });
-    return readSession({ runtime: 'devin', sessionId: SESSION, ...fixture.options });
-  } },
-  { runtime: 'devin', state: 'store_unreadable', expect: 'store_unreadable', run: async (base) => {
-    const projectDir = projectAt(base);
-    return readSession({
-      runtime: 'devin',
-      sessionId: SESSION,
-      devinDataHome: join(base, 'missing-devin'),
-      projectDir,
-    });
-  } },
-
-  // DSH
-  { runtime: 'dsh', state: 'present', expect: 'ok', run: async (base) => {
-    const projectDir = projectAt(base);
-    const fixture = dshSession({ root: base, projectDir });
-    return readSession({ runtime: 'dsh', sessionId: SESSION, ...fixture.options });
-  } },
-  { runtime: 'dsh', state: 'absent', expect: 'session_not_found', run: async (base) => {
-    const projectDir = projectAt(base);
-    const fixture = dshSession({ root: base, projectDir, sessionId: DECOY });
-    return readSession({ runtime: 'dsh', sessionId: SESSION, dshRoot: fixture.root, projectDir });
-  } },
-  { runtime: 'dsh', state: 'mismatched', expect: 'session_mismatch', run: async (base) => {
-    const { projectDir, otherDir } = sameKeyProject(base);
-    const fixture = dshSession({ root: base, projectDir, headerCwd: otherDir });
-    return readSession({ runtime: 'dsh', sessionId: SESSION, ...fixture.options });
-  } },
-  { runtime: 'dsh', state: 'store_unreadable', expect: 'store_unreadable', run: async (base) => {
-    const projectDir = projectAt(base);
-    return readSession({
-      runtime: 'dsh',
-      sessionId: SESSION,
-      dshRoot: join(base, 'missing-dsh'),
-      projectDir,
-    });
-  } },
-
-  // Cursor: gated in every state.
-  { runtime: 'cursor', state: 'present', expect: 'capability_gated', run: async () => readSession({ runtime: 'cursor', sessionId: SESSION, env: {}, config: {} }) },
-  { runtime: 'cursor', state: 'absent', expect: 'capability_gated', run: async () => readSession({ runtime: 'cursor', sessionId: SESSION, env: {}, config: {} }) },
-  { runtime: 'cursor', state: 'mismatched', expect: 'capability_gated', run: async () => readSession({ runtime: 'cursor', sessionId: SESSION, env: {}, config: {} }) },
-  { runtime: 'cursor', state: 'store_unreadable', expect: 'capability_gated', run: async () => readSession({ runtime: 'cursor', sessionId: SESSION, env: {}, config: {} }) },
 ];
 
-test('the runtime-by-state matrix holds 28 rows', async () => {
+test('the runtime-by-state matrix holds 16 rows', async () => {
   await withTempAsync('matrix', async (root) => {
     for (const row of ROWS) {
       const base = join(root, `${row.runtime}-${row.state}`);
@@ -224,7 +163,7 @@ test('the runtime-by-state matrix holds 28 rows', async () => {
       }
     }
     console.log(`matrix rows: ${ROWS.length}`);
-    assert.equal(ROWS.length, 28);
+    assert.equal(ROWS.length, 16);
   });
 });
 
@@ -234,11 +173,6 @@ test('no newest-in-project fallback opens a decoy session', async () => {
     codexSession({ root, sessionId: DECOY });
     const piDir = projectAt(root);
     const pi = piSession({ root, projectDir: piDir, sessionId: DECOY });
-    const devinDir = projectAt(root, 'devin-project');
-    const devin = devinSession({ root, projectDir: devinDir, sessionId: DECOY });
-    const dshDir = projectAt(root, 'dsh-project');
-    const dsh = dshSession({ root, projectDir: dshDir, sessionId: DECOY });
-
     const tracker = trackFileOpens();
     try {
       const results = await Promise.all([
@@ -255,8 +189,6 @@ test('no newest-in-project fallback opens a decoy session', async () => {
           transcriptPath: join(root, 'codex', 'sessions', 'absent.jsonl'),
         }),
         readSession({ runtime: 'pi', sessionId: SESSION, piRoot: pi.root, projectDir: piDir }),
-        readSession({ runtime: 'devin', sessionId: SESSION, devinDataHome: devin.root, projectDir: devinDir }),
-        readSession({ runtime: 'dsh', sessionId: SESSION, dshRoot: dsh.root, projectDir: dshDir }),
       ]);
 
       for (const result of results) {

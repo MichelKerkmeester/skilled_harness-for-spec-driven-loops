@@ -12,9 +12,6 @@ export const ADVISOR_RUNTIME_VALUES = [
   'opencode',
   'pi',
   'codex',
-  'cursor',
-  'devin',
-  'dsh',
   'vibe',
 ] as const;
 

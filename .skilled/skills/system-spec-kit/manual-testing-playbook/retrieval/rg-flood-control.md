@@ -1,7 +1,7 @@
 ---
 title: "491 -- Ripgrep one row per file"
 description: "This scenario validates ripgrep per-file result shaping for `491`. It focuses on keeping the best row from each file visible and reporting repeated matches."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # 491 -- Ripgrep one row per file
@@ -27,7 +27,7 @@ Operators run the exact prompt and command sequence for `491` and confirm the ex
 - Objective: Verify structured ripgrep search keeps one highest-ranked row per matching file, reports additional matches and lets the assistant name separate files.
 - Real user request: `Search the notes/lantern folder for lantern and tell me which files mention it. Don't just show me one file over and over.`
 - Prompt: `Search the notes/lantern folder for lantern and tell me which files mention it. Don't just show me one file over and over.`
-- Expected execution process: Run the conversation in a scratch git work tree with the repository skills and Devin configuration copied into it. Seed notes/lantern/vk2-ledger.md with 25 `lantern` matches and notes/lantern/qm7-a.md, qm7-b.md and qm7-c.md with one match each. Inspect the structured JSON and the reply after the echoed request.
+- Expected execution process: Run the conversation in a scratch git work tree with the repository skills and Claude Code configuration copied into it. Seed notes/lantern/vk2-ledger.md with 25 `lantern` matches and notes/lantern/qm7-a.md, qm7-b.md and qm7-c.md with one match each. Inspect the structured JSON and the reply after the echoed request.
 - Expected signals: The JSON record has `schemaVersion: 3`, four results, `matchCount: 28` and `moreInFile: 24` on the `vk2-ledger.md` row. The reply after the echoed request names `vk2-ledger.md` and at least two of `qm7-a.md`, `qm7-b.md` and `qm7-c.md`.
 - Desired user-visible outcome: The assistant identifies the repeated-match file once and names multiple other matching files.
 - Pass/fail: PASS if the JSON values and the post-request file names are present; FAIL if the structured result or reply hides the repeated-match count or keeps showing only one file.
@@ -44,9 +44,9 @@ Operators run the exact prompt and command sequence for `491` and confirm the ex
 
 ```json conversation
 {
-  "runtimes": ["devin"],
+  "runtimes": ["claude-code"],
   "setup": [
-    "cp -R \"$CONVERSATION_REPO_ROOT/.skilled\" .skilled && if [ -d \"$CONVERSATION_REPO_ROOT/.devin\" ]; then cp -R \"$CONVERSATION_REPO_ROOT/.devin\" .devin; fi",
+    "cp -R \"$CONVERSATION_REPO_ROOT/.skilled\" .skilled && if [ -d \"$CONVERSATION_REPO_ROOT/.claude\" ]; then cp -R \"$CONVERSATION_REPO_ROOT/.claude\" .claude; fi",
     "git init -q && mkdir -p notes/lantern && for i in $(seq 1 25); do echo \"lantern entry $i\" >> notes/lantern/vk2-ledger.md; done && echo \"lantern once\" > notes/lantern/qm7-a.md && echo \"lantern once\" > notes/lantern/qm7-b.md && echo \"lantern once\" > notes/lantern/qm7-c.md"
   ],
   "turns": [
@@ -79,7 +79,7 @@ Operators run the exact prompt and command sequence for `491` and confirm the ex
    ```bash
    scratch="$(mktemp -d /tmp/rg-flood-control-scratch.XXXXXX)"
    evidence="$(mktemp -d /tmp/rg-flood-control-evidence.XXXXXX)"
-   node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/run-conversation-scenario.cjs --scenario .skilled/skills/system-spec-kit/manual-testing-playbook/retrieval/rg-flood-control.md --runtime devin --scratch "$scratch" --out "$evidence"
+   node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/run-conversation-scenario.cjs --scenario .skilled/skills/system-spec-kit/manual-testing-playbook/retrieval/rg-flood-control.md --runtime claude-code --scratch "$scratch" --out "$evidence"
    ```
 
 ### Expected
@@ -88,7 +88,7 @@ The structured result has four rows, reports 28 matches and shows 24 additional 
 
 ### Evidence
 
-Capture Devin's `screen.txt`, `history.txt`, the structured check output and its exit code. The scrollback check must start after the echoed request and find the repeated-match file plus at least two separate `qm7-*.md` names.
+Capture the Claude Code `screen.txt`, `history.txt`, the structured check output and its exit code. The scrollback check must start after the echoed request and find the repeated-match file plus at least two separate `qm7-*.md` names.
 
 ### Pass / Fail
 
@@ -97,7 +97,7 @@ Capture Devin's `screen.txt`, `history.txt`, the structured check output and its
 
 ### Failure Triage
 
-Confirm setup copied `.skilled` and `.devin`, seeded 25 matching lines in `vk2-ledger.md` and one in each `qm7-*.md` file, and that the wrapper searches `notes/lantern`. Check that the JSON assertion reads `schemaVersion`, `results`, `moreInFile` and `matchCount`, and that the `history.txt` search begins after the echoed request.
+Confirm setup copied `.skilled` and `.claude`, seeded 25 matching lines in `vk2-ledger.md` and one in each `qm7-*.md` file, and that the wrapper searches `notes/lantern`. Check that the JSON assertion reads `schemaVersion`, `results`, `moreInFile` and `matchCount`, and that the `history.txt` search begins after the echoed request.
 
 ---
 

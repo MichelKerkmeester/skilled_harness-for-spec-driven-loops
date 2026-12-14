@@ -1,7 +1,7 @@
 ---
 title: "BOT-087 -- The first live conversation through the screen"
 description: "This scenario proves that a first chat send from the composer to a real model draws the working line with a counting elapsed label, lands one non-empty bot turn under the pane's title `pb-live · Reply with one short sentence: what is a terminal UI? · 2 mes…`, which carries the bot, the conversation's title and the count, cut where the 80 columns run out, and leaves a two message transcript and a dispatch receipt that names the route `llmgateway/glm-5.3-flash`."
-version: 1.0.4.0
+version: 1.0.6.0
 ---
 
 # BOT-087 -- The first live conversation through the screen
@@ -28,7 +28,7 @@ Every other chat scenario in this group answers from the shipped stub executor, 
 - Real user request: `Talk to my bot for real from the screen, show me its answer, and show me the evidence that says which model it called.`
 - Prompt: `Talk to my bot for real from the screen, show me its answer, and show me the evidence that says which model it called.`
 - Expected execution process: build the binary, make the world with the live bot, run the three preconditions on the `pi` CLI, open the screen on the Chat tab with the composer holding the keys, type the question, press `Enter` once, watch the working line and then the reply land, leave with `Ctrl+D` twice, then read the transcript as JSON and the state of the world from the shell.
-- Expected signals: the composer row `❯   Message pb-live` inside its rounded frame, under the pane's title `pb-live · 0 messages`. The pane's title `pb-live · 0 messages · working` and the working line `⠋ pb-live · working… <elapsed> · Esc to stop` while the call is out, with an elapsed count that grows. The operator's turn, then one bot turn opening on `●` with a non-empty first line and the facts line `  pb-live · now`, under the pane's title `pb-live · Reply with one short sentence: what is a terminal UI? · 2 mes…`, the bot, the title the list read takes from the question and the count, cut where the 80 columns run out. `Second Ctrl+D quits` on the first exit key. `exit=0` on the transcript read with two messages whose `"role"` values are `human` then `bot`. `exit=0` on both state listings, with the identity folder inside each, and one `llmgateway/glm-5.3-flash` line from the route search.
+- Expected signals: the composer row `❯   Message pb-live` between its two grey rules, under the pane's title `pb-live · 0 messages`. The pane's title `pb-live · 0 messages · working` and the working line `⠋ pb-live · working… <elapsed> · Esc to stop` while the call is out, with an elapsed count that grows. The operator's turn, then one bot turn opening on `●` with a non-empty first line and the facts line `  pb-live · now`, under the pane's title `pb-live · Reply with one short sentence: what is a terminal UI? · 2 mes…`, the bot, the title the list read takes from the question and the count, cut where the 80 columns run out. `Second Ctrl+D quits` on the first exit key. `exit=0` on the transcript read with two messages whose `"role"` values are `human` then `bot`. `exit=0` on both state listings, with the identity folder inside each, and one `llmgateway/glm-5.3-flash` line from the route search.
 - Desired user-visible outcome: the operator watches a real model answer without the screen going quiet, then reads the same exchange in the saved conversation and the route the run used, with their own bots state untouched.
 - Pass/fail: PASS if a non-empty bot reply lands in the pane with the pane's title counting two messages, the transcript read exits zero with two messages whose roles are `human` then `bot`, and the state under the world yields the route `llmgateway/glm-5.3-flash`. FAIL if no reply lands, the reply is empty, the pane's title or the transcript counts another number, the transcript holds another order or role, the route is absent from the world, or the conversation, record or receipt landed outside the world. The wording of the reply is not graded.
 
@@ -48,7 +48,7 @@ Every other chat scenario in this group answers from the shipped stub executor, 
 
 > **Preconditions.** Run these in the shell that will run the screen, and record each: `command -v pi` prints a path; `pi auth check --provider llmgateway` prints `ready`; and `pi --list-models glm-5.3-flash 2>/dev/null | grep -c '^llmgateway'` prints `1`, so that provider's catalog carries the model this bot names. Judge the send itself by its output text and never by an exit code alone, because the cli-pi packet recorded the same unauthenticated dispatch exiting `0` on one run and `1` on another, and a run that prints `No API key found for the selected model` never reached a model.
 
-> **The size matters.** Open the screen at 80 columns by 24 rows, which leaves 20 text rows in the pane, the terminal's rows less 4 for the tab strip, the status bar, the pane's caption row and one blank row. From 9 text rows the composer stands in its rounded frame, the top edge opening on `pb-live` at its left end. At 8 text rows or fewer, as at 92x12 and 24x8, it is one bare row with no frame. Under 24 columns or 8 rows the screen draws `Too small · Ctrl+D exit` alone, so the rows this scenario reads need the room.
+> **The size matters.** Open the screen at 80 columns by 24 rows, which leaves 20 text rows in the pane, the terminal's rows less 4 for the tab strip, the status bar, the pane's caption row and one blank row. From 9 text rows the composer stands between its two grey rules, the top rule opening on `pb-live` at its left end. At 8 text rows or fewer, as at 92x12 and 24x8, it is one bare row with no frame. Under 24 columns or 8 rows the screen draws `Too small · Ctrl+D exit` alone, so the rows this scenario reads need the room.
 
 ### Commands
 
@@ -95,7 +95,7 @@ rm -rf "$W" && unset -f penv pbots pui
 - Action: in the shell where step 1 defined `pui`, run `pui`, and look at the Chat tab once the first reads have landed.
 - Expected: the screen opens on the Chat tab, and the caption on the pane's first row reads `pb-live · 0 messages`, the chosen bot's id and the count of a conversation that holds no message. The tab strip above the body draws the brand and the four tabs, and no rule row sits under it.
 - Expected: the welcome block stands inside the pane under its title while the transcript holds no turn, its send line reading `send to pb-live` under the key `type + Enter`, so the block names the send before the operator makes one.
-- Expected: the composer's row, inside its rounded frame, reads `❯   Message pb-live`, the words a composer draws only while it holds the keys, and the frame's top edge opens `╭─ pb-live ─` at its left. Typing goes to `pb-live` with no key pressed first.
+- Expected: the composer's row, between its two grey rules, reads `❯   Message pb-live`, the words a composer draws only while it holds the keys, and the top rule opens `── pb-live ─` at its left. Typing goes to `pb-live` with no key pressed first.
 
 ```text
 pb-live · 0 messages
@@ -118,14 +118,14 @@ pb-live · 0 messages · working
 ⠋ pb-live · working… <elapsed> · Esc to stop
 ```
 
-- Expected: when the call returns, the operator's turn draws first, opening on `▎` with the question as typed and the facts line `  <account> → pb-live · now` under it, where `<account>` is the operator's own account name and the age reads `now` because a turn under a minute old never counts seconds.
+- Expected: when the call returns, the operator's turn draws first, opening on the grey `❯` with the question as typed and the facts line `  <account> → pb-live · now` under it, where `<account>` is the operator's own account name and the age reads `now` because a turn under a minute old never counts seconds.
 - Expected: one bot turn follows, opening on `●` with a non-empty text that answers the question in one or two sentences, and its facts line reads `  pb-live · now`, two leading columns then the bot and the age. A turn that opens on `✗` instead is a failed run, because a bot text beginning `failed: ` draws the failed mark.
 - Expected: the caption on the pane's first row reads `pb-live · Reply with one short sentence: what is a terminal UI? · 2 mes…` once the re-read lands, so the count follows the conversation and not the pane. The question is this conversation's title, because the list read titles a conversation by its first human line and the pane draws that title between the bot and the count. The caption row holds 72 cells of title at 80 columns, so the caption ends on the pane's own `…` and the `2` in front of it is the count.
 
 ```text
 pb-live · Reply with one short sentence: what is a terminal UI? · 2 mes…
 
-▎ Reply with one short sentence: what is a terminal UI?
+❯ Reply with one short sentence: what is a terminal UI?
   <account> → pb-live · now
 
 ● <the model's one or two sentences>

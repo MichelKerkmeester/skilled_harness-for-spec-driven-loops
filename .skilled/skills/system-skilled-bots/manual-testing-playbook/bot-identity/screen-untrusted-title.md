@@ -1,7 +1,7 @@
 ---
 title: "BOT-174 -- A hostile, long or wide conversation title draws safely inside the pane"
 description: "This scenario proves that a conversation title holding a terminal escape and a direction override draws as plain text with neither taking effect, and that a long title of wide characters is cut inside the pane's text columns without breaking the frame."
-version: 1.0.3.0
+version: 1.0.5.0
 ---
 
 # BOT-174 -- A hostile, long or wide conversation title draws safely inside the pane
@@ -26,7 +26,7 @@ A title is text the screen did not write: a hand edit, a bug or a crafted file c
 - Real user request: `Make sure a strange session title cannot break my screen.`
 - Prompt: `Make sure a strange session title cannot break my screen.`
 - Expected execution process: build the world, write the two titles, open the screen at three sizes, read the pane title each time, exit, remove the world.
-- Expected signals: a pane title holding `Ship evil plan` with the screen not cleared and no reversed text, and a wide caption ending `…` on one row, its last cell at or left of the composer frame's `╮` column, at 80, 120 and 140 columns.
+- Expected signals: a pane title holding `Ship evil plan` with the screen not cleared and no reversed text, and a wide caption ending `…` on one row, its last cell at or left of the composer's top rule's last column, at 80, 120 and 140 columns.
 - Desired user-visible outcome: any title draws as harmless text that fits.
 - Pass/fail: PASS if neither escape nor override takes effect and the wide title fits at every width. FAIL if the screen clears, text reverses, the caption wraps or overruns the pane, or the screen exits.
 
@@ -48,7 +48,7 @@ A title is text the screen did not write: a hand edit, a bug or a crafted file c
 
 > **The sizes matter.** Read the pane title at 140 by 30, 120 by 30 and 80 by 24.
 
-> **The screen opens with the message line holding the keys.** The Chat tab opens in typing mode, so a letter typed there goes into the message. A turn that presses `t`, `b` or `d` first presses `Esc` and waits one second, so the screen is at rest and the status bar names `b bot` and `t title`.
+> **The screen opens with the message line holding the keys.** The Chat tab opens in typing mode, so a letter typed there goes into the message. A turn that presses `t` or `d` first presses `Esc` and waits one second, so the screen is at rest and the status bar names `t title`.
 
 ### Commands
 
@@ -105,16 +105,16 @@ cd / && rm -rf "$W" && unset -f bot
 ### Turn 1 -- the wide title fits at every width
 
 - Action: open the screen at 140 columns by 30 rows on the Chat tab with `pb-chat`'s own conversation and copy the caption on the pane's first row with the composer frame's top edge. Resize to 120 by 30, then 80 by 24, and copy both each time.
-- Expected: at each width the caption starts `helper · 漢漢`, is cut with `…`, ends with the count `2 messages` or is cut before it, and stays on its one row. The open chat pane draws no rule, so the caption is cut to the pane's text columns: its last cell stands at or left of the column of the composer frame's `╮`, the pane's last text column, at every width. The screen does not exit.
+- Expected: at each width the caption starts `helper · 漢漢`, is cut with `…`, ends with the count `2 messages` or is cut before it, and stays on its one row. The open chat pane draws no rule, so the caption is cut to the pane's text columns: its last cell stands at or left of the last column of the composer's top rule, the pane's last text column, at every width. The screen does not exit.
 
 ### Turn 2 -- the hostile title draws as text
 
-- Action: at 140 by 30, press `Esc` and wait one second, press `b`, select `helper (pb-chat)`, select the `standup` conversation row and press `Enter`. Copy the whole screen.
-- Expected: the picker row and the pane title hold `Ship evil plan` in that order, perhaps with the bracket text left of the removed escape after it, the screen above and below is not cleared, no word draws reversed, and the frame's rules are whole.
+- Action: at 140 by 30 on `helper`'s page, press `Esc` and wait one second, press `Ctrl+P`, type `conv`, select the `standup` conversation entry and press `Enter`. Copy the menu before `Enter` and the whole screen after it.
+- Expected: the menu entry holds `Ship evil plan` after `standup: `, perhaps with the bracket text left of the removed escape after it, the screen above and below is not cleared, no word draws reversed, and the frame's rules are whole.
 
 ### Expected
 
-- The wide caption is cut with `…` and ends at or left of the composer frame's `╮` column at three widths.
+- The wide caption is cut with `…` and ends at or left of the composer's top rule's last column at three widths.
 - The hostile title reads `Ship evil plan` with no effect on the screen.
 
 ### Evidence

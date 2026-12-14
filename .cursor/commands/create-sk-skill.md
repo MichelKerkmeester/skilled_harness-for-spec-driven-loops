@@ -1,1 +1,0 @@
-../../.skilled/commands/create/sk-skill.md

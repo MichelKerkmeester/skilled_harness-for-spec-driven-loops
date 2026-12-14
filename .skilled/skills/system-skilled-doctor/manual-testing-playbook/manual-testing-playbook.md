@@ -7,7 +7,7 @@ trigger_phrases:
   - "doctor commands manual testing playbook"
 importance_tier: "important"
 contextType: "general"
-version: 1.1.5.0
+version: 1.1.6.0
 ---
 
 # system-skilled-doctor Manual Testing Playbook
@@ -314,8 +314,7 @@ A scenario whose steps do not fit either environment says so in its own file, an
 
 - **Any working copy.** Scenarios that change nothing run where you are: the menu, refusal, list and read-only report rows.
 - **A disposable clone.** DOC-370 runs on a clone, because a linked worktree shares the main checkout's `.git/config` and `git config --local` would change the real repository.
-- **A throwaway folder or copy.** DOC-331 to DOC-333 need their own empty or seeded graph state, DOC-381 builds its own v3 fixture because the compat move renames the spec roots, DOC-383 uses a shallow clone of `v3.6.0.0`, and DOC-395 writes only in the scratch repository it creates. DOC-396 and DOC-397 compose the `adopted` fixture into their own throwaway folder outside the checkout.
-- **A live session beside the folder.** DOC-396 needs a Devin session and DOC-397 a Cursor window. Until one is available, the row records `UNKNOWN` with its reason rather than a default pass.
+- **A throwaway folder or copy.** DOC-331 to DOC-333 need their own empty or seeded graph state, DOC-381 builds its own v3 fixture because the compat move renames the spec roots, DOC-383 uses a shallow clone of `v3.6.0.0`, and DOC-395 writes only in the scratch repository it creates.
 
 Every disposable run is deleted afterwards, and the tree is checked with `git status --porcelain` before the verdict.
 
@@ -327,12 +326,10 @@ Every scenario file in `doctor-commands/` appears exactly once below, under the 
 
 ### 10.1 `/doctor:agents-md`
 
-Checks, embeds or restores the shipped AGENTS.md sections, plan first. Two rows need a live session on the runtime they check; two check and restore in a folder the operator names.
+Checks, embeds or restores the shipped AGENTS.md sections, plan first. Two rows check and restore in a folder the operator names.
 
 | ID | Scenario | Scenario File |
 |---|---|---|
-| DOC-396 | Doctor agents md block reaches a live Devin session | [DOC-396](doctor-commands/doctor-agents-md-block-devin-quote.md) |
-| DOC-397 | Doctor agents md mirror loads in Cursor | [DOC-397](doctor-commands/doctor-agents-md-cursor-mirror-load.md) |
 | DOC-404 | Doctor agents md check | [DOC-404](doctor-commands/doctor-agents-md-check.md) |
 | DOC-405 | Doctor agents md embed and restore | [DOC-405](doctor-commands/doctor-agents-md-embed-restore.md) |
 
@@ -521,7 +518,7 @@ The script tests cover the engine contracts. A scenario covers what the operator
 | Route manifest against the on-disk YAML assets and each router's tool list | `.skilled/commands/doctor/scripts/route-validate.sh` | Every route row |
 | CI route contract | `.skilled/commands/doctor/scripts/tests/doctor-ci-contract.test.cjs` | DOC-392 to DOC-394 |
 | Workflow report JSON | `.skilled/commands/doctor/scripts/tests/ci-report.test.cjs` | DOC-392 |
-| AGENTS.md route contract | `.skilled/commands/doctor/scripts/tests/doctor-agents-md-contract.test.cjs` | DOC-396, DOC-397, DOC-404, DOC-405 |
+| AGENTS.md route contract | `.skilled/commands/doctor/scripts/tests/doctor-agents-md-contract.test.cjs` | DOC-404, DOC-405 |
 | AGENTS.md check engine | `.skilled/commands/doctor/scripts/tests/agents-md-check.test.cjs` | DOC-404 |
 | Helper route contract | `.skilled/commands/doctor/scripts/tests/doctor-helper-contract.test.cjs` | DOC-400, DOC-401 |
 | Helper ranking | `.skilled/commands/doctor/scripts/tests/doctor-helper-match.test.cjs` | DOC-400, DOC-401 |

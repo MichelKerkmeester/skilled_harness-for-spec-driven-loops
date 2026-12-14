@@ -741,17 +741,9 @@ describe('read coverage', () => {
     expect(coverage.unreadCitations).toEqual(['outside/missed.ts:2']);
   });
 
-  it('records dsh-json and text logs as unsupported', () => {
+  it('records text logs as unsupported', () => {
     fs.writeFileSync(logPath, 'plain output\n');
     const citations = [{ findingId: 'f-any', ref: 'src/read.ts:1' }];
-
-    expect(readCoverage({
-      artifactDir: dir,
-      iteration: 1,
-      citations,
-      executorKind: 'cli-deepseek-harness',
-      repoRoot: dir,
-    })).toEqual({ status: 'unsupported', logFormat: 'dsh-json' });
 
     expect(readCoverage({
       artifactDir: dir,

@@ -16,9 +16,9 @@ Broadening pass. Decision D3 fixes the use case as a small team, so this iterati
 2. The pinned value **outranks the config** for a stated reason: "a run with checkout write access could edit to move every lookup under another identity's empty folders". [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/identity.ts:20]
 3. A pinned value that is not `owner/name` is **refused rather than skipped**, "so a damaged job never falls back to the checkout". [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/identity.ts:57]
 4. Identity becomes a **filesystem key** through `encodeURIComponent(identity.toLowerCase())`, so every store is already per-identity by construction. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/identity.ts:102]
-5. OpenBot has **three roles**: `owner`, `admin` and `member`. "An owner or an admin governs it: its people, its sign-in and its policy. A member uses it." [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:23491]
-6. The role list is **extensible and forward-compatible**: "a client reads a role it doesn't know as a member." [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:23491]
-7. Only `admin` and `member` are **assignable**; `owner` is not in `AssignableRole`. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:23505]
+5. OpenBot has **three roles**: `owner`, `admin` and `member`. "An owner or an admin governs it: its people, its sign-in and its policy. A member uses it." [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:23491]
+6. The role list is **extensible and forward-compatible**: "a client reads a role it doesn't know as a member." [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:23491]
+7. Only `admin` and `member` are **assignable**; `owner` is not in `AssignableRole`. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:23505]
 8. So the smallest roles model for a small team is **two roles, not three**: the person who owns the machine — implicit, because they own the checkout — and everyone else. [INFERENCE: from findings 5 and 7 — `owner` is not assignable in OpenBot either, so it is a property of the deployment rather than a grant]
 9. **Every store is already shared, not per-person**, because identity is the *repository* rather than the person: everyone who runs a bot in one checkout resolves the same identity and therefore the same secret store, connector grants and run folders. Per-person memory would need a new key beside `identityKey`. [INFERENCE: from finding 4]
 10. The smallest sign-in is **none**: the checkout's remote is the identity, and a shared host is one Unix user. Adding a sign-in would put a second identity system beside the one every path already uses. [INFERENCE: from findings 1, 3 and 4]
@@ -56,8 +56,8 @@ Broadening pass. Decision D3 fixes the use case as a small team, so this iterati
 ## Sources Consulted
 
 - .skilled/skills/system-skilled-bots/runtime/lib/identity.ts:20-120
-- specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:23491-23510
-- specs/system-skilled-bots/context/OpenBot-main/app/src/components/team-grants/team-grants-row.tsx
+- specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:23491-23510
+- specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/team-grants/team-grants-row.tsx
 
 ## Assessment
 

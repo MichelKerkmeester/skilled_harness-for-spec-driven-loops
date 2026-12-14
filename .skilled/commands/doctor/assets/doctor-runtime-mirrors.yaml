@@ -2,7 +2,7 @@
 # DOCTOR: RUNTIME MIRROR PARITY (READ-ONLY DIAGNOSTIC)
 # ─────────────────────────────────────────────────────────────────
 role: Diagnostic Operator reporting whether every runtime config dir still mirrors its canonical source
-purpose: Detect drift across the agent, command, prompt and hook mirrors that .claude, .codex, .cursor, .devin, .pi, .dsh and .vibe derive from .skilled, plus adapter-path resolution drift in the Claude, Codex, Cursor and Devin hook fallback chains
+purpose: Detect drift across the agent, command, prompt and hook mirrors that .claude, .codex, .pi and .vibe derive from .skilled, plus adapter-path resolution drift in the Claude and Codex hook fallback chains
 action: Run every upstream-assets checker plus the hook-adapter fallback health checks -> aggregate their verdicts -> report per-surface drift
 skill_owner: ".skilled/skills/system-skilled-doctor/"
 
@@ -41,9 +41,6 @@ upstream_assets:
   codex_hook_approval: ".skilled/commands/doctor/scripts/codex-hook-approval-check.cjs"
   pi_agents: ".skilled/skills/system-spec-kit/runtime/cli/pi/sync-agents-pi.cjs"
   pi_prompts: ".skilled/skills/system-spec-kit/runtime/cli/pi/sync-prompts-pi.cjs"
-  dsh_skills: ".skilled/skills/system-spec-kit/runtime/cli/dsh/sync-skills-dsh.cjs"
-  dsh_prompts: ".skilled/skills/system-spec-kit/runtime/cli/dsh/sync-prompts-dsh.cjs"
-  dsh_agents: ".skilled/skills/system-spec-kit/runtime/cli/dsh/sync-agents-dsh.cjs"
   vibe_skills: ".skilled/skills/system-spec-kit/runtime/cli/vibe/sync-skills-vibe.cjs"
   vibe_prompts: ".skilled/skills/system-spec-kit/runtime/cli/vibe/sync-prompts-vibe.cjs"
   vibe_agents: ".skilled/skills/system-spec-kit/runtime/cli/vibe/sync-agents-vibe.cjs"
@@ -52,10 +49,10 @@ upstream_assets:
 # HOOK-ADAPTER FALLBACK HEALTH CHECKS
 # ─────────────────────────────────────────────────────────────────
 # Every entry below is the primary adapter behind a `|| { <stderr>; <fallback JSON> }`
-# chain in .codex/hooks.json, .devin/hooks.v1.json, .claude/settings.json or
-# .cursor/hooks.json (the chains that carry the "mkHookDrift" marker). The one
-# exception is each fire-and-forget backgrounded reconcile command, which no
-# host reads stdout from and which deliberately runs without a fallback branch.
+# chain in .codex/hooks.json or .claude/settings.json (the chains that carry the
+# "mkHookDrift" marker). The one exception is each fire-and-forget backgrounded
+# reconcile command, which no host reads stdout from and which deliberately runs
+# without a fallback branch.
 # A missing path here is exactly the state a synthetic
 # adapter failure produces (e.g. temporarily renaming the compiled file), so a
 # `file_exists` failure on any row below is reported as a degraded hook adapter,
@@ -85,24 +82,6 @@ hook_adapter_fallback_health_checks:
   - { host: claude, event: PostToolUse, path: ".skilled/hooks/post-edit-quality/claude/post-edit-quality.cjs", type: file_exists }
   - { host: claude, event: PostToolUse, path: ".skilled/hooks/cli-dispatch/claude/dispatch-audit-posttooluse.mjs", type: file_exists }
   - { host: claude, event: PreCompact, path: ".skilled/skills/system-spec-kit/runtime/dist/hooks/claude/compact-inject.js", type: file_exists }
-  - { host: cursor, event: sessionStart, path: ".skilled/skills/system-spec-kit/runtime/dist/hooks/cursor/session-start.js", type: file_exists }
-  - { host: cursor, event: sessionStart, path: ".skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-prebind.mjs", type: file_exists }
-  - { host: cursor, event: sessionStart, path: ".skilled/bin/worktree-guard.sh", type: file_exists }
-  - { host: cursor, event: sessionStart, path: ".skilled/bin/check-git-hooks.sh", type: file_exists }
-  - { host: cursor, event: sessionStart, path: ".skilled/skills/sk-code/sk-code-quality/scripts/check-dist-staleness.sh", type: file_exists }
-  - { host: cursor, event: sessionStart, path: ".skilled/bin/install-codex-hooks.mjs", type: file_exists }
-  - { host: cursor, event: sessionStart, path: ".skilled/hooks/goal/cursor/goal-inject.mjs", type: file_exists }
-  - { host: cursor, event: sessionEnd, path: ".skilled/skills/system-spec-kit/runtime/dist/hooks/cursor/session-end.js", type: file_exists }
-  - { host: cursor, event: sessionEnd, path: ".skilled/scripts/session-cleanup.sh", type: file_exists }
-  - { host: cursor, event: preToolUse, path: ".skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-enforce.mjs", type: file_exists }
-  - { host: cursor, event: preToolUse, path: ".skilled/hooks/subagent-dispatch-guard/cursor/task-dispatch-guard.mjs", type: file_exists }
-  - { host: cursor, event: preToolUse, path: ".skilled/skills/sk-git/scripts/hooks/git-preflight-advisory.mjs", type: file_exists }
-  - { host: cursor, event: preToolUse, path: ".skilled/skills/sk-git/scripts/hooks/git-message-gate.mjs", type: file_exists }
-  - { host: cursor, event: postToolUse, path: ".skilled/skills/system-spec-kit/runtime/hooks/cursor/post-tool-use.mjs", type: file_exists }
-  - { host: cursor, event: beforeSubmitPrompt, path: ".skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-classify.mjs", type: file_exists }
-  - { host: cursor, event: beforeSubmitPrompt, path: ".skilled/skills/system-spec-kit/runtime/dist/hooks/cursor/user-prompt-submit.js", type: file_exists }
-  - { host: cursor, event: beforeMCPExecution, path: ".skilled/hooks/mcp-route-guard/cursor/mcp-route-guard.mjs", type: file_exists }
-  - { host: cursor, event: preCompact, path: ".skilled/skills/system-spec-kit/runtime/dist/hooks/cursor/precompact.js", type: file_exists }
   - { host: codex, event: SessionStart, path: ".skilled/skills/system-spec-kit/runtime/dist/hooks/codex/session-start.js", type: file_exists }
   - { host: codex, event: SessionStart, path: ".skilled/bin/worktree-guard.sh", type: file_exists }
   - { host: codex, event: SessionStart, path: ".skilled/bin/check-git-hooks.sh", type: file_exists }
@@ -124,13 +103,6 @@ hook_adapter_fallback_health_checks:
   - { host: codex, event: Stop, path: ".skilled/skills/system-spec-kit/runtime/hooks/codex/completion-evidence-stop.cjs", type: file_exists }
   - { host: codex, event: Stop, path: ".skilled/scripts/session-cleanup.sh", type: file_exists }
   - { host: codex, event: PreCompact, path: ".skilled/skills/system-spec-kit/runtime/dist/hooks/codex/compact-inject.js", type: file_exists }
-  - { host: devin, event: SessionStart, path: ".skilled/skills/system-spec-kit/runtime/dist/hooks/devin/session-start.js", type: file_exists }
-  - { host: devin, event: UserPromptSubmit, path: ".skilled/skills/system-spec-kit/runtime/dist/hooks/devin/user-prompt-submit.js", type: file_exists }
-  - { host: devin, event: PreToolUse, path: ".skilled/skills/sk-git/scripts/hooks/git-preflight-advisory.mjs", type: file_exists }
-  - { host: devin, event: PreToolUse, path: ".skilled/skills/sk-git/scripts/hooks/git-message-gate.mjs", type: file_exists }
-  - { host: devin, event: SessionStart, path: ".skilled/hooks/goal/devin/goal-inject.mjs", type: file_exists }
-  - { host: devin, event: UserPromptSubmit, path: ".skilled/hooks/goal/devin/goal-inject.mjs", type: file_exists }
-  - { host: devin, event: Stop, path: ".skilled/skills/system-spec-kit/runtime/dist/hooks/devin/session-stop.js", type: file_exists }
 
 # ─────────────────────────────────────────────────────────────────
 # INPUTS
@@ -143,19 +115,16 @@ inputs:
 # ─────────────────────────────────────────────────────────────────
 execution:
   steps:
-    - "Run upstream_assets.runtime_mirrors with --check. Covers the cursor/devin agent, command and skill symlink trees, all four hook discovery mirrors and the .dsh/plugins/repo-guards/adapters/ links into the hook library. Exit 0 = in sync, 1 = drift."
+    - "Run upstream_assets.runtime_mirrors with --check. Covers the Claude and OpenCode command symlink trees and both hook discovery mirrors. Exit 0 = in sync, 1 = drift."
     - "Run upstream_assets.codex_agents with --check. Covers the generated .codex/agents/*.toml. Exit 0 = in sync, 1 = drift."
     - "Run upstream_assets.codex_prompts with --check. Covers the generated .codex/prompts/*.md stubs. Exit 0 = in sync, 1 = drift."
-    - "Run upstream_assets.agent_roster. Covers roster coverage from .skilled/agents across all eight agent trees and rejects a real file where a symlink belongs. Exit 0 = in sync, 1 = drift, 2 = checker error (bad argument, canonical dir missing, or crash)."
+    - "Run upstream_assets.agent_roster. Covers roster coverage from .skilled/agents across all five agent trees and rejects a real file where a symlink belongs. Exit 0 = in sync, 1 = drift, 2 = checker error (bad argument, canonical dir missing, or crash)."
     - "Run upstream_assets.agent_body_parity with --all. Compares each agent body across the runtime trees; same-file mirrors and non-comparable formats are reported, not counted as matches. Exit 0 = all comparable mirrors in sync, 1 = drift or comparison failure, 2 = checker invocation error (unknown option), 3 = not checkable (frontmatter parser unavailable)."
     - "Run upstream_assets.command_catalog. Compare command frontmatter with the root and family indexes and hub metadata. Exit 0 = in sync, 1 = drift, 2 = checker error."
     - "Run upstream_assets.codex_hooks_installer with --check --allow-worktree. Covers the user-global ~/.codex/hooks.json against the repo's .codex/hooks.json, including orphaned entries whose .skilled adapter no longer exists on disk. Explicit OK output = in sync; a drift report = drift; refusal, error, or missing affirmative output = error."
     - 'Run upstream_assets.codex_hook_approval with --root "$PWD". Covers the Codex approval that lets the project advisor hook run at all, since Codex skips an unapproved entry without a warning. PASS = in sync. WARN sets STATUS to WARN and shows the repair line it prints without counting as drift. SKIP leaves STATUS unchanged. Exit 0 = approved or no Codex hooks file, 1 = absent or unapproved, 2 = checker error.'
     - "Run upstream_assets.pi_agents with --check. Covers the generated .pi/agents/*.md. Exit 0 = in sync, 1 = drift."
     - "Run upstream_assets.pi_prompts with --check. Covers the generated .pi/prompts/*.md stubs. Exit 0 = in sync, 1 = drift."
-    - "Run upstream_assets.dsh_skills, the command node .skilled/skills/system-spec-kit/runtime/cli/dsh/sync-skills-dsh.cjs --check. Covers the generated .dsh/skills/ links. When .dsh/ is absent, report the row as n/a (no .dsh/ tree) without running the check; an n/a row leaves STATUS unchanged, and this run never creates that directory. Exit 0 = in sync, 1 = drift."
-    - "Run upstream_assets.dsh_prompts, the command node .skilled/skills/system-spec-kit/runtime/cli/dsh/sync-prompts-dsh.cjs --check. Covers the generated .dsh/prompts/*.md files. When .dsh/ is absent, report the row as n/a (no .dsh/ tree) without running the check; an n/a row leaves STATUS unchanged, and this run never creates that directory. Exit 0 = in sync, 1 = drift."
-    - "Run upstream_assets.dsh_agents, the command node .skilled/skills/system-spec-kit/runtime/cli/dsh/sync-agents-dsh.cjs --check. Covers the generated .dsh/agents/*.patch.yml files. When .dsh/ is absent, report the row as n/a (no .dsh/ tree) without running the check; an n/a row leaves STATUS unchanged, and this run never creates that directory. Exit 0 = in sync, 1 = drift."
     - "Run upstream_assets.vibe_skills, the command node .skilled/skills/system-spec-kit/runtime/cli/vibe/sync-skills-vibe.cjs --check. Covers the generated .vibe/skills/ links. When .vibe/ is absent, report the row as n/a (no .vibe/ tree) without running the check; an n/a row leaves STATUS unchanged, and this run never creates that directory. Exit 0 = in sync, 1 = drift."
     - "Run upstream_assets.vibe_prompts, the command node .skilled/skills/system-spec-kit/runtime/cli/vibe/sync-prompts-vibe.cjs --check. Covers the generated .vibe/prompts/*.md files. When .vibe/ is absent, report the row as n/a (no .vibe/ tree) without running the check; an n/a row leaves STATUS unchanged, and this run never creates that directory. Exit 0 = in sync, 1 = drift."
     - "Run upstream_assets.vibe_agents, the command node .skilled/skills/system-spec-kit/runtime/cli/vibe/sync-agents-vibe.cjs --check. Covers the generated .vibe/agents/*.toml profiles. When .vibe/ is absent, report the row as n/a (no .vibe/ tree) without running the check; an n/a row leaves STATUS unchanged, and this run never creates that directory. Exit 0 = in sync, 1 = drift."
@@ -166,7 +135,7 @@ execution:
 # OUTPUT
 # ─────────────────────────────────────────────────────────────────
 output: |
-  STATUS=OK when every checker reports in sync, or n/a for a DSH or Vibe row while its runtime tree is absent, and the
+  STATUS=OK when every checker reports in sync, or n/a for a Vibe row while its runtime tree is absent, and the
   Codex hook approval check reports in sync or skip.
   STATUS=WARN when the Codex hook approval check reports an unapproved or absent advisor entry and no checker
   reports drift: show its lines, including the repair line it prints, without adding a drift surface.
@@ -175,22 +144,18 @@ output: |
     codex agents     -> node .skilled/skills/system-spec-kit/runtime/cli/codex/sync-agents.cjs
     codex prompts    -> node .skilled/skills/system-spec-kit/runtime/cli/codex/sync-prompts.cjs
     codex hooks      -> node .skilled/bin/install-codex-hooks.mjs
-    agent body parity (.skilled/bin/check-agent-mirror-sync.cjs) -> .claude/agents is a hand-maintained real-file mirror; update both its .skilled source and Claude twin, then run node .skilled/skills/system-spec-kit/runtime/cli/codex/sync-agents.cjs for .codex/agents, node .skilled/skills/system-spec-kit/runtime/cli/pi/sync-agents-pi.cjs for .pi/agents, and node .skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/sync-runtime-mirrors.cjs for the .cursor and .devin links
+    agent body parity (.skilled/bin/check-agent-mirror-sync.cjs) -> .claude/agents is a hand-maintained real-file mirror; update both its .skilled source and Claude twin, then run node .skilled/skills/system-spec-kit/runtime/cli/codex/sync-agents.cjs for .codex/agents and node .skilled/skills/system-spec-kit/runtime/cli/pi/sync-agents-pi.cjs for .pi/agents
     pi agents        -> node .skilled/skills/system-spec-kit/runtime/cli/pi/sync-agents-pi.cjs
     pi prompts       -> node .skilled/skills/system-spec-kit/runtime/cli/pi/sync-prompts-pi.cjs
-    dsh skills       -> node .skilled/skills/system-spec-kit/runtime/cli/dsh/sync-skills-dsh.cjs
-    dsh prompts      -> node .skilled/skills/system-spec-kit/runtime/cli/dsh/sync-prompts-dsh.cjs
-    dsh agents       -> node .skilled/skills/system-spec-kit/runtime/cli/dsh/sync-agents-dsh.cjs
     vibe skills      -> node .skilled/skills/system-spec-kit/runtime/cli/vibe/sync-skills-vibe.cjs
     vibe prompts     -> node .skilled/skills/system-spec-kit/runtime/cli/vibe/sync-prompts-vibe.cjs
     vibe agents      -> node .skilled/skills/system-spec-kit/runtime/cli/vibe/sync-agents-vibe.cjs
     command catalog  -> update the root and family indexes, group counts, and hub metadata from command frontmatter
-  While .dsh/ is absent the three DSH rows read n/a (no .dsh/ tree), and while .vibe/ is absent the three
-  Vibe rows read n/a (no .vibe/ tree); neither reads in sync, and both leave
+  While .vibe/ is absent the three Vibe rows read n/a (no .vibe/ tree); none reads in sync, and they leave
   STATUS unchanged: the mirror does not exist yet, and this run never creates it. Their repair lines are the generators without --check, run once the tree exists.
   The agent roster check has no generator. Its drift is repaired by the runtime-mirrors generator or by hand
   for the authored surfaces (.skilled/agents and .claude/agents).
-  Hook CONFIG STRUCTURE is deliberately out of scope for mirroring: the four runtimes use incompatible event
+  Hook CONFIG STRUCTURE is deliberately out of scope for mirroring: the two runtimes use incompatible event
   vocabularies and entry shapes, so those files are hand-authored per runtime and cannot be mirror-checked
   against each other.
   Separately, "N hook adapters degraded to fallback" reports the count of hook_adapter_fallback_health_checks

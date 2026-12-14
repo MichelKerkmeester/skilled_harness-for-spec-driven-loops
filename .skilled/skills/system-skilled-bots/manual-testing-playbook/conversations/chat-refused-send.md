@@ -1,7 +1,7 @@
 ---
 title: "BOT-080 -- A send to a disabled bot draws the refused run's turn and the send's exit line, and the next send after enable works"
 description: "This scenario proves that a chat send to a bot a disabled switch holds is refused by the run and not by the verb, so the line lands and the refusal comes back as the turn `✗ failed: disabled` with the send's exit line beside `Enter sends it again` on the notice row, and that after `pbots enable` and a refresh the next send lands `● stub done` while the file after exit holds four messages."
-version: 1.0.4.0
+version: 1.0.6.0
 ---
 
 # BOT-080 -- A send to a disabled bot draws the refused run's turn and the send's exit line, and the next send after enable works
@@ -93,14 +93,14 @@ rm -rf "$W" && unset -f penv pbots pui
 - Expected: the screen draws nothing for the disable. The status read this build makes reports the bot `ok` while the switch holds, so the pane looks like any conversation that holds no message.
 - Expected: the pane's caption reads `pb-chat · 0 messages` on the pane's first row, the chosen bot's id and the count of a conversation that holds no message. The caption is plain text with no rule or box around it.
 - Expected: the welcome block stands on the page under the pane's caption while the transcript holds no turn, and its send line reads `send to pb-chat` under the key `type + Enter`, so the block names the send before the operator makes one.
-- Expected: the composer's row, inside its rounded frame, reads `❯   Message pb-chat`, the words a composer draws while it holds the keys and no send is out. Typing goes to `pb-chat` with no key pressed first.
+- Expected: the composer's row, between its two grey rules, reads `❯   Message pb-chat`, the words a composer draws while it holds the keys and no send is out. Typing goes to `pb-chat` with no key pressed first.
 
 ```text
 pb-chat · 0 messages
 ❯   Message pb-chat
 ```
 
-The welcome block stands between the pane's caption and the composer row, so the block above quotes those two strings rather than the rows between them. The composer's top edge carries the bot's own name at its left end, after the corner.
+The welcome block stands between the pane's caption and the composer row, so the block above quotes those two strings rather than the rows between them. The composer's top rule carries the bot's own name at its left end, after the first two rule cells.
 
 ### Turn 2 -- the send to the disabled bot comes back as the refused run's turn and the notice row
 
@@ -117,7 +117,7 @@ pb-chat · 0 messages · working
 
 ```text
 pb-chat · are you there · 2 messages
-▎ are you there
+❯ are you there
   <account> → pb-chat · now
 
 ✗ failed: disabled
@@ -171,13 +171,13 @@ pb-chat · are you there · 2 messages · working
 
 ```text
 pb-chat · are you there · 4 messages
-▎ are you there
+❯ are you there
   <account> → pb-chat · now
 
 ✗ failed: disabled
   pb-chat · now
 
-▎ still there?
+❯ still there?
   <account> → pb-chat · now
 
 ● stub done

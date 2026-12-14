@@ -3,8 +3,8 @@
 ## Focus
 
 Phases `013-manual-testing-scenarios`, `014-skilled-and-doc-alignment` and `015-deep-review` against
-the test and documentation surfaces of `context/buzz-main`, `context/hermes-muse-main` and
-`context/turnstone-main`.
+the test and documentation surfaces of `context/repositories/buzz-main`, `context/repositories/hermes-muse-main` and
+`context/repositories/turnstone-main`.
 
 This iteration corrects a premise. The 003 synthesis states for 012: "Reference to study first: no
 context repository applies"
@@ -26,38 +26,38 @@ the sources as absent.
 
 `turnstone-main/tests.json` is a 414-line behaviour-test manifest with three top-level keys:
 `description`, `defaults: {n_runs: 5, max_turns: 15}`, and `cases`
-[SOURCE: specs/system-skilled-bots/context/turnstone-main/tests.json:1-7]. Each case carries `id`,
+[SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/tests.json:1-7]. Each case carries `id`,
 `description`, `user_prompt`, an inline `setup.files` map, `expected_actions: [{tool, args}]`,
 `match_mode`, and — the part that matters — a `user_prompts` array of **ten paraphrases of the same
-request** [SOURCE: specs/system-skilled-bots/context/turnstone-main/tests.json:8-44].
+request** [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/tests.json:8-44].
 
 Observed. Four design decisions a manual-testing scenario set should copy:
 
-- **The paraphrase set is the test.** The case is not "does the agent read before editing when asked this way" but "does it read before editing when asked any of ten ways" — `"Fix the typo in config.py"`, `"In config.py, correct the misspelling"`, `"Kindly rectify the typographical error"`, `"Hey, swap 'recieve' for 'receive'"` [SOURCE: specs/system-skilled-bots/context/turnstone-main/tests.json:32-43]. A single-prompt scenario tests the prompt, not the behaviour.
-- **`n_runs: 5`** [SOURCE: specs/system-skilled-bots/context/turnstone-main/tests.json:4] — a non-deterministic subject is run five times and the case is judged on the aggregate, not on one lucky pass.
-- **`match_mode: "ordered_subset"`** [SOURCE: specs/system-skilled-bots/context/turnstone-main/tests.json:31] — the expected actions must appear in order, but other actions may interleave. This is the difference between a scenario that fails on any harmless extra step and one that fails only on a wrong order.
-- **`setup.files` is inline** [SOURCE: specs/system-skilled-bots/context/turnstone-main/tests.json:12-16] — the fixture is a string in the manifest, so a scenario is one self-contained record with no fixture directory to keep in sync.
+- **The paraphrase set is the test.** The case is not "does the agent read before editing when asked this way" but "does it read before editing when asked any of ten ways" — `"Fix the typo in config.py"`, `"In config.py, correct the misspelling"`, `"Kindly rectify the typographical error"`, `"Hey, swap 'recieve' for 'receive'"` [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/tests.json:32-43]. A single-prompt scenario tests the prompt, not the behaviour.
+- **`n_runs: 5`** [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/tests.json:4] — a non-deterministic subject is run five times and the case is judged on the aggregate, not on one lucky pass.
+- **`match_mode: "ordered_subset"`** [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/tests.json:31] — the expected actions must appear in order, but other actions may interleave. This is the difference between a scenario that fails on any harmless extra step and one that fails only on a wrong order.
+- **`setup.files` is inline** [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/tests.json:12-16] — the fixture is a string in the manifest, so a scenario is one self-contained record with no fixture directory to keep in sync.
 
 ### F-7-2 — Test discovery by module-name convention, plus a guard that enforces the convention (phase 012)
 
 `buzz-main/crates/buzz-db/TESTING.md` documents a CI lane that "discovers tests and Cargo packages
 by structure rather than by exact lists"
-[SOURCE: specs/system-skilled-bots/context/buzz-main/crates/buzz-db/TESTING.md:3-5]. The convention
+[SOURCE: specs/system-skilled-bots/context/repositories/buzz-main/crates/buzz-db/TESTING.md:3-5]. The convention
 is four rules: the test lives in a module whose name ends in `postgres_tests`; it is marked
 `#[ignore = "requires Postgres"]` so infrastructure-free jobs stay fast; it connects through
 `crate::test_support::database_url()`; and tests needing more than Postgres and Redis go in an
 `external_infra*_tests` module
-[SOURCE: specs/system-skilled-bots/context/buzz-main/crates/buzz-db/TESTING.md:9-16].
+[SOURCE: specs/system-skilled-bots/context/repositories/buzz-main/crates/buzz-db/TESTING.md:9-16].
 
 The convention is enforced, not just documented: step 5 says to run
 `scripts/test-postgres-test-discovery.sh` after adding or moving a test, and "the same guard runs in
 CI immediately after changed-path detection"
-[SOURCE: specs/system-skilled-bots/context/buzz-main/crates/buzz-db/TESTING.md:17-18]. The guard is
+[SOURCE: specs/system-skilled-bots/context/repositories/buzz-main/crates/buzz-db/TESTING.md:17-18]. The guard is
 `scripts/check-postgres-test-discovery.py`, which parses Rust source with a `sanitize_rust` pass that
 "blanks comments and literals while preserving byte offsets and braces"
-[SOURCE: specs/system-skilled-bots/context/buzz-main/scripts/check-postgres-test-discovery.py:30-31]
+[SOURCE: specs/system-skilled-bots/context/repositories/buzz-main/scripts/check-postgres-test-discovery.py:30-31]
 before matching `#[ignore]` attributes against `mod` names
-[SOURCE: specs/system-skilled-bots/context/buzz-main/scripts/check-postgres-test-discovery.py:15-20].
+[SOURCE: specs/system-skilled-bots/context/repositories/buzz-main/scripts/check-postgres-test-discovery.py:15-20].
 
 Observed. Phase 012's scenario corpus has the same problem this solves: a new scenario must be
 *findable* without anyone editing a list. The pattern is a naming convention plus a script that
@@ -69,7 +69,7 @@ first while preserving offsets so line numbers stay correct.
 
 `buzz-main/TESTING.md` carries a section headed "Review-Proven Test Standards", described as "Mined
 from the last 25 PRs' review threads"
-[SOURCE: specs/system-skilled-bots/context/buzz-main/TESTING.md:19-23]. The rule:
+[SOURCE: specs/system-skilled-bots/context/repositories/buzz-main/TESTING.md:19-23]. The rule:
 
 > **Regression tests must bind the production seam and be falsifiable.** A guard whose removal
 > doesn't fail any test protects nothing — mutations survived the full mobile suite twice (PRs
@@ -77,7 +77,7 @@ from the last 25 PRs' review threads"
 > path (PR #7013). Give pure predicates a table test over the full input combination space (PR
 > #6807). Scope Playwright locators — unscoped `getByText` in a required smoke test is a strict-mode
 > flake (PR #6980).
-> [SOURCE: specs/system-skilled-bots/context/buzz-main/TESTING.md:25-32]
+> [SOURCE: specs/system-skilled-bots/context/repositories/buzz-main/TESTING.md:25-32]
 
 Observed. Two things to lift. First, the standard itself: a test that still passes when the guard is
 deleted is not a test, and the way to know is to delete the guard and watch it fail. Second, the
@@ -88,49 +88,49 @@ it is the review criterion, stated once, with evidence.
 ### F-7-4 — A skill eval embeds the skill body inline, so the eval is self-contained (phase 013)
 
 `turnstone-main/eval_skill_adherence.json` has `defaults: {n_runs: 3}` and three cases
-[SOURCE: specs/system-skilled-bots/context/turnstone-main/eval_skill_adherence.json:1-5]. Each case
+[SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/eval_skill_adherence.json:1-5]. Each case
 carries the skill's **content inline** as a string, not a path:
 
 ```json
 "skill": { "name": "search-first",
            "content": "# Search First\n\nBefore answering ANY question about where something lives in the codebase, you MUST call the `search` tool first. Never answer from memory." }
 ```
-[SOURCE: specs/system-skilled-bots/context/turnstone-main/eval_skill_adherence.json:8-11]
+[SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/eval_skill_adherence.json:8-11]
 
 then a `user_prompt`, `expected_actions`, `match_mode` and `max_turns`
-[SOURCE: specs/system-skilled-bots/context/turnstone-main/eval_skill_adherence.json:12-16]. The three
+[SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/eval_skill_adherence.json:12-16]. The three
 cases test three different skill shapes: a tool-mandate skill (`search-first`), a
 sequence-mandate skill (`test-after-edit`, expecting `write_file` then a `bash` command matching
-`pytest`) [SOURCE: specs/system-skilled-bots/context/turnstone-main/eval_skill_adherence.json:17-35],
+`pytest`) [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/eval_skill_adherence.json:17-35],
 and a side-effect skill (`changelog-update`, expecting an `edit_file` on `CHANGELOG.md` with
-`match_mode: "subset"`) [SOURCE: specs/system-skilled-bots/context/turnstone-main/eval_skill_adherence.json:36-54].
+`match_mode: "subset"`) [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/eval_skill_adherence.json:36-54].
 
 Observed. This is the missing artifact for 013. "Skill alignment" in the plan means the skill text
 matches the runtime; the reference tests the stronger claim — that a model given the skill text
 *does the thing*. Embedding the content inline is what makes it a test of the text rather than a
 test of whatever the skill file currently says. Note also `args_pattern: {command: "pytest"}`
-[SOURCE: specs/system-skilled-bots/context/turnstone-main/eval_skill_adherence.json:31] — a partial
+[SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/eval_skill_adherence.json:31] — a partial
 argument match, so the eval does not pin the exact command line.
 
 ### F-7-5 — A residue linter: named regexes for things a prior round fixed that must not come back (phase 013)
 
 `turnstone-main/lint_hypothesis.py` is a "Consistency linter for HYPOTHESIS.md" with seven
 deterministic checks, A through G
-[SOURCE: specs/system-skilled-bots/context/turnstone-main/lint_hypothesis.py:3-11]. Check B is the
+[SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/lint_hypothesis.py:3-11]. Check B is the
 transferable one: a `residue` dict of **13 labelled regexes**, each naming a defect a previous round
 fixed
-[SOURCE: specs/system-skilled-bots/context/turnstone-main/lint_hypothesis.py:127-141] — for example
+[SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/lint_hypothesis.py:127-141] — for example
 `"halt/ready leftover": r"halt/ready"`, `"R=id ill-typed": r"R=\\mathrm{id}"`, `"orphan τ^star
 (unify→τ_H)": r"\\tau\\^\\star"`, `"unbraced _\\cmd subscript (style: brace it)": r"_\\\\"`. Two
 further checks are structural rather than textual: bare `$…$` math and an indented ```` ```math ````
-fence [SOURCE: specs/system-skilled-bots/context/turnstone-main/lint_hypothesis.py:145-154].
+fence [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/lint_hypothesis.py:145-154].
 
 The linter has a `--check` mode that "stops after sections A and B and exits non-zero if a
 delimiter, fence, span-body or residue check failed (the pre-commit hook)"
-[SOURCE: specs/system-skilled-bots/context/turnstone-main/lint_hypothesis.py:19-22], implemented as
-`sys.exit(1 if errors else 0)` [SOURCE: specs/system-skilled-bots/context/turnstone-main/lint_hypothesis.py:162-164].
+[SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/lint_hypothesis.py:19-22], implemented as
+`sys.exit(1 if errors else 0)` [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/lint_hypothesis.py:162-164].
 It also documents its own false positives: "Known benign flags: E flags the γ,ρ symbol-table row; G2
-flags τ_H" [SOURCE: specs/system-skilled-bots/context/turnstone-main/lint_hypothesis.py:24-25].
+flags τ_H" [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/lint_hypothesis.py:24-25].
 
 Observed. This is the mechanism 013 lacks. A doc-alignment pass that fixes findings has no memory:
 the same defect returns in the next edit. A residue list is that memory, and it is cheap — one regex
@@ -146,7 +146,7 @@ linter gets disabled.
 - name: Generated interface reference is current
   run: python -m hermes_muse.surface && git diff --exit-code skills/companion/references/interface.md
 ```
-[SOURCE: specs/system-skilled-bots/context/hermes-muse-main/.github/workflows/test.yml:26-27]
+[SOURCE: specs/system-skilled-bots/context/repositories/hermes-muse-main/.github/workflows/test.yml:26-27]
 
 Observed. The strongest available form of doc alignment: the document is *generated*, so it cannot
 drift, and the check is `git diff --exit-code` on the committed copy. There is no separate
@@ -161,16 +161,16 @@ content is derivable.
 
 `hermes-muse-main/scripts/check_callers.py` is described as "A11: find 0.3.x Muse dependencies in
 external callers (cron prompts, scripts) before the cutover"
-[SOURCE: specs/system-skilled-bots/context/hermes-muse-main/scripts/check_callers.py:1]. It scans
+[SOURCE: specs/system-skilled-bots/context/repositories/hermes-muse-main/scripts/check_callers.py:1]. It scans
 four classes of residue: removed `muse_manage` action names, old `cron_<job id>_` session-id
 prefixes, direct reads of the old `muse/state.db` `records` table, and imports of removed
 `hermes_muse` modules
-[SOURCE: specs/system-skilled-bots/context/hermes-muse-main/scripts/check_callers.py:3-9]. The
+[SOURCE: specs/system-skilled-bots/context/repositories/hermes-muse-main/scripts/check_callers.py:3-9]. The
 removed-action list is 27 names
-[SOURCE: specs/system-skilled-bots/context/hermes-muse-main/scripts/check_callers.py:15-19]. It is
+[SOURCE: specs/system-skilled-bots/context/repositories/hermes-muse-main/scripts/check_callers.py:15-19]. It is
 run in CI over `prompts templates skills after-install.md`
-[SOURCE: specs/system-skilled-bots/context/hermes-muse-main/.github/workflows/test.yml:23] and exits
-1 when anything is found [SOURCE: specs/system-skilled-bots/context/hermes-muse-main/scripts/check_callers.py:51-54].
+[SOURCE: specs/system-skilled-bots/context/repositories/hermes-muse-main/.github/workflows/test.yml:23] and exits
+1 when anything is found [SOURCE: specs/system-skilled-bots/context/repositories/hermes-muse-main/scripts/check_callers.py:51-54].
 
 The false-positive control is the finding. Bare words that are also ordinary English — `context`,
 `status`, `delegate` — count **only on a line that mentions `muse_manage`**, while underscored names
@@ -179,7 +179,7 @@ count anywhere:
 ```python
 hits += [("action", m) for m in WORD.findall(line) if "muse_manage" in line or "_" in m]
 ```
-[SOURCE: specs/system-skilled-bots/context/hermes-muse-main/scripts/check_callers.py:34-35]
+[SOURCE: specs/system-skilled-bots/context/repositories/hermes-muse-main/scripts/check_callers.py:34-35]
 
 Observed. Phase 013's job is to find stale references across skills and docs, and the naive version
 of that search drowns in false positives because the removed names are common words. The reference's
@@ -190,7 +190,7 @@ linter people run and a linter people ignore.
 ## Ruled Out
 
 - **Reading `buzz-main/crates/buzz-acp/TESTING.md` and `buzz-cli/TESTING.md`.** The `buzz-db` file already yielded the discovery-by-structure pattern (F-7-2); the other two are per-crate variants of the same shape. Reading them would produce redundant evidence for a pattern already established.
-- **Reading `hermes-muse-main/scripts/check_boundaries.py`.** Named in the same CI job as `check_callers.py` [SOURCE: specs/system-skilled-bots/context/hermes-muse-main/.github/workflows/test.yml:22], but "boundaries" is an architecture-import check, which belongs to 014's review criteria rather than 013's doc alignment. Deferred.
+- **Reading `hermes-muse-main/scripts/check_boundaries.py`.** Named in the same CI job as `check_callers.py` [SOURCE: specs/system-skilled-bots/context/repositories/hermes-muse-main/.github/workflows/test.yml:22], but "boundaries" is an architecture-import check, which belongs to 014's review criteria rather than 013's doc alignment. Deferred.
 - **Treating `tests.json` as a test runner.** First read suggested a runner config; the `cases` array with `expected_actions` and `match_mode` shows it is a declarative manifest whose runner is elsewhere. The manifest is the liftable artifact, not the runner.
 
 ## Dead Ends
@@ -207,14 +207,14 @@ linter people run and a linter people ignore.
 
 ## Sources Consulted
 
-- `specs/system-skilled-bots/context/turnstone-main/tests.json:1-44`
-- `specs/system-skilled-bots/context/turnstone-main/eval_skill_adherence.json:1-55`
-- `specs/system-skilled-bots/context/turnstone-main/lint_hypothesis.py:1-164`
-- `specs/system-skilled-bots/context/buzz-main/TESTING.md:1-40`
-- `specs/system-skilled-bots/context/buzz-main/crates/buzz-db/TESTING.md:1-45`
-- `specs/system-skilled-bots/context/buzz-main/scripts/check-postgres-test-discovery.py:1-40`
-- `specs/system-skilled-bots/context/hermes-muse-main/.github/workflows/test.yml:1-50`
-- `specs/system-skilled-bots/context/hermes-muse-main/scripts/check_callers.py:1-55`
+- `specs/system-skilled-bots/context/repositories/turnstone-main/tests.json:1-44`
+- `specs/system-skilled-bots/context/repositories/turnstone-main/eval_skill_adherence.json:1-55`
+- `specs/system-skilled-bots/context/repositories/turnstone-main/lint_hypothesis.py:1-164`
+- `specs/system-skilled-bots/context/repositories/buzz-main/TESTING.md:1-40`
+- `specs/system-skilled-bots/context/repositories/buzz-main/crates/buzz-db/TESTING.md:1-45`
+- `specs/system-skilled-bots/context/repositories/buzz-main/scripts/check-postgres-test-discovery.py:1-40`
+- `specs/system-skilled-bots/context/repositories/hermes-muse-main/.github/workflows/test.yml:1-50`
+- `specs/system-skilled-bots/context/repositories/hermes-muse-main/scripts/check_callers.py:1-55`
 - `specs/system-skilled-bots/002-openbot-parity-research/003-plan-depth-research/research/research.md` (phases 012, 013, 014 sections)
 - `specs/system-skilled-bots/002-openbot-parity-research/004-reference-evidence-research/research/lineages/vibe-1/steer.md` (absent)
 

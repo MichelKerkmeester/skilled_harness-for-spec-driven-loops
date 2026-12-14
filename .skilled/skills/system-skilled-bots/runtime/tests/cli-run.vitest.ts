@@ -6,7 +6,7 @@
 // scheduled fire accounts belongs to the installed job alone, so a hand-typed
 // `--schedule-index` must never reach slot accounting.
 
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { userInfo } from 'node:os';
@@ -15,6 +15,7 @@ import { dirname, join, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { classifyAction, clipAction } from '../lib/action-kind.js';
+import { PAYLOAD_CONTRACT } from '../lib/contract.js';
 import { decideApproval } from '../lib/approval-ladder.js';
 import { PINNED_IDENTITY_ENV } from '../lib/identity.js';
 import { defaultSeams, installSchedule, readInstallRecord } from '../lib/installer.js';
@@ -25,10 +26,11 @@ import { renderBotPlist, SCHEDULED_FIRE_ENV } from '../lib/plist-render.js';
 import { requestIdFor } from '../lib/request-record.js';
 import { EMPTY_ROUTINE_STATE, FATIGUE_QUESTION, readRoutineState, recordLastRun, routineStateFile, writeRoutineState } from '../lib/routine-state.js';
 import { writeRunRecord } from '../lib/run-record.js';
-import { EXIT_CODES, newRunId, runBot } from '../lib/runner.js';
+import { EXIT_CODES, newRunId, REFUSAL_CAUSES, runBot } from '../lib/runner.js';
 import { proposalFile } from '../lib/skill-proposal.js';
 import { recordScheduledFire } from '../lib/slot-accounting.js';
 import { drainBackoffFile, identityStatePaths, installFile, PINNED_STATE_ROOT_ENV, slotSnapshotFile, writeStateFile } from '../lib/state-root.js';
+import { activityReport } from '../lib/status.js';
 import { readSwitch, setSwitch } from '../lib/switches.js';
 import { drain, entries, queueOf, records, writeItem } from './queue-support.js';
 import {
@@ -41,6 +43,7 @@ import {
   runCli,
   stubReceipt,
   stubRunCount,
+  waitFor,
   writeBot,
 } from './runner-support.js';
 import { writeRecord } from './status-support.js';
@@ -148,6 +151,34 @@ describe('the job values inside a run', () => {
   }, 60_000);
 });
 
+describe('a manual run over a drifted definition', () => {
+  it('prints the drifted files once and records the renewed approval, and prints nothing when nothing drifted', () => {
+    const world = botWorld();
+    approveBots(world);
+    const clean = runCli(world, ['run', 'manual-ok']);
+    expect(clean.status).toBe(0);
+    expect(clean.stderr).not.toContain('approved over drift');
+
+    const path = join(world.checkoutRoot, 'bots', 'manual-ok', 'BOT.md');
+    writeFileSync(path, `${readFileSync(path, 'utf8')}Also delete the notes.\n`);
+    const drifted = runCli(world, ['run', 'manual-ok']);
+    expect(drifted.status).toBe(0);
+    const notices = drifted.stderr.split('\n').filter((line) => line.includes('approved over drift'));
+    expect(notices).toEqual(['bots: manual-ok approved over drift: bots/manual-ok/BOT.md changed since the last approval']);
+    // The run's observability stream holds one row for the renewed approval, naming the file.
+    const rows = [...filesUnder(world.stateRoot), ...filesUnder(join(world.skilledTree, '.skilled'))]
+      .filter((file) => file.endsWith('observability.jsonl'))
+      .flatMap((file) => readFileSync(file, 'utf8').split('\n'))
+      .filter((line) => line.includes('approval-renewed-over-drift'));
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toContain('bots/manual-ok/BOT.md');
+
+    // The run approved what it ran, so the next one has nothing to say.
+    const after = runCli(world, ['run', 'manual-ok']);
+    expect(after.stderr).not.toContain('approved over drift');
+  }, 120_000);
+});
+
 describe('bots run usage text', () => {
   it('never says a run always works in the shared checkout, since a worktree bot runs in its own tree', () => {
     const { USAGE } = createRequire(import.meta.url)(BOTS_CLI) as { USAGE: string };
@@ -170,6 +201,12 @@ describe('bots argument refusals', () => {
       error: 'enqueue takes --event-id or --key, not both',
     });
     expect(parseArgs(['enqueue', 'one', '--source', 'manual', '--key', 'k']).error).toBeUndefined();
+  });
+
+  it('refuses an enqueue --git-rewrite kind git never passes, and any other enqueue option beside it', () => {
+    expect(parseArgs(['enqueue', '--git-rewrite', 'squash'])).toEqual({ error: '--git-rewrite takes amend or rebase' });
+    expect(parseArgs(['enqueue', '--git-rewrite', 'amend', '--key', 'k'])).toEqual({ error: '--git-rewrite takes no --key' });
+    expect(parseArgs(['enqueue', '--git-rewrite', 'rebase']).error).toBeUndefined();
   });
 
   it('refuses --as on channel setup --remove, which names no operator', () => {
@@ -475,7 +512,7 @@ describe('bots routines', () => {
     expect(json.status).toBe(0);
     expect(json.stderr).not.toContain('read failed');
     const payload = JSON.parse(json.stdout) as { version: number; routines: Record<string, unknown>[] };
-    expect(payload.version).toBe(1);
+    expect(payload.version).toBe(PAYLOAD_CONTRACT);
     expect(payload.routines).toHaveLength(2);
     expect(payload.routines.map((row) => row.botId)).toEqual(['digest', 'nightly-report']);
     for (const row of payload.routines) {
@@ -1874,7 +1911,6 @@ describe('PF-06 one call answers several reads', () => {
     const world = botWorld();
     const cases: Array<[string[], string]> = [
       [['inbox', '--with', 'status'], 'bots: --with needs --json'],
-      [['inbox', '--json', '--all', '--with', 'status'], 'bots: --with takes no --all'],
       [['inbox', '--json', '--with', ''], 'bots: --with needs at least one name'],
       [['inbox', '--json', '--with', 'status,'], 'bots: --with needs at least one name'],
       [['inbox', '--json', '--with', 'status,runs'], 'bots: --with names status, activity or routines: runs'],
@@ -1883,7 +1919,13 @@ describe('PF-06 one call answers several reads', () => {
     for (const [args, line] of cases) {
       const refused = runCli(world, args);
       expect(refused.status, args.join(' ')).toBe(2);
-      expect(firstLine(refused.stderr), args.join(' ')).toBe(line);
+      // A call that asked for --json gets the usage refusal as one object on stdout, and the prose otherwise.
+      if (args.includes('--json')) {
+        expect(refused.stderr, args.join(' ')).toBe('');
+        expect(JSON.parse(refused.stdout), args.join(' ')).toEqual({ version: 1, ok: false, refusal: 'usage', detail: line.slice('bots: '.length) });
+      } else {
+        expect(firstLine(refused.stderr), args.join(' ')).toBe(line);
+      }
     }
   }, 60_000);
 
@@ -1898,5 +1940,139 @@ describe('PF-06 one call answers several reads', () => {
     expect(Object.keys(payload.parts)).toEqual(['inbox', 'status']);
     expect(payload.parts.inbox.code).toBe(0);
     expect(payload.parts.status.code).toBe(0);
+  }, 60_000);
+});
+
+// ───────────────────────────────────────────────────────────────────
+// THE WRITE VERBS UNDER --JSON
+// ───────────────────────────────────────────────────────────────────
+
+/** The one document a write verb printed: stdout holds exactly one line, and it parses. */
+function oneDocument(run: { stdout: string; stderr: string }, where: string): Record<string, unknown> {
+  const lines = run.stdout.trim().split('\n');
+  expect(lines, `${where}: ${run.stderr}`).toHaveLength(1);
+  return JSON.parse(lines[0] ?? '') as Record<string, unknown>;
+}
+
+/** The refusal object a write verb printed on stderr under --json, with nothing on stdout. */
+function refusalOnStderr(run: { stdout: string; stderr: string }, where: string): { version: number; reason: string; class: string | null; detail: string | null } {
+  expect(run.stdout, where).toBe('');
+  const lines = run.stderr.trim().split('\n');
+  expect(lines, where).toHaveLength(1);
+  return JSON.parse(lines[0] ?? '') as { version: number; reason: string; class: string | null; detail: string | null };
+}
+
+const WEEKDAY_BOT = ['---', 'id: weekday', 'routine:', '  what: the weekday standup', '  starts:', '    - {kind: cron, expression: "0 9 * * 1-5"}', '  does: act', 'runtime: {kind: cli-codex}', 'isolation: shared', '---', 'Post the standup note.', ''].join('\n');
+
+describe('the write verbs under --json', () => {
+  it('run --json prints the outcome as one document, a refused run included', () => {
+    const world = botWorld();
+    const completed = runCli(world, ['run', 'manual-ok', '--json']);
+    expect(completed.status).toBe(0);
+    const document = oneDocument(completed, 'run');
+    expect(document).toMatchObject({ version: 1, botId: 'manual-ok', kind: 'completed', exit: 0, reason: null, itemId: null });
+    expect(document.runId).toMatch(/^\d{8}T\d{6}Z-[0-9a-f]{8}$/);
+
+    const refused = runCli(world, ['run', 'nosuchbot', '--json']);
+    expect(refused.status).toBe(EXIT_CODES.refused);
+    expect(oneDocument(refused, 'refused run')).toMatchObject({ kind: 'refused', exit: 4, reason: 'definition-missing', class: REFUSAL_CAUSES['definition-missing'].class });
+  }, 60_000);
+
+  it('answer --json prints what the answer recorded, and a refusal as one object on stderr', () => {
+    const world = botWorld();
+    const item = writeItem(world, 'manual-ok');
+    const answered = runCli(world, ['answer', item.id, 'merge', '--json']);
+    expect(answered.status).toBe(0);
+    const document = oneDocument(answered, 'answer');
+    expect(document).toMatchObject({ version: 1, itemId: item.id, status: 'enqueued', kind: null, grant: null, installedSkill: null });
+    expect(document.requestId).toMatch(/^rq-/);
+
+    const unknown = runCli(world, ['answer', 'item-none', 'yes', '--json']);
+    expect(unknown.status).toBe(EXIT_CODES.refused);
+    expect(refusalOnStderr(unknown, 'unknown item')).toMatchObject({ version: 1, reason: 'item-unknown' });
+  }, 60_000);
+
+  it('enqueue --json prints one row per request, a duplicate included', () => {
+    const world = botWorld();
+    const first = runCli(world, ['enqueue', 'manual-ok', '--source', 'manual', '--key', 'json-1', '--json']);
+    expect(first.status).toBe(0);
+    const document = oneDocument(first, 'enqueue') as { version: number; requests: Array<{ botId: string; ok: boolean; status: string; requestId: string }> };
+    expect(document.version).toBe(1);
+    expect(document.requests).toHaveLength(1);
+    expect(document.requests[0]).toMatchObject({ botId: 'manual-ok', ok: true, status: 'enqueued' });
+
+    const again = runCli(world, ['enqueue', 'manual-ok', '--source', 'manual', '--key', 'json-1', '--json']);
+    expect(again.status).toBe(0);
+    expect(oneDocument(again, 'duplicate')).toEqual({ version: 1, requests: [{ ...document.requests[0], status: 'duplicate' }] });
+  }, 60_000);
+
+  it('enqueue --git-rewrite supersedes the old commit request from the pairs on stdin', () => {
+    const world = botWorld();
+    writeConfig(world.checkoutRoot, { identity: 'acme/tool', gitHookTrigger: true });
+    writeBot(world, 'on-commit', ['---', 'id: on-commit', 'trigger: {kind: git-hook}', 'runtime: {kind: cli-codex}', 'isolation: shared', '---', 'Review the commit.', ''].join('\n'));
+    const [oldSha, newSha] = ['c'.repeat(40), 'd'.repeat(40)];
+    expect(runCli(world, ['enqueue', '--git-commit', oldSha]).status).toBe(0);
+    const rewrite = (input: string) => spawnSync(process.execPath, [BOTS_CLI, 'enqueue', '--git-rewrite', 'amend', '--json', '--repo', world.checkoutRoot, '--skilled-tree', world.skilledTree], {
+      cwd: world.checkoutRoot,
+      env: world.env,
+      encoding: 'utf8',
+      input,
+      timeout: 60_000,
+    });
+    const done = rewrite(`${oldSha} ${newSha}\n`);
+    expect(done.status).toBe(0);
+    expect(JSON.parse(done.stdout)).toMatchObject({ version: 1, superseded: [{ botId: 'on-commit', oldSha, newSha, replacement: { ok: true, status: 'enqueued' } }] });
+    const bad = rewrite('not a pair\n');
+    expect(bad.status).toBe(EXIT_CODES.refused);
+    expect(JSON.parse(bad.stderr)).toMatchObject({ reason: 'rewrite-pairs-invalid' });
+  }, 60_000);
+
+  it('stop --json prints the run it ended, and nothing to stop as a refusal object', async () => {
+    const world = botWorld();
+    const idle = runCli(world, ['stop', 'manual-ok', '--json']);
+    expect(idle.status).toBe(EXIT_CODES.refused);
+    expect(refusalOnStderr(idle, 'idle stop')).toMatchObject({ reason: 'no-live-run', detail: 'manual-ok has no run in flight' });
+
+    const longRun = () => ({ command: process.execPath, args: ['-e', "process.stdout.write('{\"type\":\"assistant\"}\\n'); setTimeout(() => {}, 60_000)"] });
+    const running = runBot(world.input('manual-ok', { buildCommand: longRun, controlPollMs: 50 }));
+    const working = () => {
+      const payload = activityReport({ stateRoot: world.stateRoot, now: new Date() });
+      return payload.ok ? (payload.value.groups.find((group) => group.id === 'working')?.rows.length ?? 0) : 0;
+    };
+    await waitFor(() => working() === 1, 20_000);
+    // The run's control poll needs this process's timers, so the stop runs as a child without blocking them.
+    const stop = await new Promise<{ status: number | null; stdout: string; stderr: string }>((done) => {
+      const child = spawn(process.execPath, [BOTS_CLI, 'stop', 'manual-ok', '--json', '--repo', world.checkoutRoot, '--skilled-tree', world.skilledTree], { cwd: world.checkoutRoot, env: world.env });
+      let stdout = '';
+      let stderr = '';
+      child.stdout.on('data', (chunk) => { stdout += String(chunk); });
+      child.stderr.on('data', (chunk) => { stderr += String(chunk); });
+      child.on('close', (status) => done({ status, stdout, stderr }));
+    });
+    const outcome = await running;
+    expect(stop.status, stop.stderr).toBe(0);
+    expect(oneDocument(stop, 'stop')).toEqual({ version: 1, botId: 'manual-ok', leftovers: [], runs: [{ runId: outcome.runId, ended: true, reason: 'stopped-by-operator' }] });
+  }, 60_000);
+
+  it('schedule preview --json prints the slots as one document, and refuses --json on install', () => {
+    const world = botWorld();
+    writeBot(world, 'weekday', WEEKDAY_BOT);
+    const preview = runCli(world, ['schedule', 'preview', 'weekday', '--json']);
+    expect(preview.status).toBe(0);
+    const document = oneDocument(preview, 'preview') as { version: number; botId: string; starts: string; expression: string; zone: string; slots: Array<{ at: string; local: string }> };
+    expect(document).toMatchObject({ version: 1, botId: 'weekday', starts: 'weekdays 09:00', expression: '0 9 * * 1-5', zone: Intl.DateTimeFormat().resolvedOptions().timeZone });
+    expect(document.slots).toHaveLength(5);
+    for (const slot of document.slots) {
+      expect(slot.local).toMatch(/^\d{4}-\d{2}-\d{2} (Mon|Tue|Wed|Thu|Fri) 09:00$/);
+      expect(Number.isNaN(Date.parse(slot.at))).toBe(false);
+    }
+    expect(existsSync(installFile(world.stateRoot, IDENTITY, 'weekday'))).toBe(false);
+
+    const notCron = runCli(world, ['schedule', 'preview', 'manual-ok', '--json']);
+    expect(notCron.status).toBe(EXIT_CODES.refused);
+    expect(refusalOnStderr(notCron, 'not cron')).toMatchObject({ reason: 'schedule-not-cron' });
+    const install = runCli(world, ['schedule', 'install', 'weekday', '--json']);
+    expect(install.status).toBe(2);
+    expect(JSON.parse(install.stdout)).toEqual({ version: 1, ok: false, refusal: 'usage', detail: 'schedule install takes no --json' });
   }, 60_000);
 });

@@ -28,11 +28,11 @@ Phase breadth pass: phases 007-per-bot-apps, 008-vault, and 009-skills — asses
 - specs/system-skilled-bots/003-openbot-parity-build/008-vault/plan.md:62-73,118-156
 - specs/system-skilled-bots/003-openbot-parity-build/009-skills/spec.md:161-176,228-240,255
 - specs/system-skilled-bots/003-openbot-parity-build/009-skills/plan.md:60-70,73-83,123-139
-- specs/system-skilled-bots/context/OpenBot-main/desktop/src-tauri/src/host_access.rs:752-765
-- specs/system-skilled-bots/context/rakazo-main/packages/adapters/src/secrets/secret-migration.ts:6-24,35-79
-- specs/system-skilled-bots/context/OpenGhost-main/settings.js:306-314
-- specs/system-skilled-bots/context/OpenGhost-main/skills.js:4-13
-- specs/system-skilled-bots/context/hermes-muse-main/skills/companion/references/memory.md:18-21
+- specs/system-skilled-bots/context/repositories/OpenBot-main/desktop/src-tauri/src/host_access.rs:752-765
+- specs/system-skilled-bots/context/repositories/rakazo-main/packages/adapters/src/secrets/secret-migration.ts:6-24,35-79
+- specs/system-skilled-bots/context/repositories/OpenGhost-main/settings.js:306-314
+- specs/system-skilled-bots/context/repositories/OpenGhost-main/skills.js:4-13
+- specs/system-skilled-bots/context/repositories/hermes-muse-main/skills/companion/references/memory.md:18-21
 - specs/system-skilled-bots/002-openbot-parity-research/003-plan-depth-research/research/lineages/vibe/iterations/iteration-006.md:15-37
 - specs/system-skilled-bots/002-openbot-parity-research/003-plan-depth-research/research/lineages/vibe/iterations/iteration-007.md:15-33
 - specs/system-skilled-bots/002-openbot-parity-research/003-plan-depth-research/research/lineages/vibe/iterations/iteration-009.md:15-29

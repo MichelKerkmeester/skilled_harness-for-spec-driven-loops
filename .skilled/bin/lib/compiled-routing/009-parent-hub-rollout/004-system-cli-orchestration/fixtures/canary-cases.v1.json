@@ -66,21 +66,6 @@
       }
     },
     {
-      "id": "dsh-headless-single",
-      "prompt": "run this task through dsh headless",
-      "expectedAction": "route",
-      "expectedSelectionKind": "single",
-      "expectedModes": [
-        "cli-deepseek-harness"
-      ],
-      "gold": {
-        "expectedIntents": [
-          "cli-deepseek-harness"
-        ],
-        "expectedResources": []
-      }
-    },
-    {
       "id": "vibe-single",
       "prompt": "delegate to vibe",
       "expectedAction": "route",
@@ -121,36 +106,6 @@
       "gold": {
         "expectedIntents": [
           "cli-opencode"
-        ],
-        "expectedResources": []
-      }
-    },
-    {
-      "id": "cursor-single",
-      "prompt": "delegate to cursor",
-      "expectedAction": "route",
-      "expectedSelectionKind": "single",
-      "expectedModes": [
-        "cli-cursor"
-      ],
-      "gold": {
-        "expectedIntents": [
-          "cli-cursor"
-        ],
-        "expectedResources": []
-      }
-    },
-    {
-      "id": "devin-single",
-      "prompt": "delegate to devin",
-      "expectedAction": "route",
-      "expectedSelectionKind": "single",
-      "expectedModes": [
-        "cli-devin"
-      ],
-      "gold": {
-        "expectedIntents": [
-          "cli-devin"
         ],
         "expectedResources": []
       }

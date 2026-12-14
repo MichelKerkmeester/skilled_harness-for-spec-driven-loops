@@ -8,15 +8,16 @@
 // 1. IMPORTS
 // ───────────────────────────────────────────────────────────────────
 
-use crate::ids::{BotId, ItemId, Tab};
+use crate::ids::{BotId, ItemId};
 use crate::keys::{self, Action, Context, KeyMatch};
+use crate::model::{parse_utc, until_label, StandingGrant};
 use crate::text::printable;
 
-use super::attention::waiting_items;
+use super::attention::{waiting_items, PanelFilter};
 use super::chat::chat_bots;
-use super::identity::bot_name;
+use super::identity::{bot_name, conversation_title};
 use super::messages::Verb;
-use super::{activity_key, cond_with, help_stack, stack_of, State, ThemeName};
+use super::{cond_with, help_stack, stack_of, State};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. TYPES
@@ -33,35 +34,43 @@ pub struct Palette {
     pub scroll: usize,
     /// The verb and bot the confirm line names, absent while the list holds the keys.
     pub confirm: Option<(Verb, BotId)>,
+    /// The grant the revoke confirm line names, absent while the list holds the keys.
+    pub revoke: Option<StandingGrant>,
     /// An arrow armed the first row while no entry matched at a word start.
     pub armed_by_move: bool,
-}
-
-/// The theme list while it is open: the row the cursor is on and the theme to restore.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct ThemeList {
-    /// The row of the list the cursor is on, which is the theme the screen previews.
-    pub selected: usize,
-    /// The theme the screen drew when the list opened, which `Esc` puts back.
-    pub opened_with: Option<ThemeName>,
+    /// Why the last command refused to run, drawn in the menu until the filter changes.
+    pub refusal: Option<String>,
 }
 
 /// One command the menu lists.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Command {
-    /// An operator verb on the bot the opening tab names, sent after a confirm line.
+    /// An operator verb on the bot the page shows, sent after a confirm line.
     Verb(Verb),
     /// A key of the context the menu was opened from, named by its label, run as the key runs.
     Key(&'static str),
-    /// Choose the named bot and show it on the Chat tab.
-    Bot,
-    /// Keep the opening list's rows whose bot id contains the argument.
-    Filter,
+    /// Read another conversation of the shown bot on its page: the named one, or the bot's own
+    /// when absent.
+    Conversation(Option<String>),
+    /// Open the health page: what each bot needs from the operator.
+    Health,
+    /// Open the settings page: how the screen was started and the flag that changes each setting.
+    Settings,
+    /// Keep only the bots this filter names in the bots panel.
+    Filter(PanelFilter),
+    /// Send the text after the named bots to each of them, one chat message per bot.
+    Ask,
     /// Write the shown conversation to the shell as plain text once the screen exits.
     Print,
-    /// Open the prompt of the waiting item with this id on the Inbox tab, as the next-waiting key
-    /// lands on an item, sending nothing.
+    /// Show the waiting item with this id on its bot's card, as the next-waiting key lands on an
+    /// item, sending nothing.
     Answer(ItemId),
+    /// Revoke this standing grant after a confirm line, so its bot asks again.
+    Revoke(StandingGrant),
+    /// Open the detail of the run with this id, one of the shown page's runs.
+    RunDetail(String),
+    /// Open or fold the shown page's expired questions.
+    Expired,
 }
 
 /// One entry the menu draws: its command and the line beside the command's name.
@@ -77,61 +86,99 @@ pub struct MenuEntry {
 // 3. CORE LOGIC
 // ───────────────────────────────────────────────────────────────────
 
-/// The themes the list offers: all four, or Mono alone while colour is off whatever the theme.
-pub fn theme_choices(state: &State) -> &'static [ThemeName] {
-    if state.colour_off {
-        &ThemeName::ALL[3..]
-    } else {
-        &ThemeName::ALL
-    }
-}
-
 impl Command {
     /// The name the menu draws and the filter matches.
     pub fn name(&self) -> &'static str {
         match self {
             Command::Verb(verb) => verb.word(),
             Command::Key(label) => label,
-            Command::Bot => "bot",
-            Command::Filter => "filter",
+            Command::Conversation(_) => "conversation",
+            Command::Health => "health",
+            Command::Settings => "settings",
+            Command::Filter(filter) => filter.word(),
+            Command::Ask => "ask",
             Command::Print => "print",
             Command::Answer(_) => "answer",
+            Command::Revoke(_) => "revoke",
+            Command::RunDetail(_) => "run detail",
+            Command::Expired => "expired",
         }
     }
 }
 
-/// The bot the opening tab names: its selected row on Activity, Inbox and Routines and the chosen bot on Chat.
-pub fn menu_bot(state: &State) -> Option<BotId> {
-    let bot = match state.active_tab {
-        Tab::Activity => state.activity.rows.iter().find_map(|group| {
-            group
-                .rows
-                .iter()
-                .find(|row| {
-                    state.activity_view.selected.as_ref() == Some(&activity_key(group, row))
-                })
-                .map(|row| BotId(row.bot_id.clone()))
-        }),
-        Tab::Inbox => state
-            .inbox
-            .rows
-            .iter()
-            .find(|item| state.inbox_view.selected.as_ref() == Some(&item.id))
-            .map(|item| BotId(item.bot_id.clone())),
-        Tab::Routines => state
-            .routines
-            .rows
-            .iter()
-            .find(|routine| state.routines_view.selected.as_ref() == Some(&routine.bot_id))
-            .map(|routine| routine.bot_id.clone()),
-        Tab::Chat => state.chat_view.bot.clone(),
-    };
-    // An empty id names no bot, so no command can act on it.
-    bot.filter(|bot| !bot.0.is_empty())
+impl Palette {
+    /// Whether a confirm line holds the menu: a verb's or a revoke's.
+    pub fn confirming(&self) -> bool {
+        self.confirm.is_some() || self.revoke.is_some()
+    }
 }
 
-/// The commands the menu lists where it was opened: the word-start matches in table order, then the matches
-/// inside a word, then the names whose word initials spell the needle, each in table order.
+/// The most runs of the shown page the menu offers to open, newest first.
+const RUN_ENTRIES: usize = 10;
+
+/// The bot the menu acts on: the bot the page shows.
+pub fn menu_bot(state: &State) -> Option<BotId> {
+    // An empty id names no bot, so no command can act on it.
+    state.chat_view.bot.clone().filter(|bot| !bot.0.is_empty())
+}
+
+/// Whether the status read says a bot is paused, as its state word or one of its flags.
+fn paused(state: &State, bot: &str) -> bool {
+    state
+        .status
+        .rows
+        .rows
+        .iter()
+        .find(|row| row.kind == "bot" && row.bot_id == bot)
+        .is_some_and(|row| row.state == "paused" || row.flags.iter().any(|flag| flag == "paused"))
+}
+
+/// The verb the schedule line's pause key sends for a bot: resume while it is paused, else pause.
+pub fn pause_verb(state: &State, bot: &str) -> Verb {
+    match paused(state, bot) {
+        true => Verb::Resume,
+        false => Verb::Pause,
+    }
+}
+
+/// One entry per conversation of the shown bot the page does not show: the bot's own first while a
+/// named one is shown, then the named ones the last good list read carried, newest first.
+///
+/// A named conversation reads by its id, which is what `--conversation` takes, then its title when
+/// it has one, so a long title the menu cuts never cuts the id.
+fn conversation_entries(state: &State, bot: &BotId) -> Vec<MenuEntry> {
+    let shown = state.chat_view.conversation.as_deref();
+    let mut entries: Vec<MenuEntry> = Vec::new();
+    if shown.is_some() {
+        entries.push(MenuEntry {
+            command: Command::Conversation(None),
+            detail: printable(&format!("{}'s own conversation", bot.0)),
+        });
+    }
+    if state.chat_view.conversations_for.as_ref() != Some(bot) {
+        return entries;
+    }
+    for summary in &state.chat_view.conversations {
+        let id = summary.conversation_id.as_str();
+        // The bot's own conversation has its entry above, and the shown one needs none.
+        if id == bot.0 || Some(id) == shown {
+            continue;
+        }
+        let detail = match conversation_title(state, bot, id) {
+            Some(title) => format!("{id}: {title}"),
+            None => id.to_string(),
+        };
+        entries.push(MenuEntry {
+            command: Command::Conversation(Some(id.to_string())),
+            detail: printable(&detail),
+        });
+    }
+    entries
+}
+
+/// The commands the menu lists where it was opened: the names a word of which opens with the needle,
+/// then the details a word of which does, then the matches inside a word, then the names whose word
+/// initials spell the needle, each in table order.
 pub fn palette_listed(state: &State) -> Vec<MenuEntry> {
     let bot = menu_bot(state);
     let mut entries: Vec<MenuEntry> = Vec::new();
@@ -149,32 +196,43 @@ pub fn palette_listed(state: &State) -> Vec<MenuEntry> {
                 detail: format!("bots {} -- {}", verb.word(), bot.0),
             });
         }
-        // The Chat tab shows one conversation, so the command that prints it follows the verbs.
-        if state.active_tab == Tab::Chat {
-            entries.push(MenuEntry {
-                command: Command::Print,
-                detail: "write this conversation to the shell on exit".to_string(),
-            });
-        }
-    }
-    if let Some(bot) = &bot {
-        if chat_bots(state).contains(bot) {
-            entries.push(MenuEntry {
-                command: Command::Bot,
-                detail: format!("go to {} on the Chat tab", bot.0),
-            });
-        }
-    }
-    // A list tab narrows its own rows, so the command is offered wherever a list draws.
-    if matches!(state.active_tab, Tab::Activity | Tab::Inbox | Tab::Routines) {
+        // The page shows one conversation, so the command that prints it follows the verbs.
         entries.push(MenuEntry {
-            command: Command::Filter,
-            detail: "rows whose bot id contains <text>".to_string(),
+            command: Command::Print,
+            detail: "write this conversation to the shell on exit".to_string(),
         });
+        if chat_bots(state).contains(bot) {
+            entries.extend(conversation_entries(state, bot));
+        }
+        // The page's runs are read from the timeline, so each one the page shows can be opened
+        // whole, newest first, the run a reader most likely wants on top.
+        for run in page_runs(state).into_iter().take(RUN_ENTRIES) {
+            entries.push(run);
+        }
+        let expired = expired_count(state);
+        if expired > 0 {
+            let open = state.timelines.expired_open.contains(&bot.0);
+            let noun = match expired {
+                1 => "question".to_string(),
+                _ => "questions".to_string(),
+            };
+            entries.push(MenuEntry {
+                command: Command::Expired,
+                detail: match open {
+                    true => format!("fold the {expired} expired {noun} again"),
+                    false => format!("show the {expired} expired {noun} on this page"),
+                },
+            });
+        }
     }
-    // A waiting question is a command on any tab, so its entries close the commands and the keys
-    // follow them. The questions keep the order the next-waiting key walks, oldest first, and a
-    // verb a needle also names still ranks first because it stands earlier in the table.
+    entries.push(MenuEntry {
+        command: Command::Health,
+        detail: "what each bot needs from you".to_string(),
+    });
+    // A waiting question is a command wherever the palette opens, so its entries follow the health
+    // command, ahead of the screen's own commands whose words also open with `answer`. The
+    // questions keep the order the next-waiting key walks, oldest first, and a verb a needle also
+    // names still ranks first because it stands earlier in the table.
     for item in waiting_items(state) {
         entries.push(MenuEntry {
             command: Command::Answer(item.id.clone()),
@@ -185,6 +243,47 @@ pub fn palette_listed(state: &State) -> Vec<MenuEntry> {
             )),
         });
     }
+    // A standing grant lets a bot act without asking, so each live one can be undone here,
+    // behind a confirm line, without a second terminal.
+    for grant in &state.grants.rows {
+        let until = parse_utc(&grant.expires_at).map_or_else(
+            || grant.expires_at.clone(),
+            |until| until_label(state.now, until),
+        );
+        entries.push(MenuEntry {
+            command: Command::Revoke(grant.clone()),
+            detail: printable(&format!(
+                "{}: {} without asking until {until}",
+                bot_name(state, &grant.bot_id),
+                grant.kind
+            )),
+        });
+    }
+    entries.push(MenuEntry {
+        command: Command::Settings,
+        detail: "the flags this screen started with".to_string(),
+    });
+    // The filters are the one-list views the tabs used to give: what waits, and what was answered.
+    for (filter, detail) in [
+        (PanelFilter::Needs, "list only the bots that need you"),
+        (
+            PanelFilter::Answered,
+            "list only the bots with an answered question",
+        ),
+        (
+            PanelFilter::AnsweredToday,
+            "list only the bots you answered today",
+        ),
+    ] {
+        entries.push(MenuEntry {
+            command: Command::Filter(filter),
+            detail: detail.to_string(),
+        });
+    }
+    entries.push(MenuEntry {
+        command: Command::Ask,
+        detail: "ask @bot @bot <text>: one message to each bot named".to_string(),
+    });
     // The keys of the opening context follow the commands, each described as the help panel
     // describes it.
     let (stack, facts) = (help_stack(state), cond_with(state, false));
@@ -199,12 +298,18 @@ pub fn palette_listed(state: &State) -> Vec<MenuEntry> {
     let (at_start, elsewhere): (Vec<MenuEntry>, Vec<MenuEntry>) = entries
         .into_iter()
         .partition(|entry| entry_at_word_start(entry, &needle));
+    // A command whose own name opens with the needle is the one being typed, so it ranks above a
+    // command whose detail only names a word that does, such as a bot id inside `bots run -- <id>`.
+    let (by_name, by_detail): (Vec<MenuEntry>, Vec<MenuEntry>) = at_start
+        .into_iter()
+        .partition(|entry| name_at_word_start(entry, &needle));
     // An abbreviation is a looser guess than letters typed in a run, so its rows come last.
     let (inside, rest): (Vec<MenuEntry>, Vec<MenuEntry>) = elsewhere
         .into_iter()
         .partition(|entry| entry_inside_word(entry, &needle));
-    at_start
+    by_name
         .into_iter()
+        .chain(by_detail)
         .chain(inside)
         .chain(
             rest.into_iter()
@@ -213,15 +318,116 @@ pub fn palette_listed(state: &State) -> Vec<MenuEntry> {
         .collect()
 }
 
+/// The menu entries for the shown bot's runs that carry an id, newest first. A run that wrote a
+/// reply folds into that reply on the page, so the runs come from the timeline read itself.
+fn page_runs(state: &State) -> Vec<MenuEntry> {
+    let entries = super::shown_timeline(state)
+        .and_then(|shown| shown.payload.as_ref())
+        .map_or(&[][..], |payload| payload.entries.as_slice());
+    let mut runs: Vec<MenuEntry> = entries
+        .iter()
+        .filter_map(|entry| match entry {
+            crate::model::TimelineEntry::Run(run) => run.run_id.as_ref().map(|id| (run, id)),
+            _ => None,
+        })
+        .map(|(run, id)| {
+            let reason = run
+                .reason
+                .as_deref()
+                .map_or_else(String::new, |reason| format!(" ({reason})"));
+            // The id leads in its short form, so the part that tells two runs apart is never the
+            // part a narrow menu cuts; the sheet the entry opens names the whole id.
+            MenuEntry {
+                command: Command::RunDetail(id.clone()),
+                detail: printable(&format!(
+                    "{} {}{reason} {}",
+                    short_run_id(id),
+                    run.state,
+                    crate::text::age::age(state.now, &run.at)
+                )),
+            }
+        })
+        .collect();
+    runs.reverse();
+    runs
+}
+
+/// A run id's short form: the tail after its time stamp, which tells a bot's runs apart while the
+/// entry's age already says when the run started. An id with no such tail stays whole.
+fn short_run_id(id: &str) -> &str {
+    match id.rsplit_once('-') {
+        Some((stamp, tail)) if !stamp.is_empty() && !tail.is_empty() => tail,
+        _ => id,
+    }
+}
+
+/// How many expired questions the shown page folds into its one group.
+pub fn expired_count(state: &State) -> usize {
+    super::page_items(state)
+        .iter()
+        .map(|item| match item {
+            super::PageItem::Expired(items) => items.len(),
+            _ => 0,
+        })
+        .sum()
+}
+
+/// The bots and the text an `ask` line names: `ask @a @b <text>` asks each bot once, by its id or
+/// its alias, in the order named. A refusal names what is wrong, so nothing is sent until the line
+/// is right.
+///
+/// # Errors
+///
+/// Returns the line the menu draws when the line names no bot, names a bot this checkout does not
+/// have, or holds no text after the bots.
+pub fn ask_line(state: &State, line: &str) -> Result<(Vec<BotId>, String), String> {
+    let mut words = line.split_whitespace();
+    // The first word is the command the menu matched; the rest is the ask.
+    words.next();
+    let rest: Vec<&str> = words.collect();
+    let named: Vec<&str> = rest
+        .iter()
+        .take_while(|word| word.starts_with('@'))
+        .copied()
+        .collect();
+    let text = rest[named.len()..].join(" ");
+    if named.is_empty() {
+        return Err("name a bot first: ask @bot <text>".to_string());
+    }
+    let known = chat_bots(state);
+    let mut bots: Vec<BotId> = Vec::with_capacity(named.len());
+    for word in named {
+        let wanted = word.trim_start_matches('@').to_lowercase();
+        let found = known.iter().find(|bot| {
+            bot.0.to_lowercase() == wanted
+                || super::bot_alias(state, &bot.0)
+                    .is_some_and(|alias| alias.to_lowercase() == wanted)
+        });
+        match found {
+            Some(bot) if !bots.contains(bot) => bots.push(bot.clone()),
+            Some(_) => {}
+            None => {
+                return Err(printable(&format!(
+                    "no bot named {word} here; nothing was sent"
+                )))
+            }
+        }
+    }
+    if text.trim().is_empty() {
+        return Err("say what to ask after the bots".to_string());
+    }
+    Ok((bots, text.trim().to_string()))
+}
+
 /// The keys the menu lists where it was opened, each label with the action its key runs there.
 ///
-/// Only the main, inbox and list rows count, so a prompt row such as approve or deny is never one.
+/// Only the rows of the panel, the page and the screen at rest count, so a prompt row such as approve or deny is never one.
 /// A label that names several keys with different actions is left out, because one Enter cannot
 /// press them all, and so are the keys that open the menu itself.
 pub(crate) fn palette_keys(state: &State) -> Vec<(&'static str, Action)> {
     let stack: Vec<Context> = stack_of(state, false, false)
         .into_iter()
-        .filter(|context| matches!(context, Context::Main | Context::Inbox | Context::List))
+        .filter(|context| matches!(context, Context::Main | Context::Panel | Context::Page))
         .collect();
     let facts = cond_with(state, false);
     let mut found: Vec<(&'static str, Option<Action>)> = Vec::new();
@@ -296,11 +502,7 @@ pub(super) fn palette_needle(state: &State) -> String {
 /// answer as a near match that only an arrow arms. The split is at the first `: `, so a shown name
 /// that holds one is cut short, which arms less and never more.
 pub(super) fn entry_at_word_start(entry: &MenuEntry, needle: &str) -> bool {
-    let named = entry
-        .command
-        .name()
-        .split_whitespace()
-        .any(|word| word.to_lowercase().starts_with(needle));
+    let named = name_at_word_start(entry, needle);
     let detail = match entry.command {
         Command::Key(_) => "",
         Command::Answer(_) => entry
@@ -313,6 +515,15 @@ pub(super) fn entry_at_word_start(entry: &MenuEntry, needle: &str) -> bool {
         || detail
             .split_whitespace()
             .any(|word| word.to_lowercase().starts_with(needle))
+}
+
+/// Whether one word of the entry's own name opens with the needle.
+fn name_at_word_start(entry: &MenuEntry, needle: &str) -> bool {
+    entry
+        .command
+        .name()
+        .split_whitespace()
+        .any(|word| word.to_lowercase().starts_with(needle))
 }
 
 /// Whether the entry holds the needle inside its name or its detail, the near match that ranks after every

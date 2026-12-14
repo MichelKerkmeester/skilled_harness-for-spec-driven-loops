@@ -1,0 +1,19 @@
+{
+  "specFolder": "system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/001-drain-grants-and-review-items",
+  "description": "Phase 1: drain-grants-and-review-items",
+  "keywords": [
+    "phase",
+    "drain-grants-and-review-items"
+  ],
+  "lastUpdated": "2026-12-12T19:15:42.170Z",
+  "specId": "001",
+  "folderSlug": "drain-grants-and-review-items",
+  "parentChain": [
+    "system-skilled-bots",
+    "005-bots-refinement-research",
+    "020-bots-logic-build"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

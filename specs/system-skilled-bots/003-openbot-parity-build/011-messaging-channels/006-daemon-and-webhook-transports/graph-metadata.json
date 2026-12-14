@@ -201,7 +201,7 @@
     ],
     "causal_summary": "Signal has no hosted bot API, so a bot speaks through a `signal-cli` daemon the operator runs",
     "created_at": "2026-11-26T00:00:20Z",
-    "last_save_at": "2026-12-06T10:16:48.865Z",
+    "last_save_at": "2026-12-12T16:53:57.990Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -212,10 +212,10 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:6b6695da2f9cc6457edd9a64f2d5b3e115d696d4dc8918eea319f342bd0da774",
+    "source_fingerprint": "sha256:472c2b61b98b367806e87fe744c5f28e4f11e635e532367c4b7f1cb742c0ed7a",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "fdaeb373abb8e1e3f7f7f55d9e2ae583f4c99485f36405b7715d330971dcb4bf",
+      "spec.md": "dc126f6cc31558390f45a56ad5e5e751acd29c5b2a27a0ef7a30f6b88847a789",
       "plan.md": "42dc6cd8e213a67863a438ea463fcb1b3f162557412bf164f06fe10d0da58464",
       "tasks.md": "5a766740c6d4a7ddd3e28e627f4deb59c6c8b10c9ebb443b97a77f366e2d7dfd",
       "implementation-summary.md": "1556f50e7ba467986ff063825c52ab08b14c8041edfb61cc447dc85dc9342008"

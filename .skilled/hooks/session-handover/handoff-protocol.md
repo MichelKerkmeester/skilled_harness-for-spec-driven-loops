@@ -84,7 +84,7 @@ Prepare does not walk every descendant of the runtime, because a background work
 
 The runtime pid comes from `CLAUDE_PID` while that process descends from the loop. Otherwise the check resolves the runtime as the direct child of the loop on prepare's ancestor chain. Runtimes without the variable resolve the same way. When no runtime resolves, it logs `running-work-check-skipped` and skips. A shell that is prepare's own ancestor does not count.
 
-`--runtime` must name one of Claude, Pi, OpenCode, Codex, Cursor, Devin or Vibe. Outside `skilled-loop` it overrides the environment or Claude default. Inside the loop, a supplied value must match `SKILLED_LOOP_RUNTIME` or prepare exits 2. The nudge includes the selected runtime in its prepare command.
+`--runtime` must name one of Claude, Pi, OpenCode, Codex or Vibe. Outside `skilled-loop` it overrides the environment or Claude default. Inside the loop, a supplied value must match `SKILLED_LOOP_RUNTIME` or prepare exits 2. The nudge includes the selected runtime in its prepare command.
 
 A successful prepare writes a pending record and exits 0. At the hop cap it writes no record. It prints the hop-limit line with the manual claim command and exits 3.
 
@@ -96,9 +96,11 @@ A pending record arms. An armed record re-arms only when no killer is live for t
 
 Stop matches the event session id to the stored record. A pending record stays pending when `transcript_path` is missing. The hook logs `missing-transcript-path` and stamps `deferredAt` on the record. It prints one JSON line whose `systemMessage` says the hop could not arm because the Stop carried no transcript path and that the next prompt withdraws the hop, and then returns.
 
-While background tasks remain it leaves the record as it is, pending or armed. A respawned killer then never ends live work. A pending record it defers this way gains a `deferredAt` stamp.
+While background tasks remain it leaves the record as it is, pending or armed. A respawned killer then never ends live work. A pending record it defers this way gains a `deferredAt` stamp, and the `deferred-background-tasks` log line names the count and the task types.
 
-Each deferred Stop prints one JSON line whose `systemMessage` names the background task count. That line says the hop goes ahead at the first Stop after the tasks finish. It tells the operator to send a prompt or run the CLI's `cancel` command to call the hop off. The command names the CLI by its absolute path, `node '<checkout>/.skilled/hooks/session-handover/bin/session-handover.cjs' cancel`, so it runs from any directory. It carries no `decision` key, so Claude shows the notice and still ends the turn.
+An artifact comment watch does not hold the hop. Claude starts a monitor on every artifact page a session publishes and lists it among the background tasks as a `monitor` with no `command`, `server` or `tool`, whose description starts with `live updates for artifact `. It never finishes, so Stop counts only the other tasks. A monitor that carries a command or an MCP tool still holds the hop. When the record arms, Stop logs one `subscription-tasks` line with the count and types of the watches, which end with the session.
+
+Each deferred Stop prints one JSON line whose `systemMessage` names the background task count and their types. That line says the hop goes ahead at the first Stop after the tasks finish. It tells the operator to send a prompt or run the CLI's `cancel` command to call the hop off. The command names the CLI by its absolute path, `node '<checkout>/.skilled/hooks/session-handover/bin/session-handover.cjs' cancel`, so it runs from any directory. It carries no `decision` key, so Claude shows the notice and still ends the turn.
 
 When a record is armable and `payload.session_crons` is a non-empty array, Stop appends one `session-crons` line to `relaunch.log`. That line carries `loopId`, `sessionId` and `crons` set to the count. An empty, missing or non-array value writes nothing. A scheduled task and the todo list end with the session, so the receiver starts with neither.
 

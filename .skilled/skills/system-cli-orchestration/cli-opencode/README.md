@@ -8,7 +8,7 @@ trigger_phrases:
   - "parallel detached"
   - "cross-ai handback"
   - "share url"
-version: 1.4.36.0
+version: 1.4.37.0
 ---
 
 # cli-opencode
@@ -233,10 +233,7 @@ The cli-X skills each dispatch to a different provider and never overlap.
 | `cli-opencode` | OpenCode | Full project runtime, parallel detached sessions, cross-repo dispatch |
 | `cli-claude-code` | Anthropic | Deep reasoning, diff-based edits, `--json-schema` output, agent delegation |
 | `cli-codex` | OpenAI | Sandboxed coding, repo analysis, PR review, web research |
-| `cli-cursor` | Cursor | Composer-model dispatch, read-only plan and ask exploration |
-| `cli-devin` | Cognition | Cloud coding via `devin -p`, subagent delegation, `/handoff` |
 | `cli-pi` | Pi | Guarded headless print and JSON-event dispatch |
-| `cli-deepseek-harness` | DeepSeek Harness | Pinned headless one-task dispatch over a closed roster, prompt on stdin |
 | `cli-mistral-vibe` | Mistral | Pinned print-mode one-task dispatch, outcome read from `export.json` |
 
 If you already run inside one runtime, the matching cli-X skill refuses to load. Use a different runtime or exit first.

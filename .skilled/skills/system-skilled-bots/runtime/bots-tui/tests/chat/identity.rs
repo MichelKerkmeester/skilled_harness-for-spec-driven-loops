@@ -11,17 +11,17 @@
 
 use bots_tui::cli::Program;
 use bots_tui::components::footer_keys;
-use bots_tui::components::sidebar::{compact_lines, sidebar_lines};
+use bots_tui::components::sidebar::sidebar_lines;
 use bots_tui::components::status_line::status_text;
-use bots_tui::ids::{BotId, Surface, Tab};
+use bots_tui::ids::{BotId, Surface};
 use bots_tui::keys::{FooterLine, Key};
 use bots_tui::model::{
     ActivityPayload, ConversationList, ConversationSummary, Message, Role, RunState, StatusPayload,
     Transcript,
 };
 use bots_tui::state::{
-    bot_name, bot_name_with_id, help_lines, AnswerError, AnswerOk, ChatMode, Effect, FailKind,
-    Finished, Msg, Payload, Read, ReadError, Size, State,
+    bot_name, bot_name_with_id, help_lines, AnswerError, AnswerOk, Effect, FailKind, Finished, Msg,
+    Palette, Payload, Read, ReadError, Size, State,
 };
 use bots_tui::style::look::{Look, Tier};
 use bots_tui::style::sheet::SHEET;
@@ -97,6 +97,14 @@ fn land_list(state: &mut State, list: Vec<ConversationSummary>) {
             }),
         },
     );
+}
+
+/// The command menu filtered to its conversation entries.
+fn conversation_menu() -> Palette {
+    Palette {
+        filter: "conv".to_string(),
+        ..Palette::default()
+    }
 }
 
 /// Types every character of `text` as one key press each.
@@ -185,26 +193,6 @@ fn id_the_full_bots_column_names_the_bot_by_its_alias() {
     );
 }
 
-/// A compact tile is the shortest leading part of the shown name no other shown name shares, so an
-/// alias that shares a first letter with another bot takes two letters and every tile stays unique.
-#[test]
-fn id_a_compact_tile_reads_the_shortest_unique_part_of_the_shown_name() {
-    let mut state = support::base(120, 30);
-    land(
-        &mut state,
-        Surface::Status,
-        Payload::Status(aliased_status(&[("archive", "dora")])),
-    );
-    let tiles: Vec<String> = compact_lines(&state, &look(), None, 20)
-        .iter()
-        .map(|line| text(line).trim_end().to_string())
-        .collect();
-    let joined = tiles.join("|");
-    assert!(tiles.iter().any(|tile| tile.starts_with("DO")), "{joined}");
-    assert!(tiles.iter().any(|tile| tile.starts_with("DI")), "{joined}");
-    assert!(!tiles.iter().any(|tile| tile.starts_with('A')), "{joined}");
-}
-
 /// The Activity rows and the Inbox rows name a bot by its alias.
 #[test]
 fn id_activity_and_inbox_rows_name_the_bot_by_its_alias() {
@@ -218,10 +206,8 @@ fn id_activity_and_inbox_rows_name_the_bot_by_its_alias() {
         Surface::Activity,
         Payload::Activity(activity.groups),
     );
-    state.active_tab = Tab::Activity;
     let drawn = draw_frame(&state, 90, 30).join("\n");
     assert!(drawn.contains("helper"), "{drawn}");
-    state.active_tab = Tab::Inbox;
     let drawn = draw_frame(&state, 90, 30).join("\n");
     assert!(drawn.contains("helper"), "{drawn}");
 }
@@ -251,16 +237,6 @@ fn id_the_chat_title_and_a_reply_name_the_bot_by_its_alias() {
         drawn.iter().any(|row| row.contains("  helper \u{b7}")),
         "{joined}"
     );
-}
-
-/// The picker's bot row keeps the id beside the alias, so the id is always one key away.
-#[test]
-fn id_the_picker_bot_row_keeps_the_id_beside_the_alias() {
-    let mut state = helper_state(80, 24);
-    state.chat_view.mode = ChatMode::Picking;
-    state.chat_view.picker_selected = Some(hello());
-    let drawn = draw_frame(&state, 80, 24).join("\n");
-    assert!(drawn.contains("helper (hello)"), "{drawn}");
 }
 
 /// A status payload carrying the new keys parses them, and one without them reads as before.
@@ -306,8 +282,8 @@ fn id_the_list_payload_reads_titles_and_the_alias() {
     assert_eq!(list.conversations[1].title_source.as_deref(), Some("auto"));
 }
 
-/// The pane's title names the conversation's title between the bot and the count, and a
-/// conversation with no title draws today's caption.
+/// The page's title names the bot and its state and never the conversation's own title, which the
+/// turns under it already show.
 #[test]
 fn id_the_chat_title_names_the_conversation_title() {
     let mut state = helper_state(80, 24);
@@ -316,20 +292,13 @@ fn id_the_chat_title_names_the_conversation_title() {
         vec![titled("hello", Some("Release notes"), Some("operator"))],
     );
     let drawn = draw_frame(&state, 80, 24).join("\n");
-    assert!(
-        drawn.contains("helper \u{b7} Release notes \u{b7} "),
-        "{drawn}"
-    );
-    land_list(&mut state, vec![titled("hello", None, None)]);
-    let drawn = draw_frame(&state, 80, 24).join("\n");
+    assert!(drawn.contains("   helper  Needs you"), "{drawn}");
     assert!(!drawn.contains("Release notes"), "{drawn}");
-    assert!(drawn.contains("helper \u{b7} "), "{drawn}");
 }
-
-/// The picker draws each named conversation by its title, with its id after it, and one without a
+/// The command menu lists each named conversation by its id and then its title, and one without a
 /// title by its id alone.
 #[test]
-fn id_the_picker_draws_a_conversation_by_its_title_and_id() {
+fn id_the_menu_lists_a_conversation_by_its_id_and_title() {
     let mut state = helper_state(80, 24);
     land_list(
         &mut state,
@@ -338,11 +307,10 @@ fn id_the_picker_draws_a_conversation_by_its_title_and_id() {
             titled("retro", None, None),
         ],
     );
-    state.chat_view.mode = ChatMode::Picking;
-    state.chat_view.picker_selected = Some(hello());
+    state.palette = Some(conversation_menu());
     let drawn = draw_frame(&state, 80, 24).join("\n");
-    assert!(drawn.contains("Standup notes (standup)"), "{drawn}");
-    assert!(drawn.contains("    retro"), "{drawn}");
+    assert!(drawn.contains("standup: Standup notes"), "{drawn}");
+    assert!(drawn.contains("retro"), "{drawn}");
 }
 
 /// A title is untrusted text: control characters, bidi overrides and zero-width characters leave
@@ -386,9 +354,8 @@ fn id_long_and_wide_titles_draw_within_the_pane() {
                     titled("standup", Some(title), Some("auto")),
                 ],
             );
-            for mode in [ChatMode::Main, ChatMode::Picking] {
-                state.chat_view.mode = mode;
-                state.chat_view.picker_selected = Some(hello());
+            for menu in [None, Some(conversation_menu())] {
+                state.palette = menu;
                 let drawn = draw_frame(&state, cols, rows);
                 assert_eq!(drawn.len(), usize::from(rows));
             }
@@ -399,27 +366,20 @@ fn id_long_and_wide_titles_draw_within_the_pane() {
         &mut state,
         vec![titled("hello", Some(&wide), Some("operator"))],
     );
-    // A wide character takes two cells, and the test backend reads the second as a blank.
+    // The page's title never carries the conversation's title, so a wide one cannot push the
+    // state word or the next-waiting key off the line.
     let drawn = draw_frame(&state, 80, 24);
-    let title_row = drawn
-        .iter()
-        .find(|row| row.contains("\u{7d71}"))
-        .expect("drawn");
-    assert!(title_row.contains("helper \u{b7} \u{7d71}"), "{title_row}");
     assert!(
-        title_row.contains("\u{2026}"),
-        "a cut title ends on the ellipsis: {title_row}"
+        drawn
+            .iter()
+            .any(|row| row.starts_with("   helper  Needs you")),
+        "{drawn:#?}"
     );
-    // The cut title stays inside the pane's text columns, so the cells where a box's side and
-    // the blank before it once stood stay blank.
-    let cells: Vec<char> = title_row.chars().collect();
-    assert_eq!(
-        (cells[cells.len() - 3], cells[cells.len() - 2]),
-        (' ', ' '),
-        "{title_row}"
+    assert!(
+        !drawn.iter().any(|row| row.contains("\u{7d71}")),
+        "{drawn:#?}"
     );
 }
-
 // ───────────────────────────────────────────────────────────────────
 // 5. RENAME
 // ───────────────────────────────────────────────────────────────────
@@ -526,7 +486,7 @@ fn id_a_landed_rename_reads_the_list_again() {
 }
 
 /// A landed transcript read of the chosen bot reads its conversation list when that list was never
-/// read, so the pane's title can name the conversation without the picker being opened first; a
+/// read, so the pane's title can name the conversation without the menu being opened first; a
 /// list that holds the conversation is not read again on the next poll.
 #[test]
 fn id_a_landed_transcript_reads_its_conversation_list_once() {
@@ -707,12 +667,14 @@ fn id_a_reply_from_an_addressed_bot_names_its_alias() {
         Surface::Status,
         Payload::Status(aliased_status(&[("hello", "helper"), ("digest", "dee")])),
     );
+    // The addressed bot's turns are its own story, so they draw on its page.
+    state.chat_view.bot = Some(BotId("digest".to_string()));
     land(
         &mut state,
         Surface::Chat,
         Payload::Chat(Transcript {
             version: 1,
-            conversation_id: "hello".to_string(),
+            conversation_id: "digest".to_string(),
             messages: vec![
                 Message {
                     id: "m1".to_string(),
@@ -741,8 +703,7 @@ fn id_a_reply_from_an_addressed_bot_names_its_alias() {
     assert!(drawn.contains("\u{2192} dee"), "{drawn}");
 }
 
-/// The Routines rows name a bot by its alias, the detail column's head keeps the id beside it, and
-/// the Chat tab's ask row names the asking bot by its alias.
+/// The page's ask row names the asking bot by its alias.
 #[test]
 fn id_routines_the_detail_head_and_the_ask_row_name_the_alias() {
     let mut state = support::base(120, 30);
@@ -751,47 +712,7 @@ fn id_routines_the_detail_head_and_the_ask_row_name_the_alias() {
         Surface::Status,
         Payload::Status(aliased_status(&[("hello", "helper"), ("digest", "dee")])),
     );
-    let routines: bots_tui::model::RoutinesPayload = serde_json::from_str(
-        &std::fs::read_to_string(support::payload_path("routines.json")).expect("reads"),
-    )
-    .expect("parses");
-    land(
-        &mut state,
-        Surface::Routines,
-        Payload::Routines(routines.routines),
-    );
-    state.active_tab = Tab::Routines;
-    let drawn = draw_frame(&state, 90, 30).join("\n");
-    assert!(drawn.contains("\u{2713} dee"), "{drawn}");
-    assert!(!drawn.contains("\u{2713} digest"), "{drawn}");
-
-    let activity: ActivityPayload = serde_json::from_str(
-        &std::fs::read_to_string(support::payload_path("activity.json")).expect("reads"),
-    )
-    .expect("parses");
-    land(
-        &mut state,
-        Surface::Activity,
-        Payload::Activity(activity.groups),
-    );
-    state.active_tab = Tab::Activity;
-    let drawn = draw_frame(&state, 120, 30).join("\n");
-    assert!(drawn.contains("helper (hello)"), "{drawn}");
-    state.active_tab = Tab::Inbox;
-    let drawn = draw_frame(&state, 120, 30).join("\n");
-    assert!(
-        drawn.contains("helper (hello)"),
-        "the Inbox detail head: {drawn}"
-    );
-    state.active_tab = Tab::Routines;
-    let drawn = draw_frame(&state, 120, 30).join("\n");
-    assert!(
-        drawn.contains("dee (digest)"),
-        "the Routines detail head: {drawn}"
-    );
-
     // The ask row stands above the composer only beside the bots column, in a tall body.
-    state.active_tab = Tab::Chat;
     state.size = Size {
         cols: 140,
         rows: 40,
@@ -1016,29 +937,28 @@ fn id_a_narrow_prompt_keeps_the_typed_end_in_view() {
     assert!(drawn.contains("0123_"), "{drawn}");
 }
 
-/// A long title in the picker is cut before the conversation id, so the id stays readable.
+/// A long title in the menu is cut after the conversation id, so the id stays readable.
 #[test]
-fn id_the_picker_cuts_a_long_title_before_the_id() {
+fn id_the_menu_cuts_a_long_title_after_the_id() {
     let mut state = helper_state(60, 24);
-    let long = "a very long title that goes on and on well past the picker's edge";
+    let long = "a very long title that goes on and on well past the menu's edge";
     land_list(
         &mut state,
         vec![titled("standup", Some(long), Some("operator"))],
     );
-    state.chat_view.mode = ChatMode::Picking;
-    state.chat_view.picker_selected = Some(hello());
+    state.palette = Some(conversation_menu());
     let drawn = draw_frame(&state, 60, 24).join("\n");
-    assert!(drawn.contains("(standup)"), "{drawn}");
+    assert!(drawn.contains("standup: a very"), "{drawn}");
 }
 
-/// The picker's own list read shows its failure even when a quiet title read was already out.
+/// The menu's own list read shows its failure even when a quiet title read was already out.
 #[test]
-fn id_a_picker_list_read_is_never_quiet() {
+fn id_a_menu_list_read_is_never_quiet() {
     let mut state = helper_state(80, 24);
     state.chat_view.conversations_for = None;
     state.chat_view.listing = true;
     state.chat_view.listing_quiet = true;
-    update(&mut state, Msg::Key(Key::Char('b')));
+    update(&mut state, Msg::Key(Key::Ctrl('p')));
     update(
         &mut state,
         Msg::ConversationsListed {
@@ -1071,7 +991,7 @@ fn id_the_confirm_line_names_the_alias_and_the_id() {
         Surface::Routines,
         Payload::Routines(routines.routines),
     );
-    state.active_tab = Tab::Routines;
+    state.chat_view.bot = Some(BotId("digest".to_string()));
     update(&mut state, Msg::Key(Key::Char('/')));
     type_keys(&mut state, "pause");
     update(&mut state, Msg::Key(Key::Enter));
@@ -1083,7 +1003,7 @@ fn id_the_confirm_line_names_the_alias_and_the_id() {
     assert!(line.contains("dee (digest)"), "{line}");
 }
 
-/// The answer panel's grant row names the bot by its alias with its id.
+/// The card's grant row names the bot by its alias with its id.
 #[test]
 fn id_the_grant_row_names_the_alias_and_the_id() {
     let mut state = helper_state(100, 30);
@@ -1095,9 +1015,11 @@ fn id_the_grant_row_names_the_alias_and_the_id() {
             });
         }
     }
-    state.active_tab = Tab::Inbox;
-    update(&mut state, Msg::Key(Key::Enter));
-    assert!(state.overlay.is_some(), "Enter opens the answer panel");
+    update(&mut state, Msg::Key(Key::Alt('n')));
+    assert!(
+        state.overlay.is_some(),
+        "the next-waiting key opens the card"
+    );
     let drawn = draw_frame(&state, 100, 30).join("\n");
     assert!(drawn.contains("from helper (hello)"), "{drawn}");
 }

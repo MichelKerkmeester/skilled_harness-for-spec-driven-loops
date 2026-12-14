@@ -8,7 +8,7 @@
 #
 # Usage: source /abs/path/.skilled/bin/skilled-loop-shell.sh
 #
-# Defines claude, pi, opencode, codex, devin, cursor-agent and vibe, plus the `skilled-loop`
+# Defines claude, pi, opencode, codex and vibe, plus the `skilled-loop`
 # command the wrapper prints for a manual claim. Each runtime function runs
 # `bash <repo>/.skilled/bin/skilled-loop <arm> "$@"` when stdin and stdout are a
 # terminal, no loop is running yet, the arguments open an interactive session the
@@ -87,9 +87,9 @@ unset skilled_loop_source_file skilled_loop_source_dir skilled_loop_sourced_bin 
 # ───────────────────────────────────────────────────────────────
 
 # Prints the wrapper a launch of <runtime> with these arguments should go through, or
-# nothing. The runtime is the wrapper's arm name, so Cursor is `cursor`. It reads no
-# terminal state, so a test can call it from a pipe. The body runs in a subshell, so
-# strict mode guards the decision without changing the operator's own shell.
+# nothing. The runtime is the wrapper's arm name. It reads no terminal state, so a test
+# can call it from a pipe. The body runs in a subshell, so strict mode guards the
+# decision without changing the operator's own shell.
 skilled_loop_resolve() (
   set -uo pipefail
   runtime="${1:-}"
@@ -97,7 +97,7 @@ skilled_loop_resolve() (
     shift
   fi
   case "$runtime" in
-    claude|pi|opencode|codex|devin|cursor|vibe) ;;
+    claude|pi|opencode|codex|vibe) ;;
     *) exit 0 ;;
   esac
   # A session the loop started already relaunches through its own wrapper.
@@ -118,8 +118,7 @@ skilled_loop_resolve() (
 # open no session in this terminal. Claude's attach and OpenCode's mini do open one, but
 # a hop rebuilds the runtime's root command, so it cannot reattach a background session
 # or return to the minimal interface. Each list is copied by hand from that runtime's own
-# --help, so a release that adds or drops a subcommand needs its list updated here. Devin
-# needs no list, because its terminal prompt only follows `--`.
+# --help, so a release that adds or drops a subcommand needs its list updated here.
 skilled_loop_first_word_passes() {
   case "$1:$2" in
     claude:agents|claude:attach|claude:auth|claude:auto-mode|claude:doctor|\
@@ -146,22 +145,6 @@ skilled_loop_first_word_passes() {
       codex:apply|codex:a|codex:queue|codex:archive|codex:delete|\
       codex:migrate-rollouts|codex:migrate-nfs-db|codex:unarchive|codex:cloud|\
       codex:exec-server|codex:features|codex:help)
-      return 0
-      ;;
-    # A leading Devin word is a subcommand or a path for the desktop app; the
-    # terminal prompt only follows `--`.
-    devin:-*)
-      return 1
-      ;;
-    devin:*)
-      return 0
-      ;;
-    # Cursor's agent, ls and resume open a session, so they stay wrapped.
-    cursor:persist|cursor:install-shell-integration|\
-      cursor:uninstall-shell-integration|cursor:login|cursor:logout|cursor:mcp|\
-      cursor:plugin|cursor:worker|cursor:status|cursor:whoami|cursor:models|\
-      cursor:team|cursor:bedrock|cursor:about|cursor:update|cursor:create-chat|\
-      cursor:generate-rule|cursor:rule|cursor:help)
       return 0
       ;;
     # Vibe's mcp, config, help and update commands manage settings without a session.
@@ -191,14 +174,6 @@ skilled_loop_flag_passes() {
       return 0
       ;;
     codex:-V|codex:--version|codex:-h|codex:--help)
-      return 0
-      ;;
-    devin:-p|devin:--print|devin:--print=*|devin:-V|devin:--version|devin:-h|\
-      devin:--help|devin:--cloud)
-      return 0
-      ;;
-    cursor:-p|cursor:--print|cursor:-v|cursor:--version|cursor:-h|cursor:--help|\
-      cursor:--list-models)
       return 0
       ;;
     vibe:-p|vibe:--prompt|vibe:--prompt=*|vibe:--prompt-file|vibe:--prompt-file=*|\
@@ -338,8 +313,6 @@ function claude { skilled_loop_launch claude claude "$@"; }
 function pi { skilled_loop_launch pi pi "$@"; }
 function opencode { skilled_loop_launch opencode opencode "$@"; }
 function codex { skilled_loop_launch codex codex "$@"; }
-function devin { skilled_loop_launch devin devin "$@"; }
-function cursor-agent { skilled_loop_launch cursor cursor-agent "$@"; }
 function vibe { skilled_loop_launch vibe vibe "$@"; }
 
 # A manual claim is pasted as `skilled-loop <runtime>`, so the shim answers to that name.

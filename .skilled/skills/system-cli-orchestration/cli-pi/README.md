@@ -7,7 +7,7 @@ trigger_phrases:
   - "pi.dev cli"
   - "delegate to pi"
   - "pi coding agent"
-version: 1.5.10.0
+version: 1.5.11.0
 ---
 
 # cli-pi
@@ -210,9 +210,6 @@ Each sibling dispatches to its own CLI. A request that names one of them routes 
 | `cli-opencode` | OpenCode, with the project's plugins, skills, MCP servers and instruction file loaded |
 | `cli-claude-code` | Claude Code, for deep reasoning, diff-based edits and structured output |
 | `cli-codex` | Codex, for sandboxed coding, repo analysis, PR review and web research |
-| `cli-cursor` | Cursor, for Composer work and read-only plan or ask exploration |
-| `cli-devin` | Devin, for multi-model coding, subagents and cloud handoff |
-| `cli-deepseek-harness` | DeepSeek Harness, with a pinned binary and a closed two-route roster |
 | `cli-mistral-vibe` | Mistral Vibe print mode, with the outcome read from `export.json` |
 
 ### Related Skills

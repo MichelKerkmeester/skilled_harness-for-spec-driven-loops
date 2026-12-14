@@ -11,14 +11,14 @@ The small-team model: who can talk to, approve for and change a bot, whether mem
 5. Re-read the runtime's state root, folder mode and identity key to see what a second person would hit.
 
 ## Findings
-1. OpenBot's role model has three values, `owner | admin | member`: "An owner or an admin governs it: its people, its sign-in and its policy. A member uses it. The owner is whoever created the organization; `default` has admins and no owner." [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi/common.yaml:893]
-2. The role answer is extensible, and "a client reads a role it doesn't know as a member". [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi/common.yaml:901]
-3. A self-hosted install puts everybody who signs in into one shared organization, `default`. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi/common.yaml:29]
-4. An organization the caller is not in "answers exactly as one that does not exist, `default` included". [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi/common.yaml:37]
-5. A single-person install has no sign-in at all: "It signs nobody in, so it has neither OAuth nor API keys, and the operations that manage keys and sessions answer 503 with the code SIGN_IN_UNAVAILABLE." [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi/common.yaml:57]
-6. It also has no OAuth, "because there is nobody to authorize an app as". [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi/common.yaml:589]
-7. API keys act as the person who made them, start `obk_`, and only a person signed in to the web app can make or delete one. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi/common.yaml:42]
-8. There is an `openbot-cli` OAuth public client beside the desktop and mobile ones, using PKCE S256 with a loopback redirect only. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi/common.yaml:534]
+1. OpenBot's role model has three values, `owner | admin | member`: "An owner or an admin governs it: its people, its sign-in and its policy. A member uses it. The owner is whoever created the organization; `default` has admins and no owner." [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi/common.yaml:893]
+2. The role answer is extensible, and "a client reads a role it doesn't know as a member". [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi/common.yaml:901]
+3. A self-hosted install puts everybody who signs in into one shared organization, `default`. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi/common.yaml:29]
+4. An organization the caller is not in "answers exactly as one that does not exist, `default` included". [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi/common.yaml:37]
+5. A single-person install has no sign-in at all: "It signs nobody in, so it has neither OAuth nor API keys, and the operations that manage keys and sessions answer 503 with the code SIGN_IN_UNAVAILABLE." [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi/common.yaml:57]
+6. It also has no OAuth, "because there is nobody to authorize an app as". [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi/common.yaml:589]
+7. API keys act as the person who made them, start `obk_`, and only a person signed in to the web app can make or delete one. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi/common.yaml:42]
+8. There is an `openbot-cli` OAuth public client beside the desktop and mobile ones, using PKCE S256 with a loopback redirect only. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi/common.yaml:534]
 9. Skilled has no sign-in, no roles and no organization: state is keyed by repository identity `owner/name`, and the only identity dimension is the checkout. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:118]
 10. The state root is per-OS-user by default (`$HOME/.local/state`), so on a shared host each person gets their own state root and therefore their own memory and their own needs-you items. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:102]
 11. Every state folder is created mode `0o700`, so a state root shared between two people would be unreadable by the second one. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:46]
@@ -46,9 +46,9 @@ The small-team model: who can talk to, approve for and change a bot, whether mem
 - Partial success: none.
 
 ## Sources Consulted
-- specs/system-skilled-bots/context/OpenBot-main/api/openapi/common.yaml:28-62
-- specs/system-skilled-bots/context/OpenBot-main/api/openapi/common.yaml:517-600
-- specs/system-skilled-bots/context/OpenBot-main/api/openapi/common.yaml:893-908
+- specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi/common.yaml:28-62
+- specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi/common.yaml:517-600
+- specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi/common.yaml:893-908
 - .skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:46
 - .skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:102
 - .skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:118

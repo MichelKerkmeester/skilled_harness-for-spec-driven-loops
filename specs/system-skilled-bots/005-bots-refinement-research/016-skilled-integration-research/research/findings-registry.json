@@ -1,0 +1,1797 @@
+{
+  "sessionId": "2026-12-12T16:00:03Z",
+  "parentSessionId": null,
+  "lineageMode": "new",
+  "generation": 1,
+  "continuedFromRun": null,
+  "terminalStop": {
+    "stopReason": "maxIterationsReached",
+    "totalIterations": 10,
+    "answeredCount": 5,
+    "totalQuestions": 5,
+    "timestamp": "2026-12-12T16:37:00.097Z"
+  },
+  "keyQuestions": [
+    {
+      "id": "question-1-q1-what-should-improve-in-the-bot-definition-format-bot-md-its-checker-and-docto",
+      "inboxId": null,
+      "text": "Q1. What should improve in the bot definition format (BOT.md), its checker and /doctor:bots, and in the create flow, so bots are easier to author correctly and harder to misconfigure?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 9,
+      "resolved": true
+    },
+    {
+      "id": "question-2-q2-what-should-improve-in-the-runtime-core-runs-scheduling-cron-and-listeners-th",
+      "inboxId": null,
+      "text": "Q2. What should improve in the runtime core: runs, scheduling, cron and listeners, the daemon, the request queue and drain, inbox, approvals and standing grants, for reliability and safety?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 8,
+      "resolved": true
+    },
+    {
+      "id": "question-3-q3-what-should-improve-in-memory-and-skill-proposals-chat-and-channels-plumbing-",
+      "inboxId": null,
+      "text": "Q3. What should improve in memory and skill proposals, chat and channels plumbing, the terminal screen and the CLI, for usability and correctness?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 5,
+      "resolved": true
+    },
+    {
+      "id": "question-4-q4-how-should-bots-integrate-better-with-skilled-advisor-routing-hooks-spec-kit-",
+      "inboxId": null,
+      "text": "Q4. How should bots integrate better with Skilled: advisor routing, hooks, spec-kit and goals, and the skills sk-code, sk-git, deep-loop and cli-external-orchestration, both as a consumer and as a provider?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 7,
+      "resolved": true
+    },
+    {
+      "id": "question-5-q5-where-are-the-reliability-security-observability-and-test-coverage-gaps-and-w",
+      "inboxId": null,
+      "text": "Q5. Where are the reliability, security, observability and test-coverage gaps, and which ideas from the reference repositories are worth adopting?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 9,
+      "resolved": true
+    }
+  ],
+  "openQuestions": [],
+  "resolvedQuestions": [
+    {
+      "id": "question-1-q1-what-should-improve-in-the-bot-definition-format-bot-md-its-checker-and-docto",
+      "inboxId": null,
+      "text": "Q1. What should improve in the bot definition format (BOT.md), its checker and /doctor:bots, and in the create flow, so bots are easier to author correctly and harder to misconfigure?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 9
+    },
+    {
+      "id": "question-2-q2-what-should-improve-in-the-runtime-core-runs-scheduling-cron-and-listeners-th",
+      "inboxId": null,
+      "text": "Q2. What should improve in the runtime core: runs, scheduling, cron and listeners, the daemon, the request queue and drain, inbox, approvals and standing grants, for reliability and safety?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 8
+    },
+    {
+      "id": "question-3-q3-what-should-improve-in-memory-and-skill-proposals-chat-and-channels-plumbing-",
+      "inboxId": null,
+      "text": "Q3. What should improve in memory and skill proposals, chat and channels plumbing, the terminal screen and the CLI, for usability and correctness?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 5
+    },
+    {
+      "id": "question-4-q4-how-should-bots-integrate-better-with-skilled-advisor-routing-hooks-spec-kit-",
+      "inboxId": null,
+      "text": "Q4. How should bots integrate better with Skilled: advisor routing, hooks, spec-kit and goals, and the skills sk-code, sk-git, deep-loop and cli-external-orchestration, both as a consumer and as a provider?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 7
+    },
+    {
+      "id": "question-5-q5-where-are-the-reliability-security-observability-and-test-coverage-gaps-and-w",
+      "inboxId": null,
+      "text": "Q5. Where are the reliability, security, observability and test-coverage gaps, and which ideas from the reference repositories are worth adopting?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 9
+    }
+  ],
+  "carriedForwardOpenQuestions": [],
+  "uncoveredQuestions": [],
+  "keyFindings": [
+    {
+      "id": "finding-1-1-p1-the-default-runtime-is-one-the-runtime-always-refuses-a-bot-md-that-omits-run",
+      "text": "**P1: The default runtime is one the runtime always refuses.** A BOT.md that omits `runtime` parses with `DEFAULT_RUNTIME = { kind: 'native' }` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:127] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:271], but posture validation refuses `native` outright as `executor-kind-native` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/posture.ts:95-96]. The template papers over this by setting `runtime: {kind: cli-codex}` and a comment saying native is refused [SOURCE: .skilled/skills/system-skilled-bots/assets/bot-template.txt:26-29]. The same file already applies the opposite principle to isolation: \"Nothing picks a posture by itself, because an unattended run has nobody to ask\" [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:555-557]. **Recommendation:** make an absent `runtime` a named refusal (`runtime-undeclared`, with a hint listing the allowed `cli-*` kinds and the repository's `allowedExecutorKinds`) instead of a default that cannot pass. Effort S, risk low (only files that already fail the checker change their reason id).",
+      "addedAtIteration": 1,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:1-600",
+        ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts:39-130",
+        ".skilled/skills/system-skilled-bots/scripts/bot-check.cjs:280-452",
+        ".skilled/skills/system-skilled-bots/assets/bot-template.txt:1-71",
+        ".skilled/skills/system-skilled-bots/skilled-bot-creation/SKILL.md:1-99",
+        ".skilled/skills/system-skilled-bots/skilled-bot-creation/references/bot-definition.md:20-60",
+        ".skilled/skills/system-skilled-bots/feature-catalog/definition/definition-checker.md",
+        ".skilled/commands/doctor/bots.md:20-76",
+        ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:614-616",
+        ".skilled/skills/system-skilled-bots/runtime/lib/delivery.ts:190",
+        "reference repo pi-main/packages/coding-agent/examples/extensions/subagent/agents.ts:1-157",
+        "reference repo emdash-main/packages/core/src/runtimes/automations/api/schemas.ts"
+      ]
+    },
+    {
+      "id": "finding-1-2-p1-unknown-runtime-keys-are-accepted-and-then-silently-dropped-the-parser-keeps-",
+      "text": "**P1: Unknown runtime keys are accepted and then silently dropped.** The parser keeps every key past `kind` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:270-276] and its type comment says they \"belong to the executor and pass through\" [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:54], and the template tells authors \"Keys past kind (model and the like) go to the executor as written\" [SOURCE: .skilled/skills/system-skilled-bots/assets/bot-template.txt:28]. In fact only `model`, `reasoningEffort` and `serviceTier` are forwarded [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/posture.ts:45] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/posture.ts:126]. A typo such as `reasoning_effort: high` or `modle:` passes the parser and the checker and is ignored at dispatch. That breaks the strict unknown-key policy the rest of the frontmatter follows [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:352-353]. **Recommendation:** refuse runtime keys outside `kind` plus `FORWARDED_RUNTIME_KEYS` as `unknown-key runtime.<key>`, and have the checker validate the forwarded values against `executorConfigSchema` the way it already does for `timeoutSeconds` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:591]. Fix the template comment to match. Effort S, risk low.",
+      "addedAtIteration": 1,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:1-600",
+        ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts:39-130",
+        ".skilled/skills/system-skilled-bots/scripts/bot-check.cjs:280-452",
+        ".skilled/skills/system-skilled-bots/assets/bot-template.txt:1-71",
+        ".skilled/skills/system-skilled-bots/skilled-bot-creation/SKILL.md:1-99",
+        ".skilled/skills/system-skilled-bots/skilled-bot-creation/references/bot-definition.md:20-60",
+        ".skilled/skills/system-skilled-bots/feature-catalog/definition/definition-checker.md",
+        ".skilled/commands/doctor/bots.md:20-76",
+        ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:614-616",
+        ".skilled/skills/system-skilled-bots/runtime/lib/delivery.ts:190",
+        "reference repo pi-main/packages/coding-agent/examples/extensions/subagent/agents.ts:1-157",
+        "reference repo emdash-main/packages/core/src/runtimes/automations/api/schemas.ts"
+      ]
+    },
+    {
+      "id": "finding-1-4-p2-spec-folder-is-not-validated-anywhere-yet-it-is-injected-into-the-prompt-as-t",
+      "text": "**P2: `spec_folder` is not validated anywhere, yet it is injected into the prompt as the authoritative spec-folder answer.** The parser checks only that it is a non-empty string [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:420-424], the checker's per-bot loop has no spec-folder check [SOURCE: .skilled/skills/system-skilled-bots/scripts/bot-check.cjs:300-398], and dispatch writes it verbatim as \"Bound spec folder: ... Treat it as the answer to the spec folder question\" [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:614-616]. A misspelt or absolute path binds an unattended run to a folder that does not exist, and the value is not refused for line breaks either. **Recommendation:** the parser refuses absolute paths, `..` segments and control characters; the checker fails `spec-folder-missing` when the folder or its `spec.md` is absent in the checkout. Effort S, risk low.",
+      "addedAtIteration": 1,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:1-600",
+        ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts:39-130",
+        ".skilled/skills/system-skilled-bots/scripts/bot-check.cjs:280-452",
+        ".skilled/skills/system-skilled-bots/assets/bot-template.txt:1-71",
+        ".skilled/skills/system-skilled-bots/skilled-bot-creation/SKILL.md:1-99",
+        ".skilled/skills/system-skilled-bots/skilled-bot-creation/references/bot-definition.md:20-60",
+        ".skilled/skills/system-skilled-bots/feature-catalog/definition/definition-checker.md",
+        ".skilled/commands/doctor/bots.md:20-76",
+        ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:614-616",
+        ".skilled/skills/system-skilled-bots/runtime/lib/delivery.ts:190",
+        "reference repo pi-main/packages/coding-agent/examples/extensions/subagent/agents.ts:1-157",
+        "reference repo emdash-main/packages/core/src/runtimes/automations/api/schemas.ts"
+      ]
+    },
+    {
+      "id": "finding-1-5-p2-an-absent-delivery-silently-sends-nothing-including-on-failure-omitting-deliv",
+      "text": "**P2: An absent `delivery` silently sends nothing, including on failure.** Omitting `delivery` yields `targets: []` with no `onFailure` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:293], which delivery treats as a no-send [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/delivery.ts:190]. The template's default is the same empty list [SOURCE: .skilled/skills/system-skilled-bots/assets/bot-template.txt:42-43], so there are two spellings of \"send nothing\" (`local-only` and an empty list). The checker reports delivery only when a target exists [SOURCE: .skilled/skills/system-skilled-bots/scripts/bot-check.cjs:362-369]. For a cron or event bot, nobody hears about a failed unattended run unless they open the status screen. **Recommendation:** an advisory `delivery-none` WARN (FAIL under `--strict`) for cron, event and queue bots with no targets and no `onFailure`, silenced by an explicit `local-only`. Effort S, risk low.",
+      "addedAtIteration": 1,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:1-600",
+        ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts:39-130",
+        ".skilled/skills/system-skilled-bots/scripts/bot-check.cjs:280-452",
+        ".skilled/skills/system-skilled-bots/assets/bot-template.txt:1-71",
+        ".skilled/skills/system-skilled-bots/skilled-bot-creation/SKILL.md:1-99",
+        ".skilled/skills/system-skilled-bots/skilled-bot-creation/references/bot-definition.md:20-60",
+        ".skilled/skills/system-skilled-bots/feature-catalog/definition/definition-checker.md",
+        ".skilled/commands/doctor/bots.md:20-76",
+        ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:614-616",
+        ".skilled/skills/system-skilled-bots/runtime/lib/delivery.ts:190",
+        "reference repo pi-main/packages/coding-agent/examples/extensions/subagent/agents.ts:1-157",
+        "reference repo emdash-main/packages/core/src/runtimes/automations/api/schemas.ts"
+      ]
+    },
+    {
+      "id": "finding-1-6-p2-the-check-loop-is-outside-the-create-mode-and-cannot-be-scoped-to-one-bot-or-",
+      "text": "**P2: The check loop is outside the create mode and cannot be scoped to one bot or read by machine.** The create mode grants `[Read, Write, Edit, Grep, Glob]` and forbids running the checker [SOURCE: .skilled/skills/system-skilled-bots/skilled-bot-creation/SKILL.md:4] [SOURCE: .skilled/skills/system-skilled-bots/skilled-bot-creation/SKILL.md:68]. `bot-check.cjs` takes only `<checkout-root> [--strict]` [SOURCE: .skilled/skills/system-skilled-bots/scripts/bot-check.cjs:447-452], and `/doctor:bots` rejects every argument but `--root` and `--strict` [SOURCE: .skilled/commands/doctor/bots.md:44]. A failure in another bot's folder fails the author's run, and the doctor workflow parses text lines rather than JSON. **Recommendation:** add `--bot <id>` (still running the cross-file id and alias uniqueness checks) and `--json`; have `/bots:create :auto` end by offering `/doctor:bots --bot <id>` as one command. Effort M, risk low.",
+      "addedAtIteration": 1,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:1-600",
+        ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts:39-130",
+        ".skilled/skills/system-skilled-bots/scripts/bot-check.cjs:280-452",
+        ".skilled/skills/system-skilled-bots/assets/bot-template.txt:1-71",
+        ".skilled/skills/system-skilled-bots/skilled-bot-creation/SKILL.md:1-99",
+        ".skilled/skills/system-skilled-bots/skilled-bot-creation/references/bot-definition.md:20-60",
+        ".skilled/skills/system-skilled-bots/feature-catalog/definition/definition-checker.md",
+        ".skilled/commands/doctor/bots.md:20-76",
+        ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:614-616",
+        ".skilled/skills/system-skilled-bots/runtime/lib/delivery.ts:190",
+        "reference repo pi-main/packages/coding-agent/examples/extensions/subagent/agents.ts:1-157",
+        "reference repo emdash-main/packages/core/src/runtimes/automations/api/schemas.ts"
+      ]
+    },
+    {
+      "id": "finding-1-3-p2-the-parser-stops-at-the-first-defect-so-authors-fix-one-error-per-recheck-rou",
+      "text": "**P2: The parser stops at the first defect, so authors fix one error per recheck round.** `parseDefinition` returns at each failed field in sequence [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:340-450], and the checker `continue`s to the next file on the first parse refusal [SOURCE: .skilled/skills/system-skilled-bots/scripts/bot-check.cjs:286-289]. The module header promises a checker \"can report every bad file instead of stopping at the first\" [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:8-9], which holds per file but not per field. The create mode has no Bash and cannot run the checker itself (finding 6), so each extra round costs a mode switch. **Recommendation:** add a collecting variant (for example `collectDefinitionRefusals(text)`) that runs every independent field predicate and returns all refusals; the runner keeps the first-refusal `parseDefinition`. Effort M, risk low (the predicates stay shared, so checker and runner cannot drift).",
+      "addedAtIteration": 1,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:1-600",
+        ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts:39-130",
+        ".skilled/skills/system-skilled-bots/scripts/bot-check.cjs:280-452",
+        ".skilled/skills/system-skilled-bots/assets/bot-template.txt:1-71",
+        ".skilled/skills/system-skilled-bots/skilled-bot-creation/SKILL.md:1-99",
+        ".skilled/skills/system-skilled-bots/skilled-bot-creation/references/bot-definition.md:20-60",
+        ".skilled/skills/system-skilled-bots/feature-catalog/definition/definition-checker.md",
+        ".skilled/commands/doctor/bots.md:20-76",
+        ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:614-616",
+        ".skilled/skills/system-skilled-bots/runtime/lib/delivery.ts:190",
+        "reference repo pi-main/packages/coding-agent/examples/extensions/subagent/agents.ts:1-157",
+        "reference repo emdash-main/packages/core/src/runtimes/automations/api/schemas.ts"
+      ]
+    },
+    {
+      "id": "finding-1-9-p3-a-declared-danger-full-access-sandbox-is-quietly-downgraded-when-the-checker-",
+      "text": "**P3: A declared `danger-full-access` sandbox is quietly downgraded when the checker runs.** Without the install-time grant, posture turns `danger-full-access` into `workspace-write` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/posture.ts:108]. The checker calls `validatePosture` with the default no-grant access and prints a PASS with the downgraded sandbox [SOURCE: .skilled/skills/system-skilled-bots/scripts/bot-check.cjs:327-330]. The author never sees that the declared value is not what runs. **Recommendation:** an INFO line, `sandbox-needs-grant`, that names the install flag. Effort S, risk low.",
+      "addedAtIteration": 1,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:1-600",
+        ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts:39-130",
+        ".skilled/skills/system-skilled-bots/scripts/bot-check.cjs:280-452",
+        ".skilled/skills/system-skilled-bots/assets/bot-template.txt:1-71",
+        ".skilled/skills/system-skilled-bots/skilled-bot-creation/SKILL.md:1-99",
+        ".skilled/skills/system-skilled-bots/skilled-bot-creation/references/bot-definition.md:20-60",
+        ".skilled/skills/system-skilled-bots/feature-catalog/definition/definition-checker.md",
+        ".skilled/commands/doctor/bots.md:20-76",
+        ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:614-616",
+        ".skilled/skills/system-skilled-bots/runtime/lib/delivery.ts:190",
+        "reference repo pi-main/packages/coding-agent/examples/extensions/subagent/agents.ts:1-157",
+        "reference repo emdash-main/packages/core/src/runtimes/automations/api/schemas.ts"
+      ]
+    },
+    {
+      "id": "finding-1-11-p3-a-doc-comment-is-misplaced-the-runtime-block-a-definition-gets-when-it-declar",
+      "text": "**P3: A doc comment is misplaced.** \"The runtime block a definition gets when it declares none\" sits above `STALL_UNJUDGED_KINDS`, not above `DEFAULT_RUNTIME` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:123-127]. Fold this into finding 1's change. Effort S, risk low.",
+      "addedAtIteration": 1,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:1-600",
+        ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts:39-130",
+        ".skilled/skills/system-skilled-bots/scripts/bot-check.cjs:280-452",
+        ".skilled/skills/system-skilled-bots/assets/bot-template.txt:1-71",
+        ".skilled/skills/system-skilled-bots/skilled-bot-creation/SKILL.md:1-99",
+        ".skilled/skills/system-skilled-bots/skilled-bot-creation/references/bot-definition.md:20-60",
+        ".skilled/skills/system-skilled-bots/feature-catalog/definition/definition-checker.md",
+        ".skilled/commands/doctor/bots.md:20-76",
+        ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:614-616",
+        ".skilled/skills/system-skilled-bots/runtime/lib/delivery.ts:190",
+        "reference repo pi-main/packages/coding-agent/examples/extensions/subagent/agents.ts:1-157",
+        "reference repo emdash-main/packages/core/src/runtimes/automations/api/schemas.ts"
+      ]
+    },
+    {
+      "id": "finding-1-7-p3-mixed-key-casing-and-unknown-key-refusals-carry-no-suggestion-top-level-keys-",
+      "text": "**P3: Mixed key casing, and unknown-key refusals carry no suggestion.** Top-level keys use snake case (`stall_minutes`, `spec_folder`) while nested keys use camel case (`onFailure`, `maxIterations`, `timeoutSeconds`) [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:147-171] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:298] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:117-121]. An author who writes `on_failure` or `max_iterations` gets `unknown-key` with only the key name [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:283] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:299]. **Recommendation:** do not rename (that breaks existing bots); add a nearest-key suggestion (\"did you mean onFailure?\") to every `unknown-key` detail, covering casing swaps. Effort S, risk low.",
+      "addedAtIteration": 1,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:1-600",
+        ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts:39-130",
+        ".skilled/skills/system-skilled-bots/scripts/bot-check.cjs:280-452",
+        ".skilled/skills/system-skilled-bots/assets/bot-template.txt:1-71",
+        ".skilled/skills/system-skilled-bots/skilled-bot-creation/SKILL.md:1-99",
+        ".skilled/skills/system-skilled-bots/skilled-bot-creation/references/bot-definition.md:20-60",
+        ".skilled/skills/system-skilled-bots/feature-catalog/definition/definition-checker.md",
+        ".skilled/commands/doctor/bots.md:20-76",
+        ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:614-616",
+        ".skilled/skills/system-skilled-bots/runtime/lib/delivery.ts:190",
+        "reference repo pi-main/packages/coding-agent/examples/extensions/subagent/agents.ts:1-157",
+        "reference repo emdash-main/packages/core/src/runtimes/automations/api/schemas.ts"
+      ]
+    },
+    {
+      "id": "finding-1-8-p3-the-upper-bounds-of-maxiterations-and-maxdurationminutes-are-unchecked-budget",
+      "text": "**P3: The upper bounds of `maxIterations` and `maxDurationMinutes` are unchecked.** Budget values need only be positive integers [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:282-288], and only `timeoutSeconds` is checked against the executor schema [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:591-597]. `maxDurationMinutes: 100000` passes. **Recommendation:** an advisory WARN above a repository cap in `bots/config.json`, with a defined default. Effort S, risk low.",
+      "addedAtIteration": 1,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:1-600",
+        ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts:39-130",
+        ".skilled/skills/system-skilled-bots/scripts/bot-check.cjs:280-452",
+        ".skilled/skills/system-skilled-bots/assets/bot-template.txt:1-71",
+        ".skilled/skills/system-skilled-bots/skilled-bot-creation/SKILL.md:1-99",
+        ".skilled/skills/system-skilled-bots/skilled-bot-creation/references/bot-definition.md:20-60",
+        ".skilled/skills/system-skilled-bots/feature-catalog/definition/definition-checker.md",
+        ".skilled/commands/doctor/bots.md:20-76",
+        ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:614-616",
+        ".skilled/skills/system-skilled-bots/runtime/lib/delivery.ts:190",
+        "reference repo pi-main/packages/coding-agent/examples/extensions/subagent/agents.ts:1-157",
+        "reference repo emdash-main/packages/core/src/runtimes/automations/api/schemas.ts"
+      ]
+    },
+    {
+      "id": "finding-1-10-p3-there-is-no-top-level-description-field-pi-s-subagent-loader-requires-name-an",
+      "text": "**P3: There is no top-level description field.** Pi's subagent loader requires `name` and `description` and uses the description to list agents [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-skilled-bots/context/repositories/pi-main/packages/coding-agent/examples/extensions/subagent/agents.ts:90-96] [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-skilled-bots/context/repositories/pi-main/packages/coding-agent/examples/extensions/subagent/agents.ts:150-154]. BOT.md carries purpose only inside the optional `routine.what` [SOURCE: .skilled/skills/system-skilled-bots/assets/bot-template.txt:14-15], so a plain-trigger bot has no one-line purpose for status, the screen or advisor routing. **Recommendation (inferred value, unverified with status/TUI consumers):** add an optional `description` (at most one line, about 120 characters) that `routine.what` can stand in for. Effort S, risk low. Contrast: Pi silently skips a malformed agent file [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-skilled-bots/context/repositories/pi-main/packages/coding-agent/examples/extensions/subagent/agents.ts:90], while BOT.md refuses by name. The bots model is stricter and should stay that way.",
+      "addedAtIteration": 1,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:1-600",
+        ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts:39-130",
+        ".skilled/skills/system-skilled-bots/scripts/bot-check.cjs:280-452",
+        ".skilled/skills/system-skilled-bots/assets/bot-template.txt:1-71",
+        ".skilled/skills/system-skilled-bots/skilled-bot-creation/SKILL.md:1-99",
+        ".skilled/skills/system-skilled-bots/skilled-bot-creation/references/bot-definition.md:20-60",
+        ".skilled/skills/system-skilled-bots/feature-catalog/definition/definition-checker.md",
+        ".skilled/commands/doctor/bots.md:20-76",
+        ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:614-616",
+        ".skilled/skills/system-skilled-bots/runtime/lib/delivery.ts:190",
+        "reference repo pi-main/packages/coding-agent/examples/extensions/subagent/agents.ts:1-157",
+        "reference repo emdash-main/packages/core/src/runtimes/automations/api/schemas.ts"
+      ]
+    },
+    {
+      "id": "finding-2-7-confirmed-strengths-no-gap-overlap-lease-liveness-precheck-timeouts-and-dst-over",
+      "text": "**Confirmed strengths (no gap): overlap, lease liveness, precheck timeouts and DST.** Overlap is prevented by a per-(bot, repo, spec) lease with a 15 s heartbeat and a 10 min TTL [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:170-172] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1396-1431]. `lease-held` is a transient deferral in the drain [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:185]. Prechecks run in their own process group with SIGTERM then SIGKILL [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:632-667]. Daylight-saving changes are tested under Europe/Amsterdam [SOURCE: .skilled/skills/system-skilled-bots/runtime/tests/slot-lister.vitest.ts:5-10]. These directions need no recommendation.",
+      "addedAtIteration": 2,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:160-172, 536-575, 632-667, 1270-1300, 1395-1460",
+        ".skilled/skills/system-skilled-bots/runtime/lib/slot-accounting.ts:38-240",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:170-242",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:48-58, 644-750",
+        ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:1040-1060",
+        ".skilled/skills/system-skilled-bots/runtime/lib/run-control.ts:260-330",
+        ".skilled/skills/system-skilled-bots/runtime/lib/run-context.ts:55-95",
+        ".skilled/skills/system-skilled-bots/runtime/lib/systemd-render.ts:1-30",
+        ".skilled/skills/system-skilled-bots/runtime/lib/plist-render.ts:184-270, 388-474",
+        ".skilled/skills/system-skilled-bots/runtime/tests/slot-lister.vitest.ts:5-10",
+        "background-agents-main/packages/control-plane/src/session/alarm/scheduler.ts:1-110 (reference, untrusted)"
+      ]
+    },
+    {
+      "id": "finding-2-3-p1-the-drain-retries-timeouts-and-budget-exhaustion-so-a-queued-run-can-spend-up",
+      "text": "**P1: The drain retries timeouts and budget exhaustion, so a queued run can spend up to three times its budget.** `routeOutcome` retries every `failed` reason except the four in `NO_RETRY_FAILURES` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:195] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:221-231]. Dispatch maps a timeout to `maxDurationReached` (class `budget`) or `timeout` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:1051-1054], and neither is in that set. The bound is three attempts in total [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:48-49]. The drain's own rationale for `NO_RETRY_FAILURES` is that redoing a run that already did its work is wrong [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:187-194], and a run that timed out after making edits fits that rationale too. How the per-bot `recovery` flag [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:170-174] changes this path is UNKNOWN in this iteration. Recommendation: send `maxDurationReached` straight to quarantine, and retry `timeout` only when the run was read-only or the bot opts in. Effort S, risk low.",
+      "addedAtIteration": 2,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:160-172, 536-575, 632-667, 1270-1300, 1395-1460",
+        ".skilled/skills/system-skilled-bots/runtime/lib/slot-accounting.ts:38-240",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:170-242",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:48-58, 644-750",
+        ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:1040-1060",
+        ".skilled/skills/system-skilled-bots/runtime/lib/run-control.ts:260-330",
+        ".skilled/skills/system-skilled-bots/runtime/lib/run-context.ts:55-95",
+        ".skilled/skills/system-skilled-bots/runtime/lib/systemd-render.ts:1-30",
+        ".skilled/skills/system-skilled-bots/runtime/lib/plist-render.ts:184-270, 388-474",
+        ".skilled/skills/system-skilled-bots/runtime/tests/slot-lister.vitest.ts:5-10",
+        "background-agents-main/packages/control-plane/src/session/alarm/scheduler.ts:1-110 (reference, untrusted)"
+      ]
+    },
+    {
+      "id": "finding-2-1-p1-the-runner-has-no-signal-handler-so-a-stopped-job-leaves-its-executor-working",
+      "text": "**P1: The runner has no signal handler, so a stopped job leaves its executor working with nobody to record or deliver its result.** A search of `runtime/lib/*.ts` and `scripts/*.cjs` for `process.on(` and `process.once(` returns no hits, and the files that name `SIGTERM` only send it [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-control.ts:304-313]. The executor child runs in a process group of its own and, when its run dies, \"keeps working until the deadline that run would have enforced\" [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-control.ts:280-299] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1403-1408]. So `launchctl bootout`, logout or `systemctl --user stop` ends the node runner while the agent keeps editing. Its output is never collected into a run record or a delivery, and the next run only learns about it through lease reclaim. [INFERENCE: no handler forwards the signal, and the side-file design assumes the runner can die abruptly.] Recommendation: add a SIGTERM and SIGHUP handler that signals the child group, writes a terminal record with a named cause, and releases the lease. Effort M, risk med (signal paths are hard to test, and there is already a race suite at runtime/tests/race.vitest.ts).",
+      "addedAtIteration": 2,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:160-172, 536-575, 632-667, 1270-1300, 1395-1460",
+        ".skilled/skills/system-skilled-bots/runtime/lib/slot-accounting.ts:38-240",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:170-242",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:48-58, 644-750",
+        ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:1040-1060",
+        ".skilled/skills/system-skilled-bots/runtime/lib/run-control.ts:260-330",
+        ".skilled/skills/system-skilled-bots/runtime/lib/run-context.ts:55-95",
+        ".skilled/skills/system-skilled-bots/runtime/lib/systemd-render.ts:1-30",
+        ".skilled/skills/system-skilled-bots/runtime/lib/plist-render.ts:184-270, 388-474",
+        ".skilled/skills/system-skilled-bots/runtime/tests/slot-lister.vitest.ts:5-10",
+        "background-agents-main/packages/control-plane/src/session/alarm/scheduler.ts:1-110 (reference, untrusted)"
+      ]
+    },
+    {
+      "id": "finding-2-2-p2-a-killed-run-is-recorded-with-the-reason-unknown-when-a-reclaimed-lease-shows",
+      "text": "**P2: A killed run is recorded with the reason `unknown`.** When a reclaimed lease shows its owner is gone, `closeKilledRun` writes the terminal record as `{ reason: 'unknown', class: 'environment' }` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:547-571]. It does keep the worktree and records why [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:556-566], but status and doctor cannot tell a crash or kill apart from any other unknown failure. Recommendation: add a distinct reason, `runner-killed`, to the cause table. Effort S, risk low.",
+      "addedAtIteration": 2,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:160-172, 536-575, 632-667, 1270-1300, 1395-1460",
+        ".skilled/skills/system-skilled-bots/runtime/lib/slot-accounting.ts:38-240",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:170-242",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:48-58, 644-750",
+        ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:1040-1060",
+        ".skilled/skills/system-skilled-bots/runtime/lib/run-control.ts:260-330",
+        ".skilled/skills/system-skilled-bots/runtime/lib/run-context.ts:55-95",
+        ".skilled/skills/system-skilled-bots/runtime/lib/systemd-render.ts:1-30",
+        ".skilled/skills/system-skilled-bots/runtime/lib/plist-render.ts:184-270, 388-474",
+        ".skilled/skills/system-skilled-bots/runtime/tests/slot-lister.vitest.ts:5-10",
+        "background-agents-main/packages/control-plane/src/session/alarm/scheduler.ts:1-110 (reference, untrusted)"
+      ]
+    },
+    {
+      "id": "finding-2-6-p2-scheduled-fires-bypass-the-queue-so-they-get-none-of-the-drain-s-provider-out",
+      "text": "**P2: Scheduled fires bypass the queue, so they get none of the drain's provider-outage deferral.** A bot job's argv is `run` directly [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/plist-render.ts:184-188], while only the drain defers `PROVIDER_UNAVAILABLE` with a long wait and no attempt counted [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:227-228]. [INFERENCE: a scheduled run that hits a rate limit or quota simply fails, and the work waits for the next slot. Not verified against runner tests.] Recommendation: on `provider-unavailable`, have a scheduled run enqueue one deferred request with a dedupe key tied to the slot. Effort M, risk low.",
+      "addedAtIteration": 2,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:160-172, 536-575, 632-667, 1270-1300, 1395-1460",
+        ".skilled/skills/system-skilled-bots/runtime/lib/slot-accounting.ts:38-240",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:170-242",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:48-58, 644-750",
+        ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:1040-1060",
+        ".skilled/skills/system-skilled-bots/runtime/lib/run-control.ts:260-330",
+        ".skilled/skills/system-skilled-bots/runtime/lib/run-context.ts:55-95",
+        ".skilled/skills/system-skilled-bots/runtime/lib/systemd-render.ts:1-30",
+        ".skilled/skills/system-skilled-bots/runtime/lib/plist-render.ts:184-270, 388-474",
+        ".skilled/skills/system-skilled-bots/runtime/tests/slot-lister.vitest.ts:5-10",
+        "background-agents-main/packages/control-plane/src/session/alarm/scheduler.ts:1-110 (reference, untrusted)"
+      ]
+    },
+    {
+      "id": "finding-2-4-p2-there-is-no-misfire-policy-lateness-is-measured-and-recorded-but-never-acted-",
+      "text": "**P2: There is no misfire policy. Lateness is measured and recorded but never acted on.** `accountFire` classes a fire as `catch-up`, `on-time` or `late` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/slot-accounting.ts:176-180]. The runner only copies that class into the record [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1298-1299], and the status index only displays it [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:304]. The template and parser have no catch-up or max-lateness key (a grep for `catch.up|maxLateness|misfire` over definition.ts, routine.ts and bot-template.txt finds nothing). So a \"09:00 standup digest\" bot that fires after a wake at 17:00 still runs, with stale framing. Recommendation: add an optional `catch_up: run | skip | <max lateness>` key that refuses with a new cause such as `slot-too-late`. The slot is already counted before refusal [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1279-1280]. Effort M, risk low.",
+      "addedAtIteration": 2,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:160-172, 536-575, 632-667, 1270-1300, 1395-1460",
+        ".skilled/skills/system-skilled-bots/runtime/lib/slot-accounting.ts:38-240",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:170-242",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:48-58, 644-750",
+        ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:1040-1060",
+        ".skilled/skills/system-skilled-bots/runtime/lib/run-control.ts:260-330",
+        ".skilled/skills/system-skilled-bots/runtime/lib/run-context.ts:55-95",
+        ".skilled/skills/system-skilled-bots/runtime/lib/systemd-render.ts:1-30",
+        ".skilled/skills/system-skilled-bots/runtime/lib/plist-render.ts:184-270, 388-474",
+        ".skilled/skills/system-skilled-bots/runtime/tests/slot-lister.vitest.ts:5-10",
+        "background-agents-main/packages/control-plane/src/session/alarm/scheduler.ts:1-110 (reference, untrusted)"
+      ]
+    },
+    {
+      "id": "finding-2-5-p3-the-same-bot-catches-up-differently-on-macos-and-on-linux-systemd-calendar-ti",
+      "text": "**P3: The same bot catches up differently on macOS and on Linux.** Systemd calendar timers carry `Persistent=true` and catch up fires missed while the machine was off, while launchd catches up only fires missed during sleep. The renderer documents this as \"a deliberate difference, not parity\" [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/systemd-render.ts:10-14] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/systemd-render.ts:266]. With the policy from finding 4, behavior could be normalized at fire time instead of depending on the OS. Recommendation: document the difference in the scheduling mode packet and let the `catch_up` policy decide uniformly. Effort S, risk low.",
+      "addedAtIteration": 2,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:160-172, 536-575, 632-667, 1270-1300, 1395-1460",
+        ".skilled/skills/system-skilled-bots/runtime/lib/slot-accounting.ts:38-240",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:170-242",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:48-58, 644-750",
+        ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:1040-1060",
+        ".skilled/skills/system-skilled-bots/runtime/lib/run-control.ts:260-330",
+        ".skilled/skills/system-skilled-bots/runtime/lib/run-context.ts:55-95",
+        ".skilled/skills/system-skilled-bots/runtime/lib/systemd-render.ts:1-30",
+        ".skilled/skills/system-skilled-bots/runtime/lib/plist-render.ts:184-270, 388-474",
+        ".skilled/skills/system-skilled-bots/runtime/tests/slot-lister.vitest.ts:5-10",
+        "background-agents-main/packages/control-plane/src/session/alarm/scheduler.ts:1-110 (reference, untrusted)"
+      ]
+    },
+    {
+      "id": "finding-2-8-reference-idea-a-two-phase-in-flight-marker-for-delivery-background-agents-persi",
+      "text": "**Reference idea: a two-phase in-flight marker for delivery.** background-agents persists a `pending_deadline` and an `in_flight_deadline`, with `beginDelivery` and `completeDelivery`, so a crash mid-delivery is redelivered rather than lost [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-skilled-bots/context/repositories/background-agents-main/packages/control-plane/src/session/alarm/scheduler.ts:84-99]. Bots already do this for runs through the lease side file [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1441]. Whether delivery (`delivery.ts`) has a matching in-flight marker or is idempotent is UNKNOWN and is the next thing to check. Effort and risk depend on that answer.",
+      "addedAtIteration": 2,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:160-172, 536-575, 632-667, 1270-1300, 1395-1460",
+        ".skilled/skills/system-skilled-bots/runtime/lib/slot-accounting.ts:38-240",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:170-242",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:48-58, 644-750",
+        ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:1040-1060",
+        ".skilled/skills/system-skilled-bots/runtime/lib/run-control.ts:260-330",
+        ".skilled/skills/system-skilled-bots/runtime/lib/run-context.ts:55-95",
+        ".skilled/skills/system-skilled-bots/runtime/lib/systemd-render.ts:1-30",
+        ".skilled/skills/system-skilled-bots/runtime/lib/plist-render.ts:184-270, 388-474",
+        ".skilled/skills/system-skilled-bots/runtime/tests/slot-lister.vitest.ts:5-10",
+        "background-agents-main/packages/control-plane/src/session/alarm/scheduler.ts:1-110 (reference, untrusted)"
+      ]
+    },
+    {
+      "id": "finding-3-9-confirmed-strengths-no-recommendation-needed",
+      "text": "**Confirmed strengths (no recommendation needed):**",
+      "addedAtIteration": 3,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:5-30,84-96,186-229,381-395,520-600",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:600-680",
+        ".skilled/skills/system-skilled-bots/runtime/lib/approval.ts:1-173",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1260-1280,1952",
+        ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:361,383,402-530",
+        ".skilled/skills/system-skilled-bots/runtime/lib/approval-ladder.ts:1-106",
+        ".skilled/skills/system-skilled-bots/runtime/lib/action-kind.ts:1-40,179-182",
+        ".skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:585-655",
+        ".skilled/skills/system-skilled-bots/runtime/lib/delivery.ts:1-30",
+        ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts:37-40,102-103",
+        ".skilled/bin/bots.cjs (grants route and bar)",
+        ".skilled/skills/system-skilled-bots/ARCHITECTURE.md:124,651"
+      ]
+    },
+    {
+      "id": "finding-3-3-p2-inferred-the-approval-digest-covers-only-bot-md-agents-md-and-bots-config-jso",
+      "text": "**P2 (inferred): The approval digest covers only BOT.md, AGENTS.md and `bots/config.json`, so anything those files point to can change without being detected.** Only those three digests are stored and compared [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/approval.ts:121-133] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/approval.ts:162-166]. `precheck` is a free shell string in the definition [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:103]. A precheck such as `./scripts/check.sh`, or a bot-local skill file, is not hashed, so a write-capable run can edit the script, and the next unattended fire runs it as shell. [INFERENCE: this assumes prechecks may call repo scripts. Whether bot-local skills are loaded into the prompt unhashed is UNKNOWN in this iteration.] Recommendation: have the checker warn when a precheck or postcheck names a repo-relative path, and optionally include those paths in the approval digest. Effort M, risk low.",
+      "addedAtIteration": 3,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:5-30,84-96,186-229,381-395,520-600",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:600-680",
+        ".skilled/skills/system-skilled-bots/runtime/lib/approval.ts:1-173",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1260-1280,1952",
+        ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:361,383,402-530",
+        ".skilled/skills/system-skilled-bots/runtime/lib/approval-ladder.ts:1-106",
+        ".skilled/skills/system-skilled-bots/runtime/lib/action-kind.ts:1-40,179-182",
+        ".skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:585-655",
+        ".skilled/skills/system-skilled-bots/runtime/lib/delivery.ts:1-30",
+        ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts:37-40,102-103",
+        ".skilled/bin/bots.cjs (grants route and bar)",
+        ".skilled/skills/system-skilled-bots/ARCHITECTURE.md:124,651"
+      ]
+    },
+    {
+      "id": "finding-3-2-p2-a-manual-run-silently-re-approves-any-drift-including-a-bot-md-that-an-earlie",
+      "text": "**P2: A manual run silently re-approves any drift, including a BOT.md that an earlier unattended run rewrote.** The approval model rests on \"a manual run is never refused for drift, because the operator typing it is the approval\" [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/approval.ts:9-14]. The runner skips `checkApproval` for manual runs and calls `approveDefinition(..., by: 'manual-run')` with no notice [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1261-1278]. So an operator who types `bots run X` to see why the nightly fire refused with `definition-drifted` approves the edited precheck, isolation or personality, often without reading it. Recommendation: when a manual run's digests differ from the stored approval, print the drifted files (the same list `checkApproval` builds [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/approval.ts:162-171]) and record an `approval-renewed-over-drift` observation on the run. Optionally, require `--approve` before a manual run writes the approval. Effort S, risk low.",
+      "addedAtIteration": 3,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:5-30,84-96,186-229,381-395,520-600",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:600-680",
+        ".skilled/skills/system-skilled-bots/runtime/lib/approval.ts:1-173",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1260-1280,1952",
+        ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:361,383,402-530",
+        ".skilled/skills/system-skilled-bots/runtime/lib/approval-ladder.ts:1-106",
+        ".skilled/skills/system-skilled-bots/runtime/lib/action-kind.ts:1-40,179-182",
+        ".skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:585-655",
+        ".skilled/skills/system-skilled-bots/runtime/lib/delivery.ts:1-30",
+        ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts:37-40,102-103",
+        ".skilled/bin/bots.cjs (grants route and bar)",
+        ".skilled/skills/system-skilled-bots/ARCHITECTURE.md:124,651"
+      ]
+    },
+    {
+      "id": "finding-3-1-p2-a-race-between-two-drains-can-leave-a-live-claim-without-its-owner-sidecar-an",
+      "text": "**P2: A race between two drains can leave a live claim without its owner sidecar, and the drain can then run that request a second time.** `writeOwner` deletes a sidecar whose owner is dead and then retries the exclusive create [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:527-548]. If two drains both read the same dead sidecar, both can delete it and both can end up with \"their\" sidecar at the same path. The drain that loses the rename then removes that path [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:562-567], which deletes the sidecar of the drain that won. Once a claim has no sidecar, `orphanedClaimDetail` falls back to the claimed file's mtime and a 5-minute grace period [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:91] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:586-597]. `rename` keeps the mtime from when the request was enqueued, so a request that waited in the inbox for more than 5 minutes reads as orphaned at once. If no dispatch evidence exists yet, for example while the precheck is still running, the drain puts the request back in the inbox with one more attempt [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:609-633]. A later pass would then run it while the first run is still going. [INFERENCE: this needs a stale sidecar from an earlier crash and two drains running at once. POSIX rename preserving mtime is standard behavior but was not tested here.] Recommendation: (a) have the losing drain delete the sidecar only when the file still holds its own pid and start token; (b) when a claim has no sidecar, measure age from the claim time and not the file mtime, for example by touching the file on claim, or drop the fallback for claims made before sidecars existed. Add a race test beside `runtime/tests/race.vitest.ts`. Effort S, risk low.",
+      "addedAtIteration": 3,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:5-30,84-96,186-229,381-395,520-600",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:600-680",
+        ".skilled/skills/system-skilled-bots/runtime/lib/approval.ts:1-173",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1260-1280,1952",
+        ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:361,383,402-530",
+        ".skilled/skills/system-skilled-bots/runtime/lib/approval-ladder.ts:1-106",
+        ".skilled/skills/system-skilled-bots/runtime/lib/action-kind.ts:1-40,179-182",
+        ".skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:585-655",
+        ".skilled/skills/system-skilled-bots/runtime/lib/delivery.ts:1-30",
+        ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts:37-40,102-103",
+        ".skilled/bin/bots.cjs (grants route and bar)",
+        ".skilled/skills/system-skilled-bots/ARCHITECTURE.md:124,651"
+      ]
+    },
+    {
+      "id": "finding-3-4-p2-a-standing-grant-covers-an-entire-action-kind-for-a-bot-so-a-send-grant-appro",
+      "text": "**P2: A standing grant covers an entire action kind for a bot, so a \"send\" grant approves every send question the bot itself writes.** A grant id is `<botId>.<kind>` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:383]. Only six kinds exist [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/action-kind.ts:19], and the ladder answers any question of a granted kind [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/approval-ladder.ts:77-80] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:597-601]. The bot writes the question text that gets classified, so a grant given for \"send the digest to #team\" also approves \"send the customer list to an external address\" for the next 24 hours. Existing guards: a 24-hour cap [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:361], the `other` kind is refused [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:412-413], and ambiguous words such as `order` and `transfer` are excluded from grants [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/action-kind.ts:179-182]. Recommendation: add an optional target narrowing to a grant, such as a recipient, channel or domain taken from the granting question's `action` text. A later question is then answered only when its target matches, and otherwise it asks. Effort M, risk med (changes the grant schema and the ladder).",
+      "addedAtIteration": 3,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:5-30,84-96,186-229,381-395,520-600",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:600-680",
+        ".skilled/skills/system-skilled-bots/runtime/lib/approval.ts:1-173",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1260-1280,1952",
+        ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:361,383,402-530",
+        ".skilled/skills/system-skilled-bots/runtime/lib/approval-ladder.ts:1-106",
+        ".skilled/skills/system-skilled-bots/runtime/lib/action-kind.ts:1-40,179-182",
+        ".skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:585-655",
+        ".skilled/skills/system-skilled-bots/runtime/lib/delivery.ts:1-30",
+        ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts:37-40,102-103",
+        ".skilled/bin/bots.cjs (grants route and bar)",
+        ".skilled/skills/system-skilled-bots/ARCHITECTURE.md:124,651"
+      ]
+    },
+    {
+      "id": "finding-3-7-p3-partial-no-retention-path-for-expired-or-answered-needs-you-items-was-found-i",
+      "text": "**P3 (partial): No retention path for expired or answered needs-you items was found.** Item state is derived on read as open, answered or expired [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:320-322]. A grep for prune or retention in `needs-you.ts`, and for a needs-you prune across `runtime/lib` and `scripts`, found nothing, and `RetentionConfig` bounds only done requests and seen markers [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts:37-40]. [INFERENCE: items accumulate, and every inbox read re-derives the state of all of them.] Whether the screen or `bots.cjs` prunes them is UNKNOWN. Recommendation: add a `needsYouDays` retention to the existing prune pass. Effort S, risk low.",
+      "addedAtIteration": 3,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:5-30,84-96,186-229,381-395,520-600",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:600-680",
+        ".skilled/skills/system-skilled-bots/runtime/lib/approval.ts:1-173",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1260-1280,1952",
+        ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:361,383,402-530",
+        ".skilled/skills/system-skilled-bots/runtime/lib/approval-ladder.ts:1-106",
+        ".skilled/skills/system-skilled-bots/runtime/lib/action-kind.ts:1-40,179-182",
+        ".skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:585-655",
+        ".skilled/skills/system-skilled-bots/runtime/lib/delivery.ts:1-30",
+        ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts:37-40,102-103",
+        ".skilled/bin/bots.cjs (grants route and bar)",
+        ".skilled/skills/system-skilled-bots/ARCHITECTURE.md:124,651"
+      ]
+    },
+    {
+      "id": "finding-3-5-p3-issuing-or-revoking-a-grant-leaves-no-history-a-new-grant-overwrites-the-sing",
+      "text": "**P3: Issuing or revoking a grant leaves no history.** A new grant overwrites the single file for its bot and kind [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:415-427], and revoke unlinks it [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:517-524]. Grant use is recorded, on the answered item's `answer.grantId` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:652] and as a run observation [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1952]. But after an overwrite or revoke, nobody can answer \"who granted what, when, and when was it withdrawn\". Recommendation: append `grant-issued`, `grant-replaced` and `grant-revoked` events to an owner-only JSONL file under the grants folder, and show it from `bots grants list --history`. Effort S, risk low.",
+      "addedAtIteration": 3,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:5-30,84-96,186-229,381-395,520-600",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:600-680",
+        ".skilled/skills/system-skilled-bots/runtime/lib/approval.ts:1-173",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1260-1280,1952",
+        ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:361,383,402-530",
+        ".skilled/skills/system-skilled-bots/runtime/lib/approval-ladder.ts:1-106",
+        ".skilled/skills/system-skilled-bots/runtime/lib/action-kind.ts:1-40,179-182",
+        ".skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:585-655",
+        ".skilled/skills/system-skilled-bots/runtime/lib/delivery.ts:1-30",
+        ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts:37-40,102-103",
+        ".skilled/bin/bots.cjs (grants route and bar)",
+        ".skilled/skills/system-skilled-bots/ARCHITECTURE.md:124,651"
+      ]
+    },
+    {
+      "id": "finding-3-6-p3-seen-markers-grow-without-bound-by-default-seenmarkerdays-defaults-to-null-wh",
+      "text": "**P3: Seen markers grow without bound by default.** `seenMarkerDays` defaults to null, which keeps every marker [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts:39-40] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts:103]. Even with it set, markers from sources that sign no timestamp are never pruned [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:18-20]. Each queued event leaves one file, so busy intakes (cron requests, chat lines, post-commit triggers) pile up files in one directory. Recommendation: set a finite default for signed sources (for example 30 days) and have doctor report the marker count per identity. Unsigned sources keep their markers by design. Effort S, risk low.",
+      "addedAtIteration": 3,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:5-30,84-96,186-229,381-395,520-600",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:600-680",
+        ".skilled/skills/system-skilled-bots/runtime/lib/approval.ts:1-173",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1260-1280,1952",
+        ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:361,383,402-530",
+        ".skilled/skills/system-skilled-bots/runtime/lib/approval-ladder.ts:1-106",
+        ".skilled/skills/system-skilled-bots/runtime/lib/action-kind.ts:1-40,179-182",
+        ".skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:585-655",
+        ".skilled/skills/system-skilled-bots/runtime/lib/delivery.ts:1-30",
+        ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts:37-40,102-103",
+        ".skilled/bin/bots.cjs (grants route and bar)",
+        ".skilled/skills/system-skilled-bots/ARCHITECTURE.md:124,651"
+      ]
+    },
+    {
+      "id": "finding-3-8-resolved-from-iteration-2-delivery-is-deliberately-at-most-once-so-a-two-phase-r",
+      "text": "**Resolved from iteration 2: delivery is deliberately at most once, so a two-phase redelivery marker should not be adopted.** Each send creates an exclusive claim file before it is made. An uncertain result is recorded as `unknown` and never retried, \"because a duplicate notice costs more than a lost one\" [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/delivery.ts:5-10]. Chat targets go through the durable send queue, not a direct send [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/delivery.ts:20-23]. The background-agents pattern noted in iteration 2 is at least once, the opposite trade-off. [INFERENCE: the only remaining gap is visibility. An `unknown` delivery should appear in status or doctor so a lost failure notice gets seen.] Effort S, risk low.",
+      "addedAtIteration": 3,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:5-30,84-96,186-229,381-395,520-600",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:600-680",
+        ".skilled/skills/system-skilled-bots/runtime/lib/approval.ts:1-173",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1260-1280,1952",
+        ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:361,383,402-530",
+        ".skilled/skills/system-skilled-bots/runtime/lib/approval-ladder.ts:1-106",
+        ".skilled/skills/system-skilled-bots/runtime/lib/action-kind.ts:1-40,179-182",
+        ".skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:585-655",
+        ".skilled/skills/system-skilled-bots/runtime/lib/delivery.ts:1-30",
+        ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts:37-40,102-103",
+        ".skilled/bin/bots.cjs (grants route and bar)",
+        ".skilled/skills/system-skilled-bots/ARCHITECTURE.md:124,651"
+      ]
+    },
+    {
+      "id": "finding-3-14-a-grants-bar-inside-bot-runs-so-a-bot-cannot-list-or-revoke-its-own-grants-sourc",
+      "text": "A grants bar inside bot runs, so a bot cannot list or revoke its own grants [SOURCE: .skilled/bin/bots.cjs:2266-2278].",
+      "addedAtIteration": 3,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:5-30,84-96,186-229,381-395,520-600",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:600-680",
+        ".skilled/skills/system-skilled-bots/runtime/lib/approval.ts:1-173",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1260-1280,1952",
+        ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:361,383,402-530",
+        ".skilled/skills/system-skilled-bots/runtime/lib/approval-ladder.ts:1-106",
+        ".skilled/skills/system-skilled-bots/runtime/lib/action-kind.ts:1-40,179-182",
+        ".skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:585-655",
+        ".skilled/skills/system-skilled-bots/runtime/lib/delivery.ts:1-30",
+        ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts:37-40,102-103",
+        ".skilled/bin/bots.cjs (grants route and bar)",
+        ".skilled/skills/system-skilled-bots/ARCHITECTURE.md:124,651"
+      ]
+    },
+    {
+      "id": "finding-3-11-exclusive-seen-key-dedupe-which-loses-an-event-rather-than-running-it-twice-sour",
+      "text": "Exclusive seen-key dedupe, which loses an event rather than running it twice [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:194-229].",
+      "addedAtIteration": 3,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:5-30,84-96,186-229,381-395,520-600",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:600-680",
+        ".skilled/skills/system-skilled-bots/runtime/lib/approval.ts:1-173",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1260-1280,1952",
+        ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:361,383,402-530",
+        ".skilled/skills/system-skilled-bots/runtime/lib/approval-ladder.ts:1-106",
+        ".skilled/skills/system-skilled-bots/runtime/lib/action-kind.ts:1-40,179-182",
+        ".skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:585-655",
+        ".skilled/skills/system-skilled-bots/runtime/lib/delivery.ts:1-30",
+        ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts:37-40,102-103",
+        ".skilled/bin/bots.cjs (grants route and bar)",
+        ".skilled/skills/system-skilled-bots/ARCHITECTURE.md:124,651"
+      ]
+    },
+    {
+      "id": "finding-3-12-orphan-recovery-that-quarantines-on-dispatch-evidence-and-defers-while-a-dead-ru",
+      "text": "Orphan recovery that quarantines on dispatch evidence and defers while a dead run's child still works [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:607-622].",
+      "addedAtIteration": 3,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:5-30,84-96,186-229,381-395,520-600",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:600-680",
+        ".skilled/skills/system-skilled-bots/runtime/lib/approval.ts:1-173",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1260-1280,1952",
+        ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:361,383,402-530",
+        ".skilled/skills/system-skilled-bots/runtime/lib/approval-ladder.ts:1-106",
+        ".skilled/skills/system-skilled-bots/runtime/lib/action-kind.ts:1-40,179-182",
+        ".skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:585-655",
+        ".skilled/skills/system-skilled-bots/runtime/lib/delivery.ts:1-30",
+        ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts:37-40,102-103",
+        ".skilled/bin/bots.cjs (grants route and bar)",
+        ".skilled/skills/system-skilled-bots/ARCHITECTURE.md:124,651"
+      ]
+    },
+    {
+      "id": "finding-3-10-rename-based-claims-with-temp-files-written-in-tmp-source-skilled-skills-system-",
+      "text": "Rename-based claims with temp files written in `tmp/` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:5-15].",
+      "addedAtIteration": 3,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:5-30,84-96,186-229,381-395,520-600",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:600-680",
+        ".skilled/skills/system-skilled-bots/runtime/lib/approval.ts:1-173",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1260-1280,1952",
+        ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:361,383,402-530",
+        ".skilled/skills/system-skilled-bots/runtime/lib/approval-ladder.ts:1-106",
+        ".skilled/skills/system-skilled-bots/runtime/lib/action-kind.ts:1-40,179-182",
+        ".skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:585-655",
+        ".skilled/skills/system-skilled-bots/runtime/lib/delivery.ts:1-30",
+        ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts:37-40,102-103",
+        ".skilled/bin/bots.cjs (grants route and bar)",
+        ".skilled/skills/system-skilled-bots/ARCHITECTURE.md:124,651"
+      ]
+    },
+    {
+      "id": "finding-3-13-the-r10-fix-done-folder-retention-200-per-identity-source-skilled-skills-system-",
+      "text": "The R10 fix: done-folder retention, 200 per identity [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts:102] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:381-395].",
+      "addedAtIteration": 3,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:5-30,84-96,186-229,381-395,520-600",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:600-680",
+        ".skilled/skills/system-skilled-bots/runtime/lib/approval.ts:1-173",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1260-1280,1952",
+        ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:361,383,402-530",
+        ".skilled/skills/system-skilled-bots/runtime/lib/approval-ladder.ts:1-106",
+        ".skilled/skills/system-skilled-bots/runtime/lib/action-kind.ts:1-40,179-182",
+        ".skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:585-655",
+        ".skilled/skills/system-skilled-bots/runtime/lib/delivery.ts:1-30",
+        ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts:37-40,102-103",
+        ".skilled/bin/bots.cjs (grants route and bar)",
+        ".skilled/skills/system-skilled-bots/ARCHITECTURE.md:124,651"
+      ]
+    },
+    {
+      "id": "finding-4-7-confirmed-strengths-no-recommendation-the-send-queue-is-durable-at-most-once-and",
+      "text": "**Confirmed strengths (no recommendation):** The send queue is durable, at most once, and moves forward only. An uncertain send becomes `unknown` and is never retried, and retries use a five-step back-off that honours the provider's retry-after [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-queue.ts:4-12] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-queue.ts:29-35] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-queue.ts:888-892]. A multi-chunk send that partly landed is not retried [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-queue.ts:875]. The approval index holds a lock for every read-modify-write [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-approval.ts:5-10]. Pairing codes have a per-chat lockout like tinychannels' [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-link.ts:236-240]. Memory, conversations and skill proposals are all checked for secret literals [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:2030-2032] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/skill-proposal.ts:641-642]. The memory block is labelled as untrusted data, and reserved tags are escaped in it [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/memory.ts:37-38] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/memory.ts:189].",
+      "addedAtIteration": 4,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/memory.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:2015-2075",
+        ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts:186-225",
+        ".skilled/skills/system-skilled-bots/runtime/lib/skill-proposal.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/channel-queue.ts, channel-approval.ts, channel-link.ts, conversation.ts, channel-slack.ts, channel-telegram.ts, channel-whatsapp.ts",
+        ".skilled/bin/bots.cjs:115, 1254-1257, 1802-1843",
+        "tinychannels-main/crates/tinychannels-runtime/src/security/mod.rs:1-35 (reference, untrusted)"
+      ]
+    },
+    {
+      "id": "finding-4-3-p2-a-confirmed-skill-proposal-goes-live-with-placeholder-text-and-a-host-local-p",
+      "text": "**P2: A confirmed skill proposal goes live with placeholder text and a host-local path.** The draft's description is the literal \"Proposed from run ... Rewrite this line before the skill goes live.\" [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/skill-proposal.ts:138]. Its body embeds the absolute run folder from the user-level state root [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/skill-proposal.ts:126-133]. Install writes those reviewed bytes unchanged into `.skilled/skills/<name>/SKILL.md` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/skill-proposal.ts:103-105] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/skill-proposal.ts:692-733]. Nothing in the confirm step makes the rewrite happen. As a result a tracked file in the repository can carry an operator's home path and a description the advisor will route on. Recommendation: refuse confirm (`proposal-description-placeholder`) while the placeholder line is still present. Also write the run folder as a state-root-relative reference such as `bots runs show <runId>` instead of an absolute path. Effort S, risk low.",
+      "addedAtIteration": 4,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/memory.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:2015-2075",
+        ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts:186-225",
+        ".skilled/skills/system-skilled-bots/runtime/lib/skill-proposal.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/channel-queue.ts, channel-approval.ts, channel-link.ts, conversation.ts, channel-slack.ts, channel-telegram.ts, channel-whatsapp.ts",
+        ".skilled/bin/bots.cjs:115, 1254-1257, 1802-1843",
+        "tinychannels-main/crates/tinychannels-runtime/src/security/mod.rs:1-35 (reference, untrusted)"
+      ]
+    },
+    {
+      "id": "finding-4-4-p2-an-installed-skill-lacks-the-metadata-other-skilled-skills-carry-so-the-advis",
+      "text": "**P2: An installed skill lacks the metadata other Skilled skills carry, so the advisor and graph tooling cannot see it.** Other skills ship `description.json` and `graph-metadata.json` next to SKILL.md [SOURCE: .skilled/skills/sk-code/graph-metadata.json:1] [SOURCE: .skilled/skills/sk-code/description.json:1]. `skill-proposal.ts` has no reference to either file, and install writes only SKILL.md and then checks it with the bots skill loader [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/skill-proposal.ts:727-733]. Inferred: the new skill loads for bots, but whether the advisor routes to it or the skill-graph validator accepts it is UNKNOWN until both are run against an installed proposal. Recommendation: either keep installed proposals bots-only (install them under a bots-owned skills folder and say so in the review prompt), or generate the minimal metadata files and run the skill validator before confirm. This finding feeds Q4. Effort M, risk med.",
+      "addedAtIteration": 4,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/memory.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:2015-2075",
+        ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts:186-225",
+        ".skilled/skills/system-skilled-bots/runtime/lib/skill-proposal.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/channel-queue.ts, channel-approval.ts, channel-link.ts, conversation.ts, channel-slack.ts, channel-telegram.ts, channel-whatsapp.ts",
+        ".skilled/bin/bots.cjs:115, 1254-1257, 1802-1843",
+        "tinychannels-main/crates/tinychannels-runtime/src/security/mod.rs:1-35 (reference, untrusted)"
+      ]
+    },
+    {
+      "id": "finding-4-1-p2-memory-proposals-are-raised-without-checking-whether-the-bot-s-memory-has-roo",
+      "text": "**P2: Memory proposals are raised without checking whether the bot's memory has room, so the operator reviews facts that cannot be confirmed.** At run time the proposal path checks the type, the length and secrets, then writes a needs-you item [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:2020-2066]. It never calls `checkMemoryAppend`, which is called only from the confirm path [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/answer.ts:194]. On confirm, a full file (60 entries or 3600 bytes [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/memory.ts:25]) refuses `memory-full`, and the item stays open [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/answer.ts:186-197]. Memory never evicts or expires an entry, so the only way out is a manual forget [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/memory.ts:233-242]. Recommendation: run `checkMemoryAppend` at proposal time and record `memory-full` as a post-run cause instead of raising the item. Also show the current entry count in the review prompt. Effort S, risk low.",
+      "addedAtIteration": 4,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/memory.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:2015-2075",
+        ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts:186-225",
+        ".skilled/skills/system-skilled-bots/runtime/lib/skill-proposal.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/channel-queue.ts, channel-approval.ts, channel-link.ts, conversation.ts, channel-slack.ts, channel-telegram.ts, channel-whatsapp.ts",
+        ".skilled/bin/bots.cjs:115, 1254-1257, 1802-1843",
+        "tinychannels-main/crates/tinychannels-runtime/src/security/mod.rs:1-35 (reference, untrusted)"
+      ]
+    },
+    {
+      "id": "finding-4-8-p3-accepted-by-design-noted-only-memory-writes-have-two-documented-one-line-race",
+      "text": "**P3 (accepted by design, noted only): Memory writes have two documented one-line race windows.** Two appends that race can both pass the bound and leave the file one line over it [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/memory.ts:310-312]. An append that lands between a forget's last stat and its rename is lost [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/memory.ts:376-377]. Both are deliberate tradeoffs, and the bound tolerates the first. A low-priority follow-up is to re-read after the rename and re-append any line that was lost. Effort S, risk low.",
+      "addedAtIteration": 4,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/memory.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:2015-2075",
+        ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts:186-225",
+        ".skilled/skills/system-skilled-bots/runtime/lib/skill-proposal.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/channel-queue.ts, channel-approval.ts, channel-link.ts, conversation.ts, channel-slack.ts, channel-telegram.ts, channel-whatsapp.ts",
+        ".skilled/bin/bots.cjs:115, 1254-1257, 1802-1843",
+        "tinychannels-main/crates/tinychannels-runtime/src/security/mod.rs:1-35 (reference, untrusted)"
+      ]
+    },
+    {
+      "id": "finding-4-2-p3-inferred-a-repeated-fact-raises-a-new-review-item-on-every-run-the-idempotenc",
+      "text": "**P3 (inferred): A repeated fact raises a new review item on every run.** The idempotency check on confirm compares only the entry's source, which is the proposing run's id [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/answer.ts:191]. No check compares the fact text with entries already stored or with open proposals [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:2029-2066]. A bot that ends every run with the same remember line therefore raises one item per run. This is inferred from reading the code, and a test that runs one bot twice with the same marker would confirm it. Recommendation: skip the proposal, and record it as observed, when the collapsed fact already matches a stored entry or an open memory-proposal item for the same bot. Effort S, risk low.",
+      "addedAtIteration": 4,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/memory.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:2015-2075",
+        ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts:186-225",
+        ".skilled/skills/system-skilled-bots/runtime/lib/skill-proposal.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/channel-queue.ts, channel-approval.ts, channel-link.ts, conversation.ts, channel-slack.ts, channel-telegram.ts, channel-whatsapp.ts",
+        ".skilled/bin/bots.cjs:115, 1254-1257, 1802-1843",
+        "tinychannels-main/crates/tinychannels-runtime/src/security/mod.rs:1-35 (reference, untrusted)"
+      ]
+    },
+    {
+      "id": "finding-4-5-p3-chat-refusals-are-counted-for-button-presses-but-not-for-messages-and-each-re",
+      "text": "**P3: Chat refusals are counted for button presses but not for messages, and each refused message gets a reply.** A refused press counts the actor through `countRefusal` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-approval.ts:535-541]. The counter \"counts and locks no chat\", and only `bots channel list` reads it [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-approval.ts:368-394] [SOURCE: .skilled/bin/bots.cjs:1802-1803]. When a non-roster actor sends a message in a linked chat, the adapter replies M24 and records no count. The branch is the same in Slack, Telegram and WhatsApp [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-slack.ts:595-599] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:591] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-whatsapp.ts:496]. Inferred: one stranger in a busy linked group chat gets one bot reply per message, and the operator never sees it in `channel list`. Recommendation: call `countNotApprover` on the message branch too, and reply M24 at most once per actor per cooldown window. tinychannels uses a similar bounded-attempts pattern, `MAX_PAIR_ATTEMPTS = 5` with a 300 s lockout [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-skilled-bots/context/repositories/tinychannels-main/crates/tinychannels-runtime/src/security/mod.rs:15-18]. Effort S, risk low.",
+      "addedAtIteration": 4,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/memory.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:2015-2075",
+        ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts:186-225",
+        ".skilled/skills/system-skilled-bots/runtime/lib/skill-proposal.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/channel-queue.ts, channel-approval.ts, channel-link.ts, conversation.ts, channel-slack.ts, channel-telegram.ts, channel-whatsapp.ts",
+        ".skilled/bin/bots.cjs:115, 1254-1257, 1802-1843",
+        "tinychannels-main/crates/tinychannels-runtime/src/security/mod.rs:1-35 (reference, untrusted)"
+      ]
+    },
+    {
+      "id": "finding-4-6-p3-chat-transcripts-are-kept-forever-unless-someone-runs-prune-a-conversation-is",
+      "text": "**P3: Chat transcripts are kept forever unless someone runs prune.** A conversation is an append-only file that is never rewritten [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/conversation.ts:5-13]. `pruneConversations` exists [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/conversation.ts:1069], but its only caller is the CLI verb, documented as \"a call an operator or a routine makes\" [SOURCE: .skilled/bin/bots.cjs:1254-1257]. A grep found no retention setting and no automatic caller in the runtime. This is the same retention gap as iteration 3's seen markers and needs-you items. Here the files hold user chat text, so the gap is also a privacy one. Recommendation: add a `channels.conversationDays` setting (default 90) and apply it from the existing housekeeping pass, and have doctor report conversation folder size. Effort S, risk low.",
+      "addedAtIteration": 4,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/memory.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:2015-2075",
+        ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts:186-225",
+        ".skilled/skills/system-skilled-bots/runtime/lib/skill-proposal.ts",
+        ".skilled/skills/system-skilled-bots/runtime/lib/channel-queue.ts, channel-approval.ts, channel-link.ts, conversation.ts, channel-slack.ts, channel-telegram.ts, channel-whatsapp.ts",
+        ".skilled/bin/bots.cjs:115, 1254-1257, 1802-1843",
+        "tinychannels-main/crates/tinychannels-runtime/src/security/mod.rs:1-35 (reference, untrusted)"
+      ]
+    },
+    {
+      "id": "finding-5-9-confirmed-strengths-no-recommendation-help-after-a-typo-d-verb-reports-the-typo-",
+      "text": "**Confirmed strengths (no recommendation):** `--help` after a typo'd verb reports the typo instead of hiding it [SOURCE: .skilled/bin/bots.cjs:636-638]. Options that belong to another verb are refused [SOURCE: .skilled/bin/bots.cjs:660]. The screen rejects a CLI payload whose contract major is newer than it reads [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/cli/parse.rs:127-137]. The CLI reads that contract number from the runtime module instead of restating it [SOURCE: .skilled/bin/bots.cjs:855-862]. Bot-child writes are barred per verb through `CHILD_REFUSED_VERBS` [SOURCE: .skilled/bin/bots.cjs:328].",
+      "addedAtIteration": 5,
+      "sources": [
+        ".skilled/bin/bots.cjs:34-215, 276-336, 340-356, 625-660, 855-900, 2513-2578, 3908-3915, 4120-4168",
+        ".skilled/commands/bots/{create,run,schedule,status}.md, .skilled/commands/doctor/bots.md",
+        ".skilled/skills/system-skilled-bots/mode-registry.json:30-98",
+        "runtime/bots-tui/src: cli/argv.rs, cli/write.rs, cli/parse.rs, screens/inbox.rs, state/palette.rs, state/messages.rs, keys/mod.rs:300-430",
+        "agent-deck-main/cmd/agent-deck/todo_cmd_test.go:58-77 (reference)"
+      ]
+    },
+    {
+      "id": "finding-5-4-p2-json-covers-reads-only-and-not-all-of-them-verb-specs-gives-json-to-inbox-gra",
+      "text": "**P2: `--json` covers reads only, and not all of them.** `VERB_SPECS` gives `json` to inbox, grants, chat, channel, status, activity, routines, runs, workflow and setup. It is absent from run, answer, enqueue, drain, stop, schedule, secret, skill and remember's writes [SOURCE: .skilled/bin/bots.cjs:276-302]. `grants revoke` refuses `--json` outright [SOURCE: .skilled/bin/bots.cjs:706]. Read forms such as `secret list` [SOURCE: .skilled/bin/bots.cjs:162], `schedule preview` [SOURCE: .skilled/bin/bots.cjs:73] and `channel roster list` [SOURCE: .skilled/bin/bots.cjs:128] have no machine form. So a workflow YAML or a consuming skill must scrape prose to learn the run id that `run` produced, the item a write `answer` queued, or the next fire times. The reference agent-deck CLI gives write verbs a `--json` result with a status field (`added`, `done`, `already_done`, `ambiguous` with candidates) [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-skilled-bots/context/repositories/agent-deck-main/cmd/agent-deck/todo_cmd_test.go:58-75]. Recommendation: add `--json` to `run`, `answer`, `enqueue`, `stop` and `schedule preview` first, each printing one `{version, outcome, runId|itemId|requestId, exit}` document. Effort M, risk low (additive).",
+      "addedAtIteration": 5,
+      "sources": [
+        ".skilled/bin/bots.cjs:34-215, 276-336, 340-356, 625-660, 855-900, 2513-2578, 3908-3915, 4120-4168",
+        ".skilled/commands/bots/{create,run,schedule,status}.md, .skilled/commands/doctor/bots.md",
+        ".skilled/skills/system-skilled-bots/mode-registry.json:30-98",
+        "runtime/bots-tui/src: cli/argv.rs, cli/write.rs, cli/parse.rs, screens/inbox.rs, state/palette.rs, state/messages.rs, keys/mod.rs:300-430",
+        "agent-deck-main/cmd/agent-deck/todo_cmd_test.go:58-77 (reference)"
+      ]
+    },
+    {
+      "id": "finding-5-1-p2-every-usage-error-and-every-help-prints-the-whole-180-line-usage-usageexit-wr",
+      "text": "**P2: Every usage error and every `--help` prints the whole ~180-line USAGE.** `usageExit` writes the message and then all of `USAGE` to stderr [SOURCE: .skilled/bin/bots.cjs:352-356]. `--help` after a verb checks only that the verb exists, then returns a bare `{ help: true }` [SOURCE: .skilled/bin/bots.cjs:635-639], and the handler prints all of `USAGE` [SOURCE: .skilled/bin/bots.cjs:3908-3911]. So `bots chat --help` gives no help focused on chat, and a one-flag typo buries the one error line under the full usage. Recommendation: key help text per verb, either in a `help` field on `VERB_SPECS` [SOURCE: .skilled/bin/bots.cjs:276-302] or by splitting `USAGE` by verb. On a usage error, print the error line and that verb's usage, plus \"run bots --help for all verbs\". Effort S-M, risk low. The screen and the commands do not parse USAGE (inferred from finding 5's command map), so the change is local.",
+      "addedAtIteration": 5,
+      "sources": [
+        ".skilled/bin/bots.cjs:34-215, 276-336, 340-356, 625-660, 855-900, 2513-2578, 3908-3915, 4120-4168",
+        ".skilled/commands/bots/{create,run,schedule,status}.md, .skilled/commands/doctor/bots.md",
+        ".skilled/skills/system-skilled-bots/mode-registry.json:30-98",
+        "runtime/bots-tui/src: cli/argv.rs, cli/write.rs, cli/parse.rs, screens/inbox.rs, state/palette.rs, state/messages.rs, keys/mod.rs:300-430",
+        "agent-deck-main/cmd/agent-deck/todo_cmd_test.go:58-77 (reference)"
+      ]
+    },
+    {
+      "id": "finding-5-3-p2-exit-code-1-means-three-different-things-the-documented-table-reads-1-run-fai",
+      "text": "**P2: Exit code 1 means three different things.** The documented table reads \"1 run failure\" [SOURCE: .skilled/bin/bots.cjs:210]. `channel drain` also \"exits 1 when one failed or may have landed\" [SOURCE: .skilled/bin/bots.cjs:135-137]. Any uncaught exception in `main` also becomes exit 1 [SOURCE: .skilled/bin/bots.cjs:4157-4160]. A wrapper, the drain job or a sk-git hook therefore cannot tell a bot's failed run from a CLI crash. Code 4 is shared as well: `stop` \"exits 4 when nothing runs\" [SOURCE: .skilled/bin/bots.cjs:175], while the table defines 4 as \"refused before dispatch\". Recommendation: add an internal-error code (for example 70, or the next free code 7) for the uncaught path, and document `stop`'s 4 as a refusal reason (`nothing-running`) so the table stays true. Effort S, risk med, because existing scripts may test `=== 1`. Search the YAML assets and hooks first.",
+      "addedAtIteration": 5,
+      "sources": [
+        ".skilled/bin/bots.cjs:34-215, 276-336, 340-356, 625-660, 855-900, 2513-2578, 3908-3915, 4120-4168",
+        ".skilled/commands/bots/{create,run,schedule,status}.md, .skilled/commands/doctor/bots.md",
+        ".skilled/skills/system-skilled-bots/mode-registry.json:30-98",
+        "runtime/bots-tui/src: cli/argv.rs, cli/write.rs, cli/parse.rs, screens/inbox.rs, state/palette.rs, state/messages.rs, keys/mod.rs:300-430",
+        "agent-deck-main/cmd/agent-deck/todo_cmd_test.go:58-77 (reference)"
+      ]
+    },
+    {
+      "id": "finding-5-5-p2-the-read-only-bots-status-command-cannot-reach-most-read-verbs-so-what-did-my",
+      "text": "**P2: The read-only `/bots:status` command cannot reach most read verbs, so \"what did my last run do\" has no read-only command path.** The status mode's allowlist is exactly `status`, `inbox`, `activity` and `routines` [SOURCE: .skilled/skills/system-skilled-bots/mode-registry.json:90] [SOURCE: .skilled/commands/bots/status.md:21]. The pure reads `runs`, `runs show`, `grants list`, `channel list`, `remember --list`, `workflow check` and `secret list` [SOURCE: .skilled/bin/bots.cjs:84] [SOURCE: .skilled/bin/bots.cjs:115] [SOURCE: .skilled/bin/bots.cjs:131] [SOURCE: .skilled/bin/bots.cjs:179-187] are either unreachable from any command or reachable only through the mutating `/bots:run`. `/bots:run` lists `grants list` among its verbs and stops at a `:confirm` checkpoint before it runs [SOURCE: .skilled/commands/bots/run.md:3] [SOURCE: .skilled/commands/bots/run.md:73]. Recommendation: widen the status allowlist and argument hint to every pure read form (`runs`, `runs show`, `grants list`, `channel list`, `remember --list`, `workflow check`), and move `grants list` out of `/bots:run`. Effort M (the YAML, presentation and registry change together), risk low.",
+      "addedAtIteration": 5,
+      "sources": [
+        ".skilled/bin/bots.cjs:34-215, 276-336, 340-356, 625-660, 855-900, 2513-2578, 3908-3915, 4120-4168",
+        ".skilled/commands/bots/{create,run,schedule,status}.md, .skilled/commands/doctor/bots.md",
+        ".skilled/skills/system-skilled-bots/mode-registry.json:30-98",
+        "runtime/bots-tui/src: cli/argv.rs, cli/write.rs, cli/parse.rs, screens/inbox.rs, state/palette.rs, state/messages.rs, keys/mod.rs:300-430",
+        "agent-deck-main/cmd/agent-deck/todo_cmd_test.go:58-77 (reference)"
+      ]
+    },
+    {
+      "id": "finding-5-2-p2-under-json-a-usage-error-is-still-prose-plus-usage-which-breaks-the-stated-re",
+      "text": "**P2: Under `--json`, a usage error is still prose plus USAGE, which breaks the stated refusal contract.** The CLI's contract says \"Under --json a refusal is one object on stderr and no prose line, so a script reads the reason\" [SOURCE: .skilled/bin/bots.cjs:889-894]. Yet `usageExit` takes no `json` argument and always writes prose and USAGE [SOURCE: .skilled/bin/bots.cjs:352-356]. The channel and setup verbs use the same pattern [SOURCE: .skilled/bin/bots.cjs:2513-2515] [SOURCE: .skilled/bin/bots.cjs:2576-2578]. For example, `bots inbox --json --with bogus` or `bots channel list --json --bogus` exits 2 with no machine-readable reason. Recommendation: when `--json` is in argv, emit `{version:1, reason:\"usage\", class:\"usage\", detail:<message>}` from `usageExit`. Effort S, risk low.",
+      "addedAtIteration": 5,
+      "sources": [
+        ".skilled/bin/bots.cjs:34-215, 276-336, 340-356, 625-660, 855-900, 2513-2578, 3908-3915, 4120-4168",
+        ".skilled/commands/bots/{create,run,schedule,status}.md, .skilled/commands/doctor/bots.md",
+        ".skilled/skills/system-skilled-bots/mode-registry.json:30-98",
+        "runtime/bots-tui/src: cli/argv.rs, cli/write.rs, cli/parse.rs, screens/inbox.rs, state/palette.rs, state/messages.rs, keys/mod.rs:300-430",
+        "agent-deck-main/cmd/agent-deck/todo_cmd_test.go:58-77 (reference)"
+      ]
+    },
+    {
+      "id": "finding-5-7-p3-inferred-the-screen-s-command-menu-covers-only-the-six-lifecycle-verbs-so-gra",
+      "text": "**P3 (inferred): The screen's command menu covers only the six lifecycle verbs, so grants, run details and channel state need a second terminal.** The palette's operator verbs are Run, Stop, Pause, Resume, Enable and Disable [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/messages.rs:398-411]. Other palette entries are keys, bot choice, filter, print and answer [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/palette.rs:51-65]. Revoking a standing grant, the safety-relevant undo of an `always` answer given in the screen through `GrantConfirm`, cannot be done from the screen. Neither can opening `runs show` for a failed run. Recommendation: add `grants list`/`revoke` and a run-detail view backed by `runs show --json`. Effort M, risk low. This depends on the screen's contract major [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/cli/parse.rs:127-137].",
+      "addedAtIteration": 5,
+      "sources": [
+        ".skilled/bin/bots.cjs:34-215, 276-336, 340-356, 625-660, 855-900, 2513-2578, 3908-3915, 4120-4168",
+        ".skilled/commands/bots/{create,run,schedule,status}.md, .skilled/commands/doctor/bots.md",
+        ".skilled/skills/system-skilled-bots/mode-registry.json:30-98",
+        "runtime/bots-tui/src: cli/argv.rs, cli/write.rs, cli/parse.rs, screens/inbox.rs, state/palette.rs, state/messages.rs, keys/mod.rs:300-430",
+        "agent-deck-main/cmd/agent-deck/todo_cmd_test.go:58-77 (reference)"
+      ]
+    },
+    {
+      "id": "finding-5-6-p3-settles-iteration-3-finding-7-the-screen-never-prunes-needs-you-items-and-exp",
+      "text": "**P3 (settles iteration 3, finding 7): The screen never prunes needs-you items, and expired items stay listed indefinitely.** The screen is a pure CLI client. Its read calls are `status`, `activity`, `inbox`, `routines` and `chat` [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/cli/argv.rs:192-196], and its only write verbs are `answer`, chat writes such as `rename` [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/cli/write.rs:150] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/cli/write.rs:188], and the six palette operator verbs (finding 7). A search of its sources for `remove_file`, `remove_dir`, `prune` and `retention` finds only external-editor temp files and test fixtures. The inbox pane says it outright: \"Expired items stay listed and cannot be answered.\" [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/inbox.rs:38]. The CLI's `inbox` also lists expired items by default [SOURCE: .skilled/bin/bots.cjs:47-51]. Combined with iteration 3's negative runtime grep, needs-you items have no retention path in the runtime, the CLI or the screen. The expired group therefore grows without bound and clutters the first screen the operator sees. Recommendation: add a `needsYou.expiredDays` retention to the housekeeping pass that already handles the done folder (iteration 3), and collapse the screen's expired group to a count row by default. Effort S, risk low.",
+      "addedAtIteration": 5,
+      "sources": [
+        ".skilled/bin/bots.cjs:34-215, 276-336, 340-356, 625-660, 855-900, 2513-2578, 3908-3915, 4120-4168",
+        ".skilled/commands/bots/{create,run,schedule,status}.md, .skilled/commands/doctor/bots.md",
+        ".skilled/skills/system-skilled-bots/mode-registry.json:30-98",
+        "runtime/bots-tui/src: cli/argv.rs, cli/write.rs, cli/parse.rs, screens/inbox.rs, state/palette.rs, state/messages.rs, keys/mod.rs:300-430",
+        "agent-deck-main/cmd/agent-deck/todo_cmd_test.go:58-77 (reference)"
+      ]
+    },
+    {
+      "id": "finding-5-8-p3-an-unknown-verb-gets-no-suggestion-parseargs-returns-unknown-verb-x-source-sk",
+      "text": "**P3: An unknown verb gets no suggestion.** `parseArgs` returns `unknown verb: <x>` [SOURCE: .skilled/bin/bots.cjs:659], and `unknown option` [SOURCE: .skilled/bin/bots.cjs:642] is the same, even though the full verb and option sets are at hand in `VERB_SPECS` and `KNOWN_OPTIONS` [SOURCE: .skilled/bin/bots.cjs:305]. Recommendation: add a small edit-distance \"did you mean\" over those sets. This fits naturally with iteration 1 finding 7 (unknown-key refusals with no suggestion). Effort S, risk low.",
+      "addedAtIteration": 5,
+      "sources": [
+        ".skilled/bin/bots.cjs:34-215, 276-336, 340-356, 625-660, 855-900, 2513-2578, 3908-3915, 4120-4168",
+        ".skilled/commands/bots/{create,run,schedule,status}.md, .skilled/commands/doctor/bots.md",
+        ".skilled/skills/system-skilled-bots/mode-registry.json:30-98",
+        "runtime/bots-tui/src: cli/argv.rs, cli/write.rs, cli/parse.rs, screens/inbox.rs, state/palette.rs, state/messages.rs, keys/mod.rs:300-430",
+        "agent-deck-main/cmd/agent-deck/todo_cmd_test.go:58-77 (reference)"
+      ]
+    },
+    {
+      "id": "finding-6-9-confirmed-strengths-no-recommendation-the-checker-carries-seven-workflow-file-in",
+      "text": "**Confirmed strengths (no recommendation):** The checker carries seven workflow-file invariants: file-invalid, duplicate id, unknown step bot, precheck mismatch, unknown `needs`, `needs` cycle and unknown event source. It also has two advisory ones, quarantined events and a large seen folder [SOURCE: .skilled/skills/system-skilled-bots/scripts/bot-check.cjs:77-83] [SOURCE: .skilled/skills/system-skilled-bots/scripts/bot-check.cjs:92]. The post-commit leg is careful: the CLI is reached only through the trusted source root and never through PATH. A commit made inside a bot run is skipped. The dispatched child marker is cleared so the CLI accepts the write. A refusal prints one line and never fails the commit [SOURCE: .skilled/scripts/git-hooks/post-commit:120-170]. The hub router has an explicit tie-break order and defers on no-mode requests rather than guessing [SOURCE: .skilled/skills/system-skilled-bots/hub-router.json:1].",
+      "addedAtIteration": 6,
+      "sources": [
+        ".skilled/skills/system-skilled-advisor/runtime/lib/scorer/projection.ts:770-860, 1549-1620",
+        ".skilled/skills/system-skilled-advisor/runtime/tools/skill-graph-tools.ts:23",
+        ".skilled/skills/system-skilled-advisor/runtime/lib/daemon/watcher.ts:119",
+        ".skilled/skills/system-skilled-advisor/runtime/lib/derived/sync.ts:38-105",
+        ".skilled/skills/system-skilled-advisor/runtime/tests/command-bridges-drift-guard.vitest.ts:24-47",
+        ".skilled/skills/system-skilled-bots/mode-registry.json, command-metadata.json, hub-router.json",
+        ".skilled/scripts/git-hooks/post-commit:118-170",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:267-316",
+        ".skilled/skills/system-skilled-bots/runtime/lib/first-run-setup.ts:824-862",
+        ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:600-625",
+        ".skilled/skills/system-skilled-bots/scripts/recipe-instantiate.cjs (full survey), bot-check.cjs:70-95",
+        "Live `node .skilled/bin/skill-advisor.cjs advisor_recommend` runs on eight prompts"
+      ]
+    },
+    {
+      "id": "finding-6-3-p2-live-probe-two-everyday-bots-requests-misroute-schedule-a-nightly-bot-to-run-",
+      "text": "**P2 (live probe): Two everyday bots requests misroute.** \"schedule a nightly bot to run the deep review\" ranks `system-deep-loop` `/deep:review` first at 0.95 and `sk-code` second at 0.85. `system-skilled-bots` `/bots:schedule` comes third at 0.82, so the scheduling intent loses to the object of the sentence [SOURCE: advisor_recommend live run, 2026-12-12]. \"make my bot post to slack when the commit lands\" returns only `sk-git` at 0.86, through the `explicit_author` lane, and bots does not appear at all [SOURCE: advisor_recommend live run, 2026-12-12]. The cause is consistent with finding 2: neither \"nightly bot\" nor any commit-trigger or channel phrase is in the schedule or create bridge keywords [SOURCE: .skilled/skills/system-skilled-advisor/runtime/lib/scorer/projection.ts:831]. Inferred: the cause is the narrow vocabulary, not a scorer defect. A rerun after the vocabulary is widened would confirm it. Recommendation: add trigger and channel vocabulary (`nightly bot`, `bot on every commit`, `when the commit lands`, `bot posts to slack`) to the bots aliases. Pin these two prompts, plus \"grant the bot standing approval to send\" (bots skill at 0.82 with no command attached), as advisor regression fixtures. Effort S, risk low.",
+      "addedAtIteration": 6,
+      "sources": [
+        ".skilled/skills/system-skilled-advisor/runtime/lib/scorer/projection.ts:770-860, 1549-1620",
+        ".skilled/skills/system-skilled-advisor/runtime/tools/skill-graph-tools.ts:23",
+        ".skilled/skills/system-skilled-advisor/runtime/lib/daemon/watcher.ts:119",
+        ".skilled/skills/system-skilled-advisor/runtime/lib/derived/sync.ts:38-105",
+        ".skilled/skills/system-skilled-advisor/runtime/tests/command-bridges-drift-guard.vitest.ts:24-47",
+        ".skilled/skills/system-skilled-bots/mode-registry.json, command-metadata.json, hub-router.json",
+        ".skilled/scripts/git-hooks/post-commit:118-170",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:267-316",
+        ".skilled/skills/system-skilled-bots/runtime/lib/first-run-setup.ts:824-862",
+        ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:600-625",
+        ".skilled/skills/system-skilled-bots/scripts/recipe-instantiate.cjs (full survey), bot-check.cjs:70-95",
+        "Live `node .skilled/bin/skill-advisor.cjs advisor_recommend` runs on eight prompts"
+      ]
+    },
+    {
+      "id": "finding-6-1-p2-settles-iteration-4-finding-4-the-advisor-cannot-see-a-skill-installed-from-a",
+      "text": "**P2 (settles iteration 4, finding 4): The advisor cannot see a skill installed from a bot skill proposal.** The filesystem projection walks `.skilled/skills/*` and skips any folder without `graph-metadata.json` (`if (!existsSync(metadataPath)) continue;`) [SOURCE: .skilled/skills/system-skilled-advisor/runtime/lib/scorer/projection.ts:1570-1571]. The SQLite path is built by an indexer that reads only `.skilled/skills/*/graph-metadata.json` files [SOURCE: .skilled/skills/system-skilled-advisor/runtime/tools/skill-graph-tools.ts:23], the watcher keys on the same file name [SOURCE: .skilled/skills/system-skilled-advisor/runtime/lib/daemon/watcher.ts:119], and sync throws when the file is absent [SOURCE: .skilled/skills/system-skilled-advisor/runtime/lib/derived/sync.ts:38]. The proposal install writes only SKILL.md (iteration 4). So the installed skill is invisible to routing, yet it sits in the shared skills folder where it looks like a first-class skill. Recommendation: install proposals under a bots-owned skills folder that the bots loader reads and the advisor ignores by design, and say so in the review prompt. The alternative is to generate `graph-metadata.json` and `description.json` and run the skill validator before confirm. Effort M, risk med.",
+      "addedAtIteration": 6,
+      "sources": [
+        ".skilled/skills/system-skilled-advisor/runtime/lib/scorer/projection.ts:770-860, 1549-1620",
+        ".skilled/skills/system-skilled-advisor/runtime/tools/skill-graph-tools.ts:23",
+        ".skilled/skills/system-skilled-advisor/runtime/lib/daemon/watcher.ts:119",
+        ".skilled/skills/system-skilled-advisor/runtime/lib/derived/sync.ts:38-105",
+        ".skilled/skills/system-skilled-advisor/runtime/tests/command-bridges-drift-guard.vitest.ts:24-47",
+        ".skilled/skills/system-skilled-bots/mode-registry.json, command-metadata.json, hub-router.json",
+        ".skilled/scripts/git-hooks/post-commit:118-170",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:267-316",
+        ".skilled/skills/system-skilled-bots/runtime/lib/first-run-setup.ts:824-862",
+        ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:600-625",
+        ".skilled/skills/system-skilled-bots/scripts/recipe-instantiate.cjs (full survey), bot-check.cjs:70-95",
+        "Live `node .skilled/bin/skill-advisor.cjs advisor_recommend` runs on eight prompts"
+      ]
+    },
+    {
+      "id": "finding-6-5-p2-a-git-hook-bot-whose-repository-leaves-githooktrigger-off-is-silently-never-q",
+      "text": "**P2: A git-hook bot whose repository leaves `gitHookTrigger` off is silently never queued, and neither the checker nor doctor says so.** `enqueueCommit` returns an empty success when the flag is false [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:297]. The post-commit leg does not even start the CLI without a text match on the flag [SOURCE: .skilled/scripts/git-hooks/post-commit:134-135]. The flag defaults to false [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts:140]. The template only notes the dependency in a comment [SOURCE: .skilled/skills/system-skilled-bots/assets/bot-template.txt:8]. A search of `scripts/` for `gitHookTrigger` returns no hit in `bot-check.cjs`. Only first-run setup offers a step to set it [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/first-run-setup.ts:824-845]. Nothing checks that the post-commit hook is installed at all. Recommendation: add a checker invariant `trigger.git-hook-disabled` for a git-hook bot when the flag is false. Also add an advisory `trigger.git-hook-not-installed` when the repository's hooks path holds no Skilled post-commit hook. Effort S, risk low. This also feeds Q1.",
+      "addedAtIteration": 6,
+      "sources": [
+        ".skilled/skills/system-skilled-advisor/runtime/lib/scorer/projection.ts:770-860, 1549-1620",
+        ".skilled/skills/system-skilled-advisor/runtime/tools/skill-graph-tools.ts:23",
+        ".skilled/skills/system-skilled-advisor/runtime/lib/daemon/watcher.ts:119",
+        ".skilled/skills/system-skilled-advisor/runtime/lib/derived/sync.ts:38-105",
+        ".skilled/skills/system-skilled-advisor/runtime/tests/command-bridges-drift-guard.vitest.ts:24-47",
+        ".skilled/skills/system-skilled-bots/mode-registry.json, command-metadata.json, hub-router.json",
+        ".skilled/scripts/git-hooks/post-commit:118-170",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:267-316",
+        ".skilled/skills/system-skilled-bots/runtime/lib/first-run-setup.ts:824-862",
+        ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:600-625",
+        ".skilled/skills/system-skilled-bots/scripts/recipe-instantiate.cjs (full survey), bot-check.cjs:70-95",
+        "Live `node .skilled/bin/skill-advisor.cjs advisor_recommend` runs on eight prompts"
+      ]
+    },
+    {
+      "id": "finding-6-2-p2-bots-routing-vocabulary-lives-in-three-places-that-already-disagree-the-bots-",
+      "text": "**P2: Bots routing vocabulary lives in three places that already disagree.** The `/bots:create` bridge keywords are hard-coded in the scorer as `/bots:create`, `author a bot`, `write a bot` and `new bot.md` [SOURCE: .skilled/skills/system-skilled-advisor/runtime/lib/scorer/projection.ts:795]. `command-metadata.json` lists `make a workflow` and `bot recipe` as owned signals for the same command [SOURCE: .skilled/skills/system-skilled-bots/command-metadata.json:10-16]. The mode registry carries nine create aliases, including `create a bot` and `make a bot that triggers when` [SOURCE: .skilled/skills/system-skilled-bots/mode-registry.json:36]. The bridges for run, schedule and status are equally short [SOURCE: .skilled/skills/system-skilled-advisor/runtime/lib/scorer/projection.ts:813] [SOURCE: .skilled/skills/system-skilled-advisor/runtime/lib/scorer/projection.ts:831] [SOURCE: .skilled/skills/system-skilled-advisor/runtime/lib/scorer/projection.ts:849]. A drift guard reads both `ownedSignals` and `keywords` [SOURCE: .skilled/skills/system-skilled-advisor/runtime/tests/command-bridges-drift-guard.vitest.ts:24] [SOURCE: .skilled/skills/system-skilled-advisor/runtime/tests/command-bridges-drift-guard.vitest.ts:47]. Inferred: it cannot require equality, because the two lists differ today and the suite is not reported failing. What it does assert is UNKNOWN until the test body is read. Recommendation: generate the bots bridge keywords from `command-metadata.json` (or the mode registry) instead of hand-copying them into the scorer, and have the drift guard require that each owned signal reaches a bridge. Effort M, risk low.",
+      "addedAtIteration": 6,
+      "sources": [
+        ".skilled/skills/system-skilled-advisor/runtime/lib/scorer/projection.ts:770-860, 1549-1620",
+        ".skilled/skills/system-skilled-advisor/runtime/tools/skill-graph-tools.ts:23",
+        ".skilled/skills/system-skilled-advisor/runtime/lib/daemon/watcher.ts:119",
+        ".skilled/skills/system-skilled-advisor/runtime/lib/derived/sync.ts:38-105",
+        ".skilled/skills/system-skilled-advisor/runtime/tests/command-bridges-drift-guard.vitest.ts:24-47",
+        ".skilled/skills/system-skilled-bots/mode-registry.json, command-metadata.json, hub-router.json",
+        ".skilled/scripts/git-hooks/post-commit:118-170",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:267-316",
+        ".skilled/skills/system-skilled-bots/runtime/lib/first-run-setup.ts:824-862",
+        ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:600-625",
+        ".skilled/skills/system-skilled-bots/scripts/recipe-instantiate.cjs (full survey), bot-check.cjs:70-95",
+        "Live `node .skilled/bin/skill-advisor.cjs advisor_recommend` runs on eight prompts"
+      ]
+    },
+    {
+      "id": "finding-6-7-p2-spec-kit-integration-is-a-single-prompt-line-and-goals-are-not-wired-in-at-al",
+      "text": "**P2: Spec-kit integration is a single prompt line, and goals are not wired in at all.** The run prompt states either \"Bound spec folder: none. Write no spec documents.\" or \"Bound spec folder: <path>. Treat it as the answer to the spec folder question.\" [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:611-617]. The value is unvalidated (iteration 1, finding 4). A search of `runtime/lib/*.ts` for `goal` finds no file, so a bot bound to a packet never sees that packet's `goal.md`. Nothing runs the packet's continuity save or `validate.sh` after a run that wrote spec documents. Recommendation: when `spec_folder` is set, (a) the checker refuses a folder that does not exist or lacks `spec.md`, (b) the run prompt carries the packet's goal slice from `goal.cjs packet` when `goal.md` exists, and (c) an optional postcheck runs `validate.sh <folder> --strict` and records the result. Part (b) is a judgment about value; its cost is prompt budget. Effort M, risk med.",
+      "addedAtIteration": 6,
+      "sources": [
+        ".skilled/skills/system-skilled-advisor/runtime/lib/scorer/projection.ts:770-860, 1549-1620",
+        ".skilled/skills/system-skilled-advisor/runtime/tools/skill-graph-tools.ts:23",
+        ".skilled/skills/system-skilled-advisor/runtime/lib/daemon/watcher.ts:119",
+        ".skilled/skills/system-skilled-advisor/runtime/lib/derived/sync.ts:38-105",
+        ".skilled/skills/system-skilled-advisor/runtime/tests/command-bridges-drift-guard.vitest.ts:24-47",
+        ".skilled/skills/system-skilled-bots/mode-registry.json, command-metadata.json, hub-router.json",
+        ".skilled/scripts/git-hooks/post-commit:118-170",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:267-316",
+        ".skilled/skills/system-skilled-bots/runtime/lib/first-run-setup.ts:824-862",
+        ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:600-625",
+        ".skilled/skills/system-skilled-bots/scripts/recipe-instantiate.cjs (full survey), bot-check.cjs:70-95",
+        "Live `node .skilled/bin/skill-advisor.cjs advisor_recommend` runs on eight prompts"
+      ]
+    },
+    {
+      "id": "finding-6-8-p3-closes-q1-recipe-instantiation-is-well-guarded-but-the-operator-s-own-filled-",
+      "text": "**P3 (closes Q1): Recipe instantiation is well guarded, but the operator's own filled bot is not checked.** Filled values are limited to a safe character set and may hold no newline or braces [SOURCE: .skilled/skills/system-skilled-bots/scripts/recipe-instantiate.cjs:53] [SOURCE: .skilled/skills/system-skilled-bots/scripts/recipe-instantiate.cjs:221-224]. The write refuses a symlink on the path and an existing BOT.md, and uses an exclusive create [SOURCE: .skilled/skills/system-skilled-bots/scripts/recipe-instantiate.cjs:408-413]. The `--check` gate fills every recipe's samples into a temp checkout and runs the checker [SOURCE: .skilled/skills/system-skilled-bots/scripts/recipe-instantiate.cjs:254-256]. Instantiate itself, though, prints `WROTE` and the follow-up `COMMAND` lines and exits 0 without checking the file it wrote [SOURCE: .skilled/skills/system-skilled-bots/scripts/recipe-instantiate.cjs:413-416]. A value that passes the character set but is wrong for its field, such as a malformed cron expression, therefore surfaces only at the later `/doctor:bots` hand-off. Recommendation: run the checker scoped to the new bot after the write and print its verdict, which pairs with iteration 1, finding 6. Effort S, risk low.",
+      "addedAtIteration": 6,
+      "sources": [
+        ".skilled/skills/system-skilled-advisor/runtime/lib/scorer/projection.ts:770-860, 1549-1620",
+        ".skilled/skills/system-skilled-advisor/runtime/tools/skill-graph-tools.ts:23",
+        ".skilled/skills/system-skilled-advisor/runtime/lib/daemon/watcher.ts:119",
+        ".skilled/skills/system-skilled-advisor/runtime/lib/derived/sync.ts:38-105",
+        ".skilled/skills/system-skilled-advisor/runtime/tests/command-bridges-drift-guard.vitest.ts:24-47",
+        ".skilled/skills/system-skilled-bots/mode-registry.json, command-metadata.json, hub-router.json",
+        ".skilled/scripts/git-hooks/post-commit:118-170",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:267-316",
+        ".skilled/skills/system-skilled-bots/runtime/lib/first-run-setup.ts:824-862",
+        ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:600-625",
+        ".skilled/skills/system-skilled-bots/scripts/recipe-instantiate.cjs (full survey), bot-check.cjs:70-95",
+        "Live `node .skilled/bin/skill-advisor.cjs advisor_recommend` runs on eight prompts"
+      ]
+    },
+    {
+      "id": "finding-6-6-p3-inferred-a-rebase-or-cherry-pick-series-queues-one-request-per-rewritten-comm",
+      "text": "**P3 (inferred): A rebase or cherry-pick series queues one request per rewritten commit per bot.** Each request's event id is the commit SHA [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:310], so dedupe works only per SHA and there is no coalescing. The bots leg guards on the trust root, the bot-run marker and the opt-in [SOURCE: .skilled/scripts/git-hooks/post-commit:134-137] and has no rebase-in-progress check. Inferred from git behavior: recent git runs `post-commit` for each commit the sequencer creates. To confirm, rebase three commits in a scratch repository that has the flag on and count the queued requests. Recommendation: skip the leg while `rebase-merge` or `rebase-apply` exists in the git dir, or let the drain coalesce commit requests per bot to the newest SHA. Effort S, risk low.",
+      "addedAtIteration": 6,
+      "sources": [
+        ".skilled/skills/system-skilled-advisor/runtime/lib/scorer/projection.ts:770-860, 1549-1620",
+        ".skilled/skills/system-skilled-advisor/runtime/tools/skill-graph-tools.ts:23",
+        ".skilled/skills/system-skilled-advisor/runtime/lib/daemon/watcher.ts:119",
+        ".skilled/skills/system-skilled-advisor/runtime/lib/derived/sync.ts:38-105",
+        ".skilled/skills/system-skilled-advisor/runtime/tests/command-bridges-drift-guard.vitest.ts:24-47",
+        ".skilled/skills/system-skilled-bots/mode-registry.json, command-metadata.json, hub-router.json",
+        ".skilled/scripts/git-hooks/post-commit:118-170",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:267-316",
+        ".skilled/skills/system-skilled-bots/runtime/lib/first-run-setup.ts:824-862",
+        ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:600-625",
+        ".skilled/skills/system-skilled-bots/scripts/recipe-instantiate.cjs (full survey), bot-check.cjs:70-95",
+        "Live `node .skilled/bin/skill-advisor.cjs advisor_recommend` runs on eight prompts"
+      ]
+    },
+    {
+      "id": "finding-6-4-p3-the-advisor-returns-the-same-intent-in-two-row-shapes-show-the-bot-inbox-retu",
+      "text": "**P3: The advisor returns the same intent in two row shapes.** \"show the bot inbox\" returns a command-kind row `command-bots-status` with `ownerSkillId: system-skilled-bots` [SOURCE: advisor_recommend live run, 2026-12-12]. \"what did my last bot run do\" returns the skill row `system-skilled-bots` with `/bots:status` attached, and adds `mcp-browser-use` and `sk-doc` at 0.82 as runners-up [SOURCE: advisor_recommend live run, 2026-12-12]. A caller that filters by `skillId === 'system-skilled-bots'` misses the first case. Recommendation: document `ownerSkillId` as the join key in the bots SKILL routing notes, or fold command rows into their owner skill in the advisor's output. Effort S, risk low.",
+      "addedAtIteration": 6,
+      "sources": [
+        ".skilled/skills/system-skilled-advisor/runtime/lib/scorer/projection.ts:770-860, 1549-1620",
+        ".skilled/skills/system-skilled-advisor/runtime/tools/skill-graph-tools.ts:23",
+        ".skilled/skills/system-skilled-advisor/runtime/lib/daemon/watcher.ts:119",
+        ".skilled/skills/system-skilled-advisor/runtime/lib/derived/sync.ts:38-105",
+        ".skilled/skills/system-skilled-advisor/runtime/tests/command-bridges-drift-guard.vitest.ts:24-47",
+        ".skilled/skills/system-skilled-bots/mode-registry.json, command-metadata.json, hub-router.json",
+        ".skilled/scripts/git-hooks/post-commit:118-170",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:267-316",
+        ".skilled/skills/system-skilled-bots/runtime/lib/first-run-setup.ts:824-862",
+        ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:600-625",
+        ".skilled/skills/system-skilled-bots/scripts/recipe-instantiate.cjs (full survey), bot-check.cjs:70-95",
+        "Live `node .skilled/bin/skill-advisor.cjs advisor_recommend` runs on eight prompts"
+      ]
+    },
+    {
+      "id": "finding-7-5-observation-no-dispatched-child-can-queue-bot-work-directly-and-a-commit-is-the-",
+      "text": "**Observation: no dispatched child can queue bot work directly, and a commit is the one sanctioned indirect path.** The CLI refuses `enqueue`, `run`, `drain` and the other write verbs to a marked child [SOURCE: .skilled/bin/bots.cjs:328]. So a deep-loop fan-out worker or a cli-* child cannot queue a follow-up bot job. The post-commit leg deliberately clears the marker (`env -u AI_SESSION_CHILD`) so that \"a commit made by a dispatched session\" still enqueues, and it skips only commits made inside a bot run (`SKILLED_BOT_RUN_ID`) [SOURCE: .skilled/scripts/git-hooks/post-commit:128-137] [SOURCE: .skilled/scripts/git-hooks/post-commit:156]. This is consistent and documented, so no fix is proposed. Any \"deep-loop hands work to a bot\" design must go through the operator, the hook or a declared chain [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/chain.ts:5-16].",
+      "addedAtIteration": 7,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/{definition,dispatch,isolation,chain,skills,request-queue}.ts",
+        ".skilled/skills/system-skilled-bots/assets/recipes/{commit-reviewer,review-then-fix,clickup-code-review}/bot.txt",
+        ".skilled/bin/bots.cjs:52-55, 328, 448-461",
+        ".skilled/scripts/git-hooks/post-commit:120-172; .skilled/scripts/git-hooks/post-rewrite:1-23",
+        ".skilled/skills/system-skilled-advisor/runtime/tests/command-bridges-drift-guard.vitest.ts; runtime/lib/scorer/projection.ts:785-797",
+        ".skilled/skills/system-deep-loop/graph-metadata.json:32-34",
+        "wc -c of the SKILL.md files under sk-code, sk-git, system-deep-loop, system-cli-orchestration and system-skilled-bots",
+        "https://git-scm.com/docs/githooks"
+      ]
+    },
+    {
+      "id": "finding-7-4-p2-inferred-a-deep-loop-run-cannot-be-expressed-as-a-bot-because-a-bot-run-is-on",
+      "text": "**P2 (inferred): A deep-loop run cannot be expressed as a bot, because a bot run is one headless executor invocation.** The dispatch contract says \"One bot run is one headless executor invocation\" [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:5]. A `/deep:review` loop is a multi-iteration workflow whose reducer, convergence and state are owned by the command's YAML (agent contract, `.claude/agents/deep-research.md` §0 operating boundary). The bot child is told it is a non-interactive child with `AI_SESSION_CHILD=1` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:607] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:692]. No SKILL.md of system-deep-loop, sk-code or system-cli-orchestration mentions bots (grep, this iteration). Iteration 6 already observed that \"schedule a nightly bot to run the deep review\" routes to `/deep:review`, not to bots. Whether a CLI child can run a full `/deep:review:auto` loop inside one invocation and one `timeoutSeconds` budget is UNKNOWN. **Recommendation (smallest bridge):** add a `scheduled-deep-review` recipe that pins the review target and a budget sized for N iterations, plus a sentence in the system-deep-loop SKILL.md pointing scheduling requests to `/bots:create`. A first-class `runtime: {kind: deep-loop, mode: review, iterations: N}` that the drain drives one iteration at a time is the larger option. Effort S for the recipe and pointer, L for the runtime kind. Risk med, because a long loop inside one lease may hit the 10 min lease TTL that iteration 2 recorded.",
+      "addedAtIteration": 7,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/{definition,dispatch,isolation,chain,skills,request-queue}.ts",
+        ".skilled/skills/system-skilled-bots/assets/recipes/{commit-reviewer,review-then-fix,clickup-code-review}/bot.txt",
+        ".skilled/bin/bots.cjs:52-55, 328, 448-461",
+        ".skilled/scripts/git-hooks/post-commit:120-172; .skilled/scripts/git-hooks/post-rewrite:1-23",
+        ".skilled/skills/system-skilled-advisor/runtime/tests/command-bridges-drift-guard.vitest.ts; runtime/lib/scorer/projection.ts:785-797",
+        ".skilled/skills/system-deep-loop/graph-metadata.json:32-34",
+        "wc -c of the SKILL.md files under sk-code, sk-git, system-deep-loop, system-cli-orchestration and system-skilled-bots",
+        "https://git-scm.com/docs/githooks"
+      ]
+    },
+    {
+      "id": "finding-7-2-p2-the-review-recipes-hand-roll-their-own-review-rubric-and-pin-no-skill-the-one",
+      "text": "**P2: The review recipes hand-roll their own review rubric and pin no skill. The one that edits code runs in the shared tree.** `commit-reviewer` holds its whole rubric inline (\"what changed, any bug or risk you see and one fix you suggest\") with no `skills:` line [SOURCE: .skilled/skills/system-skilled-bots/assets/recipes/commit-reviewer/bot.txt:2-12]. `review-then-fix` applies fixes and runs tests after a `[NEEDS-DECISION]`, yet declares `isolation: shared` [SOURCE: .skilled/skills/system-skilled-bots/assets/recipes/review-then-fix/bot.txt:7] [SOURCE: .skilled/skills/system-skilled-bots/assets/recipes/review-then-fix/bot.txt:11]. A worktree mode already exists, built on sk-git's numbering script [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:5-12] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:47]. **Recommendation:** default `review-then-fix` to `isolation: worktree`, and have the review recipes pin sk-code's review guidance once finding 1 makes that possible. Effort S, risk low.",
+      "addedAtIteration": 7,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/{definition,dispatch,isolation,chain,skills,request-queue}.ts",
+        ".skilled/skills/system-skilled-bots/assets/recipes/{commit-reviewer,review-then-fix,clickup-code-review}/bot.txt",
+        ".skilled/bin/bots.cjs:52-55, 328, 448-461",
+        ".skilled/scripts/git-hooks/post-commit:120-172; .skilled/scripts/git-hooks/post-rewrite:1-23",
+        ".skilled/skills/system-skilled-advisor/runtime/tests/command-bridges-drift-guard.vitest.ts; runtime/lib/scorer/projection.ts:785-797",
+        ".skilled/skills/system-deep-loop/graph-metadata.json:32-34",
+        "wc -c of the SKILL.md files under sk-code, sk-git, system-deep-loop, system-cli-orchestration and system-skilled-bots",
+        "https://git-scm.com/docs/githooks"
+      ]
+    },
+    {
+      "id": "finding-7-1-p2-the-skill-pinning-caps-shut-out-most-of-the-skilled-skills-a-bot-would-want-a",
+      "text": "**P2: The skill pinning caps shut out most of the Skilled skills a bot would want, and the name grammar cannot reach a hub's modes.** A bot's named skill resolves only to `.skilled/skills/<name>/SKILL.md` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/skills.ts:64-65], with names restricted to `^[a-z0-9][a-z0-9-]*$` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/skills.ts:26], so `system-deep-loop/deep-review` or `system-cli-orchestration/cli-codex` cannot be named. One body may hold at most 16,384 bytes and the whole list at most 20,480 bytes, and an oversized body is refused, never cut [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/skills.ts:28-32] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/skills.ts:115-118]. Measured sizes: `sk-git/SKILL.md` 33,735 bytes, `system-deep-loop/deep-research/SKILL.md` 24,604 bytes, `deep-review/SKILL.md` 23,873 bytes, and every `cli-*` child except `cli-deepseek-harness` is between 19,753 and 33,318 bytes (wc -c, this iteration). `sk-code` (14,831 bytes) fits alone, but `sk-code` plus `system-deep-loop` (12,036 bytes) is 26,867 bytes, over the list cap. **Recommendation:** add a reference form, such as `skills: [{path: system-deep-loop/deep-review, mode: reference}]`. The runtime would pin the digest exactly as it does now, but tell the child to read the file instead of inlining it. Effort M, risk low (the digest pin and the refuse-on-change rule stay as they are).",
+      "addedAtIteration": 7,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/{definition,dispatch,isolation,chain,skills,request-queue}.ts",
+        ".skilled/skills/system-skilled-bots/assets/recipes/{commit-reviewer,review-then-fix,clickup-code-review}/bot.txt",
+        ".skilled/bin/bots.cjs:52-55, 328, 448-461",
+        ".skilled/scripts/git-hooks/post-commit:120-172; .skilled/scripts/git-hooks/post-rewrite:1-23",
+        ".skilled/skills/system-skilled-advisor/runtime/tests/command-bridges-drift-guard.vitest.ts; runtime/lib/scorer/projection.ts:785-797",
+        ".skilled/skills/system-deep-loop/graph-metadata.json:32-34",
+        "wc -c of the SKILL.md files under sk-code, sk-git, system-deep-loop, system-cli-orchestration and system-skilled-bots",
+        "https://git-scm.com/docs/githooks"
+      ]
+    },
+    {
+      "id": "finding-7-6-p3-bot-commits-carry-no-bot-identity-a-grep-of-runtime-lib-ts-for-git-author-git",
+      "text": "**P3: Bot commits carry no bot identity.** A grep of `runtime/lib/*.ts` for `GIT_AUTHOR`, `GIT_COMMITTER`, `user.name` or commit identity finds nothing. The child environment adds only `AI_SESSION_CHILD` and `SKILLED_BOT_RUN_ID` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:691-692]. So a bot's commit in a worktree is authored as the operator and cannot be told from the operator's own work in history (inferred from the absence). Where sk-git's commit-identity rule lives is UNKNOWN: its SKILL.md has no \"identity\" match. **Recommendation:** have `buildGuardEnv` add a `Skilled-Bot: <id> run <runId>` trailer through a commit-msg template, or set `GIT_COMMITTER_NAME`, after checking sk-git's identity contract. Effort S, risk low.",
+      "addedAtIteration": 7,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/{definition,dispatch,isolation,chain,skills,request-queue}.ts",
+        ".skilled/skills/system-skilled-bots/assets/recipes/{commit-reviewer,review-then-fix,clickup-code-review}/bot.txt",
+        ".skilled/bin/bots.cjs:52-55, 328, 448-461",
+        ".skilled/scripts/git-hooks/post-commit:120-172; .skilled/scripts/git-hooks/post-rewrite:1-23",
+        ".skilled/skills/system-skilled-advisor/runtime/tests/command-bridges-drift-guard.vitest.ts; runtime/lib/scorer/projection.ts:785-797",
+        ".skilled/skills/system-deep-loop/graph-metadata.json:32-34",
+        "wc -c of the SKILL.md files under sk-code, sk-git, system-deep-loop, system-cli-orchestration and system-skilled-bots",
+        "https://git-scm.com/docs/githooks"
+      ]
+    },
+    {
+      "id": "finding-7-7-settles-iteration-6-finding-6-partially-amends-queue-a-second-request-and-rebase",
+      "text": "**Settles iteration 6, finding 6 (partially): amends queue a second request, and rebase behaviour is not covered by the documentation.** The githooks documentation says post-commit \"is invoked by git-commit\" and names no other command [SOURCE: https://git-scm.com/docs/githooks]. `git commit --amend` is a git-commit call, so an amend fires the leg with a new HEAD SHA. The request's event id is that SHA [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:305-309], so an amend queues a fresh request per git-hook bot next to the one for the pre-amend commit. Whether `git rebase` or `cherry-pick` fire post-commit per replayed commit is not stated in the documentation. It is UNKNOWN here because git was not run, per the run's constraint. The repository's post-rewrite hook, which receives `<old> <new>` pairs on stdin for amend and rebase [SOURCE: https://git-scm.com/docs/githooks], has no bots leg and ignores those pairs [SOURCE: .skilled/scripts/git-hooks/post-rewrite:5-10]. **Recommendation:** add a bots leg to post-rewrite that marks requests for rewritten old SHAs as superseded, or key commit requests by `git patch-id` instead of the SHA. Effort M, risk low.",
+      "addedAtIteration": 7,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/{definition,dispatch,isolation,chain,skills,request-queue}.ts",
+        ".skilled/skills/system-skilled-bots/assets/recipes/{commit-reviewer,review-then-fix,clickup-code-review}/bot.txt",
+        ".skilled/bin/bots.cjs:52-55, 328, 448-461",
+        ".skilled/scripts/git-hooks/post-commit:120-172; .skilled/scripts/git-hooks/post-rewrite:1-23",
+        ".skilled/skills/system-skilled-advisor/runtime/tests/command-bridges-drift-guard.vitest.ts; runtime/lib/scorer/projection.ts:785-797",
+        ".skilled/skills/system-deep-loop/graph-metadata.json:32-34",
+        "wc -c of the SKILL.md files under sk-code, sk-git, system-deep-loop, system-cli-orchestration and system-skilled-bots",
+        "https://git-scm.com/docs/githooks"
+      ]
+    },
+    {
+      "id": "finding-7-8-settles-iteration-6-s-unknown-the-drift-guard-checks-each-routing-source-against",
+      "text": "**Settles iteration 6's UNKNOWN: the drift guard checks each routing source against its own projection, not that the sources agree.** The main assertion compares the generated `command-bridges.generated.json` with the inventory derived from command metadata and doctor routes [SOURCE: .skilled/skills/system-skilled-advisor/runtime/tests/command-bridges-drift-guard.vitest.ts:375-388]. `inventoryEntry` drops only the derived `runtime` block, so `ownedSignals` are compared [SOURCE: .skilled/skills/system-skilled-advisor/runtime/tests/command-bridges-drift-guard.vitest.ts:223-228]. The hand-written `/bots:create` row, with its own keyword list [SOURCE: .skilled/skills/system-skilled-advisor/runtime/lib/scorer/projection.ts:785-797], is held to a separate compatibility snapshot, and the Python bridges are held to that snapshot byte for byte [SOURCE: .skilled/skills/system-skilled-advisor/runtime/tests/command-bridges-drift-guard.vitest.ts:447-473]. No assertion found requires the hand-written keywords to match `command-metadata.json`'s `ownedSignals`, so the three-way disagreement from iteration 6 passes the guard (inferred from the assertions read; the remaining tests between lines 90 and 360 are helper code). **Recommendation:** one added assertion that each hand-written bridge's keywords are a subset of the owning command's `ownedSignals`, or derive the row from metadata. Effort S, risk low.",
+      "addedAtIteration": 7,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/{definition,dispatch,isolation,chain,skills,request-queue}.ts",
+        ".skilled/skills/system-skilled-bots/assets/recipes/{commit-reviewer,review-then-fix,clickup-code-review}/bot.txt",
+        ".skilled/bin/bots.cjs:52-55, 328, 448-461",
+        ".skilled/scripts/git-hooks/post-commit:120-172; .skilled/scripts/git-hooks/post-rewrite:1-23",
+        ".skilled/skills/system-skilled-advisor/runtime/tests/command-bridges-drift-guard.vitest.ts; runtime/lib/scorer/projection.ts:785-797",
+        ".skilled/skills/system-deep-loop/graph-metadata.json:32-34",
+        "wc -c of the SKILL.md files under sk-code, sk-git, system-deep-loop, system-cli-orchestration and system-skilled-bots",
+        "https://git-scm.com/docs/githooks"
+      ]
+    },
+    {
+      "id": "finding-7-3-strength-with-a-coupling-risk-cli-executors-as-bot-runners-already-exist-they-ar",
+      "text": "**Strength with a coupling risk: CLI executors as bot runners already exist. They are reached through deep-loop internals by relative path, with no declared contract.** A bot's runtime kind is checked against deep-loop's `EXECUTOR_KINDS` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:16] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:584]. The command comes from deep-loop's fan-out `buildLineageCommand` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:829-853], and the spawn and environment come from `executor-audit` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:23], so \"a bot run is confined and receipted exactly like a loop iteration\" [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:11-12]. The import reaches into `../../../system-deep-loop/runtime/scripts/fanout-run.cjs` through `requireCjs` and a hand-written `FanoutModule` interface [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:245-259]. Deep-loop records the edge only as graph metadata [SOURCE: .skilled/skills/system-deep-loop/graph-metadata.json:32-34]. **Recommendation:** add a bots-side contract test that loads `fanout-run.cjs` and asserts the `FanoutModule` shape plus the `EXECUTOR_KINDS` list, so a deep-loop refactor fails a test instead of a nightly bot run. Effort S, risk low.",
+      "addedAtIteration": 7,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/{definition,dispatch,isolation,chain,skills,request-queue}.ts",
+        ".skilled/skills/system-skilled-bots/assets/recipes/{commit-reviewer,review-then-fix,clickup-code-review}/bot.txt",
+        ".skilled/bin/bots.cjs:52-55, 328, 448-461",
+        ".skilled/scripts/git-hooks/post-commit:120-172; .skilled/scripts/git-hooks/post-rewrite:1-23",
+        ".skilled/skills/system-skilled-advisor/runtime/tests/command-bridges-drift-guard.vitest.ts; runtime/lib/scorer/projection.ts:785-797",
+        ".skilled/skills/system-deep-loop/graph-metadata.json:32-34",
+        "wc -c of the SKILL.md files under sk-code, sk-git, system-deep-loop, system-cli-orchestration and system-skilled-bots",
+        "https://git-scm.com/docs/githooks"
+      ]
+    },
+    {
+      "id": "finding-8-7-confirmed-strengths-no-recommendation-secrets-are-read-from-stdin-only-never-fro",
+      "text": "**Confirmed strengths (no recommendation):** secrets are read from stdin only, never from argv; the value is read back before the index row is written; every write takes the folder lock [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/secrets.ts:5-17]. The keychain account is scoped per identity [SOURCE: .skilled/skills/system-skilled-bots/feature-catalog/vault/secret-vault.md:26]. Posture refuses the `native` executor and admits gate-only sandboxes for read-only work alone [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/posture.ts:5-12]. `danger-full-access` needs the install grant [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/posture.ts:108]. Untrusted labels wrap request text and conversation history [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:433-434] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/conversation.ts:55]. The channel send queue backs off 0/5/25/120/600 s [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-queue.ts:32].",
+      "addedAtIteration": 8,
+      "sources": [
+        "runtime/lib: secrets.ts, dispatch.ts, delivery.ts, posture.ts, injection-scan.ts, approval-ladder.ts, runner.ts, channel-telegram.ts, channel-slack.ts, channel-signal.ts, channel-queue.ts, plist-render.ts, systemd-render.ts, installer.ts, launchctl-print.ts, state-root.ts, definition.ts, conversation.ts",
+        "feature-catalog/vault/secret-vault.md",
+        "reference: turnstone-main/docs/architecture.md (untrusted, documentation only)"
+      ]
+    },
+    {
+      "id": "finding-8-3-p2-closes-q2-s-open-part-kept-alive-jobs-restart-after-any-exit-on-a-fixed-60-s-",
+      "text": "**P2 (closes Q2's open part): kept-alive jobs restart after any exit on a fixed 60 s throttle, and nothing flags a crash loop.** The listener, event-intake, Signal-daemon and WhatsApp-tunnel jobs are all rendered `RunAtLoad: true, KeepAlive: true` with a `ThrottleInterval` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/plist-render.ts:441-474] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/plist-render.ts:511-516] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/plist-render.ts:548-553] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/plist-render.ts:588-593]. The throttles are constants of 60 s [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/installer.ts:205-211]. On Linux the same job becomes `Restart=always` with `RestartSec=<throttle>` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/systemd-render.ts:238-241]. A first install is held disabled until the operator enables it [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/plist-render.ts:444-445]. Transient network faults are handled inside each process (finding 2). A process that exits on a deterministic fault, such as a bad config or a missing binary, restarts every 60 s indefinitely. Because `RestartSec=60` is well above systemd's default start-rate window, the systemd start limit never trips either (inferred from the systemd defaults; the default window was not checked in this repo). Status does parse `runs` and `last exit code` from `launchctl print` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/launchctl-print.ts:54-92], but no code was found that combines those two readings into a \"crash-looping\" verdict. **Recommendation:** have status and doctor report `crash-looping` when `runs` rises between two reads and `last exit code` is non-zero. Optionally, make a listener exit 0 on a terminal credential rejection and render `KeepAlive: {SuccessfulExit: false}`, so a deliberate stop stays stopped. Effort S, risk low.",
+      "addedAtIteration": 8,
+      "sources": [
+        "runtime/lib: secrets.ts, dispatch.ts, delivery.ts, posture.ts, injection-scan.ts, approval-ladder.ts, runner.ts, channel-telegram.ts, channel-slack.ts, channel-signal.ts, channel-queue.ts, plist-render.ts, systemd-render.ts, installer.ts, launchctl-print.ts, state-root.ts, definition.ts, conversation.ts",
+        "feature-catalog/vault/secret-vault.md",
+        "reference: turnstone-main/docs/architecture.md (untrusted, documentation only)"
+      ]
+    },
+    {
+      "id": "finding-8-4-p2-secrets-are-isolated-between-bots-by-detection-not-by-access-control-the-code",
+      "text": "**P2: Secrets are isolated between bots by detection, not by access control.** The code says plainly that every stored value joins the check map \"because any bot child runs as the same OS user and can read any stored value\" [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:378-379]. The feature catalog says the same [SOURCE: .skilled/skills/system-skilled-bots/feature-catalog/vault/secret-vault.md:18]. The file store is 0600 owned by that same user [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/secrets.ts:5-6] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/secrets.ts:436]. The backstop is a literal-match detector: exact known values plus known prefixes [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:404-417]. Delivery withholds any match and fails closed when the store is unreadable [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/delivery.ts:362-398]. Inferred: an injected bot child that can read the state root could read another bot's `<name>.value` and send it out in encoded form (base64, hex or split), which an exact-literal matcher does not see. It could also send it through the executor's own network access, which never passes through delivery. Whether each executor's sandbox blocks reads of the state root, and whether it allows network egress, is UNKNOWN. The next step is to check the deep-loop executor tables that posture reads. **Recommendation:** (a) state the same-user threat model in the user guide; (b) add base64, hex and URL-encoded variants of each stored value to `secret-matcher` (cheap, low false-positive rate); (c) for the file backend, explore keeping values where a `workspace-write` sandbox is denied reads (inferred to be feasible only for some executor kinds). Effort M, risk med.",
+      "addedAtIteration": 8,
+      "sources": [
+        "runtime/lib: secrets.ts, dispatch.ts, delivery.ts, posture.ts, injection-scan.ts, approval-ladder.ts, runner.ts, channel-telegram.ts, channel-slack.ts, channel-signal.ts, channel-queue.ts, plist-render.ts, systemd-render.ts, installer.ts, launchctl-print.ts, state-root.ts, definition.ts, conversation.ts",
+        "feature-catalog/vault/secret-vault.md",
+        "reference: turnstone-main/docs/architecture.md (untrusted, documentation only)"
+      ]
+    },
+    {
+      "id": "finding-8-1-p2-standing-grants-ignore-where-a-run-came-from-so-an-injected-request-still-get",
+      "text": "**P2: Standing grants ignore where a run came from, so an injected request still gets its actions approved automatically.** `decideApproval` takes only the action kind and the live grant. A grant answers whenever `kind !== 'other'` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/approval-ladder.ts:77-82]. Injection warnings are written on the request record and the run record [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:206-207] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:318-319]. A grep finds `injection` only in `injection-scan`, `request-drain`, `request-record`, `run-history`, `runner` and `run-record`, never in an approval module. The scan is audit-only by design [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/injection-scan.ts:7-10]. So a chat message that trips a `high` rule such as `override-instructions` still starts a run, and that run's parked \"send\" question is answered by the bot's standing send grant without the operator seeing it. This is a different gap from iteration 3, finding 4: that finding is about how broad a grant is, and this one is about provenance. **Recommendation:** when the triggering request carries a `high` injection warning or an untrusted channel origin, ignore standing grants for that run so the action falls back to asking. This does not refuse anything, so it stays compatible with the audit-only rule. Effort S, risk low: it only adds asks.",
+      "addedAtIteration": 8,
+      "sources": [
+        "runtime/lib: secrets.ts, dispatch.ts, delivery.ts, posture.ts, injection-scan.ts, approval-ladder.ts, runner.ts, channel-telegram.ts, channel-slack.ts, channel-signal.ts, channel-queue.ts, plist-render.ts, systemd-render.ts, installer.ts, launchctl-print.ts, state-root.ts, definition.ts, conversation.ts",
+        "feature-catalog/vault/secret-vault.md",
+        "reference: turnstone-main/docs/architecture.md (untrusted, documentation only)"
+      ]
+    },
+    {
+      "id": "finding-8-2-p2-the-telegram-listener-treats-a-revoked-token-as-a-transient-failure-retrying-",
+      "text": "**P2: The Telegram listener treats a revoked token as a transient failure, retrying every 5 s forever and logging every attempt.** The poll result has only `poll-conflict` and `poll-failed` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:135]. The loop logs each `poll-failed` and sleeps a fixed `TELEGRAM_POLL_RETRY_MS` = 5 000 [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:937-943] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:69]. The probe does tell an HTTP 401 apart as `rejected` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:397-398], but the poll loop does not use that. Slack reconnects on a fixed 2 s [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-slack.ts:72]. Signal already has a capped backoff from 2 s to 60 s [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-signal.ts:68-72]. The three listeners therefore handle the same failure three different ways. **Recommendation:** add one capped exponential backoff helper for every listener and intake loop, modelled on Signal's. Turn an auth rejection (401/403) into a terminal \"credential rejected\" state that stops polling and raises one needs-you item. A reference idea fits here: turnstone uses a capped exponential cooldown of 30 s base and 5 min max [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-skilled-bots/context/repositories/turnstone-main/docs/architecture.md:1031] (reference repo, untrusted, documentation only). Effort S-M, risk low.",
+      "addedAtIteration": 8,
+      "sources": [
+        "runtime/lib: secrets.ts, dispatch.ts, delivery.ts, posture.ts, injection-scan.ts, approval-ladder.ts, runner.ts, channel-telegram.ts, channel-slack.ts, channel-signal.ts, channel-queue.ts, plist-render.ts, systemd-render.ts, installer.ts, launchctl-print.ts, state-root.ts, definition.ts, conversation.ts",
+        "feature-catalog/vault/secret-vault.md",
+        "reference: turnstone-main/docs/architecture.md (untrusted, documentation only)"
+      ]
+    },
+    {
+      "id": "finding-8-6-p3-a-bot-can-name-only-one-secret-secrets-is-a-single-string-source-skilled-skil",
+      "text": "**P3: A bot can name only one secret.** `secrets` is a single string [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:76] and is validated as one name [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:427]. A bot that needs two credentials, for example a tracker token and a chat token, cannot declare both. Inferred: authors would work around this by storing a combined value, which weakens prefix matching. **Recommendation:** accept a list, keep one env key per name, and record all of them on `posture.secretsUsed`. Effort S-M, risk low.",
+      "addedAtIteration": 8,
+      "sources": [
+        "runtime/lib: secrets.ts, dispatch.ts, delivery.ts, posture.ts, injection-scan.ts, approval-ladder.ts, runner.ts, channel-telegram.ts, channel-slack.ts, channel-signal.ts, channel-queue.ts, plist-render.ts, systemd-render.ts, installer.ts, launchctl-print.ts, state-root.ts, definition.ts, conversation.ts",
+        "feature-catalog/vault/secret-vault.md",
+        "reference: turnstone-main/docs/architecture.md (untrusted, documentation only)"
+      ]
+    },
+    {
+      "id": "finding-8-5-p3-job-logs-grow-without-bound-kept-alive-and-scheduled-jobs-append-stdout-and-s",
+      "text": "**P3: Job logs grow without bound.** Kept-alive and scheduled jobs append stdout and stderr to `agent-logs/<label>.log` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:662-663] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/plist-render.ts:396-397]. systemd writes with `append:` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/systemd-render.ts:242-243]. A grep finds `agent-logs` only where the path is built, never in a prune or rotation path, and no rotation code exists in `runtime/lib`. Combined with finding 2, a revoked Telegram token writes one line every 5 s, roughly 17 000 lines a day, with no limit. **Recommendation:** have `bots prune` (or doctor) cap each agent log by size, for example truncating to its last N KB. Effort S, risk low.",
+      "addedAtIteration": 8,
+      "sources": [
+        "runtime/lib: secrets.ts, dispatch.ts, delivery.ts, posture.ts, injection-scan.ts, approval-ladder.ts, runner.ts, channel-telegram.ts, channel-slack.ts, channel-signal.ts, channel-queue.ts, plist-render.ts, systemd-render.ts, installer.ts, launchctl-print.ts, state-root.ts, definition.ts, conversation.ts",
+        "feature-catalog/vault/secret-vault.md",
+        "reference: turnstone-main/docs/architecture.md (untrusted, documentation only)"
+      ]
+    },
+    {
+      "id": "finding-8-8-test-coverage-note-partial-feeds-q5-part-b-tests-exist-for-injection-scan-postur",
+      "text": "**Test-coverage note (partial, feeds Q5 part B):** tests exist for `injection-scan`, `posture`, `secrets`, `secret-matcher`, `delivery`, `event-intake` and the systemd backend (a test directory listing). No test file named for the Telegram, Slack or Signal listener loops was found, so the auth-rejection retry path in finding 2 is inferred to be untested. Grepping the test bodies for `poll-failed` is the confirming step.",
+      "addedAtIteration": 8,
+      "sources": [
+        "runtime/lib: secrets.ts, dispatch.ts, delivery.ts, posture.ts, injection-scan.ts, approval-ladder.ts, runner.ts, channel-telegram.ts, channel-slack.ts, channel-signal.ts, channel-queue.ts, plist-render.ts, systemd-render.ts, installer.ts, launchctl-print.ts, state-root.ts, definition.ts, conversation.ts",
+        "feature-catalog/vault/secret-vault.md",
+        "reference: turnstone-main/docs/architecture.md (untrusted, documentation only)"
+      ]
+    },
+    {
+      "id": "finding-9-5-p2-settles-iteration-8-s-unknown-the-executor-tables-model-write-confinement-onl",
+      "text": "**P2 (settles iteration 8's UNKNOWN): the executor tables model write confinement only. No executor kind declares a read boundary around the state root or a network policy, so the vault is readable by every bot child.** `EXECUTOR_PREVENTIVE_SANDBOX_CAPABILITY` is true only for `cli-codex`, `cli-cursor` and `cli-deepseek-harness`, and its comments describe write confinement (\"Workspace-write blocks home writes\") [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:299-323]. The other kinds have tool gates only: an approval mode, an `external_directory` deny that covers file tools but not Bash, or a read allowlist [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:281-297]. The table has no network column, and a grep of `executor-config.ts` for \"network\" finds nothing. Bots posture admits a tool-gate kind for `read-only` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/posture.ts:59-63], and read-only by definition keeps read tools, so such a bot can read any file the user can read, including `<name>.value` (inferred). Whether Codex or Cursor's OS sandboxes also deny reads outside the workspace or deny network by default is not recorded in this repo. That is UNKNOWN here, and it should be confirmed against each CLI's own documentation rather than assumed. **Recommendation:** (a) treat iteration 8's same-user threat model as confirmed for every tool-gate kind and say so in the user guide. (b) For the file vault backend, prefer the OS keychain backend wherever posture allows, because a keychain item needs an interactive or ACL-granted access, not a plain file read (inferred). (c) Add a `readsStateRoot` / `network` axis to the capability table only once someone has verified each CLI's behaviour. Effort M, risk med.",
+      "addedAtIteration": 9,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/tests/ (listing, plus channel-transports, retry, race, queue-property, runner-kill, runner)",
+        ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts, request-drain.ts, status.ts, posture.ts, definition.ts, result-ledger.ts",
+        ".skilled/bin/bots.cjs",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts",
+        "feature-catalog/ and manual-testing-playbook/ category counts",
+        "Reference: REFERENCE-REPOS.md, software-agent-sdk stuck-detector.ts, background-agents sandbox-shutdown.ts and checkpoint-settlement.ts"
+      ]
+    },
+    {
+      "id": "finding-9-2-p2-the-listener-status-row-cannot-show-a-listener-that-is-failing-listenerstatus",
+      "text": "**P2: The listener status row cannot show a listener that is failing.** `ListenerStatusRow` holds only `state: 'up' | 'down'` and `since`, both taken from the listen lease [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/status.ts:150-157]. A Telegram listener that retries a revoked token every 5 s still holds its lease, so status reports it as `up` (inferred, from finding 1 and the lease-based row). Status does flag a non-zero launchd last exit code for jobs [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/status.ts:383], but a listener that loops never exits. Reference: background-agents reports `heartbeat_age_ms` and judges staleness with `evaluateHeartbeatHealth` instead of trusting presence [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-skilled-bots/context/repositories/background-agents-main/packages/control-plane/src/session/sandbox-shutdown.ts:1405] [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-skilled-bots/context/repositories/background-agents-main/packages/control-plane/src/session/checkpoint-settlement.ts:68]. **Recommendation:** have the listener write `lastPollOk` and `lastPollError` (plus a consecutive-failure count) beside its lease. Extend the row to `up | degraded | down` with the last error, and have `/doctor:bots` flag `degraded`. Effort M, risk low.",
+      "addedAtIteration": 9,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/tests/ (listing, plus channel-transports, retry, race, queue-property, runner-kill, runner)",
+        ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts, request-drain.ts, status.ts, posture.ts, definition.ts, result-ledger.ts",
+        ".skilled/bin/bots.cjs",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts",
+        "feature-catalog/ and manual-testing-playbook/ category counts",
+        "Reference: REFERENCE-REPOS.md, software-agent-sdk stuck-detector.ts, background-agents sandbox-shutdown.ts and checkpoint-settlement.ts"
+      ]
+    },
+    {
+      "id": "finding-9-1-p2-the-telegram-listener-loop-the-path-that-has-the-revoked-token-defect-has-no-",
+      "text": "**P2: The Telegram listener loop, the path that has the revoked-token defect, has no test. Only its single poll is tested.** The loop is `while (running) { pollOnce(); log on poll-failed; sleep 5 s or 2 s }` and has no branch for an auth failure [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:931-943] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:69]. The transport tests drive only `pollOnce()` for Telegram [SOURCE: .skilled/skills/system-skilled-bots/runtime/tests/channel-transports.vitest.ts:455] [SOURCE: .skilled/skills/system-skilled-bots/runtime/tests/channel-transports.vitest.ts:592]. The one 401 Telegram fixture is used for `deleteWebhook` during the probe, not for `getUpdates` [SOURCE: .skilled/skills/system-skilled-bots/runtime/tests/channel-transports.vitest.ts:623]. Slack's `start()` loop is tested [SOURCE: .skilled/skills/system-skilled-bots/runtime/tests/channel-transports.vitest.ts:853], so the gap is specific to Telegram. The `channel-telegram`, `channel-slack`, `channel-signal`, `channel-whatsapp`, `channel-terminal`, `request-drain`, `run-context`, `event-adapters`, `plist-render`, `systemd-render`, `systemd-seams` and `launchctl-print` modules have no test file named after them. Some are covered indirectly, for example request-drain through `retry`, `race` and `drain-lanes`. This confirms iteration 8's inferred finding 8 and narrows it. **Recommendation:** when the auth-stop fix lands, add a `start()` test with a `getUpdates` 401 fixture. It should assert that the loop ends, that the reason is auth-revoked and that exactly one log line is written. Effort S, risk low.",
+      "addedAtIteration": 9,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/tests/ (listing, plus channel-transports, retry, race, queue-property, runner-kill, runner)",
+        ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts, request-drain.ts, status.ts, posture.ts, definition.ts, result-ledger.ts",
+        ".skilled/bin/bots.cjs",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts",
+        "feature-catalog/ and manual-testing-playbook/ category counts",
+        "Reference: REFERENCE-REPOS.md, software-agent-sdk stuck-detector.ts, background-agents sandbox-shutdown.ts and checkpoint-settlement.ts"
+      ]
+    },
+    {
+      "id": "finding-9-3-p2-two-p1-runtime-findings-have-no-catching-test-and-one-existing-test-locks-in-",
+      "text": "**P2: Two P1 runtime findings have no catching test, and one existing test locks in the behaviour a fix would change.** (a) Runner signal handling (iteration 2, finding 1): none of the bots runtime or drain code registers a SIGTERM or SIGHUP handler. The only `process.on('SIGTERM')` sites in the CLI belong to the chat and listen verbs [SOURCE: .skilled/bin/bots.cjs:1459] [SOURCE: .skilled/bin/bots.cjs:2171]. No test mentions SIGHUP. The kill test asserts the current outcome, `reason: 'unknown', class: 'environment'` [SOURCE: .skilled/skills/system-skilled-bots/runtime/tests/runner-kill.vitest.ts:89], so the runner-killed reason recommended by iteration 2 (finding 2) must update this assertion. (b) Drain retry of budget failures (iteration 2, finding 3): `routeOutcome` sends every failure that is not in `NO_RETRY_FAILURES` to `retry` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:195] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:225-229], and that set does not hold `maxDurationReached`. `retry.vitest.ts` tests the bound, busy bots, refusals, already-ran runs and a missing executor, but no budget failure [SOURCE: .skilled/skills/system-skilled-bots/runtime/tests/retry.vitest.ts:20-115]. `maxDurationReached` appears only in a runner record assertion [SOURCE: .skilled/skills/system-skilled-bots/runtime/tests/runner.vitest.ts:447]. **Recommendation:** add a table-driven `routeOutcome` test, one row per failure reason, so changing a retry policy becomes an explicit, reviewed diff. Pair it with the signal-handler fix and a SIGTERM-to-runner test. Effort S, risk low.",
+      "addedAtIteration": 9,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/tests/ (listing, plus channel-transports, retry, race, queue-property, runner-kill, runner)",
+        ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts, request-drain.ts, status.ts, posture.ts, definition.ts, result-ledger.ts",
+        ".skilled/bin/bots.cjs",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts",
+        "feature-catalog/ and manual-testing-playbook/ category counts",
+        "Reference: REFERENCE-REPOS.md, software-agent-sdk stuck-detector.ts, background-agents sandbox-shutdown.ts and checkpoint-settlement.ts"
+      ]
+    },
+    {
+      "id": "finding-9-7-p3-reference-idea-partially-new-pattern-based-stuck-detection-would-complement-t",
+      "text": "**P3 (reference idea, partially new): pattern-based stuck detection would complement the silence watchdog.** OpenHands SDK's `StuckDetector` flags repeated action-observation cycles, repeated action-error cycles and monologues over the recent events, with per-pattern thresholds (for example monologue 4) and a description naming the repeated tool [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-skilled-bots/context/repositories/software-agent-sdk-main/clients/typescript/src/conversation/stuck-detector.ts:39] [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-skilled-bots/context/repositories/software-agent-sdk-main/clients/typescript/src/conversation/stuck-detector.ts:177-210]. Bots' `stall_minutes` ends a run only when the child writes *nothing* [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:106-107]. A child that loops on the same failing tool call keeps writing, so the watchdog never fires, and only the duration budget stops it, which the drain may then retry (finding 3). **Recommendation:** for executors that stream events, add an optional `stuck` judge in the runner that counts identical consecutive tool-error lines and ends the run with reason `stuck-loop`, which is not retried. Effort M, risk med (false positives on legitimate polling).",
+      "addedAtIteration": 9,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/tests/ (listing, plus channel-transports, retry, race, queue-property, runner-kill, runner)",
+        ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts, request-drain.ts, status.ts, posture.ts, definition.ts, result-ledger.ts",
+        ".skilled/bin/bots.cjs",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts",
+        "feature-catalog/ and manual-testing-playbook/ category counts",
+        "Reference: REFERENCE-REPOS.md, software-agent-sdk stuck-detector.ts, background-agents sandbox-shutdown.ts and checkpoint-settlement.ts"
+      ]
+    },
+    {
+      "id": "finding-9-6-p3-coverage-of-the-feature-catalog-and-the-manual-playbook-is-uneven-and-channel",
+      "text": "**P3: Coverage of the feature catalog and the manual playbook is uneven, and channels are the thinnest.** The playbook holds 52 terminal-screen and 32 conversations scenarios but only 2 channel scenarios (`queue-unknown-not-retried`, `setup-sheet-prints-plain`). None covers a listener failure, a revoked token or a restart loop [SOURCE: .skilled/skills/system-skilled-bots/manual-testing-playbook/channels/queue-unknown-not-retried.md:1] [SOURCE: .skilled/skills/system-skilled-bots/manual-testing-playbook/channels/setup-sheet-prints-plain.md:1]. The feature catalog has no channels category. Messaging lives in one `operator-loop/messaging-channels.md` entry [SOURCE: .skilled/skills/system-skilled-bots/feature-catalog/operator-loop/messaging-channels.md:1]. **Recommendation:** add playbook scenarios for a revoked token, a listener crash loop and a degraded listener in status, written together with the fixes in findings 1 and 2. Effort S, risk low.",
+      "addedAtIteration": 9,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/tests/ (listing, plus channel-transports, retry, race, queue-property, runner-kill, runner)",
+        ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts, request-drain.ts, status.ts, posture.ts, definition.ts, result-ledger.ts",
+        ".skilled/bin/bots.cjs",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts",
+        "feature-catalog/ and manual-testing-playbook/ category counts",
+        "Reference: REFERENCE-REPOS.md, software-agent-sdk stuck-detector.ts, background-agents sandbox-shutdown.ts and checkpoint-settlement.ts"
+      ]
+    },
+    {
+      "id": "finding-9-4-p3-the-drain-claim-race-is-tested-for-the-common-case-the-stale-sidecar-deletion",
+      "text": "**P3: The drain claim race is tested for the common case. The stale-sidecar deletion path is only partly covered.** `race.vitest.ts` runs concurrent drains for several rounds and asserts one run record per request, and it covers orphaned claims [SOURCE: .skilled/skills/system-skilled-bots/runtime/tests/race.vitest.ts:78-79] [SOURCE: .skilled/skills/system-skilled-bots/runtime/tests/race.vitest.ts:124-156]. A property test holds the queue laws over random enqueue, claim, crash and retry sequences [SOURCE: .skilled/skills/system-skilled-bots/runtime/tests/queue-property.vitest.ts:187-188]. Whether any of these produces two drains racing on a *stale* owner sidecar (iteration 3, finding 1) is UNKNOWN without reading the generator. The next check is the claim-step arms in `queue-property.vitest.ts`. **Recommendation:** add one deterministic test that plants a stale sidecar, lets two claimers race and asserts the winner's sidecar survives. Effort S, risk low.",
+      "addedAtIteration": 9,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/tests/ (listing, plus channel-transports, retry, race, queue-property, runner-kill, runner)",
+        ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts, request-drain.ts, status.ts, posture.ts, definition.ts, result-ledger.ts",
+        ".skilled/bin/bots.cjs",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts",
+        "feature-catalog/ and manual-testing-playbook/ category counts",
+        "Reference: REFERENCE-REPOS.md, software-agent-sdk stuck-detector.ts, background-agents sandbox-shutdown.ts and checkpoint-settlement.ts"
+      ]
+    },
+    {
+      "id": "finding-9-8-q1-tick-iteration-6-closed-q1-s-remaining-parts-the-recipe-to-checker-hand-off-o",
+      "text": "**Q1 tick.** Iteration 6 closed Q1's remaining parts (the recipe-to-checker hand-off), on top of iteration 1's eleven format and checker findings. This iteration found no Q1 evidence that reopens it, so Q1 is marked answered. With iteration 8 (reliability and security) and this iteration (observability, tests, reference ideas), every facet of Q5 now has evidence-backed recommendations, so Q5 is marked answered too.",
+      "addedAtIteration": 9,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/tests/ (listing, plus channel-transports, retry, race, queue-property, runner-kill, runner)",
+        ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts, request-drain.ts, status.ts, posture.ts, definition.ts, result-ledger.ts",
+        ".skilled/bin/bots.cjs",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts",
+        "feature-catalog/ and manual-testing-playbook/ category counts",
+        "Reference: REFERENCE-REPOS.md, software-agent-sdk stuck-detector.ts, background-agents sandbox-shutdown.ts and checkpoint-settlement.ts"
+      ]
+    },
+    {
+      "id": "finding-10-8-code-path-confirmed-race-still-inferred-the-stale-sidecar-deletion-writeowner-re",
+      "text": "**Code path confirmed, race still inferred: the stale-sidecar deletion.** `writeOwner` removes a dead holder's sidecar and retries [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:542-545], and a lost rename deletes the path it wrote [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:562-566]. That path can by then hold the winning drain's sidecar. A two-claimer test is needed to prove the race [INFERENCE: interleaving was not executed, per the no-tests constraint].",
+      "addedAtIteration": 10,
+      "sources": []
+    },
+    {
+      "id": "finding-10-11-confirmed-throttle-inferred-absence-of-detection-the-kept-alive-jobs-restart-on-",
+      "text": "**Confirmed (throttle), inferred (absence of detection): the kept-alive jobs restart on a fixed 60 s throttle** [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/installer.ts:205-211]. This pass did not grep again for crash-loop detection, so that absence rests on iteration 8.",
+      "addedAtIteration": 10,
+      "sources": []
+    },
+    {
+      "id": "finding-10-4-confirmed-and-sharpened-the-telegram-poll-loop-cannot-tell-a-revoked-token-from-",
+      "text": "**Confirmed and sharpened: the Telegram poll loop cannot tell a revoked token from a transient failure.** The probe classifies HTTP 401 as `rejected` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:397-398], but `pollOnce` maps every non-409 status to `poll-failed` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:777-781]. The loop then sleeps 5 s and polls again forever [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:936-943] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:69]. The fix can reuse the probe's 401 check. The listener status row knows only `up` and `down` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/status.ts:154]. No Telegram `start()` test was found, while the Slack transport's `start()` is tested [SOURCE: .skilled/skills/system-skilled-bots/runtime/tests/channel-transports.vitest.ts:853].",
+      "addedAtIteration": 10,
+      "sources": []
+    },
+    {
+      "id": "finding-10-3-confirmed-with-a-narrowing-nuance-standing-grants-ignore-the-run-s-injection-war",
+      "text": "**Confirmed, with a narrowing nuance: standing grants ignore the run's injection warnings.** `decideApproval` reads only the kind and the grant [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/approval-ladder.ts:77-80]. The runner reaches the grant only under extra lexical guards: no options, one named kind, a word-list match and a grant-eligible word [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1888-1897]. None of those guards reads `injectionWarnings`, which the runner already carries [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:206-207]. The guards make a grant hit narrower than iteration 3 implied, but they do not check the target or the request's origin, so both recommendations stand.",
+      "addedAtIteration": 10,
+      "sources": []
+    },
+    {
+      "id": "finding-10-14-confirmed-review-then-fix-edits-code-in-the-shared-tree-isolation-shared-source-",
+      "text": "**Confirmed: `review-then-fix` edits code in the shared tree** (`isolation: shared`) [SOURCE: .skilled/skills/system-skilled-bots/assets/recipes/review-then-fix/bot.txt:7].",
+      "addedAtIteration": 10,
+      "sources": []
+    },
+    {
+      "id": "finding-10-10-confirmed-spec-folder-reaches-the-prompt-unvalidated-as-treat-it-as-the-answer-t",
+      "text": "**Confirmed: `spec_folder` reaches the prompt unvalidated** as \"Treat it as the answer to the spec folder question\" [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:612-616].",
+      "addedAtIteration": 10,
+      "sources": []
+    },
+    {
+      "id": "finding-10-7-confirmed-a-manual-run-approves-drift-with-no-notice-the-drift-check-runs-only-f",
+      "text": "**Confirmed: a manual run approves drift with no notice.** The drift check runs only for non-manual runs, and a manual run calls `approveDefinition(..., by: 'manual-run')` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1261-1277].",
+      "addedAtIteration": 10,
+      "sources": []
+    },
+    {
+      "id": "finding-10-9-confirmed-a-skill-proposal-ships-a-placeholder-and-a-host-local-path-and-nothing",
+      "text": "**Confirmed: a skill proposal ships a placeholder and a host-local path, and nothing refuses confirm on the placeholder.** The template writes \"Rewrite this line before the skill goes live.\" [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/skill-proposal.ts:138] and the absolute run folder [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/skill-proposal.ts:129]. A grep of `runtime/lib` finds that string nowhere else, so no confirm-time check reads it. The advisor discovers skills only through `graph-metadata.json` [SOURCE: .skilled/skills/system-skilled-advisor/runtime/lib/scorer/projection.ts:1570].",
+      "addedAtIteration": 10,
+      "sources": []
+    },
+    {
+      "id": "finding-10-5-confirmed-an-absent-runtime-defaults-to-native-which-posture-always-refuses-sour",
+      "text": "**Confirmed: an absent runtime defaults to `native`, which posture always refuses.** [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:126] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:270] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/posture.ts:95-96]. The misplaced doc comment from iteration 1 is still there [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:123-124].",
+      "addedAtIteration": 10,
+      "sources": []
+    },
+    {
+      "id": "finding-10-17-confirmed-post-rewrite-has-no-bots-leg-and-says-the-commit-pairs-on-stdin-are-un",
+      "text": "**Confirmed: post-rewrite has no bots leg** and says the commit pairs on stdin are unused [SOURCE: .skilled/scripts/git-hooks/post-rewrite:5-10].",
+      "addedAtIteration": 10,
+      "sources": []
+    },
+    {
+      "id": "finding-10-12-confirmed-the-advisor-s-bots-create-row-is-hand-written-with-its-own-keywords-so",
+      "text": "**Confirmed: the advisor's `/bots:create` row is hand-written** with its own keywords [SOURCE: .skilled/skills/system-skilled-advisor/runtime/lib/scorer/projection.ts:793-797]. The drift guard's `ownedSignals` uses are all metadata projections [SOURCE: .skilled/skills/system-skilled-advisor/runtime/tests/command-bridges-drift-guard.vitest.ts:141] [SOURCE: .skilled/skills/system-skilled-advisor/runtime/tests/command-bridges-drift-guard.vitest.ts:266], which is consistent with iteration 7's finding that no subset assertion exists.",
+      "addedAtIteration": 10,
+      "sources": []
+    },
+    {
+      "id": "finding-10-2-confirmed-the-drain-retries-maxdurationreached-and-timeout-no-retry-failures-hol",
+      "text": "**Confirmed: the drain retries `maxDurationReached` and `timeout`.** `NO_RETRY_FAILURES` holds only four reasons [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:195], and every other `failed` reason falls through to `retry` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:225-229]. **Weakened (test gap):** iteration 9 said no test pins this routing. A `routeOutcome` describe block already exists [SOURCE: .skilled/skills/system-skilled-bots/runtime/tests/request-queue.vitest.ts:397], but the assertions read cover only refusal routing [SOURCE: .skilled/skills/system-skilled-bots/runtime/tests/request-queue.vitest.ts:407-408]. So the fix extends that block rather than adding a new file.",
+      "addedAtIteration": 10,
+      "sources": []
+    },
+    {
+      "id": "finding-10-16-confirmed-the-git-hook-gate-silently-drops-commit-bots-when-githooktrigger-is-fa",
+      "text": "**Confirmed: the git-hook gate silently drops commit bots** when `gitHookTrigger` is false [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:297].",
+      "addedAtIteration": 10,
+      "sources": []
+    },
+    {
+      "id": "finding-10-1-confirmed-the-runner-has-no-signal-handler-a-grep-of-runner-ts-and-run-control-t",
+      "text": "**Confirmed: the runner has no signal handler.** A grep of `runner.ts` and `run-control.ts` for `process.on(`, `SIGTERM` and `SIGHUP` finds only code that signals child groups, never a handler for the runner itself [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-control.ts:310] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:653]. A killed run is closed later with reason `unknown` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:569], and the test asserts that value [SOURCE: .skilled/skills/system-skilled-bots/runtime/tests/runner-kill.vitest.ts:89].",
+      "addedAtIteration": 10,
+      "sources": []
+    },
+    {
+      "id": "finding-10-13-confirmed-the-skill-caps-block-most-skilled-skills-the-caps-are-16-384-bytes-per",
+      "text": "**Confirmed: the skill caps block most Skilled skills.** The caps are 16,384 bytes per body and 20,480 per list [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/skills.ts:29-32], with no path segment allowed in a name [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/skills.ts:26]. Measured again: `sk-git/SKILL.md` is 33,735 bytes, `deep-review/SKILL.md` 23,873 and `sk-code/SKILL.md` 14,831 (wc -c, this iteration).",
+      "addedAtIteration": 10,
+      "sources": []
+    },
+    {
+      "id": "finding-10-6-confirmed-unknown-runtime-keys-pass-through-silently-parseruntime-spreads-the-ra",
+      "text": "**Confirmed: unknown runtime keys pass through silently.** `parseRuntime` spreads the raw object [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:274], and only three keys are forwarded [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/posture.ts:45].",
+      "addedAtIteration": 10,
+      "sources": []
+    },
+    {
+      "id": "finding-10-18-refuted-none-no-claim-reopened-in-this-pass-was-contradicted-by-the-code-cli-jso",
+      "text": "**Refuted: none.** No claim reopened in this pass was contradicted by the code. CLI `--json` usage and exit-code findings (iteration 5) and the same-user secrets threat model (iterations 8 and 9) were not reopened, so they stay at their original confidence.",
+      "addedAtIteration": 10,
+      "sources": []
+    },
+    {
+      "id": "finding-10-15-weakened-the-memory-room-check-at-proposal-time-the-memory-full-refusal-exists-a",
+      "text": "**Weakened: the memory room check at proposal time.** The `memory-full` refusal exists at write time [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/memory.ts:237-240]. The proposal path checks type, length and secrets [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:2020-2038], and no room check appeared in the lines read. The full raising path was not read, so the claim is likely but unconfirmed.",
+      "addedAtIteration": 10,
+      "sources": []
+    }
+  ],
+  "ruledOutDirections": [
+    {
+      "id": "ruled-out-990369a88713",
+      "text": "Alias collisions are already covered: alias-equals-own-id, alias-equals-other-id and duplicate alias all fail [SOURCE: .skilled/skills/system-skilled-bots/scripts/bot-check.cjs:399-410].",
+      "contentHash": "990369a88713",
+      "addedAtIteration": 1
+    },
+    {
+      "id": "ruled-out-3aef0c1b9ffd",
+      "text": "Emdash's `runtimes/automations/api/schemas.ts` holds no automation-definition schema worth comparing. Do not revisit it for Q1.",
+      "contentHash": "3aef0c1b9ffd",
+      "addedAtIteration": 1
+    },
+    {
+      "id": "ruled-out-0478cbd5d04a",
+      "text": "Emdash's automation API schemas (zod) cover run and deploy API payloads, not an authored definition file, so they add nothing beyond the \"schema-driven\" idea already in finding 3.",
+      "contentHash": "0478cbd5d04a",
+      "addedAtIteration": 1
+    },
+    {
+      "id": "ruled-out-a666d9fb598b",
+      "text": "The checker importing runtime predicates instead of restating them is already done [SOURCE: .skilled/skills/system-skilled-bots/scripts/bot-check.cjs:317-330]. No drift risk to report there.",
+      "contentHash": "a666d9fb598b",
+      "addedAtIteration": 1
+    },
+    {
+      "id": "ruled-out-ba3ad3be922e",
+      "text": "`rg misfire|catch_up|overlap_policy` across four reference repos gave no cron misfire precedent. Do not repeat it for scheduling.",
+      "contentHash": "ba3ad3be922e",
+      "addedAtIteration": 2
+    },
+    {
+      "id": "ruled-out-f8d249467d40",
+      "text": "DST and time-zone slot errors: already covered by the slot-lister DST test suite (finding 7).",
+      "contentHash": "f8d249467d40",
+      "addedAtIteration": 2
+    },
+    {
+      "id": "ruled-out-32af4371aa80",
+      "text": "Overlapping runs of the same bot: prevented by the lease, and orphaned children hold the bot until they end.",
+      "contentHash": "32af4371aa80",
+      "addedAtIteration": 2
+    },
+    {
+      "id": "ruled-out-19c3d5cf68ce",
+      "text": "Searching reference repos for misfire, overlap or coalesce policies: trueforge, ironclaw and hermes-muse had no scheduler misfire policy. Only background-agents had a relevant pattern.",
+      "contentHash": "19c3d5cf68ce",
+      "addedAtIteration": 2
+    },
+    {
+      "id": "ruled-out-2739e84a7fe8",
+      "text": "An apparent contradiction in ARCHITECTURE.md (line 124 says \"refused in every form\", line 651 says list and revoke manage grants). Line 124 describes the bar inside a bot run [SOURCE: .skilled/bin/bots.cjs:2266-2278], so it is not a real conflict.",
+      "contentHash": "2739e84a7fe8",
+      "addedAtIteration": 3
+    },
+    {
+      "id": "ruled-out-4f9e0f72691f",
+      "text": "Grant expiry tampering: `readLiveGrant` rejects grants dated in the future, grants that last more than 24 hours and grants for the wrong bot or kind [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:441-465]. No gap.",
+      "contentHash": "4f9e0f72691f",
+      "addedAtIteration": 3
+    },
+    {
+      "id": "ruled-out-9513d98eb8ba",
+      "text": "None. Every direction yielded evidence.",
+      "contentHash": "9513d98eb8ba",
+      "addedAtIteration": 3
+    },
+    {
+      "id": "ruled-out-3ce708548753",
+      "text": "`rg pairing|allowlist|dmPolicy` across tinychannels and OpenBot found only pairing lockouts, which bots already has. Do not repeat it for sender gating.",
+      "contentHash": "3ce708548753",
+      "addedAtIteration": 4
+    },
+    {
+      "id": "ruled-out-4635fc53b598",
+      "text": "At-least-once chat delivery: the queue is at most once by design, the same conclusion iteration 3 reached for request delivery.",
+      "contentHash": "4635fc53b598",
+      "addedAtIteration": 4
+    },
+    {
+      "id": "ruled-out-aaa13131f600",
+      "text": "Memory search: with 60 entries and `remember --list` [SOURCE: .skilled/bin/bots.cjs:115], a search verb would add little.",
+      "contentHash": "aaa13131f600",
+      "addedAtIteration": 4
+    },
+    {
+      "id": "ruled-out-1cae4aff5326",
+      "text": "Pairing-code brute force: already bounded by per-chat lockouts [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-link.ts:236-240].",
+      "contentHash": "1cae4aff5326",
+      "addedAtIteration": 4
+    },
+    {
+      "id": "ruled-out-dd0fa8a284b1",
+      "text": "None new.",
+      "contentHash": "dd0fa8a284b1",
+      "addedAtIteration": 5
+    },
+    {
+      "id": "ruled-out-0e6f4200112e",
+      "text": "Re-checking delivery idempotency and needs-you retention in the runtime: iterations 3 and 4 covered them. This pass only checked the screen for pruning.",
+      "contentHash": "0e6f4200112e",
+      "addedAtIteration": 5
+    },
+    {
+      "id": "ruled-out-a615752eaa41",
+      "text": "Reference repos for \"did you mean\" CLI patterns: the grep hits in turnstone and cmux were unrelated (console and VM code).",
+      "contentHash": "a615752eaa41",
+      "addedAtIteration": 5
+    },
+    {
+      "id": "ruled-out-0ea567ade5a0",
+      "text": "None this iteration.",
+      "contentHash": "0ea567ade5a0",
+      "addedAtIteration": 6
+    },
+    {
+      "id": "ruled-out-db0dad59031a",
+      "text": "Searching hooks under `.skilled/hooks/` for bots wiring: only the README matches. The real bots hook seam is the git post-commit hook under `.skilled/scripts/git-hooks/`.",
+      "contentHash": "db0dad59031a",
+      "addedAtIteration": 6
+    },
+    {
+      "id": "ruled-out-1c22497bf006",
+      "text": "Treating finding 3 as a scorer defect: the evidence points at bridge vocabulary, not at lane weights.",
+      "contentHash": "1c22497bf006",
+      "addedAtIteration": 6
+    },
+    {
+      "id": "ruled-out-dc36fe631817",
+      "text": "A `cli-external-orchestration` skill folder: it does not exist under that name in this checkout. Use `system-cli-orchestration`.",
+      "contentHash": "dc36fe631817",
+      "addedAtIteration": 7
+    },
+    {
+      "id": "ruled-out-a5b334acbf64",
+      "text": "Running git to observe rebase hook behaviour: forbidden by the run constraints (\"Do not touch git\").",
+      "contentHash": "a5b334acbf64",
+      "addedAtIteration": 7
+    },
+    {
+      "id": "ruled-out-81dc38ccef99",
+      "text": "Searching the sk-code, sk-git, system-deep-loop and CLI hub SKILL.md files for any bots consumer contract: none exists. The only cross-references are infrastructure (the sk-git worktree provision list and the remote-branch allowlist, and deep-loop's authority-flip type list and graph metadata).",
+      "contentHash": "81dc38ccef99",
+      "addedAtIteration": 7
+    },
+    {
+      "id": "ruled-out-b44c1e727c59",
+      "text": "No reference repository offered a crash-loop detector beyond backoff. Only turnstone's documented cooldown was relevant.",
+      "contentHash": "b44c1e727c59",
+      "addedAtIteration": 8
+    },
+    {
+      "id": "ruled-out-5aa8ae5f1e06",
+      "text": "Re-checking grant scope breadth, approval drift on a manual run, runner signal handling and retry budgets: iterations 2 and 3 cover them.",
+      "contentHash": "5aa8ae5f1e06",
+      "addedAtIteration": 8
+    },
+    {
+      "id": "ruled-out-5accc13c96f2",
+      "text": "Vault storage format (hex encoding, index lock): read and confirmed sound, nothing to recommend.",
+      "contentHash": "5accc13c96f2",
+      "addedAtIteration": 8
+    },
+    {
+      "id": "ruled-out-c682f0fb9a71",
+      "text": "Grepping for test files named after each lib module overstates the gaps, because many modules (request-drain, the channel adapters) are tested through behaviour-named files. Use the behaviour grep instead.",
+      "contentHash": "c682f0fb9a71",
+      "addedAtIteration": 9
+    },
+    {
+      "id": "ruled-out-d2fff79425fa",
+      "text": "Metrics or OpenTelemetry exporters for bots: bots is a local CLI whose only correlation field is the run id in the result ledger [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/result-ledger.ts:214]. The reference hits for otel or langfuse are hosted-service examples. Low fit.",
+      "contentHash": "d2fff79425fa",
+      "addedAtIteration": 9
+    },
+    {
+      "id": "ruled-out-122570df78ee",
+      "text": "Rereading every iteration in full. `research.md` already summarises iterations 1 to 6, 8 and 9, so only iterations 3 and 7 were read in detail.",
+      "contentHash": "122570df78ee",
+      "addedAtIteration": 10
+    }
+  ],
+  "rejectedPatterns": [],
+  "rejectedPatternIndex": {
+    "maxEntries": 100,
+    "fuzzyThreshold": 0.85,
+    "entries": []
+  },
+  "rejectedPatternWarnings": [],
+  "suppressedCandidates": [],
+  "minIdeaObservations": 2,
+  "observedIdeas": [],
+  "promotedIdeas": [],
+  "suppressedIdeas": [],
+  "blockedStopHistory": [],
+  "graphConvergenceScore": 0,
+  "graphDecision": null,
+  "graphBlockers": [],
+  "divergence": {
+    "started": [],
+    "completed": [],
+    "failed": [],
+    "overrides": [],
+    "saturatedDirections": [],
+    "remainingFrontier": [],
+    "currentFocus": "",
+    "activePivotId": null,
+    "activeSourceIteration": null
+  },
+  "metrics": {
+    "iterationsCompleted": 10,
+    "openQuestions": 0,
+    "resolvedQuestions": 5,
+    "carriedForwardOpenQuestions": 0,
+    "keyFindings": 101,
+    "sourceFindings": 101,
+    "rejectedPatterns": 0,
+    "suppressedCandidates": 0,
+    "observedIdeas": 0,
+    "promotedIdeas": 0,
+    "suppressedIdeas": 0,
+    "convergenceScore": 0.35,
+    "coverageBySources": {
+      "code": 79,
+      "git-scm.com": 1,
+      "other": 71
+    },
+    "completedPivots": 0,
+    "failedPivots": 0,
+    "pivotOverrides": 0
+  },
+  "corruptionWarnings": [],
+  "inboxPath": "/Users/michelkerkmeester/worktrees/public/682-bots-deep-research/specs/system-skilled-bots/005-bots-refinement-research/016-skilled-integration-research/research/inbox.jsonl",
+  "inboxWarnings": [],
+  "status": "COMPLETE",
+  "advisoryEvents": [],
+  "strategyWarnings": []
+}

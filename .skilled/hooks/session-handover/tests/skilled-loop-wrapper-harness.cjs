@@ -52,6 +52,50 @@ function expectedClaudeManualCommand(handoffPath, specFolder) {
 
 const RUNTIME_RELAUNCH_CASES = [
   {
+    runtime: 'claude',
+    model: 'claude model',
+    modelArgumentVariants: [
+      ['--model', 'claude model'],
+      ['--model=claude model'],
+    ],
+    provider: '',
+    providerArgumentVariants: [[]],
+    passthroughArguments: [],
+    forbiddenArguments: ['--resume', '-r', '--continue', '--session', '--name'],
+    buildRelaunchArguments: (seed, model) => ['--model', model, seed],
+  },
+  {
+    runtime: 'opencode',
+    model: 'opencode model',
+    modelArgumentVariants: [
+      ['--model', 'opencode model'],
+      ['--model=opencode model'],
+    ],
+    provider: '',
+    providerArgumentVariants: [[]],
+    passthroughArguments: ['--standalone'],
+    forbiddenArguments: ['--resume', '-r', '--continue', '--session', '--name'],
+    buildRelaunchArguments: (seed) => ['--standalone', '--prompt', seed],
+  },
+  {
+    runtime: 'pi',
+    model: 'pi model',
+    modelArgumentVariants: [
+      ['--model', 'pi model'],
+      ['--model=pi model'],
+    ],
+    provider: 'pi provider',
+    providerArgumentVariants: [
+      ['--provider', 'pi provider'],
+      ['--provider=pi provider'],
+    ],
+    passthroughArguments: [],
+    forbiddenArguments: ['--resume', '-r', '--continue', '--session', '--name'],
+    buildRelaunchArguments: (seed, model, provider) => [
+      '--provider', provider, '--model', model, seed,
+    ],
+  },
+  {
     runtime: 'codex',
     model: 'codex model',
     modelArgumentVariants: [
@@ -77,42 +121,8 @@ const RUNTIME_RELAUNCH_CASES = [
     ],
     buildRelaunchArguments: (seed, model) => ['--no-daemon', '-m', model, seed],
   },
-  {
-    runtime: 'cursor',
-    model: 'cursor model',
-    modelArgumentVariants: [
-      ['--model', 'cursor model'],
-      ['--model=cursor model'],
-    ],
-    provider: '',
-    providerArgumentVariants: [[]],
-    passthroughArguments: [
-      '--resume',
-      'old-chat',
-      '--continue',
-      'resume',
-      'ls',
-      '--name',
-      'Cursor session',
-    ],
-    forbiddenArguments: ['--resume', '--continue', '--name', '-n', 'resume', 'ls'],
-    buildRelaunchArguments: (seed, model) => ['--model', model, seed],
-  },
-  {
-    runtime: 'devin',
-    model: 'devin model',
-    modelArgumentVariants: [
-      ['--model', 'devin model'],
-      ['--model=devin model'],
-    ],
-    provider: '',
-    providerArgumentVariants: [[]],
-    passthroughArguments: [
-      '-c', '--continue', '-r', '--resume', '--name', 'Devin session',
-    ],
-    forbiddenArguments: ['-c', '--continue', '-r', '--resume', '--name', '-n'],
-    buildRelaunchArguments: (seed, model) => ['--model', model, '--', seed],
-  },
+
+
 ];
 const RUNTIME_SOURCE = `
 const fs = require("node:fs");
@@ -288,7 +298,7 @@ export SESSION_HANDOVER_TEST_COMMAND="\${0##*/}"
 node -e '${RUNTIME_SOURCE}' -- "$@"
 `;
   for (const runtime of [
-    'claude', 'pi', 'opencode', 'codex', 'cursor-agent', 'devin',
+    'claude', 'pi', 'opencode', 'codex',
   ]) {
     fs.writeFileSync(path.join(sandbox.binDir, runtime), shellProgram, { mode: 0o755 });
   }

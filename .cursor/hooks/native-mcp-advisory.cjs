@@ -1,1 +1,0 @@
-../../.skilled/hooks/native-mcp-advisory/cli/native-mcp-advisory.cjs

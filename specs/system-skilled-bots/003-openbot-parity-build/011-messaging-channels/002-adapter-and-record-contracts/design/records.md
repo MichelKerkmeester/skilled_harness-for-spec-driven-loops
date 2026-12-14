@@ -42,15 +42,15 @@ Lifecycle: `bots channel link <channel> [--secret <name>]` writes the entry with
 
 ### 1.1 Secret names a transport derives
 
-The contract gives each channel one `secret`. Slack needs an app-level token and a bot token [SOURCE: specs/system-skilled-bots/context/tinychannels-main/src/providers/slack/types.rs:41-42], and WhatsApp needs an access token, a verify token and the Meta app secret [SOURCE: specs/system-skilled-bots/context/tinychannels-main/src/providers/whatsapp/channel.rs:34-39]. Signal's account and WhatsApp's `phone_number_id` have no key either. Adding keys would change a frozen contract, so this phase derives every further name from the configured one by a fixed suffix. Each derived name stays inside the section 8 grammar, because a suffix adds only lowercase letters and hyphens.
+The contract gives each channel one `secret`. Slack needs an app-level token and a bot token [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/slack/types.rs:41-42], and WhatsApp needs an access token, a verify token and the Meta app secret [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/whatsapp/channel.rs:34-39]. Signal's account and WhatsApp's `phone_number_id` have no key either. Adding keys would change a frozen contract, so this phase derives every further name from the configured one by a fixed suffix. Each derived name stays inside the section 8 grammar, because a suffix adds only lowercase letters and hyphens.
 
 | Channel | Name | Holds | Read by |
 |---------|------|-------|---------|
 | `telegram` | `<secret>` | The bot token | `getUpdates` and `sendMessage` |
-| `slack` | `<secret>` | The app-level `xapp-` token | `apps.connections.open` [SOURCE: specs/system-skilled-bots/context/tinychannels-main/src/providers/slack/socket.rs:23-27] |
-| `slack` | `<secret>-bot` | The bot `xoxb-` token | `chat.postMessage` [SOURCE: specs/system-skilled-bots/context/tinychannels-main/src/providers/slack/types.rs:152] |
-| `signal` | `<secret>` | The registered account number in E.164 form | the JSON-RPC `account` parameter and the events query [SOURCE: specs/system-skilled-bots/context/tinychannels-main/src/providers/signal/listener.rs:89-90] |
-| `whatsapp` | `<secret>` | The Cloud API access token | every Graph call [SOURCE: specs/system-skilled-bots/context/tinychannels-main/src/providers/whatsapp/api.rs:81] |
+| `slack` | `<secret>` | The app-level `xapp-` token | `apps.connections.open` [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/slack/socket.rs:23-27] |
+| `slack` | `<secret>-bot` | The bot `xoxb-` token | `chat.postMessage` [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/slack/types.rs:152] |
+| `signal` | `<secret>` | The registered account number in E.164 form | the JSON-RPC `account` parameter and the events query [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/signal/listener.rs:89-90] |
+| `whatsapp` | `<secret>` | The Cloud API access token | every Graph call [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/whatsapp/api.rs:81] |
 | `whatsapp` | `<secret>-app-secret` | The Meta app secret, the key of `X-Hub-Signature-256` | the webhook check |
 | `whatsapp` | `<secret>-verify-token` | The verify token of the subscription handshake | the `GET` handshake |
 | `whatsapp` | `<secret>-phone-number-id` | The sending number's id | the send URL and the inbound binding |
@@ -103,7 +103,7 @@ Sample with a code pending, one minute after `bots channel link telegram`:
 |-------|-------|
 | `bots channel link <channel>` | `codes.<channel>` set, `expiresAt` five minutes ahead |
 | An unlinked chat sends the pending code before `expiresAt` | One write: `links.<key>` added, `codes.<channel>` removed, `lockouts.<key>` removed |
-| An unlinked chat sends six digits that are not the pending code, or sends them after it expired | `lockouts.<key>.failures` plus one. At five, `lockedUntil` is set 300 s ahead and `failures` stays 5 [SOURCE: specs/system-skilled-bots/context/tinychannels-main/crates/tinychannels-runtime/src/security/mod.rs:15-18] |
+| An unlinked chat sends six digits that are not the pending code, or sends them after it expired | `lockouts.<key>.failures` plus one. At five, `lockedUntil` is set 300 s ahead and `failures` stays 5 [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/crates/tinychannels-runtime/src/security/mod.rs:15-18] |
 | An unlinked chat sends anything that is not six digits | No write. Refused `channel-unlinked`. Only a code attempt counts, because only a code attempt can guess a code |
 | A locked chat sends anything before `lockedUntil` | No write. Refused `channel-locked` with the whole seconds left, rounded up |
 | A locked chat sends after `lockedUntil` | The lockout is removed and the message is judged as new |
@@ -127,7 +127,7 @@ Restates `contracts/records.md` section 13. File: `channels/approvals.json`. Wri
 | `prompts.<itemId>.sentAt` | string, ISO 8601 UTC | no | required |
 | `notApprover` | object keyed by actor, each `{failures, lastAt}` | no | `{}` |
 
-**Key structure.** One item has one prompt, so the key is the item id, which is also the run id. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:103] The action id is derived and never stored: `approval-v1:<itemId>:<index>` with `index` the 1-based position in `choices`. The reference uses a 0-based index [SOURCE: specs/system-skilled-bots/context/tinychannels-main/crates/tinychannels-bus/src/channel/event.rs:14-20], and this phase does not, because a numbered reply sends the same 1-based number the button carries. The reference caps the id at Telegram's 64-byte callback limit. An item id is 25 bytes, so the longest id here is `approval-v1:20261125T210504Z-3f9d2b11:99`, 40 bytes.
+**Key structure.** One item has one prompt, so the key is the item id, which is also the run id. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:103] The action id is derived and never stored: `approval-v1:<itemId>:<index>` with `index` the 1-based position in `choices`. The reference uses a 0-based index [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/crates/tinychannels-bus/src/channel/event.rs:14-20], and this phase does not, because a numbered reply sends the same 1-based number the button carries. The reference caps the id at Telegram's 64-byte callback limit. An item id is 25 bytes, so the longest id here is `approval-v1:20261125T210504Z-3f9d2b11:99`, 40 bytes.
 
 One entry holds one channel and one conversation. A bot with two channel targets parks one item and gets two queue entries, and the index entry names the first target the delivery pass reaches. A press from the other target's chat does not match the entry's `conversation`, so it is refused `item-unknown` there. The parent spec names this as a limit, because the contract keys the index by item.
 
@@ -196,7 +196,7 @@ sending found at startup --> unknown
 { "BACKOFF_MS": [0, 5000, 25000, 120000, 600000], "MAX_ATTEMPTS": 5 }
 ```
 
-The values are the reference's delivery policy. [SOURCE: specs/system-skilled-bots/context/tinychannels-main/src/delivery/policy.rs:11] After attempt `n` fails with a retryable error, `nextAttemptAt` is now plus `max(BACKOFF_MS[n], retryAfterMs)`, where `retryAfterMs` is the provider's own wait when it sent one, so a provider's `Retry-After` is never undercut. After the fifth failed attempt the entry is `failed`. The first attempt waits `BACKOFF_MS[0]`, which is 0.
+The values are the reference's delivery policy. [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/src/delivery/policy.rs:11] After attempt `n` fails with a retryable error, `nextAttemptAt` is now plus `max(BACKOFF_MS[n], retryAfterMs)`, where `retryAfterMs` is the provider's own wait when it sent one, so a provider's `Retry-After` is never undercut. After the fifth failed attempt the entry is `failed`. The first attempt waits `BACKOFF_MS[0]`, which is 0.
 
 ```json
 { "schemaVersion": 1, "idempotencyKey": "notice-20261125T210504Z-3f9d2b11-telegram", "channel": "telegram", "conversationId": "81234567", "text": "...", "itemId": "20261125T210504Z-3f9d2b11", "runId": "20261125T210504Z-3f9d2b11", "state": "queued", "attempts": 1, "nextAttemptAt": "2026-11-25T21:05:10.000Z", "enqueuedAt": "2026-11-25T21:05:04.500Z", "updatedAt": "2026-11-25T21:05:05.000Z", "error": { "kind": "rate-limited", "message": "Telegram sendMessage rejected with HTTP 429", "unsupported": false, "retryable": true, "sentBeforeError": false } }

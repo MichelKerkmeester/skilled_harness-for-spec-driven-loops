@@ -22,10 +22,7 @@ const EXECUTOR_KIND_NAMES = Object.freeze([
   'cli-codex',
   'cli-claude-code',
   'cli-opencode',
-  'cli-cursor',
-  'cli-devin',
   'cli-pi',
-  'cli-deepseek-harness',
   'cli-mistral-vibe',
 ]);
 
@@ -81,7 +78,6 @@ if (require.main === module) {
 // ───────────────────────────────────────────────────────────────────
 
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { execFileSync, spawnSync } = require('node:child_process');
@@ -109,9 +105,7 @@ const {
   buildLineageCommand,
   rotateLineageLog,
   sandboxWideningRefusal,
-  sweepStaleDshHomes,
   validateClaudeConfigDir,
-  validateDshCompletion,
   validateVibeCompletion,
   withAgentPersona,
   writeRedactedLineageLog,
@@ -257,13 +251,13 @@ function validateFlags(values) {
   }
   // Both kinds start the child outside the repository root, so the packet its hooks read
   // must be named rather than found from the working directory.
-  const specFolderKind = values.executor === 'cli-deepseek-harness' || values.executor === 'cli-mistral-vibe';
+  const specFolderKind = values.executor === 'cli-mistral-vibe';
   if (specFolderKind && !hasFlag(values, 'specFolder')) {
     throw new UsageError("missing required flag '--spec-folder'");
   }
   if (!specFolderKind && hasFlag(values, 'specFolder')) {
     throw new UsageError(
-      "flag '--spec-folder' is only valid with --executor cli-deepseek-harness or cli-mistral-vibe",
+      "flag '--spec-folder' is only valid with --executor cli-mistral-vibe",
     );
   }
 }
@@ -702,8 +696,8 @@ function runLineageBuiltin(context) {
 
   const repoRoot = context.repoRoot;
   const promptBody = readPrompt(context);
-  // cursor-agent/devin/pi have no single-executor branch of their own, so without this
-  // they silently degrade to native. The command builder is the same one the fan-out
+  // Pi has no single-executor branch of its own, so without this it silently degrades to
+  // native. The command builder is the same one the fan-out
   // lineage path uses, so the enforced model allowlist, headless write-mode flags and
   // binary preflight stay one source of truth. It throws (fail closed) when the binary is
   // absent or the model is off the allowlist, so a requested CLI executor never becomes
@@ -785,88 +779,6 @@ function runResearchOpencode(context) {
     label: context.dispatchId,
     sessionId: context.sessionId,
   });
-}
-
-function runDeepseekHarness(context) {
-  const { lineage, executor, sandboxMode, resolvedPermission } = singleIterationLineage(context);
-  const timeoutSeconds = executor.timeoutSeconds;
-
-  const repoRoot = context.repoRoot;
-  const artifactDir = context.artifactDir;
-  // The prompt pack says every path is relative to the repo root and calls the append
-  // gateway by a repo-relative path, but the harness starts in the artifact folder, so
-  // the prompt names the root and tells the leaf to run commands from it.
-  const promptBody = 'REPOSITORY ROOT: ' + repoRoot + '. Resolve every relative path in this prompt '
-    + 'against it and run every command as `cd ' + repoRoot + ' && <command>`.\n\n'
-    + readPrompt(context);
-  // The command builder is the one the fan-out lineage path uses, so the pinned harness
-  // release, the model allowlist, the route, lineage and guards patches and the headless
-  // write flags stay one source of truth. It throws (fail closed) when the harness binary
-  // is absent or off its pinned release, or the model is off the allowlist, so a requested
-  // harness executor never becomes native. The headless harness reads the dotenv file in
-  // its working directory and the repository root holds one, so the builder starts it in
-  // the artifact folder and the dispatch runs from the cwd it returns.
-  const { command, args, input, cwd, effectiveConfig } = buildLineageCommand(
-    lineage,
-    promptBody,
-    sandboxMode,
-    resolvedPermission,
-    { env: process.env, cwd: repoRoot, lineageDir: artifactDir, repoRoot },
-  );
-  refuseWidenedSandbox(context, sandboxMode, effectiveConfig);
-  // The step timeout equals the executor timeout, so the child gets a shorter one. An
-  // outer kill while the child still runs would skip the finally block and strand the home.
-  const dispatchTimeoutSeconds = Math.max(Math.ceil(timeoutSeconds / 2), timeoutSeconds - 30);
-  const preDispatchDirtyPaths = snapshotOutOfScopeDirtyPaths({ repoRoot, artifactDir });
-  // The harness writes profiles and an anonymous id into its home, so every run gets a
-  // fresh one outside the checkout, removed once the run settles. The env allowlist drops
-  // every DSH_ key, so the home and the absolute spec folder the repo-guards goal bridge
-  // reads ride in dispatchEnv. DSH_HOME on this process would instead trip the
-  // nested-dispatch guard.
-  sweepStaleDshHomes();
-  const dshHome = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-home-'));
-  let dispatchExit;
-  try {
-    dispatchExit = runWithStdoutLog({
-      command,
-      args,
-      cwd,
-      timeoutSeconds: dispatchTimeoutSeconds,
-      stateLogPath: context.stateLogPath,
-      executor: executorAsBuilt(executor, effectiveConfig),
-      iteration: context.iteration,
-      input,
-      receiptDir: context.receiptDir,
-      dispatchId: context.dispatchId,
-      sessionId: context.sessionId,
-      envGrant: context.envGrant,
-      focusDigest: context.focusDigest ?? undefined,
-      dispatchEnv: {
-        DSH_HOME: dshHome,
-        DSH_SPEC_FOLDER: path.resolve(repoRoot, context.specFolder),
-        // The leaf has no user turn to answer the spec gate, and ENFORCE=0 alone only stops
-        // the deny, so DISABLED makes classify and enforce no-ops, as in fan-out.
-        SYSTEM_SPEC_GATE_DISABLED: '1',
-        AI_SESSION_CHILD: '1',
-      },
-      // The harness can exit 0 after a guard plugin failed to load, so its event stream
-      // and stderr are judged as well as its exit code.
-      completionCheck: validateDshCompletion,
-      echoStdout: false,
-    }, artifactDir, context.iteration);
-  } finally {
-    fs.rmSync(dshHome, { recursive: true, force: true });
-  }
-  reportWriteContainment({
-    preDispatchDirtyPaths,
-    repoRoot,
-    artifactDir,
-    stateLogPath: context.stateLogPath,
-    iteration: context.iteration,
-    label: context.dispatchId,
-    sessionId: context.sessionId,
-  });
-  return dispatchExit;
 }
 
 // What a Vibe run writes into the folder it runs from. The home and the export hold the
@@ -1324,8 +1236,6 @@ function runDispatch(values) {
   switch (context.executorKind) {
     case 'cli-claude-code':
       return runClaude(context);
-    case 'cli-cursor':
-    case 'cli-devin':
     case 'cli-pi':
       return runLineageBuiltin(context);
     case 'cli-opencode':
@@ -1334,8 +1244,6 @@ function runDispatch(values) {
         : runResearchOpencode(context);
     case 'cli-codex':
       return runCodex(context);
-    case 'cli-deepseek-harness':
-      return runDeepseekHarness(context);
     case 'cli-mistral-vibe':
       return runMistralVibe(context);
     default:

@@ -78,12 +78,12 @@ $ rg -c 'Alt\+1|Ctrl\+P|Ctrl\+D' .skilled/crates/bots-tui/src
 rg: .skilled/crates/bots-tui/src: IO error for operation on .skilled/crates/bots-tui/src: No such file or directory (os error 2)
 EXIT=2
 
-$ rg -n 'area.width < 24' specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/render.rs
+$ rg -n 'area.width < 24' specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/render.rs
 26:    if area.width < 24 || area.height < 8 {
 EXIT=0
 ```
 
-The first two blocks are the measured gap: the crate does not exist yet, so no key is bound and no label is drawn. The third is the one number this phase takes from the design reference, the 24-column and 8-row floor below which openhuman draws its resize line instead of a frame. [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/render.rs:26]
+The first two blocks are the measured gap: the crate does not exist yet, so no key is bound and no label is drawn. The third is the one number this phase takes from the design reference, the 24-column and 8-row floor below which openhuman draws its resize line instead of a frame. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/render.rs:26]
 <!-- /ANCHOR:measured-behavior -->
 
 ---
@@ -154,21 +154,21 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 ### Design references
 
-Each layout and key requirement follows one openhuman-tui file for its shape and copies none of its code. The reference is GPL-3.0-only, so the design is read and the code is not. [SOURCE: specs/system-skilled-bots/context/openhuman-main/LICENSE:1-2] [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/research/ui-advisory.md:42]
+Each layout and key requirement follows one openhuman-tui file for its shape and copies none of its code. The reference is GPL-3.0-only, so the design is read and the code is not. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1-2] [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/research/ui-advisory.md:42]
 
 | Requirement | Reference | What it fixes |
 |-------------|-----------|---------------|
-| REQ-004 | [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/app.rs:351-364] | Alt+1..4 selects a tab, and Ctrl+Tab cycles |
-| REQ-004 | [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/app.rs:300-306] | Ctrl+P opens the command palette |
-| REQ-010 | [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/render.rs:99] | The footer key line names every binding in one row |
-| REQ-013 | [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/render.rs:37-42] | The header names the product and the active surface |
-| REQ-016 | [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/render.rs:26-35] | The minimum-size screen and its one line |
-| REQ-019 | [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs:61-82] | System and Mono palettes |
-| REQ-019 | [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/README.md:62] | `NO_COLOR` starts in Monochrome, which the `ui` verb turns into `--mono` |
-| REQ-020 | [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/activity.rs:15-33] | Six statuses, their labels and their markers |
-| REQ-021 | [SOURCE: specs/system-skilled-bots/context/turnstone-main/turnstone/ui/colors.py:76-89] | The nearest source replaces control characters with symbols and keeps line feed and tab. This screen replaces each with `?`, line breaks included. It copies neither turnstone's code nor openhuman's `safe_text`, which drops them |
+| REQ-004 | [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/app.rs:351-364] | Alt+1..4 selects a tab, and Ctrl+Tab cycles |
+| REQ-004 | [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/app.rs:300-306] | Ctrl+P opens the command palette |
+| REQ-010 | [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/render.rs:99] | The footer key line names every binding in one row |
+| REQ-013 | [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/render.rs:37-42] | The header names the product and the active surface |
+| REQ-016 | [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/render.rs:26-35] | The minimum-size screen and its one line |
+| REQ-019 | [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs:61-82] | System and Mono palettes |
+| REQ-019 | [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/README.md:62] | `NO_COLOR` starts in Monochrome, which the `ui` verb turns into `--mono` |
+| REQ-020 | [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/activity.rs:15-33] | Six statuses, their labels and their markers |
+| REQ-021 | [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/ui/colors.py:76-89] | The nearest source replaces control characters with symbols and keeps line feed and tab. This screen replaces each with `?`, line breaks included. It copies neither turnstone's code nor openhuman's `safe_text`, which drops them |
 
-Two keys deviate from the reference on purpose. openhuman cycles tabs with Ctrl+Tab, and this screen cycles with `[` and `]`, because Ctrl+Tab is rarely delivered. Those two rows are this phase's. openhuman denies with `Delete`, and this screen denies with `n`, because `Delete` is not drawn on every keyboard. That row is 005's to fill in the `overlay` context. [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/app/overlays.rs:366] [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/research/ui-advisory.md:15]
+Two keys deviate from the reference on purpose. openhuman cycles tabs with Ctrl+Tab, and this screen cycles with `[` and `]`, because Ctrl+Tab is rarely delivered. Those two rows are this phase's. openhuman denies with `Delete`, and this screen denies with `n`, because `Delete` is not drawn on every keyboard. That row is 005's to fill in the `overlay` context. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/app/overlays.rs:366] [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/research/ui-advisory.md:15]
 <!-- /ANCHOR:requirements -->
 
 ---

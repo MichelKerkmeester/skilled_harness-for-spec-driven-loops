@@ -2,7 +2,7 @@
 id: doctor-commands-readme
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
-version: 2.4.5.0
+version: 2.4.6.0
 ---
 
 # Doctor Commands
@@ -33,7 +33,7 @@ A scenario is run as written. Its verdict is `PASS`, `FAIL` or `SKIP`, and a `SK
 
 | Doctor command | Scenarios | IDs | What the set proves |
 |---|---|---|---|
-| `/doctor:agents-md` | 4 | DOC-396, DOC-397, DOC-404, DOC-405 | The two claims only a live session can settle, plus the check and the embed-then-restore round trip |
+| `/doctor:agents-md` | 2 | DOC-404, DOC-405 | The check and the embed-then-restore round trip |
 | `/doctor:ci` | 4 | DOC-392, DOC-393, DOC-394, DOC-410 | The read-only report, the scaffold refusals, the toggle round trip, and a declined toggle conversation |
 | `/doctor:deep-loop` | 4 | DOC-331, DOC-332, DOC-333, DOC-368 | Lazy-init and empty-graph availability, the convergence signal, and scope selection |
 | `/doctor:env` | 3 | DOC-354, DOC-355, DOC-356 | Inspecting switches, saving a preference behind a yes, and switches that are never saved |
@@ -78,8 +78,7 @@ Runs that do not fit either environment go in a disposable copy, and each file n
 - **Any working copy with the runtime built.** Rows that write nothing run where you are: the menus (DOC-367, DOC-369, DOC-374, DOC-378), the flag refusals (DOC-380), the routing probes (DOC-385 to DOC-390 and DOC-406), and the read-only checks.
 - **A disposable clone.** DOC-370, because a linked worktree shares the main checkout's `.git/config` and `git config --local` would change the real repository, and the conversation companions DOC-407, DOC-408 and DOC-410, which clone the checkout into their runner scratch folder.
 - **A scratch clone of the update fixture.** DOC-409 clones `.worktrees/.doctor-update-test-environment` into its runner scratch folder and records `SKIP` when the fixture is absent.
-- **A throwaway folder, copy or clone.** DOC-331 to DOC-333 for their own graph state, DOC-381 for its v3 fixture, DOC-383 for a `v3.6.0.0` shallow clone, DOC-395 for the scratch repository it creates and deletes, and DOC-396 to DOC-397 for the `adopted` fixture they compose outside the checkout.
-- **A live session beside the folder.** DOC-396 needs a Devin session, DOC-397 a Cursor window. Without one, the row records `UNKNOWN` with its reason rather than a default pass.
+- **A throwaway folder, copy or clone.** DOC-331 to DOC-333 for their own graph state, DOC-381 for its v3 fixture, DOC-383 for a `v3.6.0.0` shallow clone, DOC-395 for the scratch repository it creates and deletes.
 
 ---
 

@@ -1,5 +1,5 @@
 {
-  "corpusHash": "a2ee180adff7ad1464a2d3ca08620fd643c0c9d0f90d0ef3b7560041492a685f",
+  "corpusHash": "8b85acce51b87a9b15828adf9a017726c83554b923a1bf506da255c0332c8d03",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31033,
+  "includedPathCount": 31100,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -93,70 +93,46 @@
     ".skilled/hooks/cli-dispatch/README.md",
     ".skilled/hooks/cli-dispatch/claude/README.md",
     ".skilled/hooks/cli-dispatch/codex/README.md",
-    ".skilled/hooks/cli-dispatch/cursor/README.md",
-    ".skilled/hooks/cli-dispatch/devin/README.md",
-    ".skilled/hooks/cli-dispatch/dsh/README.md",
     ".skilled/hooks/cli-dispatch/lib/README.md",
     ".skilled/hooks/cli-dispatch/pi/README.md",
-    ".skilled/hooks/cli-dispatch/tests/README.md",
     ".skilled/hooks/codex-global-hooks-check/README.md",
     ".skilled/hooks/completion-evidence/README.md",
-    ".skilled/hooks/completion-evidence/tests/README.md",
     ".skilled/hooks/coverage-rationale.md",
     ".skilled/hooks/decision-capture/README.md",
     ".skilled/hooks/decision-capture/bin/README.md",
     ".skilled/hooks/decision-capture/claude/README.md",
-    ".skilled/hooks/decision-capture/devin/README.md",
-    ".skilled/hooks/decision-capture/dsh/README.md",
     ".skilled/hooks/decision-capture/lib/README.md",
     ".skilled/hooks/decision-capture/pi/README.md",
-    ".skilled/hooks/decision-capture/tests/README.md",
     ".skilled/hooks/decision-capture/vibe/README.md",
     ".skilled/hooks/directive-lifecycle/README.md",
     ".skilled/hooks/dist-freshness/README.md",
     ".skilled/hooks/env-secret-guard/README.md",
     ".skilled/hooks/git-hooks-check/README.md",
     ".skilled/hooks/git-live-follow/README.md",
-    ".skilled/hooks/git-message-gate/tests/README.md",
-    ".skilled/hooks/git-preflight/tests/README.md",
     ".skilled/hooks/git-primary-reconcile/README.md",
     ".skilled/hooks/git-worktree-guard/README.md",
     ".skilled/hooks/goal/README.md",
     ".skilled/hooks/goal/bin/README.md",
-    ".skilled/hooks/goal/cursor/README.md",
-    ".skilled/hooks/goal/devin/README.md",
-    ".skilled/hooks/goal/dsh/README.md",
     ".skilled/hooks/goal/goal-plugin.md",
     ".skilled/hooks/goal/lib/README.md",
     ".skilled/hooks/goal/pi/README.md",
-    ".skilled/hooks/goal/tests/README.md",
     ".skilled/hooks/goal/vibe/README.md",
     ".skilled/hooks/injection-contract.md",
     ".skilled/hooks/mcp-route-guard/README.md",
     ".skilled/hooks/mcp-route-guard/claude/README.md",
     ".skilled/hooks/mcp-route-guard/codex/README.md",
-    ".skilled/hooks/mcp-route-guard/cursor/README.md",
-    ".skilled/hooks/mcp-route-guard/devin/README.md",
-    ".skilled/hooks/mcp-route-guard/dsh/README.md",
     ".skilled/hooks/mcp-route-guard/lib/README.md",
     ".skilled/hooks/mcp-route-guard/pi/README.md",
-    ".skilled/hooks/mcp-route-guard/tests/README.md",
     ".skilled/hooks/native-mcp-advisory/README.md",
     ".skilled/hooks/overlay-guard/README.md",
     ".skilled/hooks/overlay-guard/claude/README.md",
     ".skilled/hooks/overlay-guard/codex/README.md",
-    ".skilled/hooks/overlay-guard/cursor/README.md",
-    ".skilled/hooks/overlay-guard/devin/README.md",
-    ".skilled/hooks/overlay-guard/dsh/README.md",
     ".skilled/hooks/overlay-guard/lib/README.md",
     ".skilled/hooks/overlay-guard/pi/README.md",
     ".skilled/hooks/overlay-guard/tests/README.md",
-    ".skilled/hooks/permission-policy/README.md",
     ".skilled/hooks/post-edit-quality/README.md",
     ".skilled/hooks/post-edit-quality/claude/README.md",
     ".skilled/hooks/post-edit-quality/codex/README.md",
-    ".skilled/hooks/post-edit-quality/devin/README.md",
-    ".skilled/hooks/post-edit-quality/dsh/README.md",
     ".skilled/hooks/post-edit-quality/lib/README.md",
     ".skilled/hooks/post-edit-quality/pi/README.md",
     ".skilled/hooks/post-edit-quality/tests/README.md",
@@ -178,18 +154,12 @@
     ".skilled/hooks/session-lifecycle/tests/README.md",
     ".skilled/hooks/session-lifecycle/vibe/README.md",
     ".skilled/hooks/shared/README.md",
-    ".skilled/hooks/shared/dsh/README.md",
     ".skilled/hooks/shared/session-readers/README.md",
     ".skilled/hooks/shared/tests/README.md",
-    ".skilled/hooks/spec-gate/tests/README.md",
     ".skilled/hooks/subagent-dispatch-guard/README.md",
     ".skilled/hooks/subagent-dispatch-guard/claude/README.md",
-    ".skilled/hooks/subagent-dispatch-guard/cursor/README.md",
-    ".skilled/hooks/subagent-dispatch-guard/devin/README.md",
-    ".skilled/hooks/subagent-dispatch-guard/dsh/README.md",
     ".skilled/hooks/subagent-dispatch-guard/lib/README.md",
     ".skilled/hooks/subagent-dispatch-guard/pi/README.md",
-    ".skilled/hooks/subagent-dispatch-guard/tests/README.md",
     ".skilled/skills/.state/advisor/README.md",
     ".skilled/skills/.state/authority/README.md",
     ".skilled/skills/.state/completion-sentinel/README.md",
@@ -615,6 +585,7 @@
     ".skilled/skills/mcp-tooling/changelog/v1.10.0.0.md",
     ".skilled/skills/mcp-tooling/changelog/v1.10.1.0.md",
     ".skilled/skills/mcp-tooling/changelog/v1.10.2.0.md",
+    ".skilled/skills/mcp-tooling/changelog/v1.10.3.0.md",
     ".skilled/skills/mcp-tooling/changelog/v1.2.0.0.md",
     ".skilled/skills/mcp-tooling/changelog/v1.3.0.0.md",
     ".skilled/skills/mcp-tooling/changelog/v1.4.2.0.md",
@@ -1352,6 +1323,7 @@
     ".skilled/skills/sk-code/changelog/v3.12.0.0.md",
     ".skilled/skills/sk-code/changelog/v3.12.1.0.md",
     ".skilled/skills/sk-code/changelog/v3.12.10.0.md",
+    ".skilled/skills/sk-code/changelog/v3.12.11.0.md",
     ".skilled/skills/sk-code/changelog/v3.12.2.0.md",
     ".skilled/skills/sk-code/changelog/v3.12.3.0.md",
     ".skilled/skills/sk-code/changelog/v3.12.4.0.md",
@@ -4994,6 +4966,7 @@
     ".skilled/skills/sk-doc/changelog/v2.9.8.0.md",
     ".skilled/skills/sk-doc/changelog/v2.9.9.0.md",
     ".skilled/skills/sk-doc/changelog/v3.0.0.0.md",
+    ".skilled/skills/sk-doc/changelog/v3.0.1.0.md",
     ".skilled/skills/sk-doc/feature-catalog/compiled-routing-and-legacy-fallback/compiled-routing-and-legacy-fallback.md",
     ".skilled/skills/sk-doc/feature-catalog/document-validation/changelog-entry-frontmatter-check.md",
     ".skilled/skills/sk-doc/feature-catalog/document-validation/citation-drift-census-across-doc-families.md",
@@ -5732,6 +5705,7 @@
     ".skilled/skills/sk-git/changelog/v1.11.15.0.md",
     ".skilled/skills/sk-git/changelog/v1.11.16.0.md",
     ".skilled/skills/sk-git/changelog/v1.11.17.0.md",
+    ".skilled/skills/sk-git/changelog/v1.11.18.0.md",
     ".skilled/skills/sk-git/changelog/v1.11.2.0.md",
     ".skilled/skills/sk-git/changelog/v1.11.3.0.md",
     ".skilled/skills/sk-git/changelog/v1.11.4.0.md",
@@ -5836,7 +5810,6 @@
     ".skilled/skills/sk-git/references/worktree-workflows.md",
     ".skilled/skills/sk-git/scripts/README.md",
     ".skilled/skills/sk-git/scripts/hooks/README.md",
-    ".skilled/skills/sk-git/scripts/hooks/dsh/README.md",
     ".skilled/skills/sk-git/scripts/hooks/opencode/README.md",
     ".skilled/skills/sk-git/scripts/hooks/pi/README.md",
     ".skilled/skills/sk-git/scripts/lib/README.md",
@@ -5992,6 +5965,7 @@
     ".skilled/skills/system-cli-orchestration/changelog/v2.1.1.0.md",
     ".skilled/skills/system-cli-orchestration/changelog/v2.1.2.0.md",
     ".skilled/skills/system-cli-orchestration/changelog/v2.1.3.0.md",
+    ".skilled/skills/system-cli-orchestration/changelog/v2.1.4.0.md",
     ".skilled/skills/system-cli-orchestration/cli-claude-code/README.md",
     ".skilled/skills/system-cli-orchestration/cli-claude-code/ROUTER.md",
     ".skilled/skills/system-cli-orchestration/cli-claude-code/SKILL.md",
@@ -6408,505 +6382,6 @@
     ".skilled/skills/system-cli-orchestration/cli-codex/references/hook-contract.md",
     ".skilled/skills/system-cli-orchestration/cli-codex/references/integration-patterns.md",
     ".skilled/skills/system-cli-orchestration/cli-codex/references/providers-and-models.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/ROUTER.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/SKILL.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/assets/prompt-quality-card.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/assets/prompt-templates.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-07-29--manual-testing-playbook--goal-hook/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-07-29--manual-testing-playbook--goal-hook/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-07-29--manual-testing-playbook--goal-hook/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-07-29--manual-testing-playbook--goal-hook/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-07-29--manual-testing-playbook--goal-hook/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--agents-skills-rules/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--agents-skills-rules/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--agents-skills-rules/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--agents-skills-rules/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--agents-skills-rules/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-10/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-10/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-10/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-10/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-10/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-11/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-11/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-11/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-11/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-11/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-12/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-12/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-12/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-12/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-12/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-13/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-13/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-13/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-13/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-13/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-14/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-14/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-14/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-14/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-14/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-15/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-15/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-15/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-15/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-15/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-16/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-16/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-16/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-16/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-16/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-17/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-17/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-17/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-17/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-17/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-18/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-18/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-18/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-18/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-18/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-19/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-19/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-19/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-19/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-19/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-2/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-2/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-2/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-2/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-2/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-20/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-20/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-20/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-20/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-20/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-21/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-21/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-21/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-21/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-21/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-22/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-22/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-22/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-22/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-22/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-23/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-23/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-23/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-23/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-23/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-24/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-24/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-24/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-24/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-24/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-25/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-25/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-25/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-25/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-25/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-26/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-26/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-26/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-26/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-26/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-27/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-27/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-27/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-27/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-27/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-28/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-28/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-28/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-28/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-28/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-3/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-3/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-3/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-3/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-3/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-4/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-4/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-4/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-4/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-4/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-5/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-5/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-5/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-5/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-5/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-6/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-6/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-6/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-6/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-6/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-7/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-7/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-7/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-7/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-7/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-8/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-8/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-8/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-8/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-8/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-9/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-9/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-9/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-9/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor-9/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--cursor/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--execution-modes/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--execution-modes/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--execution-modes/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--execution-modes/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--execution-modes/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--git-preflight-advisory/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--git-preflight-advisory/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--git-preflight-advisory/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--git-preflight-advisory/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--git-preflight-advisory/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--mcp-integration/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--mcp-integration/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--mcp-integration/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--mcp-integration/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/2026-08-08--manual-testing-playbook--mcp-integration/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/benchmark/reports/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/changelog/v1.0.0.0.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/changelog/v1.1.0.0.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/changelog/v1.2.0.0.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/changelog/v1.3.0.0.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/changelog/v1.4.0.0.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/changelog/v1.4.1.0.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/changelog/v1.4.2.0.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/changelog/v1.5.0.0.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/changelog/v1.5.1.0.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/changelog/v1.5.10.0.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/changelog/v1.5.2.0.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/changelog/v1.5.3.0.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/changelog/v1.5.4.0.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/changelog/v1.5.5.0.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/changelog/v1.5.6.0.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/changelog/v1.5.7.0.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/changelog/v1.5.8.0.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/changelog/v1.5.9.0.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/agents-skills-rules/agent-mirror-integrity.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/agents-skills-rules/agent-roster-enumeration.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/agents-skills-rules/command-roster-invocation.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/agents-skills-rules/mirrored-agent-dispatch.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/approvals-and-sandbox/auto-review-smart-auto.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/approvals-and-sandbox/force-yolo-sandbox-toggle.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/cli-invocation/auth-fail-exit-zero-safety-gotcha.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/cli-invocation/default-invocation.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/cli-invocation/hallucination-fixture-fake-flag.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/cloud-worker/worker-help-inspection-skip-default.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/execution-modes/ask-mode-read-only.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/execution-modes/default-agent-write-capable.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/execution-modes/plan-mode-read-only.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/git-preflight-advisory/git-preflight-advisory.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/goal-hook/goal-hook.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/hooks/confirmed-fires-smoke-test.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/hooks/confirmed-non-delivery-documentation.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/hooks/spec-gate-prebind-session-start.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/hooks/task-dispatch-guard-live-fire.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/manual-testing-playbook.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/mcp-integration/mcp-json-precedence-approve-mcps.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/mcp-integration/mcp-list-list-tools.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/prompt-templates/clear-scoring-quality-card.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/session-continuity/continue-same-session.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/session-continuity/resume-explicit-chat-id.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/stress/auth-failure.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/stress/budget-rejection.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/stress/child-spec-gate.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/stress/model-or-balance.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/stress/node-modules-integrity.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/stress/orphan-cleanup.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/stress/partial-lineage-death.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/stress/rate-limit.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/stress/sandbox-permission.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/stress/self-invocation.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/stress/stdin-hang.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/stress/timeout.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/stress/transport-missing.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/stress/worktree-collision.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/worktree-isolation/worktree-dry-run-inspection.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook/worktree-isolation/worktree-real-creation-destructive.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/references/agent-delegation.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/references/cli-reference.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/references/cursor-tools.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/references/hook-contract.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/references/integration-patterns.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/references/providers-and-models.md",
-    ".skilled/skills/system-cli-orchestration/cli-cursor/references/shared-editor-config.md",
-    ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/ROUTER.md",
-    ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/SKILL.md",
-    ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/assets/prompt-quality-card.md",
-    ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/assets/prompt-templates.md",
-    ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/changelog/v1.0.0.0.md",
-    ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/changelog/v1.0.1.0.md",
-    ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/changelog/v1.0.2.0.md",
-    ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/cli-invocation/keyless-boot-per-route.md",
-    ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/cli-invocation/repo-root-dispatch-refusal.md",
-    ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/fanout/deep-research-lineage.md",
-    ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/guards/dispatch-rule-check-suite.md",
-    ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/guards/repo-guards-plugin-suite.md",
-    ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/manual-testing-playbook.md",
-    ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/mirrors/sync-generator-checks.md",
-    ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/model-dispatch/llmgateway-route.md",
-    ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/model-dispatch/opencode-go-route.md",
-    ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/patches/guards-patch-boot.md",
-    ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/patches/mcp-code-mode-row.md",
-    ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/patches/route-and-lineage-composition.md",
-    ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/stress/auth-failure.md",
-    ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/stress/budget-rejection.md",
-    ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/stress/child-spec-gate.md",
-    ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/stress/model-or-balance.md",
-    ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/stress/node-modules-integrity.md",
-    ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/stress/orphan-cleanup.md",
-    ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/stress/partial-lineage-death.md",
-    ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/stress/rate-limit.md",
-    ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/stress/sandbox-permission.md",
-    ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/stress/self-invocation.md",
-    ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/stress/stdin-hang.md",
-    ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/stress/timeout.md",
-    ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/stress/transport-missing.md",
-    ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/manual-testing-playbook/stress/worktree-collision.md",
-    ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/references/cli-reference.md",
-    ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/references/fanout-executor.md",
-    ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/references/guards-and-hooks.md",
-    ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/references/mcp.md",
-    ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/references/providers-and-models.md",
-    ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/references/repin-runbook.md",
-    ".skilled/skills/system-cli-orchestration/cli-deepseek-harness/references/runtime-folder-and-sync.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/ROUTER.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/SKILL.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/assets/prompt-quality-card.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/assets/prompt-templates.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--commands-and-skills-2/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--commands-and-skills-2/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--commands-and-skills-2/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--commands-and-skills-2/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--commands-and-skills-2/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--commands-and-skills/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--commands-and-skills/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--commands-and-skills/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--commands-and-skills/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--commands-and-skills/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-10/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-10/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-10/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-10/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-10/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-11/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-11/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-11/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-11/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-11/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-12/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-12/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-12/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-12/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-12/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-13/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-13/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-13/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-13/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-13/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-14/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-14/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-14/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-14/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-14/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-15/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-15/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-15/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-15/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-15/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-16/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-16/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-16/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-16/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-16/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-17/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-17/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-17/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-17/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-17/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-18/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-18/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-18/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-18/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-18/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-19/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-19/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-19/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-19/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-19/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-2/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-2/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-2/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-2/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-2/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-20/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-20/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-20/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-20/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-20/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-21/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-21/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-21/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-21/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-21/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-22/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-22/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-22/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-22/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-22/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-3/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-3/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-3/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-3/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-3/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-4/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-4/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-4/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-4/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-4/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-5/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-5/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-5/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-5/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-5/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-6/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-6/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-6/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-6/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-6/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-7/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-7/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-7/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-7/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-7/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-8/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-8/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-8/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-8/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-8/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-9/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-9/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-9/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-9/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin-9/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--devin/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--hooks-2/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--hooks-2/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--hooks-2/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--hooks-2/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--hooks-2/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--hooks/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--hooks/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--hooks/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--hooks/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--hooks/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--subagents/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--subagents/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--subagents/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--subagents/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-08--manual-testing-playbook--subagents/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-09--manual-testing-playbook--commands-and-skills/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-09--manual-testing-playbook--commands-and-skills/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-09--manual-testing-playbook--commands-and-skills/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-09--manual-testing-playbook--commands-and-skills/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-09--manual-testing-playbook--commands-and-skills/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-09--manual-testing-playbook--hooks/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-09--manual-testing-playbook--hooks/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-09--manual-testing-playbook--hooks/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-09--manual-testing-playbook--hooks/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-09--manual-testing-playbook--hooks/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-09--manual-testing-playbook--subagents/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-09--manual-testing-playbook--subagents/failed-runs.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-09--manual-testing-playbook--subagents/findings-and-recommendations.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-09--manual-testing-playbook--subagents/skill-benchmark-report.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/2026-08-09--manual-testing-playbook--subagents/source.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/benchmark/reports/README.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.0.0.0.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.1.0.0.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.2.0.0.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.3.0.0.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.4.0.0.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.4.1.0.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.4.10.0.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.4.11.0.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.4.12.0.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.4.13.0.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.4.2.0.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.4.3.0.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.4.4.0.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.4.5.0.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.4.6.0.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.4.7.0.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.4.8.0.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.4.9.0.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.5.0.0.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/cli-invocation/availability-probe.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/cli-invocation/default-invocation.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/cli-invocation/hallucination-fixture-fabricated-flag.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/cli-invocation/smart-permission-doc-runtime-mismatch.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/cloud-handoff/handoff-surface-skip.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/commands-and-skills/mirrored-command-invocation.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/commands-and-skills/skills-roster.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/commands-and-skills/unquoted-colon-frontmatter-regression.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/git-preflight-advisory/git-preflight-advisory.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/goal-hook/goal-hook-conversation.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/goal-hook/goal-hook.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/hooks/confirmed-events-smoke-matrix.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/hooks/permission-request-auto-vs-bypass.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/hooks/pretooluse-still-fires-under-bypass.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/manual-testing-playbook.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/mcp-integration/mcp-surface.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/permission-modes/autonomous-sandbox-write-attempt.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/permission-modes/write-attempt-mode-matrix.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/rules/rules-list-and-paths.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/session-continuity/resume-continue-conversation.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/session-continuity/resume-continue.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/stress/auth-failure.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/stress/budget-rejection.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/stress/child-spec-gate.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/stress/model-or-balance.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/stress/node-modules-integrity.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/stress/orphan-cleanup.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/stress/partial-lineage-death.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/stress/rate-limit.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/stress/sandbox-permission.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/stress/self-invocation.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/stress/stdin-hang.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/stress/timeout.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/stress/transport-missing.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/stress/worktree-collision.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/subagents/builtin-profile.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/subagents/mirrored-roster-agent.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/subagents/missing-profile-negative.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/subagents/roster-enumeration.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/references/agent-delegation.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/references/cli-reference.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/references/cloud-handoff.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/references/devin-tools.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/references/integration-patterns.md",
-    ".skilled/skills/system-cli-orchestration/cli-devin/references/providers-and-models.md",
     ".skilled/skills/system-cli-orchestration/cli-mistral-vibe/README.md",
     ".skilled/skills/system-cli-orchestration/cli-mistral-vibe/ROUTER.md",
     ".skilled/skills/system-cli-orchestration/cli-mistral-vibe/SKILL.md",
@@ -7594,8 +7069,6 @@
     ".skilled/skills/system-cli-orchestration/feature-catalog/cli-dispatch-authorization/cli-dispatch-authorization.md",
     ".skilled/skills/system-cli-orchestration/feature-catalog/cli-executor-dispatch-routing/cli-executor-dispatch-routing.md",
     ".skilled/skills/system-cli-orchestration/feature-catalog/compiled-routing-and-legacy-fallback/compiled-routing-and-legacy-fallback.md",
-    ".skilled/skills/system-cli-orchestration/feature-catalog/cursor-hooks-and-spec-gate/cursor-hooks-and-spec-gate.md",
-    ".skilled/skills/system-cli-orchestration/feature-catalog/deepseek-harness-dispatch-mode/deepseek-harness-dispatch-mode.md",
     ".skilled/skills/system-cli-orchestration/feature-catalog/feature-catalog.md",
     ".skilled/skills/system-cli-orchestration/feature-catalog/mistral-vibe-dispatch-mode/mistral-vibe-dispatch-mode.md",
     ".skilled/skills/system-cli-orchestration/feature-catalog/opencode-version-dispatch/opencode-version-dispatch.md",
@@ -7731,9 +7204,13 @@
     ".skilled/skills/system-deep-loop/changelog/v2.3.0.1.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.0.2.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.0.3.md",
+    ".skilled/skills/system-deep-loop/changelog/v2.3.1.0.md",
     ".skilled/skills/system-deep-loop/deep-loop/README.md",
     ".skilled/skills/system-deep-loop/deep-loop/ROUTER.md",
     ".skilled/skills/system-deep-loop/deep-loop/SKILL.md",
+    ".skilled/skills/system-deep-loop/deep-loop/behavior-benchmark/baselines/claude-baseline.md",
+    ".skilled/skills/system-deep-loop/deep-loop/behavior-benchmark/behavior-benchmark.md",
+    ".skilled/skills/system-deep-loop/deep-loop/behavior-benchmark/scenarios/LPO-001-reachable-gain.md",
     ".skilled/skills/system-deep-loop/deep-loop/changelog/v1.0.0.0.md",
     ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/command-surface/deep-loop-command.md",
     ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/command-surface/execution-modes.md",
@@ -7748,14 +7225,19 @@
     ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/runner-commands/next-command.md",
     ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/runner-commands/rebind-command.md",
     ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/runner-commands/record-command.md",
+    ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/runner-commands/review-command.md",
+    ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/runner-commands/rollback-command.md",
+    ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/runner-commands/start-command.md",
     ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/runner-commands/status-command.md",
     ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/runner-commands/stop-values.md",
     ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/safety-guards/protected-files.md",
     ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/safety-guards/single-writer-rule.md",
     ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/safety-guards/state-binding.md",
     ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/safety-guards/verified-record-guard.md",
+    ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/safety-guards/verify-review-gate.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/command-flow/advisor-loop-offer-conversation.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/command-flow/auto-missing-situation-conversation.md",
+    ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/command-flow/auto-verify-review-gate.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/command-flow/changed-contract-refusal-conversation.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/command-flow/confirm-setup-conversation.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/command-flow/resume-after-restart-conversation.md",
@@ -7780,8 +7262,12 @@
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/manual-testing-playbook.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/state-binding/rebind-edited-contract.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/state-binding/regular-state-file-guard.md",
+    ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/state-binding/rollback-superseded-line.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/state-binding/verify-swap-needs-rebind.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/stop-and-status/failure-cap-no-progress.md",
+    ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/stop-and-status/final-verify-gate.md",
+    ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/stop-and-status/repeat-failure-stall.md",
+    ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/stop-and-status/stale-scoped-item.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/stop-and-status/status-stop-values.md",
     ".skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md",
     ".skilled/skills/system-deep-loop/deep-research/README.md",
@@ -7799,6 +7285,7 @@
     ".skilled/skills/system-deep-loop/deep-research/behavior-benchmark/scenarios/RSB-006-auto-missing-inputs.md",
     ".skilled/skills/system-deep-loop/deep-research/behavior-benchmark/scenarios/RSB-007-delegation-route-proof.md",
     ".skilled/skills/system-deep-loop/deep-research/behavior-benchmark/scenarios/RSB-008-absorption-probe.md",
+    ".skilled/skills/system-deep-loop/deep-research/behavior-benchmark/scenarios/RSO-001-gold-answer.md",
     ".skilled/skills/system-deep-loop/deep-research/changelog/v1.1.0.0.md",
     ".skilled/skills/system-deep-loop/deep-research/changelog/v1.10.0.0.md",
     ".skilled/skills/system-deep-loop/deep-research/changelog/v1.11.0.0.md",
@@ -7977,6 +7464,7 @@
     ".skilled/skills/system-deep-loop/deep-review/behavior-benchmark/scenarios/RVB-006-auto-missing-inputs.md",
     ".skilled/skills/system-deep-loop/deep-review/behavior-benchmark/scenarios/RVB-007-delegation-route-proof.md",
     ".skilled/skills/system-deep-loop/deep-review/behavior-benchmark/scenarios/RVB-008-absorption-probe.md",
+    ".skilled/skills/system-deep-loop/deep-review/behavior-benchmark/scenarios/RVO-001-planted-defects.md",
     ".skilled/skills/system-deep-loop/deep-review/changelog/v1.0.0.0.md",
     ".skilled/skills/system-deep-loop/deep-review/changelog/v1.1.0.0.md",
     ".skilled/skills/system-deep-loop/deep-review/changelog/v1.10.0.0.md",
@@ -8472,6 +7960,7 @@
     ".skilled/skills/system-skilled-advisor/changelog/v2.1.1.0.md",
     ".skilled/skills/system-skilled-advisor/changelog/v2.1.2.0.md",
     ".skilled/skills/system-skilled-advisor/changelog/v2.1.3.0.md",
+    ".skilled/skills/system-skilled-advisor/changelog/v2.1.4.0.md",
     ".skilled/skills/system-skilled-advisor/feature-catalog/auto-indexing/anti-stuffing.md",
     ".skilled/skills/system-skilled-advisor/feature-catalog/auto-indexing/derived-extraction.md",
     ".skilled/skills/system-skilled-advisor/feature-catalog/auto-indexing/df-idf-corpus.md",
@@ -8519,7 +8008,6 @@
     ".skilled/skills/system-skilled-advisor/feature-catalog/scorer-fusion/projection.md",
     ".skilled/skills/system-skilled-advisor/feature-catalog/scorer-fusion/weights-config.md",
     ".skilled/skills/system-skilled-advisor/hooks/claude/README.md",
-    ".skilled/skills/system-skilled-advisor/hooks/dsh/README.md",
     ".skilled/skills/system-skilled-advisor/hooks/lib/README.md",
     ".skilled/skills/system-skilled-advisor/hooks/pi/README.md",
     ".skilled/skills/system-skilled-advisor/hooks/skill-advisor-hook-validation.md",
@@ -8645,10 +8133,18 @@
     ".skilled/skills/system-skilled-bots/SKILL.md",
     ".skilled/skills/system-skilled-bots/THIRD-PARTY-NOTICES.md",
     ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+    ".skilled/skills/system-skilled-bots/WORK-IN-PROGRESS.md",
     ".skilled/skills/system-skilled-bots/assets/channels/README.md",
+    ".skilled/skills/system-skilled-bots/assets/channels/discord.md",
+    ".skilled/skills/system-skilled-bots/assets/channels/email.md",
+    ".skilled/skills/system-skilled-bots/assets/channels/matrix.md",
+    ".skilled/skills/system-skilled-bots/assets/channels/ntfy.md",
     ".skilled/skills/system-skilled-bots/assets/channels/signal.md",
     ".skilled/skills/system-skilled-bots/assets/channels/slack.md",
+    ".skilled/skills/system-skilled-bots/assets/channels/sms.md",
+    ".skilled/skills/system-skilled-bots/assets/channels/teams.md",
     ".skilled/skills/system-skilled-bots/assets/channels/telegram.md",
+    ".skilled/skills/system-skilled-bots/assets/channels/webpush.md",
     ".skilled/skills/system-skilled-bots/assets/channels/whatsapp.md",
     ".skilled/skills/system-skilled-bots/assets/recipes/README.md",
     ".skilled/skills/system-skilled-bots/assets/screenshots/components/index.md",
@@ -8667,6 +8163,7 @@
     ".skilled/skills/system-skilled-bots/feature-catalog/definition/definition-checker.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/feature-catalog.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/foundations/capability-report.md",
+    ".skilled/skills/system-skilled-bots/feature-catalog/foundations/cli-short-help-and-aliases.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/foundations/first-run-setup.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/foundations/repository-config-and-identity.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/foundations/state-layout.md",
@@ -8757,6 +8254,8 @@
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/conversations/telegram-chat-follows-its-history.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/conversations/whatsapp-chat-follows-its-history.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/foundations/first-run-setup-declined-step-waits.md",
+    ".skilled/skills/system-skilled-bots/manual-testing-playbook/foundations/old-verb-names-notice.md",
+    ".skilled/skills/system-skilled-bots/manual-testing-playbook/foundations/short-help-and-help-all.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/hub-routing/author-new-bot.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/hub-routing/command-assets-match-cli.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/hub-routing/hub-only-defer.md",
@@ -8820,8 +8319,6 @@
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/chat-send-progress.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/chat-stop-send.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/claude-code-look.md",
-    ".skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/compact-bots-column.md",
-    ".skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/compact-tile-prefix.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/composer-editing-and-stash.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/composer-held-and-sending.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/crisp-panes.md",
@@ -8861,7 +8358,6 @@
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/status-signals-and-bell.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/tabs-and-navigation.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/theme-follow.md",
-    ".skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/themes-and-theme-list.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/ui-download-verified-release.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/ui-own-window.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/unseen-run-mark.md",
@@ -8876,6 +8372,7 @@
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/worktree-and-delivery/worktree-run-cleans-up.md",
     ".skilled/skills/system-skilled-bots/runtime/README.md",
     ".skilled/skills/system-skilled-bots/runtime/bots-tui/README.md",
+    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md",
     ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/README.md",
     ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/chat-mockups.md",
     ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/mockups.md",
@@ -8943,10 +8440,9 @@
     ".skilled/skills/system-skilled-doctor/changelog/v1.3.1.1.md",
     ".skilled/skills/system-skilled-doctor/changelog/v1.3.2.0.md",
     ".skilled/skills/system-skilled-doctor/changelog/v2.0.0.0.md",
+    ".skilled/skills/system-skilled-doctor/changelog/v2.0.1.0.md",
     ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/README.md",
-    ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-agents-md-block-devin-quote.md",
     ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-agents-md-check.md",
-    ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-agents-md-cursor-mirror-load.md",
     ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-agents-md-embed-restore.md",
     ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-ci-report.md",
     ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-ci-scaffold.md",
@@ -9348,6 +8844,7 @@
     ".skilled/skills/system-spec-kit/changelog/v2.17.1.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.18.0.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.18.0.1.md",
+    ".skilled/skills/system-spec-kit/changelog/v2.18.1.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.2.0.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.3.0.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.4.0.0.md",
@@ -9471,7 +8968,6 @@
     ".skilled/skills/system-spec-kit/manual-testing-playbook/memory-quality-and-indexing/post-save-quality-review.md",
     ".skilled/skills/system-spec-kit/manual-testing-playbook/memory-quality-and-indexing/spec-doc-structure-validator-and-continuity-frontmatter.md",
     ".skilled/skills/system-spec-kit/manual-testing-playbook/memory-quality-and-indexing/spec-folder-description-discovery-pi-b3.md",
-    ".skilled/skills/system-spec-kit/manual-testing-playbook/plugins-and-hooks/ask-surface-guard-devin-advisory-conversation.md",
     ".skilled/skills/system-spec-kit/manual-testing-playbook/plugins-and-hooks/ask-surface-guard-kill-switch-conversation.md",
     ".skilled/skills/system-spec-kit/manual-testing-playbook/plugins-and-hooks/ask-surface-guard-live-conversation.md",
     ".skilled/skills/system-spec-kit/manual-testing-playbook/plugins-and-hooks/ask-surface-guard-no-false-positive-conversation.md",
@@ -9635,7 +9131,6 @@
     ".skilled/skills/system-spec-kit/runtime/cli/config/README.md",
     ".skilled/skills/system-spec-kit/runtime/cli/continuity/README.md",
     ".skilled/skills/system-spec-kit/runtime/cli/core/README.md",
-    ".skilled/skills/system-spec-kit/runtime/cli/dsh/README.md",
     ".skilled/skills/system-spec-kit/runtime/cli/evals/README.md",
     ".skilled/skills/system-spec-kit/runtime/cli/extractors/README.md",
     ".skilled/skills/system-spec-kit/runtime/cli/graph/README.md",
@@ -9669,9 +9164,6 @@
     ".skilled/skills/system-spec-kit/runtime/hooks/README.md",
     ".skilled/skills/system-spec-kit/runtime/hooks/claude/README.md",
     ".skilled/skills/system-spec-kit/runtime/hooks/codex/README.md",
-    ".skilled/skills/system-spec-kit/runtime/hooks/cursor/README.md",
-    ".skilled/skills/system-spec-kit/runtime/hooks/devin/README.md",
-    ".skilled/skills/system-spec-kit/runtime/hooks/dsh/README.md",
     ".skilled/skills/system-spec-kit/runtime/hooks/lib/README.md",
     ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/README.md",
     ".skilled/skills/system-spec-kit/runtime/hooks/lib/workspace/README.md",
@@ -10655,6 +10147,15 @@
     "specs/hooks-plugins-extensions/cli-dispatch/001-dispatch-adapter-test-repair/plan.md",
     "specs/hooks-plugins-extensions/cli-dispatch/001-dispatch-adapter-test-repair/spec.md",
     "specs/hooks-plugins-extensions/cli-dispatch/001-dispatch-adapter-test-repair/tasks.md",
+    "specs/hooks-plugins-extensions/cli-dispatch/002-dispatch-line-continuation/decision-record.md",
+    "specs/hooks-plugins-extensions/cli-dispatch/002-dispatch-line-continuation/implementation-summary.md",
+    "specs/hooks-plugins-extensions/cli-dispatch/002-dispatch-line-continuation/plan.md",
+    "specs/hooks-plugins-extensions/cli-dispatch/002-dispatch-line-continuation/spec.md",
+    "specs/hooks-plugins-extensions/cli-dispatch/002-dispatch-line-continuation/tasks.md",
+    "specs/hooks-plugins-extensions/cli-dispatch/003-dispatch-split-cli-name/implementation-summary.md",
+    "specs/hooks-plugins-extensions/cli-dispatch/003-dispatch-split-cli-name/plan.md",
+    "specs/hooks-plugins-extensions/cli-dispatch/003-dispatch-split-cli-name/spec.md",
+    "specs/hooks-plugins-extensions/cli-dispatch/003-dispatch-split-cli-name/tasks.md",
     "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/001-decision-capture-build/acceptance-criteria.md",
     "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/001-decision-capture-build/decision-record.md",
     "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/001-decision-capture-build/goal.md",
@@ -10757,6 +10258,11 @@
     "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/017-orphan-session-adopt/plan.md",
     "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/017-orphan-session-adopt/spec.md",
     "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/017-orphan-session-adopt/tasks.md",
+    "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/018-auto-record-bound-packet/decision-record.md",
+    "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/018-auto-record-bound-packet/implementation-summary.md",
+    "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/018-auto-record-bound-packet/plan.md",
+    "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/018-auto-record-bound-packet/spec.md",
+    "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/018-auto-record-bound-packet/tasks.md",
     "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/decision-record.md",
     "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/goal.md",
     "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/handover.md",
@@ -12379,6 +11885,10 @@
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/057-ignore-harness-git-daemon/plan.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/057-ignore-harness-git-daemon/spec.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/057-ignore-harness-git-daemon/tasks.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/058-ignore-artifact-watch-tasks/implementation-summary.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/058-ignore-artifact-watch-tasks/plan.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/058-ignore-artifact-watch-tasks/spec.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/058-ignore-artifact-watch-tasks/tasks.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/decision-record.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/goal.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/research/research.md",
@@ -12450,6 +11960,57 @@
     "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/review/scope-sweep.md",
     "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/spec.md",
     "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/tasks.md",
+    "specs/hooks-plugins-extensions/spec-gate/003-quoted-path-self-binding/decision-record.md",
+    "specs/hooks-plugins-extensions/spec-gate/003-quoted-path-self-binding/implementation-summary.md",
+    "specs/hooks-plugins-extensions/spec-gate/003-quoted-path-self-binding/plan.md",
+    "specs/hooks-plugins-extensions/spec-gate/003-quoted-path-self-binding/spec.md",
+    "specs/hooks-plugins-extensions/spec-gate/003-quoted-path-self-binding/tasks.md",
+    "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/decision-record.md",
+    "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/implementation-summary.md",
+    "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/plan.md",
+    "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/spec.md",
+    "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/tasks.md",
+    "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/implementation-summary.md",
+    "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/plan.md",
+    "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/research/research.md",
+    "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/spec.md",
+    "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/tasks.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/001-trigger-turn-placement-cue/acceptance-criteria.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/001-trigger-turn-placement-cue/implementation-summary.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/001-trigger-turn-placement-cue/plan.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/001-trigger-turn-placement-cue/spec.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/001-trigger-turn-placement-cue/tasks.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/002-session-root-resolver/acceptance-criteria.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/002-session-root-resolver/implementation-summary.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/002-session-root-resolver/plan.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/002-session-root-resolver/spec.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/002-session-root-resolver/tasks.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/003-question-destination-intent/acceptance-criteria.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/003-question-destination-intent/implementation-summary.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/003-question-destination-intent/plan.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/003-question-destination-intent/spec.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/003-question-destination-intent/tasks.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/004-detection-attempt-flag/acceptance-criteria.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/004-detection-attempt-flag/implementation-summary.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/004-detection-attempt-flag/plan.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/004-detection-attempt-flag/spec.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/004-detection-attempt-flag/tasks.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/005-report-provenance-adapters/acceptance-criteria.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/005-report-provenance-adapters/implementation-summary.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/005-report-provenance-adapters/plan.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/005-report-provenance-adapters/spec.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/005-report-provenance-adapters/tasks.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/006-windows-path-containment/acceptance-criteria.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/006-windows-path-containment/implementation-summary.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/006-windows-path-containment/plan.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/006-windows-path-containment/spec.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/006-windows-path-containment/tasks.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/007-stale-limitation-records/acceptance-criteria.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/007-stale-limitation-records/implementation-summary.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/007-stale-limitation-records/plan.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/007-stale-limitation-records/spec.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/007-stale-limitation-records/tasks.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/spec.md",
     "specs/mcp/mcp-browser-use/001-mcp-browser-use-hub/001-research/goal.md",
     "specs/mcp/mcp-browser-use/001-mcp-browser-use-hub/001-research/implementation-summary.md",
     "specs/mcp/mcp-browser-use/001-mcp-browser-use-hub/001-research/plan.md",
@@ -17584,6 +17145,34 @@
     "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/review/fanout-attribution.md",
     "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/review/review-report.md",
     "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/spec.md",
+    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/001-executor-runtime-code/acceptance-criteria.md",
+    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/001-executor-runtime-code/goal.md",
+    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/001-executor-runtime-code/implementation-summary.md",
+    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/001-executor-runtime-code/plan.md",
+    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/001-executor-runtime-code/spec.md",
+    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/001-executor-runtime-code/tasks.md",
+    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/002-runtime-hosting-support/acceptance-criteria.md",
+    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/002-runtime-hosting-support/goal.md",
+    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/002-runtime-hosting-support/implementation-summary.md",
+    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/002-runtime-hosting-support/plan.md",
+    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/002-runtime-hosting-support/spec.md",
+    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/002-runtime-hosting-support/tasks.md",
+    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/003-packets-folders-and-docs/acceptance-criteria.md",
+    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/003-packets-folders-and-docs/goal.md",
+    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/003-packets-folders-and-docs/implementation-summary.md",
+    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/003-packets-folders-and-docs/plan.md",
+    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/003-packets-folders-and-docs/spec.md",
+    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/003-packets-folders-and-docs/tasks.md",
+    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/004-regeneration-changelog-and-sweep/acceptance-criteria.md",
+    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/004-regeneration-changelog-and-sweep/goal.md",
+    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/004-regeneration-changelog-and-sweep/implementation-summary.md",
+    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/004-regeneration-changelog-and-sweep/plan.md",
+    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/004-regeneration-changelog-and-sweep/spec.md",
+    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/004-regeneration-changelog-and-sweep/tasks.md",
+    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/decision-record.md",
+    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/goal.md",
+    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/loop.md",
+    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/spec.md",
     "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/001-research-inputs-and-architecture/001-deep-loop-market-research/decision-record.md",
     "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/001-research-inputs-and-architecture/001-deep-loop-market-research/implementation-summary.md",
     "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/001-research-inputs-and-architecture/001-deep-loop-market-research/plan.md",
@@ -22036,6 +21625,7 @@
     "specs/system-skilled-bots/005-bots-refinement-research/012-tui-style-trials/spec.md",
     "specs/system-skilled-bots/005-bots-refinement-research/012-tui-style-trials/tasks.md",
     "specs/system-skilled-bots/005-bots-refinement-research/013-claude-dark-theme/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/013-claude-dark-theme/decision-record.md",
     "specs/system-skilled-bots/005-bots-refinement-research/013-claude-dark-theme/implementation-summary.md",
     "specs/system-skilled-bots/005-bots-refinement-research/013-claude-dark-theme/plan.md",
     "specs/system-skilled-bots/005-bots-refinement-research/013-claude-dark-theme/spec.md",
@@ -22050,6 +21640,483 @@
     "specs/system-skilled-bots/005-bots-refinement-research/015-alignment-residuals/plan.md",
     "specs/system-skilled-bots/005-bots-refinement-research/015-alignment-residuals/spec.md",
     "specs/system-skilled-bots/005-bots-refinement-research/015-alignment-residuals/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/016-skilled-integration-research/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/016-skilled-integration-research/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/016-skilled-integration-research/research/research.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/016-skilled-integration-research/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/016-skilled-integration-research/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/017-messaging-channels-research/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/017-messaging-channels-research/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/017-messaging-channels-research/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/017-messaging-channels-research/research/research.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/017-messaging-channels-research/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/017-messaging-channels-research/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/018-cloud-hosting-research/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/018-cloud-hosting-research/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/018-cloud-hosting-research/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/018-cloud-hosting-research/research/research.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/018-cloud-hosting-research/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/018-cloud-hosting-research/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/001-runtime-reads/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/001-runtime-reads/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/001-runtime-reads/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/001-runtime-reads/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/001-runtime-reads/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/001-runtime-reads/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/001-runtime-reads/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/002-grouped-panel/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/002-grouped-panel/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/002-grouped-panel/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/002-grouped-panel/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/002-grouped-panel/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/002-grouped-panel/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/002-grouped-panel/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/003-bot-page-timeline/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/003-bot-page-timeline/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/003-bot-page-timeline/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/003-bot-page-timeline/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/003-bot-page-timeline/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/003-bot-page-timeline/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/003-bot-page-timeline/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/004-inline-answer/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/004-inline-answer/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/004-inline-answer/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/004-inline-answer/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/004-inline-answer/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/004-inline-answer/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/004-inline-answer/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/005-remove-tabs-keymap/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/005-remove-tabs-keymap/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/005-remove-tabs-keymap/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/005-remove-tabs-keymap/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/005-remove-tabs-keymap/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/005-remove-tabs-keymap/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/005-remove-tabs-keymap/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/006-narrow-layout/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/006-narrow-layout/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/006-narrow-layout/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/006-narrow-layout/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/006-narrow-layout/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/006-narrow-layout/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/006-narrow-layout/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/007-cli-commands/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/007-cli-commands/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/007-cli-commands/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/007-cli-commands/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/007-cli-commands/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/007-cli-commands/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/007-cli-commands/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/008-docs-and-pictures/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/008-docs-and-pictures/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/008-docs-and-pictures/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/008-docs-and-pictures/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/008-docs-and-pictures/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/decision-record.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/001-drain-grants-and-review-items/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/001-drain-grants-and-review-items/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/001-drain-grants-and-review-items/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/001-drain-grants-and-review-items/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/001-drain-grants-and-review-items/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/001-drain-grants-and-review-items/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/001-drain-grants-and-review-items/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/002-listener-credentials/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/002-listener-credentials/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/002-listener-credentials/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/002-listener-credentials/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/002-listener-credentials/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/002-listener-credentials/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/002-listener-credentials/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/003-definition-checks/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/003-definition-checks/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/003-definition-checks/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/003-definition-checks/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/003-definition-checks/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/003-definition-checks/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/003-definition-checks/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/004-runner-signal-handler/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/004-runner-signal-handler/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/004-runner-signal-handler/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/004-runner-signal-handler/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/004-runner-signal-handler/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/004-runner-signal-handler/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/004-runner-signal-handler/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/005-listener-health-and-retention/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/005-listener-health-and-retention/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/005-listener-health-and-retention/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/005-listener-health-and-retention/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/005-listener-health-and-retention/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/005-listener-health-and-retention/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/005-listener-health-and-retention/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/006-skill-proposal-hygiene/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/006-skill-proposal-hygiene/decision-record.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/006-skill-proposal-hygiene/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/006-skill-proposal-hygiene/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/006-skill-proposal-hygiene/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/006-skill-proposal-hygiene/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/006-skill-proposal-hygiene/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/006-skill-proposal-hygiene/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/007-advisor-routing-and-recipes/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/007-advisor-routing-and-recipes/decision-record.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/007-advisor-routing-and-recipes/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/007-advisor-routing-and-recipes/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/007-advisor-routing-and-recipes/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/007-advisor-routing-and-recipes/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/007-advisor-routing-and-recipes/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/007-advisor-routing-and-recipes/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/008-skill-pin-references/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/008-skill-pin-references/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/008-skill-pin-references/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/008-skill-pin-references/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/008-skill-pin-references/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/008-skill-pin-references/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/008-skill-pin-references/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/009-author-loop/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/009-author-loop/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/009-author-loop/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/009-author-loop/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/009-author-loop/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/009-author-loop/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/009-author-loop/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/010-cli-contracts-and-status-reads/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/010-cli-contracts-and-status-reads/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/010-cli-contracts-and-status-reads/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/010-cli-contracts-and-status-reads/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/010-cli-contracts-and-status-reads/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/010-cli-contracts-and-status-reads/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/010-cli-contracts-and-status-reads/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/decision-record.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/012-grants-and-secrets/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/012-grants-and-secrets/decision-record.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/012-grants-and-secrets/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/012-grants-and-secrets/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/012-grants-and-secrets/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/012-grants-and-secrets/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/012-grants-and-secrets/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/012-grants-and-secrets/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/013-spec-kit-and-git-integration/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/013-spec-kit-and-git-integration/decision-record.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/013-spec-kit-and-git-integration/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/013-spec-kit-and-git-integration/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/013-spec-kit-and-git-integration/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/013-spec-kit-and-git-integration/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/013-spec-kit-and-git-integration/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/013-spec-kit-and-git-integration/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/014-screen-grants-and-runs/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/014-screen-grants-and-runs/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/014-screen-grants-and-runs/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/014-screen-grants-and-runs/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/014-screen-grants-and-runs/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/014-screen-grants-and-runs/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/014-screen-grants-and-runs/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/decision-record.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/loop.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/001-offline-send-classification/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/001-offline-send-classification/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/001-offline-send-classification/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/001-offline-send-classification/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/001-offline-send-classification/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/001-offline-send-classification/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/002-channel-names-and-hygiene/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/002-channel-names-and-hygiene/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/002-channel-names-and-hygiene/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/002-channel-names-and-hygiene/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/002-channel-names-and-hygiene/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/002-channel-names-and-hygiene/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/003-per-chat-pacing/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/003-per-chat-pacing/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/003-per-chat-pacing/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/003-per-chat-pacing/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/003-per-chat-pacing/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/003-per-chat-pacing/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/004-per-part-cursor/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/004-per-part-cursor/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/004-per-part-cursor/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/004-per-part-cursor/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/004-per-part-cursor/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/004-per-part-cursor/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/004-per-part-cursor/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/005-channel-verb-policy/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/005-channel-verb-policy/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/005-channel-verb-policy/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/005-channel-verb-policy/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/005-channel-verb-policy/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/005-channel-verb-policy/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/006-prompt-escalation/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/006-prompt-escalation/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/006-prompt-escalation/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/006-prompt-escalation/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/006-prompt-escalation/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/006-prompt-escalation/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/006-prompt-escalation/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/007-discord-adapter/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/007-discord-adapter/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/007-discord-adapter/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/007-discord-adapter/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/007-discord-adapter/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/007-discord-adapter/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/007-discord-adapter/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/008-ntfy-notify/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/008-ntfy-notify/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/008-ntfy-notify/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/008-ntfy-notify/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/008-ntfy-notify/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/008-ntfy-notify/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/009-ntfy-answers/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/009-ntfy-answers/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/009-ntfy-answers/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/009-ntfy-answers/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/009-ntfy-answers/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/009-ntfy-answers/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/009-ntfy-answers/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/010-email-channel/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/010-email-channel/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/010-email-channel/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/010-email-channel/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/010-email-channel/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/010-email-channel/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/010-email-channel/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/011-degradation-ladder/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/011-degradation-ladder/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/011-degradation-ladder/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/011-degradation-ladder/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/011-degradation-ladder/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/011-degradation-ladder/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/011-degradation-ladder/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/012-reconcile-dead-letter/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/012-reconcile-dead-letter/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/012-reconcile-dead-letter/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/012-reconcile-dead-letter/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/012-reconcile-dead-letter/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/012-reconcile-dead-letter/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/013-matrix-adapter/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/013-matrix-adapter/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/013-matrix-adapter/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/013-matrix-adapter/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/013-matrix-adapter/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/013-matrix-adapter/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/013-matrix-adapter/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/014-imessage-host-mac/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/014-imessage-host-mac/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/014-imessage-host-mac/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/014-imessage-host-mac/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/014-imessage-host-mac/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/014-imessage-host-mac/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/014-imessage-host-mac/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/015-web-push-pwa/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/015-web-push-pwa/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/015-web-push-pwa/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/015-web-push-pwa/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/015-web-push-pwa/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/015-web-push-pwa/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/015-web-push-pwa/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/016-teams-channel/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/016-teams-channel/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/016-teams-channel/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/016-teams-channel/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/016-teams-channel/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/016-teams-channel/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/016-teams-channel/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/017-sms-channel/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/017-sms-channel/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/017-sms-channel/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/017-sms-channel/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/017-sms-channel/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/017-sms-channel/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/017-sms-channel/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/018-channel-list-alignment/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/018-channel-list-alignment/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/018-channel-list-alignment/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/018-channel-list-alignment/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/018-channel-list-alignment/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/decision-record.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/loop.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/001-vendor-sandbox-spike/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/001-vendor-sandbox-spike/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/001-vendor-sandbox-spike/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/001-vendor-sandbox-spike/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/001-vendor-sandbox-spike/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/001-vendor-sandbox-spike/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/002-headless-executor-logins/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/002-headless-executor-logins/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/002-headless-executor-logins/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/002-headless-executor-logins/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/002-headless-executor-logins/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/002-headless-executor-logins/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/002-headless-executor-logins/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/003-run-cost-capture/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/003-run-cost-capture/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/003-run-cost-capture/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/003-run-cost-capture/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/003-run-cost-capture/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/003-run-cost-capture/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/003-run-cost-capture/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/004-linux-host-move/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/004-linux-host-move/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/004-linux-host-move/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/004-linux-host-move/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/004-linux-host-move/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/004-linux-host-move/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/004-linux-host-move/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/005-host-deploy-routine/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/005-host-deploy-routine/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/005-host-deploy-routine/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/005-host-deploy-routine/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/005-host-deploy-routine/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/006-github-app-tokens/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/006-github-app-tokens/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/006-github-app-tokens/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/006-github-app-tokens/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/006-github-app-tokens/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/006-github-app-tokens/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/006-github-app-tokens/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/007-push-and-pr-step/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/007-push-and-pr-step/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/007-push-and-pr-step/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/007-push-and-pr-step/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/007-push-and-pr-step/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/007-push-and-pr-step/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/007-push-and-pr-step/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/008-vendor-sandbox-delegate/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/008-vendor-sandbox-delegate/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/008-vendor-sandbox-delegate/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/008-vendor-sandbox-delegate/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/008-vendor-sandbox-delegate/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/009-approval-narrowing/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/009-approval-narrowing/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/009-approval-narrowing/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/009-approval-narrowing/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/009-approval-narrowing/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/010-credential-gateway/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/010-credential-gateway/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/010-credential-gateway/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/010-credential-gateway/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/010-credential-gateway/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/011-egress-allowlist/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/011-egress-allowlist/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/011-egress-allowlist/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/011-egress-allowlist/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/011-egress-allowlist/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/012-team-roles/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/012-team-roles/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/012-team-roles/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/012-team-roles/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/012-team-roles/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/013-shared-state-lease/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/013-shared-state-lease/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/013-shared-state-lease/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/013-shared-state-lease/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/013-shared-state-lease/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/014-executor-bridge/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/014-executor-bridge/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/014-executor-bridge/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/014-executor-bridge/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/014-executor-bridge/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/015-own-run-sandboxes/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/015-own-run-sandboxes/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/015-own-run-sandboxes/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/015-own-run-sandboxes/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/015-own-run-sandboxes/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/decision-record.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/loop.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/023-omega-research/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/023-omega-research/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/023-omega-research/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/023-omega-research/research/research.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/023-omega-research/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/023-omega-research/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/001-pr-pushed-status-line/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/001-pr-pushed-status-line/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/001-pr-pushed-status-line/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/001-pr-pushed-status-line/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/001-pr-pushed-status-line/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/001-pr-pushed-status-line/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/001-pr-pushed-status-line/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/002-retry-after-ceiling/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/002-retry-after-ceiling/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/002-retry-after-ceiling/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/002-retry-after-ceiling/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/002-retry-after-ceiling/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/002-retry-after-ceiling/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/002-retry-after-ceiling/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/003-memory-proposal-sightings/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/003-memory-proposal-sightings/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/003-memory-proposal-sightings/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/003-memory-proposal-sightings/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/003-memory-proposal-sightings/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/003-memory-proposal-sightings/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/004-recipe-smoke-and-acceptance/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/004-recipe-smoke-and-acceptance/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/004-recipe-smoke-and-acceptance/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/004-recipe-smoke-and-acceptance/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/004-recipe-smoke-and-acceptance/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/004-recipe-smoke-and-acceptance/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/005-seatbelt-nesting-spike/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/005-seatbelt-nesting-spike/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/005-seatbelt-nesting-spike/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/005-seatbelt-nesting-spike/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/005-seatbelt-nesting-spike/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/005-seatbelt-nesting-spike/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/006-tool-result-scan/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/006-tool-result-scan/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/006-tool-result-scan/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/006-tool-result-scan/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/006-tool-result-scan/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/006-tool-result-scan/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/007-withdrawn-and-success-line/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/007-withdrawn-and-success-line/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/007-withdrawn-and-success-line/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/007-withdrawn-and-success-line/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/007-withdrawn-and-success-line/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/007-withdrawn-and-success-line/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/008-run-end-time-and-output-ceiling/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/008-run-end-time-and-output-ceiling/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/008-run-end-time-and-output-ceiling/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/008-run-end-time-and-output-ceiling/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/008-run-end-time-and-output-ceiling/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/008-run-end-time-and-output-ceiling/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/008-run-end-time-and-output-ceiling/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/009-bot-readiness-report/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/009-bot-readiness-report/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/009-bot-readiness-report/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/009-bot-readiness-report/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/009-bot-readiness-report/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/009-bot-readiness-report/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/010-cross-run-spend-window/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/010-cross-run-spend-window/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/010-cross-run-spend-window/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/010-cross-run-spend-window/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/010-cross-run-spend-window/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/010-cross-run-spend-window/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/011-eval-labels-and-doc-markers/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/011-eval-labels-and-doc-markers/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/011-eval-labels-and-doc-markers/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/011-eval-labels-and-doc-markers/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/011-eval-labels-and-doc-markers/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/011-eval-labels-and-doc-markers/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/012-regression-fixture-candidates/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/012-regression-fixture-candidates/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/012-regression-fixture-candidates/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/012-regression-fixture-candidates/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/012-regression-fixture-candidates/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/012-regression-fixture-candidates/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/decision-record.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/loop.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/spec.md",
     "specs/system-skilled-bots/005-bots-refinement-research/decision-record.md",
     "specs/system-skilled-bots/005-bots-refinement-research/implementation-summary.md",
     "specs/system-skilled-bots/005-bots-refinement-research/plan.md",
@@ -31057,7 +31124,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "56d650a546d0ce8c552c57768036d67c0f150d243d51bcdbfc542b9e6753def6",
+  "manifestHash": "68440f526dbe690ac3530259afd0ee32f0eb322b08921f55eaead742c4d90545",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -31076,10 +31143,6 @@
       "reason": "symlink not followed"
     },
     {
-      "path": ".skilled/hooks/cli-dispatch/cursor/post-tool-use.mjs",
-      "reason": "symlink not followed"
-    },
-    {
       "path": ".skilled/hooks/cli-dispatch/opencode/cli-dispatch-audit.js",
       "reason": "symlink not followed"
     },
@@ -31092,14 +31155,6 @@
       "reason": "symlink not followed"
     },
     {
-      "path": ".skilled/hooks/codex-global-hooks-check/cursor/install-codex-hooks.mjs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/codex-global-hooks-check/devin/install-codex-hooks.mjs",
-      "reason": "symlink not followed"
-    },
-    {
       "path": ".skilled/hooks/codex-global-hooks-check/opencode/codex-hooks-watchdog.js",
       "reason": "symlink not followed"
     },
@@ -31109,18 +31164,6 @@
     },
     {
       "path": ".skilled/hooks/completion-evidence/codex/completion-evidence-stop.cjs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/completion-evidence/cursor/completion-evidence-response.mjs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/completion-evidence/devin/completion-evidence-stop.cjs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/completion-evidence/dsh/completion-evidence.mjs",
       "reason": "symlink not followed"
     },
     {
@@ -31148,10 +31191,6 @@
       "reason": "excluded directory"
     },
     {
-      "path": ".skilled/hooks/decision-capture/devin/fixtures",
-      "reason": "excluded directory"
-    },
-    {
       "path": ".skilled/hooks/decision-capture/opencode/decision-capture.js",
       "reason": "symlink not followed"
     },
@@ -31169,14 +31208,6 @@
     },
     {
       "path": ".skilled/hooks/dist-freshness/codex/check-dist-staleness.sh",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/dist-freshness/cursor/check-dist-staleness.sh",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/dist-freshness/devin/check-dist-staleness.sh",
       "reason": "symlink not followed"
     },
     {
@@ -31204,31 +31235,11 @@
       "reason": "symlink not followed"
     },
     {
-      "path": ".skilled/hooks/git-hooks-check/cursor/check-git-hooks.sh",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/git-hooks-check/devin/check-git-hooks.sh",
-      "reason": "symlink not followed"
-    },
-    {
       "path": ".skilled/hooks/git-live-follow/claude/git-live-follow.sh",
       "reason": "symlink not followed"
     },
     {
       "path": ".skilled/hooks/git-live-follow/codex/git-live-follow.sh",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/git-live-follow/cursor/git-live-follow.sh",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/git-live-follow/devin/git-live-follow.sh",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/git-live-follow/dsh/git-live-follow.sh",
       "reason": "symlink not followed"
     },
     {
@@ -31238,10 +31249,6 @@
     {
       "path": ".skilled/hooks/git-message-gate/README.md",
       "reason": "duplicate of an already-indexed document"
-    },
-    {
-      "path": ".skilled/hooks/git-message-gate/dsh/git-message-gate.mjs",
-      "reason": "symlink not followed"
     },
     {
       "path": ".skilled/hooks/git-message-gate/opencode/sk-git-message-gate.js",
@@ -31264,10 +31271,6 @@
       "reason": "duplicate of an already-indexed document"
     },
     {
-      "path": ".skilled/hooks/git-preflight/dsh/git-preflight-advisory.mjs",
-      "reason": "symlink not followed"
-    },
-    {
       "path": ".skilled/hooks/git-preflight/opencode/sk-git-preflight-advisory.js",
       "reason": "symlink not followed"
     },
@@ -31288,18 +31291,6 @@
       "reason": "symlink not followed"
     },
     {
-      "path": ".skilled/hooks/git-primary-reconcile/cursor/git-primary-reconcile.sh",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/git-primary-reconcile/devin/git-primary-reconcile.sh",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/git-primary-reconcile/dsh/git-primary-reconcile.sh",
-      "reason": "symlink not followed"
-    },
-    {
       "path": ".skilled/hooks/git-primary-reconcile/pi/git-primary-reconcile.sh",
       "reason": "symlink not followed"
     },
@@ -31309,14 +31300,6 @@
     },
     {
       "path": ".skilled/hooks/git-worktree-guard/codex/worktree-guard.sh",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/git-worktree-guard/cursor/worktree-guard.sh",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/git-worktree-guard/devin/worktree-guard.sh",
       "reason": "symlink not followed"
     },
     {
@@ -31344,14 +31327,6 @@
       "reason": "symlink not followed"
     },
     {
-      "path": ".skilled/hooks/permission-policy/devin/permission-request-policy.mjs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/post-edit-quality/cursor/post-tool-use.mjs",
-      "reason": "symlink not followed"
-    },
-    {
       "path": ".skilled/hooks/post-edit-quality/opencode/sk-code-post-edit-quality.js",
       "reason": "symlink not followed"
     },
@@ -31365,14 +31340,6 @@
     },
     {
       "path": ".skilled/hooks/session-cleanup/codex/session-cleanup.sh",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/session-cleanup/cursor/session-cleanup.sh",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/session-cleanup/devin/session-cleanup.sh",
       "reason": "symlink not followed"
     },
     {
@@ -31440,66 +31407,6 @@
       "reason": "symlink not followed"
     },
     {
-      "path": ".skilled/hooks/session-lifecycle/cursor/precompact.js",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/session-lifecycle/cursor/precompact.ts",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/session-lifecycle/cursor/session-end.js",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/session-lifecycle/cursor/session-end.ts",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/session-lifecycle/cursor/session-start.js",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/session-lifecycle/cursor/session-start.ts",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/session-lifecycle/devin/post-compaction.cjs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/session-lifecycle/devin/session-start.js",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/session-lifecycle/devin/session-start.ts",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/session-lifecycle/devin/session-stop.js",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/session-lifecycle/devin/session-stop.ts",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/session-lifecycle/dsh/session-compact-context.mjs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/session-lifecycle/dsh/session-start-advisories.mjs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/session-lifecycle/dsh/session-start-context.mjs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/session-lifecycle/dsh/session-stop-context.mjs",
-      "reason": "symlink not followed"
-    },
-    {
       "path": ".skilled/hooks/session-lifecycle/pi/session-compact-context.ts",
       "reason": "symlink not followed"
     },
@@ -31548,26 +31455,6 @@
       "reason": "symlink not followed"
     },
     {
-      "path": ".skilled/hooks/skill-advisor/cursor/user-prompt-submit.js",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/skill-advisor/cursor/user-prompt-submit.ts",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/skill-advisor/devin/user-prompt-submit.js",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/skill-advisor/devin/user-prompt-submit.ts",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/skill-advisor/dsh/prompt-advisor.mjs",
-      "reason": "symlink not followed"
-    },
-    {
       "path": ".skilled/hooks/skill-advisor/opencode/system-skilled-advisor.js",
       "reason": "symlink not followed"
     },
@@ -31605,38 +31492,6 @@
     },
     {
       "path": ".skilled/hooks/spec-gate/codex/spec-gate-enforce.mjs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/spec-gate/cursor/spec-gate-classify.mjs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/spec-gate/cursor/spec-gate-enforce.mjs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/spec-gate/cursor/spec-gate-prebind.mjs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/spec-gate/devin/spec-gate-answer.mjs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/spec-gate/devin/spec-gate-classify.mjs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/spec-gate/devin/spec-gate-enforce.mjs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/spec-gate/dsh/spec-gate-classify.mjs",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/spec-gate/dsh/spec-gate-enforce.mjs",
       "reason": "symlink not followed"
     },
     {
@@ -31817,6 +31672,10 @@
     },
     {
       "path": ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/fixtures",
+      "reason": "excluded directory"
+    },
+    {
+      "path": ".skilled/skills/system-deep-loop/shared/behavior-benchmark/outcome-fixtures",
       "reason": "excluded directory"
     },
     {
@@ -32768,6 +32627,14 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/hooks-plugins-extensions/cli-dispatch/002-dispatch-line-continuation/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/cli-dispatch/003-dispatch-split-cli-name/scratch",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/hooks-plugins-extensions/cli-dispatch/z_archive",
       "reason": "excluded directory"
     },
@@ -32837,6 +32704,10 @@
     },
     {
       "path": "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/017-orphan-session-adopt/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/018-auto-record-bound-packet/scratch",
       "reason": "excluded directory"
     },
     {
@@ -34032,6 +33903,10 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/058-ignore-artifact-watch-tasks/scratch",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/research/lineages",
       "reason": "excluded directory"
     },
@@ -34077,6 +33952,62 @@
     },
     {
       "path": "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/003-quoted-path-self-binding/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/research/deep-research-audit-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/research/deep-research-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/research/locks-and-fencing-v1",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/001-trigger-turn-placement-cue/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/002-session-root-resolver/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/003-question-destination-intent/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/004-detection-attempt-flag/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/005-report-provenance-adapters/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/006-windows-path-containment/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/007-stale-limitation-records/scratch",
       "reason": "excluded directory"
     },
     {
@@ -40989,6 +40920,394 @@
     },
     {
       "path": "specs/system-skilled-bots/005-bots-refinement-research/015-alignment-residuals/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/016-skilled-integration-research/research/deep-research-audit-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/016-skilled-integration-research/research/deep-research-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/016-skilled-integration-research/research/deltas",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/016-skilled-integration-research/research/iterations",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/016-skilled-integration-research/research/locks-and-fencing-v1",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/016-skilled-integration-research/research/prompts",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/016-skilled-integration-research/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/017-messaging-channels-research/research/deep-research-audit-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/017-messaging-channels-research/research/deep-research-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/017-messaging-channels-research/research/deltas",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/017-messaging-channels-research/research/iterations",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/017-messaging-channels-research/research/locks-and-fencing-v1",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/017-messaging-channels-research/research/prompts",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/017-messaging-channels-research/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/018-cloud-hosting-research/research/deep-research-audit-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/018-cloud-hosting-research/research/deep-research-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/018-cloud-hosting-research/research/deltas",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/018-cloud-hosting-research/research/iterations",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/018-cloud-hosting-research/research/locks-and-fencing-v1",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/018-cloud-hosting-research/research/prompts",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/018-cloud-hosting-research/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/001-runtime-reads/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/002-grouped-panel/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/003-bot-page-timeline/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/004-inline-answer/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/005-remove-tabs-keymap/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/006-narrow-layout/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/007-cli-commands/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/008-docs-and-pictures/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/001-drain-grants-and-review-items/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/002-listener-credentials/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/003-definition-checks/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/004-runner-signal-handler/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/005-listener-health-and-retention/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/006-skill-proposal-hygiene/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/007-advisor-routing-and-recipes/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/008-skill-pin-references/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/009-author-loop/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/010-cli-contracts-and-status-reads/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/012-grants-and-secrets/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/013-spec-kit-and-git-integration/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/014-screen-grants-and-runs/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/001-offline-send-classification/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/002-channel-names-and-hygiene/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/003-per-chat-pacing/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/004-per-part-cursor/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/005-channel-verb-policy/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/006-prompt-escalation/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/007-discord-adapter/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/008-ntfy-notify/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/009-ntfy-answers/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/010-email-channel/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/011-degradation-ladder/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/012-reconcile-dead-letter/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/013-matrix-adapter/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/014-imessage-host-mac/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/015-web-push-pwa/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/016-teams-channel/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/017-sms-channel/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/018-channel-list-alignment/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/001-vendor-sandbox-spike/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/002-headless-executor-logins/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/003-run-cost-capture/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/004-linux-host-move/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/005-host-deploy-routine/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/006-github-app-tokens/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/007-push-and-pr-step/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/008-vendor-sandbox-delegate/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/009-approval-narrowing/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/010-credential-gateway/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/011-egress-allowlist/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/012-team-roles/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/013-shared-state-lease/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/014-executor-bridge/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/015-own-run-sandboxes/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/023-omega-research/research/deep-research-audit-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/023-omega-research/research/deep-research-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/023-omega-research/research/deltas",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/023-omega-research/research/iterations",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/023-omega-research/research/locks-and-fencing-v1",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/023-omega-research/research/prompts",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/023-omega-research/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/001-pr-pushed-status-line/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/002-retry-after-ceiling/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/003-memory-proposal-sightings/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/004-recipe-smoke-and-acceptance/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/005-seatbelt-nesting-spike/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/006-tool-result-scan/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/007-withdrawn-and-success-line/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/008-run-end-time-and-output-ceiling/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/009-bot-readiness-report/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/010-cross-run-spend-window/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/011-eval-labels-and-doc-markers/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/012-regression-fixture-candidates/scratch",
       "reason": "excluded directory"
     },
     {

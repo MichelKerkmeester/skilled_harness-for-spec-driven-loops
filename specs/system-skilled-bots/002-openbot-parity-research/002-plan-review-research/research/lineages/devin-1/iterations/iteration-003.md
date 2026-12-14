@@ -54,7 +54,7 @@ Frontier node F-1-001 (depth 1, scope specs/system-skilled-bots/003-openbot-pari
 - .opencode/bin, .opencode/skills (readlink)
 - .github/workflows/bots-runtime.yml
 - .gitignore
-- specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/app.rs
+- specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/app.rs
 - Host toolchain output: `cargo --version`, `cargo clippy --version`, `cargo fmt --version`
 
 ## Assessment

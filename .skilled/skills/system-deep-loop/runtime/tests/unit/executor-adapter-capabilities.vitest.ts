@@ -68,8 +68,8 @@ function makeTempDir(prefix: string): string {
 
 function stubEnv(): NodeJS.ProcessEnv {
   const binDir = makeTempDir('adapter-cap-bin-');
-  const versions: Record<string, string> = { opencode: '2.3.2', dsh: '0.2.2-rc.3', vibe: 'vibe 3.2.1' };
-  for (const name of ['codex', 'claude', 'opencode', 'cursor-agent', 'devin', 'pi', 'dsh', 'vibe']) {
+  const versions: Record<string, string> = { opencode: '2.3.2', vibe: 'vibe 3.2.1' };
+  for (const name of ['codex', 'claude', 'opencode', 'pi', 'vibe']) {
     const probe = versions[name]
       ? `if [ "$1" = "--version" ]; then echo '${versions[name]}'; exit 0; fi\n`
       : '';
@@ -78,7 +78,6 @@ function stubEnv(): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {
     ...process.env,
     PATH: `${binDir}:${process.env.PATH ?? ''}`,
-    DEEP_LOOP_CURSOR_NEUTRAL_WORKSPACE: join(makeTempDir('adapter-cap-cursor-'), 'neutral'),
   };
   delete env.OPENCODE_BIN;
   return env;
@@ -86,16 +85,6 @@ function stubEnv(): NodeJS.ProcessEnv {
 
 function stubRepo(): string {
   const repoRoot = makeTempDir('adapter-cap-repo-');
-  const patchDir = join(repoRoot, '.dsh', 'patches');
-  mkdirSync(patchDir, { recursive: true });
-  for (const name of [
-    'route-llmgateway-deepseek.patch.yml',
-    'route-opencode-go-deepseek.patch.yml',
-    'lineage.patch.yml',
-    'guards.patch.yml',
-  ]) {
-    writeFileSync(join(patchDir, name), 'patch: true\n');
-  }
   mkdirSync(join(repoRoot, '.vibe'), { recursive: true });
   writeFileSync(join(repoRoot, '.vibe', 'config.toml'), '[[providers]]\nname = "mistral"\n');
   writeFileSync(join(repoRoot, '.vibe', 'hooks.toml'), '');
@@ -109,10 +98,7 @@ const PROBE_MODEL: Record<ExecutorKind, string | null> = {
   'cli-codex': 'gpt-6-luna',
   'cli-claude-code': 'claude-opus-4-8',
   'cli-opencode': 'openai/gpt-6-luna',
-  'cli-cursor': 'composer-2.5',
-  'cli-devin': 'swe-2-1-max',
   'cli-pi': 'gpt-6-luna',
-  'cli-deepseek-harness': 'deepseek-v4.1-flash-1017',
   'cli-mistral-vibe': 'deepseek-flash',
 };
 
@@ -167,9 +153,6 @@ function expectLogFormatFlags(kind: string, args: readonly string[], format: Exe
       expect(pairIndex(args, '--output-format', 'stream-json'), kind).toBeGreaterThanOrEqual(0);
       expect(args, kind).toContain('--verbose');
       return;
-    case 'dsh-json':
-      expect(args, kind).toContain('--json');
-      return;
     case 'text': {
       expect(args, kind).not.toContain('--json');
       expect(args, kind).not.toContain('--format');
@@ -200,13 +183,6 @@ const LOG_FIXTURES: Record<ExecutorLogFormat, { text: string; cost: number | nul
       JSON.stringify({ type: 'result', subtype: 'success', total_cost_usd: 0.125 }),
     ].join('\n'),
     cost: 0.125,
-  },
-  'dsh-json': {
-    text: [
-      JSON.stringify({ type: 'message', text: 'working' }),
-      JSON.stringify({ type: 'final', reason: { kind: 'completed' } }),
-    ].join('\n'),
-    cost: null,
   },
   text: { text: 'Iteration complete.\nWrote iteration-001.md\n', cost: null },
 };

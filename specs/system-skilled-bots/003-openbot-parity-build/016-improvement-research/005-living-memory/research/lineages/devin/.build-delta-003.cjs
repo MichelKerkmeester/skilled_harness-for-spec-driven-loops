@@ -1,10 +1,10 @@
 const fs = require("fs");
 const L = process.argv[2];
 const rec = fs.readFileSync(L + "/.iter-003-event.json", "utf8").trim();
-const O = "specs/system-skilled-bots/context/OpenMausBot-main/docs/";
-const TC = "specs/system-skilled-bots/context/tinychannels-main/";
-const OB = "specs/system-skilled-bots/context/OpenBot-main/docs/architecture.md";
-const HM = "specs/system-skilled-bots/context/hermes-muse-main/skills/companion/references/memory.md";
+const O = "specs/system-skilled-bots/context/repositories/OpenMausBot-main/docs/";
+const TC = "specs/system-skilled-bots/context/repositories/tinychannels-main/";
+const OB = "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/architecture.md";
+const HM = "specs/system-skilled-bots/context/repositories/hermes-muse-main/skills/companion/references/memory.md";
 const findings = [
   ["OpenMausBot keeps MEMORY.md, topic files, archive.md and daily logs in the bot workspace, created on the first turn", [O + "memory.md"]],
   ["OpenMausBot loads the first 200 lines or 24 KB of MEMORY.md each turn plus a topic index capped at 40 topics or 2000 characters", [O + "memory.md"]],

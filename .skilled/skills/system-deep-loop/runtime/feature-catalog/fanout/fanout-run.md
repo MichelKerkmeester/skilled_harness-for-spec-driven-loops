@@ -7,7 +7,7 @@ trigger_phrases:
   - "spawn fanout lineages"
   - "per-kind state-dir isolation"
   - "cli subprocess fanout dispatch"
-version: 1.4.36.0
+version: 1.4.37.0
 ---
 
 # Fan-out CLI lineage driver
@@ -37,7 +37,7 @@ the post-subprocess salvage step.
 
 ## 2. HOW IT WORKS
 
-Fully shipped. Supports every CLI executor kind (`EXECUTOR_KINDS` in `lib/deep-loop/executor-config.ts`): `cli-codex`, `cli-claude-code`, `cli-opencode`, `cli-cursor`, `cli-devin`, `cli-pi`, and `cli-deepseek-harness` (experimental).
+Fully shipped. Supports every CLI executor kind (`EXECUTOR_KINDS` in `lib/deep-loop/executor-config.ts`): `cli-codex`, `cli-claude-code`, `cli-opencode`, `cli-pi`, and `cli-mistral-vibe`.
 Per-lineage subprocess timeout = `min(iterations *
 timeoutSeconds * 2, 4h)`. A lineage's stdout is capped at 20 MB: past it the process
 group is stopped and the lineage fails with `stdout passed the <n>-byte cap`, even when
@@ -68,16 +68,6 @@ lineage is refused with exit 3 before any lineage directory or process exists, n
 offending labels: `native fan-out lineages are not supported`. `native` stays the single,
 in-session executor, so the default `native` executor with `--count` greater than 1 is
 refused the same way, and every fan-out lineage needs a `cli-*` kind.
-
-A `cli-deepseek-harness` lineage is built by `buildDshLineageCommand`. It first checks that
-`dsh --version` prints the pinned release, running that probe in a throwaway home outside the
-checkout. It then maps the model to one of the two route patches in `.dsh/patches/` and adds
-the lineage patch, an optional persona patch and the guards patch, which is required. A lineage
-that names `code_mode` in `liveTools.mcpServers` also gets the MCP patch. The prompt goes in on
-stdin, the cwd is the lineage directory and every lineage gets a fresh `DSH_HOME`.
-`validateDshCompletion` passes a run only when it exits 0, ends on a `final` event whose reason
-is `completed`, and its stderr has no "did not activate" line. That line is the only sign of a
-guards bundle that failed to load.
 
 The driver also carries an optional per-lineage progress-heartbeat gauge.
 `startLineageProgressHeartbeat` emits periodic progress events at the configured cadence so a
@@ -271,22 +261,21 @@ The seed step prints no whole-seed budget for such a run, so this line is the ru
 
 ### Completion, Preview and Diagnostics
 
-`--preview` builds every lineage command without writing: it prints the redacted argv (each prompt replaced by its digest), cwd, session id, iterations, frontier scope, the Claude config dir when set and the model, reasoning effort and sandbox mode, then exits before any directory, ledger or store exists. In `effective_config`, `sandboxMode` is the mode the command runs. When that differs from the requested mode, the requested one is kept as `sandboxNarrowedFrom` (dsh runs a `danger-full-access` request as `workspace-write`) or `sandboxWidenedFrom` (cli-devin and cli-pi run a `workspace-write` request with their full-access command, so it reads `danger-full-access`). `permissionMode` is the value the command passes after `--permission-mode`, or null for a kind that passes none (cli-codex, cli-cursor, cli-opencode, cli-pi), `sandboxEnforcement` is `preventive` when the executor's own confinement is on, `compensating` when the builder emits a non-OS restriction and otherwise `none`, and `effortApplied` is `flag`, `baked` (dsh, whose route patch sets the effort) or `none`. The preview JSON also carries `dry_run_halt`, the `child-spawn` halt event for `step_fanout_spawn` that the workflow prints when a dry run halts there, and `topic_digest`, the SHA-256 of the collapsed research topic, null for review. A `cli-mistral-vibe` lineage prints no command, and a matrix the real run would refuse prints that refusal.
+`--preview` builds every lineage command without writing: it prints the redacted argv (each prompt replaced by its digest), cwd, session id, iterations, frontier scope, the Claude config dir when set and the model, reasoning effort and sandbox mode, then exits before any directory, ledger or store exists. In `effective_config`, `sandboxMode` is the mode the command runs. When that differs from the requested mode, the requested one is kept as `sandboxNarrowedFrom` or `sandboxWidenedFrom` (cli-pi runs a `workspace-write` request with its full-access command, so it reads `danger-full-access`). `permissionMode` is the value the command passes after `--permission-mode`, or null for a kind that passes none (cli-codex, cli-opencode, cli-pi), `sandboxEnforcement` is `preventive` when the executor's own confinement is on, `compensating` when the builder emits a non-OS restriction and otherwise `none`, and `effortApplied` is `flag` or `none`. The preview JSON also carries `dry_run_halt`, the `child-spawn` halt event for `step_fanout_spawn` that the workflow prints when a dry run halts there, and `topic_digest`, the SHA-256 of the collapsed research topic, null for review. A `cli-mistral-vibe` lineage prints no command, and a matrix the real run would refuse prints that refusal.
 
 `--sandbox-widening` takes `allow` or `refuse` and defaults to `allow`; any other value, or the
 flag with no value, is a usage error. Under `refuse`, one preflight over every lineage, run after
 the config is parsed and before the preview branch and before any lineage directory, ledger row,
-lock or spawn, refuses a lineage whose command runs wider than the sandbox it asked for: a built
-`effectiveConfig` that carries `sandboxWidenedFrom`, a `cli-devin` or `cli-pi` `workspace-write`
-request, which those kinds run through their full-access command, or a `cli-mistral-vibe` request
-other than `read-only`. A `danger-full-access` request is never refused, because no builder runs
-it wider than that. The message names the lineage, its kind, the requested mode and whether the
-built config or the kind rule refused it. After the static kind rules, every kind but Vibe
-answers through the command the preview would build, so a devin or pi write lineage is refused
-without a build; Vibe is judged from its kind and requested mode alone, because its builder
-writes its home and prompt file into the lineage directory this preflight must not create. A
-lineage with `allowSandboxWidening: true` passes, and its `effective_config` carries
-`sandboxWideningAllowed: true`, which the preview prints and `invocation-metadata.json` keeps.
+lock or spawn, refuses a lineage whose command runs wider than the sandbox it asked for: a
+`cli-pi` `workspace-write` request, which that kind runs through its full-access command, or a
+`cli-mistral-vibe` request other than `read-only`. A `danger-full-access` request is never
+refused, because no builder runs it wider than that. The message names the lineage, its kind,
+the requested mode and that the kind rule refused it. The preflight decides from the kind and the
+requested mode alone, never by building the command, so one missing binary, one model outside its
+allowlist or one unresolvable agent roster cannot abort a refused run and no builder leaves a
+workspace or probe behind. A lineage with `allowSandboxWidening: true` passes, and its
+`effective_config` carries `sandboxWideningAllowed: true`, which the preview prints and
+`invocation-metadata.json` keeps.
 
 `envGrant` narrows one lineage to the credential keys it names, inside the kind filter: a
 credential key the kind filter would hand the child and the list omits is dropped, while every
@@ -308,7 +297,7 @@ The stdout summary and `orchestration-summary.json` carry `lineages`, one `{labe
 
 Those two carriers also hold `concurrency`, the width block `{configured, observed_peak, mean_in_flight}` the pool builds, and a top-level `preempted` count. `preempted` counts preemption events rather than lineages, so a lineage preempted twice in one run counts twice. A stopped run's summary carries `concurrency: {configured}` alone.
 
-`orchestration-summary.json` carries `provider_cost_usd: {total, by_lineage}`, each CLI lineage's provider cost in USD over its live and rotated logs: the sum of an opencode log's `step_finish` costs, or, for a cli-claude-code stream-json log, the last `result` event's `total_cost_usd`, which is already the attempt's whole spend. A log with no cost record, such as a cli-cursor lineage's text log, makes that lineage's cost null (unknown), and the total stays null while any lineage is unknown.
+`orchestration-summary.json` carries `provider_cost_usd: {total, by_lineage}`, each CLI lineage's provider cost in USD over its live and rotated logs: the sum of an opencode log's `step_finish` costs, or, for a cli-claude-code stream-json log, the last `result` event's `total_cost_usd`, which is already the attempt's whole spend. A log with no cost record, such as a cli-pi lineage's text log, makes that lineage's cost null (unknown), and the total stays null while any lineage is unknown.
 
 ---
 

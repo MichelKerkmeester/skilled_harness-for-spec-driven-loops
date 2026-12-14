@@ -243,7 +243,7 @@ _doctor_toml_python() {
 
 # Check whether one runtime config registers Code Mode through the shared launcher.
 # Parsers report registration status only, so unrelated config values stay private.
-# Args: $1=config file $2=runtime (opencode, claude, codex, cursor, pi, devin)
+# Args: $1=config file $2=runtime (opencode, claude, codex, pi)
 # Returns: "<PASS|WARN|FAIL><TAB><detail>" on stdout
 config_check_registration() {
   local file="$1" runtime="$2" parser_result=""

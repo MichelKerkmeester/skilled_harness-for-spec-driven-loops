@@ -1,1 +1,0 @@
-../../.skilled/commands/design/diagram.md

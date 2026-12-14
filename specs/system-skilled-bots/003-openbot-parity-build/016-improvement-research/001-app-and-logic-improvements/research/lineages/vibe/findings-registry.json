@@ -304,8 +304,8 @@
         "`.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:403`",
         "`.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:448`",
         "`.skilled/skills/system-skilled-bots/runtime/lib/activity.ts:27`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md:5`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md:20`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md:5`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md:20`",
         "`specs/system-skilled-bots/003-openbot-parity-build/013-manual-testing-scenarios/scratch/verdicts-activity-screen.csv:3`"
       ]
     },
@@ -322,8 +322,8 @@
         "`.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:403`",
         "`.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:448`",
         "`.skilled/skills/system-skilled-bots/runtime/lib/activity.ts:27`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md:5`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md:20`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md:5`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md:20`",
         "`specs/system-skilled-bots/003-openbot-parity-build/013-manual-testing-scenarios/scratch/verdicts-activity-screen.csv:3`"
       ]
     },
@@ -340,8 +340,8 @@
         "`.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:403`",
         "`.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:448`",
         "`.skilled/skills/system-skilled-bots/runtime/lib/activity.ts:27`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md:5`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md:20`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md:5`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md:20`",
         "`specs/system-skilled-bots/003-openbot-parity-build/013-manual-testing-scenarios/scratch/verdicts-activity-screen.csv:3`"
       ]
     },
@@ -358,14 +358,14 @@
         "`.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:403`",
         "`.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:448`",
         "`.skilled/skills/system-skilled-bots/runtime/lib/activity.ts:27`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md:5`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md:20`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md:5`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md:20`",
         "`specs/system-skilled-bots/003-openbot-parity-build/013-manual-testing-scenarios/scratch/verdicts-activity-screen.csv:3`"
       ]
     },
     {
       "id": "finding-2-1-rungs-2-to-4-of-the-approval-ladder-are-unimplemented-not-implemented-rungs-name",
-      "text": "Rungs 2 to 4 of the approval ladder are unimplemented: `NOT_IMPLEMENTED_RUNGS` names `rule`, `auto-review` and `extra-vigilant`, and `decideApproval` can only return `kind` or the `bot` fallback, so a bot cannot be told to ask only under a rule or under extra vigilance. OpenBot's ladder has all four rungs. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/approval-ladder.ts:33] [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md:5]",
+      "text": "Rungs 2 to 4 of the approval ladder are unimplemented: `NOT_IMPLEMENTED_RUNGS` names `rule`, `auto-review` and `extra-vigilant`, and `decideApproval` can only return `kind` or the `bot` fallback, so a bot cannot be told to ask only under a rule or under extra vigilance. OpenBot's ladder has all four rungs. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/approval-ladder.ts:33] [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md:5]",
       "addedAtIteration": 2,
       "sources": [
         "`.skilled/skills/system-skilled-bots/runtime/lib/approval-ladder.ts:33`",
@@ -376,8 +376,8 @@
         "`.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:403`",
         "`.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:448`",
         "`.skilled/skills/system-skilled-bots/runtime/lib/activity.ts:27`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md:5`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md:20`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md:5`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md:20`",
         "`specs/system-skilled-bots/003-openbot-parity-build/013-manual-testing-scenarios/scratch/verdicts-activity-screen.csv:3`"
       ]
     },
@@ -394,8 +394,8 @@
         "`.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:403`",
         "`.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:448`",
         "`.skilled/skills/system-skilled-bots/runtime/lib/activity.ts:27`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md:5`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md:20`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md:5`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md:20`",
         "`specs/system-skilled-bots/003-openbot-parity-build/013-manual-testing-scenarios/scratch/verdicts-activity-screen.csv:3`"
       ]
     },
@@ -412,14 +412,14 @@
         "`.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:403`",
         "`.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:448`",
         "`.skilled/skills/system-skilled-bots/runtime/lib/activity.ts:27`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md:5`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md:20`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md:5`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md:20`",
         "`specs/system-skilled-bots/003-openbot-parity-build/013-manual-testing-scenarios/scratch/verdicts-activity-screen.csv:3`"
       ]
     },
     {
       "id": "finding-2-2-there-is-no-standing-allow-store-scopes-is-once-and-deny-only-and-unsupported-sc",
-      "text": "There is no standing-allow store: `SCOPES` is `once` and `deny` only, and `UNSUPPORTED_SCOPES` names `always` and `conversation`, so the CLI refuses `--scope always` as `grant-scope-unsupported`. OpenBot's \"Always allow here\" saves a rule the operator can later remove, so the skilled bots operator re-answers the same kind of question on every run. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/approval-ladder.ts:46] [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md:20]",
+      "text": "There is no standing-allow store: `SCOPES` is `once` and `deny` only, and `UNSUPPORTED_SCOPES` names `always` and `conversation`, so the CLI refuses `--scope always` as `grant-scope-unsupported`. OpenBot's \"Always allow here\" saves a rule the operator can later remove, so the skilled bots operator re-answers the same kind of question on every run. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/approval-ladder.ts:46] [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md:20]",
       "addedAtIteration": 2,
       "sources": [
         "`.skilled/skills/system-skilled-bots/runtime/lib/approval-ladder.ts:33`",
@@ -430,14 +430,14 @@
         "`.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:403`",
         "`.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:448`",
         "`.skilled/skills/system-skilled-bots/runtime/lib/activity.ts:27`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md:5`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md:20`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md:5`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md:20`",
         "`specs/system-skilled-bots/003-openbot-parity-build/013-manual-testing-scenarios/scratch/verdicts-activity-screen.csv:3`"
       ]
     },
     {
       "id": "finding-3-3-a-skill-proposal-is-built-from-exactly-one-run-proposalrecord-holds-a-single-run",
-      "text": "A skill proposal is built from exactly one run: `ProposalRecord` holds a single `runId` and `buildDraft` takes one `runId` and one `runFolder`, so a proposal cannot synthesise across several runs the way OpenBot's analysis runs over many conversations and recordings. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/skill-proposal.ts:43] [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/automatic-learning.md:29]",
+      "text": "A skill proposal is built from exactly one run: `ProposalRecord` holds a single `runId` and `buildDraft` takes one `runId` and one `runFolder`, so a proposal cannot synthesise across several runs the way OpenBot's analysis runs over many conversations and recordings. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/skill-proposal.ts:43] [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/automatic-learning.md:29]",
       "addedAtIteration": 3,
       "sources": [
         "`.skilled/skills/system-skilled-bots/runtime/lib/memory.ts:24`",
@@ -448,9 +448,9 @@
         "`.skilled/skills/system-skilled-bots/runtime/lib/skill-proposal.ts:124`",
         "`.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:35`",
         "`.skilled/bin/bots.cjs:73`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/automatic-learning.md:29`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/automatic-learning.md:78`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/automatic-learning.md:79`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/automatic-learning.md:29`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/automatic-learning.md:78`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/automatic-learning.md:79`",
         "`specs/system-skilled-bots/003-openbot-parity-build/013-manual-testing-scenarios/scratch/verdicts-rest.csv:6`",
         "`specs/system-skilled-bots/003-openbot-parity-build/013-manual-testing-scenarios/scratch/verdicts-rest.csv:13`"
       ]
@@ -468,16 +468,16 @@
         "`.skilled/skills/system-skilled-bots/runtime/lib/skill-proposal.ts:124`",
         "`.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:35`",
         "`.skilled/bin/bots.cjs:73`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/automatic-learning.md:29`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/automatic-learning.md:78`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/automatic-learning.md:79`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/automatic-learning.md:29`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/automatic-learning.md:78`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/automatic-learning.md:79`",
         "`specs/system-skilled-bots/003-openbot-parity-build/013-manual-testing-scenarios/scratch/verdicts-rest.csv:6`",
         "`specs/system-skilled-bots/003-openbot-parity-build/013-manual-testing-scenarios/scratch/verdicts-rest.csv:13`"
       ]
     },
     {
       "id": "finding-3-2-memory-entries-carry-no-run-provenance-memoryentryinput-is-type-date-actor-sourc",
-      "text": "Memory entries carry no run provenance: `MemoryEntryInput` is `type`, `date`, `actor`, `source` and `text`, where `source` is a free string rather than a run id, so a stored fact cannot be traced back to the run that produced it, while OpenBot's skill review shows the conversations and recordings a proposal came from. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/memory.ts:41] [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/automatic-learning.md:78]",
+      "text": "Memory entries carry no run provenance: `MemoryEntryInput` is `type`, `date`, `actor`, `source` and `text`, where `source` is a free string rather than a run id, so a stored fact cannot be traced back to the run that produced it, while OpenBot's skill review shows the conversations and recordings a proposal came from. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/memory.ts:41] [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/automatic-learning.md:78]",
       "addedAtIteration": 3,
       "sources": [
         "`.skilled/skills/system-skilled-bots/runtime/lib/memory.ts:24`",
@@ -488,9 +488,9 @@
         "`.skilled/skills/system-skilled-bots/runtime/lib/skill-proposal.ts:124`",
         "`.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:35`",
         "`.skilled/bin/bots.cjs:73`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/automatic-learning.md:29`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/automatic-learning.md:78`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/automatic-learning.md:79`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/automatic-learning.md:29`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/automatic-learning.md:78`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/automatic-learning.md:79`",
         "`specs/system-skilled-bots/003-openbot-parity-build/013-manual-testing-scenarios/scratch/verdicts-rest.csv:6`",
         "`specs/system-skilled-bots/003-openbot-parity-build/013-manual-testing-scenarios/scratch/verdicts-rest.csv:13`"
       ]
@@ -508,9 +508,9 @@
         "`.skilled/skills/system-skilled-bots/runtime/lib/skill-proposal.ts:124`",
         "`.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:35`",
         "`.skilled/bin/bots.cjs:73`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/automatic-learning.md:29`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/automatic-learning.md:78`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/automatic-learning.md:79`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/automatic-learning.md:29`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/automatic-learning.md:78`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/automatic-learning.md:79`",
         "`specs/system-skilled-bots/003-openbot-parity-build/013-manual-testing-scenarios/scratch/verdicts-rest.csv:6`",
         "`specs/system-skilled-bots/003-openbot-parity-build/013-manual-testing-scenarios/scratch/verdicts-rest.csv:13`"
       ]
@@ -528,9 +528,9 @@
         "`.skilled/skills/system-skilled-bots/runtime/lib/skill-proposal.ts:124`",
         "`.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:35`",
         "`.skilled/bin/bots.cjs:73`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/automatic-learning.md:29`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/automatic-learning.md:78`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/automatic-learning.md:79`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/automatic-learning.md:29`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/automatic-learning.md:78`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/automatic-learning.md:79`",
         "`specs/system-skilled-bots/003-openbot-parity-build/013-manual-testing-scenarios/scratch/verdicts-rest.csv:6`",
         "`specs/system-skilled-bots/003-openbot-parity-build/013-manual-testing-scenarios/scratch/verdicts-rest.csv:13`"
       ]
@@ -548,9 +548,9 @@
         "`.skilled/skills/system-skilled-bots/runtime/lib/skill-proposal.ts:124`",
         "`.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:35`",
         "`.skilled/bin/bots.cjs:73`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/automatic-learning.md:29`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/automatic-learning.md:78`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/automatic-learning.md:79`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/automatic-learning.md:29`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/automatic-learning.md:78`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/automatic-learning.md:79`",
         "`specs/system-skilled-bots/003-openbot-parity-build/013-manual-testing-scenarios/scratch/verdicts-rest.csv:6`",
         "`specs/system-skilled-bots/003-openbot-parity-build/013-manual-testing-scenarios/scratch/verdicts-rest.csv:13`"
       ]
@@ -568,16 +568,16 @@
         "`.skilled/skills/system-skilled-bots/runtime/lib/skill-proposal.ts:124`",
         "`.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:35`",
         "`.skilled/bin/bots.cjs:73`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/automatic-learning.md:29`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/automatic-learning.md:78`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/automatic-learning.md:79`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/automatic-learning.md:29`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/automatic-learning.md:78`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/automatic-learning.md:79`",
         "`specs/system-skilled-bots/003-openbot-parity-build/013-manual-testing-scenarios/scratch/verdicts-rest.csv:6`",
         "`specs/system-skilled-bots/003-openbot-parity-build/013-manual-testing-scenarios/scratch/verdicts-rest.csv:13`"
       ]
     },
     {
       "id": "finding-3-6-there-is-no-batch-review-or-auto-approve-openbot-offers-learn-now-and-an-approve",
-      "text": "There is no batch review or auto-approve: OpenBot offers \"Learn now\" and an \"Approve new skills automatically\" pass every 15 minutes, while skilled bots answers one proposal item at a time through `bots answer` with the three item kinds `decision`, `memory-proposal` and `skill-proposal`. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/automatic-learning.md:79] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:35]",
+      "text": "There is no batch review or auto-approve: OpenBot offers \"Learn now\" and an \"Approve new skills automatically\" pass every 15 minutes, while skilled bots answers one proposal item at a time through `bots answer` with the three item kinds `decision`, `memory-proposal` and `skill-proposal`. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/automatic-learning.md:79] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:35]",
       "addedAtIteration": 3,
       "sources": [
         "`.skilled/skills/system-skilled-bots/runtime/lib/memory.ts:24`",
@@ -588,9 +588,9 @@
         "`.skilled/skills/system-skilled-bots/runtime/lib/skill-proposal.ts:124`",
         "`.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:35`",
         "`.skilled/bin/bots.cjs:73`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/automatic-learning.md:29`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/automatic-learning.md:78`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/automatic-learning.md:79`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/automatic-learning.md:29`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/automatic-learning.md:78`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/automatic-learning.md:79`",
         "`specs/system-skilled-bots/003-openbot-parity-build/013-manual-testing-scenarios/scratch/verdicts-rest.csv:6`",
         "`specs/system-skilled-bots/003-openbot-parity-build/013-manual-testing-scenarios/scratch/verdicts-rest.csv:13`"
       ]
@@ -1076,8 +1076,8 @@
         "`.skilled/bin/bots.cjs:1942`",
         "`.skilled/bin/bots.cjs:1950`",
         "`.skilled/bin/bots.cjs:1963`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:16`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:57`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:16`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:57`",
         "`specs/system-skilled-bots/003-openbot-parity-build/013-manual-testing-scenarios/scratch/failures.md:30`"
       ]
     },
@@ -1092,8 +1092,8 @@
         "`.skilled/bin/bots.cjs:1942`",
         "`.skilled/bin/bots.cjs:1950`",
         "`.skilled/bin/bots.cjs:1963`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:16`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:57`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:16`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:57`",
         "`specs/system-skilled-bots/003-openbot-parity-build/013-manual-testing-scenarios/scratch/failures.md:30`"
       ]
     },
@@ -1108,8 +1108,8 @@
         "`.skilled/bin/bots.cjs:1942`",
         "`.skilled/bin/bots.cjs:1950`",
         "`.skilled/bin/bots.cjs:1963`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:16`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:57`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:16`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:57`",
         "`specs/system-skilled-bots/003-openbot-parity-build/013-manual-testing-scenarios/scratch/failures.md:30`"
       ]
     },
@@ -1124,14 +1124,14 @@
         "`.skilled/bin/bots.cjs:1942`",
         "`.skilled/bin/bots.cjs:1950`",
         "`.skilled/bin/bots.cjs:1963`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:16`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:57`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:16`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:57`",
         "`specs/system-skilled-bots/003-openbot-parity-build/013-manual-testing-scenarios/scratch/failures.md:30`"
       ]
     },
     {
       "id": "finding-7-9-openbot-lets-the-operator-change-a-routine-by-asking-the-bot-and-has-no-edit-for",
-      "text": "OpenBot lets the operator change a routine by asking the bot and has no edit form, while skilled bots has no edit path at all: the routine block lives in `BOT.md`, so changing a schedule means editing the file and re-approving the definition. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:57]",
+      "text": "OpenBot lets the operator change a routine by asking the bot and has no edit form, while skilled bots has no edit path at all: the routine block lives in `BOT.md`, so changing a schedule means editing the file and re-approving the definition. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:57]",
       "addedAtIteration": 7,
       "sources": [
         "`.skilled/skills/system-skilled-bots/runtime/lib/routine.ts:22`",
@@ -1140,14 +1140,14 @@
         "`.skilled/bin/bots.cjs:1942`",
         "`.skilled/bin/bots.cjs:1950`",
         "`.skilled/bin/bots.cjs:1963`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:16`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:57`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:16`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:57`",
         "`specs/system-skilled-bots/003-openbot-parity-build/013-manual-testing-scenarios/scratch/failures.md:30`"
       ]
     },
     {
       "id": "finding-7-8-openbot-merges-routines-goals-and-check-ins-into-one-list-with-a-four-part-sente",
-      "text": "OpenBot merges routines, goals and check-ins into one list with a four-part sentence: every row is What, Starts, Does and Until, working rows come first, and a goal's row carries the routine that runs it, which is a richer row model than the skilled bots keys of `what`, `starts`, `does`, `until` and `until_check`. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:16] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/routine.ts:22]",
+      "text": "OpenBot merges routines, goals and check-ins into one list with a four-part sentence: every row is What, Starts, Does and Until, working rows come first, and a goal's row carries the routine that runs it, which is a richer row model than the skilled bots keys of `what`, `starts`, `does`, `until` and `until_check`. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:16] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/routine.ts:22]",
       "addedAtIteration": 7,
       "sources": [
         "`.skilled/skills/system-skilled-bots/runtime/lib/routine.ts:22`",
@@ -1156,8 +1156,8 @@
         "`.skilled/bin/bots.cjs:1942`",
         "`.skilled/bin/bots.cjs:1950`",
         "`.skilled/bin/bots.cjs:1963`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:16`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:57`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:16`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:57`",
         "`specs/system-skilled-bots/003-openbot-parity-build/013-manual-testing-scenarios/scratch/failures.md:30`"
       ]
     },
@@ -1172,8 +1172,8 @@
         "`.skilled/bin/bots.cjs:1942`",
         "`.skilled/bin/bots.cjs:1950`",
         "`.skilled/bin/bots.cjs:1963`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:16`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:57`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:16`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:57`",
         "`specs/system-skilled-bots/003-openbot-parity-build/013-manual-testing-scenarios/scratch/failures.md:30`"
       ]
     },
@@ -1188,8 +1188,8 @@
         "`.skilled/bin/bots.cjs:1942`",
         "`.skilled/bin/bots.cjs:1950`",
         "`.skilled/bin/bots.cjs:1963`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:16`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:57`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:16`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:57`",
         "`specs/system-skilled-bots/003-openbot-parity-build/013-manual-testing-scenarios/scratch/failures.md:30`"
       ]
     },
@@ -1204,8 +1204,8 @@
         "`.skilled/bin/bots.cjs:1942`",
         "`.skilled/bin/bots.cjs:1950`",
         "`.skilled/bin/bots.cjs:1963`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:16`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:57`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:16`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:57`",
         "`specs/system-skilled-bots/003-openbot-parity-build/013-manual-testing-scenarios/scratch/failures.md:30`"
       ]
     },
@@ -1220,8 +1220,8 @@
         "`.skilled/bin/bots.cjs:1942`",
         "`.skilled/bin/bots.cjs:1950`",
         "`.skilled/bin/bots.cjs:1963`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:16`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:57`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:16`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:57`",
         "`specs/system-skilled-bots/003-openbot-parity-build/013-manual-testing-scenarios/scratch/failures.md:30`"
       ]
     },
@@ -2365,7 +2365,7 @@
         "nodeId": "F-1-004",
         "parentId": "root",
         "depth": 1,
-        "scope": ".skilled/skills/system-skilled-bots/runtime/lib/approval.ts, .skilled/skills/system-skilled-bots/runtime/lib/approval-ladder.ts, .skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts, .skilled/skills/system-skilled-bots/runtime/lib/activity.ts, specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md",
+        "scope": ".skilled/skills/system-skilled-bots/runtime/lib/approval.ts, .skilled/skills/system-skilled-bots/runtime/lib/approval-ladder.ts, .skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts, .skilled/skills/system-skilled-bots/runtime/lib/activity.ts, specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md",
         "question": "Where do the skilled bots approvals, needs-you items and activity feed still fall short of OpenBot approvals and activity, and which runtime logic changes would make an approval faster and safer to answer?",
         "status": "answered",
         "reason": null,
@@ -2375,7 +2375,7 @@
         "nodeId": "F-1-006",
         "parentId": "root",
         "depth": 1,
-        "scope": ".skilled/skills/system-skilled-bots/runtime/lib/memory.ts, .skilled/skills/system-skilled-bots/runtime/lib/skills.ts, .skilled/skills/system-skilled-bots/runtime/lib/skill-proposal.ts, specs/system-skilled-bots/context/OpenBot-main/docs/automatic-learning.md",
+        "scope": ".skilled/skills/system-skilled-bots/runtime/lib/memory.ts, .skilled/skills/system-skilled-bots/runtime/lib/skills.ts, .skilled/skills/system-skilled-bots/runtime/lib/skill-proposal.ts, specs/system-skilled-bots/context/repositories/OpenBot-main/docs/automatic-learning.md",
         "question": "Which gaps remain between OpenBot memory and automatic learning and the skilled bots memory, skills and skill proposal logic, and which improvements would a small team notice first?",
         "status": "answered",
         "reason": null,

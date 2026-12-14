@@ -1,0 +1,19 @@
+{
+  "specFolder": "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/003-per-chat-pacing",
+  "description": "Phase 3: per-chat-pacing",
+  "keywords": [
+    "phase",
+    "per-chat-pacing"
+  ],
+  "lastUpdated": "2026-12-12T19:16:37.779Z",
+  "specId": "003",
+  "folderSlug": "per-chat-pacing",
+  "parentChain": [
+    "system-skilled-bots",
+    "005-bots-refinement-research",
+    "021-messaging-channels-build"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

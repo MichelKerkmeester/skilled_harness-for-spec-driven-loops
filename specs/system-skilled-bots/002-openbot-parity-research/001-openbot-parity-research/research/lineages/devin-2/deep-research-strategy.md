@@ -549,7 +549,7 @@ Inputs (read-only): eight reference repos under specs/system-skilled-bots/contex
 
 Bounded snapshot captured before iteration 1 from the topic and the packet config:
 
-- Primary reference: `specs/system-skilled-bots/context/OpenBot-main/`, entry point `docs/how-openbot-works.md` (eight parts in four pairs).
+- Primary reference: `specs/system-skilled-bots/context/repositories/OpenBot-main/`, entry point `docs/how-openbot-works.md` (eight parts in four pairs).
 - Secondary references: `OpenMausBot-main`, `rakazo-main`, `openhuman-main`, `OpenGhost-main`, `hermes-muse-main`, `turnstone-main`, `buzz-main` under `specs/system-skilled-bots/context/`.
 - Current runtime: `.skilled/skills/system-skilled-bots/` (BOT.md definitions), `.skilled/bin/bots.cjs` (CLI), triggers (manual, queue, git-hook, launchd), needs-you items, worktree isolation, desktop delivery, status index.
 - Reuse candidates, integration points, constraints and risks are recorded per iteration as evidence is gathered.

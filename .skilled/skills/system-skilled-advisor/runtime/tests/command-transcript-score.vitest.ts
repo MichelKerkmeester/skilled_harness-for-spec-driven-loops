@@ -162,24 +162,6 @@ const RUNTIME_SESSIONS = [
       toolCall('Skill', { skill: 'create:readme' }),
     ],
   },
-  {
-    runtime: 'devin',
-    blocks: [
-      toolCall('read_file', { file_path: 'notes.md' }),
-      toolCall('write', { file_path: 'out/readme.md', content: '# readme' }),
-      toolCall('run_command', { command: 'git status --porcelain' }),
-      toolCall('Skill', { skill: 'create:readme' }),
-    ],
-  },
-  {
-    runtime: 'dsh',
-    blocks: [
-      toolCall('read', { path: 'notes.md' }),
-      toolCall('apply_patch', { patch: '*** Update File: out/readme.md' }),
-      toolCall('bash', { command: 'git status --porcelain' }),
-      toolCall('Skill', { skill: 'create:readme' }),
-    ],
-  },
 ];
 
 describe('normalize', () => {

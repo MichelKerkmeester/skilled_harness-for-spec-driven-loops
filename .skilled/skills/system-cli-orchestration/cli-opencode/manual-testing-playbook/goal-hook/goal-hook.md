@@ -1,7 +1,7 @@
 ---
 title: "CO-039 -- Goal hook native opencode-goal validation"
 description: "Validates OpenCode goal actions, session isolation, fixed opaque state keys, lazy legacy migration, native token accounting, and system-prompt injection."
-version: 1.5.20.0
+version: 1.5.21.0
 ---
 
 # CO-039 -- Goal hook native opencode-goal validation
@@ -14,7 +14,7 @@ This document captures the realistic user-testing contract, current behavior, ex
 
 This scenario validates the OpenCode-native `opencode-goal` plugin for `CO-039`. It focuses on the `/goal-opencode` command's action set (`bind`, `resent`, `packet`, `set`, `show`, `history`, `doctor`, `health`, `clear`, `complete`, `pause`, `resume`), the `opencode_goal` / `opencode_goal_status` tool contract those actions route through, per-OpenCode-session goal state, native OpenCode token accounting, and the `experimental.chat.system.transform` injection that steers the model with a passive `[active_goal]` block.
 
-`opencode-goal` (`.opencode/plugins/opencode-goal.js`) is a separate system from the runtime-neutral Pi/Cursor core under `.skilled/hooks/goal/` (see `CE-P03` in the hub playbook). It stores one file per OpenCode session as `<full-sha256-of-session-id>.json`, so filenames are fixed-length and do not expose a reversible session identifier. When a digest-keyed file is absent, a valid earlier hex-keyed file is adopted lazily only after its embedded session id is validated; an occupied digest target remains authoritative. Native `message.updated` events remain the source of `tokens_used`, not a turn-count estimate. Full contract: `.skilled/hooks/goal/goal-plugin.md`.
+`opencode-goal` (`.opencode/plugins/opencode-goal.js`) is a separate system from the runtime-neutral Pi core under `.skilled/hooks/goal/` (see `CE-P03` in the hub playbook). It stores one file per OpenCode session as `<full-sha256-of-session-id>.json`, so filenames are fixed-length and do not expose a reversible session identifier. When a digest-keyed file is absent, a valid earlier hex-keyed file is adopted lazily only after its embedded session id is validated; an occupied digest target remains authoritative. Native `message.updated` events remain the source of `tokens_used`, not a turn-count estimate. Full contract: `.skilled/hooks/goal/goal-plugin.md`.
 
 ### Why This Matters
 

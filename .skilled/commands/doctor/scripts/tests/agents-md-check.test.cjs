@@ -30,7 +30,7 @@ const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
 
-const { buildReport, main, renderText } = require('../agents-md-check.cjs');
+const { buildReport, main } = require('../agents-md-check.cjs');
 const { sourceStatus } = require('../agents-md-manifest.cjs');
 const { segment } = require('../lib/agents-md-sections.cjs');
 const {
@@ -45,13 +45,6 @@ const {
 } = require('./fixtures/agents-md/compose-fixture.cjs');
 
 const ENGINE = path.join(SCRIPTS_DIR, 'agents-md-check.cjs');
-// The composer writes the Gate 1 mirror only, so a case that reads a whole runtime-copy row
-// finishes the mirrors with the generator that owns them, as a repository that ran its own
-// generators would.
-const POINTER_SYNC = path.join(
-  REPO_ROOT,
-  '.skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/sync-gate1-pointers.cjs',
-);
 
 const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
 
@@ -374,18 +367,6 @@ test('A7 counts marker lines, not the marker text quoted inside a sentence', (t)
 // 7. PINS, BUDGET AND BLOCK SHAPE
 // ─────────────────────────────────────────────────────────────────────────────
 
-test('shadowed-pin: A5 fails because the local lookup line comes before Gate 1', (t) => {
-  const fixture = buildFixture(t, 'shadowed-pin');
-  const run = runJson(['--root', fixture.dir]);
-
-  const pins = rowOf(run.report, 'A5');
-  assert.equal(pins.state, 'FINDING');
-  const pin = pins.entries.find((entry) => entry.id === 'gate1-lookup');
-  assert.ok(pin, 'A5 names the pin the local line shadows');
-  assert.equal(pin.state, 'FINDING');
-  assert.match(pin.detail, /first occurrence/i);
-});
-
 test('over-budget: A6 and A7 both fail', (t) => {
   const fixture = buildFixture(t, 'over-budget');
   const total = Buffer.byteLength(fixture.document, 'utf8');
@@ -553,8 +534,6 @@ test('a dangling CLAUDE.md link is a finding', (t) => {
 test('a pure tree with no CLAUDE.md reports a missing pointer and keeps A10 a pass', (t) => {
   const fixture = buildFixture(t, 'pure');
   assert.equal(fs.existsSync(path.join(fixture.dir, 'CLAUDE.md')), false, 'the composed template carries no CLAUDE.md');
-  const mirrors = spawnSync(process.execPath, [POINTER_SYNC, '--root', fixture.dir], { encoding: 'utf8' });
-  assert.equal(mirrors.status, 0, `the pointer sync completes the fixture's mirrors: ${mirrors.stderr}`);
 
   const report = buildReport({ root: fixture.dir });
   const copies = report.rows.find((row) => row.id === 'A10');
@@ -572,35 +551,13 @@ test('a pure tree with no CLAUDE.md reports a missing pointer and keeps A10 a pa
 test('A10 leaves a missing pointer out of the count and names it after the copies', (t) => {
   const fixture = buildFixture(t, 'pure');
   assert.equal(fs.existsSync(path.join(fixture.dir, 'CLAUDE.md')), false, 'the composed template carries no CLAUDE.md');
-  const mirrors = spawnSync(process.execPath, [POINTER_SYNC, '--root', fixture.dir], { encoding: 'utf8' });
-  assert.equal(mirrors.status, 0, `the pointer sync completes the fixture's mirrors: ${mirrors.stderr}`);
 
   const report = buildReport({ root: fixture.dir });
   const copies = report.rows.find((row) => row.id === 'A10');
   assert.ok(copies.detail.endsWith(', 1 pointer missing'),
     `the detail names the missing pointer after the count: ${copies.detail}`);
-  assert.equal(copies.detail, '3/6 copies as expected, 2 reported only, 1 pointer missing',
+  assert.equal(copies.detail, '1/3 copies as expected, 1 reported only, 1 pointer missing',
     `the count leaves the CLAUDE.md entry out: ${copies.detail}`);
-});
-
-// A copy whose own tool is missing was not checked. Recorded only in the JSON entries, it
-// prints as a pass line with no detail and leaves the run reporting unknown=0.
-test('an unmeasured runtime copy makes A10 UNKNOWN and is counted in unknown=', (t) => {
-  const fixture = buildFixture(t, 'pure');
-  const report = buildReport({
-    root: fixture.dir,
-    tools: { pointerSync: path.join(fixture.dir, 'no-such-pointer-sync.cjs') },
-  });
-
-  const copies = report.rows.find((row) => row.id === 'A10');
-  assert.equal(copies.state, 'UNKNOWN', 'a copy that could not be checked is not a pass');
-  const entry = copies.entries.find((candidate) => candidate.path === '.cursor/rules/skill-routing.md');
-  assert.equal(entry.state, 'UNKNOWN');
-  assert.ok(copies.lines.some((line) => line.includes('.cursor/rules/skill-routing.md')),
-    `the unmeasured copy is printed, not only recorded: ${JSON.stringify(copies.lines)}`);
-  assert.equal(report.unknown, 1);
-  assert.equal(report.exitCode, 1);
-  assert.match(renderText(report), /unknown=1/u);
 });
 
 // ─────────────────────────────────────────────────────────────────────────────

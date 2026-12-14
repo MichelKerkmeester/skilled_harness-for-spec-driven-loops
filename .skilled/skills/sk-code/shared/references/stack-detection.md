@@ -8,7 +8,7 @@ trigger_phrases:
   - "declare an sk-code surface"
 importance_tier: important
 contextType: general
-version: 2.2.20.0
+version: 2.2.21.0
 ---
 
 # Router Reference - Code Surface Detection
@@ -123,7 +123,7 @@ These rules apply to an external block:
 
 SKILLED is the hub's own code. On real file paths it holds only through its path markers, and only when the resolved path lands inside the hub's own `.skilled/` folder, or inside the folder its plugins link resolves to when that folder is not an ancestor of the hub. Its file and content markers serve text-only detection, such as a router replay over request text that has no resolved paths. Without that limit, the `.ts` marker would make a TypeScript file in any repository SKILLED.
 
-Resolve symlinks before testing. A downstream plugin repository symlinks `.opencode`, `.claude`, `.codex`, `.cursor` and `.devin` at its root back to this hub. An operator's private `local-*` skills sit in the hub's `.skilled/skills/` folder as symlinks to another repository. A literal test for a `.skilled/` or `.opencode/` segment would therefore report SKILLED for work that never touches a hub file. After the paths resolve:
+Resolve symlinks before testing. A downstream plugin repository symlinks `.opencode`, `.claude` and `.codex` at its root back to this hub. An operator's private `local-*` skills sit in the hub's `.skilled/skills/` folder as symlinks to another repository. A literal test for a `.skilled/` or `.opencode/` segment would therefore report SKILLED for work that never touches a hub file. After the paths resolve:
 
 - A genuine hub file reached through a symlink, such as `.opencode/agents/code.md`, is SKILLED.
 - A file that belongs to the downstream repository is not SKILLED, whatever its path string says.

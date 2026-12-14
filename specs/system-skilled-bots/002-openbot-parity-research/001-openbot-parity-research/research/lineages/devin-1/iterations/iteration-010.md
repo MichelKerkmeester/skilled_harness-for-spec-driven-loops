@@ -11,11 +11,11 @@ Approvals and activity against our needs-you items, run records and bots status:
 - Compared the two records part by part.
 
 ## Findings
-1. OpenBot's audit trail is written before the action: every tool call returns through a gateway that resolves the target, decides it against the configured policy, writes an audit row, and only then acts — or refuses and names the rule. An action held for a person's approval writes its row when the person answers, and a forwarded action that fails writes a second row. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/architecture.md:7] [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/architecture.md:41-52]
-2. Every audit row records on whose authority an action was taken, and a routine or a goal asserts that authority. That is the field a small-team model needs and skilled bots does not yet write. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/architecture.md:105]
-3. OpenBot distinguishes activity from the record: activity is read from the conversation's own tool results, keeps no copy of its own, and is a window; the audit trail is server-side, survives restarts, and is what an investigation reads. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/architecture.md:172]
-4. OpenBot's Activity surface covers everything allowed, refused and failed, appears in Settings for one person and Admin for a team, and a single bot's activity opens from its page beside what it is working on. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:139-154]
-5. OpenBot's needs-you surface is a board of rows plus a separate list of stalled hand-offs, which is a view over the same approval inbox rather than a second store. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/components/needs-you/board.tsx:1-40]
+1. OpenBot's audit trail is written before the action: every tool call returns through a gateway that resolves the target, decides it against the configured policy, writes an audit row, and only then acts — or refuses and names the rule. An action held for a person's approval writes its row when the person answers, and a forwarded action that fails writes a second row. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/architecture.md:7] [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/architecture.md:41-52]
+2. Every audit row records on whose authority an action was taken, and a routine or a goal asserts that authority. That is the field a small-team model needs and skilled bots does not yet write. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/architecture.md:105]
+3. OpenBot distinguishes activity from the record: activity is read from the conversation's own tool results, keeps no copy of its own, and is a window; the audit trail is server-side, survives restarts, and is what an investigation reads. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/architecture.md:172]
+4. OpenBot's Activity surface covers everything allowed, refused and failed, appears in Settings for one person and Admin for a team, and a single bot's activity opens from its page beside what it is working on. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:139-154]
+5. OpenBot's needs-you surface is a board of rows plus a separate list of stalled hand-offs, which is a view over the same approval inbox rather than a second store. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/needs-you/board.tsx:1-40]
 6. Skilled bots' delivery is at most once and separates run outcome from delivery outcome: a send is claimed before it is made, an uncertain result is recorded `unknown` and never retried, delivery starts only after the terminal run record is written, and a message carries the bot id, run id, outcome, evidence pointers, a kept worktree and a needs-you question — never a command line or an environment value, and a body holding a known secret is withheld. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/delivery.ts:3-18]
 7. Skilled bots' result ledger is one result event per run written through the append gateway, validated, authorized and idempotent, so a retry of a failed write is a replay of the same event rather than a second dispatch. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/result-ledger.ts:3-14]
 8. Gap table, approvals: OpenBot gates actions against a policy engine with four answer kinds; skilled bots gates definitions before dispatch and parks human decisions as needs-you items. Skilled bots has no per-action gate and no allowance that survives a conversation. The smallest change is not a policy engine: it is a decision row on the run record for each parked question (item id, question, answer, actor, time), which makes the existing needs-you path auditable. [INFERENCE: based on findings 1-2 and 6-7]
@@ -38,9 +38,9 @@ Approvals and activity against our needs-you items, run records and bots status:
 - Partial success: none.
 
 ## Sources Consulted
-- specs/system-skilled-bots/context/OpenBot-main/docs/architecture.md
-- specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md
-- specs/system-skilled-bots/context/OpenBot-main/app/src/components/needs-you/board.tsx
+- specs/system-skilled-bots/context/repositories/OpenBot-main/docs/architecture.md
+- specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md
+- specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/needs-you/board.tsx
 - .skilled/skills/system-skilled-bots/runtime/lib/delivery.ts
 - .skilled/skills/system-skilled-bots/runtime/lib/result-ledger.ts
 - .skilled/skills/system-skilled-bots/runtime/lib/run-record.ts

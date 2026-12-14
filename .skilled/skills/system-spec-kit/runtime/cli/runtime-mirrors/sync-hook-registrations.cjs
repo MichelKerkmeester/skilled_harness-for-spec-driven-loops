@@ -3,10 +3,10 @@
 // ───────────────────────────────────────────────────────────────────
 // MODULE: Hook registration synchronizer
 // ───────────────────────────────────────────────────────────────────
-// Four runtimes register their lifecycle hooks through JSON, each in its own
+// Two runtimes register their lifecycle hooks through JSON, each in its own
 // nesting, matcher dialect and wrapper convention, and each file used to be
 // kept by hand. hook-registry.json names every hook once with its concern, its
-// script and its per-runtime bindings; this script renders the four files from
+// script and its per-runtime bindings; this script renders the two files from
 // it. Pi registers through an entry file per extension under .pi/extensions;
 // every entry is rendered from one template here, with only its own name and
 // adapter path filled in, and write mode also turns an older one-line
@@ -30,7 +30,7 @@ const { findRepoRoot } = require('@spec-kit/shared/workspace/repo-root.mjs');
 // ───────────────────────────────────────────────────────────────────
 const TAG = '[hook-registration-sync]';
 const REGISTRY_PATH = path.join(__dirname, 'hook-registry.json');
-const JSON_RUNTIMES = ['claude', 'codex', 'cursor', 'devin'];
+const JSON_RUNTIMES = ['claude', 'codex'];
 // Codex rejects any `hookSpecificOutput` key it does not define and discards
 // the whole response, which would swallow the very message the envelope exists
 // to deliver. These runtimes carry the drift marker on stderr alone.
@@ -85,7 +85,7 @@ function invocation(binding) {
 }
 
 /**
- * The command a project-dir runtime (Claude, Codex, Devin) registers: cd into
+ * The command a project-dir runtime (Claude, Codex) registers: cd into
  * the project, run the script, and on failure print a drift line to stderr and
  * a hook-shaped envelope to stdout so the host keeps going.
  */
@@ -126,20 +126,7 @@ function renderProjectDirCommand(runtime, runtimeConfig, binding) {
   return `bash -c 'cd "\${${runtimeConfig.projectDirEnv}:-$PWD}" && ${guard}${inner}'`;
 }
 
-/** Cursor runs the command without a project-dir wrapper and answers with its own permission envelope. */
-function renderCursorCommand(runtimeConfig, binding) {
-  const base = invocation(binding);
-  if (binding.fallback === 'none') return base;
-  // Detached like the project-dir runtimes' background form, so a slow reconcile never holds up session start.
-  if (binding.fallback === 'background') return `${base} >/dev/null 2>&1 &`;
-  if (binding.fallback !== 'envelope') throw new Error(`cursor supports none, background or envelope fallbacks, got "${binding.fallback}" on ${binding.script}`);
-  const adapter = path.posix.basename(binding.script);
-  const message = binding.message ?? runtimeConfig.defaultMessage;
-  const envelope = JSON.stringify({ permission: 'allow', agent_message: message, mkHookDrift: true });
-  return `${base} || { printf "%s\\n" "mk-hook-drift host=cursor event=${binding.event} adapter=${adapter}" >&2; printf %s '${envelope}'; }`;
-}
 
-// ───────────────────────────────────────────────────────────────────
 // 5. PER-RUNTIME SHAPES
 // ───────────────────────────────────────────────────────────────────
 
@@ -208,25 +195,6 @@ function renderCodex(registry) {
   return { hooks: renderNestedEvents(registry, 'codex', (config, binding) => renderProjectDirCommand('codex', config, binding)) };
 }
 
-function renderDevin(registry) {
-  return renderNestedEvents(registry, 'devin', (config, binding) => renderProjectDirCommand('devin', config, binding));
-}
-
-/** Cursor's file is a flat array per event, each entry carrying its own optional matcher. */
-function renderCursor(registry) {
-  const config = registry.runtimes.cursor;
-  const hooks = {};
-  for (const [event, groups] of groupedBindings(registry, 'cursor')) {
-    hooks[event] = [...groups.values()].flat().map(({ binding }) => {
-      const entry = { command: renderCursorCommand(config, binding), type: 'command' };
-      if (binding.matcher !== null && binding.matcher !== undefined) entry.matcher = binding.matcher;
-      entry.timeout = binding.timeout;
-      return entry;
-    });
-  }
-  return { version: 1, hooks };
-}
-
 function serialize(value) {
   return `${JSON.stringify(value, null, 2)}\n`;
 }
@@ -236,8 +204,6 @@ function renderRuntimeFile(registry, runtime, current) {
   switch (runtime) {
     case 'claude': return serialize(renderClaude(registry, current));
     case 'codex': return serialize(renderCodex(registry));
-    case 'cursor': return serialize(renderCursor(registry));
-    case 'devin': return serialize(renderDevin(registry));
     default: throw new Error(`no renderer for runtime ${runtime}`);
   }
 }
@@ -390,4 +356,4 @@ if (require.main === module) {
 // ───────────────────────────────────────────────────────────────────
 // 8. EXPORTS
 // ───────────────────────────────────────────────────────────────────
-module.exports = { JSON_RUNTIMES, loadRegistry, renderRuntimeFile, renderProjectDirCommand, renderCursorCommand, renderPiEntry, piAdapterSpecifier, verifyPiExtensions, main };
+module.exports = { JSON_RUNTIMES, loadRegistry, renderRuntimeFile, renderProjectDirCommand, renderPiEntry, piAdapterSpecifier, verifyPiExtensions, main };

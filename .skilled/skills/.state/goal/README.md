@@ -5,7 +5,7 @@ trigger_phrases:
   - "goal runtime state"
   - "active session goals"
   - "goal state archive"
-version: 1.1.2.0
+version: 1.1.3.0
 ---
 
 # Goal Runtime State
@@ -31,7 +31,7 @@ Raw runtime data is git-ignored. Only this `README.md` is tracked, so external u
 | Path | Shape | Purpose |
 |---|---|---|
 | `<session-id-hex>.json` | Formatted JSON object | Stores one session goal. Fields include `sessionId`, `goalId`, `objective`, `goalPrompt`, `promptEnhancement`, `status`, budget and usage counters, timestamps, continuation state and verifier results, plus the packet fields `packetPath`, `workspace`, `boundAtMs` and `lastResentSliceHash` when the session is bound. |
-| `<sha256-of-workspace-runtime-session>.json` | Formatted JSON object | The runtime-neutral core's record for Pi, Cursor and Devin sessions, same packet fields, keyed by the composite scope. |
+| `<sha256-of-workspace-runtime-session>.json` | Formatted JSON object | The runtime-neutral core's record for Pi and Vibe sessions, same packet fields, keyed by the composite scope. |
 | `.locks/<sha256>.lock/` | Directory | Cross-process locks: record mutations keyed by session scope, and packet log appends keyed by the packet's real path. Packet-log locks always live under this workspace-default root, whatever state directory a session was given, so every session appending to one packet contends here. |
 | `.continuation.log` | JSON Lines | Records continuation decisions with `ts`, `sid`, `goalId`, `decision`, `reason` and `autoTurnsUsed`. |
 | `.goal-events.log` | JSON Lines | Records debug and persistence events when goal debugging is enabled. |

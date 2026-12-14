@@ -1,10 +1,10 @@
 ---
-title: "BOT-173 -- The bot picker lists a bot with its id and a conversation by its title"
-description: "This scenario proves that the bot picker reads each bot with an alias as `<alias> (<id>)`, lists a named conversation as `<title> (<name>)`, and that choosing it puts the title in the pane title."
-version: 1.0.2.0
+title: "BOT-173 -- The command menu lists a conversation by its name and its title"
+description: "This scenario proves that the command menu lists a named conversation of the shown bot as `<name>: <title>`, and that running that entry reads the conversation by name."
+version: 1.0.3.0
 ---
 
-# BOT-173 -- The bot picker lists a bot with its id and a conversation by its title
+# BOT-173 -- The command menu lists a conversation by its name and its title
 
 This document is the execution contract for `BOT-173`. It names the screen, the files and the behaviour it proves, and it gives the bash blocks an operator runs from a plain terminal, once with the stub executor and once with a real external executor.
 
@@ -12,23 +12,23 @@ This document is the execution contract for `BOT-173`. It names the screen, the 
 
 ## 1. OVERVIEW
 
-The operator makes a named conversation `standup` for `pb-chat` and renames it `Standup notes` from the CLI, then opens the picker on the screen.
+The operator makes a named conversation `standup` for `pb-chat` and renames it `Standup notes` from the CLI, then opens the command menu on `pb-chat`'s page.
 
 ### Why This Matters
 
-The picker is where the operator chooses a session. A row that shows only `standup` hides the name the operator gave it, and a bot row that drops the id leaves no place on screen to read the name the CLI takes.
+The command menu is where the operator chooses another session of the shown bot. An entry that shows only `standup` hides the name the operator gave it, and an entry that drops the name leaves no place on screen to read what `--conversation` takes.
 
 ---
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Prove the picker rows read `helper (pb-chat)`, `hal (pb-hal)`, `pb-plain` and `Standup notes (standup)`, and the chosen conversation's pane reads `helper · Standup notes · 2 messages`.
+- Objective: Prove the menu's conversation entry reads `standup: Standup notes`, and that running it reads that conversation on the page.
 - Real user request: `Let me pick a session by its name.`
 - Prompt: `Let me pick a session by its name.`
-- Expected execution process: build the world, make and rename one named conversation, open the screen, open the picker, choose the conversation, exit, remove the world.
-- Expected signals: picker rows `helper (pb-chat)`, `hal (pb-hal)` and `pb-plain`, a conversation row `Standup notes (standup)`, and the pane title `helper · Standup notes · 2 messages`.
+- Expected execution process: build the world, make and rename one named conversation, open the screen on `pb-chat`, open the command menu, run the conversation entry, exit, remove the world.
+- Expected signals: the menu entry `conversation  standup: Standup notes`, and the page reading the two turns of `standup` once it runs.
 - Desired user-visible outcome: the operator picks a session by the name they gave it.
-- Pass/fail: PASS if the rows and the pane title read as above. FAIL if a conversation row reads only `standup` or a bot row drops the id.
+- Pass/fail: PASS if the entry and the page read as above. FAIL if the entry reads only `standup`, drops the name, or the page keeps the bot's own conversation.
 
 ---
 
@@ -96,41 +96,35 @@ cd "$W/checkout" && "$W/pui"
 cd / && rm -rf "$W" && unset -f bot
 ```
 
-### Turn 1 -- the bot rows keep the id
+### Turn 1 -- the menu lists the conversation by its name and its title
 
-- Action: open the screen at 140 columns by 30 rows, press `Alt+4`, press `Esc` and wait one second, press `b` and copy the picker.
-- Expected: bot rows reading `helper (pb-chat)`, `hal (pb-hal)` and `pb-plain`.
+- Action: open the screen at 140 columns by 30 rows on `pb-chat`'s page, press `Esc` and wait one second, press `Ctrl+P`, type `conv` and copy the menu.
+- Expected: an entry reading `conversation  standup: Standup notes`. Opening the menu reads the bot's conversation list, so the entry is there once that read lands.
 
-### Turn 2 -- the conversation row reads its title
+### Turn 2 -- running the entry reads the conversation
 
-- Action: select `helper (pb-chat)` and wait for its conversations to list under it, then copy the picker.
-- Expected: a conversation row reading `Standup notes (standup)`.
-
-### Turn 3 -- the chosen conversation's title
-
-- Action: select that row, press `Enter` and copy the pane's first row.
-- Expected: `helper · Standup notes · 2 messages`.
+- Action: select that entry, press `Enter` and copy the page.
+- Expected: the menu closes and the page draws the two turns of `standup`, `Draft the standup` and its reply.
 
 ### Expected
 
-- Bot rows `helper (pb-chat)`, `hal (pb-hal)` and `pb-plain`.
-- Conversation row `Standup notes (standup)`.
-- Pane title `helper · Standup notes · 2 messages`.
+- The menu entry `conversation  standup: Standup notes`.
+- The page drawing `standup`'s two turns after `Enter`.
 
 ### Evidence
 
-Copy the picker at both turns and the pane caption. Name the variant.
+Copy the menu at Turn 1 and the page at Turn 2. Name the variant.
 
 ### Pass / Fail
 
 - **Pass**: every expected line above holds in the variant run.
-- **Fail**: a bot row drops its id, the conversation row lacks the title, or the pane title lacks it.
+- **Fail**: the entry lacks the title or the name, or the page does not read `standup`.
 - **Skip**: no interactive terminal or tmux, `cargo` missing or the release build failing, the CLI refusing with `child-write-refused` or exit 3 because the run sits inside an AI session, or for the external variant `pi` missing, not logged in or the model never answering, naming the blocker
 
 ### Failure Triage
 
-1. No conversation lists: the list read failed. Run `"$W/pbots" chat pb-chat --list --json`.
-2. The row reads `standup` alone: the list carries no `title`. Read `rename: exit=` above.
+1. No conversation entry: the list read failed. Run `"$W/pbots" chat pb-chat --list --json`.
+2. The entry reads `standup` alone: the list carries no `title`. Read `rename: exit=` above.
 
 ---
 
@@ -148,7 +142,7 @@ Copy the picker at both turns and the pane caption. Name the variant.
 | File | Role |
 |---|---|
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/identity.rs` | `bot_alias`, `bot_name`, `bot_name_with_id`, `conversation_title` and `shown_title` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/picker_row.rs` | The bot and conversation rows |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/palette.rs` | The menu's conversation entries |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/chat/identity.rs` | The crate tests for the alias, the title and the rename |
 
 ---

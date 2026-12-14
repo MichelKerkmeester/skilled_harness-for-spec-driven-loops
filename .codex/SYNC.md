@@ -21,7 +21,7 @@ Codex also reads the user-global `~/.codex/hooks.json`. A copy of these entries 
 
 Most of this folder is generated. `agents/` holds one TOML file per shared agent, and `prompts/` holds one flat stub per command. `hooks.json` is rendered from the shared hook registry, and `hooks/` holds a link per command in it so a reader can find the file a hook runs. The agent and prompt generators delete output they no longer expect, and the link pass prunes an entry nothing expects.
 
-`config.toml`, `hooks/README.md`, `README.md` and `SYNC.md` are written by hand. No generator writes `config.toml`. It holds the MCP server inline, while `.claude/` and `.cursor/` keep theirs in `mcp.json`.
+`config.toml`, `hooks/README.md`, `README.md` and `SYNC.md` are written by hand. No generator writes `config.toml`. It holds the MCP server inline, while `.claude/` keeps its in `mcp.json`.
 
 The links in `hooks/` are for a reader. Codex runs the adapter at the path `hooks.json` names, never through this folder.
 
@@ -123,7 +123,7 @@ The translation is one way. `sandbox_mode` collapses to `workspace-write` or `re
 - Every agent TOML matches the output its source produces, and every prompt stub matches its command. The two `--check` runs are authoritative.
 - A prompt name is the flattened command path, so `.skilled/commands/create/agent.md` becomes `create-agent.md`.
 - Every stub cites a canonical file that exists. `sync-prompts.cjs --check` reports a stub with no source as `EXTRA`.
-- `hooks.json` matches the shared registry. `sync-hook-registrations.cjs --check` is authoritative for all four runtime registration files.
+- `hooks.json` matches the shared registry. `sync-hook-registrations.cjs --check` is authoritative for both runtime registration files.
 
 ---
 
@@ -167,4 +167,4 @@ A pass prints a PASS line from each check, and the link check prints a visibilit
 | [`../.skilled/bin/README.md`](../.skilled/bin/README.md) | The installer entry and its `--check` mode |
 | [`../.skilled/bin/lib/user-hook-file.mjs`](../.skilled/bin/lib/user-hook-file.mjs) | The ownership key and the worktree guard the installer shares with the Claude sync |
 | [`../AGENTS.md`](../AGENTS.md) | The shared instructions |
-| [`../.claude/SYNC.md`](../.claude/SYNC.md) · [`../.cursor/SYNC.md`](../.cursor/SYNC.md) · [`../.devin/SYNC.md`](../.devin/SYNC.md) · [`../.pi/SYNC.md`](../.pi/SYNC.md) · [`../.opencode/SYNC.md`](../.opencode/SYNC.md) · [`../.dsh/SYNC.md`](../.dsh/SYNC.md) · [`../.vibe/SYNC.md`](../.vibe/SYNC.md) | Sibling runtime manifests |
+| [`../.claude/SYNC.md`](../.claude/SYNC.md) · [`../.pi/SYNC.md`](../.pi/SYNC.md) · [`../.opencode/SYNC.md`](../.opencode/SYNC.md) · [`../.vibe/SYNC.md`](../.vibe/SYNC.md) | Sibling runtime manifests |

@@ -14,15 +14,15 @@ Memory and skills: how OpenBot's per-bot and shared memory and its three ways of
 
 ## Findings
 
-1. OpenBot splits memory by origin: facts a person adds are shared with all their Bots, while facts a Bot picks up while working stay with that Bot. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:59-63]
-2. OpenBot makes a skill in three ways: the person writes it, the person shows the Bot the task once and it records the steps, or OpenBot proposes one from conversations. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:65-70]
-3. A learned skill is reviewed before use: its SKILL.md, why it was proposed, and the conversations or recordings it came from are shown with approve and reject, and the personal edition can approve new skills automatically. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/automatic-learning.md:78-88]
-4. OpenBot's automatic-learning pipeline is heavy: Intelligence containers, evidence collection, proposed-skill review, per-person spaces and sharing controls; a small team does not need the container or sharing layers. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/automatic-learning.md:10-14] [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/automatic-learning.md:31-36] [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/automatic-learning.md:69-74]
+1. OpenBot splits memory by origin: facts a person adds are shared with all their Bots, while facts a Bot picks up while working stay with that Bot. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:59-63]
+2. OpenBot makes a skill in three ways: the person writes it, the person shows the Bot the task once and it records the steps, or OpenBot proposes one from conversations. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:65-70]
+3. A learned skill is reviewed before use: its SKILL.md, why it was proposed, and the conversations or recordings it came from are shown with approve and reject, and the personal edition can approve new skills automatically. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/automatic-learning.md:78-88]
+4. OpenBot's automatic-learning pipeline is heavy: Intelligence containers, evidence collection, proposed-skill review, per-person spaces and sharing controls; a small team does not need the container or sharing layers. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/automatic-learning.md:10-14] [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/automatic-learning.md:31-36] [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/automatic-learning.md:69-74]
 5. Skilled bots' BOT.md has no memory or skills field; its keys are id, trigger, runtime, budget, enabled, delivery, isolation, sandbox, secrets, precheck and spec_folder. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:94-108]
 6. Skilled skills are global SKILL.md directories under `.skilled/skills/`, and the spec-kit's continuity writer routes session context into a packet's own documents rather than a per-bot memory. [SOURCE: .skilled/skills/system-spec-kit/references/memory/memory-system.md:16-32]
 7. The bot prompt is built from the BOT.md body, the bound spec folder and the decision rule; it carries no memory and no selected skill content. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:311-338]
 8. The smallest memory change is two markdown files under the user state root, one shared and one per bot, prepended to the prompt in that order, with a `bots remember` verb to append and a needs-you item when a Bot proposes a fact. Size S, risk low because it adds text to an existing prompt. [INFERENCE: based on findings 1, 5 and 7]
-9. The smallest skill change is a `skills: [name]` list in BOT.md that resolves `.skilled/skills/<name>/SKILL.md` bodies into the prompt, plus a `bots skill propose` draft with needs-you approval; OpenGhost's `/name` mention parser and `<skill_content>` wrapper are liftable MIT patterns. Size M, risk medium because a skill body can be long and the prompt budget must be bounded. [INFERENCE: based on findings 2, 3, 5 and 7] [SOURCE: specs/system-skilled-bots/context/OpenGhost-main/skills.js:1-20]
+9. The smallest skill change is a `skills: [name]` list in BOT.md that resolves `.skilled/skills/<name>/SKILL.md` bodies into the prompt, plus a `bots skill propose` draft with needs-you approval; OpenGhost's `/name` mention parser and `<skill_content>` wrapper are liftable MIT patterns. Size M, risk medium because a skill body can be long and the prompt budget must be bounded. [INFERENCE: based on findings 2, 3, 5 and 7] [SOURCE: specs/system-skilled-bots/context/repositories/OpenGhost-main/skills.js:1-20]
 
 ## Ruled Out
 
@@ -44,15 +44,15 @@ Memory and skills: how OpenBot's per-bot and shared memory and its three ways of
 
 ## Sources Consulted
 
-- specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:59-70
-- specs/system-skilled-bots/context/OpenBot-main/docs/automatic-learning.md:10-14
-- specs/system-skilled-bots/context/OpenBot-main/docs/automatic-learning.md:31-36
-- specs/system-skilled-bots/context/OpenBot-main/docs/automatic-learning.md:69-74
-- specs/system-skilled-bots/context/OpenBot-main/docs/automatic-learning.md:78-88
+- specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:59-70
+- specs/system-skilled-bots/context/repositories/OpenBot-main/docs/automatic-learning.md:10-14
+- specs/system-skilled-bots/context/repositories/OpenBot-main/docs/automatic-learning.md:31-36
+- specs/system-skilled-bots/context/repositories/OpenBot-main/docs/automatic-learning.md:69-74
+- specs/system-skilled-bots/context/repositories/OpenBot-main/docs/automatic-learning.md:78-88
 - .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:94-108
 - .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:311-338
 - .skilled/skills/system-spec-kit/references/memory/memory-system.md:16-32
-- specs/system-skilled-bots/context/OpenGhost-main/skills.js:1-20
+- specs/system-skilled-bots/context/repositories/OpenGhost-main/skills.js:1-20
 
 ## Assessment
 

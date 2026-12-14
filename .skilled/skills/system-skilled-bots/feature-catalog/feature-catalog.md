@@ -10,7 +10,7 @@ trigger_phrases:
   - "recipe gallery"
   - "first-run setup"
 last_updated: "2026-12-10"
-version: 1.0.32.0
+version: 1.0.36.0
 ---
 
 # system-skilled-bots: Feature Catalog
@@ -67,7 +67,7 @@ Takes a repository from nothing to a first bot with one command, `bots setup`, w
 
 #### Current Reality
 
-`bots setup` runs in two stages. The first needs no installed package: it checks the Node range, `npm` on `PATH` and `tsx` in both runtime folders, and after a typed yes runs `npm ci` in each. The second walks the steps in order: the state root, `bots/config.json`, a first bot from a recipe (`nightly-report` by default), the definition checker, the drain job, the commit trigger offer when a bot starts on a git hook, `cargo` and the terminal screen build, then one question per chat channel. Every change to the repository or the host shows the exact commands first and waits for a typed yes, and the state root is created owner-only with no question. The screen is optional: a declined build, a declined `brew install rust` or a host with neither cargo nor brew records the step skipped with the command that builds it later, and the run goes on to the channels. A drain job the operator installed, enabled or not, is left as found, and one that a stopped setup installed and never enabled is enabled by the rerun. Setup never runs a bot and never enables a bot's schedule, and it ends by naming the next commands. `bots setup --check` reads local state only and prints one line per step, or with `--json` one document whose `next` names `bots setup` until every step settles, and it exits 0 only then. `bots setup --remove` reverses only what setup did, in reverse order, deletes a file only while it still reads as setup wrote it and never touches the state root. A stopped run exits 1 when a step failed and 5 when a step waits for the operator. Without a tty the run prints every pending command and exits 4 with nothing changed, and inside a bot run every form is refused `child-write-refused`. `/doctor:install` names it as its sixth step and `/doctor:bots` runs its check form.
+`bots setup` runs in two stages. The first needs no installed package: it checks the Node range, `npm` on `PATH` and `tsx` in both runtime folders, and after a typed yes runs `npm ci` in each. The second walks the steps in order: the state root, `bots/config.json`, a first bot from a recipe (`nightly-report` by default), the commit trigger offer when a bot starts on a git hook, the definition checker, the drain job, `cargo` and the terminal screen build, then one question per chat channel. Every change to the repository or the host shows the exact commands first and waits for a typed yes, and the state root is created owner-only with no question. The screen is optional: a declined build, a declined `brew install rust` or a host with neither cargo nor brew records the step skipped with the command that builds it later, and the run goes on to the channels. A drain job the operator installed, enabled or not, is left as found, and one that a stopped setup installed and never enabled is enabled by the rerun. Setup never runs a bot and never enables a bot's schedule, and it ends by naming the next commands. `bots setup --check` reads local state only and prints one line per step, or with `--json` one document whose `next` names `bots setup` until every step settles, and it exits 0 only then. `bots setup --remove` reverses only what setup did, in reverse order, deletes a file only while it still reads as setup wrote it and never touches the state root. A stopped run exits 1 when a step failed and 5 when a step waits for the operator. Without a tty the run prints every pending command and exits 4 with nothing changed, and inside a bot run every form is refused `child-write-refused`. `/doctor:install` names it as its sixth step and `/doctor:bots` runs its check form.
 
 #### Source Files
 
@@ -88,6 +88,22 @@ Joins each catalog feature's listed tests to a vitest report and a cargo test lo
 #### Source Files
 
 See [`foundations/capability-report.md`](foundations/capability-report.md) for full implementation and test file listings.
+
+---
+
+### CLI short help and verb aliases
+
+#### Description
+
+Shows the daily verbs first in the CLI's help and keeps every replaced verb name working with one stderr notice.
+
+#### Current Reality
+
+`bots --help` prints about ten daily verbs in under 40 lines, `bots help all` prints every verb, and `bots help <verb>` or `bots <verb> --help` prints one verb's lines. `status`, `activity`, `routines` and `inbox` now point at `bots list`, `activity --explain` and `runs show` at `bots show <bot>`, and `channel setup` at `bots setup channel <channel>`; each old name prints its old output and one stderr line naming the new verb, and none prints under `--json`, `--with` or a scheduled fire. Bare `bots` opens the screen on a terminal and prints `bots list` otherwise. The payload contract is 2, so a screen built for contract 1 is refused.
+
+#### Source Files
+
+See [`foundations/cli-short-help-and-aliases.md`](foundations/cli-short-help-and-aliases.md) for full implementation and test file listings.
 
 ---
 
@@ -129,11 +145,11 @@ See [`definition/definition-checker.md`](definition/definition-checker.md) for t
 
 #### Description
 
-Ships seven BOT.md recipes that run on today's runtime, which /bots:create copies into a new bot with --recipe.
+Ships eight BOT.md recipes that run on today's runtime, which /bots:create copies into a new bot with --recipe.
 
 #### Current Reality
 
-Seven recipes ship under `assets/recipes/`: `nightly-report` (a cron report), `commit-reviewer` (a cron review of new commits that reads a vault token), `ci-queue-worker` (a queue bot CI feeds), `review-then-fix` (a manual bot that asks before it fixes), `artifact-hand-off` (a queue bot gated by a precheck on a file an earlier step writes), `clickup-code-review` (an event bot the ClickUp intake feeds) and `deep-loop-sweep` (a cron bot that starts a fresh deep research or deep review run on a bound spec folder at every fire, with a required topic or target and a small iteration cap). Each folder holds a `bot.txt` with an origin comment and a `recipe.json` whose parameters are `{name, prompt, required}`. A recipe is copied when a bot is created, so no `BOT.md` points at one. The create route prints the recipe's operator commands and runs none. `scripts/recipe-instantiate.cjs --check` fills every recipe with its samples and runs the definition checker on each, and `runtime/tests/recipe-gate.vitest.ts` runs that gate in the suite.
+Eight recipes ship under `assets/recipes/`: `nightly-report` (a cron report), `commit-reviewer` (a cron review of new commits that reads a vault token), `ci-queue-worker` (a queue bot CI feeds), `review-then-fix` (a manual bot that asks before it fixes), `artifact-hand-off` (a queue bot gated by a precheck on a file an earlier step writes), `clickup-code-review` (an event bot the ClickUp intake feeds), `deep-loop-sweep` (a cron bot that starts a fresh deep research or deep review run on a bound spec folder at every fire, with a required topic or target and a small iteration cap) and `scheduled-deep-review` (a cron bot that runs one bounded `/deep:review` loop inside the 3,600 s executor ceiling). `clickup-code-review`, `review-then-fix` and `scheduled-deep-review` declare `isolation: worktree`, because the first acts on untrusted event text, the second edits code and the third writes a review packet. Each folder holds a `bot.txt` with an origin comment and a `recipe.json` whose parameters are `{name, prompt, required}`. A recipe is copied when a bot is created, so no `BOT.md` points at one. The create route prints the recipe's operator commands and runs none. `scripts/recipe-instantiate.cjs --check` fills every recipe with its samples and runs the definition checker on each, and `runtime/tests/recipe-gate.vitest.ts` runs that gate in the suite.
 
 #### Source Files
 
@@ -643,7 +659,7 @@ Lets a bot carry named skill bodies into its prompt whole, inside one labelled b
 
 #### Current Reality
 
-`skills` is a frontmatter key holding a list of skill names, and an absent key reads as an empty list. Each named body is read from `.skilled/skills/<name>/SKILL.md` and reaches the prompt whole inside one `<skill_content name="<name>">` block, in the order the definition lists the names. One body is capped at 16,384 bytes and one list at 20,480 bytes, and neither cap truncates. A body's digest is the lower-case SHA-256 hex of its bytes, and a body that differs from its pin refuses `skill-changed`. `bots skill propose <run-id>` turns one finished run into a draft `SKILL.md` and raises one needs-you item to answer with confirm or reject, and a confirm installs the reviewed draft as `.skilled/skills/<name>/SKILL.md`.
+`skills` is a frontmatter key holding a list of skill names, and an absent key reads as an empty list. Each named body is read from `.skilled/skills/<name>/SKILL.md`, or from `.skilled/bot-skills/<name>/SKILL.md` when no Skilled skill holds the name, and reaches the prompt whole inside one `<skill_content name="<name>">` block, in the order the definition lists the names. One body is capped at 16,384 bytes and one list at 20,480 bytes, and neither cap truncates. A body's digest is the lower-case SHA-256 hex of its bytes, and a body that differs from its pin refuses `skill-changed`. `bots skill propose <run-id>` turns one finished run into a draft `SKILL.md` and raises one needs-you item to answer with confirm or reject, and a confirm installs the reviewed draft as `.skilled/bot-skills/<name>/SKILL.md` once its placeholder description is rewritten.
 
 #### Source Files
 

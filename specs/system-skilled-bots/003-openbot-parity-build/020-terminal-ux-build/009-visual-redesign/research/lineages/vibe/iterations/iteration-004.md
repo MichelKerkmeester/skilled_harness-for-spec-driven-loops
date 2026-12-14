@@ -75,7 +75,7 @@ The node is a column-budget question, so the iteration read the row builder, the
 - .skilled/crates/bots-tui/src/theme.rs:181
 - .skilled/crates/bots-tui/src/theme.rs:240
 - .skilled/crates/bots-tui/src/theme.rs:288
-- specs/system-skilled-bots/context/orca-main/mobile/src/worktree/agent-lineage/agent-row-display.ts:47
+- specs/system-skilled-bots/context/repositories/orca-main/mobile/src/worktree/agent-lineage/agent-row-display.ts:47
 - specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/design/visual-spec.md:99
 
 ## Assessment

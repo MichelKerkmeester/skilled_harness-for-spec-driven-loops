@@ -31,19 +31,18 @@ use ratatui::buffer::{Buffer, Cell};
 use ratatui::style::{Color, Modifier};
 use ratatui::Terminal;
 
-use bots_tui::ids::{BotId, ItemId, Surface, Tab};
+use bots_tui::ids::{BotId, ItemId, Surface};
 use bots_tui::keys::Key;
 use bots_tui::model::{
     parse_utc, ActivityGroup, ActivityRow, ConversationSummary, Grant, InboxItem, ItemState,
-    LastRun, ListenerRow, Message, Role, Routine, RunState, Start, StatusPayload, StatusRow,
-    Transcript,
+    ListenerRow, Message, Role, Routine, RunState, StatusPayload, StatusRow, Transcript,
 };
 use bots_tui::screens;
 use bots_tui::state::{
     AnswerError, AnsweredRow, ChatError, ChatMode, ChatSending, FailKind, Msg, Outcome, Overlay,
     Palette, Payload, Phase, Read, ReadError, Remote, Scope, Size, Source, State, StatusLine,
 };
-use bots_tui::style::look::{Colour, Ground, Polarity, Surface as Plane, Tier};
+use bots_tui::style::look::{Colour, Surface as Plane, Tier};
 use bots_tui::style::sheet::SHEET;
 use bots_tui::style::Theme;
 use bots_tui::update::answers::on_answered;
@@ -70,9 +69,6 @@ const FOLDER: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/golden/");
 
 /// The style fields of a cell no draw has touched, so a run of these carries no style line.
 const DEFAULT_FIELDS: Fields = (Color::Reset, Color::Reset, Modifier::empty());
-
-/// The one wide shot most list states are recorded at.
-const WIDE: &[(u16, u16, Mode)] = &[(120, 40, Mode::Color)];
 
 /// The one mockup-size shot most list states are recorded at.
 const NARROW: &[(u16, u16, Mode)] = &[(80, 24, Mode::Color)];
@@ -124,9 +120,6 @@ const COMPOSER: &[(u16, u16, Mode)] = &[
     (80, 13, Mode::Ascii),
 ];
 
-/// The two sizes the picker window test draws: the tall list and a body of one row.
-const PICKER_SIZES: &[(u16, u16, Mode)] = &[(80, 16, Mode::Color), (24, 8, Mode::Color)];
-
 /// The four heights the flow tests draw the transcript fixture at, so the window the pane gives it
 /// is proven at each height those tests name.
 const CHAT_HEIGHTS: &[(u16, u16, Mode)] = &[
@@ -134,6 +127,15 @@ const CHAT_HEIGHTS: &[(u16, u16, Mode)] = &[
     (80, 15, Mode::Color),
     (80, 16, Mode::Color),
     (80, 17, Mode::Color),
+];
+
+/// The sizes the bot page's timeline is drawn at: the mockup's main size, the common terminal and
+/// that terminal's ASCII and mono frames, so the glyphs' stand-ins and the inkless page are seen.
+const BOT_PAGE: &[(u16, u16, Mode)] = &[
+    (120, 36, Mode::Color),
+    (80, 24, Mode::Color),
+    (80, 24, Mode::Ascii),
+    (80, 24, Mode::Mono),
 ];
 
 /// The instant the answer panel's own tests draw against, 2026-11-25T21:14:04Z.
@@ -554,156 +556,20 @@ fn compare_or_write(file_name: &str, drawn: &str) {
 // The pane tests build most of their list states inline. Each builder here copies the state's own
 // lines from the test that draws it, so the golden records the state the test asserts over.
 
-/// The activity fixture with an empty group inserted, which the pane leaves out of its rows.
-fn activity_with_empty_group(cols: u16, rows: u16) -> State {
-    let mut state = pane_support::base(cols, rows, Tab::Activity);
-    let mut groups = pane_support::activity_fixture();
-    groups.insert(
-        1,
-        ActivityGroup {
-            id: "empty".to_string(),
-            title: "Empty".to_string(),
-            rows: Vec::new(),
-        },
-    );
-    pane_support::land(&mut state, Payload::Activity(groups));
-    state
-}
-
-/// The mockup activity frame with the mark one row down and the detail column following it.
-fn activity_marked_down(cols: u16, rows: u16) -> State {
-    let mut state = pane_support::frame_state("Shell, Activity tab, rows", cols, rows);
-    update(&mut state, Msg::Key(Key::Down));
-    state
-}
-
-/// One row of the large activity payload, named by its index.
-fn budget_row(index: usize) -> ActivityRow {
-    ActivityRow {
-        bot_id: format!("b{index}"),
-        identity: "x".to_string(),
-        state: RunState::Done,
-        at: pane_support::NOW.to_string(),
-        actor: None,
-        run_id: Some(format!("r{index}")),
-        schedule: None,
-        ..ActivityRow::default()
-    }
-}
-
-/// One group of the large activity payload, holding a count of rows from a first index on.
-fn budget_group(id: String, title: String, first: usize, count: usize) -> ActivityGroup {
-    ActivityGroup {
-        id,
-        title,
-        rows: (first..first + count).map(budget_row).collect(),
-    }
-}
-
-/// The activity tab with two thousand rows in one group.
-fn activity_one_group(cols: u16, rows: u16) -> State {
-    let mut state = pane_support::base(cols, rows, Tab::Activity);
-    let group = budget_group("done".to_string(), "Done".to_string(), 0, 2_000);
-    pane_support::land(&mut state, Payload::Activity(vec![group]));
-    state
-}
-
-/// The activity tab with two thousand rows over two hundred groups of ten.
-fn activity_many_groups(cols: u16, rows: u16) -> State {
-    let mut state = pane_support::base(cols, rows, Tab::Activity);
-    let groups = (0..200)
-        .map(|n| budget_group(format!("g{n}"), format!("g{n}"), n * 10, 10))
-        .collect();
-    pane_support::land(&mut state, Payload::Activity(groups));
-    state
-}
-
 /// The chat tab with the transcript fixture landed for the bot the pane chose.
 fn chat_transcript(cols: u16, rows: u16) -> State {
-    let mut state = pane_support::base(cols, rows, Tab::Chat);
+    let mut state = pane_support::base(cols, rows);
     pane_support::land(&mut state, Payload::Inbox(pane_support::inbox_fixture()));
     state.chat_view.bot = Some(BotId("hello".to_string()));
     pane_support::land(&mut state, Payload::Chat(pane_support::chat_fixture()));
     state
 }
 
-/// A question of the given length, then the rocket, then a combining mark and a tail.
-fn clip_question(asked: usize) -> String {
-    let mut text = "a".repeat(asked);
-    text.push('\u{1f680}');
-    text.push('e');
-    text.push('\u{301}');
-    text.push_str("tail");
-    text
-}
-
-/// The inbox tab holding one open item that asks this question and no other row.
-fn clip_state(cols: u16, rows: u16, asked: &str) -> State {
-    let mut state = pane_support::base(cols, rows, Tab::Inbox);
-    pane_support::land(
-        &mut state,
-        Payload::Inbox(vec![InboxItem {
-            id: ItemId("i1".to_string()),
-            bot_id: "hello".to_string(),
-            question: asked.to_string(),
-            state: ItemState::Open,
-            at: pane_support::NOW.to_string(),
-            expires_at: pane_support::NOW.to_string(),
-            ..InboxItem::default()
-        }]),
-    );
-    state
-}
-
-/// One activity group whose two rows name the bot ids a filter has to tell apart.
-fn filter_rows() -> Vec<ActivityGroup> {
-    vec![ActivityGroup {
-        id: "today".to_string(),
-        title: "Today".to_string(),
-        rows: vec![
-            ActivityRow {
-                bot_id: "pb-alpha".to_string(),
-                identity: "skilled-scratch/pb-alpha".to_string(),
-                at: pane_support::NOW.to_string(),
-                run_id: Some("20261125T211404Z-aaaa1111".to_string()),
-                ..ActivityRow::default()
-            },
-            ActivityRow {
-                bot_id: "digest".to_string(),
-                identity: "skilled-scratch/digest".to_string(),
-                at: pane_support::NOW.to_string(),
-                run_id: Some("20261125T211404Z-bbbb2222".to_string()),
-                ..ActivityRow::default()
-            },
-        ],
-    }]
-}
-
-/// Opens the command menu, types the whole command line and runs it with Enter.
-fn run_command(state: &mut State, line: &str) {
-    pane_support::press(state, Key::Ctrl('p'));
-    for c in line.chars() {
-        pane_support::press(state, Key::Char(c));
-    }
-    pane_support::press(state, Key::Enter);
-}
-
-/// The activity tab with the two-row group landed and every command line run over it.
-fn filtered_activity(cols: u16, rows: u16, lines: &[&str]) -> State {
-    let mut state = pane_support::base(cols, rows, Tab::Activity);
-    pane_support::land(&mut state, Payload::Activity(filter_rows()));
-    for line in lines {
-        run_command(&mut state, line);
-    }
-    state
-}
-
 /// A state on one tab whose status read landed and names no bot.
-fn first_run_state(cols: u16, rows: u16, tab: Tab) -> State {
+fn first_run_state(cols: u16, rows: u16) -> State {
     let mut state = State {
         size: Size { cols, rows },
         now: pane_support::now(),
-        active_tab: tab,
         ..State::default()
     };
     pane_support::land(&mut state, Payload::Status(StatusPayload::default()));
@@ -712,7 +578,7 @@ fn first_run_state(cols: u16, rows: u16, tab: Tab) -> State {
 
 /// The activity tab with a bot listed, so the check page never draws.
 fn repository_with_a_bot(cols: u16, rows: u16) -> State {
-    let mut state = pane_support::base(cols, rows, Tab::Activity);
+    let mut state = pane_support::base(cols, rows);
     pane_support::land(
         &mut state,
         Payload::Activity(pane_support::activity_fixture()),
@@ -722,7 +588,7 @@ fn repository_with_a_bot(cols: u16, rows: u16) -> State {
 
 /// The check page over a repository whose index names the time it was built.
 fn index_built(cols: u16, rows: u16) -> State {
-    let mut state = first_run_state(cols, rows, Tab::Activity);
+    let mut state = first_run_state(cols, rows);
     pane_support::land(
         &mut state,
         Payload::Status(StatusPayload {
@@ -738,302 +604,13 @@ fn no_status_read(cols: u16, rows: u16) -> State {
     State {
         size: Size { cols, rows },
         now: pane_support::now(),
-        active_tab: Tab::Activity,
         ..State::default()
     }
 }
 
-/// The mockup inbox frame with the mark moved onto the expired row.
-fn inbox_expired_selected(cols: u16, rows: u16) -> State {
-    let heading = "Shell, Inbox tab, open and expired items";
-    let mut state = pane_support::frame_state(heading, cols, rows);
-    update(&mut state, Msg::Key(Key::Down));
-    update(&mut state, Msg::Key(Key::Down));
-    state
-}
-
-/// The mockup answered-row frame, its first item answered once.
-fn inbox_answered(cols: u16, rows: u16) -> State {
-    pane_support::frame_state("Inbox, answered row", cols, rows)
-}
-
-/// The inbox tab with one open item whose state word this build does not know.
-fn inbox_unknown_state(cols: u16, rows: u16) -> State {
-    let mut state = pane_support::base(cols, rows, Tab::Inbox);
-    pane_support::land(
-        &mut state,
-        Payload::Inbox(vec![InboxItem {
-            id: ItemId("20261125T211204Z-7c1e9a40".to_string()),
-            bot_id: "hello".to_string(),
-            question: "What now?".to_string(),
-            state: ItemState::from_raw("some-new-state"),
-            at: pane_support::NOW.to_string(),
-            expires_at: pane_support::NOW.to_string(),
-            ..InboxItem::default()
-        }]),
-    );
-    state
-}
-
-/// One group per state word, each holding one row, so every marker lands on its own line.
-fn marker_groups(raws: &[&str]) -> Vec<ActivityGroup> {
-    raws.iter()
-        .enumerate()
-        .map(|(i, raw)| ActivityGroup {
-            id: format!("g{i}"),
-            title: format!("Group {i}"),
-            rows: vec![ActivityRow {
-                bot_id: format!("b{i}"),
-                identity: "x".to_string(),
-                state: RunState::from_raw(raw),
-                at: pane_support::NOW.to_string(),
-                ..ActivityRow::default()
-            }],
-        })
-        .collect()
-}
-
-/// The activity tab with one single-row group per state word named.
-fn marked_activity(cols: u16, rows: u16, raws: &[&str]) -> State {
-    let mut state = pane_support::base(cols, rows, Tab::Activity);
-    pane_support::land(&mut state, Payload::Activity(marker_groups(raws)));
-    state
-}
-
-/// The activity fixture with its working row moved into the done group and that group gone.
-fn moved_activity() -> Vec<ActivityGroup> {
-    let mut kept = Vec::new();
-    let mut moved = None;
-    for mut group in pane_support::activity_fixture() {
-        if group.id == "working" {
-            moved = group.rows.pop();
-        } else {
-            kept.push(group);
-        }
-    }
-    let mut row = moved.expect("the fixture holds a working row");
-    row.state = RunState::Done;
-    let done = kept
-        .iter_mut()
-        .find(|group| group.id == "done")
-        .expect("the fixture holds a done group");
-    done.rows.insert(0, row);
-    kept
-}
-
-/// The activity tab with the marked run's row moved into another group.
-fn activity_reordered(cols: u16, rows: u16) -> State {
-    let mut state = pane_support::base(cols, rows, Tab::Activity);
-    pane_support::land(
-        &mut state,
-        Payload::Activity(pane_support::activity_fixture()),
-    );
-    update(&mut state, Msg::Key(Key::Down));
-    update(&mut state, Msg::Key(Key::Down));
-    pane_support::land(&mut state, Payload::Activity(moved_activity()));
-    state
-}
-
-/// The first fixture routine on its own, so a count of one is drawn.
-fn first_routine() -> Vec<Routine> {
-    let mut routines = pane_support::routines_fixture();
-    routines.truncate(1);
-    routines
-}
-
-/// One routine whose only start carries an expression and no summary, and which never ends.
-fn expression_routine() -> Routine {
-    Routine {
-        bot_id: BotId("nightly-report".to_string()),
-        what: "the nightly report".to_string(),
-        starts: vec![Start {
-            kind: "cron".to_string(),
-            expression: Some("0 2 * * *".to_string()),
-            ..Start::default()
-        }],
-        does: "act".to_string(),
-        until: None,
-        failure_streak: 1,
-        switch: "enabled".to_string(),
-        ..Routine::default()
-    }
-}
-
-/// One routine that no start triggers.
-fn startless_routine() -> Routine {
-    Routine {
-        bot_id: BotId("digest".to_string()),
-        what: "the morning digest".to_string(),
-        does: "tell".to_string(),
-        switch: "enabled".to_string(),
-        ..Routine::default()
-    }
-}
-
-/// One routine whose only start is an event, so it carries no next fire.
-fn event_routine() -> Routine {
-    Routine {
-        bot_id: BotId("ticket-triage".to_string()),
-        what: "the ticket triage".to_string(),
-        starts: vec![Start {
-            kind: "event".to_string(),
-            summary: Some("on clickup taskCreated".to_string()),
-            ..Start::default()
-        }],
-        does: "tell".to_string(),
-        switch: "enabled".to_string(),
-        next_fire_at: None,
-        last_run: Some(LastRun {
-            run_id: "20261130T120000Z-triage".into(),
-            at: "2026-11-30T12:00:00.000Z".into(),
-            outcome: "completed".into(),
-            ..LastRun::default()
-        }),
-        ..Routine::default()
-    }
-}
-
-/// The routines tab with these routines landed in the payload's order.
-fn routines_state(cols: u16, rows: u16, routines: Vec<Routine>) -> State {
-    let mut state = pane_support::base(cols, rows, Tab::Routines);
-    pane_support::land(&mut state, Payload::Routines(routines));
-    state
-}
-
-/// One activity group whose title and row carry control characters.
-fn evil_activity() -> Vec<ActivityGroup> {
-    vec![ActivityGroup {
-        id: "done".to_string(),
-        title: "Done\u{7}".to_string(),
-        rows: vec![ActivityRow {
-            bot_id: "evil\u{1b}[2J".to_string(),
-            identity: "x\u{0}y".to_string(),
-            state: RunState::Done,
-            at: pane_support::NOW.to_string(),
-            actor: Some("a\u{9b}b".to_string()),
-            run_id: Some("r1".to_string()),
-            ..ActivityRow::default()
-        }],
-    }]
-}
-
-/// One open inbox item whose bot id and question carry control characters.
-fn evil_inbox() -> Vec<InboxItem> {
-    vec![InboxItem {
-        id: ItemId("i1".to_string()),
-        bot_id: "evil\u{1b}[2J".to_string(),
-        question: "Ship\u{0}it\u{7f}now\u{9b}\u{202e}".to_string(),
-        state: ItemState::Open,
-        at: pane_support::NOW.to_string(),
-        expires_at: pane_support::NOW.to_string(),
-        ..InboxItem::default()
-    }]
-}
-
-/// The activity tab with a group whose title and row carry control characters.
-fn activity_with_controls(cols: u16, rows: u16) -> State {
-    let mut state = pane_support::base(cols, rows, Tab::Activity);
-    pane_support::land(&mut state, Payload::Activity(evil_activity()));
-    state
-}
-
-/// The inbox tab with an item whose bot id and question carry control characters.
-fn inbox_with_controls(cols: u16, rows: u16) -> State {
-    let mut state = pane_support::base(cols, rows, Tab::Inbox);
-    pane_support::land(&mut state, Payload::Inbox(evil_inbox()));
-    state
-}
-
-/// The activity tab with the fixture landed and the next read failed, so the rows stay and age.
-fn activity_gone_stale(cols: u16, rows: u16) -> State {
-    let mut state = pane_support::base(cols, rows, Tab::Activity);
-    pane_support::land(
-        &mut state,
-        Payload::Activity(pane_support::activity_fixture()),
-    );
-    state.now = pane_support::now() + 150_000;
-    pane_support::fail(&mut state, Surface::Activity);
-    state
-}
-
-/// The inbox tab with the fixture landed and the next read failed, so the items stay and age.
-fn inbox_gone_stale(cols: u16, rows: u16) -> State {
-    let mut state = pane_support::base(cols, rows, Tab::Inbox);
-    pane_support::land(&mut state, Payload::Inbox(pane_support::inbox_fixture()));
-    state.now = pane_support::now() + 150_000;
-    pane_support::fail(&mut state, Surface::Inbox);
-    state
-}
-
-/// One open inbox item that carries a standing grant.
-fn granted_item() -> InboxItem {
-    InboxItem {
-        id: ItemId("20261125T211204Z-7c1e9a40".to_string()),
-        bot_id: "hello".to_string(),
-        question: "Ship the release?".to_string(),
-        state: ItemState::Open,
-        at: pane_support::NOW.to_string(),
-        expires_at: pane_support::NOW.to_string(),
-        grants: Some(Grant {
-            kind: "send".to_string(),
-            rung: "kind".to_string(),
-        }),
-        ..InboxItem::default()
-    }
-}
-
-/// The inbox tab at a wide body with one item whose detail column names its grant.
-fn inbox_granted(cols: u16, rows: u16) -> State {
-    let mut state = pane_support::base(cols, rows, Tab::Inbox);
-    pane_support::land(&mut state, Payload::Inbox(vec![granted_item()]));
-    state
-}
-
-/// The same item with no grant, so its detail column draws no grant line.
-fn inbox_ungranted(cols: u16, rows: u16) -> State {
-    let mut state = pane_support::base(cols, rows, Tab::Inbox);
-    pane_support::land(
-        &mut state,
-        Payload::Inbox(vec![InboxItem {
-            grants: None,
-            ..granted_item()
-        }]),
-    );
-    state
-}
-
-/// The activity tab with both fixtures landed.
-fn sweep_activity(cols: u16, rows: u16) -> State {
-    let mut state = pane_support::base(cols, rows, Tab::Activity);
-    pane_support::land(&mut state, Payload::Inbox(pane_support::inbox_fixture()));
-    pane_support::land(
-        &mut state,
-        Payload::Activity(pane_support::activity_fixture()),
-    );
-    state
-}
-
-/// The inbox tab with its fixture landed.
-fn sweep_inbox(cols: u16, rows: u16) -> State {
-    let mut state = pane_support::base(cols, rows, Tab::Inbox);
-    pane_support::land(&mut state, Payload::Inbox(pane_support::inbox_fixture()));
-    state
-}
-
-/// The routines tab with both fixtures landed.
-fn sweep_routines(cols: u16, rows: u16) -> State {
-    let mut state = pane_support::base(cols, rows, Tab::Routines);
-    pane_support::land(&mut state, Payload::Inbox(pane_support::inbox_fixture()));
-    pane_support::land(
-        &mut state,
-        Payload::Routines(pane_support::routines_fixture()),
-    );
-    state
-}
-
 /// The chat tab showing a message that is not ascii, the bytes a payload may always carry.
 fn sweep_chat(cols: u16, rows: u16) -> State {
-    let mut state = pane_support::base(cols, rows, Tab::Chat);
+    let mut state = pane_support::base(cols, rows);
     pane_support::land(&mut state, Payload::Inbox(pane_support::inbox_fixture()));
     state.chat_view.bot = Some(BotId("hello".to_string()));
     pane_support::land(&mut state, Payload::Chat(pane_support::chat_fixture()));
@@ -1051,7 +628,7 @@ fn sweep_chat_typing(cols: u16, rows: u16) -> State {
 
 /// The activity tab with the command menu open over its rows.
 fn sweep_palette(cols: u16, rows: u16) -> State {
-    let mut state = pane_support::base(cols, rows, Tab::Activity);
+    let mut state = pane_support::base(cols, rows);
     pane_support::land(&mut state, Payload::Inbox(pane_support::inbox_fixture()));
     pane_support::land(
         &mut state,
@@ -1063,7 +640,7 @@ fn sweep_palette(cols: u16, rows: u16) -> State {
 
 /// The inbox tab with the approval prompt open on its first item.
 fn sweep_prompt(cols: u16, rows: u16) -> State {
-    let mut state = pane_support::base(cols, rows, Tab::Inbox);
+    let mut state = pane_support::base(cols, rows);
     pane_support::land(&mut state, Payload::Inbox(pane_support::inbox_fixture()));
     let item = pane_support::inbox_fixture()
         .into_iter()
@@ -1083,14 +660,14 @@ fn sweep_prompt(cols: u16, rows: u16) -> State {
 
 /// The activity tab with its status read failed, so the header row carries the flag.
 fn failed_status(cols: u16, rows: u16) -> State {
-    let mut state = pane_support::base(cols, rows, Tab::Activity);
+    let mut state = pane_support::base(cols, rows);
     pane_support::fail(&mut state, Surface::Status);
     state
 }
 
 /// The chat state the composer draws: a chosen bot, its transcript and a typed line.
 fn composer_state(cols: u16, rows: u16) -> State {
-    let mut state = pane_support::base(cols, rows, Tab::Chat);
+    let mut state = pane_support::base(cols, rows);
     pane_support::land(&mut state, Payload::Inbox(pane_support::inbox_fixture()));
     state.chat_view.bot = Some(BotId("hello".to_string()));
     pane_support::land(&mut state, Payload::Chat(pane_support::chat_fixture()));
@@ -1101,7 +678,7 @@ fn composer_state(cols: u16, rows: u16) -> State {
 
 /// The chat tab before any typing, on a body of one row the composer fills alone.
 fn one_row_chat(cols: u16, rows: u16) -> State {
-    let mut state = pane_support::base(cols, rows, Tab::Chat);
+    let mut state = pane_support::base(cols, rows);
     pane_support::land(&mut state, Payload::Inbox(pane_support::inbox_fixture()));
     state.chat_view.bot = Some(BotId("hello".to_string()));
     pane_support::land(&mut state, Payload::Chat(pane_support::chat_fixture()));
@@ -1134,12 +711,11 @@ fn status_listing(bots: &[&str]) -> StatusPayload {
     }
 }
 
-/// A state on the chat tab with no bot chosen, so the picker opens on the first listed bot.
+/// A state on the page with three bots listed and none chosen, so the page asks for one.
 fn chat_three_bots(cols: u16, rows: u16) -> State {
     let mut state = State {
         size: Size { cols, rows },
         now: chat_support::now(),
-        active_tab: Tab::Chat,
         ..State::default()
     };
     chat_support::land(
@@ -1175,28 +751,6 @@ fn chat_sending_empty_draft(cols: u16, rows: u16) -> State {
         removed: 0,
         started_at: chat_support::now(),
     });
-    state
-}
-
-/// The chat tab on a twelve-bot index with the picker open on its last bot.
-fn chat_twelve_bot_picker(cols: u16, rows: u16) -> State {
-    let mut state = State {
-        size: Size { cols, rows },
-        now: chat_support::now(),
-        active_tab: Tab::Chat,
-        ..State::default()
-    };
-    let bots: Vec<String> = (1..=12).map(|n| format!("bot{n:02}")).collect();
-    let listed: Vec<&str> = bots.iter().map(String::as_str).collect();
-    chat_support::land(
-        &mut state,
-        Surface::Status,
-        Payload::Status(status_listing(&listed)),
-    );
-    update(&mut state, Msg::Key(Key::Char('b')));
-    for _ in 0..11 {
-        update(&mut state, Msg::Key(Key::Down));
-    }
     state
 }
 
@@ -1239,7 +793,6 @@ fn chat_typing_under_palette(cols: u16, rows: u16) -> State {
 fn chat_typing_on_another_tab(cols: u16, rows: u16) -> State {
     let mut state = chat_typing_left(cols, rows);
     state.chat_view.mode = ChatMode::Typing;
-    state.active_tab = Tab::Activity;
     state
 }
 
@@ -1248,7 +801,6 @@ fn two_bot_state(cols: u16, rows: u16) -> State {
     let mut state = State {
         size: Size { cols, rows },
         now: chat_support::now(),
-        active_tab: Tab::Chat,
         ..State::default()
     };
     chat_support::land(
@@ -1282,43 +834,26 @@ fn land_conversations(state: &mut State, bot: &BotId, conversations: Vec<Convers
     );
 }
 
-/// The chat tab on the two-bot index with the picker open under the hello bot's conversations.
-fn chat_picker_conversations(cols: u16, rows: u16) -> State {
+/// The command menu on the hello bot's page while a named conversation is shown, filtered to the
+/// conversation entries: the bot's own conversation first, then the named ones the page does not
+/// show, each by its title or its id.
+fn chat_menu_lists_conversations(cols: u16, rows: u16) -> State {
     let mut state = two_bot_state(cols, rows);
     state.chat_view.bot = Some(chat_support::hello());
-    update(&mut state, Msg::Key(Key::Char('b')));
+    state.chat_view.conversation = Some("standup".to_string());
+    update(&mut state, Msg::Key(Key::Ctrl('p')));
     land_conversations(
         &mut state,
         &chat_support::hello(),
         vec![
             conversation("standup", "2026-11-25T21:10:00.000Z"),
+            conversation("retro", "2026-11-25T21:08:00.000Z"),
             conversation("hello", "2026-11-25T21:04:00.000Z"),
         ],
     );
-    state
-}
-
-/// The same picker over an empty conversation list, where the bot rows draw alone.
-fn chat_picker_empty_list(cols: u16, rows: u16) -> State {
-    let mut state = two_bot_state(cols, rows);
-    state.chat_view.bot = Some(chat_support::hello());
-    update(&mut state, Msg::Key(Key::Char('b')));
-    land_conversations(&mut state, &chat_support::hello(), Vec::new());
-    state
-}
-
-/// The picker on the hello bot's own row after Up left the conversation row above it.
-fn chat_picker_on_bot_row(cols: u16, rows: u16) -> State {
-    let mut state = two_bot_state(cols, rows);
-    state.chat_view.bot = Some(chat_support::hello());
-    state.chat_view.conversation = Some("standup".to_string());
-    land_conversations(
-        &mut state,
-        &chat_support::hello(),
-        vec![conversation("standup", "2026-11-25T21:10:00.000Z")],
-    );
-    update(&mut state, Msg::Key(Key::Char('b')));
-    update(&mut state, Msg::Key(Key::Up));
+    for c in "conv".chars() {
+        update(&mut state, Msg::Key(Key::Char(c)));
+    }
     state
 }
 
@@ -1326,6 +861,77 @@ fn chat_picker_on_bot_row(cols: u16, rows: u16) -> State {
 fn chat_state(cols: u16, rows: u16) -> State {
     let mut state = chat_support::base(cols, rows);
     chat_support::land_chat(&mut state, "chat-transcript.json");
+    state
+}
+
+/// The hello bot's page as one timeline: the transcript fixture with its timeline landed, so the
+/// schedule line, a day line, the runs and the open question's card draw among the turns.
+fn bot_page_timeline(cols: u16, rows: u16) -> State {
+    let mut state = chat_state(cols, rows);
+    chat_support::land_show(&mut state, Ok(chat_support::timeline("show-hello.json")));
+    state
+}
+
+/// The hello bot's page after its runs did not read: the muted line under the schedule and the
+/// turns kept.
+fn bot_page_runs_unavailable(cols: u16, rows: u16) -> State {
+    let mut state = chat_state(cols, rows);
+    let mut shown = chat_support::timeline("show-hello.json");
+    shown.runs = "error".to_string();
+    shown
+        .entries
+        .retain(|entry| !matches!(entry, bots_tui::model::TimelineEntry::Run(_)));
+    chat_support::land_show(&mut state, Ok(shown));
+    state
+}
+
+/// The hello page with its question and a second bot's waiting, after the next-waiting key put
+/// the cursor on hello's card and the first Enter armed `Approve once`.
+fn bot_page_card_armed(cols: u16, rows: u16) -> State {
+    let mut state = bot_page_timeline(cols, rows);
+    let ask = |id: &str, bot: &str, question: &str, at: &str, options: &[&str]| InboxItem {
+        id: ItemId(id.to_string()),
+        bot_id: bot.to_string(),
+        question: question.to_string(),
+        state: ItemState::Open,
+        at: at.to_string(),
+        options: options.iter().map(|option| option.to_string()).collect(),
+        expires_at: "2026-11-26T21:12:04.000Z".to_string(),
+        ..InboxItem::default()
+    };
+    state.inbox.rows = vec![
+        ask(
+            "20261125T211204Z-7c1e9a40",
+            "hello",
+            "Ship the release?",
+            "2026-11-25T21:12:04.000Z",
+            &[],
+        ),
+        ask(
+            "20261125T210504Z-3f9d2b11",
+            "digest",
+            "Which channel?",
+            "2026-11-25T21:05:04.000Z",
+            &["email", "chat"],
+        ),
+    ];
+    update(&mut state, Msg::Key(Key::Alt('n')));
+    update(&mut state, Msg::Key(Key::Enter));
+    state
+}
+
+/// The same page after the second Enter sent the approval and it landed: the receipt names the
+/// next bot that waits, and the page keeps showing hello.
+fn bot_page_receipt(cols: u16, rows: u16) -> State {
+    let mut state = bot_page_card_armed(cols, rows);
+    update(&mut state, Msg::Key(Key::Enter));
+    on_answered(
+        &mut state,
+        ItemId("20261125T211204Z-7c1e9a40".to_string()),
+        "approve".to_string(),
+        Scope::Once,
+        Ok(bots_tui::state::AnswerOk { warning: None }),
+    );
     state
 }
 
@@ -1390,15 +996,6 @@ fn chat_rendered_reply(cols: u16, rows: u16) -> State {
             ),
         ])),
     );
-    state
-}
-
-/// The transcript fixture with the theme list open and the cursor moved to preview Light.
-fn chat_theme_list_on_light(cols: u16, rows: u16) -> State {
-    let mut state = chat_state(cols, rows);
-    update(&mut state, Msg::Key(Key::Alt('t')));
-    update(&mut state, Msg::Key(Key::Down));
-    update(&mut state, Msg::Key(Key::Down));
     state
 }
 
@@ -1652,7 +1249,6 @@ fn shell(cols: u16, rows: u16) -> State {
     State {
         size: Size { cols, rows },
         now,
-        active_tab: Tab::Activity,
         status: Remote {
             rows: bots(4),
             last_ok_at: Some(now),
@@ -1669,15 +1265,6 @@ fn shell(cols: u16, rows: u16) -> State {
 /// The shell on the Chat tab with no bot chosen, so the pane draws its own empty form.
 fn shell_on_chat(cols: u16, rows: u16) -> State {
     State {
-        active_tab: Tab::Chat,
-        ..shell(cols, rows)
-    }
-}
-
-/// The shell on the Inbox tab, where the open key and the list keys are bound.
-fn shell_on_inbox(cols: u16, rows: u16) -> State {
-    State {
-        active_tab: Tab::Inbox,
         ..shell(cols, rows)
     }
 }
@@ -1693,13 +1280,6 @@ fn chat_with_bot(cols: u16, rows: u16) -> State {
 fn chat_typing(cols: u16, rows: u16) -> State {
     let mut state = chat_with_bot(cols, rows);
     state.chat_view.mode = ChatMode::Typing;
-    state
-}
-
-/// The same tab with the picker open, where the footer holds the three picker keys alone.
-fn chat_picking(cols: u16, rows: u16) -> State {
-    let mut state = chat_with_bot(cols, rows);
-    state.chat_view.mode = ChatMode::Picking;
     state
 }
 
@@ -1745,13 +1325,21 @@ fn chat_sending(cols: u16, rows: u16) -> State {
 /// The shell with the approval prompt open on an item whose choices and phase the caller names.
 fn prompt_state(cols: u16, rows: u16, options: Vec<String>, phase: Phase) -> State {
     let mut state = State {
-        active_tab: Tab::Inbox,
         ..shell(cols, rows)
     };
+    // The answer only ever opens as the card on its bot's page, so the record draws it there.
+    state.chat_view.bot = Some(BotId("hello".to_string()));
+    state.overlay_view.on_card = true;
     state.overlay = Some(Overlay {
         item_id: ItemId("x".to_string()),
         options,
-        item: InboxItem::default(),
+        // The item carries the overlay's own id, as every prompt the screen opens does, so the
+        // page finds the card it draws.
+        item: InboxItem {
+            id: ItemId("x".to_string()),
+            bot_id: "hello".to_string(),
+            ..InboxItem::default()
+        },
         phase,
         buffer: String::new(),
         caret: 0,
@@ -1986,20 +1574,11 @@ fn sized(cols: u16, rows: u16) -> State {
     }
 }
 
-/// The same empty state on the given tab, so the tab bar's one mark is what the tab adds.
-fn tab_state(cols: u16, rows: u16, tab: Tab) -> State {
-    State {
-        active_tab: tab,
-        ..sized(cols, rows)
-    }
-}
-
 /// The state the theme test draws: a stale two-bot index and one failed status line, so every band
 /// the shell owns is drawn and mono has something to strip.
 fn stale_index_state(cols: u16, rows: u16) -> State {
     State {
         size: Size { cols, rows },
-        active_tab: Tab::Activity,
         status: Remote {
             rows: StatusPayload {
                 updated_at: Some("2026-11-25T21:13:52.000Z".to_string()),
@@ -2070,10 +1649,18 @@ fn granted_hello_item() -> InboxItem {
 
 /// A state at the shot's size with this item open in this phase, the panel tests' own builder.
 fn panel_state(item: InboxItem, phase: Phase, buffer: &str, cols: u16, rows: u16) -> State {
+    // The answer only ever opens as the card on its bot's page, so the record draws it there.
     State {
         size: Size { cols, rows },
         now: PANEL_NOW,
-        active_tab: Tab::Inbox,
+        chat_view: bots_tui::state::ChatView {
+            bot: Some(BotId(item.bot_id.clone())),
+            ..Default::default()
+        },
+        overlay_view: bots_tui::state::OverlayView {
+            on_card: true,
+            ..Default::default()
+        },
         overlay: Some(Overlay {
             item_id: item.id.clone(),
             options: item.options.clone(),
@@ -2090,9 +1677,11 @@ fn panel_state(item: InboxItem, phase: Phase, buffer: &str, cols: u16, rows: u16
 /// The same overlay on the shell the answer flow draws, with its status read landed.
 fn flow_state(item: InboxItem, phase: Phase, buffer: &str, cols: u16, rows: u16) -> State {
     let mut state = State {
-        active_tab: Tab::Inbox,
         ..shell(cols, rows)
     };
+    // The answer only ever opens as the card on its bot's page, so the record draws it there.
+    state.chat_view.bot = Some(BotId(item.bot_id.clone()));
+    state.overlay_view.on_card = true;
     state.overlay = Some(Overlay {
         item_id: item.id.clone(),
         options: item.options.clone(),
@@ -2255,7 +1844,6 @@ fn timed_out_state(cols: u16, rows: u16) -> State {
     };
     let mut state = State {
         size: Size { cols, rows },
-        active_tab: Tab::Inbox,
         ..State::default()
     };
     state.inbox.rows = vec![item.clone()];
@@ -2296,7 +1884,6 @@ fn timed_out_typing(cols: u16, rows: u16) -> State {
 /// The routines tab with one landed routine selected, so the menu names its bot.
 fn palette_routines_state(cols: u16, rows: u16) -> State {
     let mut state = State {
-        active_tab: Tab::Routines,
         ..shell(cols, rows)
     };
     state.routines.rows = vec![Routine {
@@ -2304,7 +1891,7 @@ fn palette_routines_state(cols: u16, rows: u16) -> State {
         ..Routine::default()
     }];
     state.routines.last_ok_at = Some(state.now);
-    state.routines_view.selected = Some(BotId("digest".to_string()));
+    state.chat_view.bot = Some(BotId("digest".to_string()));
     state
 }
 
@@ -2341,12 +1928,11 @@ fn palette_filtered(cols: u16, rows: u16) -> State {
         size: Size { cols, rows },
         ..State::default()
     };
-    state.active_tab = Tab::Routines;
     state.routines.rows = vec![Routine {
         bot_id: BotId("digest".to_string()),
         ..Routine::default()
     }];
-    state.routines_view.selected = Some(BotId("digest".to_string()));
+    state.chat_view.bot = Some(BotId("digest".to_string()));
     state.palette = Some(Palette {
         filter: "r".to_string(),
         ..Palette::default()
@@ -2357,7 +1943,6 @@ fn palette_filtered(cols: u16, rows: u16) -> State {
 /// The inbox tab with one item landed and the menu open, so the body beside the panel draws blank.
 fn palette_over_inbox(cols: u16, rows: u16) -> State {
     let mut state = State {
-        active_tab: Tab::Inbox,
         ..shell(cols, rows)
     };
     on_fetched(
@@ -2403,7 +1988,7 @@ fn palette_long_confirm(cols: u16, rows: u16) -> State {
         bot_id: bot.clone(),
         ..Routine::default()
     }];
-    state.routines_view.selected = Some(bot);
+    state.chat_view.bot = Some(bot);
     confirm_pause(&mut state);
     state
 }
@@ -2411,7 +1996,6 @@ fn palette_long_confirm(cols: u16, rows: u16) -> State {
 /// The help panel the shell opens on the chat tab.
 fn help_on_chat(cols: u16, rows: u16) -> State {
     let mut state = State {
-        active_tab: Tab::Chat,
         ..shell(cols, rows)
     };
     state.chat_view.bot = Some(BotId("hello".to_string()));
@@ -2422,7 +2006,6 @@ fn help_on_chat(cols: u16, rows: u16) -> State {
 /// The Chat tab with `hello` chosen and its empty transcript read, then the keys pressed.
 fn chat_with(cols: u16, rows: u16, keys: &[Key]) -> State {
     let mut state = State {
-        active_tab: Tab::Chat,
         ..shell(cols, rows)
     };
     state.chat_view.bot = Some(BotId("hello".to_string()));
@@ -2459,7 +2042,6 @@ fn help_on_activity(cols: u16, rows: u16) -> State {
 /// The help panel on the inbox tab at a body too short to hold every row.
 fn help_on_short_inbox(cols: u16, rows: u16) -> State {
     let mut state = State {
-        active_tab: Tab::Inbox,
         ..shell(cols, rows)
     };
     update(&mut state, Msg::Key(Key::Char('?')));
@@ -2487,54 +2069,15 @@ fn state_entry(
 fn state_entries() -> Vec<Entry> {
     vec![
         state_entry(
-            "activity: an empty group left out",
-            WIDE,
-            activity_with_empty_group,
-        ),
-        state_entry(
-            "activity: the mark one row down",
-            WIDE,
-            activity_marked_down,
-        ),
-        state_entry("activity: two hundred groups", WIDE, activity_many_groups),
-        state_entry("activity: two thousand rows", WIDE, activity_one_group),
-        state_entry(
             "chat: the transcript's first message",
             &[(80, 24, Mode::Color), (120, 40, Mode::Color)],
             chat_transcript,
         ),
         state_entry(
-            "clip: a 37-cell question",
+            "first run: the page",
             &[(80, 24, Mode::Color), (80, 24, Mode::Ascii)],
-            |cols, rows| clip_state(cols, rows, &clip_question(37)),
+            first_run_state,
         ),
-        state_entry("clip: a 36-cell question", NARROW, |cols, rows| {
-            clip_state(cols, rows, &clip_question(36))
-        }),
-        state_entry(
-            "filter: activity keeps the matching bot",
-            NARROW,
-            |cols, rows| filtered_activity(cols, rows, &["filter pb-"]),
-        ),
-        state_entry(
-            "filter: the bare command clears it",
-            NARROW,
-            |cols, rows| filtered_activity(cols, rows, &["filter pb-", "filter"]),
-        ),
-        state_entry("filter: nothing matches zzz", NARROW, |cols, rows| {
-            filtered_activity(cols, rows, &["filter zzz"])
-        }),
-        state_entry(
-            "first run: activity",
-            &[(80, 24, Mode::Color), (80, 24, Mode::Ascii)],
-            |cols, rows| first_run_state(cols, rows, Tab::Activity),
-        ),
-        state_entry("first run: inbox", NARROW, |cols, rows| {
-            first_run_state(cols, rows, Tab::Inbox)
-        }),
-        state_entry("first run: routines", NARROW, |cols, rows| {
-            first_run_state(cols, rows, Tab::Routines)
-        }),
         state_entry(
             "first run: a repository with a bot",
             NARROW,
@@ -2542,107 +2085,21 @@ fn state_entries() -> Vec<Entry> {
         ),
         state_entry("first run: the index line says built", NARROW, index_built),
         state_entry("first run: no status read yet", NARROW, no_status_read),
-        state_entry(
-            "inbox: the expired row selected",
-            WIDE,
-            inbox_expired_selected,
-        ),
-        state_entry("inbox: the answered row", WIDE, inbox_answered),
-        state_entry("inbox: an unknown state word", WIDE, inbox_unknown_state),
-        state_entry(
-            "markers: eight run states",
-            &[(80, 40, Mode::Ascii)],
-            |cols, rows| {
-                marked_activity(
-                    cols,
-                    rows,
-                    &[
-                        "working",
-                        "done",
-                        "failed",
-                        "needs_you",
-                        "stopped",
-                        "scheduled",
-                        "recurring",
-                        "some-new-state",
-                    ],
-                )
-            },
-        ),
-        state_entry(
-            "markers: scheduled, recurring and an empty state",
-            NARROW,
-            |cols, rows| {
-                marked_activity(
-                    cols,
-                    rows,
-                    &["scheduled", "recurring", "some-new-state", ""],
-                )
-            },
-        ),
-        state_entry(
-            "reorder: the marked run follows its group",
-            NARROW,
-            activity_reordered,
-        ),
-        state_entry(
-            "routines: the first fixture routine",
-            NARROW,
-            |cols, rows| routines_state(cols, rows, first_routine()),
-        ),
-        state_entry(
-            "routines: a cron expression and no until",
-            NARROW,
-            |cols, rows| routines_state(cols, rows, vec![expression_routine()]),
-        ),
-        state_entry("routines: a routine with no start", NARROW, |cols, rows| {
-            routines_state(cols, rows, vec![startless_routine()])
-        }),
-        state_entry(
-            "sanitize: control characters in activity",
-            WIDE,
-            activity_with_controls,
-        ),
-        state_entry(
-            "sanitize: control characters in the inbox",
-            WIDE,
-            inbox_with_controls,
-        ),
-        state_entry(
-            "stale: activity keeps its rows",
-            NARROW,
-            activity_gone_stale,
-        ),
-        state_entry("stale: the inbox keeps its items", NARROW, inbox_gone_stale),
-        state_entry("wide: an item with a grant", WIDE, inbox_granted),
-        state_entry("wide: an item with no grant", WIDE, inbox_ungranted),
-        state_entry("sweep: activity", SWEPT, sweep_activity),
-        state_entry("sweep: inbox", SWEPT, sweep_inbox),
-        state_entry("sweep: routines", SWEPT, sweep_routines),
         state_entry("sweep: chat with a non-ascii message", SWEPT, sweep_chat),
         state_entry(
             "sweep: chat typing a non-ascii draft",
             SWEPT,
             sweep_chat_typing,
         ),
-        state_entry("sweep: the palette over activity", SWEPT, sweep_palette),
+        state_entry("sweep: the palette over the page", SWEPT, sweep_palette),
         state_entry("sweep: the approval prompt", SWEPT, sweep_prompt),
         state_entry(
             "sweep: a frame one column under the floor",
             &[(23, 8, Mode::Ascii)],
-            |cols, rows| pane_support::base(cols, rows, Tab::Activity),
+            pane_support::base,
         ),
-        state_entry("sizes: the activity tab", FIVE, |cols, rows| {
-            pane_support::base(cols, rows, Tab::Activity)
-        }),
-        state_entry("sizes: the inbox tab", FIVE, |cols, rows| {
-            pane_support::base(cols, rows, Tab::Inbox)
-        }),
-        state_entry("sizes: the routines tab", FIVE, |cols, rows| {
-            pane_support::base(cols, rows, Tab::Routines)
-        }),
-        state_entry("sizes: the chat tab", FIVE, |cols, rows| {
-            pane_support::base(cols, rows, Tab::Chat)
+        state_entry("sizes: the page", FIVE, |cols, rows| {
+            pane_support::base(cols, rows)
         }),
         state_entry("sizes: a failed status read", FIVE, failed_status),
         state_entry("sizes: the chat composer", FIVE, composer_state),
@@ -2661,29 +2118,17 @@ fn state_entries() -> Vec<Entry> {
             &[(80, 8, Mode::Color)],
             one_row_chat_stale,
         ),
-        state_entry(
-            "routines: next fire and last run",
-            &[(120, 40, Mode::Color), (80, 24, Mode::Color)],
-            |cols, rows| routines_state(cols, rows, pane_support::routines_fixture()),
-        ),
-        state_entry(
-            "routines: an event start with no next fire",
-            &[(80, 24, Mode::Color), (120, 40, Mode::Color)],
-            |cols, rows| routines_state(cols, rows, vec![event_routine()]),
-        ),
         // The shell, the header, the footer, the banner, the status row and the too-small screen, as
         // the shell render tests and the view's own unit tests build them. One state the tests build
         // twice in different files lands once here, because a frame pinned twice proves nothing.
-        state_entry("keys: the shell on activity", NARROW, shell),
-        state_entry("keys: the shell on inbox", NARROW, shell_on_inbox),
+        state_entry("keys: the shell on the page", NARROW, shell),
         state_entry(
-            "keys: the shell on chat",
+            "keys: the shell with a bot shown",
             &[(80, 24, Mode::Color), (120, 40, Mode::Color)],
             shell_on_chat,
         ),
         state_entry("keys: the chat tab with a bot", NARROW, chat_with_bot),
         state_entry("keys: the chat footer in typing", NARROW, chat_typing),
-        state_entry("keys: the chat footer in picking", NARROW, chat_picking),
         state_entry(
             "keys: the chat footer with a send in flight",
             NARROW,
@@ -2752,15 +2197,6 @@ fn state_entries() -> Vec<Entry> {
             NARROW,
             banner_answered,
         ),
-        state_entry("tabs: the mark on inbox", NARROW, |cols, rows| {
-            tab_state(cols, rows, Tab::Inbox)
-        }),
-        state_entry("tabs: the mark on routines", NARROW, |cols, rows| {
-            tab_state(cols, rows, Tab::Routines)
-        }),
-        state_entry("tabs: the mark on chat", NARROW, |cols, rows| {
-            tab_state(cols, rows, Tab::Chat)
-        }),
         state_entry("bands: every size with no read landed", BANDS, sized),
         state_entry(
             "theme: the mono frame draws the same symbols",
@@ -2798,11 +2234,6 @@ fn chat_state_entries() -> Vec<Entry> {
             chat_sending_at_a_step,
         ),
         state_entry("chat: a run stopped by you", NARROW, chat_stopped_by_you),
-        state_entry(
-            "chat: the picker on twelve bots",
-            PICKER_SIZES,
-            chat_twelve_bot_picker,
-        ),
         state_entry("chat: typing zq7", NARROW, chat_typing_zq7),
         state_entry("chat: typing hi", NARROW, chat_typing_hi),
         state_entry("chat: typing left with hi kept", NARROW, chat_typing_left),
@@ -2817,21 +2248,19 @@ fn chat_state_entries() -> Vec<Entry> {
             chat_typing_on_another_tab,
         ),
         state_entry(
-            "chat: the picker lists conversations",
+            "chat: the menu lists conversations",
             NARROW,
-            chat_picker_conversations,
-        ),
-        state_entry(
-            "chat: the picker over an empty list",
-            NARROW,
-            chat_picker_empty_list,
-        ),
-        state_entry(
-            "chat: the picker on the bot row",
-            NARROW,
-            chat_picker_on_bot_row,
+            chat_menu_lists_conversations,
         ),
         state_entry("chat: the transcript fixture", CHAT_HEIGHTS, chat_state),
+        state_entry("bot page: the timeline", BOT_PAGE, bot_page_timeline),
+        state_entry(
+            "bot page: runs unavailable",
+            BOT_PAGE,
+            bot_page_runs_unavailable,
+        ),
+        state_entry("bot page: the card armed", BOT_PAGE, bot_page_card_armed),
+        state_entry("bot page: the receipt", BOT_PAGE, bot_page_receipt),
         state_entry(
             "chat: the transcript viewer",
             &[
@@ -2847,11 +2276,6 @@ fn chat_state_entries() -> Vec<Entry> {
             "chat: a rendered reply with a highlighted block",
             SYSTEM_AND_MONO,
             chat_rendered_reply,
-        ),
-        state_entry(
-            "chat: the theme list open on a Light preview",
-            NARROW,
-            chat_theme_list_on_light,
         ),
         state_entry("chat: typing an empty draft", NARROW, |cols, rows| {
             typing_state(cols, rows, "")
@@ -3047,14 +2471,8 @@ fn panels_entries() -> Vec<Entry> {
 /// truecolor tier because every other golden file draws at 16 colours where a fill is invisible.
 fn tiers_entries() -> Vec<Entry> {
     vec![
-        state_entry("tiers: activity", TIER_SIZES, |cols, rows| {
-            pane_support::frame_state("Shell, Activity tab, rows", cols, rows)
-        }),
-        state_entry("tiers: inbox", TIER_SIZES, |cols, rows| {
-            pane_support::frame_state("Shell, Inbox tab, open and expired items", cols, rows)
-        }),
-        state_entry("tiers: routines", TIER_SIZES, |cols, rows| {
-            pane_support::frame_state("Shell, Routines tab, rows", cols, rows)
+        state_entry("tiers: the page", TIER_SIZES, |cols, rows| {
+            pane_support::frame_state("Page, every read landed", cols, rows)
         }),
         state_entry("tiers: chat", TIER_SIZES, |cols, rows| {
             chat_support::frame_state("Chat, loaded", cols, rows)
@@ -3062,24 +2480,11 @@ fn tiers_entries() -> Vec<Entry> {
         state_entry("tiers: chat composing", TIER_PAIR, |cols, rows| {
             chat_support::frame_state("Chat, composing", cols, rows)
         }),
-        state_entry("tiers: bot picker", TIER_PAIR, |cols, rows| {
-            chat_support::frame_state("Chat, bot picker", cols, rows)
-        }),
         state_entry("tiers: answer panel", TIER_PAIR, panel_decision),
         state_entry("tiers: command menu", TIER_PAIR, palette_filtered),
         state_entry("tiers: help", TIER_PAIR, help_on_activity),
-        state_entry("tiers: theme list", TIER_PAIR, chat_theme_list_on_light),
         state_entry("tiers: transcript viewer", TIER_PAIR, chat_viewer),
         state_entry("tiers: composer", TIER_PAIR, composer_state),
-        state_entry(
-            "tiers: detail page",
-            &[(80, 24, Mode::C256), (80, 24, Mode::Rgb)],
-            |cols, rows| {
-                let mut state = pane_support::frame_state("Shell, Activity tab, rows", cols, rows);
-                state.detail = true;
-                state
-            },
-        ),
     ]
 }
 
@@ -3123,20 +2528,20 @@ fn golden_tiers() {
 }
 
 /// Whatever a later change puts on a surface, the text over it must stay readable and no glyph may
-/// move, so every state a golden file records is drawn under each terminal a fill has to hold on and
+/// move, so every state a golden file records is drawn under each tier that fills a surface and
 /// compared cell for cell against the same state drawn with no surface at all. A word on a fill
 /// draws only an ink the surface holds or the sheet's own art ink, since an ink picked for the page
 /// is the one colour nothing measured against that fill. No cell left on the page may draw an ink
-/// the pairs chose against a fill, because nothing on the page picked it. The surface-free frame
-/// holds the same glyphs as the 16 colour golden draw of the same state, so a fill can colour a cell
-/// and never move one.
+/// the pairs chose against a fill, because nothing on the page picked it.
 #[test]
 fn dl_sweep_every_recorded_state_keeps_its_cells() {
-    let [(dark, dark_opts), (light, light_opts), (c256, c256_opts), (off, off_opts)] =
-        option_sets();
+    let plain_opts = Mode::Color.options();
     assert!(
-        Theme::new(&off_opts).look().fill(Plane::Raised).is_none(),
-        "{off} draws a raised fill, so no frame of the sweep is the surface-free one"
+        Theme::new(&plain_opts)
+            .look()
+            .fill(Plane::Selection)
+            .is_none(),
+        "the 16 colour draw bands a row, so no frame of the sweep is the surface-free one"
     );
 
     let mut entries: Vec<Entry> = lists_entries();
@@ -3153,12 +2558,8 @@ fn dl_sweep_every_recorded_state_keeps_its_cells() {
             }
             sizes.push((cols, rows));
             let state = (entry.build)(cols, rows);
-            let plain = drawn_frame(&state, cols, rows, &off_opts);
-            // The colour block draws at the default tier, which is the 16 colour drawing every other
-            // golden file records, so its glyphs are the ones a fill may never move.
-            let colour = drawn_frame(&state, cols, rows, &Mode::Color.options());
-            check_plain_glyphs(&entry.name, &plain, &colour);
-            for (set, opts) in [(dark, dark_opts), (light, light_opts), (c256, c256_opts)] {
+            let plain = drawn_frame(&state, cols, rows, &plain_opts);
+            for (set, opts) in option_sets() {
                 let look = Theme::new(&opts).look();
                 let fills: Vec<Color> =
                     [Plane::Chrome, Plane::Raised, Plane::Selection, Plane::Ask]
@@ -3182,13 +2583,13 @@ fn dl_sweep_every_recorded_state_keeps_its_cells() {
     }
 }
 
-/// The four option sets the sweep draws under: a truecolor terminal that reported no page, one that
-/// reported a light page, the fixed 256-colour table and a mid-grey page the contrast guard refuses
-/// so its draw carries no surface at all.
+/// The two option sets the sweep draws under: a truecolor terminal and the fixed 256-colour table,
+/// the two tiers that band a picked row.
 ///
 /// A surface is a fill and the inks chosen against it, so each set names one background a reader can
-/// meet, and the refused page gives the sweep the surface-free frame it reads every glyph against.
-fn option_sets() -> [(&'static str, Options); 4] {
+/// meet. The 16 colour drawing every golden file records draws no fill, so it is the surface-free
+/// frame the sweep reads every glyph against.
+fn option_sets() -> [(&'static str, Options); 2] {
     [
         (
             "dark",
@@ -3198,31 +2599,9 @@ fn option_sets() -> [(&'static str, Options); 4] {
             },
         ),
         (
-            "light",
-            Options {
-                tier: Tier::Rgb,
-                ground: Ground {
-                    polarity: Polarity::Light,
-                    page: Some((0xfa, 0xfa, 0xfa)),
-                },
-                ..Options::default()
-            },
-        ),
-        (
             "c256",
             Options {
                 tier: Tier::C256,
-                ..Options::default()
-            },
-        ),
-        (
-            "off",
-            Options {
-                tier: Tier::Rgb,
-                ground: Ground {
-                    polarity: Polarity::Dark,
-                    page: Some((0x77, 0x77, 0x77)),
-                },
                 ..Options::default()
             },
         ),
@@ -3262,7 +2641,14 @@ fn check_frame(
     for y in 0..rows {
         for x in 0..cols {
             let cell = &drawn[(x, y)];
-            if fills.contains(&cell.bg) && cell.symbol() != " " && !surface.contains(&cell.fg) {
+            // The ruled page's band is its own fixed grey, which every page ink clears as it
+            // stands, so a word on it keeps its page ink rather than a pair's.
+            let on_band = ruled_bands().contains(&cell.bg);
+            if fills.contains(&cell.bg)
+                && !on_band
+                && cell.symbol() != " "
+                && !surface.contains(&cell.fg)
+            {
                 panic!(
                     "{name} {cols}x{rows} {set} ({x}, {y}) draws {:?} in {:?} on a fill, and no ink a surface chose is that colour",
                     cell.symbol(),
@@ -3276,7 +2662,7 @@ fn check_frame(
                 );
             }
             let want = plain[(x, y)].symbol();
-            if cell.symbol() != want {
+            if cell.symbol() != want && !band_glyph(cell, want) {
                 panic!(
                     "{name} {cols}x{rows} {set} ({x}, {y}) draws {:?} where the surface-free draw has {want:?}",
                     cell.symbol()
@@ -3286,29 +2672,19 @@ fn check_frame(
     }
 }
 
-/// Every glyph the surface-free draw holds, which the 16 colour draw of the same state must hold
-/// too.
+/// Whether a drawn cell differs from the surface-free draw only the way a band changes it.
 ///
-/// A fill may change the ink under a word and never the word, so a glyph that reads differently on
-/// the page from the same glyph at the default tier is a fill that moved it. The tile is the one
-/// glyph the drawing tier picks: a tier that holds a band draws a bot's letter with air at each
-/// side, and a tier without one brackets it. A refused page drops the band and keeps the tier, so
-/// its tile keeps the banded form where the 16 colour draw holds the bracketed one.
-fn check_plain_glyphs(name: &str, plain: &Buffer, colour: &Buffer) {
-    let (cols, rows) = (plain.area.width, plain.area.height);
-    for y in 0..rows {
-        for x in 0..cols {
-            let want = colour[(x, y)].symbol();
-            let got = plain[(x, y)].symbol();
-            let bracketed =
-                got == " " && matches!(want, "[" | "]") && plain[(x, y)].bg != Color::Reset;
-            if got != want && !bracketed {
-                panic!(
-                    "{name} {cols}x{rows} ({x}, {y}) draws {got:?} with no surface where the 16 colour draw has {want:?}"
-                );
-            }
-        }
-    }
+/// A tier that holds a band draws a bot's letter with air at each side where the 16 colour draw
+/// brackets it, and the band names the picked row, so the mark the 16 colour draw puts in front of
+/// that row gives way to a blank wherever the band draws.
+fn band_glyph(cell: &ratatui::buffer::Cell, want: &str) -> bool {
+    cell.symbol() == " " && cell.bg != Color::Reset && matches!(want, "[" | "]" | "\u{276f}")
+}
+
+/// The fixed grey the ruled page bands its picked row with, at the two tiers that draw it.
+fn ruled_bands() -> [Color; 2] {
+    let fill = SHEET.surfaces.selection.fill;
+    [fill.c256, fill.rgb]
 }
 
 /// The colours the surface pairs hold that no page role uses, at one tier.
@@ -3328,35 +2704,35 @@ fn pair_only_inks(tier: Tier) -> Vec<Color> {
         inks.scheduled,
         inks.done,
         inks.stopped,
-        inks.failed,
         inks.recurring,
         inks.unknown,
-        inks.tile_ink,
-        inks.tile_band,
         inks.code,
         inks.keyword,
         inks.literal,
         inks.added,
-        inks.tab_ink,
-        inks.tab_fill,
+        inks.rule,
+        inks.dash,
+        inks.band,
+        inks.faint,
+        inks.failed_dot,
+        inks.hover,
     ]
     .into_iter()
     .map(|colour| ink_at(tier, colour))
     .collect();
     let mut pair_only: Vec<Color> = Vec::new();
-    for set in [SHEET.surfaces.dark, SHEET.surfaces.light] {
-        for pair in [set.chrome, set.raised, set.selection] {
-            for colour in [
-                pair.text,
-                pair.muted,
-                pair.question,
-                pair.working,
-                pair.failed,
-            ] {
-                let colour = ink_at(tier, colour);
-                if !page.contains(&colour) && !pair_only.contains(&colour) {
-                    pair_only.push(colour);
-                }
+    let set = SHEET.surfaces;
+    for pair in [set.chrome, set.raised, set.selection] {
+        for colour in [
+            pair.text,
+            pair.muted,
+            pair.question,
+            pair.working,
+            pair.failed,
+        ] {
+            let colour = ink_at(tier, colour);
+            if !page.contains(&colour) && !pair_only.contains(&colour) {
+                pair_only.push(colour);
             }
         }
     }
@@ -3372,49 +2748,27 @@ fn pair_only_inks(tier: Tier) -> Vec<Color> {
 fn surface_inks(tier: Tier) -> Vec<Color> {
     let inks = SHEET.colors;
     let mut surface: Vec<Color> = [
-        inks.tile_ink,
-        inks.tile_band,
         inks.code,
         inks.keyword,
         inks.literal,
         inks.added,
         inks.accent,
-        inks.tab_ink,
-        inks.tab_fill,
     ]
     .into_iter()
     .map(|colour| ink_at(tier, colour))
     .collect();
-    // A theme sheet carries its own accent and tab pair, which the keys on the status bar and the
-    // active tab's chip draw whichever theme is shown or previewed.
-    for sheet in [
-        &bots_tui::style::sheet::DARK,
-        &bots_tui::style::sheet::LIGHT,
-    ] {
+    let set = SHEET.surfaces;
+    for pair in [set.chrome, set.raised, set.selection] {
         for colour in [
-            sheet.colors.accent,
-            sheet.colors.tab_ink,
-            sheet.colors.tab_fill,
+            pair.text,
+            pair.muted,
+            pair.question,
+            pair.working,
+            pair.failed,
         ] {
             let colour = ink_at(tier, colour);
             if !surface.contains(&colour) {
                 surface.push(colour);
-            }
-        }
-    }
-    for set in [SHEET.surfaces.dark, SHEET.surfaces.light] {
-        for pair in [set.chrome, set.raised, set.selection] {
-            for colour in [
-                pair.text,
-                pair.muted,
-                pair.question,
-                pair.working,
-                pair.failed,
-            ] {
-                let colour = ink_at(tier, colour);
-                if !surface.contains(&colour) {
-                    surface.push(colour);
-                }
             }
         }
     }

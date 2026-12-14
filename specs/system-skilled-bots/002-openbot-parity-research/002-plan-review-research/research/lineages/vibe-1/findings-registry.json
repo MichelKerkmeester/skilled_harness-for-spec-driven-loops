@@ -459,7 +459,7 @@
         "specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md:147-163,187-189",
         "specs/system-skilled-bots/003-openbot-parity-build/010-conversations/spec.md:148",
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:112,170-200,209,249,283",
-        "specs/system-skilled-bots/context/tinychannels-main/src/providers/telegram/channel_tests.rs:268"
+        "specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/telegram/channel_tests.rs:268"
       ]
     },
     {
@@ -476,7 +476,7 @@
         "specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md:147-163,187-189",
         "specs/system-skilled-bots/003-openbot-parity-build/010-conversations/spec.md:148",
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:112,170-200,209,249,283",
-        "specs/system-skilled-bots/context/tinychannels-main/src/providers/telegram/channel_tests.rs:268"
+        "specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/telegram/channel_tests.rs:268"
       ]
     },
     {
@@ -493,7 +493,7 @@
         "specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md:147-163,187-189",
         "specs/system-skilled-bots/003-openbot-parity-build/010-conversations/spec.md:148",
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:112,170-200,209,249,283",
-        "specs/system-skilled-bots/context/tinychannels-main/src/providers/telegram/channel_tests.rs:268"
+        "specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/telegram/channel_tests.rs:268"
       ]
     },
     {
@@ -510,7 +510,7 @@
         "specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md:147-163,187-189",
         "specs/system-skilled-bots/003-openbot-parity-build/010-conversations/spec.md:148",
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:112,170-200,209,249,283",
-        "specs/system-skilled-bots/context/tinychannels-main/src/providers/telegram/channel_tests.rs:268"
+        "specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/telegram/channel_tests.rs:268"
       ]
     },
     {
@@ -527,7 +527,7 @@
         "specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md:147-163,187-189",
         "specs/system-skilled-bots/003-openbot-parity-build/010-conversations/spec.md:148",
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:112,170-200,209,249,283",
-        "specs/system-skilled-bots/context/tinychannels-main/src/providers/telegram/channel_tests.rs:268"
+        "specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/telegram/channel_tests.rs:268"
       ]
     },
     {
@@ -544,12 +544,12 @@
         "specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md:147-163,187-189",
         "specs/system-skilled-bots/003-openbot-parity-build/010-conversations/spec.md:148",
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:112,170-200,209,249,283",
-        "specs/system-skilled-bots/context/tinychannels-main/src/providers/telegram/channel_tests.rs:268"
+        "specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/telegram/channel_tests.rs:268"
       ]
     },
     {
       "id": "finding-2-3-p1-the-telegram-bot-token-travels-in-the-request-url-and-no-requirement-redacts-",
-      "text": "**P1 — the Telegram bot token travels in the request URL and no requirement redacts it.** 011 REQ-009 long-polls `getUpdates` [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:181], and the Bot API puts the token in the path — the reference implementation builds `https://api.telegram.org/bot123:ABC/getMe` [SOURCE: specs/system-skilled-bots/context/tinychannels-main/src/providers/telegram/channel_tests.rs:268]. 011 REQ-014 says only that the value is \"read from the store at send time and never written to the channel config, a queue entry, a log or a run record\" [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:191], which does not cover a URL rendered inside an error string. **Exact edit**: add to 011 REQ-009 \"every URL is rendered with the token replaced by `bot<redacted>` before it reaches an error, a log or a queue entry\", and add a test that a failed `getUpdates` prints no token.",
+      "text": "**P1 — the Telegram bot token travels in the request URL and no requirement redacts it.** 011 REQ-009 long-polls `getUpdates` [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:181], and the Bot API puts the token in the path — the reference implementation builds `https://api.telegram.org/bot123:ABC/getMe` [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/telegram/channel_tests.rs:268]. 011 REQ-014 says only that the value is \"read from the store at send time and never written to the channel config, a queue entry, a log or a run record\" [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:191], which does not cover a URL rendered inside an error string. **Exact edit**: add to 011 REQ-009 \"every URL is rendered with the token replaced by `bot<redacted>` before it reaches an error, a log or a queue entry\", and add a test that a failed `getUpdates` prints no token.",
       "addedAtIteration": 2,
       "sources": [
         ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts:60-125",
@@ -561,7 +561,7 @@
         "specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md:147-163,187-189",
         "specs/system-skilled-bots/003-openbot-parity-build/010-conversations/spec.md:148",
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:112,170-200,209,249,283",
-        "specs/system-skilled-bots/context/tinychannels-main/src/providers/telegram/channel_tests.rs:268"
+        "specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/telegram/channel_tests.rs:268"
       ]
     },
     {
@@ -578,7 +578,7 @@
         "specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md:147-163,187-189",
         "specs/system-skilled-bots/003-openbot-parity-build/010-conversations/spec.md:148",
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:112,170-200,209,249,283",
-        "specs/system-skilled-bots/context/tinychannels-main/src/providers/telegram/channel_tests.rs:268"
+        "specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/telegram/channel_tests.rs:268"
       ]
     },
     {
@@ -595,7 +595,7 @@
         "specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md:147-163,187-189",
         "specs/system-skilled-bots/003-openbot-parity-build/010-conversations/spec.md:148",
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:112,170-200,209,249,283",
-        "specs/system-skilled-bots/context/tinychannels-main/src/providers/telegram/channel_tests.rs:268"
+        "specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/telegram/channel_tests.rs:268"
       ]
     },
     {

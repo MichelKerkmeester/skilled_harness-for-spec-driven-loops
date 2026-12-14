@@ -15,6 +15,7 @@ use ratatui::layout::Rect;
 use crate::ids::BotId;
 use crate::layout::frame::body_rect;
 use crate::layout::overlay::{dock, rule_rows};
+use crate::model::StandingGrant;
 use crate::state::{HealthRow, State, Verb};
 use crate::style::metrics::PANEL_MARGIN;
 
@@ -111,12 +112,8 @@ pub fn menu(state: &State, main: Rect) -> Menu {
     let note = usize::from(entries.is_empty() && !palette.filter.is_empty());
     let room = under_rule(main);
     let width = usize::from(main.width.saturating_sub(PANEL_MARGIN));
-    let wanted = match palette.confirm.as_ref() {
-        Some(confirm) => CONFIRM_GAP.saturating_add(confirm_rows(
-            confirm,
-            &crate::state::bot_name_with_id(state, &confirm.1 .0),
-            width,
-        )),
+    let wanted = match confirm_line(state, true) {
+        Some(line) => CONFIRM_GAP.saturating_add(crate::text::wrap(&line, width.max(1)).len()),
         None => 0,
     };
     let confirm = match MENU_HEAD_ROWS.saturating_add(note).saturating_add(wanted) <= room {
@@ -134,12 +131,6 @@ pub fn menu(state: &State, main: Rect) -> Menu {
         window,
         confirm: confirm > 0,
     }
-}
-
-/// The rows the confirm line takes at one panel width, its blank row above it aside.
-fn confirm_rows(confirm: &(Verb, BotId), name: &str, width: usize) -> usize {
-    let (verb, bot) = confirm;
-    crate::text::wrap(&confirm_text(*verb, bot, name, true), width.max(1)).len()
 }
 
 /// The help panel at one main pane.
@@ -181,7 +172,14 @@ pub fn health_page_rows(state: &State, width: usize) -> Vec<HealthRow> {
             .map(|line| format!("{pad}{line}"))
             .collect()
     };
-    for row in crate::state::health_rows(state) {
+    let source = match state.health.as_ref() {
+        Some(crate::state::Health {
+            run: Some(read), ..
+        }) => crate::state::run_rows(state, read),
+        Some(open) if open.settings => crate::state::settings_rows(state),
+        _ => crate::state::health_rows(state),
+    };
+    for row in source {
         match row {
             HealthRow::Detail(text) => {
                 rows.extend(wrapped(&text, 2).into_iter().map(HealthRow::Detail));
@@ -200,31 +198,18 @@ pub fn health_page_rows(state: &State, width: usize) -> Vec<HealthRow> {
     rows
 }
 
-/// The theme list's own rectangle at one main pane: its rule, its title row and one row per theme
-/// it offers.
-pub fn themes(state: &State, main: Rect) -> Rect {
-    let content = 1 + crate::state::theme_choices(state).len();
-    let (_, panel) = dock(main, u16::try_from(content).unwrap_or(u16::MAX));
-    panel
-}
-
 /// Whether the Chat pane draws its input, so a panel that would cover it docks above it instead.
 pub fn chat_input_drawn(state: &State) -> bool {
-    state.active_tab == crate::ids::Tab::Chat
-        && state.chat_view.bot.is_some()
-        && state.chat_view.mode != crate::state::ChatMode::Picking
+    state.chat_view.bot.is_some()
 }
 
-/// The rectangle the command menu, help and the theme list dock into at one main pane.
+/// The rectangle the command menu, help and the health page dock into at one main pane.
 ///
-/// On the Chat tab a body too short to keep the input under these panels gives them the rows
+/// On the page a body too short to keep the input under these panels gives them the rows
 /// above the input instead, so they take only the rows left, page their content there and never
 /// cover the input. Elsewhere, and on a body that keeps the input, they dock to the whole pane.
 pub fn panels_main(state: &State, main: Rect) -> Rect {
-    let open = state.palette.is_some()
-        || state.help.is_some()
-        || state.health.is_some()
-        || state.themes.is_some();
+    let open = state.palette.is_some() || state.help.is_some() || state.health.is_some();
     if !(chat_input_drawn(state) && open) {
         return main;
     }
@@ -237,9 +222,6 @@ pub fn panels_main(state: &State, main: Rect) -> Rect {
     }
     if state.health.is_some() {
         kept = kept.min(health(state, main).panel.y.saturating_sub(main.y));
-    }
-    if state.themes.is_some() {
-        kept = kept.min(themes(state, main).y.saturating_sub(main.y));
     }
     if kept > 0 {
         return main;
@@ -288,33 +270,6 @@ pub fn menu_entry_at(state: &State, column: u16, row: u16) -> Option<usize> {
     (at < placed.window.1).then_some(at)
 }
 
-/// The theme list row drawn at one screen cell, as an index into the theme choices, so a click
-/// picks the theme under it. The title and the rule name none.
-pub fn theme_row_at(state: &State, column: u16, row: u16) -> Option<usize> {
-    let list = state.themes.as_ref()?;
-    let main = panels_main(state, body_rect(state));
-    let rect = themes(state, main);
-    if column < rect.x || column >= rect.right() || row < rect.y || row >= rect.bottom() {
-        return None;
-    }
-    let choices = crate::state::theme_choices(state).len();
-    let top = usize::from(rect.y).saturating_add(usize::from(rule_rows(main)));
-    let offset = usize::from(row).checked_sub(top)?;
-    let room = usize::from(rect.height).saturating_sub(usize::from(rule_rows(main)));
-    // The same window the list draws: the title and every theme when they fit, else the title and
-    // a window around the cursor, else the cursor's rows alone.
-    let at = if choices < room {
-        offset.checked_sub(1)?
-    } else if room <= 1 {
-        list.selected + offset
-    } else {
-        let rows = room - 1;
-        let start = list.selected.saturating_sub(rows - 1).min(choices - rows);
-        start + offset.checked_sub(1)?
-    };
-    (at < choices).then_some(at)
-}
-
 /// The rows of the main pane the pane above keeps while a panel is open.
 ///
 /// The answer panel is already taken off the rectangle the caller passes. The command menu and the
@@ -335,9 +290,6 @@ pub fn pane(state: &State, main: Rect) -> Rect {
     }
     if state.health.is_some() {
         kept = kept.min(health(state, main).panel.y.saturating_sub(main.y));
-    }
-    if state.themes.is_some() {
-        kept = kept.min(themes(state, main).y.saturating_sub(main.y));
     }
     Rect::new(main.x, main.y, main.width, kept)
 }
@@ -415,6 +367,33 @@ pub fn confirm_text(verb: Verb, bot: &BotId, name: &str, labelled: bool) -> Stri
     }
 }
 
+/// The revoke confirm line's text, with the menu's label when the menu draws it. `name` is the
+/// grant's bot as the screen names it.
+pub fn revoke_text(grant: &StandingGrant, name: &str, labelled: bool) -> String {
+    let line = crate::text::printable(&format!(
+        "Revoke grant {}, which lets {name} {} without asking? Nothing is revoked before Enter or y.",
+        grant.grant_id, grant.kind
+    ));
+    if labelled {
+        format!("confirm  {line}")
+    } else {
+        line
+    }
+}
+
+/// The confirm line the open menu waits on, a verb's or a revoke's, absent while the list holds
+/// the keys.
+pub fn confirm_line(state: &State, labelled: bool) -> Option<String> {
+    let palette = state.palette.as_ref()?;
+    if let Some(grant) = palette.revoke.as_ref() {
+        let name = crate::state::bot_name_with_id(state, &grant.bot_id);
+        return Some(revoke_text(grant, &name, labelled));
+    }
+    let (verb, bot) = palette.confirm.as_ref()?;
+    let name = crate::state::bot_name_with_id(state, &bot.0);
+    Some(confirm_text(*verb, bot, &name, labelled))
+}
+
 /// The view the lone confirm line draws into: the body and the two rows under it.
 pub fn confirm_view(body: Rect) -> Rect {
     Rect::new(body.x, body.y, body.width, body.height.saturating_add(2))
@@ -427,7 +406,7 @@ pub fn palette_confirm_shown(state: &State) -> bool {
     state
         .palette
         .as_ref()
-        .is_some_and(|palette| palette.confirm.is_some())
+        .is_some_and(crate::state::Palette::confirming)
         && menu(state, panels_main(state, body_rect(state))).confirm
 }
 
@@ -448,9 +427,6 @@ pub fn help_visible(state: &State) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    use crate::ids::Tab;
-    use crate::model::Routine;
     use crate::state::{Help as HelpState, Palette};
 
     /// The bot every landed case names, so the menu lists the verbs that act on it.
@@ -472,15 +448,10 @@ mod tests {
         }
     }
 
-    /// A state whose Routines tab names one bot, so the menu lists every verb that acts on it.
+    /// A state whose page shows one bot, so the menu lists every verb that acts on it.
     fn landed_state(filter: &str, selected: usize) -> State {
         let mut state = menu_state(filter);
-        state.active_tab = Tab::Routines;
-        state.routines.rows = vec![Routine {
-            bot_id: BotId(BOT.to_string()),
-            ..Routine::default()
-        }];
-        state.routines_view.selected = Some(BotId(BOT.to_string()));
+        state.chat_view.bot = Some(BotId(BOT.to_string()));
         if let Some(palette) = state.palette.as_mut() {
             palette.selected = selected;
         }
@@ -501,12 +472,12 @@ mod tests {
     fn menu_docks_under_one_rule_as_tall_as_its_content() {
         let state = menu_state("");
         let placed = menu(&state, main(80, 19));
-        // The head is four rows and the filter names one command, and a 19-row pane spares no
-        // blank row under the content.
-        assert_eq!(placed.panel, Rect::new(1, 15, 78, 6));
-        assert_eq!(placed.window, (0, 1));
+        // The head is four rows and the menu names six commands with no bot shown: health,
+        // settings, the three filters and the ask. A 19-row pane spares no blank row under them.
+        assert_eq!(placed.panel, Rect::new(1, 10, 78, 11));
+        assert_eq!(placed.window, (0, 6));
         assert!(!placed.confirm);
-        assert_eq!(pane(&state, main(80, 19)), Rect::new(0, 2, 80, 13));
+        assert_eq!(pane(&state, main(80, 19)), Rect::new(0, 2, 80, 8));
     }
 
     /// A pane of twenty rows or more also spares the blank row under the menu's content, so the
@@ -514,7 +485,7 @@ mod tests {
     #[test]
     fn menu_takes_the_blank_row_a_tall_pane_spares() {
         let placed = menu(&menu_state(""), main(80, 35));
-        assert_eq!(placed.panel, Rect::new(1, 30, 78, 7));
+        assert_eq!(placed.panel, Rect::new(1, 25, 78, 12));
     }
 
     /// The menu pages its entries with the window the selection keeps, and it is never taller than
@@ -539,7 +510,7 @@ mod tests {
         }
         let placed = menu(&state, main(80, 35));
         assert!(placed.confirm);
-        assert_eq!(placed.window, (0, 7));
+        assert_eq!(placed.window, (0, 13));
         // A five-row pane holds the head and its rule alone, so the line is left out and the keys
         // read that as nothing to send.
         let floor = menu(&state, main(80, 5));
@@ -563,7 +534,7 @@ mod tests {
             help: Some(HelpState::default()),
             ..State::default()
         };
-        let placed = help(&state, main(80, 19));
+        let placed = help(&state, main(80, 100));
         let names: Vec<String> = placed
             .rows
             .iter()
@@ -578,8 +549,8 @@ mod tests {
             .expect("the key list names a section");
         assert_eq!(placed.rows.get(at - 1), Some(&HelpRow::Gap));
         assert_eq!(placed.room, placed.rows.len());
-        assert!(placed.panel.y > main(80, 19).y);
-        assert_eq!(pane(&state, main(80, 19)).bottom(), placed.panel.y);
+        assert!(placed.panel.y > main(80, 100).y);
+        assert_eq!(pane(&state, main(80, 100)).bottom(), placed.panel.y);
     }
 
     /// The window moves only when the selection would leave it.

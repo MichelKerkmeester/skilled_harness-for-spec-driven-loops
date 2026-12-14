@@ -21,8 +21,8 @@ Broadening pass. The frontier is drained (F-1-004 and all four children answered
 6. So the smallest registry is a **per-run filtered UTCP config**: the runner writes a temporary config containing only the servers the bot's `apps:` list names, and points `UTCP_CONFIG_FILE` at it. That is one file write and one environment variable, using machinery that already exists.
 7. The grant belongs in **BOT.md frontmatter beside `posture`**, because `FRONTMATTER_KEYS` is already the closed set of bot fields and `apps` is one more. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:92]
 8. The record belongs on **`HonoredPosture` beside `secretsUsed`**, so one block answers "what could this run reach and what did it use". [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:123]
-9. OpenBot's **per-action grant is the model to copy at the smallest scale**: "Each app comes with the actions it offers and the Bots that may use each one." [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5203]
-10. **No OAuth server is needed for a small team**: OpenBot's own OAuth client is the exception for vendors that refuse dynamic registration, and turnstone's per-user OAuth is opt-in and dark by default. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5626] [SOURCE: specs/system-skilled-bots/context/turnstone-main/docs/mcp-oauth.md:5]
+9. OpenBot's **per-action grant is the model to copy at the smallest scale**: "Each app comes with the actions it offers and the Bots that may use each one." [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5203]
+10. **No OAuth server is needed for a small team**: OpenBot's own OAuth client is the exception for vendors that refuse dynamic registration, and turnstone's per-user OAuth is opt-in and dark by default. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5626] [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/docs/mcp-oauth.md:5]
 
 ## The smallest change, with size and risk
 
@@ -62,9 +62,9 @@ Broadening pass. The frontier is drained (F-1-004 and all four children answered
 - .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:185-215
 - .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:92-107
 - .skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:123-128
-- specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5203
-- specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5626
-- specs/system-skilled-bots/context/turnstone-main/docs/mcp-oauth.md:5
+- specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5203
+- specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5626
+- specs/system-skilled-bots/context/repositories/turnstone-main/docs/mcp-oauth.md:5
 
 ## Assessment
 

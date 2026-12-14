@@ -90,14 +90,14 @@ Where the goal is found depends on the sender's runtime.
 
 | Sender | Where the goal is read |
 |---|---|
-| OpenCode, Pi, Devin, Cursor | The active goal record under `.skilled/skills/.state/goal/` |
+| OpenCode, Pi | The active goal record under `.skilled/skills/.state/goal/` |
 | Vibe | No goal record. The packet the Vibe goal hook renders from |
 | Claude | The newest goal entry in the session log |
 | Codex | Nowhere, so no field is written |
 
 Vibe keeps no goal record. Its sender reads the packet the Vibe goal hook renders from: `VIBE_SPEC_FOLDER` when it is set, otherwise the `SESSION_HANDOVER_GOAL_PACKET` a claim exported. Either one counts only when it names a real packet.
 
-OpenCode, Pi, Devin and Cursor read the session's active goal record under `.skilled/skills/.state/goal/`. That record names the bound packet. A paused, completed or cleared goal counts as none. Devin and Cursor have no record under the fresh native id a manual claim starts. They also keep the packet the claim exported in `SESSION_HANDOVER_GOAL_PACKET` when it names a real packet.
+OpenCode and Pi read the session's active goal record under `.skilled/skills/.state/goal/`. That record names the bound packet. A paused, completed or cleared goal counts as none. They also keep the packet the claim exported in `SESSION_HANDOVER_GOAL_PACKET` when it names a real packet.
 
 Claude reads the newest goal entry in the session log. A goal that is met, failed or cleared counts as none. The packet is the spec folder, one of its parent packets or a packet the goal text names. Its `goal.md` must carry the goal's opening line. When the spec folder and the named packets all miss the line, a packet under `specs/` whose `goal.md` carries it is used if exactly one does.
 
@@ -178,7 +178,6 @@ Live hops on 2026-10-25 read the receiver and not the sender. Each ran in a thro
 - **Claude and Pi:** a sender with a goal handed it on. The receiver held it. The two controls (`SESSION_HANDOVER_GOAL=0` and a sender with no goal) left the receiver with none.
 - **Codex:** a hop carries no packet by design. The control shows a note with no `goal_packet` line and an empty `SESSION_HANDOVER_GOAL_PACKET` in the receiver.
 - **OpenCode 2:** a hop with a goal reached the receiver on OpenCode 2.1.4 started with `--standalone`. The receiver claimed and completed the note, bound the packet as a new goal record and saw it in `SESSION_HANDOVER_GOAL_PACKET`.
-- **Devin and Cursor:** both ship on the command trigger, so nothing arms a prepared record and the wrapper never relaunches them.
 
 On Claude the receiver's log shows a goal of 3,990 characters and a start claim. On Pi it shows a goal block with a new goal id.
 
@@ -186,9 +185,9 @@ The OpenCode receiver also binds a packet it is given and stays empty under the 
 
 The wrapper adds `--standalone` to the first launch and to every relaunch unless the launch already carries `--standalone` or `--server`, so the operator does not pass it. A launch that carries `--server` stays on that server, prints a warning and never arms. Running `opencode mini` or another subcommand skips the wrapper.
 
-A manual start by the printed command goes through the first-launch path. That path exports the packet of the note its seed names as `SESSION_HANDOVER_GOAL_PACKET`. No hop ever hands Devin or Cursor a packet. The Devin receiver half bound a packet in a headless session with the variable set by hand. The Cursor receiver has no live result, because the test machine had no Cursor login.
+A manual start by the printed command goes through the first-launch path. That path exports the packet of the note its seed names as `SESSION_HANDOVER_GOAL_PACKET`.
 
-The playbooks hold the repeatable form of each run: the Goal Carry-Over checks in the Claude, Pi and OpenCode, and command-runtime relaunch scenarios.
+The playbooks hold the repeatable form of each run: the Goal Carry-Over checks in Claude, Pi and OpenCode, and the manual relaunch scenarios.
 
 ---
 

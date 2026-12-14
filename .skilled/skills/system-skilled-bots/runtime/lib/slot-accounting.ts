@@ -14,7 +14,9 @@
 // The previous fire is read from one small snapshot per schedule under the
 // user-level state root. The fire writes its own snapshot before dispatch,
 // so even a fire that is held or refused is counted once, and the next fire
-// never lists it again.
+// never lists it again. A bot that sets `catch_up` refuses a fire that came
+// too late for its slot by name, after it is counted, instead of running it
+// with stale framing.
 
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -26,7 +28,7 @@ import { listSlots } from './slot-lister.js';
 import { slotSnapshotFile, STATE_DIR_MODE } from './state-root.js';
 
 import type { Translation } from './cron-translator.js';
-import type { Trigger } from './definition.js';
+import type { CatchUp, Trigger } from './definition.js';
 import type { Result } from './repo-config.js';
 import type { SkippedSlotSummary } from './run-record.js';
 
@@ -183,6 +185,21 @@ export function accountFire(input: AccountInput): Result<FireAccount> {
     ok: true,
     value: { scheduledAt: fired.toISOString(), latenessSeconds: lateness, latenessClass, skippedSlots: summary, graceSeconds: grace },
   };
+}
+
+/**
+ * Why a fire is too late to run under the bot's misfire policy, or null when it runs.
+ * `run` runs every fire. `skip` refuses a fire whose lateness is past its grace
+ * window. A number refuses a fire later than that many minutes. Lateness is read
+ * from the slot the fire stood for, so a fire that wakes just after a fresh slot
+ * runs even when it stood in for missed ones.
+ */
+export function misfireDetail(policy: CatchUp, account: Pick<FireAccount, 'scheduledAt' | 'latenessSeconds' | 'graceSeconds'>): string | null {
+  if (policy === 'run' || account.latenessSeconds === null) return null;
+  const limit = policy === 'skip' ? account.graceSeconds : policy * 60;
+  if (account.latenessSeconds <= limit) return null;
+  const rule = policy === 'skip' ? `catch_up: skip, grace ${limit} s` : `catch_up: ${policy} min`;
+  return `fired ${account.latenessSeconds} s after its slot at ${account.scheduledAt ?? 'unknown'}, past ${rule}`;
 }
 
 // ───────────────────────────────────────────────────────────────────

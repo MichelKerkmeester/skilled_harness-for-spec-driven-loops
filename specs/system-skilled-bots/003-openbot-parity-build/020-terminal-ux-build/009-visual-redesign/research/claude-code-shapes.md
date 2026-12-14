@@ -16,7 +16,7 @@ These are the shapes `design/visual-spec.md` follows for conversation text. No n
 
 - **Live**: one window of Claude Code 2.1.334 in a private tmux server at 120x40, on 2026-12-02 between 22:21 and 22:24 local time. Hooks and MCP servers were off. Read with `tmux capture-pane -e`. The start screen, the slash menu, the key help, the permissions view and the model picker were opened and closed, and no setting changed.
 - **One slip**: the keys meant to clear the input did not clear it, so the text `//model` was sent as one message and one short reply came back. The rows for the turns, the metadata line and the working summary come from that reply. The process that was started was ended by its pid.
-- **Orca**: `specs/system-skilled-bots/context/orca-main` at pin `5c723d9c7a6f`, whose tests and fixtures hold Claude Code frames.
+- **Orca**: `specs/system-skilled-bots/context/repositories/orca-main` at pin `5c723d9c7a6f`, whose tests and fixtures hold Claude Code frames.
 - **Research**: the 016.004 and 016.006 folders. They describe Claude Code from its documentation and settle no glyph, indent, spacing or colour of its conversation text. They settle the code block and diff points of CC-16.
 
 ## Shapes

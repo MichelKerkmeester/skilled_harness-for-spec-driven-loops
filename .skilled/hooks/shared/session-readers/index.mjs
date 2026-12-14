@@ -14,9 +14,6 @@
 
 import { loadClaudeSession } from './claude.mjs';
 import { loadCodexSession } from './codex.mjs';
-import { loadCursorSession } from './cursor.mjs';
-import { loadDevinSession } from './devin.mjs';
-import { loadDshSession } from './dsh.mjs';
 import { loadOpenCodeSession } from './opencode.mjs';
 import { loadPiSession } from './pi.mjs';
 import { projectEntries } from './project.mjs';
@@ -47,22 +44,6 @@ export const capabilities = Object.freeze({
     locatorKind: 'session-store',
     storeRoot: '$XDG_DATA_HOME/opencode/opencode.db',
   }),
-  devin: Object.freeze({
-    status: 'ready',
-    locatorKind: 'transcript_file',
-    storeRoot: '$XDG_DATA_HOME/devin/cli/sessions.db',
-  }),
-  dsh: Object.freeze({
-    status: 'ready',
-    locatorKind: 'session_log',
-    storeRoot: '$DSH_HOME/sessions',
-  }),
-  cursor: Object.freeze({
-    status: 'gated',
-    locatorKind: 'capability_flag',
-    storeRoot: '(unconfirmed)',
-    reason: 'PreCompact delivery is unconfirmed, so there is no trustworthy capture point',
-  }),
   vibe: Object.freeze({
     status: 'ready',
     locatorKind: 'transcript_path',
@@ -75,9 +56,6 @@ const READERS = Object.freeze({
   codex: loadCodexSession,
   pi: loadPiSession,
   opencode: loadOpenCodeSession,
-  devin: loadDevinSession,
-  dsh: loadDshSession,
-  cursor: loadCursorSession,
   vibe: loadVibeSession,
 });
 

@@ -9,7 +9,7 @@ trigger_phrases:
   - "five field frontmatter block"
 importance_tier: important
 contextType: general
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # YAML Frontmatter Templates - Document Type Reference
@@ -632,7 +632,7 @@ mcpServers:
 ---
 ```
 
-`.claude/agents/` and `.cursor/agents/` use a `tools:` allow-list:
+`.claude/agents/` uses a `tools:` allow-list:
 
 ```yaml
 ---

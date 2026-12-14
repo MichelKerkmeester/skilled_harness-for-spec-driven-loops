@@ -1,7 +1,7 @@
 ---
 title: "Claude Code CLI Orchestrator: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, integrated review/orchestration guidance, execution expectations, and per-feature validation files for the cli-claude-code cross-AI delegation skill."
-version: 1.5.4.0
+version: 1.5.5.0
 ---
 
 # Claude Code CLI Orchestrator: Manual Testing Playbook
@@ -40,7 +40,7 @@ Canonical package artifacts:
 
 This playbook provides 54 deterministic scenarios across 12 categories validating the `cli-claude-code` cross-AI delegation skill. Each scenario maps to a dedicated feature file with the canonical objective, prompt summary, expected signals and feature-file reference. `CC-028` adds the shared sk-git preflight advisory, the `intra-routing-recall/` category adds 10 intent-routing recall scenarios, and the `stress/` category adds 14 hermetic fan-out/lineage cells.
 
-Coverage note (2026-08-10): `CC-029` verifies the deliberate repository discovery boundary between Claude Code and the OpenCode-only goal command. The core has Pi support, Cursor injection-only support, and no Claude Code or Codex adapter. The scenario checks the filtered command mirror, source, config, and documentation; it does not claim a live Claude product version exposes native goal state.
+Coverage note (2026-08-10): `CC-029` verifies the deliberate repository discovery boundary between Claude Code and the OpenCode-only goal command. The core has Pi support and no Claude Code or Codex adapter. The scenario checks the filtered command mirror, source, config, and documentation; it does not claim a live Claude product version exposes native goal state.
 
 Coverage note (2026-04-26): all categories validate the orchestrator-led cross-AI delegation contract where an external AI (OpenCode, Copilot, OpenCode) acts as conductor and dispatches the `claude` binary for supplementary tasks. Scenarios CC-006 (acceptEdits permission mode) and CC-007 (bypassPermissions) are destructive and MUST run only against rebuildable, non-production scratch files.
 
@@ -703,7 +703,7 @@ The cli-claude-code skill is a thin orchestration wrapper around the external An
 |---|---|---|
 | `cli-opencode` | Manual playbook only | Cross-AI delegation pattern parallels (generate-review-fix, structured output) |
 | `cli-opencode` | Manual playbook only | Cross-AI delegation pattern parallels (cross-runtime handback) |
-| Goal README + runtime routing rule + runtime mirror generator | Documents and enforces the Claude repository boundary and current Pi/Cursor support matrix | `CC-029` |
+| Goal README + runtime routing rule + runtime mirror generator | Documents and enforces the Claude repository boundary and current Pi support matrix | `CC-029` |
 | `.skilled/skills/sk-git/scripts/hooks/git-preflight-advisory.mjs` | Shared `PreToolUse` `Bash` advisory hook | `CC-028` |
 | `.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/cli-claude-code.vitest.ts` | Hermetic fan-out, lineage, timeout, and transport stress cells for the `cli-claude-code` adapter | `cli-claude-code-EC-001` .. `cli-claude-code-EC-014` |
 

@@ -206,7 +206,7 @@
     ],
     "causal_summary": "The three earlier runs settled what to build, whether the plan holds together and whether each phase is planned deeply enough",
     "created_at": "2026-11-27T06:31:17Z",
-    "last_save_at": "2026-11-28T11:25:11.555Z",
+    "last_save_at": "2026-12-12T16:54:01.447Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -218,10 +218,10 @@
       "implementation-summary.md",
       "research/research.md"
     ],
-    "source_fingerprint": "sha256:7588cfe84745c8e50c12e699dab5255c54c578d1e2fa10700a52eb37fff7509d",
+    "source_fingerprint": "sha256:ece091c8a448d267bcfbe2aed0718fcecc01fe167d53d74516523a41ef84af90",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "72923eadd32e8e9ce02ffd8c20434c861fca34593ae5be9a0e5be195542f6f80",
+      "spec.md": "676d9dc33b4cef1a893c8b2b967c41985f94566d9d0dd9f9ae0eb983b4f43c97",
       "plan.md": "ecfb555dbd0f38528d963c869e331e9bd298398780672254b204b05ddc7da6f5",
       "tasks.md": "67b2732cc748deaab2eb33dbbe40976bc78f73dd40397a65c346d3fc7b96906e",
       "decision-record.md": "a47c450735d0f65cade16a9f0feaef1bc9784f44068b4f2bebd75c29eaca085e",

@@ -24,8 +24,8 @@ trigger: {kind: manual}
 # that must equal a value. clickup is the one source, and any other is refused by name. It renders no schedule, the queue feeds it.
 #     - {kind: event, source: clickup, events: [taskStatusUpdated], field: {path: history_items.0.after.status, equals: "code review"}}
 # Executor block. Pick a cli-* kind: native is refused, since its child inherits your full environment.
-# Only cli-codex, cli-cursor and cli-deepseek-harness can write. The others need sandbox: read-only.
-# Keys past kind (model and the like) go to the executor as written.
+# Only cli-codex can write. The others need sandbox: read-only.
+# Past kind, only model, reasoningEffort and serviceTier reach the executor; any other key is refused unknown-key.
 runtime: {kind: cli-codex}
 # Limits. Defaults: maxIterations 10, maxDurationMinutes 120, timeoutSeconds 900.
 budget: {maxIterations: 10, maxDurationMinutes: 120, timeoutSeconds: 900}
@@ -51,6 +51,8 @@ secrets: null
 # Connector servers this bot may reach, by name from .utcp_config.json. Default: none.
 apps: null
 # Skills whose SKILL.md this bot's prompt carries whole, by folder name under the Skilled tree. Each is at most 16384 bytes and the list at most 20480, or the run is refused. Default: none.
+# An entry may instead be a reference, {ref: sk-git} or {ref: sk-code/sk-code-review} for a hub mode: one or two folder names under .skilled/skills,
+# never inlined and under no cap. The prompt names the file for the child to read, and an approval pins its bytes, so a changed file refuses unattended runs as drifted until you approve it again.
 skills: []
 # Command run first. A non-zero exit or [SILENT] output skips the run. Default: none.
 # A workflow step in bots/<workflow-id>.workflow.yaml that names this bot names this same precheck, or the checker fails the step.
@@ -58,14 +60,41 @@ precheck: null
 # Command run in the working folder after a clean run. A non-zero exit records the run as postcheck-failed. Default: none.
 # postcheck: npm test
 # Minutes without output after which a run is ended as stalled. Output is the child's stdout or stderr, and a stall
-# stays out of the failure streak. cli-pi, cli-cursor, cli-devin and cli-mistral-vibe write nothing until they end,
+# stays out of the failure streak. cli-pi and cli-mistral-vibe write nothing until they end,
 # so the key is refused for them. Default: none.
 # stall_minutes: 30
+# How many times in a row the child may report the same tool error before the run is ended as stuck-repeating-error,
+# a whole number from 3 to 50. An error whose text changes between tries starts the count again, and a successful
+# tool call between two errors resets it. The run records only the count, never the error's text.
+# The drain never runs such a request again. Refused for the same kinds as stall_minutes. Default: none.
+# stuck_repeats: 5
+# How many MiB a run's stdout log may reach before the run is ended as output-capped, a whole number from 1
+# to 1024. The ceiling is checked about once a second and reads only the log's size, so a run stops within one
+# poll of crossing it and its record holds byte counts, never the output's text. The run counts toward the
+# failure streak, and the drain never runs such a request again. Refused for the same kinds as stall_minutes.
+# Default: none.
+# max_output_mib: 64
+# What a cron fire that comes late for its slot does: run (the default) runs it, skip refuses it once it is past the
+# grace window (half the schedule period, from 2 minutes to 2 hours), and a number of minutes from 1 to 10080 refuses
+# it once it is later than that. A refused fire is recorded as misfire-skipped and the next slot runs as usual.
+# catch_up: skip
 # Default: false. true runs a request again when the drain that started its run died, at most twice a day, and tells
 # the run it recovers the interrupted one so it checks what already happened before it acts.
 # recovery: true
-# Spec folder bound before dispatch. Default: none.
+# Default: false. true chooses metered billing for this bot: its run may then start with a metered provider key its
+# executor reads, such as ANTHROPIC_API_KEY or OPENAI_API_KEY, or off macOS a plain MISTRAL_API_KEY for
+# cli-mistral-vibe. Without it such a run is refused vibe-metered-key for Vibe and metered-key-in-run otherwise.
+# metered: true
+# Default: false. A queued run that hits its executor timeout is quarantined, since it may have edited files before
+# it stopped. true runs it again within the request's three attempts. A run that used its whole maxDurationMinutes
+# budget is never run again, whatever this says.
+# retry_timeout: true
+# Spec folder bound before dispatch: a checkout-relative folder under specs/ that holds spec.md. Default: none.
+# The prompt carries the folder's goal slice, read through the goal hook, when the folder holds a goal.md.
 spec_folder: null
+# Default: false. true runs validate.sh --strict on the bound spec folder after a clean run that changed it, and a
+# run whose validate prints no RESULT: PASSED is recorded as postcheck-failed. Needs spec_folder.
+# spec_validate: true
 version: 1.0.0.0
 ---
 Write the standing instructions for every run here. The body must not be empty.

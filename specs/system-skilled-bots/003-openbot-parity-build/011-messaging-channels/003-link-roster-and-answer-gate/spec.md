@@ -101,9 +101,9 @@ The CLI has no `channel` verb, no module reads a roster and the state layout has
 - Create the shared test helpers.
 
 ### Out of Scope
-- Discord and the other tinychannels providers - each is another wire protocol, and the five of this phase cover the team's clients [SOURCE: specs/system-skilled-bots/context/tinychannels-main/src/providers/long_tail.rs:1-7]
+- Discord and the other tinychannels providers - each is another wire protocol, and the five of this phase cover the team's clients [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/long_tail.rs:1-7]
 - The WhatsApp Web linked-device client - it needs a paired phone session, so the Cloud API is the supported path
-- Telegram `/start` onboarding that makes the first sender the operator - it trusts an unauthenticated sender with ownership [SOURCE: specs/system-skilled-bots/context/tinychannels-main/src/providers/telegram/channel_recv.rs:527-545]
+- Telegram `/start` onboarding that makes the first sender the operator - it trusts an unauthenticated sender with ownership [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/telegram/channel_recv.rs:527-545]
 - Streaming a run's output into a chat, attachments, voice and images - one message is one run and every transport carries text
 - A per-channel approval policy beyond the roster - phase 006 owns the ladder
 - A shared-host roster - the roster is single-operator until a later packet lands the 0770 mode, so a `members` entry names a person on this host

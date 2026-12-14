@@ -8,16 +8,13 @@
 pub mod activity_row;
 /// The sentence counting the items waiting on an answer.
 /// The status line under the chat input: the branch, the message count, the keys and what waits.
-pub mod chat_status;
 /// The draft box under the transcript: its frame, prompt, hint and caret.
 pub mod composer;
-/// The detail column every pane draws for its selected row.
+/// The shown conversation's fields, docked under the page.
 pub mod detail_block;
-/// The empty pane lines, the filter miss note and the detail columns' own note.
+/// The notes the page draws while its conversation holds nothing to show.
 pub mod empty_state;
-/// The body a pane draws when its first read failed.
-pub mod error_body;
-/// The body the list panes draw while the repository holds no bot.
+/// The page drawn while the repository holds no bot.
 pub mod first_run;
 /// The two key lines under the body.
 pub mod footer_keys;
@@ -31,30 +28,22 @@ pub mod health_page;
 pub mod help_panel;
 /// One highlighted line of a fenced block.
 pub mod highlight;
-/// One inbox row: the focus mark, the needs-you gutter and the four columns.
-pub mod inbox_row;
-/// The body a pane draws before its first read lands.
-pub mod loading;
 /// One rendered line of a reply's markdown.
 pub mod markdown;
-/// The answer panel: its frame, its scrolling view, the cursor mark and its status row.
-pub mod overlay_panel;
 /// The confirm line a panel cannot hold whole, drawn alone over the view it covers.
 pub mod palette_confirm;
 /// The command menu panel, its rows, the position its border names and its confirm text.
 pub mod palette_panel;
 /// One pane's frame: the title row, the list, the detail column and the composer's rows.
 pub mod pane_frame;
-/// The pane titles: the stale title, the filtered title and the chat title.
-pub mod pane_title;
 /// The bordered box a panel draws its rows inside, with its title and its hidden-row counts.
 pub mod panel;
-/// The chat picker's rows and the note under them.
-pub mod picker_row;
-/// One routine's four display lines, the first carrying the focus mark.
-pub mod routine_row;
-/// The rule under the tab bar.
+/// One open question on a bot's page as a read-only card.
+pub mod question_card;
+/// The rule under the header line.
 pub mod rule;
+/// The first line of a bot's page: what starts the bot and when it runs next.
+pub mod schedule_line;
 /// The markers naming the messages a scrolled transcript hides above and below.
 pub mod scroll_marker;
 /// The mark an in-app text selection leaves on the cells it covers.
@@ -65,10 +54,8 @@ pub mod sidebar;
 pub mod status_line;
 /// The marker glyph a run state draws and the colour it draws in.
 pub mod status_mark;
-/// The tab bar.
-pub mod tab_bar;
-/// The theme list docked under the pane.
-pub mod theme_list;
+/// One run on a bot's page as one line, and the line where the page's day changes.
+pub mod timeline_event;
 /// The line drawn below the size floor.
 pub mod too_small;
 /// The transcript turn: its label line and its text line.

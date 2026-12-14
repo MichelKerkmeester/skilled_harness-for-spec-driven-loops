@@ -1,0 +1,19 @@
+{
+  "specFolder": "system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/005-listener-health-and-retention",
+  "description": "Phase 5: listener-health-and-retention",
+  "keywords": [
+    "phase",
+    "listener-health-and-retention"
+  ],
+  "lastUpdated": "2026-12-12T19:15:50.236Z",
+  "specId": "005",
+  "folderSlug": "listener-health-and-retention",
+  "parentChain": [
+    "system-skilled-bots",
+    "005-bots-refinement-research",
+    "020-bots-logic-build"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

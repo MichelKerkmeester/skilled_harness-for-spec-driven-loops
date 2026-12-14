@@ -14,13 +14,21 @@
 //
 // The first channels are local-only, which sends nothing, and the macOS
 // desktop notice. Nothing acknowledges a desktop notice, so it can claim
-// `attempted` and never `delivered`. A message carries the bot id, run id,
+// `attempted` and never `delivered`. A host with no desktop, such as a
+// Linux server, sends a desktop target to the first chat linked to it
+// instead, or records it local-only when no chat is linked, so a bot that
+// moves off the laptop keeps telling someone without a definition change. A message carries the bot id, run id,
 // outcome, evidence pointers, a kept worktree and a needs-you question:
 // never a command line or an environment value, and a body that holds a
-// known secret literal is withheld rather than sent. The four chat channels
-// never send from here. A chat target becomes one entry on the durable send
-// queue that its drain sends, and a chat prompt is checked with its choice
-// block before it is queued.
+// known secret literal is withheld rather than sent. The chat channels never
+// send from here. A chat target becomes one entry on the durable send queue
+// that its drain sends, and a chat prompt is checked with its choice block
+// before it is queued. A notify-only chat, one whose channel answers nothing
+// or whose reply path the host has not linked, is queued one title line and
+// no item, so the prompt's text never leaves the host on it and the prompt
+// stays with a chat that can answer it. A bot that opts into escalation queues a
+// parked question to its first chat that can hold it, and hands every later
+// chat target to the approval index, which reaches them one at a time.
 
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -29,13 +37,18 @@ import { homedir } from 'node:os';
 import { isAbsolute, join, relative } from 'node:path';
 
 import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loop/atomic-state.js';
+import { chatMayHoldPrompt, chatOnlyNotifies, ESCALATION_WAITING, writeEscalation } from './channel-approval.js';
+import { readLinks } from './channel-link.js';
 import { enqueueChannel, noticeKey, promptForm, splitChatThread } from './channel-queue.js';
+import { NETWORK_CHANNEL_NAMES, NUMBERED_ANSWERS_ONLY } from './channel.js';
 import { LOCAL_ONLY } from './definition.js';
 import { collectAllKnownSecrets, findSecretLiteral, NO_UPDATE_EVIDENCE } from './dispatch.js';
 import { readNeedsYouItem } from './needs-you.js';
-import { AWAITING_DECISION, postRunCausesOf, PROVIDER_UNAVAILABLE, readRunRecord, writeRunRecord } from './run-record.js';
+import { AWAITING_DECISION, postRunCausesOf, PROVIDER_UNAVAILABLE, pullRequestLine, readRunRecord, writeRunRecord } from './run-record.js';
 import { deliveryClaimFolder, recordFile, STATE_DIR_MODE, writeGenerationStamp } from './state-root.js';
 
+import type { EscalationTarget } from './channel-approval.js';
+import type { NetworkChannelName } from './channel.js';
 import type { Delivery } from './definition.js';
 import type { NeedsYouItem } from './needs-you.js';
 import type { Result } from './repo-config.js';
@@ -46,20 +59,38 @@ import type { DeliveryEntry, DeliveryState, RunExit, RunRecord } from './run-rec
 // ───────────────────────────────────────────────────────────────────
 
 /** Channels a target may name. A target is `<channel>` or `<channel>:<address>`. */
-export const DELIVERY_CHANNELS = ['desktop', 'telegram', 'slack', 'signal', 'whatsapp'] as const;
+export const DELIVERY_CHANNELS: readonly DeliveryChannel[] = ['desktop', ...NETWORK_CHANNEL_NAMES];
 
 /** One channel a delivery target may name. */
-export type DeliveryChannel = (typeof DELIVERY_CHANNELS)[number];
+export type DeliveryChannel = 'desktop' | NetworkChannelName;
 
 /** The chat channels, which queue their notice instead of sending it here. The terminal is never one, because its transport reads the open needs-you items itself. */
-export const CHAT_CHANNELS = ['telegram', 'slack', 'signal', 'whatsapp'] as const;
+export const CHAT_CHANNELS: readonly NetworkChannelName[] = NETWORK_CHANNEL_NAMES;
 /** One chat channel, whose notice is queued instead of sent here. */
-export type ChatChannel = (typeof CHAT_CHANNELS)[number];
+export type ChatChannel = NetworkChannelName;
 
 /** Whether a channel queues its notice instead of sending it here. */
 function isChatChannel(channel: string): channel is ChatChannel {
   return (CHAT_CHANNELS as readonly string[]).includes(channel);
 }
+
+/**
+ * Whether a target may be sent to: always, except on SMS, where the target
+ * must be a phone that linked itself with the host's code. A text costs a fee
+ * and a bot definition could otherwise name any number, so a link is the only
+ * proof the number is the operator's. A links file that does not read refuses
+ * the send. iMessage is weakly proven too, but a post costs nothing and its own
+ * path decides what a handle may hold, so it is left to that path.
+ */
+function targetLinkedWhereRequired(stateRoot: string, identity: string, channel: ChatChannel, conversation: string): boolean {
+  if (channel !== 'sms') return true;
+  const links = readLinks(stateRoot, identity);
+  if (!links.ok) return false;
+  return Object.values(links.value.links).some((link) => link.channel === channel && link.chatId === conversation);
+}
+
+/** The evidence of a chat target that waits for escalation to reach it, kept with the escalation it waits on. */
+export { ESCALATION_WAITING };
 
 /** Whether a channel's sender can learn that its notice arrived. Only such a channel may record `delivered`. */
 const CHANNEL_ACKNOWLEDGES: Readonly<Record<DeliveryChannel, boolean>> = Object.freeze({
@@ -68,6 +99,14 @@ const CHANNEL_ACKNOWLEDGES: Readonly<Record<DeliveryChannel, boolean>> = Object.
   slack: true,
   signal: true,
   whatsapp: true,
+  ntfy: true,
+  discord: true,
+  teams: true,
+  webpush: true,
+  imessage: true,
+  sms: true,
+  email: true,
+  matrix: true,
 });
 
 /** The one entry of a run that sends nothing: local-only, no target, or a refusal that is not a failure. */
@@ -117,6 +156,10 @@ export interface DeliverInput {
   env?: NodeJS.ProcessEnv;
   /** The checkout whose dotenv values a body must not hold. */
   checkoutRoot?: string | null;
+  /** The bot's escalation time, when it opts in. A parked question then reaches its later chat targets one at a time. */
+  escalateAfterMs?: number | null;
+  /** The host platform, which decides whether a desktop target can be shown; tests pass a stub. Defaults to this process's own. */
+  platform?: NodeJS.Platform;
 }
 
 /** What one delivery pass reports: the updated record and the number of senders it called. */
@@ -219,7 +262,8 @@ function outcomeWord(record: RunRecord): string {
 
 /**
  * Build the notice for one run: bot id, run id, outcome, evidence pointers,
- * a kept worktree's path and branch, and a parked run's question.
+ * a kept worktree's path and branch, a parked run's question, and the pull
+ * request a run opened, so a person can review and merge it from the message.
  */
 export function deliveryMessage(
   record: RunRecord,
@@ -237,6 +281,7 @@ export function deliveryMessage(
   if (tree?.disposition === 'kept' && record.evidence.worktreePath !== null) {
     lines.push(`Worktree kept (${tree.keptReason ?? 'unknown'}): ${pointer(record.evidence.worktreePath, stateRoot, home)} on ${record.evidence.branch ?? 'unknown branch'}`);
   }
+  if (record.evidence.pullRequest !== undefined) lines.push(pullRequestLine(record.evidence.pullRequest));
   lines.push(`Record: ${pointer(recordFile(stateRoot, record.identity.repository, record.identity.runId), stateRoot, home)}`);
   return { title: `Skilled bot ${record.identity.botId}`, body: lines.join('\n') };
 }
@@ -246,11 +291,15 @@ function choicesOf(item: Pick<NeedsYouItem, 'options'>): string[] {
   return item.options !== null && item.options.length > 0 ? item.options : ['YES', 'NO'];
 }
 
-/** The choice block a prompt ends with. The text form numbers the options, two spaces after each number, or asks for YES or NO. The button form points at the buttons. */
-export function choiceBlock(item: Pick<NeedsYouItem, 'options'>, form: 'buttons' | 'text'): string {
+/**
+ * The choice block a prompt ends with. The text form numbers the options, two
+ * spaces after each number, or asks for YES or NO, or for 1 or 2 on a channel
+ * that takes no word as an answer. The button form points at the buttons.
+ */
+export function choiceBlock(item: Pick<NeedsYouItem, 'options'>, form: 'buttons' | 'text', numbersOnly = false): string {
   if (form === 'buttons') return 'Press a button to answer.';
   const options = item.options;
-  if (options === null || options.length === 0) return 'Reply YES or NO.';
+  if (options === null || options.length === 0) return numbersOnly ? 'Reply 1 for YES or 2 for NO.' : 'Reply YES or NO.';
   return ['Reply with a number:', ...options.map((option, i) => `${i + 1}  ${option}`)].join('\n');
 }
 
@@ -289,6 +338,58 @@ function sendDesktopNotice(binary: string, message: DeliveryMessage): SendResult
 
 /** The real desktop channel. */
 export const desktopSender: DeliverySender = createDesktopSender();
+
+/** The one platform with a desktop notice this build can show. */
+const DESKTOP_PLATFORM: NodeJS.Platform = 'darwin';
+
+/** The evidence a desktop target records on a host with no desktop notice and no linked chat to take it. */
+export function desktopUnavailableEvidence(platform: NodeJS.Platform): string {
+  return `desktop unavailable on ${platform}`;
+}
+
+/**
+ * The chat a desktop target goes to on a host with no desktop: the chat
+ * linked first, so the answer stays the same as more chats are linked. Only a
+ * chat channel can take it, because only those queue a notice here.
+ *
+ * @returns The chat target as `<channel>:<chat id>`, null when none is linked,
+ * or the refusal of a links file that does not read.
+ */
+export function linkedChatTarget(stateRoot: string, identity: string): Result<string | null> {
+  const links = readLinks(stateRoot, identity);
+  if (!links.ok) return { ok: false, reason: links.reason, detail: links.detail };
+  const chats = Object.values(links.value.links)
+    .filter((link) => isChatChannel(link.channel))
+    .sort((left, right) => left.linkedAt.localeCompare(right.linkedAt) || `${left.channel}:${left.chatId}`.localeCompare(`${right.channel}:${right.chatId}`));
+  const first = chats[0];
+  return { ok: true, value: first === undefined ? null : `${first.channel}:${first.chatId}` };
+}
+
+/**
+ * Turn each queued desktop entry into the linked chat's entry on a host with
+ * no desktop notice, or into a local-only entry that says why when no chat is
+ * linked. macOS keeps its desktop entries as they are.
+ *
+ * @returns True when an entry changed, so the caller writes the record.
+ */
+function resolveDesktopEntries(entries: DeliveryEntry[], stateRoot: string, identity: string, platform: NodeJS.Platform): boolean {
+  if (platform === DESKTOP_PLATFORM) return false;
+  const desktop = entries.filter((entry) => entry.state === 'queued' && entry.channel === 'desktop');
+  if (desktop.length === 0) return false;
+  const chat = linkedChatTarget(stateRoot, identity);
+  for (const entry of desktop) {
+    if (chat.ok && chat.value !== null) {
+      entry.channel = parseTarget(chat.value).channel;
+      entry.target = chat.value;
+      continue;
+    }
+    entry.channel = LOCAL_ONLY;
+    entry.state = 'not-attempted';
+    // A links file that does not read is named, so the operator learns why no chat took the notice.
+    entry.evidence = chat.ok ? desktopUnavailableEvidence(platform) : `${desktopUnavailableEvidence(platform)}: ${chat.reason}`;
+  }
+  return true;
+}
 
 /** The senders a real run uses. */
 export const DEFAULT_SENDERS: Readonly<DeliverySenders> = Object.freeze({ desktop: desktopSender });
@@ -382,7 +483,15 @@ export function deliverRecord(input: DeliverInput): Result<DeliverOutcome> {
     failures.length === 0 ? evidence : [evidence, `record write failed: ${failures.join('; ')}`].filter((part) => part !== null).join('; ');
 
   let sends = 0;
-  let changed = false;
+  // The record names where a desktop target went before anything is sent, so a pass that stops early still says so.
+  let changed = resolveDesktopEntries(record.delivery, input.stateRoot, input.identity, input.platform ?? process.platform);
+  if (changed) persist();
+  // A bot that opts into escalation sends a parked question to its first chat that may hold it now, and every
+  // later chat target waits its turn, so the question reaches one more chat at a time and never all at once.
+  const escalateAfterMs = item !== null && typeof input.escalateAfterMs === 'number' && input.escalateAfterMs > 0 ? input.escalateAfterMs : null;
+  let holderQueued = false;
+  let firstHolder: { channel: NetworkChannelName; conversation: string } | null = null;
+  const waiting: Array<{ entry: DeliveryEntry; target: EscalationTarget }> = [];
   for (const entry of record.delivery) {
     if (entry.state !== 'queued') continue;
     if (isChatChannel(entry.channel)) {
@@ -403,10 +512,28 @@ export function deliverRecord(input: DeliverInput): Result<DeliverOutcome> {
         if (conversation === '') {
           entry.state = 'not-attempted';
           entry.evidence = 'channel-conversation-missing';
+        } else if (!targetLinkedWhereRequired(input.stateRoot, input.identity, entry.channel, conversation)) {
+          entry.state = 'not-attempted';
+          entry.evidence = `channel-not-linked: ${entry.channel} sends only to a chat linked with the host's code`;
         } else {
           const form = item !== null ? promptForm(entry.channel, choicesOf(item)) : 'text';
-          const text = item !== null ? `${message.title}\n${message.body}\n\n${choiceBlock(item, form)}` : `${message.title}\n${message.body}`;
+          // Nothing comes back from a chat that only notifies, so it can neither hold nor answer a prompt.
+          const notifyOnly = chatOnlyNotifies(input.stateRoot, input.identity, { channel: entry.channel, conversation });
+          // A notify-only channel gets the title and the outcome on one line, never the body or the question.
+          const text = notifyOnly
+            ? `${message.title}: ${outcomeWord(record)}`
+            : item !== null ? `${message.title}\n${message.body}\n\n${choiceBlock(item, form, NUMBERED_ANSWERS_ONLY[entry.channel] === true)}` : `${message.title}\n${message.body}`;
+          // A prompt that asks for a press carries its text form as the fallback, so a chat whose buttons are refused still gets a prompt it can answer.
+          const fallback = !notifyOnly && item !== null && form === 'buttons' ? `${message.title}\n${message.body}\n\n${choiceBlock(item, 'text', NUMBERED_ANSWERS_ONLY[entry.channel] === true)}` : null;
           const key = noticeKey(input.runId, entry.channel);
+          if (escalateAfterMs !== null && holderQueued) {
+            // The send waits for escalation, which records its own outcome on this entry once it goes out.
+            waiting.push({ entry, target: { channel: entry.channel, conversation, chatThreadId: threadId, text, notifyOnly, ...(fallback !== null ? { fallback } : {}) } });
+            entry.state = 'not-attempted';
+            entry.evidence = ESCALATION_WAITING;
+            persist();
+            continue;
+          }
           const queued = enqueueChannel({
             stateRoot: input.stateRoot,
             identity: input.identity,
@@ -414,9 +541,10 @@ export function deliverRecord(input: DeliverInput): Result<DeliverOutcome> {
             channel: entry.channel,
             conversationId: conversation,
             text,
-            itemId: entry.itemId ?? null,
+            itemId: notifyOnly ? null : entry.itemId ?? null,
             runId: input.runId,
             chatThreadId: threadId,
+            rich: fallback !== null && entry.itemId !== undefined && entry.itemId !== null ? { kind: 'buttons', fallback } : null,
           });
           if (!queued.ok) {
             entry.state = 'not-attempted';
@@ -430,6 +558,10 @@ export function deliverRecord(input: DeliverInput): Result<DeliverOutcome> {
             // The entry reads queued until the drain writes its final state, so no reader sees a prompt as delivered before the platform took it.
             entry.state = state === 'delivered' || state === 'failed' || state === 'unknown' ? state : 'queued';
             entry.evidence = key;
+            if (!notifyOnly && !holderQueued && chatMayHoldPrompt(input.stateRoot, input.identity, { channel: entry.channel, conversation })) {
+              holderQueued = true;
+              firstHolder = { channel: entry.channel, conversation };
+            }
           }
         }
       }
@@ -494,6 +626,22 @@ export function deliverRecord(input: DeliverInput): Result<DeliverOutcome> {
     const finalWrite = persist();
     if (finalWrite !== null) failures.push(`as ${entry.state}: ${finalWrite}`);
     writeStateAtomic(path, { ...claimBody, state: entry.state, evidence: withWriteFailure(entry.evidence, failures), at: new Date().toISOString() } satisfies ClaimFile);
+  }
+  if (item !== null && escalateAfterMs !== null && waiting.length > 0) {
+    const recorded = writeEscalation({
+      stateRoot: input.stateRoot,
+      identity: input.identity,
+      itemId: item.id,
+      runId: input.runId,
+      afterMs: escalateAfterMs,
+      targets: waiting.map(({ target }) => target),
+      first: firstHolder,
+    });
+    if (!recorded.ok) {
+      // Nothing will reach these targets, so each says why instead of reading as still waiting.
+      for (const { entry } of waiting) entry.evidence = `escalation-refused: ${recorded.reason}${recorded.detail !== undefined ? ` (${recorded.detail})` : ''}`;
+      persist();
+    }
   }
   // One stamp per pass, so a status index sees the delivery transitions.
   if (changed) writeGenerationStamp(input.stateRoot, input.identity);

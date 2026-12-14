@@ -12,8 +12,8 @@ For `:auto`, resolve the inputs from `$ARGUMENTS` and defaults. Ask only for a r
 
 | Field | Required | Resolution |
 |-------|----------|------------|
-| `view` | No | Optional. status (the default), activity, inbox or routines. |
-| `flags` | No | Optional. --json and --all for status, --json and --all for inbox, --json or --explain <bot> for activity, and only --json for routines. Rebuild and unregister flags are not accepted by this route. |
+| `view` | No | Optional. list (the default), show <bot-id>, an old view name (status, activity, inbox or routines, each now covered by bots list) or a pure read (runs, runs show <run-id>, grants, channels, memory, workflows or help [<verb>]). |
+| `flags` | No | Optional. --json and --state <group> for list, --json and --answered for show; for an old view, --json and --all for status and inbox, --json or --explain <bot> for activity, and only --json for routines. Rebuild and unregister flags are not accepted by this route. |
 | `repo` | No | Optional consumer checkout, passed as --repo <path>. Defaults to the current working directory. |
 
 ### Consolidated Prompt Template
@@ -31,7 +31,7 @@ Reply with the missing value, or "go" to proceed.
 
 ```text
 /bots:status needs a valid input: [field].
-Usage: /bots:status [status|inbox] [--json] [--all] | activity [--json] [--explain <bot>] | routines [--json] [--repo <path>] [:auto|:confirm]
+Usage: /bots:status [list] [--state <group>] [--json] | show <bot-id> [--answered] [--json] | status|inbox|activity|routines [--json] | runs [show <run-id>]|grants|channels|memory|workflows [--json] | help [<verb>] [--repo <path>] [:auto|:confirm]
 
 STATUS=FAIL ERROR="Invalid input: [field]"
 ```
@@ -87,8 +87,9 @@ STATUS=CANCELLED
 | Condition | Suggested Command | Reason |
 |-----------|-------------------|--------|
 | An open needs-you item is listed | `/bots:run answer <item-id> <text>` | Answer it so the run continues |
+| The reader wants one bot's whole story | `/bots:status show <bot-id>` | Its schedule, messages, runs and questions in one timeline |
 | A row needs a reinstall | `/bots:schedule install <bot-id>` | Install the schedule again |
 | The index looks stale | `bots status --rebuild` | Operator step: this rewrites the status index and applies retention, which can delete old run folders and closed needs-you items |
-| The reader wants the live screen | `bots ui` | Operator step: the screen needs a terminal, so this command never runs it |
+| The reader wants the live screen | `bots` | Operator step: bare `bots` on a terminal opens the screen, as `bots ui` does, so this command never runs it |
 
 End interactive presentations with a single next-step prompt.

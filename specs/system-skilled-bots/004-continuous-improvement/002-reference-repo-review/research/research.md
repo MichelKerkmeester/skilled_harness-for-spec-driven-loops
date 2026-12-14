@@ -1,6 +1,6 @@
 # Reference repo review: agent loop and terminal UI/UX references for skilled bots
 
-One reviewer read the code of 21 cloned reference repos against the skilled bots runtime and terminal app, checked the claims of a prior write-up the operator pasted and ranked what our project can adopt. The clones and their index live in `specs/system-skilled-bots/context/`, listed in `context/REFERENCE-REPOS.md`.
+One reviewer read the code of 21 cloned reference repos against the skilled bots runtime and terminal app, checked the claims of a prior write-up the operator pasted and ranked what our project can adopt. The clones and their index live in `specs/system-skilled-bots/context/`, listed in `context/repositories/REFERENCE-REPOS.md`.
 
 ## 1. Summary
 

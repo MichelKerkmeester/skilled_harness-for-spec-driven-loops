@@ -212,7 +212,7 @@ REQ-003, REQ-006, REQ-010 and REQ-011 are inherited from the parent and keep the
 
 ### Security
 - **NFR-S01**: The answer text reaches the runtime only through `bots answer`, which refuses a secret literal before it stores the answer, so the screen adds no second path to the state root. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/answer.ts:1-14]
-- **NFR-S02**: The typed line passes through the one sanitizer 003 owns in `theme.rs` before it is drawn, so a pasted escape sequence cannot move the cursor or corrupt the frame, and this child keeps no second copy of the strip. The rule is the plan's own. The nearest source is turnstone's `show_controls` [SOURCE: specs/system-skilled-bots/context/turnstone-main/turnstone/ui/colors.py:76-89]. The openhuman filter `safe_text` drops control characters and keeps line feeds, so a builder must not copy it [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs:87-93].
+- **NFR-S02**: The typed line passes through the one sanitizer 003 owns in `theme.rs` before it is drawn, so a pasted escape sequence cannot move the cursor or corrupt the frame, and this child keeps no second copy of the strip. The rule is the plan's own. The nearest source is turnstone's `show_controls` [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/ui/colors.py:76-89]. The openhuman filter `safe_text` drops control characters and keeps line feeds, so a builder must not copy it [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs:87-93].
 - **NFR-S03**: No key denies an item the operator did not name. An unbound key and a closed input both write nothing, so a stray keystroke cannot answer.
 
 ### Reliability

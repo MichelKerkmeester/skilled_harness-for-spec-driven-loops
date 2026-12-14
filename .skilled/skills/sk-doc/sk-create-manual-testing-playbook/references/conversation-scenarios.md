@@ -9,7 +9,7 @@ trigger_phrases:
   - "conversation script schema"
 importance_tier: normal
 contextType: implementation
-version: 1.0.12.0
+version: 1.0.13.0
 ---
 
 # Manual Testing Playbook Conversation Scenarios
@@ -43,7 +43,7 @@ The validator accepts only the keys in this table. Any other key is an error, so
 
 | Key | Type | Required | Meaning |
 |-----|------|----------|---------|
-| `runtimes` | array of strings | Yes | The runtimes this script is written for, from `claude-code`, `opencode`, `codex`, `pi`, `devin` and `vibe` |
+| `runtimes` | array of strings | Yes | The runtimes this script is written for, from `claude-code`, `opencode`, `codex`, `pi` and `vibe` |
 | `setup` | array of strings | No | Runs before the subject starts. Exit 77 skips the runtime with the first non-empty output line as the blocker. Other nonzero exits refuse the run as `SETUP_FAILED` |
 | `launch_setup` | array of strings | No | Runs once per runtime after the runner prepares the launch and before the subject starts, so it can change what the runner prepared, such as the private Vibe home named by `$VIBE_HOME`. A restart resumes the subject without running it again. A nonzero exit fails the runtime as `LAUNCH_SETUP_FAILED` and every turn is recorded as `NOT_RUN` |
 | `env` | object of strings | No | Variables added to the subject's environment, such as a kill switch |
@@ -105,7 +105,7 @@ The raw pane slice and `history.txt` exist when the check runs, so a check can r
 
 ```json conversation
 {
-  "runtimes": ["claude-code", "opencode", "pi", "devin"],
+  "runtimes": ["claude-code", "opencode", "pi"],
   "turns": [
     {
       "id": "pick-color",
@@ -131,11 +131,11 @@ The raw pane slice and `history.txt` exist when the check runs, so a check can r
 - A turn with neither `send` nor `action` is check-only. The first turn holding one of those fields must be a `send`.
 - The validator checks the block but never runs `setup`, `launch_setup` or `check` commands.
 - Checks must only read state. Nothing may write under `$CONVERSATION_REPO_ROOT`.
-- Never match a model reply with `grep -x` or `grep -Fx` on `screen.txt`. Runtime prefixes prevent an exact line match: Claude replies start with `⏺ `, Codex with `• `, Pi with ` ● `, Devin with a leading space and OpenCode with five spaces. Use `grep -F` with a distinctive marker.
+- Never match a model reply with `grep -x` or `grep -Fx` on `screen.txt`. Runtime prefixes prevent an exact line match: Claude replies start with `⏺ `, Codex with `• `, Pi with ` ● ` and OpenCode with five spaces. Use `grep -F` with a distinctive marker.
 - `screen.txt` shows a visible 50-row pane that retains earlier turns and the current turn's echoed send. Inspect only text after that turn's echoed send by using the `awk` pattern in [the session resume example](../../../../skills/system-cli-orchestration/cli-claude-code/manual-testing-playbook/session-continuity/resume-specific-session-by-id-conversation.md), or check a marker the model can learn only by reading a file. Never put the expected marker in a `send`.
 - A check can read the turn's evidence from `$CONVERSATION_TURN_DIR`. The raw pane slice in `raw-pane.log` and the full plain-text scrollback in `history.txt` both exist before the check runs. `history.txt` is the right file to search for text that a long reply may have scrolled off the 50-row `screen.txt`. `raw-pane.log` carries terminal escape codes between words, so a plain `grep` on it is unreliable.
 - The scratch project inherits the global `~/.claude/CLAUDE.md`, so before any file write the model asks the spec-folder question in plain chat. For every turn that writes, add a `questions` entry with `"answer": {"reply": "D"}` and `"optional": true`. A question asked in plain chat accepts `reply` or `other`, and an `other` answer is typed as the reply line. Use `reply` by default, because both keys type the same line.
-- The scratch starts without skills. When a scenario needs a skill, setup must copy the repository skills and the runtime project configuration into scratch with `cp -R "$CONVERSATION_REPO_ROOT/.skilled" .skilled` and `cp -R "$CONVERSATION_REPO_ROOT/.claude" .claude`, replacing `.claude` with `.opencode`, `.pi` or `.devin` when that runtime requires it. Their relative symlinks resolve after `.skilled` is copied. Never symlink into the repository because the runner refuses the run with `CONTAINMENT_ESCAPED`.
+- The scratch starts without skills. When a scenario needs a skill, setup must copy the repository skills and the runtime project configuration into scratch with `cp -R "$CONVERSATION_REPO_ROOT/.skilled" .skilled` and `cp -R "$CONVERSATION_REPO_ROOT/.claude" .claude`, replacing `.claude` with `.opencode` or `.pi` when that runtime requires it. Their relative symlinks resolve after `.skilled` is copied. Never symlink into the repository because the runner refuses the run with `CONTAINMENT_ESCAPED`.
 - After setup the runner removes `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook` and `.skilled/skills/system-deep-loop/benchmark/reports` from the copy, because a subject that reads its own scenario can satisfy the check without doing the task. Setup may still write there, and anything else in the copied tree stays. A link at either path is unlinked rather than followed, so the folder behind it survives, and a path that resolves outside the scratch project refuses the run with `GRADER_ESCAPED`.
 - Do not coach the behavior under test. Each `send` must be the plain user request. Do not tell the model to ask a question, pause, refuse or name which tool it used.
 - A question's `match` regular expression must identify the question asked and must not match any text in the echoed `send`.
@@ -151,7 +151,7 @@ Run the script from the repository root:
 node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/run-conversation-scenario.cjs --scenario <file.md> --runtime <id[,id...]> --scratch <scratch-dir> --out <evidence-dir> [--seed N] [--overwrite] [--no-sandbox]
 ```
 
-The runtime list accepts `claude-code`, `opencode`, `codex`, `pi`, `devin` and `vibe`. The scratch directory must be outside the repository. The evidence directory gets one subfolder per requested runtime.
+The runtime list accepts `claude-code`, `opencode`, `codex`, `pi` and `vibe`. The scratch directory must be outside the repository. The evidence directory gets one subfolder per requested runtime.
 
 Exit status `0` means every runtime passed or skipped. Exit status `1` means at least one runtime failed. Exit status `2` means a usage error or a refused run.
 
@@ -173,7 +173,7 @@ Use `--seed N` to replay random delays declared as `[min, max]`. The runner reco
 
 Before and after each runtime run, the runner hashes the repository's `specs/` folder and its watched `.skilled/skills/.state/` subfolders by path, size and SHA-256. The watched subfolder is `decision-capture` by default. Set `CONVERSATION_WATCH` to a comma-separated list of subfolder names to watch others. A difference fails that runtime as `REPO_CHANGED` and keeps both snapshots in its evidence folder.
 
-On macOS the runner starts Claude Code, OpenCode, Pi and Devin through `/usr/bin/sandbox-exec` with a profile that denies writes under the repository root, under the checkout the runner lives in and under the git common dir. Codex is not wrapped, because it keeps its own `--sandbox workspace-write` and one seatbelt profile cannot be applied inside another. `--no-sandbox` turns the wrapper off. Each runtime's `result.json` gains a `sandbox` key holding `seatbelt`, `codex-workspace-write`, `off` or `unavailable`. When `sandbox-exec` is missing or the host is not macOS, the value is `unavailable` and the runner writes one stderr line saying the subject runs unsandboxed. The snapshot check still runs either way.
+On macOS the runner starts Claude Code, OpenCode and Pi through `/usr/bin/sandbox-exec` with a profile that denies writes under the repository root, under the checkout the runner lives in and under the git common dir. Codex is not wrapped, because it keeps its own `--sandbox workspace-write` and one seatbelt profile cannot be applied inside another. `--no-sandbox` turns the wrapper off. Each runtime's `result.json` gains a `sandbox` key holding `seatbelt`, `codex-workspace-write`, `off` or `unavailable`. When `sandbox-exec` is missing or the host is not macOS, the value is `unavailable` and the runner writes one stderr line saying the subject runs unsandboxed. The snapshot check still runs either way.
 
 Chrome sets up its own macOS sandbox when it starts and cannot do that inside the seatbelt, so a browser the subject starts there crashes, and a browser daemon such as Bladebro relaunches it in a loop. A scenario whose subject may open a browser skips in setup when `CONVERSATION_SANDBOX` is `seatbelt` and is run with `--no-sandbox`. Its setup records which browser daemons were already running, and its check stops the ones the run started from an `EXIT` trap, so they stop whether the check passes or fails.
 
@@ -187,7 +187,6 @@ Chrome sets up its own macOS sandbox when it starts and cannot do that inside th
 | OpenCode | probed | Version 2.1.4. Session ids must start with `ses_`, so the runner derives one from its UUID and the same `--session` flag resumes it. The `question` dialog toggles a multi-select row with Enter and submits from its Submit tab; the free-text row opens with Enter. The model comes from the root `opencode.json`, which setup must copy. |
 | Codex | probed | Version 0.164.0. Start-up can show a folder-trust screen, an update offer (always skipped) and a hook review. Hooks stay untrusted unless the script sets `trust_hooks`; then the runner picks "Trust all and continue" and undoes those trust entries after the run. `request_user_input` offers one choice per question, so several choices or an Other answer are typed as a note on its `None of the above` row. Restart uses `codex resume --last` in the scratch folder. Enter must wait 500 ms after typed text, or it lands inside the paste. |
 | Pi | probed | Version 1.4.0. Two question tools: `question` draws a pick list ending in `Done (...)`, and `ask_user_question` draws a dialog with Space to toggle and a Submit row. The run quits with `/quit`, because `/exit` is sent to the model. `/compact` refuses a session that is still small. |
-| Devin | probed | Version 3000.11.234. A folder-trust screen opens the first run. The dialog toggles a multi-select row with Space and confirms with Enter; the Other row takes typed text directly. Restart uses `devin --continue` in the scratch folder. Enter must wait 500 ms after typed text. |
 | Vibe | probed | Version 3.1.2, with print mode re-proved on 3.2.1. Each runtime run gets a private home beside the scratch project, named by `VIBE_HOME`, holding a copy of `.vibe/config.toml` and the hooks rendered from `.vibe/hooks.toml`. A scenario that needs a different model row, an MCP server or a prompt changes that home with `launch_setup`, because the home does not exist yet when `setup` runs. Restart resumes the newest session in the home's journal. Vibe checks for a newer release on start and can open on its release dialog, most often on the relaunch after a restart, so the runner moves the cursor to "Continue with current version" and confirms, because an update would replace the binary under the run. The question tool draws a bordered box. |
 
 Each live MTP-007 run must record the model used by every runtime beside `matrix.md`. If a runtime does not expose its model, record `UNKNOWN` and note what you checked.
@@ -210,7 +209,7 @@ Use the script fields below to cover a multi-runtime live test:
 | Runtime results | Pass a comma-separated `--runtime` list. Review each row and evidence path in `matrix.md`. |
 | Model used | Record each runtime's model next to `matrix.md`. The runner matrix does not have a model column. |
 
-The scenario's `setup` must copy each available runtime project configuration from `$CONVERSATION_REPO_ROOT` into the scratch project: `.claude/`, `.opencode/`, the root `opencode.json`, `.codex/`, `.pi/` and `.devin/`. Skip a configuration directory when it is missing. The live test then exercises the same project instructions the runtime would read in the repository.
+The scenario's `setup` must copy each available runtime project configuration from `$CONVERSATION_REPO_ROOT` into the scratch project: `.claude/`, `.opencode/`, the root `opencode.json`, `.codex/` and `.pi/`. Skip a configuration directory when it is missing. The live test then exercises the same project instructions the runtime would read in the repository.
 
 ---
 

@@ -10,11 +10,13 @@
 use ratatui::backend::TestBackend;
 use ratatui::Terminal;
 
-use bots_tui::ids::{BotId, Surface, Tab};
-use bots_tui::model::{parse_utc, InboxItem, InboxPayload, StatusPayload, Transcript};
+use bots_tui::ids::{BotId, Surface};
+use bots_tui::model::{
+    parse_utc, InboxItem, InboxPayload, StatusPayload, TimelinePayload, Transcript,
+};
 use bots_tui::screens;
 use bots_tui::state::{
-    ChatMode, ChatSending, FailKind, Payload, Read, ReadError, Size, Source, State, StatusLine,
+    ChatMode, ChatSending, FailKind, Msg, Payload, Read, ReadError, Size, Source, State, StatusLine,
 };
 use bots_tui::update::reads::on_fetched;
 use bots_tui::Options;
@@ -78,6 +80,7 @@ fn bump(state: &mut State, surface: Surface) -> u64 {
         Surface::Inbox => &mut state.inbox.generation,
         Surface::Routines => &mut state.routines.generation,
         Surface::Chat => &mut state.chat.generation,
+        Surface::Board => &mut state.board.generation,
     };
     *generation += 1;
     *generation
@@ -120,7 +123,6 @@ pub fn base(cols: u16, rows: u16) -> State {
     let mut state = State {
         size: Size { cols, rows },
         now: now(),
-        active_tab: Tab::Chat,
         ..State::default()
     };
     land(
@@ -130,7 +132,38 @@ pub fn base(cols: u16, rows: u16) -> State {
     );
     land(&mut state, Surface::Inbox, Payload::Inbox(inbox_items()));
     state.chat_view.bot = Some(hello());
+    // Under 100 columns the bots panel stacks above the page, and a conversation is read there
+    // with its bot opened, the page expanded under the shown bot's strip.
+    state.page_expanded = true;
     state
+}
+
+/// One timeline fixture as the `show` read prints it.
+pub fn timeline(name: &str) -> TimelinePayload {
+    parse_fixture(name)
+}
+
+/// Lands one bot's timeline as the newest `show` read's reply, or fails that read with a line.
+pub fn land_show(state: &mut State, outcome: Result<TimelinePayload, &str>) {
+    state.timelines.generation += 1;
+    let generation = state.timelines.generation;
+    let outcome = outcome
+        .map(|payload| Read {
+            payload: Payload::Timeline(payload),
+            warning: None,
+        })
+        .map_err(|line| ReadError {
+            kind: FailKind::Exit(1),
+            line: line.to_string(),
+        });
+    bots_tui::update::update(
+        state,
+        Msg::Shown {
+            bot: hello(),
+            generation,
+            outcome,
+        },
+    );
 }
 
 /// Lands one transcript fixture on the chat surface.
@@ -138,8 +171,8 @@ pub fn land_chat(state: &mut State, name: &str) {
     land(state, Surface::Chat, Payload::Chat(transcript(name)));
 }
 
-/// The thirteen chat frames the snapshot tests compare against.
-pub const CHAT_FRAMES: [&str; 13] = [
+/// The twelve chat frames the snapshot tests compare against.
+pub const CHAT_FRAMES: [&str; 12] = [
     "Chat, loading",
     "Chat, empty",
     "Chat, loaded",
@@ -152,7 +185,6 @@ pub const CHAT_FRAMES: [&str; 13] = [
     "Chat, unanswered message",
     "Chat, stale with the rows kept",
     "Chat, load error with no rows",
-    "Chat, bot picker",
 ];
 
 /// The state one chat frame is drawn from.
@@ -232,13 +264,6 @@ pub fn frame_state(heading: &str, cols: u16, rows: u16) -> State {
             fail_chat(&mut state, UNREADABLE);
             state
         }
-        "Chat, bot picker" => {
-            let mut state = base(cols, rows);
-            land_chat(&mut state, "chat-transcript.json");
-            state.chat_view.mode = ChatMode::Picking;
-            state.chat_view.picker_selected = Some(hello());
-            state
-        }
         other => panic!("no chat frame state is built for {other}"),
     }
 }
@@ -268,6 +293,12 @@ pub fn inner(row: &str) -> String {
     let row = row.strip_prefix('\u{2502}').unwrap_or(row);
     let row = row.strip_suffix('\u{2502}').unwrap_or(row);
     row.trim().to_string()
+}
+
+/// The options a case draws with when it reads a pane's text: the screen's own, so a case reads
+/// the frame the operator sees.
+pub fn boxed() -> Options {
+    Options::default()
 }
 
 /// One frame row with the two cells before the pane's text column and everything from a right rule

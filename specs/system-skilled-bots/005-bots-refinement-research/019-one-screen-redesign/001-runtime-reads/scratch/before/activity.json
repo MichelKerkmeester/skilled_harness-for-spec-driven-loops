@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "groups": [
+    {
+      "id": "needs_you",
+      "title": "Needs you",
+      "rows": [
+        {
+          "botId": "needs-decision",
+          "identity": "acme/tool",
+          "state": "needs_you",
+          "at": "2026-12-12T17:20:18.856Z",
+          "actor": "ada",
+          "runId": "20261212T172018Z-da182867",
+          "schedule": null,
+          "reason": null,
+          "detail": null,
+          "progress": null
+        }
+      ]
+    },
+    {
+      "id": "done",
+      "title": "Done",
+      "rows": [
+        {
+          "botId": "manual-ok",
+          "identity": "acme/tool",
+          "state": "done",
+          "at": "2026-12-12T17:20:16.549Z",
+          "actor": "ada",
+          "runId": "20261212T172016Z-d8cc2f67",
+          "schedule": null,
+          "reason": null,
+          "detail": null,
+          "progress": null
+        }
+      ]
+    },
+    {
+      "id": "stopped",
+      "title": "Stopped",
+      "rows": [
+        {
+          "botId": "failing-precheck",
+          "identity": "acme/tool",
+          "state": "stopped",
+          "at": "2026-12-12T17:20:18.134Z",
+          "actor": "ada",
+          "runId": "20261212T172018Z-b17e0a7a",
+          "schedule": null,
+          "reason": "precheck-failed",
+          "detail": "exit 3",
+          "progress": null
+        }
+      ]
+    }
+  ]
+}

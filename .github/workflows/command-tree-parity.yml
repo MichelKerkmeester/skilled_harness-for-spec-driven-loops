@@ -8,15 +8,11 @@ on:
       - '.skilled/commands/**'
       - '.opencode/commands/**'
       - '.claude/commands/**'
-      - '.cursor/commands/**'
       - '.claude/agents/**'
       - '.skilled/agents/**'
       - '.opencode/agents/**'
-      - '.cursor/agents/**'
-      - '.devin/agents/**'
       - '.skilled/skills/**/SKILL.md'
       - '.opencode/skills/**/SKILL.md'
-      - '.dsh/**'
       - '.vibe/**'
       - '.skilled/skills/system-spec-kit/**'
       - '.opencode/skills/system-spec-kit/**'
@@ -24,10 +20,6 @@ on:
       - '.claude/hooks/**'
       - '.codex/hooks.json'
       - '.codex/hooks/**'
-      - '.cursor/hooks.json'
-      - '.cursor/hooks/**'
-      - '.devin/hooks.v1.json'
-      - '.devin/hooks/**'
       - '.github/workflows/command-tree-parity.yml'
   push:
     branches: [main, 'skilled/**']
@@ -35,15 +27,11 @@ on:
       - '.skilled/commands/**'
       - '.opencode/commands/**'
       - '.claude/commands/**'
-      - '.cursor/commands/**'
       - '.claude/agents/**'
       - '.skilled/agents/**'
       - '.opencode/agents/**'
-      - '.cursor/agents/**'
-      - '.devin/agents/**'
       - '.skilled/skills/**/SKILL.md'
       - '.opencode/skills/**/SKILL.md'
-      - '.dsh/**'
       - '.vibe/**'
       - '.skilled/skills/system-spec-kit/**'
       - '.opencode/skills/system-spec-kit/**'
@@ -51,10 +39,6 @@ on:
       - '.claude/hooks/**'
       - '.codex/hooks.json'
       - '.codex/hooks/**'
-      - '.cursor/hooks.json'
-      - '.cursor/hooks/**'
-      - '.devin/hooks.v1.json'
-      - '.devin/hooks/**'
       - '.github/workflows/command-tree-parity.yml'
 
 permissions:
@@ -109,40 +93,6 @@ jobs:
             exit 1
           fi
           echo "Command trees are byte-identical."
-
-  dsh-mirror:
-    # The DSH runtime reads generated skill, agent and prompt copies. Its source and
-    # output paths are filtered above so changes to either side run these checks.
-    name: DSH skill, agent and prompt mirrors match their sources
-    if: vars.SKILLED_CI != 'off' && vars.SKILLED_CI_TESTS != 'off'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      # No suite in this job reads loop state, so the checkout skips the research, review,
-      # scratch and archive folders under specs/: about two thirds of the tracked files.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          filter: blob:none
-          sparse-checkout: |
-            /*
-            !/specs/**/research/
-            !/specs/**/review/
-            !/specs/**/scratch/
-            !/specs/**/z_archive/
-          sparse-checkout-cone-mode: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: '22'
-      - name: Install the spec-kit workspace
-        run: |
-          set -euo pipefail
-          npm --prefix .opencode/skills/system-spec-kit ci
-      - name: Compare the DSH mirrors with their sources
-        run: |
-          set -euo pipefail
-          node .opencode/skills/system-spec-kit/runtime/cli/dsh/sync-skills-dsh.cjs --check
-          node .opencode/skills/system-spec-kit/runtime/cli/dsh/sync-prompts-dsh.cjs --check
-          node .opencode/skills/system-spec-kit/runtime/cli/dsh/sync-agents-dsh.cjs --check
 
   vibe-mirror:
     # The Mistral Vibe runtime reads generated agent profiles, skill links and prompt stubs.

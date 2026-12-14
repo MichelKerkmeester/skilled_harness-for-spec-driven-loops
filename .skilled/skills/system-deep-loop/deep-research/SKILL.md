@@ -108,7 +108,7 @@ Do not invoke the same CLI from within itself, and do not assume auth propagates
 
 The executor kinds are the `EXECUTOR_KINDS` array in `runtime/lib/deep-loop/executor-config.ts`.
 The research YAML carries an inline branch for every kind. `native` dispatches the `@deep-research` agent.
-`cli-codex`, `cli-claude-code`, `cli-opencode`, `cli-cursor`, `cli-devin`, `cli-pi`, `cli-deepseek-harness` and `cli-mistral-vibe` each run one iteration through `runtime/scripts/dispatch-iteration.cjs`, and the last two also pass `--spec-folder`.
+`cli-codex`, `cli-claude-code`, `cli-opencode`, `cli-pi` and `cli-mistral-vibe` each run one iteration through `runtime/scripts/dispatch-iteration.cjs`; Vibe also passes `--spec-folder`.
 Flag compatibility remains in [loop-protocol.md §3](references/protocol/loop-protocol.md).
 
 Executor invariants:

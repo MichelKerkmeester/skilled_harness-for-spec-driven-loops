@@ -23,7 +23,7 @@ This package owns three things that the rest of Spec Kit builds on.
 
 - **Spec folder validation.** `lib/validation/orchestrator.ts` decides every rule verdict for a spec folder. `cli/spec/validate.sh` is a thin front end over its compiled output and deliberately implements no rules of its own.
 - **Generated packet metadata.** `lib/graph/` and `lib/description/` derive, merge, validate, and serialize the generated JSON files a spec folder carries, `description.json` and `graph-metadata.json`, plus the integrity and drift gates that prove they still match the documents they summarize.
-- **Runtime hook adapters.** `hooks/` holds the per-runtime adapters for Claude, Codex, Cursor, Devin, OpenCode, and Pi, together with the runtime-neutral Gate-3 spec-gate core they all call.
+- **Runtime hook adapters.** `hooks/` holds the per-runtime adapters for Claude, Codex, OpenCode, Pi and Vibe, together with the runtime-neutral Gate-3 spec-gate core they call.
 
 The package has no server process and no transport of its own. Its build artifact is a library under `dist/`, and every consumer reaches it either through the `./api` export or by naming a file under `hooks/` in a runtime hook config.
 
@@ -32,7 +32,7 @@ The package has no server process and no transport of its own. Its build artifac
 Two consumers, and no third.
 
 - **The cli workspace** (`@spec-kit/cli`) declares `"@spec-kit/runtime": "file:../runtime"` and imports the barrel as `@spec-kit/runtime/api`. Live callers include `cli/spec-folder/generate-description.ts`, `cli/core/workflow.ts`, `cli/continuity/generate-context.ts`, and `cli/continuity/backfill-research-metadata.ts`. Imports that reach past the barrel into `lib/`, `core/`, or `handlers/` are rejected by the import-policy checks in `cli/evals/` unless they carry a governed allowlist entry.
-- **The runtime hook configs** name files under `hooks/` directly. `.claude/settings.json`, `.codex/hooks.json`, `.cursor/hooks.json`, and `.devin/hooks.v1.json` register a mix of compiled `dist/hooks/<runtime>/*.js` outputs and directly-runnable `.mjs`/`.cjs` adapters. Pi discovers `hooks/pi/*` through entry files in `.pi/extensions/` that import them.
+- **The runtime hook configs** name files under `hooks/` directly. `.claude/settings.json` and `.codex/hooks.json` register a mix of compiled `dist/hooks/<runtime>/*.js` outputs and directly-runnable `.mjs`/`.cjs` adapters. Pi discovers `hooks/pi/*` through entry files in `.pi/extensions/` that import them. OpenCode and Vibe use their plugin and hook configurations.
 
 `cli/spec/validate.sh` is a third consumer in practice but not an import one: it resolves `dist/lib/validation/orchestrator.js`, guards it with the `validation-orchestrator` freshness entry in `cli/lib/dist-freshness.cjs`, and refuses to run against a stale build.
 
@@ -113,7 +113,7 @@ runtime/
 +-- core/                    # config.ts path and limit resolution
 +-- data/                    # Repository-local data files
 +-- handlers/                # Spec-document discovery, save/ folder mutex
-+-- hooks/                   # claude, codex, cursor, devin, pi, lib
++-- hooks/                   # claude, codex, opencode, pi, lib
 +-- lib/                     # Domain modules; see lib/MODULE-MAP.md
 +-- scripts/                 # Package build and maintenance scripts
 +-- stress-test/             # Stress suites

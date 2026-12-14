@@ -13,7 +13,7 @@ This is the security and failure-mode angle on the answer contract iteration 1 f
 3. Read 006's scope rule and its explicit non-goal about persistence: `006-approval-grants/spec.md:96,104`.
 4. Read 011's approval index, reply grammar, token rule and restart claims: `011-messaging-channels/spec.md:112,170-200,209,249,283`.
 5. Read 008's secret injection and its dispatch-env risk row: `008-vault/spec.md:147-163,187-189`, then the gate itself at `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts:1143-1167,1495-1517` and the bots dispatch call site at `.skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:19,601-612`.
-6. Checked the Telegram URL shape in the reference implementation: `specs/system-skilled-bots/context/tinychannels-main/src/providers/telegram/channel_tests.rs:268`.
+6. Checked the Telegram URL shape in the reference implementation: `specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/telegram/channel_tests.rs:268`.
 
 ## Findings
 
@@ -21,7 +21,7 @@ This is the security and failure-mode angle on the answer contract iteration 1 f
 
 2. **P1 — the `always` scope does not outlive its item, but two surfaces label a control "always".** 006 states "A saved rule that outlives its item - rung 2 has no store in this phase, so an `always` scope is recorded on the item and read by the resumed prompt, not by a later item" [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/006-approval-grants/spec.md:104]. 003 binds `a` to `always` [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/spec.md:171] and draws `2 approve always` [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/spec.md:174]. The operator reads "always" and gets "this run". **Exact edit**: change 003 REQ-006/REQ-009 to `a` → `approve for this run` and `2 approve for this run`, or add the rule store to 006 and say so in its scope.
 
-3. **P1 — the Telegram bot token travels in the request URL and no requirement redacts it.** 011 REQ-009 long-polls `getUpdates` [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:181], and the Bot API puts the token in the path — the reference implementation builds `https://api.telegram.org/bot123:ABC/getMe` [SOURCE: specs/system-skilled-bots/context/tinychannels-main/src/providers/telegram/channel_tests.rs:268]. 011 REQ-014 says only that the value is "read from the store at send time and never written to the channel config, a queue entry, a log or a run record" [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:191], which does not cover a URL rendered inside an error string. **Exact edit**: add to 011 REQ-009 "every URL is rendered with the token replaced by `bot<redacted>` before it reaches an error, a log or a queue entry", and add a test that a failed `getUpdates` prints no token.
+3. **P1 — the Telegram bot token travels in the request URL and no requirement redacts it.** 011 REQ-009 long-polls `getUpdates` [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:181], and the Bot API puts the token in the path — the reference implementation builds `https://api.telegram.org/bot123:ABC/getMe` [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/telegram/channel_tests.rs:268]. 011 REQ-014 says only that the value is "read from the store at send time and never written to the channel config, a queue entry, a log or a run record" [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:191], which does not cover a URL rendered inside an error string. **Exact edit**: add to 011 REQ-009 "every URL is rendered with the token replaced by `bot<redacted>` before it reaches an error, a log or a queue entry", and add a test that a failed `getUpdates` prints no token.
 
 4. **P1 — 011 reads the token at send time, but two transports need it before any send.** REQ-014 reads the value "at send time" [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:191], while Telegram long polling [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:181] and Slack `apps.connections.open` [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:182] need it to open the connection. A transport that resolves the token only when sending cannot start. **Exact edit**: change REQ-014 to "read at `start` and at every send, and never held in a field that outlives the call".
 
@@ -73,7 +73,7 @@ This is the security and failure-mode angle on the answer contract iteration 1 f
 - specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md:147-163,187-189
 - specs/system-skilled-bots/003-openbot-parity-build/010-conversations/spec.md:148
 - specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:112,170-200,209,249,283
-- specs/system-skilled-bots/context/tinychannels-main/src/providers/telegram/channel_tests.rs:268
+- specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/telegram/channel_tests.rs:268
 
 ## Assessment
 

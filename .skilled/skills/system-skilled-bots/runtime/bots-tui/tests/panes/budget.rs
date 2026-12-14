@@ -4,175 +4,131 @@
 
 //! The row budget: a large payload visits at most the body height.
 
-use std::time::{Duration, Instant};
-
-use ratatui::backend::TestBackend;
-use ratatui::Terminal;
-
 use super::support::*;
-use bots_tui::ids::Tab;
-use bots_tui::keys::Key;
-use bots_tui::model::{ActivityGroup, ActivityRow, RunState};
-use bots_tui::screens;
-use bots_tui::state::{ActivityKey, Msg, Payload, State};
-use bots_tui::update::update;
+use bots_tui::state::Payload;
 use bots_tui::Options;
 
-/// The text rows a 120x40 terminal leaves inside the pane's rule.
-const BODY_ROWS: usize = 36;
-
-/// The rows one page key moves by: every text row, since the pane's title stands on its rule.
-const PAGE_ROWS: usize = 36;
-
-/// One row of the large payload, named by its index.
-fn row(index: usize) -> ActivityRow {
-    ActivityRow {
-        bot_id: format!("b{index}"),
-        identity: "x".to_string(),
-        state: RunState::Failed,
-        at: NOW.to_string(),
-        actor: None,
-        run_id: Some(format!("r{index}")),
-        schedule: None,
-        ..ActivityRow::default()
+/// Stacked at 80x24, the bots panel keeps at least eight rows over its rule and the page under it
+/// keeps its composer and at least five transcript rows, on the titled frame and one row short of
+/// it, where the page's title stands on the panel's rule.
+#[test]
+fn stacked_budget_keeps_eight_panel_rows_and_a_usable_page() {
+    for rows in [24u16, 20] {
+        let mut state = base(80, rows);
+        land(&mut state, Payload::Inbox(inbox_fixture()));
+        state.chat_view.bot = Some(bots_tui::ids::BotId("hello".to_string()));
+        land(&mut state, Payload::Chat(chat_fixture()));
+        let split = bots_tui::layout::frame::state_split(&state);
+        let panel = split.sidebar.expect("80 columns stacks the bots");
+        assert!(split.stacked, "80x{rows}");
+        assert!(
+            panel.height.saturating_sub(1) >= 8,
+            "the panel keeps {} rows at 80x{rows}",
+            panel.height - 1
+        );
+        assert!(
+            bots_tui::layout::chat::chat_window_rows(&state) >= 5,
+            "the page keeps {} transcript rows at 80x{rows}",
+            bots_tui::layout::chat::chat_window_rows(&state)
+        );
+        let drawn = draw_frame(&state, 80, rows, Options::default());
+        assert!(
+            drawn[usize::from(split.main.y)..]
+                .iter()
+                .any(|row| row.contains("\u{276f} Enter to type")),
+            "the page draws no composer at 80x{rows}: {drawn:#?}"
+        );
     }
 }
 
-/// One group of the large payload, holding `count` rows from `first` on.
-fn group(id: String, title: String, first: usize, count: usize) -> ActivityGroup {
-    ActivityGroup {
-        id,
-        title,
-        rows: (first..first + count).map(row).collect(),
-    }
-}
-
-/// The 2,000 rows in one group that never folds, landed on the activity tab at 120x40.
-fn one_group() -> State {
-    let mut state = base(120, 40, Tab::Activity);
-    land(
-        &mut state,
-        Payload::Activity(vec![group(
-            "failed".to_string(),
-            "Failed".to_string(),
-            0,
-            2_000,
-        )]),
-    );
-    state
-}
-
-/// The 2,000 rows spread over 200 groups of ten, landed on the activity tab at 120x40.
-fn many_groups() -> State {
-    let mut state = base(120, 40, Tab::Activity);
-    let groups = (0..200)
-        .map(|n| group(format!("g{n}"), format!("g{n}"), n * 10, 10))
+/// A status read naming this many bots, each with its own id, so the panel has that many rows to
+/// lay out.
+fn many_bots(count: usize) -> bots_tui::model::StatusPayload {
+    let mut status = status_fixture();
+    status.rows = (0..count)
+        .map(|index| bots_tui::model::StatusRow {
+            kind: "bot".to_string(),
+            bot_id: format!("bot-{index:04}"),
+            ..bots_tui::model::StatusRow::default()
+        })
         .collect();
-    land(&mut state, Payload::Activity(groups));
-    state
+    status
 }
 
-/// The bot id and run id the activity selection names.
-fn selected_row(state: &State) -> (String, String) {
-    match state.activity_view.selected.as_ref() {
-        Some(ActivityKey::Run { bot_id, run_id, .. }) => (bot_id.clone(), run_id.clone()),
-        other => panic!("the activity selection is not a run: {other:?}"),
+/// Two thousand bots cost the panel no more than a frame's budget: the best of five whole-frame
+/// draws stays under 16 ms at the wide and the stacked size, and the panel draws only the rows its
+/// body holds, so the bots past the window never reach the frame.
+#[test]
+fn two_thousand_bots_draw_the_panel_under_16ms() {
+    for (cols, rows) in [(140u16, 40u16), (80, 24)] {
+        let mut state = base(cols, rows);
+        land(&mut state, Payload::Status(many_bots(2000)));
+        // A quiet group opens around the shown bot, so all two thousand stand in the open group.
+        state.chat_view.bot = Some(bots_tui::ids::BotId("bot-0000".to_string()));
+        let mut best = std::time::Duration::MAX;
+        let mut drawn = Vec::new();
+        for _ in 0..5 {
+            let start = std::time::Instant::now();
+            drawn = draw_frame(&state, cols, rows, Options::default());
+            best = best.min(start.elapsed());
+        }
+        assert!(
+            best < std::time::Duration::from_millis(16),
+            "a {cols}x{rows} frame of 2000 bots took {best:?}"
+        );
+        let named = drawn.iter().filter(|row| row.contains("bot-")).count();
+        assert!(
+            named > 0 && named <= usize::from(rows),
+            "{cols}x{rows} drew {named} bot rows"
+        );
+        assert!(
+            !drawn.iter().any(|row| row.contains("bot-1999")),
+            "{cols}x{rows} drew a bot past the window"
+        );
     }
 }
 
-/// The one frame row that carries the focus mark.
-fn focus_row(drawn: &[String]) -> &str {
-    let marked: Vec<&String> = drawn
+/// A bot name of wide characters is cut on a cell boundary in the panel, never through a
+/// character: the panel's row shows a whole-character start of the name and ends it on the
+/// ellipsis.
+#[test]
+fn a_wide_bot_name_is_cut_on_a_cell_boundary() {
+    let word = "\u{65e5}\u{672c}\u{8a9e}\u{306e}\u{9577}\u{3044}\u{540d}\u{524d}";
+    let name = word.repeat(4);
+    let mut state = base(140, 40);
+    let mut status = many_bots(0);
+    status.rows.push(bots_tui::model::StatusRow {
+        kind: "bot".to_string(),
+        bot_id: name.clone(),
+        ..bots_tui::model::StatusRow::default()
+    });
+    land(&mut state, Payload::Status(status));
+    state.chat_view.bot = Some(bots_tui::ids::BotId(name.clone()));
+    let drawn = draw_frame(&state, 140, 40, Options::default());
+    // The panel is the part of each row left of its rule.
+    let panel: Vec<String> = drawn
         .iter()
-        .filter(|line| line.contains('\u{276f}'))
+        .map(|row| row.split('\u{2502}').next().unwrap_or_default().to_string())
         .collect();
-    assert_eq!(
-        marked.len(),
-        1,
-        "one row carries the focus mark: {marked:?}"
-    );
-    marked[0].as_str()
-}
-
-/// The count a draw returns stays inside the list window and the body height.
-fn assert_within_budget(state: &State, count: usize) {
-    assert_eq!(state.body_rows(), BODY_ROWS, "the body band at 120x40");
-    assert_eq!(
-        state.page_rows(),
-        PAGE_ROWS,
-        "the page a key moves by at 120x40"
-    );
-    assert!(count >= 1, "the draw built no list line");
-    // The caption heads the list rather than sitting above it, so the list draws in every body
-    // row and a larger payload still costs no more than the body shows.
+    let row = panel
+        .iter()
+        .find(|row| row.contains('\u{65e5}'))
+        .unwrap_or_else(|| panic!("the panel draws no row of the wide name: {panel:#?}"));
     assert!(
-        count <= BODY_ROWS,
-        "the draw built {count} lines for a {BODY_ROWS} row window"
+        row.contains('\u{2026}'),
+        "the cut name ends on no ellipsis: {row:?}"
     );
-}
-
-/// A payload of 2,000 rows costs only the lines the body shows, however far the selection moves.
-#[test]
-fn two_thousand_rows_visit_at_most_the_body_height() {
-    let mut state = one_group();
-    let (_, count) = draw_body(&state, 120, 40, Options::default());
-    assert_within_budget(&state, count);
-
-    for _ in 0..40 {
-        update(&mut state, Msg::Key(Key::PageDown));
-    }
-    let (bot, run) = selected_row(&state);
-    assert_eq!(
-        run, "r1440",
-        "forty pages of 36 rows land on the 1,441st row"
-    );
-    assert_eq!(bot, "b1440", "the 1,441st row belongs to the 1,441st bot");
-    let (drawn, count) = draw_body(&state, 120, 40, Options::default());
-    assert_within_budget(&state, count);
+    // A wide character's second cell reads as a blank, so the blanks are dropped before the
+    // shown part is compared with the name.
+    let shown: String = row
+        .chars()
+        .skip_while(|c| *c != '\u{65e5}')
+        .take_while(|c| *c != '\u{2026}')
+        .filter(|c| *c != ' ')
+        .collect();
+    assert!(!shown.is_empty() && shown.len() < name.len(), "{row:?}");
     assert!(
-        focus_row(&drawn).contains("b1440"),
-        "the focus row does not hold b1440: {}",
-        focus_row(&drawn)
-    );
-
-    let mut state = many_groups();
-    for _ in 0..50 {
-        update(&mut state, Msg::Key(Key::PageDown));
-    }
-    let (bot, _) = selected_row(&state);
-    let (drawn, count) = draw_body(&state, 120, 40, Options::default());
-    assert_within_budget(&state, count);
-    assert!(
-        focus_row(&drawn).contains(&bot),
-        "the focus row does not hold {bot}: {}",
-        focus_row(&drawn)
-    );
-}
-
-/// Ten draws of the 2,000-row payload stay inside one 60 Hz frame.
-#[test]
-#[ignore = "a timing check the operator runs locally, so a loaded runner cannot fail the gate"]
-fn two_thousand_rows_draw_under_16ms() {
-    let state = one_group();
-    let opts = Options::default();
-    let mut terminal = Terminal::new(TestBackend::new(120, 40)).expect("the test terminal opens");
-    terminal
-        .draw(|frame| screens::draw(frame, &state, &opts))
-        .expect("the warm up frame draws");
-
-    let mut times = Vec::new();
-    for _ in 0..10 {
-        let start = Instant::now();
-        terminal
-            .draw(|frame| screens::draw(frame, &state, &opts))
-            .expect("the timed frame draws");
-        times.push(start.elapsed());
-    }
-    println!("ten draws of 2,000 rows: {times:?}");
-
-    let slowest = times.iter().max().copied().unwrap_or_default();
-    assert!(
-        slowest < Duration::from_millis(16),
-        "the slowest draw took {slowest:?}, over the 16 ms frame budget: {times:?}"
+        name.starts_with(shown.as_str()),
+        "the panel split a character: {shown:?}"
     );
 }

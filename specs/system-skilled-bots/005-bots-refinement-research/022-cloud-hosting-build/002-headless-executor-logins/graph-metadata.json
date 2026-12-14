@@ -1,0 +1,225 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/002-headless-executor-logins",
+  "spec_folder": "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/002-headless-executor-logins",
+  "parent_id": "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "headless executor logins",
+      "phase 2 headless executor logins",
+      "keychain free executor login",
+      "setup-token linux executor",
+      "headless executor logins plan",
+      "headless executor logins tasks",
+      "headless executor logins acceptance criteria",
+      "headless executor logins goal",
+      "headless executor logins implementation summary"
+    ],
+    "key_topics": [
+      "headless",
+      "executor",
+      "logins",
+      "phase",
+      "keychain",
+      "free",
+      "login",
+      "setup-token",
+      "linux",
+      "plan",
+      "tasks",
+      "acceptance"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".pi/custom-providers.md",
+      ".skilled/bin/bots.cjs",
+      "runtime/tests/README.md",
+      ".skilled/bin/lib/compiled-routing/013-live-activation/activation/system-cli-orchestration/manifest.json",
+      "specs/sk-doc/z_archive/019-skill-routing-refactor/015-router-unification-program/013-live-activation/activation/system-cli-orchestration/manifest.json",
+      ".skilled/bin/compiled-route-guard.cjs",
+      ".pi/models.json",
+      "tests/README.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "custom-providers.md",
+        "kind": "doc",
+        "path": ".pi/custom-providers.md",
+        "source": "derived"
+      },
+      {
+        "name": "bots.cjs",
+        "kind": "file",
+        "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "runtime/tests/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "manifest.json",
+        "kind": "config",
+        "path": ".skilled/bin/lib/compiled-routing/013-live-activation/activation/system-cli-orchestration/manifest.json",
+        "source": "derived"
+      },
+      {
+        "name": "compiled-route-guard.cjs",
+        "kind": "file",
+        "path": ".skilled/bin/compiled-route-guard.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "models.json",
+        "kind": "config",
+        "path": ".pi/models.json",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Review",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Data Flow",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Current Role",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "On a Linux host three executor logins break or change billing: the child env allowlist keeps `USER` and `LOGNAME` for the claude OAuth Keychain lookup, pi's repo providers read keys with a `!security` Keychain command, and Vibe's sign-in key read returns null off macOS, so Vibe falls back to a plain Mistral key that bills the API budget",
+    "created_at": "2026-12-12T19:16:16Z",
+    "last_save_at": "2026-12-13T00:47:26.537Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:ad16c0ac0e0a3de403fd9bb60e17c7ded247bc6f481c7678ee8d3e602d182b43",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "74d5947f9520a3c537f00fa6e7192054d25f7569b393b4804031706177d64f80",
+      "plan.md": "cd0c9d191b081c95e3e700947b044aa942446bdf9403c4df806a4949e0bacd89",
+      "tasks.md": "45eb54e126135b6471f46bedf14b55b4a003e4d08e5ce33b88d87582b68d3a2e",
+      "implementation-summary.md": "e379e67583c58dd9f8966ab1dc89c8c3a05b8e0c034cdf75e0de169a7f2b19af"
+    },
+    "last_active_at": null
+  }
+}

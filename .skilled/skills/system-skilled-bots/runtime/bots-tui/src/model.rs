@@ -153,7 +153,7 @@ pub struct ListenerRow {
     pub identity: String,
     /// The channel it listens on.
     pub channel: String,
-    /// `up` or `down`.
+    /// `up`, `degraded`, `credential-rejected`, `halted` or `down`.
     pub state: String,
     /// When the live listener took its lease, absent while down.
     pub since: Option<String>,
@@ -257,6 +257,24 @@ pub struct InboxItem {
     pub expires_at: String,
     /// The grant the item carries, when it carries one.
     pub grants: Option<Grant>,
+    /// The answer, once someone gave one. Absent on an open or expired item and in an older payload.
+    pub answer: Option<Answer>,
+}
+
+/// The answer an answered item carries.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct Answer {
+    /// What was answered, untrusted text.
+    pub text: String,
+    /// When it was answered, ISO 8601 UTC.
+    pub answered_at: String,
+    /// Who answered, absent when the record names no one.
+    pub by: Option<String>,
+    /// What the answer granted: once, deny or always. Absent in an older record.
+    pub scope: Option<String>,
+    /// The standing grant that gave the answer, absent when a person typed it.
+    pub grant_id: Option<String>,
 }
 
 /// A grant an inbox item carries.
@@ -428,6 +446,292 @@ pub struct Message {
     pub run_id: Option<String>,
     /// The human's actor name, or the literal `bot` on a bot message.
     pub by: String,
+}
+
+/// The `list --json` payload: every bot of the checkout once, in its most urgent group.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BoardPayload {
+    /// The payload contract major.
+    #[serde(default = "contract_one")]
+    pub version: u32,
+    /// The checkout's identity, absent while the checkout has none.
+    #[serde(default)]
+    pub identity: Option<String>,
+    /// One row per bot, grouped most urgent first.
+    pub rows: Vec<BoardRow>,
+}
+
+/// One bot on the board.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct BoardRow {
+    /// The bot's id.
+    pub id: String,
+    /// The group word: needs_you, failed, working, scheduled, done or idle.
+    pub group: String,
+    /// How many of the bot's questions are open.
+    pub open_items: u32,
+    /// The bot's schedule in words, absent when it has none.
+    pub schedule: Option<String>,
+    /// The next fire, absent when nothing is due.
+    pub next_fire_at: Option<String>,
+    /// The newest finished run, absent before the bot first finished one.
+    pub last_run: Option<BoardLastRun>,
+}
+
+/// The newest finished run of a board row.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct BoardLastRun {
+    /// The run's id, absent when the row names none.
+    pub run_id: Option<String>,
+    /// When the run was dispatched.
+    pub at: String,
+    /// How it ended: done, failed or stopped.
+    pub state: String,
+    /// Why it ended there, absent when the state says it all.
+    pub reason: Option<String>,
+}
+
+/// The `show <bot> --json` payload: one bot's timeline, schedule first, then oldest first.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TimelinePayload {
+    /// The payload contract major.
+    #[serde(default = "contract_one")]
+    pub version: u32,
+    /// The bot the timeline belongs to.
+    #[serde(default)]
+    pub bot_id: String,
+    /// Whether the transcript read: `ok` or `error`.
+    #[serde(default)]
+    pub transcript: String,
+    /// Whether the runs read: `ok` or `error`.
+    #[serde(default)]
+    pub runs: String,
+    /// Whether the questions read: `ok` or `error`.
+    #[serde(default)]
+    pub items: String,
+    /// True when older runs were left out to keep the newest ones.
+    #[serde(default)]
+    pub truncated: bool,
+    /// The entries in the order the page draws them.
+    pub entries: Vec<TimelineEntry>,
+}
+
+/// One timeline entry, told apart by its `kind` key.
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(tag = "kind", rename_all = "lowercase")]
+pub enum TimelineEntry {
+    /// The schedule line.
+    Schedule(ScheduleEntry),
+    /// One conversation message.
+    Message(MessageEntry),
+    /// One run.
+    Run(RunEntry),
+    /// One question.
+    Item(ItemEntry),
+    /// A kind this build does not know, skipped rather than failing the whole page.
+    #[serde(other)]
+    Unknown,
+}
+
+/// The schedule line of a timeline.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct ScheduleEntry {
+    /// What starts the bot, in words, absent when it cannot be said.
+    pub summary: Option<String>,
+    /// The next fire, absent when nothing is due.
+    pub next_fire_at: Option<String>,
+}
+
+/// One conversation message on a timeline.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct MessageEntry {
+    /// The message's id.
+    pub id: String,
+    /// When it was appended.
+    pub at: String,
+    /// Who wrote it.
+    pub role: Role,
+    /// The human's actor name, or the literal `bot`.
+    pub by: String,
+    /// The message text, which may hold line feeds.
+    pub text: String,
+    /// The run that wrote a bot message.
+    pub run_id: Option<String>,
+}
+
+/// One run on a timeline.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct RunEntry {
+    /// When the run was dispatched, queued or is due.
+    pub at: String,
+    /// The run's id, absent on a queued run.
+    pub run_id: Option<String>,
+    /// The run's state word: working, queued, done, failed or stopped.
+    pub state: String,
+    /// Who or what started the run.
+    pub actor: Option<String>,
+    /// Why the run ended where it did.
+    pub reason: Option<String>,
+    /// What the reason rests on.
+    pub detail: Option<String>,
+    /// What a live run is doing.
+    pub progress: Option<RunProgress>,
+}
+
+/// One question on a timeline.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct ItemEntry {
+    /// The item's id, the answer target.
+    pub id: ItemId,
+    /// When the bot asked.
+    pub at: String,
+    /// The item's kind, absent for a decision.
+    pub item_kind: Option<String>,
+    /// The question.
+    pub question: String,
+    /// The item's state.
+    pub state: ItemState,
+    /// The choices the item offers, empty for a decision.
+    #[serde(deserialize_with = "null_as_empty")]
+    pub options: Vec<String>,
+    /// When the item stops being answerable.
+    pub expires_at: String,
+    /// The answer, once someone gave one.
+    pub answer: Option<Answer>,
+    /// The grant the item carries.
+    pub grants: Option<Grant>,
+}
+
+/// The `grants list --json` payload: every standing grant still live in this checkout.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GrantsPayload {
+    /// The payload contract major.
+    #[serde(default = "contract_one")]
+    pub version: u32,
+    /// The live grants, in the order the CLI lists them.
+    pub grants: Vec<StandingGrant>,
+}
+
+/// One standing grant: an `always` answer that lets a bot act without asking until it expires.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct StandingGrant {
+    /// The grant's id, the revoke target.
+    pub grant_id: String,
+    /// The bot the grant lets act.
+    pub bot_id: String,
+    /// What the bot may do without asking.
+    pub kind: String,
+    /// Who answered `always`.
+    pub granted_by: String,
+    /// When the grant was given, ISO 8601 UTC.
+    pub granted_at: String,
+    /// When the grant stops, ISO 8601 UTC.
+    pub expires_at: String,
+}
+
+/// The `runs show <run-id> --json` payload: one run's record, read back.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RunShowPayload {
+    /// The payload contract major.
+    #[serde(default = "contract_one")]
+    pub version: u32,
+    /// The run.
+    pub run: RunDetail,
+}
+
+/// One run's detail: why it ended, when it ran and the steps it left a trace of.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct RunDetail {
+    /// The run's id.
+    pub run_id: String,
+    /// The bot that ran.
+    pub bot_id: String,
+    /// What started the run, such as `schedule` or `chat`.
+    pub source: String,
+    /// When the run was dispatched, ISO 8601 UTC.
+    pub dispatched_at: String,
+    /// How the run ended.
+    pub exit: RunExit,
+    /// How long the run took in minutes, absent when nothing was measured.
+    pub duration_minutes: Option<f64>,
+    /// What the run cost in US dollars, absent when nothing was measured.
+    pub cost_usd: Option<f64>,
+    /// The run asked for no update to be sent.
+    pub no_update: bool,
+    /// Each delivery the run attempted.
+    pub delivery: Vec<RunDelivery>,
+    /// The folder the run's evidence is in.
+    pub run_folder: String,
+    /// The tree the run kept, absent when it kept none.
+    pub worktree: Option<KeptTree>,
+    /// The run's final answer, absent when it left none.
+    pub answer: Option<String>,
+    /// The injection rules the request's text tripped, audit only.
+    pub injection_warnings: Vec<InjectionWarning>,
+}
+
+/// How a run ended.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct RunExit {
+    /// The exit reason word, such as `completed` or `timeout`.
+    pub reason: String,
+    /// The failure class, absent on a clean end.
+    pub class: Option<String>,
+    /// What the reason rests on.
+    pub detail: Option<String>,
+    /// The refusal that ended the run, absent when none did.
+    pub refusal: Option<String>,
+}
+
+/// One delivery a run attempted.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct RunDelivery {
+    /// The channel, such as `telegram`.
+    pub channel: String,
+    /// Where on the channel.
+    pub target: String,
+    /// Whether it went out.
+    pub state: String,
+    /// What the channel said back, absent when it said nothing.
+    pub evidence: Option<String>,
+}
+
+/// A tree a run kept rather than removed.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct KeptTree {
+    /// The tree's folder.
+    pub path: String,
+    /// The branch it has out, absent when none.
+    pub branch: Option<String>,
+    /// Why it was kept.
+    pub kept_reason: Option<String>,
+    /// What changed in it, as `git diff --shortstat` says.
+    pub diff_stat: Option<String>,
+}
+
+/// One injection rule a run's request tripped.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct InjectionWarning {
+    /// The rule's name.
+    pub rule: String,
+    /// How serious the rule is.
+    pub severity: String,
 }
 
 /// Who wrote a message.
@@ -797,6 +1101,71 @@ mod tests {
         )
         .expect("an inbox item with no options key parses");
         assert!(item.options.is_empty());
+    }
+
+    /// An answered item carries its answer and an older payload has no key, so both must parse.
+    #[test]
+    fn an_item_parses_with_and_without_its_answer() {
+        let answered: InboxItem = serde_json::from_str(
+            r#"{"id":"20261212T172019Z-9dc8d4fe","botId":"claude-ok","kind":null,"question":"Which channel?","state":"answered","at":"2026-12-12T17:20:19.720Z","options":["email","chat"],"expiresAt":"2026-12-19T17:20:19.720Z",
+                "answer":{"text":"email","answeredAt":"2026-12-12T17:20:19.720Z","by":"ada","scope":"once"},"grants":null}"#,
+        )
+        .expect("an answered item parses");
+        let answer = answered.answer.expect("the answer is kept");
+        assert_eq!(answer.text, "email");
+        assert_eq!(answer.scope.as_deref(), Some("once"));
+        assert!(answer.grant_id.is_none());
+
+        let older: InboxItem = serde_json::from_str(
+            r#"{"id":"20261125T211204Z-7c1e9a40","botId":"hello","question":"Ship the release?","state":"open","at":"2026-11-25T21:12:04.000Z","expiresAt":"2026-11-26T21:12:04.000Z"}"#,
+        )
+        .expect("an item with no answer key parses");
+        assert!(older.answer.is_none());
+    }
+
+    /// The board and timeline documents as `bots list --json` and `bots show --json` print them.
+    #[test]
+    fn the_list_and_show_documents_parse() {
+        let board: BoardPayload = serde_json::from_str(
+            r#"{"version":1,"identity":"acme/tool","rows":[
+                {"id":"needs-decision","group":"needs_you","openItems":1,"schedule":null,"nextFireAt":null,"lastRun":null},
+                {"id":"manual-ok","group":"done","openItems":0,"schedule":null,"nextFireAt":null,
+                 "lastRun":{"runId":"20261212T172016Z-d8cc2f67","at":"2026-12-12T17:20:16.549Z","state":"done","reason":null}}]}"#,
+        )
+        .expect("a list document parses");
+        assert_eq!(board.rows.len(), 2);
+        assert_eq!(board.rows[0].group, "needs_you");
+        assert_eq!(board.rows[0].open_items, 1);
+        assert_eq!(
+            board.rows[1]
+                .last_run
+                .as_ref()
+                .map(|run| run.state.as_str()),
+            Some("done")
+        );
+
+        let timeline: TimelinePayload = serde_json::from_str(
+            r#"{"version":1,"botId":"digest","transcript":"error","runs":"ok","items":"ok","truncated":false,"entries":[
+                {"kind":"schedule","summary":"every day at 09:00","nextFireAt":"2026-12-13T09:00:00.000Z"},
+                {"kind":"message","id":"m1","at":"2026-12-12T09:00:00.000Z","role":"human","by":"ada","text":"ship it?","runId":null},
+                {"kind":"run","at":"2026-12-12T09:01:00.000Z","runId":"r1","state":"failed","actor":"ada","reason":"timeout","detail":null,"progress":null},
+                {"kind":"item","id":"item-1","at":"2026-12-12T09:02:00.000Z","itemKind":null,"question":"Merge?","state":"open","options":null,"expiresAt":"2099-01-01T00:00:00.000Z","answer":null,"grants":null},
+                {"kind":"hologram","at":"2026-12-12T09:03:00.000Z"}]}"#,
+        )
+        .expect("a show document parses");
+        assert_eq!(timeline.transcript, "error");
+        assert_eq!(timeline.entries.len(), 5);
+        assert!(
+            matches!(&timeline.entries[0], TimelineEntry::Schedule(line) if line.summary.as_deref() == Some("every day at 09:00"))
+        );
+        assert!(
+            matches!(&timeline.entries[1], TimelineEntry::Message(turn) if turn.role == Role::Human)
+        );
+        assert!(matches!(&timeline.entries[2], TimelineEntry::Run(run) if run.state == "failed"));
+        assert!(
+            matches!(&timeline.entries[3], TimelineEntry::Item(item) if item.state == ItemState::Open && item.options.is_empty())
+        );
+        assert_eq!(timeline.entries[4], TimelineEntry::Unknown);
     }
 
     #[test]

@@ -214,7 +214,17 @@ export function renderSystemdUnits(job: Record<string, unknown>): Result<Systemd
     const value = job[key];
     if (typeof value === 'string' && hasControl(value)) return invalid(key);
   }
-  const keptAlive = job.KeepAlive === true;
+  // launchd's KeepAlive is true for a job started again after any exit, or a dictionary whose
+  // SuccessfulExit false starts it again only after a failed one. Any other shape has no unit form.
+  const keepAlive = job.KeepAlive;
+  const onFailureOnly =
+    keepAlive !== null &&
+    typeof keepAlive === 'object' &&
+    !Array.isArray(keepAlive) &&
+    Object.keys(keepAlive).length === 1 &&
+    (keepAlive as Record<string, unknown>).SuccessfulExit === false;
+  if (keepAlive !== undefined && keepAlive !== true && keepAlive !== false && !onFailureOnly) return invalid('KeepAlive');
+  const keptAlive = keepAlive === true || onFailureOnly;
   const interval = job.StartInterval;
   const calendar = job.StartCalendarInterval;
   const queues = job.QueueDirectories;
@@ -236,7 +246,7 @@ export function renderSystemdUnits(job: Record<string, unknown>): Result<Systemd
   // drain at once while a request still waits in the folder, so the service holds the throttle itself.
   if (queues !== undefined && throttle !== null) service.push(`ExecStartPost=/bin/sleep ${throttle}`);
   if (keptAlive) {
-    service.push('Restart=always');
+    service.push(onFailureOnly ? 'Restart=on-failure' : 'Restart=always');
     service.push(`RestartSec=${throttle ?? 10}`);
   }
   if (typeof job.StandardOutPath === 'string') service.push(`StandardOutput=append:${escapeSpecifiers(job.StandardOutPath)}`);

@@ -7,7 +7,7 @@ service, a database server, a container or a sign-in.
 
 OpenBot frames a bot as eight parts in four pairs, and says so in one table: "Everything else in
 OpenBot is one of eight things a Bot has. They come in four pairs, and each one answers a single
-question." [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:6]
+question." [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:6]
 
 | Pair | Part | The question it answers |
 |---|---|---|
@@ -20,7 +20,7 @@ question." [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/how-open
 | Answers to you | Approvals | When does it stop and ask me? |
 | Answers to you | Activity | What did it do? |
 
-[SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:9]
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:9]
 
 ---
 
@@ -30,12 +30,12 @@ question." [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/how-open
 
 **What OpenBot does.** "A conversation is where you give a Bot work and where it reports back. You
 can write, talk, or send a file. A conversation can hold more than one Bot, and each takes the part
-of the work that is its job." [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:30]
+of the work that is its job." [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:30]
 
 **What the other repos do better.** openhuman's terminal client is the strongest evidence that a
 conversation surface does not need a desktop: it is "a conversation-first terminal frontend", and
 its chat "uses the same `web_chat` surface the desktop app drives".
-[SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/lib.rs:6]
+[SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/lib.rs:6]
 
 **What skilled bots has today.** No conversation surface. A bot is a `BOT.md` file run headless by
 hand, on a schedule or from a queue; the person reads a delivery message, not a transcript.
@@ -46,10 +46,10 @@ is item 7 of the build order and depends on the six items before it.
 ### Routines
 
 **What OpenBot does.** "A routine is a standing instruction: something a Bot carries out on a
-schedule instead of waiting to be asked." [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:3]
+schedule instead of waiting to be asked." [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:3]
 Every routine is one sentence in four parts: What, Starts, Does, Until — and Starts can be a time,
 an event ("a new email, a pull request"), or now.
-[SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:42]
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:42]
 
 **What the other repos do better.** Nothing beats the four-part sentence. It is the single best
 idea in the set: it makes a routine readable to a person and checkable by a machine at once.
@@ -67,13 +67,13 @@ triggers do not change.
 
 **What OpenBot does.** "Memory is what a Bot knows about you and your work... Facts you add are
 shared with all your Bots. Facts a Bot picks up while working stay with that Bot."
-[SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:61]
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:61]
 It is scoped per organization and per person, and a single-person install keeps no memory at all.
-[SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi/memory.yaml:10]
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi/memory.yaml:10]
 
 **What the other repos do better.** OpenGhost keeps one bounded memory for the user across all
 chats — `LIMITS = { text: 400, records: 60, crowded: 28, chars: 3600 }` — and has a model rewrite it
-shorter once it is crowded. [SOURCE: specs/system-skilled-bots/context/OpenGhost-main/memory.js:11]
+shorter once it is crowded. [SOURCE: specs/system-skilled-bots/context/repositories/OpenGhost-main/memory.js:11]
 That is the smallest memory that still stays useful.
 
 **What skilled bots has today.** Nothing: `grep -rn "memory" runtime/lib/*.ts` returns zero hits.
@@ -90,12 +90,12 @@ Size: one module and one file shape. Risk: low.
 **What OpenBot does.** "A skill is a named way of doing a task, called with `/`... A skill is made
 in one of three ways: you write it, you show the Bot the task once and it records the steps, or
 OpenBot proposes one from your conversations."
-[SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:67]
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:67]
 
 **What the other repos do better.** hermes-muse's companion skill is the cleanest skill folder in
 the set: 31 lines of `SKILL.md` over 21 references, with one generated reference that "no other page
 repeats" and a rule that code owns the bookkeeping and the skill must never imitate it in prose.
-[SOURCE: specs/system-skilled-bots/context/hermes-muse-main/skills/companion/SKILL.md:12]
+[SOURCE: specs/system-skilled-bots/context/repositories/hermes-muse-main/skills/companion/SKILL.md:12]
 
 **What skilled bots has today.** The format, already: a folder with `SKILL.md`, a README, graph
 metadata and references, discovered automatically from valid frontmatter with no registration step.
@@ -111,12 +111,12 @@ already exists.
 
 **What OpenBot does.** "An app is a service the Bot uses as you: Google Sheets, Gmail, Notion. You
 connect an app once, on the Connections page. The Bot never sees your sign-in. A service that takes
-a key gets it from your vault." [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:74]
+a key gets it from your vault." [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:74]
 
 **What the other repos do better.** Nothing here is better; the vault rule is the good part. "The
 vault is yours... A Bot never sees what is in it: OpenBot fills the page or signs the app in, and the
 secret stays out of the conversation and out of memory."
-[SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:107]
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:107]
 
 **What skilled bots has today.** MCP servers and Code Mode, plus a secret check on every answer and
 on every dispatched prompt. There is no vault: a secret is an environment variable the run can read.
@@ -130,7 +130,7 @@ items depends on it.
 **What OpenBot does.** "The Bot has a computer with a browser, a command line and files that stay
 between tasks. It signs in with a login from your vault... When a page needs you, such as a passkey
 or a code on your phone, you take control, do that step, and hand it back."
-[SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:80]
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:80]
 
 **What the other repos do better.** Nothing. OpenBot's hand-back is the right shape and no other
 repo in the set does it better.
@@ -148,14 +148,14 @@ team can do by hand.
 
 **What OpenBot does.** "Approvals decide when a Bot stops and asks. Sending, sharing, posting and
 deleting ask every time. Paying is always handed to you."
-[SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:88]
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:88]
 The order is fixed and the first answer wins: kinds of action, then rules, then auto-review, then
 extra vigilant — and "the strictest one that matches wins".
-[SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md:3]
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md:3]
 
 **What the other repos do better.** hermes-muse's staged-write pinning: a staged write is pinned to
 the exact entry it matched, and once a cleanup changed that entry the approval is refused.
-[SOURCE: specs/system-skilled-bots/context/hermes-muse-main/skills/companion/references/memory.md:20]
+[SOURCE: specs/system-skilled-bots/context/repositories/hermes-muse-main/skills/companion/references/memory.md:20]
 
 **What skilled bots has today.** The needs-you item: the runner writes one item when the child
 prints a `[NEEDS-DECISION]` line, the run ends `awaiting-decision` with exit 5, and an open item
@@ -170,12 +170,12 @@ the needs-you item. Size: a doc plus one check. Risk: low.
 
 **What OpenBot does.** "Activity is the record of what a Bot did: what it read, changed and sent,
 what it was refused, and what you approved. Approvals are the check before an action. Activity is
-the check after." [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:95]
+the check after." [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:95]
 
 **What the other repos do better.** openhuman's activity projection is bounded and has six statuses
 — running, done, failed, needs input, cancelled, stale — which is one more than a run record needs
 and one fewer than a dashboard.
-[SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/activity.rs:6]
+[SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/activity.rs:6]
 
 **What skilled bots has today.** Run records, a SQLite status index with `runs`, `deliveries` and
 `items` tables, and `bots status`. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:165]
@@ -194,9 +194,9 @@ The proof is openhuman, which ships both clients and shares the surface between 
 client is "a conversation-first terminal frontend... built with ratatui and crossterm", embedding the
 core in-process with no HTTP server or sidecar, and it covers "login, saved conversations,
 model/agent selection, approvals, tools, child-run inspection, and diagnostics" through the existing
-core contracts. [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/README.md:3]
+core contracts. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/README.md:3]
 Its chat "uses the same `web_chat` surface the desktop app drives", so the terminal is not a lesser
-client. [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/lib.rs:6]
+client. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/lib.rs:6]
 
 All four surfaces are there:
 
@@ -207,20 +207,20 @@ All four surfaces are there:
 | Activity feed | Bounded tool and child-run projections with six statuses |
 | Routine list | A table; the one surface openhuman does not have as a tab, and the one that needs no new idea |
 
-[SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/app/overlays.rs:13]
-[SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/activity.rs:1]
+[SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/app/overlays.rs:13]
+[SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/activity.rs:1]
 
 **What a desktop shell adds.** OpenBot's Tauri app is not a chat client with a nicer window. Its
 ownership table is explicit: the window owns screens and holds no credentials, and the native side
 owns "Engine install, deployment layout, images, Compose, host processes, secrets, Stop and Quit".
-[SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/desktop-install.md:165]
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/desktop-install.md:165]
 Its install requires Docker Desktop or Podman Desktop first.
-[SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/desktop-install.md:17]
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/desktop-install.md:17]
 So the desktop's unique value is installing and supervising a container stack. A runtime that boots
 in-process has nothing to install and nothing to supervise.
 
 **The one caveat.** openhuman's TUI is GPL-3.0, so its code cannot be lifted into this tree; only
-its shape transfers. [SOURCE: specs/system-skilled-bots/context/openhuman-main/LICENSE:2]
+its shape transfers. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:2]
 
 ---
 
@@ -249,11 +249,11 @@ Point `SKILLED_BOTS_STATE_ROOT` at one shared path and the memory is shared.
 1. **No sign-in.** OpenBot's own single-person install has none: "It signs nobody in, so it has
    neither OAuth nor API keys, and the operations that manage keys and sessions answer 503 with the
    code SIGN_IN_UNAVAILABLE."
-   [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi/common.yaml:57]
+   [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi/common.yaml:57]
    A few people on one machine already have an OS identity; a session would only duplicate it.
 2. **Two roles, not three.** OpenBot has `owner | admin | member`, where an owner or an admin
    governs "its people, its sign-in and its policy".
-   [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi/common.yaml:893]
+   [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi/common.yaml:893]
    With no sign-in there is no sign-in to govern, so `admin` collapses into `owner`. Keep `owner`
    for whoever installed the jobs and `member` for everyone else, in one `operators.json` under the
    state root, read by `bots answer` before it writes.
@@ -271,12 +271,12 @@ not about the part's quality.
 
 | Skipped | What it is | Why we do not need it |
 |---|---|---|
-| Kubernetes | Release promotion around an `openbot` Helm chart, checking the manifest image digest and chart checksum before invoking Helm [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/kubernetes-upgrades.md:3] | A small team does not run a cluster, and the chart's value is release promotion, not running a bot |
-| Managed upgrades | A management agent the chart installs into the cluster, connecting to CopilotKit's management service by default [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/managed-upgrades.md:3] | It is a vendor service tied to that chart; with no chart there is nothing to manage |
-| Multi-tenant | Memory scoped per organization, where a memory named from another organization answers not found [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi/memory.yaml:13] | A small team is one organization, so the second scope is a branch nothing takes |
-| Enterprise roles | An `admin` tier that governs people, sign-in and policy [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi/common.yaml:893] | There is no sign-in for it to govern |
-| Mobile | A full React Native app, 632 files under `mobile/` [SOURCE: specs/system-skilled-bots/context/OpenBot-main/mobile/package.json:2] | A phone cannot run a launchd job, and the terminal is the client |
-| PostgreSQL and Compose | Even the personal edition runs PostgreSQL, the one computer and the server [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/personal-edition.md:33] | The runtime is a Node CLI with a SQLite index; a database server and a container supervisor are the desktop shell's job |
+| Kubernetes | Release promotion around an `openbot` Helm chart, checking the manifest image digest and chart checksum before invoking Helm [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/kubernetes-upgrades.md:3] | A small team does not run a cluster, and the chart's value is release promotion, not running a bot |
+| Managed upgrades | A management agent the chart installs into the cluster, connecting to CopilotKit's management service by default [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/managed-upgrades.md:3] | It is a vendor service tied to that chart; with no chart there is nothing to manage |
+| Multi-tenant | Memory scoped per organization, where a memory named from another organization answers not found [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi/memory.yaml:13] | A small team is one organization, so the second scope is a branch nothing takes |
+| Enterprise roles | An `admin` tier that governs people, sign-in and policy [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi/common.yaml:893] | There is no sign-in for it to govern |
+| Mobile | A full React Native app, 632 files under `mobile/` [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/mobile/package.json:2] | A phone cannot run a launchd job, and the terminal is the client |
+| PostgreSQL and Compose | Even the personal edition runs PostgreSQL, the one computer and the server [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/personal-edition.md:33] | The runtime is a Node CLI with a SQLite index; a database server and a container supervisor are the desktop shell's job |
 
 ---
 
@@ -284,8 +284,8 @@ not about the part's quality.
 
 Licences first, because two of the most attractive pieces are unusable as code: OpenBot, OpenGhost
 and hermes-muse are MIT; OpenMausBot, rakazo, turnstone and buzz are Apache-2.0; openhuman is
-GPL-3.0. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/LICENSE:1]
-[SOURCE: specs/system-skilled-bots/context/openhuman-main/LICENSE:2]
+GPL-3.0. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/LICENSE:1]
+[SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:2]
 
 | Lift | Repo and path | Licence | What it gives us |
 |---|---|---|---|

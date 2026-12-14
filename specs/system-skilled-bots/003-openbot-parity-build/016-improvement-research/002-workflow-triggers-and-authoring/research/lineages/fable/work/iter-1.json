@@ -1,6 +1,6 @@
 {
   "status": "complete",
-  "focus": "Frontier node F-1-002 (depth 1, scope web search on the ClickUp, GitHub and Linear webhook docs, specs/system-skilled-bots/context/OpenBot-main/docs/routines.md): How do the ClickUp, GitHub and Linear webhook models deliver events, and how do they sign payloads, deduplicate deliveries and bound the replay window, so that a ClickUp task moving to a code review status can start a skilled bots run safely?",
+  "focus": "Frontier node F-1-002 (depth 1, scope web search on the ClickUp, GitHub and Linear webhook docs, specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md): How do the ClickUp, GitHub and Linear webhook models deliver events, and how do they sign payloads, deduplicate deliveries and bound the replay window, so that a ClickUp task moving to a code review status can start a skilled bots run safely?",
   "newInfoRatio": 1.0,
   "noveltyJustification": "First iteration of the lineage, so all 11 findings are new to the packet.",
   "keyQuestions": ["How do the ClickUp, GitHub and Linear webhook models deliver events, and how do they sign payloads, deduplicate deliveries and bound the replay window, so that a ClickUp task moving to a code review status can start a skilled bots run safely?"],
@@ -22,9 +22,9 @@
     ".skilled/skills/system-skilled-bots/runtime/lib/request-record.ts:117",
     ".skilled/skills/system-skilled-bots/runtime/lib/channel-whatsapp.ts:5",
     ".skilled/bin/bots.cjs:211",
-    "specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:19",
-    "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/routines/events.ts:6",
-    "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:18"
+    "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:19",
+    "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/routines/events.ts:6",
+    "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:18"
   ],
   "questionNode": {"id": "q-F-1-002", "label": "Webhook delivery, signing, dedup and replay for ClickUp, GitHub and Linear"},
   "findings": [
@@ -37,7 +37,7 @@
     {"label": "The runtime already turns an event into a queued run: bots enqueue takes a source and an event id, the key is source:eventId, and an exclusive seen marker makes a re-sent event a duplicate.", "sources": [".skilled/bin/bots.cjs", ".skilled/skills/system-skilled-bots/runtime/lib/request-record.ts", ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts"]},
     {"label": "The WhatsApp transport is a reusable intake pattern: loopback-only listener behind the operator's tunnel, constant-time HMAC over raw bytes before parse, a 2 MB body cap and a 200 only after the message is durable.", "sources": [".skilled/skills/system-skilled-bots/runtime/lib/channel-whatsapp.ts"]},
     {"label": "A definition can declare only cron, queue, git-hook or manual with closed key lists, and a queued request carries a prompt but no event payload, so an event source and its filter have no place to be declared and the filter must run at intake.", "sources": [".skilled/skills/system-skilled-bots/runtime/lib/definition.ts", ".skilled/skills/system-skilled-bots/runtime/lib/request-record.ts"]},
-    {"label": "OpenBot models an event start as a goal trigger with a kind per source, a filter of event types plus one dotted field path equal to a value, a replaceable per-trigger secret and an enabled flag under which a trigger acknowledges deliveries without starting a run.", "sources": ["specs/system-skilled-bots/context/OpenBot-main/app/src/lib/routines/events.ts", "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts", "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilterField.ts", "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts"]},
+    {"label": "OpenBot models an event start as a goal trigger with a kind per source, a filter of event types plus one dotted field path equal to a value, a replaceable per-trigger secret and an enabled flag under which a trigger acknowledges deliveries without starting a run.", "sources": ["specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/routines/events.ts", "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts", "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilterField.ts", "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts"]},
     {"label": "The intake cannot be a bot: enqueue, run, drain and schedule are refused to a bot child, so a listener or poller must be an operator-side runtime process and a poller bot that enqueues a reviewer bot is ruled out.", "sources": [".skilled/bin/bots.cjs"]}
   ],
   "ruledOut": [

@@ -624,10 +624,6 @@ test('setup keeps a host-relative specs alias out of the ignore list', () => {
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 3. MISTRAL VIBE AND DSH RUNTIMES
-// ─────────────────────────────────────────────────────────────────────────────
-
-// ─────────────────────────────────────────────────────────────────────────────
 // 3. RETIRED ENTRIES
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -694,10 +690,10 @@ test('a run that linked a since-retired entry still unlinks it', () => {
   assert.equal(fs.lstatSync(path.join(root, 'repo-rules'), { throwIfNoEntry: false }), undefined);
 });
 
-// Both folders are linked whole like every other runtime folder. A link that
+// The folder is linked whole like every other runtime folder. A link that
 // names no runtime keeps only the ones the project already has, so a project
 // without the folder must not be handed one.
-for (const [runtime, folder] of [['vibe', '.vibe'], ['dsh', '.dsh']]) {
+for (const [runtime, folder] of [['vibe', '.vibe']]) {
   test(`--runtimes ${runtime} links ${folder}, and a link without --runtimes leaves it out`, () => {
     const { source, root } = buildFixture();
     writeFile(path.join(source, folder, 'fixture.txt'), `${runtime} fixture\n`);

@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/002-runtime-hosting-support",
+  "spec_folder": "system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/002-runtime-hosting-support",
+  "parent_id": "system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "runtime hosting support",
+      "phase 2 runtime hosting support",
+      "runtime hosting support plan",
+      "runtime hosting support tasks",
+      "runtime hosting support acceptance criteria",
+      "runtime hosting support goal",
+      "runtime hosting support implementation summary"
+    ],
+    "key_topics": [
+      "runtime",
+      "hosting",
+      "support",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary",
+      "skilled"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".skilled/hooks/session-handover/lib/relaunch-core.cjs",
+      ".skilled/skills/sk-doc/scripts/tests/test_rule_experiment.py",
+      ".cursor/hooks.json",
+      ".devin/hooks.v1.json",
+      ".skilled/hooks/session-handover/pi/session-handover.test.ts",
+      "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/scripts/residue-check.cjs",
+      ".skilled/hooks/shared/tests/dsh-llm.test.mjs",
+      ".skilled/hooks/shared/tests/dsh-plugin-harness.mjs",
+      ".skilled/hooks/README.md",
+      "runtime/tests/hooks/spec-gate-devin.test.mjs",
+      "runtime/tests/hook-adapter-runtime-label.vitest.ts",
+      ".skilled/commands/doctor/assets/symlink-manifest.json",
+      ".skilled/scripts/git-hooks/tests/pre-commit.test.sh",
+      ".skilled/scripts/orphan-mcp-sweeper.sh"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "relaunch-core.cjs",
+        "kind": "file",
+        "path": ".skilled/hooks/session-handover/lib/relaunch-core.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "test_rule_experiment.py",
+        "kind": "file",
+        "path": ".skilled/skills/sk-doc/scripts/tests/test_rule_experiment.py",
+        "source": "derived"
+      },
+      {
+        "name": "hooks.json",
+        "kind": "config",
+        "path": ".cursor/hooks.json",
+        "source": "derived"
+      },
+      {
+        "name": "hooks.v1.json",
+        "kind": "config",
+        "path": ".devin/hooks.v1.json",
+        "source": "derived"
+      },
+      {
+        "name": "session-handover.test.ts",
+        "kind": "test",
+        "path": ".skilled/hooks/session-handover/pi/session-handover.test.ts",
+        "source": "derived"
+      },
+      {
+        "name": "residue-check.cjs",
+        "kind": "file",
+        "path": "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/scripts/residue-check.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "dsh-llm.test.mjs",
+        "kind": "file",
+        "path": ".skilled/hooks/shared/tests/dsh-llm.test.mjs",
+        "source": "derived"
+      },
+      {
+        "name": "dsh-plugin-harness.mjs",
+        "kind": "file",
+        "path": ".skilled/hooks/shared/tests/dsh-plugin-harness.mjs",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": ".skilled/hooks/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "spec-gate-devin.test.mjs",
+        "kind": "file",
+        "path": "runtime/tests/hooks/spec-gate-devin.test.mjs",
+        "source": "derived"
+      },
+      {
+        "name": "hook-adapter-runtime-label.vitest.ts",
+        "kind": "test",
+        "path": "runtime/tests/hook-adapter-runtime-label.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "symlink-manifest.json",
+        "kind": "config",
+        "path": ".skilled/commands/doctor/assets/symlink-manifest.json",
+        "source": "derived"
+      },
+      {
+        "name": "pre-commit.test.sh",
+        "kind": "script",
+        "path": ".skilled/scripts/git-hooks/tests/pre-commit.test.sh",
+        "source": "derived"
+      },
+      {
+        "name": "orphan-mcp-sweeper.sh",
+        "kind": "script",
+        "path": ".skilled/scripts/orphan-mcp-sweeper.sh",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Skilled hosts Cursor, Devin and DeepSeek Harness in a per-runtime folder under almost every hook, in three session readers, a `dsh` package, two decision sweeps and a relaunch core",
+    "created_at": "2026-12-13T12:55:25Z",
+    "last_save_at": "2026-12-13T13:55:39.842Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:978af263ce1487638f42807abe946411a21b5498af9b986f69a3f132b5259f55",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "48f167a31c6a154e142e7791ab22ed552d5bef2daf9bce05fb4a2a9dc378e8a4",
+      "plan.md": "04823ddee92cd27c680b5109b0f80dfa5618d15964931217e74e4949da010a1f",
+      "tasks.md": "61fb3da27a279839ab44a1d736c93de17b79dd9b0cb6ee03f346e50bae5ac3be",
+      "implementation-summary.md": "527b6d6ad9d544606d71c1232bc3d15fc01ce301c4d82d0f4fe4c0713dbccced"
+    },
+    "last_active_at": null
+  }
+}

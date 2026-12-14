@@ -9,18 +9,35 @@
 // has no cycle.
 
 import { createHash, randomBytes } from 'node:crypto';
-import { closeSync, linkSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync, writeSync } from 'node:fs';
+import { closeSync, linkSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync, writeSync } from 'node:fs';
 import { uptime } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 
 import { channelFolder, ensureChannelState, STATE_DIR_MODE, STATE_FILE_MODE, writeStateFile } from './state-root.js';
 
+import type { PartForm } from './channel-format.js';
+
 // ───────────────────────────────────────────────────────────────────
 // 1. TYPES
 // ───────────────────────────────────────────────────────────────────
 
-/** The five chat transports an adapter can serve. */
-export type ChannelName = 'terminal' | 'telegram' | 'slack' | 'signal' | 'whatsapp';
+/**
+ * Every channel name, in the order the runtime reports them. This is the one
+ * list a new channel is added to: the type, the network list and every list
+ * the delivery, conversation and CLI code reads are derived from it.
+ */
+export const CHANNEL_NAMES = ['terminal', 'telegram', 'slack', 'signal', 'whatsapp', 'ntfy', 'discord', 'teams', 'webpush', 'imessage', 'sms', 'email', 'matrix'] as const;
+
+/** The chat transports an adapter can serve. */
+export type ChannelName = (typeof CHANNEL_NAMES)[number];
+
+/** A transport that reaches a chat over the network, every channel but the local terminal. */
+export type NetworkChannelName = Exclude<ChannelName, 'terminal'>;
+
+/** The network transports, in the order the runtime reports them. */
+export const NETWORK_CHANNEL_NAMES: readonly NetworkChannelName[] = Object.freeze(
+  CHANNEL_NAMES.filter((name): name is NetworkChannelName => name !== 'terminal'),
+);
 
 /** The chat a message arrived in or is sent to. */
 export interface ChannelConversation {
@@ -74,6 +91,10 @@ export interface ChannelOutboundIntent {
   threadId?: string | null;
   /** The platform thread the chat message that started the run came from, so every reply of that run lands in the same thread. Absent or null outside a thread. */
   chatThreadId?: string | null;
+  /** True when the text is Markdown the transport renders in its own dialect. Absent, null or false sends the text as it is. */
+  markdown?: boolean | null;
+  /** Set on a file intent: the file to upload, which the transport checks against its allowed roots before it reads a byte. Absent or null on every other kind. */
+  filePath?: string | null;
 }
 
 /** What a successful send produced, so a later edit can address the same messages. */
@@ -89,12 +110,73 @@ export interface ChannelSendError {
   unsupported: boolean;
   retryable: boolean;
   sentBeforeError: boolean;
+  /**
+   * Set only where the provider's answer proves nothing was posted, for a
+   * reason the rich form can cause, so the part may go out once more as its
+   * fallback. Each transport sets it from its own list of such answers, and
+   * an answer off that list, however final it looks, never sets it. Read by
+   * the drain and never stored.
+   */
+  formRefused?: boolean;
+  /**
+   * Set with sentBeforeError by a transport whose provider dedupes a repeated
+   * send by a key the transport derives from the queue entry, so a send that
+   * may have landed can be tried again and still lands once. Absent on every
+   * other error.
+   */
+  idempotentRetry?: boolean;
 }
 
 /** A send either produced a receipt or a named error. */
 export type ChannelSendResult =
   | { ok: true; receipt: ChannelReceipt }
   | { ok: false; error: ChannelSendError };
+
+/**
+ * Where one send of a long message starts and how it reports each part, so
+ * the caller can record every part as it lands and a later send resumes at
+ * the first part that did not land rather than posting a landed part again.
+ *
+ * With a cursor, the error a send reports describes the part that failed and
+ * nothing before it: an earlier part that landed is already on the caller's
+ * record, so it never turns a later failure into one that may have landed.
+ * A send with no cursor keeps the whole-message rule.
+ */
+export interface SendCursor {
+  /** The parts an earlier send fixed, posted as they are, or null when no part has landed yet, so the transport cuts the text itself. */
+  parts: readonly string[] | null;
+  /** The first part to post. Zero when parts is null. */
+  fromPart: number;
+  /** Told the cut once, before the first post, when parts is null. */
+  plan(parts: readonly string[]): void;
+  /** Told each part as it lands, with the platform id it produced, before the next part is posted. A transport that sent the part in a lower form than asked names that form, so the receipt says what went out. */
+  landed(part: number, platformMessageId: string, form?: PartForm): void;
+}
+
+/**
+ * The parts one send posts and the part it starts at.
+ *
+ * A send with no fixed parts cuts the text with the transport's own cut and
+ * reports that cut, so a resumed send posts exactly the parts the first send
+ * planned even when the cut has changed since.
+ */
+export function cursorParts(cut: () => string[], cursor: SendCursor | undefined): { parts: string[]; fromPart: number } {
+  if (cursor === undefined || cursor.parts === null) {
+    const parts = cut();
+    cursor?.plan(parts);
+    return { parts, fromPart: 0 };
+  }
+  return { parts: [...cursor.parts], fromPart: Math.max(0, Math.min(cursor.fromPart, cursor.parts.length)) };
+}
+
+/**
+ * Whether a part landed earlier in this send that no caller recorded. Only
+ * then does a later failure have to read as one that may have landed, because
+ * a caller with no record of that part would post it again.
+ */
+export function landedUnrecorded(cursor: SendCursor | undefined, landedInThisSend: number): boolean {
+  return cursor === undefined && landedInThisSend > 0;
+}
 
 /** Where a running adapter delivers what it receives. */
 export interface ChannelSink {
@@ -107,7 +189,46 @@ export interface ChannelDescriptor {
   chunkLimit: number;
   chunkUnit: 'utf8-bytes' | 'code-points';
   ackPolicy: 'after-seen-record' | 'none';
+  /**
+   * How long the provider may deliver one message again, in milliseconds, so a
+   * seen record outlives every redelivery. Null on a transport that keeps no
+   * seen records, and on one whose seen records are never pruned.
+   */
+  redeliveryWindowMs: number | null;
+  /** How well the transport proves who sent a message, which decides the verbs a chat on it may use. */
+  tier: ChannelTier;
+  /** The least time between two posts to one chat, in milliseconds. Zero means the provider names no figure, so nothing waits. */
+  minIntervalMs: number;
+  /** The same floor for a group chat, which a provider may cap lower. Equal to minIntervalMs where the provider names no group figure. */
+  groupMinIntervalMs: number;
+  /** How a reply to a run is kept together in the chat. */
+  threadModel: ThreadModel;
 }
+
+/**
+ * How a transport keeps a run's replies together: a native thread under the
+ * run's first message, a forum topic the chat message came from, a reply that
+ * quotes the message it answers, or none, where every message stands alone in
+ * the chat.
+ */
+export type ThreadModel = 'native-thread' | 'forum-topic' | 'reply-quote' | 'none';
+
+/** Every thread model, so a check can tell a declared one from a typo. */
+export const THREAD_MODELS: readonly ThreadModel[] = ['native-thread', 'forum-topic', 'reply-quote', 'none'];
+
+/**
+ * How well a transport proves who sent a message, strongest first: (a) a
+ * platform-authenticated socket or poll, (b) a signed webhook, (c) mail,
+ * (d) a shared secret in a phone-originated request, (e) a spoofable or
+ * recyclable handle such as a phone number.
+ */
+export type ChannelTier = 'a' | 'b' | 'c' | 'd' | 'e';
+
+/** What a chat may do: answer a prompt, start a run, or chat in a conversation. */
+export type ChannelVerb = 'answer' | 'start' | 'chat';
+
+/** Whether a tier grants a verb: always, only once the chat is linked, or never. */
+export type VerbGrant = 'yes' | 'after-link' | 'no';
 
 /** What a transport can do, one boolean per capability. */
 export type ChannelCapabilities = Readonly<Record<
@@ -121,14 +242,48 @@ export interface ChannelStatus {
   startedAt: string | null;
 }
 
+/**
+ * One part of a send whose outcome is not known, put to the provider: the
+ * client id the runtime sent with it and where it was posted.
+ */
+export interface ReconcileQuery {
+  /** The queue key the part was sent under, the client id a provider may hold. */
+  idempotencyKey: string;
+  /** The zero-based index of the part in its message. */
+  part: number;
+  conversationId: string;
+  /** The platform thread the part was posted in, or null when it was posted in the chat itself. */
+  threadId: string | null;
+  /** No post of the part is older than this instant, so a lookup searches no further back. */
+  notBefore: Date;
+}
+
+/**
+ * What a provider said about one part. Only `sent` and `not-sent` are
+ * definite. `unresolved` covers every lookup that could not settle it, and
+ * leaves the entry as it was.
+ */
+export type ReconcileAnswer =
+  | { kind: 'sent'; platformMessageId: string }
+  | { kind: 'not-sent' }
+  | { kind: 'unresolved'; detail: string };
+
 /** The one contract every chat transport implements. */
 export interface ChannelAdapter {
   descriptor(): ChannelDescriptor;
   declaredCapabilities(): ChannelCapabilities;
   start(sink: ChannelSink): Promise<void>;
   stop(): Promise<void>;
-  send(intent: ChannelOutboundIntent): Promise<ChannelSendResult>;
+  /** Post one intent. A cursor makes a long message resumable part by part. An edit is always one part and ignores it. */
+  send(intent: ChannelOutboundIntent, cursor?: SendCursor): Promise<ChannelSendResult>;
   status(): ChannelStatus;
+  /**
+   * Ask the provider whether one part whose send may have landed did land.
+   * Only a transport whose provider can look a message up by the client id the
+   * runtime sent implements it; the queue leaves an entry on every other one
+   * for the operator.
+   */
+  reconcile?(query: ReconcileQuery): Promise<ReconcileAnswer>;
 }
 
 /** The result shape every channel helper returns, the same shape the rest of the runtime uses. */
@@ -142,9 +297,6 @@ export type CapabilityKey = keyof ChannelCapabilities;
 // ───────────────────────────────────────────────────────────────────
 // 2. CAPABILITIES
 // ───────────────────────────────────────────────────────────────────
-
-/** Every channel name, in the order the runtime reports them. */
-export const CHANNEL_NAMES: readonly ChannelName[] = ['terminal', 'telegram', 'slack', 'signal', 'whatsapp'];
 
 /** Every capability key, in the order a matrix row lists them. */
 export const CAPABILITY_KEYS: readonly CapabilityKey[] = ['sendText', 'receiveText', 'buttons', 'numberedReply', 'groupKnown', 'edit', 'react', 'file'];
@@ -169,7 +321,7 @@ export const CAPABILITY_MATRIX: Readonly<Record<ChannelName, ChannelCapabilities
     groupKnown: true,
     edit: true,
     react: false,
-    file: false,
+    file: true,
   }),
   slack: Object.freeze({
     sendText: true,
@@ -179,7 +331,7 @@ export const CAPABILITY_MATRIX: Readonly<Record<ChannelName, ChannelCapabilities
     groupKnown: true,
     edit: true,
     react: false,
-    file: false,
+    file: true,
   }),
   signal: Object.freeze({
     sendText: true,
@@ -201,24 +353,250 @@ export const CAPABILITY_MATRIX: Readonly<Record<ChannelName, ChannelCapabilities
     react: false,
     file: false,
   }),
+  // A notice takes no text back. A prompt notice draws up to three buttons that post to a reply topic the host linked,
+  // so a chat on it may answer a prompt and never start a run or talk to a bot.
+  ntfy: Object.freeze({
+    sendText: true,
+    receiveText: false,
+    buttons: true,
+    numberedReply: false,
+    groupKnown: false,
+    edit: false,
+    react: false,
+    file: false,
+  }),
+  discord: Object.freeze({
+    sendText: true,
+    receiveText: true,
+    buttons: true,
+    numberedReply: false,
+    groupKnown: true,
+    edit: true,
+    react: false,
+    file: false,
+  }),
+  // A prompt is an Adaptive Card whose buttons post back to the webhook, and an answered card is replaced in place.
+  // A typed number answers the card too, for a client that shows only the card's numbered fallback text.
+  teams: Object.freeze({
+    sendText: true,
+    receiveText: true,
+    buttons: true,
+    numberedReply: true,
+    groupKnown: true,
+    edit: true,
+    react: false,
+    file: false,
+  }),
+  // A push carries a title and a link only. Buttons are drawn on the page the link opens, so a prompt is held here and answered there.
+  webpush: Object.freeze({
+    sendText: true,
+    receiveText: false,
+    buttons: true,
+    numberedReply: false,
+    groupKnown: false,
+    edit: false,
+    react: false,
+    file: false,
+  }),
+  // A typed number answers a prompt in a direct chat; a group is never read, so none is known.
+  imessage: Object.freeze({
+    sendText: true,
+    receiveText: true,
+    buttons: false,
+    numberedReply: true,
+    groupKnown: false,
+    edit: false,
+    react: false,
+    file: false,
+  }),
+  // A text reaches any phone but carries no button, so a prompt goes out numbered and a reply answers by its number.
+  sms: Object.freeze({
+    sendText: true,
+    receiveText: true,
+    buttons: false,
+    numberedReply: true,
+    groupKnown: false,
+    edit: false,
+    react: false,
+    file: false,
+  }),
+  // A prompt is a mail whose numbered choices and reply reference stand in for buttons, answered by a reply whose first line is the choice.
+  // A sent mail cannot be rewritten, so an answered prompt is told by a note instead.
+  email: Object.freeze({
+    sendText: true,
+    receiveText: true,
+    buttons: true,
+    numberedReply: true,
+    groupKnown: false,
+    edit: false,
+    react: false,
+    file: false,
+  }),
+  // Matrix has no buttons in the core spec, so a prompt is answered by a numbered reply, and every room reads as a direct chat because the provider marks none as a group.
+  matrix: Object.freeze({
+    sendText: true,
+    receiveText: true,
+    buttons: false,
+    numberedReply: true,
+    groupKnown: false,
+    edit: true,
+    react: false,
+    file: false,
+  }),
 });
 
-/** The fixed facts of each transport, so a sender never guesses a chunk limit. */
+const HOUR_MS = 3_600_000;
+
+/**
+ * The redelivery window of a provider that documents none, so its seen records
+ * are kept a week until a source settles the real window.
+ */
+const UNDOCUMENTED_REDELIVERY_MS = 7 * 24 * HOUR_MS;
+
+/**
+ * The fixed facts of each transport, so a sender never guesses a chunk limit.
+ * Telegram keeps an update for at most 24 hours and Meta retries a webhook over
+ * 36 hours, the two windows the providers document.
+ */
 export const CHANNEL_DESCRIPTORS: Readonly<Record<ChannelName, ChannelDescriptor>> = Object.freeze({
-  terminal: Object.freeze({ name: 'terminal', chunkLimit: 4096, chunkUnit: 'code-points', ackPolicy: 'none' }),
-  telegram: Object.freeze({ name: 'telegram', chunkLimit: 4096, chunkUnit: 'utf8-bytes', ackPolicy: 'after-seen-record' }),
-  slack: Object.freeze({ name: 'slack', chunkLimit: 3900, chunkUnit: 'code-points', ackPolicy: 'after-seen-record' }),
-  signal: Object.freeze({ name: 'signal', chunkLimit: 2000, chunkUnit: 'code-points', ackPolicy: 'none' }),
-  whatsapp: Object.freeze({ name: 'whatsapp', chunkLimit: 4096, chunkUnit: 'code-points', ackPolicy: 'after-seen-record' }),
+  terminal: Object.freeze({ name: 'terminal', chunkLimit: 4096, chunkUnit: 'code-points', ackPolicy: 'none', redeliveryWindowMs: null, minIntervalMs: 0, groupMinIntervalMs: 0, tier: 'a', threadModel: 'none' }),
+  // Telegram asks for at most one message a second in a chat and 20 a minute in a group.
+  telegram: Object.freeze({ name: 'telegram', chunkLimit: 4096, chunkUnit: 'utf8-bytes', ackPolicy: 'after-seen-record', redeliveryWindowMs: 24 * HOUR_MS, minIntervalMs: 1000, groupMinIntervalMs: 3000, tier: 'a', threadModel: 'forum-topic' }),
+  // Slack allows about one message a second per channel, a DM or a channel alike.
+  slack: Object.freeze({ name: 'slack', chunkLimit: 3900, chunkUnit: 'code-points', ackPolicy: 'after-seen-record', redeliveryWindowMs: UNDOCUMENTED_REDELIVERY_MS, minIntervalMs: 1000, groupMinIntervalMs: 1000, tier: 'a', threadModel: 'native-thread' }),
+  // Signal and WhatsApp publish no per-chat figure, so they declare none until a source gives one.
+  signal: Object.freeze({ name: 'signal', chunkLimit: 2000, chunkUnit: 'code-points', ackPolicy: 'none', redeliveryWindowMs: UNDOCUMENTED_REDELIVERY_MS, minIntervalMs: 0, groupMinIntervalMs: 0, tier: 'a', threadModel: 'none' }),
+  whatsapp: Object.freeze({ name: 'whatsapp', chunkLimit: 4096, chunkUnit: 'code-points', ackPolicy: 'after-seen-record', redeliveryWindowMs: 36 * HOUR_MS, minIntervalMs: 0, groupMinIntervalMs: 0, tier: 'b', threadModel: 'none' }),
+  // A notice is one post and ntfy publishes no per-topic figure, so it declares no interval.
+  ntfy: Object.freeze({ name: 'ntfy', chunkLimit: 4096, chunkUnit: 'utf8-bytes', ackPolicy: 'none', redeliveryWindowMs: null, minIntervalMs: 0, groupMinIntervalMs: 0, tier: 'd', threadModel: 'none' }),
+  // Discord paces each route by its rate-limit headers and names no per-chat figure, so it declares none. A resume replays
+  // what a dropped socket missed and Discord documents no bound on that replay, so its seen records are kept a week.
+  discord: Object.freeze({ name: 'discord', chunkLimit: 2000, chunkUnit: 'code-points', ackPolicy: 'none', redeliveryWindowMs: UNDOCUMENTED_REDELIVERY_MS, minIntervalMs: 0, groupMinIntervalMs: 0, tier: 'a', threadModel: 'none' }),
+  // Teams allows a bot 7 posts a second and 60 in 30 seconds in one conversation, so half a second keeps the tighter window.
+  // Every inbound call carries a token Microsoft signed, the signed-webhook tier.
+  teams: Object.freeze({ name: 'teams', chunkLimit: 4000, chunkUnit: 'code-points', ackPolicy: 'after-seen-record', redeliveryWindowMs: UNDOCUMENTED_REDELIVERY_MS, minIntervalMs: 500, groupMinIntervalMs: 500, tier: 'b', threadModel: 'none' }),
+  // A push service publishes no per-device figure and a prompt is one push, so web push declares no interval.
+  webpush: Object.freeze({ name: 'webpush', chunkLimit: 4096, chunkUnit: 'utf8-bytes', ackPolicy: 'none', redeliveryWindowMs: null, minIntervalMs: 0, groupMinIntervalMs: 0, tier: 'd', threadModel: 'none' }),
+  // A handle can be spoofed or recycled, so iMessage is tier e. Apple names no rate, and every post goes out as the operator's own Apple ID, so it keeps the chat apps' one a second. The database never redelivers: a seen record only covers a stop between taking a row and saving the cursor.
+  imessage: Object.freeze({ name: 'imessage', chunkLimit: 4000, chunkUnit: 'code-points', ackPolicy: 'none', redeliveryWindowMs: HOUR_MS, minIntervalMs: 1000, groupMinIntervalMs: 1000, tier: 'e', threadModel: 'none' }),
+  // Twilio joins a text of up to 1600 characters and a long code sends about one segment a second. A phone number can be spoofed or recycled, so SMS sits at tier e.
+  // A Twilio signature carries no timestamp, so a replayed request is told apart only by its seen record, which is kept for good: a prompt can stay open longer than any window.
+  sms: Object.freeze({ name: 'sms', chunkLimit: 1600, chunkUnit: 'code-points', ackPolicy: 'after-seen-record', redeliveryWindowMs: null, minIntervalMs: 1000, groupMinIntervalMs: 1000, tier: 'e', threadModel: 'none' }),
+  // A mail server names no per-recipient figure, so email declares no interval. A mailbox keeps a message until it is deleted,
+  // so its seen records are kept a week like any undocumented window. A From header proves nothing on its own: the mail tier.
+  // Each mail stands alone, so an address is never split at a thread mark, which a mailbox local part may legally hold.
+  email: Object.freeze({ name: 'email', chunkLimit: 64_000, chunkUnit: 'code-points', ackPolicy: 'none', redeliveryWindowMs: UNDOCUMENTED_REDELIVERY_MS, minIntervalMs: 0, groupMinIntervalMs: 0, tier: 'c', threadModel: 'none' }),
+  // A homeserver caps one event at 65,536 bytes of JSON and an edit carries its text twice, so a part is held to a quarter of that.
+  // Each homeserver sets its own rate limit and answers 429 with the wait, so Matrix declares no interval of its own.
+  matrix: Object.freeze({ name: 'matrix', chunkLimit: 16_384, chunkUnit: 'utf8-bytes', ackPolicy: 'after-seen-record', redeliveryWindowMs: UNDOCUMENTED_REDELIVERY_MS, minIntervalMs: 0, groupMinIntervalMs: 0, tier: 'a', threadModel: 'none' }),
 });
+
+/**
+ * The verbs each tier grants, the one place the policy is decided. A weakly
+ * proven sender may answer a prompt it was sent, because the answer path still
+ * checks the roster and the per-item lock, but it never starts a run or talks
+ * to a bot, so a forged mail or a leaked topic cannot set work going.
+ */
+export const TIER_VERBS: Readonly<Record<ChannelTier, Readonly<Record<ChannelVerb, VerbGrant>>>> = Object.freeze({
+  a: Object.freeze({ answer: 'yes', start: 'yes', chat: 'yes' }),
+  b: Object.freeze({ answer: 'yes', start: 'yes', chat: 'yes' }),
+  c: Object.freeze({ answer: 'yes', start: 'no', chat: 'no' }),
+  d: Object.freeze({ answer: 'yes', start: 'no', chat: 'no' }),
+  e: Object.freeze({ answer: 'after-link', start: 'no', chat: 'no' }),
+});
+
+/**
+ * The tier a check uses when a caller passes one beside the channel's declared
+ * tier: the weaker of the two, so a passed tier can narrow what a channel may
+ * do and never widen it. Tiers run from a, the strongest, to e, the weakest.
+ *
+ * @param declared - The tier the channel's descriptor declares.
+ * @param requested - A tier the caller passed, or undefined when it passed none.
+ */
+export function narrowTier(declared: ChannelTier, requested: ChannelTier | undefined): ChannelTier {
+  if (requested === undefined) return declared;
+  return requested > declared ? requested : declared;
+}
+
+/** What the tier table says about one verb on one chat. */
+export type ChannelVerbCheck = 'allowed' | 'verb-refused' | 'link-required';
+
+/**
+ * Ask the tier table whether a chat on a channel may use a verb.
+ *
+ * This is only the channel's half of the decision. An allowed verb still goes
+ * through the roster check and the per-item lock, and never instead of them.
+ *
+ * @param channel - The channel's descriptor, or any value that carries its tier.
+ * @param verb - The verb the chat is about to use.
+ * @param linked - Whether the chat holds a link record.
+ * @returns `allowed`, `verb-refused` when the tier never grants the verb, or `link-required` when it grants it only to a linked chat.
+ */
+export function channelVerbCheck(channel: Pick<ChannelDescriptor, 'tier'>, verb: ChannelVerb, linked: boolean): ChannelVerbCheck {
+  const grant = TIER_VERBS[channel.tier][verb];
+  if (grant === 'no') return 'verb-refused';
+  if (grant === 'after-link' && !linked) return 'link-required';
+  return 'allowed';
+}
+
+/** The margin a seen record is kept past its channel's redelivery window, so a late redelivery near the edge is still recognised. */
+export const SEEN_MARGIN_MS = 2 * HOUR_MS;
+
+/** Spaces the posts one transport makes to each chat, so no chat receives messages faster than its provider allows. */
+export interface ChatPacer {
+  /** Wait until one more post to this chat keeps the descriptor's interval, then count that post as made now. */
+  wait(chatId: string, group: boolean): Promise<void>;
+}
+
+/**
+ * Build the pacer one transport sends through.
+ *
+ * The pacer remembers when it last let a post through to each chat, so the
+ * chunks of one message and the next message to the same chat are spaced
+ * alike, while another chat never waits. The slot a post takes is the later of
+ * now and the previous slot plus the interval, so a clock a test holds still
+ * still yields evenly spaced slots. It lives in memory, so two processes
+ * sending to one chat are not spaced against each other.
+ */
+export function createChatPacer(
+  descriptor: Pick<ChannelDescriptor, 'minIntervalMs' | 'groupMinIntervalMs'>,
+  clock: { sleep: (ms: number) => Promise<void>; now: () => Date },
+): ChatPacer {
+  const lastSlot = new Map<string, number>();
+  return {
+    wait: async (chatId: string, group: boolean): Promise<void> => {
+      const interval = group ? descriptor.groupMinIntervalMs : descriptor.minIntervalMs;
+      if (!(interval > 0)) return;
+      const previous = lastSlot.get(chatId);
+      const at = clock.now().getTime();
+      const slot = previous === undefined ? at : Math.max(at, previous + interval);
+      // The slot is taken before the sleep, so a second wait that starts during this one queues behind it rather than sharing it.
+      lastSlot.set(chatId, slot);
+      if (slot > at) await clock.sleep(slot - at);
+    },
+  };
+}
 
 /** The capability each intent kind needs before send may do any I/O. */
 export const INTENT_CAPABILITY: Readonly<Record<ChannelIntentKind, CapabilityKey>> = Object.freeze({
   text: 'sendText', buttons: 'buttons', edit: 'edit', react: 'react', file: 'file',
 });
 
-/** The longest button label each channel draws, in code points. A channel with no row has no cap. Slack caps a button label at 75. */
-export const BUTTON_LABEL_MAX: Readonly<Partial<Record<ChannelName, number>>> = Object.freeze({ slack: 75 });
+/**
+ * The channels whose typed reply answers only by its number, so a yes or no
+ * prompt names the numbers instead of asking for a word. An iMessage prompt
+ * lands in a person's ordinary thread with the operator, where a casual yes
+ * or no must never approve anything. A carrier acts on words such as STOP
+ * itself, so SMS never takes a word as an answer. A channel with no row takes
+ * a word too.
+ */
+export const NUMBERED_ANSWERS_ONLY: Readonly<Partial<Record<ChannelName, true>>> = Object.freeze({ imessage: true, sms: true });
+
+/** The longest button label each channel draws, in code points. A channel with no row has no cap. Slack caps a button label at 75 and Discord at 80. */
+export const BUTTON_LABEL_MAX: Readonly<Partial<Record<ChannelName, number>>> = Object.freeze({ slack: 75, discord: 80 });
+
+/** The most buttons one prompt draws on each channel. A channel with no row has no cap. Discord takes five rows of five buttons on one message and refuses a sixth row. */
+export const BUTTON_COUNT_MAX: Readonly<Partial<Record<ChannelName, number>>> = Object.freeze({ discord: 25 });
 
 /**
  * The label of each button a prompt draws.
@@ -273,15 +651,17 @@ export function checkDeclared(
 // ───────────────────────────────────────────────────────────────────
 
 /** The channels a config entry can name. The terminal transport needs no entry. */
-export const CONFIGURED_CHANNELS = ['telegram', 'slack', 'signal', 'whatsapp'] as const;
+export const CONFIGURED_CHANNELS: readonly NetworkChannelName[] = NETWORK_CHANNEL_NAMES;
 
 /** One transport a config entry can name. */
-export type ConfiguredChannel = (typeof CONFIGURED_CHANNELS)[number];
+export type ConfiguredChannel = NetworkChannelName;
 
 /** One channel's entry: the secret's name and whether the channel is on. */
 export interface ChannelConfigEntry {
   secret: string;
   enabled: boolean;
+  /** Set true only by the operator, after reading the provider's terms for a channel that automates their own account. Absent reads as not reviewed. */
+  termsReviewed?: boolean;
 }
 
 /** Which channels are on, and the name of the secret each one reads. */
@@ -346,14 +726,19 @@ export function readChannelConfig(stateRoot: string, identity: string): ChannelR
     if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) {
       return { ok: false, reason: 'channel-config-invalid', detail: `entry ${key}` };
     }
-    const fields = entry as { secret?: unknown; enabled?: unknown };
+    const fields = entry as { secret?: unknown; enabled?: unknown; termsReviewed?: unknown };
     if (typeof fields.secret !== 'string' || fields.secret.length === 0) {
       return { ok: false, reason: 'channel-config-invalid', detail: `entry ${key}` };
     }
     if (typeof fields.enabled !== 'boolean') {
       return { ok: false, reason: 'channel-config-invalid', detail: `entry ${key}` };
     }
-    channels[key as ConfiguredChannel] = { secret: fields.secret, enabled: fields.enabled };
+    if (fields.termsReviewed !== undefined && typeof fields.termsReviewed !== 'boolean') {
+      return { ok: false, reason: 'channel-config-invalid', detail: `entry ${key}` };
+    }
+    channels[key as ConfiguredChannel] = fields.termsReviewed === undefined
+      ? { secret: fields.secret, enabled: fields.enabled }
+      : { secret: fields.secret, enabled: fields.enabled, termsReviewed: fields.termsReviewed };
   }
 
   return { ok: true, value: { schemaVersion: 1, channels } };
@@ -629,6 +1014,69 @@ export function writeSeenRecord(
   }
 }
 
+/**
+ * Claim the one attachment notice a chat gets.
+ *
+ * The marker is created exclusively, so two listeners or a redelivery never
+ * tell one chat twice. The chat id is hashed, so no provider id reaches a path.
+ *
+ * @returns True when this call claimed the notice, false when the chat was already told.
+ */
+export function claimAttachmentNotice(stateRoot: string, identity: string, channel: ChannelName, chatId: string, now: Date = new Date()): boolean {
+  ensureChannelState(stateRoot, identity);
+  const file = join(channelFolder(stateRoot, identity), 'attachment-notices', channel, `${createHash('sha256').update(chatId).digest('hex')}.json`);
+  mkdirSync(dirname(file), { recursive: true, mode: STATE_DIR_MODE });
+  try {
+    writeFileSync(file, `${JSON.stringify({ schemaVersion: 1, channel, toldAt: now.toISOString() })}\n`, { mode: STATE_FILE_MODE, flag: 'wx' });
+    return true;
+  } catch (error: unknown) {
+    if ((error as NodeJS.ErrnoException | null)?.code === 'EEXIST') return false;
+    throw error;
+  }
+}
+
+/**
+ * Delete the seen records of one channel that are past its redelivery window
+ * plus the margin.
+ *
+ * A record past that age can no longer meet a redelivery, so deleting it
+ * never lets one message run twice. A record whose instant does not read is
+ * aged by its file time instead, and a file that cannot be read or removed is
+ * left for the next sweep.
+ *
+ * @returns How many records were deleted.
+ */
+export function pruneSeenRecords(stateRoot: string, identity: string, channel: ChannelName, now: Date = new Date()): number {
+  const window = CHANNEL_DESCRIPTORS[channel].redeliveryWindowMs;
+  if (window === null) return 0;
+  const cutoff = now.getTime() - window - SEEN_MARGIN_MS;
+  const folder = join(channelFolder(stateRoot, identity), 'seen', channel);
+  let names: string[];
+  try {
+    names = readdirSync(folder);
+  } catch {
+    return 0;
+  }
+
+  let deleted = 0;
+  for (const name of names) {
+    if (!name.endsWith('.json')) continue;
+    const file = join(folder, name);
+    let seenAt = Number.NaN;
+    try {
+      const parsed = JSON.parse(readFileSync(file, 'utf8')) as Partial<SeenRecord> | null;
+      if (typeof parsed?.seenAt === 'string') seenAt = Date.parse(parsed.seenAt);
+      if (!Number.isFinite(seenAt)) seenAt = statSync(file).mtimeMs;
+      if (seenAt >= cutoff) continue;
+      unlinkSync(file);
+      deleted += 1;
+    } catch {
+      // A file another sweep removed or one that does not read waits for the next sweep.
+    }
+  }
+  return deleted;
+}
+
 /** The lease one running listener holds, so a second listener is refused. */
 export interface ListenLease {
   schemaVersion: 1;
@@ -767,6 +1215,171 @@ export function readListenerHealth(stateRoot: string, identity: string, channel:
   return { state: 'up', since: held.startedAt, pid: held.pid };
 }
 
+/** How many failed polls or connects in a row mark a live listener degraded rather than up. */
+export const LISTENER_DEGRADED_FAILURES = 3;
+
+/** How long a run of successful polls goes without rewriting the health file, so a busy chat is not one write per message. */
+export const LISTENER_HEALTH_HEARTBEAT_MS = 60_000;
+
+/**
+ * What the last poll or connect of a listener came to. `halted` is a stop the
+ * provider forced for a reason other than the credential, such as a setting
+ * of the bot's app the provider refuses; a relaunch cannot fix it.
+ */
+export type ListenerPollResult = 'ok' | 'failed' | 'credential-rejected' | 'halted';
+
+/** The health file a running listener keeps beside its lease. It holds no provider text, only the outcome and its count. */
+export interface ListenerHealthRecord {
+  schemaVersion: 1;
+  /** The listener process that wrote it, so a record left by an earlier process is never read as the live one's. */
+  pid: number;
+  lastResult: ListenerPollResult;
+  lastAt: string;
+  /** Failed polls or connects since the last success. */
+  consecutiveFailures: number;
+  /** For a halted listener, the provider's reason in a few words, such as a close code. */
+  reason?: string;
+  /** For a listener waiting out a provider limit, when it connects again. */
+  resumesAt?: string;
+}
+
+/** The health file of one channel's listener. Creates nothing. */
+export function listenHealthFile(stateRoot: string, identity: string, channel: ChannelName): string {
+  return join(channelFolder(stateRoot, identity), `listen-${channel}.health.json`);
+}
+
+/**
+ * Read one listener's health file.
+ *
+ * @returns The record, or null when the file is missing or does not hold one.
+ */
+export function readListenerHealthRecord(stateRoot: string, identity: string, channel: ChannelName): ListenerHealthRecord | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(readFileSync(listenHealthFile(stateRoot, identity, channel), 'utf8'));
+  } catch {
+    return null;
+  }
+  if (typeof parsed !== 'object' || parsed === null) return null;
+  const record = parsed as Partial<ListenerHealthRecord>;
+  if (typeof record.pid !== 'number' || typeof record.lastAt !== 'string') return null;
+  if (record.lastResult !== 'ok' && record.lastResult !== 'failed' && record.lastResult !== 'credential-rejected' && record.lastResult !== 'halted') return null;
+  if (typeof record.consecutiveFailures !== 'number' || !Number.isSafeInteger(record.consecutiveFailures) || record.consecutiveFailures < 0) return null;
+  if (record.reason !== undefined && typeof record.reason !== 'string') return null;
+  if (record.resumesAt !== undefined && typeof record.resumesAt !== 'string') return null;
+  return record as ListenerHealthRecord;
+}
+
+/**
+ * One listener's state as status shows it, joined from the lease and the health file.
+ *
+ * `credential-rejected` is a listener that stopped because the provider refused its credential; it
+ * stays stopped until the operator sets a new one. `halted` is a listener the provider stopped
+ * for another reason a relaunch cannot fix, named in `reason`. `degraded` is a live listener whose
+ * polls or connects keep failing, or one waiting out a provider limit until `resumesAt`. A live listener whose health file is missing, unreadable or written by
+ * another process reads `up` with `healthStale` true, so a missing heartbeat is never shown as a
+ * healthy one.
+ */
+export type ListenerState =
+  | { state: 'up' | 'degraded'; since: string; pid: number; failures: number | null; lastPollAt: string | null; healthStale: boolean; resumesAt: string | null }
+  | { state: 'credential-rejected'; at: string }
+  | { state: 'halted'; at: string; reason: string }
+  | { state: 'down' };
+
+/** Read one listener's state from its lease and its health file. Reads two files and writes nothing. */
+export function readListenerState(stateRoot: string, identity: string, channel: ChannelName): ListenerState {
+  const lease = readListenerHealth(stateRoot, identity, channel);
+  const record = readListenerHealthRecord(stateRoot, identity, channel);
+  const stopped = (found: ListenerHealthRecord): ListenerState | null => {
+    if (found.lastResult === 'credential-rejected') return { state: 'credential-rejected', at: found.lastAt };
+    if (found.lastResult === 'halted') return { state: 'halted', at: found.lastAt, reason: found.reason ?? 'stopped by the provider' };
+    return null;
+  };
+  if (lease.state === 'down') return (record === null ? null : stopped(record)) ?? { state: 'down' };
+  if (record === null || record.pid !== lease.pid) {
+    return { state: 'up', since: lease.since, pid: lease.pid, failures: null, lastPollAt: null, healthStale: true, resumesAt: null };
+  }
+  // The listener ends its loop on a rejection or a halt, so a live lease beside one is a listener on its way out.
+  const ended = stopped(record);
+  if (ended !== null) return ended;
+  const resumesAt = record.resumesAt ?? null;
+  const degraded = record.consecutiveFailures >= LISTENER_DEGRADED_FAILURES || resumesAt !== null;
+  return { state: degraded ? 'degraded' : 'up', since: lease.since, pid: lease.pid, failures: record.consecutiveFailures, lastPollAt: record.lastAt, healthStale: false, resumesAt };
+}
+
+/** What a listener loop reports after each poll or connect. */
+export interface ListenerHealthWriter {
+  /** A poll or connect that worked. */
+  ok(): void;
+  /** A poll or connect that failed and will be tried again. */
+  failed(): void;
+  /** The provider rejected the credential, so the loop is ending. */
+  rejected(): void;
+  /** The provider stopped the listener for another reason a relaunch cannot fix, so the loop is ending. */
+  halted(reason: string): void;
+  /** The listener is alive but holds off connecting until a provider limit clears at the given time. */
+  waiting(resumesAt: string): void;
+}
+
+/**
+ * The health writer of one listener loop. Every outcome change and every failure is written, and
+ * a run of successes is written at most once a heartbeat. A write that fails never stops the
+ * listener: it logs one line when writes start failing and one when they work again.
+ */
+export function createListenerHealthWriter(input: {
+  stateRoot: string;
+  identity: string;
+  channel: ChannelName;
+  log: (line: string) => void;
+  now?: () => Date;
+}): ListenerHealthWriter {
+  const now = input.now ?? (() => new Date());
+  const path = listenHealthFile(input.stateRoot, input.identity, input.channel);
+  let failures = 0;
+  let lastResult: ListenerPollResult | null = null;
+  let lastWrittenAt = 0;
+  let unwritable = false;
+
+  const record = (result: ListenerPollResult, extra: { reason?: string; resumesAt?: string } = {}): void => {
+    const at = now();
+    if (result === 'ok' && lastResult === 'ok' && at.getTime() - lastWrittenAt < LISTENER_HEALTH_HEARTBEAT_MS) return;
+    // A waiting record is not a success, so the next success always writes over it.
+    lastResult = extra.resumesAt === undefined ? result : null;
+    const health: ListenerHealthRecord = { schemaVersion: 1, pid: process.pid, lastResult: result, lastAt: at.toISOString(), consecutiveFailures: failures, ...extra };
+    try {
+      writeStateFile(path, health);
+      lastWrittenAt = at.getTime();
+      if (unwritable) input.log(`bots: ${input.channel} health file writes again at ${path}`);
+      unwritable = false;
+    } catch (error: unknown) {
+      // Force the next success to try again rather than wait out a heartbeat it never wrote.
+      lastResult = null;
+      if (!unwritable) input.log(`bots: ${input.channel} health file did not write at ${path}: ${(error as NodeJS.ErrnoException | null)?.code ?? String(error)}`);
+      unwritable = true;
+    }
+  };
+
+  return {
+    ok(): void {
+      failures = 0;
+      record('ok');
+    },
+    failed(): void {
+      failures += 1;
+      record('failed');
+    },
+    rejected(): void {
+      record('credential-rejected');
+    },
+    halted(reason: string): void {
+      record('halted', { reason });
+    },
+    waiting(resumesAt: string): void {
+      record('failed', { resumesAt });
+    },
+  };
+}
+
 // ───────────────────────────────────────────────────────────────────
 // 8. LAST INBOUND AND THE WHATSAPP WINDOW
 // ───────────────────────────────────────────────────────────────────
@@ -872,7 +1485,7 @@ export const REPLIES = Object.freeze({
   M17: () => 'The host has no roster, so answers from a chat are refused. The operator runs bots channel roster add <name> --role owner.',
   M18: (f: { itemId: string; instant: string }) => `Item ${f.itemId} was already answered at ${f.instant} from another surface. Your answer was not recorded.`,
   M19: (f: { itemId: string }) => `Item ${f.itemId} is being answered elsewhere right now. Send your answer again in a few seconds.`,
-  M20: (f: { highest: number }) => `Reply with a number from 1 to ${f.highest}, or NO.`,
+  M20: (f: { highest: number; numbersOnly?: boolean }) => (f.numbersOnly === true ? `Reply with a number from 1 to ${f.highest}, or answer on the host.` : `Reply with a number from 1 to ${f.highest}, or NO.`),
   M24: (f: { actor: string }) => `${f.actor} is not an owner or member of this host's roster, so no run was started.`,
 });
 
@@ -885,6 +1498,40 @@ export type ReplyId = keyof typeof REPLIES;
  * bot nor the request.
  */
 export const RUN_RECEIPT_REPLY = 'Received, run started.';
+
+/** What did not happen when a chat used a verb its channel lacks, as the refusal line ends. */
+const VERB_REFUSED_OUTCOME: Readonly<Record<ChannelVerb, string>> = Object.freeze({
+  answer: 'the answer was not recorded',
+  start: 'no run was started',
+  chat: 'the message was not taken',
+});
+
+/**
+ * The line a chat gets when it uses a verb its channel's tier lacks. It names
+ * the channel and the verb, so the person knows the channel was refused and
+ * not the actor, whom the roster never got to judge.
+ */
+export function verbRefusedReply(f: { channel: string; verb: ChannelVerb }): string {
+  return `This ${f.channel} chat lacks the ${f.verb} verb, so ${VERB_REFUSED_OUTCOME[f.verb]}.`;
+}
+
+/**
+ * The line a press gets from a chat that does not hold the prompt. One chat
+ * holds each prompt, so the press answers nothing, and the line says where
+ * the prompt is open instead of leaving the button silent. Once that chat's
+ * entry is gone, a press here answers the item again.
+ */
+export function promptOpenElsewhereReply(f: { channel: ChannelName; sameChannel: boolean }): string {
+  const where = f.sameChannel ? `another ${f.channel} chat` : f.channel;
+  return `This prompt is open in ${where}, so this press was not recorded. Answer it there.`;
+}
+
+/**
+ * The line a chat is sent the first time it sends something that is not
+ * text, a photo, a file or a voice note, so the message is not dropped in
+ * silence. A chat is told once, never on every attachment.
+ */
+export const ATTACHMENTS_REPLY = 'Attachments are not supported yet. Send the message as text.';
 
 /**
  * The line an answered prompt is rewritten to end with, so the chat shows who answered and how.

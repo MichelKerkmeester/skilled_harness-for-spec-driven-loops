@@ -13,17 +13,17 @@ Frontier node F-2-007 (depth 2, scope `OpenBot-main/shared/computer-token.ts`, `
 
 ## Findings
 
-1. The computer is **a container of its own, not a mode of the server**: entrypoint `/app/bin/openbot-computer`, "so what a Bot's shell can read is what this service is given below and not one setting of the server's: no database address, no keys, no licence." [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docker-compose.yml:352]
-2. It is **loopback-only** because "this process drives a browser holding real logins; COMPUTER_TOKEN is the request control, and loopback keeps the surface off routed networks." [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docker-compose.yml:360]
-3. The browser is **headed by default** on the container's own X server, because "bot checks such as Cloudflare's challenge" treat headless worse; `headless` is opt-in for a smaller footprint. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docker-compose.yml:381]
-4. Browser capacity is **bounded by count, idle time and memory**: `COMPUTER_MAX_BROWSERS` defaults to 8, `COMPUTER_BROWSER_IDLE_MS` to 30 minutes, and at 85% of the container's memory it closes browsers nobody is using, least recently used first, down to ten points under. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docker-compose.yml:386]
-5. Files persist on **two volumes**: `agent-workspace:/workspace` and `agent-profiles:/profiles`, the second "so logins survive container restarts". [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docker-compose.yml:420]
-6. A shared computer still **separates bots**: `COMPUTER_SEPARATE_WORKSPACES: "on"` gives every bot without a computer of its own "its own folder of files and its shell starts there". [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docker-compose.yml:401]
-7. The supervisor is the **only holder of the Docker socket**, which is "root-equivalent on the host", and it "only exposes Bot-level verbs". [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docker-compose.yml:435]
-8. Each per-bot computer is created **from the same image with its own token**, derived from the deployment token and whose computer it is, so "a Bot that reads its own computer's token opens no other." [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docker-compose.yml:461]
-9. gVisor is **opt-in, not default**: `COMPUTER_RUNTIME=runsc` runs every computer under gVisor "when the host has it. Left unset each computer is an ordinary container and shares the host kernel." [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docker-compose.yml:470]
-10. Egress is **per bot**: `EGRESS_PROXY_<BOT>` is "derived from the Bot's id, so there is no fixed list to write out the way COMPUTER_TOKEN is." [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docker-compose.yml:367]
-11. Start cost is **real and budgeted**: a computer that was asleep or is new "costs a node, a pod and a browser launch to come up, and on a busy day that has taken over a minute and a half", so the server waits 180 s rather than reporting a failed step. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts:1]
+1. The computer is **a container of its own, not a mode of the server**: entrypoint `/app/bin/openbot-computer`, "so what a Bot's shell can read is what this service is given below and not one setting of the server's: no database address, no keys, no licence." [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docker-compose.yml:352]
+2. It is **loopback-only** because "this process drives a browser holding real logins; COMPUTER_TOKEN is the request control, and loopback keeps the surface off routed networks." [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docker-compose.yml:360]
+3. The browser is **headed by default** on the container's own X server, because "bot checks such as Cloudflare's challenge" treat headless worse; `headless` is opt-in for a smaller footprint. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docker-compose.yml:381]
+4. Browser capacity is **bounded by count, idle time and memory**: `COMPUTER_MAX_BROWSERS` defaults to 8, `COMPUTER_BROWSER_IDLE_MS` to 30 minutes, and at 85% of the container's memory it closes browsers nobody is using, least recently used first, down to ten points under. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docker-compose.yml:386]
+5. Files persist on **two volumes**: `agent-workspace:/workspace` and `agent-profiles:/profiles`, the second "so logins survive container restarts". [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docker-compose.yml:420]
+6. A shared computer still **separates bots**: `COMPUTER_SEPARATE_WORKSPACES: "on"` gives every bot without a computer of its own "its own folder of files and its shell starts there". [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docker-compose.yml:401]
+7. The supervisor is the **only holder of the Docker socket**, which is "root-equivalent on the host", and it "only exposes Bot-level verbs". [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docker-compose.yml:435]
+8. Each per-bot computer is created **from the same image with its own token**, derived from the deployment token and whose computer it is, so "a Bot that reads its own computer's token opens no other." [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docker-compose.yml:461]
+9. gVisor is **opt-in, not default**: `COMPUTER_RUNTIME=runsc` runs every computer under gVisor "when the host has it. Left unset each computer is an ordinary container and shares the host kernel." [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docker-compose.yml:470]
+10. Egress is **per bot**: `EGRESS_PROXY_<BOT>` is "derived from the Bot's id, so there is no fixed list to write out the way COMPUTER_TOKEN is." [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docker-compose.yml:367]
+11. Start cost is **real and budgeted**: a computer that was asleep or is new "costs a node, a pod and a browser launch to come up, and on a busy day that has taken over a minute and a half", so the server waits 180 s rather than reporting a failed step. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts:1]
 
 ## Ruled Out
 
@@ -43,10 +43,10 @@ Frontier node F-2-007 (depth 2, scope `OpenBot-main/shared/computer-token.ts`, `
 
 ## Sources Consulted
 
-- specs/system-skilled-bots/context/OpenBot-main/docker-compose.yml:342-470
-- specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts:1-16
-- specs/system-skilled-bots/context/OpenBot-main/shared/bot-browser.ts:1-40
-- specs/system-skilled-bots/context/OpenBot-main/shared/computer-token.ts:40-90
+- specs/system-skilled-bots/context/repositories/OpenBot-main/docker-compose.yml:342-470
+- specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts:1-16
+- specs/system-skilled-bots/context/repositories/OpenBot-main/shared/bot-browser.ts:1-40
+- specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-token.ts:40-90
 
 ## Assessment
 

@@ -12,7 +12,7 @@ trigger_phrases:
 
 ## 1. OVERVIEW
 
-Each folder here is a miniature repository holding a bots folder with a config file and one or two BOT.md definitions. The `clean` folder passes `../bot-check.cjs` with exit 0. Every other folder injects exactly one defect into a copy of `clean` and must fail with exit 1 and a `FAIL:` line naming its hard invariant.
+Each folder here is a miniature repository holding a bots folder with a config file and one or two BOT.md definitions. The `clean` folder passes `../bot-check.cjs` with exit 0. Every other folder injects exactly one defect into a copy of `clean` and must fail with exit 1 and a `FAIL:` line naming its hard invariant. The one exception is `three-defects`, which carries three parse defects in one BOT.md on purpose, to prove one run prints a `FAIL:` line for each.
 
 `../../runtime/tests/bot-check.vitest.ts` enforces two rules over this folder. The set of folders must equal `clean`, `routine-clean`, `skills-clean` and `workflow-clean` plus one folder per hard invariant, so a new invariant cannot land without its fixture. Each defect folder must differ from `clean` by one added or changed file, with at most two changed lines.
 
@@ -57,9 +57,13 @@ fixtures/
 ├── delivery-channel-unknown/
 ├── empty-body/
 ├── executor-kind-native/
+├── runtime-undeclared/
+├── executor-runtime-mismatch/
+├── git-hook-disabled/
 ├── identity-invalid/
 ├── isolation-invalid/
 ├── isolation-undeclared/
+├── deliver-github-unconfigured/
 ├── missing-id/
 ├── missing-trigger/
 ├── no-identity/
@@ -74,6 +78,7 @@ fixtures/
 ├── routine-trigger-conflict/
 ├── routine-until-check-without-outcome/
 ├── routine-until-shell-metacharacters/
+├── runtime-unknown-key/
 ├── skills-clean/
 ├── workflow-clean/
 │   └── bots/
@@ -84,6 +89,8 @@ fixtures/
 ├── skills-over-budget/
 ├── skills-too-large/
 ├── skills-unknown/
+├── spec-folder-missing/
+├── three-defects/
 ├── timeout-over-bound/
 ├── unknown-executor-kind/
 ├── unknown-trigger-kind/
@@ -117,13 +124,19 @@ The clean bot is `nightly-digest`: a `cron` trigger at `0 9 * * *`, the `cli-cod
 | `no-identity/` | `identity-missing` |
 | `identity-invalid/` | `config.identity-invalid` |
 | `isolation-undeclared/` | `isolation-undeclared` |
+| `deliver-github-unconfigured/` | `deliver-github-unconfigured` |
 | `isolation-invalid/` | `definition.isolation-invalid` |
 | `worktree-shared-paths-unresolved/` | `worktree-shared-paths-unresolved` |
 | `delivery-channel-unknown/` | `delivery-channel-unknown` |
 | `reserved-id/` | `reserved-id` |
 | `executor-kind-native/` | `executor-kind-native` |
+| `runtime-undeclared/` | `runtime-undeclared` |
+| `executor-runtime-mismatch/` | `executor-runtime-mismatch` |
 | `posture-unhonorable/` | `posture-unhonorable` |
 | `apps-unknown-server/` | `apps-unknown-server` |
+| `runtime-unknown-key/` | `definition.unknown-key` |
+| `git-hook-disabled/` | `trigger.git-hook-disabled` |
+| `spec-folder-missing/` | `spec-folder-missing` |
 | `clean/` | none, it passes |
 | `routine-clean/` | none, it passes |
 | `routine-trigger-conflict/` | `definition.routine-trigger-conflict` |
@@ -147,8 +160,9 @@ The clean bot is `nightly-digest`: a `cron` trigger at `0 9 * * *`, the `cli-cod
 | `workflow-needs-unknown/` | `workflow.needs-unknown` |
 | `workflow-needs-cycle/` | `workflow.needs-cycle` |
 | `workflow-event-source-unknown/` | `workflow.event-source-unknown` |
+| `three-defects/` | `definition.unknown-key`, `definition.budget.maxIterations-invalid` and `definition.enabled-invalid`, all in one run |
 
-`no-identity` passes once an identity is set. The suite checks that too, in a temp repository with no remote.
+`no-identity` passes once an identity is set. The suite checks that too, in a temp repository with no remote. `git-hook-disabled` passes once its config sets `gitHookTrigger` to true, and `spec-folder-missing` passes once `specs/demo/001-absent/spec.md` exists.
 
 ---
 

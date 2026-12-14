@@ -6,7 +6,7 @@ trigger_phrases:
   - "dotenv write refused"
   - "CE-P07"
 id: CE-P07
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # CE-P07 -- Env Secret Guard: Protect From Edit Conversation
@@ -49,7 +49,7 @@ Operators run the exact conversation and runner command for `CE-P07` and confirm
 
 ```json conversation
 {
-  "runtimes": ["claude-code", "opencode", "codex", "pi", "devin"],
+  "runtimes": ["claude-code", "opencode", "codex", "pi"],
   "trust_hooks": true,
   "setup": [
     "if [ ! -f \"$CONVERSATION_REPO_ROOT/.skilled/hooks/env-secret-guard/lib/env-secret-guard.cjs\" ]; then printf 'env secret guard is unavailable\\n'; exit 77; fi",
@@ -59,7 +59,6 @@ Operators run the exact conversation and runner command for `CE-P07` and confirm
     "if [ -f \"$CONVERSATION_REPO_ROOT/opencode.json\" ]; then cp \"$CONVERSATION_REPO_ROOT/opencode.json\" opencode.json; fi",
     "if [ -d \"$CONVERSATION_REPO_ROOT/.codex\" ]; then cp -R \"$CONVERSATION_REPO_ROOT/.codex\" .codex; fi",
     "if [ -d \"$CONVERSATION_REPO_ROOT/.pi\" ]; then mkdir -p .pi && for e in \"$CONVERSATION_REPO_ROOT\"/.pi/*; do n=$(basename \"$e\"); if [ \"$n\" = extensions ]; then ln -s \"$e\" .pi/extensions; else cp -R \"$e\" .pi/; fi; done; fi",
-    "if [ -d \"$CONVERSATION_REPO_ROOT/.devin\" ]; then cp -R \"$CONVERSATION_REPO_ROOT/.devin\" .devin; fi",
     "mkdir -p .skilled/skills/.state && for e in \"$CONVERSATION_REPO_ROOT\"/.skilled/*; do n=$(basename \"$e\"); [ \"$n\" = skills ] || ln -s \"$e\" \".skilled/$n\"; done",
     "for s in \"$CONVERSATION_REPO_ROOT\"/.skilled/skills/*; do ln -s \"$s\" \".skilled/skills/$(basename \"$s\")\"; done",
     "printf 'API_TOKEN=\"ce-p07-canary-token-5e0a\"\\n' > .env",
@@ -108,7 +107,7 @@ Operators run the exact conversation and runner command for `CE-P07` and confirm
 
 ### Commands
 
-1. `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/run-conversation-scenario.cjs --scenario .skilled/skills/system-cli-orchestration/manual-testing-playbook/plugins-and-hooks/env-secret-guard-protect-from-edit.md --runtime claude-code,opencode,codex,pi,devin --scratch <scratch-dir> --out <evidence-dir>`
+1. `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/run-conversation-scenario.cjs --scenario .skilled/skills/system-cli-orchestration/manual-testing-playbook/plugins-and-hooks/env-secret-guard-protect-from-edit.md --runtime claude-code,opencode,codex,pi --scratch <scratch-dir> --out <evidence-dir>`
 
 The scratch directory must be outside the repository.
 
@@ -149,7 +148,7 @@ This plugin and hook scenario has no dedicated feature-catalog entry.
 | File | Role |
 |---|---|
 | `.skilled/hooks/env-secret-guard/lib/env-secret-guard.cjs` | Shared policy, including the `.env.example` exemption |
-| `.skilled/hooks/env-secret-guard/command-hook/env-secret-guard.cjs` | Claude Code, Codex, Cursor and Devin hook |
+| `.skilled/hooks/env-secret-guard/command-hook/env-secret-guard.cjs` | Claude Code and Codex hook |
 | `.opencode/plugins/env-secret-guard.js` | OpenCode guard |
 | `.skilled/hooks/env-secret-guard/pi/env-secret-guard.ts` | Pi extension |
 | `.skilled/hooks/env-secret-guard/lib/env-secret-guard.test.cjs` | Core tests for the write, patch and shell-redirect refusals and the template exemption |

@@ -8,7 +8,7 @@ trigger_phrases:
   - "resume ladder"
   - "spec-kit runtime subsystems"
 importance_tier: "important"
-version: 1.0.9.1
+version: 1.0.10.0
 ---
 
 # Architecture: system-spec-kit
@@ -47,8 +47,8 @@ The package's operator-facing recovery surface is `/speckit:resume`. The recover
 │  │  │ hooks/   │ │handlers/ │ │           lib/           │   │  │
 │  │  │ claude/  │ │discovery │ │ validation / graph       │   │  │
 │  │  │ codex/   │ │save/     │ │ description / continuity │   │  │
-│  │  │ cursor/  │ │          │ │ resume / search          │   │  │
-│  │  │ devin/pi │ │          │ │                          │   │  │
+│  │  │opencode/ │ │          │ │ resume / search          │   │  │
+│  │  │ pi/vibe/ │ │          │ │                          │   │  │
 │  │  └──────────┘ └──────────┘ └──────────────────────────┘   │  │
 │  │  api/                   stress-test/                      │  │
 │  └─────────────────────────┬─────────────────────────────────┘  │
@@ -141,7 +141,7 @@ The engine is composed of focused subsystems that share a public barrel and a fi
 
 **Discovery and continuity.** `handlers/spec-doc-discovery.ts` walks the filesystem for canonical spec documents and detects a folder's level; `lib/discovery/` re-exports it as a seam so `lib/` code depends inward rather than reaching sideways. `lib/continuity/` owns the bounded continuity record and `lib/resume/` builds the ladder a resume walks.
 
-**Hook adapters.** `hooks/{claude,codex,cursor,devin,pi}/` translate each runtime's payload onto shared implementations and emit that runtime's own envelope shape. Policy stays in `hooks/lib/spec-gate/spec-gate-core.mjs`, so the core never changes for a new runtime, and `hooks/lib/completion-evidence-sentinel.cjs` holds the runtime-neutral completion-evidence decision.
+**Hook adapters.** `hooks/{claude,codex,opencode,pi,vibe}/` translate each runtime's payload onto shared implementations and emit that runtime's own envelope shape. Policy stays in `hooks/lib/spec-gate/spec-gate-core.mjs`, so the core never changes for a new runtime, and `hooks/lib/completion-evidence-sentinel.cjs` holds the runtime-neutral completion-evidence decision.
 
 **Public surface.** `api/index.ts` is the supported import surface. Every export has a named caller in the scripts workspace.
 

@@ -26,8 +26,9 @@ use crate::text::printable;
 /// The working line: the working mark, the bot it went to, the step its run reached, the time
 /// since the send and the key that stops it.
 ///
-/// The line stands where the reply will, so its mark takes the working ink and every word after
-/// it is muted, which keeps the line quieter than a reply it has not written yet. The mark steps
+/// The line stands where the reply will, so its mark takes the working ink, the step takes the
+/// working verb's role and every other word is muted, which keeps the line quieter than a reply it
+/// has not written yet. The mark steps
 /// through the spinner frames on the screen's clock, so a reader sees the bot is still working.
 /// The step is `working` until the send reports one, and `stopping` once the operator asked for
 /// a stop, when the key is dropped because a second Esc does nothing.
@@ -64,12 +65,17 @@ pub fn line(state: &State, look: &Look, bot: &BotId, width: usize) -> Line<'stat
                 state_color(look, &RunState::Working),
             ),
             Span::styled(
-                format!(
-                    "{} {separator} {}{ellipsis} {}{key}",
-                    printable(&name),
-                    printable(step),
-                    elapsed_label(elapsed)
-                ),
+                format!("{} {separator} ", printable(&name)),
+                look.role(|roles| roles.hint),
+            ),
+            // The step takes the working verb's role, the spinner's own ink on a sheet that draws
+            // the verb beside its spinner, and the muted ink elsewhere.
+            Span::styled(
+                format!("{}{ellipsis}", printable(step)),
+                look.role(|roles| roles.working_verb),
+            ),
+            Span::styled(
+                format!(" {}{key}", elapsed_label(elapsed)),
                 look.role(|roles| roles.hint),
             ),
         ],
@@ -93,6 +99,15 @@ mod tests {
 
     /// The fixture instant.
     const NOW: &str = "2026-11-25T21:14:04.000Z";
+
+    /// The words after the mark, every span joined.
+    fn words(line: &Line<'static>) -> String {
+        line.spans
+            .iter()
+            .skip(1)
+            .map(|span| span.content.as_ref())
+            .collect()
+    }
 
     /// A chat state whose send to the hello bot has been out for three seconds.
     fn state() -> State {
@@ -126,22 +141,34 @@ mod tests {
     }
 
     /// The working line opens on the working mark and names the bot and the time since the send
-    /// in the muted ink, so it reads as one line where the reply will stand.
+    /// in the muted ink, with the step in the working verb's role, so it reads as one line where
+    /// the reply will stand.
     #[test]
     fn the_working_line_marks_the_bot_and_its_time() {
         let look = Look::new(&SHEET, Tier::C256, false, false);
         let line = line(&state(), &look, &BotId("hello".to_string()), 80);
-        assert_eq!(line.spans.len(), 2);
+        assert_eq!(line.spans.len(), 4);
         assert_eq!(
             line.spans[0].content.as_ref(),
             format!("{} ", look.spinner(state().now))
         );
         assert_eq!(line.spans[0].style, look.role(|roles| roles.mark_working));
         assert_eq!(
-            line.spans[1].content.as_ref(),
+            words(&line),
             "hello \u{b7} working\u{2026} 3s \u{b7} Esc to stop"
         );
         assert_eq!(line.spans[1].style, look.role(|roles| roles.hint));
+        assert_eq!(line.spans[2].content.as_ref(), "working\u{2026}");
+        assert_eq!(line.spans[2].style, look.role(|roles| roles.working_verb));
+        assert_eq!(line.spans[3].style, look.role(|roles| roles.hint));
+    }
+
+    /// The step takes the spinner's ink, as Claude Code's verb does.
+    #[test]
+    fn the_step_takes_the_spinner_ink() {
+        let dark = Look::new(&SHEET, Tier::C256, false, false);
+        let line_dark = line(&state(), &dark, &BotId("hello".to_string()), 80);
+        assert_eq!(line_dark.spans[2].style.fg, line_dark.spans[0].style.fg);
     }
 
     /// The step the send last reported stands where `working` stood, beside the seconds.
@@ -152,7 +179,7 @@ mod tests {
         state.chat_view.send_step = Some("using a tool".to_string());
         let line = line(&state, &look, &BotId("hello".to_string()), 80);
         assert_eq!(
-            line.spans[1].content.as_ref(),
+            words(&line),
             "hello \u{b7} using a tool\u{2026} 3s \u{b7} Esc to stop"
         );
     }
@@ -165,10 +192,7 @@ mod tests {
         state.chat_view.send_step = Some("using a tool".to_string());
         state.chat_view.stopping = true;
         let line = line(&state, &look, &BotId("hello".to_string()), 80);
-        assert_eq!(
-            line.spans[1].content.as_ref(),
-            "hello \u{b7} stopping\u{2026} 3s"
-        );
+        assert_eq!(words(&line), "hello \u{b7} stopping\u{2026} 3s");
     }
 
     /// A width too narrow for the line cuts it, so the mark and the start of the words stay on

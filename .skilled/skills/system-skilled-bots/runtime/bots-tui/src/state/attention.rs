@@ -11,12 +11,12 @@
 
 use std::cmp::Reverse;
 
-use crate::ids::{BotId, EpochMs, ItemId, Tab};
+use crate::ids::{BotId, EpochMs, ItemId};
 use crate::model::{
     parse_utc, ActivityRow, InboxItem, ItemState, RunState, StatusLastRun, StatusRow,
 };
 
-use super::{ActivityKey, State};
+use super::{local_day, State};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CONSTANTS
@@ -179,38 +179,15 @@ pub fn unseen(state: &State, row: &StatusRow) -> bool {
     }
 }
 
-/// How many bots ended a run the operator has not looked at, which the Activity tab counts.
+/// How many bots ended a run the operator has not looked at, which the bots panel marks.
 pub fn unseen_count(state: &State) -> usize {
     bot_rows(state).filter(|row| unseen(state, row)).count()
 }
 
-/// The bot the main pane draws, which the column of bots marks: the bot the selected row belongs
-/// to on a list tab and the bot whose conversation the chat pane shows.
+/// The bot the page draws, which the bots panel marks: the bot whose conversation and timeline
+/// the page shows.
 pub fn shown_bot(state: &State) -> Option<&str> {
-    match state.active_tab {
-        // A folded group's heading names no bot.
-        Tab::Activity => match state.activity_view.selected.as_ref()? {
-            ActivityKey::Run { bot_id, .. } | ActivityKey::Slot { bot_id, .. } => {
-                Some(bot_id.as_str())
-            }
-            ActivityKey::Heading { .. } => None,
-        },
-        Tab::Inbox => {
-            let id = state.inbox_view.selected.as_ref()?;
-            state
-                .inbox
-                .rows
-                .iter()
-                .find(|item| &item.id == id)
-                .map(|item| item.bot_id.as_str())
-        }
-        Tab::Routines => state
-            .routines_view
-            .selected
-            .as_ref()
-            .map(|bot| bot.0.as_str()),
-        Tab::Chat => state.chat_view.bot.as_ref().map(|bot| bot.0.as_str()),
-    }
+    state.chat_view.bot.as_ref().map(|bot| bot.0.as_str())
 }
 
 /// Sets the seen runs from status reads. The first read that lands counts every bot's last run as
@@ -268,24 +245,198 @@ pub fn note_seen(state: &mut State) {
     }
 }
 
-/// How much a bot asks for attention, the most first: items waiting on an answer, then a failed
-/// run not seen yet, then a run at work, then the rest, and last a bot that has never run.
-fn rank(state: &State, row: &StatusRow) -> u8 {
+/// The six groups a bot stands in, the most urgent first. The order is the panel's, the header's
+/// and the next-waiting walk's, so the three never disagree about which bot comes first.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Group {
+    /// An item of the bot waits on an answer from this screen.
+    NeedsYou,
+    /// The bot's last run failed. It stays here once seen, until a later run ends otherwise,
+    /// so a failure is never dressed as an ending.
+    Failed,
+    /// A fresh Activity read holds a working row for the bot.
+    Working,
+    /// The bot has a fire due: a next fire on the board or a scheduled row in the Activity read.
+    Scheduled,
+    /// The bot has finished a run and nothing above holds.
+    Done,
+    /// The bot has never run and has nothing due.
+    Idle,
+}
+
+impl Group {
+    /// Every group, most urgent first.
+    pub const ALL: [Group; 6] = [
+        Group::NeedsYou,
+        Group::Failed,
+        Group::Working,
+        Group::Scheduled,
+        Group::Done,
+        Group::Idle,
+    ];
+
+    /// The heading the panel draws over the group.
+    pub fn title(self) -> &'static str {
+        match self {
+            Group::NeedsYou => "Needs you",
+            Group::Failed => "Failed",
+            Group::Working => "Working",
+            Group::Scheduled => "Scheduled",
+            Group::Done => "Done",
+            Group::Idle => "Idle",
+        }
+    }
+
+    /// Whether the group is quiet, which folds it until the operator opens it: nothing in it asks
+    /// for a look now.
+    pub fn quiet(self) -> bool {
+        matches!(self, Group::Scheduled | Group::Done | Group::Idle)
+    }
+}
+
+/// What the bots panel keeps while a filter is on: the one-list views the palette sets.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PanelFilter {
+    /// Only the bots with a question waiting on the operator.
+    Needs,
+    /// Only the bots with an answered question the inbox read still lists.
+    Answered,
+    /// Only the bots with a question answered since the operator's local midnight.
+    AnsweredToday,
+}
+
+impl PanelFilter {
+    /// The words the panel's chip and the palette entry draw for the filter.
+    pub fn word(self) -> &'static str {
+        match self {
+            PanelFilter::Needs => "is:needs",
+            PanelFilter::Answered => "is:answered",
+            PanelFilter::AnsweredToday => "answered today",
+        }
+    }
+
+    /// The line the panel draws when no bot passes the filter.
+    pub fn empty_line(self) -> &'static str {
+        match self {
+            PanelFilter::Needs => "Nothing waits on you.",
+            PanelFilter::Answered => "Nothing answered yet.",
+            PanelFilter::AnsweredToday => "Nothing answered today.",
+        }
+    }
+
+    /// Whether the filter keeps the answered questions on a bot's news line.
+    pub fn answered(self) -> bool {
+        matches!(self, PanelFilter::Answered | PanelFilter::AnsweredToday)
+    }
+}
+
+/// When one item was answered: the answer's own time, or now for an answer sent from this screen
+/// that the inbox read has not caught up with. Absent while the item has no answer.
+fn answered_at(state: &State, item: &InboxItem) -> Option<EpochMs> {
+    if state.answered.iter().any(|mark| mark.id == item.id) {
+        return Some(state.now);
+    }
+    if item.state != ItemState::Answered {
+        return None;
+    }
+    let at = item
+        .answer
+        .as_ref()
+        .and_then(|answer| parse_utc(&answer.answered_at));
+    // A record that names no time still counts as answered, dated by its question.
+    at.or_else(|| parse_utc(&item.at))
+}
+
+/// The answered items of one bot that a filter keeps, the newest answer first.
+pub fn answered_items<'a>(state: &'a State, bot: &str, filter: PanelFilter) -> Vec<&'a InboxItem> {
+    let today = local_day(state, state.now);
+    let mut items: Vec<(EpochMs, &InboxItem)> = state
+        .inbox
+        .rows
+        .iter()
+        .filter(|item| item.bot_id == bot)
+        .filter_map(|item| answered_at(state, item).map(|at| (at, item)))
+        .filter(|(at, _)| filter != PanelFilter::AnsweredToday || local_day(state, *at) == today)
+        .collect();
+    items.sort_by_key(|(at, item)| (Reverse(*at), item.id.0.clone()));
+    items.into_iter().map(|(_, item)| item).collect()
+}
+
+/// Whether a bot passes the panel's filter; every bot passes while no filter is on.
+pub fn passes_filter(state: &State, row: &StatusRow) -> bool {
+    match state.panel_filter {
+        None => true,
+        Some(PanelFilter::Needs) => group_of(state, row) == Group::NeedsYou,
+        Some(filter) => !answered_items(state, &row.bot_id, filter).is_empty(),
+    }
+}
+
+/// The bots the panel lists, in attention order: every bot, or the ones the filter keeps.
+pub fn panel_bots(state: &State) -> Vec<&StatusRow> {
+    bots_by_attention(state)
+        .into_iter()
+        .filter(|row| passes_filter(state, row))
+        .collect()
+}
+
+/// Whether a bot has a fire due: its board row names a next fire or a schedule, or the Activity
+/// read holds a scheduled or recurring row for it.
+fn scheduled(state: &State, bot: &str) -> bool {
+    let on_board = state
+        .board
+        .rows
+        .iter()
+        .any(|row| row.id == bot && (row.next_fire_at.is_some() || row.schedule.is_some()));
+    on_board
+        || state
+            .activity
+            .rows
+            .iter()
+            .flat_map(|group| group.rows.iter())
+            .any(|row| {
+                row.bot_id == bot && matches!(row.state, RunState::Scheduled | RunState::Recurring)
+            })
+}
+
+/// The first group that holds for a bot, in the order of `Group::ALL`.
+pub fn group_of(state: &State, row: &StatusRow) -> Group {
     let bot = row.bot_id.as_str();
     if waiting_items(state).iter().any(|item| item.bot_id == bot) {
-        return 0;
+        return Group::NeedsYou;
     }
-    let held = state.held_rank.iter().any(|held| held == bot);
-    if row.last_run.as_ref().is_some_and(run_failed) && (unseen(state, row) || held) {
-        return 1;
+    if row.last_run.as_ref().is_some_and(run_failed) {
+        return Group::Failed;
     }
     if bot_working(state, bot) {
-        return 2;
+        return Group::Working;
+    }
+    if scheduled(state, bot) {
+        return Group::Scheduled;
     }
     if row.last_run.is_none() {
-        return 4;
+        return Group::Idle;
     }
-    3
+    Group::Done
+}
+
+/// How many bots have a run at work, whatever group a more urgent state puts them in.
+pub fn bots_at_work(state: &State) -> usize {
+    bot_rows(state)
+        .filter(|row| bot_working(state, &row.bot_id))
+        .count()
+}
+
+/// How many bots stand in each group, in the order of `Group::ALL`, which the header line counts.
+pub fn group_counts(state: &State) -> [usize; 6] {
+    let mut counts = [0; 6];
+    for row in bot_rows(state) {
+        let at = Group::ALL
+            .iter()
+            .position(|group| *group == group_of(state, row))
+            .unwrap_or(0);
+        counts[at] += 1;
+    }
+    counts
 }
 
 /// The newest change a bot row reads: its newest waiting item, else the start of its last run.
@@ -309,8 +460,45 @@ fn newest_change(state: &State, row: &StatusRow) -> i64 {
 /// then the payload's own order, so the bot that needs the operator most stands at the top.
 pub fn bots_by_attention(state: &State) -> Vec<&StatusRow> {
     let mut rows: Vec<&StatusRow> = bot_rows(state).collect();
-    rows.sort_by_key(|row| (rank(state, row), Reverse(newest_change(state, row))));
+    rows.sort_by_key(|row| (group_of(state, row), Reverse(newest_change(state, row))));
     rows
+}
+
+/// The waiting items in the order the next-waiting key walks them: bot by bot in the group order
+/// the panel draws, each bot's oldest question first, then the questions of any bot the status
+/// read does not list yet.
+pub fn waiting_walk(state: &State) -> Vec<&InboxItem> {
+    let waiting = waiting_items(state);
+    let mut walk: Vec<&InboxItem> = Vec::with_capacity(waiting.len());
+    for row in bots_by_attention(state) {
+        walk.extend(waiting.iter().filter(|item| item.bot_id == row.bot_id));
+    }
+    for item in &waiting {
+        if !walk.iter().any(|walked| walked.id == item.id) {
+            walk.push(item);
+        }
+    }
+    walk
+}
+
+/// The question the next-waiting key lands on.
+///
+/// From an open question it is the next one in the walk, wrapping, and from a question that no
+/// longer waits it is the first. With none open it is the shown bot's oldest question when that
+/// bot waits, so the key first puts the cursor on the card already in front of the operator, and
+/// the first in the walk otherwise.
+pub fn next_card(state: &State, after: Option<&ItemId>) -> Option<ItemId> {
+    let walk = waiting_walk(state);
+    let picked = match after {
+        Some(after) => match walk.iter().position(|item| &item.id == after) {
+            Some(at) => walk.get(at + 1).or_else(|| walk.first()),
+            None => walk.first(),
+        },
+        None => shown_bot(state)
+            .and_then(|shown| walk.iter().find(|item| item.bot_id == shown))
+            .or_else(|| walk.first()),
+    };
+    picked.map(|item| item.id.clone())
 }
 
 /// The bot after or before the shown one in attention order, wrapping, or the first bot when the
@@ -319,12 +507,12 @@ pub fn step_bot(state: &State, forward: bool) -> Option<String> {
     step_order(state, forward).into_iter().next()
 }
 
-/// Every bot but the shown one, in the order a walk meets them from the shown one, wrapping: the
-/// next bot first. With no bot shown the walk starts at the top of the column.
+/// Every bot the panel lists but the shown one, in the order a walk meets them from the shown one,
+/// wrapping: the next bot first. With no bot shown the walk starts at the top of the column.
 ///
-/// A list tab may hold no row for a bot, so the walk tries each in turn until one can be shown.
+/// A list may hold no row for a bot, so the walk tries each in turn until one can be shown.
 pub fn step_order(state: &State, forward: bool) -> Vec<String> {
-    let bots: Vec<&str> = bots_by_attention(state)
+    let bots: Vec<&str> = panel_bots(state)
         .into_iter()
         .map(|row| row.bot_id.as_str())
         .collect();
@@ -355,40 +543,18 @@ pub fn failed_runs(state: &State) -> Vec<(String, String)> {
 
 /// The failed run the ask key acts on, as its bot and the unsent line that asks about it.
 ///
-/// On the Activity tab the selected row decides, so the line never names a run the row does not
-/// show. Every other tab reads the shown bot's last run, the one the bots column marks. A bot the
-/// Chat tab cannot reach has no conversation to ask in, so it offers nothing.
+/// It reads the shown bot's last run, the one the bots panel marks. A bot with no conversation to
+/// ask in offers nothing.
 pub fn failed_draft(state: &State) -> Option<(BotId, String)> {
-    let (bot, run_id, reason, detail) = match state.active_tab {
-        Tab::Activity => {
-            let selected = state.activity_view.selected.as_ref()?;
-            let row = state
-                .activity
-                .rows
-                .iter()
-                .flat_map(|group| group.rows.iter().map(move |row| (group, row)))
-                .find(|(group, row)| &super::activity_key(group, row) == selected)
-                .map(|(_, row)| row)
-                .filter(|row| row.state == RunState::Failed)?;
-            (
-                row.bot_id.as_str(),
-                row.run_id.as_deref(),
-                row.reason.as_deref(),
-                row.detail.as_deref(),
-            )
-        }
-        _ => {
-            let shown = shown_bot(state)?;
-            let row = bot_rows(state).find(|row| row.bot_id == shown)?;
-            let run = row.last_run.as_ref().filter(|run| run_failed(run))?;
-            (
-                row.bot_id.as_str(),
-                run.run_id.as_deref(),
-                run.exit_reason.as_deref(),
-                run.exit_class.as_deref(),
-            )
-        }
-    };
+    let shown = shown_bot(state)?;
+    let row = bot_rows(state).find(|row| row.bot_id == shown)?;
+    let run = row.last_run.as_ref().filter(|run| run_failed(run))?;
+    let (bot, run_id, reason, detail) = (
+        row.bot_id.as_str(),
+        run.run_id.as_deref(),
+        run.exit_reason.as_deref(),
+        run.exit_class.as_deref(),
+    );
     let bot = BotId(bot.to_string());
     if !super::chat::chat_bots(state).contains(&bot) {
         return None;
@@ -426,12 +592,13 @@ fn failed_line(run_id: Option<&str>, reason: Option<&str>, detail: Option<&str>)
 mod tests {
     use super::*;
 
-    use crate::components::inbox_row::is_open;
+    use crate::components::detail_block::is_open;
     use crate::model::{Grant, InboxItem};
     use crate::state::{open_count, AnsweredRow, Outcome, Remote};
 
     fn item(id: &str, bot: &str, at: &str) -> InboxItem {
         InboxItem {
+            answer: None,
             id: ItemId(id.to_string()),
             bot_id: bot.to_string(),
             kind: None,
@@ -493,7 +660,7 @@ mod tests {
         assert_eq!(next_needs_you(&state, Some(&id("a"))), None);
     }
 
-    /// An answer that is out leaves its item waiting nowhere: the count the tab strip draws, the
+    /// An answer that is out leaves its item waiting nowhere: the count the header line draws, the
     /// list the status line walks and the row's own mark all leave it out together.
     #[test]
     fn open_count_ignores_an_answer_in_flight() {
@@ -509,8 +676,8 @@ mod tests {
         assert!(!is_open(&state, &state.inbox.rows[0]));
     }
 
-    /// The bots sort by attention: a waiting item first, then a failed run not seen, then the rest
-    /// by their newest change.
+    /// The bots sort by attention: a waiting item first, then a failed run, then the rest by their
+    /// newest change.
     #[test]
     fn bots_sort_by_attention_then_newest_change() {
         let mut state = with_inbox(vec![item("q", "zed", "2026-12-01T00:00:00Z")]);
@@ -549,23 +716,21 @@ mod tests {
         assert_eq!(order, ["zed", "fail", "beta", "alpha"]);
         assert_eq!(unseen_count(&state), 3);
 
-        // Once the failed run is seen it ranks with the rest, by its own age.
+        // Once the failed run is seen it stays in its group, because a failure is never dressed
+        // as an ending, until a later run ends otherwise.
         state.seen_runs[2].1 = "20261201T000500Z-f".to_string();
         let order: Vec<&str> = bots_by_attention(&state)
             .into_iter()
             .map(|row| row.bot_id.as_str())
             .collect();
-        assert_eq!(order, ["zed", "beta", "alpha", "fail"]);
+        assert_eq!(order, ["zed", "fail", "beta", "alpha"]);
     }
 
     /// The first status read counts every last run as seen, a later one keeps those, and the shown
     /// bot sees its new run.
     #[test]
     fn note_seen_baselines_then_clears_the_shown_bot() {
-        let mut state = State {
-            active_tab: Tab::Chat,
-            ..State::default()
-        };
+        let mut state = State { ..State::default() };
         let status = |runs: [&str; 2]| Remote {
             rows: crate::model::StatusPayload {
                 rows: vec![
@@ -658,5 +823,123 @@ mod tests {
         state.now = 90_000 + FRESH_MS;
         assert!(working_row(&state, "nightly").is_none());
         assert!(!bot_working(&state, "nightly"));
+    }
+
+    /// Six bots, one standing in each group: an open item, a failed run, a working row in a fresh
+    /// read, a next fire on the board, a finished run and no run at all.
+    fn one_per_group() -> State {
+        let mut state = with_inbox(vec![item("q", "asks", "2026-12-01T00:00:00Z")]);
+        state.status = Remote {
+            rows: crate::model::StatusPayload {
+                rows: vec![
+                    bot("asks", None),
+                    bot(
+                        "broke",
+                        Some(("20261201T000500Z-f", "2026-12-01T00:05:00Z", Some("author"))),
+                    ),
+                    bot("busy", None),
+                    bot("later", None),
+                    bot(
+                        "ran",
+                        Some(("20261201T010000Z-r", "2026-12-01T01:00:00Z", None)),
+                    ),
+                    bot("fresh", None),
+                ],
+                ..Default::default()
+            },
+            last_ok_at: Some(1),
+            ..Remote::default()
+        };
+        state.activity = Remote {
+            rows: vec![crate::model::ActivityGroup {
+                id: "working".to_string(),
+                title: "Working".to_string(),
+                rows: vec![ActivityRow {
+                    bot_id: "busy".to_string(),
+                    state: RunState::Working,
+                    ..ActivityRow::default()
+                }],
+            }],
+            last_ok_at: Some(1),
+            ..Remote::default()
+        };
+        state.board = Remote {
+            rows: vec![crate::model::BoardRow {
+                id: "later".to_string(),
+                group: "scheduled".to_string(),
+                next_fire_at: Some("2026-12-02T00:00:00Z".to_string()),
+                ..crate::model::BoardRow::default()
+            }],
+            last_ok_at: Some(1),
+            ..Remote::default()
+        };
+        state.now = 2;
+        state
+    }
+
+    /// Each bot stands in the first group that holds for it, one case per group, and the counts
+    /// the header reads add up to one bot in each.
+    #[test]
+    fn each_bot_stands_in_the_first_group_that_holds() {
+        let state = one_per_group();
+        let group = |id: &str| {
+            let row = bot_rows(&state)
+                .find(|row| row.bot_id == id)
+                .expect("the bot is listed");
+            group_of(&state, row)
+        };
+        assert_eq!(group("asks"), Group::NeedsYou);
+        assert_eq!(group("broke"), Group::Failed);
+        assert_eq!(group("busy"), Group::Working);
+        assert_eq!(group("later"), Group::Scheduled);
+        assert_eq!(group("ran"), Group::Done);
+        assert_eq!(group("fresh"), Group::Idle);
+        assert_eq!(group_counts(&state), [1, 1, 1, 1, 1, 1]);
+    }
+
+    /// A bot that both asks and failed stands in Needs you alone, since the first group that holds
+    /// wins and each bot draws once.
+    #[test]
+    fn a_failed_bot_that_asks_stands_in_needs_you() {
+        let mut state = one_per_group();
+        state
+            .inbox
+            .rows
+            .push(item("q2", "broke", "2026-12-01T00:06:00Z"));
+        let row = bot_rows(&state)
+            .find(|row| row.bot_id == "broke")
+            .expect("the bot is listed");
+        assert_eq!(group_of(&state, row), Group::NeedsYou);
+        assert_eq!(group_counts(&state), [2, 0, 1, 1, 1, 1]);
+    }
+
+    /// The selection is a bot id, so when a refresh moves the shown bot to another group the
+    /// selection follows it there rather than staying on the row it stood on.
+    #[test]
+    fn the_selection_follows_the_bot_when_its_group_changes() {
+        let mut state = one_per_group();
+        state.chat_view.bot = Some(BotId("ran".to_string()));
+        assert_eq!(shown_bot(&state), Some("ran"));
+        state
+            .inbox
+            .rows
+            .push(item("q3", "ran", "2026-12-01T02:00:00Z"));
+        assert_eq!(shown_bot(&state), Some("ran"));
+        let row = bot_rows(&state)
+            .find(|row| row.bot_id == "ran")
+            .expect("the bot is listed");
+        assert_eq!(group_of(&state, row), Group::NeedsYou);
+        let entries = crate::screens::bot_panel::entries(&state, 40);
+        let at = entries
+            .iter()
+            .position(|entry| *entry == crate::screens::bot_panel::Entry::Name("ran".to_string()))
+            .expect("the panel draws the shown bot");
+        assert!(
+            entries[..at].iter().all(|entry| !matches!(
+                entry,
+                crate::screens::bot_panel::Entry::Heading { group, .. } if *group != Group::NeedsYou
+            )),
+            "{entries:?}"
+        );
     }
 }

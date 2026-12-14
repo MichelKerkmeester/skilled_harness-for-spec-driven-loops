@@ -9,7 +9,7 @@ trigger_phrases:
   - "bots ui payloads"
 importance_tier: normal
 contextType: reference
-version: 1.0.58.0
+version: 1.0.63.0
 ---
 
 # Bots Terminal Screen
@@ -64,19 +64,18 @@ A key that is not in a table below is not bound, and a key that is in one is dra
 
 | Context | Where it is | What it binds |
 |---------|-------------|---------------|
-| `main` | The Activity, Routines and Chat tabs, no overlay, no palette and no help panel | Tabs, the command menu, help, refresh, redraw, suspend, quit and the Chat tab's scroll, type and picker keys |
+| `main` | The Activity, Routines and Chat tabs, no overlay, no palette and no help panel | Tabs, the command menu, help, refresh, redraw, suspend, quit and the Chat tab's scroll, type and title keys |
 | `inbox` | The Inbox tab, no overlay, no palette and no help panel | Tabs, list movement, open, the command menu, help, refresh, redraw, suspend and quit |
 | `list` | Any pane with rows, inside `main` or `inbox` | Up, Down, `j`, `k`, PgUp, PgDn, Enter and `d`, where Enter opens on the Inbox tab and drills on Activity and Routines and `d` opens the selected row's detail where the body draws no detail column |
 | `detail` | The selected row's detail, open over the whole body | `d`, `Esc`, `Ctrl+D`, `Ctrl+L` and `Ctrl+Z` |
 | `overlay` | The decision or choice overlay, open | `Up`, `Down`, `t`, `y`, `n`, `1` to `9`, typing, Enter, Backspace, Esc, Left, Right, Home, End, PgUp, PgDn, Ctrl+C, Ctrl+L, Ctrl+Z, Ctrl+D |
 | `palette` | The command menu, open | Typing to filter, Backspace, Up, Down, Enter, Esc, `y` on the confirm line, Ctrl+C, Ctrl+L, Ctrl+Z, Ctrl+D |
 | `help` | The key help panel, open | Up, Down, PgUp, PgDn, `?`, Esc, Ctrl+C, Ctrl+L, Ctrl+Z, Ctrl+D |
-| `themes` | The theme list, open under the pane | Up, Down, Enter, Esc, Ctrl+L, Ctrl+Z, Ctrl+D |
 | `health` | The health page, open under the pane | Up, Down, PgUp, PgDn, Esc, `Alt+S`, Ctrl+C, Ctrl+L, Ctrl+Z, Ctrl+D |
-| `chat` | The Chat tab, after `Enter` or `b` in `main` | Typing mode and picking mode, each with its own keys |
+| `chat` | The Chat tab, after `Enter` in `main` | Typing mode and its keys |
 | `too-small` | Below 24 columns or 8 rows | Ctrl+D only |
 
-The reducer resolves a key against a stack of contexts, and the stack is one of eleven shapes: `[too-small]`, `[overlay]`, `[palette]`, `[help]`, `[health]`, `[themes]`, `[detail]`, `[inbox, list]`, `[main, list]`, `[main]` on the Chat tab and `[chat]` in typing or picking mode. A context is exclusive, so while an overlay is open no `main` key is bound and `Alt+2` does nothing until it closes. That is what keeps one key from meaning two things.
+The reducer resolves a key against a stack of contexts, and the stack is one of ten shapes: `[too-small]`, `[overlay]`, `[palette]`, `[help]`, `[health]`, `[detail]`, `[inbox, list]`, `[main, list]`, `[main]` on the Chat tab and `[chat]` in typing mode. A context is exclusive, so while an overlay is open no `main` key is bound and `Alt+2` does nothing until it closes. That is what keeps one key from meaning two things.
 
 A key with no binding does nothing. It never denies and never approves, so a mistyped key cannot answer an item. `Tab`, `Shift+Tab`, `Delete`, `q` and `Ctrl+Tab` are unbound, and the mouse is unbound under `--no-mouse`.
 
@@ -100,12 +99,11 @@ A bracketed paste is one message and never a key. In the overlay's typing mode i
 | `Ctrl+L` | main, inbox | Repaint the whole screen, changing no state | `Ctrl+L redraw` | help |
 | `Ctrl+Z` | main, inbox | Suspend the screen to the shell | `Ctrl+Z suspend` | help |
 | `Ctrl+D` | main, inbox | Ask to quit, the first press drawing the exit hint | `Ctrl+D exit` | 2 |
-| `Alt+T` | main | Open the theme list, which previews each theme as the cursor moves | `Alt+T theme` | help |
 | `Alt+S` | main, inbox | Open the health page: what each bot and listener needs | `Alt+S health` | help |
 | `Alt+H` | main, Chat tab | Turn the colouring of a reply's fenced code blocks off and back on | `Alt+H highlight` | help |
-| `Alt+N` | main, inbox, chat typing and picking, overlay | Open the next item that waits on an answer on the Inbox tab, after the open prompt's item and wrapping, or the oldest one with no prompt open. A prompt it opened moves on to the next waiting item once its answer lands | `Alt+N next waiting` | help |
-| `Alt+J` | main, inbox, chat typing and picking | Show the next bot in the bots column's order, wrapping: on Chat its conversation, on a list its first row | `Alt+J/K bots` | help |
-| `Alt+K` | main, inbox, chat typing and picking | Show the previous bot in the bots column's order, wrapping | `Alt+J/K bots` | help |
+| `Alt+N` | main, inbox, chat typing, overlay | Open the next item that waits on an answer on the Inbox tab, after the open prompt's item and wrapping, or the oldest one with no prompt open. A prompt it opened moves on to the next waiting item once its answer lands | `Alt+N next waiting` | help |
+| `Alt+J` | main, inbox, chat typing | Show the next bot in the bots column's order, wrapping: on Chat its conversation, on a list its first row | `Alt+J/K bots` | help |
+| `Alt+K` | main, inbox, chat typing | Show the previous bot in the bots column's order, wrapping | `Alt+J/K bots` | help |
 | `a` | main, inbox, a failed run of a chat bot in reach | Open the Chat tab on that bot with the unsent line `Run <run id> failed: <reason>. What went wrong?` in the composer, in typing mode unless a refusal holds the composer; `Enter` sends it. A draft already there goes to the empty stash with a notice naming `Ctrl+S`, or stays with a notice when the stash holds one | `a ask` | 1 |
 
 ### The List Keys
@@ -199,7 +197,6 @@ Both shapes draw one numbered list. A decision lists `Approve once`, `Deny` and 
 | `Up`, `Down`, `PgUp`, `PgDn`, `Home`, `End` | the transcript viewer | Scroll by a line or a window, or jump to the first or the newest line | `↑↓ scroll`, `PgUp/PgDn page`, `Home End jump` | the viewer's line |
 | `Esc`, `Ctrl+O` | the transcript viewer | Close the viewer; the Chat window and the draft are as they were | `Esc/Ctrl+O close` | the viewer's line |
 | `Enter` | main, Chat tab | Enter typing mode, keeping the draft | `Enter type` | 1 |
-| `b` | main, Chat tab | Open the bot picker | `b bot` | 2 |
 | `t` | main, Chat tab, a bot chosen | Open the rename prompt for the conversation on screen above the composer: typing fills it, `Backspace` deletes, `Enter` runs `bots chat --rename <title>` (with `--conversation <name>` on a named conversation) and `Esc` closes it with nothing run. A refusal shows on the notice row | `t title` | 2 |
 | `?` | chat, typing, the draft empty | Open help | `? every key` | 1 |
 | any printable character | chat, typing | Append it to the draft at the caret | `type message` | help |
@@ -234,16 +231,11 @@ Both shapes draw one numbered list. A decision lists `Approve once`, `Deny` and 
 | `Home` | chat, typing | Move the caret to the start of its line | `←→ Home End move` | help |
 | `End` | chat, typing | Move the caret to the end of its line | `←→ Home End move` | help |
 | `Ctrl+C` | chat, typing | Leave typing and keep the draft | `Ctrl+C leave` | help |
-| `Up` | chat, picking | Move the picker up one row, through the bots and the conversations under the chosen bot | `↑↓ select` | 1 |
-| `Down` | chat, picking | Move the picker down one row, through the bots and the conversations under the chosen bot | `↑↓ select` | 1 |
-| `Enter` | chat, picking | Choose the bot on a bot row, or read the conversation the row names | `Enter choose` | 1 |
-| `Esc` | chat, picking | Return to main and keep the bot chosen before | `Esc close` | 1 |
-| `Ctrl+C` | chat, picking | Return to main and keep the bot chosen before | `Ctrl+C close` | 2, not drawn: `Esc close` holds its action |
 | `Ctrl+L` | chat | Repaint the whole screen, changing no state | `Ctrl+L redraw` | help |
 | `Ctrl+Z` | chat | Suspend the screen to the shell | `Ctrl+Z suspend` | help |
 | `Ctrl+D` | chat | Ask to quit, the first press drawing the exit hint | `Ctrl+D exit` | 2 |
 
-The `Enter type` row carries no condition on a bot being chosen, so the status bar draws it on the Chat tab whether or not one is. The key itself does nothing until a bot is chosen, because entering typing mode is guarded on the chosen bot. The pane's own body says `No bot chosen. Press b to choose one.` in that state, so the body and the footer disagree until a bot is picked.
+The `Enter type` row carries no condition on a bot being chosen, so the status bar draws it on the Chat tab whether or not one is. The key itself does nothing until a bot is chosen, because entering typing mode is guarded on the chosen bot. The pane's own body says `No bot chosen. Press Tab and pick one in the bots list.` in that state, so the body and the footer disagree until a bot is picked.
 
 ### The Palette Keys
 
@@ -280,7 +272,7 @@ While the filter is open every printable key is text, so `[`, `]` and `?` filter
 | `Ctrl+Z` | help | Suspend the screen to the shell | `Ctrl+Z suspend` | help |
 | `Ctrl+D` | help | Ask to quit, the first press drawing the exit hint | `Ctrl+D exit` | 2 |
 
-The panel draws no title and no box. Every key draws one row: the key label, then a longer description of what the key does. A long description wraps under its own column. It lists the labels bound where it was opened, opening on the group for that context, and names a group for each mode the tab can reach: `Typing a message` and `Choosing a bot` on the Chat tab, `Answering a prompt` on the Inbox tab and `Command menu` everywhere. A section name heads its keys in the panel's one bold, and a row whose line is `help` is listed there and never drawn on the status bar.
+The panel draws no title and no box. Every key draws one row: the key label, then a longer description of what the key does. A long description wraps under its own column. It lists the labels bound where it was opened, opening on the group for that context, and names a group for each mode the tab can reach: `Typing a message` on the Chat tab, `Answering a prompt` on the Inbox tab and `Command menu` everywhere. A section name heads its keys in the panel's one bold, and a row whose line is `help` is listed there and never drawn on the status bar.
 
 ### The Health Keys
 
@@ -309,7 +301,7 @@ The too-small screen draws no footer, so that label reaches the operator only th
 
 ### The Footer
 
-The keys draw on the status bar's one row, from its left edge. They stand three blank columns apart, or two for the whole row where that wide gap would not leave room for every key it could draw, and a key draws in the accent and in bold with the words after it muted. A label is drawn only when the whole row still fits, so a narrow terminal loses labels rather than cutting one in half.
+The keys draw on the status bar's one row, from its left edge. They stand three blank columns apart, or two for the whole row where that wide gap would not leave room for every key it could draw, and a key and the words after it draw in the one quiet grey, as Claude Code's footer hints read. A label is drawn only when the whole row still fits, so a narrow terminal loses labels rather than cutting one in half.
 
 The row holds the key table's first-line keys and then its second-line keys, in the table's order, one label per action, so a second key for the same action never takes the room of a key that does more. A label is kept by priority rather than from the right: `Ctrl+D exit` first, then `? help` and the selected row's own action, then the other close and quit keys, then the rest. The selected row's own action, `Enter answer` on a needs-you Activity row and `Enter open` on the Inbox tab, leads the row, so the key that acts on the row is the first label. The kept labels draw in that order, so a narrow row reads in the same order as a wide one. `Ctrl+C exit` is listed in help only, so the row names one exit key.
 
@@ -318,9 +310,8 @@ The row holds the key table's first-line keys and then its second-line keys, in 
 | Activity | `Enter answer` while a needs-you row is selected, then `Alt+1..4 tabs`, `↑↓ select`, `/ commands`, `? help`, `Ctrl+D exit` |
 | Inbox | `Enter open`, then `Alt+1..4 tabs`, `↑↓ select`, `/ commands`, `? help`, `Ctrl+D exit` |
 | Routines | `Alt+1..4 tabs`, `↑↓ select`, `/ commands`, `? help`, `Ctrl+D exit` |
-| Chat, main | `Alt+1..4 tabs`, `↑↓ scroll`, `Enter type`, `/ commands`, `? help`, `b bot`, `t title`, `Ctrl+D exit` |
+| Chat, main | `Alt+1..4 tabs`, `↑↓ scroll`, `Enter type`, `/ commands`, `? help`, `t title`, `Ctrl+D exit` |
 | Chat, typing | `Enter send`, `Ctrl+J new line`, `Esc leave`, `? every key`, `Ctrl+D exit`, where `? every key` draws only while the draft is empty and `Enter queue` takes the place of `Enter send` while a send is out and no line is queued, neither of them drawing once a line is queued |
-| Chat, picking | `↑↓ select`, `Enter choose`, `Esc close`, `Ctrl+D exit` |
 | Overlay, decision | `↑↓ move`, `1-9 pick`, `t type`, `n deny`, `y approve once`, `Esc close`, `Enter pick`, `Ctrl+D exit` |
 | Overlay, choice | `↑↓ move`, `1-9 pick`, `t type`, `n deny`, `Esc close`, `Enter pick`, `Ctrl+D exit` |
 | Overlay, typing | `type answer`, `Enter send`, `Bksp delete`, `Esc close`, `←→ Home End move`, `Ctrl+D exit` |
@@ -329,12 +320,11 @@ The row holds the key table's first-line keys and then its second-line keys, in 
 | Palette | `↑↓ select`, `type to filter`, `Bksp delete`, `Enter select`, `Esc close`, `Ctrl+D exit` |
 | Palette, confirm line | `Enter confirm`, `Esc back`, `Ctrl+C close`, `Ctrl+D exit` |
 | Detail | `d/Esc close`, `Ctrl+D exit` |
-| Themes | `↑↓ preview`, `Enter keep`, `Esc restore`, `Ctrl+D exit` |
 | Help panel | `↑↓ scroll`, `Esc/? close`, `Ctrl+D exit` |
 
-While a drill is pending `Esc back` joins the row after the tab keys. `[ ] cycle`, `PgUp/PgDn page`, `Ctrl+P commands`, `Alt+T theme`, `Ctrl+F search`, `Ctrl+O transcript`, `Alt+N next waiting`, `Alt+J/K bots`, `d detail`, the readline keys, `Shift+Enter`, `Alt+Enter`, the backslash before `Enter` and `Ctrl+S` are listed in help only and never draw on the row.
+While a drill is pending `Esc back` joins the row after the tab keys. `[ ] cycle`, `PgUp/PgDn page`, `Ctrl+P commands`, `Ctrl+F search`, `Ctrl+O transcript`, `Alt+N next waiting`, `Alt+J/K bots`, `d detail`, the readline keys, `Shift+Enter`, `Alt+Enter`, the backslash before `Enter` and `Ctrl+S` are listed in help only and never draw on the row.
 
-At 80 columns the Chat tab draws `Alt+1..4 tabs`, `↑↓ scroll`, `Enter type`, `/ commands`, `? help`, `b bot` and `Ctrl+D exit`, and at the 24-column floor it draws `? help` and `Ctrl+D exit`, because `Ctrl+D exit` and `? help` are kept first and every other label joins only while the whole row still fits. `Enter open` and `Enter answer` take the priority of `? help`, so a narrow Inbox or Activity row keeps them and drops the tab keys first.
+At 80 columns the Chat tab draws `Alt+1..4 tabs`, `↑↓ scroll`, `Enter type`, `/ commands`, `? help`, `t title` and `Ctrl+D exit`, and at the 24-column floor it draws `? help` and `Ctrl+D exit`, because `Ctrl+D exit` and `? help` are kept first and every other label joins only while the whole row still fits. `Enter open` and `Enter answer` take the priority of `? help`, so a narrow Inbox or Activity row keeps them and drops the tab keys first.
 
 ### The Menu Entries
 
@@ -362,17 +352,15 @@ Every key entry is named by its key label and described by its help text, and `E
 
 The panel docks to the bottom of the main pane, and its title line carries `<n> of <matches>` at the right, the position of the selection in the list and the count of entries, which reads `0 of 0` when the filter matches nothing. Typing narrows the list in three tiers, each in table order: the entries whose name or a detail word starts with the text, then the ones that hold it inside a word, then the ones whose name's words start with its letters in order, so `nw` finds `Alt+N next waiting` after every entry that holds `nw` in a run. A key entry matches on its label only. An `answer` entry starts a word only on its bot's shown name, never on a word of its question, so `ref` ranks and arms `r refresh` above an `answer` whose question reads `refresh the docs?`, which is still listed in the second tier. A filter that matches only inside a word or by first letters arms no row, so `Enter` runs nothing until an arrow picks one. The selected entry carries the focus mark and the bold weight. Every letter of an entry's name that the filter matched draws bold, the one run for a contiguous match and each first letter for a first-letters match, in mono and ASCII too.
 
-### Themes and Rendered Replies
+### Theme and Rendered Replies
 
-`--theme` takes `system`, `dark`, `light` or `mono` and defaults to `system`, and `bots ui --theme <name>` passes it to `bots-ui`. `dark` draws the system sheet as written, Claude Code's dark theme meant for a dark background, whatever page the terminal reports. `light` draws Claude's warm day palette: near-black ink for the accent, a warm mid grey for the quiet text and the working mark, deepened clay for the needs-you mark, a warm red for a failure and ochre for a stale reading. The operator's turn draws no band in any theme. `mono` draws no colour and no fill. `NO_COLOR`, `TERM=dumb`, a stdout that is not a terminal and `--mono` draw without colour and without a fill whatever `--theme` says, and the theme list then offers Mono alone. Every theme keeps each glyph and each label.
-
-`Alt+T` in `main` opens the theme list under the pane. The status bar reads `↑↓ preview`, `Enter keep`, `Esc restore` and `Ctrl+D exit`. `Up` and `Down` preview the theme under the cursor on the whole screen, `Enter` keeps it and `Esc` puts back the theme the list opened on. Without Option as Meta `Alt+T` arrives as a plain character that `main` ignores, and the `--theme` flag is the fallback.
+`--theme` takes `system`, `dark` or `mono` and defaults to `system`, and `bots ui --theme <name>` passes it to `bots-ui`. `system` and `dark` both draw the sheet as written, Claude Code 2.1.346's dark theme meant for a dark background: a ruled frame with no boxes, grey `#888888` rules, bold white pane titles, periwinkle `#b1b9f9` for the picked row, the active tab and what waits on you, Claude orange `#d77757` only for a run at work and its verb, and grey `#999999` for every hint and footer label. The dark sheet's token table is in the crate's `design/DESIGN.md`. The operator's turn stands on a `#373737` band at 256 colours and at truecolor. `mono` draws no colour and no fill. `NO_COLOR`, `TERM=dumb`, a stdout that is not a terminal and `--mono` draw without colour and without a fill whatever `--theme` says. Every theme keeps each glyph and each label. A theme name the screen no longer draws still opens it: the screen draws dark and prints `the light theme was removed; drawing dark` once on stderr, from `bots-ui` and from `bots ui` alike.
 
 A reply in the Chat transcript draws its markdown as structure: a heading draws without its hashes, a list item opens on `◦` (`-` under `--ascii`), bold, italic and inline code take their own look, and a fenced block draws its lines in order with their indent and without its fences. A fenced block tagged rust, TypeScript or JavaScript, Python, shell, JSON or diff colours its keywords, strings, comments, numbers and diff lines. An untagged block or one tagged with another language draws in one colour. `Alt+H` in `main` on the Chat tab turns that colouring off and back on. The operator's own turn draws as it was typed.
 
 ### The Mouse
 
-The screen captures the mouse by default, and `bots ui --no-mouse` passes `--no-mouse` to `bots-ui`, which leaves the mouse to the terminal. `--mouse` is still accepted and changes nothing. `TERM=dumb`, a piped stdout and an input that is not a terminal never turn capture on. While the mouse is captured: a wheel step scrolls the open help panel or health page one row, walks the command menu one entry (not while its confirm line is drawn), moves the prompt's cursor, moves a list's selection, walks the chat bot picker and scrolls the chat transcript one line, also while a message is typed. A click on a tab's digit or label selects that tab, the same as its `Alt` key, also while a message is typed, which keeps the draft, and a click on either line of a list row on Activity, Inbox or Routines selects that row, the same as the arrow keys. A click on a list's caption line, a group heading, a blank row between groups, the rows under the last row or the detail column beside the list selects nothing. A click keeps the window the list draws, so in a scrolled list the clicked row stays under the pointer and a second click on the same cell selects the same row. Help lists `wheel scroll`, `click select`, `drag select + copy`, `double-click word`, `triple-click line`, `Ctrl+Shift+C copy`, `Cmd-click open link` (`Ctrl-click open link` off macOS) and the native selection key in a `Mouse` group only while the mouse is captured. While the screen holds the mouse it also selects text itself, as Claude Code's fullscreen mode does: drag across the transcript or a panel to select, double-click a word, a file path or a link to select it and triple-click a line to select the line. The selection draws reversed and is copied when you let go, and `Ctrl+Shift+C` copies it again. A copy from the transcript reads as the messages were written: a wrapped line joins back into one, so a long link pastes whole, and the turns' marks and facts lines stay out. The copy goes to `pbcopy` on macOS and to `wl-copy`, `xclip` or `xsel` on Linux, and inside tmux to the tmux paste buffer as well, loaded with `-w` so tmux 3.2 and later pass it on to your terminal's clipboard while tmux's `set-clipboard` is `on` or `external`, the default. Over SSH (`SSH_CONNECTION` set) outside tmux it goes to your own terminal's clipboard through OSC 52. Inside tmux over SSH the tmux path alone carries it, since tmux drops an OSC 52 a program writes unless `set-clipboard` is `on`. A toast at the status bar's right end names where the copy went, says OSC 52 was sent, since a terminal never confirms it, or says why the copy failed. An arrow key, `Enter`, typing, a wheel step, a tab change, a resize or a read that changes the text under the selection clears it. `Cmd`-click on macOS, or `Ctrl`-click elsewhere, opens an `http` or `https` link in a reply in your browser, from either part of a link the transcript wraps, and a plain click on a link selects nothing. While the transcript is scrolled up a `Jump to bottom` line stands above the input, and a click on it or `End` jumps back to the newest message. To use the terminal's own selection instead, hold the key your terminal takes for it while you drag: `Fn` in macOS Terminal, `Option` in iTerm2 and `Shift` in VS Code, Cursor and most other terminals. Help names the one for the terminal `TERM_PROGRAM` reports as `Fn-drag native select`, `Option-drag native select` or `Shift-drag native select`. Under `--no-mouse` the screen never captures the mouse, so the terminal's own text selection and its copy-on-select keep working, and a wheel or click report that still arrives, from a terminal another program left in mouse mode, does nothing. Capture is turned off on every exit and on `Ctrl+Z`, and on again when the screen continues.
+The screen captures the mouse by default, and `bots ui --no-mouse` passes `--no-mouse` to `bots-ui`, which leaves the mouse to the terminal. `--mouse` is still accepted and changes nothing. `TERM=dumb`, a piped stdout and an input that is not a terminal never turn capture on. While the mouse is captured: a wheel step scrolls the open help panel or health page one row, walks the command menu one entry (not while its confirm line is drawn), moves the prompt's cursor, moves a list's selection and scrolls the chat transcript one line, also while a message is typed. A click on a tab's digit or label selects that tab, the same as its `Alt` key, also while a message is typed, which keeps the draft, and a click on either line of a list row on Activity, Inbox or Routines selects that row, the same as the arrow keys. A click on a list's caption line, a group heading, a blank row between groups, the rows under the last row or the detail column beside the list selects nothing. A click keeps the window the list draws, so in a scrolled list the clicked row stays under the pointer and a second click on the same cell selects the same row. Help lists `wheel scroll`, `click select`, `drag select + copy`, `double-click word`, `triple-click line`, `Ctrl+Shift+C copy`, `Cmd-click open link` (`Ctrl-click open link` off macOS) and the native selection key in a `Mouse` group only while the mouse is captured. While the screen holds the mouse it also selects text itself, as Claude Code's fullscreen mode does: drag across the transcript or a panel to select, double-click a word, a file path or a link to select it and triple-click a line to select the line. The selection draws reversed and is copied when you let go, and `Ctrl+Shift+C` copies it again. A copy from the transcript reads as the messages were written: a wrapped line joins back into one, so a long link pastes whole, and the turns' marks and facts lines stay out. The copy goes to `pbcopy` on macOS and to `wl-copy`, `xclip` or `xsel` on Linux, and inside tmux to the tmux paste buffer as well, loaded with `-w` so tmux 3.2 and later pass it on to your terminal's clipboard while tmux's `set-clipboard` is `on` or `external`, the default. Over SSH (`SSH_CONNECTION` set) outside tmux it goes to your own terminal's clipboard through OSC 52. Inside tmux over SSH the tmux path alone carries it, since tmux drops an OSC 52 a program writes unless `set-clipboard` is `on`. A toast at the status bar's right end names where the copy went, says OSC 52 was sent, since a terminal never confirms it, or says why the copy failed. An arrow key, `Enter`, typing, a wheel step, a tab change, a resize or a read that changes the text under the selection clears it. `Cmd`-click on macOS, or `Ctrl`-click elsewhere, opens an `http` or `https` link in a reply in your browser, from either part of a link the transcript wraps, and a plain click on a link selects nothing. While the transcript is scrolled up a `Jump to bottom` line stands above the input, and a click on it or `End` jumps back to the newest message. To use the terminal's own selection instead, hold the key your terminal takes for it while you drag: `Fn` in macOS Terminal, `Option` in iTerm2 and `Shift` in VS Code and most other terminals. Help names the one for the terminal `TERM_PROGRAM` reports as `Fn-drag native select`, `Option-drag native select` or `Shift-drag native select`. Under `--no-mouse` the screen never captures the mouse, so the terminal's own text selection and its copy-on-select keep working, and a wheel or click report that still arrives, from a terminal another program left in mouse mode, does nothing. Capture is turned off on every exit and on `Ctrl+Z`, and on again when the screen continues.
 
 ### Focus Reports
 
@@ -409,10 +397,10 @@ The inbox does not use the state markers. An item's `state` is `open`, `answered
 
 | Glyph | Unicode | `--ascii` | Where it draws |
 |-------|---------|-----------|----------------|
-| Focus mark | `❯` | `>` | The gutter of the selected row, the selected menu entry, the selected picker row and the composer |
-| Rule | `─` | `-` | The rounded rule around every list pane, the top and bottom edges of the composer's frame and the rule over a docked panel. The Chat pane draws no rule of its own |
-| Divider | `│` | a vertical bar | The two sides of a list pane's rounded rule and of the composer's frame |
-| Corners | `╭` `╮` `╰` `╯` | `+` | The four corners of every list pane's rounded rule and of the composer's frame |
+| Focus mark | `❯` | `>` | The gutter of the selected row, the selected menu entry, the composer and, on the dark page, each line of the operator's turn |
+| Rule | `─` | `-` | The dark page's screen rules under the tab strip and over the footer, each list pane's top and bottom rule, the composer's two rules and the rule over a docked panel. The Chat pane draws no rule of its own |
+| Dashed rule | `╌` | `-` | The dark page's rules around the asked text in an approval or question panel |
+| Divider | `│` | a vertical bar | The column rule between the bots column and the pane beside it |
 | Reply mark | `●` | `+` | The line that opens a bot's reply |
 | Nested mark | `⎿` | `\` | A command hung under the check it closes on the first-run page |
 | Separator | `·` | `-` | Between two parts of one line |
@@ -428,33 +416,32 @@ The sheet names one colour per meaning and holds three values for it, and the ti
 
 | Meaning | 16 colours | 256 colours | 24-bit | What carries it with no colour |
 |---------|------------|-------------|--------|--------------------------------|
-| Muted text, a row's age, a heading, a rule | the dim weight | 246 | #999999 | The dim weight |
-| A run that waits on an answer | yellow, bold | 173 | #d77757 | The words `need you` and the `●` mark |
-| A run in progress | light blue | 147 | #b1b9f9 | The word `working` and the `◑` mark |
+| Muted text, a row's age, a heading | the dim weight | 246 | #999999 | The dim weight |
+| A rule on the dark page | the dim weight | 245 | #888888 | The rule glyph itself |
+| A run that waits on an answer | periwinkle, bold | 147 | #b1b9f9 | The words `need you` and the `●` mark |
+| A run in progress | yellow | 173 | #d77757 | The word `working` and the `◑` mark |
 | A run that failed | red | 204 | #ff6b80 | The word `failed` and the `✗` mark |
 | A run that finished, a run that was stopped, a run on a schedule | the dim weight | 246 | #999999 | The heading's word and the mark |
 | Ordinary text | the terminal's own foreground | the same | the same | The text itself |
-| The operator's turn | the bar in light blue, the words in the terminal's own foreground | the bar in 147 | the bar in #b1b9f9 | The `▎` bar in front of each line, a vertical bar under `--ascii` |
+| The operator's turn | the `❯` mark in the dim weight, the words in the terminal's own foreground with no band | the mark in 246, the line on the 237 band | the mark in #999999, the line on the #373737 band | The `❯` mark in front of each line, `>` under `--ascii` |
 
 `--mono` drops every colour and every background, and keeps the weights, so the bold and the dim still say what the colour said. The binary also draws mono when `NO_COLOR` is set to a value that is not empty, when `TERM` is `dumb` or when stdout is not a terminal, and the `ui` verb passes `--mono` when `NO_COLOR` is set. The environment can only add mono, so a `--mono` on argv survives an empty `NO_COLOR`. A mono frame is the same frame with the same glyphs and the same labels, which is the test of whether colour was carrying meaning: if the mono frame still reads, colour was decoration.
 
-The active tab is a chip in its own ink and fill with a bold label, the selection is a bold `❯` and a bold name, and a warning is its own words. At 16 colours, where no fill draws, the active tab's chip draws in reverse and the selection keeps its bold `❯` and bold name, so a terminal that ignores the attribute still reads the active tab by its bold label.
+The active tab is its bold label in the periwinkle accent with no chip, and a warning is its own words. At 16 colours the selection keeps its bold `❯` and bold name, so a terminal that ignores colour still reads the picked row by its weight.
 
 Every runtime string passes through one sanitiser before it reaches a cell. Each control character and each bidirectional override becomes `?`, and ordinary Unicode is kept, so a payload cannot move the cursor or reorder a cell.
 
 ### The Surface Pairs
 
-Three pairs draw: chrome, raised and selection. Each is a set of six inks, its fill and the five chosen to read on it. A fourth surface, ask, resolves through the chrome pair, so the ask and the selection band never share a fill.
+The ruled frame draws no raised or ask fill, so its backgrounds are the band behind the operator's own chat line and the selection band behind a picked row. Each pair is a set of six inks, its fill and the five chosen to read on it. A fourth surface, ask, resolves through the chrome pair, so the ask and the selection band never share a fill.
 
 A part draws with `Look::on(surface)`, which gives it that surface's inks, so a panel takes its text, its muted ink and its hue inks from the pair chosen against its own fill and never from the terminal's foreground. A role that carries its own pair, such as a chip, keeps it inside a surface.
 
 The pairs draw only at 256 colours and at 24-bit. A 16-colour frame, a mono frame and an `--ascii` frame draw no fill and no chip, so each is today's frame: `NO_COLOR`, `TERM=dumb`, a stdout that is not a terminal and `--mono` reach the mono frame, and `--ascii` keeps today's colours and glyphs.
 
-### The Background Query
+### Colour-Scheme Reports
 
-At start the screen asks the terminal for its background colour with an OSC 11 query and waits up to 200 ms for the reply before it draws the first frame. It asks only when stdin and stdout are both a terminal, the look is not mono and the tier is 256 colours or truecolor, and it never asks under `--ascii`.
-
-A reply of luminance 0.18 or above picks the light pairs, and a reply below it or silence picks the dark pairs. A reply that lands after the window is swallowed. Under the same conditions the screen turns on mode 2031, so a terminal that reports its colour scheme redraws the frame for a light or dark switch at once, and a terminal that never reports keeps the start-up choice. `BOTS_NO_BG_QUERY=1` skips the query and its wait, and with no `--theme` named the fixed dark pairs stand. `--theme dark` and `--theme light` name the polarity and skip the query too.
+The screen asks the terminal nothing about its page: it sends no background query and never turns on mode 2031. A terminal can still send its colour-scheme report unasked, so the screen reads its keys through a small pseudo-terminal in front of its terminal library and takes such a report out there, a report split across writes included, passing every other byte on unchanged. The frame stays as it was, and no key typed around the report is lost.
 
 ### Links in the Frame
 
@@ -472,7 +459,7 @@ The frame splits into three bands. The body takes the rows the other two leave, 
 |------|------|---------------|
 | Top, the tab strip | 1 | The brand, the four tabs and, at the right edge, the warning flag, the count waiting in other identities or the read age |
 | Body, the panes | the height less 2 | The tab's screen, the bots sidebar beside it and any open panel docked under it |
-| Footer, the status bar | 1 | The keys at its left, each key in the accent and its words muted, and at its right the exit hint, a toast, a failure, the flag the tab strip could not hold or a run that just finished, else nothing |
+| Footer, the status bar | 1 | The keys at its left, all grey, and at its right the exit hint, a toast, a failure, the flag the tab strip could not hold or a run that just finished, else nothing |
 
 Nothing is drawn until the first resize arrives, so the frame before the loop knows its size stays empty.
 
@@ -484,9 +471,9 @@ On a terminal each drawn frame sits in a DEC mode 2026 bracket, one begin sequen
 
 The strip is one row. It tries four forms and keeps the first that fits: every tab as its digit and label with the brand first and the right-hand text at the edge, then that row without the right-hand text, then the active tab's label with every other tab a bare digit and the right-hand text back, then that row without the right-hand text. The brand and the labels give way last, so a middling row keeps every tab and the narrowest row keeps every digit. At 80 columns with the read age at its right edge the strip draws the full form, at 46 the compact form and at 24 the compact bare form.
 
-The strip draws on the chrome pair across its full width. Each tab the frame is not showing stands on a quiet chip one step above the strip where the look draws a surface, and the active tab draws a solid chip of its own ink and fill, in reverse where the tier holds no fill, so the tab on screen is the one the eye lands on.
+The strip draws on the page across its full width. The active tab draws in the periwinkle accent and bold with no chip, so the strip holds no fill.
 
-The full row reads ` bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat` on the left and the right-hand text one column in from the right edge, with one blank column at each edge. The digits and the tabs not shown stand muted, except that a collapsed Inbox or Activity digit draws bold while its count is above zero, the active tab's own words take the chip's ink and its bold weight, and the Inbox count `(N)` draws in the needs-you ink and bold beside its digit or its label while items are open.
+The full row reads ` bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat` on the left and the right-hand text one column in from the right edge, with one blank column at each edge. The digits and the tabs not shown stand muted, except that a collapsed Inbox or Activity digit draws bold while its count is above zero, the active tab's own words take the accent, with the bold weight, and the Inbox count `(N)` draws in the needs-you ink and bold beside its digit or its label while items are open.
 
 The right-hand text is the warning when there is one, else `<n> waiting elsewhere`, else the read age, such as `read 4s ago`. `status failed` draws when the last status read failed, `stale <n>m` draws when the index is stale and `listener down: <channels>` draws while any configured listener is down, naming each down channel in alphabetical order. A failure outranks a stale age, and either flag outranks the counting of another identity because it says the numbers may be wrong. A strip with nothing to say at its right edge draws nothing there, so a screen that has read nothing yet says nothing.
 
@@ -496,7 +483,7 @@ The one stale-age formatter lives in `text/age.rs`. The strip's flag draws it, a
 
 ### The Tab Bar
 
-Four segments read `1 Activity`, `2 Inbox`, `3 Routines` and `4 Chat` in the strip. No rule stands under the strip and no second row follows it: the strip is one row, the body's panes open on their own rounded rules below it, and the tab on screen is the one drawn as a chip rather than the one over a heavy stretch.
+Four segments read `1 Activity`, `2 Inbox`, `3 Routines` and `4 Chat` in the strip. The strip is one row. A full-width grey rule stands under it, with each pane's title on that rule, and the tab on screen is the one drawn in the accent.
 
 ### The Five Pane States
 
@@ -516,7 +503,7 @@ Where the detail column draws beside the list, from 100 columns, its whole recta
 
 ### The Selection Band
 
-A selected row draws on the selection pair edge to edge, from its first cell to the list's last, every line of the row and the gaps between its spans included, and the focus mark and the bold weight stay. The band draws in the lists, in the command menu, in the bot picker and on the sidebar's shown bot. A chip on the band keeps its own pair. The band follows the focus mark, so a list whose mark is hidden while a panel holds the keys draws no band, while the sidebar's shown bot keeps its band because no focus mark decides it and the column takes no key.
+A selected row draws on the selection band, `#2a2726` at truecolor and 235 at 256 colours, from its first cell to the list's last, with its name in bold and no mark in front of it, as Claude Code marks its picked row. The band draws in the lists and in the command menu. The sidebar's shown bot takes its bracketed tile and its name in the periwinkle accent instead. The band follows the focus, so a list whose selection is hidden while a panel holds the keys draws no band. At 16 colours, under mono and under `--ascii` no fill draws, so the `❯` mark and the bold name say which row is picked.
 
 ### The Activity Pane
 
@@ -550,19 +537,19 @@ The detail beside the list is the selected routine's bot page: the bot's initial
 
 ### The Bots Sidebar
 
-From 132 columns, and only once a status read names a bot to draw, the body keeps a column of bots at its left edge: the column's own pane in columns 1 to 30, titled `Bots <n>`, one blank column after it and the pane from column 32. The column's rule runs down every row of the body, so the column and the pane read as two parts of one screen. From 107 columns to 131, once a status read names a bot to draw, the column draws in a compact form instead: a pane six columns wide in columns 1 to 6 whose rule carries no title, one line per bot with its tile and its state glyph and no name, then `+<n>` for the bots that do not fit, one blank column after it and the pane from column 8.
+From 100 columns, and only once a status read names a bot to draw, the body keeps a column of bots at its left edge, titled `Bots <n>`, a quarter of the terminal's width and between 25 and 40 columns, its rule included, so 30 columns at 120 and 35 at 140, then one blank column and the pane. The column's rule runs down every row of the body, so the column and the pane read as two parts of one screen.
 
-The column's rule carries `Bots <n>` as its title, and under it comes every bot in attention order: the bots with an item waiting on an answer first, then a bot whose last run failed and is unseen, then the bots with a working row in a fresh Activity read, then the rest, each group by its newest change first, the newest waiting item or else the last run's dispatch time, and the payload order last. A bot is unseen while its last run, read by the run id the status payload carries, ended after the run the screen last counted as seen for it: the first status read counts every bot's last run as seen, and the bot the main pane draws sees its last run at once, unless the terminal reports that the screen has lost the focus: a run that ends then stays unseen until the focus comes back, and is seen then if its bot is still drawn. An unseen bot ends its first line with `new` where no age stands, and the Activity tab counts the unseen bots as `Activity (<n>)`. A click on a bot's line shows that bot, as `Alt+J` and `Alt+K` do. A bot takes two lines and a blank: its initial on the tile, then its name, with the age of what the newest line says at the right end while that line speaks about now, then under it the state marker and the words of the line, opening in the name's column. The bot the main pane draws is the one that tile marks: its tile is the one filled tile and its lines stand on the selection band, and where the tier holds no fill a one-character label stands in brackets and a two-character label leans on the row's weight alone. That bot is the bot of the selected row or the bot whose conversation the chat shows, and every other tile is a quiet label. A column with less room per bot draws one line per bot, and one too short even for that drops the tile and ends on a last line reading `<n> more`.
+The column's rule carries `Bots <n>` as its title, and under it comes every bot in attention order: the bots with an item waiting on an answer first, then a bot whose last run failed and is unseen, then the bots with a working row in a fresh Activity read, then the rest, each group by its newest change first, the newest waiting item or else the last run's dispatch time, and the payload order last. A bot is unseen while its last run, read by the run id the status payload carries, ended after the run the screen last counted as seen for it: the first status read counts every bot's last run as seen, and the bot the main pane draws sees its last run at once, unless the terminal reports that the screen has lost the focus: a run that ends then stays unseen until the focus comes back, and is seen then if its bot is still drawn. An unseen bot ends its first line with `new` where no age stands, and the Activity tab counts the unseen bots as `Activity (<n>)`. A click on a bot's line shows that bot, as `Alt+J` and `Alt+K` do. A bot takes two lines and a blank: its initial on the tile, then its name, with the age of what the newest line says at the right end while that line speaks about now, then under it the state marker and the words of the line, opening in the name's column. The bot the main pane draws is the one that tile marks. Its one-character label stands in brackets and the label and the name take the periwinkle accent, with no band behind them. That bot is the bot of the selected row or the bot whose conversation the chat shows, and every other tile is a quiet label. A column with less room per bot draws one line per bot, and one too short even for that drops the tile and ends on a last line reading `<n> more`.
 
 The column takes no key. Every key that acts on a row acts on the pane beside it, and the sidebar only says which bot that is.
 
 ### The Chat Pane
 
-The chat draws one column at every width and no detail column beside it. Its first line names the conversation as plain text, `<bot> · <n> messages`, or `<bot> · <title> · <n> messages` when the last list read gave the conversation a title, with ` · working` while a send is out and ` · stale <n>m` when the last read failed. In picking mode it reads `choose a bot`, and while the first read is loading or has failed it names the bot alone. The line stands on the pane's first row, where a ruled pane's top edge would be, in every pane three rows tall or more, the short bodies that keep the bare composer included, so it costs the transcript no row and the transcript starts on the row under it.
+The chat draws one column at every width and no detail column beside it. Its first line names the conversation as plain text, `<bot> · <n> messages`, or `<bot> · <title> · <n> messages` when the last list read gave the conversation a title, with ` · working` while a send is out and ` · stale <n>m` when the last read failed. While the first read is loading or has failed it names the bot alone. The line stands on the pane's first row, where a ruled pane's top edge would be, in every pane three rows tall or more, the short bodies that keep the bare composer included, so it costs the transcript no row and the transcript starts on the row under it.
 
-The body draws one of five things. A loading line reads `  Loading…  bots chat <bot> --transcript --json`. A failed read draws its first stderr line and `  No messages yet. The last read failed.` A read the runtime refused with its JSON object is said once, in words, on the status bar, such as `hello is not a bot in this repository.`, and the body draws the next step in its place, `Press b to choose another bot, or run /bots:create.`, or the note when the reason has no step. A reason with no sentence of its own reads as `<reason>: <detail>`. The raw line stays in the Chat fields panel (`d`) as its `error` field. An empty conversation draws its welcome block centred in the transcript's space, what the pane waits on and then the main keys, on the page with no fill and no border. A conversation with messages draws the transcript window and then the composer. With no bot chosen it draws `  No bots installed.` or `  No bot chosen. Press b to choose one.`
+The body draws one of five things. A loading line reads `  Loading…  bots chat <bot> --transcript --json`. A failed read draws its first stderr line and `  No messages yet. The last read failed.` A read the runtime refused with its JSON object is said once, in words, on the status bar, such as `hello is not a bot in this repository.`, and the body draws the next step in its place, `Pick another bot in the bots list, or run /bots:create.`, or the note when the reason has no step. A reason with no sentence of its own reads as `<reason>: <detail>`. The raw line stays in the Chat fields panel (`d`) as its `error` field. An empty conversation draws its welcome block centred in the transcript's space, what the pane waits on and then the main keys, on the page with no fill and no border. A conversation with messages draws the transcript window and then the composer. With no bot chosen it draws `  No bots installed.` or `  No bot chosen. Press Tab and pick one in the bots list.`
 
-A turn is its text and one muted facts line under it, on the page with no band and no fill behind it, and a blank row stands between two turns. Every line of the operator's turn stands behind the accent bar `▎`, so a wrapped message reads as one block and the bar alone names the turn at every tier, with `|` under `--ascii`. A reply opens on `●`, or on the needs-you mark in its own ink for a text beginning `needs you: `, `✗` for one beginning `failed: `, `⊘` with `stopped by you` for a run the operator stopped and `?` for a role the build does not know, and its later lines hang two columns in under its text.
+A turn is its text and one muted facts line under it, and a blank row stands between two turns. Every line of the operator's turn opens on a grey `❯` with its words white on the `#373737` band across the pane's text width, as Claude Code draws the operator's message, and where no band draws, at 16 colours, under mono and under `--ascii`, the mark alone names the turn, with `>` under `--ascii`. A wrapped message reads as one block. A reply opens on `●`, or on the needs-you mark in its own ink for a text beginning `needs you: `, `✗` for one beginning `failed: `, `⊘` with `stopped by you` for a run the operator stopped and `?` for a role the build does not know, and its later lines hang two columns in under its text.
 
 No block, fill or rule groups an exchange: the turns follow one another on the page, and a refused send draws the operator's words behind the bar with a line under them in the error role, `✗ <reason>` on the left and `back in the input · Enter sends it again` on the right.
 
@@ -578,9 +565,9 @@ While a send is out the transcript ends with a blank row and the working line, w
 
 Beside the bots sidebar, from 28 text rows inside the pane, the open ask of the chat's bot stands on the row above the composer's frame: `● <bot> asks: <question> · <key> → inbox`, with the question in the row's own ink and the key muted.
 
-The composer is an input editor at the foot of the pane, on the page, and it draws one of two shapes. From 9 text rows inside the pane (`COMPOSER_FRAMED_ROWS`) with a bot chosen and no picking mode, it stands inside a rounded frame in the accent, `╭─ <bot> ───╮` over its rows and `╰───╯` under them, while the read loads, after it failed and once it landed, with the status line under the frame. The top edge names the bot after its corner, with the bot's icon before the name under `--nerd-font`, and reads `stash` while a draft is set aside. Either edge counts the draft rows the frame does not draw at its far end, `↑ <n> more lines` on the top edge and `↓ <n> more lines` on the bottom one, and a count or the stash the width cannot hold is dropped before the name is cut. Each row reads `│ ` and the row and closes on `│` in the same column. The draft's first drawn row opens on the `❯` prompt in the typing weight, each row after it starts two columns in, and the draft grows to six rows (`COMPOSER_MAX_ROWS`) while the transcript window keeps three, with the caret's row kept in view. An empty composer says `Enter to type` at rest and `Message <bot>` while typing, and nothing while a send is out. The status line under the frame gives the checkout's branch, with its icon under `--nerd-font`, and the message count at its left, the keys the input takes where the width holds them, and `● <n> waiting on you` at its right end while something waits. A shorter body and a picking mode keep the bare composer, one row of `❯ <draft row>` with no frame, no bot name and no status line. A read the runtime refused in a way no typed line can fix, `bot-unknown` or `identity-unknown`, draws the composer held: the refusal stands in place of `Enter to type` and `Enter` does not start typing.
+The composer is an input editor at the foot of the pane, on the page, and it draws one of two shapes. From 9 text rows inside the pane (`COMPOSER_FRAMED_ROWS`) with a bot chosen, it stands between two plain grey rules, `── <bot> ────` over its rows and `──────` under them with blank sides, while the read loads, after it failed and once it landed, with the status line under the frame. The top edge names the bot after its opening rule, the name alone under every look, and reads `stash` while a draft is set aside. Either edge counts the draft rows the frame does not draw at its far end, `↑ <n> more lines` on the top edge and `↓ <n> more lines` on the bottom one, and a count or the stash the width cannot hold is dropped before the name is cut. The draft's first drawn row opens on the `❯` prompt in the typing weight, each row after it starts two columns in, and the draft grows to six rows (`COMPOSER_MAX_ROWS`) while the transcript window keeps three, with the caret's row kept in view. An empty composer says `Enter to type` at rest and `Message <bot>` while typing, and nothing while a send is out. The status line under the frame gives the checkout's branch, with its icon under `--nerd-font`, and the message count at its left, the keys the input takes where the width holds them, and `● <n> waiting on you` at its right end while something waits. A shorter body keeps the bare composer, one row of `❯ <draft row>` with no frame, no bot name and no status line. A read the runtime refused in a way no typed line can fix, `bot-unknown` or `identity-unknown`, draws the composer held: the refusal stands in place of `Enter to type` and `Enter` does not start typing.
 
-The picker draws one row per bot with the named conversations indented two columns under their bot. The highlighted row carries `❯` and the bold weight and no reverse video, and a body of three list rows or more ends the list with a blank row and `  The bot you pick is the default bot of its own conversation.`
+No key opens a bot list on the page: the bots panel and the command menu pick a bot. The command menu also lists the shown bot's other conversations, the bot's own first while a named one is shown, each named one as `<name>: <title>` or `<name>`, and `Enter` on one reads it by name.
 
 ### The Status Bar
 
@@ -664,7 +651,7 @@ Each payload's envelope key, `rows`, `groups`, `items` or `routines`, is require
 | `listeners[].since` | string or null | Read and not drawn |
 | `checkout` | object or absent | The checkout the read was made from. Present, it decides which rows are this repository's: every row, run and needs-you item of another identity is dropped, and with no identity every one of them is |
 | `checkout.identity` | string or null | The identity whose rows the panes and the sidebar draw. Absent `checkout` leaves the screen to learn it from the bot row whose `path` is the checkout, as older runtimes print no `checkout` |
-| `checkout.bots` | array of strings | The bots the Chat picker offers, the only bots Chat reads a transcript for. Empty, Chat shows `No bots installed.` and issues no transcript read |
+| `checkout.bots` | array of strings | The bots the screen can talk to, the only bots Chat reads a transcript for. Empty, Chat shows `No bots installed.` and issues no transcript read |
 | `checkout.lastBot` | string or null | The defined bot this identity last chatted with, written by a chat send. The screen opens Chat on it, else on the only bot, else on the first |
 
 Every other key in the payload is ignored, `indexPath`, `staleIdentities`, `duplicateRoots`, `notes` and each row's `labels` included. Every field the health page reads is optional, so a payload from an older runtime still parses and the page names only what it carries.
@@ -796,7 +783,7 @@ When the inbox and at least one other surface are due, the refresh issues one `i
 
 The chat pane reads a fifth payload, `bots chat --transcript --json --repo <repo> -- <bot>`, on the read worker under the same 10-second deadline. Its three keys are `version`, `conversationId` and `messages`, and each message carries `id`, `botId`, `role`, `text`, `at`, `runId` and `by`. The read fails when `conversationId` is not the chosen bot, so a reply for the bot left behind is never drawn as the new bot's conversation.
 
-The picker reads a sixth payload, `bots chat --list --json --repo <repo> -- <bot>`, on the read worker under the same deadline. Its four keys are `version`, `botId`, `alias` and `conversations`, and each conversation carries `conversationId`, `lastMessageAt`, `title` and `titleSource`, newest first. The read fails when `botId` is not the bot it asked for, so one bot's list is never drawn under another. The verb lists the conversations that hold one of the bot's messages, it is a read that stays open inside a bot run, and it refuses `--message`, `--transcript` and `--conversation`. Its usage line is `chat <id> [--message <text> | --transcript [--json] | --list [--json]] [--conversation <name>]`.
+The command menu reads a sixth payload, `bots chat --list --json --repo <repo> -- <bot>`, on the read worker under the same deadline. Its four keys are `version`, `botId`, `alias` and `conversations`, and each conversation carries `conversationId`, `lastMessageAt`, `title` and `titleSource`, newest first. The read fails when `botId` is not the bot it asked for, so one bot's list is never drawn under another. The verb lists the conversations that hold one of the bot's messages, it is a read that stays open inside a bot run, and it refuses `--message`, `--transcript` and `--conversation`. Its usage line is `chat <id> [--message <text> | --transcript [--json] | --list [--json]] [--conversation <name>]`.
 
 The first read of a bot's conversation fills the typing history from its own human messages, one entry per distinct line, so `Up` recalls what was said before the screen opened. A later read of the same bot leaves the history alone, so the lines sent since stay in it.
 
@@ -835,14 +822,14 @@ The screen draws in a terminal of at least 24 columns and 8 rows. Below either b
 | Size | What draws |
 |------|------------|
 | 24 columns by 8 rows | The three bands, with a six-row body |
-| 24 to 99 columns, 28 text rows inside the pane (30 body rows) or more | The list with four lines of the selected row docked under a rule |
-| 24 to 99 columns, under 28 text rows inside the pane (under 30 body rows) | The list alone |
-| 100 columns or wider | The list and the selected row's bot page beside it, each in its own pane and rule, one column apart |
-| 107 to 131 columns, with a bot installed | The bots column in its compact form at the body's left edge, its own rule from column 1 to column 6 with no title, one line per bot with its tile and its state glyph, then `+<n>` for the bots that do not fit and the pane from column 8 |
-| 132 columns or wider, with a bot installed | The bots sidebar at the body's left edge, its own rule from column 1 to column 30 and the pane from column 32 |
+| Under 24 frame rows | Each pane's title stands on the rule under the tab strip |
+| 24 frame rows or more | Each pane's title takes its own row under that rule |
+| Under 14 text rows inside the pane | The list alone |
+| 14 text rows inside the pane or more | The list with the selected row's detail under a thin rule, 7 to 16 rows tall |
+| 100 columns or wider, with a bot installed | The bots column at the body's left edge, a quarter of the width between 25 and 40 columns, and the pane one column after it |
 | Below 24 columns or below 8 rows | The one too-small line |
 
-The body is the terminal's rows less the two chrome rows, so the floor keeps six rows to draw in. A phone at 46 by 36 keeps 34 body rows, docks the selected row's detail in the bottom six and holds the selected row's facts, an approval or the composer in the bottom sixteen its keyboard leaves visible. A landscape phone at 92 by 12 keeps ten body rows, so it docks nothing, draws the composer in one bare row and draws its keys without cutting a label. Both phone grids, 46 by 36 and 92 by 12, keep every fill.
+The body is the terminal's rows less the two chrome rows, so the floor keeps six rows to draw in. A phone at 46 by 36 keeps 34 body rows, draws the selected row's detail under its list and holds the selected row's facts, an approval or the composer in the bottom sixteen its keyboard leaves visible. A landscape phone at 92 by 12 keeps ten body rows, so it draws the list alone, draws the composer in one bare row and draws its keys without cutting a label. Both phone grids, 46 by 36 and 92 by 12, keep every fill.
 
 The dock takes the pane's bottom six rows, one rule, four lines of detail and one blank, and the list keeps the rows above them. The list beside the sidebar keeps 48 columns however wide the terminal grows. The panels never take more rows than the main pane, and the overlay's view scrolls inside the panel rather than dropping a line.
 

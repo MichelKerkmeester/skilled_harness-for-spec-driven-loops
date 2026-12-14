@@ -9,7 +9,7 @@ trigger_phrases:
   - "figma var name binding"
 importance_tier: "normal"
 contextType: "implementation"
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # Figma CLI Reference
@@ -182,7 +182,7 @@ From the source-verified per-command table (`iter-001.out`, ~130 rows). Examples
 | `diagnose` | RO | Checks system compatibility + connection. |
 | `daemon status\|diagnose` | RO | Daemon health / troubleshooting. |
 | `daemon start\|stop\|restart\|reconnect` | MUT | Daemon lifecycle (see Section 4). |
-| `init-agent [--tool claude\|cursor\|both] [--force]` | MUT | Writes `.cursor/rules/figma-cli.mdc` and/or `AGENTS.md` **into the working repo**. It does **NOT** write `DESIGN.md`. Do not run by default. |
+| `init-agent [--tool <agent>] [--force]` | MUT | Writes an editor rules file and/or `AGENTS.md` **into the working repo**. It does **NOT** write `DESIGN.md`. Do not run by default. |
 
 ```bash
 figma-ds-cli connect --safe          # default setup: plugin bridge, no patch
@@ -190,7 +190,7 @@ figma-ds-cli daemon status --debug   # confirm health before daemon-backed work
 figma-ds-cli status                  # CDP + daemon connection check
 ```
 
-> **Note:** `init-agent` is correction-flagged: it writes `AGENTS.md` and Cursor rules, **not** `DESIGN.md` (that comes from `extract` / `import --save`). It is idempotent unless `--force`. **[CONFIRMED: `src/commands/init.js`]**
+> **Note:** `init-agent` is correction-flagged: it writes `AGENTS.md` and editor rules, **not** `DESIGN.md` (that comes from `extract` / `import --save`). It is idempotent unless `--force`. **[CONFIRMED: `src/commands/init.js`]**
 
 ### 6.2 Inspect / get / find (read-only)
 

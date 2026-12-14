@@ -1,1 +1,0 @@
-../../../../.skilled/hooks/post-edit-quality/dsh/post-edit-quality.mjs

@@ -636,13 +636,13 @@ function prepare(args) {
   } catch {}
   // A caller that shows output but not the exit status reads a silent success as a
   // command that never ran, so the arming run states its outcome and the one action
-  // left. Cursor and Devin have no relaunch hook, so their session ends by hand. A Vibe
-  // session is armed at turn end only when its id names a real Vibe session folder; a
+  // left. Vibe sessions without a real session folder end by hand. A session is
+  // armed at turn end only when its id names a real Vibe session folder; a
   // made-up id, such as one from a typed hand-over, still ends by hand.
   // The folder check reads Vibe's default session log location, so a setup that moves
   // session_logging.save_dir is still armed at turn end but is told here to end by hand.
   const manualVibe = runtime === 'vibe' && core.vibeSessionFolder(sessionId, process.env) === null;
-  const prepared = runtime === 'cursor' || runtime === 'devin' || manualVibe
+  const prepared = manualVibe
     ? '[session-handover] handoff prepared; nothing ends this session.'
       + ' Exit it and run the claim command the wrapper prints.'
     : '[session-handover] handoff prepared; stop now and end this turn.'

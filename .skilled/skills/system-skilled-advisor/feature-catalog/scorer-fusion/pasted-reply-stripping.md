@@ -6,7 +6,7 @@ trigger_phrases:
   - "pasted reply strip"
   - "pasted assistant response"
   - "task marker stripping"
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # Pasted Reply Stripping
@@ -19,7 +19,7 @@ The advisor strips a recognized pasted reply before it scores, routes or caches 
 
 ## 2. HOW IT WORKS
 
-When a prompt starts with a recognized attribution header and includes a `Task:` or `Now:` marker, `stripLeadingPastedReply` keeps the text after its last marker. It repeats the pass until the prompt stops changing. `scoreAdvisorPrompt` calls it before the lane scorer runs. The recommend handler strips once so the cache key and the scorer see the same text. The brief producer strips before it decides whether to fire and which prompt to route. The Claude hook, which DSH, Vibe and Pi run through, strips before it cuts a long prompt and before the route-receipt guard reads it. The crash fallback strips the prompt it hands to the Python advisor. The CLI's typed-command reader strips first, so a command named only in a pasted reply is not offered. The Python advisor's `strip_leading_pasted_reply` applies the same rule before its native bridge call and before its local scorer.
+When a prompt starts with a recognized attribution header and includes a `Task:` or `Now:` marker, `stripLeadingPastedReply` keeps the text after its last marker. It repeats the pass until the prompt stops changing. `scoreAdvisorPrompt` calls it before the lane scorer runs. The recommend handler strips once so the cache key and the scorer see the same text. The brief producer strips before it decides whether to fire and which prompt to route. The Claude hook, which Vibe and Pi run through, strips before it cuts a long prompt and before the route-receipt guard reads it. The crash fallback strips the prompt it hands to the Python advisor. The CLI's typed-command reader strips first, so a command named only in a pasted reply is not offered. The Python advisor's `strip_leading_pasted_reply` applies the same rule before its native bridge call and before its local scorer.
 
 ---
 

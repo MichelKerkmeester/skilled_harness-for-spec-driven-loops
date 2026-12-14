@@ -5,7 +5,7 @@ trigger_phrases:
   - "decision capture sibling re-proof conversation"
   - "decision capture table match live test"
   - "decision capture mid-message chat question live test"
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # decision-capture-sibling-reproof-conversation -- Decision capture sibling re-proof conversation
@@ -66,8 +66,8 @@ Operators run this scenario in its own runner invocation and scratch project on 
   ],
   "setup": [
     "git init -q",
-    "mkdir -p specs/demo .claude .opencode .codex .pi .devin .skilled/skills/.state",
-    "for d in .claude .opencode .codex .pi .devin; do cp -R \"$CONVERSATION_REPO_ROOT/$d/.\" \"$d/\"; done",
+    "mkdir -p specs/demo .claude .opencode .codex .pi .skilled/skills/.state",
+    "for d in .claude .opencode .codex .pi; do cp -R \"$CONVERSATION_REPO_ROOT/$d/.\" \"$d/\"; done",
     "python3 -c 'from pathlib import Path; p=Path(\".codex/config.toml\"); s=p.read_text(); k=\"default_mode_request_user_input\"; marker=\"[features]\\n\"; s=s if k in s else (s.replace(marker, marker+k+\" = true\\n\", 1) if marker in s else k+\" = true\\n\"+s); p.write_text(s)'",
     "cp \"$CONVERSATION_REPO_ROOT/AGENTS.md\" AGENTS.md && ln -s AGENTS.md CLAUDE.md",
     "ln -s \"$CONVERSATION_REPO_ROOT/.skilled/hooks\" .skilled/hooks && ln -s \"$CONVERSATION_REPO_ROOT/.skilled/bin\" .skilled/bin && ln -s \"$CONVERSATION_REPO_ROOT/.skilled/skills/system-spec-kit\" .skilled/skills/system-spec-kit",

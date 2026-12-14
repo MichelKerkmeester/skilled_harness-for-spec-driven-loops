@@ -33,9 +33,12 @@ The folder is flat and holds no code. Every reader opens a file by name, so noth
 | `chat-sending.json` | `bots chat --transcript --json` with the sent line and no reply yet | crate job `cargo test` | `tests/chat/support.rs` `frame_state` for `Chat, sending` |
 | `chat-transcript.json` | `bots chat --transcript --json` with human and bot lines across two bots | crate job `cargo test`, runtime job `payload-contract.vitest.ts` | `tests/panes/support.rs` `chat_fixture`, `tests/chat/support.rs` `frame_state`, `tests/chat/flow.rs`, the fake CLI `--transcript` |
 | `chat-unanswered.json` | `bots chat --transcript --json` with a human line and no reply | crate job `cargo test` | `tests/chat/support.rs` `frame_state` for `Chat, unanswered message` |
+| `grants.json` | `bots grants list --json` with one live `send` grant of the hello bot | crate job `cargo test` | `tests/cli_client.rs`, the capture harness's `grants=file:grants.json` |
 | `inbox.grant.json` | `bots inbox --json` with a `grants` object on each item | none | no reader yet |
 | `inbox.json` | `bots inbox --json` | crate job `cargo test`, copy diff, runtime job `payload-contract.vitest.ts` | `tests/panes/support.rs` `inbox_fixture`, `tests/chat/support.rs` `inbox_items`, `src/model.rs` `sample_payloads_parse`, the fake CLI `inbox` |
+| `run-show.json` | `bots runs show <run-id> --json`: a failed run with a delivery, a kept tree and an answer | crate job `cargo test` | the fake CLI `runs show`, under the run id it is asked for, and `tests/cli_client.rs` |
 | `routines.json` | `bots routines --json` | crate job `cargo test`, copy diff | `tests/panes/support.rs` `routines_fixture`, `src/model.rs` `sample_payloads_parse`, the fake CLI `routines` |
+| `show-hello-expired.json` | `bots show hello --json` with the hello timeline's runs, its open question and thirty expired questions | crate job `cargo test` | `tests/panes/timeline.rs`, the capture harness's `show=file:show-hello-expired.json` |
 | `status.json` | `bots status --json` | crate job `cargo test`, copy diff | `tests/panes/support.rs` `status_fixture`, `tests/chat/support.rs` `status_fixture`, `src/model.rs` `sample_payloads_parse`, the fake CLI `status` |
 
 ---
@@ -48,7 +51,7 @@ A change to one of the four is made in its source first and here in the same cha
 
 The `CI check` column names every check in `.github/workflows/bots-runtime.yml` that reads a sample. The crate job runs `cargo test`, which parses and draws every sample a test names. The copy diff is the step above. The runtime job runs `runtime/tests/payload-contract.vitest.ts`, which prints `bots chat --list --json`, `bots chat --transcript --json` and `bots inbox --json` from a real CLI and holds `chat-list.json`, `chat-transcript.json` and `inbox.json` to the keys and types it prints, so a sample that lacks a key the runtime prints, or holds one it does not, fails there. `inbox.grant.json` has no check, since nothing reads it.
 
-The other ten payloads, the nine chat samples and `inbox.grant.json`, have no copy elsewhere that CI checks. They are owned here, and a change to one is made here alone.
+The other payloads, the chat, grants, run and timeline samples and `inbox.grant.json`, have no copy elsewhere that CI checks. They are owned here, and a change to one is made here alone.
 
 ---
 

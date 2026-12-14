@@ -52,6 +52,9 @@ export const SECRET_NAME_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 /** The longest secret name, so a name stays readable in a listing and in an environment key. */
 export const SECRET_NAME_MAX = 64;
 
+/** The prefix of every key knownSecretValues returns, so a caller can tell a stored value from an environment one. */
+export const VAULT_KEY_PREFIX = 'vault:';
+
 /** The prefix every injected secret key carries, so a child can tell a secret from any other variable. */
 export const SECRET_ENV_PREFIX = 'SKILLED_BOT_SECRET_';
 
@@ -67,6 +70,14 @@ export const KEYCHAIN_TIMEOUT_MS = 10_000;
 /** The longest line the macOS keychain accepts on stdin, refused before the spawn. */
 export const KEYCHAIN_LINE_MAX_BYTES = 4095;
 
+/**
+ * The environment markers that say a test runner owns this process, the same two
+ * the Messages channel refuses real I/O under. Under either one the store reaches
+ * a keychain only through a scratch keychain the caller names, because a test that
+ * drove the CLI with no store named once wrote its values into the login keychain.
+ */
+export const KEYCHAIN_TEST_MARKERS: readonly string[] = Object.freeze(['VITEST', 'SKILLED_BOTS_TEST']);
+
 /** Where one stored value lives. */
 export type SecretBackend = 'keychain' | 'file';
 
@@ -76,7 +87,11 @@ export interface SecretStoreOptions {
   env?: NodeJS.ProcessEnv;
   /** The host platform, defaulting to the running one. */
   platform?: NodeJS.Platform;
-  /** A scratch keychain file only tests pass, never the CLI. */
+  /**
+   * A scratch keychain file only tests pass, never the CLI. Under a test runner
+   * marker it is the only way to a keychain program: without it the host reads
+   * as having none, so the default store is the file store.
+   */
   keychainPath?: string;
 }
 
@@ -234,10 +249,13 @@ export function keychainAccount(name: string, secretsFolder: string): string {
 /**
  * The keychain program this host offers.
  *
- * @returns The program and its path, or null when the host has none.
+ * @returns The program and its path, or null when the host has none, or when a
+ *   test runner marker is set and the caller named no scratch keychain.
  */
 export function hostKeychainProgram(options: SecretStoreOptions = {}): KeychainProgram | null {
   const env = options.env ?? process.env;
+  // Every backend choice, read and delete finds its program here, so one check keeps a test run out of the login keychain.
+  if (options.keychainPath === undefined && (underTestRunner(process.env) || underTestRunner(env))) return null;
   const platform = options.platform ?? process.platform;
   const folders = (env.PATH ?? '').split(':').filter((folder) => folder !== '');
   if (platform === 'darwin') {
@@ -251,6 +269,22 @@ export function hostKeychainProgram(options: SecretStoreOptions = {}): KeychainP
     return { kind: 'secret-tool', path };
   }
   return null;
+}
+
+/**
+ * Whether a test runner marker is set in an environment. The process's own
+ * environment and the one a caller passes are both read, so a test that hands
+ * the store a trimmed environment is still seen.
+ */
+function underTestRunner(env: NodeJS.ProcessEnv): boolean {
+  return KEYCHAIN_TEST_MARKERS.some((name) => (env[name] ?? '') !== '');
+}
+
+/** Why no keychain program runs here, naming the test runner marker when one is the reason. */
+function keychainUnreachable(options: SecretStoreOptions): string {
+  const env = options.env ?? process.env;
+  const marker = KEYCHAIN_TEST_MARKERS.find((name) => (process.env[name] ?? '') !== '' || (env[name] ?? '') !== '');
+  return marker === undefined ? 'no keychain program on this host' : `no keychain program under ${marker}`;
 }
 
 /** The first PATH folder holding an executable of that name, or null when none does. */
@@ -802,6 +836,21 @@ function sameValue(a: string, b: string): boolean {
 // ───────────────────────────────────────────────────────────────────
 
 /**
+ * The backend one set writes to.
+ *
+ * A named store wins. With none named, a name already stored stays where it is,
+ * so an install that kept a value in the file store keeps reading it there, and
+ * a new name goes to the keychain when the host offers one. A held keychain name
+ * on a host that no longer offers one is written to the file store, and the set
+ * warns that the old item was not removed.
+ */
+function backendToStore(named: SecretBackend | undefined, existing: SecretsIndexEntry | undefined, keychain: boolean): SecretBackend {
+  if (named !== undefined) return named;
+  if (existing !== undefined && (existing.backend === 'file' || keychain)) return existing.backend;
+  return keychain ? 'keychain' : 'file';
+}
+
+/**
  * Store one value under one name, then record it in the index.
  *
  * The value is written and read back before the index is touched, so a row
@@ -820,15 +869,7 @@ export function setSecret(input: SetSecretInput): Result<SetSecretResult> {
 
   const options: SecretStoreOptions = { env: input.env, platform: input.platform, keychainPath: input.keychainPath };
   const program = hostKeychainProgram(options);
-  let kind: SecretBackend;
-  if (input.store === 'file') {
-    kind = 'file';
-  } else if (input.store === 'keychain') {
-    if (program === null) return keychainUnavailable();
-    kind = 'keychain';
-  } else {
-    kind = program === null ? 'file' : 'keychain';
-  }
+  if (input.store === 'keychain' && program === null) return keychainUnavailable();
 
   const folder = secretsFolderOf(input.stateRoot, input.identity);
   prepareFolder(folder);
@@ -836,6 +877,7 @@ export function setSecret(input: SetSecretInput): Result<SetSecretResult> {
     const index = readSecretsIndex(folder);
     if (!index.ok) return index;
 
+    const kind = backendToStore(input.store, index.value.entries[name], program !== null);
     const io = backendFor(kind, folder, options);
     if (io === null) return keychainUnavailable();
 
@@ -930,7 +972,12 @@ export function forgetSecret(input: ForgetSecretInput): Result<ForgetSecretResul
     let leftover: { backend: SecretBackend; reason: string } | null = null;
     for (const kind of kinds) {
       const io = backendFor(kind, folder, options);
-      if (io === null) continue;
+      if (io === null) {
+        // The name's own value sits in a keychain this process cannot reach, so the forget says it stayed rather than
+        // reporting a clean removal. The row is gone, so a forget where the keychain is reachable tries both stores.
+        if (existing !== undefined && kind === existing.backend && leftover === null) leftover = { backend: kind, reason: keychainUnreachable(options) };
+        continue;
+      }
       const removed = io.remove(name);
       if (removed.kind === 'error' && leftover === null) leftover = { backend: kind, reason: removed.reason };
     }
@@ -991,7 +1038,7 @@ export function knownSecretValues(
     const io = backendFor(entry.backend, folder, options);
     if (io === null) return unreadable(`${name} is in the keychain and this host has no keychain program`);
     const read = io.read(name);
-    if (read.kind === 'value') values.set(`vault:${name}`, read.value);
+    if (read.kind === 'value') values.set(`${VAULT_KEY_PREFIX}${name}`, read.value);
     else if (read.kind === 'error') return unreadable(read.detail);
   }
   return { ok: true, value: values };

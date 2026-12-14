@@ -12,7 +12,7 @@ version: 1.0.0.0
 
 # The `bots chat` loop and its text output
 
-The loop follows turnstone's terminal shape: readline with a history and a completer over a fixed command list, and each line classified before it is dispatched. [SOURCE: specs/system-skilled-bots/context/turnstone-main/turnstone/cli.py:176-181] [SOURCE: specs/system-skilled-bots/context/turnstone-main/turnstone/cli.py:1276-1305] Its prompt carries the active name in brackets, as turnstone's does. [SOURCE: specs/system-skilled-bots/context/turnstone-main/turnstone/cli.py:2203-2208] The lift is Apache-2.0, and `../../002-conversation-runtime-and-chat-verb/` carries the notice.
+The loop follows turnstone's terminal shape: readline with a history and a completer over a fixed command list, and each line classified before it is dispatched. [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/cli.py:176-181] [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/cli.py:1276-1305] Its prompt carries the active name in brackets, as turnstone's does. [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/cli.py:2203-2208] The lift is Apache-2.0, and `../../002-conversation-runtime-and-chat-verb/` carries the notice.
 
 Every message line printed below is one stored message, so the loop and `--transcript` print the same words.
 
@@ -92,9 +92,9 @@ Stdout carries only the conversation, so `printf 'hello\n/exit\n' | bots chat he
 | An empty line, or one that is only whitespace | Nothing | Nothing |
 | Any other line | One message: the routing grammar, then the append, the run and the reply | One human message, then one bot message |
 
-Tab completes the `/` commands and `@<bot-id>` for every bot the checkout defines, as turnstone completes its slash commands. [SOURCE: specs/system-skilled-bots/context/turnstone-main/turnstone/cli.py:168-173] A message that has to start with `/` is sent with `--message` instead.
+Tab completes the `/` commands and `@<bot-id>` for every bot the checkout defines, as turnstone completes its slash commands. [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/cli.py:168-173] A message that has to start with `/` is sent with `--message` instead.
 
-`Ctrl+D` at the prompt closes stdin and leaves with exit 0. `Ctrl+C` at an empty prompt leaves with exit 0, as turnstone does. [SOURCE: specs/system-skilled-bots/context/turnstone-main/turnstone/cli.py:2209-2212] `Ctrl+C` while a run executes is the terminal's signal to the whole foreground group, as it is for `bots run` today. The human message is already appended, so the next `--transcript` reports it as unanswered rather than running it again (`../../002-conversation-runtime-and-chat-verb/spec.md` REQ-002).
+`Ctrl+D` at the prompt closes stdin and leaves with exit 0. `Ctrl+C` at an empty prompt leaves with exit 0, as turnstone does. [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/cli.py:2209-2212] `Ctrl+C` while a run executes is the terminal's signal to the whole foreground group, as it is for `bots run` today. The human message is already appended, so the next `--transcript` reports it as unanswered rather than running it again (`../../002-conversation-runtime-and-chat-verb/spec.md` REQ-002).
 
 The loop's exit code is 0 however its runs ended, because each run's outcome is already a message in the file. One failed run does not make the conversation a failure.
 
@@ -140,9 +140,9 @@ $ echo $?
 
 | What the loop follows | Pointer |
 |-----------------------|---------|
-| readline with a history length, a completer and Tab bound to complete | [SOURCE: specs/system-skilled-bots/context/turnstone-main/turnstone/cli.py:176-181] |
-| The completer over the slash commands | [SOURCE: specs/system-skilled-bots/context/turnstone-main/turnstone/cli.py:168-173] |
-| One line classified before it is dispatched, `/exit` and `/quit` in any case | [SOURCE: specs/system-skilled-bots/context/turnstone-main/turnstone/cli.py:1276-1305] |
-| The bracketed prompt and the end of input on `EOFError` or `KeyboardInterrupt` | [SOURCE: specs/system-skilled-bots/context/turnstone-main/turnstone/cli.py:2203-2212] |
+| readline with a history length, a completer and Tab bound to complete | [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/cli.py:176-181] |
+| The completer over the slash commands | [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/cli.py:168-173] |
+| One line classified before it is dispatched, `/exit` and `/quit` in any case | [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/cli.py:1276-1305] |
+| The bracketed prompt and the end of input on `EOFError` or `KeyboardInterrupt` | [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/cli.py:2203-2212] |
 | The parked and failed text forms | `contracts/records.md` section 10 |
 | The exit codes | `contracts/refusals.md` section 1 and section 3.9 |

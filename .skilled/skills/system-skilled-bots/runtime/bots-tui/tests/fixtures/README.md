@@ -104,6 +104,9 @@ An `inbox` read that carries `--with` answers the refresh document instead of th
 | `inbox --with <names>` | The refresh document: the `inbox` part first, then one part per named verb, each the answer that verb's own `--json` call would give |
 | `routines` | `payloads/routines.json` |
 | `answer` | `bots: answered` on stdout, exit 0 |
+| `grants list` | `{"version":1,"grants":[]}`, no live grant |
+| `grants revoke` | `bots: grant <id> revoked; its bot asks again` on stdout, exit 0 |
+| `runs show` | `payloads/run-show.json` with its `runId` set to the run id asked for |
 | `chat --transcript` | `payloads/chat-empty.json` under `empty` or `chat-empty`, else `payloads/chat-transcript.json` with the appended lines spliced in |
 | `chat --message` | Reads one line from stdin. `chat-refuse-*` exits 4 and `chat-usage` exits 2 before anything is appended. Every other scenario appends the human message and the reply to `chat-appended.jsonl`, then exits with the scenario's code |
 | anything else | `bots: unknown verb: <verb>` on stderr, exit 2 |

@@ -1,0 +1,823 @@
+$ bots help
+--- stdout
+usage: bots [<verb>] [id] [--repo <path>] [--skilled-tree <path>]
+       bots with no verb opens the screen on a terminal and prints bots list otherwise
+
+verbs:
+  list [--json] [--state <group>]      every bot once, in its most urgent group
+  show <bot> [--json] [--answered]     one bot's timeline: schedule, messages, runs, questions
+  run <bot>                            run one bot now
+  stop <bot>                           end the bot's run in flight
+  chat <bot> [--message <text>]        talk to a bot; each message is one run
+  answer <item-id> <text> [--scope once|deny|always]
+                                       answer a question a bot is waiting on
+  schedule install|uninstall|preview <bot>
+                                       a cron bot's schedule, or a drain, listener or intake job
+  enable|disable|pause|resume <bot>    the switches: stop or hold a bot's runs, and lift them
+  setup [channel <channel>] [--check]  set this repository, or one channel, up for bots
+  ui                                   open the terminal screen
+
+bots help all lists every verb with its options, and the exit codes.
+status, activity, routines and inbox are now bots list; runs show and activity --explain are
+now bots show; channel setup is now setup channel. The old names keep working.
+--- stderr
+--- exit 0
+
+$ bots --help
+--- stdout
+usage: bots [<verb>] [id] [--repo <path>] [--skilled-tree <path>]
+       bots with no verb opens the screen on a terminal and prints bots list otherwise
+
+verbs:
+  list [--json] [--state <group>]      every bot once, in its most urgent group
+  show <bot> [--json] [--answered]     one bot's timeline: schedule, messages, runs, questions
+  run <bot>                            run one bot now
+  stop <bot>                           end the bot's run in flight
+  chat <bot> [--message <text>]        talk to a bot; each message is one run
+  answer <item-id> <text> [--scope once|deny|always]
+                                       answer a question a bot is waiting on
+  schedule install|uninstall|preview <bot>
+                                       a cron bot's schedule, or a drain, listener or intake job
+  enable|disable|pause|resume <bot>    the switches: stop or hold a bot's runs, and lift them
+  setup [channel <channel>] [--check]  set this repository, or one channel, up for bots
+  ui                                   open the terminal screen
+
+bots help all lists every verb with its options, and the exit codes.
+status, activity, routines and inbox are now bots list; runs show and activity --explain are
+now bots show; channel setup is now setup channel. The old names keep working.
+--- stderr
+--- exit 0
+
+$ bots help all
+--- stdout
+usage: bots <verb> [id] [--repo <path>] [--skilled-tree <path>]
+       a bare -- ends the options, so free text that starts with a dash can follow it
+       bots with no verb opens the screen on a terminal and prints bots list otherwise
+
+verbs:
+  run <id> [--schedule-index <n>] [--as <name>] [--json]
+                 run one bot now, in the shared checkout or, for a worktree
+                 bot, in its own worktree; only the installed schedule passes
+                 --schedule-index, so the run records the slot it fired for; --json prints
+                 the outcome as one document
+  disable <id>   stop every run of a bot until enabled, and its installed schedule
+  enable <id>    lift a disable; for an installed schedule, recheck it and let it fire
+  pause <id>     hold a bot's runs after the lease until resumed
+  resume <id>    lift a pause (not the resume of a parked run)
+  list [--json] [--state <group>]
+                 every bot of this repository once, in its most urgent group: needs_you,
+                 failed, working, scheduled, done or idle, with its schedule, next fire
+                 and open questions; --state keeps one group, read-only
+  show <bot> [--json] [--answered]
+                 one bot's timeline, oldest first: its schedule, messages, runs and
+                 open questions, the newest 200 runs at most; --answered adds the
+                 answered questions with their answers, read-only
+  inbox [--json] [--all]
+  inbox --json [--all] --with <status,activity,routines>
+                 list open and expired needs-you items, each with the kind of
+                 action it approves, the rung that made the bot ask and the
+                 scope granted; --all adds the answered ones, --json prints one document
+  enqueue <id> --source <name> (--event-id <id> | --key <key>)
+                 [--prompt <text>] [--origin <text>] [--fired-slot <slot>] [--json]
+                 queue one run request; an event sent twice is a duplicate
+  enqueue --git-commit <sha> [--json]
+                 queue one request per bot with a git-hook trigger, when
+                 bots/config.json sets gitHookTrigger (the post-commit hook); --json prints
+                 one document with a row per request
+  enqueue --git-rewrite <amend|rebase> [--json]
+                 read git's old and new commit pairs on stdin and supersede each
+                 waiting request of an old commit with one for its new commit
+                 (the post-rewrite hook); --json prints one document
+  drain [--scheduled]
+                 claim every queued request once, run it, and route the outcome;
+                 --scheduled backs off after a setup fault (the drain job uses it)
+  schedule install <id> [--full-access] [--metered] [--port <n>] [--team <id>] [--tunnel named|own]
+                 install a cron bot's schedule, held disabled until bots enable;
+                 the id drain installs this repository's queue-drain job
+                 the id listen:<channel> a kept-alive listener for that channel
+                 and the id intake:<provider> a kept-alive webhook listener
+                 that binds --port, from 1024 to 65535, else the port its last install
+                 recorded, else 47800; a port another installed intake holds is refused
+                 the id tunnel:intake a kept-alive cloudflared job that runs the named
+                 skilled-bots-intake tunnel to 127.0.0.1 on --port, else its recorded
+                 port, else the port an installed intake holds, else 47800; --tunnel own
+                 installs nothing and prints that address, for a TLS reverse proxy
+                 --team names the ClickUp team intake:clickup polls on a bot's poll start, kept on reinstall
+                 --full-access lets a definition's danger-full-access sandbox run
+                 and needs a tty
+                 --metered lets the job start with ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN,
+                 AZURE_OPENAI_API_KEY, CODEX_API_KEY, MISTRAL_API_KEY or OPENAI_API_KEY in its
+                 environment, which bills an API budget; without it such an install is refused
+                 metered-key-in-unit, and one whose scheduler environment cannot be read
+                 is refused scheduler-env-unreadable
+  schedule uninstall <id>
+                 remove a schedule and sweep this repository's orphaned ones
+  schedule preview <id> [--json]
+                 print a cron bot's next five fire times in the local zone; writes nothing;
+                 --json prints them as one document
+  answer <item-id> <text> [--as <name>] [--scope once|deny|always] [--expires <hours>] [--target <type>:<value>] [--json]
+                 answer a needs-you item and queue the run that continues it, or
+                 confirm or reject a memory or skill proposal, or dismiss a failure
+                 notice; --as records who answered
+                 and needs a tty unless it is you; --scope records what the
+                 answer grants, once or deny, and a NO with no --scope records
+                 deny; --scope always approves the item once and lets its bot
+                 act on that kind of action without asking for --expires hours,
+                 1 to 24, which it needs; --target narrows that grant to one
+                 recipient:<email or @handle>, channel:#<name> or domain:<host>;
+                 conversation is refused grant-scope-unsupported;
+                 --json prints what the answer recorded as one document
+  grants list [--history] [--json]
+                 list each live standing grant with its bot, kind, expiry and target;
+                 --history prints every grant issue, replace and revoke instead
+  grants revoke <grant-id>
+                 end one standing grant now, so its bot asks again; both grant
+                 verbs are refused inside a bot run
+  skill propose <run-id> [--name <skill-name>]
+                 write a draft SKILL.md and a proposal.json from one finished run
+                 into the state root and raise one review item to answer with
+                 confirm or reject; --name defaults to the run's bot id, and a
+                 confirm installs the draft as .skilled/bot-skills/<name>/SKILL.md
+  chat <id> [--message <text> | --transcript [--json] | --list [--json]] [--conversation <name>]
+                 talk to a bot: each message is one run, and its reply is the next
+                 line of the conversation file. With neither option it opens a loop
+                 that /exit or /quit leaves. --message - reads the text from stdin,
+                 and a message that starts with @<bot-id> or @<alias> goes to that bot
+  chat <id> --rename <title> [--conversation <name>]
+                 give one conversation the title its list shows; without one a
+                 conversation is called by its first message. A reset, a delete or
+                 a prune drops the title with the conversation
+  chat <id> --search <text> [--json]
+                 print every stored message of the bot's conversations that holds
+                 the text, literal and ignoring case, newest first
+  chat <id> (--reset | --delete) [--conversation <name>]
+                 remove one conversation's file; memory is never touched
+  chat <id> --prune --older-than <days>
+                 remove every conversation of the bot whose newest message is older
+                 than the given whole number of days. A running listener and bots status
+                 --rebuild also remove every conversation past channels.conversationDays
+                 in bots/config.json (default 30, 0 keeps all), shell chats included.
+                 --reset, --delete and --prune are refused inside a bot run
+  remember <fact> [--bot <id>] [--type <type>] [--as <name>]
+                 add one fact to the shared memory file, or with --bot to that
+                 bot's own; --type is user, general, feedback or reference
+  remember --list [--bot <id>] [--json]
+                 list the facts with their ids; --json prints one document
+  remember --forget <entry-id> [--bot <id>]
+                 remove the fact whose id --list printed
+  channel link <channel> [--secret <name>] [--as <name>]
+                 print a one-time code that a chat sends back to link itself to
+                 you, or with --as to a roster member, which needs a tty unless
+                 it is you; the channel is telegram, slack, signal, whatsapp, discord,
+                 sms, email or matrix and --secret names the vault secret it reads, the channel name by default
+  channel unlink <channel>
+                 switch a channel off and remove its linked chats
+  channel roster add <name> [--role owner|member]
+  channel roster remove <name>
+  channel roster list
+                 the only way to write operators.json, who may answer from a chat;
+                 --role defaults to member and an owner add replaces the owner
+  channel list [--json]
+                 each configured channel with its linked chats, queued sends and listener,
+                 then one held line per chat holding a prompt and one notApprover line
+                 per actor a chat refused; --json prints one document
+  channel dead [--json]
+                 every send that may not have arrived: unknown or failed and not yet
+                 dismissed, with its key, channel, chat, age and the parts that landed
+  channel resend <key>
+                 after a typed yes, queue a dead letter again under a new key and close
+                 the old one; the whole message goes again, so a part that landed repeats
+  channel dismiss <key> | --older-than <age>
+                 close a dead letter without sending it again; --older-than <DUR> closes
+                 every one that last moved that long ago, after a typed yes
+  channel send <channel> <conversation> <text>
+                 queue one test message to a linked chat and send it now
+  channel drain
+                 send every due queued message once; exits 1 when one failed or may
+                 have landed, and never resends a message that may have landed
+  channel listen <channel>
+                 run one transport until stopped: telegram, slack, signal, whatsapp, ntfy, discord,
+                 teams, webpush, imessage, sms, email, matrix or terminal
+  setup channel <channel> [--check [--json]] [--remove] [--secret <name>] [--as <name>]
+                 [--tunnel quick|named|own] [--hostname <host>]
+                 take a channel from nothing to a linked chat: store its secrets, start its jobs
+                 and link this terminal's operator, asking a typed yes before any install;
+                 --check reports each step and changes nothing, --remove undoes what setup did;
+                 channel setup <channel> is the old name and keeps working
+  setup [--check [--json]] [--remove]
+                 set this repository up for bots in one guided run: the runtime
+                 dependencies, the state root, bots/config.json, a first bot from
+                 a recipe and the drain job, then the screen and channel offers,
+                 each host change after a typed yes; --check reports each step
+                 and changes nothing, --remove undoes what setup did
+  intake listen <provider> [--port <n>] [--secret <name>] [--team <id>]
+                 run one webhook listener on 127.0.0.1 until stopped, for clickup, github
+                 or linear; --port defaults to 47800 and --secret names the vault secret
+                 that signs each event, <provider>-webhook by default
+                 --team, for clickup only, polls that team on the slots of each bot's poll start
+  secret set <name> [--store keychain|file]
+                 store one secret in the vault, read from a prompt with echo off,
+                 or one piped line, and never from an argument; --store picks
+                 the keychain or a 0600 file, the keychain by default when the host has one
+  secret list    print each stored name, its store and when it was set, never a value
+  secret forget <name>
+                 remove a secret from the vault and from both stores
+  git-credential get|store|erase --run-id <run-id>
+                 the git credential helper a push runs: get prints the run's GitHub App token
+                 only for https://github.com and the one repository it was minted for, and
+                 nothing otherwise. store and erase keep nothing. The state root and identity
+                 come only from SKILLED_BOTS_STATE_ROOT and SKILLED_BOTS_IDENTITY. Refused inside a bot run
+  status [--json] [--rebuild] [--all] [--unregister <owner/name>]
+                 show every installed bot, its last run and delivery, and open
+                 needs-you items, from the status index; --rebuild rebuilds the
+                 index from run records, --unregister hides an identity's rows
+                 and deletes nothing, --all shows hidden identities too
+  activity [--json] [--explain <bot>]
+                 what every bot is doing, grouped: needs you, working, scheduled,
+                 done, stopped, failed and recurring, and --json prints one document;
+                 --explain prints one bot's rows with why each is where it is
+  stop <bot> [--json]
+                 end the bot's run in flight: its child's process group is ended and
+                 the record says stopped-by-operator; exits 4 when nothing runs; --json
+                 prints each run it ended as one document
+  routines [--json]
+                 every bot with a routine block: its start, what it does, its
+                 outcome, the switch it reads as and its failure streak
+  runs [--json]
+                 every run record newest first: when it was dispatched, the
+                 repository, bot, run, exit, duration and cost, read-only
+  runs show <run-id> [--json] [--all]
+                 what one run did: its exit, delivery, kept worktree and answer, read-only;
+                 a run of this repository unless --all, and refused inside a bot run
+  workflow check [--json]
+                 check the workflow files under bots/ with the definition checker,
+                 read-only, and print only their lines; --json prints one document
+  workflow approve <workflow-id> [--json]
+                 approve one workflow file by its sha256 under the state root, so the
+                 drain follows its chain until the file changes; refused inside a bot run
+  ui [--ascii] [--bell] [--bell-failed] [--no-mouse] [--no-motion] [--theme <system|dark|mono>]
+     [--nerd-font] [--terminal <ghostty|wezterm|kitty|terminal|here>]
+                 open the terminal screen; the binary is built from .skilled/skills/system-skilled-bots/runtime/bots-tui
+                 with cargo build --release --locked, NO_COLOR draws it without colour
+  ui --download   download the prebuilt macOS screen after a typed yes, install it only when its
+                 SHA-256 matches the release manifest and its contract matches this CLI's
+                 and --ascii draws plain ASCII glyphs
+                 --bell rings the terminal bell when more items wait
+                 --bell-failed also rings it once for each failed run
+                 the mouse is captured, so the wheel scrolls and a click acts as its key;
+                 --no-mouse leaves the mouse to the terminal (--mouse is still accepted)
+                 --no-motion draws no animation, as BOTS_NO_MOTION=1 does
+                 --theme opens in that theme, system by default; NO_COLOR still wins
+                 the screen draws in the current terminal, whatever it is, and --terminal here does the same;
+                 --nerd-font draws the icons there when its font is a Nerd Font
+                 --terminal ghostty, wezterm, kitty or terminal opens a new window of that terminal on macOS
+                 in JetBrainsMono Nerd Font with its icons; over SSH, in tmux or screen, without a TTY
+                 and off macOS it draws in the current terminal instead
+
+exit codes: 0 completed, 1 run failure, 2 usage, 3 recursion guard, 4 refused before dispatch, 5 awaiting decision, 6 chat message saved and waiting for a free bot, 70 internal error
+under --json a usage error prints one {"ok":false,"refusal":"usage"} object on stdout and no prose
+
+approvals: a bot asks before an action in this order, and the first answer wins:
+  1. a kind of action: pay, credentials, delete, send, share or post
+  2. a rule, 3. auto-review, 4. extra vigilant
+rungs 2 to 4 are not implemented, because no store supplies them.
+--- stderr
+--- exit 0
+
+$ bots help run
+--- stdout
+  run <id> [--schedule-index <n>] [--as <name>] [--json]
+                 run one bot now, in the shared checkout or, for a worktree
+                 bot, in its own worktree; only the installed schedule passes
+                 --schedule-index, so the run records the slot it fired for; --json prints
+                 the outcome as one document
+--- stderr
+--- exit 0
+
+$ bots 
+--- stdout
+idle	claude-decision	open 0
+idle	claude-ok	open 0
+idle	crash	open 0
+idle	decide-empty	open 0
+idle	failing-precheck	open 0
+idle	manual-ok	open 0
+idle	needs-decision	open 0
+idle	over-budget	open 0
+idle	silent-precheck	open 0
+idle	slow	open 0
+idle	stuck	open 0
+idle	tamper	open 0
+idle	weak-write	open 0
+idle	weekday	open 0	schedule weekdays 09:00
+idle	worktree-posture	open 0
+idle	worktree-slow	open 0
+--- stderr
+--- exit 0
+
+$ bots bogus
+--- stdout
+--- stderr
+bots: unknown verb: bogus
+usage: bots [<verb>] [id] [--repo <path>] [--skilled-tree <path>]
+       bots with no verb opens the screen on a terminal and prints bots list otherwise
+
+verbs:
+  list [--json] [--state <group>]      every bot once, in its most urgent group
+  show <bot> [--json] [--answered]     one bot's timeline: schedule, messages, runs, questions
+  run <bot>                            run one bot now
+  stop <bot>                           end the bot's run in flight
+  chat <bot> [--message <text>]        talk to a bot; each message is one run
+  answer <item-id> <text> [--scope once|deny|always]
+                                       answer a question a bot is waiting on
+  schedule install|uninstall|preview <bot>
+                                       a cron bot's schedule, or a drain, listener or intake job
+  enable|disable|pause|resume <bot>    the switches: stop or hold a bot's runs, and lift them
+  setup [channel <channel>] [--check]  set this repository, or one channel, up for bots
+  ui                                   open the terminal screen
+
+bots help all lists every verb with its options, and the exit codes.
+status, activity, routines and inbox are now bots list; runs show and activity --explain are
+now bots show; channel setup is now setup channel. The old names keep working.
+--- exit 2
+
+$ bots inbox --bogus
+--- stdout
+--- stderr
+bots: unknown option: --bogus
+usage: bots [<verb>] [id] [--repo <path>] [--skilled-tree <path>]
+       bots with no verb opens the screen on a terminal and prints bots list otherwise
+
+verbs:
+  list [--json] [--state <group>]      every bot once, in its most urgent group
+  show <bot> [--json] [--answered]     one bot's timeline: schedule, messages, runs, questions
+  run <bot>                            run one bot now
+  stop <bot>                           end the bot's run in flight
+  chat <bot> [--message <text>]        talk to a bot; each message is one run
+  answer <item-id> <text> [--scope once|deny|always]
+                                       answer a question a bot is waiting on
+  schedule install|uninstall|preview <bot>
+                                       a cron bot's schedule, or a drain, listener or intake job
+  enable|disable|pause|resume <bot>    the switches: stop or hold a bot's runs, and lift them
+  setup [channel <channel>] [--check]  set this repository, or one channel, up for bots
+  ui                                   open the terminal screen
+
+bots help all lists every verb with its options, and the exit codes.
+status, activity, routines and inbox are now bots list; runs show and activity --explain are
+now bots show; channel setup is now setup channel. The old names keep working.
+--- exit 2
+
+$ bots run
+--- stdout
+--- stderr
+bots: run needs a bot id
+usage: bots [<verb>] [id] [--repo <path>] [--skilled-tree <path>]
+       bots with no verb opens the screen on a terminal and prints bots list otherwise
+
+verbs:
+  list [--json] [--state <group>]      every bot once, in its most urgent group
+  show <bot> [--json] [--answered]     one bot's timeline: schedule, messages, runs, questions
+  run <bot>                            run one bot now
+  stop <bot>                           end the bot's run in flight
+  chat <bot> [--message <text>]        talk to a bot; each message is one run
+  answer <item-id> <text> [--scope once|deny|always]
+                                       answer a question a bot is waiting on
+  schedule install|uninstall|preview <bot>
+                                       a cron bot's schedule, or a drain, listener or intake job
+  enable|disable|pause|resume <bot>    the switches: stop or hold a bot's runs, and lift them
+  setup [channel <channel>] [--check]  set this repository, or one channel, up for bots
+  ui                                   open the terminal screen
+
+bots help all lists every verb with its options, and the exit codes.
+status, activity, routines and inbox are now bots list; runs show and activity --explain are
+now bots show; channel setup is now setup channel. The old names keep working.
+--- exit 2
+
+$ bots run a b
+--- stdout
+--- stderr
+bots: unexpected argument: b
+usage: bots [<verb>] [id] [--repo <path>] [--skilled-tree <path>]
+       bots with no verb opens the screen on a terminal and prints bots list otherwise
+
+verbs:
+  list [--json] [--state <group>]      every bot once, in its most urgent group
+  show <bot> [--json] [--answered]     one bot's timeline: schedule, messages, runs, questions
+  run <bot>                            run one bot now
+  stop <bot>                           end the bot's run in flight
+  chat <bot> [--message <text>]        talk to a bot; each message is one run
+  answer <item-id> <text> [--scope once|deny|always]
+                                       answer a question a bot is waiting on
+  schedule install|uninstall|preview <bot>
+                                       a cron bot's schedule, or a drain, listener or intake job
+  enable|disable|pause|resume <bot>    the switches: stop or hold a bot's runs, and lift them
+  setup [channel <channel>] [--check]  set this repository, or one channel, up for bots
+  ui                                   open the terminal screen
+
+bots help all lists every verb with its options, and the exit codes.
+status, activity, routines and inbox are now bots list; runs show and activity --explain are
+now bots show; channel setup is now setup channel. The old names keep working.
+--- exit 2
+
+$ bots list
+--- stdout
+idle	claude-decision	open 0
+idle	claude-ok	open 0
+idle	crash	open 0
+idle	decide-empty	open 0
+idle	failing-precheck	open 0
+idle	manual-ok	open 0
+idle	needs-decision	open 0
+idle	over-budget	open 0
+idle	silent-precheck	open 0
+idle	slow	open 0
+idle	stuck	open 0
+idle	tamper	open 0
+idle	weak-write	open 0
+idle	weekday	open 0	schedule weekdays 09:00
+idle	worktree-posture	open 0
+idle	worktree-slow	open 0
+--- stderr
+--- exit 0
+
+$ bots status
+--- stdout
+index built <TS> (<STATE>/index/status.sqlite)
+no bots and no open needs-you items
+A bot appears here once it has run or its schedule is installed.
+--- stderr
+bots: 'status' is now 'bots list'; the old name keeps working
+--- exit 0
+
+$ bots inbox
+--- stdout
+bots: no open or expired needs-you items
+A bot that needs an answer appears here.
+--- stderr
+bots: 'inbox' is now 'bots list'; the old name keeps working
+--- exit 0
+
+$ bots activity
+--- stdout
+bots: no activity
+--- stderr
+bots: 'activity' is now 'bots list'; the old name keeps working
+--- exit 0
+
+$ bots routines
+--- stdout
+weekday	the weekday standup	weekdays 09:00	act	-	-	enabled	streak 0
+--- stderr
+bots: 'routines' is now 'bots list'; the old name keeps working
+--- exit 0
+
+$ bots runs
+--- stdout
+bots: no runs recorded
+A run appears here once a bot has run.
+--- stderr
+--- exit 0
+
+$ bots grants list
+--- stdout
+bots: no live grants
+A grant appears here once you answer a question with --scope always --expires <hours>.
+--- stderr
+--- exit 0
+
+$ bots channel list
+--- stdout
+--- stderr
+bots: no channel configured
+A channel appears here once a chat is linked with bots channel link <channel>.
+--- exit 0
+
+$ bots remember --list
+--- stdout
+bots: no memory in <STATE>/memory/shared.md
+--- stderr
+--- exit 0
+
+$ bots workflow check
+--- stdout
+INFO: workflow: no bots/<workflow-id>.workflow.yaml file to check
+--- stderr
+--- exit 0
+
+$ bots schedule preview weekday
+--- stdout
+bots: weekday fires weekdays 09:00 (0 9 * * 1-5) in UTC
+  <DATE> 09:00
+  <DATE> 09:00
+  <DATE> 09:00
+  <DATE> 09:00
+  <DATE> 09:00
+--- stderr
+--- exit 0
+
+$ bots schedule preview manual-ok
+--- stdout
+--- stderr
+bots: schedule-not-cron: manual-ok has a manual start, so it has no schedule to preview
+--- exit 4
+
+$ bots schedule preview nosuch
+--- stdout
+--- stderr
+bots: read failed: nosuch BOT.md: definition-missing
+--- exit 4
+
+$ bots schedule preview drain
+--- stdout
+--- stderr
+bots: schedule-not-cron: drain has no bot schedule
+--- exit 4
+
+$ bots run manual-ok
+--- stdout
+bots: manual-ok run <RUN> completed
+--- stderr
+[executor-audit] child stdout 10 bytes, not echoed
+--- exit 0
+
+$ bots run crash
+--- stdout
+--- stderr
+[executor-audit] child stdout 10 bytes, not echoed
+bots: crash run <RUN> failed: crash (class environment)
+--- exit 1
+
+$ bots run nosuch
+--- stdout
+--- stderr
+bots: nosuch refused before dispatch (definition-missing): <CHECKOUT>/bots/nosuch/BOT.md
+--- exit 4
+
+$ bots run needs-decision
+--- stdout
+bots: needs-decision run <RUN> is waiting on a decision: item <RUN>. See bots inbox.
+--- stderr
+[executor-audit] child stdout 107 bytes, not echoed
+--- exit 5
+
+$ bots inbox
+--- stdout
+open	<RUN>	needs-decision	other	bot	-	created <TS>	expires <TS>
+	Merge the fix branch or open a PR?
+	- merge
+	- open a PR
+--- stderr
+bots: 'inbox' is now 'bots list'; the old name keeps working
+--- exit 0
+
+$ bots inbox --all
+--- stdout
+open	<RUN>	needs-decision	other	bot	-	created <TS>	expires <TS>
+	Merge the fix branch or open a PR?
+	- merge
+	- open a PR
+--- stderr
+bots: 'inbox' is now 'bots list'; the old name keeps working
+--- exit 0
+
+$ bots list
+--- stdout
+needs_you	needs-decision	open 1
+failed	crash	open 0	last failed <TS>
+done	manual-ok	open 0	last done <TS>
+idle	claude-decision	open 0
+idle	claude-ok	open 0
+idle	decide-empty	open 0
+idle	failing-precheck	open 0
+idle	over-budget	open 0
+idle	silent-precheck	open 0
+idle	slow	open 0
+idle	stuck	open 0
+idle	tamper	open 0
+idle	weak-write	open 0
+idle	weekday	open 0	schedule weekdays 09:00
+idle	worktree-posture	open 0
+idle	worktree-slow	open 0
+--- stderr
+--- exit 0
+
+$ bots show manual-ok
+--- stdout
+<TS>	run done	<RUN>
+--- stderr
+--- exit 0
+
+$ bots show needs-decision
+--- stdout
+<TS>	item open	<RUN>	Merge the fix branch or open a PR?
+--- stderr
+--- exit 0
+
+$ bots status
+--- stdout
+index built <TS> (<STATE>/index/status.sqlite)
+ok	acme/tool	crash	<CHECKOUT>	last <RUN> crash	delivery local-only:not-attempted	branch <DEFAULT>	duration <DUR>
+ok	acme/tool	manual-ok	<CHECKOUT>	last <RUN> converged	delivery local-only:not-attempted	branch <DEFAULT>	duration <DUR>
+held	acme/tool	needs-decision	<CHECKOUT>	last <RUN> awaiting-decision	delivery local-only:not-attempted	held by <RUN>	branch <DEFAULT>	duration <DUR>
+needs-you	acme/tool	needs-decision	item <RUN>	run <RUN>	expires <TS>	see bots inbox	delivery local-only:not-attempted
+--- stderr
+bots: 'status' is now 'bots list'; the old name keeps working
+--- exit 0
+
+$ bots activity
+--- stdout
+needs_you	Needs you
+	needs-decision	acme/tool	<TS>	actor <USER>	run <RUN>
+done	Done
+	manual-ok	acme/tool	<TS>	actor <USER>	run <RUN>
+failed	Failed
+	crash	acme/tool	<TS>	actor <USER>	run <RUN>	reason crash	detail class environment
+--- stderr
+bots: 'activity' is now 'bots list'; the old name keeps working
+--- exit 0
+
+$ bots runs
+--- stdout
+<TS>	acme/tool	needs-decision	<RUN>	awaiting-decision	duration <DUR>	cost -
+<TS>	acme/tool	crash	<RUN>	crash	duration <DUR>	cost -
+<TS>	acme/tool	manual-ok	<RUN>	converged	duration <DUR>	cost -
+--- stderr
+--- exit 0
+
+$ bots enqueue manual-ok --source manual --key k1
+--- stdout
+bots: enqueued <RQ>
+--- stderr
+--- exit 0
+
+$ bots enqueue manual-ok --source manual --key k1
+--- stdout
+bots: duplicate <RQ>
+--- stderr
+--- exit 0
+
+$ bots enqueue manual-ok --source manual
+--- stdout
+--- stderr
+bots: enqueue needs --event-id or --key
+usage: bots [<verb>] [id] [--repo <path>] [--skilled-tree <path>]
+       bots with no verb opens the screen on a terminal and prints bots list otherwise
+
+verbs:
+  list [--json] [--state <group>]      every bot once, in its most urgent group
+  show <bot> [--json] [--answered]     one bot's timeline: schedule, messages, runs, questions
+  run <bot>                            run one bot now
+  stop <bot>                           end the bot's run in flight
+  chat <bot> [--message <text>]        talk to a bot; each message is one run
+  answer <item-id> <text> [--scope once|deny|always]
+                                       answer a question a bot is waiting on
+  schedule install|uninstall|preview <bot>
+                                       a cron bot's schedule, or a drain, listener or intake job
+  enable|disable|pause|resume <bot>    the switches: stop or hold a bot's runs, and lift them
+  setup [channel <channel>] [--check]  set this repository, or one channel, up for bots
+  ui                                   open the terminal screen
+
+bots help all lists every verb with its options, and the exit codes.
+status, activity, routines and inbox are now bots list; runs show and activity --explain are
+now bots show; channel setup is now setup channel. The old names keep working.
+--- exit 2
+
+$ bots enqueue nosuch --source manual --key k2
+--- stdout
+bots: enqueued <RQ>
+--- stderr
+--- exit 0
+
+$ bots enqueue --git-commit abc1234
+--- stdout
+--- stderr
+--- exit 0
+
+$ bots answer item-none yes
+--- stdout
+--- stderr
+bots: item-unknown: item-none
+--- exit 4
+
+$ bots answer ITEM merge
+--- stdout
+bots: item <RUN> answered; resume request <RQ> enqueued
+--- stderr
+--- exit 0
+
+$ bots answer CHOICE_ITEM yes --scope always --expires 2
+--- stdout
+--- stderr
+bots: grant-item-unsupported: options
+--- exit 4
+
+$ bots grants list
+--- stdout
+bots: no live grants
+A grant appears here once you answer a question with --scope always --expires <hours>.
+--- stderr
+--- exit 0
+
+$ bots grants list --history
+--- stdout
+bots: no grant history
+--- stderr
+--- exit 0
+
+$ bots grants revoke nope
+--- stdout
+--- stderr
+bots: grant-id-invalid: nope
+--- exit 4
+
+$ bots stop manual-ok
+--- stdout
+--- stderr
+bots: no-live-run: manual-ok has no run in flight
+--- exit 4
+
+$ bots stop nosuch
+--- stdout
+--- stderr
+bots: no-live-run: nosuch has no run in flight
+--- exit 4
+
+$ bots disable manual-ok
+--- stdout
+bots: manual-ok disabled
+--- stderr
+bots: warning: no installed schedule found for manual-ok; only the run-layer switch applies. If a schedule should exist, check bots/config.json stateRoot and XDG_STATE_HOME
+--- exit 0
+
+$ bots enable manual-ok
+--- stdout
+bots: manual-ok no longer disabled
+--- stderr
+bots: warning: no installed schedule found for manual-ok; only the run-layer switch applies. If a schedule should exist, check bots/config.json stateRoot and XDG_STATE_HOME
+--- exit 0
+
+$ bots pause manual-ok
+--- stdout
+bots: manual-ok paused
+--- stderr
+--- exit 0
+
+$ bots resume manual-ok
+--- stdout
+bots: manual-ok no longer paused
+--- stderr
+--- exit 0
+
+$ bots remember the sky is blue
+--- stdout
+bots: entry 1 in <STATE>/memory/shared.md (1 of 60 entries, <N> of 3600 bytes)
+--- stderr
+--- exit 0
+
+$ bots remember --list
+--- stdout
+bots: <STATE>/memory/shared.md (1 of 60 entries, <N> of 3600 bytes)
+	<HEX>	general	<DATE>	<USER>	bots remember	the sky is blue
+--- stderr
+--- exit 0
+
+$ bots chat manual-ok --list
+--- stdout
+--- stderr
+--- exit 0
+
+$ bots drain
+--- stdout
+<RQ> quarantined: held-needs-you
+<RQ> quarantined: definition-missing
+<RQ> quarantined: held-needs-you
+--- stderr
+--- exit 0
+
+$ bots list
+--- stdout
+needs_you	manual-ok	open 1	last stopped <TS>
+needs_you	needs-decision	open 1
+failed	crash	open 0	last failed <TS>
+idle	claude-decision	open 0
+idle	claude-ok	open 0
+idle	decide-empty	open 0
+idle	failing-precheck	open 0
+idle	over-budget	open 0
+idle	silent-precheck	open 0
+idle	slow	open 0
+idle	stuck	open 0
+idle	tamper	open 0
+idle	weak-write	open 0
+idle	weekday	open 0	schedule weekdays 09:00
+idle	worktree-posture	open 0
+idle	worktree-slow	open 0
+--- stderr
+--- exit 0
+
+$ bots routines
+--- stdout
+weekday	the weekday standup	weekdays 09:00	act	-	-	enabled	streak 0
+--- stderr
+bots: 'routines' is now 'bots list'; the old name keeps working
+--- exit 0

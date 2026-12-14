@@ -367,7 +367,7 @@ describe('apps child environment', () => {
     expect(isAbsolute(runFile)).toBe(true);
     expect(seen.calls).toHaveLength(1);
     expect(seen.calls[0]?.dispatchEnv).toMatchObject({ UTCP_CONFIG_FILE: runFile });
-    expect(seen.calls[0]?.dispatchEnvKeys).toEqual(['UTCP_CONFIG_FILE']);
+    expect(seen.calls[0]?.dispatchEnvKeys).toEqual(['UTCP_CONFIG_FILE', 'SKILLED_BOT_COMMIT_TRAILER']);
     // The child itself saw the key, past the executor's environment filter.
     expect(stubReceipt(world, outcome.runId as string)?.env.UTCP_CONFIG_FILE).toBe(runFile);
   }, 90_000);

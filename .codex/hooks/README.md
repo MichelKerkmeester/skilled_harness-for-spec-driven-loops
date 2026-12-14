@@ -144,4 +144,3 @@ Expected result: `install-codex-hooks: OK <path to ~/.codex/hooks.json>` and exi
 - [The Codex sync manifest](../SYNC.md): what is linked and what is generated
 - [The hook library](../../.skilled/hooks/README.md): the cores and the coverage matrix
 - [The injection contract](../../.skilled/hooks/injection-contract.md): what each hook injects and whether you see it
-- [The Cursor hook mirror](../../.cursor/hooks/README.md): the same pattern in another runtime

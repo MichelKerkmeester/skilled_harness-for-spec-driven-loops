@@ -1,7 +1,7 @@
 ---
 title: "BOT-101 -- The bots column puts the bot that needs you first, and a click or Alt+J and Alt+K switch bots"
 description: "This scenario proves that the bots column draws a bot with a waiting question above a bot whose name sorts first, that `Alt+J` and `Alt+K` step through the column in that order on the Chat tab, wrapping, and that a click on a bot line in the column switches the conversation to that bot."
-version: 1.0.1.0
+version: 1.0.4.0
 ---
 
 # BOT-101 -- The bots column puts the bot that needs you first, and a click or Alt+J and Alt+K switch bots
@@ -29,7 +29,7 @@ A waiting bot used to sit wherever the alphabet put it, below the fold on a long
 - Prompt: `Show the bot that needs me at the top of the bots list, and let me switch bots from that list.`
 - Expected execution process: build the binary, make the world, park one question from `pb-zed`, open the screen, read the column, press `Alt+J`, `Alt+J` and `Alt+K`, click the `pb-alpha` line, leave with `Ctrl+D` twice.
 - Expected signals: the `pb-alpha` run prints `exit=0` and the park prints `exit=5`. The column's caption on its first row reads `Bots 2` with the `pb-zed` line above the `pb-alpha` line. Each `Alt+J` or `Alt+K` changes the bot the caption on the chat pane's first row names, between `pb-zed` and `pb-alpha`. The click on the `pb-alpha` line makes that caption name `pb-alpha`.
-- Desired user-visible outcome: the operator sees the waiting bot first and switches bots without the picker.
+- Desired user-visible outcome: the operator sees the waiting bot first and switches bots from the bots column alone.
 - Pass/fail: PASS if the column order puts `pb-zed` first and every key and the click switch the caption on the chat pane's first row as listed. FAIL if `pb-alpha` stands first, a key leaves that caption unchanged or the click does nothing.
 
 ---
@@ -110,7 +110,7 @@ rm -rf "$W" && unset -f bot
 ### Turn 3 -- a click on a bot line switches the conversation
 
 - Action: make sure the caption on the chat pane's first row names `pb-zed` (press `Alt+J` once if it does not), then click the `pb-alpha` name in the column. A runner in tmux at 140 by 40 sends the click on the second bot's first line, column 7 and row 6, as `send-keys -H 1b 5b 3c 30 3b 37 3b 36 4d 1b 5b 3c 30 3b 37 3b 36 6d`.
-- Expected: the caption names `pb-alpha` and the column stands the `pb-alpha` lines on the selection band.
+- Expected: the caption names `pb-alpha` and the column draws `pb-alpha` with its bracketed tile and its name in the periwinkle accent, with no band behind them.
 
 ### Expected
 
@@ -131,7 +131,7 @@ Copy the frame of each turn with the column and the chat pane's caption. Copy th
 
 ### Failure Triage
 
-1. The full column does not draw: the terminal is narrower than 132 columns, where the screen draws the compact column from 107 columns or no column at all. Resize to 140 by 40.
+1. The column does not draw: the terminal is narrower than 100 columns, where the screen draws no column at all. Resize to 140 by 40.
 2. The click does nothing: the screen was started with `--no-mouse`, or the click bytes landed on another row. Read the row the second bot's name sits on and click there.
 3. `pb-alpha` stands first: the park did not leave an open item. Check `"$W/pbots" inbox` for an `open` row.
 

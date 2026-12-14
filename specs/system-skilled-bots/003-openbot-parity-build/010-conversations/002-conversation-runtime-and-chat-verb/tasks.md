@@ -48,7 +48,7 @@ The task ids are the pre-expansion phase's. T022 to T026 and T032, the crate's t
 - [x] T002 Record the current identity folders (`$RT/lib/state-root.ts`). Verify: `rg -n 'conversations' $RT/lib/state-root.ts` exits 1
 - [x] T003 Record the drain's claim loop (`$RT/lib/request-drain.ts`). Verify: `rg -n 'listInbox' $RT/lib/request-drain.ts` prints the loop and no `requestIds`
 - [x] T004 Record the prompt composition and the outcome union (`$RT/lib/runner.ts`). Verify: `rg -n 'REQUEST_PROMPT_HEADER|kind: .completed.' $RT/lib/runner.ts` prints the header and the completed line
-- [x] T005 Record the turnstone loop's shape (`specs/system-skilled-bots/context/turnstone-main/turnstone/cli.py`). Verify: `rg -n 'setup_readline|SLASH_COMMANDS' specs/system-skilled-bots/context/turnstone-main/turnstone/cli.py` prints both. Observed 2026-11-28: T001 to T005 were recorded by the orchestrator with no worker, since they write nothing.
+- [x] T005 Record the turnstone loop's shape (`specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/cli.py`). Verify: `rg -n 'setup_readline|SLASH_COMMANDS' specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/cli.py` prints both. Observed 2026-11-28: T001 to T005 were recorded by the orchestrator with no worker, since they write nothing.
 - [x] T006 Capture the baseline suite result (`$RT/tests/`). Verify: `cd $RT && npx vitest run` prints a `Test Files` line with no `failed` count. Observed 2026-11-28: `npm test` printed `Test Files  53 passed (53)` and `Tests  695 passed (695)`.
 <!-- /ANCHOR:phase-1 -->
 

@@ -1,6 +1,6 @@
 ---
 title: "Git Primary Reconcile: Live-Checkout Convergence"
-description: "Reconciles the primary checkout with its live branch at session start for Claude, Codex, Cursor, Devin, OpenCode, Pi, DSH and Vibe."
+description: "Reconciles the primary checkout with its live branch at session start for Claude, Codex, OpenCode, Pi and Vibe."
 trigger_phrases:
   - "primary checkout reconcile"
   - "live branch reconcile"
@@ -9,9 +9,6 @@ trigger_phrases:
   - "live branch convergence"
   - "sessionstart git reconcile"
   - "codex primary reconcile"
-  - "cursor primary reconcile"
-  - "devin primary reconcile"
-  - "dsh primary reconcile"
   - "repo-guards session start"
   - "pi primary reconcile"
   - "session start advisories"
@@ -55,24 +52,20 @@ If a rebase fails, the script aborts it and checks that HEAD returned to the ori
 |---|---|---|---|---|
 | Claude | `SessionStart` | `.claude/settings.json` | `.skilled/bin/git-primary-reconcile.sh` | Background run. Both output streams are discarded. |
 | Codex | `SessionStart` | `.codex/hooks.json` | `.skilled/bin/git-primary-reconcile.sh` | Background run. Both output streams are discarded. |
-| Cursor | `sessionStart` | `.cursor/hooks.json` | `.skilled/bin/git-primary-reconcile.sh` | Background run. Both output streams are discarded. |
-| Devin | `SessionStart` | `.devin/hooks.v1.json` | `.skilled/bin/git-primary-reconcile.sh` | Background run. Both output streams are discarded. |
 | OpenCode | `session.created` | `.opencode/plugins/session-cleanup.js` | `.skilled/bin/git-primary-reconcile.sh` | Detached run. The plugin logs launch failures. |
 | Pi | `session_start` | `.pi/extensions/session-start-advisories.ts` | `.skilled/bin/git-primary-reconcile.sh` | Background run. Both output streams are discarded. |
-| DSH | `agent/created` on startup | `.dsh/plugins/repo-guards/index.mjs` | `.skilled/bin/git-primary-reconcile.sh` | Detached run. Both output streams are ignored. |
 | Vibe | `session_start` | `.vibe/hooks.toml` | `.skilled/bin/git-primary-reconcile.sh` | Detached run. Reconcile output is ignored. |
 
-Claude registers `SessionStart` in [its settings file](../../../.claude/settings.json) with a 3-second timeout. Codex uses [its hooks file](../../../.codex/hooks.json) with the same event and timeout. Cursor registers `sessionStart` in [its hooks file](../../../.cursor/hooks.json) with a 10-second timeout. Devin registers `SessionStart` in [its hooks file](../../../.devin/hooks.v1.json) with a 3-second timeout.
+Claude registers `SessionStart` in [its settings file](../../../.claude/settings.json) with a 3-second timeout. Codex uses [its hooks file](../../../.codex/hooks.json) with the same event and timeout.
 
 OpenCode loads [the session-cleanup plugin](../../../.opencode/plugins/session-cleanup.js) from the `.opencode/plugins/*.js` glob. Its `session.created` handler starts the reconcile script detached with both streams ignored.
 
 Pi loads [the extension entry](../../../.pi/extensions/session-start-advisories.ts), which re-exports [the shared Pi adapter](../../../.skilled/skills/system-spec-kit/runtime/hooks/pi/session-start-advisories.ts). The adapter starts this check for `startup` and `new` session reasons. It redirects both streams and backgrounds the command.
 
-DSH registers session-start advisories in [the repo-guards bundle](../../../.dsh/plugins/repo-guards/index.mjs). The adapter runs at `agent/created` for source `startup` and skips fan-out leaves. It starts the reconcile script detached with ignored streams.
 
 Vibe registers [the session-start hook](../../../.vibe/hooks.toml) to call [the shared session-start adapter](../../../.skilled/hooks/session-lifecycle/vibe/session-start.mjs). That adapter calls [the Vibe guard](../../../.vibe/plugins/repo-guards/session-cleanup.mjs), which starts reconcile through the OpenCode session-cleanup plugin.
 
-The direct shell hooks discard both streams. Pi and DSH also hide reconcile output. OpenCode logs a launch failure. The script records its outcomes in `git-primary-reconcile.log` under Git's common directory.
+The direct shell hooks discard both streams. Pi also hides reconcile output. OpenCode logs a launch failure. The script records its outcomes in `git-primary-reconcile.log` under Git's common directory.
 
 ---
 
@@ -84,12 +77,6 @@ git-primary-reconcile/
 +-- claude/
 |   `-- git-primary-reconcile.sh -> ../../../bin/git-primary-reconcile.sh
 +-- codex/
-|   `-- git-primary-reconcile.sh -> ../../../bin/git-primary-reconcile.sh
-+-- cursor/
-|   `-- git-primary-reconcile.sh -> ../../../bin/git-primary-reconcile.sh
-+-- devin/
-|   `-- git-primary-reconcile.sh -> ../../../bin/git-primary-reconcile.sh
-+-- dsh/
 |   `-- git-primary-reconcile.sh -> ../../../bin/git-primary-reconcile.sh
 `-- pi/
     `-- git-primary-reconcile.sh -> ../../../bin/git-primary-reconcile.sh
@@ -107,9 +94,6 @@ There is no `opencode/` or `vibe/` subfolder. Those runtimes use shared plugins.
 | `.skilled/hooks/shared/hook-flags.sh` | Reads the master and per-concern switches for this shell script. |
 | `.pi/extensions/session-start-advisories.ts` | Re-exports Pi's shared session-start adapter. |
 | `.skilled/skills/system-spec-kit/runtime/hooks/pi/session-start-advisories.ts` | Starts the reconcile command from Pi's `session_start` event. |
-| `.dsh/plugins/repo-guards/index.mjs` | Registers DSH's session-start advisories adapter. |
-| `.dsh/plugins/repo-guards/adapters/session-start-advisories.mjs` | Connects the DSH bundle to the shared DSH adapter. |
-| `.skilled/skills/system-spec-kit/runtime/hooks/dsh/session-start-advisories.mjs` | Starts the reconcile command for DSH. |
 | `.opencode/plugins/session-cleanup.js` | Starts reconcile on OpenCode's `session.created` event. |
 | `.skilled/hooks/session-lifecycle/vibe/session-start.mjs` | Calls the Vibe startup guards from the `session_start` hook. |
 | `.vibe/plugins/repo-guards/session-cleanup.mjs` | Runs the Vibe startup path through the shared session-cleanup plugin. |

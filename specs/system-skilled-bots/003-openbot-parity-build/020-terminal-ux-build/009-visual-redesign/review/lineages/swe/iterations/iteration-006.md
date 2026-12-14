@@ -6,7 +6,7 @@ Review Target: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-u
 
 ## What was checked
 
-Every load-bearing claim in visual-spec.md §11.1–11.3 against `specs/system-skilled-bots/context/orca-main` source, plus the crate-side premise.
+Every load-bearing claim in visual-spec.md §11.1–11.3 against `specs/system-skilled-bots/context/repositories/orca-main` source, plus the crate-side premise.
 
 - **Grid**: `terminal-grid-fit.ts:15-22` — `cols = floor(width/cellWidth)` gated by `TERMINAL_VIEWPORT_MIN_COLS`, `rows = max(MIN_ROWS, floor(...))`. `terminal-viewport.ts:1-3` — MIN_COLS=20, MIN_ROWS=8. Matches "at least 20 columns and 8 rows".
 - **Font**: `terminal-font-defaults.ts:13-18` — 15pt tablet / 13pt phone, screen-based not window-based. Matches.

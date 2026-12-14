@@ -48,7 +48,7 @@ An adapter maps its payload and calls `evaluateWrite()`. The core asks the engin
 | File | Responsibility |
 |---|---|
 | `overlay-guard.cjs` | The policy core and the payload helpers. It exports `evaluateWrite()`, `fileFieldPath()` and `pathsFromPatch()`. |
-| `overlay-guard.test.cjs` | The `node --test` suite for the core and for the Claude, Codex, Cursor, Devin and Pi adapters. |
+| `overlay-guard.test.cjs` | The `node --test` suite for the core and for the Claude, Codex and Pi adapters. |
 
 `overlay-guard.cjs` is the only file an adapter requires from this folder.
 

@@ -12,7 +12,7 @@ trigger_phrases:
   - "pi openscale deepseek route"
 importance_tier: normal
 contextType: implementation
-version: 1.5.17.0
+version: 1.5.18.0
 ---
 
 # cli-pi Providers, Models & Invocation
@@ -174,7 +174,7 @@ cli-pi expresses reasoning effort through the first-class, standalone **`--think
 --thinking off | minimal | low | medium | high | xhigh | max
 ```
 
-`--thinking` is confirmed live from the installed help capture. Unlike `cli-cursor`/`cli-devin`, no effort tier is baked into any Pi model id.
+`--thinking` is confirmed live from the installed help capture. No effort tier is baked into any Pi model id.
 
 ### Do NOT copy Codex effort syntax into Pi
 A common, real confusion: cli-codex controls effort through config-level `-c model_reasoning_effort=...` (and `-c service_tier=...`). **Those forms are Codex-specific and must NOT be copied into a `pi` invocation.** Pi uses the bare `--thinking <tier>` flag and has no confirmed service-tier control surface.

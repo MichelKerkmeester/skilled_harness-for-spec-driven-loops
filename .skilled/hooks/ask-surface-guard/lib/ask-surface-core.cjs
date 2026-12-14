@@ -24,8 +24,6 @@ const CONCERN = 'ask-surface';
 const QUESTION_TOOLS = Object.freeze({
   claude: ['AskUserQuestion'],
   codex: ['request_user_input'],
-  devin: ['ask_user_question'],
-  dsh: ['ask_user_question'],
   opencode: ['question'],
   pi: ['ask_user_question', 'question'],
   vibe: ['ask_user_question'],

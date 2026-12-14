@@ -45,7 +45,7 @@ This is **Phase 2** of the messaging channels phase parent. It runs beside `001-
 **Dependencies**:
 - The channel records in `contracts/records.md` sections 11 to 16, the `channel list` payload in `contracts/cli-json.md` section 3.3, the refusals in `contracts/refusals.md` section 3.10, the state tree and the channel inbound sequence in `contracts/runtime-architecture.md` sections 2.1 and 3.4 and `contracts/versioning.md` rule 3
 - The secret name grammar and environment key mapping of `contracts/records.md` section 8, which every derived name in `design/records.md` section 1.1 stays inside
-- The reference adapter contract, its acknowledge policy, its capability record and its conformance checker [SOURCE: specs/system-skilled-bots/context/tinychannels-main/crates/tinychannels-runtime/src/channel/adapter.rs:44-68] [SOURCE: specs/system-skilled-bots/context/tinychannels-main/crates/tinychannels-bus/src/capabilities.rs:162-185] [SOURCE: specs/system-skilled-bots/context/tinychannels-main/crates/tinychannels-conformance/src/lib.rs:374-470]
+- The reference adapter contract, its acknowledge policy, its capability record and its conformance checker [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/crates/tinychannels-runtime/src/channel/adapter.rs:44-68] [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/crates/tinychannels-bus/src/capabilities.rs:162-185] [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/crates/tinychannels-conformance/src/lib.rs:374-470]
 - The reference providers, for every wire fact the inbound sequence and the runbook state
 
 **Deliverables**:

@@ -47,9 +47,6 @@ const dispatcher = requireCjs(SCRIPT) as {
 const {
   CLAUDE_DEFAULT_MODEL,
   CODEX_DEFAULT_MODEL,
-  CURSOR_DEFAULT_MODEL,
-  DEVIN_DEFAULT_MODEL,
-  DSH_DEFAULT_MODEL,
   OPENCODE_DEFAULT_MODEL,
   PI_DEFAULT_MODEL,
 } = requireCjs(
@@ -61,10 +58,7 @@ const EXECUTOR_KINDS = [
   'cli-codex',
   'cli-claude-code',
   'cli-opencode',
-  'cli-cursor',
-  'cli-devin',
   'cli-pi',
-  'cli-deepseek-harness',
   'cli-mistral-vibe',
 ];
 
@@ -92,30 +86,21 @@ describe('dispatch-iteration CLI refusals', () => {
     }
   });
 
-  // Every flag but --spec-folder, so the usage check is the first thing that fails.
-  const harnessFlags = [
-    '--executor', 'cli-deepseek-harness', '--loop-type', 'research', '--repo-root', '.',
+  const dispatchFlags = [
+    '--executor', 'cli-mistral-vibe', '--loop-type', 'research', '--repo-root', '.',
     '--prompt-file', 'prompt.md', '--state-log', 'state.jsonl', '--packet-dir', 'packet',
     '--artifact-dir', 'packet', '--iteration', '1', '--generation', '1', '--session-id', 's',
     '--model', 'null', '--reasoning-effort', 'null', '--service-tier', 'null',
     '--sandbox-mode', 'null', '--timeout-seconds', '60',
   ];
 
-  it('requires --spec-folder for a single cli-deepseek-harness lineage', () => {
-    const result = runScript(harnessFlags);
-
-    expect(result.status).toBe(64);
-    expect(result.stderr).toContain("missing required flag '--spec-folder'");
-    expect(result.stderr).not.toContain('runs only as a fan-out lineage');
-  });
-
-  it('rejects --spec-folder for an executor other than cli-deepseek-harness', () => {
-    const flags = [...harnessFlags];
+  it('rejects --spec-folder for an executor other than cli-mistral-vibe', () => {
+    const flags = [...dispatchFlags];
     flags[1] = 'cli-pi';
     const result = runScript([...flags, '--spec-folder', 'specs/x']);
 
     expect(result.status).toBe(64);
-    expect(result.stderr).toContain("flag '--spec-folder' is only valid with --executor cli-deepseek-harness");
+    expect(result.stderr).toContain("flag '--spec-folder' is only valid with --executor cli-mistral-vibe");
   });
 
   it('exits 64 for native because native dispatch belongs to the orchestrator', () => {
@@ -126,7 +111,7 @@ describe('dispatch-iteration CLI refusals', () => {
   });
 
   it('exits 64 when a real executor kind is missing its required flags', () => {
-    const result = runScript(['--executor', 'cli-cursor', '--loop-type', 'research']);
+    const result = runScript(['--executor', 'cli-pi', '--loop-type', 'research']);
 
     expect(result.status).toBe(64);
     expect(result.stderr).toContain('Usage: dispatch-iteration.cjs');
@@ -136,7 +121,7 @@ describe('dispatch-iteration CLI refusals', () => {
   // A grant is the whole credential set a dispatch keeps, so a value that names no key must
   // stop the run rather than dispatch under one of the two readings the operator did not pick.
   it('refuses an empty --env-grant as a usage error', () => {
-    const flags = [...harnessFlags];
+    const flags = [...dispatchFlags];
     flags[1] = 'cli-pi';
     const result = runScript([...flags, '--env-grant', '']);
 
@@ -471,16 +456,8 @@ describe('dispatch-iteration sandbox mode per executor kind', () => {
     const binDir = join(root, 'bin');
     mkdirSync(binDir);
     mkdirSync(join(repo, '.skilled', 'agents'), { recursive: true });
-    mkdirSync(join(repo, '.dsh', 'patches'), { recursive: true });
     mkdirSync(join(repo, 'packet'));
     writeFileSync(join(repo, '.skilled', 'agents', 'deep-research.md'), 'persona\n', 'utf8');
-    for (const patch of [
-      'route-llmgateway-deepseek.patch.yml',
-      'lineage.patch.yml',
-      'guards.patch.yml',
-    ]) {
-      writeFileSync(join(repo, '.dsh', 'patches', patch), '', 'utf8');
-    }
     writeFileSync(join(root, 'prompt.md'), 'fixture prompt\n', 'utf8');
     writeFileSync(join(root, 'state.jsonl'), '', 'utf8');
     spawnSync('git', ['init', '-q', repo], { encoding: 'utf8' });
@@ -642,53 +619,6 @@ describe('dispatch-iteration sandbox mode per executor kind', () => {
     });
   });
 
-  describe.skipIf(detectFromAncestry('cli-devin'))('cli-devin', () => {
-    it('runs a requested read-only lineage under the non-writing permission mode', () => {
-      const run = dispatchArgv('cli-devin', 'devin', 'devin 0.0.0', 'read-only');
-      expect(flagValue(run.argv, '--permission-mode')).toBe('auto');
-    });
-
-    it('keeps the write-approving permission mode when no sandbox mode is set', () => {
-      const run = dispatchArgv('cli-devin', 'devin', 'devin 0.0.0', 'null');
-      expect(flagValue(run.argv, '--permission-mode')).toBe('dangerous');
-    });
-
-    // devin runs a write lineage with the same unconfined command as full access.
-    it('records a workspace-write request as the unconfined mode devin runs', () => {
-      const run = dispatchArgv('cli-devin', 'devin', 'devin 0.0.0', 'workspace-write');
-      expect(flagValue(run.argv, '--permission-mode')).toBe('dangerous');
-      expect(recordedExecutor(run)).toMatchObject({
-        sandboxMode: 'danger-full-access',
-        sandboxWidenedFrom: 'workspace-write',
-        sandboxEnforcement: 'none',
-      });
-    });
-  });
-
-  describe.skipIf(detectFromAncestry('cli-deepseek-harness'))('cli-deepseek-harness', () => {
-    const harnessFlags = ['--spec-folder', 'specs/fixture'];
-
-    it('hands a requested read-only permission mode to the harness', () => {
-      const run = dispatchArgv('cli-deepseek-harness', 'dsh', '0.2.2-rc.3', 'read-only', harnessFlags);
-      expect(flagValue(run.argv, '--permission-mode')).toBe('read-only');
-    });
-
-    it('keeps workspace-write when no sandbox mode is set', () => {
-      const run = dispatchArgv('cli-deepseek-harness', 'dsh', '0.2.2-rc.3', 'null', harnessFlags);
-      expect(flagValue(run.argv, '--permission-mode')).toBe('workspace-write');
-    });
-
-    it('records a full-access request as the workspace-write the harness runs', () => {
-      const run = dispatchArgv('cli-deepseek-harness', 'dsh', '0.2.2-rc.3', 'danger-full-access', harnessFlags);
-      expect(flagValue(run.argv, '--permission-mode')).toBe('workspace-write');
-      expect(recordedExecutor(run)).toMatchObject({
-        sandboxMode: 'workspace-write',
-        sandboxNarrowedFrom: 'danger-full-access',
-        sandboxEnforcement: 'preventive',
-      });
-    });
-  });
-
   // OpenCode has no OS sandbox, so workspace-write reaches it only as an inline config that
   // denies external_directory to its file tools. The deny exists only in the child's
   // environment, so these cases read what the shim saw, not what the builder returned.
@@ -833,13 +763,6 @@ describe('dispatch-iteration sandbox mode per executor kind', () => {
       const index = argv.indexOf(flag);
       return index === -1 ? null : argv[index + 1];
     };
-    // cli-deepseek-harness takes no model flag: the route patch it names pins the model.
-    const routePatchModel = (argv: string[]): string | null => {
-      const route = argv.find((arg) => /route-[\w-]+\.patch\.yml$/.test(arg));
-      if (!route) return null;
-      const patch = readFileSync(join(REPO_ROOT, '.dsh', 'patches', route.split('/').pop() as string), 'utf8');
-      return /id: agent-default-model[\s\S]*?\bmodel: (\S+)/.exec(patch)?.[1] ?? null;
-    };
     const DISPATCHABLE: Record<string, {
       command: string;
       version: string;
@@ -856,21 +779,12 @@ describe('dispatch-iteration sandbox mode per executor kind', () => {
         // -m carries the model with the effort the route pins after a '#'.
         argvModel: (argv) => flagModel('-m')(argv)?.split('#')[0] ?? null,
       },
-      'cli-cursor': { command: 'cursor-agent', version: '0.0.0', defaultModel: CURSOR_DEFAULT_MODEL, argvModel: flagModel('--model') },
-      'cli-devin': { command: 'devin', version: 'devin 0.0.0', defaultModel: DEVIN_DEFAULT_MODEL, argvModel: flagModel('--model') },
       'cli-pi': {
         command: 'pi',
         version: '0.0.0',
         defaultModel: PI_DEFAULT_MODEL,
-        // --model carries a provider/model selector.
-        argvModel: (argv) => flagModel('--model')(argv)?.split('/').pop() ?? null,
-      },
-      'cli-deepseek-harness': {
-        command: 'dsh',
-        version: '0.2.2-rc.3',
-        flags: ['--spec-folder', 'specs/fixture'],
-        defaultModel: DSH_DEFAULT_MODEL,
-        argvModel: routePatchModel,
+        // The default is a provider-qualified literal that is also its own --model selector.
+        argvModel: flagModel('--model'),
       },
     };
 
@@ -978,7 +892,7 @@ describe('dispatch-iteration sandbox mode per executor kind', () => {
 // fan-out lineage log, so a long stream neither crashes the dispatch nor leaks the
 // account ids and the author email a provider echoes into it.
 
-describe.skipIf(detectFromAncestry('cli-devin'))('dispatch-iteration stdout log', () => {
+describe.skipIf(detectFromAncestry('cli-codex'))('dispatch-iteration stdout log', () => {
   const tempDirs: string[] = [];
 
   afterEach(() => {
@@ -987,7 +901,7 @@ describe.skipIf(detectFromAncestry('cli-devin'))('dispatch-iteration stdout log'
     }
   });
 
-  function dispatchDevin(childBody: string): { root: string; packet: string; stderr: string; status: number | null } {
+  function dispatchCodex(childBody: string): { root: string; packet: string; stderr: string; status: number | null } {
     const root = mkdtempSync(join(tmpdir(), 'dispatch-stdout-log-'));
     tempDirs.push(root);
     const repo = join(root, 'repo');
@@ -1000,12 +914,12 @@ describe.skipIf(detectFromAncestry('cli-devin'))('dispatch-iteration stdout log'
     writeFileSync(join(root, 'prompt.md'), 'fixture prompt\n', 'utf8');
     writeFileSync(join(root, 'state.jsonl'), '', 'utf8');
     spawnSync('git', ['init', '-q', repo], { encoding: 'utf8' });
-    const shimPath = join(binDir, 'devin');
+    const shimPath = join(binDir, 'codex');
     writeFileSync(
       shimPath,
       '#!/usr/bin/env node\n'
         + "const fs = require('node:fs');\n"
-        + "if (process.argv[2] === '--version') { process.stdout.write('devin 0.0.0\\n'); process.exit(0); }\n"
+        + "if (process.argv[2] === '--version') { process.stdout.write('codex 0.0.0\\n'); process.exit(0); }\n"
         + childBody
         + 'process.exit(0);\n',
       'utf8',
@@ -1013,7 +927,7 @@ describe.skipIf(detectFromAncestry('cli-devin'))('dispatch-iteration stdout log'
     chmodSync(shimPath, 0o755);
     const result = spawnSync(process.execPath, [
       SCRIPT,
-      '--executor', 'cli-devin',
+      '--executor', 'cli-codex',
       '--loop-type', 'research',
       '--repo-root', repo,
       '--prompt-file', join(root, 'prompt.md'),
@@ -1044,7 +958,7 @@ describe.skipIf(detectFromAncestry('cli-devin'))('dispatch-iteration stdout log'
 
   it('writes a stream past the old 10 MB cap to a masked log beside the iteration', () => {
     const filler = JSON.stringify({ type: 'message', text: 'a line of model prose '.repeat(45) }) + '\n';
-    const run = dispatchDevin(
+    const run = dispatchCodex(
       `const line = ${JSON.stringify(filler)};\n`
         + 'for (let written = 0; written < 12 * 1024 * 1024; written += line.length) fs.writeSync(1, line);\n'
         + `fs.writeSync(1, ${JSON.stringify(JSON.stringify({ type: 'init', session_id: 'abc-123', note: 'author@example.com' }) + '\n')});\n`,
@@ -1061,7 +975,7 @@ describe.skipIf(detectFromAncestry('cli-devin'))('dispatch-iteration stdout log'
   });
 
   it('logs a silent child as an empty file, not a missing one', () => {
-    const run = dispatchDevin('');
+    const run = dispatchCodex('');
 
     expect(run.status, run.stderr).toBe(0);
     expect(statSync(join(run.packet, 'iterations', 'iteration-002.out')).size).toBe(0);
@@ -1315,7 +1229,7 @@ describe('dispatch-iteration cli-mistral-vibe widening refusal', () => {
 // redispatch rule. The focus the ceilings count is never read from the state log: the
 // fixture writes the focus file the workflow writes, and the receipt keeps its digest.
 
-describe.skipIf(detectFromAncestry('cli-devin'))('dispatch-iteration retry ceilings', () => {
+describe.skipIf(detectFromAncestry('cli-pi'))('dispatch-iteration retry ceilings', () => {
   const tempDirs: string[] = [];
 
   afterEach(() => {
@@ -1343,11 +1257,11 @@ describe.skipIf(detectFromAncestry('cli-devin'))('dispatch-iteration retry ceili
     writeFileSync(join(root, 'prompt.md'), 'fixture prompt\n', 'utf8');
     writeFileSync(join(root, 'state.jsonl'), '', 'utf8');
     spawnSync('git', ['init', '-q', repo], { encoding: 'utf8' });
-    const shimPath = join(binDir, 'devin');
+    const shimPath = join(binDir, 'pi');
     writeFileSync(
       shimPath,
       '#!/usr/bin/env node\n'
-        + "if (process.argv[2] === '--version') { process.stdout.write('devin 0.0.0\\n'); process.exit(0); }\n"
+        + "if (process.argv[2] === '--version') { process.stdout.write('pi 0.0.0\\n'); process.exit(0); }\n"
         + 'process.exit(0);\n',
       'utf8',
     );
@@ -1367,7 +1281,7 @@ describe.skipIf(detectFromAncestry('cli-devin'))('dispatch-iteration retry ceili
     { iteration, loopType = 'research', focus, flags = [] }: DispatchOptions,
   ): { status: number | null; stderr: string } {
     const args = [
-      '--executor', 'cli-devin',
+      '--executor', 'cli-pi',
       '--loop-type', loopType,
       '--repo-root', join(fixture.root, 'repo'),
       '--prompt-file', join(fixture.root, 'prompt.md'),
@@ -1487,7 +1401,7 @@ describe.skipIf(detectFromAncestry('cli-devin'))('dispatch-iteration retry ceili
   // unbound and keep the default, or such a packet cannot dispatch at all.
   it('reads an absent, empty or rendered-null ceiling value as the documented default', () => {
     const base = {
-      executor: 'cli-devin',
+      executor: 'cli-pi',
       loopType: 'research',
       repoRoot: '.',
       promptFile: 'prompt.md',
@@ -1536,12 +1450,12 @@ describe.skipIf(detectFromAncestry('cli-devin'))('dispatch-iteration retry ceili
 // MODULE: Dispatch Iteration Sandbox Widening
 // ───────────────────────────────────────────────────────────────────
 //
-// devin and pi run a write request through their full-access command, so a refused
+// pi runs a write request through its full-access command, so a refused
 // widening has to stop the iteration before the audit path writes anything: a receipt for
 // a run that never happened would read as a real attempt. The guard decides from the built
 // command, so it can only fire once the builder has resolved the mode it passes.
 
-describe.skipIf(detectFromAncestry('cli-devin'))('dispatch-iteration sandbox widening', () => {
+describe.skipIf(detectFromAncestry('cli-pi'))('dispatch-iteration sandbox widening', () => {
   const tempDirs: string[] = [];
 
   afterEach(() => {
@@ -1567,11 +1481,11 @@ describe.skipIf(detectFromAncestry('cli-devin'))('dispatch-iteration sandbox wid
     writeFileSync(join(root, 'prompt.md'), 'fixture prompt\n', 'utf8');
     writeFileSync(join(root, 'state.jsonl'), '', 'utf8');
     spawnSync('git', ['init', '-q', repo], { encoding: 'utf8' });
-    const shimPath = join(binDir, 'devin');
+    const shimPath = join(binDir, 'pi');
     writeFileSync(
       shimPath,
       '#!/usr/bin/env node\n'
-        + "if (process.argv[2] === '--version') { process.stdout.write('devin 0.0.0\\n'); process.exit(0); }\n"
+        + "if (process.argv[2] === '--version') { process.stdout.write('pi 0.0.0\\n'); process.exit(0); }\n"
         + 'process.exit(0);\n',
       'utf8',
     );
@@ -1586,7 +1500,7 @@ describe.skipIf(detectFromAncestry('cli-devin'))('dispatch-iteration sandbox wid
     { sandboxMode = 'workspace-write', flags = [] }: DispatchOptions = {},
   ): { status: number | null; stderr: string } {
     const args = [
-      '--executor', 'cli-devin',
+      '--executor', 'cli-pi',
       '--loop-type', 'research',
       '--repo-root', join(fixture.root, 'repo'),
       '--prompt-file', join(fixture.root, 'prompt.md'),
@@ -1622,18 +1536,18 @@ describe.skipIf(detectFromAncestry('cli-devin'))('dispatch-iteration sandbox wid
     return existsSync(fixture.receipts) ? readdirSync(fixture.receipts).sort() : [];
   }
 
-  it('refuses a devin workspace-write dispatch under refuse and writes no receipt', () => {
+  it('refuses a pi workspace-write dispatch under refuse and writes no receipt', () => {
     const fixture = createWideningFixture();
 
     const refused = dispatch(fixture, { flags: ['--sandbox-widening', 'refuse'] });
 
     expect(refused.status).toBe(64);
-    expect(refused.stderr).toContain('cli-devin');
+    expect(refused.stderr).toContain('cli-pi');
     expect(refused.stderr).toContain('workspace-write');
     expect(existsSync(fixture.receipts)).toBe(false);
   });
 
-  it('runs the same devin workspace-write dispatch without the flag as today', () => {
+  it('runs the same pi workspace-write dispatch without the flag as today', () => {
     const fixture = createWideningFixture();
 
     const run = dispatch(fixture);
@@ -1645,7 +1559,7 @@ describe.skipIf(detectFromAncestry('cli-devin'))('dispatch-iteration sandbox wid
     ]);
   });
 
-  it('runs the same devin workspace-write dispatch when the flag names allow', () => {
+  it('runs the same pi workspace-write dispatch when the flag names allow', () => {
     const fixture = createWideningFixture();
 
     const run = dispatch(fixture, { flags: ['--sandbox-widening', 'allow'] });
@@ -1654,7 +1568,7 @@ describe.skipIf(detectFromAncestry('cli-devin'))('dispatch-iteration sandbox wid
     expect(receiptNames(fixture)).toHaveLength(2);
   });
 
-  it('runs a devin read-only dispatch under refuse, where no widening is reported', () => {
+  it('runs a pi read-only dispatch under refuse, where no widening is reported', () => {
     const fixture = createWideningFixture();
 
     const run = dispatch(fixture, { sandboxMode: 'read-only', flags: ['--sandbox-widening', 'refuse'] });
@@ -1685,7 +1599,7 @@ describe.skipIf(detectFromAncestry('cli-devin'))('dispatch-iteration sandbox wid
 // the URLs it cites would lose the evidence its claims rest on, and the count it reports is
 // the only record that the stored bytes differ from what the leaf wrote.
 
-describe.skipIf(detectFromAncestry('cli-devin'))('dispatch-iteration narrative redaction', () => {
+describe.skipIf(detectFromAncestry('cli-pi'))('dispatch-iteration narrative redaction', () => {
   const tempDirs: string[] = [];
 
   afterEach(() => {
@@ -1712,13 +1626,13 @@ describe.skipIf(detectFromAncestry('cli-devin'))('dispatch-iteration narrative r
     writeFileSync(join(root, 'state.jsonl'), '', 'utf8');
     spawnSync('git', ['init', '-q', repo], { encoding: 'utf8' });
     const childNarrative = `# Iteration 001\n\nThe child quoted ${PLANTED_TOKEN} and cited ${CITED_URL}.\n`;
-    const shimPath = join(binDir, 'devin');
+    const shimPath = join(binDir, 'pi');
     writeFileSync(
       shimPath,
       '#!/usr/bin/env node\n'
         + "const fs = require('node:fs');\n"
         + "const path = require('node:path');\n"
-        + "if (process.argv[2] === '--version') { process.stdout.write('devin 0.0.0\\n'); process.exit(0); }\n"
+        + "if (process.argv[2] === '--version') { process.stdout.write('pi 0.0.0\\n'); process.exit(0); }\n"
         + `const narrative = ${JSON.stringify(narrative)};\n`
         + 'fs.mkdirSync(path.dirname(narrative), { recursive: true });\n'
         + `fs.writeFileSync(narrative, ${JSON.stringify(childNarrative)}, 'utf8');\n`
@@ -1729,7 +1643,7 @@ describe.skipIf(detectFromAncestry('cli-devin'))('dispatch-iteration narrative r
 
     const result = spawnSync(process.execPath, [
       SCRIPT,
-      '--executor', 'cli-devin',
+      '--executor', 'cli-pi',
       '--loop-type', 'research',
       '--repo-root', repo,
       '--prompt-file', join(root, 'prompt.md'),
@@ -1782,13 +1696,13 @@ describe.skipIf(detectFromAncestry('cli-devin'))('dispatch-iteration narrative r
     writeFileSync(narrative, `# Iteration 001\n\nThe child quoted ${PLANTED_TOKEN}.\n`, 'utf8');
     chmodSync(narrative, 0o444);
     spawnSync('git', ['init', '-q', repo], { encoding: 'utf8' });
-    const shimPath = join(binDir, 'devin');
+    const shimPath = join(binDir, 'pi');
     writeFileSync(
       shimPath,
       '#!/usr/bin/env node\n'
         + "const fs = require('node:fs');\n"
         + "const path = require('node:path');\n"
-        + "if (process.argv[2] === '--version') { process.stdout.write('devin 0.0.0\\n'); process.exit(0); }\n"
+        + "if (process.argv[2] === '--version') { process.stdout.write('pi 0.0.0\\n'); process.exit(0); }\n"
         // A write outside the artifact folder is what the containment report exists to name.
         + `fs.writeFileSync(path.join(${JSON.stringify(repo)}, 'leaked.txt'), 'x');\n`
         + 'process.exit(0);\n',
@@ -1798,7 +1712,7 @@ describe.skipIf(detectFromAncestry('cli-devin'))('dispatch-iteration narrative r
 
     const result = spawnSync(process.execPath, [
       SCRIPT,
-      '--executor', 'cli-devin',
+      '--executor', 'cli-pi',
       '--loop-type', 'research',
       '--repo-root', repo,
       '--prompt-file', join(root, 'prompt.md'),

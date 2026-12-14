@@ -47,7 +47,7 @@ const MAX_CAPTURED_SESSIONS = 64;
 // `blocklist`, `denylist`) refuse without any verb, and `w/o` refuses because a reader expands
 // it to `without`; it is matched as a token, so the slash is never read as a word boundary.
 const REFUSAL_PATTERN = /\b(?:\w*n't|do not|don'?t|dont|never|avoid|avoids|avoided|avoiding|without|not|cannot|can not|must not|mustn't|should not|shouldn't|will not|won't|stop|stops|stopped|stopping|skip|skips|skipped|skipping|refuse|refuses|refused|refusing|ban|bans|banned|banning|drop|drops|dropped|dropping|forget|forgets|forgot|forgetting|exclude|excludes|excluded|excluding|forbid|forbids|forbade|forbidding|forbidden|prohibit|prohibits|prohibited|prohibiting|disallow|disallows|disallowed|disallowing|block|blocks|blocked|blocking|prevent|prevents|prevented|preventing|reject|rejects|rejected|rejecting|deny|denies|denied|denying|veto|vetoes|vetoed|vetoing|cease|ceases|ceased|ceasing|quit|quits|quitting|nobody|no one|none|no|nor|neither|instead of|rather than|except|other than|apart from|aside from|besides|off-limits|off limits|anything but|everything but|all but|prohibition|prohibitions|blocklist|blocklisted|blacklist|blacklisted|denylist|denylisted|w\/o|nope|nah|scratch that|never mind|cancel|cancelled|canceled)\b/i;
-const EXECUTOR_NAME_SOURCE = '(?:cli-[\\w-]+|cursor-agent|opencode|claude|codex|devin|cursor|pi)';
+const EXECUTOR_NAME_SOURCE = '(?:cli-[\\w-]+|opencode|claude|codex|pi)';
 // The only sentences that both refuse and still authorize: `not <other>, use <executor>` and
 // `not <other> but <executor>`, matched whole so a further clause or list item refuses again.
 // The refused name is any single word, because the registry below decides which words are
@@ -365,7 +365,7 @@ function isResetForm(sentence: string, mentionToken: string): boolean {
 // Operator text is not known to be shell, and each reading can pair quotes the other cannot, so
 // the scan runs with comment handling off and on, and with curly quotes read as quotes and as the
 // literal characters a shell sees. A mention any reading encloses is refused. Only a contraction
-// from the prose list is neutralized, so `foo'cli-devin'` still quotes the mention and so does a
+// from the prose list is neutralized, so `foo'cli-claude-code'` still quotes the mention and so does a
 // possessive such as `file's`.
 function isEnclosedInAnyReading(userText: string, index: number): boolean {
   const withoutContractions = (value: string): string =>
@@ -378,13 +378,13 @@ function isEnclosedInAnyReading(userText: string, index: number): boolean {
 
 /** A mention authorizes only inside a sentence that carries no negation or refusal word, before
  * or after it; `not <other>, use <executor>` and `not <other> but <executor>` are the only
- * exceptions. A false deny is accepted, so `use cli-devin, it is not forbidden` stays refused:
+ * exceptions. A false deny is accepted, so `use cli-claude-code, it is not forbidden` stays refused:
  * the operator writes the request as its own sentence. The operator can also withdraw a request
  * one sentence later, so the one sentence that follows the mention's own is read too: when it
  * carries a refusal and either names no executor or names the mention's own executor, the mention
  * is not usable. Only that one sentence is read, and a refusal there that names only other
- * executors governs those names instead, so `Use cli-devin. Never use codex.` stays a request for
- * `cli-devin` while `Use cli-devin. Never use devin.` does not: both spellings are one skill. A
+ * executors governs those names instead, so `Use cli-claude-code. Never use codex.` stays a request for
+ * `cli-claude-code` while `Use cli-claude-code. Never use claude.` does not: both spellings are one skill. A
  * mention whose own skill cannot be resolved is retracted too, so the rule fails closed. Every
  * curly and low quote reads as the straight quote it stands in for, so a mention the operator
  * quoted is refused whichever form the pair mixes, and an apostrophe that ends a contraction is

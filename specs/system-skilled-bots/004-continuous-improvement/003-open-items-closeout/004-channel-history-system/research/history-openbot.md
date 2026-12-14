@@ -187,7 +187,7 @@ What should not be copied is the absence of retention. OpenBot has no expiry and
 
 ## Files searched
 
-Under `specs/system-skilled-bots/context/OpenBot-main`:
+Under `specs/system-skilled-bots/context/repositories/OpenBot-main`:
 
 - Root: `LICENSE`, `README.md`, `package.json`, `docker-compose.yml`, `.env.example`, `AGENTS.md`
 - `docs/`: `architecture.md`, `how-openbot-works.md`, `configuration.md` (including the OpenTag pairing section), `TELEMETRY.md` (the `external_channel` run surface), `personal-edition.md` (Slack and Teams off in that edition), `api-and-migrations.md`, `development.md`, `routines.md`, `automatic-learning.md`

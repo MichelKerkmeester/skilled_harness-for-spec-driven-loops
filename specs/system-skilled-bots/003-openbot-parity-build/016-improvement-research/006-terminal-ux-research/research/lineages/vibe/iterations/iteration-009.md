@@ -8,9 +8,9 @@ Frontier node F-1-001, second angle: what the crate does for colours and no-colo
 
 1. The colour decision reads exactly two inputs: `NO_COLOR` asks for mono when it is set to a value that is not empty, and `TERM` asks for it when it is `dumb`. [SOURCE: .skilled/crates/bots-tui/src/lib.rs:101]
 2. No `is_terminal` check exists anywhere in `src`, so a piped or redirected run keeps its colour unless the operator sets `NO_COLOR` by hand. [SOURCE: .skilled/crates/bots-tui/src/lib.rs:101]
-3. turnstone suppresses colour when `NO_COLOR` is set **or** when stdout is not a terminal, which is the two-condition rule the crate is missing its second half of. [SOURCE: specs/system-skilled-bots/context/turnstone-main/turnstone/ui/colors.py:13]
+3. turnstone suppresses colour when `NO_COLOR` is set **or** when stdout is not a terminal, which is the two-condition rule the crate is missing its second half of. [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/ui/colors.py:13]
 4. The crate has two palettes, `SYSTEM` and `MONO`, and `colors()` picks between them on one boolean, so there is no third palette and no way to reach one without a code change. [SOURCE: .skilled/crates/bots-tui/src/theme.rs:167]
-5. openhuman-tui carries four themes, `System`, `Dark`, `Light` and `Mono`, in one `ALL` array, so its theme list is data the UI can iterate rather than a branch. [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs:27]
+5. openhuman-tui carries four themes, `System`, `Dark`, `Light` and `Mono`, in one `ALL` array, so its theme list is data the UI can iterate rather than a branch. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs:27]
 6. The narrow-terminal floor is 24 columns by 8 rows, and below it the shell draws one line, `Too small · Ctrl+D exit`, and nothing else. [SOURCE: .skilled/crates/bots-tui/src/view/mod.rs:29]
 7. Resize is a first-class message, `Msg::Resize { cols, rows }`, so a resize is handled by the same reducer as every other event rather than by a separate path. [SOURCE: .skilled/crates/bots-tui/src/state.rs:421]
 8. Nothing is drawn until the first resize arrives, because the frame before the loop knows its size stays empty, which is the crate's one startup blank frame. [SOURCE: .skilled/crates/bots-tui/src/view/mod.rs:212]
@@ -54,8 +54,8 @@ Frontier node F-1-001, second angle: what the crate does for colours and no-colo
 - .skilled/crates/bots-tui/src/app.rs:308
 - .skilled/crates/bots-tui/src/terminal.rs:39
 - .skilled/crates/bots-tui/README.md:115
-- specs/system-skilled-bots/context/turnstone-main/turnstone/ui/colors.py:13
-- specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs:27
+- specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/ui/colors.py:13
+- specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs:27
 - https://github.com/derailed/k9s
 - https://github.com/extrawurst/gitui
 - https://github.com/charmbracelet/crush

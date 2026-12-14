@@ -1,0 +1,27 @@
+{
+  "level": "1",
+  "specFolder": "hooks-plugins-extensions/spec-gate/005-open-gaps-research",
+  "description": "Research how to properly fix eight open spec-gate gaps recorded by packets 002 to 004 and decision-capture 018",
+  "keywords": [
+    "research",
+    "properly",
+    "eight",
+    "open",
+    "spec-gate",
+    "gaps",
+    "recorded",
+    "packets",
+    "decision-capture"
+  ],
+  "lastUpdated": "2026-12-13T13:30:42.194Z",
+  "specId": "005",
+  "folderSlug": "open-gaps-research",
+  "parentChain": [
+    "hooks-plugins-extensions",
+    "spec-gate"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "13-12-26_14-30__two-lineage-deep-research-luna-max-fast-via-cli.md"
+  ]
+}

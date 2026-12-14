@@ -4,23 +4,50 @@
 //
 // Race: two drain processes released together against one request leave exactly
 // one run, joined to it. A claim whose drain died is quarantined instead of
-// being dispatched a second time.
+// being dispatched a second time. Two claimers that both find a dead drain's
+// owner sidecar leave the winner's own sidecar in place, so its live claim
+// never reads as orphaned.
 
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, renameSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { enqueueFromCheckout, readQuarantineReasons } from '../lib/request-queue.js';
+import { claimRequest, enqueueFromCheckout, orphanedClaimDetail, readQuarantineReasons } from '../lib/request-queue.js';
 import { approveBots, botWorld, stubRunCount, waitFor } from './runner-support.js';
 import { drain, entries, plantDispatchEvidence, queueOf, records } from './queue-support.js';
 import { cleanupTemp, tempDir } from './support.js';
 
 import type { DrainLine, DrainReport } from '../lib/request-drain.js';
+import type { Result } from '../lib/repo-config.js';
 import type { BotWorld } from './runner-support.js';
 
-afterEach(cleanupTemp);
+// A claimer can be paused right after it reads an owner sidecar, so a second
+// claimer runs to the end inside that gap: the one interleaving a real pair of
+// drains meets only by chance.
+const pause = vi.hoisted(() => ({ afterOwnerRead: null as (() => void) | null }));
+
+vi.mock('node:fs', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('node:fs')>();
+  const read = actual.readFileSync as (...args: unknown[]) => unknown;
+  return {
+    ...actual,
+    readFileSync: (...args: unknown[]) => {
+      const value = read(...args);
+      const hook = pause.afterOwnerRead;
+      if (hook !== null && String(args[0]).endsWith('.owner.json')) {
+        pause.afterOwnerRead = null;
+        hook();
+      }
+      return value;
+    },
+  };
+});
+
+// Removing fifty rounds of bot checkouts outlasts the default ten-second hook
+// limit on a busy machine, and a cleanup timeout says nothing about the race.
+afterEach(cleanupTemp, 120_000);
 
 const ROUNDS = 50;
 const RUNTIME = resolve(import.meta.dirname, '..');
@@ -176,5 +203,55 @@ describe('orphaned claims', () => {
     expect(stubRunCount(world)).toBe(1);
     expect(report.value.claimedAtStart).toEqual([]);
     expect(entries(queueOf(world).claimed)).toEqual([]);
+  }, 120_000);
+});
+
+describe('a stale owner sidecar', () => {
+  const TEN_MINUTES_AGO = (): Date => new Date(Date.now() - 10 * 60_000);
+
+  /** Enqueue one request and leave it in the inbox as if it had waited ten minutes. */
+  function staleInboxRequest(world: BotWorld, eventId: string): string {
+    const sent = enqueueFromCheckout(world.checkoutRoot, { workflowId: 'manual-ok', source: 'test', eventId }, world.env);
+    if (!sent.ok) throw new Error(sent.reason);
+    const name = `${sent.value.requestId}.json`;
+    const old = TEN_MINUTES_AGO();
+    utimesSync(join(queueOf(world).inbox, name), old, old);
+    return name;
+  }
+
+  it('keeps the winner\'s own sidecar when two claimers race past a dead drain\'s sidecar, so the request runs once', () => {
+    const world = botWorld();
+    const folders = queueOf(world);
+    const name = staleInboxRequest(world, 'item-stale-sidecar');
+    // A drain wrote its sidecar and died before its rename, so the request is still in the inbox.
+    const sidecar = join(folders.claimed, `${name}.owner.json`);
+    writeFileSync(sidecar, `${JSON.stringify({ pid: deadPid(), claimedAt: TEN_MINUTES_AGO().toISOString() })}\n`);
+
+    // The second claimer reads the dead holder, then the first claimer runs to the end before it acts.
+    let first: Result<string> | null = null;
+    pause.afterOwnerRead = () => {
+      first = claimRequest(folders, name);
+    };
+    const second = claimRequest(folders, name);
+
+    expect(first).toMatchObject({ ok: true });
+    expect(second).toEqual({ ok: false, reason: 'claim-lost' });
+    expect(entries(folders.claimed)).toEqual([name, `${name}.owner.json`]);
+    expect((JSON.parse(readFileSync(sidecar, 'utf8')) as { pid: number }).pid).toBe(process.pid);
+    // The claim's drain is alive, so no pass may recover it and run it a second time.
+    expect(orphanedClaimDetail(folders, name)).toBeNull();
+    expect(entries(folders.inbox)).toEqual([]);
+  }, 120_000);
+
+  it('ages a claim with no sidecar from when it was claimed, not from when it was enqueued', () => {
+    const world = botWorld();
+    const folders = queueOf(world);
+    const name = staleInboxRequest(world, 'item-bare-claim');
+    expect(claimRequest(folders, name)).toMatchObject({ ok: true });
+    // A claim from before owners were recorded carries no sidecar.
+    rmSync(join(folders.claimed, `${name}.owner.json`));
+
+    expect(orphanedClaimDetail(folders, name)).toBeNull();
+    expect(orphanedClaimDetail(folders, name, new Date(Date.now() + 6 * 60_000))).toBe('no owner');
   }, 120_000);
 });

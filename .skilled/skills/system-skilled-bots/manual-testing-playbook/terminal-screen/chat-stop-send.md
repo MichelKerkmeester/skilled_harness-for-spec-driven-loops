@@ -1,7 +1,7 @@
 ---
 title: "BOT-186 -- Esc stops the chat's own send, draws it as stopped by you and leaves another bot's run alone"
 description: "This scenario proves that Esc on a chat send that is out stops that send's run, that the working line says stopping and offers no second stop, that the turn then reads stopped by you behind the stopped mark rather than a red failure, that the sent line does not come back into the input, that the run record says stopped-by-operator and that a run of another bot keeps going."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # BOT-186 -- Esc stops the chat's own send, draws it as stopped by you and leaves another bot's run alone
@@ -91,11 +91,12 @@ wait_for() { i=0; while [ $i -lt $(( $2 * 5 )) ]; do $T capture-pane -p -t pb | 
 shot() { $T capture-pane -p -t pb > "$W/$1.txt"; echo "saved: $W/$1.txt"; }
 
 # Turn 1: choose pb-stop and send. The chat opens on the first bot, so Esc leaves the input,
-# b opens the picker, Down and Enter choose pb-stop, and Enter starts typing.
+# Tab gives the bots panel the keys, Down shows pb-stop, Tab gives the page the keys back and
+# Enter starts typing.
 $T new-session -d -s pb -x 100 -y 30 "$W/pui"
 wait_for "Message pb-other" 20
-$T send-keys -t pb Escape && sleep 0.5 && $T send-keys -t pb -l b && sleep 1
-$T send-keys -t pb Down && sleep 0.5 && $T send-keys -t pb Enter && sleep 1 && $T send-keys -t pb Enter
+$T send-keys -t pb Escape && sleep 0.5 && $T send-keys -t pb Tab && sleep 1
+$T send-keys -t pb Down && sleep 0.5 && $T send-keys -t pb Tab && sleep 1 && $T send-keys -t pb Enter
 wait_for "Message pb-stop" 10
 # A key that follows typed text at once reads as part of a paste, so Enter waits a moment.
 $T send-keys -t pb -l "hello stop" && sleep 0.5 && $T send-keys -t pb Enter
@@ -163,7 +164,7 @@ Keep `working.txt`, `stopping.txt`, `stopped.txt` and every line the block print
 
 ### Failure Triage
 
-1. `missing: Message pb-stop`: the picker did not choose the bot. Read `$T capture-pane -p -t pb` and check both bots are listed in name order.
+1. `missing: Message pb-stop`: the bots panel walk did not show the bot. Read `$T capture-pane -p -t pb` and check both bots are listed in name order.
 2. `missing: stopped by you` in the external variant: the model may have finished before the Esc. Read the transcript for a full reply and record a `SKIP` naming that.
 3. The status line keeps `Esc stop` long after the stopped turn: the CLI did not exit. Check `ps` for a `bots.cjs chat` process; the screen kills its group ten seconds after the signal.
 4. The status row names the run as failed: that row comes from the Activity read, which files an operator stop under failed. It is a known runtime finding and does not fail this scenario, which reads the turn and the record.

@@ -7,7 +7,7 @@ trigger_phrases:
   - "SPECKIT_DIRECTIVE_LIFECYCLE_DEDUP"
   - "SPECKIT_PI_DIRECTIVE_DEDUP"
   - "advisor directive repetition"
-version: 1.7.3.0
+version: 1.7.4.0
 ---
 
 # Cross-runtime directive-lifecycle dedup
@@ -36,14 +36,14 @@ The implementation separates three responsibilities:
    - An identified host boundary advances one session epoch. An unidentified host boundary rotates the store generation so every older record fails open.
 
 3. **Runtime adapters**
-   - Claude, Codex, Cursor, and Devin use registered system-spec-kit adapters and the canonical advisor target.
+   - Claude and Codex use registered system-spec-kit adapters and the canonical advisor target.
    - Session and compaction owners notify the canonical store through a bounded boundary bridge instead of relying only on prompt payload fields.
    - OpenCode keeps an in-process mirror. Only one primitive, non-conflicting session identity can suppress. Ambiguous boundary events invalidate all older receipts. With the plugin's opt-in `deduplicateTransforms` on, the plugin hashes the full advisor block for same-message transform dedup before lifecycle reduction runs. Reduction runs only for a block that will be delivered, so dedup suppresses a repeated transform for the same message instead of delivering it as a shorter block.
    - Pi retains its runtime-local bounded lifecycle decision. A byte-identical repeat of the full contribution (route head plus directives) returns no input transform or delivery receipt; first turns, lifecycle resets, a changed contribution (route head or directives), missing identity, advisor failure, and disabled dedup fail open to the declared full-or-dispatch-only behavior. Tool-call dispatch enforcement remains independent of prompt-text cadence.
 
 Kill switches:
 
-- `SPECKIT_DIRECTIVE_LIFECYCLE_DEDUP`: restores complete delivery for Claude, Codex, Cursor, Devin, and OpenCode.
+- `SPECKIT_DIRECTIVE_LIFECYCLE_DEDUP`: restores complete delivery for Claude, Codex and OpenCode.
 - `SPECKIT_PI_DIRECTIVE_DEDUP`: restores complete Pi delivery.
 
 ---
@@ -71,13 +71,13 @@ Kill switches:
 | `.skilled/skills/system-skilled-advisor/runtime/tests/hooks/directive-lifecycle-boundary.vitest.ts` | Identified and global boundary invalidation tests. |
 | `.skilled/skills/system-skilled-advisor/runtime/tests/hooks/claude-user-prompt-submit-hook.vitest.ts` | Claude handler cadence, fallback, flag, and transcript integration. |
 | `.skilled/skills/system-skilled-advisor/runtime/tests/system-skilled-advisor-plugin.vitest.ts` | OpenCode cadence, identity rejection, global invalidation, and status tests. |
-| `.skilled/skills/system-spec-kit/runtime/tests/directive-lifecycle-adapter-parity.vitest.ts` | Registered Claude/Codex/Cursor/Devin payload and envelope parity. |
+| `.skilled/skills/system-spec-kit/runtime/tests/directive-lifecycle-adapter-parity.vitest.ts` | Registered Claude and Codex payload and envelope parity. |
 | `.skilled/skills/system-spec-kit/runtime/tests/directive-lifecycle-boundary-bridge.vitest.ts` | Registered host-boundary coupling. |
 | `.skilled/hooks/cli-dispatch/pi` | Pi dispatch and lifecycle suite. |
 | `.skilled/skills/system-spec-kit/manual-testing-playbook/ux-hooks/directive-lifecycle-dedup.md` | Evidence-class-aware operator scenario. |
 | the retired scenario-persistence wrapper | Append-only reports with durable hashes and observed provenance. |
 
-Evidence must state one controlled class: `unit`, `adapter-driven`, `registered-path`, or `native-host-delivered`. Adapter success never implies host delivery. Cursor remains registered-path `PASS` and native-host-delivered `SKIP` while `beforeSubmitPrompt` stays dormant.
+Evidence must state one controlled class: `unit`, `adapter-driven`, `registered-path`, or `native-host-delivered`. Adapter success never implies host delivery.
 
 ---
 

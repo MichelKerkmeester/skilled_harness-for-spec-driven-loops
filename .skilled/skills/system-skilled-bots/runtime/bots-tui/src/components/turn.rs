@@ -29,9 +29,9 @@ use crate::text::{clip, printable};
 
 /// One line of a message's text, drawn as its turn draws it.
 ///
-/// Every line of the operator's turn stands behind the accent bar, and a reply opens on its own
-/// mark with the text after it under the same column, all on the page, so the bar alone names the
-/// operator's turn at every tier.
+/// Every line of the operator's turn stands behind the turn's mark, the page's grey prompt mark on
+/// the message band, and a reply opens on its own mark with the
+/// text after it under the same column, so the mark alone names the operator's turn at every tier.
 pub fn text_line(state: &State, look: &Look, text: &TextLine, width: usize) -> Line<'static> {
     let Some(message) = state.chat.rows.messages.get(text.index) else {
         return Line::from("");
@@ -102,27 +102,49 @@ pub fn meta_line(state: &State, look: &Look, index: usize, width: usize) -> Line
     Line::styled(clip(&text, width, ellipsis), look.role(|roles| roles.hint))
 }
 
-/// One line of the operator's turn: the bar in the accent in front of every line, then the words
-/// in the transcript's own ink on the page.
+/// One line of the operator's turn: the sheet's turn mark in front of every line, then the words
+/// in the transcript's own ink, on the message band where the sheet holds one.
 ///
-/// The bar stands on each line rather than the first alone, so a wrapped message reads as one
-/// block, and the bar is what names the operator's turn at every tier, Mono and ASCII included.
+/// The mark stands on each line rather than the first alone, so a wrapped message reads as one
+/// block, and the mark is what names the operator's turn at every tier, Mono and ASCII included.
 fn human_line(text: &TextLine, look: &Look, width: usize) -> Line<'static> {
     bar_line(&text.line, look, width)
 }
 
-/// One line of the operator's words behind the bar, the way the transcript draws their own turn.
+/// One line of the operator's words behind the turn's mark, the way the transcript draws their own
+/// turn.
+///
+/// Where the look holds the turn's band, the line stands on it across the whole width, so a wrapped
+/// message reads as one grey block, as Claude Code draws the operator's message. A look with no
+/// band, Mono, ASCII and the 16-colour tier among them, keeps the mark alone.
 fn bar_line(text: &str, look: &Look, width: usize) -> Line<'static> {
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
-    let bar = look.glyph(|glyphs| glyphs.quote_bar);
-    clip_spans(
+    let bar = look.glyph(|glyphs| glyphs.turn_mark);
+    // The mark keeps its own ink on the band and the words take the band's role whole.
+    let banded = look.banded(|roles| roles.turn_band);
+    let band = look.role(|roles| roles.turn_band);
+    let mark = look.role(|roles| roles.turn_bar);
+    let words = look.role(|roles| roles.turn_text);
+    let (mark, words) = match banded {
+        true => (band.patch(mark), words.patch(band)),
+        false => (mark, words),
+    };
+    let mut line = clip_spans(
         vec![
-            Span::styled(format!("{bar} "), look.role(|roles| roles.turn_bar)),
-            Span::styled(printable(text), look.role(|roles| roles.turn_text)),
+            Span::styled(format!("{bar} "), mark),
+            Span::styled(printable(text), words),
         ],
         width,
         ellipsis,
-    )
+    );
+    if banded {
+        let drawn = line.width();
+        if drawn < width {
+            line.spans
+                .push(Span::styled(" ".repeat(width - drawn), band));
+        }
+    }
+    line
 }
 
 /// One line of a refused send's text. It reads as the operator's own turn, because those are the
@@ -315,39 +337,10 @@ mod tests {
         }
     }
 
-    /// The operator's turn is plain text on the page with the prompt mark in front, at every tier,
-    /// so the transcript reads as lines and not as blocks.
-    #[test]
-    fn the_operators_turn_is_plain_text_behind_the_bar() {
-        for tier in [Tier::Rgb, Tier::C256] {
-            let look = Look::new(&SHEET, tier, false, false);
-            let state = state(vec![message(
-                Role::Human,
-                "what changed?\nand since when?",
-                WEEK_AGO,
-            )]);
-            let line = text_line(&state, &look, &text(&state, 0, 80), 80);
-            let words: String = line
-                .spans
-                .iter()
-                .map(|span| span.content.as_ref())
-                .collect();
-            assert_eq!(words.trim_end(), "\u{258e} what changed?");
-            for span in &line.spans {
-                assert!(
-                    span.style
-                        .bg
-                        .is_none_or(|fill| fill == ratatui::style::Color::Reset),
-                    "a span of the turn draws a fill at {tier:?}"
-                );
-            }
-        }
-    }
-
-    /// A wrapped line of the operator's turn stands behind the bar as its first line does, so
+    /// A wrapped line of the operator's turn stands behind the mark as its first line does, so
     /// the message reads as one block and its text keeps one column.
     #[test]
-    fn every_line_of_your_turn_stands_behind_the_bar() {
+    fn every_line_of_your_turn_stands_behind_the_mark() {
         let look = Look::new(&SHEET, Tier::Rgb, false, false);
         let state = state(vec![message(
             Role::Human,
@@ -367,18 +360,18 @@ mod tests {
             .iter()
             .map(|span| span.content.as_ref())
             .collect();
-        assert_eq!(words.trim_end(), "\u{258e} and since when?");
+        assert_eq!(words.trim_end(), "\u{276f} and since when?");
     }
 
-    /// At the 16-colour tier, under mono and in ASCII no band draws, so the bar alone names the
-    /// operator's turn and the text takes the plain ink.
+    /// At the 16-colour tier, under mono and in ASCII no band draws on the dark page, so its mark
+    /// alone names the operator's turn and the text takes the plain ink.
     #[test]
     fn no_band_draws_where_the_look_shows_none() {
         let state = state(vec![message(Role::Human, "what changed?", WEEK_AGO)]);
         for (tier, mono, ascii, mark) in [
-            (Tier::C16, false, false, "\u{258e}"),
-            (Tier::C256, true, false, "\u{258e}"),
-            (Tier::C256, false, true, "|"),
+            (Tier::C16, false, false, "\u{276f}"),
+            (Tier::C256, true, false, "\u{276f}"),
+            (Tier::C256, false, true, ">"),
         ] {
             let look = Look::new(&SHEET, tier, mono, ascii);
             let line = text_line(&state, &look, &text(&state, 0, 80), 80);
@@ -423,13 +416,13 @@ mod tests {
             (
                 Role::Bot,
                 "needs you: approve the release",
-                "\u{25cf} ",
+                "? ",
                 look.role(|roles| roles.mark_needs_you),
             ),
             (
                 Role::Unknown("system".to_string()),
                 "the transcript was rewritten",
-                "? ",
+                "\u{25c7} ",
                 look.role(|roles| roles.turn_text),
             ),
         ] {
@@ -446,6 +439,36 @@ mod tests {
             assert_eq!(lead, mark, "for {words:?}");
             assert_eq!(line.spans[0].style, style, "for {words:?}");
         }
+    }
+
+    /// On the dark page the operator's turn opens on a grey prompt mark and stands on the grey band
+    /// across the whole width, as Claude Code draws the operator's message, and the mark keeps its
+    /// own ink on the band.
+    #[test]
+    fn the_operators_turn_stands_on_the_band_on_the_dark_page() {
+        let look = Look::new(&SHEET, Tier::Rgb, false, false);
+        let state = state(vec![message(Role::Human, "what changed?", WEEK_AGO)]);
+        let line = text_line(&state, &look, &text(&state, 0, 40), 40);
+        let words: String = line
+            .spans
+            .iter()
+            .map(|span| span.content.as_ref())
+            .collect();
+        assert_eq!(words.trim_end(), "\u{276f} what changed?");
+        assert_eq!(line.width(), 40, "the band runs the whole width");
+        let band = look.role(|roles| roles.turn_band).bg;
+        assert!(band.is_some(), "the band holds a fill at truecolor");
+        for span in &line.spans {
+            assert_eq!(
+                span.style.bg, band,
+                "every cell of the turn stands on the band"
+            );
+        }
+        assert_eq!(
+            line.spans[0].style.fg,
+            look.role(|roles| roles.turn_bar).fg,
+            "the mark keeps the quiet ink"
+        );
     }
 
     /// A run the operator stopped is no failure: its reply opens on the stopped mark in the

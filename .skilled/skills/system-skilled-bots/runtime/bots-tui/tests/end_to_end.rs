@@ -47,9 +47,7 @@ fn scripted_loop_draws_frame_one() {
             Terminal::new(TestBackend::new(cols, rows)).expect("the test terminal opens");
         {
             let mut app = App::new(&mut terminal, fx.program.clone(), Options::default());
-            // The design's frame is the Activity tab, so the case moves off the Chat start.
-            app.state.active_tab = bots_tui::ids::Tab::Activity;
-            app.state.start_on_chat = false;
+            // The loop opens on its start: the first bot's page with the message box focused.
             app.state.local_offset = utc;
             assert_eq!(app.handle(Msg::Resize { cols, rows }), None);
             assert_eq!(
@@ -65,13 +63,12 @@ fn scripted_loop_draws_frame_one() {
         let drawn = buffer_rows(&terminal, cols, rows);
         // The writer runs first, so a write pass compares against the rows it just wrote.
         support::write_frame(
-            "Shell, Activity tab, rows",
+            "Page, the first frame",
             &format!("{cols}x{rows}"),
             &drawn,
             0..=usize::from(rows) - 1,
         );
-        let expected =
-            support::expected_frame("Shell, Activity tab, rows", &format!("{cols}x{rows}"));
+        let expected = support::expected_frame("Page, the first frame", &format!("{cols}x{rows}"));
         for row in 0..usize::from(rows) {
             assert_eq!(
                 drawn[row], expected[row],
@@ -90,8 +87,7 @@ fn scripted_answer_draws_frame_27() {
             Terminal::new(TestBackend::new(cols, rows)).expect("the test terminal opens");
         {
             let mut app = App::new(&mut terminal, fx.program.clone(), Options::default());
-            // The design's frame is the Activity tab, so the case moves off the Chat start.
-            app.state.active_tab = bots_tui::ids::Tab::Activity;
+            // The design's frame opens on the page with the bots panel beside it, not the chat start.
             app.state.start_on_chat = false;
             app.state.local_offset = utc;
             assert_eq!(app.handle(Msg::Resize { cols, rows }), None);
@@ -102,9 +98,8 @@ fn scripted_answer_draws_frame_27() {
                 None
             );
             assert!(app.settle(Duration::from_secs(10)), "the first reads land");
-            assert_eq!(app.handle(Msg::Key(Key::Alt('2'))), None);
-            assert!(app.settle(Duration::from_secs(10)), "the inbox read lands");
-            assert_eq!(app.handle(Msg::Key(Key::Enter)), None);
+            // The next-waiting key puts the open question in front of the reader as the card.
+            assert_eq!(app.handle(Msg::Key(Key::Alt('n'))), None);
             assert_eq!(app.handle(Msg::Key(Key::Char('y'))), None);
             assert!(app.settle(Duration::from_secs(10)), "the answer lands");
             app.draw();
@@ -126,12 +121,13 @@ fn scripted_answer_draws_frame_27() {
         let drawn = buffer_rows(&terminal, cols, rows);
         // The writer runs first, so a write pass compares against the rows it just wrote.
         support::write_frame(
-            "Inbox, answered row",
+            "Card, the answered reply",
             &format!("{cols}x{rows}"),
             &drawn,
             0..=usize::from(rows) - 1,
         );
-        let expected = support::expected_frame("Inbox, answered row", &format!("{cols}x{rows}"));
+        let expected =
+            support::expected_frame("Card, the answered reply", &format!("{cols}x{rows}"));
         for row in 0..usize::from(rows) {
             assert_eq!(
                 drawn[row], expected[row],
@@ -698,7 +694,6 @@ fn pf_06_one_child_per_refresh() {
     {
         let mut app = App::new(&mut terminal, fx.program.clone(), Options::default());
         // The design's frame is the Activity tab, so the case moves off the Chat start.
-        app.state.active_tab = bots_tui::ids::Tab::Activity;
         app.state.start_on_chat = false;
         assert_eq!(app.handle(Msg::Resize { cols: 80, rows: 24 }), None);
         assert_eq!(
@@ -883,69 +878,6 @@ fn tx_26_help_names_the_mouse_when_the_app_starts_with_the_flag() {
     }
 }
 
-/// The theme list opens with its cursor on the theme `--theme` drew, so the first arrow previews
-/// the next theme and not the one after System.
-#[test]
-fn tx_17_the_theme_list_opens_on_the_launch_theme() {
-    use bots_tui::style::look::ThemeName;
-    let (cols, rows) = (80u16, 24u16);
-    for (launch, label, next) in [
-        (ThemeName::Light, "Light", ThemeName::Mono),
-        (ThemeName::Dark, "Dark", ThemeName::Light),
-        (ThemeName::Mono, "Mono", ThemeName::Mono),
-    ] {
-        let fx = common::fixture::fixture(&format!("e2e-theme-launch-{label}"), "ok");
-        let mut terminal =
-            Terminal::new(TestBackend::new(cols, rows)).expect("the test terminal opens");
-        let previewed = {
-            let opts = Options {
-                theme: launch,
-                ..Options::default()
-            };
-            let mut app = App::new(&mut terminal, fx.program.clone(), opts);
-            app.state.local_offset = utc;
-            assert_eq!(app.handle(Msg::Resize { cols, rows }), None);
-            assert_eq!(app.handle(Msg::Key(Key::Alt('t'))), None);
-            let list = app.state.themes.expect("Alt+T opened the list");
-            assert_eq!(ThemeName::ALL[list.selected], launch, "{label}");
-            app.draw();
-            assert_eq!(app.handle(Msg::Key(Key::Down)), None);
-            app.state.theme
-        };
-        // The frame drawn before the arrow is still on the backend.
-        let drawn = buffer_rows(&terminal, cols, rows);
-        let mark = format!("\u{276f} {label}");
-        assert!(
-            drawn.iter().any(|row| row.trim() == mark),
-            "{}",
-            drawn.join("\n")
-        );
-        assert_eq!(previewed, Some(next), "Down from {label}");
-    }
-}
-
-/// The app takes `--mono` from its options, so the theme list it opens offers Mono alone.
-#[test]
-fn tx_17_a_mono_start_limits_the_list_to_mono() {
-    use bots_tui::style::look::ThemeName;
-    let (cols, rows) = (80u16, 24u16);
-    let fx = common::fixture::fixture("e2e-theme-mono-start", "ok");
-    let mut terminal =
-        Terminal::new(TestBackend::new(cols, rows)).expect("the test terminal opens");
-    let opts = Options {
-        mono: true,
-        ..Options::default()
-    };
-    let mut app = App::new(&mut terminal, fx.program.clone(), opts);
-    assert_eq!(app.handle(Msg::Resize { cols, rows }), None);
-    assert_eq!(app.handle(Msg::Key(Key::Alt('t'))), None);
-    assert!(app.state.themes.is_some(), "Alt+T opened the list");
-    assert_eq!(
-        bots_tui::state::theme_choices(&app.state),
-        &[ThemeName::Mono]
-    );
-}
-
 /// Two quick presses on one cell select its word and a third its line, while presses on other
 /// cells or after the multi-click window stay single clicks.
 #[test]
@@ -954,7 +886,6 @@ fn tx_26_quick_presses_on_one_cell_count_as_a_double_and_a_triple_click() {
     let mut terminal = Terminal::new(TestBackend::new(80, 24)).expect("the test terminal opens");
     let mut app = App::new(&mut terminal, fx.program.clone(), Options::default());
     app.state.mouse = true;
-    app.state.active_tab = bots_tui::ids::Tab::Activity;
     app.state.start_on_chat = false;
     assert_eq!(app.handle(Msg::Resize { cols: 80, rows: 24 }), None);
     // A body cell drawing the empty-state words, which every Activity frame holds.
@@ -1167,7 +1098,6 @@ fn tx_26_a_ctrl_click_runs_the_opener_with_the_link() {
         app.state.mouse = true;
         app.set_opener(vec![opener.clone()]);
         assert_eq!(app.handle(Msg::Resize { cols: 80, rows: 24 }), None);
-        app.state.active_tab = bots_tui::ids::Tab::Chat;
         app.state.chat_view.bot = Some(bots_tui::ids::BotId("hello".to_string()));
         app.state.chat.rows = bots_tui::model::Transcript {
             version: 1,

@@ -7,7 +7,7 @@ trigger_phrases:
   - "validate-message.mjs"
   - "commit message gate"
 importance_tier: "important"
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # Template-driven message contract (validate-message.mjs)
@@ -59,7 +59,7 @@ In range mode the validator reads every message with one `git log` call. A `Spec
 |---|---|---|
 | `.skilled/skills/sk-git/scripts/lib/message-contract.mjs` | Library | Contract resolution, rules-block parsing, commit, PR and branch validators, range context |
 | `.skilled/skills/sk-git/scripts/validate-message.mjs` | CLI | The one entry point every gate calls |
-| `.skilled/skills/sk-git/scripts/hooks/git-message-gate.mjs` | Agent hook | PreToolUse gate for Claude, Codex, Cursor and Devin, and the `evaluateCommand` the other runtimes import |
+| `.skilled/skills/sk-git/scripts/hooks/git-message-gate.mjs` | Agent hook | PreToolUse gate for Claude and Codex, and the `evaluateCommand` the other runtimes import |
 | `.opencode/plugins/sk-git-message-gate.js` | OpenCode plugin | Throws the gate's refusal from `tool.execute.before` |
 | `.skilled/skills/sk-git/scripts/hooks/pi/git-message-gate.ts` | Pi extension | Returns `{ block: true, reason }` from `tool_call` |
 | `.skilled/scripts/git-hooks/commit-msg` | Git hook | Shim that runs the validator on the commit message |

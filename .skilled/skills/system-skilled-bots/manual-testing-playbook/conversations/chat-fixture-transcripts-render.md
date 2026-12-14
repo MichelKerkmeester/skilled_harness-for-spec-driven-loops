@@ -1,7 +1,7 @@
 ---
 title: "BOT-086 -- The conversation fixtures render their transcript rows as built"
 description: "This scenario proves that each conversation transcript the crate ships as a fixture, seeded one JSON message per line into the world's own state root, draws the rows the built screen draws: markdown as structure with no marker reaching a cell, fenced code coloured per tag with Alt+H putting the colour away, long paragraphs wrapped between words, CJK and emoji holding two cells with no drift in the rows below, the failed, parked and redacted turns on their own marks with the fields panel naming the redacted secret, and a reply with nothing to say drawing its mark and `(empty reply)` over the blank rows its own text keeps."
-version: 1.0.3.0
+version: 1.0.5.0
 ---
 
 # BOT-086 -- The conversation fixtures render their transcript rows as built
@@ -112,7 +112,7 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
 ```text
   ↑ 43 lines above · PgUp · nice. how is the rollout of the new worker queue being tracked?
 
-▎ any numbers on queue latency from last week?
+❯ any numbers on queue latency from last week?
   ada → pb-chat · 6d ago
 
 ● Latency held steady while shadow mode ran beside the legacy worker:
@@ -131,13 +131,13 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
 ```
 
 - Expected: the table draws as aligned columns under its header, `Percentile  Legacy worker  Queue v2`, over a `─` rule of 35 cells, with `|` in no cell; the `---` the reply typed draws as one rule across the 92-cell text column; the reply's paragraph breaks only between words, and the facts line under the reply is the transcript's newest row.
-- Expected: after `Esc` and the first `PgUp`, the window ends on the line the at-rest window opened its conversation with. Its first conversation row is `The release pipeline stayed green all week, and the flaky auth suite finally settled after`, its last is `▎ any numbers on queue latency from last week?`, its earlier marker reads `  ↑ 7 lines above · PgUp · @pb-chat give me the sprint 47 wrap-up before the retro`, and the `  ↓ 1 newer message · Jump to bottom · End` marker closes the pane. The window fills all 41 rows at that step too, its 37 conversation lines between the marker rows.
+- Expected: after `Esc` and the first `PgUp`, the window ends on the line the at-rest window opened its conversation with. Its first conversation row is `The release pipeline stayed green all week, and the flaky auth suite finally settled after`, its last is `❯ any numbers on queue latency from last week?`, its earlier marker reads `  ↑ 7 lines above · PgUp · @pb-chat give me the sprint 47 wrap-up before the retro`, and the `  ↓ 1 newer message · Jump to bottom · End` marker closes the pane. The window fills all 41 rows at that step too, its 37 conversation lines between the marker rows.
 - Expected: after the second `PgUp`, the window stands at the top of the conversation, where nothing is above it, so no earlier marker draws: its first row and the row under it are blank and the first turn opens on the third row. The window fills all 41 rows and is cut by line, so the first four turns draw and the fourth is cut inside its checklist after `○ Production canary tenants selected`, which leaves the drain command it closes with and its fenced `bash` block below the window, with one blank row and the `  ↓ 2 newer messages · Jump to bottom · End` marker closing the pane. The heading rows draw without the hashes they were written with: `Sprint 47 Digest` on the reply's own mark, `Highlights` two cells in, `Worker Queue Rollout` on the later reply's mark, three levels and no `#` anywhere.
 
 ```text
 
 
-▎ @pb-chat give me the sprint 47 wrap-up before the retro
+❯ @pb-chat give me the sprint 47 wrap-up before the retro
   ada → pb-chat · 6d ago
 
 ● Sprint 47 Digest
@@ -151,7 +151,7 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
   ▎ Retro theme of the sprint: fewer handoffs, smaller diffs.
   pb-chat · 6d ago
 
-▎ nice. how is the rollout of the new worker queue being tracked?
+❯ nice. how is the rollout of the new worker queue being tracked?
   ada → pb-chat · 6d ago
 
 ● Worker Queue Rollout
@@ -191,8 +191,8 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
 ```text
   ↑ 66 lines above · PgUp · Ops keeps asking for retry knobs they can edit without a rebuild.
 
-▎ Staging just failed its smoke test after the deploy.
-▎ Can you pull what the worker logged around 13:58?
+❯ Staging just failed its smoke test after the deploy.
+❯ Can you pull what the worker logged around 13:58?
   ada → pb-chat · 5d ago
 
 ● Here is the tail of the staging log.
@@ -216,8 +216,8 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
        }
   pb-chat · 5d ago
 
-▎ Merged, and staging is green again.
-▎ Last thing for the runbook: what body does the events endpoint actually accept?
+❯ Merged, and staging is green again.
+❯ Last thing for the runbook: what body does the events endpoint actually accept?
   ada → pb-chat · 5d ago
 
 ● The parser takes these four fields and silently ignores anything else, so senders can
@@ -233,7 +233,7 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
 ```
 
 - Expected: with the colouring off, every run of every block on screen takes the one block look and every character stays where it was; with it back on, the inks return. The text never changes.
-- Expected: after the first `PgUp`, the earlier marker counts the 30 lines of the three messages above, and the `typescript`, `yaml` and `bash` blocks draw. The cut lands on the python reply's last text row, so `The jitter term keeps the pollers from waking up in lockstep.` is the first conversation row, right under the marker's blank row, with no turn mark in front of it, while the reply's `def`, `delay` and `return` rows stand above the window. The curl line is 253 cells, so it wraps hard between characters into three rows of the 92-cell measure, and this window draws all three. This window cuts after the opening row of the next turn, `▎ Staging just failed its smoke test after the deploy.`, and the `  ↓ 3 newer messages · Jump to bottom · End` marker closes the pane. Each row keeps its own kind of code across the break.
+- Expected: after the first `PgUp`, the earlier marker counts the 30 lines of the three messages above, and the `typescript`, `yaml` and `bash` blocks draw. The cut lands on the python reply's last text row, so `The jitter term keeps the pollers from waking up in lockstep.` is the first conversation row, right under the marker's blank row, with no turn mark in front of it, while the reply's `def`, `delay` and `return` rows stand above the window. The curl line is 253 cells, so it wraps hard between characters into three rows of the 92-cell measure, and this window draws all three. This window cuts after the opening row of the next turn, `❯ Staging just failed its smoke test after the deploy.`, and the `  ↓ 3 newer messages · Jump to bottom · End` marker closes the pane. Each row keeps its own kind of code across the break.
 
 ```text
   ↑ 30 lines above · PgUp · The scheduler job is Python though.
@@ -241,8 +241,8 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
   The jitter term keeps the pollers from waking up in lockstep.
   pb-chat · 6d ago
 
-▎ Frontend side, the delivery chart keeps crashing whenever an event arrives malformed.
-▎ What does the guard in the dashboard client look like?
+❯ Frontend side, the delivery chart keeps crashing whenever an event arrives malformed.
+❯ What does the guard in the dashboard client look like?
   ada → pb-chat · 6d ago
 
 ● The dashboard narrows the payload before the chart ever touches it.
@@ -255,8 +255,8 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
   Events that fail the guard fall through to the dead-letter table instead of the chart.
   pb-chat · 6d ago
 
-▎ Ops keeps asking for retry knobs they can edit without a rebuild.
-▎ Can you wire those into the worker config?
+❯ Ops keeps asking for retry knobs they can edit without a rebuild.
+❯ Can you wire those into the worker config?
   ada → pb-chat · 5d ago
 
 ● The worker already reads its knobs from /etc/ingest/worker.yaml.
@@ -274,7 +274,7 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
   0ba902b7-01' -H 'content-type: application/json' --data @payload.json
   pb-chat · 5d ago
 
-▎ Staging just failed its smoke test after the deploy.
+❯ Staging just failed its smoke test after the deploy.
 
   ↓ 3 newer messages · Jump to bottom · End
 ```
@@ -284,9 +284,9 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
 ```text
 
 
-▎ Morning! I picked up the webhook ingest ticket.
-▎ Can you show me the retry helper the Rust ingest service uses? I want the new worker to
-▎ match it.
+❯ Morning! I picked up the webhook ingest ticket.
+❯ Can you show me the retry helper the Rust ingest service uses? I want the new worker to
+❯ match it.
   ada → pb-chat · 6d ago
 
 ● Here is the helper the ingest service ships today.
@@ -302,8 +302,8 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
   Copy it as-is. Those constants are the contract both services share.
   pb-chat · 6d ago
 
-▎ The scheduler job is Python though.
-▎ Port it with the same knobs so ops tunes both services from one place.
+❯ The scheduler job is Python though.
+❯ Port it with the same knobs so ops tunes both services from one place.
   ada → pb-chat · 6d ago
 
 ● Same shape for the scheduler job.
@@ -317,8 +317,8 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
   The jitter term keeps the pollers from waking up in lockstep.
   pb-chat · 6d ago
 
-▎ Frontend side, the delivery chart keeps crashing whenever an event arrives malformed.
-▎ What does the guard in the dashboard client look like?
+❯ Frontend side, the delivery chart keeps crashing whenever an event arrives malformed.
+❯ What does the guard in the dashboard client look like?
   ada → pb-chat · 6d ago
 
 
@@ -335,10 +335,10 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
 ```text
   ↑ 265 lines above · PgUp · Good. Prep the handoff notes for whoever is on call during the r…
 
-▎ Three open questions before tomorrow: do we hold the collaborative-editing flag at five
-▎ percent through the weekend, does the deprecation warning ship in this release or the next,
-▎ and who owns the post-release metrics review on Tuesday? Give me your recommendation on
-▎ each.
+❯ Three open questions before tomorrow: do we hold the collaborative-editing flag at five
+❯ percent through the weekend, does the deprecation warning ship in this release or the next,
+❯ and who owns the post-release metrics review on Tuesday? Give me your recommendation on
+❯ each.
   ada → pb-chat · 5d ago
 
 ● My recommendations. On the flag: hold at five percent through the weekend, because the
@@ -352,7 +352,7 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
   and the support ticket delta attached.
   pb-chat · 5d ago
 
-▎ All sensible. Lock it in, and send me the final checklist at 08:00 tomorrow.
+❯ All sensible. Lock it in, and send me the final checklist at 08:00 tomorrow.
   ada → pb-chat · 5d ago
 
 ● Locked. Final checklist lands at 08:00 with the rc4 suite result, the canary error budget
@@ -363,7 +363,7 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
   pb-chat · 5d ago
 ```
 
-- Expected: a wrapped reply row hangs two cells in, under the reply's `●`, and a wrapped row of the operator's turn stands behind its own `▎` bar, and no row carries a word cut at the column or a hyphen the writer never typed. The operator's own turn stands on the page with no fill behind it, so nothing on screen marks its width.
+- Expected: a wrapped reply row hangs two cells in, under the reply's `●`, and a wrapped row of the operator's turn stands behind its own grey `❯` on its band, and no row carries a word cut at the column or a hyphen the writer never typed. The operator's own turn stands on the page with no fill behind it, so nothing on screen marks its width.
 
 ### Turn 4 -- the wide fixture holds its two-cell columns
 
@@ -387,9 +387,9 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
   されます。
   pb-chat · 6d ago
 
-▎ ممتاز، شكراً على التوضيح. سأفتح طلب السحب الآن.
-▎ QA also asked whether the event feed survives right-to-left text. Can you check the layout
-▎ before I merge?
+❯ ممتاز، شكراً على التوضيح. سأفتح طلب السحب الآن.
+❯ QA also asked whether the event feed survives right-to-left text. Can you check the layout
+❯ before I merge?
   ada → pb-chat · 6d ago
 
 ● レイアウトは方向に依存しない作りなので、右から左の文章でも崩れません。確認用に、空白を含まな
@@ -402,8 +402,8 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
   この行は折り返しの計算が文字単位か単語単位かを見分けるのに使えます。
   pb-chat · 6d ago
 
-▎ Perfect, thanks. Two things before the merge: the changelog entry and the PR description.
-▎ 两者都写日文和英文吗？
+❯ Perfect, thanks. Two things before the merge: the changelog entry and the PR description.
+❯ 两者都写日文和英文吗？
   ada → pb-chat · 6d ago
 
 ● 両方とも二言語で書きます。日本語の見出しのあとに英語の一行要約を置く形です。
@@ -418,9 +418,9 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
 ```text
 
 
-▎ おはようございます。今日はリリース判定の日なので、まず朝会のメモを共有します 🇯🇵
-▎ 어제 머지된 PR 은 세 개였고, 스테이징 확인까지 끝난 것은 두 개입니다.
-▎ 残りはダッシュボードの描画崩れだけで、QA からは今日中に直してほしいと言われています。
+❯ おはようございます。今日はリリース判定の日なので、まず朝会のメモを共有します 🇯🇵
+❯ 어제 머지된 PR 은 세 개였고, 스테이징 확인까지 끝난 것은 두 개입니다.
+❯ 残りはダッシュボードの描画崩れだけで、QA からは今日中に直してほしいと言われています。
   ada → pb-chat · 6d ago
 
 ● 整理しました 👨‍👩‍👧‍👦
@@ -429,10 +429,10 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
   今日は 2️⃣ を先に片付けましょう。担当は二人なので、レビュー待ちを減らすほうが早いです 👍🏽
   pb-chat · 6d ago
 
-▎ 好的，先把仪表盘的渲染问题定位出来。
-▎ 我改过缓存那边的配置，文件名里带重音符号：café，部署脚本按字节比较文件名，所以要留意 NFC 和
-▎ NFD 的差别。
-▎ 用 git log 看昨天的提交，分页大小被写成了字符串。
+❯ 好的，先把仪表盘的渲染问题定位出来。
+❯ 我改过缓存那边的配置，文件名里带重音符号：café，部署脚本按字节比较文件名，所以要留意 NFC 和
+❯ NFD 的差别。
+❯ 用 git log 看昨天的提交，分页大小被写成了字符串。
   ada → pb-chat · 6d ago
 
 ● 分页参数的问题确认了。类型断言把字符串放了过去，所以它一路流到了查询构造层。
@@ -449,9 +449,9 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
   されます。
   pb-chat · 6d ago
 
-▎ ممتاز، شكراً على التوضيح. سأفتح طلب السحب الآن.
-▎ QA also asked whether the event feed survives right-to-left text. Can you check the layout
-▎ before I merge?
+❯ ممتاز، شكراً على التوضيح. سأفتح طلب السحب الآن.
+❯ QA also asked whether the event feed survives right-to-left text. Can you check the layout
+❯ before I merge?
   ada → pb-chat · 6d ago
 
 ● レイアウトは方向に依存しない作りなので、右から左の文章でも崩れません。確認用に、空白を含まな
@@ -467,41 +467,41 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
 - Expected: the caption on the pane's first row reads `pb-chat · did the nightly build for the payments service finish? · 12 messages`. The whole conversation fits the 41-row window, its 41 lines filling every row, so no marker counts what is above it: the window opens on the first of the twelve turns, with the failed turn, the parked turn and the redacted reply all in view. The failed reply opens on the failed mark and keeps its words. The parked reply opens on the needs-you mark and keeps its question and its item id. The redacted reply draws as text with the bracketed token in it.
 
 ```text
-▎ did the nightly build for the payments service finish?
+❯ did the nightly build for the payments service finish?
   ada → pb-chat · 6d ago
 
 ● Yes. Nightly build 2026.11.30-01 wrapped up at 09:58: all 412 tests green and the image is
   pushed to the registry.
   pb-chat · 6d ago
 
-▎ nice. run the integration suite against the staging database and tell me if the migration
-▎ applies clean
+❯ nice. run the integration suite against the staging database and tell me if the migration
+❯ applies clean
   ada → pb-chat · 6d ago
 
 ● Integration suite passed on staging: 57 checks green, and migration 0042_add_refund_table
   applied in 1.8s with no warnings.
   pb-chat · 6d ago
 
-▎ good. now deploy the payments service to staging so I can demo the refund flow
+❯ good. now deploy the payments service to staging so I can demo the refund flow
   ada → pb-chat · 6d ago
 
 ✗ failed: executor exited 1
   pb-chat · 6d ago
 
-▎ good. now deploy the payments service to staging so I can demo the refund flow
+❯ good. now deploy the payments service to staging so I can demo the refund flow
   ada → pb-chat · 6d ago
 
 ● Retry succeeded. The payments service is deployed to staging, three replicas are healthy,
   and the refund flow smoke test passed, so you are clear to demo.
   pb-chat · 6d ago
 
-▎ ship the refund flow to staging for the demo too
+❯ ship the refund flow to staging for the demo too
   ada → pb-chat · 6d ago
 
 ● needs you: Deploy to staging now? (item 20261130T101500Z-1a2b3c4d)
   pb-chat · 6d ago
 
-▎ why did the first deploy stall?
+❯ why did the first deploy stall?
   ada → pb-chat · 6d ago
 
 ● Looked into why the first deploy stalled: the executor pulled credentials as [redacted:
@@ -532,20 +532,20 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
 - Expected: the caption on the pane's first row reads `pb-chat · how did the release branch hold up overnight? · 6 messages`. The empty reply draws the reply mark and the muted `(empty reply)` after it, with its facts line under it. The whitespace reply draws the same placeholder on its own mark, then the two blank rows its blank line and its two-space line give, and its facts line under them.
 
 ```text
-▎ how did the release branch hold up overnight?
+❯ how did the release branch hold up overnight?
   ada → pb-chat · 6d ago
 
 ● Green. Two fixes merged, the flaky auth suite passed three runs straight, and staging
   deployed at 08:52.
   pb-chat · 6d ago
 
-▎ which pull requests still need a reviewer?
+❯ which pull requests still need a reviewer?
   ada → pb-chat · 6d ago
 
 ● (empty reply)
   pb-chat · 6d ago
 
-▎ any flaky tests left in the last CI run?
+❯ any flaky tests left in the last CI run?
   ada → pb-chat · 6d ago
 
 ● (empty reply)

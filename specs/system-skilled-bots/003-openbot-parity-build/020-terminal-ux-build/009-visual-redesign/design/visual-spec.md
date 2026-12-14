@@ -14,7 +14,7 @@ version: 3.0.0.0
 
 The operator said on 2026-12-02 that the terminal UI "looks pretty bad" and named four areas. Later that day the operator asked for a redesign closer to Orca, and then: "Our app should also work seamlessly when opened as terminal in orca mobile app". The version 2 images then drew this answer, verbatim: "Fonts used, conversation text ui etc should be similar to claude code still feels bit vinecoded". This document is the third version of the design. The mockups in `design/mockups/` show it beside the before set of 020.008. Nothing is built until the approval record at the end reads Met.
 
-An Orca path is relative to `specs/system-skilled-bots/context/orca-main`, the clone at pin `5c723d9c7a6fa450a5903b1e208f5f2cf89199fe`. A citation OX-NN is a row of `research/research.md` in this folder and CC-NN a row of `research/claude-code-shapes.md`.
+An Orca path is relative to `specs/system-skilled-bots/context/repositories/orca-main`, the clone at pin `5c723d9c7a6fa450a5903b1e208f5f2cf89199fe`. A citation OX-NN is a row of `research/research.md` in this folder and CC-NN a row of `research/claude-code-shapes.md`.
 
 ---
 

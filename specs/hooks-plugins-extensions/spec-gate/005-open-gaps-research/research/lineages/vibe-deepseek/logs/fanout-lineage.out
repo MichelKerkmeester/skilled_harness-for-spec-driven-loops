@@ -1,0 +1,16 @@
+Lineage complete and verified on disk.
+
+**Headline result:** six of the eight gaps are confirmed code defects, one is blocked on an unobserved runtime capability, and one is not a defect at all.
+
+- **Gap 2** is the cheapest real win: detection is gated on the notice-delivery marker (`spec-gate-core.mjs:2524`), and the core's own mutation-time advisory sets that same marker, so detection dies in every runtime after the first advisory — wider than recorded.
+- **Gap 1** is a projectDir precedence inversion: hooks that write gate state take `payload.cwd` first (`spec-gate-enforce.mjs:30`), the Stop hook takes `CLAUDE_PROJECT_DIR` first (`session-stop.ts:878`), so a worktree session reads the wrong state root and returns `not_bound_packet`.
+- **Gaps 3 and 4** both infer intent from surface form, and the proper test already exists in the file unused (the typed-rebind shape regex; the four canonical choice labels).
+- **Gap 7** is wider than recorded: `SPEC_PATH_REGEX` and `folderOfSpecPath` are POSIX-only too, so a Windows prompt naming a packet is never recognized.
+- **Gap 5** has no Cursor reader in `question-tool-answers.mjs` at all, and no Cursor adapter exposes an answer channel.
+- **Gap 8 is a stale record**: both assertions pin 124 bindings and 10 SessionStart entries, and their inputs agree with those values, not the recorded 119 and 9.
+
+Recommended order by value over risk: gap 2, 1, 3, 6, 4, 7, 5, 8. Ran 5 iterations, 43 findings, 8/8 questions answered, via append gateway with the reducer run after every iteration. The repo's test suite was not executed (deliberately, from inside a lineage), so gap 8 is stated as "inputs agree", not "tests pass".
+
+**Yours to do:** the merge across lineages, then settle the one open design decision gap 1 depends on — whether gate state anchors at the worktree or the repository's shared common directory. One hygiene note: my first config write was mis-addressed and left a nested duplicate `specs/` copy inside the lineage; it carries no state and I left it in place because destructive cleanup is banned in this run.
+
+FANOUT_LINEAGE_COMPLETE:vibe-deepseek

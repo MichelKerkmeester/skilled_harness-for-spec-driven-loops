@@ -12,17 +12,17 @@
   ],
   "toolsUsed": ["Read", "Grep", "Glob", "Bash"],
   "sourcesQueried": [
-    "specs/system-skilled-bots/context/turnstone-main/LICENSE:1",
-    "specs/system-skilled-bots/context/turnstone-main/docs/mcp-oauth.md:3",
-    "specs/system-skilled-bots/context/turnstone-main/docs/oauth-storage.md:8",
-    "specs/system-skilled-bots/context/turnstone-main/docs/openshell.md:5",
-    "specs/system-skilled-bots/context/OpenMausBot-main/LICENSE:1",
-    "specs/system-skilled-bots/context/OpenMausBot-main/docs/bitwarden.md:3",
-    "specs/system-skilled-bots/context/OpenMausBot-main/docs/computer-use-integration.md:12",
-    "specs/system-skilled-bots/context/OpenMausBot-main/connector/profiles/omb-home-narrow.apparmor:1",
-    "specs/system-skilled-bots/context/rakazo-main/LICENSE:1",
-    "specs/system-skilled-bots/context/rakazo-main/docs/bot-secrets.md:3",
-    "specs/system-skilled-bots/context/rakazo-main/docs/computer-runtime.md:3"
+    "specs/system-skilled-bots/context/repositories/turnstone-main/LICENSE:1",
+    "specs/system-skilled-bots/context/repositories/turnstone-main/docs/mcp-oauth.md:3",
+    "specs/system-skilled-bots/context/repositories/turnstone-main/docs/oauth-storage.md:8",
+    "specs/system-skilled-bots/context/repositories/turnstone-main/docs/openshell.md:5",
+    "specs/system-skilled-bots/context/repositories/OpenMausBot-main/LICENSE:1",
+    "specs/system-skilled-bots/context/repositories/OpenMausBot-main/docs/bitwarden.md:3",
+    "specs/system-skilled-bots/context/repositories/OpenMausBot-main/docs/computer-use-integration.md:12",
+    "specs/system-skilled-bots/context/repositories/OpenMausBot-main/connector/profiles/omb-home-narrow.apparmor:1",
+    "specs/system-skilled-bots/context/repositories/rakazo-main/LICENSE:1",
+    "specs/system-skilled-bots/context/repositories/rakazo-main/docs/bot-secrets.md:3",
+    "specs/system-skilled-bots/context/repositories/rakazo-main/docs/computer-runtime.md:3"
   ],
   "edgeCase": "ambiguous-input"
 }

@@ -46,7 +46,7 @@ This is **Phase 7** of the messaging channels phase parent, the last child. It s
 - `../002-adapter-and-record-contracts/design/conformance-rules.md`, the rules, the 25-case fixture and the three extra cases
 - `../002-adapter-and-record-contracts/design/capabilities.md` section 2, the matrix the driver iterates
 - `../002-adapter-and-record-contracts/design/operator-runbook.md`, the source of the operator reference
-- The reference checker the rules number [SOURCE: specs/system-skilled-bots/context/tinychannels-main/crates/tinychannels-conformance/src/lib.rs:374-470]
+- The reference checker the rules number [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/crates/tinychannels-conformance/src/lib.rs:374-470]
 
 **Deliverables**:
 - `tests/channel-conformance.vitest.ts`: 25 cases named `<channel> <operation> R<n>` and three hardening cases
@@ -73,7 +73,7 @@ One suite that runs every rule over every cell of the capability matrix, and one
 Taken on 2026-11-26 in this worktree.
 
 ```text
-$ rg -n 'reached the mock platform"' specs/system-skilled-bots/context/tinychannels-main/crates/tinychannels-conformance/src/lib.rs
+$ rg -n 'reached the mock platform"' specs/system-skilled-bots/context/repositories/tinychannels-main/crates/tinychannels-conformance/src/lib.rs
 422:            return Err(format!("undeclared {feature:?} reached the mock platform"));
 $ ls .skilled/skills/system-skilled-bots/THIRD_PARTY_NOTICES.md; echo "exit=$?"
 ls: .skilled/skills/system-skilled-bots/THIRD_PARTY_NOTICES.md: No such file or directory

@@ -15,8 +15,9 @@
 // have had and queues nothing. A review item asks about a fact or a proposed
 // skill rather than the bot's work, so its answer settles it in place and
 // queues no run. A confirmed skill proposal also installs its reviewed draft
-// into its skill folder, and a draft over the budget refuses before the answer
-// is written, so an over-budget draft leaves the item open and writes nothing.
+// into the bots-owned skill folder, and a draft over the budget or still
+// holding its placeholder description refuses before the answer is written,
+// so such a draft leaves the item open and writes nothing.
 //
 // The answer carries the name of whoever gave it and a scope of once or deny,
 // and the parked run's record is stamped with that same name so a reader of
@@ -51,7 +52,7 @@ import { enqueueRequest, forgetSeenMarker, listInbox, queueContext, queueFolders
 import { isFatigueQuestion } from './routine-state.js';
 import { readRunRecord, writeRunRecord } from './run-record.js';
 import { checkProposalDraft, claimProposalAnswer, DEFAULT_SKILLED_TREE, installProposalDraft, settleProposalAnswer } from './skill-proposal.js';
-import { GRANT_MAX_HOURS, identityStatePaths, isSafeSegment, writeGenerationStamp, writeStandingGrant } from './state-root.js';
+import { GRANT_MAX_HOURS, identityStatePaths, isSafeSegment, parseGrantTarget, writeGenerationStamp, writeStandingGrant } from './state-root.js';
 
 import type { KnownSecrets } from './dispatch.js';
 import type { MemoryEntryInput } from './memory.js';
@@ -59,7 +60,7 @@ import type { AnswerOrigin, AnswerScope, NeedsYouGrant, NeedsYouItem } from './n
 import type { Result } from './repo-config.js';
 import type { EnqueueResult } from './request-queue.js';
 import type { InstalledSkill } from './skill-proposal.js';
-import type { StandingGrant } from './state-root.js';
+import type { GrantTarget, StandingGrant } from './state-root.js';
 
 // ───────────────────────────────────────────────────────────────────
 // 1. TYPES
@@ -77,7 +78,7 @@ export const STANDING_SCOPE = 'always';
 /** The arguments one answer takes. */
 export interface AnswerInput {
   checkoutRoot: string;
-  /** The Skilled tree whose `.skilled/skills` holds a skill proposal's target, the root the loader reads. Absent means the tree this runtime ships in. */
+  /** The Skilled tree whose `.skilled/bot-skills` holds a skill proposal's target, the root the loader reads. Absent means the tree this runtime ships in. */
   skilledTree?: string;
   itemId: string;
   text: string;
@@ -99,6 +100,12 @@ export interface AnswerInput {
   scope?: AnswerScope | typeof STANDING_SCOPE;
   /** How many hours a standing grant lasts, a whole number from 1 to `GRANT_MAX_HOURS`. Read only with the scope always. */
   expires?: number | null;
+  /**
+   * The one place the standing grant is narrowed to, as `recipient:<email or @handle>`,
+   * `channel:#<name>` or `domain:<host>`. Read only with the scope always; absent
+   * gives a grant that covers every action of its kind, as before.
+   */
+  target?: string | null;
   /** False records the answer and queues nothing. Absent or true queues the resume. */
   resume?: boolean;
   /** Replaces the queue write; only tests use it. */
@@ -215,8 +222,9 @@ const MEMORY_PROPOSAL_REVIEW: ReviewKind = {
  * is checked before the answer is written, so a target that changed since the proposal read it
  * refuses with the item still open. A proposal that does not read is no proposal, so the answer
  * still lands and settles nothing rather than refusing every answer on the item. A confirmed
- * proposal installs its reviewed draft into its skill folder, and a draft over the budget refuses
- * before the answer is written, so the item stays open and nothing is written.
+ * proposal installs its reviewed draft into the bots-owned skill folder, and a draft over the
+ * budget or still holding its placeholder description refuses before the answer is written, so
+ * the item stays open and nothing is written. A reject needs no rewrite, so it is never refused.
  */
 const SKILL_PROPOSAL_REVIEW: ReviewKind = {
   kind: 'skill-proposal',
@@ -229,7 +237,7 @@ const SKILL_PROPOSAL_REVIEW: ReviewKind = {
   precheck(context, item, verdict) {
     const claimed = claimProposalAnswer({ stateRoot: context.stateRoot, identity: context.identity, skilledTree: context.skilledTree, item });
     if (!claimed.ok) return claimed;
-    // A confirmed draft is size checked before the answer is written, so a refusal leaves the item open.
+    // A confirmed draft is checked before the answer is written, its size and its description among the rest, so a refusal leaves the item open.
     if (verdict === 'confirm') {
       const checked = checkProposalDraft({ stateRoot: context.stateRoot, identity: context.identity, known: context.known, skilledTree: context.skilledTree, item });
       if (!checked.ok) return checked;
@@ -323,11 +331,11 @@ function answeredGrant(item: NeedsYouItem, scope: AnswerScope, by: string, at: s
  *   `item-answered-differently`, `answer-secret` (named by key, never by
  *   value), `review-answer-invalid`, `memory-full`, `memory-secret`,
  *   `proposal-stale`, `proposal-draft-missing`, `proposal-hidden-character`,
- *   `proposal-secret`, `skill-target-unsafe`, `skill-exists`,
+ *   `proposal-secret`, `proposal-placeholder`, `skill-target-unsafe`, `skill-exists`,
  *   `skill-too-large`, `skill-unwritten` or a queue refusal. The scope
  *   always adds `grant-expiry-required`, `grant-expiry-over-cap`,
- *   `grant-answer-is-no`, `grant-item-unsupported`, `grant-kind-too-wide` and
- *   `grant-unwritten`.
+ *   `grant-answer-is-no`, `grant-item-unsupported`, `grant-kind-too-wide`,
+ *   `grant-unwritten` and `grants-busy`.
  */
 export function answerItem(input: AnswerInput): Result<AnswerResult> {
   const env = input.env ?? process.env;
@@ -346,7 +354,16 @@ export function answerItem(input: AnswerInput): Result<AnswerResult> {
     if (hours > GRANT_MAX_HOURS) return { ok: false, reason: 'grant-expiry-over-cap', detail: `${hours} hours passes the ${GRANT_MAX_HOURS}-hour cap, pass --expires 1 to ${GRANT_MAX_HOURS}` };
     // A grant approves, so a NO given with the scope always is refused rather than stored as a standing denial.
     if (grantScopeFor(input.text, 'once') === 'deny') return { ok: false, reason: 'grant-answer-is-no', detail: input.text.trim() };
-    standing = { hours };
+    let target: GrantTarget | null = null;
+    if (input.target !== undefined && input.target !== null) {
+      const parsed = parseGrantTarget(input.target);
+      if (!parsed.ok) return parsed;
+      target = parsed.value;
+    }
+    standing = { hours, target };
+  } else if (input.target !== undefined && input.target !== null) {
+    // Only a standing grant has a target, so a target beside any other scope means the scope was left out.
+    return { ok: false, reason: 'grant-target-needs-always', detail: '--target needs --scope always' };
   }
   // A caller that names no surface is refused rather than read as terminal, so a chat transport cannot skip the roster by omission.
   const resolved = resolveSurface(input.surface);
@@ -377,9 +394,10 @@ export function answerItem(input: AnswerInput): Result<AnswerResult> {
   }
 }
 
-/** A standing grant the answer asked for, with the hours it lasts. */
+/** A standing grant the answer asked for, with the hours it lasts and the one place it is narrowed to, if any. */
 interface StandingAsk {
   hours: number;
+  target: GrantTarget | null;
 }
 
 /**
@@ -492,7 +510,7 @@ function answerLocked(input: AnswerInput, ctx: LockedContext): Result<AnswerResu
       // The grant is written before the answer, so a refused grant leaves the item open and the answer can be sent again.
       const born = answeredGrant(item, 'once', ctx.actor ?? 'unknown', now.toISOString());
       if (born === null) return { ok: false, reason: 'grant-item-unsupported', detail: 'kind' };
-      const written = writeStandingGrant(stateRoot, identity, { botId: item.botId, kind: born.kind, grantedBy: ctx.actor ?? 'unknown', hours: standing.hours, now });
+      const written = writeStandingGrant(stateRoot, identity, { botId: item.botId, kind: born.kind, grantedBy: ctx.actor ?? 'unknown', hours: standing.hours, target: standing.target, now });
       if (!written.ok) return written;
       granted = written.value;
     }

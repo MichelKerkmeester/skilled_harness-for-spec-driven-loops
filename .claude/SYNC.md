@@ -61,7 +61,7 @@ Everything below lives outside this folder on purpose.
 ## 4. WHEN TO SYNC
 
 - An agent changes in `.skilled/agents/` → carry the same change into `agents/` in the same commit. The pre-commit gate blocks a pair that differs.
-- A new agent joins the roster → add the shared file and its Claude twin, register the agent in `.skilled/agents/agent-registry.json` and run `node .skilled/bin/sync-agent-roster.cjs`. Run `sync-runtime-mirrors.cjs` so Cursor and Devin link the new file, and add it to `agents/README.txt` here.
+- A new agent joins the roster → add the shared file and its Claude twin, register the agent in `.skilled/agents/agent-registry.json` and run `node .skilled/bin/sync-agent-roster.cjs`. Run `sync-runtime-mirrors.cjs` so the generated trees pick up the new file, and add it to `agents/README.txt` here.
 - A hook is added or rebound → edit `.skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/hook-registry.json`, run `sync-hook-registrations.cjs` to render the `hooks` key, then run `sync-runtime-mirrors.cjs` for the matching link.
 - A command is added or removed → run `sync-runtime-mirrors.cjs`. An edit inside a linked command needs no relink.
 - A file inside a linked tree changes → nothing to run. The link resolves to the changed file.
@@ -112,7 +112,7 @@ The body of each shared agent file follows its twin, and `Explore.md` has none (
 
 ## 7. REQUIRED PARITY
 
-- Every agent in `.skilled/agents/` has a file in `agents/`, and Cursor and Devin link each one of those files. The roster check is authoritative.
+- Every agent in `.skilled/agents/` has a file in `agents/`. The roster check is authoritative.
 - Every shared command is reachable from `commands/` under its own path, so a session that types the command name finds it. The mirror check prints the count it sees.
 - `Explore` is the one agent file with no twin, because Claude Code resolves a subagent by exact name and lets this file replace its built-in. The roster check and the mirror generator both skip it.
 

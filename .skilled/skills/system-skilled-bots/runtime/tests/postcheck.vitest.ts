@@ -8,19 +8,23 @@
 // failure streak counts, and the drain never dispatches the request again,
 // because the run's work is already on disk.
 
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { parseDefinition } from '../lib/definition.js';
 import { enqueueFromCheckout, readQuarantineReasons } from '../lib/request-queue.js';
 import { failureStreak } from '../lib/routine-state.js';
-import { POSTCHECK_FAILED, runBot } from '../lib/runner.js';
+import { POSTCHECK_FAILED, runBot, specValidatorPath } from '../lib/runner.js';
 import { readRunRecord } from '../lib/run-record.js';
 import { drain, queueOf } from './queue-support.js';
-import { botWorld, IDENTITY, writeBot } from './runner-support.js';
+import { botWorld, commitAll, IDENTITY, writeBot } from './runner-support.js';
 import { cleanupTemp } from './support.js';
 
 import type { CommandBuilder } from '../lib/dispatch.js';
 import type { RunOutcome } from '../lib/runner.js';
+import type { BotWorld } from './runner-support.js';
 
 afterEach(cleanupTemp);
 
@@ -74,5 +78,99 @@ describe('a postcheck beside the precheck', () => {
     const report = await drain(world, { runBot: failed });
     if (!report.ok) throw new Error(report.reason);
     expect(readQuarantineReasons(queueOf(world))).toMatchObject([{ requestId: sent.value.requestId, reason: POSTCHECK_FAILED }]);
+  });
+});
+
+describe('the spec validate postcheck', () => {
+  const FOLDER = 'specs/demo/001-tidy';
+
+  function specBot(id: string, extra: string[] = ['spec_validate: true']): string {
+    return ['---', `id: ${id}`, 'trigger: {kind: manual}', 'runtime: {kind: cli-codex}', 'isolation: shared', `spec_folder: ${FOLDER}`, ...extra, '---', 'Tidy the notes folder.', ''].join('\n');
+  }
+
+  // A stand-in validator that prints the RESULT lines a real one would, exits as given, and leaves a mark that it ran.
+  function stubValidator(world: BotWorld, result: 'PASSED' | 'FAILED' | readonly string[], exitCode = 0): string {
+    const path = specValidatorPath(world.skilledTree);
+    const mark = join(world.home, 'validate-ran');
+    const lines = (typeof result === 'string' ? [result] : result).map((one) => `echo 'RESULT: ${one}'`).join('\n');
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, `#!/usr/bin/env bash\nprintf '%s\\n' "$1 $2" > ${JSON.stringify(mark)}\necho 'Summary: Errors: 0'\n${lines}\nexit ${exitCode}\n`);
+    return mark;
+  }
+
+  function specWorld(): BotWorld {
+    const world = botWorld();
+    mkdirSync(join(world.checkoutRoot, FOLDER), { recursive: true });
+    writeFileSync(join(world.checkoutRoot, FOLDER, 'spec.md'), '# Spec\n');
+    commitAll(world.checkoutRoot);
+    return world;
+  }
+
+  // The child writes one spec document into the bound folder, the way a bot that edits the packet does.
+  const writesSpec: CommandBuilder = () => ({
+    command: process.execPath,
+    args: ['-e', `require('node:fs').writeFileSync(${JSON.stringify(`${FOLDER}/notes.md`)}, 'new notes'); process.stdout.write('All done.')`],
+  });
+
+  it('parses spec_validate and refuses it without a spec folder', () => {
+    const parsed = parseDefinition(specBot('sv'));
+    if (!parsed.ok) throw new Error(parsed.reason);
+    expect(parsed.value.specValidate).toBe(true);
+    const bare = parseDefinition(['---', 'id: sv', 'trigger: {kind: manual}', 'runtime: {kind: cli-codex}', 'spec_validate: true', '---', 'Body.', ''].join('\n'));
+    expect(bare).toMatchObject({ ok: false, reason: 'spec_validate-needs-spec_folder' });
+  });
+
+  it('fails a run that changed the bound folder when validate prints no RESULT: PASSED', async () => {
+    const world = specWorld();
+    const mark = stubValidator(world, 'FAILED');
+    writeBot(world, 'sv-bad', specBot('sv-bad'));
+    const outcome = await runBot(world.input('sv-bad', { buildCommand: writesSpec }));
+    expect(outcome).toMatchObject({ kind: 'failed', reason: POSTCHECK_FAILED, class: 'author' });
+    if (outcome.runId === null) throw new Error('no run id');
+    const read = readRunRecord(world.stateRoot, IDENTITY, outcome.runId);
+    if (!read.ok) throw new Error(read.reason);
+    expect(read.value.record.exit.detail).toContain(`spec validate: ${FOLDER} did not print RESULT: PASSED`);
+    expect(existsSync(mark)).toBe(true);
+  });
+
+  // A phase parent's validate prints one RESULT line per folder and no overall line, and exits with the worst child's code.
+  it('fails a run whose validate printed a passed and a failed RESULT line and exited non-zero', async () => {
+    const world = specWorld();
+    stubValidator(world, ['PASSED', 'FAILED'], 2);
+    writeBot(world, 'sv-mixed', specBot('sv-mixed'));
+    expect(await runBot(world.input('sv-mixed', { buildCommand: writesSpec }))).toMatchObject({ kind: 'failed', reason: POSTCHECK_FAILED, class: 'author' });
+  });
+
+  it('fails a run whose validate printed only passed RESULT lines but exited non-zero', async () => {
+    const world = specWorld();
+    stubValidator(world, ['PASSED', 'PASSED'], 1);
+    writeBot(world, 'sv-exit', specBot('sv-exit'));
+    expect(await runBot(world.input('sv-exit', { buildCommand: writesSpec }))).toMatchObject({ kind: 'failed', reason: POSTCHECK_FAILED, class: 'author' });
+  });
+
+  it('fails a run whose validate exited 0 with a failed RESULT line beside a passed one', async () => {
+    const world = specWorld();
+    stubValidator(world, ['PASSED', 'FAILED'], 0);
+    writeBot(world, 'sv-lines', specBot('sv-lines'));
+    expect(await runBot(world.input('sv-lines', { buildCommand: writesSpec }))).toMatchObject({ kind: 'failed', reason: POSTCHECK_FAILED, class: 'author' });
+  });
+
+  it('keeps a run completed when validate prints RESULT: PASSED for the folder it changed', async () => {
+    const world = specWorld();
+    const mark = stubValidator(world, 'PASSED');
+    writeBot(world, 'sv-good', specBot('sv-good'));
+    const outcome = await runBot(world.input('sv-good', { buildCommand: writesSpec }));
+    expect(outcome).toMatchObject({ kind: 'completed', answer: 'All done.' });
+    expect(existsSync(mark)).toBe(true);
+  });
+
+  it('runs no validate after a run that left the bound folder alone, or for a bot that did not opt in', async () => {
+    const world = specWorld();
+    const mark = stubValidator(world, 'FAILED');
+    writeBot(world, 'sv-idle', specBot('sv-idle'));
+    expect(await runBot(world.input('sv-idle', { buildCommand: answers }))).toMatchObject({ kind: 'completed' });
+    writeBot(world, 'sv-off', specBot('sv-off', []));
+    expect(await runBot(world.input('sv-off', { buildCommand: writesSpec }))).toMatchObject({ kind: 'completed' });
+    expect(existsSync(mark)).toBe(false);
   });
 });

@@ -211,4 +211,4 @@ Session handover is on by default for Claude Code only. A Vibe session hands ove
 
 Start with the CLI reference and the prompt-quality card, then load only the references matching the task. This file is the packet's entry point, and [ROUTER.md](./ROUTER.md) maps each request to the resources it loads. The packet has no prompt templates yet.
 
-Related skills: cli-deepseek-harness, cli-pi, cli-opencode, cli-claude-code, cli-codex, cli-cursor and cli-devin for sibling CLI dispatch, sk-code for code standards and system-spec-kit for packet handback.
+Related skills: cli-pi, cli-opencode, cli-claude-code and cli-codex for sibling CLI dispatch, sk-code for code standards and system-spec-kit for packet handback.

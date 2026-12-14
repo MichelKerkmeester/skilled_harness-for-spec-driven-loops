@@ -1,0 +1,220 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/005-remove-tabs-keymap",
+  "spec_folder": "system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/005-remove-tabs-keymap",
+  "parent_id": "system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "remove tabs keymap",
+      "phase 5 remove tabs keymap",
+      "remove bots tabs",
+      "one screen keymap",
+      "remove tabs keymap plan",
+      "remove tabs keymap tasks",
+      "remove tabs keymap acceptance criteria",
+      "remove tabs keymap goal",
+      "remove tabs keymap implementation summary"
+    ],
+    "key_topics": [
+      "remove",
+      "tabs",
+      "keymap",
+      "phase",
+      "bots",
+      "one",
+      "screen",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "scratch/replay-shas.txt",
+      "scratch/test-map.md",
+      ".skilled/bin/bots.cjs"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "replay-shas.txt",
+        "kind": "file",
+        "path": "scratch/replay-shas.txt",
+        "source": "derived"
+      },
+      {
+        "name": "test-map.md",
+        "kind": "doc",
+        "path": "scratch/test-map.md",
+        "source": "derived"
+      },
+      {
+        "name": "bots.cjs",
+        "kind": "file",
+        "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Decisions",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Critical Dependencies",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Data Flow",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Map Tab",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "After 004 the panel, page and card do every job the tabs did, but the tabbed model is still compiled in: `Tab::` appears 691 times across the crate and its tests, the key table holds 197 rows with tab, cycle and inbox duplicates, and the event loop has no Tab key, so focus cannot move between the panel and the page",
+    "created_at": "2026-12-12T16:56:12Z",
+    "last_save_at": "2026-12-13T11:14:21.248Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:40796a284aa407553cc47eaaa381b09a84d67fd83ed2d1714d9d327c5b8b7571",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "c994de10e82f8d115e7210f3337cdd67601cbbaaa77ec7358e45f4352e45d950",
+      "plan.md": "442b2c5f3c27a179d9f6708e4c4a43c03d2e7707c1bc535435fca6b96944fe3f",
+      "tasks.md": "81641c1076fe24fef996e6032715dc43760ac8f72ad47489a99e5daedd1a4c34",
+      "implementation-summary.md": "5fe879db1a904f5556bd45b68fb9985f087d3a57a23005c0ca73fa2adf3d3787"
+    },
+    "last_active_at": null
+  }
+}

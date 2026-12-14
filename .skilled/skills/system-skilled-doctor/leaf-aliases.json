@@ -6,18 +6,8 @@
   },
   {
     "workflowMode": "system-skilled-doctor",
-    "leafResourceId": "manual-testing-playbook/doctor-commands/doctor-agents-md-block-devin-quote.md",
-    "diskPath": "manual-testing-playbook/doctor-commands/doctor-agents-md-block-devin-quote.md"
-  },
-  {
-    "workflowMode": "system-skilled-doctor",
     "leafResourceId": "manual-testing-playbook/doctor-commands/doctor-agents-md-check.md",
     "diskPath": "manual-testing-playbook/doctor-commands/doctor-agents-md-check.md"
-  },
-  {
-    "workflowMode": "system-skilled-doctor",
-    "leafResourceId": "manual-testing-playbook/doctor-commands/doctor-agents-md-cursor-mirror-load.md",
-    "diskPath": "manual-testing-playbook/doctor-commands/doctor-agents-md-cursor-mirror-load.md"
   },
   {
     "workflowMode": "system-skilled-doctor",

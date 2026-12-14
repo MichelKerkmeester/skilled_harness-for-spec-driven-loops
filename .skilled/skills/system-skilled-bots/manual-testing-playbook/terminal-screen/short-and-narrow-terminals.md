@@ -1,7 +1,7 @@
 ---
 title: "BOT-075 -- Every size from the floor to a wide desktop draws its own frame"
 description: "This scenario proves that 23x8 and 24x7 draw the one line `Too small · Ctrl+D exit` with `Ctrl+D` the only bound key, that 24x8 draws the three bands with a pane of four text rows, that 60x24 draws the list alone while the status bar keeps whole labels by priority, that 100x24 stands the detail pane beside the list, that 132x30 adds the bots column under its caption `Bots 1`, that 140x40 keeps the bots column and seats the Chat transcript on the composer with the empty rows above the turns, that the tab strip takes its four forms as the width shrinks, and that a typed draft survives every resize."
-version: 1.1.4.0
+version: 1.1.7.0
 ---
 
 # BOT-075 -- Every size from the floor to a wide desktop draws its own frame
@@ -133,14 +133,14 @@ rm -rf "$W" && unset -f penv pbots pui
 
 - Action: at 60 columns by 24 rows press `Alt+1` for the Activity tab, read the pane and the status bar on the last row, press `d`, read the status bar again, press `Esc`, then resize to 40 columns by 24 rows and read the status bar once more.
 - Expected: the pane's title on the top rule reads `Activity · 2 rows`, the block's run and the send's, with no needs-you, working or failed count beside it because nothing in this world is waiting on an answer or running. The list draws inside that pane's rule with no detail pane beside it and no detail docked under it, because 60 columns is under the 100 the pane needs and the pane's 20 text rows are under the 28 a dock needs.
-- Expected: the status bar holds the keys that act now, each key in the accent and bold and its label quiet, with spaces between the pairs and no `·` between them. `[ ] cycle`, `jk select` and `PgUp/PgDn page` are not named even though those keys still work.
+- Expected: the status bar holds the keys that act now, each key and its label in the one quiet grey, with spaces between the pairs and no `·` between them. `[ ] cycle`, `jk select` and `PgUp/PgDn page` are not named even though those keys still work.
 - Expected: `d` draws the selected row's detail page over the body, its title on the rule naming the bot and what it does now, and the status bar names `d/Esc close` with `Ctrl+D exit` after it, because `d detail` binds only where no detail pane is drawn; `Esc` returns to the list with the same row selected.
 - Expected: at 40 columns the status bar still names `? help` and `Ctrl+D exit`, the two labels that survive every width down to the floor, and every label it drops is dropped whole rather than cut, so no pair of cells holds half a word.
 
 ### Turn 6 -- 100 columns by 24 rows stands the detail pane beside the list
 
 - Action: resize to 100 columns by 24 rows, read the Activity pane, then press `d`.
-- Expected: the list stands inside its own thin rounded rule one blank column in from the frame's left edge, and the selected row's facts draw in a pane of their own beside it, each pane in its own rule with one blank column between the two, so one row reads as the list line on the left and its facts on the right.
+- Expected: the list stands under the full-width grey rule with its title on it, and the selected row's facts draw in a pane of their own beside it, the grey `│` column rule standing between the two, so one row reads as the list line on the left and its facts on the right.
 - Expected: `d` draws nothing, because the detail pane is already drawn and the key is unbound there, and `Esc` is likewise not the key that closes anything.
 - Expected: the facts are cut to the 45 columns the detail pane keeps for its text at this size, and every label the status bar draws at this width is drawn whole.
 
@@ -149,14 +149,14 @@ rm -rf "$W" && unset -f penv pbots pui
 - Action: resize to 132 columns by 30 rows and read the frame's left side and the pane that carries the bots.
 - Expected: the bots column draws at the body's left edge open on the page with no box, behind one thin rule at its right edge, its caption on its first row reads `Bots 1`, and its first text row opens with that bot's tile and then `pb-chat` with no state mark after the name, because a bot at rest carries none, and its second line under it reads `Run ended` and the age of that run, as `Run ended 1m ago`.
 - Expected: the bots column takes the frame's columns 1 to 30 with its thin `│` rule at column 30, one blank column follows it, and the list pane's rule starts at column 32, so no `┬` tee draws anywhere on the frame.
-- Expected: the bot the main pane draws stands on the selection band, and no `▌` mark sits in front of its name.
+- Expected: the bot the main pane draws takes its bracketed tile in the periwinkle accent with no band, and no `▌` mark sits in front of its name.
 - Expected: the list pane keeps its fixed 48 columns of text with the detail pane beside it, so 132 columns draws the bots column, the list and the detail at once.
 
 ### Turn 8 -- 140 columns by 40 rows keeps the bots column and seats the transcript on the composer
 
 - Action: resize to 140 columns by 40 rows, press `Alt+4` for the Chat tab, and read the pane from the row that carries its caption down, then resize to 60 columns by 24 rows and read it again.
 - Expected: the bots column still draws at this width, so 140 columns keeps every part 132 columns gave.
-- Expected: the pane's caption on its first row reads `pb-chat · resize check · 2 messages`, and the turns sit at the bottom of the transcript just above the composer: the operator's turn stands behind the accent bar `▎` and reads `resize check`, its facts line sits under it, then a blank row and the reply marked `●` with `stub done` and its own facts line, the newest row the transcript draws.
+- Expected: the pane's caption on its first row reads `pb-chat · resize check · 2 messages`, and the turns sit at the bottom of the transcript just above the composer: the operator's turn opens on the grey `❯` on its band and reads `resize check`, its facts line sits under it, then a blank row and the reply marked `●` with `stub done` and its own facts line, the newest row the transcript draws.
 - Expected: the rows between the caption and the operator's turn are empty, because the screen puts a short transcript's empty rows above its first turn at every size, so the newest turn meets the composer. No empty run stands between the last turn and the composer.
 - Expected: at 60 columns by 24 rows the same turns draw at the bottom of the pane just above the composer, with the empty rows above them, the same anchoring 140 columns gave in a shorter pane.
 

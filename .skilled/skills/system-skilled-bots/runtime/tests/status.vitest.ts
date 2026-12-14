@@ -17,7 +17,7 @@ import { dirname, join, resolve } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { listenLeaseFile, writeChannelConfig } from '../lib/channel.js';
+import { createListenerHealthWriter, LISTENER_DEGRADED_FAILURES, listenHealthFile, listenLeaseFile, writeChannelConfig } from '../lib/channel.js';
 import { recordLastChat } from '../lib/conversation.js';
 import { previewCronStarts } from '../lib/cron-translator.js';
 import { identityKey } from '../lib/identity.js';
@@ -34,7 +34,7 @@ import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loo
 import { drain } from './queue-support.js';
 import { BOTS_CLI, botWorld, filesUnder, IDENTITY } from './runner-support.js';
 import { fakeInstall, linkedCheckout, printOutput, skilledTreeWithRunner, statusCheckout, statusWorld, writeRecord, writeStatusItem } from './status-support.js';
-import { cleanupTemp, tempDir } from './support.js';
+import { cleanupTemp, tempDir, TEST_MARKER_ENV } from './support.js';
 
 import type BetterSqlite3 from 'better-sqlite3';
 
@@ -100,6 +100,7 @@ function cli(world: StatusWorld, checkout: string, args: string[]) {
       GIT_CONFIG_NOSYSTEM: '1',
       BOTS_TEST_LAUNCHCTL_LOG: join(tempDir('bots-launchctl-log-'), 'calls.jsonl'),
       BOTS_TEST_ACCOUNT_HOME: world.home,
+      ...TEST_MARKER_ENV,
     },
   });
   return { status: run.status, stdout: run.stdout, stderr: run.stderr };
@@ -945,8 +946,8 @@ describe('IO-13 status shows each listener and no bot row for it', () => {
     rebuild(world);
     const before = report(world);
     expect(before.listeners).toEqual([
-      { identity: 'acme/tool', channel: 'telegram', state: 'down', since: null },
-      { identity: 'acme/tool', channel: 'slack', state: 'down', since: null },
+      { identity: 'acme/tool', channel: 'telegram', state: 'down', since: null, failures: null, lastPollAt: null, healthStale: false, reason: null, resumesAt: null },
+      { identity: 'acme/tool', channel: 'slack', state: 'down', since: null, failures: null, lastPollAt: null, healthStale: false, reason: null, resumesAt: null },
     ]);
 
     const startedAt = new Date().toISOString();
@@ -954,12 +955,102 @@ describe('IO-13 status shows each listener and no bot row for it', () => {
     mkdirSync(dirname(leaseFile), { recursive: true });
     writeFileSync(leaseFile, `${JSON.stringify({ schemaVersion: 1, pid: process.pid, nonce: 'planted0', startedAt })}\n`);
     const value = report(world);
+    // A live lease with no health file beside it is up, but says its heartbeat is missing.
     expect(value.listeners).toEqual([
-      { identity: 'acme/tool', channel: 'telegram', state: 'up', since: startedAt },
-      { identity: 'acme/tool', channel: 'slack', state: 'down', since: null },
+      { identity: 'acme/tool', channel: 'telegram', state: 'up', since: startedAt, failures: null, lastPollAt: null, healthStale: true, reason: null, resumesAt: null },
+      { identity: 'acme/tool', channel: 'slack', state: 'down', since: null, failures: null, lastPollAt: null, healthStale: false, reason: null, resumesAt: null },
     ]);
-    expect(formatStatus(value)).toContain(`listener acme/tool telegram up since ${startedAt}`);
+    expect(formatStatus(value)).toContain(`listener acme/tool telegram up since ${startedAt} (no current health file)`);
     expect(formatStatus(value)).toContain('listener acme/tool slack down');
+  });
+
+  /** A world with telegram configured and a live lease of this process, so the health file decides the row. */
+  function liveListenerWorld(): { world: StatusWorld; startedAt: string } {
+    const world = statusWorld();
+    const checkout = statusCheckout(world, 'acme/tool');
+    fakeInstall(world, 'acme/tool', 'tick', checkout);
+    writeChannelConfig(world.stateRoot, 'acme/tool', { schemaVersion: 1, channels: { telegram: { secret: 'telegram', enabled: true } } });
+    rebuild(world);
+    const startedAt = new Date().toISOString();
+    const leaseFile = listenLeaseFile(world.stateRoot, 'acme/tool', 'telegram');
+    mkdirSync(dirname(leaseFile), { recursive: true });
+    writeFileSync(leaseFile, `${JSON.stringify({ schemaVersion: 1, pid: process.pid, nonce: 'planted0', startedAt })}\n`);
+    return { world, startedAt };
+  }
+
+  it('reads a listener up while its polls work and degraded after the failure threshold, until a poll works again', () => {
+    const { world, startedAt } = liveListenerWorld();
+    const logged: string[] = [];
+    const health = createListenerHealthWriter({ stateRoot: world.stateRoot, identity: 'acme/tool', channel: 'telegram', log: (line) => logged.push(line) });
+    health.ok();
+    expect(report(world).listeners[0]).toMatchObject({ state: 'up', since: startedAt, failures: 0, healthStale: false });
+
+    for (let k = 1; k < LISTENER_DEGRADED_FAILURES; k += 1) health.failed();
+    expect(report(world).listeners[0]).toMatchObject({ state: 'up', failures: LISTENER_DEGRADED_FAILURES - 1 });
+    health.failed();
+    const degraded = report(world);
+    expect(degraded.listeners[0]).toMatchObject({ state: 'degraded', since: startedAt, failures: LISTENER_DEGRADED_FAILURES, healthStale: false });
+    expect(formatStatus(degraded)).toContain(`listener acme/tool telegram degraded since ${startedAt} (${LISTENER_DEGRADED_FAILURES} failed polls in a row)`);
+
+    health.ok();
+    expect(report(world).listeners[0]).toMatchObject({ state: 'up', failures: 0 });
+    expect(logged).toEqual([]);
+  });
+
+  it('reads a listener stopped on a rejected credential as credential-rejected, not down, once its lease is gone', () => {
+    const { world } = liveListenerWorld();
+    const health = createListenerHealthWriter({ stateRoot: world.stateRoot, identity: 'acme/tool', channel: 'telegram', log: () => {}, now: () => new Date('2026-12-13T08:00:00.000Z') });
+    health.rejected();
+    expect(report(world).listeners[0]).toMatchObject({ state: 'credential-rejected', since: null, lastPollAt: '2026-12-13T08:00:00.000Z' });
+    rmSync(listenLeaseFile(world.stateRoot, 'acme/tool', 'telegram'));
+    const stopped = report(world);
+    expect(stopped.listeners[0]).toMatchObject({ state: 'credential-rejected', lastPollAt: '2026-12-13T08:00:00.000Z' });
+    expect(formatStatus(stopped)).toContain('listener acme/tool telegram credential-rejected at 2026-12-13T08:00:00.000Z');
+  });
+
+  it('reads a halt over an earlier rejection, and a listener waiting out a provider limit as degraded with its resume time', () => {
+    const { world, startedAt } = liveListenerWorld();
+    const health = createListenerHealthWriter({ stateRoot: world.stateRoot, identity: 'acme/tool', channel: 'telegram', log: () => {}, now: () => new Date('2026-12-13T08:00:00.000Z') });
+    health.waiting('2026-12-14T07:00:00.000Z');
+    const waiting = report(world);
+    expect(waiting.listeners[0]).toMatchObject({ state: 'degraded', since: startedAt, resumesAt: '2026-12-14T07:00:00.000Z', reason: null });
+    expect(formatStatus(waiting)).toContain(`listener acme/tool telegram degraded since ${startedAt} (waiting out a provider limit, resumes at 2026-12-14T07:00:00.000Z)`);
+    health.rejected();
+    health.halted('gateway-closed 4014');
+    rmSync(listenLeaseFile(world.stateRoot, 'acme/tool', 'telegram'));
+    const halted = report(world);
+    expect(halted.listeners[0]).toMatchObject({ state: 'halted', reason: 'gateway-closed 4014', lastPollAt: '2026-12-13T08:00:00.000Z' });
+    expect(formatStatus(halted)).toContain('listener acme/tool telegram halted at 2026-12-13T08:00:00.000Z (gateway-closed 4014)');
+  });
+
+  it('never reads a health file written by another process, or one that does not parse, as the live listener\'s', () => {
+    const { world } = liveListenerWorld();
+    const file = listenHealthFile(world.stateRoot, 'acme/tool', 'telegram');
+    writeFileSync(file, `${JSON.stringify({ schemaVersion: 1, pid: process.pid + 1, lastResult: 'failed', lastAt: '2026-12-13T08:00:00.000Z', consecutiveFailures: 9 })}\n`);
+    expect(report(world).listeners[0]).toMatchObject({ state: 'up', failures: null, healthStale: true });
+    writeFileSync(file, '{ not json');
+    expect(report(world).listeners[0]).toMatchObject({ state: 'up', healthStale: true });
+    // With no lease, a failed record left behind is simply down: only a rejection outlives its listener.
+    rmSync(listenLeaseFile(world.stateRoot, 'acme/tool', 'telegram'));
+    writeFileSync(file, `${JSON.stringify({ schemaVersion: 1, pid: process.pid, lastResult: 'failed', lastAt: '2026-12-13T08:00:00.000Z', consecutiveFailures: 9 })}\n`);
+    expect(report(world).listeners[0]).toMatchObject({ state: 'down' });
+  });
+
+  it('keeps the listener running and logs one line per episode when the health file cannot be written', () => {
+    const { world } = liveListenerWorld();
+    const logged: string[] = [];
+    // A folder where the file should be makes every write fail without touching permissions.
+    mkdirSync(listenHealthFile(world.stateRoot, 'acme/tool', 'telegram'));
+    const health = createListenerHealthWriter({ stateRoot: world.stateRoot, identity: 'acme/tool', channel: 'telegram', log: (line) => logged.push(line) });
+    health.failed();
+    health.failed();
+    health.ok();
+    expect(logged).toHaveLength(1);
+    expect(logged[0]).toContain('telegram health file did not write');
+    rmSync(listenHealthFile(world.stateRoot, 'acme/tool', 'telegram'), { recursive: true });
+    health.failed();
+    expect(logged).toHaveLength(2);
+    expect(logged[1]).toContain('telegram health file writes again');
   });
 });
 

@@ -10,7 +10,6 @@
 
 use unicode_width::UnicodeWidthStr;
 
-use crate::ids::Tab;
 use crate::keys::{self, Cond, Context, FooterLine};
 use crate::style::metrics::{
     HELP_CELL, HELP_DESCRIPTION_MIN, PANEL_MARGIN, PANEL_MAX_COLS, PANEL_PADDING,
@@ -62,48 +61,59 @@ pub fn help_groups(state: &State) -> Vec<(String, Vec<&'static str>)> {
         vec![(String::new(), help_labels(&stack, &[facts]))];
     // The ways out of the screen are named once, in the first group, so the groups below leave them out.
     let exits = ["Ctrl+D exit", "Ctrl+L redraw", "Ctrl+Z suspend"];
-    // A mode group is drawn only where its keys bind, so the panel names no key the tab cannot reach.
-    if state.active_tab == Tab::Chat {
-        // The backslash before Enter is one way to type a line feed, so the group names it
-        // wherever the caret stands.
-        let typing = Cond {
-            chat_tab: true,
-            typing: true,
-            after_backslash: true,
-            ..Cond::default()
-        };
-        let picking = Cond {
-            chat_tab: true,
-            picking: true,
-            ..Cond::default()
-        };
-        for (heading, facts) in [("Typing a message", typing), ("Choosing a bot", picking)] {
-            let labels = help_labels(&[Context::Chat], &[facts])
-                .into_iter()
-                .filter(|label| !exits.contains(label))
-                .collect();
-            groups.push((heading.to_string(), labels));
+    // The zone that does not hold the keys gets a group of its own, so help names the keys Tab
+    // reaches as well as the ones that act here.
+    for (heading, zone) in [
+        ("The bots panel", Context::Panel),
+        ("The page", Context::Page),
+    ] {
+        if stack.contains(&zone) {
+            continue;
         }
-    }
-    if state.active_tab == Tab::Inbox {
-        let list = Cond::default();
-        let options = Cond {
-            has_options: true,
-            ..Cond::default()
-        };
-        let typing = Cond {
-            typing: true,
-            ..Cond::default()
-        };
-        let granting = Cond {
-            confirming: true,
-            ..Cond::default()
-        };
-        let labels = help_labels(&[Context::Overlay], &[list, options, typing, granting])
+        let labels = help_labels(&[zone], &[facts])
             .into_iter()
             .filter(|label| !exits.contains(label))
             .collect();
-        groups.push(("Answering a prompt".to_string(), labels));
+        groups.push((heading.to_string(), labels));
+    }
+    // The backslash before Enter is one way to type a line feed, so the group names it wherever
+    // the caret stands.
+    let typing = Cond {
+        typing: true,
+        after_backslash: true,
+        ..Cond::default()
+    };
+    if !stack.contains(&Context::Composer) {
+        let labels = help_labels(&[Context::Composer], &[typing])
+            .into_iter()
+            .filter(|label| !exits.contains(label))
+            .collect();
+        groups.push(("Typing a message".to_string(), labels));
+    }
+    // A question card answers in place on the page, so its keys are named while one waits.
+    if !stack.contains(&Context::Card) && !crate::state::waiting_items(state).is_empty() {
+        let resting = Cond {
+            on_card: true,
+            ..Cond::default()
+        };
+        let options = Cond {
+            on_card: true,
+            has_options: true,
+            ..Cond::default()
+        };
+        let armed = Cond {
+            on_card: true,
+            armed: true,
+            ..Cond::default()
+        };
+        let labels = help_labels(
+            &[Context::Card, Context::Overlay],
+            &[resting, options, armed],
+        )
+        .into_iter()
+        .filter(|label| !exits.contains(label))
+        .collect();
+        groups.push(("Answering a question card".to_string(), labels));
     }
     // The wheel and the click bind only while the mouse is captured, so help names them only
     // then, with the key that still selects text past the capture.

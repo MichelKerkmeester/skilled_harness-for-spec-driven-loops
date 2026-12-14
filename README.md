@@ -20,7 +20,7 @@ An assistant framework that gives your AI coding agent a memory, a paper trail a
 
 All of it lives inside your own repository, as files you can read and diff.
 
-Built for Claude Code, Codex, OpenCode, Pi Agent, Devin, Cursor CLI, DeepSeek Harness and Mistral Vibe.
+Built for Claude Code, Codex, OpenCode, Pi Agent and Mistral Vibe.
 
 **What's inside**
 
@@ -31,7 +31,7 @@ Built for Claude Code, Codex, OpenCode, Pi Agent, Devin, Cursor CLI, DeepSeek Ha
 - **Autonomous Deep Loops** - dynamic loops that `/deep:loop` builds on demand for the packet that owns the work, then research and review loops that run unattended and stop only when their own evidence says done
 - **CLI Orchestration** - hand work to another AI CLI on its own subscription, with any provider and model you have set up
 - **14 On-Demand Skills** - eight parent hubs with 47 modes, plus standalone skills for specs, git and prompts
-- **25 Shared Hooks** - session handover, goals, routing, quality checks, git and secret guards, running in all eight runtimes through one thin adapter each
+- **25 Shared Hooks** - session handover, goals, routing, quality checks, git and secret guards, running in all five runtimes through one thin adapter each
 - **11 Specialized Agents** - focused roles for implementation, review, research, docs, design and orchestration
 - **17 Doctor Commands** - install Skilled in your own project, check the setup and keep it current
 - **Code Mode MCP** - external MCP tools called through one TypeScript interface
@@ -62,7 +62,7 @@ The Spec Kit comes first, because the session hooks load its build and the advis
 
 ### Check The Setup
 
-Open the repository in any of the eight runtimes and run:
+Open the repository in any of the five runtimes and run:
 
 ```
 /doctor:setup
@@ -263,9 +263,9 @@ A loop can also spread across several AI CLIs at once. Each executor runs its ow
 
 Your main CLI does not have to handle every task itself. The CLI orchestration hub hands a task to another AI CLI on the same machine and reads the result back. The agent you are talking to stays in charge. It writes the brief, waits for the answer and checks it before using it.
 
-This lets you mix subscriptions. You can work in one CLI and send research, reviews or bulk work to another, billed to that CLI's own plan. The bridges are provider agnostic. Each CLI runs whatever providers and models you have set up in it. That is why Skilled supports eight runtimes: whichever plans you already pay for, one runtime is your main CLI and the others receive the work you hand off.
+This lets you mix subscriptions. You can work in one CLI and send research, reviews or bulk work to another, billed to that CLI's own plan. The bridges are provider agnostic. Each CLI runs whatever providers and models you have set up in it. That is why Skilled supports five runtimes: whichever plans you already pay for, one runtime is your main CLI and the others receive the work you hand off.
 
-You ask for it in plain words, for example "use cli-opencode to review this diff". The advisor routes the request to the matching bridge. The bridge checks that its CLI is installed and that the dispatch passes its hard rules, then runs it. The deep loops use the same bridges, so one research or review run can spread its passes across several models. [Runtimes And CLI Bridges](#10--runtimes-and-cli-bridges) lists all eight.
+You ask for it in plain words, for example "use cli-opencode to review this diff". The advisor routes the request to the matching bridge. The bridge checks that its CLI is installed and that the dispatch passes its hard rules, then runs it. The deep loops use the same bridges, so one research or review run can spread its passes across several models. [Runtimes And CLI Bridges](#10--runtimes-and-cli-bridges) lists all five.
 
 ### Create And Update Skills, Agents And Commands
 
@@ -291,7 +291,7 @@ Fourteen skills ship with Skilled. Gate 2 loads one when the advisor matches it 
 
 **[system-deep-loop](.skilled/skills/system-deep-loop/README.md)** runs the autonomous loops. Its three modes lead with the dynamic loop that `/deep:loop` builds on demand in the packet that owns the work, as a bounded, verified list, rotation or graph loop with its own runner. Deep research and deep review follow, and those two share one runtime.
 
-**[system-cli-orchestration](.skilled/skills/system-cli-orchestration/README.md)** hands work to another AI CLI. Its eight modes are bridges to OpenCode, Claude Code, Codex, Cursor, Devin, Pi, DeepSeek Harness and Mistral Vibe.
+**[system-cli-orchestration](.skilled/skills/system-cli-orchestration/README.md)** hands work to another AI CLI. Its five modes are bridges to OpenCode, Claude Code, Codex, Pi and Mistral Vibe.
 
 **[mcp-tooling](.skilled/skills/mcp-tooling/README.md)** bridges outside tools through Code Mode. Three of its six modes cover ClickUp, Notion and Obsidian. The other three are read-only design sources: Figma, Refero and Mobbin.
 
@@ -337,7 +337,7 @@ To start every runtime under the wrapper, add the wrapper to your shell profile.
 
 The note carries what the next session needs. It holds the goal and what is left. It also names the running command with its mode and arguments. The model, the launch flags and the session name carry over too, and so does the effort on the runtimes that take one at launch. Vibe is the one runtime that keeps no model. The hop waits for the session's background tasks, and your next prompt calls off a hop that is still waiting.
 
-Handover is on by default for Claude Code only. You can turn it on for every runtime at once or for one runtime at a time, and a runtime's own setting wins. Only Claude Code, Codex, Pi, OpenCode and Mistral Vibe nudge and hop on their own. On Cursor and Devin, `/speckit:handoff` writes the note and you start the next session with the printed claim command. One off switch beats every on setting. While handover is off for a runtime, `/speckit:handoff` refuses there and the runtime's own compaction handles a full window.
+Handover is on by default for Claude Code only. You can turn it on for every runtime at once or for one runtime at a time, and a runtime's own setting wins. Only Claude Code, Codex, Pi, OpenCode and Mistral Vibe nudge and hop on their own. One off switch beats every on setting. While handover is off for a runtime, `/speckit:handoff` refuses there and the runtime's own compaction handles a full window.
 
 When the sender ran one of those five runtimes, the session that claims the note can also read the sender's earlier turns back through a printed lookup command, as the [handoff protocol](.skilled/hooks/session-handover/handoff-protocol.md#3-history-lookup-after-a-claim) explains.
 
@@ -345,7 +345,7 @@ Read more in the [session handover README](.skilled/hooks/session-handover/READM
 
 #### Goal
 
-A spec folder can hold a goal file with the directive and the criteria that decide when the work is done. This hook binds a session to that file and injects a short slice of it, so the goal survives context resets. `/create:goal` writes the file. Claude Code and Codex use their own `/goal` command instead, and the spec workflows hand you the slice to paste. OpenCode manages the goal with `/goal-opencode`, Pi with `/goal-pi` and DSH with `/goal-dsh`. Cursor's `/goal-cursor` can only read a packet's goal.
+A spec folder can hold a goal file with the directive and the criteria that decide when the work is done. This hook binds a session to that file and injects a short slice of it, so the goal survives context resets. `/create:goal` writes the file. Claude Code and Codex use their own `/goal` command instead, and the spec workflows hand you the slice to paste. OpenCode manages the goal with `/goal-opencode` and Pi with `/goal-pi`.
 
 Read more in the [goal hook README](.skilled/hooks/goal/README.md).
 
@@ -399,7 +399,7 @@ Read more in the [subagent dispatch guard README](.skilled/hooks/subagent-dispat
 
 #### Ask Surface Guard
 
-A turn that ends in a typed menu of options gets sent back once. The agent then asks the same question through the runtime's question tool, where you can pick an answer. On Codex and Devin it warns instead of sending the turn back.
+A turn that ends in a typed menu of options gets sent back once. The agent then asks the same question through the runtime's question tool, where you can pick an answer. On Codex it warns instead of sending the turn back.
 
 Read more in the [ask surface guard README](.skilled/hooks/ask-surface-guard/README.md).
 
@@ -505,12 +505,6 @@ A project that commits a copy of Skilled keeps its own changes in overlay files.
 
 Read more in the [overlay guard README](.skilled/hooks/overlay-guard/README.md).
 
-#### Permission Policy
-
-Devin asks for permission before some tool calls. This hook answers that request with allow or deny, from the same spec-gate and dispatch rules the other hooks use. Anything it cannot classify is denied.
-
-Read more in the [permission policy README](.skilled/hooks/permission-policy/README.md).
-
 &nbsp;
 
 ### Runtime-Only Hooks
@@ -541,18 +535,6 @@ On each Codex prompt, this hook adds the claim instructions to a handover seed p
 
 Built from the [session handover hook](.skilled/hooks/session-handover/README.md).
 
-#### Spec Gate Prebind (Cursor)
-
-Cursor's CLI delivers no prompt-classification event, so this hook sets up the spec gate's state at session start. When the session starts with a valid spec folder already named in its environment, that counts as the Gate 3 answer.
-
-Built from [system-spec-kit](.skilled/skills/system-spec-kit/README.md).
-
-#### Post-Compaction Recovery (Devin)
-
-Devin fires its compaction event after the summary is written, with no transcript. This hook keeps the summary and restores the spec folder's continuity from disk. Devin's permission request hook is the [permission policy](#permission-policy) above.
-
-Built from [system-spec-kit](.skilled/skills/system-spec-kit/README.md).
-
 &nbsp;
 
 ### Pi Extension Packages
@@ -579,7 +561,7 @@ Pi also loads eight community packages that its settings file lists, among them 
 
 ## 8. 🤖 AGENTS
 
-Eleven agents own focused roles. Their source lives in the shared agents folder, which OpenCode links to. Codex, Pi, DSH and Mistral Vibe carry copies generated from it. Claude Code keeps its own hand-carried copy, and Cursor and Devin link to that copy.
+Eleven agents own focused roles. Their source lives in the shared agents folder, which OpenCode links to. Codex, Pi and Mistral Vibe carry copies generated from it. Claude Code keeps its own hand-carried copy.
 
 - **`@orchestrate`** splits multi-step work, hands each part to a specialist and merges the results
 - **`@code`** writes and fixes code for the detected stack and proves it works before it says done
@@ -619,24 +601,21 @@ Four runtimes add a goal command of their own, listed under the [Goal](#goal) ho
 
 ## 10. 🔌 RUNTIMES AND CLI BRIDGES
 
-Skilled runs in eight AI runtimes, so you can work from the subscriptions you already have and hand work between them. Each one keeps its own folder and loads the hooks its own way:
+Skilled runs in five AI runtimes, so you can work from the subscriptions you already have and hand work between them. Each one keeps its own folder and loads the hooks its own way:
 
 | Runtime | Folder | Commands look like | Hooks load through |
 | --- | --- | --- | --- |
 | Claude Code | `.claude/` | `/speckit:complete` | its settings file |
 | Codex | `.codex/` | `/speckit-complete` | its hooks file |
-| Cursor | `.cursor/` | `/speckit-complete` | its hooks file |
-| Devin | `.devin/` | skills as slash commands, such as `/system-spec-kit` | its hooks file |
 | OpenCode | `.opencode/` | `/speckit:complete` | one plugin per hook |
 | Pi | `.pi/` | `/speckit-complete` | one extension per hook |
-| DeepSeek Harness (DSH) | `.dsh/` | `/speckit-complete` | one guard plugin bundle |
 | Mistral Vibe | `.vibe/` | `/speckit-complete` | its hooks file |
 
-The eight runtimes share one source tree. Skills, agents, commands and hooks live there once, and a generator writes each runtime's copy. `/doctor:runtime-mirrors` checks that every copy still matches. Each runtime's README says which files are generated and which are authored there: [Claude Code](.claude/README.md), [Codex](.codex/README.md), [Cursor](.cursor/README.md), [Devin](.devin/README.md), [OpenCode](.opencode/README.md), [Pi](.pi/README.md) and [DeepSeek Harness](.dsh/README.md). Mistral Vibe keeps the same notes in its [sync notes](.vibe/SYNC.md).
+The five runtimes share one source tree. Skills, agents, commands and hooks live there once, and a generator writes each runtime's copy. `/doctor:runtime-mirrors` checks that every copy still matches. Each runtime's README says which files are generated and which are authored there: [Claude Code](.claude/README.md), [Codex](.codex/README.md), [OpenCode](.opencode/README.md) and [Pi](.pi/README.md). Mistral Vibe keeps the same notes in its [sync notes](.vibe/SYNC.md).
 
-A few runtimes need one step of their own. Codex runs a repository hook only after you approve that entry, so open `/hooks` after an update and approve each entry it lists. Mistral Vibe loads its hooks only in a trusted checkout. DSH loads plugins only from the patches a run names, and a guards patch loads the guard bundle. OpenCode loads its plugins on OpenCode 2, the only supported version.
+A few runtimes need one step of their own. Codex runs a repository hook only after you approve that entry, so open `/hooks` after an update and approve each entry it lists. Mistral Vibe loads its hooks only in a trusted checkout. OpenCode loads its plugins on OpenCode 2, the only supported version.
 
-Each runtime also has a bridge in the CLI orchestration hub, which [CLI Orchestration](#cli-orchestration) describes. Six bridges refuse to dispatch the runtime they run in. The Pi and DeepSeek Harness bridges may call their own runtime, but neither dispatches from inside a fan-out lineage or a dispatch that already uses it. That bound keeps delegation from looping. The DeepSeek Harness and Mistral Vibe bridges are experimental.
+Each runtime also has a bridge in the CLI orchestration hub, which [CLI Orchestration](#cli-orchestration) describes. Four bridges refuse to dispatch the runtime they run in. The Pi bridge may call its own runtime, but it never dispatches from inside a fan-out lineage or a dispatch that already uses it. That bound keeps delegation from looping. The Mistral Vibe bridge is experimental.
 
 &nbsp;
 
@@ -673,7 +652,7 @@ Code Mode lets the agent call external tools, such as Figma, GitHub, Chrome DevT
 
 Code Mode is the only MCP server Skilled registers. Its seven tools find tools, describe one, list them all, run a chain of calls, add or remove a provider and name the keys a tool needs. A provider config file declares 14 external providers. Their keys live in a dotenv file that only Code Mode reads.
 
-`/doctor:mcp install` builds Code Mode and registers it in seven project config files for six runtimes: OpenCode, Claude Code (two files), Codex, Cursor, Pi and Devin. Each write waits for its own approval. DSH loads Code Mode from a hand-written patch, and Mistral Vibe has no Code Mode registration. `/doctor:mcp debug` reports PASS, WARN or FAIL per check, and its fix mode adds guided repair.
+`/doctor:mcp install` builds Code Mode and registers it in five project config files for four runtimes: OpenCode, Claude Code (two files), Codex and Pi. Each write waits for its own approval. Mistral Vibe has no Code Mode registration. `/doctor:mcp debug` reports PASS, WARN or FAIL per check, and its fix mode adds guided repair.
 
 A call runs TypeScript against the registered tools, and one chain can call several tools in a single round trip. The [Code Mode README](.skilled/skills/mcp-code-mode/README.md) shows example calls and how each tool is named.
 
@@ -774,7 +753,6 @@ It runs as a resident daemon behind one command-line front door, so every runtim
 - **[Git Hooks README](.skilled/scripts/git-hooks/README.md)** - each git hook gate and its bypass
 - **[OpenCode Plugins README](.opencode/plugins/README.md)** - the OpenCode plugins and the hooks they call
 - **[Pi Extensions README](.pi/extensions/README.md)** - the Pi extension entries and their real files
-- **[DSH Bundle README](.dsh/plugins/repo-guards/README.md)** - the DeepSeek Harness guard bundle
 
 **Reference**
 

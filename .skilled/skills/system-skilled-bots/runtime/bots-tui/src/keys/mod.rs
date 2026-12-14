@@ -8,27 +8,20 @@
 mod chat;
 /// The health page's rows.
 mod health;
-/// The panes' rows.
-mod lists;
 /// The prompt's rows.
 mod overlay;
 /// The shell's rows.
 mod shell;
-/// The theme list's rows.
-mod theme;
 
 pub use chat::CHAT_ROWS;
 pub use health::HEALTH_ROWS;
-pub use lists::LIST_ROWS;
 pub use overlay::OVERLAY_ROWS;
-pub use shell::SHELL_ROWS;
-pub use theme::THEME_ROWS;
+pub use shell::{SHELL_ROWS, STACK_BACK_ROWS, STACK_ROWS};
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
 // ───────────────────────────────────────────────────────────────────
 
-use crate::ids::Tab;
 use shell::SHELL_SPLIT;
 
 // ───────────────────────────────────────────────────────────────────
@@ -67,7 +60,7 @@ const MOUSE_HELP: [(&str, &str); 11] = [
     ),
     (
         "click select",
-        "Select the tab or the row under the pointer",
+        "Show the bot or give the keys to the zone under the pointer",
     ),
     (
         "drag select + copy",
@@ -99,7 +92,7 @@ pub enum SelectKey {
     Fn,
     /// iTerm2: hold Option while dragging.
     Option,
-    /// VS Code, Cursor and most other terminals: hold Shift while dragging.
+    /// VS Code and most other terminals: hold Shift while dragging.
     #[default]
     Shift,
 }
@@ -122,26 +115,26 @@ impl SelectKey {
 /// Where a key row binds.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Context {
-    /// The main context, outside any list.
+    /// The one screen at rest, whichever of the panel and the page holds the keys.
     Main,
-    /// The inbox list.
-    Inbox,
-    /// A list on any tab.
-    List,
-    /// The decision or choice overlay.
+    /// The bots panel, holding the keys.
+    Panel,
+    /// The shown bot's page, holding the keys at rest.
+    Page,
+    /// The question card on the page, holding the keys while it answers.
+    Card,
+    /// The decision or choice prompt.
     Overlay,
     /// The command menu.
     Palette,
     /// The too-small screen.
     TooSmall,
-    /// The chat pane's text entry and bot picker, on the chat tab.
-    Chat,
+    /// The message box, holding the keys while typing.
+    Composer,
     /// The help panel, open.
     Help,
-    /// The selected list row's detail, open over the body.
+    /// The shown conversation's fields, docked under the page.
     Detail,
-    /// The theme list, open over the body.
-    Themes,
     /// The health page, open.
     Health,
 }
@@ -157,6 +150,8 @@ pub enum Key {
     Ctrl(char),
     /// The Enter key.
     Enter,
+    /// The Tab key, or Tab with Shift held, which both move the keys to the other zone.
+    Tab,
     /// Enter with Shift held, which only a terminal that sends disambiguated keys reports.
     ShiftEnter,
     /// Enter with Alt held, which a terminal sends as Esc then a carriage return.
@@ -201,8 +196,6 @@ pub enum KeyMatch {
 /// One condition a row needs beyond its context.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum When {
-    /// The inbox tab is the active one.
-    InboxTab,
     /// The open item offers no options.
     NoOptions,
     /// The open item offers options.
@@ -215,20 +208,12 @@ pub enum When {
     NotGone,
     /// No answer is out.
     NotSending,
-    /// The chat tab is the active one.
-    ChatTab,
-    /// The chat pane's bot picker is open.
-    Picking,
     /// The character before the chat draft's caret is a backslash.
     AfterBackslash,
     /// The menu's or the prompt's confirm line is drawn.
     Confirming,
     /// No confirm line is drawn.
     NotConfirming,
-    /// A drill left a tab and row that Esc returns to.
-    DrillPending,
-    /// The body draws no detail column beside its list.
-    NoDetailColumn,
     /// The chat draft holds no text.
     EmptyDraft,
     /// The chat composer is not held by a refusal no typed line can fix.
@@ -239,11 +224,24 @@ pub enum When {
     NotQueued,
     /// The chat draft's caret stands at a word start: the draft's start or after whitespace.
     WordStart,
-    /// The selected Activity row waits on an answer.
-    NeedsYouRow,
-    /// A failed run of a chat bot is in reach: the selected Activity row, or the shown bot's last
-    /// run on another tab.
+    /// The shown bot's last run failed, so a line asking what went wrong is in reach.
     FailedRun,
+    /// The prompt answers on the bot page's card.
+    OnCard,
+    /// The prompt answers in the docked panel.
+    NotOnCard,
+    /// The card's first `Enter` armed an answer for the open item.
+    Armed,
+    /// No answer is armed on the card.
+    NotArmed,
+    /// The bots panel stands above the page on a narrow terminal and holds the keys.
+    StackedPanel,
+    /// The page on a narrow terminal took the stacked panel's rows.
+    Expanded,
+    /// The bots panel keeps only the bots its filter names.
+    Filtered,
+    /// The page shows a bot, which the keys that act on one need.
+    BotShown,
 }
 
 /// The footer line a label lands on.
@@ -298,12 +296,12 @@ impl ExitKey {
 /// What a key row does.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Action {
-    /// Switch to this tab.
-    SelectTab(Tab),
-    /// Move to the tab on the left.
-    PrevTab,
-    /// Move to the tab on the right.
-    NextTab,
+    /// Give the keys to the other zone: the panel from the page, the page from the panel.
+    ToggleFocus,
+    /// Give the keys to the shown bot's page.
+    FocusPage,
+    /// Give the keys back to the bots panel.
+    FocusPanel,
     /// Move the selection up one row.
     MoveUp,
     /// Move the selection down one row.
@@ -312,41 +310,35 @@ pub enum Action {
     PageUp,
     /// Move the selection down one page.
     PageDown,
-    /// Open the selected inbox item.
-    OpenItem,
-    /// Open the next item that waits on an answer, on the Inbox tab, from any tab.
+    /// Show the next bot that waits on an answer, on its question's card.
     NextNeedsYou,
-    /// Open the Chat tab on the failed run's bot with an unsent line asking what went wrong.
+    /// Put an unsent line asking what went wrong in the shown bot's message box.
     AskFailed,
+    /// Open the shown bot's `BOT.md` in the operator's editor.
+    EditBot,
+    /// Pause the shown bot, or resume a paused one, after the menu's confirm line.
+    PauseBot,
+    /// Clear the bots panel's filter, so it lists every bot again.
+    ClearFilter,
     /// Show the next bot in the bots column's order.
     NextBot,
     /// Show the previous bot in the bots column's order.
     PrevBot,
-    /// Read the visible tab again now.
+    /// Give the page the stacked panel's rows, leaving the panel the shown bot's lines.
+    ExpandPage,
+    /// Give the stacked panel its rows back and the keys with them.
+    CollapsePage,
+    /// Read every surface again now.
     Refresh,
     /// Clear the terminal and draw the whole frame again, changing no state.
     Redraw,
     /// Turn the colouring of a reply's code blocks off or back on.
     ToggleHighlight,
-    /// Open the theme list.
-    OpenThemes,
-    /// Move the theme list's cursor up and preview that theme.
-    ThemeUp,
-    /// Move the theme list's cursor down and preview that theme.
-    ThemeDown,
-    /// Keep the previewed theme and close the list.
-    ThemeKeep,
-    /// Put back the theme the list opened on and close it.
-    ThemeRestore,
     /// Suspend the screen to the shell.
     Suspend,
-    /// Drill into the selected Activity or Routines row.
-    Drill,
-    /// Return to the tab and row the last drill left.
-    DrillBack,
-    /// Open the selected list row's detail over the body.
+    /// Open the shown conversation's fields under the page.
     OpenDetail,
-    /// Close the detail and return to the list.
+    /// Close the conversation's fields.
     CloseDetail,
     /// Open the command menu.
     OpenPalette,
@@ -390,6 +382,14 @@ pub enum Action {
     PickRow,
     /// Send the standing approval the prompt's confirm line names.
     GrantConfirm,
+    /// Arm the card's answer under the cursor, or the least-granting one, sending nothing.
+    Arm,
+    /// Send the answer the card's first `Enter` armed.
+    SendArmed,
+    /// Take back the card's armed answer, sending nothing.
+    Disarm,
+    /// Leave the card's typed answer for its list of replies, keeping the words typed so far.
+    StopTyping,
     /// Leave the prompt's confirm line for the list, sending nothing.
     GrantBack,
     /// Append a character to the typed line.
@@ -440,12 +440,8 @@ pub enum Action {
     OpenEditor,
     /// Type `@` and open the file list that narrows as the operator types.
     OpenFileList,
-    /// Open the chat pane's bot picker.
-    ChatPick,
     /// Open the prompt that renames the conversation on screen.
     RenameConversation,
-    /// Choose the selected bot and read its conversation.
-    ChatChoose,
     /// Put the previous sent line in the chat draft.
     ChatHistoryUp,
     /// Put the next sent line, or the kept draft, in the chat draft.
@@ -461,8 +457,6 @@ pub enum Action {
 /// The facts a row's conditions read.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Cond {
-    /// The inbox tab is the active one.
-    pub inbox_tab: bool,
     /// The open item offers options.
     pub has_options: bool,
     /// The overlay is typing.
@@ -471,18 +465,10 @@ pub struct Cond {
     pub gone: bool,
     /// An answer is out.
     pub sending: bool,
-    /// The chat tab is the active one.
-    pub chat_tab: bool,
-    /// The chat pane's bot picker is open.
-    pub picking: bool,
     /// The menu's or the prompt's confirm line is drawn.
     pub confirming: bool,
     /// The chat draft is being typed and the character before its caret is a backslash.
     pub after_backslash: bool,
-    /// The body draws the detail column beside its list.
-    pub detail_column: bool,
-    /// A drill left a tab and row that Esc returns to.
-    pub drill_pending: bool,
     /// The chat draft holds no text.
     pub empty_draft: bool,
     /// The chat composer is held by a refusal no typed line can fix.
@@ -491,10 +477,20 @@ pub struct Cond {
     pub queued: bool,
     /// The chat draft's caret stands at a word start.
     pub word_start: bool,
-    /// The selected Activity row waits on an answer.
-    pub needs_you_row: bool,
     /// A failed run of a chat bot is in reach.
     pub failed_run: bool,
+    /// The prompt answers on the bot page's card.
+    pub on_card: bool,
+    /// The card holds an armed answer for the open item.
+    pub armed: bool,
+    /// The bots panel stands above the page and holds the keys.
+    pub stacked_panel: bool,
+    /// The page took the stacked panel's rows.
+    pub expanded: bool,
+    /// The bots panel keeps only the bots its filter names.
+    pub filtered: bool,
+    /// The page shows a bot.
+    pub bot_shown: bool,
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -503,24 +499,29 @@ pub struct Cond {
 
 /// Every row of the key map, in owner order.
 pub fn rows() -> impl Iterator<Item = &'static Row> {
-    SHELL_ROWS[..SHELL_SPLIT]
+    STACK_ROWS
         .iter()
+        .chain(SHELL_ROWS[..SHELL_SPLIT].iter())
         .chain(CHAT_ROWS)
         .chain(SHELL_ROWS[SHELL_SPLIT..].iter())
-        .chain(LIST_ROWS)
+        .chain(STACK_BACK_ROWS)
         .chain(OVERLAY_ROWS)
-        .chain(THEME_ROWS)
         .chain(HEALTH_ROWS)
 }
 
-/// The label of the key bound to the inbox tab, read from the key table so it is never typed twice.
-pub fn inbox_key() -> String {
+/// The label of the key that goes to the next bot that needs you, read from the key table.
+pub fn next_waiting_key() -> String {
+    main_key(Action::NextNeedsYou)
+}
+
+/// The label of the first main-context key bound to one action.
+fn main_key(action: Action) -> String {
     for row in rows() {
-        if row.context != Context::Main || row.action != Action::SelectTab(Tab::Inbox) {
+        if row.context != Context::Main || row.action != action {
             continue;
         }
         return match row.key {
-            KeyMatch::Exact(Key::Alt(c)) => format!("Alt+{c}"),
+            KeyMatch::Exact(Key::Alt(c)) => format!("Alt+{}", c.to_uppercase()),
             KeyMatch::Exact(Key::Ctrl(c)) => format!("Ctrl+{}", c.to_uppercase()),
             KeyMatch::Exact(Key::Char(c)) => format!("{c}"),
             _ => "?".to_string(),
@@ -559,12 +560,26 @@ pub fn resolve(stack: &[Context], key: &Key, cond: &Cond) -> Option<Action> {
     resolve_in(rows(), stack, key, cond)
 }
 
+/// The row a press of one exact key runs, found the way `resolve` finds its action: the nearest
+/// context first, then table order. A footer draws a row only when it is this row, so a label
+/// never names a key some nearer row takes.
+pub fn resolving_row(stack: &[Context], key: &Key, cond: &Cond) -> Option<&'static Row> {
+    for context in stack {
+        for row in rows() {
+            if row.context == *context && key_matches(row.key, key) && row_holds(row, cond) {
+                return Some(row);
+            }
+        }
+    }
+    None
+}
+
 /// The rows the palette lists, one per distinct label.
 pub fn palette_entries_in<'a>(rows: impl Iterator<Item = &'a Row>) -> Vec<&'a Row> {
     let mut labels: Vec<&'static str> = Vec::new();
     let mut entries: Vec<&'a Row> = Vec::new();
     for row in rows {
-        if !matches!(row.context, Context::Main | Context::Inbox | Context::List) {
+        if !matches!(row.context, Context::Main | Context::Panel | Context::Page) {
             continue;
         }
         if labels.contains(&row.label) {
@@ -578,7 +593,7 @@ pub fn palette_entries_in<'a>(rows: impl Iterator<Item = &'a Row>) -> Vec<&'a Ro
 
 /// The palette's entries, one per distinct label.
 pub fn palette_entries() -> Vec<&'static Row> {
-    palette_entries_in(SHELL_ROWS.iter().chain(LIST_ROWS).chain(OVERLAY_ROWS))
+    palette_entries_in(SHELL_ROWS.iter())
 }
 
 /// Whether every condition a row carries holds, so the footer draws only the rows whose conditions hold.
@@ -586,13 +601,39 @@ pub fn row_holds(row: &Row, cond: &Cond) -> bool {
     row.when.iter().all(|when| when_holds(*when, cond))
 }
 
-/// Whether a row is the selected list row's own action, which a footer line draws first.
+/// Whether a row is the focused zone's own `Enter`, which a footer line draws first: the panel's,
+/// the page's, or the question card's, whose `Enter` arms or sends the answer.
 pub fn leads(row: &Row) -> bool {
-    row.context == Context::List && row.key == KeyMatch::Exact(Key::Enter)
+    matches!(
+        row.context,
+        Context::Panel | Context::Page | Context::Card | Context::Overlay
+    ) && row.key == KeyMatch::Exact(Key::Enter)
+}
+
+/// The lowest rank `label_priority` gives, the plain keys a narrow footer drops first.
+pub const LOWEST_PRIORITY: u8 = 5;
+
+/// Whether a key's action still does what its label says while the open card is out of the
+/// window: paging, and the keys that leave the card or act on the whole screen. Every other card
+/// key answers the card, so off the window it brings the card back instead, and the footer does
+/// not offer it. Closing answers nothing, so it still closes, but a card the operator cannot see
+/// is not offered as one to close.
+pub fn acts_off_card(action: &Action) -> bool {
+    matches!(
+        action,
+        Action::PageUp
+            | Action::PageDown
+            | Action::Redraw
+            | Action::Suspend
+            | Action::Exit(_)
+            | Action::NextNeedsYou
+            | Action::ToggleFocus
+            | Action::OpenPalette
+    )
 }
 
 /// The order a footer line keeps a label in: the exit key first, the help key and the selected
-/// row's own action next, the other ways out, then the rest.
+/// row's own action next, the other ways out, then Tab, then the rest.
 pub fn label_priority(row: &Row) -> u8 {
     if leads(row) {
         return 2;
@@ -600,15 +641,30 @@ pub fn label_priority(row: &Row) -> u8 {
     match row.label {
         "Ctrl+D exit" => 1,
         "? help" => 2,
+        // Every surface Ctrl+C closes also closes on Esc, at most one Esc further away, so it is a
+        // second way out that ranks with Tab rather than ahead of it.
+        "Ctrl+C close" => 4,
         _ => match row.action {
-            Action::OpenHelp | Action::SendText => 2,
+            Action::OpenHelp
+            | Action::SendText
+            | Action::Arm
+            | Action::SendArmed
+            | Action::ExpandPage => 2,
             Action::PaletteBack
-            | Action::DrillBack
+            | Action::CollapsePage
+            | Action::FocusPanel
             | Action::GrantBack
+            | Action::Disarm
+            | Action::StopTyping
+            | Action::StopSend
+            | Action::ClearFilter
             | Action::Close
             | Action::Quit
             | Action::Exit(_) => 3,
-            _ => 4,
+            // Tab leaves a typed answer or draft in place, so it ranks above the plain keys and
+            // below every way out, which a narrow bar must never drop for it.
+            Action::ToggleFocus => 4,
+            _ => LOWEST_PRIORITY,
         },
     }
 }
@@ -624,10 +680,7 @@ pub fn palette_filtered_in<'a>(rows: impl Iterator<Item = &'a Row>, filter: &str
 
 /// The palette's entries whose label contains the filter, in table order.
 pub fn palette_filtered(filter: &str) -> Vec<&'static Row> {
-    palette_filtered_in(
-        SHELL_ROWS.iter().chain(LIST_ROWS).chain(OVERLAY_ROWS),
-        filter,
-    )
+    palette_filtered_in(SHELL_ROWS.iter(), filter)
 }
 
 /// The action of the first row with this label that is bound where the palette was opened, because one label can cover several rows.
@@ -651,7 +704,7 @@ pub fn description_of(label: &str) -> &'static str {
 /// bound there, else the first row with the label anywhere.
 ///
 /// One label can name two keys that do different things where each binds, as `d detail` does in a
-/// list and on the Chat tab, so a panel that lists the keys of one stack describes that stack's key.
+/// list and on the page, so a panel that lists the keys of one stack describes that stack's key.
 pub fn description_in(label: &str, stack: &[Context], cond: &Cond) -> &'static str {
     description_with(label, Some((stack, cond)))
 }
@@ -694,27 +747,29 @@ fn key_matches(key_match: KeyMatch, key: &Key) -> bool {
 /// Whether one condition holds for the given facts.
 fn when_holds(when: When, cond: &Cond) -> bool {
     match when {
-        When::InboxTab => cond.inbox_tab,
         When::NoOptions => !cond.has_options,
         When::Options => cond.has_options,
         When::NotTyping => !cond.typing,
         When::Typing => cond.typing,
         When::NotGone => !cond.gone,
         When::NotSending => !cond.sending,
-        When::ChatTab => cond.chat_tab,
-        When::Picking => cond.picking,
         When::AfterBackslash => cond.after_backslash,
         When::Confirming => cond.confirming,
         When::NotConfirming => !cond.confirming,
-        When::NoDetailColumn => !cond.detail_column,
-        When::DrillPending => cond.drill_pending,
         When::EmptyDraft => cond.empty_draft,
         When::NotHeld => !cond.held,
         When::Sending => cond.sending,
         When::NotQueued => !cond.queued,
         When::WordStart => cond.word_start,
-        When::NeedsYouRow => cond.needs_you_row,
         When::FailedRun => cond.failed_run,
+        When::OnCard => cond.on_card,
+        When::NotOnCard => !cond.on_card,
+        When::Armed => cond.armed,
+        When::NotArmed => !cond.armed,
+        When::StackedPanel => cond.stacked_panel,
+        When::Expanded => cond.expanded,
+        When::Filtered => cond.filtered,
+        When::BotShown => cond.bot_shown,
     }
 }
 

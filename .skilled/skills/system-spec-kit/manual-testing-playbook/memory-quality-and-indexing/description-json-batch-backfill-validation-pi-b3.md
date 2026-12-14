@@ -2,7 +2,7 @@
 title: "131 -- Description.json batch backfill validation (PI-B3)"
 description: "This scenario validates Description.json batch backfill validation (PI-B3) for `131`. It focuses on Confirm batch-generated folder descriptions exist and conform to schema."
 audited_post_018: true
-version: 1.6.1.0
+version: 1.6.2.0
 id: memory-quality-and-indexing-description-json-batch-backfill-validation-pi-b3
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -136,7 +136,6 @@ Command output for missing `description.json` paths and depth inventory:
     ".opencode/specs/skilled-agent-orchestration/z_archive/053-mcp-figma-transfer/003-mcp-figma-skill-removal/.backup-20260505-095158",
     ".opencode/specs/skilled-agent-orchestration/z_archive/091-commit-standards-and-retroactive-rewrite/002-commit-standards-definition/.backup-20260516-114328",
     ".opencode/specs/skilled-agent-orchestration/z_archive/091-commit-standards-and-retroactive-rewrite/003-sk-git-skill-update/.backup-20260516-114328",
-    ".opencode/specs/skilled-agent-orchestration/z_archive/091-commit-standards-and-retroactive-rewrite/004-cli-devin-rewrite-prompts/.backup-20260516-114328",
     ".opencode/specs/skilled-agent-orchestration/z_archive/091-commit-standards-and-retroactive-rewrite/005-retroactive-rewrite-execution/.backup-20260516-114328"
   ],
   "depthInventory": {

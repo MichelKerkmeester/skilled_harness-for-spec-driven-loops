@@ -45,7 +45,7 @@ Frontier node F-2-005 (depth 2), second pass: phase 002's `until` timeout and fa
 - `specs/system-skilled-bots/003-openbot-parity-build/002-routine-layer/spec.md:160,164`
 - `specs/system-skilled-bots/003-openbot-parity-build/002-routine-layer/plan.md:64,71,99,135`
 - `specs/system-skilled-bots/003-openbot-parity-build/004-computer-exposure/spec.md:147`
-- `specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:41-44`
+- `specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:41-44`
 - `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts:153,529-556,561-568,932`
 - `cargo --version` → `cargo 1.92.0 (344c4567c 2025-10-21)`
 - `rustc --version` → `rustc 1.92.0 (ded5c06cf 2025-12-08)`

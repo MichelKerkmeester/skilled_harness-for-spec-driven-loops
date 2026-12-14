@@ -16,11 +16,11 @@ This iteration establishes the baseline for the whole node: what OpenBot's *Apps
 
 ## Findings
 
-1. OpenBot's **app** is a connected account, not a plugin: the API describes connections as "a person's connections to apps: the accounts they signed in with so their Bots can act there for them, and an app's one shared account when an administrator connects it for everybody". [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:63]
-2. The **vault** is deliberately *not* one of the eight primitives. It "sits beside the eight, in your settings", holds saved logins and keys, and "a Bot never sees what is in it"; apps and the computer "both draw on the vault, and neither keeps secrets of its own". [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:105]
-3. The vault page is **two stores behind one page**: logins are the private sign-in form's in both editions, keys are the personal edition's own, and the team edition keeps an admin's keys under Admin while a member stores none. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/components/vault/vault-page.tsx:10]
-4. OpenBot's **computer** is a per-identity container with a browser, a command line and files that persist between tasks, and it is keyed by `person:<id>` or `bot:<id>`; each computer gets its own `HMAC-SHA256(COMPUTER_TOKEN, label)` so a bot that reads its own computer's token can open that computer and no other. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/shared/computer-token.ts:6]
-5. The computer has a **human handoff** built in: a durable, request-scoped browser handoff with `waiting | taken | completed | cancelled | expired | interrupted`, and a secret request where a person types a value into the page and the bot never reads it. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/shared/computer-control.ts:1]
+1. OpenBot's **app** is a connected account, not a plugin: the API describes connections as "a person's connections to apps: the accounts they signed in with so their Bots can act there for them, and an app's one shared account when an administrator connects it for everybody". [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:63]
+2. The **vault** is deliberately *not* one of the eight primitives. It "sits beside the eight, in your settings", holds saved logins and keys, and "a Bot never sees what is in it"; apps and the computer "both draw on the vault, and neither keeps secrets of its own". [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:105]
+3. The vault page is **two stores behind one page**: logins are the private sign-in form's in both editions, keys are the personal edition's own, and the team edition keeps an admin's keys under Admin while a member stores none. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/vault/vault-page.tsx:10]
+4. OpenBot's **computer** is a per-identity container with a browser, a command line and files that persist between tasks, and it is keyed by `person:<id>` or `bot:<id>`; each computer gets its own `HMAC-SHA256(COMPUTER_TOKEN, label)` so a bot that reads its own computer's token can open that computer and no other. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-token.ts:6]
+5. The computer has a **human handoff** built in: a durable, request-scoped browser handoff with `waiting | taken | completed | cancelled | expired | interrupted`, and a secret request where a person types a value into the page and the bot never reads it. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-control.ts:1]
 6. Skilled bots **declares** a posture but has no store behind it: `BOT.md` frontmatter accepts `isolation`, `sandbox` and `secrets` as three declared strings on a `Posture` block. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:52]
 7. Of those three, only two are acted on. `posture.ts` resolves `sandbox` against the executor matrix and refuses a kind that cannot honor it; `secrets` is carried through the definition and never resolved to any store. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/posture.ts:99]
 8. Skilled's only secret machinery is a **leak guard, not a vault**: `collectKnownSecrets` harvests env vars and `.env*` values that look like secrets, and `findSecretLiteral` refuses text that contains one before it reaches a prompt, a question/answer or a delivery message. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:249]
@@ -45,12 +45,12 @@ This iteration establishes the baseline for the whole node: what OpenBot's *Apps
 
 ## Sources Consulted
 
-- specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:1-181
-- specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:63
-- specs/system-skilled-bots/context/OpenBot-main/app/src/components/vault/vault-page.tsx:1-60
-- specs/system-skilled-bots/context/OpenBot-main/app/src/components/manage/credentials-page.tsx:1-50
-- specs/system-skilled-bots/context/OpenBot-main/shared/computer-token.ts:1-50
-- specs/system-skilled-bots/context/OpenBot-main/shared/computer-control.ts:1-70
+- specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:1-181
+- specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:63
+- specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/vault/vault-page.tsx:1-60
+- specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/manage/credentials-page.tsx:1-50
+- specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-token.ts:1-50
+- specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-control.ts:1-70
 - .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:1-107
 - .skilled/skills/system-skilled-bots/runtime/lib/posture.ts:1-110
 - .skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:1-70

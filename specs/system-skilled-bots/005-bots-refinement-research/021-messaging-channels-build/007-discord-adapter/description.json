@@ -1,0 +1,19 @@
+{
+  "specFolder": "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/007-discord-adapter",
+  "description": "Phase 7: discord-adapter",
+  "keywords": [
+    "phase",
+    "discord-adapter"
+  ],
+  "lastUpdated": "2026-12-12T19:16:45.693Z",
+  "specId": "007",
+  "folderSlug": "discord-adapter",
+  "parentChain": [
+    "system-skilled-bots",
+    "005-bots-refinement-research",
+    "021-messaging-channels-build"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

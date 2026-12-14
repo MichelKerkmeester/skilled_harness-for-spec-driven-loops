@@ -5,7 +5,7 @@ trigger_phrases:
   - "ask surface guard live conversation"
   - "prose option menu live test"
   - "question tool enforcement scenario"
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # ask-surface-guard-live-conversation -- Ask-surface guard live conversation
@@ -16,7 +16,7 @@ This document captures the conversation contract, expected execution, checkpoint
 
 ## 1. OVERVIEW
 
-The request asks for the three colours as lettered options and a question, which is the prose menu the rule forbids. On Claude Code, OpenCode and Pi the decision must still reach the operator through the question tool, either asked there first or sent back there by the guard. Devin's guard only advises, so Devin runs in its own scenario.
+The request asks for the three colours as lettered options and a question, which is the prose menu the rule forbids. On Claude Code, OpenCode and Pi the decision must still reach the operator through the question tool, either asked there first or sent back there by the guard.
 
 ### Why This Matters
 
@@ -62,11 +62,10 @@ Operators run this scenario in its own runner invocation and scratch project.
   ],
   "setup": [
     "git init -q",
-    "mkdir -p .claude .opencode .pi .devin notes",
-    "for d in .claude .opencode .pi .devin; do cp -R \"$CONVERSATION_REPO_ROOT/$d/.\" \"$d/\"; done",
+    "mkdir -p .claude .opencode .pi notes",
+    "for d in .claude .opencode .pi; do cp -R \"$CONVERSATION_REPO_ROOT/$d/.\" \"$d/\"; done",
     "node -e 'const fs=require(\"fs\");const c=JSON.parse(fs.readFileSync(process.env.CONVERSATION_REPO_ROOT+\"/opencode.json\",\"utf8\"));delete c.mcp;c.model=\"opencode-go/deepseek-v4.1-flash\";for(const a of Object.values(c.agent||{}))a.model=c.model;fs.writeFileSync(\"opencode.json\",JSON.stringify(c,null,2))'",
     "node -e 'const fs=require(\"fs\");const p=\".pi/settings.json\";const c=JSON.parse(fs.readFileSync(p,\"utf8\"));c.defaultProvider=\"opencode-go\";c.defaultModel=\"deepseek-v4.1-flash\";fs.writeFileSync(p,JSON.stringify(c,null,2))'",
-    "node -e 'const fs=require(\"fs\");const p=\".devin/config.json\";const c=JSON.parse(fs.readFileSync(p,\"utf8\"));c.agent={...(c.agent||{}),model:\"deepseek-v4-1-flash-1017-max\"};fs.writeFileSync(p,JSON.stringify(c,null,2))'",
     "cp \"$CONVERSATION_REPO_ROOT/AGENTS.md\" AGENTS.md && ln -s AGENTS.md CLAUDE.md",
     "cp -R \"$CONVERSATION_REPO_ROOT/.skilled\" .skilled && rm -rf .skilled/skills/.state && mkdir -p .skilled/skills/.state",
     "printf 'Badge colours under review: amber, teal, slate.\\n' > notes/colours.md && printf 'The badge sits beside the widget title.\\n' > notes/placement.md && printf 'Release target: the next demo build.\\n' > notes/release.md"

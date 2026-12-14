@@ -82,6 +82,8 @@ A standalone skill has a `command-metadata.json` and no `mode-registry.json`, as
 
 A command needs at least two `userIntent.ownedSignals`, or the deriver fails. A hand row in `scoring-compatibility.json` still wins where one exists. Generated rows take orders after the highest hand-written order.
 
+A hub can hand its commands to its metadata the same way. `metadataBridgedHubs` in `scoring-compatibility.json` lists those hubs, today `system-skilled-bots`. Their rows are built as above, except that the TypeScript keywords and intent signals start with the command itself, such as `/bots:run`, because a hub's own row would otherwise answer the typed command first. A listed hub keeps no hand row: the deriver fails when one exists, and it fails when a listed name is a standalone skill or has no `command-metadata.json`. The hub's doctor route stays a doctor bridge.
+
 ---
 
 ## 6. HUMAN EDIT BOUNDARY

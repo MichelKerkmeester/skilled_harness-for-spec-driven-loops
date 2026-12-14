@@ -206,7 +206,7 @@
     ],
     "causal_summary": "A parked run's question reaches only a desktop notice today, because `desktop` is the one delivery channel [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/delivery.ts:45]",
     "created_at": "2026-11-26T00:00:19Z",
-    "last_save_at": "2026-12-06T10:16:45.760Z",
+    "last_save_at": "2026-12-12T16:53:54.384Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -217,11 +217,11 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:edf8b15fcc1c4d674af96fcb8dbf6cd7b83bf1d55b11a069997a12aee0a72712",
+    "source_fingerprint": "sha256:74f46e236eb08e16598ae1ced98e04bc5ec61f1e4d1ff4c65ee6d9bbeb6eae66",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "76084aca838052b58a90d344d0983d3166b250abe6afabd0bcc5c6fb6097e127",
-      "plan.md": "56e8d0f4d49ebdbeb051c6129a2ed224b6ea04e7930ec288f3637edc664d94a6",
+      "plan.md": "d3becf604e002ab6fbbfbf2063e366f671d88ebf53a0898135912fbb4a798ca3",
       "tasks.md": "4c7a21384c730d8c08b228885014c8da23fe9cf89de81ec8477a906e1f2a35c2",
       "implementation-summary.md": "7e862d611257bd6dc36c332cdb8725605bde9c21922a6014912569a0d28f9253"
     },

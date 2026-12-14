@@ -16,7 +16,7 @@ use super::support::*;
 use bots_tui::app::App;
 use bots_tui::cli::{chat_send, chat_transcript};
 use bots_tui::components::footer_keys;
-use bots_tui::ids::{Surface, Tab};
+use bots_tui::ids::Surface;
 use bots_tui::keys::{self, FooterLine, Key};
 use bots_tui::model::{Message, Role, Transcript};
 use bots_tui::state::{
@@ -40,7 +40,6 @@ fn chat_state(cols: u16, rows: u16) -> State {
 fn app_on_chat<'t>(terminal: &'t mut Terminal<TestBackend>, fx: &Fixture) -> App<'t, TestBackend> {
     let mut app = App::new(terminal, fx.program.clone(), Options::default());
     app.state.size = Size { cols: 80, rows: 24 };
-    app.state.active_tab = Tab::Chat;
     app.state.chat_view.bot = Some(hello());
     app
 }
@@ -221,14 +220,15 @@ fn exit_4_puts_the_draft_back_and_sends_once_more() {
     );
 }
 
-/// The main context draws the shell's keys and the chat pane's scroll, type and picker keys.
+/// The main context draws the shell's keys and the chat pane's scroll, type and title keys.
 #[test]
 fn keys_main_lines() {
     let state = chat_state(80, 24);
     let one = footer_keys::key_line(&state, FooterLine::One, 80);
     let two = footer_keys::key_line(&state, FooterLine::Two, 80);
-    assert_eq!(one, "Alt+1..4 tabs · ↑↓ scroll · Enter type");
-    assert_eq!(two, "/ commands · ? help · b bot · t title · Ctrl+D exit");
+    // The page is opened over the stacked bots panel, so `Esc` gives the list back.
+    assert_eq!(one, "Enter type · Tab bots · ↑↓ scroll · Esc list");
+    assert_eq!(two, "/ commands · ? help · t title · Ctrl+D exit");
     assert_labels_drawn(&state, &one, &two);
 }
 
@@ -242,7 +242,7 @@ fn keys_typing_lines() {
     let two = footer_keys::key_line(&state, FooterLine::Two, 80);
     assert_eq!(
         one,
-        "Enter send · Ctrl+J new line · Esc leave · ? every key"
+        "Enter send · Ctrl+J new line · Esc leave · ? every key · Tab bots"
     );
     assert_eq!(two, "Ctrl+D exit");
     assert_labels_drawn(&state, &one, &two);
@@ -280,21 +280,9 @@ fn keys_sending_lines() {
     let two = footer_keys::key_line(&state, FooterLine::Two, 80);
     assert_eq!(
         one,
-        "Enter queue · Ctrl+J new line · Esc stop · ? every key"
+        "Enter queue · Ctrl+J new line · Esc stop · ? every key · Tab bots"
     );
     assert_eq!(two, "Ctrl+D exit");
-    assert_labels_drawn(&state, &one, &two);
-}
-
-/// The picker draws its own select, choose and close keys in place of the typing ones.
-#[test]
-fn keys_picking_lines() {
-    let mut state = chat_state(80, 24);
-    state.chat_view.mode = ChatMode::Picking;
-    let one = footer_keys::key_line(&state, FooterLine::One, 80);
-    let two = footer_keys::key_line(&state, FooterLine::Two, 80);
-    assert_eq!(one, "↑↓ select · Enter choose · Esc close");
-    assert_eq!(two, "Ctrl+C close · Ctrl+D exit");
     assert_labels_drawn(&state, &one, &two);
 }
 
@@ -319,9 +307,10 @@ fn worker_reads_go_on_while_a_send_is_out() {
     assert_eq!(app.state.status.last_ok_at, Some(now()));
     assert!(app.state.chat_view.sending.is_some());
     let bar = &draw_frame(&app.state, 80, 24)[0];
-    // The strip names the age of the read that landed while the send was out.
+    // The header line counts what the read that landed while the send was out says waits on
+    // you, and names that read's age at its right end.
     assert!(
-        bar.trim_end().ends_with("read 0s ago"),
+        bar.starts_with(" bots  ? 2 need you") && bar.trim_end().ends_with("read 0s ago"),
         "the bar does not name the landed read: {bar}"
     );
 
@@ -339,8 +328,8 @@ fn worker_reads_go_on_while_a_send_is_out() {
     );
     let bar = &draw_frame(&app.state, 80, 24)[0];
     assert!(
-        bar.trim_end().ends_with("read 0s ago"),
-        "the bar drops the age of the newest read: {bar}"
+        bar.starts_with(" bots  ? 2 need you") && bar.trim_end().ends_with("read 0s ago"),
+        "the bar drops the count of the newest read: {bar}"
     );
 
     kill_group_of(&fx);
@@ -448,21 +437,32 @@ fn draft_of(len: usize, first: &str, last: &str) -> String {
 }
 
 /// The row the input frame's top edge draws, which names the bot the draft goes to after its
-/// corner, so the rows it frames can be counted.
+/// corner, so the rows it frames can be counted. The ruled page draws a plain rule where the boxed
+/// one draws the corner, and the pane's own title higher up names the bot too, so the last row
+/// that names it is the composer's.
 fn top_rule_row(frame: &[String]) -> usize {
-    let head = format!("\u{256d}\u{2500} {HELLO} ");
+    let boxed = format!("\u{256d}\u{2500} {HELLO} ");
+    let ruled = format!("\u{2500}\u{2500} {HELLO} ");
     frame
         .iter()
-        .position(|row| inner(row).starts_with(&head))
+        .rposition(|row| {
+            let inside = inner(row);
+            inside.starts_with(&boxed) || inside.starts_with(&ruled)
+        })
         .expect("the input frame's top edge is drawn")
 }
 
 /// The row the input frame's bottom edge draws under the draft, so the rows it frames can be
-/// counted.
+/// counted: the first row under the top edge that is a rule alone, or that opens on the boxed
+/// corner.
 fn bottom_rule_row(frame: &[String]) -> usize {
-    frame
-        .iter()
-        .rposition(|row| row.trim_start().starts_with('\u{2570}'))
+    let top = top_rule_row(frame);
+    (top + 1..frame.len())
+        .find(|y| {
+            let inside = inner(&frame[*y]);
+            inside.starts_with('\u{2570}')
+                || (!inside.is_empty() && inside.chars().all(|cell| cell == '\u{2500}'))
+        })
         .expect("the input frame's bottom edge is drawn")
 }
 
@@ -540,18 +540,20 @@ fn ui_06_a_long_draft_draws_6_rows_and_counts_the_rest() {
 /// keeps three rows, so a body of nine rows still draws three transcript rows.
 #[test]
 fn ui_06_a_long_draft_leaves_three_transcript_rows() {
-    let mut state = base(80, 13);
+    // The opened page keeps the strip and the rule it shares above it from 15 rows, so 80x15
+    // leaves the nine body rows 80x13 left before the bots panel stacked.
+    let mut state = base(80, 15);
     land(&mut state, Surface::Chat, Payload::Chat(ten_messages()));
     state.chat_view.mode = ChatMode::Typing;
     state.chat_view.draft = draft_of(700, "alphaword", "omegaword");
     state.chat_view.caret = state.chat_view.draft.chars().count();
-    assert_eq!(state.body_rows(), 9, "80x13 leaves a body of nine rows");
+    assert_eq!(state.body_rows(), 9, "80x15 leaves a body of nine rows");
 
-    let frame = draw_frame(&state, 80, 13);
+    let frame = draw_frame(&state, 80, 15);
     let caption = frame
         .iter()
-        .position(|row| row.contains("10 messages"))
-        .expect("the chat caption is drawn");
+        .position(|row| row.trim_matches([' ', '\u{2500}']).starts_with(HELLO))
+        .expect("the page title is drawn");
     let top = top_rule_row(&frame);
     let transcript = &frame[caption + 2..top];
     assert_eq!(
@@ -815,6 +817,8 @@ fn send_reads_back_through_the_transcript() {
     assert_eq!(app.handle(Msg::Tick { now: now() }), None);
     assert!(app.settle(Duration::from_secs(10)), "the first reads land");
 
+    // The operator opens the page over the stacked bots panel to read the conversation.
+    app.state.page_expanded = true;
     let drawn = draw_frame(&app.state, 80, 24).join("\n");
     assert!(
         drawn.contains("what changed on main since yesterday?"),
@@ -901,12 +905,6 @@ fn ui_12_the_working_line_counts_the_seconds_since_the_send() {
         drawn.iter().any(|row| row.contains("working\u{2026} 3s")),
         "no working line counts the seconds: {drawn:#?}"
     );
-    assert!(
-        drawn
-            .iter()
-            .any(|row| row.trim() == format!("{HELLO} \u{b7} 4 messages \u{b7} working")),
-        "the caption does not name the send at work: {drawn:#?}"
-    );
 
     let ascii = draw_with(
         &state,
@@ -933,8 +931,8 @@ fn ui_12_a_short_window_keeps_the_working_line() {
     let mut state = chat_state(80, 8);
     assert_eq!(
         state.chat.rows.messages.len(),
-        4,
-        "the transcript holds four messages"
+        2,
+        "the page holds the shown bot's two turns"
     );
     state.chat_view.mode = ChatMode::Typing;
     for c in "ping".chars() {
@@ -969,8 +967,8 @@ fn ui_12_a_four_and_five_row_window_keeps_the_working_line() {
         let mut state = chat_state(80, rows);
         assert_eq!(
             state.chat.rows.messages.len(),
-            4,
-            "the transcript holds four messages at 80x{rows}"
+            2,
+            "the page holds the shown bot's two turns at 80x{rows}"
         );
         state.chat_view.mode = ChatMode::Typing;
         for c in "ping".chars() {
@@ -1130,6 +1128,8 @@ fn ui_15_a_draft_equal_to_the_newest_line_is_not_stored_twice() {
 #[test]
 fn ui_11_a_scrolled_window_counts_the_newer_messages_below_it() {
     let mut state = base(80, 24);
+    // No ask waits, so the transcript's last row stands right above the pane's blank.
+    state.inbox.rows.clear();
     let transcript = ten_messages();
     let texts: Vec<String> = transcript
         .messages
@@ -1260,23 +1260,24 @@ fn ui_11_one_up_press_at_the_head_draws_no_zero_count() {
 /// left readable only by its facts line.
 #[test]
 fn ui_11_a_five_row_window_shows_every_message_text_while_scrolling() {
-    let mut state = base(80, 14);
+    // 80x13 keeps nine body rows once the composer takes its rule and its line alone.
+    let mut state = base(80, 13);
     land(&mut state, Surface::Chat, Payload::Chat(ten_messages()));
     assert_eq!(state.chat_view.mode, ChatMode::Main);
     assert_eq!(
         bots_tui::layout::chat::chat_window_rows(&state),
         5,
-        "80x14 gives the transcript a five-row window"
+        "80x13 gives the transcript a five-row window"
     );
 
-    let mut frames = vec![draw_frame(&state, 80, 14)];
+    let mut frames = vec![draw_frame(&state, 80, 13)];
     loop {
         let before = state.chat_view.scroll_from_bottom;
         update(&mut state, Msg::Key(Key::Up));
         if state.chat_view.scroll_from_bottom == before {
             break;
         }
-        frames.push(draw_frame(&state, 80, 14));
+        frames.push(draw_frame(&state, 80, 13));
     }
 
     // The first Up press hides only the newest message's facts line, so no message is below the
@@ -1316,7 +1317,11 @@ fn ui_11_a_five_row_window_shows_every_message_text_while_scrolling() {
 /// rather than trading it for a marker that counts nothing.
 #[test]
 fn ui_11_a_transcript_that_fits_does_not_scroll() {
-    let mut state = base(80, 22);
+    // 80x26 keeps the 18 body rows 80x22 kept before the strip and its rule stood above the
+    // page and the titled frame's rule under the header took one more.
+    let mut state = base(80, 24);
+    // No ask waits, so the folded ask row takes none of the window.
+    state.inbox.rows.clear();
     land(
         &mut state,
         Surface::Chat,
@@ -1331,7 +1336,7 @@ fn ui_11_a_transcript_that_fits_does_not_scroll() {
     assert_eq!(
         bots_tui::layout::chat::chat_window_rows(&state),
         13,
-        "80x22 gives the transcript a thirteen-row window"
+        "80x24 gives the transcript a thirteen-row window"
     );
 
     update(&mut state, Msg::Key(Key::Up));
@@ -1340,7 +1345,7 @@ fn ui_11_a_transcript_that_fits_does_not_scroll() {
         "a transcript that fits its window has nothing above it to scroll to"
     );
 
-    let frame = draw_frame(&state, 80, 22);
+    let frame = draw_frame(&state, 80, 24);
     assert!(
         !frame.iter().any(|row| row.contains("newer")),
         "no row counts newer messages over a transcript that fits: {frame:#?}"
@@ -1476,7 +1481,7 @@ fn ui_11_every_window_and_scroll_step_draws_a_message_text() {
 /// A reason with no sentence of its own reads as its reason and detail.
 #[test]
 fn a_chat_read_refusal_reads_as_a_sentence_with_a_step() {
-    let step = "Press b to choose another bot, or run /bots:create.";
+    let step = "Pick another bot in the bots list, or run /bots:create.";
     for (reason, sentence) in [
         ("bot-unknown", "hello is not a bot in this repository."),
         ("odd-thing", "odd-thing: hello"),

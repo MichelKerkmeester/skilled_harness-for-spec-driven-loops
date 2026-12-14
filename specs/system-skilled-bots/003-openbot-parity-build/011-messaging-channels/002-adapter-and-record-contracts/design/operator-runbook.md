@@ -43,9 +43,9 @@ A delivery target in a bot's definition names the chat a parked prompt goes to: 
 
 | Item | Detail |
 |------|--------|
-| Credential | A bot token, created by the operator in BotFather [SOURCE: specs/system-skilled-bots/context/rakazo-main/docs/hosted-telegram.md:17] |
+| Credential | A bot token, created by the operator in BotFather [SOURCE: specs/system-skilled-bots/context/repositories/rakazo-main/docs/hosted-telegram.md:17] |
 | Scopes | None. A bot token is all-or-nothing |
-| Public URL | None. The transport long-polls `getUpdates` and clears any webhook first [SOURCE: specs/system-skilled-bots/context/tinychannels-main/src/providers/telegram/channel_core.rs:267-272] |
+| Public URL | None. The transport long-polls `getUpdates` and clears any webhook first [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/telegram/channel_core.rs:267-272] |
 | Group use | Approvals in a group are refused `channel-group-approval`. A direct chat with the bot is the supported path |
 
 ```text
@@ -60,7 +60,7 @@ Then send `482913` to the bot from the chat to link. The bot answers with catalo
 | Check | How | Pass |
 |-------|-----|------|
 | Preflight | `bots secret list` and `bots channel list` | `telegram` is listed in both, and the channel row reads `enabled` |
-| Health | `bots channel listen telegram` calls `getMe` once before its first poll [SOURCE: specs/system-skilled-bots/context/tinychannels-main/src/providers/telegram/channel_core.rs:331] | The first stderr line reads `bots: telegram ready as @<bot username>` |
+| Health | `bots channel listen telegram` calls `getMe` once before its first poll [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/telegram/channel_core.rs:331] | The first stderr line reads `bots: telegram ready as @<bot username>` |
 | Rotation | Revoke the token in BotFather, then `printf '%s\n' "$NEW" \| bots secret set telegram` | No restart. The token is read at every poll and every send, so the next poll uses the new one |
 
 ---
@@ -69,10 +69,10 @@ Then send `482913` to the bot from the chat to link. The bot answers with catalo
 
 | Item | Detail |
 |------|--------|
-| Credentials | Two. An app-level `xapp-` token from Socket Mode, and a bot `xoxb-` token from installing the app [SOURCE: specs/system-skilled-bots/context/turnstone-main/turnstone/channels/slack/config.py:17-29] |
-| Scopes | Bot token: `chat:write`, `im:history` and `channels:history`. Events: `message.im` and `message.channels`. This is the subset of the reference's list that direct messages and one channel need. Its other scopes serve reactions and slash commands, which this phase does not use [SOURCE: specs/system-skilled-bots/context/turnstone-main/docs/channels.md:141-147]. The app-level token needs `connections:write`, which no reference file states and the Slack app settings page asks for when Socket Mode is enabled. **Confirm on the settings page** |
+| Credentials | Two. An app-level `xapp-` token from Socket Mode, and a bot `xoxb-` token from installing the app [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/channels/slack/config.py:17-29] |
+| Scopes | Bot token: `chat:write`, `im:history` and `channels:history`. Events: `message.im` and `message.channels`. This is the subset of the reference's list that direct messages and one channel need. Its other scopes serve reactions and slash commands, which this phase does not use [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/docs/channels.md:141-147]. The app-level token needs `connections:write`, which no reference file states and the Slack app settings page asks for when Socket Mode is enabled. **Confirm on the settings page** |
 | Interactivity | Interactivity must be on, so a button press arrives as `block_actions` over the socket |
-| Public URL | None. Socket Mode opens an outbound socket [SOURCE: specs/system-skilled-bots/context/turnstone-main/docs/channels.md:128-130] |
+| Public URL | None. Socket Mode opens an outbound socket [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/docs/channels.md:128-130] |
 
 ```text
 $ printf '%s\n' "$SLACK_APP_TOKEN" | bots secret set slack-app-token
@@ -85,7 +85,7 @@ $ bots channel listen slack
 | Check | How | Pass |
 |-------|-----|------|
 | Preflight | `bots secret list` | Both `slack-app-token` and `slack-app-token-bot` are listed |
-| Health | `listen slack` calls `auth.test` with the bot token, then `apps.connections.open` with the app token [SOURCE: specs/system-skilled-bots/context/tinychannels-main/src/providers/slack/api.rs:58-65] | The first stderr line reads `bots: slack ready as <bot user id>` |
+| Health | `listen slack` calls `auth.test` with the bot token, then `apps.connections.open` with the app token [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/slack/api.rs:58-65] | The first stderr line reads `bots: slack ready as <bot user id>` |
 | Rotation | Regenerate the token in the app settings, then set the same secret name again | The bot token takes effect at the next send. The app token takes effect at the next reconnect, so restart `listen slack` to apply it at once |
 
 ---
@@ -94,7 +94,7 @@ $ bots channel listen slack
 
 | Item | Detail |
 |------|--------|
-| Credential | None held by this runtime. A local `signal-cli` daemon holds the registered or linked account [SOURCE: specs/system-skilled-bots/context/openhuman-main/docs/gitbooks/en/features/channels.md:64] |
+| Credential | None held by this runtime. A local `signal-cli` daemon holds the registered or linked account [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/docs/gitbooks/en/features/channels.md:64] |
 | The account | Stored as the secret `signal`, the number in E.164 form, because the config has no other place for it (`records.md` section 1.1) |
 | The daemon | `signal-cli daemon --http 127.0.0.1:8080`, the fixed address this phase reads. It listens on localhost only, so no public URL |
 | Lost messages | A message that arrives while `listen signal` is stopped may be lost. `inbound-sequence.md` section 4 marks this UNKNOWN |
@@ -109,7 +109,7 @@ $ bots channel listen signal
 
 | Check | How | Pass |
 |-------|-----|------|
-| Preflight | `curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8080/api/v1/check` | Prints `200` [SOURCE: specs/system-skilled-bots/context/tinychannels-main/src/providers/signal/config.rs:86] |
+| Preflight | `curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8080/api/v1/check` | Prints `200` [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/signal/config.rs:86] |
 | Health | `listen signal` calls the same check first | The first stderr line reads `bots: signal ready as +15550100`. A refused connection exits 4 with `bots: channel-daemon-unreachable` |
 | Rotation | A new number is a new registration in signal-cli. Set the secret to the new number and restart `listen signal` | The SSE query names the account, so the restart is what applies it |
 
@@ -119,8 +119,8 @@ $ bots channel listen signal
 
 | Item | Detail |
 |------|--------|
-| Credentials | A Cloud API access token, the Meta app secret, a verify token the operator invents and the sending number's `phone_number_id` [SOURCE: specs/system-skilled-bots/context/tinychannels-main/src/providers/whatsapp/channel.rs:31-39] |
-| Permissions | `whatsapp_business_messaging` and `whatsapp_business_management` on the token [SOURCE: specs/system-skilled-bots/context/rakazo-main/docs/hosted-whatsapp-launch.md:115] |
+| Credentials | A Cloud API access token, the Meta app secret, a verify token the operator invents and the sending number's `phone_number_id` [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/whatsapp/channel.rs:31-39] |
+| Permissions | `whatsapp_business_messaging` and `whatsapp_business_management` on the token [SOURCE: specs/system-skilled-bots/context/repositories/rakazo-main/docs/hosted-whatsapp-launch.md:115] |
 | Public URL | Required. The webhook listener binds `127.0.0.1:8787`, and an operator-run HTTPS tunnel forwards the public URL to it. This is the one transport with that prerequisite |
 | Business account | A Meta business account with the number added. Without it no webhook is delivered |
 | The 24-hour window | Meta delivers a free-form message only within 24 hours of the person's last message. Outside it the API accepts the call and then reports the send as `failed` on a `statuses` entry, which `inbound-sequence.md` section 5 maps onto the queue entry and the run record. A prompt sent outside the window therefore reads `failed` in `bots status` rather than `delivered`, and the person never saw it. Template messages would reach them and this phase does not send any, so the runbook's advice is to answer inside the window or to ask the operator to run `bots answer` on the host |

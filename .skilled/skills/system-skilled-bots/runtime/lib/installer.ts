@@ -56,18 +56,21 @@ import { approveDefinition, digestOf } from './approval.js';
 import { readWorkflowWithDigest, workflowFilePath } from './chain.js';
 import { translateCron, translateCronStarts } from './cron-translator.js';
 import { BOT_ID_PATTERN, definitionPath, parseDefinition } from './definition.js';
+import { METERED_KEYS } from './dispatch.js';
+import { INTAKE_PROVIDERS } from './event-adapters.js';
 import { DEFAULT_INTAKE_PORT, pollStartExpressions } from './event-intake.js';
 import { CLICKUP_TEAM_ID_PATTERN } from './event-poll-clickup.js';
 import { findOnPath, HOST_TOOLS } from './host-tools.js';
 import { identityGuard, identityKey, PINNED_IDENTITY_ENV, shellIdentityGuard } from './identity.js';
 import { buildBotLabel, buildDaemonLabel, buildDrainLabel, buildIntakeLabel, buildListenLabel, buildTunnelLabel, LABEL_PREFIX, parseLabel, RESERVED_BOT_IDS } from './label.js';
-import { FULL_ACCESS_ENV, pinnedFromPlist, renderBotPlist, renderDaemonPlist, renderDrainPlist, renderIntakePlist, renderListenPlist, renderTunnelPlist, sameSchedule, scheduleFromPlist, SIGNAL_DAEMON_ADDRESS, stateHomeFromPlist, TUNNEL_NAME_PATTERN, WHATSAPP_LISTEN_PORT } from './plist-render.js';
+import { FULL_ACCESS_ENV, pinnedFromPlist, QUICK_TUNNEL_WARNING, renderBotPlist, renderDaemonPlist, renderDrainPlist, renderIntakePlist, renderListenPlist, renderTunnelPlist, sameSchedule, scheduleFromPlist, SIGNAL_DAEMON_ADDRESS, stateHomeFromPlist, SMS_LISTEN_PORT, TEAMS_LISTEN_PORT, TUNNEL_NAME, TUNNEL_NAME_PATTERN, WEBPUSH_LISTEN_PORT, WHATSAPP_LISTEN_PORT } from './plist-render.js';
 import { validatePosture } from './posture.js';
+import { processStopping } from './process-stop.js';
 import { readRepoConfig } from './repo-config.js';
 import { listClaimed, listInbox, queueFolders } from './request-queue.js';
 import { checkStartsFloor, cronExpressions } from './routine.js';
 import { resolveBotContext } from './run-context.js';
-import { loadSkills } from './skills.js';
+import { loadSkillReferences, loadSkills } from './skills.js';
 import { schedulePeriodSeconds } from './slot-accounting.js';
 import {
   agentLogFile,
@@ -88,7 +91,8 @@ import {
   writeStateFile,
 } from './state-root.js';
 import { readSwitch } from './switches.js';
-import { runSystemctl, systemdSeams } from './systemd-seams.js';
+import { parsePlistXml } from './systemd-render.js';
+import { runSystemctl, SYSTEMD_DOMAIN, systemdSeams } from './systemd-seams.js';
 
 import type { Translation } from './cron-translator.js';
 import type { BotDefinition } from './definition.js';
@@ -110,8 +114,19 @@ export const LISTEN_ID_PREFIX = 'listen:';
 /** The prefix of the id an install, enable or uninstall uses for the Signal daemon's kept-alive job, as in `daemon:signal`. */
 export const DAEMON_ID_PREFIX = 'daemon:';
 
-/** The prefix of the id an install, enable or uninstall uses for the WhatsApp tunnel's kept-alive job, as in `tunnel:whatsapp`. */
+/** The prefix of the id an install, enable or uninstall uses for a tunnel's kept-alive job, as in `tunnel:whatsapp` or `tunnel:intake`. */
 export const TUNNEL_ID_PREFIX = 'tunnel:';
+
+/** The id of the event intake's tunnel job, the public side GitHub and the other providers post their webhooks through. */
+export const INTAKE_TUNNEL_ID = `${TUNNEL_ID_PREFIX}intake`;
+
+/**
+ * The named tunnel the intake's tunnel job runs when its install names none.
+ * It is not the WhatsApp tunnel's name: two jobs running one named tunnel
+ * would each take part of its traffic, and each job sends every request to
+ * its own listener.
+ */
+export const INTAKE_TUNNEL_NAME = 'skilled-bots-intake';
 
 /** The prefix of the id an install, enable or uninstall uses for one provider's event intake job, as in `intake:clickup`. */
 export const INTAKE_ID_PREFIX = 'intake:';
@@ -126,10 +141,16 @@ export const INTAKE_PORT_MAX = 65535;
  * The ports the hub's own service jobs bind, each with the job that holds it.
  * An intake job on one of them would leave whichever starts second restarting every minute.
  */
-const RESERVED_INTAKE_PORTS: ReadonlyMap<number, string> = new Map([
+export const SERVICE_PORTS: ReadonlyArray<readonly [number, string]> = Object.freeze([
   [Number(SIGNAL_DAEMON_ADDRESS.slice(SIGNAL_DAEMON_ADDRESS.lastIndexOf(':') + 1)), 'the Signal daemon'],
   [WHATSAPP_LISTEN_PORT, 'the WhatsApp listener'],
-]);
+  [SMS_LISTEN_PORT, 'the SMS listener'],
+  [WEBPUSH_LISTEN_PORT, 'the web push page server'],
+  [TEAMS_LISTEN_PORT, 'the Teams listener'],
+] as const);
+
+/** The same ports as a lookup. A list feeds it, so a duplicate port stays visible to a test instead of being folded into one key. */
+const RESERVED_INTAKE_PORTS: ReadonlyMap<number, string> = new Map(SERVICE_PORTS);
 
 /** The channel a `listen:<channel>` id names, or null for any other id. The listener label refuses a channel no listener job runs. */
 export function listenChannel(botId: string): string | null {
@@ -144,7 +165,7 @@ export function intakeProvider(botId: string): string | null {
 /**
  * The kind of service job an id names, with the channel it serves, or null
  * for any other id. `daemon:x` names the Signal daemon's job and `tunnel:x`
- * the WhatsApp tunnel's.
+ * a tunnel's, the WhatsApp channel's or the event intake's.
  */
 export function serviceJob(botId: string): { kind: 'daemon' | 'tunnel'; channel: string } | null {
   if (botId.startsWith(DAEMON_ID_PREFIX)) return { kind: 'daemon', channel: botId.slice(DAEMON_ID_PREFIX.length) };
@@ -228,6 +249,14 @@ export const IDENTITY_CHANGED = 'identity-changed';
 /** An install whose job, under its own environment, would resolve another identity or state root than the installing shell. */
 export const JOB_ENV_DIVERGES = 'job-env-diverges';
 
+/** An install whose job environment would carry a metered provider key the operator did not choose. */
+export const METERED_KEY_IN_UNIT = 'metered-key-in-unit';
+
+/** An install whose scheduler environment could not be read, so a metered key in it could not be ruled out. */
+export const SCHEDULER_ENV_UNREADABLE = 'scheduler-env-unreadable';
+
+export { METERED_KEYS };
+
 /** The PATH launchd gives a per-user job. */
 export const LAUNCHD_PATH = '/usr/bin:/bin:/usr/sbin:/sbin';
 
@@ -264,7 +293,7 @@ export type SkilledKind = (typeof SKILLED_KINDS)[number];
 export type Hold = 'first-install' | 'definition' | 'operator';
 
 /** The reasons the read-only check gives for a schedule that needs a reinstall. */
-export const REINSTALL_REASONS = ['runner-missing', 'runner-retargeted', 'kind-changed', 'pin-changed', 'record-missing', 'identity-changed', 'state-root-changed', 'executor-missing'] as const;
+export const REINSTALL_REASONS = ['runner-missing', 'runner-retargeted', 'kind-changed', 'pin-changed', 'record-missing', 'identity-changed', 'state-root-changed', 'executor-missing', 'restart-rule-changed'] as const;
 
 /** One of the reasons the read-only check gives for a schedule that needs a reinstall. */
 export type ReinstallReason = (typeof REINSTALL_REASONS)[number];
@@ -291,6 +320,13 @@ export interface InstallerSeams {
   plutil(args: string[]): CommandResult;
   /** Runs the definition checker over a checkout. */
   checker(checkoutRoot: string, env: NodeJS.ProcessEnv): { exitCode: number; lines: string[] };
+  /**
+   * The variables the scheduler gives every job it starts beside the job file's own, or null when they
+   * cannot be read. systemd's user manager hands its whole environment to every user unit. launchd hands
+   * a job what `launchctl setenv` set, which has no listing, so the launchd seams read only the metered
+   * key names. Values stay in memory and are never written.
+   */
+  schedulerEnvironment?(): Record<string, string> | null;
 }
 
 /** What `.skilled` resolves to in one repository. */
@@ -338,11 +374,12 @@ export interface InstallRecord {
    * on a bot's record.
    */
   executors?: ExecutorPin[];
-  /** The tunnel a WhatsApp tunnel job runs. Absent on every other record. */
+  /** The tunnel a tunnel job runs. Absent on every other record. */
   tunnel?: TunnelSpec;
   /**
-   * The port an intake job's listener binds. Absent on every other record, and
-   * an intake record written before the field reads as DEFAULT_INTAKE_PORT.
+   * The port an intake job's listener binds, or the port the intake's tunnel
+   * sends to. Absent on every other record, and an intake record written
+   * before the field reads as DEFAULT_INTAKE_PORT.
    */
   port?: number;
   /** The ClickUp team an intake:clickup job polls. Absent on every other record and on an intake that polls nothing. */
@@ -390,14 +427,16 @@ export interface InstallInput {
   interpreter?: string;
   /** The absolute path of the host tool a daemon or tunnel job runs, resolved from the installing shell's PATH and pinned in the job. */
   toolPath?: string;
-  /** Which tunnel a tunnel job runs. Required for tunnel:whatsapp. */
+  /** Which tunnel a tunnel job runs. Required for tunnel:whatsapp; tunnel:intake defaults to the named INTAKE_TUNNEL_NAME. */
   tunnel?: TunnelSpec;
-  /** The port an intake job's listener binds, from bots schedule install intake:<provider> --port. */
+  /** The port an intake job's listener binds, or the one the intake's tunnel sends to, from bots schedule install <id> --port. */
   port?: number;
   /** The ClickUp team an intake:clickup job polls, from bots schedule install intake:clickup --team. */
   team?: string;
   /** The operator's full-access grant, from bots schedule install --full-access. The command line refuses it without a tty. */
   fullAccess?: boolean;
+  /** The operator's choice of metered billing, from bots schedule install --metered, so a metered provider key may reach the job. */
+  metered?: boolean;
   seams?: Partial<InstallerSeams>;
   now?: Date;
 }
@@ -415,6 +454,8 @@ export interface InstallReport {
   check: InstallCheck;
   /** Set when only the full-access grant was recorded, for a bot whose trigger is not cron, so no job file was written. */
   recordedOnly?: { triggerKind: string };
+  /** Lines the caller prints to stderr beside its own output. The install went ahead either way. */
+  warnings: string[];
 }
 
 /** The check's verdict for one bot. */
@@ -500,11 +541,34 @@ export function defaultSeams(platform: NodeJS.Platform = process.platform): Inst
     launchctl: (args) => runCommand('/bin/launchctl', args),
     plutil: (args) => runCommand('/usr/bin/plutil', args),
     checker: runChecker,
+    schedulerEnvironment: () => launchdEnvironment((args) => runCommand('/bin/launchctl', args)),
   };
 }
 
+/**
+ * The metered key names launchd would hand a job, read with `launchctl getenv` one name at a
+ * time, because launchd lists no environment of its own.
+ *
+ * @param launchctl - Runs `launchctl` with the given arguments.
+ * @returns The keys set, or null when a read failed, so a failure never reads as no keys.
+ */
+export function launchdEnvironment(launchctl: (args: string[]) => CommandResult): Record<string, string> | null {
+  const found: Record<string, string> = {};
+  for (const name of METERED_KEYS) {
+    const read = launchctl(['getenv', name]);
+    if (read.status !== 0) return null;
+    const value = read.stdout.trim();
+    if (value !== '') found[name] = value;
+  }
+  return found;
+}
+
 function seamsFor(input: { seams?: Partial<InstallerSeams> }): InstallerSeams {
-  return { ...defaultSeams(), ...input.seams };
+  const seams: InstallerSeams = { ...defaultSeams(), ...input.seams };
+  // The environment read belongs to the scheduler the launchctl seam reaches, so a caller that
+  // stands in for launchctl without one never has the real scheduler's environment read.
+  if (input.seams?.launchctl !== undefined && input.seams.schedulerEnvironment === undefined) delete seams.schedulerEnvironment;
+  return seams;
 }
 
 /**
@@ -762,6 +826,10 @@ function preflight(input: InstallInput, seams: InstallerSeams): Result<Preflight
   if (agent === 'listen') {
     const label = buildListenLabel(identity.value.identity, listenChannel(input.botId) ?? '');
     if (!label.ok) return label;
+    // Messages exists only on a Mac, so an iMessage listener is a launchd job and never a systemd unit.
+    if (listenChannel(input.botId) === 'imessage' && seams.domain === SYSTEMD_DOMAIN) {
+      return { ok: false, reason: 'listen-platform-refused', detail: 'listen:imessage runs only under launchd on a Mac signed in to Messages, never on a Linux host. Nothing changed' };
+    }
     return { ok: true, value: { ...base, definition: null, definitionDigest: null, skillDigests: null, translation: null, label: label.value } };
   }
   if (agent === 'intake') {
@@ -836,6 +904,9 @@ function preflight(input: InstallInput, seams: InstallerSeams): Result<Preflight
   // The digests come from the same tree a scheduled run reads, so the pin and the loaded bytes name one file.
   const skills = loadSkills({ skilledTree, names: definition.value.skills, pins: null });
   if (!skills.ok) return { ok: false, reason: skills.reason, detail: skills.detail };
+  // A reference is pinned by the approval this install writes, so one that names no file is refused before it.
+  const references = loadSkillReferences({ skilledTree, references: definition.value.skillReferences });
+  if (!references.ok) return { ok: false, reason: references.reason, detail: references.detail };
 
   return { ok: true, value: { ...base, definition: definition.value, definitionDigest, skillDigests: Object.fromEntries(skills.value.map(({ name, digest }) => [name, digest])), translation, label: label.value } };
 }
@@ -880,6 +951,50 @@ function readJobFile(seams: InstallerSeams, path: string): Record<string, unknow
 
 function plistPathFor(seams: InstallerSeams, label: string): string {
   return join(seams.agentsDir, `${label}.plist`);
+}
+
+/**
+ * The port an installed intake job of this identity binds, as its record holds
+ * it, or null when none installed with one.
+ *
+ * A host answers every provider on one port, so the tunnel that forwards to the
+ * intake needs the port any of them took. The tunnel's own record is not read
+ * here: it holds a copy of this answer.
+ */
+function installedIntakePort(stateRoot: string, identity: string): number | null {
+  for (const provider of INTAKE_PROVIDERS) {
+    const port = readInstallRecord(stateRoot, identity, `${INTAKE_ID_PREFIX}${provider}`)?.port;
+    if (typeof port === 'number') return port;
+  }
+  return null;
+}
+
+/**
+ * The port an intake job binds and the intake tunnel forwards to: the typed
+ * one, else the record the job's own id holds, else for the tunnel the port an
+ * installed intake took, else the default.
+ *
+ * A record holds data, so a port read from one is checked like a typed one. A
+ * service job's port is refused for both jobs, because an intake on one would
+ * restart beside that service and a tunnel pointed at one would publish it.
+ *
+ * @param input - The install's state root, identity and id, and the typed port.
+ * @returns The port, `intake-port-invalid` outside 1024 to 65535, or
+ *   `intake-port-taken` for a port one of the hub's service jobs binds.
+ */
+export function resolveIntakePort(input: { stateRoot: string; identity: string; botId: string; port?: number }): Result<number> {
+  const recorded = readInstallRecord(input.stateRoot, input.identity, input.botId)?.port;
+  const own = typeof recorded === 'number' ? recorded : null;
+  const forwarded = input.botId === INTAKE_TUNNEL_ID ? installedIntakePort(input.stateRoot, input.identity) : null;
+  const port = input.port ?? own ?? forwarded ?? DEFAULT_INTAKE_PORT;
+  if (!Number.isInteger(port) || port < INTAKE_PORT_MIN || port > INTAKE_PORT_MAX) {
+    return { ok: false, reason: 'intake-port-invalid', detail: `expected a whole number from ${INTAKE_PORT_MIN} to ${INTAKE_PORT_MAX}, got ${port}; nothing changed` };
+  }
+  const reserved = RESERVED_INTAKE_PORTS.get(port);
+  if (reserved !== undefined) {
+    return { ok: false, reason: 'intake-port-taken', detail: `port ${port} is held by ${reserved}; pick another with --port; nothing changed` };
+  }
+  return { ok: true, value: port };
 }
 
 /** Read one install record; null when there is none or it does not read. */
@@ -1092,15 +1207,18 @@ export function jobEnv(input: { checkoutRoot: string; botId?: string; env?: Node
 /**
  * Why a job of this checkout no longer matches the identity and state root
  * resolved now: its label names another identity, or its log or watched
- * folder sits under another state root. Null when it matches.
+ * folder sits under another state root. A listener job still kept alive after
+ * any exit predates the restart rule that leaves a rejected credential's exit
+ * 0 stopped, so it is told to reinstall too. Null when it matches.
  */
-function jobDrift(job: CheckoutJob, identity: string, stateRoot: string): 'identity-changed' | 'state-root-changed' | null {
+function jobDrift(job: CheckoutJob, identity: string, stateRoot: string): 'identity-changed' | 'state-root-changed' | 'restart-rule-changed' | null {
   if (identityKey(job.parsed.identity) !== identityKey(identity)) return 'identity-changed';
   if (job.job.StandardOutPath !== agentLogFile(stateRoot, identity, job.label)) return 'state-root-changed';
   if (job.parsed.kind === 'drain') {
     const watched = Array.isArray(job.job.QueueDirectories) ? (job.job.QueueDirectories as unknown[]) : [];
     if (watched.length !== 1 || watched[0] !== identityStatePaths(stateRoot, identity).requests.inbox) return 'state-root-changed';
   }
+  if (job.parsed.kind === 'listen' && job.job.KeepAlive === true) return 'restart-rule-changed';
   return null;
 }
 
@@ -1147,6 +1265,24 @@ function holdingClone(seams: InstallerSeams, plistPath: string, checkoutRoot: st
 }
 
 /**
+ * The metered provider keys a job would start with: the ones its rendered file
+ * sets and the ones the scheduler hands every job. Only names are compared.
+ *
+ * @param rendered - The job document as the renderer wrote it.
+ * @param scheduler - The scheduler's own environment, empty when it offers none.
+ * @returns The metered key names, sorted, empty when the job would carry none.
+ */
+export function meteredKeysInJob(rendered: string, scheduler: Record<string, string>): string[] {
+  const names = new Set<string>(Object.keys(scheduler));
+  const parsed = parsePlistXml(rendered);
+  const environment = parsed.ok ? parsed.value.EnvironmentVariables : null;
+  if (environment !== null && typeof environment === 'object' && !Array.isArray(environment)) {
+    for (const name of Object.keys(environment)) names.add(name);
+  }
+  return METERED_KEYS.filter((key) => names.has(key)).sort();
+}
+
+/**
  * Install or reinstall one bot's schedule, the repository's drain job, one channel listener's kept-alive job or one service job.
  *
  * A refusal before the move leaves the agents folder exactly as it was. A
@@ -1156,9 +1292,14 @@ function holdingClone(seams: InstallerSeams, plistPath: string, checkoutRoot: st
  * A service job with no tool path takes the one on PATH, and a tunnel with no
  * spec keeps the kind its last install recorded.
  *
+ * A job that runs bots and would start with a metered provider key is
+ * refused `metered-key-in-unit` unless the install says `metered`, and a
+ * scheduler whose environment cannot be read is refused
+ * `scheduler-env-unreadable` the same way.
+ *
  * @returns The report, a preflight refusal, `intake-poll-team-invalid`,
- *   `label-kill-switch`, `label-held-by-clone`, or `install-step-failed`
- *   naming the step and the state it left.
+ *   `metered-key-in-unit`, `scheduler-env-unreadable`, `label-kill-switch`, `label-held-by-clone`, or
+ *   `install-step-failed` naming the step and the state it left.
  */
 export function installSchedule(input: InstallInput): Result<InstallReport> {
   const seams = seamsFor(input);
@@ -1178,32 +1319,40 @@ export function installSchedule(input: InstallInput): Result<InstallReport> {
     toolPath = input.toolPath ?? findOnPath(tool, input.env ?? process.env) ?? undefined;
     if (typeof toolPath !== 'string' || !isAbsolute(toolPath) || !isExecutableFile(toolPath)) {
       const channel = service?.channel ?? '';
+      // The intake has no channel setup, so its refusal names the tool itself.
+      const fix = input.botId === INTAKE_TUNNEL_ID ? 'install cloudflared' : `run bots channel setup ${channel}`;
       return {
         ok: false,
         reason: 'tool-path-invalid',
-        detail: `${input.botId} needs its host tool on PATH or an absolute path to it: run bots channel setup ${channel}; nothing changed`,
+        detail: `${input.botId} needs its host tool on PATH or an absolute path to it: ${fix}; nothing changed`,
       };
     }
   }
+  const intakeTunnel = input.botId === INTAKE_TUNNEL_ID;
   if (pre.agent === 'tunnel') {
     // The spec can arrive from a caller that read a record, so it is checked as data rather than trusted.
-    tunnel = input.tunnel ?? readInstallRecord(pre.stateRoot, pre.identity, input.botId)?.tunnel;
+    const recorded = readInstallRecord(pre.stateRoot, pre.identity, input.botId)?.tunnel;
+    tunnel = input.tunnel ?? recorded ?? (intakeTunnel ? { kind: 'named', name: INTAKE_TUNNEL_NAME } : undefined);
     const spec = tunnel as { kind: string; name?: unknown } | undefined;
-    const valid = spec !== undefined && (spec.kind === 'quick' || (spec.kind === 'named' && typeof spec.name === 'string' && TUNNEL_NAME_PATTERN.test(spec.name)));
+    const namedName = spec !== undefined && spec.kind === 'named' && typeof spec.name === 'string' ? spec.name : null;
+    const named = namedName !== null && TUNNEL_NAME_PATTERN.test(namedName);
+    // A quick tunnel answers on a new hostname at every start, and a provider's webhook URL cannot follow it.
+    if (intakeTunnel && !named) return { ok: false, reason: 'tunnel-kind-invalid', detail: 'tunnel:intake runs a named tunnel, because a quick tunnel gets a new hostname on every start and breaks the webhook URL; nothing changed' };
+    // Two connectors of one named tunnel each take part of its traffic and send it to their own listener, so the intake never shares the WhatsApp tunnel.
+    if (intakeTunnel && namedName === TUNNEL_NAME) return { ok: false, reason: 'tunnel-kind-invalid', detail: `${TUNNEL_NAME} is the WhatsApp tunnel, and two jobs on one named tunnel would each take part of its traffic; run this again with --tunnel named, which runs ${INTAKE_TUNNEL_NAME}; nothing changed` };
+    const valid = named || spec?.kind === 'quick';
     if (!valid) return { ok: false, reason: 'tunnel-kind-invalid', detail: 'expected a quick tunnel or a named tunnel with a valid name: run bots channel setup whatsapp first; nothing changed' };
   }
-  if (input.port !== undefined && pre.agent !== 'intake') return { ok: false, reason: 'intake-port-invalid', detail: 'only an intake:<provider> id takes a port; nothing changed' };
-  // An intake job binds the port its install names, else the one its record holds, else the default, so a plain reinstall keeps it.
+  if (input.port !== undefined && pre.agent !== 'intake' && !intakeTunnel) return { ok: false, reason: 'intake-port-invalid', detail: 'only an intake:<provider> id or tunnel:intake takes a port; nothing changed' };
+  // The intake job and the tunnel that forwards to it take their port from one resolution, so the
+  // tunnel cannot name a port the intake never binds.
   let port: number | undefined;
-  if (pre.agent === 'intake') {
-    const recorded = readInstallRecord(pre.stateRoot, pre.identity, input.botId);
-    port = input.port ?? recorded?.port ?? DEFAULT_INTAKE_PORT;
-    // A recorded port is data, so it is checked like a typed one.
-    if (!Number.isInteger(port) || port < INTAKE_PORT_MIN || port > INTAKE_PORT_MAX) return { ok: false, reason: 'intake-port-invalid', detail: `expected a whole number from ${INTAKE_PORT_MIN} to ${INTAKE_PORT_MAX}, got ${port}; nothing changed` };
-    const reserved = RESERVED_INTAKE_PORTS.get(port);
-    if (reserved !== undefined) return { ok: false, reason: 'intake-port-taken', detail: `port ${port} is held by ${reserved}; pick another with --port; nothing changed` };
+  if (pre.agent === 'intake' || intakeTunnel) {
+    const resolved = resolveIntakePort({ stateRoot: pre.stateRoot, identity: pre.identity, botId: input.botId, port: input.port });
+    if (!resolved.ok) return resolved;
+    port = resolved.value;
     // Two intake jobs on one port would leave the second restarting every minute, so the clash is refused before anything is written.
-    const holder = intakePortHolder(pre.stateRoot, pre.identity, input.botId, port);
+    const holder = intakeTunnel ? null : intakePortHolder(pre.stateRoot, pre.identity, input.botId, port);
     if (holder !== null) return { ok: false, reason: 'intake-port-taken', detail: `port ${port} is held by ${holder}; pick another with --port; nothing changed` };
   }
   if (input.team !== undefined && input.botId !== `${INTAKE_ID_PREFIX}clickup`) {
@@ -1254,7 +1403,7 @@ export function installSchedule(input: InstallInput): Result<InstallReport> {
     };
     writeStateAtomic(installFile(pre.stateRoot, pre.identity, recordKey(input.botId)), record);
     if (pre.definitionDigest !== null) {
-      approveDefinition({ stateRoot: pre.stateRoot, identity: pre.identity, checkoutRoot: pre.checkoutRoot, botId: input.botId, definitionDigest: pre.definitionDigest, by: 'install', now });
+      approveDefinition({ stateRoot: pre.stateRoot, identity: pre.identity, checkoutRoot: pre.checkoutRoot, skilledTree: pre.skilledTree, botId: input.botId, definitionDigest: pre.definitionDigest, by: 'install', now, skillReferences: pre.definition?.skillReferences ?? [] });
     }
     return {
       ok: true,
@@ -1269,6 +1418,7 @@ export function installSchedule(input: InstallInput): Result<InstallReport> {
         record,
         check: { botId: input.botId, labels: [], status: 'ok', reasons: [] },
         recordedOnly: { triggerKind: pre.definition?.trigger.kind ?? 'unknown' },
+        warnings: [],
       },
     };
   }
@@ -1340,7 +1490,7 @@ export function installSchedule(input: InstallInput): Result<InstallReport> {
       stateHome: pre.stateHome,
       pinned,
     };
-    rendered = pre.agent === 'daemon' ? renderDaemonPlist(shared) : renderTunnelPlist({ ...shared, tunnel: tunnel as TunnelSpec });
+    rendered = pre.agent === 'daemon' ? renderDaemonPlist(shared) : renderTunnelPlist({ ...shared, tunnel: tunnel as TunnelSpec, originPort: intakeTunnel ? port : null });
   } else {
     rendered = renderBotPlist({
       label: pre.label,
@@ -1357,6 +1507,26 @@ export function installSchedule(input: InstallInput): Result<InstallReport> {
     });
   }
   if (!rendered.ok) return rendered;
+  // A job that runs bots must never move them to metered billing unless the operator said so, and
+  // the refusal lands before any file is written. A host tool's job runs no executor, so it is not read.
+  if (pre.agent !== 'daemon' && pre.agent !== 'tunnel' && input.metered !== true) {
+    const scheduler = seams.schedulerEnvironment === undefined ? {} : seams.schedulerEnvironment();
+    if (scheduler === null) {
+      return {
+        ok: false,
+        reason: SCHEDULER_ENV_UNREADABLE,
+        detail: "the scheduler's environment could not be read, so a metered provider key in it cannot be ruled out; fix the read, or pass --metered to install anyway. Nothing changed",
+      };
+    }
+    const metered = meteredKeysInJob(rendered.value, scheduler);
+    if (metered.length > 0) {
+      return {
+        ok: false,
+        reason: METERED_KEY_IN_UNIT,
+        detail: `the job's environment names ${metered.join(', ')}, which bills an API budget; remove it from the scheduler's environment, or pass --metered to choose metered billing. Nothing changed`,
+      };
+    }
+  }
   steps.push({ step: 'render', status: 0, detail: null });
 
   // Lint a private copy, so a file that fails never reaches the agents folder.
@@ -1487,7 +1657,7 @@ export function installSchedule(input: InstallInput): Result<InstallReport> {
     executor: serviceExecutor ?? (pre.definition !== null ? pinExecutor(pre.definition.runtime.kind, input.env ?? process.env) : null),
     ...(pre.agent === 'drain' ? { executors: pinAllExecutors(input.env ?? process.env) } : {}),
     ...(pre.agent === 'tunnel' ? { tunnel: tunnel as TunnelSpec } : {}),
-    ...(pre.agent === 'intake' ? { port } : {}),
+    ...(pre.agent === 'intake' || intakeTunnel ? { port } : {}),
     ...(pre.agent === 'intake' && team !== undefined ? { team } : {}),
     schedule: pre.definition !== null && pre.definition.trigger.kind === 'cron' ? { expression: pre.definition.trigger.expression, expressions: cronExpressions(pre.definition.routine, pre.definition.trigger), scheduleIndex: 0 } : null,
     hold,
@@ -1499,7 +1669,7 @@ export function installSchedule(input: InstallInput): Result<InstallReport> {
   };
   writeStateAtomic(installFile(pre.stateRoot, pre.identity, recordKey(input.botId)), record);
   if (pre.definitionDigest !== null) {
-    approveDefinition({ stateRoot: pre.stateRoot, identity: pre.identity, checkoutRoot: pre.checkoutRoot, botId: input.botId, definitionDigest: pre.definitionDigest, by: 'install', now });
+    approveDefinition({ stateRoot: pre.stateRoot, identity: pre.identity, checkoutRoot: pre.checkoutRoot, skilledTree: pre.skilledTree, botId: input.botId, definitionDigest: pre.definitionDigest, by: 'install', now, skillReferences: pre.definition?.skillReferences ?? [] });
   }
   mkdirSync(dirname(logPath), { recursive: true, mode: STATE_DIR_MODE });
 
@@ -1511,7 +1681,19 @@ export function installSchedule(input: InstallInput): Result<InstallReport> {
   };
   return {
     ok: true,
-    value: { botId: input.botId, labels: record.labels, plistPaths: record.plistPaths, hold, loaded, steps, nextFire: NEXT_FIRE_UNKNOWN, record, check },
+    value: {
+      botId: input.botId,
+      labels: record.labels,
+      plistPaths: record.plistPaths,
+      hold,
+      loaded,
+      steps,
+      nextFire: NEXT_FIRE_UNKNOWN,
+      record,
+      check,
+      // A kept-alive quick tunnel installs, and the caller is told it cannot keep the callback URL.
+      warnings: pre.agent === 'tunnel' && record.tunnel?.kind === 'quick' ? [QUICK_TUNNEL_WARNING] : [],
+    },
   };
 }
 
@@ -1557,7 +1739,24 @@ export function enableSchedule(input: InstallInput): Result<SwitchReport> {
       } catch {
         bytes = null;
       }
-      if (bytes !== null) approveDefinition({ ...approvalTarget, definitionDigest: digestOf(bytes), by: 'enable', ...(input.now !== undefined ? { now: input.now } : {}) });
+      if (bytes !== null) {
+        // The references come from the same bytes the digest names, so the approval never pins a list it did
+        // not read. A definition that does not parse is refused rather than approved with no references, since
+        // the approval could not say which files it pins.
+        const parsed = parseDefinition(bytes.toString('utf8'));
+        if (!parsed.ok) {
+          return { ok: false, reason: 'definition-malformed', detail: `bots/${input.botId}/BOT.md: ${parsed.reason}${parsed.detail !== undefined ? `: ${parsed.detail}` : ''}` };
+        }
+        // A bot with no schedule runs from the queue, so its references are pinned in the tree the drain job reads.
+        const drainTree = readInstallRecord(context.value.stateRoot, context.value.identity, DRAIN_ID)?.skilledTree ?? input.skilledTree;
+        let skilledTree: string;
+        try {
+          skilledTree = realpathSync(drainTree);
+        } catch {
+          return { ok: false, reason: 'skilled-tree-refused', detail: `skilled-tree-missing: ${drainTree}; pass --skilled-tree <primary checkout> or set "skilledTree" in bots/config.json` };
+        }
+        approveDefinition({ ...approvalTarget, skilledTree, definitionDigest: digestOf(bytes), by: 'enable', skillReferences: parsed.value.skillReferences, ...(input.now !== undefined ? { now: input.now } : {}) });
+      }
     }
     return { ok: true, value: { installed: false, labels: [], steps: [] } };
   }
@@ -1569,7 +1768,7 @@ export function enableSchedule(input: InstallInput): Result<SwitchReport> {
     return { ok: false, reason: 'definition-disabled', detail: `${input.botId}'s BOT.md says enabled: false` };
   }
   if (checked.value.definitionDigest !== null) {
-    approveDefinition({ ...approvalTarget, definitionDigest: checked.value.definitionDigest, by: 'enable', ...(input.now !== undefined ? { now: input.now } : {}) });
+    approveDefinition({ ...approvalTarget, skilledTree: checked.value.skilledTree, definitionDigest: checked.value.definitionDigest, by: 'enable', skillReferences: checked.value.definition?.skillReferences ?? [], ...(input.now !== undefined ? { now: input.now } : {}) });
   }
 
   const steps: StepRecord[] = [];
@@ -1889,8 +2088,9 @@ export function checkInstalls(input: { stateRoot: string; identity: string; agen
 /**
  * The check for one checkout, resolving its identity and state root first.
  * It adds what only the checkout can show: a job of this checkout, found by
- * its `--repo`, whose label names another identity (`identity-changed`) or
- * whose log or watched folder sits under another state root (`state-root-changed`).
+ * its `--repo`, whose label names another identity (`identity-changed`),
+ * whose log or watched folder sits under another state root (`state-root-changed`),
+ * or a listener job on the old always-restart rule (`restart-rule-changed`).
  */
 export function checkInstallsFor(input: { checkoutRoot: string; env?: NodeJS.ProcessEnv; seams?: Partial<InstallerSeams> }): Result<InstallCheck[]> {
   const seams = seamsFor(input);
@@ -1997,6 +2197,9 @@ export async function scheduledDrain(input: DrainInput & { now?: Date; drain?: (
     rmSync(path, { force: true });
     return { kind: 'drained', report: result.value };
   }
+  // A pass a signal stopped found no fault: the process was told to end, by a reinstall, a bootout
+  // or a service stop. The next start drains at once, and any window a real fault opened stands as it was.
+  if (processStopping() !== null) return { kind: 'refused', reason: result.reason, detail: result.detail ?? null, backoffUntil: null };
   const failures = (readDrainBackoff(context.value.stateRoot, context.value.identity)?.failures ?? 0) + 1;
   const until = new Date(now.getTime() + drainBackoffSeconds(failures) * 1000).toISOString();
   const reason = `${result.reason}${result.detail !== undefined ? `: ${result.detail}` : ''}`;

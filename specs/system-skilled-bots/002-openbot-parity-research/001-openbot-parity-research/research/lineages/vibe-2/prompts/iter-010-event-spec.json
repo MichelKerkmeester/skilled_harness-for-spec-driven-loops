@@ -14,9 +14,9 @@
   "sourcesQueried": [
     ".skilled/bin/bots.cjs:18",
     ".skilled/bin/bots.cjs:54",
-    "specs/system-skilled-bots/context/OpenBot-main/app/src/components/",
-    "specs/system-skilled-bots/context/OpenBot-main/desktop/src-tauri/tauri.conf.json:1",
-    "specs/system-skilled-bots/context/OpenBot-main/desktop/"
+    "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/",
+    "specs/system-skilled-bots/context/repositories/OpenBot-main/desktop/src-tauri/tauri.conf.json:1",
+    "specs/system-skilled-bots/context/repositories/OpenBot-main/desktop/"
   ],
   "edgeCase": "ambiguous-input"
 }

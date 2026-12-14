@@ -200,7 +200,7 @@
     ],
     "causal_summary": "Skilled bots can run a `BOT.md` by hand, from a queue or on a launchd schedule, park a question for an answer and report what ran",
     "created_at": "2026-11-24T19:02:43Z",
-    "last_save_at": "2026-11-25T22:35:22.061Z",
+    "last_save_at": "2026-12-12T16:53:58.200Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -212,7 +212,7 @@
       "implementation-summary.md",
       "research/research.md"
     ],
-    "source_fingerprint": "sha256:962f358514a203ec7506bfd012bc2fac4a1a06fab245ec27443250a855a93e25",
+    "source_fingerprint": "sha256:3d09405cb72f88e63f1c9c9d6615edc8c66f216e945e3f9e7440e02e18077383",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "e05edd278fdfc6219c5c373b765c3409590e27fa8c874570e64ffe4b5bbd639d",
@@ -220,7 +220,7 @@
       "tasks.md": "b24c19cd30c8bc40d014ef69e9a789da10e9f26f278f9d8b06707aa919a8bff8",
       "decision-record.md": "6919c43546ad1b0fca8197cfb77d2fc453015fc5f36574b2486800d087148f0f",
       "implementation-summary.md": "e17daa812e737abc3c60f5227d578f9c07e76f6b521e64b3c0f866d859bcdd88",
-      "research/research.md": "b8f03fb3a301c8d00fbb79cf86daaa2d36902e09250d374c772f0c721dba4fdc"
+      "research/research.md": "9fb96f745da90a3b664c14cf823f79effa65b80365864ad88c08ec0de9c1f66c"
     },
     "last_active_at": null
   }

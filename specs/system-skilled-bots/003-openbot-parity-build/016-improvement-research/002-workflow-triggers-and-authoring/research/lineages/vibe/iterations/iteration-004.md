@@ -31,9 +31,9 @@ The worked case is a code review loop that starts when a ClickUp task moves to a
 
 7. The queue kind's name is validated by `QUEUE_NAME_PATTERN` (`^[a-z0-9][a-z0-9-]*$`), which is the shape a webhook kind's source name would reuse rather than inventing a second name grammar. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:109]
 
-8. OpenBot's webhook trigger config carries only `kind` and an optional `filter`, and the filter is the shared `GoalTriggerFilter` of `eventTypes` plus one `field` of `path`/`equals`, so event selection lives in a filter rather than in per-kind fields. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9] [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9]
+8. OpenBot's webhook trigger config carries only `kind` and an optional `filter`, and the filter is the shared `GoalTriggerFilter` of `eventTypes` plus one `field` of `path`/`equals`, so event selection lives in a filter rather than in per-kind fields. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9] [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9]
 
-9. OpenBot's email trigger adds `allowedSenders` beside the shared filter, which shows the pattern a webhook kind should follow: a small kind-specific field set plus the shared filter, not a bespoke schema per kind. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9]
+9. OpenBot's email trigger adds `allowedSenders` beside the shared filter, which shows the pattern a webhook kind should follow: a small kind-specific field set plus the shared filter, not a bespoke schema per kind. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9]
 
 ## Ruled Out
 
@@ -63,9 +63,9 @@ The worked case is a code review loop that starts when a ClickUp task moves to a
 - .skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts:53
 - .skilled/skills/system-skilled-bots/runtime/lib/installer.ts:618
 - .skilled/skills/system-skilled-bots/runtime/lib/installer.ts:970
-- specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9
-- specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9
-- specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9
+- specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9
+- specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9
+- specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9
 
 ## Assessment
 

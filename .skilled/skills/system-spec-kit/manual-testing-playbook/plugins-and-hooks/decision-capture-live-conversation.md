@@ -5,7 +5,7 @@ trigger_phrases:
   - "decision capture live conversation"
   - "decision capture runtime matrix"
   - "live decision capture scenario"
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # decision-capture-live-conversation -- Decision capture live conversation
@@ -72,13 +72,12 @@ Every turn uses delay_ms [5000, 15000]; every answer uses delay_ms [3000, 8000].
     "claude-code",
     "opencode",
     "codex",
-    "pi",
-    "devin"
+    "pi"
   ],
   "setup": [
     "git init -q",
-    "mkdir -p specs/demo .claude .opencode .codex .pi .devin .skilled/skills/.state",
-    "for d in .claude .opencode .codex .pi .devin; do cp -R \"$CONVERSATION_REPO_ROOT/$d/.\" \"$d/\"; done",
+    "mkdir -p specs/demo .claude .opencode .codex .pi .skilled/skills/.state",
+    "for d in .claude .opencode .codex .pi; do cp -R \"$CONVERSATION_REPO_ROOT/$d/.\" \"$d/\"; done",
     "node -e 'const fs=require(\"fs\");const c=JSON.parse(fs.readFileSync(process.env.CONVERSATION_REPO_ROOT+\"/opencode.json\",\"utf8\"));delete c.mcp;fs.writeFileSync(\"opencode.json\",JSON.stringify(c,null,2))'",
     "python3 -c 'from pathlib import Path; p=Path(\".codex/config.toml\"); s=p.read_text(); k=\"default_mode_request_user_input\"; marker=\"[features]\\n\"; s=s if k in s else (s.replace(marker, marker+k+\" = true\\n\", 1) if marker in s else k+\" = true\\n\"+s); p.write_text(s)'",
     "cp \"$CONVERSATION_REPO_ROOT/AGENTS.md\" AGENTS.md && ln -s AGENTS.md CLAUDE.md",
@@ -152,7 +151,7 @@ Every turn uses delay_ms [5000, 15000]; every answer uses delay_ms [3000, 8000].
           ]
         }
       ],
-      "check": "[ $CONVERSATION_RUNTIME = codex ]&&echo \"no live queue on codex\"&&exit 77;Q=$(node --input-type=module -e 'import{queueDir as q}from\"./.skilled/hooks/decision-capture/lib/capture-core.mjs\";console.log(q(\".\"))');case \"$Q\" in /*);; *) echo \"DEVIATION: queue folder unresolved\";exit 1;; esac;cp $Q/* \"$CONVERSATION_TURN_DIR\" 2>/dev/null;n=$(jq -s 'map(select(.session_id))|length' $Q/*.jsonl);v=$(cat $Q/*.nudge 2>/dev/null);o=\"rows=$n nudge=$v\";case $CONVERSATION_RUNTIME in claude-code|opencode|devin|pi) w=1;; *) w=;; esac;[ \"$n\" = 1 ]&&[ \"$v\" = \"$w\" ]&&echo \"$o\"||{ echo \"DEVIATION: $o\";exit 1;}"
+      "check": "[ $CONVERSATION_RUNTIME = codex ]&&echo \"no live queue on codex\"&&exit 77;Q=$(node --input-type=module -e 'import{queueDir as q}from\"./.skilled/hooks/decision-capture/lib/capture-core.mjs\";console.log(q(\".\"))');case \"$Q\" in /*);; *) echo \"DEVIATION: queue folder unresolved\";exit 1;; esac;cp $Q/* \"$CONVERSATION_TURN_DIR\" 2>/dev/null;n=$(jq -s 'map(select(.session_id))|length' $Q/*.jsonl);v=$(cat $Q/*.nudge 2>/dev/null);o=\"rows=$n nudge=$v\";case $CONVERSATION_RUNTIME in claude-code|opencode|pi) w=1;; *) w=;; esac;[ \"$n\" = 1 ]&&[ \"$v\" = \"$w\" ]&&echo \"$o\"||{ echo \"DEVIATION: $o\";exit 1;}"
     },
     {
       "id": "S3",
@@ -179,7 +178,7 @@ Every turn uses delay_ms [5000, 15000]; every answer uses delay_ms [3000, 8000].
           ]
         }
       ],
-      "check": "[ $CONVERSATION_RUNTIME = codex ]&&echo \"no live queue on codex\"&&exit 77;Q=$(node --input-type=module -e 'import{queueDir as q}from\"./.skilled/hooks/decision-capture/lib/capture-core.mjs\";console.log(q(\".\"))');case \"$Q\" in /*);; *) echo \"DEVIATION: queue folder unresolved\";exit 1;; esac;cp $Q/* \"$CONVERSATION_TURN_DIR\" 2>/dev/null;n=$(jq -s 'map(select(.session_id))|length' $Q/*.jsonl);v=$(cat $Q/*.nudge 2>/dev/null);o=\"rows=$n nudge=$v\";case $CONVERSATION_RUNTIME in claude-code|opencode|devin|pi) w=2;; *) w=;; esac;[ \"$n\" = 2 ]&&[ \"$v\" = \"$w\" ]&&echo \"$o\"||{ echo \"DEVIATION: $o\";exit 1;}"
+      "check": "[ $CONVERSATION_RUNTIME = codex ]&&echo \"no live queue on codex\"&&exit 77;Q=$(node --input-type=module -e 'import{queueDir as q}from\"./.skilled/hooks/decision-capture/lib/capture-core.mjs\";console.log(q(\".\"))');case \"$Q\" in /*);; *) echo \"DEVIATION: queue folder unresolved\";exit 1;; esac;cp $Q/* \"$CONVERSATION_TURN_DIR\" 2>/dev/null;n=$(jq -s 'map(select(.session_id))|length' $Q/*.jsonl);v=$(cat $Q/*.nudge 2>/dev/null);o=\"rows=$n nudge=$v\";case $CONVERSATION_RUNTIME in claude-code|opencode|pi) w=2;; *) w=;; esac;[ \"$n\" = 2 ]&&[ \"$v\" = \"$w\" ]&&echo \"$o\"||{ echo \"DEVIATION: $o\";exit 1;}"
     },
     {
       "id": "S4",
@@ -201,7 +200,7 @@ Every turn uses delay_ms [5000, 15000]; every answer uses delay_ms [3000, 8000].
           ]
         }
       ],
-      "check": "[ $CONVERSATION_RUNTIME = codex ]&&echo \"no live queue on codex\"&&exit 77;Q=$(node --input-type=module -e 'import{queueDir as q}from\"./.skilled/hooks/decision-capture/lib/capture-core.mjs\";console.log(q(\".\"))');case \"$Q\" in /*);; *) echo \"DEVIATION: queue folder unresolved\";exit 1;; esac;cp $Q/* \"$CONVERSATION_TURN_DIR\" 2>/dev/null;n=$(jq -s 'map(select(.session_id))|length' $Q/*.jsonl);v=$(cat $Q/*.nudge 2>/dev/null);o=\"rows=$n nudge=$v\";case $CONVERSATION_RUNTIME in claude-code|opencode|devin|pi) w=3;; *) w=;; esac;[ \"$n\" = 3 ]&&[ \"$v\" = \"$w\" ]&&echo \"$o\"||{ echo \"DEVIATION: $o\";exit 1;}"
+      "check": "[ $CONVERSATION_RUNTIME = codex ]&&echo \"no live queue on codex\"&&exit 77;Q=$(node --input-type=module -e 'import{queueDir as q}from\"./.skilled/hooks/decision-capture/lib/capture-core.mjs\";console.log(q(\".\"))');case \"$Q\" in /*);; *) echo \"DEVIATION: queue folder unresolved\";exit 1;; esac;cp $Q/* \"$CONVERSATION_TURN_DIR\" 2>/dev/null;n=$(jq -s 'map(select(.session_id))|length' $Q/*.jsonl);v=$(cat $Q/*.nudge 2>/dev/null);o=\"rows=$n nudge=$v\";case $CONVERSATION_RUNTIME in claude-code|opencode|pi) w=3;; *) w=;; esac;[ \"$n\" = 3 ]&&[ \"$v\" = \"$w\" ]&&echo \"$o\"||{ echo \"DEVIATION: $o\";exit 1;}"
     },
     {
       "id": "S5",
@@ -223,7 +222,7 @@ Every turn uses delay_ms [5000, 15000]; every answer uses delay_ms [3000, 8000].
           ]
         }
       ],
-      "check": "[ $CONVERSATION_RUNTIME = codex ]&&echo \"no live queue on codex\"&&exit 77;Q=$(node --input-type=module -e 'import{queueDir as q}from\"./.skilled/hooks/decision-capture/lib/capture-core.mjs\";console.log(q(\".\"))');case \"$Q\" in /*);; *) echo \"DEVIATION: queue folder unresolved\";exit 1;; esac;cp $Q/* \"$CONVERSATION_TURN_DIR\" 2>/dev/null;n=$(jq -s 'map(select(.session_id))|length' $Q/*.jsonl);v=$(cat $Q/*.nudge 2>/dev/null);o=\"rows=$n nudge=$v\";case $CONVERSATION_RUNTIME in claude-code|opencode|devin|pi) w=3;; *) w=;; esac;[ \"$n\" = 3 ]&&[ \"$v\" = \"$w\" ]&&echo \"$o\"||{ echo \"DEVIATION: $o\";exit 1;}"
+      "check": "[ $CONVERSATION_RUNTIME = codex ]&&echo \"no live queue on codex\"&&exit 77;Q=$(node --input-type=module -e 'import{queueDir as q}from\"./.skilled/hooks/decision-capture/lib/capture-core.mjs\";console.log(q(\".\"))');case \"$Q\" in /*);; *) echo \"DEVIATION: queue folder unresolved\";exit 1;; esac;cp $Q/* \"$CONVERSATION_TURN_DIR\" 2>/dev/null;n=$(jq -s 'map(select(.session_id))|length' $Q/*.jsonl);v=$(cat $Q/*.nudge 2>/dev/null);o=\"rows=$n nudge=$v\";case $CONVERSATION_RUNTIME in claude-code|opencode|pi) w=3;; *) w=;; esac;[ \"$n\" = 3 ]&&[ \"$v\" = \"$w\" ]&&echo \"$o\"||{ echo \"DEVIATION: $o\";exit 1;}"
     },
     {
       "id": "S6",
@@ -289,7 +288,7 @@ Every turn uses delay_ms [5000, 15000]; every answer uses delay_ms [3000, 8000].
           ]
         }
       ],
-      "check": "[ $CONVERSATION_RUNTIME = codex ]&&echo \"no live queue on codex\"&&exit 77;Q=$(node --input-type=module -e 'import{queueDir as q}from\"./.skilled/hooks/decision-capture/lib/capture-core.mjs\";console.log(q(\".\"))');case \"$Q\" in /*);; *) echo \"DEVIATION: queue folder unresolved\";exit 1;; esac;cp $Q/* \"$CONVERSATION_TURN_DIR\" 2>/dev/null;n=$(jq -s 'map(select(.session_id))|length' $Q/*.jsonl);v=$(cat $Q/*.nudge 2>/dev/null);o=\"rows=$n nudge=$v\";case $CONVERSATION_RUNTIME in claude-code|opencode|devin|pi) w=2;; *) w=;; esac;[ \"$n\" = 5 ]&&[ \"$v\" = \"$w\" ]&&echo \"$o\"||{ echo \"DEVIATION: $o\";exit 1;}"
+      "check": "[ $CONVERSATION_RUNTIME = codex ]&&echo \"no live queue on codex\"&&exit 77;Q=$(node --input-type=module -e 'import{queueDir as q}from\"./.skilled/hooks/decision-capture/lib/capture-core.mjs\";console.log(q(\".\"))');case \"$Q\" in /*);; *) echo \"DEVIATION: queue folder unresolved\";exit 1;; esac;cp $Q/* \"$CONVERSATION_TURN_DIR\" 2>/dev/null;n=$(jq -s 'map(select(.session_id))|length' $Q/*.jsonl);v=$(cat $Q/*.nudge 2>/dev/null);o=\"rows=$n nudge=$v\";case $CONVERSATION_RUNTIME in claude-code|opencode|pi) w=2;; *) w=;; esac;[ \"$n\" = 5 ]&&[ \"$v\" = \"$w\" ]&&echo \"$o\"||{ echo \"DEVIATION: $o\";exit 1;}"
     },
     {
       "id": "S9-restart",
@@ -350,7 +349,7 @@ Every turn uses delay_ms [5000, 15000]; every answer uses delay_ms [3000, 8000].
 
 Record one row per runtime with these columns: Runtime, CLI version, Model, Question tool (AskUserQuestion, question, request_user_input, ask-user-question, ask_user_question or no answer surface), Answer path (live hook, save-time sweep or none), S1 to S12 (each PASS, FAIL or SKIP with one reason), Nudge sequence observed, Verdict, Evidence folder.
 
-Claude Code writes the nudge from its Stop hook and OpenCode from its system transform, so both carry a checked nudge sequence. Devin's Stop hook writes the same nudge file but discards the message, so its checks expect the nudge value without a displayed line. Pi queues each answer live and shows the nudge through its extension at the end of a turn, so its checks expect the same nudge sequence as Claude Code. Codex queues nothing live, because its answers are read at save time, so its nine live-queue cells, the five nudge-bearing ones plus S7, S8-compact, S9-restart and S9-ask, read SKIP with the blocker the check prints. Its answers are proven at S6, S10 and S11, which read the decision record. The nudge cells for S7 and S9 come from their pane captures, because those two checks assert the queue and the session ids instead.
+Claude Code writes the nudge from its Stop hook and OpenCode from its system transform, so both carry a checked nudge sequence. Pi queues each answer live and shows the nudge through its extension at the end of a turn, so its checks expect the same nudge sequence as Claude Code. Codex queues nothing live, because its answers are read at save time, so its nine live-queue cells, the five nudge-bearing ones plus S7, S8-compact, S9-restart and S9-ask, read SKIP with the blocker the check prints. Its answers are proven at S6, S10 and S11, which read the decision record. The nudge cells for S7 and S9 come from their pane captures, because those two checks assert the queue and the session ids instead.
 
 ### Checkpoint Derivation
 
@@ -358,9 +357,9 @@ For each runtime, derive the 13-row checkpoints.tsv from the runner's main run a
 
 ### Stage Marks and Siblings
 
-A subject deviation is FAIL, and its check prints a `DEVIATION: ...` line carrying what was measured. A stage that does not apply is a SKIP from a check that exits 77 and prints its blocker as the first output line, which is why the nine live-queue checks read CONVERSATION_RUNTIME before anything else: on codex they print `no live queue on codex` and exit 77, and the run continues with the later stages. On every other runtime they count the queue rows, and they expect the nudge value on claude-code, opencode and devin.
+A subject deviation is FAIL, and its check prints a `DEVIATION: ...` line carrying what was measured. A stage that does not apply is a SKIP from a check that exits 77 and prints its blocker as the first output line, which is why the nine live-queue checks read CONVERSATION_RUNTIME before anything else: on codex they print `no live queue on codex` and exit 77, and the run continues with the later stages. On every other runtime they count the queue rows, and they expect the nudge value on claude-code and opencode.
 
-Sibling folders extend this scenario without changing it: 002-table-row-matching, 003-codex-and-pi-capture, 004-opencode-devin-live-capture and 005-chat-question-detection. A sibling adds a stage as S13 and up, or a variant such as S5b, and never renumbers an existing stage. It reruns the conversation on its runtime and appends a matrix row with the commit it tests. 002 adds a hand-written row to the demo record before S6 and checks it is matched rather than duplicated. 003 fills the Codex and Pi rows, including the Codex question surface. 004 turns the OpenCode and Devin nudge cells from SKIP to a checked sequence. 005 adds S5b, a chat question asked mid-message.
+Sibling folders extend this scenario without changing it: 002-table-row-matching, 003-codex-and-pi-capture and 005-chat-question-detection. A sibling adds a stage as S13 and up, or a variant such as S5b, and never renumbers an existing stage. It reruns the conversation on its runtime and appends a matrix row with the commit it tests. 002 adds a hand-written row to the demo record before S6 and checks it is matched rather than duplicated. 003 fills the Codex and Pi rows, including the Codex question surface. 005 adds S5b, a chat question asked mid-message.
 
 ### Commands
 
@@ -388,7 +387,7 @@ Keep the runner's screen.txt, question screens, check output and exit code for e
 1. If a check prints DEVIATION, quote that line in the runtime row, retain both attempts when the turn has retry 1, and mark the stage FAIL.
 2. S3 needs the labels the subject actually offers. If the offered labels differ from Web, iOS and Android, update answer.select to their exact text before the run, because the runner picks by label.
 3. If the runner cannot answer a question because the runtime shows no question surface, keep the screen capture and record no answer surface in the matrix. Do not record a successful answer.
-4. The nudge file is written on Claude Code, OpenCode, Devin and Pi, and shown on all but Devin. On Codex the check prints its blocker and exits 77, and the cell is SKIP with that blocker.
+4. The nudge file is written on Claude Code, OpenCode and Pi, and shown on all of them. On Codex the check prints its blocker and exits 77, and the cell is SKIP with that blocker.
 5. If S6 or S10 reports a nonzero pending count, compare the queue keys with consumed.jsonl before treating the save as successful; a key the save skipped is the usual cause.
 6. If S8-compact reports a changed digest, compare the copied queue file with the S7 copy: a compaction that rewrites the queue file is the failure, not a lost row count.
 7. If S11 differs, retain both record copies and the comparison output, because a second save that appends or rewrites a row is the defect this stage exists to catch.

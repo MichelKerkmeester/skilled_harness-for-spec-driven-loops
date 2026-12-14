@@ -49,7 +49,7 @@ import {
 import { classifyAction, clipAction, declaredKinds, grantKinds, mentionedKinds, wordKind } from './action-kind.js';
 import { resolveActor } from './actor.js';
 import { decideApproval } from './approval-ladder.js';
-import { approveDefinition, checkApproval, digestOf } from './approval.js';
+import { approveDefinition, checkApproval, digestOf, driftedFiles, unpinnedReferenceReads } from './approval.js';
 import { resolveApps, restoreTreeUtcpConfig, UTCP_CONFIG_NAME, writeRunUtcpConfig } from './apps.js';
 import { CHAT_SOURCE } from './conversation.js';
 import { definitionPath, parseDefinition, readAgentsFile } from './definition.js';
@@ -59,6 +59,8 @@ import {
   checkoutLine,
   checkPromptBudget,
   collectAllKnownSecrets,
+  COMMIT_TRAILER_ENV,
+  commitTrailer,
   commonEnv,
   DISPATCH_KILL_GRACE_MS,
   dispatchHeadless,
@@ -68,24 +70,35 @@ import {
   parseDecisionMarker,
   harnessSessionArgs,
   harnessSessionHeld,
+  METERED_KEY_IN_RUN,
   parseNoUpdateMarker,
   parseRememberMarker,
   READ_ONLY_UNCONFINED,
+  readGoalSlice,
+  RUN_END_PREFIX,
+  RUN_MARKER_ENV,
+  runEndLine,
   runsOutsideCheckout,
   sessionIdFor,
+  VIBE_METERED_KEY,
   VIBE_RUN_UNFINISHED,
+  withLoginToken,
   WORKING_PLACE_BRANCH_CLAUSE,
   WORKING_PLACE_FOLDER_MARKER,
   WORKING_PLACE_PREFIX,
   workingPlaceLine,
 } from './dispatch.js';
+import { isRunTokenListener, sweepRunTokens } from './github-app.js';
 import { resolveIdentity } from './identity.js';
+import { scanInboundText } from './injection-scan.js';
 import { checkoutBranch, createBotWorktree, finishBotWorktree, inspectWorktree, reopenBotWorktree } from './isolation.js';
 import { MEMORY_PROPOSALS_BOT_ID } from './label.js';
-import { botMemoryFile, collapseText, MEMORY_LIMITS, MEMORY_TYPES, readMemoryFile, renderMemoryBlock, sharedMemoryFile } from './memory.js';
-import { answerByGrant, buildResumedPrompt, checkStandingGrant, holdForBot, itemAwaitingResume, needsYouExpiry, needsYouState, readNeedsYouItem, writeNeedsYouItem } from './needs-you.js';
+import { botMemoryFile, checkMemoryAppend, collapseText, MEMORY_LIMITS, MEMORY_TYPES, readMemoryFile, renderMemoryBlock, sharedMemoryFile } from './memory.js';
+import { answerByGrant, buildResumedPrompt, checkStandingGrant, holdForBot, itemAwaitingResume, listNeedsYouItems, needsYouExpiry, needsYouState, readNeedsYouItem, writeNeedsYouItem } from './needs-you.js';
 import { SCHEDULED_FIRE_ENV } from './plist-render.js';
 import { validatePosture } from './posture.js';
+import { CONFIG_CHANGED, CONFIG_CHANGED_NOTICE_SUFFIX, configBaseline, deliverPullRequest, readConfigBaseline, removeConfigBaseline, sharedConfigChanges, sweepConfigBaselines, writeConfigBaseline } from './pull-request.js';
+import { markProcessStopping, processStopping } from './process-stop.js';
 import { readRepoConfig } from './repo-config.js';
 import { enqueueRequest } from './request-queue.js';
 import { buildRequest } from './request-record.js';
@@ -93,15 +106,18 @@ import { openResultLedger, resultEventKey, sendResultEvent } from './result-ledg
 import { checkShellIdentity, EXIT_CODES, REFUSAL_CAUSES, resolveBotContext } from './run-context.js';
 import { disabledCause, evaluateFatigue, failureStreak, raiseFailureNotice, readRoutineState, recordLastRun, recordUntilOutcome, streakWasTold } from './routine-state.js';
 import { cronExpressions } from './routine.js';
-import { AWAITING_DECISION, POSTCHECK_FAILED, PROVIDER_UNAVAILABLE, readRunRecord, RESULT_EVENT_UNRECORDED, STALLED, STOPPED_BY_OPERATOR, streakExempt, writeRunRecord } from './run-record.js';
-import { readStopRequest, settleRunChild, stopFile } from './run-control.js';
-import { createSecretMatcher } from './secret-matcher.js';
+import { readRunCost } from './run-cost.js';
+import { AWAITING_DECISION, OUTPUT_CAPPED, POSTCHECK_FAILED, PROVIDER_UNAVAILABLE, readRunRecord, RESULT_EVENT_UNRECORDED, RUNNER_KILLED, STALLED, STOPPED_BY_OPERATOR, streakExempt, STUCK_REPEATING_ERROR, writeRunRecord } from './run-record.js';
+import { childGroupAlive, endChildGroup, readStopRequest, settleRunChild, stopFile } from './run-control.js';
+import { createSecretMatcher, encodedSecretForms, unwrapEncodedRuns } from './secret-matcher.js';
 import { resolveSecret, secretEnvKey } from './secrets.js';
-import { loadSkills, renderSkillsPrompt, resolveSkillPins } from './skills.js';
-import { HELD_SLOT_REASON, recordScheduledFire } from './slot-accounting.js';
+import { loadSkillReferences, loadSkills, renderSkillsPrompt, resolveSkillPins } from './skills.js';
+import { HELD_SLOT_REASON, misfireDetail, recordScheduledFire } from './slot-accounting.js';
+import { createStuckJudge } from './stuck-judge.js';
 import {
   ensureIdentityState,
   generationStampFile,
+  grantCoversQuestion,
   identityStatePaths,
   installFile,
   isSafeSegment,
@@ -129,8 +145,9 @@ import type { MemoryType } from './memory.js';
 import type { NeedsYouItem } from './needs-you.js';
 import type { RepoConfig, Result } from './repo-config.js';
 import type { BotContext, RefusalCause } from './run-context.js';
-import type { EvidenceLocations, FailureClass, HarnessSession, HeldSlot, HonoredPosture, PostRunCause, RequestGrant, RunRecord, SkippedSlotSummary, UntilObservation, WorktreeEvidence } from './run-record.js';
-import type { LoadedSkill } from './skills.js';
+import type { RunCost } from './run-cost.js';
+import type { EvidenceLocations, FailureClass, HarnessSession, HeldSlot, HonoredPosture, PostRunCause, PullRequestEvidence, RequestGrant, RunRecord, SkippedSlotSummary, UntilObservation, WorktreeEvidence } from './run-record.js';
+import type { LoadedSkill, ResolvedSkillReference } from './skills.js';
 
 // ───────────────────────────────────────────────────────────────────
 // 1. TYPES & CONSTANTS
@@ -173,9 +190,20 @@ const LEASE_HEARTBEAT_INTERVAL_MS = 15_000;
 const MINUTE_MS = 60_000;
 const WORKFLOW = 'system-skilled-bots';
 /** Failed exits whose record keeps the dispatch's detail, because the reason alone does not say what happened. */
-const DETAILED_EXITS: ReadonlySet<string> = new Set([PROVIDER_UNAVAILABLE, STOPPED_BY_OPERATOR, STALLED]);
+const DETAILED_EXITS: ReadonlySet<string> = new Set([PROVIDER_UNAVAILABLE, STOPPED_BY_OPERATOR, STALLED, RUNNER_KILLED, STUCK_REPEATING_ERROR, OUTPUT_CAPPED]);
 /** How often a run's control timer reads its stop request and its output log. */
 const CONTROL_POLL_MS = 1_000;
+
+/**
+ * The signals a run ends on as killed. A schedule reinstall, a job bootout and a service stop
+ * send SIGTERM, and a closed terminal or a logout sends SIGHUP.
+ */
+export const RUNNER_SIGNALS: readonly NodeJS.Signals[] = ['SIGTERM', 'SIGHUP'];
+/**
+ * How long a signalled run has, once its child's group is gone, to write its own record and free
+ * its lease before its signal handler does both for it.
+ */
+const SIGNAL_CLOSE_MS = 2_000;
 
 /**
  * A manual run, a run drained from the request queue, the run that resumes
@@ -270,7 +298,53 @@ export interface RunBotInput {
   namingScript?: string;
   /** Replaces the real delivery channel senders; tests always pass stubs. */
   senders?: DeliverySenders;
+  /** Replaces the pull request push URL built from the identity; only tests point it at a local bare repository. */
+  pushUrl?: string;
+  /** Awaited just before the result event is sent; only tests use it, to hold a run where a late signal lands. */
+  beforeResultEvent?: () => Promise<void>;
+  /** Told the files a manual run approves anew because they changed since the last approval. Called only when some did. */
+  onApprovalOverDrift?: (files: string[]) => void;
 }
+
+/**
+ * Every reason a failed run can end on: the ones dispatch and this runner name, and the dispatch
+ * failure reasons the audited executor runner writes, which dispatch passes on as they are. A
+ * parked question whose item could not be written fails as `needs-you-item-refused:<reason>`, a
+ * prefix rather than one reason. The drain routes each one, and its routing test holds a row for
+ * every entry, so a reason added without a route fails there instead of retrying unseen.
+ */
+export const FAILED_RUN_REASONS: readonly string[] = Object.freeze([
+  PROVIDER_UNAVAILABLE,
+  'executor-unavailable',
+  'executor-command-invalid',
+  READ_ONLY_UNCONFINED,
+  'recursion-guard',
+  'recursion-guard-lineage',
+  'recursion-guard-stack',
+  'recursion-guard-ancestry',
+  'recursion-guard-env',
+  'recursion-guard-lockfile',
+  VIBE_RUN_UNFINISHED,
+  'maxDurationReached',
+  'timeout',
+  'crash',
+  'missing_output',
+  'invalid_output',
+  'model_mismatch',
+  'other',
+  'dispatch_receipt_write_failed',
+  STALLED,
+  STOPPED_BY_OPERATOR,
+  STUCK_REPEATING_ERROR,
+  OUTPUT_CAPPED,
+  'action-kind-invalid',
+  'decision-marker-empty',
+  POSTCHECK_FAILED,
+  'error',
+  RESULT_EVENT_UNRECORDED,
+  'runner-error',
+  RUNNER_KILLED,
+]);
 
 /** The outcome of one run, which is a refusal, a failure, a completed run or a parked run. */
 export type RunOutcome =
@@ -437,7 +511,7 @@ function evidenceFor(runFolder: string, receiptDir: string): EvidenceLocations {
 function buildRecord(
   seed: RecordSeed,
   exit: RunRecord['exit'],
-  extra: { leaseNonce: string | null; resultEventId: string | null; iterations: number | null; elapsedMs: number | null; until?: UntilObservation | null; postRunCauses?: PostRunCause[] },
+  extra: { leaseNonce: string | null; resultEventId: string | null; iterations: number | null; elapsedMs: number | null; until?: UntilObservation | null; postRunCauses?: PostRunCause[]; cost?: RunCost | null },
 ): RunRecord {
   return {
     schemaVersion: 1,
@@ -473,9 +547,10 @@ function buildRecord(
       measured: {
         iterations: extra.iterations,
         elapsedMinutes: extra.elapsedMs === null ? null : Math.round((extra.elapsedMs / MINUTE_MS) * 1000) / 1000,
-        // No admitted kind reports its spend to this runner yet, so the cost is unknown, never zero.
-        costUsd: null,
-        costSource: null,
+        // A run that started no child spent nothing it could report, so both fields stay null;
+        // a run that did names where its figure came from, and an unknown figure is null, never zero.
+        costUsd: extra.cost?.costUsd ?? null,
+        costSource: extra.cost?.costSource ?? null,
       },
     },
     posture: seed.posture,
@@ -493,6 +568,44 @@ function buildRecord(
   };
 }
 
+/**
+ * Why a remembered fact raises no review item, or null when it may. Memory with no room for the
+ * fact would make the operator review what confirm refuses, and a fact already stored, in the
+ * shared file or the bot's own, or already waiting in an open proposal of the same bot, would ask
+ * twice. A file that cannot be read blocks nothing, so the item is raised as before.
+ */
+function memoryProposalBlock(
+  stateRoot: string,
+  identity: string,
+  botId: string,
+  runId: string,
+  type: MemoryType,
+  fact: string,
+  actor: string | null,
+): { reason: 'memory-full' | 'fact-stored' | 'fact-proposed'; detail: string | null } | null {
+  const own = botMemoryFile(stateRoot, identity, botId);
+  if (!own.ok) return null;
+  const wanted = fact.toLowerCase();
+  const same = (text: string | null | undefined): boolean => typeof text === 'string' && collapseText(text).toLowerCase() === wanted;
+  try {
+    for (const path of [sharedMemoryFile(stateRoot), own.value]) {
+      if (readMemoryFile(path).entries.some((entry) => same(entry.text))) return { reason: 'fact-stored', detail: null };
+    }
+    const waiting = listNeedsYouItems(stateRoot, identity).items.some(
+      ({ item, state }) => state === 'open' && item.kind === 'memory-proposal' && item.proposalBotId === botId && same(item.proposalFact),
+    );
+    if (waiting) return { reason: 'fact-proposed', detail: null };
+    // The entry is drafted the way confirm writes it, under the actor confirm resolves the same way
+    // for this run's operator, so the room check here is the one confirm runs.
+    const draft = { type, date: new Date().toISOString().slice(0, 10), actor: actor ?? 'unknown', source: `bot:${botId} (run ${runId})`, text: fact, runId };
+    const room = checkMemoryAppend(own.value, draft, { botId });
+    if (!room.ok && room.reason === 'memory-full') return { reason: 'memory-full', detail: room.detail ?? null };
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 function observe(seed: RecordSeed, event: string, status: string, extra: Record<string, unknown> = {}): void {
   const stream = seed.evidence.observabilityStream;
   if (stream === null) return;
@@ -507,7 +620,13 @@ function observe(seed: RecordSeed, event: string, status: string, extra: Record<
   }
 }
 
+// The runs whose signal handler wrote their record because the run could not close in time. The
+// run's own flow may still be waiting on something when the process goes on, and it must not write
+// a second record over the first.
+const signalClosedRuns = new Set<string>();
+
 function writeTerminal(stateRoot: string, record: RunRecord): string | null {
+  if (signalClosedRuns.has(record.identity.runId)) return recordFile(stateRoot, record.identity.repository, record.identity.runId);
   const written = writeRunRecord(stateRoot, record);
   writeGenerationStamp(stateRoot, record.identity.repository);
   return written.ok ? written.value : null;
@@ -597,7 +716,7 @@ function activeTreeEvidence(tree: BotWorktree, postureSource: WorktreeEvidence['
  * Send a terminal record's queued notices. A delivery failure is the
  * delivery's own outcome, recorded on its entry, and never the run's.
  */
-function deliverTerminal(input: RunBotInput, stateRoot: string, identity: string, runId: string | null): void {
+function deliverTerminal(input: RunBotInput, stateRoot: string, identity: string, runId: string | null, escalateAfterMs: number | null = null): void {
   if (runId === null || !existsSync(recordFile(stateRoot, identity, runId))) return;
   try {
     deliverRecord({
@@ -606,6 +725,7 @@ function deliverTerminal(input: RunBotInput, stateRoot: string, identity: string
       runId,
       env: input.env ?? process.env,
       checkoutRoot: input.checkoutRoot,
+      escalateAfterMs,
       ...(input.senders !== undefined ? { senders: input.senders } : {}),
     });
   } catch {
@@ -629,15 +749,57 @@ function signalGroup(pid: number, signal: NodeJS.Signals): void {
 }
 
 /**
+ * End what a run's own processes left running before a push token exists: the child's group and
+ * the postcheck's, each only when its start token was read, so a group number reused by another
+ * process is never signalled. On Linux, also every process whose environment still carries this
+ * run's marker, which finds one that left the group with setsid. Elsewhere no process's
+ * environment can be read without a tool that prints it, so such a process is out of reach.
+ */
+function endRunLeftovers(runId: string, groups: Array<RunChild | null>): void {
+  for (const group of groups) {
+    if (group !== null && group.startToken !== null && childGroupAlive(group)) signalGroup(group.pgid, 'SIGKILL');
+  }
+  if (process.platform !== 'linux') return;
+  const marker = Buffer.from(`\0${RUN_MARKER_ENV}=${runId}\0`);
+  let names: string[] = [];
+  try {
+    names = readdirSync('/proc');
+  } catch {
+    return;
+  }
+  for (const name of names) {
+    if (!/^\d+$/.test(name) || Number(name) === process.pid) continue;
+    try {
+      const environ = Buffer.concat([Buffer.from('\0'), readFileSync(`/proc/${name}/environ`), Buffer.from('\0')]);
+      if (environ.includes(marker)) process.kill(Number(name), 'SIGKILL');
+    } catch {
+      // A process that ended meanwhile, or one of another user, is not this run's.
+    }
+  }
+}
+
+/**
  * Run the precheck in a process group of its own. A timeout signals only the
  * direct child when the group is shared, so anything the shell left in the
  * background would outlive the check and keep working in the checkout while
  * the run goes on. On timeout the whole group gets SIGTERM, then SIGKILL after
- * a short grace, and the check ends only once its output closes.
+ * a short grace, and the check ends only once its output closes. `onGroup` is told
+ * the group while the check runs and null once it ends, so a signal to the run ends it too.
  */
-function runPrecheck(command: string, cwd: string, env: NodeJS.ProcessEnv, timeoutMs: number): Promise<PrecheckSkip | null> {
+function runPrecheck(
+  command: string,
+  cwd: string,
+  env: NodeJS.ProcessEnv,
+  timeoutMs: number,
+  onGroup: (group: RunChild | null) => void = () => {},
+  args: readonly string[] = [],
+): Promise<PrecheckSkip | null> {
   return new Promise((settle) => {
-    const child = spawn('/bin/sh', ['-c', command], { cwd, env: commonEnv(env), stdio: ['ignore', 'pipe', 'pipe'], detached: true });
+    // Values reach the script as positional parameters, so a path is never spliced into shell text.
+    const child = spawn('/bin/sh', ['-c', command, 'sh', ...args], { cwd, env: commonEnv(env), stdio: ['ignore', 'pipe', 'pipe'], detached: true });
+    if (child.pid !== undefined) {
+      onGroup({ pid: child.pid, pgid: child.pid, startToken: null, deadline: new Date(Date.now() + timeoutMs + PRECHECK_KILL_GRACE_MS).toISOString() });
+    }
     let stdout = '';
     child.stdout.setEncoding('utf8');
     child.stdout.on('data', (chunk: string) => {
@@ -659,6 +821,7 @@ function runPrecheck(command: string, cwd: string, env: NodeJS.ProcessEnv, timeo
       settled = true;
       clearTimeout(timer);
       clearTimeout(killTimer);
+      onGroup(null);
       settle(result);
     };
     child.on('error', (error: Error) => finish({ cause: 'precheck-failed', detail: error.message }));
@@ -674,6 +837,67 @@ function runPrecheck(command: string, cwd: string, env: NodeJS.ProcessEnv, timeo
       }
     });
   });
+}
+
+/** Where the spec validator sits under the tree that holds `.skilled`. */
+export function specValidatorPath(skilledTree: string): string {
+  return join(skilledTree, '.skilled', 'skills', 'system-spec-kit', 'runtime', 'cli', 'spec', 'validate.sh');
+}
+
+/**
+ * The script the spec postcheck runs: the validator on the bound folder in
+ * strict mode. It passes only when all three hold: the validator exits 0, it
+ * prints a `RESULT: PASSED` line, and it prints no other `RESULT:` line. A
+ * phase parent is validated folder by folder, one RESULT line each and no
+ * overall line, so one passed line among failed ones must not pass; and
+ * neither the exit status nor the lines alone have always told the truth.
+ * Nothing is printed on a pass, so no output can read as a silent skip.
+ */
+const SPEC_VALIDATE_SCRIPT = [
+  'out=$(bash "$1" "$2" --strict 2>&1) || exit 1',
+  'printf \'%s\\n\' "$out" | grep -q \'^RESULT: PASSED$\' || exit 1',
+  'printf \'%s\\n\' "$out" | grep \'^RESULT: \' | grep -qv \'^RESULT: PASSED$\' && exit 1',
+  'exit 0',
+].join('; ');
+
+/**
+ * A fingerprint of every file under a folder: each relative path with its
+ * content hash, in path order. A folder that does not read gives the empty
+ * fingerprint, so a run that creates the folder reads as a change.
+ */
+export function folderFingerprint(folder: string): string {
+  const hash = createHash('sha256');
+  const walk = (dir: string, prefix: string): void => {
+    let entries: string[];
+    try {
+      entries = readdirSync(dir).sort();
+    } catch {
+      return;
+    }
+    for (const name of entries) {
+      const path = join(dir, name);
+      const rel = prefix === '' ? name : `${prefix}/${name}`;
+      let stat;
+      try {
+        stat = lstatSync(path);
+      } catch {
+        continue;
+      }
+      if (stat.isDirectory()) {
+        walk(path, rel);
+      } else if (stat.isFile()) {
+        let digest: string;
+        try {
+          digest = createHash('sha256').update(readFileSync(path)).digest('hex');
+        } catch {
+          digest = 'unreadable';
+        }
+        hash.update(`${rel}\0${digest}\n`);
+      }
+    }
+  };
+  walk(folder, '');
+  return hash.digest('hex');
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -722,6 +946,8 @@ function scanForms(known: KnownSecrets): ScanForm[] {
     push(name, encodeURIComponent(value));
     // The escaped form is how a JSON log stream carries a value that holds a quote or a backslash.
     push(name, JSON.stringify(value).slice(1, -1));
+    // The forms the literal check also knows, uppercase hex and base64url among them, so the two checks agree.
+    for (const form of encodedSecretForms(value)) push(name, form);
   }
   return forms;
 }
@@ -729,14 +955,20 @@ function scanForms(known: KnownSecrets): ScanForm[] {
 /**
  * Replace every stretch a known value covers with the name it is filed under.
  *
+ * The text is read with the line breaks inside wrapped encoder output taken
+ * out, so base64 or hex an encoder wrapped over several lines is one stretch,
+ * and a stretch that ran over line breaks is replaced with them.
+ *
  * @param text - The text to redact.
  * @param forms - The values to look for.
  * @param matcher - The one-pass matcher over those values.
  * @returns The redacted text, the names used and how many stretches were replaced.
  */
 function redactText(text: string, forms: ScanForm[], matcher: ReturnType<typeof createSecretMatcher>): { text: string; names: string[]; stretches: number } {
-  const ranges = matcher.ranges(text);
+  const view = unwrapEncodedRuns(text);
+  const ranges = matcher.ranges(view.text);
   if (ranges.length === 0) return { text, names: [], stretches: 0 };
+  const origin = (offset: number): number => (view.offsets === null ? offset : (view.offsets[offset] as number));
   const names: string[] = [];
   let out = '';
   let at = 0;
@@ -745,14 +977,16 @@ function redactText(text: string, forms: ScanForm[], matcher: ReturnType<typeof 
     // begins the stretch wins over one buried inside it.
     let longest: ScanForm | null = null;
     for (const form of forms) {
-      if (!text.startsWith(form.value, start)) continue;
+      if (!view.text.startsWith(form.value, start)) continue;
       if (longest === null || form.value.length > longest.value.length) longest = form;
     }
-    const inside = text.slice(start, end);
+    const inside = view.text.slice(start, end);
     const name = longest?.name ?? forms.filter((form) => inside.includes(form.value)).map((form) => form.name).sort()[0] ?? 'secret';
     names.push(name);
-    out += `${text.slice(at, start)}[redacted: ${name}]`;
-    at = end;
+    const from = origin(start);
+    out += `${text.slice(at, from)}[redacted: ${name}]`;
+    // The last character of the stretch maps back one to one, so the end is the character after it.
+    at = origin(end - 1) + 1;
   }
   return { text: out + text.slice(at), names, stretches: ranges.length };
 }
@@ -773,19 +1007,13 @@ function redactFile(path: string, forms: ScanForm[], matcher: ReturnType<typeof 
   } catch {
     return { names: [], stretches: 0, rewritten: false };
   }
-  const names: string[] = [];
-  let stretches = 0;
-  // No value holds a newline, so a line at a time keeps every stretch inside one line.
-  const lines = text.split('\n').map((line) => {
-    const redacted = redactText(line, forms, matcher);
-    names.push(...redacted.names);
-    stretches += redacted.stretches;
-    return redacted.text;
-  });
+  // The whole file is read at once, so an encoder's output wrapped over several lines is still one stretch.
+  const redacted = redactText(text, forms, matcher);
+  const { names, stretches } = redacted;
   if (stretches === 0) return { names, stretches, rewritten: false };
   const temp = `${path}.${process.pid}.${randomBytes(6).toString('hex')}.tmp`;
   try {
-    writeFileSync(temp, lines.join('\n'), { flag: 'wx', mode: statSync(path).mode & 0o777 });
+    writeFileSync(temp, redacted.text, { flag: 'wx', mode: statSync(path).mode & 0o777 });
     renameSync(temp, path);
     return { names, stretches, rewritten: true };
   } catch {
@@ -1058,6 +1286,26 @@ function placeWorkingLine(prompt: string, place: WorkingPlace): Result<string> {
 }
 
 /**
+ * Give a parked prompt the end time this run was told. A parked line is replaced wherever it sits,
+ * matched by its prefix, because the resumed run is killed on its own bound and the parked time is
+ * now the wrong one to plan against. A prompt parked before the line existed gains it after the
+ * working-place line, which the same resume has just settled. A prompt that never held one and has
+ * no working-place line either gets it near the top, so no run is dispatched without a bound.
+ */
+function placeRunEndLine(prompt: string, endsAt: string, boundMinutes: number): string {
+  const current = runEndLine(endsAt, boundMinutes);
+  const lines = prompt.split('\n');
+  const at = lines.findIndex((line) => line.startsWith(RUN_END_PREFIX));
+  if (at !== -1) {
+    lines[at] = current;
+    return lines.join('\n');
+  }
+  const place = lines.findIndex((line) => line.startsWith(WORKING_PLACE_PREFIX));
+  lines.splice(place === -1 ? 2 : place + 1, 0, current);
+  return lines.join('\n');
+}
+
+/**
  * The harness session of an interrupted run a recovery reopens. A record that names its session
  * gives it when the kind and folder match. A run killed before its record was written has none,
  * and its session id is the one derived from its run id, the same id it was started under.
@@ -1141,6 +1389,188 @@ function closeThrownRun(stateRoot: string, seed: RecordSeed, leaseNonce: string 
   return { kind: 'failed', reason: 'runner-error', class: failureClass, runId: seed.runId, recordPath, recursionGuard: false };
 }
 
+/** The exit of a run its own process was signalled out of: the environment's doing, never the bot's. */
+function runnerKilledExit(signal: NodeJS.Signals): RunRecord['exit'] {
+  return { reason: RUNNER_KILLED, class: 'environment', needsYouItemId: null, refusal: null, detail: signal };
+}
+
+/** Close a run that a signal ended before its child started, or before its flow could close it. */
+function closeSignalledRun(stateRoot: string, seed: RecordSeed, signal: NodeJS.Signals, leaseNonce: string | null): RunOutcome {
+  observe(seed, 'terminal', 'stopped', { reason: RUNNER_KILLED, detail: signal });
+  const recordPath = writeTerminal(stateRoot, buildRecord(seed, runnerKilledExit(signal), { leaseNonce, resultEventId: null, iterations: 0, elapsedMs: null }));
+  return { kind: 'failed', reason: RUNNER_KILLED, class: 'environment', runId: seed.runId, recordPath, recursionGuard: false };
+}
+
+/**
+ * Close a run that threw. A run whose process was signalled threw because the signal was ending it,
+ * so it is closed as killed and the drain does not run it again; any other throw is the runner's.
+ * A record already written for the run stands either way.
+ */
+function closeFailedRun(stateRoot: string, seed: RecordSeed, leaseNonce: string | null, error: unknown, signal: NodeJS.Signals | null): RunOutcome {
+  if (signal === null || existsSync(recordFile(stateRoot, seed.identity, seed.runId))) return closeThrownRun(stateRoot, seed, leaseNonce, error);
+  return closeSignalledRun(stateRoot, seed, signal, leaseNonce);
+}
+
+/** The lease a run holds, with what freeing it takes. */
+interface HeldLease {
+  lease: string;
+  sidePath: string;
+  nonce: string | null;
+  stopHeartbeat: () => void;
+}
+
+/** Free a run's lease: its heartbeat, its own stop request, its side file and the lease itself. */
+function releaseRunLease(held: HeldLease, runId: string): void {
+  held.stopHeartbeat();
+  try {
+    // A stop request names one run, so this run's own is removed with it and no later run reads it.
+    if (readStopRequest(held.lease, runId) !== null) rmSync(stopFile(held.lease), { force: true });
+  } catch {
+    // A stop file left behind names a run that has ended, so no later run reads it as its own.
+  }
+  try {
+    rmSync(held.sidePath, { force: true });
+  } catch {
+    // A side file that cannot be removed must not keep the lease held.
+  }
+  releaseLoopLock(held.lease, process.pid, held.nonce ?? undefined);
+}
+
+/**
+ * The SIGTERM and SIGHUP handler of one run, live from the run's seed until the run has closed.
+ * Unwatched, such a signal ends the process at once: the run has no record until a later run
+ * reclaims its lease and closes it as unknown, and on macOS its executor child, which leads a
+ * process group of its own, works on until its deadline because launchd ends only the job's own
+ * group. Watched, the signal ends the run's current child group, the run records itself as
+ * `runner-killed` and frees its lease, and then the signal goes on and ends the process.
+ */
+interface RunSignalWatch {
+  /** Aborted when a signal ends the run, so the run's dispatch stops its child at once. */
+  readonly ending: AbortSignal;
+  /** The signal that ended the run, or null while none has. */
+  caught(): NodeJS.Signals | null;
+  /** Name the process group the run's current child leads, or null once that child has exited. */
+  child(group: RunChild | null): void;
+  /** Hand over the lease the run now holds, so a run that cannot close in time still frees it. */
+  hold(held: HeldLease): void;
+  /** Free the held lease, once: by the run's own flow, or by the handler for a run that could not. */
+  release(): void;
+  /** The run has written its record and freed its lease. Removes the handlers, or once a signal was caught, lets it go on. */
+  close(): void;
+}
+
+// The listeners run handlers add, so a handler can tell them from a listener the process added for itself.
+const runSignalListeners = new WeakSet<object>();
+
+/**
+ * Whether the process added a listener of its own for a signal. A command that runs a bot inside
+ * a longer life, such as a chat send, decides itself what that signal does to its run, so a run
+ * handler leaves the signal to it. A token hold's listener only removes its file, so it is not one.
+ */
+function signalOwnedElsewhere(signal: NodeJS.Signals): boolean {
+  return process.listeners(signal).some((listener) => !runSignalListeners.has(listener) && !isRunTokenListener(listener));
+}
+
+/**
+ * Watch one run for SIGTERM and SIGHUP. A caught signal ends the run's current child group, SIGTERM
+ * and then SIGKILL after the dispatch's own grace, waits for the run to close itself, and closes it
+ * when it has not within a short bound. A second signal while that goes on changes nothing. The
+ * first catch marks the whole process as stopping, so no new run, drain claim or token hold starts
+ * in it. Once the run is closed, the handlers come off and the signal is raised again whenever only
+ * run handlers and token holds are left to hear it, so the last of them ends the process with the
+ * signal's own status. A hold's listener removes its file and raises it only when nothing else
+ * listens, so inside a run it leaves the ending to the run.
+ */
+function watchRunSignals(stateRoot: string, seed: RecordSeed): RunSignalWatch {
+  const ending = new AbortController();
+  const listeners = new Map<NodeJS.Signals, () => void>();
+  let caught: NodeJS.Signals | null = null;
+  let group: RunChild | null = null;
+  let held: HeldLease | null = null;
+  let closed = false;
+  let handled = false;
+  let passed = false;
+  const detach = (): void => {
+    for (const [signal, listener] of listeners) process.removeListener(signal, listener);
+    listeners.clear();
+  };
+  // The signal goes on whenever only run handlers and token holds are left to hear it. Another
+  // run's handler then ends that run and passes the signal on in turn, and a hold removes its file
+  // and does the same, so the last of them ends the process. A listener the process added for
+  // itself keeps the signal, as it did before the run began.
+  const passOn = (): void => {
+    if (passed) return;
+    passed = true;
+    detach();
+    if (caught !== null && !signalOwnedElsewhere(caught)) process.kill(process.pid, caught);
+  };
+  const release = (): void => {
+    const lease = held;
+    held = null;
+    if (lease !== null) releaseRunLease(lease, seed.runId);
+  };
+  // The run's flow is waiting on something that has not ended, so the handler closes the run in
+  // its place: the record, unless the flow wrote one, then the lease. A record that cannot be
+  // written still leaves the lease freed and says so in one line.
+  const closeInPlace = (signal: NodeJS.Signals): void => {
+    try {
+      if (!existsSync(recordFile(stateRoot, seed.identity, seed.runId))) {
+        const tree = seed.evidence.worktree;
+        if (tree !== undefined && tree !== null && tree.disposition === 'active') {
+          // The child may have stopped mid-edit, so the tree is kept for the operator, never removed.
+          seed.evidence.worktree = { ...tree, disposition: 'kept', keptReason: RUNNER_KILLED, detail: null };
+        }
+        const closedRun = closeSignalledRun(stateRoot, seed, signal, held?.nonce ?? null);
+        if (closedRun.recordPath === null) process.stderr.write(`bots: ${seed.botId} run ${seed.runId} was killed by ${signal} and its record could not be written\n`);
+      }
+    } catch (error: unknown) {
+      process.stderr.write(`bots: ${seed.botId} run ${seed.runId} was killed by ${signal} and its record could not be written: ${error instanceof Error ? error.message : String(error)}\n`);
+    }
+    signalClosedRuns.add(seed.runId);
+    release();
+  };
+  const handle = async (signal: NodeJS.Signals): Promise<void> => {
+    try {
+      if (group !== null) await endChildGroup(group, DISPATCH_KILL_GRACE_MS);
+      const until = Date.now() + SIGNAL_CLOSE_MS;
+      while (!closed && Date.now() < until) await new Promise((resolve) => setTimeout(resolve, 50));
+      if (!closed) closeInPlace(signal);
+    } finally {
+      handled = true;
+      passOn();
+    }
+  };
+  for (const signal of RUNNER_SIGNALS) {
+    const listener = (): void => {
+      if (caught !== null || signalOwnedElsewhere(signal)) return;
+      caught = signal;
+      // The process is on its way out, so no run, drain pass or token hold starts in it from here.
+      markProcessStopping(signal);
+      ending.abort(signal);
+      void handle(signal);
+    };
+    listeners.set(signal, listener);
+    runSignalListeners.add(listener);
+    process.on(signal, listener);
+  }
+  return {
+    ending: ending.signal,
+    caught: () => caught,
+    child: (next) => {
+      group = next;
+    },
+    hold: (next) => {
+      held = next;
+    },
+    release,
+    close: () => {
+      closed = true;
+      if (caught === null) detach();
+      else if (handled) passOn();
+    },
+  };
+}
+
 /**
  * Run one bot once.
  *
@@ -1148,6 +1578,11 @@ function closeThrownRun(stateRoot: string, seed: RecordSeed, leaseNonce: string 
  *   completed run or a run parked as `awaiting-decision`.
  */
 export async function runBot(input: RunBotInput): Promise<RunOutcome> {
+  // A process already told to end starts no run, and leaves no record: the request that asked for it is untouched.
+  const stopping = processStopping();
+  if (stopping !== null) {
+    return { kind: 'refused', cause: 'process-stopping', detail: `the process was told to end by ${stopping}`, runId: null, recordPath: null, itemId: null };
+  }
   const env = input.env ?? process.env;
   const request: RunRequest = input.request ?? { kind: 'manual' };
   const minuteMs = input.minuteMs ?? MINUTE_MS;
@@ -1159,6 +1594,9 @@ export async function runBot(input: RunBotInput): Promise<RunOutcome> {
     return { kind: 'refused', cause: 'identity-unknown', detail: resolved.reason, runId: null, recordPath: null, itemId: null };
   }
   const context = resolved.value;
+  // A push token left by a run that was killed or lost its host goes before any new run starts.
+  sweepRunTokens(context.stateRoot, context.identity);
+  sweepConfigBaselines(context.stateRoot, context.identity);
   if (!isSafeSegment(input.botId)) {
     return { kind: 'refused', cause: 'definition-missing', detail: 'bot-id-invalid', runId: null, recordPath: null, itemId: null };
   }
@@ -1211,28 +1649,39 @@ export async function runBot(input: RunBotInput): Promise<RunOutcome> {
     answeredBy: null,
   };
 
-  // From here on a run has a seed, so a throw anywhere still ends in one record.
+  // From here on a run has a seed, so a throw anywhere still ends in one record, and so does a
+  // SIGTERM or SIGHUP the process is sent.
+  const watch = watchRunSignals(context.stateRoot, seed);
   let outcome: RunOutcome;
+  // The handlers come off however this block ends, a throw from the closing record included, so a
+  // long-lived process never keeps the handler of a run that is over.
   try {
-    mkdirSync(evidence.ledgerDir as string, { recursive: true, mode: STATE_DIR_MODE });
-    // The audited runner reads its state log before appending a failure row, so it must exist.
-    appendFileSync(join(evidence.ledgerDir as string, 'state.jsonl'), '');
-    observe(seed, 'started', 'running', { mode: request.kind });
-    outcome = await runSeeded(input, context, request, minuteMs, seed, definition, parsed);
-  } catch (error: unknown) {
-    outcome = closeThrownRun(context.stateRoot, seed, null, error);
-  }
-  // The routine state names the newest run, so a routines view shows it without reading every record.
-  if (outcome.runId !== null) {
     try {
-      const terminal = readRunRecord(context.stateRoot, context.identity, outcome.runId);
-      if (terminal.ok) recordLastRun(context.stateRoot, context.identity, input.botId, terminal.value.record);
-    } catch {
-      // The last-run line is a view aid, so losing it never changes the run's outcome.
+      mkdirSync(evidence.ledgerDir as string, { recursive: true, mode: STATE_DIR_MODE });
+      // The audited runner reads its state log before appending a failure row, so it must exist.
+      appendFileSync(join(evidence.ledgerDir as string, 'state.jsonl'), '');
+      observe(seed, 'started', 'running', { mode: request.kind });
+      outcome = await runSeeded(input, context, request, minuteMs, seed, definition, parsed, watch);
+    } catch (error: unknown) {
+      outcome = closeFailedRun(context.stateRoot, seed, null, error, watch.caught());
     }
+    // The routine state names the newest run, so a routines view shows it without reading every record.
+    if (outcome.runId !== null) {
+      try {
+        const terminal = readRunRecord(context.stateRoot, context.identity, outcome.runId);
+        if (terminal.ok) recordLastRun(context.stateRoot, context.identity, input.botId, terminal.value.record);
+      } catch {
+        // The last-run line is a view aid, so losing it never changes the run's outcome.
+      }
+    }
+  } finally {
+    watch.close();
   }
+  // A signalled process is on its way out, so it starts no send it may not finish. Nothing sends a
+  // record's notices later, so a signalled run's notices are dropped; the record itself says why the run ended.
+  if (watch.caught() !== null) return outcome;
   // The terminal record is on disk before the first send starts.
-  deliverTerminal(input, context.stateRoot, context.identity, outcome.runId);
+  deliverTerminal(input, context.stateRoot, context.identity, outcome.runId, definition?.delivery.mode === 'targets' ? definition.delivery.escalateAfterMs ?? null : null);
   return outcome;
 }
 
@@ -1250,6 +1699,7 @@ async function runSeeded(
   seed: RecordSeed,
   definition: BotDefinition | null,
   parsed: ReturnType<typeof parseDefinition>,
+  watch: RunSignalWatch,
 ): Promise<RunOutcome> {
   const env = input.env ?? process.env;
   const runId = seed.runId;
@@ -1257,7 +1707,16 @@ async function runSeeded(
   const runFolderPath = evidence.runFolder;
 
   // An unattended run trusts nothing a drifted file says, its trigger included, so this comes first.
-  const approval = { stateRoot: context.stateRoot, identity: context.identity, checkoutRoot: context.checkoutRoot, botId: input.botId, definitionDigest: seed.definitionDigest };
+  // The references come from the same bytes as the digest, so a listed reference the approval never pinned is refused too.
+  const approval = {
+    stateRoot: context.stateRoot,
+    identity: context.identity,
+    checkoutRoot: context.checkoutRoot,
+    skilledTree: context.skilledTree,
+    botId: input.botId,
+    definitionDigest: seed.definitionDigest,
+    listedReferences: parsed.ok ? parsed.value.skillReferences : null,
+  };
   if (request.kind !== 'manual') {
     const unapproved = checkApproval(approval);
     if (unapproved !== null) return refusalRecord(context.stateRoot, seed, unapproved.cause, unapproved.detail, null, null);
@@ -1269,16 +1728,34 @@ async function runSeeded(
   }
 
   if (request.kind === 'manual') {
+    // A manual run still approves a drifted definition, but never unseen: the operator is told
+    // which files changed and the run's evidence keeps it, since an edited precheck or
+    // personality would otherwise ride the approval silently. The drift is read on its own, so a
+    // read that fails never stops the approval, as it did not before the notice existed.
+    let drifted: string[] = [];
     try {
-      approveDefinition({ ...approval, by: 'manual-run' });
+      drifted = driftedFiles(approval);
+    } catch {
+      drifted = [];
+    }
+    let approved = false;
+    try {
+      approveDefinition({ ...approval, by: 'manual-run', skillReferences: definition.skillReferences });
+      approved = true;
     } catch (error: unknown) {
       // The manual run itself needs no approval; an unattended run left unapproved refuses visibly.
       observe(seed, 'approval-unwritten', 'running', { detail: error instanceof Error ? error.message : String(error) });
+    }
+    // The notice says the approval was renewed, so it is given only once the approval is written.
+    if (approved && drifted.length > 0) {
+      observe(seed, 'approval-renewed-over-drift', 'running', { detail: drifted.join(', ') });
+      input.onApprovalOverDrift?.(drifted);
     }
   }
 
   // A fire is accounted before any later check can refuse it, so a held,
   // disabled or paused fire still counts its slot once and never again.
+  let misfire: string | null = null;
   if (request.kind === 'scheduled') {
     const fired = recordScheduledFire({
       stateRoot: context.stateRoot,
@@ -1298,6 +1775,7 @@ async function runSeeded(
     const { scheduledAt, latenessSeconds, latenessClass, skippedSlots } = fired.value;
     seed.slot = { scheduledAt, latenessSeconds, latenessClass, skippedSlots, heldSlot: null };
     seed.firedSlot = scheduledAt;
+    misfire = misfireDetail(definition.catchUp, fired.value);
   }
 
   // A bot the fatigue threshold switched off reads as fatigued rather than disabled, decided here because
@@ -1310,6 +1788,8 @@ async function runSeeded(
   if (readSwitch(context.stateRoot, context.identity, input.botId, 'completed') !== null) {
     return refusalRecord(context.stateRoot, seed, 'routine-completed', null, null, null);
   }
+  // A bot that set a misfire policy refuses a fire too late for its slot, read after the switches so a bot that is off says so first.
+  if (misfire !== null) return refusalRecord(context.stateRoot, seed, 'misfire-skipped', misfire, null, null);
 
   let resumeItem: NeedsYouItem | null = null;
   if (request.kind === 'resume') {
@@ -1324,7 +1804,24 @@ async function runSeeded(
     seed.grant = granted !== null && granted.scope !== null && granted.grantedBy !== null
       ? { itemId: resumeItem.id, kind: granted.kind, scope: granted.scope, by: granted.grantedBy, ...(grantId !== undefined ? { grantId } : {}) }
       : null;
+    // A resumed run continues the parked run's request, so it carries the warnings that run recorded,
+    // and a chain of resumes stays flagged. The parked prompt is not scanned again: it holds the bot's
+    // own body, and its outside text was already scanned when the parked run was given it.
+    if (seed.injectionWarnings === undefined) {
+      const parked = readRunRecord(context.stateRoot, context.identity, resumeItem.runId);
+      const carried = parked.ok ? parked.value.record.request.injectionWarnings : undefined;
+      if (carried !== undefined && carried.length > 0) seed.injectionWarnings = carried;
+    }
   }
+  // The warnings stored at enqueue cover the request's own text, but a queued run is given more: a chat
+  // run gets every earlier message of its conversation. So the text a queued run is actually given is
+  // scanned again, and what it trips joins the stored warnings on the run's record, where a resume reads them.
+  if (request.kind === 'queued') {
+    const known = seed.injectionWarnings ?? [];
+    const added = scanInboundText(request.prompt).filter((found) => !known.some((warning) => warning.rule === found.rule));
+    if (added.length > 0) seed.injectionWarnings = [...known, ...added];
+  }
+  const givenTextFlagged = (seed.injectionWarnings ?? []).some((warning) => warning.severity === 'high');
   const hold = holdForBot(context.stateRoot, context.identity, input.botId);
   if (hold?.kind === 'open') {
     if (seed.slot) {
@@ -1390,7 +1887,8 @@ async function runSeeded(
 
   const specFolder = resumeItem?.specFolder ?? definition.specFolder;
   const budgetSeconds = (definition.budget.maxDurationMinutes * minuteMs) / 1000;
-  const boundIsBudget = budgetSeconds < definition.budget.timeoutSeconds;
+  // A budget equal to the timeout is still the budget: a run stopped there used its whole budget and is never run again.
+  const boundIsBudget = budgetSeconds <= definition.budget.timeoutSeconds;
   const boundSeconds = boundIsBudget ? budgetSeconds : definition.budget.timeoutSeconds;
 
   const key = leaseKey(context.identity, input.botId, specFolder);
@@ -1407,6 +1905,9 @@ async function runSeeded(
   if (leftover.state === 'working' && leftover.child !== null) {
     return refusalRecord(context.stateRoot, seed, 'lease-held', `held by pid ${leftover.child.pid}, the child of a run that died`, null, null);
   }
+  // A run signalled before its lease takes none: it has nothing started to end.
+  const signalledEarly = watch.caught();
+  if (signalledEarly !== null) return closeSignalledRun(context.stateRoot, seed, signalledEarly, null);
   const acquired = acquireLoopLock(lease, {
     ownerPid: process.pid,
     ...(ownStartToken() !== null ? { ownerStartToken: ownStartToken() as string } : {}),
@@ -1431,8 +1932,17 @@ async function runSeeded(
   const nonce = acquired.lock.acquireNonce ?? null;
   const sidePath = `${lease}.run.json`;
 
-  // The lease is held from here, so every exit path below releases it.
+  // The lease is held from here, so every exit path below releases it, and so does the signal
+  // handler for a signalled run that cannot close in time.
   let heartbeat: ReturnType<typeof setInterval> | null = null;
+  watch.hold({
+    lease,
+    sidePath,
+    nonce,
+    stopHeartbeat: () => {
+      if (heartbeat !== null) clearInterval(heartbeat);
+    },
+  });
   try {
     if (acquired.reclaimed !== undefined) {
       const closed = closeKilledRun(context.stateRoot, lease, acquired.reclaimed.ownerPid, acquired.reclaimed.ownerStartToken, env);
@@ -1464,7 +1974,10 @@ async function runSeeded(
     }
 
     if (definition.precheck !== null) {
-      const skipped = await runPrecheck(definition.precheck, context.checkoutRoot, env, input.precheckTimeoutMs ?? PRECHECK_TIMEOUT_MS);
+      const skipped = await runPrecheck(definition.precheck, context.checkoutRoot, env, input.precheckTimeoutMs ?? PRECHECK_TIMEOUT_MS, watch.child);
+      // A signal ends the precheck's group, so the check's failure is the signal's, not the bot's.
+      const signalled = watch.caught();
+      if (signalled !== null) return closeSignalledRun(context.stateRoot, seed, signalled, nonce);
       if (skipped !== null) return refusalRecord(context.stateRoot, seed, skipped.cause, skipped.detail, null, nonce);
     }
 
@@ -1524,7 +2037,25 @@ async function runSeeded(
       if (!loaded.ok) return refusalRecord(context.stateRoot, seed, loaded.reason as RefusalCause, loaded.detail ?? null, null, nonce);
       loadedSkills = loaded.value;
       seed.posture = { ...seed.posture, skills: loadedSkills.map(({ name, digest }) => ({ name, digest })) };
-    } else if (resumeItem !== null) {
+    }
+    // A reference reaches the prompt as a path for the child to read. The approval already pinned
+    // its file for an unattended run, so here it only has to resolve.
+    let skillReferences: ResolvedSkillReference[] = [];
+    if (resumeItem === null && definition.skillReferences.length > 0) {
+      const resolved = loadSkillReferences({ skilledTree: context.skilledTree, references: definition.skillReferences });
+      if (!resolved.ok) return refusalRecord(context.stateRoot, seed, resolved.reason as RefusalCause, resolved.detail ?? null, null, nonce);
+      // The approval was checked when the run started; a file that changed since is caught here. The child
+      // reads the file after this, by path, so the window between this read and its own stays open.
+      if (request.kind !== 'manual') {
+        const moved = unpinnedReferenceReads({ stateRoot: context.stateRoot, identity: context.identity, botId: input.botId }, resolved.value);
+        if (moved.length > 0) {
+          return refusalRecord(context.stateRoot, seed, 'definition-drifted', `${moved.join(' and ')} changed after the run's approval check; review the change, then run bots enable ${input.botId} or run it by hand to approve it`, null, nonce);
+        }
+      }
+      skillReferences = resolved.value;
+      seed.posture = { ...seed.posture, skillReferences: skillReferences.map(({ ref, digest }) => ({ ref, digest })) };
+    }
+    if (resumeItem !== null) {
       const parked = readRunRecord(context.stateRoot, context.identity, resumeItem.runId);
       const parkedSkills = parked.ok ? parked.value.record.posture.skills ?? [] : [];
       if (parkedSkills.length > 0) seed.posture = { ...seed.posture, skills: parkedSkills };
@@ -1592,6 +2123,9 @@ async function runSeeded(
 
     // The tree is made after every refusal but the executor's own, which finishes it.
     let tree: BotWorktree | null = null;
+    // The checkout config as it stood before an opted-in bot ran, which the pull request step leaves
+    // to the operator and the run is compared with. A bot that does not opt in takes none.
+    let prBaseline: string[] | null = null;
     const wantsTree = posture.value.posture.isolation === 'worktree';
     const parkedTree = resumeItem !== null ? parkedTreeFor(context, resumeItem, wantsTree) : null;
     if (parkedTree !== null && !parkedTree.ok) {
@@ -1619,6 +2153,8 @@ async function runSeeded(
         return refusalRecord(context.stateRoot, seed, 'resume-item-invalid', 'the parked prompt does not name the parked tree as its checkout', resumeItem?.id ?? null, nonce);
       }
       tree = parkedHandle;
+      // A resumed tree was in a bot's hands already, so only the baseline its first run kept counts.
+      if (definition.pullRequest !== undefined) prBaseline = readConfigBaseline(context.stateRoot, context.identity, tree);
       seed.evidence = {
         ...seed.evidence,
         worktreePath: tree.path,
@@ -1649,6 +2185,16 @@ async function runSeeded(
         return refusalRecord(context.stateRoot, seed, 'worktree-setup-failed', detail, null, nonce);
       }
       tree = made.value;
+      if (definition.pullRequest !== undefined) {
+        // Taken before the child starts, held in this process, and kept in state for a resumed run.
+        const taken = configBaseline(tree.path, env);
+        prBaseline = taken.ok ? taken.value : null;
+        try {
+          if (prBaseline !== null) writeConfigBaseline(context.stateRoot, context.identity, tree, prBaseline);
+        } catch (error: unknown) {
+          observe(seed, 'pull-request-baseline', 'unwritten', { detail: error instanceof Error ? error.message : String(error) });
+        }
+      }
       seed.evidence = { ...seed.evidence, worktreePath: tree.path, branch: tree.branch, worktree: activeTreeEvidence(tree, postureSource) };
       // A run killed from here on is closed by whoever reclaims the lease, so the side file must name the tree.
       writeStateAtomic(sidePath, { ownerPid: process.pid, acquireNonce: nonce, seed } satisfies LeaseSideFile);
@@ -1661,6 +2207,12 @@ async function runSeeded(
     seed.evidence = { ...seed.evidence, branch };
     const workingPlace: WorkingPlace = { path: workDir, branch, runFolder: runFolderPath };
 
+    // The end time a run is told is the bound plus the moment its prompt is settled, so the stated
+    // time is never later than the kill the control timer and the child's own deadline enforce. An
+    // early time is safe, because the child finishes sooner than it was told; a late one is not.
+    const endsAt = new Date(Date.now() + boundSeconds * 1000).toISOString();
+    const boundMinutes = Math.round(boundSeconds / 60);
+
     if (prompt !== null) {
       // Only a resumed run has a prompt here, and it is the parked one, so it is checked rather than recomposed.
       const placed = placeWorkingLine(prompt, workingPlace);
@@ -1669,25 +2221,32 @@ async function runSeeded(
         if (seed.evidence.worktree) seed.evidence.worktree = { ...seed.evidence.worktree, disposition: 'kept', keptReason: AWAITING_DECISION_KEPT_REASON };
         return refusalRecord(context.stateRoot, seed, 'resume-item-invalid', placed.reason, resumeItem?.id ?? null, nonce);
       }
-      prompt = placed.value;
+      prompt = placeRunEndLine(placed.value, endsAt, boundMinutes);
     }
 
     // A request that carries a conversation id is the only one whose prompt holds a conversation block, so only it may be cut.
     const conversationRequest = (request.kind === 'queued' || request.kind === 'resume') && (request.conversationId ?? '') !== '';
 
     if (prompt === null) {
+      // The goal hook is the one reader of a packet goal, and a folder without one adds nothing.
+      const goal = specFolder !== null ? readGoalSlice({ skilledTree: context.skilledTree, checkoutRoot: context.checkoutRoot, specFolder, env }) : null;
       const built = buildBotPrompt({
         body: definition.body,
         specFolder,
+        goal,
+        commitTrailer: true,
         workingPlace,
         checkoutRoot: runsOutsideCheckout(kind) ? workDir : null,
         scheduled: request.kind === 'scheduled',
         memoryBlocks: memory.map(({ block }) => block),
         skillBlocks: renderSkillsPrompt(context.skilledTree, loadedSkills),
+        skillReferences,
         requestPrompt,
         recovery: request.kind === 'queued' && request.recoveryOf !== undefined ? { runId: request.recoveryOf } : null,
         conversation: conversationRequest,
         agents,
+        endsAt,
+        boundMinutes,
       });
       if (!built.ok) {
         settleUnusedTree(seed, tree, false, context.checkoutRoot, env);
@@ -1734,18 +2293,37 @@ async function runSeeded(
       seed.harnessSession = { kind, id: session.id, resumed: reopen };
     }
 
+    // The bound folder is fingerprinted before the child starts, so the spec postcheck runs only after a run that changed it.
+    const specValidateFolder = definition.specValidate && specFolder !== null ? join(workDir, specFolder) : null;
+    const specBefore = specValidateFolder !== null ? folderFingerprint(specValidateFolder) : null;
+
     mkdirSync(evidence.receiptDir as string, { recursive: true, mode: STATE_DIR_MODE });
     seed.dispatchedAt = new Date().toISOString();
     observe(seed, 'dispatching', 'running', { model: posture.value.posture.model, sandbox: posture.value.posture.sandbox });
-    // The control timer reads two things while the child works: a stop request an operator wrote
-    // beside the lease for this run, and, for a bot that declares a stall bound, how long the
-    // child has written nothing, neither to its output log nor to stderr. Either ends the child's group through the abort signal,
-    // and the run is recorded under its own reason rather than as the crash the kill would read as.
+    // The control timer reads three things while the child works: a stop request an operator wrote
+    // beside the lease for this run; for a bot that declares a stall bound, how long the child has
+    // written nothing, neither to its output log nor to stderr; and, for a bot that sets an output
+    // ceiling, how many bytes its stdout log holds. Each ends the child's group through the abort
+    // signal, and the run is recorded under its own reason rather than as the crash the kill would read as.
     const control = new AbortController();
     let ended: { reason: string; class: FailureClass; detail: string } | null = null;
     const asked = readStopRequest(lease, runId);
     if (asked !== null) ended = { reason: STOPPED_BY_OPERATOR, class: 'operator', detail: `by ${asked.by}` };
+    // A signal to the run's own process ends the child the same way, and the run is recorded as
+    // killed. A stop already asked for keeps its own reason, because the child was ending for it.
+    const onSignalled = (): void => {
+      const signal = watch.caught();
+      if (ended === null && signal !== null) ended = { reason: RUNNER_KILLED, class: 'environment', detail: signal };
+      control.abort();
+    };
+    if (watch.ending.aborted) onSignalled();
+    else watch.ending.addEventListener('abort', onSignalled, { once: true });
     const stallMs = definition.stallMinutes === null ? null : definition.stallMinutes * minuteMs;
+    // A ceiling is a byte count, and only the log's size is ever read: the output's text stays out of every record.
+    const outputCeilingBytes = definition.maxOutputMib === null ? null : definition.maxOutputMib * 1024 * 1024;
+    // A bot that sets stuck_repeats has its child's output read for the same tool error repeating.
+    const stuckJudge = definition.stuckRepeats === null ? null : createStuckJudge(definition.stuckRepeats);
+    let stuckByExecutor = false;
     const stdoutLog = join(runFolderPath, 'stdout.log');
     let lastSize = -1;
     let lastGrowth = Date.now();
@@ -1757,13 +2335,28 @@ async function runSeeded(
         control.abort();
         return;
       }
-      if (stallMs === null) return;
+      const stuck = stuckJudge === null ? null : stuckJudge.readLog(stdoutLog);
+      if (stuck !== null) {
+        stuckByExecutor = stuck.executorError;
+        ended = { reason: STUCK_REPEATING_ERROR, class: 'author', detail: stuck.detail };
+        control.abort();
+        return;
+      }
+      if (outputCeilingBytes === null && stallMs === null) return;
+      // One size read serves the ceiling and the stall bound, so a bot that sets both pays for one.
       let size = 0;
       try {
         size = statSync(stdoutLog).size;
       } catch {
+        // A log not yet written is an empty one, so it can never reach a ceiling before its child writes.
         size = 0;
       }
+      if (outputCeilingBytes !== null && size >= outputCeilingBytes) {
+        ended = { reason: OUTPUT_CAPPED, class: 'budget', detail: `${size} bytes written of a ${outputCeilingBytes} byte ceiling` };
+        control.abort();
+        return;
+      }
+      if (stallMs === null) return;
       if (size !== lastSize) {
         lastSize = size;
         lastGrowth = Date.now();
@@ -1774,6 +2367,8 @@ async function runSeeded(
     }, input.controlPollMs ?? CONTROL_POLL_MS);
     controlTimer.unref();
     let outcome: DispatchOutcome;
+    let runChild: RunChild | null = null;
+    let postcheckChild: RunChild | null = null;
     try {
       // A stop that landed before the child started ends the run here, with no child.
       outcome = ended !== null ? { clean: false, reason: null, detail: null, class: null, runnerExit: 0, stdout: '', stderr: '', elapsedMs: 0, dispatched: false } : await dispatchHeadless({
@@ -1781,13 +2376,15 @@ async function runSeeded(
         prompt,
         cwd: workDir,
         runId,
-        parentEnv: env,
+        // A headless login token kept in the vault reaches the child the way an exported one would.
+        parentEnv: withLoginToken(posture.value.executor.kind, env, { stateRoot: context.stateRoot, identity: context.identity, options: { env } }),
+        metered: definition.metered,
         boundSeconds,
         boundIsBudget,
         stateLogPath: join(evidence.ledgerDir as string, 'state.jsonl'),
         receiptDir: evidence.receiptDir as string,
         stdoutLogPath: join(runFolderPath, 'stdout.log'),
-        extraEnv: { UTCP_CONFIG_FILE: utcp.value.path, ...secretEnv, ...cursorEnv },
+        extraEnv: { UTCP_CONFIG_FILE: utcp.value.path, [COMMIT_TRAILER_ENV]: commitTrailer(input.botId, runId), ...secretEnv, ...cursorEnv },
         ...(input.buildCommand !== undefined ? { buildCommand: input.buildCommand } : {}),
         ...(input.guard !== undefined ? { guard: input.guard } : {}),
         ...(session !== undefined ? { session } : {}),
@@ -1802,8 +2399,11 @@ async function runSeeded(
         // child with no token is judged by its group alone, which only a live group passes.
         onSpawn: (pid) => {
           const deadline = new Date(Date.now() + boundSeconds * 1000 + DISPATCH_KILL_GRACE_MS).toISOString();
+          // The handler signals only this group, the one the spawn just named, never one read from disk.
+          watch.child({ pid, pgid: pid, startToken: null, deadline });
           const record = (startToken: string | null): void => {
             const child: RunChild = { pid, pgid: pid, startToken, deadline };
+            runChild = child;
             try {
               writeStateAtomic(sidePath, { ownerPid: process.pid, acquireNonce: nonce, seed, child } satisfies LeaseSideFile);
             } catch {
@@ -1817,10 +2417,15 @@ async function runSeeded(
       });
     } finally {
       clearInterval(controlTimer);
+      watch.ending.removeEventListener('abort', onSignalled);
+      watch.child(null);
       if (tree !== null && treeOriginal !== undefined) restoreTreeUtcpConfig(tree.path, treeOriginal);
     }
     const why = ended as { reason: string; class: FailureClass; detail: string } | null;
-    if (why !== null) outcome = { ...outcome, clean: false, reason: why.reason, class: why.class, detail: why.detail };
+    // A provider outage the executor itself kept reporting is still the provider's, so it keeps the wait and retry
+    // the queue gives it. A repeated tool error stays stuck even when a provider word shows up elsewhere in the output.
+    const providerKept = why?.reason === STUCK_REPEATING_ERROR && stuckByExecutor && outcome.reason === PROVIDER_UNAVAILABLE;
+    if (why !== null && !providerKept) outcome = { ...outcome, clean: false, reason: why.reason, class: why.class, detail: why.detail };
 
     // The builder resolved the agent a read-only OpenCode child would run and found a
     // write action left open, so no child was started: a refusal, not a failed run.
@@ -1828,6 +2433,11 @@ async function runSeeded(
       // The tree was made before the builder could refuse, and no child touched it.
       settleUnusedTree(seed, tree, parkedTree !== null && parkedTree.value !== null, context.checkoutRoot, env);
       return refusalRecord(context.stateRoot, seed, 'read-only-unconfined', outcome.detail, null, nonce);
+    }
+    // The child would have started with a metered provider key the bot did not choose, so no child was started.
+    if (outcome.reason === VIBE_METERED_KEY || outcome.reason === METERED_KEY_IN_RUN) {
+      settleUnusedTree(seed, tree, parkedTree !== null && parkedTree.value !== null, context.checkoutRoot, env);
+      return refusalRecord(context.stateRoot, seed, outcome.reason as RefusalCause, outcome.detail, null, nonce);
     }
 
     const postRunCauses: PostRunCause[] = [];
@@ -1844,6 +2454,9 @@ async function runSeeded(
       || outcome.reason === 'maxDurationReached'
       || outcome.reason === STOPPED_BY_OPERATOR
       || outcome.reason === STALLED
+      || outcome.reason === STUCK_REPEATING_ERROR
+      || outcome.reason === OUTPUT_CAPPED
+      || outcome.reason === RUNNER_KILLED
       || outcome.reason === VIBE_RUN_UNFINISHED
       || outcome.runnerExit !== 0;
     const decoded = outcome.dispatched && !stopped ? finalAnswerText(kind, outcome.stdout) : null;
@@ -1886,15 +2499,29 @@ async function runSeeded(
         const named = mentionedKinds(signal.question);
         // Every kind the bot declared must be the granted kind too, so a second token cannot ask for another action.
         const declaredOnly = declaredKinds(signal.question).every((declared) => declared === classified.value);
-        const checked =
+        const eligible =
           (signal.options === null || signal.options.length === 0) &&
           wordKind(signal.question) === classified.value &&
           named.length === 1 &&
           declaredOnly &&
           // A word that also has a common sense outside its kind classifies the question but never earns it a grant.
-          grantKinds(signal.question).includes(classified.value)
-            ? checkStandingGrant(context.stateRoot, context.identity, input.botId, classified.value, created)
-            : { decision: decideApproval({ kind: classified.value }), grant: null };
+          grantKinds(signal.question).includes(classified.value);
+        const looked = eligible
+          ? checkStandingGrant(context.stateRoot, context.identity, input.botId, classified.value, created)
+          : { decision: decideApproval({ kind: classified.value }), grant: null };
+        // Outside text the run was given that tripped a high injection rule may be what steered it to this
+        // action, so no standing grant answers for it and the operator is asked. The scan still refuses nothing.
+        const unflagged = givenTextFlagged && looked.grant !== null ? { decision: decideApproval({ kind: classified.value }), grant: null } : looked;
+        if (givenTextFlagged && looked.grant !== null) {
+          observe(seed, 'standing-grant', 'skipped', { reason: 'injection-warning-high', detail: looked.grant.grantId });
+        }
+        // A grant narrowed to one target answers only a question whose every named place that target covers, and a
+        // question that names no place it can read goes to the operator, so the narrowing fails closed.
+        const outside = unflagged.grant !== null && !grantCoversQuestion(unflagged.grant, signal.question);
+        const checked = outside ? { decision: decideApproval({ kind: classified.value }), grant: null } : unflagged;
+        if (outside && unflagged.grant !== null) {
+          observe(seed, 'standing-grant', 'skipped', { reason: 'grant-target-not-covered', detail: unflagged.grant.grantId });
+        }
         // A chat-started run names its conversation on the item, so the resumed answer is appended where the person asked.
         const conversationId = request.kind === 'queued' || request.kind === 'resume' ? request.conversationId ?? null : null;
         // The chat and the message it answers travel on the item too, so its resume answers that chat and only while that message stands.
@@ -1970,7 +2597,10 @@ async function runSeeded(
       // the precheck's environment and bound. Only the exit code counts. A failed check is the bot's failure
       // and counts toward the streak; the work it did stays on disk, so its request is never run again.
       if (definition.postcheck !== null) {
-        const checked = await runPrecheck(definition.postcheck, workDir, env, input.precheckTimeoutMs ?? PRECHECK_TIMEOUT_MS);
+        const checked = await runPrecheck(definition.postcheck, workDir, env, input.precheckTimeoutMs ?? PRECHECK_TIMEOUT_MS, (group) => {
+          watch.child(group);
+          if (group !== null) postcheckChild = { ...group, startToken: processStartToken(group.pid) };
+        });
         const passed = checked === null || checked.cause === 'precheck-silent';
         if (!passed) {
           exit = { reason: POSTCHECK_FAILED, class: 'author', needsYouItemId: null, refusal: null, detail: checked.detail };
@@ -1978,12 +2608,39 @@ async function runSeeded(
         }
         observe(seed, 'postcheck', passed ? 'passed' : 'failed', passed ? {} : { detail: checked.detail });
       }
+      // A bot that opted in has the spec folder it changed checked by the spec validator, under the
+      // same bound. Only its RESULT: PASSED line passes; a validator missing from the tree fails too,
+      // because the operator asked for the check.
+      if (result.kind === 'completed' && specValidateFolder !== null && specBefore !== null && folderFingerprint(specValidateFolder) !== specBefore) {
+        const validator = specValidatorPath(context.skilledTree);
+        const checked = existsSync(validator)
+          ? await runPrecheck(SPEC_VALIDATE_SCRIPT, workDir, env, input.precheckTimeoutMs ?? PRECHECK_TIMEOUT_MS, (group) => {
+            watch.child(group);
+            if (group !== null) postcheckChild = { ...group, startToken: processStartToken(group.pid) };
+          }, [validator, specValidateFolder])
+          : { cause: 'precheck-failed' as const, detail: `validate.sh is missing at ${validator}` };
+        if (checked !== null) {
+          const detail = `spec validate: ${specFolder} did not print RESULT: PASSED (${checked.detail})`;
+          exit = { reason: POSTCHECK_FAILED, class: 'author', needsYouItemId: null, refusal: null, detail };
+          result = { kind: 'failed', reason: POSTCHECK_FAILED, class: 'author', runId, recordPath: null, recursionGuard: false };
+        }
+        observe(seed, 'spec-validate', checked === null ? 'passed' : 'failed', checked === null ? {} : { detail: checked.detail });
+      }
       // A completed run that found nothing worth telling keeps quiet to its targets, and its record says so.
       if (result.kind === 'completed' && answer !== null && parseNoUpdateMarker(answer)) seed.noUpdate = true;
     } else {
       const reason = outcome.reason ?? 'error';
       exit = { reason, class: outcome.class, needsYouItemId: null, refusal: null, ...(DETAILED_EXITS.has(reason) && outcome.detail !== null ? { detail: outcome.detail } : {}) };
       result = { kind: 'failed', reason, class: outcome.class, runId, recordPath: null, recursionGuard: outcome.runnerExit === EXIT_CODES.recursionGuard };
+    }
+
+    // A signal that came after the child exited, while the postcheck ran, ended the check rather
+    // than the bot, so the run is recorded as killed. A run the control timer already ended keeps
+    // that reason, and a parked question keeps its item and its exit.
+    const signalledLate = watch.caught();
+    if (signalledLate !== null && why === null && exit.needsYouItemId === null) {
+      exit = runnerKilledExit(signalledLate);
+      result = { kind: 'failed', reason: RUNNER_KILLED, class: 'environment', runId, recordPath: null, recursionGuard: false };
     }
 
     // One result event per run, keyed by the run id. A failed write is
@@ -1995,6 +2652,7 @@ async function runSeeded(
       class: exit.class,
       needsYouItemId: exit.needsYouItemId,
     });
+    if (input.beforeResultEvent !== undefined) await input.beforeResultEvent();
     const sent = await sendResultEvent(resultLedger.value, event);
     let resultEventId: string | null = resultEventKey(runId);
     if (!sent.ok) {
@@ -2004,6 +2662,11 @@ async function runSeeded(
       result = { kind: 'failed', reason: exit.reason, class: 'hub', runId, recordPath: null, recursionGuard: false };
       observe(seed, 'result-event-unrecorded', 'stopped', { detail: sent.reason, attempts: sent.attempts });
     }
+    // A signal caught from here on, while the result event was sent, came after the run's work was
+    // done and recorded, so the run keeps its outcome. It still starts nothing new: no memory
+    // proposal, no until check and no continuation, because the process is on its way out. The
+    // cursor still moves, because it records work the run finished.
+    const stoppingAfterEvent = processStopping() !== null;
     // Only a completed run moves the cursor, so a failed or parked run leaves the next run where the last completed one stopped.
     if (definition.cursor && result.kind === 'completed' && answer !== null) {
       const cursor = lastCursorLine(answer);
@@ -2017,9 +2680,10 @@ async function runSeeded(
     }
     // Only a completed run may propose a fact. A run that parked a question or failed has not
     // finished its work, so a fact it names may be about work it did not do. A second line is ignored.
-    const remember = result.kind === 'completed' && answer !== null ? parseRememberMarker(answer) : { kind: 'none' as const };
+    const remember = result.kind === 'completed' && answer !== null && !stoppingAfterEvent ? parseRememberMarker(answer) : { kind: 'none' as const };
     if (remember.kind === 'remember') {
       const fact = collapseText(remember.fact);
+      let skippedProposal: string | null = null;
       if (!(MEMORY_TYPES as readonly string[]).includes(remember.type) || fact === '') {
         // The type is never guessed, because a guessed type is a wrong fact about where the fact came from.
         postRunCauses.push({ cause: 'remember-type-invalid', names: [], detail: null });
@@ -2028,8 +2692,15 @@ async function runSeeded(
         postRunCauses.push({ cause: 'remember-fact-too-long', names: [], detail: String(fact.length) });
       } else {
         const match = findSecretLiteral(fact, known);
+        const blocked = match === null ? memoryProposalBlock(context.stateRoot, context.identity, input.botId, runId, remember.type as MemoryType, fact, seed.actor ?? null) : null;
         if (match !== null) {
           postRunCauses.push({ cause: 'memory-proposal-secret', names: [match.name], detail: null });
+        } else if (blocked !== null) {
+          // Confirm would refuse a fact memory has no room for, and a repeated fact is already known or
+          // already waits, so no review item is raised and the reason is kept where status reads it.
+          skippedProposal = blocked.reason;
+          observe(seed, 'memory-proposal', 'skipped', { reason: blocked.reason });
+          if (blocked.reason === 'memory-full') postRunCauses.push({ cause: 'memory-proposal-full', names: [], detail: blocked.detail });
         } else {
           const created = new Date();
           const question = `Remember this fact for ${input.botId}: ${fact}`;
@@ -2071,8 +2742,81 @@ async function runSeeded(
           }
         }
       }
-      observe(seed, 'remember', postRunCauses.length > 0 ? 'refused' : 'proposed', postRunCauses.length > 0 ? { cause: postRunCauses[0]?.cause } : {});
+      if (skippedProposal !== null) observe(seed, 'remember', 'skipped', { reason: skippedProposal });
+      else observe(seed, 'remember', postRunCauses.length > 0 ? 'refused' : 'proposed', postRunCauses.length > 0 ? { cause: postRunCauses[0]?.cause } : {});
     }
+    // The operator's own repository config is shared with the tree, so a key the run changed there
+    // is told to the operator, never reverted. The upstream keys of the run's own branch steer
+    // nothing the operator pushes or pulls, so they are not told. Only a baseline an opted-in bot
+    // took is compared; what may still be pushed is the step's own check.
+    const changed = tree !== null && prBaseline !== null ? sharedConfigChanges(tree.path, env, prBaseline, tree.branch) : null;
+    const changedKeys = changed !== null && changed.ok ? changed.value : [];
+    // An opted-in bot's completed work becomes a pull request before its tree is settled, because
+    // the push reads the tree's refs. Whatever the step meets, the run keeps its own exit.
+    const pullRequest = definition.pullRequest;
+    if (pullRequest !== undefined) {
+      const base = pullRequest.base;
+      let pull: PullRequestEvidence;
+      if (result.kind !== 'completed') {
+        pull = { state: 'none', reason: 'run-not-completed', detail: null, branch: tree?.branch ?? null, base, pushed: false, number: null, url: null };
+      } else if (tree === null) {
+        pull = { state: 'refused', reason: 'deliver-needs-worktree', detail: 'the run had no tree of its own to push from', branch: null, base, pushed: false, number: null, url: null };
+      } else if (stoppingAfterEvent || processStopping() !== null) {
+        // A process told to end starts no new work, and a push is new work that would hold the signal up.
+        pull = { state: 'skipped', reason: 'stopping', detail: 'the process is ending, so no token was minted', branch: tree.branch, base, pushed: false, number: null, url: null };
+      } else {
+        // The token file exists only from here on, so nothing the run left running may outlive it.
+        endRunLeftovers(runId, [runChild as RunChild | null, postcheckChild as RunChild | null]);
+        const steppedTree = tree;
+        pull = await deliverPullRequest({
+          stateRoot: context.stateRoot,
+          identity: context.identity,
+          runId,
+          botId: input.botId,
+          workDir: steppedTree.path,
+          branch: steppedTree.branch,
+          baseCommit: steppedTree.baseCommit,
+          base,
+          github: context.config.github,
+          env,
+          configBaseline: prBaseline,
+          stopping: () => processStopping() !== null,
+          ...(input.pushUrl !== undefined ? { pushUrl: input.pushUrl } : {}),
+        }).catch((error: unknown): PullRequestEvidence => ({
+          // A throw inside the step, such as a token file that cannot be written, is the step's failure, never the run's.
+          state: 'failed',
+          reason: 'pr-step-threw',
+          detail: (error instanceof Error ? error.message : String(error)).slice(0, 300),
+          branch: steppedTree.branch,
+          base,
+          pushed: false,
+          number: null,
+          url: null,
+        }));
+      }
+      seed.evidence = { ...seed.evidence, pullRequest: pull };
+      observe(seed, 'pull-request', pull.state, { reason: pull.reason, number: pull.number });
+    }
+    // A parked run is told when its resume ends, which compares with the same kept baseline. The
+    // notice has an id of its own, so the run's failure notice is still raised beside it.
+    if (changedKeys.length > 0 && exit.needsYouItemId === null) {
+      const shown = changedKeys.length > 5 ? `${changedKeys.slice(0, 5).join(', ')} and ${changedKeys.length - 5} more` : changedKeys.join(', ');
+      const notice = raiseFailureNotice({
+        stateRoot: context.stateRoot,
+        identity: context.identity,
+        botId: input.botId,
+        runId,
+        noticeId: `${runId}${CONFIG_CHANGED_NOTICE_SUFFIX}`,
+        reason: CONFIG_CHANGED,
+        question: `This repository's git config changed during run ${runId} of bot ${input.botId}: ${shown}. Nothing was undone. Reply dismiss once you have looked.`,
+        prompt,
+        expiryDays: context.config.needsYou.expiryDays,
+      });
+      if (notice.ok && notice.value !== null) writeGenerationStamp(context.stateRoot, context.identity);
+      observe(seed, 'config-changed', notice.ok ? 'raised' : 'refused', notice.ok ? { item: notice.value } : { reason: notice.reason });
+    }
+    // Only a tree that waits for an answer is worked in again, so only its baseline is kept.
+    if (tree !== null && exit.needsYouItemId === null) removeConfigBaseline(context.stateRoot, context.identity, tree);
     if (tree !== null && seed.evidence.worktree && exit.needsYouItemId !== null) {
       // The answer resumes this run in this same tree, so the tree waits with the item.
       seed.evidence.worktree = { ...seed.evidence.worktree, disposition: 'kept', keptReason: AWAITING_DECISION_KEPT_REASON };
@@ -2091,9 +2835,9 @@ async function runSeeded(
     // state folder when the checkout is gone, with the precheck's own environment and bound.
     let until: UntilObservation | null = null;
     const untilCheck = definition.routine?.untilCheck ?? null;
-    if (result.kind === 'completed' && untilCheck !== null) {
+    if (result.kind === 'completed' && untilCheck !== null && !stoppingAfterEvent) {
       const cwd = existsSync(context.checkoutRoot) ? context.checkoutRoot : identityStatePaths(context.stateRoot, context.identity).base;
-      const checked = await runPrecheck(untilCheck, cwd, env, input.precheckTimeoutMs ?? PRECHECK_TIMEOUT_MS);
+      const checked = await runPrecheck(untilCheck, cwd, env, input.precheckTimeoutMs ?? PRECHECK_TIMEOUT_MS, watch.child);
       // The helper reports a printed [SILENT] marker as precheck-silent, but for this check only the exit code counts.
       const met = checked === null || checked.cause === 'precheck-silent';
       until = { met };
@@ -2123,7 +2867,7 @@ async function runSeeded(
     }
     // The streak is read only for a failed run, so a fire that completes or is refused never lists the records.
     let failureCount = 0;
-    // An operator's stop, a stall and a queued run's provider outage are not the bot's failure, so none counts or tells anyone about a streak.
+    // An operator's stop, a stall, a signal to the runner and a queued run's provider outage are not the bot's failure, so none counts or tells anyone about a streak.
     const counted = result.kind === 'failed' && !streakExempt(result.reason, request.kind === 'queued' || request.kind === 'resume');
     if (counted) {
       failureCount = failureStreak(context.stateRoot, context.identity, input.botId, context.config.fatigueThreshold) + 1;
@@ -2147,6 +2891,9 @@ async function runSeeded(
         elapsedMs: outcome.elapsedMs,
         until,
         postRunCauses,
+        cost: outcome.dispatched
+          ? readRunCost({ kind, stdout: outcome.stdout, stdoutBytes: statSync(stdoutLog, { throwIfNoEntry: false })?.size ?? null, model: outcome.model ?? posture.value.posture.model, receiptDir: evidence.receiptDir, env })
+          : null,
       }),
     );
     // The streak counts this run, so the rule is read after its record is written. A refused
@@ -2187,22 +2934,11 @@ async function runSeeded(
     const tree = seed.evidence.worktree;
     if (tree !== undefined && tree !== null && tree.disposition === 'active') {
       // A throw may land mid-edit, so the tree is kept for the operator, never removed.
-      seed.evidence.worktree = { ...tree, disposition: 'kept', keptReason: 'runner-error', detail: null };
+      seed.evidence.worktree = { ...tree, disposition: 'kept', keptReason: watch.caught() !== null ? RUNNER_KILLED : 'runner-error', detail: null };
     }
-    return closeThrownRun(context.stateRoot, seed, nonce, error);
+    return closeFailedRun(context.stateRoot, seed, nonce, error, watch.caught());
   } finally {
-    if (heartbeat !== null) clearInterval(heartbeat);
-    try {
-      // A stop request names one run, so this run's own is removed with it and no later run reads it.
-      if (readStopRequest(lease, runId) !== null) rmSync(stopFile(lease), { force: true });
-    } catch {
-      // A stop file left behind names a run that has ended, so no later run reads it as its own.
-    }
-    try {
-      rmSync(sidePath, { force: true });
-    } catch {
-      // A side file that cannot be removed must not keep the lease held.
-    }
-    releaseLoopLock(lease, process.pid, nonce ?? undefined);
+    // Once only: a signal handler that closed the run in its place has freed the lease already.
+    watch.release();
   }
 }

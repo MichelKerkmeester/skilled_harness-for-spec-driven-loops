@@ -21,10 +21,10 @@
   "edgeCase": "missing-dependency",
   "toolsUsed": ["Read", "Grep", "Bash"],
   "sourcesQueried": [
-    "specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md:1-60",
-    "specs/system-skilled-bots/context/OpenBot-main/docs/configuration.md:178-196",
-    "specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/crash_reporting.rs:1-18",
-    "specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/ (module listing)",
+    "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md:1-60",
+    "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/configuration.md:178-196",
+    "specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/crash_reporting.rs:1-18",
+    "specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/ (module listing)",
     "specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/spec.md:104,115,229",
     "specs/system-skilled-bots/003-openbot-parity-build/006-approval-grants/spec.md:30,40,50,63",
     "specs/system-skilled-bots/003-openbot-parity-build/007-per-bot-apps/spec.md:63",
@@ -36,8 +36,8 @@
       "id": "f-iter010-001",
       "label": "006: the reference offers four answers (allow once, allow for this conversation, always allow here, deny) and records that it reversed an earlier design that offered allow once and deny only, which is exactly the plan's --scope once|deny set, so the plan implements the design the reference tried and reversed; the plan's scope boundary rightly defers the rules store, but the conversation scope is not a rules store and is the one answer in reach.",
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md:20-27",
-        "specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md:57-59",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md:20-27",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md:57-59",
         "specs/system-skilled-bots/003-openbot-parity-build/006-approval-grants/spec.md:30"
       ]
     },
@@ -45,7 +45,7 @@
       "id": "f-iter010-002",
       "label": "006: the reference bounds its conversation answer by four facts, the same bot, the same tool, the same place and the same account, and says it reaches no other conversation, bot or tool, while the plan's grant carries the action kind, the action, the rung and the scope and has no place to record the four facts that make a conversation answer safe.",
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md:24",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md:24",
         "specs/system-skilled-bots/003-openbot-parity-build/006-approval-grants/spec.md:50"
       ]
     },
@@ -53,7 +53,7 @@
       "id": "f-iter010-003",
       "label": "006: the reference makes a task started from a check-in ask before every change whatever the rules say, while the plan applies rung 1 at the needs-you gate with no rule keyed on what started the run, which is the second place the plan loses the run-origin distinction iteration 6 found in the prompt builder.",
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md:17",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md:17",
         "specs/system-skilled-bots/003-openbot-parity-build/006-approval-grants/spec.md:40"
       ]
     },
@@ -61,21 +61,21 @@
       "id": "f-iter010-004",
       "label": "006: the reference's human-only credential card offers I did it myself and Don't do it rather than an approval, which is the independent second source for iteration 1's tinysecurity human-only non-override rule and adds the card shape, a human-only action offering two answers and neither of them an approval.",
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md:52-55"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md:52-55"
       ]
     },
     {
       "id": "f-iter010-005",
       "label": "006: the reference classifies an action into a kind by keyword sets over the tool name, the action and the page, because it cannot see a third-party tool's intent, while the plan's action-kind classifier declares the kind for a tool it owns, which is stronger for its own tools and has no row for a connector server it does not own.",
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md:38-47"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md:38-47"
       ]
     },
     {
       "id": "f-iter010-006",
       "label": "003: the reference's terminal binary reports its own crash through the host's shared chain with the same noise filters, secret scrubbing and PII-off defaults as the CLI and desktop shell, and keeps the call site so a build without the feature still compiles to a no-op, while the plan's 003 has no crash reporting and a panic leaves a dead terminal and no record.",
       "sources": [
-        "specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/crash_reporting.rs:1-16",
+        "specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/crash_reporting.rs:1-16",
         "specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/spec.md:104"
       ]
     },
@@ -83,7 +83,7 @@
       "id": "f-iter010-007",
       "label": "007: the reference's per-bot grants govern a component catalogue with a draft, preview and publish lifecycle where only published code renders and invalid JSON blocks saving and publishing, while the plan's apps field grants a bot a set of connector servers by name with no draft, preview or publish step, and the reference's lifecycle is the same staged-write shape 009's revisionRead already uses.",
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/docs/configuration.md:182-186",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/configuration.md:182-186",
         "specs/system-skilled-bots/003-openbot-parity-build/007-per-bot-apps/spec.md:63"
       ]
     },
@@ -91,14 +91,14 @@
       "id": "f-iter010-008",
       "label": "007: the reference runs generated HTML without the app's session or same-origin access to its data and lets a deployment disable CDN loading, which is a rule to record rather than a gap to close because the plan's 007 has no generated-UI surface.",
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/docs/configuration.md:188-189"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/configuration.md:188-189"
       ]
     },
     {
       "id": "f-iter010-009",
       "label": "net-new rank 1 by value per line: the reference's AGENT_STALL_TIMEOUT_MS watches for the one failure an event log cannot record, a stream that stops producing anything, because every other audit row is something that happened and this one is the absence of anything happening; ending the turn writes agent.stream_stalled, unset or zero switches it off, and the shipped default is on for a new clone and off for an upgrade, while the plan's 001 activity log has no row for the absence of an event so a hung bot produces nothing and nothing notices. Size S.",
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/docs/configuration.md:190-194",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/configuration.md:190-194",
         "specs/system-skilled-bots/003-openbot-parity-build/001-activity-and-actor/spec.md:63"
       ]
     }

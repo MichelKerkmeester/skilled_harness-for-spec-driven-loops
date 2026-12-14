@@ -60,7 +60,7 @@ This is **Phase 5** of the Build OpenBot parity for skilled bots from the 002 re
 ## 2. PROBLEM & PURPOSE
 
 ### Problem Statement
-A bot starts every run with its BOT.md body, the bound spec folder and the decision rule, and nothing else [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:315]. So a fact the operator told it last week is gone by the next run: the runtime has no memory module and BOT.md has no memory field [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:92]. OpenBot splits memory by origin, where facts a person adds are shared with all their bots and facts a bot picks up stay with that bot [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:59-63], and skilled bots has neither half [SOURCE: specs/system-skilled-bots/002-openbot-parity-research/001-openbot-parity-research/research/research.md:55].
+A bot starts every run with its BOT.md body, the bound spec folder and the decision rule, and nothing else [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:315]. So a fact the operator told it last week is gone by the next run: the runtime has no memory module and BOT.md has no memory field [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:92]. OpenBot splits memory by origin, where facts a person adds are shared with all their bots and facts a bot picks up stay with that bot [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:59-63], and skilled bots has neither half [SOURCE: specs/system-skilled-bots/002-openbot-parity-research/001-openbot-parity-research/research/research.md:55].
 
 ### Purpose
 Give a bot two bounded memory files, one shared and one its own, prepended to its prompt, with a verb to add a fact and a needs-you item to confirm one a bot proposes.
@@ -97,8 +97,8 @@ The first two commands are the verb: the CLI has no `remember` and refuses it as
 - Turn a bot's `[REMEMBER] <type> <fact>` line into a `memory-proposal` needs-you item that `bots answer` confirms or rejects, checking the fact for secret literals before the item is written
 
 ### Out of Scope
-- The tidy rewrite, where a model rewrites a crowded file shorter - OpenGhost's `tidy` needs a model call inside a verb, and this phase refuses an append at the bound instead [SOURCE: specs/system-skilled-bots/context/OpenGhost-main/memory.js:11]
-- A memory service, embeddings or ranked recall - OpenBot's content and recall live in CopilotKit Intelligence, and a small team reads two files [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/architecture.md:370-383]
+- The tidy rewrite, where a model rewrites a crowded file shorter - OpenGhost's `tidy` needs a model call inside a verb, and this phase refuses an append at the bound instead [SOURCE: specs/system-skilled-bots/context/repositories/OpenGhost-main/memory.js:11]
+- A memory service, embeddings or ranked recall - OpenBot's content and recall live in CopilotKit Intelligence, and a small team reads two files [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/architecture.md:370-383]
 - An import or a source sync - the lineage that ranked the store first puts the source sync fourth, and no source is named for this phase [SOURCE: specs/system-skilled-bots/002-openbot-parity-research/001-openbot-parity-research/research/lineages/vibe-1/research.md:308]
 - A per-person memory file - the state root is already per OS user, so a second level buys nothing until a shared host lands [SOURCE: specs/system-skilled-bots/002-openbot-parity-research/001-openbot-parity-research/research/lineages/devin-2/research.md:95]
 - The spec-kit's continuity writer - it writes session context into a packet's own documents, not into a per-bot memory [SOURCE: .skilled/skills/system-spec-kit/references/memory/memory-system.md:17]

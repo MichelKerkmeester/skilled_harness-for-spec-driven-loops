@@ -1,5 +1,5 @@
 // ───────────────────────────────────────────────────────────────────
-// MODULE: History Cursor Reconstruction Tests
+// MODULE: History cursor reconstruction tests
 // ───────────────────────────────────────────────────────────────────
 
 import { describe, expect, it } from 'vitest';

@@ -12,7 +12,6 @@ use std::io::IsTerminal as _;
 use std::io::Write as _;
 use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
 use std::sync::{Arc, Mutex, Once, OnceLock};
-use std::time::{Duration, Instant};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CONSTANTS
@@ -32,9 +31,6 @@ static STDOUT_TERMINAL: OnceLock<bool> = OnceLock::new();
 /// Whether the installed guard captures the mouse, so every leave turns capture off and a return
 /// from a suspend turns it on again. Without `--mouse` it stays false and capture is never on.
 static MOUSE: AtomicBool = AtomicBool::new(false);
-/// Whether the installed guard turned colour-scheme reports on, so every leave turns them off and
-/// a return turns them on again. Off unless the screen follows the terminal's theme.
-static SCHEME: AtomicBool = AtomicBool::new(false);
 /// Whether the installed guard turned focus reports on, so every leave turns them off and a return
 /// turns them on again. A report reaching a shell or an editor after the screen left would type
 /// `ESC [ I` into it, so the flag is undone on the same paths as mouse capture.
@@ -44,26 +40,6 @@ static FOCUS: AtomicBool = AtomicBool::new(false);
 static SYNC_OPEN: AtomicBool = AtomicBool::new(false);
 /// The termination signal the handler recorded, or 0 when none is pending.
 static SIGNAL: AtomicI32 = AtomicI32::new(0);
-
-/// The start of the terminal's answer: the background colour, then the primary device attributes.
-/// Every terminal answers the second query, so its reply marks the end of what the terminal will
-/// say about a start and the read can stop there instead of waiting out the whole window.
-pub const BG_QUERY: &[u8] = b"\x1b]11;?\x1b\\\x1b[c";
-
-/// How long the start-up query waits for the terminal's answers, counted from the write.
-pub const BG_WINDOW: Duration = Duration::from_millis(200);
-
-/// The escape that opens a background colour reply, which is the one the query asks for.
-const BG_REPLY_PREFIX: &[u8] = b"\x1b]11;rgb:";
-
-/// The sequence that turns the terminal's colour-scheme reports, mode 2031, on.
-pub const SCHEME_REPORTS_ON: &[u8] = b"\x1b[?2031h";
-
-/// The sequence that turns the terminal's colour-scheme reports off.
-pub const SCHEME_REPORTS_OFF: &[u8] = b"\x1b[?2031l";
-
-/// The escape that opens a primary device attributes reply, which closes what a start will hear.
-const DA_REPLY_PREFIX: &[u8] = b"\x1b[?";
 
 // ───────────────────────────────────────────────────────────────────
 // 3. TYPES
@@ -90,9 +66,6 @@ pub enum Mode {
     /// Synchronized output, opened before a frame is drawn and closed after it, so the terminal
     /// shows the frame whole rather than half painted.
     SyncUpdate,
-    /// Colour-scheme reports, mode 2031, so the terminal says when it switches between light and
-    /// dark. On only while the screen follows the terminal's theme.
-    ColorSchemeReports,
     /// Focus reports, mode 1004, so the terminal says when its window or pane gains or loses
     /// focus. A terminal that does not support them ignores both sequences and never reports.
     FocusChange,
@@ -118,26 +91,6 @@ pub struct Guard {
 #[derive(Clone)]
 pub struct Bracket {
     modes: Arc<dyn Modes>,
-}
-
-/// How a start-up read of the terminal's answers ended.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum QueryEnd {
-    /// A device attributes reply arrived, so the terminal has said everything it will say.
-    Answered,
-    /// The window ended with no device attributes reply.
-    TimedOut,
-    /// The window ended after a reply escape that no terminator followed.
-    TimedOutInsideReply,
-}
-
-/// What one start-up read of the terminal's answers found.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct BgReply {
-    /// The page colour the terminal reported, when it reported one.
-    pub page: Option<(u8, u8, u8)>,
-    /// How the read ended.
-    pub end: QueryEnd,
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -175,7 +128,7 @@ impl Modes for CrosstermModes {
     fn set(&self, mode: Mode, on: bool) -> std::io::Result<()> {
         match (mode, on) {
             // crossterm sets raw mode on descriptor 0, which is the interposer's pseudo-terminal
-            // while the screen follows the theme, so the real terminal behind it is set too.
+            // once it is in, so the real terminal behind it is set too.
             (Mode::Raw, true) => {
                 crossterm::terminal::enable_raw_mode()?;
                 crate::input::set_real_raw(true)
@@ -242,16 +195,6 @@ impl Modes for CrosstermModes {
             (Mode::SyncUpdate, false) => {
                 write_sync_bracket(&mut std::io::stdout(), on, stdout_is_terminal())
             }
-            // crossterm has no command for mode 2031, so the two sequences are written raw.
-            (Mode::ColorSchemeReports, on) => {
-                let mut out = std::io::stdout();
-                out.write_all(if on {
-                    SCHEME_REPORTS_ON
-                } else {
-                    SCHEME_REPORTS_OFF
-                })?;
-                out.flush()
-            }
         }
     }
 }
@@ -263,11 +206,6 @@ fn leave_all(modes: &dyn Modes) {
     // holds.
     if SYNC_OPEN.swap(false, Ordering::SeqCst) {
         let _ = modes.set(Mode::SyncUpdate, false);
-    }
-    // The reports are the last mode on, so they are the first one off, and only when they were
-    // turned on, so no report reaches a shell or an editor that would type it.
-    if SCHEME.load(Ordering::SeqCst) {
-        let _ = modes.set(Mode::ColorSchemeReports, false);
     }
     // Focus reports go on after capture, so they go off before it, and only when they were on.
     if FOCUS.load(Ordering::SeqCst) {
@@ -334,28 +272,11 @@ impl Guard {
     ///
     /// Returns an error when a mode cannot be turned on or the signal handler cannot be installed.
     pub fn install_with(modes: Arc<dyn Modes>, mouse: bool) -> std::io::Result<Guard> {
-        Guard::install_following(modes, mouse, false)
+        Guard::install_reporting(modes, mouse, false)
     }
 
-    /// Turns the modes on as `install_with` does, and colour-scheme reports last when `scheme` is
-    /// set, and returns the guard that turns them all off.
-    ///
-    /// # Errors
-    ///
-    /// Returns an error when a mode cannot be turned on or the signal handler cannot be installed.
-    pub fn install_following(
-        modes: Arc<dyn Modes>,
-        mouse: bool,
-        scheme: bool,
-    ) -> std::io::Result<Guard> {
-        Guard::install_reporting(modes, mouse, false, scheme)
-    }
-
-    /// Turns the modes on as `install_following` does, and focus reports after mouse capture when
+    /// Turns the modes on as `install_with` does, and focus reports after mouse capture when
     /// `focus` is set, and returns the guard that turns them all off.
-    ///
-    /// Focus reports sit between capture and the scheme reports, so the scheme reports stay the
-    /// last mode on and the first one off.
     ///
     /// # Errors
     ///
@@ -364,11 +285,9 @@ impl Guard {
         modes: Arc<dyn Modes>,
         mouse: bool,
         focus: bool,
-        scheme: bool,
     ) -> std::io::Result<Guard> {
         MOUSE.store(false, Ordering::SeqCst);
         FOCUS.store(false, Ordering::SeqCst);
-        SCHEME.store(false, Ordering::SeqCst);
         SYNC_OPEN.store(false, Ordering::SeqCst);
         for mode in [
             Mode::Raw,
@@ -397,16 +316,6 @@ impl Guard {
                 leave_all(modes.as_ref());
                 MOUSE.store(false, Ordering::SeqCst);
                 FOCUS.store(false, Ordering::SeqCst);
-                return Err(error);
-            }
-        }
-        if scheme {
-            SCHEME.store(true, Ordering::SeqCst);
-            if let Err(error) = modes.set(Mode::ColorSchemeReports, true) {
-                leave_all(modes.as_ref());
-                MOUSE.store(false, Ordering::SeqCst);
-                FOCUS.store(false, Ordering::SeqCst);
-                SCHEME.store(false, Ordering::SeqCst);
                 return Err(error);
             }
         }
@@ -449,7 +358,6 @@ impl Guard {
             leave_all(self.modes.as_ref());
             MOUSE.store(false, Ordering::SeqCst);
             FOCUS.store(false, Ordering::SeqCst);
-            SCHEME.store(false, Ordering::SeqCst);
         }
 
         let mut active = match ACTIVE.lock() {
@@ -548,8 +456,8 @@ pub fn run_outside<T>(f: impl FnOnce() -> T) -> T {
     out
 }
 
-/// Turns every mode on again after a stop, capture, then focus reports, then the scheme reports
-/// last, each only when the guard turned it on.
+/// Turns every mode on again after a stop, capture, then focus reports last, each only when the
+/// guard turned it on.
 ///
 /// The shell may have changed the modes while the screen was stopped, so every mode is set again
 /// in the order the guard installs them, and one failure cannot skip the rest.
@@ -569,9 +477,6 @@ fn enter_all(modes: &dyn Modes) {
     }
     if FOCUS.load(Ordering::SeqCst) {
         let _ = modes.set(Mode::FocusChange, true);
-    }
-    if SCHEME.load(Ordering::SeqCst) {
-        let _ = modes.set(Mode::ColorSchemeReports, true);
     }
 }
 
@@ -653,220 +558,6 @@ pub fn hung_up() -> bool {
     // asks what is ready now and returns at once.
     let ready = unsafe { libc::poll(&mut polled, 1, 0) };
     ready > 0 && polled.revents & (libc::POLLHUP | libc::POLLERR | libc::POLLNVAL) != 0
-}
-
-/// The index of `needle` in `bytes`, which is how a reply's escapes are found.
-fn position_of(bytes: &[u8], needle: &[u8]) -> Option<usize> {
-    bytes
-        .windows(needle.len())
-        .position(|window| window == needle)
-}
-
-/// The index of the last `needle` in `bytes`, which is where the last reply opened.
-fn last_position_of(bytes: &[u8], needle: &[u8]) -> Option<usize> {
-    bytes
-        .windows(needle.len())
-        .rposition(|window| window == needle)
-}
-
-/// One hex digit's value, or `None` for any other byte.
-fn hex_value(digit: u8) -> Option<u32> {
-    match digit {
-        b'0'..=b'9' => Some(u32::from(digit - b'0')),
-        b'a'..=b'f' => Some(u32::from(digit - b'a') + 10),
-        b'A'..=b'F' => Some(u32::from(digit - b'A') + 10),
-        _ => None,
-    }
-}
-
-/// One colour group scaled to 8 bits.
-///
-/// A terminal writes a group at one of four widths, so each group is stretched over the full 8-bit
-/// range at its own width before rounding, which makes `f`, `ff`, `fff` and `ffff` one colour.
-fn group_value(digits: &[u8]) -> Option<u8> {
-    if digits.is_empty() || digits.len() > 4 {
-        return None;
-    }
-    let mut value = 0;
-    for &digit in digits {
-        value = value * 16 + hex_value(digit)?;
-    }
-    let full = (1u32 << (4 * digits.len())) - 1;
-    u8::try_from((value * 255 + full / 2) / full).ok()
-}
-
-/// One `/` separated group of a colour reply and the bytes after it.
-fn rgb_group(rest: &[u8]) -> Option<(u8, &[u8])> {
-    let end = rest.iter().position(|byte| !byte.is_ascii_hexdigit())?;
-    if rest.get(end) != Some(&b'/') {
-        return None;
-    }
-    Some((group_value(&rest[..end])?, &rest[end + 1..]))
-}
-
-/// The three groups of one colour reply and the terminator after them.
-///
-/// A reply that names `rgba:`, writes a group as anything but one to four hex digits or carries no
-/// terminator is no reply at all, so it reads as `None` rather than as a guessed colour.
-fn rgb_reply(rest: &[u8]) -> Option<(u8, u8, u8)> {
-    let (red, rest) = rgb_group(rest)?;
-    let (green, rest) = rgb_group(rest)?;
-    let end = rest.iter().position(|byte| !byte.is_ascii_hexdigit())?;
-    let blue = group_value(&rest[..end])?;
-    match &rest[end..] {
-        [0x07, ..] | [0x1b, b'\\', ..] => Some((red, green, blue)),
-        _ => None,
-    }
-}
-
-/// The background colour a terminal reported at start, when the bytes hold a whole reply.
-///
-/// A terminal answers with an escape naming `rgb:` and three groups, then a terminator, so a reply
-/// whose shape differs at all is refused instead of being read as some colour it never named.
-pub fn parse_bg_reply(bytes: &[u8]) -> Option<(u8, u8, u8)> {
-    let mut at = 0;
-    while let Some(found) = position_of(&bytes[at..], BG_REPLY_PREFIX) {
-        if let Some(page) = rgb_reply(&bytes[at + found + BG_REPLY_PREFIX.len()..]) {
-            return Some(page);
-        }
-        at += found + 1;
-    }
-    None
-}
-
-/// Whether one stretch after a device attributes escape is its settings: numbers written as digits,
-/// separated by ';' when there are several.
-///
-/// A terminal may name a single setting, such as one feature number, so a body with no separator is
-/// a whole reply. Requiring a separator would leave such a terminal looking as though it never
-/// answered.
-fn is_device_attributes_body(body: &[u8]) -> bool {
-    body.iter().any(u8::is_ascii_digit)
-        && body
-            .iter()
-            .all(|byte| byte.is_ascii_digit() || *byte == b';')
-}
-
-/// Whether the bytes hold a primary device attributes reply.
-///
-/// Every terminal answers that query, so its reply is what tells the read that the terminal has
-/// said everything it will say about a start.
-fn holds_device_attributes(bytes: &[u8]) -> bool {
-    let mut at = 0;
-    while let Some(found) = position_of(&bytes[at..], DA_REPLY_PREFIX) {
-        let rest = &bytes[at + found + DA_REPLY_PREFIX.len()..];
-        if let Some(end) = rest.iter().position(|byte| *byte == b'c') {
-            if is_device_attributes_body(&rest[..end]) {
-                return true;
-            }
-        }
-        at += found + 1;
-    }
-    false
-}
-
-/// Whether the last reply escape in the bytes has no terminator after it.
-///
-/// That shape says the window closed while a reply was still arriving, which is a different answer
-/// from a terminal that said nothing at all.
-fn ends_inside_reply(bytes: &[u8]) -> bool {
-    let Some(start) = last_position_of(bytes, b"\x1b]") else {
-        return false;
-    };
-    let tail = &bytes[start + 2..];
-    !tail.contains(&0x07) && position_of(tail, b"\x1b\\").is_none()
-}
-
-/// What a start-up query's window collected: the page colour and how the read ended.
-pub fn scan_bg_window(bytes: &[u8]) -> BgReply {
-    let page = parse_bg_reply(bytes);
-    let end = if holds_device_attributes(bytes) {
-        QueryEnd::Answered
-    } else if ends_inside_reply(bytes) {
-        QueryEnd::TimedOutInsideReply
-    } else {
-        QueryEnd::TimedOut
-    };
-    BgReply { page, end }
-}
-
-/// Writes the start-up query in full, giving up at the first error so a terminal that refuses the
-/// write costs no wait.
-fn write_bg_query() {
-    let mut written = 0;
-    while written < BG_QUERY.len() {
-        let rest = &BG_QUERY[written..];
-        // SAFETY: `rest` is a live slice and the count is its own length, so the write reads only
-        // those bytes from the pointer.
-        let count = unsafe { libc::write(1, rest.as_ptr().cast(), rest.len()) };
-        if count <= 0 {
-            return;
-        }
-        written += count as usize;
-    }
-}
-
-/// Asks the terminal for its background colour and reads the answers for one window.
-///
-/// The read stops at the device attributes reply or at the end of the window, whichever comes
-/// first, and everything read by then is scanned. Bytes that are no reply are dropped on purpose: a
-/// key pressed in the first moments of a start arrives here, and a start that acted on it would
-/// take a key the operator meant for the screen.
-pub fn query_background(window: Duration) -> BgReply {
-    // The answer is read off the real terminal, which sits behind the interposer once it is in.
-    let fd = crate::input::real_fd().unwrap_or(0);
-    write_bg_query();
-    read_window(
-        window,
-        |wait| {
-            let mut asked = libc::pollfd {
-                fd,
-                events: libc::POLLIN,
-                revents: 0,
-            };
-            // SAFETY: `asked` is one live `pollfd` and the call reads and writes only it.
-            let ready = unsafe { libc::poll(&mut asked, 1, wait) };
-            ready > 0
-        },
-        |buffer| {
-            // SAFETY: `buffer` is a live slice and the count is its own length, so the read writes
-            // no further than the end of that slice.
-            unsafe { libc::read(fd, buffer.as_mut_ptr().cast(), buffer.len()) }
-        },
-    )
-}
-
-/// Reads one start-up window, stopping at the first moment the terminal has nothing more to say.
-///
-/// The poll and read calls come from the caller, so the shape of the read can be exercised without
-/// a terminal: `poll` reports whether input is ready within the wait it was given and `read`
-/// returns how many bytes it filled.
-fn read_window(
-    window: Duration,
-    mut poll: impl FnMut(i32) -> bool,
-    mut read: impl FnMut(&mut [u8]) -> isize,
-) -> BgReply {
-    let started = Instant::now();
-    let mut buffer = [0u8; 256];
-    let mut filled = 0;
-    loop {
-        if filled == buffer.len() || holds_device_attributes(&buffer[..filled]) {
-            break;
-        }
-        let left = window.saturating_sub(started.elapsed());
-        // `poll` takes whole milliseconds, so a window shorter than one asks for no wait and takes
-        // only what the terminal has already written.
-        let wait = i32::try_from(left.as_millis()).unwrap_or(i32::MAX);
-        if !poll(wait) {
-            break;
-        }
-        let count = read(&mut buffer[filled..]);
-        if count <= 0 {
-            break;
-        }
-        filled += count as usize;
-    }
-    scan_bg_window(&buffer[..filled])
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -1144,67 +835,8 @@ mod tests {
         }
     }
 
-    /// Under the follow the guard turns scheme reports on after the other modes and off before
-    /// them on a quit, around the editor, across a stop and on a panic, and turns them on again
-    /// once the screen has the terminal back. Without the follow it never names them.
-    #[test]
-    fn scheme_reports_are_off_on_every_way_out_and_back_on_after() {
-        let _serial = serial();
-        let reports = |entries: &[(Mode, bool)]| -> Vec<bool> {
-            entries
-                .iter()
-                .filter(|(mode, _)| *mode == Mode::ColorSchemeReports)
-                .map(|(_, on)| *on)
-                .collect()
-        };
-        clear_active();
-        let modes = Arc::new(RecordingModes::new(None));
-        let dyn_modes: Arc<dyn Modes> = modes.clone();
-        let guard = Guard::install_following(dyn_modes, false, true).unwrap();
-        assert_eq!(
-            modes.entries().last(),
-            Some(&(Mode::ColorSchemeReports, true)),
-            "the reports go on last"
-        );
-        run_outside(|| ());
-        assert_eq!(reports(&modes.entries()), vec![true, false, true]);
-        leave_all(modes.as_ref());
-        assert_eq!(
-            modes.entries()[modes.entries().len() - 7],
-            (Mode::ColorSchemeReports, false),
-            "the reports go off before the other modes"
-        );
-        enter_all(modes.as_ref());
-        assert_eq!(
-            reports(&modes.entries()),
-            vec![true, false, true, false, true]
-        );
-        let result = std::panic::catch_unwind(|| panic!("guard test panic"));
-        assert!(result.is_err());
-        assert_eq!(reports(&modes.entries()).last(), Some(&false));
-        drop(guard);
-        assert_eq!(
-            reports(&modes.entries()),
-            vec![true, false, true, false, true, false]
-        );
-
-        clear_active();
-        let quit = Arc::new(RecordingModes::new(None));
-        let dyn_quit: Arc<dyn Modes> = quit.clone();
-        drop(Guard::install_following(dyn_quit, true, true).unwrap());
-        assert_eq!(reports(&quit.entries()), vec![true, false]);
-
-        clear_active();
-        let plain = Arc::new(RecordingModes::new(None));
-        let dyn_plain: Arc<dyn Modes> = plain.clone();
-        let guard = Guard::install_following(dyn_plain, false, false).unwrap();
-        run_outside(|| ());
-        drop(guard);
-        assert!(reports(&plain.entries()).is_empty());
-    }
-
-    /// With focus reports the guard turns them on after capture and before the scheme reports, off
-    /// before capture on a quit, around the editor, across a stop and on a panic, and on again once
+    /// With focus reports the guard turns them on after capture, last of all, off before capture
+    /// on a quit, around the editor, across a stop and on a panic, and on again once
     /// the screen has the terminal back. A refused report undoes every mode, and a guard installed
     /// without them never names the mode.
     #[test]
@@ -1220,26 +852,18 @@ mod tests {
         clear_active();
         let modes = Arc::new(RecordingModes::new(None));
         let dyn_modes: Arc<dyn Modes> = modes.clone();
-        let guard = Guard::install_reporting(dyn_modes, true, true, true).unwrap();
+        let guard = Guard::install_reporting(dyn_modes, true, true).unwrap();
         let entries = modes.entries();
         assert_eq!(
             entries[6..].to_vec(),
-            vec![
-                (Mode::MouseCapture, true),
-                (Mode::FocusChange, true),
-                (Mode::ColorSchemeReports, true),
-            ],
+            vec![(Mode::MouseCapture, true), (Mode::FocusChange, true)],
             "{entries:?}"
         );
         run_outside(|| ());
         assert_eq!(focus(&modes.entries()), vec![true, false, true]);
         let left = modes.entries().len();
         leave_all(modes.as_ref());
-        let mut expected = vec![
-            (Mode::ColorSchemeReports, false),
-            (Mode::FocusChange, false),
-            (Mode::MouseCapture, false),
-        ];
+        let mut expected = vec![(Mode::FocusChange, false), (Mode::MouseCapture, false)];
         expected.extend(six_offs());
         assert_eq!(modes.entries()[left..].to_vec(), expected);
         enter_all(modes.as_ref());
@@ -1259,24 +883,21 @@ mod tests {
         clear_active();
         let quit = Arc::new(RecordingModes::new(None));
         let dyn_quit: Arc<dyn Modes> = quit.clone();
-        drop(Guard::install_reporting(dyn_quit, false, true, false).unwrap());
+        drop(Guard::install_reporting(dyn_quit, false, true).unwrap());
         assert_eq!(focus(&quit.entries()), vec![true, false]);
 
         clear_active();
         let refused = Arc::new(RecordingModes::new(Some(Mode::FocusChange)));
         let dyn_refused: Arc<dyn Modes> = refused.clone();
-        assert!(Guard::install_reporting(dyn_refused, true, true, true).is_err());
+        assert!(Guard::install_reporting(dyn_refused, true, true).is_err());
         let mut undone = vec![(Mode::FocusChange, false), (Mode::MouseCapture, false)];
         undone.extend(six_offs());
         assert_eq!(refused.offs(), undone);
-        assert!(!refused
-            .entries()
-            .contains(&(Mode::ColorSchemeReports, true)));
 
         clear_active();
         let plain = Arc::new(RecordingModes::new(None));
         let dyn_plain: Arc<dyn Modes> = plain.clone();
-        let guard = Guard::install_following(dyn_plain, true, true).unwrap();
+        let guard = Guard::install_with(dyn_plain, true).unwrap();
         run_outside(|| ());
         drop(guard);
         assert!(focus(&plain.entries()).is_empty());
@@ -1365,105 +986,6 @@ mod tests {
             false,
         );
         assert_eq!(code, 128 + libc::SIGTERM);
-    }
-
-    /// Every width a terminal writes a colour group at lands on one 8-bit value, and a reply whose
-    /// shape is not the one the query asks for is refused rather than guessed.
-    #[test]
-    fn dl_02_reply_parses_to_rgb() {
-        type Case<'a> = (&'a [u8], (u8, u8, u8));
-        let cases: &[Case] = &[
-            (b"\x1b]11;rgb:ffff/ffff/ffff\x1b\\", (255, 255, 255)),
-            (b"\x1b]11;rgb:8080/8080/8080\x1b\\", (128, 128, 128)),
-            (b"\x1b]11;rgb:1e1e/1e1e/1e1e\x1b\\", (30, 30, 30)),
-            (b"\x1b]11;rgb:f/f/f\x1b\\", (255, 255, 255)),
-            (b"\x1b]11;rgb:1e/1e/1e\x07", (30, 30, 30)),
-        ];
-        for (reply, page) in cases {
-            assert_eq!(parse_bg_reply(reply), Some(*page), "{reply:?}");
-        }
-        for reply in [
-            b"\x1b]11;rgba:ffff/ffff/ffff/ffff\x1b\\".as_slice(),
-            b"\x1b]11;rgb:ffff/ffff/ffff".as_slice(),
-            b"\x1b]11;rgb:12345/0/0\x07".as_slice(),
-        ] {
-            assert_eq!(parse_bg_reply(reply), None, "{reply:?}");
-        }
-    }
-
-    /// A terminal that answered is told apart from one that said nothing and from one whose answer
-    /// was cut off inside a reply, which is why the scan names how it ended. An answer naming a
-    /// single setting is still an answer, so it ends the read the way a longer list does.
-    #[test]
-    fn dl_02_the_window_scan_names_how_it_ended() {
-        assert_eq!(
-            scan_bg_window(b"\x1b]11;rgb:1e1e/1e1e/1e1e\x1b\\\x1b[?62;22c"),
-            BgReply {
-                page: Some((30, 30, 30)),
-                end: QueryEnd::Answered,
-            }
-        );
-        assert_eq!(
-            scan_bg_window(b"\x1b[?6c"),
-            BgReply {
-                page: None,
-                end: QueryEnd::Answered,
-            }
-        );
-        assert_eq!(
-            scan_bg_window(b"\x1b[?62c"),
-            BgReply {
-                page: None,
-                end: QueryEnd::Answered,
-            }
-        );
-        assert_eq!(
-            scan_bg_window(b""),
-            BgReply {
-                page: None,
-                end: QueryEnd::TimedOut,
-            }
-        );
-        assert_eq!(
-            scan_bg_window(b"\x1b]11;rgb:1e1e/1e"),
-            BgReply {
-                page: None,
-                end: QueryEnd::TimedOutInsideReply,
-            }
-        );
-    }
-
-    /// An answering terminal must not pay the whole window: the device attributes reply every
-    /// terminal sends ends the read there, so a start costs a round trip instead of the deadline.
-    #[test]
-    fn dl_02_a_reply_closes_the_window_early() {
-        let reply = b"\x1b]11;rgb:1e1e/1e1e/1e1e\x1b\\\x1b[?62;22c";
-        let mut polls = 0;
-        let mut reads = 0;
-        let started = Instant::now();
-        let answer = read_window(
-            Duration::from_secs(10),
-            |wait| {
-                polls += 1;
-                if polls == 1 {
-                    return true;
-                }
-                std::thread::sleep(Duration::from_millis(wait as u64));
-                false
-            },
-            |buffer| {
-                reads += 1;
-                if reads == 1 {
-                    buffer[..reply.len()].copy_from_slice(reply);
-                    return reply.len() as isize;
-                }
-                0
-            },
-        );
-        let elapsed = started.elapsed();
-        assert_eq!(answer.page, Some((30, 30, 30)));
-        assert_eq!(answer.end, QueryEnd::Answered);
-        assert!(elapsed < Duration::from_secs(1), "{elapsed:?}");
     }
 
     /// A panic while the terminal is lent to an editor or a shell leaves descriptor 0 and the

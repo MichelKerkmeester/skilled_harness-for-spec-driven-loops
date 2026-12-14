@@ -1,6 +1,6 @@
 ---
-description: Read installed bots, last runs, deliveries, activity, routines and needs-you items. Read-only. :auto/:confirm.
-argument-hint: "[status|inbox] [--json] [--all] | activity [--json] [--explain <bot>] | routines [--json] [--repo <path>] [:auto|:confirm]"
+description: Read every bot once with bots list, or one bot's timeline with bots show. Read-only. :auto/:confirm.
+argument-hint: "[list] [--state <group>] [--json] | show <bot-id> [--answered] [--json] | status|inbox|activity|routines [--json] | runs [show <run-id>]|grants|channels|memory|workflows [--json] | help [<verb>] [--repo <path>] [:auto|:confirm]"
 allowed-tools: Read, Bash, Grep, Glob
 ---
 
@@ -10,15 +10,15 @@ This command is a thin router. It separates execution routing from user-facing p
 
 ## 0. REQUIRED INPUT
 
-`/bots:status` needs no positional input. With no view it reads the status, and the `activity`, `inbox` and `routines` views read what every bot is doing, the needs-you inbox and the routine bots. It never needs a bot id.
+`/bots:status` needs no positional input. With no view it runs `bots list`, which prints every bot once in its most urgent group, and the `show <bot-id>` view runs `bots show`, one bot's timeline of its schedule, messages, runs and questions. Only `show` needs a bot id. The old view names `status`, `activity`, `inbox` and `routines` still work: each runs its old read, which prints one line on stderr naming its new verb. The pure reads answer what a bot did and what it holds: `runs` lists every run and `runs show <run-id>` prints one, `grants` runs `bots grants list`, `channels` runs `bots channel list`, `memory` runs `bots remember --list`, `workflows` runs `bots workflow check` and `help [<verb>]` prints the CLI's help.
 
 ---
 
 ## 1. ROUTER CONTRACT
 
-Route /bots:status to its presentation contract and workflow YAML. Read the status, the activity, the inbox or the routines through the four read verbs of the bots CLI, and report the rows as printed.
+Route /bots:status to its presentation contract and workflow YAML. Read the board through `bots list` or one bot's timeline through `bots show`, or an old view through its old read, and report the rows as printed.
 
-This command is read-only: it runs no mutating verb. Its declared Bash allowlist, the `toolSurface.bashAllowlist` of the status mode in `mode-registry.json`, covers only `bots status`, `bots activity`, `bots inbox` and `bots routines`; the frontmatter grants plain `Bash`, so the workflow steps are what hold it to those four. The CLI's own reads still keep the status index current: on a state root with no index, the first `bots status` or `bots activity` builds it and applies retention the way `--rebuild` does, and every read brings a stale identity's rows up to date. It has no write or edit tool, so `--rebuild` and `--unregister` are never run from here: the result names them as the operator's next step. `bots ui` is the operator's screen and this command never runs it, because the screen needs a terminal. The `skilled-bot-status` packet of `system-skilled-bots` owns the status workflow, and the workflow YAML owns setup, execution mode and every command it runs.
+This command is read-only: it runs no mutating verb. Its declared Bash allowlist, the `toolSurface.bashAllowlist` of the status mode in `mode-registry.json`, covers only `bots list` and `bots show`, the old names of the reads, `bots status`, `bots activity`, `bots inbox` and `bots routines`, and the pure reads `bots runs`, `bots grants list`, `bots channel list`, `bots remember --list`, `bots workflow check` and `bots help`. None of the pure reads writes a file. The frontmatter grants plain `Bash`, so the workflow steps are what hold it to those reads. The CLI's own reads still keep the status index current: on a state root with no index, the first `bots status` or `bots activity` builds it and applies retention the way `--rebuild` does, and every read brings a stale identity's rows up to date. It has no write or edit tool, so `--rebuild` and `--unregister` are never run from here: the result names them as the operator's next step. `bots ui`, or bare `bots` on a terminal, is the operator's screen and this command never runs it, because the screen needs a terminal. The `skilled-bot-status` packet of `system-skilled-bots` owns the status workflow, and the workflow YAML owns setup, execution mode and every command it runs.
 
 ---
 

@@ -25,31 +25,31 @@ description: "Auto-generated research resource map from convergence evidence."
 
 | Path | Action | Status | Note |
 |------|--------|--------|------|
-| specs/system-skilled-bots/context/buzz-main/crates/buzz-acp/src/engram_fetch.rs | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/buzz-main/crates/buzz-cli/src/commands/mem.rs | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/buzz-main/crates/buzz-core/src/engram.rs | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/buzz-main/desktop/src/features/agent-memory/lib/buildMemoryGraph.ts | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/buzz-main/desktop/src/features/agent-memory/ui/MemorySection.tsx | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/hermes-muse-main/skills/companion/references/memory.md | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/OpenBot-main/docs/architecture.md | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/OpenGhost-main/chat.js | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/OpenGhost-main/memory.js | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/openhuman-full/vendor/tinymemory/crates/tinymemory-api/src/consolidate/mod.rs | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/openhuman-full/vendor/tinymemory/docs/specs/memory-v2.md | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/openhuman-full/vendor/tinymemory/README.md | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/openhuman-main/crates/openhuman-core/src/memory/host_policy.rs | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/openhuman-main/crates/openhuman-core/src/memory/lifecycle/memory_block.rs | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/openhuman-main/crates/openhuman-core/src/memory/README.md | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/OpenMausBot-main/docs/approval-levels.md | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/OpenMausBot-main/docs/headless-cli.md | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/OpenMausBot-main/docs/memory.md | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/rakazo-main/docs/memory.md | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/tinychannels-main/crates/tinychannels-bus/src/channel/session.rs | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/tinychannels-main/crates/tinychannels-bus/src/controllers/requests.rs | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/tinychannels-main/crates/tinychannels-bus/src/web/events.rs | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/tinychannels-main/docs/spec/README.md | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/tinychannels-main/docs/spec/storage-needs.md | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/turnstone-main/docs/memory.md | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/turnstone-main/turnstone/tools/memory.json | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/buzz-main/crates/buzz-acp/src/engram_fetch.rs | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/buzz-main/crates/buzz-cli/src/commands/mem.rs | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/buzz-main/crates/buzz-core/src/engram.rs | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/buzz-main/desktop/src/features/agent-memory/lib/buildMemoryGraph.ts | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/buzz-main/desktop/src/features/agent-memory/ui/MemorySection.tsx | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/hermes-muse-main/skills/companion/references/memory.md | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/OpenBot-main/docs/architecture.md | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/OpenGhost-main/chat.js | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/OpenGhost-main/memory.js | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinymemory/crates/tinymemory-api/src/consolidate/mod.rs | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinymemory/docs/specs/memory-v2.md | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinymemory/README.md | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-core/src/memory/host_policy.rs | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-core/src/memory/lifecycle/memory_block.rs | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-core/src/memory/README.md | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/OpenMausBot-main/docs/approval-levels.md | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/OpenMausBot-main/docs/headless-cli.md | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/OpenMausBot-main/docs/memory.md | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/rakazo-main/docs/memory.md | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/tinychannels-main/crates/tinychannels-bus/src/channel/session.rs | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/tinychannels-main/crates/tinychannels-bus/src/controllers/requests.rs | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/tinychannels-main/crates/tinychannels-bus/src/web/events.rs | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/tinychannels-main/docs/spec/README.md | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/tinychannels-main/docs/spec/storage-needs.md | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/turnstone-main/docs/memory.md | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/tools/memory.json | Cited | OK | Citations=1; Iterations=1 |
 
 ---

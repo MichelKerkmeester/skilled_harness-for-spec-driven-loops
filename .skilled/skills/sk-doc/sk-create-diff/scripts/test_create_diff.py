@@ -681,8 +681,8 @@ class LegendContrast(unittest.TestCase):
         self._assert_pairs(dark=False)
 
     def test_report_is_light_mode_only(self):
-        # The report ships the Cursor parchment reference, a light-only design
-        # language; a dark override would fork the palette away from the source.
+        # The report ships one light-only design language, the parchment
+        # reference; a dark override would fork the palette away from the source.
         self.assertIn("color-scheme:light", cd._CSS)
         self.assertNotIn("prefers-color-scheme:dark", cd._CSS)
 

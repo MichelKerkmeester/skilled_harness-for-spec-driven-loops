@@ -18,8 +18,8 @@ Broadened angle. The iteration asked what the routine surface actually shows the
 5. Only the first start is shown: the text row prints `row.starts[0].summary`, so a routine with several starts shows one and hides the rest while the JSON form carries them all. [SOURCE: .skilled/bin/bots.cjs:1963]
 6. Fatigue is a fixed threshold with a fixed question: `FATIGUE_THRESHOLD` is 10 and `FATIGUE_QUESTION` is the literal sentence "This bot failed 10 runs in a row. Enable it again?", so the threshold cannot be tuned per repository and the question cannot say which failure dominated. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/routine-state.ts:38]
 7. A damaged routine state file is reported but the row still prints: the verb writes a stderr note and then pushes a row built from the empty state, so a damaged file reads as `enabled` with a zero streak rather than as unknown. [SOURCE: .skilled/bin/bots.cjs:1942]
-8. OpenBot merges routines, goals and check-ins into one list with a four-part sentence: every row is What, Starts, Does and Until, working rows come first, and a goal's row carries the routine that runs it, which is a richer row model than the skilled bots keys of `what`, `starts`, `does`, `until` and `until_check`. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:16] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/routine.ts:22]
-9. OpenBot lets the operator change a routine by asking the bot and has no edit form, while skilled bots has no edit path at all: the routine block lives in `BOT.md`, so changing a schedule means editing the file and re-approving the definition. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:57]
+8. OpenBot merges routines, goals and check-ins into one list with a four-part sentence: every row is What, Starts, Does and Until, working rows come first, and a goal's row carries the routine that runs it, which is a richer row model than the skilled bots keys of `what`, `starts`, `does`, `until` and `until_check`. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:16] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/routine.ts:22]
+9. OpenBot lets the operator change a routine by asking the bot and has no edit form, while skilled bots has no edit path at all: the routine block lives in `BOT.md`, so changing a schedule means editing the file and re-approving the definition. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:57]
 10. The 013 run confirms the fatigue path works end to end: BOT-039 records an eleventh record whose `exit.reason` reads `routine-fatigued` and a twelfth record as the dispatched run after the enable. [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/013-manual-testing-scenarios/scratch/failures.md:30]
 
 ## Ruled Out
@@ -42,8 +42,8 @@ Broadened angle. The iteration asked what the routine surface actually shows the
 - `.skilled/bin/bots.cjs:1942`
 - `.skilled/bin/bots.cjs:1950`
 - `.skilled/bin/bots.cjs:1963`
-- `specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:16`
-- `specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:57`
+- `specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:16`
+- `specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:57`
 - `specs/system-skilled-bots/003-openbot-parity-build/013-manual-testing-scenarios/scratch/failures.md:30`
 
 ## Assessment

@@ -119,10 +119,10 @@ Stop when legal convergence is reached or after 10 iterations. Keep unresolved e
 
 <!-- ANCHOR:exhausted-approaches -->
 ## 9. EXHAUSTED APPROACHES (do not retry)
-### A broad screen-to-screen port of mobile card radius, native touch targets or animations does not fit ratatui's character grid. [INFERENCE: based on specs/system-skilled-bots/context/orca-main/mobile/src/theme/mobile-theme.ts:262-280 and the terminal limits in the dispatch] -- BLOCKED (iteration 3, 1 attempts)
-- What was tried: A broad screen-to-screen port of mobile card radius, native touch targets or animations does not fit ratatui's character grid. [INFERENCE: based on specs/system-skilled-bots/context/orca-main/mobile/src/theme/mobile-theme.ts:262-280 and the terminal limits in the dispatch]
+### A broad screen-to-screen port of mobile card radius, native touch targets or animations does not fit ratatui's character grid. [INFERENCE: based on specs/system-skilled-bots/context/repositories/orca-main/mobile/src/theme/mobile-theme.ts:262-280 and the terminal limits in the dispatch] -- BLOCKED (iteration 3, 1 attempts)
+- What was tried: A broad screen-to-screen port of mobile card radius, native touch targets or animations does not fit ratatui's character grid. [INFERENCE: based on specs/system-skilled-bots/context/repositories/orca-main/mobile/src/theme/mobile-theme.ts:262-280 and the terminal limits in the dispatch]
 - Why blocked: Repeated iteration evidence ruled this direction out.
-- Do NOT retry: A broad screen-to-screen port of mobile card radius, native touch targets or animations does not fit ratatui's character grid. [INFERENCE: based on specs/system-skilled-bots/context/orca-main/mobile/src/theme/mobile-theme.ts:262-280 and the terminal limits in the dispatch]
+- Do NOT retry: A broad screen-to-screen port of mobile card radius, native touch targets or animations does not fit ratatui's character grid. [INFERENCE: based on specs/system-skilled-bots/context/repositories/orca-main/mobile/src/theme/mobile-theme.ts:262-280 and the terminal limits in the dispatch]
 
 ### A new overview tab with a new shortcut: this would change the approved key map. Prefer an overview inside the existing Activity layout. -- BLOCKED (iteration 2, 1 attempts)
 - What was tried: A new overview tab with a new shortcut: this would change the approved key map. Prefer an overview inside the existing Activity layout.
@@ -179,10 +179,10 @@ Stop when legal convergence is reached or after 10 iterations. Keep unresolved e
 - Why blocked: Repeated iteration evidence ruled this direction out.
 - Do NOT retry: None. The source docs and renderer components supplied direct evidence for the desktop visual system.
 
-### OpenHuman's transcript-first layout as a model for filling sparse Activity or Inbox screens: its README says wide screens keep the same compact header, transcript, composer, and status layout. [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/README.md:34-36] -- BLOCKED (iteration 2, 1 attempts)
-- What was tried: OpenHuman's transcript-first layout as a model for filling sparse Activity or Inbox screens: its README says wide screens keep the same compact header, transcript, composer, and status layout. [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/README.md:34-36]
+### OpenHuman's transcript-first layout as a model for filling sparse Activity or Inbox screens: its README says wide screens keep the same compact header, transcript, composer, and status layout. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/README.md:34-36] -- BLOCKED (iteration 2, 1 attempts)
+- What was tried: OpenHuman's transcript-first layout as a model for filling sparse Activity or Inbox screens: its README says wide screens keep the same compact header, transcript, composer, and status layout. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/README.md:34-36]
 - Why blocked: Repeated iteration evidence ruled this direction out.
-- Do NOT retry: OpenHuman's transcript-first layout as a model for filling sparse Activity or Inbox screens: its README says wide screens keep the same compact header, transcript, composer, and status layout. [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/README.md:34-36]
+- Do NOT retry: OpenHuman's transcript-first layout as a model for filling sparse Activity or Inbox screens: its README says wide screens keep the same compact header, transcript, composer, and status layout. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/README.md:34-36]
 
 ### The current empty-pane copy cannot fill a 140×40 viewport by itself; adding more generic empty-state prose would still leave most of the body without useful bot state. [INFERENCE: based on .skilled/crates/bots-tui/src/view/panes.rs:93-112,569-585 and .skilled/crates/bots-tui/src/view/mod.rs:80-110] -- BLOCKED (iteration 2, 1 attempts)
 - What was tried: The current empty-pane copy cannot fill a 140×40 viewport by itself; adding more generic empty-state prose would still leave most of the body without useful bot state. [INFERENCE: based on .skilled/crates/bots-tui/src/view/panes.rs:93-112,569-585 and .skilled/crates/bots-tui/src/view/mod.rs:80-110]
@@ -225,9 +225,9 @@ Stop when legal convergence is reached or after 10 iterations. Keep unresolved e
 - Treating hue-only dots as sufficient status labels under NO_COLOR, --ascii or TERM=dumb. (iteration 1)
 - A new overview tab with a new shortcut: this would change the approved key map. Prefer an overview inside the existing Activity layout. (iteration 2)
 - Btop-style time-series graphs: the current payload models do not expose sampled metric history. (iteration 2)
-- OpenHuman's transcript-first layout as a model for filling sparse Activity or Inbox screens: its README says wide screens keep the same compact header, transcript, composer, and status layout. [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/README.md:34-36] (iteration 2)
+- OpenHuman's transcript-first layout as a model for filling sparse Activity or Inbox screens: its README says wide screens keep the same compact header, transcript, composer, and status layout. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/README.md:34-36] (iteration 2)
 - The current empty-pane copy cannot fill a 140×40 viewport by itself; adding more generic empty-state prose would still leave most of the body without useful bot state. [INFERENCE: based on .skilled/crates/bots-tui/src/view/panes.rs:93-112,569-585 and .skilled/crates/bots-tui/src/view/mod.rs:80-110] (iteration 2)
-- A broad screen-to-screen port of mobile card radius, native touch targets or animations does not fit ratatui's character grid. [INFERENCE: based on specs/system-skilled-bots/context/orca-main/mobile/src/theme/mobile-theme.ts:262-280 and the terminal limits in the dispatch] (iteration 3)
+- A broad screen-to-screen port of mobile card radius, native touch targets or animations does not fit ratatui's character grid. [INFERENCE: based on specs/system-skilled-bots/context/repositories/orca-main/mobile/src/theme/mobile-theme.ts:262-280 and the terminal limits in the dispatch] (iteration 3)
 - Color-only status marks. The mobile source pairs status dots with words and the TUI must also survive NO_COLOR, --ascii and TERM=dumb. (iteration 3)
 - Keeping list, detail and reply in simultaneous columns at phone widths. Orca switches to a single content pane with the sidebar staged over it; a terminal should use its existing list/detail navigation at narrow widths. (iteration 3)
 - Lifting Orca source code, copy or artwork. The transfer is limited to interaction and hierarchy patterns; no code is copied. (iteration 3)

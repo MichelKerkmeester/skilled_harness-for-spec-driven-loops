@@ -2,7 +2,7 @@
 # BOTS: STATUS WORKFLOW (AUTO MODE)
 # ─────────────────────────────────────────────────────────────────
 role: "Bots status operator for the system-skilled-bots hub"
-purpose: "Read bot status, activity, routines or the needs-you inbox through the bots CLI and report the rows as printed"
+purpose: "Read the bots board or one bot's timeline through the bots CLI and report the rows as printed"
 action: "Resolve the inputs, load the skilled-bot-status mode contract, run its workflow and render the result through the presentation contract"
 skill_owner: ".skilled/skills/system-skilled-bots/skilled-bot-status/"
 
@@ -17,8 +17,8 @@ mutation_boundaries:
   read_only: true
   mutates_workspace: false
   allowed_targets:
-    - "none: this route only reads. Its Bash grant runs only the bots status, bots activity, bots inbox and bots routines verbs."
-  invariant: "This route runs only the four read verbs its steps name and the files the skilled-bot-status contract names. It never runs --rebuild or --unregister, never runs bots ui, never writes a plist, never calls launchctl and never edits the bots runtime by hand. The CLI's reads keep the status index current on their own: the first bots status or bots activity on a state root with no index builds it and applies retention, and a read refreshes a stale identity's rows."
+    - "none: this route only reads. Its Bash grant runs only the bots list and bots show verbs, the old names of the reads, bots status, bots activity, bots inbox and bots routines, which keep working, and the pure reads bots runs, bots grants list, bots channel list, bots remember --list, bots workflow check and bots help."
+  invariant: "This route runs only the read verbs its steps name and the files the skilled-bot-status contract names. It never runs --rebuild or --unregister, never runs bots ui, never writes a plist, never calls launchctl and never edits the bots runtime by hand. The CLI's reads keep the status index current on their own: the first bots status or bots activity on a state root with no index builds it and applies retention, and a read refreshes a stale identity's rows."
 
 upstream_assets:
   mode_contract: ".skilled/skills/system-skilled-bots/skilled-bot-status/SKILL.md"
@@ -27,16 +27,19 @@ upstream_assets:
 
 inputs:
   execution_mode: "AUTONOMOUS"
-  view: "Optional. status (the default), activity, inbox or routines."
-  flags: "Optional. --json and --all for status, --json and --all for inbox, --json or --explain <bot> for activity, and only --json for routines. Rebuild and unregister flags are not accepted by this route."
+  view: "Optional. list (the default), show <bot-id>, an old view name (status, activity, inbox or routines, each now covered by bots list) or a pure read (runs, runs show <run-id>, grants, channels, memory, workflows or help [<verb>])."
+  flags: "Optional. --json and --state <group> for list, --json and --answered for show; for an old view, --json and --all for status and inbox, --json or --explain <bot> for activity, and only --json for routines. Rebuild and unregister flags are not accepted by this route."
   repo: "Optional consumer checkout, passed as --repo <path>. Defaults to the current working directory."
 
 execution:
   steps:
     - "Check that .skilled/bin/bots.cjs exists. If it is missing, report its path and stop with STATUS=FAIL."
     - "Load .skilled/skills/system-skilled-bots/skilled-bot-status/SKILL.md and follow its workflow."
-    - "Run node .skilled/bin/bots.cjs status --repo \"{repo}\" or node .skilled/bin/bots.cjs inbox --repo \"{repo}\", each with the flags the request gave."
-    - "For the activity view run node .skilled/bin/bots.cjs activity --repo \"{repo}\" and for the routines view run node .skilled/bin/bots.cjs routines --repo \"{repo}\". These two verbs take no --all, and the routines verb takes only --json; the activity verb also takes --explain <bot>."
+    - "For the list view, the default, run node .skilled/bin/bots.cjs list --repo \"{repo}\" [--state {group}] [--json]. It prints every bot once, in its most urgent group."
+    - "For the show view run node .skilled/bin/bots.cjs show {bot_id} --repo \"{repo}\" [--answered] [--json]. It prints one bot's timeline: its schedule, messages, runs and questions."
+    - "For an old view name, run node .skilled/bin/bots.cjs status --repo \"{repo}\" or node .skilled/bin/bots.cjs inbox --repo \"{repo}\", each with the flags the request gave. Each old name prints one line on stderr naming its new verb, and its rows are unchanged."
+    - "For the old activity view run node .skilled/bin/bots.cjs activity --repo \"{repo}\" and for the old routines view run node .skilled/bin/bots.cjs routines --repo \"{repo}\". These two verbs take no --all, and the routines verb takes only --json; the activity verb also takes --explain <bot>."
+    - "For a pure read the request names, run node .skilled/bin/bots.cjs runs --repo \"{repo}\" [--json], node .skilled/bin/bots.cjs runs show {run_id} --repo \"{repo}\" [--json], node .skilled/bin/bots.cjs grants list --repo \"{repo}\" [--json], node .skilled/bin/bots.cjs channel list --repo \"{repo}\" [--json], node .skilled/bin/bots.cjs remember --list --repo \"{repo}\" [--bot {bot_id}] [--json], node .skilled/bin/bots.cjs workflow check --repo \"{repo}\" [--json] or node .skilled/bin/bots.cjs help {verb}. Each writes nothing: runs lists every run and runs show prints what one run did, grants list the live standing grants, channel list the channels and their listeners, remember --list the stored facts, workflow check the workflow files against the checker and help one verb's usage."
     - "Quote the rows as printed. Name /bots:run for an open needs-you item and /bots:schedule for a row that needs a reinstall."
     - "If the status index looks stale, name bots status --rebuild as the operator's next step. Do not run it."
     - "Name bots ui as the operator's screen when the reader wants the live view. Do not run it, because the screen needs a terminal."

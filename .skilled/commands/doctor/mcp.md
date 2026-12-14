@@ -58,7 +58,7 @@ Load the presentation contract before showing startup questions, setup dashboard
    - `install` -> `.skilled/commands/doctor/assets/doctor-mcp-install.yaml`
    - `debug` -> `.skilled/commands/doctor/assets/doctor-mcp-debug.yaml`
 5. Parse remaining flags using only the selected sub-action schema:
-   - `install`: optional `--runtime <name>` from `opencode`, `claude`, `codex`, `cursor`, `pi`, or `devin`
+   - `install`: optional `--runtime <name>` from `opencode`, `claude`, `codex` or `pi`
    - `debug`: optional `--fix`
 6. Before YAML load, reject a flag that belongs to the other sub-action with the presentation contract's cross-sub-action error, and a flag neither sub-action accepts with its unknown-flag error.
 7. Load the selected workflow YAML and execute it step by step.

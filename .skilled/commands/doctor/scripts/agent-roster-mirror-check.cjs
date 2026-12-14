@@ -6,14 +6,13 @@
 
 // Read-only /doctor diagnostic for agent-roster coverage across runtimes.
 //
-// WHY THIS EXISTS: the same agent roster is exposed to eight runtime trees, but
+// WHY THIS EXISTS: the same agent roster is exposed to five runtime trees, but
 // each discovers agents from its own path with its own file shape. `.skilled/agents`
-// is the source: Cursor and Devin are served by symlinks into the hand-carried
-// Claude fork, OpenCode by a directory symlink to the source itself, and Codex, Pi,
-// DSH and Vibe by generated files in their own dialects. Nothing in the runtimes
-// themselves notices when a newly-added agent reaches only some of them -- it
-// simply goes missing where it was never mirrored, silently, with no error at
-// dispatch time. This check makes that omission loud.
+// is the source: OpenCode is served by a directory symlink to the source itself,
+// and Codex, Pi and Vibe by generated files in their own dialects. Nothing in
+// the runtimes themselves notices when a newly-added agent reaches only some of
+// them -- it simply goes missing where it was never mirrored, silently, with no
+// error at dispatch time. This check makes that omission loud.
 //
 // Never writes; a /doctor run is read-only by contract.
 // Exit 0 when every runtime covers the source roster, 1 on drift, 2 on checker
@@ -46,8 +45,7 @@ const USAGE = [
 const CANONICAL_REL = '.skilled/agents';
 
 // Claude Code keeps a hand-carried fork of the roster, because its subagent files
-// carry a different frontmatter. The Cursor and Devin mirrors symlink into the fork
-// rather than into the source.
+// carry a different frontmatter.
 const CLAUDE_FORK_REL = '.claude/agents';
 
 // Agents that exist only because Claude Code resolves a subagent by exact name and
@@ -56,15 +54,6 @@ const CLAUDE_FORK_REL = '.claude/agents';
 // without that counting as an orphan there.
 // Keep in step with the same list in sync-runtime-mirrors.cjs.
 const CLAUDE_ONLY_AGENTS = new Set(['Explore']);
-
-// Symlink mirrors must resolve to the file they stand in for, not merely exist -- a
-// real file here would be a silent fork that drifts on the next edit of its target.
-// Each surface names its directory once; `entry` is the agent's path inside it.
-const LINKED = [
-  { id: 'cursor', dir: '.cursor/agents', entry: (n) => `${n}.md`, ext: '.md' },
-  // Devin is the one directory-per-agent surface, so its entries carry no extension.
-  { id: 'devin', dir: '.devin/agents', entry: (n) => `${n}/AGENT.md`, ext: null },
-];
 
 // Surfaces that hold their own copy of every agent in their own dialect, so only
 // presence is checked, never content equality.
@@ -77,7 +66,6 @@ const PRESENT = [
   { id: 'codex', dir: '.codex/agents', entry: (n) => `${n}.toml`, ext: '.toml' },
   // Pi agents are generated real files (sync-agents-pi.cjs), not symlinks.
   { id: 'pi', dir: '.pi/agents', entry: (n) => `${n}.md`, ext: '.md' },
-  { id: 'dsh', dir: '.dsh/agents', entry: (n) => `${n}.patch.yml`, ext: '.patch.yml' },
   { id: 'vibe', dir: '.vibe/agents', entry: (n) => `${n}.toml`, ext: '.toml' },
 ];
 
@@ -134,41 +122,11 @@ function canonicalRoster(canonicalDir) {
     .sort();
 }
 
-function checkLinked(repo, surface, name) {
-  const abs = path.join(repo, surface.dir, surface.entry(name));
-  let st;
-  try {
-    st = fs.lstatSync(abs);
-  } catch {
-    return { ok: false, why: 'missing' };
-  }
-  if (!st.isSymbolicLink()) return { ok: false, why: 'not a symlink (silent fork risk)' };
-  if (!fs.existsSync(abs)) return { ok: false, why: 'broken symlink' };
-  const want = path.join(repo, CLAUDE_FORK_REL, `${name}.md`);
-  if (fs.realpathSync(abs) !== fs.realpathSync(want)) {
-    return { ok: false, why: 'resolves elsewhere' };
-  }
-  return { ok: true };
-}
-
-// Classify one directory entry for a directory-per-agent surface. lstat first,
-// because a broken symlink makes a following stat throw; the broken link is a
-// problem to report, not a reason to crash the whole check.
-function directoryEntryKind(abs) {
-  const st = fs.lstatSync(abs);
-  if (!st.isSymbolicLink()) return st.isDirectory() ? 'agent' : 'other';
-  try {
-    return fs.statSync(abs).isDirectory() ? 'agent' : 'other';
-  } catch {
-    return 'broken';
-  }
-}
-
 // A mirror with no canonical source is drift in the other direction: it keeps
 // serving an agent that the roster no longer defines.
 function scanSurface(repo, surface, roster) {
   const dir = path.join(repo, surface.dir);
-  const result = { orphans: [], broken: [] };
+  const result = { orphans: [] };
   if (!fs.existsSync(dir)) return result;
   const known = new Set(roster);
   // The Claude fork owns the Claude-only agents, so they are not orphans there.
@@ -180,11 +138,7 @@ function scanSurface(repo, surface, roster) {
   const names = [];
   for (const e of fs.readdirSync(dir).sort()) {
     if (e.startsWith('.') || isReadme(e)) continue;
-    if (surface.ext === null) {
-      const kind = directoryEntryKind(path.join(dir, e));
-      if (kind === 'broken') result.broken.push(e);
-      if (kind === 'agent') names.push(e);
-    } else if (e.endsWith(surface.ext)) {
+    if (e.endsWith(surface.ext)) {
       names.push(e.slice(0, -surface.ext.length));
     }
   }
@@ -207,22 +161,17 @@ function main() {
   console.log('\n/doctor agent-roster-mirror — read-only coverage check');
   console.log(`canonical: ${CANONICAL_REL} (${roster.length} agents)\n`);
 
-  for (const s of [...PRESENT, ...LINKED]) {
-    const linked = LINKED.includes(s);
+  for (const s of PRESENT) {
     const bad = [];
     for (const name of roster) {
-      if (linked) {
-        const r = checkLinked(root, s, name);
-        if (!r.ok) bad.push(`${name} (${r.why})`);
-      } else if (!fs.existsSync(path.join(root, s.dir, s.entry(name)))) {
+      if (!fs.existsSync(path.join(root, s.dir, s.entry(name)))) {
         bad.push(`${name} (missing)`);
       }
     }
-    const { orphans, broken } = scanSurface(root, s, roster);
-    const clean = bad.length === 0 && orphans.length === 0 && broken.length === 0;
+    const { orphans } = scanSurface(root, s, roster);
+    const clean = bad.length === 0 && orphans.length === 0;
     const mark = clean ? 'OK  ' : 'DRIFT';
-    const kind = linked ? 'symlinked' : 'present';
-    const tally = `${roster.length - bad.length}/${roster.length} ${kind}`;
+    const tally = `${roster.length - bad.length}/${roster.length} present`;
     console.log(`  ${mark} ${s.id.padEnd(SURFACE_WIDTH)} ${tally}`);
     for (const b of bad) {
       console.log(`         - ${b}`);
@@ -232,16 +181,13 @@ function main() {
       console.log(`         + ${e} (no canonical source)`);
       problems.push(`${s.id}: orphan ${e}`);
     }
-    for (const e of broken) {
-      console.log(`         ! ${e} (broken symlink)`);
-      problems.push(`${s.id}: broken symlink ${e}`);
-    }
   }
 
   if (problems.length > 0) {
     console.log(`\nSTATUS=DRIFT agent-roster-mirror: ${problems.length} issue(s)`);
     console.log(`Repair: add the agent to ${CANONICAL_REL}, then regenerate the runtime `
-      + `trees; the cursor and devin symlinks point at ${CLAUDE_FORK_REL}/<name>.md.\n`);
+      + `trees; the OpenCode tree is a directory symlink to the source and the Claude `
+      + `fork at ${CLAUDE_FORK_REL}/<name>.md is hand-maintained.\n`);
     process.exit(1);
   }
   console.log('\nSTATUS=OK agent-roster-mirror: every runtime covers the canonical roster\n');

@@ -7,6 +7,7 @@
 mod common;
 
 use std::ffi::OsStr;
+use std::path::Path;
 use std::sync::atomic::AtomicBool;
 use std::time::{Duration, Instant};
 
@@ -16,7 +17,8 @@ use ratatui::Terminal;
 use unicode_width::UnicodeWidthStr;
 
 use bots_tui::cli::{
-    answer, chat_list, chat_send_in, chat_transcript_in, read, send_verb, send_verb_unbounded,
+    answer, chat_list, chat_send_in, chat_transcript_in, grants, read, revoke_grant, run_show,
+    send_verb, send_verb_unbounded, Program,
 };
 use bots_tui::ids::{BotId, Surface};
 use bots_tui::model::{StatusPayload, StatusRow};
@@ -309,21 +311,22 @@ fn ui_28_no_color_and_a_dumb_term_draw_mono() {
 
 #[test]
 fn frame_loader_reads_frame_1() {
-    let frame = load_frame("Shell, Activity tab, rows", "80x24");
+    let frame = load_frame("Page, the first frame", "80x24");
     assert_eq!(frame.len(), 24);
-    // The pane's title on its top rule counts the runs.
+    // The bots panel stacked above the page names itself on the row under the rule beneath the
+    // header line, and the page's title under the panel's rule names the shown bot and its state.
+    assert_eq!(frame[2].trim(), "Bots 4", "{frame:#?}");
     assert!(
-        frame[1].starts_with(
-            " \u{256d}\u{2500} Activity \u{b7} 2 need you \u{b7} 1 working \u{b7} 1 failed "
-        ),
-        "{:?}",
-        frame[1]
+        frame
+            .iter()
+            .any(|row| row.starts_with("   archive  Done \u{b7} ran 1h ago")),
+        "{frame:#?}"
     );
     for line in &frame {
         assert_eq!(line.width(), 80, "{line:?}");
     }
 
-    let tall = load_frame("Shell, Activity tab, rows", "120x40");
+    let tall = load_frame("Page, the first frame", "120x40");
     assert_eq!(tall.len(), 40);
 }
 
@@ -411,4 +414,89 @@ fn io_33_a_named_send_passes_the_conversation() {
             .any(|line| line.starts_with("chat --message - --conversation standup --repo ")),
         "{lines:?}"
     );
+}
+
+/// The board read names no bot and asks for the machine form of this checkout.
+#[test]
+fn the_list_read_asks_for_the_board_of_the_checkout() {
+    let program = Program::production(Path::new("/skilled"), Path::new("/repo"));
+    assert_eq!(
+        program.list_argv(),
+        vec![
+            "/skilled/.skilled/bin/bots.cjs",
+            "list",
+            "--json",
+            "--repo",
+            "/repo"
+        ]
+    );
+}
+
+/// The timeline read keeps a bot id that starts with a dash after the `--`, so the CLI never reads
+/// it as a flag, and asks for answered questions only when told to.
+#[test]
+fn the_show_read_ends_the_options_before_the_bot() {
+    let program = Program::production(Path::new("/skilled"), Path::new("/repo"));
+    let bot = BotId("-all".to_string());
+    let plain = program.show_argv(&bot, false);
+    assert_eq!(plain[plain.len() - 2..], ["--", "-all"]);
+    assert!(!plain.iter().any(|word| word == "--answered"));
+    let answered = program.show_argv(&bot, true);
+    let ends = answered.iter().position(|word| word == "--").unwrap_or(0);
+    let flag = answered
+        .iter()
+        .position(|word| word == "--answered")
+        .unwrap_or(usize::MAX);
+    assert!(flag < ends, "{answered:?}");
+}
+
+/// The grants read, the revoke and the run detail read each go out as the CLI takes them, with a
+/// grant or run id after the `--` so an id is never read as a flag, and the run detail names the
+/// run it was asked for.
+#[test]
+fn grants_revoke_and_run_show_pass_their_ids_after_the_double_dash() {
+    let fx = fixture("grants_and_runs", "ok");
+    let cancel = AtomicBool::new(false);
+    let listed = grants(&fx.program, &cancel).expect("the fixture lists the grants");
+    assert_eq!(listed.payload, Payload::Grants(Vec::new()));
+    revoke_grant(&fx.program, "-g1", &cancel).expect("the fixture revokes the grant");
+    let shown = run_show(&fx.program, "-r1", &cancel).expect("the fixture shows the run");
+    match shown.payload {
+        Payload::Run(run) => {
+            assert_eq!(run.run_id, "-r1");
+            assert_eq!(run.exit.reason, "executor-failed");
+            assert_eq!(run.delivery.len(), 1);
+        }
+        other => panic!("expected a run's detail, got {other:?}"),
+    }
+    let repo = fx.dir.display();
+    assert_eq!(
+        fx.logged(),
+        vec![
+            format!("grants list --json --repo {repo}"),
+            format!("grants revoke --repo {repo} -- -g1"),
+            format!("runs show --json --repo {repo} -- -r1"),
+        ]
+    );
+}
+
+/// A run detail that names another run is refused, so a slow read never fills another run's sheet,
+/// and the sample grants list parses into its one grant.
+#[test]
+fn a_run_detail_for_another_run_is_an_error_and_the_grants_sample_parses() {
+    let detail = include_str!("fixtures/payloads/run-show.json");
+    let error = bots_tui::cli::parse_run("another", detail).expect_err("another run is refused");
+    assert!(
+        error.contains("printed run 20261124T205000Z-aa11bb22, not another"),
+        "{error}"
+    );
+    let listed = bots_tui::cli::parse_grants(include_str!("fixtures/payloads/grants.json"))
+        .expect("the grants sample parses");
+    match listed {
+        Payload::Grants(rows) => {
+            assert_eq!(rows.len(), 1);
+            assert_eq!(rows[0].kind, "send");
+        }
+        other => panic!("expected the grants, got {other:?}"),
+    }
 }

@@ -187,7 +187,7 @@ Operator-side steering record for the two-lineage fan-out in this folder. Lineag
   - f3, 010 transcript retention, rotation and migration deferred to a later packet. New.
   - f4, 010 has no design handoff and no pane-state contract. It proposes making 010 a phase parent with four children (transcript storage and lifecycle, routing and resume flow, TUI integration and design handoff, hardening). Corroborates vibe iteration 10 finding 6 ("no mockup") and goes further. Spot check: `010-conversations/` holds no `design/` folder (confirmed by `ls`). The no-design claim is tagged `[INFERENCE]`.
   - Not answered yet: the `@bot` routing grammar, prompt budget per section and the injection boundary. The F-1-004 question asked for these, and the iteration does not give them as designed artifacts.
-  - Reference code: first named repos, `context/OpenBot-main` (4) and `context/turnstone-main` (1).
+  - Reference code: first named repos, `context/repositories/OpenBot-main` (4) and `context/repositories/turnstone-main` (1).
 - codex-2 iteration 3, "Verification and review gates" (F-1-006), 2 findings, both P1, 6 `[SOURCE:]` tags:
   - f1, 012 failures in `scratch/failures.md` never reach 014's inputs. New. Spot check: `013-manual-testing-scenarios/tasks.md:144` (T046) lets a FAIL stand when filed in `scratch/failures.md`. Confirmed. I did not check 014's input list beyond the cited `plan.md:29-30` and `:58-66`.
   - f2, 014's executor preflight contradicts its fallback. New. Spot check: `015-deep-review/tasks.md:41` (T003) requires `command -v vibe pi opencode devin codex | wc -l` to print `5`, while `015-deep-review/plan.md:125` says "A missing binary drops its lineage; the fallback order in §8 replaces it". Confirmed.
@@ -209,7 +209,7 @@ Operator-side steering record for the two-lineage fan-out in this folder. Lineag
 - Status-log warnings since the restart:
   - `stall_detected` for both lineages at 21:45:24Z, during the slow first iteration. Both recovered.
   - `shared_checkout_detected` on codex-2 at 21:59:22Z (`newly_dirty_paths: 4`, cumulative 6). `git status` shows 394 changed paths. Most of them are the parent `002-openbot-parity-research/` being turned into a phase parent: its root docs and `research/` deleted, and `001-openbot-parity-research/`, `002-plan-review-research/` and `003-plan-depth-research/` untracked. That looks like another writer's restructure, not a lineage write. I have not attributed it. This research folder, and so this log, is currently untracked.
-- codex-1 iteration 2, "Messaging channels depth" (F-1-003, 011), newInfoRatio 0.33, 6 findings, all P1, 21 `[SOURCE:]` tags. Cites `context/tinychannels-main` (6) and `context/rakazo-main` (3).
+- codex-1 iteration 2, "Messaging channels depth" (F-1-003, 011), newInfoRatio 0.33, 6 findings, all P1, 21 `[SOURCE:]` tags. Cites `context/repositories/tinychannels-main` (6) and `context/repositories/rakazo-main` (3).
   - Corroborates vibe's 011 phase-parent verdict and its six children.
   - Adds four child-level specifics vibe did not pin:
     - the capability enum and per-transport matrix, plus the five conformance rules REQ-017 promises but names only two of;
@@ -218,11 +218,11 @@ Operator-side steering record for the two-lineage fan-out in this folder. Lineag
     - a provider setup and operations runbook.
   - Its approval-message mockups (f4) match vibe's design-folder ask.
   - The low ratio is honest. Use it as corroboration plus four refinements.
-- codex-1 iteration 3, "Shared architecture and routine/computer-exposure depth" (F-1-005), 2 findings, both P1, 12 `[SOURCE:]` tags. Cites `context/OpenBot-main`.
+- codex-1 iteration 3, "Shared architecture and routine/computer-exposure depth" (F-1-005), 2 findings, both P1, 12 `[SOURCE:]` tags. Cites `context/repositories/OpenBot-main`.
   - f1, 002: OpenBot's cap of twenty enabled routines and its first-failure notice are neither adopted nor deferred. New parity point.
   - f2: proposes `contracts/runtime-architecture.md` with the module/import map, state-root tree, file ownership matrix and prompt/answer sequence. Corroborates vibe iterations 3 and 5.
   - 004 gets no finding of its own, which agrees with vibe's "004 ready".
-- codex-2 iteration 4, "Runtime foundations and messaging", newInfoRatio 1, 2 findings, both P1, 16 `[SOURCE:]` tags. Cites `context/OpenGhost-main` and `context/tinychannels-main`.
+- codex-2 iteration 4, "Runtime foundations and messaging", newInfoRatio 1, 2 findings, both P1, 16 `[SOURCE:]` tags. Cites `context/repositories/OpenGhost-main` and `context/repositories/tinychannels-main`.
   - Its own seeds were all answered, so it derived a focus over 001, 002, 004, 006 and 011. That overlaps codex-1 and vibe.
   - f1, 002: `bots enable` races an in-flight failed run, with no crash ordering across switch, state and item writes. Extends codex-1 iteration 1 f2 with a concrete race.
   - f2, 011: no message catalog or mockups. It proposes a Level 3 parent with a UX/message-catalog child first. Corroborates vibe and codex-1 iteration 2 f4. The ratio of 1 overstates novelty: three lineages now agree on this point.

@@ -10,7 +10,7 @@ trigger_phrases:
   - "vibe guard porting"
 importance_tier: normal
 contextType: implementation
-version: 1.3.12.0
+version: 1.3.13.0
 ---
 
 # Mistral Vibe - Guards and Hooks
@@ -265,5 +265,4 @@ The repository guard bundle is built under `.vibe/plugins/repo-guards/` in phase
 
 - [cli-reference.md](./cli-reference.md) - the dispatch shape, the exit taxonomy and `export.json`, which keeps `exit_code` `0` on a run whose call was denied; the deny itself is in the session journal (section 5).
 - [runtime-folder-and-sync.md](./runtime-folder-and-sync.md) - the `.vibe/` layout, the trust gate and the hand-authored guard files.
-- [../../cli-deepseek-harness/references/guards-and-hooks.md](../../cli-deepseek-harness/references/guards-and-hooks.md) - the same seam map for a runtime whose hooks can be strict on more events.
 - [../hard-rules.json](../hard-rules.json) - the dispatch-time rules that run before any in-session guard.

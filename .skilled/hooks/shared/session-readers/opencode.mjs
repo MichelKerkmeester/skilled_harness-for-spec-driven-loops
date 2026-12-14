@@ -174,8 +174,8 @@ export function loadOpenCodeSession({ sessionId, ...options } = {}) {
     if (!tables.has(SESSION_TABLE)) return { ok: false, code: 'store_unreadable' };
 
     // A caller that names the folder the session ran in gets the session only
-    // when its recorded directory is that folder, as the Pi and DSH readers
-    // prove the session header's cwd.
+    // when its recorded directory is that folder, as the other readers prove
+    // the session's project directory.
     const hasDirectory = columnNames(database, SESSION_TABLE).has('directory');
     const columns = hasDirectory ? 'id, directory' : 'id';
     const row = database.prepare(`SELECT ${columns} FROM ${SESSION_TABLE} WHERE id = ?`).get(sessionId);

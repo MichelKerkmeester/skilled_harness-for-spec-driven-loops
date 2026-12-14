@@ -213,7 +213,7 @@
     ],
     "causal_summary": "A bot reaches a person only through a macOS desktop notice and asks a question only through `bots inbox` on the host, so a team that works in a chat client walks to the machine to answer",
     "created_at": "2026-11-25T07:51:30Z",
-    "last_save_at": "2026-12-03T16:04:48.791Z",
+    "last_save_at": "2026-12-12T16:53:54.793Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -221,10 +221,10 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:6ccb3b81bcbd272559f35e9798c4e87f7db6dc05c5fa20b6b02ae109dd51c008",
+    "source_fingerprint": "sha256:b82fcccad62de535e78409be46dbe5925c1d2f9fdf0d26a30fdd72402015e9b3",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "c546f1c41d35095473c5ebe9979565e64302e27c8dae606f9e1ce887a6a237c9",
+      "spec.md": "784e6a5a0d94919400107211e48b66ad110c8be1f1c0dfbd06a722ea9c465105",
       "decision-record.md": "d183c70404b3d7201f55ceeb69889a895117875595d6c1a5c1742644d8e1963e"
     },
     "last_active_at": null

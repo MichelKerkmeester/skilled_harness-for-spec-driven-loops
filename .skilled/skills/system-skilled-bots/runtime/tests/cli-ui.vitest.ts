@@ -15,7 +15,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { PAYLOAD_CONTRACT } from '../lib/contract.js';
 import { BOTS_CLI } from './runner-support.js';
-import { cleanupTemp, tempDir } from './support.js';
+import { cleanupTemp, tempDir, TEST_MARKER_ENV } from './support.js';
 
 afterEach(cleanupTemp);
 
@@ -37,7 +37,7 @@ interface UiRun {
 
 /** A copy of the caller's environment with the two variables this verb reads removed. */
 function uiEnv(extra: Record<string, string> = {}): NodeJS.ProcessEnv {
-  const env: NodeJS.ProcessEnv = { ...process.env };
+  const env: NodeJS.ProcessEnv = { ...process.env, ...TEST_MARKER_ENV };
   delete env.BOTS_UI_BIN;
   delete env.NO_COLOR;
   return { ...env, ...extra };
@@ -189,19 +189,32 @@ describe('bots ui', () => {
 
   it('passes --theme and its value through and refuses an unknown theme', () => {
     const bin = stubBinary();
-    const run = runUi(['--repo', tempDir('bots-repo-'), '--skilled-tree', tempDir('bots-tree-'), '--theme', 'light'], {
+    const run = runUi(['--repo', tempDir('bots-repo-'), '--skilled-tree', tempDir('bots-tree-'), '--theme', 'mono'], {
       BOTS_UI_BIN: bin,
     });
     expect(run.status).toBe(7);
     const argv = recordedArgv(bin);
-    expect(argv[argv.indexOf('--theme') + 1]).toBe('light');
+    expect(argv[argv.indexOf('--theme') + 1]).toBe('mono');
+    expect(run.stderr).not.toContain('was removed');
 
     const refused = stubBinary();
     const pink = runUi(['--repo', tempDir('bots-repo-'), '--skilled-tree', tempDir('bots-tree-'), '--theme', 'pink'], {
       BOTS_UI_BIN: refused,
     });
     expect(pink.status).toBe(2);
-    expect(pink.stderr).toContain('--theme takes system, dark, light, mono');
+    expect(pink.stderr).toContain('--theme takes system, dark, mono');
+  });
+
+  it('draws dark for the removed theme and says so once', () => {
+    const REMOVED_THEME = 'light';
+    const bin = stubBinary();
+    const run = runUi(['--repo', tempDir('bots-repo-'), '--skilled-tree', tempDir('bots-tree-'), '--theme', REMOVED_THEME], {
+      BOTS_UI_BIN: bin,
+    });
+    expect(run.status).toBe(7);
+    const argv = recordedArgv(bin);
+    expect(argv[argv.indexOf('--theme') + 1]).toBe('dark');
+    expect(run.stderr.split('the light theme was removed; drawing dark').length - 1).toBe(1);
   });
 
   it('refuses ui-unavailable for an absent crate', () => {
@@ -244,7 +257,7 @@ describe('bots ui', () => {
 // step, so each one also names the build command and the verbs that still work.
 describe('IO-07 ui refusal fallback', () => {
   const BUILD = 'cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml';
-  const FALLBACK = 'Meanwhile bots status, bots activity, bots inbox and bots routines show the same data';
+  const FALLBACK = 'Meanwhile bots list and bots show <bot> show the same data';
 
   it('names the build command and the fallback verbs for ui-unavailable', () => {
     const tree = tempDir('bots-tree-');

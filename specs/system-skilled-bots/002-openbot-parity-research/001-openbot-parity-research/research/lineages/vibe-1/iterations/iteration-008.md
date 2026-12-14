@@ -11,8 +11,8 @@ Frontier node F-2-006 (depth 2, scope OpenBot-main/api/openapi/memory.yaml, .ski
 5. Read `bots-schedule/references/schedule-lifecycle.md` for the install, hold and drift rules.
 
 ## Findings
-1. OpenBot's `MemorySource` carries a sync clock: `syncStatus` is an extensible enum `idle | running | succeeded | error`, `syncError` is "Why the last sync failed, in a sentence for the person", `lastSyncAt` is a nullable date-time, and `nextSyncAt` is a non-nullable date-time. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi/memory.yaml:673]
-2. The example cadence is fifteen minutes: `lastSyncAt: '2026-11-14T08:45:00.000Z'` beside `nextSyncAt: '2026-11-14T09:00:00.000Z'`. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi/memory.yaml:961]
+1. OpenBot's `MemorySource` carries a sync clock: `syncStatus` is an extensible enum `idle | running | succeeded | error`, `syncError` is "Why the last sync failed, in a sentence for the person", `lastSyncAt` is a nullable date-time, and `nextSyncAt` is a non-nullable date-time. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi/memory.yaml:673]
+2. The example cadence is fifteen minutes: `lastSyncAt: '2026-11-14T08:45:00.000Z'` beside `nextSyncAt: '2026-11-14T09:00:00.000Z'`. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi/memory.yaml:961]
 3. The runtime has exactly four trigger kinds — `cron` (an expression), `queue` (a name), `git-hook`, and `manual` — and a definition's trigger block is validated against its kind's allowed keys, so an unknown key is refused rather than ignored. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:25]
 4. A cron expression is translated to launchd calendar dictionaries or an interval, and "every cron string either becomes dictionaries that fire exactly as cron would or is refused with a named invariant id". [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/cron-translator.ts:5]
 5. The runtime never computes a next fire time: `NEXT_FIRE_UNKNOWN = 'UNKNOWN'`, with the comment "The next fire time is never computed: no launchd surface reports it." [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/installer.ts:93]
@@ -44,8 +44,8 @@ Frontier node F-2-006 (depth 2, scope OpenBot-main/api/openapi/memory.yaml, .ski
 - Partial success: none.
 
 ## Sources Consulted
-- specs/system-skilled-bots/context/OpenBot-main/api/openapi/memory.yaml:640-700
-- specs/system-skilled-bots/context/OpenBot-main/api/openapi/memory.yaml:955-1000
+- specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi/memory.yaml:640-700
+- specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi/memory.yaml:955-1000
 - .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:25-35
 - .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:141-166
 - .skilled/skills/system-skilled-bots/runtime/lib/cron-translator.ts:1-40

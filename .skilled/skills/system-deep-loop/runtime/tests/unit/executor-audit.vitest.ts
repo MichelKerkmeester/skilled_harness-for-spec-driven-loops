@@ -487,7 +487,6 @@ describe('executor-audit', () => {
     expect(detectFromAncestry('cli-claude-code', ['/usr/local/bin/node worker.js', '/opt/homebrew/bin/claude -p'])).toBe(true);
     expect(detectFromAncestry('cli-claude-code', ['/usr/local/bin/node worker.js', '/opt/homebrew/bin/opencode'])).toBe(false);
     expect(detectFromAncestry('cli-codex', ['/usr/local/bin/node worker.js', '/opt/homebrew/bin/codex exec'])).toBe(true);
-    expect(detectFromAncestry('cli-cursor', ['/usr/local/bin/node worker.js', '/Users/x/.local/bin/cursor-agent -p'])).toBe(true);
     expect(detectFromAncestry('cli-pi', ['/usr/local/bin/node worker.js', '/Users/x/.local/bin/pi --print'])).toBe(true);
   });
 
@@ -502,8 +501,6 @@ describe('executor-audit', () => {
     expect(detectFromRuntimeEnv('cli-claude-code', { CLAUDE_CODE_SESSION_ID: 'session-1' })).toBe(true);
     expect(detectFromRuntimeEnv('cli-claude-code', { OPENCODE_SESSION_ID: 'session-1' })).toBe(false);
     expect(detectFromRuntimeEnv('cli-codex', { CODEX_SESSION_ID: 'session-1' })).toBe(true);
-    expect(detectFromRuntimeEnv('cli-cursor', { CURSOR_CONVERSATION_ID: 'session-1' })).toBe(true);
-    expect(detectFromRuntimeEnv('cli-cursor', { CODEX_SESSION_ID: 'session-1' })).toBe(false);
     expect(detectFromRuntimeEnv('cli-pi', { PI_SESSION_ID: 'session-1', PI_CODING_AGENT_DIR: '/tmp/pi' })).toBe(false);
     expect(detectFromRuntimeEnv('native', { CLAUDE_CODE_SESSION_ID: 'session-1' })).toBe(false);
   });
@@ -664,24 +661,6 @@ describe('executor-audit', () => {
       SPECKIT_CLI_DISPATCH_STACK: 'cli-codex',
     });
     expect(nextEnv.ANTHROPIC_API_KEY).toBeUndefined();
-  });
-
-  it('buildExecutorDispatchEnv preserves only Cursor provider state and credentials', () => {
-    const executor = { ...cliClaudeExecutor(), kind: 'cli-cursor' as const, model: 'auto' };
-    const nextEnv = buildExecutorDispatchEnv(executor, {
-      PATH: '/usr/bin',
-      CURSOR_CONVERSATION_ID: 'conversation-1',
-      CURSOR_API_KEY: 'cursor-secret',
-      OPENAI_API_KEY: 'wrong-provider',
-    });
-
-    expect(nextEnv).toMatchObject({
-      PATH: '/usr/bin',
-      CURSOR_CONVERSATION_ID: 'conversation-1',
-      CURSOR_API_KEY: 'cursor-secret',
-      SPECKIT_CLI_DISPATCH_STACK: 'cli-cursor',
-    });
-    expect(nextEnv.OPENAI_API_KEY).toBeUndefined();
   });
 
   it('runAuditedExecutorCommand emits a typed dispatch_failure when the guard rejects before spawn', () => {
@@ -978,9 +957,6 @@ describe('executor-audit recursion guard: pi self-presence exemption', () => {
     ['cli-codex', '/opt/homebrew/bin/codex exec -p'],
     ['cli-claude-code', '/opt/homebrew/bin/claude -p'],
     ['cli-opencode', '/opt/homebrew/bin/opencode run'],
-    ['cli-cursor', '/opt/homebrew/bin/cursor-agent -p'],
-    ['cli-devin', '/opt/homebrew/bin/devin -p'],
-    ['cli-deepseek-harness', '/opt/homebrew/bin/dsh --profile headless -'],
   ];
 
   it('allows a cli-pi dispatch whose only signal is the pi binary in process ancestry', () => {
@@ -1046,43 +1022,6 @@ describe('executor-audit recursion guard: pi self-presence exemption', () => {
       });
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
-    }
-  });
-
-  it.each(['SPECKIT_DEEPSEEK_HARNESS_STATE_DIR', 'DSH_HOME'])('refuses a cli-deepseek-harness dispatch when %s is set', (key) => {
-    expect(
-      validateExecutorDispatchAllowed(executorOfKind('cli-deepseek-harness'), {
-        env: { [key]: '/tmp/dsh-state' },
-        ancestryCmdlines: [],
-        statePaths: [],
-      }),
-    ).toMatchObject({
-      allowed: false,
-      layer: 'env',
-      reason: 'recursion-guard-env',
-    });
-  });
-
-  it('detects cli-deepseek-harness lockfiles under the default .dsh home', () => {
-    const tempHome = mkdtempSync(join(tmpdir(), 'executor-guard-dsh-home-'));
-
-    try {
-      const dshHome = join(tempHome, '.dsh');
-      mkdirSync(dshHome, { recursive: true });
-      writeFileSync(join(dshHome, 'dsh.lock'), 'pid=123\n', 'utf8');
-
-      expect(
-        validateExecutorDispatchAllowed(executorOfKind('cli-deepseek-harness'), {
-          env: { HOME: tempHome },
-          ancestryCmdlines: [],
-        }),
-      ).toMatchObject({
-        allowed: false,
-        layer: 'lockfile',
-        reason: 'recursion-guard-lockfile',
-      });
-    } finally {
-      rmSync(tempHome, { recursive: true, force: true });
     }
   });
 
@@ -1191,47 +1130,6 @@ describe('executor-audit: cli-pi environment filter', () => {
     });
 
     expect(childEnv).toEqual({ passive: 'true', unlisted: null });
-  });
-});
-
-describe('executor-audit: cli-deepseek-harness environment filter', () => {
-  const executor: ExecutorConfig = {
-    kind: 'cli-deepseek-harness',
-    model: null,
-    configDir: null,
-    reasoningEffort: null,
-    serviceTier: null,
-    sandboxMode: null,
-    timeoutSeconds: 900,
-  };
-
-  it('passes only its gateway prefix and named provider key, never an inherited DSH_HOME', () => {
-    const nextEnv = buildExecutorDispatchEnv(executor, {
-      PATH: '/usr/bin',
-      LLMGATEWAY_API_KEY: 'gateway-secret',
-      LLMGATEWAY_REGION: 'eu',
-      DSH_HOME: 'must-drop',
-      OPENCODE_API_KEY: 'opencode-secret',
-      DEEPSEEK_API_KEY: 'must-drop',
-      DSH_TELEMETRY_OTLP_URL: 'must-drop',
-      DSH_FOO: 'must-drop',
-      OPENCODE_FOO: 'must-drop',
-      UNRELATED_TOKEN: 'must-drop',
-    });
-
-    expect(nextEnv).toMatchObject({
-      PATH: '/usr/bin',
-      LLMGATEWAY_API_KEY: 'gateway-secret',
-      LLMGATEWAY_REGION: 'eu',
-      OPENCODE_API_KEY: 'opencode-secret',
-      [CLI_DISPATCH_STACK_ENV]: 'cli-deepseek-harness',
-    });
-    expect(nextEnv).not.toHaveProperty('DEEPSEEK_API_KEY');
-    expect(nextEnv).not.toHaveProperty('DSH_HOME');
-    expect(nextEnv).not.toHaveProperty('DSH_TELEMETRY_OTLP_URL');
-    expect(nextEnv).not.toHaveProperty('DSH_FOO');
-    expect(nextEnv).not.toHaveProperty('OPENCODE_FOO');
-    expect(nextEnv).not.toHaveProperty('UNRELATED_TOKEN');
   });
 });
 
@@ -1675,13 +1573,13 @@ describe('executor-audit: dispatch env grant', () => {
       const seen: string[] = [];
       runAuditedExecutorCommand({
         command: 'node',
-        args: ['-e', "process.stdout.write(process.env.AI_SESSION_CHILD??'missing')"],
+        args: ['-e', "process.stdout.write(process.env.VIBE_HOME??'missing')"],
         cwd: tmpdir(),
         timeoutSeconds: 5,
         stateLogPath,
         executor: {
           ...cliClaudeExecutor(),
-          kind: 'cli-deepseek-harness',
+          kind: 'cli-mistral-vibe',
         },
         iteration: 1,
         guardContext: {
@@ -1689,13 +1587,13 @@ describe('executor-audit: dispatch env grant', () => {
           ancestryCmdlines: [],
           statePaths: [],
         },
-        dispatchEnv: { AI_SESSION_CHILD: '1' },
-        envGrant: ['AI_SESSION_CHILD'],
+        dispatchEnv: { VIBE_HOME: 'fixture-vibe-home' },
+        envGrant: ['VIBE_HOME'],
         echoStdout: false,
         onStdout: (stdout: string) => { seen.push(stdout); },
       });
 
-      expect(seen.join('')).toBe('1');
+      expect(seen.join('')).toBe('fixture-vibe-home');
     });
   });
 });

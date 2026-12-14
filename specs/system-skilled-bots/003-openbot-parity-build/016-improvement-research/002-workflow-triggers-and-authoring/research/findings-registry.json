@@ -187,9 +187,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/request-record.ts:117",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-whatsapp.ts:5",
         ".skilled/bin/bots.cjs:211",
-        "specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:19",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/routines/events.ts:6",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:18"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:19",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/routines/events.ts:6",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:18"
       ],
       "_lineages": [
         "fable"
@@ -211,9 +211,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:102",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:5",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:376",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
         "https://developer.clickup.com/docs/webhooks.md",
         "https://developer.clickup.com/docs/webhooksignature.md"
       ],
@@ -223,7 +223,7 @@
     },
     {
       "id": "finding-1-10-openbot-models-the-same-need-as-a-goal-trigger-a-kind-per-source-webhook-github-",
-      "text": "OpenBot models the same need as a goal trigger: a kind per source (webhook, GitHub, Linear, Sentry, PagerDuty, email, Slack), a filter of up to 20 event types plus one dotted field path that must equal a value, a per-trigger secret OpenBot generates and can replace, and an `enabled` flag under which a trigger \"acknowledges deliveries and never starts a run\". That last behaviour keeps the provider from suspending the webhook while the bot is off. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/routines/events.ts:6] [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:11] [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilterField.ts:10] [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:18]",
+      "text": "OpenBot models the same need as a goal trigger: a kind per source (webhook, GitHub, Linear, Sentry, PagerDuty, email, Slack), a filter of up to 20 event types plus one dotted field path that must equal a value, a per-trigger secret OpenBot generates and can replace, and an `enabled` flag under which a trigger \"acknowledges deliveries and never starts a run\". That last behaviour keeps the provider from suspending the webhook while the bot is off. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/routines/events.ts:6] [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:11] [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilterField.ts:10] [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:18]",
       "addedAtIteration": 1,
       "sources": [
         "https://developer.clickup.com/docs/webhooks",
@@ -239,9 +239,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/request-record.ts:117",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-whatsapp.ts:5",
         ".skilled/bin/bots.cjs:211",
-        "specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:19",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/routines/events.ts:6",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:18"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:19",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/routines/events.ts:6",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:18"
       ],
       "_lineages": [
         "fable"
@@ -265,9 +265,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/request-record.ts:117",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-whatsapp.ts:5",
         ".skilled/bin/bots.cjs:211",
-        "specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:19",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/routines/events.ts:6",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:18"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:19",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/routines/events.ts:6",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:18"
       ],
       "_lineages": [
         "fable"
@@ -291,9 +291,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/request-record.ts:117",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-whatsapp.ts:5",
         ".skilled/bin/bots.cjs:211",
-        "specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:19",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/routines/events.ts:6",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:18"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:19",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/routines/events.ts:6",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:18"
       ],
       "_lineages": [
         "fable"
@@ -315,9 +315,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:102",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:5",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:376",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
         "https://developer.clickup.com/docs/webhooks.md",
         "https://developer.clickup.com/docs/webhooksignature.md"
       ],
@@ -343,9 +343,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/request-record.ts:117",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-whatsapp.ts:5",
         ".skilled/bin/bots.cjs:211",
-        "specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:19",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/routines/events.ts:6",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:18"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:19",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/routines/events.ts:6",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:18"
       ],
       "_lineages": [
         "fable"
@@ -367,9 +367,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:102",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:5",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:376",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
         "https://developer.clickup.com/docs/webhooks.md",
         "https://developer.clickup.com/docs/webhooksignature.md"
       ],
@@ -395,9 +395,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/request-record.ts:117",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-whatsapp.ts:5",
         ".skilled/bin/bots.cjs:211",
-        "specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:19",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/routines/events.ts:6",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:18"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:19",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/routines/events.ts:6",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:18"
       ],
       "_lineages": [
         "fable"
@@ -419,9 +419,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:102",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:5",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:376",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
         "https://developer.clickup.com/docs/webhooks.md",
         "https://developer.clickup.com/docs/webhooksignature.md"
       ],
@@ -447,9 +447,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/request-record.ts:117",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-whatsapp.ts:5",
         ".skilled/bin/bots.cjs:211",
-        "specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:19",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/routines/events.ts:6",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:18"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:19",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/routines/events.ts:6",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:18"
       ],
       "_lineages": [
         "fable"
@@ -471,9 +471,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:102",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:5",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:376",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
         "https://developer.clickup.com/docs/webhooks.md",
         "https://developer.clickup.com/docs/webhooksignature.md"
       ],
@@ -497,9 +497,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:102",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:5",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:376",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
         "https://developer.clickup.com/docs/webhooks.md",
         "https://developer.clickup.com/docs/webhooksignature.md"
       ],
@@ -525,9 +525,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/request-record.ts:117",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-whatsapp.ts:5",
         ".skilled/bin/bots.cjs:211",
-        "specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:19",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/routines/events.ts:6",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:18"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:19",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/routines/events.ts:6",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:18"
       ],
       "_lineages": [
         "fable"
@@ -549,9 +549,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:102",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:5",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:376",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
         "https://developer.clickup.com/docs/webhooks.md",
         "https://developer.clickup.com/docs/webhooksignature.md"
       ],
@@ -577,9 +577,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/request-record.ts:117",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-whatsapp.ts:5",
         ".skilled/bin/bots.cjs:211",
-        "specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:19",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/routines/events.ts:6",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:18"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:19",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/routines/events.ts:6",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:18"
       ],
       "_lineages": [
         "fable"
@@ -587,7 +587,7 @@
     },
     {
       "id": "finding-1-8-openbot-models-a-trigger-as-a-registered-object-with-kind-config-hassecret-enabl",
-      "text": "OpenBot models a trigger as a registered object with `kind`, `config`, `hasSecret`, `enabled`, `path` or `address`, and a filter of `eventTypes` plus one `field` of `path`/`equals` — seven kinds including `webhook`, `github` and `linear`, and a disabled trigger still acknowledges deliveries but never starts a run. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11] [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9] [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9]",
+      "text": "OpenBot models a trigger as a registered object with `kind`, `config`, `hasSecret`, `enabled`, `path` or `address`, and a filter of `eventTypes` plus one `field` of `path`/`equals` — seven kinds including `webhook`, `github` and `linear`, and a disabled trigger still acknowledges deliveries but never starts a run. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11] [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9] [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9]",
       "addedAtIteration": 1,
       "sources": [
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:29",
@@ -601,9 +601,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:102",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:5",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:376",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
         "https://developer.clickup.com/docs/webhooks.md",
         "https://developer.clickup.com/docs/webhooksignature.md"
       ],
@@ -629,9 +629,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/request-record.ts:117",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-whatsapp.ts:5",
         ".skilled/bin/bots.cjs:211",
-        "specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:19",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/routines/events.ts:6",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:18"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:19",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/routines/events.ts:6",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:18"
       ],
       "_lineages": [
         "fable"
@@ -653,9 +653,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:102",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:5",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:376",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
         "https://developer.clickup.com/docs/webhooks.md",
         "https://developer.clickup.com/docs/webhooksignature.md"
       ],
@@ -681,9 +681,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/request-record.ts:117",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-whatsapp.ts:5",
         ".skilled/bin/bots.cjs:211",
-        "specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:19",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/routines/events.ts:6",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:18"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:19",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/routines/events.ts:6",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:18"
       ],
       "_lineages": [
         "fable"
@@ -2116,7 +2116,7 @@
         "https://docs.temporal.io/sending-messages",
         "https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-jobs",
         "https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow",
-        "specs/system-skilled-bots/context/OpenBot-main/docs/architecture.md:237",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/architecture.md:237",
         ".skilled/bin/bots.cjs:2073",
         ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:5",
         ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:259",
@@ -2177,7 +2177,7 @@
         "https://docs.temporal.io/sending-messages",
         "https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-jobs",
         "https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow",
-        "specs/system-skilled-bots/context/OpenBot-main/docs/architecture.md:237",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/architecture.md:237",
         ".skilled/bin/bots.cjs:2073",
         ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:5",
         ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:259",
@@ -2198,7 +2198,7 @@
         "https://docs.temporal.io/sending-messages",
         "https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-jobs",
         "https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow",
-        "specs/system-skilled-bots/context/OpenBot-main/docs/architecture.md:237",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/architecture.md:237",
         ".skilled/bin/bots.cjs:2073",
         ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:5",
         ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:259",
@@ -2231,7 +2231,7 @@
     },
     {
       "id": "finding-3-4-temporal-does-allow-one-workflow-to-signal-another-and-openbot-allows-one-bot-to",
-      "text": "Temporal does allow one workflow to signal another, and OpenBot allows one Bot to reach another through `message_bot`, granted per Bot and capped by `BOT_HANDOFF_MAX_DEPTH` and `BOT_HANDOFF_MAX_PER_RUN`, because \"a hop is a whole agent turn at the other end\" and a fan-out wakes a machine per Bot. Both are the model skilled bots has decided against, and OpenBot's own doc states the cost that decision avoids. [SOURCE: https://docs.temporal.io/sending-messages] [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/architecture.md:237] [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/architecture.md:285]",
+      "text": "Temporal does allow one workflow to signal another, and OpenBot allows one Bot to reach another through `message_bot`, granted per Bot and capped by `BOT_HANDOFF_MAX_DEPTH` and `BOT_HANDOFF_MAX_PER_RUN`, because \"a hop is a whole agent turn at the other end\" and a fan-out wakes a machine per Bot. Both are the model skilled bots has decided against, and OpenBot's own doc states the cost that decision avoids. [SOURCE: https://docs.temporal.io/sending-messages] [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/architecture.md:237] [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/architecture.md:285]",
       "addedAtIteration": 3,
       "sources": [
         "https://docs.temporal.io/workflows",
@@ -2239,7 +2239,7 @@
         "https://docs.temporal.io/sending-messages",
         "https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-jobs",
         "https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow",
-        "specs/system-skilled-bots/context/OpenBot-main/docs/architecture.md:237",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/architecture.md:237",
         ".skilled/bin/bots.cjs:2073",
         ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:5",
         ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:259",
@@ -2300,7 +2300,7 @@
         "https://docs.temporal.io/sending-messages",
         "https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-jobs",
         "https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow",
-        "specs/system-skilled-bots/context/OpenBot-main/docs/architecture.md:237",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/architecture.md:237",
         ".skilled/bin/bots.cjs:2073",
         ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:5",
         ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:259",
@@ -2341,7 +2341,7 @@
         "https://docs.temporal.io/sending-messages",
         "https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-jobs",
         "https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow",
-        "specs/system-skilled-bots/context/OpenBot-main/docs/architecture.md:237",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/architecture.md:237",
         ".skilled/bin/bots.cjs:2073",
         ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:5",
         ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:259",
@@ -2382,7 +2382,7 @@
         "https://docs.temporal.io/sending-messages",
         "https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-jobs",
         "https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow",
-        "specs/system-skilled-bots/context/OpenBot-main/docs/architecture.md:237",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/architecture.md:237",
         ".skilled/bin/bots.cjs:2073",
         ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:5",
         ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:259",
@@ -2403,7 +2403,7 @@
         "https://docs.temporal.io/sending-messages",
         "https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-jobs",
         "https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow",
-        "specs/system-skilled-bots/context/OpenBot-main/docs/architecture.md:237",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/architecture.md:237",
         ".skilled/bin/bots.cjs:2073",
         ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:5",
         ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:259",
@@ -2444,7 +2444,7 @@
         "https://docs.temporal.io/sending-messages",
         "https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-jobs",
         "https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow",
-        "specs/system-skilled-bots/context/OpenBot-main/docs/architecture.md:237",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/architecture.md:237",
         ".skilled/bin/bots.cjs:2073",
         ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:5",
         ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:259",
@@ -2509,9 +2509,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts:53",
         ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts:618",
         ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts:970",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9"
       ],
       "_lineages": [
         "vibe"
@@ -2531,9 +2531,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts:53",
         ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts:618",
         ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts:970",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9"
       ],
       "_lineages": [
         "vibe"
@@ -2541,7 +2541,7 @@
     },
     {
       "id": "finding-4-2-the-status-move-payload-gives-the-filter-its-exact-fields-a-taskstatusupdated-bo",
-      "text": "The status-move payload gives the filter its exact fields. A `taskStatusUpdated` body carries `task_id`, `webhook_id` and `history_items`, where the item has `field: \"status\"`, `before.status` and `after.status` as the status names (the example shows `null` to `\"to do\"`) and its own `id` and `date`. ClickUp also sends `taskStatusUpdated` when a task is created. The worked-case filter is therefore: event equals `taskStatusUpdated` and `history_items.0.after.status` equals the workspace's code review status name. OpenBot's filter shape, event types plus one dotted path that must equal a value with up to eight segments of letters, digits, underscore or hyphen, expresses this without extension. [SOURCE: https://developer.clickup.com/docs/webhooktaskpayloads] [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilterField.ts:11] [INFERENCE: a numeric segment such as 0 matches the path pattern]",
+      "text": "The status-move payload gives the filter its exact fields. A `taskStatusUpdated` body carries `task_id`, `webhook_id` and `history_items`, where the item has `field: \"status\"`, `before.status` and `after.status` as the status names (the example shows `null` to `\"to do\"`) and its own `id` and `date`. ClickUp also sends `taskStatusUpdated` when a task is created. The worked-case filter is therefore: event equals `taskStatusUpdated` and `history_items.0.after.status` equals the workspace's code review status name. OpenBot's filter shape, event types plus one dotted path that must equal a value with up to eight segments of letters, digits, underscore or hyphen, expresses this without extension. [SOURCE: https://developer.clickup.com/docs/webhooktaskpayloads] [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilterField.ts:11] [INFERENCE: a numeric segment such as 0 matches the path pattern]",
       "addedAtIteration": 4,
       "sources": [
         "https://developer.clickup.com/reference/createwebhook",
@@ -2573,9 +2573,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts:53",
         ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts:618",
         ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts:970",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9"
       ],
       "_lineages": [
         "vibe"
@@ -2635,9 +2635,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts:53",
         ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts:618",
         ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts:970",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9"
       ],
       "_lineages": [
         "vibe"
@@ -2645,7 +2645,7 @@
     },
     {
       "id": "finding-4-5-an-event-that-arrives-while-its-bot-is-paused-or-held-is-lost-by-design-the-drai",
-      "text": "An event that arrives while its bot is paused or held is lost by design. The drain quarantines a request for a paused bot or a bot held by an open question, and it \"is not replayed when the pause lifts or the question is answered\". The seen marker written at enqueue also makes a provider redelivery of that event a duplicate. An event intake must still answer 2xx in that state, or ClickUp counts a failure and moves toward suspension, which is the behaviour OpenBot names when a disabled trigger \"acknowledges deliveries and never starts a run\". The lost events are visible only as quarantine reason files, so status and the doctor are where a user would learn of them. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:9] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:150] [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:18] [SOURCE: https://developer.clickup.com/docs/webhookhealth]",
+      "text": "An event that arrives while its bot is paused or held is lost by design. The drain quarantines a request for a paused bot or a bot held by an open question, and it \"is not replayed when the pause lifts or the question is answered\". The seen marker written at enqueue also makes a provider redelivery of that event a duplicate. An event intake must still answer 2xx in that state, or ClickUp counts a failure and moves toward suspension, which is the behaviour OpenBot names when a disabled trigger \"acknowledges deliveries and never starts a run\". The lost events are visible only as quarantine reason files, so status and the doctor are where a user would learn of them. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:9] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:150] [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:18] [SOURCE: https://developer.clickup.com/docs/webhookhealth]",
       "addedAtIteration": 4,
       "sources": [
         "https://developer.clickup.com/reference/createwebhook",
@@ -2677,9 +2677,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts:53",
         ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts:618",
         ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts:970",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9"
       ],
       "_lineages": [
         "vibe"
@@ -2699,9 +2699,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts:53",
         ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts:618",
         ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts:970",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9"
       ],
       "_lineages": [
         "vibe"
@@ -2709,7 +2709,7 @@
     },
     {
       "id": "finding-4-6-github-puts-the-event-name-and-identity-in-headers-not-the-body-x-github-event-x",
-      "text": "GitHub puts the event name and identity in headers, not the body: `X-GitHub-Event`, `X-GitHub-Hook-ID` and `X-GitHub-Delivery`, and it caps a payload at 25 MB. The runtime's existing listener caps a body at 2 MB. A shared intake therefore needs a per-provider body limit and an adapter that can take the event name from a header (GitHub) or from the body (ClickUp `event`, Linear `type` and `action`). OpenBot names GitHub events the same way, header plus the payload's `action`. [SOURCE: https://docs.github.com/en/webhooks/webhook-events-and-payloads] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-whatsapp.ts:60] [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/routines/events.ts:22]",
+      "text": "GitHub puts the event name and identity in headers, not the body: `X-GitHub-Event`, `X-GitHub-Hook-ID` and `X-GitHub-Delivery`, and it caps a payload at 25 MB. The runtime's existing listener caps a body at 2 MB. A shared intake therefore needs a per-provider body limit and an adapter that can take the event name from a header (GitHub) or from the body (ClickUp `event`, Linear `type` and `action`). OpenBot names GitHub events the same way, header plus the payload's `action`. [SOURCE: https://docs.github.com/en/webhooks/webhook-events-and-payloads] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-whatsapp.ts:60] [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/routines/events.ts:22]",
       "addedAtIteration": 4,
       "sources": [
         "https://developer.clickup.com/reference/createwebhook",
@@ -2761,9 +2761,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts:53",
         ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts:618",
         ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts:970",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9"
       ],
       "_lineages": [
         "vibe"
@@ -2771,7 +2771,7 @@
     },
     {
       "id": "finding-4-8-openbot-s-webhook-trigger-config-carries-only-kind-and-an-optional-filter-and-th",
-      "text": "OpenBot's webhook trigger config carries only `kind` and an optional `filter`, and the filter is the shared `GoalTriggerFilter` of `eventTypes` plus one `field` of `path`/`equals`, so event selection lives in a filter rather than in per-kind fields. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9] [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9]",
+      "text": "OpenBot's webhook trigger config carries only `kind` and an optional `filter`, and the filter is the shared `GoalTriggerFilter` of `eventTypes` plus one `field` of `path`/`equals`, so event selection lives in a filter rather than in per-kind fields. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9] [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9]",
       "addedAtIteration": 4,
       "sources": [
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:29",
@@ -2783,9 +2783,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts:53",
         ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts:618",
         ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts:970",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9"
       ],
       "_lineages": [
         "vibe"
@@ -2813,7 +2813,7 @@
     },
     {
       "id": "finding-4-9-openbot-s-email-trigger-adds-allowedsenders-beside-the-shared-filter-which-shows",
-      "text": "OpenBot's email trigger adds `allowedSenders` beside the shared filter, which shows the pattern a webhook kind should follow: a small kind-specific field set plus the shared filter, not a bespoke schema per kind. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9]",
+      "text": "OpenBot's email trigger adds `allowedSenders` beside the shared filter, which shows the pattern a webhook kind should follow: a small kind-specific field set plus the shared filter, not a bespoke schema per kind. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9]",
       "addedAtIteration": 4,
       "sources": [
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:29",
@@ -2825,9 +2825,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts:53",
         ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts:618",
         ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts:970",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9"
       ],
       "_lineages": [
         "vibe"
@@ -3976,7 +3976,7 @@
     },
     {
       "id": "ruled-out-ccf0d3942941",
-      "text": "None promoted. The OpenBot server source for trigger intake (`server/src/responsibilities`) is named by a comment but is not in the checked-in tree, so the signature and dedup code of OpenBot itself could not be read. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/routines/events.ts:22]",
+      "text": "None promoted. The OpenBot server source for trigger intake (`server/src/responsibilities`) is named by a comment but is not in the checked-in tree, so the signature and dedup code of OpenBot itself could not be read. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/routines/events.ts:22]",
       "contentHash": "ccf0d3942941",
       "addedAtIteration": 1,
       "_lineages": [
@@ -3994,7 +3994,7 @@
     },
     {
       "id": "ruled-out-ed1f644382db",
-      "text": "Reading the OpenBot backend for its signature verification: the snapshot under `specs/system-skilled-bots/context/OpenBot-main` carries `app`, `api` and `docs` but no backend package, so the verification code is not in the tree. The generated model and the OpenAPI fragments are the available evidence, and the ClickUp docs supply the signature mechanics.",
+      "text": "Reading the OpenBot backend for its signature verification: the snapshot under `specs/system-skilled-bots/context/repositories/OpenBot-main` carries `app`, `api` and `docs` but no backend package, so the verification code is not in the tree. The generated model and the OpenAPI fragments are the available evidence, and the ClickUp docs supply the signature mechanics.",
       "contentHash": "ed1f644382db",
       "addedAtIteration": 1,
       "_lineages": [
@@ -4729,7 +4729,7 @@
         "nodeId": "fable:F-1-002",
         "parentId": "root",
         "depth": 1,
-        "scope": "web search on the ClickUp, GitHub and Linear webhook docs, specs/system-skilled-bots/context/OpenBot-main/docs/routines.md",
+        "scope": "web search on the ClickUp, GitHub and Linear webhook docs, specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md",
         "question": "How do the ClickUp, GitHub and Linear webhook models deliver events, and how do they sign payloads, deduplicate deliveries and bound the replay window, so that a ClickUp task moving to a code review status can start a skilled bots run safely?",
         "status": "answered",
         "reason": null,
@@ -4753,7 +4753,7 @@
         "nodeId": "fable:F-1-006",
         "parentId": "root",
         "depth": 1,
-        "scope": "web search on Temporal workflows, GitHub Actions job dependencies and agent schedulers, .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts, specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md",
+        "scope": "web search on Temporal workflows, GitHub Actions job dependencies and agent schedulers, .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts, specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md",
         "question": "How do Temporal, GitHub Actions and agent schedulers compose several steps or agents into one workflow, and how can skilled bots compose several bots into one loop while the child-write bar stays, so that the user or the runtime sequences the steps and a bot never starts, queues, schedules or answers another bot?",
         "status": "answered",
         "reason": null,

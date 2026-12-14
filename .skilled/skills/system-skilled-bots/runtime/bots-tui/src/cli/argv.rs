@@ -92,6 +92,70 @@ impl Program {
         argv
     }
 
+    /// The argv of the board read, every bot of the checkout once.
+    pub fn list_argv(&self) -> Vec<String> {
+        let mut argv = self.leading.clone();
+        argv.push("list".to_string());
+        argv.push("--json".to_string());
+        argv.push("--repo".to_string());
+        argv.push(self.repo.to_string_lossy().into_owned());
+        argv
+    }
+
+    /// The argv of one bot's timeline read, with the answered questions when asked. The `--` ends
+    /// the options, so a bot id is never read as a flag.
+    pub fn show_argv(&self, bot: &BotId, answered: bool) -> Vec<String> {
+        let mut argv = self.leading.clone();
+        argv.push("show".to_string());
+        argv.push("--json".to_string());
+        if answered {
+            argv.push("--answered".to_string());
+        }
+        argv.push("--repo".to_string());
+        argv.push(self.repo.to_string_lossy().into_owned());
+        argv.push("--".to_string());
+        argv.push(bot.0.clone());
+        argv
+    }
+
+    /// The argv of the live grants read.
+    pub fn grants_list_argv(&self) -> Vec<String> {
+        let mut argv = self.leading.clone();
+        argv.push("grants".to_string());
+        argv.push("list".to_string());
+        argv.push("--json".to_string());
+        argv.push("--repo".to_string());
+        argv.push(self.repo.to_string_lossy().into_owned());
+        argv
+    }
+
+    /// The argv of one grant revoke. The `--` ends the options, so a grant id is never read as a
+    /// flag.
+    pub fn grant_revoke_argv(&self, grant_id: &str) -> Vec<String> {
+        let mut argv = self.leading.clone();
+        argv.push("grants".to_string());
+        argv.push("revoke".to_string());
+        argv.push("--repo".to_string());
+        argv.push(self.repo.to_string_lossy().into_owned());
+        argv.push("--".to_string());
+        argv.push(grant_id.to_string());
+        argv
+    }
+
+    /// The argv of one run's detail read. The `--` ends the options, so a run id is never read as
+    /// a flag.
+    pub fn run_show_argv(&self, run_id: &str) -> Vec<String> {
+        let mut argv = self.leading.clone();
+        argv.push("runs".to_string());
+        argv.push("show".to_string());
+        argv.push("--json".to_string());
+        argv.push("--repo".to_string());
+        argv.push(self.repo.to_string_lossy().into_owned());
+        argv.push("--".to_string());
+        argv.push(run_id.to_string());
+        argv
+    }
+
     /// The argv of the chat transcript read. The `--` ends the options, so a bot id is never read as a flag.
     pub fn chat_transcript_argv(&self, bot: &BotId) -> Vec<String> {
         let mut argv = self.leading.clone();
@@ -194,6 +258,7 @@ pub fn verb(surface: Surface) -> &'static str {
         Surface::Inbox => "inbox",
         Surface::Routines => "routines",
         Surface::Chat => "chat",
+        Surface::Board => "list",
     }
 }
 

@@ -53,41 +53,41 @@ description: "Auto-generated research resource map from convergence evidence."
 
 | Path | Action | Status | Note |
 |------|--------|--------|------|
-| specs/system-skilled-bots/context/buzz-main/ARCHITECTURE.md | Cited | OK | Citations=2; Iterations=2 |
-| specs/system-skilled-bots/context/hermes-muse-main/hermes_muse/hooks.py | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/hermes-muse-main/hermes_muse/install.py | Cited | OK | Citations=3; Iterations=3 |
-| specs/system-skilled-bots/context/OpenBot-main/app/src/lib/routines/plan.ts | Cited | OK | Citations=2; Iterations=2 |
-| specs/system-skilled-bots/context/OpenBot-main/desktop/src-tauri/Cargo.toml | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/OpenBot-main/desktop/src-tauri/tauri.conf.json | Cited | OK | Citations=2; Iterations=2 |
-| specs/system-skilled-bots/context/OpenBot-main/docs/app-guidelines.md | Cited | OK | Citations=2; Iterations=2 |
-| specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md | Cited | OK | Citations=2; Iterations=2 |
-| specs/system-skilled-bots/context/OpenBot-main/docs/architecture.md | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/OpenBot-main/docs/automatic-learning.md | Cited | OK | Citations=2; Iterations=2 |
-| specs/system-skilled-bots/context/OpenBot-main/docs/coworkers.md | Cited | OK | Citations=2; Iterations=2 |
-| specs/system-skilled-bots/context/OpenBot-main/docs/deployment.md | Cited | OK | Citations=3; Iterations=3 |
-| specs/system-skilled-bots/context/OpenBot-main/docs/desktop-install.md | Cited | OK | Citations=2; Iterations=2 |
-| specs/system-skilled-bots/context/OpenBot-main/docs/desktop-updates.md | Cited | OK | Citations=2; Iterations=2 |
-| specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md | Cited | OK | Citations=8; Iterations=8 |
-| specs/system-skilled-bots/context/OpenBot-main/docs/kubernetes-upgrades.md | Cited | OK | Citations=2; Iterations=2 |
-| specs/system-skilled-bots/context/OpenBot-main/docs/managed-upgrades.md | Cited | OK | Citations=2; Iterations=2 |
-| specs/system-skilled-bots/context/OpenBot-main/docs/personal-edition.md | Cited | OK | Citations=2; Iterations=2 |
-| specs/system-skilled-bots/context/OpenBot-main/docs/plugins/composio.md | Cited | OK | Citations=2; Iterations=2 |
-| specs/system-skilled-bots/context/OpenBot-main/docs/routines.md | Cited | OK | Citations=7; Iterations=7 |
-| specs/system-skilled-bots/context/OpenBot-main/shared/routine-firing.ts | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/OpenGhost-main/rules.js | Cited | OK | Citations=3; Iterations=3 |
-| specs/system-skilled-bots/context/OpenGhost-main/skills.js | Cited | OK | Citations=2; Iterations=2 |
-| specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/README.md | Cited | OK | Citations=2; Iterations=2 |
-| specs/system-skilled-bots/context/OpenMausBot-main/LICENSING.md | Cited | OK | Citations=2; Iterations=2 |
-| specs/system-skilled-bots/context/OpenMausBot-main/packages/phone-protocol/src/cron-label.ts | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/OpenMausBot-main/server/routine-catch-up.ts | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/OpenMausBot-main/server/routine-cron-text.ts | Cited | OK | Citations=2; Iterations=2 |
-| specs/system-skilled-bots/context/OpenMausBot-main/server/routine-schedules.ts | Cited | OK | Citations=2; Iterations=2 |
-| specs/system-skilled-bots/context/OpenMausBot-main/server/routine-wake-retry.ts | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/rakazo-main/packages/adapters/src/index.ts | Cited | OK | Citations=2; Iterations=2 |
-| specs/system-skilled-bots/context/rakazo-main/packages/core/src/routines/schedule.test.ts | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/rakazo-main/packages/core/src/routines/schedule.ts | Cited | OK | Citations=3; Iterations=3 |
-| specs/system-skilled-bots/context/turnstone-main/turnstone/cli.py | Cited | OK | Citations=3; Iterations=3 |
-| specs/system-skilled-bots/context/turnstone-main/turnstone/core/output_guard_judge.py | Cited | OK | Citations=2; Iterations=2 |
+| specs/system-skilled-bots/context/repositories/buzz-main/ARCHITECTURE.md | Cited | OK | Citations=2; Iterations=2 |
+| specs/system-skilled-bots/context/repositories/hermes-muse-main/hermes_muse/hooks.py | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/hermes-muse-main/hermes_muse/install.py | Cited | OK | Citations=3; Iterations=3 |
+| specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/routines/plan.ts | Cited | OK | Citations=2; Iterations=2 |
+| specs/system-skilled-bots/context/repositories/OpenBot-main/desktop/src-tauri/Cargo.toml | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/OpenBot-main/desktop/src-tauri/tauri.conf.json | Cited | OK | Citations=2; Iterations=2 |
+| specs/system-skilled-bots/context/repositories/OpenBot-main/docs/app-guidelines.md | Cited | OK | Citations=2; Iterations=2 |
+| specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md | Cited | OK | Citations=2; Iterations=2 |
+| specs/system-skilled-bots/context/repositories/OpenBot-main/docs/architecture.md | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/OpenBot-main/docs/automatic-learning.md | Cited | OK | Citations=2; Iterations=2 |
+| specs/system-skilled-bots/context/repositories/OpenBot-main/docs/coworkers.md | Cited | OK | Citations=2; Iterations=2 |
+| specs/system-skilled-bots/context/repositories/OpenBot-main/docs/deployment.md | Cited | OK | Citations=3; Iterations=3 |
+| specs/system-skilled-bots/context/repositories/OpenBot-main/docs/desktop-install.md | Cited | OK | Citations=2; Iterations=2 |
+| specs/system-skilled-bots/context/repositories/OpenBot-main/docs/desktop-updates.md | Cited | OK | Citations=2; Iterations=2 |
+| specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md | Cited | OK | Citations=8; Iterations=8 |
+| specs/system-skilled-bots/context/repositories/OpenBot-main/docs/kubernetes-upgrades.md | Cited | OK | Citations=2; Iterations=2 |
+| specs/system-skilled-bots/context/repositories/OpenBot-main/docs/managed-upgrades.md | Cited | OK | Citations=2; Iterations=2 |
+| specs/system-skilled-bots/context/repositories/OpenBot-main/docs/personal-edition.md | Cited | OK | Citations=2; Iterations=2 |
+| specs/system-skilled-bots/context/repositories/OpenBot-main/docs/plugins/composio.md | Cited | OK | Citations=2; Iterations=2 |
+| specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md | Cited | OK | Citations=7; Iterations=7 |
+| specs/system-skilled-bots/context/repositories/OpenBot-main/shared/routine-firing.ts | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/OpenGhost-main/rules.js | Cited | OK | Citations=3; Iterations=3 |
+| specs/system-skilled-bots/context/repositories/OpenGhost-main/skills.js | Cited | OK | Citations=2; Iterations=2 |
+| specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/README.md | Cited | OK | Citations=2; Iterations=2 |
+| specs/system-skilled-bots/context/repositories/OpenMausBot-main/LICENSING.md | Cited | OK | Citations=2; Iterations=2 |
+| specs/system-skilled-bots/context/repositories/OpenMausBot-main/packages/phone-protocol/src/cron-label.ts | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/OpenMausBot-main/server/routine-catch-up.ts | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/OpenMausBot-main/server/routine-cron-text.ts | Cited | OK | Citations=2; Iterations=2 |
+| specs/system-skilled-bots/context/repositories/OpenMausBot-main/server/routine-schedules.ts | Cited | OK | Citations=2; Iterations=2 |
+| specs/system-skilled-bots/context/repositories/OpenMausBot-main/server/routine-wake-retry.ts | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/rakazo-main/packages/adapters/src/index.ts | Cited | OK | Citations=2; Iterations=2 |
+| specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/routines/schedule.test.ts | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/routines/schedule.ts | Cited | OK | Citations=3; Iterations=3 |
+| specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/cli.py | Cited | OK | Citations=3; Iterations=3 |
+| specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/core/output_guard_judge.py | Cited | OK | Citations=2; Iterations=2 |
 
 ---
 
@@ -107,13 +107,13 @@ description: "Auto-generated research resource map from convergence evidence."
 
 | Path | Action | Status | Note |
 |------|--------|--------|------|
-| specs/system-skilled-bots/context/buzz-main/LICENSE | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/hermes-muse-main/LICENSE | Cited | OK | Citations=2; Iterations=2 |
-| specs/system-skilled-bots/context/OpenBot-main/LICENSE | Cited | OK | Citations=2; Iterations=2 |
-| specs/system-skilled-bots/context/OpenGhost-main/LICENSE | Cited | OK | Citations=2; Iterations=2 |
-| specs/system-skilled-bots/context/openhuman-main/LICENSE | Cited | OK | Citations=4; Iterations=4 |
-| specs/system-skilled-bots/context/OpenMausBot-main/LICENSE | Cited | OK | Citations=2; Iterations=2 |
-| specs/system-skilled-bots/context/rakazo-main/LICENSE | Cited | OK | Citations=2; Iterations=2 |
-| specs/system-skilled-bots/context/turnstone-main/LICENSE | Cited | OK | Citations=2; Iterations=2 |
+| specs/system-skilled-bots/context/repositories/buzz-main/LICENSE | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/hermes-muse-main/LICENSE | Cited | OK | Citations=2; Iterations=2 |
+| specs/system-skilled-bots/context/repositories/OpenBot-main/LICENSE | Cited | OK | Citations=2; Iterations=2 |
+| specs/system-skilled-bots/context/repositories/OpenGhost-main/LICENSE | Cited | OK | Citations=2; Iterations=2 |
+| specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE | Cited | OK | Citations=4; Iterations=4 |
+| specs/system-skilled-bots/context/repositories/OpenMausBot-main/LICENSE | Cited | OK | Citations=2; Iterations=2 |
+| specs/system-skilled-bots/context/repositories/rakazo-main/LICENSE | Cited | OK | Citations=2; Iterations=2 |
+| specs/system-skilled-bots/context/repositories/turnstone-main/LICENSE | Cited | OK | Citations=2; Iterations=2 |
 
 ---

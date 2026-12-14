@@ -1,0 +1,472 @@
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Answer Flow Card Tests
+// ───────────────────────────────────────────────────────────────────
+
+//! The answer given on the bot page's card: the first `Enter` arms and writes nothing, the second
+//! writes one answer keyed to the card's own item, and the receipt names what waits next.
+
+use super::support::*;
+use bots_tui::app::App;
+use bots_tui::ids::{BotId, ItemId};
+use bots_tui::keys::Key;
+use bots_tui::model::{Grant, ItemState};
+use bots_tui::state::{Msg, Phase, Read};
+use ratatui::backend::TestBackend;
+
+/// Goes to the next waiting bot from the shared flow and checks the cursor landed on this item's
+/// card with nothing armed.
+fn land(app: &mut App<'_, TestBackend>, id: &str) {
+    assert_eq!(press(app, Key::Alt('n')), None);
+    assert!(app.settle(SETTLE), "the page reads land");
+    let open = app
+        .state
+        .overlay
+        .as_ref()
+        .expect("the card holds the prompt");
+    assert_eq!(open.item_id, ItemId(id.to_string()));
+    assert!(app.state.overlay_view.on_card);
+    assert_eq!(app.state.overlay_view.armed, None);
+}
+
+/// The item the card's first `Enter` armed, absent while nothing is armed.
+fn armed(app: &App<'_, TestBackend>) -> Option<String> {
+    app.state.overlay_view.armed.as_ref().map(|id| id.0.clone())
+}
+
+/// The first `Enter` arms `Approve once` and writes nothing; the second writes that one answer,
+/// and every answer key while it is out writes nothing more.
+#[test]
+fn enter_twice_arms_then_sends_one_approval() {
+    flow("af-card-enter-twice", "ok", |app, fx| {
+        land(app, HELLO);
+        assert!(
+            frame_text(&draw(app)).contains("Enter arms Approve once"),
+            "{:#?}",
+            draw(app)
+        );
+
+        assert_eq!(press(app, Key::Enter), None);
+        assert!(app.settle(SETTLE));
+        assert!(answers(fx).is_empty(), "{:?}", answers(fx));
+        assert_eq!(armed(app).as_deref(), Some(HELLO));
+        assert!(
+            frame_text(&draw(app)).contains("armed: Approve once"),
+            "{:#?}",
+            draw(app)
+        );
+
+        assert_eq!(press(app, Key::Enter), None);
+        assert_eq!(phase(app), Some(Phase::Sending));
+        for key in [Key::Enter, Key::Char('y'), Key::Char('n'), Key::Char('1')] {
+            assert_eq!(press(app, key), None, "{key:?} sends nothing");
+        }
+        assert!(app.settle(SETTLE), "the answer lands");
+        assert_eq!(answers(fx), vec![answer_line(fx, "once", HELLO, "approve")]);
+    });
+}
+
+/// An item whose expiry has passed while the list still shows it open takes no answer: neither
+/// `Enter` nor a digit arms it, nothing is written and the card says why.
+#[test]
+fn an_expired_item_never_arms() {
+    flow("af-card-expired", "ok", |app, fx| {
+        land(app, HELLO);
+        let until = app
+            .state
+            .overlay
+            .as_ref()
+            .map(|open| open.item.expires_at.clone())
+            .expect("the card holds the prompt");
+        let past = bots_tui::model::parse_utc(&until).expect("the fixture's expiry parses") + 1;
+        app.handle(Msg::Tick { now: past });
+        for key in [Key::Enter, Key::Char('1'), Key::Enter] {
+            assert_eq!(press(app, key), None, "{key:?} sends nothing");
+        }
+        assert_eq!(armed(app), None);
+        assert!(answers(fx).is_empty(), "{:?}", answers(fx));
+        let drawn = draw(app);
+        assert!(frame_text(&drawn).contains("takes no answer"), "{drawn:#?}");
+        // The status bar offers no key that would arm or send on it.
+        let bar = drawn.last().cloned().unwrap_or_default();
+        for label in ["Enter arm", "1-9 pick", "t type", "n deny"] {
+            assert!(
+                !bar.contains(label),
+                "{label} offered on an expired item: {bar:?}"
+            );
+        }
+    });
+}
+
+/// A refresh between the two presses that moves the inbox and its selection to another item still
+/// sends the armed answer to the card's own item, and one that closes the item sends nothing.
+#[test]
+fn refresh_between_presses_never_answers_another_item() {
+    flow("af-card-refresh-reorders", "ok", |app, fx| {
+        land(app, HELLO);
+        assert_eq!(press(app, Key::Enter), None);
+        assert_eq!(armed(app).as_deref(), Some(HELLO));
+        let mut rows = rows_without(app, HELLO);
+        let hello = app
+            .state
+            .inbox
+            .rows
+            .iter()
+            .find(|item| item.id == ItemId(HELLO.to_string()))
+            .cloned()
+            .expect("the fixture lists the item");
+        rows.push(hello);
+        inject_inbox(app, rows);
+        app.state.chat_view.scroll_from_bottom = 0;
+
+        assert_eq!(press(app, Key::Enter), None);
+        assert!(app.settle(SETTLE), "the answer lands");
+        assert_eq!(answers(fx), vec![answer_line(fx, "once", HELLO, "approve")]);
+    });
+
+    flow("af-card-refresh-closes", "ok", |app, fx| {
+        land(app, HELLO);
+        assert_eq!(press(app, Key::Enter), None);
+        let rows = rows_without(app, HELLO);
+        inject_inbox(app, rows);
+        assert_eq!(phase(app), Some(Phase::Gone));
+        assert_eq!(armed(app), None, "a closed item stays armed nowhere");
+        assert!(
+            frame_text(&draw(app)).contains("Answered elsewhere"),
+            "{:#?}",
+            draw(app)
+        );
+
+        assert_eq!(press(app, Key::Enter), None);
+        assert!(app.settle(SETTLE));
+        assert!(answers(fx).is_empty(), "{:?}", answers(fx));
+    });
+}
+
+/// An item that expires while armed takes back the arming and says it expired, and the second
+/// `Enter` writes nothing.
+#[test]
+fn expired_while_armed_writes_nothing() {
+    flow("af-card-expired-while-armed", "ok", |app, fx| {
+        land(app, HELLO);
+        assert_eq!(press(app, Key::Enter), None);
+        assert_eq!(armed(app).as_deref(), Some(HELLO));
+        let mut rows = app.state.inbox.rows.clone();
+        for item in &mut rows {
+            if item.id == ItemId(HELLO.to_string()) {
+                item.state = ItemState::Expired;
+            }
+        }
+        inject_inbox(app, rows);
+        assert_eq!(armed(app), None);
+        assert!(
+            frame_text(&draw(app)).contains("Expired"),
+            "{:#?}",
+            draw(app)
+        );
+
+        assert_eq!(press(app, Key::Enter), None);
+        assert!(app.settle(SETTLE));
+        assert!(answers(fx).is_empty(), "{:?}", answers(fx));
+    });
+}
+
+/// An `Enter` that reaches the composer types or sends chat, never an answer, while the bot's
+/// question stands on the page above it.
+#[test]
+fn composer_never_answers() {
+    flow("af-card-composer-never-answers", "ok", |app, fx| {
+        land(app, HELLO);
+        assert_eq!(press(app, Key::Esc), None, "Esc leaves the card");
+        assert!(app.state.overlay.is_none());
+        // The fake CLI's own `show` read lists no question, so the page reads the fixture
+        // timeline that holds this one, as a real read would.
+        let bot = BotId("hello".to_string());
+        let shown = include_str!("../fixtures/payloads/show-hello.json");
+        let payload = bots_tui::cli::parse_timeline(&bot, shown).expect("the fixture parses");
+        let generation = app.state.timelines.generation;
+        app.handle(Msg::Shown {
+            bot,
+            generation,
+            outcome: Ok(Read {
+                payload,
+                warning: None,
+            }),
+        });
+        assert!(
+            frame_text(&draw(app)).contains("Ship the release?"),
+            "the read-only card stays on the page: {:#?}",
+            draw(app)
+        );
+
+        assert_eq!(press(app, Key::Enter), None, "Enter opens the composer");
+        assert_eq!(press(app, Key::Enter), None, "an empty draft sends nothing");
+        type_text(app, "y");
+        assert_eq!(press(app, Key::Enter), None, "the draft goes to the chat");
+        assert!(app.settle(SETTLE));
+        assert!(answers(fx).is_empty(), "{:?}", answers(fx));
+        assert!(
+            fx.logged().iter().any(|line| line.starts_with("chat")),
+            "{:?}",
+            fx.logged()
+        );
+    });
+}
+
+/// A landed answer leaves a receipt naming the next waiting question, and the answered bot stays
+/// shown, so the selection follows it out of the group of bots that need you.
+#[test]
+fn receipt_names_next_and_the_bot_stays_shown() {
+    flow("af-card-receipt", "ok", |app, fx| {
+        land(app, HELLO);
+        press(app, Key::Enter);
+        press(app, Key::Enter);
+        assert!(app.settle(SETTLE), "the answer lands");
+        assert_eq!(answers(fx), vec![answer_line(fx, "once", HELLO, "approve")]);
+
+        assert!(app.state.overlay.is_none());
+        assert_eq!(app.state.chat_view.bot, Some(BotId("hello".to_string())));
+        let receipt = app
+            .state
+            .receipt
+            .as_ref()
+            .expect("the answer left a receipt");
+        assert_eq!(receipt.words, "Approved once");
+        assert_eq!(
+            receipt.next.as_ref().map(|(bot, _)| bot.as_str()),
+            Some("digest")
+        );
+        let text = frame_text(&draw(app));
+        assert!(text.contains("Approved once"), "{text}");
+        assert!(text.contains("next: digest asks Which channel?"), "{text}");
+
+        // The key the receipt names goes there.
+        land(app, DIGEST);
+    });
+}
+
+/// On a choice the first `Enter` arms nothing, a digit arms that reply, and `Enter` sends it.
+#[test]
+fn a_digit_arms_a_choice_and_enter_sends_it() {
+    flow("af-card-choice", "ok", |app, fx| {
+        land(app, HELLO);
+        press(app, Key::Alt('n'));
+        assert!(app.settle(SETTLE));
+        assert_eq!(
+            app.state
+                .overlay
+                .as_ref()
+                .map(|open| open.item_id.0.as_str()),
+            Some(DIGEST)
+        );
+        assert_eq!(press(app, Key::Enter), None);
+        assert_eq!(armed(app), None, "a choice arms nothing by itself");
+        assert_eq!(press(app, Key::Char('2')), None);
+        assert!(app.settle(SETTLE));
+        assert!(
+            answers(fx).is_empty(),
+            "a digit only arms: {:?}",
+            answers(fx)
+        );
+        assert_eq!(armed(app).as_deref(), Some(DIGEST));
+        assert_eq!(press(app, Key::Enter), None);
+        assert!(app.settle(SETTLE), "the answer lands");
+        assert_eq!(answers(fx), vec![answer_line(fx, "once", DIGEST, "chat")]);
+    });
+}
+
+/// The grant is armed only when picked, its armed `Enter` opens the confirm line and writes
+/// nothing, and only the confirm writes the standing approval.
+#[test]
+fn a_grant_on_the_card_keeps_its_confirm_step() {
+    flow("af-card-grant", "ok", |app, fx| {
+        let mut rows = app.state.inbox.rows.clone();
+        for item in &mut rows {
+            if item.id == ItemId(HELLO.to_string()) {
+                item.grants = Some(Grant {
+                    kind: "send".to_string(),
+                    rung: "kind".to_string(),
+                });
+            }
+        }
+        inject_inbox(app, rows);
+        land(app, HELLO);
+        assert!(app
+            .state
+            .overlay
+            .as_ref()
+            .is_some_and(|open| open.item.grants.is_some()));
+        assert_eq!(press(app, Key::Char('2')), None);
+        assert_eq!(armed(app).as_deref(), Some(HELLO));
+        assert_eq!(press(app, Key::Enter), None);
+        assert!(app.state.overlay_view.confirm, "the confirm line opens");
+        assert!(app.settle(SETTLE));
+        assert!(answers(fx).is_empty(), "{:?}", answers(fx));
+        assert_eq!(press(app, Key::Enter), None);
+        assert!(app.settle(SETTLE), "the grant lands");
+        assert_eq!(
+            answers(fx),
+            vec![format!(
+                "answer --scope always --expires 1 --repo {} -- {HELLO} approve",
+                fx.dir.display()
+            )]
+        );
+    });
+}
+
+/// The next-waiting key opens a question on another bot's page before that bot's conversation has
+/// loaded. When a conversation newer than the question lands, the card stays in view and the
+/// footer offers its keys. Paged off the card to the newest turn, the footer stops offering them
+/// and `Enter` brings the card back rather than arming a reply the operator cannot see.
+fn the_card_outlasts_a_conversation_that_lands_after_it(cols: u16, rows: u16) {
+    flow(
+        &format!("af-card-outlasts-the-conversation-{cols}x{rows}"),
+        "ok",
+        |app, _fx| {
+            app.handle(Msg::Resize { cols, rows });
+            select(app, DIGEST);
+            assert!(app.settle(SETTLE), "digest's page reads land");
+            select(app, HELLO);
+            land_conversation_past_the_question(app);
+            let drawn = draw_at(app, cols, rows);
+            let text = frame_text(&drawn);
+            let footer = drawn.last().expect("the frame has rows");
+            assert!(
+                !bots_tui::layout::chat::card_lines_shown(&app.state).is_empty()
+                    && text.contains("Type an answer"),
+                "the card draws at {cols}x{rows}: {drawn:#?}"
+            );
+            // A window that holds the whole card draws its head and question too; a shorter one
+            // ends on the card's last line, as it does when the conversation was already there.
+            if rows >= 24 {
+                assert!(
+                    text.contains(" asks \u{b7} ") && text.contains("Ship the release?"),
+                    "the card's head and question draw at {cols}x{rows}: {drawn:#?}"
+                );
+            }
+            assert!(
+                footer.contains("Enter arm"),
+                "the footer offers the drawn card's keys: {footer:?}"
+            );
+
+            // Paged down to the newest turn, the card leaves the window.
+            for _ in 0..500 {
+                if app.state.chat_view.scroll_from_bottom == 0 {
+                    break;
+                }
+                press(app, Key::PageDown);
+            }
+            assert_eq!(app.state.chat_view.scroll_from_bottom, 0);
+            let drawn = draw_at(app, cols, rows);
+            let text = frame_text(&drawn);
+            let footer = drawn.last().expect("the frame has rows");
+            assert!(
+                bots_tui::layout::chat::card_lines_shown(&app.state).is_empty()
+                    && !text.contains("Type an answer"),
+                "the newest turns leave no room for the card: {drawn:#?}"
+            );
+            for key in ["Enter arm", "Esc close", "move", "type"] {
+                assert!(
+                    !footer.contains(key),
+                    "the footer offers {key:?} for a card it does not draw: {footer:?}"
+                );
+            }
+            assert_eq!(press(app, Key::Enter), None);
+            assert_eq!(armed(app), None, "Enter armed a reply off the screen");
+            let drawn = draw_at(app, cols, rows);
+            assert!(
+                frame_text(&drawn).contains("Type an answer"),
+                "Enter brings the card back: {drawn:#?}"
+            );
+        },
+    );
+}
+
+#[test]
+fn the_card_outlasts_a_newer_conversation_on_a_short_screen() {
+    the_card_outlasts_a_conversation_that_lands_after_it(60, 14);
+}
+
+#[test]
+fn the_card_outlasts_a_newer_conversation_at_the_reference_size() {
+    the_card_outlasts_a_conversation_that_lands_after_it(80, 24);
+}
+
+/// On a screen too short for the whole card, each arrow brings the reply the cursor lands on into
+/// view, the arming Enter draws what it armed, and the second Enter writes that reply once. The
+/// footer never offers a send while nothing it would send is drawn.
+fn the_cursor_stays_in_view_on_a_short_card(cols: u16, rows: u16) {
+    flow(
+        &format!("af-card-cursor-in-view-{cols}x{rows}"),
+        "ok",
+        |app, fx| {
+            app.handle(Msg::Resize { cols, rows });
+            land(app, HELLO);
+            let footer = |app: &App<'_, TestBackend>| {
+                draw_at(app, cols, rows).last().cloned().unwrap_or_default()
+            };
+            for _ in 0..2 {
+                assert_eq!(press(app, Key::Down), None);
+                let cursor = app.state.overlay_view.cursor;
+                assert!(
+                    bots_tui::layout::chat::card_shows(&app.state, cursor, false),
+                    "the reply at {cursor:?} and the question draw at {cols}x{rows}: {:#?}",
+                    draw_at(app, cols, rows)
+                );
+            }
+            let drawn = draw_at(app, cols, rows);
+            assert!(
+                drawn.iter().any(|row| row.contains("\u{276f} 2. Deny")),
+                "the cursor row draws at {cols}x{rows}: {drawn:#?}"
+            );
+
+            assert_eq!(press(app, Key::Enter), None);
+            assert_eq!(armed(app).as_deref(), Some(HELLO));
+            assert!(answers(fx).is_empty(), "{:?}", answers(fx));
+            let drawn = draw_at(app, cols, rows);
+            assert!(
+                frame_text(&drawn).contains("armed: Deny"),
+                "the armed reply draws at {cols}x{rows}: {drawn:#?}"
+            );
+            assert!(footer(app).contains("Enter send"), "{:?}", footer(app));
+
+            // Paged away from the armed reply, the footer stops offering the send, and Enter
+            // brings the reply back rather than send what the operator cannot see.
+            assert_eq!(press(app, Key::PageUp), None);
+            let cursor = app.state.overlay_view.cursor;
+            assert!(
+                !bots_tui::layout::chat::card_shows(&app.state, cursor, false),
+                "the page moved off the armed reply at {cols}x{rows}: {:#?}",
+                draw_at(app, cols, rows)
+            );
+            assert!(!footer(app).contains("Enter send"), "{:?}", footer(app));
+            assert_eq!(press(app, Key::Enter), None);
+            assert!(answers(fx).is_empty(), "{:?}", answers(fx));
+            assert_eq!(armed(app).as_deref(), Some(HELLO));
+            assert!(
+                bots_tui::layout::chat::card_shows(&app.state, cursor, false),
+                "Enter brought the armed reply back at {cols}x{rows}: {:#?}",
+                draw_at(app, cols, rows)
+            );
+            assert!(footer(app).contains("Enter send"), "{:?}", footer(app));
+
+            assert_eq!(press(app, Key::Enter), None);
+            assert!(app.settle(SETTLE), "the answer lands");
+            assert_eq!(answers(fx), vec![answer_line(fx, "deny", HELLO, "deny")]);
+        },
+    );
+}
+
+#[test]
+fn the_cursor_stays_in_view_at_60x14() {
+    the_cursor_stays_in_view_on_a_short_card(60, 14);
+}
+
+#[test]
+fn the_cursor_stays_in_view_at_70x16() {
+    the_cursor_stays_in_view_on_a_short_card(70, 16);
+}
+
+/// The rows of one frame as one text, so a phrase can be looked for wherever it is drawn.
+fn frame_text(drawn: &[String]) -> String {
+    drawn.join("\n")
+}

@@ -428,7 +428,7 @@ def page_text(head, frames, after_set):
         '<p>Left: the app today, captured at %s. Second: the 020.009 v3 target frame. '
         'Third: the app after the work, its after shot of the same screen. Right: the matching '
         'Orca screen in words, read from '
-        'specs/system-skilled-bots/context/orca-main at pin 5c723d9c7a6f, and the Claude Code shape '
+        'specs/system-skilled-bots/context/repositories/orca-main at pin 5c723d9c7a6f, and the Claude Code shape '
         'the frame follows, from research/claude-code-shapes.md. No screenshot of either is '
         'embedded. Each pair shows the same screen at the same size. A pair with no before shot or '
         'no after shot in the set says so in that cell. The before and target sides are drawn by '

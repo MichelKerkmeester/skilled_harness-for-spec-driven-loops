@@ -349,8 +349,8 @@
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/plan.md:56-140",
         "specs/system-skilled-bots/003-openbot-parity-build/spec.md:143-177",
         "specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/spec.md (line count comparison)",
-        "specs/system-skilled-bots/context/tinychannels-main/ (tree listing)",
-        "specs/system-skilled-bots/context/rakazo-main/ (tree listing)"
+        "specs/system-skilled-bots/context/repositories/tinychannels-main/ (tree listing)",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/ (tree listing)"
       ]
     },
     {
@@ -362,8 +362,8 @@
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/plan.md:56-140",
         "specs/system-skilled-bots/003-openbot-parity-build/spec.md:143-177",
         "specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/spec.md (line count comparison)",
-        "specs/system-skilled-bots/context/tinychannels-main/ (tree listing)",
-        "specs/system-skilled-bots/context/rakazo-main/ (tree listing)"
+        "specs/system-skilled-bots/context/repositories/tinychannels-main/ (tree listing)",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/ (tree listing)"
       ]
     },
     {
@@ -375,8 +375,8 @@
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/plan.md:56-140",
         "specs/system-skilled-bots/003-openbot-parity-build/spec.md:143-177",
         "specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/spec.md (line count comparison)",
-        "specs/system-skilled-bots/context/tinychannels-main/ (tree listing)",
-        "specs/system-skilled-bots/context/rakazo-main/ (tree listing)"
+        "specs/system-skilled-bots/context/repositories/tinychannels-main/ (tree listing)",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/ (tree listing)"
       ]
     },
     {
@@ -388,8 +388,8 @@
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/plan.md:56-140",
         "specs/system-skilled-bots/003-openbot-parity-build/spec.md:143-177",
         "specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/spec.md (line count comparison)",
-        "specs/system-skilled-bots/context/tinychannels-main/ (tree listing)",
-        "specs/system-skilled-bots/context/rakazo-main/ (tree listing)"
+        "specs/system-skilled-bots/context/repositories/tinychannels-main/ (tree listing)",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/ (tree listing)"
       ]
     },
     {
@@ -401,8 +401,8 @@
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/plan.md:56-140",
         "specs/system-skilled-bots/003-openbot-parity-build/spec.md:143-177",
         "specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/spec.md (line count comparison)",
-        "specs/system-skilled-bots/context/tinychannels-main/ (tree listing)",
-        "specs/system-skilled-bots/context/rakazo-main/ (tree listing)"
+        "specs/system-skilled-bots/context/repositories/tinychannels-main/ (tree listing)",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/ (tree listing)"
       ]
     },
     {
@@ -414,8 +414,8 @@
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/plan.md:56-140",
         "specs/system-skilled-bots/003-openbot-parity-build/spec.md:143-177",
         "specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/spec.md (line count comparison)",
-        "specs/system-skilled-bots/context/tinychannels-main/ (tree listing)",
-        "specs/system-skilled-bots/context/rakazo-main/ (tree listing)"
+        "specs/system-skilled-bots/context/repositories/tinychannels-main/ (tree listing)",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/ (tree listing)"
       ]
     },
     {
@@ -427,8 +427,8 @@
         "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/plan.md:56-140",
         "specs/system-skilled-bots/003-openbot-parity-build/spec.md:143-177",
         "specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/spec.md (line count comparison)",
-        "specs/system-skilled-bots/context/tinychannels-main/ (tree listing)",
-        "specs/system-skilled-bots/context/rakazo-main/ (tree listing)"
+        "specs/system-skilled-bots/context/repositories/tinychannels-main/ (tree listing)",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/ (tree listing)"
       ]
     },
     {
@@ -1669,7 +1669,7 @@
         "nodeId": "F-1-003",
         "parentId": "root",
         "depth": 1,
-        "scope": "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels, specs/system-skilled-bots/context/tinychannels-main, specs/system-skilled-bots/context/rakazo-main",
+        "scope": "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels, specs/system-skilled-bots/context/repositories/tinychannels-main, specs/system-skilled-bots/context/repositories/rakazo-main",
         "question": "Phase 011-messaging-channels: is the adapter architecture, per-channel transport, identity linking, durable queue, approval rendering and conformance test design deep enough to one-shot, and how should it split into children (shared adapter, Telegram, Slack, Signal, WhatsApp)?",
         "status": "answered",
         "reason": null,

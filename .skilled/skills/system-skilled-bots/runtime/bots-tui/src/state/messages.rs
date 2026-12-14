@@ -11,7 +11,8 @@
 use crate::ids::{BotId, EpochMs, ItemId, Surface};
 use crate::keys::Key;
 use crate::model::{
-    ActivityGroup, ConversationSummary, InboxItem, Routine, StatusPayload, Transcript,
+    ActivityGroup, ConversationSummary, InboxItem, Routine, RunDetail, StandingGrant,
+    StatusPayload, TimelinePayload, Transcript,
 };
 
 // ───────────────────────────────────────────────────────────────────
@@ -84,11 +85,6 @@ pub enum Msg {
         cols: u16,
         /// The terminal's rows.
         rows: u16,
-    },
-    /// The terminal switched its colour scheme, reported under mode 2031.
-    ColorScheme {
-        /// The scheme is dark.
-        dark: bool,
     },
     /// The terminal's window or pane gained or lost focus, reported under mode 1004.
     Focus {
@@ -172,6 +168,36 @@ pub enum Msg {
         /// The payload or the composed failure.
         outcome: Result<Read, ReadError>,
     },
+    /// One bot's `show` read's reply.
+    Shown {
+        /// The bot the timeline belongs to.
+        bot: BotId,
+        /// The generation the read was issued at.
+        generation: u64,
+        /// The payload or the composed failure.
+        outcome: Result<Read, ReadError>,
+    },
+    /// The live grants read's reply.
+    GrantsListed {
+        /// The generation the read was issued at.
+        generation: u64,
+        /// The payload or the composed failure.
+        outcome: Result<Read, ReadError>,
+    },
+    /// One grant revoke's reply.
+    Revoked {
+        /// The grant the revoke named.
+        grant_id: String,
+        /// The reply or the composed failure.
+        outcome: Result<AnswerOk, AnswerError>,
+    },
+    /// One run's detail read's reply.
+    RunShown {
+        /// The run the read asked for.
+        run_id: String,
+        /// The payload or the composed failure.
+        outcome: Result<Read, ReadError>,
+    },
     /// The checkout's branch the read worker found after a status read, sent only when it differs
     /// from the last one sent.
     Branch {
@@ -209,6 +235,14 @@ pub enum Payload {
     Chat(Transcript),
     /// The `chat --list --json` payload: one bot's conversations, newest first.
     Conversations(Vec<ConversationSummary>),
+    /// The `list --json` payload: every bot once, in its most urgent group.
+    Board(Vec<crate::model::BoardRow>),
+    /// The `show --json` payload: one bot's timeline.
+    Timeline(TimelinePayload),
+    /// The `grants list --json` payload: the standing grants still live.
+    Grants(Vec<StandingGrant>),
+    /// The `runs show --json` payload: one run's detail.
+    Run(Box<RunDetail>),
 }
 
 /// A write that exited 0.
@@ -343,6 +377,28 @@ pub enum Effect {
         /// The title as typed.
         title: String,
     },
+    /// One read of the shown bot's timeline, run on the read worker.
+    FetchShow {
+        /// The bot whose timeline to read.
+        bot: BotId,
+        /// The generation the read is issued at.
+        generation: u64,
+    },
+    /// One read of the live standing grants, run on the read worker.
+    FetchGrants {
+        /// The generation the read is issued at.
+        generation: u64,
+    },
+    /// One revoke of a standing grant, run on the write worker after its confirm line.
+    RevokeGrant {
+        /// The grant to revoke.
+        grant_id: String,
+    },
+    /// One read of a run's detail, run on the read worker.
+    FetchRun {
+        /// The run to read.
+        run_id: String,
+    },
     /// One read of the chosen bot's conversation list, run on the read worker.
     ListConversations {
         /// The bot the list belongs to.
@@ -379,6 +435,13 @@ pub enum Effect {
         command: Vec<String>,
         /// The draft the file starts with, its chips holding their whole pastes.
         draft: String,
+    },
+    /// Hand the terminal to the editor command on one file of the checkout, then draw whole.
+    EditFile {
+        /// The editor command, its program first.
+        command: Vec<String>,
+        /// The file the editor opens.
+        path: std::path::PathBuf,
     },
 }
 

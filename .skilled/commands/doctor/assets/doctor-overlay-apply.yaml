@@ -56,7 +56,7 @@ inputs:
   execution_mode: "INTERACTIVE"
   root: "The vendored tree to read and write when --root <dir> is passed (default none, so the engine works on the tree it is vendored in)."
   capture_path: "The destination path given with --capture <path> (default none, so the run applies every overlay). The engine resolves it against the tree root or the working directory."
-  adopt_path: "The vendored file or folder given with --adopt <path> (default none). It sits under .skilled or under a runtime folder, or is a root file named in repin.rootFiles. The runtime folders are the ones repin.runtimeFolders lists, or .claude, .codex, .cursor, .devin, .dsh, .opencode, .pi and .vibe when the manifest lists none. A path under repin.exclude is adopted only from an overlay copy that already exists. The engine resolves it against the tree root or the working directory. Never given together with --capture or --relayout."
+  adopt_path: "The vendored file or folder given with --adopt <path> (default none). It sits under .skilled or under a runtime folder, or is a root file named in repin.rootFiles. The runtime folders are the ones repin.runtimeFolders lists, or .claude, .codex, .opencode, .pi and .vibe when the manifest lists none. A path under repin.exclude is adopted only from an overlay copy that already exists. The engine resolves it against the tree root or the working directory. Never given together with --capture or --relayout."
   relayout: "The --relayout flag when the operator gave it (default none). It moves each overlay source kept off its layout path onto that path and then applies. Never given together with --capture or --adopt."
 
 # ─────────────────────────────────────────────────────────────────

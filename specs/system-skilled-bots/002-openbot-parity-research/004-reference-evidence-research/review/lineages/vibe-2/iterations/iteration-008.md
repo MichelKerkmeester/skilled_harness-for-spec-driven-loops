@@ -13,11 +13,11 @@
 - `specs/system-skilled-bots/002-openbot-parity-research/004-reference-evidence-research/research/research.md:516-528` (section 6)
 - `specs/system-skilled-bots/002-openbot-parity-research/004-reference-evidence-research/research/research.md:438-467` (section 4, for the crate sizes section 6 quotes)
 - `specs/system-skilled-bots/002-openbot-parity-research/004-reference-evidence-research/research/regrade-log.md:312` (the OpenMausBot licence row)
-- `specs/system-skilled-bots/context/OpenBot-main/docs/configuration.md:119`, `:190-194`
-- `specs/system-skilled-bots/context/openhuman-full/vendor/tinybox/README.md:1-5`
-- `specs/system-skilled-bots/context/openhuman-full/vendor/tinycomputer/README.md:1-5`
-- `specs/system-skilled-bots/context/openhuman-full/vendor/tinyhosts/README.md:1-5`
-- `specs/system-skilled-bots/context/OpenMausBot-main/LICENSING.md:6-9`
+- `specs/system-skilled-bots/context/repositories/OpenBot-main/docs/configuration.md:119`, `:190-194`
+- `specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinybox/README.md:1-5`
+- `specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinycomputer/README.md:1-5`
+- `specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinyhosts/README.md:1-5`
+- `specs/system-skilled-bots/context/repositories/OpenMausBot-main/LICENSING.md:6-9`
 - `specs/system-skilled-bots/002-openbot-parity-research/001-openbot-parity-research/research/research.md:166-170`
 - `specs/system-skilled-bots/003-openbot-parity-build/spec.md:97-101`
 - `specs/system-skilled-bots/003-openbot-parity-build/002-routine-layer/spec.md:166-170`

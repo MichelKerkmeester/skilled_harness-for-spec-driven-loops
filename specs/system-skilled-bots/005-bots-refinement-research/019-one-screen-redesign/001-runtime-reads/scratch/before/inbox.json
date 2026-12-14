@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "20261212T172018Z-da182867",
+      "botId": "needs-decision",
+      "kind": null,
+      "question": "Merge the fix branch or open a PR?",
+      "state": "open",
+      "at": "2026-12-12T17:20:18.856Z",
+      "options": [
+        "merge",
+        "open a PR"
+      ],
+      "createdAt": "2026-12-12T17:20:18.856Z",
+      "expiresAt": "2026-12-19T17:20:18.856Z",
+      "answer": null,
+      "grants": {
+        "kind": "other",
+        "action": "Merge the fix branch or open a PR?",
+        "rung": "bot",
+        "scope": null,
+        "grantedBy": null,
+        "grantedAt": null
+      }
+    }
+  ]
+}

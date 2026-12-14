@@ -71,7 +71,7 @@ const ALLOWED = [
   'cat /proc/self/status', 'cat /proc/cpuinfo', 'docker compose up', 'npm test', 'node --test file.test.mjs',
   // The replacement forms the skills and playbooks now teach, which print names or counts and never a value.
   "awk 'BEGIN{for(k in ENVIRON) print k}' | grep -v '^OPENCODE_API_KEY$' | grep -q '^OPENCODE_' && echo IN || echo OK",
-  "awk 'BEGIN{for(k in ENVIRON) print k}' | grep -E '(^|_)DEVIN_'",
+  "awk 'BEGIN{for(k in ENVIRON) print k}' | grep -E '(^|_)OPENCODE_'",
   "awk 'BEGIN{for(k in ENVIRON) print k}' | grep -c notion_NOTION_TOKEN",
   "! awk 'BEGIN{for(k in ENVIRON) if (k ~ /_API_KEY$/ && ENVIRON[k] ~ /./) f=1; exit !f}'",
   '[ -n "${OBSIDIAN_API_KEY+x}" ] && echo "set" || echo "UNSET"',

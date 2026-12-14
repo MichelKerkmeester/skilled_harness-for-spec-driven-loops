@@ -8,7 +8,7 @@ trigger_phrases:
   - "save method selection"
 importance_tier: normal
 contextType: implementation
-version: 1.6.13.0
+version: 1.6.14.0
 ---
 
 # Memory Save Workflow - Context Preservation Methods
@@ -262,11 +262,11 @@ The writer sets `packet_pointer`, `last_updated_at` and `last_updated_by` itself
 
 | Key | Type | Rule |
 | --- | --- | --- |
-| `runtime` | string | `claude`, `codex`, `opencode`, `pi`, `devin` or `dsh`. `cursor` is accepted but not minted while its trigger stays gated. |
+| `runtime` | string | `claude`, `codex`, `opencode`, `pi` or `vibe`. |
 | `sessionId` | string | The explicit `--session-id`, matching the continuity session-id shape. |
 | `workspace` | string | Normalized absolute realpath of the project root at save time. It is local to that checkout and never printed in a resume brief. |
 | `savedAt` | string | ISO-8601 UTC seconds at mint time. A carried object keeps its original stamp, and carrying never refreshes it. |
-| `locatorKind` | string | `transcript_path` for Claude and Codex, `live_branch_or_session_log` for Pi, `transcript_file` for Devin, `session_log` for DSH and `session-store` for OpenCode. |
+| `locatorKind` | string | `transcript_path` for Claude, Codex and Vibe, `live_branch_or_session_log` for Pi and `session-store` for OpenCode. |
 | `version` | integer | `1`. |
 
 Malformed-value rule: the writer omits an un-mintable object and names the reason. A payload-supplied object is ignored and named. A stored object that fails validation is dropped from the carry set and named in the save output. Resume treats an invalid object as absent while the rest of the continuity block still loads. No path fails the save or changes the resume brief because of the reference.
@@ -276,7 +276,7 @@ Malformed-value rule: the writer omits an un-mintable object and names the reaso
 ### Operator Decisions
 
 - **Save-mode behavior:** A `--full-auto` save writes each `operatorDecisions` entry (or `operator_decisions`) into the target packet's `decision-record.md`. A plan-only save lists the entries and writes nothing.
-- **Sweep commands by runtime:** On Claude, `.skilled/hooks/decision-capture/bin/sweep-transcript.mjs` prints the answers waiting for a record, each with its `sourceKey`. On OpenCode, Devin, Codex, Pi and DSH, `sweep-opencode.mjs`, `sweep-devin.mjs`, `sweep-codex.mjs`, `sweep-pi.mjs` and `sweep-dsh.mjs` in the same folder do the same from the runtime's stored session. The DSH sweep reads the session log under `$DSH_HOME/sessions`, or `~/.dsh/sessions` when `DSH_HOME` is unset, and also recovers a late reply to a timed question. Every sweep also prints chat candidates, through the shared detector in `lib/chat-questions.mjs`. On Vibe, `sweep-vibe.mjs` in the same folder replays the journal under the session root `transcript_path` names, so an answer the live `post_tool` hook missed is still queued under the same key.
+- **Sweep commands by runtime:** On Claude, `.skilled/hooks/decision-capture/bin/sweep-transcript.mjs` prints the answers waiting for a record, each with its `sourceKey`. On OpenCode, Codex and Pi, `sweep-opencode.mjs`, `sweep-codex.mjs` and `sweep-pi.mjs` in the same folder do the same from the runtime's stored session. Every sweep also prints chat candidates, through the shared detector in `lib/chat-questions.mjs`. On Vibe, `sweep-vibe.mjs` in the same folder replays the journal under the session root `transcript_path` names, so an answer the live `post_tool` hook missed is still queued under the same key.
 - **Evidence fields and their use:** Each candidate carries a deterministic `evidence` object: `questionType`, `optionMatch`, `contentOverlap`, `imperativeOpening` and `topicShift`. Read it before judging whether the reply answers the question; it informs the judgment and never replaces it, and `optionMatch: not_applicable` is no evidence against an answer.
 
 | Field        | Type   | Required | Description |

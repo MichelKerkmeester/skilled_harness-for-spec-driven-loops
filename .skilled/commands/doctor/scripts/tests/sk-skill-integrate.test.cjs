@@ -729,7 +729,7 @@ test('I5 reports n/a and plans no write, since every skills mirror is a link', (
   assert.deepEqual(planned.rows.find((entry) => entry.id === 'I5').writes, [], 'the mirror row planned a write');
   assert.match(
     bodyLines(planned.lines),
-    /I5 runtime mirrors: n\/a - Claude, OpenCode, Pi, Devin are whole-directory links/,
+    /I5 runtime mirrors: n\/a - Claude, OpenCode, Pi are whole-directory links/,
   );
 });
 

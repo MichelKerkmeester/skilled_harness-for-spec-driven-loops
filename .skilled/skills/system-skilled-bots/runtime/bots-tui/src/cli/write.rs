@@ -176,6 +176,43 @@ pub fn send_verb(
     )
 }
 
+/// Revokes one standing grant, so its bot asks again before it acts.
+///
+/// # Errors
+///
+/// Returns an error when the child does not start, exits non-zero or passes the write bound.
+pub fn revoke_grant(
+    program: &Program,
+    grant_id: &str,
+    cancel: &AtomicBool,
+) -> Result<AnswerOk, AnswerError> {
+    let argv = program.grant_revoke_argv(grant_id);
+    write_call(
+        program,
+        &argv,
+        "grants revoke",
+        Some(program.answer_timeout),
+        cancel,
+    )
+}
+
+/// Revokes one standing grant in a child that is never waited for, so a revoke confirmed just
+/// before quit still lands.
+///
+/// # Errors
+///
+/// Returns an error when the child does not start.
+pub fn revoke_detached(program: &Program, grant_id: &str) -> std::io::Result<()> {
+    let argv = program.grant_revoke_argv(grant_id);
+    command(program, &argv)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .process_group(0)
+        .spawn()?;
+    Ok(())
+}
+
 /// Renames one conversation of a bot, its own when no conversation is named.
 ///
 /// The rename is a write with the write bound, and the CLI's refusal comes back as its first

@@ -11,11 +11,11 @@ Questions: 0/1 answered | Last focus: none yet
 Last 2 ratios: N/A -> N/A | Stuck count: 0
 Resource map: resource-map.md not present; skipping coverage gate.
 Lineage context refresh: none loaded yet.
-Next focus: Frontier node F-1-003 (depth 1, scope specs/system-skilled-bots/context/OpenBot-main, OpenGhost-main, OpenMausBot-main, turnstone-main, rakazo-main, buzz-main, hermes-muse-main, openhuman-main, tinychannels-main): Which terminal, chat, inbox and approval surfaces do OpenBot and the other context repos have, and what do they do better than bots-ui?
+Next focus: Frontier node F-1-003 (depth 1, scope specs/system-skilled-bots/context/repositories/OpenBot-main, OpenGhost-main, OpenMausBot-main, turnstone-main, rakazo-main, buzz-main, hermes-muse-main, openhuman-main, tinychannels-main): Which terminal, chat, inbox and approval surfaces do OpenBot and the other context repos have, and what do they do better than bots-ui?
 
 Research Topic: bots-ui terminal visual redesign — context-repo terminal/chat/inbox/approval surfaces vs bots-ui
 Iteration: 1 of 10
-Focus Area: Frontier node F-1-003 (depth 1, scope specs/system-skilled-bots/context/OpenBot-main, OpenGhost-main, OpenMausBot-main, turnstone-main, rakazo-main, buzz-main, hermes-muse-main, openhuman-main, tinychannels-main): Which terminal, chat, inbox and approval surfaces do OpenBot and the other context repos have, and what do they do better than bots-ui?
+Focus Area: Frontier node F-1-003 (depth 1, scope specs/system-skilled-bots/context/repositories/OpenBot-main, OpenGhost-main, OpenMausBot-main, turnstone-main, rakazo-main, buzz-main, hermes-muse-main, openhuman-main, tinychannels-main): Which terminal, chat, inbox and approval surfaces do OpenBot and the other context repos have, and what do they do better than bots-ui?
 Remaining Key Questions: Which terminal, chat, inbox and approval surfaces do OpenBot and the other context repos have, and what do they do better than bots-ui?
 Carried-Forward Open Questions:
 [None yet]
@@ -24,7 +24,7 @@ Pivot Lineage: none yet
 Saturated Directions: none yet
 
 FRONTIER (expansive depth)
-Current node: F-1-003 at depth 1 of 3, scope specs/system-skilled-bots/context/OpenBot-main, OpenGhost-main, OpenMausBot-main, turnstone-main, rakazo-main, buzz-main, hermes-muse-main, openhuman-main, tinychannels-main.
+Current node: F-1-003 at depth 1 of 3, scope specs/system-skilled-bots/context/repositories/OpenBot-main, OpenGhost-main, OpenMausBot-main, turnstone-main, rakazo-main, buzz-main, hermes-muse-main, openhuman-main, tinychannels-main.
 Copy the Focus Area line exactly into this iteration record's "focus", so the run can tell which node this iteration worked.
 You may append up to 4 `frontier_proposal` rows to this iteration's delta with "parentId":"F-1-003", one per follow-up question your evidence opened inside this node. Each row needs "question", "scope" and "evidence". The admission step prunes duplicates, anything past the depth or fan-out caps, and any budget above one the parent recorded.
 

@@ -1,0 +1,9 @@
+---
+id: nightly-digest
+trigger: {kind: cron, expression: "0 9 * * *"}
+runtime: {kind: cli-codex}
+budget: {maxIterations: 4, timeoutSeconds: 600}
+isolation: shared
+delivery: local-only
+---
+Run /deep:review on src with --executor=cli-claude-code and summarize its verdict.

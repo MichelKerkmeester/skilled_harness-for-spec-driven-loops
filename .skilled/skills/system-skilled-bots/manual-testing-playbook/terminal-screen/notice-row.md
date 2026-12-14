@@ -1,7 +1,7 @@
 ---
 title: "BOT-063 -- The notice row above the composer names a failed send and a failed read"
 description: "This scenario proves that a chat send which appends a failed turn draws its exit line and `Enter sends it again` on the notice row above the composer, that the failed send keeps its line in the draft so `Enter` sends it again, that a send whose only stderr line is the executor's audit note clears the row instead of drawing it, and that a failed conversation read draws the row with `r retry`, or `Esc r retry` while typing, until the file is readable again."
-version: 1.0.7.0
+version: 1.0.9.0
 ---
 
 # BOT-063 -- The notice row above the composer names a failed send and a failed read
@@ -46,7 +46,7 @@ A row that named a failure without the key would leave the operator to guess whi
 
 > **No live state.** The world holds one chat bot of its own under a throwaway folder, with its own state root and account home, so nothing here touches the operator's own bots.
 
-> **The size matters.** Resize the terminal to 100 columns by 30 rows before the first turn. The notice row draws only while the composer draws its rounded frame, which needs a body of at least `COMPOSER_FRAMED_ROWS` rows, and a wider window fits more of a failure's line before the `…`.
+> **The size matters.** Resize the terminal to 100 columns by 30 rows before the first turn. The notice row draws only while the composer draws its two grey rules, which needs a body of at least `COMPOSER_FRAMED_ROWS` rows, and a wider window fits more of a failure's line before the `…`.
 
 ### Commands
 
@@ -105,7 +105,7 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 3 -- a send that succeeds clears the row though the audit note was written
 
 - Action: press `Ctrl+U` to clear the kept line, press `Ctrl+Z` to suspend the screen, run `rm "$W/bin/codex"` in the shell so the shipped stub answers next, run `fg` to resume the screen, then type `stub send` and press `Enter`.
-- Expected: the stub answers `stub done`, so the transcript gains a plain bot turn drawn under the bullet `●` with that text, and the send appends the reply, so the draft is empty.
+- Expected: the stub answers `stub done`, so the transcript gains a plain bot turn drawn under the reply mark `●` with that text, and the send appends the reply, so the draft is empty.
 - Expected: the notice row is gone, and the status bar's right side reads `✓ pb-chat done`. The CLI exited 0 and appended the reply, and the only line it wrote to stderr was the audit note for the stub's ten bytes, which this send's warning path drops because an audit note is never a warning.
 - Expected: this is the observed behaviour to check: a send that worked leaves no notice row, so the row's absence and the `✓ pb-chat done` status agree with the `● stub done` reply. Read the transcript, not the row, to judge a send that exits 0.
 

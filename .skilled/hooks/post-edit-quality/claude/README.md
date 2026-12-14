@@ -28,7 +28,7 @@ The adapter resolves the checker through `../lib/post-edit-router.cjs` and runs 
 
 Every failure ends the same way. A dispatch error or a checker error adds no finding, and the process exits 0, so a bug here never blocks the tool call it observes. A missing checker is the one exception: it adds a `quality-notice` finding that names the missing path.
 
-Codex, Devin, DSH, OpenCode, Pi and Vibe keep their own adapters in sibling folders. Cursor reaches this file through the `postToolUse` proxy that spawns it for a `Write`.
+Codex, OpenCode, Pi and Vibe keep their own adapters in sibling folders.
 
 ---
 
@@ -59,4 +59,3 @@ Expected result: every test passes, with `fail 0` in the summary. The suite driv
 - [The switch resolver](../../shared/hook-flags.cjs): resolves the concern switch and the master switch.
 - [The stdin reader](../../shared/hook-adapter-shared.cjs): collects stdin under a 3000 ms timeout.
 - [The Claude registration](../../../../.claude/settings.json): runs this adapter on `PostToolUse`.
-- [The Cursor registration](../../../../.cursor/hooks.json): its proxy spawns this adapter for a `Write`.

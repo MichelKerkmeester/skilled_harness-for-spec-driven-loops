@@ -12,7 +12,7 @@ Every claim carries a `[SOURCE: path:line]` that resolves in this checkout.
 ## 1. The frame this lineage works inside
 
 OpenBot describes a bot as eight things in four pairs, and says anything not on the list is a kind of
-one of them or a setting of one. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:11]
+one of them or a setting of one. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:11]
 
 | Pair | Primitive | The question it answers |
 | --- | --- | --- |
@@ -25,7 +25,7 @@ one of them or a setting of one. [SOURCE: specs/system-skilled-bots/context/Open
 | Answers to you | Approvals | When does it stop and ask me? |
 | Answers to you | Activity | What did it do? |
 
-[SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:11]
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:11]
 
 This lineage owns the **Uses** pair and answers the other six from the evidence it gathered, because
 the coupling between them is where the design decisions actually live.
@@ -37,9 +37,9 @@ the coupling between them is where the design decisions actually live.
 ### Part 1 — Conversations
 
 **What OpenBot does.** Conversations is where the work happens, and it "has nothing to configure".
-[SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:139] A conversation
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:139] A conversation
 can hold one bot or several, with messages, voice, files and results.
-[SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:147]
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:147]
 
 **What skilled bots has.** `bots run <id>` runs one bot now, in the shared checkout or in its own
 worktree, and the executor's own interactive mode is the conversation.
@@ -57,9 +57,9 @@ is one bot, one prompt, one record.
 in your words), **Starts** (a time, an event such as a new email or a pull request, or now once — and
 a routine can have more than one start), **Does** (acts within your approvals, or only tells you), and
 **Until** (you stop it, or it is done when you gave it an outcome to reach).
-[SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:40] A routine with
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:40] A routine with
 an outcome is a goal and shows its progress; a routine that only tells you is a check-in.
-[SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:50]
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:50]
 
 **What skilled bots has.** Four triggers — manual, queue, git-hook and launchd — with the git-hook
 trigger opt-in and off by default. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts:50]
@@ -77,7 +77,7 @@ each run, and a `progress:` line it writes. Both are prompt-level, not machinery
 **What OpenBot does.** Memory is "what a Bot knows about you and your work: who is on your team,
 which sheet is 'the sales sheet', how you like numbers shown. Facts you add are shared with all your
 Bots. Facts a Bot picks up while working stay with that Bot."
-[SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:61]
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:61]
 
 **What skilled bots has.** **Nothing.** A case-insensitive grep for `memory` across the whole skill
 matches only `node_modules` and one line of `bots-author/SKILL.md`.
@@ -95,7 +95,7 @@ split with no database.
 **What OpenBot does.** A skill is "a named way of doing a task, called with `/`", and it is made in
 one of three ways: you write it, you show the bot the task once and it records the steps, or OpenBot
 proposes one from your conversations.
-[SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:66]
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:66]
 
 **What skilled bots has.** Skills already exist as `.skilled/skills/*/SKILL.md`, and the spec-kit is
 the recording mechanism: a packet records what was done and why.
@@ -112,16 +112,16 @@ record to a proposed skill.
 **What OpenBot does.** An app is a *connection*: "a person's connections to apps: the accounts they
 signed in with so their Bots can act there for them, and an app's one shared account when an
 administrator connects it for everybody."
-[SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:63] Each app carries "the
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:63] Each app carries "the
 actions it offers and the Bots that may use each one", so the grant is per action per bot.
-[SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5203] Account mode is a
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5203] Account mode is a
 per-app switch between `personal` and `shared`, and switching to shared is itself an approval change.
-[SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5203] Connecting returns one
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5203] Connecting returns one
 of three next steps — `consent`, `form` or `connected` — and coming back from a sign-in page proves
 nothing, so `confirmConnection` asks the app whether the account is really connected.
-[SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5626] An OAuth client is
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5626] An OAuth client is
 needed only for a catalogue app whose vendor will not let OpenBot register one itself.
-[SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5626]
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5626]
 
 **What skilled bots has.** One repo-wide UTCP config with 14 MCP servers, each a
 `manual_call_templates` entry with `call_template_type: mcp`; server environment comes from one
@@ -140,12 +140,12 @@ entrypoint `/app/bin/openbot-computer`, "so what a Bot's shell can read is what 
 below and not the server's own environment". It is loopback-only because "this process drives a
 browser holding real logins". The browser is headed by default on the container's own X server,
 because bot checks such as Cloudflare's challenge treat headless worse.
-[SOURCE: specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts:1] Files persist on
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts:1] Files persist on
 two volumes, `agent-workspace:/workspace` and `agent-profiles:/profiles`, the second "so logins
-survive container restarts". [SOURCE: specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts:1]
+survive container restarts". [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts:1]
 Each per-bot computer gets its own token derived as `HMAC-SHA256(COMPUTER_TOKEN, label)`, so "a Bot
 that reads its own computer's token opens only its own".
-[SOURCE: specs/system-skilled-bots/context/OpenBot-main/shared/computer-token.ts:1]
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-token.ts:1]
 
 **What skilled bots has.** A git worktree for `isolation: worktree`, with the launcher's shared paths
 linked in and a removal path that unlinks links rather than following them.
@@ -166,7 +166,7 @@ sandbox is not a container: `EXECUTOR_PREVENTIVE_SANDBOX_CAPABILITY` is true for
 
 **What OpenBot does.** Approvals "decide when a Bot stops and asks. Sending, sharing, posting and
 deleting ask every time. Paying is always handed to you. Everything else follows your rules."
-[SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:88]
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:88]
 
 **What skilled bots has.** needs-you items: an unattended run that needs a decision "ends instead of
 waiting, and leaves one item the operator answers later", and the item's state is derived from its
@@ -183,7 +183,7 @@ already has the exit vocabulary: exit 5 is "awaiting decision".
 
 **What OpenBot does.** Activity "is the record of what a Bot did: what it read, changed and sent,
 what it was refused, and what you approved. Approvals are the check before an action. Activity is the
-check after." [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:95]
+check after." [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:95]
 
 **What skilled bots has.** A run record with nine blocks, of which `posture` is the only one that
 describes what the run was allowed to do.
@@ -221,7 +221,7 @@ dispatch, 5 awaiting decision. [SOURCE: .skilled/bin/bots.cjs:54]
 
 **What a desktop shell would add that a terminal cannot.** OpenBot's Tauri shell is a 1000×800 window
 wrapping the same web app, with a bundled CLI, an auto-updater and platform signing.
-[SOURCE: specs/system-skilled-bots/context/OpenBot-main/desktop/src-tauri/tauri.conf.json:1] So it adds
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/desktop/src-tauri/tauri.conf.json:1] So it adds
 four things: a window, a bundled CLI, an auto-updater, and OS integration (a microphone on macOS,
 `pkexec` on Linux). Of those, only the auto-updater matters to a small team, and only if the team
 installs the product rather than running it from a checkout.
@@ -242,9 +242,9 @@ than skipped. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/identity.
 
 OpenBot has three roles — `owner`, `admin`, `member` — where "an owner or an admin governs it: its
 people, its sign-in and its policy. A member uses it", and a client reads a role it does not know as a
-member. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:23491] Only `admin`
+member. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:23491] Only `admin`
 and `member` are assignable; `owner` is not.
-[SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:23505]
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:23505]
 
 | Question | Answer | Why |
 | --- | --- | --- |
@@ -365,14 +365,14 @@ to work without a container, and that a bot can be given an app without an OAuth
 
 ## 9. References
 
-- `specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md` — the eight-part frame.
-- `specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml` — the vault, connections, roles.
-- `specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts` and `computer-token.ts` —
+- `specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md` — the eight-part frame.
+- `specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml` — the vault, connections, roles.
+- `specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts` and `computer-token.ts` —
   the computer's container spec and its per-bot token derivation.
-- `specs/system-skilled-bots/context/OpenBot-main/desktop/src-tauri/tauri.conf.json` — the desktop shell.
-- `specs/system-skilled-bots/context/rakazo-main/packages/core/src/integrations/vault.ts` — the
+- `specs/system-skilled-bots/context/repositories/OpenBot-main/desktop/src-tauri/tauri.conf.json` — the desktop shell.
+- `specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/integrations/vault.ts` — the
   liftable secret policy layer.
-- `specs/system-skilled-bots/context/turnstone-main/docs/mcp-oauth.md` — the opt-in per-user OAuth rule.
+- `specs/system-skilled-bots/context/repositories/turnstone-main/docs/mcp-oauth.md` — the opt-in per-user OAuth rule.
 - `.skilled/skills/system-skilled-bots/runtime/lib/` — `state-root.ts`, `identity.ts`, `definition.ts`,
   `run-record.ts`, `needs-you.ts`, `status-index.ts`, `delivery.ts`, `isolation.ts`, `repo-config.ts`.
 - `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts` — the sandbox map.

@@ -1,6 +1,6 @@
 ---
 title: "Decision Capture: Operator Answer Queue for the Next Save"
-description: "Queues question-tool answers for the next full-auto save through live adapters in Claude, Devin, DSH, OpenCode, Pi and Vibe and a save-time sweep in Codex."
+description: "Queues question-tool answers for the next full-auto save through live adapters in Claude, OpenCode, Pi and Vibe and a save-time sweep in Codex."
 trigger_phrases:
   - "decision capture"
   - "operator answer queue"
@@ -33,9 +33,9 @@ The concern key is `decision-capture`. Its switch is `SYSTEM_DECISION_CAPTURE_DI
 
 `pendingRecords` filters out consumed keys. `takeNudge` returns a count only when the pending count has risen since the last notice.
 
-On Claude, the Stop hook runs at the end of every turn and records the session's queued tool answers itself when the transcript tail names exactly one spec folder that holds a `spec.md`. It writes them into that folder's `decision-record.md` and marks their keys consumed, so the nudge that follows stays quiet and no later save offers them again. Each entry starts `Recorded automatically:` and gives no reason, so a person edits the row to add one. When the writer creates the record and `spec.md` has no level marker, it adds one to `spec.md`. A tail with no folder or several, a child session, the concern switch or a failed write leaves the answers pending for the nudge. `SYSTEM_SESSION_LIFECYCLE_DISABLED=1` stops the Claude Stop hook itself, so it turns off both the automatic record and the nudge. Chat candidates always wait for a save.
+On Claude, the Stop hook runs at the end of every turn and records the session's queued tool answers itself when the transcript tail names exactly one spec folder that holds a `spec.md` and that folder is the one the spec gate bound the session to. It writes them into that folder's `decision-record.md` and marks their keys consumed, so the nudge that follows stays quiet and no later save offers them again. Each entry starts `Recorded automatically:` and gives no reason, so a person edits the row to add one. When the writer creates the record and `spec.md` has no level marker, it adds one to `spec.md`. A tail with no folder or several, a folder other than the bound one, a session the gate never bound, a child session, the concern switch or a failed write leaves the answers pending for the nudge. `SYSTEM_SESSION_LIFECYCLE_DISABLED=1` stops the Claude Stop hook itself, so it turns off both the automatic record and the nudge. Chat candidates always wait for a save.
 
-The tail check cannot tell which packet an answer was about. A session that answers in one packet and then reads only another near the end files the answers under the second.
+The tail shows where the session ended, not what each answer was about. A session that answers in one packet and then touches only another near the end names the second, so the binding check sends those answers to a save instead of filing them there. The hook reads the binding through the spec gate's own `readGateState`, so a gate that is switched off or never answered leaves every answer for a save.
 
 `chatCandidatesFromTurns` builds candidates from ordered turns and reports how many candidates it dropped.
 
@@ -47,20 +47,15 @@ The tail check cannot tell which packet an answer was about. A session that answ
 |---|---|---|---|---|
 | Claude | `PostToolUse` on `AskUserQuestion` | `claude/decision-capture-posttooluse.mjs` | `.skilled/hooks/decision-capture/claude/decision-capture-posttooluse.mjs` | No output on success. A command failure can produce a hook-drift notice. |
 | Codex | Save-time sweep | `bin/sweep-codex.mjs` | `.skilled/hooks/decision-capture/bin/sweep-codex.mjs` | Prints a JSON report when the sweep finds work. |
-| Cursor | None | None | None | No adapter or sweep in this folder. |
-| Devin | `PostToolUse` on `^ask_user_question$` | `devin/decision-capture-posttooluse.mjs` | `.skilled/hooks/decision-capture/devin/decision-capture-posttooluse.mjs` | Exits 0 with no output on capture errors. |
 | OpenCode | `tool.execute.after` and `experimental.chat.system.transform` | `opencode/decision-capture.js` | `.opencode/plugins/decision-capture.js` | Adds a system-text reminder when `takeNudge` returns a positive count. |
 | Pi | `tool_result` and `turn_end` | `pi/decision-capture.ts` | `.skilled/hooks/decision-capture/pi/decision-capture.ts` | Shows an info notice only with a UI and a positive pending count. |
-| DSH | `tools/result` for the question tool | `dsh/decision-capture.mjs` | `.skilled/hooks/decision-capture/dsh/decision-capture.mjs` | Logs capture errors. Injects an idle notice when new answers wait. |
 | Vibe | `post_tool` on `ask_user_question` | `vibe/decision-capture-post-tool.mjs` | `.skilled/hooks/decision-capture/vibe/decision-capture-post-tool.mjs` | Exits 0 with no output on success or capture errors. |
 
-Claude and Devin use the `decision-capture` row in `.skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/hook-registry.json`. Both command records set a five-second timeout. The registry sets Claude's fallback to `envelope` and Devin's to `none`. Claude registers in `.claude/settings.json`. Devin registers in `.devin/hooks.v1.json`.
+Claude uses the `decision-capture` row in `.skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/hook-registry.json`. Its command record sets a five-second timeout and the registry sets its fallback to `envelope`. Claude registers in `.claude/settings.json`.
 
-Codex's hook configuration file is `.codex/hooks.json`. It has no `decision-capture` entry. The save command runs `bin/sweep-codex.mjs` against rollout records. Cursor's hook configuration file is `.cursor/hooks.json`. This folder has no Cursor adapter or sweep.
+Codex's hook configuration file is `.codex/hooks.json`. It has no `decision-capture` entry. The save command runs `bin/sweep-codex.mjs` against rollout records.
 
-OpenCode discovers JavaScript plugins from the flat `.opencode/plugins/` folder. Pi loads `.pi/extensions/decision-capture.ts`, which re-exports `pi/decision-capture.ts`. The DSH bundle entry `.dsh/plugins/repo-guards/index.mjs` imports the adapter through `.dsh/plugins/repo-guards/adapters/decision-capture.mjs`. Vibe registers `decision-capture-ask` in `.vibe/hooks.toml`.
-
-The DSH adapter also listens to `session/event` for late replies and `agent/status` for idle reminders. It logs capture errors through the DSH context logger.
+OpenCode discovers JavaScript plugins from the flat `.opencode/plugins/` folder. Pi loads `.pi/extensions/decision-capture.ts`, which re-exports `pi/decision-capture.ts`. Vibe registers `decision-capture-ask` in `.vibe/hooks.toml`.
 
 ---
 
@@ -71,8 +66,6 @@ decision-capture/
 +-- README.md
 +-- bin/
 +-- claude/
-+-- devin/
-+-- dsh/
 +-- lib/
 +-- opencode/
 +-- pi/

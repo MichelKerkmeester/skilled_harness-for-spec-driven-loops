@@ -43,51 +43,76 @@ fn land(app: &mut App<'_, TestBackend>, item: InboxItem) {
     inject_inbox(app, rows);
 }
 
+/// The long reply whose twenty tails wrap over several rows.
+fn long_option() -> String {
+    format!(
+        "the long option {}",
+        (0..20)
+            .map(|index| format!("tail{index:02}"))
+            .collect::<Vec<String>>()
+            .join(" ")
+    )
+}
+
+/// The row whose words, blanks and the cursor mark trimmed off, are this line.
+fn trimmed_row(drawn: &[String], line: &str) -> usize {
+    drawn
+        .iter()
+        .position(|row| row.trim().trim_start_matches('\u{276f}').trim() == line)
+        .unwrap_or_else(|| panic!("no row draws {line:?}: {drawn:#?}"))
+}
+
 /// The drawn rows as one text, so a word can be looked for across a wrap.
 fn frame_text(drawn: &[String]) -> String {
     drawn.join("\n")
 }
 
-/// Enter on no row sends nothing, and a digit picks the row the list shows at that position.
+/// On the card the first `Enter` arms `Approve once` and writes nothing, `Esc` takes it back, and
+/// a digit arms the reply the card shows at that position for the `Enter` that sends it.
 #[test]
 fn ui_05_enter_twice_sends_nothing_and_a_digit_picks_the_shown_row() {
     flow("ui-05-enter-twice", "ok", |app, fx| {
-        select(app, HELLO);
-        press(app, Key::Enter);
-        let overlay = app.state.overlay.as_ref().expect("the overlay opens");
-        assert_eq!(overlay.item_id, ItemId(HELLO.to_string()));
-
+        open(app, HELLO);
         assert_eq!(
             press(app, Key::Enter),
             None,
-            "the second Enter sends no quit"
+            "the arming Enter sends no quit"
         );
         assert_eq!(phase(app), Some(Phase::Idle));
-        assert_eq!(app.state.overlay_view.cursor, None);
-        assert!(app.settle(SETTLE), "the second Enter sends nothing");
+        assert_eq!(app.state.overlay_view.cursor, Some(0));
+        assert!(app.state.overlay_view.armed.is_some());
+        assert!(app.settle(SETTLE), "the arming Enter sends nothing");
         assert!(answers(fx).is_empty(), "{:?}", answers(fx));
+        assert_eq!(press(app, Key::Esc), None);
+        assert!(
+            app.state.overlay_view.armed.is_none(),
+            "Esc takes the arm back"
+        );
 
         let drawn = draw(app);
-        let approve = line_row(&drawn, "    1. Approve once");
-        assert_eq!(drawn[approve + 1].trim_end(), "    2. Deny", "{drawn:#?}");
+        let approve = trimmed_row(&drawn, "1. Approve once");
+        assert_eq!(trimmed_row(&drawn, "2. Deny"), approve + 1, "{drawn:#?}");
         assert_eq!(
-            drawn[approve + 2].trim_end(),
-            "    3. Type an answer…",
+            drawn[approve + 2].trim(),
+            "3. Type an answer\u{2026}",
             "the typed row does not end the decision list: {drawn:#?}"
         );
         for label in [
-            "↑↓ move",
+            "Enter arm",
+            "\u{2191}\u{2193} move",
             "1-9 pick",
             "t type",
             "n deny",
-            "y approve once",
             "Esc close",
         ] {
             assert!(drawn[23].contains(label), "{label}: {}", drawn[23]);
         }
 
         assert_eq!(press(app, Key::Char('2')), None, "the digit sends no quit");
-        assert!(app.settle(SETTLE), "the digit lands");
+        assert!(app.settle(SETTLE), "the digit arms and writes nothing");
+        assert!(answers(fx).is_empty(), "{:?}", answers(fx));
+        assert_eq!(press(app, Key::Enter), None, "the send sends no quit");
+        assert!(app.settle(SETTLE), "the deny lands");
         assert_eq!(answers(fx), vec![answer_line(fx, "deny", HELLO, "deny")]);
     });
 
@@ -98,7 +123,9 @@ fn ui_05_enter_twice_sends_nothing_and_a_digit_picks_the_shown_row() {
         assert_eq!(app.state.overlay_view.cursor, Some(1));
         let drawn = draw(app);
         assert!(
-            drawn.iter().any(|row| row.trim_end() == "  ❯ 2. chat"),
+            drawn
+                .iter()
+                .any(|row| row.trim_end().ends_with("\u{276f} 2. chat")),
             "the cursor mark does not stand on the chosen reply: {drawn:#?}"
         );
 
@@ -109,21 +136,24 @@ fn ui_05_enter_twice_sends_nothing_and_a_digit_picks_the_shown_row() {
         assert_eq!(app.state.overlay_view.cursor, Some(3));
 
         assert_eq!(press(app, Key::Char('1')), None, "the digit sends no quit");
-        assert!(app.settle(SETTLE), "the digit lands");
+        assert_eq!(press(app, Key::Enter), None, "the send sends no quit");
+        assert!(app.settle(SETTLE), "the pick lands");
         assert_eq!(answers(fx), vec![answer_line(fx, "once", DIGEST, "email")]);
     });
 }
-
-/// A digit on a row the view hides moves the cursor there and sends nothing.
+/// A digit on a reply the card folds out of view moves the cursor there and arms it, and the
+/// `Enter` after it sends nothing while the reply stays unseen.
 #[test]
 fn ui_05_a_digit_on_a_hidden_row_moves_the_cursor_and_sends_nothing() {
     flow("ui-05-digit-hidden", "ok", |app, fx| {
         let options: Vec<String> = (1..=12).map(|n| format!("option {n}")).collect();
         land(app, long_item(options));
-        // A body of eighteen rows holds eleven of the panel's lines, so the ninth reply waits
-        // below the view and the digit that names it may not send.
+        // A body of eighteen rows folds the card after the question, so the ninth reply waits
+        // below the fold and the digit that names it may not send.
         app.handle(Msg::Resize { cols: 80, rows: 18 });
         open(app, LONG);
+        let drawn = draw_at(app, 80, 18);
+        assert!(!frame_text(&drawn).contains("9. option 9"), "{drawn:#?}");
 
         assert_eq!(press(app, Key::Char('9')), None, "the digit sends no quit");
         assert!(app.settle(SETTLE), "the digit sends nothing");
@@ -131,26 +161,21 @@ fn ui_05_a_digit_on_a_hidden_row_moves_the_cursor_and_sends_nothing() {
         assert_eq!(app.state.overlay_view.cursor, Some(8));
         assert_eq!(phase(app), Some(Phase::Idle));
 
-        assert_eq!(
-            press(app, Key::Char('9')),
-            None,
-            "the second digit sends no quit"
-        );
-        assert!(app.settle(SETTLE), "the second digit lands");
-        assert_eq!(answers(fx), vec![answer_line(fx, "once", LONG, "option 9")]);
+        assert_eq!(press(app, Key::Enter), None, "the Enter sends no quit");
+        assert!(app.settle(SETTLE), "the Enter sends nothing unseen");
+        assert!(answers(fx).is_empty(), "{:?}", answers(fx));
     });
 }
-
 /// A choice list ends with the typed-answer row, and t opens it from either shape.
 #[test]
 fn ui_03_a_choice_list_ends_with_type_an_answer_and_t_sends_a_typed_line_once() {
     flow("ui-03-type-row", "ok", |app, fx| {
         open(app, DIGEST);
         let drawn = draw(app);
-        let typed = line_row(&drawn, "    4. Type an answer…");
+        let typed = trimmed_row(&drawn, "4. Type an answer\u{2026}");
         assert_eq!(
             typed,
-            line_row(&drawn, "    3. Deny") + 1,
+            trimmed_row(&drawn, "3. Deny") + 1,
             "the typed row does not end the choice list: {drawn:#?}"
         );
         assert!(drawn[23].contains("t type"), "{}", drawn[23]);
@@ -159,7 +184,7 @@ fn ui_03_a_choice_list_ends_with_type_an_answer_and_t_sends_a_typed_line_once() 
         press(app, Key::Char('t'));
         assert_eq!(phase(app), Some(Phase::Typing));
         type_text(app, "both please");
-        press(app, Key::Enter);
+        arm_and_send(app);
         assert!(app.settle(SETTLE), "the typed line lands");
         assert_eq!(
             answers(fx),
@@ -176,71 +201,47 @@ fn ui_03_a_choice_list_ends_with_type_an_answer_and_t_sends_a_typed_line_once() 
         assert!(answers(fx).is_empty(), "{:?}", answers(fx));
     });
 }
-
-/// A long question with twelve options pages, and the last option is picked from the list.
+/// A long question with twelve options folds on a short card and names what it holds back, and on
+/// a screen tall enough for every reply the last one is picked from the list.
 #[test]
 fn ui_04_a_long_question_with_twelve_options_pages_and_picks_the_last_option() {
     flow("ui-04-long-twelve", "ok", |app, fx| {
         let options: Vec<String> = (1..=12).map(|n| format!("option {n}")).collect();
         land(app, long_item(options));
-        // A frame of fifteen rows holds eleven of the panel's lines, so the list pages.
         app.handle(Msg::Resize { cols: 80, rows: 15 });
         open(app, LONG);
-        let (cols, rows) = (80u16, 15u16);
-        // The panel's rule is its first row and the row above the status bar is its last one.
-        let rule = above_panel(&draw_at(app, cols, rows)).len();
-        let floor = rows - 2;
+        let short = draw_at(app, 80, 15);
+        assert!(
+            short
+                .iter()
+                .any(|row| row.trim_start().starts_with('\u{2193}') && row.contains("Ctrl+O")),
+            "the folded card names no hidden line: {short:#?}"
+        );
 
-        let first = draw_at(app, cols, rows);
-        let text = frame_text(&first);
-        let question = long_question();
-        for word in question.split(' ') {
+        app.handle(Msg::Resize {
+            cols: 120,
+            rows: 50,
+        });
+        let tall = draw_at(app, 120, 50);
+        let text = frame_text(&tall);
+        for word in long_question().split(' ') {
             assert!(text.contains(word), "{word} is not drawn");
         }
-        assert!(marker_count(&first, '↑').is_none(), "{first:#?}");
-        let below = marker_count(&first, '↓').unwrap_or_else(|| panic!("{first:#?}"));
-        assert!(below > 0, "the panel counts no hidden row: {first:#?}");
-        assert_eq!(
-            first
-                .iter()
-                .position(|row| row.trim_start().starts_with('↓')),
-            Some(usize::from(floor)),
-            "the marker does not stand on the panel's last row: {first:#?}"
-        );
-
-        press(app, Key::PageDown);
-        let paged = draw_at(app, cols, rows);
-        let above = marker_count(&paged, '↑').unwrap_or_else(|| panic!("{paged:#?}"));
-        assert_eq!(
-            above, below,
-            "the two ends of one page count different rows"
-        );
-        assert_eq!(
-            paged
-                .iter()
-                .position(|row| row.trim_start().starts_with('↑')),
-            Some(rule + 1),
-            "the marker does not stand under the rule: {paged:#?}"
-        );
-        assert!(marker_count(&paged, '↓').is_none(), "{paged:#?}");
-
-        press(app, Key::PageUp);
-        assert_eq!(app.state.overlay_view.top, 0);
-        let back = draw_at(app, cols, rows);
-        assert_eq!(marker_count(&back, '↓'), Some(below), "{back:#?}");
-        assert!(marker_count(&back, '↑').is_none(), "{back:#?}");
+        assert!(text.contains("12. option 12"), "{tall:#?}");
 
         press(app, Key::Up);
         press(app, Key::Up);
         press(app, Key::Up);
         assert_eq!(app.state.overlay_view.cursor, Some(11));
-        let drawn = draw(app);
+        let drawn = draw_at(app, 120, 50);
         assert!(
-            drawn.iter().any(|row| row.contains("❯ 12. option 12")),
+            drawn
+                .iter()
+                .any(|row| row.contains("\u{276f} 12. option 12")),
             "{drawn:?}"
         );
 
-        press(app, Key::Enter);
+        arm_and_send(app);
         assert!(app.settle(SETTLE), "the pick lands");
         assert_eq!(
             answers(fx),
@@ -248,86 +249,73 @@ fn ui_04_a_long_question_with_twelve_options_pages_and_picks_the_last_option() {
         );
     });
 }
-
-/// Enter on a row only partly in view pages toward it and sends nothing.
+/// The arrow that lands on a wrapped reply the window cuts brings the whole reply into view, and
+/// once the page is moved off it again, `Enter` brings it back and sends nothing, so no answer
+/// goes out whose words the operator could not read.
 #[test]
 fn ui_04_enter_on_a_partly_shown_row_pages_and_sends_nothing() {
     flow("ui-04-partly-shown", "ok", |app, fx| {
-        let long_option = format!(
-            "the long option {}",
-            (0..20)
-                .map(|index| format!("tail{index:02}"))
-                .collect::<Vec<String>>()
-                .join(" ")
-        );
         let mut options: Vec<String> = (1..=12).map(|n| format!("option {n}")).collect();
-        options[4] = long_option;
+        options[1] = long_option();
         land(app, long_item(options));
-        // A frame of fifteen rows ends inside the wrapped option, so the row the cursor lands on
-        // is only partly shown and Enter may not send it.
-        app.handle(Msg::Resize { cols: 80, rows: 15 });
+        // At 80 by 24 the card folds inside the wrapped second reply, so the page moves to draw
+        // the whole reply the cursor lands on.
         open(app, LONG);
-
-        for _ in 0..5 {
-            press(app, Key::Down);
-        }
-        assert_eq!(app.state.overlay_view.cursor, Some(4));
+        press(app, Key::Down);
+        press(app, Key::Down);
+        assert_eq!(app.state.overlay_view.cursor, Some(1));
+        let drawn = draw(app);
+        assert!(frame_text(&drawn).contains("tail00"), "{drawn:#?}");
+        assert!(frame_text(&drawn).contains("tail19"), "{drawn:#?}");
+        // Paged up, the window cuts the reply again.
         press(app, Key::PageUp);
-        assert_eq!(
-            app.state.overlay_view.cursor,
-            Some(4),
-            "the page keeps a row it still partly shows"
+        assert!(
+            !bots_tui::layout::chat::card_shows(&app.state, Some(1), false),
+            "{:#?}",
+            draw(app)
         );
 
-        let top = app.state.overlay_view.top;
-        assert_eq!(press(app, Key::Enter), None, "the Enter sends no quit");
+        assert_eq!(
+            press(app, Key::Enter),
+            None,
+            "the arming Enter sends no quit"
+        );
+        assert_eq!(
+            press(app, Key::Enter),
+            None,
+            "the second Enter sends no quit"
+        );
         assert!(app.settle(SETTLE), "the Enter sends nothing");
         assert!(answers(fx).is_empty(), "{:?}", answers(fx));
-        assert_ne!(
-            app.state.overlay_view.top, top,
-            "the view pages toward the row"
-        );
     });
 }
-
-/// Paging a cursor's row out of view drops the cursor, and Enter then sends nothing.
+/// Paging the page away from an armed reply sends nothing, so the `Enter` after the page moved
+/// writes no answer the operator no longer sees.
 #[test]
 fn ui_04_paging_a_cursor_row_out_of_view_drops_the_cursor() {
     flow("ui-04-page-drops-cursor", "ok", |app, fx| {
         let options: Vec<String> = (1..=13).map(|n| format!("option {n}")).collect();
         land(app, long_item(options));
-        // A body of eighteen rows pages past the first reply in one press, so the cursor's row
-        // leaves the view and the key that would send it lets go.
         app.handle(Msg::Resize { cols: 80, rows: 18 });
         open(app, LONG);
 
         press(app, Key::Down);
         assert_eq!(app.state.overlay_view.cursor, Some(0));
         for _ in 0..3 {
-            if app.state.overlay_view.cursor.is_none() {
-                break;
-            }
-            press(app, Key::PageDown);
+            press(app, Key::PageUp);
         }
-        assert_eq!(app.state.overlay_view.cursor, None);
-
+        assert_eq!(press(app, Key::Enter), None, "the Enter sends no quit");
         assert_eq!(press(app, Key::Enter), None, "the Enter sends no quit");
         assert!(app.settle(SETTLE), "the Enter sends nothing");
         assert!(answers(fx).is_empty(), "{:?}", answers(fx));
     });
 }
-
-/// A 400 character question draws every word at 80 by 24, and a long option wraps over several rows.
+/// A 400 character question draws every word on the card at 80 by 24, a long option wraps over
+/// several rows, and on a screen that holds the whole card the last option is picked.
 #[test]
 fn io_01_a_400_character_question_draws_every_word_at_80_by_24_and_long_options_wrap() {
     flow("io-01-long-wrap", "ok", |app, fx| {
-        let long_option = format!(
-            "the long option {}",
-            (0..20)
-                .map(|index| format!("tail{index:02}"))
-                .collect::<Vec<String>>()
-                .join(" ")
-        );
+        let long_option = long_option();
         let last = "the last option".to_string();
         land(
             app,
@@ -341,27 +329,31 @@ fn io_01_a_400_character_question_draws_every_word_at_80_by_24_and_long_options_
         for word in question.split(' ') {
             assert!(text.contains(word), "{word} is not drawn");
         }
-        for word in long_option.split(' ') {
-            assert!(text.contains(word), "{word} is not drawn");
-        }
-        for row in &drawn[4..=18] {
-            if row.contains("Type an answer…") {
-                continue;
-            }
-            assert!(!row.contains('…'), "{row}");
-        }
         let first_tail = drawn
             .iter()
             .position(|row| row.contains("tail00"))
             .expect("the first tail is drawn");
-        let last_tail = drawn
+        let next_tail = drawn
             .iter()
-            .position(|row| row.contains("tail19"))
-            .expect("the last tail is drawn");
-        assert_ne!(first_tail, last_tail, "the long option takes one row");
+            .position(|row| row.contains("tail07"))
+            .expect("the wrapped tail is drawn");
+        assert_ne!(first_tail, next_tail, "the long option takes one row");
+
+        app.handle(Msg::Resize { cols: 80, rows: 30 });
+        let whole = draw_at(app, 80, 30);
+        let text = frame_text(&whole);
+        for word in long_option.split(' ') {
+            assert!(text.contains(word), "{word} is not drawn");
+        }
+        for row in &whole {
+            if row.contains("Type an answer\u{2026}") {
+                continue;
+            }
+            assert!(!row.contains('\u{2026}'), "{row}");
+        }
 
         press(app, Key::Char('3'));
-        press(app, Key::Char('3'));
+        press(app, Key::Enter);
         assert!(app.settle(SETTLE), "the pick lands");
         assert_eq!(
             answers(fx),

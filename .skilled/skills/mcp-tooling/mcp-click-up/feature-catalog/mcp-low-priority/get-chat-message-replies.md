@@ -4,7 +4,7 @@ description: "Read the replies in a chat thread."
 trigger_phrases:
   - "clickup_get_chat_message_replies"
   - "chat thread replies"
-version: 1.0.0.0
+version: 1.0.1.0
 importance_tier: "normal"
 contextType: "implementation"
 ---
@@ -24,7 +24,7 @@ Get threaded replies for a chat message by message_id. Supports pagination. Chat
 | Parameter | Type | Required | Server description |
 |-----------|------|----------|--------------------|
 | `message_id` | string | yes | ID of the chat message to get replies from. |
-| `cursor` | string | no | Cursor for pagination. Use the next_cursor value from the previous response to fetch the next page of results. |
+| `cursor` | string | no | cursor for pagination. Use the next_cursor value from the previous response to fetch the next page of results. |
 | `limit` | number | no | Maximum number of replies to return (1-100). |
 | `content_format` | string (`text/plain`, `text/md`) | no | Response content format. |
 | `workspace_id` | string | no | Workspace ID (digits only). Only needed when you have multiple workspaces. |

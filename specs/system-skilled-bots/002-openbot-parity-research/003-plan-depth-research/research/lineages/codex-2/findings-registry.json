@@ -153,11 +153,11 @@
         "specs/system-skilled-bots/003-openbot-parity-build/009-skills/acceptance-criteria.md:60-67",
         "specs/system-skilled-bots/003-openbot-parity-build/010-conversations/spec.md:41-55, 105-112, 192-203",
         "specs/system-skilled-bots/003-openbot-parity-build/010-conversations/plan.md:62-74, 117-129",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/memory/memories.tsx:48-62, 132-151",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/skills/proposal.ts:73-103",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/skills/proposed-skill.tsx:48-70",
-        "specs/system-skilled-bots/context/OpenBot-main/agent-ag2/tests/test_conversation_contract.py:52-73",
-        "specs/system-skilled-bots/context/turnstone-main/turnstone/cli.py:176-181, 1276-1305",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/memory/memories.tsx:48-62, 132-151",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/skills/proposal.ts:73-103",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/skills/proposed-skill.tsx:48-70",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/agent-ag2/tests/test_conversation_contract.py:52-73",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/cli.py:176-181, 1276-1305",
         "specs/system-skilled-bots/002-openbot-parity-research/003-plan-depth-research/research/lineages/codex-2/steer.md (checked; absent)"
       ]
     },
@@ -172,11 +172,11 @@
         "specs/system-skilled-bots/003-openbot-parity-build/009-skills/acceptance-criteria.md:60-67",
         "specs/system-skilled-bots/003-openbot-parity-build/010-conversations/spec.md:41-55, 105-112, 192-203",
         "specs/system-skilled-bots/003-openbot-parity-build/010-conversations/plan.md:62-74, 117-129",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/memory/memories.tsx:48-62, 132-151",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/skills/proposal.ts:73-103",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/skills/proposed-skill.tsx:48-70",
-        "specs/system-skilled-bots/context/OpenBot-main/agent-ag2/tests/test_conversation_contract.py:52-73",
-        "specs/system-skilled-bots/context/turnstone-main/turnstone/cli.py:176-181, 1276-1305",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/memory/memories.tsx:48-62, 132-151",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/skills/proposal.ts:73-103",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/skills/proposed-skill.tsx:48-70",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/agent-ag2/tests/test_conversation_contract.py:52-73",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/cli.py:176-181, 1276-1305",
         "specs/system-skilled-bots/002-openbot-parity-research/003-plan-depth-research/research/lineages/codex-2/steer.md (checked; absent)"
       ]
     },
@@ -191,11 +191,11 @@
         "specs/system-skilled-bots/003-openbot-parity-build/009-skills/acceptance-criteria.md:60-67",
         "specs/system-skilled-bots/003-openbot-parity-build/010-conversations/spec.md:41-55, 105-112, 192-203",
         "specs/system-skilled-bots/003-openbot-parity-build/010-conversations/plan.md:62-74, 117-129",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/memory/memories.tsx:48-62, 132-151",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/skills/proposal.ts:73-103",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/skills/proposed-skill.tsx:48-70",
-        "specs/system-skilled-bots/context/OpenBot-main/agent-ag2/tests/test_conversation_contract.py:52-73",
-        "specs/system-skilled-bots/context/turnstone-main/turnstone/cli.py:176-181, 1276-1305",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/memory/memories.tsx:48-62, 132-151",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/skills/proposal.ts:73-103",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/skills/proposed-skill.tsx:48-70",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/agent-ag2/tests/test_conversation_contract.py:52-73",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/cli.py:176-181, 1276-1305",
         "specs/system-skilled-bots/002-openbot-parity-research/003-plan-depth-research/research/lineages/codex-2/steer.md (checked; absent)"
       ]
     },
@@ -210,11 +210,11 @@
         "specs/system-skilled-bots/003-openbot-parity-build/009-skills/acceptance-criteria.md:60-67",
         "specs/system-skilled-bots/003-openbot-parity-build/010-conversations/spec.md:41-55, 105-112, 192-203",
         "specs/system-skilled-bots/003-openbot-parity-build/010-conversations/plan.md:62-74, 117-129",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/memory/memories.tsx:48-62, 132-151",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/skills/proposal.ts:73-103",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/skills/proposed-skill.tsx:48-70",
-        "specs/system-skilled-bots/context/OpenBot-main/agent-ag2/tests/test_conversation_contract.py:52-73",
-        "specs/system-skilled-bots/context/turnstone-main/turnstone/cli.py:176-181, 1276-1305",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/memory/memories.tsx:48-62, 132-151",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/skills/proposal.ts:73-103",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/skills/proposed-skill.tsx:48-70",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/agent-ag2/tests/test_conversation_contract.py:52-73",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/cli.py:176-181, 1276-1305",
         "specs/system-skilled-bots/002-openbot-parity-research/003-plan-depth-research/research/lineages/codex-2/steer.md (checked; absent)"
       ]
     },
@@ -258,10 +258,10 @@
         "`specs/system-skilled-bots/002-openbot-parity-research/003-plan-depth-research/research/lineages/codex-2/deep-research-strategy.md`",
         "`specs/system-skilled-bots/002-openbot-parity-research/003-plan-depth-research/research/lineages/codex-2/steer.md` (checked; absent)",
         "Phase docs for 001, 002, 004, 006 and 011 listed in the citations above",
-        "`specs/system-skilled-bots/context/tinychannels-main/crates/tinychannels-runtime/src/channel/adapter.rs:43-103`",
-        "`specs/system-skilled-bots/context/tinychannels-main/crates/tinychannels-bus/src/channel/envelope.rs:37-59`",
-        "`specs/system-skilled-bots/context/OpenGhost-main/routines.js:41-72` (first reference for visible routine lifecycle)",
-        "`specs/system-skilled-bots/context/OpenGhost-main/approval-card.js:4-6,59-89` (first reference for user-facing approval-card hierarchy)"
+        "`specs/system-skilled-bots/context/repositories/tinychannels-main/crates/tinychannels-runtime/src/channel/adapter.rs:43-103`",
+        "`specs/system-skilled-bots/context/repositories/tinychannels-main/crates/tinychannels-bus/src/channel/envelope.rs:37-59`",
+        "`specs/system-skilled-bots/context/repositories/OpenGhost-main/routines.js:41-72` (first reference for visible routine lifecycle)",
+        "`specs/system-skilled-bots/context/repositories/OpenGhost-main/approval-card.js:4-6,59-89` (first reference for user-facing approval-card hierarchy)"
       ]
     },
     {
@@ -274,10 +274,10 @@
         "`specs/system-skilled-bots/002-openbot-parity-research/003-plan-depth-research/research/lineages/codex-2/deep-research-strategy.md`",
         "`specs/system-skilled-bots/002-openbot-parity-research/003-plan-depth-research/research/lineages/codex-2/steer.md` (checked; absent)",
         "Phase docs for 001, 002, 004, 006 and 011 listed in the citations above",
-        "`specs/system-skilled-bots/context/tinychannels-main/crates/tinychannels-runtime/src/channel/adapter.rs:43-103`",
-        "`specs/system-skilled-bots/context/tinychannels-main/crates/tinychannels-bus/src/channel/envelope.rs:37-59`",
-        "`specs/system-skilled-bots/context/OpenGhost-main/routines.js:41-72` (first reference for visible routine lifecycle)",
-        "`specs/system-skilled-bots/context/OpenGhost-main/approval-card.js:4-6,59-89` (first reference for user-facing approval-card hierarchy)"
+        "`specs/system-skilled-bots/context/repositories/tinychannels-main/crates/tinychannels-runtime/src/channel/adapter.rs:43-103`",
+        "`specs/system-skilled-bots/context/repositories/tinychannels-main/crates/tinychannels-bus/src/channel/envelope.rs:37-59`",
+        "`specs/system-skilled-bots/context/repositories/OpenGhost-main/routines.js:41-72` (first reference for visible routine lifecycle)",
+        "`specs/system-skilled-bots/context/repositories/OpenGhost-main/approval-card.js:4-6,59-89` (first reference for user-facing approval-card hierarchy)"
       ]
     }
   ],

@@ -28,17 +28,28 @@
 //
 // An answered prompt is rewritten in place with editMessageText, so the chat
 // shows who answered and how and the keyboard is gone.
+//
+// A Markdown part goes out in the HTML parse mode, each chunk rendered on its
+// own so no tag spans two messages, and a chunk the provider cannot parse goes
+// out once more as plain text. A file part is uploaded with sendDocument after
+// the file passes the attachments check.
 
 import { answerItem } from './answer.js';
-import { actionIdFor, answerFromChat } from './channel-approval.js';
+import { actionIdFor, answerFromChat, notApproverReply } from './channel-approval.js';
+import { CHANNEL_OFFLINE, errorCodeOf, isPreConnectCode, SEND_TIMEOUT_MS } from './channel-errors.js';
+import { FILE_SIZE_MAX, readSendableFile, renderMarkdown, stripMarkdown, uploadTimeoutMs } from './channel-format.js';
 import { mayStartFromChat, pairChat, resolveLink } from './channel-link.js';
 import { chatTarget, enqueueChannel, listQueueEntries, replyKey } from './channel-queue.js';
-import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, writeSeenRecord } from './channel.js';
+import { ATTACHMENTS_REPLY, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, claimAttachmentNotice, createChatPacer, createListenerHealthWriter, cursorParts, landedUnrecorded, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, verbRefusedReply, writeSeenRecord } from './channel.js';
 import { addressedBot, channelConversationId, CHAT_SOURCE, cleanMessageText, removeConversation, RESET_REPLY, resetCommand, storeChannelMessage } from './conversation.js';
+import { createListenerBackoff } from './listener-backoff.js';
+import { raiseListenerRejection } from './needs-you.js';
 import { enqueueFromCheckout } from './request-queue.js';
 import { resolveSecret } from './secrets.js';
 
+import type { PartForm } from './channel-format.js';
 import type { SendErrorWithWait } from './channel-queue.js';
+import type { ListenerRejection } from './needs-you.js';
 import type { SecretStoreOptions } from './secrets.js';
 import type {
   ChannelAdapter,
@@ -50,6 +61,7 @@ import type {
   ChannelSink,
   ChannelStatus,
   ConfiguredChannel,
+  SendCursor,
 } from './channel.js';
 
 // ───────────────────────────────────────────────────────────────────
@@ -65,7 +77,7 @@ export const TELEGRAM_POLL_TIMEOUT_S = 30;
 /** The update kinds the poll asks for. A press is listed so the provider keeps it, because a press is an event once it carries an action id. */
 export const TELEGRAM_ALLOWED_UPDATES: readonly string[] = Object.freeze(['message', 'callback_query']);
 
-/** How long the loop waits after a failed poll, so a provider outage is not a busy loop. */
+/** How long the loop waits after the first failed poll of a row, so a provider outage is not a busy loop. Each further failure doubles it up to the shared cap. */
 export const TELEGRAM_POLL_RETRY_MS = 5_000;
 
 /** How long the loop waits after a conflict, which a second listener causes and a short wait resolves. */
@@ -73,6 +85,15 @@ export const TELEGRAM_CONFLICT_RETRY_MS = 2_000;
 
 /** The most UTF-8 bytes one message may carry, counted in bytes because the provider counts bytes. */
 export const TELEGRAM_CHUNK_BYTES = 4096;
+
+/** The most characters a document caption may carry. */
+export const TELEGRAM_CAPTION_CHARS = 1024;
+
+/** The descriptions of a 400 that refuse a message's markup, so its chunk may go out once more as plain text. */
+const TELEGRAM_PARSE_REFUSAL = /can't parse entities|can't find end of the entity|unsupported start tag|unexpected end tag/i;
+
+/** The descriptions of a 400 that refuse a message's rich form and post nothing: its markup, its keyboard or its length. */
+const TELEGRAM_FORM_REFUSAL = /can't parse entities|can't find end of the entity|unsupported start tag|unexpected end tag|BUTTON_DATA_INVALID|BUTTON_URL_INVALID|reply markup|REPLY_MARKUP|message is too long|MESSAGE_TOO_LONG/i;
 
 /**
  * The line a chat is sent when it names no bot this host runs. It names
@@ -96,6 +117,12 @@ export interface FetchResponseLike {
 export type FetchLike = (
   url: string,
   init: { method: 'POST'; headers: Record<string, string>; body: string; signal?: AbortSignal },
+) => Promise<FetchResponseLike>;
+
+/** The one multipart call shape a file upload makes. The body is a form, so its content type and boundary are set by the call itself. */
+export type UploadLike = (
+  url: string,
+  init: { method: 'POST'; headers: Record<string, string>; body: FormData; signal?: AbortSignal },
 ) => Promise<FetchResponseLike>;
 
 /** What a start probe found, so the listen verb prints one line and picks one exit. */
@@ -122,17 +149,23 @@ export interface TelegramTransportOptions {
   skilledTree?: string;
   secretOptions?: SecretStoreOptions;
   fetch?: FetchLike;
+  /** The multipart call a file upload makes. Defaults to the global fetch. */
+  upload?: UploadLike;
+  /** Roots beside the identity's attachments folder a file part may be read from. None opens the rest of the state root. */
+  fileRoots?: readonly string[];
   sleep?: (ms: number) => Promise<void>;
   now?: () => Date;
   log?: (line: string) => void;
   /** Defaults to TELEGRAM_API_BASE. A test passes its own. */
   apiBase?: string;
+  /** How long one send or edit waits for the provider. Defaults to SEND_TIMEOUT_MS. */
+  sendTimeoutMs?: number;
 }
 
 /** What one poll did. */
 export type PollResult =
   | { ok: true; updates: number; emitted: number }
-  | { ok: false; reason: 'poll-conflict' | 'poll-failed'; detail: string };
+  | { ok: false; reason: 'poll-conflict' | 'poll-failed' | 'poll-rejected'; detail: string };
 
 /** The Telegram adapter, with the probe and the single poll a test drives without a loop. */
 export interface TelegramTransport extends ChannelAdapter {
@@ -142,6 +175,8 @@ export interface TelegramTransport extends ChannelAdapter {
   pollOnce(): Promise<PollResult>;
   /** The offset the next getUpdates sends. */
   offset(): number;
+  /** Why the loop stopped on a rejected token, or null while it has not. */
+  rejection(): ListenerRejection | null;
 }
 
 /** The channel name every record this transport writes carries. */
@@ -190,7 +225,20 @@ interface TelegramMessage {
   date?: unknown;
   message_thread_id?: unknown;
   is_topic_message?: unknown;
+  photo?: unknown;
+  document?: unknown;
+  video?: unknown;
+  voice?: unknown;
+  audio?: unknown;
+  animation?: unknown;
+  video_note?: unknown;
+  sticker?: unknown;
+  location?: unknown;
+  contact?: unknown;
 }
+
+/** The message fields that carry an attachment, so a message holding any of them is answered once per chat. */
+const TELEGRAM_ATTACHMENT_FIELDS: readonly (keyof TelegramMessage)[] = ['photo', 'document', 'video', 'voice', 'audio', 'animation', 'video_note', 'sticker', 'location', 'contact'];
 
 /** The fields of the message a press answers, the part of a callback query this transport reads. */
 interface TelegramCallbackMessage {
@@ -214,7 +262,7 @@ type CallResult =
   | { kind: 'ok'; status: number; body: TelegramBody }
   | { kind: 'refused'; status: number; body: TelegramBody; retryAfterMs: number | null }
   | { kind: 'unreadable'; status: number; retryAfterMs: number | null }
-  | { kind: 'transport'; message: string };
+  | { kind: 'transport'; message: string; code: string | null };
 
 /** A call that did not succeed, the only result a probe line or a send error is built from. */
 type CallFailure = Exclude<CallResult, { kind: 'ok' }>;
@@ -292,6 +340,11 @@ function asRecord(value: unknown): Record<string, unknown> | null {
 // 5. THE TRANSPORT
 // ───────────────────────────────────────────────────────────────────
 
+/** Whether a chat id names a group: Telegram gives every group and supergroup a negative id and every person a positive one. */
+function isGroupChat(chatId: string): boolean {
+  return chatId.trim().startsWith('-');
+}
+
 /**
  * Build the Telegram transport.
  *
@@ -303,10 +356,14 @@ function asRecord(value: unknown): Record<string, unknown> | null {
 export function createTelegramTransport(options: TelegramTransportOptions): TelegramTransport {
   const apiBase = (options.apiBase ?? TELEGRAM_API_BASE).replace(/\/+$/, '');
   const fetchImpl = options.fetch ?? (globalThis.fetch as unknown as FetchLike);
+  const uploadImpl = options.upload ?? (globalThis.fetch as unknown as UploadLike);
   const sleep = options.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
   const now = options.now ?? (() => new Date());
   const log = options.log ?? ((line: string) => { process.stderr.write(`${line}\n`); });
   const secretOptions = options.secretOptions ?? {};
+  const sendTimeoutMs = options.sendTimeoutMs ?? SEND_TIMEOUT_MS;
+  // One pacer per transport, so the chunks of one message and the next message to the same chat share one spacing.
+  const pacer = createChatPacer(CHANNEL_DESCRIPTORS.telegram, { sleep, now });
 
   let running = false;
   let startedAt: string | null = null;
@@ -314,6 +371,7 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
   let sink: ChannelSink = { push: () => {} };
   let nextOffset = 0;
   let controller: AbortController | null = null;
+  let rejected: ListenerRejection | null = null;
 
   // ─── the call ───
 
@@ -359,9 +417,24 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
     try {
       response = await fetchImpl(`${apiBase}/bot${token}/${method}`, init);
     } catch (error: unknown) {
-      return { kind: 'transport', message: error instanceof Error ? error.message : String(error) };
+      return { kind: 'transport', message: error instanceof Error ? error.message : String(error), code: errorCodeOf(error) };
     }
+    return settle(response);
+  };
 
+  /** One multipart provider call, read the same way as a JSON one. */
+  const uploadCall = async (method: string, token: string, form: FormData, signal: AbortSignal): Promise<CallResult> => {
+    let response: FetchResponseLike;
+    try {
+      response = await uploadImpl(`${apiBase}/bot${token}/${method}`, { method: 'POST', headers: {}, body: form, signal });
+    } catch (error: unknown) {
+      return { kind: 'transport', message: error instanceof Error ? error.message : String(error), code: errorCodeOf(error) };
+    }
+    return settle(response);
+  };
+
+  /** Read one provider answer: the body as text, then as JSON, so a body that cannot be read is told apart from one that refuses. */
+  const settle = async (response: FetchResponseLike): Promise<CallResult> => {
     let text: string;
     try {
       text = await response.text();
@@ -451,6 +524,23 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
       now: now(),
     });
     if (!queued.ok) log(`bots: ${CHANNEL} reply not queued: ${queued.reason}`);
+  };
+
+  /**
+   * Take one message that is not text.
+   *
+   * A linked chat is told once that attachments are not supported yet, so the
+   * message is not dropped in silence. Every other sender is dropped without a
+   * reply, the way an unlinked press is, and a redelivery is dropped here.
+   */
+  const takeAttachment = (event: InboundEvent): void => {
+    if (readSeenRecord(options.stateRoot, options.identity, CHANNEL, event.messageId) !== null) return;
+    const link = resolveLink(options.stateRoot, options.identity, CHANNEL, event.chatId, event.senderId);
+    // A damaged links file must not drop a message, so the event stays unacknowledged.
+    if (!link.ok && link.reason !== 'channel-unlinked') throw new Error(`${link.reason}: ${link.detail ?? ''}`);
+    const tell = link.ok && claimAttachmentNotice(options.stateRoot, options.identity, CHANNEL, event.chatId, now());
+    markSeen(event.messageId, null);
+    if (tell) queueReply(ATTACHMENTS_REPLY, event);
   };
 
   // ─── the inbound pipeline ───
@@ -584,11 +674,12 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
 
       // An empty message reaches no bot, so it leaves the request and the reply both null.
       if (text.trim() !== '') {
-        const start = mayStartFromChat(options.stateRoot, options.identity, actor);
+        const start = mayStartFromChat(options.stateRoot, options.identity, actor, CHANNEL_DESCRIPTORS[CHANNEL], 'start');
         if (start !== 'approver') {
+          // A channel whose tier lacks the start verb is refused before the roster is asked.
           // An actor the roster no longer names starts no run, so nothing is queued and the chat is told why.
           // The gate runs before the address check, so the reply is the same for any address.
-          replyText = start === 'roster-missing' ? REPLIES.M17() : REPLIES.M24({ actor });
+          replyText = start === 'roster-missing' ? REPLIES.M17() : start === 'not-approver' ? notApproverReply(options.stateRoot, options.identity, actor, REPLIES.M24({ actor }), now()) : verbRefusedReply({ channel: CHANNEL, verb: 'start' });
         } else if (reset === 'other') {
           // A reset sent to another bot account in a shared chat clears nothing here and is not answered.
         } else if (reset === 'reset') {
@@ -666,10 +757,11 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
   /**
    * Take one update.
    *
-   * A typed message and a press that carries an action id are events. An
-   * edited message, a bot's own message, a sticker and a press that carries no
-   * action id are not, so each is acknowledged with a seen record and the
-   * acknowledge never runs ahead of one.
+   * A typed message and a press that carries an action id are events. A
+   * photo, a file, a voice note or a sticker is an attachment, answered once
+   * per chat. An edited message, a bot's own message and a press that carries
+   * no action id are neither, so each is acknowledged with a seen record and
+   * the acknowledge never runs ahead of one.
    */
   const handleUpdate = (update: TelegramUpdate, token: string): { emitted: boolean } => {
     const messageId = `update:${update.update_id}`;
@@ -696,6 +788,22 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
         void call('sendChatAction', token, typing).catch(() => {});
       }
       return { emitted: taken.emitted };
+    }
+
+    if (message !== undefined && TELEGRAM_ATTACHMENT_FIELDS.some((field) => message[field] !== undefined)) {
+      const chat = message.chat;
+      takeAttachment({
+        messageId,
+        chatId: String(chat?.id ?? ''),
+        threadId: message.is_topic_message === true && typeof message.message_thread_id === 'number' ? String(message.message_thread_id) : null,
+        isGroup: chat?.type !== 'private',
+        senderId: String(message.from?.id ?? chat?.id ?? ''),
+        text: '',
+        actionId: null,
+        timestampUnixMs: (typeof message.date === 'number' ? message.date : 0) * 1000,
+        raw: update,
+      });
+      return { emitted: false };
     }
 
     /**
@@ -767,6 +875,14 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
       }
 
       if (result.kind !== 'ok') {
+        // The probe's own check, so a token revoked while the loop runs is told apart from an outage the same way.
+        if (isStatus(result, 401)) {
+          return {
+            ok: false,
+            reason: 'poll-rejected',
+            detail: redactToken(`getUpdates rejected with HTTP ${result.status} at ${shownUrl('getUpdates', token)}`, token),
+          };
+        }
         if (isStatus(result, 409)) {
           return {
             ok: false,
@@ -809,11 +925,14 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
   /**
    * The error one failed send reports.
    *
-   * A transport error, a server error and an unreadable body each mean the
-   * provider may have taken the message, so each sets sentBeforeError. A rate
+   * A transport error, a timeout, a server error and an unreadable body each
+   * mean the provider may have taken the message, so each sets
+   * sentBeforeError. The one exception is a pre-connect failure before any
+   * chunk landed: nothing left the host, so the queue keeps the entry. A rate
    * limit is the one error worth retrying, and it carries the wait the
    * provider named. Every other refusal sets both flags false, and an earlier
-   * chunk that landed makes sentBeforeError true whatever the later error is.
+   * chunk that landed makes sentBeforeError true whatever the later error is,
+   * unless the caller's cursor recorded it, which `landed` then reads false.
    */
   const sendError = (result: CallFailure, token: string, landed: boolean, method = 'sendMessage'): SendErrorWithWait => {
     const url = shownUrl(method, token);
@@ -826,6 +945,15 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
     });
 
     if (result.kind === 'transport') {
+      if (!landed && isPreConnectCode(result.code)) {
+        return {
+          kind: CHANNEL_OFFLINE,
+          message: redactToken(`Telegram ${method} could not reach ${url}: ${result.message} (${result.code})`, token),
+          unsupported: false,
+          retryable: false,
+          sentBeforeError: false,
+        };
+      }
       return {
         kind: 'transport-error',
         message: redactToken(`Telegram ${method} failed at ${url}: ${result.message}`, token),
@@ -854,10 +982,27 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
       };
     }
 
-    return rejected('rejected', result.status, false, landed);
+    const refusal = rejected('rejected', result.status, false, landed);
+    // Only an answer on the list proves the form itself was refused and nothing posted, so only that one may send the part's fallback.
+    if (!landed && formRefusal(result, method)) refusal.formRefused = true;
+    return refusal;
   };
 
-  const send = async (intent: ChannelOutboundIntent): Promise<ChannelSendResult> => {
+  /**
+   * Whether a refusal proves the rich form was refused and nothing posted. A
+   * message post is all or nothing, so a JSON 400 whose description names the
+   * markup, the keyboard or the length is such a refusal. A document upload
+   * refused with a JSON 400 or 413 sent no document. Every other answer is
+   * off the list.
+   */
+  const formRefusal = (result: CallFailure, method: string): boolean => {
+    if (result.kind !== 'refused') return false;
+    if (method === 'sendDocument') return isStatus(result, 400) || isStatus(result, 413);
+    if (method !== 'sendMessage' || !isStatus(result, 400)) return false;
+    return typeof result.body.description === 'string' && TELEGRAM_FORM_REFUSAL.test(result.body.description);
+  };
+
+  const send = async (intent: ChannelOutboundIntent, cursor?: SendCursor): Promise<ChannelSendResult> => {
     const refused = checkDeclared('telegram', CAPABILITY_MATRIX.telegram, intent);
     if (refused !== null) return refused;
 
@@ -891,23 +1036,30 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
       const chunks = splitUtf8Bytes(intent.text, TELEGRAM_CHUNK_BYTES);
       const suffix = typeof intent.editSuffix === 'string' && intent.editSuffix !== '' ? `\n\n${intent.editSuffix}` : '';
       const text = fitUtf8Head(chunks[chunks.length - 1], suffix, TELEGRAM_CHUNK_BYTES);
-      const result = await call('editMessageText', token, {
-        chat_id: intent.conversationId,
-        message_id: Number(target),
-        text,
-      });
+      // The pacing wait comes first, so the send timeout starts only once the post is allowed.
+      await pacer.wait(intent.conversationId, isGroupChat(intent.conversationId));
+      const result = await call(
+        'editMessageText',
+        token,
+        { chat_id: intent.conversationId, message_id: Number(target), text },
+        AbortSignal.timeout(sendTimeoutMs),
+      );
       if (result.kind !== 'ok') return { ok: false, error: sendError(result, token, false, 'editMessageText') };
       return { ok: true, receipt: { platformMessageIds: [target], primaryPlatformMessageId: target } };
     }
 
-    // The text is sent as it was queued, never re-rendered, as plain text with no parse mode.
-    const chunks = splitUtf8Bytes(intent.text, TELEGRAM_CHUNK_BYTES);
+    if (intent.kind === 'file') return sendFile(intent, token, cursor);
+
+    // The text is cut as it was queued. A plain part goes out with no parse mode, and a Markdown part has each chunk rendered on its own. A resumed send posts the parts the first send cut.
+    const { parts: chunks, fromPart } = cursorParts(() => splitUtf8Bytes(intent.text, TELEGRAM_CHUNK_BYTES), cursor);
     const itemId = intent.kind === 'buttons' ? intent.itemId : null;
     const labels = itemId !== null && intent.choices !== null ? buttonLabels(intent.choices) : null;
+    const markdown = intent.markdown === true;
 
     const platformMessageIds: string[] = [];
-    for (let index = 0; index < chunks.length; index += 1) {
-      const payload: Record<string, unknown> = { chat_id: intent.conversationId, text: chunks[index] };
+    for (let index = fromPart; index < chunks.length; index += 1) {
+      const payload: Record<string, unknown> = { chat_id: intent.conversationId, text: markdown ? renderMarkdown(chunks[index], 'telegram-html') : chunks[index] };
+      if (markdown) payload.parse_mode = 'HTML';
       // A reply to a message sent in a forum topic is posted into that topic.
       if (typeof intent.chatThreadId === 'string' && intent.chatThreadId !== '') payload.message_thread_id = Number(intent.chatThreadId);
       // The buttons ride the last chunk, so a press always answers the message that ends the prompt.
@@ -917,14 +1069,82 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
         };
       }
 
-      const result = await call('sendMessage', token, payload);
-      if (result.kind !== 'ok') return { ok: false, error: sendError(result, token, platformMessageIds.length > 0) };
+      await pacer.wait(intent.conversationId, isGroupChat(intent.conversationId));
+      let result = await call('sendMessage', token, payload, AbortSignal.timeout(sendTimeoutMs));
+      let form: PartForm | undefined = markdown ? 'markdown' : undefined;
+      // A chunk the provider cannot parse was refused whole and nothing of it landed, so it goes out once more as plain text and the message is never lost to its markup.
+      if (markdown && result.kind === 'refused' && isStatus(result, 400) && typeof result.body.description === 'string' && TELEGRAM_PARSE_REFUSAL.test(result.body.description)) {
+        delete payload.parse_mode;
+        payload.text = stripMarkdown(chunks[index]);
+        form = 'plain';
+        await pacer.wait(intent.conversationId, isGroupChat(intent.conversationId));
+        result = await call('sendMessage', token, payload, AbortSignal.timeout(sendTimeoutMs));
+      }
+      if (result.kind !== 'ok') return { ok: false, error: sendError(result, token, landedUnrecorded(cursor, platformMessageIds.length)) };
 
-      const messageId = asRecord(result.body.result)?.message_id;
-      platformMessageIds.push(String(messageId));
+      const messageId = String(asRecord(result.body.result)?.message_id);
+      platformMessageIds.push(messageId);
+      cursor?.landed(index, messageId, form);
     }
 
     return { ok: true, receipt: { platformMessageIds, primaryPlatformMessageId: platformMessageIds[0] } };
+  };
+
+  /** A refusal of a file before any byte left the host, which the queue answers with the part's link. */
+  const fileRefused = (kind: string, message: string): ChannelSendResult => ({
+    ok: false,
+    error: { kind, message, unsupported: false, retryable: false, sentBeforeError: false, formRefused: true },
+  });
+
+  /**
+   * Upload one file as a document, with the start of the part's text as its
+   * caption and any text past the caption cap as messages after it.
+   *
+   * The file must pass the attachments check and fit the provider's cap, and
+   * it is read through one descriptor before the upload. The upload gets time
+   * scaled to its size. A refusal that proves nothing was sent lets the part
+   * fall to its link, and any answer that may mean the document arrived
+   * reads as one that may have landed, so it is never uploaded twice.
+   */
+  const sendFile = async (intent: ChannelOutboundIntent, token: string, cursor: SendCursor | undefined): Promise<ChannelSendResult> => {
+    const points = [...intent.text];
+    const caption = points.slice(0, TELEGRAM_CAPTION_CHARS).join('');
+    const rest = points.slice(TELEGRAM_CAPTION_CHARS).join('');
+    // The first part is the caption the document carries, and the text past the cap follows as its own parts.
+    const { parts, fromPart } = cursorParts(() => [caption, ...(rest === '' ? [] : splitUtf8Bytes(rest, TELEGRAM_CHUNK_BYTES))], cursor);
+
+    const platformMessageIds: string[] = [];
+    if (fromPart === 0) {
+      const policy = { stateRoot: options.stateRoot, identity: options.identity, extraRoots: options.fileRoots };
+      const file = readSendableFile(intent.filePath ?? '', policy, FILE_SIZE_MAX.telegram ?? 0);
+      if (!file.ok) return fileRefused(file.reason, `Telegram sendDocument refused the file: ${file.detail ?? file.reason}`);
+
+      const form = new FormData();
+      form.set('chat_id', intent.conversationId);
+      form.set('document', new Blob([file.value.bytes]), file.value.name);
+      if (parts[0] !== '') form.set('caption', parts[0]);
+      if (typeof intent.chatThreadId === 'string' && intent.chatThreadId !== '') form.set('message_thread_id', intent.chatThreadId);
+
+      await pacer.wait(intent.conversationId, isGroupChat(intent.conversationId));
+      const result = await uploadCall('sendDocument', token, form, AbortSignal.timeout(uploadTimeoutMs(file.value.bytes.byteLength, sendTimeoutMs)));
+      if (result.kind !== 'ok') return { ok: false, error: sendError(result, token, false, 'sendDocument') };
+      const messageId = String(asRecord(result.body.result)?.message_id);
+      platformMessageIds.push(messageId);
+      cursor?.landed(0, messageId);
+    }
+
+    for (let index = Math.max(1, fromPart); index < parts.length; index += 1) {
+      const payload: Record<string, unknown> = { chat_id: intent.conversationId, text: parts[index] };
+      if (typeof intent.chatThreadId === 'string' && intent.chatThreadId !== '') payload.message_thread_id = Number(intent.chatThreadId);
+      await pacer.wait(intent.conversationId, isGroupChat(intent.conversationId));
+      const result = await call('sendMessage', token, payload, AbortSignal.timeout(sendTimeoutMs));
+      if (result.kind !== 'ok') return { ok: false, error: sendError(result, token, landedUnrecorded(cursor, platformMessageIds.length)) };
+      const messageId = String(asRecord(result.body.result)?.message_id);
+      platformMessageIds.push(messageId);
+      cursor?.landed(index, messageId, 'plain');
+    }
+
+    return { ok: true, receipt: { platformMessageIds, primaryPlatformMessageId: platformMessageIds[0] ?? '' } };
   };
 
   // ─── the loop ───
@@ -933,13 +1153,46 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
     running = true;
     startedAt = now().toISOString();
     sink = next;
+    const backoff = createListenerBackoff(TELEGRAM_POLL_RETRY_MS);
+    const health = createListenerHealthWriter({ stateRoot: options.stateRoot, identity: options.identity, channel: CHANNEL, log, now });
 
     while (running) {
       const result = await pollOnce();
-      if (result.ok) continue;
-      if (result.reason === 'poll-failed') log(`bots: telegram ${result.detail}`);
+      if (result.ok) {
+        health.ok();
+        const failures = backoff.succeed();
+        if (failures > 0) log(`bots: telegram recovered after ${failures} failed polls`);
+        continue;
+      }
+
+      // A rejected token never heals on its own, so the loop ends with one notice instead of polling forever.
+      if (result.reason === 'poll-rejected') {
+        health.rejected();
+        const raised = raiseListenerRejection({
+          stateRoot: options.stateRoot,
+          identity: options.identity,
+          channel: CHANNEL,
+          fix: `set a new one with bots secret set ${options.secretName}`,
+          detail: result.detail,
+          now: now(),
+        });
+        rejected = raised.ok
+          ? { itemId: raised.value.itemId, detail: result.detail }
+          : { itemId: null, detail: raised.detail === undefined ? raised.reason : `${raised.reason}: ${raised.detail}` };
+        running = false;
+        break;
+      }
+
       if (!running) break;
-      await sleep(result.reason === 'poll-conflict' ? TELEGRAM_CONFLICT_RETRY_MS : TELEGRAM_POLL_RETRY_MS);
+      // Another poller holding the token is not an outage, so a conflict keeps its own short wait and no log line.
+      if (result.reason === 'poll-conflict') {
+        await sleep(TELEGRAM_CONFLICT_RETRY_MS);
+        continue;
+      }
+      health.failed();
+      const step = backoff.fail();
+      if (step.first) log(`bots: telegram ${result.detail}`);
+      await sleep(step.waitMs);
     }
   };
 
@@ -961,5 +1214,6 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
     probe,
     pollOnce,
     offset: () => nextOffset,
+    rejection: () => rejected,
   };
 }

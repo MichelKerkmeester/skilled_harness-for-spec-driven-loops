@@ -8,9 +8,8 @@
 // the payload dispatch inside the hook itself, which decides whether a runtime's tool event even
 // reaches the rule engine. A runtime whose tool label or project-directory field the hook does not
 // recognise is silently approved — an advisory that never fires reads exactly like a clean command,
-// so the gap is invisible without an end-to-end spawn. Cursor delivers its shell surface as tool_name
-// "Shell" and its project root in workspace_roots[0], a shape neither Claude ("Bash"/cwd) nor Codex
-// ("exec"/cwd) use; before this coverage that shape was dropped at the gate for every Cursor command.
+// so the gap is invisible without an end-to-end spawn. Claude delivers its shell surface as tool_name
+// "Bash" with its project root in cwd, and Codex delivers the same shape as "exec".
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -106,37 +105,7 @@ function runHook(payload) {
 const SCOPED_DROP = 'git commit --only src -m x';
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 3. CURSOR SHELL PAYLOAD — THE GAP THIS SUITE EXISTS FOR
-// ─────────────────────────────────────────────────────────────────────────────
-
-test('a Cursor Shell payload with workspace_roots reaches the advisory', () => {
-  const dir = violatingRepo();
-  // No `cwd` on this payload: the project root travels only in workspace_roots[0], the shape
-  // that was dropped before the hook learned Cursor. If the fix regressed, stdout would be empty.
-  const out = runHook({
-    tool_name: 'Shell',
-    tool_input: { command: SCOPED_DROP },
-    workspace_roots: [dir],
-  });
-  assert.match(out, /sk-git advisory/, 'Cursor Shell command must be advised');
-  assert.match(out, /commit-scope-drops-untracked/, 'the scoped-drop rule must be the one shown');
-});
-
-test('a whitespace-only Cursor workspace root falls through instead of resolving a bogus dir', () => {
-  const dir = violatingRepo();
-  // A blank root must be treated as absent; cwd then carries the real project directory. This
-  // guards the trim() branch so a pathological payload cannot resolve rules from "   ".
-  const out = runHook({
-    tool_name: 'Shell',
-    tool_input: { command: SCOPED_DROP },
-    workspace_roots: ['   '],
-    cwd: dir,
-  });
-  assert.match(out, /sk-git advisory/, 'a blank workspace root must fall back to cwd, not silence the hook');
-});
-
-// ─────────────────────────────────────────────────────────────────────────────
-// 4. EXISTING RUNTIMES STILL ADVISE — NO REGRESSION
+// 3. EXISTING RUNTIMES STILL ADVISE — NO REGRESSION
 // ─────────────────────────────────────────────────────────────────────────────
 
 test('a Claude Bash payload still reaches the advisory', () => {
@@ -152,44 +121,32 @@ test('a Codex exec payload still reaches the advisory', () => {
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 5. SILENCE WHERE IT BELONGS — NO NEW FALSE POSITIVES
+// 4. SILENCE WHERE IT BELONGS — NO NEW FALSE POSITIVES
 // ─────────────────────────────────────────────────────────────────────────────
 
-test('a Cursor Shell non-git command stays silent', () => {
+test('a non-git command stays silent', () => {
   const dir = violatingRepo();
-  const out = runHook({
-    tool_name: 'Shell',
-    tool_input: { command: 'ls -la src' },
-    workspace_roots: [dir],
-  });
+  const out = runHook({ tool_name: 'Bash', tool_input: { command: 'ls -la src' }, cwd: dir });
   assert.equal(out, '', 'a non-git command must never advise');
 });
 
 test('an unrecognised tool_name stays silent', () => {
   const dir = violatingRepo();
-  const out = runHook({
-    tool_name: 'Read',
-    tool_input: { command: SCOPED_DROP },
-    workspace_roots: [dir],
-  });
+  const out = runHook({ tool_name: 'Read', tool_input: { command: SCOPED_DROP }, cwd: dir });
   assert.equal(out, '', 'a non-shell tool surface must never advise');
 });
 
-test('a Cursor Shell git command outside a repository stays silent', () => {
+test('a git command outside a repository stays silent', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'git-advisory-norepo-'));
   cleanup.push(dir);
-  // workspace_roots points at a real directory that is not a git repo. Resolving the project dir
-  // from workspace_roots and finding no repo must fail open, proving the resolution ran.
-  const out = runHook({
-    tool_name: 'Shell',
-    tool_input: { command: SCOPED_DROP },
-    workspace_roots: [dir],
-  });
+  // cwd points at a real directory that is not a git repo. Resolving the project directory and
+  // finding no repository must fail open, proving the resolution ran.
+  const out = runHook({ tool_name: 'Bash', tool_input: { command: SCOPED_DROP }, cwd: dir });
   assert.equal(out, '', 'no repository at the resolved root must fail open');
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 6. DECLARED DECISION POINTS — PATTERN RULES AND gh COMMANDS
+// 5. DECLARED DECISION POINTS — PATTERN RULES AND gh COMMANDS
 // ─────────────────────────────────────────────────────────────────────────────
 
 test('opening a pull request reaches the shipped finish rule, and reading one stays silent', () => {

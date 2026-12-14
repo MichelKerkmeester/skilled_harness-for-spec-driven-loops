@@ -14,10 +14,13 @@
       "claude dark theme",
       "claude code dark theme",
       "claude day palette",
+      "claude code dark layout match",
+      "bots tui design md",
       "claude dark theme plan",
       "claude code dark theme plan",
       "claude dark theme tasks",
       "claude dark theme acceptance criteria",
+      "claude dark theme operator decisions",
       "claude dark theme implementation summary"
     ],
     "key_topics": [
@@ -27,12 +30,12 @@
       "code",
       "day",
       "palette",
-      "plan",
-      "tasks",
-      "acceptance",
-      "criteria",
-      "implementation",
-      "summary"
+      "layout",
+      "match",
+      "bots",
+      "tui",
+      "design",
+      "plan"
     ],
     "importance_tier": "normal",
     "status": "complete",
@@ -41,7 +44,9 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "decision-record.md",
       "implementation-summary.md",
+      "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/decision-record.md",
       ".skilled/skills/system-skilled-bots/skilled-bot-status/references/terminal-screen.md",
       ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
       ".skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/themes-and-theme-list.md"
@@ -69,6 +74,12 @@
         "name": "acceptance-criteria.md",
         "kind": "doc",
         "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
         "source": "derived"
       },
       {
@@ -120,13 +131,13 @@
         "source": "derived"
       },
       {
-        "name": "Measured Behavior",
+        "name": "Reopened Scope The",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
       },
       {
-        "name": "In Scope",
+        "name": "Measured Behavior",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -184,17 +195,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Verification Protocol",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The bots terminal screen draws every role from one style sheet, `runtime/bots-tui/src/style/sheet.rs`",
     "created_at": "2026-12-11T15:40:55Z",
-    "last_save_at": "2026-12-11T17:45:33.905Z",
+    "last_save_at": "2026-12-12T17:23:47.331Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -202,15 +207,17 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ef105cb66911d38217ba01ce99fd43b3e4799010b401d46c2bbc6f38207c880e",
+    "source_fingerprint": "sha256:8743096ba8490d91d2b49f39536e0e6e576d29df7924db39842672c2b46c42c8",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "6c556ea40ef2b1dd3bababf521c26a8eb1df99d34a0e6bed5d53e780f1b9b1db",
-      "plan.md": "b9a537bb905452ecd14b46b358a952f453d3b5efa889cb1b063423ce224d0d82",
-      "tasks.md": "f1ff23689d4defd36641b4e1981273ab2f1bc98e34b82267732ac1e7215e7b66",
-      "implementation-summary.md": "07b05fc1966ad874e3753590bc0c299d13b7381d133d4dc2b63de4d8d4745c54"
+      "spec.md": "0d59276c38756ecc89f86e26227c089d5c702e83a495388fa98e639402ef306c",
+      "plan.md": "9d7e5f3a81e70612a54a7c6a6ceeb6d8adc92a7c7c9ca09a30ac00568128e568",
+      "tasks.md": "5b02c60faa06be4701ee63aa7b6e080c8a0b2c08d1f5cd5e46ebd73cfdfac445",
+      "decision-record.md": "89c6ee838fad1cacdbeaf973f18bcc4c63cdd871d5ff2d56f0501f64a0c01df8",
+      "implementation-summary.md": "d1d7711eef6af8a1756d5d51dd52691243926983d953a419a5054d5dd1e61cef"
     },
     "last_active_at": null
   }

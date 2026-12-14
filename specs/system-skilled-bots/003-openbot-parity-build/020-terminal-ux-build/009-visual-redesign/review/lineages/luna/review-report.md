@@ -15,7 +15,7 @@
   - R10-P1-001: Confirmed P1: a comprehensive single test is possible, but the acceptance threshold cannot distinguish it from only one of the three named VR-15 tests.
 - Review scope: plan review of the 58-path pre-bound target; no build or test suite was run because implementation is not part of this design-review phase.
 - Coverage limits: generated frame TXT/PNG files, the renderer implementation, mobile key routing, and live-device behavior were outside the declared review scope.
-- Operator review focus (verbatim): Review the terminal redesign design package before the operator approves it. Cover: (1) every VR row is buildable against the bots-tui crate as it is, with the reads, files, tests and key limits it names; (2) the 58 target frames in design/mockups (read the .txt and open the PNGs) agree with visual-spec.md rules, sizes and each other; (3) the conversation text, approval, composer, status and footer read like Claude Code (research/claude-code-shapes.md) with Orca's sidebar, and nothing copies an Anthropic mark; (4) Orca citations against specs/system-skilled-bots/context/orca-main (MIT), lifted parts named for THIRD_PARTY_NOTICES; (5) the Orca phone terminal: grids, key bytes, taps, keyboard; (6) collisions with siblings 001 to 008 of 020 and the parent decisions; (7) acceptance rows and goal criteria can fail. No code is built yet, so judge the plan, not missing code.
+- Operator review focus (verbatim): Review the terminal redesign design package before the operator approves it. Cover: (1) every VR row is buildable against the bots-tui crate as it is, with the reads, files, tests and key limits it names; (2) the 58 target frames in design/mockups (read the .txt and open the PNGs) agree with visual-spec.md rules, sizes and each other; (3) the conversation text, approval, composer, status and footer read like Claude Code (research/claude-code-shapes.md) with Orca's sidebar, and nothing copies an Anthropic mark; (4) Orca citations against specs/system-skilled-bots/context/repositories/orca-main (MIT), lifted parts named for THIRD_PARTY_NOTICES; (5) the Orca phone terminal: grids, key bytes, taps, keyboard; (6) collisions with siblings 001 to 008 of 020 and the parent decisions; (7) acceptance rows and goal criteria can fail. No code is built yet, so judge the plan, not missing code.
 - Terminal gates:
 - evidence: pass — all-findings-cited (digest 94c73169956f195283ce761c1f990ef1995c70e9056de3e316f92810bfc1c5da).
 - scope: pass — all-findings-in-scope (digest f40843b983a0e44b2afa49d1cfcbd1c8b93cf9ba0839363824e19e452985309d).
@@ -1906,7 +1906,7 @@ None.
 - .skilled/crates/bots-tui/src/state.rs:3004
 - .skilled/crates/bots-tui/src/state.rs:3010
 - .skilled/crates/bots-tui/src/view/overlay.rs:177
-- specs/system-skilled-bots/context/orca-main/LICENSE:12
+- specs/system-skilled-bots/context/repositories/orca-main/LICENSE:12
 - .skilled/skills/system-skilled-bots/THIRD_PARTY_NOTICES.md:5
 - specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/spec.md
 - specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/goal.md

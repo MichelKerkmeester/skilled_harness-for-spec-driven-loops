@@ -30,7 +30,7 @@
     ".skilled/crates/bots-tui/src/state.rs:3004",
     ".skilled/crates/bots-tui/src/state.rs:3010",
     ".skilled/crates/bots-tui/src/view/overlay.rs:177",
-    "specs/system-skilled-bots/context/orca-main/LICENSE:12",
+    "specs/system-skilled-bots/context/repositories/orca-main/LICENSE:12",
     ".skilled/skills/system-skilled-bots/THIRD_PARTY_NOTICES.md:5"
   ],
   "findingsCount": 3,
@@ -170,7 +170,7 @@
         "evidence": [
           "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/acceptance-criteria.md:81",
           "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/spec.md:208",
-          "specs/system-skilled-bots/context/orca-main/LICENSE:12",
+          "specs/system-skilled-bots/context/repositories/orca-main/LICENSE:12",
           ".skilled/skills/system-skilled-bots/THIRD_PARTY_NOTICES.md:5"
         ],
         "summary": "AC-016 checks the section heading and copyright string, but not the permission text required by the named MIT notice convention."
@@ -204,7 +204,7 @@
       "research/research.md",
       ".skilled/crates/bots-tui/src/state.rs",
       ".skilled/crates/bots-tui/src/view/overlay.rs",
-      "specs/system-skilled-bots/context/orca-main/LICENSE",
+      "specs/system-skilled-bots/context/repositories/orca-main/LICENSE",
       ".skilled/skills/system-skilled-bots/THIRD_PARTY_NOTICES.md"
     ],
     "selectionReason": "The review-scope file pre-binds the target docs and crate state surfaces; user-named Orca license and notice files were read only as supporting traceability context.",
@@ -294,7 +294,7 @@
       "targetRefs": [
         "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/acceptance-criteria.md:81",
         "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/spec.md:208",
-        "specs/system-skilled-bots/context/orca-main/LICENSE:12",
+        "specs/system-skilled-bots/context/repositories/orca-main/LICENSE:12",
         ".skilled/skills/system-skilled-bots/THIRD_PARTY_NOTICES.md:5"
       ],
       "bugClass": "third_party_license_notice",
@@ -306,7 +306,7 @@
           "result": "AC-016 checks only section heading and copyright text; the source license requires the permission notice and the repository convention copies the full first-source license.",
           "evidenceRefs": [
             "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/acceptance-criteria.md:81",
-            "specs/system-skilled-bots/context/orca-main/LICENSE:12",
+            "specs/system-skilled-bots/context/repositories/orca-main/LICENSE:12",
             ".skilled/skills/system-skilled-bots/THIRD_PARTY_NOTICES.md:5"
           ]
         }

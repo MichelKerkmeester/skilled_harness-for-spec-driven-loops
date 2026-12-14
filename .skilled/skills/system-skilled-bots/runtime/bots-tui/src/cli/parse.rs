@@ -13,7 +13,8 @@ use std::process::{Command, Stdio};
 
 use crate::ids::{BotId, Surface};
 use crate::model::{
-    ActivityPayload, ConversationList, InboxPayload, RoutinesPayload, StatusPayload, Transcript,
+    ActivityPayload, BoardPayload, ConversationList, GrantsPayload, InboxPayload, RoutinesPayload,
+    RunShowPayload, StatusPayload, TimelinePayload, Transcript,
 };
 use crate::state::Payload;
 
@@ -56,6 +57,12 @@ pub fn parse_payload(surface: Surface, stdout: &str) -> Result<Payload, String> 
                 serde_json::from_str(stdout).map_err(|error| no_payload(verb, &error))?;
             check_version(verb, payload.version)?;
             Ok(Payload::Routines(payload.routines))
+        }
+        Surface::Board => {
+            let payload: BoardPayload =
+                serde_json::from_str(stdout).map_err(|error| no_payload(verb, &error))?;
+            check_version(verb, payload.version)?;
+            Ok(Payload::Board(payload.rows))
         }
         Surface::Chat => Err(
             "bots-ui: chat --transcript --json is read for one bot, not as a surface".to_string(),
@@ -112,6 +119,58 @@ pub fn parse_conversations(bot: &BotId, stdout: &str) -> Result<Payload, String>
         ));
     }
     Ok(Payload::Conversations(payload.conversations))
+}
+
+/// Parses one bot's timeline payload and checks it is that bot's in a version this build reads.
+///
+/// # Errors
+///
+/// Returns an error when the stdout does not parse as a timeline or speaks a contract version
+/// newer than this build reads. A timeline that names another bot is an error too, so a slow read
+/// of the bot shown before never draws on the one shown now.
+pub fn parse_timeline(bot: &BotId, stdout: &str) -> Result<Payload, String> {
+    let payload: TimelinePayload =
+        serde_json::from_str(stdout).map_err(|error| no_payload("show", &error))?;
+    check_version("show", payload.version)?;
+    if payload.bot_id != bot.0 {
+        return Err(format!(
+            "bots-ui: show --json printed bot {}, not {}",
+            payload.bot_id, bot.0
+        ));
+    }
+    Ok(Payload::Timeline(payload))
+}
+
+/// Parses the live grants payload in a version this build reads.
+///
+/// # Errors
+///
+/// Returns an error when the stdout does not parse as a grants list or speaks a contract version
+/// newer than this build reads.
+pub fn parse_grants(stdout: &str) -> Result<Payload, String> {
+    let payload: GrantsPayload =
+        serde_json::from_str(stdout).map_err(|error| no_payload("grants list", &error))?;
+    check_version("grants list", payload.version)?;
+    Ok(Payload::Grants(payload.grants))
+}
+
+/// Parses one run's detail and checks it is the run asked for, in a version this build reads.
+///
+/// # Errors
+///
+/// Returns an error when the stdout does not parse as a run's detail, speaks a contract version
+/// newer than this build reads, or names another run, so a slow read never fills another run's page.
+pub fn parse_run(run_id: &str, stdout: &str) -> Result<Payload, String> {
+    let payload: RunShowPayload =
+        serde_json::from_str(stdout).map_err(|error| no_payload("runs show", &error))?;
+    check_version("runs show", payload.version)?;
+    if payload.run.run_id != run_id {
+        return Err(format!(
+            "bots-ui: runs show --json printed run {}, not {run_id}",
+            payload.run.run_id
+        ));
+    }
+    Ok(Payload::Run(Box::new(payload.run)))
 }
 
 /// The line a read composes when its stdout does not parse.

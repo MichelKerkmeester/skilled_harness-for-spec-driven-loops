@@ -41,10 +41,9 @@ const VERSION_TIMEOUT_MS = 10_000;
 const PROBE_MAX_BUFFER_BYTES = 20 * 1024 * 1024;
 const DETAIL_MAX_CHARS = 200;
 
-// dsh and vibe write harness state into their own home even for `--version`, so the version
+// vibe writes harness state into its own home even for `--version`, so the version
 // probe points that home inside the probe root instead of the operator's.
 const VERSION_HOME_ENV = Object.freeze({
-  'cli-deepseek-harness': 'DSH_HOME',
   'cli-mistral-vibe': 'VIBE_HOME',
 });
 

@@ -12,11 +12,18 @@ These files are what `bots channel setup <channel>` prints and uses. The step sh
 
 | File | What it holds |
 |---|---|
-| `slack-app-manifest.yaml` | Socket Mode on, the Messages tab on, interactivity on, bot scopes `chat:write` and `im:history`, bot event `message.im` |
+| `slack-app-manifest.yaml` | Socket Mode on, the Messages tab on, interactivity on, bot scopes `chat:write`, `files:write` and `im:history`, bot event `message.im` |
 | `telegram.md` | The manual steps, what setup does, the vault names and how remove undoes it for Telegram |
 | `slack.md` | The manual steps, what setup does, the vault names and how remove undoes it for Slack |
 | `signal.md` | The manual steps, what setup does, the vault names and how remove undoes it for Signal |
 | `whatsapp.md` | The manual steps, what setup does, the vault names and how remove undoes it for WhatsApp |
+| `ntfy.md` | The manual steps, what setup does, the vault names and how remove undoes it for ntfy |
+| `matrix.md` | The manual steps, what setup does, the vault names, the encryption limit and how remove undoes it for Matrix |
+| `discord.md` | The manual steps, what setup does, the vault names and how remove undoes it for Discord |
+| `sms.md` | The manual steps, what setup does, the vault names, the numbers-only answer rule and how remove undoes it for SMS through Twilio |
+| `teams.md` | The manual steps, what setup does, the vault names and how remove undoes it for Microsoft Teams |
+| `webpush.md` | The manual steps, what setup does, the vault names and how remove undoes it for web push |
+| `email.md` | The manual steps, what setup does, the vault names, the trust rule and how remove undoes it for email |
 
 ---
 

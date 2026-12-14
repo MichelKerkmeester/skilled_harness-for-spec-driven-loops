@@ -13,14 +13,12 @@ scope:
   component: Code Mode
   source: .skilled/skills/mcp-code-mode
   manual_config: .utcp_config.json
-  allowed_runtimes: [opencode, claude, codex, cursor, pi, devin]
+  allowed_runtimes: [opencode, claude, codex, pi]
   runtime_config_files:
     opencode: [opencode.json]
     claude: [.mcp.json, .claude/mcp.json]
     codex: [.codex/config.toml]
-    cursor: [.cursor/mcp.json]
     pi: [.pi/mcp.json]
-    devin: [.devin/mcp_config.json]
 
 # Server inventory for this workflow. The mutation-class gate
 # (scripts/check-mcp-mutation-class.sh) reads its own manifest,
@@ -37,7 +35,7 @@ servers:
 inputs:
   runtime:
     flag: "--runtime"
-    values: [opencode, claude, codex, cursor, pi, devin]
+    values: [opencode, claude, codex, pi]
     default: all
 
 invariants:
@@ -96,7 +94,7 @@ workflow:
     activities:
       - "Set the Code Mode command to node and include .skilled/bin/mcp-code-mode-launcher.cjs in its command arguments."
       - "Set UTCP_CONFIG_FILE to .utcp_config.json in the Code Mode environment."
-      - "When --runtime is unset, register all seven project config files. When set, limit registration to that runtime; claude covers both .mcp.json and .claude/mcp.json. Preserve unrelated entries."
+      - "When --runtime is unset, register all five project config files. When set, limit registration to that runtime; claude covers both .mcp.json and .claude/mcp.json. Preserve unrelated entries."
       - "Parse JSON runtime files with node. Parse Codex TOML with Python tomllib when available; if unavailable, report unvalidated and do not claim validation passed."
       - "Request explicit approval for each runtime file before editing it."
 

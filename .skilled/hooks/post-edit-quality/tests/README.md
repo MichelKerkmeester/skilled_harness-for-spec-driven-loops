@@ -1,6 +1,6 @@
 ---
 title: "Post-Edit Quality Tests: Router and Adapter Suites"
-description: "node --test suites for the shared router, the DSH adapter and the Codex and Devin PostToolUse adapters."
+description: "node --test suites for the shared router and the Codex PostToolUse adapter."
 trigger_phrases:
   - "post edit quality tests"
   - "checker dispatch tests"
@@ -14,9 +14,9 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-`.skilled/hooks/post-edit-quality/tests/` holds the `node --test` suites for the post-edit quality concern. Most cases build a temporary project tree, so checker dispatch and project-root lookup run against a fixture. The router and DSH suites load the code in the same process. The Codex and Devin suites spawn their adapter as a child process.
+`.skilled/hooks/post-edit-quality/tests/` holds the `node --test` suites for the post-edit quality concern. Most cases build a temporary project tree, so checker dispatch and project-root lookup run against a fixture. The router suite loads the code in the same process. The Codex suite spawns its adapter as a child process.
 
-The router suite covers checker resolution, the extension table, the missing-checker notice and router silence. The DSH suite covers parity with a direct core call and the fail-open throw policy. The Codex suite covers `edit` and the Devin suite covers `write` and `edit`. Both check that a read raises no finding and check the finding each adapter prints for an edit.
+The router suite covers checker resolution, the extension table, the missing-checker notice and router silence. The Codex suite covers `edit`, checks that a read raises no finding and checks the finding the adapter prints for an edit.
 
 ---
 
@@ -31,7 +31,7 @@ node --test .skilled/hooks/post-edit-quality/tests/
          ▼                     ▼
 ┌──────────────────┐  ┌──────────────────┐
 │ in process       │  │ child process    │
-│ router, DSH      │  │ Codex, Devin     │
+│ router           │  │ Codex            │
 └────────┬─────────┘  └────────┬─────────┘
          │                     │
          └──────────┬──────────┘
@@ -52,9 +52,7 @@ The folder is flat. Each file is one `node --test` suite.
 | File | Responsibility |
 |---|---|
 | `post-edit-router.test.cjs` | The shared router: checker resolution, the extension table, the missing-checker notice and router silence. |
-| `dsh-post-edit-quality.test.mjs` | The DSH adapter on a fake context: parity with a direct core call and the fail-open throw policy. |
 | `codex-post-edit-quality.test.cjs` | The Codex adapter, spawned as a child process against a fixture project. |
-| `devin-post-edit-quality.test.cjs` | The Devin adapter, spawned as a child process against a fixture project. |
 
 ---
 
@@ -74,11 +72,9 @@ The router reads the extensions it dispatches from the checker's family table an
 
 The silence case swaps the process streams and the console methods, then asserts each one stayed empty.
 
-The Codex and Devin suites spawn their adapter with `process.execPath`, so each case sees the exit status a runtime sees. The child gets a copy of the environment with these disable names removed: `SYSTEM_HOOKS_DISABLED`, `MK_HOOKS_DISABLED`, `SK_CODE_POST_EDIT_QUALITY_DISABLED` and `MK_POST_EDIT_QUALITY_DISABLED`. `HOOK_FLAGS_CONFIG` points at a file in the fixture that does not exist, so a persisted switch cannot turn the hook into a silent no-op.
+The Codex suite spawns its adapter with `process.execPath`, so each case sees the exit status a runtime sees. The child gets a copy of the environment with these disable names removed: `SYSTEM_HOOKS_DISABLED`, `MK_HOOKS_DISABLED`, `SK_CODE_POST_EDIT_QUALITY_DISABLED` and `MK_POST_EDIT_QUALITY_DISABLED`. `HOOK_FLAGS_CONFIG` points at a file in the fixture that does not exist, so a persisted switch cannot turn the hook into a silent no-op.
 
-Each fixture carries a comment with an ADR reference, which the checker flags. The Codex suite asserts the advisory as plain text on stdout. The Devin suite reads it from `hookSpecificOutput.additionalContext`, and a clean edit prints nothing at all. A read event is the negative control in both suites, and both send a non-string `file_path` beside a valid `filePath` to prove the path is not lost.
-
-The DSH suite registers the adapter on a fake context from the shared helpers. One case compares the adapter with a direct core call on a plain text file, then asserts the accepted result comes back unchanged. The other gives the adapter a core that throws, asserts `ERROR_POLICY` is `fail-open` and keeps the accepted result with one log line.
+Each fixture carries a comment with an ADR reference, which the checker flags. The Codex suite asserts the advisory as plain text on stdout and a clean edit prints nothing. A read event is the negative control, and the fixture sends a non-string `file_path` beside a valid `filePath` to prove the path is not lost.
 
 ---
 
@@ -95,7 +91,7 @@ Expected result: `pass 15` and `fail 0`, with exit status 0.
 Run one suite while you work on it.
 
 ```bash
-node --test .skilled/hooks/post-edit-quality/tests/dsh-post-edit-quality.test.mjs
+node --test .skilled/hooks/post-edit-quality/tests/codex-post-edit-quality.test.cjs
 ```
 
 Expected result: `pass 2` and `fail 0`, with exit status 0.
@@ -106,7 +102,4 @@ Expected result: `pass 2` and `fail 0`, with exit status 0.
 
 - [the concern README](../README.md): the runtime coverage table and the switch table.
 - [the shared router](../lib/post-edit-router.cjs): the module the router suite exercises and each adapter calls.
-- [the DSH adapter](../dsh/post-edit-quality.mjs): the module the DSH suite registers on a fake context.
 - [the Codex adapter](../codex/post-edit-quality.cjs): the file the Codex suite spawns.
-- [the Devin adapter](../devin/post-edit-quality.cjs): the file the Devin suite spawns.
-- [the shared test helpers](../../shared/tests/README.md): the fake context and temporary directory helpers the DSH suite uses.

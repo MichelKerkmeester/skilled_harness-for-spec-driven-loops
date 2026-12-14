@@ -1,7 +1,7 @@
 ---
 title: "Lib: the quality runner's modules"
 description: "The modules the quality entry points require: the spawner and workspace guard run-check.cjs, the bounded parallel node --check helper, the gate modules quality-gate.cjs runs, the config reader quality-config.cjs with the four modules behind it, and the comment_hygiene Python package."
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # Lib
@@ -18,7 +18,7 @@ The gate's own work sits in the gate modules beside it, one concern each, from t
 
 `../check-comment-hygiene.sh` stays the entry, and it keeps the violation table its callers read out of its text. The scanner it drives sits in the `comment_hygiene/` package beside this file, one module per concern, imported from the entry's own real path so no install step is needed and a checker copied without the package fails closed.
 
-The shared post-edit dispatch module is `.skilled/hooks/post-edit-quality/lib/post-edit-router.cjs`, where the Claude, Codex and Devin adapters call it, so those adapters cannot drift on which checker runs for a given edited file.
+The shared post-edit dispatch module is `.skilled/hooks/post-edit-quality/lib/post-edit-router.cjs`, where the Claude and Codex adapters call it, so those adapters cannot drift on which checker runs for a given edited file.
 
 ---
 

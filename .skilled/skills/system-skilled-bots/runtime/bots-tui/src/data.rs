@@ -70,6 +70,28 @@ pub enum Job {
         /// The bot the list belongs to.
         bot: BotId,
     },
+    /// One read of a bot's timeline.
+    Show {
+        /// The bot whose timeline to read.
+        bot: BotId,
+        /// The generation the read is issued at.
+        generation: u64,
+    },
+    /// One read of the live standing grants.
+    Grants {
+        /// The generation the read is issued at.
+        generation: u64,
+    },
+    /// One revoke of a standing grant, a write like the answer.
+    Revoke {
+        /// The grant to revoke.
+        grant_id: String,
+    },
+    /// One read of a run's detail.
+    RunShow {
+        /// The run to read.
+        run_id: String,
+    },
     /// One rename of a conversation, a write like the answer.
     Rename {
         /// The bot the conversation belongs to.
@@ -178,6 +200,19 @@ impl Worker {
             },
             Effect::ChatSendTo { .. } => return,
             Effect::ListConversations { bot } => Job::Conversations { bot: bot.clone() },
+            Effect::FetchShow { bot, generation } => Job::Show {
+                bot: bot.clone(),
+                generation: *generation,
+            },
+            Effect::FetchGrants { generation } => Job::Grants {
+                generation: *generation,
+            },
+            Effect::RevokeGrant { grant_id } => Job::Revoke {
+                grant_id: grant_id.clone(),
+            },
+            Effect::FetchRun { run_id } => Job::RunShow {
+                run_id: run_id.clone(),
+            },
             Effect::RenameConversation {
                 bot,
                 conversation,
@@ -192,7 +227,7 @@ impl Worker {
             // The loop stops the process itself, so no worker ever runs this effect.
             Effect::Suspend => return,
             // The loop hands the terminal to the editor itself.
-            Effect::OpenEditor { .. } => return,
+            Effect::OpenEditor { .. } | Effect::EditFile { .. } => return,
             // The loop lists the files on a thread of its own.
             Effect::ListFiles { .. } => return,
             // The loop copies on its own, so a copy never reaches the read worker.
@@ -287,7 +322,7 @@ fn first_write(queue: &VecDeque<Job>) -> usize {
         .position(|job| {
             matches!(
                 job,
-                Job::Answer { .. } | Job::Verb { .. } | Job::Rename { .. }
+                Job::Answer { .. } | Job::Verb { .. } | Job::Rename { .. } | Job::Revoke { .. }
             )
         })
         .unwrap_or(0)
@@ -397,6 +432,29 @@ fn run_job(program: &Program, tx: &Sender<Msg>, shutting_down: &Arc<AtomicBool>,
             let outcome = cli::chat_list(program, &bot, shutting_down.as_ref());
             let _ = tx.send(Msg::ConversationsListed { bot, outcome });
         }
+        Job::Show { bot, generation } => {
+            let outcome = cli::show(program, &bot, shutting_down.as_ref());
+            let _ = tx.send(Msg::Shown {
+                bot,
+                generation,
+                outcome,
+            });
+        }
+        Job::Grants { generation } => {
+            let outcome = cli::grants(program, shutting_down.as_ref());
+            let _ = tx.send(Msg::GrantsListed {
+                generation,
+                outcome,
+            });
+        }
+        Job::Revoke { grant_id } => {
+            let outcome = cli::revoke_grant(program, &grant_id, shutting_down.as_ref());
+            let _ = tx.send(Msg::Revoked { grant_id, outcome });
+        }
+        Job::RunShow { run_id } => {
+            let outcome = cli::run_show(program, &run_id, shutting_down.as_ref());
+            let _ = tx.send(Msg::RunShown { run_id, outcome });
+        }
         Job::Rename {
             bot,
             conversation,
@@ -434,12 +492,19 @@ fn abandon(program: &Program, queue: VecDeque<Job>) {
             Job::Verb { verb, bot } => {
                 let _ = cli::send_verb_detached(program, verb, &bot);
             }
+            // A revoke the operator confirmed is a write like a verb, so it still lands.
+            Job::Revoke { grant_id } => {
+                let _ = cli::revoke_detached(program, &grant_id);
+            }
             // A rename left queued at quit is dropped: a title is the operator's to retype, and a
             // detached rename could land after a later one.
             Job::Fetch { .. }
             | Job::FetchRefresh { .. }
             | Job::FetchConversation { .. }
             | Job::Conversations { .. }
+            | Job::Show { .. }
+            | Job::Grants { .. }
+            | Job::RunShow { .. }
             | Job::Rename { .. } => {}
         }
     }

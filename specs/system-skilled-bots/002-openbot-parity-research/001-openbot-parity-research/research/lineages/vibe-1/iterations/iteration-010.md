@@ -11,16 +11,16 @@ Frontier node F-2-008 (depth 2, scope OpenBot-main/api/openapi/learning.yaml, .s
 5. Read the skill-advisor's trust gate and exit codes, which is the only existing write gate a proposal could pass through.
 
 ## Findings
-1. `LearningProposal` requires `id`, `runId`, `operation`, `status`, `title`, `description`, `reason`, `createdAt`, `reviewedAt` and `publishedSkillId`. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi/learning.yaml:2124]
-2. `runId` is "The run that proposed it." [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi/learning.yaml:2142]
-3. `operation` is `add | update | remove` — "Whether it adds a skill, changes one, or removes one." [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi/learning.yaml:2146]
-4. `status` is `pending_review | approved | rejected`. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi/learning.yaml:2150]
-5. `publishedSkillId` is "The skill an approval published. Null until approved." [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi/learning.yaml:2167]
-6. `LearningProposalDetail` adds `files` — "Every file the skill would hold", each `{path, content}` — and `insights`, each `{id, statement, impact}`, described as "What Learning noticed that led to it." [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi/learning.yaml:2186]
-7. Evidence is a separate read, not an embedded field: "Read each insight's evidence on its own", served by `/settings/learning/insights/{insightId}/evidence`. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi/learning.yaml:2188] [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi/learning.yaml:1224]
-8. Approve "publishes the skill change to every Bot that learns there. Approving it again answers the same review. Only an administrator may. Recorded on the audit trail." [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi/learning.yaml:1130]
-9. Reject publishes nothing: "Rejecting it again answers the same review; rejecting an approved one is refused." [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi/learning.yaml:1181]
-10. Both review calls take an `IdempotencyKey` and answer 409 `LearningProposalReviewed` for a proposal already reviewed. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi/learning.yaml:1141] [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi/learning.yaml:1163]
+1. `LearningProposal` requires `id`, `runId`, `operation`, `status`, `title`, `description`, `reason`, `createdAt`, `reviewedAt` and `publishedSkillId`. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi/learning.yaml:2124]
+2. `runId` is "The run that proposed it." [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi/learning.yaml:2142]
+3. `operation` is `add | update | remove` — "Whether it adds a skill, changes one, or removes one." [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi/learning.yaml:2146]
+4. `status` is `pending_review | approved | rejected`. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi/learning.yaml:2150]
+5. `publishedSkillId` is "The skill an approval published. Null until approved." [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi/learning.yaml:2167]
+6. `LearningProposalDetail` adds `files` — "Every file the skill would hold", each `{path, content}` — and `insights`, each `{id, statement, impact}`, described as "What Learning noticed that led to it." [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi/learning.yaml:2186]
+7. Evidence is a separate read, not an embedded field: "Read each insight's evidence on its own", served by `/settings/learning/insights/{insightId}/evidence`. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi/learning.yaml:2188] [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi/learning.yaml:1224]
+8. Approve "publishes the skill change to every Bot that learns there. Approving it again answers the same review. Only an administrator may. Recorded on the audit trail." [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi/learning.yaml:1130]
+9. Reject publishes nothing: "Rejecting it again answers the same review; rejecting an approved one is refused." [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi/learning.yaml:1181]
+10. Both review calls take an `IdempotencyKey` and answer 409 `LearningProposalReviewed` for a proposal already reviewed. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi/learning.yaml:1141] [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi/learning.yaml:1163]
 11. Skilled has no proposal mechanism at all: no `proposals/` folder exists under `.skilled/skills/`, and no SKILL.md mentions one. [SOURCE: .skilled/skills/ (find for proposal directories, 0 hits)]
 12. The one existing gate a proposal would pass through is the skill-advisor's trust gate: `skill_graph_propagate_enhances` is trusted only for a real apply write (`mode=apply` with `dryRun` not `true`), and report, propose and dry-run calls stay read-safe. [SOURCE: .skilled/skills/system-skill-advisor/SKILL.md:85]
 13. A refused trusted mutation exits 64. [SOURCE: .skilled/skills/system-skill-advisor/SKILL.md:94]
@@ -46,9 +46,9 @@ Frontier node F-2-008 (depth 2, scope OpenBot-main/api/openapi/learning.yaml, .s
 - Partial success: none.
 
 ## Sources Consulted
-- specs/system-skilled-bots/context/OpenBot-main/api/openapi/learning.yaml:2124-2260
-- specs/system-skilled-bots/context/OpenBot-main/api/openapi/learning.yaml:1122-1230
-- specs/system-skilled-bots/context/OpenBot-main/api/openapi/learning.yaml:224-260
+- specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi/learning.yaml:2124-2260
+- specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi/learning.yaml:1122-1230
+- specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi/learning.yaml:224-260
 - .skilled/skills/ (find for proposal directories)
 - .skilled/skills/system-skill-advisor/SKILL.md:80-95
 

@@ -10,8 +10,8 @@ The ranking pass: order the collected opportunities by value to the operator aga
 2. The key map's own approval line reads `| **Approved** | Met |`, so the map is a closed contract rather than a draft that a new row may edit freely. [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/016-improvement-research/004-claude-code-ui-parity/design/key-map.md:266]
 3. UI-30 is the only unbuilt UI row that a 018 child owns, and it waits on child 013's grant store, so it cannot be ranked as a row this crate can build alone. [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/016-improvement-research/004-claude-code-ui-parity/design/interaction-spec.md:839]
 4. UI-31 is deferred with no owner of the payload field it reads, so it is not a buildable row and is excluded from the ranking rather than ranked low. [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/016-improvement-research/004-claude-code-ui-parity/design/interaction-spec.md:862]
-5. turnstone is Apache-2.0, which makes its line-buffered markdown renderer the one surveyed artefact whose code can be lifted, with its notice. [SOURCE: specs/system-skilled-bots/context/turnstone-main/pyproject.toml:10]
-6. openhuman-tui is GPL-3.0, so its diff overlay is a pattern to mirror and never code to lift. [SOURCE: specs/system-skilled-bots/context/openhuman-main/LICENSE:1]
+5. turnstone is Apache-2.0, which makes its line-buffered markdown renderer the one surveyed artefact whose code can be lifted, with its notice. [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/pyproject.toml:10]
+6. openhuman-tui is GPL-3.0, so its diff overlay is a pattern to mirror and never code to lift. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1]
 7. lazygit is MIT, so its undo and filter patterns are liftable with notice, and the same holds for the other MIT terminal applications surveyed. [SOURCE: https://github.com/jesseduffield/lazygit]
 8. The crate depends on six crates, ratatui, crossterm, serde, serde_json, unicode-width and libc, so a markdown renderer has to be hand-written rather than pulled in as a dependency. [SOURCE: .skilled/crates/bots-tui/Cargo.toml:18]
 9. The transcript already wraps every message line to the pane width minus four columns, so markdown rendering is a styling pass over lines that already exist rather than a new layout. [SOURCE: .skilled/crates/bots-tui/src/state.rs:3615]
@@ -50,8 +50,8 @@ Value is the operator's gain: High when the surface is one the operator meets on
 - specs/system-skilled-bots/003-openbot-parity-build/016-improvement-research/004-claude-code-ui-parity/design/key-map.md:266
 - specs/system-skilled-bots/003-openbot-parity-build/016-improvement-research/004-claude-code-ui-parity/design/interaction-spec.md:839
 - specs/system-skilled-bots/003-openbot-parity-build/016-improvement-research/004-claude-code-ui-parity/design/interaction-spec.md:862
-- specs/system-skilled-bots/context/turnstone-main/pyproject.toml:10
-- specs/system-skilled-bots/context/openhuman-main/LICENSE:1
+- specs/system-skilled-bots/context/repositories/turnstone-main/pyproject.toml:10
+- specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1
 - https://github.com/jesseduffield/lazygit
 - .skilled/crates/bots-tui/Cargo.toml:18
 - .skilled/crates/bots-tui/src/state.rs:1374

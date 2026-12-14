@@ -1,1 +1,0 @@
-../../.skilled/commands/design/chart.md

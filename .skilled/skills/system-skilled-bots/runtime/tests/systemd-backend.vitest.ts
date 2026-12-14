@@ -8,14 +8,14 @@
 // systemctl, so nothing here ever installs a unit on the host that runs it.
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { translateCron } from '../lib/cron-translator.js';
-import { defaultSeams, disableSchedule, enableSchedule, installSchedule, uninstallSchedule } from '../lib/installer.js';
-import { renderBotPlist, renderDrainPlist, renderListenPlist } from '../lib/plist-render.js';
+import { defaultSeams, disableSchedule, enableSchedule, INTAKE_TUNNEL_ID, INTAKE_TUNNEL_NAME, installSchedule, uninstallSchedule } from '../lib/installer.js';
+import { renderBotPlist, renderDrainPlist, renderListenPlist, renderTunnelPlist } from '../lib/plist-render.js';
 import { parsePlistXml, renderSystemdUnits, systemdOnCalendar } from '../lib/systemd-render.js';
 import { systemdSeams } from '../lib/systemd-seams.js';
 import { cleanupTemp, isolatedEnv, tempDir, tempRepo, tempSkilledTree, writeConfig } from './support.js';
@@ -81,12 +81,44 @@ describe('systemd unit rendering', () => {
     expect(units.trigger).toBe('com.skilled.bots.acme-tool.drain.path');
   });
 
-  it('renders a kept-alive listener as a restarting service with no timer', () => {
+  it('renders a kept-alive listener as a service restarted on failure only, with no timer', () => {
     const plist = must(renderListenPlist({ ...FIXED, label: 'com.skilled.bots.acme-tool.listen-telegram', channel: 'telegram', throttleSeconds: 60 }));
     const units = must(renderSystemdUnits(must(parsePlistXml(plist))));
     expect(units.service).toBe(golden('listen.service'));
+    expect(units.service).toContain('Restart=on-failure\n');
+    expect(units.service).not.toContain('Restart=always');
     expect(units.timer).toBeNull();
     expect(units.trigger).toBe('com.skilled.bots.acme-tool.listen-telegram.service');
+  });
+
+  it('renders the intake tunnel as a service restarted after any exit that runs the named tunnel to the intake port, byte for byte', () => {
+    const input = {
+      label: 'com.skilled.bots.acme-tool.tunnel-intake',
+      toolPath: '/usr/bin/cloudflared',
+      checkoutRoot: FIXED.checkoutRoot,
+      logPath: FIXED.logPath,
+      throttleSeconds: 60,
+      stateHome: FIXED.stateHome,
+      pinned: FIXED.pinned,
+      tunnel: { kind: 'named' as const, name: INTAKE_TUNNEL_NAME },
+      originPort: 47800,
+    };
+    const units = must(renderSystemdUnits(must(parsePlistXml(must(renderTunnelPlist(input))))));
+    expect(units.service).toBe(golden('tunnel-intake.service'));
+    expect(units.service).toContain('ExecStart="/usr/bin/cloudflared" "tunnel" "--url" "http://127.0.0.1:47800" "run" "skilled-bots-intake"\n');
+    expect(units.service).toContain('Restart=always\n');
+    expect(units.service).not.toContain('--token');
+    expect(units.timer).toBeNull();
+    expect(units.trigger).toBe('com.skilled.bots.acme-tool.tunnel-intake.service');
+    // The port reaches the argument vector, so a privileged or broken one is refused before any unit is written.
+    expect(renderTunnelPlist({ ...input, originPort: 80 })).toEqual({ ok: false, reason: 'tunnel-origin-invalid' });
+    expect(renderTunnelPlist({ ...input, originPort: 47800.5 })).toEqual({ ok: false, reason: 'tunnel-origin-invalid' });
+  });
+
+  it('keeps a job kept alive after any exit on Restart=always and refuses a KeepAlive shape it has no unit form for', () => {
+    const job = must(parsePlistXml(must(renderListenPlist({ ...FIXED, label: 'com.skilled.bots.acme-tool.listen-telegram', channel: 'telegram', throttleSeconds: 60 }))));
+    expect(must(renderSystemdUnits({ ...job, KeepAlive: true })).service).toContain('Restart=always\n');
+    expect(renderSystemdUnits({ ...job, KeepAlive: { NetworkState: true } })).toEqual({ ok: false, reason: 'systemd-job-invalid', detail: 'KeepAlive' });
   });
 
   it('maps every launchd calendar key, with Sunday as 0 or 7 and an absent key as every value', () => {
@@ -161,6 +193,8 @@ describe('systemd unit rendering', () => {
 class FakeSystemctl {
   calls: string[][] = [];
   enabled = new Set<string>();
+  /** What the user manager's environment holds, one NAME=value per line, or null when the read fails. */
+  environment: string | null = 'HOME=/home/bots\nPATH=/usr/bin:/bin\n';
   run = (args: string[]): CommandResult => {
     this.calls.push(args);
     const [verb = '', ...rest] = args;
@@ -178,6 +212,8 @@ class FakeSystemctl {
         return this.enabled.has(unit) ? { status: 0, stdout: 'enabled\n', stderr: '' } : { status: 1, stdout: 'disabled\n', stderr: '' };
       case 'show':
         return { status: 0, stdout: 'ActiveState=inactive\nExecMainStartTimestampMonotonic=0\nExecMainStatus=0\n', stderr: '' };
+      case 'show-environment':
+        return this.environment === null ? { status: 1, stdout: '', stderr: 'Failed to connect to bus' } : { status: 0, stdout: this.environment, stderr: '' };
       default:
         return { status: 64, stdout: '', stderr: `unknown verb ${verb}` };
     }
@@ -235,7 +271,45 @@ describe('the installer through systemd seams', () => {
     expect(existsSync(join(world.unitDir, `${label}.timer`))).toBe(false);
     expect(existsSync(installed.plistPaths[0] as string)).toBe(false);
     // Every systemctl call is a user-manager call, so no step ever needs root.
-    expect(world.systemctl.calls.every((call) => ['daemon-reload', 'enable', 'disable', 'is-enabled', 'show'].includes(call[0] as string))).toBe(true);
+    expect(world.systemctl.calls.every((call) => ['daemon-reload', 'enable', 'disable', 'is-enabled', 'show', 'show-environment'].includes(call[0] as string))).toBe(true);
+  });
+
+  it('refuses a job the user manager would start with a metered key, and installs it under --metered', () => {
+    const world = linuxWorld();
+    world.systemctl.environment = 'HOME=/home/bots\nOPENAI_API_KEY=value-never-read\n';
+    const refused = installSchedule(world.input());
+    expect(refused).toMatchObject({ ok: false, reason: 'metered-key-in-unit' });
+    expect(!refused.ok && refused.detail).toContain('OPENAI_API_KEY');
+    expect(!refused.ok && refused.detail).not.toContain('value-never-read');
+    // Refused before the move, so neither a job document nor a unit was written.
+    expect(existsSync(world.unitDir) ? readdirSync(world.unitDir) : []).toEqual([]);
+    const jobs = join(world.home, '.config', 'skilled-bots', 'jobs');
+    expect(existsSync(jobs) ? readdirSync(jobs).filter((name) => name.endsWith('.plist')) : []).toEqual([]);
+
+    const installed = must(installSchedule(world.input({ metered: true })));
+    expect(existsSync(installed.plistPaths[0] as string)).toBe(true);
+  });
+
+  it('installs tunnel:intake through systemctl --user, sending to the port its install names', () => {
+    const world = linuxWorld();
+    const tool = join(tempDir('bots-tool-'), 'cloudflared');
+    writeFileSync(tool, '#!/bin/sh\nexit 0\n');
+    chmodSync(tool, 0o755);
+    const installed = must(installSchedule(world.input({ botId: INTAKE_TUNNEL_ID, toolPath: tool, port: 48123 })));
+    const label = installed.labels[0] as string;
+    expect(label.endsWith('.tunnel-intake')).toBe(true);
+    must(enableSchedule(world.input({ botId: INTAKE_TUNNEL_ID })));
+    expect(readdirSync(world.unitDir)).toEqual([`${label}.service`]);
+    const unit = readFileSync(join(world.unitDir, `${label}.service`), 'utf8');
+    expect(unit).toContain(`ExecStart="${tool}" "tunnel" "--url" "http://127.0.0.1:48123" "run" "skilled-bots-intake"\n`);
+    expect([...world.systemctl.enabled]).toEqual([`${label}.service`]);
+  });
+
+  it('refuses scheduler-env-unreadable when the user manager environment cannot be read', () => {
+    const world = linuxWorld();
+    world.systemctl.environment = null;
+    expect(installSchedule(world.input())).toMatchObject({ ok: false, reason: 'scheduler-env-unreadable' });
+    expect(existsSync(world.unitDir) ? readdirSync(world.unitDir) : []).toEqual([]);
   });
 
   it('picks systemd on Linux and launchd on macOS, and builds the Linux seams without calling systemctl', () => {

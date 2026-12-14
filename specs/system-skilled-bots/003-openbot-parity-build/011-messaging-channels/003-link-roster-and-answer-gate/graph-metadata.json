@@ -207,7 +207,7 @@
     ],
     "causal_summary": "Nothing links a chat identity to a person, so a message from a chat cannot be attributed to an actor and nothing says who may answer from one",
     "created_at": "2026-11-26T00:00:18Z",
-    "last_save_at": "2026-12-11T15:09:19.894Z",
+    "last_save_at": "2026-12-12T16:53:54.631Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -218,11 +218,11 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:d3770abae1568444f431576c94bcae4ed98684d6a81fe4384477042ffb45c754",
+    "source_fingerprint": "sha256:2f2d4fcbf69202ba13715325d91f58fe1af3c6379805afc8d251e2636f795154",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "a574262b274238736c15d33eed3ecbd1235eee7e711bdaf530e74b7d6549dd72",
-      "plan.md": "d10e5ae3e2c77a00ade62fa9796e2747cb46372b83bb4da17f272047fd7fa6fc",
+      "spec.md": "fdfcf9eb24e6cdf7abe0b4aa3e8161ddb86d6568a10e6b0d409ef08e157a6c4d",
+      "plan.md": "41460f83704c522eb9c96d9a25d0cbc726ed5c31346722585aae546b8774b749",
       "tasks.md": "5f64d8078e6ffc630e6a5e9b9140dedfa0dedc546a6b89721f3800b0e956cf1d",
       "implementation-summary.md": "bcf2bf41b6c37eb57bc163f84d311490a5822bf198af9231c55ad62e7432828e"
     },

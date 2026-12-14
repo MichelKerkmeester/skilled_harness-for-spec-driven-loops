@@ -1,21 +1,21 @@
 ---
 title: "CLI Executor Two-Axis Dispatch Routing"
-description: "`mode-registry.json` and `hub-router.json` jointly resolve a request to a single executor, an ordered bundle, or a deferred disambiguation across the hub's eight modes."
+description: "`mode-registry.json` and `hub-router.json` jointly resolve a request to a single executor, an ordered bundle, or a deferred disambiguation across the hub's five modes."
 trigger_phrases:
   - "cli executor two-axis dispatch routing"
   - "system-cli-orchestration hub-router scoring"
-  - "cli-opencode cli-claude-code cli-codex cli-cursor dispatch"
+  - "cli-opencode cli-claude-code cli-codex dispatch"
   - "system-cli-orchestration smart routing"
-version: 1.7.4.0
+version: 1.7.5.0
 ---
 
 # CLI Executor Two-Axis Dispatch Routing (system-cli-orchestration)
 
 ## 1. OVERVIEW
 
-`system-cli-orchestration` is registry-driven: `mode-registry.json` lists all eight modes in one `modes[]` array, and `hub-router.json` decides whether a request resolves to a single mode, an ordered bundle, or a deferred disambiguation.
+`system-cli-orchestration` is registry-driven: `mode-registry.json` lists all five modes in one `modes[]` array, and `hub-router.json` decides whether a request resolves to a single mode, an ordered bundle, or a deferred disambiguation.
 
-The eight executor packets, `cli-opencode`, `cli-claude-code`, `cli-codex`, `cli-cursor`, `cli-devin`, `cli-pi`, `cli-deepseek-harness` and `cli-mistral-vibe`, are `packetKind: "workflow"`. Each one classifies dispatch intent, chooses or confirms a provider and conducts the dispatched session. `cli-deepseek-harness` stays experimental: its LLM Gateway route passed a keyed run, and its OpenCode Go route is configured, not verified.
+The five executor packets, `cli-opencode`, `cli-claude-code`, `cli-codex`, `cli-pi` and `cli-mistral-vibe`, are `packetKind: "workflow"`. Each one classifies dispatch intent, chooses or confirms a provider and conducts the dispatched session.
 
 ---
 
@@ -23,7 +23,7 @@ The eight executor packets, `cli-opencode`, `cli-claude-code`, `cli-codex`, `cli
 
 ### Two-Axis Model
 
-Every workflow packet orchestrates a CLI binary whose dispatched writes land in this repository's own workspace (`mutatesWorkspace: true`). The eight workflows are primary, independently-routable dispatch workflows rather than variants layered on a shared backend, and `tieBreak` lists all eight, with no transport to order after them.
+Every workflow packet orchestrates a CLI binary whose dispatched writes land in this repository's own workspace (`mutatesWorkspace: true`). The five workflows are primary, independently-routable dispatch workflows rather than variants layered on a shared backend, and `tieBreak` lists all five, with no transport to order after them.
 
 ### Routing Rule
 
@@ -31,7 +31,7 @@ Resolution reads `hub-router.json`, scores `routerSignals` and `vocabularyClasse
 
 ### DeepSeek Model Requests
 
-`cli-deepseek-harness` is selected by harness vocabulary only: `dsh`, `dsh headless`, `deepseek harness` and `delegate to dsh`. No alias is a bare model word. A request that names a DeepSeek model with another runtime goes to that runtime, so "use cli-opencode with deepseek-v4.1-flash" resolves to `cli-opencode`.
+A request that names a DeepSeek model with a runtime goes to that runtime, so "use cli-opencode with deepseek-v4.1-flash" resolves to `cli-opencode`.
 
 ### Outcomes
 
@@ -46,7 +46,7 @@ The router resolves to `single` (one dominant executor signal routes to one mode
 | File | Layer | Role |
 |---|---|---|
 | `.skilled/skills/system-cli-orchestration/ROUTER.md` | Shared | §5 states the two-axis model, routing rule, and outcome set. |
-| `.skilled/skills/system-cli-orchestration/mode-registry.json` | Shared | Declarative registry for the eight executor packets. It declares no extension, because every mode in this hub is a workflow that writes into this repository's workspace. |
+| `.skilled/skills/system-cli-orchestration/mode-registry.json` | Shared | Declarative registry for the five executor packets. It declares no extension, because every mode in this hub is a workflow that writes into this repository's workspace. |
 | `.skilled/skills/system-cli-orchestration/hub-router.json` | Shared | Router signals, vocabulary classes, and tie-break policy. |
 
 ### Validation And Tests

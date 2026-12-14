@@ -401,10 +401,9 @@ function checkRuntimeMirrors(skillName, location, context) {
     ['Claude', path.join(context.repoRoot, '.claude', 'skills')],
     ['OpenCode', path.join(context.repoRoot, '.opencode', 'skills')],
     ['Pi', path.join(context.repoRoot, '.pi', 'skills')],
-    ['Devin', path.join(context.repoRoot, '.devin', 'skills')],
   ];
   if (location.kind === 'outside') {
-    const mirrors = [...runtimes.map(([name]) => `${name}:not-included`), 'Codex:not-included', 'Cursor:not-included'];
+    const mirrors = [...runtimes.map(([name]) => `${name}:not-included`), 'Codex:not-included'];
     return {
       status: 'INFO',
       detail: `Runtime mirror status: ${mirrors.join(', ')}.`,
@@ -432,7 +431,7 @@ function checkRuntimeMirrors(skillName, location, context) {
     }
   }
 
-  checked.push('Codex:n/a', 'Cursor:n/a');
+  checked.push('Codex:n/a');
   return {
     status: findings.length ? 'FINDING' : 'PASS',
     detail: `Runtime mirror status: ${checked.join(', ')}.`,

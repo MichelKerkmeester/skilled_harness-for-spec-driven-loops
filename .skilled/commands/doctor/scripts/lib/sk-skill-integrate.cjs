@@ -44,7 +44,7 @@ const SKILL_GRAPH_LABEL = '.skilled/skills/system-skilled-advisor/runtime/script
 const FRAMEWORK_CORPUS_LABEL =
   '.skilled/skills/system-skilled-advisor/runtime/scripts/fixtures/skill-advisor-regression-cases.jsonl';
 // Runtimes whose skills folder is a whole-directory link to the canonical root.
-const LINKED_RUNTIMES = ['Claude', 'OpenCode', 'Pi', 'Devin'];
+const LINKED_RUNTIMES = ['Claude', 'OpenCode', 'Pi'];
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 3. ERRORS AND SMALL HELPERS

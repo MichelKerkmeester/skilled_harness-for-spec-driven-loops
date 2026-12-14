@@ -3,8 +3,8 @@
 // ───────────────────────────────────────────────────────────────────
 
 //! The chat composer stands on the page between its two rules inside the pane, its rules and every
-//! input row keeping no fill, while a mono screen draws the same words and the bot picker, which
-//! keeps no composer, raises nothing.
+//! input row keeping no fill, while a mono screen draws the same words and a page with no bot
+//! chosen, which keeps no composer, raises nothing.
 
 use ratatui::backend::TestBackend;
 use ratatui::buffer::Buffer;
@@ -13,9 +13,9 @@ use ratatui::style::{Color, Modifier};
 use ratatui::Terminal;
 
 use super::support::*;
-use bots_tui::ids::{BotId, Tab};
+use bots_tui::ids::BotId;
 use bots_tui::layout::frame::{bands, body_rect};
-use bots_tui::screens::chat::chat_pane;
+use bots_tui::screens::bot_page::chat_pane;
 use bots_tui::state::{ChatMode, Payload, State};
 use bots_tui::style::look::Tier;
 use bots_tui::style::Theme;
@@ -144,7 +144,9 @@ fn shell(state: &State, options: &Options) -> Drawn {
 /// The chat tab at one size with the fixture's bot chosen and its transcript landed, drawn in one
 /// of the four looks its input takes.
 fn chat_state(cols: u16, rows: u16, input: Input) -> State {
-    let mut state = base(cols, rows, Tab::Chat);
+    // A conversation on a narrow terminal is read with its bot opened, the page expanded under
+    // the stacked panel's strip.
+    let mut state = opened(base(cols, rows));
     let mut transcript = chat_fixture();
     // The block draws only over a conversation that holds no turn, so the fixture's own turns are
     // cleared before it lands.
@@ -358,7 +360,7 @@ fn assert_mono(size: &str, input: Input, state: &State, colour: &Drawn) {
 /// The composer reads as one input between its two rules: its rule above, every row of a draft,
 /// its rule below and the four looks the input takes all stand on the page inside the pane's rule,
 /// the status bar under it keeps its own strip, the row above it keeps the page, a mono screen
-/// keeps no fill and the bot picker, which keeps no composer, raises nothing.
+/// keeps no fill and a page with no bot chosen, which keeps no composer, raises nothing.
 #[test]
 fn dl_15_composer_stands_on_the_raised_pair() {
     for (cols, rows) in SIZES {
@@ -428,24 +430,22 @@ fn dl_15_composer_stands_on_the_raised_pair() {
     assert_sheet(size, Input::Focused, body, &drawn.cells, taken);
     assert_page_above(size, Input::Focused, body, &drawn.cells, taken);
 
-    // The bot picker holds no composer, so no row of its body stands on the sheet at all.
-    let mut picker = base(80, 24, Tab::Chat);
-    picker.chat_view.mode = ChatMode::Picking;
-    picker.chat_view.bot = None;
-    picker.chat_view.picker_selected = Some(BotId("digest".to_string()));
-    let body = body_rect(&picker);
+    // A page with no bot chosen holds no composer, so no row of its body stands on the sheet at all.
+    let mut unchosen = base(80, 24);
+    unchosen.chat_view.bot = None;
+    let body = body_rect(&unchosen);
     let look = Theme::new(&colour()).look();
     assert!(
-        chat_pane(&picker, &look, body).1.is_none(),
-        "the picker at {size} keeps a composer"
+        chat_pane(&unchosen, &look, body).1.is_none(),
+        "the page with no bot at {size} keeps a composer"
     );
-    let drawn = shell(&picker, &colour());
+    let drawn = shell(&unchosen, &colour());
     for y in body.top()..body.bottom() {
         for x in body.left()..body.right() {
             assert_ne!(
                 drawn.cells[(x, y)].bg,
                 RAISED,
-                "the picker at {size} ({x},{y}) raises a cell with no composer: {:?}",
+                "the page with no bot at {size} ({x},{y}) raises a cell with no composer: {:?}",
                 drawn.cells[(x, y)].symbol()
             );
         }

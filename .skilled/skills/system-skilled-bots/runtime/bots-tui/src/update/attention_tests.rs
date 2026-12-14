@@ -10,15 +10,12 @@
 // 1. IMPORTS
 // ───────────────────────────────────────────────────────────────────
 
-use crate::ids::{BotId, ItemId, Tab};
+use crate::ids::{BotId, ItemId};
 use crate::keys::{FooterLine, Key};
 use crate::model::{
-    ActivityGroup, ActivityRow, InboxItem, ItemState, RunState, StatusLastRun, StatusPayload,
-    StatusRow,
+    ActivityRow, InboxItem, ItemState, RunState, StatusLastRun, StatusPayload, StatusRow,
 };
-use crate::state::{
-    activity_key, AnswerOk, ChatMode, Command, Msg, Phase, Remote, Scope, Size, State,
-};
+use crate::state::{AnswerOk, ChatMode, Command, Msg, Phase, Remote, Scope, Size, State};
 use crate::update::update;
 
 // ───────────────────────────────────────────────────────────────────
@@ -53,7 +50,7 @@ fn bot(id: &str, run: &str) -> StatusRow {
     }
 }
 
-/// A desktop-wide state on the Chat tab with three bots, two items waiting and a first status read
+/// A desktop-wide state on the page with three bots, two items waiting and a first status read
 /// landed, so the bots column draws.
 fn desk() -> State {
     let mut state = State {
@@ -61,7 +58,6 @@ fn desk() -> State {
             cols: 140,
             rows: 40,
         },
-        active_tab: Tab::Chat,
         status: Remote {
             rows: StatusPayload {
                 rows: vec![bot("alpha", "r1"), bot("beta", "r1"), bot("gamma", "r1")],
@@ -95,72 +91,115 @@ fn press(state: &mut State, key: Key) {
 // 3. TESTS
 // ───────────────────────────────────────────────────────────────────
 
-/// From the Chat tab one key opens the oldest waiting item on the Inbox tab, and the same key in
-/// the open prompt moves to the next one.
-#[test]
-fn alt_n_opens_the_next_waiting_item_from_anywhere() {
-    let mut state = desk();
-    press(&mut state, Key::Alt('n'));
-    assert_eq!(state.active_tab, Tab::Inbox);
-    let opened = state.overlay.as_ref().map(|open| open.item_id.0.clone());
-    assert_eq!(opened.as_deref(), Some("i1"));
-    press(&mut state, Key::Alt('n'));
-    let opened = state.overlay.as_ref().map(|open| open.item_id.0.clone());
-    assert_eq!(opened.as_deref(), Some("i2"));
-    press(&mut state, Key::Alt('n'));
-    let opened = state.overlay.as_ref().map(|open| open.item_id.0.clone());
-    assert_eq!(opened.as_deref(), Some("i1"), "the walk wraps");
-
-    // The inbox read lists the newest first, and the walk still starts at the oldest question.
-    let mut newest_first = desk();
-    newest_first.inbox.rows.reverse();
-    press(&mut newest_first, Key::Alt('n'));
-    let opened = newest_first
+/// The item the open prompt answers and whether it answers on the bot page's card.
+fn landed(state: &State) -> Option<(String, bool)> {
+    state
         .overlay
         .as_ref()
-        .map(|open| open.item_id.0.clone());
-    assert_eq!(opened.as_deref(), Some("i1"), "oldest first");
+        .map(|open| (open.item_id.0.clone(), state.overlay_view.on_card))
+}
+
+/// One key goes to the next bot that needs you in the column's order, shows its page and puts the
+/// cursor on its question's card with nothing armed; the same key on a card moves to the next one.
+#[test]
+fn alt_n_lands_on_the_next_waiting_bots_card() {
+    let mut state = desk();
+    press(&mut state, Key::Alt('n'));
+    assert_eq!(state.chat_view.bot, Some(BotId("beta".to_string())));
+    assert_eq!(landed(&state), Some(("i2".to_string(), true)));
+    assert_eq!(state.overlay_view.armed, None, "landing arms nothing");
+    press(&mut state, Key::Alt('n'));
+    assert_eq!(state.chat_view.bot, Some(BotId("gamma".to_string())));
+    assert_eq!(landed(&state), Some(("i1".to_string(), true)));
+    press(&mut state, Key::Alt('n'));
+    assert_eq!(
+        landed(&state),
+        Some(("i2".to_string(), true)),
+        "the walk wraps"
+    );
+
+    // A shown bot that waits gets the cursor on its own card first.
+    let mut waiting = desk();
+    waiting.chat_view.bot = Some(BotId("gamma".to_string()));
+    press(&mut waiting, Key::Alt('n'));
+    assert_eq!(landed(&waiting), Some(("i1".to_string(), true)));
 
     // The key also reaches a composer that is being typed in, and keeps its draft.
     let mut typing = desk();
     typing.chat_view.mode = ChatMode::Typing;
     typing.chat_view.draft = "half a line".to_string();
     press(&mut typing, Key::Alt('n'));
-    assert_eq!(typing.active_tab, Tab::Inbox);
     assert!(typing.overlay.is_some());
     assert_eq!(typing.chat_view.draft, "half a line");
+
+    // With nothing waiting the key says so and moves nothing.
+    let mut quiet = desk();
+    quiet.inbox.rows.clear();
+    press(&mut quiet, Key::Alt('n'));
+    assert!(quiet.overlay.is_none());
+    assert_eq!(quiet.chat_view.bot, Some(BotId("alpha".to_string())));
 }
 
-/// An answer that lands on a prompt the key opened moves on to the next waiting item, and one on a
-/// prompt opened with Enter closes it as before.
+/// An answer that lands on a card leaves a receipt naming the next waiting question and keeps the
+/// answered bot shown, so the selection follows it.
 #[test]
-fn a_landed_answer_moves_on_only_after_the_next_key() {
-    for (via_key, expected) in [(true, Some("i2")), (false, None)] {
-        let mut state = desk();
-        if via_key {
-            press(&mut state, Key::Alt('n'));
-        } else {
-            state.active_tab = Tab::Inbox;
-            state.inbox_view.selected = Some(ItemId("i1".to_string()));
-            press(&mut state, Key::Enter);
-        }
-        assert!(state.overlay.is_some());
-        if let Some(open) = state.overlay.as_mut() {
-            open.phase = Phase::Sending;
-        }
-        state.pending_answers.push(ItemId("i1".to_string()));
-        update(
-            &mut state,
-            Msg::Answered {
-                id: ItemId("i1".to_string()),
-                text: "approve".to_string(),
-                scope: Scope::Once,
-                outcome: Ok(AnswerOk { warning: None }),
-            },
-        );
-        let opened = state.overlay.as_ref().map(|open| open.item_id.0.clone());
-        assert_eq!(opened.as_deref(), expected, "opened by the key: {via_key}");
+fn a_landed_card_answer_leaves_a_receipt_and_keeps_the_bot() {
+    let mut state = desk();
+    press(&mut state, Key::Alt('n'));
+    assert_eq!(
+        state.overlay.as_ref().map(|open| open.item_id.0.as_str()),
+        Some("i2")
+    );
+    if let Some(open) = state.overlay.as_mut() {
+        open.phase = Phase::Sending;
     }
+    state.pending_answers.push(ItemId("i2".to_string()));
+    update(
+        &mut state,
+        Msg::Answered {
+            id: ItemId("i2".to_string()),
+            text: "approve".to_string(),
+            scope: Scope::Once,
+            outcome: Ok(AnswerOk { warning: None }),
+        },
+    );
+    assert!(state.overlay.is_none());
+    let receipt = state.receipt.as_ref().expect("a receipt");
+    assert_eq!(receipt.words, "Approved once");
+    assert_eq!(receipt.bot, "beta");
+    assert_eq!(
+        receipt.next,
+        Some(("gamma".to_string(), "Question i1?".to_string()))
+    );
+    assert_eq!(state.chat_view.bot, Some(BotId("beta".to_string())));
+    // The answered bot no longer waits, so the column moves it below the bot that does,
+    // and the shown bot is still the one answered.
+    let order: Vec<&str> = crate::state::bots_by_attention(&state)
+        .into_iter()
+        .map(|row| row.bot_id.as_str())
+        .collect();
+    assert_eq!(order.first(), Some(&"gamma"));
+    assert_eq!(crate::state::shown_bot(&state), Some("beta"));
+    // The panel draws the answered bot under its new group, never under Needs you,
+    // and keeps that group open because the bot is still the shown one.
+    let group = crate::state::bots_by_attention(&state)
+        .into_iter()
+        .find(|row| row.bot_id == "beta")
+        .map(|row| crate::state::group_of(&state, row))
+        .expect("beta has a status row");
+    assert_ne!(group, crate::state::Group::NeedsYou);
+    let entries = crate::screens::bot_panel::entries(&state, 200);
+    let under = entries
+        .iter()
+        .take_while(
+            |entry| !matches!(entry, crate::screens::bot_panel::Entry::Name(id) if id == "beta"),
+        )
+        .filter_map(|entry| match entry {
+            crate::screens::bot_panel::Entry::Heading { group, open, .. } => Some((*group, *open)),
+            _ => None,
+        })
+        .last();
+    assert_eq!(under, Some((group, true)), "{entries:?}");
 }
 
 /// The bots column puts the bots with a waiting item first, newest item first, ahead of the rest.
@@ -194,7 +233,7 @@ fn the_bots_column_sorts_by_attention() {
     );
 }
 
-/// A click on a bot's line in the column switches the Chat tab to that bot, and Alt+J and Alt+K
+/// A click on a bot's line in the column switches the page to that bot, and Alt+J and Alt+K
 /// step through the bots in the column's order.
 #[test]
 fn a_click_or_alt_j_k_selects_a_bot() {
@@ -220,38 +259,9 @@ fn a_click_or_alt_j_k_selects_a_bot() {
     );
     press(&mut state, Key::Alt('k'));
     assert_eq!(state.chat_view.bot, Some(BotId("alpha".to_string())));
-
-    // On a list tab the keys move to that bot's first row.
-    state.active_tab = Tab::Inbox;
-    state.inbox_view.selected = Some(ItemId("i2".to_string()));
-    press(&mut state, Key::Alt('j'));
-    assert_eq!(state.inbox_view.selected, Some(ItemId("i1".to_string())));
 }
 
-/// On a list tab the walk passes over a bot the list holds no row for, such as a bot that never
-/// ran, so the keys never stall on the last bot that has one.
-#[test]
-fn alt_j_on_a_list_passes_a_bot_with_no_row() {
-    let mut state = desk();
-    state.active_tab = Tab::Inbox;
-    // The column reads beta, gamma, alpha, and alpha has no item on the Inbox tab.
-    state.inbox_view.selected = Some(ItemId("i1".to_string()));
-    press(&mut state, Key::Alt('j'));
-    assert_eq!(
-        state.inbox_view.selected,
-        Some(ItemId("i2".to_string())),
-        "the walk stalled on gamma"
-    );
-    press(&mut state, Key::Alt('k'));
-    assert_eq!(
-        state.inbox_view.selected,
-        Some(ItemId("i1".to_string())),
-        "the walk back stalled on beta"
-    );
-}
-
-/// A run that ends while another bot is shown counts on the Activity tab and marks its bot, and
-/// showing the bot clears both.
+/// A run that ends while another bot is shown counts as unseen, and showing the bot clears it.
 #[test]
 fn an_unseen_run_counts_on_the_activity_tab_until_its_bot_is_shown() {
     let mut state = desk();
@@ -263,9 +273,6 @@ fn an_unseen_run_counts_on_the_activity_tab_until_its_bot_is_shown() {
             rows: 40,
         },
     );
-    let tabs = crate::components::tab_bar::row(&state, 140);
-    let text: String = tabs.runs.iter().map(|run| run.text.as_str()).collect();
-    assert!(text.contains("Activity (1)"), "{text}");
     assert_eq!(crate::state::unseen_count(&state), 1);
 
     state.chat_view.bot = Some(BotId("beta".to_string()));
@@ -283,39 +290,21 @@ fn an_unseen_run_counts_on_the_activity_tab_until_its_bot_is_shown() {
     assert_eq!(crate::state::unseen_count(&state), 1);
 }
 
-/// On a needs-you row of the Activity tab the footer leads with the key that answers it, and the
-/// second line names one exit key.
+/// On a question card the footer leads with the key that answers it, and the second line names
+/// one exit key.
 #[test]
-fn the_footer_leads_with_the_selected_rows_action() {
+fn the_footer_leads_with_the_cards_action() {
     let mut state = desk();
-    let row = ActivityRow {
-        bot_id: "beta".to_string(),
-        identity: String::new(),
-        state: RunState::NeedsYou,
-        at: "2026-12-01T00:02:00.000Z".to_string(),
-        ..ActivityRow::default()
-    };
-    let group = ActivityGroup {
-        id: "needs_you".to_string(),
-        title: "Needs you".to_string(),
-        rows: vec![row.clone()],
-    };
-    state.activity_view.selected = Some(activity_key(&group, &row));
-    state.activity = Remote {
-        rows: vec![group],
-        last_ok_at: Some(1),
-        ..Remote::default()
-    };
-    state.active_tab = Tab::Activity;
+    press(&mut state, Key::Alt('n'));
     let one = crate::components::footer_keys::labels(&state, FooterLine::One);
-    assert_eq!(one.first().copied(), Some("Enter answer"), "{one:?}");
+    assert_eq!(one.first().copied(), Some("Enter arm"), "{one:?}");
+    assert_eq!(one.last().copied(), Some("Tab bots"), "{one:?}");
     let two = crate::components::footer_keys::labels(&state, FooterLine::Two);
     assert!(!two.contains(&"Ctrl+C exit"), "{two:?}");
     assert!(two.contains(&"Ctrl+D exit"), "{two:?}");
 }
-
-/// A send that ends on the Chat tab names its bot and `done` on the status row, and a background
-/// run that ends while the Chat tab is shown names its bot too, because every tab reads Activity.
+/// A send that ends on the page names its bot and `done` on the status row, and a background
+/// run that ends while the page is shown names its bot too, because every page reads Activity.
 #[test]
 fn the_finish_line_draws_on_the_chat_tab() {
     let look = crate::style::look::Look::new(
@@ -341,7 +330,7 @@ fn the_finish_line_draws_on_the_chat_tab() {
     let text = crate::components::status_line::status_text(&state, &look);
     assert!(text.contains("alpha done"), "{text:?}");
 
-    // The poll on the Chat tab reads Activity, so a run seen working and then done is named.
+    // The poll on the page reads Activity, so a run seen working and then done is named.
     let mut state = desk();
     state.checkout = Some("/r/desk".to_string());
     let effects = crate::update::reads::refresh(&mut state);
@@ -598,13 +587,14 @@ fn alt_j_keeps_its_order_across_a_status_read() {
     }
     assert_eq!(walk, ["w", "f", "x", "y", "w"]);
 
-    // Any other key ends the walk, and the failed bot it showed takes its seen place.
+    // Any other key ends the walk, and the failed bot it showed keeps the Failed group, which a
+    // seen run does not leave, right after the bot whose item waits.
     press(&mut state, Key::Down);
     let order: Vec<String> = crate::state::bots_by_attention(&state)
         .into_iter()
         .map(|row| row.bot_id.clone())
         .collect();
-    assert_eq!(order.last().map(String::as_str), Some("f"));
+    assert_eq!(order.get(1).map(String::as_str), Some("f"), "{order:?}");
 }
 
 /// Alt+J walks the column in the order it stood before each step, so a failed bot that stops
@@ -667,11 +657,11 @@ fn alt_n_keeps_a_half_typed_answer() {
     press(&mut state, Key::Alt('n'));
     assert_eq!(
         state.overlay.as_ref().map(|open| open.item_id.0.as_str()),
-        Some("i2")
+        Some("i1")
     );
     press(&mut state, Key::Alt('n'));
     let open = state.overlay.as_ref().expect("the prompt is open");
-    assert_eq!(open.item_id.0, "i1");
+    assert_eq!(open.item_id.0, "i2");
     assert_eq!(open.buffer, "ok", "the typed answer came back");
     assert_eq!(open.phase, Phase::Typing);
     assert_eq!(open.caret, 2);
@@ -716,8 +706,8 @@ fn the_menu_lists_each_waiting_item_oldest_first() {
     );
     let bot = listed
         .iter()
-        .position(|entry| entry.command == Command::Bot)
-        .expect("the bot command is listed");
+        .position(|entry| entry.command == Command::Health)
+        .expect("the health command is listed");
     let first_key = listed
         .iter()
         .position(|entry| matches!(entry.command, Command::Key(_)))
@@ -741,13 +731,12 @@ fn the_menu_lists_each_waiting_item_oldest_first() {
         .any(|entry| matches!(entry.command, Command::Answer(_))));
 }
 
-/// Choosing an `answer` entry lands where the next-waiting key would: the Inbox tab, that row and
-/// its prompt, with the menu closed and nothing sent. A typed bot name narrows the list to its
-/// question first.
+/// Choosing an `answer` entry lands where the next-waiting key would: that bot's page with the
+/// cursor on its question's card, with the menu closed and nothing sent or armed. A typed bot name
+/// narrows the list to its question first.
 #[test]
 fn a_menu_answer_lands_where_alt_n_would() {
     let mut walked = desk();
-    press(&mut walked, Key::Alt('n'));
     press(&mut walked, Key::Alt('n'));
 
     let mut state = desk();
@@ -764,12 +753,9 @@ fn a_menu_answer_lands_where_alt_n_would() {
     let effects = update(&mut state, Msg::Key(Key::Enter));
     assert!(!writes(&effects), "{effects:?}");
     assert!(state.palette.is_none());
-    assert_eq!(state.active_tab, Tab::Inbox);
-    assert_eq!(state.inbox_view.selected, walked.inbox_view.selected);
-    assert_eq!(
-        state.overlay.as_ref().map(|open| open.item_id.clone()),
-        walked.overlay.as_ref().map(|open| open.item_id.clone())
-    );
+    assert_eq!(state.chat_view.bot, walked.chat_view.bot);
+    assert_eq!(landed(&state), landed(&walked));
+    assert_eq!(state.overlay_view.armed, None);
     assert_eq!(
         state.overlay.as_ref().map(|open| open.item_id.0.as_str()),
         Some("i2")
@@ -803,7 +789,6 @@ fn a_question_word_never_arms_its_answer() {
     let effects = update(&mut state, Msg::Key(Key::Enter));
     assert!(state.palette.is_none());
     assert!(state.overlay.is_none(), "no prompt opened");
-    assert_eq!(state.active_tab, Tab::Chat);
     assert!(
         effects
             .iter()
@@ -829,37 +814,35 @@ fn a_question_word_never_arms_its_answer() {
     assert!(state.overlay.is_none(), "an unarmed Enter opens no prompt");
 }
 
-/// A desk whose `beta` bot has a failed run selected on the Activity tab.
+/// A desk whose shown bot, beta, ended its last run `r9` as failed, with the reason the status
+/// read gives it.
 fn failed_on_activity(reason: Option<&str>, detail: Option<&str>) -> State {
     let mut state = desk();
-    state.active_tab = Tab::Activity;
-    let group = ActivityGroup {
-        id: "today".to_string(),
-        title: "Today".to_string(),
-        rows: vec![ActivityRow {
-            bot_id: "beta".to_string(),
-            state: RunState::Failed,
-            at: "2026-12-01T00:03:00.000Z".to_string(),
+    state.chat_view.bot = Some(BotId("beta".to_string()));
+    if let Some(row) = state
+        .status
+        .rows
+        .rows
+        .iter_mut()
+        .find(|row| row.bot_id == "beta")
+    {
+        row.last_run = Some(StatusLastRun {
             run_id: Some("r9".to_string()),
-            reason: reason.map(str::to_string),
-            detail: detail.map(str::to_string),
-            ..ActivityRow::default()
-        }],
-    };
-    state.activity_view.selected = Some(activity_key(&group, &group.rows[0]));
-    state.activity.rows = vec![group];
-    state.activity.last_ok_at = Some(state.now);
+            dispatched_at: Some("2026-12-01T00:03:00.000Z".to_string()),
+            exit_reason: reason.map(str::to_string),
+            exit_class: Some(detail.unwrap_or("author").to_string()),
+        });
+    }
     state
 }
 
-/// On a selected failed Activity row, the ask key opens the Chat tab on its bot with an unsent
-/// line naming the run and its reason, ready to send with Enter; a run with no reason still asks.
+/// On a page whose bot's last run failed, the ask key puts an unsent line naming the run and its
+/// reason in the message box, ready to send with Enter.
 #[test]
 fn a_failed_row_becomes_an_unsent_chat_draft() {
     let mut state = failed_on_activity(Some("timeout"), Some("budget"));
     let effects = update(&mut state, Msg::Key(Key::Char('a')));
     assert!(!writes(&effects), "{effects:?}");
-    assert_eq!(state.active_tab, Tab::Chat);
     assert_eq!(state.chat_view.bot, Some(BotId("beta".to_string())));
     assert_eq!(
         state.chat_view.draft,
@@ -868,20 +851,13 @@ fn a_failed_row_becomes_an_unsent_chat_draft() {
     assert_eq!(state.chat_view.mode, ChatMode::Typing);
     assert_eq!(state.chat_view.caret, state.chat_view.draft.chars().count());
 
-    let mut bare = failed_on_activity(None, None);
-    press(&mut bare, Key::Char('a'));
-    assert_eq!(bare.chat_view.draft, "Run r9 failed. What went wrong?");
-
-    // A bot the Chat tab cannot reach has no conversation to ask in, so the key does nothing.
+    // A bot the page cannot reach has no conversation to ask in, so the key does nothing.
     let mut stranger = failed_on_activity(Some("timeout"), None);
-    stranger.activity.rows[0].rows[0].bot_id = "zeta".to_string();
-    let group = stranger.activity.rows[0].clone();
-    stranger.activity_view.selected = Some(activity_key(&group, &group.rows[0]));
+    stranger.chat_view.bot = Some(BotId("zeta".to_string()));
     assert!(update(&mut stranger, Msg::Key(Key::Char('a'))).is_empty());
-    assert_eq!(stranger.active_tab, Tab::Activity);
 }
 
-/// Off the Activity tab the key asks about the shown bot's last run, the one the bots column
+/// On the page the key asks about the shown bot's last run, the one the bots column
 /// marks, and the footer names it there.
 #[test]
 fn the_shown_bots_failed_run_becomes_a_draft_from_another_tab() {
@@ -913,7 +889,7 @@ fn the_failure_draft_sets_a_typed_draft_aside() {
     press(&mut state, Key::Char('a'));
     assert_eq!(
         state.chat_view.draft,
-        "Run r9 failed: timeout. What went wrong?"
+        "Run r9 failed: timeout (author). What went wrong?"
     );
     assert_eq!(state.chat_view.stash, "half a line");
     let notice = state.toast.as_ref().map(|toast| toast.text.as_str());
@@ -923,7 +899,6 @@ fn the_failure_draft_sets_a_typed_draft_aside() {
     );
 
     // A second press finds its own line in the composer and sets nothing more aside.
-    state.active_tab = Tab::Activity;
     state.chat_view.mode = ChatMode::Main;
     press(&mut state, Key::Char('a'));
     assert_eq!(state.chat_view.stash, "half a line");
@@ -932,7 +907,6 @@ fn the_failure_draft_sets_a_typed_draft_aside() {
     full.chat_view.draft = "mine".to_string();
     full.chat_view.stash = "older".to_string();
     press(&mut full, Key::Char('a'));
-    assert_eq!(full.active_tab, Tab::Chat);
     assert_eq!(full.chat_view.draft, "mine");
     assert_eq!(full.chat_view.stash, "older");
     let notice = full.toast.as_ref().map(|toast| toast.text.as_str());

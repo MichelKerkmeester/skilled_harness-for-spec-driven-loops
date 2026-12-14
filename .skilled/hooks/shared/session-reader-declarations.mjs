@@ -63,9 +63,8 @@ function emit(dir) {
 }
 
 // Builds in a temporary copy so the compiler never writes declarations for the
-// helpers beside this folder into the checkout. A reader may require such a
-// helper, like the Cursor reader's `../hook-flags.cjs`, so the copy keeps that
-// layout. Returns the temporary root and the folder holding the declarations.
+// helpers beside this folder into the checkout. The copy keeps the reader and
+// helper layout. Returns the temporary root and the folder holding declarations.
 function build() {
   const root = mkdtempSync(join(tmpdir(), 'session-reader-declarations-'));
   const scratch = join(root, 'session-readers');

@@ -1,0 +1,151 @@
+# Listener job renders, before (bf660fbff54) and after this phase
+
+# BEFORE
+## launchd plist
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.skilled.bots.acme-tool.listen-telegram</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/usr/bin/node</string>
+		<string>/home/ada/skilled/.skilled/bin/bots.cjs</string>
+		<string>channel</string>
+		<string>listen</string>
+		<string>telegram</string>
+		<string>--repo</string>
+		<string>/home/ada/repo</string>
+		<string>--skilled-tree</string>
+		<string>/home/ada/skilled</string>
+	</array>
+	<key>WorkingDirectory</key>
+	<string>/home/ada/repo</string>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<true/>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>XDG_STATE_HOME</key>
+		<string>/home/ada/.local/state</string>
+		<key>SKILLED_BOTS_STATE_ROOT</key>
+		<string>/home/ada/.local/state/skilled-bots</string>
+		<key>SKILLED_BOTS_IDENTITY</key>
+		<string>acme/tool</string>
+		<key>SKILLED_BOTS_OPERATOR</key>
+		<string>ada</string>
+	</dict>
+	<key>ThrottleInterval</key>
+	<integer>60</integer>
+	<key>StandardOutPath</key>
+	<string>/home/ada/.local/state/skilled-bots/acme-tool/agent-logs/job.log</string>
+	<key>StandardErrorPath</key>
+	<string>/home/ada/.local/state/skilled-bots/acme-tool/agent-logs/job.log</string>
+</dict>
+</plist>
+
+## systemd service
+# Rendered by skilled bots from com.skilled.bots.acme-tool.listen-telegram.plist. Change it with bots schedule install, never by hand.
+[Unit]
+Description=skilled bots job com.skilled.bots.acme-tool.listen-telegram
+
+[Service]
+Type=simple
+WorkingDirectory=/home/ada/repo
+Environment="XDG_STATE_HOME=/home/ada/.local/state"
+Environment="SKILLED_BOTS_STATE_ROOT=/home/ada/.local/state/skilled-bots"
+Environment="SKILLED_BOTS_IDENTITY=acme/tool"
+Environment="SKILLED_BOTS_OPERATOR=ada"
+ExecStart="/usr/bin/node" "/home/ada/skilled/.skilled/bin/bots.cjs" "channel" "listen" "telegram" "--repo" "/home/ada/repo" "--skilled-tree" "/home/ada/skilled"
+Restart=always
+RestartSec=60
+StandardOutput=append:/home/ada/.local/state/skilled-bots/acme-tool/agent-logs/job.log
+StandardError=append:/home/ada/.local/state/skilled-bots/acme-tool/agent-logs/job.log
+
+[Install]
+WantedBy=default.target
+
+# AFTER
+## launchd plist
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.skilled.bots.acme-tool.listen-telegram</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/usr/bin/node</string>
+		<string>/home/ada/skilled/.skilled/bin/bots.cjs</string>
+		<string>channel</string>
+		<string>listen</string>
+		<string>telegram</string>
+		<string>--repo</string>
+		<string>/home/ada/repo</string>
+		<string>--skilled-tree</string>
+		<string>/home/ada/skilled</string>
+	</array>
+	<key>WorkingDirectory</key>
+	<string>/home/ada/repo</string>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<dict>
+		<key>SuccessfulExit</key>
+		<false/>
+	</dict>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>XDG_STATE_HOME</key>
+		<string>/home/ada/.local/state</string>
+		<key>SKILLED_BOTS_STATE_ROOT</key>
+		<string>/home/ada/.local/state/skilled-bots</string>
+		<key>SKILLED_BOTS_IDENTITY</key>
+		<string>acme/tool</string>
+		<key>SKILLED_BOTS_OPERATOR</key>
+		<string>ada</string>
+	</dict>
+	<key>ThrottleInterval</key>
+	<integer>60</integer>
+	<key>StandardOutPath</key>
+	<string>/home/ada/.local/state/skilled-bots/acme-tool/agent-logs/job.log</string>
+	<key>StandardErrorPath</key>
+	<string>/home/ada/.local/state/skilled-bots/acme-tool/agent-logs/job.log</string>
+</dict>
+</plist>
+
+## systemd service
+# Rendered by skilled bots from com.skilled.bots.acme-tool.listen-telegram.plist. Change it with bots schedule install, never by hand.
+[Unit]
+Description=skilled bots job com.skilled.bots.acme-tool.listen-telegram
+
+[Service]
+Type=simple
+WorkingDirectory=/home/ada/repo
+Environment="XDG_STATE_HOME=/home/ada/.local/state"
+Environment="SKILLED_BOTS_STATE_ROOT=/home/ada/.local/state/skilled-bots"
+Environment="SKILLED_BOTS_IDENTITY=acme/tool"
+Environment="SKILLED_BOTS_OPERATOR=ada"
+ExecStart="/usr/bin/node" "/home/ada/skilled/.skilled/bin/bots.cjs" "channel" "listen" "telegram" "--repo" "/home/ada/repo" "--skilled-tree" "/home/ada/skilled"
+Restart=on-failure
+RestartSec=60
+StandardOutput=append:/home/ada/.local/state/skilled-bots/acme-tool/agent-logs/job.log
+StandardError=append:/home/ada/.local/state/skilled-bots/acme-tool/agent-logs/job.log
+
+[Install]
+WantedBy=default.target
+
+# DIFF (before -> after)
+25c25,28
+< 	<true/>
+---
+> 	<dict>
+> 		<key>SuccessfulExit</key>
+> 		<false/>
+> 	</dict>
+59c62
+< Restart=always
+---
+> Restart=on-failure

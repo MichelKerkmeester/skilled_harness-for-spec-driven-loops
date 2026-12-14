@@ -157,9 +157,18 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | 10 | 010-terminal-polish/ | Terminal app polish: the screen observations O3, O9, O11, O13 to O22 and R24, each verified before it is built | Complete |
 | 11 | 011-open-work-loop/ | A review-and-fix loop over the build: open items found, fixed and closed until a cycle found none | Complete |
 | 12 | 012-tui-style-trials/ | Six design-system styles tried on the real terminal screen, five pictures each, for the operator to pick from | Complete |
-| 13 | 013-claude-dark-theme/ | The chosen style built in: Claude Code's dark theme and Claude's light palette in the sheet, every screenshot retaken | Complete |
+| 13 | 013-claude-dark-theme/ | The chosen style built in: Claude Code's dark theme and Claude's light palette in the sheet, then reopened to match Claude Code 2.1.346's real dark layout, ruled with no boxes, held to `design/DESIGN.md` by a test, every screenshot retaken | Complete |
 | 14 | 014-alignment-remediation/ | The doc and skilled alignment findings on the merged bots work fixed or recorded, with grant, stop, channel link and listener requests routed | Complete |
 | 15 | 015-alignment-residuals/ | The five lane A runtime findings fixed with tests, `bots grants list` routed through a scorer fix, and Rust changes checked by the local alignment battery | Complete |
+| 16 | 016-skilled-integration-research/ | A 10-iteration deep research on every facet of the bots logic and its integration into Skilled, ending in 20 ranked fixes in three waves | Complete |
+| 17 | 017-messaging-channels-research/ | A 10-iteration deep research on messaging channels: hardening the existing send queue first, then ntfy, Discord and email, with the relay kept local-first | Complete |
+| 18 | 018-cloud-hosting-research/ | A 10-iteration deep research on hosting the bots in the cloud like hosted agent products, ending in a phased rollout from one always-on host | Complete |
+| 19 | 019-one-screen-redesign/ | The one-screen redesign: a grouped bots panel and one timeline per bot replace the tabs, with `bots list`, `bots show`, a short CLI help and the four /bots commands re-pointed, planned as eight phases | Draft |
+| 20 | 020-bots-logic-build/ | All 28 bots logic and integration fixes from the 016 research, built in 14 phases by a /deep:loop graph that builds, reviews and merges each phase | Planned |
+| 21 | 021-messaging-channels-build/ | All 19 messaging channel recommendations from the 017 research, built in 17 phases by a /deep:loop graph | Planned |
+| 22 | 022-cloud-hosting-build/ | All 12 cloud hosting recommendations from the 018 research, built in 15 phases by a /deep:loop graph, with operator-only steps listed apart | Planned |
+| 23 | 023-omega-research/ | A 10-iteration deep research on what bots can take from the Omega agent framework, re-synthesized after verification into 17 ranked recommendations | Complete |
+| 24 | 024-omega-recs-build/ | The 15 Omega recommendations not amended into 022/010, built in 12 phases by a /deep:loop graph, each gated on the merge it builds on | Planned |
 
 ### Phase Transition Rules
 
@@ -186,4 +195,13 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | 012-tui-style-trials | 013-claude-dark-theme | The operator picked a style from the trials | `cargo test` passes, the screenshots are retaken and `validate.sh --strict` prints `RESULT: PASSED` |
 | 013-claude-dark-theme | 014-alignment-remediation | The bots work merged into main and both alignment runs reported | The four documents pass `validate_document.py`, `cargo test` and the runtime vitest suite pass, and `validate.sh --strict` prints `RESULT: PASSED` |
 | 014-alignment-remediation | 015-alignment-residuals | The operator asked to fix the three items 014 recorded with a reason | The bots and advisor suites pass, no routing metric falls below its baseline, and `validate.sh --strict` prints `RESULT: PASSED` |
+| 015-alignment-residuals | 016-skilled-integration-research | None: the three research runs read the merged bots work and change no shipped file | Each child passes `validate.sh --strict` on its own |
+| 016-skilled-integration-research | 017-messaging-channels-research | None: independent research runs on different topics | Each child passes `validate.sh --strict` on its own |
+| 017-messaging-channels-research | 018-cloud-hosting-research | None: independent research runs on different topics | Each child passes `validate.sh --strict` on its own |
+| 013-claude-dark-theme | 019-one-screen-redesign | The Orca-style dark look is committed (`7b5485c2759`) and the operator approved the one-screen mockups and its eight decisions | Each 019 child leaves `cargo test`, the runtime vitest suite and clippy green, and `validate.sh --strict --recursive` on 019 prints `RESULT: PASSED` |
+| 016-skilled-integration-research | 020-bots-logic-build | The operator asked to build every recommendation; the re-synthesis is the source | Each phase passes its review with no P0 or P1 open, merges here with its suites passing, and the loop runner reports done |
+| 017-messaging-channels-research | 021-messaging-channels-build | The operator asked to build every recommendation; the re-synthesis is the source | Each phase passes its review with no P0 or P1 open, merges here with its suites passing, and the loop runner reports done |
+| 018-cloud-hosting-research | 022-cloud-hosting-build | The operator chose one always-on Linux VM; operator-only steps stay outside the loop | Each phase passes its review with no P0 or P1 open, merges here with its suites passing, and the loop runner reports done |
+| 018-cloud-hosting-research | 023-omega-research | None: independent research runs on different topics | Each child passes `validate.sh --strict` on its own |
+| 023-omega-research | 024-omega-recs-build | The operator asked to build the recommendations, and the verified re-synthesis is the source | Each phase passes its review with no P0 or P1 open, merges here with its suites passing, and the loop runner reports done |
 <!-- /ANCHOR:phase-map -->

@@ -43,21 +43,6 @@ macro_rules! frames {
 }
 
 frames! {
-    activity_rows_80x24, activity_rows_120x40 => "Shell, Activity tab, rows",
-    activity_loading_80x24, activity_loading_120x40 => "Activity, loading",
-    activity_empty_80x24, activity_empty_120x40 => "Activity, empty",
-    activity_stale_80x24, activity_stale_120x40 => "Activity, stale with the rows kept",
-    activity_error_80x24, activity_error_120x40 => "Activity, error with no rows",
-    inbox_rows_80x24, inbox_rows_120x40 => "Shell, Inbox tab, open and expired items",
-    inbox_loading_80x24, inbox_loading_120x40 => "Inbox, loading",
-    inbox_empty_80x24, inbox_empty_120x40 => "Inbox, empty, banner hidden",
-    inbox_stale_80x24, inbox_stale_120x40 => "Inbox, stale with the rows kept",
-    inbox_error_80x24, inbox_error_120x40 => "Inbox, error with no rows",
-    routines_rows_80x24, routines_rows_120x40 => "Shell, Routines tab, rows",
-    routines_loading_80x24, routines_loading_120x40 => "Routines, loading",
-    routines_empty_80x24, routines_empty_120x40 => "Routines, empty",
-    routines_stale_80x24, routines_stale_120x40 => "Routines, stale with the rows kept",
-    routines_error_80x24, routines_error_120x40 => "Routines, error with no rows",
     header_status_failed_80x24, header_status_failed_120x40 => "Header, status failed, rows kept",
     palette_filtered_80x24, palette_filtered_120x40 => "Palette and help, filtered",
 }

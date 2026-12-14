@@ -2,19 +2,17 @@
 // MODULE: Bots Column Tests
 // ───────────────────────────────────────────────────────────────────
 
-//! The column of bots: the full pane from 132 columns, the one-line compact column from 107, no
-//! column below that, and every bot the checkout defines listed, a bot that never ran last with
-//! its idle mark.
+//! The column of bots: a full column from 100 columns that grows with the width, and every bot
+//! the checkout defines listed, a bot that never ran last with its idle mark.
 
 use super::support::*;
-use bots_tui::ids::Tab;
 use bots_tui::model::CheckoutScope;
 use bots_tui::state::{Payload, State};
 use bots_tui::Options;
 
 /// The Activity tab at a size, with the status, inbox and activity fixtures landed.
 fn landed(cols: u16, rows: u16) -> State {
-    let mut state = base(cols, rows, Tab::Activity);
+    let mut state = base(cols, rows);
     land(&mut state, Payload::Inbox(inbox_fixture()));
     land(&mut state, Payload::Activity(activity_fixture()));
     state
@@ -36,58 +34,66 @@ fn status_defining_a_new_bot() -> bots_tui::model::StatusPayload {
     status
 }
 
-/// From 107 columns to 131 the column draws in its one-line form: a pane six columns wide, its
-/// rule included, holding each bot's tile and its state glyph, the bot that waits first.
+/// The ruled dark page draws its full column from 100 columns, a quarter of the width between 25
+/// and 40 columns, its title on its own row under the rule beneath the tab strip, and no compact
+/// column at any width.
 #[test]
-fn from_107_columns_the_compact_column_draws() {
-    for cols in [107u16, 120, 131] {
+fn from_100_columns_the_ruled_column_grows_with_the_width() {
+    for (cols, width) in [(100u16, 25usize), (120, 30), (160, 40), (200, 40)] {
         let state = landed(cols, 30);
-        let drawn = draw_frame(&state, cols, 30, Options::default());
-        // The column draws no box: its first row is blank up to the thin rule at its right edge.
-        let top: String = drawn[1].chars().skip(1).take(6).collect();
-        assert_eq!(top, "     \u{2502}", "{cols}: {drawn:#?}");
-        let first: String = drawn[2].chars().skip(1).take(6).collect();
-        // The bot the main pane shows takes the bracketed tile where the tier draws no band.
-        assert_eq!(first, " [H]\u{25cf}\u{2502}", "{cols}: {drawn:#?}");
-        let second: String = drawn[3].chars().skip(1).take(6).collect();
-        assert_eq!(second, "  D \u{25cf}\u{2502}", "{cols}: {drawn:#?}");
-        // The detail pane still stands beside the list, so the column costs no detail.
-        assert!(
-            drawn[1].contains(" hello \u{b7} 1 needs you "),
-            "{cols}: the detail pane is gone: {drawn:#?}"
+        assert_eq!(
+            state.column_width(),
+            u16::try_from(width).unwrap(),
+            "{cols}"
         );
+        let drawn = draw_frame(&state, cols, 30, Options::default());
+        assert_eq!(drawn[1], "\u{2500}".repeat(usize::from(cols)), "{cols}");
+        let title: String = drawn[2].chars().take(width).collect();
+        assert!(title.contains("Bots 4"), "{cols}: {drawn:#?}");
+        let edge: Vec<char> = drawn[3].chars().collect();
+        assert_eq!(edge[width], '\u{2502}', "{cols}: {drawn:#?}");
     }
 }
 
-/// From 100 to 106 columns the frame keeps the list and its detail pane with no column.
+/// At 100 columns the bots stand beside the page as a column, and one column narrower they stack
+/// above it: the same bots, drawn once in either arrangement.
 #[test]
-fn below_107_columns_no_column_draws() {
-    let state = landed(106, 30);
-    let drawn = draw_frame(&state, 106, 30, Options::default());
-    assert!(
-        drawn[1].starts_with(" \u{256d}\u{2500} Activity"),
-        "{drawn:#?}"
-    );
-    assert!(
-        drawn[1].contains(" hello \u{b7} 1 needs you "),
-        "{drawn:#?}"
-    );
+fn the_column_breakpoint_sits_between_99_and_100_columns() {
+    let wide = landed(100, 30);
+    assert!(wide.sidebar() && !wide.stacked());
+    let narrow = landed(99, 30);
+    assert!(narrow.stacked() && !narrow.sidebar());
+    for (state, cols) in [(&wide, 100u16), (&narrow, 99)] {
+        let drawn = draw_frame(state, cols, 30, Options::default());
+        let counts = drawn.iter().filter(|row| row.contains("Bots 4")).count();
+        assert_eq!(counts, 1, "{cols} columns names the bots once: {drawn:#?}");
+    }
 }
 
-/// The column lists every bot the checkout defines, and a bot that never ran stands last with its
-/// idle mark and the words that say so.
+/// The panel lists every bot the checkout defines, and a bot that never ran stands last, in the
+/// folded Idle group, with its idle mark and the words that say so once the group opens.
 #[test]
 fn every_defined_bot_is_listed_and_a_new_one_stands_last() {
     let mut state = landed(140, 40);
     land(&mut state, Payload::Status(status_defining_a_new_bot()));
-    let drawn = draw_frame(&state, 140, 40, Options::default());
-    assert!(drawn[1].contains(" Bots 5 "), "{drawn:#?}");
-    // The column's own cells, past the body's margin and the blank a box's side once took, up to
-    // its thin rule.
-    let column: Vec<String> = drawn
+    let column_of = |state: &bots_tui::state::State| -> Vec<String> {
+        // The column's own cells, past the body's margin, up to its thin rule.
+        draw_frame(state, 140, 40, Options::default())
+            .iter()
+            .map(|row| row.chars().skip(2).take(28).collect())
+            .collect()
+    };
+    let folded = column_of(&state);
+    assert!(folded[2].contains(" Bots 5"), "{folded:#?}");
+    let idle = folded
         .iter()
-        .map(|row| row.chars().skip(2).take(28).collect())
-        .collect();
+        .rposition(|row| row.trim_start().starts_with('\u{25b8}'))
+        .expect("a folded group draws");
+    assert!(folded[idle].contains("Idle 1"), "{folded:#?}");
+
+    state.panel_open.push(bots_tui::state::Group::Done);
+    state.panel_open.push(bots_tui::state::Group::Idle);
+    let column = column_of(&state);
     let row_of = |bot: &str| {
         column
             .iter()
@@ -102,89 +108,11 @@ fn every_defined_bot_is_listed_and_a_new_one_stands_last() {
         );
     }
     assert!(
-        column[new].contains("zeta-new \u{25cb}"),
+        column[new].contains("\u{25cb} zeta-new"),
         "the new bot has no idle mark: {column:#?}"
     );
     assert!(
-        column.iter().any(|row| row.contains("No run yet")),
-        "{drawn:#?}"
+        column[new + 1].contains("Idle \u{b7} no run yet"),
+        "{column:#?}"
     );
-}
-
-/// A click on a bot's tile in the compact column shows that bot, as a click on its name does in
-/// the full column.
-#[test]
-fn a_click_on_a_compact_tile_shows_its_bot() {
-    let mut state = landed(120, 30);
-    state.mouse = true;
-    // The second line of the column is digest's, the bot that waits second.
-    bots_tui::update::update(
-        &mut state,
-        bots_tui::state::Msg::Click { column: 3, row: 3 },
-    );
-    assert_eq!(bots_tui::state::shown_bot(&state), Some("digest"));
-}
-
-/// The status fixture with a checkout whose bots share leading letters: two bots whose first
-/// letters match but whose second words differ, and two whose first two letters match too.
-fn status_with_shared_letters() -> bots_tui::model::StatusPayload {
-    let mut status = status_fixture();
-    status.checkout = Some(CheckoutScope {
-        identity: Some("skilled-scratch/hello".to_string()),
-        bots: [
-            "archive",
-            "aria",
-            "digest",
-            "hello",
-            "nightly-report",
-            "pb-alpha",
-            "pb-beta",
-        ]
-        .iter()
-        .map(|bot| bot.to_string())
-        .collect(),
-        last_bot: None,
-        ..CheckoutScope::default()
-    });
-    status
-}
-
-/// The four cells inside the compact column on each row, its rule dropped.
-fn compact_cells(drawn: &[String], rows: usize) -> Vec<String> {
-    drawn
-        .iter()
-        .skip(2)
-        .take(rows)
-        .map(|row| row.chars().skip(2).take(4).collect())
-        .collect()
-}
-
-/// A tile names its bot by the shortest leading part no other listed bot shares: one letter where
-/// the first letter is the bot's alone, the first letters of the first two words where those tell
-/// two bots apart, and the first letter with a digit where no two cells can.
-#[test]
-fn a_compact_tile_reads_the_shortest_unique_leading_part() {
-    let mut state = landed(120, 30);
-    land(&mut state, Payload::Status(status_with_shared_letters()));
-    let drawn = draw_frame(&state, 120, 30, Options::default());
-    let cells = compact_cells(&drawn, 7);
-    let tiles: Vec<String> = cells
-        .iter()
-        .map(|cell| {
-            cell.trim_matches(|c: char| !c.is_alphanumeric())
-                .chars()
-                .filter(|c| c.is_alphanumeric())
-                .collect()
-        })
-        .collect();
-    for expected in ["PA", "PB", "A1", "A2", "D", "H", "N"] {
-        assert!(
-            tiles.iter().any(|tile| tile == expected),
-            "no {expected} tile: {cells:#?}"
-        );
-    }
-    // Every tile still leaves the state glyph its own last cell.
-    for cell in &cells {
-        assert_eq!(cell.chars().count(), 4, "{cells:#?}");
-    }
 }

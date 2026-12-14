@@ -1,7 +1,7 @@
 ---
 title: "BOT-081 -- A failed chat send draws the failed turn and the notice row, and the resend lands the reply"
 description: "This scenario proves that a chat send whose executor prints `partial output` to stderr and exits 1 draws the failed turn `✗ failed: crash` with its facts line, puts the send's exit line beside `Enter sends it again` on the notice row above the composer's top rule, keeps the sent line in the draft and in the history, so a `Ctrl+U` clear followed by `Up` brings it back, and that the resend against a succeeding stand-in lands `● The report is ready.` while the file after exit holds four messages with the failed reply and the good reply both kept."
-version: 1.0.5.0
+version: 1.0.8.0
 ---
 
 # BOT-081 -- A failed chat send draws the failed turn and the notice row, and the resend lands the reply
@@ -48,7 +48,7 @@ The resend is the other half. A failed turn is not a lost message: the line is s
 
 > **Executor stand-in.** `pui` and `pbots` put the world's `bin` and the shipped test executor first on `PATH`, so `runtime: {kind: cli-codex}` resolves to the stand-in this scenario writes rather than to a model. The first stand-in prints one line to its stderr and exits 1, so the send appends a failed turn.
 
-> **The size matters.** Open the screen at 120 columns by 30 rows. The wholeness of the row is the point: at 120 columns the pane is 118 columns wide, and the notice row comes to 66 columns, so it is not cut and no `…` stands on it. The tab strip, the status bar, the pane's caption row and one blank row take four rows, so the pane holds 26 text rows, the terminal's rows less 4, and the composer draws in one rounded frame, drawn in the accent, from 9 text rows out. With 8 text rows or fewer the composer is one bare row with no frame, so a failure has no row of its own above it and its line moves to the status bar's right end.
+> **The size matters.** Open the screen at 120 columns by 30 rows. The wholeness of the row is the point: at 120 columns the pane is 118 columns wide, and the notice row comes to 66 columns, so it is not cut and no `…` stands on it. The tab strip, the status bar, the pane's caption row and one blank row take four rows, so the pane holds 26 text rows, the terminal's rows less 4, and the composer draws between its two grey rules from 9 text rows out. With 8 text rows or fewer the composer is one bare row with no frame, so a failure has no row of its own above it and its line moves to the status bar's right end.
 
 ### Commands
 
@@ -92,14 +92,14 @@ rm -rf "$W" && unset -f penv pbots pui
 - Action: in the shell where step 1 defined `pui`, run `pui`, and look at the Chat tab once the first reads have landed.
 - Expected: the screen opens on the Chat tab, and the pane's caption, on the pane's first row, reads `pb-chat · 0 messages`, the chosen bot's id and the count of a conversation that holds no message. The caption is plain text with no rule or box around it.
 - Expected: the welcome block stands on the page under the pane's caption while the transcript holds no turn, and its send line reads `send to pb-chat` under the key `type + Enter`, so the block names the send before the operator makes one.
-- Expected: the composer's row, inside its rounded frame, reads `❯   Message pb-chat`, the words a composer draws while it holds the keys and no send is out. Typing goes to `pb-chat` with no key pressed first.
+- Expected: the composer's row, between its two grey rules, reads `❯   Message pb-chat`, the words a composer draws while it holds the keys and no send is out. Typing goes to `pb-chat` with no key pressed first.
 
 ```text
 pb-chat · 0 messages
 ❯   Message pb-chat
 ```
 
-The welcome block stands between the pane's caption and the composer row, so the block above quotes those two lines rather than the rows between them. The composer's top edge carries the bot's own name at its left end, after the corner.
+The welcome block stands between the pane's caption and the composer row, so the block above quotes those two lines rather than the rows between them. The composer's top rule carries the bot's own name at its left end, after the first two rule cells.
 
 ### Turn 2 -- the run fails and the pane draws the failed turn and the notice row
 
@@ -116,7 +116,7 @@ pb-chat · 0 messages · working
 
 ```text
 pb-chat · run the report · 2 messages
-▎ run the report
+❯ run the report
   <account> → pb-chat · now
 
 ✗ failed: crash
@@ -164,13 +164,13 @@ pb-chat · run the report · 2 messages
 
 ```text
 pb-chat · run the report · 4 messages
-▎ run the report
+❯ run the report
   <account> → pb-chat · now
 
 ✗ failed: crash
   pb-chat · now
 
-▎ run the report
+❯ run the report
   <account> → pb-chat · now
 
 ● The report is ready.
@@ -183,8 +183,8 @@ pb-chat · run the report · 4 messages
 ● The report is ready.
   pb-chat · now
 
-╭─ pb-chat ──────────────────╮
-│ ❯   Message pb-chat        │
+── pb-chat ───────────────────
+  ❯   Message pb-chat
 ```
 
 The blank row above the frame is where the notice row stood: the failed send's line went with the send that drew none.

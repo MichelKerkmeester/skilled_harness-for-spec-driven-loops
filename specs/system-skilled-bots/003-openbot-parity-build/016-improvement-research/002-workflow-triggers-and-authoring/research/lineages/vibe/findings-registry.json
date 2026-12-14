@@ -210,9 +210,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:102",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:5",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:376",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
         "https://developer.clickup.com/docs/webhooks.md",
         "https://developer.clickup.com/docs/webhooksignature.md"
       ]
@@ -233,9 +233,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:102",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:5",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:376",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
         "https://developer.clickup.com/docs/webhooks.md",
         "https://developer.clickup.com/docs/webhooksignature.md"
       ]
@@ -256,16 +256,16 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:102",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:5",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:376",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
         "https://developer.clickup.com/docs/webhooks.md",
         "https://developer.clickup.com/docs/webhooksignature.md"
       ]
     },
     {
       "id": "finding-1-8-openbot-models-a-trigger-as-a-registered-object-with-kind-config-hassecret-enabl",
-      "text": "OpenBot models a trigger as a registered object with `kind`, `config`, `hasSecret`, `enabled`, `path` or `address`, and a filter of `eventTypes` plus one `field` of `path`/`equals` — seven kinds including `webhook`, `github` and `linear`, and a disabled trigger still acknowledges deliveries but never starts a run. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11] [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9] [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9]",
+      "text": "OpenBot models a trigger as a registered object with `kind`, `config`, `hasSecret`, `enabled`, `path` or `address`, and a filter of `eventTypes` plus one `field` of `path`/`equals` — seven kinds including `webhook`, `github` and `linear`, and a disabled trigger still acknowledges deliveries but never starts a run. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11] [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9] [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9]",
       "addedAtIteration": 1,
       "sources": [
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:29",
@@ -279,9 +279,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:102",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:5",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:376",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
         "https://developer.clickup.com/docs/webhooks.md",
         "https://developer.clickup.com/docs/webhooksignature.md"
       ]
@@ -302,9 +302,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:102",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:5",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:376",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
         "https://developer.clickup.com/docs/webhooks.md",
         "https://developer.clickup.com/docs/webhooksignature.md"
       ]
@@ -325,9 +325,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:102",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:5",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:376",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
         "https://developer.clickup.com/docs/webhooks.md",
         "https://developer.clickup.com/docs/webhooksignature.md"
       ]
@@ -348,9 +348,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:102",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:5",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:376",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
         "https://developer.clickup.com/docs/webhooks.md",
         "https://developer.clickup.com/docs/webhooksignature.md"
       ]
@@ -371,9 +371,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:102",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:5",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:376",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
         "https://developer.clickup.com/docs/webhooks.md",
         "https://developer.clickup.com/docs/webhooksignature.md"
       ]
@@ -394,9 +394,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:102",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:5",
         ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:376",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
         "https://developer.clickup.com/docs/webhooks.md",
         "https://developer.clickup.com/docs/webhooksignature.md"
       ]
@@ -704,9 +704,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts:53",
         ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts:618",
         ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts:970",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9"
       ]
     },
     {
@@ -723,9 +723,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts:53",
         ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts:618",
         ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts:970",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9"
       ]
     },
     {
@@ -742,9 +742,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts:53",
         ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts:618",
         ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts:970",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9"
       ]
     },
     {
@@ -761,9 +761,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts:53",
         ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts:618",
         ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts:970",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9"
       ]
     },
     {
@@ -780,14 +780,14 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts:53",
         ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts:618",
         ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts:970",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9"
       ]
     },
     {
       "id": "finding-4-9-openbot-s-email-trigger-adds-allowedsenders-beside-the-shared-filter-which-shows",
-      "text": "OpenBot's email trigger adds `allowedSenders` beside the shared filter, which shows the pattern a webhook kind should follow: a small kind-specific field set plus the shared filter, not a bespoke schema per kind. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9]",
+      "text": "OpenBot's email trigger adds `allowedSenders` beside the shared filter, which shows the pattern a webhook kind should follow: a small kind-specific field set plus the shared filter, not a bespoke schema per kind. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9]",
       "addedAtIteration": 4,
       "sources": [
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:29",
@@ -799,14 +799,14 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts:53",
         ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts:618",
         ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts:970",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9"
       ]
     },
     {
       "id": "finding-4-8-openbot-s-webhook-trigger-config-carries-only-kind-and-an-optional-filter-and-th",
-      "text": "OpenBot's webhook trigger config carries only `kind` and an optional `filter`, and the filter is the shared `GoalTriggerFilter` of `eventTypes` plus one `field` of `path`/`equals`, so event selection lives in a filter rather than in per-kind fields. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9] [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9]",
+      "text": "OpenBot's webhook trigger config carries only `kind` and an optional `filter`, and the filter is the shared `GoalTriggerFilter` of `eventTypes` plus one `field` of `path`/`equals`, so event selection lives in a filter rather than in per-kind fields. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9] [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9]",
       "addedAtIteration": 4,
       "sources": [
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:29",
@@ -818,9 +818,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts:53",
         ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts:618",
         ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts:970",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9"
       ]
     },
     {
@@ -837,9 +837,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts:53",
         ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts:618",
         ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts:970",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9"
       ]
     },
     {
@@ -856,9 +856,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts:53",
         ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts:618",
         ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts:970",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9"
       ]
     },
     {
@@ -2532,7 +2532,7 @@
     },
     {
       "id": "ruled-out-ed1f644382db",
-      "text": "Reading the OpenBot backend for its signature verification: the snapshot under `specs/system-skilled-bots/context/OpenBot-main` carries `app`, `api` and `docs` but no backend package, so the verification code is not in the tree. The generated model and the OpenAPI fragments are the available evidence, and the ClickUp docs supply the signature mechanics.",
+      "text": "Reading the OpenBot backend for its signature verification: the snapshot under `specs/system-skilled-bots/context/repositories/OpenBot-main` carries `app`, `api` and `docs` but no backend package, so the verification code is not in the tree. The generated model and the OpenAPI fragments are the available evidence, and the ClickUp docs supply the signature mechanics.",
       "contentHash": "ed1f644382db",
       "addedAtIteration": 1
     },

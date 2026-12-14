@@ -30,10 +30,10 @@ Runtime foundations and messaging: assess phases 001-activity-and-actor, 002-rou
 - `specs/system-skilled-bots/002-openbot-parity-research/003-plan-depth-research/research/lineages/codex-2/deep-research-strategy.md`
 - `specs/system-skilled-bots/002-openbot-parity-research/003-plan-depth-research/research/lineages/codex-2/steer.md` (checked; absent)
 - Phase docs for 001, 002, 004, 006 and 011 listed in the citations above
-- `specs/system-skilled-bots/context/tinychannels-main/crates/tinychannels-runtime/src/channel/adapter.rs:43-103`
-- `specs/system-skilled-bots/context/tinychannels-main/crates/tinychannels-bus/src/channel/envelope.rs:37-59`
-- `specs/system-skilled-bots/context/OpenGhost-main/routines.js:41-72` (first reference for visible routine lifecycle)
-- `specs/system-skilled-bots/context/OpenGhost-main/approval-card.js:4-6,59-89` (first reference for user-facing approval-card hierarchy)
+- `specs/system-skilled-bots/context/repositories/tinychannels-main/crates/tinychannels-runtime/src/channel/adapter.rs:43-103`
+- `specs/system-skilled-bots/context/repositories/tinychannels-main/crates/tinychannels-bus/src/channel/envelope.rs:37-59`
+- `specs/system-skilled-bots/context/repositories/OpenGhost-main/routines.js:41-72` (first reference for visible routine lifecycle)
+- `specs/system-skilled-bots/context/repositories/OpenGhost-main/approval-card.js:4-6,59-89` (first reference for user-facing approval-card hierarchy)
 
 ## Assessment Summary
 - New information ratio: 1.0

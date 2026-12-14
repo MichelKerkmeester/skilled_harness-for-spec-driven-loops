@@ -538,15 +538,6 @@ test('relaunch drops a launch effort its runtime would reject', (t) => {
   assert.match(result.stderr, /warning: .*bogus.*relaunching without it/);
 });
 
-test('relaunch does not invent an effort for a runtime with no effort flag', (t) => {
-  const sandbox = createSandbox(t);
-  const { recordPath, handoffPath } = installRuntimeStub(sandbox, { markers: '1' });
-  const result = runWrapper(sandbox, ['devin', '--model', 'm', '--', 'p']);
-
-  assert.equal(result.status, 0, result.stderr);
-  assert.deepEqual(readRecords(recordPath)[1].args, ['--model', 'm', '--', `${SEED} ${handoffPath}`]);
-});
-
 test('the sender live model and effort replace the launch values for that hop', (t) => {
   const sandbox = createSandbox(t);
   const { recordPath, handoffPath } = installRuntimeStub(sandbox, {
@@ -745,27 +736,13 @@ test('every launch carries the time it started, so a hop can tell its own change
   const sandbox = createSandbox(t);
   const { recordPath } = installRuntimeStub(sandbox, { markers: '1' });
   const before = Date.now();
-  const result = runWrapper(sandbox, ['cursor', '--model', 'm', 'p']);
+  const result = runWrapper(sandbox, ['codex', '--model', 'm', 'p']);
 
   assert.equal(result.status, 0, result.stderr);
   const stamps = readRecords(recordPath).map((record) => Number(record.env.SKILLED_LOOP_LAUNCHED_AT));
   assert.equal(stamps.length, 2);
   for (const stamp of stamps) assert.ok(stamp >= before - 1000 && stamp <= Date.now(), String(stamp));
   assert.ok(stamps[1] >= stamps[0]);
-});
-
-test('a Cursor live model keeps its bracketed parameters on the relaunch', (t) => {
-  const sandbox = createSandbox(t);
-  const { recordPath, handoffPath } = installRuntimeStub(sandbox, {
-    markers: '1',
-    RECORD_MODEL: 'grok-4.7[context=256k,reasoning_effort=xhigh,fast=true]',
-  });
-  const result = runWrapper(sandbox, ['cursor', '--model', 'gpt-5.6-luna', 'p']);
-
-  assert.equal(result.status, 0, result.stderr);
-  assert.deepEqual(readRecords(recordPath)[1].args, [
-    '--model', 'grok-4.7[context=256k,reasoning_effort=xhigh,fast=true]', `${SEED} ${handoffPath}`,
-  ]);
 });
 
 test('a live provider is ignored on a runtime that does not take one', (t) => {
@@ -839,38 +816,6 @@ test('manual command carries the live model and effort', (t) => {
   const command = printedManualCommand(result);
   assert.equal(command, withManualTemplate(template, () => manualClaimCommand('claude', handoffPath)));
   assert.equal(command.includes('claude-sonnet-5-5'), false, command);
-});
-
-test('Cursor manual command carries the live Cursor model', (t) => {
-  const sandbox = createSandbox(t);
-  const configPath = path.join(sandbox.home, '.cursor', 'cli-config.json');
-  fs.mkdirSync(path.dirname(configPath), { recursive: true });
-  fs.writeFileSync(configPath, JSON.stringify({
-    version: 1,
-    model: { modelId: 'grok-4.7', displayModelId: 'grok-4.7' },
-    selectedModel: { modelId: 'grok-4.7', parameters: [{ id: 'context', value: '256k' }] },
-  }));
-  const { model: liveModel } = resolveSessionSettings({
-    runtime: 'cursor',
-    sessionId: 'session-cursor-0001',
-    env: { HOME: sandbox.home, SKILLED_LOOP_LAUNCHED_AT: String(Date.now() - 60000) },
-  });
-  assert.equal(liveModel, 'grok-4.7[context=256k]');
-  const { handoffPath } = installRuntimeStub(sandbox, {
-    markers: '1',
-    PENDING_ON_INVOCATION: '1',
-    STUB_EXIT_CODES: '7',
-    RECORD_MODEL: liveModel,
-    SYSTEM_SESSION_HANDOVER_ENABLED: '1',
-  });
-  const result = runWrapper(sandbox, ['cursor', '--model', 'gpt-5.6-luna', 'p']);
-
-  assert.equal(result.status, 7, result.stderr);
-  const template = `skilled-loop cursor '--model' '${liveModel}' ${MANUAL_SEED_TEMPLATE}`;
-  assert.equal(
-    printedManualCommand(result),
-    withManualTemplate(template, () => manualClaimCommand('cursor', handoffPath)),
-  );
 });
 
 test('manual command keeps the launch model for an invalid live model', (t) => {
@@ -1078,16 +1023,6 @@ test('multi-hop relaunches carry each runtime model and provider on every invoca
       runtime: 'codex',
       arguments: ['--model', 'codex-model', 'initial prompt'],
       model: 'codex-model',
-    },
-    {
-      runtime: 'cursor',
-      arguments: ['--model', 'cursor-model', 'initial prompt'],
-      model: 'cursor-model',
-    },
-    {
-      runtime: 'devin',
-      arguments: ['--model', 'devin-model', '--', 'initial prompt'],
-      model: 'devin-model',
     },
   ];
 

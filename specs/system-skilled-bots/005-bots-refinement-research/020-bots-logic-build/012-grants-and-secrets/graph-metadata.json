@@ -1,0 +1,234 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/012-grants-and-secrets",
+  "spec_folder": "system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/012-grants-and-secrets",
+  "parent_id": "system-skilled-bots/005-bots-refinement-research/020-bots-logic-build",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "grants and secrets",
+      "phase 12 grants and secrets",
+      "narrow standing grant target",
+      "encoded secret leak matcher",
+      "stranger reply cooldown",
+      "grants and secrets plan",
+      "grants and secrets tasks",
+      "grants and secrets acceptance criteria",
+      "grants and secrets goal",
+      "grant target decision",
+      "grant history file decision",
+      "same-user secrets model decision"
+    ],
+    "key_topics": [
+      "grants",
+      "secrets",
+      "phase",
+      "narrow",
+      "standing",
+      "grant",
+      "target",
+      "encoded",
+      "secret",
+      "leak",
+      "matcher",
+      "stranger"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      "review/review.md",
+      ".skilled/skills/system-skilled-bots/runtime/lib/secrets.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/secret-matcher.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/channel-approval.ts",
+      ".skilled/bin/bots.cjs",
+      "runtime/lib/README.md",
+      ".skilled/skills/system-spec-kit/templates/examples/level-2/implementation-summary.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "review.md",
+        "kind": "doc",
+        "path": "review/review.md",
+        "source": "derived"
+      },
+      {
+        "name": "secrets.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/secrets.ts",
+        "source": "derived"
+      },
+      {
+        "name": "secret-matcher.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/secret-matcher.ts",
+        "source": "derived"
+      },
+      {
+        "name": "dispatch.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts",
+        "source": "derived"
+      },
+      {
+        "name": "runner.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
+        "source": "derived"
+      },
+      {
+        "name": "state-root.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts",
+        "source": "derived"
+      },
+      {
+        "name": "answer.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts",
+        "source": "derived"
+      },
+      {
+        "name": "channel-approval.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/channel-approval.ts",
+        "source": "derived"
+      },
+      {
+        "name": "bots.cjs",
+        "kind": "file",
+        "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "runtime/lib/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "A grant covers one bot and one kind, so a send grant approves every send for 24 hours, and issuing or revoking one leaves no history (no history in state-root.ts)",
+    "created_at": "2026-12-12T19:16:03Z",
+    "last_save_at": "2026-12-13T10:53:13.807Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:4739482dadb5bf7598f24e6ecd68a77c37b1e83486aeae61eac783dbd87930d3",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "0bd985f47acc49be95cbf602724c3eca6f1f2c2c3e4f0fb60303c8ec14558810",
+      "plan.md": "c68f65dbdabc9e171c0a26df1b7f91794f0aee6ab4941f9d574c1077bf8107ed",
+      "tasks.md": "989d96f5f94643129e8d29eaf6a910cb2e6c8bc3212ce37999ad50c2a6af5bf9",
+      "decision-record.md": "fb5cfb3836ddd93dc75e5d929fa6c2c5639914ee06aa025f9d2e0151c7f5f6b8",
+      "implementation-summary.md": "dac2a56b31513d80b66152386acf57accca258afdbf550a0c7f7c2221a901e13"
+    },
+    "last_active_at": null
+  }
+}

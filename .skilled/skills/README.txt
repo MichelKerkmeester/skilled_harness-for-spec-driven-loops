@@ -42,7 +42,7 @@ Each skill name links to its own README. One-line descriptions reflect current b
 
 | Skill | What it does |
 |---|---|
-| [`system-cli-orchestration`](system-cli-orchestration/README.md) | Parent hub for external CLI dispatch, holding no per-mode logic: routes by `workflowMode` to `cli-opencode`, `cli-claude-code`, `cli-codex`, `cli-cursor`, `cli-devin`, `cli-pi`, `cli-mistral-vibe` and the experimental `cli-deepseek-harness`, whose LLM Gateway route passed a keyed run |
+| [`system-cli-orchestration`](system-cli-orchestration/README.md) | Parent hub for external CLI dispatch, holding no per-mode logic: routes by `workflowMode` to `cli-opencode`, `cli-claude-code`, `cli-codex`, `cli-pi` and `cli-mistral-vibe` |
 
 ### mcp-*: External Tool Surfaces
 

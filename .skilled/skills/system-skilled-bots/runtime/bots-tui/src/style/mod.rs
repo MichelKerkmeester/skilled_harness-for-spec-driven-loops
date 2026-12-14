@@ -19,8 +19,8 @@ pub mod sheet;
 
 use ratatui::style::Color;
 
-use crate::style::look::{Colour, Ground, Look, Polarity, ThemeName, Tier};
-use crate::style::sheet::sheet_for;
+use crate::style::look::{Colour, Look, ThemeName, Tier};
+use crate::style::sheet::SHEET;
 use crate::Options;
 
 // ───────────────────────────────────────────────────────────────────
@@ -40,7 +40,6 @@ const NO_COLOUR: Colors = Colors {
     scheduled: Color::Reset,
     done: Color::Reset,
     stopped: Color::Reset,
-    failed: Color::Reset,
     recurring: Color::Reset,
     unknown: Color::Reset,
 };
@@ -60,14 +59,15 @@ pub struct Theme {
     pub tier: Tier,
     /// The theme whose sheet the look reads.
     pub name: ThemeName,
-    /// What the terminal reported about its background at start.
-    pub ground: Ground,
     /// The terminal is known to read an OSC 8 hyperlink pair, so a web link may carry one.
     pub links: bool,
     /// The working mark stands still.
     pub still: bool,
     /// The terminal has a Nerd Font, so a glyph with an icon draws the icon.
     pub nerd_font: bool,
+    /// The frame is tall enough for a ruled look to give each pane a title row of its own, set by
+    /// the draw once it knows the frame's height.
+    pub titled: bool,
 }
 
 /// One colour per meaning the screen draws.
@@ -93,8 +93,6 @@ pub struct Colors {
     pub done: Color,
     /// A run that was stopped.
     pub stopped: Color,
-    /// A run that failed.
-    pub failed: Color,
     /// A run that repeats on a schedule.
     pub recurring: Color,
     /// A state word this build does not know.
@@ -122,19 +120,11 @@ impl Theme {
             ascii: opts.ascii,
             tier: opts.tier,
             name: opts.theme,
-            ground: opts.ground,
             links: opts.links,
             still: opts.no_motion,
             nerd_font: opts.nerd_font,
+            titled: false,
         }
-    }
-
-    /// This theme drawing the named theme instead, keeping its flags.
-    ///
-    /// A mono forced by the environment or the flag stays, so the named theme never puts a colour
-    /// back on a screen that asked for none.
-    pub fn with_name(self, name: ThemeName) -> Theme {
-        Theme { name, ..self }
     }
 
     /// Whether the look draws without colour: forced, or the mono theme picked.
@@ -145,45 +135,24 @@ impl Theme {
     /// The look a component draws with, so a component holds a look and never a value.
     ///
     /// The sheet is the one source of every colour, glyph and width, and the theme's tier is read
-    /// once at start. A picked theme overrides what the terminal reported, so light page inks never
-    /// sit under dark surfaces, and a live switch back to system takes what the start read found,
-    /// the no-reply pairs when it was skipped.
+    /// once at start. Every theme name draws the one dark sheet; mono drops its colours.
     pub fn look(&self) -> Look {
-        let polarity = match self.name {
-            ThemeName::Light => Polarity::Light,
-            ThemeName::Dark => Polarity::Dark,
-            ThemeName::System | ThemeName::Mono => self.ground.polarity,
-        };
-        // A page measured on the other side of mid grey is dropped, so a fill never derives from a
-        // background the theme's inks were not chosen against.
-        let ground = Ground {
-            polarity,
-            page: self
-                .ground
-                .page
-                .filter(|_| self.ground.polarity == polarity),
-        };
-        Look::new(
-            sheet_for(self.name, polarity),
-            self.tier,
-            self.draws_mono(),
-            self.ascii,
-        )
-        .linked(self.links)
-        .stilled(self.still)
-        .with_nerd_font(self.nerd_font)
-        .grounded(ground)
+        Look::new(&SHEET, self.tier, self.draws_mono(), self.ascii)
+            .linked(self.links)
+            .stilled(self.still)
+            .with_nerd_font(self.nerd_font)
+            .titled(self.titled)
     }
 
     /// The palette this theme draws with.
     ///
     /// The sheet decides every colour, so the palette is its inks at the theme's tier and a mono
-    /// screen resets all thirteen.
+    /// screen resets all twelve.
     pub fn colors(&self) -> Colors {
         if self.draws_mono() {
             return NO_COLOUR;
         }
-        let inks = sheet_for(self.name, self.ground.polarity).colors;
+        let inks = SHEET.colors;
         Colors {
             text: at_tier(inks.text, self.tier),
             dim: at_tier(inks.dim, self.tier),
@@ -195,7 +164,6 @@ impl Theme {
             scheduled: at_tier(inks.scheduled, self.tier),
             done: at_tier(inks.done, self.tier),
             stopped: at_tier(inks.stopped, self.tier),
-            failed: at_tier(inks.failed, self.tier),
             recurring: at_tier(inks.recurring, self.tier),
             unknown: at_tier(inks.unknown, self.tier),
         }
@@ -203,8 +171,8 @@ impl Theme {
 }
 
 impl Colors {
-    /// The thirteen colours in declaration order, so a caller can sweep them all.
-    pub fn all(&self) -> [Color; 13] {
+    /// The twelve colours in declaration order, so a caller can sweep them all.
+    pub fn all(&self) -> [Color; 12] {
         [
             self.text,
             self.dim,
@@ -216,7 +184,6 @@ impl Colors {
             self.scheduled,
             self.done,
             self.stopped,
-            self.failed,
             self.recurring,
             self.unknown,
         ]
@@ -230,10 +197,9 @@ impl Colors {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::style::sheet::SHEET;
 
     /// The palette a caller reads is the sheet's inks at the 16-colour tier, and a mono screen
-    /// resets all thirteen, so the sheet stays the one place a colour is decided.
+    /// resets all twelve, so the sheet stays the one place a colour is decided.
     #[test]
     fn colors_match_the_sheet_inks() {
         let inks = SHEET.colors;
@@ -242,10 +208,10 @@ mod tests {
             ascii: false,
             tier: Tier::C16,
             name: ThemeName::System,
-            ground: Ground::default(),
             links: false,
             still: false,
             nerd_font: false,
+            titled: false,
         }
         .colors();
         let pairs = [
@@ -259,7 +225,6 @@ mod tests {
             ("scheduled", drawn.scheduled, inks.scheduled.c16),
             ("done", drawn.done, inks.done.c16),
             ("stopped", drawn.stopped, inks.stopped.c16),
-            ("failed", drawn.failed, inks.failed.c16),
             ("recurring", drawn.recurring, inks.recurring.c16),
             ("unknown", drawn.unknown, inks.unknown.c16),
         ];
@@ -278,7 +243,6 @@ mod tests {
             scheduled,
             done,
             stopped,
-            failed,
             recurring,
             unknown,
         } = Theme {
@@ -286,10 +250,10 @@ mod tests {
             ascii: false,
             tier: Tier::C16,
             name: ThemeName::System,
-            ground: Ground::default(),
             links: false,
             still: false,
             nerd_font: false,
+            titled: false,
         }
         .colors();
         let fields = [
@@ -303,7 +267,6 @@ mod tests {
             ("scheduled", scheduled),
             ("done", done),
             ("stopped", stopped),
-            ("failed", failed),
             ("recurring", recurring),
             ("unknown", unknown),
         ];

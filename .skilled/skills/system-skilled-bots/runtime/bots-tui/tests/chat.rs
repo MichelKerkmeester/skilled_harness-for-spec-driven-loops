@@ -14,16 +14,18 @@ mod identity;
 mod snapshot;
 #[path = "chat/support.rs"]
 mod support;
+#[path = "chat/timeline.rs"]
+mod timeline;
 
 use bots_tui::components::pane_frame::Composer;
-use bots_tui::ids::{BotId, Surface, Tab};
+use bots_tui::ids::{BotId, Surface};
 use bots_tui::keys::Key;
 use bots_tui::layout::chat::chat_notice;
 use bots_tui::layout::chat::ChatLine;
 use bots_tui::layout::frame::body_rect;
 use bots_tui::model::{ConversationSummary, Message, Role, StatusPayload, StatusRow, Transcript};
 use bots_tui::screens;
-use bots_tui::screens::chat::chat_pane;
+use bots_tui::screens::bot_page::chat_pane;
 use bots_tui::state::{
     ChatError, ChatMode, ChatSending, Effect, FailKind, Msg, NoticeKey, Palette, Payload, Read,
     Size, Source, State, StatusLine,
@@ -98,11 +100,16 @@ fn body_lines(state: &State, look: &Look) -> Vec<Line<'static>> {
     chat_pane(state, look, body_rect(state)).0.lines
 }
 
-/// The first line of the operator's turn, as the pane draws it behind its bar.
+/// The first line of the operator's turn, as the dark page draws it behind its mark.
 fn turn_line(state: &State, look: &Look) -> Line<'static> {
+    turn_line_marked(state, look, "\u{276f} ")
+}
+
+/// The first line of the operator's turn behind the mark a sheet gives it.
+fn turn_line_marked(state: &State, look: &Look, mark: &str) -> Line<'static> {
     body_lines(state, look)
         .into_iter()
-        .find(|line| words(line).starts_with("\u{258e} "))
+        .find(|line| words(line).starts_with(mark))
         .expect("the operator's turn is drawn")
 }
 
@@ -147,12 +154,18 @@ fn short_turns(count: usize) -> Transcript {
     }
 }
 
-/// The row the input frame's top edge draws, which names the bot after its corner.
+/// The row the input frame's top edge draws, which names the bot after its corner. The ruled page
+/// draws a plain rule where the boxed one draws the corner, and the pane's own title higher up
+/// names the bot too, so the last row that names it is the composer's.
 fn top_rule_row(frame: &[String]) -> usize {
-    let head = format!("\u{256d}\u{2500} {} ", support::HELLO);
+    let boxed = format!("\u{256d}\u{2500} {} ", support::HELLO);
+    let ruled = format!("\u{2500}\u{2500} {} ", support::HELLO);
     frame
         .iter()
-        .position(|row| support::inner(row).starts_with(&head))
+        .rposition(|row| {
+            let inside = support::inner(row);
+            inside.starts_with(&boxed) || inside.starts_with(&ruled)
+        })
         .expect("the input frame's top edge is drawn")
 }
 
@@ -179,19 +192,32 @@ fn pane_row(state: &State, frame: &[String], row: usize) -> String {
     support::inner(&cells)
 }
 
-/// The operator's turn is plain text on the page at every tier and under mono: no cell of the
-/// turn carries a background, so the bar alone names it. A band that came back at a rich
-/// tier would pass a case that read the words alone.
+/// On the dark page the operator's turn stands on the message band across the whole line, as
+/// Claude Code draws the operator's message, and mono drops the band with every other colour.
 #[test]
-fn vr_09_operator_turn_is_plain_text_on_the_page() {
+fn vr_09_the_dark_operator_turn_stands_on_the_band() {
     let state = chat_state_at(80, 24, fresh_transcript());
-    for (tier, mono) in [(Tier::Rgb, false), (Tier::C256, false), (Tier::C256, true)] {
+    for (tier, mono, band) in [
+        (Tier::Rgb, false, Color::Rgb(0x37, 0x37, 0x37)),
+        (Tier::C256, false, Color::Indexed(237)),
+        (Tier::C256, true, Color::Reset),
+    ] {
         let look = Look::new(&SHEET, tier, mono, false);
-        let cells = drawn_line(turn_line(&state, &look), 80);
-        for cell in 0..80u16 {
-            assert!(
-                cells[(cell, 0)].bg == Color::Reset,
-                "the turn draws a background at {cell} at {tier:?} with mono {mono}"
+        let line = turn_line(&state, &look);
+        // The band runs the pane's whole text width, so a short message still reads as a block.
+        let width = u16::try_from(line.width()).expect("a line fits a frame row");
+        if band != Color::Reset {
+            assert_eq!(
+                width, 74,
+                "the banded turn at {tier:?} stops short of the pane"
+            );
+        }
+        let cells = drawn_line(line, 80);
+        for cell in 0..width {
+            assert_eq!(
+                cells[(cell, 0)].bg,
+                band,
+                "the turn's cell {cell} at {tier:?} with mono {mono}"
             );
         }
     }
@@ -257,16 +283,13 @@ fn vr_09_composer_mark_turns_bold_while_typing() {
         !mark[(2, 0)].modifier.contains(Modifier::BOLD),
         "the prompt draws bold at rest"
     );
-    for drawn in [
-        at_rest.top.clone().expect("the top rule draws"),
-        at_rest.bottom.clone().expect("the bottom rule draws"),
-    ] {
-        assert_eq!(
-            drawn_line(drawn, 80)[(0, 0)].modifier,
-            rule.add_modifier,
-            "a resting rule takes the typing weight"
-        );
-    }
+    assert!(at_rest.bottom.is_none(), "the composer draws a second rule");
+    let drawn = at_rest.top.clone().expect("the top rule draws");
+    assert_eq!(
+        drawn_line(drawn, 80)[(0, 0)].modifier,
+        rule.add_modifier,
+        "a resting rule takes the typing weight"
+    );
 
     state.chat_view.mode = ChatMode::Typing;
     state.chat_view.draft = "zq7".to_string();
@@ -282,16 +305,12 @@ fn vr_09_composer_mark_turns_bold_while_typing() {
         mark[(2, 0)].modifier.contains(Modifier::BOLD),
         "the prompt draws no bold while a draft is written"
     );
-    for drawn in [
-        writing.top.clone().expect("the top rule draws"),
-        writing.bottom.clone().expect("the bottom rule draws"),
-    ] {
-        assert_eq!(
-            drawn_line(drawn, 80)[(0, 0)].modifier,
-            rule.add_modifier,
-            "a rule turns bold while a draft is written"
-        );
-    }
+    let drawn = writing.top.clone().expect("the top rule draws");
+    assert_eq!(
+        drawn_line(drawn, 80)[(0, 0)].modifier,
+        rule.add_modifier,
+        "a rule turns bold while a draft is written"
+    );
 }
 
 /// A body of eight rows gives the composer one bare row and a body of nine gives it the two rules
@@ -318,16 +337,18 @@ fn vr_09_composer_is_one_bare_row_under_nine_body_rows() {
         "the short composer takes more than its one row"
     );
 
-    let tall = chat_state_at(80, 13, fresh_transcript());
-    assert_eq!(tall.body_rows(), 9, "80x13 leaves a body of nine rows");
+    // The opened page keeps the strip and the rule it shares above it from 15 rows, so 80x15
+    // leaves the nine body rows 80x13 left before the bots panel stacked.
+    let tall = chat_state_at(80, 15, fresh_transcript());
+    assert_eq!(tall.body_rows(), 9, "80x15 leaves a body of nine rows");
     let composer = composer_at(&tall, &look);
     assert!(
         composer.top.is_some(),
         "the tall composer draws no top rule"
     );
     assert!(
-        composer.bottom.is_some(),
-        "the tall composer draws no bottom rule"
+        composer.bottom.is_none(),
+        "the tall composer draws a rule of its own under its line"
     );
     assert_eq!(
         composer.lines.len(),
@@ -336,42 +357,40 @@ fn vr_09_composer_is_one_bare_row_under_nine_body_rows() {
     );
 }
 
-/// The folded ask stands on the row above the composer's top rule beside the sidebar in a body of
-/// 28 rows or more. A narrower body hands the same sentence to the status row, so one ask is never
-/// said twice and never arrives cut in half.
+/// The folded ask stands on the row above the composer's top rule in a body of 16 rows or more, at
+/// every width: beside the sidebar and on the opened page under the stacked panel alike, because no
+/// other row of the page names the question. A body too short to spare the row folds none, and the
+/// header line still counts the bot that waits.
 #[test]
-fn vr_09_folded_ask_draws_from_28_body_rows() {
-    let state = chat_state_at(140, 39, fresh_transcript());
-    assert_eq!(state.body_rows(), 35, "140x39 leaves a body of 35 rows");
-    let drawn = draw_frame(&state, 140, 39);
-    assert!(
-        drawn[2].contains('\u{2502}'),
-        "the sidebar is not drawn beside the pane: {:?}",
-        drawn[2]
-    );
-    let above = &drawn[top_rule_row(&drawn) - 1];
-    assert!(
-        above.contains("asks:"),
-        "the folded ask is not drawn above the rule: {above:?}"
-    );
-    assert!(
-        above.contains("Alt+2"),
-        "the folded ask names no key: {above:?}"
-    );
+fn vr_09_folded_ask_draws_from_16_body_rows() {
+    for (cols, rows) in [(140u16, 39u16), (46, 38), (80, 24)] {
+        let state = chat_state_at(cols, rows, fresh_transcript());
+        assert!(
+            state.body_rows() >= 16,
+            "{cols}x{rows}: {}",
+            state.body_rows()
+        );
+        let drawn = draw_frame(&state, cols, rows);
+        let above = &drawn[top_rule_row(&drawn) - 1];
+        assert!(
+            above.contains("asks:") && above.contains("Alt+N"),
+            "{cols}x{rows}: the folded ask is not drawn above the rule: {above:?}"
+        );
+    }
 
-    let state = chat_state_at(46, 35, fresh_transcript());
-    assert_eq!(state.body_rows(), 31, "46x35 leaves a body of 31 rows");
-    let drawn = draw_frame(&state, 46, 35);
+    // A landscape phone's body keeps its rows for the transcript.
+    let state = chat_state_at(92, 12, fresh_transcript());
+    assert!(state.body_rows() < 16, "92x12 leaves a short body");
+    let drawn = draw_frame(&state, 92, 12);
     for row in &drawn {
         assert!(
             !row.contains("asks:"),
-            "a body beside no sidebar folds the ask: {row:?}"
+            "a short body folds the ask: {row:?}"
         );
     }
-    // The tab strip counts what waits on the Inbox tab, so a body that folds no ask still says it.
     assert!(
-        drawn[0].contains("2 (2)"),
-        "the tab strip counts no waiting item: {:?}",
+        drawn[0].contains("? 2 need you"),
+        "the header line counts no waiting bot: {:?}",
         drawn[0]
     );
 }
@@ -381,17 +400,13 @@ fn vr_09_folded_ask_draws_from_28_body_rows() {
 /// that fills up keeps that same bottom edge.
 #[test]
 fn vr_09_newest_turn_meets_the_input_at_every_size() {
-    let caption_of = |frame: &[String]| {
-        frame
-            .iter()
-            .position(|row| row.contains("messages"))
-            .expect("the caption is drawn")
-    };
+    // The page's title stands on the body's first row.
+    let caption_of = |state: &State| usize::from(bots_tui::layout::frame::body_rect(state).y);
 
     for (cols, rows) in [(140u16, 40u16), (80u16, 24u16), (46u16, 36u16)] {
         let state = chat_state_at(cols, rows, fresh_transcript());
         let drawn = draw_frame(&state, cols, rows);
-        let caption = caption_of(&drawn);
+        let caption = caption_of(&state);
         assert!(
             pane_row(&state, &drawn, caption + 1).is_empty(),
             "a body of {cols}x{rows} starts its transcript at the top: {:?}",
@@ -450,7 +465,9 @@ fn turns_of_different_heights() -> Transcript {
 /// short of the rows the window has and a case that read the last turn drawn would miss the air.
 #[test]
 fn vr_09_a_desktop_window_that_cannot_hold_the_conversation_ends_on_its_last_row() {
-    let state = chat_state_at(100, 30, turns_of_different_heights());
+    let mut state = chat_state_at(100, 30, turns_of_different_heights());
+    // No ask waits, so the row above the composer's rule is the pane's own blank.
+    state.inbox.rows.clear();
     let drawn = draw_frame(&state, 100, 30);
     assert!(
         drawn.iter().any(|row| row.contains("lines above")),
@@ -470,6 +487,7 @@ fn vr_09_a_desktop_window_that_cannot_hold_the_conversation_ends_on_its_last_row
     );
 
     let mut scrolled = chat_state_at(100, 30, turns_of_different_heights());
+    scrolled.inbox.rows.clear();
     update(&mut scrolled, Msg::Key(Key::Up));
     assert!(
         scrolled.chat_view.scroll_from_bottom > 0,
@@ -502,22 +520,6 @@ fn status_listing(bots: &[&str]) -> StatusPayload {
     }
 }
 
-/// A state on the chat tab with no bot chosen, so the picker opens on the first listed bot.
-fn state_on_chat() -> State {
-    let mut state = State {
-        size: Size { cols: 80, rows: 24 },
-        now: now(),
-        active_tab: Tab::Chat,
-        ..State::default()
-    };
-    land(
-        &mut state,
-        Surface::Status,
-        Payload::Status(status_listing(&["alpha", "charlie", "delta"])),
-    );
-    state
-}
-
 /// Draws the whole shell at 80x24 and returns every row's text and every cell's foreground.
 fn draw_cells(state: &State) -> (Vec<String>, Vec<Vec<Color>>) {
     let mut terminal = Terminal::new(TestBackend::new(80, 24)).expect("the test terminal opens");
@@ -534,24 +536,6 @@ fn draw_cells(state: &State) -> (Vec<String>, Vec<Vec<Color>>) {
     (rows, fg)
 }
 
-/// A status read that adds a bot above the highlighted one leaves the highlight on its own bot.
-#[test]
-fn io_06_f107_picker_keeps_the_highlighted_bot_across_a_status_read() {
-    let mut state = state_on_chat();
-    update(&mut state, Msg::Key(Key::Char('b')));
-    assert_eq!(state.chat_view.mode, ChatMode::Picking);
-    update(&mut state, Msg::Key(Key::Down));
-
-    land(
-        &mut state,
-        Surface::Status,
-        Payload::Status(status_listing(&["alpha", "bravo", "charlie", "delta"])),
-    );
-
-    update(&mut state, Msg::Key(Key::Enter));
-    assert_eq!(state.chat_view.bot, Some(BotId("charlie".to_string())));
-}
-
 /// A send stays with the bot it went to, so another bot's conversation draws no sending word and
 /// a refusal does not land in that bot's draft.
 #[test]
@@ -559,7 +543,6 @@ fn io_06_f106_a_send_stays_with_its_bot_when_the_operator_picks_another() {
     let mut state = State {
         size: Size { cols: 80, rows: 24 },
         now: now(),
-        active_tab: Tab::Chat,
         ..State::default()
     };
     land(
@@ -583,13 +566,10 @@ fn io_06_f106_a_send_stays_with_its_bot_when_the_operator_picks_another() {
         }]
     );
 
-    // The picker's own key sits in the main context, so typing is left before it opens. Esc
-    // would stop the send that is out, so Ctrl+C leaves instead.
+    // The bots list picks another bot while the send is out. Esc would stop that send, so Ctrl+C
+    // leaves the typing instead.
     update(&mut state, Msg::Key(Key::Ctrl('c')));
-    update(&mut state, Msg::Key(Key::Char('b')));
-    assert_eq!(state.chat_view.mode, ChatMode::Picking);
-    update(&mut state, Msg::Key(Key::Up));
-    update(&mut state, Msg::Key(Key::Enter));
+    bots_tui::update::lists::show_bot(&mut state, "digest");
     assert_eq!(state.chat_view.bot, Some(BotId("digest".to_string())));
 
     land_chat(&mut state, "chat-transcript.json");
@@ -618,59 +598,6 @@ fn io_06_f106_a_send_stays_with_its_bot_when_the_operator_picks_another() {
             source: Source::ChatSend,
             text: format!("hello: not sent: hi: {line}"),
         })
-    );
-}
-
-/// The picker draws a window around the highlighted bot, so a long list keeps it on screen.
-#[test]
-fn io_06_f112_the_picker_windows_to_the_highlighted_bot() {
-    let mut state = State {
-        size: Size { cols: 80, rows: 16 },
-        now: now(),
-        active_tab: Tab::Chat,
-        ..State::default()
-    };
-    let bots: Vec<String> = (1..=12).map(|n| format!("bot{n:02}")).collect();
-    let listed: Vec<&str> = bots.iter().map(String::as_str).collect();
-    land(
-        &mut state,
-        Surface::Status,
-        Payload::Status(status_listing(&listed)),
-    );
-    update(&mut state, Msg::Key(Key::Char('b')));
-    assert_eq!(state.chat_view.mode, ChatMode::Picking);
-    for _ in 0..11 {
-        update(&mut state, Msg::Key(Key::Down));
-    }
-    assert_eq!(
-        state.chat_view.picker_selected,
-        Some(BotId("bot12".to_string()))
-    );
-
-    let rows = draw_frame(&state, 80, 16);
-    assert!(
-        rows.iter().any(|row| row.contains("\u{276f} bot12")),
-        "the highlighted bot is not drawn: {rows:#?}"
-    );
-    for row in &rows {
-        assert!(
-            !row.contains("bot01"),
-            "the first bot is still drawn: {row}"
-        );
-    }
-
-    // The shortest frame still draws the highlighted bot, so the bot Enter picks is the bot on
-    // screen, and the pane's title stays on its rule rather than taking a picker row.
-    state.size = Size { cols: 24, rows: 8 };
-    let rows = draw_frame(&state, 24, 8);
-    assert!(
-        rows.iter().any(|row| row.contains("\u{276f} bot12")),
-        "the shortest frame does not draw the highlighted bot: {rows:#?}"
-    );
-    assert!(
-        rows[1].contains("choose a bot")
-            && !rows[2..].iter().any(|row| row.contains("choose a bot")),
-        "the picker's title leaves its rule: {rows:#?}"
     );
 }
 
@@ -779,10 +706,9 @@ fn ui_01_the_cursor_sits_after_the_draft_only_while_typing() {
     assert!(!visible, "the cursor is shown with the palette open");
 
     state.palette = None;
-    state.active_tab = Tab::Activity;
     assert_eq!(state.chat_view.mode, ChatMode::Typing);
     let (_, _, visible) = draw_cursor(&state);
-    assert!(!visible, "the cursor is shown on another tab");
+    assert!(visible, "the cursor is hidden once the palette closes");
 }
 
 /// An empty draft in typing mode draws the dim hint that names the bot one blank cell past the
@@ -837,7 +763,6 @@ fn two_bot_state() -> State {
     let mut state = State {
         size: Size { cols: 80, rows: 24 },
         now: now(),
-        active_tab: Tab::Chat,
         ..State::default()
     };
     land(
@@ -871,19 +796,23 @@ fn land_conversations(state: &mut State, bot: &BotId, conversations: Vec<Convers
     );
 }
 
-/// Opening the picker reads the chosen bot's conversations and draws them under its row, and Enter
-/// on one of them chooses that conversation.
+/// Opening the command menu reads the shown bot's conversations and lists each named one by its
+/// id, and Enter on one reads that conversation by name.
 #[test]
-fn io_33_the_picker_lists_and_picks_a_conversation() {
+fn io_33_the_menu_lists_and_reads_a_conversation() {
     let mut state = two_bot_state();
     state.chat_view.bot = Some(BotId("hello".to_string()));
 
-    let effects = update(&mut state, Msg::Key(Key::Char('b')));
+    let effects = update(&mut state, Msg::Key(Key::Ctrl('p')));
+    // The grants the menu offers to revoke are read on the same open.
     assert_eq!(
         effects,
-        vec![Effect::ListConversations {
-            bot: BotId("hello".to_string()),
-        }]
+        vec![
+            Effect::FetchGrants { generation: 1 },
+            Effect::ListConversations {
+                bot: BotId("hello".to_string()),
+            },
+        ]
     );
     land_conversations(
         &mut state,
@@ -893,22 +822,25 @@ fn io_33_the_picker_lists_and_picks_a_conversation() {
             conversation("hello", "2026-11-25T21:04:00.000Z"),
         ],
     );
+    for c in "conv".chars() {
+        update(&mut state, Msg::Key(Key::Char(c)));
+    }
 
     let rows = draw_frame(&state, 80, 24);
-    let hello_row = rows
-        .iter()
-        .position(|row| row.contains("\u{276f} hello"))
-        .expect("the chosen bot's row is drawn");
-    assert_eq!(
-        support::in_pane(&rows[hello_row + 1]),
-        "     standup",
-        "the conversation is not drawn under its bot: {rows:#?}"
+    assert!(
+        rows.iter()
+            .any(|row| row.contains("conversation") && row.contains("standup")),
+        "the menu does not list the named conversation: {rows:#?}"
+    );
+    assert!(
+        !rows.iter().any(|row| row.contains("hello's own")),
+        "the shown conversation is listed: {rows:#?}"
     );
 
-    update(&mut state, Msg::Key(Key::Down));
     let effects = update(&mut state, Msg::Key(Key::Enter));
     assert_eq!(state.chat_view.conversation.as_deref(), Some("standup"));
     assert_eq!(state.chat_view.mode, ChatMode::Main);
+    assert!(state.palette.is_none());
     assert!(
         effects.iter().any(|effect| matches!(
             effect,
@@ -919,80 +851,22 @@ fn io_33_the_picker_lists_and_picks_a_conversation() {
     );
 }
 
-/// An empty conversation list draws the bot rows alone, and Enter still chooses the bot row it
-/// lands on rather than a conversation.
+/// An empty conversation list puts no conversation in the menu, so Enter on the filter runs no
+/// conversation and the page keeps the bot's own.
 #[test]
-fn io_33_an_empty_list_draws_only_the_bots() {
+fn io_33_an_empty_list_lists_no_conversation() {
     let mut state = two_bot_state();
     state.chat_view.bot = Some(BotId("hello".to_string()));
 
-    update(&mut state, Msg::Key(Key::Char('b')));
+    update(&mut state, Msg::Key(Key::Ctrl('p')));
     land_conversations(&mut state, &BotId("hello".to_string()), Vec::new());
-
-    let rows = draw_frame(&state, 80, 24);
-    let hello_row = rows
-        .iter()
-        .position(|row| row.contains("\u{276f} hello"))
-        .expect("the chosen bot's row is drawn");
     assert!(
-        rows.iter().any(|row| support::in_pane(row) == "   digest"),
-        "the other bot's row is not drawn: {rows:#?}"
+        !bots_tui::state::palette_listed(&state)
+            .iter()
+            .any(|entry| matches!(entry.command, bots_tui::state::Command::Conversation(_))),
+        "an empty list lists a conversation"
     );
-    assert!(
-        support::in_pane(&rows[hello_row + 1]).trim().is_empty(),
-        "a row is drawn under the bot: {rows:#?}"
-    );
-
-    update(&mut state, Msg::Key(Key::Enter));
     assert_eq!(state.chat_view.conversation, None);
-    assert_eq!(state.chat_view.mode, ChatMode::Main);
-}
-
-/// Enter on a bot row returns the pane to that bot's own conversation, so a name kept over the same
-/// bot's row is dropped and that bot's own read is issued in place of the named one.
-#[test]
-fn io_33_picking_the_bot_row_returns_to_its_own_conversation() {
-    let mut state = two_bot_state();
-    state.chat_view.bot = Some(BotId("hello".to_string()));
-    state.chat_view.conversation = Some("standup".to_string());
-    land_conversations(
-        &mut state,
-        &BotId("hello".to_string()),
-        vec![conversation("standup", "2026-11-25T21:10:00.000Z")],
-    );
-
-    update(&mut state, Msg::Key(Key::Char('b')));
-    assert_eq!(
-        state.chat_view.picker_conversation.as_deref(),
-        Some("standup"),
-        "the picker does not open on the chosen conversation"
-    );
-    update(&mut state, Msg::Key(Key::Up));
-    assert_eq!(
-        state.chat_view.picker_selected,
-        Some(BotId("hello".to_string())),
-        "the highlight is not on the hello row"
-    );
-    assert!(
-        state.chat_view.picker_conversation.is_none(),
-        "the highlight still names the conversation above the bot row"
-    );
-
-    let effects = update(&mut state, Msg::Key(Key::Enter));
-    assert_eq!(state.chat_view.bot, Some(BotId("hello".to_string())));
-    assert_eq!(state.chat_view.conversation, None);
-    assert_eq!(state.chat_view.mode, ChatMode::Main);
-    assert!(
-        effects.iter().any(|effect| matches!(
-            effect,
-            Effect::Fetch {
-                surface: Surface::Chat,
-                bot: Some(bot),
-                ..
-            } if *bot == BotId("hello".to_string())
-        )),
-        "{effects:?}"
-    );
 }
 
 /// Up on the second row of a two row draft keeps the text and puts the caret at the same column of
@@ -1174,19 +1048,16 @@ fn tx_11_enter_still_sends_without_a_backslash_and_elsewhere() {
         "{effects:?}"
     );
 
-    // In the picker Shift+Enter keeps the highlighted bot, as Enter does. The picker lists bots, so
-    // Enter leaves it, and a Shift+Enter that did nothing would stay behind.
-    let mut plain = state_on_chat();
-    update(&mut plain, Msg::Key(Key::Char('b')));
-    assert_eq!(plain.chat_view.mode, ChatMode::Picking);
+    // On the page at rest Shift+Enter starts typing, as Enter does, and a Shift+Enter that did
+    // nothing would leave the page at rest.
+    let mut plain = support::base(80, 24);
+    land_chat(&mut plain, "chat-transcript.json");
     let mut shifted = plain.clone();
     let enter = update(&mut plain, Msg::Key(Key::Enter));
     let shift = update(&mut shifted, Msg::Key(Key::ShiftEnter));
-    assert_eq!(plain.chat_view.mode, ChatMode::Main);
-    assert!(plain.chat_view.bot.is_some());
+    assert_eq!(plain.chat_view.mode, ChatMode::Typing);
     assert_eq!(shift, enter);
     assert_eq!(shifted.chat_view.mode, plain.chat_view.mode);
-    assert_eq!(shifted.chat_view.bot, plain.chat_view.bot);
 }
 
 /// The row of a drawn frame that holds the input frame's top edge, the one that names the bot.
@@ -1194,7 +1065,7 @@ fn composer_top_rule(frame: &[String]) -> String {
     frame
         .iter()
         .rev()
-        .find(|row| row.contains("╭─ hello "))
+        .find(|row| row.contains("╭─ hello ") || row.trim_start().starts_with("── hello "))
         .cloned()
         .unwrap_or_else(|| panic!("no input frame names the bot: {frame:#?}"))
 }
@@ -1213,7 +1084,12 @@ fn tx_13_ctrl_s_stashes_the_draft_and_brings_it_back() {
     assert_eq!(state.chat_view.caret, 0);
     assert_eq!(state.chat_view.stash, "run the report");
     let stashed = composer_top_rule(&draw_frame(&state, 80, 24));
-    assert!(stashed.trim_end().ends_with(" stash ─╮"), "{stashed}");
+    // The boxed page closes the rule on its corner and the ruled page runs it straight on.
+    let stashed = stashed.trim_end();
+    assert!(
+        stashed.ends_with(" stash ─╮") || stashed.ends_with(" stash ──"),
+        "{stashed}"
+    );
 
     update(&mut state, Msg::Key(Key::Ctrl('s')));
     assert_eq!(state.chat_view.draft, "run the report");
@@ -1259,7 +1135,6 @@ fn tx_27_a_long_paste_draws_one_chip_and_sends_in_full() {
     let mut terminal = Terminal::new(TestBackend::new(80, 24)).expect("the test terminal opens");
     let mut app = bots_tui::app::App::new(&mut terminal, fx.program.clone(), Options::default());
     app.handle(Msg::Resize { cols: 80, rows: 24 });
-    app.state.active_tab = Tab::Chat;
     app.state.chat_view.bot = Some(BotId("hello".into()));
     assert_eq!(app.handle(Msg::Tick { now: now() }), None);
     assert!(
@@ -1520,7 +1395,6 @@ fn tx_13_a_stashed_draft_counts_as_unsent_for_the_exit_hint() {
 /// leave it in.
 fn chat_in(state_name: &str, cols: u16, rows: u16) -> State {
     let mut state = support::base(cols, rows);
-    state.active_tab = Tab::Chat;
     state.chat_view.bot = Some(BotId(support::HELLO.to_string()));
     let empty = Transcript {
         version: 1,
@@ -1677,7 +1551,7 @@ fn chat_a_held_composer_offers_no_typing_and_keeps_its_step() {
                 );
             }
             assert!(
-                all.contains("Press b to choose another bot"),
+                all.contains("Pick another bot in the bots list"),
                 "{name} at {cols}x{rows} drew no step:\n{all}"
             );
         }
@@ -1696,7 +1570,7 @@ fn chat_a_held_composer_offers_no_typing_and_keeps_its_step() {
                 "{name} at 24x8 offers {offer:?}:\n{all}"
             );
         }
-        assert!(!all.contains("Press b"), "{name} at 24x8:\n{all}");
+        assert!(!all.contains("Pick another bot"), "{name} at 24x8:\n{all}");
     }
 }
 
@@ -1721,29 +1595,11 @@ fn held_composer_case(reason: &str, cols: u16, rows: u16) {
     assert!(!composer.contains("Enter to type"), "{composer}");
 }
 
-/// The theme list is exclusive, so a wheel step under it scrolls no transcript and moves nothing.
-#[test]
-fn tx_17_the_wheel_does_nothing_under_the_theme_list() {
-    let mut state = chat_state_at(80, 24, ten_turns());
-    state.active_tab = Tab::Chat;
-    state.mouse = true;
-    state.chat_view.bot = Some(BotId("hello".into()));
-    assert!(bots_tui::layout::chat::chat_max_scroll(&state) >= 2);
-    update(&mut state, Msg::Key(Key::Alt('t')));
-    assert!(state.themes.is_some(), "Alt+T opened the list");
-    let open = state.clone();
-    update(&mut state, Msg::Wheel { up: true });
-    update(&mut state, Msg::Wheel { up: true });
-    assert_eq!(state.chat_view.scroll_from_bottom, 0);
-    assert_eq!(state, open, "a wheel step moved the screen under the list");
-}
-
 /// Under the flag a wheel step over the transcript scrolls it one step each way, and while a
 /// draft is typed the wheel still scrolls and never walks the history.
 #[test]
 fn tx_26_a_wheel_step_scrolls_the_transcript_one_step() {
     let mut state = chat_state_at(80, 24, ten_turns());
-    state.active_tab = Tab::Chat;
     state.mouse = true;
     state.chat_view.bot = Some(BotId("hello".into()));
     assert!(bots_tui::layout::chat::chat_max_scroll(&state) >= 2);
@@ -2464,7 +2320,6 @@ fn tx_04_the_operators_own_turn_keeps_its_markers() {
         ],
     };
     let mut state = chat_state_at(80, 24, transcript);
-    state.active_tab = Tab::Chat;
     state.chat_view.bot = Some(BotId(support::HELLO.to_string()));
     let rows = draw_frame(&state, 80, 24);
     let shown = rows.join("\n");
@@ -2514,8 +2369,21 @@ fn fg_at(buffer: &Buffer, text: &str) -> Option<Color> {
     })
 }
 
-/// A rust block draws its keyword and its string in two colours, and `Alt+H` on the Chat tab draws
-/// the same block in one colour, and a second `Alt+H` brings the colours back.
+/// Whether the cell where a text starts draws bold, on the first row that holds it.
+fn bold_at(buffer: &Buffer, text: &str) -> Option<bool> {
+    (0..buffer.area.height).find_map(|y| {
+        let row: String = (0..buffer.area.width)
+            .map(|x| buffer[(x, y)].symbol())
+            .collect();
+        let byte = row.find(text)?;
+        let x = u16::try_from(UnicodeWidthStr::width(&row[..byte])).ok()?;
+        Some(buffer[(x, y)].modifier.contains(Modifier::BOLD))
+    })
+}
+
+/// A rust block draws its keyword in the text's ink and bold and its string in a colour of its own,
+/// so the two read apart, and `Alt+H` on the Chat tab draws the same block in one plain style, and a
+/// second `Alt+H` brings the highlight back.
 #[test]
 fn tx_19_a_rust_block_draws_two_colours_and_alt_h_draws_one() {
     let mut state = reply_state(80, 24, RUST_BLOCK);
@@ -2523,7 +2391,11 @@ fn tx_19_a_rust_block_draws_two_colours_and_alt_h_draws_one() {
     let coloured = buffer_with(&state, &options);
     let keyword = fg_at(&coloured, "let greeting").expect("the keyword is drawn");
     let literal = fg_at(&coloured, "\"hello\"").expect("the string is drawn");
-    assert_ne!(keyword, Color::Reset, "the keyword takes a colour");
+    assert_eq!(
+        bold_at(&coloured, "let greeting"),
+        Some(true),
+        "the keyword takes the weight"
+    );
     assert_ne!(literal, Color::Reset, "the string takes a colour");
     assert_ne!(keyword, literal, "the keyword and the string differ");
 
@@ -2534,22 +2406,27 @@ fn tx_19_a_rust_block_draws_two_colours_and_alt_h_draws_one() {
         fg_at(&plain, "\"hello\""),
         "with highlighting off the block draws in one colour"
     );
+    assert_eq!(
+        bold_at(&plain, "let greeting"),
+        bold_at(&plain, "\"hello\""),
+        "with highlighting off the block draws in one weight"
+    );
 
     update(&mut state, Msg::Key(Key::Alt('h')));
     let again = buffer_with(&state, &options);
     assert_eq!(fg_at(&again, "let greeting"), Some(keyword));
+    assert_eq!(bold_at(&again, "let greeting"), Some(true));
 }
 
-/// `Alt+H` binds on the Chat tab only, and a block tagged with a language the tokenizer does not
-/// know, or with none, draws in one colour.
+/// `Alt+H` turns colouring off on the page, and a block tagged with a language the tokenizer does
+/// not know, or with none, draws in one colour.
 #[test]
 fn tx_19_alt_h_binds_on_the_chat_tab_only_and_an_untagged_block_stays_plain() {
     let mut state = reply_state(80, 24, RUST_BLOCK);
-    state.active_tab = Tab::Activity;
     update(&mut state, Msg::Key(Key::Alt('h')));
     assert!(
-        !state.chat_view.highlight_off,
-        "Alt+H acted off the Chat tab"
+        state.chat_view.highlight_off,
+        "Alt+H did not act on the page"
     );
 
     for tag in ["", "toml"] {
@@ -2615,7 +2492,6 @@ fn frame_rows(state: &State, cols: u16, rows: u16) -> Vec<String> {
 fn tx_26_a_click_on_a_transcript_marker_jumps_to_that_end() {
     for cols in [80u16, 100, 120, 140] {
         let mut state = chat_state_at(cols, 24, ten_turns());
-        state.active_tab = Tab::Chat;
         state.mouse = true;
         state.chat_view.bot = Some(BotId("hello".into()));
         let most = bots_tui::layout::chat::chat_max_scroll(&state);
@@ -2718,10 +2594,10 @@ fn tx_26_a_drag_selects_transcript_text_and_a_key_clears_it() {
             update(&mut cleared, Msg::Key(key));
             assert_eq!(cleared.selection, None, "{key:?} at {cols}x{rows}");
         }
-        // A wheel step, a tab change and a resize each leave the selected cells behind too.
+        // A wheel step, a focus change and a resize each leave the selected cells behind too.
         for (msg, name) in [
             (Msg::Wheel { up: true }, "a wheel step"),
-            (Msg::Key(Key::Alt('2')), "a tab change"),
+            (Msg::Key(Key::Tab), "a focus change"),
             (
                 Msg::Resize {
                     cols: cols + 1,
@@ -2900,7 +2776,11 @@ fn tx_26_a_scrolled_transcript_offers_jump_to_bottom() {
     for (cols, rows) in [(80u16, 10u16), (90, 10)] {
         let mut state = chat_in("rows", cols, rows);
         state.mouse = true;
-        update(&mut state, Msg::Key(Key::Esc));
+        assert_eq!(
+            state.zone,
+            bots_tui::state::Zone::Pane,
+            "the page holds the keys"
+        );
         let (drawn, _) = frame_and_cursor(&state, cols, rows);
         assert!(
             !drawn.join("\n").contains("Jump to bottom"),
@@ -3029,7 +2909,6 @@ fn tx_26_a_modified_click_opens_a_web_link_and_a_plain_click_selects_nothing() {
         "bot",
     ));
     let mut state = chat_state_at(80, 24, transcript);
-    state.active_tab = Tab::Chat;
     state.chat_view.bot = Some(BotId(support::HELLO.to_string()));
     state.mouse = true;
     let (x, y) = cell_of(&state, "https://example.com/guide");
@@ -3088,7 +2967,6 @@ fn tx_26_a_modified_click_on_either_half_of_a_wrapped_link_opens_it_whole() {
         .messages
         .push(message(Role::Bot, &format!("See {url} now."), "bot"));
     let mut state = chat_state_at(80, 24, transcript);
-    state.active_tab = Tab::Chat;
     state.chat_view.bot = Some(BotId(support::HELLO.to_string()));
     state.mouse = true;
     let (x, y) = cell_of(&state, "https://example.com/a/");
@@ -3137,7 +3015,6 @@ fn tx_26_a_drag_over_wrapped_turns_copies_the_message_text() {
         .messages
         .push(message(Role::Bot, &format!("See {url} now."), "bot"));
     let mut state = chat_state_at(80, 24, transcript);
-    state.active_tab = Tab::Chat;
     state.chat_view.bot = Some(BotId(support::HELLO.to_string()));
     state.mouse = true;
     let (x, y) = cell_of(&state, "Three merges");
@@ -3209,7 +3086,6 @@ fn numbered_transcript(n: usize) -> Transcript {
 /// A Chat state on `hello` at rest, the composer not focused, with this transcript landed.
 fn chat_at_rest(cols: u16, rows: u16, transcript: Transcript) -> State {
     let mut state = chat_state_at(cols, rows, transcript);
-    state.active_tab = Tab::Chat;
     state.chat_view.bot = Some(BotId(support::HELLO.to_string()));
     state
 }
@@ -3273,8 +3149,9 @@ fn tx_18_the_viewer_reads_the_whole_transcript_and_restores_the_scroll() {
         assert!(text.contains("Esc/Ctrl+O close"), "{text}");
         update(&mut state, Msg::Key(Key::Home));
         let drawn = frame_and_cursor(&state, cols, rows).0;
+        // The viewer's first row stands under the rule the ruled frame lays beneath the tab strip.
         assert!(
-            drawn[1].contains("reply number 1"),
+            drawn[2].contains("reply number 1"),
             "Home:\n{}",
             drawn.join("\n")
         );
@@ -3284,7 +3161,7 @@ fn tx_18_the_viewer_reads_the_whole_transcript_and_restores_the_scroll() {
         update(&mut state, Msg::Key(Key::Up));
         let drawn = frame_and_cursor(&state, cols, rows).0;
         assert!(
-            drawn[1].contains("reply number 1"),
+            drawn[2].contains("reply number 1"),
             "back at the top:\n{}",
             drawn.join("\n")
         );
@@ -4144,7 +4021,7 @@ fn tx_06_a_click_on_the_queued_line_focuses_the_composer_and_the_notice_keeps_it
     let frame = draw_frame(&state, 80, 24);
     let row = frame
         .iter()
-        .position(|line| line.contains("waiting"))
+        .position(|line| line.contains("waiting") && !line.contains("next waiting"))
         .expect("the queued line is drawn");
     update(
         &mut state,
@@ -4198,79 +4075,6 @@ fn column_of(row: &str, text: &str) -> u16 {
         .find(text)
         .unwrap_or_else(|| panic!("{text:?} not on {row:?}"));
     row[..at].chars().count() as u16
-}
-
-/// A tab click with the transcript search or the viewer open closes it, so the new tab's keys
-/// work and nothing of the Chat line is left open where nothing draws it.
-#[test]
-fn tx_16_a_tab_click_closes_the_search_and_the_viewer() {
-    for open in ["search", "viewer", "history"] {
-        let mut state = chat_at_rest(80, 24, numbered_transcript(40));
-        state.mouse = true;
-        match open {
-            "search" => {
-                update(&mut state, Msg::Key(Key::Ctrl('f')));
-                type_text(&mut state, "reply");
-                update(&mut state, Msg::Key(Key::Enter));
-            }
-            "viewer" => {
-                update(&mut state, Msg::Key(Key::Ctrl('o')));
-            }
-            _ => {
-                update(&mut state, Msg::Key(Key::Enter));
-                type_text(&mut state, "hi");
-                update(&mut state, Msg::Key(Key::Enter));
-                update(&mut state, Msg::Key(Key::Ctrl('r')));
-                assert!(state.history_search.is_some());
-            }
-        }
-        let frame = draw_frame(&state, 80, 24);
-        let column = column_of(&frame[0], "Activity");
-        update(&mut state, Msg::Click { column, row: 0 });
-        update(&mut state, Msg::Release);
-        assert!(
-            state.history_search.is_none(),
-            "{open}: history search left open"
-        );
-        assert_eq!(
-            state.active_tab,
-            Tab::Activity,
-            "{open}: the click moves the tab"
-        );
-        assert!(
-            state.transcript_search.is_none(),
-            "{open}: search left open"
-        );
-        assert!(state.viewer.is_none(), "{open}: viewer left open");
-        update(&mut state, Msg::Key(Key::Alt('2')));
-        assert_eq!(
-            state.active_tab,
-            Tab::Inbox,
-            "{open}: the new tab's keys work"
-        );
-    }
-}
-
-/// A click on a tab label switches the tab while the composer is focused, as `Alt+1..4` does, and
-/// the unsent draft is there unchanged on the way back.
-#[test]
-fn tx_26_a_tab_click_from_the_focused_composer_switches_and_keeps_the_draft() {
-    let mut state = typing_text("half written");
-    state.mouse = true;
-    assert_eq!(state.chat_view.mode, ChatMode::Typing);
-    let frame = draw_frame(&state, 80, 24);
-    let column = column_of(&frame[0], "Activity");
-    update(&mut state, Msg::Click { column, row: 0 });
-    update(&mut state, Msg::Release);
-    assert_eq!(state.active_tab, Tab::Activity, "the click moves the tab");
-
-    let frame = draw_frame(&state, 80, 24);
-    let column = column_of(&frame[0], "Chat");
-    update(&mut state, Msg::Click { column, row: 0 });
-    update(&mut state, Msg::Release);
-    assert_eq!(state.active_tab, Tab::Chat);
-    assert_eq!(state.chat_view.draft, "half written", "the draft is kept");
-    assert_eq!(state.chat_view.caret, "half written".chars().count());
 }
 
 /// A drag over a viewer line copies that line at every width, the bots sidebar's included, and the
@@ -4328,7 +4132,7 @@ fn tx_18_clicks_in_the_viewer_leave_the_chat_window_and_esc_clears_its_selection
             state.viewer.is_some(),
             "{cols}x{rows}: a click closed the viewer"
         );
-        assert_eq!(state.active_tab, Tab::Chat);
+        assert_eq!(state.zone, bots_tui::state::Zone::Pane);
         update(&mut state, Msg::Click { column: 3, row: 4 });
         update(&mut state, Msg::Drag { column: 12, row: 4 });
         assert!(state.selection.is_some(), "{cols}x{rows}: the drag selects");
@@ -4539,9 +4343,6 @@ fn tx_16_search_marks_draw_only_on_the_chat_pane() {
     assert!(marked(&state), "the pane marks its matches");
     state.viewer = Some(0);
     assert!(!marked(&state), "a mark landed on the viewer");
-    state.viewer = None;
-    state.active_tab = Tab::Activity;
-    assert!(!marked(&state), "a mark landed on another tab");
 }
 
 // ───────────────────────────────────────────────────────────────────

@@ -9,7 +9,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { MIN_SECRET_LENGTH, findSecretLiteral } from '../lib/dispatch.js';
-import { createIndexedMatcher, createSecretMatcher } from '../lib/secret-matcher.js';
+import { createIndexedMatcher, createSecretMatcher, ENCODED_FORM_MIN_BYTES, encodedSecretForms } from '../lib/secret-matcher.js';
 
 /** The per-value scan the matcher replaced, kept to check it finds the same stretches. */
 function scannedRanges(value: string, secrets: string[]): Array<[number, number]> {
@@ -114,5 +114,84 @@ describe('findSecretLiteral one pass', () => {
     expect(findSecretLiteral(text, known)).toEqual({ kind: 'key', name: expected });
     expect(expected).toBe('K13');
     expect(findSecretLiteral(plain, known)).toBeNull();
+  });
+});
+
+describe('encoded stored values', () => {
+  /** A stored value whose base64 holds `+` and `/`, so base64url and the percent-encoded form each differ from it. */
+  const STORED = 'skilled~~~test?value>7f3a';
+
+  it('encoded: a stored value is caught as hex, uppercase hex, base64, base64url and percent-encoding', () => {
+    const bytes = Buffer.from(STORED, 'utf8');
+    const padded = bytes.toString('base64');
+    const forms = [
+      bytes.toString('hex'),
+      bytes.toString('hex').toUpperCase(),
+      padded,
+      padded.replace(/=+$/, ''),
+      bytes.toString('base64url'),
+      encodeURIComponent(STORED),
+    ];
+    expect(new Set(forms).size).toBe(forms.length);
+    const known = new Map([['vault:demo', STORED]]);
+    for (const form of forms) {
+      expect(findSecretLiteral(`the token is ${form} today`, known)).toEqual({ kind: 'key', name: 'vault:demo' });
+    }
+    expect(findSecretLiteral(`the token is ${STORED}`, known)).toEqual({ kind: 'key', name: 'vault:demo' });
+  });
+
+  it('encoded: a short value and an environment value earn no encoded forms, and ordinary text passes', () => {
+    const short = 'short-val01';
+    expect(Buffer.byteLength(short, 'utf8')).toBeLessThan(ENCODED_FORM_MIN_BYTES);
+    expect(encodedSecretForms(short)).toEqual([]);
+    const known = new Map([
+      ['vault:short', short],
+      ['SOME_TOKEN', STORED],
+    ]);
+    // The short value's hex is ordinary-looking text, so it is not flagged.
+    expect(findSecretLiteral(`build ${Buffer.from(short).toString('hex')} passed`, known)).toBeNull();
+    // An environment value is matched as written and not in encoded form.
+    expect(findSecretLiteral(`blob ${Buffer.from(STORED).toString('base64')}`, known)).toBeNull();
+    expect(findSecretLiteral('the build passed on the first try', known)).toBeNull();
+    expect(findSecretLiteral(`the token is ${short}`, known)).toEqual({ kind: 'key', name: 'vault:short' });
+  });
+
+  it('encoded: a value with a lone surrogate keeps its other forms', () => {
+    const odd = `skilled-value-${String.fromCharCode(0xd800)}-tail`;
+    const forms = encodedSecretForms(odd);
+    expect(forms).toContain(Buffer.from(odd, 'utf8').toString('hex'));
+    expect(forms.some((form) => form.includes('%'))).toBe(false);
+  });
+});
+
+describe('encoded stored values in the shapes common tools print', () => {
+  /** An 89-byte key, long enough that GNU base64, PEM and xxd -p all wrap it. */
+  const LONG = 'sk-skilled-test-89-byte-key-0123456789abcdefghijklmnopqrstuvwxyz-ABCDEFGHIJKLMNOPQRSTUVWX';
+  const known = new Map([['vault:long', LONG]]);
+  /** Cut a text into lines of a width and join them with a line ending, as an encoder wraps. */
+  const wrap = (text: string, width: number, eol: string) => (text.match(new RegExp(`.{1,${width}}`, 'g')) ?? []).join(eol) + eol;
+  const b64 = Buffer.from(LONG).toString('base64');
+  const hex = Buffer.from(LONG).toString('hex');
+
+  it.each([
+    ['base64 wrapped at 76 characters with LF', wrap(b64, 76, '\n'), '\n'],
+    ['base64 wrapped at 76 characters with CRLF', wrap(b64, 76, '\r\n'), '\r\n'],
+    ['base64 wrapped at 64 characters with LF', wrap(b64, 64, '\n'), '\n'],
+    ['base64 wrapped at 64 characters with CRLF', wrap(b64, 64, '\r\n'), '\r\n'],
+    ['xxd -p hex wrapped at 60 characters with LF', wrap(hex, 60, '\n'), '\n'],
+    ['xxd -p hex wrapped at 60 characters with CRLF', wrap(hex, 60, '\r\n'), '\r\n'],
+  ])('encoded: %s is caught', (_label, text, eol) => {
+    expect(Buffer.byteLength(LONG)).toBe(89);
+    expect(text.split(eol).length).toBeGreaterThan(2);
+    expect(findSecretLiteral(`output:${eol}${text}done${eol}`, known)).toEqual({ kind: 'key', name: 'vault:long' });
+  });
+
+  it.each([
+    ['user:<value>', 'user:'],
+    ['KEY=<value>', 'KEY='],
+  ])('encoded: base64 of %s is caught', (_label, prefix) => {
+    const encoded = Buffer.from(`${prefix}${LONG}`).toString('base64');
+    expect(findSecretLiteral(`Authorization: Basic ${encoded}`, known)).toEqual({ kind: 'key', name: 'vault:long' });
+    expect(findSecretLiteral(wrap(encoded, 76, '\n'), known)).toEqual({ kind: 'key', name: 'vault:long' });
   });
 });

@@ -9,7 +9,7 @@ trigger_phrases:
   - "escalate to prompt improver"
 importance_tier: important
 contextType: general
-version: 0.8.11.0
+version: 0.8.12.0
 ---
 
 # CLI Prompt Quality Card
@@ -124,9 +124,7 @@ Resolve the agent `.md` from the ACTIVE runtime's agent directory:
 | Opencode | `.opencode/agents/<name>.md` |
 | Claude Code | `.claude/agents/<name>.md` |
 | Codex CLI | `.codex/agents/<name>.md` |
-| Cursor | `.cursor/agents/<name>.md` |
 | Pi | `.pi/agents/<name>.md` |
-| Devin | `.devin/agents/<name>/AGENT.md` |
 
 Map each subtask to the RIGHT persona, not one default: `code → code` · `review → review` · `design → design` · research → `deep-research` · exploration/context → `context` · debugging → `debug` · docs/markdown → `markdown` · planning/architecture → `ai-council` · coordination → `orchestrate`.
 
@@ -137,12 +135,9 @@ Attach the resolved persona via the mode's native surface where the CLI loads it
 | Mode | How to attach the resolved persona |
 |------|------------------------------------|
 | `cli-claude-code` | NATIVE: `claude -p --agent <name>` resolves `.claude/agents/<name>.md`. INLINE on a bare `-p`. |
-| `cli-cursor` | NATIVE: name the resolved subagent (`.cursor/agents` + `.claude/agents` mirror all 11 agents). INLINE on a bare `cursor-agent -p`. |
-| `cli-devin` | NATIVE: `run_subagent` naming the resolved profile (`.devin/agents/<name>/AGENT.md`). INLINE on a bare `devin -p`. |
 | `cli-opencode` | PARTIAL: route `--agent orchestrate` → Task subagent (`mode: subagent` personas are rejected at top-level `--agent`). Else INLINE. |
 | `cli-codex` | INLINE (mandatory): `.codex/agents/*.toml` is TUI-only; `codex exec` / `-p` load config, not a persona. |
 | `cli-pi` | INLINE (mandatory): core Pi has no persona surface on `pi -p`. |
-| `cli-deepseek-harness` | INLINE (mandatory): dsh has no agent-file loader. Generated `.dsh/agents/<name>.patch.yml` persona patches exist, but a hand-composed dispatch still inlines the resolved persona. The fan-out builder passes the patch when `agentPersona` is set. |
 | `cli-mistral-vibe` | INLINE (mandatory): a `vibe -p` dispatch composes `{child preamble + resolved agent persona + task prompt}` and inlines the persona block. Generated `.vibe/agents/<name>.toml` profiles exist, but the dispatch shape names no agent. |
 | fanout runtime | INLINE into the composed prompt string (`fanout-run.cjs` has no persona slot). |
 
@@ -151,7 +146,7 @@ Attach the resolved persona via the mode's native surface where the CLI loads it
 The persona travels IN the payload because the child cannot resolve agent paths by reference — the same reason `DESIGN_DISPATCH_MANIFEST` is inlined, not linked:
 
 ```
-=== BEGIN AGENT PERSONA (resolved runtime path: <dir>/<name>.md — Devin: <name>/AGENT.md, per the §6.1 table) ===
+=== BEGIN AGENT PERSONA (resolved runtime path: <dir>/<name>.md, per the §6.1 table) ===
 <full agent .md content — OR a focused persona summary for large files / small-context models>
 === END AGENT PERSONA (resolved persona: <name>) ===
 You are dispatched AS the @<name> agent defined above. Obey its role, tool-scope,
@@ -168,7 +163,7 @@ Before dispatch, confirm the inlined (or `--agent`-named) persona MATCHES the su
 
 Default is always-attach. The only sanctioned exceptions, each DECLARED at the dispatch site:
 
-1. **Native surface used** (claude-code `--agent`; cursor / devin / opencode dispatched by naming the resolved subagent) — native resolution satisfies the rule; a redundant inline copy is not required.
+1. **Native surface used** (claude-code `--agent`; opencode dispatched by naming the resolved subagent) — native resolution satisfies the rule; a redundant inline copy is not required.
 2. **Small-context model** — substitute a focused persona summary (role + tool-scope + output contract + verification gates) for the full `.md`.
 3. **Pure-mechanical command** with no agent semantics — the persona MAY be omitted, but the omission MUST be stated at the dispatch site.
 
@@ -191,7 +186,7 @@ Silence is never an exception.
 
 ## 8. MIRROR SYNC
 
-All eight cli-* cards (`cli-claude-code`, `cli-codex`, `cli-opencode`, `cli-cursor`, `cli-devin`, `cli-pi`, `cli-deepseek-harness` and `cli-mistral-vibe`, each under `system-cli-orchestration/`) are THIN DELEGATING mirrors: they link to this card as the authoritative source and do not copy the framework table or CLEAR scoring table. Each card contains a short header, a link here, and any model-specific addenda — nothing more.
+All five cli-* cards (`cli-claude-code`, `cli-codex`, `cli-opencode`, `cli-pi` and `cli-mistral-vibe`, each under `system-cli-orchestration/`) are THIN DELEGATING mirrors: they link to this card as the authoritative source and do not copy the framework table or CLEAR scoring table. Each card contains a short header, a link here, and any model-specific addenda — nothing more.
 
 A duplication guard enforces this contract:
 

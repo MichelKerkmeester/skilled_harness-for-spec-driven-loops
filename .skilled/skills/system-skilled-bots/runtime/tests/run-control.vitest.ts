@@ -10,7 +10,7 @@
 // The activity read gives a live run a progress field from its output log,
 // with no text of the output itself.
 
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
@@ -18,9 +18,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { enqueueFromCheckout, readQuarantineReasons } from '../lib/request-queue.js';
 import { failureStreak } from '../lib/routine-state.js';
 import { readStopRequest, requestStop, STALLED, stopFile, STOPPED_BY_OPERATOR } from '../lib/run-control.js';
-import { identityStatePaths } from '../lib/state-root.js';
+import { identityStatePaths, recordFile } from '../lib/state-root.js';
 import { runBot } from '../lib/runner.js';
-import { readRunRecord } from '../lib/run-record.js';
+import { OUTPUT_CAPPED, readRunRecord } from '../lib/run-record.js';
 import { activityReport } from '../lib/status.js';
 import { drain, queueOf } from './queue-support.js';
 import { botWorld, IDENTITY, waitFor, writeBot } from './runner-support.js';
@@ -120,5 +120,109 @@ describe('bots stop and the stall watchdog', () => {
     const report = await drain(world, { runBot: stopped });
     if (!report.ok) throw new Error(report.reason);
     expect(readQuarantineReasons(queueOf(world))).toMatchObject([{ requestId: sent.value.requestId, reason: STOPPED_BY_OPERATOR }]);
+  });
+});
+
+/** A child that writes 2 MiB, one marker among it, and then works on silently. */
+const twoMib: CommandBuilder = () => ({
+  command: process.execPath,
+  args: ['-e', "for (let i = 0; i < 32; i += 1) process.stdout.write('x'.repeat(65_536)); process.stdout.write('CEILING-MARKER-4a1\\n'); setTimeout(() => {}, 60_000)"],
+});
+
+/** The same 2 MiB, written and then left behind by a child that exits clean. */
+const twoMibAndDone: CommandBuilder = () => ({
+  command: process.execPath,
+  args: ['-e', "for (let i = 0; i < 32; i += 1) process.stdout.write('x'.repeat(65_536)); process.stdout.write('CEILING-MARKER-4a1\\n')"],
+});
+
+/** A child that writes exactly this many bytes and then works on silently. */
+const exactlyBytes = (bytes: number): CommandBuilder => () => ({
+  command: process.execPath,
+  args: ['-e', `process.on('SIGTERM', () => {}); process.stdout.write('x'.repeat(${bytes})); setTimeout(() => {}, 60_000)`],
+});
+
+/** A child that writes nothing at all while it works. */
+const silentRun: CommandBuilder = () => ({
+  command: process.execPath,
+  args: ['-e', "process.on('SIGTERM', () => {}); setTimeout(() => {}, 60_000)"],
+});
+
+describe('output ceiling', () => {
+  it('ends a run at its output ceiling, by name and with no answer', async () => {
+    const world = botWorld();
+    writeBot(world, 'capped-bot', ['---', 'id: capped-bot', 'trigger: {kind: manual}', 'runtime: {kind: cli-codex}', 'isolation: shared', 'max_output_mib: 1', '---', 'Summarise the notes.', ''].join('\n'));
+    const started = Date.now();
+    const outcome = await runBot(world.input('capped-bot', { buildCommand: twoMib, controlPollMs: 50 }));
+    expect(Date.now() - started).toBeLessThan(30_000);
+    expect(outcome).toMatchObject({ kind: 'failed', reason: OUTPUT_CAPPED, class: 'budget' });
+    if (outcome.runId === null) throw new Error('no run id');
+    const read = readRunRecord(world.stateRoot, IDENTITY, outcome.runId);
+    if (!read.ok) throw new Error(read.reason);
+    expect(read.value.record.exit).toMatchObject({ reason: OUTPUT_CAPPED, class: 'budget' });
+    // The detail names sizes only: never a byte of what the child wrote.
+    expect(read.value.record.exit.detail).toMatch(/^[0-9]+ bytes written of a [0-9]+ byte ceiling$/);
+    // Nothing was sent anywhere: no answer is decoded or delivered from a stream cut at the ceiling.
+    expect(read.value.record.delivery.map((entry) => entry.channel)).toEqual(['local-only']);
+    // The record keeps no output text, so the marker the child wrote never reaches it.
+    expect(readFileSync(recordFile(world.stateRoot, IDENTITY, outcome.runId), 'utf8')).not.toContain('CEILING-MARKER-4a1');
+  }, 60_000);
+
+  it('leaves a run under its ceiling alone, with no ceiling and with one above it', async () => {
+    const world = botWorld();
+    writeBot(world, 'uncapped-bot', ['---', 'id: uncapped-bot', 'trigger: {kind: manual}', 'runtime: {kind: cli-codex}', 'isolation: shared', '---', 'Summarise the notes.', ''].join('\n'));
+    writeBot(world, 'roomy-bot', ['---', 'id: roomy-bot', 'trigger: {kind: manual}', 'runtime: {kind: cli-codex}', 'isolation: shared', 'max_output_mib: 4', '---', 'Summarise the notes.', ''].join('\n'));
+    for (const botId of ['uncapped-bot', 'roomy-bot']) {
+      const outcome = await runBot(world.input(botId, { buildCommand: twoMibAndDone, controlPollMs: 50 }));
+      expect(outcome, botId).toMatchObject({ kind: 'completed' });
+      if (outcome.runId === null) throw new Error('no run id');
+      const read = readRunRecord(world.stateRoot, IDENTITY, outcome.runId);
+      if (!read.ok) throw new Error(read.reason);
+      expect(read.value.record.exit.reason, botId).not.toBe(OUTPUT_CAPPED);
+    }
+  }, 60_000);
+
+  it('never trips its ceiling on a log that holds nothing', async () => {
+    const world = botWorld();
+    writeBot(world, 'quiet-bot', ['---', 'id: quiet-bot', 'trigger: {kind: manual}', 'runtime: {kind: cli-codex}', 'isolation: shared', 'max_output_mib: 1', '---', 'Work quietly.', ''].join('\n'));
+    const running = runBot(world.input('quiet-bot', { buildCommand: silentRun, controlPollMs: 50 }));
+    await waitFor(() => workingRows(world).length === 1, 20_000);
+    // An unwritten log is the size a poll reads before its child writes, so no ceiling can be reached yet.
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    const asked = requestStop({ stateRoot: world.stateRoot, identity: IDENTITY, botId: 'quiet-bot', by: 'ada' });
+    if (!asked.ok) throw new Error(asked.reason);
+    const outcome = await running;
+    expect(outcome).toMatchObject({ kind: 'failed', reason: STOPPED_BY_OPERATOR, class: 'operator' });
+  }, 60_000);
+
+  it('trips at exactly its ceiling and not one byte under', async () => {
+    const world = botWorld();
+    writeBot(world, 'exact-bot', ['---', 'id: exact-bot', 'trigger: {kind: manual}', 'runtime: {kind: cli-codex}', 'isolation: shared', 'max_output_mib: 1', '---', 'Summarise the notes.', ''].join('\n'));
+    const exact = await runBot(world.input('exact-bot', { buildCommand: exactlyBytes(1024 * 1024), controlPollMs: 50 }));
+    expect(exact).toMatchObject({ kind: 'failed', reason: OUTPUT_CAPPED, class: 'budget' });
+    if (exact.runId === null) throw new Error('no run id');
+    const read = readRunRecord(world.stateRoot, IDENTITY, exact.runId);
+    if (!read.ok) throw new Error(read.reason);
+    // The size reaches the ceiling exactly, so the two numbers the detail names are the same one.
+    expect(read.value.record.exit.detail).toBe('1048576 bytes written of a 1048576 byte ceiling');
+
+    writeBot(world, 'under-bot', ['---', 'id: under-bot', 'trigger: {kind: manual}', 'runtime: {kind: cli-codex}', 'isolation: shared', 'max_output_mib: 1', '---', 'Summarise the notes.', ''].join('\n'));
+    const running = runBot(world.input('under-bot', { buildCommand: exactlyBytes(1024 * 1024 - 1), controlPollMs: 50 }));
+    await waitFor(() => workingRows(world).length === 1, 20_000);
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    // One byte short of the ceiling leaves the run alone, so only the operator's stop can end it.
+    const asked = requestStop({ stateRoot: world.stateRoot, identity: IDENTITY, botId: 'under-bot', by: 'ada' });
+    if (!asked.ok) throw new Error(asked.reason);
+    const under = await running;
+    expect(under).toMatchObject({ kind: 'failed', reason: STOPPED_BY_OPERATOR, class: 'operator' });
+  }, 60_000);
+
+  it('quarantines the request of a run the ceiling ended, rather than running it again', async () => {
+    const world = botWorld();
+    const sent = enqueueFromCheckout(world.checkoutRoot, { workflowId: 'manual-ok', source: 'webhook', eventId: 'evt-cap' }, world.env);
+    if (!sent.ok) throw new Error(sent.reason);
+    const capped = async (): Promise<RunOutcome> => ({ kind: 'failed', reason: OUTPUT_CAPPED, class: 'budget', runId: 'run-cap', recordPath: null, recursionGuard: false });
+    const report = await drain(world, { runBot: capped });
+    if (!report.ok) throw new Error(report.reason);
+    expect(readQuarantineReasons(queueOf(world))).toMatchObject([{ requestId: sent.value.requestId, reason: OUTPUT_CAPPED }]);
   });
 });

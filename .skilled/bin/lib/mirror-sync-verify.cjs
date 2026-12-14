@@ -51,16 +51,7 @@ const RUNTIME_MIRRORS = Object.freeze([
   { runtime: 'opencode', template: '.opencode/agents/{name}.md', format: 'markdown', required: true },
   { runtime: 'claude', template: '.claude/agents/{name}.md', format: 'markdown', required: true },
   { runtime: 'codex', template: '.codex/agents/{name}.toml', format: 'toml', required: false },
-  { runtime: 'cursor', template: '.cursor/agents/{name}.md', format: 'markdown', required: false },
-  { runtime: 'devin', template: '.devin/agents/{name}/AGENT.md', format: 'markdown', required: false },
   { runtime: 'pi', template: '.pi/agents/{name}.md', format: 'markdown', required: false },
-  {
-    runtime: 'dsh',
-    template: '.dsh/agents/{name}.patch.yml',
-    format: 'patch-yaml',
-    required: false,
-    comparable: false,
-  },
 ]);
 
 const LOAD_BEARING_MARKERS = Object.freeze([
@@ -297,7 +288,6 @@ function runtimePaths(agentName, repoRoot = process.cwd()) {
     absolutePath: resolveMirrorPath(repoRoot, mirror.template, agentName),
     format: mirror.format,
     required: mirror.required,
-    comparable: mirror.comparable !== false,
   }));
 }
 
@@ -350,16 +340,6 @@ function verifyMirrorSync(agentName, content, options = {}) {
         runtime: mirror.runtime,
         path: mirror.path,
         status: 'same-file',
-      });
-      continue;
-    }
-
-    if (!mirror.comparable) {
-      details.push({
-        runtime: mirror.runtime,
-        path: mirror.path,
-        status: 'present-but-not-compared',
-        reason: 'format-not-comparable',
       });
       continue;
     }

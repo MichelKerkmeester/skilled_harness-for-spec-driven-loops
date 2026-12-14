@@ -6,7 +6,6 @@ trigger_phrases:
   - "git advisory runtime matrix"
   - "SKGIT_ADVISORY"
   - "git hook fail open"
-  - "dsh git message gate"
   - "repo-guards message contract"
   - "bash pre-execute deny"
   - "opencode git message gate"
@@ -18,7 +17,6 @@ trigger_phrases:
   - "evaluateCommand commit message"
   - "pretooluse deny envelope"
   - "buffered system context"
-  - "dsh git preflight advisory"
   - "opencode git preflight advisory"
   - "pi git preflight advisory"
   - "pretooluse additional context"
@@ -29,7 +27,7 @@ trigger_phrases:
   - "sk-git advisory plugin"
   - "SKGIT_ADVISORY_SKIP"
   - "tool result advisory"
-version: 1.0.14.0
+version: 1.0.15.0
 ---
 
 # Git Message Gate and Preflight Advisory: sk-git Command Hooks
@@ -40,11 +38,11 @@ version: 1.0.14.0
 
 The message gate checks visible text passed to `git commit` against the repository contract. It also checks PR bodies passed to `gh pr create` or `gh pr edit`. The gate checks branch names created by Git commands. It refuses visible violations and allows input it cannot parse or read.
 
-The preflight advisory checks selected `git` commands against repository state. A match adds guidance for the runtime. It never blocks the command. The DSH adapter runs after the command and reads the state it left.
+The preflight advisory checks selected `git` commands against repository state. A match adds guidance for the runtime. It never blocks the command.
 
 The concern keys are `git-message-gate` and `git-preflight`. The message gate has no switch. The preflight advisory uses `SK_GIT_PREFLIGHT_DISABLED` and honors `SYSTEM_HOOKS_DISABLED`.
 
-`.skilled/hooks/git-message-gate/README.md` and `.skilled/hooks/git-preflight/README.md` are symlinks to this file. The message gate core is `git-message-gate.mjs`. The shared preflight entry is `git-preflight-advisory.mjs`. OpenCode and Pi have runtime adapters. DSH uses its bundle adapters.
+`.skilled/hooks/git-message-gate/README.md` and `.skilled/hooks/git-preflight/README.md` are symlinks to this file. The message gate core is `git-message-gate.mjs`. The shared preflight entry is `git-preflight-advisory.mjs`. OpenCode and Pi have runtime adapters.
 
 ---
 
@@ -64,29 +62,22 @@ The preflight entry matches `git` and `gh` commands with `GIT_SHAPE`. It loads r
 |---|---|---|---|
 | Claude | Registry ID `git-message-gate`. File `.skilled/skills/sk-git/scripts/hooks/git-message-gate.mjs`. | Registry ID `git-preflight-advisory`. File `.skilled/skills/sk-git/scripts/hooks/git-preflight-advisory.mjs`. | Gate returns a deny envelope. Advisory adds `additionalContext`. |
 | Codex | Registry ID `git-message-gate`. File `.skilled/skills/sk-git/scripts/hooks/git-message-gate.mjs`. | Registry ID `git-preflight-advisory`. File `.skilled/skills/sk-git/scripts/hooks/git-preflight-advisory.mjs`. | Gate returns a deny envelope. Advisory adds `additionalContext`. |
-| Cursor | Registry ID `git-message-gate`. File `.skilled/skills/sk-git/scripts/hooks/git-message-gate.mjs`. | Registry ID `git-preflight-advisory`. File `.skilled/skills/sk-git/scripts/hooks/git-preflight-advisory.mjs`. | The gate's deny is followed by the registration's allow fallback. Advisory writes the Claude-shaped `hookSpecificOutput.additionalContext`, not Cursor's `permission` and `agent_message` envelope, and no Cursor translation is registered. |
-| Devin | Registry ID `git-message-gate`. File `.skilled/skills/sk-git/scripts/hooks/git-message-gate.mjs`. | Registry ID `git-preflight-advisory`. File `.skilled/skills/sk-git/scripts/hooks/git-preflight-advisory.mjs`. | Gate returns a deny envelope. Advisory adds `additionalContext`. |
 | OpenCode | Plugin `sk-git-message-gate.js`. Real file `.opencode/plugins/sk-git-message-gate.js`. | Plugin `sk-git-preflight-advisory.js`. Real file `.opencode/plugins/sk-git-preflight-advisory.js`. | Gate throws a refusal. Advisory adds a system block on the next transform. |
 | Pi | Entry `.pi/extensions/git-message-gate.ts`. Real file `.skilled/skills/sk-git/scripts/hooks/pi/git-message-gate.ts`. | Entry `.pi/extensions/git-preflight-advisory.ts`. Real file `.skilled/skills/sk-git/scripts/hooks/pi/git-preflight-advisory.ts`. | Gate returns a block reason. Advisory appends text to the tool result. |
-| DSH | Entry `.dsh/plugins/repo-guards/adapters/git-message-gate.mjs`. Real file `.skilled/skills/sk-git/scripts/hooks/dsh/git-message-gate.mjs`. | Entry `.dsh/plugins/repo-guards/adapters/git-preflight-advisory.mjs`. Real file `.skilled/skills/sk-git/scripts/hooks/dsh/git-preflight-advisory.mjs`. | Gate denies before execution. Advisory adds context after the command. |
 | Vibe | Entry `git-message-gate` in `.vibe/hooks.toml`. File `.vibe/plugins/repo-guards/git-message-gate.mjs`. | None. `.vibe/hooks.toml` has no preflight entry. | Gate returns a deny object. No preflight advisory runs. |
 
-The shared [hook registry](../../../system-spec-kit/runtime/cli/runtime-mirrors/hook-registry.json) names the entries `git-preflight-advisory` and `git-message-gate`. Claude, Codex, Devin and Cursor use generated registrations in these files:
+The shared [hook registry](../../../system-spec-kit/runtime/cli/runtime-mirrors/hook-registry.json) names the entries `git-preflight-advisory` and `git-message-gate`. Claude and Codex use generated registrations in these files:
 
 - `.claude/settings.json` registers both IDs for `PreToolUse` with matcher `Bash`. Its timeout is `5` seconds.
 - `.codex/hooks.json` registers both IDs for `PreToolUse` with matcher `exec|Bash`. Its timeout is `5` seconds.
-- `.devin/hooks.v1.json` registers both IDs for `PreToolUse` with matcher `^exec$`. Its timeout is `5` seconds.
-- `.cursor/hooks.json` registers both IDs for `preToolUse` with matcher `Shell`. Its timeout is `10` seconds.
 
 OpenCode's plugin glob is `.opencode/plugins/`. Pi loads `.pi/extensions/git-message-gate.ts` and `.pi/extensions/git-preflight-advisory.ts`. Each entry imports its adapter from this skill.
 
-The DSH bundle entry `.dsh/plugins/repo-guards/index.mjs` imports both adapters through `.dsh/plugins/repo-guards/adapters/`. Vibe registers only the message gate in `.vibe/hooks.toml` as `pre_tool` with match `re:bash|process_start|process_write`.
+Vibe registers only the message gate in `.vibe/hooks.toml` as `pre_tool` with match `re:bash|process_start|process_write`.
 
-Cursor's generated command uses a `||` fallback. If the gate exits with status 2, the fallback writes an allow envelope after the deny envelope.
+The shared message entry exits 0 without output on an unexpected error. OpenCode and Pi swallow unexpected gate errors. Vibe writes them to stderr and allows the call. A malformed contract is refused.
 
-The shared message entry exits 0 without output on an unexpected error. OpenCode and Pi swallow unexpected gate errors. DSH logs them and continues. Vibe writes them to stderr and allows the call. A malformed contract is refused.
-
-The preflight adapters fail open. The shared entry exits 0 without output on an error. OpenCode and Pi omit the advisory when evaluation fails. DSH logs a warning and keeps the downstream result.
+The preflight adapters fail open. The shared entry exits 0 without output on an error. OpenCode and Pi omit the advisory when evaluation fails.
 
 ---
 
@@ -96,19 +87,15 @@ The preflight adapters fail open. The shared entry exits 0 without output on an 
 .skilled/hooks/
 +-- git-message-gate/
 |   +-- README.md
-|   +-- dsh/git-message-gate.mjs
 |   +-- opencode/sk-git-message-gate.js
 |   +-- pi/git-message-gate.ts
 |   +-- shared/git-message-gate.mjs
-|   +-- tests/dsh-git-message-gate.test.mjs
 |   `-- vibe/git-message-gate.mjs
 `-- git-preflight/
     +-- README.md
-    +-- dsh/git-preflight-advisory.mjs
     +-- opencode/sk-git-preflight-advisory.js
     +-- pi/git-preflight-advisory.ts
-    +-- shared/git-preflight-advisory.mjs
-    `-- tests/dsh-git-preflight-advisory.test.mjs
+    `-- shared/git-preflight-advisory.mjs
 ```
 
 Both README entries are symlinks to this file. The runtime index entries point to code under the sk-git skill or plugin folders.
@@ -150,8 +137,6 @@ The shared rule and contract suites are linked here. Other links cover runtime a
 | [Git rule tests](../lib/git-rule-checks.test.mjs) | Preflight command parsing and state checks. |
 | [Message contract tests](../lib/message-contract.test.mjs) | Contract parsing and message validation. |
 | [Shared preflight tests](./git-preflight-advisory.test.mjs) | Shared stdin hook behavior. |
-| [DSH message gate tests](../../../../hooks/git-message-gate/tests/dsh-git-message-gate.test.mjs) | DSH message gate adapter. |
-| [DSH preflight tests](../../../../hooks/git-preflight/tests/dsh-git-preflight-advisory.test.mjs) | DSH advisory adapter. |
 | [OpenCode message gate tests](../../../../../.opencode/plugins/tests/sk-git-message-gate.test.cjs) | OpenCode refusal and pass paths. |
 | [Pi message gate tests](./pi/git-message-gate.test.ts) | Pi block and pass paths. |
 | [Vibe message gate tests](../../../../../.vibe/plugins/repo-guards/tests/git-message-gate.test.mjs) | Vibe pre-tool gate behavior. |

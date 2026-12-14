@@ -818,7 +818,8 @@ describe('FS-06 the commit trigger is offered only for a git-hook bot', () => {
 
   it('a no leaves the key unset', async () => {
     const checkout = readyRepo('{kind: git-hook}');
-    const run = world({ checkoutRoot: checkout, answers: ['yes', 'no'] });
+    // The commit trigger is the first question, before the checker and the drain job.
+    const run = world({ checkoutRoot: checkout, answers: ['no'] });
 
     const outcome = await setupFirstRun(run.options);
 
@@ -826,6 +827,26 @@ describe('FS-06 the commit trigger is offered only for a git-hook bot', () => {
     expect(Object.keys(config)).not.toContain('gitHookTrigger');
     expect(outcome).toMatchObject({ step: 'commit-trigger' });
   });
+
+  it('the real checker passes a git-hook bot once the offer is taken, so setup reaches the drain job', async () => {
+    const checkout = readyRepo('{kind: git-hook}');
+    const run = world({
+      checkoutRoot: checkout,
+      answers: ['yes', 'yes'],
+      checker: (root) => defaultSeams().checker(root, isolatedEnv()),
+    });
+
+    await setupFirstRun(run.options);
+
+    const record = readSetupRecord(run.options.stateRoot, run.options.identity);
+    expect(record.ok).toBe(true);
+    if (!record.ok) return;
+    const steps = record.value.scopes[FIRST_RUN_SCOPE]?.steps;
+    expect(steps?.['commit-trigger']?.state).toBe('done');
+    expect(steps?.checker?.state).toBe('done');
+    expect(steps?.['job:drain']?.state).toBe('done');
+    expect(run.lines.some((line) => line.includes('git-hook-disabled'))).toBe(false);
+  }, 60_000);
 
   it('a routine that starts on a git hook counts as a git-hook bot', () => {
     const checkout = tempRepo();
@@ -1023,7 +1044,7 @@ describe('FS-07 the screen is built from source after a yes', () => {
 
   it('a tree with no crate leaves nothing open once the channels are answered', async () => {
     const checkout = readyRepo('{kind: manual}');
-    const run = world({ checkoutRoot: checkout, answers: ['yes'], replies: ['no', 'no', 'no', 'no'] });
+    const run = world({ checkoutRoot: checkout, answers: ['yes'], replies: ['no', 'no', 'no', 'no', 'no', 'no', 'no', 'no', 'no', 'no', 'no'] });
     await setupFirstRun(run.options);
 
     const fresh = world({ checkoutRoot: checkout, stateRoot: run.options.stateRoot });
@@ -1075,7 +1096,7 @@ describe('FS-07 the screen is built from source after a yes', () => {
     const run = world({
       checkoutRoot: checkout,
       answers: ['yes', 'no'],
-      replies: ['no', 'no', 'no', 'no'],
+      replies: ['no', 'no', 'no', 'no', 'no', 'no', 'no', 'no', 'no', 'no', 'no'],
       skilledTree: tree,
       pathDirs: [bin],
     });
@@ -1111,7 +1132,7 @@ describe('FS-07 the screen is built from source after a yes', () => {
     const run = world({
       checkoutRoot: checkout,
       answers: ['yes'],
-      replies: ['no', 'no', 'no', 'no'],
+      replies: ['no', 'no', 'no', 'no', 'no', 'no', 'no', 'no', 'no', 'no', 'no'],
       skilledTree: tree,
       pathDirs: [empty],
     });
@@ -1581,8 +1602,8 @@ describe('FS-10 remove reverses only what setup did', () => {
     expect(existsSync(join(checkout, 'bots', 'config.json'))).toBe(false);
     expect(existsSync(join(checkout, 'bots', 'one', 'BOT.md'))).toBe(true);
     expect(remove.confirms[0]).toEqual([
-      'remove gitHookTrigger from bots/config.json',
       'bots schedule uninstall drain',
+      'remove gitHookTrigger from bots/config.json',
       'delete bots/config.json',
     ]);
   });

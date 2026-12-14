@@ -1,7 +1,7 @@
 ---
 title: "BOT-124 -- A failed row names its reason and class, and a fresh done run draws heavier"
 description: "This scenario proves that a failed row draws the reason and class its run recorded on one quiet line under its name, and that a done run the operator has not looked at draws its glyph and bot name bold until the bot is shown."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-124 -- A failed row names its reason and class, and a fresh done run draws heavier
@@ -28,7 +28,7 @@ A result from a minute ago used to recede as far as one from last week, and the 
 - Real user request: `Show me which finished runs are new, and why a run failed.`
 - Prompt: `Show me which finished runs are new, and why a run failed.`
 - Expected execution process: build the binary, make the world, run both bots once, open the screen at 100x30, read the Failed row and the line under it, read the Done group, run pb-note again from a second shell, wait for the next read, read the Done row with its styles, press Alt+J until pb-note is shown, read the row again, move the selection off it and read it once more, then leave with Ctrl+D twice.
-- Expected signals: the first runs print a non-zero exit for pb-fail and `exit=0` for pb-note; the Failed group holds `✗ pb-fail` with the one line `crash · class environment` under it, the reason and class that run's own `failed:` line printed, and no third line; after the second pb-note run the newest `✓ pb-note` row carries the bold sequence on its glyph and name in `capture-pane -e`; after `Alt+J` shows pb-note its glyph drops that bold while its name keeps only the weight the selection band gives every selected row.
+- Expected signals: the first runs print a non-zero exit for pb-fail and `exit=0` for pb-note; the Failed group holds `✗ pb-fail` with the one line `crash · class environment` under it, the reason and class that run's own `failed:` line printed, and no third line; after the second pb-note run the newest `✓ pb-note` row carries the bold sequence on its glyph and name in `capture-pane -e`; after `Alt+J` shows pb-note its glyph drops that bold while its name keeps only the bold every selected row takes.
 - Desired user-visible outcome: the operator sees which finished runs are new and reads why a run failed.
 - Pass/fail: PASS if every expected signal holds. FAIL if the failed row draws an empty second line or one naming a reason its run line did not print, the fresh done row is not bold, or its glyph stays bold after the bot is shown.
 
@@ -109,7 +109,7 @@ rm -rf "$W" && unset -f bot
 ### Turn 3 -- showing the bot drops the weight
 
 - Action: press `Alt+J` until the detail pane's title names `pb-note`, read the pane with `capture-pane -e -p`, then press `Up` or `Down` until the detail pane's title names `pb-fail` again and read the `✓ pb-note` row once more.
-- Expected: while `pb-note` is shown the `✓ pb-note` glyph draws without bold, and its name carries only the weight the selection band gives every selected row.
+- Expected: while `pb-note` is shown the `✓ pb-note` glyph draws without bold, and its name carries only the bold every selected row takes.
 - Expected: with the selection moved off that row, the `✓ pb-note` row draws with no bold sequence before its glyph or before its name.
 
 

@@ -73,7 +73,7 @@ Follow these steps in order, skipping only when the target skill already exists 
 13. Delete generated example files and directories that the final skill does not need.
 14. Create reference markdown from `assets/skill/skill-reference-template.md`.
 15. Create asset markdown from `assets/skill/skill-asset-template.md`.
-16. When work creates or reshapes a runtime config dir (`.claude/`, `.codex/`, `.cursor/`, `.devin/`, `.pi/`, or a new runtime), author or update that dir's `SYNC.md` from `assets/skill/skill-sync-manifest-template.md` and cross-link it from every sibling manifest.
+16. When work creates or reshapes a runtime config dir (`.claude/`, `.codex/`, `.pi/`, or a new runtime), author or update that dir's `SYNC.md` from `assets/skill/skill-sync-manifest-template.md` and cross-link it from every sibling manifest.
 17. Use kebab-case for generated filesystem names in `references/`, `assets/`, and other authored resource trees. Keep Python filenames, Python import-package directories, and tool-mandated names such as `SKILL.md` and `README.md` unchanged.
 18. Hand the `README.md` step to the `sk-create-readme` mode when operators need quick start, examples, troubleshooting, or a package map. That mode owns the skill README template (`../sk-create-readme/assets/skill-readme-template.md`) and writes the first README from the package this workflow scaffolded.
 19. Author `SKILL.md` as the executable runtime contract, not as a link farm.

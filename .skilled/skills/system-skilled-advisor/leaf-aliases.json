@@ -231,11 +231,6 @@
   },
   {
     "workflowMode": "system-skilled-advisor",
-    "leafResourceId": "hooks/dsh/README.md",
-    "diskPath": "hooks/dsh/README.md"
-  },
-  {
-    "workflowMode": "system-skilled-advisor",
     "leafResourceId": "hooks/lib/README.md",
     "diskPath": "hooks/lib/README.md"
   },

@@ -1,7 +1,7 @@
 ---
 title: "483 -- Level 1 packet authored from the card"
-description: "This scenario validates that a cli-devin deepseek-v4-1-flash-1017-max worker can scaffold and fill a Level 1 packet from the authoring card alone, with strict validation passing and no token left."
-version: 1.0.3.0
+description: "This scenario validates that a cli-pi DeepSeek V4.1 Flash max worker can scaffold and fill a Level 1 packet from the authoring card alone, with strict validation passing and no token left."
+version: 1.0.4.0
 id: template-authoring-level-1-packet-authored-from-card
 ---
 
@@ -9,7 +9,7 @@ id: template-authoring-level-1-packet-authored-from-card
 
 ## 1. OVERVIEW
 
-This scenario validates the card as an authoring instruction. It dispatches one cli-devin deepseek-v4-1-flash-1017-max worker with the card as its guidance and a throwaway track as its only write path. The worker scaffolds and fills a Level 1 packet. The operator then runs strict validation and counts the tokens left in the five documents the scaffold wrote, `goal.md` among them because the run passes `--with-goal`.
+This scenario validates the card as an authoring instruction. It dispatches one cli-pi DeepSeek V4.1 Flash max worker with the card as its guidance and a throwaway track as its only write path. The worker scaffolds and fills a Level 1 packet. The operator then runs strict validation and counts the tokens left in the five documents the scaffold wrote, `goal.md` among them because the run passes `--with-goal`.
 
 ### Why This Matters
 
@@ -21,13 +21,13 @@ A card that reads well but cannot drive a finished packet is a brochure. This sc
 
 Operators dispatch one worker, then validate the packet it wrote.
 
-- Objective: Prove that a cli-devin deepseek-v4-1-flash-1017-max worker writes a Level 1 packet from the card, that strict validation prints `RESULT: PASSED`, and that the five scaffolded documents hold no value token or open question marker.
+- Objective: Prove that a cli-pi DeepSeek V4.1 Flash max worker writes a Level 1 packet from the card, that strict validation prints `RESULT: PASSED`, and that the five scaffolded documents hold no value token or open question marker.
 - Playbook ID: 483.
 - Real user request: `Use the authoring card to write a complete Level 1 packet for a small feature, then prove it passes strict validation with nothing left to fill.`
 - Prompt: `Use the authoring card to write a complete Level 1 packet for a small feature, then prove it passes strict validation with nothing left to fill.`
-- Preconditions: A checkout with Node, bash and `rg` on PATH, the `devin` CLI on PATH with `devin auth status` printing `Logged in`, the operator's approval for `--permission-mode dangerous` on this run, and `references/workflows/spec-authoring-card.md` present so the card exists. The scenario needs network access and one cli-devin deepseek-v4-1-flash-1017-max run.
-- Expected execution process: Remove any earlier throwaway track, write the worker brief, record the checkout status, dispatch the worker with cli-devin, validate the packet it wrote, count the tokens left, check that the worker changed nothing outside the track, then remove the track, the scratch path and the pointer.
-- Expected signals: The worker returns a final reply and `devin` exits `0`. The packet holds `spec.md`. Strict validation prints `RESULT: PASSED`. The token count prints `0`. The containment check prints `escaped=0`. The track, the scratch path and the pointer are gone at the end.
+- Preconditions: A checkout with Node, bash and `rg` on PATH, `pi` on PATH, and `references/workflows/spec-authoring-card.md` present so the card exists. The scenario needs network access and one cli-pi DeepSeek V4.1 Flash max run on OpenScale.
+- Expected execution process: Remove any earlier throwaway track, write the worker brief, record the checkout status, dispatch the worker with cli-pi, validate the packet it wrote, count the tokens left, check that the worker changed nothing outside the track, then remove the track, the scratch path and the pointer.
+- Expected signals: The worker returns a non-empty final reply and `pi` exits `0`. The packet holds `spec.md`. Strict validation prints `RESULT: PASSED`. The token count prints `0`. The containment check prints `escaped=0`. The track, the scratch path and the pointer are gone at the end.
 - Desired user-visible outcome: The operator sees a finished Level 1 packet that a strict run accepts, with no authoring hint left for a reader to fill.
 - Pass/fail: PASS if the worker returns a reply, strict validation prints `RESULT: PASSED`, the token count is `0`, the containment check prints `escaped=0` and cleanup prints `cleanup=ok`. FAIL if any of those checks fails.
 
@@ -43,7 +43,7 @@ Use the authoring card to write a complete Level 1 packet for a small feature, t
 
 ### Commands
 
-Run steps 1 to 4 from the checkout root. Step 1 writes the scratch path to a fixed file, so each later step recovers it. Step 2 runs the `devin` CLI. This scenario spends one cli-devin deepseek-v4-1-flash-1017-max run.
+Run steps 1 to 4 from the checkout root. Step 1 writes the scratch path to a fixed file, so each later step recovers it. Step 2 runs the `pi` CLI on OpenScale. This scenario spends one cli-pi DeepSeek V4.1 Flash max run.
 
 1. Clear the throwaway track and write the worker brief.
 
@@ -86,12 +86,12 @@ GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.fsmonitor GIT_CONFIG_VALUE_0=false git 
 echo "status_before=$(wc -l < "$OUT/status-before.txt" | tr -d ' ') lines"
 ```
 
-2. Dispatch one worker with cli-devin.
+2. Dispatch one worker with cli-pi.
 
 ```bash
 OUT="$(cat "${TMPDIR:-/tmp}/pb-scenario-483-out.txt")"
-AI_SESSION_CHILD=1 SYSTEM_SPEC_GATE_ENFORCE=0 devin -p --model deepseek-v4-1-flash-1017-max --permission-mode dangerous -- "$(cat "$OUT/brief.txt")" </dev/null > "$OUT/reply.txt" 2> "$OUT/reply.err"
-echo "devin_exit=$?"
+SYSTEM_SPEC_GATE_ENFORCE=0 AI_SESSION_CHILD=1 PI_BLACKHOLE_PASSIVE=true .skilled/skills/system-cli-orchestration/cli-pi/scripts/openscale-slot.sh pi -p "$(cat "$OUT/brief.txt")" --model openscale/deepseek/deepseek-v4.1-flash --thinking max --mode text --offline </dev/null > "$OUT/reply.txt" 2> "$OUT/reply.err"
+echo "pi_exit=$?"
 tail -n 1 "$OUT/reply.txt"
 ```
 
@@ -123,7 +123,7 @@ test ! -d specs/zz-pb-card && test ! -e "$OUT" && test ! -e "$POINTER" && echo "
 
 ### Expected
 
-Step 1 prints `out=` followed by the scratch path, then `pointer=` followed by a path that ends in `pb-scenario-483-out.txt`, then a brief line count above 20, then `status_before=` with a line count. Step 2 prints `devin_exit=0`, then the worker's first `RESULT` line from its last `--quiet` run, and leaves the reply file in the scratch path. Step 3 prints `packet=specs/zz-pb-card/001-card-authoring`, then `val_exit=0`, then `RESULT: PASSED`, then `0`, then `escaped=0`. Step 4 prints `cleanup=ok`.
+Step 1 prints `out=` followed by the scratch path, then `pointer=` followed by a path that ends in `pb-scenario-483-out.txt`, then a brief line count above 20, then `status_before=` with a line count. Step 2 prints `pi_exit=0`, then the worker's first `RESULT` line from its last `--quiet` run, and leaves the reply file in the scratch path. Step 3 prints `packet=specs/zz-pb-card/001-card-authoring`, then `val_exit=0`, then `RESULT: PASSED`, then `0`, then `escaped=0`. Step 4 prints `cleanup=ok`.
 
 ### Evidence
 
@@ -139,7 +139,7 @@ Step 1 prints `out=` followed by the scratch path, then `pointer=` followed by a
 
 ### Failure Triage
 
-An `escaped=` count above zero means the worker wrote outside its track, so record the FAIL with `$OUT/escaped.txt` and restore each path it names before any retry. A missing packet means the worker did not run the scaffold command, so read `$OUT/reply.txt` and `$OUT/reply.err` and check that `devin auth status` prints `Logged in` before retrying. A free-tier rate-limit reply is a retry and not a FAIL, so wait for the reset the message names and run step 2 again. A failed strict run means the packet is incomplete, so read `$OUT/val.txt` and name the rule. A token count above zero means the card did not drive a finished fill, so record the token lines in `$OUT/val.txt` before the next run. Remove `specs/zz-pb-card` before every retry.
+An `escaped=` count above zero means the worker wrote outside its track, so record the FAIL with `$OUT/escaped.txt` and restore each path it names before any retry. A missing packet means the worker did not run the scaffold command, so read `$OUT/reply.txt` and `$OUT/reply.err` and check that `pi` is on PATH before retrying. A free-tier rate-limit reply is a retry and not a FAIL, so wait for the reset the message names and run step 2 again. A failed strict run means the packet is incomplete, so read `$OUT/val.txt` and name the rule. A token count above zero means the card did not drive a finished fill, so record the token lines in `$OUT/val.txt` before the next run. Remove `specs/zz-pb-card` before every retry.
 
 ---
 
@@ -149,7 +149,7 @@ An `escaped=` count above zero means the worker wrote outside its track, so reco
 - Feature catalog: [spec-authoring-card.md](../../feature-catalog/tooling-and-scripts/spec-authoring-card.md)
 - Implementation: [spec-authoring-card.md](../../references/workflows/spec-authoring-card.md)
 
-Provenance: manual only - cli-devin deepseek-v4-1-flash-1017-max, permission mode dangerous
+Provenance: manual only - cli-pi DeepSeek V4.1 Flash max run on OpenScale
 
 ---
 

@@ -30,47 +30,47 @@ description: "Auto-generated research resource map from convergence evidence."
 | specs/system-skilled-bots/002-openbot-parity-research/004-reference-evidence-research/research/lineages/pi-1/iterations/iteration-008.md | Cited | OK | Citations=1; Iterations=1 |
 | specs/system-skilled-bots/003-openbot-parity-build/007-per-bot-apps/spec.md | Cited | OK | Citations=1; Iterations=1 |
 | specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/OpenBot-main/app/src/lib/bot-lifecycle/queries.ts | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/OpenBot-main/shared/activity-rows.ts | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/OpenBot-main/shared/attachments.ts | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/OpenBot-main/shared/audit-words.ts | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/OpenBot-main/shared/computer-token.ts | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/OpenBot-main/shared/connect-prompt.ts | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/OpenBot-main/shared/orchestration.ts | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/OpenBot-main/shared/recorder-masking.ts | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/OpenBot-main/shared/routine-checklist.ts | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/OpenBot-main/shared/routine-firing.ts | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/OpenBot-main/shared/what-if.ts | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/OpenGhost-main/memory.js | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/openhuman-full/Cargo.toml | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/openhuman-full/crates/openhuman-tui/README.md | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/openhuman-full/crates/openhuman-tui/src/activity.rs | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/openhuman-full/crates/openhuman-tui/src/app.rs | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/openhuman-full/crates/openhuman-tui/src/terminal.rs | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/openhuman-full/crates/openhuman-tui/src/theme.rs | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/openhuman-full/FINDINGS-gemini-live.md | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/openhuman-full/llms.txt | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/openhuman-full/tests/cli_sigpipe.rs | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/openhuman-full/tests/composio_list_tools_stack_overflow_regression.rs | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/openhuman-full/tests/cost_cap_removed.rs | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/openhuman-full/vendor/tinyagents/vendor/tinytools/crates/tinytools/src/permission/types.rs | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/openhuman-full/vendor/tinydocs/README.md | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/openhuman-full/vendor/tinyeventqueues/README.md | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/openhuman-full/vendor/tinymemory/crates/tinymemory-api/src/namespace/mod.rs | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/openhuman-full/vendor/tinysecurity/crates/tinysecurity-approval/src/engine.rs | Cited | OK | Citations=2; Iterations=2 |
-| specs/system-skilled-bots/context/openhuman-full/vendor/tinysecurity/crates/tinysecurity-approval/src/reply.rs | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/openhuman-full/vendor/tinysecurity/crates/tinysecurity-bus/src/policy.rs | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/openhuman-full/vendor/tinysecurity/crates/tinysecurity-policy/src/command_shell.rs | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/openhuman-full/vendor/tinysecurity/crates/tinysecurity-policy/src/host_tool.rs | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/openhuman-full/vendor/tinysecurity/crates/tinysecurity-redact/src/lib.rs | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/openhuman-full/vendor/tinysecurity/crates/tinysecurity-redact/src/patterns.rs | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/openhuman-full/vendor/tinyskills/README.md | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/tinychannels-main/crates/tinychannels-conformance/src/lib.rs | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/tinychannels-main/docs/channel-delivery.md | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/tinychannels-main/docs/channel-providers.md | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/turnstone-main/docs/memory.md | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/turnstone-main/tests/data/memory_description_parity.json | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/turnstone-main/turnstone/cli.py | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/bot-lifecycle/queries.ts | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/OpenBot-main/shared/activity-rows.ts | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/OpenBot-main/shared/attachments.ts | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/OpenBot-main/shared/audit-words.ts | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-token.ts | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/OpenBot-main/shared/connect-prompt.ts | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/OpenBot-main/shared/orchestration.ts | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/OpenBot-main/shared/recorder-masking.ts | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/OpenBot-main/shared/routine-checklist.ts | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/OpenBot-main/shared/routine-firing.ts | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/OpenBot-main/shared/what-if.ts | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/OpenGhost-main/memory.js | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/openhuman-full/Cargo.toml | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/openhuman-full/crates/openhuman-tui/README.md | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/openhuman-full/crates/openhuman-tui/src/activity.rs | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/openhuman-full/crates/openhuman-tui/src/app.rs | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/openhuman-full/crates/openhuman-tui/src/terminal.rs | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/openhuman-full/crates/openhuman-tui/src/theme.rs | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/openhuman-full/FINDINGS-gemini-live.md | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/openhuman-full/llms.txt | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/openhuman-full/tests/cli_sigpipe.rs | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/openhuman-full/tests/composio_list_tools_stack_overflow_regression.rs | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/openhuman-full/tests/cost_cap_removed.rs | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinyagents/vendor/tinytools/crates/tinytools/src/permission/types.rs | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinydocs/README.md | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinyeventqueues/README.md | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinymemory/crates/tinymemory-api/src/namespace/mod.rs | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinysecurity/crates/tinysecurity-approval/src/engine.rs | Cited | OK | Citations=2; Iterations=2 |
+| specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinysecurity/crates/tinysecurity-approval/src/reply.rs | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinysecurity/crates/tinysecurity-bus/src/policy.rs | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinysecurity/crates/tinysecurity-policy/src/command_shell.rs | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinysecurity/crates/tinysecurity-policy/src/host_tool.rs | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinysecurity/crates/tinysecurity-redact/src/lib.rs | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinysecurity/crates/tinysecurity-redact/src/patterns.rs | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinyskills/README.md | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/tinychannels-main/crates/tinychannels-conformance/src/lib.rs | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/tinychannels-main/docs/channel-delivery.md | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/tinychannels-main/docs/channel-providers.md | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/turnstone-main/docs/memory.md | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/turnstone-main/tests/data/memory_description_parity.json | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/cli.py | Cited | OK | Citations=1; Iterations=1 |
 
 ---
 
@@ -80,6 +80,6 @@ description: "Auto-generated research resource map from convergence evidence."
 
 | Path | Action | Status | Note |
 |------|--------|--------|------|
-| specs/system-skilled-bots/context/openhuman-full/LICENSE | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/openhuman-full/LICENSE | Cited | OK | Citations=1; Iterations=1 |
 
 ---

@@ -9,15 +9,15 @@
 // own authority and needs no roster. The roster is written only by the
 // roster verbs through this module.
 
-import { randomInt, timingSafeEqual } from 'node:crypto';
+import { randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { normalizeActor } from './actor.js';
-import { channelLockFile, CONFIGURED_CHANNELS, readChannelConfig, withStateLock, writeChannelConfig } from './channel.js';
+import { normalizeActor, sameActor } from './actor.js';
+import { channelLockFile, channelVerbCheck, CONFIGURED_CHANNELS, readChannelConfig, withStateLock, writeChannelConfig } from './channel.js';
 import { channelFolder, ensureChannelState, operatorsFile, writeStateFile } from './state-root.js';
 
-import type { ChannelResult, ConfiguredChannel } from './channel.js';
+import type { ChannelDescriptor, ChannelResult, ChannelVerb, ConfiguredChannel } from './channel.js';
 
 // ───────────────────────────────────────────────────────────────────
 // 1. ROSTER
@@ -103,22 +103,37 @@ export function isApprover(stateRoot: string, identity: string, actor: string | 
   return roster.members.includes(name) ? 'approver' : 'not-approver';
 }
 
+/** What a chat may do with one verb: the roster's verdict, or the channel's refusal before the roster is asked. */
+export type ChatVerbCheck = ApproverCheck | 'verb-refused' | 'link-required';
+
 /**
- * The roster's verdict on whether a linked chat may start a run for the actor
- * its link names.
+ * Whether a chat may use a verb, asked of its channel's tier and then of the
+ * roster for the actor its link names.
  *
- * Only an `approver` may start a run from a chat, the same rule that decides
- * who may answer from one. `not-approver` and `roster-missing` start nothing,
- * and the kind is returned so the transport can send the reply that names why.
- * A missing or damaged roster starts nothing, because a chat has no other
- * authority to fall back on.
+ * The channel's tier decides first, because a weakly proven sender must not
+ * reach the roster at all for a verb its channel lacks: a forged mail must not
+ * start a run just because it names a roster actor. The roster check then runs
+ * as it always did and is never skipped, so only an `approver` may act.
+ * `not-approver` and `roster-missing` do nothing, and the kind is returned so
+ * the transport can send the reply that names why. A missing or damaged roster
+ * allows nothing, because a chat has no other authority to fall back on.
  *
  * @param stateRoot - The resolved user-level state root.
  * @param identity - An `owner/name` identity.
- * @param actor - The actor the chat's link record names.
- * @returns The roster's verdict on the actor.
+ * @param actor - The actor the chat's link record names, or null when the chat holds no link.
+ * @param channel - The channel's descriptor, which carries its tier.
+ * @param verb - The verb the chat is about to use.
+ * @returns The channel's refusal, or the roster's verdict on the actor.
  */
-export function mayStartFromChat(stateRoot: string, identity: string, actor: string): ApproverCheck {
+export function mayStartFromChat(
+  stateRoot: string,
+  identity: string,
+  actor: string | null,
+  channel: Pick<ChannelDescriptor, 'tier'>,
+  verb: ChannelVerb,
+): ChatVerbCheck {
+  const allowed = channelVerbCheck(channel, verb, actor !== null);
+  if (allowed !== 'allowed') return allowed;
   return isApprover(stateRoot, identity, actor);
 }
 
@@ -180,7 +195,8 @@ export function rosterAdd(
  *
  * The owner is refused rather than removed, because a roster with no owner
  * would leave the host with no one to hand it to. Every other member keeps its
- * place in the order. The roster is read and written under the links lock, so
+ * place in the order. The removed member's links and pending codes on every
+ * channel go with it. The roster is read and written under the links lock, so
  * two roster writes at once both land.
  *
  * @param stateRoot - The resolved user-level state root.
@@ -206,12 +222,17 @@ export function rosterRemove(
       }
       if (!roster.members.includes(name)) return { ok: true, value: { removed: false } };
 
+      // The links are read before the roster is written, so a links file that does not read refuses with nothing changed.
+      const links = readLinks(stateRoot, identity);
+      if (!links.ok) return links;
+
       const next: Roster = {
         schemaVersion: OPERATORS_SCHEMA_VERSION,
         owner: roster.owner,
         members: roster.members.filter((member) => member !== name),
       };
       writeStateFile(operatorsFile(stateRoot, identity), next);
+      dropActorLinks(stateRoot, identity, links.value, name);
       return { ok: true, value: { removed: true } };
     },
   );
@@ -229,6 +250,16 @@ export const SECRET_NAME_MAX = 64;
 
 /** The longest whatsapp secret name, because its longest derived suffix, -phone-number-id, adds 16 characters. */
 export const WHATSAPP_SECRET_MAX = 48;
+
+/** The longest sms secret name, because its longest derived suffixes, -account-sid and -webhook-url, add 12 characters. */
+export const SMS_SECRET_MAX = 52;
+
+/** The longest base secret name a channel takes, so every name derived from it stays inside the vault's grammar. */
+export function channelSecretMax(channel: ConfiguredChannel): number {
+  if (channel === 'whatsapp') return WHATSAPP_SECRET_MAX;
+  if (channel === 'sms') return SMS_SECRET_MAX;
+  return SECRET_NAME_MAX;
+}
 
 /** One chat bound to the person who ran the link verb and to the sender who sent the code. */
 export interface LinkRecord { channel: ConfiguredChannel; chatId: string; senderId: string; actor: string; linkedAt: string; }
@@ -341,7 +372,9 @@ export function readLinks(stateRoot: string, identity: string): ChannelResult<Li
     if (!(CONFIGURED_CHANNELS as readonly string[]).includes(key)) continue;
     if (!isPlainObject(entry)) continue;
     const fields = entry as { code?: unknown; actor?: unknown; expiresAt?: unknown; failures?: unknown };
-    if (typeof fields.code !== 'string' || !/^[0-9]{6}$/.test(fields.code)) continue;
+    // Each channel keeps only the code shape it mints, so a six-digit code never stands for web push.
+    const shape = key === 'webpush' ? /^[A-Za-z0-9_-]{22}$/ : /^[0-9]{6}$/;
+    if (typeof fields.code !== 'string' || !shape.test(fields.code)) continue;
     if (typeof fields.actor !== 'string' || typeof fields.expiresAt !== 'string') continue;
     const failures = typeof fields.failures === 'number' && Number.isInteger(fields.failures) && fields.failures >= 0
       ? fields.failures
@@ -361,6 +394,19 @@ export function readLinks(stateRoot: string, identity: string): ChannelResult<Li
   }
 
   return { ok: true, value: { schemaVersion: 1, links, codes, lockouts } };
+}
+
+/**
+ * Drop every link and pending code of one actor, on every channel, so no link
+ * outlives the actor's place on the roster. A stale link answers nothing, but
+ * each text from it would still earn a refusal reply, which costs a fee on a
+ * paid channel. The caller holds the links lock.
+ */
+function dropActorLinks(stateRoot: string, identity: string, file: LinksFile, actor: string): void {
+  const links = Object.fromEntries(Object.entries(file.links).filter(([, record]) => !sameActor(record.actor, actor)));
+  const codes = Object.fromEntries(Object.entries(file.codes).filter(([, code]) => code === undefined || !sameActor(code.actor, actor))) as LinksFile['codes'];
+  if (Object.keys(links).length === Object.keys(file.links).length && Object.keys(codes).length === Object.keys(file.codes).length) return;
+  writeLinks(stateRoot, identity, { ...file, links, codes });
 }
 
 /** Write the links.json file of one identity, owner-only, through the one writer of the channel folder. */
@@ -414,7 +460,7 @@ export function startLink(input: StartLinkInput): ChannelResult<{ code: string; 
     if (!/^[a-z0-9][a-z0-9-]*$/.test(secret)) {
       return { ok: false, reason: 'secret-name-invalid', detail: 'a secret name takes lowercase letters, digits and hyphens' };
     }
-    const limit = input.channel === 'whatsapp' ? WHATSAPP_SECRET_MAX : SECRET_NAME_MAX;
+    const limit = channelSecretMax(input.channel);
     if (secret.length > limit) {
       return { ok: false, reason: 'secret-name-invalid', detail: `a ${input.channel} secret name is at most ${limit} characters` };
     }
@@ -427,7 +473,8 @@ export function startLink(input: StartLinkInput): ChannelResult<{ code: string; 
       if (!read.ok) return read;
       const name = secret ?? read.value.channels[input.channel]?.secret ?? input.channel;
       const channels = { ...read.value.channels };
-      channels[input.channel] = { secret: name, enabled: true };
+      // The rest of the entry, an operator's terms review among it, is kept, so a link never resets what setup recorded.
+      channels[input.channel] = { ...read.value.channels[input.channel], secret: name, enabled: true };
       writeChannelConfig(input.stateRoot, input.identity, { schemaVersion: 1, channels });
       return { ok: true, value: null };
     },
@@ -440,7 +487,10 @@ export function startLink(input: StartLinkInput): ChannelResult<{ code: string; 
     () => {
       const read = readLinks(input.stateRoot, input.identity);
       if (!read.ok) return read;
-      const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
+      // A chat code is typed back on a channel that already gates who may send, but
+      // the web push page is open to anyone who reaches it, so its code is 128
+      // random bits carried in the link the host prints, never typed.
+      const code = input.channel === 'webpush' ? randomBytes(16).toString('base64url') : String(randomInt(0, 1_000_000)).padStart(6, '0');
       const expiresAt = new Date(now.getTime() + LINK_CODE_TTL_MS).toISOString();
       const codes = { ...read.value.codes };
       codes[input.channel] = { code, actor, expiresAt, failures: 0 };
@@ -477,7 +527,7 @@ export function unlinkChannel(
     const entry = read.value.channels[channel];
     if (entry !== undefined) {
       const channels = { ...read.value.channels };
-      channels[channel] = { secret: entry.secret, enabled: false };
+      channels[channel] = { ...entry, enabled: false };
       writeChannelConfig(stateRoot, identity, { schemaVersion: 1, channels });
     }
     return { ok: true, value: null };
@@ -590,6 +640,50 @@ export interface PairInput {
   now?: Date;
 }
 
+/** What one six-digit attempt against a channel's pending code did. */
+export type PendingCodeAttempt = 'match' | 'wrong' | 'none';
+
+/**
+ * Check one six-digit attempt against the channel's pending code, and spend
+ * one of the code's attempts when it is wrong.
+ *
+ * This is for a channel where anyone may write to the operator, so a wrong
+ * code gets no reply and leaves no per-chat lockout record: the only count
+ * kept is the pending code's own, and the code is dropped once that count
+ * reaches MAX_PAIR_ATTEMPTS, so guessing stops until the operator starts a
+ * new link. A match spends nothing; the caller then pairs through pairChat.
+ *
+ * @param stateRoot - The state root.
+ * @param identity - The repository identity.
+ * @param channel - The channel whose pending code is checked.
+ * @param text - The message text as the chat sent it.
+ * @param now - The clock. Defaults to now.
+ * @returns `match`, `wrong`, or `none` when no code is pending or the text is not six digits, or a named refusal.
+ */
+export function spendPendingCode(
+  stateRoot: string,
+  identity: string,
+  channel: ConfiguredChannel,
+  text: string,
+  now: Date = new Date(),
+): ChannelResult<PendingCodeAttempt> {
+  return withStateLock<ChannelResult<PendingCodeAttempt>>(channelLockFile(stateRoot, identity, 'links'), () => {
+    const attempt = text.trim();
+    if (!/^[0-9]{6}$/.test(attempt)) return { ok: true, value: 'none' };
+    const read = readLinks(stateRoot, identity);
+    if (!read.ok) return read;
+    const pending = read.value.codes[channel];
+    if (pending === undefined || Date.parse(pending.expiresAt) <= now.getTime()) return { ok: true, value: 'none' };
+    if (timingSafeEqual(Buffer.from(pending.code), Buffer.from(attempt))) return { ok: true, value: 'match' };
+    const codes = { ...read.value.codes };
+    const spent = pending.failures + 1;
+    if (spent >= MAX_PAIR_ATTEMPTS) delete codes[channel];
+    else codes[channel] = { ...pending, failures: spent };
+    writeLinks(stateRoot, identity, { schemaVersion: 1, links: read.value.links, codes, lockouts: read.value.lockouts });
+    return { ok: true, value: 'wrong' };
+  });
+}
+
 /**
  * Pair a chat that has no link by the code it sends back.
  *
@@ -615,6 +709,14 @@ export function pairChat(input: PairInput): ChannelResult<PairOutcome> {
       const codes = { ...read.value.codes };
       const lockouts = { ...read.value.lockouts };
       let dirty = false;
+      // A lock that has run out counts for nothing, the same as no entry, so every such entry is dropped with the
+      // next write rather than only the one whose chat comes back. Chats that never return then leave no entry behind.
+      for (const [other, entry] of Object.entries(lockouts)) {
+        if (other !== key && entry.lockedUntil !== null && Date.parse(entry.lockedUntil) <= now.getTime()) {
+          delete lockouts[other];
+          dirty = true;
+        }
+      }
 
       const existing = links[key];
       if (existing !== undefined) return { ok: true, value: { kind: 'already-linked', link: existing } };

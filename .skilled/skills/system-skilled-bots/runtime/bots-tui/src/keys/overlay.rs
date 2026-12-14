@@ -14,7 +14,8 @@ use super::{Action, Context, ExitKey, FooterLine, Key, KeyMatch, Row, When};
 // 2. CONSTANTS
 // ───────────────────────────────────────────────────────────────────
 
-/// The prompt's rows: the list keys, the typed line, the paging keys and the ways out.
+/// The prompt's rows: the list keys, the typed line, the paging keys and the ways out, then the
+/// card's own focus and menu keys, last so the answer keys lead the footer.
 pub const OVERLAY_ROWS: &[Row] = &[
     Row {
         context: Context::Overlay,
@@ -121,6 +122,46 @@ pub const OVERLAY_ROWS: &[Row] = &[
     },
     Row {
         context: Context::Overlay,
+        key: KeyMatch::Exact(Key::Enter),
+        when: &[
+            When::OnCard,
+            When::NotArmed,
+            When::NotGone,
+            When::NotSending,
+            When::NotConfirming,
+        ],
+        action: Action::Arm,
+        label: "Enter arm",
+        description:
+            "Arm the answer under the cursor, or Approve once; nothing is sent until a second Enter",
+        line: FooterLine::One,
+    },
+    Row {
+        context: Context::Overlay,
+        key: KeyMatch::Exact(Key::Enter),
+        when: &[
+            When::OnCard,
+            When::Armed,
+            When::NotGone,
+            When::NotSending,
+            When::NotConfirming,
+        ],
+        action: Action::SendArmed,
+        label: "Enter send armed",
+        description: "Send the answer the first Enter armed",
+        line: FooterLine::One,
+    },
+    Row {
+        context: Context::Overlay,
+        key: KeyMatch::Exact(Key::Esc),
+        when: &[When::OnCard, When::Armed, When::NotConfirming],
+        action: Action::Disarm,
+        label: "Esc disarm",
+        description: "Take back the armed answer; nothing is sent",
+        line: FooterLine::One,
+    },
+    Row {
+        context: Context::Overlay,
         key: KeyMatch::Printable,
         when: &[When::Typing],
         action: Action::TypeChar(' '),
@@ -131,7 +172,7 @@ pub const OVERLAY_ROWS: &[Row] = &[
     Row {
         context: Context::Overlay,
         key: KeyMatch::Exact(Key::Enter),
-        when: &[When::Typing],
+        when: &[When::Typing, When::NotOnCard],
         action: Action::SendText,
         label: "Enter send",
         description: "Send the draft to the bot",
@@ -149,7 +190,16 @@ pub const OVERLAY_ROWS: &[Row] = &[
     Row {
         context: Context::Overlay,
         key: KeyMatch::Exact(Key::Esc),
-        when: &[When::NotConfirming],
+        when: &[When::OnCard, When::Typing, When::NotArmed],
+        action: Action::StopTyping,
+        label: "Esc replies",
+        description: "Leave the typed answer for the list of replies; the words stay",
+        line: FooterLine::One,
+    },
+    Row {
+        context: Context::Overlay,
+        key: KeyMatch::Exact(Key::Esc),
+        when: &[When::NotConfirming, When::NotArmed],
         action: Action::Close,
         label: "Esc close",
         description: "Close the open panel or prompt",
@@ -267,6 +317,7 @@ pub const OVERLAY_ROWS: &[Row] = &[
         context: Context::Overlay,
         key: KeyMatch::Exact(Key::Enter),
         when: &[
+            When::NotOnCard,
             When::NotTyping,
             When::NotGone,
             When::NotSending,
@@ -338,6 +389,24 @@ pub const OVERLAY_ROWS: &[Row] = &[
         action: Action::NextNeedsYou,
         label: "Alt+N next waiting",
         description: "Open the next question waiting on you",
+        line: FooterLine::Help,
+    },
+    Row {
+        context: Context::Card,
+        key: KeyMatch::Exact(Key::Tab),
+        when: &[],
+        action: Action::ToggleFocus,
+        label: "Tab bots",
+        description: "Take back anything armed and give the keys to the bots panel",
+        line: FooterLine::One,
+    },
+    Row {
+        context: Context::Card,
+        key: KeyMatch::Exact(Key::Ctrl('p')),
+        when: &[],
+        action: Action::OpenPalette,
+        label: "Ctrl+P commands",
+        description: "Open the command menu",
         line: FooterLine::Help,
     },
 ];

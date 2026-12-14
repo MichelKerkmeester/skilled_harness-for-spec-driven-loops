@@ -45,28 +45,28 @@
       "criteria"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "goal.md",
       "decision-record.md",
       ".skilled/bin/bots.cjs",
-      ".skilled/crates/bots-tui/Cargo.toml",
-      ".skilled/crates/bots-tui/Cargo.lock",
-      ".skilled/crates/bots-tui/src/lib.rs",
-      ".skilled/crates/bots-tui/src/main.rs",
-      ".skilled/crates/bots-tui/src/app.rs",
-      ".skilled/crates/bots-tui/src/event.rs",
-      ".skilled/crates/bots-tui/src/state.rs",
-      ".skilled/crates/bots-tui/src/data.rs",
-      ".skilled/crates/bots-tui/src/cli.rs",
-      ".skilled/crates/bots-tui/src/model.rs",
-      ".skilled/crates/bots-tui/src/terminal.rs",
-      ".skilled/crates/bots-tui/src/keys.rs",
-      ".skilled/crates/bots-tui/tests/end_to_end.rs",
-      ".skilled/crates/bots-tui/tests/pty_smoke.rs",
-      ".skilled/crates/bots-tui/tests/cli_client.rs",
-      ".skilled/crates/bots-tui/tests/render_keys.rs"
+      ".skilled/skills/system-skilled-bots/runtime/tests/cli-ui.vitest.ts",
+      ".skilled/skills/system-skilled-bots/SKILL.md",
+      ".github/workflows/bots-runtime.yml",
+      "002-architecture-and-contracts/design/architecture.md",
+      "002-architecture-and-contracts/design/contracts.md",
+      "005-answer-flow/design/state-machines.md",
+      "research/context-manifest.md",
+      "001-ux-and-component-map/goal.md",
+      "002-architecture-and-contracts/goal.md",
+      "003-shell-and-navigation/goal.md",
+      "004-panes/goal.md",
+      "005-answer-flow/goal.md",
+      "006-hardening-and-proof/goal.md",
+      "001-ux-and-component-map/acceptance-criteria.md",
+      "001-ux-and-component-map/decision-record.md",
+      "research/fable-review-1.md"
     ],
     "entities": [
       {
@@ -94,99 +94,51 @@
         "source": "derived"
       },
       {
-        "name": "Cargo.toml",
-        "kind": "file",
-        "path": ".skilled/crates/bots-tui/Cargo.toml",
+        "name": "cli-ui.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/cli-ui.vitest.ts",
         "source": "derived"
       },
       {
-        "name": "Cargo.lock",
-        "kind": "file",
-        "path": ".skilled/crates/bots-tui/Cargo.lock",
+        "name": "SKILL.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/SKILL.md",
         "source": "derived"
       },
       {
-        "name": "lib.rs",
-        "kind": "file",
-        "path": ".skilled/crates/bots-tui/src/lib.rs",
+        "name": "bots-runtime.yml",
+        "kind": "config",
+        "path": ".github/workflows/bots-runtime.yml",
         "source": "derived"
       },
       {
-        "name": "main.rs",
-        "kind": "file",
-        "path": ".skilled/crates/bots-tui/src/main.rs",
+        "name": "architecture.md",
+        "kind": "doc",
+        "path": "002-architecture-and-contracts/design/architecture.md",
         "source": "derived"
       },
       {
-        "name": "app.rs",
-        "kind": "file",
-        "path": ".skilled/crates/bots-tui/src/app.rs",
+        "name": "contracts.md",
+        "kind": "doc",
+        "path": "002-architecture-and-contracts/design/contracts.md",
         "source": "derived"
       },
       {
-        "name": "event.rs",
-        "kind": "file",
-        "path": ".skilled/crates/bots-tui/src/event.rs",
+        "name": "state-machines.md",
+        "kind": "doc",
+        "path": "005-answer-flow/design/state-machines.md",
         "source": "derived"
       },
       {
-        "name": "state.rs",
-        "kind": "file",
-        "path": ".skilled/crates/bots-tui/src/state.rs",
+        "name": "context-manifest.md",
+        "kind": "doc",
+        "path": "research/context-manifest.md",
         "source": "derived"
       },
       {
-        "name": "data.rs",
-        "kind": "file",
-        "path": ".skilled/crates/bots-tui/src/data.rs",
-        "source": "derived"
-      },
-      {
-        "name": "cli.rs",
-        "kind": "file",
-        "path": ".skilled/crates/bots-tui/src/cli.rs",
-        "source": "derived"
-      },
-      {
-        "name": "model.rs",
-        "kind": "file",
-        "path": ".skilled/crates/bots-tui/src/model.rs",
-        "source": "derived"
-      },
-      {
-        "name": "terminal.rs",
-        "kind": "file",
-        "path": ".skilled/crates/bots-tui/src/terminal.rs",
-        "source": "derived"
-      },
-      {
-        "name": "keys.rs",
-        "kind": "file",
-        "path": ".skilled/crates/bots-tui/src/keys.rs",
-        "source": "derived"
-      },
-      {
-        "name": "end_to_end.rs",
-        "kind": "file",
-        "path": ".skilled/crates/bots-tui/tests/end_to_end.rs",
-        "source": "derived"
-      },
-      {
-        "name": "pty_smoke.rs",
-        "kind": "file",
-        "path": ".skilled/crates/bots-tui/tests/pty_smoke.rs",
-        "source": "derived"
-      },
-      {
-        "name": "cli_client.rs",
-        "kind": "file",
-        "path": ".skilled/crates/bots-tui/tests/cli_client.rs",
-        "source": "derived"
-      },
-      {
-        "name": "render_keys.rs",
-        "kind": "file",
-        "path": ".skilled/crates/bots-tui/tests/render_keys.rs",
+        "name": "fable-review-1.md",
+        "kind": "doc",
+        "path": "research/fable-review-1.md",
         "source": "derived"
       },
       {
@@ -212,11 +164,59 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Purpose One",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Deliver Phase",
+        "kind": "proper_noun",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "Decisions Frozen",
+        "kind": "proper_noun",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Documentation Map",
+        "kind": "proper_noun",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "no",
+        "kind": "key_phrase",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "deny",
+        "kind": "key_phrase",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "its",
+        "kind": "key_phrase",
+        "path": "goal.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The runtime answers every question an operator has as text: `bots status` prints rows, `bots inbox` prints tab-separated items and phases 001 and 002 add `bots activity` and `bots routines` in the same shape",
     "created_at": "2026-11-25T07:13:39Z",
-    "last_save_at": "2026-12-03T16:04:23.447Z",
+    "last_save_at": "2026-12-12T16:53:54.637Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -224,10 +224,10 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:7abb9d8e10010dd3823ad4e58c14fe860dbedc042e911db004a3ec695448d34d",
+    "source_fingerprint": "sha256:b2fc8967d98b399b2a0fcddf8acade16897a76353c71d8fe14b129c4bacff0ae",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "34b4d600c857a024e2b3d9852999c8137fde35876dcef7b909c3dcc65cc0c1c0",
+      "spec.md": "eee242a373ec0bdc652fb5adf9e37cb35c0d53864b59035f26b5219b4e0ad02f",
       "decision-record.md": "b0dffbf06e88f8373822933e542622da508dfd60b6fddf078b67f3e9c36a3c8b"
     },
     "last_active_child_id": "system-skilled-bots/003-openbot-parity-build/003-terminal-screen/001-ux-and-component-map",

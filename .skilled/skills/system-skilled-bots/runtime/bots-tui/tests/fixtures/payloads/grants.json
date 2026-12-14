@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "grants": [
+    {
+      "grantId": "grant-20261125T200000Z-7f3a",
+      "botId": "hello",
+      "kind": "send",
+      "grantedBy": "ada",
+      "grantedAt": "2026-11-25T20:00:00.000Z",
+      "expiresAt": "2026-11-26T20:00:00.000Z"
+    }
+  ]
+}

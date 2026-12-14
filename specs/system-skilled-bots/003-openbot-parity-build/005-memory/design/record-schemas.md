@@ -78,7 +78,7 @@ A line that does not begin with `- ` is skipped. A line that splits into fewer t
 
 ### 2.2 The collapse rule
 
-Every whitespace run in the text becomes one space before the line is written, so a newline in a fact can never split one entry into two lines. The rule is OpenGhost's `clean` helper, which the reference applies to every fact it stores. [SOURCE: specs/system-skilled-bots/context/OpenGhost-main/memory.js:17] The collapse applies to the text only. The actor and the source are checked instead of collapsed, because a `|` or a newline in either would move a field boundary.
+Every whitespace run in the text becomes one space before the line is written, so a newline in a fact can never split one entry into two lines. The rule is OpenGhost's `clean` helper, which the reference applies to every fact it stores. [SOURCE: specs/system-skilled-bots/context/repositories/OpenGhost-main/memory.js:17] The collapse applies to the text only. The actor and the source are checked instead of collapsed, because a `|` or a newline in either would move a field boundary.
 
 | Input text | Stored text |
 |------------|-------------|

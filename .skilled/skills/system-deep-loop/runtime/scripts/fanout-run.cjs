@@ -1066,10 +1066,7 @@ const SPECKIT_STATE_ENV_BY_KIND = {
   'cli-codex': 'SPECKIT_CODEX_STATE_DIR',
   'cli-claude-code': 'SPECKIT_CLAUDE_CODE_STATE_DIR',
   'cli-opencode': 'SPECKIT_OPENCODE_STATE_DIR',
-  'cli-cursor': 'SPECKIT_CURSOR_STATE_DIR',
-  'cli-devin': 'SPECKIT_DEVIN_STATE_DIR',
   'cli-pi': 'SPECKIT_PI_STATE_DIR',
-  'cli-deepseek-harness': 'SPECKIT_DEEPSEEK_HARNESS_STATE_DIR',
   'cli-mistral-vibe': 'SPECKIT_MISTRAL_VIBE_STATE_DIR',
 };
 
@@ -3250,16 +3247,13 @@ function buildLoopPrompt(loopType, specFolder, lineageDir, sessionId, lineage, r
       ? '.skilled/skills/system-deep-loop/deep-review/SKILL.md'
       : '.skilled/skills/system-deep-loop/deep-research/SKILL.md';
   // The child copies one directory path into every tool call; a repo-relative form drops the
-  // home prefix that a retyped absolute path most often corrupts. A cursor leaf runs in a
-  // neutral workspace outside the repository, where only the absolute form resolves.
+  // home prefix that a retyped absolute path most often corrupts.
   const absoluteLineageDir = path.resolve(process.cwd(), lineageDir);
   const relativeLineageDir = path.relative(process.cwd(), absoluteLineageDir);
   const lineageDirStaysInsideCwd = relativeLineageDir !== ''
     && !relativeLineageDir.startsWith('..')
     && !path.isAbsolute(relativeLineageDir);
-  const promptDir = lineage.kind === 'cli-cursor' || !lineageDirStaysInsideCwd
-    ? absoluteLineageDir
-    : relativeLineageDir;
+  const promptDir = lineageDirStaysInsideCwd ? relativeLineageDir : absoluteLineageDir;
   const agentName = loopType === 'review' ? 'deep-review' : 'deep-research';
   const detachedIntro = lineage.kind === 'cli-opencode'
     ? [
@@ -3295,7 +3289,7 @@ function buildLoopPrompt(loopType, specFolder, lineageDir, sessionId, lineage, r
     `${reducerCommand}`,
     `It writes the lineage registry, dashboard, and strategy the merge reads; skipping it leaves the lineage merged with unverified provenance.`,
     `NEVER spawn a nested CLI, agent, or subprocess to run an iteration: no 'codex exec', no`,
-    `'opencode run', no 'cursor-agent', no 'devin', no 'pi', no 'claude', no Task/agent dispatch.`,
+    `'opencode run', no 'pi', no 'claude', no Task/agent dispatch.`,
     `The workflow YAML's per-iteration executor-dispatch steps are ALREADY SATISFIED by this`,
     `process: treat them as done and run the iteration inline. A nested dispatch is a failure of`,
     `this lineage, not a way to run it.`,
@@ -4168,8 +4162,8 @@ function requestedSandboxReport(input) {
  * Whether a lineage's command runs with more reach than its request asked for.
  *
  * The built config is the direct evidence: a builder that runs a wider command than it was
- * asked for records the abandoned mode under `sandboxWidenedFrom`. Two kind rules cover the
- * requests no builder can report, because devin and pi run a write request through their
+ * asked for records the abandoned mode under `sandboxWidenedFrom`. The kind rules cover the
+ * requests no builder can report, because pi runs a write request through its
  * full-access command and Vibe passes no sandbox flag at all, so every request but read-only
  * runs with its full toolset. A full-access request is the widest mode there is, so a builder
  * can only run it as asked or narrower, never wider, and it is never refused.
@@ -4184,7 +4178,7 @@ function sandboxWideningRefusal(kind, requestedMode, effectiveConfig) {
     return { reason: 'widened', requestedMode, from: 'effective-config' };
   }
   if (requestedMode === 'danger-full-access') return null;
-  if ((kind === 'cli-devin' || kind === 'cli-pi') && requestedMode === 'workspace-write') {
+  if (kind === 'cli-pi' && requestedMode === 'workspace-write') {
     return { reason: 'widened', requestedMode, from: 'executor-kind' };
   }
   if (kind === 'cli-mistral-vibe' && requestedMode !== 'read-only') {
@@ -4321,8 +4315,7 @@ function buildClaudeLineageCommand(lineage, prompt, resolvedSandbox, resolvedPer
 // low/high/max on OpenRouter, opencode-go and DevPass — the routes whose literals
 // reach here — and no xhigh on the first two.
 //
-// Gemini 3.7 Flash tops at `high` (no `max`) and is intentionally not matched; the devin
-// `-max` uid bakes the tier into the id and is not matched. Duplicated as a plain function
+// Gemini 3.7 Flash tops at `high` (no `max`) and is intentionally not matched. Duplicated as a plain function
 // so the pin lands inside the synchronous command builders below.
 function isFlashMaxPinnedModel(model) {
   return /(^|\/)(deepseek-v4-flash(-latest|-vision-exp)?|deepseek-v4\.1-flash(-1017)?|glm-5\.3-flash)$/.test(model);
@@ -4577,51 +4570,6 @@ function buildOpencodeLineageCommand(lineage, prompt, resolvedSandbox, resolvedP
   return built;
 }
 
-// Mirrors CURSOR_SUPPORTED_MODELS in executor-config.ts. Duplicated as a plain
-// JS literal (rather than dynamically imported) so buildCursorLineageCommand
-// stays synchronous and directly unit-testable, matching this file's existing
-// convention of hand-duplicating small per-kind cursor facts (see
-// SPECKIT_STATE_ENV_BY_KIND above) instead of threading an async import
-// through a sync call path.
-// Sorted alphabetically, not grouped by family. Grok 4.6 joined alongside
-// Grok 4.5 (2026-08-12) — both versions are live and dispatchable on Cursor.
-// GPT-5.6 Luna Max (gpt-5.6-luna-max, gpt-5.6-luna-max-fast) joined 2026-08-14,
-// list-verified via `cursor-agent --list-models` (not dispatch-tested).
-// Gemini 3.8 Flash High (gemini-3.8-flash-high) replaced the 3.7 tier on 2026-09-04; the first
-// Gemini id in the curated Cursor scope — list-verified and dispatch-tested.
-// Grok 4.7 (grok-4.7-*) joined alongside Grok 4.5 and 4.6 on 2026-09-26, list-verified and
-// dispatch-tested. Cursor lists it without the cursor- prefix the older Grok ids carry.
-const CURSOR_ALLOWED_MODELS = new Set([
-  'composer-2.5',
-  'composer-2.5-fast',
-  'cursor-grok-4.5-high',
-  'cursor-grok-4.5-high-fast',
-  'cursor-grok-4.5-low',
-  'cursor-grok-4.5-low-fast',
-  'cursor-grok-4.5-medium',
-  'cursor-grok-4.5-medium-fast',
-  'cursor-grok-4.6-high',
-  'cursor-grok-4.6-high-fast',
-  'cursor-grok-4.6-low',
-  'cursor-grok-4.6-low-fast',
-  'cursor-grok-4.6-medium',
-  'cursor-grok-4.6-medium-fast',
-  'cursor-grok-4.6-xhigh',
-  'cursor-grok-4.6-xhigh-fast',
-  'gemini-3.8-flash-high',
-  'glm-5.2-high',
-  'glm-5.2-max',
-  'gpt-5.6-luna-max',
-  'gpt-5.6-luna-max-fast',
-  'grok-4.7-high',
-  'grok-4.7-high-fast',
-  'grok-4.7-low',
-  'grok-4.7-low-fast',
-  'grok-4.7-medium',
-  'grok-4.7-medium-fast',
-  'grok-4.7-xhigh',
-  'grok-4.7-xhigh-fast',
-]);
 // An unpinned lineage falls back to these. They are deliberately NOT the model each
 // packet recommends for a hand-written dispatch: that recommendation is advice to an
 // operator choosing a model, while these keep an existing fan-out reproducible. A test
@@ -4634,7 +4582,6 @@ const CURSOR_ALLOWED_MODELS = new Set([
 const CODEX_DEFAULT_MODEL = 'gpt-6-luna';
 const CLAUDE_DEFAULT_MODEL = 'claude-opus-4-8';
 const OPENCODE_DEFAULT_MODEL = 'llmgateway/deepseek-v4.1-flash-1017';
-const CURSOR_DEFAULT_MODEL = 'composer-2.5';
 
 // Mirrors PI_SUPPORTED_MODELS in executor-config.ts. Pi is a provider
 // pass-through with no house model, so this synchronous duplicate keeps
@@ -4669,193 +4616,10 @@ const PI_ALLOWED_MODELS = new Set([
   // direct-dispatch only and absent here.
   'glm-5.3-flash',
 ]);
-const PI_DEFAULT_MODEL = 'deepseek-v4.1-flash-1017';
+// The fan-out default goes through opencode-go: Pi configures it and it has no machine-wide
+// request cap, so a wide fan-out never queues on its provider.
+const PI_DEFAULT_MODEL = 'opencode-go/deepseek-v4.1-flash';
 
-function buildCursorLineageCommand(lineage, prompt, resolvedSandbox, resolvedPermission, options) {
-  if (!isCursorBinaryAvailable(options.env || process.env)) {
-    throw new ExecutorUnavailableError('cli-cursor executor unavailable: command -v cursor-agent failed');
-  }
-  const webSearch = effectiveWebSearchPolicy(lineage);
-  const model = lineage.model || CURSOR_DEFAULT_MODEL;
-  if (!CURSOR_ALLOWED_MODELS.has(model)) {
-    throw inputError(
-      `cli-cursor model '${model}' is not in the enforced allowlist: ${[...CURSOR_ALLOWED_MODELS].join(', ')}`,
-    );
-  }
-  // Cursor has no --reasoning-effort flag and rejects the parameterized
-  // model[effort=...] bracket outright ("Cannot use this model", live-verified
-  // 2026-07-24 against cursor-agent 2026.07.23-e383d2b) — effort tiers are baked
-  // into the model id itself (e.g. gpt-5.2-high), so reasoningEffort is never
-  // forwarded here (also unsupported at the executor-config.ts flag-support
-  // layer). The sandbox->flag mapping below is grounded in the installed
-  // cursor-agent's live headless behavior and is kept independent of
-  // resolveCursorApprovalMode() in executor-config.ts (matching how the
-  // codex/opencode adapters above derive their own kind-specific flags from
-  // resolvedSandbox rather than calling a shared resolver). In -p
-  // (non-interactive) mode cursor-agent can use every tool (write + shell) and,
-  // in an untrusted directory, refuses to run any tool unless a trust flag is
-  // passed. read-only uses --mode plan (Cursor's read-only/planning mode: file
-  // reads allowed, edits and shell writes blocked) plus --trust to clear that
-  // gate — --sandbox enabled is NOT used for read-only because it confines
-  // processes but still permits writes to the working directory, so it does not
-  // make a leaf read-only. Both write modes use --force ("Run Everything"),
-  // which auto-approves every tool so the leaf never stalls and already implies
-  // trust: --auto-review ("Smart Auto") is deliberately avoided because it
-  // prompts for tool calls it deems unsafe, and a non-interactive leaf has no
-  // stdin to answer, so it could block until the lineage timeout. The two write
-  // modes differ only by OS confinement: workspace-write adds --sandbox enabled
-  // (writes confined to the working directory), danger-full-access uses
-  // --sandbox disabled (unconfined).
-  const args = ['-p', prompt, '--output-format', 'text', '--model', model];
-  if (resolvedSandbox === 'danger-full-access') {
-    args.push('--force', '--sandbox', 'disabled');
-  } else if (resolvedSandbox === 'read-only') {
-    // A read-only leaf additionally runs against a neutral empty workspace and
-    // re-adds the working directory as a read root. --workspace controls where
-    // cursor loads .cursor/ hooks and MCP config from, so an empty neutral
-    // workspace loads no repo hooks/MCP (which could write or hang independent of
-    // the read-only mode), while --add-dir preserves read access. The neutral
-    // path is stable (not per-invocation) so the invocation fingerprint stays
-    // deterministic, and read-only leaves never write to it, so it is safe to
-    // share across concurrent leaves.
-    const cursorEnv = (options && options.env) || process.env;
-    const neutralWorkspace = cursorEnv.DEEP_LOOP_CURSOR_NEUTRAL_WORKSPACE
-      || path.join(os.tmpdir(), 'deep-loop-cursor-neutral-workspace');
-    fs.mkdirSync(neutralWorkspace, { recursive: true, mode: 0o700 });
-    // Fail closed: the neutral path is predictable, so a stale process or another
-    // local user could pre-create it as a symlink or plant a `.cursor/` config that
-    // cursor would then load under --trust — defeating the isolation. Require a
-    // real, current-user-owned directory with no `.cursor/` inside before using it.
-    const neutralStat = fs.lstatSync(neutralWorkspace);
-    const currentUid = typeof process.getuid === 'function' ? process.getuid() : null;
-    if (
-      neutralStat.isSymbolicLink()
-      || !neutralStat.isDirectory()
-      || (currentUid !== null && neutralStat.uid !== currentUid)
-      || fs.existsSync(path.join(neutralWorkspace, '.cursor'))
-    ) {
-      throw inputError(`cli-cursor neutral workspace '${neutralWorkspace}' is not a safe owner-owned empty directory`);
-    }
-    const repoRoot = (options && options.readRoot) || (options && options.cwd) || process.cwd();
-    args.push('--mode', 'plan', '--trust', '--workspace', neutralWorkspace, '--add-dir', repoRoot);
-  } else {
-    args.push('--force', '--sandbox', 'enabled');
-  }
-  return finalizeLineageCommand({
-    kind: lineage.kind,
-    command: 'cursor-agent',
-    args,
-    input: undefined,
-    prompt,
-    promptArgIndexes: [1],
-    executableVersion: resolveExecutableVersion('cursor-agent', options),
-    model,
-    reasoningEffort: null,
-    serviceTier: null,
-    resolvedSandbox,
-    resolvedPermission,
-    // Only --sandbox enabled is OS confinement; read-only's plan mode is an approval mode.
-    confines: args[args.indexOf('--sandbox') + 1] === 'enabled',
-    compensatingControl: args.includes('--mode'),
-    webSearch,
-  });
-}
-
-// Must mirror DEVIN_SUPPORTED_MODELS in executor-config.ts; duplicated as plain JS
-// literal for the same reason CURSOR_ALLOWED_MODELS is: buildDevinLineageCommand
-// stays synchronous and directly unit-testable.
-// One family, SWE-2.1, at every effort tier plus its -lightning and -priority
-// variants, read verbatim from `devin models list` on 3000.17.16. The bare `swe`
-// alias is left out because Devin still resolves it to the older SWE-2 family.
-// `swe-2-1-max` is dispatch-verified; the other ids are list-verified only.
-const DEVIN_ALLOWED_MODELS = new Set([
-  'swe-2-1',
-  'swe-2-1-high',
-  'swe-2-1-high-lightning',
-  'swe-2-1-high-priority',
-  'swe-2-1-lightning',
-  'swe-2-1-low',
-  'swe-2-1-low-lightning',
-  'swe-2-1-low-priority',
-  'swe-2-1-max',
-  'swe-2-1-max-lightning',
-  'swe-2-1-max-priority',
-  'swe-2-1-medium',
-  'swe-2-1-medium-lightning',
-  'swe-2-1-medium-priority',
-  'swe-2-1-priority',
-  'swe-2-1-xhigh',
-  'swe-2-1-xhigh-lightning',
-  'swe-2-1-xhigh-priority',
-]);
-const DEVIN_DEFAULT_MODEL = 'swe-2-1-max';
-
-function buildDevinLineageCommand(lineage, prompt, resolvedSandbox, resolvedPermission, options) {
-  if (!isDevinBinaryAvailable(options.env || process.env)) {
-    throw new ExecutorUnavailableError('cli-devin executor unavailable: command -v devin failed');
-  }
-  const webSearch = effectiveWebSearchPolicy(lineage);
-  const model = lineage.model || DEVIN_DEFAULT_MODEL;
-  if (!DEVIN_ALLOWED_MODELS.has(model)) {
-    throw inputError(
-      `cli-devin model '${model}' is not in the enforced allowlist: ${[...DEVIN_ALLOWED_MODELS].join(', ')}`,
-    );
-  }
-  // Devin has no --reasoning-effort and no service-tier flag: both the thinking
-  // tier and priority routing are encoded in the model uid itself (`swe-2-1-high`
-  // vs `swe-2-1-max`, `swe-2-1-max` vs `swe-2-1-max-priority`), so
-  // reasoningEffort/serviceTier are never forwarded here — matching the
-  // flag-support declaration in executor-config.ts.
-  //
-  // Permission mapping, grounded in the live headless behavior of the installed
-  // devin CLI. Its --sandbox flag forces an "autonomous" permission mode that
-  // IGNORES --permission-mode dangerous and, in non-interactive print mode, rejects
-  // every write tool call (there is no one to confirm with). A leaf that must write
-  // therefore cannot be given --sandbox. Confinement for write-lineages comes from
-  // the fan-out software write-containment guard, not from an OS sandbox. That guard
-  // detects an out-of-scope path, records it and quarantines a copy under the lineage;
-  // it leaves the bytes in place unless the run opts into restoring, because a path it
-  // cannot attribute may belong to a concurrent writer. So the confinement here is
-  // after the fact and reported, never prevented. So:
-  //   - read-only uses "auto" WITHOUT --sandbox: non-interactive devin auto-approves
-  //     native file reads while rejecting shell/exec and write tools, giving genuine
-  //     read-only. --sandbox must NOT be added here.
-  //   - workspace-write uses "dangerous" WITHOUT --sandbox: writes must be
-  //     auto-approved, which --sandbox's autonomous mode refuses; the write-containment
-  //     guard reports anything it writes outside its lineage dir instead.
-  //   - full access uses "dangerous" WITHOUT --sandbox: autonomous and unconfined.
-  const args = ['-p', prompt, '--model', model];
-  if (resolvedSandbox === 'read-only') {
-    args.push('--permission-mode', 'auto');
-  } else {
-    // workspace-write and danger-full-access both need auto-approved writes, which
-    // the current devin CLI only grants without --sandbox.
-    args.push('--permission-mode', 'dangerous');
-  }
-  // Non-interactive print mode cannot answer the workspace-trust prompt the current
-  // devin CLI shows in untrusted dirs, so fresh dispatch directories otherwise fail
-  // closed (the leaf explores then exits without producing its artifact).
-  args.push('--respect-workspace-trust', 'false');
-  // A workspace-write request runs the full-access command, so it is reported as full access.
-  const runsSandbox = resolvedSandbox === 'read-only' ? 'read-only' : 'danger-full-access';
-  return finalizeLineageCommand({
-    kind: lineage.kind,
-    command: 'devin',
-    args,
-    input: undefined,
-    prompt,
-    promptArgIndexes: [1],
-    executableVersion: resolveExecutableVersion('devin', options),
-    model,
-    reasoningEffort: null,
-    serviceTier: null,
-    resolvedSandbox: runsSandbox,
-    requestedSandbox: resolvedSandbox,
-    resolvedPermission,
-    compensatingControl: resolvedSandbox === 'read-only',
-    webSearch,
-  });
-}
 
 // Provider that fronts each allowlisted Pi model, captured from `pi --list-models`
 // (openai fronts the GPT-6 tunes; minimax fronts its own family; opencode-go fronts
@@ -4969,227 +4733,6 @@ function buildPiLineageCommand(lineage, prompt, resolvedSandbox, resolvedPermiss
     compensatingControl: args.includes('--tools'),
     webSearch: effectiveWebSearchPolicy(lineage),
   });
-}
-
-const DSH_ALLOWED_MODELS = new Set([
-  'deepseek-v4.1-flash-1017',
-  'deepseek-v4.1-flash',
-]);
-const DSH_DEFAULT_MODEL = 'deepseek-v4.1-flash-1017';
-const DSH_VERSION = '0.2.2-rc.3';
-const DSH_PERSONA_NAME = /^[a-z0-9][a-z0-9-]{0,63}$/;
-
-// A lineage can throw between creating its harness home and spawning, which skips the
-// removal after the run. One exit listener sweeps whatever homes are still pending.
-const pendingDshHomes = new Set();
-let dshHomeSweepRegistered = false;
-
-const STALE_DSH_HOME_MS = 24 * 60 * 60 * 1000;
-// Only the exact name shape mkdtempSync mints is a harness home this runner owns. A link
-// is never one, because its target may sit outside the temp folder and a sweep would then
-// remove a folder this runner did not create.
-const DSH_HOME_NAME = /^dsh-home-[A-Za-z0-9]{6}$/;
-
-/**
- * Remove harness homes a killed lineage left in the temp folder.
- *
- * A harness home is removed in a finally block, but an outer kill skips that block and
- * leaves the home behind for good. A sweep at the next start bounds that leak to one day.
- *
- * @param {number} now - Current time in milliseconds, injectable for tests.
- * @param {string} tmpRoot - Folder to sweep, defaults to the system temp folder.
- * @returns {string[]} The names of the folders removed.
- */
-function sweepStaleDshHomes(now = Date.now(), tmpRoot = os.tmpdir()) {
-  const removed = [];
-  let entries;
-  try {
-    entries = fs.readdirSync(tmpRoot, { withFileTypes: true });
-  } catch {
-    return removed;
-  }
-
-  for (const entry of entries) {
-    if (!entry.isDirectory() || entry.isSymbolicLink() || !DSH_HOME_NAME.test(entry.name)) continue;
-    const home = path.join(tmpRoot, entry.name);
-    if (pendingDshHomes.has(home)) continue;
-
-    let stat;
-    try {
-      stat = fs.lstatSync(home);
-    } catch {
-      continue;
-    }
-    if (!stat.isDirectory() || stat.isSymbolicLink()) continue;
-    if (now - stat.mtimeMs <= STALE_DSH_HOME_MS) continue;
-
-    try {
-      fs.rmSync(home, { recursive: true, force: true });
-      removed.push(entry.name);
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      process.stderr.write(`[fanout-run] could not sweep ${entry.name}: ${message}\n`);
-    }
-  }
-
-  return removed;
-}
-
-function createDshHome() {
-  sweepStaleDshHomes();
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-home-'));
-  pendingDshHomes.add(home);
-  if (!dshHomeSweepRegistered) {
-    dshHomeSweepRegistered = true;
-    process.once('exit', () => {
-      for (const pending of pendingDshHomes) fs.rmSync(pending, { recursive: true, force: true });
-    });
-  }
-  return home;
-}
-
-function removeDshHome(home) {
-  fs.rmSync(home, { recursive: true, force: true });
-  pendingDshHomes.delete(home);
-}
-
-function buildDshLineageCommand(lineage, prompt, resolvedSandbox, resolvedPermission, options) {
-  const env = options.env || process.env;
-  if (!isDshBinaryAvailable(env)) {
-    throw new ExecutorUnavailableError('cli-deepseek-harness executor unavailable: command -v dsh failed');
-  }
-  // Even a version probe creates harness state, so it runs in a throwaway home outside the checkout.
-  const probeHome = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-version-'));
-  const versionResult = spawnSync('dsh', ['--version'], {
-    env: { ...env, DSH_HOME: probeHome },
-    cwd: probeHome,
-    encoding: 'utf8',
-    timeout: 5000,
-    stdio: ['ignore', 'pipe', 'pipe'],
-  });
-  fs.rmSync(probeHome, { recursive: true, force: true });
-  const actualVersion = typeof versionResult.stdout === 'string' ? versionResult.stdout.trim() : '';
-  if (versionResult.error || versionResult.status !== 0 || actualVersion !== DSH_VERSION) {
-    throw inputError(
-      `cli-deepseek-harness requires dsh ${DSH_VERSION}; found '${actualVersion || 'unknown'}'`,
-    );
-  }
-
-  const model = lineage.model || DSH_DEFAULT_MODEL;
-  if (!DSH_ALLOWED_MODELS.has(model)) {
-    throw inputError(
-      `cli-deepseek-harness model '${model}' is not in the enforced allowlist: ${[...DSH_ALLOWED_MODELS].join(', ')}`,
-    );
-  }
-  if (typeof options.lineageDir !== 'string' || options.lineageDir.trim() === '') {
-    throw inputError('cli-deepseek-harness requires a lineage directory');
-  }
-
-  const repoRoot = options.repoRoot || path.resolve(__dirname, '../../../../..');
-  const routeName = model === 'deepseek-v4.1-flash-1017'
-    ? 'route-llmgateway-deepseek.patch.yml'
-    : 'route-opencode-go-deepseek.patch.yml';
-  const routePatch = path.join(repoRoot, '.dsh', 'patches', routeName);
-  const lineagePatch = path.join(repoRoot, '.dsh', 'patches', 'lineage.patch.yml');
-  if (!fs.existsSync(routePatch) || !fs.existsSync(lineagePatch)) {
-    throw inputError('cli-deepseek-harness route or lineage patch is missing');
-  }
-
-  const args = ['--profile', 'headless', '--patch', routePatch, '--patch', lineagePatch];
-  const persona = typeof lineage.agentPersona === 'string' ? lineage.agentPersona.trim() : '';
-  if (persona) {
-    if (!DSH_PERSONA_NAME.test(persona)) {
-      throw inputError(`cli-deepseek-harness agentPersona '${persona}' is not a valid patch name`);
-    }
-    const personaPatch = path.join(repoRoot, '.dsh', 'agents', `${persona}.patch.yml`);
-    if (!fs.existsSync(personaPatch)) {
-      throw inputError(`cli-deepseek-harness persona patch '${persona}' is missing`);
-    }
-    args.push('--patch', personaPatch);
-  }
-  // An unguarded dispatch must not start, so a missing guards bundle is an input error.
-  const guardsPatch = path.join(repoRoot, '.dsh', 'patches', 'guards.patch.yml');
-  if (!fs.existsSync(guardsPatch)) {
-    throw inputError('cli-deepseek-harness guards patch is missing');
-  }
-  args.push('--patch', guardsPatch);
-  // MCP is opt-in: only a lineage that names code_mode gets the server, and dsh has no other.
-  const mcpServers = Array.isArray(lineage.liveTools?.mcpServers) ? lineage.liveTools.mcpServers : [];
-  if (mcpServers.some((name) => name !== 'code_mode')) {
-    throw inputError('cli-deepseek-harness liveTools.mcpServers may name only code_mode');
-  }
-  if (mcpServers.length > 0) {
-    const mcpPatch = path.join(repoRoot, '.dsh', 'patches', 'mcp-code-mode.patch.yml');
-    if (!fs.existsSync(mcpPatch)) {
-      throw inputError('cli-deepseek-harness MCP patch is missing');
-    }
-    args.push('--patch', mcpPatch);
-  }
-
-  const permissionMode = resolvedSandbox === 'read-only' ? 'read-only' : 'workspace-write';
-  args.push('--json', '--permission-mode', permissionMode, '--approval-policy', 'never', '-');
-  const reasoningEffort = pinReasoningEffortForModel(model, lineage.reasoningEffort || 'max');
-  return finalizeLineageCommand({
-    kind: lineage.kind,
-    command: 'dsh',
-    args,
-    input: prompt,
-    prompt,
-    promptArgIndexes: [],
-    cwd: path.resolve(options.lineageDir),
-    executableVersion: resolveExecutableVersion('dsh', options),
-    model,
-    reasoningEffort,
-    // The route patch sets the effort; no flag carries it.
-    effortApplied: 'baked',
-    serviceTier: null,
-    // dsh is never given danger-full-access, so a full-access request runs as
-    // workspace-write and is reported as the mode it runs plus the mode it was asked for.
-    resolvedSandbox: permissionMode,
-    ...(resolvedSandbox !== permissionMode ? { requestedSandbox: resolvedSandbox } : {}),
-    resolvedPermission: permissionMode,
-    webSearch: effectiveWebSearchPolicy(lineage),
-  });
-}
-
-// A plugin that fails to load only prints this line and the run carries on unguarded.
-const DSH_INACTIVE_PLUGIN = /\bdid not activate\b/;
-
-/**
- * Judge whether a dsh run completed, from its exit code and JSON-lines output.
- *
- * @param {number} exitCode - The dsh process exit code.
- * @param {string} stdout - The JSON-lines event stream dsh wrote.
- * @param {string} [stderr=''] - The dsh stderr text.
- * @returns {string|null} The reason the run did not complete, or null when its final event completed.
- */
-function validateDshCompletion(exitCode, stdout, stderr = '') {
-  if (exitCode !== 0) return `exited with code ${exitCode}`;
-  if (DSH_INACTIVE_PLUGIN.test(String(stderr || ''))) return 'reported a plugin that did not activate';
-  const lines = String(stdout || '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
-  const events = [];
-  for (const line of lines) {
-    try {
-      const event = JSON.parse(line);
-      if (event && typeof event === 'object') events.push(event);
-    } catch {
-      continue;
-    }
-  }
-  if (events.some((event) => event.type === 'error' || event.event === 'error')) {
-    return 'emitted an error event';
-  }
-  if (lines.length === 0) return 'did not emit a final event';
-  let finalEvent;
-  try {
-    finalEvent = JSON.parse(lines[lines.length - 1]);
-  } catch {
-    return 'did not emit a final event';
-  }
-  if (!finalEvent || finalEvent.type !== 'final') return 'did not emit a final event';
-  if (finalEvent.reason?.kind === 'error') return 'reported an error final reason';
-  if (finalEvent.reason?.kind !== 'completed') return 'did not complete successfully';
-  return null;
 }
 
 const VIBE_VERSION = '3.2.1';
@@ -5405,10 +4948,7 @@ const LINEAGE_COMMAND_ADAPTERS = Object.freeze({
   'cli-codex': buildCodexLineageCommand,
   'cli-claude-code': buildClaudeLineageCommand,
   'cli-opencode': buildOpencodeLineageCommand,
-  'cli-cursor': buildCursorLineageCommand,
-  'cli-devin': buildDevinLineageCommand,
   'cli-pi': buildPiLineageCommand,
-  'cli-deepseek-harness': buildDshLineageCommand,
   'cli-mistral-vibe': buildVibeLineageCommand,
 });
 
@@ -5467,61 +5007,8 @@ function isOpencodeBinaryAvailable(env = process.env) {
   }
 }
 
-/**
- * `cursor-agent -p` exits 0 even on an auth failure, so this PATH preflight is
- * the only availability signal buildCursorLineageCommand may use — never the
- * dispatch exit code.
- *
- * @param {Object} [env=process.env] - Environment the lookup shell runs with.
- * @returns {boolean} True when `command -v cursor-agent` succeeds.
- */
-function isCursorBinaryAvailable(env = process.env) {
-  const result = spawnSync('/bin/sh', ['-c', 'command -v cursor-agent >/dev/null 2>&1'], {
-    env,
-    stdio: 'ignore',
-  });
-  return result.status === 0;
-}
-
-/**
- * PATH preflight only. Devin auth lives in a credentials file rather than the
- * environment, so an authenticated shell and an unauthenticated one look
- * identical here — `devin auth status` is the operator-facing check, not
- * something this builder can meaningfully gate on.
- *
- * @param {Object} [env=process.env] - Environment the lookup shell runs with.
- * @returns {boolean} True when `command -v devin` succeeds.
- */
-function isDevinBinaryAvailable(env = process.env) {
-  const result = spawnSync('/bin/sh', ['-c', 'command -v devin >/dev/null 2>&1'], {
-    env,
-    stdio: 'ignore',
-  });
-  return result.status === 0;
-}
-
-/**
- * Whether `pi` resolves on the PATH of the given environment.
- *
- * @param {Object} [env=process.env] - Environment the lookup shell runs with.
- * @returns {boolean} True when `command -v pi` succeeds.
- */
 function isPiBinaryAvailable(env = process.env) {
   const result = spawnSync('/bin/sh', ['-c', 'command -v pi >/dev/null 2>&1'], {
-    env,
-    stdio: 'ignore',
-  });
-  return result.status === 0;
-}
-
-/**
- * Whether `dsh` resolves on the PATH of the given environment.
- *
- * @param {Object} [env=process.env] - Environment the lookup shell runs with.
- * @returns {boolean} True when `command -v dsh` succeeds.
- */
-function isDshBinaryAvailable(env = process.env) {
-  const result = spawnSync('/bin/sh', ['-c', 'command -v dsh >/dev/null 2>&1'], {
     env,
     stdio: 'ignore',
   });
@@ -5842,8 +5329,8 @@ async function main() {
     // command. A build runs every builder precondition, so one missing binary, one model outside
     // the kind allowlist or one unresolvable agent roster would abort the whole run where the same
     // config without this policy fails only that lineage, and the builders write or spawn while
-    // they build, so a refused run would leave a workspace or a probe behind anyway. The devin and
-    // pi builders are the only ones that report a widening, and they report it at the mode this
+    // they build, so a refused run would leave a workspace or a probe behind anyway. The pi
+    // builder is the only one that reports a widening, and it reports it at the mode this
     // rule refuses, so deciding here loses no refusal.
     const refusal = sandboxWideningRefusal(lineage.kind, requestedMode);
     if (refusal === null) continue;
@@ -6287,11 +5774,6 @@ async function main() {
       const stateDir = path.join(lineageDir, '.executor-state');
       fs.mkdirSync(lineageDir, { recursive: true });
       fs.mkdirSync(stateDir, { recursive: true });
-      // The harness writes profiles and an anonymous id into its home, so the home sits outside
-      // the checkout where nothing can commit it, and it is removed once the lineage settles.
-      const dshHome = lineage.kind === 'cli-deepseek-harness'
-        ? createDshHome()
-        : null;
 
       const {
         sessionId,
@@ -6357,16 +5839,9 @@ async function main() {
         // keeps its own store inside its directory instead.
         DEEP_LOOP_COVERAGE_DB_DIR: path.join(promptLineageDir, 'graph-db'),
         ...(stateEnvKey ? { [stateEnvKey]: stateDir } : {}),
-        ...(dshHome ? { DSH_HOME: dshHome } : {}),
         // The adapter names its own lineage-local home; applying it after the allowlist
         // filter keeps an inherited VIBE_HOME from reaching the child.
         ...(commandEnv || {}),
-        // The repo-guards goal bridge names the packet from this marker. The env allowlist
-        // drops every DSH_ key, and the lineage runs from its own folder, so the path is
-        // re-injected here as an absolute path.
-        ...(lineage.kind === 'cli-deepseek-harness'
-          ? { DSH_SPEC_FOLDER: path.resolve(process.cwd(), specFolder) }
-          : {}),
         // The Vibe session-start hook names the packet from this marker, on the same terms.
         // Every Vibe lineage runs the session-start dist check, and its default self-heal
         // compiles into the checkout; parallel lineages would race that compile, so a
@@ -6761,7 +6236,6 @@ async function main() {
       const savedStderr = typeof result.stderr === 'string' ? result.stderr : '';
       rotateLineageLog(path.join(logsDir, 'fanout-lineage.err'));
       fs.writeFileSync(path.join(logsDir, 'fanout-lineage.err'), savedStderr, 'utf8');
-      if (dshHome) removeDshHome(dshHome);
 
       // A lineage can exit cleanly on a question the operator still owes an answer to. That
       // failure is terminal until answered, so the exit-0 gates below mark it needs_input
@@ -6781,9 +6255,6 @@ async function main() {
       // stall-watchdog / lag-ceiling abort or an external SIGKILL leaves result.status null,
       // so exitCode computes to 0 and the lineage would otherwise be masked as success.
       const killedBySignal = result.signal != null;
-      const dshCompletionFailure = lineage.kind === 'cli-deepseek-harness'
-        ? validateDshCompletion(exitCode, savedStdout, savedStderr)
-        : null;
       const vibeOutcome = lineage.kind === 'cli-mistral-vibe'
         ? resolveVibeLineageOutcome(exitCode, lineageDir)
         : null;
@@ -6827,7 +6298,6 @@ async function main() {
       // is its success gate instead — a genuinely failed pi run produces no artifact and
       // is rejected there. Timeouts and signal kills remain real failures for every kind.
       const exitCodeIsFailure = (exitCode !== 0 && lineage.kind !== 'cli-pi')
-        || dshCompletionFailure !== null
         || vibeCompletionFailure !== null;
       if (outputOverflow || timedOut || killedBySignal || exitCodeIsFailure) {
         const reason = outputOverflow
@@ -6836,11 +6306,9 @@ async function main() {
             ? 'timed out'
             : killedBySignal
               ? `killed by signal ${result.signal}`
-              : dshCompletionFailure
-                ? dshCompletionFailure
-                : vibeCompletionFailure
-                  ? vibeCompletionFailure
-                  : `exited with code ${exitCode}`;
+              : vibeCompletionFailure
+                ? vibeCompletionFailure
+                : `exited with code ${exitCode}`;
         // A provider that refuses the run on an exhausted allowance exits like any crash.
         // Name it and keep its own words, so the roll-up shows an outage the operator can
         // act on instead of an anonymous exit.
@@ -7170,30 +6638,18 @@ module.exports = {
   retainIterationRecords,
   findEmptyLineageRegistry,
   iterationNumbersOnDisk,
-  DEVIN_ALLOWED_MODELS,
-  DEVIN_DEFAULT_MODEL,
-  CURSOR_ALLOWED_MODELS,
-  CURSOR_DEFAULT_MODEL,
   CODEX_DEFAULT_MODEL,
   CLAUDE_DEFAULT_MODEL,
   OPENCODE_DEFAULT_MODEL,
   PI_ALLOWED_MODELS,
   PI_DEFAULT_MODEL,
-  DSH_ALLOWED_MODELS,
-  DSH_DEFAULT_MODEL,
-  DSH_VERSION,
   ExecutorUnavailableError,
   buildLineageCommand,
   sandboxWideningRefusal,
-  validateDshCompletion,
-  sweepStaleDshHomes,
   buildInvocationFingerprintPayload,
   isCodexBinaryAvailable,
   isOpencodeBinaryAvailable,
-  isCursorBinaryAvailable,
-  isDevinBinaryAvailable,
   isPiBinaryAvailable,
-  isDshBinaryAvailable,
   isVibeBinaryAvailable,
   VIBE_ALLOWED_MODELS,
   VIBE_VERSION,

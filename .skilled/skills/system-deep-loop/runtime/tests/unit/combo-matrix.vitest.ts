@@ -10,10 +10,7 @@ import { delimiter, join, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import {
-  CURSOR_SUPPORTED_MODELS,
-  DEVIN_SUPPORTED_MODELS,
   EXECUTOR_KINDS,
-  DSH_SUPPORTED_MODELS,
   PI_SUPPORTED_MODELS,
   VIBE_SUPPORTED_MODELS,
   type ExecutorKind,
@@ -82,24 +79,16 @@ const MODELS_BY_KIND: Record<ExecutorKind, readonly (string | undefined)[]> = {
   'cli-codex': ['o4-mini', 'gpt-5.6-codex'],
   'cli-claude-code': ['claude-opus-4-8', 'claude-sonnet-4-6'],
   'cli-opencode': ['anthropic/claude-opus-4-8', 'opencode-go/glm-5.1'],
-  'cli-cursor': CURSOR_SUPPORTED_MODELS,
-  'cli-devin': DEVIN_SUPPORTED_MODELS,
   'cli-pi': PI_SUPPORTED_MODELS,
-  'cli-deepseek-harness': DSH_SUPPORTED_MODELS,
   'cli-mistral-vibe': VIBE_SUPPORTED_MODELS,
 };
-
-const DSH_GUARDS_PATCH = resolve(runtimeRoot, '..', '..', '..', '..', '.dsh', 'patches', 'guards.patch.yml');
 
 const COMMAND_BY_KIND: Record<ExecutorKind, string> = {
   native: 'opencode',
   'cli-codex': 'codex',
   'cli-claude-code': 'claude',
   'cli-opencode': 'opencode',
-  'cli-cursor': 'cursor-agent',
-  'cli-devin': 'devin',
   'cli-pi': 'pi',
-  'cli-deepseek-harness': 'dsh',
   'cli-mistral-vibe': 'vibe',
 };
 
@@ -116,9 +105,7 @@ function writeStubBinary(binDir: string, name: string): string {
   const stubPath = join(binDir, name);
   const script = name === 'opencode'
     ? '#!/bin/sh\nif [ "$1" = "--version" ]; then echo 2.3.2; exit 0; fi\nexit 0\n'
-    : name === 'dsh'
-      ? '#!/bin/sh\nif [ "$1" = "--version" ]; then echo 0.2.2-rc.3; exit 0; fi\nexit 0\n'
-      : name === 'vibe'
+    : name === 'vibe'
         ? '#!/bin/sh\nif [ "$1" = "--version" ]; then echo 3.2.1; exit 0; fi\nexit 0\n'
         : '#!/bin/sh\nexit 0\n';
   writeFileSync(stubPath, script, { mode: 0o755 });
@@ -156,24 +143,8 @@ function expectedRepresentativeArgs(kind: ExecutorKind, model: string | undefine
       ];
     case 'cli-opencode':
       return ['run', '--standalone', '-m', model ?? '', '--format', 'json', '--auto', '--agent', 'build', MATRIX_PROMPT];
-    case 'cli-cursor':
-      return [
-        '-p', MATRIX_PROMPT, '--output-format', 'text', '--model', model ?? '',
-        '--mode', 'plan', '--trust',
-        '--workspace', join(tmpdir(), 'deep-loop-cursor-neutral-workspace'), '--add-dir', process.cwd(),
-      ];
-    case 'cli-devin':
-      return ['-p', MATRIX_PROMPT, '--model', model ?? '', '--permission-mode', 'auto', '--respect-workspace-trust', 'false'];
     case 'cli-pi':
       return ['-p', '--offline', '--model', 'llmgateway/deepseek-v4.1-flash-1017', '--tools', 'read,grep,find,ls', '--no-extensions', '--no-skills', '--no-prompt-templates', '--thinking', 'max', MATRIX_PROMPT];
-    case 'cli-deepseek-harness':
-      return [
-        '--profile', 'headless', '--patch', resolve(runtimeRoot, '..', '..', '..', '..', '.dsh', 'patches', 'route-llmgateway-deepseek.patch.yml'),
-        '--patch', resolve(runtimeRoot, '..', '..', '..', '..', '.dsh', 'patches', 'lineage.patch.yml'),
-        // The builder mounts the guards patch only when the repository ships it.
-        ...(existsSync(DSH_GUARDS_PATCH) ? ['--patch', DSH_GUARDS_PATCH] : []),
-        '--json', '--permission-mode', 'read-only', '--approval-policy', 'never', '-',
-      ];
     case 'cli-mistral-vibe':
       return [
         '--prompt-file', join(realpathSync(MATRIX_OPTIONS.lineageDir), 'vibe-prompt.txt'),
@@ -267,8 +238,6 @@ describe('fanout-run.cjs — complete executor/model/sandbox construction matrix
       // Only a native lineage is rejected, for every sandbox mode.
       expect(rejectedCombinations).toBe(MODELS_BY_KIND.native.length * SANDBOX_MODES.length);
       expect(new Set(exercisedKinds)).toEqual(new Set(EXECUTOR_KINDS));
-      expect([...exercisedModelsByKind['cli-cursor'] ?? []].sort()).toEqual([...CURSOR_SUPPORTED_MODELS].sort());
-      expect([...exercisedModelsByKind['cli-devin'] ?? []].sort()).toEqual([...DEVIN_SUPPORTED_MODELS].sort());
       expect([...exercisedModelsByKind['cli-pi'] ?? []].sort()).toEqual([...PI_SUPPORTED_MODELS].sort());
       expect(liveDispatchSkips).toBe(constructedCombinations);
 
@@ -278,10 +247,10 @@ describe('fanout-run.cjs — complete executor/model/sandbox construction matrix
     }
   });
 
-  it('fails closed for an out-of-roster cursor, devin, or pi model', () => {
-    const installed = installStubExecutors(['cursor-agent', 'devin', 'pi']);
+  it('fails closed for an out-of-roster pi model', () => {
+    const installed = installStubExecutors(['pi']);
     try {
-      for (const kind of ['cli-cursor', 'cli-devin', 'cli-pi'] as const) {
+      for (const kind of ['cli-pi'] as const) {
         expect(() => buildLineageCommand(
           { kind, model: 'not-a-real-model' },
           MATRIX_PROMPT,

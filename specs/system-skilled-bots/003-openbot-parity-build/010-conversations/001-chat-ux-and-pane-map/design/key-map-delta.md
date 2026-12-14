@@ -54,7 +54,7 @@ The screen's `context_stack` for the Chat tab changes from `[Main]` to `[Main]` 
 | `Ctrl+C` | `chat`, picking | Return to `main` and keep the bot chosen before | `Ctrl+C close` | Footer line 2 |
 | `Ctrl+D` | `chat` | Quit, as in every context | `Ctrl+D exit` | Footer line 2 |
 
-The history is the lines sent from this pane in this session, newest last and a line equal to the newest is not added twice. It follows openhuman's composer, read for shape only. [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/composer.rs:157-196]
+The history is the lines sent from this pane in this session, newest last and a line equal to the newest is not added twice. It follows openhuman's composer, read for shape only. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/composer.rs:157-196]
 
 Three keys gain a meaning on the Chat tab, and each new meaning has its own context and label. `Up` and `Down` scroll in `main`, recall history while typing and select while picking. `Enter` enters typing in `main`, sends while typing and chooses while picking. `Esc` leaves typing and closes picking. No key carries two meanings inside one context and mode.
 
@@ -133,5 +133,5 @@ The operator approved this delta on 2026-11-26 in row Q001 of the build packet's
 | The footer line rule and the 67-column floor | [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/001-ux-and-component-map/design/key-map.md:74] [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/spec.md:207] |
 | The macOS Option key behaviour | [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/001-ux-and-component-map/design/key-map.md:88] |
 | The `Context` type and the context stack | [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/002-architecture-and-contracts/design/architecture.md:212] [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/002-architecture-and-contracts/design/architecture.md, section "1.12 The reducer layout", row `context_stack`] |
-| The draft history | [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/composer.rs:157-196] |
+| The draft history | [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/composer.rs:157-196] |
 | The bot count the picker reads | [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/spec.md:126] |

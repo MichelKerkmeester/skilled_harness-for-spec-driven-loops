@@ -14,16 +14,16 @@ The small-team model: who can talk to, approve for and change a Bot, shared vers
 
 ## Findings
 
-1. OpenBot's personal edition runs for one person on their own machine: nobody signs in, there is one computer, and the deployment starts with a single Personal Assistant Bot. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/personal-edition.md:1-10]
-2. OpenBot's team edition adds one "Everyone" admin scope above "Every Bot" and "This Bot"; people, sign-in and policy are how an admin sets the eight primitives, not a ninth primitive. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:124-131]
-3. OpenBot requires an identity provider, and its `OPENBOT_SINGLE_USER=true` escape hatch refuses to start on a public address because every visitor would be the administrator. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/deployment.md:143-154]
-4. A routine runs as the person who created it, with that person's own grants, so a routine can do exactly what its creator could do in chat and nothing more. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:184-192]
-5. OpenBot's memory scope follows origin: facts a person adds are shared with all their Bots, while facts a Bot learns stay with that Bot. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:59-63]
+1. OpenBot's personal edition runs for one person on their own machine: nobody signs in, there is one computer, and the deployment starts with a single Personal Assistant Bot. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/personal-edition.md:1-10]
+2. OpenBot's team edition adds one "Everyone" admin scope above "Every Bot" and "This Bot"; people, sign-in and policy are how an admin sets the eight primitives, not a ninth primitive. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:124-131]
+3. OpenBot requires an identity provider, and its `OPENBOT_SINGLE_USER=true` escape hatch refuses to start on a public address because every visitor would be the administrator. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/deployment.md:143-154]
+4. A routine runs as the person who created it, with that person's own grants, so a routine can do exactly what its creator could do in chat and nothing more. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:184-192]
+5. OpenBot's memory scope follows origin: facts a person adds are shared with all their Bots, while facts a Bot learns stay with that Bot. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:59-63]
 6. Skilled bots keys every label, queue, lease and state folder by repository identity, and keeps the state a run must not write under a user-level root outside every checkout with owner-only permissions. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/identity.ts:1-20] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:1-20] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:30-34]
 7. Skilled bots has no sign-in or roles: bots are files changed through git, so change authority is repository write access, and approval authority is whoever can read the user-level state root that holds the needs-you items. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:1-10] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:1-12]
 8. The smallest one-machine model is no sign-in at all: the OS user plus repository write access is the role model, a team-wide shared memory file sits beside a per-bot file, and a per-person file lives in that user's state root. Size S, risk low. [INFERENCE: based on findings 1, 5 and 6]
 9. The smallest shared-host model is OS users with 0700 state roots and a 0600 vault, plus an `owner` field in BOT.md naming who may change or approve that Bot; it needs no password store, no roles and no SSO. If a socket or web surface is added later, one shared bearer token is the smallest sign-in, but the terminal does not need it. [INFERENCE: based on findings 3, 6 and 7]
-10. Enterprise SSO and the team admin policy layer belong on the skip list: OpenMausBot's `enterprise/` is separately licensed, and OpenBot's team scope exists to administer many people, which a few people on one machine do not need. [SOURCE: specs/system-skilled-bots/context/OpenMausBot-main/LICENSING.md:1-12] [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:124-131]
+10. Enterprise SSO and the team admin policy layer belong on the skip list: OpenMausBot's `enterprise/` is separately licensed, and OpenBot's team scope exists to administer many people, which a few people on one machine do not need. [SOURCE: specs/system-skilled-bots/context/repositories/OpenMausBot-main/LICENSING.md:1-12] [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:124-131]
 
 ## Ruled Out
 
@@ -45,16 +45,16 @@ The small-team model: who can talk to, approve for and change a Bot, shared vers
 
 ## Sources Consulted
 
-- specs/system-skilled-bots/context/OpenBot-main/docs/personal-edition.md:1-10
-- specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:59-63
-- specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:124-131
-- specs/system-skilled-bots/context/OpenBot-main/docs/deployment.md:143-154
-- specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:184-192
+- specs/system-skilled-bots/context/repositories/OpenBot-main/docs/personal-edition.md:1-10
+- specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:59-63
+- specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:124-131
+- specs/system-skilled-bots/context/repositories/OpenBot-main/docs/deployment.md:143-154
+- specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:184-192
 - .skilled/skills/system-skilled-bots/runtime/lib/identity.ts:1-20
 - .skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:1-20
 - .skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:30-34
 - .skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:1-10
-- specs/system-skilled-bots/context/OpenMausBot-main/LICENSING.md:1-12
+- specs/system-skilled-bots/context/repositories/OpenMausBot-main/LICENSING.md:1-12
 
 ## Assessment
 

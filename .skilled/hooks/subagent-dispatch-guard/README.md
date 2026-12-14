@@ -52,18 +52,13 @@ Claude's `fable-subagent-guard.mjs` reads the last main-loop model in the transc
 |---|---|---|---|---|
 | Claude | `PreToolUse` on `Task` and `Task|Agent` | `claude/task-dispatch-guard.cjs` and `claude/fable-subagent-guard.mjs` | `.skilled/hooks/subagent-dispatch-guard/claude/task-dispatch-guard.cjs` and `.skilled/hooks/subagent-dispatch-guard/claude/fable-subagent-guard.mjs` | Denies policy rejects and adds shared-core warnings as context. Malformed input or an internal error approves silently. The model check denies calls without an allowed override. |
 | Codex | None | None | None | No task-dispatch adapter runs. |
-| Cursor | `preToolUse` on `Task` | `cursor/task-dispatch-guard.mjs` | `.skilled/hooks/subagent-dispatch-guard/cursor/task-dispatch-guard.mjs` | Returns an allow or deny object. Warnings appear in `agent_message`. A spawn error or non-JSON output allows the call. |
-| Devin | `PreToolUse` on `run_subagent` | `devin/task-dispatch-guard.cjs` | `.skilled/hooks/subagent-dispatch-guard/devin/task-dispatch-guard.cjs` | Denies policy rejects and adds warnings as `additionalContext`. Malformed input or an internal error approves silently. |
 | OpenCode | `tool.execute.before` on `task` and `session.created` for the state sweep | `opencode/system-deep-loop-guard.js` | `.opencode/plugins/system-deep-loop-guard.js` | Throws on a policy reject and swallows other plugin errors. Warnings go to the shared state log. |
 | Pi | `tool_call` on `subagent` | `pi/task-dispatch-guard.ts` | `.skilled/hooks/subagent-dispatch-guard/pi/task-dispatch-guard.ts` | Returns advisory text in `reason` and never blocks the call. An error returns no reason. |
-| DSH | `tools/pre-execute` on `subagent` or `subagent_fork` | `dsh/task-dispatch-guard.mjs` | `.skilled/hooks/subagent-dispatch-guard/dsh/task-dispatch-guard.mjs` | Logs warnings and audits, then calls `next()`. An error is logged and the hand-off proceeds. |
 | Vibe | `pre_tool` on `agents_spawn` | `vibe/deep-loop-guard.mjs` | `.vibe/plugins/repo-guards/deep-loop-guard.mjs` | Denies policy rejects and writes warnings to stderr. An internal error writes a warning and exits 0. |
 
 Claude registers both guards in `.claude/settings.json` under `PreToolUse`. Its matchers are `Task` and `Task|Agent`, with a 5-second timeout for each. Codex has no task-dispatch entry in `.codex/hooks.json`.
 
-Cursor registers `preToolUse` with the `Task` matcher in `.cursor/hooks.json` and sets a 10-second timeout. Devin registers `PreToolUse` in `.devin/hooks.v1.json` with the `^run_subagent$` matcher and a 5-second timeout.
-
-OpenCode discovers JavaScript plugins through the flat glob over `.opencode/plugins/`. Pi's extension entry is `.pi/extensions/task-dispatch-guard.ts`. The DSH `repo-guards` bundle imports this adapter through `.dsh/plugins/repo-guards/index.mjs`. Vibe registers `deep-loop-guard` in `.vibe/hooks.toml`.
+OpenCode discovers JavaScript plugins through the flat glob over `.opencode/plugins/`. Pi's extension entry is `.pi/extensions/task-dispatch-guard.ts`. Vibe registers `deep-loop-guard` in `.vibe/hooks.toml`.
 
 The OpenCode and Vibe entries in this folder are links to their runtime files.
 
@@ -74,13 +69,9 @@ The OpenCode and Vibe entries in this folder are links to their runtime files.
 ```text
 subagent-dispatch-guard/
 +-- claude/     task-dispatch-guard.cjs, fable-subagent-guard.mjs
-+-- cursor/     task-dispatch-guard.mjs
-+-- devin/      task-dispatch-guard.cjs
-+-- dsh/        task-dispatch-guard.mjs
 +-- lib/        subagent-dispatch-guard.cjs
 +-- opencode/   system-deep-loop-guard.js (link)
 +-- pi/         task-dispatch-guard.ts
-+-- tests/      dsh-task-dispatch-guard.test.mjs
 `-- vibe/      deep-loop-guard.mjs (link)
 ```
 
@@ -95,11 +86,8 @@ The OpenCode link points to `.opencode/plugins/system-deep-loop-guard.js`. The V
 | `lib/subagent-dispatch-guard.cjs` | Exports the shared mode and loop-repeat policy. |
 | `.claude/settings.json` | Registers both Claude adapters. |
 | `.codex/hooks.json` | Codex hook settings. It has no task-dispatch entry. |
-| `.cursor/hooks.json` | Registers the Cursor Task adapter. |
-| `.devin/hooks.v1.json` | Registers the Devin `run_subagent` adapter. |
 | `.opencode/plugins/system-deep-loop-guard.js` | OpenCode plugin that calls the shared core. |
 | `.pi/extensions/task-dispatch-guard.ts` | Pi extension re-export. |
-| `.dsh/plugins/repo-guards/index.mjs` | Registers the adapter in the DSH guard bundle. |
 | `.vibe/hooks.toml` | Registers the Vibe pre-tool hook. |
 | `.skilled/hooks/shared/hook-flags.cjs` | Resolves the concern switch and the master switch. |
 
@@ -127,7 +115,7 @@ The kill switch accepts all four values: `1`, `true`, `yes` and `on`, regardless
 
 ## 7. VALIDATION
 
-The [Claude adapter suite](../../../.opencode/plugins/tests/claude-task-dispatch-guard.test.cjs) exercises its hook. The [OpenCode plugin suite](../../../.opencode/plugins/tests/system-deep-loop-guard.test.cjs) covers the plugin. The [DSH adapter suite](./tests/dsh-task-dispatch-guard.test.mjs) covers its bundle adapter.
+The [Claude adapter suite](../../../.opencode/plugins/tests/claude-task-dispatch-guard.test.cjs) exercises its hook. The [OpenCode plugin suite](../../../.opencode/plugins/tests/system-deep-loop-guard.test.cjs) covers the plugin.
 
 Run this smoke check from the repository root.
 

@@ -12,13 +12,12 @@
 // from one that would drop a line somebody wrote. So this engine reports, per row and
 // without writing a byte, what the repository holds against the manifest.
 //
-// Three of the twelve rows are answers this engine must not invent. The delivery budget
-// and its anchors belong to the rule-copy canary, the Cursor pointer block belongs to
-// the gate 1 sync and the source template's purity belongs to the manifest generator's
-// check. Each already has
-// tests and an owner, so each is run as a child process and its own lines are carried
-// into the report; re-deriving any of them here would be a second opinion that drifts
-// from the first. The rest are pure classifiers over one read of the target tree.
+// Two of the twelve rows are answers this engine must not invent. The delivery budget
+// and its anchors belong to the rule-copy canary, and the source template's purity
+// belongs to the manifest generator's check. Each already has tests and an owner, so
+// each is run as a child process and its own lines are carried into the report;
+// re-deriving either of them here would be a second opinion that drifts from the first.
+// The rest are pure classifiers over one read of the target tree.
 //
 // The run is read-only by construction: the only paths it opens for reading are under
 // the target root plus the manifest, and the three child tools it runs are read-only
@@ -388,17 +387,6 @@ function pinVerdict(pin, context, manifest, byId) {
         ? { state: PASS, detail: `a line in ${pin.section} carries ${required.join(', ')}` }
         : { state: FINDING, detail: `no line in ${pin.section} carries ${required.join(', ')}` };
     }
-    case 'first-occurrence': {
-      const at = context.text.indexOf(pin.texts[0]);
-      const inside = at >= section.start && at < section.end;
-      if (inside) return { state: PASS, detail: `the first occurrence sits inside ${pin.section}` };
-      return {
-        state: FINDING,
-        detail: at === -1
-          ? `the text ${JSON.stringify(pin.texts[0])} is absent`
-          : `the first occurrence at byte ${at} sits outside ${pin.section} (${section.start}..${section.end}), so anything reading the first line of the document follows it instead`,
-      };
-    }
     case 'delivery-anchor': {
       const end = deliveryAnchorEnd(section, pin);
       if (end === null) return { state: FINDING, detail: `the anchor text is absent from ${pin.section}` };
@@ -623,8 +611,7 @@ function rowUnmarkedEdits(context, manifest) {
 
 // A10. The copies each runtime loads. Claude Code reaches the root document only through
 // CLAUDE.md, so a missing pointer leaves Claude without it and a full copy double-loads
-// and drifts. The Cursor rule is generated and alone carries the gate 1 lookup to Cursor
-// and Devin, so it is checked by its own generator.
+// and drifts.
 function rowRuntimeCopies(context, manifest, tools) {
   const entries = [];
   const lines = [];
@@ -661,36 +648,8 @@ function copyVerdict(expected, context, manifest, tools) {
   }
 
   const target = path.join(context.root, expected.path);
-  if (expected.path.endsWith('.md') && expected.expect.includes('gate1-block-in-sync')) {
-    if (typeof tools.pointerSync !== 'string' || !fs.existsSync(tools.pointerSync)) {
-      return { state: UNKNOWN, kind: 'gate1 block unmeasured', detail: `the pointer sync is not installed at ${tools.pointerSync || '(no path)'}` };
-    }
-    const run = spawnSync(process.execPath, [tools.pointerSync, '--check', '--root', context.root], {
-      encoding: 'utf8',
-      timeout: TOOL_TIMEOUT_MS,
-    });
-    const output = `${run.stdout || ''}\n${run.stderr || ''}`.split('\n').map((line) => line.trim()).filter((line) => line !== '');
-    if (run.status === 0) return { state: PASS, kind: 'gate1 block in sync', detail: 'the generator reports no drift' };
-    if (run.status === 1) return { state: FINDING, kind: 'gate1 block out of sync', detail: output.join('; ') };
-    return { state: UNKNOWN, kind: 'gate1 block unmeasured', detail: output.join('; ') || `the pointer sync exited ${run.status}` };
-  }
-
   const exists = fs.existsSync(target) || isSymlink(target);
   const expectsAbsent = expected.expect.length === 1 && expected.expect[0] === 'absent';
-
-  if (expected.path === '.cursor/rules/repo-local.md') {
-    if (context.blockContent) {
-      if (!exists) return { state: FINDING, kind: 'mirror missing', detail: 'the block carries content and nothing mirrors it' };
-      const mirror = fs.readFileSync(target, 'utf8');
-      const missing = [...trimmedLines(context.block.content)].filter((line) => !mirror.includes(line));
-      return missing.length === 0
-        ? { state: PASS, kind: 'mirror current', detail: 'the mirror carries the block' }
-        : { state: FINDING, kind: 'mirror behind', detail: `${missing.length} block line(s) are not in the mirror` };
-    }
-    return exists
-      ? { state: FINDING, kind: 'mirror of an empty block', detail: 'the block is empty and a mirror exists' }
-      : { state: PASS, kind: 'absent', detail: 'no block content to mirror' };
-  }
 
   // Claude Code reaches the root document only through this file, so its absence is a route
   // the runtime does not have rather than a copy that is wrong.
@@ -827,10 +786,8 @@ function rowTemplatePurity(context, manifest, tools, options) {
 
 function defaultTools(manifest) {
   const canaryPin = (manifest.pins || []).find((pin) => String(pin.consumer || '').endsWith('check-rule-copies.js'));
-  const pointerPin = (manifest.pins || []).find((pin) => pin.kind === 'first-occurrence');
   return {
     canary: canaryPin ? path.join(REPO_ROOT, canaryPin.consumer) : null,
-    pointerSync: pointerPin ? path.join(REPO_ROOT, pointerPin.consumer) : null,
     generator: GENERATOR,
   };
 }

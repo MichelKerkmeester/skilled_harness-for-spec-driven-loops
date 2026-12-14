@@ -1312,10 +1312,10 @@
         "https://github.com/xtermjs/xterm.js/blob/master/src/common/InputHandler.ts",
         "~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/command.rs",
         "~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ratatui-core-0.1.2/src/style.rs",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/src/main/providers/local-pty/local-pty-spawn-environment.ts",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/fonts/terminal-font-face-css.mjs",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/document/engine/osc52-clipboard-bridge.ts",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/src/shared/terminal/viewport/terminal-viewport.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/src/main/providers/local-pty/local-pty-spawn-environment.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/fonts/terminal-font-face-css.mjs",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/document/engine/osc52-clipboard-bridge.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/src/shared/terminal/viewport/terminal-viewport.ts",
         ".skilled/crates/bots-tui/src/lib.rs",
         ".skilled/crates/bots-tui/src/style/metrics.rs",
         "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/design/visual-spec.md"
@@ -1337,10 +1337,10 @@
         "https://github.com/xtermjs/xterm.js/blob/master/src/common/InputHandler.ts",
         "~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/command.rs",
         "~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ratatui-core-0.1.2/src/style.rs",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/src/main/providers/local-pty/local-pty-spawn-environment.ts",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/fonts/terminal-font-face-css.mjs",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/document/engine/osc52-clipboard-bridge.ts",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/src/shared/terminal/viewport/terminal-viewport.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/src/main/providers/local-pty/local-pty-spawn-environment.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/fonts/terminal-font-face-css.mjs",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/document/engine/osc52-clipboard-bridge.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/src/shared/terminal/viewport/terminal-viewport.ts",
         ".skilled/crates/bots-tui/src/lib.rs",
         ".skilled/crates/bots-tui/src/style/metrics.rs",
         "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/design/visual-spec.md"
@@ -1348,7 +1348,7 @@
     },
     {
       "id": "finding-6-7-nerd-fonts-are-patched-fonts-carrying-more-than-10-000-extra-glyphs-mostly-in-th",
-      "text": "Nerd Fonts are patched fonts carrying more than 10,000 extra glyphs, mostly in the private-use ranges, so a terminal without one draws those codepoints as tofu or as a fallback face of the wrong width. The Orca phone terminal bundles its own \"Orca Nerd Font Symbols\" face covering `U+E000-F8FF`, `U+F0000-FFFFD` and `U+100000-10FFFD`, plus a symbols subset for `U+23F4-23F7`; a desktop terminal cannot be assumed to have either. [SOURCE: https://github.com/ryanoasis/nerd-fonts] [SOURCE: /Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/fonts/terminal-font-face-css.mjs:24]",
+      "text": "Nerd Fonts are patched fonts carrying more than 10,000 extra glyphs, mostly in the private-use ranges, so a terminal without one draws those codepoints as tofu or as a fallback face of the wrong width. The Orca phone terminal bundles its own \"Orca Nerd Font Symbols\" face covering `U+E000-F8FF`, `U+F0000-FFFFD` and `U+100000-10FFFD`, plus a symbols subset for `U+23F4-23F7`; a desktop terminal cannot be assumed to have either. [SOURCE: https://github.com/ryanoasis/nerd-fonts] [SOURCE: /Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/fonts/terminal-font-face-css.mjs:24]",
       "addedAtIteration": 6,
       "sources": [
         "https://gist.github.com/egmontkob/eb114294efbcd5adb1944c9f3cb5feda",
@@ -1362,10 +1362,10 @@
         "https://github.com/xtermjs/xterm.js/blob/master/src/common/InputHandler.ts",
         "~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/command.rs",
         "~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ratatui-core-0.1.2/src/style.rs",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/src/main/providers/local-pty/local-pty-spawn-environment.ts",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/fonts/terminal-font-face-css.mjs",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/document/engine/osc52-clipboard-bridge.ts",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/src/shared/terminal/viewport/terminal-viewport.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/src/main/providers/local-pty/local-pty-spawn-environment.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/fonts/terminal-font-face-css.mjs",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/document/engine/osc52-clipboard-bridge.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/src/shared/terminal/viewport/terminal-viewport.ts",
         ".skilled/crates/bots-tui/src/lib.rs",
         ".skilled/crates/bots-tui/src/style/metrics.rs",
         "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/design/visual-spec.md"
@@ -1373,7 +1373,7 @@
     },
     {
       "id": "finding-6-10-orca-forces-hyperlink-support-for-the-shell-it-spawns-force-hyperlink-1-precisel",
-      "text": "Orca forces hyperlink support for the shell it spawns (`FORCE_HYPERLINK=1`) precisely because support probes reject some terminals by name; the phone also registers an OSC 8 tap handler that maps a cell to a URL or file link. So a bots-tui link would be both visible and tappable on the phone, and only conditionally useful on a desktop terminal. [SOURCE: /Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/src/main/providers/local-pty/local-pty-spawn-environment.ts:68] [SOURCE: /Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/document/surface-input/osc-link-tap.ts:25]",
+      "text": "Orca forces hyperlink support for the shell it spawns (`FORCE_HYPERLINK=1`) precisely because support probes reject some terminals by name; the phone also registers an OSC 8 tap handler that maps a cell to a URL or file link. So a bots-tui link would be both visible and tappable on the phone, and only conditionally useful on a desktop terminal. [SOURCE: /Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/src/main/providers/local-pty/local-pty-spawn-environment.ts:68] [SOURCE: /Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/document/surface-input/osc-link-tap.ts:25]",
       "addedAtIteration": 6,
       "sources": [
         "https://gist.github.com/egmontkob/eb114294efbcd5adb1944c9f3cb5feda",
@@ -1387,10 +1387,10 @@
         "https://github.com/xtermjs/xterm.js/blob/master/src/common/InputHandler.ts",
         "~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/command.rs",
         "~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ratatui-core-0.1.2/src/style.rs",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/src/main/providers/local-pty/local-pty-spawn-environment.ts",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/fonts/terminal-font-face-css.mjs",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/document/engine/osc52-clipboard-bridge.ts",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/src/shared/terminal/viewport/terminal-viewport.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/src/main/providers/local-pty/local-pty-spawn-environment.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/fonts/terminal-font-face-css.mjs",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/document/engine/osc52-clipboard-bridge.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/src/shared/terminal/viewport/terminal-viewport.ts",
         ".skilled/crates/bots-tui/src/lib.rs",
         ".skilled/crates/bots-tui/src/style/metrics.rs",
         "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/design/visual-spec.md"
@@ -1412,10 +1412,10 @@
         "https://github.com/xtermjs/xterm.js/blob/master/src/common/InputHandler.ts",
         "~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/command.rs",
         "~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ratatui-core-0.1.2/src/style.rs",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/src/main/providers/local-pty/local-pty-spawn-environment.ts",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/fonts/terminal-font-face-css.mjs",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/document/engine/osc52-clipboard-bridge.ts",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/src/shared/terminal/viewport/terminal-viewport.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/src/main/providers/local-pty/local-pty-spawn-environment.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/fonts/terminal-font-face-css.mjs",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/document/engine/osc52-clipboard-bridge.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/src/shared/terminal/viewport/terminal-viewport.ts",
         ".skilled/crates/bots-tui/src/lib.rs",
         ".skilled/crates/bots-tui/src/style/metrics.rs",
         "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/design/visual-spec.md"
@@ -1437,10 +1437,10 @@
         "https://github.com/xtermjs/xterm.js/blob/master/src/common/InputHandler.ts",
         "~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/command.rs",
         "~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ratatui-core-0.1.2/src/style.rs",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/src/main/providers/local-pty/local-pty-spawn-environment.ts",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/fonts/terminal-font-face-css.mjs",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/document/engine/osc52-clipboard-bridge.ts",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/src/shared/terminal/viewport/terminal-viewport.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/src/main/providers/local-pty/local-pty-spawn-environment.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/fonts/terminal-font-face-css.mjs",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/document/engine/osc52-clipboard-bridge.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/src/shared/terminal/viewport/terminal-viewport.ts",
         ".skilled/crates/bots-tui/src/lib.rs",
         ".skilled/crates/bots-tui/src/style/metrics.rs",
         "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/design/visual-spec.md"
@@ -1462,10 +1462,10 @@
         "https://github.com/xtermjs/xterm.js/blob/master/src/common/InputHandler.ts",
         "~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/command.rs",
         "~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ratatui-core-0.1.2/src/style.rs",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/src/main/providers/local-pty/local-pty-spawn-environment.ts",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/fonts/terminal-font-face-css.mjs",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/document/engine/osc52-clipboard-bridge.ts",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/src/shared/terminal/viewport/terminal-viewport.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/src/main/providers/local-pty/local-pty-spawn-environment.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/fonts/terminal-font-face-css.mjs",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/document/engine/osc52-clipboard-bridge.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/src/shared/terminal/viewport/terminal-viewport.ts",
         ".skilled/crates/bots-tui/src/lib.rs",
         ".skilled/crates/bots-tui/src/style/metrics.rs",
         "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/design/visual-spec.md"
@@ -1487,10 +1487,10 @@
         "https://github.com/xtermjs/xterm.js/blob/master/src/common/InputHandler.ts",
         "~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/command.rs",
         "~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ratatui-core-0.1.2/src/style.rs",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/src/main/providers/local-pty/local-pty-spawn-environment.ts",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/fonts/terminal-font-face-css.mjs",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/document/engine/osc52-clipboard-bridge.ts",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/src/shared/terminal/viewport/terminal-viewport.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/src/main/providers/local-pty/local-pty-spawn-environment.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/fonts/terminal-font-face-css.mjs",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/document/engine/osc52-clipboard-bridge.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/src/shared/terminal/viewport/terminal-viewport.ts",
         ".skilled/crates/bots-tui/src/lib.rs",
         ".skilled/crates/bots-tui/src/style/metrics.rs",
         "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/design/visual-spec.md"
@@ -1498,7 +1498,7 @@
     },
     {
       "id": "finding-6-9-the-phone-s-client-supports-more-than-the-app-uses-xterm-js-6-1-with-the-webgl-r",
-      "text": "The phone's client supports more than the app uses: xterm.js 6.1 with the WebGL renderer and the Unicode11 add-on, OSC 8 links since 5.0, an OSC 52 clipboard handler registered by Orca, DEC mode 2026, and SGR underline-style attributes. It has no native sixel or kitty graphics. [SOURCE: /Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/package.json:32] [SOURCE: /Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/document/engine/osc52-clipboard-bridge.ts:8]",
+      "text": "The phone's client supports more than the app uses: xterm.js 6.1 with the WebGL renderer and the Unicode11 add-on, OSC 8 links since 5.0, an OSC 52 clipboard handler registered by Orca, DEC mode 2026, and SGR underline-style attributes. It has no native sixel or kitty graphics. [SOURCE: /Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/package.json:32] [SOURCE: /Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/document/engine/osc52-clipboard-bridge.ts:8]",
       "addedAtIteration": 6,
       "sources": [
         "https://gist.github.com/egmontkob/eb114294efbcd5adb1944c9f3cb5feda",
@@ -1512,10 +1512,10 @@
         "https://github.com/xtermjs/xterm.js/blob/master/src/common/InputHandler.ts",
         "~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/command.rs",
         "~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ratatui-core-0.1.2/src/style.rs",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/src/main/providers/local-pty/local-pty-spawn-environment.ts",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/fonts/terminal-font-face-css.mjs",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/document/engine/osc52-clipboard-bridge.ts",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/src/shared/terminal/viewport/terminal-viewport.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/src/main/providers/local-pty/local-pty-spawn-environment.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/fonts/terminal-font-face-css.mjs",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/document/engine/osc52-clipboard-bridge.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/src/shared/terminal/viewport/terminal-viewport.ts",
         ".skilled/crates/bots-tui/src/lib.rs",
         ".skilled/crates/bots-tui/src/style/metrics.rs",
         "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/design/visual-spec.md"
@@ -1523,7 +1523,7 @@
     },
     {
       "id": "finding-6-8-the-phone-s-grid-floor-is-lower-than-the-app-s-orca-clamps-a-terminal-viewport-t",
-      "text": "The phone's grid floor is lower than the app's: Orca clamps a terminal viewport to at least 20 columns and 8 rows, while bots-tui refuses to draw below 24 columns, so a phone at a larger text size shows `Too small · Ctrl+D exit` rather than a degraded screen. The 009 design records this as an accepted outcome. [SOURCE: /Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/src/shared/terminal/viewport/terminal-viewport.ts:1] [SOURCE: .skilled/crates/bots-tui/src/style/metrics.rs:12] [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/design/visual-spec.md:286]",
+      "text": "The phone's grid floor is lower than the app's: Orca clamps a terminal viewport to at least 20 columns and 8 rows, while bots-tui refuses to draw below 24 columns, so a phone at a larger text size shows `Too small · Ctrl+D exit` rather than a degraded screen. The 009 design records this as an accepted outcome. [SOURCE: /Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/src/shared/terminal/viewport/terminal-viewport.ts:1] [SOURCE: .skilled/crates/bots-tui/src/style/metrics.rs:12] [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/design/visual-spec.md:286]",
       "addedAtIteration": 6,
       "sources": [
         "https://gist.github.com/egmontkob/eb114294efbcd5adb1944c9f3cb5feda",
@@ -1537,10 +1537,10 @@
         "https://github.com/xtermjs/xterm.js/blob/master/src/common/InputHandler.ts",
         "~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/command.rs",
         "~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ratatui-core-0.1.2/src/style.rs",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/src/main/providers/local-pty/local-pty-spawn-environment.ts",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/fonts/terminal-font-face-css.mjs",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/document/engine/osc52-clipboard-bridge.ts",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/src/shared/terminal/viewport/terminal-viewport.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/src/main/providers/local-pty/local-pty-spawn-environment.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/fonts/terminal-font-face-css.mjs",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/document/engine/osc52-clipboard-bridge.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/src/shared/terminal/viewport/terminal-viewport.ts",
         ".skilled/crates/bots-tui/src/lib.rs",
         ".skilled/crates/bots-tui/src/style/metrics.rs",
         "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/design/visual-spec.md"
@@ -1548,7 +1548,7 @@
     },
     {
       "id": "finding-6-5-truecolor-detection-is-already-conventional-and-correct-in-the-crate-colorterm-o",
-      "text": "Truecolor detection is already conventional and correct in the crate: `COLORTERM` of `truecolor` or `24bit` selects RGB, a `TERM` containing `256color` selects the indexed tier, everything else the sixteen words. Orca sets `TERM=xterm-256color` and `COLORTERM=truecolor` for every PTY, so the phone lands on RGB. [SOURCE: .skilled/crates/bots-tui/src/lib.rs:134] [SOURCE: /Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/src/main/providers/local-pty/local-pty-spawn-environment.ts:64]",
+      "text": "Truecolor detection is already conventional and correct in the crate: `COLORTERM` of `truecolor` or `24bit` selects RGB, a `TERM` containing `256color` selects the indexed tier, everything else the sixteen words. Orca sets `TERM=xterm-256color` and `COLORTERM=truecolor` for every PTY, so the phone lands on RGB. [SOURCE: .skilled/crates/bots-tui/src/lib.rs:134] [SOURCE: /Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/src/main/providers/local-pty/local-pty-spawn-environment.ts:64]",
       "addedAtIteration": 6,
       "sources": [
         "https://gist.github.com/egmontkob/eb114294efbcd5adb1944c9f3cb5feda",
@@ -1562,10 +1562,10 @@
         "https://github.com/xtermjs/xterm.js/blob/master/src/common/InputHandler.ts",
         "~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/command.rs",
         "~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ratatui-core-0.1.2/src/style.rs",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/src/main/providers/local-pty/local-pty-spawn-environment.ts",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/fonts/terminal-font-face-css.mjs",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/document/engine/osc52-clipboard-bridge.ts",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/src/shared/terminal/viewport/terminal-viewport.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/src/main/providers/local-pty/local-pty-spawn-environment.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/fonts/terminal-font-face-css.mjs",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/document/engine/osc52-clipboard-bridge.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/src/shared/terminal/viewport/terminal-viewport.ts",
         ".skilled/crates/bots-tui/src/lib.rs",
         ".skilled/crates/bots-tui/src/style/metrics.rs",
         "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/design/visual-spec.md"
@@ -1587,10 +1587,10 @@
         "https://github.com/xtermjs/xterm.js/blob/master/src/common/InputHandler.ts",
         "~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/command.rs",
         "~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ratatui-core-0.1.2/src/style.rs",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/src/main/providers/local-pty/local-pty-spawn-environment.ts",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/fonts/terminal-font-face-css.mjs",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/document/engine/osc52-clipboard-bridge.ts",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/src/shared/terminal/viewport/terminal-viewport.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/src/main/providers/local-pty/local-pty-spawn-environment.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/fonts/terminal-font-face-css.mjs",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/document/engine/osc52-clipboard-bridge.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/src/shared/terminal/viewport/terminal-viewport.ts",
         ".skilled/crates/bots-tui/src/lib.rs",
         ".skilled/crates/bots-tui/src/style/metrics.rs",
         "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/design/visual-spec.md"
@@ -1879,7 +1879,7 @@
         ".skilled/crates/bots-tui/src/style/mod.rs",
         ".skilled/crates/bots-tui/src/style/sheet.rs",
         ".skilled/crates/bots-tui/src/lib.rs",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs"
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs"
       ]
     },
     {
@@ -1897,7 +1897,7 @@
         ".skilled/crates/bots-tui/src/style/mod.rs",
         ".skilled/crates/bots-tui/src/style/sheet.rs",
         ".skilled/crates/bots-tui/src/lib.rs",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs"
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs"
       ]
     },
     {
@@ -1915,7 +1915,7 @@
         ".skilled/crates/bots-tui/src/style/mod.rs",
         ".skilled/crates/bots-tui/src/style/sheet.rs",
         ".skilled/crates/bots-tui/src/lib.rs",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs"
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs"
       ]
     },
     {
@@ -1933,7 +1933,7 @@
         ".skilled/crates/bots-tui/src/style/mod.rs",
         ".skilled/crates/bots-tui/src/style/sheet.rs",
         ".skilled/crates/bots-tui/src/lib.rs",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs"
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs"
       ]
     },
     {
@@ -1951,7 +1951,7 @@
         ".skilled/crates/bots-tui/src/style/mod.rs",
         ".skilled/crates/bots-tui/src/style/sheet.rs",
         ".skilled/crates/bots-tui/src/lib.rs",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs"
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs"
       ]
     },
     {
@@ -1969,7 +1969,7 @@
         ".skilled/crates/bots-tui/src/style/mod.rs",
         ".skilled/crates/bots-tui/src/style/sheet.rs",
         ".skilled/crates/bots-tui/src/lib.rs",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs"
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs"
       ]
     },
     {
@@ -1987,7 +1987,7 @@
         ".skilled/crates/bots-tui/src/style/mod.rs",
         ".skilled/crates/bots-tui/src/style/sheet.rs",
         ".skilled/crates/bots-tui/src/lib.rs",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs"
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs"
       ]
     },
     {
@@ -2005,7 +2005,7 @@
         ".skilled/crates/bots-tui/src/style/mod.rs",
         ".skilled/crates/bots-tui/src/style/sheet.rs",
         ".skilled/crates/bots-tui/src/lib.rs",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs"
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs"
       ]
     },
     {
@@ -2023,7 +2023,7 @@
         ".skilled/crates/bots-tui/src/style/mod.rs",
         ".skilled/crates/bots-tui/src/style/sheet.rs",
         ".skilled/crates/bots-tui/src/lib.rs",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs"
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs"
       ]
     },
     {
@@ -2043,8 +2043,8 @@
         ".skilled/crates/bots-tui/src/event.rs",
         "~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/command.rs",
         "~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ratatui-core-0.1.2/src/style.rs",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/terminal-webview-html/theme.ts",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/document/surface-input/osc-link-tap.ts"
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/terminal-webview-html/theme.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/document/surface-input/osc-link-tap.ts"
       ]
     },
     {
@@ -2064,8 +2064,8 @@
         ".skilled/crates/bots-tui/src/event.rs",
         "~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/command.rs",
         "~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ratatui-core-0.1.2/src/style.rs",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/terminal-webview-html/theme.ts",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/document/surface-input/osc-link-tap.ts"
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/terminal-webview-html/theme.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/document/surface-input/osc-link-tap.ts"
       ]
     },
     {
@@ -2085,8 +2085,8 @@
         ".skilled/crates/bots-tui/src/event.rs",
         "~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/command.rs",
         "~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ratatui-core-0.1.2/src/style.rs",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/terminal-webview-html/theme.ts",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/document/surface-input/osc-link-tap.ts"
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/terminal-webview-html/theme.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/document/surface-input/osc-link-tap.ts"
       ]
     },
     {
@@ -2106,8 +2106,8 @@
         ".skilled/crates/bots-tui/src/event.rs",
         "~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/command.rs",
         "~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ratatui-core-0.1.2/src/style.rs",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/terminal-webview-html/theme.ts",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/document/surface-input/osc-link-tap.ts"
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/terminal-webview-html/theme.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/document/surface-input/osc-link-tap.ts"
       ]
     },
     {
@@ -2127,13 +2127,13 @@
         ".skilled/crates/bots-tui/src/event.rs",
         "~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/command.rs",
         "~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ratatui-core-0.1.2/src/style.rs",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/terminal-webview-html/theme.ts",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/document/surface-input/osc-link-tap.ts"
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/terminal-webview-html/theme.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/document/surface-input/osc-link-tap.ts"
       ]
     },
     {
       "id": "finding-10-2-dg-22-is-retired-the-app-already-positions-the-terminal-s-own-cursor-at-the-comp",
-      "text": "DG-22 is retired: the app already positions the terminal's own cursor at the composer caret, and the composer rule already switches to the accent role while typing. The phone sets a bar caret with no blink, so the caret already reads as a desktop text cursor. [SOURCE: .skilled/crates/bots-tui/src/components/pane_frame.rs:196] [SOURCE: .skilled/crates/bots-tui/src/components/composer.rs:51] [SOURCE: /Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/terminal-webview-html/theme.ts:31]",
+      "text": "DG-22 is retired: the app already positions the terminal's own cursor at the composer caret, and the composer rule already switches to the accent role while typing. The phone sets a bar caret with no blink, so the caret already reads as a desktop text cursor. [SOURCE: .skilled/crates/bots-tui/src/components/pane_frame.rs:196] [SOURCE: .skilled/crates/bots-tui/src/components/composer.rs:51] [SOURCE: /Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/terminal-webview-html/theme.ts:31]",
       "addedAtIteration": 10,
       "sources": [
         ".skilled/crates/bots-tui/src/components/activity_row.rs",
@@ -2148,8 +2148,8 @@
         ".skilled/crates/bots-tui/src/event.rs",
         "~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/command.rs",
         "~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ratatui-core-0.1.2/src/style.rs",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/terminal-webview-html/theme.ts",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/document/surface-input/osc-link-tap.ts"
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/terminal-webview-html/theme.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/document/surface-input/osc-link-tap.ts"
       ]
     },
     {
@@ -2169,13 +2169,13 @@
         ".skilled/crates/bots-tui/src/event.rs",
         "~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/command.rs",
         "~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ratatui-core-0.1.2/src/style.rs",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/terminal-webview-html/theme.ts",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/document/surface-input/osc-link-tap.ts"
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/terminal-webview-html/theme.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/document/surface-input/osc-link-tap.ts"
       ]
     },
     {
       "id": "finding-10-5-dg-24-is-confirmed-l-ratatui-s-backend-receives-a-slice-of-cells-not-runs-so-an-",
-      "text": "DG-24 is confirmed L: ratatui's backend receives a slice of cells, not runs, so an OSC 8 opener cannot be attached to a run without a custom backend that batches a line and inserts escapes, or writing those lines outside the frame. The phone's tap handler makes the payoff real, but the cost is not small. [SOURCE: ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ratatui-core-0.1.2/src/style.rs:246] [SOURCE: /Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/document/surface-input/osc-link-tap.ts:25]",
+      "text": "DG-24 is confirmed L: ratatui's backend receives a slice of cells, not runs, so an OSC 8 opener cannot be attached to a run without a custom backend that batches a line and inserts escapes, or writing those lines outside the frame. The phone's tap handler makes the payoff real, but the cost is not small. [SOURCE: ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ratatui-core-0.1.2/src/style.rs:246] [SOURCE: /Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/document/surface-input/osc-link-tap.ts:25]",
       "addedAtIteration": 10,
       "sources": [
         ".skilled/crates/bots-tui/src/components/activity_row.rs",
@@ -2190,8 +2190,8 @@
         ".skilled/crates/bots-tui/src/event.rs",
         "~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/command.rs",
         "~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ratatui-core-0.1.2/src/style.rs",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/terminal-webview-html/theme.ts",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/document/surface-input/osc-link-tap.ts"
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/terminal-webview-html/theme.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/document/surface-input/osc-link-tap.ts"
       ]
     },
     {
@@ -2211,8 +2211,8 @@
         ".skilled/crates/bots-tui/src/event.rs",
         "~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/command.rs",
         "~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ratatui-core-0.1.2/src/style.rs",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/terminal-webview-html/theme.ts",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/document/surface-input/osc-link-tap.ts"
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/terminal-webview-html/theme.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/document/surface-input/osc-link-tap.ts"
       ]
     },
     {
@@ -2225,8 +2225,8 @@
         ".skilled/crates/bots-tui/src/style/mod.rs",
         ".skilled/crates/bots-tui/src/components/tab_bar.rs",
         "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/design/visual-spec.md (sections 11.2, 11.4 and 5)",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/document/surface-input/osc-link-tap.ts",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs"
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/document/surface-input/osc-link-tap.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs"
       ]
     },
     {
@@ -2239,8 +2239,8 @@
         ".skilled/crates/bots-tui/src/style/mod.rs",
         ".skilled/crates/bots-tui/src/components/tab_bar.rs",
         "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/design/visual-spec.md (sections 11.2, 11.4 and 5)",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/document/surface-input/osc-link-tap.ts",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs"
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/document/surface-input/osc-link-tap.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs"
       ]
     },
     {
@@ -2253,8 +2253,8 @@
         ".skilled/crates/bots-tui/src/style/mod.rs",
         ".skilled/crates/bots-tui/src/components/tab_bar.rs",
         "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/design/visual-spec.md (sections 11.2, 11.4 and 5)",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/document/surface-input/osc-link-tap.ts",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs"
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/document/surface-input/osc-link-tap.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs"
       ]
     },
     {
@@ -2267,8 +2267,8 @@
         ".skilled/crates/bots-tui/src/style/mod.rs",
         ".skilled/crates/bots-tui/src/components/tab_bar.rs",
         "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/design/visual-spec.md (sections 11.2, 11.4 and 5)",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/document/surface-input/osc-link-tap.ts",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs"
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/document/surface-input/osc-link-tap.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs"
       ]
     },
     {
@@ -2281,8 +2281,8 @@
         ".skilled/crates/bots-tui/src/style/mod.rs",
         ".skilled/crates/bots-tui/src/components/tab_bar.rs",
         "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/design/visual-spec.md (sections 11.2, 11.4 and 5)",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/document/surface-input/osc-link-tap.ts",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs"
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/document/surface-input/osc-link-tap.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs"
       ]
     },
     {
@@ -2295,13 +2295,13 @@
         ".skilled/crates/bots-tui/src/style/mod.rs",
         ".skilled/crates/bots-tui/src/components/tab_bar.rs",
         "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/design/visual-spec.md (sections 11.2, 11.4 and 5)",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/document/surface-input/osc-link-tap.ts",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs"
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/document/surface-input/osc-link-tap.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs"
       ]
     },
     {
       "id": "finding-11-7-dg-24-s-phone-payoff-is-real-because-orca-registers-an-osc-8-tap-handler-but-at-",
-      "text": "DG-24's phone payoff is real because Orca registers an OSC 8 tap handler, but at 42 columns a URL label is usually clipped, so only short labels (an item id, a run id, a short path) would be tappable; long URLs would need a shortened label anyway. [SOURCE: /Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/document/surface-input/osc-link-tap.ts:25] [SOURCE: .skilled/crates/bots-tui/src/layout/pane.rs:96]",
+      "text": "DG-24's phone payoff is real because Orca registers an OSC 8 tap handler, but at 42 columns a URL label is usually clipped, so only short labels (an item id, a run id, a short path) would be tappable; long URLs would need a shortened label anyway. [SOURCE: /Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/document/surface-input/osc-link-tap.ts:25] [SOURCE: .skilled/crates/bots-tui/src/layout/pane.rs:96]",
       "addedAtIteration": 11,
       "sources": [
         ".skilled/crates/bots-tui/src/style/metrics.rs",
@@ -2309,8 +2309,8 @@
         ".skilled/crates/bots-tui/src/style/mod.rs",
         ".skilled/crates/bots-tui/src/components/tab_bar.rs",
         "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/design/visual-spec.md (sections 11.2, 11.4 and 5)",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/document/surface-input/osc-link-tap.ts",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs"
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/document/surface-input/osc-link-tap.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs"
       ]
     },
     {
@@ -2323,8 +2323,8 @@
         ".skilled/crates/bots-tui/src/style/mod.rs",
         ".skilled/crates/bots-tui/src/components/tab_bar.rs",
         "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/design/visual-spec.md (sections 11.2, 11.4 and 5)",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/document/surface-input/osc-link-tap.ts",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs"
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/document/surface-input/osc-link-tap.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs"
       ]
     },
     {
@@ -2337,8 +2337,8 @@
         ".skilled/crates/bots-tui/src/style/mod.rs",
         ".skilled/crates/bots-tui/src/components/tab_bar.rs",
         "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/design/visual-spec.md (sections 11.2, 11.4 and 5)",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main/mobile/src/terminal/document/surface-input/osc-link-tap.ts",
-        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs"
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main/mobile/src/terminal/document/surface-input/osc-link-tap.ts",
+        "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs"
       ]
     },
     {
@@ -2848,7 +2848,7 @@
         "nodeId": "F-1-003",
         "parentId": "root",
         "depth": 1,
-        "scope": "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/orca-main, OpenBot-main, OpenGhost-main, openhuman-main, buzz-main",
+        "scope": "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/orca-main, OpenBot-main, OpenGhost-main, openhuman-main, buzz-main",
         "question": "Which visual language of the desktop and web UIs in orca-main, OpenBot-main, OpenGhost-main, openhuman-main and buzz-main (window chrome, sidebars, tab strips, cards, spacing scale, surface and elevation colours, borders, type scale, focus and hover states) can a terminal echo in cells, and what would each look like in bots-tui?",
         "status": "answered",
         "reason": null,
@@ -2858,7 +2858,7 @@
         "nodeId": "F-1-004",
         "parentId": "root",
         "depth": 1,
-        "scope": "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/hermes-muse-main, OpenMausBot-main, rakazo-main, tinychannels-main, turnstone-main",
+        "scope": "/Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/hermes-muse-main, OpenMausBot-main, rakazo-main, tinychannels-main, turnstone-main",
         "question": "Which visual language of the desktop and web UIs in hermes-muse-main, OpenMausBot-main, rakazo-main, tinychannels-main and turnstone-main (window chrome, sidebars, tab strips, cards, spacing scale, surface and elevation colours, borders, type scale, focus and hover states) can a terminal echo in cells, which of them ship a terminal UI, and what would each look like in bots-tui?",
         "status": "answered",
         "reason": null,

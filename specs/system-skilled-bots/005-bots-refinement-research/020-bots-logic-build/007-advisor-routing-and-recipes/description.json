@@ -1,0 +1,19 @@
+{
+  "specFolder": "system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/007-advisor-routing-and-recipes",
+  "description": "Phase 7: advisor-routing-and-recipes",
+  "keywords": [
+    "phase",
+    "advisor-routing-and-recipes"
+  ],
+  "lastUpdated": "2026-12-12T19:15:54.366Z",
+  "specId": "007",
+  "folderSlug": "advisor-routing-and-recipes",
+  "parentChain": [
+    "system-skilled-bots",
+    "005-bots-refinement-research",
+    "020-bots-logic-build"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

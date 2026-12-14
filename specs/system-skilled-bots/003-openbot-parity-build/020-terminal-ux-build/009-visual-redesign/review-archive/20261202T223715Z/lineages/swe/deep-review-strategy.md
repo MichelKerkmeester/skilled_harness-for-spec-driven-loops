@@ -110,7 +110,7 @@ Iteration 2 — security dimension: the key/dependency freeze (REQ-009, D2/D7), 
 
 - Target pointers: `specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/{spec,plan,tasks,acceptance-criteria,implementation-summary,goal}.md`, `design/visual-spec.md`, `design/mockups/frames.md` (+ 53 frames under `design/mockups/`), `evidence/review.md`.
 - Build surface: `.skilled/crates/bots-tui/` — `src/{app,keys,lib,main,model,state,theme}.rs`, `src/view/{banner,footer,header,mod,overlay,panes,tabs}.rs`, `tests/` suite, `design/{chat-mockups,mockups}.md`.
-- Reference surface: `specs/system-skilled-bots/context/orca-main` (MIT, read-only) for fidelity comparison and THIRD_PARTY_NOTICES naming.
+- Reference surface: `specs/system-skilled-bots/context/repositories/orca-main` (MIT, read-only) for fidelity comparison and THIRD_PARTY_NOTICES naming.
 - Sibling surface: children 001-008 of `020-terminal-ux-build` and the 020 parent decisions.
 - Behavior claims: acceptance-criteria rows and goal criteria must be able to fail.
 - Review risks: design-only packet — findings are about the plan's soundness, not missing code; 53 frames is a large visual surface, so PNG verification is sampling plus textual frame agreement.

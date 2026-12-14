@@ -3,7 +3,7 @@ name: sk-git
 description: "Git: numbered worktrees, conventional commits, PRs, merge/rebase, and finish; single-skill workflow guidance with no spec."
 allowed-tools: [Read, Bash, mcp__code_mode__call_tool_chain]
 argument-hint: "[worktree|commit|finish]"
-version: 1.11.17.0
+version: 1.11.18.0
 ---
 
 <!-- Keywords: git-workflow, git-worktree, create-worktree, numbered-worktree, restructure-worktrees, worktree-prefix, wt-branch, worktree-branch, branch-naming-allocator, skilled-branch, branch, commit, conventional-commits, pull-request, PR, merge, rebase, finish-work, integrate-changes, commit-hygiene, workspace-isolation, version-control, github, issues, pr-review, gitkraken, gitlens, gitlens-launchpad, gitlens-commit-composer, cross-platform-pr, multi-provider-issue -->
@@ -91,7 +91,7 @@ Configured by `SPECKIT_LIVE_BRANCH`, `SPECKIT_AUTOSYNC`, the `post-commit` publi
 - It prints the matching rule as typed, advising and never blocking.
 - The pre-commit, commit-msg and pre-push hooks enforce.
 
-The seven repository runtimes and the dsh run surface share it. `SKGIT_ADVISORY=0`, `SKGIT_ADVISORY_SKIP=<rule-id>` or a
+The five repository runtimes share it. `SKGIT_ADVISORY=0`, `SKGIT_ADVISORY_SKIP=<rule-id>` or a
 `SKGIT_ADVISORY_SKIP=commit`-style prefix silences it. Delivery and fail-open:
 [scripts/hooks/README.md](scripts/hooks/README.md). Rule engine and tests:
 [scripts/lib/README.md](scripts/lib/README.md). Operator scenario:

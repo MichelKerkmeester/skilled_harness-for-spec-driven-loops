@@ -11,15 +11,15 @@
   ],
   "toolsUsed": ["Read", "Grep", "Bash"],
   "sourcesQueried": [
-    "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:4416",
-    "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:4375",
-    "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:18104",
-    "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:21979",
-    "specs/system-skilled-bots/context/OpenBot-main/app/src/components/vault/saved-logins.tsx:27",
-    "specs/system-skilled-bots/context/OpenBot-main/app/src/components/vault/vault-page.tsx:13",
-    "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/computers/secret.ts:20",
-    "specs/system-skilled-bots/context/OpenBot-main/shared/bot-prompt.ts:125",
-    "specs/system-skilled-bots/context/OpenBot-main/shared/computer-control.ts:92"
+    "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:4416",
+    "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:4375",
+    "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:18104",
+    "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:21979",
+    "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/vault/saved-logins.tsx:27",
+    "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/vault/vault-page.tsx:13",
+    "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/computers/secret.ts:20",
+    "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/bot-prompt.ts:125",
+    "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-control.ts:92"
   ],
   "edgeCase": "missing-dependency"
 }

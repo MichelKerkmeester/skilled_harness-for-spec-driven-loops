@@ -25,7 +25,6 @@ import {
   briefDelivered,
   codexHookApproval,
   parseOffer,
-  promptSessionId,
   replayOffer,
 } from '../scripts/routing-accuracy/command-offer.mjs';
 import { MARK } from '../scripts/routing-accuracy/prepare-behaviour-arena.mjs';
@@ -113,40 +112,6 @@ describe('parseOffer', () => {
   });
 });
 
-describe('promptSessionId', () => {
-  it('returns the one added session whose first user message is the prompt', async () => {
-    await expect(promptSessionId({
-      before: ['session-one'],
-      after: ['session-one', 'session-two', 'session-three'],
-      prompt: 'write a README for the ledger module',
-      firstUserText: async (id: string) => (
-        id === 'session-two' ? 'write a README for the ledger module' : 'a helper turn'
-      ),
-    })).resolves.toBe('session-two');
-  });
-
-  it('returns no session when two added sessions both hold the prompt', async () => {
-    await expect(promptSessionId({
-      before: ['session-one'],
-      after: ['session-one', 'session-two', 'session-three'],
-      prompt: 'write a README for the ledger module',
-      firstUserText: async () => 'write a README for the ledger module',
-    })).resolves.toBeNull();
-  });
-
-  it('treats a candidate whose first user message cannot be read as no match', async () => {
-    await expect(promptSessionId({
-      before: [],
-      after: ['session-torn', 'session-two'],
-      prompt: 'write a README for the ledger module',
-      firstUserText: async (id: string) => {
-        if (id === 'session-torn') throw new Error('unreadable session');
-        return 'write a README for the ledger module';
-      },
-    })).resolves.toBe('session-two');
-  });
-});
-
 describe('replayOffer', () => {
   it('reports a checkout without the prompt hook instead of throwing', () => {
     const checkoutDir = mkdtempSync(join(tmpdir(), 'command-offer-'));
@@ -231,22 +196,22 @@ describe('briefDelivered', () => {
 
   it('returns unknown for a runtime with no confirmed delivery point', async () => {
     await expect(briefDelivered({
-      runtime: 'devin',
-      locator: { transcriptPath: join(tmpdir(), 'command-offer-devin.jsonl') },
+      runtime: 'vibe',
+      locator: { transcriptPath: join(tmpdir(), 'command-offer-vibe.jsonl') },
     })).resolves.toBe('unknown');
   });
 
-  it('finds the advisor context in Devin injected nodes', async () => {
+  it('finds the advisor context in Pi injected nodes', async () => {
     await expect(briefDelivered({
-      runtime: 'devin',
+      runtime: 'pi',
       locator: {},
       loadSession: async () => ({ ok: true, records: [], injected: [{ source: 'system', text: BRIEF }] }),
     })).resolves.toBe(true);
   });
 
-  it('returns false for a DSH session whose injected context holds no brief', async () => {
+  it('returns false for a Pi session whose injected context holds no brief', async () => {
     await expect(briefDelivered({
-      runtime: 'dsh',
+      runtime: 'pi',
       locator: {},
       loadSession: async () => ({
         ok: true,

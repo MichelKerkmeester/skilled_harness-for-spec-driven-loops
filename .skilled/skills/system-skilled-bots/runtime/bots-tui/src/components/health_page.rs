@@ -17,8 +17,9 @@ use ratatui::Frame;
 use crate::components::panel;
 use crate::layout::overlay::rule_rows;
 use crate::layout::palette::health;
-use crate::state::{HealthRow, State};
+use crate::state::{Health, HealthRow, State};
 use crate::style::look::Look;
+use crate::text::printable;
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CONSTANTS
@@ -26,6 +27,12 @@ use crate::style::look::Look;
 
 /// The page's title, drawn above its rows and kept while they scroll.
 pub const TITLE: &str = "Health";
+
+/// The title of the same sheet while it shows the screen's settings.
+pub const SETTINGS_TITLE: &str = "Settings";
+
+/// The word in front of the run id on the same sheet while it shows one run's detail.
+pub const RUN_TITLE: &str = "Run";
 
 // ───────────────────────────────────────────────────────────────────
 // 3. CORE LOGIC
@@ -42,6 +49,13 @@ pub fn row_line(row: &HealthRow, look: &Look) -> Line<'static> {
             name.clone(),
             plain.patch(look.role(|roles| roles.row_selected)),
         ),
+        HealthRow::Setting { name, value } => {
+            let separator = look.glyph(|glyphs| glyphs.separator);
+            Line::styled(
+                format!("{name} {separator} {value}"),
+                plain.patch(look.role(|roles| roles.row_selected)),
+            )
+        }
         HealthRow::Bot { name, state } => {
             let separator = look.glyph(|glyphs| glyphs.separator);
             Line::styled(
@@ -77,7 +91,14 @@ pub fn draw_health(frame: &mut Frame, body: Rect, state: &State, look: &Look) {
         frame.render_widget(Paragraph::new(panel::rule_line(look, rect.width)), edge);
     }
     let mut lines: Vec<Line<'static>> = Vec::with_capacity(end - start + 1);
-    lines.push(Line::styled(TITLE, raised.role(|roles| roles.pane_title)));
+    let title = match state.health.as_ref() {
+        Some(Health {
+            run: Some(read), ..
+        }) => format!("{RUN_TITLE} {}", printable(&read.run_id)),
+        Some(open) if open.settings => SETTINGS_TITLE.to_string(),
+        _ => TITLE.to_string(),
+    };
+    lines.push(Line::styled(title, raised.role(|roles| roles.pane_title)));
     lines.extend(
         placed.rows[start..end]
             .iter()
@@ -118,7 +139,10 @@ mod tests {
                 cols: width,
                 rows: height,
             },
-            health: Some(Health { scroll }),
+            health: Some(Health {
+                scroll,
+                ..Health::default()
+            }),
             status: Remote {
                 rows: StatusPayload {
                     rows,

@@ -36,8 +36,6 @@ on:
       - '.opencode/plugins/**'
       - '.codex/**'
       - '.claude/**'
-      - '.cursor/**'
-      - '.devin/**'
       - '.pi/**'
       # The orphan sweeper and session cleanup scripts are tested by this
       # workflow's runtime suite, so a change to them has to run it.
@@ -83,8 +81,6 @@ on:
       - '.opencode/plugins/**'
       - '.codex/**'
       - '.claude/**'
-      - '.cursor/**'
-      - '.devin/**'
       - '.pi/**'
       # The orphan sweeper and session cleanup scripts are tested by this
       # workflow's runtime suite, so a change to them has to run it.

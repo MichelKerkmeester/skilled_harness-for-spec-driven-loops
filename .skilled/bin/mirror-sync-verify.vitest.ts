@@ -119,17 +119,6 @@ describe('mirror-sync-verify', () => {
     expect(result.details.find((detail) => detail.runtime === 'opencode')?.status).not.toBe('in-sync');
   });
 
-  it('reports a Cursor mirror whose body differs from the canonical as drift', () => {
-    writeAllMirrors();
-    writeFile('.cursor/agents/mirror-sync-fixture.md', '# Mirror Sync Fixture\n\nCursor-only content.\n');
-
-    const result = mirrorSync.verifyMirrorSync(AGENT_NAME, CANONICAL, { repoRoot: tmpDir });
-
-    expect(result.allInSync).toBe(false);
-    expect(result.driftRuntimes).toEqual(['cursor']);
-    expect(result.details.find((detail) => detail.runtime === 'cursor')?.status).toBe('drift');
-  });
-
   it('rejects a reordered load-bearing instruction sequence', () => {
     const expected = `# Deep Review
 

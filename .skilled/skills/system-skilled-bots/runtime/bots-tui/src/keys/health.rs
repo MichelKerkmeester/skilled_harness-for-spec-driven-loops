@@ -59,7 +59,7 @@ pub const HEALTH_ROWS: &[Row] = &[
         when: &[],
         action: Action::Close,
         label: "Esc/Alt+S close",
-        description: "Close the health page",
+        description: "Close the health or settings page",
         line: FooterLine::One,
     },
     Row {
@@ -68,7 +68,7 @@ pub const HEALTH_ROWS: &[Row] = &[
         when: &[],
         action: Action::Close,
         label: "Esc/Alt+S close",
-        description: "Close the health page",
+        description: "Close the health or settings page",
         line: FooterLine::One,
     },
     Row {
@@ -106,5 +106,14 @@ pub const HEALTH_ROWS: &[Row] = &[
         label: "Ctrl+D exit",
         description: "Press twice to leave the screen, the second press quits",
         line: FooterLine::Two,
+    },
+    Row {
+        context: Context::Health,
+        key: KeyMatch::Exact(Key::Ctrl('p')),
+        when: &[],
+        action: Action::OpenPalette,
+        label: "Ctrl+P commands",
+        description: "Close this and open the command menu for the page",
+        line: FooterLine::Help,
     },
 ];

@@ -104,8 +104,6 @@ test('command hook: after a shell call it undoes a write and reports a leak as c
   assert.doesNotMatch(after.stdout, new RegExp(SECRET));
   assert.doesNotMatch(fs.readFileSync(path.join(dir, '.env'), 'utf8'), /LOG_LEVEL/);
 
-  const cursor = run({ hook_event_name: 'postToolUse', tool_name: 'Shell', tool_output: JSON.stringify({ output: SECRET }) });
-  assert.match(JSON.parse(cursor.stdout).agent_message, /value of API_KEY/);
   const quiet = run({ hook_event_name: 'PostToolUse', tool_name: 'Bash', tool_response: { stdout: 'ok' } });
   assert.equal(quiet.stdout, '');
 });

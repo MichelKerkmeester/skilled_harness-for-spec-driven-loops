@@ -10,16 +10,16 @@
 ## Files Reviewed
 
 - `specs/system-skilled-bots/002-openbot-parity-research/004-reference-evidence-research/research/research.md:1-260` (sections 1-3 through phase 004)
-- `specs/system-skilled-bots/context/OpenBot-main/shared/routine-firing.ts:1-60`
-- `specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:10-30`, `:50-56`, `:118-130`, `:184-192`
-- `specs/system-skilled-bots/context/openhuman-full/crates/openhuman-tui/src/terminal.rs:30-50`, `:88-105`
-- `specs/system-skilled-bots/context/openhuman-full/crates/openhuman-tui/README.md:53-58`
-- `specs/system-skilled-bots/context/openhuman-full.build.log:946-956`
-- `specs/system-skilled-bots/context/openhuman-full/Cargo.toml:33-48`
-- `specs/system-skilled-bots/context/openhuman-full/crates/openhuman-tui/Cargo.toml:1-10`
-- `specs/system-skilled-bots/context/buzz-main/crates/buzz-acp/src/pool.rs:2245-2295`
-- `specs/system-skilled-bots/context/openhuman-full/vendor/tinysecurity/crates/tinysecurity-approval/src/engine.rs:655-665`
-- `specs/system-skilled-bots/context/openhuman-full/vendor/tinysecurity/crates/tinysecurity-policy/src/host_tool.rs:14-26`
+- `specs/system-skilled-bots/context/repositories/OpenBot-main/shared/routine-firing.ts:1-60`
+- `specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:10-30`, `:50-56`, `:118-130`, `:184-192`
+- `specs/system-skilled-bots/context/repositories/openhuman-full/crates/openhuman-tui/src/terminal.rs:30-50`, `:88-105`
+- `specs/system-skilled-bots/context/repositories/openhuman-full/crates/openhuman-tui/README.md:53-58`
+- `specs/system-skilled-bots/context/repositories/openhuman-full.build.log:946-956`
+- `specs/system-skilled-bots/context/repositories/openhuman-full/Cargo.toml:33-48`
+- `specs/system-skilled-bots/context/repositories/openhuman-full/crates/openhuman-tui/Cargo.toml:1-10`
+- `specs/system-skilled-bots/context/repositories/buzz-main/crates/buzz-acp/src/pool.rs:2245-2295`
+- `specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinysecurity/crates/tinysecurity-approval/src/engine.rs:655-665`
+- `specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinysecurity/crates/tinysecurity-policy/src/host_tool.rs:14-26`
 - `specs/system-skilled-bots/003-openbot-parity-build/001-activity-and-actor/spec.md:177-181`, `acceptance-criteria.md:59-63`, `tasks.md:78-82`, `design/data-model.md:43-50`, `:63-92`
 - `specs/system-skilled-bots/003-openbot-parity-build/002-routine-layer/spec.md:118-122`, `:168-176`, `plan.md:84-88`, `design/state-machines.md:64-72`
 - `specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/002-architecture-and-contracts/plan.md:66-72`, `005-answer-flow/spec.md:208-216`, `005-answer-flow/design/state-machines.md:36-48`
@@ -41,9 +41,9 @@ None.
 
 1. **The 003 lift row says the full checkout adds a build log, but the log sits outside the checkout** -- `specs/system-skilled-bots/002-openbot-parity-research/004-reference-evidence-research/research/research.md:186` -- The row reads "`openhuman-full` adds only the vendored crate sources, wired in by path, plus a build log that shows the crate compiled". The log is `C/openhuman-full.build.log`, a sibling of the checkout under `specs/system-skilled-bots/context/`, not a file the checkout adds. Section 4 of the same document states the correct fact: "A `diff -rq -x vendor` of the two trees prints one line, `Only in openhuman-full: .git`" (`research.md:479`). A builder who reads the lift row looks for a build log inside the tree and does not find one.
    Finding class: documentation-accuracy
-   Scope proof: the claim is in the reviewed file at `research.md:186`; the contradicting statement is in the same file at `research.md:479`; the log's location is `specs/system-skilled-bots/context/openhuman-full.build.log`, confirmed by `sed -n '946,956p'` on that path.
+   Scope proof: the claim is in the reviewed file at `research.md:186`; the contradicting statement is in the same file at `research.md:479`; the log's location is `specs/system-skilled-bots/context/repositories/openhuman-full.build.log`, confirmed by `sed -n '946,956p'` on that path.
    Affected surface hints: `research/research.md` section 3 phase 003 lift row 1; section 4 opening paragraph.
-   Case: a builder opens `specs/system-skilled-bots/context/openhuman-full/` looking for the build log the row says the checkout adds, finds no log, and cannot tell whether the crate was built.
+   Case: a builder opens `specs/system-skilled-bots/context/repositories/openhuman-full/` looking for the build log the row says the checkout adds, finds no log, and cannot tell whether the crate was built.
 
 2. **The 002 lift row names `contracts/prompt-sections.md` as the owner of the prompt order, and that file says phase 005 owns it** -- `specs/system-skilled-bots/002-openbot-parity-research/004-reference-evidence-research/research/research.md:196` -- The row reads "The rule belongs in `contracts/prompt-sections.md`, which owns the prompt order [SOURCE: B/contracts/prompt-sections.md:15]". Line 15 of that contract reads "Phase 005 owns the order for the whole packet ... and this file writes down the literal text each phase must emit". The file records the order; it does not own it. The row's own next sentence is right about the file's role ("the lift needs a third entry in the notices file"), so only the ownership clause is wrong.
    Finding class: documentation-accuracy
@@ -60,11 +60,11 @@ None.
 
 ## Integration Evidence
 
-- `specs/system-skilled-bots/context/OpenBot-main/shared/routine-firing.ts:9-13` holds `FIRING_FRAME` with exactly the three sentences the 002 lift row quotes, and `:21-34` holds the recorded live failure ("FOUND ON A LIVE FIRING, and it recorded `succeeded`"). The row's claim that only the new message is framed is at `:52-54`.
-- `specs/system-skilled-bots/context/openhuman-full/crates/openhuman-tui/src/terminal.rs:34-47` enables `EnableBracketedPaste` and `:90-103` disables it on restore, so the 003 paste pitfall's reference half holds.
-- `specs/system-skilled-bots/context/buzz-main/crates/buzz-acp/src/pool.rs:2284-2289` is `workspace_section(cwd)` emitting `Current working directory: {cwd}` inside a `workspace` section, and `:2251-2258` is the doc comment placing it after the static base for prompt-prefix caching. The 004 lift row's reference half holds.
-- `specs/system-skilled-bots/context/openhuman-full.build.log:950` is the `Compiling openhuman-tui v0.64.20` line and `:956` the `Finished` line, so the "built" claim rests on the log as the row says.
-- `specs/system-skilled-bots/context/openhuman-full/Cargo.toml:35` is `license = "GPL-3.0-only"` and `crates/openhuman-tui/Cargo.toml:6` is `license.workspace = true`, so the GPL-3.0-only grade on the TUI crate holds.
+- `specs/system-skilled-bots/context/repositories/OpenBot-main/shared/routine-firing.ts:9-13` holds `FIRING_FRAME` with exactly the three sentences the 002 lift row quotes, and `:21-34` holds the recorded live failure ("FOUND ON A LIVE FIRING, and it recorded `succeeded`"). The row's claim that only the new message is framed is at `:52-54`.
+- `specs/system-skilled-bots/context/repositories/openhuman-full/crates/openhuman-tui/src/terminal.rs:34-47` enables `EnableBracketedPaste` and `:90-103` disables it on restore, so the 003 paste pitfall's reference half holds.
+- `specs/system-skilled-bots/context/repositories/buzz-main/crates/buzz-acp/src/pool.rs:2284-2289` is `workspace_section(cwd)` emitting `Current working directory: {cwd}` inside a `workspace` section, and `:2251-2258` is the doc comment placing it after the static base for prompt-prefix caching. The 004 lift row's reference half holds.
+- `specs/system-skilled-bots/context/repositories/openhuman-full.build.log:950` is the `Compiling openhuman-tui v0.64.20` line and `:956` the `Finished` line, so the "built" claim rests on the log as the row says.
+- `specs/system-skilled-bots/context/repositories/openhuman-full/Cargo.toml:35` is `license = "GPL-3.0-only"` and `crates/openhuman-tui/Cargo.toml:6` is `license.workspace = true`, so the GPL-3.0-only grade on the TUI crate holds.
 
 ## Edge Cases
 

@@ -1,13 +1,13 @@
 ---
 name: skilled-bot-status
-description: "Status mode of system-skilled-bots: read installed bots, last runs, deliveries, activity, routines and needs-you items. Read-only."
+description: "Status mode of system-skilled-bots: read every bot once with bots list or one bot's timeline with bots show, and the older status reads. Read-only."
 allowed-tools: [Read, Bash, Grep, Glob]
 version: 1.0.0.0
 ---
 
 # Bots Status
 
-The status mode of the `system-skilled-bots` hub. It reads what the bots did and what they need through four read verbs, `bots status`, `bots activity`, `bots inbox` and `bots routines`, and runs no other Bash command. It writes nothing in the consumer checkout. `bots status` also prints one `listener` line per configured channel and one `quarantined` line per identity and quarantine reason, and `--json` carries them in a top-level `listeners` array and a top-level `quarantined` array, followed by the `checkout` object that names this checkout's identity and bots. `bots inbox` lives here because reading the inbox is a status read. `bots activity` groups every bot as needs you, working, scheduled, done, stopped, failed or recurring. `bots routines` lists each routine bot with its start, what it does, its outcome, the switch it reads as and its failure streak. The switch reads as fatigued, disabled, completed, paused or enabled, the first that applies, and fatigued means the failure stop switched the bot off after `fatigueThreshold` failed runs in a row. `bots ui` belongs to this mode too: it opens the interactive terminal screen, which this mode names and points the operator at but never runs, because the screen needs a terminal.
+The status mode of the `system-skilled-bots` hub. It reads what the bots did and what they need through two read verbs, `bots list`, every bot once in its most urgent group, and `bots show <bot>`, one bot's timeline of its schedule, messages, runs and questions. The four older reads, `bots status`, `bots activity`, `bots inbox` and `bots routines`, keep working under their old names, each printing one line on stderr that names its new verb. The pure reads `bots runs`, `bots grants list`, `bots channel list`, `bots remember --list`, `bots workflow check` and `bots help` answer what a bot did and what it holds, and the mode runs no other Bash command. It writes nothing in the consumer checkout. `bots status` also prints one `listener` line per configured channel and one `quarantined` line per identity and quarantine reason, and `--json` carries them in a top-level `listeners` array and a top-level `quarantined` array, followed by the `checkout` object that names this checkout's identity and bots. `bots inbox` lives here because reading the inbox is a status read. `bots activity` groups every bot as needs you, working, scheduled, done, stopped, failed or recurring. `bots routines` lists each routine bot with its start, what it does, its outcome, the switch it reads as and its failure streak. The switch reads as fatigued, disabled, completed, paused or enabled, the first that applies, and fatigued means the failure stop switched the bot off after `fatigueThreshold` failed runs in a row. `bots ui`, which bare `bots` on a terminal also opens, belongs to this mode too: it opens the interactive terminal screen, which this mode names and points the operator at but never runs, because the screen needs a terminal.
 
 ---
 
@@ -50,7 +50,7 @@ The machine router, its intent signals and its resource map live in
 ## 3. HOW IT WORKS
 
 1. Confirm the repository with `--repo <path>`, or add `--all` to `status` or `inbox` to include retired identities and answered items.
-2. Run one of the four read verbs with `--repo <path>`, adding `--json` when the reader wants rows as data: `node .skilled/bin/bots.cjs status`, `node .skilled/bin/bots.cjs activity`, `node .skilled/bin/bots.cjs inbox` or `node .skilled/bin/bots.cjs routines`. These four commands are the only Bash this mode runs.
+2. Run `node .skilled/bin/bots.cjs list` for every bot, or `node .skilled/bin/bots.cjs show <bot>` for one bot's timeline, with `--repo <path>`, adding `--json` when the reader wants rows as data. A request that names an older read runs it under its old name: `node .skilled/bin/bots.cjs status`, `node .skilled/bin/bots.cjs activity`, `node .skilled/bin/bots.cjs inbox` or `node .skilled/bin/bots.cjs routines`. A request for a pure read runs `node .skilled/bin/bots.cjs runs`, `runs show <run-id>`, `grants list`, `channel list`, `remember --list`, `workflow check` or `help [<verb>]`, none of which writes a file. These are the only Bash commands this mode runs, the list `mode-registry.json` declares.
 3. Report the rows as printed, and name the mode that acts on any row that needs action.
 4. Name `bots ui` when the reader wants the live screen, and leave it to the operator to run in a terminal. This mode never runs it.
 
@@ -67,7 +67,7 @@ The machine router, its intent signals and its resource map live in
 
 - Never write in the consumer checkout from this mode.
 - Never run `--rebuild` or `--unregister`. Both write, so name them as the operator's next step.
-- Never run any Bash command other than the four read verbs the opening paragraph names. `bots ui` is named for the operator and never run from this mode, because the screen needs a terminal.
+- Never run any Bash command other than the read verbs the opening paragraph names. `bots ui` is named for the operator and never run from this mode, because the screen needs a terminal.
 - Never answer, enqueue or install from this mode.
 
 ### ESCALATE IF

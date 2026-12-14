@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/006-skill-proposal-hygiene",
+  "spec_folder": "system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/006-skill-proposal-hygiene",
+  "parent_id": "system-skilled-bots/005-bots-refinement-research/020-bots-logic-build",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "skill proposal hygiene",
+      "phase 6 skill proposal hygiene",
+      "skill proposal placeholder refusal",
+      "skill proposal install location",
+      "skill proposal hygiene plan",
+      "skill proposal hygiene tasks",
+      "skill proposal hygiene acceptance criteria",
+      "skill proposal hygiene goal",
+      "bot-skills folder decision",
+      "skill proposal hygiene summary"
+    ],
+    "key_topics": [
+      "skill",
+      "proposal",
+      "hygiene",
+      "phase",
+      "placeholder",
+      "refusal",
+      "install",
+      "location",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/runtime/lib/skill-proposal.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/skills.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts",
+      ".skilled/bin/bots.cjs",
+      "feature-catalog/feature-catalog.md",
+      "scratch/draft-lines.md",
+      ".skilled/skills/system-spec-kit/templates/examples/level-1/implementation-summary.md",
+      ".github/workflows/routing-registry-drift.yml"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "skill-proposal.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/skill-proposal.ts",
+        "source": "derived"
+      },
+      {
+        "name": "skills.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/skills.ts",
+        "source": "derived"
+      },
+      {
+        "name": "answer.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts",
+        "source": "derived"
+      },
+      {
+        "name": "bots.cjs",
+        "kind": "file",
+        "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "feature-catalog.md",
+        "kind": "doc",
+        "path": "feature-catalog/feature-catalog.md",
+        "source": "derived"
+      },
+      {
+        "name": "draft-lines.md",
+        "kind": "doc",
+        "path": "scratch/draft-lines.md",
+        "source": "derived"
+      },
+      {
+        "name": "routing-registry-drift.yml",
+        "kind": "config",
+        "path": ".github/workflows/routing-registry-drift.yml",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Two",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Guard",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The draft embeds the absolute run folder (skill-proposal.ts lines 129, 131 and 165) and the placeholder description \"Proposed from run .",
+    "created_at": "2026-12-12T19:15:51Z",
+    "last_save_at": "2026-12-13T02:24:42.658Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:5f3b6d368dabea4f1fe1454370c503cda2a3fcbf563506ebbe1c992df3f05527",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "4977655cd2e6b23dba92ce9e66128adc250fe8d3817e93b90d77eff5e9177c29",
+      "plan.md": "f5dea87131409fd1169f2e890e26cc58691af5b1417b2945429d93fd1d53c5aa",
+      "tasks.md": "7c49d56de507c2c110ec3e8d28c0e24946b5860dd4e068542a367afac069839e",
+      "decision-record.md": "0c16d034172e35f89976892a265f441dbd333a878e5fa753a7f4eabcd6055e34",
+      "implementation-summary.md": "9230facd5642ed4b8c3a479b42d0057f5c2f2746fc9b44939b382f9f2a54ea48"
+    },
+    "last_active_at": null
+  }
+}

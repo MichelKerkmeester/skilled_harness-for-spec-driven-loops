@@ -13,7 +13,10 @@
         "write a bot",
         "new bot.md",
         "make a workflow",
-        "bot recipe"
+        "bot recipe",
+        "post to slack",
+        "bot on every commit",
+        "when a commit lands"
       ]
     },
     "choreography": [
@@ -50,7 +53,7 @@
     "command": "/bots:run",
     "ownerMode": "skilled-bot-execution",
     "description": "Run, queue or drain runs, answer an item, chat, manage channels, remember or propose a skill. :auto/:confirm.",
-    "argumentHint": "<bot-id|drain|enqueue <bot-id> --source <name> --key <key>|answer|chat|channel|remember|skill propose|grants list|grants revoke <grant-id>|workflow approve <workflow-id>|stop> [--as <name>] [--repo <path>] [--skilled-tree <path>] [:auto|:confirm]",
+    "argumentHint": "<bot-id|drain|enqueue <bot-id> --source <name> --key <key>|answer|chat|channel|setup channel <channel>|remember|skill propose|grants list|grants revoke <grant-id>|workflow approve <workflow-id>|stop> [--as <name>] [--repo <path>] [--skilled-tree <path>] [:auto|:confirm]",
     "mutating": "mutates",
     "gate3_location": "the run record under the user-level state root, and the consumer checkout when a shared-isolation run edits files",
     "ask_first": [
@@ -66,7 +69,10 @@
         "chat with the bot",
         "manage bot channels",
         "remember for the bot",
-        "propose a bot skill"
+        "propose a bot skill",
+        "start the bot",
+        "launch the bot",
+        "standing approval"
       ]
     },
     "choreography": [
@@ -103,7 +109,7 @@
     "command": "/bots:schedule",
     "ownerMode": "skilled-bot-scheduling",
     "description": "Preview, install or remove a cron bot's schedule or a listener, daemon, tunnel, intake or drain job, or enable, disable, pause or resume a bot. :auto/:confirm.",
-    "argumentHint": "<preview|install|uninstall|enable|disable|pause|resume> <bot-id|drain|listen:<channel>|daemon:signal|tunnel:whatsapp|intake:<provider>> [--repo <path>] [--skilled-tree <path>] [--full-access] [--port <n>] [--team <id>] [:auto|:confirm]",
+    "argumentHint": "<preview|install|uninstall|enable|disable|pause|resume> <bot-id|drain|listen:<channel>|daemon:signal|tunnel:whatsapp|intake:<provider>> [--repo <path>] [--skilled-tree <path>] [--full-access] [--metered] [--port <n>] [--team <id>] [:auto|:confirm]",
     "mutating": "mutates",
     "gate3_location": "a launchd agent under ~/Library/LaunchAgents and control state under the user-level state root",
     "ask_first": [
@@ -116,7 +122,8 @@
         "schedule a bot",
         "bot schedule",
         "preview a bot schedule",
-        "pause the bot"
+        "pause the bot",
+        "schedule a nightly bot"
       ]
     },
     "choreography": [
@@ -152,8 +159,8 @@
   {
     "command": "/bots:status",
     "ownerMode": "skilled-bot-status",
-    "description": "Read installed bots, last runs, deliveries, activity, routines and needs-you items. Read-only. :auto/:confirm.",
-    "argumentHint": "[status|inbox] [--json] [--all] | [activity|routines] [--json] [--explain <bot>] [--repo <path>] [:auto|:confirm]",
+    "description": "Read every bot once with bots list, or one bot's timeline with bots show. Read-only. :auto/:confirm.",
+    "argumentHint": "[list] [--state <group>] [--json] | show <bot-id> [--answered] [--json] | status|inbox|activity|routines [--json] [--repo <path>] [:auto|:confirm]",
     "mutating": "read-only",
     "gate3_location": "n/a: reads only; --rebuild rewrites the status index under the user-level state root",
     "userIntent": {

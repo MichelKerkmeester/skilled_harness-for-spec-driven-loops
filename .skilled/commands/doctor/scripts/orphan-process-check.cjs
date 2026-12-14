@@ -253,7 +253,6 @@ function classify(command, pathExists = () => false) {
 
   if (executableName === 'pi') return 'executor-worker';
   if (executableName === 'codex' && tokens[1] === 'exec') return 'executor-worker';
-  if (executableName === 'devin' && tokens.slice(1).includes('-p')) return 'executor-worker';
   return null;
 }
 

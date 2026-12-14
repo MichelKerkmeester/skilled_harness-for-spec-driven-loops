@@ -13,10 +13,7 @@ export const EXECUTOR_KINDS = [
   'cli-codex',
   'cli-claude-code',
   'cli-opencode',
-  'cli-cursor',
-  'cli-devin',
   'cli-pi',
-  'cli-deepseek-harness',
   'cli-mistral-vibe',
 ] as const;
 export type ExecutorKind = typeof EXECUTOR_KINDS[number];
@@ -56,17 +53,6 @@ export type FanoutAssignmentModel = typeof FANOUT_ASSIGNMENT_MODELS[number];
 const SANDBOX_MODES = ['read-only', 'workspace-write', 'danger-full-access'] as const;
 export type SandboxMode = typeof SANDBOX_MODES[number];
 export type ClaudePermissionMode = 'plan' | 'acceptEdits' | 'bypassPermissions';
-
-/**
- * Cursor's real approval-flag family (live-verified against the installed CLI):
- * `plan` is Cursor's `--mode plan` read-only/planning mode (reads allowed,
- * edits/shell blocked), `auto-review` is `--auto-review` ("Smart Auto"), and
- * `force` is `--force`/`--yolo` ("Run Everything"). The fan-out never selects
- * `auto-review`: Smart Auto prompts for tool calls it deems unsafe, and a
- * non-interactive leaf has no stdin to answer, so it could block until the
- * lineage timeout — both write modes use `force` instead.
- */
-export type CursorApprovalMode = 'plan' | 'auto-review' | 'force';
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CONSTANTS
@@ -114,28 +100,10 @@ export const EXECUTOR_KIND_FLAG_SUPPORT: Record<ExecutorKind, readonly (keyof Ex
   'cli-codex': ['model', 'reasoningEffort', 'serviceTier', 'sandboxMode', 'timeoutSeconds', 'liveTools'],
   'cli-claude-code': ['model', 'configDir', 'reasoningEffort', 'sandboxMode', 'timeoutSeconds', 'liveTools'],
   'cli-opencode': ['model', 'reasoningEffort', 'sandboxMode', 'timeoutSeconds', 'liveTools'],
-  // No reasoningEffort: the live cursor-agent CLI (2026.07.23-e383d2b) rejects the
-  // parameterized `model[effort=...]` bracket outright ("Cannot use this model"),
-  // confirmed live 2026-07-24 — effort tiers are baked into the model id itself
-  // (e.g. `gpt-5.2-high`), not a separate flag. No configDir: no confirmed Cursor
-  // CLI flag isolates the shared `.cursor/` config dir (open question, deferred).
-  'cli-cursor': ['model', 'sandboxMode', 'timeoutSeconds', 'liveTools'],
-  // No reasoningEffort and no serviceTier: `devin --help` (live 2026-07-27) lists
-  // only --model, --permission-mode, --sandbox, and --config. Both thinking tier
-  // and priority routing are baked into the model uid instead — `swe-2-1-high` vs
-  // `swe-2-1-max`, `swe-2-1-max` vs `swe-2-1-max-priority` — so neither
-  // is a separate flag. No configDir: --config takes a config *file* path
-  // (~/.config/devin/config.json), not a home directory, so it does not fit the
-  // configDir contract the way CLAUDE_CONFIG_DIR does.
-  'cli-devin': ['model', 'sandboxMode', 'timeoutSeconds', 'liveTools'],
   // Pi exposes reasoning as a first-class `--thinking` flag (off..max), independent
   // of the model id, so reasoningEffort is forwarded. It has no OS sandbox, but read-only
   // narrows its tools to a read allowlist, so sandboxMode is accepted. No service-tier surface.
   'cli-pi': ['model', 'reasoningEffort', 'sandboxMode', 'timeoutSeconds', 'liveTools'],
-  // dsh selects a route through its model patch and a persona through a separate patch.
-  // The route patch pins the supported DeepSeek Flash models to max reasoning.
-  // sandboxMode selects the harness's own read-only or workspace-write permission mode.
-  'cli-deepseek-harness': ['model', 'reasoningEffort', 'sandboxMode', 'timeoutSeconds', 'liveTools', 'agentPersona'],
   // Vibe has no reasoning flag — thinking is pinned per roster row in `.vibe/config.toml` —
   // and no OS sandbox or persona surface. Read-only narrows its tools to a read allowlist,
   // so sandboxMode is accepted, and parseExecutorConfig accepts no other sandbox value.
@@ -146,7 +114,7 @@ export const EXECUTOR_KIND_FLAG_SUPPORT: Record<ExecutorKind, readonly (keyof Ex
 export type ExecutorPromptChannel = 'argv' | 'stdin' | 'file';
 
 /** The shape of the stdout a fan-out lineage log captures for a kind. */
-export type ExecutorLogFormat = 'text' | 'opencode-json' | 'claude-stream-json' | 'dsh-json';
+export type ExecutorLogFormat = 'text' | 'opencode-json' | 'claude-stream-json';
 
 /** Where a run's provider cost comes from: the lineage log, or nowhere (reads as unknown). */
 export type ExecutorCostSource = 'log' | 'none';
@@ -251,26 +219,6 @@ export const EXECUTOR_ADAPTER_CAPABILITIES = Object.freeze({
     questionSurface: 'permission-config',
     resume: 'artifact',
   }),
-  'cli-cursor': Object.freeze({
-    binary: 'cursor-agent',
-    promptChannel: 'argv',
-    logFormat: 'text',
-    costSource: 'none',
-    effortSurface: 'model-id',
-    sandboxSurface: 'sandbox-flag',
-    questionSurface: 'none',
-    resume: 'artifact',
-  }),
-  'cli-devin': Object.freeze({
-    binary: 'devin',
-    promptChannel: 'argv',
-    logFormat: 'text',
-    costSource: 'none',
-    effortSurface: 'model-id',
-    sandboxSurface: 'permission-mode',
-    questionSurface: 'none',
-    resume: 'artifact',
-  }),
   'cli-pi': Object.freeze({
     binary: 'pi',
     promptChannel: 'argv',
@@ -279,16 +227,6 @@ export const EXECUTOR_ADAPTER_CAPABILITIES = Object.freeze({
     effortSurface: 'flag',
     sandboxSurface: 'tool-allowlist',
     questionSurface: 'absent',
-    resume: 'artifact',
-  }),
-  'cli-deepseek-harness': Object.freeze({
-    binary: 'dsh',
-    promptChannel: 'stdin',
-    logFormat: 'dsh-json',
-    costSource: 'none',
-    effortSurface: 'config',
-    sandboxSurface: 'permission-mode',
-    questionSurface: 'none',
     resume: 'artifact',
   }),
   'cli-mistral-vibe': Object.freeze({
@@ -314,11 +252,10 @@ export const EXECUTOR_ADAPTER_CAPABILITIES = Object.freeze({
  * fanout-run.cjs applies its own control per kind (Claude Code's
  * --permission-mode approval gate, an external_directory deny for cli-opencode's
  * file tools under workspace-write and a deny of its edit, shell and subagent tools under
- * read-only, a read-tool allowlist for a read-only cli-mistral-vibe, the `auto`
- * permission mode for a read-only cli-devin, a restricted tool allowlist for
- * cli-pi, and the fan-out's post-hoc write-containment guard, which reports an
+ * read-only, a read-tool allowlist for a read-only cli-mistral-vibe and cli-pi,
+ * and the fan-out's post-hoc write-containment guard, which reports an
  * out-of-scope write rather than preventing it) -- it means none of those controls
- * is an OS-level boundary the way `--sandbox` is for codex and cursor. Callers must
+ * is an OS-level boundary the way `--sandbox` is for codex. Callers must
  * not infer preventive OS confinement from `sandboxMode` alone on a `false` entry.
  */
 export const EXECUTOR_PREVENTIVE_SANDBOX_CAPABILITY: Record<ExecutorKind, boolean> = {
@@ -333,15 +270,8 @@ export const EXECUTOR_PREVENTIVE_SANDBOX_CAPABILITY: Record<ExecutorKind, boolea
   // (Bash can still write outside the working directory), and read-only denies the edit, shell
   // and subagent tools through the inline permission config, a tool gate rather than a boundary
   'cli-opencode': false,
-  // --sandbox enabled/disabled is a real OS confinement flag, independent of the approval mode
-  'cli-cursor': true,
-  // --sandbox is deliberately never passed (conflicts with non-interactive auto-approval);
-  // confinement is the fan-out's post-hoc write-containment guard, not an OS boundary
-  'cli-devin': false,
   // Read-only is a tool-allowlist restriction only, not an OS boundary
   'cli-pi': false,
-  // Workspace-write blocks home writes; OS temp remains writable.
-  'cli-deepseek-harness': true,
   // Read-only is a tool-allowlist restriction only, not an OS boundary; every other mode
   // passes no confinement
   'cli-mistral-vibe': false,
@@ -373,38 +303,13 @@ export const EXECUTOR_WEB_SEARCH_CAPABILITY_MATRIX = {
     cached: false,
     live: true,
   },
-  // No confirmed cursor-agent web-search flag (checked live, 2026-07-24): same
-  // flag-less shape as cli-claude-code — inherit only, nothing enforceable.
-  'cli-cursor': {
-    inherit: true,
-    disabled: false,
-    cached: false,
-    live: false,
-  },
-  // No web-search flag in `devin --help` (checked live 2026-07-27): same
-  // flag-less shape as cli-cursor and cli-claude-code — inherit only, nothing
-  // enforceable either way.
-  'cli-devin': {
-    inherit: true,
-    disabled: false,
-    cached: false,
-    live: false,
-  },
   'cli-pi': {
     inherit: true,
     disabled: false,
     cached: false,
     live: false,
   },
-  // dsh receives no per-dispatch web-search switch; its route profile has no web tool.
-  'cli-deepseek-harness': {
-    inherit: true,
-    disabled: false,
-    cached: false,
-    live: false,
-  },
-  // No Vibe web-search switch is confirmed; same flag-less shape as cli-cursor and
-  // cli-devin — inherit only, nothing enforceable either way.
+  // No Vibe web-search switch is confirmed; it inherits the host policy.
   'cli-mistral-vibe': {
     inherit: true,
     disabled: false,
@@ -455,27 +360,12 @@ export const PI_SUPPORTED_MODELS = [
 ] as const;
 export type PiSupportedModel = typeof PI_SUPPORTED_MODELS[number];
 
-/** Stable rotation default: the 2026-10-17 DeepSeek V4.1 Flash release, reached here through DevPass under its own dated gateway literal. */
-export const PI_DEFAULT_MODEL: PiSupportedModel = 'deepseek-v4.1-flash-1017';
+/** Stable rotation default: DeepSeek V4.1 Flash through opencode-go, which Pi configures and which carries no machine-wide request cap, so a wide fan-out never queues on its provider. */
+export const PI_DEFAULT_MODEL: PiSupportedModel = 'opencode-go/deepseek-v4.1-flash';
 
 /** True when `model` is in the enforced cli-pi allowlist. */
 export function isPiModelAllowed(model: string): model is PiSupportedModel {
   return (PI_SUPPORTED_MODELS as readonly string[]).includes(model);
-}
-
-/** Keep explicit route selection available, with only the verified Gateway route as default. */
-export const DSH_SUPPORTED_MODELS = [
-  'deepseek-v4.1-flash-1017',
-  // OpenCode Go is configured, not verified, and remains explicit-only.
-  'deepseek-v4.1-flash',
-] as const;
-export type DshSupportedModel = typeof DSH_SUPPORTED_MODELS[number];
-
-export const DSH_DEFAULT_MODEL: DshSupportedModel = 'deepseek-v4.1-flash-1017';
-
-/** True when `model` is in the DeepSeek harness model allowlist. */
-export function isDshModelAllowed(model: string): model is DshSupportedModel {
-  return (DSH_SUPPORTED_MODELS as readonly string[]).includes(model);
 }
 
 /**
@@ -503,15 +393,14 @@ export function isVibeSupportedModel(model: string): model is VibeSupportedModel
  * `xhigh` would send the fan-out routes a tier their provider does not offer.
  *
  * DeepSeek's id is bare on cli-pi (`deepseek-v4.1-flash-1017`, fronted by DevPass) and
- * cli-deepseek-harness, and provider-prefixed on cli-opencode
+ * provider-prefixed on cli-opencode
  * (`deepseek/deepseek-v4-flash`, `opencode-go/deepseek-v4.1-flash`). The OpenScale literal
  * (`openscale/deepseek/deepseek-v4.1-flash`) keeps its vendor path on both cli-pi and
  * cli-opencode, and the trailing segment match pins it too. The OpenRouter `-latest`
  * variant (`deepseek/deepseek-v4-flash-latest`) is the same reasoning family and is pinned
  * too. GLM-5.3-Flash is matched on both its bare DevPass literal (`glm-5.3-flash`) and
  * its OpenRouter vendor-prefixed literal (`z-ai/glm-5.3-flash`); DevPass offers `max`, so the
- * pin lands on a tier that route actually has. The devin `-max` uid already
- * bakes the tier into the id and is intentionally not matched here.
+ * pin lands on a tier that route actually has.
  */
 export function isFlashMaxPinnedModel(model: string): boolean {
   return /(^|\/)(deepseek-v4-flash(-latest|-vision-exp)?|deepseek-v4\.1-flash(-1017)?|glm-5\.3-flash)$/.test(model);
@@ -523,139 +412,6 @@ export function pinReasoningEffortForModel(
   reasoningEffort: string | null | undefined,
 ): string | null | undefined {
   return isFlashMaxPinnedModel(model) ? 'max' : reasoningEffort;
-}
-
-/**
- * Enforced allowlist of cursor-agent --model ids. Cursor's live roster spans
- * 150+ hosted-frontier ids across GPT/Claude/Gemini/Grok/GLM/Kimi families,
- * with no per-model prompt-craft data for almost all of them and ids that
- * drift over time — dispatch is scoped to this curated set only, confirmed
- * live via `cursor-agent --list-models` (2026-08-12, account
- * mkerkmeester@proton.me, cursor-agent 2026.08.11-e8db854; no id here was
- * ever fabricated). This is a hard gate, not a typo-checked reference: any
- * caller-supplied model outside this set must be rejected before a command
- * is constructed. `auto` (Cursor's own router) is deliberately excluded — it
- * can silently resolve to a model outside this allowlist, defeating the
- * point of enforcing one. Entries are sorted alphabetically, not grouped by
- * family.
- *
- * Grok 4.6 joined this allowlist alongside Grok 4.5 (2026-08-12) — both
- * versions are live and dispatchable on Cursor, so this is an addition, not
- * a swap. 4.6 adds a fourth tier, xhigh, that 4.5 never had (8 ids:
- * low/medium/high/xhigh, each with a -fast sibling); 4.5 keeps its original
- * 6 (low/medium/high, each with a -fast sibling). All 8 Grok 4.6 ids were
- * live-dispatch-tested end-to-end before being added here.
- *
- * GPT-5.6 Luna Max joined this allowlist (2026-08-14): gpt-5.6-luna-max and
- * gpt-5.6-luna-max-fast — the first GPT-5.6 persona in the curated Cursor
- * scope. Both ids were confirmed present verbatim in the live
- * `cursor-agent --list-models` output on 2026-08-14 ("GPT-5.6 Luna 1M Max" /
- * "GPT-5.6 Luna Max Fast"). Unlike the Grok entries above, these two were
- * list-verified only, NOT dispatch-tested (operator decision) — no
- * dispatch-test claim is made for them.
- *
- * Gemini 3.7 Flash High joined this allowlist (2026-08-15):
- * gemini-3.8-flash-high — the Gemini id in the curated Cursor scope, moved up
- * from 3.7 on 2026-09-04 once cursor-agent listed the 3.8 tiers.
- * Cursor's display name is just "Gemini 3.7 Flash" but the id carries the
- * -high suffix; the low and medium sibling tiers stay out of scope.
- * Confirmed present verbatim in the live `cursor-agent --list-models` output
- * and dispatch-tested end-to-end (probe dispatch returned a live model
- * response, exit 0) on 2026-08-15.
- *
- * Grok 4.7 joined this allowlist alongside Grok 4.5 and 4.6 (2026-09-26).
- * Cursor lists its ids without the `cursor-` prefix the older Grok ids carry,
- * so they sort with the g-ids rather than beside them. All 8 ids
- * (low/medium/high/xhigh, each with a -fast sibling) were confirmed in the
- * live `cursor-agent --list-models` output and dispatch-tested end-to-end
- * (a probe dispatch returned a live model response, exit 0) before being
- * added here.
- */
-export const CURSOR_SUPPORTED_MODELS = [
-  'composer-2.5',
-  'composer-2.5-fast',
-  'cursor-grok-4.5-high',
-  'cursor-grok-4.5-high-fast',
-  'cursor-grok-4.5-low',
-  'cursor-grok-4.5-low-fast',
-  'cursor-grok-4.5-medium',
-  'cursor-grok-4.5-medium-fast',
-  'cursor-grok-4.6-high',
-  'cursor-grok-4.6-high-fast',
-  'cursor-grok-4.6-low',
-  'cursor-grok-4.6-low-fast',
-  'cursor-grok-4.6-medium',
-  'cursor-grok-4.6-medium-fast',
-  'cursor-grok-4.6-xhigh',
-  'cursor-grok-4.6-xhigh-fast',
-  'gemini-3.8-flash-high',
-  'glm-5.2-high',
-  'glm-5.2-max',
-  'gpt-5.6-luna-max',
-  'gpt-5.6-luna-max-fast',
-  'grok-4.7-high',
-  'grok-4.7-high-fast',
-  'grok-4.7-low',
-  'grok-4.7-low-fast',
-  'grok-4.7-medium',
-  'grok-4.7-medium-fast',
-  'grok-4.7-xhigh',
-  'grok-4.7-xhigh-fast',
-] as const;
-export type CursorSupportedModel = typeof CURSOR_SUPPORTED_MODELS[number];
-
-/** Default model when a cli-cursor dispatch omits one — Cursor's own native model, now that `auto` is no longer an allowed id. */
-export const CURSOR_DEFAULT_MODEL: CursorSupportedModel = 'composer-2.5';
-
-/** True when `model` is in the enforced cli-cursor allowlist. */
-export function isCursorModelAllowed(model: string): model is CursorSupportedModel {
-  return (CURSOR_SUPPORTED_MODELS as readonly string[]).includes(model);
-}
-
-/**
- * Enforced allowlist of devin --model ids. Devin accepts a family slug, an
- * alias, or a full model uid across dozens of families, which is far more
- * surface than deep-loop dispatch needs or has prompt-craft data for. This set
- * is one family, SWE-2.1, at every effort tier Devin lists for it: the bare id
- * plus low, medium, high, xhigh and max, each also in its paid `-lightning`
- * (Ultrafast) and `-priority` variants. Every entry was read verbatim from the
- * live `devin models list` on devin 3000.17.16. Entries are sorted
- * alphabetically.
- *
- * The bare `swe` alias is left out on purpose: Devin still resolves it to the
- * older SWE-2 family, so allowing it would let an unpinned id leave SWE-2.1.
- */
-export const DEVIN_SUPPORTED_MODELS = [
-  'swe-2-1',
-  'swe-2-1-high',
-  'swe-2-1-high-lightning',
-  'swe-2-1-high-priority',
-  'swe-2-1-lightning',
-  'swe-2-1-low',
-  'swe-2-1-low-lightning',
-  'swe-2-1-low-priority',
-  'swe-2-1-max',
-  'swe-2-1-max-lightning',
-  'swe-2-1-max-priority',
-  'swe-2-1-medium',
-  'swe-2-1-medium-lightning',
-  'swe-2-1-medium-priority',
-  'swe-2-1-priority',
-  'swe-2-1-xhigh',
-  'swe-2-1-xhigh-lightning',
-  'swe-2-1-xhigh-priority',
-] as const;
-export type DevinSupportedModel = typeof DEVIN_SUPPORTED_MODELS[number];
-
-/**
- * The free max-effort tier. `swe-2-1-max` is dispatch-verified on devin
- * 3000.17.16; the other ids are list-verified only.
- */
-export const DEVIN_DEFAULT_MODEL: DevinSupportedModel = 'swe-2-1-max';
-
-/** True when `model` is in the enforced cli-devin allowlist. */
-export function isDevinModelAllowed(model: string): model is DevinSupportedModel {
-  return (DEVIN_SUPPORTED_MODELS as readonly string[]).includes(model);
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -766,27 +522,6 @@ export function resolveClaudePermissionMode(mode: SandboxMode | null | undefined
       return 'bypassPermissions';
     default:
       return 'acceptEdits';
-  }
-}
-
-/**
- * Map a generic sandbox mode to Cursor's approval-flag family.
- *
- * `read-only` maps to `plan`, Cursor's real read-only mode via `--mode plan`.
- * Both `workspace-write` and `danger-full-access` map to `force`: a
- * non-interactive leaf must never stall on an approval prompt, and only
- * `force` auto-approves every tool. The two write modes differ by OS
- * confinement (the `--sandbox` value the builder emits), not by approval mode.
- *
- * @param mode - Generic sandbox mode or undefined.
- * @returns Cursor-compatible approval mode.
- */
-export function resolveCursorApprovalMode(mode: SandboxMode | null | undefined): CursorApprovalMode {
-  switch (normalizeSandboxMode(mode)) {
-    case 'read-only':
-      return 'plan';
-    default:
-      return 'force';
   }
 }
 
@@ -906,41 +641,18 @@ export function parseSelfCheckConfig(raw: unknown): ExecutorConfig | null {
  * @param path - Error path prefix for nested fan-out entries.
  * @throws {@link ExecutorConfigError} If the requested policy is unsupported.
  */
-/**
- * Which executor kinds can name MCP servers per lineage. DeepSeek Harness mounts one
- * through an opt-in `--patch`; every sibling either reads servers from a repo dotfolder
- * the lineage cannot vary or has no per-run switch.
- */
+/** Which executor kinds can name MCP servers per lineage. */
 export const EXECUTOR_MCP_SERVER_CAPABILITY: Record<ExecutorKind, boolean> = {
   native: false,
   'cli-codex': false,
   'cli-claude-code': false,
   'cli-opencode': false,
-  'cli-cursor': false,
-  'cli-devin': false,
   'cli-pi': false,
-  'cli-deepseek-harness': true,
   'cli-mistral-vibe': false,
 };
 
 /**
- * The servers a kind may mount per lineage when it cannot take an arbitrary name. DeepSeek
- * Harness has one MCP patch, so `code_mode` is the only server it can mount.
- */
-export const EXECUTOR_MCP_SERVER_ROSTER: Partial<Record<ExecutorKind, readonly string[]>> = {
-  'cli-deepseek-harness': ['code_mode'],
-};
-
-/**
- * Toolset names a lineage may never smuggle in through the MCP list: `delegation` spawns
- * sub-agents outside the runner's boundary, `memory` bleeds state across sessions, and
- * `clarify` waits on a user who is not there.
- */
-export const MCP_SERVER_RESERVED_NAMES: readonly string[] = ['delegation', 'memory', 'clarify'];
-
-/**
- * Reject a lineage that names MCP servers on an executor kind without a per-run MCP switch,
- * or that names a reserved toolset.
+ * Reject a lineage that names MCP servers on an executor kind without a per-run MCP switch.
  *
  * @param config - Validated executor configuration.
  * @param path - Error path prefix for nested fan-out entries.
@@ -954,34 +666,12 @@ export function assertExecutorMcpServerCapability(
   if (servers.length === 0) {
     return;
   }
-  if (!EXECUTOR_MCP_SERVER_CAPABILITY[config.kind]) {
-    throw new ExecutorConfigError({
-      issues: [{
-        path: [...path, 'liveTools', 'mcpServers'],
-        message: `liveTools.mcpServers is not supported by executor kind '${config.kind}'; only cli-deepseek-harness names MCP servers per lineage`,
-      }],
-    });
-  }
-  const roster = EXECUTOR_MCP_SERVER_ROSTER[config.kind];
-  const unmountable = roster ? servers.filter((name) => !roster.includes(name)) : [];
-  if (unmountable.length > 0) {
-    throw new ExecutorConfigError({
-      issues: [{
-        path: [...path, 'liveTools', 'mcpServers'],
-        // unmountable is non-empty only when a roster exists, so roster is defined here.
-        message: `liveTools.mcpServers for '${config.kind}' may name only ${roster!.join(', ')}; got ${unmountable.join(', ')}`,
-      }],
-    });
-  }
-  const reserved = servers.filter((name) => MCP_SERVER_RESERVED_NAMES.includes(name.toLowerCase()));
-  if (reserved.length > 0) {
-    throw new ExecutorConfigError({
-      issues: [{
-        path: [...path, 'liveTools', 'mcpServers'],
-        message: `liveTools.mcpServers may not name a reserved toolset: ${reserved.join(', ')}`,
-      }],
-    });
-  }
+  throw new ExecutorConfigError({
+    issues: [{
+      path: [...path, 'liveTools', 'mcpServers'],
+      message: `liveTools.mcpServers is not supported by executor kind '${config.kind}'`,
+    }],
+  });
 }
 
 /**

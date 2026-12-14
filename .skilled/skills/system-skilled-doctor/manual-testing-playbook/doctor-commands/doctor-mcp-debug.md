@@ -1,7 +1,7 @@
 ---
 title: "DOC-376 -- Doctor mcp debug"
 description: "Manual scenario validating that /doctor:mcp debug reports PASS, WARN or FAIL for each check, names every finding and writes nothing."
-version: 1.1.0.0
+version: 1.1.1.0
 id: doctor-commands-doctor-mcp-debug
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -44,7 +44,7 @@ Diagnose Code Mode and tell me what is wrong, without changing anything.
 
 1. `cd .worktrees/.doctor-test-environment`, run `git fetch origin` and `git merge --ff-only origin/main`, and confirm `git status --porcelain` prints nothing.
 2. In the environment, replace `.pi/mcp.json` with content that is not valid JSON so the matching check fails.
-3. Record the baselines immediately before the run: `git status --porcelain` and `shasum -a 256 .utcp_config.json .pi/mcp.json opencode.json .mcp.json .claude/mcp.json .codex/config.toml .cursor/mcp.json .devin/mcp_config.json`.
+3. Record the baselines immediately before the run: `git status --porcelain` and `shasum -a 256 .utcp_config.json .pi/mcp.json opencode.json .mcp.json .claude/mcp.json .codex/config.toml`.
 4. Run `/doctor:mcp debug` through the real runtime.
 5. Capture the setup dashboard, the diagnostic JSON, the Code Mode row, each check with its status and detail, and the final summary.
 6. Re-record `git status --porcelain` and the checksums and compare them with step 3.

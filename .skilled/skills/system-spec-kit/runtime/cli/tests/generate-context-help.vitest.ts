@@ -14,17 +14,17 @@ describe('generate-context --help planner mode copy', () => {
 });
 
 describe('generate-context --runtime', () => {
-  const runtimes = ['claude', 'codex', 'opencode', 'pi', 'devin', 'dsh', 'vibe'] as const;
+  const runtimes = ['claude', 'codex', 'opencode', 'pi', 'vibe'] as const;
 
   it('documents the runtime flag, every slug and the continuity pointer in help', () => {
     expect(HELP_TEXT).toContain('--runtime <slug>');
     expect(HELP_TEXT).toContain('session_ref');
-    for (const runtime of [...runtimes, 'cursor']) {
+    for (const runtime of runtimes) {
       expect(HELP_TEXT).toContain(runtime);
     }
   });
 
-  it.each([...runtimes, 'cursor'])('accepts the known runtime slug %s', async (runtime) => {
+  it.each(runtimes)('accepts the known runtime slug %s', async (runtime) => {
     const parsed = await parseArguments([
       '--json',
       '{"specFolder":"specs/001-fixture"}',

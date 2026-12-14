@@ -44,7 +44,7 @@ Frontier node F-1-004 (depth 1), closing pass. Iterations 1 and 2 built the inve
 
 - **Treating the four deferred capabilities (d)-(g) as parity failures.** Each is deferred by name with a reason in its own phase, and 002's skip list already rules out the larger versions. They are limits to state, not gaps to close.
 - **Cutting phase 003 entirely.** The operator decision of 2026-11-25 chose the Rust screen over a web page or a desktop app (`specs/system-skilled-bots/002-openbot-parity-research/research/research.md:157`), so the crate is authorised scope; only its CI job is cuttable.
-- **Cutting phase 005's memory bound.** The 60-entry and 3,600-byte bound is OpenGhost's measured shape (`specs/system-skilled-bots/context/OpenGhost-main/memory.js:11`), not an invented one.
+- **Cutting phase 005's memory bound.** The 60-entry and 3,600-byte bound is OpenGhost's measured shape (`specs/system-skilled-bots/context/repositories/OpenGhost-main/memory.js:11`), not an invented one.
 
 ## Dead Ends
 
@@ -70,7 +70,7 @@ Frontier node F-1-004 (depth 1), closing pass. Iterations 1 and 2 built the inve
 - `.skilled/skills/system-skilled-bots/runtime/lib/answer.ts:61-93`
 - `.skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:143-151`
 - `.skilled/commands/doctor/scripts/mcp-doctor-lib.sh:291`
-- `specs/system-skilled-bots/context/OpenGhost-main/memory.js:11`
+- `specs/system-skilled-bots/context/repositories/OpenGhost-main/memory.js:11`
 
 ## Assessment
 

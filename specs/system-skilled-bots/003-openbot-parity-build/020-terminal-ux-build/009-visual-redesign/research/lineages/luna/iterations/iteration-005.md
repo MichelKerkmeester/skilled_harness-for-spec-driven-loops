@@ -21,7 +21,7 @@ Frontier node F-3-008 (depth 3, scope .skilled/crates/bots-tui/src/view/panes.rs
 
 3. Mono mode is enabled by non-empty `NO_COLOR` or `TERM=dumb`, and `--ascii` selects ASCII markers, focus and separators. This keeps the visual grammar readable without hue or Unicode; status words and explicit `n deny`, `y approve once`, `Enter` and `Esc` labels must remain visible after any compact reflow. [SOURCE: .skilled/crates/bots-tui/src/lib.rs:88-104,213-227] [SOURCE: .skilled/crates/bots-tui/src/theme.rs:104-108,157-195,221-249] [SOURCE: .skilled/crates/bots-tui/src/keys.rs:505-632]
 
-4. The useful mobile transfer is content order: a one-column list with Needs you first, a single selected item, then readable context before a distinct decision. At 24x8 that sequence must be staged across existing list/detail navigation and existing actions; it cannot be shown as two columns or as a multi-row dock. A full approval context needs a larger body or a responsive shell that yields rows to it. [SOURCE: specs/system-skilled-bots/context/orca-main/mobile/src/bots/items/MobileBotItemsTab.tsx:139-203,228-273] [SOURCE: specs/system-skilled-bots/context/orca-main/mobile/src/bots/items/MobileBotItemPage.tsx:293-350,366-378] [SOURCE: specs/system-skilled-bots/context/orca-main/mobile/src/session/native-chat/input/prompts/MobileNativeChatPermission.tsx:99-188,194-204] [SOURCE: .skilled/crates/bots-tui/src/view/overlay.rs:320-363]
+4. The useful mobile transfer is content order: a one-column list with Needs you first, a single selected item, then readable context before a distinct decision. At 24x8 that sequence must be staged across existing list/detail navigation and existing actions; it cannot be shown as two columns or as a multi-row dock. A full approval context needs a larger body or a responsive shell that yields rows to it. [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/mobile/src/bots/items/MobileBotItemsTab.tsx:139-203,228-273] [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/mobile/src/bots/items/MobileBotItemPage.tsx:293-350,366-378] [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/mobile/src/session/native-chat/input/prompts/MobileNativeChatPermission.tsx:99-188,194-204] [SOURCE: .skilled/crates/bots-tui/src/view/overlay.rs:320-363]
 
 5. The prompt's reference to an approved 020.001 key map does not match the checked-in child state: its spec says its `design/key-map.md` is not present and names the approved 016.004 map as the baseline that stays approved. Keep recommendations key-neutral and grounded in current `keys.rs`; any future key change belongs in the 020.001 approval path. [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/001-key-map-delta/spec.md:42-51,68-81] [SOURCE: .skilled/crates/bots-tui/src/keys.rs:505-632]
 
@@ -62,9 +62,9 @@ Frontier node F-3-008 (depth 3, scope .skilled/crates/bots-tui/src/view/panes.rs
 - .skilled/crates/bots-tui/src/theme.rs:104-108,157-195,221-249
 - .skilled/crates/bots-tui/src/keys.rs:505-632
 - .skilled/crates/bots-tui/tests/panes.rs:149-167,322-345
-- specs/system-skilled-bots/context/orca-main/mobile/src/bots/items/MobileBotItemsTab.tsx:139-203,228-273
-- specs/system-skilled-bots/context/orca-main/mobile/src/bots/items/MobileBotItemPage.tsx:293-350,366-378
-- specs/system-skilled-bots/context/orca-main/mobile/src/session/native-chat/input/prompts/MobileNativeChatPermission.tsx:99-188,194-204
+- specs/system-skilled-bots/context/repositories/orca-main/mobile/src/bots/items/MobileBotItemsTab.tsx:139-203,228-273
+- specs/system-skilled-bots/context/repositories/orca-main/mobile/src/bots/items/MobileBotItemPage.tsx:293-350,366-378
+- specs/system-skilled-bots/context/repositories/orca-main/mobile/src/session/native-chat/input/prompts/MobileNativeChatPermission.tsx:99-188,194-204
 - specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/001-key-map-delta/spec.md:42-51,68-81
 - .skilled/commands/deep/assets/deep-research.yaml:170-178,1099-1119
 

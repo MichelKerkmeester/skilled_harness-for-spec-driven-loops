@@ -18,9 +18,9 @@
     ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:249",
     ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:57",
     ".skilled/bin/bots.cjs:54",
-    "specs/system-skilled-bots/context/rakazo-main/docs/bot-secrets.md:37",
-    "specs/system-skilled-bots/context/turnstone-main/docs/oauth-storage.md:8",
-    "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:4375"
+    "specs/system-skilled-bots/context/repositories/rakazo-main/docs/bot-secrets.md:37",
+    "specs/system-skilled-bots/context/repositories/turnstone-main/docs/oauth-storage.md:8",
+    "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:4375"
   ],
   "edgeCase": "ambiguous-input"
 }

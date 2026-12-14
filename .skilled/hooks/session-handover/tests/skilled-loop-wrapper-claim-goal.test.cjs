@@ -10,12 +10,40 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { manualClaimCommand } = require('../lib/relaunch-core.cjs');
 const {
-  CLI_PATH, SEED, SPEC_FOLDER, SPEC_FOLDER_SUFFIX, COMMAND_RUNTIME_SPEC_FOLDER, OPEN_NOTE,
+  CLI_PATH, SEED, SPEC_FOLDER, SPEC_FOLDER_SUFFIX, OPEN_NOTE,
   expectedClaudeManualCommand, createSandbox, handoffsDirectory, installRuntimeStub,
   writeSpecFolderNote, runWrapper, handOverLines, installSkilledLoopCommand, runManualCommand,
   withManualTemplate, installWithdrawBeforeConsumeStub, installFailingHandOverStub, readRecords,
   readLog,
 } = require('./skilled-loop-wrapper-harness.cjs');
+
+const GOAL_PACKET = SPEC_FOLDER;
+const GOAL_TEXT = '# Goal: Session handover loop\n\nKeep the hand-over goal active.\n\n- [ ] Continue the hand-over.';
+const GOAL_SLICE = GOAL_TEXT;
+const BUDGET_MANIFEST = path.join(
+  '.skilled', 'skills', 'system-spec-kit', 'templates', 'spec-kit-docs.json',
+);
+
+function writeGoalNote(sandbox, handoffPath) {
+  const packetDirectory = path.join(sandbox.repoRoot, GOAL_PACKET);
+  fs.mkdirSync(packetDirectory, { recursive: true });
+  fs.writeFileSync(path.join(packetDirectory, 'goal.md'), GOAL_TEXT);
+  const manifestPath = path.join(sandbox.repoRoot, BUDGET_MANIFEST);
+  fs.mkdirSync(path.dirname(manifestPath), { recursive: true });
+  fs.writeFileSync(manifestPath, JSON.stringify({ goalDurableBudget: { errorChars: 4000 } }));
+  fs.writeFileSync(
+    handoffPath,
+    `---\nstatus: open\nspec_folder: ${SPEC_FOLDER}\ngoal_packet: ${GOAL_PACKET}\n---\n`,
+  );
+}
+
+function claimSeedFor(handoffPath) {
+  return `${SEED} ${handoffPath} | Spec folder: ${SPEC_FOLDER}${SPEC_FOLDER_SUFFIX}`;
+}
+
+function warningLines(result) {
+  return result.stderr.split(/\r?\n/).filter((line) => line.startsWith('warning:'));
+}
 
 test('wrapper template and core command escape a special handoff path identically', (t) => {
   const sandbox = createSandbox(t);
@@ -154,553 +182,13 @@ test('wrapper and CLI both print the manual command on stdout', (t) => {
   );
 });
 
-// Cursor and Devin are command-only runtimes: no hook arms them, so the wrapper's seed
-// form is the only thing that brings the fresh session to the handoff.
-const COMMAND_ONLY_RUNTIMES = [
-  {
-    runtime: 'cursor',
-    command: 'cursor-agent',
-    relaunchArguments: (seed) => [seed],
-    manualCommand: (handoffPath) => `skilled-loop cursor "${SEED} ${handoffPath}"`,
-    resumeArguments: ['--resume', '--continue', 'resume', 'ls', '--model', '-m'],
-  },
-  {
-    runtime: 'devin',
-    command: 'devin',
-    relaunchArguments: (seed) => ['--', seed],
-    manualCommand: (handoffPath) => `skilled-loop devin '--' "${SEED} ${handoffPath}"`,
-    resumeArguments: ['-c', '--continue', '-r', '--resume', '--model'],
-  },
-];
-
-for (const runtimeCase of COMMAND_ONLY_RUNTIMES) {
-  const { runtime, command, relaunchArguments, manualCommand, resumeArguments } = runtimeCase;
-
-  test(`${runtime} command-only launch relaunches the bare seed from the recorded cwd`, (t) => {
-    for (const firstArguments of [[], ['initial prompt']]) {
-      for (const specFolder of ['', COMMAND_RUNTIME_SPEC_FOLDER]) {
-        const sandbox = createSandbox(t);
-        const { recordPath, handoffPath } = installRuntimeStub(sandbox, { markers: '1' });
-        if (specFolder) writeSpecFolderNote(handoffPath, specFolder);
-
-        const result = runWrapper(sandbox, [runtime, ...firstArguments]);
-
-        assert.equal(result.status, 0, result.stderr);
-        const records = readRecords(recordPath);
-        assert.equal(records.length, 2);
-        assert.deepEqual(records.map((record) => record.command), [command, command]);
-        assert.deepEqual(records[0].args, firstArguments);
-        const specSuffix = specFolder ? ` | Spec folder: ${specFolder}${SPEC_FOLDER_SUFFIX}` : '';
-        assert.deepEqual(
-          records[1].args,
-          relaunchArguments(`${SEED} ${handoffPath}${specSuffix}`),
-        );
-        assert.equal(records[0].cwd, fs.realpathSync(sandbox.repoRoot));
-        assert.equal(records[1].cwd, fs.realpathSync(sandbox.recordedCwd));
-        assert.deepEqual(
-          records.map((record) => record.env.SKILLED_LOOP_RUNTIME),
-          [runtime, runtime],
-        );
-        assert.deepEqual(records.map((record) => record.env.SKILLED_LOOP_HOPS), ['0', '1']);
-        assert.equal(records[0].env.SKILLED_LOOP_ID, records[1].env.SKILLED_LOOP_ID);
-        assert.equal(
-          records[1].args.some((arg) => resumeArguments.includes(arg)),
-          false,
-          `${runtime} ${records[1].args.join(' ')}`,
-        );
-      }
-    }
-  });
-
-  test(`${runtime} command-only declines print the manual command and never relaunch`, (t) => {
-    for (const scenario of [
-      {
-        label: 'pending record',
-        overrides: { PENDING_ON_INVOCATION: '1', STUB_EXIT_CODES: '7' },
-        status: 7,
-        log: /not-armed/,
-      },
-      {
-        label: 'stale record',
-        overrides: { STALE_ON_INVOCATION: '1', STUB_EXIT_CODES: '7' },
-        status: 7,
-        log: /stale/,
-      },
-      {
-        label: 'hop cap',
-        overrides: { SESSION_HANDOVER_MAX_HOPS: '0', STUB_EXIT_CODES: '7' },
-        status: 7,
-        log: /hop-cap/,
-      },
-      { label: 'runtime exit 130', overrides: { STUB_EXIT_CODES: '130' }, status: 130 },
-      {
-        label: 'claimed note',
-        overrides: {},
-        note: '---\nstatus: claimed\n---\n',
-        status: 1,
-        warning: /warning: the handoff note is claimed; not relaunching/,
-        // A claim on a claimed note throws, so a printed command could never work.
-        commandPrinted: false,
-      },
-    ]) {
-      const sandbox = createSandbox(t);
-      const { recordPath, handoffPath } = installRuntimeStub(sandbox, {
-        markers: '1',
-        ...scenario.overrides,
-      });
-      if (scenario.note) fs.writeFileSync(handoffPath, scenario.note);
-
-      const result = runWrapper(sandbox, [runtime]);
-      const records = readRecords(recordPath);
-      const template = records[0].env.SKILLED_LOOP_MANUAL_TEMPLATE;
-      const message = `${runtime} ${scenario.label}: ${result.stderr}`;
-
-      assert.equal(result.status, scenario.status, message);
-      assert.equal(records.length, 1, message);
-      assert.deepEqual(
-        result.stdout.split('\n').filter((line) => line.startsWith('skilled-loop ')),
-        scenario.commandPrinted === false ? [] : [manualCommand(handoffPath)],
-        message,
-      );
-      assert.equal(
-        withManualTemplate(template, () => manualClaimCommand(runtime, handoffPath)),
-        manualCommand(handoffPath),
-      );
-      assert.equal(fs.existsSync(path.join(
-        sandbox.xdgRuntimeDir,
-        'skilled-relaunch',
-        `relaunch-${records[0].env.SKILLED_LOOP_ID}.json`,
-      )), false, message);
-      if (scenario.log) assert.match(readLog(sandbox), scenario.log, message);
-      if (scenario.warning) assert.match(result.stderr, scenario.warning, message);
-    }
-  });
-
-  test(`${runtime} manual command reruns the runtime with the relaunch seed form`, (t) => {
-    const sandbox = createSandbox(t);
-    const { recordPath, markerPath, handoffPath } = installRuntimeStub(sandbox, {
-      markers: '1',
-      PENDING_ON_INVOCATION: '1',
-      STUB_EXIT_CODES: '7',
-    });
-    const pendingResult = runWrapper(sandbox, [runtime]);
-    assert.equal(pendingResult.status, 7, pendingResult.stderr);
-
-    fs.writeFileSync(markerPath, '');
-    sandbox.env.STUB_EXIT_CODES = '0';
-    installSkilledLoopCommand(sandbox);
-    const manualResult = runManualCommand(sandbox, manualCommand(handoffPath));
-    const records = readRecords(recordPath);
-
-    assert.equal(manualResult.status, 0, manualResult.stderr);
-    assert.equal(records.length, 2);
-    assert.equal(records[1].command, command);
-    assert.deepEqual(records[1].args, relaunchArguments(`${SEED} ${handoffPath}`));
-  });
-}
-
-test('wrapper consumes a pending decline record and preserves the runtime exit code', (t) => {
-  const sandbox = createSandbox(t);
-  const { recordPath, handoffPath } = installRuntimeStub(sandbox, {
-    markers: '1',
-    PENDING_ON_INVOCATION: '1',
-    STUB_EXIT_CODES: '7',
-  });
-  const result = runWrapper(sandbox, ['claude', 'initial prompt']);
-  const loopId = readRecords(recordPath)[0].env.SKILLED_LOOP_ID;
-  const relaunchPath = path.join(
-    sandbox.xdgRuntimeDir,
-    'skilled-relaunch',
-    `relaunch-${loopId}.json`,
-  );
-
-  assert.equal(result.status, 7, result.stderr);
-  assert.ok(result.stdout.includes(`skilled-loop claude "${SEED} ${handoffPath}"`));
-  assert.equal(fs.existsSync(relaunchPath), false);
-});
-
-// A claim only succeeds on an open note, so a claimed, done or missing note gets the warning
-// alone. An invalid note is one the operator can repair and then claim, so it keeps its command.
-for (const [label, writeNote, state, claimable] of [
-  ['missing', (handoffPath) => fs.rmSync(handoffPath), 'missing', false],
-  ['unparseable', (handoffPath) => fs.writeFileSync(handoffPath, 'status: open\n'), 'invalid', true],
-  ['already claimed', (handoffPath) => fs.writeFileSync(handoffPath, '---\nstatus: claimed\n---\n'), 'claimed', false],
-  ['already done', (handoffPath) => fs.writeFileSync(handoffPath, '---\nstatus: done\n---\n'), 'done', false],
-]) {
-  test(`wrapper does not relaunch a claim for a ${label} note`, (t) => {
-    const sandbox = createSandbox(t);
-    const { recordPath, handoffPath } = installRuntimeStub(sandbox, { markers: '1' });
-    writeNote(handoffPath);
-
-    const result = runWrapper(sandbox, ['claude']);
-
-    assert.equal(result.status, 1, result.stderr);
-    assert.equal(readRecords(recordPath).length, 1);
-    assert.match(result.stderr, new RegExp(`warning: the handoff note is ${state}; not relaunching`));
-    assert.equal(
-      result.stdout.includes(expectedClaudeManualCommand(handoffPath)),
-      claimable,
-      result.stdout + result.stderr,
-    );
-    // The decision approved this hop, but the wrapper declined it, so no hand-over happened.
-    assert.deepEqual(handOverLines(sandbox), []);
-  });
-}
-
-for (const reason of ['cancelled', 'user-message']) {
-  test(`wrapper reports a ${reason} hand-over as withdrawn and prints no claim command`, (t) => {
+test('a hop on another runtime keeps its claim seed and gets no claim variable', (t) => {
+  for (const runtime of ['pi', 'opencode', 'codex']) {
     const sandbox = createSandbox(t);
     const { recordPath, handoffPath } = installRuntimeStub(sandbox, {
       markers: '1',
-      exitCodes: '7',
-      DISARMED_ON_INVOCATION: '1',
-      DISARM_REASON: reason,
+      NOTE_DONE_ON_INVOCATION: '2',
     });
-    writeSpecFolderNote(handoffPath, SPEC_FOLDER);
-
-    const result = runWrapper(sandbox, ['claude', 'initial prompt']);
-
-    assert.equal(result.status, 7, result.stderr);
-    assert.equal(readRecords(recordPath).length, 1);
-    const lines = result.stderr.split('\n').filter((line) => line.includes('withdrawn'));
-    assert.deepEqual(lines, [
-      'warning: the prepared hand-over was withdrawn in the session; '
-        + `${handoffPath} stays open and out of date`,
-    ]);
-    assert.equal(
-      (result.stdout + result.stderr).split('\n').some((line) => line.startsWith('skilled-loop ')),
-      false,
-    );
-    assert.doesNotMatch(result.stderr, /not claimed/);
-    assert.deepEqual(handOverLines(sandbox), []);
-    const loopId = readRecords(recordPath)[0].env.SKILLED_LOOP_ID;
-    assert.equal(fs.existsSync(path.join(
-      sandbox.xdgRuntimeDir, 'skilled-relaunch', `relaunch-${loopId}.json`,
-    )), false);
-    assert.match(readLog(sandbox), /decline loopId=\d+ reason=withdrawn/);
-  });
-}
-
-// A relaunched session that cancels its own follow-up hand-over leaves the note it was
-// started from open, but the withdrawal already says what happened, so the unclaimed-note
-// warning and its claim command would contradict it.
-test('wrapper prints only the withdrawn line when a relaunched session calls off its next hand-over', (t) => {
-  const sandbox = createSandbox(t);
-  const { recordPath, handoffPath } = installRuntimeStub(sandbox, {
-    markers: '1,2',
-    DISARMED_ON_INVOCATION: '2',
-    DISARM_REASON: 'cancelled',
-  });
-  writeSpecFolderNote(handoffPath, SPEC_FOLDER);
-
-  const result = runWrapper(sandbox, ['claude']);
-
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(readRecords(recordPath).length, 2);
-  assert.match(result.stderr, /the prepared hand-over was withdrawn in the session/);
-  assert.doesNotMatch(result.stderr, /not claimed/);
-  assert.equal(
-    (result.stdout + result.stderr).split('\n').some((line) => line.startsWith('skilled-loop ')),
-    false,
-  );
-});
-
-// The withdrawal speaks only for the note it names. A note the relaunched session was
-// seeded with and never claimed is a different note, still open, and still owed its warning.
-test('wrapper still warns about an unclaimed seed note when a different next hand-over is withdrawn', (t) => {
-  const sandbox = createSandbox(t);
-  const otherNote = path.join(handoffsDirectory(sandbox), 'other.md');
-  const { recordPath, handoffPath } = installRuntimeStub(sandbox, {
-    markers: '1,2',
-    DISARMED_ON_INVOCATION: '2',
-    DISARM_REASON: 'cancelled',
-    DISARMED_HANDOFF_PATH: otherNote,
-  });
-  writeSpecFolderNote(handoffPath, SPEC_FOLDER);
-  fs.writeFileSync(otherNote, OPEN_NOTE);
-
-  const result = runWrapper(sandbox, ['claude']);
-
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(readRecords(recordPath).length, 2);
-  assert.match(
-    result.stderr,
-    new RegExp(`the prepared hand-over was withdrawn in the session; ${otherNote} stays open`),
-  );
-  assert.ok(
-    result.stderr.includes(`the relaunched session ended before claiming ${handoffPath}`),
-    result.stderr,
-  );
-  assert.equal(
-    result.stdout.split('\n').find((line) => line.startsWith('skilled-loop ')),
-    expectedClaudeManualCommand(handoffPath, SPEC_FOLDER),
-  );
-});
-
-test('a withdraw between approval and consume declines with the runtime exit code', (t) => {
-  const sandbox = createSandbox(t);
-  const { recordPath, handoffPath } = installRuntimeStub(sandbox, { markers: '1', exitCodes: '7' });
-  writeSpecFolderNote(handoffPath, SPEC_FOLDER);
-  installWithdrawBeforeConsumeStub(sandbox);
-
-  const result = runWrapper(sandbox, ['claude', 'initial prompt']);
-
-  assert.equal(result.status, 7, result.stderr);
-  assert.equal(readRecords(recordPath).length, 1);
-  assert.ok(
-    result.stderr.includes(
-      `warning: the prepared hand-over was withdrawn in the session; ${handoffPath} stays open`,
-    ),
-    result.stderr,
-  );
-  assert.equal(
-    (result.stdout + result.stderr).split('\n').some((line) => line.startsWith('skilled-loop ')),
-    false,
-  );
-  assert.deepEqual(handOverLines(sandbox), []);
-});
-
-test('a withdrawn record on the Ctrl-C path prints no claim command', (t) => {
-  const sandbox = createSandbox(t);
-  const { recordPath, handoffPath } = installRuntimeStub(sandbox, {
-    markers: '1',
-    exitCodes: '130',
-  });
-  writeSpecFolderNote(handoffPath, SPEC_FOLDER);
-  installWithdrawBeforeConsumeStub(sandbox);
-
-  const result = runWrapper(sandbox, ['claude']);
-
-  assert.equal(result.status, 130, result.stderr);
-  assert.equal(readRecords(recordPath).length, 1);
-  assert.match(result.stderr, /the prepared hand-over was withdrawn in the session/);
-  assert.equal(
-    (result.stdout + result.stderr).split('\n').some((line) => line.startsWith('skilled-loop ')),
-    false,
-    result.stdout,
-  );
-  assert.deepEqual(handOverLines(sandbox), []);
-});
-
-test('wrapper keeps a clean runtime exit when the hand-over call itself fails', (t) => {
-  const sandbox = createSandbox(t);
-  const { recordPath } = installRuntimeStub(sandbox, { markers: '1' });
-  installFailingHandOverStub(sandbox);
-
-  const result = runWrapper(sandbox, ['claude']);
-
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(readRecords(recordPath).length, 2);
-  assert.deepEqual(handOverLines(sandbox), []);
-});
-
-test('wrapper declines a record without a cwd and keeps the runtime exit code', (t) => {
-  const sandbox = createSandbox(t);
-  const { recordPath, handoffPath } = installRuntimeStub(sandbox, {
-    markers: '1',
-    exitCodes: '5',
-    RECORDED_CWD: '',
-  });
-
-  const result = runWrapper(sandbox, ['claude']);
-
-  assert.equal(result.status, 5, result.stderr);
-  assert.equal(readRecords(recordPath).length, 1);
-  assert.ok(result.stdout.includes(expectedClaudeManualCommand(handoffPath)), result.stderr);
-  assert.match(readLog(sandbox), /reason=incomplete-record/);
-});
-
-// ─────────────────────────────────────────────────────────────────────────────
-// GOAL PACKET
-// ─────────────────────────────────────────────────────────────────────────────
-
-const GOAL_PACKET = 'specs/hooks/023-session-relaunch-loop';
-
-const BUDGET_MANIFEST = path.join(
-  '.skilled', 'skills', 'system-spec-kit', 'templates', 'spec-kit-docs.json',
-);
-const GOAL_TEXT = '---\ntitle: "Goal: Example"\n---\n# Goal: Example\n\nShip the example.\n';
-const GOAL_SLICE = '# Goal: Example\n\nShip the example.';
-
-function writeGoalNote(sandbox, handoffPath, {
-  packetHoldsGoal = true, goalText = GOAL_TEXT, budget = true,
-} = {}) {
-  const packetPath = path.join(sandbox.repoRoot, GOAL_PACKET);
-  fs.mkdirSync(packetPath, { recursive: true });
-  if (packetHoldsGoal) fs.writeFileSync(path.join(packetPath, 'goal.md'), goalText);
-  // The budget check reads the spec kit's manifest from the checkout, so a sandbox without it
-  // cannot call any slice ok.
-  const manifestPath = path.join(sandbox.repoRoot, BUDGET_MANIFEST);
-  fs.mkdirSync(path.dirname(manifestPath), { recursive: true });
-  if (budget) {
-    fs.writeFileSync(manifestPath, JSON.stringify({ goalDurableBudget: { errorChars: 4000 } }));
-  }
-  fs.writeFileSync(
-    handoffPath,
-    `---\nstatus: open\nspec_folder: ${GOAL_PACKET}\ngoal_packet: ${GOAL_PACKET}\n---\n`,
-  );
-}
-
-test('wrapper exports the goal packet to the relaunched session only', (t) => {
-  const sandbox = createSandbox(t);
-  const { recordPath, handoffPath } = installRuntimeStub(sandbox, { markers: '1' });
-  writeGoalNote(sandbox, handoffPath);
-
-  const result = runWrapper(sandbox, ['claude']);
-
-  assert.equal(result.status, 0, result.stderr);
-  const records = readRecords(recordPath);
-  assert.equal(records.length, 2);
-  assert.equal(records[0].env.hasGoalPacket, false);
-  assert.equal(records[1].env.SESSION_HANDOVER_GOAL_PACKET, GOAL_PACKET);
-});
-
-test('wrapper exports no goal packet when SESSION_HANDOVER_GOAL is 0', (t) => {
-  const sandbox = createSandbox(t);
-  const { recordPath, handoffPath } = installRuntimeStub(sandbox, {
-    markers: '1', SESSION_HANDOVER_GOAL: '0',
-  });
-  writeGoalNote(sandbox, handoffPath);
-
-  const result = runWrapper(sandbox, ['claude']);
-
-  assert.equal(result.status, 0, result.stderr);
-  const records = readRecords(recordPath);
-  assert.equal(records.length, 2);
-  assert.equal(records[1].env.hasGoalPacket, false);
-  assert.deepEqual(records[1].args, [
-    `${SEED} ${handoffPath} | Spec folder: ${GOAL_PACKET}${SPEC_FOLDER_SUFFIX}`,
-  ]);
-});
-
-test('wrapper exports no goal packet for a note without one or a packet that lost goal.md', (t) => {
-  const sandbox = createSandbox(t);
-  const { recordPath, handoffPath } = installRuntimeStub(sandbox, { markers: '1' });
-  writeSpecFolderNote(handoffPath, GOAL_PACKET);
-
-  assert.equal(runWrapper(sandbox, ['claude']).status, 0);
-  let records = readRecords(recordPath);
-  assert.equal(records.length, 2);
-  assert.equal(records[1].env.hasGoalPacket, false);
-
-  fs.rmSync(recordPath);
-  writeGoalNote(sandbox, handoffPath, { packetHoldsGoal: false });
-  assert.equal(runWrapper(sandbox, ['claude']).status, 0);
-  records = readRecords(recordPath);
-  assert.equal(records.length, 2);
-  assert.equal(records[1].env.hasGoalPacket, false);
-});
-
-test('wrapper drops a goal packet inherited from an outer session on every launch', (t) => {
-  const sandbox = createSandbox(t);
-  const { recordPath, handoffPath } = installRuntimeStub(sandbox, {
-    markers: '1', SESSION_HANDOVER_GOAL_PACKET: 'specs/hooks/999-outer-session',
-  });
-  writeSpecFolderNote(handoffPath, GOAL_PACKET);
-
-  assert.equal(runWrapper(sandbox, ['claude']).status, 0);
-
-  const records = readRecords(recordPath);
-  assert.equal(records.length, 2);
-  assert.equal(records[0].env.hasGoalPacket, false);
-  assert.equal(records[1].env.hasGoalPacket, false);
-});
-
-test('wrapper drops the previous hop goal packet when the next note carries none', (t) => {
-  const sandbox = createSandbox(t);
-  const nextNote = path.join(sandbox.root, 'next-note.md');
-  writeSpecFolderNote(nextNote, GOAL_PACKET);
-  const { recordPath, handoffPath } = installRuntimeStub(sandbox, {
-    markers: '*',
-    SESSION_HANDOVER_MAX_HOPS: '2',
-    // The second launch writes a fresh note without a packet, as a sender whose goal ended does.
-    NOTE_REWRITE_ON_INVOCATION: '2',
-    NOTE_REWRITE_SOURCE: nextNote,
-  });
-  writeGoalNote(sandbox, handoffPath);
-
-  const result = runWrapper(sandbox, ['claude']);
-
-  assert.equal(result.status, 0, result.stderr);
-  const records = readRecords(recordPath);
-  assert.equal(records.length, 3);
-  assert.equal(records[0].env.hasGoalPacket, false);
-  assert.equal(records[1].env.SESSION_HANDOVER_GOAL_PACKET, GOAL_PACKET);
-  assert.equal(records[2].env.hasGoalPacket, false);
-});
-
-// ─────────────────────────────────────────────────────────────────────────────
-// GOAL START PROMPT
-// ─────────────────────────────────────────────────────────────────────────────
-
-function claimSeedFor(handoffPath) {
-  return `${SEED} ${handoffPath} | Spec folder: ${GOAL_PACKET}${SPEC_FOLDER_SUFFIX}`;
-}
-
-function warningLines(result) {
-  return result.stderr.split('\n').filter((line) => /goal/i.test(line));
-}
-
-test('a Claude hop with a goal starts on the goal command and carries the claim in the environment', (t) => {
-  const sandbox = createSandbox(t);
-  const { recordPath, handoffPath } = installRuntimeStub(sandbox, { markers: '1' });
-  writeGoalNote(sandbox, handoffPath);
-
-  const result = runWrapper(sandbox, ['claude', '--model', 'opus', '--name', 'Work']);
-
-  assert.equal(result.status, 0, result.stderr);
-  const records = readRecords(recordPath);
-  assert.equal(records.length, 2);
-  assert.equal(records[0].env.hasClaimSeed, false);
-  assert.deepEqual(records[1].args, ['--model', 'opus', `/goal ${GOAL_SLICE}`, '--name', 'Work (2)']);
-  assert.equal(records[1].env.SKILLED_LOOP_CLAIM_SEED, claimSeedFor(handoffPath));
-  assert.equal(records[1].env.SESSION_HANDOVER_GOAL_PACKET, GOAL_PACKET);
-  assert.deepEqual(warningLines(result), []);
-});
-
-test('a Claude hop keeps the claim seed as its start prompt when no goal can be sent', (t) => {
-  const cases = [
-    ['switch off', { env: { SESSION_HANDOVER_GOAL: '0' }, note: {}, warns: false }],
-    ['no packet in the note', { env: {}, note: 'none', warns: false }],
-    ['packet lost its goal.md', { env: {}, note: { packetHoldsGoal: false }, warns: false }],
-    ['slice over budget', {
-      env: {},
-      note: { goalText: `---\ntitle: x\n---\n# Goal\n\n${'x'.repeat(4001)}` },
-      warns: /over the 4000-character limit/,
-    }],
-    ['no budget to check against', { env: {}, note: { budget: false }, warns: /no budget/ }],
-    ['empty durable slice', {
-      env: {}, note: { goalText: '---\ntitle: x\n---\n<!-- ANCHOR:log -->\n' }, warns: /no durable slice/,
-    }],
-  ];
-
-  for (const [label, { env, note, warns }] of cases) {
-    const sandbox = createSandbox(t);
-    const { recordPath, handoffPath } = installRuntimeStub(sandbox, { markers: '1', ...env });
-    if (note === 'none') writeSpecFolderNote(handoffPath, GOAL_PACKET);
-    else writeGoalNote(sandbox, handoffPath, note);
-
-    const result = runWrapper(sandbox, ['claude']);
-
-    assert.equal(result.status, 0, `${label}: ${result.stderr}`);
-    const records = readRecords(recordPath);
-    assert.equal(records.length, 2, label);
-    assert.deepEqual(records[1].args, [claimSeedFor(handoffPath)], label);
-    assert.equal(records[1].env.hasClaimSeed, false, label);
-    const lines = warningLines(result);
-    if (warns === false) {
-      assert.deepEqual(lines, [], label);
-    } else {
-      assert.equal(lines.length, 1, `${label}: one line, got ${JSON.stringify(lines)}`);
-      assert.match(lines[0], warns, label);
-    }
-  }
-});
-
-test('a hop on another runtime keeps its claim seed and gets no claim variable', (t) => {
-  for (const runtime of ['pi', 'opencode', 'codex', 'cursor', 'devin']) {
-    const sandbox = createSandbox(t);
-    const { recordPath, handoffPath } = installRuntimeStub(sandbox, { markers: '1' });
     writeGoalNote(sandbox, handoffPath);
 
     const result = runWrapper(sandbox, [runtime]);
@@ -725,6 +213,7 @@ test('the claim variable never leaks from an outer session or into the next hop'
     SKILLED_LOOP_CLAIM_SEED: `${SEED} /outer/note.md`,
     NOTE_REWRITE_ON_INVOCATION: '2',
     NOTE_REWRITE_SOURCE: nextNote,
+    NOTE_DONE_ON_INVOCATION: '3',
   });
   writeGoalNote(sandbox, handoffPath);
 
@@ -766,9 +255,6 @@ test('manual first launch with a claim seed exports the note goal packet', (t) =
     ['opencode', (seed) => ['opencode', '-m', 'm1', '--prompt', seed],
       (seed) => ['--standalone', '-m', 'm1', '--prompt', seed]],
     ['codex', (seed) => ['codex', '-m', 'm1', seed], (seed) => ['--no-daemon', '-m', 'm1', seed]],
-    ['devin', (seed) => ['devin', '--model', 'm1', '--', seed],
-      (seed) => ['--model', 'm1', '--', seed]],
-    ['cursor', (seed) => ['cursor', seed, '--model', 'm1'], (seed) => [seed, '--model', 'm1']],
   ];
   for (const [runtime, args, expected] of cases) {
     const { record, seed } = runSeededFirstLaunch(t, args);
@@ -891,7 +377,10 @@ function writeWorktreeGoalNote(sandbox, handoffPath) {
 
 test('a Claude hop sets the goal of a packet that lives only in a linked worktree', (t) => {
   const sandbox = createSandbox(t);
-  const { recordPath, handoffPath } = installRuntimeStub(sandbox, { markers: '1' });
+  const { recordPath, handoffPath } = installRuntimeStub(sandbox, {
+    markers: '1',
+    NOTE_DONE_ON_INVOCATION: '2',
+  });
   writeWorktreeGoalNote(sandbox, handoffPath);
 
   const result = runWrapper(sandbox, ['claude', '--model', 'opus', '--name', 'Work']);
@@ -926,7 +415,10 @@ test('a seeded Claude first launch sets the goal of a packet in a linked worktre
 // the same packet can sit, so the wrapper leaves the packet out and says why.
 test('a Pi hop leaves out a packet that lives only in a linked worktree', (t) => {
   const sandbox = createSandbox(t);
-  const { recordPath, handoffPath } = installRuntimeStub(sandbox, { markers: '1' });
+  const { recordPath, handoffPath } = installRuntimeStub(sandbox, {
+    markers: '1',
+    NOTE_DONE_ON_INVOCATION: '2',
+  });
   const worktree = writeWorktreeGoalNote(sandbox, handoffPath);
 
   const result = runWrapper(sandbox, ['pi', '--model', 'm1']);

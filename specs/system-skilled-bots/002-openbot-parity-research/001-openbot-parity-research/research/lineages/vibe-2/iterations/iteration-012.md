@@ -13,13 +13,13 @@ Broadening pass. The design is settled across iterations 6 to 11, so this iterat
 
 ## Findings
 
-1. **The licences differ, and one is a hazard.** OpenBot is **MIT**; OpenMausBot, rakazo, turnstone and buzz are **Apache 2.0**; OpenGhost and hermes-muse are **MIT**; and **openhuman is GPL-3.0** — copyleft, so nothing from it can be lifted into a permissively licensed product. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/LICENSE:1] [SOURCE: specs/system-skilled-bots/context/openhuman-main/LICENSE:1]
-2. rakazo's `packages/core/src/integrations/vault.ts` is **174 lines of TypeScript**, Apache 2.0, and is the closest drop-in for the secret store's policy layer: `siteHost`, `secretAnswerRefusal` and the fixed-refusal vocabulary. [SOURCE: specs/system-skilled-bots/context/rakazo-main/packages/core/src/integrations/vault.ts:1]
-3. rakazo's `packages/core/src/node/secrets-guard.ts` is **188 lines** and is a **placeholder guard, not a store**: it refuses dev placeholders at startup rather than holding a value. [SOURCE: specs/system-skilled-bots/context/rakazo-main/packages/core/src/node/secrets-guard.ts:1]
-4. rakazo's `packages/core/src/messages/secret-matcher.ts` is **199 lines** and is the leak-detection equivalent of skilled bots' `findSecretLiteral`. [SOURCE: specs/system-skilled-bots/context/rakazo-main/packages/core/src/messages/secret-matcher.ts:1]
-5. OpenBot's `shared/computer-token.ts` is **70 lines of TypeScript, MIT**, and is a self-contained HMAC derivation with a versioned label — liftable as-is if per-bot tokens are ever needed. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/shared/computer-token.ts:1]
-6. OpenBot's `shared/computer-start.ts` is **13 lines**: the container spec is configuration, not code, so there is nothing to lift. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts:1]
-7. turnstone's keyring is **Python** (Fernet), so its *rule* is liftable and its code is not. [SOURCE: specs/system-skilled-bots/context/turnstone-main/tests/test_mcp_crypto.py:1]
+1. **The licences differ, and one is a hazard.** OpenBot is **MIT**; OpenMausBot, rakazo, turnstone and buzz are **Apache 2.0**; OpenGhost and hermes-muse are **MIT**; and **openhuman is GPL-3.0** — copyleft, so nothing from it can be lifted into a permissively licensed product. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/LICENSE:1] [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1]
+2. rakazo's `packages/core/src/integrations/vault.ts` is **174 lines of TypeScript**, Apache 2.0, and is the closest drop-in for the secret store's policy layer: `siteHost`, `secretAnswerRefusal` and the fixed-refusal vocabulary. [SOURCE: specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/integrations/vault.ts:1]
+3. rakazo's `packages/core/src/node/secrets-guard.ts` is **188 lines** and is a **placeholder guard, not a store**: it refuses dev placeholders at startup rather than holding a value. [SOURCE: specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/node/secrets-guard.ts:1]
+4. rakazo's `packages/core/src/messages/secret-matcher.ts` is **199 lines** and is the leak-detection equivalent of skilled bots' `findSecretLiteral`. [SOURCE: specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/messages/secret-matcher.ts:1]
+5. OpenBot's `shared/computer-token.ts` is **70 lines of TypeScript, MIT**, and is a self-contained HMAC derivation with a versioned label — liftable as-is if per-bot tokens are ever needed. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-token.ts:1]
+6. OpenBot's `shared/computer-start.ts` is **13 lines**: the container spec is configuration, not code, so there is nothing to lift. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts:1]
+7. turnstone's keyring is **Python** (Fernet), so its *rule* is liftable and its code is not. [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/tests/test_mcp_crypto.py:1]
 8. So the reuse list is **three TypeScript files from rakazo and one from OpenBot**, all permissive, totalling about 630 lines of reference rather than code to copy wholesale. [INFERENCE: from findings 2, 3, 4 and 5]
 
 ## The reuse table
@@ -57,20 +57,20 @@ Broadening pass. The design is settled across iterations 6 to 11, so this iterat
 
 ## Sources Consulted
 
-- specs/system-skilled-bots/context/OpenBot-main/LICENSE:1
-- specs/system-skilled-bots/context/openhuman-main/LICENSE:1
-- specs/system-skilled-bots/context/rakazo-main/LICENSE:1
-- specs/system-skilled-bots/context/turnstone-main/LICENSE:1
-- specs/system-skilled-bots/context/OpenMausBot-main/LICENSE:1
-- specs/system-skilled-bots/context/OpenGhost-main/LICENSE:1
-- specs/system-skilled-bots/context/hermes-muse-main/LICENSE:1
-- specs/system-skilled-bots/context/buzz-main/LICENSE:1
-- specs/system-skilled-bots/context/rakazo-main/packages/core/src/integrations/vault.ts:1
-- specs/system-skilled-bots/context/rakazo-main/packages/core/src/node/secrets-guard.ts:1
-- specs/system-skilled-bots/context/rakazo-main/packages/core/src/messages/secret-matcher.ts:1
-- specs/system-skilled-bots/context/OpenBot-main/shared/computer-token.ts:1
-- specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts:1
-- specs/system-skilled-bots/context/turnstone-main/tests/test_mcp_crypto.py:1
+- specs/system-skilled-bots/context/repositories/OpenBot-main/LICENSE:1
+- specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1
+- specs/system-skilled-bots/context/repositories/rakazo-main/LICENSE:1
+- specs/system-skilled-bots/context/repositories/turnstone-main/LICENSE:1
+- specs/system-skilled-bots/context/repositories/OpenMausBot-main/LICENSE:1
+- specs/system-skilled-bots/context/repositories/OpenGhost-main/LICENSE:1
+- specs/system-skilled-bots/context/repositories/hermes-muse-main/LICENSE:1
+- specs/system-skilled-bots/context/repositories/buzz-main/LICENSE:1
+- specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/integrations/vault.ts:1
+- specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/node/secrets-guard.ts:1
+- specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/messages/secret-matcher.ts:1
+- specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-token.ts:1
+- specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts:1
+- specs/system-skilled-bots/context/repositories/turnstone-main/tests/test_mcp_crypto.py:1
 
 ## Assessment
 

@@ -100,12 +100,7 @@ const EXECUTOR_BINARY_BY_KIND: Partial<Record<ExecutorKind, string | readonly st
   'cli-codex': 'codex',
   'cli-claude-code': 'claude',
   'cli-opencode': 'opencode',
-  // 'agent' is an alias symlink to the same binary on this CLI, never the
-  // dispatch target — always resolve the canonical name.
-  'cli-cursor': 'cursor-agent',
-  'cli-devin': 'devin',
   'cli-pi': 'pi',
-  'cli-deepseek-harness': 'dsh',
   // A running Vibe shows as its Rust binary or its app server in the ancestor walk,
   // so every name it can appear under is listed rather than the launcher alone.
   'cli-mistral-vibe': ['vibe', 'vibe-rs', 'vibe-app-server'],
@@ -118,25 +113,13 @@ const EXECUTOR_SESSION_ENV_BY_KIND: Partial<Record<ExecutorKind, string>> = {
   'cli-codex': 'CODEX_SESSION_ID',
   'cli-claude-code': 'CLAUDE_CODE_SESSION_ID',
   'cli-opencode': 'OPENCODE_SESSION_ID',
-  // Confirmed live 2026-07-24: `cursor-agent -p` sets CURSOR_CONVERSATION_ID in
-  // its own subprocess env, matching the --output-format json `session_id` field.
-  'cli-cursor': 'CURSOR_CONVERSATION_ID',
 };
 
 const EXECUTOR_STATE_ENV_BY_KIND: Partial<Record<ExecutorKind, string[]>> = {
   'cli-codex': ['SPECKIT_CODEX_STATE_DIR', 'CODEX_HOME'],
   'cli-claude-code': ['SPECKIT_CLAUDE_CODE_STATE_DIR', 'CLAUDE_CODE_HOME', 'CLAUDE_HOME'],
   'cli-opencode': ['SPECKIT_OPENCODE_STATE_DIR', 'OPENCODE_HOME'],
-  // No CURSOR_HOME-style override is documented or present in `cursor-agent
-  // --help` (checked live) — only the repo-owned detection var is listed, never
-  // a fabricated CLI-native one.
-  'cli-cursor': ['SPECKIT_CURSOR_STATE_DIR'],
-  // `devin --help` exposes DEVIN_MODEL, DEVIN_PERMISSION_MODE, and DEVIN_SANDBOX
-  // only (checked live) — no DEVIN_HOME-style state-dir override exists, so the
-  // repo-owned detection var is the sole entry rather than a fabricated one.
-  'cli-devin': ['SPECKIT_DEVIN_STATE_DIR'],
   'cli-pi': ['SPECKIT_PI_STATE_DIR'],
-  'cli-deepseek-harness': ['SPECKIT_DEEPSEEK_HARNESS_STATE_DIR', 'DSH_HOME'],
   // Vibe reads its own home override, so an inherited VIBE_HOME is lineage state and not
   // a pass-through variable.
   'cli-mistral-vibe': ['SPECKIT_MISTRAL_VIBE_STATE_DIR', 'VIBE_HOME'],
@@ -146,10 +129,7 @@ const EXECUTOR_DEFAULT_HOME_DIR_BY_KIND: Partial<Record<ExecutorKind, string>> =
   'cli-codex': '.codex',
   'cli-claude-code': '.claude',
   'cli-opencode': '.opencode',
-  'cli-cursor': '.cursor',
-  'cli-devin': '.devin',
   'cli-pi': '.pi',
-  'cli-deepseek-harness': '.dsh',
   'cli-mistral-vibe': '.vibe',
 };
 
@@ -189,15 +169,6 @@ const EXECUTOR_ENV_PREFIXES_BY_KIND: Partial<Record<ExecutorKind, string[]>> = {
   'cli-codex': ['CODEX_', 'OPENAI_', 'AZURE_OPENAI_'],
   'cli-claude-code': ['CLAUDE_', 'CLAUDE_CODE_', 'ANTHROPIC_'],
   'cli-opencode': ['OPENCODE_'],
-  // Confirmed live: auth vars (CURSOR_API_KEY/CURSOR_AUTH_TOKEN/
-  // CURSOR_API_ENDPOINT) and subprocess env (CURSOR_CONVERSATION_ID/
-  // CURSOR_AGENT/CURSOR_INVOKED_AS/CURSOR_RIPGREP_PATH) all share this prefix.
-  'cli-cursor': ['CURSOR_'],
-  // Confirmed live: DEVIN_MODEL / DEVIN_PERMISSION_MODE / DEVIN_SANDBOX all
-  // share this prefix. No session-id env var is documented or observed, so
-  // cli-devin is deliberately absent from EXECUTOR_SESSION_ENV_BY_KIND rather
-  // than carrying a guessed name.
-  'cli-devin': ['DEVIN_'],
   // Pi authenticates most providers from ~/.pi/agent/auth.json, a file, so they need no env
   // pass-through. The exception is the config-only provider declared in .pi/models.json,
   // llmgateway (DevPass). On a machine that keeps its key in the macOS Keychain, the provider's
@@ -208,7 +179,6 @@ const EXECUTOR_ENV_PREFIXES_BY_KIND: Partial<Record<ExecutorKind, string[]>> = {
   // and dies on "No API key found for llmgateway" while the identical direct dispatch succeeds.
   // Add a prefix here only with the same standard of evidence.
   'cli-pi': ['LLMGATEWAY_'],
-  'cli-deepseek-harness': ['LLMGATEWAY_'],
   // Vibe's provider key and its own runtime variables share this prefix; VIBE_HOME also
   // matches it, so the deny table below keeps an inherited home out.
   'cli-mistral-vibe': ['VIBE_'],
@@ -222,11 +192,8 @@ const EXECUTOR_ENV_KEYS_BY_KIND: Partial<Record<ExecutorKind, string[]>> = {
   // This variable switches the package to passive, and the cli-pi skill tells
   // dispatchers to set it, so the filter must not drop it on the way to the child.
   'cli-pi': ['PI_BLACKHOLE_PASSIVE'],
-  // DSH_HOME is absent on purpose: the runner gives every lineage a fresh home, and an
-  // inherited one would point a leaf at the operator's harness state.
-  'cli-deepseek-harness': ['OPENCODE_API_KEY'],
   // Vibe authenticates its provider with this one key; VIBE_HOME is absent on purpose,
-  // for the same reason DSH_HOME is.
+  // because the runner gives each lineage its own home.
   'cli-mistral-vibe': ['MISTRAL_API_KEY'],
 };
 
@@ -297,9 +264,8 @@ type RunAuditedExecutorCommandInput = {
   // sha256 of the trimmed focus text this dispatch works on. INTENT only: the
   // digest names the focus without putting the focus text into a receipt.
   focusDigest?: string;
-  // Keys a single-lineage branch must set on the child itself. The cli-deepseek-harness
-  // home and spec-folder marker are keys the per-kind allowlist drops on purpose, and the
-  // cli-opencode workspace-write deny replaces any inherited inline config. They are merged
+  // Keys a single-lineage branch must set on the child itself. The cli-opencode
+  // workspace-write deny replaces any inherited inline config. These are merged
   // after the filter, so the value the caller names is the one the child sees. Another kind
   // that needs a key widens its allowlist instead. The allowed keys are those in DISPATCH_ENV_KEYS
   // for the kind and those the caller lists in the field below. Any other key is refused before a receipt is written or
@@ -1193,24 +1159,6 @@ export function validateExecutorDispatchAllowed(
     }
   }
 
-  // The switch does not reach this check: an inherited harness state env points a leaf at
-  // the operator's harness state, which is a lineage hazard, not a sign of the host session.
-  if (
-    kind === 'cli-deepseek-harness'
-    && (EXECUTOR_STATE_ENV_BY_KIND[kind] ?? [])
-      .some((name) => {
-        const value = env[name];
-        return typeof value === 'string' && value.trim() !== '';
-      })
-  ) {
-    return {
-      allowed: false,
-      layer: 'env',
-      reason: recursionReasonForLayer('env'),
-      detail: 'dsh state environment is set for cli-deepseek-harness',
-    };
-  }
-
   const statePaths = context.statePaths ?? getDefaultStatePaths(kind, env);
   if (!selfPresenceExempt && detectFromLockfile(kind, statePaths)) {
     return {
@@ -1632,11 +1580,10 @@ export function classifyExecutorUnavailable(stdout: string, stderr: string): str
 // and the caller namespace below are the only places that say which keys a caller may name. A kind with no
 // entry allows none: a caller that needs one widens this list for that kind first.
 const DISPATCH_ENV_KEYS: Readonly<Partial<Record<ExecutorKind, readonly string[]>>> = {
-  'cli-deepseek-harness': ['DSH_HOME', 'DSH_SPEC_FOLDER', 'SYSTEM_SPEC_GATE_DISABLED', 'AI_SESSION_CHILD'],
   'cli-opencode': ['OPENCODE_CONFIG_CONTENT'],
   // The Vibe builder names a lineage-local home, which the per-kind filter drops when
   // inherited, and turns off the session-start rebuild for a read-only lineage. A single
-  // iteration also names its packet and the child markers, as the harness does.
+  // iteration also names its packet and the child markers.
   'cli-mistral-vibe': [
     'VIBE_HOME',
     'SPECKIT_DIST_AUTO_REBUILD',
@@ -1647,8 +1594,9 @@ const DISPATCH_ENV_KEYS: Readonly<Partial<Record<ExecutorKind, readonly string[]
 };
 
 // The one namespace a caller may name keys in for a single dispatch: the bot runtime's per-run
-// UTCP config path, the cursor it hands a polling bot and its per-bot secret keys. A key outside it is refused even when listed.
-const CALLER_DISPATCH_ENV_KEY = /^(?:UTCP_CONFIG_FILE|SKILLED_BOT_CURSOR|SKILLED_BOT_SECRET_[A-Z0-9_]+)$/;
+// UTCP config path, the cursor it hands a polling bot, the trailer line its commits carry and its per-bot
+// secret keys. A key outside it is refused even when listed.
+const CALLER_DISPATCH_ENV_KEY = /^(?:UTCP_CONFIG_FILE|SKILLED_BOT_CURSOR|SKILLED_BOT_COMMIT_TRAILER|SKILLED_BOT_SECRET_[A-Z0-9_]+)$/;
 
 // Check the caller-named keys at the one boundary that merges them, so no later caller can
 // slip PATH or a secret past the per-kind filter.

@@ -17,8 +17,8 @@
 // account a schedule slot.
 // A channel listener's job is kept alive, so launchd starts it again after
 // any exit rather than on a schedule.
-// The Signal daemon and the WhatsApp tunnel jobs are kept alive the same way
-// and run the host tool directly, on loopback only.
+// The Signal daemon and the tunnel jobs, WhatsApp's and the event intake's,
+// are kept alive the same way and run the host tool directly, on loopback only.
 // The runner applies its own allowlist to everything else. The renderer only
 // builds text. It reads and writes nothing, so the module that installs a job
 // stays the one place that touches the scheduler.
@@ -48,11 +48,43 @@ export const SIGNAL_DAEMON_ADDRESS = '127.0.0.1:8080';
 /** The loopback URL the WhatsApp listener serves, the one a quick tunnel forwards to. */
 export const WHATSAPP_LOCAL_URL = 'http://127.0.0.1:8787';
 
+/**
+ * The line an install of a kept-alive quick tunnel prints. A quick tunnel gets
+ * a new hostname on every start, so it cannot back the fixed callback URL Meta
+ * posts to, and only a named tunnel keeps one. The install still goes ahead,
+ * so a setup that already runs one keeps working.
+ */
+export const QUICK_TUNNEL_WARNING =
+  'bots: warning: a quick tunnel gets a new hostname on every start, so the Meta callback URL breaks after a restart; a named tunnel keeps it';
+
 /** The port the listener binds when its caller names none. */
 export const WHATSAPP_LISTEN_PORT = 8787;
 
+/** The loopback port the SMS listener binds. Each listener owns one port, so no two of these may be equal. */
+export const SMS_LISTEN_PORT = 8788;
+
+/** The loopback port the web push page server binds, which the HTTPS ingress forwards to. */
+export const WEBPUSH_LISTEN_PORT = 8789;
+
+/**
+ * The loopback port the Teams listener binds when its caller names none, one
+ * of the run of ports the webhook listeners take from WhatsApp's 8787 up, so
+ * no two listeners on one host clash. The host's own ingress, a named tunnel
+ * or a TLS proxy, forwards the bot's public messaging endpoint to it.
+ */
+export const TEAMS_LISTEN_PORT = 8790;
+
 /** A named tunnel's name: a letter or digit, then up to 62 letters, digits, underscores or hyphens. */
 export const TUNNEL_NAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,62}$/;
+
+/**
+ * The name the WhatsApp channel's named tunnel carries, so the callback URL a
+ * provider was given survives a restart.
+ *
+ * Two connectors of one named tunnel split its traffic between their listeners,
+ * so no second job may run this name.
+ */
+export const TUNNEL_NAME = 'skilled-bots';
 
 /** Which tunnel a WhatsApp tunnel job runs: a quick tunnel to the local listener or a named tunnel the operator created. */
 export type TunnelSpec = { kind: 'quick' } | { kind: 'named'; name: string };
@@ -162,10 +194,17 @@ export interface DaemonPlistInput {
   pinned?: PinnedJobValues | null;
 }
 
-/** The fields a kept-alive WhatsApp tunnel job is rendered from. */
+/** The fields a kept-alive tunnel job is rendered from. */
 export interface TunnelPlistInput extends DaemonPlistInput {
   /** Which tunnel this job runs. */
   tunnel: TunnelSpec;
+  /**
+   * The loopback port the tunnel sends every request to, set for the event
+   * intake's tunnel. Absent or null keeps the WhatsApp tunnel's own form: a
+   * quick tunnel to the WhatsApp listener and a named tunnel routed by its
+   * own ingress rules.
+   */
+  originPort?: number | null;
 }
 
 /** A value a rendered job can hold. */
@@ -259,15 +298,18 @@ export function daemonProgramArguments(input: Pick<DaemonPlistInput, 'toolPath'>
 }
 
 /**
- * The argument vector of the WhatsApp tunnel job. A quick tunnel forwards an
+ * The argument vector of a tunnel job. A quick tunnel forwards an
  * unauthenticated hostname to the local listener. A named tunnel runs the one
- * the operator created. The tunnel never takes a token argument, so no
- * credential enters argv either.
+ * the operator created. A tunnel with an origin port sends every request to
+ * that loopback port, so the intake's tunnel needs no ingress file of its own.
+ * The tunnel never takes a token argument, so no credential enters argv either.
  */
-export function tunnelProgramArguments(input: Pick<TunnelPlistInput, 'toolPath' | 'tunnel'>): string[] {
-  return input.tunnel.kind === 'named'
-    ? [input.toolPath, 'tunnel', 'run', input.tunnel.name]
-    : [input.toolPath, 'tunnel', '--url', WHATSAPP_LOCAL_URL];
+export function tunnelProgramArguments(input: Pick<TunnelPlistInput, 'toolPath' | 'tunnel' | 'originPort'>): string[] {
+  const origin = typeof input.originPort === 'number' ? `http://127.0.0.1:${input.originPort}` : null;
+  if (input.tunnel.kind === 'named') {
+    return origin === null ? [input.toolPath, 'tunnel', 'run', input.tunnel.name] : [input.toolPath, 'tunnel', '--url', origin, 'run', input.tunnel.name];
+  }
+  return [input.toolPath, 'tunnel', '--url', origin ?? WHATSAPP_LOCAL_URL];
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -440,9 +482,11 @@ export function renderDrainPlist(input: DrainPlistInput): Result<string> {
 /**
  * Render the kept-alive job of one channel listener. RunAtLoad starts it
  * whenever the job loads, at login among others, and KeepAlive starts it
- * again after any exit, so a listener outlives a crash and a reboot. The
- * installer still holds a first install disabled, so nothing starts until
- * the operator enables it.
+ * again only after an exit that is not 0, so a listener outlives a crash and
+ * a reboot while one that stopped on purpose stays stopped. A listener exits 0
+ * when the provider rejects its credential, and restarting it would only meet
+ * the same rejection once a minute. The installer still holds a first install
+ * disabled, so nothing starts until the operator enables it.
  *
  * @returns The property-list text, or `path-not-absolute` naming the field or `throttle-invalid`.
  */
@@ -467,7 +511,7 @@ export function renderListenPlist(input: ListenPlistInput): Result<string> {
     ProgramArguments: listenProgramArguments(input),
     WorkingDirectory: input.checkoutRoot,
     RunAtLoad: true,
-    KeepAlive: true,
+    KeepAlive: { SuccessfulExit: false },
   };
   const environment = environmentValue(input.stateHome, input.pinned, false);
   if (environment !== null) top.EnvironmentVariables = environment;
@@ -557,17 +601,22 @@ export function renderDaemonPlist(input: DaemonPlistInput): Result<string> {
 }
 
 /**
- * Render the kept-alive job of the WhatsApp tunnel, kept alive the same way as
- * the daemon's. Both the kind and a named tunnel's name are checked here,
- * because the spec can arrive from an install record rather than from code.
+ * Render the kept-alive job of a tunnel, the WhatsApp one or the event
+ * intake's, kept alive the same way as the daemon's. The kind, a named
+ * tunnel's name and an origin port are checked here, because each can arrive
+ * from an install record rather than from code.
  *
  * @returns The property-list text, or `path-not-absolute` naming the field,
- * `throttle-invalid`, `tunnel-kind-invalid` or `tunnel-name-invalid`.
+ * `throttle-invalid`, `tunnel-kind-invalid`, `tunnel-name-invalid` or
+ * `tunnel-origin-invalid`.
  */
 export function renderTunnelPlist(input: TunnelPlistInput): Result<string> {
   const spec: { kind: string; name?: unknown } = input.tunnel;
   if (spec.kind !== 'quick' && spec.kind !== 'named') return { ok: false, reason: 'tunnel-kind-invalid' };
   if (spec.kind === 'named' && (typeof spec.name !== 'string' || !TUNNEL_NAME_PATTERN.test(spec.name))) return { ok: false, reason: 'tunnel-name-invalid' };
+  const origin = input.originPort;
+  // The port lands in the job's argument vector, so only an unprivileged port number may reach it.
+  if (origin !== undefined && origin !== null && (!Number.isSafeInteger(origin) || origin < 1024 || origin > 65535)) return { ok: false, reason: 'tunnel-origin-invalid' };
   const checked = checkPaths(
     withStateHome(
       {

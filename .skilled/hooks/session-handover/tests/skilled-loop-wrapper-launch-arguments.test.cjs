@@ -87,21 +87,6 @@ test('Codex first launch arguments are replayed', (t) => {
   ]);
 });
 
-test('Cursor first launch arguments are replayed', (t) => {
-  assertHopReplaysArguments(t, 'cursor', ['--api-key', 'token', '--trust', 'first prompt'],
-    (seed) => [seed, '--api-key', 'token', '--trust']);
-});
-
-test('an attached short option value keeps the next word as the prompt', (t) => {
-  assertHopReplaysArguments(t, 'cursor', ['-HAuthorization: Bearer t', 'first prompt'],
-    (seed) => [seed, '-HAuthorization: Bearer t']);
-});
-
-test('Devin first launch arguments are replayed', (t) => {
-  assertHopReplaysArguments(t, 'devin', ['--config', '/tmp/devin.json', '--sandbox', 'first prompt'],
-    (seed) => ['--config', '/tmp/devin.json', '--sandbox', '--', seed]);
-});
-
 test('Vibe first launch arguments are replayed with the seed as the initial prompt', (t) => {
   const sandbox = createSandbox(t);
   const { recordPath, handoffPath } = installRuntimeStub(sandbox, { markers: '1' });
@@ -195,10 +180,6 @@ test('deny list flags are absent from a hop', (t) => {
       (seed) => ['--standalone', '--prompt', seed, '--auto']],
     ['codex', ['--search', '--image', '/tmp/a.png', '--worktree', '--last', 'first prompt'],
       (seed) => ['--no-daemon', seed, '--search']],
-    ['cursor', ['--trust', '--worktree-base', 'main', '--continue', 'first prompt'],
-      (seed) => [seed, '--trust']],
-    ['devin', ['--sandbox', '--prompt-file', '/tmp/p.md', '--continue', 'first prompt'],
-      (seed) => ['--sandbox', '--', seed]],
   ];
 
   for (const [runtime, args, expectedHopArgs] of cases) {
@@ -303,18 +284,6 @@ test('an unknown option with no bare word after it is replayed', (t) => {
   assert.deepEqual(records[1].args, [
     `${SEED} ${handoffPath}`, '--not-a-real-option', '--verbose',
   ]);
-});
-
-test('devin runtime dispatch does not fall through to claude', (t) => {
-  const sandbox = createSandbox(t);
-  const { recordPath } = installRuntimeStub(sandbox);
-  const result = runWrapper(sandbox, ['devin', 'initial prompt']);
-
-  assert.equal(result.status, 0, result.stderr);
-  const records = readRecords(recordPath);
-  assert.equal(records.length, 1);
-  assert.equal(records[0].runtime, 'devin');
-  assert.deepEqual(records[0].args, ['initial prompt']);
 });
 
 test('wrapper carries a valid spec folder in the relaunch seed', (t) => {

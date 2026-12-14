@@ -11,6 +11,11 @@
 # A chat list read prints chat-list.json, the two conversations of the hello bot,
 # newest first.
 #
+# A show read prints the named bot's timeline with no entry in it.
+#
+# A grants list read prints no live grant, a grants revoke says the grant it names is revoked, and
+# a runs show read prints run-show.json under the run id it names.
+#
 # An inbox read that carries --with answers the refresh document: the inbox part
 # first, then one part per named verb, each the answer that verb's own --json
 # call would give.
@@ -27,7 +32,7 @@
 #   fail-VERB         exit 1 with "bots: index locked" for that one verb
 #   refuse-REASON     exit 4 with "bots: REASON" when the verb is answer
 #   verb-refuse-REASON  exit 4 with "bots: REASON" when the verb is run, pause, resume, enable or disable
-#   empty             the four read verbs print empty payloads
+#   empty             the five read verbs print empty payloads
 #   warn              inbox prints its payload plus a did-not-read warning
 #   refresh-garbage   inbox --with prints "not json" instead of the document
 #   refresh-slow      only inbox --with stalls until the read deadline kills it, so a plain inbox read answers at once
@@ -46,6 +51,8 @@
 #   chat-steps        chat --message writes three more step lines, a beat apart, then answers
 #   chat-stoppable    chat --message waits; on SIGTERM it records a stopped reply and exits 1
 #   chat-unstoppable  chat --message ignores SIGTERM and sleeps half a minute
+#   fresh-expiry      inbox prints its payload with every expiry moved to 2099, so a real clock
+#                     still finds the items open
 #
 # Any other scenario name answers normally.
 
@@ -92,6 +99,8 @@ while [ "$#" -gt 0 ]; do
 done
 
 VERB="${1-}"
+# The word after the verb, which names the grants action.
+ACTION="${2-}"
 
 # `--with` takes the argument after it, so that one is read here and never as a verb.
 WITH=""
@@ -108,6 +117,10 @@ for ARG in "$@"; do
       ;;
   esac
 done
+
+# The last argument, which names the bot of a read that ends its options with `--`.
+LAST_ARG=""
+for LAST_ARG in "$@"; do :; done
 
 # Record the call before anything can fail or stall, so a test still sees
 # what was asked for.
@@ -126,16 +139,40 @@ ok_answer() {
       cat "$PAYLOADS/activity.json"
       ;;
     inbox)
-      cat "$PAYLOADS/inbox.json"
+      if [ "$SCENARIO" = "fresh-expiry" ]; then
+        sed 's/"expiresAt": "2026-/"expiresAt": "2099-/' "$PAYLOADS/inbox.json"
+      else
+        cat "$PAYLOADS/inbox.json"
+      fi
       ;;
     routines)
       cat "$PAYLOADS/routines.json"
+      ;;
+    list)
+      cat "$PAYLOADS/board.json"
       ;;
     run|pause|resume|enable|disable)
       printf 'bots: %s done\n' "$VERB"
       ;;
     answer)
       printf 'bots: answered\n'
+      ;;
+    show)
+      # The bot is the last argument, after the `--` that ends the options. Its timeline holds no
+      # entry, so the page draws its schedule line and the turns the transcript read gave it.
+      printf '{"version":1,"botId":"%s","transcript":"ok","runs":"ok","items":"ok","truncated":false,"entries":[]}\n' "$LAST_ARG"
+      ;;
+    grants)
+      # A revoke names its grant last, after the `--` that ends the options.
+      if [ "$ACTION" = "revoke" ]; then
+        printf 'bots: grant %s revoked; its bot asks again\n' "$LAST_ARG"
+      else
+        printf '{"version":1,"grants":[]}\n'
+      fi
+      ;;
+    runs)
+      # The run is the last argument, so the detail names the run it was asked for.
+      sed "s/\"runId\": \"[^\"]*\"/\"runId\": \"$LAST_ARG\"/" "$PAYLOADS/run-show.json"
       ;;
     *)
       printf 'bots: unknown verb: %s\n' "$VERB" >&2
@@ -224,7 +261,7 @@ if [ "$VERB" = "inbox" ] && [ -n "$WITH" ]; then
   fi
   PART_SCENARIO="ok"
   case "$SCENARIO" in
-    fail-*|empty|warn)
+    fail-*|empty|warn|fresh-expiry)
       PART_SCENARIO="$SCENARIO"
       ;;
   esac
@@ -283,6 +320,10 @@ if [ "$SCENARIO" = "empty" ]; then
       ;;
     routines)
       printf '%s\n' '{"version":1,"routines":[]}'
+      exit 0
+      ;;
+    list)
+      printf '%s\n' '{"version":1,"rows":[]}'
       exit 0
       ;;
   esac

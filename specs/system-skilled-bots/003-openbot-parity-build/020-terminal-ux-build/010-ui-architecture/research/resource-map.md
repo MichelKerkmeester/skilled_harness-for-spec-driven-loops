@@ -98,23 +98,23 @@ description: "Auto-generated research resource map from convergence evidence."
 | specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/010-ui-architecture/spec.md | Cited | OK | Citations=2; Iterations=2 |
 | specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/spec.md | Cited | OK | Citations=1; Iterations=1 |
 | specs/system-skilled-bots/003-openbot-parity-build/spec.md | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/buzz-main/Cargo.toml | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/OpenBot-main/package.json | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/OpenGhost-main/approval-card.js | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/openhuman-main/Cargo.toml | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/Cargo.toml | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/README.md | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/render.rs | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/orca-main/components.json | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/orca-main/config/scripts/component-fixtures/fixtures-shot.mjs | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/orca-main/docs/reference/plugin-theme-tokens.md | Cited | OK | Citations=2; Iterations=2 |
-| specs/system-skilled-bots/context/orca-main/docs/STYLEGUIDE.md | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/orca-main/package.json | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/orca-main/src/renderer/index.html | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/orca-main/src/renderer/src/component-fixtures/component-fixture-registry.ts | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/tinychannels-main/Cargo.toml | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/turnstone-main/pyproject.toml | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/buzz-main/Cargo.toml | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/OpenBot-main/package.json | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/OpenGhost-main/approval-card.js | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/openhuman-main/Cargo.toml | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/Cargo.toml | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/README.md | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/render.rs | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/orca-main/components.json | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/orca-main/config/scripts/component-fixtures/fixtures-shot.mjs | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/orca-main/docs/reference/plugin-theme-tokens.md | Cited | OK | Citations=2; Iterations=2 |
+| specs/system-skilled-bots/context/repositories/orca-main/docs/STYLEGUIDE.md | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/orca-main/package.json | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/orca-main/src/renderer/index.html | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/orca-main/src/renderer/src/component-fixtures/component-fixture-registry.ts | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/tinychannels-main/Cargo.toml | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/turnstone-main/pyproject.toml | Cited | OK | Citations=1; Iterations=1 |
 
 ---
 
@@ -152,7 +152,7 @@ description: "Auto-generated research resource map from convergence evidence."
 
 | Path | Action | Status | Note |
 |------|--------|--------|------|
-| specs/system-skilled-bots/context/orca-main/LICENSE | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/orca-main/LICENSE | Cited | OK | Citations=1; Iterations=1 |
 
 ---
 

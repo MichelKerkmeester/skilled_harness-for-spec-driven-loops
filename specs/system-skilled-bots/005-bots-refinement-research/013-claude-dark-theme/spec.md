@@ -1,10 +1,12 @@
 ---
 title: "Feature Specification: Claude Code dark theme for the bots terminal screen"
-description: "The bots terminal screen still draws one pale-blue accent and a salmon needs-you ink on grey, while the operator chose the Claude dark look in packet 012. This packet sets the dark sheet to Claude Code's dark palette and the light sheet to Claude's warm day palette, then retakes every terminal screenshot."
+description: "The bots terminal screen drew one pale-blue accent and a salmon needs-you ink on grey, while the operator chose the Claude dark look in packet 012. This packet sets the dark sheet to Claude Code's dark palette and the light sheet to Claude's warm day palette. Its reopened scope then redraws the dark page in Claude Code 2.1.346's real dark layout, writes the dark tokens to a design document a test holds the sheet to, and retakes every screenshot."
 trigger_phrases:
   - "claude dark theme"
   - "claude code dark theme"
   - "claude day palette"
+  - "claude code dark layout match"
+  - "bots tui design md"
 importance_tier: "normal"
 contextType: "general"
 ---
@@ -23,7 +25,8 @@ contextType: "general"
 | **Priority** | P2 |
 | **Status** | Complete |
 | **Created** | 2026-12-11 |
-| **Branch** | `worktrees/671-bots-refinement-research` |
+| **Branch** | `worktrees/671-bots-refinement-research`, reopened on `worktrees/679-bots-claude-code-dark-match` |
+| **Reopened** | 2026-12-12 |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -36,6 +39,9 @@ The bots terminal screen draws every role from one style sheet, `runtime/bots-tu
 
 ### Purpose
 The Dark theme draws Claude Code's dark palette, the Light theme draws Claude's warm day palette, and every terminal screenshot is retaken to show the new look.
+
+### Reopened Scope
+The first pass set Claude Code's colours but kept the old boxed layout, and it gave the working mark the periwinkle and the needs-you mark the orange. A capture of real Claude Code 2.1.346 dark mode from a terminal showed a different page: no boxes, grey `#888888` rules, a periwinkle `❯` and text on the selected row with no band, orange `#d77757` only for a run at work, grey footer keys, the prompt between two grey rules and the user's message on a `#373737` band. The operator reopened this packet to match that page 1:1 on the dark theme only, with the tokens written to a design document that a test holds the sheet to.
 <!-- /ANCHOR:problem -->
 
 <!-- ANCHOR:measured-behavior -->
@@ -50,6 +56,15 @@ $ git show HEAD:.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/s
 237:        needs_you: tiers(YELLOW, idx(131), hex("#af5f5f")),
 ```
 Lines 18 and 23 are the dark accent and needs-you inks. Lines 235 and 237 are the light ones. The command reads the committed file at HEAD, so it shows the state before this change. Every colour value this packet states about the current state quotes this block.
+
+The reopened scope starts from the first pass as committed in `a61d1246690`, read here at HEAD `8a5f3946f34`:
+```text
+$ git show HEAD:.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs | grep -n -E 'accent:|needs_you:|working:|structure:' | head -3
+21:        accent: tiers(LIGHT_BLUE, idx(147), hex("#b1b9f9")),
+26:        needs_you: tiers(YELLOW, idx(173), hex("#d77757")),
+28:        working: tiers(LIGHT_BLUE, idx(147), hex("#b1b9f9")),
+```
+Needs-you drew the orange and working the periwinkle, the reverse of Claude Code, and the sheet held no `structure:` field, so every pane was boxed.
 <!-- /ANCHOR:measured-behavior -->
 
 ---
@@ -63,11 +78,17 @@ Lines 18 and 23 are the dark accent and needs-you inks. Lines 235 and 237 are th
 - Update the colour pins in `runtime/bots-tui/src/style/look.rs`, the pane and PTY tests, and the colour values in `runtime/bots-tui/tests/golden/tiers.txt`.
 - Retake the 132 terminal screenshots (116 desktop, 16 mobile), rebuild the contact sheet and set the screenshot index to version 1.4.0.0.
 - Update the five docs that named the old colours.
+- Reopened: draw the dark sheet as a ruled page with no boxes, grey `#888888` rules and a grey `│` between panes, in `runtime/bots-tui/src/style/sheet.rs`, `look.rs` and the components that draw panes, rules, tabs, rows, the composer, turns, the footer and prompts.
+- Reopened: give working the orange `#d77757` and needs-you the periwinkle `#b1b9f9`, keep done grey `#999999`, and draw the selected row and active tab in periwinkle with no band or chip.
+- Reopened: draw the composer as `❯` between two grey rules, the user's message on a `#373737` band, and approval prompts in the permission-prompt layout with dashed `#505050` rules.
+- Reopened: write the dark tokens and roles to `runtime/bots-tui/design/DESIGN.md` and add `runtime/bots-tui/tests/design_md.rs`, which fails when a dark ink in `sheet.rs` drifts from it.
+- Reopened: sweep the docs and the manual testing playbook, and retake every terminal-screen and component screenshot headlessly.
 
 ### Out of Scope
 - The 16-colour words - that tier draws in the terminal's own palette, so a fixed hex would not apply there.
 - A painted page background - the operator chose to keep the terminal background, so the palette sets inks and fixed panel fills only.
 - The Mono theme - the operator's decision left it as it was.
+- The light theme in the reopened scope - the operator answered "Dark only", so the light sheet keeps its boxed look.
 - The Orca entry in `THIRD-PARTY-NOTICES.md` - it records what was lifted at a fixed Orca pin. The shapes and words are still used, but the hues and tile colour no longer are, so the entry stays as recorded and is raised in section 10.
 
 ### Files to Change
@@ -83,7 +104,13 @@ All paths sit under `.skilled/skills/system-skilled-bots/`.
 | `runtime/bots-tui/tests/golden/tiers.txt` | Modify | Re-recorded colour values only |
 | `runtime/bots-tui/README.md`, `runtime/bots-tui/src/style/README.md`, `skilled-bot-status/references/terminal-screen.md`, `USER-GUIDE.md`, `manual-testing-playbook/terminal-screen/themes-and-theme-list.md` | Modify | Docs that named the old colours |
 | `assets/screenshots/terminal-screen/desktop/`, `assets/screenshots/terminal-screen/mobile/` | Modify | 132 PNGs retaken: 128 changed, 4 byte-identical |
-| `assets/screenshots/terminal-screen/contact-sheet.html`, `assets/screenshots/terminal-screen/index.md` | Modify | Contact sheet rebuilt with 168 images; index header at version 1.4.0.0 |
+| `assets/screenshots/terminal-screen/contact-sheet.html`, `assets/screenshots/terminal-screen/index.md` | Modify | Contact sheet rebuilt with 168 images; index header at version 1.4.0.0, then 1.5.0.0 after the reopened retake |
+| `runtime/bots-tui/design/DESIGN.md` | Create | Reopened: the dark tokens, roles, structure and the Claude Code match table |
+| `runtime/bots-tui/tests/design_md.rs` | Create | Reopened: fails when a dark ink in `sheet.rs` drifts from the `DESIGN.md` token table |
+| `runtime/bots-tui/src/components/*.rs`, `runtime/bots-tui/src/screens/chat.rs`, `runtime/bots-tui/src/screens/mod.rs`, `runtime/bots-tui/src/layout/overlay.rs` | Modify | Reopened: the ruled frame, the column rule, the composer rules, the message band and the permission-prompt layout |
+| `runtime/bots-tui/tests/` pane, chat, golden and key tests, `tests/golden/chat.txt`, `lists.txt`, `panels.txt`, `tiers.txt` | Modify | Reopened: expectations and goldens for the ruled dark page |
+| `assets/screenshots/components/desktop/*.png`, `assets/screenshots/components/index.md` | Modify | Reopened: 27 component pictures retaken |
+| `USER-GUIDE.md`, `feature-catalog/terminal-screen/terminal-screen.md`, `manual-testing-playbook/`, crate and folder READMEs, two sibling mockup files | Modify | Reopened: 54 docs swept for the ruled dark page |
 <!-- /ANCHOR:scope -->
 
 ---
@@ -97,10 +124,15 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 | ID | Requirement |
 |----|-------------|
-| REQ-001 | The dark sheet draws Claude Code's dark values: accent and working `#b1b9f9`, needs-you `#d77757`, error and failed `#ff6b80`, stale `#ffc107`, quiet inks `#999999`, and the tab chip and picked-bot tile `#505050`, each with its 256-colour index. |
+| REQ-001 | The dark sheet draws Claude Code's dark values: accent and needs-you `#b1b9f9`, working `#d77757`, error and failed `#ff6b80`, stale `#ffc107`, quiet inks `#999999`, and the tab chip and picked-bot tile inks `#505050`, each with its 256-colour index. Amended in the reopened scope: the first pass gave working the periwinkle and needs-you the orange, the reverse of Claude Code 2.1.346. |
 | REQ-002 | The light sheet draws Claude's warm day palette: accent `#121212`, quiet and working `#6b6963`, needs-you `#a8502c`, error and failed `#b3261e`, stale `#8a5a17`, and the panel fills `#efeeeb`, `#e7e6e1` and `#dcdad3`. |
 | REQ-003 | Every text ink reaches 4.5:1 against its background, every state ink reaches 3.0:1 against each fixed dark fill, and each fixed dark fill lifts at least 1.05:1 off the `#1e1e1e` page. The colour pins in `look.rs` enforce these floors. |
-| REQ-004 | The full suite, format check and lint pass: `cargo test --locked --no-fail-fast` prints `1323 passed, 0 failed`, `cargo fmt --check` exits 0, and `cargo clippy --locked --all-targets -- -D warnings` exits 0. |
+| REQ-004 | The full suite, format check and lint pass: `cargo test --locked --no-fail-fast` prints 0 failed (1323 passed at the first pass, 1340 passed and 1 ignored after the reopened scope), `cargo fmt --check` exits 0, and `cargo clippy --locked --all-targets -- -D warnings` exits 0. |
+| REQ-008 | Reopened: the dark sheet draws a ruled page with no boxes: full-width `#888888` rules under the tab strip and over the footer, pane titles on a plain rule, and a grey `│` between two panes. |
+| REQ-009 | Reopened: the selected row and the active tab draw in the periwinkle accent with no band and no chip, done draws grey `#999999`, and footer keys draw grey with no coloured key. |
+| REQ-010 | Reopened: the composer is `❯` between two grey rules, and the user's message stands on a `#373737` band behind a grey `❯`. |
+| REQ-011 | Reopened: the light sheet keeps its boxed look, so the dark change never reaches a light terminal. |
+| REQ-012 | Reopened: `runtime/bots-tui/design/DESIGN.md` holds one token row per dark ink, and `runtime/bots-tui/tests/design_md.rs` fails, naming the ink, when a dark ink in `sheet.rs` and its row disagree on hex, 256 index or 16-colour word. |
 
 ### P1 - Required (complete OR user-approved deferral)
 
@@ -109,6 +141,8 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | REQ-005 | All 132 terminal-screen PNGs are retaken (116 desktop, 16 mobile), the contact sheet holds 168 images, and the index header reads version 1.4.0.0. |
 | REQ-006 | The five docs that named the old colours no longer contain `#afd7ff`, `#d78787` or `#1d6fb8`. |
 | REQ-007 | A visual review of twelve captured frames finds focus, needs-you, failed and quiet ink distinct, and the verdict is recorded in `implementation-summary.md`. |
+| REQ-013 | Reopened: approval prompts draw the permission-prompt layout: a periwinkle rule and bold title, then dashed `╌` rules in `#505050` around the asked text. |
+| REQ-014 | Reopened: the docs and the playbook name the ruled dark page, `validate_document.py` reports 0 failures on the 54 changed docs, the runtime vitest suite passes, and every terminal-screen and component screenshot is retaken headlessly with the index at version 1.5.0.0. |
 
 > Acceptance criteria for these requirements live in `acceptance-criteria.md`,
 > which is the document that decides whether this packet may close.
@@ -120,7 +154,8 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 ## 5. SUCCESS CRITERIA
 
 - **SC-001**: `grep -n 'accent:' runtime/bots-tui/src/style/sheet.rs` prints `hex("#b1b9f9")` on the dark sheet line and `hex("#121212")` on the light sheet line.
-- **SC-002**: The Rust suite prints `1323 passed, 0 failed`, and all 132 terminal-screen PNGs are retaken.
+- **SC-002**: The Rust suite prints 0 failed (1323 passed at the first pass, 1340 at the reopened one), and all 132 terminal-screen PNGs are retaken.
+- **SC-003**: Reopened: changing the dark `working` hex in the sheet alone makes the `design_md` test fail and name `working`.
 <!-- /ANCHOR:success-criteria -->
 
 ---
@@ -131,6 +166,8 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | Type | Item | Impact | Mitigation |
 |------|------|--------|------------|
 | Dependency | Claude Code 2.1.345 binary, the source of the dark values | Med: a later Claude Code release may use other values | Re-check the values against the newer binary before the next palette refresh |
+| Dependency | A terminal capture of Claude Code 2.1.346 dark mode, the source of the reopened layout | Med: a later release may draw another layout | `DESIGN.md` section 6 records the match element by element, so a later capture can be compared row by row |
+| Risk | The reopened match is not 1:1 in eight places | Low: each is named in `implementation-summary.md` Known Limitations | Listed there so a later pass can close them |
 | Dependency | Packet 012 trial record, the basis for the Claude dark choice | Low: the choice would need a new trial | Keep the record in `../012-tui-style-trials/` unchanged |
 | Risk | The 256-colour capture tier draws each truecolor value as its nearest table entry | Low: published pictures do not show exact hex | Read the exact values in `sheet.rs` and the pins in `look.rs` |
 | Risk | The 16-colour words follow the terminal's own palette | Low: their contrast depends on the terminal, not on this sheet | The 16-colour tier is out of scope and unchanged |
@@ -160,7 +197,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 ## L2: EDGE CASES
 
 - Empty input: N/A: the palette is a fixed table, so no input can be empty.
-- Maximum input: a 256-colour terminal draws each truecolor value as its nearest table entry. The dark accent `#b1b9f9` draws as index 147, and the needs-you ink `#d77757` as index 173.
+- Maximum input: a 256-colour terminal draws each truecolor value as its nearest table entry. The dark accent and needs-you ink `#b1b9f9` draw as index 147, and the working ink `#d77757` as index 173. At the 16-colour tier working falls back to yellow and the message band is not drawn.
 - Failure path: a failed turn draws the error ink `#ff6b80` (index 204), which holds at least 3.0:1 on each fixed fill. The failure-line frame is one of the twelve reviewed.
 <!-- /ANCHOR:edge-cases -->
 
@@ -171,10 +208,10 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 | Dimension | Score | Notes |
 |-----------|-------|-------|
-| Scope | 14/25 | Six source and test files, five docs, 132 screenshots and a golden tier file |
+| Scope | 18/25 | First pass: six source and test files, five docs, 132 screenshots and a golden tier file. Reopened: about 50 Rust files, four golden files, 54 docs, a design document, a new test and 159 pictures |
 | Risk | 8/25 | Colour values only, with no auth, API or data change. One shared sheet is read by every screen. |
 | Research | 14/20 | The six-style trial in packet 012, the value check against the Claude Code binary, and the twelve-frame review |
-| **Total** | **36/70** | **Level 2** |
+| **Total** | **40/70** | **Level 2** |
 <!-- /ANCHOR:complexity -->
 
 ---
@@ -183,7 +220,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 ## 10. OPEN QUESTIONS
 
 - Should the Orca entry in `THIRD-PARTY-NOTICES.md` change now that its hues and tile colour are gone? Open: this packet leaves it as recorded, and the shapes and words it still credits remain in use.
-- Which commit carries this change? Open: the change is not committed, and the commit is the operator's step.
+- Which commit carries this change? Answered: the first pass is commit `a61d1246690`, and the reopened scope is committed on `worktrees/679-bots-claude-code-dark-match`.
 <!-- /ANCHOR:questions -->
 
 ---

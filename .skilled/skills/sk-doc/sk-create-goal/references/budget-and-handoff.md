@@ -8,7 +8,7 @@ trigger_phrases:
   - "objective slice"
 importance_tier: important
 contextType: implementation
-version: 1.1.2.0
+version: 1.1.3.0
 ---
 # Goal Budget and Handoff
 
@@ -95,8 +95,6 @@ The table records each runtime's role and what the repository evidence can estab
 | Codex | Uses the native host goal command and the same operator handoff as Claude Code, without the fenced block, which is a Claude Code rule. | Repository documentation records operator confirmation. Recheck host behavior in a live Codex session. ([goal hooks README, lines 81 to 84](../../../../hooks/goal/README.md) and [goal plugin, lines 159 to 160](../../../../hooks/goal/goal-plugin.md)) |
 | OpenCode | A native plugin owns per-session goal files and provides `/goal-opencode` tools. | The repository documents the plugin and command. A live OpenCode session confirms host loading. ([goal hooks README, lines 75 and 80](../../../../hooks/goal/README.md) and [goal plugin, lines 155 and 166](../../../../hooks/goal/goal-plugin.md)) |
 | Pi | A native session-bound extension registers `/goal-pi` and supplies the runtime session identity. | The repository documents extension registration. A live Pi session confirms host loading. ([goal hooks README, lines 75 and 77](../../../../hooks/goal/README.md) and [goal plugin, lines 156 and 168](../../../../hooks/goal/goal-plugin.md)) |
-| Cursor | The prompt command reads a packet with `/goal-cursor packet <path>`. `packet-log` is a separate append action. | The read command needs no session identity. The hook's model visibility is recorded evidence, not an end-to-end guarantee. ([goal hooks README, lines 75 and 78](../../../../hooks/goal/README.md) and [Cursor command, lines 10 and 14 to 19](../../../../../.cursor/commands/goal-cursor.md)) |
-| Devin | Hooks inject goal context. The repository exposes no Devin prompt-command surface. | The repository documents hook wiring. A live Devin session is needed to confirm host delivery. ([goal hooks README, lines 75 and 79](../../../../hooks/goal/README.md) and [goal plugin, lines 158 and 162 to 168](../../../../hooks/goal/goal-plugin.md)) |
 
 ---
 

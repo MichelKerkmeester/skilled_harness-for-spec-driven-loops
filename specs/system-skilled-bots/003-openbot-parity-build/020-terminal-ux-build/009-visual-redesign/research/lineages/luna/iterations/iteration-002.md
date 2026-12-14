@@ -35,7 +35,7 @@ Frontier node F-1-005 (depth 1, scope .skilled/crates/bots-tui/src/view and the 
 
 - A new overview tab with a new shortcut: this would change the approved key map. Prefer an overview inside the existing Activity layout.
 - Btop-style time-series graphs: the current payload models do not expose sampled metric history.
-- OpenHuman's transcript-first layout as a model for filling sparse Activity or Inbox screens: its README says wide screens keep the same compact header, transcript, composer, and status layout. [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/README.md:34-36]
+- OpenHuman's transcript-first layout as a model for filling sparse Activity or Inbox screens: its README says wide screens keep the same compact header, transcript, composer, and status layout. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/README.md:34-36]
 
 ## Dead Ends
 
@@ -57,7 +57,7 @@ Frontier node F-1-005 (depth 1, scope .skilled/crates/bots-tui/src/view and the 
 - .skilled/crates/bots-tui/src/state.rs:111-124
 - .skilled/crates/bots-tui/README.md:17-23
 - specs/system-skilled-bots/003-openbot-parity-build/016-improvement-research/006-terminal-ux-research/research/research.md:64-91
-- specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/README.md:34-36
+- specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/README.md:34-36
 - ../638-openbot-020-008-screen-captures/specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/008-screen-captures/captures/before/index.md:1-22
 - https://github.com/derailed/k9s/blob/master/change_logs/release_v0.16.0.md
 - https://github.com/derailed/k9s

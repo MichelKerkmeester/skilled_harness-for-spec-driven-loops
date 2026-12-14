@@ -1,1 +1,0 @@
-../../.skilled/commands/speckit/complete.md

@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "indexPath": "/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/bots-state-6yd1LJ/system-skilled-bots/index/status.sqlite",
+  "builtAt": "2026-12-12T17:20:33.193Z",
+  "updatedAt": "2026-12-12T17:20:33.193Z",
+  "stale": false,
+  "staleIdentities": [],
+  "rows": [
+    {
+      "kind": "bot",
+      "identity": "acme/tool",
+      "botId": "failing-precheck",
+      "alias": null,
+      "state": "ok",
+      "flags": [
+        "ok"
+      ],
+      "path": "/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/bots-repo-HsiKGw",
+      "pathState": "present",
+      "previousPath": null,
+      "installed": false,
+      "labels": [],
+      "launchd": [],
+      "reinstall": [],
+      "fix": null,
+      "heldBy": null,
+      "lastRun": {
+        "runId": "20261212T172018Z-b17e0a7a",
+        "dispatchedAt": "2026-12-12T17:20:18.134Z",
+        "exitReason": "precheck-failed",
+        "exitClass": null,
+        "needsYouItemId": null,
+        "delivery": [
+          {
+            "channel": "local-only",
+            "state": "not-attempted"
+          }
+        ],
+        "branch": null,
+        "worktreePath": null,
+        "durationMinutes": null
+      }
+    },
+    {
+      "kind": "bot",
+      "identity": "acme/tool",
+      "botId": "manual-ok",
+      "alias": null,
+      "state": "ok",
+      "flags": [
+        "ok"
+      ],
+      "path": "/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/bots-repo-HsiKGw",
+      "pathState": "present",
+      "previousPath": null,
+      "installed": false,
+      "labels": [],
+      "launchd": [],
+      "reinstall": [],
+      "fix": null,
+      "heldBy": null,
+      "lastRun": {
+        "runId": "20261212T172016Z-d8cc2f67",
+        "dispatchedAt": "2026-12-12T17:20:16.549Z",
+        "exitReason": "converged",
+        "exitClass": null,
+        "needsYouItemId": null,
+        "delivery": [
+          {
+            "channel": "local-only",
+            "state": "not-attempted"
+          }
+        ],
+        "branch": "master",
+        "worktreePath": null,
+        "durationMinutes": 0.003
+      }
+    },
+    {
+      "kind": "bot",
+      "identity": "acme/tool",
+      "botId": "needs-decision",
+      "alias": null,
+      "state": "held",
+      "flags": [
+        "held"
+      ],
+      "path": "/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/bots-repo-HsiKGw",
+      "pathState": "present",
+      "previousPath": null,
+      "installed": false,
+      "labels": [],
+      "launchd": [],
+      "reinstall": [],
+      "fix": null,
+      "heldBy": "20261212T172018Z-da182867",
+      "lastRun": {
+        "runId": "20261212T172018Z-da182867",
+        "dispatchedAt": "2026-12-12T17:20:18.745Z",
+        "exitReason": "awaiting-decision",
+        "exitClass": "operator",
+        "needsYouItemId": "20261212T172018Z-da182867",
+        "delivery": [
+          {
+            "channel": "local-only",
+            "state": "not-attempted"
+          }
+        ],
+        "branch": "master",
+        "worktreePath": null,
+        "durationMinutes": 0.002
+      }
+    },
+    {
+      "kind": "needs-you",
+      "identity": "acme/tool",
+      "itemId": "20261212T172018Z-da182867",
+      "botId": "needs-decision",
+      "runId": "20261212T172018Z-da182867",
+      "state": "needs-you",
+      "createdAt": "2026-12-12T17:20:18.856Z",
+      "expiresAt": "2026-12-19T17:20:18.856Z",
+      "delivery": [
+        {
+          "channel": "local-only",
+          "state": "not-attempted"
+        }
+      ]
+    }
+  ],
+  "duplicateRoots": [],
+  "notes": [],
+  "listeners": [],
+  "quarantined": [],
+  "checkout": {
+    "identity": "acme/tool",
+    "bots": [
+      "claude-decision",
+      "claude-ok",
+      "crash",
+      "decide-empty",
+      "failing-precheck",
+      "manual-ok",
+      "needs-decision",
+      "over-budget",
+      "silent-precheck",
+      "slow",
+      "stuck",
+      "tamper",
+      "weak-write",
+      "worktree-posture",
+      "worktree-slow"
+    ],
+    "lastBot": null,
+    "aliases": {},
+    "waitingElsewhere": []
+  }
+}

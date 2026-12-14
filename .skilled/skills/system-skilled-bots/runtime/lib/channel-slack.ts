@@ -27,18 +27,31 @@
 //
 // An answered prompt is rewritten in place with chat.update, so the chat
 // shows who answered and how and the buttons are gone.
+//
+// A Markdown part is rendered to mrkdwn before the cut. A file part is
+// uploaded in Slack's three steps: ask for an upload address, post the bytes
+// there, then share the file in the chat. Only the last step makes anything
+// visible, so a failure before it leaves nothing that could have landed.
+
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 import { answerItem } from './answer.js';
-import { actionIdFor, answerFromChat } from './channel-approval.js';
+import { actionIdFor, answerFromChat, notApproverReply } from './channel-approval.js';
+import { CHANNEL_OFFLINE, errorCodeOf, isPreConnectCode, SEND_TIMEOUT_MS } from './channel-errors.js';
+import { FILE_SIZE_MAX, readSendableFile, renderMarkdown, uploadTimeoutMs } from './channel-format.js';
 import { mayStartFromChat, pairChat, resolveLink } from './channel-link.js';
 import { chatTarget, enqueueChannel, listQueueEntries, postedOutsideThread, replyKey } from './channel-queue.js';
-import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, drawnButtonLabels, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, writeSeenRecord } from './channel.js';
+import { ATTACHMENTS_REPLY, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, claimAttachmentNotice, createChatPacer, createListenerHealthWriter, cursorParts, drawnButtonLabels, landedUnrecorded, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, verbRefusedReply, writeSeenRecord } from './channel.js';
 import { addressedBot, channelConversationId, CHAT_SOURCE, cleanMessageText, removeConversation, RESET_REPLY, resetCommand, storeChannelMessage } from './conversation.js';
-import { readNeedsYouItem } from './needs-you.js';
+import { createListenerBackoff } from './listener-backoff.js';
+import { raiseListenerRejection, readNeedsYouItem } from './needs-you.js';
 import { enqueueFromCheckout } from './request-queue.js';
 import { resolveSecret } from './secrets.js';
+import { channelFolder, writeStateFile } from './state-root.js';
 
 import type { SendErrorWithWait } from './channel-queue.js';
+import type { ListenerRejection } from './needs-you.js';
 import type { SecretStoreOptions } from './secrets.js';
 import type {
   ChannelAdapter,
@@ -50,6 +63,9 @@ import type {
   ChannelSink,
   ChannelStatus,
   ConfiguredChannel,
+  ReconcileAnswer,
+  ReconcileQuery,
+  SendCursor,
 } from './channel.js';
 
 // ───────────────────────────────────────────────────────────────────
@@ -68,8 +84,72 @@ export const SLACK_SECTION_CHARS = 3000;
 /** How many buttons share one actions block, because the provider refuses a longer row. */
 export const SLACK_BUTTONS_PER_BLOCK = 5;
 
-/** How long the loop waits before it opens a fresh socket, so a provider outage is not a busy loop. */
+/** How long the loop waits before it opens a fresh socket, so a provider outage is not a busy loop. After a failed connect each further failure doubles it up to the shared cap. */
 export const SLACK_RECONNECT_MS = 2_000;
+
+/**
+ * The event type of the metadata every posted part carries. Its payload names
+ * the queue key and the part, the client id a later lookup finds the part by.
+ */
+export const SLACK_SEND_EVENT = 'skilled_bots_send';
+
+/**
+ * The file that records a workspace refused message metadata, one per bot
+ * token name, so every later post in that workspace goes without it and a
+ * lookup never reads its absence as proof. Creates nothing.
+ */
+export function slackNoMetadataFile(stateRoot: string, identity: string, secretName: string): string {
+  return join(channelFolder(stateRoot, identity), `slack-no-metadata-${secretName}.json`);
+}
+
+/** One workspace recorded as refusing message metadata, as `bots channel list` and the doctor show it. */
+export interface SlackNoMetadata {
+  secret: string;
+  since: string | null;
+  error: string | null;
+  file: string;
+}
+
+/**
+ * Every workspace this identity recorded as refusing message metadata. Posts
+ * there go without it and no lookup can settle an unknown send, so the
+ * operator is told, and told that deleting the file once the Slack app
+ * accepts metadata turns lookups back on. Reads only.
+ */
+export function readSlackNoMetadata(stateRoot: string, identity: string): SlackNoMetadata[] {
+  const folder = channelFolder(stateRoot, identity);
+  let names: string[];
+  try {
+    names = readdirSync(folder);
+  } catch {
+    return [];
+  }
+  const found: SlackNoMetadata[] = [];
+  for (const name of names.sort()) {
+    const match = /^slack-no-metadata-(.+)\.json$/.exec(name);
+    if (match === null) continue;
+    const file = join(folder, name);
+    let since: string | null = null;
+    let error: string | null = null;
+    try {
+      const parsed = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
+      since = typeof parsed.at === 'string' ? parsed.at : null;
+      error = typeof parsed.error === 'string' ? parsed.error : null;
+    } catch {
+      // A torn flag still turns metadata off, so it is shown with what could be read.
+    }
+    found.push({ secret: match[1], since, error, file });
+  }
+  return found;
+}
+
+/** Whether a Slack refusal names message metadata: nothing was posted, and the same post without metadata may go. */
+export function isMetadataRefusal(error: unknown): boolean {
+  return typeof error === 'string' && error.includes('metadata');
+}
+
+/** How many history pages one lookup reads before it gives up unresolved, at 200 messages a page. */
+export const SLACK_RECONCILE_PAGES = 5;
 
 /** The Web API error codes that mean the provider rejected the token. */
 export const SLACK_REJECTED_ERRORS: readonly string[] = Object.freeze(['invalid_auth', 'not_authed', 'account_inactive', 'token_revoked', 'token_expired']);
@@ -96,6 +176,12 @@ export interface FetchResponseLike {
 export type FetchLike = (
   url: string,
   init: { method: 'POST'; headers: Record<string, string>; body: string; signal?: AbortSignal },
+) => Promise<FetchResponseLike>;
+
+/** The one call shape that posts a file's bytes to the upload address Slack hands out. */
+export type UploadLike = (
+  url: string,
+  init: { method: 'POST'; headers: Record<string, string>; body: Uint8Array<ArrayBuffer>; signal?: AbortSignal },
 ) => Promise<FetchResponseLike>;
 
 /** What a start probe found, so the listen verb prints one line and picks one exit. */
@@ -132,12 +218,18 @@ export interface SlackTransportOptions {
   skilledTree?: string;
   secretOptions?: SecretStoreOptions;
   fetch?: FetchLike;
+  /** The call that posts a file's bytes to its upload address. Defaults to the global fetch. */
+  upload?: UploadLike;
+  /** Roots beside the identity's attachments folder a file part may be read from. None opens the rest of the state root. */
+  fileRoots?: readonly string[];
   socket?: SocketFactory;
   sleep?: (ms: number) => Promise<void>;
   now?: () => Date;
   log?: (line: string) => void;
   /** Defaults to SLACK_API_BASE. */
   apiBase?: string;
+  /** How long one send or edit waits for the provider. Defaults to SEND_TIMEOUT_MS. */
+  sendTimeoutMs?: number;
 }
 
 /** The Slack adapter, with the probe and the single frame a test drives without a socket. */
@@ -146,6 +238,8 @@ export interface SlackTransport extends ChannelAdapter {
   probe(): Promise<ProbeResult>;
   /** Handle one socket frame as the socket loop does, and return the acknowledge it sent or null. Exported so a test drives it. */
   receive(frame: string): string | null;
+  /** Why the loop stopped on a rejected token, or null while it has not. */
+  rejection(): ListenerRejection | null;
 }
 
 /** The channel name every record this transport writes carries. */
@@ -177,7 +271,53 @@ interface SlackBody {
   url?: unknown;
   ts?: unknown;
   user_id?: unknown;
+  upload_url?: unknown;
+  file_id?: unknown;
+  files?: unknown;
+  messages?: unknown;
+  has_more?: unknown;
+  response_metadata?: unknown;
 }
+
+/**
+ * The ok-false codes that refuse a post's form and post nothing, so the part
+ * may go out once more as its fallback: bad blocks or arguments, a message too
+ * long, too many attachments, and a token without the scope a file needs.
+ */
+const SLACK_FORM_REFUSALS: ReadonlySet<string> = new Set([
+  'invalid_blocks',
+  'invalid_blocks_format',
+  'invalid_arguments',
+  'invalid_attachments',
+  'too_many_attachments',
+  'msg_too_long',
+  'no_text',
+  'missing_scope',
+  'file_not_found',
+]);
+
+/**
+ * The ok-false codes that refuse a post for a reason its fallback would meet
+ * too, and post nothing: the chat, the token or the account is not usable.
+ */
+const SLACK_NOT_POSTED: ReadonlySet<string> = new Set([
+  'channel_not_found',
+  'not_in_channel',
+  'is_archived',
+  'invalid_auth',
+  'not_authed',
+  'account_inactive',
+  'token_revoked',
+  'token_expired',
+  'no_permission',
+  'restricted_action',
+  'team_access_not_granted',
+  'ekm_access_denied',
+  'not_allowed_token_type',
+  'message_not_found',
+  'cant_update_message',
+  'edit_window_closed',
+]);
 
 /**
  * What one call returned. A body that reads is either ok or refused, and a
@@ -187,7 +327,7 @@ type CallResult =
   | { kind: 'ok'; status: number; body: SlackBody }
   | { kind: 'refused'; status: number; body: SlackBody; retryAfterMs: number | null }
   | { kind: 'unreadable'; status: number }
-  | { kind: 'transport'; message: string };
+  | { kind: 'transport'; message: string; code: string | null };
 
 // ───────────────────────────────────────────────────────────────────
 // 4. ESCAPE, CHUNKS AND LABELS
@@ -295,12 +435,16 @@ function asRecord(value: unknown): Record<string, unknown> | null {
 export function createSlackTransport(options: SlackTransportOptions): SlackTransport {
   const apiBase = (options.apiBase ?? SLACK_API_BASE).replace(/\/+$/, '');
   const fetchImpl = options.fetch ?? (globalThis.fetch as unknown as FetchLike);
+  const uploadImpl = options.upload ?? (globalThis.fetch as unknown as UploadLike);
   const socketFactory =
     options.socket ?? ((url: string) => new (globalThis as unknown as { WebSocket: new (url: string) => SocketLike }).WebSocket(url));
   const sleep = options.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
   const now = options.now ?? (() => new Date());
+  // One pacer per transport, so the chunks of one message and the next message to the same channel share one spacing.
+  const pacer = createChatPacer(CHANNEL_DESCRIPTORS.slack, { sleep, now });
   const log = options.log ?? ((line: string) => { process.stderr.write(`${line}\n`); });
   const secretOptions = options.secretOptions ?? {};
+  const sendTimeoutMs = options.sendTimeoutMs ?? SEND_TIMEOUT_MS;
 
   let running = false;
   let startedAt: string | null = null;
@@ -309,6 +453,7 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
   let socket: SocketLike | null = null;
   // A one-use socket URL, not a credential, so it may outlive the probe that read it.
   let pendingUrl: string | null = null;
+  let rejected: ListenerRejection | null = null;
 
   // ─── the call ───
 
@@ -347,18 +492,23 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
    * read is told apart from a body that reads and refuses. The token is a
    * parameter of this call and is never stored.
    */
-  const call = async (method: string, token: string, payload: Record<string, unknown>): Promise<CallResult> => {
-    const init: { method: 'POST'; headers: Record<string, string>; body: string } = {
+  const call = async (method: string, token: string, payload: Record<string, unknown>, signal?: AbortSignal, form = false): Promise<CallResult> => {
+    // A method that takes no JSON body, a history read or the upload ticket, posts its arguments as a form.
+    const encoded = form
+      ? new URLSearchParams(Object.entries(payload).map(([name, value]) => [name, String(value)])).toString()
+      : JSON.stringify(payload);
+    const init: { method: 'POST'; headers: Record<string, string>; body: string; signal?: AbortSignal } = {
       method: 'POST',
-      headers: { 'content-type': 'application/json; charset=utf-8', authorization: `Bearer ${token}` },
-      body: JSON.stringify(payload),
+      headers: { 'content-type': form ? 'application/x-www-form-urlencoded' : 'application/json; charset=utf-8', authorization: `Bearer ${token}` },
+      body: encoded,
     };
+    if (signal !== undefined) init.signal = signal;
 
     let response: FetchResponseLike;
     try {
       response = await fetchImpl(`${apiBase}/${method}`, init);
     } catch (error: unknown) {
-      return { kind: 'transport', message: error instanceof Error ? error.message : String(error) };
+      return { kind: 'transport', message: error instanceof Error ? error.message : String(error), code: errorCodeOf(error) };
     }
 
     let text: string;
@@ -450,6 +600,23 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
       now: now(),
     });
     if (!queued.ok) log(`bots: ${CHANNEL} reply not queued: ${queued.reason}`);
+  };
+
+  /**
+   * Take one message that is not text.
+   *
+   * A linked chat is told once that attachments are not supported yet, so the
+   * message is not dropped in silence. Every other sender is dropped without a
+   * reply, the way an unlinked press is, and a redelivery is dropped here.
+   */
+  const takeAttachment = (event: InboundEvent): void => {
+    if (readSeenRecord(options.stateRoot, options.identity, CHANNEL, event.messageId) !== null) return;
+    const link = resolveLink(options.stateRoot, options.identity, CHANNEL, event.chatId, event.senderId);
+    // A damaged links file must not drop a message, so the event stays unacknowledged.
+    if (!link.ok && link.reason !== 'channel-unlinked') throw new Error(`${link.reason}: ${link.detail ?? ''}`);
+    const tell = link.ok && claimAttachmentNotice(options.stateRoot, options.identity, CHANNEL, event.chatId, now());
+    markSeen(event.messageId, null);
+    if (tell) queueReply(ATTACHMENTS_REPLY, event);
   };
 
   // ─── the inbound pipeline ───
@@ -592,11 +759,12 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
 
       // An empty message reaches no bot, so it leaves the request and the reply both null.
       if (text.trim() !== '') {
-        const start = mayStartFromChat(options.stateRoot, options.identity, actor);
+        const start = mayStartFromChat(options.stateRoot, options.identity, actor, CHANNEL_DESCRIPTORS[CHANNEL], 'start');
         if (start !== 'approver') {
+          // A channel whose tier lacks the start verb is refused before the roster is asked.
           // An actor the roster no longer names starts no run, so nothing is queued and the chat is told why.
           // The gate runs before the address check, so the reply is the same for any address.
-          replyText = start === 'roster-missing' ? REPLIES.M17() : REPLIES.M24({ actor });
+          replyText = start === 'roster-missing' ? REPLIES.M17() : start === 'not-approver' ? notApproverReply(options.stateRoot, options.identity, actor, REPLIES.M24({ actor }), now()) : verbRefusedReply({ channel: CHANNEL, verb: 'start' });
         } else if (reset === 'other') {
           // A reset sent to another bot account in a shared chat clears nothing here and is not answered.
         } else if (reset === 'reset') {
@@ -686,6 +854,8 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
       const event = asRecord(payload.event);
       if (event === null) return null;
       if (event.type !== 'message') return null;
+      // A message that shares a file is an attachment even when it carries text, so attachmentOf takes it.
+      if (Array.isArray(event.files) && event.files.length > 0) return null;
       if (typeof event.text !== 'string') return null;
       if (event.bot_id !== undefined) return null;
       if (event.subtype !== undefined) return null;
@@ -732,6 +902,33 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
     return null;
   };
 
+  /**
+   * The attachment one envelope carries, or null when it carries none.
+   *
+   * A person's message that shares a file is the one shape, whether or not it
+   * also carries text, because the file is what this transport cannot take.
+   */
+  const attachmentOf = (envelope: Record<string, unknown>, messageId: string): InboundEvent | null => {
+    if (envelope.type !== 'events_api') return null;
+    const event = asRecord(asRecord(envelope.payload)?.event);
+    if (event === null || event.type !== 'message' || event.bot_id !== undefined) return null;
+    const files = Array.isArray(event.files) ? event.files : [];
+    if (event.subtype !== 'file_share' && !(event.subtype === undefined && files.length > 0)) return null;
+
+    const seconds = Number(event.ts);
+    return {
+      messageId,
+      chatId: String(event.channel ?? ''),
+      threadId: typeof event.thread_ts === 'string' && event.thread_ts !== '' ? event.thread_ts : null,
+      isGroup: event.channel_type !== 'im',
+      senderId: String(event.user ?? ''),
+      text: '',
+      actionId: null,
+      timestampUnixMs: Number.isFinite(seconds) ? Math.round(seconds * 1000) : now().getTime(),
+      raw: envelope,
+    };
+  };
+
   /** Send one acknowledge when a socket is open. A frame before start has no socket, so the acknowledge is only returned. */
   const sendAck = (ack: string): void => {
     if (socket !== null) socket.send(ack);
@@ -766,7 +963,8 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
     const ack = JSON.stringify({ envelope_id: envelopeId });
 
     const event = eventOf(envelope, messageId);
-    if (event === null) {
+    const attachment = event === null ? attachmentOf(envelope, messageId) : null;
+    if (event === null && attachment === null) {
       // Not an event, so the seen record is written before the acknowledge and the frame reaches no handler.
       markSeen(messageId, null);
       sendAck(ack);
@@ -774,7 +972,8 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
     }
 
     try {
-      takeEvent(event, sink);
+      if (event !== null) takeEvent(event, sink);
+      else if (attachment !== null) takeAttachment(attachment);
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : String(error);
       // A provider string can reach this line, so it is redacted against the bot token, read here and dropped with the call.
@@ -794,6 +993,16 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
     running = true;
     startedAt = now().toISOString();
     sink = next;
+    const backoff = createListenerBackoff(SLACK_RECONNECT_MS);
+    const health = createListenerHealthWriter({ stateRoot: options.stateRoot, identity: options.identity, channel: CHANNEL, log, now });
+
+    /** Wait out one failed connect, logging only the failure that opens a row. */
+    const failed = async (line: string): Promise<void> => {
+      health.failed();
+      const step = backoff.fail();
+      if (step.first) log(line);
+      await sleep(step.waitMs);
+    };
 
     while (running) {
       let url = pendingUrl;
@@ -803,33 +1012,55 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
         const secret = resolveSecret(options.stateRoot, options.identity, options.secretName, secretOptions);
         if (!secret.ok) {
           const detail = secret.detail === undefined ? secret.reason : `${secret.reason}: ${secret.detail}`;
-          log(`bots: slack connect failed: ${detail}`);
-          await sleep(SLACK_RECONNECT_MS);
+          await failed(`bots: slack connect failed: ${detail}`);
           continue;
         }
 
         const app = secret.value;
         const opened = await call('apps.connections.open', app, {});
         if (opened.kind !== 'ok') {
-          log(redactToken(`bots: slack connect failed: ${describe('apps.connections.open', opened)}`, app));
-          await sleep(SLACK_RECONNECT_MS);
+          const detail = redactToken(describe('apps.connections.open', opened), app);
+          // The probe's own check: a rejected token never heals on its own, so the loop ends with one notice instead of reconnecting forever.
+          if (isRejectedToken(opened)) {
+            health.rejected();
+            const raised = raiseListenerRejection({
+              stateRoot: options.stateRoot,
+              identity: options.identity,
+              channel: CHANNEL,
+              fix: `check secrets ${options.secretName} (xapp-) and ${options.secretName}-bot (xoxb-)`,
+              detail,
+              now: now(),
+            });
+            rejected = raised.ok
+              ? { itemId: raised.value.itemId, detail }
+              : { itemId: null, detail: raised.detail === undefined ? raised.reason : `${raised.reason}: ${raised.detail}` };
+            running = false;
+            break;
+          }
+          await failed(`bots: slack connect failed: ${detail}`);
           continue;
         }
 
         const openedUrl = opened.body.url;
         url = typeof openedUrl === 'string' ? openedUrl : null;
         if (url === null) {
-          log('bots: slack connect failed: apps.connections.open returned no url');
-          await sleep(SLACK_RECONNECT_MS);
+          await failed('bots: slack connect failed: apps.connections.open returned no url');
           continue;
         }
       }
 
+      const failures = backoff.succeed();
+      if (failures > 0) log(`bots: slack recovered after ${failures} failed connects`);
+
       // A stop that landed during the connect await leaves no socket to close, so the loop ends before it opens one.
       if (!running) break;
 
+      // An opened URL is not yet a working listener: the socket counts as healthy once Slack sends
+      // its first frame, and one that closes before any frame counts as a failed connect, so a
+      // socket that keeps dropping reads degraded rather than up.
       const opened = socketFactory(url);
       socket = opened;
+      let heard = false;
       await new Promise<void>((resolve) => {
         let settled = false;
         const settle = (): void => {
@@ -837,11 +1068,18 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
           settled = true;
           resolve();
         };
-        opened.addEventListener('message', (event) => { receive(String(event.data)); });
+        opened.addEventListener('message', (event) => {
+          if (!heard) {
+            heard = true;
+            health.ok();
+          }
+          receive(String(event.data));
+        });
         opened.addEventListener('close', settle);
         opened.addEventListener('error', settle);
       });
       socket = null;
+      if (!heard && running) health.failed();
 
       if (!running) break;
       await sleep(SLACK_RECONNECT_MS);
@@ -854,6 +1092,24 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
       socket.close();
       socket = null;
     }
+  };
+
+  // ─── the metadata flag ───
+
+  const noMetadataFile = slackNoMetadataFile(options.stateRoot, options.identity, options.secretName);
+  let metadataOff = false;
+
+  /** Whether this workspace refused message metadata, read from the state file so every process of the host agrees. */
+  const metadataRefused = (): boolean => {
+    if (!metadataOff && existsSync(noMetadataFile)) metadataOff = true;
+    return metadataOff;
+  };
+
+  /** Record that this workspace refuses message metadata. A write that fails throws, so the send ends before any post goes without it. */
+  const refuseMetadata = (error: string): void => {
+    writeStateFile(noMetadataFile, { schemaVersion: 1, error, at: now().toISOString() });
+    metadataOff = true;
+    log(`bots: slack refused message metadata (${error}); posts go without it, and an uncertain post can no longer be looked up`);
   };
 
   // ─── the send ───
@@ -885,16 +1141,22 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
   /**
    * The error one failed send reports.
    *
-   * A transport error, a server error and an unreadable body each mean the
-   * provider may have taken the message, so each sets sentBeforeError. A rate
+   * A transport error, a timeout, a server error and an unreadable body each
+   * mean the provider may have taken the message, so each sets
+   * sentBeforeError. The one exception is a pre-connect failure before any
+   * chunk landed: nothing left the host, so the queue keeps the entry. A rate
    * limit is the one error worth retrying, and it carries the wait the
    * provider named. Every other refusal sets both flags false, and an earlier
-   * chunk that landed makes sentBeforeError true whatever the later error is.
+   * chunk that landed makes sentBeforeError true whatever the later error is,
+   * unless the caller's cursor recorded it, which `landed` then reads false.
    */
   const sendError = (result: CallResult, token: string, landed: boolean, method = 'chat.postMessage'): SendErrorWithWait => {
     const message = redactToken(sendFailure(result, method), token);
 
     if (result.kind === 'transport') {
+      if (!landed && isPreConnectCode(result.code)) {
+        return { kind: CHANNEL_OFFLINE, message: `${message} (${result.code})`, unsupported: false, retryable: false, sentBeforeError: false };
+      }
       return { kind: 'transport-error', message, unsupported: false, retryable: false, sentBeforeError: true };
     }
 
@@ -913,10 +1175,17 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
       return { kind: 'unreadable-response', message, unsupported: false, retryable: false, sentBeforeError: true };
     }
 
-    return { kind: 'rejected', message, unsupported: false, retryable: false, sentBeforeError: landed };
+    // A 200 that answers ok false names its error. Only a code on one of the two lists proves nothing was posted. Slack says an internal or fatal error may have done part of the work, and a code this module does not know may too, so every other code reads as one that may have landed.
+    const code = result.kind === 'refused' && typeof result.body.error === 'string' ? result.body.error : null;
+    if (result.status === 200 && (code === null || (!SLACK_FORM_REFUSALS.has(code) && !SLACK_NOT_POSTED.has(code)))) {
+      return { kind: 'provider-error', message, unsupported: false, retryable: false, sentBeforeError: true };
+    }
+    const refusal: SendErrorWithWait = { kind: 'rejected', message, unsupported: false, retryable: false, sentBeforeError: landed };
+    if (!landed && code !== null && SLACK_FORM_REFUSALS.has(code)) refusal.formRefused = true;
+    return refusal;
   };
 
-  const send = async (intent: ChannelOutboundIntent): Promise<ChannelSendResult> => {
+  const send = async (intent: ChannelOutboundIntent, cursor?: SendCursor): Promise<ChannelSendResult> => {
     const refused = checkDeclared('slack', CAPABILITY_MATRIX.slack, intent);
     if (refused !== null) return refused;
 
@@ -964,30 +1233,42 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
         const cut = fitSlackHead(last, suffix, SLACK_SECTION_CHARS);
         payload = { channel: intent.conversationId, ts: target, text: cut, blocks: [{ type: 'section', text: { type: 'mrkdwn', text: cut } }] };
       }
-      const result = await call('chat.update', bot, payload);
+      // Slack's limit is per channel whatever its kind, so the group floor equals the chat floor and the flag is not read.
+      // The pacing wait comes first, so the send timeout starts only once the post is allowed.
+      await pacer.wait(intent.conversationId, false);
+      const result = await call('chat.update', bot, payload, AbortSignal.timeout(sendTimeoutMs));
       if (result.kind !== 'ok') return { ok: false, error: sendError(result, bot, false, 'chat.update') };
       return { ok: true, receipt: { platformMessageIds: [target], primaryPlatformMessageId: target } };
     }
 
-    // The text is sent as it was queued, never re-rendered, so the escape runs before the cut and no chunk passes the cap.
-    const chunks = splitSlackText(escapeSlackText(intent.text), SLACK_CHUNK_CHARS);
+    if (intent.kind === 'file') return sendFile(intent, bot, cursor);
 
     const itemId = intent.kind === 'buttons' ? intent.itemId : null;
     const choices = intent.kind === 'buttons' ? intent.choices : null;
     const labels = itemId !== null && choices !== null ? buttonLabels(choices) : null;
 
-    // The buttons ride the last chunk, so that chunk is cut again to the section cap the provider allows.
-    if (labels !== null && itemId !== null) {
-      const last = chunks[chunks.length - 1];
-      if ([...last].length > SLACK_SECTION_CHARS) {
-        chunks.splice(chunks.length - 1, 1, ...splitSlackText(last, SLACK_SECTION_CHARS));
+    /** A plain text is escaped as it was queued and a Markdown text is rendered to mrkdwn, both before the cut, so no chunk passes the cap. */
+    const cut = (): string[] => {
+      const source = intent.markdown === true ? renderMarkdown(intent.text, 'slack-mrkdwn') : escapeSlackText(intent.text);
+      const pieces = splitSlackText(source, SLACK_CHUNK_CHARS);
+      // The buttons ride the last chunk, so that chunk is cut again to the section cap the provider allows.
+      if (labels !== null && itemId !== null) {
+        const last = pieces[pieces.length - 1];
+        if ([...last].length > SLACK_SECTION_CHARS) {
+          pieces.splice(pieces.length - 1, 1, ...splitSlackText(last, SLACK_SECTION_CHARS));
+        }
       }
-    }
+      return pieces;
+    };
+    // A resumed send posts the parts the first send cut, escaped already.
+    const { parts: chunks, fromPart } = cursorParts(cut, cursor);
 
     const platformMessageIds: string[] = [];
-    for (let index = 0; index < chunks.length; index += 1) {
+    for (let index = fromPart; index < chunks.length; index += 1) {
       const chunk = chunks[index];
+      // The metadata names the key and the part, so a lookup can later tell whether a post whose answer was lost landed.
       const payload: Record<string, unknown> = { channel: intent.conversationId, text: chunk };
+      if (!metadataRefused()) payload.metadata = { event_type: SLACK_SEND_EVENT, event_payload: { key: intent.idempotencyKey, part: index } };
       // A run started from a thread answers in that thread. Otherwise a later message of a run is posted under the run's first message, so one thread holds the run.
       const thread = typeof intent.chatThreadId === 'string' && intent.chatThreadId !== '' ? intent.chatThreadId : intent.threadId;
       if (typeof thread === 'string' && thread !== '') payload.thread_ts = thread;
@@ -995,13 +1276,174 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
         payload.blocks = blocksFor(chunk, itemId, labels);
       }
 
-      const result = await call('chat.postMessage', bot, payload);
-      if (result.kind !== 'ok') return { ok: false, error: sendError(result, bot, platformMessageIds.length > 0) };
+      await pacer.wait(intent.conversationId, false);
+      let result = await call('chat.postMessage', bot, payload, AbortSignal.timeout(sendTimeoutMs));
+      if (result.kind === 'refused' && result.status === 200 && payload.metadata !== undefined && isMetadataRefusal(result.body.error)) {
+        // A refusal of the metadata is a definite answer that nothing was posted. The workspace is recorded first,
+        // so no post ever goes without metadata while a lookup could still read its absence as proof, then the
+        // same post goes once more without it. A record that cannot be written stops here: this post was refused,
+        // so it is reported as not posted rather than as one that may have landed.
+        try {
+          refuseMetadata(String(result.body.error));
+        } catch (error: unknown) {
+          const why = error instanceof Error ? error.message : String(error);
+          return {
+            ok: false,
+            error: {
+              kind: 'slack-metadata-flag-unwritable',
+              message: `Slack refused message metadata (${String(result.body.error)}) and the record of that could not be written: ${why}`,
+              unsupported: false,
+              retryable: false,
+              sentBeforeError: landedUnrecorded(cursor, platformMessageIds.length),
+            },
+          };
+        }
+        delete payload.metadata;
+        await pacer.wait(intent.conversationId, false);
+        result = await call('chat.postMessage', bot, payload, AbortSignal.timeout(sendTimeoutMs));
+      }
+      if (result.kind !== 'ok') return { ok: false, error: sendError(result, bot, landedUnrecorded(cursor, platformMessageIds.length)) };
 
-      platformMessageIds.push(String(result.body.ts));
+      const ts = String(result.body.ts);
+      platformMessageIds.push(ts);
+      cursor?.landed(index, ts);
     }
 
     return { ok: true, receipt: { platformMessageIds, primaryPlatformMessageId: platformMessageIds[0] } };
+  };
+
+  /** A failure before the share step, when nothing is visible in the chat yet, so the part may fall to its link. */
+  const notShared = (kind: string, message: string): ChannelSendResult => ({
+    ok: false,
+    error: { kind, message, unsupported: false, retryable: false, sentBeforeError: false, formRefused: true },
+  });
+
+  /**
+   * The error of a call before the share step. Nothing is shared yet, so a
+   * timeout, a dropped connection, a server error or any refusal sends the
+   * part's link rather than spending its attempts on an upload. A host that is
+   * offline keeps the entry queued, and a rate limit waits its turn.
+   */
+  const beforeShare = (result: CallResult, token: string, method: string): ChannelSendResult => {
+    const error = sendError(result, token, false, method);
+    if (error.kind === CHANNEL_OFFLINE || error.retryable) return { ok: false, error: { ...error, sentBeforeError: false } };
+    return notShared(error.kind, error.message);
+  };
+
+  /** The message ts the share made in this chat, read from the files the share answers with, or null when it names none. */
+  const shareTs = (body: SlackBody, channel: string): string | null => {
+    const files = Array.isArray(body.files) ? body.files : [];
+    const shares = asRecord(asRecord(files[0])?.shares);
+    for (const scope of ['public', 'private']) {
+      const posts = asRecord(shares?.[scope])?.[channel];
+      const ts = Array.isArray(posts) ? asRecord(posts[0])?.ts : undefined;
+      if (typeof ts === 'string' && ts !== '') return ts;
+    }
+    return null;
+  };
+
+  /**
+   * Upload one file and share it in the chat, with the part's text as its comment.
+   *
+   * The file must pass the attachments check and fit the provider's cap, and
+   * it is read through one descriptor before the first call. The bytes get
+   * time scaled to their size. The share step is the one that makes the file
+   * visible, so only its failure may read as one that landed. The receipt is
+   * the share's message ts where Slack names one, so a later reply can thread
+   * under it, and the file id otherwise.
+   */
+  const sendFile = async (intent: ChannelOutboundIntent, bot: string, cursor: SendCursor | undefined): Promise<ChannelSendResult> => {
+    const policy = { stateRoot: options.stateRoot, identity: options.identity, extraRoots: options.fileRoots };
+    const file = readSendableFile(intent.filePath ?? '', policy, FILE_SIZE_MAX.slack ?? 0);
+    if (!file.ok) return notShared(file.reason, `Slack refused the file: ${file.detail ?? file.reason}`);
+    const bytes = file.value.bytes;
+
+    // A file is one part, so the cut is the comment alone.
+    cursorParts(() => [intent.text], cursor);
+    await pacer.wait(intent.conversationId, false);
+
+    const ticket = await call('files.getUploadURLExternal', bot, { filename: file.value.name, length: bytes.byteLength }, AbortSignal.timeout(sendTimeoutMs), true);
+    if (ticket.kind !== 'ok') return beforeShare(ticket, bot, 'files.getUploadURLExternal');
+    const uploadUrl = ticket.body.upload_url;
+    const fileId = ticket.body.file_id;
+    if (typeof uploadUrl !== 'string' || uploadUrl === '' || typeof fileId !== 'string' || fileId === '') {
+      return notShared('unreadable-response', 'Slack files.getUploadURLExternal named no upload address');
+    }
+
+    let posted: FetchResponseLike;
+    try {
+      posted = await uploadImpl(uploadUrl, { method: 'POST', headers: { 'content-type': 'application/octet-stream' }, body: bytes, signal: AbortSignal.timeout(uploadTimeoutMs(bytes.byteLength, sendTimeoutMs)) });
+    } catch (error: unknown) {
+      const transport: CallResult = { kind: 'transport', message: error instanceof Error ? error.message : String(error), code: errorCodeOf(error) };
+      return beforeShare(transport, bot, 'file upload');
+    }
+    if (posted.status !== 200) return notShared('rejected', `Slack file upload rejected with HTTP ${posted.status}`);
+
+    const share: Record<string, unknown> = { files: [{ id: fileId, title: file.value.name }], channel_id: intent.conversationId };
+    const thread = typeof intent.chatThreadId === 'string' && intent.chatThreadId !== '' ? intent.chatThreadId : intent.threadId;
+    if (typeof thread === 'string' && thread !== '') share.thread_ts = thread;
+    if (intent.text !== '') share.initial_comment = escapeSlackText(intent.text);
+    const done = await call('files.completeUploadExternal', bot, share, AbortSignal.timeout(sendTimeoutMs));
+    if (done.kind !== 'ok') return { ok: false, error: sendError(done, bot, false, 'files.completeUploadExternal') };
+    const id = shareTs(done.body, intent.conversationId) ?? fileId;
+    cursor?.landed(0, id);
+    return { ok: true, receipt: { platformMessageIds: [id], primaryPlatformMessageId: id } };
+  };
+
+  // ─── the lookup ───
+
+  /** The ts of the message in one history page that carries the part's metadata, or null when none does. */
+  const findPart = (messages: unknown, query: ReconcileQuery): string | null => {
+    if (!Array.isArray(messages)) return null;
+    for (const message of messages as unknown[]) {
+      const fields = asRecord(message);
+      const metadata = asRecord(fields?.metadata);
+      const payload = asRecord(metadata?.event_payload);
+      if (metadata?.event_type !== SLACK_SEND_EVENT || payload === null) continue;
+      if (payload.key === query.idempotencyKey && payload.part === query.part && typeof fields?.ts === 'string') return fields.ts;
+    }
+    return null;
+  };
+
+  /**
+   * Look one part up by the metadata its post carried: the chat's history, or
+   * the thread's replies when it was posted in a thread, from just before the
+   * entry was queued, less the allowed clock skew. A match is a definite sent.
+   * Nothing else is definite: no match proves nothing, because a person may
+   * have deleted the post and a skewed clock may have started the read after
+   * it, so Slack never answers not sent. A refused call, a body with no
+   * message list, a history longer than the page cap and a workspace that
+   * refuses metadata are unresolved too.
+   */
+  const reconcile = async (query: ReconcileQuery): Promise<ReconcileAnswer> => {
+    // A post made without metadata carries nothing to match, so no read could find it.
+    if (metadataRefused()) return { kind: 'unresolved', detail: 'this workspace refuses message metadata, so a post cannot be looked up' };
+    const secret = resolveSecret(options.stateRoot, options.identity, `${options.secretName}-bot`, secretOptions);
+    if (!secret.ok) return { kind: 'unresolved', detail: secret.reason };
+    const bot = secret.value;
+    const method = query.threadId !== null && query.threadId !== '' ? 'conversations.replies' : 'conversations.history';
+    const payload: Record<string, unknown> = {
+      channel: query.conversationId,
+      oldest: (query.notBefore.getTime() / 1000).toFixed(6),
+      inclusive: true,
+      limit: 200,
+      include_all_metadata: true,
+    };
+    if (method === 'conversations.replies') payload.ts = query.threadId;
+    for (let page = 0; page < SLACK_RECONCILE_PAGES; page += 1) {
+      const result = await call(method, bot, payload, AbortSignal.timeout(sendTimeoutMs), true);
+      if (result.kind !== 'ok') return { kind: 'unresolved', detail: redactToken(describe(method, result), bot) };
+      if (!Array.isArray(result.body.messages)) return { kind: 'unresolved', detail: `${method} answered with no message list` };
+      const ts = findPart(result.body.messages, query);
+      if (ts !== null) return { kind: 'sent', platformMessageId: ts };
+      const next = asRecord(result.body.response_metadata)?.next_cursor;
+      // A whole read with no match is still no proof: a person may have deleted the post, and a host clock ahead of Slack's may have started the read after it.
+      if (result.body.has_more !== true) return { kind: 'unresolved', detail: `${method} holds no post with this key; a deleted post or a skewed clock looks the same, so this proves nothing` };
+      // More messages wait, but no cursor leads to them, so the read is not whole.
+      if (typeof next !== 'string' || next === '') return { kind: 'unresolved', detail: `${method} said more messages wait but gave no cursor` };
+      payload.cursor = next;
+    }
+    return { kind: 'unresolved', detail: `${method} holds more than ${SLACK_RECONCILE_PAGES} pages since the send` };
   };
 
   return {
@@ -1011,7 +1453,9 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
     start,
     stop,
     send,
+    reconcile,
     probe,
     receive,
+    rejection: () => rejected,
   };
 }

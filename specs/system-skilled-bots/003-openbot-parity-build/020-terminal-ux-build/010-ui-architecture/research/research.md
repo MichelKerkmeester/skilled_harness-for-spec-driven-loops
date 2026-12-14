@@ -115,7 +115,7 @@ The lineages' totals (46 style sites, 60 drawing functions) do not match this gr
 
 | Project | Licence | Styling | Components and gallery | Folders | Evidence |
 |---------|---------|---------|------------------------|---------|----------|
-| openhuman-tui (context repo, ratatui) | GPL-3.0-only, pattern only | `Theme` enum plus a nine-slot palette | `--demo` draws the app without a backend | `theme.rs`, `render.rs` with `render/views.rs` | `src/theme.rs:5` and `14`, `src/render.rs:8`, `README.md:14` under `specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui`, licence `specs/system-skilled-bots/context/openhuman-main/Cargo.toml:35` |
+| openhuman-tui (context repo, ratatui) | GPL-3.0-only, pattern only | `Theme` enum plus a nine-slot palette | `--demo` draws the app without a backend | `theme.rs`, `render.rs` with `render/views.rs` | `src/theme.rs:5` and `14`, `src/render.rs:8`, `README.md:14` under `specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui`, licence `specs/system-skilled-bots/context/repositories/openhuman-main/Cargo.toml:35` |
 | Orca (context repo) | MIT | tokens, closed plugin token list with a fallback each | fixtures registry plus a script that shoots each fixture | `docs/STYLEGUIDE.md` and `docs/styleguide/` | `docs/STYLEGUIDE.md:3`, `docs/STYLEGUIDE.md:60`, `docs/reference/plugin-theme-tokens.md:5`, `src/renderer/src/component-fixtures/component-fixture-registry.ts:8`, `config/scripts/component-fixtures/fixtures-shot.mjs:2` |
 | turnstone (context repo) | Apache-2.0 | one colours module that honours NO_COLOR | none | `turnstone/ui/` beside `turnstone/cli.py` | `turnstone/cli.py:1`, `turnstone/ui/colors.py` |
 | OpenBot, OpenGhost, hermes-muse, rakazo, buzz, OpenMausBot, tinychannels | MIT, MIT, MIT, Apache-2.0, Apache-2.0, Apache-2.0, GPL-3.0 | no terminal interface found | none | not used | the LICENSE file of each copy. A search for ratatui, crossterm, curses, bubbletea, Ink, blessed, prompt_toolkit and textual found no terminal library in use |
@@ -288,7 +288,7 @@ A resolving path does not prove a claim. The kept claims about the crate were ea
 - vibe, two cycles: incomplete for the same reason.
 - pi and vibe, "turnstone has no terminal part": false (`turnstone/cli.py:1`).
 - Both, Claude Code themes UNKNOWN: false. The public page documents them.
-- pi, openhuman licence at line 4: it is line 35 of the `Cargo.toml` in `specs/system-skilled-bots/context/openhuman-main`. pi's UNKNOWN licences of OpenGhost and hermes-muse are MIT.
+- pi, openhuman licence at line 4: it is line 35 of the `Cargo.toml` in `specs/system-skilled-bots/context/repositories/openhuman-main`. pi's UNKNOWN licences of OpenGhost and hermes-muse are MIT.
 - pi, "drawn parts carry no doc comments": false.
 - pi, `S/cli.rs:829` as the spawn seam: it is `parse_payload`. `command()` is `S/cli.rs:250`.
 - pi, key tables split by main, list, palette, overlay and exit: the tables are shell, list, overlay and chat.

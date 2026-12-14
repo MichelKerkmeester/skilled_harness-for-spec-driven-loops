@@ -151,7 +151,7 @@ The one command that decides the phase is `(cd .skilled/skills/system-skilled-bo
 | `tsx` | External | Green | The CLI cannot load a `.ts` runtime module. `bots.cjs` already registers it |
 | `vitest` | External | Green | No test runs. The runtime's `package.json` already declares it |
 | `jq` | External | Green | The CLI checks in the acceptance criteria cannot run. `/usr/bin/jq` is present |
-| OpenBot's one lifted MIT file | External | Green | `app/src/lib/bot-lifecycle/activity-groups.ts` is in `specs/system-skilled-bots/context/OpenBot-main/` |
+| OpenBot's one lifted MIT file | External | Green | `app/src/lib/bot-lifecycle/activity-groups.ts` is in `specs/system-skilled-bots/context/repositories/OpenBot-main/` |
 | The screen's sample payloads | Internal | Green | The one data set has nothing to match. They are in `003-terminal-screen/002-architecture-and-contracts/design/payloads/` |
 | 002-routine-layer's `describeStart` | Internal | Not landed | Live `schedule` stays null. This phase proves the field with a stub and 002 wires the real phrase |
 <!-- /ANCHOR:dependencies -->

@@ -11,13 +11,13 @@
   ],
   "toolsUsed": ["Read", "Grep", "Bash"],
   "sourcesQueried": [
-    "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5203",
-    "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5556",
-    "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5626",
-    "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5892",
-    "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5963",
-    "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:6012",
-    "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:6157"
+    "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5203",
+    "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5556",
+    "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5626",
+    "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5892",
+    "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5963",
+    "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:6012",
+    "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:6157"
   ],
   "edgeCase": "missing-dependency"
 }

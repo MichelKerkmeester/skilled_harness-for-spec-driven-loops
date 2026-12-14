@@ -54,18 +54,6 @@ const RUNTIME_CONFIGS = Object.freeze({
     project: [{ relativePath: path.join('.codex', 'config.toml'), format: 'toml' }],
     user: [{ relativePath: path.join('.codex', 'config.toml'), format: 'toml' }],
   },
-  cursor: {
-    project: [{ relativePath: path.join('.cursor', 'mcp.json'), key: 'mcpServers', format: 'json' }],
-    user: [{ relativePath: path.join('.cursor', 'mcp.json'), key: 'mcpServers', format: 'json' }],
-  },
-  devin: {
-    project: [
-      // The uncommitted local file overrides the shared one, and the first file to name a server wins here.
-      { relativePath: path.join('.devin', 'mcp_config.local.json'), key: 'mcpServers', format: 'json' },
-      { relativePath: path.join('.devin', 'mcp_config.json'), key: 'mcpServers', format: 'json' },
-    ],
-    user: [{ relativePath: path.join('.config', 'devin', 'mcp_config.json'), key: 'mcpServers', format: 'json' }],
-  },
   pi: {
     project: [{ relativePath: path.join('.pi', 'mcp.json'), key: 'mcpServers', format: 'json' }],
     user: [{ relativePath: path.join('.pi', 'agent', 'mcp.json'), key: 'mcpServers', format: 'json' }],

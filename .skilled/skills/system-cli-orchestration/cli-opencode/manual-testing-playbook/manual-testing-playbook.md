@@ -1,7 +1,7 @@
 ---
 title: "cli-opencode: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, integrated review/orchestration guidance, execution expectations, and per-feature validation files for the cli-opencode CLI orchestrator skill."
-version: 1.4.37.0
+version: 1.4.38.0
 ---
 
 # cli-opencode: Manual Testing Playbook
@@ -785,7 +785,7 @@ Expected signals: Layer 1 trips. `references/self-invocation-guard.md`'s `has_pa
 
 ## 16. GOAL HOOK (`CO-039`, `CO-059`)
 
-This category covers two scenario summaries while the linked feature files remain the canonical execution contract. The original exercises the OpenCode-native `opencode-goal` plugin (`.opencode/plugins/opencode-goal.js`) directly in-process: the `/goal-opencode` action set, two-session isolation, fixed SHA-256 state keys, long-session persistence, validated lazy migration from the earlier hex layout, native token accounting, and `experimental.chat.system.transform` injection. The conversation companion checks that a packet-bound goal is visible on a later model turn. `opencode-goal` remains separate from the runtime-neutral Pi/Cursor core validated as `CE-P03` in the hub playbook.
+This category covers two scenario summaries while the linked feature files remain the canonical execution contract. The original exercises the OpenCode-native `opencode-goal` plugin (`.opencode/plugins/opencode-goal.js`) directly in-process: the `/goal-opencode` action set, two-session isolation, fixed SHA-256 state keys, long-session persistence, validated lazy migration from the earlier hex layout, native token accounting, and `experimental.chat.system.transform` injection. The conversation companion checks that a packet-bound goal is visible on a later model turn. `opencode-goal` remains separate from the runtime-neutral Pi core validated as `CE-P03` in the hub playbook.
 
 ### CO-039 | Goal hook native opencode-goal validation
 

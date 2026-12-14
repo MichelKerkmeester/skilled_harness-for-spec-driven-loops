@@ -8,15 +8,14 @@
 // 1. IMPORTS
 // ───────────────────────────────────────────────────────────────────
 
-use crate::ids::{BotId, EpochMs, ItemId, Surface, Tab};
+use crate::ids::{BotId, EpochMs, ItemId, Surface};
 use crate::layout::chat::{chat_lines, chat_max_scroll, chat_width};
 use crate::model::{
-    parse_utc, ActivityGroup, ActivityRow, InboxItem, Role, Routine, RunState, StatusPayload,
-    Transcript,
+    parse_utc, ActivityGroup, ActivityRow, BoardRow, InboxItem, Role, Routine, RunState,
+    StatusPayload, Transcript,
 };
 
-use super::chat::{off_rest_lines, reconcile_picker};
-use super::lists::reconcile_selection;
+use super::chat::off_rest_lines;
 use super::overlay::reconcile_overlay;
 use crate::state::{
     finished_run, open_count, read_failure_text, Announced, Effect, Finished, Payload, Read,
@@ -45,29 +44,21 @@ pub fn refresh(state: &mut State) -> Vec<Effect> {
         if let Some(effect) = issue_fetch(&mut state.inbox, Surface::Inbox, None) {
             effects.push(effect);
         }
-        // The tab strip every tab shares reports the Activity read, so every tab reads it, in
-        // the same call as the inbox.
+        // The header line and the bots panel report the Activity read, so every refresh reads it,
+        // in the same call as the inbox.
         if let Some(effect) = issue_fetch(&mut state.activity, Surface::Activity, None) {
             effects.push(effect);
         }
-        match state.active_tab {
-            Tab::Activity => {}
-            Tab::Routines => {
-                if let Some(effect) = issue_fetch(&mut state.routines, Surface::Routines, None) {
-                    effects.push(effect);
-                }
-            }
-            Tab::Chat => {
-                if let Some(effect) = issue_chat_fetch(state) {
-                    effects.push(effect);
-                }
-            }
-            Tab::Inbox => {}
-        }
+        effects.extend(issue_page_fetch(state));
         if let Some(effect) = issue_fetch(&mut state.status, Surface::Status, None) {
             effects.push(effect);
         }
         effects = merge_refresh(effects);
+        // The board answers in a call of its own, which the bots panel groups by, so it never joins
+        // the merged read and stands after it.
+        if let Some(effect) = issue_fetch(&mut state.board, Surface::Board, None) {
+            effects.push(effect);
+        }
     }
     state.next_poll_at = state.now + if state.quiet { 10_000 } else { 5_000 };
     state.quiet = true;
@@ -91,7 +82,7 @@ pub(super) fn merge_refresh(effects: Vec<Effect>) -> Vec<Effect> {
                 Surface::Inbox | Surface::Activity | Surface::Routines | Surface::Status => {
                     Some((*surface, *generation))
                 }
-                Surface::Chat => None,
+                Surface::Chat | Surface::Board => None,
             },
             _ => None,
         })
@@ -151,6 +142,9 @@ pub(super) fn on_read(
     generation: u64,
     outcome: Result<Read, ReadError>,
 ) {
+    // A card the page moved to show stays in view when the conversation lands under it, so a
+    // question opened before its bot's turns had loaded is not pushed off by the newer ones.
+    let follow = surface == Surface::Chat && super::overlay::follows_card(state);
     // A transcript read that lands while the window is scrolled keeps the window where it was, so
     // the lines the read added above it do not move it.
     let before =
@@ -208,7 +202,7 @@ pub(super) fn on_read(
             if rows_changed(state, &snapshot) {
                 state.quiet = false;
             }
-            // The tab strip, the bell and the title count the same rows, so the count is taken once
+            // The header line, the bell and the title count the same rows, so the count is taken once
             // the read's rows are final.
             if surface == Surface::Inbox {
                 state.open_count = Some(open_count(state));
@@ -234,17 +228,15 @@ pub(super) fn on_read(
         // rest, which the whole-transcript viewer owns.
         off_rest_lines(state);
     }
-    reconcile_selection(state, surface);
+    if follow {
+        super::overlay::reveal_card(state);
+    }
     if surface == Surface::Inbox {
         reconcile_overlay(state);
     }
-    // A status read can drop a row the selection or an open overlay still names, so both move now.
+    // A status read can drop a row an open prompt still names, so it moves now.
     if surface == Surface::Status {
-        reconcile_selection(state, Surface::Activity);
-        reconcile_selection(state, Surface::Inbox);
         reconcile_overlay(state);
-        // The picker's rows come from the same read, so its highlight follows the bot it names.
-        reconcile_picker(state);
     }
 }
 
@@ -260,6 +252,8 @@ pub(super) enum RowsSnapshot {
     Routines(Vec<Routine>),
     /// The `chat --transcript --json` messages.
     Chat(Transcript),
+    /// The `list --json` rows.
+    Board(Vec<BoardRow>),
 }
 
 /// The rows the surface holds now, cloned so a landed read can be compared to them.
@@ -270,6 +264,7 @@ pub(super) fn rows_snapshot(state: &State, surface: Surface) -> RowsSnapshot {
         Surface::Inbox => RowsSnapshot::Inbox(state.inbox.rows.clone()),
         Surface::Routines => RowsSnapshot::Routines(state.routines.rows.clone()),
         Surface::Chat => RowsSnapshot::Chat(state.chat.rows.clone()),
+        Surface::Board => RowsSnapshot::Board(state.board.rows.clone()),
     }
 }
 
@@ -281,6 +276,7 @@ pub(super) fn rows_changed(state: &State, snapshot: &RowsSnapshot) -> bool {
         RowsSnapshot::Inbox(rows) => state.inbox.rows != *rows,
         RowsSnapshot::Routines(rows) => state.routines.rows != *rows,
         RowsSnapshot::Chat(rows) => state.chat.rows != *rows,
+        RowsSnapshot::Board(rows) => state.board.rows != *rows,
     }
 }
 
@@ -316,6 +312,7 @@ pub(super) fn generation_of(state: &State, surface: Surface) -> u64 {
         Surface::Inbox => state.inbox.generation,
         Surface::Routines => state.routines.generation,
         Surface::Chat => state.chat.generation,
+        Surface::Board => state.board.generation,
     }
 }
 
@@ -327,6 +324,7 @@ pub(super) fn set_in_flight(state: &mut State, surface: Surface, in_flight: bool
         Surface::Inbox => state.inbox.in_flight = in_flight,
         Surface::Routines => state.routines.in_flight = in_flight,
         Surface::Chat => state.chat.in_flight = in_flight,
+        Surface::Board => state.board.in_flight = in_flight,
     }
 }
 
@@ -470,10 +468,22 @@ pub(super) fn store_read(state: &mut State, surface: Surface, payload: Payload) 
         }
         Surface::Chat => {
             if let Payload::Chat(rows) = payload {
-                state.chat.rows = rows;
+                // The page draws one bot's story, so a turn addressed to another bot stays on
+                // that bot's page.
+                state.chat.rows = match state.chat_view.bot.as_ref() {
+                    Some(bot) => crate::state::own_turns(rows, bot),
+                    None => rows,
+                };
             }
             state.chat.last_ok_at = Some(now);
             state.chat.error = None;
+        }
+        Surface::Board => {
+            if let Payload::Board(rows) = payload {
+                state.board.rows = rows;
+            }
+            state.board.last_ok_at = Some(now);
+            state.board.error = None;
         }
     }
 }
@@ -486,6 +496,7 @@ pub(super) fn mark_read_failed(state: &mut State, surface: Surface, line: String
         Surface::Inbox => state.inbox.error = Some(line),
         Surface::Routines => state.routines.error = Some(line),
         Surface::Chat => state.chat.error = Some(line),
+        Surface::Board => state.board.error = Some(line),
     }
 }
 
@@ -507,8 +518,8 @@ pub(super) fn issue_fetch<T>(
     })
 }
 
-/// Issues the chat read of the chosen conversation: the named one when the picker chose one, the
-/// bot's own otherwise.
+/// Issues the chat read of the chosen conversation: the named one when one was chosen, the bot's
+/// own otherwise.
 pub(super) fn issue_chat_fetch(state: &mut State) -> Option<Effect> {
     let bot = state.chat_view.bot.clone()?;
     let conversation = match state.chat_view.conversation.clone() {
@@ -525,6 +536,63 @@ pub(super) fn issue_chat_fetch(state: &mut State) -> Option<Effect> {
         conversation,
         generation: state.chat.generation,
     })
+}
+
+/// Issues the reads of the chosen bot's page: its chat read, then its timeline read.
+///
+/// A send's reply reads the transcript alone, since the line it appended is all that changed for
+/// the conversation, and the poll brings the runs and questions behind it.
+pub(super) fn issue_page_fetch(state: &mut State) -> Vec<Effect> {
+    let Some(bot) = state.chat_view.bot.clone() else {
+        return Vec::new();
+    };
+    let mut effects: Vec<Effect> = issue_chat_fetch(state).into_iter().collect();
+    effects.extend(issue_show_fetch(state, bot));
+    effects
+}
+
+/// Issues the timeline read of one bot, unless a read of that same bot is already out. A read of
+/// another bot supersedes the one out, so the page of the bot shown now is never kept waiting.
+fn issue_show_fetch(state: &mut State, bot: BotId) -> Option<Effect> {
+    let timelines = &mut state.timelines;
+    if timelines.in_flight && timelines.asked.as_deref() == Some(bot.0.as_str()) {
+        return None;
+    }
+    timelines.generation += 1;
+    timelines.in_flight = true;
+    timelines.asked = Some(bot.0.clone());
+    Some(Effect::FetchShow {
+        bot,
+        generation: timelines.generation,
+    })
+}
+
+/// Stores one timeline read's reply under its bot. A failed read keeps the bot's last good payload,
+/// which the page then marks stale, and says nothing on the status row: the page names the failure
+/// where the timeline would draw.
+pub fn on_shown(state: &mut State, bot: BotId, generation: u64, outcome: Result<Read, ReadError>) {
+    if generation != state.timelines.generation {
+        return;
+    }
+    state.timelines.in_flight = false;
+    // The timeline's entries stand on the page beside the card, so a card the page moved to show
+    // stays in view when they land.
+    let follow = super::overlay::follows_card(state);
+    let shown = state.timelines.by_bot.entry(bot.0).or_default();
+    match outcome {
+        Ok(Read {
+            payload: Payload::Timeline(payload),
+            ..
+        }) => {
+            shown.payload = Some(payload);
+            shown.error = None;
+        }
+        Ok(_) => {}
+        Err(error) => shown.error = Some(error.line),
+    }
+    if follow {
+        super::overlay::reveal_card(state);
+    }
 }
 
 /// Keeps the answered marks a read issued after the answer can clear, and the rows they mark.
@@ -656,6 +724,58 @@ mod tests {
     };
     use crate::update::update;
 
+    /// The board read is its own call on every refresh, never folded into the merged read, and
+    /// its fixture lands every bot once; a failed board read keeps the rows of the last good one
+    /// and names the failure, which the panel marks stale.
+    #[test]
+    fn the_board_reads_on_each_refresh_and_a_failure_keeps_its_rows() {
+        let mut state = State { ..State::default() };
+        let effects = update(&mut state, Msg::Tick { now: 0 });
+        assert!(effects.contains(&Effect::Fetch {
+            surface: Surface::Board,
+            bot: None,
+            generation: 1,
+        }));
+        let payload = crate::cli::parse_payload(
+            Surface::Board,
+            include_str!("../../tests/fixtures/payloads/board.json"),
+        )
+        .expect("the board fixture parses");
+        deliver(&mut state, Surface::Board, 1, payload);
+        let ids: Vec<&str> = state.board.rows.iter().map(|row| row.id.as_str()).collect();
+        assert_eq!(ids, ["digest", "hello", "nightly-report", "archive"]);
+        assert!(!state.board.in_flight);
+
+        state.board.generation = 2;
+        on_fetched(
+            &mut state,
+            Surface::Board,
+            2,
+            Err(ReadError {
+                kind: FailKind::Exit(1),
+                line: "bots: index locked".to_string(),
+            }),
+        );
+        assert_eq!(
+            state.board.rows.len(),
+            4,
+            "the failed read keeps the last rows"
+        );
+        assert!(state.board.error.is_some());
+        let look = crate::style::look::Look::new(
+            &crate::style::sheet::SHEET,
+            crate::style::look::Tier::C16,
+            false,
+            false,
+        );
+        let title: String = crate::screens::bot_panel::title(&state, &look)
+            .spans
+            .iter()
+            .map(|span| span.content.as_ref())
+            .collect();
+        assert!(title.ends_with("stale"), "{title:?}");
+    }
+
     #[test]
     fn stale_generation_is_dropped() {
         let mut state = State {
@@ -677,60 +797,72 @@ mod tests {
         assert!(!state.inbox.in_flight);
     }
 
-    /// Every tab reads the inbox, Activity and the status in one call, and the Chat tab adds its
+    /// Every read pass takes the inbox, Activity and the status in one call, and the page adds its
     /// own transcript read beside it.
     #[test]
     fn refresh_reads_activity_on_every_tab() {
-        let mut state = State {
-            active_tab: Tab::Activity,
-            ..State::default()
-        };
+        let mut state = State { ..State::default() };
         let effects = update(&mut state, Msg::Tick { now: 0 });
         assert_eq!(
             effects,
-            vec![Effect::FetchRefresh {
-                reads: vec![
-                    (Surface::Inbox, 1),
-                    (Surface::Activity, 1),
-                    (Surface::Status, 1),
-                ],
-            }]
+            vec![
+                Effect::FetchRefresh {
+                    reads: vec![
+                        (Surface::Inbox, 1),
+                        (Surface::Activity, 1),
+                        (Surface::Status, 1),
+                    ],
+                },
+                Effect::Fetch {
+                    surface: Surface::Board,
+                    bot: None,
+                    generation: 1
+                }
+            ]
         );
         assert_eq!(state.next_poll_at, 5000);
 
-        let mut state = State {
-            active_tab: Tab::Chat,
-            ..State::default()
-        };
+        let mut state = State { ..State::default() };
         let effects = update(&mut state, Msg::Tick { now: 0 });
         assert_eq!(
             effects,
-            vec![Effect::FetchRefresh {
-                reads: vec![
-                    (Surface::Inbox, 1),
-                    (Surface::Activity, 1),
-                    (Surface::Status, 1)
-                ],
-            }]
+            vec![
+                Effect::FetchRefresh {
+                    reads: vec![
+                        (Surface::Inbox, 1),
+                        (Surface::Activity, 1),
+                        (Surface::Status, 1)
+                    ],
+                },
+                Effect::Fetch {
+                    surface: Surface::Board,
+                    bot: None,
+                    generation: 1
+                }
+            ]
         );
     }
 
     #[test]
     fn in_flight_surface_is_not_fetched_twice() {
-        let mut state = State {
-            active_tab: Tab::Activity,
-            ..State::default()
-        };
+        let mut state = State { ..State::default() };
         let first = update(&mut state, Msg::Tick { now: 0 });
         assert_eq!(
             first,
-            vec![Effect::FetchRefresh {
-                reads: vec![
-                    (Surface::Inbox, 1),
-                    (Surface::Activity, 1),
-                    (Surface::Status, 1),
-                ],
-            }]
+            vec![
+                Effect::FetchRefresh {
+                    reads: vec![
+                        (Surface::Inbox, 1),
+                        (Surface::Activity, 1),
+                        (Surface::Status, 1),
+                    ],
+                },
+                Effect::Fetch {
+                    surface: Surface::Board,
+                    bot: None,
+                    generation: 1
+                }
+            ]
         );
 
         let second = update(&mut state, Msg::Tick { now: 5000 });
@@ -752,7 +884,6 @@ mod tests {
     #[test]
     fn pf_06_refresh_merges_the_due_reads_into_one_call() {
         let mut state = State {
-            active_tab: Tab::Activity,
             checkout: Some("/r/hello".to_string()),
             ..State::default()
         };
@@ -760,17 +891,23 @@ mod tests {
         let effects = refresh(&mut state);
         assert_eq!(
             effects,
-            vec![Effect::FetchRefresh {
-                reads: vec![
-                    (Surface::Inbox, 1),
-                    (Surface::Activity, 1),
-                    (Surface::Status, 1),
-                ],
-            }]
+            vec![
+                Effect::FetchRefresh {
+                    reads: vec![
+                        (Surface::Inbox, 1),
+                        (Surface::Activity, 1),
+                        (Surface::Status, 1),
+                    ],
+                },
+                Effect::Fetch {
+                    surface: Surface::Board,
+                    bot: None,
+                    generation: 1
+                }
+            ]
         );
 
         let mut state = State {
-            active_tab: Tab::Chat,
             checkout: Some("/r/hello".to_string()),
             ..State::default()
         };
@@ -792,11 +929,19 @@ mod tests {
                     bot: Some(BotId("hello".to_string())),
                     generation: 1,
                 },
+                Effect::FetchShow {
+                    bot: BotId("hello".to_string()),
+                    generation: 1,
+                },
+                Effect::Fetch {
+                    surface: Surface::Board,
+                    bot: None,
+                    generation: 1
+                },
             ]
         );
 
         let mut state = State {
-            active_tab: Tab::Activity,
             checkout: Some("/r/hello".to_string()),
             ..State::default()
         };
@@ -816,6 +961,11 @@ mod tests {
                     bot: None,
                     generation: 1,
                 },
+                Effect::Fetch {
+                    surface: Surface::Board,
+                    bot: None,
+                    generation: 1
+                },
             ]
         );
     }
@@ -825,7 +975,6 @@ mod tests {
     #[test]
     fn pf_06_a_quiet_screen_polls_every_ten_seconds() {
         let mut state = State {
-            active_tab: Tab::Activity,
             checkout: Some("/r/hello".to_string()),
             ..State::default()
         };
@@ -1146,7 +1295,6 @@ mod tests {
         assert!(!state.activity.rows.iter().any(|group| group.id == "done"));
         assert_eq!(state.inbox.rows.len(), 1);
         assert_eq!(state.inbox.rows[0].id, ItemId("O1".to_string()));
-        assert_ne!(state.inbox_view.selected, Some(ItemId("F1".to_string())));
 
         state.activity.generation = 2;
         deliver(
@@ -1168,7 +1316,6 @@ mod tests {
     fn foreign_item_cannot_be_answered() {
         let mut state = State {
             size: Size { cols: 80, rows: 24 },
-            active_tab: Tab::Inbox,
             checkout: Some("/r/hello".to_string()),
             ..State::default()
         };
@@ -1179,9 +1326,9 @@ mod tests {
             1,
             Payload::Inbox(inbox_payload()),
         );
-        state.inbox_view.selected = Some(ItemId("F1".to_string()));
 
-        let effects = update(&mut state, Msg::Key(Key::Enter));
+        let effects =
+            crate::update::overlay::open_prompt(&mut state, &ItemId("F1".to_string()), true);
         assert!(effects.is_empty());
         assert_eq!(phase_of(&state), Some(Phase::Idle));
 
@@ -1210,7 +1357,6 @@ mod tests {
         assert!(effects.is_empty());
         assert!(state.overlay.is_none());
 
-        state.inbox_view.selected = Some(ItemId("F1".to_string()));
         let effects = update(&mut state, Msg::Key(Key::Enter));
         assert!(effects.is_empty());
         assert!(state.overlay.is_none());
@@ -1249,5 +1395,66 @@ mod tests {
         assert_eq!(state.inbox.rows.len(), 2);
         assert_eq!(state.status.rows.rows.len(), 4);
         assert_eq!(state.activity.rows.len(), 2);
+    }
+
+    /// A show read of the same bot waits for the one out, a read of another bot supersedes it, and
+    /// the superseded reply is dropped; a failure after a good read keeps the payload.
+    #[test]
+    fn show_read_supersedes_and_keeps_the_last_good_page() {
+        use crate::model::TimelinePayload;
+
+        let mut state = State::default();
+        let hello = BotId("hello".to_string());
+        let digest = BotId("digest".to_string());
+        let first = issue_show_fetch(&mut state, hello.clone());
+        assert_eq!(
+            first,
+            Some(Effect::FetchShow {
+                bot: hello.clone(),
+                generation: 1
+            })
+        );
+        assert_eq!(issue_show_fetch(&mut state, hello.clone()), None);
+        assert!(issue_show_fetch(&mut state, digest.clone()).is_some());
+
+        let landed = |bot: &str| {
+            Ok(Read {
+                payload: Payload::Timeline(TimelinePayload {
+                    bot_id: bot.to_string(),
+                    ..TimelinePayload::default()
+                }),
+                warning: None,
+            })
+        };
+        on_shown(&mut state, hello.clone(), 1, landed("hello"));
+        assert!(
+            state.timelines.of("hello").is_none(),
+            "a superseded reply landed"
+        );
+        on_shown(&mut state, digest.clone(), 2, landed("digest"));
+        assert!(!state.timelines.in_flight);
+
+        assert!(issue_show_fetch(&mut state, digest.clone()).is_some());
+        on_shown(
+            &mut state,
+            digest,
+            3,
+            Err(ReadError {
+                kind: FailKind::Timeout,
+                line: "bots-ui: show timed out after 10s".to_string(),
+            }),
+        );
+        let shown = state
+            .timelines
+            .of("digest")
+            .expect("the digest read is kept");
+        assert!(
+            shown.payload.is_some(),
+            "a failed read dropped the last good page"
+        );
+        assert_eq!(
+            shown.error.as_deref(),
+            Some("bots-ui: show timed out after 10s")
+        );
     }
 }

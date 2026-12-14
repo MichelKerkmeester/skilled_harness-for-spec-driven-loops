@@ -1,1 +1,0 @@
-../../.skilled/hooks/subagent-dispatch-guard/devin/task-dispatch-guard.cjs

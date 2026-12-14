@@ -19,9 +19,9 @@
     ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:191",
     ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:92",
     ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:123",
-    "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5203",
-    "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5626",
-    "specs/system-skilled-bots/context/turnstone-main/docs/mcp-oauth.md:5"
+    "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5203",
+    "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5626",
+    "specs/system-skilled-bots/context/repositories/turnstone-main/docs/mcp-oauth.md:5"
   ],
   "edgeCase": "ambiguous-input"
 }

@@ -1,0 +1,19 @@
+{
+  "specFolder": "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/007-withdrawn-and-success-line",
+  "description": "Phase 7: withdrawn-and-success-line",
+  "keywords": [
+    "phase",
+    "withdrawn-and-success-line"
+  ],
+  "lastUpdated": "2026-12-13T08:27:34.516Z",
+  "specId": "007",
+  "folderSlug": "withdrawn-and-success-line",
+  "parentChain": [
+    "system-skilled-bots",
+    "005-bots-refinement-research",
+    "024-omega-recs-build"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

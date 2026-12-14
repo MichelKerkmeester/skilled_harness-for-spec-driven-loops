@@ -167,11 +167,11 @@ describe('sandbox posture', () => {
 
   it('records a compensating kind posture on the row it skips', () => {
     expect(probe.skippedRowForRefusal({
-      kind: 'cli-devin',
-      executableVersion: 'devin 3000.17.16',
+      kind: 'cli-pi',
+      executableVersion: 'pi 0.0.0',
       mode: 'workspace-write',
       claim: 'danger-full-access',
-      refusal: sandboxWideningRefusal('cli-devin', 'workspace-write'),
+      refusal: sandboxWideningRefusal('cli-pi', 'workspace-write'),
     })).toMatchObject({ posture: 'compensating' });
     expect(probe.skippedRowForRefusal({
       kind: 'cli-codex',
@@ -186,10 +186,10 @@ describe('sandbox posture', () => {
 });
 
 describe('widening refusal', () => {
-  const command = { kind: 'cli-devin', executableVersion: 'devin 3000.17.16', mode: 'workspace-write' };
+  const command = { kind: 'cli-pi', executableVersion: 'pi 0.0.0', mode: 'workspace-write' };
 
   it('reports a refused command as skipped with reason widened, never as a run', () => {
-    const refusal = sandboxWideningRefusal('cli-devin', 'workspace-write');
+    const refusal = sandboxWideningRefusal('cli-pi', 'workspace-write');
     expect(refusal).not.toBeNull();
     expect(
       probe.skippedRowForRefusal({ ...command, claim: 'danger-full-access', refusal }),

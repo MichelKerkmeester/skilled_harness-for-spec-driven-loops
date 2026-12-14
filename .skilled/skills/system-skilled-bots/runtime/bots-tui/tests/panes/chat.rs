@@ -5,14 +5,16 @@
 //! The chat body's pane test.
 
 use super::support::*;
-use bots_tui::ids::{BotId, Tab};
+use bots_tui::ids::BotId;
 use bots_tui::state::Payload;
 use bots_tui::Options;
 
 /// The chat body draws the transcript's first turn and never more lines than its window holds.
 #[test]
 fn chat_body_draws_the_first_message() {
-    let mut state = base(80, 24, Tab::Chat);
+    // A conversation on a narrow terminal is read with its bot opened, the page expanded under
+    // the stacked panel's strip.
+    let mut state = opened(base(80, 24));
     land(&mut state, Payload::Inbox(inbox_fixture()));
     state.chat_view.bot = Some(BotId("hello".to_string()));
     land(&mut state, Payload::Chat(chat_fixture()));
@@ -26,7 +28,7 @@ fn chat_body_draws_the_first_message() {
             "the body draws the first turn's facts at {cols}x{rows}: {body}"
         );
         assert!(
-            body.contains("\u{258e} what changed on main since yesterday?"),
+            body.contains("\u{276f} what changed on main since yesterday?"),
             "the body draws the first message at {cols}x{rows}: {body}"
         );
         assert!(
