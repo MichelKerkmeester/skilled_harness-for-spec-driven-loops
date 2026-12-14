@@ -1,0 +1,11 @@
+{
+  "session": {
+    "idle_timeout_minutes": 45
+  },
+  "upstream": {
+    "max_retries": 5
+  },
+  "cache": {
+    "ttl_minutes": 0
+  }
+}

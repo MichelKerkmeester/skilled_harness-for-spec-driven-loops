@@ -10,7 +10,7 @@ trigger_phrases:
   - "research synthesis phase"
 importance_tier: important
 contextType: implementation
-version: 1.14.44.0
+version: 1.14.45.0
 ---
 
 # Loop Protocol Reference
@@ -310,6 +310,8 @@ All branches share:
 2. Post-dispatch validation via `validateIterationOutputs` (asserts iteration file + JSONL delta + required fields).
 3. Executor audit append via `appendExecutorAuditToLastRecord` (skipped when kind=='native').
 
+The research render step passes a `budget` block to `renderPromptPack`. It measures the `## STATE` section between that heading and the next `## ` heading and returns the render unchanged at or under 65536 bytes. Over the budget, the renderer drops whole lines from the end of one variable at a time in cut order, `last_3_summaries`, then `carried_forward_open_questions`, then `state_summary`, and stops when the section with its report line fits or every cuttable line is gone. A line that starts with a must-keep marker is never dropped, and a variable outside the cut order is never touched. The markers are `Research Topic:`, `Iteration:`, `Focus Area:`, `Remaining Key Questions:`, `Pivot Lineage:`, `Saturated Directions:` and `Next focus:`. The section then ends with one visible line, `[prompt budget] ## STATE <before> -> <after> bytes, budget 65536, cut <n> lines from <variables>`, which adds `, over whole-prompt budget 131072` when the whole prompt is still over. That line stays in the file under `prompts/`, so the cut is visible in the run directory. A caller that passes no budget, which is the review render, gets byte-identical output.
+
 Per-kind flag-compatibility is enforced at config parse time by `EXECUTOR_KIND_FLAG_SUPPORT` in `executor-config.ts`. Setting a flag that the chosen kind does not support throws `ExecutorConfigError` before dispatch.
 
 Cross-CLI delegation (a running executor invoking other CLIs via its shell) is documented design intent. Every CLI dispatch through `dispatch-iteration.cjs` first passes the recursion guard in `runtime/lib/deep-loop/executor-audit.ts`, which refuses before spawn with exit 3 and a `recursion-guard-<layer>` reason. It checks five layers in order: lineage, stack, ancestry, env and lockfile. An operator who dispatches from their own CLI session on purpose sets `SPECKIT_ALLOW_HOST_SESSION_EXECUTOR=1`. That skips only the ancestry and env checks, the two that detect the host session; the lineage, stack and lockfile layers still refuse, and a nested dispatch never inherits the switch. A CLI an executor starts straight from its own shell, outside the dispatch runner, passes no guard; the containment rules below govern it. The full layer contract is `runtime/feature-catalog/executor/executor-audit.md`.
@@ -601,6 +603,11 @@ Compile all iteration findings into final research/research.md. The synthesis wo
      - This section documents negative knowledge (what was tried and why it failed)
      - Treat as primary research output - not an appendix or afterthought
      - Place after Section 11 (Recommendations) and before Section 12 (Open Questions)
+   - **Include mandatory `## Supported Claims` and `## Non-Claims` sections**, after `## Divergence Map` and before Section 12 (Open Questions):
+     - `## Supported Claims` lists each claim with its SOURCE tags and the iterations that hold its evidence
+     - `## Non-Claims` states what the evidence does not show, including what the stop reason does not prove
+     - When the registry `evidenceIntegrity.contaminatedIterations` list is not empty, `## Non-Claims` carries a contamination warning naming each listed iteration and its declared flags
+     - The closeout refuses a `research.md` missing either heading with the invariant code `missing_claim_sections`, which stages `synthesis_incomplete` and exits 2
 4. **Extension snapshot**: an extension keeps the prior synthesis. Before its first dispatch, `step_snapshot_extended_synthesis` copies this file to `research/synthesis-v{generation}-r{continuedFromRun}.md` and never overwrites an existing snapshot
 5. **Update config status**: Set `status: "complete"` in config.json
 6. **Refresh the dashboard**: `step_refresh_completed_dashboard` reruns the reducer, so the dashboard reports the completed status. A fan-out run skips it, and a failure only logs a warning.

@@ -111,6 +111,8 @@
   ],
   "keyFindings": [],
   "ruledOutDirections": [],
+  "sourceReadIndex": [],
+  "confirmedClaims": [],
   "rejectedPatterns": [],
   "rejectedPatternIndex": {
     "maxEntries": 100,

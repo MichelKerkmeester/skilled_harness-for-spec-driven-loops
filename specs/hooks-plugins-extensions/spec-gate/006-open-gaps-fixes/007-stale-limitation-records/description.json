@@ -1,0 +1,21 @@
+{
+  "level": "2",
+  "specFolder": "hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/007-stale-limitation-records",
+  "description": "Phase 7: stale-limitation-records",
+  "keywords": [
+    "phase",
+    "stale-limitation-records"
+  ],
+  "lastUpdated": "2026-12-13T16:35:12.891Z",
+  "specId": "007",
+  "folderSlug": "stale-limitation-records",
+  "parentChain": [
+    "hooks-plugins-extensions",
+    "spec-gate",
+    "006-open-gaps-fixes"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "13-12-26_17-35__corrected-five-stale-limitation-records-in-spec.md"
+  ]
+}

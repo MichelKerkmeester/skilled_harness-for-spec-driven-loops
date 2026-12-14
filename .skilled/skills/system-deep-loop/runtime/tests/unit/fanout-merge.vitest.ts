@@ -17,10 +17,17 @@ const require = createRequire(import.meta.url);
 type LineageDataFixture = {
   label: string;
   registry: Record<string, unknown> | null;
+  lineageDir?: string;
+  stateRecords?: Array<Record<string, unknown>>;
   kind?: string;
   model?: string;
   reasoningEffort?: string | null;
-  trust?: { runnerStatus: string; failureClass: string | null; unexaminedPasses: Record<number, string[]> };
+  trust?: {
+    runnerStatus: string;
+    failureClass: string | null;
+    unexaminedPasses: Record<number, string[]>;
+    sealMismatchIterations?: number[];
+  };
 };
 
 const {
@@ -1106,6 +1113,284 @@ describe('mergeReviewRegistries — strongest-restriction', () => {
     expect(result.lineageExecutors).toEqual({
       bare: { kind: 'unknown', model: 'unknown', reasoningEffort: null },
       glm: { kind: 'cli-opencode', model: 'llmgateway/glm-5.3-flash', reasoningEffort: 'max' },
+    });
+  });
+});
+
+describe('merge registries — evidence trust tiers', () => {
+  it('carries every lineage tier list into the merged research registry, strongest first', () => {
+    const result = mergeResearchRegistries([
+      {
+        label: 'beta',
+        registry: {
+          keyFindings: [{ id: 'F2', title: 'Beta finding' }],
+          openQuestions: [],
+          ruledOutDirections: [],
+          evidenceIntegrity: {
+            findings: [
+              { findingId: 'F2', iteration: 2, oracleKind: 'citation', trustTier: 'weak' },
+              // Capture caps a research tier at medium, so a stronger claim is read down.
+              { findingId: 'F3', iteration: 3, oracleKind: 'execution', trustTier: 'strong' },
+            ],
+          },
+        },
+      },
+      {
+        label: 'alpha',
+        registry: {
+          keyFindings: [{ id: 'F1', title: 'Alpha finding' }],
+          openQuestions: [],
+          ruledOutDirections: [],
+          evidenceIntegrity: {
+            findings: [{ findingId: 'F1', iteration: 1, oracleKind: 'execution', trustTier: 'medium' }],
+          },
+        },
+      },
+    ]);
+
+    expect(result.evidenceIntegrity).toEqual({
+      findings: [
+        { findingId: 'F1', iteration: 1, oracleKind: 'execution', trustTier: 'medium', lineage: 'alpha' },
+        { findingId: 'F3', iteration: 3, oracleKind: 'execution', trustTier: 'medium', lineage: 'beta' },
+        { findingId: 'F2', iteration: 2, oracleKind: 'citation', trustTier: 'weak', lineage: 'beta' },
+      ],
+    });
+  });
+
+  it('adds no evidenceIntegrity key when no lineage carries a tier list', () => {
+    const result = mergeResearchRegistries([
+      { label: 'alpha', registry: { keyFindings: [{ id: 'F1', title: 'Alpha finding' }], openQuestions: [], ruledOutDirections: [] } },
+    ]);
+
+    expect(result).not.toHaveProperty('evidenceIntegrity');
+  });
+
+  it('carries every lineage citation, contamination and malformed row into the merged research registry', () => {
+    const result = mergeResearchRegistries([
+      {
+        label: 'beta',
+        registry: {
+          keyFindings: [{ id: 'F2', title: 'Beta finding' }],
+          openQuestions: [],
+          ruledOutDirections: [],
+          evidenceIntegrity: {
+            citations: [
+              { iteration: 2, findingId: 'F2', ref: 'src/b.ts:4-6', status: 'quote_not_found' },
+              { iteration: 1, findingId: 'F9', ref: 'docs/b.md:1', status: 'drifted' },
+            ],
+            findings: [{ findingId: 'F2', iteration: 2, oracleKind: 'citation', trustTier: 'weak' }],
+            contaminatedIterations: [{ iteration: 2, benchmarkGold: true, privateData: false }],
+            malformed: [{ iteration: 3, file: '/work/beta/evidence/iter-003.json' }],
+          },
+        },
+      },
+      {
+        label: 'alpha',
+        registry: {
+          keyFindings: [{ id: 'F1', title: 'Alpha finding' }],
+          openQuestions: [],
+          ruledOutDirections: [],
+          evidenceIntegrity: {
+            citations: [
+              { iteration: 1, findingId: 'F1', ref: 'src/a.ts:10-12', status: 'unresolved' },
+              // The same row reaches the merge twice when a registry is read twice.
+              { iteration: 1, findingId: 'F1', ref: 'src/a.ts:10-12', status: 'unresolved' },
+            ],
+            findings: [{ findingId: 'F1', iteration: 1, oracleKind: 'execution', trustTier: 'medium' }],
+            contaminatedIterations: [
+              { iteration: 1, benchmarkGold: false, privateData: true, note: 'customer rows' },
+              // Neither flag declared is not a contamination row.
+              { iteration: 1, benchmarkGold: false, privateData: false },
+            ],
+            malformed: [],
+          },
+        },
+      },
+    ]);
+
+    expect(result.evidenceIntegrity).toEqual({
+      citations: [
+        { iteration: 1, findingId: 'F1', ref: 'src/a.ts:10-12', status: 'unresolved', lineage: 'alpha' },
+        { iteration: 1, findingId: 'F9', ref: 'docs/b.md:1', status: 'drifted', lineage: 'beta' },
+        { iteration: 2, findingId: 'F2', ref: 'src/b.ts:4-6', status: 'quote_not_found', lineage: 'beta' },
+      ],
+      findings: [
+        { findingId: 'F1', iteration: 1, oracleKind: 'execution', trustTier: 'medium', lineage: 'alpha' },
+        { findingId: 'F2', iteration: 2, oracleKind: 'citation', trustTier: 'weak', lineage: 'beta' },
+      ],
+      contaminatedIterations: [
+        { iteration: 1, benchmarkGold: false, privateData: true, note: 'customer rows', lineage: 'alpha' },
+        { iteration: 2, benchmarkGold: true, privateData: false, lineage: 'beta' },
+      ],
+      malformed: [
+        { iteration: 3, file: '/work/beta/evidence/iter-003.json', lineage: 'beta' },
+      ],
+    });
+  });
+
+  it('raises a review lineage sidecar tier to strong only when its own state log confirmed it cross-executor', () => {
+    const reviewDir = makeTempDir('fanout-merge-evidence-tier-');
+    mkdirSync(join(reviewDir, 'evidence'), { recursive: true });
+    writeFileSync(
+      join(reviewDir, 'evidence', 'iter-001.json'),
+      `${JSON.stringify({
+        sidecarVersion: 1,
+        iteration: 1,
+        loopType: 'review',
+        findings: [
+          { findingId: 'R1-P1-001', oracleKind: 'execution', trustTier: 'medium' },
+          { findingId: 'R1-P1-002', oracleKind: 'citation', trustTier: 'weak' },
+        ],
+      })}\n`,
+    );
+
+    const result = mergeReviewRegistries([
+      {
+        label: 'alpha',
+        registry: {
+          openFindings: [
+            { findingId: 'R1-P1-001', severity: 'P1', status: 'active', title: 'Stop reason dropped' },
+            { findingId: 'R1-P1-002', severity: 'P2', status: 'active', title: 'Naming nit' },
+          ],
+        },
+        lineageDir: reviewDir,
+        // A second executor confirmed only the first claim; the same-model row on the
+        // second proves nothing about the executor that produced it.
+        stateRecords: [
+          { type: 'event', event: 'claim_adjudication', findingId: 'R1-P1-001', verifierRelation: 'cross-executor', checkStatus: 'confirmed' },
+          { type: 'event', event: 'claim_adjudication', findingId: 'R1-P1-002', verifierRelation: 'same-model', checkStatus: 'confirmed' },
+        ],
+      },
+    ]);
+
+    expect(result.evidenceIntegrity).toEqual({
+      findings: [
+        { findingId: 'R1-P1-001', iteration: 1, oracleKind: 'execution', trustTier: 'strong', lineage: 'alpha' },
+        { findingId: 'R1-P1-002', iteration: 1, oracleKind: 'citation', trustTier: 'weak', lineage: 'alpha' },
+      ],
+    });
+  });
+
+  it('keeps the sidecar tier below strong when a later adjudication refutes the claim', () => {
+    const reviewDir = makeTempDir('fanout-merge-evidence-refute-');
+    mkdirSync(join(reviewDir, 'evidence'), { recursive: true });
+    writeFileSync(
+      join(reviewDir, 'evidence', 'iter-001.json'),
+      `${JSON.stringify({
+        sidecarVersion: 1,
+        iteration: 1,
+        loopType: 'review',
+        findings: [{ findingId: 'R1-P1-001', oracleKind: 'execution', trustTier: 'medium' }],
+      })}\n`,
+    );
+
+    const result = mergeReviewRegistries([
+      {
+        label: 'alpha',
+        registry: {
+          openFindings: [
+            { findingId: 'R1-P1-001', severity: 'P1', status: 'active', title: 'Stop reason dropped' },
+          ],
+        },
+        lineageDir: reviewDir,
+        // A resumed pass appends to the same log, and the reducer reads the last row per
+        // claim: a confirmation a later pass refuted must not lift the tier.
+        stateRecords: [
+          { type: 'event', event: 'claim_adjudication', findingId: 'R1-P1-001', verifierRelation: 'cross-executor', checkStatus: 'confirmed' },
+          { type: 'event', event: 'claim_adjudication', findingId: 'R1-P1-001', verifierRelation: 'cross-executor', checkStatus: 'refuted' },
+        ],
+      },
+    ]);
+
+    expect(result.evidenceIntegrity).toEqual({
+      findings: [
+        { findingId: 'R1-P1-001', iteration: 1, oracleKind: 'execution', trustTier: 'medium', lineage: 'alpha' },
+      ],
+    });
+  });
+
+  it('reads an evidence row from an unexamined pass as unrated and keeps its reason', () => {
+    const result = mergeResearchRegistries([
+      {
+        label: 'beta',
+        registry: {
+          keyFindings: [{ id: 'F2', title: 'Beta finding' }],
+          openQuestions: [],
+          ruledOutDirections: [],
+          evidenceIntegrity: {
+            findings: [
+              { findingId: 'F2', iteration: 2, oracleKind: 'execution', trustTier: 'medium' },
+              { findingId: 'F1', iteration: 1, oracleKind: 'citation', trustTier: 'weak' },
+            ],
+          },
+        },
+        trust: { runnerStatus: 'succeeded', failureClass: null, unexaminedPasses: { 2: ['future_stamp'] } },
+      },
+    ]);
+
+    expect(result.evidenceIntegrity).toEqual({
+      findings: [
+        // Only the flagged pass loses its tier; the unflagged pass keeps the sidecar tier.
+        { findingId: 'F1', iteration: 1, oracleKind: 'citation', trustTier: 'weak', lineage: 'beta' },
+        {
+          findingId: 'F2',
+          iteration: 2,
+          oracleKind: 'execution',
+          trustTier: 'unrated',
+          lineage: 'beta',
+          _untrusted: [{ lineage: 'beta', reason: 'unexamined_pass:2:future_stamp' }],
+        },
+      ],
+    });
+  });
+
+  it('holds a review evidence row at unrated when its pass seal no longer derives', () => {
+    const reviewDir = makeTempDir('fanout-merge-evidence-seal-');
+    mkdirSync(join(reviewDir, 'evidence'), { recursive: true });
+    writeFileSync(
+      join(reviewDir, 'evidence', 'iter-001.json'),
+      `${JSON.stringify({
+        sidecarVersion: 1,
+        iteration: 1,
+        loopType: 'review',
+        findings: [{ findingId: 'R1-P1-001', oracleKind: 'execution', trustTier: 'medium' }],
+      })}\n`,
+    );
+
+    const result = mergeReviewRegistries([
+      {
+        label: 'alpha',
+        registry: {
+          openFindings: [
+            { findingId: 'R1-P1-001', severity: 'P1', status: 'active', title: 'Stop reason dropped' },
+          ],
+        },
+        lineageDir: reviewDir,
+        // The seal check runs over the captured bytes, so a self-check written afterwards
+        // cannot restore the tier of a pass whose evidence no longer matches them.
+        trust: {
+          runnerStatus: 'succeeded',
+          failureClass: null,
+          unexaminedPasses: {},
+          sealMismatchIterations: [1],
+        },
+        stateRecords: [
+          { type: 'event', event: 'claim_adjudication', findingId: 'R1-P1-001', verifierRelation: 'cross-executor', checkStatus: 'confirmed' },
+        ],
+      },
+    ]);
+
+    expect(result.evidenceIntegrity).toEqual({
+      findings: [
+        {
+          findingId: 'R1-P1-001',
+          iteration: 1,
+          oracleKind: 'execution',
+          trustTier: 'unrated',
+          lineage: 'alpha',
+          _untrusted: [{ lineage: 'alpha', reason: 'evidence_seal_mismatch:1' }],
+        },
+      ],
     });
   });
 });

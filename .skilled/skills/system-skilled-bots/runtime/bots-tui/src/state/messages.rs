@@ -11,8 +11,8 @@
 use crate::ids::{BotId, EpochMs, ItemId, Surface};
 use crate::keys::Key;
 use crate::model::{
-    ActivityGroup, ConversationSummary, InboxItem, Routine, StatusPayload, TimelinePayload,
-    Transcript,
+    ActivityGroup, ConversationSummary, InboxItem, Routine, RunDetail, StandingGrant,
+    StatusPayload, TimelinePayload, Transcript,
 };
 
 // ───────────────────────────────────────────────────────────────────
@@ -177,6 +177,27 @@ pub enum Msg {
         /// The payload or the composed failure.
         outcome: Result<Read, ReadError>,
     },
+    /// The live grants read's reply.
+    GrantsListed {
+        /// The generation the read was issued at.
+        generation: u64,
+        /// The payload or the composed failure.
+        outcome: Result<Read, ReadError>,
+    },
+    /// One grant revoke's reply.
+    Revoked {
+        /// The grant the revoke named.
+        grant_id: String,
+        /// The reply or the composed failure.
+        outcome: Result<AnswerOk, AnswerError>,
+    },
+    /// One run's detail read's reply.
+    RunShown {
+        /// The run the read asked for.
+        run_id: String,
+        /// The payload or the composed failure.
+        outcome: Result<Read, ReadError>,
+    },
     /// The checkout's branch the read worker found after a status read, sent only when it differs
     /// from the last one sent.
     Branch {
@@ -218,6 +239,10 @@ pub enum Payload {
     Board(Vec<crate::model::BoardRow>),
     /// The `show --json` payload: one bot's timeline.
     Timeline(TimelinePayload),
+    /// The `grants list --json` payload: the standing grants still live.
+    Grants(Vec<StandingGrant>),
+    /// The `runs show --json` payload: one run's detail.
+    Run(Box<RunDetail>),
 }
 
 /// A write that exited 0.
@@ -358,6 +383,21 @@ pub enum Effect {
         bot: BotId,
         /// The generation the read is issued at.
         generation: u64,
+    },
+    /// One read of the live standing grants, run on the read worker.
+    FetchGrants {
+        /// The generation the read is issued at.
+        generation: u64,
+    },
+    /// One revoke of a standing grant, run on the write worker after its confirm line.
+    RevokeGrant {
+        /// The grant to revoke.
+        grant_id: String,
+    },
+    /// One read of a run's detail, run on the read worker.
+    FetchRun {
+        /// The run to read.
+        run_id: String,
     },
     /// One read of the chosen bot's conversation list, run on the read worker.
     ListConversations {

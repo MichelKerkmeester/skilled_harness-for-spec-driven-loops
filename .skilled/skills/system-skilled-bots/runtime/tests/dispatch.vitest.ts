@@ -21,6 +21,7 @@ import {
   REQUEST_BLOCK_OPEN,
   REQUEST_PROMPT_HEADER,
   REQUEST_UNTRUSTED_LABEL,
+  RUN_END_PREFIX,
   SCHEDULED_RUN_LINE,
   WORKING_PLACE_PREFIX,
   buildBotPrompt,
@@ -314,6 +315,35 @@ describe('working place line', () => {
       if (checkout !== -1) expect(wp).toBeLessThan(checkout);
       if (needs !== -1) expect(wp).toBeLessThan(needs);
     }
+  });
+});
+
+describe('run end line', () => {
+  const place = { path: '/Users/ada/code/hello', branch: 'main', runFolder: RF };
+  const base = { body: BODY, specFolder: 'specs/demo/001-tidy', workingPlace: place };
+
+  it('states the end time once, beside the decision rule, and adds nothing else', () => {
+    const plain = promptOf(buildBotPrompt(base));
+    expect(plain.split('\n').filter((line) => line.startsWith(RUN_END_PREFIX))).toEqual([]);
+
+    const dated = promptOf(buildBotPrompt({ ...base, endsAt: '2026-12-13T10:30:00.000Z', boundMinutes: 30 }));
+    const lines = dated.split('\n');
+    const end = lines.filter((line) => line.startsWith(RUN_END_PREFIX));
+    expect(end).toHaveLength(1);
+    expect(end[0]).toContain('2026-12-13T10:30:00.000Z');
+    expect(end[0]).toContain('30 minutes');
+    expect(end[0]).toContain('date -u');
+    expect(end[0]).toContain('[NEEDS-DECISION]');
+    // The one line is the whole difference, so a run with no end time gets the prompt it always did.
+    expect(lines.filter((line) => !line.startsWith(RUN_END_PREFIX)).join('\n')).toBe(plain);
+    const marker = lines.findIndex((line) => line.startsWith('If you reach a decision only a person can make'));
+    expect(lines.findIndex((line) => line.startsWith(RUN_END_PREFIX))).toBe(marker + 1);
+    expect((end[0] as string).length).toBeLessThan(300);
+  });
+
+  it('adds nothing for a null end time', () => {
+    const plain = promptOf(buildBotPrompt({ body: BODY, specFolder: null }));
+    expect(promptOf(buildBotPrompt({ body: BODY, specFolder: null, endsAt: null, boundMinutes: null }))).toBe(plain);
   });
 });
 

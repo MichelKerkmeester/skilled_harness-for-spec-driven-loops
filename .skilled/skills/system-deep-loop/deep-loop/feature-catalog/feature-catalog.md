@@ -6,8 +6,8 @@ trigger_phrases:
   - "dynamic loop mode"
   - "bounded verified loop"
   - "loop contract and runner"
-last_updated: "2026-12-12"
-version: 1.0.2.0
+last_updated: "2026-12-13"
+version: 1.0.4.0
 ---
 
 # deep-loop: Feature Catalog
@@ -24,8 +24,8 @@ Use this catalog as the canonical inventory for the live `deep-loop` feature sur
 |---|---|---|
 | Command surface | The `/deep:loop` entry point, its execution modes and its visible setup and result lines | [loop.md command router](../../../../commands/deep/loop.md), [deep-loop workflow](../../../../commands/deep/assets/deep-loop.yaml), [presentation contract](../../../../commands/deep/assets/deep-loop-presentation.txt) |
 | Loop contract | The goal decision, work table and shape rules that define a loop before work starts | [loop contract](./../references/loop-contract.md), [loop runner](./../scripts/loop.cjs) |
-| Runner commands | The five subcommands that check, select, record, report and re-approve loop work | [loop runner](./../scripts/loop.cjs), [runner tests](./../scripts/tests/loop.test.cjs) |
-| Safety guards | The dispatch, verification, protected-file and failure-cap rules that keep closure tied to evidence and location | [mode skill](./../SKILL.md), [loop runner](./../scripts/loop.cjs) |
+| Runner commands | The nine subcommands that check, select, mark in flight, record, report, reopen, re-approve and review loop work | [loop runner](./../scripts/loop.cjs), [runner tests](./../scripts/tests/loop.test.cjs) |
+| Safety guards | The dispatch, verification, verify-review, protected-file and failure-cap rules that keep closure tied to evidence and location | [mode skill](./../SKILL.md), [loop runner](./../scripts/loop.cjs) |
 | Routing | Advisor and hub routing that reaches the loop mode through the single deep-loop identity | [hub skill](../../SKILL.md), [mode registry](../../mode-registry.json), [hub router](../../hub-router.json) |
 
 ---
@@ -58,7 +58,7 @@ Runs the loop setup and dispatch as an autonomous or approval-gated execution.
 
 #### How It Works
 
-`:auto` resolves setup without a prompt, fails fast when a required field is missing and proceeds to the first round after the contract check passes and the approved contract is pinned. `:confirm` or no suffix shows the consolidated setup prompt, and the approval gate displays the drafted Loop row and the complete table before round one. Both modes pin the approved contract with `rebind` before that first round, and a packet whose recorded loop still matches its contract resumes at `next`.
+`:auto` resolves setup without a prompt, fails fast when a required field is missing and proceeds to the first round after the contract check passes, the verify review passes or is explicitly skipped with `--no-review`, and the approved contract is pinned. `:confirm` or no suffix shows the consolidated setup prompt, and the approval gate displays the drafted Loop row, the complete table and the review verdict before round one. Both modes pin the approved contract with `rebind` before that first round, and a packet whose recorded loop still matches its contract resumes at `next`.
 
 #### Source Files
 
@@ -136,7 +136,7 @@ See [`loop-contract/loop-shapes.md`](loop-contract/loop-shapes.md) for full impl
 
 ## 4. RUNNER COMMANDS
 
-These entries cover the five `loop.cjs` subcommands. Every subcommand validates the contract first, and the state-writing commands refuse a changed contract until a rebind approves it.
+These entries cover the nine `loop.cjs` subcommands. Every subcommand validates the contract first, and the state-writing commands refuse a changed contract until a rebind approves it.
 
 ### Check command
 
@@ -162,11 +162,27 @@ Returns the current round, ready items and stop value.
 
 #### How It Works
 
-`next` prints `round`, `ready` and `stop`. It walks repeat areas in declared order, applies `after` dependencies within the active area and returns at most one ready mutating item. When `stop` is not `continue`, `ready` is empty.
+`next` prints `round`, `ready`, `stop` and `in_flight`. It walks repeat areas in declared order, applies `after` dependencies within the active area and returns at most one ready mutating item. When `stop` is not `continue`, `ready` is empty. With a `final verify:` line, `next` runs that command once the units are finished, appends a `final` row and prints the recomputed stop, so `done` means the whole loop passed.
 
 #### Source Files
 
 See [`runner-commands/next-command.md`](runner-commands/next-command.md) for full implementation and validation file listings.
+
+---
+
+### Start command
+
+#### Description
+
+Marks a ready unit as in flight before its executor is dispatched.
+
+#### How It Works
+
+`start` appends one row with `kind` set to `started` for a unit `record` would accept, after the same item, area, readiness and single-writer checks. The row carries `owner`, `lease_ms` and `takes_over`, which names an earlier open start the new row replaces. The started row moves neither progress nor the stop, and `status` and `next` report the unit in `in_flight` with its owner, start time and whether the advisory lease has expired. A later work row clears the entry.
+
+#### Source Files
+
+See [`runner-commands/start-command.md`](runner-commands/start-command.md) for full implementation and validation file listings.
 
 ---
 
@@ -178,7 +194,7 @@ Records loop outcomes after checking verify, baseline, repair and stop guards.
 
 #### How It Works
 
-`record` validates the item, area and guards, then appends one JSON line to `loop-state.jsonl`. `record --run` executes the item's declared verify from the project root under a 120-second timeout and stores the observed exit and output tail. A mutating item needs a baseline that failed before it can become verified, unless `loop.md` gives that item a reasoned `baseline: skip` line. A repaired `--new-cmd` must match the item's `verify` cell. Reaching the per-item failure cap sets `stop` to `no_progress` and refuses further records.
+`record` validates the item, area and guards, then appends one JSON line to `loop-state.jsonl`. `record --run` executes the item's declared verify from the project root under a 120-second timeout and stores the observed exit and output tail. The row also stores the run's `duration_ms`, its `producer`, the `verify.source`, a scoped `tree` fingerprint and, on failure, a `failure_signature` that a later `status` reads as `stalls`. A mutating item needs a baseline that failed before it can become verified, unless `loop.md` gives that item a reasoned `baseline: skip` line. A repaired `--new-cmd` must match the item's `verify` cell. Reaching the per-item failure cap sets `stop` to `no_progress` and refuses further records.
 
 #### Source Files
 
@@ -194,11 +210,27 @@ Reports loop progress, open items, findings and stop reasons, including failure 
 
 #### How It Works
 
-`status` prints `shape`, `cap`, `round`, item counts, `open_items`, `findings`, `stop` and `reason`. A configured failure cap counts `failed` rows per item, or per item and area for a repeat unit. When the count reaches the cap, `stop` is `no_progress` before the `blocked` and completion checks, and `reason` names the unit and count. Rotation findings still come from the last completed round. List and graph findings sum counts from each item's latest row.
+`status` prints `shape`, `cap`, `round`, item counts, `open_items`, `findings`, `stop`, `reason`, `stalls`, `in_flight` and `stale`. A configured failure cap counts `failed` rows per item, or per item and area for a repeat unit. When the count reaches the cap, `stop` is `no_progress` before the `blocked` and completion checks, and `reason` names the unit and count. A declared final verify replaces a `done` stop with `continue`, `blocked` or `no_progress` until a passed final row follows the latest work row. `stalls` names units whose last two failures share a signature, `in_flight` names started units with no later work row, and `stale` names verified items whose scoped content changed. Rotation findings still come from the last completed round. List and graph findings sum counts from each item's latest row.
 
 #### Source Files
 
 See [`runner-commands/status-command.md`](runner-commands/status-command.md) for full implementation and validation file listings.
+
+---
+
+### Rollback command
+
+#### Description
+
+Takes back one verified row so a loop can reopen without editing its state log.
+
+#### How It Works
+
+`rollback` appends one row with `kind` set to `rollback` for a verified work row or a passed final row that no other rollback supersedes. The row carries the target's `supersedes_line`, a `supersedes_sha256` of that line's text, the unit and the reason. Every reader then treats the superseded line as no work, so the unit returns to open, the loop returns to `continue` and `next` offers the unit again. Failed, baseline, rebind, started, rollback and already superseded lines are refused, and so is a failed final row. A hand-edited superseded line is refused by every runner command.
+
+#### Source Files
+
+See [`runner-commands/rollback-command.md`](runner-commands/rollback-command.md) for full implementation and validation file listings.
 
 ---
 
@@ -210,11 +242,27 @@ Re-approves an edited contract or a moved packet for the existing state log.
 
 #### How It Works
 
-`rebind` appends one row with `kind` set to `rebind`, the current packet and worktree binding and the current digests of `goal.md` and `loop.md`. It runs only after the operator approves an edited contract or a move. Later runner commands accept the new digest and binding from that row.
+`rebind` appends one row with `kind` set to `rebind`, the current packet and worktree binding, the current digests of `goal.md` and `loop.md` and a loop-shape digest. It runs only after the operator approves an edited contract or a move. Later runner commands accept the new digest and binding from that row. `--require-review` accepts the pin only when a passing review covers the current contract, and `--no-review` records an explicit opt-out on the row.
 
 #### Source Files
 
 See [`runner-commands/rebind-command.md`](runner-commands/rebind-command.md) for full implementation and validation file listings.
+
+---
+
+### Review command
+
+#### Description
+
+Asks a second executor whether each mutating verify can fail, and records the verdict as a `verify_review` row.
+
+#### How It Works
+
+`review-prompt` prints the review rubric and the exact answer lines without launching anything. `review` parses the reviewer's own answer file and appends one row with `kind: "verify_review"`, the reviewer identity, the per-item answers, a `pass`, `fail` or `unavailable` verdict and the answer's `output_sha256`. Missing, unknown, duplicate or unreadable answers fail closed, and the row stores its digests under `reviewed` so it never approves a contract.
+
+#### Source Files
+
+See [`runner-commands/review-command.md`](runner-commands/review-command.md) for full implementation and validation file listings.
 
 ---
 
@@ -226,7 +274,7 @@ Resolves loop stops from failure caps, failed items, completion and rotation pro
 
 #### How It Works
 
-The runner first checks whether an item has reached the `failure cap`, which defaults to 3 and counts `failed` rows only. A capped item sets `stop` to `no_progress` and names the item and count in `reason`. This check runs before `blocked`, so the cap closes recovery for that item. If no item reached the cap, a latest failed row sets `blocked`. Rotation completion, rotation no-progress and the rotation cap follow, then list or graph completion, with `continue` for remaining work. Only `continue` allows dispatch. A `done`, `capped` or `no_progress` stop refuses every record. A close with `no_progress` or `capped` and open P0 or P1 findings takes the goal row's no-progress exit and reports the findings as follow-ups.
+The runner first checks whether an item has reached the `failure cap`, which defaults to 3 and counts `failed` rows only. A capped item sets `stop` to `no_progress` and names the item and count in `reason`. This check runs before `blocked`, so the cap closes recovery for that item. If no item reached the cap, a latest failed row sets `blocked`. Rotation completion, rotation no-progress and the rotation cap follow, then list or graph completion, with `continue` for remaining work. A declared final verify gates every completion branch: no final row after the latest work row sets `continue`, a failed latest final row sets `blocked` with `final verify failed`, and failed final rows at the cap set `no_progress`. A passed final row allows `done`. Only `continue` allows dispatch. A `done`, `capped` or `no_progress` stop refuses every record. A close with `no_progress` or `capped` and open P0 or P1 findings takes the goal row's no-progress exit and reports the findings as follow-ups.
 
 #### Source Files
 
@@ -236,7 +284,7 @@ See [`runner-commands/stop-values.md`](runner-commands/stop-values.md) for full 
 
 ## 5. SAFETY GUARDS
 
-These entries cover the rules that keep one writer active, tie verified closure to a meaningful command and runner-observed exit, require a baseline for mutating work, pin protected files into the approved contract, limit repeated failures and bind state to one packet and checkout.
+These entries cover the rules that keep one writer active, tie verified closure to a meaningful command and runner-observed exit, require a baseline for mutating work, require an independent review of a mutating verify before an unattended pin, pin protected files into the approved contract, limit repeated failures and bind state to one packet and checkout.
 
 ### Single-writer rule
 
@@ -267,6 +315,22 @@ A verified row is written only by `record --run`, which runs the item's declared
 #### Source Files
 
 See [`safety-guards/verified-record-guard.md`](safety-guards/verified-record-guard.md) for full implementation and validation file listings.
+
+---
+
+### Verify review gate
+
+#### Description
+
+Requires a passing second-executor review of every mutating verify before an `:auto` pin or verify swap.
+
+#### How It Works
+
+In `:auto`, `step_verify_review` runs after the contract check and `rebind --require-review` refuses the pin unless the latest review passed and covers the current contract digests. A verify-cell swap is re-reviewed, while a change to the goal, a protected file or the loop shape stays operator-only. `--no-review` opts out and records `review_opt_out: true` on the pin row. A forged answer file remains auditable through `output_sha256` but is not prevented.
+
+#### Source Files
+
+See [`safety-guards/verify-review-gate.md`](safety-guards/verify-review-gate.md) for full implementation and validation file listings.
 
 ---
 

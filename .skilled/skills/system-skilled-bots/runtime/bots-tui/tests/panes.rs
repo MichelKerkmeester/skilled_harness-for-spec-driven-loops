@@ -28,6 +28,8 @@ mod panel;
 mod snapshot;
 #[path = "panes/support.rs"]
 mod support;
+#[path = "panes/timeline.rs"]
+mod timeline;
 #[path = "panes/wide.rs"]
 mod wide;
 

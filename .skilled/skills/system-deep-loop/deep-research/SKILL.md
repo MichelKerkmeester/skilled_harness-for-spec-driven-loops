@@ -203,6 +203,8 @@ Convergence uses newInfoRatio/stuck/question signals; JSONL state remains append
 5. **Report newInfoRatio** -- Every iteration JSONL record must include newInfoRatio
 6. **Respect exhausted approaches** -- Never retry approaches in the "Exhausted" list
 7. **Cite sources** -- Every finding must cite `[SOURCE: url]` or `[SOURCE: file:line]`
+   - A finding that cites a file or a page also carries a verbatim quote of the cited lines in `citations: [{ref, quote}]`, because a resolved path and line only prove that those lines exist, not that they support the claim.
+   - The runner hashes the cited excerpt and checks the quote after the iteration, and it reports a mismatch as a warning, because matching is literal after whitespace collapse and a paraphrase must not fail a landed iteration.
 8. **Use generate-context.js for memory saves** -- Never manually create memory files
 9. **Treat research/research.md as workflow-owned** -- Iteration findings feed synthesis, and the workflow owns the canonical `research/research.md`.
    The loop writes the file itself rather than scaffolding it through `create.sh --level research`, because its body is the synthesis of every iteration and only exists once the loop has run. `create.sh --level research` serves a research packet authored by hand

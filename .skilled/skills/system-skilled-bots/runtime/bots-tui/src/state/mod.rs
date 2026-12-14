@@ -6,7 +6,7 @@
 
 /// What needs the operator next: waiting items, bots in attention order and runs not seen yet.
 mod attention;
-/// The chat's data and the questions the screen asks about it: picker rows, searches, held asks and notices.
+/// The chat's data and the questions the screen asks about it: searches, held asks and notices.
 mod chat;
 
 /// The key contexts the screen is in, the conditions a key row reads and the exit hint.
@@ -43,7 +43,9 @@ mod timeline;
 use ratatui::layout::Rect;
 
 use crate::ids::{BotId, EpochMs, ItemId};
-use crate::model::{ActivityGroup, BoardRow, InboxItem, Routine, StatusPayload, Transcript};
+use crate::model::{
+    ActivityGroup, BoardRow, InboxItem, Routine, StandingGrant, StatusPayload, Transcript,
+};
 use crate::style::metrics::{
     stacked_panel_rows, stacked_rows, CHROME_ROWS, MIN_COLS, MIN_ROWS, RULED_SIDEBAR_FROM,
     RULED_SIDEBAR_MAX, RULED_SIDEBAR_MIN,
@@ -58,9 +60,8 @@ pub use attention::{
 pub use chat::{
     chat_bots, chat_held, chat_held_step_words, chat_queued_line, chat_unanswered,
     file_list_filter, file_list_matches, file_list_passes, history_matches, notice_key_label,
-    own_turns, picker_highlighted_row, picker_rows, print_text, refusal_of, refusal_words,
-    ChatFailed, ChatMode, ChatQueued, ChatSending, ChatView, FileList, HistorySearch, NoticeKey,
-    PickerRow, TranscriptSearch,
+    own_turns, print_text, refusal_of, refusal_words, ChatFailed, ChatMode, ChatQueued,
+    ChatSending, ChatView, FileList, HistorySearch, NoticeKey, TranscriptSearch,
 };
 
 pub(crate) use attention::waiting;
@@ -73,7 +74,9 @@ pub use context::{
 pub(crate) use context::detail_open;
 use context::{cond_with, help_stack, stack_of};
 
-pub use health::{health_rows, settings_rows, Health, HealthRow, Settings, CALM_LINE};
+pub use health::{
+    health_rows, run_rows, settings_rows, Health, HealthRow, RunRead, Settings, CALM_LINE,
+};
 
 pub use help::{help_groups, help_key_rows, help_lines, Help};
 
@@ -100,7 +103,7 @@ pub use palette::{
 pub(crate) use palette::palette_keys;
 
 pub use timeline::{
-    page_has_events, page_item_at, page_items, page_schedule, page_stale, page_unread,
+    local_day, page_has_events, page_item_at, page_items, page_schedule, page_stale, page_unread,
     parked_item_id, shown_timeline, utc_day, PageItem, Shown, Timelines, Unread,
 };
 
@@ -213,6 +216,9 @@ pub struct State {
     pub routines: Remote<Vec<Routine>>,
     /// The `list --json` payload: every bot once with its group, schedule and next fire.
     pub board: Remote<Vec<BoardRow>>,
+    /// The `grants list --json` payload: the standing grants the menu offers to revoke, read each
+    /// time the menu opens and after a revoke lands.
+    pub grants: Remote<Vec<StandingGrant>>,
     /// The zone that holds the keys, which alone draws its picked row on the band.
     pub zone: Zone,
     /// Whether a narrow terminal's page took the stacked panel's rows, leaving the panel the shown
@@ -224,7 +230,7 @@ pub struct State {
     pub panel_filter: Option<PanelFilter>,
     /// The chosen bot's conversation, read by the chat pane.
     pub chat: Remote<Transcript>,
-    /// The chat pane's bot, mode, draft, history, scroll, send in flight and picker highlight.
+    /// The chat pane's bot, mode, draft, history, scroll and send in flight.
     pub chat_view: ChatView,
     /// Every bot's `show` read, which the bot page draws its schedule, runs and questions from.
     pub timelines: Timelines,
@@ -344,6 +350,7 @@ impl Default for State {
             inbox: Default::default(),
             routines: Default::default(),
             board: Default::default(),
+            grants: Default::default(),
             zone: Zone::Pane,
             page_expanded: false,
             panel_open: Vec::new(),

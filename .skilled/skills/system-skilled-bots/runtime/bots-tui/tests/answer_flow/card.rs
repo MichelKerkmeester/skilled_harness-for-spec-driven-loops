@@ -391,6 +391,81 @@ fn the_card_outlasts_a_newer_conversation_at_the_reference_size() {
     the_card_outlasts_a_conversation_that_lands_after_it(80, 24);
 }
 
+/// On a screen too short for the whole card, each arrow brings the reply the cursor lands on into
+/// view, the arming Enter draws what it armed, and the second Enter writes that reply once. The
+/// footer never offers a send while nothing it would send is drawn.
+fn the_cursor_stays_in_view_on_a_short_card(cols: u16, rows: u16) {
+    flow(
+        &format!("af-card-cursor-in-view-{cols}x{rows}"),
+        "ok",
+        |app, fx| {
+            app.handle(Msg::Resize { cols, rows });
+            land(app, HELLO);
+            let footer = |app: &App<'_, TestBackend>| {
+                draw_at(app, cols, rows).last().cloned().unwrap_or_default()
+            };
+            for _ in 0..2 {
+                assert_eq!(press(app, Key::Down), None);
+                let cursor = app.state.overlay_view.cursor;
+                assert!(
+                    bots_tui::layout::chat::card_shows(&app.state, cursor, false),
+                    "the reply at {cursor:?} and the question draw at {cols}x{rows}: {:#?}",
+                    draw_at(app, cols, rows)
+                );
+            }
+            let drawn = draw_at(app, cols, rows);
+            assert!(
+                drawn.iter().any(|row| row.contains("\u{276f} 2. Deny")),
+                "the cursor row draws at {cols}x{rows}: {drawn:#?}"
+            );
+
+            assert_eq!(press(app, Key::Enter), None);
+            assert_eq!(armed(app).as_deref(), Some(HELLO));
+            assert!(answers(fx).is_empty(), "{:?}", answers(fx));
+            let drawn = draw_at(app, cols, rows);
+            assert!(
+                frame_text(&drawn).contains("armed: Deny"),
+                "the armed reply draws at {cols}x{rows}: {drawn:#?}"
+            );
+            assert!(footer(app).contains("Enter send"), "{:?}", footer(app));
+
+            // Paged away from the armed reply, the footer stops offering the send, and Enter
+            // brings the reply back rather than send what the operator cannot see.
+            assert_eq!(press(app, Key::PageUp), None);
+            let cursor = app.state.overlay_view.cursor;
+            assert!(
+                !bots_tui::layout::chat::card_shows(&app.state, cursor, false),
+                "the page moved off the armed reply at {cols}x{rows}: {:#?}",
+                draw_at(app, cols, rows)
+            );
+            assert!(!footer(app).contains("Enter send"), "{:?}", footer(app));
+            assert_eq!(press(app, Key::Enter), None);
+            assert!(answers(fx).is_empty(), "{:?}", answers(fx));
+            assert_eq!(armed(app).as_deref(), Some(HELLO));
+            assert!(
+                bots_tui::layout::chat::card_shows(&app.state, cursor, false),
+                "Enter brought the armed reply back at {cols}x{rows}: {:#?}",
+                draw_at(app, cols, rows)
+            );
+            assert!(footer(app).contains("Enter send"), "{:?}", footer(app));
+
+            assert_eq!(press(app, Key::Enter), None);
+            assert!(app.settle(SETTLE), "the answer lands");
+            assert_eq!(answers(fx), vec![answer_line(fx, "deny", HELLO, "deny")]);
+        },
+    );
+}
+
+#[test]
+fn the_cursor_stays_in_view_at_60x14() {
+    the_cursor_stays_in_view_on_a_short_card(60, 14);
+}
+
+#[test]
+fn the_cursor_stays_in_view_at_70x16() {
+    the_cursor_stays_in_view_on_a_short_card(70, 16);
+}
+
 /// The rows of one frame as one text, so a phrase can be looked for wherever it is drawn.
 fn frame_text(drawn: &[String]) -> String {
     drawn.join("\n")

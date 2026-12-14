@@ -83,19 +83,12 @@ pub fn help_groups(state: &State) -> Vec<(String, Vec<&'static str>)> {
         after_backslash: true,
         ..Cond::default()
     };
-    let picking = Cond {
-        picking: true,
-        ..Cond::default()
-    };
-    for (heading, facts) in [("Typing a message", typing), ("Choosing a bot", picking)] {
-        if stack.contains(&Context::Composer) {
-            continue;
-        }
-        let labels = help_labels(&[Context::Composer], &[facts])
+    if !stack.contains(&Context::Composer) {
+        let labels = help_labels(&[Context::Composer], &[typing])
             .into_iter()
             .filter(|label| !exits.contains(label))
             .collect();
-        groups.push((heading.to_string(), labels));
+        groups.push(("Typing a message".to_string(), labels));
     }
     // A question card answers in place on the page, so its keys are named while one waits.
     if !stack.contains(&Context::Card) && !crate::state::waiting_items(state).is_empty() {

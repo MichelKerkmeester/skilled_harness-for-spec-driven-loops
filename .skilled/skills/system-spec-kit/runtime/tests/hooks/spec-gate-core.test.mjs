@@ -12,7 +12,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, chmodSync, symlinkSync, realpathSync, existsSync, statSync, utimesSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, dirname } from 'node:path';
+import { dirname, join, posix, win32 } from 'node:path';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -858,6 +858,32 @@ test('empty/whitespace-only prompt never triggers Gate 3', () => {
     assert.equal(result.question, null);
   } finally {
     cleanup(root);
+  }
+});
+
+// ───────────────────────────────────────────────────────────────────
+// Containment helper
+// ───────────────────────────────────────────────────────────────────
+
+test('isPathWithin: win32 and posix parents contain the same relative shapes', () => {
+  const cases = [
+    ['win32 same path', win32, 'C:\\repo', 'C:\\repo', true],
+    ['win32 child', win32, 'C:\\repo', 'C:\\repo\\src\\a.ts', true],
+    ['win32 mixed separators', win32, 'C:\\repo', 'C:\\repo/src/a.ts', true],
+    ['win32 sibling prefix', win32, 'C:\\repo', 'C:\\repo2\\a.ts', false],
+    ['win32 parent escape', win32, 'C:\\repo', 'C:\\repo\\..\\other', false],
+    ['win32 other drive', win32, 'C:\\repo', 'D:\\repo\\a.ts', false],
+    ['win32 UNC outside', win32, 'C:\\repo', '\\\\server\\share\\a.ts', false],
+    ['posix same path', posix, '/repo', '/repo', true],
+    ['posix child', posix, '/repo', '/repo/src/a.ts', true],
+    ['posix sibling prefix', posix, '/repo', '/repo2/a.ts', false],
+    ['posix parent escape', posix, '/repo', '/repo/../other', false],
+    ['posix other root', posix, '/repo', '/other/a.ts', false],
+    ['posix dot-dot-prefixed child', posix, '/repo', '/repo/..foo', true],
+  ];
+
+  for (const [label, pathApi, parent, candidate, expected] of cases) {
+    assert.equal(core.isPathWithin(parent, candidate, pathApi), expected, label);
   }
 });
 
@@ -1860,6 +1886,40 @@ test('WS2 self-bind: a trigger prompt naming a valid spec-path folder satisfies 
   }
 });
 
+test('a trigger prompt naming a spec path with Windows separators satisfies like the forward-slash form', () => {
+  const { root, folderRel } = makeWorkspace();
+  try {
+    for (const typed of [folderRel.split('/').join('\\'), folderRel.replace('/', '\\')]) {
+      const sessionID = nextSessionID();
+      const result = core.classifyIntent({ prompt: `fix the login bug, use ${typed}`, sessionID, projectDir: root });
+      assert.equal(result.status, 'satisfied', typed);
+      const state = core.readGateState(core.resolveGuardPaths(root).stateDir, sessionID);
+      assert.equal(state.boundSpecFolder.path, folderRel, typed);
+    }
+  } finally {
+    cleanup(root);
+  }
+});
+
+test('a backslash beside a forward-slash spec path or in a regex leaves the prompt as typed', () => {
+  const { root, folderRel } = makeWorkspace();
+  try {
+    const sessionID = nextSessionID();
+    const opened = core.classifyIntent({ prompt: 'fix the login bug', sessionID, projectDir: root });
+    assert.equal(opened.status, 'open');
+    const skipped = core.classifyIntent({ prompt: 'D, skip. the regex specs\\d+ is fine', sessionID, projectDir: root });
+    assert.equal(skipped.status, 'skipped');
+
+    const bindSession = nextSessionID();
+    const bound = core.classifyIntent({ prompt: `fix the login bug, use ${folderRel}\\nnext`, sessionID: bindSession, projectDir: root });
+    assert.equal(bound.status, 'satisfied');
+    const state = core.readGateState(core.resolveGuardPaths(root).stateDir, bindSession);
+    assert.equal(state.boundSpecFolder.path, folderRel);
+  } finally {
+    cleanup(root);
+  }
+});
+
 test('WS2 self-bind: a trigger prompt naming a valid bare NNN-slug folder satisfies on the same turn', () => {
   const { root } = makeWorkspace();
   const folderName = '997-self-bind-bare';
@@ -1875,6 +1935,40 @@ test('WS2 self-bind: a trigger prompt naming a valid bare NNN-slug folder satisf
       projectDir: root,
     });
     assert.equal(result.status, 'satisfied');
+  } finally {
+    cleanup(root);
+  }
+});
+
+test('WS2 self-bind: a report scope mention keeps the spec-folder question open', () => {
+  const { root, folderRel } = makeWorkspace();
+  try {
+    const sessionID = nextSessionID();
+    const result = core.classifyIntent({
+      prompt: `fix the login bug, details below.\n\n## Review report\nScope: ${folderRel}\n- P1: the parser drops the last line.`,
+      sessionID,
+      projectDir: root,
+    });
+    assert.equal(result.status, 'open');
+    assert.ok(result.question && result.question.includes('SPEC FOLDER QUESTION'));
+  } finally {
+    cleanup(root);
+  }
+});
+
+test('WS2 self-bind: every direct placement cue satisfies on the same turn', () => {
+  const { root, folderRel } = makeWorkspace();
+  const placementCues = ['use', 'in', 'under', 'into', 'put it in', 'bind to', 'for this work'];
+  try {
+    for (const cue of placementCues) {
+      const sessionID = nextSessionID();
+      const result = core.classifyIntent({
+        prompt: `fix the login bug, ${cue} ${folderRel}`,
+        sessionID,
+        projectDir: root,
+      });
+      assert.equal(result.status, 'satisfied', `cue "${cue}" should bind`);
+    }
   } finally {
     cleanup(root);
   }
@@ -2018,8 +2112,8 @@ test('self-bind: a bare token that names no spec folder does not block the bind'
   }
 });
 
-function agentReport(text) {
-  return `<task-notification>\n<task-id>a1</task-id>\n<status>completed</status>\n<result>${text}</result>\n</task-notification>`;
+function agentReport(text, wrapper = 'task-notification') {
+  return `<${wrapper}>\n<task-id>a1</task-id>\n<status>completed</status>\n<result>${text}</result>\n</${wrapper}>`;
 }
 
 test('agent report: a notification asking for a write never opens or binds a fresh session', () => {
@@ -2028,6 +2122,7 @@ test('agent report: a notification asking for a write never opens or binds a fre
     const sessionID = nextSessionID();
     const result = core.classifyIntent({
       prompt: agentReport(`Fix the login bug next, use ${folderRel}`),
+      reportWrappers: ['task-notification'],
       sessionID,
       projectDir: root,
     });
@@ -2045,7 +2140,7 @@ test('agent report: a notification quoting a folder never answers an open gate',
   try {
     const sessionID = nextSessionID();
     assert.equal(core.classifyIntent({ prompt: 'fix the login bug', sessionID, projectDir: root }).status, 'open');
-    const result = core.classifyIntent({ prompt: agentReport(folderRel), sessionID, projectDir: root });
+    const result = core.classifyIntent({ prompt: agentReport(folderRel), reportWrappers: ['task-notification'], sessionID, projectDir: root });
     assert.equal(result.status, 'open');
     const { stateDir } = core.resolveGuardPaths(root);
     assert.equal(core.readGateState(stateDir, sessionID).status, 'open');
@@ -2066,6 +2161,7 @@ test('agent report: the operator text typed beside a notification still answers 
     core.classifyIntent({ prompt: 'fix the login bug', sessionID, projectDir: root });
     const result = core.classifyIntent({
       prompt: `${agentReport(`Reproduced on ${otherRel}`)}\n${folderRel}`,
+      reportWrappers: ['task-notification'],
       sessionID,
       projectDir: root,
     });
@@ -2083,6 +2179,7 @@ test('agent report: operator prose that names the notification tag keeps the fol
     const sessionID = nextSessionID();
     const result = core.classifyIntent({
       prompt: `fix how \`<task-notification>\` blocks are handled, use ${folderRel}`,
+      reportWrappers: ['task-notification'],
       sessionID,
       projectDir: root,
     });
@@ -2100,6 +2197,7 @@ test('agent report: a report that quotes the closing tag mid-sentence is still d
     const sessionID = nextSessionID();
     const result = core.classifyIntent({
       prompt: agentReport(`The parser stops at </task-notification> early. Fix the login bug in ${folderRel}`),
+      reportWrappers: ['task-notification'],
       sessionID,
       projectDir: root,
     });
@@ -2109,6 +2207,55 @@ test('agent report: a report that quotes the closing tag mid-sentence is still d
   } finally {
     cleanup(root);
   }
+});
+
+test('agent report: a second named wrapper drops a report-only prompt without touching state', () => {
+  const { root, folderRel } = makeWorkspace();
+  try {
+    const sessionID = nextSessionID();
+    const result = core.classifyIntent({
+      prompt: agentReport(`Fix the login bug next, use ${folderRel}`, 'agent-report'),
+      reportWrappers: ['task-notification', 'agent-report'],
+      sessionID,
+      projectDir: root,
+    });
+    assert.equal(result.status, 'closed');
+    assert.equal(result.question, null);
+    const { stateDir } = core.resolveGuardPaths(root);
+    assert.deepEqual(core.readGateState(stateDir, sessionID), {});
+  } finally {
+    cleanup(root);
+  }
+});
+
+test('agent report: operator text beside a second named wrapper still opens the gate', () => {
+  const { root } = makeWorkspace();
+  try {
+    const sessionID = nextSessionID();
+    const result = core.classifyIntent({
+      prompt: `fix the login bug\n${agentReport('Reproduced the crash', 'agent-report')}`,
+      reportWrappers: ['task-notification', 'agent-report'],
+      sessionID,
+      projectDir: root,
+    });
+    assert.equal(result.status, 'open');
+  } finally {
+    cleanup(root);
+  }
+});
+
+test('agent report: a notification is not stripped when no wrapper name is passed', () => {
+  const report = agentReport('Fix the login bug next');
+  assert.equal(core.operatorTextOf(report), report);
+  assert.equal(core.operatorTextOf(report, []), report);
+});
+
+test('agent report: a wrapper name with regex characters matches only itself', () => {
+  const nearMiss = 'operator text\n<xzy>\nkept\n</xzy>';
+  assert.equal(core.operatorTextOf(nearMiss, ['x.y']), nearMiss);
+  // A real block beside the near miss makes the pattern run, so an unescaped dot would strip both.
+  const both = `${nearMiss}\n<x.y>\nreport\n</x.y>`;
+  assert.equal(core.operatorTextOf(both, ['x.y']), nearMiss);
 });
 
 test('WS2 self-bind: a trigger prompt naming no folder at all still opens the gate (unchanged)', () => {
@@ -3390,6 +3537,74 @@ test('a question-tool answer needs the menu shape, and any spec or Gate 3 questi
   }
 });
 
+test('question-tool answers to non-destination questions leave the open gate unchanged', (t) => {
+  const { worktreeRoot, firstSpecFolderRel } = makeGitWorktreeFixture(t);
+  const stateDir = core.resolveGuardPaths(worktreeRoot).stateDir;
+  const questions = [
+    'Which spec folder should I validate?',
+    'Spec folder: Which one should I run the tests on?',
+  ];
+
+  for (const questionText of questions) {
+    const sessionID = nextSessionID();
+    core.classifyIntent({ prompt: 'implement the first change', sessionID, projectDir: worktreeRoot });
+    const before = core.readGateState(stateDir, sessionID);
+    const result = core.bindQuestionToolAnswer({
+      questionText,
+      answerText: `A) ${firstSpecFolderRel}`,
+      sessionID,
+      projectDir: worktreeRoot,
+      env: {},
+    });
+    assert.equal(result.reason, 'not_destination_question', questionText);
+    assert.deepEqual(core.readGateState(stateDir, sessionID), before, questionText);
+  }
+
+  const skipSession = nextSessionID();
+  core.classifyIntent({ prompt: 'implement the first change', sessionID: skipSession, projectDir: worktreeRoot });
+  const beforeSkip = core.readGateState(stateDir, skipSession);
+  const skipped = core.bindQuestionToolAnswer({
+    questionText: 'Spec folder: Which one should I run the tests on?',
+    answerText: 'D) Skip',
+    sessionID: skipSession,
+    projectDir: worktreeRoot,
+    env: {},
+  });
+  assert.equal(skipped.reason, 'not_destination_question');
+  assert.deepEqual(core.readGateState(stateDir, skipSession), beforeSkip);
+});
+
+test('recorded destination-question wordings bind a folder answer', (t) => {
+  const { worktreeRoot, firstSpecFolderRel } = makeGitWorktreeFixture(t);
+  const stateDir = core.resolveGuardPaths(worktreeRoot).stateDir;
+  const questions = [
+    'Spec folder: Where should it be documented?',
+    'Spec folder: Where should the root-finding fix go?',
+    'Which spec folder should hold it?',
+    'Where should this close-out work be documented? (spec folder, required for file changes)',
+    'Spec folder: Where should this change live?',
+    'Where should this work be documented: an existing packet or a new one?',
+    'Quick check before I edit? Where should this change be documented?',
+    'Spec folder: Where to put this change?',
+    'Which spec folder should this be tracked in?',
+    'Packet: Which existing packet?',
+  ];
+
+  for (const questionText of questions) {
+    const sessionID = nextSessionID();
+    core.classifyIntent({ prompt: 'implement the first change', sessionID, projectDir: worktreeRoot });
+    const result = core.bindQuestionToolAnswer({
+      questionText,
+      answerText: `A) ${firstSpecFolderRel}`,
+      sessionID,
+      projectDir: worktreeRoot,
+      env: {},
+    });
+    assert.equal(result.accepted, true, questionText);
+    assert.equal(core.readGateState(stateDir, sessionID).boundSpecFolder.path, firstSpecFolderRel, questionText);
+  }
+});
+
 test('question-tool readers pass the header so a header-only spec topic still binds', async () => {
   const answers = await import('../../hooks/lib/spec-gate/question-tool-answers.mjs');
   const question = 'Where should this change live?';
@@ -3589,6 +3804,68 @@ test('a linked worktree binds one changed packet whose spec marker predates the 
   });
   assert.equal(secondWrite.decision, 'allow');
   assert.equal(secondWrite.detail, null);
+});
+
+test('a classify deferral does not prevent first-write detection in a linked worktree', (t) => {
+  const { worktreeRoot, candidateSpecFolderRel } = makeGitWorktreeFixture(t);
+  const changedPath = `${candidateSpecFolderRel}/uncommitted-change`;
+  addUncommittedFile(worktreeRoot, changedPath);
+  stageUncommittedFile(worktreeRoot, changedPath);
+  const specMarkerPath = join(worktreeRoot, candidateSpecFolderRel, 'spec.md');
+  const olderTime = new Date(1000);
+  utimesSync(specMarkerPath, olderTime, olderTime);
+
+  const sessionID = nextSessionID();
+  const opened = core.classifyIntent({
+    prompt: 'implement the changed packet', sessionID, projectDir: worktreeRoot, env: {},
+  });
+  assert.equal(opened.status, 'open');
+  assert.equal(core.recordGate3NoticeDelivered({
+    sessionID, projectDir: worktreeRoot, env: {}, channel: 'classify-deferral',
+  }), true);
+
+  const result = core.evaluateMutation({
+    tool: 'write', filePath: 'src/login.ts', sessionID, projectDir: worktreeRoot, env: {},
+  });
+  assert.equal(result.autoBound, true);
+  assert.deepEqual(core.readGateState(core.resolveGuardPaths(worktreeRoot).stateDir, sessionID).boundSpecFolder, {
+    path: candidateSpecFolderRel,
+    source: 'detected',
+  });
+});
+
+test('a failed classify-deferral detection attempt does not repeat for the same open gate', (t) => {
+  const { worktreeRoot, candidateSpecFolderRel } = makeGitWorktreeFixture(t);
+  const stateDir = core.resolveGuardPaths(worktreeRoot).stateDir;
+  const sessionID = nextSessionID();
+  const opened = core.classifyIntent({
+    prompt: 'implement the changed packet', sessionID, projectDir: worktreeRoot, env: {},
+  });
+  assert.equal(opened.status, 'open');
+  assert.equal(core.recordGate3NoticeDelivered({
+    sessionID, projectDir: worktreeRoot, env: {}, channel: 'classify-deferral',
+  }), true);
+  const deliveredCount = core.readGateState(stateDir, sessionID).questionDeliveredCount;
+
+  const firstWrite = core.evaluateMutation({
+    tool: 'write', filePath: 'src/login.ts', sessionID, projectDir: worktreeRoot, env: {},
+  });
+  assert.equal(firstWrite.autoBound, undefined);
+  const attemptedState = core.readGateState(stateDir, sessionID);
+  assert.equal(attemptedState.detectionAttemptedForAskedAtMs, attemptedState.askedAtMs);
+  assert.equal(attemptedState.status, 'open');
+  assert.equal(attemptedState.questionDeliveredCount, deliveredCount);
+
+  addUncommittedFile(worktreeRoot, `${candidateSpecFolderRel}/uncommitted-change`);
+  stageUncommittedFile(worktreeRoot, `${candidateSpecFolderRel}/uncommitted-change`);
+  const secondWrite = core.evaluateMutation({
+    tool: 'write', filePath: 'src/login.ts', sessionID, projectDir: worktreeRoot, env: {},
+  });
+  assert.equal(secondWrite.autoBound, undefined);
+  const finalState = core.readGateState(stateDir, sessionID);
+  assert.equal(finalState.status, 'open');
+  assert.equal(finalState.boundSpecFolder, undefined);
+  assert.equal(finalState.questionDeliveredCount, deliveredCount);
 });
 
 test('a linked worktree keeps the question when a packet marker changes after it opens', (t) => {

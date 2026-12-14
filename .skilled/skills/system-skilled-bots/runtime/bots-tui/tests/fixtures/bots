@@ -13,6 +13,9 @@
 #
 # A show read prints the named bot's timeline with no entry in it.
 #
+# A grants list read prints no live grant, a grants revoke says the grant it names is revoked, and
+# a runs show read prints run-show.json under the run id it names.
+#
 # An inbox read that carries --with answers the refresh document: the inbox part
 # first, then one part per named verb, each the answer that verb's own --json
 # call would give.
@@ -96,6 +99,8 @@ while [ "$#" -gt 0 ]; do
 done
 
 VERB="${1-}"
+# The word after the verb, which names the grants action.
+ACTION="${2-}"
 
 # `--with` takes the argument after it, so that one is read here and never as a verb.
 WITH=""
@@ -156,6 +161,18 @@ ok_answer() {
       # The bot is the last argument, after the `--` that ends the options. Its timeline holds no
       # entry, so the page draws its schedule line and the turns the transcript read gave it.
       printf '{"version":1,"botId":"%s","transcript":"ok","runs":"ok","items":"ok","truncated":false,"entries":[]}\n' "$LAST_ARG"
+      ;;
+    grants)
+      # A revoke names its grant last, after the `--` that ends the options.
+      if [ "$ACTION" = "revoke" ]; then
+        printf 'bots: grant %s revoked; its bot asks again\n' "$LAST_ARG"
+      else
+        printf '{"version":1,"grants":[]}\n'
+      fi
+      ;;
+    runs)
+      # The run is the last argument, so the detail names the run it was asked for.
+      sed "s/\"runId\": \"[^\"]*\"/\"runId\": \"$LAST_ARG\"/" "$PAYLOADS/run-show.json"
       ;;
     *)
       printf 'bots: unknown verb: %s\n' "$VERB" >&2

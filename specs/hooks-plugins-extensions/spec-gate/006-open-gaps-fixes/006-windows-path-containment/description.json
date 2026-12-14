@@ -1,0 +1,21 @@
+{
+  "level": "2",
+  "specFolder": "hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/006-windows-path-containment",
+  "description": "Phase 6: windows-path-containment",
+  "keywords": [
+    "phase",
+    "windows-path-containment"
+  ],
+  "lastUpdated": "2026-12-13T16:33:21.264Z",
+  "specId": "006",
+  "folderSlug": "windows-path-containment",
+  "parentChain": [
+    "hooks-plugins-extensions",
+    "spec-gate",
+    "006-open-gaps-fixes"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "13-12-26_17-33__path-api-containment-normalized-classification.md"
+  ]
+}

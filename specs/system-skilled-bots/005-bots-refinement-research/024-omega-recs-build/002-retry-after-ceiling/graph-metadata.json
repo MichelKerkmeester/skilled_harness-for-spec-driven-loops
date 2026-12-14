@@ -36,7 +36,7 @@
       "tasks"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -44,8 +44,13 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/runtime/lib/channel-queue.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/channel-queue-retry-ceiling.vitest.ts",
+      ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md",
+      ".skilled/skills/system-skilled-bots/runtime/tests/README.md",
       "tests/README.md",
-      "runtime/tests/README.md"
+      "runtime/tests/README.md",
+      "scratch/.gitkeep"
     ],
     "entities": [
       {
@@ -85,9 +90,33 @@
         "source": "derived"
       },
       {
+        "name": "channel-queue.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/channel-queue.ts",
+        "source": "derived"
+      },
+      {
+        "name": "channel-queue-retry-ceiling.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/channel-queue-retry-ceiling.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "messaging-channels.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md",
+        "source": "derived"
+      },
+      {
         "name": "README.md",
         "kind": "doc",
-        "path": "tests/README.md",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/README.md",
+        "source": "derived"
+      },
+      {
+        "name": ".gitkeep",
+        "kind": "file",
+        "path": "scratch/.gitkeep",
         "source": "derived"
       },
       {
@@ -167,35 +196,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Checklist",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "When a send fails with a retryable error, the drain schedules the next attempt at `Math.max(BACKOFFMS[entry.attempts], retryAfterMs)` (`runtime/lib/channel-queue.ts:1524-1528`)",
     "created_at": "2026-12-13T08:27:18Z",
-    "last_save_at": "2026-12-13T08:47:55.828Z",
+    "last_save_at": "2026-12-13T09:39:13.523Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -206,13 +211,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:8104b406e1d73d014e3ed37c90238c4b3cacad6950b181df6978fac8b21aa94a",
+    "source_fingerprint": "sha256:d9de64bb5fa6e996ec1137bd86be2dacb32b332d418989c574d482f0835d82a9",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "15f10b2a0c7589808f968bc91ee7d2744bc34df34bb1f20374dd0884b2047131",
+      "spec.md": "89a5f69bb4c50eb32c8e1b8a3f9a0bad277310a8f132aef9f399db34d4a8d121",
       "plan.md": "868d358b5dd286c267e79bcb4e7b7cde8d0449943f247a4951ced5a2a8b8c52c",
-      "tasks.md": "a5c75eb5d3285ddbb17e865dab5f59996b623824a0e45d9cc776116f4ce75812",
-      "implementation-summary.md": "c77ab51db36739c8ae40f11b43f611f0415a7a7969049e5867019bc91a8f3372"
+      "tasks.md": "f8d2d8eb5b0e8bb578cd1c98a0b5d901709bd831d00c8dd0f166dec5e209a009",
+      "implementation-summary.md": "41793c86afc79bf2cc3c4ea3b9a50145ad0039d1148ff7c983b8a750b7c14497"
     },
     "last_active_at": null
   }

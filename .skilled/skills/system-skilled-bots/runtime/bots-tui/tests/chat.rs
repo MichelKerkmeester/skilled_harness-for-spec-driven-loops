@@ -520,24 +520,6 @@ fn status_listing(bots: &[&str]) -> StatusPayload {
     }
 }
 
-/// A state on the chat tab with no bot chosen, so the picker opens on the first listed bot.
-fn state_on_chat() -> State {
-    let mut state = State {
-        size: Size { cols: 80, rows: 24 },
-        now: now(),
-        ..State::default()
-    };
-    land(
-        &mut state,
-        Surface::Status,
-        Payload::Status(status_listing(&["alpha", "charlie", "delta"])),
-    );
-    // Under 100 columns the bots panel stacks above the page, and a conversation is read there
-    // with its bot opened, the page expanded under the shown bot's strip.
-    state.page_expanded = true;
-    state
-}
-
 /// Draws the whole shell at 80x24 and returns every row's text and every cell's foreground.
 fn draw_cells(state: &State) -> (Vec<String>, Vec<Vec<Color>>) {
     let mut terminal = Terminal::new(TestBackend::new(80, 24)).expect("the test terminal opens");
@@ -552,24 +534,6 @@ fn draw_cells(state: &State) -> (Vec<String>, Vec<Vec<Color>>) {
         .map(|y| (0..80u16).map(|x| buffer[(x, y)].fg).collect())
         .collect();
     (rows, fg)
-}
-
-/// A status read that adds a bot above the highlighted one leaves the highlight on its own bot.
-#[test]
-fn io_06_f107_picker_keeps_the_highlighted_bot_across_a_status_read() {
-    let mut state = state_on_chat();
-    update(&mut state, Msg::Key(Key::Char('b')));
-    assert_eq!(state.chat_view.mode, ChatMode::Picking);
-    update(&mut state, Msg::Key(Key::Down));
-
-    land(
-        &mut state,
-        Surface::Status,
-        Payload::Status(status_listing(&["alpha", "bravo", "charlie", "delta"])),
-    );
-
-    update(&mut state, Msg::Key(Key::Enter));
-    assert_eq!(state.chat_view.bot, Some(BotId("charlie".to_string())));
 }
 
 /// A send stays with the bot it went to, so another bot's conversation draws no sending word and
@@ -602,13 +566,10 @@ fn io_06_f106_a_send_stays_with_its_bot_when_the_operator_picks_another() {
         }]
     );
 
-    // The picker's own key sits in the main context, so typing is left before it opens. Esc
-    // would stop the send that is out, so Ctrl+C leaves instead.
+    // The bots list picks another bot while the send is out. Esc would stop that send, so Ctrl+C
+    // leaves the typing instead.
     update(&mut state, Msg::Key(Key::Ctrl('c')));
-    update(&mut state, Msg::Key(Key::Char('b')));
-    assert_eq!(state.chat_view.mode, ChatMode::Picking);
-    update(&mut state, Msg::Key(Key::Up));
-    update(&mut state, Msg::Key(Key::Enter));
+    bots_tui::update::lists::show_bot(&mut state, "digest");
     assert_eq!(state.chat_view.bot, Some(BotId("digest".to_string())));
 
     land_chat(&mut state, "chat-transcript.json");
@@ -637,58 +598,6 @@ fn io_06_f106_a_send_stays_with_its_bot_when_the_operator_picks_another() {
             source: Source::ChatSend,
             text: format!("hello: not sent: hi: {line}"),
         })
-    );
-}
-
-/// The picker draws a window around the highlighted bot, so a long list keeps it on screen.
-#[test]
-fn io_06_f112_the_picker_windows_to_the_highlighted_bot() {
-    let mut state = State {
-        size: Size { cols: 80, rows: 16 },
-        now: now(),
-        ..State::default()
-    };
-    let bots: Vec<String> = (1..=12).map(|n| format!("bot{n:02}")).collect();
-    let listed: Vec<&str> = bots.iter().map(String::as_str).collect();
-    land(
-        &mut state,
-        Surface::Status,
-        Payload::Status(status_listing(&listed)),
-    );
-    update(&mut state, Msg::Key(Key::Char('b')));
-    assert_eq!(state.chat_view.mode, ChatMode::Picking);
-    for _ in 0..11 {
-        update(&mut state, Msg::Key(Key::Down));
-    }
-    assert_eq!(
-        state.chat_view.picker_selected,
-        Some(BotId("bot12".to_string()))
-    );
-
-    let rows = draw_frame(&state, 80, 16);
-    assert!(
-        rows.iter().any(|row| row.contains(" bot12")),
-        "the highlighted bot is not drawn: {rows:#?}"
-    );
-    for row in &rows {
-        assert!(
-            !row.contains("bot01"),
-            "the first bot is still drawn: {row}"
-        );
-    }
-
-    // The shortest frame still draws the highlighted bot, so the bot Enter picks is the bot on
-    // screen, and the pane's title stays on its rule rather than taking a picker row.
-    state.size = Size { cols: 24, rows: 8 };
-    let rows = draw_frame(&state, 24, 8);
-    assert!(
-        rows.iter().any(|row| row.contains(" bot12")),
-        "the shortest frame does not draw the highlighted bot: {rows:#?}"
-    );
-    assert!(
-        rows[1].contains("choose a bot")
-            && !rows[2..].iter().any(|row| row.contains("choose a bot")),
-        "the picker's title leaves its rule: {rows:#?}"
     );
 }
 
@@ -887,19 +796,23 @@ fn land_conversations(state: &mut State, bot: &BotId, conversations: Vec<Convers
     );
 }
 
-/// Opening the picker reads the chosen bot's conversations and draws them under its row, and Enter
-/// on one of them chooses that conversation.
+/// Opening the command menu reads the shown bot's conversations and lists each named one by its
+/// id, and Enter on one reads that conversation by name.
 #[test]
-fn io_33_the_picker_lists_and_picks_a_conversation() {
+fn io_33_the_menu_lists_and_reads_a_conversation() {
     let mut state = two_bot_state();
     state.chat_view.bot = Some(BotId("hello".to_string()));
 
-    let effects = update(&mut state, Msg::Key(Key::Char('b')));
+    let effects = update(&mut state, Msg::Key(Key::Ctrl('p')));
+    // The grants the menu offers to revoke are read on the same open.
     assert_eq!(
         effects,
-        vec![Effect::ListConversations {
-            bot: BotId("hello".to_string()),
-        }]
+        vec![
+            Effect::FetchGrants { generation: 1 },
+            Effect::ListConversations {
+                bot: BotId("hello".to_string()),
+            },
+        ]
     );
     land_conversations(
         &mut state,
@@ -909,22 +822,25 @@ fn io_33_the_picker_lists_and_picks_a_conversation() {
             conversation("hello", "2026-11-25T21:04:00.000Z"),
         ],
     );
+    for c in "conv".chars() {
+        update(&mut state, Msg::Key(Key::Char(c)));
+    }
 
     let rows = draw_frame(&state, 80, 24);
-    let hello_row = rows
-        .iter()
-        .position(|row| support::in_pane(row) == "   hello")
-        .expect("the chosen bot's row is drawn");
-    assert_eq!(
-        support::in_pane(&rows[hello_row + 1]),
-        "     standup",
-        "the conversation is not drawn under its bot: {rows:#?}"
+    assert!(
+        rows.iter()
+            .any(|row| row.contains("conversation") && row.contains("standup")),
+        "the menu does not list the named conversation: {rows:#?}"
+    );
+    assert!(
+        !rows.iter().any(|row| row.contains("hello's own")),
+        "the shown conversation is listed: {rows:#?}"
     );
 
-    update(&mut state, Msg::Key(Key::Down));
     let effects = update(&mut state, Msg::Key(Key::Enter));
     assert_eq!(state.chat_view.conversation.as_deref(), Some("standup"));
     assert_eq!(state.chat_view.mode, ChatMode::Main);
+    assert!(state.palette.is_none());
     assert!(
         effects.iter().any(|effect| matches!(
             effect,
@@ -935,80 +851,22 @@ fn io_33_the_picker_lists_and_picks_a_conversation() {
     );
 }
 
-/// An empty conversation list draws the bot rows alone, and Enter still chooses the bot row it
-/// lands on rather than a conversation.
+/// An empty conversation list puts no conversation in the menu, so Enter on the filter runs no
+/// conversation and the page keeps the bot's own.
 #[test]
-fn io_33_an_empty_list_draws_only_the_bots() {
+fn io_33_an_empty_list_lists_no_conversation() {
     let mut state = two_bot_state();
     state.chat_view.bot = Some(BotId("hello".to_string()));
 
-    update(&mut state, Msg::Key(Key::Char('b')));
+    update(&mut state, Msg::Key(Key::Ctrl('p')));
     land_conversations(&mut state, &BotId("hello".to_string()), Vec::new());
-
-    let rows = draw_frame(&state, 80, 24);
-    let hello_row = rows
-        .iter()
-        .position(|row| support::in_pane(row) == "   hello")
-        .expect("the chosen bot's row is drawn");
     assert!(
-        rows.iter().any(|row| support::in_pane(row) == "   digest"),
-        "the other bot's row is not drawn: {rows:#?}"
+        !bots_tui::state::palette_listed(&state)
+            .iter()
+            .any(|entry| matches!(entry.command, bots_tui::state::Command::Conversation(_))),
+        "an empty list lists a conversation"
     );
-    assert!(
-        support::in_pane(&rows[hello_row + 1]).trim().is_empty(),
-        "a row is drawn under the bot: {rows:#?}"
-    );
-
-    update(&mut state, Msg::Key(Key::Enter));
     assert_eq!(state.chat_view.conversation, None);
-    assert_eq!(state.chat_view.mode, ChatMode::Main);
-}
-
-/// Enter on a bot row returns the pane to that bot's own conversation, so a name kept over the same
-/// bot's row is dropped and that bot's own read is issued in place of the named one.
-#[test]
-fn io_33_picking_the_bot_row_returns_to_its_own_conversation() {
-    let mut state = two_bot_state();
-    state.chat_view.bot = Some(BotId("hello".to_string()));
-    state.chat_view.conversation = Some("standup".to_string());
-    land_conversations(
-        &mut state,
-        &BotId("hello".to_string()),
-        vec![conversation("standup", "2026-11-25T21:10:00.000Z")],
-    );
-
-    update(&mut state, Msg::Key(Key::Char('b')));
-    assert_eq!(
-        state.chat_view.picker_conversation.as_deref(),
-        Some("standup"),
-        "the picker does not open on the chosen conversation"
-    );
-    update(&mut state, Msg::Key(Key::Up));
-    assert_eq!(
-        state.chat_view.picker_selected,
-        Some(BotId("hello".to_string())),
-        "the highlight is not on the hello row"
-    );
-    assert!(
-        state.chat_view.picker_conversation.is_none(),
-        "the highlight still names the conversation above the bot row"
-    );
-
-    let effects = update(&mut state, Msg::Key(Key::Enter));
-    assert_eq!(state.chat_view.bot, Some(BotId("hello".to_string())));
-    assert_eq!(state.chat_view.conversation, None);
-    assert_eq!(state.chat_view.mode, ChatMode::Main);
-    assert!(
-        effects.iter().any(|effect| matches!(
-            effect,
-            Effect::Fetch {
-                surface: Surface::Chat,
-                bot: Some(bot),
-                ..
-            } if *bot == BotId("hello".to_string())
-        )),
-        "{effects:?}"
-    );
 }
 
 /// Up on the second row of a two row draft keeps the text and puts the caret at the same column of
@@ -1190,19 +1048,16 @@ fn tx_11_enter_still_sends_without_a_backslash_and_elsewhere() {
         "{effects:?}"
     );
 
-    // In the picker Shift+Enter keeps the highlighted bot, as Enter does. The picker lists bots, so
-    // Enter leaves it, and a Shift+Enter that did nothing would stay behind.
-    let mut plain = state_on_chat();
-    update(&mut plain, Msg::Key(Key::Char('b')));
-    assert_eq!(plain.chat_view.mode, ChatMode::Picking);
+    // On the page at rest Shift+Enter starts typing, as Enter does, and a Shift+Enter that did
+    // nothing would leave the page at rest.
+    let mut plain = support::base(80, 24);
+    land_chat(&mut plain, "chat-transcript.json");
     let mut shifted = plain.clone();
     let enter = update(&mut plain, Msg::Key(Key::Enter));
     let shift = update(&mut shifted, Msg::Key(Key::ShiftEnter));
-    assert_eq!(plain.chat_view.mode, ChatMode::Main);
-    assert!(plain.chat_view.bot.is_some());
+    assert_eq!(plain.chat_view.mode, ChatMode::Typing);
     assert_eq!(shift, enter);
     assert_eq!(shifted.chat_view.mode, plain.chat_view.mode);
-    assert_eq!(shifted.chat_view.bot, plain.chat_view.bot);
 }
 
 /// The row of a drawn frame that holds the input frame's top edge, the one that names the bot.
@@ -1696,7 +1551,7 @@ fn chat_a_held_composer_offers_no_typing_and_keeps_its_step() {
                 );
             }
             assert!(
-                all.contains("Press b to choose another bot"),
+                all.contains("Pick another bot in the bots list"),
                 "{name} at {cols}x{rows} drew no step:\n{all}"
             );
         }
@@ -1715,7 +1570,7 @@ fn chat_a_held_composer_offers_no_typing_and_keeps_its_step() {
                 "{name} at 24x8 offers {offer:?}:\n{all}"
             );
         }
-        assert!(!all.contains("Press b"), "{name} at 24x8:\n{all}");
+        assert!(!all.contains("Pick another bot"), "{name} at 24x8:\n{all}");
     }
 }
 

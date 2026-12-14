@@ -2,13 +2,21 @@
 // MODULE: Session Stop Hook Tests
 // ───────────────────────────────────────────────────────────────────
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { execFileSync } from 'node:child_process';
 import fs, { appendFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ensureStateDir, loadState, updateState, type PersistedHookState } from '../hooks/claude/hook-state.js';
-import { autoRecordDecisions, composeStopMessage, decisionCaptureNudge, detectSpecFolder, processStopHook } from '../hooks/claude/session-stop.js';
+import {
+  autoRecordDecisions,
+  composeStopMessage,
+  decisionCaptureNudge,
+  detectSpecFolder,
+  processStopHook,
+  resolveStopProjectDir,
+} from '../hooks/claude/session-stop.js';
 
 function loadPersistedState(sessionId: string): PersistedHookState | null {
   const result = loadState(sessionId);
@@ -848,6 +856,18 @@ describe('Claude session-stop auto-record of queued answers', () => {
   );
   const packet = 'specs/demo-track/001-demo-packet';
   let projectDir: string | null = null;
+  let linkedWorktreeDir: string | null = null;
+
+  function createLinkedWorktree(mainRoot: string, worktreeRoot: string): void {
+    execFileSync('git', ['init', '--quiet', '-b', 'main'], { cwd: mainRoot });
+    execFileSync('git', ['config', 'user.name', 'Spec Gate Test'], { cwd: mainRoot });
+    execFileSync('git', ['config', 'user.email', 'spec-gate-test@example.invalid'], { cwd: mainRoot });
+    execFileSync('git', ['add', '--force', '--all'], { cwd: mainRoot });
+    execFileSync('git', ['commit', '--quiet', '-m', 'test fixture'], { cwd: mainRoot });
+    execFileSync('git', ['worktree', 'add', '--quiet', '--detach', worktreeRoot, 'HEAD'], {
+      cwd: mainRoot,
+    });
+  }
 
   type CaptureCore = {
     queueDir(projectRoot: string): string;
@@ -948,10 +968,66 @@ describe('Claude session-stop auto-record of queued answers', () => {
   }
 
   afterEach(() => {
+    if (linkedWorktreeDir) {
+      rmSync(linkedWorktreeDir, { recursive: true, force: true });
+      linkedWorktreeDir = null;
+    }
     if (projectDir) {
       rmSync(projectDir, { recursive: true, force: true });
       projectDir = null;
     }
+  });
+
+  it('resolves a payload cwd to its linked worktree before using the configured project directory', () => {
+    const fixtureRoot = mkdtempSync(join(tmpdir(), 'speckit-stop-worktree-'));
+    const mainRoot = join(fixtureRoot, 'main');
+    const worktreeRoot = join(fixtureRoot, 'worktree');
+    const nestedCwd = join(worktreeRoot, 'nested', 'session');
+    const outsideGitCwd = join(fixtureRoot, 'outside-git');
+    mkdirSync(mainRoot, { recursive: true });
+    mkdirSync(outsideGitCwd, { recursive: true });
+    writeFileSync(join(mainRoot, 'fixture.txt'), 'fixture\n', 'utf-8');
+
+    try {
+      createLinkedWorktree(mainRoot, worktreeRoot);
+      mkdirSync(nestedCwd, { recursive: true });
+
+      const resolved = resolveStopProjectDir(
+        { cwd: nestedCwd },
+        { CLAUDE_PROJECT_DIR: mainRoot },
+      );
+
+      expect(fs.realpathSync(resolved)).toBe(fs.realpathSync(worktreeRoot));
+      expect(resolveStopProjectDir({ cwd: outsideGitCwd }, { CLAUDE_PROJECT_DIR: mainRoot }))
+        .toBe(outsideGitCwd);
+      expect(resolveStopProjectDir({}, { CLAUDE_PROJECT_DIR: mainRoot })).toBe(mainRoot);
+      expect(resolveStopProjectDir({}, {})).toBe(process.cwd());
+    } finally {
+      rmSync(fixtureRoot, { recursive: true, force: true });
+    }
+  });
+
+  it('records queued answers in the linked worktree packet selected by payload cwd', async () => {
+    projectDir = await makeProject([packet], 'worktree-bound', ['Alpha'], null);
+    linkedWorktreeDir = `${projectDir}-worktree`;
+    createLinkedWorktree(projectDir, linkedWorktreeDir);
+    await bindSession(linkedWorktreeDir, 'worktree-bound', packet);
+    const transcriptPath = writeTranscript(linkedWorktreeDir, [packet]);
+
+    const resolvedRoot = resolveStopProjectDir(
+      { cwd: linkedWorktreeDir },
+      { CLAUDE_PROJECT_DIR: projectDir },
+    );
+    const result = await autoRecordDecisions(
+      resolvedRoot,
+      'worktree-bound',
+      transcriptPath,
+      { env: {} },
+    );
+
+    expect(result).toMatchObject({ status: 'recorded', count: 1, folder: packet });
+    expect(recordText(linkedWorktreeDir, packet)).toContain('Recorded automatically: Alpha');
+    expect(recordText(projectDir, packet)).toBeNull();
   });
 
   it('records queued answers into the one packet the transcript names, then reports nothing pending', async () => {

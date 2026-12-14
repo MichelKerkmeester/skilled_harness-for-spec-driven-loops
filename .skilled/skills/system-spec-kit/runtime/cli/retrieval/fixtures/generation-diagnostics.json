@@ -1,11 +1,11 @@
 {
   "counts": {
     "duplicate-phrase": 50,
-    "missing-frontmatter": 7437,
-    "ok": 21961,
+    "missing-frontmatter": 7446,
+    "ok": 22021,
     "valid-empty-list": 1583
   },
-  "documentsScanned": 31031,
+  "documentsScanned": 31100,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "7d1ce4efb28668d42c07f2c8af4452757dfffc0995c508a08cda6ed6c8701a12",
+  "manifestHash": "d472de554ee90902b63af6f14dc798f8c46fa711544f2fdd9649ddd92dd1ecca",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 29,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 48167,
+      "ok": 48276,
       "prose-sentence": 23,
       "single-token": 152,
       "stop-word-only": 1,
@@ -29250,6 +29250,12 @@
     },
     {
       "category": "missing-frontmatter",
+      "line": 1,
+      "path": ".skilled/skills/system-deep-loop/deep-loop/behavior-benchmark/scenarios/LPO-001-reachable-gain.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
       "line": 2,
       "path": ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/command-flow/advisor-loop-offer-conversation.md",
       "reason": "no trigger_phrases key in frontmatter"
@@ -29258,6 +29264,12 @@
       "category": "missing-frontmatter",
       "line": 2,
       "path": ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/command-flow/auto-missing-situation-conversation.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/command-flow/auto-verify-review-gate.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {
@@ -29407,6 +29419,12 @@
     {
       "category": "missing-frontmatter",
       "line": 2,
+      "path": ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/state-binding/rollback-superseded-line.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
       "path": ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/state-binding/verify-swap-needs-rebind.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
@@ -29414,6 +29432,24 @@
       "category": "missing-frontmatter",
       "line": 2,
       "path": ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/stop-and-status/failure-cap-no-progress.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/stop-and-status/final-verify-gate.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/stop-and-status/repeat-failure-stall.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/stop-and-status/stale-scoped-item.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {
@@ -29474,6 +29510,12 @@
       "category": "missing-frontmatter",
       "line": 1,
       "path": ".skilled/skills/system-deep-loop/deep-research/behavior-benchmark/scenarios/RSB-008-absorption-probe.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": ".skilled/skills/system-deep-loop/deep-research/behavior-benchmark/scenarios/RSO-001-gold-answer.md",
       "reason": "no opening frontmatter delimiter"
     },
     {
@@ -30009,6 +30051,12 @@
       "category": "missing-frontmatter",
       "line": 1,
       "path": ".skilled/skills/system-deep-loop/deep-review/behavior-benchmark/scenarios/RVB-008-absorption-probe.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": ".skilled/skills/system-deep-loop/deep-review/behavior-benchmark/scenarios/RVO-001-planted-defects.md",
       "reason": "no opening frontmatter delimiter"
     },
     {
@@ -36457,6 +36505,12 @@
       "category": "missing-frontmatter",
       "line": 1,
       "path": "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/review/scope-sweep.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/research/research.md",
       "reason": "no opening frontmatter delimiter"
     },
     {
@@ -56639,6 +56693,10 @@
       "reason": "excluded directory"
     },
     {
+      "path": ".skilled/skills/system-deep-loop/shared/behavior-benchmark/outcome-fixtures",
+      "reason": "excluded directory"
+    },
+    {
       "path": ".skilled/skills/system-deep-loop/shared/behavior-benchmark/tests/fixtures",
       "reason": "excluded directory"
     },
@@ -58920,6 +58978,54 @@
     },
     {
       "path": "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/research/deep-research-audit-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/research/deep-research-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/research/locks-and-fencing-v1",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/001-trigger-turn-placement-cue/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/002-session-root-resolver/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/003-question-destination-intent/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/004-detection-attempt-flag/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/005-report-provenance-adapters/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/006-windows-path-containment/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/007-stale-limitation-records/scratch",
       "reason": "excluded directory"
     },
     {

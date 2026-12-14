@@ -10,7 +10,7 @@ trigger_phrases:
   - "research dashboard derivation"
 importance_tier: normal
 contextType: implementation
-version: 1.14.2.0
+version: 1.14.3.0
 ---
 
 # Deep Research Reducer And Registry Reference
@@ -73,6 +73,13 @@ The canonical registry stores open/resolved questions, findings, ruled-out direc
   "lastUpdated": "2026-05-24T00:00:00Z"
 }
 ```
+
+Two further fields are derived streams that the reducer rebuilds on every reduce rather than appends:
+
+- `sourceReadIndex` is `[{ "source": "<path>", "iterations": [1, 3] }]`, one entry per normalized source with the sorted iterations that read it, ordered by source. The reducer builds it from each iteration's `Sources Consulted` list and each iteration record's `sourcesQueried`. Normalization unwraps a `[SOURCE: ...]` wrapper, strips backticks, and drops a trailing line number or line range from a non-URL source, while a URL is kept as written.
+- `confirmedClaims` is `[{ "findingId": "...", "iteration": 2, "refs": ["src/app.ts:12"], "trustTier": "strong" }]`, with `refs` the sorted bound refs. A finding is confirmed only when all four conditions hold: at least one sidecar citation names it and every citation that names it carries status `bound`, no `findingId` and `ref` pair from those citations appears in `evidenceIntegrity.citations`, its iteration is not listed in `evidenceIntegrity.contaminatedIterations`, and a sidecar exists for its iteration. A finding with no sidecar is never confirmed. Entries are ordered by tier `strong`, `medium`, `weak`, `unrated`, then by `findingId`, and `trustTier` reads `evidenceIntegrity.findings` and falls back to `unrated`.
+
+The strategy carries both streams as `10B. SOURCES ALREADY READ` and `10C. CONFIRMED CLAIMS`.
 
 Question ownership:
 

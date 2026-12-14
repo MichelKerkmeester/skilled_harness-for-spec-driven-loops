@@ -888,6 +888,7 @@ describe('convergence.cjs stop-decision', () => {
     'blockedBy',
     'graphDecision',
     'inputs',
+    'telemetry',
   ];
 
   afterEach(() => {
@@ -897,7 +898,7 @@ describe('convergence.cjs stop-decision', () => {
     }
   });
 
-  it('prints the nine stop_decision fields for research', () => {
+  it('prints the ten stop_decision fields for research', () => {
     const namespace = uniqueNamespace('convergence', 'research');
     namespaces.push(namespace);
     expect(seedConvergedResearchGraph(namespace).exitCode).toBe(0);
@@ -914,6 +915,7 @@ describe('convergence.cjs stop-decision', () => {
           answeredQuestionSourceCounts: Record<string, number>;
         };
       };
+      telemetry: { verifierIndependence: { status: string } };
     };
 
     expect(result.exitCode).toBe(0);
@@ -921,6 +923,7 @@ describe('convergence.cjs stop-decision', () => {
     expect(Object.keys(result.json.stop_decision as Record<string, unknown>)).toEqual(
       stopDecisionKeys,
     );
+    expect(stopDecision.telemetry.verifierIndependence.status).toBe('notEvaluated');
     expect(stopDecision.inputs.iterationCount).toBe(3);
     expect(stopDecision.inputs.ratios).toEqual([0.4, 0.3, 0.2]);
     expect(stopDecision.inputs.research.answeredCount).toBe(1);
@@ -930,7 +933,7 @@ describe('convergence.cjs stop-decision', () => {
     });
   });
 
-  it('prints the nine stop_decision fields for review', () => {
+  it('prints the ten stop_decision fields for review', () => {
     const namespace = uniqueNamespace('convergence', 'review');
     namespaces.push(namespace);
     expect(seedReviewNode(namespace).exitCode).toBe(0);
@@ -945,12 +948,14 @@ describe('convergence.cjs stop-decision', () => {
           activeP0: number;
         };
       };
+      telemetry: { verifierIndependence: { status: string } };
     };
 
     expect(result.exitCode).toBe(0);
     expect(Object.keys(result.json.stop_decision as Record<string, unknown>)).toEqual(
       stopDecisionKeys,
     );
+    expect(stopDecision.telemetry.verifierIndependence.status).toBe('evaluated');
     expect(stopDecision.inputs.review.missingDimensions).toEqual([]);
     expect(stopDecision.inputs.review.coverageAge).toBe(1);
     expect(stopDecision.inputs.review.activeP0).toBe(0);

@@ -89,7 +89,6 @@ The composer wraps the draft and draws the rows around the caret, so the charact
 | C10 | Chat, unanswered message | `main` | A human message with no reply and no send in flight, read back after a crash or from another process, its facts line ending `· no reply yet` |
 | C11 | Chat, stale with the rows kept | `main` | A failed read that keeps the last messages, `stale 2m` in the caption, the note under the messages and the stderr line with `r retry` on the notice row above the composer |
 | C12 | Chat, load error with no rows | `main` | A failed first read: the body says the last read failed, the stderr line stands on the notice row and the composer is at rest under it. A refusal no typed line can fix draws the composer held, with the reason in place of `Enter to type` (Q125) |
-| C13 | Chat, bot picker | `chat`, picking | The bot list with the highlighted bot in reverse video at sixteen colours, the picker footer and no composer |
 
 Every frame uses one data set, the screen's: clock `2026-11-25T21:14:04Z`, operator `ada`, bots `archive`, `digest`, `hello` and `nightly-report`, and the open item `20261125T211204Z-7c1e9a40` that the screen's inbox frame already lists for `hello`. [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/001-ux-and-component-map/design/mockups.md:159-175] The conversation is `hello`, whose default bot is `hello`.
 
@@ -172,7 +171,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ── hello ──────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   b bot   t title   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
 ```
 
 ### Chat, empty
@@ -248,7 +247,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ── hello ──────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   b bot   t title   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
 ```
 
 ### Chat, loaded
@@ -324,7 +323,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ── hello ──────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   b bot   t title   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
 ```
 
 ### Chat, composing
@@ -334,7 +333,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-    ? hello                                             2m ago  Esc all bots
+    ? hello                                                            2m ago
       Needs you · Ship the release?
 ────────────────────────────────────────────────────────────────────────────────
    hello  Needs you · asked 2m ago                         Alt+N next waiting
@@ -410,7 +409,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-    ? hello                                             2m ago  Esc all bots
+    ? hello                                                            2m ago
       Needs you · Ship the release?
 ────────────────────────────────────────────────────────────────────────────────
    hello  Needs you · asked 2m ago                         Alt+N next waiting
@@ -552,7 +551,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ── hello ──────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   b bot   t title   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
 ```
 
 ### Chat, parked with its item id
@@ -628,7 +627,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ── hello ──────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   b bot   t title   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
 ```
 
 ### Chat, failed with its reason
@@ -704,7 +703,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ── hello ──────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   b bot   t title   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
 ```
 
 ### Chat, redacted reply
@@ -780,7 +779,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ── hello ──────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   b bot   t title   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
 ```
 
 ### Chat, unanswered message
@@ -856,7 +855,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ── hello ──────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   b bot   t title   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
 ```
 
 ### Chat, stale with the rows kept
@@ -932,7 +931,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ── hello ──────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   b bot   t title   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
 ```
 
 ### Chat, load error with no rows
@@ -1008,83 +1007,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ── hello ──────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   b bot   t title   Ctrl+D exit
-```
-
-### Chat, bot picker
-
-**80x24**
-
-```text
- bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
-────────────────────────────────────────────────────────────────────────────────
-    ? hello                                             2m ago  Esc all bots
-      Needs you · Ship the release?
-────────────────────────────────────────────────────────────────────────────────
-   choose a bot
-     archive
-     digest
-     hello
-     nightly-report
-
-     The bot you pick is the default bot of its own conversation.
-
-
-
-
-
-
-
-
-
-
-────────────────────────────────────────────────────────────────────────────────
- ↑↓ select   Enter choose   Esc close   Tab bots   Ctrl+D exit
-```
-
-**120x40**
-
-```text
- bots  ? 2 need you · ✗ 1 failed                                                                            read 0s ago
-────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Bots 4                     │   choose a bot
-   Needs you 2                │     archive
-    ? hello            2m ago │     digest
-      Needs you · Ship the r… │     hello
-    ? digest           9m ago │     nightly-report
-      Needs you · Which chan… │
-                              │     The bot you pick is the default bot of its own conversation.
-   Failed 1                   │
-    ✗ nightly-report   4m ago │
-      Failed · error · envir… │
-                              │
-   ▸ Done 1                   │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- ↑↓ select   Enter choose   Esc close   Tab bots   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
 ```
 
 ---

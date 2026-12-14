@@ -1109,7 +1109,7 @@ workflow:
           - graph_blockers_json: "Tool blockers array, else []"
           - graph_trace_json: "Tool trace payload, else []"
           - graph_convergence_score: "signals.blendedScore when present, else the best available graph score, else 0"
-          - stop_decision: "Tool stop_decision object: decision, stopReason, reasonDetail, weightedStopScore, signals, gates, blockedBy, graphDecision, inputs"
+          - stop_decision: "Tool stop_decision object: decision, stopReason, reasonDetail, weightedStopScore, signals, gates, blockedBy, graphDecision, inputs, telemetry"
           - loop_counters_json: "Tool loop_counters_json object: stuckCount and consecutiveFailureCount, both rebuilt from the state log on this pass"
           - stuck_count: "loop_counters_json.stuckCount"
           - consecutive_failure_count: "loop_counters_json.consecutiveFailureCount"
@@ -1559,6 +1559,23 @@ workflow:
           render_prompt_pack:
             template_path: ".skilled/skills/system-deep-loop/deep-research/assets/prompt-pack-iteration.md.tmpl"
             renderer: ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/prompt-pack.ts#renderPromptPack"
+            budget:
+              section: "## STATE"
+              max_section_bytes: 65536
+              max_prompt_bytes: 131072
+              must_keep:
+                - "Research Topic:"
+                - "Iteration:"
+                - "Focus Area:"
+                - "Remaining Key Questions:"
+                - "Pivot Lineage:"
+                - "Saturated Directions:"
+                - "Next focus:"
+              cut_order:
+                - last_3_summaries
+                - carried_forward_open_questions
+                - state_summary
+              options_argument: "Pass this block to renderPromptPack as options.budget with the keys maxSectionBytes, maxPromptBytes, mustKeep and cutOrder; when it cuts, the renderer writes one '[prompt budget]' line into the prompt file."
             output_path: "{state_paths.prompt_dir}/iteration-{current_iteration}.md"
             dry_run_output: "Render in memory and print to terminal preview; do not write output_path."
             bind_before_render:
@@ -1713,6 +1730,14 @@ workflow:
             - "route_proof_mismatch — state-log or delta iteration record does not match the resolved deep route"
             - "executor_missing — non-native executor did not record provenance"
             - "dispatch_failure_logged — last record is an explicit dispatch_failure event"
+
+      step_record_iteration_evidence:
+        description: "Capture the accepted iteration's citation, seal, read-coverage, trust-tier and evidence-use sidecar"
+        enabled_when: "post_dispatch_validate exited 0"
+        dry_run_boundary: "state-mutation"
+        command: "node .skilled/skills/system-deep-loop/runtime/scripts/record-iteration-evidence.cjs --loop-type research --artifact-dir {artifact_dir} --iteration {current_iteration}"
+        working_directory: "{repo_root}"
+        on_failure: "Exit 2 means the capture threw: log its stderr line as a config_warning bookkeeping event and continue, so a failed capture never stops the loop."
 
       step_run_now_restore_check:
         action: "Record a run-now sentinel recreated during the completed dispatch"
@@ -2011,6 +2036,7 @@ workflow:
             5. Add convergence report as appendix
             6. If `resource_map_present` is true, cite `{spec_folder}/resource-map.md` in References; otherwise omit any placeholder map citation
             7. Preserve the mandatory `## Eliminated Alternatives` section, then add or replace `## Divergence Map` immediately after it and before Section 12 Open Questions. Populate it from `{state_paths.registry}` with saturated directions, pivots taken, evidence and Council artifact references, pivot failures and audited overrides, and the remaining frontier.
+            8. After `## Divergence Map` and before Section 12 Open Questions, add `## Supported Claims` listing every claim that the evidence supports with its `[SOURCE: ...]` tags and the iterations that support it, in the `trustTier` order the ranking line below sets, then add `## Non-Claims` stating what the evidence does not show, including what the stop reason does not prove, and, when `evidenceIntegrity.contaminatedIterations` is not empty, the contamination warning naming each iteration it lists with its declared flags.
 
           If research/research.md does not exist:
             1. Create research/research.md following 17-section template
@@ -2019,8 +2045,11 @@ workflow:
             4. Note unanswered questions in Open Questions section
             5. If `resource_map_present` is true, cite `{spec_folder}/resource-map.md` in References; otherwise omit any placeholder map citation
             6. After the mandatory `## Eliminated Alternatives` section and before Section 12 Open Questions, add `## Divergence Map` with saturated directions, pivots taken, evidence and Council artifact references, pivot failures and audited overrides, and the remaining frontier from `{state_paths.registry}`.
+            7. After `## Divergence Map` and before Section 12 Open Questions, add `## Supported Claims` listing every claim that the evidence supports with its `[SOURCE: ...]` tags and the iterations that support it, in the `trustTier` order the ranking line below sets, then add `## Non-Claims` stating what the evidence does not show, including what the stop reason does not prove, and, when `evidenceIntegrity.contaminatedIterations` is not empty, the contamination warning naming each iteration it lists with its declared flags.
           Divergence Map documents breadth. Never claim the topic converged merely because divergent mode broadened the investigated frontier.
           Preserve machine-owned markers so the reducer-owned registry, dashboard, and strategy anchors can be refreshed on re-run without mutating prior synthesis. (Note: a `completed-continue` extension keeps the prior synthesis as `synthesis-v{generation}-r{continuedFromRun}.md` before re-synthesis. See `deep-research/references/protocol/loop-protocol.md §Lifecycle Branch Contract`.)
+          Order the synthesized claims by `trustTier` from the `evidenceIntegrity.findings` list in `{state_paths.registry}`, strong first.
+          Flag every citation entry in `evidenceIntegrity.citations` as unverified.
         output: "{state_paths.research_output}"
 
       step_convergence_report:

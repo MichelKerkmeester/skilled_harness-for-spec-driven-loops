@@ -8,8 +8,8 @@
 // because a spawned CLI cannot be handed one and a real setup run would
 // install a formula and a launchd job on this machine. One case runs with a
 // tty and answers the typed yes with a no, so it stops at the first step. The
-// ntfy probe cases alone hand in the real fetch, pointed at a fake ntfy server
-// on a loopback port, and answer every yes with a no.
+// ntfy and Matrix probe cases alone hand in the real fetch, pointed at a fake
+// server on a loopback port, and answer every yes with a no.
 
 import { createHash } from 'node:crypto';
 import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -852,7 +852,88 @@ describe('web push setup and link', () => {
 });
 
 // ───────────────────────────────────────────────────────────────────
-// 10. EMAIL: THE VALUES ARE STORED, THE PROBE NAMES THE MISSING CLIENT
+// 10. MATRIX: THE TOKEN AND THE HOMESERVER
+// ───────────────────────────────────────────────────────────────────
+
+/** The access token the Matrix cases store, distinct so a leak into any printed line is found by a plain search. */
+const MATRIX_TOKEN = 'syt_clisetupmatrixtoken0123456789';
+
+/** A fake homeserver on a loopback port whose whoami names the bot only for the stored token. */
+async function matrixHomeserver(): Promise<{ url: string; close(): Promise<void> }> {
+  const server = createServer((request, response) => {
+    const path = (request.url ?? '').split('?')[0] ?? '';
+    const authorised = request.headers.authorization === `Bearer ${MATRIX_TOKEN}`;
+    response.writeHead(path === '/_matrix/client/v3/account/whoami' && authorised ? 200 : 401, { 'content-type': 'application/json' });
+    response.end(JSON.stringify(authorised ? { user_id: '@skilled:fake.test' } : { errcode: 'M_UNKNOWN_TOKEN' }));
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', () => resolve()));
+  const { port } = server.address() as AddressInfo;
+  return { url: `http://127.0.0.1:${port}`, close: () => new Promise<void>((resolve) => server.close(() => resolve())) };
+}
+
+/** Store the two values Matrix setup asks for, so a run goes straight on to the config and the probe. */
+function storeMatrix(world: TemporaryStateRoot, homeserver: string, token = MATRIX_TOKEN): void {
+  for (const [name, value] of [['matrix', token], ['matrix-homeserver', homeserver]]) {
+    const stored = setSecret({ stateRoot: world.stateRoot, identity: world.identity, name, value, store: 'file', setBy: null, env: { PATH: '' } });
+    expect(stored.ok).toBe(true);
+  }
+}
+
+describe('matrix setup stores two values, probes the homeserver and installs its listener', () => {
+  it('plans the token, the homeserver address and the listen:matrix job without a tty, and changes nothing', async () => {
+    const world = temporaryStateRoot();
+    const before = snapshot(world.root);
+
+    const run = await channelRun(world, ['channel', 'setup', 'matrix']);
+
+    expect(run.code).toBe(4);
+    const printed = lines(run.stdout);
+    expect(printed).toContain('  bots secret set matrix');
+    expect(printed).toContain('  bots secret set matrix-homeserver');
+    expect(printed.filter((line) => line.startsWith('  bots schedule install listen:matrix'))).toHaveLength(1);
+    expect(run.fetch).not.toHaveBeenCalled();
+    expect(snapshot(world.root)).toEqual(before);
+  }, 120_000);
+
+  it('passes the probe on the fake homeserver, prints the sheet and stops at the roster yes a no declines', async () => {
+    const world = temporaryStateRoot();
+    const server = await matrixHomeserver();
+    try {
+      storeMatrix(world, server.url);
+      const run = await channelRun(world, ['channel', 'setup', 'matrix'], { tty: true, readLine: () => 'no', fetch: globalThis.fetch });
+
+      expect(run.code).toBe(5);
+      expect(run.stdout).toContain('start a direct chat with the bot with encryption off');
+      expect(run.stderr).toContain('bots: setup-waiting: roster: setup-waiting');
+      expect(run.stderr).not.toContain('setup-step-failed');
+      expect(`${run.stdout}${run.stderr}`).not.toContain(MATRIX_TOKEN);
+      // The config step runs before the probe, and the probe passed, so the run reached the roster.
+      const config = readChannelConfig(world.stateRoot, world.identity);
+      expect(config.ok && config.value.channels.matrix).toEqual({ secret: 'matrix', enabled: true });
+    } finally {
+      await server.close();
+    }
+  }, 120_000);
+
+  it('stops at the probe with one line naming the secret when the homeserver refuses the token', async () => {
+    const world = temporaryStateRoot();
+    const server = await matrixHomeserver();
+    try {
+      storeMatrix(world, server.url, 'syt_revokedmatrixtoken0000000000');
+      const run = await channelRun(world, ['channel', 'setup', 'matrix'], { tty: true, readLine: () => 'no', fetch: globalThis.fetch });
+
+      expect(run.code).toBe(1);
+      expect(run.stdout).toContain('bots: matrix rejected the access token in secret matrix: set a new one with bots secret set matrix');
+      expect(run.stderr).toContain('bots: setup-step-failed: probe');
+      expect(`${run.stdout}${run.stderr}`).not.toContain('syt_revokedmatrixtoken0000000000');
+    } finally {
+      await server.close();
+    }
+  }, 120_000);
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 11. EMAIL: THE VALUES ARE STORED, THE PROBE NAMES THE MISSING CLIENT
 // ───────────────────────────────────────────────────────────────────
 
 describe('email setup stores its five values, makes a reference key and stops at the probe until a mail library is approved', () => {

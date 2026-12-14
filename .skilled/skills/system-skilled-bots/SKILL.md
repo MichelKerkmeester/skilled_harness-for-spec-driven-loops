@@ -11,6 +11,8 @@ metadata:
 
 # Skilled Bots Hub (system-skilled-bots)
 
+> **Work in progress.** Skilled Bots is still under development. Commands, file formats and the terminal screen can change between releases, and some features are unfinished, so expect rough edges and do not rely on it for anything critical yet.
+
 One skill, four bot modes, one advisor identity. A bot is a `BOT.md` file under a repository's `bots/` folder, run headless by hand, on a launchd schedule or from a queued request. The hub reads `hub-router.json` to resolve a `workflowMode` and delegates through `mode-registry.json`. It holds no per-mode logic: each mode keeps its contract in its own packet, and the runtime under `runtime/` holds every rule the modes call.
 
 **Version authority.** This file's `version` matches the newest entry under `changelog/`. The hub metadata files carry the same value.

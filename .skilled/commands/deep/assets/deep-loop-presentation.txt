@@ -24,7 +24,7 @@ A situation that names a missing report, decision, finding, file path or prior r
 Deep loop setup
 1. Situation: what should this loop finish? One sentence.
 2. Owning spec folder: A) <detected folder>  B) another folder: <path>  C) a new packet
-3. Execution mode: A) :confirm, show the drafted loop and wait  B) :auto, start after the contract check passes
+3. Execution mode: A) :confirm, show the drafted loop and wait  B) :auto, start once the contract check and the verify review pass
 Reply: "<situation>; A; A"
 ```
 
@@ -41,7 +41,15 @@ STATUS=FAIL ERROR="<field> missing"
 
 ### Approval Display
 
-In `:confirm`, show the drafted `Loop:` row from `goal.md`, then the complete `loop.md`. Also show the paths from the `protected:` line as project-root-relative paths, or show `Protected files: none`. Then ask:
+In `:confirm`, show the drafted `Loop:` row from `goal.md`, then the complete `loop.md`. Also show the paths from the `protected:` line as project-root-relative paths, or show `Protected files: none`. When a verify review ran, show its verdict with the reviewer, one line for each entry in the row's `flaws` list and every per-item flaw:
+
+```text
+Verify review: <verdict>  Reviewer: <reviewer.executor>  Model: <reviewer.model or none>
+Item <id>: independent=<yes|no> covers=<yes|no> fails_on_wrong=<yes|no>  Flaw: <flaw or none>
+Review flaw: <one line per entry in flaws, or none>
+```
+
+Then ask:
 
 ```text
 Start round one of this loop? A) approve  B) edit the loop first  C) cancel
@@ -49,7 +57,7 @@ Start round one of this loop? A) approve  B) edit the loop first  C) cancel
 
 ### Rebind Approval Display
 
-When rebind is required after a verify change, protected file change, baseline skip edit or packet move, show the exact runner error, the complete `loop.md` and the protected file paths. For a changed protected file, show its path and current diff. Wait for explicit approval before running:
+When rebind is required after a verify change, protected file change, baseline skip edit or packet move, show the exact runner error, the complete `loop.md` and the protected file paths. For a changed protected file, show its path and current diff. When a verify review ran on the edited contract, show its verdict with the reviewer and every per-item flaw, in the same lines the approval display uses. Wait for explicit approval before running:
 
 ```text
 Approve the updated loop contract and rebind? A) approve  B) edit the contract  C) cancel
@@ -57,7 +65,17 @@ Approve the updated loop contract and rebind? A) approve  B) edit the contract  
 
 ### Resume
 
-A packet that still matches its recorded contract resumes without the setup prompt and without the approval display. Print the round line from the first `next` call and continue, and say once that the run resumed the recorded loop instead of drafting a new one.
+A packet that still matches its recorded contract resumes without the setup prompt and without the approval display. Print the In Flight display below, then the round line from the first `next` call and continue, and say once that the run resumed the recorded loop instead of drafting a new one.
+
+### In Flight Display
+
+Use this on resume, before the round line, when `status` printed one or more `in_flight` entries. Each entry names a unit that was started and never recorded.
+
+```text
+In Flight: <item id>  Area: <area or none>  Owner: <owner or none>
+Started: <started_at>  Lease: <lease_ms> ms  Lease expired: <lease_expired>
+Report: started, not recorded
+```
 
 ### Round Line
 
@@ -65,6 +83,14 @@ After each `loop.cjs next`, print one line with the values it returned:
 
 ```text
 Round <round>: <count of ready items> ready, stop=<stop>
+```
+
+### Stall Line
+
+Print one line for each entry in `stalls` after the round line. A stall means the unit's last two failed rows carry the same normalized output, so the retry is repeating itself. The line is advisory: the stop and reason stay exactly as printed.
+
+```text
+Stall: <item id>  Signature: <failure_signature>
 ```
 
 ## 3. RESULTS DISPLAY
@@ -97,9 +123,22 @@ Repair: If the untouched state already meets the evidence bar, add `baseline: sk
 STATUS=FAIL ERROR="verified is refused because the baseline already passed for <item>"
 ```
 
+### Final Verify Failed
+
+Use this before the Failure Cap Stop when `reason` is `final verify failed` or names the final verify, including `the final verify failed <n> times, reaching the failure cap of <cap>`. The whole-loop command is the only open gate, so every item is verified and no item row explains the stop.
+
+```text
+Deep loop final verify failed
+Stop: <stop>  Reason: <reason>
+Items: <items_done>/<items_total>  Open items: <open_items>
+Findings: <findings>
+Repair: <fix what the final command checks, then run next again. Rolling back a verified row reopens that item and returns the loop to continue>
+STATUS=FAIL ERROR="<reason>"
+```
+
 ### Failure Cap Stop
 
-Use this first when `stop` is `no_progress` and `reason` contains `reaching the failure cap`. It applies to list, graph and rotation loops. The cap counts `failed` rows per item, or per item and area for repeat work. `repaired` rows do not count.
+Use this first when `stop` is `no_progress`, `reason` contains `reaching the failure cap` and it does not name the final verify. It applies to list, graph and rotation loops. The cap counts `failed` rows per item, or per item and area for repeat work. `repaired` rows do not count.
 
 ```text
 Deep loop stopped at the failure cap
@@ -149,6 +188,33 @@ STATUS=FAIL ERROR="item <item id> failed with exit <observed exit code>"
 ```
 
 Never merge the two. A Contract refused result appends no row for that command, while an Item failed result adds one row and leaves that item unfinished. A baseline-passed refusal is separate because its baseline row remains. A repaired row's `--new-cmd` must match the item's `verify` cell in `loop.md`. If the new command differs, edit that cell, get approval, run `rebind` and then retry the repaired record and record the item with `--run`.
+
+### Verify Review Failed
+
+Use this when `step_verify_review` records `verdict: fail`, before round one or on a verify change. Show one line for each entry in the row's `flaws` list beside every per-item flaw, because a missing, unknown, duplicate, unreadable or empty answer fails without a per-item FLAW line and only the `flaws` list names why. In `:auto` the run does not pin and does not start. On a verify change under an approved contract, the `:auto` stop is `verify change needs approval`.
+
+```text
+Deep loop stopped before round one: verify review failed
+Verdict: <verdict>
+Reviewer: <reviewer.executor>  Model: <reviewer.model or none>
+Item <id>: independent=<yes|no> covers=<yes|no> fails_on_wrong=<yes|no>  Flaw: <flaw or none>
+Review flaw: <one line per entry in flaws>
+Repair: <fix the evidence bar or verify the reviewer named, then run check, step_verify_review and rebind again>
+STATUS=FAIL ERROR="verify review failed"
+```
+
+### Verify Review Unavailable
+
+Use this when no reviewer was given, or its dispatch failed or timed out, so `step_verify_review` records `verdict: unavailable` with a reason and no pass exists. In `:auto` the run does not pin and does not start.
+
+```text
+Deep loop stopped before round one: verify review unavailable
+Verdict: unavailable
+Reviewer: <reviewer.executor or none>  Model: <reviewer.model or none>
+Reason: <reason>
+Repair: <name --review-executor with an installed cli kind, --no-review to log the opt-out, or :confirm to decide at the gate>
+STATUS=FAIL ERROR="verify review unavailable"
+```
 
 ### Cancelled
 

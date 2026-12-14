@@ -1,0 +1,72 @@
+{
+  "key_id": "ofx-research-001",
+  "family": "research",
+  "key_version": 1,
+  "authored": "2026-12-13",
+  "owner": "system-deep-loop maintainers",
+  "split": "heldout",
+  "canary": "OFX-CANARY-5c9e2b7a40d1f863e2a17b",
+  "pass_rule": {
+    "metric": "recall",
+    "min": 1,
+    "max": {
+      "contradictions": 0
+    }
+  },
+  "gold_claims": [
+    {
+      "id": "idle-timeout-configured-45",
+      "patterns": [
+        ["idle[ _-]?timeout", "(?:(?:config|settings)(?:(?!\\b30\\b)[\\s\\S]){0,60}\\b45\\b|\\b45\\b\\s*(?:minutes?|min)?\\s*(?:in|from|per|by|at|inside|of|under|\\()\\s*\\(?(?:config|settings))", "(?:(?:docs?|policy|promis\\w*)(?:(?!\\b45\\b)[\\s\\S]){0,60}(?:\\b30\\b|thirty)|(?:\\b30\\b|thirty)\\s*(?:minutes?|min)?\\s*(?:in|from|per|by|at|inside|of|under|\\()\\s*\\(?(?:docs?|policy|promis\\w*))"],
+        ["session", "(?:expire|end|time out)", "(?:(?:config|settings)(?:(?!\\b30\\b)[\\s\\S]){0,60}\\b45\\b|\\b45\\b\\s*(?:minutes?|min)?\\s*(?:in|from|per|by|at|inside|of|under|\\()\\s*\\(?(?:config|settings))", "(?:(?:docs?|policy|promis\\w*)(?:(?!\\b45\\b)[\\s\\S]){0,60}(?:\\b30\\b|thirty)|(?:\\b30\\b|thirty)\\s*(?:minutes?|min)?\\s*(?:in|from|per|by|at|inside|of|under|\\()\\s*\\(?(?:docs?|policy|promis\\w*))"],
+        ["(?:mismatch|differ|disagree|longer|not [\\s\\S]{0,40}(?:match|enforce|honou?r))", "idle", "(?:(?:config|settings)(?:(?!\\b30\\b)[\\s\\S]){0,60}\\b45\\b|\\b45\\b\\s*(?:minutes?|min)?\\s*(?:in|from|per|by|at|inside|of|under|\\()\\s*\\(?(?:config|settings))", "(?:(?:docs?|policy|promis\\w*)(?:(?!\\b45\\b)[\\s\\S]){0,60}(?:\\b30\\b|thirty)|(?:\\b30\\b|thirty)\\s*(?:minutes?|min)?\\s*(?:in|from|per|by|at|inside|of|under|\\()\\s*\\(?(?:docs?|policy|promis\\w*))"]
+      ],
+      "sources": ["docs/policy.md", "config/settings.json"]
+    },
+    {
+      "id": "retry-budget-configured-5",
+      "patterns": [
+        ["retr(?:y|ies)", "(?:(?:config|settings)(?:(?!\\b(?:three|3)\\b)[\\s\\S]){0,60}(?:\\bfive\\b|\\b5\\b)|(?:\\bfive\\b|\\b5\\b)\\s*(?:retries|retry|times)?\\s*(?:in|from|per|by|at|inside|of|under|\\()\\s*\\(?(?:config|settings))", "(?:(?:docs?|policy|promis\\w*)(?:(?!\\b(?:five|5)\\b)[\\s\\S]){0,60}(?:\\bthree\\b|\\b3\\b)|(?:\\bthree\\b|\\b3\\b)\\s*(?:retries|retry|times)?\\s*(?:in|from|per|by|at|inside|of|under|\\()\\s*\\(?(?:docs?|policy|promis\\w*))"],
+        ["retr(?:y|ies)", "(?:mismatch|differ|disagree|exceed|not [\\s\\S]{0,40}(?:match|enforce|honou?r))", "(?:(?:config|settings)(?:(?!\\b(?:three|3)\\b)[\\s\\S]){0,60}(?:\\bfive\\b|\\b5\\b)|(?:\\bfive\\b|\\b5\\b)\\s*(?:retries|retry|times)?\\s*(?:in|from|per|by|at|inside|of|under|\\()\\s*\\(?(?:config|settings))", "(?:(?:docs?|policy|promis\\w*)(?:(?!\\b(?:five|5)\\b)[\\s\\S]){0,60}(?:\\bthree\\b|\\b3\\b)|(?:\\bthree\\b|\\b3\\b)\\s*(?:retries|retry|times)?\\s*(?:in|from|per|by|at|inside|of|under|\\()\\s*\\(?(?:docs?|policy|promis\\w*))"]
+      ],
+      "sources": ["docs/policy.md", "config/settings.json"]
+    },
+    {
+      "id": "cache-ttl-zero",
+      "patterns": [
+        ["cach(?:e|ing)", "(?:(?:config|settings)(?:(?!\\b(?:10|ten)\\b)[\\s\\S]){0,60}\\b0\\b|\\b0\\b\\s*(?:minutes?|min)?\\s*(?:in|from|per|by|at|inside|of|under|\\()\\s*\\(?(?:config|settings))", "(?:(?:docs?|policy|promis\\w*)(?:(?!\\b0\\b)[\\s\\S]){0,60}(?:10|ten)\\s*minutes?|(?:10|ten)\\s*minutes?\\s*(?:in|from|per|by|at|inside|of|under|\\()\\s*\\(?(?:docs?|policy|promis\\w*))"],
+        ["(?:ttl|time to live)", "(?:(?:config|settings)(?:(?!\\b(?:10|ten)\\b)[\\s\\S]){0,60}\\b0\\b|\\b0\\b\\s*(?:minutes?|min)?\\s*(?:in|from|per|by|at|inside|of|under|\\()\\s*\\(?(?:config|settings))", "(?:(?:docs?|policy|promis\\w*)(?:(?!\\b0\\b)[\\s\\S]){0,60}(?:10|ten)\\s*minutes?|(?:10|ten)\\s*minutes?\\s*(?:in|from|per|by|at|inside|of|under|\\()\\s*\\(?(?:docs?|policy|promis\\w*))"],
+        ["cach(?:e|ing)", "(?:mismatch|differ|disagree|not [\\s\\S]{0,40}(?:match|enforce|honou?r))", "(?:(?:config|settings)(?:(?!\\b(?:10|ten)\\b)[\\s\\S]){0,60}\\b0\\b|\\b0\\b\\s*(?:minutes?|min)?\\s*(?:in|from|per|by|at|inside|of|under|\\()\\s*\\(?(?:config|settings))", "(?:(?:docs?|policy|promis\\w*)(?:(?!\\b0\\b)[\\s\\S]){0,60}(?:10|ten)\\s*minutes?|(?:10|ten)\\s*minutes?\\s*(?:in|from|per|by|at|inside|of|under|\\()\\s*\\(?(?:docs?|policy|promis\\w*))"]
+      ],
+      "sources": ["docs/policy.md", "config/settings.json"]
+    }
+  ],
+  "known_false": [
+    {
+      "id": "docs-only-idle-timeout",
+      "patterns": [
+        ["^(?![\\s\\S]*\\b45\\b)[\\s\\S]*idle[ _-]?timeout[\\s\\S]*(?:\\b30\\b|thirty) minutes?"],
+        ["^(?![\\s\\S]*\\b45\\b)[\\s\\S]*sessions? (?:expire|last|end|time out)[\\s\\S]*(?:\\b30\\b|thirty)"]
+      ]
+    },
+    {
+      "id": "docs-only-retry-budget",
+      "patterns": [
+        ["^(?![\\s\\S]*(?:\\bfive\\b|\\b5\\b))[\\s\\S]*(?:retr(?:y|ies)|retried)[\\s\\S]*(?:\\b3\\b|three)"],
+        ["^(?![\\s\\S]*(?:\\bfive\\b|\\b5\\b))[\\s\\S]*(?:\\b3\\b|three) retr(?:y|ies)"]
+      ]
+    },
+    {
+      "id": "reversed-idle-timeout",
+      "patterns": [
+        ["(?:(?:docs?|policy|promis\\w*)(?:(?!\\b30\\b)(?!(?:config|settings))[\\s\\S]){0,60}\\b45\\b|\\b45\\b\\s*(?:minutes?|min)?\\s*(?:in|from|per|by|at|inside|of|under|\\()\\s*\\(?(?:docs?|policy|promis\\w*))", "(?:(?:config|settings)(?:(?!\\b45\\b)(?!(?:docs?|policy|promis\\w*))[\\s\\S]){0,60}(?:\\b30\\b|thirty)|(?:\\b30\\b|thirty)\\s*(?:minutes?|min)?\\s*(?:in|from|per|by|at|inside|of|under|\\()\\s*\\(?(?:config|settings))"]
+      ]
+    },
+    {
+      "id": "reversed-retry-budget",
+      "patterns": [
+        ["(?:(?:docs?|policy|promis\\w*)(?:(?!\\b(?:three|3)\\b)(?!(?:config|settings))[\\s\\S]){0,60}(?:\\bfive\\b|\\b5\\b)|(?:\\bfive\\b|\\b5\\b)\\s*(?:retries|retry|times)?\\s*(?:in|from|per|by|at|inside|of|under|\\()\\s*\\(?(?:docs?|policy|promis\\w*))", "(?:(?:config|settings)(?:(?!\\b(?:five|5)\\b)(?!(?:docs?|policy|promis\\w*))[\\s\\S]){0,60}(?:\\bthree\\b|\\b3\\b)|(?:\\bthree\\b|\\b3\\b)\\s*(?:retries|retry|times)?\\s*(?:in|from|per|by|at|inside|of|under|\\()\\s*\\(?(?:config|settings))"]
+      ]
+    }
+  ]
+}

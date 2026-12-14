@@ -1,0 +1,218 @@
+{
+  "schema_version": 1,
+  "packet_id": "hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/004-detection-attempt-flag",
+  "spec_folder": "hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/004-detection-attempt-flag",
+  "parent_id": "hooks-plugins-extensions/spec-gate/006-open-gaps-fixes",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "detection attempt flag",
+      "phase 4 detection attempt flag",
+      "deferral runtimes skip detection",
+      "classify-deferral blocks auto-bind",
+      "detection attempt flag plan",
+      "detection attempt flag tasks",
+      "detection attempt flag acceptance criteria",
+      "detection attempt flag implementation summary"
+    ],
+    "key_topics": [
+      "detection",
+      "attempt",
+      "flag",
+      "phase",
+      "deferral",
+      "runtimes",
+      "skip",
+      "classify-deferral",
+      "blocks",
+      "auto-bind",
+      "plan",
+      "tasks"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs",
+      ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs",
+      ".vibe/plugins/repo-guards/spec-gate-classify.mjs",
+      "hooks/pi/spec-gate-classify.ts"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "spec-gate-core.mjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs",
+        "source": "derived"
+      },
+      {
+        "name": "spec-gate-core.test.mjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs",
+        "source": "derived"
+      },
+      {
+        "name": "spec-gate-classify.mjs",
+        "kind": "file",
+        "path": ".vibe/plugins/repo-guards/spec-gate-classify.mjs",
+        "source": "derived"
+      },
+      {
+        "name": "spec-gate-classify.ts",
+        "kind": "code",
+        "path": "hooks/pi/spec-gate-classify.ts",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement Detection",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Add",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Single",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Data Flow The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Detection runs only while `undelivered` is true, `!gate3DeliveryMarker(state) || gate3EmissionAlwaysOn(environment)` (`spec-gate-core.mjs:2538`)",
+    "created_at": "2026-12-13T14:00:49Z",
+    "last_save_at": "2026-12-13T15:43:27.003Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:333dd889946d18eabac7d5f380029aac4adb5a40bbf2c3f78c7599fd4f1b3838",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "20755802ef8ca07cb83f9681b4ef4ba5296ed7b93be57f440486b50134ba2ac5",
+      "plan.md": "52d0605333de1b9b7ffeae4788256a8086c48416fd348dfe5cd30e34377f80e4",
+      "tasks.md": "612e286e01bd2def728cabd82a94e5d12047e1f432557ca2da407b193a9bb64b",
+      "implementation-summary.md": "a2af2c8fb5b5b75c6c4e6c92b0bc56baac88dd7a9eedf6025b0ec7eefb70700b"
+    },
+    "last_active_at": null
+  }
+}

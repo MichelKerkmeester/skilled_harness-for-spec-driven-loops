@@ -9,7 +9,7 @@ trigger_phrases:
   - "composite convergence vote"
 importance_tier: important
 contextType: implementation
-version: 1.11.30.0
+version: 1.11.32.0
 ---
 
 # Deep Review Convergence
@@ -73,17 +73,18 @@ Carrying threshold expectations across siblings will cause unexpected iteration 
 
 ### Security-Sensitive Fix Overrides
 
-> **STATUS: SPEC ONLY (future implementation).** The override matrix below describes the contract that a future release should apply automatically when the review target involves security-sensitive surfaces. As of v1.9.0.0, the runtime does NOT auto-detect security-sensitivity and does NOT apply these overrides. `requiredClosedFindingReplay` and `requiredFixCompletenessGate` exist in no config / yaml / reducer surface (verified by grep). Operators running a security-sensitive review must manually tighten thresholds via `--convergence` + `--max-iterations` and manually maintain the closed-gate replay table. The contract below stands as the target spec for the next implementation pass. (Provenance for this deferred contract is recorded in this skill's changelog.)
+> **GATE STATUS: LIVE.** `fixCompletenessReplayGate` vetoes STOP on a security-sensitive fix rerun, and on every re-review generation after the first whatever the target touches, until the replay table holds at least `fixReplayRequiredRows` passing rows. The workflow derives the security scope flag from the prior review report, remediation notes or planning packet and passes it as `security_sensitive_fix_scope`. The `minStabilizationPasses=2` override is not applied: a security-sensitive rerun keeps the configured stabilization window.
 
-For review reruns after fixes involving security, path disclosure, auth/authz, sandboxing, env precedence, public schemas, persistence, or user-visible error payloads (intended contract, not yet runtime-enforced):
+For review reruns after fixes involving security, path disclosure, auth/authz, sandboxing, env precedence, public schemas, persistence, or user-visible error payloads:
 
 | Setting | General Default | Security-Sensitive Fix Default |
 |---------|-----------------|--------------------------------|
-| `minStabilizationPasses` | 1 | 2 |
-| `requiredClosedFindingReplay` | false | true for prior P0/P1 and any prior security/path P2 |
-| `requiredFixCompletenessGate` | false | true |
+| `securitySensitiveFixScope` | false | true when the prior report or remediation notes show one of those fixes |
+| `minStabilizationPasses` | 1 | 1 (unchanged; the override is not applied) |
+| `fixReplayRequiredRows` | 0 | the prior active or remediated P0/P1 count plus any prior security/path P2 |
+| `fixCompletenessReplayGate` | passes without replay rows | vetoes STOP until `fixReplayPassingRows >= fixReplayRequiredRows` |
 
-When implemented, STOP must not be legal until the review report contains a closed-gate replay table that marks each prior active or remediated P0/P1 as `PASS`, `FAIL`, or `carried forward`, with file:line or command evidence. Operators today must enforce this rule manually.
+The gate holds until the review report contains a closed-gate replay table that marks each prior active or remediated P0/P1 as `PASS`, `FAIL`, or `carried forward`, with file:line or command evidence. On a re-review generation after the first, `convergence.cjs` raises the required row count to the plan's `priorFindingCount`, so the veto holds whatever the target touches.
 
 ### Shared Stop Contract
 
@@ -469,7 +470,7 @@ Deep review treats STOP as legal only when the full review-specific gate bundle 
 | **evidenceDensity** | `evidenceDensityGate` | Evidence density across active findings must meet the configured threshold | Block STOP, persist `blockedStop` |
 | **hotspotSaturation** | `hotspotSaturationGate` | Review hotspots must be revisited enough times to satisfy the saturation heuristic | Block STOP, persist `blockedStop` |
 | (no §6 counterpart) | `claimAdjudicationGate` | Each new P0/P1 finding must carry a typed adjudication packet, missing or failing packets veto STOP | Block STOP, persist `blockedStop` |
-| **fixCompletenessReplay** | `fixCompletenessReplayGate` | Security-sensitive fix reruns must replay previously closed P0/P1 gates and validate producer/consumer/matrix coverage from the remediation packet | Block STOP, persist `blockedStop` |
+| **fixCompletenessReplay** | `fixCompletenessReplayGate` | Security-sensitive fix reruns and re-review generations after the first must replay previously closed P0/P1 gates and validate producer/consumer/matrix coverage from the remediation packet | Block STOP, persist `blockedStop` |
 | **candidateCoverage** (v2 rollout) | `candidateCoverageGate` | Search debt must be cleared, except blocked debt from a frontier node closed `exhausted` or `blocked` short of its universe, and every required bug class must have candidate coverage before STOP, passes trivially when the v2 search path is inactive | Block STOP, persist `blockedStop` |
 | **graphlessFallback** (v2 rollout) | `graphlessFallbackGate` | When the code graph is unavailable, required bug classes must carry cited fallback ledger rows whose `searchActions` name `direct_read`, `exact_search`, `exact_grep`, `semantic_search`, `producer_consumer_trace` or `negative_test_inspection`, with `evidenceRefs` on that action or the row, passes trivially when the graph is available | Block STOP, persist `blockedStop` |
 
@@ -599,6 +600,28 @@ function determineVerdict(state, gateResult):
 ## 8. RECOVERY, REPORTING, AND GRAPH-AWARE CONVERGENCE
 
 Stuck-recovery strategies, the convergence report format, and graph-aware review convergence live in `convergence-recovery.md` for navigability.
+
+### Verifier Independence Telemetry
+
+`telemetry.verifierIndependence` is the tenth `stop_decision` field, after `inputs`. It reads `dimensionVerifiers`, which maps each reviewed dimension to the sorted distinct identities of the iterations that reviewed it, and reports how many distinct verifiers stand behind each dimension without naming which ones:
+
+```json
+{
+  "status": "evaluated",
+  "perKey": { "security": 2, "correctness": 1 },
+  "multiIdentityShare": 0.5,
+  "singleIdentityKeys": ["correctness"]
+}
+```
+
+- `status` is `evaluated` when the dimension facts were read, and `notEvaluated` when they are absent, so no dimension could be tied to a verifier.
+- `perKey` maps each dimension to the count of distinct identities behind it.
+- `multiIdentityShare` is the share of keys with two or more identities, and `0` when there are no keys.
+- `singleIdentityKeys` lists the sorted keys with exactly one identity.
+
+An identity is the iteration's executor kind and model written `<kind>:<model>` in lower case, and `native` when the iteration has no executor row or the state log does not map it. A record with no iteration contributes no identity.
+
+The block is telemetry only. No guard, gate, `blockedBy` entry or decision reads it, so an input with the block and the same input without it produce the same `decision`, `stopReason` and `blockedBy`.
 
 ---
 

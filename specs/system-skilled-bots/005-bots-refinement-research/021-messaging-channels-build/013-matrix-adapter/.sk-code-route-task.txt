@@ -1,0 +1,1 @@
+Implement and verify TypeScript fixes in the Skilled bots Matrix channel adapter. Continue existing uncommitted edits, add regression tests for link-window failure counting and multiple direct invites, run scoped vitest files and typecheck, and update the packet implementation summary.

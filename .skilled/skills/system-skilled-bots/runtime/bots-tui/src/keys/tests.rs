@@ -600,9 +600,9 @@ fn palette_up_and_down_move_the_selection() {
     state.chat_view.bot = Some(crate::ids::BotId("digest".to_string()));
     crate::update::update(&mut state, crate::state::Msg::Key(Key::Ctrl('p')));
     // The six verbs, the print, health and settings commands, the three panel filters, the ask
-    // and the seventeen keys of the page.
+    // and the sixteen keys of the page.
     let count = crate::state::palette_listed(&state).len();
-    assert_eq!(count, 30);
+    assert_eq!(count, 29);
 
     crate::update::update(&mut state, crate::state::Msg::Key(Key::Down));
     let palette = state.palette.as_ref().expect("the palette is open");
@@ -837,7 +837,7 @@ fn overlay_rows_follow_the_phase() {
     }
 }
 
-/// The chat rows sit between the main context's palette keys and its two quit keys, so `b bot` lands second on line two.
+/// The chat rows sit between the main context's palette keys and its two quit keys, so the page's own keys draw on line two ahead of the quit keys.
 #[test]
 fn shell_split_sits_before_the_main_quit_keys() {
     assert_eq!(SHELL_ROWS[SHELL_SPLIT].context, Context::Main);
@@ -852,20 +852,20 @@ fn shell_split_sits_before_the_main_quit_keys() {
 /// The chat rows add no palette entry, so the palette's frame is the same on the panel and the page.
 #[test]
 fn chat_rows_keep_their_count() {
-    assert_eq!(CHAT_ROWS.len(), 66);
+    assert_eq!(CHAT_ROWS.len(), 60);
     assert_eq!(
         CHAT_ROWS
             .iter()
             .filter(|row| row.context == Context::Page)
             .count(),
-        11
+        10
     );
     assert_eq!(
         CHAT_ROWS
             .iter()
             .filter(|row| row.context == Context::Composer)
             .count(),
-        49
+        44
     );
     let listed: Vec<&'static str> = palette_entries().iter().map(|row| row.label).collect();
     let shell: Vec<&'static str> = SHELL_ROWS

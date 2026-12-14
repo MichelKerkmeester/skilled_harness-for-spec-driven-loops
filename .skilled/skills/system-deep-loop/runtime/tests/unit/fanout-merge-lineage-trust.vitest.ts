@@ -17,6 +17,7 @@ const scriptsDir = resolve(here, '..', '..', 'scripts');
 const requireCjs = createRequire(import.meta.url);
 const { mergeResearchRegistries, mergeReviewRegistries, readLineageTrust } =requireCjs(join(scriptsDir, 'fanout-merge.cjs'));
 const { readLineagePassSummary } = requireCjs(join(scriptsDir, 'fanout-salvage.cjs'));
+const { buildSidecar, deriveEvidenceSeal, writeSidecar } = requireCjs(join(scriptsDir, 'record-iteration-evidence.cjs'));
 
 const tempDirs: string[] = [];
 afterEach(() => {
@@ -119,11 +120,72 @@ describe('fan-out merge lineage trust', () => {
 
     const summary = { lineages: [{ label: 'deepseek', status: 'failed', failure_class: 'exit' }] };
     const trust = readLineageTrust(summary, 'deepseek', lineageDir);
-    expect(trust).toEqual({ runnerStatus: 'failed', failureClass: 'exit', unexaminedPasses: { 2: ['future_stamp'] } });
+    expect(trust).toEqual({
+      runnerStatus: 'failed',
+      failureClass: 'exit',
+      unexaminedPasses: { 2: ['future_stamp'] },
+      sealMismatchIterations: [],
+      unreadCitationsByIteration: {},
+    });
     expect(Object.keys(trust.unexaminedPasses)).toHaveLength(readLineagePassSummary(lineageDir).flaggedPasses ?? -1);
 
     // No summary entry is not a rejection: a merge over a hand-built tree stays accepted.
     expect(readLineageTrust({}, 'opus', lineageDir).runnerStatus).toBe('succeeded');
+  });
+
+  it('computes the unread citations of a deferred pass from the lineage log at merge time', () => {
+    const lineageDir = mkdtempSync(join(tmpdir(), 'fanout-merge-coverage-'));
+    tempDirs.push(lineageDir);
+    const framesDir = join(lineageDir, 'deep-research-ledger', 'frames');
+    mkdirSync(framesDir, { recursive: true });
+    const frame = (sequence: number, event: Record<string, unknown>, committedAt: string) => writeFileSync(
+      join(framesDir, `${String(sequence).padStart(16, '0')}.frame`),
+      JSON.stringify({ canonical_event_bytes: Buffer.from(JSON.stringify(event)).toString('base64'), receipt: { committed_at: committedAt }, sequence }),
+    );
+    frame(1, { occurred_at: at(0), payload: { stem: 'deep_research.run_initialized', scope: {}, data: {} } }, at(0));
+    frame(2, { occurred_at: at(30), payload: { stem: 'deep_research.iteration_recorded', scope: {}, data: { record: { iteration: 1, findingsCount: 1, timestamp: at(30) } } } }, at(30));
+
+    // The pass read one cited file; the other citation sits outside every read.
+    mkdirSync(join(lineageDir, 'logs'));
+    writeFileSync(join(lineageDir, 'logs', 'fanout-lineage.out'), `${JSON.stringify({
+      session_id: 'ses_fixture',
+      type: 'assistant',
+      timestamp: at(10),
+      message: { content: [{ type: 'tool_use', name: 'Read', input: { file_path: 'src/read.ts' } }] },
+    })}\n`);
+
+    // A lineage writes its log only after it exits, so capture leaves coverage deferred.
+    const sidecar = buildSidecar({ loopType: 'research', iteration: 1 });
+    sidecar.readCoverage = { status: 'deferred', logFormat: 'claude-stream-json' };
+    sidecar.citations = [
+      { findingId: 'A', ref: 'src/read.ts:1' },
+      { findingId: 'A', ref: 'src/unread.ts:4-6' },
+    ];
+    writeSidecar(lineageDir, 1, sidecar);
+
+    const trust = readLineageTrust({}, 'opus', lineageDir);
+    expect(trust.unreadCitationsByIteration).toEqual({
+      1: {
+        status: 'supported',
+        logFormat: 'claude-stream-json',
+        unreadCitations: ['src/unread.ts:4-6'],
+        uncertain: false,
+      },
+    });
+
+    const merged = mergeResearchRegistries([
+      researchLineage('opus', [researchFinding('A', 1)], [], [], trust),
+    ]);
+    expect(merged.readCoverage).toEqual([
+      {
+        lineage: 'opus',
+        iteration: 1,
+        status: 'supported',
+        logFormat: 'claude-stream-json',
+        unreadCitations: ['src/unread.ts:4-6'],
+        uncertain: false,
+      },
+    ]);
   });
 });
 
@@ -185,5 +247,50 @@ describe('fan-out research merge lineage trust', () => {
       { lineage: 'deepseek', runnerStatus: 'failed', failureClass: 'exit', unexaminedPasses: [] },
       { lineage: 'opus', runnerStatus: 'succeeded', failureClass: null, unexaminedPasses: [3] },
     ]);
+  });
+});
+
+function writeSealedIteration(root: string, narrative: string) {
+  mkdirSync(join(root, 'iterations'), { recursive: true });
+  mkdirSync(join(root, 'deltas'), { recursive: true });
+  writeFileSync(join(root, 'iterations', 'iteration-001.md'), narrative);
+  writeFileSync(join(root, 'deltas', 'iter-001.jsonl'), '');
+  const sidecar = buildSidecar({ loopType: 'research', iteration: 1 });
+  sidecar.seal = deriveEvidenceSeal('research', root, 1);
+  writeSidecar(root, 1, sidecar);
+}
+
+describe('fan-out merge lineage seal trust', () => {
+  it('untrusts the findings of a pass whose sealed narrative was edited after capture', () => {
+    const lineageDir = mkdtempSync(join(tmpdir(), 'fanout-merge-seal-'));
+    tempDirs.push(lineageDir);
+    writeSealedIteration(lineageDir, '# Iteration 1\n\nfirst finding\n');
+    writeFileSync(join(lineageDir, 'iterations', 'iteration-001.md'), '# Iteration 1\n\nrewritten after capture\n');
+
+    const trust = readLineageTrust({}, 'opus', lineageDir);
+    expect(trust.sealMismatchIterations).toEqual([1]);
+
+    const merged = mergeResearchRegistries([
+      researchLineage('opus', [researchFinding('A', 1), researchFinding('B', 2)], [], [], trust),
+    ]);
+    const byId = Object.fromEntries(merged.keyFindings.map((f: { id: string }) => [f.id, f]));
+    // Only the pass whose bytes moved loses trust; a later pass has no seal to fail.
+    expect(byId.A._untrusted).toEqual([{ lineage: 'opus', reason: 'evidence_seal_mismatch:1' }]);
+    expect(byId.B).not.toHaveProperty('_untrusted');
+  });
+
+  it('keeps the findings of an unchanged lineage trusted', () => {
+    const lineageDir = mkdtempSync(join(tmpdir(), 'fanout-merge-seal-'));
+    tempDirs.push(lineageDir);
+    writeSealedIteration(lineageDir, '# Iteration 1\n\nfirst finding\n');
+
+    const trust = readLineageTrust({}, 'opus', lineageDir);
+    expect(trust.sealMismatchIterations).toEqual([]);
+
+    const merged = mergeResearchRegistries([
+      researchLineage('opus', [researchFinding('A', 1)], [], [], trust),
+    ]);
+    expect(merged.keyFindings).toHaveLength(1);
+    expect(merged.keyFindings[0]).not.toHaveProperty('_untrusted');
   });
 });

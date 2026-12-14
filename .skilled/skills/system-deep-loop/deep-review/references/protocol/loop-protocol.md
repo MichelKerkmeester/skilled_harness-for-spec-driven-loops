@@ -9,7 +9,7 @@ trigger_phrases:
   - "review synthesis phase"
 importance_tier: important
 contextType: implementation
-version: 1.11.53.0
+version: 1.11.54.0
 ---
 
 # Deep Review Loop Protocol
@@ -530,6 +530,35 @@ Generate the 9 core review-report sections (defined in `review-mode-contract.yam
 | 8 | Resource Map Coverage Gate | Present only when `config.resource_map_present == true`, reports touched entries, untouched entries (`expected-by-scope` vs `gap`), and implementation paths absent from the map |
 | 9 | Deferred Items | P2 advisories, blocked checks, and follow-up items |
 | 10 | Audit Appendix | Coverage, replay validation, convergence evidence |
+
+#### Step 4a: Adversarial Self-Check (Second Opinion)
+
+After `step_build_finding_registry` has built the deduplicated registry, and before `step_derive_verdict` locks a verdict, `step_adversarial_selfcheck` checks every active P0 and P1 finding. The verdict, the report and the closeout all read the registry this step refreshes.
+
+The step resolves its verifier from `selfCheck.verifierExecutor` or `--verifier-executor`, with `--verifier-model` binding its model. When that executor differs from `config.executor`, `adjudicate-claims.cjs` passes each claim packet and its cited file excerpts, never the iteration narrative, through the full `BlindedAdjudicationService` protocol, with judge assignments dispatched to the verifier. Dispatch is slot-batched: one verifier dispatch per assignment slot, carrying that slot's assignment for every claim, so a round costs `6 x ceil(claims / 20)` verifier dispatches. A run has at most two rounds, this self-check and the re-check of findings the refutation pass raised.
+
+Every self-check row records:
+
+- `checkStatus`: `confirmed` for a stable preference for the claim, `refuted` for a stable preference against it, and `abstained` for an unstable or inconclusive result or a judge abstention. A verifier failure, a malformed judge answer or a service error also yields `abstained`, never `confirmed` or `refuted`.
+- `producer` and `verifier` as `{executor, model}`, `verifierRelation` as `cross-executor`, and `adjudicationEvidenceId` set to the service verdict's `verdictEvidenceId`.
+
+The Referee applies the result: a `refuted` claim is written as `finalSeverity: none` and retires through the existing false-positive path, while a `confirmed` or `abstained` claim keeps its severity. No check may raise a severity or change the verdict rule.
+
+Without a distinct verifier, or when the configured verifier is the producer itself (the service refuses producer-equivalent self-scoring), the self-check runs today's Hunter, Skeptic and Referee path and every row records `verifierRelation: "same-model"` with the status that path settled on. A service session that throws, for example with `adjudication-unavailable`, falls back to the same-model path rather than failing the run.
+
+A correctness or security P0 packet may also carry an optional `reproduction` object. When it does, the orchestrator calls `run-reproduction.cjs`, which copies the review target to `{artifact_dir}/repro/<findingId>` and runs the command there under a timeout, never in the live tree, and refuses a working directory outside that scratch root. The self-check row carries `reproductionStatus` (`reproduced`, `not-reproduced` or `not-run`), `reproductionObservedExit` and `reproductionTail`, and a `not-reproduced` P0 reaches the Referee as counterevidence. On a re-review, a reproduction that now exits differently counts as command evidence for that finding's replay row.
+
+Rows are written to `deep-review-state.jsonl` through the append gateway, and `review-verdict.cjs` prints `abstained_p0` and `abstained_p1` in registry mode without changing the verdict for the same registry. The report lists every P0 whose check abstained and both identities of every retired finding.
+
+#### Step 4b: Refutation Pass
+
+On a single-executor run whose provisional verdict from `review-verdict.cjs` is PASS or CONDITIONAL, `step_refutation_pass` sits between `step_adversarial_selfcheck` and `step_derive_verdict` and dispatches exactly one iteration that hunts for a P0 or P1 in one dimension before the verdict locks. A provisional FAIL, a zero-iteration stop or `--no-refutation` appends a `deep_review.refutation_pass` event with `outcome: "skipped"` and its reason, and dispatches nothing. A fan-out root skips the step and states it in the report only, because the root has no state log before closeout, and a dry run never reaches the step.
+
+The pass reads `dimensionYield` from the registry and hunts in the dimension with the highest share of refuted plus abstained checks among its P0 and P1 claims, `(refuted + abstained) / max(1, raised)`, with ties and an empty yield broken by the canonical dimension order. The yield is advisory: it picks the focus and appears in the dashboard and the report, its `missRate` is reported only, and no convergence weight, gate or verdict reads it.
+
+The refutation iteration's row carries `kind: refutation`. `convergence.cjs` leaves that row out of `orderedIterationRecords`, the stuck count, the consecutive-failure count and the coverage signals, so the pass never counts as a low-novelty iteration, never claims a dimension and never reopens a run on extend or resume. Any new P0 or P1 the pass raises passes the typed packet check and the self-check before `step_derive_verdict` runs.
+
+The step records its outcome as a `deep_review.refutation_pass` event with `dimension`, `outcome` (`none-found`, `finding-raised` or `skipped`), `findingIds` and `reason`. `none-found` is a valid clean outcome and needs no finding.
 
 #### Step 5: Verdict Determination
 

@@ -48,7 +48,7 @@
       "directive"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "goal.md",
@@ -195,7 +195,7 @@
         "source": "derived"
       },
       {
-        "name": "a DeepSeek Flash",
+        "name": "opencode",
         "kind": "key_phrase",
         "path": "decision-record.md",
         "source": "derived"
@@ -203,7 +203,7 @@
     ],
     "causal_summary": "The Omega research (`../023-omega-research/research/research.md`, sections 1 to 5) ranks seventeen small ideas bots should take from the Omega agent framework",
     "created_at": "2026-12-13T08:27:15Z",
-    "last_save_at": "2026-12-13T08:54:36.215Z",
+    "last_save_at": "2026-12-13T13:32:24.077Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -211,11 +211,11 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:437a3558d41514a5a640a8a2d87a91817d56e8db3c4b7d83796b2da62af6cd0b",
+    "source_fingerprint": "sha256:3d338ce4b4df1809432c05be75ad1f472665ba14b0d3be0b782da83317098361",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "ae980c183faf2c390eced7c6d2ae2a74ce102473b02bde4b8244b41d6c9db3f9",
-      "decision-record.md": "d5fdc877d2ed83aa108a26fbe628f29364d5cb95c1d9bae1af9a6c97c3aa7a7c"
+      "decision-record.md": "55fd4fc85195e8d93403454bd58fc22193d410cea1cd1948e8377dfeb7fd2237"
     },
     "last_active_at": null
   }

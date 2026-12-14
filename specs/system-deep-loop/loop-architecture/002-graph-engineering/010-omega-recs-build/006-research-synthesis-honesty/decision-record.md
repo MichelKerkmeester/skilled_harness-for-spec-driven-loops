@@ -556,7 +556,16 @@ The earlier choice deferred R51 because those prompts are small. The operator as
 
 **We chose**: An optional `budget` option on `renderPromptPack` that the research render step sets on the `## STATE` section at 65536 bytes, with a whole-prompt line at 131072 bytes, must-keep markers, a fixed cut order and one visible report line.
 
-**How it works**: `applyPromptBudget` renders once and measures the `## STATE` section. At or under 65536 bytes it returns the render unchanged. Over it, it drops whole lines from the end of `last_3_summaries`, then `carried_forward_open_questions`, then `state_summary`, and never drops a line that starts with `Research Topic:`, `Iteration:`, `Focus Area:`, `Remaining Key Questions:`, `Pivot Lineage:`, `Saturated Directions:` or `Next focus:`. It stops when the section with its report line fits or no cuttable line is left, then ends the section with `[prompt budget] ## STATE <before> -> <after> bytes, budget 65536, cut <n> lines from <variables>`, adding `, over whole-prompt budget 131072` when the whole prompt is still over it. The rendered prompt file keeps that line, so every cut is visible in the run directory. Both thresholds are about twice the measured maxima of 33639 and 60161 bytes. T020 re-runs both measurements and records their lines here, and if a new maximum is above half a threshold, it raises that threshold to about twice the new maximum before the budget ships.
+**How it works**: `applyPromptBudget` renders once and measures the `## STATE` section. At or under 65536 bytes it returns the render unchanged. Over it, it drops whole lines from the end of `last_3_summaries`, then `carried_forward_open_questions`, then `state_summary`, and never drops a line that starts with `Research Topic:`, `Iteration:`, `Focus Area:`, `Remaining Key Questions:`, `Pivot Lineage:`, `Saturated Directions:` or `Next focus:`. It stops when the section with its report line fits or no cuttable line is left, then ends the section with `[prompt budget] ## STATE <before> -> <after> bytes, budget 65536, cut <n> lines from <variables>`, adding `, over whole-prompt budget 131072` when the whole prompt is still over it. The rendered prompt file keeps that line, so every cut is visible in the run directory. Both thresholds are about twice the measured maxima of 33639 and 60161 bytes.
+
+**Re-run measurement (2026-12-13)**: both commands from `spec.md` Measured Behavior, run from `/Users/michelkerkmeester/MEGA/Development/Skilled`:
+
+```text
+prompts=1127 p50=4649 p90=15707 max=33639
+   60161 specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/020-open-ends-research/004-routing-evaluation/research/prompts/iteration-10.md
+```
+
+The `## STATE` maximum is 33639 bytes over 1127 rendered prompts and the largest whole prompt is 60161 bytes, the same two maxima the thresholds were set from over 1087 prompts. The section maximum sits 871 bytes above half of 65536 but is unchanged from the measurement that set it, where 65536 was chosen as about twice the maximum; the whole-prompt maximum is under half of 131072. Both thresholds stand at 65536 and 131072 bytes.
 <!-- /ANCHOR:adr-006-decision -->
 
 ---

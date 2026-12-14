@@ -1,0 +1,224 @@
+{
+  "schema_version": 1,
+  "packet_id": "hooks-plugins-extensions/spec-gate/005-open-gaps-research",
+  "spec_folder": "hooks-plugins-extensions/spec-gate/005-open-gaps-research",
+  "parent_id": "hooks-plugins-extensions/spec-gate",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "open gaps research",
+      "research how to properly fix eight open spec",
+      "spec gate open gaps fix plan",
+      "open gaps research plan",
+      "open gaps research tasks",
+      "open gaps research implementation summary"
+    ],
+    "key_topics": [
+      "open",
+      "gaps",
+      "research",
+      "properly",
+      "eight",
+      "spec",
+      "gate",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary",
+      "packets"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "research/research.md",
+      "research/resource-map.md",
+      "research/orchestration-summary.json",
+      "research/findings-registry.json",
+      ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs",
+      "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md",
+      ".vibe/plugins/repo-guards/spec-gate-classify.mjs",
+      "research/lineages/luna/research.md",
+      "research/lineages/vibe-deepseek/research.md",
+      "research/lineages/luna/iterations/iteration-001.md",
+      "research/lineages/vibe-deepseek/iterations/iteration-001.md",
+      "research/fanout-attribution.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "research.md",
+        "kind": "doc",
+        "path": "research/research.md",
+        "source": "derived"
+      },
+      {
+        "name": "orchestration-summary.json",
+        "kind": "config",
+        "path": "research/orchestration-summary.json",
+        "source": "derived"
+      },
+      {
+        "name": "findings-registry.json",
+        "kind": "config",
+        "path": "research/findings-registry.json",
+        "source": "derived"
+      },
+      {
+        "name": "spec-gate-core.mjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs",
+        "source": "derived"
+      },
+      {
+        "name": "spec-gate-classify.mjs",
+        "kind": "file",
+        "path": ".vibe/plugins/repo-guards/spec-gate-classify.mjs",
+        "source": "derived"
+      },
+      {
+        "name": "iteration-001.md",
+        "kind": "doc",
+        "path": "research/lineages/luna/iterations/iteration-001.md",
+        "source": "derived"
+      },
+      {
+        "name": "fanout-attribution.md",
+        "kind": "doc",
+        "path": "research/fanout-attribution.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement Packets",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Purpose Produce",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Measured Behavior",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Test Files",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Scope",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Fan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Data Flow The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "its",
+        "kind": "key_phrase",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Packets 002 to 004 and decision-capture 018 closed most of the spec-question noise but left eight recorded gaps",
+    "created_at": "2026-12-13T12:33:56Z",
+    "last_save_at": "2026-12-13T13:30:42.194Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "research/research.md"
+    ],
+    "source_fingerprint": "sha256:ea0b13542d60e3daf917b433efce1b75039b74a2687c821a29265677115c5af5",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "69ed79ac0c60724a4e92f94b182757398cbcc7427dc63bb50c3f39d8de3d516a",
+      "plan.md": "e88ab2eb6adad31df2be324910134b616df2f2f46fc47c307856f02da6a172ed",
+      "tasks.md": "b9d92c2b158d9e6f819c94b8f341d8d5b87d17857da26c15a0c97a3d4f623e02",
+      "implementation-summary.md": "27444047165d8517fa62cdd5549c960fed038a6de6247a2488ff4ef760fd40f9",
+      "research/research.md": "9553cc45fc750b2c3636cb6fa92b75cc0ffec297afff4eec92caa2c7e0a1147f"
+    },
+    "last_active_at": null
+  }
+}

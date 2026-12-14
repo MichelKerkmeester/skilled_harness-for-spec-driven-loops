@@ -926,6 +926,258 @@ describe('verify-iteration executor provenance', () => {
   });
 });
 
+// A sidecar pins the bytes an iteration cited, so the verify of a later iteration can
+// tell whether they moved after the earlier one was accepted. Drift stays a warning:
+// a landed iteration refuses a redispatch, and the reader still needs to see that the
+// evidence moved. The current iteration's own sidecar is written after its verify
+// passes, so it is never read here.
+describe('verify-iteration evidence sidecar warnings', () => {
+  let base: string;
+  let repoRoot: string;
+  let artifactDir: string;
+
+  function writeResearchIteration(dir: string, iteration: number): void {
+    const nnn = String(iteration).padStart(3, '0');
+    const record = {
+      type: 'iteration',
+      iteration,
+      mode: 'research',
+      target_agent: 'deep-research',
+      agent_definition_loaded: true,
+      resolved_route: 'Resolved route: mode=research target_agent=deep-research',
+      run: iteration,
+      status: 'complete',
+      findingsCount: 0,
+    };
+    fs.mkdirSync(path.join(dir, 'iterations'), { recursive: true });
+    fs.mkdirSync(path.join(dir, 'deltas'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'iterations', `iteration-${nnn}.md`), `# Iteration ${iteration}\n\n## Findings\n\nNone.\n`);
+    fs.writeFileSync(path.join(dir, 'deep-research-state.jsonl'), `${JSON.stringify(record)}\n`);
+    fs.writeFileSync(path.join(dir, 'deltas', `iter-${nnn}.jsonl`), `${JSON.stringify(record)}\n`);
+  }
+
+  function writeCitationSidecar(iteration: number, citation: Record<string, unknown>): void {
+    const evidenceDir = path.join(artifactDir, 'evidence');
+    fs.mkdirSync(evidenceDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(evidenceDir, `iter-${String(iteration).padStart(3, '0')}.json`),
+      JSON.stringify({ sidecarVersion: 1, iteration, loopType: 'research', citations: [citation] }),
+    );
+  }
+
+  function writeSealSidecar(iteration: number, files: { narrative: string; delta: string }): void {
+    const evidenceDir = path.join(artifactDir, 'evidence');
+    fs.mkdirSync(evidenceDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(evidenceDir, `iter-${String(iteration).padStart(3, '0')}.json`),
+      JSON.stringify({ sidecarVersion: 1, iteration, loopType: 'research', seal: { binding: {}, files }, citations: [] }),
+    );
+  }
+
+  function sha256(text: string): string {
+    return crypto.createHash('sha256').update(text).digest('hex');
+  }
+
+  function sidecarWarnings(result: { warnings?: Array<string | Record<string, unknown>> }): Array<Record<string, unknown>> {
+    return (result.warnings ?? []).filter((warning) => typeof warning === 'object');
+  }
+
+  function sealWarnings(result: { warnings?: Array<string | Record<string, unknown>> }): Array<Record<string, unknown>> {
+    return sidecarWarnings(result).filter((warning) => warning.code === 'evidence_seal_mismatch');
+  }
+
+  beforeEach(() => {
+    base = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-iter-sidecar-'));
+    repoRoot = path.join(base, 'repo');
+    artifactDir = path.join(repoRoot, 'specs', 'packet', 'research');
+    fs.mkdirSync(path.join(repoRoot, '.git'), { recursive: true });
+    fs.mkdirSync(path.join(repoRoot, 'src'), { recursive: true });
+    writeResearchIteration(artifactDir, 2);
+    process.env.DEEP_LOOP_LEDGER_BACKING_GATE = '0';
+  });
+
+  afterEach(() => {
+    fs.rmSync(base, { recursive: true, force: true });
+    delete process.env.DEEP_LOOP_LEDGER_BACKING_GATE;
+  });
+
+  it('warns citation_drift when a file cited by an earlier sidecar changed', () => {
+    const sourcePath = path.join(repoRoot, 'src', 'example.ts');
+    fs.writeFileSync(sourcePath, 'alpha line\nbeta line\n');
+    writeCitationSidecar(1, {
+      findingId: 'f-iter001-001',
+      ref: 'src/example.ts:1-2',
+      excerptSha256: sha256('alpha line\nbeta line'),
+      status: 'bound',
+    });
+
+    const unchanged = verify('research', artifactDir, 2);
+    expect(unchanged.ok).toBe(true);
+    expect(sidecarWarnings(unchanged)).toEqual([]);
+
+    fs.writeFileSync(sourcePath, 'alpha line\nchanged line\n');
+    const drifted = verify('research', artifactDir, 2);
+    expect(drifted.ok).toBe(true);
+    expect(drifted.reason).toBeNull();
+    expect(sidecarWarnings(drifted)).toEqual([{
+      code: 'citation_drift',
+      iteration: 1,
+      findingId: 'f-iter001-001',
+      ref: 'src/example.ts:1-2',
+    }]);
+  });
+
+  it('warns evidence_seal_mismatch when a sealed iteration file changed or disappeared', () => {
+    writeResearchIteration(artifactDir, 1);
+    writeResearchIteration(artifactDir, 2);
+    const narrativePath = path.join(artifactDir, 'iterations', 'iteration-001.md');
+    const deltaPath = path.join(artifactDir, 'deltas', 'iter-001.jsonl');
+    writeSealSidecar(1, {
+      narrative: sha256(fs.readFileSync(narrativePath, 'utf8')),
+      delta: sha256(fs.readFileSync(deltaPath, 'utf8')),
+    });
+
+    const unchanged = verify('research', artifactDir, 2);
+    expect(unchanged.ok).toBe(true);
+    expect(sealWarnings(unchanged)).toEqual([]);
+
+    fs.appendFileSync(narrativePath, '\nOne more sentence after acceptance.\n');
+    const edited = verify('research', artifactDir, 2);
+    expect(edited.ok).toBe(true);
+    expect(sealWarnings(edited)).toEqual([{ code: 'evidence_seal_mismatch', iteration: 1, file: 'narrative' }]);
+
+    fs.rmSync(deltaPath);
+    const removed = verify('research', artifactDir, 2);
+    expect(removed.ok).toBe(true);
+    expect(sealWarnings(removed)).toContainEqual({ code: 'evidence_seal_mismatch', iteration: 1, file: 'delta' });
+  });
+
+  it('leaves a sidecar whose sealed files still hash to their digests unwarned', () => {
+    writeResearchIteration(artifactDir, 1);
+    writeResearchIteration(artifactDir, 2);
+    const narrativePath = path.join(artifactDir, 'iterations', 'iteration-001.md');
+    const deltaPath = path.join(artifactDir, 'deltas', 'iter-001.jsonl');
+    writeSealSidecar(1, {
+      narrative: sha256(fs.readFileSync(narrativePath, 'utf8')),
+      delta: sha256(fs.readFileSync(deltaPath, 'utf8')),
+    });
+
+    const result = verify('research', artifactDir, 2);
+    expect(result.ok).toBe(true);
+    expect(result.reason).toBeNull();
+    expect(result.warnings).toBeUndefined();
+  });
+
+  it('warns evidence_sidecar_malformed for a sidecar that does not parse or misses its version', () => {
+    const evidenceDir = path.join(artifactDir, 'evidence');
+    const sidecarPath = path.join(evidenceDir, 'iter-001.json');
+    fs.mkdirSync(evidenceDir, { recursive: true });
+
+    fs.writeFileSync(sidecarPath, '{not json\n');
+    const unparsable = verify('research', artifactDir, 2);
+    expect(unparsable.ok).toBe(true);
+    expect(sidecarWarnings(unparsable)).toEqual([{
+      code: 'evidence_sidecar_malformed',
+      iteration: 1,
+      file: sidecarPath,
+    }]);
+
+    fs.writeFileSync(sidecarPath, JSON.stringify({ iteration: 1, loopType: 'research', citations: [] }));
+    const unversioned = verify('research', artifactDir, 2);
+    expect(unversioned.ok).toBe(true);
+    expect(sidecarWarnings(unversioned)).toEqual([{
+      code: 'evidence_sidecar_malformed',
+      iteration: 1,
+      file: sidecarPath,
+    }]);
+  });
+
+  it('keeps the drift warning when the ledger-backing gate is disabled', () => {
+    const sourcePath = path.join(repoRoot, 'src', 'example.ts');
+    fs.writeFileSync(sourcePath, 'alpha line\nbeta line\n');
+    writeCitationSidecar(1, {
+      findingId: 'f-iter001-001',
+      ref: 'src/example.ts:1-2',
+      excerptSha256: sha256('alpha line\nbeta line'),
+      status: 'bound',
+    });
+    fs.writeFileSync(sourcePath, 'alpha line\nedited later\n');
+    process.env.DEEP_LOOP_LEDGER_BACKING_GATE = '0';
+
+    const r = verify('research', artifactDir, 2);
+    expect(r.ok).toBe(true);
+    expect(r.ledgerBacking).toEqual({ status: 'disabled' });
+    expect(sidecarWarnings(r).map((warning) => warning.code)).toEqual(['citation_drift']);
+  });
+
+  it('ignores the sidecar of the iteration being verified and leaves a missing evidence folder untouched', () => {
+    const noSidecar = verify('research', artifactDir, 2);
+    expect(noSidecar.ok).toBe(true);
+    expect(noSidecar.warnings).toBeUndefined();
+
+    const evidenceDir = path.join(artifactDir, 'evidence');
+    fs.mkdirSync(evidenceDir, { recursive: true });
+    fs.writeFileSync(path.join(evidenceDir, 'iter-002.json'), '{not json\n');
+    const currentIteration = verify('research', artifactDir, 2);
+    expect(currentIteration.ok).toBe(true);
+    expect(currentIteration.warnings).toBeUndefined();
+  });
+});
+
+// The leaf's evidence-use declaration rides on the delta iteration row. A shape the
+// runner cannot read is warned on rather than failed, because a landed iteration
+// refuses a redispatch and the declaration only feeds the contamination warning.
+describe('verify-iteration evidence-use declaration', () => {
+  let dir: string;
+
+  beforeEach(() => {
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-iter-evidence-use-'));
+    process.env.DEEP_LOOP_LEDGER_BACKING_GATE = '0';
+  });
+
+  afterEach(() => {
+    fs.rmSync(dir, { recursive: true, force: true });
+    delete process.env.DEEP_LOOP_LEDGER_BACKING_GATE;
+  });
+
+  function writeDeltaRow(evidenceUse?: unknown): void {
+    writeComplete(dir, 1);
+    const row = evidenceUse === undefined
+      ? reviewRecord(1)
+      : { ...reviewRecord(1), evidenceUse };
+    fs.writeFileSync(path.join(dir, 'deltas', 'iter-001.jsonl'), `${JSON.stringify(row)}\n`);
+  }
+
+  function evidenceUseWarnings(result: { warnings?: Array<string | Record<string, unknown>> }): Array<Record<string, unknown>> {
+    return (result.warnings ?? []).filter((warning) => typeof warning === 'object'
+      && warning.code === 'evidence_use_malformed');
+  }
+
+  it('warns evidence_use_malformed on a value that is not an object of flags and a note', () => {
+    const malformed: Array<[string, unknown]> = [
+      ['a string', 'benchmark'],
+      ['an array', ['benchmarkGold']],
+      ['a null value', null],
+      ['a non-boolean benchmarkGold', { benchmarkGold: 'yes' }],
+      ['a non-boolean privateData', { privateData: 0 }],
+      ['a non-string note', { note: 3 }],
+    ];
+    for (const [name, evidenceUse] of malformed) {
+      writeDeltaRow(evidenceUse);
+      const r = verify('review', dir, 1);
+      expect(r.ok, name).toBe(true);
+      expect(evidenceUseWarnings(r), name).toEqual([{ code: 'evidence_use_malformed', iteration: 1 }]);
+    }
+  });
+
+  it('leaves an absent evidenceUse field unwarned', () => {
+    writeDeltaRow();
+    const r = verify('review', dir, 1);
+    expect(r.ok).toBe(true);
+    expect(r.warnings).toBeUndefined();
+  });
+});
+
 // The research leaf records one flat iteration row through the append gateway, so
 // the state row verify() reads here is the row the gateway projects back rather
 // than a fixture that already carries every field the leaf wrote. Anything the

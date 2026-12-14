@@ -15,7 +15,7 @@ use crate::model::{
     StatusPayload, Transcript,
 };
 
-use super::chat::{off_rest_lines, reconcile_picker};
+use super::chat::off_rest_lines;
 use super::overlay::reconcile_overlay;
 use crate::state::{
     finished_run, open_count, read_failure_text, Announced, Effect, Finished, Payload, Read,
@@ -237,8 +237,6 @@ pub(super) fn on_read(
     // A status read can drop a row an open prompt still names, so it moves now.
     if surface == Surface::Status {
         reconcile_overlay(state);
-        // The picker's rows come from the same read, so its highlight follows the bot it names.
-        reconcile_picker(state);
     }
 }
 
@@ -520,8 +518,8 @@ pub(super) fn issue_fetch<T>(
     })
 }
 
-/// Issues the chat read of the chosen conversation: the named one when the picker chose one, the
-/// bot's own otherwise.
+/// Issues the chat read of the chosen conversation: the named one when one was chosen, the bot's
+/// own otherwise.
 pub(super) fn issue_chat_fetch(state: &mut State) -> Option<Effect> {
     let bot = state.chat_view.bot.clone()?;
     let conversation = match state.chat_view.conversation.clone() {

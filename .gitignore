@@ -417,6 +417,8 @@ specs/**/containment/quarantine/
 # tens of thousands of foreign files that plugin security scanners read as this
 # repository's own code.
 specs/**/context/
+# Web page snapshots hold fetched page text that stays local; only their hashes are tracked.
+specs/**/research/**/source-snapshots/
 
 # A packet-local save mutex, acquired by the continuity generator while it mutates
 # canonical documents. It names the process holding it, so it is machine state and

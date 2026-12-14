@@ -689,6 +689,21 @@ export type ClaimAdjudicationData = JsonObject & {
   readonly finalSeverity?: 'none' | 'P0' | 'P1' | 'P2';
 };
 
+// The refutation pass is one extra iteration run against a provisional verdict,
+// so it is recorded against the run rather than inside a dimension pass. A pass
+// that never ran records `skipped` with its reason, which keeps an absent step
+// distinguishable from a step that looked and found nothing. The dimension stays
+// nullable for exactly that case.
+export type RefutationPassData = JsonObject & {
+  readonly mode: string;
+  readonly sessionId: string;
+  readonly generation: Uint32;
+  readonly dimension: DimensionId | null;
+  readonly outcome: 'finding-raised' | 'none-found' | 'skipped';
+  readonly findingIds: string[];
+  readonly reason: string | null;
+};
+
 // A review lane that produced no iteration file still owes the reducer an
 // iteration row, so this payload carries `type` explicitly: the projected row
 // has to stay `type: "iteration"` or the iteration vanishes from every count.
@@ -759,6 +774,7 @@ export const DeepReviewEventStems = Object.freeze([
   'deep_review.synthesis_incomplete',
   'deep_review.synthesis_complete',
   'deep_review.claim_adjudication',
+  'deep_review.refutation_pass',
   'deep_review.iteration_error',
   'deep_review.iteration_recorded',
 ] as const);
@@ -808,6 +824,7 @@ export const DEEP_REVIEW_STEM_PRODUCERS = Object.freeze({
   'deep_review.synthesis_incomplete': { status: 'spoken', producers: ['.skilled/skills/system-deep-loop/runtime/scripts/synthesis-closeout.cjs'] },
   'deep_review.synthesis_complete': { status: 'spoken', producers: ['.skilled/skills/system-deep-loop/runtime/scripts/synthesis-closeout.cjs'] },
   'deep_review.claim_adjudication': { status: 'spoken', producers: ['.skilled/commands/deep/assets/deep-review.yaml'] },
+  'deep_review.refutation_pass': { status: 'spoken', producers: ['.skilled/commands/deep/assets/deep-review.yaml'] },
   'deep_review.iteration_error': { status: 'spoken', producers: ['.skilled/commands/deep/assets/deep-review.yaml'] },
   'deep_review.iteration_recorded': { status: 'spoken', producers: ['.skilled/skills/system-deep-loop/runtime/scripts/append-mode-event.cjs'] },
 } as const satisfies Readonly<Record<DeepReviewEventStem, DeepReviewStemProducerStatus>>);
@@ -846,6 +863,7 @@ export const DeepReviewWireEventTypes = Object.freeze({
   'deep_review.synthesis_incomplete': 'deep-review.ledger.synthesis-incomplete',
   'deep_review.synthesis_complete': 'deep-review.ledger.synthesis-complete',
   'deep_review.claim_adjudication': 'deep-review.ledger.claim-adjudication',
+  'deep_review.refutation_pass': 'deep-review.ledger.refutation-pass',
   'deep_review.iteration_error': 'deep-review.ledger.iteration-error',
   'deep_review.iteration_recorded': 'deep-review.ledger.iteration-recorded',
 } as const satisfies Readonly<Record<DeepReviewEventStem, string>>);
@@ -888,6 +906,7 @@ export interface DeepReviewPayloadMap {
   readonly 'deep_review.synthesis_incomplete': SynthesisIncompleteData;
   readonly 'deep_review.synthesis_complete': SynthesisCompleteData;
   readonly 'deep_review.claim_adjudication': ClaimAdjudicationData;
+  readonly 'deep_review.refutation_pass': RefutationPassData;
   readonly 'deep_review.iteration_error': IterationErrorRecordedData;
   readonly 'deep_review.iteration_recorded': IterationRecordedData;
 }
@@ -927,6 +946,7 @@ export interface DeepReviewScopeMap {
   readonly 'deep_review.synthesis_incomplete': DeepReviewBaseScope;
   readonly 'deep_review.synthesis_complete': DeepReviewBaseScope;
   readonly 'deep_review.claim_adjudication': DeepReviewBaseScope;
+  readonly 'deep_review.refutation_pass': DeepReviewBaseScope;
   readonly 'deep_review.iteration_error': DeepReviewBaseScope;
   readonly 'deep_review.iteration_recorded': DeepReviewBaseScope;
 }

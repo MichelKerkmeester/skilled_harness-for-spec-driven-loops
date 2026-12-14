@@ -243,6 +243,27 @@ function isSourceRead(event) {
 }
 
 /**
+ * Read the file paths one tool call names.
+ *
+ * Each executor names the target under its own input key: claude uses `file_path`,
+ * while opencode uses `filePath` for a file tool and `path` for a directory one. A
+ * caller that compares a citation with the reads of a pass must read all three, or a
+ * supported log format would report every citation as never read.
+ *
+ * @param {{tool:string, input:Object}} event - One event as readTimedToolEvents yields it.
+ * @returns {string[]} The paths the call names, or an empty array when it names none.
+ */
+function readPathsFromToolEvent(event) {
+  const input = event && event.input && typeof event.input === 'object' ? event.input : {};
+  const paths = [];
+  for (const key of ['file_path', 'filePath', 'path']) {
+    const value = input[key];
+    if (typeof value === 'string' && value !== '') paths.push(value);
+  }
+  return paths;
+}
+
+/**
  * Judge each committed pass from the runner's own log instead of the model's record.
  *
  * A pass is the tool calls between the previous gateway commit and its own. It is
@@ -553,6 +574,9 @@ module.exports = {
   sumProviderCostFromLog,
   readLineageProviderCostUsd,
   summarizeProviderCost,
+  readTimedToolEvents,
+  isSourceRead,
+  readPathsFromToolEvent,
   passEvidence,
   readLineageCommits,
   readLineagePassSummary,

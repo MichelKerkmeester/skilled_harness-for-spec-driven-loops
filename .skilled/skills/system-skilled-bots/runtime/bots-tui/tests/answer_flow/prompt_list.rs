@@ -249,23 +249,31 @@ fn ui_04_a_long_question_with_twelve_options_pages_and_picks_the_last_option() {
         );
     });
 }
-/// `Enter` on a reply the card shows only in part arms it and sends nothing, so no answer goes
-/// out whose words the operator could not read.
+/// The arrow that lands on a wrapped reply the window cuts brings the whole reply into view, and
+/// once the page is moved off it again, `Enter` brings it back and sends nothing, so no answer
+/// goes out whose words the operator could not read.
 #[test]
 fn ui_04_enter_on_a_partly_shown_row_pages_and_sends_nothing() {
     flow("ui-04-partly-shown", "ok", |app, fx| {
         let mut options: Vec<String> = (1..=12).map(|n| format!("option {n}")).collect();
         options[1] = long_option();
         land(app, long_item(options));
-        // At 80 by 24 the card folds inside the wrapped second reply, so the row the cursor lands
-        // on is only partly shown and Enter may not send it.
+        // At 80 by 24 the card folds inside the wrapped second reply, so the page moves to draw
+        // the whole reply the cursor lands on.
         open(app, LONG);
         press(app, Key::Down);
         press(app, Key::Down);
         assert_eq!(app.state.overlay_view.cursor, Some(1));
         let drawn = draw(app);
         assert!(frame_text(&drawn).contains("tail00"), "{drawn:#?}");
-        assert!(!frame_text(&drawn).contains("tail19"), "{drawn:#?}");
+        assert!(frame_text(&drawn).contains("tail19"), "{drawn:#?}");
+        // Paged up, the window cuts the reply again.
+        press(app, Key::PageUp);
+        assert!(
+            !bots_tui::layout::chat::card_shows(&app.state, Some(1), false),
+            "{:#?}",
+            draw(app)
+        );
 
         assert_eq!(
             press(app, Key::Enter),

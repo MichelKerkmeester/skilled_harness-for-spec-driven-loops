@@ -19,6 +19,10 @@ const SCRATCH_BASE = fileURLToPath(new URL('../.tmp/', import.meta.url));
 
 const HEX_DIGEST = '0123456789abcdef'.repeat(4);
 
+// A research synthesis closes only when it states what the evidence shows and
+// what it does not, so the default research artifact carries both headings.
+const RESEARCH_OUTPUT = '# Output\n\n## Supported Claims\n\n## Non-Claims\n';
+
 type LoopMode = 'research' | 'review';
 
 function createCloseoutFixture(
@@ -27,6 +31,7 @@ function createCloseoutFixture(
   stateRecords: Record<string, unknown>[],
   registry: Record<string, unknown>,
   config?: Record<string, unknown>,
+  outputContent?: string,
 ): { artifactDir: string; eventDir: string; result: ReturnType<typeof spawnSync> } {
   const artifactDir = join(root, 'artifacts');
   const eventDir = join(root, 'events');
@@ -39,7 +44,7 @@ function createCloseoutFixture(
   const dashboardPath = join(artifactDir, `deep-${mode}-dashboard.md`);
   fs.writeFileSync(stateLog, `${stateRecords.map((record) => JSON.stringify(record)).join('\n')}\n`);
   fs.writeFileSync(registryPath, JSON.stringify(registry));
-  fs.writeFileSync(outputPath, '# Output\n');
+  fs.writeFileSync(outputPath, outputContent ?? (mode === 'research' ? RESEARCH_OUTPUT : '# Output\n'));
   fs.writeFileSync(dashboardPath, '# Dashboard\n');
   if (config) fs.writeFileSync(join(artifactDir, `deep-${mode}-config.json`), JSON.stringify(config));
 
@@ -318,6 +323,46 @@ describe('synthesis-closeout run identity', () => {
       const scope = readScope(event);
       expect(scope.runId).toBe(path.basename(fixture.artifactDir));
       expect(scope.lineageId).toBe(path.basename(fixture.artifactDir));
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('refuses a research synthesis without the supported claims section', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'synthesis-closeout-research-claims-'));
+    try {
+      const fixture = createCloseoutFixture(root, 'research', [
+        { type: 'iteration', iteration: 1, findingsCount: 0 },
+      ], {
+        keyFindings: [],
+        metrics: { sourceFindings: 0, reconstructionGaps: 0 },
+      }, undefined, '# Output\n\n## Non-Claims\n');
+
+      expect(fixture.result.status, `${fixture.result.stdout}\n${fixture.result.stderr}`).toBe(2);
+      const event = readSynthesisEvent(fixture.eventDir);
+      expect(event.eventName).toBe('synthesis_incomplete');
+      expect((event.data as Record<string, unknown>).invariantFailures)
+        .toContain('missing_claim_sections');
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('refuses a research synthesis without the non-claims section', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'synthesis-closeout-research-non-claims-'));
+    try {
+      const fixture = createCloseoutFixture(root, 'research', [
+        { type: 'iteration', iteration: 1, findingsCount: 0 },
+      ], {
+        keyFindings: [],
+        metrics: { sourceFindings: 0, reconstructionGaps: 0 },
+      }, undefined, '# Output\n\n## Supported Claims\n');
+
+      expect(fixture.result.status, `${fixture.result.stdout}\n${fixture.result.stderr}`).toBe(2);
+      const event = readSynthesisEvent(fixture.eventDir);
+      expect(event.eventName).toBe('synthesis_incomplete');
+      expect((event.data as Record<string, unknown>).invariantFailures)
+        .toContain('missing_claim_sections');
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
     }

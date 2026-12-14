@@ -1,5 +1,5 @@
 {
-  "corpusHash": "9412da9b9c049c70136bcd932dcf79e188a1b95ba580d67a289d5ebd9ef3a0be",
+  "corpusHash": "2f4dbc4adb0353d743d35aa5c0915021f5ba574e2558103eb31a279bdde57aef",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31031,
+  "includedPathCount": 31100,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -7208,6 +7208,9 @@
     ".skilled/skills/system-deep-loop/deep-loop/README.md",
     ".skilled/skills/system-deep-loop/deep-loop/ROUTER.md",
     ".skilled/skills/system-deep-loop/deep-loop/SKILL.md",
+    ".skilled/skills/system-deep-loop/deep-loop/behavior-benchmark/baselines/claude-baseline.md",
+    ".skilled/skills/system-deep-loop/deep-loop/behavior-benchmark/behavior-benchmark.md",
+    ".skilled/skills/system-deep-loop/deep-loop/behavior-benchmark/scenarios/LPO-001-reachable-gain.md",
     ".skilled/skills/system-deep-loop/deep-loop/changelog/v1.0.0.0.md",
     ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/command-surface/deep-loop-command.md",
     ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/command-surface/execution-modes.md",
@@ -7222,14 +7225,19 @@
     ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/runner-commands/next-command.md",
     ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/runner-commands/rebind-command.md",
     ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/runner-commands/record-command.md",
+    ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/runner-commands/review-command.md",
+    ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/runner-commands/rollback-command.md",
+    ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/runner-commands/start-command.md",
     ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/runner-commands/status-command.md",
     ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/runner-commands/stop-values.md",
     ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/safety-guards/protected-files.md",
     ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/safety-guards/single-writer-rule.md",
     ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/safety-guards/state-binding.md",
     ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/safety-guards/verified-record-guard.md",
+    ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/safety-guards/verify-review-gate.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/command-flow/advisor-loop-offer-conversation.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/command-flow/auto-missing-situation-conversation.md",
+    ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/command-flow/auto-verify-review-gate.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/command-flow/changed-contract-refusal-conversation.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/command-flow/confirm-setup-conversation.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/command-flow/resume-after-restart-conversation.md",
@@ -7254,8 +7262,12 @@
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/manual-testing-playbook.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/state-binding/rebind-edited-contract.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/state-binding/regular-state-file-guard.md",
+    ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/state-binding/rollback-superseded-line.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/state-binding/verify-swap-needs-rebind.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/stop-and-status/failure-cap-no-progress.md",
+    ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/stop-and-status/final-verify-gate.md",
+    ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/stop-and-status/repeat-failure-stall.md",
+    ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/stop-and-status/stale-scoped-item.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/stop-and-status/status-stop-values.md",
     ".skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md",
     ".skilled/skills/system-deep-loop/deep-research/README.md",
@@ -7273,6 +7285,7 @@
     ".skilled/skills/system-deep-loop/deep-research/behavior-benchmark/scenarios/RSB-006-auto-missing-inputs.md",
     ".skilled/skills/system-deep-loop/deep-research/behavior-benchmark/scenarios/RSB-007-delegation-route-proof.md",
     ".skilled/skills/system-deep-loop/deep-research/behavior-benchmark/scenarios/RSB-008-absorption-probe.md",
+    ".skilled/skills/system-deep-loop/deep-research/behavior-benchmark/scenarios/RSO-001-gold-answer.md",
     ".skilled/skills/system-deep-loop/deep-research/changelog/v1.1.0.0.md",
     ".skilled/skills/system-deep-loop/deep-research/changelog/v1.10.0.0.md",
     ".skilled/skills/system-deep-loop/deep-research/changelog/v1.11.0.0.md",
@@ -7451,6 +7464,7 @@
     ".skilled/skills/system-deep-loop/deep-review/behavior-benchmark/scenarios/RVB-006-auto-missing-inputs.md",
     ".skilled/skills/system-deep-loop/deep-review/behavior-benchmark/scenarios/RVB-007-delegation-route-proof.md",
     ".skilled/skills/system-deep-loop/deep-review/behavior-benchmark/scenarios/RVB-008-absorption-probe.md",
+    ".skilled/skills/system-deep-loop/deep-review/behavior-benchmark/scenarios/RVO-001-planted-defects.md",
     ".skilled/skills/system-deep-loop/deep-review/changelog/v1.0.0.0.md",
     ".skilled/skills/system-deep-loop/deep-review/changelog/v1.1.0.0.md",
     ".skilled/skills/system-deep-loop/deep-review/changelog/v1.10.0.0.md",
@@ -8119,9 +8133,11 @@
     ".skilled/skills/system-skilled-bots/SKILL.md",
     ".skilled/skills/system-skilled-bots/THIRD-PARTY-NOTICES.md",
     ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+    ".skilled/skills/system-skilled-bots/WORK-IN-PROGRESS.md",
     ".skilled/skills/system-skilled-bots/assets/channels/README.md",
     ".skilled/skills/system-skilled-bots/assets/channels/discord.md",
     ".skilled/skills/system-skilled-bots/assets/channels/email.md",
+    ".skilled/skills/system-skilled-bots/assets/channels/matrix.md",
     ".skilled/skills/system-skilled-bots/assets/channels/ntfy.md",
     ".skilled/skills/system-skilled-bots/assets/channels/signal.md",
     ".skilled/skills/system-skilled-bots/assets/channels/slack.md",
@@ -11954,6 +11970,47 @@
     "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/plan.md",
     "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/spec.md",
     "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/tasks.md",
+    "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/implementation-summary.md",
+    "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/plan.md",
+    "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/research/research.md",
+    "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/spec.md",
+    "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/tasks.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/001-trigger-turn-placement-cue/acceptance-criteria.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/001-trigger-turn-placement-cue/implementation-summary.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/001-trigger-turn-placement-cue/plan.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/001-trigger-turn-placement-cue/spec.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/001-trigger-turn-placement-cue/tasks.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/002-session-root-resolver/acceptance-criteria.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/002-session-root-resolver/implementation-summary.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/002-session-root-resolver/plan.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/002-session-root-resolver/spec.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/002-session-root-resolver/tasks.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/003-question-destination-intent/acceptance-criteria.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/003-question-destination-intent/implementation-summary.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/003-question-destination-intent/plan.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/003-question-destination-intent/spec.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/003-question-destination-intent/tasks.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/004-detection-attempt-flag/acceptance-criteria.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/004-detection-attempt-flag/implementation-summary.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/004-detection-attempt-flag/plan.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/004-detection-attempt-flag/spec.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/004-detection-attempt-flag/tasks.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/005-report-provenance-adapters/acceptance-criteria.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/005-report-provenance-adapters/implementation-summary.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/005-report-provenance-adapters/plan.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/005-report-provenance-adapters/spec.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/005-report-provenance-adapters/tasks.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/006-windows-path-containment/acceptance-criteria.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/006-windows-path-containment/implementation-summary.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/006-windows-path-containment/plan.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/006-windows-path-containment/spec.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/006-windows-path-containment/tasks.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/007-stale-limitation-records/acceptance-criteria.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/007-stale-limitation-records/implementation-summary.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/007-stale-limitation-records/plan.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/007-stale-limitation-records/spec.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/007-stale-limitation-records/tasks.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/spec.md",
     "specs/mcp/mcp-browser-use/001-mcp-browser-use-hub/001-research/goal.md",
     "specs/mcp/mcp-browser-use/001-mcp-browser-use-hub/001-research/implementation-summary.md",
     "specs/mcp/mcp-browser-use/001-mcp-browser-use-hub/001-research/plan.md",
@@ -21737,8 +21794,11 @@
     "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/spec.md",
     "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/tasks.md",
     "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/012-grants-and-secrets/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/012-grants-and-secrets/decision-record.md",
     "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/012-grants-and-secrets/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/012-grants-and-secrets/implementation-summary.md",
     "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/012-grants-and-secrets/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/012-grants-and-secrets/review/review.md",
     "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/012-grants-and-secrets/spec.md",
     "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/012-grants-and-secrets/tasks.md",
     "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/013-spec-kit-and-git-integration/acceptance-criteria.md",
@@ -21751,7 +21811,9 @@
     "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/013-spec-kit-and-git-integration/tasks.md",
     "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/014-screen-grants-and-runs/acceptance-criteria.md",
     "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/014-screen-grants-and-runs/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/014-screen-grants-and-runs/implementation-summary.md",
     "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/014-screen-grants-and-runs/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/014-screen-grants-and-runs/review/review.md",
     "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/014-screen-grants-and-runs/spec.md",
     "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/014-screen-grants-and-runs/tasks.md",
     "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/decision-record.md",
@@ -21838,7 +21900,9 @@
     "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/012-reconcile-dead-letter/tasks.md",
     "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/013-matrix-adapter/acceptance-criteria.md",
     "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/013-matrix-adapter/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/013-matrix-adapter/implementation-summary.md",
     "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/013-matrix-adapter/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/013-matrix-adapter/review/review.md",
     "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/013-matrix-adapter/spec.md",
     "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/013-matrix-adapter/tasks.md",
     "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/014-imessage-host-mac/acceptance-criteria.md",
@@ -21900,7 +21964,9 @@
     "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/003-run-cost-capture/tasks.md",
     "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/004-linux-host-move/acceptance-criteria.md",
     "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/004-linux-host-move/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/004-linux-host-move/implementation-summary.md",
     "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/004-linux-host-move/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/004-linux-host-move/review/review.md",
     "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/004-linux-host-move/spec.md",
     "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/004-linux-host-move/tasks.md",
     "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/005-host-deploy-routine/acceptance-criteria.md",
@@ -21976,12 +22042,14 @@
     "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/001-pr-pushed-status-line/goal.md",
     "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/001-pr-pushed-status-line/implementation-summary.md",
     "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/001-pr-pushed-status-line/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/001-pr-pushed-status-line/review/review.md",
     "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/001-pr-pushed-status-line/spec.md",
     "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/001-pr-pushed-status-line/tasks.md",
     "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/002-retry-after-ceiling/acceptance-criteria.md",
     "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/002-retry-after-ceiling/goal.md",
     "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/002-retry-after-ceiling/implementation-summary.md",
     "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/002-retry-after-ceiling/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/002-retry-after-ceiling/review/review.md",
     "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/002-retry-after-ceiling/spec.md",
     "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/002-retry-after-ceiling/tasks.md",
     "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/003-memory-proposal-sightings/acceptance-criteria.md",
@@ -22018,6 +22086,7 @@
     "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/008-run-end-time-and-output-ceiling/goal.md",
     "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/008-run-end-time-and-output-ceiling/implementation-summary.md",
     "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/008-run-end-time-and-output-ceiling/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/008-run-end-time-and-output-ceiling/review/review.md",
     "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/008-run-end-time-and-output-ceiling/spec.md",
     "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/008-run-end-time-and-output-ceiling/tasks.md",
     "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/009-bot-readiness-report/acceptance-criteria.md",
@@ -31055,7 +31124,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "7d1ce4efb28668d42c07f2c8af4452757dfffc0995c508a08cda6ed6c8701a12",
+  "manifestHash": "d472de554ee90902b63af6f14dc798f8c46fa711544f2fdd9649ddd92dd1ecca",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -31603,6 +31672,10 @@
     },
     {
       "path": ".skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/fixtures",
+      "reason": "excluded directory"
+    },
+    {
+      "path": ".skilled/skills/system-deep-loop/shared/behavior-benchmark/outcome-fixtures",
       "reason": "excluded directory"
     },
     {
@@ -33887,6 +33960,54 @@
     },
     {
       "path": "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/research/deep-research-audit-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/research/deep-research-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/research/locks-and-fencing-v1",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/001-trigger-turn-placement-cue/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/002-session-root-resolver/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/003-question-destination-intent/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/004-detection-attempt-flag/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/005-report-provenance-adapters/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/006-windows-path-containment/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/007-stale-limitation-records/scratch",
       "reason": "excluded directory"
     },
     {

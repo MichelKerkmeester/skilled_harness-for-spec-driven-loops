@@ -54,6 +54,12 @@ A packet doc's record of an earlier review round is history, not a requirement: 
 
 evidence, scope, coverage
 
+## REFUTATION PASS
+
+When this dispatch is the bounded refutation pass — the one extra iteration a provisional PASS or CONDITIONAL gets before the verdict locks — hunt for a P0 or P1 in the named dimension `{next_dimension}`: a defect the earlier rounds missed because they ruled its direction out too early. Re-read that dimension's surface and retest the near-miss directions rather than opening a new dimension. Do not re-enter a swept or saturated direction, and do not widen the review target.
+
+Mark this iteration's row `kind: refutation` (`"kind":"refutation"` in the canonical record), so `convergence.cjs` skips it in the ordered iterations, the stuck count, the failure count and the coverage signals and the pass never reopens a finished run. An ordinary iteration omits `kind` entirely. A P0 or P1 raised here passes the typed claim packet gate and the self-check before the verdict; finding nothing is a valid outcome and needs no finding.
+
 ## VERDICTS
 
 `FAIL | CONDITIONAL | PASS`, PASS may set `hasAdvisories=true` when only P2 remain.
@@ -83,6 +89,14 @@ Mapping: PASS if no P0 or P1 findings this iteration; CONDITIONAL if any P1 (no 
 ## CLAIM ADJUDICATION
 
 Every new P0/P1 must include: claim, evidenceRefs, counterevidenceSought, alternativeExplanation, finalSeverity, confidence, and downgradeTrigger.
+
+A correctness or security P0 packet may also carry an optional `reproduction` object, and only those packets may:
+
+```json
+{"reproduction":{"command":"<command to run in a scratch copy of the target>","expectedExit":<exit code>,"observedExit":<exit code>}}
+```
+
+When the field is present, all three members are required: an incomplete `reproduction` fails the packet, while omitting the field does not. The orchestrator runs the command only inside a scratch copy of the review target, never the live tree, and records `reproductionStatus`, `reproductionObservedExit` and `reproductionTail` on the self-check row. A not-reproduced P0 reaches the Referee as counterevidence.
 
 When the iteration narrative cites code as `[SOURCE: <repo-relative path>:<line>]`, use the path as it is now. `validate.sh --strict` resolves each tag through its `SOURCE_TAGS` rule and warns on a file that is gone, a file that moved, or a line past the end. A resolved tag only proves the path and line exist.
 

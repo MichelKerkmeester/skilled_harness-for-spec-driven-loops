@@ -102,14 +102,20 @@ pub fn draw_palette(frame: &mut Frame, body: Rect, state: &State, look: &Look) {
             true => raised.on(Surface::Selection),
             false => raised,
         };
-        lines.push(entry_line(&entry_look, entry, marked, columns, needle));
+        lines.push(entry_line(
+            &entry_look,
+            entry,
+            marked,
+            columns,
+            needle,
+            usize::from(rows.width),
+        ));
     }
     if placed.confirm {
-        if let Some(confirm) = palette.confirm.as_ref() {
+        if let Some(confirm) = crate::layout::palette::confirm_line(state, true) {
             lines.push(Line::default());
-            lines.extend(palette_confirm::lines(
-                confirm,
-                &crate::state::bot_name_with_id(state, &confirm.1 .0),
+            lines.extend(palette_confirm::text_lines(
+                &confirm,
                 usize::from(rect.width),
                 raised.role(|roles| roles.row),
             ));
@@ -147,6 +153,7 @@ fn entry_line(
     marked: bool,
     columns: usize,
     needle: &str,
+    width: usize,
 ) -> Line<'static> {
     let name = entry.command.name();
     // Where no band marks the armed entry, its mark and its verb take the picked ink.
@@ -183,10 +190,13 @@ fn entry_line(
     }
     let pad = columns.saturating_sub(UnicodeWidthStr::width(name));
     spans.push(Span::styled(" ".repeat(pad), row));
-    spans.push(Span::styled(
-        crate::text::printable(&entry.detail),
-        look.role(|roles| roles.row_meta),
-    ));
+    // A detail wider than the room left ends on the ellipsis after its last whole word, so a cut
+    // entry reads as cut rather than running into the panel's edge or stopping inside a word.
+    let room = width.saturating_sub(2 + UnicodeWidthStr::width(name).max(columns));
+    let detail = crate::text::printable(&entry.detail);
+    let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
+    let fitted = crate::text::clip_words(&detail, room, ellipsis);
+    spans.push(Span::styled(fitted, look.role(|roles| roles.row_meta)));
     Line::from(spans)
 }
 
