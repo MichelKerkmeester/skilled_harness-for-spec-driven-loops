@@ -1,5 +1,5 @@
 {
-  "corpusHash": "2789681a3400c649f3c4b9db41d8c82b94284e84b96e306053d4f47eebb86645",
+  "corpusHash": "1527f7edf9f7fee4e8c4eeef0f60353b09914b68d496e0ce253731f4b5376ad6",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31102,
+  "includedPathCount": 31103,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -17166,6 +17166,7 @@
     "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/003-packets-folders-and-docs/spec.md",
     "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/003-packets-folders-and-docs/tasks.md",
     "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/004-regeneration-changelog-and-sweep/acceptance-criteria.md",
+    "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/004-regeneration-changelog-and-sweep/decision-record.md",
     "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/004-regeneration-changelog-and-sweep/goal.md",
     "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/004-regeneration-changelog-and-sweep/implementation-summary.md",
     "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/004-regeneration-changelog-and-sweep/plan.md",
@@ -31126,7 +31127,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "53b5f513f8c7da5a4e4a8530aada0277aab9c6d22690ca831f01a6077814ce5a",
+  "manifestHash": "63d0f6de5cb4623b8705e536e68ebd5a5b699f4d225dca603850b4418b77c8d3",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [

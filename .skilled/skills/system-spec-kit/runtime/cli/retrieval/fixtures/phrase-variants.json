@@ -1,5 +1,5 @@
 {
-  "manifestHash": "53b5f513f8c7da5a4e4a8530aada0277aab9c6d22690ca831f01a6077814ce5a",
+  "manifestHash": "63d0f6de5cb4623b8705e536e68ebd5a5b699f4d225dca603850b4418b77c8d3",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -43356,6 +43356,9 @@
     ],
     "devin cursor deepseek removal": [
       "Devin Cursor DeepSeek removal"
+    ],
+    "devin cursor dsh changelog version decision": [
+      "devin cursor dsh changelog version decision"
     ],
     "devin cursor dsh removal loop": [
       "devin cursor dsh removal loop"
@@ -100376,6 +100379,9 @@
     ],
     "regeneration changelog and sweep acceptance criteria": [
       "regeneration changelog and sweep acceptance criteria"
+    ],
+    "regeneration changelog and sweep decision record": [
+      "regeneration changelog and sweep decision record"
     ],
     "regeneration changelog and sweep implementation summary": [
       "regeneration changelog and sweep implementation summary"
