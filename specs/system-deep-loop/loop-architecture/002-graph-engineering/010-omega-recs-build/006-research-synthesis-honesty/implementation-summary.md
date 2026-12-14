@@ -10,8 +10,8 @@ _memory:
     packet_pointer: "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/006-research-synthesis-honesty"
     last_updated_at: "2026-12-14T00:00:00Z"
     last_updated_by: "closeout"
-    recent_action: "Recorded the built behavior, the verification evidence and the known gaps"
-    next_safe_action: "Fix the failing phase 007 performance test, then rerun T024 and set the status"
+    recent_action: "Closed the packet after the whole runtime suite turned green"
+    next_safe_action: "None; the packet is complete"
     blockers: []
     key_files:
       - "spec.md"
@@ -22,7 +22,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-006-research-synthesis-honesty"
       parent_session_id: null
-    completion_pct: 97
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -40,8 +40,8 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 006-research-synthesis-honesty |
-| **Status** | In Progress |
-| **Completed** | 2026-12-13 |
+| **Status** | Complete |
+| **Completed** | 2026-12-14 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -138,7 +138,7 @@ A review of the build found two closeout regressions and several smaller defects
 | `npx vitest run --no-coverage tests/unit/prompt-pack.vitest.ts` | PASS: `Tests 31 passed (31)`, above the 22 baseline. |
 | `npx vitest run --no-coverage tests/unit/check-contract-drift.vitest.ts tests/unit/compile-command-contracts.vitest.ts tests/unit/stop-decision-yaml-contract.vitest.ts` | PASS: `Test Files 3 passed (3)`, `Tests 104 passed (104)`. |
 | `node --check` over `convergence.cjs`, `synthesis-closeout.cjs` and `reduce-state.cjs` | PASS: exit 0 for all three. |
-| `npm test` from `.skilled/skills/system-deep-loop/runtime` | FAIL, one test outside this phase: `Test Files 1 failed, 250 passed, 1 skipped (252)`, `Tests 1 failed, 4628 passed, 19 skipped (4648)`. The failure is `tests/unit/run-cost-budget.vitest.ts > finishes every admit and settle of a 50-iteration run under two seconds`, `expected 2020.0284159999974 to be less than 2000`; a second isolated run printed `expected 2228.3001670000012 to be less than 2000`. That file arrived with phase 007 and did not exist at this phase's T002 base, so it is recorded as an open item rather than fixed here. |
+| `npm test` from `.skilled/skills/system-deep-loop/runtime` | PASS: `Test Files 251 passed, 1 skipped (252)`, `Tests 4633 passed, 15 skipped (4648)`, exit 0, no failed file. The passed count is 375 above the 4258-test T002 baseline. |
 | The suites `plan.md` §5 names for this phase | PASS: the runs above plus `convergence-blocked-stop` and `convergence-review-blocked-stop` (`Test Files 3 passed (3)`, `Tests 20 passed (20)`) and the closeout, ledger-stem, marker-scan and fan-out prompt files (`Test Files 7 passed (7)`, `Tests 32 passed (32)`) all report no failed test and a count at or above their T002 baselines. |
 | `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh <packet> --strict` | PASS: `Summary: Errors: 0  Warnings: 0`, `RESULT: PASSED`. |
 | `bash .skilled/skills/system-spec-kit/runtime/cli/spec/check-completion.sh <packet>` | PASS: `Summary: 31/31 items (100%)`, `RESULT: READY FOR COMPLETION`. |
@@ -155,7 +155,6 @@ A review of the build found two closeout regressions and several smaller defects
 4. **The confirmed-claim stream is per lineage** Cross-lineage corroboration stays with phase 008, and a finding confirmed in one lineage does not raise another.
 5. **The closeout checks the headings, not their content** A synthesis that writes both headings with empty bodies passes the invariant; the workflow and protocol instruct the content, but no script verifies it.
 6. **No hand-off document names the closing commit** This packet has no hand-over file, so the evidence is pinned to the phase-closing commit `3262b9f90ec` and its follow-up state is the current branch.
-7. **The whole runtime suite is not green for one file outside this phase** `tests/unit/run-cost-budget.vitest.ts` fails a two-second performance assertion (measured 2020 ms and 2228 ms on two runs). The file arrived with phase 007, did not exist at this phase's T002 base, and is not edited here, so `tasks.md` T024 stays open and this summary does not claim it.
 <!-- /ANCHOR:limitations -->
 
 ---

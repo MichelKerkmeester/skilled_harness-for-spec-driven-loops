@@ -94,7 +94,7 @@ Three names shorten the commands below. `RT` is `.skilled/skills/system-deep-loo
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T024 Run the whole runtime suite (`RT`). Verify: `npm test` prints no failed test and a passed count at or above the T002 baseline. Blocked on a file outside this phase: `npm test` printed `Test Files 1 failed | 250 passed | 1 skipped (252)` and `Tests 1 failed | 4628 passed | 19 skipped (4648)`, above the T002 passed count but with one failure, `tests/unit/run-cost-budget.vitest.ts` "finishes every admit and settle of a 50-iteration run under two seconds" (`expected 2228.3001670000012 to be less than 2000` on the isolated rerun). That file arrived with phase 007 and is absent at the T002 base, so the check stays open and this packet does not edit it.
+- [x] T024 Run the whole runtime suite (`RT`). Verify: `npm test` prints no failed test and a passed count at or above the T002 baseline. **Evidence**: `npm test` from `RT` printed `Test Files 251 passed | 1 skipped (252)` and `Tests 4633 passed | 15 skipped (4648)` at exit 0, with no failed file and 375 more passing tests than the 4258-test T002 baseline.
 - [x] T025 Confirm no comment added by this phase carries a task id, finding id, recommendation id or spec path (`CONV`, `RED`, `RT/scripts/synthesis-closeout.cjs`, `RT/lib/deep-loop/prompt-pack.ts`). Verify: `git diff <T002 commit> -- .skilled/skills/system-deep-loop/runtime/scripts/convergence.cjs .skilled/skills/system-deep-loop/deep-research/scripts/reduce-state.cjs .skilled/skills/system-deep-loop/runtime/scripts/synthesis-closeout.cjs .skilled/skills/system-deep-loop/runtime/lib/deep-loop/prompt-pack.ts | rg '^\+(.*(//|/\*)|\s*\*).*(T0[0-9]{2}|REQ-|\bR(14|31|50|51)\b|specs/)'` prints nothing. **Evidence**: run against `8fc228c60b9`, the parent of the phase feat commit `6ceaa85194f` and the tree T002 measured, the command printed nothing at exit 1.
 - [x] T026 Close the packet with a strict validation run (`006-research-synthesis-honesty`). Verify: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/006-research-synthesis-honesty --strict` prints `RESULT: PASSED`. **Evidence**: the strict run printed `Summary: Errors: 0  Warnings: 0` and `RESULT: PASSED` at exit 0, and `check-completion.sh` over the same folder printed `RESULT: READY FOR COMPLETION`.
 <!-- /ANCHOR:phase-3 -->
@@ -104,10 +104,10 @@ Three names shorten the commands below. `RT` is `.skilled/skills/system-deep-loo
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]` — T024 stays open on the one phase 007 performance test named there.
+- [x] All tasks marked `[x]` — T024 closed on the green whole-suite run, and `rg -n '^\s*- \[ \]' tasks.md` prints nothing.
 - [x] No `[B]` blocked tasks remaining — `rg -n '^- \[B\]' tasks.md` printed nothing.
 - [x] R14, R31, R50 (both streams) and R51 each hold a happy path and a failure case in the runtime suite — R14 passes in `stop-decision.vitest.ts:1262-1360` (two identities, one identity, native, failed graph); R31 passes in `synthesis-closeout-run-identity.vitest.ts:385/:405/:427` (three refused closes); R50 passes in `deep-research-reduce-state.vitest.ts:2879-2934` (index and normalization) and `:3100-3202` (the confirmed-claim happy path and every refusal); R51 passes in `prompt-pack.vitest.ts:475-607` (under, over, still over, no budget).
-- [ ] `npm test` passes at or above the T002 baseline and strict validation prints `RESULT: PASSED` — strict validation prints `RESULT: PASSED` and the passed count is 4628 against a 4258 baseline, but `npm test` reports one failed test in `tests/unit/run-cost-budget.vitest.ts`, outside this phase.
+- [x] `npm test` passes at or above the T002 baseline and strict validation prints `RESULT: PASSED` — the whole-suite run printed `Tests 4633 passed | 15 skipped (4648)` against the 4258-test baseline with no failed file, and strict validation printed `RESULT: PASSED`.
 <!-- /ANCHOR:completion -->
 
 ---

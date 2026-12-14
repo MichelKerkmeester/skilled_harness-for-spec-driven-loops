@@ -39,7 +39,7 @@
       "already"
     ],
     "importance_tier": "important",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -184,12 +184,6 @@
         "source": "derived"
       },
       {
-        "name": "In Progress",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
         "name": "Parent Spec",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -221,14 +215,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:55851075f3341110067277a8afd04cca05f3d489503c8d1bf96ebd9932018929",
+    "source_fingerprint": "sha256:9298a295f33d3b2ddf7760650d0344e585795d6592fdb01de91df820afb89fb4",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "109d9679fd7c96942875cc80aa169c91bcea2540faf8cc292f6b97d02b6b84a2",
+      "spec.md": "873eaf5ab7aba96b0bc66e37e02296783bc1132911a41e7c52270baf98d46aae",
       "plan.md": "3b809b78ffb85bc4324a6277722ba38878d7fd1c78746b3ef714ccc0e4613ff3",
-      "tasks.md": "b04bffa843996b8ee9a6176614e9bbdaaf6b645ef419103a900c22b269b76c95",
+      "tasks.md": "0aa5b0a40ab27e0c512dac41e6e85cf879b6fb64d6b8fba3e3828431c7a68194",
       "decision-record.md": "082fc6be6c6a6299c584785f7cbc1441d86039784182656f4f1a0e1afd33bfb8",
-      "implementation-summary.md": "0603c12aa05be3e27b0b03b226ad592e94442aca292f960140dc6d2f26bbfe3c"
+      "implementation-summary.md": "fb2dfa779ab72e4a1e62e9d1777ec31acb80324e1a50949b52724d5829f91ef4"
     },
     "last_active_at": null
   }

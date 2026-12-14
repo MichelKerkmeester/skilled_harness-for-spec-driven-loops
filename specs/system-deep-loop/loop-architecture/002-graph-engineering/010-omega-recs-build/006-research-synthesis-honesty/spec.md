@@ -23,7 +23,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P2 |
-| **Status** | In Progress |
+| **Status** | Complete |
 | **Created** | 2026-12-13 |
 | **Branch** | `worktrees/726-omega-recs-build` |
 | **Parent Spec** | ../spec.md |
@@ -32,7 +32,7 @@ contextType: "implementation"
 | **Successor** | 007-run-budgets-and-recovery |
 | **Handoff Criteria** | Every acceptance criterion is `Met`, the runtime vitest suites named in `plan.md` pass with no fewer tests than their baseline and strict validation prints `RESULT: PASSED` |
 
-**Open at closeout:** `tasks.md` T024's whole-suite run reports one failing test, a two-second performance assertion in `tests/unit/run-cost-budget.vitest.ts` (measured 2020 ms and 2228 ms). That file arrived with phase 007 and did not exist at this phase's baseline, so this packet records it as an open item and leaves the status `In Progress`. Every suite `plan.md` §5 names for this phase is green at or above its baseline, every acceptance criterion is `Met`, and strict validation prints `RESULT: PASSED`.
+**Closed at closeout:** The whole runtime suite is green: `npm test` printed `Test Files 251 passed | 1 skipped (252)` and `Tests 4633 passed | 15 skipped (4648)` at exit 0, above the 4258-test baseline and with no failed file. Every suite `plan.md` §5 names for this phase is green at or above its baseline, every acceptance criterion is `Met`, `tasks.md` T024 is closed, and strict validation prints `RESULT: PASSED`.
 <!-- /ANCHOR:metadata -->
 
 ---

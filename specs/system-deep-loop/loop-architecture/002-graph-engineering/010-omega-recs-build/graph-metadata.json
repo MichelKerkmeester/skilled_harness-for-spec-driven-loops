@@ -44,7 +44,7 @@
       "study"
     ],
     "importance_tier": "important",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "decision-record.md",
@@ -215,17 +215,17 @@
     ],
     "causal_summary": "The omega study (`../009-omega-study/`) found 56 ways the system-deep-loop hub and its research, review and loop modes let a run look better than it is",
     "created_at": "2026-12-13T06:27:46Z",
-    "last_save_at": "2026-12-13T08:08:41.220Z",
+    "last_save_at": "2026-12-14T10:13:52.000Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:d6155d6742233cb700c0edeff88f8fd3e69bfe3e7aec11bb33697bcafad76a63",
+    "source_fingerprint": "sha256:df3bdd0c1a506a32e465b2a890c1689ea41bec405024ba583e741ff9eaa58561",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "57ab861761d2eeedc4f5577b7f8e67d357bb24c7e80c8ea833af5609f58fc26c",
+      "spec.md": "c8787281745deceb1386c1622c1863a9e7c6ec5228756659bb5799a6f8b0a464",
       "decision-record.md": "d3fa732fee12909c646220a850efddf0eeb0aa8819e31ee8152dcaec3d5eba9e"
     },
     "last_active_at": null
