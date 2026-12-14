@@ -161,3 +161,42 @@ AC-005 planned the whole-diff review on GPT-6 Luna xhigh through cli-codex. Pare
 <!-- /ANCHOR:adr-002-impl -->
 
 <!-- /ANCHOR:adr-002 -->
+
+---
+
+<!-- ANCHOR:operator-decisions -->
+## Operator Decisions
+
+| ID | Decided | Why | Supersedes | Carried by |
+|----|---------|-----|------------|------------|
+| Q001 | Merge origin/main into the worktree branch, regenerate the trigger index on conflict and push the closeout to origin/main without rerunning the suite receipts. | Not stated. | None | 33f9e0f81eb |
+<!-- /ANCHOR:operator-decisions -->
+
+---
+
+<!-- ANCHOR:operator-answers-verbatim -->
+## Appendix: Verbatim Operator Answers
+
+Each appendix item uses the same id as its operator decision. The options are included so the record preserves the full offered choice set.
+
+### Q001
+<!-- source: claude:d1c38651-c0d9-4dbf-8928-a12b79578db4:toolu_017tsBDRF1HsAHuCG7ZSkGpW:0 -->
+
+Question:
+```text
+The closeout commit 578032e9898 is on worktree branch 747. origin/main has one newer commit (1d1e82d8671, a trigger-index rebuild), so pushing means merging main in first, regenerating the trigger index if both sides changed it, then pushing to origin/main. Undo is a revert commit on main. Push it?
+```
+
+Options:
+```text
+Merge main, push (Recommended)
+Rerun receipts, then push
+Don't push yet
+```
+
+Answer:
+```text
+Merge main, push (Recommended)
+```
+
+<!-- /ANCHOR:operator-answers-verbatim -->

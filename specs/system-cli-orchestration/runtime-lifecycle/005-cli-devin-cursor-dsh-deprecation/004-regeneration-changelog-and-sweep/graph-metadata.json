@@ -210,7 +210,7 @@
     ],
     "causal_summary": "After the source edits, the derived layers still describe the removed integrations",
     "created_at": "2026-12-13T12:55:34Z",
-    "last_save_at": "2026-12-14T10:33:24.752Z",
+    "last_save_at": "2026-12-14T10:49:03.851Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -222,14 +222,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:2ac5cf7cf66268a4f4b403806404deb161408daa2b0325aadc019a62311183f0",
+    "source_fingerprint": "sha256:03041d2f1b3620a7905f2d8bc22692cfaedd2c15368c2efdc50709e8e7a45268",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "669edbcf57d665103535af39c86ae4c311b66564d3357d95914623426387c0b8",
       "plan.md": "1bd6ae48dca36b98019e4318b2fe51eeb3a2bcbb276098e78e2e1b264e757801",
       "tasks.md": "d10c36e16328d36396a9546e115c2968603ec10c58be52b941bd6fe4a40577cf",
-      "decision-record.md": "b6451ef595c31997c9d84cb3f6f48e1065786788defeab5f0a11126e704b1480",
-      "implementation-summary.md": "9dfbd73fd95f4f34101c6ccc678c886621c0a44e34c07ac1856851362c82d32c"
+      "decision-record.md": "2ca3972c1c270df229633a600d168afda1a24ac705e2f4d3f25a9dea2160cd7c",
+      "implementation-summary.md": "264524de8597401b91c82e2799f44bfc873af74c2d5e20847283fd1fe47f4381"
     },
     "last_active_at": null
   }

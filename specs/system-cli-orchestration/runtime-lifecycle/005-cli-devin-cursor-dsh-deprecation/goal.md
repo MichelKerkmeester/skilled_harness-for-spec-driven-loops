@@ -111,6 +111,7 @@ and findings belong here.
 | Residue | Done | `residue-check.cjs --all` printed `hits=0` |
 | Independent review | Done | DeepSeek V4.1 Flash max through cli-pi found 4 stale counts, all fixed. `scratch/review-round-1.md` |
 | Closeout | In progress | loop stop done; bots and sk-prompt changelog entries added; acceptance closure and receipts remain |
+| closeout | done | 9 fresh receipts new_failures=0, all AC closed, recursive strict PASSED x5, residue --all hits=0 exit 0, pushed 33f9e0f81eb |
 
 ### Deviations and findings
 

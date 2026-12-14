@@ -1,5 +1,5 @@
 {
-  "corpusHash": "1527f7edf9f7fee4e8c4eeef0f60353b09914b68d496e0ce253731f4b5376ad6",
+  "corpusHash": "dfec00a43da3fbf7da16632ef183b503e3da25c578c775ca990566b096ea3a6a",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31103,
+  "includedPathCount": 31104,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -12012,6 +12012,7 @@
     "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/007-stale-limitation-records/plan.md",
     "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/007-stale-limitation-records/spec.md",
     "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/007-stale-limitation-records/tasks.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/decision-record.md",
     "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/spec.md",
     "specs/mcp/mcp-browser-use/001-mcp-browser-use-hub/001-research/goal.md",
     "specs/mcp/mcp-browser-use/001-mcp-browser-use-hub/001-research/implementation-summary.md",
@@ -31127,7 +31128,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "63d0f6de5cb4623b8705e536e68ebd5a5b699f4d225dca603850b4418b77c8d3",
+  "manifestHash": "d25079aaf4f81f50118c91ddca0cc6d80d3276aecd24af4d790e763a878c6e75",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [

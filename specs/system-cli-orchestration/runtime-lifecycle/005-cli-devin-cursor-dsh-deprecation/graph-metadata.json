@@ -38,7 +38,7 @@
       "directive"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "goal.md",
@@ -200,7 +200,7 @@
     ],
     "causal_summary": "Skilled ships three integrations the operator no longer uses",
     "created_at": "2026-12-13T12:55:20Z",
-    "last_save_at": "2026-12-14T10:32:53.494Z",
+    "last_save_at": "2026-12-14T10:49:57.333Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -208,13 +208,13 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:100c13bce20d680661540fbcdbed60c651c3bdcefc112195d941dfbeb2e92034",
+    "source_fingerprint": "sha256:dc42e771f7159648358317fd8449addd74fdcec80d28392ddf0b67e9d508346e",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "7a03e5f492a2a186de14e9e11c7810221b9dfcdf1ebfe2895b04c79f197f9113",
       "decision-record.md": "a128fa6dbb8ab8b90b729c47a8e30669579b414430b9fdf309d221adbe6ea8d3"
     },
     "last_active_child_id": "system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/004-regeneration-changelog-and-sweep",
-    "last_active_at": "2026-12-14T10:04:52.192Z"
+    "last_active_at": "2026-12-14T10:49:03.913Z"
   }
 }
