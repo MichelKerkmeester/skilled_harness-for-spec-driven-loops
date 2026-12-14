@@ -1,5 +1,5 @@
 {
-  "manifestHash": "d25079aaf4f81f50118c91ddca0cc6d80d3276aecd24af4d790e763a878c6e75",
+  "manifestHash": "7cb0d60cf0dcd9e61bf1ae0d2f385b64450820c09644a57d5fdeaf7385d43778",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -1887,9 +1887,6 @@
     ],
     "006 narrow layout review": [
       "006-narrow-layout review"
-    ],
-    "006 open gaps fixes operator decisions": [
-      "006-open-gaps-fixes operator decisions"
     ],
     "006 operator tooling changelog index": [
       "006-operator-tooling changelog index"
