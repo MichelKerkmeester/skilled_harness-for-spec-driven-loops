@@ -13,24 +13,30 @@
     "trigger_phrases": [
       "remove cost tracking",
       "phase 14 remove cost tracking",
+      "remove maxCostUsd",
+      "remove provider cost reporting",
+      "remove capped run stop",
       "remove cost tracking plan",
+      "remove maxCostUsd plan",
+      "remove provider cost plan",
+      "phase 14 remove cost tracking plan",
       "remove cost tracking tasks",
-      "remove cost tracking acceptance criteria",
-      "remove cost tracking implementation summary"
+      "remove maxCostUsd tasks",
+      "remove provider cost tasks"
     ],
     "key_topics": [
       "remove",
       "cost",
       "tracking",
       "phase",
+      "maxcostusd",
+      "provider",
+      "reporting",
+      "capped",
+      "run",
+      "stop",
       "plan",
-      "tasks",
-      "acceptance",
-      "criteria",
-      "implementation",
-      "summary",
-      "yourvaluehere",
-      "broken"
+      "tasks"
     ],
     "importance_tier": "normal",
     "status": "draft",
@@ -39,7 +45,22 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "implementation-summary.md"
+      "implementation-summary.md",
+      ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/run-cost-budget.ts",
+      ".skilled/skills/system-deep-loop/runtime/scripts/cost-budget.cjs",
+      ".skilled/skills/system-deep-loop/deep-research/assets/deep-research-config.json",
+      ".skilled/commands/deep/assets/deep-research.yaml",
+      ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/lifecycle-taxonomy.cjs",
+      ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
+      ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts",
+      ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs",
+      ".skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/capped-run-cost-stop.md",
+      ".skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/manual-testing-playbook.md",
+      ".skilled/commands/deep/assets/deep-research-presentation.txt",
+      ".skilled/commands/deep/assets/deep-review.yaml",
+      ".skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs",
+      ".skilled/skills/system-deep-loop/deep-research/feature-catalog/state-management/config-management.md",
+      ".skilled/skills/system-deep-loop/deep-research/README.md"
     ],
     "entities": [
       {
@@ -73,13 +94,97 @@
         "source": "derived"
       },
       {
-        "name": "Feature Specification",
-        "kind": "proper_noun",
-        "path": "spec.md",
+        "name": "run-cost-budget.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/run-cost-budget.ts",
         "source": "derived"
       },
       {
-        "name": "Status Draft",
+        "name": "cost-budget.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/cost-budget.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "deep-research-config.json",
+        "kind": "config",
+        "path": ".skilled/skills/system-deep-loop/deep-research/assets/deep-research-config.json",
+        "source": "derived"
+      },
+      {
+        "name": "deep-research.yaml",
+        "kind": "config",
+        "path": ".skilled/commands/deep/assets/deep-research.yaml",
+        "source": "derived"
+      },
+      {
+        "name": "lifecycle-taxonomy.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/lifecycle-taxonomy.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "fanout-run.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "executor-config.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts",
+        "source": "derived"
+      },
+      {
+        "name": "loop.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "capped-run-cost-stop.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/capped-run-cost-stop.md",
+        "source": "derived"
+      },
+      {
+        "name": "manual-testing-playbook.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/manual-testing-playbook.md",
+        "source": "derived"
+      },
+      {
+        "name": "deep-research-presentation.txt",
+        "kind": "file",
+        "path": ".skilled/commands/deep/assets/deep-research-presentation.txt",
+        "source": "derived"
+      },
+      {
+        "name": "deep-review.yaml",
+        "kind": "config",
+        "path": ".skilled/commands/deep/assets/deep-review.yaml",
+        "source": "derived"
+      },
+      {
+        "name": "loop.test.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "config-management.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/deep-research/feature-catalog/state-management/config-management.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/deep-research/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -101,95 +206,11 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Clean Architecture",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Data Flow",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Current Role",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Checklist",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Protocol",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Impact",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
       }
     ],
-    "causal_summary": "[YOURVALUEHERE: What is broken, missing, or inefficient? 2-3 sentences describing the specific pain point.]",
+    "causal_summary": "Phase 007 added an optional `maxCostUsd` cap for single-executor research [SOURCE: .skilled/skills/system-deep-loop/deep-research/assets/deep-research-config.json:19] and enforced it through `runtime/lib/deep-loop/run-cost-budget.ts` and `runtime/scripts/cost-budget.cjs` [SOURCE: .skilled/commands/deep/assets/deep-research.yaml:1105-1124] [SOURCE: .skilled/commands/deep/assets/deep-research.yaml:1812-1822]",
     "created_at": "2026-12-14T12:50:21Z",
-    "last_save_at": "2026-12-14T12:50:23.561Z",
+    "last_save_at": "2026-12-14T13:08:39.775Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -199,13 +220,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:3c7c01a2f6568128b7a39e800de033ccc00a2b5a220cffac7134b6ca435e3abb",
+    "source_fingerprint": "sha256:1d181a239fd2542c7939186e0c3a507fd8e2a891ef3577cb711e0fbd4e6160ee",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "7f5b5a49de157666191eed498f003cfaa062d010600837ed5f8cc6483527a14e",
-      "plan.md": "0314d6922e584823c4b924b4d13826df0c8ac83af1b481b7896a3126003d9f06",
-      "tasks.md": "e6526c3ebf5bb9bf6a437d3ee5cacbb73de34b02a3abb9723c59f7bcd0819afc",
-      "implementation-summary.md": "796e691e7a4f454f49e650e0b4182f0579bfc89a503cc0a54dafaab0d03b0346"
+      "spec.md": "78bece0fa0d48b421e36f79d187f497c450fe681db3df78e18579406514e2a2d",
+      "plan.md": "ce5c66f83a27a2396e471cf4c9d6544c30c98c0bad2943ec1ec2d0bcdd9ab706",
+      "tasks.md": "d7d668101d4a8c0e09a5749dd3ee3c4e631221148c0eeca09c7363e85aeefe76",
+      "implementation-summary.md": "98452a8a9836822f80a62861e6e58b1f1a8cc9c88a7c39edc6cc6161b59ae5f8"
     },
     "last_active_at": null
   }

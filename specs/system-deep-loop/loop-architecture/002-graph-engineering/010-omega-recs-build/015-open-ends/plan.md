@@ -1,10 +1,12 @@
 ---
 title: "Implementation Plan: Phase 15: open-ends"
-description: "[2-3 sentences: what this implements and the technical approach]"
+description: "This phase relinks four benchmark report rows so the documentation drift gate exits 0, appends the four operator decisions behind the main merge and the follow-up to the parent decision record with verbatim answers, records the root folder content check that keeps .cursor and .dsh in place, and records the comment-hygiene exemption as out of scope without touching the shipped gate."
 trigger_phrases:
   - "open ends plan"
+  - "report index fix plan"
+  - "main merge decision record plan"
 importance_tier: "normal"
-contextType: "general"
+contextType: "implementation"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: plan-core | v2.4 -->
 # Implementation Plan: Phase 15: open-ends
@@ -15,127 +17,137 @@ contextType: "general"
 
 <!-- ANCHOR:summary -->
 ## 1. SUMMARY
-<!-- FILL: Fill the stack row and write three sentences: what changes, where, and how you will prove it. GOOD: Change one bash script. Add one `--keep <n>` option. Prove it with an archive count. WEAK: This plan describes the implementation. -->
 
 ### Technical Context
 
 | Aspect | Value |
 |--------|-------|
-| **Language/Stack** | [YOUR_VALUE_HERE: e.g., TypeScript, Python 3.11] |
-| **Framework** | [YOUR_VALUE_HERE: e.g., React, FastAPI] |
-| **Storage** | [YOUR_VALUE_HERE: e.g., PostgreSQL, None] |
-| **Testing** | [YOUR_VALUE_HERE: e.g., Jest, pytest] |
+| **Language/Stack** | Node.js CommonJS checker and Markdown documents |
+| **Framework** | None; the drift check runs as a plain `node` script |
+| **Storage** | None; the report index and the decision record are committed Markdown |
+| **Testing** | The live-tree drift check, filename greps and strict spec validation |
 
 ### Overview
-[2-3 sentences: what this implements and the technical approach]
+Four Markdown links in `benchmark/reports/README.md` change from `](./<folder>/README.md)` to `](./<folder>/)`, the shape `indexedReportFolders()` reads, with every cell re-read from the run's own `source.md`. The parent `decision-record.md` gains Q007 to Q010 and one verbatim appendix answer each. A `find` count over the two root folders decides whether either is removed, and the comment-hygiene exemption is recorded as out of scope while the gate files stay untouched. No checker, hook or runtime code changes.
 <!-- /ANCHOR:summary -->
 
 ---
 
 <!-- ANCHOR:quality-gates -->
 ## 2. QUALITY GATES
-<!-- FILL: Turn each gate into a check a command can answer. Keep the boxes unticked until they pass. GOOD: `ls scripts/rotate-logs.sh` prints the path and `ls logs/archive | wc -l` prints 10 before the task starts. WEAK: The team agrees the plan is ready. -->
+
+### Baseline at HEAD 486b78914ef (recorded before authoring)
+
+The full drift run fails on one existing error, and this phase owns it.
+
+```text
+$ node .skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs | grep -c 'report index mismatch'
+1
+$ node .skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs --facts
+{
+  "errors": []
+}
+exit=0
+```
+
+The README holds five of the nine report folder links; the other four rows link each run's inner `README.md`, which the parser does not read.
 
 ### Definition of Ready
-- [ ] Problem statement clear and scope documented
-- [ ] Success criteria measurable
-- [ ] Dependencies identified
+- [ ] The baseline above reproduces: the full run exits 1 with one `report index mismatch` and `--facts` exits 0 with `"errors": []`.
+- [ ] The four run folders each hold `source.md`, `results.csv` and `README.md`, and each `results.csv` reports `15 PASS`.
+- [ ] The merge commit `bb7e92c2b35` is in the log with its subject line, and `EXECUTOR_KINDS` holds six kinds with no `devin`, `cursor` or `deepseek-harness`.
+- [ ] The root folder count is recorded before any removal: `find .cursor .dsh \( -type f -o -type l \) | wc -l` prints 6.
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] [YOUR_VALUE_HERE: The test command and the output it must print]
-- [ ] Docs updated (spec/plan/tasks)
+- [ ] Every acceptance criterion in `acceptance-criteria.md` is `Met`.
+- [ ] `node .skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs` exits 0 with `"errors": []`.
+- [ ] `rg -c '^\| Q0(07|08|09|10) \|'` on `decision-record.md` prints 4, and four `### QNNN` appendix headings match.
+- [ ] The root folder check and the comment-hygiene exclusion are recorded, and neither gate file changed.
+- [ ] Strict validation of this packet prints `RESULT: PASSED`.
 <!-- /ANCHOR:quality-gates -->
 
 ---
 
 <!-- ANCHOR:architecture -->
 ## 3. ARCHITECTURE
-<!-- FILL: Name the pattern in three words, then list the one component that changes. Name what fails today without each component you add, or drop it. GOOD: Single script branch. The component is `scripts/rotate-logs.sh`. WEAK: Standard architecture. -->
 
 ### Pattern
-[YOUR_VALUE_HERE: MVC | MVVM | Clean Architecture | Serverless | Monolith | Other]
+Single gate fix over committed documents.
 
 ### Key Components
-- **[YOUR_VALUE_HERE: Component 1]**: [YOUR_VALUE_HERE: Purpose]
-- **[YOUR_VALUE_HERE: Component 2]**: [YOUR_VALUE_HERE: Purpose]
+- **Report index** (`.skilled/skills/system-deep-loop/benchmark/reports/README.md`): the producer of one row per run folder; its Folder cell is the only field `indexedReportFolders()` reads.
+- **Drift checker** (`.skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs`): the consumer that lists folders with a `source.md` and compares them with the sorted index links; unchanged.
+- **Parent decision record** (`decision-record.md`): the operator table and its appendix, the durable home for Q007 to Q010.
 
 ### Data Flow
-[YOUR_VALUE_HERE: Brief description of how data moves through the system]
+`reportFolders()` walks `benchmark/reports/` two levels deep and keeps every folder holding a `source.md`. `indexedReportFolders()` reads `](./<folder>/)` links from the README and sorts them. `runChecks()` compares the two sorted lists and reports `report index mismatch` when they differ. A row that links its inner `README.md` never enters the index list, so the four loop-conversation folders are the whole gap.
 <!-- /ANCHOR:architecture -->
 
 ---
 
 <!-- ANCHOR:affected-surfaces -->
 ## FIX ADDENDUM: AFFECTED SURFACES
-<!-- FILL: Name each surface the change touches. Write `not a consumer` when it does not read the change. Write `N/A` or delete the whole addendum when no fix surface applies. GOOD: `scripts/rotate-logs.sh`: owns the deletion. Action: update. WEAK: Various files. -->
-
-Use this section when `research_intent=fix_bug`, when planning from a deep-review FAIL/CONDITIONAL verdict, or when any finding touches security, path handling, env precedence, schema boundaries, persistence, public responses, or shared policy.
 
 | Surface | Current Role | Action | Verification |
 |---------|--------------|--------|--------------|
-| [YOUR_VALUE_HERE: producer/helper/policy] | [YOUR_VALUE_HERE: what owns the behavior] | [YOUR_VALUE_HERE: update/unchanged/not a consumer] | [YOUR_VALUE_HERE: grep/test/doc evidence] |
-| [YOUR_VALUE_HERE: consumer/status/docs/tests] | [YOUR_VALUE_HERE: how it observes the behavior] | [YOUR_VALUE_HERE: update/unchanged/not a consumer] | [YOUR_VALUE_HERE: grep/test/doc evidence] |
+| `.skilled/skills/system-deep-loop/benchmark/reports/README.md` | Producer of the run index rows | update the four loop-conversation Folder links | `node .skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs` prints `"errors": []` |
+| `check-documentation-drift.cjs` | Consumer of the index through `indexedReportFolders()` | unchanged | `rg -n 'function indexedReportFolders'` prints one line |
+| `specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/decision-record.md` | Carries Q001 to Q006 and their appendix answers | append Q007 to Q010 and four appendix entries | `rg -c '^\| Q0(07\|08\|09\|10) \|'` on that file prints 4 |
+| `.cursor/` and `.dsh/` (worktree root) | Local runtime mirrors main left behind | unchanged while either holds content | `find .cursor .dsh \( -type f -o -type l \)` prints six entries |
+| `check-comment-hygiene.sh` and `pre-commit` | Ship the comment-hygiene gate | unchanged | `git status --porcelain <both paths>` prints nothing |
 
 Required inventories:
-- Same-class producers: `rg -n '<field|string|helper|literal|error-pattern>' <module-or-files>`.
-- Consumers of changed symbols: `rg -n '<changedSymbol>|<changedConstant>|<changedPublicField>' . --glob '*.ts' --glob '*.js' --glob '*.md'`.
-- Matrix axes: list every independent input axis and the required rows before implementation.
-- Algorithm invariant: for path/redaction/parser/resolver/security fixes, state the invariant and adversarial cases.
+- Same-class producers: `rg -n '\]\(\./' .skilled/skills/system-deep-loop/benchmark/reports/README.md` lists every row link the parser reads.
+- Consumers of changed symbols: `rg -n 'indexedReportFolders|REPORT_INDEX|report index mismatch' .skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs`.
+- Matrix axes: four rows times four cells (executed, runtime, result, verdict), each read from the folder's `source.md`; one root folder check with two outcomes; one gate check with unchanged files.
+- Algorithm invariant: the sorted folder list equals the sorted index list, and no row links a nested file in place of its folder.
 <!-- /ANCHOR:affected-surfaces -->
-
 
 ---
 
 <!-- ANCHOR:phases -->
 ## 4. IMPLEMENTATION PHASES
-<!-- FILL: Point to `tasks.md` and name the three phases in one line. GOOD: Setup reads `scripts/rotate-logs.sh` and counts the archives. Implementation adds `--keep` to `scripts/rotate-logs.sh`. Verification runs `scripts/rotate-logs.sh --keep 3` and counts 3. WEAK: See tasks. -->
 
-Follow the ordered tasks in `tasks.md`. It owns the Setup, Implementation and Verification phase checkboxes and task state.
+Setup reads the four run sources, the merge commit and the executor kinds, and records the root folder count. Implementation relinks the four rows, appends Q007 to Q010 with their appendix answers, and records the folder and gate decisions. Verification reruns the drift check, greps the decision table and appendix, and closes with strict validation.
 <!-- /ANCHOR:phases -->
 
 ---
 
 <!-- ANCHOR:testing -->
 ## 5. TESTING STRATEGY
-<!-- FILL: Name the one command you will run and the output it must print. GOOD: `ls logs/archive | wc -l` prints 3 after `--keep 3` and 10 after a plain run. WEAK: Test it manually. -->
 
 | Test Type | Scope | Tools |
 |-----------|-------|-------|
-| Unit | [YOUR_VALUE_HERE: Components/functions] | [YOUR_VALUE_HERE: Jest/pytest/etc.] |
-| Integration | [YOUR_VALUE_HERE: API endpoints/flows] | [YOUR_VALUE_HERE: Tools] |
-| Manual | [YOUR_VALUE_HERE: User journeys] | Browser |
+| Unit | The index parser's folder-link shape, proven by the live check reading all nine folders | `node .skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs` |
+| Integration | The parent decision table and its appendix, read together | `rg -c '^\| Q0(07\|08\|09\|10) \|'` and `rg -n '^### Q0(07\|08\|09\|10)$'` on `decision-record.md` |
+| Manual | The root folder count and the comment-hygiene checker result | `find .cursor .dsh \( -type f -o -type l \)` and the checker run |
 <!-- /ANCHOR:testing -->
 
 ---
 
 <!-- ANCHOR:dependencies -->
 ## 6. DEPENDENCIES
-<!-- FILL: List each tool the change needs, or write `None`. GOOD: `bash` and `awk`. No new package. WEAK: Usual dependencies. -->
 
 | Dependency | Type | Status | Impact if Blocked |
 |------------|------|--------|-------------------|
-| [YOUR_VALUE_HERE: System/Library] | [YOUR_VALUE_HERE: Internal/External] | [YOUR_VALUE_HERE: Green/Yellow/Red] | [YOUR_VALUE_HERE: Impact] |
+| Node.js on `PATH` | Internal | Green | The drift check cannot run; the phase stays open |
+| The four 2026-12-13 run folders with `source.md` | Internal | Green | A row cannot be re-read from source; the link edit stops |
+| The main merge commit `bb7e92c2b35` | Internal | Green | The decision record cannot name the merge it records |
 <!-- /ANCHOR:dependencies -->
 
 ---
 
 <!-- ANCHOR:rollback -->
 ## 7. ROLLBACK PLAN
-<!-- FILL: Name the trigger and the one command that reverts the change. GOOD: Trigger: `--keep 3` removes an archive newer than the three kept. Revert the one commit. WEAK: Roll back if needed. -->
 
-- **Trigger**: [YOUR_VALUE_HERE: Conditions requiring rollback]
-- **Procedure**: [YOUR_VALUE_HERE: How to revert changes]
+- **Trigger**: the drift check reports a new error beside the four relinked rows, or a decision row and its appendix answer disagree.
+- **Procedure**: revert the single phase commit. The README returns to its five-link state and the decision record returns to Q006; no generated artifact, checker or hook needs a rebuild.
 <!-- /ANCHOR:rollback -->
-
----
-
 
 ---
 
 <!-- ANCHOR:phase-deps -->
 ## L2: PHASE DEPENDENCIES
-<!-- FILL: Draw the phase order in the fence, then fill the table with depends-on and blocks. Write `N/A` with one reason, or delete the whole section. GOOD: Setup to Implementation to Verification. Verification blocks close. WEAK: Phases depend on each other. -->
 
 ```
 Setup ──► Implementation ──► Verification
@@ -143,10 +155,7 @@ Setup ──► Implementation ──► Verification
 
 | Phase | Depends On | Blocks |
 |-------|------------|--------|
-| [YOUR_VALUE_HERE: Phase A] | [YOUR_VALUE_HERE: Depends on] | [YOUR_VALUE_HERE: Blocks] |
-| [YOUR_VALUE_HERE: Phase B] | [YOUR_VALUE_HERE: Depends on] | [YOUR_VALUE_HERE: Blocks] |
-| [YOUR_VALUE_HERE: Phase C] | [YOUR_VALUE_HERE: Depends on] | [YOUR_VALUE_HERE: Blocks] |
+| Setup | None | Implementation |
+| Implementation | Setup | Verification |
+| Verification | Implementation | Packet close |
 <!-- /ANCHOR:phase-deps -->
-
----
-

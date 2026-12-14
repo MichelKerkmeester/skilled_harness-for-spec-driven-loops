@@ -7,7 +7,7 @@ importance_tier: "normal"
 contextType: "general"
 _memory:
   continuity:
-    packet_pointer: "scaffold/014-remove-cost-tracking"
+    packet_pointer: "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/014-remove-cost-tracking"
     last_updated_at: "2026-12-14T12:50:22Z"
     last_updated_by: "template-author"
     recent_action: "Initialized Level 2 template"

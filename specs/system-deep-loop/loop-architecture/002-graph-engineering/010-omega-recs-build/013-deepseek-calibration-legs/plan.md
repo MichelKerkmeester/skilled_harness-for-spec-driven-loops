@@ -1,13 +1,16 @@
 ---
-title: "Implementation Plan: Phase 13: deepseek-calibration-legs"
-description: "[2-3 sentences: what this implements and the technical approach]"
+title: "Implementation Plan: DeepSeek Flash Calibration Legs"
+description: "This phase adds three DeepSeek V4.1 Flash legs to the behavior benchmark, gives every leg a documented command-kind start, and runs phase 010's /deep:loop binding check and three-scenario calibration round on all three legs with the transcripts and result files kept under the packet's evidence folder."
 trigger_phrases:
-  - "deepseek calibration legs plan"
-importance_tier: "normal"
-contextType: "general"
+  - "deepseek flash calibration legs plan"
+  - "opencode-go flash leg plan"
+  - "vibe flash leg plan"
+  - "pi openscale flash leg plan"
+importance_tier: "important"
+contextType: "implementation"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: plan-core | v2.4 -->
-# Implementation Plan: Phase 13: deepseek-calibration-legs
+# Implementation Plan: DeepSeek Flash Calibration Legs
 
 <!-- SPECKIT_LEVEL: 2 -->
 
@@ -15,138 +18,172 @@ contextType: "general"
 
 <!-- ANCHOR:summary -->
 ## 1. SUMMARY
-<!-- FILL: Fill the stack row and write three sentences: what changes, where, and how you will prove it. GOOD: Change one bash script. Add one `--keep <n>` option. Prove it with an archive count. WEAK: This plan describes the implementation. -->
 
 ### Technical Context
 
 | Aspect | Value |
 |--------|-------|
-| **Language/Stack** | [YOUR_VALUE_HERE: e.g., TypeScript, Python 3.11] |
-| **Framework** | [YOUR_VALUE_HERE: e.g., React, FastAPI] |
-| **Storage** | [YOUR_VALUE_HERE: e.g., PostgreSQL, None] |
-| **Testing** | [YOUR_VALUE_HERE: e.g., Jest, pytest] |
+| **Language/Stack** | Node.js CommonJS for the benchmark runner and its tests, Bash for the OpenScale slot wrapper, Markdown for the contract docs |
+| **Framework** | Node's built-in test runner and plain assertion scripts; no test framework is added |
+| **Storage** | Result JSON and transcript files under the executing packet's `evidence/` folder; no database and no service |
+| **Testing** | `node .skilled/skills/system-deep-loop/shared/behavior-benchmark/tests/behavior-bench-run.test.cjs` plus the nine live cells and three binding runs |
 
 ### Overview
-[2-3 sentences: what this implements and the technical approach]
+The runner gains a per-leg launch descriptor beside `LEG_TABLE`, so the Vibe home, the keychain key and the Pi slot wrapper travel with the leg instead of leaking into every spawn. A command-start resolver replaces the OpenCode throw: `claude-cli` keeps its slash prompt, and every other leg receives the command document with its arguments substituted, labelled `inline-command-body`. The live round runs T004 and the three outcome scenarios on each leg, then phase 010's two open tasks are amended to the three-leg wording and closed against those files.
 <!-- /ANCHOR:summary -->
 
 ---
 
 <!-- ANCHOR:quality-gates -->
 ## 2. QUALITY GATES
-<!-- FILL: Turn each gate into a check a command can answer. Keep the boxes unticked until they pass. GOOD: `ls scripts/rotate-logs.sh` prints the path and `ls logs/archive | wc -l` prints 10 before the task starts. WEAK: The team agrees the plan is ready. -->
 
 ### Definition of Ready
-- [ ] Problem statement clear and scope documented
-- [ ] Success criteria measurable
-- [ ] Dependencies identified
+- [ ] `opencode`, `vibe` and `pi` resolve on `PATH`; `vibe --version` prints `vibe 3.2.1`; the OpenCode and Pi versions are recorded.
+- [ ] The Vibe keychain item `ai.mistral.vibe` resolves for account `MISTRAL_API_KEY`, checked without printing its value.
+- [ ] The behavior-benchmark suite prints `behavior-bench-run.test.cjs: all assertions passed` and its case count is recorded.
+- [ ] Phase 010 is built with `outcome-score.cjs`, the three fixtures `ofx-review-001`, `ofx-research-001` and `ofx-loop-001`, and their sealed keys.
+- [ ] Phase 001's `--no-review` stop rule is built, because `LPO-001` passes it.
+- [ ] Phase 010's T004 and T032 are still open and their wording still names the excluded `claude-cli` leg.
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] [YOUR_VALUE_HERE: The test command and the output it must print]
-- [ ] Docs updated (spec/plan/tasks)
+- [ ] Every criterion in `acceptance-criteria.md` is `Met`.
+- [ ] The behavior-benchmark suite prints `all assertions passed` at or above its recorded case count.
+- [ ] Three T004 transcripts and nine calibration result JSONs exist under `evidence/`, and the evidence index maps each to its leg, scenario, start mode, exit code and outcome status or refusal.
+- [ ] Phase 010's T004 and T032 are `[x]` with three-leg wording and evidence notes, and no phase 010 document still claims the tasks wait on the excluded leg.
+- [ ] Strict validation of this packet and of phase 010 prints `RESULT: PASSED`.
 <!-- /ANCHOR:quality-gates -->
 
 ---
 
 <!-- ANCHOR:architecture -->
 ## 3. ARCHITECTURE
-<!-- FILL: Name the pattern in three words, then list the one component that changes. Name what fails today without each component you add, or drop it. GOOD: Single script branch. The component is `scripts/rotate-logs.sh`. WEAK: Standard architecture. -->
 
 ### Pattern
-[YOUR_VALUE_HERE: MVC | MVVM | Clean Architecture | Serverless | Monolith | Other]
+Registry plus launch adapter. One table names a leg and its command line; one descriptor beside it carries the environment and working directory that the command line cannot express; one resolver decides how a command-kind scenario starts.
 
 ### Key Components
-- **[YOUR_VALUE_HERE: Component 1]**: [YOUR_VALUE_HERE: Purpose]
-- **[YOUR_VALUE_HERE: Component 2]**: [YOUR_VALUE_HERE: Purpose]
+- **`behavior-bench-run.cjs` `LEG_TABLE`**: stays the argv source. Three entries are added and the five existing entries are unchanged.
+- **`behavior-bench-run.cjs` `LEG_LAUNCH`**: a per-leg descriptor of `env` and `cwd`. `vibe-flash` carries a disposable home outside the checkout seeded from `.vibe/config.toml`, a `trusted_folders.toml` naming its scratch cwd, the repository hooks rendered into the home, a scratch cwd inside the checkout below its root, `--trust` and `--add-dir <repository root>`, and the key read from the keychain only into the child environment. `pi-openscale-flash` carries `PI_BLACKHOLE_PASSIVE=true` and the slot wrapper as its first argv element. `opencode-go-flash` carries neither and keeps the repository root.
+- **`behavior-bench-run.cjs` `resolveCommandStart`**: returns `{ prompt, mode }`. `claude-cli` returns `prompt-slash`. Every other leg reads `.skilled/commands/<command>.md`, strips the frontmatter, substitutes `$ARGUMENTS` and returns `inline-command-body`. A missing file throws the contract error.
+- **`behavior-bench-run.cjs` `buildLegLaunch`**: combines argv, env and cwd and returns the object `runOnce` spawns with. `runOnce` runs the leg's binary and version preflight before spawn, and the preflight probes are injectable so the hermetic suite needs no live binary. `buildSpawnArgs` stays exported for argv-only callers and delegates to the same builder.
+- **`behavior-bench-run.cjs` result writer**: adds `commandStart` beside `provenance` and `outcome`, so a result says how the command began.
+- **`behavior-bench-run.cjs` classification**: a Pi child that exits 75 from the slot wrapper is `env_error` with `reason: "slot_timeout"`; it is never `graded`.
+- **`evidence/`**: one folder per T004 leg and one result directory per calibration leg, plus an index that maps every file to its cell.
 
 ### Data Flow
-[YOUR_VALUE_HERE: Brief description of how data moves through the system]
+A scenario and a leg name enter `buildLegLaunch`. The leg's launch reads its credential and builds its env and cwd; `runOnce` runs the binary and version preflight before spawn, and a failure returns exit 2 before any spawn. A command-kind contract is resolved to a prompt by `resolveCommandStart`, and a prompt-kind contract passes its prompt unchanged. The child runs, the transcript records its lines, and the result JSON carries the five dimensions, phase 011's `provenance`, phase 010's `outcome` and this phase's `commandStart`. The live round writes the transcript and result into `evidence/`, and the evidence index is the reader's map from a cell to its file.
 <!-- /ANCHOR:architecture -->
 
 ---
 
 <!-- ANCHOR:affected-surfaces -->
 ## FIX ADDENDUM: AFFECTED SURFACES
-<!-- FILL: Name each surface the change touches. Write `not a consumer` when it does not read the change. Write `N/A` or delete the whole addendum when no fix surface applies. GOOD: `scripts/rotate-logs.sh`: owns the deletion. Action: update. WEAK: Various files. -->
-
-Use this section when `research_intent=fix_bug`, when planning from a deep-review FAIL/CONDITIONAL verdict, or when any finding touches security, path handling, env precedence, schema boundaries, persistence, public responses, or shared policy.
 
 | Surface | Current Role | Action | Verification |
 |---------|--------------|--------|--------------|
-| [YOUR_VALUE_HERE: producer/helper/policy] | [YOUR_VALUE_HERE: what owns the behavior] | [YOUR_VALUE_HERE: update/unchanged/not a consumer] | [YOUR_VALUE_HERE: grep/test/doc evidence] |
-| [YOUR_VALUE_HERE: consumer/status/docs/tests] | [YOUR_VALUE_HERE: how it observes the behavior] | [YOUR_VALUE_HERE: update/unchanged/not a consumer] | [YOUR_VALUE_HERE: grep/test/doc evidence] |
+| `behavior-bench-run.cjs` `LEG_TABLE` and `buildSpawnArgs` | Own the argv for every leg | Update | The suite asserts the three new argv shapes and the five unchanged ones |
+| `behavior-bench-run.cjs` spawn site | Spawns with `cwd: repoRoot` and the parent environment | Update | The launch-descriptor test asserts the Vibe cwd, the Vibe home and the Pi environment |
+| `behavior-bench-run.cjs` `classify` | Assigns the terminal bucket | Update | A slot-timeout case returns `env_error` with `reason: "slot_timeout"` |
+| `behavior-bench-run.cjs` result writer | Writes dimensions, `provenance` and `outcome` | Update | Every result carries `commandStart`; prompt and command cases differ |
+| `behavior-benchmark/README.md` | Describes the runner, contents and tests | Update | `rg -n 'opencode-go-flash|vibe-flash|pi-openscale-flash'` prints three lines or more |
+| `behavior-benchmark/framework.md` | Normative contract for the schema, rubric and outcome | Update | `rg -n 'inline-command-body|openscale-slot|opencode-go-flash'` prints the new section |
+| `behavior-benchmark/tests/README.md` | Describes each test file's coverage | Update | `rg -n 'vibe-flash|pi-openscale-flash|commandStart'` prints the new rows |
+| `010-outcome-quality-fixtures/tasks.md` | Holds T004 and T032 open on the excluded leg | Update | `rg -n '^\- \[x\] T004|^\- \[x\] T032'` prints both lines |
+| `010-outcome-quality-fixtures/spec.md` and `implementation-summary.md` | Record the same tasks as open gaps | Update | A grep for the excluded-leg sentence finds no stale claim |
+| Deep-loop runtime executor kinds | Already dispatch the same three providers for fan-out | Not a consumer | No file under `runtime/` changes; `git status` names none |
 
 Required inventories:
-- Same-class producers: `rg -n '<field|string|helper|literal|error-pattern>' <module-or-files>`.
-- Consumers of changed symbols: `rg -n '<changedSymbol>|<changedConstant>|<changedPublicField>' . --glob '*.ts' --glob '*.js' --glob '*.md'`.
-- Matrix axes: list every independent input axis and the required rows before implementation.
-- Algorithm invariant: for path/redaction/parser/resolver/security fixes, state the invariant and adversarial cases.
+- Leg-table consumers: `rg -n "LEG_TABLE|buildSpawnArgs|buildLegLaunch" .skilled/skills/system-deep-loop` resolves to the runner and its one test file, so the table has no other caller to migrate.
+- Result consumers: `rg -n "commandStart|schemaVersion|outcome" .skilled/skills/system-deep-loop/shared/behavior-benchmark --glob '*.cjs'` finds the runner, the scorer and the comparison tool; the new field is additive, so no reader rejects it.
+- Leg-name consumers in docs: `rg -n "claude-cli|deepseek|glm-max" .skilled/skills/system-deep-loop/shared/behavior-benchmark --glob '*.md'` names every doc that must agree with the new table.
+- Matrix axes: leg (five existing, three new), scenario kind (prompt, command), command start (`prompt`, `prompt-slash`, `inline-command-body`), effort (`max`, `high` fallback), Vibe key (present, missing), Pi slot (acquired, timeout), outcome status (`graded`, `ungraded`, `void`, `env_error`).
+- Algorithm invariant: a result's `commandStart` names exactly the start that ran; no inline run claims host expansion; a credential exists only in the child environment; no Pi process starts outside the slot wrapper.
 <!-- /ANCHOR:affected-surfaces -->
-
 
 ---
 
 <!-- ANCHOR:phases -->
 ## 4. IMPLEMENTATION PHASES
-<!-- FILL: Point to `tasks.md` and name the three phases in one line. GOOD: Setup reads `scripts/rotate-logs.sh` and counts the archives. Implementation adds `--keep` to `scripts/rotate-logs.sh`. Verification runs `scripts/rotate-logs.sh --keep 3` and counts 3. WEAK: See tasks. -->
 
-Follow the ordered tasks in `tasks.md`. It owns the Setup, Implementation and Verification phase checkboxes and task state.
+Setup reads the three CLI contracts, probes the three binaries and their versions, records the five-leg baseline and the command-kind throw, checks the Vibe keychain item without printing it, and confirms phase 010's fixtures and open task lines.
+
+Implementation follows `tasks.md`. The first work package adds the three `LEG_TABLE` entries and their test assertions. The second adds `LEG_LAUNCH`, `buildLegLaunch` and the spawn-site change, with the Vibe key and Pi slot preflights. The third adds `resolveCommandStart` and the `commandStart` field. The fourth updates the three docs. The fifth runs T004 and the nine calibration cells. The sixth amends and closes phase 010's T004 and T032 and corrects phase 010's remaining-task statements.
+
+Verification reruns the behavior-benchmark suite, reads every evidence file through the index, scans the evidence for a credential, reruns strict validation on this packet and on phase 010, and confirms the amended task lines.
 <!-- /ANCHOR:phases -->
 
 ---
 
 <!-- ANCHOR:testing -->
 ## 5. TESTING STRATEGY
-<!-- FILL: Name the one command you will run and the output it must print. GOOD: `ls logs/archive | wc -l` prints 3 after `--keep 3` and 10 after a plain run. WEAK: Test it manually. -->
 
 | Test Type | Scope | Tools |
 |-----------|-------|-------|
-| Unit | [YOUR_VALUE_HERE: Components/functions] | [YOUR_VALUE_HERE: Jest/pytest/etc.] |
-| Integration | [YOUR_VALUE_HERE: API endpoints/flows] | [YOUR_VALUE_HERE: Tools] |
-| Manual | [YOUR_VALUE_HERE: User journeys] | Browser |
+| Unit | Three new argv shapes, the five unchanged shapes, the launch descriptor's env and cwd, both command starts and the missing-command refusal | `node .skilled/skills/system-deep-loop/shared/behavior-benchmark/tests/behavior-bench-run.test.cjs` |
+| Unit | Vibe sentinel key, missing keychain item, Pi slot wrapper and slot timeout | The same suite, with a stub key reader and a stub slot exit |
+| Live binding | T004 on each of the three legs against a scratch `ofx-loop-001` copy | `node .skilled/skills/system-deep-loop/shared/behavior-benchmark/behavior-bench-run.cjs --scenario <scratch LPO-001> --leg <leg> --out-dir <evidence folder>` |
+| Live calibration | `RVO-001`, `RSO-001` and `LPO-001` once each on each leg | The same runner, one cell at a time, with the leg's own output folder |
+| Docs | The three benchmark docs and the phase 010 statements | `rg -n` over the named files and `python3 .skilled/skills/sk-doc/scripts/validate_document.py` on each edited Markdown file |
+| Packet | This packet and phase 010 | `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh <folder> --strict` |
+
+Tests to add, each with a happy path and one failure path:
+- `LEG_TABLE` holds the three new names and the five old names; each new argv matches its pinned first elements and contains its model id. A `buildSpawnArgs` call for an unknown leg still returns null, and an empty command string still exits 2.
+- `buildLegLaunch('vibe-flash', ...)` returns a cwd that is not the repository root and a `VIBE_HOME` outside the checkout; a stub key reader places a sentinel in the env and the serialized launch object contains no sentinel. A missing keychain read throws the refusal naming `ai.mistral.vibe`.
+- `buildLegLaunch('pi-openscale-flash', ...)` returns `openscale-slot.sh` as the first argv element, the Pi model and `--thinking max` as elements, and `PI_BLACKHOLE_PASSIVE=true` in the env. A direct `pi` first element is absent.
+- `resolveCommandStart` returns `prompt-slash` for `claude-cli` and `inline-command-body` for each new leg, and the inline prompt carries the command's body and the scenario prompt. A command name with no file exits 2 and names the path.
+- A simulated slot-wrapper exit 75 yields `env_error` with `reason: "slot_timeout"` and no `graded` outcome.
+- The sentinel scan covers every artifact the run writes: the transcript, the result JSON and the evidence index contain no sentinel.
 <!-- /ANCHOR:testing -->
 
 ---
 
 <!-- ANCHOR:dependencies -->
 ## 6. DEPENDENCIES
-<!-- FILL: List each tool the change needs, or write `None`. GOOD: `bash` and `awk`. No new package. WEAK: Usual dependencies. -->
 
 | Dependency | Type | Status | Impact if Blocked |
 |------------|------|--------|-------------------|
-| [YOUR_VALUE_HERE: System/Library] | [YOUR_VALUE_HERE: Internal/External] | [YOUR_VALUE_HERE: Green/Yellow/Red] | [YOUR_VALUE_HERE: Impact] |
+| `opencode` binary and the OpenCode Go login | External | Probe at setup | The `opencode-go-flash` leg cannot start and its cells are recorded as refused |
+| `vibe` 3.2.1 and the `ai.mistral.vibe` keychain item | External | Probe at setup | The `vibe-flash` leg cannot start and its cells are recorded as refused |
+| `pi` binary, the OpenScale key and `openscale-slot.sh` | External | Probe at setup | The `pi-openscale-flash` leg cannot start and its cells are recorded as refused |
+| Phase 010 fixtures, keys and `outcome-score.cjs` | Internal | Built before this phase | The calibration round has nothing to score |
+| Phase 001 `--no-review` rule | Internal | Built before this phase | `LPO-001` stops before round one |
+| Phase 011 `provenance` block | Internal | Built before this phase | The evidence index cannot name the evidence class; no functional dependency |
+| `.vibe/config.toml` and `render-home-hooks.cjs` | Internal | Available | A Vibe leg without its home refuses before spawn |
+| Worktree `node_modules` | Internal | Installed | The benchmark suite and the document validator cannot run |
+
+No new package dependency is planned. The runner keeps its `node:` built-ins, and the Pi wrapper is the existing Bash script.
 <!-- /ANCHOR:dependencies -->
 
 ---
 
 <!-- ANCHOR:rollback -->
 ## 7. ROLLBACK PLAN
-<!-- FILL: Name the trigger and the one command that reverts the change. GOOD: Trigger: `--keep 3` removes an archive newer than the three kept. Revert the one commit. WEAK: Roll back if needed. -->
 
-- **Trigger**: [YOUR_VALUE_HERE: Conditions requiring rollback]
-- **Procedure**: [YOUR_VALUE_HERE: How to revert changes]
+- **Trigger**: A new leg changes an existing leg's argv, a credential reaches an artifact, the benchmark suite drops below its baseline, or a live run writes outside its scratch copy or evidence folder.
+- **Procedure**: Revert the work package's commit. The runner change, the docs change and the phase 010 amendment are separate commits, so either can be reverted alone. A live result is evidence and is removed only with its task line reverted to open; the frozen fixtures are never edited, so no fixture restore is needed. Rerun the suite in section 5 after a revert.
 <!-- /ANCHOR:rollback -->
-
----
-
 
 ---
 
 <!-- ANCHOR:phase-deps -->
 ## L2: PHASE DEPENDENCIES
-<!-- FILL: Draw the phase order in the fence, then fill the table with depends-on and blocks. Write `N/A` with one reason, or delete the whole section. GOOD: Setup to Implementation to Verification. Verification blocks close. WEAK: Phases depend on each other. -->
+
+This phase starts after phase 012 in the parent map and after phases 010 and 001 are green. The parent spec (`../spec.md`, Build Order) holds the full order.
 
 ```
-Setup ──► Implementation ──► Verification
+Phases 001, 010, 011, 012 ──► Setup ──► WP1 legs ──► WP2 launch ──► WP3 command start ──► WP4 docs
+                                             │
+                                             └──► WP5 live round ──► WP6 phase 010 closure ──► Verification
 ```
 
 | Phase | Depends On | Blocks |
 |-------|------------|--------|
-| [YOUR_VALUE_HERE: Phase A] | [YOUR_VALUE_HERE: Depends on] | [YOUR_VALUE_HERE: Blocks] |
-| [YOUR_VALUE_HERE: Phase B] | [YOUR_VALUE_HERE: Depends on] | [YOUR_VALUE_HERE: Blocks] |
-| [YOUR_VALUE_HERE: Phase C] | [YOUR_VALUE_HERE: Depends on] | [YOUR_VALUE_HERE: Blocks] |
+| Setup | Phases 001, 010, 011 and 012 green | WP1 |
+| WP1 legs | Setup | WP2, WP3, WP4, WP5 |
+| WP2 launch and preflights | WP1 | WP5, WP6 |
+| WP3 command start | WP1 | WP5, WP6 |
+| WP4 docs | WP1 to WP3 | Verification |
+| WP5 live round | WP2, WP3 | WP6 |
+| WP6 phase 010 closure | WP5 | Verification |
+| Verification | WP4, WP6 | Phase handoff |
 <!-- /ANCHOR:phase-deps -->
-
----
-

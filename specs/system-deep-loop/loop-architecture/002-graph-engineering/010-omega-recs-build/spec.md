@@ -160,9 +160,9 @@ Audit summary of the files more than one phase edits. Per-phase detail lives in 
 | 10 | [010-outcome-quality-fixtures/](010-outcome-quality-fixtures/spec.md) | Outcome scoring in the behavior benchmark with three starter fixtures and sealed answer keys | R9 | In Progress |
 | 11 | [011-benchmark-and-experiment-labels/](011-benchmark-and-experiment-labels/spec.md) | Benchmark result labels, paired hub-version comparison, an experiment record and fan-out overhead numbers | R18, R29, R30, R46 | Complete |
 | 12 | [012-doc-truth-and-run-scheduling/](012-doc-truth-and-run-scheduling/spec.md) | Doc drift rules for wiring, commands, paths, excerpts and counts, plus scheduled runs and a cross-run record | R21, R52, R53, R54, R55, R56 | Complete |
-| 13 | 013-deepseek-calibration-legs/ | [Phase 13 scope] | Pending |
-| 14 | 014-remove-cost-tracking/ | [Phase 14 scope] | Pending |
-| 15 | 015-open-ends/ | [Phase 15 scope] | Pending |
+| 13 | [013-deepseek-calibration-legs/](013-deepseek-calibration-legs/spec.md) | Three DeepSeek Flash benchmark legs with a command-kind start rule, plus phase 010's live binding and calibration runs on all three | R9 follow-up | Draft |
+| 14 | [014-remove-cost-tracking/](014-remove-cost-tracking/spec.md) | Remove the research cost cap and every provider dollar figure the hub reports, keeping the state-log digest index and retry lineage | R17 removal | Draft |
+| 15 | [015-open-ends/](015-open-ends/spec.md) | Close the report index mismatch, record the main-merge and follow-up operator decisions, check the root folders and record the comment-hygiene exemption as out of scope | None | Draft |
 
 ### Build Order
 

@@ -1,8 +1,10 @@
 ---
 title: "Tasks: Phase 14: remove-cost-tracking"
-description: "Task Format: T### [P?] Description (file path). Verify: <command> prints <expected output>"
+description: "Task Format: T### [P#] Description (file path). Verify: <command> prints <expected output>. T### [P] is parallelizable and [P0]/[P1] is the priority."
 trigger_phrases:
   - "remove cost tracking tasks"
+  - "remove maxCostUsd tasks"
+  - "remove provider cost tasks"
 importance_tier: "normal"
 contextType: "general"
 ---
@@ -15,7 +17,6 @@ contextType: "general"
 
 <!-- ANCHOR:notation -->
 ## Task Notation
-<!-- FILL: Keep the prefix table and add the two shell variables this task list uses. GOOD: `R` is `scripts/rotate-logs.sh`. `A` is `logs/archive/`. WEAK: Variables are defined below. -->
 
 | Prefix | Meaning |
 |--------|---------|
@@ -23,179 +24,197 @@ contextType: "general"
 | `[x]` | Completed |
 | `[P]` | Parallelizable |
 | `[B]` | Blocked |
+| `[P0]` | Hard blocker |
+| `[P1]` | Required |
 
-**Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
+**Task Format**: `T### [P#] Description (file path). Verify: <command> prints <expected output>`. The priority tag follows the task id, and `[P]` marks a task that can run beside its neighbours.
+
+Two shell variables shorten the commands below. `DL` is `.skilled/skills/system-deep-loop`. `RW` is the repository root. Write each one out in full when running a task.
 <!-- /ANCHOR:notation -->
 
 ---
 
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
-<!-- FILL: Replace the sample tasks with the real setup steps. Each task names a file and a verify command. GOOD: T001 Confirm `logs/archive/` holds 10 archives. Verify: `ls logs/archive | wc -l` prints 10. WEAK: T001 Set up the project. -->
 
-- [ ] T001 Create project structure (`<folder>`). Verify: `ls <folder>` lists it.
-- [ ] T002 Install dependencies (`<manifest>`). Verify: `<install command>` exits 0.
-- [ ] T003 [P] Configure development tools (`<config>`). Verify: `<tool> --version` exits 0.
+- [ ] T001 [P1] Reproduce the mandated survey and save the file list (`scratch/sweep.txt`). Verify: `rg -l -i "provider_cost_usd|providerCostUsd|maxCostUsd|maxCostReached|costUnknown|cost-budget|run-cost-budget|cost_usd|costUsd" .skilled/skills/system-deep-loop .skilled/commands/deep | tee specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/014-remove-cost-tracking/scratch/sweep.txt | wc -l` prints `44`.
+- [ ] T002 [P1] Capture the targeted runtime and runner baselines before the first edit (`scratch/baseline.txt`). Verify: `npm --prefix .skilled/skills/system-deep-loop/runtime test -- tests/unit/run-index.vitest.ts tests/unit/fanout-run.vitest.ts tests/unit/lifecycle-taxonomy.vitest.ts tests/unit/lifecycle-taxonomy-yaml-parity.vitest.ts tests/unit/dispatch-iteration.vitest.ts tests/unit/executor-config.vitest.ts tests/unit/executor-adapter-capabilities.vitest.ts tests/unit/bench-fanout-overhead.vitest.ts tests/unit/fanout-claude-stream-json.vitest.ts tests/unit/synthesis-closeout-run-identity.vitest.ts` exits 0 and `node --test .skilled/skills/system-deep-loop/deep-loop/scripts/tests/` prints `fail 0`, with both counts written to the file.
+- [ ] T003 [P1] Confirm the phase 007 and phase 008 anchors are present before deleting (`DL/runtime/scripts/cost-budget.cjs`, `DL/runtime/lib/deep-loop/run-cost-budget.ts`, `.skilled/commands/deep/assets/deep-research.yaml`). Verify: `ls DL/runtime/scripts/cost-budget.cjs DL/runtime/lib/deep-loop/run-cost-budget.ts` prints both paths, and `rg -c "step_check_max_cost|step_settle_iteration_cost|step_reject_native_max_cost" .skilled/commands/deep/assets/deep-research.yaml` prints `3`.
 <!-- /ANCHOR:phase-1 -->
 
 ---
 
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
-<!-- FILL: Write one implementation task per file change. Add a `Verify:` line with the command and its expected output. GOOD: T002 Add the `--keep <n>` branch. Verify: `--keep 3` leaves 3 archives. WEAK: T002 Implement the feature. -->
 
-- [ ] T004 [YOUR_VALUE_HERE: Implement core feature 1]
-- [ ] T005 [YOUR_VALUE_HERE: Implement core feature 2]
-- [ ] T006 [YOUR_VALUE_HERE: Implement core feature 3]
-- [ ] T007 [YOUR_VALUE_HERE: Add error handling]
+### WP1: Remove the research cost cap (REQ-001, REQ-003)
+
+- [ ] T004 [P0] Delete the cap module, its CLI and its test (`DL/runtime/lib/deep-loop/run-cost-budget.ts`, `DL/runtime/scripts/cost-budget.cjs`, `DL/runtime/tests/unit/run-cost-budget.vitest.ts`). Verify: `ls` on all three paths exits 1, and `rg -n "run-cost-budget|cost-budget" DL/runtime/scripts DL/runtime/lib` prints nothing.
+- [ ] T005 [P0] Drop the `maxCostUsd` key from the research config asset (`DL/deep-research/assets/deep-research-config.json`). Verify: `grep -c "maxCostUsd" DL/deep-research/assets/deep-research-config.json` prints `0`, and `python3 -m json.tool DL/deep-research/assets/deep-research-config.json > /dev/null` exits 0.
+- [ ] T006 [P0] Remove `step_reject_native_max_cost`, `step_check_max_cost`, `step_settle_iteration_cost`, their skip and denial wiring, then every `maxCostReached`, `costUnknown` and cost sidecar sentence, from both workflows (`.skilled/commands/deep/assets/deep-research.yaml`, `.skilled/commands/deep/assets/deep-review.yaml`). Verify: `rg -n "maxCost|costUnknown|cost-budget|step_check_max_cost|step_settle_iteration_cost|cost\.json" .skilled/commands/deep/assets/deep-research.yaml .skilled/commands/deep/assets/deep-review.yaml` prints nothing, and `python3 -c "import yaml,sys; [yaml.safe_load(open(p)) for p in sys.argv[1:]]" .skilled/commands/deep/assets/deep-research.yaml .skilled/commands/deep/assets/deep-review.yaml` exits 0.
+- [ ] T007 [P0] Remove `maxCostReached` from the shared stop taxonomy and its test (`DL/runtime/lib/deep-loop/lifecycle-taxonomy.cjs`, `DL/runtime/tests/unit/lifecycle-taxonomy.vitest.ts`). Verify: `rg -n "maxCostReached" DL/runtime/lib/deep-loop/lifecycle-taxonomy.cjs DL/runtime/tests/unit/lifecycle-taxonomy.vitest.ts` prints nothing, and `npm --prefix DL/runtime test -- tests/unit/lifecycle-taxonomy.vitest.ts tests/unit/lifecycle-taxonomy-yaml-parity.vitest.ts` exits 0 with `fail 0`.
+- [ ] T008 [P0] Remove the cap and ledger statements from the research and review docs (`DL/deep-research/SKILL.md`, `DL/deep-research/README.md`, `DL/deep-research/references/state/state-format.md`, `DL/deep-research/references/protocol/loop-protocol.md`, `DL/deep-research/feature-catalog/state-management/config-management.md`, `DL/deep-review/SKILL.md`, `DL/deep-review/references/state/state-jsonl.md`, `DL/deep-review/references/convergence/convergence-recovery.md`). Keep the retry-ceiling text in `config-management.md`. Verify: `rg -n -i "maxCostUsd|maxCostReached|costUnknown|cost-budget-ledger|cost-budget\.cjs|run-cost-budget"` over those eight files prints nothing.
+- [ ] T009 [P0] Delete the DR-079 scenario and update the playbook index (`DL/deep-research/manual-testing-playbook/convergence-and-recovery/capped-run-cost-stop.md`, `DL/deep-research/manual-testing-playbook/manual-testing-playbook.md`). Verify: `ls` on the scenario exits 1, `rg -n "DR-079|capped-run-cost-stop|78 deterministic|17 scenario summaries" DL/deep-research/manual-testing-playbook` prints nothing, and `rg -n "77 deterministic|16 scenario summaries" DL/deep-research/manual-testing-playbook/manual-testing-playbook.md` prints `2` lines.
+- [ ] T010 [P0] Remove the cap troubleshooting row and the `maxCostReached` stop value from the research presentation (`.skilled/commands/deep/assets/deep-research-presentation.txt`). Verify: `rg -n "maxCostReached|maxCostUsd" .skilled/commands/deep/assets/deep-research-presentation.txt` prints nothing.
+
+### WP2: Remove provider cost reporting (REQ-002)
+
+- [ ] T011 [P0] Remove `provider_cost_usd`, `runSummaryCostUsd`, the reader import and the run-row cost argument from the fan-out runner and merge, then update the fan-out test (`.skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs`, `.skilled/skills/system-deep-loop/runtime/scripts/fanout-merge.cjs`, `.skilled/skills/system-deep-loop/runtime/tests/unit/fanout-run.vitest.ts`). This caller goes before the reader it imports. Verify: `rg -n "provider_cost_usd|providerCostUsd|runSummaryCostUsd|readLineageProviderCostUsd" .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs .skilled/skills/system-deep-loop/runtime/scripts/fanout-merge.cjs .skilled/skills/system-deep-loop/runtime/tests/unit/fanout-run.vitest.ts` prints nothing, and `npm --prefix DL/runtime test -- tests/unit/fanout-run.vitest.ts` exits 0.
+- [ ] T012 [P0] Remove the Claude dispatch cost sidecar, its reader import and its test cases (`.skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs`, `.skilled/skills/system-deep-loop/runtime/tests/unit/dispatch-iteration.vitest.ts`). This caller goes before the reader it imports. Verify: `rg -n "cost\.json|providerCostUsd|sumProviderCostFromLog|costPath" .skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs .skilled/skills/system-deep-loop/runtime/tests/unit/dispatch-iteration.vitest.ts` prints nothing, and `npm --prefix DL/runtime test -- tests/unit/dispatch-iteration.vitest.ts` exits 0.
+- [ ] T013 [P0] Remove the provider cost read and both report fields from the overhead bench and its test (`DL/runtime/scripts/bench-fanout-overhead.cjs`, `DL/runtime/tests/unit/bench-fanout-overhead.vitest.ts`). Verify: `rg -n "provider_cost_usd|providerCostUsd|readProviderCostUsd" DL/runtime/scripts/bench-fanout-overhead.cjs DL/runtime/tests/unit/bench-fanout-overhead.vitest.ts` prints nothing, and `npm --prefix DL/runtime test -- tests/unit/bench-fanout-overhead.vitest.ts` exits 0.
+- [ ] T014 [P0] Remove `sumProviderCostFromLog`, `readLineageProviderCostUsd`, `summarizeProviderCost` and their exports, then delete the provider cost test (`.skilled/skills/system-deep-loop/runtime/scripts/fanout-salvage.cjs`, `.skilled/skills/system-deep-loop/runtime/tests/unit/fanout-provider-cost.vitest.ts`). This reader goes after its callers. Verify: `rg -n "sumProviderCostFromLog|readLineageProviderCostUsd|summarizeProviderCost" DL/runtime/scripts/fanout-salvage.cjs DL/runtime/tests` prints nothing, and `ls DL/runtime/tests/unit/fanout-provider-cost.vitest.ts` exits 1.
+- [ ] T015 [P0] Remove `ExecutorCostSource`, `costSource` and its six literals from the adapter record, the cost-source text from the executor catalog, and the adapter cost fixtures and assertions from its test (`.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts`, `.skilled/skills/system-deep-loop/runtime/feature-catalog/executor/executor-config.md`, `.skilled/skills/system-deep-loop/runtime/tests/unit/executor-adapter-capabilities.vitest.ts`). Verify: `rg -n "costSource|ExecutorCostSource|cost source|cost reader" .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts .skilled/skills/system-deep-loop/runtime/feature-catalog/executor/executor-config.md .skilled/skills/system-deep-loop/runtime/tests/unit/executor-adapter-capabilities.vitest.ts` prints nothing, and `npm --prefix DL/runtime test -- tests/unit/executor-config.vitest.ts tests/unit/executor-adapter-capabilities.vitest.ts` exits 0.
+- [ ] T016 [P0] Remove `--cost-usd`, `costUsd`, `normalizeCostUsd` and `cost_usd` from the run index and every writer and fixture (`DL/runtime/scripts/run-index.cjs`, `DL/runtime/tests/unit/run-index.vitest.ts`, `DL/deep-loop/scripts/loop.cjs`, `DL/deep-loop/scripts/tests/loop.test.cjs`, `DL/runtime/tests/unit/fanout-run.vitest.ts`, `DL/runtime/tests/unit/synthesis-closeout-run-identity.vitest.ts`). Keep a fold case whose input row still carries `cost_usd`, to prove an old row reads. Verify: `rg -n "cost_usd|costUsd|--cost-usd|normalizeCostUsd"` over those six files prints only the old-row fixture, and `npm --prefix DL/runtime test -- tests/unit/run-index.vitest.ts tests/unit/synthesis-closeout-run-identity.vitest.ts` exits 0, then `node --test DL/deep-loop/scripts/tests/` prints `fail 0`.
+- [ ] T017 [P0] Remove the remaining cost fixtures from the stream-json and audit tests (`DL/runtime/tests/unit/fanout-claude-stream-json.vitest.ts`, `DL/runtime/tests/unit/executor-audit.vitest.ts`). Verify: `rg -n "total_cost_usd|sumProviderCostFromLog|provider cost" DL/runtime/tests/unit/fanout-claude-stream-json.vitest.ts DL/runtime/tests/unit/executor-audit.vitest.ts` prints nothing, and `npm --prefix DL/runtime test -- tests/unit/fanout-claude-stream-json.vitest.ts tests/unit/executor-audit.vitest.ts` exits 0.
+- [ ] T018 [P0] Remove the provider cost rows and sentences from the runtime docs and catalogs (`DL/runtime/scripts/README.md`, `DL/runtime/references/script-interface-contract.md`, `DL/runtime/lib/deep-loop/README.md`, `DL/runtime/tests/unit/README.md`, `DL/runtime/feature-catalog/feature-catalog.md`, `DL/runtime/feature-catalog/fanout/fanout-run.md`, `DL/runtime/feature-catalog/fanout/fanout-salvage.md`, `DL/runtime/feature-catalog/fanout/fanout-merge.md`). Verify: `rg -n -i "cost-budget|run-cost-budget|provider_cost_usd|providerCostUsd|cost_usd|costSource|maxCost"` over those eight files prints nothing.
+- [ ] T019 [P0] Remove the cost sidecar claim from the review docs and presentation (`DL/deep-review/references/protocol/loop-protocol.md`, `DL/deep-review/feature-catalog/loop-lifecycle/executor-selection-contract.md`, `.skilled/commands/deep/assets/deep-review-presentation.txt`). Verify: `rg -n -i "cost\.json|providerCostUsd|session cost" DL/deep-review/references/protocol/loop-protocol.md DL/deep-review/feature-catalog/loop-lifecycle/executor-selection-contract.md .skilled/commands/deep/assets/deep-review-presentation.txt` prints nothing.
+
+### WP3: Contracts and the phase 007 note (REQ-004, REQ-005)
+
+- [ ] T020 [P0] Regenerate both compiled deep command contracts after the workflow and presentation edits (`RW/.skilled/commands/deep/assets/compiled/`). Verify: `node DL/runtime/scripts/compile-command-contracts.cjs --command deep/research --write` and `node DL/runtime/scripts/compile-command-contracts.cjs --command deep/review --write` each print a path at exit 0, then `node DL/runtime/scripts/check-contract-drift.cjs` prints `[CONTRACT DRIFT] OK commands=2`.
+- [ ] T021 [P1] Add one note to the phase 007 docs that the cost cap was later removed by this phase (`007-run-budgets-and-recovery/spec.md`, `plan.md`, `tasks.md`, `implementation-summary.md`), without changing their status or task state. Verify: `rg -l "cost cap was later removed by phase 014" specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/007-run-budgets-and-recovery/*.md | wc -l` prints `4`.
+- [ ] T022 [P1] Re-run the survey over both trees and fix every residual hit (`RW/.skilled/skills/system-deep-loop`, `RW/.skilled/commands/deep`). Verify: `rg -l -i "provider_cost_usd|providerCostUsd|maxCostUsd|maxCostReached|costUnknown|cost-budget|run-cost-budget|cost_usd|costUsd" .skilled/skills/system-deep-loop .skilled/commands/deep` prints nothing and exits 1.
 <!-- /ANCHOR:phase-2 -->
 
 ---
 
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
-<!-- FILL: Write one verification task per requirement. Each one runs a command. GOOD: T003 Run both invocations. Verify: `ls logs/archive | wc -l` prints 3 and 10. WEAK: T003 Test everything. -->
 
-- [ ] T008 Test happy path manually (`<file>`). Verify: `<command>` prints <expected output>.
-- [ ] T009 Test edge cases (`<test>`). Verify: `<test command>` exits 0.
-- [ ] T010 Update documentation (`<doc>`). Verify: `rg -n '<term>' <doc>` prints one line.
+- [ ] T023 [P0] Run the targeted runtime files (`DL/runtime`). Verify: `npm --prefix DL/runtime test -- tests/unit/run-index.vitest.ts tests/unit/fanout-run.vitest.ts tests/unit/lifecycle-taxonomy.vitest.ts tests/unit/lifecycle-taxonomy-yaml-parity.vitest.ts tests/unit/dispatch-iteration.vitest.ts tests/unit/executor-config.vitest.ts tests/unit/executor-adapter-capabilities.vitest.ts tests/unit/bench-fanout-overhead.vitest.ts tests/unit/fanout-claude-stream-json.vitest.ts tests/unit/synthesis-closeout-run-identity.vitest.ts` exits 0 with `Test Files` all passed and `fail 0`.
+- [ ] T024 [P0] Run the loop runner suite (`DL/deep-loop/scripts/tests/`). Verify: `node --test DL/deep-loop/scripts/tests/` prints `fail 0` and a `tests` count at or above the T002 baseline.
+- [ ] T025 [P0] Run the full runtime suite against the baseline (`DL/runtime`). Verify: `npm --prefix DL/runtime test` exits 0, or any failure is named as an out-of-scope file and absent from `scratch/baseline.txt`.
+- [ ] T026 [P0] Re-run the contract and mirror checks (`RW`). Verify: `node DL/runtime/scripts/check-contract-drift.cjs` prints `[CONTRACT DRIFT] OK commands=2` and `node .skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/sync-runtime-mirrors.cjs --check` prints `PASS`.
+- [ ] T027 [P0] Prove the kept phase 007 recovery features still work (`DL/runtime/tests/unit/state-log-index.vitest.ts`, `DL/runtime/tests/unit/dispatch-iteration.vitest.ts`). Verify: `npm --prefix DL/runtime test -- tests/unit/state-log-index.vitest.ts tests/unit/dispatch-iteration.vitest.ts` exits 0, and `rg -n "state-log-index|retryOf|maxDispatchAttempts" .skilled/skills/system-deep-loop .skilled/commands/deep` prints the index and retry wiring.
+- [ ] T028 [P0] Close the packet with strict validation (`specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/014-remove-cost-tracking`). Verify: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/014-remove-cost-tracking --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:phase-3 -->
 
 ---
 
 <!-- ANCHOR:completion -->
 ## Completion Criteria
-<!-- FILL: Keep the three completion lines and add the one artifact that proves the phase is done. GOOD: `--keep 3` leaves 3 archives and the suite passes. WEAK: Work is complete. -->
 
 - [ ] All tasks marked `[x]`
 - [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
+- [ ] The sweep prints no file over `.skilled/skills/system-deep-loop` and `.skilled/commands/deep`
+- [ ] The runtime and loop-runner suites pass and `check-contract-drift.cjs` prints OK
+- [ ] Strict validation prints `RESULT: PASSED`
 <!-- /ANCHOR:completion -->
 
 ---
 
 <!-- ANCHOR:cross-refs -->
 ## Cross-References
-<!-- FILL: Name the spec and plan files. Add the decision record when the packet has one. GOOD: Specification: `spec.md`. Plan: `plan.md`. WEAK: See the other docs. -->
 
 - **Specification**: See `spec.md`
 - **Plan**: See `plan.md`
+- **Acceptance criteria**: See `acceptance-criteria.md`
 <!-- /ANCHOR:cross-refs -->
 
 ---
 
 ## Verification Checklist
-<!-- FILL: Fill each checklist section below. GOOD: Each CHK line names the command that answers it. WEAK: The checklist is done. -->
 
 <!-- ANCHOR:protocol -->
 ## Verification Protocol
-<!-- FILL: Keep the three rows and add the rule this packet uses for a blocked task. GOOD: P0 blocks close. P1 needs a recorded reason. WEAK: Follow the priorities. -->
 
 | Priority | Handling | Completion Impact |
 |----------|----------|-------------------|
 | **[P0]** | HARD BLOCKER | Cannot claim done until complete |
 | **[P1]** | Required | Must complete OR get user approval |
 | **[P2]** | Optional | Can defer with documented reason |
+
+A blocked task gets `[B]` and a one-line reason naming the file, dependency or command that blocks it.
 <!-- /ANCHOR:protocol -->
 
 ---
 
 <!-- ANCHOR:pre-impl -->
 ## Pre-Implementation
-<!-- FILL: Write one check per setup fact, each with a command. GOOD: CHK-001 [P0] The start commit is in `goal.md` section 4. WEAK: Setup is ready. -->
 
-- [ ] CHK-001 [P0] Requirements documented in spec.md
-- [ ] CHK-002 [P0] Technical approach defined in plan.md
-- [ ] CHK-003 [P1] Dependencies identified and available
+- [ ] CHK-001 [P0] The 44-file survey is saved in `scratch/sweep.txt` before the first edit. Verify: `wc -l < specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/014-remove-cost-tracking/scratch/sweep.txt` prints `44`.
+- [ ] CHK-002 [P0] The targeted runtime and runner baselines are recorded in `scratch/baseline.txt` before the first edit. Verify: the file holds the `Tests` line from T002 and the `tests`, `pass` and `fail` lines from the runner.
+- [ ] CHK-003 [P1] The phase 007 cap code and phases 008 to 012 provider cost code are present. Verify: T003 prints both paths and the three workflow steps.
 <!-- /ANCHOR:pre-impl -->
 
 ---
 
 <!-- ANCHOR:code-quality -->
 ## Code Quality
-<!-- FILL: Write one check per file rule. A command must answer it. GOOD: CHK-010 [P0] `bash -n scripts/rotate-logs.sh` exits 0. WEAK: Code is clean. -->
 
-- [ ] CHK-010 [P0] Code passes lint/format checks
-- [ ] CHK-011 [P0] No console errors or warnings
-- [ ] CHK-012 [P1] Error handling implemented
-- [ ] CHK-013 [P1] Code follows project patterns
+- [ ] CHK-010 [P0] `node --check` exits 0 for every edited CommonJS script. Verify: `node --check` over `run-index.cjs`, `dispatch-iteration.cjs`, `fanout-run.cjs`, `fanout-merge.cjs`, `fanout-salvage.cjs`, `bench-fanout-overhead.cjs`, `loop.cjs` and `lifecycle-taxonomy.cjs` exits 0.
+- [ ] CHK-011 [P0] The runtime type check exits 0. Verify: `npm --prefix DL/runtime run typecheck` exits 0 with no diagnostics.
+- [ ] CHK-012 [P1] No new comment carries a task id, requirement id, finding id or spec path. Verify: the comment-hygiene checker over every edited code file prints no violation.
+- [ ] CHK-013 [P1] Every edited YAML file still parses. Verify: `python3 -c "import yaml,sys; [yaml.safe_load(open(p)) for p in sys.argv[1:]]" .skilled/commands/deep/assets/deep-research.yaml .skilled/commands/deep/assets/deep-review.yaml` exits 0.
 <!-- /ANCHOR:code-quality -->
 
 ---
 
 <!-- ANCHOR:testing -->
 ## Testing Checklist
-<!-- FILL: Write one check per acceptance criterion. GOOD: CHK-020 [P0] `--keep 3` leaves 3 archives. WEAK: Tests pass. -->
 
-- [ ] CHK-020 [P0] All acceptance criteria met
-- [ ] CHK-021 [P0] Manual testing complete
-- [ ] CHK-022 [P1] Edge cases tested
-- [ ] CHK-023 [P1] Error scenarios validated
+- [ ] CHK-020 [P0] REQ-001 is met: the cap module, CLI, config key, workflow steps and stop value are gone. Verify: T004, T005, T006 and T007 print their empty results and their tests pass.
+- [ ] CHK-021 [P0] REQ-002 is met: no provider dollar figure is written or read. Verify: T011 to T018 print their empty results and their tests pass.
+- [ ] CHK-022 [P1] REQ-003 is met: the taxonomy and both YAML enum lists agree without `maxCostReached`. Verify: the two parity tests pass in T023.
+- [ ] CHK-023 [P1] REQ-004 and REQ-006 are met: the docs, playbook, catalogs and contracts are clean and the sweep is empty. Verify: T020 and T022 print their expected results.
+- [ ] CHK-024 [P0] REQ-005 is met: the state-log digest and retry lineage still pass. Verify: T027 exits 0 and prints their wiring.
 <!-- /ANCHOR:testing -->
 
 ---
 
 <!-- ANCHOR:fix-completeness -->
 ## FIX ADDENDUM: FIX COMPLETENESS
-<!-- FILL: Write this section when the packet fixes a reported finding. Delete it otherwise. GOOD: CHK-FIX-001 [P0] Every finding names one class. WEAK: All findings handled. -->
 
-- [ ] CHK-FIX-001 [P0] Each actionable finding has a finding class: `instance-only`, `class-of-bug`, `cross-consumer`, `algorithmic`, `matrix/evidence`, or `test-isolation`.
-- [ ] CHK-FIX-002 [P0] Same-class producer inventory completed, or instance-only status proven by grep.
-- [ ] CHK-FIX-003 [P0] Consumer inventory completed for changed helpers, policies, schema fields, response fields, docs, and tests.
-- [ ] CHK-FIX-004 [P0] Security/path/parser/redaction fixes include adversarial table tests for delimiter, joined-input, outside-root, no-op, and fallback cases.
-- [ ] CHK-FIX-005 [P1] Matrix axes and row count are listed before completion is claimed.
-- [ ] CHK-FIX-006 [P1] Hostile env/global-state variant executed when tests or code read process-wide state.
-- [ ] CHK-FIX-007 [P1] Evidence is pinned to a fix SHA or explicit diff range, not a moving branch-relative range.
+- [ ] CHK-FIX-001 [P0] Every removed symbol has a finding class: cap code and stop reasons `cross-consumer`, provider readers and run row `cross-consumer`, docs and playbook `instance-only`.
+- [ ] CHK-FIX-002 [P0] The same-class producer inventory is complete before the first removal. Verify: the plan's `rg` inventory lists every cap and provider cost producer, and the T001 sweep holds 44 files.
+- [ ] CHK-FIX-003 [P0] The consumer inventory is complete for `sumProviderCostFromLog`, `readLineageProviderCostUsd`, `summarizeProviderCost`, `appendFanoutRunRow` and `STOP_REASONS`. Verify: `rg -n` over each symbol before its deletion prints only the callers the tasks remove.
+- [ ] CHK-FIX-004 [P0] The old-artifact case is covered: a run index row that still carries `cost_usd` folds without error, and an old summary that still carries `provider_cost_usd` is read and the field ignored. Verify: the run-index old-row fixture and the fan-out summary reader case pass in T023.
+- [ ] CHK-FIX-005 [P1] The matrix is listed before completion: config, workflow step, module, CLI, summary, sidecar, run index, adapter, bench, catalog, playbook, README, reference and contract, each for new and old artifacts.
+- [ ] CHK-FIX-006 [P1] No test is deleted beyond `run-cost-budget.vitest.ts`, `fanout-provider-cost.vitest.ts` and the DR-079 scenario. Verify: the final diff names only those three deletions.
+- [ ] CHK-FIX-007 [P1] Evidence names the commit and the command output, not a moving branch. Verify: the closeout records the phase commit and the last sweep line.
 <!-- /ANCHOR:fix-completeness -->
 
 ---
 
 <!-- ANCHOR:security -->
 ## Security
-<!-- FILL: Write one check per security surface. Write `N/A` with a reason when none applies. GOOD: CHK-030 [P0] `scripts/rotate-logs.sh` reads no credential. WEAK: Security is fine. -->
 
-- [ ] CHK-030 [P0] No hardcoded secrets
-- [ ] CHK-031 [P0] Input validation implemented
-- [ ] CHK-032 [P1] Auth/authz working correctly
+- [ ] CHK-030 [P0] No removed path writes a cost, a provider payload or a ledger path after the edits. Verify: the sweep in T022 is empty and the runtime suite passes.
+- [ ] CHK-031 [P0] The command parser accepts no removed flag. Verify: `node DL/runtime/scripts/run-index.cjs append --cost-usd 1` exits 2 with an unknown-option message.
+- [ ] CHK-032 [P1] Input validation on the surviving run-index flags still works. Verify: `node DL/runtime/scripts/run-index.cjs list --limit nope` exits 2.
 <!-- /ANCHOR:security -->
 
 ---
 
 <!-- ANCHOR:docs -->
 ## Documentation
-<!-- FILL: Write one check per document that must agree. GOOD: CHK-040 [P1] `spec.md` and `tasks.md` both name `--keep <n>`. WEAK: Docs are updated. -->
 
-- [ ] CHK-040 [P1] Spec/plan/tasks synchronized
-- [ ] CHK-041 [P1] Code comments adequate
-- [ ] CHK-042 [P2] README updated (if applicable)
+- [ ] CHK-040 [P1] `spec.md`, `plan.md` and `tasks.md` name the same surfaces and no cost feature as current. Verify: `rg -n -i "maxCostUsd|provider_cost_usd|cost_usd"` over the three docs prints only removal statements.
+- [ ] CHK-041 [P1] The playbook index and the catalog indexes agree with the deleted files. Verify: T009 prints the two corrected counts, and no link points at `capped-run-cost-stop.md`.
+- [ ] CHK-042 [P2] The phase 007 docs carry the removal note with no status change. Verify: T021 prints `4`.
 <!-- /ANCHOR:docs -->
 
 ---
 
 <!-- ANCHOR:file-org -->
 ## File Organization
-<!-- FILL: Write one check per file location rule. GOOD: CHK-050 [P1] Test copies live under `scratch/test/`. WEAK: Files are organized. -->
 
-- [ ] CHK-050 [P1] Temp files in scratch/ only
-- [ ] CHK-051 [P1] scratch/ cleaned before completion
+- [ ] CHK-050 [P1] Scratch files live only under this packet's `scratch/`. Verify: `ls -A specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/014-remove-cost-tracking/scratch` lists `sweep.txt`, `baseline.txt` and `.gitkeep` only.
+- [ ] CHK-051 [P1] No deleted file leaves an empty directory or a dangling symlink. Verify: `find .skilled/skills/system-deep-loop/runtime/lib/deep-loop .skilled/skills/system-deep-loop/runtime/scripts -maxdepth 1 -type d -empty` prints nothing.
 <!-- /ANCHOR:file-org -->
 
 ---
 
 <!-- ANCHOR:summary -->
 ## Verification Summary
-<!-- FILL: Count the boxes by priority and write the three totals. GOOD: P0 12, P1 13, P2 1. WEAK: Most items done. -->
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | [X] | [ ]/[X] |
-| P1 Items | [Y] | [ ]/[Y] |
-| P2 Items | [Z] | [ ]/[Z] |
+| P0 Items | 12 | 0/12 |
+| P1 Items | 14 | 0/14 |
+| P2 Items | 1 | 0/1 |
 
 **Verification Date**: 2026-12-14
 <!-- /ANCHOR:summary -->
 
 ---
-
-
-

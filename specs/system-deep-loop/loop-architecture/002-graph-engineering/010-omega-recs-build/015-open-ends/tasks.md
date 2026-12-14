@@ -1,10 +1,12 @@
 ---
 title: "Tasks: Phase 15: open-ends"
-description: "Task Format: T### [P?] Description (file path). Verify: <command> prints <expected output>"
+description: "Ordered tasks for the four open ends: the report index rows the drift parser reads, the operator decisions behind the main merge and the follow-up, the root folder content check, and the comment-hygiene exemption recorded as out of scope. Every task names its file, its REQ and a command whose output proves it."
 trigger_phrases:
   - "open ends tasks"
+  - "report index tasks"
+  - "main merge decision tasks"
 importance_tier: "normal"
-contextType: "general"
+contextType: "implementation"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: tasks-core | v2.4 -->
 # Tasks: Phase 15: open-ends
@@ -15,7 +17,6 @@ contextType: "general"
 
 <!-- ANCHOR:notation -->
 ## Task Notation
-<!-- FILL: Keep the prefix table and add the two shell variables this task list uses. GOOD: `R` is `scripts/rotate-logs.sh`. `A` is `logs/archive/`. WEAK: Variables are defined below. -->
 
 | Prefix | Meaning |
 |--------|---------|
@@ -23,73 +24,76 @@ contextType: "general"
 | `[x]` | Completed |
 | `[P]` | Parallelizable |
 | `[B]` | Blocked |
+| `[P0]` | Priority tag: hard blocker |
+| `[P1]` | Priority tag: required |
+| `[P2]` | Priority tag: optional |
 
 **Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
+
+Three shell variables shorten the commands below. `DL` is `.skilled/skills/system-deep-loop`. `DRIFT` is `node .skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs`. `PKT` is `specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/015-open-ends`. Write each one out in full when running a task.
 <!-- /ANCHOR:notation -->
 
 ---
 
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
-<!-- FILL: Replace the sample tasks with the real setup steps. Each task names a file and a verify command. GOOD: T001 Confirm `logs/archive/` holds 10 archives. Verify: `ls logs/archive | wc -l` prints 10. WEAK: T001 Set up the project. -->
 
-- [ ] T001 Create project structure (`<folder>`). Verify: `ls <folder>` lists it.
-- [ ] T002 Install dependencies (`<manifest>`). Verify: `<install command>` exits 0.
-- [ ] T003 [P] Configure development tools (`<config>`). Verify: `<tool> --version` exits 0.
+- [ ] T001 [P0] Reproduce the failing full run and the passing facts run, and record the nine report folders against the five index links (`DL/runtime/scripts/check-documentation-drift.cjs`, `DL/benchmark/reports/README.md`). REQ-001. Verify: `node .skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs | grep -c 'report index mismatch'` prints `1`, and `node .skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs --facts` exits 0 with `"errors": []`.
+- [ ] T002 [P0] Record the merge and executor facts the decision rows cite (`PKT/../decision-record.md`, `DL/runtime/lib/deep-loop/executor-config.ts`). REQ-002. Verify: `git log -1 --format=%s bb7e92c2b35` prints `merge(system-deep-loop): bring main into the omega recommendations build`, and `sed -n '/EXECUTOR_KINDS/,/as const/p' .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts | grep -c "'cli-"` prints `5`.
+- [ ] T003 [P0] Re-read each of the four 2026-12-13 loop-conversation run folders' `source.md` and `results.csv`, and write one line per folder with its executed date, runtime, result and verdict (`DL/benchmark/reports/2026-12-13--manual-testing-playbook--loop-conversations-*/`, `PKT/scratch/report-rows.txt`). REQ-001. Verify: `grep -c '15 PASS' specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/015-open-ends/scratch/report-rows.txt` prints `4`.
 <!-- /ANCHOR:phase-1 -->
 
 ---
 
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
-<!-- FILL: Write one implementation task per file change. Add a `Verify:` line with the command and its expected output. GOOD: T002 Add the `--keep <n>` branch. Verify: `--keep 3` leaves 3 archives. WEAK: T002 Implement the feature. -->
 
-- [ ] T004 [YOUR_VALUE_HERE: Implement core feature 1]
-- [ ] T005 [YOUR_VALUE_HERE: Implement core feature 2]
-- [ ] T006 [YOUR_VALUE_HERE: Implement core feature 3]
-- [ ] T007 [YOUR_VALUE_HERE: Add error handling]
+- [ ] T004 [P0] Relink the four 2026-12-13 loop-conversation rows' Folder cell from `./<folder>/README.md` to `./<folder>/` and keep each row's other cells as T003 read them, leaving the other five rows unchanged (`DL/benchmark/reports/README.md`). REQ-001. Verify: `node .skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs` exits 0 and prints `"errors": []`, and `node -e "const fs=require('fs');const m=fs.readFileSync('.skilled/skills/system-deep-loop/benchmark/reports/README.md','utf8').match(/\]\((\.\/[^)]+\/)\)/gu)||[];console.log(m.length)"` prints `9`.
+- [ ] T005 [P1] Append Q007 with the main-merge answer `Resolve, then push` and its 21-conflict context, plus Q008 calibration on three DeepSeek Flash legs, Q009 remove all cost tracking and Q010 work on the current branch, to the operator decision table after Q006 (`PKT/../decision-record.md`). REQ-002. Verify: `rg -c '^\| Q0(07|08|09|10) \|' specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/decision-record.md` prints `4`.
+- [ ] T006 [P1] Add the verbatim appendix answers for Q007 to Q010 under `## Appendix: Verbatim Operator Answers`, one `### QNNN` heading and one fenced answer each, matching the Q001 to Q006 shape (`PKT/../decision-record.md`). REQ-002. Verify: `rg -c '^### Q0(07|08|09|10)$' specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/decision-record.md` prints `4`, and `rg -c 'Resolve, then push' specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/decision-record.md` prints `2`.
+- [ ] T007 [P1] Count the root `.cursor` and `.dsh` folders' files and symlinks, record both paths and the count, and remove a folder with `rmdir` only when its own count is zero (`PKT/scratch/open-ends-facts.txt`, worktree root `.cursor/`, `.dsh/`). REQ-003. Verify: `find .cursor .dsh \( -type f -o -type l \) | wc -l` prints `6`, and `rg -c '\.cursor|\.dsh' specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/015-open-ends/scratch/open-ends-facts.txt` prints `2` or more.
+- [ ] T008 [P1] Record that the closure suite's comment-hygiene exemption for merged-in main content is out of scope, run the checker over this phase's Markdown files and leave both gate files untouched (`PKT/scratch/open-ends-facts.txt`, `DL/../sk-code/sk-code-quality/scripts/check-comment-hygiene.sh`, `.skilled/scripts/git-hooks/pre-commit`). REQ-004. Verify: `git status --porcelain .skilled/skills/sk-code/sk-code-quality/scripts/check-comment-hygiene.sh .skilled/scripts/git-hooks/pre-commit` prints nothing, and `./.skilled/skills/sk-code/sk-code-quality/scripts/check-comment-hygiene.sh -- .skilled/skills/system-deep-loop/benchmark/reports/README.md specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/decision-record.md` exits 2 with no finding line.
 <!-- /ANCHOR:phase-2 -->
 
 ---
 
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
-<!-- FILL: Write one verification task per requirement. Each one runs a command. GOOD: T003 Run both invocations. Verify: `ls logs/archive | wc -l` prints 3 and 10. WEAK: T003 Test everything. -->
 
-- [ ] T008 Test happy path manually (`<file>`). Verify: `<command>` prints <expected output>.
-- [ ] T009 Test edge cases (`<test>`). Verify: `<test command>` exits 0.
-- [ ] T010 Update documentation (`<doc>`). Verify: `rg -n '<term>' <doc>` prints one line.
+- [ ] T009 [P0] Rerun the full documentation drift check and the facts check on the live tree (`DL/runtime/scripts/check-documentation-drift.cjs`). REQ-001. Verify: `node .skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs` exits 0 and prints `"errors": []`, and `node .skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs --facts` prints the same.
+- [ ] T010 [P1] Reconcile the decision table and the appendix ids one more time (`PKT/../decision-record.md`). REQ-002. Verify: `diff <(rg -o '^### (Q0[0-9]+)$' -r '$1' specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/decision-record.md | sort) <(rg -o '^\| (Q0[0-9]+) \|' -r '$1' specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/decision-record.md | sort)` prints nothing and exits 0.
+- [ ] T011 [P1] Recheck both root folders after every edit and confirm the conditional removal was not taken while content exists (`worktree root .cursor/`, `.dsh/`). REQ-003. Verify: `find .cursor .dsh \( -type f -o -type l \) | wc -l` prints `6`.
+- [ ] T012 [P1] Close the packet with strict validation (`PKT`). REQ-001, REQ-002, REQ-003, REQ-004. Verify: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/015-open-ends --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:phase-3 -->
 
 ---
 
 <!-- ANCHOR:completion -->
 ## Completion Criteria
-<!-- FILL: Keep the three completion lines and add the one artifact that proves the phase is done. GOOD: `--keep 3` leaves 3 archives and the suite passes. WEAK: Work is complete. -->
 
 - [ ] All tasks marked `[x]`
 - [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
+- [ ] Manual verification passed: the full drift run prints `"errors": []`, the four decision rows match their appendix entries and the root folder count is six
 <!-- /ANCHOR:completion -->
 
 ---
 
 <!-- ANCHOR:cross-refs -->
 ## Cross-References
-<!-- FILL: Name the spec and plan files. Add the decision record when the packet has one. GOOD: Specification: `spec.md`. Plan: `plan.md`. WEAK: See the other docs. -->
 
 - **Specification**: See `spec.md`
 - **Plan**: See `plan.md`
+- **Acceptance criteria**: See `acceptance-criteria.md`
+- **Parent decisions**: See `../decision-record.md`
+- **Report index**: See `.skilled/skills/system-deep-loop/benchmark/reports/README.md`
 <!-- /ANCHOR:cross-refs -->
 
 ---
 
 ## Verification Checklist
-<!-- FILL: Fill each checklist section below. GOOD: Each CHK line names the command that answers it. WEAK: The checklist is done. -->
 
 <!-- ANCHOR:protocol -->
 ## Verification Protocol
-<!-- FILL: Keep the three rows and add the rule this packet uses for a blocked task. GOOD: P0 blocks close. P1 needs a recorded reason. WEAK: Follow the priorities. -->
 
 | Priority | Handling | Completion Impact |
 |----------|----------|-------------------|
@@ -102,100 +106,90 @@ contextType: "general"
 
 <!-- ANCHOR:pre-impl -->
 ## Pre-Implementation
-<!-- FILL: Write one check per setup fact, each with a command. GOOD: CHK-001 [P0] The start commit is in `goal.md` section 4. WEAK: Setup is ready. -->
 
-- [ ] CHK-001 [P0] Requirements documented in spec.md
-- [ ] CHK-002 [P0] Technical approach defined in plan.md
-- [ ] CHK-003 [P1] Dependencies identified and available
+- [ ] CHK-001 [P0] Requirements documented in `spec.md`. Verify: `rg -c '^\| REQ-00[1-4] \|' spec.md` prints `4`.
+- [ ] CHK-002 [P0] Technical approach defined in `plan.md`. Verify: `rg -c '^## 4\. IMPLEMENTATION PHASES' plan.md` prints `1`.
+- [ ] CHK-003 [P1] The baseline drift failure is recorded before the first edit. Verify: `rg -c 'report index mismatch' spec.md` prints at least `1`.
 <!-- /ANCHOR:pre-impl -->
 
 ---
 
 <!-- ANCHOR:code-quality -->
 ## Code Quality
-<!-- FILL: Write one check per file rule. A command must answer it. GOOD: CHK-010 [P0] `bash -n scripts/rotate-logs.sh` exits 0. WEAK: Code is clean. -->
 
-- [ ] CHK-010 [P0] Code passes lint/format checks
-- [ ] CHK-011 [P0] No console errors or warnings
-- [ ] CHK-012 [P1] Error handling implemented
-- [ ] CHK-013 [P1] Code follows project patterns
+- [ ] CHK-010 [P0] No checker, hook or runtime code changed. Verify: `git status --porcelain .skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs .skilled/skills/sk-code/sk-code-quality/scripts/check-comment-hygiene.sh .skilled/scripts/git-hooks/pre-commit` prints nothing.
+- [ ] CHK-011 [P0] The phase diff touches Markdown only. Verify: `git diff --name-only HEAD -- .skilled/skills/system-deep-loop/benchmark/reports/README.md specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/decision-record.md | rg -v '\.md$'` prints nothing.
+- [ ] CHK-012 [P1] The README keeps its row grammar and every local link resolves. Verify: `node .skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs` prints `"errors": []`.
+- [ ] CHK-013 [P1] The decision rows follow the existing Q shape. Verify: `rg -c '^\| Q0(07|08|09|10) \|' ../decision-record.md` prints `4`.
 <!-- /ANCHOR:code-quality -->
 
 ---
 
 <!-- ANCHOR:testing -->
 ## Testing Checklist
-<!-- FILL: Write one check per acceptance criterion. GOOD: CHK-020 [P0] `--keep 3` leaves 3 archives. WEAK: Tests pass. -->
 
-- [ ] CHK-020 [P0] All acceptance criteria met
-- [ ] CHK-021 [P0] Manual testing complete
-- [ ] CHK-022 [P1] Edge cases tested
-- [ ] CHK-023 [P1] Error scenarios validated
+- [ ] CHK-020 [P0] The full drift run exits 0. Verify: `node .skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs` prints `"errors": []`.
+- [ ] CHK-021 [P0] All nine report folders parse as index links. Verify: `node -e "const fs=require('fs');const m=fs.readFileSync('.skilled/skills/system-deep-loop/benchmark/reports/README.md','utf8').match(/\]\((\.\/[^)]+\/)\)/gu)||[];console.log(m.length)"` prints `9`.
+- [ ] CHK-022 [P0] The four decision rows and four appendix entries agree. Verify: `rg -c '^### Q0(07|08|09|10)$' ../decision-record.md` prints `4`.
+- [ ] CHK-023 [P1] Both root folders stay because each holds content. Verify: `find .cursor .dsh \( -type f -o -type l \) | wc -l` prints `6`.
+- [ ] CHK-024 [P1] The comment-hygiene checker raises no finding over the phase's Markdown. Verify: `./.skilled/skills/sk-code/sk-code-quality/scripts/check-comment-hygiene.sh -- .skilled/skills/system-deep-loop/benchmark/reports/README.md ../decision-record.md` exits `2` with no finding line.
 <!-- /ANCHOR:testing -->
 
 ---
 
 <!-- ANCHOR:fix-completeness -->
 ## FIX ADDENDUM: FIX COMPLETENESS
-<!-- FILL: Write this section when the packet fixes a reported finding. Delete it otherwise. GOOD: CHK-FIX-001 [P0] Every finding names one class. WEAK: All findings handled. -->
 
-- [ ] CHK-FIX-001 [P0] Each actionable finding has a finding class: `instance-only`, `class-of-bug`, `cross-consumer`, `algorithmic`, `matrix/evidence`, or `test-isolation`.
-- [ ] CHK-FIX-002 [P0] Same-class producer inventory completed, or instance-only status proven by grep.
-- [ ] CHK-FIX-003 [P0] Consumer inventory completed for changed helpers, policies, schema fields, response fields, docs, and tests.
-- [ ] CHK-FIX-004 [P0] Security/path/parser/redaction fixes include adversarial table tests for delimiter, joined-input, outside-root, no-op, and fallback cases.
-- [ ] CHK-FIX-005 [P1] Matrix axes and row count are listed before completion is claimed.
-- [ ] CHK-FIX-006 [P1] Hostile env/global-state variant executed when tests or code read process-wide state.
-- [ ] CHK-FIX-007 [P1] Evidence is pinned to a fix SHA or explicit diff range, not a moving branch-relative range.
+- [ ] CHK-FIX-001 [P0] Each of the four open ends names its finding class in `spec.md`: instance-only for the four links, cross-consumer for the decision record, matrix/evidence for the folder check and instance-only for the out-of-scope gate decision. Verify: `rg -c '^\| REQ-00[1-4] \|' spec.md` prints `4`.
+- [ ] CHK-FIX-002 [P0] Producer inventory completed: every row link the parser reads is listed. Verify: `rg -c '^\| ([0-9]{4}-[0-9]{2}-[0-9]{2}|baseline) \|' .skilled/skills/system-deep-loop/benchmark/reports/README.md` prints `9`.
+- [ ] CHK-FIX-003 [P0] Consumer inventory completed: the index parser is the only reader of the changed cell. Verify: `rg -c 'indexedReportFolders' .skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs` prints `3`.
+- [ ] CHK-FIX-004 [P0] No path, parser or redaction code changed, so no adversarial table applies. Verify: `git diff --name-only HEAD -- .skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs` prints nothing.
+- [ ] CHK-FIX-005 [P1] Matrix axes are listed before completion is claimed: four rows times four cells, two folder outcomes and one gate outcome. Verify: `rg -c 'Matrix axes' plan.md` prints `1`.
+- [ ] CHK-FIX-006 [P1] No process-wide env or global state is read, so no hostile-env variant applies. Verify: `rg -n 'process\.env' .skilled/skills/system-deep-loop/benchmark/reports/README.md` prints nothing.
+- [ ] CHK-FIX-007 [P1] Evidence is pinned to the baseline commit in `plan.md`, not a moving branch range. Verify: `rg -n '486b78914ef' plan.md` prints one line.
 <!-- /ANCHOR:fix-completeness -->
 
 ---
 
 <!-- ANCHOR:security -->
 ## Security
-<!-- FILL: Write one check per security surface. Write `N/A` with a reason when none applies. GOOD: CHK-030 [P0] `scripts/rotate-logs.sh` reads no credential. WEAK: Security is fine. -->
 
-- [ ] CHK-030 [P0] No hardcoded secrets
-- [ ] CHK-031 [P0] Input validation implemented
-- [ ] CHK-032 [P1] Auth/authz working correctly
+- [ ] CHK-030 [P0] The diff holds no secret value. Verify: `git diff -U0 HEAD | rg -n -i '(api[_-]?key|password|secret)[[:space:]]*[:=]'` prints nothing.
+- [ ] CHK-031 [P0] No write lands outside the three listed files. Verify: `git status --porcelain -- .skilled/skills/system-deep-loop/benchmark/reports/README.md specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/decision-record.md | rg -v '^ M|^M '` prints nothing.
+- [ ] CHK-032 [P1] No auth or authz surface changes. Verify: `git diff --name-only HEAD -- .skilled/skills/system-deep-loop/runtime/lib | rg -i 'auth'` prints nothing.
 <!-- /ANCHOR:security -->
 
 ---
 
 <!-- ANCHOR:docs -->
 ## Documentation
-<!-- FILL: Write one check per document that must agree. GOOD: CHK-040 [P1] `spec.md` and `tasks.md` both name `--keep <n>`. WEAK: Docs are updated. -->
 
-- [ ] CHK-040 [P1] Spec/plan/tasks synchronized
-- [ ] CHK-041 [P1] Code comments adequate
-- [ ] CHK-042 [P2] README updated (if applicable)
+- [ ] CHK-040 [P1] Every requirement appears in `spec.md`, `tasks.md` and `acceptance-criteria.md`. Verify: `rg -l 'REQ-004' spec.md tasks.md acceptance-criteria.md | wc -l` prints `3`.
+- [ ] CHK-041 [P1] The report index names no task, requirement, finding or spec path. Verify: `rg -n 'T0[0-9]{2}|REQ-0|AC-0|CHK-|specs/' .skilled/skills/system-deep-loop/benchmark/reports/README.md` prints nothing.
+- [ ] CHK-042 [P2] The four new rows keep the dated row shape. Verify: `rg -c '^\| 2026-12-13 \|' .skilled/skills/system-deep-loop/benchmark/reports/README.md` prints `4`.
 <!-- /ANCHOR:docs -->
 
 ---
 
 <!-- ANCHOR:file-org -->
 ## File Organization
-<!-- FILL: Write one check per file location rule. GOOD: CHK-050 [P1] Test copies live under `scratch/test/`. WEAK: Files are organized. -->
 
-- [ ] CHK-050 [P1] Temp files in scratch/ only
-- [ ] CHK-051 [P1] scratch/ cleaned before completion
+- [ ] CHK-050 [P1] The phase notes live in the packet's `scratch/` only. Verify: `ls scratch` prints `open-ends-facts.txt` and `report-rows.txt`.
+- [ ] CHK-051 [P1] No temporary file sits beside the changed files. Verify: `git status --porcelain --untracked-files=all -- .skilled/skills/system-deep-loop/benchmark/reports/README.md specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/decision-record.md | rg '^\?\?'` prints nothing.
 <!-- /ANCHOR:file-org -->
 
 ---
 
 <!-- ANCHOR:summary -->
 ## Verification Summary
-<!-- FILL: Count the boxes by priority and write the three totals. GOOD: P0 12, P1 13, P2 1. WEAK: Most items done. -->
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | [X] | [ ]/[X] |
-| P1 Items | [Y] | [ ]/[Y] |
-| P2 Items | [Z] | [ ]/[Z] |
+| P0 Items | 13 | [ ]/13 |
+| P1 Items | 12 | [ ]/12 |
+| P2 Items | 1 | [ ]/1 |
 
 **Verification Date**: 2026-12-14
 <!-- /ANCHOR:summary -->
 
 ---
-
-
-

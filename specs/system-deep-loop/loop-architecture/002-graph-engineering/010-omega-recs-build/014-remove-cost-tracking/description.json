@@ -1,9 +1,13 @@
 {
   "specFolder": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/014-remove-cost-tracking",
-  "description": "Phase 14: remove-cost-tracking",
+  "description": "Phase 14 removes the research run cost cap and every provider dollar figure from system-deep-loop while keeping the state-log digest index and retry lineage.",
   "keywords": [
     "phase",
-    "remove-cost-tracking"
+    "remove-cost-tracking",
+    "maxCostUsd",
+    "provider cost",
+    "stop reasons",
+    "playbook"
   ],
   "lastUpdated": "2026-12-14T12:50:22.209Z",
   "specId": "014",

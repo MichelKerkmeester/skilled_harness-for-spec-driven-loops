@@ -1,34 +1,36 @@
 ---
-title: "Feature Specification: Phase 13: deepseek-calibration-legs"
-description: "[YOUR_VALUE_HERE: What is broken, missing, or inefficient? 2-3 sentences describing the specific pain point.]"
+title: "Feature Specification: DeepSeek Flash Calibration Legs"
+description: "The behavior benchmark runs five legs and none is DeepSeek V4.1 Flash, while every OpenCode leg refuses a command-kind scenario. Phase 010's live /deep:loop binding run and its three-scenario calibration round therefore never ran, so no live outcome evidence exists on the three Flash dispatch routes the operator now authorizes."
 trigger_phrases:
-  - "deepseek calibration legs"
-  - "phase 13 deepseek calibration legs"
-importance_tier: "normal"
-contextType: "general"
+  - "deepseek flash calibration legs"
+  - "opencode-go flash leg"
+  - "vibe flash leg"
+  - "pi openscale flash leg"
+  - "command-kind scenario start"
+importance_tier: "important"
+contextType: "implementation"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: spec-core | v2.4 -->
-# Feature Specification: Phase 13: deepseek-calibration-legs
+# Feature Specification: DeepSeek Flash Calibration Legs
 
 <!-- SPECKIT_LEVEL: 2 -->
 ---
 
 <!-- ANCHOR:metadata -->
 ## 1. METADATA
-<!-- FILL: Fill every row: level, priority, status, date and branch. Use the real branch name. GOOD: Priority P1. Status Draft. Branch `feat/rotate-logs-keep`. WEAK: Priority TBD. Status maybe. -->
 
 | Field | Value |
 |-------|-------|
 | **Level** | 2 |
-| **Priority** | [YOUR_VALUE_HERE: P0/P1/P2] |
+| **Priority** | P1 |
 | **Status** | Draft |
 | **Created** | 2026-12-14 |
-| **Branch** | `scaffold/013-deepseek-calibration-legs` |
+| **Branch** | `worktrees/726-omega-recs-build` |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 13 of 15 |
 | **Predecessor** | 012-doc-truth-and-run-scheduling |
 | **Successor** | 014-remove-cost-tracking |
-| **Handoff Criteria** | [To be defined during planning] |
+| **Handoff Criteria** | Every criterion in `acceptance-criteria.md` is `Met`, the behavior-benchmark suites pass at or above their recorded baseline, the T004 binding transcripts and the nine-cell calibration results exist under the packet's `evidence/` folder, phase 010's T004 and T032 are closed with that evidence, and strict validation prints `RESULT: PASSED` |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -36,78 +38,117 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 13** of the Omega follow-ups: DeepSeek Flash calibration legs, cost tracking removal and open ends specification.
+This is **Phase 13** of the follow-up phases of `010-omega-recs-build`. It runs after phase 012 in the parent map because the twelve original phases build first. It also needs phase 010, whose outcome fixtures, sealed keys and `outcome` result section it runs, and phase 001, whose `--no-review` stop rule the loop cell uses. Phase 011's `provenance` block is read by the evidence index and is not reshaped here.
 
-**Scope Boundary**: [To be defined during planning]
+**Scope Boundary**: Three benchmark legs for DeepSeek V4.1 Flash, one command-kind start rule, the live T004 and T032 runs on those legs, and the closure of phase 010's two open tasks. No runtime executor kind changes, no new outcome fixture, no scoring change and no cost-tracking work.
 
 **Dependencies**:
-- [To be defined during planning]
+- Phase 010 (R9), which adds `outcome-score.cjs`, the three fixtures, their sealed keys and the `outcome` section this phase reads unchanged.
+- Phase 001 (R5), which adds the review gate. `LPO-001` passes `--no-review`, and phase 001 is the phase that defines that opt-out.
+- The `cli-opencode`, `cli-mistral-vibe` and `cli-pi` dispatch contracts, which own the argv, the preflight and the credential rules for each route.
+- The OpenCode Go provider login, the Vibe sign-in key in the macOS keychain item `ai.mistral.vibe`, and the OpenScale plan key. This phase reads them and never stores or prints a credential value.
+- The two-slot OpenScale lock at `.skilled/skills/system-cli-orchestration/cli-pi/scripts/openscale-slot.sh`, which caps OpenScale at two concurrent requests machine-wide.
 
 **Deliverables**:
-- [To be defined during planning]
+- Three new `LEG_TABLE` entries named `opencode-go-flash`, `vibe-flash` and `pi-openscale-flash`, with per-leg argv, environment and working-directory handling.
+- A command-kind start rule that keeps `claude-cli` on its slash prompt, starts every other leg by inlining the command document, and records which start ran.
+- Tests for the three argv shapes, the Vibe key path, the Pi slot wrapper and the two command starts.
+- Documentation in the behavior-benchmark `README.md`, `framework.md` and `tests/README.md`.
+- Three T004 binding runs and nine T032 calibration results under this packet's `evidence/` folder.
+- Phase 010's T004 and T032 amended to the three legs and closed with that evidence.
 <!-- /ANCHOR:phase-context -->
 
 ---
 
 <!-- ANCHOR:problem -->
 ## 2. PROBLEM & PURPOSE
-<!-- FILL: State the problem in two sentences: what breaks, and for whom. GOOD: The rotate-logs script never deletes old archives, so a host that copies `logs/archive` fills its disk. WEAK: The script has issues with output. -->
 
 ### Problem Statement
-[YOUR_VALUE_HERE: What is broken, missing, or inefficient? 2-3 sentences describing the specific pain point.]
+The behavior benchmark's `LEG_TABLE` holds five legs, `deepseek`, `glm-max`, `gpt-fast-med`, `gpt-fast-high` and `claude-cli`, and none of them is DeepSeek V4.1 Flash [SOURCE: .skilled/skills/system-deep-loop/shared/behavior-benchmark/behavior-bench-run.cjs:62-68]. `buildSpawnArgs` throws for every OpenCode leg when a scenario's `invocation.kind` is `command`, because `opencode run` neither expands slash text nor has a registered-command flag, and only `claude-cli` turns `deep/loop` into `/deep:loop` on the prompt [SOURCE: .skilled/skills/system-deep-loop/shared/behavior-benchmark/behavior-bench-run.cjs:74-101]. Phase 010 therefore left its live `/deep:loop` binding run (T004) and its three-scenario calibration round (T032) open, because the only leg that could start the command was the `claude-cli` leg the operator excluded, and no leg ran the three DeepSeek Flash routes the operator uses today [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/010-outcome-quality-fixtures/tasks.md:41] [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/010-outcome-quality-fixtures/tasks.md:97]. The deep-loop hub can therefore show no live outcome evidence on those routes, and the command-kind start path is untested everywhere except the one excluded leg.
 
 ### Purpose
-[YOUR_VALUE_HERE: One-sentence outcome statement. What does success look like?]
+Add the three Flash legs, define and label how a command-kind scenario starts on each, and run phase 010's binding and calibration checks on all three so the two open tasks close on real transcripts and result files.
 <!-- /ANCHOR:problem -->
 
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
-<!-- FILL: Run the command this change affects and paste the command and its verbatim output. Quote every number the spec states about current behavior from this block. Write `N/A:` and a reason when no command applies. GOOD: `bash scripts/rotate-logs.sh` with 10 archives, then `ls logs/archive | wc -l` prints 10. WEAK: The script deletes old logs. -->
+
 ```text
-[YOUR_VALUE_HERE: command and its verbatim output]
+$ node -e "const b=require('./.skilled/skills/system-deep-loop/shared/behavior-benchmark/behavior-bench-run.cjs'); console.log('legs: '+Object.keys(b.LEG_TABLE).join(',')); try { b.buildSpawnArgs('deepseek', {prompt:'p', invocation:{kind:'command',command:'deep/loop'}}); } catch (e) { console.log('command-kind: '+e.message); } console.log('claude command: '+JSON.stringify(b.buildSpawnArgs('claude-cli', {prompt:'p', invocation:{kind:'command',command:'deep/loop'}})));"
+legs: deepseek,glm-max,gpt-fast-med,gpt-fast-high,claude-cli
+command-kind: leg deepseek cannot run command-kind scenario deep/loop: OpenCode run cannot start a registered command
+claude command: ["claude","-p","--output-format","stream-json","--verbose","--dangerously-skip-permissions","/deep:loop p"]
+$ node .skilled/skills/system-deep-loop/shared/behavior-benchmark/tests/behavior-bench-run.test.cjs
+behavior-bench-run.test.cjs: all assertions passed
 ```
+
+The table holds five legs and no DeepSeek Flash route. The only command-kind start is the `claude-cli` slash prompt; every OpenCode leg throws before spawn. The runner suite passes today. These are the baseline the new legs and the new start rule are measured against.
 <!-- /ANCHOR:measured-behavior -->
 
 ---
 
 <!-- ANCHOR:scope -->
 ## 3. SCOPE
-<!-- FILL: List three to five things this change does, each starting with a verb. Before you list a new file, module, option, layer or dependency, name what fails today without it, or drop it. GOOD: Add a `--keep <n>` option that deletes all but the newest n archives in `logs/archive/`. WEAK: Update the script and docs. -->
 
 ### In Scope
-- [YOUR_VALUE_HERE: Deliverable 1]
-- [YOUR_VALUE_HERE: Deliverable 2]
-- [YOUR_VALUE_HERE: Deliverable 3]
+- Add `opencode-go-flash`, `vibe-flash` and `pi-openscale-flash` to `LEG_TABLE` with the exact command lines the operator named.
+- Add a per-leg launch descriptor for the environment and working directory each route needs, because argv alone cannot express the Vibe home, the keychain key or the Pi child environment.
+- Replace the OpenCode command-kind throw with a documented start rule: `claude-cli` keeps its slash prompt and every other leg inlines the command document, labelled as such in the result.
+- Add the Vibe keychain preflight, the Pi slot wrapper and the `max` effort policy with a recorded `high` fallback.
+- Add tests for the three argv shapes, the launch descriptors, both command starts, the missing-key refusal, the slot-timeout bucket and the no-secret guarantee.
+- Update the behavior-benchmark `README.md`, `framework.md` and `tests/README.md`.
+- Run the T004 `/deep:loop` binding check and one `RVO-001`, `RSO-001` and `LPO-001` calibration round on each of the three legs, with the transcripts and result files kept under this packet's `evidence/` folder.
+- Amend phase 010's T004 and T032 from the `claude-cli` wording to the three legs, close them with the evidence, and correct phase 010's remaining-task statements.
 
 ### Out of Scope
-- [YOUR_VALUE_HERE: Excluded item 1] - [YOUR_VALUE_HERE: why]
-- [YOUR_VALUE_HERE: Excluded item 2] - [YOUR_VALUE_HERE: why]
+- Changing outcome scoring, the sealed keys, the fixture set or the `outcome` result section - phase 010 owns them and this phase reads them unchanged.
+- Adding a fourth Flash route or an `openscale/deepseek` leg on OpenCode - the operator named three routes, and a fourth would add spend with no question behind it.
+- Changing the deep-loop runtime executor kinds or the fan-out adapters - the runtime already dispatches the same three providers, and this phase changes only the benchmark's legs.
+- A cost-tracking field or a spend ledger - phase 014 owns that.
+- A live CI job - phase 010's ADR-005 keeps live cells manual, and this phase keeps the round manual.
+- Correcting OpenCode 2.5.1's drift from the pinned 2.3.2 - the phase records the version it finds and refuses a leg whose flags it cannot confirm, per `cli-opencode`'s drift rule.
+- Rerunning phase 010's T002 line-number check - its expected numbers predate the build and no requirement here depends on them.
 
 ### Files to Change
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| [YOUR_VALUE_HERE: path/to/file.js] | [YOUR_VALUE_HERE: Modify/Create/Delete] | [YOUR_VALUE_HERE: Brief description] |
+| .skilled/skills/system-deep-loop/shared/behavior-benchmark/behavior-bench-run.cjs | Modify | Add the three legs, the launch descriptor, the Vibe and Pi preflights, the command-kind start rule and the `commandStart` result field |
+| .skilled/skills/system-deep-loop/shared/behavior-benchmark/tests/behavior-bench-run.test.cjs | Modify | Cover the three argv shapes, the launch descriptors, both command starts, the missing key, the slot timeout and secret containment |
+| .skilled/skills/system-deep-loop/shared/behavior-benchmark/README.md | Modify | List the three legs, their preflights and the command-kind start modes |
+| .skilled/skills/system-deep-loop/shared/behavior-benchmark/framework.md | Modify | Add the leg section, the command-start field and the effort rule |
+| .skilled/skills/system-deep-loop/shared/behavior-benchmark/tests/README.md | Modify | Name the new cases and what each proves |
+| specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/evidence/ | Create | The T004 transcripts, the nine calibration result JSONs and the evidence index |
+| specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/010-outcome-quality-fixtures/tasks.md | Modify | Amend and close T004 and T032 with evidence notes |
+| specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/010-outcome-quality-fixtures/spec.md | Modify | Replace the `Remaining` line that still says the two tasks wait on the excluded leg |
+| specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/010-outcome-quality-fixtures/implementation-summary.md | Modify | Replace the known-gap note with the evidence paths |
 <!-- /ANCHOR:scope -->
 
 ---
 
 <!-- ANCHOR:requirements -->
 ## 4. REQUIREMENTS
-<!-- FILL: Write one testable requirement per row. Name the exact command or output. GOOD: With 10 archives, `bash scripts/rotate-logs.sh --keep 3` exits 0 and `ls logs/archive | wc -l` prints 3. WEAK: The option should work well. -->
-REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes the highest REQ id plus one. validate.sh does not link ids between files.
+
+REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes the highest REQ id plus one.
 
 ### P0 - Blockers (MUST complete)
 
 | ID | Requirement |
 |----|-------------|
-| REQ-001 | [YOUR_VALUE_HERE: Requirement description] |
+| REQ-001 | (R9 follow-up) `LEG_TABLE` gains exactly three entries. `opencode-go-flash` spawns `opencode run --standalone -m opencode-go/deepseek-v4.1-flash#max --auto --format json <prompt>`. `vibe-flash` spawns `vibe --prompt-file <file> --output-dir <dir> --trust --add-dir <repository root> --model deepseek-flash` with `</dev/null` semantics, a disposable `VIBE_HOME` seeded from `.vibe/config.toml` with the repository hooks rendered into it and a `trusted_folders.toml` naming the scratch cwd, a scratch cwd inside the checkout below its root so the prompt's repository-relative fixture paths resolve, and a prompt that names the absolute repository root before the scenario text. `pi-openscale-flash` spawns `.skilled/skills/system-cli-orchestration/cli-pi/scripts/openscale-slot.sh pi -p --offline --model openscale/deepseek/deepseek-v4.1-flash --thinking max <prompt>` with `PI_BLACKHOLE_PASSIVE=true` in the child environment. The five existing legs keep their current argv. |
+| REQ-002 | `buildSpawnArgs` becomes a thin wrapper over an exported per-leg launch descriptor carrying `argv`, `env` and `cwd`. A leg with no descriptor entry keeps the repository root as its cwd and the parent environment as its env. The runner spawns with the descriptor's cwd and env and runs the leg's binary and version preflight before spawn; the builder and its tests need no live binary, and the preflight probes are injectable. Vibe's key is read only for a Vibe leg, only at spawn time, and only into the child environment; a missing keychain item refuses before spawn with exit 2 and names `ai.mistral.vibe`. No key value reaches argv, stdout, stderr, the transcript, the result JSON or any file under `evidence/`. The launch builder accepts an optional key-reader injection so the hermetic suite proves the sentinel path without touching the operator's keychain. |
+| REQ-003 | A command-kind contract starts on every leg. `claude-cli` keeps `/<command with / replaced by :> <prompt>` as its first prompt line. Every other leg reads `.skilled/commands/<command>.md`, removes its YAML frontmatter, replaces `$ARGUMENTS` with the scenario prompt and sends the result as the prompt. A missing command file exits 2 before spawn and names the path. Every result carries `commandStart` set to `prompt`, `prompt-slash` or `inline-command-body`, so a reader can tell host expansion from inlined workflow text. |
+| REQ-004 | The Pi leg always runs through `openscale-slot.sh`; no direct `pi` spawn is built. A slot-wrapper exit 75 is recorded as `env_error` with `reason: "slot_timeout"`, is never `graded`, and the runner returns 75 so the cell can be retried later. `--thinking max` is passed on every Pi run; a provider that refuses `max` is rerun at `--thinking high` and the evidence index records the refusal and `high` rather than a silent downgrade. |
 
 ### P1 - Required (complete OR user-approved deferral)
 
 | ID | Requirement |
 |----|-------------|
-| REQ-002 | [YOUR_VALUE_HERE: Requirement description] |
+| REQ-005 | T004 runs on each of the three legs against a scratch copy of `ofx-loop-001`. The scratch copy is repointed in both the `fixture` field and the prompt's `--spec-folder=` token. Each run records the start mode, whether it halted at Gate 3, the folder it bound and whether the run kept or redrafted `goal.md` and `loop.md`. A leg that cannot start records the refusal verbatim instead of a fabricated result. |
+| REQ-006 | T032 runs one `RVO-001`, one `RSO-001` and one `LPO-001` cell on each of the three legs, sequentially, with the result JSONs under `evidence/`. Every result that reached the scorer carries an `outcome` section with `status` `graded`, `ungraded` or `void`; a cell that never ran carries an `env_error` result or the runner's 75 exit and the reason. The evidence index names leg, scenario, start mode, exit code, outcome status and any refusal. |
+| REQ-007 | Phase 010's T004 and T032 are amended from the `claude-cli` wording to the three legs, ticked `[x]` with a one-line evidence note naming the verifying command and its result line, and the amendment is recorded in the same file. Phase 010's `spec.md` `Remaining` line and `implementation-summary.md` known-gap note stop claiming the two tasks wait on an excluded leg. |
+| REQ-008 | The behavior-benchmark `README.md`, `framework.md` and `tests/README.md` name the three legs, their exact preflights, the two command-start modes, the `max` effort rule, the Pi two-slot cap and the evidence location. No doc claims a command-kind start is host expansion when it was inlined. |
+| REQ-009 | The behavior-benchmark suite keeps every existing assertion, its current passing status and its current count or higher. The new cases cover a happy path and one failure path for each new leg, both command starts, the missing keychain item, the slot timeout and the sentinel-secret scan. |
 
 > Acceptance criteria for these requirements live in `acceptance-criteria.md`,
 > which is the document that decides whether this packet may close.
@@ -115,83 +156,111 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 ---
 
+<!-- ANCHOR:decisions -->
+## Rule Decisions
+
+The choices the work packages leave open are fixed here. All are Proposed until the build starts; none waives a criterion.
+
+| ADR | Rule | Choice and reason |
+|-----|------|-------------------|
+| ADR-001 | How the three routes are named | One leg per route: `opencode-go-flash`, `vibe-flash`, `pi-openscale-flash`. The model family is the same on all three and the route is what differs, so a result that named only the model would hide which provider, credential and concurrency cap produced it. |
+| ADR-002 | How a command-kind scenario starts without a command surface | `claude-cli` keeps its slash prompt because the host expands it. Every other leg inlines the command document with `$ARGUMENTS` substituted and labels the result `inline-command-body`. A throw would leave T004 unanswerable on the only legs the operator allows, and an unlabelled inline would read like host expansion. |
+| ADR-003 | Where the Vibe key comes from | Read `ai.mistral.vibe` from the macOS keychain at spawn time into the child environment only. The CLI packet fixes that item and account, and the key must never sit in argv, a transcript, a result or a committed file. A missing item refuses before spawn. |
+| ADR-004 | How the OpenScale cap is honored | Every Pi spawn goes through `openscale-slot.sh`; a slot timeout is `env_error` with `reason: "slot_timeout"` and no graded outcome. The plan caps OpenScale at two concurrent requests machine-wide, so a benchmark that bypassed the lock could starve every other session. |
+| ADR-005 | What happens when `max` is unavailable | The leg starts at `max` on every route: OpenCode carries `#max` on the model, Pi passes `--thinking max`, and Vibe takes its `max` from the `deepseek-flash` row and passes no `--thinking`, as its contract requires. A provider refusal is rerun at `high`, and the refusal and the effective effort are recorded in the evidence index. A silent downgrade would make two cells incomparable under one leg name. |
+| ADR-006 | Where the live evidence lives | Under `013-deepseek-calibration-legs/evidence/`, never in the behavior-benchmark package. The framework's evidence rule puts run proof in the executing packet, and phase 010's tasks can cite the paths without copying a result into a skill package. |
+| ADR-007 | How much live spend the round allows | Three T004 runs and nine calibration cells, one round, sequential. Phase 010's cap allows three cells per starter round; this phase triples the leg count, not the scenario count, and a contested cell is recorded rather than rerun in a loop. |
+<!-- /ANCHOR:decisions -->
+
+---
+
 <!-- ANCHOR:success-criteria -->
 ## 5. SUCCESS CRITERIA
-<!-- FILL: Write one measurable outcome per line. A command can prove it. GOOD: With 10 archives in `logs/archive`, `bash scripts/rotate-logs.sh --keep 3` leaves 3. WEAK: The feature is successful. -->
 
-- **SC-001**: [YOUR_VALUE_HERE: Primary measurable outcome]
-- **SC-002**: [YOUR_VALUE_HERE: Secondary measurable outcome]
+- **SC-001**: `Object.keys(LEG_TABLE)` holds the five original names plus `opencode-go-flash`, `vibe-flash` and `pi-openscale-flash`, and each new leg's argv matches its pinned shape.
+- **SC-002**: A command-kind contract on each new leg produces a result whose `commandStart` is `inline-command-body`, and the same contract on `claude-cli` still produces `prompt-slash`.
+- **SC-003**: A Vibe run with a sentinel key carries the sentinel in the child environment, in no argv element, and in no transcript, result or evidence file.
+- **SC-004**: A Pi run names `openscale-slot.sh` as its first argv element, and a simulated wrapper exit 75 produces `env_error` with `reason: "slot_timeout"` and no `graded` outcome.
+- **SC-005**: Three T004 transcripts and nine calibration result JSONs exist under `evidence/`, and the evidence index maps every one to its leg, scenario, start mode, exit code and outcome status or refusal.
+- **SC-006**: Phase 010's T004 and T032 are `[x]` with the three-leg wording and an evidence note, and no phase 010 document still says the two tasks wait on the excluded `claude-cli` leg.
+- **SC-007**: The behavior-benchmark suite prints `all assertions passed`, keeps every existing assertion and runs at or above its recorded case count.
 <!-- /ANCHOR:success-criteria -->
 
 ---
 
 <!-- ANCHOR:risks -->
 ## 6. RISKS & DEPENDENCIES
-<!-- FILL: Name one dependency and one risk. Give each a concrete mitigation. GOOD: A script that reads `--keep` with no value could delete every archive. Mitigation: reject a missing value with exit 2 and test it. WEAK: There may be some risk. -->
 
 | Type | Item | Impact | Mitigation |
 |------|------|--------|------------|
-| Dependency | [YOUR_VALUE_HERE: System/API] | [YOUR_VALUE_HERE: What if blocked] | [YOUR_VALUE_HERE: Fallback plan] |
-| Risk | [YOUR_VALUE_HERE: Risk description] | [YOUR_VALUE_HERE: High/Med/Low] | [YOUR_VALUE_HERE: Mitigation strategy] |
+| Dependency | OpenCode 2.5.1 at the operator's binary, against the packet's 2.3.2 pin | `--standalone`, `--auto` or `--format` may differ, and a silent flag change would produce a mislabelled cell | Setup records `opencode --version` and one `run --help` line per flag; a leg whose flags cannot be confirmed is refused and the drift is reported, not worked around |
+| Dependency | Vibe 3.2.1 and the `ai.mistral.vibe` keychain item | No item means no Vibe cell | Fail closed before spawn, name the item and account, and record the missing dependency in the evidence index |
+| Dependency | OpenScale two-slot cap | A busy machine makes a Pi cell wait or time out | Run the round sequentially through `openscale-slot.sh`, record exit 75 as `env_error` and retry later rather than raising the cap |
+| Dependency | Phases 010 and 001 built | The three scenarios and the `--no-review` opt-out do not exist without them | Start this phase after both are green; the parent map puts 013 after 012 |
+| Risk | Inlined command text is weaker than host expansion | A T004 result could be read as proof the host started `/deep:loop` | Label `inline-command-body` on every result and in the evidence index, and state the difference in `framework.md` and the T004 note |
+| Risk | Vibe starts outside the repository root and resolves the prompt's relative fixture paths wrongly | A cell writes nowhere or to the wrong place | Start from a disposable scratch folder inside the checkout below its root, pass `--add-dir` for the repository, keep `VIBE_HOME` outside, and prefix the prompt with the absolute repository root |
+| Risk | `/deep:loop` redrafts the scratch fixture's `loop.md` | The T004 byte-diff check fails and the frozen fixture would be lost if the run used it directly | Run against a scratch copy only, record `kept` or `redrafted`, and record a redraft in `LPO-001`'s note rather than editing the frozen fixture |
+| Risk | A credential leaks through a log or a result | A committed secret and a rotated key | Child-env-only injection, a sentinel unit test over every written artifact, and an evidence scan for an assignment or a long token before closeout |
+| Risk | A live model gives a different outcome on a rerun | A reader treats one cell as a rate | Record one round only, name the cell as calibration evidence and leave phase 010's outcome rule as the only pass rule |
 <!-- /ANCHOR:risks -->
-
----
-
 
 ---
 
 <!-- ANCHOR:nfr -->
 ## L2: NON-FUNCTIONAL REQUIREMENTS
-<!-- FILL: Name one measurable limit per line. Write `N/A` and one reason when the packet runs no service, or delete the whole section. GOOD: The option adds under 5 ms to a run. WEAK: Performance is good. -->
-<!-- /ANCHOR:nfr -->
 
 ### Performance
-- **NFR-P01**: [YOUR_VALUE_HERE: Response time target - e.g., <200ms p95]
-- **NFR-P02**: [YOUR_VALUE_HERE: Throughput target - e.g., 100 req/sec]
+- **NFR-P01**: The hermetic suite gains no live process; the new argv and launch tests run in the same suite and add no model call.
+- **NFR-P02**: The live round runs sequentially and never holds more than one OpenScale slot, so it cannot exceed the two-request cap.
 
 ### Security
-- **NFR-S01**: [YOUR_VALUE_HERE: Auth requirement - e.g., JWT tokens required]
-- **NFR-S02**: [YOUR_VALUE_HERE: Data protection - e.g., TLS + encrypted at rest]
+- **NFR-S01**: The Vibe key is read only when a Vibe leg runs, and it is never written to argv, a transcript, a result JSON, a log or a file under `evidence/`.
+- **NFR-S02**: The Pi leg cannot spawn outside `openscale-slot.sh`; the argv test asserts the wrapper is the first element and no direct `pi` argv exists.
 
 ### Reliability
-- **NFR-R01**: [YOUR_VALUE_HERE: Uptime target - e.g., 99.9%]
-- **NFR-R02**: [YOUR_VALUE_HERE: Error rate - e.g., <1%]
+- **NFR-R01**: A missing binary, keychain item, command file or slot refuses before or at spawn and names the missing input; a refused cell is never `graded`.
+- **NFR-R02**: `buildSpawnArgs` and the launch descriptor are deterministic for the same leg and contract, so two runs of the same cell differ only in model behavior and timing.
+<!-- /ANCHOR:nfr -->
 
 ---
 
 <!-- ANCHOR:edge-cases -->
 ## L2: EDGE CASES
-<!-- FILL: Name the empty input, the maximum input and the failure path. One line each. Write `N/A` with one reason, or delete the whole section. GOOD: Empty input: an empty `logs/archive/` deletes nothing and exits 0. Maximum: `--keep 3` over 10,000 archives keeps the newest 3. Failure path: a missing `--keep` value exits 2 with usage. WEAK: Handle edge cases. -->
 
-- Empty input: [YOUR_VALUE_HERE: How system handles]
-- Maximum input: [YOUR_VALUE_HERE: Limit and behavior]
-- Failure path: [YOUR_VALUE_HERE: Exit code and message]
+- Empty input: a command-kind contract with an empty `command` string exits 2 and names the contract field; a prompt-kind contract passes its prompt unchanged and records `commandStart: "prompt"`.
+- Maximum input: the round holds three legs and three scenarios and runs one cell at a time; a Pi cell waits up to `OPENSCALE_SLOT_WAIT` seconds and then records exit 75 instead of extending the wait.
+- Failure path: a missing command file exits 2 before spawn and names the path, a missing Vibe key exits 2 before spawn and names `ai.mistral.vibe`, and an unknown leg keeps the existing exit 2 and its `unknown leg` message.
 <!-- /ANCHOR:edge-cases -->
 
 ---
 
 <!-- ANCHOR:complexity -->
 ## L2: COMPLEXITY ASSESSMENT
-<!-- FILL: Score each row with the number the change earns. The total must match the level. Write `N/A` with one reason, or delete the whole section. GOOD: Scope 6/25: one option in `scripts/rotate-logs.sh`. Total 18/100. WEAK: Complexity is medium. -->
 
 | Dimension | Score | Notes |
 |-----------|-------|-------|
-| Scope | [YOUR_VALUE_HERE: /25] | [YOUR_VALUE_HERE: Files, LOC, systems] |
-| Risk | [YOUR_VALUE_HERE: /25] | [YOUR_VALUE_HERE: Auth, API, breaking changes] |
-| Research | [YOUR_VALUE_HERE: /20] | [YOUR_VALUE_HERE: Investigation needs] |
-| **Total** | **[YOUR_VALUE_HERE: /70]** | **Level 2** |
+| Scope | 10/25 | One runner, one test file, three docs, one evidence folder and two phase 010 task lines |
+| Risk | 8/25 | Live spend, three provider routes, a credential and a command-start change |
+| Research | 7/20 | The three CLI contracts, the runner, the phase 010 tasks and the outcome scenarios were read before planning |
+| **Total** | **25/70** | Level 2 |
 <!-- /ANCHOR:complexity -->
 
 ---
 
 <!-- ANCHOR:questions -->
 ## 10. OPEN QUESTIONS
-<!-- FILL: Write each open question as one line. Write `None` when nothing blocks. GOOD: Does a missing `--keep` value delete every archive? Decision: no, a missing value exits 2. WEAK: Edge cases are unclear. -->
 
-- [YOUR_VALUE_HERE: Question 1 requiring clarification]
-- [YOUR_VALUE_HERE: Question 2 requiring clarification]
+- None blocking. The OpenCode 2.5.1 flag shape is settled by the setup preflight: a flag the binary refuses is recorded and the leg is refused rather than rewritten. The command-start choice is ADR-002, and the effort fallback is ADR-005.
 <!-- /ANCHOR:questions -->
 
 ---
 
+## RELATED DOCUMENTS
 
+- Parent packet: ../spec.md
+- Outcome fixtures: ../010-outcome-quality-fixtures/
+- Behavior benchmark: .skilled/skills/system-deep-loop/shared/behavior-benchmark/framework.md
+- Runner: .skilled/skills/system-deep-loop/shared/behavior-benchmark/behavior-bench-run.cjs
+- OpenCode dispatch: .skilled/skills/system-cli-orchestration/cli-opencode/SKILL.md
+- Vibe dispatch: .skilled/skills/system-cli-orchestration/cli-mistral-vibe/SKILL.md
+- Pi dispatch: .skilled/skills/system-cli-orchestration/cli-pi/SKILL.md

@@ -13,24 +13,30 @@
     "trigger_phrases": [
       "open ends",
       "phase 15 open ends",
+      "report index mismatch",
+      "main merge operator decision",
       "open ends plan",
+      "report index fix plan",
+      "main merge decision record plan",
       "open ends tasks",
+      "report index tasks",
+      "main merge decision tasks",
       "open ends acceptance criteria",
-      "open ends implementation summary"
+      "report index acceptance"
     ],
     "key_topics": [
       "open",
       "ends",
       "phase",
+      "report",
+      "index",
+      "mismatch",
+      "main",
+      "merge",
+      "operator",
+      "decision",
       "plan",
-      "tasks",
-      "acceptance",
-      "criteria",
-      "implementation",
-      "summary",
-      "yourvaluehere",
-      "broken",
-      "missing"
+      "record"
     ],
     "importance_tier": "normal",
     "status": "draft",
@@ -39,7 +45,11 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "implementation-summary.md"
+      "implementation-summary.md",
+      "benchmark/reports/README.md",
+      ".skilled/skills/system-deep-loop/benchmark/reports/README.md",
+      ".skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs",
+      "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/decision-record.md"
     ],
     "entities": [
       {
@@ -73,13 +83,19 @@
         "source": "derived"
       },
       {
-        "name": "Feature Specification",
-        "kind": "proper_noun",
-        "path": "spec.md",
+        "name": "README.md",
+        "kind": "doc",
+        "path": "benchmark/reports/README.md",
         "source": "derived"
       },
       {
-        "name": "Status Draft",
+        "name": "check-documentation-drift.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -109,6 +125,12 @@
         "source": "derived"
       },
       {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
         "name": "Implementation Plan",
         "kind": "proper_noun",
         "path": "plan.md",
@@ -121,7 +143,13 @@
         "source": "derived"
       },
       {
-        "name": "Clean Architecture",
+        "name": "Overview Four Markdown",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Single",
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
@@ -139,9 +167,9 @@
         "source": "derived"
       },
       {
-        "name": "Current Role",
+        "name": "Task Notation",
         "kind": "proper_noun",
-        "path": "plan.md",
+        "path": "tasks.md",
         "source": "derived"
       },
       {
@@ -151,7 +179,7 @@
         "source": "derived"
       },
       {
-        "name": "Task Notation",
+        "name": "Verbatim Operator Answers",
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
@@ -167,29 +195,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Verification Protocol",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Impact",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
       }
     ],
-    "causal_summary": "[YOURVALUEHERE: What is broken, missing, or inefficient? 2-3 sentences describing the specific pain point.]",
+    "causal_summary": "The full documentation drift run exits 1 on one `report index mismatch`: `benchmark/reports/` holds four 2026-12-13 loop-conversation folders, and `benchmark/reports/README.md` lists each one only through its inner `README.md`, a link target the index parser does not read",
     "created_at": "2026-12-14T12:50:22Z",
-    "last_save_at": "2026-12-14T12:50:23.679Z",
+    "last_save_at": "2026-12-14T13:05:29.896Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -199,13 +209,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:af71c496f3ecb0a0939a3bfd3b1dba7d3eb7827bf54713a4176bc64f09130942",
+    "source_fingerprint": "sha256:7bb3a15ac73859dc6f94a24dc9a65331fb3cb0c45339c48198a14de10712f667",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "8bd52fc6e719a1b66c4ed3d919817b27123ecfa86f200aad848bf4c8b14b85bf",
-      "plan.md": "35fb94f5435d5c06bbf9dab911c74bb4b37b8767f7c596b86925ef359fa90331",
-      "tasks.md": "6a41d335a5a3200c9a5a1030c40a9924d9278b01ba6890a66d2eca42bf8e68e3",
-      "implementation-summary.md": "3f752e17559d00b009ed80c6560d14400855d85de8aa7f37aed1f223df63d3b1"
+      "spec.md": "e966964cff4c8bf5e29195fcf61fb2ee74a2dad3a60a3e8c34839219aabd5071",
+      "plan.md": "39ca07a56b07d8894585cf800862e21c2f52cb69245831d5901fa7c780623aba",
+      "tasks.md": "7bb2e5a59f09ca0d279bbde65c724455edfa137a99a2cce3686af650aa539c94",
+      "implementation-summary.md": "b0a16db8b028e0a7e9e365a7d8de24f5e620c34da758fa9e6afa32a824448d39"
     },
     "last_active_at": null
   }

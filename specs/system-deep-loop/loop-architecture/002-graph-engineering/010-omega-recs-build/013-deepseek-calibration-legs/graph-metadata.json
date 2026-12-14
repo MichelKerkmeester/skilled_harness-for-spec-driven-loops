@@ -11,35 +11,45 @@
   },
   "derived": {
     "trigger_phrases": [
-      "deepseek calibration legs",
-      "phase 13 deepseek calibration legs",
-      "deepseek calibration legs plan",
-      "deepseek calibration legs tasks",
-      "deepseek calibration legs acceptance criteria",
-      "deepseek calibration legs implementation summary"
+      "deepseek flash calibration legs",
+      "opencode-go flash leg",
+      "vibe flash leg",
+      "pi openscale flash leg",
+      "command-kind scenario start",
+      "deepseek flash calibration legs plan",
+      "opencode-go flash leg plan",
+      "vibe flash leg plan",
+      "pi openscale flash leg plan",
+      "deepseek flash calibration legs tasks",
+      "opencode-go flash leg tasks",
+      "vibe flash leg tasks"
     ],
     "key_topics": [
       "deepseek",
+      "flash",
       "calibration",
       "legs",
-      "phase",
-      "plan",
-      "tasks",
-      "acceptance",
-      "criteria",
-      "implementation",
-      "summary",
-      "yourvaluehere",
-      "broken"
+      "opencode-go",
+      "leg",
+      "vibe",
+      "openscale",
+      "command-kind",
+      "scenario",
+      "start",
+      "plan"
     ],
-    "importance_tier": "normal",
+    "importance_tier": "important",
     "status": "draft",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "implementation-summary.md"
+      "implementation-summary.md",
+      ".skilled/skills/system-cli-orchestration/cli-pi/scripts/openscale-slot.sh",
+      "tests/README.md",
+      ".vibe/config.toml",
+      ".skilled/skills/system-deep-loop/shared/behavior-benchmark/framework.md"
     ],
     "entities": [
       {
@@ -73,13 +83,37 @@
         "source": "derived"
       },
       {
+        "name": "openscale-slot.sh",
+        "kind": "script",
+        "path": ".skilled/skills/system-cli-orchestration/cli-pi/scripts/openscale-slot.sh",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "tests/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "config.toml",
+        "kind": "file",
+        "path": ".vibe/config.toml",
+        "source": "derived"
+      },
+      {
+        "name": "framework.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/shared/behavior-benchmark/framework.md",
+        "source": "derived"
+      },
+      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
       },
       {
-        "name": "Status Draft",
+        "name": "Flash Calibration Legs",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -121,37 +155,31 @@
         "source": "derived"
       },
       {
-        "name": "Clean Architecture",
+        "name": "Overview The",
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
       },
       {
-        "name": "Key Components",
+        "name": "The Vibe",
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
       },
       {
-        "name": "Data Flow",
+        "name": "Pattern Registry",
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
       },
       {
-        "name": "Current Role",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
+        "name": "Task Notation",
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
       },
       {
-        "name": "Task Notation",
+        "name": "Task Format",
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
@@ -167,29 +195,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Verification Protocol",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Impact",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
       }
     ],
-    "causal_summary": "[YOURVALUEHERE: What is broken, missing, or inefficient? 2-3 sentences describing the specific pain point.]",
+    "causal_summary": "The behavior benchmark's `LEGTABLE` holds five legs, `deepseek`, `glm-max`, `gpt-fast-med`, `gpt-fast-high` and `claude-cli`, and none of them is DeepSeek V4.1 Flash [SOURCE: .skilled/skills/system-deep-loop/shared/behavior-benchmark/behavior-bench-run.cjs:62-68]",
     "created_at": "2026-12-14T12:50:20Z",
-    "last_save_at": "2026-12-14T12:50:23.432Z",
+    "last_save_at": "2026-12-14T13:12:25.497Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -199,13 +209,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:5d5367d0d83a34e53183c27861a845a5c48ffd736b9f8f76253b585e7cca4842",
+    "source_fingerprint": "sha256:597cd7a03d990ee19066f4077a9231eb91d883399efeef11d6c4986aea9a8bd7",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "86797e9f17193915788455cfe562c3dc35f834d35678195feb8163e6f5a23219",
-      "plan.md": "7cad9aa5056b822e9ac95880d365fbc1555f5fb349982f63465173f6ce6618dc",
-      "tasks.md": "fe5c7ea12692f97698738b3831c6bb1565c913236b63a0379e76ee41ac896b9c",
-      "implementation-summary.md": "eddf21386eeabb63431698b0b213511998fe9f272c916898c3561feaf6f355c4"
+      "spec.md": "3ea139fef40d82372d2fb35038d27ebcb0beffda709a3381359895ea01446a3b",
+      "plan.md": "aa78a9565db1601dcfed03c0913012903824cb1d31a53dc204ae467b67f54340",
+      "tasks.md": "53cb195e10ea66b9a02e4fb3e20f13d440b4e8f45c4fcbf0ca8034ce3ac17014",
+      "implementation-summary.md": "7d19c5c57a5a8bb62fc3ed14f94c8d073a468d90f2feda6f63bc117c0351ce26"
     },
     "last_active_at": null
   }

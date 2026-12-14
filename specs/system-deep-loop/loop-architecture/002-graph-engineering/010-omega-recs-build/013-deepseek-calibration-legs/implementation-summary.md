@@ -7,7 +7,7 @@ importance_tier: "normal"
 contextType: "general"
 _memory:
   continuity:
-    packet_pointer: "scaffold/013-deepseek-calibration-legs"
+    packet_pointer: "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs"
     last_updated_at: "2026-12-14T12:50:21Z"
     last_updated_by: "template-author"
     recent_action: "Initialized Level 2 template"
