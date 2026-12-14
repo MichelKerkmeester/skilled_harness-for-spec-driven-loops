@@ -1,5 +1,5 @@
 {
-  "corpusHash": "165b8142c2fc60c1228d78648beb5d5f80cf34f69b0d6406b02bb8ada6967f26",
+  "corpusHash": "48cc6a9b9c5ec8397e7882683b370173934cd17e8b7f4a2ef7f4f7cba082a231",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31602,
+  "includedPathCount": 31603,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -8659,6 +8659,7 @@
     ".skilled/skills/system-skilled-bots/SKILL.md",
     ".skilled/skills/system-skilled-bots/THIRD-PARTY-NOTICES.md",
     ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+    ".skilled/skills/system-skilled-bots/WORK-IN-PROGRESS.md",
     ".skilled/skills/system-skilled-bots/assets/channels/README.md",
     ".skilled/skills/system-skilled-bots/assets/channels/discord.md",
     ".skilled/skills/system-skilled-bots/assets/channels/email.md",
@@ -31626,7 +31627,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "1b290753cd40738b852c5b964e8ea7c78c457451430933ae3d519bb498bfe86b",
+  "manifestHash": "4a1bc7c928d3b195b6f5da3a7e8f69dc5d5c6fce4e9ececd90a5c6e346d7f0a6",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [

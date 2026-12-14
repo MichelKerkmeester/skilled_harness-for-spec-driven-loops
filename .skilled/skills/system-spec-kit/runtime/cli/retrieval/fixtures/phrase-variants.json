@@ -1,5 +1,5 @@
 {
-  "manifestHash": "1b290753cd40738b852c5b964e8ea7c78c457451430933ae3d519bb498bfe86b",
+  "manifestHash": "4a1bc7c928d3b195b6f5da3a7e8f69dc5d5c6fce4e9ececd90a5c6e346d7f0a6",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -67071,6 +67071,9 @@
     "is phase parent helper": [
       "is_phase_parent helper"
     ],
+    "is skilled bots stable": [
+      "is skilled bots stable"
+    ],
     "is this rule worth loading": [
       "is this rule worth loading"
     ],
@@ -125902,6 +125905,9 @@
     ],
     "skilled bots user guide": [
       "skilled bots user guide"
+    ],
+    "skilled bots work in progress": [
+      "skilled bots work in progress"
     ],
     "skilled canary smoke plan": [
       "skilled canary smoke plan"
