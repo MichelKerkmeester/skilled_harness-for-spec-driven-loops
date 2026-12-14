@@ -160,6 +160,9 @@ Audit summary of the files more than one phase edits. Per-phase detail lives in 
 | 10 | [010-outcome-quality-fixtures/](010-outcome-quality-fixtures/spec.md) | Outcome scoring in the behavior benchmark with three starter fixtures and sealed answer keys | R9 | In Progress |
 | 11 | [011-benchmark-and-experiment-labels/](011-benchmark-and-experiment-labels/spec.md) | Benchmark result labels, paired hub-version comparison, an experiment record and fan-out overhead numbers | R18, R29, R30, R46 | Complete |
 | 12 | [012-doc-truth-and-run-scheduling/](012-doc-truth-and-run-scheduling/spec.md) | Doc drift rules for wiring, commands, paths, excerpts and counts, plus scheduled runs and a cross-run record | R21, R52, R53, R54, R55, R56 | Complete |
+| 13 | 013-deepseek-calibration-legs/ | [Phase 13 scope] | Pending |
+| 14 | 014-remove-cost-tracking/ | [Phase 14 scope] | Pending |
+| 15 | 015-open-ends/ | [Phase 15 scope] | Pending |
 
 ### Build Order
 

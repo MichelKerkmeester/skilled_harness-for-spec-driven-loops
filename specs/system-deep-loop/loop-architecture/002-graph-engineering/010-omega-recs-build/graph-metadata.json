@@ -15,7 +15,10 @@
     "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/009-executor-guards-and-secrets",
     "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/010-outcome-quality-fixtures",
     "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/011-benchmark-and-experiment-labels",
-    "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/012-doc-truth-and-run-scheduling"
+    "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/012-doc-truth-and-run-scheduling",
+    "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs",
+    "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/014-remove-cost-tracking",
+    "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/015-open-ends"
   ],
   "manual": {
     "depends_on": [],
@@ -189,6 +192,12 @@
         "source": "derived"
       },
       {
+        "name": "In Progress",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
         "name": "Parent Spec",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -205,27 +214,21 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Problem Statement The",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The omega study (`../009-omega-study/`) found 56 ways the system-deep-loop hub and its research, review and loop modes let a run look better than it is",
     "created_at": "2026-12-13T06:27:46Z",
-    "last_save_at": "2026-12-14T10:13:52.000Z",
+    "last_save_at": "2026-12-14T12:50:23.301Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:df3bdd0c1a506a32e465b2a890c1689ea41bec405024ba583e741ff9eaa58561",
+    "source_fingerprint": "sha256:669ebecc8a0e5670dda6993547dcf15109ca0b4f7fb9eee2bcf320a10f97cced",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "c8787281745deceb1386c1622c1863a9e7c6ec5228756659bb5799a6f8b0a464",
+      "spec.md": "f96d69ff42c41b1d7fba7d0ab6a726fe0a48820caf21d7a7c45d039e3380019e",
       "decision-record.md": "d3fa732fee12909c646220a850efddf0eeb0aa8819e31ee8152dcaec3d5eba9e"
     },
     "last_active_at": null
