@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/004-regeneration-changelog-and-sweep"
-    last_updated_at: "2026-12-14T10:49:03Z"
+    last_updated_at: "2026-12-14T11:15:31Z"
     last_updated_by: "generate-context"
-    recent_action: "Closed every criterion, merged main and pushed 33f9e0f81eb to origin/main"
-    next_safe_action: "None. Operator decides whether to remove worktree 747"
+    recent_action: "Refreshed stale suite facts in the v2.1.4.0 and v4.2.2.0 changelogs"
+    next_safe_action: "None. Removal packet complete and pushed"
     packet_purpose: "Purpose: Regenerate every derived layer from its source, record the removal in the changelogs, and prove no live file still names Devin, Cursor or DeepSeek Harness."
     blockers: []
     key_files:
@@ -21,14 +21,14 @@ _memory:
       - "scratch/review-round-1.md"
       - "scripts/gate-receipt.cjs"
     session_dedup:
-      fingerprint: "sha256:a2a000554e907ae9433bc674c8ce4a85b84431682953942f95dd4450027b63dd"
+      fingerprint: "sha256:b917d596f58edd41ff6b402ff5b8fadc632e4cf5221e5d9213d44257df2d0a2b"
       session_id: "scaffold-004-regeneration-changelog-and-sweep"
       parent_session_id: null
     session_ref:
       runtime: "claude"
       sessionId: "d1c38651-c0d9-4dbf-8928-a12b79578db4"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-14T10:49:03Z"
+      savedAt: "2026-12-14T11:15:31Z"
       locatorKind: "transcript_path"
       version: 1
     completion_pct: 100

@@ -112,6 +112,7 @@ and findings belong here.
 | Independent review | Done | DeepSeek V4.1 Flash max through cli-pi found 4 stale counts, all fixed. `scratch/review-round-1.md` |
 | Closeout | In progress | loop stop done; bots and sk-prompt changelog entries added; acceptance closure and receipts remain |
 | closeout | done | 9 fresh receipts new_failures=0, all AC closed, recursive strict PASSED x5, residue --all hits=0 exit 0, pushed 33f9e0f81eb |
+| changelog refresh | done | v2.1.4.0 and v4.2.2.0 stale suite lines fixed, Pi default added, validate and shape pass, no new HVR blockers |
 
 ### Deviations and findings
 

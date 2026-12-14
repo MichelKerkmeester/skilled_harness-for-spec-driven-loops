@@ -170,6 +170,9 @@ AC-005 planned the whole-diff review on GPT-6 Luna xhigh through cli-codex. Pare
 | ID | Decided | Why | Supersedes | Carried by |
 |----|---------|-----|------------|------------|
 | Q001 | Merge origin/main into the worktree branch, regenerate the trigger index on conflict and push the closeout to origin/main without rerunning the suite receipts. | Not stated. | None | 33f9e0f81eb |
+| Q002 | Commit the closeout save and push it to origin/main, the primary checkout and worktree 747; worktree removal was asked separately. | Not stated. Evidence: numbered_list, option not_applicable, overlap 1, imperative false, shift false. | None | d8b00bd360f |
+| Q003 | Leave the 85 ended sessions' 359 pending operator answers untouched; none is adopted into this packet. | Not stated. | None | decision-record.md |
+| Q004 | Fix the stale suite lines in both changelogs and add the Pi fan-out default to v4.2.2.0, then push; the bots and sk-prompt entries are not listed because the changelog rules bar file inventories. | Not stated. | None | ADR-001 |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -197,6 +200,63 @@ Don't push yet
 Answer:
 ```text
 Merge main, push (Recommended)
+```
+
+### Q002
+<!-- source: claude:d1c38651-c0d9-4dbf-8928-a12b79578db4:chat:f9c5711e-88ec-4883-be96-301d55aaebdd:443e2199-b439-4219-a3be-4e560072bc6b -->
+
+Question:
+```text
+**Your calls:**
+1. Should this save be committed and pushed to origin/main? I recommend committing it on worktree 747 and pushing like the closeout, so the packet's continuity matches main.
+2. Should worktree 747 be removed? That also deletes its uncommitted `scratch/vibe` folder.
+```
+
+Options: none
+
+Answer:
+```text
+Save to all
+```
+
+### Q003
+<!-- source: claude:d1c38651-c0d9-4dbf-8928-a12b79578db4:toolu_01JGde8jKARrLfvTctgzyDzG:1 -->
+
+Question:
+```text
+The orphan scan lists 85 other ended sessions holding 359 operator answers that never reached a decision record (largest: 306ce05f… 23, 31b4908f… 15, 4f6a06d2… 13). What should happen with them?
+```
+
+Options:
+```text
+Leave them (Recommended)
+Triage list only
+Adopt specific ones
+```
+
+Answer:
+```text
+Leave them (Recommended)
+```
+
+### Q004
+<!-- source: claude:d1c38651-c0d9-4dbf-8928-a12b79578db4:toolu_01T4BXUV5gi3bQHaLMixSXXy:0 -->
+
+Question:
+```text
+Both changelogs cover the removal, but three lines are stale and the global v4.2.2.0 entry is missing two closeout changes: the deep-loop Pi fan-out default moving to opencode-go/deepseek-v4.1-flash, and the new bots and sk-prompt entries. v4.2.2.0 is untagged, so editing it changes no released entry. Update them?
+```
+
+Options:
+```text
+Update both, push (Recommended)
+Update both, don't push
+Leave as is
+```
+
+Answer:
+```text
+Update both, push (Recommended)
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->
