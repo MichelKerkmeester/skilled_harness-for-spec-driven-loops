@@ -39,7 +39,7 @@
       "tasks"
     ],
     "importance_tier": "normal",
-    "status": "planned",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -210,7 +210,7 @@
     ],
     "causal_summary": "Skilled lists three executor kinds the operator never runs",
     "created_at": "2026-12-13T12:55:21Z",
-    "last_save_at": "2026-12-13T20:58:54.012Z",
+    "last_save_at": "2026-12-14T10:32:53.704Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -221,13 +221,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:25d7b81bab7e0b8825e0509c7b79c874f647bb3b95bde5e43f8c41252cd15d38",
+    "source_fingerprint": "sha256:1dcd8f75bec7aa6f85105a61216618df3280ec60cdf9bfcaad765b86c8e6e82d",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "d239831f096a8841a83216dc6ecafd9352f3e9b9dc6f99ab86df855c23c30a29",
+      "spec.md": "51df88a330fdd1db7f10f4722403dca59cc76cba5941a730fbee3a9cfae21f14",
       "plan.md": "dff8f0cd0a35eca25c7080cd7c1093187146f911f947789d4d7a3ce100081896",
-      "tasks.md": "f35073623d2a6784f0ccddc9e99c76bb98dc8f085569cd269b1d30416bdac272",
-      "implementation-summary.md": "a0a4a29429d091f3c29d143ffe22f136c61269936c28a6f2a365262169d92970"
+      "tasks.md": "9254f54d188e0339a760e335fa47838e108b55cbb890f85901d70c2265a72007",
+      "implementation-summary.md": "aa8a46098930d86bc05554ebbe8a93ac28b6d11c2920820a4126b5f02ab65be8"
     },
     "last_active_at": null
   }

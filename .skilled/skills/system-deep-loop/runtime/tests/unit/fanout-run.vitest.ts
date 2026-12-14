@@ -1958,7 +1958,7 @@ describe('fanout-run.cjs — cli-pi adapter', () => {
     }
   });
 
-  it('defaults an omitted model to deepseek-v4.1-flash-1017, max-pinned via its DevPass provider prefix', () => {
+  it('defaults an omitted model to opencode-go/deepseek-v4.1-flash, max-pinned under its own selector', () => {
     const binDir = makeTempDir('fanout-run-pi-default-model-');
     writeStubBinary(binDir, 'pi');
     const opts = { env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` } };
@@ -1969,8 +1969,8 @@ describe('fanout-run.cjs — cli-pi adapter', () => {
       'default',
       opts,
     ) as { args: string[]; effectiveConfig: { model: string } };
-    expect(command.args).toEqual(['-p', '--offline', '--model', 'llmgateway/deepseek-v4.1-flash-1017', '--thinking', 'max', 'bounded prompt']);
-    expect(command.effectiveConfig.model).toBe('deepseek-v4.1-flash-1017');
+    expect(command.args).toEqual(['-p', '--offline', '--model', 'opencode-go/deepseek-v4.1-flash', '--thinking', 'max', 'bounded prompt']);
+    expect(command.effectiveConfig.model).toBe('opencode-go/deepseek-v4.1-flash');
   });
 
   it('rejects a cli-pi lineage pinned to the undated deepseek-v4.1-flash', () => {

@@ -1,0 +1,163 @@
+---
+title: "Decision Record: Phase 4: regeneration-changelog-and-sweep"
+description: "Why the removal extends the unreleased v4.2.2.0 entry instead of a new v4.2.3.0, and why the independent review ran on DeepSeek through cli-pi instead of GPT-6 Luna through cli-codex."
+trigger_phrases:
+  - "regeneration changelog and sweep decision record"
+  - "devin cursor dsh changelog version decision"
+importance_tier: "normal"
+contextType: "decision"
+_memory:
+  continuity:
+    packet_pointer: "system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/004-regeneration-changelog-and-sweep"
+    last_updated_at: "2026-12-14T11:00:00Z"
+    last_updated_by: "claude-opus-5-5"
+    recent_action: "Recorded the two decisions that supersede AC-004 and AC-005"
+    next_safe_action: "Run strict validation on the phase folder"
+---
+# Decision Record: Phase 4: regeneration-changelog-and-sweep
+
+<!-- SPECKIT_LEVEL: 2 -->
+<!-- SPECKIT_TEMPLATE_SOURCE: decision-record | v2.2 -->
+
+---
+
+<!-- ANCHOR:adr-001 -->
+## ADR-001: Extend the unreleased v4.2.2.0 entry instead of writing v4.2.3.0
+
+### Metadata
+
+| Field | Value |
+|-------|-------|
+| **Status** | Accepted |
+| **Date** | 2026-12-14 |
+| **Deciders** | Orchestrator, within parent decision Q003 |
+
+---
+
+<!-- ANCHOR:adr-001-context -->
+### Context
+
+The plan named a new global `.skilled/changelog/skilled/v4.2.3.0.md` plus one entry for each of five skills. When the entries were written, `v4.2.2.0` existed but was not tagged: `git tag --list 'v4.2*'` lists only `v4.2.0.0` and `v4.2.1.0`. The removal also touched more skills than the five the plan named.
+
+### Constraints
+- Parent decision D3 and Q003 keep released changelog entries as written.
+- One unreleased release should carry one global entry, not two.
+<!-- /ANCHOR:adr-001-context -->
+
+---
+
+<!-- ANCHOR:adr-001-decision -->
+### Decision
+
+**Summary**: Record the removal in the untagged `v4.2.2.0` global entry and write one entry for each skill the removal touched, 11 in all.
+
+**Details**: `v4.2.2.0` is unreleased, so extending it changes no released entry. The skill entries are `mcp-tooling` v1.10.3.0, `sk-code` v3.12.11.0, `sk-doc` v3.0.1.0, `sk-git` v1.11.18.0, `sk-prompt` v4.0.6.0, `system-cli-orchestration` v2.1.4.0, `system-deep-loop` v2.3.1.0, `system-skilled-advisor` v2.1.4.0, `system-skilled-bots` v1.0.1.0, `system-skilled-doctor` v2.0.1.0 and `system-spec-kit` v2.18.1.0. This supersedes AC-004 and the `v4.2.3.0` file test in this phase's `goal.md`.
+<!-- /ANCHOR:adr-001-decision -->
+
+---
+
+<!-- ANCHOR:adr-001-alternatives -->
+### Alternatives Considered
+
+| Option | Pros | Cons | Score |
+|--------|------|------|-------|
+| **Extend untagged v4.2.2.0** | One global entry per release, no released text changes | Diverges from the planned file name | 9/10 |
+| New v4.2.3.0 | Matches the plan | Two global entries for one unreleased release | 4/10 |
+
+**Why Chosen**: It keeps D3 and leaves one global entry for the next tag.
+<!-- /ANCHOR:adr-001-alternatives -->
+
+---
+
+<!-- ANCHOR:adr-001-consequences -->
+### Consequences
+
+**Positive**:
+- Every new entry passes `validate_document.py` (12 runs, all exit 0, recorded in `../scratch/closeout-evidence.txt`).
+
+**Negative**:
+- The phase goal's `v4.2.3.0` file test cannot pass. Mitigation: this record supersedes it.
+<!-- /ANCHOR:adr-001-consequences -->
+
+---
+
+<!-- ANCHOR:adr-001-impl -->
+### Implementation Notes
+
+**Affected Systems**: `.skilled/changelog/skilled/v4.2.2.0.md` and the 11 skill changelog entries listed above.
+
+**Rollback**: Move the removal section out of `v4.2.2.0.md` into a new `v4.2.3.0.md`.
+<!-- /ANCHOR:adr-001-impl -->
+
+<!-- /ANCHOR:adr-001 -->
+
+---
+
+<!-- ANCHOR:adr-002 -->
+## ADR-002: Run the independent review on DeepSeek V4.1 Flash max through cli-pi
+
+### Metadata
+
+| Field | Value |
+|-------|-------|
+| **Status** | Accepted |
+| **Date** | 2026-12-14 |
+| **Deciders** | Operator, through parent decision Q010 |
+
+---
+
+<!-- ANCHOR:adr-002-context -->
+### Context
+
+AC-005 planned the whole-diff review on GPT-6 Luna xhigh through cli-codex. Parent decision Q010 later made every worker DeepSeek V4.1 Flash max, and the parent goal's D4 now says the same.
+
+### Constraints
+- D4 names DeepSeek V4.1 Flash max as the only worker model.
+<!-- /ANCHOR:adr-002-context -->
+
+---
+
+<!-- ANCHOR:adr-002-decision -->
+### Decision
+
+**Summary**: The review ran once on DeepSeek V4.1 Flash max through cli-pi and wrote `../scratch/review-round-1.md`.
+
+**Details**: Round 1 reported four P1 findings, all stale counts: the root README mode count (twice), the hub README "eight modes" and the mistral-vibe catalog page "eighth" (its description and body). The orchestrator fixed all four, and a grep on 2026-12-14 shows "44 modes", "five modes" and "fifth" in those files. No second review round ran. The residue sweep, the catalog and playbook validators and all nine suite receipts were rerun on the final tree instead. This supersedes AC-005.
+<!-- /ANCHOR:adr-002-decision -->
+
+---
+
+<!-- ANCHOR:adr-002-alternatives -->
+### Alternatives Considered
+
+| Option | Pros | Cons | Score |
+|--------|------|------|-------|
+| **DeepSeek through cli-pi** | Follows D4 and Q010 | A different reviewer than planned | 9/10 |
+| GPT-6 Luna through cli-codex | Matches the plan | Breaks D4 | 2/10 |
+
+**Why Chosen**: D4 outranks the phase plan.
+<!-- /ANCHOR:adr-002-alternatives -->
+
+---
+
+<!-- ANCHOR:adr-002-consequences -->
+### Consequences
+
+**Positive**:
+- The reviewer matches the model the rest of the work used.
+
+**Negative**:
+- The four fixes were not re-reviewed by a second round. Mitigation: each fix is a one-word count change, checked by reading the file.
+<!-- /ANCHOR:adr-002-consequences -->
+
+---
+
+<!-- ANCHOR:adr-002-impl -->
+### Implementation Notes
+
+**Affected Systems**: `README.md`, `.skilled/skills/system-cli-orchestration/README.md`, `.skilled/skills/system-cli-orchestration/feature-catalog/mistral-vibe-dispatch-mode/mistral-vibe-dispatch-mode.md`.
+
+**Rollback**: None needed. The review is read-only and the fixes are count corrections.
+<!-- /ANCHOR:adr-002-impl -->
+
+<!-- /ANCHOR:adr-002 -->

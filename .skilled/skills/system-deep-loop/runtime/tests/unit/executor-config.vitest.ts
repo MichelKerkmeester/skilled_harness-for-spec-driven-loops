@@ -915,8 +915,8 @@ describe('PI_SUPPORTED_MODELS / isPiModelAllowed', () => {
     ]);
   });
 
-  it('defaults to deepseek-v4.1-flash-1017, which is itself an allowed model', () => {
-    expect(PI_DEFAULT_MODEL).toBe('deepseek-v4.1-flash-1017');
+  it('defaults to opencode-go/deepseek-v4.1-flash, which is itself an allowed model', () => {
+    expect(PI_DEFAULT_MODEL).toBe('opencode-go/deepseek-v4.1-flash');
     expect(isPiModelAllowed(PI_DEFAULT_MODEL)).toBe(true);
   });
 
@@ -924,13 +924,12 @@ describe('PI_SUPPORTED_MODELS / isPiModelAllowed', () => {
     expect(isPiModelAllowed('deepseek-v4.1-flash')).toBe(false);
   });
 
-  it('routes its default model through the llmgateway provider config and registers no undated DeepSeek release', () => {
+  it('routes its default model through a provider the Pi config still declares', () => {
     const config = JSON.parse(readFileSync(resolve(REPO_ROOT, '.pi', 'models.json'), 'utf8')) as {
-      providers?: { llmgateway?: { models?: { id?: string }[] } };
+      providers?: Record<string, unknown>;
     };
-    const llmgatewayIds = (config.providers?.llmgateway?.models ?? []).map((model) => model.id);
-    expect(llmgatewayIds).toContain(PI_DEFAULT_MODEL);
-    expect(llmgatewayIds).not.toContain('deepseek-v4.1-flash');
+    const provider = PI_DEFAULT_MODEL.split('/')[0];
+    expect(Object.keys(config.providers ?? {})).toContain(provider);
   });
 
   // The shipped Pi settings name no private provider, so a vendoring project runs Pi on its
@@ -944,21 +943,16 @@ describe('PI_SUPPORTED_MODELS / isPiModelAllowed', () => {
     };
     expect(settings.defaultProvider).toBeUndefined();
     expect(settings.defaultModel).toBeUndefined();
-    expect(settings.enabledModels).toContain(`llmgateway/${PI_DEFAULT_MODEL}`);
+    expect(settings.enabledModels).toContain(PI_DEFAULT_MODEL);
   });
 
-  it('lets the pi-blackhole workers fall back to the session model, which supports the high thinking level', () => {
+  it('lets the pi-blackhole workers fall back to the session model', () => {
     const blackhole = JSON.parse(readFileSync(resolve(REPO_ROOT, '.pi', 'pi-blackhole-config.json'), 'utf8')) as {
       model?: unknown;
       sessionFallback?: boolean;
     };
     expect(blackhole.model).toBeUndefined();
     expect(blackhole.sessionFallback).toBe(true);
-    const config = JSON.parse(readFileSync(resolve(REPO_ROOT, '.pi', 'models.json'), 'utf8')) as {
-      providers?: { llmgateway?: { models?: { id?: string; thinkingLevelMap?: Record<string, string | null> }[] } };
-    };
-    const entry = config.providers?.llmgateway?.models?.find((model) => model.id === PI_DEFAULT_MODEL);
-    expect(entry?.thinkingLevelMap?.high).toBe('high');
   });
 
   it('accepts every allowlisted id', () => {

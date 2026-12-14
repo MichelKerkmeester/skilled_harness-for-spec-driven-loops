@@ -282,7 +282,7 @@ describe('deep workflow synthesis-completion invariant YAML control', () => {
       const fixture = createSynthesisFixture(mode, 'synthesis-zero', 0);
       try {
         writeFileSync(fixture.registryPath, JSON.stringify(mode === 'research' ? { keyFindings: [] } : { openFindings: [], resolvedFindings: [] }), 'utf8');
-        writeFileSync(fixture.outputPath, '', 'utf8');
+        writeFileSync(fixture.outputPath, mode === 'research' ? '## Supported Claims\n\n## Non-Claims\n' : '', 'utf8');
         writeFileSync(fixture.dashboardPath, '', 'utf8');
 
         runRenderedCommand(renderSynthesisCommand(mode, fixture), fixture.env);
@@ -306,7 +306,7 @@ describe('deep workflow synthesis-completion invariant YAML control', () => {
         'utf8',
       );
       writeFileSync(fixture.registryPath, JSON.stringify({ keyFindings: [{ id: 'finding from state' }] }), 'utf8');
-      writeFileSync(fixture.outputPath, 'research synthesis\n', 'utf8');
+      writeFileSync(fixture.outputPath, 'research synthesis\n\n## Supported Claims\n\n## Non-Claims\n', 'utf8');
 
       runRenderedCommand(renderSynthesisCommand('research', fixture), fixture.env);
 

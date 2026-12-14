@@ -10,15 +10,15 @@ _memory:
     packet_pointer: "system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/002-runtime-hosting-support"
     last_updated_at: "2026-12-13T00:00:00Z"
     last_updated_by: "deepseek-v4-1-flash"
-    recent_action: "Authored the acceptance criteria for this packet"
-    next_safe_action: "Meet, waive or supersede the open criteria"
+    recent_action: "Closed every criterion with observed evidence"
+    next_safe_action: "None. Every criterion is closed"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-002-runtime-hosting-support"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -38,8 +38,8 @@ _memory:
 
 **Packet:** 002-runtime-hosting-support
 **Level:** 2
-**Status:** Planned
-**Date:** 2026-12-13
+**Status:** Complete
+**Date:** 2026-12-14
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -51,10 +51,10 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver |
 |-------|-----|---------------------|--------------|--------|--------|
-| AC-001 | REQ-001 | Given the hook tree, When `residue-check.cjs --area hooks` runs, Then it prints `residue area=hooks hits=0` and `find` over `.skilled/hooks` prints no cursor, devin or dsh folder outside cli-dispatch | `tasks.md` T024. The command and its output | Unmet | - |
-| AC-002 | REQ-002 | Given the spec-kit runtime, When the two mirror checks run, Then `sync-hook-registrations.cjs --check` and `sync-runtime-mirrors.cjs --check` exit 0 and `ls runtime/hooks` lists no cursor, devin or dsh entry | `tasks.md` T012 and T027. Both commands and their output | Unmet | - |
-| AC-003 | REQ-003 | Given the tooling folders, When `residue-check.cjs --area tooling` runs, Then it prints `residue area=tooling hits=0` and exits 0 | `tasks.md` T025. The command and its output | Unmet | - |
-| AC-004 | REQ-004 | Given each touched suite, When it reruns, Then it reports no failure outside the T002 baseline minus the deleted cases | `tasks.md` T026 to T030. Each suite's summary line | Unmet | - |
+| AC-001 | REQ-001 | Given the hook tree, When `residue-check.cjs --area hooks` runs, Then it prints `residue area=hooks hits=0` and `find` over `.skilled/hooks` prints no cursor, devin or dsh folder outside cli-dispatch | Observed 2026-12-14: `residue-check.cjs --area hooks` prints `hits=0`, and a find over `.skilled/hooks` returns only `history-cursor-reconstruction.vitest.ts`, a history-cursor test file, not a runtime folder. `../scratch/closeout-evidence.txt` | Met | - |
+| AC-002 | REQ-002 | Given the spec-kit runtime, When the two mirror checks run, Then `sync-hook-registrations.cjs --check` and `sync-runtime-mirrors.cjs --check` exit 0 and `ls runtime/hooks` lists no cursor, devin or dsh entry | Observed 2026-12-14: `sync-hook-registrations.cjs --check` prints PASS for the 34-hook registry and `sync-runtime-mirrors.cjs --check` prints PASS for 125 mirrors, both exit 0. `ls runtime/hooks` lists claude, codex, lib, opencode, pi and vibe. `../scratch/closeout-evidence.txt` | Met | - |
+| AC-003 | REQ-003 | Given the tooling folders, When `residue-check.cjs --area tooling` runs, Then it prints `residue area=tooling hits=0` and exits 0 | Observed 2026-12-14: `residue-check.cjs --area tooling` prints `hits=0` and exits 0. `../scratch/closeout-evidence.txt` | Met | - |
+| AC-004 | REQ-004 | Given each touched suite, When it reruns, Then it reports no failure outside the T002 baseline minus the deleted cases | Observed 2026-12-14: fresh receipts for hooks, speckit, doctor, git-hooks and sk-git-hooks each report `new_failures=0`. `../scratch/receipts/` and `../scratch/closeout-evidence.txt` | Met | - |
 
 ### Status values
 
@@ -79,7 +79,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-AC-001 is unmet until the hooks residue command prints `hits=0`.
+Every criterion is Met with evidence observed on the final tree on 2026-12-14.
 <!-- /ANCHOR:closure -->

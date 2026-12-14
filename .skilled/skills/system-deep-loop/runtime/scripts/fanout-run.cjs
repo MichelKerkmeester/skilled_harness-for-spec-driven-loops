@@ -4179,7 +4179,9 @@ const PI_ALLOWED_MODELS = new Set([
   // direct-dispatch only and absent here.
   'glm-5.3-flash',
 ]);
-const PI_DEFAULT_MODEL = 'deepseek-v4.1-flash-1017';
+// The fan-out default goes through opencode-go: Pi configures it and it has no machine-wide
+// request cap, so a wide fan-out never queues on its provider.
+const PI_DEFAULT_MODEL = 'opencode-go/deepseek-v4.1-flash';
 
 
 // Provider that fronts each allowlisted Pi model, captured from `pi --list-models`

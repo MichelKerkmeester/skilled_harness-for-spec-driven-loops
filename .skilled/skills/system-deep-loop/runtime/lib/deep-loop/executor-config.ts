@@ -338,8 +338,8 @@ export const PI_SUPPORTED_MODELS = [
 ] as const;
 export type PiSupportedModel = typeof PI_SUPPORTED_MODELS[number];
 
-/** Stable rotation default: the 2026-10-17 DeepSeek V4.1 Flash release, reached here through DevPass under its own dated gateway literal. */
-export const PI_DEFAULT_MODEL: PiSupportedModel = 'deepseek-v4.1-flash-1017';
+/** Stable rotation default: DeepSeek V4.1 Flash through opencode-go, which Pi configures and which carries no machine-wide request cap, so a wide fan-out never queues on its provider. */
+export const PI_DEFAULT_MODEL: PiSupportedModel = 'opencode-go/deepseek-v4.1-flash';
 
 /** True when `model` is in the enforced cli-pi allowlist. */
 export function isPiModelAllowed(model: string): model is PiSupportedModel {

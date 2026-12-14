@@ -14,15 +14,16 @@
     "runtimes",
     "skilled"
   ],
-  "lastUpdated": "2026-12-13T14:29:42.242Z",
+  "lastUpdated": "2026-12-14T10:04:52.154Z",
   "specId": "005",
   "folderSlug": "cli-devin-cursor-dsh-deprecation",
   "parentChain": [
     "system-cli-orchestration",
     "runtime-lifecycle"
   ],
-  "memorySequence": 1,
+  "memorySequence": 2,
   "memoryNameHistory": [
-    "13-12-26_15-29__planned-the-removal-of-cli-devin-cli-cursor-and.md"
+    "13-12-26_15-29__planned-the-removal-of-cli-devin-cli-cursor-and.md",
+    "14-12-26_11-04__cli-devin-cli-cursor-dsh-deprecation-runtime.md"
   ]
 }

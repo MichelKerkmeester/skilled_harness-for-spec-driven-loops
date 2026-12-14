@@ -764,8 +764,8 @@ describe('dispatch-iteration sandbox mode per executor kind', () => {
         command: 'pi',
         version: '0.0.0',
         defaultModel: PI_DEFAULT_MODEL,
-        // --model carries a provider/model selector.
-        argvModel: (argv) => flagModel('--model')(argv)?.split('/').pop() ?? null,
+        // The default is a provider-qualified literal that is also its own --model selector.
+        argvModel: flagModel('--model'),
       },
     };
 

@@ -1,5 +1,5 @@
 {
-  "corpusHash": "2f4dbc4adb0353d743d35aa5c0915021f5ba574e2558103eb31a279bdde57aef",
+  "corpusHash": "2789681a3400c649f3c4b9db41d8c82b94284e84b96e306053d4f47eebb86645",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31100,
+  "includedPathCount": 31102,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -5875,6 +5875,7 @@
     ".skilled/skills/sk-prompt/changelog/v4.0.3.0.md",
     ".skilled/skills/sk-prompt/changelog/v4.0.4.0.md",
     ".skilled/skills/sk-prompt/changelog/v4.0.5.0.md",
+    ".skilled/skills/sk-prompt/changelog/v4.0.6.0.md",
     ".skilled/skills/sk-prompt/manual-testing-playbook/checklist-pass/change-report-length-warning.md",
     ".skilled/skills/sk-prompt/manual-testing-playbook/checklist-pass/clashing-rules-resolved.md",
     ".skilled/skills/sk-prompt/manual-testing-playbook/checklist-pass/deliver-first-open-items.md",
@@ -8155,6 +8156,7 @@
     ".skilled/skills/system-skilled-bots/benchmark/reports/2026-11-28--manual-testing-playbook--openbot-parity/source.md",
     ".skilled/skills/system-skilled-bots/benchmark/reports/README.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.0.0.0.md",
+    ".skilled/skills/system-skilled-bots/changelog/v1.0.1.0.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/activity/activity-report.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/apps/per-bot-apps.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/conversations/bot-conversations.md",
@@ -31124,7 +31126,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "d472de554ee90902b63af6f14dc798f8c46fa711544f2fdd9649ddd92dd1ecca",
+  "manifestHash": "53b5f513f8c7da5a4e4a8530aada0277aab9c6d22690ca831f01a6077814ce5a",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [

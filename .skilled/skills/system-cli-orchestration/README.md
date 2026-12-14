@@ -14,7 +14,7 @@ trigger_phrases:
   - "delegate to vibe"
   - "cli dispatch"
   - "cross-ai delegation"
-version: 1.8.14.0
+version: 1.8.15.0
 ---
 
 # system-cli-orchestration
@@ -76,7 +76,7 @@ The reply is one JSON line. `action` reads `route` and `targets[0].workflowMode`
 
 The `effectivePolicyHash` and `generation` values change whenever the routing files are re-minted, so compare `action` and `targets` only.
 
-An `action` of `defer` or `clarify` means the prompt named no clear executor. Name one of the eight modes and run the command again.
+An `action` of `defer` or `clarify` means the prompt named no clear executor. Name one of the five modes and run the command again.
 
 **Step 2: Read the packet contract.** Open the mode's `SKILL.md` before you compose the prompt. Every packet requires that read, and the router's answer does not replace it.
 

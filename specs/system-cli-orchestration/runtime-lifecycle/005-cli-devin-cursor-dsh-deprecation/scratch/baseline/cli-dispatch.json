@@ -1,0 +1,7 @@
+{
+  "suite": "cli-dispatch",
+  "passed": 74,
+  "failed": [
+    ".skilled/hooks/cli-dispatch/lib/dispatch-audit.test.mjs :: .skilled/hooks/cli-dispatch/lib/dispatch-audit.test.mjs"
+  ]
+}

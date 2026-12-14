@@ -40,18 +40,23 @@ _memory:
 | Q004 | The planning workflow runs autonomously, with the deep-loop confirm gate as the approval point before any removal. | Not stated. | None | loop.md |
 | Q005 | The drafted ten-item graph loop is approved and pinned, with a DeepSeek fan-out on disjoint file sets allowed inside docs-sweep. | Not stated. | None | loop.md |
 | Q006 | Drop the `SKILLED_BOT_CURSOR` pattern from the residue checker and re-pin the loop, because the variable is the bots polling cursor, not Cursor. | It was the last deep-loop residue hit and a false positive. | None | scripts/residue-check.cjs |
-| Q007 | Cut `mode-registry.json` to five modes inside deep-loop-executors, ahead of the loop order. | A deep-loop test requires the executor roster to equal the hub registry, and the registry cut waited on that item. | None | deep-loop-executors |
+| Q007 | Cut `mode-registry.json` to five modes inside deep-loop-executors, ahead of the loop order. | A deep-loop test requires the executor roster to equal the hub registry, and the registry cut waited on that item. | None | loop.md |
 | Q008 | Item verifies check a suite gate receipt bound to a tree digest instead of running the suite. | loop.cjs stops a verify after 120 seconds and the suites take 25 to 38 minutes. | Q005 (verify commands only) | loop.md, scripts/gate-receipt.cjs |
 | Q009 | The residue checker's dot-folder pattern is tightened so an indented `.cursor` method chain or an `a..cursor` slice is not counted, while paths, prose, quoted and unindented entries still are. | Parent criterion 1 needs hits=0 and phase 001 D5 keeps those Rust calls, so the checker resolves the conflict instead of the code. | None | scripts/residue-check.cjs |
 | Q010 | From here every worker is DeepSeek V4.1 Flash max, run in parallel on disjoint file sets as wide as the providers allow: OpenScale through cli-pi for its two slots, then OpenCode Go, and Mistral Vibe's `deepseek-flash` alias (thinking max) when OpenCode Go is at its usage limit. The Luna run already in progress on hosting-hooks finishes. | Faster than Luna. | goal.md D4 (Luna for intricate code) | goal.md D4, loop.md executors |
-| Q011 | The residue checker excludes `**/styles/library/**` and ends its dot-folder patterns with `(/|[^-A-Za-z0-9_]|$)`. | sk-design's style library names Cursor and Devin as measured websites, and the `.cursor-guide` chart class is code, so neither is integration residue. | None | scripts/residue-check.cjs |
+| Q011 | The residue checker excludes `**/styles/library/**` and ends its dot-folder patterns with a boundary group that matches a slash, a non-name character or the end of the line. | sk-design's style library names Cursor and Devin as measured websites, and the `.cursor-guide` chart class is code, so neither is integration residue. | None | scripts/residue-check.cjs |
 | Q012 | The residue checker excludes the `.git` file as well as the `.git/` folder. | In a linked worktree `.git` is a gitfile whose gitdir path contains the branch name `deprecate-devin-cursor-dsh`, which the `\bdevin\b` pattern counts as a hit. | None | scripts/residue-check.cjs |
 | Q013 | Restore the three released section 9 bodies to the `derived.history` key of `agents-md-manifest.json`, and exclude that file from the residue checker. | The history lets /doctor:agents-md classify a consumer repo on an older release as stale-known, and `agents-md-manifest.cjs --check` fails without them. Released text stays as written, as D3 keeps released changelogs. | None | scripts/residue-check.cjs, .skilled/commands/doctor/assets/agents-md-manifest.json |
 | Q014 | Delete the six folders and regenerate the sk-doc baselines before recording bots-advisor-dispatch, hosting-hooks and tooling-ci-doctor, then record all four items in loop order. | The tooling residue verify cannot pass while the sk-doc baselines list READMEs inside the folders, and the baselines only regenerate clean once the folders are gone. One receipt cycle on the final tree replaces two. | Q005 (item order only) | loop.md |
 | Q015 | The residue checker excludes the sk-doc baselines `baseline-readme-verdicts.json` and `durable-directory-manifest.json`. | After a clean regeneration every remaining hit in them is a path to a README under `specs/` or `benchmark/reports/`, which the checker already excludes as kept history. Both files are writer output their own tests verify. | None | scripts/residue-check.cjs |
 | Q016 | Fix the compiled-routing harness, write the changelog entries and regenerate derived files before the receipt cycle, then run the nine suites once on the final tree and record every item in loop order. | The receipt digest covers the whole tree outside specs, so each of those edits would make an earlier receipt stale and cost a second 40-minute cycle. | Q014 (scope of early work) | loop.md |
 | Q017 | The compiled-routing program under `specs/sk-doc/z_archive/019-skill-routing-refactor/015-router-unification-program/` is live build source, so its CLI hub harness, canary cases, compiled policy and activation are edited and rebuilt. D3 keeps spec history only. | `compiled-route-sync.cjs` builds the served copy from that folder and failed on the deleted modes, and the hub-rename commit `5c40528c31d` edited the same folder. | D3 (scope of specs/) | goal.md D3, 004-regeneration-changelog-and-sweep |
-| Q018 | Fix the five advisor routing regressions by tuning scoring inputs (graph-metadata keywords, boosts and edges), with test files, fixtures, ledgers and labeled prompts frozen. | Removing about 40 Cursor, Devin and DeepSeek keywords left cli-orchestration's `claude code` keyword dominant, so a Stop-hook coding prompt routes away from sk-code, and four more prompts shifted. Updating the fixtures would lock in worse routing. | None | system-skilled-advisor scoring inputs |
+| Q018 | Fix the five advisor routing regressions by tuning scoring inputs (graph-metadata keywords, boosts and edges), with test files, fixtures, ledgers and labeled prompts frozen. | Removing about 40 Cursor, Devin and DeepSeek keywords left cli-orchestration's `claude code` keyword dominant, so a Stop-hook coding prompt routes away from sk-code, and four more prompts shifted. Updating the fixtures would lock in worse routing. | None | loop.md |
+| Q019 | Close the rr-hub6-207 local/native divergence with one captured ledger entry, recaptured at 2026-12-14 with nothing else changed, instead of a Python boost. | The removed `cursor plan mode` and `cursor ask mode` keywords had lifted mcp-code-mode through a graph edge. Native now reaches the mcp-tooling gold by a near-tie, while the Python fallback still ranks the code-mode transport first. A Python boost would move three pinned counts in two test files. | Q018 (ledger frozen, for this one entry) | tests/parity/fixtures/local-native-approved-divergences.json |
+| Q020 | Amend the changelog-entries verify to count the changelog files the removal commit added that still exist, and rebind. | The nine entries were committed in `5cb83c7f013`, so the untracked-file count it used reads zero. | Q005 (one verify cell) | loop.md |
+| Q021 | Fix the six deep-loop suite failures that came in from main inside this packet. | They fail the deep-loop gate against its baseline. Five fail identically on main before the merge, and the sixth file fails to load there. | D1 (scope widened to these six tests) | .skilled/skills/system-deep-loop/runtime/tests/unit/executor-config.vitest.ts |
+| Q022 | The deep-loop Pi fan-out default becomes `opencode-go/deepseek-v4.1-flash`. Other llmgateway references are a follow-up. | Main removed the llmgateway provider from `.pi/models.json`. OpenScale runs two requests machine-wide, so it stays explicit-only. | None | .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs |
+| Q023 | Add a baseline skip for the seven mutating items recorded after the work shipped, and rebind. | `record --run` took each baseline only after `5cb83c7f013`, so every baseline passed and the runner refused to record the item. | None | loop.md |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -408,6 +413,107 @@ Update fixtures/ledger
 Answer:
 ```text
 Tune routing to fix (Recommended)
+```
+
+### Q019
+<!-- source: claude:9a33438d-632e-4828-9064-10159c555517:toolu_01SBrwcGSh5gf2z7BwML6FHE:0 -->
+
+Question:
+```text
+The last advisor failure (rr-hub6-207, "Use the Mobbin MCP through code mode…", gold mcp-tooling) cannot close with routing data alone, so Q018's frozen-file rule needs an amendment. The cause: the deleted 'cursor plan mode' and 'cursor ask mode' keywords used to lift mcp-code-mode through a graph edge. Native now picks mcp-tooling (gold) by a 0.009 near-tie. The Python fallback still picks mcp-code-mode, so the local/native ratchet fails. A Python boost for 'mobbin mcp' fixes Python, but it moves three exact-count pins in two test files and the hook-path scorer still says mcp-code-mode. Which way should I go?
+```
+
+Options:
+```text
+Ledger entry (Recommended)
+Python boost + pin bumps
+Record as follow-up
+```
+
+Answer:
+```text
+Ledger entry (Recommended)
+```
+
+### Q020
+<!-- source: claude:9a33438d-632e-4828-9064-10159c555517:toolu_01W9jwftBR9ogrfzJtMq3rSc:0 -->
+
+Question:
+```text
+Approve the loop.md amendment and rebind? Only the changelog-entries verify cell changed. Old: count untracked files under .skilled/changelog and the skill changelog folders (now 0, because the 9 entries were committed in 5cb83c7f013). New: count the changelog files that 5cb83c7f013 added and that still exist (9, needs 6 or more; exits 0 now).
+```
+
+Options:
+```text
+A) approve (Recommended)
+B) edit the contract
+C) cancel
+```
+
+Answer:
+```text
+A) approve (Recommended)
+```
+
+### Q021
+<!-- source: claude:9a33438d-632e-4828-9064-10159c555517:toolu_01W9jwftBR9ogrfzJtMq3rSc:1 -->
+
+Question:
+```text
+The deep-loop suite gate now shows 6 new failures against its baseline: 3 in executor-config (llmgateway deepseek-v4.1-flash-1017 roster), 2 in run-now-yaml-control and 1 in fanout-merge (synthesis missing_claim_sections). Five of them fail identically at dbcccc034de, origin/main before our merge, and fanout-merge.vitest.ts fails to load there at all. They came in from main and are not part of this removal. How should the deep-loop gate treat them?
+```
+
+Options:
+```text
+Re-baseline from main (Recommended)
+Fix them here
+Stop as residue
+```
+
+Answer:
+```text
+Fix them here
+```
+
+### Q022
+<!-- source: claude:9a33438d-632e-4828-9064-10159c555517:toolu_01QnTVEzQVkXS1F6AvpwESHn:0 -->
+
+Question:
+```text
+Three of the six deep-loop failures exist because main's 17212b08189 removed the llmgateway provider from .pi/models.json, while deep-loop still defaults Pi fan-out to the llmgateway literal deepseek-v4.1-flash-1017. Which model should become deep-loop's Pi fan-out default?
+```
+
+Options:
+```text
+opencode-go DeepSeek (Recommended)
+openscale DeepSeek
+Full llmgateway cleanup
+```
+
+Answer:
+```text
+opencode-go DeepSeek (Recommended)
+```
+
+
+### Q023
+<!-- source: claude:9a33438d-632e-4828-9064-10159c555517:toolu_011mP8T2VXK7EXeTL4QjHuzj:0 -->
+
+Question:
+```text
+Approve the updated loop contract and rebind? The runner refused to record bots-advisor-dispatch with 'verified is refused because the baseline already passed', because `record --run` took the item's baseline only now, after the work had shipped in 5cb83c7f013. I added 7 baseline skip lines to loop.md, one per mutating item.
+```
+
+Options:
+```text
+A) approve (Recommended)
+B) edit the contract
+C) cancel
+```
+
+Answer:
+```text
+A) approve (Recommended)
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->

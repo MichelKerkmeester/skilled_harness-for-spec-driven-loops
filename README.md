@@ -30,7 +30,7 @@ Built for Claude Code, Codex, OpenCode, Pi Agent and Mistral Vibe.
 - **Session Handover** - endless sessions: near the context limit, the work moves to a fresh session in the same terminal, which keeps the goal, the session name, the running command, the launch flags and, except on Vibe, the model
 - **Autonomous Deep Loops** - dynamic loops that `/deep:loop` builds on demand for the packet that owns the work, then research and review loops that run unattended and stop only when their own evidence says done
 - **CLI Orchestration** - hand work to another AI CLI on its own subscription, with any provider and model you have set up
-- **14 On-Demand Skills** - eight parent hubs with 47 modes, plus standalone skills for specs, git and prompts
+- **14 On-Demand Skills** - eight parent hubs with 44 modes, plus standalone skills for specs, git and prompts
 - **25 Shared Hooks** - session handover, goals, routing, quality checks, git and secret guards, running in all five runtimes through one thin adapter each
 - **11 Specialized Agents** - focused roles for implementation, review, research, docs, design and orchestration
 - **17 Doctor Commands** - install Skilled in your own project, check the setup and keep it current
@@ -279,7 +279,7 @@ Updating works the same way as creating. Name the component and the change, and 
 
 ## 6. 🧰 SKILLS
 
-Fourteen skills ship with Skilled. Gate 2 loads one when the advisor matches it to a task. Eight of them are parent hubs. A hub holds several modes and routes each request to the mode that fits, 47 modes in all. The other six skills work on their own.
+Fourteen skills ship with Skilled. Gate 2 loads one when the advisor matches it to a task. Eight of them are parent hubs. A hub holds several modes and routes each request to the mode that fits, 44 modes in all. The other six skills work on their own.
 
 ### Parent Hubs
 

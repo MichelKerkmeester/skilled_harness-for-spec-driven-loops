@@ -135,7 +135,7 @@ function runSynthesisInvariant(
     `${JSON.stringify({ keyFindings: registryFindings.map((title, index) => ({ id: `F${index + 1}`, title })) })}\n`,
     'utf8',
   );
-  writeFileSync(researchPath, '# Research\n', 'utf8');
+  writeFileSync(researchPath, '# Research\n\n## Supported Claims\n\n## Non-Claims\n', 'utf8');
   writeFileSync(dashboardPath, '# Dashboard\n', 'utf8');
 
   for (const [label, finding] of [['alpha', 'alpha finding'], ['beta', 'beta finding']]) {
