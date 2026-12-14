@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "d472de554ee90902b63af6f14dc798f8c46fa711544f2fdd9649ddd92dd1ecca",
+  "manifestHash": "68440f526dbe690ac3530259afd0ee32f0eb322b08921f55eaead742c4d90545",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -63298,26 +63298,6 @@
     },
     {
       "path": "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/001-executor-runtime-code/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/002-runtime-hosting-support/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/003-packets-folders-and-docs/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/004-regeneration-changelog-and-sweep/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/scratch",
       "reason": "excluded directory"
     },
     {

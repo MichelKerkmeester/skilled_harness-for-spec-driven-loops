@@ -1,5 +1,5 @@
 {
-  "corpusHash": "2f4dbc4adb0353d743d35aa5c0915021f5ba574e2558103eb31a279bdde57aef",
+  "corpusHash": "8b85acce51b87a9b15828adf9a017726c83554b923a1bf506da255c0332c8d03",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -31124,7 +31124,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "d472de554ee90902b63af6f14dc798f8c46fa711544f2fdd9649ddd92dd1ecca",
+  "manifestHash": "68440f526dbe690ac3530259afd0ee32f0eb322b08921f55eaead742c4d90545",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -38280,26 +38280,6 @@
     },
     {
       "path": "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/001-executor-runtime-code/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/002-runtime-hosting-support/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/003-packets-folders-and-docs/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/004-regeneration-changelog-and-sweep/scratch",
-      "reason": "excluded directory"
-    },
-    {
-      "path": "specs/system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/scratch",
       "reason": "excluded directory"
     },
     {
