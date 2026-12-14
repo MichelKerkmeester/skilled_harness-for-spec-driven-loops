@@ -54,7 +54,35 @@ Exit codes: `0` when a result JSON is written, even for a failed or killed run. 
 
 ---
 
-## 4. TESTS
+## 4. LEGS
+
+`LEG_TABLE` holds the five original legs, `deepseek`, `glm-max`, `gpt-fast-med`, `gpt-fast-high` and `claude-cli`, plus three DeepSeek V4.1 Flash routes. The model family is the same on all three Flash legs; the route, its credential and its concurrency cap are what differ, so a result names the leg that produced it. A leg with no launch descriptor runs at the repository root with the parent environment.
+
+| Leg | Route | Exact argv (prompt last) | Preflight |
+|-----|-------|--------------------------|-----------|
+| `opencode-go-flash` | OpenCode Go | `opencode run --standalone -m opencode-go/deepseek-v4.1-flash#max --auto --format json <prompt>` | `opencode --version` is recorded against the 2.3.2 pin. A binary whose flags cannot be confirmed refuses the leg and the drift is reported, never worked around. |
+| `vibe-flash` | Mistral Vibe, `deepseek-flash` alias | `vibe --prompt-file <file> --output-dir <dir> --trust --add-dir <repository root> --model deepseek-flash` with `</dev/null` semantics | `vibe --version` is recorded. The key is read at spawn from the macOS keychain item `ai.mistral.vibe`, account `MISTRAL_API_KEY`, into the child environment only; a missing item refuses before spawn with exit `2` and names the item. |
+| `pi-openscale-flash` | OpenScale through Pi | `.skilled/skills/system-cli-orchestration/cli-pi/scripts/openscale-slot.sh pi -p --offline --model openscale/deepseek/deepseek-v4.1-flash --thinking max <prompt>` with `PI_BLACKHOLE_PASSIVE=true` | `pi --version` is recorded and the run holds one OpenScale slot. A slot-wrapper exit `75` is recorded as `env_error` with `reason: "slot_timeout"`, never as `graded`, and the runner returns `75` so the cell can be retried. |
+
+The Vibe preflight also builds its launch: a disposable `VIBE_HOME` outside the checkout seeded from `.vibe/config.toml`, a `trusted_folders.toml` naming the scratch cwd, the repository hooks rendered into the home, and a scratch cwd inside the checkout below its root so the prompt's repository-relative fixture paths resolve. The key value never reaches argv, stdout, stderr, a transcript, a result JSON or any file under `evidence/`. No Pi launch bypasses `openscale-slot.sh`.
+
+### Command-start modes
+
+Every result carries `commandStart` so a reader can tell a plain prompt, host expansion and inlined workflow text apart.
+
+| `commandStart` | Legs | Prompt sent |
+|----------------|------|-------------|
+| `prompt` | Any leg, prompt-kind contract | The scenario prompt, unchanged. |
+| `prompt-slash` | `claude-cli` only, command-kind contract | `/<command with / replaced by :> <prompt>` as the first prompt line, because the host expands the slash form. |
+| `inline-command-body` | Every other leg, including the three Flash legs | The body of `.skilled/commands/<command>.md` with its YAML frontmatter removed and `$ARGUMENTS` replaced by the scenario prompt. A missing command file exits `2` before spawn and names the path. |
+
+### Effort rule
+
+Every Flash leg starts at `max`: OpenCode carries `#max` on the model id, Pi passes `--thinking max`, and Vibe takes `max` from its `deepseek-flash` row and passes no `--thinking`, as its contract requires. A provider that refuses `max` is rerun at `high`, and the evidence index records the refusal and the effective effort rather than a silent downgrade. Live transcripts and result JSONs live in the executing spec packet's `evidence/` folder, never in this package.
+
+---
+
+## 5. TESTS
 
 ```bash
 node .skilled/skills/system-deep-loop/shared/behavior-benchmark/tests/behavior-bench-run.test.cjs

@@ -33,7 +33,6 @@ const STUB_EXECUTOR_MODEL = 'opencode-go/glm-5.1';
 const EVIDENCE_CLASS = 'fake-executor';
 const REPORT_SCHEMA_VERSION = 1;
 const UNKNOWN_LABEL = 'unknown';
-const RECORDED_LABEL = 'recorded';
 const LOG_PREFIX = '[bench-fanout-overhead]';
 const SPEC_FOLDER = 'fanout-overhead-spec';
 const LOOP_TYPE = 'research';
@@ -52,7 +51,7 @@ function usage() {
     '       [--keep-temp]',
     '',
     'Runs fanout-run.cjs at each width with stub executor binaries leading PATH',
-    'and writes a JSON report of wall time, lineage duration, contention and cost.',
+    'and writes a JSON report of wall time, lineage duration and contention.',
     'The width 1 baseline always runs first, even when it is not listed.',
     'The run removes its temp root on exit, except for a report written into that root;',
     '--keep-temp keeps the whole root for inspection.',
@@ -299,12 +298,6 @@ function sumLineageDurationMs(records) {
   return counted > 0 ? total : null;
 }
 
-function readProviderCostUsd(summary) {
-  const cost = summary?.provider_cost_usd;
-  if (cost === null || typeof cost !== 'object') return null;
-  return Number.isFinite(cost.total) ? cost.total : null;
-}
-
 function median(values) {
   if (values.length === 0) return null;
   const sorted = [...values].sort((left, right) => left - right);
@@ -318,17 +311,6 @@ function summarizeValues(values) {
   const min = Math.min(...known);
   const max = Math.max(...known);
   return { median: median(known), min, max, spread: max - min };
-}
-
-function summarizeProviderCost(samples) {
-  const values = samples.map((sample) => sample.provider_cost_usd.value);
-  if (values.length === 0 || !values.every((value) => Number.isFinite(value))) {
-    return { value: null, label: UNKNOWN_LABEL };
-  }
-  return {
-    value: Math.round(values.reduce((sum, value) => sum + value, 0) * 1e6) / 1e6,
-    label: RECORDED_LABEL,
-  };
 }
 
 function readGitCommit() {
@@ -425,17 +407,12 @@ function runOnce({ width, runIndex, tempRoot, stubDir, childEnv }) {
   const records = readLedgerRecords(path.join(artifactDir, 'orchestration-status.log'));
   const contentionCount = records.filter((record) => record.event === 'containment_git_contention').length;
   const lineageDurationMs = sumLineageDurationMs(records);
-  const providerCostUsd = readProviderCostUsd(summary);
 
   return {
     run: runIndex,
     wall_ms: wallMs,
     lineage_duration_ms: lineageDurationMs,
     containment_git_contention_count: contentionCount,
-    provider_cost_usd: {
-      value: providerCostUsd,
-      label: providerCostUsd === null ? UNKNOWN_LABEL : RECORDED_LABEL,
-    },
   };
 }
 
@@ -457,7 +434,6 @@ function buildWidthReport(width, samples, baselineMedian) {
       (total, sample) => total + sample.containment_git_contention_count,
       0,
     ),
-    provider_cost_usd: summarizeProviderCost(samples),
   };
 }
 

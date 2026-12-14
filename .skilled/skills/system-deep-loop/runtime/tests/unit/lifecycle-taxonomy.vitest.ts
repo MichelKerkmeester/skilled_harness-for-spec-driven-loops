@@ -17,7 +17,7 @@ const taxonomy = nodeRequire(TAXONOMY) as {
 };
 
 describe('lifecycle taxonomy (promoted contract)', () => {
-  it('declares exactly the seven stopReasons in contractual order', () => {
+  it('declares exactly the eight stopReasons in contractual order', () => {
     expect(Object.values(taxonomy.STOP_REASONS)).toEqual([
       'converged',
       'maxIterationsReached',
@@ -27,7 +27,6 @@ describe('lifecycle taxonomy (promoted contract)', () => {
       'stuckRecovery',
       'userPaused',
       'maxDurationReached',
-      'maxCostReached',
     ]);
   });
 

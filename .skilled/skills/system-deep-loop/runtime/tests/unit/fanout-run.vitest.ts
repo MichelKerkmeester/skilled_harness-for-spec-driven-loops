@@ -3117,18 +3117,18 @@ describe('fanout-run.cjs — module basics', () => {
     expect(existsSync(join(baseDir, 'lineages', 'opencode-a'))).toBe(false);
   });
 
-  it('exits 0 with ok JSON and reads a lineage log with no cost record as unknown cost', async () => {
-    const binDir = makeTempDir('fanout-run-cost-bin-');
+  it('exits 0 with ok JSON for a single lineage', async () => {
+    const binDir = makeTempDir('fanout-run-single-bin-');
     writeStubBinary(binDir, 'opencode');
-    const baseDir = makeTempDir('fanout-run-cost-');
+    const baseDir = makeTempDir('fanout-run-single-');
     const config = JSON.stringify({
       executors: [{ label: 'opencode-a', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 }],
       concurrency: 1,
     });
 
-    const { result } = await spawnFanout('module-cost-unknown', [
+    const { result } = await spawnFanout('module-single-lineage', [
       '--spec-folder',
-      'specs/test-fanout-run-cost-unknown',
+      'specs/test-fanout-run-single-lineage',
       '--loop-type',
       'research',
       '--fanout-config-json',
@@ -3141,9 +3141,6 @@ describe('fanout-run.cjs — module basics', () => {
     const json = JSON.parse(result.stdout.split('\n').filter(Boolean).at(-1) ?? '{}') as Record<string, unknown>;
     expect(json.status).toBe('ok');
     expect(json.summary).toMatchObject({ total: 1, succeeded: 1, failed: 0, all_failed: false });
-    // The stub prints plain text, so its log carries no cost record and both the lineage
-    // cost and the run total read as unknown rather than zero.
-    expect(json.summary).toMatchObject({ provider_cost_usd: { total: null, by_lineage: { 'opencode-a': null } } });
   });
 
   it('logs and falls back to flat_pool when wave assignment is requested', async () => {
@@ -5571,13 +5568,11 @@ describe('fanout-run.cjs — run index rows', () => {
     });
     expect(started.spec_folder).toContain('test-fanout-run-index-two-lineages');
     expect(started.pid).toBeGreaterThan(0);
-    // The finished row carries the run's unknown provider spend as null, never as 0.
     expect(finished).toMatchObject({
       run_id: started.run_id,
       runner: 'fanout',
       status: 'finished',
       stop_reason: 'done',
-      cost_usd: null,
       lock_path: null,
     });
     // Two lineages are one run: a lineage writing its own row would fold into two runs.
@@ -5596,7 +5591,6 @@ describe('fanout-run.cjs — run index rows', () => {
       run_id: started.run_id,
       status: 'finished',
       stop_reason: 'done',
-      cost_usd: null,
     });
     expect(payload.skipped_lines).toBe(0);
   });

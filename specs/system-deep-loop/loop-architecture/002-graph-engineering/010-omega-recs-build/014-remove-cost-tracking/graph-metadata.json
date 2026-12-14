@@ -46,21 +46,21 @@
       "tasks.md",
       "acceptance-criteria.md",
       "implementation-summary.md",
-      ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/run-cost-budget.ts",
-      ".skilled/skills/system-deep-loop/runtime/scripts/cost-budget.cjs",
       ".skilled/skills/system-deep-loop/deep-research/assets/deep-research-config.json",
       ".skilled/commands/deep/assets/deep-research.yaml",
       ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/lifecycle-taxonomy.cjs",
       ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
       ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts",
       ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs",
-      ".skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/capped-run-cost-stop.md",
       ".skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/manual-testing-playbook.md",
       ".skilled/commands/deep/assets/deep-research-presentation.txt",
+      "scratch/baseline.txt",
       ".skilled/commands/deep/assets/deep-review.yaml",
       ".skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs",
       ".skilled/skills/system-deep-loop/deep-research/feature-catalog/state-management/config-management.md",
-      ".skilled/skills/system-deep-loop/deep-research/README.md"
+      ".skilled/skills/system-deep-loop/deep-research/README.md",
+      ".skilled/skills/system-deep-loop/deep-research/references/protocol/loop-protocol.md",
+      ".skilled/skills/system-deep-loop/deep-research/references/state/state-format.md"
     ],
     "entities": [
       {
@@ -91,18 +91,6 @@
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
-        "source": "derived"
-      },
-      {
-        "name": "run-cost-budget.ts",
-        "kind": "code",
-        "path": ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/run-cost-budget.ts",
-        "source": "derived"
-      },
-      {
-        "name": "cost-budget.cjs",
-        "kind": "file",
-        "path": ".skilled/skills/system-deep-loop/runtime/scripts/cost-budget.cjs",
         "source": "derived"
       },
       {
@@ -142,12 +130,6 @@
         "source": "derived"
       },
       {
-        "name": "capped-run-cost-stop.md",
-        "kind": "doc",
-        "path": ".skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/capped-run-cost-stop.md",
-        "source": "derived"
-      },
-      {
         "name": "manual-testing-playbook.md",
         "kind": "doc",
         "path": ".skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/manual-testing-playbook.md",
@@ -157,6 +139,12 @@
         "name": "deep-research-presentation.txt",
         "kind": "file",
         "path": ".skilled/commands/deep/assets/deep-research-presentation.txt",
+        "source": "derived"
+      },
+      {
+        "name": "baseline.txt",
+        "kind": "file",
+        "path": "scratch/baseline.txt",
         "source": "derived"
       },
       {
@@ -181,6 +169,18 @@
         "name": "README.md",
         "kind": "doc",
         "path": ".skilled/skills/system-deep-loop/deep-research/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "loop-protocol.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/deep-research/references/protocol/loop-protocol.md",
+        "source": "derived"
+      },
+      {
+        "name": "state-format.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/deep-research/references/state/state-format.md",
         "source": "derived"
       },
       {
@@ -210,7 +210,7 @@
     ],
     "causal_summary": "Phase 007 added an optional `maxCostUsd` cap for single-executor research [SOURCE: .skilled/skills/system-deep-loop/deep-research/assets/deep-research-config.json:19] and enforced it through `runtime/lib/deep-loop/run-cost-budget.ts` and `runtime/scripts/cost-budget.cjs` [SOURCE: .skilled/commands/deep/assets/deep-research.yaml:1105-1124] [SOURCE: .skilled/commands/deep/assets/deep-research.yaml:1812-1822]",
     "created_at": "2026-12-14T12:50:21Z",
-    "last_save_at": "2026-12-14T13:08:39.775Z",
+    "last_save_at": "2026-12-14T15:53:28.803Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -220,12 +220,12 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:1d181a239fd2542c7939186e0c3a507fd8e2a891ef3577cb711e0fbd4e6160ee",
+    "source_fingerprint": "sha256:044d3c047f41b9d1801c6c2de21a375a39ecaebd842f6d6d890971f8a645da19",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "78bece0fa0d48b421e36f79d187f497c450fe681db3df78e18579406514e2a2d",
       "plan.md": "ce5c66f83a27a2396e471cf4c9d6544c30c98c0bad2943ec1ec2d0bcdd9ab706",
-      "tasks.md": "d7d668101d4a8c0e09a5749dd3ee3c4e631221148c0eeca09c7363e85aeefe76",
+      "tasks.md": "aa0c97cf1621fd89f9878de728c030b021b3b144e09a2b14e9b9a04bf7cb0710",
       "implementation-summary.md": "98452a8a9836822f80a62861e6e58b1f1a8cc9c88a7c39edc6cc6161b59ae5f8"
     },
     "last_active_at": null

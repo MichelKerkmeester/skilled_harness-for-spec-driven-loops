@@ -148,6 +148,10 @@ Twelve Level 2 children build 51 recommendations, and many of them edit the same
 | Q004 | What happens to the specs once written? "Commit and push to main once strict validation passes." | Not stated. | None | spec.md |
 | Q005 | When does a phase build ship? "Push to main when green, meaning each phase passes its tests, strict validation and the review." | Not stated. | None | parent spec.md Phase Transition Rules, ADR-001 |
 | Q006 | Is the phase 001 verify reviewer required in :auto? "The verify reviewer is required for :auto by default, with an explicit --no-review opt-out written to the loop's state log." | Not stated. | None | `001-loop-verify-review-gate` |
+| Q007 | How should the main merge that hit 21 conflicts because main removed the Devin, Cursor and DeepSeek Harness executors be handled? "Resolve, then push." | Not stated. | None | `010-omega-recs-build`, merge `bb7e92c2b35` |
+| Q008 | Should calibration run on the DeepSeek Flash routes? "Calibration on three DeepSeek Flash legs." | Not stated. | None | `013-deepseek-calibration-legs` |
+| Q009 | Should cost tracking stay? "Remove all cost tracking." | Not stated. | None | `014-remove-cost-tracking` |
+| Q010 | Which branch should this follow-up work happen on? "Work on the current branch." | Not stated. | None | `spec.md` |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -197,6 +201,34 @@ Build: push to main when green, meaning each phase passes its tests, strict vali
 Answer:
 ```text
 Phase 001: the verify reviewer is required for :auto by default, with an explicit --no-review opt-out written to the loop's state log.
+```
+
+### Q007
+
+Answer:
+```text
+Resolve, then push.
+```
+
+### Q008
+
+Answer:
+```text
+Calibration on three DeepSeek Flash legs.
+```
+
+### Q009
+
+Answer:
+```text
+Remove all cost tracking.
+```
+
+### Q010
+
+Answer:
+```text
+Work on the current branch.
 ```
 <!-- /ANCHOR:operator-answers-verbatim -->
 

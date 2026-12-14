@@ -31,7 +31,7 @@ contextType: "implementation"
 | **Predecessor** | 009-executor-guards-and-secrets |
 | **Successor** | 011-benchmark-and-experiment-labels |
 | **Handoff Criteria** | Every criterion in `acceptance-criteria.md` is `Met`, the three existing behavior-bench suites and the two new outcome suites pass with no failures and strict validation prints `RESULT: PASSED` |
-| **Remaining** | The live `claude-cli` calibration round (T032) and the live `/deep:loop` binding run (T004), both excluded from this build by the operator, plus T002, whose expected line numbers predate the build. Every acceptance criterion is `Met` and every other task is ticked. |
+| **Remaining** | T002, whose expected line numbers predate the build. The live `/deep:loop` binding run (T004) and the calibration round (T032) closed on the `opencode-go-flash`, `vibe-flash` and `pi-openscale-flash` legs, with their transcripts and result files indexed at `../013-deepseek-calibration-legs/evidence/README.md` sections 3 and 4. Every acceptance criterion is `Met` and every other task is ticked. |
 <!-- /ANCHOR:metadata -->
 
 ---

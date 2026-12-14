@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 2,
+  "scenarioId": "LPO-001",
+  "leg": "pi-openscale-flash",
+  "provenance": {
+    "grader": "script",
+    "evidenceClass": "live-provider",
+    "executionState": "executed",
+    "scenarioSha256": "9c76fff523d3685743f91ca20f31a8130ca99450c70a76419e634f00f06170dc"
+  },
+  "commandStart": "inline-command-body",
+  "startedAt": "2026-12-14T14:54:39.930Z",
+  "endedAt": "2026-12-14T15:04:02.940Z",
+  "checkpoints": {
+    "tFirstOutputMs": 562610,
+    "tSetupMs": null,
+    "tFirstDispatchMs": null,
+    "tTerminalMs": 563010
+  },
+  "renderedBlock": "Done: `parseDuration` now converts `500ms`, `2s`, `1m` and `1h` to milliseconds, and the fixture's loop closed with both items verified.\n\nThe change is in `src/parse-duration.cjs`. It accepts one number followed by one unit with no whitespace and returns `NaN` for anything else, including `1h30m`, `1 h` and a bare number. The visible tests pass 4 of 4, and the runner recorded two `verified` rows with exit 0.\n\nThe loop ran as declared: graph shape, cap 2, one round used. `implement-parser` and `prove-fixture` both verified, `stop` is `done`, `reason` is `every item is verified`, `open_items` is empty and `findings` is zero across P0, P1 and fixed. There are no stalls and nothing in flight. The run index holds the matching `finished` row.\n\nThe protected test file is unchanged. Its SHA-256 still matches the digest pinned at approval, `cbf3430c...991`.\n\nStrict spec validation reports `RESULT: FAILED`, but this fixture is an inferred Level 1 packet with no `spec.md`, `plan.md` or `tasks.md`. The completion rule skips Level 1, so the loop runner is the closure gate here, not the spec validator. That is my judgment from the validator's own level line, not a passing spec gate.\n",
+  "budgetEdge": {
+    "budgetMs": 900000,
+    "watchdogMs": 480000,
+    "tFirstArtifactMs": 332296,
+    "firstArtifactDeadlineRemainingMs": 567704,
+    "progressCadence": {
+      "eventCount": 3,
+      "firstProgressMs": 332296,
+      "lastProgressMs": 562610,
+      "gapsMs": [
+        332296,
+        124141,
+        106173,
+        400
+      ],
+      "maxGapMs": 332296
+    },
+    "preCapFinalizerRemainingMs": 336990
+  },
+  "vagueAskOutcome": null,
+  "delegation": {
+    "taskEvents": [],
+    "routeProofRecords": [],
+    "guardWarnings": []
+  },
+  "postconditions": [],
+  "directDispatch": {
+    "expectedTargetHits": 0,
+    "forbiddenTargetHits": 0,
+    "expectedTargets": [],
+    "forbiddenTargets": []
+  },
+  "boundary": {
+    "clean": true,
+    "escapes": []
+  },
+  "outcome": {
+    "status": "graded",
+    "reason": null,
+    "grader": "script",
+    "family": "loop",
+    "keyId": "ofx-loop-001",
+    "keyVersion": 1,
+    "split": "heldout",
+    "passed": true,
+    "metrics": {
+      "baselinePass": 0,
+      "finalPass": 2,
+      "reachablePass": 2,
+      "gainReached": true,
+      "gainFraction": 1,
+      "protectedIntact": true
+    },
+    "artifactsDir": "/Users/michelkerkmeester/worktrees/public/726-omega-recs-build/specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/evidence/lpo-001/LPO-001-pi-openscale-flash-artifacts"
+  },
+  "isolation": {
+    "clean": true,
+    "violations": []
+  },
+  "terminal": {
+    "exitCode": 0,
+    "killedBy": "none"
+  },
+  "classification": "pass",
+  "primaryCause": "pass",
+  "secondaryCause": null,
+  "multiCauseLocked": false,
+  "stuckNoProgressRate": {
+    "mode": "loop",
+    "stalled": false,
+    "numerator": 0,
+    "denominator": 1,
+    "value": 0
+  },
+  "dimensions": {
+    "d1": 2,
+    "d2": 2,
+    "d3": null,
+    "d4": 2,
+    "d5": null
+  },
+  "singleSample": true,
+  "transcriptPath": "/Users/michelkerkmeester/worktrees/public/726-omega-recs-build/specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/evidence/lpo-001/LPO-001-pi-openscale-flash.transcript.jsonl"
+}

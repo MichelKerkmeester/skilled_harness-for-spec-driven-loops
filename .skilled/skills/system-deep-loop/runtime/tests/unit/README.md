@@ -31,7 +31,7 @@ The FILES table lists every direct test file in this folder. Test names are the 
 | `atomic-state.vitest.ts` | Executable checks for the atomic state runtime contract. |
 | `authorized-ledger.vitest.ts` | Executable checks for the authorized ledger runtime contract. |
 | `bayesian-scorer.vitest.ts` | Executable checks for the bayesian scorer runtime contract. |
-| `bench-fanout-overhead.vitest.ts` | Runs `bench-fanout-overhead.cjs` with stub executors: a width 2 run records the width 1 baseline and two lineages in a `fake-executor` report whose provider cost stays unknown, while width 9 and a `PATH` that does not lead with the stub directory are both refused. |
+| `bench-fanout-overhead.vitest.ts` | Runs `bench-fanout-overhead.cjs` with stub executors: a width 2 run records the width 1 baseline and two lineages in a `fake-executor` report, while width 9 and a `PATH` that does not lead with the stub directory are both refused. |
 | `blinded-adjudication.vitest.ts` | Executable checks for the blinded adjudication runtime contract. |
 | `check-contract-drift.vitest.ts` | Executable checks for the check contract drift runtime contract. |
 | `check-direct-append-cli.vitest.ts` | Checks the direct-append detection CLI `check-direct-append`. |
@@ -114,7 +114,7 @@ The FILES table lists every direct test file in this folder. Test names are the 
 | `executor-provenance-mismatch.vitest.ts` | Executable checks for the executor provenance mismatch runtime contract. |
 | `fallback-router.vitest.ts` | Executable checks for the fallback router runtime contract. |
 | `fanout-budget-redact.vitest.ts` | Checks that an explicit `--max-iterations` binds the lineage budget and that `fanout-run.cjs` masks lineage logs. |
-| `fanout-claude-stream-json.vitest.ts` | Checks the Claude stream-json lineage argv, provider cost and final text. |
+| `fanout-claude-stream-json.vitest.ts` | Checks the Claude stream-json lineage argv and final text. |
 | `fanout-effect-dispatch.vitest.ts` | Executable checks that a resumed lineage dispatches again under a fresh effect id instead of replaying its first dispatch. |
 | `fanout-executable-version.vitest.ts` | Checks that an executable but unreadable first PATH match records an unknown executable version instead of hashing a later binary. |
 | `fanout-effective-config.vitest.ts` | Checks that `effective_config` reports what each executor kind's command enforces. |
@@ -128,7 +128,6 @@ The FILES table lists every direct test file in this folder. Test names are the 
 | `fanout-merge.vitest.ts` | Executable checks for the fanout merge runtime contract. |
 | `fanout-pass-evidence.vitest.ts` | Checks `passEvidence`, `readLineageCommits` and `readLineagePassSummary` against the runner's own log. |
 | `fanout-pool.vitest.ts` | Executable checks for the fanout pool runtime contract. |
-| `fanout-provider-cost.vitest.ts` | Checks the provider cost that `fanout-salvage.cjs` and `fanout-merge.cjs` read from lineage logs. |
 | `fanout-root-resource-map.vitest.ts` | Checks that deep-review skips the root resource-map reducer at a fan-out root. |
 | `fanout-run-reap.vitest.ts` | Checks that a finished lineage that never exits is reaped as a clean exit, and that an incomplete synthesis, a stale report or stop, an incomplete config or changing artifacts never trigger a reap. |
 | `fanout-run.vitest.ts` | Executable checks for the fanout run runtime contract. |
@@ -196,7 +195,6 @@ The FILES table lists every direct test file in this folder. Test names are the 
 | `review-scope-rules.vitest.ts` | Checks the first-review describing-doc sweep in spec-folder scope discovery and the round-record rule in the iteration prompt. |
 | `review-verdict.vitest.ts` | Checks `deriveReviewVerdict` and the review-verdict CLI. |
 | `runtime-bootstrap.test.cjs` | `node:test` suite for `../../scripts/runtime-bootstrap.cjs`: `tsxChildEnv` drops `NODE_PRESERVE_SYMLINKS` and never mutates `process.env`, `resolveContainmentRepoRoot` honors its precedence order and symlink redirection, and every tsx re-exec entry point builds its child env through `tsxChildEnv`. A regression here reintroduces the `ERR_MODULE_NOT_FOUND` that stalls every executor at iteration 1. |
-| `run-cost-budget.vitest.ts` | Checks `openRunBudget` and the `cost-budget.cjs` CLI: an admit is granted while the cap has room, a settle above the cap, exactly on it or with a null or zero cost refuses the next admit, a cap changed after the ledger opened is refused, a reopened run replays its reservation and settles the live and rotated attempt logs, and a claude stream's cumulative total is read once instead of added per event. |
 | `run-index.vitest.ts` | Checks `run-index.cjs`: one row round-trips with exactly the declared fields, a resumed run stores one started row while every finished row is kept, a torn last line is skipped and counted, the fold keeps the latest finished row, reads a started fan-out run `interrupted` on a dead pid and a single run only on a gone or stale lock, never probes a loop run, and the `list` filters, `--limit`, trigger field and exit-2 refusals hold. |
 | `run-now-yaml-control.vitest.ts` | Executable checks for the run now yaml control runtime contract. |
 | `run-reproduction.vitest.ts` | Runs `run-reproduction.cjs` against a scratch copy: an equal exit reproduces, a different one does not, a timeout and a working directory outside the scratch root are not run, and the live tree's sentinel stays unchanged. |

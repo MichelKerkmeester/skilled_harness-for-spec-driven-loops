@@ -9,7 +9,7 @@ trigger_phrases:
   - "review graph events"
 importance_tier: important
 contextType: implementation
-version: 1.11.12.0
+version: 1.11.13.0
 ---
 
 # Deep Review State Log Records
@@ -271,7 +271,7 @@ Before the inline 3-signal review vote is allowed to finalize STOP, the workflow
 
 Pause and recovery events MUST use the frozen shared stop-reason enum at emission time:
 
-`converged`, `maxIterationsReached`, `blockedStop`, `stuckRecovery`, `error`, `manualStop`, `userPaused`, `maxDurationReached`, `maxCostReached`
+`converged`, `maxIterationsReached`, `blockedStop`, `stuckRecovery`, `error`, `manualStop`, `userPaused`, `maxDurationReached`
 
 Raw `paused` and `stuck_recovery` labels are not legal persisted event names in the review JSONL contract. The workflow must rewrite them before appending JSONL rows.
 

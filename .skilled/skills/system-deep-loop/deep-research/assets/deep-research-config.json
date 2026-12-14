@@ -16,7 +16,6 @@
   },
   "stuckThreshold": 3,
   "maxDurationMinutes": 120,
-  "maxCostUsd": null,
   "maxToolCallsPerIteration": 24,
   "maxMinutesPerIteration": 10,
   "maxDispatchAttempts": 2,

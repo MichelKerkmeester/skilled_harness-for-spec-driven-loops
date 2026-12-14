@@ -543,3 +543,98 @@ optional flag names above are also stable. A v1 input emits
 `schema_version: 2` emits `schemaVersion: 2` with v2 evidence sections. A
 consumer must handle the `schemaVersion` it is given and reject unknown
 versions.
+
+---
+
+## 14. EXECUTOR LEGS
+
+`LEG_TABLE` names every leg and its argv; `LEG_LAUNCH` beside it carries the
+environment and working directory that argv cannot express. The three DeepSeek
+V4.1 Flash legs are one per route, because the route fixes the provider, the
+credential and the concurrency cap, and a result that named only the model would
+hide which of the three produced it. The five existing legs (`deepseek`,
+`glm-max`, `gpt-fast-med`, `gpt-fast-high`, `claude-cli`) keep their argv
+unchanged.
+
+| Leg | argv |
+| --- | --- |
+| `opencode-go-flash` | `opencode run --standalone -m opencode-go/deepseek-v4.1-flash#max --auto --format json <prompt>` |
+| `vibe-flash` | `vibe --prompt-file <file> --output-dir <dir> --trust --add-dir <repository root> --model deepseek-flash` |
+| `pi-openscale-flash` | `.skilled/skills/system-cli-orchestration/cli-pi/scripts/openscale-slot.sh pi -p --offline --model openscale/deepseek/deepseek-v4.1-flash --thinking max <prompt>` |
+
+The launch descriptor also fixes the environment and cwd. `opencode-go-flash`
+runs at the repository root with the parent environment. `vibe-flash` runs from
+a scratch cwd inside the checkout below its root so the prompt's
+repository-relative fixture paths resolve; its prompt names the absolute
+repository root before the scenario text; its disposable `VIBE_HOME` sits
+outside the checkout, seeded from `.vibe/config.toml` with the repository hooks
+rendered in and a `trusted_folders.toml` naming the scratch cwd.
+`pi-openscale-flash` runs at the repository root with
+`PI_BLACKHOLE_PASSIVE=true` in the child environment.
+
+### Preflights
+
+The runner runs a leg's binary and version preflight before spawn, and the
+probes are injectable so the hermetic suite needs no live binary. A leg whose
+binary or pinned flags cannot be confirmed is refused and recorded, never
+rewritten on the fly.
+
+| Leg | Preflight |
+| --- | --- |
+| `opencode-go-flash` | `opencode --version` resolves and each pinned flag is accepted |
+| `vibe-flash` | `vibe --version` resolves and the `ai.mistral.vibe` keychain item resolves for account `MISTRAL_API_KEY` |
+| `pi-openscale-flash` | `openscale-slot.sh` resolves and `pi` starts only through it |
+
+### Vibe key rule
+
+The Vibe key is read from the `ai.mistral.vibe` keychain item at spawn time,
+for a Vibe leg only, and into the child environment only. A missing item
+refuses before spawn with exit 2 and names `ai.mistral.vibe`. No key value
+reaches argv, stdout, stderr, the transcript, the result JSON or any evidence
+file; a serialized launch that carries the value is a defect.
+
+### Pi slot cap
+
+Every Pi spawn goes through `openscale-slot.sh`; the runner builds no direct
+`pi` argv. The wrapper caps OpenScale at two concurrent requests machine-wide,
+so a benchmark that bypassed it could starve every other session. A wrapper
+exit `75` is recorded as `env_error` with `reason: "slot_timeout"`, is never
+`graded`, and the runner returns `75` so the cell can be retried later.
+
+### Effort rule
+
+All three legs start at `max`: OpenCode carries `#max` on the model, Pi passes
+`--thinking max`, and Vibe takes its `max` from the `deepseek-flash` row and
+passes no `--thinking`, as its contract requires. A provider that refuses `max`
+is rerun at `high`; the refusal and the effective effort are recorded in the
+evidence index, so two cells are never compared under one leg name at two
+silent efforts.
+
+### Command-kind starts
+
+A command-kind contract starts on every leg. `claude-cli` keeps its slash
+prompt and relies on host expansion; every other leg receives the command
+document itself, with its YAML frontmatter removed and `$ARGUMENTS` replaced by
+the scenario prompt. A missing command file exits 2 before spawn and names the
+path. Every result carries `commandStart`, so a reader can tell host expansion
+from inlined workflow text.
+
+| Contract and leg | `commandStart` | Start |
+| --- | --- | --- |
+| command-kind, `claude-cli` | `prompt-slash` | `/<command with / replaced by :> <prompt>` as the first prompt line |
+| command-kind, every other leg | `inline-command-body` | body of `.skilled/commands/<command>.md`, frontmatter removed, `$ARGUMENTS` replaced |
+| prompt-kind, any leg | `prompt` | the contract's prompt unchanged |
+
+An inline run is not host expansion: the command text arrives as prompt
+content, so a result that names `inline-command-body` proves the workflow text
+was sent, not that the host registered the command.
+
+### Evidence location
+
+Run evidence for these legs lives under the executing packet's `evidence/`
+folder, never in this package, as section 10 requires. The DeepSeek Flash
+calibration round writes its T004 transcripts and nine calibration result JSONs
+under
+`specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/evidence/`,
+and its index maps each file to its leg, scenario, start mode, exit code and
+outcome status or refusal.

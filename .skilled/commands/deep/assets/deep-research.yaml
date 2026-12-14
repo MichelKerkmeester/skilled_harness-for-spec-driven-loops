@@ -173,7 +173,7 @@ state_write_protocol:
   applies_to: "every append_to_jsonl and append_jsonl directive in this workflow"
   refusal_handling: "halt on exit 2; never fall back to a direct file write. Exit 1 on a row that is still routed through the gateway is a workflow defect and halts; the pinned_bookkeeping rows are recorded through bookkeeping_log and are never routed."
   pinned_bookkeeping:
-    events: [config_warning, graph_convergence, lock_released, manualStop, pivot_confirm_accepted, schema_mismatch, maxDurationReached, maxCostReached]
+    events: [config_warning, graph_convergence, lock_released, manualStop, pivot_confirm_accepted, schema_mismatch, maxDurationReached]
     directive: "bookkeeping_log"
     handling: "These rows are workflow bookkeeping that the research ledger schema pins to the legacy path: they have no lossless research-event target, so the gateway would refuse them with exit 1 and write nothing. They are never sent to the gateway. The step prints the row in its log line and continues; none of them is a halt condition."
   contract: |
@@ -1086,48 +1086,6 @@ workflow:
         if_not_reached:
           action: "Continue with the iteration"
 
-      step_reject_native_max_cost:
-        description: "Refuse a cost cap the native executor cannot report, before the first admit opens a ledger"
-        skip_when: "config.maxCostUsd is null or config.executor.kind != 'native'"
-        instructions: |
-          A native dispatch runs the iteration in this session and writes no
-          provider cost for it, so every settle reads null and the run would stop
-          with costUnknown one iteration after it started instead of at its cap.
-          The executor a run uses reaches the config after the template write, so the
-          pair is judged at this first loop boundary, before the admit can open a
-          ledger the run could never settle: a cap the run cannot measure must not
-          look like a spend it made.
-        halt: true
-        release_lock: step_release_lock
-        status: "FAIL"
-        message: "Config error (maxCostUsd-with-native-executor): maxCostUsd needs an executor that reports its provider cost, and the native executor reports none. Remove maxCostUsd from deep-research-config.json or select a cli-* executor with --executor, then re-run."
-
-      step_check_max_cost:
-        action: "Stop the loop when the run has spent its cost cap, and still synthesize"
-        skip_when: "config.maxCostUsd is null"
-        dry_run_boundary: "state-mutation"
-        command: |
-          node .skilled/skills/system-deep-loop/runtime/scripts/cost-budget.cjs admit --artifact-dir "{artifact_dir}" --max-cost-usd "{config.maxCostUsd}" --iteration "{current_iteration}" --generation "{config.lineage.generation}"
-        working_directory: "{repo_root}"
-        outputs:
-          - cost_allowed: "allowed from the JSON output"
-          - cost_admit_reason: "reason from the JSON output: granted, maxCostReached, costUnknown or denied"
-          - cost_unknown: "costUnknown from the JSON output"
-          - remaining_cost_usd: "remainingCostUsd from the JSON output"
-        note: "The admit reserves the whole remaining cost, so the ledger holds one open reservation for this iteration until the settle step closes it. An admit of an iteration an earlier pass left reserved settles that reservation from the iteration's .out logs first, so a resumed run is never denied by its own stale reservation."
-        on_failure: "A non-zero admit binds no cost_allowed, so the result is unknown and is never read as not denied. Exit 1 means the ledger could not be applied, which is what a maxCostUsd changed after the first admit gets instead of a silent re-cap, and exit 2 is a usage error. Halt with status FAIL and stop reason error, naming maxCostUsd and the command's stderr line: a run that cannot read its cap must not dispatch uncapped. Run step_release_lock before the halt returns control."
-        on_missing_cost_allowed: "If cost_allowed is missing from the output while the command exited 0, halt with stop reason error and status FAIL naming maxCostUsd. An unbound admit is not an admit. Run step_release_lock before the halt returns control."
-        if_denied:
-          when: "cost_allowed == false"
-          set: { decision: "STOP", reason: "maxCostReached", stopReason: "maxCostReached" }
-          bookkeeping_log: '{"type":"event","event":"maxCostReached","mode":"research","run":{current_iteration},"stopReason":"maxCostReached","admitReason":"{cost_admit_reason}","costUnknown":{cost_unknown},"remainingCostUsd":{remaining_cost_usd},"maxCostUsd":{config.maxCostUsd},"timestamp":"{ISO_8601_NOW}","sessionId":"{config.lineage.sessionId}","generation":{config.lineage.generation}}'
-          log: "Cost limit reached: the next dispatch was refused with {cost_admit_reason} and {remaining_cost_usd} USD of {config.maxCostUsd} USD is left. Skipping dispatch and entering synthesis with partial findings."
-          skip_to: phase_synthesis
-          note: "The stop row is printed, not appended: the gateway refuses an event it has no ledger stem for. The reason reaches the synthesis report through the bound reason."
-        if_not_denied:
-          when: "cost_allowed == true"
-          action: "Continue with the iteration"
-
       step_run_now_check:
         action: "Detect and consume a one-shot run-now sentinel before pause/convergence/dispatch"
         command: |
@@ -1538,7 +1496,7 @@ workflow:
 
       step_normalize_pause_events:
         action: "Normalize pause and recovery lifecycle events to the frozen STOP_REASONS enum at emission time"
-        stop_reasons_enum: [converged, maxIterationsReached, blockedStop, stuckRecovery, error, manualStop, userPaused, maxDurationReached, maxCostReached]
+        stop_reasons_enum: [converged, maxIterationsReached, blockedStop, stuckRecovery, error, manualStop, userPaused, maxDurationReached]
         rule_pause_sentinel:
           raw_event_forbidden: '{"type":"event","event":"paused"}'
           canonical_event: '{"type":"event","event":"userPaused","mode":"research","run":{current_iteration},"stopReason":"userPaused","sentinelPath":"{state_paths.pause_sentinel}","timestamp":"{ISO_8601_NOW}","sessionId":"{config.lineage.sessionId}","generation":{config.lineage.generation}}'
@@ -1714,7 +1672,7 @@ workflow:
             - "claude-code has no serviceTier flag"
             - "claude-code supports --effort for reasoning depth"
             - "CLAUDE_CONFIG_DIR is forwarded through guardContext.env (CLAUDE_ prefix is allowlisted) so a configured Claude account is used for research as it is for review"
-            - "Builds through buildLineageCommand: --output-format stream-json --verbose, kept off the terminal; the session cost is written to {artifact_dir}/iterations/iteration-{NNN}.cost.json (providerCostUsd, null when the stream reports none); an unset model resolves to the builder's CLAUDE_DEFAULT_MODEL"
+            - "Builds through buildLineageCommand: --output-format stream-json --verbose, kept off the terminal; an unset model resolves to the builder's CLAUDE_DEFAULT_MODEL"
         if_cli_pi:
           command: |
             node .skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs --executor cli-pi {cli_dispatch_args}
@@ -1809,26 +1767,6 @@ workflow:
         working_directory: "{repo_root}"
         on_failure: "Exit 2 means the capture threw: log its stderr line as a config_warning bookkeeping event and continue, so a failed capture never stops the loop."
 
-      step_settle_iteration_cost:
-        action: "Settle the iteration's provider cost into the run ledger, every attempt included"
-        skip_when: "config.maxCostUsd is null"
-        dry_run_boundary: "state-mutation"
-        command: |
-          node .skilled/skills/system-deep-loop/runtime/scripts/cost-budget.cjs settle --artifact-dir "{artifact_dir}" --max-cost-usd "{config.maxCostUsd}" --iteration "{current_iteration}" --generation "{config.lineage.generation}"
-        working_directory: "{repo_root}"
-        outputs:
-          - settled_cost_usd: "costUsd from the JSON output, null when no attempt of the iteration reported a cost"
-          - settled_cost_unknown: "costUnknown from the JSON output"
-          - remaining_cost_usd: "remainingCostUsd from the JSON output"
-        note: |
-          Runs after the post-dispatch check and the evidence capture, so the next
-          admit decides on what this dispatch really spent. Every attempt's .out log
-          of the iteration is summed, because a redispatch spends money too, and a
-          total that is null or exactly 0 settles as unknown rather than as zero
-          spend: a provider that reported nothing and one that spent nothing cannot
-          be told apart, and reading 0 as free would let the run cross its cap.
-        on_failure: "Exit 1 means the ledger could not be applied: log its stderr line as a config_warning bookkeeping event and continue. The reservation stays open and the next admit settles it from the same logs, so the spend is never lost."
-
       step_record_state_log_index:
         action: "Record this iteration's state-log digest in the advisory index beside the log"
         dry_run_boundary: "state-mutation"
@@ -1839,8 +1777,8 @@ workflow:
           - index_entry_digest: "recordDigest from the JSON output: the sha256 of this run's latest iteration record"
           - index_entry_line_count: "lineCount from the JSON output: the state log length the digest was taken at"
         note: |
-          Runs after the evidence capture and the cost settle, so the digest covers
-          the record this iteration left rather than one a later step still writes.
+          Runs after the evidence capture, so the digest covers the record this
+          iteration left rather than one a later step still writes.
           The index is advisory: resume compares it with the log to notice a log
           that lost or swapped a record, and nothing ever rebuilds state from it,
           so an index that cannot be written only leaves the next resume without a
@@ -2074,7 +2012,7 @@ workflow:
           - total_questions: "Count total questions tracked in strategy.md"
           - last_3_summaries: "Summarize the latest 3 iteration records as 'run N: focus (ratio)'"
           - divergence_summary: "Read registry.divergence and summarize saturated directions, completed pivots, failures, overrides, Council artifact refs, and remaining frontier; else 'no divergent pivots recorded'"
-          - reason: "When this session's loop left phase_loop for synthesis, keep the reason it bound on that exit: the STOP reason from step_check_convergence (maxIterationsReached, converged, blockedStop or error), maxDurationReached from step_check_max_duration, maxCostReached from step_check_max_cost, or manualStop from an on_C exit. Never re-derive it from rows: no state row carries any of those reasons before closeout, and a resumed run's log still holds the earlier session's userPaused and stuckRecovery rows. Otherwise use the latest synthesis/recovery stop reason in {state_paths.state_log} after the latest 'resumed' or 'run_extended' row, if present. On a fan-out root (direct lineage state logs exist and the root state log holds no such stop row): take each lineage that {state_paths.packet_dir}/orchestration-summary.json lists with status succeeded, and read the stopReason of the last row carrying a stopReason in {state_paths.packet_dir}/lineages/<label>/deep-research-state.jsonl; when they agree use it, when they differ use the one whose row has the latest timestamp, since the run ended when that lineage stopped. Only when neither yields a reason, the frozen default 'converged'. (Must be a member of the STOP_REASONS enum: converged, maxIterationsReached, blockedStop, stuckRecovery, error, manualStop, userPaused, maxDurationReached, maxCostReached.)"
+          - reason: "When this session's loop left phase_loop for synthesis, keep the reason it bound on that exit: the STOP reason from step_check_convergence (maxIterationsReached, converged, blockedStop or error), maxDurationReached from step_check_max_duration, or manualStop from an on_C exit. Never re-derive it from rows: no state row carries any of those reasons before closeout, and a resumed run's log still holds the earlier session's userPaused and stuckRecovery rows. Otherwise use the latest synthesis/recovery stop reason in {state_paths.state_log} after the latest 'resumed' or 'run_extended' row, if present. On a fan-out root (direct lineage state logs exist and the root state log holds no such stop row): take each lineage that {state_paths.packet_dir}/orchestration-summary.json lists with status succeeded, and read the stopReason of the last row carrying a stopReason in {state_paths.packet_dir}/lineages/<label>/deep-research-state.jsonl; when they agree use it, when they differ use the one whose row has the latest timestamp, since the run ended when that lineage stopped. Only when neither yields a reason, the frozen default 'converged'. (Must be a member of the STOP_REASONS enum: converged, maxIterationsReached, blockedStop, stuckRecovery, error, manualStop, userPaused, maxDurationReached.)"
 
       # ─── APPROVAL GATE: Pre-Synthesis ───
       gate_pre_synthesis:

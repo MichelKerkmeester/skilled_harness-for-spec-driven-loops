@@ -2,8 +2,8 @@
 // MODULE: Executor adapter capability record conformance
 // ───────────────────────────────────────────────────────────────
 // Each executor kind's capability record must describe the command its builders
-// really emit: the binary, how the prompt travels, the log format the cost reader
-// parses, where an effort and a sandbox mode land, and that no command resumes a
+// really emit: the binary, how the prompt travels, the log format the builder
+// emits, where an effort and a sandbox mode land, and that no command resumes a
 // provider session. One table-driven pass covers every kind.
 
 import { spawnSync } from 'node:child_process';
@@ -42,9 +42,6 @@ const { buildLineageCommand } = requireCjs(join(scriptsDir, 'fanout-run.cjs')) a
     resolvedPermission: string,
     options?: Record<string, unknown>,
   ) => BuiltCommand;
-};
-const { readLineageProviderCostUsd } = requireCjs(join(scriptsDir, 'fanout-salvage.cjs')) as {
-  readLineageProviderCostUsd: (lineageDir: string) => number | null;
 };
 const DISPATCH_SCRIPT = join(scriptsDir, 'dispatch-iteration.cjs');
 const { buildClaudeDispatch } = requireCjs(DISPATCH_SCRIPT) as {
@@ -164,36 +161,6 @@ function expectLogFormatFlags(kind: string, args: readonly string[], format: Exe
 
 function effortTokens(args: readonly string[]): string[] {
   return args.filter((arg) => arg === 'high' || arg.endsWith('=high') || arg.endsWith('#high'));
-}
-
-// One fixture log per format, as the fan-out captures it in logs/fanout-lineage.out.
-const LOG_FIXTURES: Record<ExecutorLogFormat, { text: string; cost: number | null }> = {
-  'opencode-json': {
-    text: [
-      JSON.stringify({ type: 'step_start', part: { type: 'step-start' } }),
-      JSON.stringify({ type: 'step_finish', part: { type: 'step-finish', cost: 0.0125 } }),
-      JSON.stringify({ type: 'step_finish', part: { type: 'step-finish', cost: 0.0075 } }),
-    ].join('\n'),
-    cost: 0.02,
-  },
-  'claude-stream-json': {
-    text: [
-      JSON.stringify({ type: 'system', subtype: 'init' }),
-      JSON.stringify({ type: 'result', subtype: 'success', total_cost_usd: 0.05 }),
-      JSON.stringify({ type: 'result', subtype: 'success', total_cost_usd: 0.125 }),
-    ].join('\n'),
-    cost: 0.125,
-  },
-  text: { text: 'Iteration complete.\nWrote iteration-001.md\n', cost: null },
-};
-
-function writeLineageLog(text: string | null): string {
-  const lineageDir = makeTempDir('adapter-cap-cost-');
-  if (text !== null) {
-    mkdirSync(join(lineageDir, 'logs'));
-    writeFileSync(join(lineageDir, 'logs', 'fanout-lineage.out'), text);
-  }
-  return lineageDir;
 }
 
 describe('executor adapter capability record', () => {
@@ -367,24 +334,6 @@ describe('executor adapter capability record', () => {
 
     // A config may carry sandboxMode exactly when the command acts on it.
     expect(EXECUTOR_KIND_FLAG_SUPPORT[kind].includes('sandboxMode')).toBe(record.sandboxSurface !== 'none');
-  });
-
-  it.each([...EXECUTOR_KINDS])('%s: the cost reader returns the record\'s cost source from its log format', (kind) => {
-    const record = EXECUTOR_ADAPTER_CAPABILITIES[kind];
-    if (record.logFormat === null) {
-      expect(record.costSource).toBe('none');
-      expect(readLineageProviderCostUsd(writeLineageLog(null))).toBeNull();
-      return;
-    }
-    const fixture = LOG_FIXTURES[record.logFormat];
-    const cost = readLineageProviderCostUsd(writeLineageLog(fixture.text));
-    if (record.costSource === 'log') {
-      expect(fixture.cost).not.toBeNull();
-      expect(cost).toBeCloseTo(fixture.cost as number, 9);
-    } else {
-      // A kind that cannot report a cost reads as unknown, never as free.
-      expect(cost).toBeNull();
-    }
   });
 });
 

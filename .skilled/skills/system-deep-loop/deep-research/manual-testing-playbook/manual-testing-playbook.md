@@ -1,7 +1,7 @@
 ---
 title: "deep-research: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, integrated review/orchestration guidance, execution expectations, and per-feature validation files for the deep-research skill."
-version: 1.16.14.0
+version: 1.16.15.0
 ---
 
 # deep-research: Manual Testing Playbook
@@ -34,7 +34,7 @@ A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and r
 
 ## 1. OVERVIEW
 
-This playbook provides 78 deterministic scenarios across 9 categories validating the current `deep-research` skill surface, including 6 CP-* command-flow stress tests. Each scenario maps to a dedicated feature file with the canonical objective, prompt summary, expected signals, and live source anchors.
+This playbook provides 77 deterministic scenarios across 9 categories validating the current `deep-research` skill surface, including 6 CP-* command-flow stress tests. Each scenario maps to a dedicated feature file with the canonical objective, prompt summary, expected signals, and live source anchors.
 
 ### REALISTIC TEST MODEL
 
@@ -562,7 +562,7 @@ Expected signals: The dashboard case passes, the expansive dashboard contains `#
 
 ## 10. CONVERGENCE AND RECOVERY
 
-This category covers 17 scenario summaries while the linked feature files remain the canonical execution contract.
+This category covers 16 scenario summaries while the linked feature files remain the canonical execution contract.
 
 ### DR-011 | Stop on max iterations
 
@@ -774,19 +774,6 @@ Expected signals: The veto table passes all eight rows, the open-node row return
 
 #### Test Execution
 > **Feature File:** [DR-072](../manual-testing-playbook/convergence-and-recovery/frontier-open-veto-holds-soft-stop.md)
-
-### DR-079 | Capped run stops with maxCostReached
-
-#### Description
-Verify that a research run with `maxCostUsd` refuses its next dispatch once a settled provider cost reaches the cap, that a cost the provider never reported blocks the run as unknown instead of free, and that a cap set on the native executor is refused before the first admit.
-
-#### Scenario Contract
-Prompt summary: Check that a research run with maxCostUsd refuses its next dispatch once a settled provider cost reaches the cap, that a cost the provider never reported blocks the run as unknown instead of free, and that a cap set on the native executor is refused before the first admit. Return a PASS or FAIL verdict with the reason.
-
-Expected signals: The first admit is granted with a reservation id, the settle reports the provider cost it read and zero remaining, and the next admit is denied with `maxCostReached` and `budget_exhausted`. A probe with no `.out` log settles `unknown_usage` with a null cost and denies the next admit with `costUnknown`. `maxCostReached` is the last member of the stop reason enum, and the workflow keeps the run bound for synthesis instead of ending it.
-
-#### Test Execution
-> **Feature File:** [DR-079](../manual-testing-playbook/convergence-and-recovery/capped-run-cost-stop.md)
 
 ---
 

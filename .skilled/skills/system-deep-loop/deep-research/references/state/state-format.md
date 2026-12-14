@@ -9,7 +9,7 @@ trigger_phrases:
   - "research packet location"
 importance_tier: important
 contextType: implementation
-version: 1.14.11.0
+version: 1.14.12.0
 ---
 
 # State Format Reference
@@ -45,7 +45,6 @@ The deep-research loop persists continuity in packet files so each iteration can
 | `deep-research-config.json` | JSON | Loop parameters and lineage | Created at init, or on a fan-out run by `step_fanout_root_config` before any lineage spawns; afterwards only the workflow writes it, through the terminal status flip, an `--extend=N` rewrite and the derived expansive budget |
 | `deep-research-state.jsonl` | JSONL | Append-only structured log | Append-only |
 | `deep-research-state.index.json` | JSON | Advisory digest of the iteration records, checked at resume | Append-only, one entry per run through `state-log-index.cjs record` |
-| `cost-budget-ledger/` | Directory | Cost and authorization frames of a run with `maxCostUsd` set | Append-only |
 | `deep-research-strategy.md` | Markdown | Current research plan and next focus | Reducer-managed sections |
 | `deep-research-findings-registry.json` / `findings-registry.json` | JSON | Reducer-owned findings and question state | Auto-generated |
 | `deep-research-dashboard.md` | Markdown | Operator summary | Auto-generated |
@@ -186,10 +185,6 @@ These files and fields record what a run spent and what it left half done, rathe
 | `index_unreadable` | The index is not JSON, has no `entries` array, or holds an entry that is not `{ run, recordDigest, lineCount }` | Note, then continue |
 
 Only indexed runs are compared, so rows a later run appended are not a divergence. A divergence names the first run that diverged. The index is advisory in one more way: nothing rebuilds a projection, a count or a stop from it, and the ledger stays the only source a projection is replayed from.
-
-### Cost Budget Ledger (`cost-budget-ledger/`)
-
-A run with `maxCostUsd` set keeps its budget ledger under `{artifact_dir}/cost-budget-ledger/`, and a run without the cap never creates the directory. It holds the append-only budget frames and the authorization audit frames that `runtime/lib/deep-loop/run-cost-budget.ts` replays through `HierarchicalBudgetAuthority`, so spend, reservations and the anomaly that blocks an overrun survive a crash. A reopened run keeps the cap its ledger was opened with and refuses a different one, naming both values, because a cap change would reinterpret frames that already settled. Delete the directory and the run loses its spend history, not its findings.
 
 ### Dispatch Receipt Facts
 

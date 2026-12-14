@@ -8,7 +8,7 @@ trigger_phrases:
   - "coverage graph script exit codes"
 importance_tier: important
 contextType: implementation
-version: 1.4.10.0
+version: 1.4.11.0
 ---
 
 # Deep Loop Runtime Script Interface Contract
@@ -87,7 +87,6 @@ The matrix above is the `classifyExitCode` set in `scripts/lib/cli-guards.cjs`, 
 | `fanout-merge.cjs`, `loop-lock.cjs` | 3 on input validation, 1 on any other error. Neither uses the classifier, so neither exits 2. |
 | `append-mode-event.cjs` | 2 when authority is denied, the cutover binding cannot be resolved or the gateway refuses the append, such as a reused key with other content. 1 when the event JSON cannot be read or on a runtime error, 3 on input validation. A signal ends the re-exec with 130 for `SIGINT` and 143 for `SIGTERM`. |
 | `append-state-record.cjs` | 2 for a missing, flag-shaped or surplus target. 1 for an escaping target, an empty record, invalid JSON or a refused iteration record. |
-| `cost-budget.cjs` | 0 when the subcommand ran, a denied `admit` included. 1 when the run cost budget could not be applied to the ledger. 2 for a usage error, an unknown flag or a non-numeric `--max-cost-usd` or `--iteration`. |
 | `dispatch-iteration.cjs` | 64 for a usage error, an unknown or `native` executor, a missing executor binary or an artifact dir outside the git worktree. 3 when the recursion guard refuses the dispatch. 75 when a research dispatch is refused before any receipt because `--max-dispatch-attempts` or `--max-retries-per-focus` is used up, after `retry_limit_exceeded` is printed to stderr. Otherwise the executor's own exit status. |
 | `divergent-pivot.cjs` | 64 for a usage error, 1 for any other thrown error. |
 | `iteration-graph-upsert.cjs` | 64 for a usage error. 0 when the iteration has no graph events and no finding rows. Otherwise the exit status of `upsert.cjs`, with 1 when it has none. |
@@ -171,11 +170,11 @@ Behavior: Reports clean empty state with null signals when no nodes exist.
 
 Source: `.skilled/skills/system-deep-loop/runtime/scripts/run-index.cjs`
 
-Subcommands: `list [--since <iso>] [--spec-folder <path>] [--status <value>] [--limit <n>]` and `append --status <value> --loop-type <type> --runner <fanout|single|loop> --spec-folder <path> [--run-id <id>] [--stop-reason <reason>] [--cost-usd <amount>] [--pid <pid>] [--lock-path <path>]`. `append` takes the run id of a `loop` runner from the packet's first `loop-state.jsonl` timestamp when `--run-id` is absent, and refuses to run without it for the other two runners.
+Subcommands: `list [--since <iso>] [--spec-folder <path>] [--status <value>] [--limit <n>]` and `append --status <value> --loop-type <type> --runner <fanout|single|loop> --spec-folder <path> [--run-id <id>] [--stop-reason <reason>] [--pid <pid>] [--lock-path <path>]`. `append` takes the run id of a `loop` runner from the packet's first `loop-state.jsonl` timestamp when `--run-id` is absent, and refuses to run without it for the other two runners.
 
 Workflow-facing fields: `path`, `runs` and `skipped_lines` for `list`; `path`, `row` and `written` for `append`.
 
-Behavior: One row per run event, appended in a single write to `.skilled/skills/.state/deep-loop/run-index.jsonl` under the git toplevel, or to `DEEP_LOOP_RUN_INDEX` when set. `cost_usd` stays null when the spend is unknown, never 0, and `trigger` comes from `SKILLED_BOT_RUN_ID` when the run fires inside a bot. `list` folds by `run_id`, keeps the latest finished row, prints newest first and narrows the set with its four filters.
+Behavior: One row per run event, appended in a single write to `.skilled/skills/.state/deep-loop/run-index.jsonl` under the git toplevel, or to `DEEP_LOOP_RUN_INDEX` when set. `trigger` comes from `SKILLED_BOT_RUN_ID` when the run fires inside a bot. `list` folds by `run_id`, keeps the latest finished row, prints newest first and narrows the set with its four filters.
 
 ---
 

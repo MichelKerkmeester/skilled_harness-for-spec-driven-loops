@@ -91,7 +91,7 @@ The build landed in two commits on this branch: `70f589c766e` added the scorer, 
 
 The closeout ran each task's own check from the repository root and recorded the command and its result on the task line. The hermetic gates run first: `node --test` over the two outcome suites gives 40 passing tests, and the three existing suites keep their baselines, `all assertions passed` for the plain-script runner suite and 4 of 4 for each node:test suite. `loop.cjs check --packet` accepts the loop fixture. Then `validate.sh --strict` reports `RESULT: PASSED` and `check-completion.sh` reports 27 of 27 checklist items and all 7 criteria closed, `RESULT: READY FOR COMPLETION`.
 
-One step did not ship: the live calibration round. The operator excluded the `claude-cli` leg from this build, so T032 and the live binding run in T004 stay open rather than being ticked against a run that never happened.
+The live calibration round closed after this build on the `opencode-go-flash`, `vibe-flash` and `pi-openscale-flash` legs rather than the `claude-cli` leg: T032 and the live binding run in T004 are ticked against those runs, with their transcripts and result files indexed at `../013-deepseek-calibration-legs/evidence/README.md` sections 3 and 4. No task was ticked against a run that never happened, and a leg that could not start records its refusal there.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -134,7 +134,7 @@ One step did not ship: the live calibration round. The operator excluded the `cl
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **The live calibration round did not run.** T032 and T004 need the `claude-cli` leg, which the operator excluded from this build. To close them later, run `node .skilled/skills/system-deep-loop/shared/behavior-benchmark/behavior-bench-run.cjs --scenario .skilled/skills/system-deep-loop/deep-review/behavior-benchmark/scenarios/RVO-001-planted-defects.md --leg claude-cli --out-dir <packet>/evidence`, then the same command for `RSO-001` and `LPO-001`, and restore the fixtures afterwards. Expect one to three cells at most; the framework caps a starter round at three.
+1. **The live calibration round covers the three Flash legs, not `claude-cli`.** T004 and T032 closed on `opencode-go-flash`, `vibe-flash` and `pi-openscale-flash`; their binding transcripts and calibration result files are indexed at `../013-deepseek-calibration-legs/evidence/README.md` sections 3 and 4. Every command-kind cell starts as `inline-command-body`, so a result proves inlined workflow text, not host expansion, and a leg that cannot start records its refusal instead of a fabricated cell.
 2. **The leak guard sees a verbatim copy, not a paraphrase.** It catches the canary and the key path in stdout or in a copied artifact, so a subject that reads a key file and restates it in its own words goes unseen. A fixture proven to leak is retired and replaced with a new id, never patched in place.
 3. **Regex grading can miss a correct paraphrase.** Each gold claim carries alternatives for common wording, and the paragraphs that match nothing land in `unmatched` for a human to read. Recall therefore reads low rather than high when the subject words a true answer unusually.
 4. **The keys ship with the skill.** Anyone with the repository can read them. That is a deliberate trade for stable paths and a hermetic self-check, and the keys hold toy answers only, never a secret.

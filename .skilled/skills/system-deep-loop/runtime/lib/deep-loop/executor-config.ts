@@ -116,9 +116,6 @@ export type ExecutorPromptChannel = 'argv' | 'stdin' | 'file';
 /** The shape of the stdout a fan-out lineage log captures for a kind. */
 export type ExecutorLogFormat = 'text' | 'opencode-json' | 'claude-stream-json';
 
-/** Where a run's provider cost comes from: the lineage log, or nowhere (reads as unknown). */
-export type ExecutorCostSource = 'log' | 'none';
-
 /**
  * How a requested reasoning effort reaches the executor: a CLI flag, a suffix on the model
  * argument, a tier baked into the model id, a pinned config or patch, or not at all.
@@ -164,7 +161,6 @@ export interface ExecutorAdapterCapability {
   readonly promptChannel: ExecutorPromptChannel | null;
   /** Format of the fan-out lineage log; null for a kind with no lineage command. */
   readonly logFormat: ExecutorLogFormat | null;
-  readonly costSource: ExecutorCostSource;
   readonly effortSurface: ExecutorEffortSurface;
   readonly sandboxSurface: ExecutorSandboxSurface;
   /** Where a question tool can be switched off for this kind, or `none` when it has none. */
@@ -183,7 +179,6 @@ export const EXECUTOR_ADAPTER_CAPABILITIES = Object.freeze({
     binary: null,
     promptChannel: null,
     logFormat: null,
-    costSource: 'none',
     effortSurface: 'none',
     sandboxSurface: 'none',
     questionSurface: 'none',
@@ -193,7 +188,6 @@ export const EXECUTOR_ADAPTER_CAPABILITIES = Object.freeze({
     binary: 'codex',
     promptChannel: 'stdin',
     logFormat: 'text',
-    costSource: 'none',
     effortSurface: 'flag',
     sandboxSurface: 'sandbox-flag',
     questionSurface: 'none',
@@ -203,7 +197,6 @@ export const EXECUTOR_ADAPTER_CAPABILITIES = Object.freeze({
     binary: 'claude',
     promptChannel: 'argv',
     logFormat: 'claude-stream-json',
-    costSource: 'log',
     effortSurface: 'flag',
     sandboxSurface: 'permission-mode',
     questionSurface: 'deny-flag',
@@ -213,7 +206,6 @@ export const EXECUTOR_ADAPTER_CAPABILITIES = Object.freeze({
     binary: 'opencode',
     promptChannel: 'argv',
     logFormat: 'opencode-json',
-    costSource: 'log',
     effortSurface: 'model-suffix',
     sandboxSurface: 'permission-config',
     questionSurface: 'permission-config',
@@ -223,7 +215,6 @@ export const EXECUTOR_ADAPTER_CAPABILITIES = Object.freeze({
     binary: 'pi',
     promptChannel: 'argv',
     logFormat: 'text',
-    costSource: 'none',
     effortSurface: 'flag',
     sandboxSurface: 'tool-allowlist',
     questionSurface: 'absent',
@@ -233,7 +224,6 @@ export const EXECUTOR_ADAPTER_CAPABILITIES = Object.freeze({
     binary: 'vibe',
     promptChannel: 'file',
     logFormat: 'text',
-    costSource: 'none',
     effortSurface: 'config',
     sandboxSurface: 'tool-allowlist',
     questionSurface: 'native-headless',

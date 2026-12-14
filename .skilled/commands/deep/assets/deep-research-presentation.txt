@@ -251,7 +251,7 @@ EXECUTE THIS SINGLE CONSOLIDATED PROMPT:
 
    What each executor needs:
      - cli-opencode: `opencode run --standalone -m X[#Y] --format json --auto "PROMPT"`, started in `{repo_root}`, with `reasoningEffort` Y on the model id. `--auto` is always passed; under `workspace-write` (the default) an inline `OPENCODE_CONFIG_CONTENT` denies `external_directory` to the file tools, and Bash is not confined. `read-only` passes `--agent build` with an inline `OPENCODE_CONFIG_CONTENT` that denies every action with `*`, allows only `read`, `grep`, `glob` and `list`, and denies `external_directory`. Before dispatch, `opencode debug agents --standalone` must show no non-read action left open, or the lineage is refused. That tool gate is recorded as `compensating`, not as an OS sandbox. DeepSeek V4 and V4.1 Flash and GLM-5.3-Flash are pinned to `max`. Under the other sandbox modes no `--agent` is passed, so the default agent runs. No service-tier.
-     - cli-claude-code: `claude -p "PROMPT" --model X --permission-mode X`, where the permission mode is `acceptEdits` at the default `workspace-write` and `bypassPermissions` with `--sandbox-mode=danger-full-access`; the default cannot run Bash in `-p` mode, so a lineage that must record state needs the flag. Optional --effort and optional `--config-dir=PATH` for CLAUDE_CONFIG_DIR. No service-tier. It logs `--output-format stream-json --verbose`, and a single-executor iteration writes its session cost to `iterations/iteration-NNN.cost.json`.
+     - cli-claude-code: `claude -p "PROMPT" --model X --permission-mode X`, where the permission mode is `acceptEdits` at the default `workspace-write` and `bypassPermissions` with `--sandbox-mode=danger-full-access`; the default cannot run Bash in `-p` mode, so a lineage that must record state needs the flag. Optional --effort and optional `--config-dir=PATH` for CLAUDE_CONFIG_DIR. No service-tier. It logs `--output-format stream-json --verbose`.
      - cli-codex: requires the `codex` binary on PATH. Supports `--reasoning-effort` and `--service-tier`.
      - cli-pi: requires `pi`, run as `pi -p --offline --model SELECTOR` (`provider/model`). Model must be on the enforced allowlist. `reasoningEffort` maps to `--thinking`. No `--service-tier`. Pi has no OS sandbox: `--sandbox-mode=read-only` narrows its tools to `read,grep,find,ls` and passes `--no-extensions --no-skills --no-prompt-templates` (a compensating control), and the other modes pass no restriction.
      Every CLI executor builds its command through the shared fan-out command builder (`LINEAGE_COMMAND_ADAPTERS` in `.skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs`). Per-kind flag support (`EXECUTOR_KIND_FLAG_SUPPORT`) and the cli-pi model allowlist (`PI_SUPPORTED_MODELS`) are owned by `executor-config.ts`; this contract does not restate them. Off-allowlist model or missing binary fails closed — a requested CLI executor never degrades to native.
@@ -367,7 +367,7 @@ Run an iterative loop for deep research: Initialize state under `{artifact_dir}`
 **Success:**
 ```
 Deep research complete.
-Iterations: [N] | Stop reason: [a STOP_REASONS value: converged, maxIterationsReached, maxDurationReached, maxCostReached, blockedStop, stuckRecovery, error, manualStop or userPaused]
+Iterations: [N] | Stop reason: [a STOP_REASONS value: converged, maxIterationsReached, maxDurationReached, blockedStop, stuckRecovery, error, manualStop or userPaused]
 Artifacts: research/research.md, research/resource-map.md (unless `--no-resource-map`), [N] iteration files, continuity update in canonical spec docs refreshed
 Ready for: /speckit:plan [feature-description]
 STATUS=OK PATH=[spec-folder-path]
@@ -472,7 +472,6 @@ For code review, see `deep-review` skill (`.skilled/skills/system-deep-loop/deep
 | Need more investigation | `/deep:research [new-topic]` | Another deep research session |
 | Need code/spec audit | `/deep:review [target]` | Iterative code review |
 | Stopped on `maxIterationsReached` or `maxDurationReached` with questions open | `/deep:research:auto "[same topic]" --spec-folder=[path] --extend=N` | Adds N iterations to this run in place |
-| Stopped on `maxCostReached` with questions open | `/deep:research:auto "[same topic]" --spec-folder=[path] --restart`, with `maxCostUsd` set in its `research/deep-research-config.json` when the new run needs a cap | The ledger keeps the cap it opened with, so `--extend` reopens that cap and the next admit stops the run again. Restart archives the spent packet, ledger included, so the new run opens a fresh budget |
 | A run never converges, or its coverage graph looks empty or stale | `/doctor:deep-loop --scope=research` | Read-only graph and convergence check |
 | Want to refresh search support | `/speckit:save [spec-folder]` | Refresh the packet's generated metadata while canonical continuity stays in spec docs |
 

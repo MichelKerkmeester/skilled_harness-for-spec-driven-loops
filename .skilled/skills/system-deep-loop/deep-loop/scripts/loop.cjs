@@ -2620,7 +2620,6 @@ function appendFinishedRunRow(packetDir, specFolder, status) {
       spec_folder: specFolder,
       status: 'finished',
       stop_reason: status.reason,
-      cost_usd: null,
       pid: null,
       lock_path: null,
     });

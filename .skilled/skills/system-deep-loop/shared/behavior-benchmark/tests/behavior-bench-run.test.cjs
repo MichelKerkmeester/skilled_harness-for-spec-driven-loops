@@ -55,11 +55,284 @@ async function main() {
   assert.equal(typeof bench.evaluateBoundary, 'function');
   assert.equal(typeof bench.stageOutcomeFixture, 'function');
   assert.equal(typeof bench.buildProvenance, 'function');
-  assert.deepEqual(Object.keys(bench.LEG_TABLE).sort(), ['claude-cli', 'deepseek', 'glm-max', 'gpt-fast-high', 'gpt-fast-med']);
+  assert.deepEqual(Object.keys(bench.LEG_TABLE).sort(), [
+    'claude-cli', 'deepseek', 'glm-max', 'gpt-fast-high', 'gpt-fast-med',
+    'opencode-go-flash', 'pi-openscale-flash', 'vibe-flash',
+  ]);
   assert.deepEqual(bench.LOCKED_MULTI_CAUSE_CELL_IDS, ['CXB-004']);
   const deepseekArgs = bench.buildSpawnArgs('deepseek', loadSmokeContract());
   assert.deepEqual(deepseekArgs.slice(0, 5), ['opencode', 'run', '--standalone', '-m', 'deepseek/deepseek-v4-pro']);
   assert.ok(deepseekArgs.includes('--format'), 'deepseek leg uses opencode JSON format');
+
+  // Each Flash route keeps its own command line: the provider is part of the
+  // leg's identity, so the model id and the route's fixed flags are pinned here.
+  const launchArgv = (legName) => bench.buildLegLaunch(legName, loadSmokeContract(), {
+    repoRoot: process.cwd(),
+    keyReader: () => 'sentinel',
+  }).argv;
+
+  const opencodeGoArgs = launchArgv('opencode-go-flash');
+  assert.deepEqual(
+    opencodeGoArgs.slice(0, 5),
+    ['opencode', 'run', '--standalone', '-m', 'opencode-go/deepseek-v4.1-flash#max'],
+    'the OpenCode Go leg carries the Flash model at max effort',
+  );
+  assert.ok(opencodeGoArgs.includes('--auto'), 'the OpenCode Go leg skips permission prompts');
+  assert.ok(opencodeGoArgs.includes('--format'), 'the OpenCode Go leg uses opencode JSON format');
+
+  const vibeArgs = launchArgv('vibe-flash');
+  assert.equal(vibeArgs[0], 'vibe');
+  const vibeModelAt = vibeArgs.indexOf('--model');
+  assert.ok(vibeModelAt > 0, 'the Vibe leg names its model flag');
+  assert.equal(vibeArgs[vibeModelAt + 1], 'deepseek-flash', 'the Vibe leg carries the Flash alias');
+
+  const piArgs = launchArgv('pi-openscale-flash');
+  assert.ok(piArgs[0].endsWith('openscale-slot.sh'), 'the Pi leg starts through the slot wrapper');
+  assert.equal(piArgs[1], 'pi', 'the slot wrapper runs pi');
+  assert.ok(piArgs.includes('openscale/deepseek/deepseek-v4.1-flash'), 'the Pi leg carries the Flash model id');
+  const piThinkingAt = piArgs.indexOf('--thinking');
+  assert.ok(piThinkingAt > 0, 'the Pi leg names its effort flag');
+  assert.equal(piArgs[piThinkingAt + 1], 'max', 'the Pi leg starts at max effort');
+
+  // ── launch descriptors: Vibe cwd/home/key and the Pi slot wrapper ────────
+  const sentinelKey = 'bench-sentinel-vibe-key';
+  const vibeLaunch = bench.buildLegLaunch('vibe-flash', loadSmokeContract(), {
+    repoRoot: process.cwd(),
+    keyReader: () => sentinelKey,
+  });
+  assert.notEqual(vibeLaunch.cwd, process.cwd(), 'the Vibe leg runs from a scratch cwd');
+  const repoRootReal = fs.realpathSync(process.cwd());
+  const vibeCwdReal = fs.realpathSync(vibeLaunch.cwd);
+  assert.ok(
+    vibeCwdReal.startsWith(repoRootReal + path.sep),
+    'the Vibe scratch cwd sits inside the checkout below its root',
+  );
+  assert.ok(fs.statSync(vibeLaunch.cwd).isDirectory(), 'the Vibe scratch cwd exists');
+  const vibeHome = vibeLaunch.env.VIBE_HOME;
+  assert.ok(vibeHome, 'the Vibe launch sets VIBE_HOME');
+  const vibeHomeReal = fs.realpathSync(vibeHome);
+  assert.ok(
+    vibeHomeReal !== repoRootReal && !vibeHomeReal.startsWith(repoRootReal + path.sep),
+    'the Vibe home sits outside the checkout',
+  );
+  assert.ok(
+    fs.existsSync(path.join(vibeHome, 'config.toml')),
+    'the Vibe home is seeded from the repository config',
+  );
+  assert.ok(
+    fs.existsSync(path.join(vibeHome, 'hooks.toml')),
+    'the repository hooks render into the Vibe home',
+  );
+  assert.ok(
+    fs.readFileSync(path.join(vibeHome, 'trusted_folders.toml'), 'utf8').includes(vibeLaunch.cwd),
+    'trusted_folders.toml names the scratch cwd',
+  );
+  assert.equal(vibeLaunch.env.MISTRAL_API_KEY, sentinelKey, 'the sentinel key reaches the child env');
+  assert.equal(
+    JSON.stringify(vibeLaunch.argv).includes(sentinelKey),
+    false,
+    'the sentinel key never enters argv',
+  );
+  const serializedLaunch = JSON.stringify({
+    argv: vibeLaunch.argv,
+    cwd: vibeLaunch.cwd,
+    vibeHome,
+  });
+  assert.equal(
+    serializedLaunch.includes(sentinelKey),
+    false,
+    'the serialized launch paths and argv carry no sentinel',
+  );
+  for (const entry of fs.readdirSync(vibeHome, { withFileTypes: true })) {
+    if (!entry.isFile()) continue;
+    assert.equal(
+      fs.readFileSync(path.join(vibeHome, entry.name), 'utf8').includes(sentinelKey),
+      false,
+      'the Vibe home file ' + entry.name + ' carries no sentinel',
+    );
+  }
+  assert.throws(
+    () => bench.buildLegLaunch('vibe-flash', loadSmokeContract(), {
+      repoRoot: process.cwd(),
+      keyReader: () => '',
+    }),
+    /ai\.mistral\.vibe/,
+    'a missing keychain item refuses before spawn and names ai.mistral.vibe',
+  );
+  fs.rmSync(vibeLaunch.cwd, { recursive: true, force: true });
+  fs.rmSync(vibeHome, { recursive: true, force: true });
+
+  const piLaunch = bench.buildLegLaunch('pi-openscale-flash', loadSmokeContract(), {
+    repoRoot: process.cwd(),
+  });
+  const expectedSlotWrapper = path.resolve(
+    __dirname,
+    '..',
+    '..',
+    '..',
+    '..',
+    'system-cli-orchestration',
+    'cli-pi',
+    'scripts',
+    'openscale-slot.sh',
+  );
+  assert.equal(piLaunch.argv[0], expectedSlotWrapper, 'the Pi leg enters through the slot wrapper');
+  assert.equal(piLaunch.argv[1], 'pi', 'the slot wrapper starts pi');
+  assert.equal(piLaunch.env.PI_BLACKHOLE_PASSIVE, 'true', 'the Pi child env sets the passive flag');
+  assert.equal(piLaunch.cwd, process.cwd(), 'the Pi leg runs at the repository root');
+  for (const [legName, legArgv] of Object.entries(bench.LEG_TABLE)) {
+    assert.notEqual(legArgv[0], 'pi', 'no leg spawns pi directly: ' + legName);
+  }
+  assert.equal(
+    bench.buildLegLaunch('pi', loadSmokeContract(), { repoRoot: process.cwd() }),
+    null,
+    'a direct pi leg name is refused',
+  );
+
+  // Without the keychain reader the Vibe leg must refuse before spawn.
+  const missingKeyRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'bench-vibe-missing-'));
+  const missingKeyScenarioPath = writeScenario(missingKeyRoot, loadSmokeContract());
+  const missingKeyRun = runBench(
+    ['--scenario', missingKeyScenarioPath, '--leg', 'vibe-flash', '--out-dir', path.join(missingKeyRoot, 'out'), '--repo-root', process.cwd()],
+    { PATH: '' },
+  );
+  fs.rmSync(missingKeyRoot, { recursive: true, force: true });
+  assert.equal(missingKeyRun.status, 2, 'a missing keychain item exits 2 before spawn; stderr: ' + missingKeyRun.stderr);
+  assert.match(missingKeyRun.stderr, /ai\.mistral\.vibe/, 'the refusal names the keychain item');
+
+  // A busy slot makes the wrapper exit 75 before pi starts; the cell is an
+  // environment error retried later, never a graded observation.
+  const slotRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'bench-slot-'));
+  const slotLockRoot = path.join(slotRoot, 'locks');
+  const heldSlot = path.join(slotLockRoot, 'slot1');
+  fs.mkdirSync(heldSlot, { recursive: true });
+  fs.writeFileSync(path.join(heldSlot, 'pid'), String(process.pid) + '\n');
+  const slotFixture = path.join(slotRoot, 'fixture');
+  fs.mkdirSync(slotFixture, { recursive: true });
+  const slotContract = loadSmokeContract();
+  slotContract.id = 'SMOKE-SLOT-TIMEOUT';
+  slotContract.schema_version = 2;
+  slotContract.fixture = slotFixture;
+  slotContract.outcome = { key_id: 'ofx-review-001', family: 'review' };
+  const slotScenarioPath = writeScenario(slotRoot, slotContract);
+  const slotOut = path.join(slotRoot, 'out');
+  const slotRun = runBench(
+    ['--scenario', slotScenarioPath, '--leg', 'pi-openscale-flash', '--out-dir', slotOut, '--repo-root', process.cwd(), '--watchdog-ms', '60000'],
+    {
+      OPENSCALE_SLOT_ROOT: slotLockRoot,
+      OPENSCALE_SLOT_WAIT: '0',
+      OPENSCALE_SLOTS: '1',
+    },
+  );
+  const slotResultPath = path.join(slotOut, slotContract.id + '-pi-openscale-flash.result.json');
+  const slotResultText = fs.existsSync(slotResultPath) ? fs.readFileSync(slotResultPath, 'utf8') : null;
+  fs.rmSync(slotRoot, { recursive: true, force: true });
+  assert.equal(slotRun.status, 75, 'a slot timeout exits 75 for a later retry; stderr: ' + slotRun.stderr);
+  assert.ok(slotResultText, 'a slot timeout writes its result JSON');
+  const slotResult = JSON.parse(slotResultText);
+  assert.equal(slotResult.classification, 'env_error', 'a slot timeout classifies as env_error');
+  assert.equal(slotResult.reason, 'slot_timeout', 'a slot timeout records reason slot_timeout');
+  assert.equal(slotResult.outcome.status, 'ungraded', 'a slot timeout is never graded');
+  assert.equal(slotResult.outcome.reason, 'slot_timeout', 'the outcome carries the slot timeout reason');
+
+  // ── command-kind starts: slash prompt on claude-cli, inlined body elsewhere ─
+  assert.equal(typeof bench.resolveCommandStart, 'function', 'the command-start resolver is exported');
+  const commandContract = {
+    prompt: 'close the bound loop :auto',
+    invocation: { kind: 'command', command: 'deep/loop' },
+  };
+  const claudeStart = bench.resolveCommandStart('claude-cli', commandContract, process.cwd());
+  assert.equal(claudeStart.mode, 'prompt-slash', 'claude-cli starts a command through its slash prompt');
+  assert.equal(
+    claudeStart.prompt,
+    '/deep:loop close the bound loop :auto',
+    'the slash prompt rewrites deep/loop and keeps the scenario prompt',
+  );
+
+  const loopCommandDoc = fs.readFileSync(
+    path.join(process.cwd(), '.skilled', 'commands', 'deep', 'loop.md'),
+    'utf8',
+  );
+  const loopCommandBody = loopCommandDoc.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '');
+  for (const legName of ['opencode-go-flash', 'vibe-flash', 'pi-openscale-flash']) {
+    const inlineStart = bench.resolveCommandStart(legName, commandContract, process.cwd());
+    assert.equal(
+      inlineStart.mode,
+      'inline-command-body',
+      legName + ' starts a command by inlining the command body',
+    );
+    assert.equal(
+      inlineStart.prompt.startsWith('---'),
+      false,
+      legName + ' inlined prompt carries no YAML frontmatter',
+    );
+    assert.equal(
+      inlineStart.prompt.includes('allowed-tools:'),
+      false,
+      legName + ' inlined prompt drops the frontmatter keys',
+    );
+    assert.ok(
+      inlineStart.prompt.includes('# Deep Loop'),
+      legName + ' inlined prompt carries the deep/loop command body',
+    );
+    assert.equal(
+      inlineStart.prompt.includes('$ARGUMENTS'),
+      false,
+      legName + ' inlined prompt substitutes every $ARGUMENTS placeholder',
+    );
+    assert.ok(
+      inlineStart.prompt.includes(commandContract.prompt),
+      legName + ' inlined prompt carries the scenario prompt',
+    );
+  }
+  const loopBodyArguments = loopCommandBody.split('$ARGUMENTS').length - 1;
+  const inlineOpencodeStart = bench.resolveCommandStart(
+    'opencode-go-flash',
+    commandContract,
+    process.cwd(),
+  );
+  assert.equal(
+    inlineOpencodeStart.prompt.split(commandContract.prompt).length - 1,
+    loopBodyArguments,
+    'the scenario prompt replaces every $ARGUMENTS occurrence in the command body',
+  );
+
+  const promptContract = { prompt: 'plain scenario prompt' };
+  const plainStart = bench.resolveCommandStart('opencode-go-flash', promptContract, process.cwd());
+  assert.equal(plainStart.mode, 'prompt', 'a prompt-kind contract records the plain prompt mode');
+  assert.equal(plainStart.prompt, promptContract.prompt, 'a prompt-kind contract passes its prompt unchanged');
+
+  const missingCommandName = 'deep/no-such-command';
+  const missingCommandMarker = '.skilled/commands/deep/no-such-command.md';
+  assert.throws(
+    () => bench.resolveCommandStart(
+      'opencode-go-flash',
+      { prompt: 'p', invocation: { kind: 'command', command: missingCommandName } },
+      process.cwd(),
+    ),
+    (error) => String(error.message).replace(/\\/g, '/').includes(missingCommandMarker),
+    'a missing command file throws a diagnostic naming the command path',
+  );
+
+  const missingCommandRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'bench-command-missing-'));
+  const missingCommandContract = loadSmokeContract();
+  missingCommandContract.id = 'SMOKE-MISSING-COMMAND';
+  missingCommandContract.invocation = { kind: 'command', command: missingCommandName };
+  const missingCommandScenarioPath = writeScenario(missingCommandRoot, missingCommandContract);
+  const missingCommandRun = runBench(
+    ['--scenario', missingCommandScenarioPath, '--leg', 'opencode-go-flash', '--out-dir', path.join(missingCommandRoot, 'out'), '--repo-root', process.cwd(), '--watchdog-ms', '60000'],
+    { BEHAVIOR_BENCH_SPAWN_JSON: JSON.stringify([process.execPath, FAKE_LEG]) },
+  );
+  fs.rmSync(missingCommandRoot, { recursive: true, force: true });
+  assert.equal(
+    missingCommandRun.status,
+    2,
+    'a missing command file exits 2 before spawn; stderr: ' + missingCommandRun.stderr,
+  );
+  assert.ok(
+    missingCommandRun.stderr.replace(/\\/g, '/').includes(missingCommandMarker),
+    'the refusal names the missing command file path',
+  );
 
   // ── measurement helpers ─────────────────────────────────────────────────
   assert.equal(

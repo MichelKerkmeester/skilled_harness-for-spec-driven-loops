@@ -12,7 +12,7 @@
     },
     {
       "path": ".skilled/commands/deep/assets/deep-research-presentation.txt",
-      "sha256": "d8fec8eb0fff1e77853b5e0f73ea0a7b4d8fc2c468423595074201a052f47e99",
+      "sha256": "b0d4797178cf1b49ec5c9973eda43fc924aed46cc98c9e58c731ef2c6e5f304d",
       "section": "full"
     },
     {
@@ -22,7 +22,7 @@
     },
     {
       "path": ".skilled/commands/deep/assets/deep-research.yaml",
-      "sha256": "9e6722cdd99afb6820b86376089eed44de099d3ebbe06709b5a4f1beb5ebcc5a",
+      "sha256": "d7a9f3485141ad3f2f6ac952cd3c8002cae18180bf7776bcea0b7d8989ef3467",
       "section": "full"
     },
     {
@@ -37,12 +37,12 @@
     },
     {
       "path": ".skilled/skills/system-deep-loop/deep-research/SKILL.md",
-      "sha256": "ab80c3a3f7e2daaa0bd173994eb10ebd9704b44c9f4dcc1a53f3e1b53ce81ca2",
+      "sha256": "afdceadc818893ff45886245ab5d650dc315fab954450f54293c179116987435",
       "section": "full"
     },
     {
       "path": ".skilled/skills/system-deep-loop/deep-research/references/protocol/loop-protocol.md",
-      "sha256": "c9a04738d112dedb52646c9307cf28a030f5ac863f01329a720469f1f5905313",
+      "sha256": "cfefaffb60f5a11d23d2a9c76526c3fa9703f13558166d73e5631846913eaccb",
       "section": "full"
     },
     {
@@ -52,7 +52,7 @@
     },
     {
       "path": ".skilled/skills/system-deep-loop/deep-research/references/state/state-format.md",
-      "sha256": "963a1634266e08ccc0f8ea23fc534e1b6968991b0c6200905b529cab8cb618b3",
+      "sha256": "e08e0fe27786e4b677071958b8230c6cdd434ea6c1a99e736ca316b6158493ec",
       "section": "full"
     },
     {
@@ -62,7 +62,7 @@
     },
     {
       "path": ".skilled/skills/system-deep-loop/deep-research/assets/deep-research-config.json",
-      "sha256": "60aaf53aac7764afbc19502cfd7036cfa3212cdce4cddf9ecbfedb8706a3c8a1",
+      "sha256": "7e3c35e6ec45d5f051750f1ff1cfb5773085443526807fd581da049745c2b639",
       "section": "full"
     },
     {
@@ -86,7 +86,7 @@
       "section": "full"
     }
   ],
-  "compiledBodyDigest": "8cfbaa015e3d11fe2c98955dafd904318e84a97d1691ce4e3cf13b47b96bb664"
+  "compiledBodyDigest": "a58be9d5822b42ec3688b1e837c72962cc139f5bd7b5972a89350118b220e16e"
 }
 GENERATED_COMMAND_CONTRACT_HEADER_END -->
 # Compiled Command Contract: /deep:research
@@ -353,7 +353,7 @@ EXECUTE THIS SINGLE CONSOLIDATED PROMPT:
 
    What each executor needs:
      - cli-opencode: `opencode run --standalone -m X[#Y] --format json --auto "PROMPT"`, started in `{repo_root}`, with `reasoningEffort` Y on the model id. `--auto` is always passed; under `workspace-write` (the default) an inline `OPENCODE_CONFIG_CONTENT` denies `external_directory` to the file tools, and Bash is not confined. `read-only` passes `--agent build` with an inline `OPENCODE_CONFIG_CONTENT` that denies every action with `*`, allows only `read`, `grep`, `glob` and `list`, and denies `external_directory`. Before dispatch, `opencode debug agents --standalone` must show no non-read action left open, or the lineage is refused. That tool gate is recorded as `compensating`, not as an OS sandbox. DeepSeek V4 and V4.1 Flash and GLM-5.3-Flash are pinned to `max`. Under the other sandbox modes no `--agent` is passed, so the default agent runs. No service-tier.
-     - cli-claude-code: `claude -p "PROMPT" --model X --permission-mode X`, where the permission mode is `acceptEdits` at the default `workspace-write` and `bypassPermissions` with `--sandbox-mode=danger-full-access`; the default cannot run Bash in `-p` mode, so a lineage that must record state needs the flag. Optional --effort and optional `--config-dir=PATH` for CLAUDE_CONFIG_DIR. No service-tier. It logs `--output-format stream-json --verbose`, and a single-executor iteration writes its session cost to `iterations/iteration-NNN.cost.json`.
+     - cli-claude-code: `claude -p "PROMPT" --model X --permission-mode X`, where the permission mode is `acceptEdits` at the default `workspace-write` and `bypassPermissions` with `--sandbox-mode=danger-full-access`; the default cannot run Bash in `-p` mode, so a lineage that must record state needs the flag. Optional --effort and optional `--config-dir=PATH` for CLAUDE_CONFIG_DIR. No service-tier. It logs `--output-format stream-json --verbose`.
      - cli-codex: requires the `codex` binary on PATH. Supports `--reasoning-effort` and `--service-tier`.
      - cli-pi: requires `pi`, run as `pi -p --offline --model SELECTOR` (`provider/model`). Model must be on the enforced allowlist. `reasoningEffort` maps to `--thinking`. No `--service-tier`. Pi has no OS sandbox: `--sandbox-mode=read-only` narrows its tools to `read,grep,find,ls` and passes `--no-extensions --no-skills --no-prompt-templates` (a compensating control), and the other modes pass no restriction.
      Every CLI executor builds its command through the shared fan-out command builder (`LINEAGE_COMMAND_ADAPTERS` in `.skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs`). Per-kind flag support (`EXECUTOR_KIND_FLAG_SUPPORT`) and the cli-pi model allowlist (`PI_SUPPORTED_MODELS`) are owned by `executor-config.ts`; this contract does not restate them. Off-allowlist model or missing binary fails closed — a requested CLI executor never degrades to native.

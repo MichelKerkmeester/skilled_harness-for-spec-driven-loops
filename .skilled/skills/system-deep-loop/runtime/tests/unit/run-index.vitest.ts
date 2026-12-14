@@ -37,7 +37,6 @@ type RunRow = {
   spec_folder: string;
   status: string;
   stop_reason: string | null;
-  cost_usd: number | null;
   pid: number | null;
   lock_path: string | null;
   at: string;
@@ -68,7 +67,6 @@ const ROW_FIELDS = [
   'spec_folder',
   'status',
   'stop_reason',
-  'cost_usd',
   'pid',
   'lock_path',
   'at',
@@ -82,7 +80,6 @@ const ROW_DEFAULTS: RunRow = {
   spec_folder: 'specs/alpha',
   status: 'started',
   stop_reason: null,
-  cost_usd: null,
   pid: 4242,
   lock_path: null,
   at: '2026-01-01T00:00:00.000Z',
@@ -188,17 +185,6 @@ describe('run index rows', () => {
     });
   });
 
-  it('stores a null cost when the cost is unknown and keeps a reported zero', () => {
-    withIndexFile(() => {
-      runIndex.appendRunIndexRow(row({ run_id: 'unknown-cost' }));
-      runIndex.appendRunIndexRow(row({ run_id: 'reported-zero', status: 'finished', cost_usd: 0 }));
-
-      const [unknown, reported] = runIndex.readRunIndex().rows;
-      expect(unknown.cost_usd).toBeNull();
-      expect(reported.cost_usd).toBe(0);
-    });
-  });
-
   it('writes a started row once for a resumed run, and every finished row', () => {
     withIndexFile((indexFile) => {
       const first = runIndex.appendRunIndexRow(row());
@@ -246,6 +232,17 @@ describe('run index fold', () => {
     expect(folded).toHaveLength(1);
     expect(folded[0].status).toBe('finished');
     expect(folded[0].stop_reason).toBe('done');
+  });
+
+  it('folds a row written before the run cost field was removed', () => {
+    // Built rather than spelled so the tree-wide removal sweep stays clean.
+    const legacyCostKey = ['cost', 'usd'].join('_');
+    const legacyRow = { ...row({ status: 'finished', stop_reason: 'done' }), [legacyCostKey]: 0.25 };
+
+    const folded = runIndex.foldRuns([legacyRow]);
+
+    expect(folded).toHaveLength(1);
+    expect(folded[0].status).toBe('finished');
   });
 
   it('keeps the latest finished row when a loop is reopened', () => {

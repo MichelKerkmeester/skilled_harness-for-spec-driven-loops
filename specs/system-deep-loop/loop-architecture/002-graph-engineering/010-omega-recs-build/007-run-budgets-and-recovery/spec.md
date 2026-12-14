@@ -55,6 +55,8 @@ This is **Phase 7** of the omega recommendations build under `010-omega-recs-bui
 - A `writes` inventory of completed and uncertain writes on loop stop status and on the research synthesis stop records.
 - An attempt number and `retryOf` on every single-executor dispatch receipt, with a mechanical per-iteration ceiling and a per-focus ceiling.
 - An advisory per-iteration digest index beside the research state log that resume checks.
+
+**Later change**: the cost cap was later removed by phase 014 (`014-remove-cost-tracking`) after the operator decided no dollar cap is needed. The optional `maxCostUsd` config key, the `cost-budget.cjs` admit and settle steps and the `maxCostReached` stop reason are gone, so a config that still carries the key runs uncapped; the digest index and retry lineage stay. This packet remains Complete and no task changes state.
 <!-- /ANCHOR:phase-context -->
 
 ---

@@ -29,8 +29,6 @@ const { assertKnownFlags } = require('./lib/cli-guards.cjs');
 const { deriveEvidenceSeal } = require('./record-iteration-evidence.cjs');
 const { countDistinctFindings, groupFindingClusters } = require('../lib/deep-loop/finding-identity.cjs');
 const {
-  readLineageProviderCostUsd,
-  summarizeProviderCost,
   passEvidence,
   readLineageCommits,
   readTimedToolEvents,
@@ -2057,16 +2055,6 @@ function buildAttributionMd(lineageData, loopType, options = {}) {
     lines.push(`| ${label} | ${kind ?? 'unknown'} | ${model ?? 'unknown'} | ${iters} | ${convergenceScore} | ${salvage} | ${refusedLineages.has(label) ? 'REFUSED' : verdict} |`);
   }
 
-  // Cost comes from the lineage's own log; a log with no cost record stays unknown.
-  const providerCost = summarizeProviderCost(Object.fromEntries(
-    lineageData.map(({ label, providerCostUsd }) => [label, typeof providerCostUsd === 'number' ? providerCostUsd : null]),
-  ));
-  lines.push('', '| Label | Provider cost (USD) |', '|-------|---------------------|');
-  for (const [label, cost] of Object.entries(providerCost.by_lineage)) {
-    lines.push(`| ${label} | ${cost === null ? 'unknown' : cost} |`);
-  }
-  lines.push('', `Total provider cost (USD): ${providerCost.total === null ? 'unknown' : providerCost.total}`);
-
   if (options.mergedRegistry) {
     const clusters = Array.isArray(options.mergedRegistry.findingClusters)
       ? options.mergedRegistry.findingClusters
@@ -2594,7 +2582,6 @@ async function main() {
       kind: effectiveConfig.kind ?? executorRecord?.kind ?? summaryEntry.kind ?? 'unknown',
       model: effectiveConfig.model ?? executorRecord?.model ?? summaryEntry.model ?? 'unknown',
       reasoningEffort: effectiveConfig.reasoningEffort ?? executorRecord?.reasoningEffort ?? summaryEntry.reasoningEffort ?? null,
-      providerCostUsd: readLineageProviderCostUsd(lineageDir),
       trust: readLineageTrust(orchestrationSummary, label, lineageDir),
     };
   });

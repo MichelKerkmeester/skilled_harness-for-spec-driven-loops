@@ -56,9 +56,7 @@ const {
 const {
   runSalvageSweep,
   extractTextFromOpencodeJson,
-  readLineageProviderCostUsd,
   readLineagePassSummary,
-  summarizeProviderCost,
 } = require('./fanout-salvage.cjs');
 
 const { appendRunIndexRow } = require('./run-index.cjs');
@@ -834,18 +832,6 @@ function runSummaryStopReason(summary) {
   if (Number(summary.failed) > 0) return 'failed';
   const convergenceReason = summary.convergence && summary.convergence.reason;
   return typeof convergenceReason === 'string' && convergenceReason !== '' ? convergenceReason : 'done';
-}
-
-/**
- * The provider cost a summary carries, or null when it carries none. Unknown spend is
- * stored as null and never as 0, because a zero is summed as a free run.
- *
- * @param {Object} summary - The summary the runner is about to write.
- * @returns {number|null} `provider_cost_usd.total`, or null.
- */
-function runSummaryCostUsd(summary) {
-  const provider = summary.provider_cost_usd;
-  return provider && typeof provider.total === 'number' ? provider.total : null;
 }
 
 /**
@@ -5439,7 +5425,7 @@ async function main() {
   // no row, and before the first summary write, so no summary exists without it.
   // The index records a run, never gates it: an index that cannot be written says so on
   // stderr and the run keeps its dispatch, its summary and the exit code its lineages earned.
-  const appendFanoutRunRow = (status, stopReason = null, costUsd = null) => {
+  const appendFanoutRunRow = (status, stopReason = null) => {
     try {
       return appendRunIndexRow({
         run_id: runId,
@@ -5448,7 +5434,6 @@ async function main() {
         spec_folder: specFolder,
         status,
         stop_reason: stopReason,
-        cost_usd: costUsd,
         pid: process.pid,
         lock_path: null,
       });
@@ -5521,7 +5506,7 @@ async function main() {
       total_cli_lineages: 0,
       ...summary,
     });
-    appendFanoutRunRow('finished', runSummaryStopReason(summary), runSummaryCostUsd(summary));
+    appendFanoutRunRow('finished', runSummaryStopReason(summary));
     jsonOut({ status: 'ok', message: 'no CLI lineages to spawn', run_id: runId, results: [], summary });
     return;
   }
@@ -5679,7 +5664,7 @@ async function main() {
       results: partial.results,
     };
     writeOrchestrationSummary(summaryPath, stoppedSummary);
-    appendFanoutRunRow('finished', runSummaryStopReason(stoppedSummary), runSummaryCostUsd(stoppedSummary));
+    appendFanoutRunRow('finished', runSummaryStopReason(stoppedSummary));
   };
 
   installFanoutSignalHandlers(writeStoppedSummary);
@@ -6581,9 +6566,6 @@ async function main() {
     concurrency: stableConcurrencyReport(summary.concurrency),
     lineages: buildLineageOutcomes(results, { loopType, lineagesDir }),
     ...(timestampAnomalies.length > 0 ? { timestamp_anomalies: timestampAnomalies } : {}),
-    provider_cost_usd: summarizeProviderCost(Object.fromEntries(cliLineages.map((lineage) => (
-      [lineage.label, readLineageProviderCostUsd(path.join(lineagesDir, lineage.label))]
-    )))),
   };
 
   writeOrchestrationSummary(summaryPath, {
@@ -6596,7 +6578,7 @@ async function main() {
     orphaned_lineages: orphanedLineages,
     ...finalSummary,
   });
-  appendFanoutRunRow('finished', runSummaryStopReason(finalSummary), runSummaryCostUsd(finalSummary));
+  appendFanoutRunRow('finished', runSummaryStopReason(finalSummary));
 
   const exitCode = finalSummary.all_failed ? 3 : finalSummary.failed > 0 ? 2 : 0;
   jsonOut({ status: exitCode === 0 ? 'ok' : 'partial', run_id: runId, results, summary: finalSummary });

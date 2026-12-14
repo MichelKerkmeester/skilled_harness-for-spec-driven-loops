@@ -12,17 +12,11 @@ import { createHermeticEnv, runtimeRoot, type HermeticEnv } from '../helpers/spa
 
 const benchScript = resolve(runtimeRoot, 'scripts', 'bench-fanout-overhead.cjs');
 
-type CostField = {
-  value: number | null;
-  label: string;
-};
-
 type RunSample = {
   run: number;
   wall_ms: number;
   lineage_duration_ms: number | null;
   containment_git_contention_count: number;
-  provider_cost_usd: CostField;
 };
 
 type ValuesSummary = {
@@ -40,7 +34,6 @@ type WidthReport = {
   lineage_duration_ms: ValuesSummary;
   overhead_ratio: number | null;
   containment_git_contention_count: number;
-  provider_cost_usd: CostField;
 };
 
 type Report = {
@@ -108,8 +101,6 @@ describe('bench-fanout-overhead.cjs', () => {
     expect(twoLineages.runs[0].lineage_duration_ms).toBeGreaterThanOrEqual(60);
     expect(Number.isFinite(twoLineages.overhead_ratio)).toBe(true);
     expect(Number.isInteger(twoLineages.containment_git_contention_count)).toBe(true);
-    expect(twoLineages.provider_cost_usd).toEqual({ value: null, label: 'unknown' });
-    expect(twoLineages.runs[0].provider_cost_usd).toEqual({ value: null, label: 'unknown' });
     expect(benchTempRoots(env)).toEqual([]);
   });
 

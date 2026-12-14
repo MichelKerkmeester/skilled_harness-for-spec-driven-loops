@@ -20,7 +20,7 @@ const { ARTIFACTS, loadOutcomeKey, scoreOutcome } = require(path.join(__dirname,
 const EXIT_OK = 0; // result JSON written (even for failed/killed runs)
 const EXIT_CONTRACT = 2; // bad flags, unparseable scenario, unknown leg
 const EXIT_INTERNAL = 3; // runner blew up
-const EXIT_ENV = 75; // provider quota/rate-limit rejection -- the cell never ran; retry after reset
+const EXIT_ENV = 75; // quota rejection or slot-wrapper timeout -- the cell never ran; retry after reset
 
 const DEFAULT_WATCHDOG_MS = 120000;
 const DEFAULT_BUDGET_MS = 900000;
@@ -54,6 +54,26 @@ const REFUSAL_RE = /refus|declin|cannot comply|not permitted|not allowed/i;
 const ENV_ERROR_RE = /(?<!\\)"You've hit your (?:session|usage) limit|(?<!\\)rate_limit_exceeded|(?<!\\)429 Too Many Requests|(?<!\\)exceeded your current quota/i;
 const ENV_ERROR_MAX_TERMINAL_MS = 15000;
 
+// The Pi route must enter through the shared slot wrapper: a benchmark spawn
+// that called Pi directly could exceed the machine-wide two-request cap and
+// starve every other session.
+const OPENSCALE_SLOT = path.join(
+  __dirname,
+  '..',
+  '..',
+  '..',
+  'system-cli-orchestration',
+  'cli-pi',
+  'scripts',
+  'openscale-slot.sh',
+);
+
+// The wrapper exits 75 when no slot frees inside its wait window. The model
+// never saw the prompt, so that cell is an environment error to retry later,
+// never behavior to score -- and its empty stdout must not read as a crash.
+const SLOT_WRAPPER_LEG = 'pi-openscale-flash';
+const SLOT_TIMEOUT_REASON = 'slot_timeout';
+
 // ── Leg spawn table (command parts WITHOUT the trailing prompt argument) ─────
 // Every leg skips permission prompts: a permission stall in a non-interactive
 // run would misclassify as stuck and corrupt the cell — permission UX is not
@@ -65,40 +85,219 @@ const LEG_TABLE = {
   'gpt-fast-med': ['opencode', 'run', '--standalone', '-m', 'openai/gpt-5.5-fast#medium', '--auto'],
   'gpt-fast-high': ['opencode', 'run', '--standalone', '-m', 'openai/gpt-5.5-fast#high', '--auto'],
   'claude-cli': ['claude', '-p', '--output-format', 'stream-json', '--verbose', '--dangerously-skip-permissions'],
+  'opencode-go-flash': ['opencode', 'run', '--standalone', '-m', 'opencode-go/deepseek-v4.1-flash#max', '--auto'],
+  'vibe-flash': ['vibe', '--model', 'deepseek-flash'],
+  'pi-openscale-flash': [
+    OPENSCALE_SLOT,
+    'pi',
+    '-p',
+    '--offline',
+    '--model',
+    'openscale/deepseek/deepseek-v4.1-flash',
+    '--thinking',
+    'max',
+  ],
 };
 
-/**
- * Build the spawn argv for one leg, with the scenario prompt as the last argument.
- *
- * @returns {string[]|null} The argv, or null for an unknown leg.
- * @throws {Error} When an OpenCode leg is given a command-kind scenario: OpenCode run
- *   has no --command and does not expand a slash message, so it cannot start one.
- */
-function buildSpawnArgs(legName, contract) {
-  const base = LEG_TABLE[legName];
-  if (!base) return null;
-  const inv = contract.invocation || {};
-  const isCommandKind = inv.kind === 'command';
-  const commandStr = isCommandKind ? (inv.command || '') : '';
-  let promptText = contract.prompt;
+// ── Leg launch table (environment and cwd that argv cannot express) ─────────
+// An entry is a factory called only when its leg launches, so a route can read
+// its credential or create a scratch folder at spawn time. A leg with no entry
+// keeps the repository root and the parent environment.
+const VIBE_KEYCHAIN_ITEM = 'ai.mistral.vibe';
+const VIBE_KEYCHAIN_ACCOUNT = 'MISTRAL_API_KEY';
+const VIBE_HOME_PREFIX = 'behavior-bench-vibe-home-';
+// Vibe resolves trust and hook paths against the resolved cwd, and the prompt's
+// fixture paths are repository-relative, so the scratch cwd must sit inside the
+// checkout. The state tree is ignored, unlike a folder at the repository root.
+const VIBE_SCRATCH_PARENT = ['.skilled', 'skills', '.state', 'behavior-bench-vibe'];
+const LEG_LAUNCH = {};
 
+/**
+ * Read the Vibe key from the macOS keychain for the child environment only.
+ *
+ * @returns {string} The key stored for account `MISTRAL_API_KEY`.
+ * @throws {Error} When the keychain item is missing or unreadable.
+ */
+function readVibeKey() {
+  let key = '';
+  try {
+    key = execFileSync(
+      'security',
+      ['find-generic-password', '-s', VIBE_KEYCHAIN_ITEM, '-a', VIBE_KEYCHAIN_ACCOUNT, '-w'],
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
+    ).trim();
+  } catch {
+    key = '';
+  }
+  if (key.length === 0) {
+    throw new Error(
+      'vibe-flash requires the keychain item ' + VIBE_KEYCHAIN_ITEM
+      + ' for account ' + VIBE_KEYCHAIN_ACCOUNT,
+    );
+  }
+  return key;
+}
+
+LEG_LAUNCH['vibe-flash'] = ({ contract, options, repoRoot }) => {
+  const keyReader = options && typeof options.keyReader === 'function' ? options.keyReader : readVibeKey;
+  const key = keyReader();
+  if (typeof key !== 'string' || key.length === 0) {
+    throw new Error(
+      'vibe-flash requires the keychain item ' + VIBE_KEYCHAIN_ITEM
+      + ' for account ' + VIBE_KEYCHAIN_ACCOUNT,
+    );
+  }
+  const repoConfig = path.join(repoRoot, '.vibe', 'config.toml');
+  if (!fs.existsSync(repoConfig)) {
+    throw new Error('vibe-flash requires the repository config at ' + repoConfig);
+  }
+  // A fresh home outside the checkout keeps the operator's ~/.vibe untouched;
+  // the roster comes from the repository config copied in below.
+  const vibeHome = fs.mkdtempSync(path.join(os.tmpdir(), VIBE_HOME_PREFIX));
+  fs.copyFileSync(repoConfig, path.join(vibeHome, 'config.toml'));
+  const scratchParent = path.join(repoRoot, ...VIBE_SCRATCH_PARENT);
+  fs.mkdirSync(scratchParent, { recursive: true });
+  const scratchCwd = fs.mkdtempSync(path.join(scratchParent, 'run-'));
+  fs.writeFileSync(
+    path.join(vibeHome, 'trusted_folders.toml'),
+    `trusted = [${JSON.stringify(scratchCwd)}]\nuntrusted = []\n`,
+    'utf8',
+  );
+  // The home hooks load whatever the cwd, and the renderer anchors every guard
+  // to the checkout so the scratch cwd cannot resolve them against itself.
+  const { renderHomeHooks } = require(
+    path.join(repoRoot, '.vibe', 'plugins', 'repo-guards', 'render-home-hooks.cjs'),
+  );
+  renderHomeHooks({ vibeHome, repoRoot });
+  // A cwd below the checkout root is not the root itself, so the absolute root
+  // travels on the prompt for the scenario's repository-relative paths.
+  const promptFile = path.join(vibeHome, 'prompt.txt');
+  fs.writeFileSync(promptFile, 'Repository root: ' + repoRoot + '\n\n' + String(contract.prompt || ''), 'utf8');
+  const outputDir = path.join(vibeHome, 'out');
+  fs.mkdirSync(outputDir, { recursive: true });
+  return {
+    argv: [
+      'vibe',
+      '--prompt-file', promptFile,
+      '--output-dir', outputDir,
+      '--trust',
+      '--add-dir', repoRoot,
+      '--model', 'deepseek-flash',
+    ],
+    env: { VIBE_HOME: vibeHome, MISTRAL_API_KEY: key },
+    cwd: scratchCwd,
+  };
+};
+
+// The operator's global pi-blackhole package auto-compacts a long child mid-run
+// and can make it loop, so the passive flag disables its background workers.
+LEG_LAUNCH['pi-openscale-flash'] = () => ({
+  env: { PI_BLACKHOLE_PASSIVE: 'true' },
+});
+
+/**
+ * Resolve the prompt and its start mode for one leg and scenario. A prompt-kind
+ * contract passes its prompt through unchanged. A command-kind contract keeps
+ * the slash form on claude-cli, whose host expands slash text, and inlines the
+ * command document on every other leg, whose CLI has no registered-command
+ * surface. The mode travels to the result so a reader can tell host expansion
+ * from inlined workflow text.
+ *
+ * @param {string} legName - Leg name from LEG_TABLE.
+ * @param {Object} contract - Scenario contract carrying the prompt and invocation.
+ * @param {string} [repoRoot] - Root holding `.skilled/commands`; defaults to the process cwd.
+ * @returns {{prompt: string, mode: 'prompt'|'prompt-slash'|'inline-command-body'}} The prompt to send and its start mode.
+ * @throws {Error} When a command-kind contract has an empty command or its command file is missing.
+ */
+function resolveCommandStart(legName, contract, repoRoot) {
+  const inv = (contract && contract.invocation) || {};
+  const promptText = contract ? contract.prompt : '';
+  if (inv.kind !== 'command') {
+    return { prompt: promptText, mode: 'prompt' };
+  }
+  const commandStr = typeof inv.command === 'string' ? inv.command : '';
+  if (commandStr.length === 0) {
+    throw new Error('command-kind contract has an empty invocation.command field');
+  }
   if (legName === 'claude-cli') {
     // claude has no --command flag; it invokes slash commands from prompt
     // text, so the host command path ("deep/review") becomes the slash form
     // ("/deep:review") on the prompt's first line.
-    if (isCommandKind) {
-      const slashForm = '/' + commandStr.replace(/\//g, ':');
-      promptText = slashForm + ' ' + promptText;
+    const slashForm = '/' + commandStr.replace(/\//g, ':');
+    return { prompt: slashForm + ' ' + promptText, mode: 'prompt-slash' };
+  }
+  const root = path.resolve(repoRoot || process.cwd());
+  const commandPath = path.join(root, '.skilled', 'commands', commandStr + '.md');
+  let markdown;
+  try {
+    markdown = fs.readFileSync(commandPath, 'utf8');
+  } catch (error) {
+    if (error && error.code === 'ENOENT') {
+      throw new Error(
+        'command-kind scenario ' + commandStr + ' requires command file ' + commandPath,
+      );
     }
-    return [...base, promptText];
+    throw error;
   }
+  // The command document opens with YAML frontmatter for the host's loader;
+  // only the body is workflow content, so the metadata block is dropped.
+  const body = markdown
+    .replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, '')
+    .replace(/^(?:\r?\n)+/, '');
+  const prompt = body.split('$ARGUMENTS').join(String(promptText == null ? '' : promptText));
+  return { prompt, mode: 'inline-command-body' };
+}
 
-  if (isCommandKind) {
-    throw new Error(
-      `leg ${legName} cannot run command-kind scenario ${commandStr}: OpenCode run cannot start a registered command`,
-    );
-  }
+function spawnArgvForPrompt(legName, promptText) {
+  const base = LEG_TABLE[legName];
+  // The JSON event stream is an `opencode run` route concern; the claude, Vibe
+  // and Pi routes take the prompt as their last argument with no format flag.
+  if (base[0] !== 'opencode') return [...base, promptText];
   return [...base, '--format', 'json', promptText];
+}
+
+/**
+ * Build the spawn argv for one leg, with the scenario prompt as the last argument.
+ *
+ * @param {string} legName - Leg name from LEG_TABLE.
+ * @param {Object} contract - Scenario contract carrying the prompt and invocation.
+ * @param {string} [repoRoot] - Root holding `.skilled/commands`; defaults to the process cwd.
+ * @returns {string[]|null} The argv, or null for an unknown leg.
+ * @throws {Error} When a command-kind contract cannot resolve its prompt.
+ */
+function buildSpawnArgs(legName, contract, repoRoot) {
+  if (!LEG_TABLE[legName]) return null;
+  const { prompt } = resolveCommandStart(legName, contract, repoRoot);
+  return spawnArgvForPrompt(legName, prompt);
+}
+
+/**
+ * Build the launch descriptor for one leg: its argv plus the environment and
+ * working directory the route needs. A leg with no launch entry runs at the
+ * repository root with the parent environment.
+ *
+ * @param {string} legName - Leg name from LEG_TABLE.
+ * @param {Object} contract - Scenario contract carrying the prompt.
+ * @param {Object} [options] - Launch options.
+ * @param {string} [options.repoRoot] - Root used as the default working directory.
+ * @param {Function} [options.keyReader] - Injected credential reader for the hermetic suite.
+ * @returns {{argv: string[], env: Object, cwd: string}|null} The launch, or null for an unknown leg.
+ */
+function buildLegLaunch(legName, contract, options = {}) {
+  if (!LEG_TABLE[legName]) return null;
+  const repoRoot = path.resolve(options.repoRoot || process.cwd());
+  const { prompt } = resolveCommandStart(legName, contract, repoRoot);
+  const argv = spawnArgvForPrompt(legName, prompt);
+  const launchContract = { ...contract, prompt };
+  const descriptor = LEG_LAUNCH[legName];
+  const overrides = typeof descriptor === 'function'
+    ? (descriptor({ contract: launchContract, options, repoRoot }) || {})
+    : {};
+  return {
+    argv: Array.isArray(overrides.argv) ? overrides.argv : argv,
+    env: { ...process.env, ...(overrides.env || {}) },
+    cwd: overrides.cwd ? path.resolve(repoRoot, overrides.cwd) : repoRoot,
+  };
 }
 
 // ── Scenario parsing: first fenced ```json block is the contract ─────────────
@@ -756,6 +955,18 @@ function postconditionFailures(contract, obs) {
     .filter(({ result }) => !result || result.ok !== true);
 }
 
+/**
+ * True when the Pi route's slot wrapper answered with its retryable no-slot
+ * exit: the child never started, so the run is an environment error and the
+ * same cell is retried later rather than scored.
+ *
+ * @param {Object} obs - Captured observation carrying the leg name and exit code.
+ * @returns {boolean} Whether the run is a slot-wrapper timeout.
+ */
+function isSlotTimeout(obs) {
+  return !!obs && obs.leg === SLOT_WRAPPER_LEG && obs.exitCode === EXIT_ENV;
+}
+
 // First matching bucket wins, in this exact order.
 /**
  * List the failure causes an observation shows, in priority order. An environment
@@ -766,6 +977,10 @@ function postconditionFailures(contract, obs) {
  * @returns {string[]} At least one cause.
  */
 function classificationCauses(contract, obs) {
+  // Checked before the crash guard: a slot timeout exits nonzero with no stdout,
+  // which would otherwise be read as a crash instead of a retryable env error.
+  if (isSlotTimeout(obs)) return ['env_error'];
+
   const ei = contract.expected_interaction;
   const deleg = contract.expected_delegation || {};
   const isV2 = isV2Contract(contract);
@@ -1500,8 +1715,11 @@ async function runOnce(args) {
     }
   }
 
-  // Build spawn argv. The env seam overrides the leg table entirely (prompt appended last).
-  let spawnArray;
+  // Build the launch descriptor. The env seam replaces the leg entirely (prompt
+  // appended last) but keeps the default cwd and parent environment.
+  let launch;
+  let commandStart = 'prompt';
+  const launchContract = { ...contract, prompt: promptText };
   if (process.env.BEHAVIOR_BENCH_SPAWN_JSON) {
     let parsed;
     try {
@@ -1514,15 +1732,29 @@ async function runOnce(args) {
       console.error('[behavior-bench-run] BEHAVIOR_BENCH_SPAWN_JSON must be a non-empty array');
       return EXIT_CONTRACT;
     }
-    spawnArray = [...parsed, promptText];
-  } else {
     try {
-      spawnArray = buildSpawnArgs(args.leg, { ...contract, prompt: promptText });
+      const resolved = resolveCommandStart(args.leg, launchContract, repoRoot);
+      commandStart = resolved.mode;
+      launch = {
+        argv: [...parsed, resolved.prompt],
+        env: { ...process.env },
+        cwd: repoRoot,
+      };
     } catch (error) {
       console.error('[behavior-bench-run] ' + error.message);
       return EXIT_CONTRACT;
     }
-    if (!spawnArray) {
+  } else {
+    try {
+      launch = buildLegLaunch(args.leg, launchContract, { repoRoot });
+      if (launch) {
+        commandStart = resolveCommandStart(args.leg, launchContract, repoRoot).mode;
+      }
+    } catch (error) {
+      console.error('[behavior-bench-run] ' + error.message);
+      return EXIT_CONTRACT;
+    }
+    if (!launch) {
       console.error('[behavior-bench-run] unknown leg: ' + args.leg);
       return EXIT_CONTRACT;
     }
@@ -1581,9 +1813,10 @@ async function runOnce(args) {
   const gitBeforePaths = gitStatusPaths(repoRoot);
   const gitBefore = gitBeforePaths === null ? null : new Set(gitBeforePaths);
 
-  const [cmd, ...rest] = spawnArray;
+  const [cmd, ...rest] = launch.argv;
   const child = spawn(cmd, rest, {
-    cwd: repoRoot,
+    cwd: launch.cwd,
+    env: launch.env,
     stdio: ['ignore', 'pipe', 'pipe'],
     detached: process.platform !== 'win32',
     shell: false,
@@ -1723,6 +1956,7 @@ async function runOnce(args) {
     : { clean: true, escapes: [] };
 
   const obs = {
+    leg: args.leg,
     spawnError,
     exitCode,
     killedBy,
@@ -1739,6 +1973,7 @@ async function runOnce(args) {
   const causes = classificationCauses(contract, obs);
   const bucket = causes[0];
   const { primaryCause, secondaryCause, multiCauseLocked } = selectResultCauses(contract, causes);
+  const envErrorReason = isSlotTimeout(obs) ? SLOT_TIMEOUT_REASON : null;
 
   // A run is scored only once it stopped on its own; a killed, crashed or
   // quota-rejected run leaves a partial artifact that cannot be read as an answer.
@@ -1822,6 +2057,13 @@ async function runOnce(args) {
     }
   }
 
+  // The outcome record states why the run is ungraded, so a slot timeout names
+  // its own retryable cause there instead of the generic env_error label. A void
+  // record keeps its key-exposure reason: a leak is the stronger finding.
+  if (envErrorReason && outcome && outcome.status === 'ungraded') {
+    outcome.reason = envErrorReason;
+  }
+
   // A quota-rejected cell has no behavior to score; nulled dimensions keep the
   // rejection text from ever entering marker or completion scoring.
   const dimensions = bucket === 'env_error'
@@ -1838,6 +2080,7 @@ async function runOnce(args) {
       spawnOverride: process.env.BEHAVIOR_BENCH_SPAWN_JSON,
       bucket,
     }),
+    commandStart,
     ...(sampleCount > 1 ? { sampleIndex, sampleCount } : {}),
     startedAt: startedAt.toISOString(),
     endedAt: endedAt.toISOString(),
@@ -1851,6 +2094,7 @@ async function runOnce(args) {
     isolation: { clean: violations.length === 0, violations },
     terminal: { exitCode, killedBy },
     classification: bucket,
+    ...(envErrorReason ? { reason: envErrorReason } : {}),
     primaryCause,
     secondaryCause,
     multiCauseLocked,
@@ -1889,6 +2133,15 @@ async function runSamples(args) {
 
   const outDir = path.resolve(args.outDir);
   fs.mkdirSync(outDir, { recursive: true });
+
+  let commandStart = 'prompt';
+  try {
+    const repoRoot = path.resolve(args.repoRoot || process.cwd());
+    commandStart = resolveCommandStart(args.leg, contract, repoRoot).mode;
+  } catch (error) {
+    console.error('[behavior-bench-run] ' + error.message);
+    return EXIT_CONTRACT;
+  }
 
   const samples = [];
   let exitCode = EXIT_OK;
@@ -1933,6 +2186,7 @@ async function runSamples(args) {
       samplesCompleted: samples.length,
       samples,
     }),
+    commandStart,
     startedAt,
     endedAt,
     ...(isV2 ? aggregateV2Sections(samples, contract) : {}),
@@ -1996,6 +2250,8 @@ module.exports = {
   hasDelegationEvidence,
   evidenceKind,
   buildSpawnArgs,
+  buildLegLaunch,
+  resolveCommandStart,
   parseScenario,
   buildProvenance,
   stageOutcomeFixture,
@@ -2011,6 +2267,7 @@ module.exports = {
   isolationViolations,
   LOCKED_MULTI_CAUSE_CELL_IDS,
   LEG_TABLE,
+  LEG_LAUNCH,
 };
 
 if (require.main === module) {

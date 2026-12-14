@@ -3275,13 +3275,12 @@ test('next writes the finished run row when a passing final verify ends the loop
   assert.equal(row.runner, 'loop');
   assert.equal(row.status, 'finished');
   assert.equal(row.stop_reason, 'every item is verified');
-  assert.equal(row.cost_usd, null);
   assert.equal(row.pid, null);
   assert.equal(row.lock_path, null);
   assert.equal(row.spec_folder, '.');
   assert.deepEqual(row.trigger, { kind: 'operator' });
   assert.deepEqual(Object.keys(row).sort(), [
-    'at', 'cost_usd', 'lock_path', 'loop_type', 'pid', 'run_id', 'runner', 'spec_folder', 'status', 'stop_reason', 'trigger',
+    'at', 'lock_path', 'loop_type', 'pid', 'run_id', 'runner', 'spec_folder', 'status', 'stop_reason', 'trigger',
   ]);
 
   // A done loop appends no row, so a second next has no new stop to index.

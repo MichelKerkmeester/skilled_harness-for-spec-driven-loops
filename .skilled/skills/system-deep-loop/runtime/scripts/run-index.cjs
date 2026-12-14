@@ -57,7 +57,6 @@ const FLAG_KEYS = Object.freeze({
   '--runner': 'runner',
   '--lock-path': 'lockPath',
   '--stop-reason': 'stopReason',
-  '--cost-usd': 'costUsd',
   '--pid': 'pid',
 });
 
@@ -73,7 +72,6 @@ const SUBCOMMAND_FLAGS = Object.freeze({
     'specFolder',
     'lockPath',
     'stopReason',
-    'costUsd',
     'pid',
   ]),
 });
@@ -188,24 +186,6 @@ function normalizeText(value, key) {
 }
 
 /**
- * @param {unknown} value - Candidate cost.
- * @returns {number|null} The cost, or null when unknown.
- */
-function normalizeCostUsd(value) {
-  // Unknown stays null, never 0: a zero is summed as a free run and hides the
-  // spend the budget check exists to see.
-  if (value === undefined || value === null) return null;
-  if (typeof value === 'string' && value.trim() === '') {
-    throw new Error('cost_usd must be a non-negative number or null');
-  }
-  const cost = typeof value === 'number' ? value : Number(value);
-  if (!Number.isFinite(cost) || cost < 0) {
-    throw new Error(`cost_usd must be a non-negative number or null, got ${String(value)}`);
-  }
-  return cost;
-}
-
-/**
  * @param {unknown} value - Candidate pid.
  * @returns {number|null} The pid, or null when absent.
  */
@@ -269,7 +249,6 @@ function buildRow(input) {
     spec_folder: requireField(input, 'spec_folder'),
     status: requireField(input, 'status'),
     stop_reason: normalizeText(input.stop_reason, 'stop_reason'),
-    cost_usd: normalizeCostUsd(input.cost_usd),
     pid: normalizePid(input.pid),
     lock_path: normalizeText(input.lock_path, 'lock_path'),
     at: normalizeAt(input.at),
@@ -609,7 +588,6 @@ function appendFromArgs(args) {
     spec_folder: specFolder,
     status: requireFlag(args, 'status'),
     stop_reason: args.stopReason,
-    cost_usd: args.costUsd,
     pid: args.pid,
     lock_path: args.lockPath,
   });

@@ -1,9 +1,9 @@
 // ───────────────────────────────────────────────────────────────────
 // MODULE: Claude stream-json lineage logs
 // ───────────────────────────────────────────────────────────────────
-// A cli-claude-code lineage logs one JSON event per line. Its cost, its final
-// answer and any question it ends on are read from the last result event, so
-// file text quoted inside a tool result never decides any of them.
+// A cli-claude-code lineage logs one JSON event per line. Its final answer and
+// any question it ends on are read from the last result event, so file text
+// quoted inside a tool result never decides either.
 
 import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -16,10 +16,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 const here = fileURLToPath(new URL('.', import.meta.url));
 const scriptsDir = resolve(here, '..', '..', 'scripts');
 const requireCjs = createRequire(import.meta.url);
-const { sumProviderCostFromLog, extractTextFromOpencodeJson } = requireCjs(
+const { extractTextFromOpencodeJson } = requireCjs(
   join(scriptsDir, 'fanout-salvage.cjs'),
 ) as {
-  sumProviderCostFromLog: (text: string) => number | null;
   extractTextFromOpencodeJson: (text: string) => string | null;
 };
 const { detectPendingQuestion, detectQuotaExhaustion } = requireCjs(
@@ -57,13 +56,12 @@ function toolResult(text: string, timestamp: string): string {
   });
 }
 
-function resultEvent(result: string, totalCostUsd: number, isError = false): string {
+function resultEvent(result: string, isError = false): string {
   return JSON.stringify({
     type: 'result',
     subtype: isError ? 'error_during_execution' : 'success',
     is_error: isError,
     session_id: SESSION,
-    total_cost_usd: totalCostUsd,
     result,
   });
 }
@@ -98,28 +96,12 @@ describe('claude stream-json argv', () => {
   });
 });
 
-describe('claude stream-json provider cost', () => {
-  it('reads the last result event, since total_cost_usd is cumulative per session', () => {
-    const log = streamLog([
-      assistantToolUse('Read', { file_path: 'a.ts' }, '2026-11-20T10:00:01.000Z'),
-      resultEvent('first answer', 0.4),
-      resultEvent('final answer', 1.25),
-    ]);
-    expect(sumProviderCostFromLog(log)).toBe(1.25);
-  });
-
-  it('reads a stream with no result event as unknown cost', () => {
-    const log = streamLog([assistantToolUse('Read', { file_path: 'a.ts' }, '2026-11-20T10:00:01.000Z')]);
-    expect(sumProviderCostFromLog(log)).toBeNull();
-  });
-});
-
 describe('claude stream-json final text', () => {
   it('salvages the result text instead of the raw event stream', () => {
     const answer = '# Iteration 3\n\nThe gateway clock decides the stamp, as the ledger frames show.';
     const log = streamLog([
       assistantToolUse('Read', { file_path: 'a.ts' }, '2026-11-20T10:00:01.000Z'),
-      resultEvent(answer, 0.3),
+      resultEvent(answer),
     ]);
     expect(extractTextFromOpencodeJson(log)).toBe(answer);
   });
@@ -149,7 +131,7 @@ describe('claude stream-json pending question', () => {
     const log = streamLog([
       assistantToolUse('Read', { file_path: 'fanout-run.cjs' }, '2026-11-20T10:00:01.000Z'),
       toolResult('`When complete, output a single line: FANOUT_LINEAGE_COMPLETE:${lineage.label}`', '2026-11-20T10:00:02.000Z'),
-      resultEvent('The plan and the ledger disagree.\nLOGIC-SYNC REQUIRED: plan.md contradicts tasks.md\nWhich truth prevails?', 0.2),
+      resultEvent('The plan and the ledger disagree.\nLOGIC-SYNC REQUIRED: plan.md contradicts tasks.md\nWhich truth prevails?'),
     ]);
     expect(detectPendingQuestion(log)).toEqual({ question: 'Which truth prevails?' });
   });
@@ -157,7 +139,7 @@ describe('claude stream-json pending question', () => {
   it('reads a final answer that carries the completion marker as finished', () => {
     const log = streamLog([
       toolResult('Shall I proceed with the rewrite?', '2026-11-20T10:00:02.000Z'),
-      resultEvent('All iterations recorded.\nFANOUT_LINEAGE_COMPLETE:claude', 0.2),
+      resultEvent('All iterations recorded.\nFANOUT_LINEAGE_COMPLETE:claude'),
     ]);
     expect(detectPendingQuestion(log)).toBeNull();
   });
@@ -167,13 +149,13 @@ describe('claude stream-json quota detection', () => {
   it('ignores a quota phrase quoted inside a tool result when the run succeeded', () => {
     const log = streamLog([
       toolResult('docs say: the usage limit reached message means wait an hour', '2026-11-20T10:00:02.000Z'),
-      resultEvent('Done.\nFANOUT_LINEAGE_COMPLETE:claude', 0.2),
+      resultEvent('Done.\nFANOUT_LINEAGE_COMPLETE:claude'),
     ]);
     expect(detectQuotaExhaustion('', log)).toBeNull();
   });
 
   it('detects a quota refusal the result event reports', () => {
-    const log = streamLog([resultEvent('Claude AI usage limit reached, resets at 5pm', 0, true)]);
+    const log = streamLog([resultEvent('Claude AI usage limit reached, resets at 5pm', true)]);
     expect(detectQuotaExhaustion('', log)).toEqual({ cause: 'Claude AI usage limit reached, resets at 5pm' });
   });
 });

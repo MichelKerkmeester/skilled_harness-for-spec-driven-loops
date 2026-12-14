@@ -5,7 +5,7 @@ trigger_phrases:
   - "runtime/ feature catalog"
   - "deep-loop runtime inventory"
 importance_tier: "important"
-version: 1.4.23.0
+version: 1.4.24.0
 ---
 
 # runtime/: Feature Catalog
@@ -827,8 +827,8 @@ subprocess stdout (opencode `--format json` text parts or raw fallback).
 
 #### How It Works
 
-A claude `stream-json` log salvages its final answer rather than the raw event stream, and its
-cost is the last result event's `total_cost_usd`. `passEvidence` judges each committed pass
+A claude `stream-json` log salvages its final answer rather than the raw event stream.
+`passEvidence` judges each committed pass
 from the lineage log against the gateway commits and flags it `unexamined` on a future stamp,
 no reads and no findings, or a batched commit; a count the log cannot give stays unknown, never zero.
 
@@ -845,7 +845,7 @@ See [`fanout/fanout-salvage.md`](../feature-catalog/fanout/fanout-salvage.md) fo
 Cross-lineage merge: research (dedup by `findingId` + cross-model attribution) or review
 (strongest-restriction: any active P0 or failed required gate → merged FAIL, plus the six coverage surfaces).
 Merges lineage frontiers under a partition guard. Writes consolidated registry and
-`fanout-attribution.md`, with a per-lineage provider cost table and run total.
+`fanout-attribution.md`.
 
 #### How It Works
 

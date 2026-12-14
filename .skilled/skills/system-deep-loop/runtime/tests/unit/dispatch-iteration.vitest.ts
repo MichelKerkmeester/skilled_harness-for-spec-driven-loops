@@ -40,7 +40,6 @@ const dispatcher = requireCjs(SCRIPT) as {
     args: string[];
     echoStdout?: boolean;
     executor: { model: string | null; sandboxMode: string | null };
-    onStdout: (stdout: string) => void;
   };
   buildContext: (values: Record<string, string>) => Record<string, unknown>;
 };
@@ -405,24 +404,6 @@ describe('dispatch-iteration Claude dispatch', () => {
     const denyIndex = dispatch.args.indexOf('--disallowedTools');
     expect(denyIndex).toBeGreaterThanOrEqual(0);
     expect(dispatch.args[denyIndex + 1]).toBe('AskUserQuestion');
-  });
-
-  it('writes the iteration cost sidecar from the last result event', () => {
-    const stream = [
-      JSON.stringify({ type: 'assistant', message: { content: [] } }),
-      JSON.stringify({ type: 'result', subtype: 'success', total_cost_usd: 0.42 }),
-    ].join('\n');
-    claudeDispatch('review').onStdout(stream);
-    const sidecar = join(root, 'artifact', 'iterations', 'iteration-003.cost.json');
-    expect(JSON.parse(readFileSync(sidecar, 'utf8'))).toEqual({ iteration: 3, providerCostUsd: 0.42 });
-  });
-
-  // A stream with no result event, such as a child killed mid-run, has an unknown spend,
-  // which must not read as a free iteration.
-  it('records an unknown cost as null, not zero', () => {
-    claudeDispatch('research', { iteration: '4' }).onStdout('not a json stream\n');
-    const sidecar = join(root, 'artifact', 'iterations', 'iteration-004.cost.json');
-    expect(JSON.parse(readFileSync(sidecar, 'utf8'))).toEqual({ iteration: 4, providerCostUsd: null });
   });
 });
 

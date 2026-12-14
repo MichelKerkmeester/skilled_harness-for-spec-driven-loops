@@ -29,13 +29,29 @@ tests/
 
 | File | Purpose |
 |------|---------|
-| `behavior-bench-run.test.cjs` | Asserts the runner's exported functions and `LEG_TABLE`, and builds spawn args per leg against a fake executor. Also covers the outcome section: present when a v2 contract opts in, absent for v1 and plain v2, `void` on a canary and one carried outcome per sample under `--samples 2`. |
+| `behavior-bench-run.test.cjs` | Asserts the runner's exported functions and `LEG_TABLE`, and builds spawn args per leg against a fake executor. Also covers the outcome section: present when a v2 contract opts in, absent for v1 and plain v2, `void` on a canary and one carried outcome per sample under `--samples 2`. The leg, launch and command-start cases are listed below. |
 | `behavior-bench-run-git-timeout.test.cjs` | Stubs `execFileSync` before the runner loads, then asserts that git status disables fsmonitor and runs under a timeout, that a failed git status returns null instead of an empty list, that isolation is reported unavailable when git never answered and that paths outside the fixture and output folders still count as isolation violations. |
 | `behavior-bench-run-markers.test.cjs` | Runs the CLI against the fake executor leg and asserts that a `/regex/` marker or delegation target that does not compile exits `2` before any leg runs, with and without `--samples`, that a valid regex marker still scores and that diagnostics carry the `[behavior-bench-run]` prefix. |
 | `outcome-score.test.cjs` | Runs each family scorer over the recorded registry, `research.md` and `loop-state.jsonl` under `fixtures/outcome/`, and asserts the graded rule, the pass rule, the exposure scan and key validation, including the unknown-family refusal. |
 | `outcome-fixtures-selfcheck.test.cjs` | Checks every fixture against its key: keyed lines still hold their snippets, the decoy is intact, the gold sources are present, the loop baseline fails the held-out check and the reference patch reaches exactly `reachable_pass`. A drifted fixture fails and names the defect. |
 | `compare-variants.test.cjs` | Drives `../compare-variants.cjs` over synthetic result directories. Asserts `adopt` on twelve challenger wins with the report repeated exactly, `inconclusive` on a three-to-two split, on fewer pairs than the minimum and on two empty directories, and `reject` where regressions pass the cap with no gain, plus that a raised `--max-regressions` admits the pairs the default cap refuses. Covers the refusals: a differing scenario hash and a differing `keyVersion` each exit `2` naming the scenario. Covers the filters: ungraded, non-heldout and incomplete pairs are dropped and counted, an aggregate file is skipped, an artifacts folder holding a result is never read, samples pair by index within one scenario and the family primary metric is read per family. |
 | `fixtures/` | Synthetic scenario contract and fake executor leg data the suite consumes, plus the recorded outcome artifacts under `outcome/`. See `fixtures/README.md`. |
+
+### New leg and command-start cases
+
+| Case | What it proves |
+|------|----------------|
+| `LEG_TABLE` holds `opencode-go-flash`, `vibe-flash` and `pi-openscale-flash` beside the five existing legs | The three Flash routes are registered with the old legs kept, so a table edit cannot silently rename or drop a leg. |
+| `opencode-go-flash` argv | The leg starts `opencode run --standalone -m opencode-go/deepseek-v4.1-flash#max --auto --format json <prompt>`, pinning the model id, the max effort suffix and the JSON format flag. |
+| `vibe-flash` argv | The leg starts `vibe ... --model deepseek-flash`, pinning the route's Flash alias rather than inferring it from the model family. |
+| `pi-openscale-flash` argv | `openscale-slot.sh` is the first element, `pi` the second, and the OpenScale Flash model id with `--thinking max` follows, so the leg cannot bypass the two-slot cap or start below max effort. |
+| `buildLegLaunch('vibe-flash', ...)` | The launch returns a cwd that is not the repository root, a `VIBE_HOME` outside the checkout, and a sentinel key only in `env`; the serialized launch and every written artifact hold no sentinel. |
+| Missing Vibe keychain item | A key reader that throws refuses before spawn with exit 2 and names `ai.mistral.vibe`, so a missing key is a preflight failure and not a model call. |
+| `buildLegLaunch('pi-openscale-flash', ...)` | The child environment carries `PI_BLACKHOLE_PASSIVE=true` and no argv names a direct `pi` spawn, so every Pi run enters through the wrapper. |
+| Slot timeout | A wrapper exit 75 classifies as `env_error` with `reason: "slot_timeout"` and never `graded`, so a busy slot is retried later rather than scored. |
+| `resolveCommandStart('claude-cli', ...)` | A command-kind contract returns `prompt-slash`, recording the one host that expands a slash prompt as host expansion. |
+| `resolveCommandStart` on each new leg | Each Flash leg returns `inline-command-body`, the prompt carries the command document's body plus the scenario prompt, and `$ARGUMENTS` is substituted; a missing command file exits 2 and names the path. |
+| `commandStart` on every result | A prompt-kind run records `prompt`, a slash run `prompt-slash` and an inline run `inline-command-body`, so a result states how its command began. |
 
 ---
 

@@ -110,7 +110,6 @@ const {
   withAgentPersona,
   writeRedactedLineageLog,
 } = require('./fanout-run.cjs');
-const { sumProviderCostFromLog } = require('./fanout-salvage.cjs');
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CONSTANTS
@@ -646,7 +645,6 @@ function buildClaudeDispatch(context) {
     { env: parentEnv, cwd: context.repoRoot },
   );
   refuseWidenedSandbox(context, sandboxMode, effectiveConfig);
-  const costPath = iterationFilePath(context.artifactDir, context.iteration, '.cost.json');
   return {
     command,
     args,
@@ -661,18 +659,7 @@ function buildClaudeDispatch(context) {
     sessionId: context.sessionId,
     envGrant: context.envGrant,
     focusDigest: context.focusDigest ?? undefined,
-    // The stream-json log is read here for its cost, not by the orchestrator.
     echoStdout: false,
-    // Written whatever the exit, since a failed iteration still spent. A stream with no
-    // result event records null: its spend is unknown, not zero.
-    onStdout: (stdout) => {
-      fs.mkdirSync(path.dirname(costPath), { recursive: true });
-      fs.writeFileSync(
-        costPath,
-        JSON.stringify({ iteration: context.iteration, providerCostUsd: sumProviderCostFromLog(stdout) }) + '\n',
-        'utf8',
-      );
-    },
   };
 }
 

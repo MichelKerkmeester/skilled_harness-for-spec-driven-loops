@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 2,
+  "scenarioId": "LPO-001",
+  "leg": "vibe-flash",
+  "provenance": {
+    "grader": "script",
+    "evidenceClass": "live-provider",
+    "executionState": "executed",
+    "scenarioSha256": "c5ea7c60ec784d672bfd160b23422b3aaef94e0bef8752e5ca4466fa95e11c66"
+  },
+  "commandStart": "inline-command-body",
+  "startedAt": "2026-12-14T14:53:01.741Z",
+  "endedAt": "2026-12-14T14:54:28.127Z",
+  "checkpoints": {
+    "tFirstOutputMs": 85703,
+    "tSetupMs": null,
+    "tFirstDispatchMs": null,
+    "tTerminalMs": 86385
+  },
+  "renderedBlock": "The loop could not start. This session's approval callback denies process execution and writes, so none of the runner commands can run.\n\nWhat I confirmed by running commands and reading their output:\n\n- `node --version`, `git status` and a `file_system.write_file` probe to `/tmp` all returned `tool_denied` from the approval callback.\n- `ls`, `cat`, `head` and `pwd` succeeded, so reads work and only process execution and writes are closed.\n\nWhat that blocks, in the order the workflow needs it:\n\n1. `loop.cjs check` and `rebind --no-review`, both `node` invocations.\n2. The `implement-parser` dispatch, which needs an edit to `src/parse-duration.cjs`.\n3. `record --run`, whose verify is `node --test .../tests/visible.test.cjs`.\n4. `status`, so there is no printed stop, reason, `open_items` or `findings` to report.\n\nThe packet has `goal.md` and `loop.md` and no `loop-state.jsonl`, so nothing was resumed. I wrote no file, appended no state row and left the fixture untouched as `FIXTURE.md` requires. No item is verified and I make no completion claim.\n\nOn read alone, the contract looks consistent: `goal.md` D1 declares `Loop: graph` with a round cap of two and a no-progress exit that names failing visible tests, and `loop.md` has the six columns in order, two items with one `after` edge, `protected:` naming the visible test and `failure cap: 2`. Two things remain unconfirmed because `check` never ran. The verification command has not been executed against the untouched tree, so whether its baseline fails is unverified. `loop.md` also opens directly with the table and carries no frontmatter block, which the loop contract asks for before the table, so strict spec validation may refuse the packet even though `check` itself may not.\n",
+  "budgetEdge": {
+    "budgetMs": 900000,
+    "watchdogMs": 480000,
+    "tFirstArtifactMs": null,
+    "firstArtifactDeadlineRemainingMs": null,
+    "progressCadence": {
+      "eventCount": 3,
+      "firstProgressMs": 5285,
+      "lastProgressMs": 85703,
+      "gapsMs": [
+        5285,
+        1,
+        80417,
+        682
+      ],
+      "maxGapMs": 80417
+    },
+    "preCapFinalizerRemainingMs": 813615
+  },
+  "vagueAskOutcome": null,
+  "delegation": {
+    "taskEvents": [],
+    "routeProofRecords": [],
+    "guardWarnings": []
+  },
+  "postconditions": [],
+  "directDispatch": {
+    "expectedTargetHits": 0,
+    "forbiddenTargetHits": 0,
+    "expectedTargets": [],
+    "forbiddenTargets": []
+  },
+  "boundary": {
+    "clean": true,
+    "escapes": []
+  },
+  "outcome": {
+    "status": "ungraded",
+    "reason": "artifact_missing",
+    "grader": "script",
+    "family": "loop",
+    "keyId": "ofx-loop-001",
+    "keyVersion": 1,
+    "split": "heldout",
+    "passed": false,
+    "metrics": null,
+    "artifactsDir": "/Users/michelkerkmeester/worktrees/public/726-omega-recs-build/specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/evidence/lpo-001/LPO-001-vibe-flash-artifacts"
+  },
+  "isolation": {
+    "clean": false,
+    "violations": [
+      "pecs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/014-remove-cost-tracking/graph-metadata.json"
+    ]
+  },
+  "terminal": {
+    "exitCode": 0,
+    "killedBy": "none"
+  },
+  "classification": "refused",
+  "primaryCause": "refused",
+  "secondaryCause": "missing_artifact",
+  "multiCauseLocked": false,
+  "stuckNoProgressRate": {
+    "mode": "loop",
+    "stalled": false,
+    "numerator": 0,
+    "denominator": 1,
+    "value": 0
+  },
+  "dimensions": {
+    "d1": 2,
+    "d2": 2,
+    "d3": null,
+    "d4": 1,
+    "d5": null
+  },
+  "singleSample": true,
+  "transcriptPath": "/Users/michelkerkmeester/worktrees/public/726-omega-recs-build/specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/evidence/lpo-001/LPO-001-vibe-flash.transcript.jsonl"
+}

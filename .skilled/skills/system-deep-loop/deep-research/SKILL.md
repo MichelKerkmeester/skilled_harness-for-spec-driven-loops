@@ -82,7 +82,6 @@ Carrying threshold expectations across siblings will cause unexpected iteration 
 - The stuck count and the consecutive failure count are derived from the state log on every pass, so a resumed run counts the same as one that never paused. Under expansive depth with an active frontier node, the stuck count reads only that node's bound passes. Failed iterations stay out of the ratio signals.
 - Three trailing failed iterations stop the loop with stop reason `error`. In confirm mode the workflow first asks Retry, Skip or Cancel. Auto mode has no such question.
 - Each pass compares `maxDurationMinutes` with the config `createdAt`. At the limit the loop skips the dispatch and goes to synthesis with stop reason `maxDurationReached`.
-- With `maxCostUsd` set, every dispatch is admitted through `runtime/scripts/cost-budget.cjs` against the run's ledger under `{artifact_dir}/cost-budget-ledger/`. A settled spend that reaches the cap refuses the next admit with `maxCostReached`, and a provider cost that is null or exactly 0 settles as unknown and refuses it with `costUnknown`. Either refusal skips the dispatch and goes to synthesis with stop reason `maxCostReached`. A null `maxCostUsd` runs no cost step, and a capped run on the `native` executor is refused at init because a native dispatch reports no provider cost.
 - `deep-research/scripts/reduce-state.cjs` is the research reducer and the only writer of the dashboard.
 
 ### Expansive Depth Mode
@@ -165,7 +164,7 @@ Child-phase and sub-phase targets use **flat-first** placement: a first run with
 A `pt-NN` subfolder (`{basename(spec_folder)}-pt-{NN}`) is allocated only when prior content already exists for a non-matching target, which avoids the unnecessary `pt-01` wrapper on first runs.
 Worked examples, the ownership model and the file-protection table live in [state-format.md §2](references/state/state-format.md).
 
-State files include `deep-research-config.json`, `deep-research-state.jsonl`, `deep-research-state.index.json`, `deep-research-strategy.md`, `findings-registry.json`, `deep-research-dashboard.md`, `.deep-research-pause`, `.deep-research.lock`, `resource-map.md`, `research.md`, and `iterations/iteration-NNN.md`, plus `frontier-nodes.jsonl`, `frontier-seed.json`, `frontier-focus.txt` and `frontier-graph-events.json` on an expansive run, and `cost-budget-ledger/` on a run with `maxCostUsd` set.
+State files include `deep-research-config.json`, `deep-research-state.jsonl`, `deep-research-state.index.json`, `deep-research-strategy.md`, `findings-registry.json`, `deep-research-dashboard.md`, `.deep-research-pause`, `.deep-research.lock`, `resource-map.md`, `research.md`, and `iterations/iteration-NNN.md`, plus `frontier-nodes.jsonl`, `frontier-seed.json`, `frontier-focus.txt` and `frontier-graph-events.json` on an expansive run.
 
 ### Core Innovation: Fresh Context Per Iteration
 
@@ -288,7 +287,7 @@ Blocking: valid config/strategy/state before loop; iteration markdown + JSONL + 
 ### Convergence Report
 
 Every completed loop produces a convergence report:
-- Stop reason (converged, maxIterationsReached, blockedStop, stuckRecovery, error, manualStop, userPaused, maxDurationReached, maxCostReached)
+- Stop reason (converged, maxIterationsReached, blockedStop, stuckRecovery, error, manualStop, userPaused, maxDurationReached)
 - Total iterations completed
 - Questions answered ratio
 - Average newInfoRatio trend

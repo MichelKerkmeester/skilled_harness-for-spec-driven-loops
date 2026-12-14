@@ -7,7 +7,7 @@ trigger_phrases:
   - "merge fanout lineages"
   - "strongest-restriction review merge"
   - "cross-model finding attribution"
-version: 1.4.12.0
+version: 1.4.13.0
 ---
 
 # Fan-out cross-lineage merge
@@ -122,16 +122,14 @@ reports as a `lineageNodeId`. When the guard fails, the script writes a
 summary carries `frontier_partition_guard` for both loop types, and the exit code stays 0.
 
 Both modes write `{artifact_dir}/fanout-attribution.md`: a per-lineage Markdown table with
-label, kind, model, iterations, convergence score, salvaged event count, and verdict, followed
-by a provider cost table (USD per lineage, `unknown` for a missing log or one with no cost
-record, so a native lineage reads `unknown`) and a run total that reads `unknown` while any
-lineage is unknown. A merge handed the merged registry also prints a corroboration section with
+label, kind, model, iterations, convergence score, salvaged event count, and verdict. A merge
+handed the merged registry also prints a corroboration section with
 the cluster count, the finding count with its corroborated count, the uncorroborated count,
 and the five clusters holding the most lineages, each printing its key, count and lineages. That
 five-cluster list appears only when a cluster exists. The section then lists the near-miss
 candidates the rule left apart, reading `none recorded` when there are none. For a review merge
 it adds a severity disagreement section with the kept severity and every lineage's call. A
-caller that passes no registry keeps the per-lineage and cost tables alone.
+caller that passes no registry keeps the per-lineage table alone.
 
 ### Why This Matters
 

@@ -7,7 +7,7 @@ trigger_phrases:
   - "spawn fanout lineages"
   - "per-kind state-dir isolation"
   - "cli subprocess fanout dispatch"
-version: 1.4.37.0
+version: 1.4.38.0
 ---
 
 # Fan-out CLI lineage driver
@@ -105,7 +105,7 @@ characters in operator text never reach a shell. The inline flags still work, an
 forms of one flag is refused with a usage error.
 
 A `cli-claude-code` lineage runs `claude -p` with `--output-format stream-json --verbose`, so its
-log is one JSON event per line: tool calls with their timestamps and the session cost. The
+log is one JSON event per line: tool calls with their timestamps. The
 pending-question and quota checks read that log's final answer, the last `result` event's text,
 so a completion marker or quota phrase quoted inside a tool result does not decide them.
 
@@ -297,8 +297,6 @@ The stdout summary and `orchestration-summary.json` carry `lineages`, one `{labe
 
 Those two carriers also hold `concurrency`, the width block `{configured, observed_peak, mean_in_flight}` the pool builds, and a top-level `preempted` count. `preempted` counts preemption events rather than lineages, so a lineage preempted twice in one run counts twice. A stopped run's summary carries `concurrency: {configured}` alone.
 
-`orchestration-summary.json` carries `provider_cost_usd: {total, by_lineage}`, each CLI lineage's provider cost in USD over its live and rotated logs: the sum of an opencode log's `step_finish` costs, or, for a cli-claude-code stream-json log, the last `result` event's `total_cost_usd`, which is already the attempt's whole spend. A log with no cost record, such as a cli-pi lineage's text log, makes that lineage's cost null (unknown), and the total stays null while any lineage is unknown.
-
 ---
 
 ## 3. SOURCE FILES
@@ -309,7 +307,7 @@ Those two carriers also hold `concurrency`, the width block `{configured, observ
 |---|---|
 | `scripts/fanout-run.cjs` | Main entry: CLI arg parsing, per-kind command construction, pool orchestration, stdout capture and salvage call, plus the per-lineage progress heartbeat via `startLineageProgressHeartbeat`; expansive depth via `normalizeDepthMode`, `partitionFrontierNodes`, `writeLineageFrontierStore`, `expansiveLineageBudgets`, `expansiveLineageBudgetNotes` and `writeRootConfigBudget`; per-lineage `DEEP_LOOP_COVERAGE_DB_DIR`; progress-row fields via `readLineageProgressFields`; `--status` via `formatFanoutStatusTable`; `--stop` via `stopLiveFanoutRun`; signal forwarding and `watchBootstrapParent`; the lineage block via `readRootLineageValues` and `writeLineageValues` |
 | `scripts/frontier-admit.cjs` | `readNodeStore`, `expansiveBudget` and `LOOP_DEFAULT_MAX_ITERATIONS` used for the frontier partition and lineage budgets, and the node counts on each progress row |
-| `scripts/fanout-salvage.cjs` | Called post-subprocess for write-failure recovery; `readLineagePassSummary` for the progress-row iterations, last commit and flagged passes; the provider cost readers |
+| `scripts/fanout-salvage.cjs` | Called post-subprocess for write-failure recovery; `readLineagePassSummary` for the progress-row iterations, last commit and flagged passes |
 | `scripts/lib/cli-guards.cjs` | `readClaudeStreamFinalText`, which the pending-question and quota checks read a claude stream-json log through |
 | `scripts/fanout-pool.cjs` | `runCappedPool` for concurrency cap + ledger; reads a `stopped` row as a closed lineage |
 | `lib/deep-loop/executor-config.ts` | `parseFanoutConfig`, `expandLineages` imported via TSX |
@@ -326,7 +324,7 @@ Those two carriers also hold `concurrency`, the width block `{configured, observ
 | `tests/unit/fanout-stop.vitest.ts` | SIGHUP stops the lineages and exits 129, a SIGKILL of the bootstrap stops them, `--stop` ends a live run from a second process with a rerun per stopped lineage, and leaves a process alone when its lineage is not live in the ledger |
 | `tests/unit/fanout-stop-identity.vitest.ts` | `--stop` signals only a pid whose start time matches its `spawned` row, signals an exited leader's newer members and spares an older one, and a runner stopped by a signal spares the same member and leaves a lineage that ignores SIGTERM open under `survivors` |
 | `tests/unit/fanout-lineage-config.vitest.ts` | The lineage block written from the root config for research and review, after a non-zero exit too, and left alone without a root config |
-| `tests/unit/fanout-claude-stream-json.vitest.ts` | The claude stream-json argv, its last-result cost, and the pending-question and quota checks reading the final answer |
+| `tests/unit/fanout-claude-stream-json.vitest.ts` | The claude stream-json argv and the pending-question and quota checks reading the final answer |
 | `tests/unit/fanout-pool.vitest.ts` | A `stopped` row closes a lineage rather than leaving it to be requeued as an orphan |
 | `manual-testing-playbook/fanout/fanout-run-cli-lineage-spawn.md` | DLR-025: lineage spawn and isolation, plus the `--status` table and the `--stop` control |
 | `manual-testing-playbook/fanout/fanout-expansive-lineage-budget.md` | DLR-066: the seed-share lineage budget, the loop-default floor and the stderr budget notes |

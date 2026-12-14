@@ -49,7 +49,8 @@
       "benchmark/reports/README.md",
       ".skilled/skills/system-deep-loop/benchmark/reports/README.md",
       ".skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs",
-      "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/decision-record.md"
+      "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/decision-record.md",
+      "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/015-open-ends/scratch/open-ends-facts.txt"
     ],
     "entities": [
       {
@@ -92,6 +93,12 @@
         "name": "check-documentation-drift.cjs",
         "kind": "file",
         "path": ".skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "open-ends-facts.txt",
+        "kind": "file",
+        "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/015-open-ends/scratch/open-ends-facts.txt",
         "source": "derived"
       },
       {
@@ -189,17 +196,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Verification Checklist",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The full documentation drift run exits 1 on one `report index mismatch`: `benchmark/reports/` holds four 2026-12-13 loop-conversation folders, and `benchmark/reports/README.md` lists each one only through its inner `README.md`, a link target the index parser does not read",
     "created_at": "2026-12-14T12:50:22Z",
-    "last_save_at": "2026-12-14T13:05:29.896Z",
+    "last_save_at": "2026-12-14T15:45:45.250Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -209,12 +210,12 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:7bb3a15ac73859dc6f94a24dc9a65331fb3cb0c45339c48198a14de10712f667",
+    "source_fingerprint": "sha256:eb3f34a041a0ab0659126310ae0f72cf6dce5df9e6dba8929bb1193ca4f0c896",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "e966964cff4c8bf5e29195fcf61fb2ee74a2dad3a60a3e8c34839219aabd5071",
       "plan.md": "39ca07a56b07d8894585cf800862e21c2f52cb69245831d5901fa7c780623aba",
-      "tasks.md": "7bb2e5a59f09ca0d279bbde65c724455edfa137a99a2cce3686af650aa539c94",
+      "tasks.md": "78d00adfbef978d9f2335791b90c73586b44130e21b09192f0710d4a2af67ada",
       "implementation-summary.md": "b0a16db8b028e0a7e9e365a7d8de24f5e620c34da758fa9e6afa32a824448d39"
     },
     "last_active_at": null

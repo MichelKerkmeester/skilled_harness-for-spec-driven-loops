@@ -47,8 +47,6 @@
       "acceptance-criteria.md",
       "decision-record.md",
       "implementation-summary.md",
-      ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/run-cost-budget.ts",
-      ".skilled/skills/system-deep-loop/runtime/scripts/cost-budget.cjs",
       ".skilled/skills/system-deep-loop/runtime/scripts/state-log-index.cjs",
       ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/lifecycle-taxonomy.cjs",
       ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts",
@@ -60,7 +58,9 @@
       ".skilled/skills/system-deep-loop/deep-research/assets/deep-research-config.json",
       ".skilled/commands/deep/assets/deep-research.yaml",
       ".skilled/commands/deep/assets/deep-review.yaml",
-      ".skilled/commands/deep/assets/compiled/deep-research.contract.markdown"
+      ".skilled/commands/deep/assets/compiled/deep-research.contract.markdown",
+      ".skilled/commands/deep/assets/compiled/deep-review.contract.markdown",
+      ".skilled/skills/system-deep-loop/runtime/tests/unit/state-log-index.vitest.ts"
     ],
     "entities": [
       {
@@ -97,18 +97,6 @@
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
-        "source": "derived"
-      },
-      {
-        "name": "run-cost-budget.ts",
-        "kind": "code",
-        "path": ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/run-cost-budget.ts",
-        "source": "derived"
-      },
-      {
-        "name": "cost-budget.cjs",
-        "kind": "file",
-        "path": ".skilled/skills/system-deep-loop/runtime/scripts/cost-budget.cjs",
         "source": "derived"
       },
       {
@@ -184,6 +172,18 @@
         "source": "derived"
       },
       {
+        "name": "deep-review.contract.markdown",
+        "kind": "file",
+        "path": ".skilled/commands/deep/assets/compiled/deep-review.contract.markdown",
+        "source": "derived"
+      },
+      {
+        "name": "state-log-index.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/unit/state-log-index.vitest.ts",
+        "source": "derived"
+      },
+      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -210,7 +210,7 @@
     ],
     "causal_summary": "A single-executor research run is bounded only by `maxIterations` and `maxDurationMinutes` [SOURCE: .skilled/skills/system-deep-loop/deep-research/assets/deep-research-config.json:3] [SOURCE: .skilled/skills/system-deep-loop/deep-research/assets/deep-research-config.json:18], and only the Claude branch writes a per-iteration cost file, which a redispatch overwrites [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs:469] [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs:485-492]",
     "created_at": "2026-12-13T06:28:23Z",
-    "last_save_at": "2026-12-14T07:07:31.220Z",
+    "last_save_at": "2026-12-14T16:10:11.673Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -221,14 +221,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:3dc7330c32761033472fa7b0d3c4fad118321185d11a35914b127e417c940bf8",
+    "source_fingerprint": "sha256:3e70268f68079fd8904f99ed020f5d8a4a15b07947509ecadb2c59d9ffb8fd12",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "92e24ae5922f18ef0ceb4b4cf6c2053a1532cc01b69cdb40ddc0e0f6b2d75a6a",
-      "plan.md": "c10876bafe20e25cb6fcabd1da392d4f568c23d8d4f3c0f2c478ef5738c2e157",
-      "tasks.md": "0fec051055d0ebf59bf13972dbf87dcefa3265c83ab109544f19395a9593ec06",
+      "spec.md": "56a302ff09d6ae2d13852cc78571898b86c0d6e5d417cab54602d7b0078ef7d4",
+      "plan.md": "dad5075a66917e85d733af4aee1ea1821967c32309518e394265fbbddb18aa4d",
+      "tasks.md": "b3ef667b0b4fb4580c95a32c2937a2c7307ef2522fbb76f484d2c852dcfc299e",
       "decision-record.md": "92a6b4c358666f4d6a20216f8c3d750c87ad0ae3d3b8d20eba1b92f459f499e5",
-      "implementation-summary.md": "757a04d5b22da594eb27079ef7150a39ec7b1415058f99c1c9b952201d288aa4"
+      "implementation-summary.md": "ff50755bbfa3cc4c61dc7788c40569e7b262d1627cc1c281e8b4682ae5e0c755"
     },
     "last_active_at": null
   }

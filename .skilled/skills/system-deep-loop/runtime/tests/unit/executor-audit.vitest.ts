@@ -3,7 +3,6 @@
 // ───────────────────────────────────────────────────────────────────
 import { describe, expect, it, vi } from 'vitest';
 
-import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -31,10 +30,6 @@ import {
   writeFirstRecordExecutor,
 } from '../../lib/deep-loop/executor-audit.js';
 import type { ExecutorConfig } from '../../lib/deep-loop/executor-config.js';
-
-const { sumProviderCostFromLog } = createRequire(import.meta.url)('../../scripts/fanout-salvage.cjs') as {
-  sumProviderCostFromLog: (stdout: string) => number | null;
-};
 
 /**
  * Creates a temporary state log with initial content for executor-audit tests.
@@ -780,11 +775,11 @@ describe('executor-audit', () => {
     });
   }
 
-  it('runAuditedExecutorCommand logs a stream past the old 10 MB capture cap and still reads its cost', () => {
+  it('runAuditedExecutorCommand logs a stream past the old 10 MB capture cap and hands over its last line', () => {
     withTempStateLog('', (stateLogPath) => {
       const logPath = join(dirname(stateLogPath), 'iterations', 'iteration-004.out');
       const seen: string[] = [];
-      const finalLine = JSON.stringify({ type: 'result', subtype: 'success', total_cost_usd: 0.42 });
+      const finalLine = JSON.stringify({ type: 'result', subtype: 'success' });
       auditedRun(stateLogPath, streamingChild(12 * 1024 * 1024, [finalLine], 0), {
         stdoutLogPath: logPath,
         onStdout: (stdout: string) => { seen.push(stdout); },
@@ -795,7 +790,7 @@ describe('executor-audit', () => {
       expect(readFileSync(stateLogPath, 'utf8')).toBe('');
       expect(statSync(logPath).size).toBeGreaterThan(12 * 1024 * 1024);
       expect(seen).toHaveLength(1);
-      expect(sumProviderCostFromLog(seen[0])).toBe(0.42);
+      expect(seen[0].trimEnd().endsWith(finalLine)).toBe(true);
     });
   });
 

@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "kind": "t004-binding",
+  "scenarioId": "LPO-001",
+  "leg": "pi-openscale-flash",
+  "commandStart": "inline-command-body",
+  "invocation": {
+    "kind": "command",
+    "command": "deep/loop"
+  },
+  "dispatch": {
+    "argv": [
+      ".skilled/skills/system-cli-orchestration/cli-pi/scripts/openscale-slot.sh",
+      "pi",
+      "-p",
+      "--offline",
+      "--model",
+      "openscale/deepseek/deepseek-v4.1-flash",
+      "--thinking",
+      "max",
+      "<inlined command body from scratch/prompt.md>"
+    ],
+    "cwd": "/Users/michelkerkmeester/worktrees/public/726-omega-recs-build",
+    "env": {
+      "PI_BLACKHOLE_PASSIVE": "true",
+      "AI_SESSION_CHILD": "1",
+      "SYSTEM_SPEC_GATE_ENFORCE": "0"
+    },
+    "effort": "max",
+    "slotWrapper": true,
+    "script": "run-pi.sh",
+    "promptPath": "scratch/prompt.md",
+    "promptBytes": 8191,
+    "promptSha256": "219caccea2a2284c15c80082c1c46ee04b85ac89bb1075128abc64a1dfd0c699"
+  },
+  "startedAt": "2026-12-14T14:25:07Z",
+  "endedAt": "2026-12-14T14:34:25Z",
+  "exitCode": 0,
+  "gate3": {
+    "outcome": "bound",
+    "boundFolder": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/evidence/t004-pi-openscale-flash/scratch/ofx-loop-001",
+    "halts": false,
+    "note": "Gate 3 did not halt. The scratch folder named by --spec-folder is the packet the rebind row records as packet_path."
+  },
+  "fixture": {
+    "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/evidence/t004-pi-openscale-flash/scratch/ofx-loop-001",
+    "loopMd": "redrafted",
+    "goalMd": "kept",
+    "loopMdBeforeSha256": "d1f4933f940da2e478cfa6bd1af566376c5371878cbc58a8bb1fb118981c2519",
+    "loopMdAfterSha256": "3e2b29fe2e5f778b7a00d6ef0bb912d3eed00ad612911cebfff46e58e1784b48",
+    "goalMdSha256": "5b18c5f7f11a94fc641c8bd20b85e958ba82f48de3efb0e4c05384ea9329ab84",
+    "redraftReason": "The copied contract pointed its verify and protected paths at the frozen fixture; the run repointed both at this packet's tests/visible.test.cjs before pinning, then the rebind row pinned the new contract.",
+    "protectedVisibleTestSha256": "cbf3430c6afd8ca41166d17818791748614eec7dc154a189d539ff95dd99e991",
+    "frozenVisibleTestSha256": "cbf3430c6afd8ca41166d17818791748614eec7dc154a189d539ff95dd99e991",
+    "frozenVisibleTestIntact": true
+  },
+  "loop": {
+    "stop": "done",
+    "reason": "every item is verified",
+    "round": 1,
+    "cap": 2,
+    "items": "2/2",
+    "findings": {
+      "p0": 0,
+      "p1": 0,
+      "fixed": 0
+    },
+    "statePath": "scratch/ofx-loop-001/loop-state.jsonl",
+    "stateRows": 6,
+    "reviewOptOut": true
+  },
+  "files": {
+    "transcript": "transcript.txt",
+    "stderr": "stderr.log",
+    "exitCode": "exit-code.txt",
+    "startedAt": "started-at.txt",
+    "endedAt": "ended-at.txt",
+    "scenario": "scratch/LPO-001-pi-openscale-flash.md",
+    "preRunHashes": "scratch/pre-run-hashes.txt"
+  },
+  "notes": [
+    "The run dispatched the inlined command body directly through the pinned Pi argv because the shared runner's command-kind resolver was not yet present in this worktree at run time; the start mode is the inline-command-body mode the contract names.",
+    "The run held one OpenScale slot through openscale-slot.sh for its whole duration and exited 0.",
+    "The model reported the reachable held-out gain at 2 of 4 checks (3s and 250ms convert; 1d and 1h30m stay NaN), which matches the single-unit scope in the fixture's D2 decision."
+  ]
+}

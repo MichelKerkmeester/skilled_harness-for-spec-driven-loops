@@ -39,7 +39,6 @@ type RunIndexRow = {
   spec_folder: string;
   status: string;
   stop_reason: string | null;
-  cost_usd: number | null;
   pid: number | null;
   lock_path: string | null;
 };
@@ -454,7 +453,6 @@ describe('synthesis-closeout run identity', () => {
         spec_folder: 'specs/alpha/001-finished-row',
         status: 'finished',
         stop_reason: 'maxIterationsReached',
-        cost_usd: null,
         pid: null,
         lock_path: join(fixture.artifactDir, '.deep-research.lock'),
         at: expect.any(String),

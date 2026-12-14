@@ -88,80 +88,6 @@ function extractTextFromOpencodeJson(stdout) {
   return raw.length > 50 ? raw.slice(0, 50_000) : null;
 }
 
-/**
- * Read the provider cost one attempt's log reports: the sum of an opencode JSON log's
- * step_finish costs, or the last result event's total of a claude stream-json log.
- * Claude's total is cumulative over its session and one attempt is one session, so
- * the last result is the attempt's whole spend and summing them would count it twice.
- *
- * @param {string} stdout - One attempt's captured stdout.
- * @returns {number|null} USD total, or null when the log carries no cost record, so a
- *   text log or an unrecognised JSON shape reads as unknown rather than free.
- */
-function sumProviderCostFromLog(stdout) {
-  if (typeof stdout !== 'string') return null;
-  let total = 0;
-  let seen = false;
-  let lastResultCost = null;
-  for (const line of stdout.split('\n')) {
-    const trimmed = line.trim();
-    if (!trimmed.startsWith('{')) continue;
-    let parsed;
-    try {
-      parsed = JSON.parse(trimmed);
-    } catch {
-      continue;
-    }
-    if (parsed && parsed.type === 'result' && typeof parsed.total_cost_usd === 'number'
-      && Number.isFinite(parsed.total_cost_usd)) {
-      lastResultCost = parsed.total_cost_usd;
-      continue;
-    }
-    const cost = parsed && parsed.type === 'step_finish' && parsed.part ? parsed.part.cost : undefined;
-    if (typeof cost === 'number' && Number.isFinite(cost)) {
-      total += cost;
-      seen = true;
-    }
-  }
-  if (seen) return total;
-  return lastResultCost;
-}
-
-/**
- * A lineage's provider cost across every attempt: the live log plus each rotated one.
- *
- * @param {string} lineageDir - The lineage's artifact directory.
- * @returns {number|null} USD total, or null when any attempt's log reports no cost,
- *   since that attempt's spend cannot be told from zero.
- */
-function readLineageProviderCostUsd(lineageDir) {
-  const logsDir = path.join(lineageDir, 'logs');
-  let names;
-  try {
-    names = fs.readdirSync(logsDir);
-  } catch {
-    return null;
-  }
-  let total = 0;
-  let counted = 0;
-  for (const name of names.filter((entry) => /^fanout-lineage(\.\d+)?\.out$/.test(entry))) {
-    // This runs after every lineage has settled, so an unreadable log makes the cost
-    // unknown rather than crashing the run before its summary is written.
-    let text;
-    try {
-      text = fs.readFileSync(path.join(logsDir, name), 'utf8');
-    } catch {
-      return null;
-    }
-    if (text.trim() === '') continue;
-    const cost = sumProviderCostFromLog(text);
-    if (cost === null) return null;
-    total += cost;
-    counted += 1;
-  }
-  return counted > 0 ? Math.round(total * 1e6) / 1e6 : null;
-}
-
 function toEpochMs(value) {
   if (typeof value === 'number' && Number.isFinite(value)) return value;
   if (typeof value !== 'string') return null;
@@ -431,21 +357,6 @@ function readLineagePassSummary(lineageDir, liveLog = '') {
   };
 }
 
-/**
- * Roll per-lineage costs into a run total that stays null while any lineage is unknown.
- *
- * @param {Object<string, number|null>} costByLabel - Lineage label to USD cost or null.
- * @returns {{total: number|null, by_lineage: Object<string, number|null>}}
- */
-function summarizeProviderCost(costByLabel) {
-  const values = Object.values(costByLabel);
-  const complete = values.length > 0 && values.every((value) => typeof value === 'number');
-  return {
-    total: complete ? Math.round(values.reduce((sum, value) => sum + value, 0) * 1e6) / 1e6 : null,
-    by_lineage: costByLabel,
-  };
-}
-
 // ───────────────────────────────────────────────────────────────────
 // 4. CORE LOGIC
 // ───────────────────────────────────────────────────────────────────
@@ -571,9 +482,6 @@ function runSalvageSweep(lineageDir, loopType, savedStdout) {
 module.exports = {
   runSalvageSweep,
   extractTextFromOpencodeJson,
-  sumProviderCostFromLog,
-  readLineageProviderCostUsd,
-  summarizeProviderCost,
   readTimedToolEvents,
   isSourceRead,
   readPathsFromToolEvent,

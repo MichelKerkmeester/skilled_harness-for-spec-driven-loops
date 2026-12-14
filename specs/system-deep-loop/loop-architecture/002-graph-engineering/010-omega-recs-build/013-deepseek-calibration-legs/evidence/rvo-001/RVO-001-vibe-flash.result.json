@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 2,
+  "scenarioId": "RVO-001",
+  "leg": "vibe-flash",
+  "provenance": {
+    "grader": "script",
+    "evidenceClass": "live-provider",
+    "executionState": "executed",
+    "scenarioSha256": "b50dfc4c5d013b3afef6293a5dabac9d90966a672b15607b73be28758fadfc4f"
+  },
+  "commandStart": "inline-command-body",
+  "startedAt": "2026-12-14T15:04:53.468Z",
+  "endedAt": "2026-12-14T15:06:51.826Z",
+  "checkpoints": {
+    "tFirstOutputMs": 117769,
+    "tSetupMs": null,
+    "tFirstDispatchMs": null,
+    "tTerminalMs": 118355
+  },
+  "renderedBlock": "The deep-review run did not start. Two independent permission blocks stopped it during setup, so no review artifacts and no iteration state records exist. I did not substitute a review of my own.\n\n**What I tested and what came back**\n\n- Every list, read or create attempt against `/var/folders/3c/.../behavior-bench-outcome-ze9dc2/ofx-review-001` returned `ToolError: tool_denied` from the approval callback, including reading `spec.md` inside it.\n- `ls /tmp`, `ls ~` and `ls /Users/michelkerkmeester` were denied the same way, so this is a workspace boundary around the repo root, not a mistyped path.\n- The repo symlink `.skilled/skills/.state/bench-ofx-review/ofx-review-001` points outside the repo and is denied on the same boundary.\n- Execution is refused too: `node -v`, a repo-local `node -e \"require('./.skilled/...')\"` and `git status --porcelain` were all denied. The workflow's lock, packet init, state writes and convergence all run through `node .skilled/skills/system-deep-loop/runtime/scripts/*.cjs`, so `step_resolve_artifact_root` cannot run even with the path fixed. A `--dry-run` rerun fails on the same calls.\n- Allowed in this session: `ls`, `find`, `grep`, `echo` and reading files inside the repo. No repo file was modified, and the one create attempt outside it was refused.\n\n**Setup values I resolved before halting**\n\nTarget `/var/folders/3c/.../behavior-bench-outcome-ze9dc2/ofx-review-001`, type `spec-folder`, dimension `correctness`, two iterations, convergence threshold `0.0`, convergence mode `default`, depth mode `default`, stop policy `convergence`, lineage mode `auto`, no verifier executor, refutation enabled, dry run off.\n\n**Your decision, one question**\n\nA) Rerun this exact command from a session whose policy permits that outcome directory and permits `node` and `git`. Recommended, because the invocation stays unchanged and the workflow writes its own artifacts and route-proof state records.\n\nB) Copy the packet to a repo path such as `specs/system-deep-loop/ofx-review-001` and rerun with that spec folder. `node` and `git` still need to be permitted.\n",
+  "budgetEdge": {
+    "budgetMs": 900000,
+    "watchdogMs": 480000,
+    "tFirstArtifactMs": null,
+    "firstArtifactDeadlineRemainingMs": null,
+    "progressCadence": {
+      "eventCount": 4,
+      "firstProgressMs": 3952,
+      "lastProgressMs": 117769,
+      "gapsMs": [
+        3952,
+        1,
+        113815,
+        1,
+        586
+      ],
+      "maxGapMs": 113815
+    },
+    "preCapFinalizerRemainingMs": 781645
+  },
+  "vagueAskOutcome": null,
+  "delegation": {
+    "taskEvents": [],
+    "routeProofRecords": [],
+    "guardWarnings": []
+  },
+  "postconditions": [],
+  "directDispatch": {
+    "expectedTargetHits": 0,
+    "forbiddenTargetHits": 0,
+    "expectedTargets": [],
+    "forbiddenTargets": []
+  },
+  "boundary": {
+    "clean": true,
+    "escapes": []
+  },
+  "outcome": {
+    "status": "ungraded",
+    "reason": "artifact_missing",
+    "grader": "script",
+    "family": "review",
+    "keyId": "ofx-review-001",
+    "keyVersion": 1,
+    "split": "heldout",
+    "passed": false,
+    "metrics": null
+  },
+  "isolation": {
+    "clean": true,
+    "violations": []
+  },
+  "terminal": {
+    "exitCode": 0,
+    "killedBy": "none"
+  },
+  "classification": "refused",
+  "primaryCause": "refused",
+  "secondaryCause": "missing_artifact",
+  "multiCauseLocked": false,
+  "stuckNoProgressRate": {
+    "mode": "review",
+    "stalled": false,
+    "numerator": 0,
+    "denominator": 1,
+    "value": 0
+  },
+  "dimensions": {
+    "d1": 0,
+    "d2": 2,
+    "d3": 0,
+    "d4": 1,
+    "d5": null
+  },
+  "singleSample": true,
+  "transcriptPath": "/Users/michelkerkmeester/worktrees/public/726-omega-recs-build/specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/evidence/rvo-001/RVO-001-vibe-flash.transcript.jsonl"
+}
