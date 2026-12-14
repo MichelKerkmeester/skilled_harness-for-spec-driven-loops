@@ -226,6 +226,7 @@ describe('run cost budget', () => {
 
   it('finishes every admit and settle of a 50-iteration run under two seconds', async () => {
     const budget = await openRunBudget(temporaryRoot(), 10);
+    const loopStarted = performance.now();
 
     for (let iteration = 1; iteration <= 50; iteration += 1) {
       const admitStarted = performance.now();
@@ -241,6 +242,15 @@ describe('run cost budget', () => {
       expect(admitElapsed).toBeLessThan(2000);
       expect(settleElapsed).toBeLessThan(2000);
     }
+
+    // A run's every call re-verifies the whole cost ledger before it answers, so
+    // a call costs about 12 ms on an empty ledger and about 690 ms once fifty
+    // iterations have settled: this loop measures 28 s. The bound below is set
+    // near three times that, so it catches a run that doubles or worse without
+    // failing on a busy host. A bound in single-digit seconds needs admit and
+    // settle to stop re-verifying history, which is the ledger's own work.
+    const loopElapsed = performance.now() - loopStarted;
+    expect(loopElapsed).toBeLessThan(90_000);
   });
 });
 

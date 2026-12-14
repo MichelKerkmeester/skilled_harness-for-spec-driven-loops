@@ -315,6 +315,14 @@ function createBudgetRuntime(artifactDir: string): HierarchicalBudgetAuthority {
     auditLedgerId: AUDIT_LEDGER_ID,
     authorityProvider,
     now,
+    // A budget handle is its run's only writer for the handle's lifetime, so the
+    // ledger may answer repeated verified reads from its own memo instead of
+    // re-taking the writer lock and re-verifying every frame each time: one
+    // admission reads the projection and the gateway reads the verified head on
+    // the same append, and both would otherwise rescan the same frames. Every
+    // append through this handle clears the memo, so a read never sees a stale
+    // head.
+    singleWriterReadCache: true,
   }, eventRegistry);
   const gateway = new TransitionAuthorizationGateway({
     rootDirectory,
