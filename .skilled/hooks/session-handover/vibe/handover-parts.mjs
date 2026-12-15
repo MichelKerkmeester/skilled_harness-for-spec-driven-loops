@@ -17,6 +17,7 @@ import {
   loadConfigFile,
 } from '../../shared/hook-flags.mjs';
 import {
+  capWindow,
   fillRatio,
   readVibeUsage,
   resolveVibeWindow,
@@ -262,7 +263,7 @@ async function buildHandoverContextPart(payload, dependencies = {}) {
     return quiet();
   }
 
-  const ratio = fillRatio(usage.fillTokens, windowTokens);
+  const ratio = fillRatio(usage.fillTokens, capWindow(windowTokens, config, env));
   let decision;
   try {
     decision = nudge.nudgeDecision({

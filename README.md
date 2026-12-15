@@ -227,7 +227,7 @@ After a compaction, a session can read back its own earlier turns with one read-
 
 A long session can hand its work to a fresh one before the context window fills. Near the limit, the session writes a handoff note and saves its spec folder. A small wrapper then starts the same runtime in the same terminal, and the new session claims the note. The running command, the goal and the session name carry over, and so does the model on every runtime except Vibe.
 
-Handover is on by default for Claude Code. The [Session Handover](#session-handover) hook below shows how to turn it on for the others.
+Handover is on by default for Claude Code, OpenCode and Pi. The [Session Handover](#session-handover) hook below shows how to turn it on for the others.
 
 &nbsp;
 
@@ -337,7 +337,7 @@ To start every runtime under the wrapper, add the wrapper to your shell profile.
 
 The note carries what the next session needs. It holds the goal and what is left. It also names the running command with its mode and arguments. The model, the launch flags and the session name carry over too, and so does the effort on the runtimes that take one at launch. Vibe is the one runtime that keeps no model. The hop waits for the session's background tasks, and your next prompt calls off a hop that is still waiting.
 
-Handover is on by default for Claude Code only. You can turn it on for every runtime at once or for one runtime at a time, and a runtime's own setting wins. Only Claude Code, Codex, Pi, OpenCode and Mistral Vibe nudge and hop on their own. One off switch beats every on setting. While handover is off for a runtime, `/speckit:handoff` refuses there and the runtime's own compaction handles a full window.
+Handover is on by default for Claude Code, OpenCode and Pi. You can turn it on for every runtime at once or for one runtime at a time, and a runtime's own setting wins. It nudges at 70 percent of a 500,000-token window ceiling, so a 1M-window model nudges at 350,000 tokens. Only Claude Code, Codex, Pi, OpenCode and Mistral Vibe nudge and hop on their own. One off switch beats every on setting. While handover is off for a runtime, `/speckit:handoff` refuses there and the runtime's own compaction handles a full window.
 
 When the sender ran one of those five runtimes, the session that claims the note can also read the sender's earlier turns back through a printed lookup command, as the [handoff protocol](.skilled/hooks/session-handover/handoff-protocol.md#3-history-lookup-after-a-claim) explains.
 
@@ -713,7 +713,7 @@ Gate 3 waits for an answer before the first file change. Option D skips it, but 
 
 ### What happens when a session runs out of context?
 
-On Claude Code started under the wrapper, it hands over to a fresh session. Without the wrapper, it keeps a handoff note and returns to it after auto-compaction. [Session Handover](#session-handover) has the detail. Other runtimes fall back to their own compaction until you turn handover on.
+On Claude Code, OpenCode or Pi started under the wrapper, it hands over to a fresh session. Without the wrapper, it keeps a handoff note and returns to it after auto-compaction. [Session Handover](#session-handover) has the detail. Codex and Vibe fall back to their own compaction until you turn handover on.
 
 ### Can I use Skilled without the continuity features?
 

@@ -12,6 +12,7 @@ const {
   readClaudeFill,
   readClaudeSettings,
   resolveWindow,
+  capWindow,
   fillRatio,
   fillFromPiUsage,
   fillFromOpenCodeTokens,
@@ -253,6 +254,23 @@ test('readClaudeFill treats transcript read errors as absent', (t) => {
   });
 
   assert.equal(readClaudeFill(transcriptPath), null);
+});
+
+test('capWindow clamps a large window to 500000 by default and honors env and config ceilings', () => {
+  assert.equal(capWindow(1_000_000, {}, {}), 500_000);
+  assert.equal(capWindow(200_000, {}, {}), 200_000);
+  const config = { SESSION_HANDOVER_MAX_TOKENS: '250000' };
+  assert.equal(capWindow(1_000_000, config, {}), 250_000);
+  assert.equal(capWindow(200_000, config, {}), 200_000);
+  assert.equal(capWindow(1_000_000, {}, { SESSION_HANDOVER_MAX_TOKENS: '300000' }), 300_000);
+  assert.equal(
+    capWindow(1_000_000, config, { SESSION_HANDOVER_MAX_TOKENS: '300000' }),
+    300_000,
+  );
+  assert.equal(capWindow(1_000_000, { SESSION_HANDOVER_MAX_TOKENS: '2000000' }, {}), 1_000_000);
+  assert.equal(capWindow(1_000_000, { SESSION_HANDOVER_MAX_TOKENS: '0' }, {}), 500_000);
+  assert.equal(capWindow(1_000_000, { SESSION_HANDOVER_MAX_TOKENS: 'abc' }, {}), 500_000);
+  assert.equal(capWindow(null, config, {}), null);
 });
 
 test('fillRatio divides plainly and returns zero for a zero window', (t) => {

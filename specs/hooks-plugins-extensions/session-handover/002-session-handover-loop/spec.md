@@ -162,6 +162,7 @@ This is a phase-level file summary. Each child plan owns the detailed file list.
 | 56 | 056-worktree-goal-carry/ | A Claude goal whose packet lives only in a linked worktree the session log names is carried: the note records the worktree as `goal_root`, and the relaunched session starts on `/goal` read from it | Complete |
 | 57 | 057-ignore-harness-git-daemon/ | A Claude hop reaches its Stop arm again: `prepare` skips the runtime's `git fsmonitor--daemon` shell child and still refuses every other live shell child | Complete |
 | 58 | 058-ignore-artifact-watch-tasks/ | A Claude session that published an artifact page can hand over again: the Stop arm skips the comment watch Claude arms on every published page, still waits for other background tasks and names their types in its notice and log | Complete |
+| 59 | 059-handover-max-tokens/ | A hard token ceiling (`SESSION_HANDOVER_MAX_TOKENS`) clamps the window before the threshold ratio in every adapter; Pi handover and the 0.70 threshold with 500000 ceiling are built-in defaults, nested Barter repos stay opted out, and plain-language setting changes route to `/doctor:env` | Complete |
 
 ### Phase Transition Rules
 
@@ -230,6 +231,7 @@ This is a phase-level file summary. Each child plan owns the detailed file list.
 | 054-handover-review-remediation | 055-cross-checkout-root-pinning | Node suite 1055 pass, hooks vitest 509 passed | Node suite 1065 pass, OpenCode plugin 75 pass, hooks vitest 509 passed |
 | 055-cross-checkout-root-pinning | 056-worktree-goal-carry | Node suite 1065 pass, OpenCode plugin 75 pass, hooks vitest 509 passed | Node suite 1073 pass, OpenCode plugin 75 pass, hooks vitest 509 passed |
 | 057-ignore-harness-git-daemon | 058-ignore-artifact-watch-tasks | `prepare` no longer counts the git file-monitor shell, so a Claude hop reaches its Stop arm | Node suite 1092 of 1093 pass, the one failure a killer timing test main fails too. Claude adapters 76 of 76 |
+| 058-ignore-artifact-watch-tasks | 059-handover-max-tokens | Phase 58 is Complete, so phase 59 extends the shared threshold logic from the same suite | Node suite 1130 pass, hook-flags 32 pass, Pi Vitest 70 passed, Barter overlay status PASSED, doctor phrase reach OK |
 <!-- /ANCHOR:phase-map -->
 
 ---

@@ -35,6 +35,7 @@ const envKeys = [
   ...HERMETIC_DROP_KEYS,
   'SESSION_HANDOVER_THRESHOLD',
   'SESSION_HANDOVER_WINDOW_TOKENS',
+  'SESSION_HANDOVER_MAX_TOKENS',
   'SKILLED_LOOP_ID',
   'SKILLED_LOOP_HOPS',
   'SESSION_HANDOVER_MAX_HOPS',
@@ -76,6 +77,7 @@ function setupEnv() {
   process.env.SYSTEM_SESSION_HANDOVER_ENABLED = '1';
   delete process.env.SYSTEM_SESSION_HANDOVER_DISABLED;
   delete process.env.SESSION_HANDOVER_WINDOW_TOKENS;
+  delete process.env.SESSION_HANDOVER_MAX_TOKENS;
   delete process.env.SKILLED_LOOP_ID;
   delete process.env.SKILLED_LOOP_HOPS;
   delete process.env.SESSION_HANDOVER_MAX_HOPS;
@@ -145,6 +147,30 @@ describe('session-handover Pi extension', () => {
     }, makeContext());
 
     expect(api.sendMessage).not.toHaveBeenCalled();
+  });
+
+  it('nudges at the threshold of the hard token ceiling, not of the model window', async () => {
+    setupEnv();
+    process.env.SKILLED_LOOP_ID = 'pi-cap-loop-0001';
+    process.env.SESSION_HANDOVER_WINDOW_TOKENS = '1000000';
+    process.env.SESSION_HANDOVER_THRESHOLD = '0.70';
+    process.env.SESSION_HANDOVER_MAX_TOKENS = '500000';
+    const { api, handlers } = makeExtensionApi();
+    sessionHandover(api);
+    const ctx = makeContext();
+
+    await emit(handlers, 'message_end', {
+      message: { role: 'assistant', usage: { input: 349999 } },
+    }, ctx);
+    await emit(handlers, 'agent_end', {}, ctx);
+    expect(api.sendMessage).not.toHaveBeenCalled();
+
+    await emit(handlers, 'message_end', {
+      message: { role: 'assistant', usage: { input: 350000 } },
+    }, ctx);
+    expect(api.sendMessage).not.toHaveBeenCalled();
+    await emit(handlers, 'agent_end', {}, ctx);
+    expect(api.sendMessage).toHaveBeenCalledOnce();
   });
 
   it('message_end below the threshold does nothing', async () => {

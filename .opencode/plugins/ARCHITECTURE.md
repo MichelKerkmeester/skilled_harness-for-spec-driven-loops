@@ -160,7 +160,7 @@ The once-per-session events are `session.idle` and `session.compacted` (`lib/v2-
 | `git-preflight` | `SK_GIT_PREFLIGHT_DISABLED` |
 | `post-edit-quality` | `SK_CODE_POST_EDIT_QUALITY_DISABLED` |
 
-`sk-git-message-gate.js` is the one plugin with no switch. `system-speckit-completion.js` uses the `completion` concern (`.opencode/plugins/system-speckit-completion.js:56`). `session-handover.js` is the one plugin that ships off: its concern sits in `DEFAULT_OFF` (`.skilled/hooks/shared/hook-flags.cjs` (`DEFAULT_OFF`)), so it runs only when a non-empty `SYSTEM_SESSION_HANDOVER_OPENCODE_ENABLED` is truthy or, with that flag empty, `SYSTEM_SESSION_HANDOVER_ENABLED` is (`.skilled/hooks/shared/hook-flags.cjs` (`runtimeEnableFlag`)). The kill switches above still win.
+`sk-git-message-gate.js` is the one plugin with no switch. `system-speckit-completion.js` uses the `completion` concern (`.opencode/plugins/system-speckit-completion.js:56`). `session-handover.js` is on by default for OpenCode: its concern sits in `DEFAULT_OFF`, with `opencode` in `DEFAULT_ON_RUNTIMES` (`.skilled/hooks/shared/hook-flags.cjs`), so it runs when no switch is set. A non-empty `SYSTEM_SESSION_HANDOVER_OPENCODE_ENABLED` decides first, then `SYSTEM_SESSION_HANDOVER_ENABLED` (`.skilled/hooks/shared/hook-flags.cjs` (`runtimeEnableFlag`)). The kill switches above still win.
 
 ---
 

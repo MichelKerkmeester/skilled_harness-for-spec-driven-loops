@@ -14,7 +14,7 @@ import {
   isEntrypoint,
   payloadEventName,
 } from '../lib/relaunch-core.cjs';
-import { readClaudeFill, resolveWindow, fillRatio } from '../lib/context-usage.cjs';
+import { capWindow, readClaudeFill, resolveWindow, fillRatio } from '../lib/context-usage.cjs';
 import nudge from '../lib/nudge.cjs';
 import withdraw from '../lib/withdraw.cjs';
 
@@ -124,7 +124,7 @@ async function main() {
       }
       return quiet();
     }
-    ratio = fillRatio(fill.fillTokens, windowTokens);
+    ratio = fillRatio(fill.fillTokens, capWindow(windowTokens, config, process.env));
   } catch (error) {
     logEvent('context-nudge-error', { stage: 'usage', message: error.message });
     return quiet();

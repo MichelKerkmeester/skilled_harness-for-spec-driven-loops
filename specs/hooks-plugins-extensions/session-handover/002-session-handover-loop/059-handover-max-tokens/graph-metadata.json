@@ -1,0 +1,226 @@
+{
+  "schema_version": 1,
+  "packet_id": "hooks-plugins-extensions/session-handover/002-session-handover-loop/059-handover-max-tokens",
+  "spec_folder": "hooks-plugins-extensions/session-handover/002-session-handover-loop/059-handover-max-tokens",
+  "parent_id": "hooks-plugins-extensions/session-handover/002-session-handover-loop",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "handover max tokens",
+      "phase 59 handover max tokens",
+      "session handover token ceiling",
+      "handover max tokens plan",
+      "handover max tokens tasks",
+      "handover max tokens implementation summary"
+    ],
+    "key_topics": [
+      "handover",
+      "max",
+      "tokens",
+      "phase",
+      "session",
+      "token",
+      "ceiling",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary",
+      "sessionhandoverthreshold"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      ".skilled/hooks/hook-flags.env",
+      ".skilled/hooks/session-handover/lib/context-usage.cjs",
+      ".skilled/hooks/session-handover/claude/handover-context-nudge.mjs",
+      ".skilled/hooks/session-handover/codex/shared.mjs",
+      ".opencode/plugins/session-handover.js",
+      ".skilled/hooks/session-handover/pi/session-handover.ts",
+      ".skilled/hooks/session-handover/vibe/handover-parts.mjs",
+      ".skilled/hooks/session-handover/tests/context-usage.test.cjs",
+      ".skilled/hooks/session-handover/tests/claude-adapters.test.cjs",
+      ".skilled/hooks/session-handover/tests/codex-adapters.test.cjs",
+      ".skilled/hooks/session-handover/tests/vibe-adapters.test.cjs",
+      ".opencode/plugins/tests/session-handover.test.cjs",
+      ".skilled/hooks/session-handover/pi/session-handover.test.ts",
+      ".skilled/hooks/session-handover/tests/fixtures/relaunch-env.cjs",
+      ".skilled/hooks/session-handover/README.md",
+      ".skilled/hooks/hook-flags.env.example"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "hook-flags.env",
+        "kind": "file",
+        "path": ".skilled/hooks/hook-flags.env",
+        "source": "derived"
+      },
+      {
+        "name": "context-usage.cjs",
+        "kind": "file",
+        "path": ".skilled/hooks/session-handover/lib/context-usage.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "handover-context-nudge.mjs",
+        "kind": "file",
+        "path": ".skilled/hooks/session-handover/claude/handover-context-nudge.mjs",
+        "source": "derived"
+      },
+      {
+        "name": "shared.mjs",
+        "kind": "file",
+        "path": ".skilled/hooks/session-handover/codex/shared.mjs",
+        "source": "derived"
+      },
+      {
+        "name": "session-handover.js",
+        "kind": "code",
+        "path": ".opencode/plugins/session-handover.js",
+        "source": "derived"
+      },
+      {
+        "name": "session-handover.ts",
+        "kind": "code",
+        "path": ".skilled/hooks/session-handover/pi/session-handover.ts",
+        "source": "derived"
+      },
+      {
+        "name": "handover-parts.mjs",
+        "kind": "file",
+        "path": ".skilled/hooks/session-handover/vibe/handover-parts.mjs",
+        "source": "derived"
+      },
+      {
+        "name": "context-usage.test.cjs",
+        "kind": "file",
+        "path": ".skilled/hooks/session-handover/tests/context-usage.test.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "claude-adapters.test.cjs",
+        "kind": "file",
+        "path": ".skilled/hooks/session-handover/tests/claude-adapters.test.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "codex-adapters.test.cjs",
+        "kind": "file",
+        "path": ".skilled/hooks/session-handover/tests/codex-adapters.test.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "vibe-adapters.test.cjs",
+        "kind": "file",
+        "path": ".skilled/hooks/session-handover/tests/vibe-adapters.test.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "session-handover.test.cjs",
+        "kind": "file",
+        "path": ".opencode/plugins/tests/session-handover.test.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "session-handover.test.ts",
+        "kind": "test",
+        "path": ".skilled/hooks/session-handover/pi/session-handover.test.ts",
+        "source": "derived"
+      },
+      {
+        "name": "relaunch-env.cjs",
+        "kind": "file",
+        "path": ".skilled/hooks/session-handover/tests/fixtures/relaunch-env.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": ".skilled/hooks/session-handover/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "hook-flags.env.example",
+        "kind": "file",
+        "path": ".skilled/hooks/hook-flags.env.example",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "`SESSIONHANDOVERTHRESHOLD` is a fraction of the model context window, so the same 0.7 threshold asks for a hand-over at 140000 tokens on a 200K-window model but at 700000 tokens on a 1M-window model",
+    "created_at": "2026-12-15T20:30:59Z",
+    "last_save_at": "2026-12-15T21:55:42.689Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:8cc0d34a72e275a26671ffd67faa7e836d3eebbbd88e08132f2c1965a059ee03",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "0a669a3a0d59b9e89753632c21273907725b29e53b31da6fc27f990cc2ae82f5",
+      "plan.md": "b0894511586c7b27412c24c426954a3c5122b3564340c76ad2021e6d2c929631",
+      "tasks.md": "95b2d8ee57ec074622c1ca847e3f6e9b36089f318c0b4cf15072dd29df6bfb2e",
+      "implementation-summary.md": "29794cfc91c33a9fa11868aabb875786a21e8db3a86706efd0af8957049c7f84"
+    },
+    "last_active_at": null
+  }
+}

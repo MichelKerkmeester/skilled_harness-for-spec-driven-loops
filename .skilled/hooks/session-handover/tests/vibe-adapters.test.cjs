@@ -184,6 +184,31 @@ test('turn-start nudges past the threshold and stays quiet below it', async (t) 
   assert.equal(quiet, '');
 });
 
+test('turn-start measures the threshold against the hard token ceiling', async (t) => {
+  const sandbox = createSandbox(t);
+  sandbox.env.SKILLED_LOOP_ID = 'vibe-nudge-loop-0001';
+  sandbox.env.SESSION_HANDOVER_THRESHOLD = '0.70';
+  sandbox.env.SESSION_HANDOVER_WINDOW_TOKENS = '1000000';
+  sandbox.env.SESSION_HANDOVER_MAX_TOKENS = '500000';
+  const { buildHandoverContextPart } = await loadParts();
+
+  const below = createVibeSession(t, sandbox);
+  writeVibeSegment(below, '0000000000000001.jsonl', [vibeModelCall(349999)]);
+  const quiet = await buildHandoverContextPart(
+    payloadFor(sandbox, below, 'pre_agent', { prompt: 'Continue the current task' }),
+    { env: sandbox.env },
+  );
+  assert.equal(quiet, '');
+
+  const at = createVibeSession(t, sandbox);
+  writeVibeSegment(at, '0000000000000001.jsonl', [vibeModelCall(350000)]);
+  const nudged = await buildHandoverContextPart(
+    payloadFor(sandbox, at, 'pre_agent', { prompt: 'Continue the current task' }),
+    { env: sandbox.env },
+  );
+  assert.match(nudged, /prepare --handoff.*--runtime 'vibe'/);
+});
+
 test('post_tool nudges and leaves an armed hand-over untouched', async (t) => {
   const sandbox = createSandbox(t);
   const loopId = 'vibe-post-tool-loop-0001';

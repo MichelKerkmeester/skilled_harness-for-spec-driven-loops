@@ -557,7 +557,7 @@ test('prepare arms nothing under the loop when nothing enables the relaunch conc
   assert.equal(fs.existsSync(relaunchPath(sandbox)), false);
 });
 
-// Claude Code is the one runtime that hands over with no switch set.
+// Claude Code is a runtime that hands over with no switch set.
 test('prepare arms a Claude record under the loop when no relaunch switch is set', (t) => {
   const sandbox = createSandbox(t);
   const handoffPath = writeHandoff(sandbox);
@@ -572,6 +572,42 @@ test('prepare arms a Claude record under the loop when no relaunch switch is set
   const record = JSON.parse(fs.readFileSync(relaunchPath(sandbox), 'utf8'));
   assert.equal(record.status, 'pending');
   assert.equal(record.runtime, 'claude');
+});
+
+// OpenCode is also a runtime that hands over with no switch set.
+test('prepare arms an OpenCode record under the loop when no relaunch switch is set', (t) => {
+  const sandbox = createSandbox(t);
+  const handoffPath = writeHandoff(sandbox);
+  const env = withoutRelaunchFlags(sandbox.env);
+  env.SKILLED_LOOP_ID = LOOP_ID;
+  env.SKILLED_LOOP_RUNTIME = 'opencode';
+
+  const result = runCli(sandbox, [
+    'prepare', '--handoff', handoffPath, '--session', SESSION_ID,
+  ], env);
+
+  assert.equal(result.status, 0, result.stderr);
+  const record = JSON.parse(fs.readFileSync(relaunchPath(sandbox), 'utf8'));
+  assert.equal(record.status, 'pending');
+  assert.equal(record.runtime, 'opencode');
+});
+
+// Pi is also a runtime that hands over with no switch set.
+test('prepare arms a Pi record under the loop when no relaunch switch is set', (t) => {
+  const sandbox = createSandbox(t);
+  const handoffPath = writeHandoff(sandbox);
+  const env = withoutRelaunchFlags(sandbox.env);
+  env.SKILLED_LOOP_ID = LOOP_ID;
+  env.SKILLED_LOOP_RUNTIME = 'pi';
+
+  const result = runCli(sandbox, [
+    'prepare', '--handoff', handoffPath, '--session', SESSION_ID,
+  ], env);
+
+  assert.equal(result.status, 0, result.stderr);
+  const record = JSON.parse(fs.readFileSync(relaunchPath(sandbox), 'utf8'));
+  assert.equal(record.status, 'pending');
+  assert.equal(record.runtime, 'pi');
 });
 
 // A claim command printed while the concern is off would hand the operator a relaunch the
@@ -2822,18 +2858,19 @@ test('a refused prepare leaves the note bytes unchanged', (t) => {
   setNoteField(handoffPath, `goal_packet: ${GOAL_PACKET}`);
   const before = fs.readFileSync(handoffPath);
 
+  const refused = { ...withoutRelaunchFlags(sandbox.env), SYSTEM_SESSION_HANDOVER_PI_ENABLED: '0' };
   const result = runCli(
     sandbox,
     ['prepare', '--handoff', handoffPath, '--session', SESSION_ID, '--runtime', 'pi'],
-    withoutRelaunchFlags(sandbox.env),
+    refused,
   );
 
   assert.equal(result.status, 2, result.stderr);
-  assert.match(result.stderr, /session handover is disabled by hook flags for pi/);
+  assert.match(result.stderr, /session handover is off for pi by SYSTEM_SESSION_HANDOVER_PI_ENABLED/);
   assert.ok(fs.readFileSync(handoffPath).equals(before));
 
   // A prepare that names no note is a usage error before it is a refusal.
-  const bare = runCli(sandbox, ['prepare', '--runtime', 'pi'], withoutRelaunchFlags(sandbox.env));
+  const bare = runCli(sandbox, ['prepare', '--runtime', 'pi'], refused);
   assert.equal(bare.status, 2, bare.stderr);
   assert.match(bare.stderr, /--handoff is required/);
 });

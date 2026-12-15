@@ -156,7 +156,7 @@ Most switches below resolve through `.skilled/hooks/shared/hook-flags.cjs`.
 | `SYSTEM_SESSION_LIFECYCLE_DISABLED=1` | Stops every session-lifecycle adapter. |
 | `SYSTEM_SPEC_GATE_ENFORCE=1` | Read by the spec-gate core. Turns an open gate into a block on `write` and `edit`. |
 | `OPENCODE_GOAL_DISABLED=1` | Stops the goal handlers. |
-| `SYSTEM_SESSION_HANDOVER_ENABLED=1` | Turns the handover on. The global name works for every runtime. It ships off for Pi. |
+| `SYSTEM_SESSION_HANDOVER_ENABLED=1` | Turns the handover on. The global name works for every runtime. Pi is on by default; `0` turns it off. |
 | `SYSTEM_SESSION_HANDOVER_PI_ENABLED=1` | Turns the handover on for Pi alone. It answers before the global name. |
 | `SYSTEM_SESSION_HANDOVER_DISABLED=1` | Turns the handover off. |
 | `SK_GIT_PREFLIGHT_DISABLED=1` | Stops the git advisories. |
