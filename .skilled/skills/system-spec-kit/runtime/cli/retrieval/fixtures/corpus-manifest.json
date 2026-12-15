@@ -1,5 +1,5 @@
 {
-  "corpusHash": "d702e5808348b5a4e41b5e34248080a2a4b209f2ace3737d70fd6175eebfa2b6",
+  "corpusHash": "2437c57de4a13ec55c5115f365590b585945369d9cbddfef1999ad91b8d07f27",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31149,
+  "includedPathCount": 31152,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -19050,6 +19050,9 @@
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/015-open-ends/tasks.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/016-calibration-isolation-rerun/acceptance-criteria.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/016-calibration-isolation-rerun/evidence/README.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/016-calibration-isolation-rerun/evidence/rso-001/RSO-001-opencode-go-flash-artifacts/research/research.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/016-calibration-isolation-rerun/evidence/rso-001/RSO-001-pi-openscale-flash-artifacts/research/research.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/016-calibration-isolation-rerun/evidence/rso-001/RSO-001-vibe-flash-artifacts/research/research.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/016-calibration-isolation-rerun/implementation-summary.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/016-calibration-isolation-rerun/plan.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/016-calibration-isolation-rerun/spec.md",
@@ -31173,7 +31176,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "c01bd051cddd2826c6e83bffa5f0f192e117f99eb56ec1101ff6970a5a7e1b08",
+  "manifestHash": "442d137ae81ab25a2430f013040dad11ba010ef4bc3659cc71c2ad62c48fbc2a",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
