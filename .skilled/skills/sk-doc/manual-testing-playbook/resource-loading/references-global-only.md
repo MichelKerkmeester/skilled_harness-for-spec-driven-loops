@@ -10,7 +10,7 @@ expected_workflow_mode: sk-create-with-human-voice
 expected_leaf_resources:
   - workflow_mode: sk-create-with-human-voice
     leaf_resource_id: references/hvr-rules.md
-version: 2.1.2.0
+version: 2.1.3.0
 ---
 
 # SD-004: References-Only Resource Loading (HVR)
@@ -91,7 +91,7 @@ Re-read `ROUTER.md` section 3 `INTENT_SIGNALS` / `RESOURCE_MAP` and intent keywo
 **Cross-CLI Variants**
 
 - **cli-opencode (gpt-5.5/high/fast)**: foreground OK; opencode applies voice rewrites cleanly.
-- **cli-opencode (opencode-go/deepseek-v4-pro)**: compact diff output; verify rule citations.
+- **cli-opencode (opencode-go/deepseek-v4.1-flash)**: compact diff output; verify rule citations.
 
 **Success Criteria**
 

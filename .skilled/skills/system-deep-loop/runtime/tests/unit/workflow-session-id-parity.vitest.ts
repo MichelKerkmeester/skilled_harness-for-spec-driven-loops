@@ -182,7 +182,7 @@ describe('deep workflow session id parity', () => {
         'specs/test-session-id-parity',
         `/tmp/${mode}-lineage`,
         sessionId,
-        { kind: 'cli-opencode', label: `${mode}-seat`, model: 'opencode-go/glm-5.1' },
+        { kind: 'cli-opencode', label: `${mode}-seat`, model: 'opencode-go/deepseek-v4.1-flash' },
         mode === 'research' ? 'session id parity research topic' : undefined,
       );
 

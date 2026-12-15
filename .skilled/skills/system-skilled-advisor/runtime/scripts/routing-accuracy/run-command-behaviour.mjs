@@ -832,7 +832,6 @@ const CHILD_ENV_PREFIXES = Object.freeze([
   'CODEX_',
   'OPENAI_',
   'OPENCODE_',
-  'LLMGATEWAY_',
   'PI_',
   'DEEPSEEK_',
   'OLLAMA_',

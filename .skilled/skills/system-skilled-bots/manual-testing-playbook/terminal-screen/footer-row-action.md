@@ -1,7 +1,7 @@
 ---
 title: "BOT-104 -- The footer leads with the key that acts on the selected row and names one exit key"
 description: "This scenario proves that on the Activity tab a selected needs-you row puts `Enter answer` first on the status bar and that `Enter` opens its question, that the Inbox tab leads with `Enter open`, and that the bar is one row whose labels stand apart by spaces, with no second line under it and no `Ctrl+C exit` drawn."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BOT-104 -- The footer leads with the key that acts on the selected row and names one exit key
@@ -16,7 +16,7 @@ The operator builds the release binary and a throwaway world with one asking bot
 
 Before parking the question, the operator checks a narrow Chat footer at 60 columns by 30 rows and the empty Inbox footer. Chat must keep `Enter send` and `? every key` before `Esc leave`; empty Inbox must omit `Enter open` and `↑↓ select`.
 
-The scenario runs twice, once per executor variant: the stub variant with the shipped stand-in executor, and the external variant with real `cli-pi` bots on llmgateway `glm-5.3-flash`.
+The scenario runs twice, once per executor variant: the stub variant with the shipped stand-in executor, and the external variant with real `cli-pi` bots on opencode-go `deepseek-v4.1-flash`.
 
 ### Why This Matters
 
@@ -49,7 +49,7 @@ The key that answers the selected row was listed in help only, so the bar named 
 
 > **No live state.** The world holds its own bots under a throwaway folder, with its own state root, and the identity `local/bots-playbook`.
 
-> **Two executor variants.** Set `VARIANT=stub` for the shipped stand-in executor, or `VARIANT=external` for real `cli-pi` bots on llmgateway `glm-5.3-flash`. The external variant needs the `pi` CLI logged in to llmgateway and network access. A model that words its question or reply differently still passes when the behaviour under test holds, because the turns check what the screen does with it, not the words.
+> **Two executor variants.** Set `VARIANT=stub` for the shipped stand-in executor, or `VARIANT=external` for real `cli-pi` bots on opencode-go `deepseek-v4.1-flash`. The external variant needs the `pi` CLI logged in to opencode-go and network access. A model that words its question or reply differently still passes when the behaviour under test holds, because the turns check what the screen does with it, not the words.
 
 > **Keys from tmux.** A runner driving the screen through tmux sends `Alt+N` as `send-keys M-n`, `Alt+J` as `M-j` and `Alt+K` as `M-k`. A click is sent as the terminal's own mouse bytes with `send-keys -H`, as the turn that needs one spells out.
 
@@ -60,7 +60,7 @@ Resize the terminal to 60 columns by 30 rows for the first screen session and to
 Run from the repository root in a POSIX shell. The first block builds the world and opens the screen, the second removes the world.
 
 ```bash
-# 1. Build the binary once, then a throwaway world. VARIANT=stub uses the shipped stand-in executor and VARIANT=external a cli-pi bot on llmgateway glm-5.3-flash.
+# 1. Build the binary once, then a throwaway world. VARIANT=stub uses the shipped stand-in executor and VARIANT=external a cli-pi bot on opencode-go deepseek-v4.1-flash.
 VARIANT="${VARIANT:-stub}"
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
@@ -77,7 +77,7 @@ printf '{"identity": "local/bots-playbook", "stateRoot": "%s", "skilledTree": "%
 bot() {
   mkdir -p "$W/checkout/bots/$1"
   if [ "$VARIANT" = external ]; then
-    printf -- '---\nid: %s\ntrigger: {kind: manual}\nruntime: {kind: cli-pi, model: glm-5.3-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {maxIterations: 1, maxDurationMinutes: 5, timeoutSeconds: %s}\n---\n%b\n' "$1" "${4:-180}" "$3" > "$W/checkout/bots/$1/BOT.md"
+    printf -- '---\nid: %s\ntrigger: {kind: manual}\nruntime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {maxIterations: 1, maxDurationMinutes: 5, timeoutSeconds: %s}\n---\n%b\n' "$1" "${4:-180}" "$3" > "$W/checkout/bots/$1/BOT.md"
   else
     printf -- '---\nid: %s\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\ndelivery: local-only\n---\n%b\n' "$1" "$2" > "$W/checkout/bots/$1/BOT.md"
   fi

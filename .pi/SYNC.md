@@ -36,7 +36,7 @@ An entry imports an adapter under `.skilled/` inside its factory. The adapter ca
 | `extensions/pi-fast-mode-w-subagent-support/` | authored local package | none | No. Pi loads it from the `packages` list |
 | `mcp.json` | authored | none | No. It registers the `code_mode` server |
 | `settings.json` | authored | none | No. It holds the project settings and the `packages` list |
-| `models.json` | authored | none | No. It holds the provider blocks Pi merges over its own catalog |
+| `models.json` | authored | none | No. It holds only the `sendSessionAffinityHeaders` compat overrides for `opencode-go` and `openrouter` |
 | `pi-blackhole-config.json` | authored project override | none | No. The package merges it over the global config |
 | `pi-cache-optimizer-config.json` | authored | none | No. The package keeps its setting under the Pi agent directory |
 | `pi-fast-mode-w-subagent-support-config.json` | local state, git-ignored | none | No. The package writes it at run time |
@@ -62,7 +62,7 @@ An entry imports an adapter under `.skilled/` inside its factory. The adapter ca
 | A copy of the shared instructions | `../AGENTS.md` | Pi reads the root file from the working directory and its ancestors |
 | A skills tree | `.skilled/skills/` | The `skills` link is the only copy. A fix to a skill lands once |
 | A guard rule | `.skilled/hooks/` | An entry imports an adapter. The adapter calls the core that owns the rule |
-| Keys and login state | `~/.pi/agent/auth.json` and `~/.pi/agent/models-store.json` | `models.json` reads `${LLMGATEWAY_API_KEY}` from the environment and holds no secret |
+| Keys and login state | `~/.pi/agent/auth.json` and `~/.pi/agent/models-store.json` | `models.json` declares no custom provider and holds no secret. Pi authenticates `opencode-go` from `~/.pi/agent/auth.json` |
 
 ---
 

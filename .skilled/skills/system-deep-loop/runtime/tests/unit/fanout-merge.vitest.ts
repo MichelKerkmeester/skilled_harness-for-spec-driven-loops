@@ -1112,13 +1112,13 @@ describe('mergeReviewRegistries — strongest-restriction', () => {
 
   it('publishes per-lineage executor provenance alongside the verdict for a review merge', () => {
     const result = mergeReviewRegistries([
-      { label: 'glm', registry: { openFindings: [] }, kind: 'cli-opencode', model: 'llmgateway/glm-5.3-flash', reasoningEffort: 'max' },
+      { label: 'glm', registry: { openFindings: [] }, kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', reasoningEffort: 'max' },
       { label: 'bare', registry: { openFindings: [] } },
     ]);
 
     expect(result.lineageExecutors).toEqual({
       bare: { kind: 'unknown', model: 'unknown', reasoningEffort: null },
-      glm: { kind: 'cli-opencode', model: 'llmgateway/glm-5.3-flash', reasoningEffort: 'max' },
+      glm: { kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', reasoningEffort: 'max' },
     });
   });
 });

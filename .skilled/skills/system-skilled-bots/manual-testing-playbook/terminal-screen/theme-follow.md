@@ -1,7 +1,7 @@
 ---
 title: "BOT-129 -- A colour-scheme report the screen never asked for costs no key"
 description: "This scenario proves the screen reads its keys through a pseudo-terminal interposer that takes a stray mode-2031 colour-scheme report out, a report split across writes included, keeps every key and paste typed around it whole, leaves the frame as it was, still reaches the frame with a resize, and never asks the terminal for its background or its scheme."
-version: 2.0.0.0
+version: 2.0.1.0
 ---
 
 # BOT-129 -- A colour-scheme report the screen never asked for costs no key
@@ -14,7 +14,7 @@ This document is the execution contract for `BOT-129`. It names the world, the s
 
 The operator runs the screen inside tmux at 100 columns by 30 rows, with the pane's output logged to a file, and types `abc` into the composer. tmux sends the bytes a terminal sends when it switches its colour scheme, `CSI ? 997 ; 2 n`, together with `def` in one write, and pastes `ghi`. The composer reads `abcdefghi` and the frame keeps its colours. tmux then sends the same report cut across two writes and types `jkl`: the composer reads `abcdefghijkl`, with no byte of either report typed. The screen's descriptor 0 names a pseudo-terminal other than the tmux pane it runs on, and a resize of the pane to 120 columns redraws the frame 20 columns wider. The log shows the screen never turned the reports on and never asked for its background. A second run sends no report and sees the frame unchanged.
 
-The scenario runs twice, once per executor variant: the stub variant with a stand-in executor, and the external variant with a real `cli-pi` bot on llmgateway `glm-5.3-flash`.
+The scenario runs twice, once per executor variant: the stub variant with a stand-in executor, and the external variant with a real `cli-pi` bot on opencode-go `deepseek-v4.1-flash`.
 
 ### Why This Matters
 
@@ -44,7 +44,7 @@ The screen draws one dark sheet and asks the terminal nothing about its page. A 
 
 > **No live state.** The world holds its own bots under a throwaway folder, with its own state root, and the identity `local/bots-playbook`.
 
-> **Two executor variants.** Set `VARIANT=stub` for a stand-in executor, or `VARIANT=external` for a real `cli-pi` bot on llmgateway `glm-5.3-flash`. The external variant needs the `pi` CLI logged in to llmgateway and network access.
+> **Two executor variants.** Set `VARIANT=stub` for a stand-in executor, or `VARIANT=external` for a real `cli-pi` bot on opencode-go `deepseek-v4.1-flash`. The external variant needs the `pi` CLI logged in to opencode-go and network access.
 
 > **The sizes matter.** Open at 100 columns by 30 rows inside tmux. `send-keys -H` writes a report's bytes to the screen exactly as a terminal sends them, and `pipe-pane -O` logs every byte the screen writes, so the scenario needs no terminal that switches by itself.
 
@@ -69,7 +69,7 @@ printf '{"identity": "local/bots-playbook", "stateRoot": "%s", "skilledTree": "%
 bot() {
   mkdir -p "$W/checkout/bots/$1"
   if [ "$VARIANT" = external ]; then
-    printf -- '---\nid: %s\ntrigger: {kind: manual}\nruntime: {kind: cli-pi, model: glm-5.3-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {maxIterations: 1, maxDurationMinutes: 5, timeoutSeconds: %s}\n---\n%b\n' "$1" "${4:-180}" "$3" > "$W/checkout/bots/$1/BOT.md"
+    printf -- '---\nid: %s\ntrigger: {kind: manual}\nruntime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {maxIterations: 1, maxDurationMinutes: 5, timeoutSeconds: %s}\n---\n%b\n' "$1" "${4:-180}" "$3" > "$W/checkout/bots/$1/BOT.md"
   else
     printf -- '---\nid: %s\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\ndelivery: local-only\n---\n%b\n' "$1" "$2" > "$W/checkout/bots/$1/BOT.md"
   fi

@@ -1,7 +1,7 @@
 ---
 title: "BOT-090 -- A long link costs one OSC 8 pair per row, not one per cell"
 description: "This scenario proves that a chat reply holding six links of about 100 characters, drawn on a terminal that takes links, reaches the terminal with every OSC 8 open matched by a close, no pair wrapping a single character, and at most one open per link row per frame, so a redraw pays a link's target once per row instead of once per cell."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BOT-090 -- A long link costs one OSC 8 pair per row, not one per cell
@@ -16,7 +16,7 @@ The operator builds the release binary and makes a throwaway world holding one c
 
 Each link cell in the frame holds its own whole pair, so any cell a redraw repaints opens and closes on the right target. The screen draws through a backend wrapper that sends each run of neighbouring same-target cells as one open, the bare characters and one close. Before the wrapper a 100 character link cost 100 opens and 100 closes on every repaint, about 460 KB for a 120 by 40 frame of links. With it a link row costs one pair.
 
-The scenario runs twice, once per executor variant. The stub variant writes a stand-in `codex` that prints the six links. The external variant makes the bot a `cli-pi` bot on llmgateway `glm-5.3-flash` whose prompt asks it to repeat the six links.
+The scenario runs twice, once per executor variant. The stub variant writes a stand-in `codex` that prints the six links. The external variant makes the bot a `cli-pi` bot on opencode-go `deepseek-v4.1-flash` whose prompt asks it to repeat the six links.
 
 ### Why This Matters
 
@@ -46,7 +46,7 @@ The cost is invisible on a fast local terminal and shows as lag over SSH and on 
 
 > **No live state.** The world holds one chat bot of its own under a throwaway folder, with its own state root, and the identity `local/bots-playbook`.
 
-> **Two executor variants.** Set `VARIANT=stub` for the stand-in that prints the six links, or `VARIANT=external` for a real `pi` run on llmgateway `glm-5.3-flash`. The external variant needs the `pi` CLI logged in to llmgateway and network access. A model that rewrites a link still passes when at least one long link row draws, because the counts read the bytes, not the words.
+> **Two executor variants.** Set `VARIANT=stub` for the stand-in that prints the six links, or `VARIANT=external` for a real `pi` run on opencode-go `deepseek-v4.1-flash`. The external variant needs the `pi` CLI logged in to opencode-go and network access. A model that rewrites a link still passes when at least one long link row draws, because the counts read the bytes, not the words.
 
 ### Commands
 
@@ -68,7 +68,7 @@ printf '.skilled/skills/.state/*/*\n' > "$W/skilled/.gitignore"
 printf '{"identity": "local/bots-playbook", "stateRoot": "%s", "skilledTree": "%s"}\n' "$W/state" "$W/skilled" > "$W/checkout/bots/config.json"
 for n in 1 2 3 4 5 6; do printf 'https://example.com/report/%s/%s\n' "$n" "$(printf 'a%.0s' $(seq 1 70))"; done > "$W/reply.md"
 if [ "$VARIANT" = external ]; then
-  { printf -- '---\nid: pb-links\ntrigger: {kind: manual}\nruntime: {kind: cli-pi, model: glm-5.3-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {maxIterations: 1, maxDurationMinutes: 5, timeoutSeconds: 180}\n---\nYou are a test chat bot. Whatever the message says, reply with exactly the six lines below, each on its own line, and nothing else. Do not run tools or edit files.\n\n'; cat "$W/reply.md"; } > "$W/checkout/bots/pb-links/BOT.md"
+  { printf -- '---\nid: pb-links\ntrigger: {kind: manual}\nruntime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {maxIterations: 1, maxDurationMinutes: 5, timeoutSeconds: 180}\n---\nYou are a test chat bot. Whatever the message says, reply with exactly the six lines below, each on its own line, and nothing else. Do not run tools or edit files.\n\n'; cat "$W/reply.md"; } > "$W/checkout/bots/pb-links/BOT.md"
   penv() { env SKILLED_BOTS_STATE_ROOT="$W/state" "$@"; }
 else
   printf -- '---\nid: pb-links\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\ndelivery: local-only\n---\nAnswer the chat.\n' > "$W/checkout/bots/pb-links/BOT.md"

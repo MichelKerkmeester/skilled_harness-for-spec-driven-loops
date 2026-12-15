@@ -20,7 +20,7 @@
   {
     "id": "pi-provider-qualified-model",
     "check": "pi-provider-qualified-model",
-    "message": "A `--model` passed to `pi -p` MUST carry its provider, as `provider/model`. A bare id resolves against Pi's own default provider, so the run silently uses a different provider's model instead of failing, and the LLM Gateway rejects the unqualified form outright.",
+    "message": "A `--model` passed to `pi -p` MUST carry its provider, as `provider/model`. A bare id resolves against Pi's own default provider, so the run silently uses a different provider's model instead of failing.",
     "severity": "error"
   }
 ]

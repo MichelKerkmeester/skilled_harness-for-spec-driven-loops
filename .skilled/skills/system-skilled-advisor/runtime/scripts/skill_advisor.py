@@ -2283,7 +2283,6 @@ PHRASE_INTENT_BOOSTERS = {
     "detect project stack automatically": [("sk-code", 1.6)],
     "opencode review": [("sk-code", 0.4)],
     "claude code review": [("sk-code", 0.4)],
-    "openscale api key": [("system-cli-orchestration", 2.5)],
     # --- Copilot CLI cross-AI orchestration ---
     # --- Prompt Improver: prompt engineering and enhancement ---
     "improve my prompt": [("sk-prompt", 2.5)],

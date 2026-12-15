@@ -78,7 +78,7 @@ const MODELS_BY_KIND: Record<ExecutorKind, readonly (string | undefined)[]> = {
   native: [undefined],
   'cli-codex': ['o4-mini', 'gpt-5.6-codex'],
   'cli-claude-code': ['claude-opus-4-8', 'claude-sonnet-4-6'],
-  'cli-opencode': ['anthropic/claude-opus-4-8', 'opencode-go/glm-5.1'],
+  'cli-opencode': ['anthropic/claude-opus-4-8', 'opencode-go/deepseek-v4.1-flash'],
   'cli-pi': PI_SUPPORTED_MODELS,
   'cli-mistral-vibe': VIBE_SUPPORTED_MODELS,
 };
@@ -144,7 +144,7 @@ function expectedRepresentativeArgs(kind: ExecutorKind, model: string | undefine
     case 'cli-opencode':
       return ['run', '--standalone', '-m', model ?? '', '--format', 'json', '--auto', '--agent', 'build', MATRIX_PROMPT];
     case 'cli-pi':
-      return ['-p', '--offline', '--model', 'llmgateway/deepseek-v4.1-flash-1017', '--tools', 'read,grep,find,ls', '--no-extensions', '--no-skills', '--no-prompt-templates', '--thinking', 'max', MATRIX_PROMPT];
+      return ['-p', '--offline', '--model', 'opencode-go/deepseek-v4.1-flash', '--tools', 'read,grep,find,ls', '--no-extensions', '--no-skills', '--no-prompt-templates', '--thinking', 'max', MATRIX_PROMPT];
     case 'cli-mistral-vibe':
       return [
         '--prompt-file', join(realpathSync(MATRIX_OPTIONS.lineageDir), 'vibe-prompt.txt'),

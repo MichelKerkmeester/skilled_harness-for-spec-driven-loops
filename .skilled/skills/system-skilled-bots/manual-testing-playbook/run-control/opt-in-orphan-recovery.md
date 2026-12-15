@@ -1,7 +1,7 @@
 ---
 title: "BOT-154 -- A bot that opts in runs an interrupted request again as a recovery that checks what already happened"
 description: "This scenario validates run control and recovery for `BOT-154`. It focuses on `recovery: true` turning an orphan that had started into a re-queued recovery run whose prompt names the interrupted run, at most twice a day."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-154 -- A bot that opts in runs an interrupted request again as a recovery that checks what already happened
@@ -42,7 +42,7 @@ Operators run the exact prompt and command sequence for `BOT-154` and confirm th
 
 > **Recursion guard.** The command line of `bots run`, `bots drain` and `bots chat` must never contain an executor word: `claude`, `codex`, `opencode` or `vibe`. The runner's recursion guard reads the command lines of every ancestor process and fails the run on a match; `bots run` reports that with exit 3, while `bots drain` and `bots chat` report it as a failed run and never exit 3. Start the block in bash from a plain terminal or a detached tmux session with a clean environment, never from inside an AI runtime session, and record a refusal as a SKIP with its blocker.
 
-> **Two executors.** Run the block once as it stands (`VARIANT=stub`), where `pbots` puts the shipped test executor first on PATH and the `STUB:` lines in a bot body steer it without a model, and once with `VARIANT=external`, where `mkbot` gives the bot `runtime: {kind: cli-pi, model: glm-5.3-flash}` and `sandbox: read-only`, the cli-pi builder composes `llmgateway/glm-5.3-flash`, and each run is one short model call. The external run keeps `HOME`, because `pi` reads its llmgateway login from there. The two checks after the world is built must print a path and `1`, or the external run is a SKIP naming the missing login. Judge a live run by its output text, never by an exit code alone.
+> **Two executors.** Run the block once as it stands (`VARIANT=stub`), where `pbots` puts the shipped test executor first on PATH and the `STUB:` lines in a bot body steer it without a model, and once with `VARIANT=external`, where `mkbot` gives the bot `runtime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}` and `sandbox: read-only`, the cli-pi builder composes `opencode-go/deepseek-v4.1-flash`, and each run is one short model call. The external run keeps `HOME`, because `pi` reads its opencode-go login from there. The two checks after the world is built must print a path and `1`, or the external run is a SKIP naming the missing login. Judge a live run by its output text, never by an exit code alone.
 
 ### Commands
 
@@ -64,7 +64,7 @@ mkbot() {
   mkdir -p "$W/checkout/bots/$1"
   if [ "$VARIANT" = external ]; then
     SB='sandbox: read-only'; case "$2" in *sandbox:*) SB='';; esac
-    { printf -- '---\nid: %s\nruntime: {kind: cli-pi, model: glm-5.3-flash}\n%s\ndelivery: local-only\nbudget: {timeoutSeconds: 120}\n%s\n---\n%s\n' "$1" "$SB" "$2" "$4"; } > "$W/checkout/bots/$1/BOT.md"
+    { printf -- '---\nid: %s\nruntime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}\n%s\ndelivery: local-only\nbudget: {timeoutSeconds: 120}\n%s\n---\n%s\n' "$1" "$SB" "$2" "$4"; } > "$W/checkout/bots/$1/BOT.md"
   else
     { printf -- '---\nid: %s\nruntime: {kind: cli-codex}\ndelivery: local-only\n%s\n---\n%s\n' "$1" "$2" "$3"; } > "$W/checkout/bots/$1/BOT.md"
   fi
@@ -72,7 +72,7 @@ mkbot() {
 commit() { git -C "$W/checkout" -c user.email=playbook@example.invalid -c user.name=playbook add -A && git -C "$W/checkout" -c user.email=playbook@example.invalid -c user.name=playbook commit -q --no-verify -m "${1:-bot world}"; }
 if [ "$VARIANT" = external ]; then
   command -v pi; echo "pi: exit=$?"
-  pi --list-models glm-5.3-flash 2>/dev/null | grep -c '^llmgateway'; echo "models: exit=$?"
+  pi --list-models deepseek-v4.1-flash 2>/dev/null | grep -c '^opencode-go'; echo "models: exit=$?"
   pbots() { PATH="$(dirname "$NODE"):$(dirname "$(command -v pi)"):/usr/bin:/bin" "$NODE" "$BOTS_CLI" "$@" --repo "$W/checkout" --skilled-tree "$W/skilled"; }
 else
   pbots() { HOME="$W/acct" PATH="$STUB_DIR:$(dirname "$NODE"):/usr/bin:/bin" "$NODE" "$BOTS_CLI" "$@" --repo "$W/checkout" --skilled-tree "$W/skilled"; }
@@ -139,14 +139,14 @@ The two ids, both drain lines with exits, the folder listings, the recovery fiel
 
 - **Pass**: the opted-in request comes back naming the interrupted run, its run is told it recovers it, the plain bot's request is quarantined, and the request whose child works stays claimed until the child is gone.
 - **Fail**: the opted-in request is quarantined, the record has no `recoveryOf`, the prompt has no recovery line, the plain request is re-run, or the held request leaves `claimed/` while its child works.
-- **Skip**: only when node, git or the runtime dependencies are missing, when the recursion guard failed a run, which a drain or a chat send reports as a failed run and never as exit 3, or, for the external variant, when `pi` or its llmgateway login is missing, naming that blocker. External: an answer of `FIRST RUN` is model compliance, a SKIP naming it, when the record still names `recoveryOf r-interrupted`.
+- **Skip**: only when node, git or the runtime dependencies are missing, when the recursion guard failed a run, which a drain or a chat send reports as a failed run and never as exit 3, or, for the external variant, when `pi` or its opencode-go login is missing, naming that blocker. External: an answer of `FIRST RUN` is model compliance, a SKIP naming it, when the record still names `recoveryOf r-interrupted`.
 
 ### Failure Triage
 
 1. Both quarantined: the opt-in was not read. Read `botRecovers` and the orphan loop in `runtime/lib/request-drain.ts`.
 2. No recovery line: the drain did not hand `recoveryOf` to the run. Read the queued request the drain builds and `buildBotPrompt` in `runtime/lib/dispatch.ts`.
 3. The second drain prints nothing: the retry still waits. Check the not-before edit ran.
-4. External, `No API key found for the selected model` in a run: pi had no llmgateway credential. Run `pi auth check --provider llmgateway` and log in again; the run is a SKIP.
+4. External, `No API key found for the selected model` in a run: pi had no opencode-go credential. Run `pi auth check --provider opencode-go` and log in again; the run is a SKIP.
 
 ---
 

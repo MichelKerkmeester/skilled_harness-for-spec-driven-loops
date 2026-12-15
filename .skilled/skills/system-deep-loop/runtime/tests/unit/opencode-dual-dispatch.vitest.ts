@@ -372,7 +372,7 @@ describe('OpenCode lineage builders', () => {
     );
 
     expect(result.args).toContain('-m');
-    expect(result.args).toContain('llmgateway/deepseek-v4.1-flash-1017#max');
+    expect(result.args).toContain('opencode-go/deepseek-v4.1-flash#max');
   });
 
   it('refuses a cli-opencode lineage when opencode reports another major', () => {

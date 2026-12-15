@@ -87,7 +87,7 @@ describe('fanout-run.cjs — effective_config reports what each command enforces
       ['claude bypass with effort', { kind: 'cli-claude-code', reasoningEffort: 'medium' },
         'danger-full-access', 'bypassPermissions', opts,
         { permissionMode: 'bypassPermissions', sandboxEnforcement: 'none', effortApplied: 'flag' }],
-      ['opencode', { kind: 'cli-opencode', model: 'llmgateway/deepseek-v4.1-flash-1017' },
+      ['opencode', { kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash' },
         'danger-full-access', 'acceptEdits', opts,
         { permissionMode: null, sandboxEnforcement: 'none', effortApplied: 'flag' }],
       ['pi read-only', { kind: 'cli-pi', reasoningEffort: 'high', model: 'minimax-m3' }, 'read-only', 'plan', opts,
@@ -210,7 +210,7 @@ describe('fanout-run.cjs — effective_config reports what each command enforces
     const env = stubEnv();
     const base = { env, executableVersion: 'stub 1.0.0', directoryRoot: process.cwd() };
     const models: Record<string, string> = {
-      'cli-opencode': 'llmgateway/deepseek-v4.1-flash-1017',
+      'cli-opencode': 'opencode-go/deepseek-v4.1-flash',
       'cli-mistral-vibe': 'deepseek-flash',
     };
     // The read-only OpenCode branch resolves a live agent roster, which a stub cannot answer.

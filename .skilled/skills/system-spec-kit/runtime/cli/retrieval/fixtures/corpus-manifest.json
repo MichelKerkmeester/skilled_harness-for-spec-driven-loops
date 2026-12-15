@@ -1,5 +1,5 @@
 {
-  "corpusHash": "2437c57de4a13ec55c5115f365590b585945369d9cbddfef1999ad91b8d07f27",
+  "corpusHash": "2830220a5016913f4358bcef88faa3b6607cd7982460f728cee2010ae355043c",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31152,
+  "includedPathCount": 31160,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -16694,6 +16694,14 @@
     "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/070-opencode-v1-removal/review/resource-map.md",
     "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/070-opencode-v1-removal/review/review-report.md",
     "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/070-opencode-v1-removal/spec.md",
+    "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/071-deepseek-v4-1-flash-1214-alongside/implementation-summary.md",
+    "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/071-deepseek-v4-1-flash-1214-alongside/plan.md",
+    "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/071-deepseek-v4-1-flash-1214-alongside/spec.md",
+    "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/071-deepseek-v4-1-flash-1214-alongside/tasks.md",
+    "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/072-retire-openscale-llmgateway-glm/implementation-summary.md",
+    "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/072-retire-openscale-llmgateway-glm/plan.md",
+    "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/072-retire-openscale-llmgateway-glm/spec.md",
+    "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/072-retire-openscale-llmgateway-glm/tasks.md",
     "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/goal.md",
     "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/research/research.md",
     "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/review-archive/20261019T064206Z/deep-review-strategy.md",
@@ -31176,7 +31184,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "442d137ae81ab25a2430f013040dad11ba010ef4bc3659cc71c2ad62c48fbc2a",
+  "manifestHash": "348d15d034964e5051a7631509bfd6a9eacb140285eb5d84d9e2c426a7d4196d",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -37888,6 +37896,14 @@
     },
     {
       "path": "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/070-opencode-v1-removal/005-v1-reference-purge/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/071-deepseek-v4-1-flash-1214-alongside/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/072-retire-openscale-llmgateway-glm/scratch",
       "reason": "excluded directory"
     },
     {

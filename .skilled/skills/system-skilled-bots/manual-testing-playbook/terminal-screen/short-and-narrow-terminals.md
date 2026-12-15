@@ -1,7 +1,7 @@
 ---
 title: "BOT-075 -- Every size from the floor to a wide desktop draws its own frame"
 description: "This scenario proves that 23x8 and 24x7 draw the one line `Too small · Ctrl+D exit` with `Ctrl+D` the only bound key, that 24x8 draws the three bands with a pane of four text rows, that 60x24 draws the list alone while the status bar keeps whole labels by priority, that 100x24 stands the detail pane beside the list, that 132x30 adds the bots column under its caption `Bots 1`, that 140x40 keeps the bots column and seats the Chat transcript on the composer with the empty rows above the turns, that the tab strip takes its four forms as the width shrinks, and that a typed draft survives every resize."
-version: 1.1.7.0
+version: 1.1.8.0
 ---
 
 # BOT-075 -- Every size from the floor to a wide desktop draws its own frame
@@ -42,7 +42,7 @@ Every one of these sizes is a real window: a tmux pane beside an editor, a phone
 
 > **No live state.** The world holds one chat bot of its own under a throwaway folder, and `pbots` and `pui` both read that folder's state root, so nothing here touches the operator's own bots.
 
-> **Two executor variants.** Set `VARIANT=stub` for the shipped stand-in executor, or `VARIANT=external` for a real `cli-pi` bot on llmgateway `glm-5.3-flash`, which needs the `pi` CLI logged in to llmgateway and network access. Only the reply's words differ between the two.
+> **Two executor variants.** Set `VARIANT=stub` for the shipped stand-in executor, or `VARIANT=external` for a real `cli-pi` bot on opencode-go `deepseek-v4.1-flash`, which needs the `pi` CLI logged in to opencode-go and network access. Only the reply's words differ between the two.
 
 > **The sizes are exact.** Every turn names the columns and rows the frame is read at, because each breakpoint sits on a constant. A window one column or one row away from the size a turn names draws the neighbouring frame, so read the size the terminal reports before reading the frame.
 
@@ -52,7 +52,7 @@ Run from the repository root in a POSIX shell. One block, eleven turns: the bloc
 
 ```bash
 # 1. Build the binary once, then a throwaway world with one chat bot. VARIANT=stub uses the
-#    shipped stand-in executor and VARIANT=external a cli-pi bot on llmgateway glm-5.3-flash.
+#    shipped stand-in executor and VARIANT=external a cli-pi bot on opencode-go deepseek-v4.1-flash.
 VARIANT="${VARIANT:-stub}"
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
@@ -66,7 +66,7 @@ git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
 printf '.skilled/skills/.state/*/*\n' > "$W/skilled/.gitignore"
 printf '{"identity": "local/bots-playbook", "stateRoot": "%s", "skilledTree": "%s"}\n' "$W/state" "$W/skilled" > "$W/checkout/bots/config.json"
 if [ "$VARIANT" = external ]; then
-  printf -- '---\nid: pb-chat\ntrigger: {kind: manual}\nruntime: {kind: cli-pi, model: glm-5.3-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {maxIterations: 1, maxDurationMinutes: 5, timeoutSeconds: 180}\n---\nYou are a test bot. Do not run tools, edit files or ask a question. Reply with exactly this one word and nothing else: done\n' > "$W/checkout/bots/pb-chat/BOT.md"
+  printf -- '---\nid: pb-chat\ntrigger: {kind: manual}\nruntime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {maxIterations: 1, maxDurationMinutes: 5, timeoutSeconds: 180}\n---\nYou are a test bot. Do not run tools, edit files or ask a question. Reply with exactly this one word and nothing else: done\n' > "$W/checkout/bots/pb-chat/BOT.md"
 else
   printf -- '---\nid: pb-chat\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\ndelivery: local-only\n---\nAnswer the chat.\n' > "$W/checkout/bots/pb-chat/BOT.md"
 fi
@@ -202,7 +202,7 @@ Copy the frame at each breakpoint: the one line at 23x8, the three bands at 24x8
 
 - **Pass**: every turn draws the line, the form and the column named for its size, the status bar keeps whole labels by priority, `d` opens the detail page below 100 columns and does nothing at 100, the bots column and the detail pane draw only from their own widths, the tab strip takes its four forms in order, the draft is still in the composer after the round trip, and the transcript read holds the send and its reply.
 - **Fail**: a size draws another size's frame, the status bar cuts a label in half, the bots column or the detail pane draws at a width that does not allow it, the tab strip takes a form out of order, a resize loses the draft, the too-small frame draws more than its one line, or the transcript read holds no reply.
-- **Skip**: only when there is no interactive terminal, when `cargo` is missing, when the release binary fails to build, or for the external variant when `pi` is missing or not logged in to llmgateway, naming the missing piece as the blocker and the environment as the cause.
+- **Skip**: only when there is no interactive terminal, when `cargo` is missing, when the release binary fails to build, or for the external variant when `pi` is missing or not logged in to opencode-go, naming the missing piece as the blocker and the environment as the cause.
 
 ### Failure Triage
 

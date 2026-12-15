@@ -1,7 +1,7 @@
 ---
 title: "BOT-094 -- The desktop-grade look reads in a real terminal window at the desktop size and both phone grids"
 description: "This scenario proves that the desktop-grade look holds in a real terminal window: at 140 columns by 40 rows the band behind your own chat line reads as distinct from the page and the periwinkle active tab, the shown bot's bracketed tile and the selected row read as marked while the tab strip, the status bar, the composer and the reply stand on the page, that a 24-bit background fill draws as a grey block, that the four tabs switched ten times and a chat scroll draw no torn frame and no `?2026` text, that 46x36 still docks the detail and 92x12 still draws the bare composer, and that the same three frames are read headless in a private tmux server with the chat pane's caption `pb-chat · hello · 2 messages` at 140x40 and 46x36 and the composer row `Message pb-chat` at 92x12."
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # BOT-094 -- The desktop-grade look reads in a real terminal window at the desktop size and both phone grids
@@ -46,9 +46,9 @@ The waiver that left this check to the operator is why this is a scenario and no
 
 > **A real terminal only for the window turns.** Run the window turns from a real interactive terminal, never from inside an AI runtime session, because the recursion guard refuses a chat send whose ancestry names an executor. The send of step 1 is a CLI send, so the guard covers it. The block's step 3 needs no window and no ancestry, so it runs anywhere a terminal and `tmux` are.
 
-> **Executor stand-in.** `EXECUTOR=stub` is the default: `pb-chat` declares `runtime: {kind: cli-codex}` and the shipped stub executor folder goes first on `PATH`, so the send never calls a model and answers `stub done` inside one frame. `EXECUTOR=pi` is the live form: the bot declares `runtime: {kind: cli-pi, model: glm-5.3-flash}`, `HOME` and `PATH` are left exactly as the operator has them so the child authenticates from the operator's own Pi config directory, and one short model call is made per send. Any other value prints `unknown EXECUTOR` and stops before the world is made.
+> **Executor stand-in.** `EXECUTOR=stub` is the default: `pb-chat` declares `runtime: {kind: cli-codex}` and the shipped stub executor folder goes first on `PATH`, so the send never calls a model and answers `stub done` inside one frame. `EXECUTOR=pi` is the live form: the bot declares `runtime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}`, `HOME` and `PATH` are left exactly as the operator has them so the child authenticates from the operator's own Pi config directory, and one short model call is made per send. Any other value prints `unknown EXECUTOR` and stops before the world is made.
 
-> **The three preconditions for the live form.** Run these in the shell that will run the block, and record each: `command -v pi` prints a path, `pi auth check --provider llmgateway` prints `ready`, and `pi --list-models glm-5.3-flash 2>/dev/null | grep -c '^llmgateway'` prints `1`, so that provider's catalog carries the model the bot names. The block prints all three inside its live branch. Judge the live send by its output text and never by an exit code alone, because a send that prints `No API key found for the selected model` never reached a model.
+> **The three preconditions for the live form.** Run these in the shell that will run the block, and record each: `command -v pi` prints a path, `pi auth check --provider opencode-go` prints `ready`, and `pi --list-models deepseek-v4.1-flash 2>/dev/null | grep -c '^opencode-go'` prints `1`, so that provider's catalog carries the model the bot names. The block prints all three inside its live branch. Judge the live send by its output text and never by an exit code alone, because a send that prints `No API key found for the selected model` never reached a model.
 
 > **Two parts, one block.** Steps 1 and 3 make the world and read the three frames headless, and step 2 opens the screen for turns 1 to 5, which are the operator's alone. A run without a window records the five turns as `SKIP` with the blocker `operator window only` and reports the headless part as its own result.
 
@@ -79,11 +79,11 @@ case "$EXECUTOR" in
     WORLD_ENV="HOME=$W/acct SKILLED_BOTS_STATE_ROOT=$W/state PATH=$STUB_DIR:$NODE_DIR:/usr/bin:/bin"
     ;;
   pi)
-    RUNTIME='runtime: {kind: cli-pi, model: glm-5.3-flash}'
+    RUNTIME='runtime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}'
     WORLD_ENV="SKILLED_BOTS_STATE_ROOT=$W/state"
     command -v pi; echo "exit=$?"
-    pi auth check --provider llmgateway; echo "exit=$?"
-    pi --list-models glm-5.3-flash 2>/dev/null | grep -c '^llmgateway'; echo "exit=$?"
+    pi auth check --provider opencode-go; echo "exit=$?"
+    pi --list-models deepseek-v4.1-flash 2>/dev/null | grep -c '^opencode-go'; echo "exit=$?"
     ;;
   *)
     printf 'unknown EXECUTOR: %s (stub or pi)\n' "$EXECUTOR"
@@ -202,7 +202,7 @@ Copy the three panes step 3 captured, each under the count and the `exit=` its g
 4. `unknown EXECUTOR` and `exit=2`: the value is neither `stub` nor `pi`, and the block stops before the world is made. Rerun it with `EXECUTOR=stub` or `EXECUTOR=pi` ahead of the block, because the value is read once at the start. Remove the empty world with `rm -rf "$W"` if `W` still holds one.
 5. The screen opens on the no-bot welcome: the first status read failed. Run `pbots status --json` and read its exit before resizing anything.
 6. The transcript holds one turn and no reply: the stub executor did not run. Confirm the fixture folder is first on `PATH` as the world block sets it, and that `EXECUTOR` is `stub`.
-7. The live send exits with `No API key found for the selected model`: the child reached `pi` with no credential for `llmgateway`. Judge the send by its output text rather than its exit code, then run `pi auth check --provider llmgateway` and log in again before the next send.
+7. The live send exits with `No API key found for the selected model`: the child reached `pi` with no credential for `opencode-go`. Judge the send by its output text rather than its exit code, then run `pi auth check --provider opencode-go` and log in again before the next send.
 8. A fill cannot be told from the page: read turn 2's probe first, because a remapped or dropped fill is a terminal fact and not a frame fact. If the probe draws its block, record the host terminal's own colour scheme beside the frame, because the screen draws one dark sheet whatever the host page is.
 9. A stray `?2026h` or `?2026l` shows, or a frame tears on a tab switch: the terminal does not honour synchronized output mode 2026. Read the `TERM_PROGRAM` turn 2 printed and add that terminal to an exclusion in the crate's terminal guard at `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs`, so the bracket is written only where the terminal honours it. That is the mitigation the waiver names, and it is a code change with its own review rather than a repair inside this run.
 10. The dock draws at 92x12, or the composer keeps its frame there: the window is on another size or the pane is on another tab. Read `tput cols` and `tput lines` again and read the phone sizes scenario's two frames.

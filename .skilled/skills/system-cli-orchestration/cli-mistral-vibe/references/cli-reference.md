@@ -9,7 +9,7 @@ trigger_phrases:
   - "vibe prompt sources"
 importance_tier: important
 contextType: implementation
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # Mistral Vibe CLI - Print-Mode Command Reference
@@ -71,7 +71,7 @@ Print mode takes the prompt three ways, and only the third needs no `-p`.
 | Prompt file | `vibe --prompt-file PATH` | Exit 0, `outcome` `finished`, stdout `OK` | `stdin.md` Run C |
 | A pipe with no `-p` | prompt piped into bare `vibe` | Exit 1, refused | `stdin.md` Run B |
 
-All three forms finished cleanly. The text, json, streaming and GLM captures all used `-p "<prompt>"` with `</dev/null`.
+All three forms finished cleanly. The text, json and streaming captures all used `-p "<prompt>"` with `</dev/null`.
 
 The refusal reads `Error: Interactive mode needs a terminal. Use -p/--prompt to run without one.` So stdin is a prompt source only behind a bare `-p`, and a dispatch that pipes its prompt still passes `-p`.
 
@@ -110,7 +110,7 @@ The export echoes the effective configuration, so a caller confirms what a tool 
 
 `--model` takes an alias, and an alias resolves only against a model row in the run's config. With a fresh empty `VIBE_HOME` and no `config.toml`, an alias exits 1 with `Error: Unknown model: <id>. Available: deepseek-v4-1-flash-1017, mistral-large-4-0, zai-glm-5-3, zai-glm-5-3-flash` on vibe 3.2.1, where vibe 3.2.1 listed only `mistral-medium-3.5` (`catalog.md`, `025-vibe-3-2-1-repin/evidence/capture-notes.md`).
 
-So the selectable set is the hand-written aliases plus the catalog rows, and closing it to the roster takes `allowed_models`. A dispatch names `deepseek-flash` or `glm-flash`, and the roster detail lives in [providers-and-models.md](./providers-and-models.md).
+So the selectable set is the hand-written aliases plus the catalog rows, and closing it to the roster takes `allowed_models`. A dispatch names `deepseek-flash` or `deepseek-flash-1214`, and the roster detail lives in [providers-and-models.md](./providers-and-models.md).
 
 ### Budgets
 

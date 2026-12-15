@@ -5,7 +5,7 @@
 //
 // A key handed to a process through its environment sits in that listing, so a command that
 // prints one puts the key in the session transcript. On macOS `pgrep -fl` lists each match with
-// its arguments and its environment, which is how an LLM Gateway key once reached a transcript
+// its arguments and its environment, which is how a provider API key once reached a transcript
 // with no dotenv file involved. The rule reads command text only and applies to every shell
 // command, not just a dispatch. The dispatch engine appends its verdict to `evaluateDispatch`, so
 // every runtime preflight that already runs the engine enforces it.

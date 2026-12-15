@@ -775,7 +775,7 @@ describe('verify-iteration findings enumeration', () => {
 describe('verify-iteration executor provenance', () => {
   let root: string;
   const previousLineageId = process.env.SPECKIT_FANOUT_LINEAGE_ID;
-  const executor = { kind: 'cli-pi', model: 'deepseek-v4.1-flash-1017', executable: 'cli-pi' };
+  const executor = { kind: 'cli-pi', model: 'opencode-go/deepseek-v4.1-flash', executable: 'cli-pi' };
 
   beforeEach(() => {
     root = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-iter-executor-'));

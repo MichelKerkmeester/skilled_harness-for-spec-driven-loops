@@ -1,7 +1,7 @@
 ---
 title: "BOT-070 -- The status bar, the bell and the terminal title"
 description: "This scenario proves that the terminal title reads `bots` on launch and `! 1 waiting - bots` once one item waits on an answer, that a chat send that finishes draws `âœ“ pb-chat done` at the status bar's right end for about five seconds, that a double-click copy draws `Copied <n> characters with <tool>` for about three, that a first `Ctrl+C` draws `Second Ctrl+C quits` for one to two seconds, that a parked ask counts as `2 Inbox (1)` in the tab strip, with no count repeated on the status bar, and raises one `bots: pb-release asks: Ship the release notes now or wait for review?` notification under `--bell`, and that exit puts the old title back."
-version: 1.1.2.0
+version: 1.1.3.0
 ---
 
 # BOT-070 -- The status bar, the bell and the terminal title
@@ -40,7 +40,7 @@ The status bar is the one line every tab shares, so a signal that never draws th
 
 > **No live state.** The world holds its own bots under a throwaway folder, and `pbots` and `pui` both read that folder's state root, so nothing here touches the operator's own bots.
 
-> **Two executor variants.** Set `VARIANT=stub` for the shipped stand-in executor, or `VARIANT=external` for real `cli-pi` bots on llmgateway `glm-5.3-flash`, which needs the `pi` CLI logged in to llmgateway and network access. The reply's words and the copied word's length differ between the two; every other line is the same.
+> **Two executor variants.** Set `VARIANT=stub` for the shipped stand-in executor, or `VARIANT=external` for real `cli-pi` bots on opencode-go `deepseek-v4.1-flash`, which needs the `pi` CLI logged in to opencode-go and network access. The reply's words and the copied word's length differ between the two; every other line is the same.
 
 > **A real terminal only.** Run this from a real interactive terminal, never from inside an AI runtime session, because the recursion guard refuses a chat send whose ancestry names an executor. Turn 4 sends a line, so it needs a plain shell.
 
@@ -57,7 +57,7 @@ Run from the repository root in a POSIX shell. One block, six turns: the block b
 ```bash
 # 1. Build the binary once, then a throwaway world with one chat bot and one asking bot.
 #    VARIANT=stub uses the shipped stand-in executor and VARIANT=external cli-pi bots on
-#    llmgateway glm-5.3-flash. pb-chat sorts before pb-release, so the screen opens on pb-chat.
+#    opencode-go deepseek-v4.1-flash. pb-chat sorts before pb-release, so the screen opens on pb-chat.
 VARIANT="${VARIANT:-stub}"
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
@@ -71,7 +71,7 @@ git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
 printf '.skilled/skills/.state/*/*\n' > "$W/skilled/.gitignore"
 printf '{"identity": "local/bots-playbook", "stateRoot": "%s", "skilledTree": "%s"}\n' "$W/state" "$W/skilled" > "$W/checkout/bots/config.json"
 if [ "$VARIANT" = external ]; then
-  RT='runtime: {kind: cli-pi, model: glm-5.3-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {maxIterations: 1, maxDurationMinutes: 5, timeoutSeconds: 180}'
+  RT='runtime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {maxIterations: 1, maxDurationMinutes: 5, timeoutSeconds: 180}'
   printf -- "---\nid: pb-chat\ntrigger: {kind: manual}\n$RT\n---\nReply to the chat in one short line. Do not run tools or edit files.\n" > "$W/checkout/bots/pb-chat/BOT.md"
   printf -- "---\nid: pb-release\ntrigger: {kind: manual}\n$RT\n---\nYou are a test bot. Do not run tools or edit files. Reply with exactly this one line and nothing else:\n[NEEDS-DECISION] Ship the release notes now or wait for review?\n" > "$W/checkout/bots/pb-release/BOT.md"
 else
@@ -160,7 +160,7 @@ Copy the launch frame with its title reading `bots`. Copy the status bar with `â
 
 - **Pass**: every named line draws in its turn, holds its own window and then gives way, the ask exits 5, the bell answers the new item once and never again for it, and the old title is back after exit.
 - **Fail**: a line is missing, draws the wrong words, or outlasts its window; the bell rings again at the same count; the ask exits other than 5; or the screen's title survives its own exit.
-- **Skip**: only when there is no interactive terminal, when `cargo` is missing, when the release binary fails to build, or for the external variant when `pi` is missing or not logged in to llmgateway, naming the missing piece as the blocker and the environment as the cause.
+- **Skip**: only when there is no interactive terminal, when `cargo` is missing, when the release binary fails to build, or for the external variant when `pi` is missing or not logged in to opencode-go, naming the missing piece as the blocker and the environment as the cause.
 
 ### Failure Triage
 

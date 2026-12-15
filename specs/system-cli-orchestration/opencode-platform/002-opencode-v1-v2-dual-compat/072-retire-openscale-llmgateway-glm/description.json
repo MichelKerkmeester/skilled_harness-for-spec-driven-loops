@@ -1,0 +1,27 @@
+{
+  "specFolder": "system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/072-retire-openscale-llmgateway-glm",
+  "description": "Retire OpenScale, llmgateway and GLM 5.3 routes; opencode-go keeps DeepSeek V4.1 Flash only",
+  "keywords": [
+    "retire",
+    "openscale",
+    "llmgateway",
+    "glm",
+    "routes",
+    "opencode-go",
+    "keeps",
+    "deepseek",
+    "flash",
+    "only"
+  ],
+  "lastUpdated": "2026-12-15T11:04:42.994Z",
+  "specId": "072",
+  "folderSlug": "retire-openscale-llmgateway-glm",
+  "parentChain": [
+    "system-cli-orchestration",
+    "opencode-platform",
+    "002-opencode-v1-v2-dual-compat"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

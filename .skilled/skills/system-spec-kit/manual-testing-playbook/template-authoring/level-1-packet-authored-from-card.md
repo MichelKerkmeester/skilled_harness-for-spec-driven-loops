@@ -1,7 +1,7 @@
 ---
 title: "483 -- Level 1 packet authored from the card"
 description: "This scenario validates that a cli-pi DeepSeek V4.1 Flash max worker can scaffold and fill a Level 1 packet from the authoring card alone, with strict validation passing and no token left."
-version: 1.0.4.0
+version: 1.0.5.0
 id: template-authoring-level-1-packet-authored-from-card
 ---
 
@@ -25,7 +25,7 @@ Operators dispatch one worker, then validate the packet it wrote.
 - Playbook ID: 483.
 - Real user request: `Use the authoring card to write a complete Level 1 packet for a small feature, then prove it passes strict validation with nothing left to fill.`
 - Prompt: `Use the authoring card to write a complete Level 1 packet for a small feature, then prove it passes strict validation with nothing left to fill.`
-- Preconditions: A checkout with Node, bash and `rg` on PATH, `pi` on PATH, and `references/workflows/spec-authoring-card.md` present so the card exists. The scenario needs network access and one cli-pi DeepSeek V4.1 Flash max run on OpenScale.
+- Preconditions: A checkout with Node, bash and `rg` on PATH, `pi` on PATH, and `references/workflows/spec-authoring-card.md` present so the card exists. The scenario needs network access and one cli-pi DeepSeek V4.1 Flash max run on opencode-go.
 - Expected execution process: Remove any earlier throwaway track, write the worker brief, record the checkout status, dispatch the worker with cli-pi, validate the packet it wrote, count the tokens left, check that the worker changed nothing outside the track, then remove the track, the scratch path and the pointer.
 - Expected signals: The worker returns a non-empty final reply and `pi` exits `0`. The packet holds `spec.md`. Strict validation prints `RESULT: PASSED`. The token count prints `0`. The containment check prints `escaped=0`. The track, the scratch path and the pointer are gone at the end.
 - Desired user-visible outcome: The operator sees a finished Level 1 packet that a strict run accepts, with no authoring hint left for a reader to fill.
@@ -43,7 +43,7 @@ Use the authoring card to write a complete Level 1 packet for a small feature, t
 
 ### Commands
 
-Run steps 1 to 4 from the checkout root. Step 1 writes the scratch path to a fixed file, so each later step recovers it. Step 2 runs the `pi` CLI on OpenScale. This scenario spends one cli-pi DeepSeek V4.1 Flash max run.
+Run steps 1 to 4 from the checkout root. Step 1 writes the scratch path to a fixed file, so each later step recovers it. Step 2 runs the `pi` CLI on opencode-go. This scenario spends one cli-pi DeepSeek V4.1 Flash max run.
 
 1. Clear the throwaway track and write the worker brief.
 
@@ -90,7 +90,7 @@ echo "status_before=$(wc -l < "$OUT/status-before.txt" | tr -d ' ') lines"
 
 ```bash
 OUT="$(cat "${TMPDIR:-/tmp}/pb-scenario-483-out.txt")"
-SYSTEM_SPEC_GATE_ENFORCE=0 AI_SESSION_CHILD=1 PI_BLACKHOLE_PASSIVE=true .skilled/skills/system-cli-orchestration/cli-pi/scripts/openscale-slot.sh pi -p "$(cat "$OUT/brief.txt")" --model openscale/deepseek/deepseek-v4.1-flash --thinking max --mode text --offline </dev/null > "$OUT/reply.txt" 2> "$OUT/reply.err"
+SYSTEM_SPEC_GATE_ENFORCE=0 AI_SESSION_CHILD=1 PI_BLACKHOLE_PASSIVE=true pi -p "$(cat "$OUT/brief.txt")" --model opencode-go/deepseek-v4.1-flash --thinking max --mode text --offline </dev/null > "$OUT/reply.txt" 2> "$OUT/reply.err"
 echo "pi_exit=$?"
 tail -n 1 "$OUT/reply.txt"
 ```
@@ -149,7 +149,7 @@ An `escaped=` count above zero means the worker wrote outside its track, so reco
 - Feature catalog: [spec-authoring-card.md](../../feature-catalog/tooling-and-scripts/spec-authoring-card.md)
 - Implementation: [spec-authoring-card.md](../../references/workflows/spec-authoring-card.md)
 
-Provenance: manual only - cli-pi DeepSeek V4.1 Flash max run on OpenScale
+Provenance: manual only - cli-pi DeepSeek V4.1 Flash max run on opencode-go
 
 ---
 

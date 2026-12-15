@@ -51,7 +51,7 @@ Operators run the exact prompt and command sequence for `FAST-008` and confirm t
 
 ### Optional Supplemental Checks
 
-Launch the same command against `opencode-go/deepseek-v4-flash --fast` and confirm the state reads enabled but the indicator is hidden, matching the off-target rule.
+Launch the same command against `opencode-go/deepseek-v4.1-flash --fast` and confirm the state reads enabled but the indicator is hidden, matching the off-target rule.
 
 ---
 

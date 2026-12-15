@@ -109,7 +109,7 @@ async function runFanoutWithRecords(
   const specFolder = `specs/${testId}`;
   const baseDir = makeBaseArtifactDir(hermetic, specFolder);
   const fanoutConfig = JSON.stringify({
-    executors: [{ label: 'seat-a', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 }],
+    executors: [{ label: 'seat-a', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 }],
     concurrency: 1,
   });
 

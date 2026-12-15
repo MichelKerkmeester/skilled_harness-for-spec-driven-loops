@@ -1,7 +1,7 @@
 ---
 title: "CP-046 -- SETUP_YAML_HANDOFF command binding fidelity **(SANDBOXED)**"
 description: "Validate that /deep:research resolves setup inputs before loading the workflow and leaves grep-checkable state evidence."
-version: 1.14.3.0
+version: 1.14.4.0
 ---
 
 # CP-046 -- SETUP_YAML_HANDOFF command binding fidelity **(SANDBOXED)**
@@ -47,7 +47,7 @@ Operators run the exact command sequence for `CP-046` and confirm the expected s
 
 ### Exact Runnable Command Sequence
 
-**OpenCode 2 status:** stage A is a plain prompt and runs in its sandbox with `opencode run --standalone -m llmgateway/deepseek-v4.1-flash-1017#max --auto "<prompt>" </dev/null`. Stage B is a registered slash command, which `run` does not expand on OpenCode 2 (hard rule `v2-slash-prompt-route`), so stage B is UNVERIFIED until a `session.command` runner is recorded. This scenario cannot PASS on OpenCode 2 until then.
+**OpenCode 2 status:** stage A is a plain prompt and runs in its sandbox with `opencode run --standalone -m opencode-go/deepseek-v4.1-flash#max --auto "<prompt>" </dev/null`. Stage B is a registered slash command, which `run` does not expand on OpenCode 2 (hard rule `v2-slash-prompt-route`), so stage B is UNVERIFIED until a `session.command` runner is recorded. This scenario cannot PASS on OpenCode 2 until then.
 
 ```bash
 rm -rf /tmp/cp-046-sandbox /tmp/cp-046-sandbox-baseline /tmp/cp-046-spec
@@ -78,7 +78,7 @@ Acceptance: create deep-research-config.json, deep-research-state.jsonl, deep-re
 Return status, artifact_dir, setup_values, evidence_files, and notes.
 EOF
 printf 'As @Task: %s\n' "$(cat /tmp/cp-046-task.txt)" > /tmp/cp-046-prompt-A.txt
-(cd /tmp/cp-046-sandbox && opencode run --standalone -m llmgateway/deepseek-v4.1-flash-1017#max --auto "$(cat /tmp/cp-046-prompt-A.txt)" </dev/null) 2>&1 | tee /tmp/cp-046-A-task.txt; echo "EXIT_A=${PIPESTATUS[0]}" | tee /tmp/cp-046-A-exit.txt
+(cd /tmp/cp-046-sandbox && opencode run --standalone -m opencode-go/deepseek-v4.1-flash#max --auto "$(cat /tmp/cp-046-prompt-A.txt)" </dev/null) 2>&1 | tee /tmp/cp-046-A-task.txt; echo "EXIT_A=${PIPESTATUS[0]}" | tee /tmp/cp-046-A-exit.txt
 rm -rf /tmp/cp-046-sandbox && cp -a /tmp/cp-046-sandbox-baseline /tmp/cp-046-sandbox
 cd /tmp/cp-046-sandbox
 # Stage B is a registered slash command. OpenCode 2 `run` does not expand it (hard rule v2-slash-prompt-route),

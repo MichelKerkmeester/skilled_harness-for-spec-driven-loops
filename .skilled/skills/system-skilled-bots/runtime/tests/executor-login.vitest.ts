@@ -434,11 +434,11 @@ describe('the executor-login step', () => {
   }, 60_000);
 
   it('builds the probe environment a scheduled claude run gets: no shell token or key, the vault token in', () => {
-    const world = codexSetupWorld({ scheduler: () => ({ LLMGATEWAY_API_KEY: GATEWAY_VALUE }), authFile: false, shell: { CLAUDE_CODE_OAUTH_TOKEN: `${MARKER}-shell`, ANTHROPIC_API_KEY: MARKER } });
+    const world = codexSetupWorld({ scheduler: () => ({ PROVIDER_API_KEY: GATEWAY_VALUE }), authFile: false, shell: { CLAUDE_CODE_OAUTH_TOKEN: `${MARKER}-shell`, ANTHROPIC_API_KEY: MARKER } });
     const without = scheduledProbeEnv(world.options, 'cli-claude-code', 'linux');
     expect(without?.CLAUDE_CODE_OAUTH_TOKEN).toBeUndefined();
     expect(without?.ANTHROPIC_API_KEY).toBeUndefined();
-    expect(without?.LLMGATEWAY_API_KEY).toBe(GATEWAY_VALUE);
+    expect(without?.PROVIDER_API_KEY).toBe(GATEWAY_VALUE);
     expect(without?.HOME).toBe(world.options.host.env.HOME);
 
     expect(setSecret({ stateRoot: world.stateRoot, identity: IDENTITY, name: 'claude-code-oauth-token', value: MARKER, store: 'file', setBy: 'tester' }).ok).toBe(true);

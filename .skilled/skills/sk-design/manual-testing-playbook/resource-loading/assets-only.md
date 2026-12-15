@@ -13,7 +13,7 @@ expected_leaf_resources:
     leaf_resource_id: assets/ascii-patterns/simple-workflow.md
   - workflow_mode: sk-design-diagram
     leaf_resource_id: assets/ascii-patterns/decision-tree-flow.md
-version: 2.1.2.0
+version: 2.1.3.0
 ---
 
 # SD-005: Assets-Only Resource Loading (FLOWCHART)
@@ -96,7 +96,7 @@ Re-read `ROUTER.md` §3 RESOURCE_MAP and intent keywords, then compare against t
 **Cross-CLI Variants**
 
 - **cli-opencode (gpt-5.5/high/fast)**: produces clean ASCII grid; foreground OK.
-- **cli-opencode (opencode-go/deepseek-v4-pro)**: compact; expect a single fenced block.
+- **cli-opencode (opencode-go/deepseek-v4.1-flash)**: compact; expect a single fenced block.
 
 **Success Criteria**
 

@@ -1,0 +1,20 @@
+{
+  "specFolder": "system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/071-deepseek-v4-1-flash-1214-alongside",
+  "description": "Add DeepSeek V4.1 Flash 1214 beside 1017",
+  "keywords": [
+    "deepseek",
+    "flash",
+    "beside"
+  ],
+  "lastUpdated": "2026-12-14T17:22:08.321Z",
+  "specId": "071",
+  "folderSlug": "deepseek-v4-1-flash-1214-alongside",
+  "parentChain": [
+    "system-cli-orchestration",
+    "opencode-platform",
+    "002-opencode-v1-v2-dual-compat"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

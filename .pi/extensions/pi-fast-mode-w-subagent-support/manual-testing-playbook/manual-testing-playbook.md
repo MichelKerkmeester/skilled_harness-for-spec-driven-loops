@@ -199,7 +199,7 @@ Verify that turning Fast Mode on while a non-target model is active shows a warn
 #### Scenario Contract
 Prompt: `/fast on`
 
-Launch Pi on `opencode-go/deepseek-v4-flash`, turn Fast Mode on, and confirm the warning notification reads `Fast Mode has no effect on the current model. It applies only to the configured OpenAI GPT models.` with no `fast` indicator.
+Launch Pi on `opencode-go/deepseek-v4.1-flash`, turn Fast Mode on, and confirm the warning notification reads `Fast Mode has no effect on the current model. It applies only to the configured OpenAI GPT models.` with no `fast` indicator.
 
 Desired user-visible outcome: the operator is warned that Fast Mode will not apply to the current model, so nothing feels silently broken.
 

@@ -86,7 +86,7 @@ function makeSleepingRun(testId: string): RunFixture {
   const baseDir = join(hermetic.tmpDir, SPEC_FOLDER, 'research');
   mkdirSync(baseDir, { recursive: true });
   const fanoutConfig = JSON.stringify({
-    executors: [{ label: 'slow', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 }],
+    executors: [{ label: 'slow', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 }],
     concurrency: 1,
     maxRetries: 0,
   });

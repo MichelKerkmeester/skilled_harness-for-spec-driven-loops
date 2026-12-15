@@ -1,6 +1,6 @@
 ---
 name: cli-mistral-vibe
-description: "Mistral Vibe (vibe) CLI executor for pinned print-mode one-task dispatch over a closed two-alias DeepSeek and GLM roster."
+description: "Mistral Vibe (vibe) CLI executor for pinned print-mode one-task dispatch over a closed two-alias DeepSeek V4.1 Flash roster."
 allowed-tools: [Bash, Read, Glob, Grep]
 version: 1.0.1.0
 ---
@@ -40,7 +40,7 @@ Each live result applies only to the route and behavior the saved capture exerci
 - `vibe` is not on PATH, or `vibe --version` does not print `vibe 3.2.1`.
 - Neither the Vibe sign-in key in the macOS keychain nor an exported `MISTRAL_API_KEY` is available.
 - The task needs ACP (`vibe-acp`), an interactive session, a human answer mid-run or a persistent client.
-- The task needs a model outside `deepseek-flash` and `glm-flash`, or reasoning effort other than the row's `max`.
+- The task needs a model outside `deepseek-flash` and `deepseek-flash-1214`, or reasoning effort other than the row's `max`.
 - The task needs the `.vibe/` runtime folder, a hook or the deep-loop executor kind, none of which this packet builds.
 - The only cwd available is the repository root.
 
@@ -64,7 +64,7 @@ The deep-loop executor kind, the `.vibe/` runtime folder and the hook bundle bel
 
 **Print mode is the only dispatch surface.** `vibe -p TEXT`, a pipe into a bare `vibe -p`, and `vibe --prompt-file PATH` all run headless. ACP (`vibe-acp`) is a stdio JSON-RPC agent that writes no `export.json` and has no exit taxonomy, so it is deferred and is not a dispatch surface.
 
-**Closed roster: non-roster aliases are FORBIDDEN.** Two aliases exist, `deepseek-flash` and `glm-flash`, each a `mistral`-provider row with `thinking = "max"`. [providers-and-models.md](./references/providers-and-models.md) section 3 is the one place the ids and rows are recorded. Vibe refuses an unknown id, but its built-in catalog rows (`mistral-large-4-0`, `zai-glm-5-3` and the two catalog rows that share the roster's model names but run at `high`) sit beside the roster, and `allowed_models` lists the two model names only through the repository config in a trusted folder. The preflight is the only gate.
+**Closed roster: non-roster aliases are FORBIDDEN.** Two aliases exist, `deepseek-flash` and `deepseek-flash-1214`, each a `mistral`-provider row with `thinking = "max"`. [providers-and-models.md](./references/providers-and-models.md) section 3 is the one place the ids and rows are recorded. Vibe refuses an unknown id, but its built-in catalog rows (`mistral-large-4-0`, `zai-glm-5-3`, `zai-glm-5-3-flash` and the `deepseek-v4-1-flash-1017` row that shares a roster model name but runs at `high`) sit beside the roster, and `allowed_models` lists the two model names only through the repository config in a trusted folder. The preflight is the only gate.
 
 ### The Dispatch Shape
 
@@ -72,7 +72,7 @@ The deep-loop executor kind, the `.vibe/` runtime folder and the hook bundle bel
 cd "$RUN_DIR" && node "$REPO/.vibe/plugins/repo-guards/render-home-hooks.cjs" "$RUN_DIR/.vibe-home" && AI_SESSION_CHILD=1 VIBE_SPEC_FOLDER="$REPO/$SPEC_FOLDER" VIBE_HOME="$RUN_DIR/.vibe-home" vibe -p "$PROMPT" --model deepseek-flash --output-dir "$RUN_DIR/out" </dev/null
 ```
 
-`$RUN_DIR` is a fresh temp directory outside the checkout. Swap `deepseek-flash` for `glm-flash` to use the other roster alias; no other value is allowed. The shape carries no `--trust`, because the run starts outside the checkout and there is no project config to trust. The repository hooks reach the run through the home instead: `node "$REPO/.vibe/plugins/repo-guards/render-home-hooks.cjs" "$VIBE_HOME"` writes `$VIBE_HOME/hooks.toml` with every guard and the session-start hook anchored to the checkout by absolute path, and Vibe loads the home file whatever the cwd. `AI_SESSION_CHILD=1` keeps the spec gate from denying the child's writes, and `VIBE_SPEC_FOLDER` names the packet whose goal slice the session-start hook injects; drop it when the task is bound to no packet. A run that writes files outside its cwd, such as a speckit implement task, adds `--add-dir "$TARGET_DIR"` before `--output-dir`, with `$TARGET_DIR` a scratch directory outside any checkout. The default `accept-edits` policy then runs `write_file` and `edit` with no approval flag, and `--auto-approve` is added only when the task needs the shell. The write-run shape is in [cli-reference.md](./references/cli-reference.md) section 4. The annotated shape, the flag set and the four budgets are in [cli-reference.md](./references/cli-reference.md) sections 3 and 4.
+`$RUN_DIR` is a fresh temp directory outside the checkout. Swap `deepseek-flash` for `deepseek-flash-1214` to use the other roster alias, and no other value is allowed. The shape carries no `--trust`, because the run starts outside the checkout and there is no project config to trust. The repository hooks reach the run through the home instead: `node "$REPO/.vibe/plugins/repo-guards/render-home-hooks.cjs" "$VIBE_HOME"` writes `$VIBE_HOME/hooks.toml` with every guard and the session-start hook anchored to the checkout by absolute path, and Vibe loads the home file whatever the cwd. `AI_SESSION_CHILD=1` keeps the spec gate from denying the child's writes, and `VIBE_SPEC_FOLDER` names the packet whose goal slice the session-start hook injects; drop it when the task is bound to no packet. A run that writes files outside its cwd, such as a speckit implement task, adds `--add-dir "$TARGET_DIR"` before `--output-dir`, with `$TARGET_DIR` a scratch directory outside any checkout. The default `accept-edits` policy then runs `write_file` and `edit` with no approval flag, and `--auto-approve` is added only when the task needs the shell. The write-run shape is in [cli-reference.md](./references/cli-reference.md) section 4. The annotated shape, the flag set and the four budgets are in [cli-reference.md](./references/cli-reference.md) sections 3 and 4.
 
 ### Dispatch Lifecycle
 
@@ -89,7 +89,7 @@ cd "$RUN_DIR" && node "$REPO/.vibe/plugins/repo-guards/render-home-hooks.cjs" "$
 - **`--thinking` overrides the row, so a dispatch omits it.** Effort is the model row's `thinking` field, and the row carries `max`. Vibe 3.2.1 added `--thinking <LEVEL>`, and a `--thinking low` run recorded row `thinking` `low` in `export.json`. The dispatch passes no `--thinking`, and `vibe-closed-roster` refuses any value but `max`. A run that passed `--thinking max` beside the row finished with the row at `max`.
 - **Print mode approves by policy, and the policy is `accept-edits`.** `write_file` and `edit` run with no flag, and `bash` is denied with `Tool call denied: file_system.bash (needs approval, which a headless run cannot give)` while the run still exits 0 and records `finished`. `--auto-approve` lets `bash` run, and `config.tools` in `export.json` shows which posture applied: `write_file` and `edit` at `always` by default, `{}` under `--auto-approve`. `--approval-policy` is not adopted, because `--auto-approve` already says the same thing and the lineage runner uses it.
 - **Vibe can upgrade itself.** `enable_auto_update` and `enable_update_checks` default to `true`, and the installed binary moved from 3.1.2 to 3.2.1 with no re-pin. The cause of that upgrade is UNKNOWN. The version preflight is what catches a move. Both keys written at the top of a `config.toml` recorded `false` in `export.json`, so an operator can set them in `~/.vibe/config.toml`, though whether that stops an upgrade is UNKNOWN. The repository's `.vibe/config.toml` is unchanged.
-- **An empty home offers only catalog rows.** A fresh `VIBE_HOME` with no `config.toml` answers `Available: deepseek-v4-1-flash-1017, mistral-large-4-0, zai-glm-5-3, zai-glm-5-3-flash`, so `--model deepseek-flash` exits 1 with `usage_error`. The home a dispatch uses must carry the two rows, so the caller copies the repository's `.vibe/config.toml` into it first: `cp "$REPO/.vibe/config.toml" "$VIBE_HOME/config.toml"`. That copy also brings `allowed_models`, which names the two roster rows.
+- **An empty home offers only catalog rows.** A fresh `VIBE_HOME` with no `config.toml` answers `Available: deepseek-v4-1-flash-1017, mistral-large-4-0, zai-glm-5-3, zai-glm-5-3-flash`, so `--model deepseek-flash` exits 1 with `usage_error`. The home a dispatch uses must carry the roster rows, so the caller copies the repository's `.vibe/config.toml` into it first: `cp "$REPO/.vibe/config.toml" "$VIBE_HOME/config.toml"`. That copy also brings `allowed_models`, which names the two roster rows.
 - **The typed command leaves the process table.** `vibe` is a Python launcher that execs the bundled Rust `vibe-rs`, which talks to `vibe-app-server`, so a recursion guard matches `vibe-rs` and `vibe-app-server`.
 - **Interactive Vibe exits 1.** A bare `vibe`, or a pipe with no `-p`, fails with `Error: Interactive mode needs a terminal. Use -p/--prompt to run without one.`
 - **`--output-dir` is the only audit trail.** It writes `export.json` and the session journal on every exit, whatever the exit code.
@@ -127,11 +127,11 @@ The seven fail-closed rules live in [hard-rules.json](./hard-rules.json): `print
 2. Never start a run with the repository root as its cwd.
 3. Never run with `VIBE_HOME` unset or inside the checkout.
 4. Never read the outcome from stdout, from `--output json` or from the exit status alone.
-5. Never name an alias outside `deepseek-flash` and `glm-flash`, and never write a model row for one.
+5. Never name an alias outside `deepseek-flash` and `deepseek-flash-1214`, and never write a model row for one.
 6. Never pass `--thinking` with a level other than `max`. The row already carries `max`, so a dispatch omits the flag.
 7. Never put a key, dotenv content or a credential value in a prompt or a file in the checkout.
 8. Never dispatch Vibe from inside a Vibe run, and never rely on `vibe` as the process name a guard matches.
-9. Never make Vibe a default route. OpenScale (`openscale/deepseek/deepseek-v4.1-flash`) is the direct-dispatch default on cli-opencode and cli-pi, and DevPass, the LLM Gateway route at `llmgateway/deepseek-v4.1-flash-1017`, stays the deep-loop fan-out default.
+9. Never make Vibe a default route. The `opencode-go/deepseek-v4.1-flash` route is the direct-dispatch default on cli-opencode and cli-pi and the deep-loop fan-out default for unpinned cli-opencode lineages.
 10. Never build a second Vibe adapter, a packet-local wrapper or a hub row inside this packet.
 
 ### ⚠️ ESCALATE IF
@@ -176,7 +176,7 @@ The seven fail-closed rules live in [hard-rules.json](./hard-rules.json): `print
 ### Packet Quality
 
 - Every flag this contract names appears in the captured help text or in the flag table that grounds it separately.
-- The roster is two aliases with `thinking = "max"`, ACP is deferred, and every remaining UNKNOWN has a reason.
+- The roster is two aliases with `thinking = "max"` (the advance row `deepseek-flash-1214` still gets `400` from Mistral), ACP is deferred, and every remaining UNKNOWN has a reason.
 - No hub registration, router row or default-route claim is made here.
 
 ---

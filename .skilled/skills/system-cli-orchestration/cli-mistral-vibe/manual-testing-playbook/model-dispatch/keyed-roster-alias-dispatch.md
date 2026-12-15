@@ -1,7 +1,7 @@
 ---
 title: "VIB-MOD-001 -- Keyed roster alias dispatch"
 description: "This scenario validates that a keyed Vibe lineage on the deepseek-flash alias resolves the roster row, finishes, and records exit_code 0 with outcome finished."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # VIB-MOD-001 -- Keyed roster alias dispatch
@@ -16,7 +16,7 @@ This scenario validates model dispatch on one roster alias. It focuses on the al
 
 ### Why This Matters
 
-The roster is closed by `allowed_models`, which matches each `[[models]]` row's `name` and not its alias. A dispatch names `deepseek-flash` or `glm-flash`; the row behind that alias carries `thinking = "max"` and the provider `mistral`. Vibe's catalog rows, `mistral-large-4-0` among them, stay selectable beside the roster unless the config closes them. A caller that only checks that a reply arrived cannot tell which row answered, and a row without the `max` pin is not the contract the packet promises.
+The roster is closed by `allowed_models`, which matches each `[[models]]` row's `name` and not its alias. A dispatch names `deepseek-flash` or `deepseek-flash-1214`. The row behind that alias carries `thinking = "max"` and the provider `mistral`. Vibe's catalog rows, `mistral-large-4-0` among them, stay selectable beside the roster unless the config closes them. A caller that only checks that a reply arrived cannot tell which row answered, and a row without the `max` pin is not the contract the packet promises.
 
 ---
 

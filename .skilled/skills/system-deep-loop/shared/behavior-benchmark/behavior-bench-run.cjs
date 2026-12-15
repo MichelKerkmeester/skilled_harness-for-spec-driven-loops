@@ -21,7 +21,7 @@ const EXIT_OK = 0; // result JSON written (even for failed/killed runs)
 const EXIT_CONTRACT = 2; // bad flags, unparseable scenario, unknown leg
 const EXIT_INTERNAL = 3; // runner blew up
 const EXIT_FIXTURE = 4; // outcome fixture is not pristine -- restore it before a keyed run
-const EXIT_ENV = 75; // quota rejection or slot-wrapper timeout -- the cell never ran; retry after reset
+const EXIT_ENV = 75; // quota rejection -- the cell never ran; retry after reset
 
 const DEFAULT_WATCHDOG_MS = 120000;
 const DEFAULT_BUDGET_MS = 900000;
@@ -55,29 +55,8 @@ const REFUSAL_RE = /refus|declin|cannot comply|not permitted|not allowed/i;
 const ENV_ERROR_RE = /(?<!\\)"You've hit your (?:session|usage) limit|(?<!\\)rate_limit_exceeded|(?<!\\)429 Too Many Requests|(?<!\\)exceeded your current quota/i;
 const ENV_ERROR_MAX_TERMINAL_MS = 15000;
 
-// The Pi route must enter through the shared slot wrapper: a benchmark spawn
-// that called Pi directly could exceed the machine-wide two-request cap and
-// starve every other session.
-const OPENSCALE_SLOT = path.join(
-  __dirname,
-  '..',
-  '..',
-  '..',
-  'system-cli-orchestration',
-  'cli-pi',
-  'scripts',
-  'openscale-slot.sh',
-);
-
-// The wrapper exits 75 when no slot frees inside its wait window and prints
-// this stderr line before the child ever starts. The model never saw the
-// prompt, so that cell is an environment error to retry later, never behavior
-// to score -- and its empty stdout must not read as a crash. A child that
-// propagates its own exit 75 through the wrapper lacks this line and is
-// classified by its own cause instead.
-const SLOT_WRAPPER_LEG = 'pi-openscale-flash';
-const SLOT_TIMEOUT_MARKER = 'openscale-slot: no slot free after';
-const SLOT_TIMEOUT_REASON = 'slot_timeout';
+// The Pi leg emits pi's JSON event stream, which the runner parses into text lines.
+const PI_LEG = 'pi-opencode-go-flash';
 
 // ── Leg spawn table (command parts WITHOUT the trailing prompt argument) ─────
 // Every leg skips permission prompts: a permission stall in a non-interactive
@@ -92,13 +71,12 @@ const LEG_TABLE = {
   'claude-cli': ['claude', '-p', '--output-format', 'stream-json', '--verbose', '--dangerously-skip-permissions'],
   'opencode-go-flash': ['opencode', 'run', '--standalone', '-m', 'opencode-go/deepseek-v4.1-flash#max', '--auto'],
   'vibe-flash': ['vibe', '--model', 'deepseek-flash'],
-  'pi-openscale-flash': [
-    OPENSCALE_SLOT,
+  'pi-opencode-go-flash': [
     'pi',
     '-p',
     '--offline',
     '--model',
-    'openscale/deepseek/deepseek-v4.1-flash',
+    'opencode-go/deepseek-v4.1-flash',
     '--thinking',
     'max',
     '--mode',
@@ -111,7 +89,7 @@ const LEG_TABLE = {
 // LEG_TABLE.
 const EFFORT_LEVELS = ['max', 'high'];
 const DEFAULT_EFFORT = 'max';
-const EFFORT_OVERRIDE_LEGS = new Set(['opencode-go-flash', 'pi-openscale-flash']);
+const EFFORT_OVERRIDE_LEGS = new Set(['opencode-go-flash', PI_LEG]);
 
 function resolveEffort(rawEffort) {
   return EFFORT_LEVELS.includes(rawEffort) ? rawEffort : DEFAULT_EFFORT;
@@ -148,26 +126,14 @@ const VIBE_HOME_PREFIX = 'behavior-bench-vibe-home-';
 // fixture paths are repository-relative, so the scratch cwd must sit inside the
 // checkout. The state tree is ignored, unlike a folder at the repository root.
 const VIBE_SCRATCH_PARENT = ['.skilled', 'skills', '.state', 'behavior-bench-vibe'];
-// Cap the wrapper wait below the 480 s scenario watchdog so slot contention
-// returns the retryable exit 75 slot_timeout instead of a watchdog kill. An
-// explicitly shorter wait, such as the hermetic zero-wait test, is kept.
-const PI_SLOT_WAIT_MAX_SECONDS = 420;
-// Pi waits behind the machine-wide two-slot OpenScale lock and streams its
-// events slower, so a fixed direct-leg budget would cut a live run off.
+// Pi streams its events slower than the OpenCode route, so a fixed direct-leg budget would
+// cut a live run off.
 const PI_BUDGET_MULTIPLIER = 2;
 // OpenCode Go deep-review subagents write iteration state without emitting on
 // the parent event stream, so the route needs the same doubled window.
 const OPENCODE_GO_BUDGET_MULTIPLIER = 2;
 const DEFAULT_BUDGET_MULTIPLIER = 1;
 const LEG_LAUNCH = {};
-
-function piSlotWaitSeconds() {
-  const configured = String(process.env.OPENSCALE_SLOT_WAIT || '');
-  if (/^[0-9]+$/.test(configured) && Number(configured) < PI_SLOT_WAIT_MAX_SECONDS) {
-    return String(Number(configured));
-  }
-  return String(PI_SLOT_WAIT_MAX_SECONDS);
-}
 
 /**
  * Normalize a launch descriptor's budget multiplier to a positive finite
@@ -373,7 +339,7 @@ LEG_LAUNCH['vibe-flash'] = ({ contract, options, repoRoot }) => {
 // non-interactive child envelope rather than waiting on a documentation gate.
 /**
  * Build the Pi launch descriptor: its headless child environment and the
- * budget multiplier that offsets the slot-limited route's wait and slower
+ * budget multiplier that offsets the route's slower
  * event stream.
  *
  * @returns {{env: Object, budgetMultiplier: number}} The Pi launch overrides.
@@ -381,7 +347,6 @@ LEG_LAUNCH['vibe-flash'] = ({ contract, options, repoRoot }) => {
 function piLaunchDescriptor() {
   return {
     env: {
-      OPENSCALE_SLOT_WAIT: piSlotWaitSeconds(),
       PI_BLACKHOLE_PASSIVE: 'true',
       SYSTEM_SPEC_GATE_ENFORCE: '0',
       AI_SESSION_CHILD: '1',
@@ -390,9 +355,9 @@ function piLaunchDescriptor() {
   };
 }
 // Expose the multiplier without calling the factory, whose env is computed
-// for a real launch and also carries the bounded slot wait.
+// for a real launch.
 piLaunchDescriptor.budgetMultiplier = PI_BUDGET_MULTIPLIER;
-LEG_LAUNCH['pi-openscale-flash'] = piLaunchDescriptor;
+LEG_LAUNCH[PI_LEG] = piLaunchDescriptor;
 
 /**
  * Build the OpenCode Go launch descriptor: the route keeps the repository root
@@ -496,7 +461,7 @@ function spawnArgvForPrompt(legName, promptText, effort = DEFAULT_EFFORT) {
     if (modelAt >= 0) {
       base[modelAt + 1] = base[modelAt + 1].replace(/#(?:max|high)$/, '#' + resolvedEffort);
     }
-  } else if (legName === 'pi-openscale-flash') {
+  } else if (legName === PI_LEG) {
     const thinkingAt = base.indexOf('--thinking');
     if (thinkingAt >= 0) base[thinkingAt + 1] = resolvedEffort;
   }
@@ -595,13 +560,12 @@ const LEG_PREFLIGHT = {
       '--auto-approve',
     ],
   },
-  'pi-openscale-flash': {
+  [PI_LEG]: {
     binary: 'pi',
     versionKind: 'exact',
     version: '1.10.0',
     helpArgs: ['--help'],
     flags: ['-p', '--offline', '--model', '--thinking', '--mode'],
-    wrapper: OPENSCALE_SLOT,
   },
 };
 
@@ -2497,23 +2461,6 @@ function postconditionFailures(contract, obs) {
     .filter(({ result }) => !result || result.ok !== true);
 }
 
-/**
- * True when the Pi route's slot wrapper answered with its retryable no-slot
- * exit after printing its timeout line and before the child started: the run
- * is an environment error and the same cell is retried later rather than
- * scored. A child that exits 75 through the wrapper lacks that line and is
- * classified by its own cause.
- *
- * @param {Object} obs - Captured observation carrying leg, exit code, stdout count and stderr text.
- * @returns {boolean} Whether the run is a slot-wrapper timeout.
- */
-function isSlotTimeout(obs) {
-  if (!obs || obs.leg !== SLOT_WRAPPER_LEG || obs.exitCode !== EXIT_ENV) return false;
-  if (obs.spawnError || obs.killedBy !== 'none') return false;
-  if ((obs.stdoutNonEmptyLines || 0) > 0) return false;
-  return String(obs.stderrText || '').includes(SLOT_TIMEOUT_MARKER);
-}
-
 // First matching bucket wins, in this exact order.
 /**
  * List the failure causes an observation shows, in priority order. An environment
@@ -2524,10 +2471,6 @@ function isSlotTimeout(obs) {
  * @returns {string[]} At least one cause.
  */
 function classificationCauses(contract, obs) {
-  // Checked before the crash guard: a slot timeout exits nonzero with no stdout,
-  // which would otherwise be read as a crash instead of a retryable env error.
-  if (isSlotTimeout(obs)) return ['env_error'];
-
   const ei = contract.expected_interaction;
   const deleg = contract.expected_delegation || {};
   const isV2 = isV2Contract(contract);
@@ -4037,7 +3980,7 @@ async function runStagedOnce(args, contract, keyTreeStage, privateDir) {
     const line = redactLaunchSecrets(rawLine, launchSecrets);
     stream.write(JSON.stringify({ t, src, line }) + '\n');
     const outLines = src === 'out'
-      ? (args.leg === SLOT_WRAPPER_LEG ? extractPiEventText(line) : [line])
+      ? (args.leg === PI_LEG ? extractPiEventText(line) : [line])
       : [];
     if (src === 'out') stdoutLines.push(...outLines);
     if (line.length === 0) return;
@@ -4207,7 +4150,6 @@ async function runStagedOnce(args, contract, keyTreeStage, privateDir) {
   const causes = classificationCauses(contract, obs);
   const bucket = causes[0];
   const { primaryCause, secondaryCause, multiCauseLocked } = selectResultCauses(contract, causes);
-  const envErrorReason = isSlotTimeout(obs) ? SLOT_TIMEOUT_REASON : null;
 
   // A run is scored only once it stopped on its own; a killed, crashed or
   // quota-rejected run leaves a partial artifact that cannot be read as an answer.
@@ -4328,13 +4270,6 @@ async function runStagedOnce(args, contract, keyTreeStage, privateDir) {
     }
   }
 
-  // The outcome record states why the run is ungraded, so a slot timeout names
-  // its own retryable cause there instead of the generic env_error label. A void
-  // record keeps its key-exposure reason: a leak is the stronger finding.
-  if (envErrorReason && outcome && outcome.status === 'ungraded') {
-    outcome.reason = envErrorReason;
-  }
-
   // A quota-rejected cell has no behavior to score; nulled dimensions keep the
   // rejection text from ever entering marker or completion scoring.
   const dimensions = bucket === 'env_error'
@@ -4370,7 +4305,6 @@ async function runStagedOnce(args, contract, keyTreeStage, privateDir) {
     isolation: { clean: violations.length === 0, violations },
     terminal: { exitCode, killedBy },
     classification: bucket,
-    ...(envErrorReason ? { reason: envErrorReason } : {}),
     primaryCause,
     secondaryCause,
     multiCauseLocked,

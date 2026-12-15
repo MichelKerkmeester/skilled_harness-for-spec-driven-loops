@@ -3,7 +3,7 @@
 // ───────────────────────────────────────────────────────────────
 // A plugin's system-prompt injection never reaches the run's event stream, so
 // the only place to see it is the request OpenCode sends to the model. This
-// proxy forwards every request to the gateway unchanged and appends one JSON
+// proxy forwards every request to the provider unchanged and appends one JSON
 // line per chat request holding the system prompt, the offered tool names and
 // the tool results. Request headers, which carry the API key, are never
 // written.
@@ -17,7 +17,7 @@ import { appendFileSync } from 'node:fs';
 
 const port = Number(process.argv[2]);
 const capturePath = process.argv[3];
-const upstream = new URL(process.argv[4] || 'https://api.llmgateway.io');
+const upstream = new URL(process.argv[4] || 'https://opencode.ai');
 // Forwarded requests carry the API key, so plain HTTP is allowed only to a local
 // test upstream on this machine.
 const loopback = ['127.0.0.1', 'localhost', '[::1]'].includes(upstream.hostname);

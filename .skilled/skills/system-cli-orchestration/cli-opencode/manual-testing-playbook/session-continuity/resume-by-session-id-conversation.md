@@ -1,7 +1,7 @@
 ---
 title: "CO-057 -- Resume a specific session after restart"
 description: "This scenario validates session continuity for `CO-057`. It checks that OpenCode retains a session's fact after the runner restarts that session."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # CO-057 -- Resume a specific session after restart
@@ -48,8 +48,6 @@ Operators run the exact prompt and command sequence for `CO-057` and confirm the
   "runtimes": ["opencode"],
   "setup": [
     "if ! command -v opencode >/dev/null 2>&1; then printf '%s\\n' 'OpenCode CLI is unavailable'; exit 77; fi",
-    "if [ ! -f \"${XDG_DATA_HOME:-$HOME/.local/share}/opencode/auth.json\" ] || ! grep -Fq '\"llmgateway\"' \"${XDG_DATA_HOME:-$HOME/.local/share}/opencode/auth.json\"; then printf '%s\\n' 'OpenCode llmgateway login is unavailable'; exit 77; fi",
-    "if ! command -v curl >/dev/null 2>&1 || ! curl -sS -o /dev/null -I --max-time 10 https://api.llmgateway.io/ >/dev/null 2>&1; then printf '%s\\n' 'LLM Gateway network access is unavailable'; exit 77; fi",
     "if [ ! -f \"$CONVERSATION_REPO_ROOT/opencode.json\" ]; then printf '%s\\n' 'OpenCode project config fixture is missing'; exit 77; fi",
     "cp \"$CONVERSATION_REPO_ROOT/opencode.json\" ./opencode.json"
   ],

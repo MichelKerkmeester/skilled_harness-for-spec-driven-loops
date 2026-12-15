@@ -1,7 +1,7 @@
 ---
 title: "CO-046 -- session-handover second-turn nudge"
 description: "This scenario validates the session-handover plugin for `CO-046`. It focuses on the handoff nudge reaching a later request in the same OpenCode session."
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # CO-046 -- session-handover second-turn nudge
@@ -48,8 +48,6 @@ Operators run the exact prompt and command sequence for `CO-046` and confirm the
   "runtimes": ["opencode"],
   "setup": [
     "if ! command -v opencode >/dev/null 2>&1; then printf '%s\\n' 'OpenCode CLI is unavailable'; exit 77; fi",
-    "if [ ! -f \"${XDG_DATA_HOME:-$HOME/.local/share}/opencode/auth.json\" ] || ! grep -Fq '\"llmgateway\"' \"${XDG_DATA_HOME:-$HOME/.local/share}/opencode/auth.json\"; then printf '%s\\n' 'OpenCode llmgateway login is unavailable'; exit 77; fi",
-    "if ! command -v curl >/dev/null 2>&1 || ! curl -sS -o /dev/null -I --max-time 10 https://api.llmgateway.io/ >/dev/null 2>&1; then printf '%s\\n' 'LLM Gateway network access is unavailable'; exit 77; fi",
     "if [ ! -f \"$CONVERSATION_REPO_ROOT/opencode.json\" ]; then printf '%s\\n' 'OpenCode project config fixture is missing'; exit 77; fi",
     "if [ ! -f \"$CONVERSATION_REPO_ROOT/.opencode/plugins/session-handover.js\" ] || [ ! -f \"$CONVERSATION_REPO_ROOT/.opencode/plugins/lib/v2-bridge.js\" ] || [ ! -d \"$CONVERSATION_REPO_ROOT/.opencode/hooks/session-handover/lib\" ] || [ ! -d \"$CONVERSATION_REPO_ROOT/.opencode/hooks/shared\" ] || [ ! -d \"$CONVERSATION_REPO_ROOT/.opencode/hooks/goal/lib\" ] || [ ! -d \"$CONVERSATION_REPO_ROOT/.opencode/node_modules/zod\" ]; then printf '%s\\n' 'session-handover plugin fixtures are missing'; exit 77; fi",
     "mkdir -p .opencode/plugins/lib .opencode/hooks/session-handover/lib .opencode/hooks/shared .opencode/hooks/goal/lib node_modules && cp \"$CONVERSATION_REPO_ROOT/opencode.json\" ./opencode.json && cp \"$CONVERSATION_REPO_ROOT/.opencode/plugins/session-handover.js\" .opencode/plugins/ && cp \"$CONVERSATION_REPO_ROOT/.opencode/plugins/lib/v2-bridge.js\" .opencode/plugins/lib/ && cp -R \"$CONVERSATION_REPO_ROOT/.opencode/hooks/session-handover/lib/.\" .opencode/hooks/session-handover/lib/ && cp -R \"$CONVERSATION_REPO_ROOT/.opencode/hooks/shared/.\" .opencode/hooks/shared/ && cp -R \"$CONVERSATION_REPO_ROOT/.opencode/hooks/goal/lib/.\" .opencode/hooks/goal/lib/ && cp -R \"$CONVERSATION_REPO_ROOT/.opencode/node_modules/zod\" node_modules/zod"

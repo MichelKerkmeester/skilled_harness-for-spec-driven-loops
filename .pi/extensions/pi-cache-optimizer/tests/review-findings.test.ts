@@ -1159,7 +1159,7 @@ describe('DeepSeek compat classification', () => {
       requiresReasoningContentOnAssistantMessages: true,
     });
 
-    const text = internals.buildDeepSeekCompatWarningText('llmgateway/deepseek-v4.1-flash', [
+    const text = internals.buildDeepSeekCompatWarningText('opencode-go/deepseek-v4.1-flash', [
       'sendSessionAffinityHeaders',
       'requiresReasoningContentOnAssistantMessages',
     ]);

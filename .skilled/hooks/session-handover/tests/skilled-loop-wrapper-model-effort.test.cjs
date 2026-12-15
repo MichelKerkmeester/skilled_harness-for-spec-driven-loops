@@ -129,7 +129,7 @@ test('opencode relaunch drops -m because its root command has no model flag', (t
 
 test('opencode relaunch carries the sender model through OPENCODE_CONFIG_CONTENT', (t) => {
   const sandbox = createSandbox(t);
-  const model = 'llmgateway/deepseek-v4.1-flash';
+  const model = 'opencode-go/deepseek-v4.1-flash';
   const { recordPath, handoffPath } = installRuntimeStub(sandbox, {
     markers: '1',
     RECORD_MODEL: model,
@@ -151,7 +151,7 @@ test('opencode model carry keeps the operator config text it merges into', (t) =
   const base = '{"theme":"tokyonight","agent":{"build":{"temperature":0.2}}}';
   const { recordPath } = installRuntimeStub(sandbox, {
     markers: '1',
-    RECORD_MODEL: 'llmgateway/deepseek-v4.1-flash',
+    RECORD_MODEL: 'opencode-go/deepseek-v4.1-flash',
     OPENCODE_CONFIG_CONTENT: base,
   });
   const result = runWrapper(sandbox, ['opencode', 'p']);
@@ -162,7 +162,7 @@ test('opencode model carry keeps the operator config text it merges into', (t) =
   const carried = JSON.parse(records[1].env.OPENCODE_CONFIG_CONTENT);
   assert.equal(carried.theme, 'tokyonight');
   assert.equal(carried.agent.build.temperature, 0.2);
-  assert.equal(carried.agent.build.model, 'llmgateway/deepseek-v4.1-flash');
+  assert.equal(carried.agent.build.model, 'opencode-go/deepseek-v4.1-flash');
 });
 
 test('opencode model carry leaves config text it cannot parse untouched', (t) => {
@@ -170,7 +170,7 @@ test('opencode model carry leaves config text it cannot parse untouched', (t) =>
   const base = '{ // the operator writes JSONC\n "theme": "tokyonight" }';
   const { recordPath } = installRuntimeStub(sandbox, {
     markers: '1',
-    RECORD_MODEL: 'llmgateway/deepseek-v4.1-flash',
+    RECORD_MODEL: 'opencode-go/deepseek-v4.1-flash',
     OPENCODE_CONFIG_CONTENT: base,
   });
   const result = runWrapper(sandbox, ['opencode', 'p']);
@@ -187,7 +187,7 @@ test('opencode settings read the latest assistant model from the session store',
   database.exec('CREATE TABLE session_message (id TEXT, session_id TEXT, type TEXT, seq INTEGER, data TEXT)');
   const insert = database.prepare('INSERT INTO session_message VALUES (?, ?, ?, ?, ?)');
   const row = (providerID, id) => JSON.stringify({ model: { providerID, id, variant: 'max' } });
-  insert.run('m1', 'ses_one', 'assistant', 1, row('llmgateway', 'deepseek-v4.1-flash-1017'));
+  insert.run('m1', 'ses_one', 'assistant', 1, row('mistral', 'deepseek-v4-1-flash-1017'));
   insert.run('m2', 'ses_one', 'assistant', 2, row('opencode-go', 'deepseek-v4-flash'));
   insert.run('m3', 'ses_one', 'user', 3, row('ignored', 'user-row'));
   database.close();

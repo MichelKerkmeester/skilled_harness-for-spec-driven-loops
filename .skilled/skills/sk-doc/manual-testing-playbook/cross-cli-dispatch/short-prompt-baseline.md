@@ -10,7 +10,7 @@ expected_workflow_mode: sk-create-changelog
 expected_leaf_resources:
   - workflow_mode: sk-create-changelog
     leaf_resource_id: assets/changelog-template.md
-version: 2.1.2.0
+version: 2.1.3.0
 ---
 
 # SD-010: Short-Prompt Baseline (CHANGELOG)
@@ -91,7 +91,7 @@ Re-read `ROUTER.md` section 3 `INTENT_SIGNALS` / `RESOURCE_MAP` and intent keywo
 **Cross-CLI Variants**
 
 - **cli-opencode (gpt-5.5/high/fast)**: foreground baseline; record dispatch latency.
-- **cli-opencode (opencode-go/deepseek-v4-pro)**: foreground baseline; record latency.
+- **cli-opencode (opencode-go/deepseek-v4.1-flash)**: foreground baseline; record latency.
 
 **Success Criteria**
 

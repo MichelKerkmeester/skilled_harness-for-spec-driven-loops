@@ -1068,7 +1068,7 @@ describe('executor-audit: cli-pi environment filter', () => {
     const nextEnv = buildExecutorDispatchEnv(cliPiExecutor(), {
       PATH: '/usr/bin',
       PI_BLACKHOLE_PASSIVE: 'true',
-      LLMGATEWAY_API_KEY: 'gateway-secret',
+      PROVIDER_API_KEY: 'provider-secret',
       PI_BLACKHOLE_PASSIVE_EXTRA: 'not-listed',
       UNLISTED_PROBE_VAR: 'should-not-pass',
     });
@@ -1076,9 +1076,9 @@ describe('executor-audit: cli-pi environment filter', () => {
     expect(nextEnv).toMatchObject({
       PATH: '/usr/bin',
       PI_BLACKHOLE_PASSIVE: 'true',
-      LLMGATEWAY_API_KEY: 'gateway-secret',
       SPECKIT_CLI_DISPATCH_STACK: 'cli-pi',
     });
+    expect(nextEnv.PROVIDER_API_KEY).toBeUndefined();
     expect(nextEnv.PI_BLACKHOLE_PASSIVE_EXTRA).toBeUndefined();
     expect(nextEnv.UNLISTED_PROBE_VAR).toBeUndefined();
   });
