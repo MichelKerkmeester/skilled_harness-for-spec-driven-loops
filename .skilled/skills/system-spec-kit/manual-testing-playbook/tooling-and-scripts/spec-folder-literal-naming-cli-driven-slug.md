@@ -1,7 +1,7 @@
 ---
 title: "PHASE-008 -- Spec-folder literal naming (CLI-driven slug proposal)"
 description: "Verify that external CLI agents presented with an ambiguous spec task propose phase names containing specific subject tokens, not generic placeholders, per the YAML 'Generate LITERAL phase names' activity in Packet 012 REQ-001 and REQ-002."
-version: 1.6.3.0
+version: 1.6.4.0
 id: tooling-and-scripts-spec-folder-literal-naming-cli-driven-slug
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -80,7 +80,7 @@ Do NOT execute create.sh. Do NOT scaffold the folder. Return only the JSON.
 
 ```bash
 cd "$REPO_ROOT" && opencode run --standalone \
-  -m llmgateway/deepseek-v4.1-flash-1017#max \
+  -m opencode-go/deepseek-v4.1-flash#max \
   --format json \
   "$(cat <<'PROMPT'
 You are an AI coding agent connected to the system-spec-kit MCP. The operator has asked you to plan work for the following task using /speckit:plan :with-phases (3 phases):
@@ -107,7 +107,7 @@ The `cli-opencode` block above is the primary dispatch path. For a second seat o
 
 ```bash
 cd "$REPO_ROOT" && opencode run --standalone \
-  -m llmgateway/deepseek-v4.1-flash-1017#high \
+  -m opencode-go/deepseek-v4.1-flash#high \
   --format json \
   "$(cat <<'PROMPT'
 You are an AI coding agent connected to the system-spec-kit MCP. The operator has asked you to plan work for the following task using /speckit:plan :with-phases (3 phases):
@@ -132,7 +132,7 @@ PROMPT
 
 ```bash
 cd "$REPO_ROOT" && opencode run --standalone \
-  -m llmgateway/deepseek-v4.1-flash-1017#high \
+  -m opencode-go/deepseek-v4.1-flash#high \
   --format json \
   "You are an AI coding agent connected to the system-spec-kit MCP. The operator has asked you to plan work for the following task using /speckit:plan :with-phases (3 phases):
 

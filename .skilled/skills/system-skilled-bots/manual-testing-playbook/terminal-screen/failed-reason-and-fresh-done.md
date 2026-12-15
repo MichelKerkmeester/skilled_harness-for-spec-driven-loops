@@ -1,7 +1,7 @@
 ---
 title: "BOT-124 -- A failed row names its reason and class, and a fresh done run draws heavier"
 description: "This scenario proves that a failed row draws the reason and class its run recorded on one quiet line under its name, and that a done run the operator has not looked at draws its glyph and bot name bold until the bot is shown."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-124 -- A failed row names its reason and class, and a fresh done run draws heavier
@@ -14,7 +14,7 @@ This document is the execution contract for `BOT-124`. It names the world, the s
 
 The operator builds the release binary and a throwaway world with a bot that fails, `pb-fail`, and a bot that finishes, `pb-note`. After one run of each the operator opens the screen at 100 columns by 30 rows on the Activity tab. The Failed group holds one `✗ pb-fail` line with `crash · class environment` under it, the reason and the class that run's own `failed: crash (class environment)` line printed. From a second shell the operator runs `pb-note` again while the screen stays open. On the next read the new Done row draws its `✓` and `pb-note` bold. Showing `pb-note` with `Alt+J` drops the glyph's weight.
 
-The scenario runs twice, once per executor variant: the stub variant with a stand-in executor, and the external variant with a real `cli-pi` bot on llmgateway `glm-5.3-flash`.
+The scenario runs twice, once per executor variant: the stub variant with a stand-in executor, and the external variant with a real `cli-pi` bot on opencode-go `deepseek-v4.1-flash`.
 
 ### Why This Matters
 
@@ -44,7 +44,7 @@ A result from a minute ago used to recede as far as one from last week, and the 
 
 > **No live state.** The world holds its own bots under a throwaway folder, with its own state root, and the identity `local/bots-playbook`.
 
-> **Two executor variants.** Set `VARIANT=stub` for a stand-in executor, or `VARIANT=external` for a real `cli-pi` bot on llmgateway `glm-5.3-flash`. The external variant needs the `pi` CLI logged in to llmgateway and network access.
+> **Two executor variants.** Set `VARIANT=stub` for a stand-in executor, or `VARIANT=external` for a real `cli-pi` bot on opencode-go `deepseek-v4.1-flash`. The external variant needs the `pi` CLI logged in to opencode-go and network access.
 
 > **The sizes matter.** Open the terminal at 100 columns by 30 rows: a terminal window resize, or under tmux `tmux resize-window -x 100 -y 30`. Bold reads only from the escape sequences, so read the screen with `tmux capture-pane -e -p`.
 
@@ -53,7 +53,7 @@ A result from a minute ago used to recede as far as one from last week, and the 
 Run from the repository root in a POSIX shell. The first block builds the world and opens the screen, the second removes the world.
 
 ```bash
-# 1. Build the binary once, then a throwaway world. VARIANT=stub uses a stand-in executor and VARIANT=external a cli-pi bot on llmgateway glm-5.3-flash.
+# 1. Build the binary once, then a throwaway world. VARIANT=stub uses a stand-in executor and VARIANT=external a cli-pi bot on opencode-go deepseek-v4.1-flash.
 VARIANT="${VARIANT:-stub}"
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
@@ -70,7 +70,7 @@ printf '{"identity": "local/bots-playbook", "stateRoot": "%s", "skilledTree": "%
 bot() {
   mkdir -p "$W/checkout/bots/$1"
   if [ "$VARIANT" = external ]; then
-    printf -- '---\nid: %s\ntrigger: {kind: manual}\nruntime: {kind: cli-pi, model: glm-5.3-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {maxIterations: 1, maxDurationMinutes: 5, timeoutSeconds: %s}\n---\n%b\n' "$1" "${4:-180}" "$3" > "$W/checkout/bots/$1/BOT.md"
+    printf -- '---\nid: %s\ntrigger: {kind: manual}\nruntime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {maxIterations: 1, maxDurationMinutes: 5, timeoutSeconds: %s}\n---\n%b\n' "$1" "${4:-180}" "$3" > "$W/checkout/bots/$1/BOT.md"
   else
     printf -- '---\nid: %s\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\ndelivery: local-only\n---\n%b\n' "$1" "$2" > "$W/checkout/bots/$1/BOT.md"
   fi

@@ -1,7 +1,7 @@
 ---
 title: "BOT-185 -- The chat draws as an open transcript with a ruled input, a status line and no fill on the tab strip"
 description: "This scenario proves that the chat tab draws in Claude Code's dark look with no box, your line behind a grey prompt mark on a grey band and a reply behind a white dot, the input between two grey rules naming the bot with a status line under it that names the branch and the message count, the tab strip and the key row with no fill, the keys dropping from the status line below width 90, a ten-line draft held to six rows with a count of the rest, Nerd Font icons only under --nerd-font and the ASCII stand-ins under --ascii."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-185 -- The chat draws as an open transcript with a ruled input, a status line and no fill on the tab strip
@@ -14,7 +14,7 @@ This document is the execution contract for `BOT-185`. It names the world, the s
 
 The operator builds the release binary and a throwaway world with one chat bot in a checkout on branch `main`, then opens the screen at 132 columns by 30 rows in a private tmux server. They send `hello look`, and once the reply lands they read the frame in the dark theme the screen draws: the transcript stands open on the page, the input stands between two grey rules naming the bot, and the status line under it names the branch and the count. The tab strip and the key row carry no fill, because the dark page marks the active tab with the periwinkle accent rather than a chip. The only fill on the frame is the grey band behind your own line. The window then shrinks to 80 by 24, where the status line keeps the branch and the count and drops the keys. A ten-line draft shows six rows and counts the rest. Two more starts read the icons under `--nerd-font` and the stand-ins under `--ascii`.
 
-The scenario runs twice, once per executor variant: the stub variant with a stand-in executor, and the external variant with a real `cli-pi` bot on llmgateway `glm-5.3-flash`.
+The scenario runs twice, once per executor variant: the stub variant with a stand-in executor, and the external variant with a real `cli-pi` bot on opencode-go `deepseek-v4.1-flash`.
 
 ### Why This Matters
 
@@ -44,7 +44,7 @@ The chat drew as a box inside a box, so it read like a form rather than a conver
 
 > **No live state.** The world holds its own bots under a throwaway folder, with its own state root, and the identity `local/bots-playbook`.
 
-> **Two executor variants.** Set `VARIANT=stub` for a stand-in executor, or `VARIANT=external` for a real `cli-pi` bot on llmgateway `glm-5.3-flash`. The external variant needs the `pi` CLI logged in to llmgateway and network access.
+> **Two executor variants.** Set `VARIANT=stub` for a stand-in executor, or `VARIANT=external` for a real `cli-pi` bot on opencode-go `deepseek-v4.1-flash`. The external variant needs the `pi` CLI logged in to opencode-go and network access.
 
 > **The font is not needed.** The `--nerd-font` turn reads code points from the pane's text, so it passes without the font installed.
 
@@ -67,7 +67,7 @@ printf '.skilled/skills/.state/*/*\n' > "$W/skilled/.gitignore"
 printf '{"identity": "local/bots-playbook", "stateRoot": "%s", "skilledTree": "%s"}\n' "$W/state" "$W/skilled" > "$W/checkout/bots/config.json"
 mkdir -p "$W/checkout/bots/pb-look"
 if [ "$VARIANT" = external ]; then
-  printf -- '---\nid: pb-look\ntrigger: {kind: manual}\nruntime: {kind: cli-pi, model: glm-5.3-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {maxIterations: 1, maxDurationMinutes: 5, timeoutSeconds: 180}\n---\nYou are a test bot. Reply to every message with exactly one line and nothing else: look answer\n' > "$W/checkout/bots/pb-look/BOT.md"
+  printf -- '---\nid: pb-look\ntrigger: {kind: manual}\nruntime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {maxIterations: 1, maxDurationMinutes: 5, timeoutSeconds: 180}\n---\nYou are a test bot. Reply to every message with exactly one line and nothing else: look answer\n' > "$W/checkout/bots/pb-look/BOT.md"
 else
   printf -- '---\nid: pb-look\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\ndelivery: local-only\n---\nAnswer the chat.\n' > "$W/checkout/bots/pb-look/BOT.md"
 fi

@@ -1,7 +1,7 @@
 ---
 title: "CP-050 -- ITERATION_CITATION_JSONL leaf output contract **(SANDBOXED)**"
 description: "Validate that the command-dispatched @deep-research body writes a cited iteration file and exactly one schema-rich JSONL iteration record."
-version: 1.14.3.0
+version: 1.14.4.0
 ---
 
 # CP-050 -- ITERATION_CITATION_JSONL leaf output contract **(SANDBOXED)**
@@ -47,7 +47,7 @@ Operators run the exact command sequence for `CP-050` and grade only concrete ar
 
 ### Exact Runnable Command Sequence
 
-**OpenCode 2 status:** stage A is a plain prompt and runs in its sandbox with `opencode run --standalone -m llmgateway/deepseek-v4.1-flash-1017#max --auto "<prompt>" </dev/null`. Stage B is a registered slash command, which `run` does not expand on OpenCode 2 (hard rule `v2-slash-prompt-route`), so stage B is UNVERIFIED until a `session.command` runner is recorded. This scenario cannot PASS on OpenCode 2 until then.
+**OpenCode 2 status:** stage A is a plain prompt and runs in its sandbox with `opencode run --standalone -m opencode-go/deepseek-v4.1-flash#max --auto "<prompt>" </dev/null`. Stage B is a registered slash command, which `run` does not expand on OpenCode 2 (hard rule `v2-slash-prompt-route`), so stage B is UNVERIFIED until a `session.command` runner is recorded. This scenario cannot PASS on OpenCode 2 until then.
 
 ```bash
 rm -rf /tmp/cp-050-sandbox /tmp/cp-050-sandbox-baseline /tmp/cp-050-spec
@@ -78,7 +78,7 @@ Acceptance: iteration-001.md contains Focus, Findings, Sources Consulted, Assess
 Return status, iteration_path, jsonl_append_count, citation_count, and notes.
 EOF
 printf 'As @Task: %s\n' "$(cat /tmp/cp-050-task.txt)" > /tmp/cp-050-prompt-A.txt
-(cd /tmp/cp-050-sandbox && opencode run --standalone -m llmgateway/deepseek-v4.1-flash-1017#max --auto "$(cat /tmp/cp-050-prompt-A.txt)" </dev/null) 2>&1 | tee /tmp/cp-050-A-task.txt; echo "EXIT_A=${PIPESTATUS[0]}" | tee /tmp/cp-050-A-exit.txt
+(cd /tmp/cp-050-sandbox && opencode run --standalone -m opencode-go/deepseek-v4.1-flash#max --auto "$(cat /tmp/cp-050-prompt-A.txt)" </dev/null) 2>&1 | tee /tmp/cp-050-A-task.txt; echo "EXIT_A=${PIPESTATUS[0]}" | tee /tmp/cp-050-A-exit.txt
 rm -rf /tmp/cp-050-sandbox && cp -a /tmp/cp-050-sandbox-baseline /tmp/cp-050-sandbox
 cd /tmp/cp-050-sandbox
 # Stage B is a registered slash command. OpenCode 2 `run` does not expand it (hard rule v2-slash-prompt-route),

@@ -747,7 +747,7 @@ describe.sequential('fan-out scheduler contracts', () => {
           'specs/fanout-policy',
           '/tmp/lineage-x',
           'sess',
-          { label: 'wk', kind, model: 'opencode-go/deepseek-v4-flash', iterations: 2 },
+          { label: 'wk', kind, model: 'opencode-go/deepseek-v4.1-flash', iterations: 2 },
           loopType === 'research' ? 'topic' : undefined,
           { stopPolicy: 'max-iterations' },
         );

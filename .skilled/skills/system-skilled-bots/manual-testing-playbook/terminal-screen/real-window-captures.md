@@ -1,7 +1,7 @@
 ---
 title: "BOT-095 -- The seven main screens captured by hand from a real terminal window"
 description: "This scenario proves that the seven main screens of the terminal screen can be shot by hand from a 140 by 40 macOS Terminal window, that each of the seven frames holds the rows its published picture holds, and that the seven pictures land in the skill's capture set under the window- prefix the set's index gives a real-window shot."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-095 -- The seven main screens captured by hand from a real terminal window
@@ -48,7 +48,7 @@ Taking it by hand costs a second check, because a hand-taken picture can be of t
 
 > **A real terminal for the block.** Run this from a real interactive terminal, never from inside an AI runtime session, because the recursion guard fails a run or a chat send whose process ancestry names an executor. A run reports that with exit `3`, and a chat send reports it as a failed run with exit `1`.
 
-> **Executor stand-in.** `EXECUTOR=stub`, the default, puts the shipped test executor first on `PATH`, so `runtime: {kind: cli-codex}` resolves to a stub that never calls a model: the asking bot parks on its decision line and the chat bot answers `stub done`. `EXECUTOR=pi` gives the chat bot `runtime: {kind: cli-pi, model: glm-5.3-flash}` with the budget line the live chat scenario carries, leaves `HOME` exactly as it is so the child authenticates from the operator's own Pi config, and prints the three `pi` preconditions before the park. The asking bot stays on the stub either way, so the parked item is one frame whatever the chat bot's route is. Under `pi` the world's `PATH` also carries the `pi` binary's own folder, because a send inherits that `PATH` and would not find the command otherwise.
+> **Executor stand-in.** `EXECUTOR=stub`, the default, puts the shipped test executor first on `PATH`, so `runtime: {kind: cli-codex}` resolves to a stub that never calls a model: the asking bot parks on its decision line and the chat bot answers `stub done`. `EXECUTOR=pi` gives the chat bot `runtime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}` with the budget line the live chat scenario carries, leaves `HOME` exactly as it is so the child authenticates from the operator's own Pi config, and prints the three `pi` preconditions before the park. The asking bot stays on the stub either way, so the parked item is one frame whatever the chat bot's route is. Under `pi` the world's `PATH` also carries the `pi` binary's own folder, because a send inherits that `PATH` and would not find the command otherwise.
 
 > **The size is exact.** Every headless frame and every window shot is 140 columns by 40 rows, which is the grid the published pictures were taken at. A window one column or one row away draws a neighbouring layout and is not the same picture.
 
@@ -86,7 +86,7 @@ printf '{"identity": "local/bots-playbook", "stateRoot": "%s", "skilledTree": "%
 PI_DIR=""
 if [ "$EXECUTOR" = pi ]; then
   PENV_HOME=""; CAP_HOME="$HOME"; PI_DIR="$(dirname "$(command -v pi)"):"
-  printf -- '---\nid: pb-chat\ntrigger: {kind: manual}\nruntime: {kind: cli-pi, model: glm-5.3-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {maxIterations: 1, maxDurationMinutes: 5, timeoutSeconds: 180}\n---\nAnswer the chat.\n' > "$W/checkout/bots/pb-chat/BOT.md"
+  printf -- '---\nid: pb-chat\ntrigger: {kind: manual}\nruntime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {maxIterations: 1, maxDurationMinutes: 5, timeoutSeconds: 180}\n---\nAnswer the chat.\n' > "$W/checkout/bots/pb-chat/BOT.md"
 else
   PENV_HOME="HOME=$W/acct"; CAP_HOME="$W/acct"
   printf -- '---\nid: pb-chat\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\ndelivery: local-only\n---\nAnswer the chat.\n' > "$W/checkout/bots/pb-chat/BOT.md"
@@ -102,8 +102,8 @@ pui() { penv TERM="${TERM:-xterm-256color}" "$UI" --repo "$W/checkout" --skilled
 pui_empty() { penv_empty TERM="${TERM:-xterm-256color}" "$UI" --repo "$W/empty" --skilled-tree "$REPO_ROOT" "$@"; }
 if [ "$EXECUTOR" = pi ]; then
   command -v pi; echo "exit=$?"
-  pi auth check --provider llmgateway; echo "exit=$?"
-  pi --list-models glm-5.3-flash 2>/dev/null | grep -c '^llmgateway'; echo "exit=$?"
+  pi auth check --provider opencode-go; echo "exit=$?"
+  pi --list-models deepseek-v4.1-flash 2>/dev/null | grep -c '^opencode-go'; echo "exit=$?"
 fi
 # 2. Park one item with the asking bot, then send hello to the chat bot, so the screen opens on the
 #    chat bot with the item waiting and the transcript already holding both turns.

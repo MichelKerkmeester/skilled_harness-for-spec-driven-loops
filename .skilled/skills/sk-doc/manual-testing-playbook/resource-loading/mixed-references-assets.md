@@ -13,7 +13,7 @@ expected_leaf_resources:
     leaf_resource_id: references/README.md
   - workflow_mode: sk-create-readme
     leaf_resource_id: assets/readme-template.md
-version: 2.1.2.0
+version: 2.1.3.0
 ---
 
 # SD-006: Mixed References + Assets Resource Loading (README)
@@ -95,7 +95,7 @@ Re-read `ROUTER.md` section 3 `INTENT_SIGNALS` / `RESOURCE_MAP` and intent keywo
 **Cross-CLI Variants**
 
 - **cli-opencode (gpt-5.5/high/fast)**: foreground OK; produces filled scaffold inline.
-- **cli-opencode (opencode-go/deepseek-v4-pro)**: compact README; verify section completeness.
+- **cli-opencode (opencode-go/deepseek-v4.1-flash)**: compact README; verify section completeness.
 
 **Success Criteria**
 

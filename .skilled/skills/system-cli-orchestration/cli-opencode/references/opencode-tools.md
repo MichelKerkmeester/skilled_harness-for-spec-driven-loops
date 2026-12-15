@@ -9,7 +9,7 @@ trigger_phrases:
   - "opencode vs sibling cli skills"
 importance_tier: normal
 contextType: general
-version: 1.4.19.0
+version: 1.4.20.0
 ---
 
 # OpenCode CLI - Unique Capabilities
@@ -69,12 +69,12 @@ A Claude Code CLI dispatch via `claude -p "<prompt>"` runs raw Claude with no pl
 
 ```bash
 cd "$REPO_ROOT" && opencode run --standalone \
-  -m openscale/deepseek/deepseek-v4.1-flash#max \
+  -m opencode-go/deepseek-v4.1-flash#max \
   --format json \
   "Analyze the skill-advisor daemon health using spec_kit_skill_advisor_status, then propose three improvements with concrete file:line citations." </dev/null
 ```
 
-The effort level rides the model id as a `#<level>` suffix and the working directory moves into a `cd`. OpenCode 2.0.32 listed no `opencode-go` provider on this machine (2.3.2 listed `opencode-go/` ids on 2026-11-19), so confirm that `opencode models --standalone` lists the `<provider>/` prefix of the model you pass to `-m`, before the first dispatch (a 2.0.32 run used `llmgateway/deepseek-v4.1-flash-1017#max`). On OpenCode 2.0.32, `--agent <slug>` runs the session as that agent, but these examples omit it and use the default agent.
+The effort level rides the model id as a `#<level>` suffix and the working directory moves into a `cd`. OpenCode 2.0.32 listed no `opencode-go` provider on this machine (2.3.2 listed `opencode-go/` ids on 2026-11-19), so confirm that `opencode models --standalone` lists the `<provider>/` prefix of the model you pass to `-m`, before the first dispatch (a 2.0.32 run used `opencode-go/deepseek-v4.1-flash#max`). On OpenCode 2.0.32, `--agent <slug>` runs the session as that agent, but these examples omit it and use the default agent.
 
 Whether the dispatched session loads the `system-skilled-advisor` skill, calls `spec_kit_skill_advisor_status` (a plugin tool), inspects the daemon state, and writes the proposal back through the normal `/speckit:save` continuity pipeline is unverified on OpenCode 2.0.32.
 
@@ -101,7 +101,7 @@ The skill's smart router gates this use case behind ADR-001's self-invocation si
 ```bash
 # Start a headless server with `opencode serve`, then dispatch into it
 cd "$REPO_ROOT" && opencode run --server http://127.0.0.1:4096 \
-  -m openscale/deepseek/deepseek-v4.1-flash#max \
+  -m opencode-go/deepseek-v4.1-flash#max \
   --format json \
   "Research one open question for the approved spec folder and write the findings to scratch/iteration-N.md." </dev/null
 ```
@@ -123,7 +123,7 @@ External runtimes (Claude Code, OpenCode, Copilot) parse the event stream increm
 ```bash
 cd /repo && opencode run --standalone \
   --format json \
-  -m openscale/deepseek/deepseek-v4.1-flash#max \
+  -m opencode-go/deepseek-v4.1-flash#max \
   "<prompt>" </dev/null 2>/dev/null | while IFS= read -r line; do
     type=$(echo "$line" | jq -r '.type')
     case "$type" in
@@ -151,7 +151,7 @@ Sibling cli-* skills that have agent equivalents (cli-claude-code's `--agent` fl
 ```bash
 cd /repo && opencode run --standalone \
   --agent deep-review \
-  -m openscale/deepseek/deepseek-v4.1-flash#max \
+  -m opencode-go/deepseek-v4.1-flash#max \
   --format json \
   "Run iteration 3 of the deep-review loop for the approved spec folder. State file: review/deep-review-state.jsonl." </dev/null
 ```
@@ -175,7 +175,7 @@ A calling AI in one repo (e.g. a sibling project) can dispatch into a different 
 ```bash
 # From a session in repo A, dispatch into repo B's runtime
 cd /path/to/other-repo && opencode run --standalone \
-  -m openscale/deepseek/deepseek-v4.1-flash#max \
+  -m opencode-go/deepseek-v4.1-flash#max \
   --format json \
   "Use Barter's spec-kit to draft a Level 1 spec for the X feature. Save context after." </dev/null
 ```

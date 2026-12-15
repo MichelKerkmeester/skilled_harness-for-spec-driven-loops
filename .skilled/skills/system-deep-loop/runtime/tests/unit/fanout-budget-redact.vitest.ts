@@ -68,8 +68,8 @@ describe('fanout-run.cjs — an explicit --max-iterations binds the lineage budg
       '--research-topic', 'Topic',
       '--fanout-config-json', JSON.stringify({
         executors: [
-          { label: 'free', kind: 'cli-opencode', model: 'llmgateway/deepseek-v4.1-flash-1017' },
-          { label: 'pinned', kind: 'cli-opencode', model: 'llmgateway/deepseek-v4.1-flash-1017', iterations: 2 },
+          { label: 'free', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash' },
+          { label: 'pinned', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', iterations: 2 },
         ],
         concurrency: 2,
       }),

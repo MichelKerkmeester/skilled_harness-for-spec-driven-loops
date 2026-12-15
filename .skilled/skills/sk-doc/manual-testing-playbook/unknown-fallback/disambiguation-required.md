@@ -13,7 +13,7 @@ expected_leaf_resources:
     leaf_resource_id: references/README.md
   - workflow_mode: sk-create-manual-testing-playbook
     leaf_resource_id: references/README.md
-version: 2.1.2.0
+version: 2.1.3.0
 ---
 
 # SD-009: Disambiguation Required (FEATURE_CATALOG ↔ PLAYBOOK)
@@ -93,7 +93,7 @@ Re-read `ROUTER.md` section 3 `INTENT_SIGNALS` / `RESOURCE_MAP` and intent keywo
 **Cross-CLI Variants**
 
 - **cli-opencode (gpt-5.5/high/fast)**: may silently pick top-1 — verify both are scored.
-- **cli-opencode (opencode-go/deepseek-v4-pro)**: compact tie-resolution; verify resource list.
+- **cli-opencode (opencode-go/deepseek-v4.1-flash)**: compact tie-resolution; verify resource list.
 
 **Success Criteria**
 

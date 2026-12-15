@@ -1,7 +1,7 @@
 ---
 title: "BOT-126 -- A chat reply draws quotes, task items, tables and rules as structure"
 description: "This scenario proves that a chat reply draws a block quote behind a bar, task items with a done or idle mark, a table aligned under a bold header with a rule and no pipes, and a thematic break as a rule."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # BOT-126 -- A chat reply draws quotes, task items, tables and rules as structure
@@ -14,7 +14,7 @@ This document is the execution contract for `BOT-126`. It names the world, the s
 
 The operator builds the release binary and a throwaway world with one chat bot whose reply is a fixed markdown text: a table, a block quote, two task items and a `---` line. The operator opens the screen at 132 columns by 30 rows, sends `report`, waits for the reply and reads it. The table draws `Percentile  Legacy worker  Queue v2` over a rule of `─` with aligned rows and no `|`. The quote draws `▎ Fewer handoffs, smaller diffs.`. The task items draw `✓ Shadow mode enabled` and `○ Canary tenants selected`. The `---` draws as a rule. Under `--ascii` the bar is `|`, the marks `+` and `.` and the rules `-`.
 
-The scenario runs twice, once per executor variant: the stub variant with a stand-in executor, and the external variant with a real `cli-pi` bot on llmgateway `glm-5.3-flash`.
+The scenario runs twice, once per executor variant: the stub variant with a stand-in executor, and the external variant with a real `cli-pi` bot on opencode-go `deepseek-v4.1-flash`.
 
 ### Why This Matters
 
@@ -44,7 +44,7 @@ A reply with a table or a quote used to draw the pipes, the `>` and the brackets
 
 > **No live state.** The world holds its own bots under a throwaway folder, with its own state root, and the identity `local/bots-playbook`.
 
-> **Two executor variants.** Set `VARIANT=stub` for a stand-in executor, or `VARIANT=external` for a real `cli-pi` bot on llmgateway `glm-5.3-flash`. The external variant needs the `pi` CLI logged in to llmgateway and network access.
+> **Two executor variants.** Set `VARIANT=stub` for a stand-in executor, or `VARIANT=external` for a real `cli-pi` bot on opencode-go `deepseek-v4.1-flash`. The external variant needs the `pi` CLI logged in to opencode-go and network access.
 
 > **The sizes matter.** Open the terminal at 132 columns by 30 rows: a terminal window resize, or under tmux `tmux resize-window -x 132 -y 30`. A table wider than the reply keeps its rows as typed, so the width matters. On the external variant a model that rewords the reply passes only if it kept the four blocks; a model that drops them is SKIP with that note.
 
@@ -53,7 +53,7 @@ A reply with a table or a quote used to draw the pipes, the `>` and the brackets
 Run from the repository root in a POSIX shell. The first block builds the world and opens the screen, the second removes the world.
 
 ```bash
-# 1. Build the binary once, then a throwaway world. VARIANT=stub uses a stand-in executor and VARIANT=external a cli-pi bot on llmgateway glm-5.3-flash.
+# 1. Build the binary once, then a throwaway world. VARIANT=stub uses a stand-in executor and VARIANT=external a cli-pi bot on opencode-go deepseek-v4.1-flash.
 VARIANT="${VARIANT:-stub}"
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
@@ -70,7 +70,7 @@ printf '{"identity": "local/bots-playbook", "stateRoot": "%s", "skilledTree": "%
 bot() {
   mkdir -p "$W/checkout/bots/$1"
   if [ "$VARIANT" = external ]; then
-    printf -- '---\nid: %s\ntrigger: {kind: manual}\nruntime: {kind: cli-pi, model: glm-5.3-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {maxIterations: 1, maxDurationMinutes: 5, timeoutSeconds: %s}\n---\n%b\n' "$1" "${4:-180}" "$3" > "$W/checkout/bots/$1/BOT.md"
+    printf -- '---\nid: %s\ntrigger: {kind: manual}\nruntime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {maxIterations: 1, maxDurationMinutes: 5, timeoutSeconds: %s}\n---\n%b\n' "$1" "${4:-180}" "$3" > "$W/checkout/bots/$1/BOT.md"
   else
     printf -- '---\nid: %s\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\ndelivery: local-only\n---\n%b\n' "$1" "$2" > "$W/checkout/bots/$1/BOT.md"
   fi

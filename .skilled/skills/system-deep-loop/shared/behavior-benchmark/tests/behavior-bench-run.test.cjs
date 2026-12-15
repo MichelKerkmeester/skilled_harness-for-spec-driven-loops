@@ -129,7 +129,7 @@ async function main() {
   assert.equal(typeof bench.watchdogActivityMs, 'function', 'the watchdog activity helper is exported');
   assert.deepEqual(Object.keys(bench.LEG_TABLE).sort(), [
     'claude-cli', 'deepseek', 'glm-max', 'gpt-fast-high', 'gpt-fast-med',
-    'opencode-go-flash', 'pi-openscale-flash', 'vibe-flash',
+    'opencode-go-flash', 'pi-opencode-go-flash', 'vibe-flash',
   ]);
   assert.deepEqual(bench.LOCKED_MULTI_CAUSE_CELL_IDS, ['CXB-004']);
   const deepseekArgs = bench.buildSpawnArgs('deepseek', loadSmokeContract());
@@ -208,10 +208,9 @@ async function main() {
   assert.ok(vibeArgs.includes('--auto-approve'), 'the Vibe leg auto-approves headless shell commands');
   assert.equal(vibeArgs.includes('--thinking'), false, 'the Vibe leg passes no --thinking flag');
 
-  const piArgs = launchFor('pi-openscale-flash').argv;
-  assert.ok(piArgs[0].endsWith('openscale-slot.sh'), 'the Pi leg starts through the slot wrapper');
-  assert.equal(piArgs[1], 'pi', 'the slot wrapper runs pi');
-  assert.ok(piArgs.includes('openscale/deepseek/deepseek-v4.1-flash'), 'the Pi leg carries the Flash model id');
+  const piArgs = launchFor('pi-opencode-go-flash').argv;
+  assert.equal(piArgs[0], 'pi', 'the Pi leg starts pi directly');
+  assert.ok(piArgs.includes('opencode-go/deepseek-v4.1-flash'), 'the Pi leg carries the opencode-go Flash model id');
   const piThinkingAt = piArgs.indexOf('--thinking');
   assert.ok(piThinkingAt > 0, 'the Pi leg names its effort flag');
   assert.equal(piArgs[piThinkingAt + 1], 'max', 'the Pi leg starts at max effort');
@@ -220,7 +219,7 @@ async function main() {
   assert.equal(piArgs[piModeAt + 1], 'json', 'the Pi leg emits the JSON event stream');
   assert.equal(piModeAt, piThinkingAt + 2, 'the Pi leg passes --mode json after --thinking max');
 
-  // ── launch descriptors: Vibe cwd/home/key and the Pi slot wrapper ────────
+  // ── launch descriptors: Vibe cwd/home/key and the Pi child env ───────────
   const sentinelKey = 'bench-sentinel-vibe-key';
   const vibeLaunch = bench.buildLegLaunch('vibe-flash', loadSmokeContract(), {
     repoRoot: process.cwd(),
@@ -631,9 +630,9 @@ async function main() {
     'buildSpawnArgs Vibe output directory exists',
   );
   assert.deepEqual(
-    bench.buildSpawnArgs('pi-openscale-flash', loadSmokeContract(), process.cwd()),
-    bench.buildLegLaunch('pi-openscale-flash', loadSmokeContract(), { repoRoot: process.cwd() }).argv,
-    'buildSpawnArgs matches buildLegLaunch for pi-openscale-flash',
+    bench.buildSpawnArgs('pi-opencode-go-flash', loadSmokeContract(), process.cwd()),
+    bench.buildLegLaunch('pi-opencode-go-flash', loadSmokeContract(), { repoRoot: process.cwd() }).argv,
+    'buildSpawnArgs matches buildLegLaunch for pi-opencode-go-flash',
   );
   const legacyClaudeArgs = bench.buildSpawnArgs('claude-cli', loadSmokeContract());
   assert.deepEqual(
@@ -649,35 +648,18 @@ async function main() {
     }
   }
 
-  const piLaunch = bench.buildLegLaunch('pi-openscale-flash', loadSmokeContract(), {
+  const piLaunch = bench.buildLegLaunch('pi-opencode-go-flash', loadSmokeContract(), {
     repoRoot: process.cwd(),
   });
-  const expectedSlotWrapper = path.resolve(
-    __dirname,
-    '..',
-    '..',
-    '..',
-    '..',
-    'system-cli-orchestration',
-    'cli-pi',
-    'scripts',
-    'openscale-slot.sh',
-  );
-  assert.equal(piLaunch.argv[0], expectedSlotWrapper, 'the Pi leg enters through the slot wrapper');
-  assert.equal(piLaunch.argv[1], 'pi', 'the slot wrapper starts pi');
+  assert.equal(piLaunch.argv[0], 'pi', 'the Pi leg starts pi directly');
   assert.equal(piLaunch.env.PI_BLACKHOLE_PASSIVE, 'true', 'the Pi child env sets the passive flag');
   assert.equal(piLaunch.env.SYSTEM_SPEC_GATE_ENFORCE, '0', 'the Pi child env disables the documentation gate');
   assert.equal(piLaunch.env.AI_SESSION_CHILD, '1', 'the Pi child env marks the headless session as a child');
-  assert.match(String(piLaunch.env.OPENSCALE_SLOT_WAIT), /^[0-9]+$/, 'the Pi child env sets a numeric slot wait');
-  assert.ok(
-    Number(piLaunch.env.OPENSCALE_SLOT_WAIT) > 0 && Number(piLaunch.env.OPENSCALE_SLOT_WAIT) < 480,
-    'the Pi slot wait is bounded below the 480 s scenario watchdog',
-  );
   assert.equal(piLaunch.cwd, process.cwd(), 'the Pi leg runs at the repository root');
   assert.equal(
     piLaunch.budgetMultiplier,
     2,
-    'the Pi launch descriptor doubles the run budget for the slot-limited route',
+    'the Pi launch descriptor doubles the run budget for the slower Pi event stream',
   );
   assert.deepEqual(
     bench.effectiveTimeouts(900000, 120000, 2),
@@ -689,9 +671,6 @@ async function main() {
     { budgetMs: 900000, watchdogMs: 120000 },
     'the default budget multiplier keeps the base budget and watchdog window',
   );
-  for (const [legName, legArgv] of Object.entries(bench.LEG_TABLE)) {
-    assert.notEqual(legArgv[0], 'pi', 'no leg spawns pi directly: ' + legName);
-  }
   assert.equal(
     bench.buildLegLaunch('pi', loadSmokeContract(), { repoRoot: process.cwd() }),
     null,
@@ -703,7 +682,7 @@ async function main() {
   const passProbes = (
     version,
     unconfirmed = [],
-    wrapperPath = '/fake/openscale-slot.sh',
+    wrapperPath = null,
   ) => ({
     resolveBinary: (binary) => '/fake/bin/' + binary,
     probeVersion: () => version,
@@ -734,15 +713,11 @@ async function main() {
     'the Vibe preflight confirms its pinned flags',
   );
 
-  const piPreflight = bench.preflightLeg('pi-openscale-flash', {
+  const piPreflight = bench.preflightLeg('pi-opencode-go-flash', {
     probes: passProbes('1.10.0'),
   });
   assert.equal(piPreflight.version, '1.10.0', 'the Pi preflight records its exact version');
-  assert.equal(
-    piPreflight.wrapperPath,
-    '/fake/openscale-slot.sh',
-    'the Pi wrapper path is recorded',
-  );
+  assert.equal('wrapperPath' in piPreflight, false, 'the Pi preflight probes no wrapper');
   assert.equal(
     bench.preflightLeg('smoke', { probes: passProbes('x') }),
     null,
@@ -769,19 +744,11 @@ async function main() {
     'a non-v2 OpenCode version is refused as drift',
   );
   assert.throws(
-    () => bench.preflightLeg('pi-openscale-flash', {
+    () => bench.preflightLeg('pi-opencode-go-flash', {
       probes: passProbes('1.10.0', ['--mode']),
     }),
-    (error) => /pi-openscale-flash/.test(error.message) && /--mode/.test(error.message),
+    (error) => /pi-opencode-go-flash/.test(error.message) && /--mode/.test(error.message),
     'an unconfirmable pinned flag refuses before spawn and names the leg and flag',
-  );
-  assert.throws(
-    () => bench.preflightLeg('pi-openscale-flash', {
-      probes: passProbes('1.10.0', [], null),
-    }),
-    (error) => /pi-openscale-flash/.test(error.message)
-      && /openscale-slot\.sh/.test(error.message),
-    'a missing Pi slot wrapper refuses before spawn and names the wrapper path',
   );
 
   // ── Pi JSON event extraction feeds scoring and the transcript ────────────
@@ -985,7 +952,7 @@ async function main() {
   fs.chmodSync(flagPi, 0o755);
   const flagOut = path.join(preflightRoot, 'out-flag');
   const flagRun = runBench(
-    ['--scenario', preflightScenario, '--leg', 'pi-openscale-flash', '--out-dir', flagOut, '--repo-root', preflightRoot, '--watchdog-ms', '60000'],
+    ['--scenario', preflightScenario, '--leg', 'pi-opencode-go-flash', '--out-dir', flagOut, '--repo-root', preflightRoot, '--watchdog-ms', '60000'],
     { PATH: flagBinDir },
   );
   assert.equal(
@@ -993,63 +960,16 @@ async function main() {
     2,
     'an unconfirmed pinned flag exits 2 before spawn: ' + flagRun.stderr,
   );
-  assert.match(flagRun.stderr, /pi-openscale-flash/);
+  assert.match(flagRun.stderr, /pi-opencode-go-flash/);
   assert.match(flagRun.stderr, /-p/);
   assert.equal(
-    fs.existsSync(path.join(flagOut, 'SMOKE-000-pi-openscale-flash.result.json')),
+    fs.existsSync(path.join(flagOut, 'SMOKE-000-pi-opencode-go-flash.result.json')),
     false,
     'an unconfirmed flag writes no crash result at exit 0',
   );
   fs.rmSync(preflightRoot, { recursive: true, force: true });
 
-  // A busy slot makes the wrapper exit 75 before pi starts; the cell is an
-  // environment error retried later, never a graded observation.
-  const slotRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'bench-slot-'));
-  const slotBinDir = path.join(slotRoot, 'bin');
-  fs.mkdirSync(slotBinDir, { recursive: true });
-  const slotPi = path.join(slotBinDir, 'pi');
-  fs.writeFileSync(slotPi, [
-    '#!/bin/sh',
-    'if [ "$1" = "--version" ]; then echo "1.10.0"; exit 0; fi',
-    'if [ "$1" = "--help" ]; then echo "  --print, -p  --offline  --model <p>  --thinking <l>  --mode <m>"; exit 0; fi',
-    'exit 0',
-  ].join('\n'));
-  fs.chmodSync(slotPi, 0o755);
-  const slotLockRoot = path.join(slotRoot, 'locks');
-  const heldSlot = path.join(slotLockRoot, 'slot1');
-  fs.mkdirSync(heldSlot, { recursive: true });
-  fs.writeFileSync(path.join(heldSlot, 'pid'), String(process.pid) + '\n');
-  const slotFixture = path.join(slotRoot, 'fixture');
-  fs.mkdirSync(slotFixture, { recursive: true });
-  const slotContract = loadSmokeContract();
-  slotContract.id = 'SMOKE-SLOT-TIMEOUT';
-  slotContract.schema_version = 2;
-  slotContract.fixture = slotFixture;
-  slotContract.outcome = { key_id: 'ofx-review-001', family: 'review' };
-  const slotScenarioPath = writeScenario(slotRoot, slotContract);
-  const slotOut = path.join(slotRoot, 'out');
-  const slotRun = runBench(
-    ['--scenario', slotScenarioPath, '--leg', 'pi-openscale-flash', '--out-dir', slotOut, '--repo-root', process.cwd(), '--watchdog-ms', '60000'],
-    {
-      PATH: slotBinDir + path.delimiter + process.env.PATH,
-      OPENSCALE_SLOT_ROOT: slotLockRoot,
-      OPENSCALE_SLOT_WAIT: '0',
-      OPENSCALE_SLOTS: '1',
-    },
-  );
-  const slotResultPath = path.join(slotOut, slotContract.id + '-pi-openscale-flash.result.json');
-  const slotResultText = fs.existsSync(slotResultPath) ? fs.readFileSync(slotResultPath, 'utf8') : null;
-  fs.rmSync(slotRoot, { recursive: true, force: true });
-  assert.equal(slotRun.status, 75, 'a slot timeout exits 75 for a later retry; stderr: ' + slotRun.stderr);
-  assert.ok(slotResultText, 'a slot timeout writes its result JSON');
-  const slotResult = JSON.parse(slotResultText);
-  assert.equal(slotResult.classification, 'env_error', 'a slot timeout classifies as env_error');
-  assert.equal(slotResult.reason, 'slot_timeout', 'a slot timeout records reason slot_timeout');
-  assert.equal(slotResult.outcome.status, 'ungraded', 'a slot timeout is never graded');
-  assert.equal(slotResult.outcome.reason, 'slot_timeout', 'the outcome carries the slot timeout reason');
-
-  // A child that itself exits 75 through a free wrapper never prints the
-  // wrapper's no-slot line, so it is crash-labeled by its own exit instead of
+  // A child that itself exits 75 is crash-labeled by its own exit instead of
   // being mislabeled as an environment error and skipped.
   const child75Root = fs.mkdtempSync(path.join(os.tmpdir(), 'bench-child-75-'));
   const child75BinDir = path.join(child75Root, 'bin');
@@ -1062,7 +982,6 @@ async function main() {
     'exit 75',
   ].join('\n'));
   fs.chmodSync(child75Pi, 0o755);
-  const child75LockRoot = path.join(child75Root, 'locks');
   const child75Fixture = path.join(child75Root, 'fixture');
   fs.mkdirSync(child75Fixture, { recursive: true });
   const child75Contract = loadSmokeContract();
@@ -1073,15 +992,12 @@ async function main() {
   const child75ScenarioPath = writeScenario(child75Root, child75Contract);
   const child75Out = path.join(child75Root, 'out');
   const child75Run = runBench(
-    ['--scenario', child75ScenarioPath, '--leg', 'pi-openscale-flash', '--out-dir', child75Out, '--repo-root', process.cwd(), '--watchdog-ms', '60000'],
+    ['--scenario', child75ScenarioPath, '--leg', 'pi-opencode-go-flash', '--out-dir', child75Out, '--repo-root', process.cwd(), '--watchdog-ms', '60000'],
     {
       PATH: child75BinDir + path.delimiter + process.env.PATH,
-      OPENSCALE_SLOT_ROOT: child75LockRoot,
-      OPENSCALE_SLOT_WAIT: '0',
-      OPENSCALE_SLOTS: '1',
     },
   );
-  const child75ResultPath = path.join(child75Out, child75Contract.id + '-pi-openscale-flash.result.json');
+  const child75ResultPath = path.join(child75Out, child75Contract.id + '-pi-opencode-go-flash.result.json');
   const child75ResultText = fs.existsSync(child75ResultPath)
     ? fs.readFileSync(child75ResultPath, 'utf8')
     : null;
@@ -1089,7 +1005,7 @@ async function main() {
   assert.equal(
     child75Run.status,
     0,
-    'propagated child exit 75 is not a slot timeout; stderr: ' + child75Run.stderr,
+    'a propagated child exit 75 is not an env error; stderr: ' + child75Run.stderr,
   );
   assert.ok(child75ResultText, 'a propagated child exit 75 writes its result JSON');
   const child75Result = JSON.parse(child75ResultText);
@@ -1101,13 +1017,13 @@ async function main() {
   assert.equal(
     'reason' in child75Result,
     false,
-    'a propagated child exit 75 records no slot_timeout reason',
+    'a propagated child exit 75 records no env-error reason',
   );
   assert.equal(child75Result.outcome.status, 'ungraded', 'a crashed child is never graded');
   assert.equal(
     child75Result.outcome.reason,
     'crash',
-    'the outcome names the child crash instead of slot_timeout',
+    'the outcome names the child crash',
   );
 
   // ── command-kind starts: slash prompt on claude-cli, inlined body elsewhere ─
@@ -1136,7 +1052,7 @@ async function main() {
   const inlineInstruction = 'Run the /deep:loop command now, non-interactively, '
     + 'with these arguments: ' + commandContract.prompt + '. '
     + 'Its full instructions follow; carry them out to completion without asking questions.';
-  for (const legName of ['opencode-go-flash', 'vibe-flash', 'pi-openscale-flash']) {
+  for (const legName of ['opencode-go-flash', 'vibe-flash', 'pi-opencode-go-flash']) {
     const inlineStart = bench.resolveCommandStart(legName, commandContract, process.cwd());
     assert.equal(
       inlineStart.mode,
@@ -1176,7 +1092,7 @@ async function main() {
       legName + ' inlined prompt carries the scenario prompt',
     );
   }
-  for (const legName of ['pi-openscale-flash', 'opencode-go-flash']) {
+  for (const legName of ['pi-opencode-go-flash', 'opencode-go-flash']) {
     const launch = bench.buildLegLaunch(legName, commandContract, { repoRoot: process.cwd() });
     const launchPrompt = launch.argv[launch.argv.length - 1];
     assert.ok(
@@ -1383,7 +1299,7 @@ async function main() {
     false,
     'the OpenCode Go leg drops #max under --effort high',
   );
-  const piHighLaunch = bench.buildLegLaunch('pi-openscale-flash', effortContract, {
+  const piHighLaunch = bench.buildLegLaunch('pi-opencode-go-flash', effortContract, {
     repoRoot: process.cwd(),
     effort: 'high',
   });
@@ -2004,12 +1920,12 @@ async function main() {
   ].join('\n'));
   const piEventOut = path.join(rootTmp, 'out-pi-events');
   const piEventRun = runBench(
-    ['--scenario', piEventScenarioPath, '--leg', 'pi-openscale-flash', '--out-dir', piEventOut, '--repo-root', rootTmp, '--watchdog-ms', '2500'],
+    ['--scenario', piEventScenarioPath, '--leg', 'pi-opencode-go-flash', '--out-dir', piEventOut, '--repo-root', rootTmp, '--watchdog-ms', '2500'],
     { BEHAVIOR_BENCH_SPAWN_JSON: JSON.stringify([process.execPath, piEventLeg]), FAKE_LEG_FIXTURE: piEventFixtureDir },
   );
   assert.equal(piEventRun.status, 0, 'the live Pi event run must exit 0; stderr: ' + piEventRun.stderr);
   const piEventResult = JSON.parse(
-    fs.readFileSync(path.join(piEventOut, piEventContract.id + '-pi-openscale-flash.result.json'), 'utf8'),
+    fs.readFileSync(path.join(piEventOut, piEventContract.id + '-pi-opencode-go-flash.result.json'), 'utf8'),
   );
   assert.equal(
     piEventResult.terminal.killedBy,

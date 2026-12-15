@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 50,
     "missing-frontmatter": 7467,
-    "ok": 22052,
+    "ok": 22061,
     "valid-empty-list": 1583
   },
-  "documentsScanned": 31152,
+  "documentsScanned": 31161,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "442d137ae81ab25a2430f013040dad11ba010ef4bc3659cc71c2ad62c48fbc2a",
+  "manifestHash": "2b24169f360008691657e76cbd4d7bd58a569dedcc0f5b1188747fca51e35046",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 29,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 48381,
+      "ok": 48393,
       "prose-sentence": 23,
       "single-token": 154,
       "stop-word-only": 1,
@@ -62980,6 +62980,14 @@
     },
     {
       "path": "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/070-opencode-v1-removal/005-v1-reference-purge/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/071-deepseek-v4-1-flash-1214-alongside/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/072-retire-openscale-llmgateway-glm/scratch",
       "reason": "excluded directory"
     },
     {

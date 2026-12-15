@@ -1,7 +1,7 @@
 ---
 title: "BOT-096 -- A chat message to a busy bot waits and is answered once the bot is free"
 description: "This scenario validates the conversations for `BOT-096`. It sends a two-line fixture conversation to a bot that is inside another run: the first line is saved and waits with no reply, no quarantine and exit 6, is answered once by the drain after the run ends, and the second line is answered at once."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-096 -- A chat message to a busy bot waits and is answered once the bot is free
@@ -103,11 +103,11 @@ The same turns with the bot on a real executor. The background run is held busy 
 
 > **A real terminal only.** Run this from a real interactive terminal, never from inside an AI runtime session, because the recursion guard refuses a run whose ancestry names an executor.
 
-> **A live model.** `pb-chatwait` declares `runtime: {kind: cli-pi, model: glm-5.3-flash}`, which the cli-pi command builder composes to `llmgateway/glm-5.3-flash`. Each run is one model call and needs network access. What the model answers is not graded beyond being non-empty.
+> **A live model.** `pb-chatwait` declares `runtime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}`, which the cli-pi command builder composes to `opencode-go/deepseek-v4.1-flash`. Each run is one model call and needs network access. What the model answers is not graded beyond being non-empty.
 
 > **The operator's own login.** The world helper keeps `HOME` as it is, because the child authenticates from the operator's own Pi config directory. The queue state, the conversation and the run folders land under `$W`.
 
-> **Preconditions.** Run these in the shell that will run the steps, and record each. `command -v pi` prints a path. `pi auth check --provider llmgateway` prints `ready`. `pi --list-models glm-5.3-flash 2>/dev/null | grep -c '^llmgateway'` prints `1`. Judge each send by its output text and never by an exit code alone, and a run that prints `No API key found for the selected model` never reached a model.
+> **Preconditions.** Run these in the shell that will run the steps, and record each. `command -v pi` prints a path. `pi auth check --provider opencode-go` prints `ready`. `pi --list-models deepseek-v4.1-flash 2>/dev/null | grep -c '^opencode-go'` prints `1`. Judge each send by its output text and never by an exit code alone, and a run that prints `No API key found for the selected model` never reached a model.
 
 ```bash
 # 1. Build a throwaway world with the same bot on a real executor, and the fixture conversation.
@@ -119,14 +119,14 @@ mkdir -p "$W/checkout/bots/pb-chatwait" "$W/state" "$W/skilled/.skilled/skills/.
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
 printf '.skilled/skills/.state/*/*\n' > "$W/skilled/.gitignore"
 printf '{"identity": "local/bots-playbook", "stateRoot": "%s"}\n' "$W/state" > "$W/checkout/bots/config.json"
-printf -- '---\nid: pb-chatwait\ntrigger: {kind: manual}\nruntime: {kind: cli-pi, model: glm-5.3-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {timeoutSeconds: 120}\n---\nIf the prompt holds a chat message, answer it in one short sentence and nothing else. Otherwise write every whole number from 1 to 400 in English words, one per line, and nothing else. Do not run tools or edit files.\n' > "$W/checkout/bots/pb-chatwait/BOT.md"
+printf -- '---\nid: pb-chatwait\ntrigger: {kind: manual}\nruntime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {timeoutSeconds: 120}\n---\nIf the prompt holds a chat message, answer it in one short sentence and nothing else. Otherwise write every whole number from 1 to 400 in English words, one per line, and nothing else. Do not run tools or edit files.\n' > "$W/checkout/bots/pb-chatwait/BOT.md"
 printf 'Are you still on the nightly job?\nThanks, what is next on your list?\n' > "$W/conversation.txt"
 # 2. Commit the world, run the three preconditions and define three helpers.
 git -C "$W/checkout" -c user.email=playbook@example.invalid -c user.name=playbook add -A
 git -C "$W/checkout" -c user.email=playbook@example.invalid -c user.name=playbook commit -q --no-verify -m "chat wait world"
 command -v pi; echo "exit=$?"
-pi auth check --provider llmgateway; echo "exit=$?"
-pi --list-models glm-5.3-flash 2>/dev/null | grep -c '^llmgateway'; echo "exit=$?"
+pi auth check --provider opencode-go; echo "exit=$?"
+pi --list-models deepseek-v4.1-flash 2>/dev/null | grep -c '^opencode-go'; echo "exit=$?"
 pbots() { PATH="$(dirname "$NODE"):$(dirname "$(command -v pi)"):/usr/bin:/bin" "$NODE" "$BOTS_CLI" "$@" --repo "$W/checkout" --skilled-tree "$W/skilled"; }
 line() { sed -n "${1}p" "$W/conversation.txt"; }
 roles() { pbots chat pb-chatwait --transcript --json | "$NODE" -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const t=JSON.parse(s);console.log("roles: "+t.messages.map(m=>m.role).join(","))})'; }
@@ -207,7 +207,7 @@ The enable line, the first send with its notice and exit, the request file, each
 4. The drain printed nothing and exited 1: the not-before time had not come. Compare `"notBefore"` with the clock and raise the `sleep 35`.
 5. Two bot messages under the first line: the request was dispatched twice. Read `appendReply` in `runtime/lib/request-drain.ts`.
 6. Exit 3: the recursion guard fired. Check the shell ancestry and the temp path.
-7. External executor, `No API key found for the selected model`: run `pi auth check --provider llmgateway` and log in again.
+7. External executor, `No API key found for the selected model`: run `pi auth check --provider opencode-go` and log in again.
 
 ---
 

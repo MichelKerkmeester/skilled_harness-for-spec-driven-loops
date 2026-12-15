@@ -16,7 +16,7 @@ expected_leaf_resources:
     leaf_resource_id: assets/skill/skill-md-template.md
   - workflow_mode: sk-create-skill
     leaf_resource_id: assets/skill/skill-reference-template.md
-version: 2.1.3.0
+version: 2.1.4.0
 ---
 
 # SD-002: SKILL_CREATION Intent Detection
@@ -99,7 +99,7 @@ Re-read `ROUTER.md` section 3 `INTENT_SIGNALS` / `RESOURCE_MAP` and intent keywo
 **Cross-CLI Variants**
 
 - **cli-opencode (gpt-5.5/high/fast)**: foreground OK; opencode tends to inline both templates verbatim.
-- **cli-opencode (opencode-go/deepseek-v4-pro)**: may shorten template prose; verify both files still emitted.
+- **cli-opencode (opencode-go/deepseek-v4.1-flash)**: may shorten template prose; verify both files still emitted.
 
 **Success Criteria**
 

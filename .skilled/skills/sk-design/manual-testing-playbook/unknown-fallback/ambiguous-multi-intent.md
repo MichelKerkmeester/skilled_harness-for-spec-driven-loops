@@ -13,7 +13,7 @@ expected_leaf_resources:
     leaf_resource_id: assets/ascii-patterns/simple-workflow.md
   - workflow_mode: sk-design-diagram
     leaf_resource_id: assets/ascii-patterns/decision-tree-flow.md
-version: 2.1.2.0
+version: 2.1.3.0
 ---
 
 # SD-007: Ambiguous Multi-Intent Disambiguation
@@ -101,7 +101,7 @@ Re-read `ROUTER.md` §3 RESOURCE_MAP and intent keywords, then compare against t
 **Cross-CLI Variants**
 
 - **cli-opencode (gpt-5.5/high/fast)**: tends to pick top-1 silently — verify it surfaces both.
-- **cli-opencode (opencode-go/deepseek-v4-pro)**: may run both intents in sequence; verify resource loads.
+- **cli-opencode (opencode-go/deepseek-v4.1-flash)**: may run both intents in sequence; verify resource loads.
 
 **Success Criteria**
 

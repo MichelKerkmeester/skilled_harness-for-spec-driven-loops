@@ -1,7 +1,7 @@
 ---
 title: "CO-059 -- Bound goal remains visible on the next turn"
 description: "This scenario validates the OpenCode goal hook for `CO-059`. It checks that a packet-bound goal is visible to the model on a later turn."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # CO-059 -- Bound goal remains visible on the next turn
@@ -48,8 +48,6 @@ Operators run the exact prompt and command sequence for `CO-059` and confirm the
   "runtimes": ["opencode"],
   "setup": [
     "if ! command -v opencode >/dev/null 2>&1; then printf '%s\\n' 'OpenCode CLI is unavailable'; exit 77; fi",
-    "if [ ! -f \"${XDG_DATA_HOME:-$HOME/.local/share}/opencode/auth.json\" ] || ! grep -Fq '\"llmgateway\"' \"${XDG_DATA_HOME:-$HOME/.local/share}/opencode/auth.json\"; then printf '%s\\n' 'OpenCode llmgateway login is unavailable'; exit 77; fi",
-    "if ! command -v curl >/dev/null 2>&1 || ! curl -sS -o /dev/null -I --max-time 10 https://api.llmgateway.io/ >/dev/null 2>&1; then printf '%s\\n' 'LLM Gateway network access is unavailable'; exit 77; fi",
     "if [ ! -f \"$CONVERSATION_REPO_ROOT/opencode.json\" ]; then printf '%s\\n' 'OpenCode project config fixture is missing'; exit 77; fi",
     "if [ ! -f \"$CONVERSATION_REPO_ROOT/.opencode/plugins/opencode-goal.js\" ] || [ ! -f \"$CONVERSATION_REPO_ROOT/.opencode/plugins/lib/tool-identity.js\" ] || [ ! -f \"$CONVERSATION_REPO_ROOT/.opencode/plugins/lib/v2-bridge.js\" ] || [ ! -f \"$CONVERSATION_REPO_ROOT/.opencode/plugins/lib/opencode-goal-core.js\" ] || [ ! -f \"$CONVERSATION_REPO_ROOT/.opencode/hooks/shared/hook-flags.cjs\" ] || [ ! -f \"$CONVERSATION_REPO_ROOT/.opencode/hooks/shared/env-aliases.cjs\" ] || [ ! -f \"$CONVERSATION_REPO_ROOT/.opencode/hooks/goal/lib/goal-slice.cjs\" ] || [ ! -f \"$CONVERSATION_REPO_ROOT/.opencode/hooks/goal/lib/goal-core.cjs\" ] || [ ! -f \"$CONVERSATION_REPO_ROOT/.opencode/commands/goal-opencode.md\" ] || [ ! -d \"$CONVERSATION_REPO_ROOT/.opencode/node_modules/zod\" ]; then printf '%s\\n' 'OpenCode goal hook fixtures are missing'; exit 77; fi",
     "mkdir -p .opencode/plugins/lib .opencode/hooks/shared .opencode/hooks/goal/lib .opencode/commands node_modules specs/conversation-goal-probe",

@@ -136,7 +136,7 @@ async function runLineageDetailed(
     writeFileSync(join(baseDir, 'lineages', 'solo', configName), `${JSON.stringify(priorLineageConfig, null, 2)}\n`);
   }
   const fanoutConfig = JSON.stringify({
-    executors: [{ label: 'solo', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 }],
+    executors: [{ label: 'solo', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 }],
     concurrency: 1,
     maxRetries: 0,
   });

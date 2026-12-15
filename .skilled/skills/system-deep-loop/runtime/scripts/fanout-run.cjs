@@ -4288,23 +4288,15 @@ function buildClaudeLineageCommand(lineage, prompt, resolvedSandbox, resolvedPer
   });
 }
 
-// Mirrors isFlashMaxPinnedModel in executor-config.ts. DeepSeek V4 Flash and
-// GLM-5.3-Flash are reasoning models whose top tier is `max`, pinned there by operator
-// policy — never dispatched below max. DeepSeek is bare on cli-pi as the 4.1 line,
-// provider-prefixed on cli-opencode, the OpenScale literal keeps its vendor path on both
-// runtimes, and its OpenRouter `-latest` variant is the same family
-// and pinned too; on
-// cli-pi the bare literal reaches DevPass, whose ladder tops at `max`;
-// GLM-5.3-Flash matches its bare DevPass literal and its OpenRouter `z-ai/` literal.
-//
-// A top tier belongs to the ROUTE, not to the model name. GLM-5.3-Flash offers
-// low/high/max on OpenRouter, opencode-go and DevPass — the routes whose literals
-// reach here — and no xhigh on the first two.
+// Mirrors isFlashMaxPinnedModel in executor-config.ts. DeepSeek V4 Flash is a reasoning
+// model whose top tier is `max`, pinned there by operator policy and never dispatched below
+// it. Its id is provider-prefixed on both runtimes, and the OpenRouter `-latest` and
+// `-vision-exp` variants are the same family and pinned too.
 //
 // Gemini 3.7 Flash tops at `high` (no `max`) and is intentionally not matched. Duplicated as a plain function
 // so the pin lands inside the synchronous command builders below.
 function isFlashMaxPinnedModel(model) {
-  return /(^|\/)(deepseek-v4-flash(-latest|-vision-exp)?|deepseek-v4\.1-flash(-1017)?|glm-5\.3-flash)$/.test(model);
+  return /(^|\/)(deepseek-v4-flash(-latest|-vision-exp)?|deepseek-v4\.1-flash)$/.test(model);
 }
 
 // Effective reasoning effort after the Flash top-tier pin.
@@ -4562,45 +4554,26 @@ function buildOpencodeLineageCommand(lineage, prompt, resolvedSandbox, resolvedP
 // asserts each one matches the fallback its packet documents, so the two cannot drift
 // apart again in silence.
 //
-// Both OpenCode majors share one fallback: OpenCode 2 lists no opencode-go provider at all,
-// and llmgateway serves the same model on either major, so a version split would only make
-// an unpinned lineage depend on which binary PATH happened to resolve.
+// Both OpenCode majors share one fallback, so an unpinned lineage never depends on which
+// binary PATH happened to resolve. opencode-go serves DeepSeek V4.1 Flash under its bare id.
 const CODEX_DEFAULT_MODEL = 'gpt-6-luna';
 const CLAUDE_DEFAULT_MODEL = 'claude-opus-4-8';
-const OPENCODE_DEFAULT_MODEL = 'llmgateway/deepseek-v4.1-flash-1017';
+const OPENCODE_DEFAULT_MODEL = 'opencode-go/deepseek-v4.1-flash';
 
 // Mirrors PI_SUPPORTED_MODELS in executor-config.ts. Pi is a provider
 // pass-through with no house model, so this synchronous duplicate keeps
 // command construction fail-closed without importing the TypeScript module.
 const PI_ALLOWED_MODELS = new Set([
-  // DeepSeek V4.1 Flash is DevPass-fronted on pi under its dated 2026-10-17 literal, the
-  // default pi model. The undated September literal is not registered in .pi/models.json,
-  // so pi cannot run it and it stays off this set. The gateway deactivated the older
-  // vision-exp id and returns 410 for it, so the 4.1 line is the live route.
-  'deepseek-v4.1-flash-1017',
-  // Provider-qualified DeepSeek V4.1 Flash route, for runs that must bill through
-  // opencode-go instead of DevPass. The literal names its provider, so it maps to exactly
-  // one route and the dated literal above keeps DevPass.
+  // DeepSeek V4.1 Flash through opencode-go, the default pi model. The literal names its
+  // provider, so it maps to exactly one route.
   'opencode-go/deepseek-v4.1-flash',
-  // Provider-qualified DeepSeek V4.1 Flash route through the flat-price OpenScale plan.
-  // Explicit-only: the plan runs two requests at full speed and queues the rest.
-  'openscale/deepseek/deepseek-v4.1-flash',
   'minimax-m3',
   'gpt-6-luna',
   'gpt-6-sol',
   'gpt-6.1-terra',
-  'qwen3.8-max',
-  // OpenRouter carries exactly DeepSeek V4 Flash and GLM-5.3-Flash; each id keeps its
-  // upstream provider path so `${provider}/${model}` composes the full
-  // openrouter/<upstream>/<model> selector. A live catalog is not a roster: no other model
-  // routes through OpenRouter from here.
+  // OpenRouter carries exactly one model; the id keeps its upstream provider path so
+  // `${provider}/${model}` composes the full openrouter/<upstream>/<model> selector.
   'deepseek/deepseek-v4-flash-vision-exp',
-  'z-ai/glm-5.3-flash',
-  // DevPass fronts GLM-5.3-Flash under a bare literal, so `${provider}/${model}` composes
-  // llmgateway/glm-5.3-flash — distinct from the OpenRouter `z-ai/` literal above. opencode-go
-  // fronts the same model, but one literal maps to one provider, so that route is
-  // direct-dispatch only and absent here.
-  'glm-5.3-flash',
 ]);
 // The fan-out default goes through opencode-go: Pi configures it and it has no machine-wide
 // request cap, so a wide fan-out never queues on its provider.
@@ -4609,41 +4582,25 @@ const PI_DEFAULT_MODEL = 'opencode-go/deepseek-v4.1-flash';
 
 // Provider that fronts each allowlisted Pi model, captured from `pi --list-models`
 // (openai fronts the GPT-6 tunes; minimax fronts its own family; opencode-go fronts
-// Qwen 3.8 Max; DevPass fronts DeepSeek V4 Flash under its bare literal since 2026-09-07, for
-// the same flat-price reason GLM moved there — the direct DeepSeek API provider was retired
-// from the roster). Pi selects a model as `<provider>/<id>`; without the
+// DeepSeek V4.1 Flash). Pi selects a model as `<provider>/<id>`; without the
 // provider prefix it falls back to its default provider and dispatches the wrong
 // model. Hand-duplicated as a plain literal so command construction stays
 // synchronous and unit-testable, matching this file's per-kind convention.
 const PI_MODEL_PROVIDERS = new Map([
-  ['deepseek-v4.1-flash-1017', 'llmgateway'],
   ['opencode-go/deepseek-v4.1-flash', 'opencode-go'],
-  ['openscale/deepseek/deepseek-v4.1-flash', 'openscale'],
   ['minimax-m3', 'minimax'],
   ['gpt-6-luna', 'openai'],
   ['gpt-6-sol', 'openai'],
   ['gpt-6.1-terra', 'openai'],
-  ['qwen3.8-max', 'opencode-go'],
-  // OpenRouter fronts exactly DeepSeek V4 Flash and GLM-5.3-Flash here. Each model id
-  // already carries its upstream provider path, so `${provider}/${model}` yields the
-  // 3-segment openrouter/<upstream>/<model> selector Pi's OpenRouter roster expects.
+  // The model id already carries its upstream provider path, so `${provider}/${model}` yields
+  // the 3-segment openrouter/<upstream>/<model> selector Pi's OpenRouter roster expects.
   ['deepseek/deepseek-v4-flash-vision-exp', 'openrouter'],
-  ['z-ai/glm-5.3-flash', 'openrouter'],
-  // DevPass (LLM Gateway) fronts GLM-5.3-Flash under a bare literal, so `${provider}/${model}`
-  // yields the two-segment llmgateway/glm-5.3-flash selector the gateway requires: it 400s on a
-  // provider-prefixed id. Distinct from the OpenRouter `z-ai/` literal above. opencode-go also
-  // fronts this model under the same bare literal, and one literal maps to one provider, so the
-  // opencode-go GLM route is direct-dispatch only. DevPass wins the fan-out slot
-  // because it is a flat-price subscription and the other two routes bill per token.
-  ['glm-5.3-flash', 'llmgateway'],
 ]);
 // A provider-qualified literal already carries its route, so the default
-// `${provider}/${model}` composition would repeat the provider. These literals map to the
-// exact selector Pi lists for them instead: opencode-go names the model bare, and OpenScale
-// names it with its vendor path.
+// `${provider}/${model}` composition would repeat the provider. This literal maps to the
+// exact selector Pi lists for it instead: opencode-go names the model bare.
 const PI_MODEL_SELECTORS = new Map([
   ['opencode-go/deepseek-v4.1-flash', 'opencode-go/deepseek-v4.1-flash'],
-  ['openscale/deepseek/deepseek-v4.1-flash', 'openscale/deepseek/deepseek-v4.1-flash'],
 ]);
 // Map each shared reasoningEffort level to the name Pi's `--thinking` uses (from the
 // installed `pi --help`): the config's 'none' is Pi's 'off', and the config's 'ultra'
@@ -4724,7 +4681,7 @@ function buildPiLineageCommand(lineage, prompt, resolvedSandbox, resolvedPermiss
 const VIBE_VERSION = '3.2.1';
 // Mirrors VIBE_SUPPORTED_MODELS in lib/deep-loop/executor-config.ts; the runner and the
 // config validator must refuse the same aliases, and a test asserts the copies agree.
-const VIBE_ALLOWED_MODELS = new Set(['deepseek-flash', 'glm-flash']);
+const VIBE_ALLOWED_MODELS = new Set(['deepseek-flash', 'deepseek-flash-1214']);
 // The one builtin read tool vibe 3.2.1 accepts in `--enabled-tools`: it reports `grep` there
 // as matching no tool, because the agent searches through `bash`. Every other builtin can
 // write a file, run a command, start an agent or reach the network.

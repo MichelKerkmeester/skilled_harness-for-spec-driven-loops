@@ -1,7 +1,7 @@
 ---
 title: "BOT-146 -- With drainLanes set, a quick bot runs beside a slow one instead of waiting for it"
 description: "This scenario validates run control and recovery for `BOT-146`. It focuses on `drainLanes` in the bots config letting one drain pass run bots that cannot collide side by side, capped at the count."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-146 -- With drainLanes set, a quick bot runs beside a slow one instead of waiting for it
@@ -42,7 +42,7 @@ Operators run the exact prompt and command sequence for `BOT-146` and confirm th
 
 > **Recursion guard.** The command line of `bots run`, `bots drain` and `bots chat` must never contain an executor word: `claude`, `codex`, `opencode` or `vibe`. The runner's recursion guard reads the command lines of every ancestor process and fails the run on a match; `bots run` reports that with exit 3, while `bots drain` and `bots chat` report it as a failed run and never exit 3. Start the block in bash from a plain terminal or a detached tmux session with a clean environment, never from inside an AI runtime session, and record a refusal as a SKIP with its blocker.
 
-> **Two executors.** Run the block once as it stands (`VARIANT=stub`), where `pbots` puts the shipped test executor first on PATH and the `STUB:` lines in a bot body steer it without a model, and once with `VARIANT=external`, where `mkbot` gives the bot `runtime: {kind: cli-pi, model: glm-5.3-flash}` and `sandbox: read-only`, the cli-pi builder composes `llmgateway/glm-5.3-flash`, and each run is one short model call. The external run keeps `HOME`, because `pi` reads its llmgateway login from there. The two checks after the world is built must print a path and `1`, or the external run is a SKIP naming the missing login. Judge a live run by its output text, never by an exit code alone.
+> **Two executors.** Run the block once as it stands (`VARIANT=stub`), where `pbots` puts the shipped test executor first on PATH and the `STUB:` lines in a bot body steer it without a model, and once with `VARIANT=external`, where `mkbot` gives the bot `runtime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}` and `sandbox: read-only`, the cli-pi builder composes `opencode-go/deepseek-v4.1-flash`, and each run is one short model call. The external run keeps `HOME`, because `pi` reads its opencode-go login from there. The two checks after the world is built must print a path and `1`, or the external run is a SKIP naming the missing login. Judge a live run by its output text, never by an exit code alone.
 
 ### Commands
 
@@ -64,7 +64,7 @@ mkbot() {
   mkdir -p "$W/checkout/bots/$1"
   if [ "$VARIANT" = external ]; then
     SB='sandbox: read-only'; case "$2" in *sandbox:*) SB='';; esac
-    { printf -- '---\nid: %s\nruntime: {kind: cli-pi, model: glm-5.3-flash}\n%s\ndelivery: local-only\nbudget: {timeoutSeconds: 120}\n%s\n---\n%s\n' "$1" "$SB" "$2" "$4"; } > "$W/checkout/bots/$1/BOT.md"
+    { printf -- '---\nid: %s\nruntime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}\n%s\ndelivery: local-only\nbudget: {timeoutSeconds: 120}\n%s\n---\n%s\n' "$1" "$SB" "$2" "$4"; } > "$W/checkout/bots/$1/BOT.md"
   else
     { printf -- '---\nid: %s\nruntime: {kind: cli-codex}\ndelivery: local-only\n%s\n---\n%s\n' "$1" "$2" "$3"; } > "$W/checkout/bots/$1/BOT.md"
   fi
@@ -72,7 +72,7 @@ mkbot() {
 commit() { git -C "$W/checkout" -c user.email=playbook@example.invalid -c user.name=playbook add -A && git -C "$W/checkout" -c user.email=playbook@example.invalid -c user.name=playbook commit -q --no-verify -m "${1:-bot world}"; }
 if [ "$VARIANT" = external ]; then
   command -v pi; echo "pi: exit=$?"
-  pi --list-models glm-5.3-flash 2>/dev/null | grep -c '^llmgateway'; echo "models: exit=$?"
+  pi --list-models deepseek-v4.1-flash 2>/dev/null | grep -c '^opencode-go'; echo "models: exit=$?"
   pbots() { PATH="$(dirname "$NODE"):$(dirname "$(command -v pi)"):/usr/bin:/bin" "$NODE" "$BOTS_CLI" "$@" --repo "$W/checkout" --skilled-tree "$W/skilled"; }
 else
   pbots() { HOME="$W/acct" PATH="$STUB_DIR:$(dirname "$NODE"):/usr/bin:/bin" "$NODE" "$BOTS_CLI" "$@" --repo "$W/checkout" --skilled-tree "$W/skilled"; }
@@ -115,14 +115,14 @@ Both drains with their lines and exits, both gap lines and the `records` rows.
 
 - **Pass**: the lanes pass dispatches both runs within 5 seconds and the serial pass dispatches the second only after the first ends.
 - **Fail**: the lanes pass waits for the slow run, or the serial pass overlaps them.
-- **Skip**: only when node, git or the runtime dependencies are missing, when the recursion guard failed a run, which a drain or a chat send reports as a failed run and never as exit 3, or, for the external variant, when `pi` or its llmgateway login is missing, naming that blocker. External: when the slow model call finishes in under 5 seconds, the comparison proves nothing and the run is a SKIP for timing.
+- **Skip**: only when node, git or the runtime dependencies are missing, when the recursion guard failed a run, which a drain or a chat send reports as a failed run and never as exit 3, or, for the external variant, when `pi` or its opencode-go login is missing, naming that blocker. External: when the slow model call finishes in under 5 seconds, the comparison proves nothing and the run is a SKIP for timing.
 
 ### Failure Triage
 
 1. Both passes serial: the key was not read. Read `drainLanes` in `runtime/lib/repo-config.ts` and `runInLanes` in `runtime/lib/request-drain.ts`.
 2. Both passes side by side: the serial default is broken. Read the `lanes` default in `drainQueue`.
 3. A bot shares the shared lane: read `laneOf` for its isolation and sandbox.
-4. External, `No API key found for the selected model` in a run: pi had no llmgateway credential. Run `pi auth check --provider llmgateway` and log in again; the run is a SKIP.
+4. External, `No API key found for the selected model` in a run: pi had no opencode-go credential. Run `pi auth check --provider opencode-go` and log in again; the run is a SKIP.
 
 ---
 

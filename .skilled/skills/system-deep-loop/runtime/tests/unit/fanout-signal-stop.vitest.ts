@@ -83,7 +83,7 @@ describe('fanout-run.cjs — a signal stop closes its lineages in the ledger', (
         '--spec-folder', SPEC_FOLDER,
         '--loop-type', 'research',
         '--fanout-config-json', JSON.stringify({
-          executors: [{ label: 'seat', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 2 }],
+          executors: [{ label: 'seat', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 2 }],
           concurrency: 1,
           maxRetries: 0,
         }),
@@ -170,7 +170,7 @@ describe('fanout-run.cjs — a signal stop closes its lineages in the ledger', (
       '--spec-folder', SPEC_FOLDER,
       '--loop-type', 'research',
       '--fanout-config-json', JSON.stringify({
-        executors: [{ label: 'seat', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: configuredWidth }],
+        executors: [{ label: 'seat', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: configuredWidth }],
         concurrency: configuredWidth,
         maxRetries: 0,
       }),
@@ -236,8 +236,8 @@ describe('fanout-run.cjs — a signal stop closes its lineages in the ledger', (
       '--loop-type', 'research',
       '--fanout-config-json', JSON.stringify({
         executors: [
-          { label: 'alpha', kind: 'cli-opencode', model: 'opencode-go/glm-5.1' },
-          { label: 'beta', kind: 'cli-opencode', model: 'opencode-go/glm-5.1' },
+          { label: 'alpha', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash' },
+          { label: 'beta', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash' },
         ],
         concurrency: 1,
         maxRetries: 0,
@@ -309,8 +309,8 @@ describe('fanout-run.cjs — a signal stop closes its lineages in the ledger', (
       '--loop-type', 'research',
       '--fanout-config-json', JSON.stringify({
         executors: [
-          { label: 'alpha', kind: 'cli-opencode', model: 'opencode-go/glm-5.1' },
-          { label: 'beta', kind: 'cli-opencode', model: 'opencode-go/glm-5.1' },
+          { label: 'alpha', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash' },
+          { label: 'beta', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash' },
         ],
         concurrency: 1,
         maxRetries: 0,

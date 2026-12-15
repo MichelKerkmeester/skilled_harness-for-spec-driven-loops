@@ -1,7 +1,7 @@
 ---
 title: "BOT-191 -- The screen keeps a run new while you look away, and rings only when you are not looking"
 description: "This scenario proves that the screen asks its terminal for focus reports, that a run of the shown bot ending while the screen's pane has lost focus stays marked `new` until the pane is focused again, that a question parked while the pane is focused posts no notice, and that one parked while it is not posts one, by reading the screen inside tmux with `focus-events on` and counting the bytes the pane wrote."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # BOT-191 -- The screen keeps a run new while you look away, and rings only when you are not looking
@@ -14,7 +14,7 @@ This document is the execution contract for `BOT-191`. It names the world, the k
 
 The operator builds the release binary and a throwaway world with one bot to run and two asking bots, then opens the screen with `--bell` in a tmux pane whose bytes `pipe-pane` copies to a file, with tmux's `focus-events` on. The screen is set to show `pb-note`, and a small second pane takes the focus. A run of `pb-note` from that pane marks `pb-note` `new` although the screen shows it, and focusing the screen's pane clears the mark. A question parked while the screen's pane has the focus posts no notice, but one parked while the second pane has it posts one. The closing count reads the notices and the focus requests from the copied bytes.
 
-The scenario runs twice, once per executor variant: the stub variant with the shipped stand-in executor, and the external variant with real `cli-pi` bots on llmgateway `glm-5.3-flash`.
+The scenario runs twice, once per executor variant: the stub variant with the shipped stand-in executor, and the external variant with real `cli-pi` bots on opencode-go `deepseek-v4.1-flash`.
 
 ### Why This Matters
 
@@ -44,7 +44,7 @@ A run that ended while the operator worked in another window was counted as seen
 
 > **No live state.** The world holds its own bots under a throwaway folder, with its own state root, and the identity `local/bots-playbook`.
 
-> **Two executor variants.** Set `VARIANT=stub` for the shipped stand-in executor, or `VARIANT=external` for real `cli-pi` bots on llmgateway `glm-5.3-flash`. The external variant needs the `pi` CLI logged in to llmgateway and network access. A model that words its question differently still passes when the behaviour under test holds, because the turns check what the screen does with it, not the words.
+> **Two executor variants.** Set `VARIANT=stub` for the shipped stand-in executor, or `VARIANT=external` for real `cli-pi` bots on opencode-go `deepseek-v4.1-flash`. The external variant needs the `pi` CLI logged in to opencode-go and network access. A model that words its question differently still passes when the behaviour under test holds, because the turns check what the screen does with it, not the words.
 
 > **Pane keys.** The turns use tmux's default prefix `Ctrl+B`: `Ctrl+B o` moves the focus to the other pane. A runner driving tmux can send `select-pane -t` to the pane instead, which reports the same focus change.
 
@@ -53,7 +53,7 @@ A run that ended while the operator worked in another window was counted as seen
 Run from the repository root in a POSIX shell inside tmux. The first block builds the world and opens the screen in the current pane, the second counts the bytes, the third removes the world.
 
 ```bash
-# 1. Build the binary once, then a throwaway world. VARIANT=stub uses the shipped stand-in executor and VARIANT=external a cli-pi bot on llmgateway glm-5.3-flash.
+# 1. Build the binary once, then a throwaway world. VARIANT=stub uses the shipped stand-in executor and VARIANT=external a cli-pi bot on opencode-go deepseek-v4.1-flash.
 VARIANT="${VARIANT:-stub}"
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 cargo build --release --locked --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml"; echo "exit=$?"
@@ -70,7 +70,7 @@ printf '{"identity": "local/bots-playbook", "stateRoot": "%s", "skilledTree": "%
 bot() {
   mkdir -p "$W/checkout/bots/$1"
   if [ "$VARIANT" = external ]; then
-    printf -- '---\nid: %s\ntrigger: {kind: manual}\nruntime: {kind: cli-pi, model: glm-5.3-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {maxIterations: 1, maxDurationMinutes: 5, timeoutSeconds: %s}\n---\n%b\n' "$1" "${4:-180}" "$3" > "$W/checkout/bots/$1/BOT.md"
+    printf -- '---\nid: %s\ntrigger: {kind: manual}\nruntime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {maxIterations: 1, maxDurationMinutes: 5, timeoutSeconds: %s}\n---\n%b\n' "$1" "${4:-180}" "$3" > "$W/checkout/bots/$1/BOT.md"
   else
     printf -- '---\nid: %s\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\ndelivery: local-only\n---\n%b\n' "$1" "$2" > "$W/checkout/bots/$1/BOT.md"
   fi

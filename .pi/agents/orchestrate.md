@@ -328,7 +328,7 @@ Conditional Branching and an Example Decomposition: `orchestrator-dispatch.md` Â
 
 ### Rule 7: External CLI Delegation â€” Explicit User Request Only
 
-**Trigger:** The user names an external CLI executor in their own words, one of the five `system-cli-orchestration` executor modes: `cli-opencode`, `cli-claude-code`, `cli-codex`, `cli-pi`, `cli-mistral-vibe`. A DeepSeek model named with another runtime names that runtime, so "use cli-opencode with deepseek-v4.1-flash" is `cli-opencode`. Only Vibe words such as `vibe -p`, `mistral vibe` or `delegate to vibe` name `cli-mistral-vibe`, an experimental print-mode executor whose roster is closed at `deepseek-flash` and `glm-flash`. A bare `vibe` is design language ("a calmer vibe") and names no executor.
+**Trigger:** The user names an external CLI executor in their own words, one of the five `system-cli-orchestration` executor modes: `cli-opencode`, `cli-claude-code`, `cli-codex`, `cli-pi`, `cli-mistral-vibe`. A DeepSeek model named with another runtime names that runtime, so "use cli-opencode with deepseek-v4.1-flash" is `cli-opencode`. Only Vibe words such as `vibe -p`, `mistral vibe` or `delegate to vibe` name `cli-mistral-vibe`, an experimental print-mode executor whose roster is closed at `deepseek-flash` and `deepseek-flash-1214`. A bare `vibe` is design language ("a calmer vibe") and names no executor.
 
 **Action:**
 

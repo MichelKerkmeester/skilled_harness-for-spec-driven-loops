@@ -1,5 +1,5 @@
 {
-  "manifestHash": "442d137ae81ab25a2430f013040dad11ba010ef4bc3659cc71c2ad62c48fbc2a",
+  "manifestHash": "2b24169f360008691657e76cbd4d7bd58a569dedcc0f5b1188747fca51e35046",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -1887,6 +1887,9 @@
     ],
     "006 narrow layout review": [
       "006-narrow-layout review"
+    ],
+    "006 open gaps fixes operator decisions": [
+      "006-open-gaps-fixes operator decisions"
     ],
     "006 operator tooling changelog index": [
       "006-operator-tooling changelog index"
@@ -8932,6 +8935,9 @@
     ],
     "add content blocks to a notion page": [
       "add content blocks to a Notion page"
+    ],
+    "add deepseek v4 1 flash 1214 beside 1017": [
+      "add deepseek v4 1 flash 1214 beside 1017"
     ],
     "add devin executor kind": [
       "add devin executor kind"
@@ -41824,6 +41830,18 @@
     ],
     "deepseek v4 1 flash 1017 default tasks": [
       "deepseek v4 1 flash 1017 default tasks"
+    ],
+    "deepseek v4 1 flash 1214 alongside": [
+      "deepseek v4 1 flash 1214 alongside"
+    ],
+    "deepseek v4 1 flash 1214 alongside implementation summary": [
+      "deepseek v4 1 flash 1214 alongside implementation summary"
+    ],
+    "deepseek v4 1 flash 1214 alongside plan": [
+      "deepseek v4 1 flash 1214 alongside plan"
+    ],
+    "deepseek v4 1 flash 1214 alongside tasks": [
+      "deepseek v4 1 flash 1214 alongside tasks"
     ],
     "deepseek v4 flash": [
       "deepseek v4 flash"
@@ -82496,8 +82514,8 @@
     "opencode deep loop guard": [
       "opencode deep loop guard"
     ],
-    "opencode default model openscale flash": [
-      "opencode default model openscale flash"
+    "opencode default model opencode go flash": [
+      "opencode default model opencode-go flash"
     ],
     "opencode destructive scope violation": [
       "opencode destructive scope violation"
@@ -82583,6 +82601,9 @@
     "opencode go deepseek default": [
       "opencode-go deepseek default"
     ],
+    "opencode go deepseek route": [
+      "opencode-go deepseek route"
+    ],
     "opencode go flash leg": [
       "opencode-go flash leg"
     ],
@@ -82597,6 +82618,9 @@
     ],
     "opencode go removal": [
       "OpenCode Go Removal"
+    ],
+    "opencode go single model deepseek v4 1 flash": [
+      "opencode-go single model deepseek v4.1 flash"
     ],
     "opencode go usage limit fan out": [
       "opencode-go usage limit fan-out"
@@ -82689,11 +82713,11 @@
     "opencode memory epilogue": [
       "opencode memory epilogue"
     ],
-    "opencode minimax llmgateway gpt dispatch": [
-      "opencode minimax llmgateway gpt dispatch"
+    "opencode minimax gpt dispatch": [
+      "opencode minimax gpt dispatch"
     ],
-    "opencode mistral deepseek glm route": [
-      "opencode mistral deepseek glm route"
+    "opencode mistral deepseek route": [
+      "opencode mistral deepseek route"
     ],
     "opencode mistral provider": [
       "opencode mistral provider"
@@ -82748,9 +82772,6 @@
     ],
     "opencode nested run waiver": [
       "opencode nested run waiver"
-    ],
-    "opencode openscale deepseek route": [
-      "opencode openscale deepseek route"
     ],
     "opencode openscale default": [
       "opencode openscale default"
@@ -92636,8 +92657,8 @@
     "pi mcp route guard": [
       "pi mcp route guard"
     ],
-    "pi mistral deepseek glm route": [
-      "pi mistral deepseek glm route"
+    "pi mistral opencode go deepseek route": [
+      "pi mistral opencode-go deepseek route"
     ],
     "pi mistral provider": [
       "pi mistral provider"
@@ -92690,8 +92711,8 @@
     "pi only hook": [
       "pi-only hook"
     ],
-    "pi openai opencode go minimax llmgateway": [
-      "pi openai opencode-go minimax llmgateway"
+    "pi openai opencode go minimax mistral": [
+      "pi openai opencode-go minimax mistral"
     ],
     "pi opencode adapters goal": [
       "pi opencode adapters goal"
@@ -92704,6 +92725,9 @@
     ],
     "pi opencode gate pg tasks": [
       "Pi OpenCode Gate PG tasks"
+    ],
+    "pi opencode go deepseek route": [
+      "pi opencode-go deepseek route"
     ],
     "pi opencode history lookup": [
       "pi opencode history lookup"
@@ -92722,9 +92746,6 @@
     ],
     "pi openrouter roster": [
       "pi openrouter roster"
-    ],
-    "pi openscale deepseek route": [
-      "pi openscale deepseek route"
     ],
     "pi openscale flash leg": [
       "pi openscale flash leg"
@@ -105885,6 +105906,21 @@
     ],
     "retire opencode2 name tasks": [
       "retire opencode2 name tasks"
+    ],
+    "retire openscale llmgateway and glm 5 3 routes": [
+      "retire openscale llmgateway and glm 5 3 routes"
+    ],
+    "retire openscale llmgateway glm": [
+      "retire openscale llmgateway glm"
+    ],
+    "retire openscale llmgateway glm implementation summary": [
+      "retire openscale llmgateway glm implementation summary"
+    ],
+    "retire openscale llmgateway glm plan": [
+      "retire openscale llmgateway glm plan"
+    ],
+    "retire openscale llmgateway glm tasks": [
+      "retire openscale llmgateway glm tasks"
     ],
     "retire sidecar": [
       "retire sidecar"
@@ -142947,6 +142983,9 @@
     "vibe decision capture tasks": [
       "vibe decision capture tasks"
     ],
+    "vibe deepseek flash 1214 alias": [
+      "vibe deepseek-flash-1214 alias"
+    ],
     "vibe deepseek flash alias": [
       "vibe deepseek-flash alias"
     ],
@@ -142994,9 +143033,6 @@
     ],
     "vibe flash leg tasks": [
       "vibe flash leg tasks"
-    ],
-    "vibe glm flash alias": [
-      "vibe glm-flash alias"
     ],
     "vibe goal bridge": [
       "vibe goal bridge"

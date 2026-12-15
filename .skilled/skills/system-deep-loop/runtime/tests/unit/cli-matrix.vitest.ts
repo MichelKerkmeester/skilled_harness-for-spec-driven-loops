@@ -92,12 +92,12 @@ describe('cli-matrix dispatch command shape', () => {
   it('cli-opencode produces opencode run shape', () => {
     const config = parseExecutorConfig({
       kind: 'cli-opencode',
-      model: 'opencode-go/glm-5.1',
+      model: 'opencode-go/deepseek-v4.1-flash',
       reasoningEffort: 'high',
     });
     const cmd = buildDispatchCommand(config, promptPath);
     expect(cmd).toContain('opencode run');
-    expect(cmd).toContain('--model "opencode-go/glm-5.1"');
+    expect(cmd).toContain('--model "opencode-go/deepseek-v4.1-flash"');
     expect(cmd).toContain('--format json');
   });
 

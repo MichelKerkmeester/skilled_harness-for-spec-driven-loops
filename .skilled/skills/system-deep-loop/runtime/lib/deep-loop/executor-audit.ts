@@ -169,16 +169,8 @@ const EXECUTOR_ENV_PREFIXES_BY_KIND: Partial<Record<ExecutorKind, string[]>> = {
   'cli-codex': ['CODEX_', 'OPENAI_', 'AZURE_OPENAI_'],
   'cli-claude-code': ['CLAUDE_', 'CLAUDE_CODE_', 'ANTHROPIC_'],
   'cli-opencode': ['OPENCODE_'],
-  // Pi authenticates most providers from ~/.pi/agent/auth.json, a file, so they need no env
-  // pass-through. The exception is the config-only provider declared in .pi/models.json,
-  // llmgateway (DevPass). On a machine that keeps its key in the macOS Keychain, the provider's
-  // apiKey is a `!security` command that pi runs at request time, so no key variable is needed.
-  // On a machine still on an exported ${LLMGATEWAY_API_KEY}, the key keys on that env reference,
-  // so the prefix stays for it. That prefix is confirmed by an observed failure, not inferred by
-  // analogy: with it filtered out and the env-var setup in use, a fan-out dispatch reaches pi
-  // and dies on "No API key found for llmgateway" while the identical direct dispatch succeeds.
-  // Add a prefix here only with the same standard of evidence.
-  'cli-pi': ['LLMGATEWAY_'],
+  // Pi authenticates its providers from ~/.pi/agent/auth.json or a Keychain `!security` command,
+  // so it needs no env pass-through prefix.
   // Vibe's provider key and its own runtime variables share this prefix; VIBE_HOME also
   // matches it, so the deny table below keeps an inherited home out.
   'cli-mistral-vibe': ['VIBE_'],

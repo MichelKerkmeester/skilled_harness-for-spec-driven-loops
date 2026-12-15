@@ -1,7 +1,7 @@
 ---
 title: "BOT-186 -- Esc stops the chat's own send, draws it as stopped by you and leaves another bot's run alone"
 description: "This scenario proves that Esc on a chat send that is out stops that send's run, that the working line says stopping and offers no second stop, that the turn then reads stopped by you behind the stopped mark rather than a red failure, that the sent line does not come back into the input, that the run record says stopped-by-operator and that a run of another bot keeps going."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BOT-186 -- Esc stops the chat's own send, draws it as stopped by you and leaves another bot's run alone
@@ -14,7 +14,7 @@ This document is the execution contract for `BOT-186`. It names the world, the k
 
 The operator builds the release binary and a throwaway world with two chat bots, starts a long run of `pb-other` in the background and opens the screen at 100 columns by 30 rows in a private tmux server. They choose `pb-stop`, send `hello stop` and, while the run works, press Esc. The working line turns to `stopping…` and drops its key, a second Esc does nothing, and the turn then reads `stopped by you`. The input comes back empty with `Esc leave` on its status line, `bots status` names the run `stopped-by-operator`, and `pb-other`'s run is still alive.
 
-The scenario runs twice, once per executor variant: the stub variant with the shipped stub executor, whose events each hold eight seconds, and the external variant with a real `cli-pi` bot on llmgateway `glm-5.3-flash` asked for a long answer.
+The scenario runs twice, once per executor variant: the stub variant with the shipped stub executor, whose events each hold eight seconds, and the external variant with a real `cli-pi` bot on opencode-go `deepseek-v4.1-flash` asked for a long answer.
 
 ### Why This Matters
 
@@ -44,7 +44,7 @@ A chat send used to wait on its run with no way out, so a bot that went the wron
 
 > **No live state.** The world holds its own bots under a throwaway folder, with its own state root, and the identity `local/bots-playbook`.
 
-> **Two executor variants.** Set `VARIANT=stub` for the stub executor, or `VARIANT=external` for a real `cli-pi` bot on llmgateway `glm-5.3-flash`. The external variant needs the `pi` CLI logged in to llmgateway and network access. A real model cannot be held open on purpose, so the external variant starts no `pb-other` run and prints no `other run alive` line.
+> **Two executor variants.** Set `VARIANT=stub` for the stub executor, or `VARIANT=external` for a real `cli-pi` bot on opencode-go `deepseek-v4.1-flash`. The external variant needs the `pi` CLI logged in to opencode-go and network access. A real model cannot be held open on purpose, so the external variant starts no `pb-other` run and prints no `other run alive` line.
 
 ### Commands
 
@@ -67,7 +67,7 @@ for bot in pb-stop pb-other; do
   mkdir -p "$W/checkout/bots/$bot"
   gap=8; [ "$bot" = pb-other ] && gap=40
   if [ "$VARIANT" = external ]; then
-    printf -- '---\nid: %s\ntrigger: {kind: manual}\nruntime: {kind: cli-pi, model: glm-5.3-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {maxIterations: 1, maxDurationMinutes: 5, timeoutSeconds: 180}\n---\nYou are a test bot. Answer every message by writing the numbers from 1 to 2000 in words, one per line, and nothing else.\n' "$bot" > "$W/checkout/bots/$bot/BOT.md"
+    printf -- '---\nid: %s\ntrigger: {kind: manual}\nruntime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {maxIterations: 1, maxDurationMinutes: 5, timeoutSeconds: 180}\n---\nYou are a test bot. Answer every message by writing the numbers from 1 to 2000 in words, one per line, and nothing else.\n' "$bot" > "$W/checkout/bots/$bot/BOT.md"
   else
     printf -- '---\nid: %s\ntrigger: {kind: manual}\nruntime: {kind: cli-claude-code}\nisolation: shared\nsandbox: read-only\ndelivery: local-only\n---\nAnswer the chat.\nSTUB:event-gap=%s\n' "$bot" "$gap" > "$W/checkout/bots/$bot/BOT.md"
   fi

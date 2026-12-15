@@ -1,7 +1,7 @@
 ---
 title: "VIB-CLI-001 -- First-turn print-mode run"
 description: "This scenario validates that a keyed Vibe print-mode turn on the deepseek-flash alias finishes and writes an export.json outcome record with exit_code 0 and outcome finished."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # VIB-CLI-001 -- First-turn print-mode run
@@ -65,7 +65,7 @@ node -e 'const j=require(process.argv[1]); console.log(JSON.stringify({exit_code
 
 1. Read `export.json` before stdout, and quote the `exit_code` and `outcome` pair.
 2. If the pair is `1`/`usage_error`, confirm the home carried a `config.toml` with the two roster rows; an empty home offers only the catalog rows and no roster alias.
-3. If `active_model` names another alias, confirm the command named `deepseek-flash` or `glm-flash` and nothing else.
+3. If `active_model` names another alias, confirm the command named `deepseek-flash` or `deepseek-flash-1214` and nothing else.
 4. If `export.json` is absent, confirm `--output-dir` was passed and pointed outside the checkout.
 
 ---

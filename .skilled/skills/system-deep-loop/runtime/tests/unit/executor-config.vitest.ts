@@ -90,7 +90,7 @@ describe('executor-config', () => {
 
   it('rejects an off-roster model for cli-mistral-vibe', () => {
     expect(() => parseExecutorConfig({ kind: 'cli-mistral-vibe', model: 'mistral-medium-3.5' }))
-      .toThrowError(/cli-mistral-vibe model 'mistral-medium-3\.5' is not in the enforced allowlist: deepseek-flash, glm-flash/);
+      .toThrowError(/cli-mistral-vibe model 'mistral-medium-3\.5' is not in the enforced allowlist: deepseek-flash, deepseek-flash-1214/);
     expect(parseExecutorConfig({ kind: 'cli-mistral-vibe', model: null }).model).toBeNull();
   });
 
@@ -115,7 +115,7 @@ describe('executor-config', () => {
 
   it('defaults governor to null and accepts a governor string on any kind', () => {
     expect(parseExecutorConfig({ kind: 'native' }).governor).toBeNull();
-    expect(parseExecutorConfig({ kind: 'cli-opencode', model: 'opencode-go/glm-5.1', governor: 'be terse; act not narrate' }))
+    expect(parseExecutorConfig({ kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', governor: 'be terse; act not narrate' }))
       .toMatchObject({ kind: 'cli-opencode', governor: 'be terse; act not narrate' });
   });
 
@@ -139,15 +139,15 @@ describe('executor-config', () => {
   it('accepts deprecated executor type as an alias for kind and logs a warning', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 
-    expect(parseExecutorConfig({ type: 'cli-opencode', model: 'opencode-go/glm-5.1' })).toMatchObject({
+    expect(parseExecutorConfig({ type: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash' })).toMatchObject({
       kind: 'cli-opencode',
-      model: 'opencode-go/glm-5.1',
+      model: 'opencode-go/deepseek-v4.1-flash',
     });
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("Deprecated executor field 'type'"));
   });
 
   it('rejects conflicting deprecated type and canonical kind values', () => {
-    expect(() => parseExecutorConfig({ type: 'native', kind: 'cli-opencode', model: 'opencode-go/glm-5.1' })).toThrow(
+    expect(() => parseExecutorConfig({ type: 'native', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash' })).toThrow(
       ExecutorConfigError,
     );
   });
@@ -237,7 +237,7 @@ describe('executor-config', () => {
   });
 
   it('rejects configDir for non-Claude executor kinds', () => {
-    expect(() => parseExecutorConfig({ kind: 'cli-opencode', model: 'opencode-go/glm-5.1', configDir: '~/.claude-account2' })).toThrowError(
+    expect(() => parseExecutorConfig({ kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', configDir: '~/.claude-account2' })).toThrowError(
       /configDir.*not supported by executor kind 'cli-opencode'/,
     );
   });
@@ -247,25 +247,25 @@ describe('executor-config', () => {
   });
 
   it('rejects unknown reasoning effort values', () => {
-    expect(() => parseExecutorConfig({ kind: 'cli-opencode', model: 'opencode-go/glm-5.1', reasoningEffort: 'super' })).toThrow(
+    expect(() => parseExecutorConfig({ kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', reasoningEffort: 'super' })).toThrow(
       ExecutorConfigError,
     );
   });
 
   it('rejects unknown service tier values', () => {
-    expect(() => parseExecutorConfig({ kind: 'cli-opencode', model: 'opencode-go/glm-5.1', serviceTier: 'slow' })).toThrow(
+    expect(() => parseExecutorConfig({ kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', serviceTier: 'slow' })).toThrow(
       ExecutorConfigError,
     );
   });
 
   it('rejects non-positive timeout values', () => {
-    expect(() => parseExecutorConfig({ kind: 'cli-opencode', model: 'opencode-go/glm-5.1', timeoutSeconds: 0 })).toThrow(
+    expect(() => parseExecutorConfig({ kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', timeoutSeconds: 0 })).toThrow(
       ExecutorConfigError,
     );
   });
 
   it('defaults timeoutSeconds to 900 when not specified', () => {
-    expect(parseExecutorConfig({ kind: 'cli-opencode', model: 'opencode-go/glm-5.1' }).timeoutSeconds).toBe(900);
+    expect(parseExecutorConfig({ kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash' }).timeoutSeconds).toBe(900);
   });
 
   it('rejects serviceTier for cli-claude-code because the kind does not support it', () => {
@@ -299,18 +299,18 @@ describe('executor-config', () => {
     // A verifier the executor rules reject cannot dispatch the self-check, so the load
     // path must fail the run before it starts rather than at the first adjudication.
     expect(() => resolveExecutorConfig({
-      file: { kind: 'cli-opencode', model: 'opencode-go/glm-5.1' },
+      file: { kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash' },
       selfCheck: { verifierExecutor: { kind: 'cli-codex', reasoningEffort: 'ultra' } },
     })).toThrow(/above the 'max' ceiling of cli-codex model 'gpt-6-luna'/);
   });
 
   it('keeps the resolved executor when the verifier block is valid or absent', () => {
     expect(resolveExecutorConfig({
-      file: { kind: 'cli-opencode', model: 'opencode-go/glm-5.1' },
+      file: { kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash' },
       selfCheck: { verifierExecutor: { kind: 'cli-codex', model: 'gpt-6-sol' } },
-    })).toMatchObject({ kind: 'cli-opencode', model: 'opencode-go/glm-5.1' });
+    })).toMatchObject({ kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash' });
     expect(resolveExecutorConfig({
-      file: { kind: 'cli-opencode', model: 'opencode-go/glm-5.1' },
+      file: { kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash' },
     }).kind).toBe('cli-opencode');
   });
 
@@ -320,27 +320,27 @@ describe('executor-config', () => {
 
   it('accepts a cli-opencode executor with a model and reasoningEffort variant', () => {
     expect(
-      parseExecutorConfig({ kind: 'cli-opencode', model: 'opencode-go/glm-5.1', reasoningEffort: 'high' }),
+      parseExecutorConfig({ kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', reasoningEffort: 'high' }),
     ).toMatchObject({
       kind: 'cli-opencode',
-      model: 'opencode-go/glm-5.1',
+      model: 'opencode-go/deepseek-v4.1-flash',
       reasoningEffort: 'high',
     });
   });
 
   it('accepts sandboxMode for cli-opencode so a detached lineage can declare its write boundary', () => {
     expect(
-      parseExecutorConfig({ kind: 'cli-opencode', model: 'opencode-go/qwen3.6-plus', sandboxMode: 'workspace-write' }),
+      parseExecutorConfig({ kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', sandboxMode: 'workspace-write' }),
     ).toMatchObject({
       kind: 'cli-opencode',
-      model: 'opencode-go/qwen3.6-plus',
+      model: 'opencode-go/deepseek-v4.1-flash',
       sandboxMode: 'workspace-write',
     });
   });
 
   it('rejects serviceTier for cli-opencode (no opencode equivalent)', () => {
     expect(() =>
-      parseExecutorConfig({ kind: 'cli-opencode', model: 'opencode-go/glm-5.1', serviceTier: 'fast' }),
+      parseExecutorConfig({ kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', serviceTier: 'fast' }),
     ).toThrowError(/serviceTier.*not supported by executor kind 'cli-opencode'/);
   });
 
@@ -352,16 +352,16 @@ describe('executor-config', () => {
   });
 
   it('lets CLI values override file values during resolution', () => {
-    expect(resolveExecutorConfig({ cli: { kind: 'cli-opencode', model: 'opencode-go/glm-5.1' }, file: { kind: 'native' } })).toMatchObject({
+    expect(resolveExecutorConfig({ cli: { kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash' }, file: { kind: 'native' } })).toMatchObject({
       kind: 'cli-opencode',
-      model: 'opencode-go/glm-5.1',
+      model: 'opencode-go/deepseek-v4.1-flash',
     });
   });
 
   it('uses file values when CLI values are absent', () => {
-    expect(resolveExecutorConfig({ cli: {}, file: { kind: 'cli-opencode', model: 'opencode-go/glm-5.1' } })).toMatchObject({
+    expect(resolveExecutorConfig({ cli: {}, file: { kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash' } })).toMatchObject({
       kind: 'cli-opencode',
-      model: 'opencode-go/glm-5.1',
+      model: 'opencode-go/deepseek-v4.1-flash',
     });
   });
 
@@ -507,7 +507,7 @@ describe('parseFanoutConfig', () => {
     const config = parseFanoutConfig({
       executors: [
         { kind: 'native', label: 'opus' },
-        { kind: 'cli-opencode', model: 'opencode-go/glm-5.1', label: 'glm' },
+        { kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', label: 'glm' },
       ],
     });
     expect(config.executors).toHaveLength(2);
@@ -678,7 +678,7 @@ describe('parseFanoutConfig', () => {
 
   it('reuses per-executor flag-support validation (cli-opencode rejects serviceTier)', () => {
     expect(() =>
-      parseFanoutConfig({ executors: [{ kind: 'cli-opencode', model: 'opencode-go/glm-5.1', serviceTier: 'fast', label: 'opencode' }] }),
+      parseFanoutConfig({ executors: [{ kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', serviceTier: 'fast', label: 'opencode' }] }),
     ).toThrow(ExecutorConfigError);
   });
 
@@ -789,20 +789,20 @@ describe('fan-out schema hard ceilings', () => {
 
   it('rejects timeoutSeconds above the hard max of 3600 on a single executor', () => {
     expect(() =>
-      parseExecutorConfig({ kind: 'cli-opencode', model: 'opencode-go/glm-5.1', timeoutSeconds: 3601 }),
+      parseExecutorConfig({ kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', timeoutSeconds: 3601 }),
     ).toThrow(ExecutorConfigError);
   });
 
   it('accepts timeoutSeconds at the hard max of 3600 on a single executor', () => {
     expect(
-      parseExecutorConfig({ kind: 'cli-opencode', model: 'opencode-go/glm-5.1', timeoutSeconds: 3600 }).timeoutSeconds,
+      parseExecutorConfig({ kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', timeoutSeconds: 3600 }).timeoutSeconds,
     ).toBe(3600);
   });
 
   it('rejects timeoutSeconds above the hard max of 3600 on a fan-out lineage', () => {
     expect(() =>
       parseFanoutConfig({
-        executors: [{ kind: 'cli-opencode', model: 'opencode-go/glm-5.1', label: 'opus', timeoutSeconds: 3601 }],
+        executors: [{ kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', label: 'opus', timeoutSeconds: 3601 }],
       }),
     ).toThrow(ExecutorConfigError);
   });
@@ -815,7 +815,7 @@ describe('fan-out schema hard ceilings', () => {
       executors: [
         {
           kind: 'cli-opencode',
-          model: 'opencode-go/glm-5.1',
+          model: 'opencode-go/deepseek-v4.1-flash',
           label: 'opus',
           count: 16,
           timeoutSeconds: 3600,
@@ -878,14 +878,14 @@ describe('expandLineages', () => {
   it('keeps the legacy executors and count expansion byte-stable apart from the normalized policy default', () => {
     const config = parseFanoutConfig({
       executors: [
-        { kind: 'cli-opencode', model: 'opencode-go/glm-5.1', label: 'glm', count: 2 },
+        { kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', label: 'glm', count: 2 },
         { kind: 'native', label: 'native', count: 1 },
       ],
     });
     const lineages = expandLineages(config);
     expect(lineages.map(({ label, kind, model, count }) => ({ label, kind, model, count }))).toEqual([
-      { label: 'glm-1', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 },
-      { label: 'glm-2', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 },
+      { label: 'glm-1', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 },
+      { label: 'glm-2', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 },
       { label: 'native', kind: 'native', model: null, count: 1 },
     ]);
     expect(lineages.every((lineage) => lineage.liveTools.webSearch === 'inherit')).toBe(true);
@@ -979,7 +979,7 @@ describe('fan-out priority and preempt controls', () => {
 
   it('carries a manifest branch priority to its compiled lineages and replicas', () => {
     const config = parseFanoutConfig({
-      models: [{ id: 'glm', kind: 'cli-opencode', model: 'opencode-go/glm-5.1' }],
+      models: [{ id: 'glm', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash' }],
       branches: [{ id: 'urgent', priority: 1 }, { id: 'later' }],
       replicas: 2,
     });
@@ -1005,19 +1005,14 @@ describe('fan-out priority and preempt controls', () => {
 });
 
 describe('PI_SUPPORTED_MODELS / isPiModelAllowed', () => {
-  it('contains exactly the operator-confirmed picker ids plus the OpenRouter-routed Flash and GLM variants, the DevPass GLM-5.3-Flash literal, and the provider-qualified DeepSeek routes for opencode-go and OpenScale', () => {
+  it('contains exactly the operator-confirmed picker ids, the OpenRouter-routed Flash variant and the opencode-go DeepSeek route', () => {
     expect([...PI_SUPPORTED_MODELS].sort()).toEqual([
-      'deepseek-v4.1-flash-1017',
       'deepseek/deepseek-v4-flash-vision-exp',
-      'glm-5.3-flash',
       'gpt-6-luna',
       'gpt-6-sol',
       'gpt-6.1-terra',
       'minimax-m3',
       'opencode-go/deepseek-v4.1-flash',
-      'openscale/deepseek/deepseek-v4.1-flash',
-      'qwen3.8-max',
-      'z-ai/glm-5.3-flash',
     ]);
   });
 
@@ -1084,36 +1079,32 @@ describe('PI_SUPPORTED_MODELS / isPiModelAllowed', () => {
 
 describe('VIBE_SUPPORTED_MODELS / isVibeSupportedModel', () => {
   it('restricts Vibe to its two roster aliases', () => {
-    expect([...VIBE_SUPPORTED_MODELS]).toEqual(['deepseek-flash', 'glm-flash']);
+    expect([...VIBE_SUPPORTED_MODELS]).toEqual(['deepseek-flash', 'deepseek-flash-1214']);
     for (const model of VIBE_SUPPORTED_MODELS) expect(isVibeSupportedModel(model)).toBe(true);
   });
 
   it('rejects a provider model name that is not a roster alias', () => {
     expect(isVibeSupportedModel('mistral-medium-3.5')).toBe(false);
     expect(isVibeSupportedModel('deepseek-v4-1-flash-1017')).toBe(false);
-    expect(isVibeSupportedModel('zai-glm-5-3-flash')).toBe(false);
+    expect(isVibeSupportedModel('deepseek-v4-1-flash-1214')).toBe(false);
   });
 });
 
 describe('isFlashMaxPinnedModel / pinReasoningEffortForModel', () => {
-  it('matches DeepSeek V4 Flash bare, provider-prefixed, the OpenRouter -latest variant, and GLM-5.3-Flash bare and vendor-prefixed', () => {
+  it('matches DeepSeek V4 Flash bare, provider-prefixed and the OpenRouter -latest variant', () => {
     expect(isFlashMaxPinnedModel('deepseek-v4-flash')).toBe(true);
     expect(isFlashMaxPinnedModel('deepseek-v4-flash-vision-exp')).toBe(true);
     expect(isFlashMaxPinnedModel('deepseek-v4.1-flash')).toBe(true);
-    expect(isFlashMaxPinnedModel('deepseek-v4.1-flash-1017')).toBe(true);
     expect(isFlashMaxPinnedModel('opencode-go/deepseek-v4.1-flash')).toBe(true);
-    expect(isFlashMaxPinnedModel('openscale/deepseek/deepseek-v4.1-flash')).toBe(true);
     expect(isFlashMaxPinnedModel('deepseek/deepseek-v4-flash')).toBe(true);
-    expect(isFlashMaxPinnedModel('opencode-go/deepseek-v4-flash')).toBe(true);
     expect(isFlashMaxPinnedModel('deepseek/deepseek-v4-flash-latest')).toBe(true);
-    expect(isFlashMaxPinnedModel('glm-5.3-flash')).toBe(true);
-    expect(isFlashMaxPinnedModel('z-ai/glm-5.3-flash')).toBe(true);
+    expect(isFlashMaxPinnedModel('deepseek-v4.1-flash-1215')).toBe(false);
   });
 
   it('does not match other max variants, an off-roster OpenRouter id, the OpenRouter Luna, or other models', () => {
     expect(isFlashMaxPinnedModel('deepseek-v4-flash-max')).toBe(false);
     expect(isFlashMaxPinnedModel('deepseek/deepseek-v4-flash-max')).toBe(false);
-    expect(isFlashMaxPinnedModel('qwen3.8-max')).toBe(false);
+    expect(isFlashMaxPinnedModel('minimax-m3')).toBe(false);
     expect(isFlashMaxPinnedModel('google/gemini-3.8-flash')).toBe(false);
     expect(isFlashMaxPinnedModel('openai/gpt-6-luna')).toBe(false);
   });
@@ -1123,20 +1114,13 @@ describe('isFlashMaxPinnedModel / pinReasoningEffortForModel', () => {
     expect(pinReasoningEffortForModel('deepseek-v4-flash', null)).toBe('max');
     expect(pinReasoningEffortForModel('deepseek-v4-flash', undefined)).toBe('max');
     expect(pinReasoningEffortForModel('deepseek/deepseek-v4-flash-latest', 'low')).toBe('max');
-    expect(pinReasoningEffortForModel('deepseek-v4.1-flash-1017', 'high')).toBe('max');
     expect(pinReasoningEffortForModel('opencode-go/deepseek-v4.1-flash', 'low')).toBe('max');
     expect(pinReasoningEffortForModel('minimax-m3', 'high')).toBe('high');
     expect(pinReasoningEffortForModel('minimax-m3', null)).toBe(null);
   });
 
-  // Both literals that reach this pin are route-bound: the bare one is opencode-go's and the
-  // vendor-prefixed one is OpenRouter's, and GLM-5.3-Flash offers low/high/max on both with no
-  // xhigh.
-  it('pins GLM-5.3-Flash to max on both route-bound literals', () => {
-    expect(pinReasoningEffortForModel('glm-5.3-flash', 'high')).toBe('max');
-    expect(pinReasoningEffortForModel('z-ai/glm-5.3-flash', 'high')).toBe('max');
-    expect(pinReasoningEffortForModel('z-ai/glm-5.3-flash', null)).toBe('max');
-    expect(pinReasoningEffortForModel('opencode-go/glm-5.3-flash', undefined)).toBe('max');
-    expect(pinReasoningEffortForModel('glm-5.1', 'high')).toBe('high');
+  it('leaves a non-Flash model at its requested effort', () => {
+    expect(pinReasoningEffortForModel('opencode-go/deepseek-v4.1-flash', undefined)).toBe('max');
+    expect(pinReasoningEffortForModel('gpt-6-sol', 'high')).toBe('high');
   });
 });

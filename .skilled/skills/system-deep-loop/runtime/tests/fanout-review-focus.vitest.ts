@@ -47,7 +47,7 @@ const SPEC_FOLDER = 'specs/test-fanout-review-focus';
 const FOCUS = 'drift, bad integration, code alignment with sk-code-skilled, docs aligned with sk-doc modes';
 const LINEAGES: Lineage[] = [
   { kind: 'cli-codex', label: 'codex-1', model: 'gpt-5.6-codex', iterations: 5 },
-  { kind: 'cli-opencode', label: 'opencode-1', model: 'llmgateway/glm-5.3-flash', iterations: 5 },
+  { kind: 'cli-opencode', label: 'opencode-1', model: 'opencode-go/deepseek-v4.1-flash', iterations: 5 },
 ];
 
 function reviewPrompt(lineage: Lineage, reviewFocus?: string | null): string {

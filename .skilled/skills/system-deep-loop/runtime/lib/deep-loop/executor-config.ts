@@ -313,40 +313,17 @@ export const EXECUTOR_WEB_SEARCH_CAPABILITY_MATRIX = {
  * the operator-confirmed picker roster so generic provider routing cannot broaden it.
  */
 export const PI_SUPPORTED_MODELS = [
-  // DeepSeek V4.1 Flash is DevPass-fronted on pi under its dated 2026-10-17 gateway literal,
-  // the rotation default; `PI_MODEL_PROVIDERS` in fanout-run.cjs holds the provider mapping
-  // for it. The undated September literal is not registered in .pi/models.json, so pi
-  // cannot run it and it stays off this roster. The gateway deactivated the older vision-exp
-  // id and answers 410 for it, so the 4.1 line is the live route.
-  'deepseek-v4.1-flash-1017',
-  // Provider-qualified DeepSeek V4.1 Flash route, for runs that must bill through
-  // opencode-go instead of DevPass. The literal names its provider, so it maps to exactly
-  // one route and the dated literal above keeps DevPass.
+  // DeepSeek V4.1 Flash through opencode-go, the rotation default. opencode-go serves this one
+  // model and names it bare, so the literal carries its provider and maps to exactly one route.
   'opencode-go/deepseek-v4.1-flash',
-  // Provider-qualified DeepSeek V4.1 Flash route through the operator's flat-price OpenScale
-  // plan. OpenScale names the model with its vendor path, so the literal carries all three
-  // segments and maps to itself as the selector. Explicit-only: the plan runs two requests at
-  // full speed and queues the rest, so a wide fan-out would mostly wait.
-  'openscale/deepseek/deepseek-v4.1-flash',
   'minimax-m3',
   'gpt-6-luna',
   'gpt-6-sol',
   'gpt-6.1-terra',
-  'qwen3.8-max',
-  // OpenRouter carries exactly two models here, each keeping its upstream provider path so
-  // `${provider}/${model}` composes the full three-segment OpenRouter selector:
-  // DeepSeek V4 Flash Vision (openrouter/deepseek/deepseek-v4-flash-vision-exp) and GLM-5.3-Flash
-  // (openrouter/z-ai/glm-5.3-flash). OpenRouter fronts hundreds of other ids; a live catalog is
-  // not a roster, and no other model routes through it from here.
+  // OpenRouter carries exactly one model here, keeping its upstream provider path so
+  // `${provider}/${model}` composes the full three-segment OpenRouter selector. OpenRouter
+  // fronts hundreds of other ids; a live catalog is not a roster.
   'deepseek/deepseek-v4-flash-vision-exp',
-  'z-ai/glm-5.3-flash',
-  // DevPass (LLM Gateway) fronts GLM-5.3-Flash under a bare literal, so `${provider}/${model}`
-  // composes the two-segment llmgateway/glm-5.3-flash selector that gateway requires — a
-  // distinct literal from the OpenRouter `z-ai/` one above, so each routes to its own provider.
-  // opencode-go fronts the same model, but one literal maps to one provider, so that route is
-  // direct-dispatch only and intentionally absent here. The fan-out slot
-  // goes to DevPass because it bills a flat-price plan rather than per token.
-  'glm-5.3-flash',
 ] as const;
 export type PiSupportedModel = typeof PI_SUPPORTED_MODELS[number];
 
@@ -360,11 +337,12 @@ export function isPiModelAllowed(model: string): model is PiSupportedModel {
 
 /**
  * Vibe selects a model by the alias on its roster row, not by the provider's own model
- * name: the roster maps `deepseek-flash` and `glm-flash` onto the two allowed rows, and a
- * row without a max thinking pin is off-roster. Vibe has no reasoning flag, so the pin
- * lives on the row and the config never carries a reasoningEffort.
+ * name: the roster maps `deepseek-flash` onto the 2026-10-17 row and `deepseek-flash-1214`
+ * onto the 2026-12-14 row, which waits on Mistral serving it. A row without a max thinking
+ * pin is off-roster. Vibe has no reasoning flag, so the pin lives on the row and the config
+ * never carries a reasoningEffort.
  */
-export const VIBE_SUPPORTED_MODELS = ['deepseek-flash', 'glm-flash'] as const;
+export const VIBE_SUPPORTED_MODELS = ['deepseek-flash', 'deepseek-flash-1214'] as const;
 export type VibeSupportedModel = typeof VIBE_SUPPORTED_MODELS[number];
 
 /** True when `model` is in the enforced cli-mistral-vibe allowlist. */
@@ -373,27 +351,15 @@ export function isVibeSupportedModel(model: string): model is VibeSupportedModel
 }
 
 /**
- * DeepSeek V4 Flash and GLM-5.3-Flash are reasoning models pinned to their TOP tier: they are
- * never dispatched at a lower effort. Both top out at `max` on every route reachable from
- * here, so one pin covers them.
+ * DeepSeek V4 Flash is a reasoning model pinned to its TOP tier: it is never dispatched at a
+ * lower effort, and it tops out at `max` on every route reachable from here.
  *
- * A model's top tier is a property of the ROUTE, not of the model name. GLM-5.3-Flash
- * exposes `low`/`high`/`max` on OpenRouter, opencode-go and DevPass — the routes whose
- * literals reach this function — and has no `xhigh` on either, so pinning a GLM literal to
- * `xhigh` would send the fan-out routes a tier their provider does not offer.
- *
- * DeepSeek's id is bare on cli-pi (`deepseek-v4.1-flash-1017`, fronted by DevPass) and
- * provider-prefixed on cli-opencode
- * (`deepseek/deepseek-v4-flash`, `opencode-go/deepseek-v4.1-flash`). The OpenScale literal
- * (`openscale/deepseek/deepseek-v4.1-flash`) keeps its vendor path on both cli-pi and
- * cli-opencode, and the trailing segment match pins it too. The OpenRouter `-latest`
- * variant (`deepseek/deepseek-v4-flash-latest`) is the same reasoning family and is pinned
- * too. GLM-5.3-Flash is matched on both its bare DevPass literal (`glm-5.3-flash`) and
- * its OpenRouter vendor-prefixed literal (`z-ai/glm-5.3-flash`); DevPass offers `max`, so the
- * pin lands on a tier that route actually has.
+ * The id is provider-prefixed on both cli-pi and cli-opencode (`opencode-go/deepseek-v4.1-flash`,
+ * `deepseek/deepseek-v4-flash`), so the match runs on the trailing segment. The OpenRouter
+ * `-latest` and `-vision-exp` variants are the same reasoning family and are pinned too.
  */
 export function isFlashMaxPinnedModel(model: string): boolean {
-  return /(^|\/)(deepseek-v4-flash(-latest|-vision-exp)?|deepseek-v4\.1-flash(-1017)?|glm-5\.3-flash)$/.test(model);
+  return /(^|\/)(deepseek-v4-flash(-latest|-vision-exp)?|deepseek-v4\.1-flash)$/.test(model);
 }
 
 /** Effective reasoning effort after the Flash top-tier pin. */

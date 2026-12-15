@@ -19,7 +19,7 @@ expected_leaf_resources:
     leaf_resource_id: references/README.md
   - workflow_mode: sk-create-command
     leaf_resource_id: assets/command-template.md
-version: 2.1.2.0
+version: 2.1.3.0
 ---
 
 # SD-003: AGENT_COMMAND Intent Detection
@@ -102,7 +102,7 @@ Re-read `ROUTER.md` section 3 `INTENT_SIGNALS` / `RESOURCE_MAP` and intent keywo
 **Cross-CLI Variants**
 
 - **cli-opencode (gpt-5.5/high/fast)**: dispatches in a single foreground turn; inlines both files.
-- **cli-opencode (opencode-go/deepseek-v4-pro)**: produces compact output; verify wiring stanza is present.
+- **cli-opencode (opencode-go/deepseek-v4.1-flash)**: produces compact output; verify wiring stanza is present.
 
 **Success Criteria**
 

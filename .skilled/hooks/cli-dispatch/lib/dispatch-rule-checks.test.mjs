@@ -675,9 +675,9 @@ test('pi dispatches need --offline and a provider-qualified model', () => {
   const CP = path.join(CLI_ORCHESTRATION, 'cli-pi/SKILL.md');
   const rules = readHardRules(CP).filter((r) => r.check !== 'command-v-pi-required');
   const ids = (cmd) => evaluateV2(cmd, rules).map((v) => v.id).sort();
-  assert.deepEqual(ids('pi -p --offline --model llmgateway/glm-5.3-flash "task" </dev/null'), []);
-  assert.deepEqual(ids('pi -p --model llmgateway/glm-5.3-flash "task" </dev/null'), ['pi-offline-required']);
-  assert.deepEqual(ids('pi -p --offline --model glm-5.3-flash "task" </dev/null'), ['pi-provider-qualified-model']);
+  assert.deepEqual(ids('pi -p --offline --model opencode-go/deepseek-v4.1-flash "task" </dev/null'), []);
+  assert.deepEqual(ids('pi -p --model opencode-go/deepseek-v4.1-flash "task" </dev/null'), ['pi-offline-required']);
+  assert.deepEqual(ids('pi -p --offline --model deepseek-v4.1-flash "task" </dev/null'), ['pi-provider-qualified-model']);
   // No --model at all is the model rule's silence, not a qualification failure.
   assert.deepEqual(ids('pi -p --offline "task" </dev/null'), []);
   assert.deepEqual(ids('git status'), []); // not a pi dispatch
@@ -856,6 +856,7 @@ test('vibe-closed-roster refuses a model that is not a roster alias', () => {
     'VIBE_HOME=/tmp/h vibe -p hi </dev/null',
     'VIBE_HOME=/tmp/h vibe -p hi --model mistral-medium-3.5 </dev/null',
     'VIBE_HOME=/tmp/h vibe -p hi --model deepseek-v4-1-flash-1017 </dev/null',
+    'VIBE_HOME=/tmp/h vibe -p hi --model=glm-flash </dev/null',
     'VIBE_HOME=/tmp/h vibe -p hi --model "$M" </dev/null',
   ]) {
     assert.equal(check(command), false, `accepted a model outside the roster: ${command}`);
@@ -872,7 +873,7 @@ test('vibe-closed-roster refuses a model that is not a roster alias', () => {
 
   for (const command of [
     'VIBE_HOME=/tmp/h vibe -p hi --model deepseek-flash </dev/null',
-    'VIBE_HOME=/tmp/h vibe -p hi --model=glm-flash </dev/null',
+    'VIBE_HOME=/tmp/h vibe -p hi --model=deepseek-flash-1214 </dev/null',
     'VIBE_HOME=/tmp/h vibe -p hi --model deepseek-flash --thinking max </dev/null',
     'VIBE_HOME=/tmp/h vibe -p hi --model=deepseek-flash --thinking=max </dev/null',
     'vibe --version',
@@ -1013,12 +1014,12 @@ const CHECK_FIXTURES = {
     violated: 'opencode run -m p/m "task" --share=public </dev/null',
   },
   'pi-offline-required': {
-    satisfied: 'pi -p --offline --model llmgateway/glm-5.3-flash "task" </dev/null',
-    violated: 'pi -p --model llmgateway/glm-5.3-flash "task" </dev/null',
+    satisfied: 'pi -p --offline --model opencode-go/deepseek-v4.1-flash "task" </dev/null',
+    violated: 'pi -p --model opencode-go/deepseek-v4.1-flash "task" </dev/null',
   },
   'pi-provider-qualified-model': {
-    satisfied: 'pi -p --offline --model llmgateway/glm-5.3-flash "task" </dev/null',
-    violated: 'pi -p --offline --model glm-5.3-flash "task" </dev/null',
+    satisfied: 'pi -p --offline --model opencode-go/deepseek-v4.1-flash "task" </dev/null',
+    violated: 'pi -p --offline --model deepseek-v4.1-flash "task" </dev/null',
   },
   'non-interactive-permission-mode-risk': {
     satisfied: 'claude -p "task" --dangerously-skip-permissions </dev/null',
@@ -1060,12 +1061,12 @@ const CHECK_FIXTURES = {
 // quoting one -- was refused as if it were one. Enforcement must read the command, not
 // the characters in it, while still seeing a dispatch a shell wrapper hides.
 test('a dispatch is resolved from the command, not from text that merely contains one', () => {
-  const dispatch = 'pi -p --offline --model llmgateway/glm-5.3-flash task.md';
+  const dispatch = 'pi -p --offline --model opencode-go/deepseek-v4.1-flash task.md';
   const govern = [
     ['plain', `${dispatch} </dev/null`],
     ['wrapped in bash -c', `bash -c "${dispatch} </dev/null"`],
     ['wrapped in sh -c', `sh -c '${dispatch} </dev/null'`],
-    ['prompt piped in', 'cat p.md | pi -p --offline --model llmgateway/glm-5.3-flash'],
+    ['prompt piped in', 'cat p.md | pi -p --offline --model opencode-go/deepseek-v4.1-flash'],
     // Exec wrappers run the real command in their own process, so the tokenizer reads the
     // wrapper as the executor and stops. These are the shapes this repo actually dispatches
     // through: every playbook scenario uses the perl one as its portable timeout, so missing

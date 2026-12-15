@@ -10,7 +10,7 @@ expected_workflow_mode: sk-create-with-human-voice
 expected_leaf_resources:
   - workflow_mode: sk-create-with-human-voice
     leaf_resource_id: references/hvr-rules.md
-version: 2.1.2.0
+version: 2.1.3.0
 ---
 
 # SD-013: Minimal-Load Token Cost (Floor)
@@ -90,7 +90,7 @@ Re-read `ROUTER.md` section 3 `INTENT_SIGNALS` / `RESOURCE_MAP` and intent keywo
 **Cross-CLI Variants**
 
 - **cli-opencode (gpt-5.5/high/fast)**: record input/output token counts as floor baseline.
-- **cli-opencode (opencode-go/deepseek-v4-pro)**: record input/output token counts as floor baseline.
+- **cli-opencode (opencode-go/deepseek-v4.1-flash)**: record input/output token counts as floor baseline.
 
 **Success Criteria**
 

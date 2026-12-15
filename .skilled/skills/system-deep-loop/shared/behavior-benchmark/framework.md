@@ -253,12 +253,12 @@ A leg's launch descriptor may declare a `budgetMultiplier`. The runner scales
 both the resolved hard budget and the no-progress watchdog window by that
 multiplier before arming the timers, so the base values stay the contract's and
 the proportion between progress silence and the hard cap stays the same across
-routes. `pi-openscale-flash` sets `budgetMultiplier: 2` because Pi waits behind
-the machine-wide two-slot OpenScale lock and streams slower, and
-`opencode-go-flash` sets `budgetMultiplier: 2` because its deep-review
-subagents write iteration state without emitting on the parent event stream:
-either leg's `900000` ms scenario budget gives it a `1800000` ms effective
-budget, and the `120000` ms default watchdog becomes `240000` ms. Each result
+routes. `pi-opencode-go-flash` sets `budgetMultiplier: 2` because Pi streams its
+events slower than the OpenCode route, and `opencode-go-flash` sets
+`budgetMultiplier: 2` because its deep-review subagents write iteration state
+without emitting on the parent event stream: either leg's `900000` ms scenario
+budget gives it a `1800000` ms effective budget, and the `120000` ms default
+watchdog becomes `240000` ms. Each result
 records `budgetMultiplier`, `effectiveBudgetMs` and `effectiveWatchdogMs`, and
 `budgetEdge` carries the effective `budgetMs` and `watchdogMs`. A leg without a
 declared multiplier runs at `1` and keeps the base values.
@@ -529,12 +529,12 @@ but cannot read the check.
 ### Spend cap
 
 Live outcome cells are **manual only**. A starter round is three cells, one for
-each of `RVO-001`, `RSO-001` and `LPO-001`; an outcome cell's `budget_ms` is at
-most `900000` before any per-leg budget multiplier (the slot-limited Pi leg
-doubles its effective budget), a contested cell reruns under the existing
-3-sample rule, and no CI job runs a live leg. The cap covers only these three
-outcome cells; it leaves the existing `RSB` and `RVB` process budgets as they
-are.
+each of `RVO-001`, `RSO-001` and `LPO-001`. An outcome cell's `budget_ms` is at
+most `900000` before any per-leg budget multiplier, which the Pi and OpenCode
+Go legs use to double their effective budget. A contested cell reruns under the
+existing 3-sample rule, and no CI job runs a live leg. The cap covers only these
+three outcome cells. It leaves the existing `RSB` and `RVB` process budgets as
+they are.
 
 ### Ownership, versions and leaks
 
@@ -613,19 +613,18 @@ versions.
 
 ## 14. EXECUTOR LEGS
 
-`LEG_TABLE` names every leg and its argv; `LEG_LAUNCH` beside it carries the
+`LEG_TABLE` names every leg and its argv, and `LEG_LAUNCH` beside it carries the
 environment and working directory that argv cannot express. The three DeepSeek
-V4.1 Flash legs are one per route, because the route fixes the provider, the
-credential and the concurrency cap, and a result that named only the model would
-hide which of the three produced it. The five existing legs (`deepseek`,
-`glm-max`, `gpt-fast-med`, `gpt-fast-high`, `claude-cli`) keep their argv
-unchanged.
+V4.1 Flash legs are one per route, because the route fixes the provider and the
+credential, and a result that named only the model would hide which of the
+three produced it. The five existing legs (`deepseek`, `glm-max`, `gpt-fast-med`,
+`gpt-fast-high`, `claude-cli`) keep their argv unchanged.
 
 | Leg | argv |
 | --- | --- |
 | `opencode-go-flash` | `opencode run --standalone -m opencode-go/deepseek-v4.1-flash#max --auto --format json <prompt>` |
 | `vibe-flash` | `vibe --prompt-file <file> --output-dir <dir> --trust --add-dir <repository root> --model deepseek-flash --auto-approve` |
-| `pi-openscale-flash` | `.skilled/skills/system-cli-orchestration/cli-pi/scripts/openscale-slot.sh pi -p --offline --model openscale/deepseek/deepseek-v4.1-flash --thinking max --mode json <prompt>` |
+| `pi-opencode-go-flash` | `pi -p --offline --model opencode-go/deepseek-v4.1-flash --thinking max --mode json <prompt>` |
 
 The launch descriptor also fixes the environment, cwd and budget multiplier.
 `opencode-go-flash` runs at the repository root with the parent environment and
@@ -636,11 +635,12 @@ prompt's repository-relative fixture paths resolve; its prompt names the
 absolute repository root before the scenario text; its disposable `VIBE_HOME`
 sits outside the checkout, seeded from `.vibe/config.toml` with the repository
 hooks rendered in and a `trusted_folders.toml` naming the scratch cwd; its child
-environment carries `AI_SESSION_CHILD=1`. `pi-openscale-flash` runs at the
+environment carries `AI_SESSION_CHILD=1`. `pi-opencode-go-flash` runs at the
 repository root with `PI_BLACKHOLE_PASSIVE=true`, `SYSTEM_SPEC_GATE_ENFORCE=0`
 and `AI_SESSION_CHILD=1` in the child environment, and declares
-`budgetMultiplier: 2` so its effective hard budget and watchdog window are
-doubled and recorded in the result.
+`budgetMultiplier: 2` because Pi streams its events slower than the OpenCode
+route, so its effective hard budget and watchdog window are doubled and recorded
+in the result.
 
 ### Vibe headless rule
 
@@ -654,7 +654,7 @@ checkout, and no `--thinking` is passed.
 
 ### Pi JSON progress rule
 
-`pi-openscale-flash` passes `--mode json` after `--thinking max`, so Pi emits a
+`pi-opencode-go-flash` passes `--mode json` after `--thinking max`, so Pi emits a
 line-delimited JSON event stream. Every raw event line is kept in the
 transcript and counts as progress activity for the watchdog window, so periodic
 events keep a live run inside the window while a genuinely silent run still
@@ -664,26 +664,24 @@ leg's `budgetMultiplier: 2`, which also doubles the hard budget.
 `mtime` under `.skilled/skills/.state/deep-loop` also resets the watchdog.
 `extractPiEventText` parses each line and extracts assistant text and tool
 execution events into the lines the marker, refusal, dispatch and scoring checks
-read; unknown or non-JSON lines pass through unchanged. `openscale-slot.sh`
-stays first in argv so every run goes through the two-slot wrapper.
+read. Unknown or non-JSON lines pass through unchanged.
 
 ### Preflights
 
 The runner runs the exported `preflightLeg` probe before spawn, and every probe
 is injectable so the hermetic suite needs no live binary. The probe resolves the
 leg binary on `PATH`, runs `--version` and records the version output in the
-result's `preflight` section, confirms the pinned flags in the binary's help
-output, and resolves the Pi slot wrapper path. A missing binary, a drifted
-version, an unconfirmed pinned flag or a missing wrapper refuses before spawn
-with exit `2`, naming the leg and the input; no crash result is written at exit
-`0` and drift is never worked around. The preflight is skipped when a spawn
-override replaces the leg.
+result's `preflight` section, and confirms the pinned flags in the binary's help
+output. A missing binary, a drifted version or an unconfirmed pinned flag
+refuses before spawn with exit `2`, naming the leg and the input. No crash
+result is written at exit `0`, and drift is never worked around. The preflight
+is skipped when a spawn override replaces the leg.
 
 | Leg | Preflight |
 | --- | --- |
 | `opencode-go-flash` | `opencode` resolves on `PATH`, `opencode --version` reports an OpenCode v2 version (2.3.2 is the v2 baseline), and `opencode run --help` confirms `--standalone`, `-m`, `--auto` and `--format` |
 | `vibe-flash` | `vibe` resolves on `PATH`, `vibe --version` reports `vibe 3.2.1`, and `vibe --help` confirms `--prompt-file`, `--output-dir`, `--trust`, `--add-dir`, `--model` and `--auto-approve` |
-| `pi-openscale-flash` | `pi` resolves on `PATH`, `pi --version` reports `1.10.0`, `pi --help` confirms `-p`, `--offline`, `--model`, `--thinking` and `--mode`, and the `openscale-slot.sh` wrapper path resolves; `pi` starts only through that wrapper |
+| `pi-opencode-go-flash` | `pi` resolves on `PATH`, `pi --version` reports `1.10.0`, and `pi --help` confirms `-p`, `--offline`, `--model`, `--thinking` and `--mode` |
 
 The Vibe launch reads the `ai.mistral.vibe` keychain item for account
 `MISTRAL_API_KEY` before spawn, apart from the binary probe; a missing item
@@ -696,14 +694,6 @@ for a Vibe leg only, and into the child environment only. A missing item
 refuses before spawn with exit 2 and names `ai.mistral.vibe`. No key value
 reaches argv, stdout, stderr, the transcript, the result JSON or any evidence
 file; a serialized launch that carries the value is a defect.
-
-### Pi slot cap
-
-Every Pi spawn goes through `openscale-slot.sh`; the runner builds no direct
-`pi` argv. The wrapper caps OpenScale at two concurrent requests machine-wide,
-so a benchmark that bypassed it could starve every other session. A wrapper
-exit `75` is recorded as `env_error` with `reason: "slot_timeout"`, is never
-`graded`, and the runner returns `75` so the cell can be retried later.
 
 ### Effort rule
 

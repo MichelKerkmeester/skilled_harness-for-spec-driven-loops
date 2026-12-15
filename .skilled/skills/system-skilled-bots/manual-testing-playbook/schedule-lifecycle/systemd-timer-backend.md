@@ -1,7 +1,7 @@
 ---
 title: "BOT-181 -- A schedule installed through the Linux seams writes a persistent systemd timer, fires its service command and is removed"
 description: "This scenario proves that the installer's systemd seams hold a first install with no unit written, write a service and a timer with Persistent=true on enable through systemctl --user, run the bot when the service's command is started as systemd would start it, and remove the units on disable and the job file on uninstall, all against a fake systemctl so nothing reaches the host."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-181 -- A schedule installed through the Linux seams writes a persistent systemd timer, fires its service command and is removed
@@ -40,7 +40,7 @@ Schedules were macOS only. A Linux host now gets systemd user timers behind the 
 
 > **Recursion guard.** The command line of `bots run`, `bots drain` and `bots chat` must never contain an executor word: `claude`, `codex`, `opencode` or `vibe`. The runner's recursion guard reads the command lines of every ancestor process and fails the run on a match; `bots run` reports that with exit 3, while `bots drain` and `bots chat` report it as a failed run and never exit 3. Start the block in bash from a plain terminal or a detached tmux session with a clean environment, never from inside an AI runtime session, and record a refusal as a SKIP with its blocker.
 
-> **Two executors.** Run the block once as it stands (`VARIANT=stub`), where the shipped test executor is first on PATH, so the install pins it and the fired `runtime: {kind: cli-codex}` run answers `stub done` without a model, and once with `VARIANT=external`, where the bot is `runtime: {kind: cli-pi, model: glm-5.3-flash}` with `sandbox: read-only`, the install pins the `pi` it finds and the fired run is one short model call. The external run keeps `HOME` as the job's home, because `pi` reads its llmgateway login from there. Its two checks must print a path and `1`, or the external run is a SKIP naming the missing login. Judge a live run by its output text, never by an exit code alone, and never grade the wording of a model's reply.
+> **Two executors.** Run the block once as it stands (`VARIANT=stub`), where the shipped test executor is first on PATH, so the install pins it and the fired `runtime: {kind: cli-codex}` run answers `stub done` without a model, and once with `VARIANT=external`, where the bot is `runtime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}` with `sandbox: read-only`, the install pins the `pi` it finds and the fired run is one short model call. The external run keeps `HOME` as the job's home, because `pi` reads its opencode-go login from there. Its two checks must print a path and `1`, or the external run is a SKIP naming the missing login. Judge a live run by its output text, never by an exit code alone, and never grade the wording of a model's reply.
 
 > **Nothing reaches the host.** The seams get a stand-in `systemctl` by absolute path, the unit folder and the job folder sit under the world, and no `launchctl` or real `systemctl` is called.
 
@@ -63,8 +63,8 @@ ln -s "$REPO_ROOT/.skilled/bin/bots.cjs" "$W/checkout/.skilled/bin/bots.cjs"
 printf '{"identity": "local/bots-playbook", "stateRoot": "%s"}\n' "$W/state" > "$W/checkout/bots/config.json"
 if [ "$VARIANT" = external ]; then
   command -v pi; echo "pi: exit=$?"
-  pi --list-models glm-5.3-flash 2>/dev/null | grep -c '^llmgateway'; echo "models: exit=$?"
-  printf -- '---\nid: pb-timer\ntrigger: {kind: cron, expression: "*/15 * * * *"}\nruntime: {kind: cli-pi, model: glm-5.3-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {timeoutSeconds: 120}\n---\nReply with the single word ready and nothing else. Do not ask a question, run tools or edit files.\n' > "$W/checkout/bots/pb-timer/BOT.md"
+  pi --list-models deepseek-v4.1-flash 2>/dev/null | grep -c '^opencode-go'; echo "models: exit=$?"
+  printf -- '---\nid: pb-timer\ntrigger: {kind: cron, expression: "*/15 * * * *"}\nruntime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {timeoutSeconds: 120}\n---\nReply with the single word ready and nothing else. Do not ask a question, run tools or edit files.\n' > "$W/checkout/bots/pb-timer/BOT.md"
   RUN_PATH="$(dirname "$NODE"):$(dirname "$(command -v pi)"):/usr/bin:/bin"; JOB_HOME="$HOME"
 else
   printf -- '---\nid: pb-timer\ntrigger: {kind: cron, expression: "*/15 * * * *"}\nruntime: {kind: cli-codex}\nisolation: shared\ndelivery: local-only\n---\nAnswer in one line.\n' > "$W/checkout/bots/pb-timer/BOT.md"
@@ -171,7 +171,7 @@ The install, enable, disable and uninstall lines, the units before and after, th
 
 - **Pass**: every step reads `ok`, the held install writes no unit, the timer carries four calendars and `Persistent=true`, the fire completes and every recorded call starts with `--user`.
 - **Fail**: `both days` prints one line holding both `Mon` and `01`, the interval timer carries `Persistent=`, a newline renders, a step refuses, a unit exists after a held install or after disable, the timer lacks `Persistent=true`, the fire does not complete, or a call lacks `--user`.
-- **Skip**: only when `node` or `git` is missing, or for `VARIANT=external` when `pi` is not on `PATH` or lists no `llmgateway` row for `glm-5.3-flash`, or when the recursion guard refuses the fired run, naming the blocker.
+- **Skip**: only when `node` or `git` is missing, or for `VARIANT=external` when `pi` is not on `PATH` or lists no `opencode-go` row for `deepseek-v4.1-flash`, or when the recursion guard refuses the fired run, naming the blocker.
 
 ### Failure Triage
 

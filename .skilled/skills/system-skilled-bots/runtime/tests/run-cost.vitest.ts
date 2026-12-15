@@ -40,7 +40,7 @@ describe('a cost the executor reported', () => {
   });
 
   it('sums the opencode step costs of a run with several steps', () => {
-    expect(costFor('cli-opencode', fixture('opencode-steps.jsonl'), 'llmgateway/deepseek-v4.1-flash-1017')).toEqual({ costUsd: 0.0156, costSource: 'executor@unknown' });
+    expect(costFor('cli-opencode', fixture('opencode-steps.jsonl'), 'opencode-go/deepseek-v4.1-flash')).toEqual({ costUsd: 0.0156, costSource: 'executor@unknown' });
   });
 
   it('keeps a genuine zero only when no token was used', () => {

@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots runtime, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.35.0
+version: 1.1.36.0
 ---
 
 # Skilled Bots Install Guide
@@ -440,7 +440,7 @@ On macOS several executors log in through the keychain. A Linux host has none, s
 |---|---|---|
 | `cli-claude-code` | Run `claude setup-token` once on a machine with a browser. On a shared host use an API key instead, as the cli-claude-code skill says | The bots vault: `bots secret set claude-code-oauth-token --store file` keeps it as a 0600 file under the state root. A claude run reads it into `CLAUDE_CODE_OAUTH_TOKEN` when the environment carries none, and an exported value wins |
 | `cli-codex` | Copy `~/.codex/auth.json` from a machine where `codex login` ran, or run `codex login --device-auth` on the host | `$CODEX_HOME/auth.json`, else `~/.codex/auth.json`, at mode 0600 |
-| `cli-pi` | The provider key as a `${VAR}` reference instead of the `!security` keychain command | The host environment, such as `LLMGATEWAY_API_KEY`. [.pi/custom-providers.md](../../../.pi/custom-providers.md) section 3 has the host-side form |
+| `cli-pi` | The `opencode-go` credential in pi's own auth store | `~/.pi/agent/auth.json` at mode 0600. [.pi/custom-providers.md](../../../.pi/custom-providers.md) section 3 has the host-side forms |
 | `cli-mistral-vibe` | A plain `MISTRAL_API_KEY`, because the Vibe sign-in key is read from the macOS keychain | The host environment. The key bills the Mistral API budget, so a run is refused `vibe-metered-key` unless its `BOT.md` sets `metered: true` |
 | Any other kind | Its own login in the account's home folder | The kind's own CLI. The check below proves it the same way |
 

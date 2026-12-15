@@ -2,7 +2,7 @@
 title: "CL-008 -- Goal OpenCode Later-Turn Injection"
 description: "This scenario validates later-turn active-goal context in the OpenCode goal plugin for CL-008. It focuses on carrying the active goal prompt into a later request."
 stage: routing
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # CL-008 -- Goal OpenCode Later-Turn Injection
@@ -48,8 +48,8 @@ Operators run the exact prompt and command sequence for CL-008 and confirm the e
   "runtimes": ["opencode"],
   "setup": [
     "if ! command -v opencode >/dev/null 2>&1; then printf '%s\\n' 'OpenCode CLI is unavailable'; exit 77; fi",
-    "if [ ! -f \"${XDG_DATA_HOME:-$HOME/.local/share}/opencode/auth.json\" ] || ! grep -Fq '\"llmgateway\"' \"${XDG_DATA_HOME:-$HOME/.local/share}/opencode/auth.json\"; then printf '%s\\n' 'OpenCode llmgateway login is unavailable'; exit 77; fi",
-    "if ! command -v curl >/dev/null 2>&1 || ! curl -sS -o /dev/null -I --max-time 10 https://api.llmgateway.io/ >/dev/null 2>&1; then printf '%s\\n' 'LLM Gateway network access is unavailable'; exit 77; fi",
+    "if [ ! -f \"${XDG_DATA_HOME:-$HOME/.local/share}/opencode/auth.json\" ] || ! grep -Fq '\"opencode-go\"' \"${XDG_DATA_HOME:-$HOME/.local/share}/opencode/auth.json\"; then printf '%s\\n' 'OpenCode opencode-go login is unavailable'; exit 77; fi",
+    "if ! command -v curl >/dev/null 2>&1 || ! curl -sS -o /dev/null -I --max-time 10 https://opencode.ai/ >/dev/null 2>&1; then printf '%s\\n' 'opencode-go network access is unavailable'; exit 77; fi",
     "if [ ! -d \"$CONVERSATION_REPO_ROOT/.skilled\" ]; then printf '%s\\n' 'Repository skills fixture is missing'; exit 77; fi",
     "if [ ! -d \"$CONVERSATION_REPO_ROOT/.opencode\" ] || [ ! -f \"$CONVERSATION_REPO_ROOT/.opencode/plugins/opencode-goal.js\" ] || [ ! -f \"$CONVERSATION_REPO_ROOT/.opencode/commands/goal-opencode.md\" ] || [ ! -f \"$CONVERSATION_REPO_ROOT/.opencode/hooks/shared/hook-flags.cjs\" ] || [ ! -f \"$CONVERSATION_REPO_ROOT/.opencode/hooks/goal/lib/goal-slice.cjs\" ] || [ ! -f \"$CONVERSATION_REPO_ROOT/.opencode/hooks/goal/lib/goal-core.cjs\" ] || [ ! -d \"$CONVERSATION_REPO_ROOT/.opencode/node_modules/zod\" ]; then printf '%s\\n' 'OpenCode goal plugin fixtures are missing'; exit 77; fi",
     "if [ ! -f \"$CONVERSATION_REPO_ROOT/opencode.json\" ]; then printf '%s\\n' 'OpenCode project config fixture is missing'; exit 77; fi",
