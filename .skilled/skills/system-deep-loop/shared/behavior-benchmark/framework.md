@@ -254,24 +254,28 @@ both the resolved hard budget and the no-progress watchdog window by that
 multiplier before arming the timers, so the base values stay the contract's and
 the proportion between progress silence and the hard cap stays the same across
 routes. `pi-openscale-flash` sets `budgetMultiplier: 2` because Pi waits behind
-the machine-wide two-slot OpenScale lock and streams slower: a `900000` ms
-scenario budget gives it a `1800000` ms effective budget, and the `120000` ms
-default watchdog becomes `240000` ms. Each result records `budgetMultiplier`,
-`effectiveBudgetMs` and `effectiveWatchdogMs`, and `budgetEdge` carries the
-effective `budgetMs` and `watchdogMs`. A leg without a declared multiplier runs
-at `1` and keeps the base values.
+the machine-wide two-slot OpenScale lock and streams slower, and
+`opencode-go-flash` sets `budgetMultiplier: 2` because its deep-review
+subagents write iteration state without emitting on the parent event stream:
+either leg's `900000` ms scenario budget gives it a `1800000` ms effective
+budget, and the `120000` ms default watchdog becomes `240000` ms. Each result
+records `budgetMultiplier`, `effectiveBudgetMs` and `effectiveWatchdogMs`, and
+`budgetEdge` carries the effective `budgetMs` and `watchdogMs`. A leg without a
+declared multiplier runs at `1` and keeps the base values.
 
 ### Watchdog (no-progress kill)
 
 A run is killed and classified `stuck_no_progress` when, for a window of
-`120000` ms (scaled by the leg's budget multiplier), **both** of the following
-hold:
+`120000` ms (scaled by the leg's budget multiplier), no new output event and no
+file `mtime` change arrive from any of these sources:
 
-- no new output event, **and**
-- no artifact `mtime` change inside the run's `fixture`.
+- the run's `fixture`, or
+- the repository's `.skilled/skills/.state/deep-loop` folder when it exists,
+  walked with bounded depth and entry count because subagent iteration state
+  lands there without emitting on the parent event stream.
 
-Either signal alone resets the watchdog. A run that hits the hard budget while
-still producing events or writing artifacts is instead classified
+Any of these signals alone resets the watchdog. A run that hits the hard budget
+while still producing events or writing artifacts or state is instead classified
 `timeout_latency`.
 
 ---
@@ -624,7 +628,9 @@ unchanged.
 | `pi-openscale-flash` | `.skilled/skills/system-cli-orchestration/cli-pi/scripts/openscale-slot.sh pi -p --offline --model openscale/deepseek/deepseek-v4.1-flash --thinking max --mode json <prompt>` |
 
 The launch descriptor also fixes the environment, cwd and budget multiplier.
-`opencode-go-flash` runs at the repository root with the parent environment.
+`opencode-go-flash` runs at the repository root with the parent environment and
+declares `budgetMultiplier: 2` because its deep-review subagents stay silent on
+the parent event stream while writing iteration state.
 `vibe-flash` runs from a scratch cwd inside the checkout below its root so the
 prompt's repository-relative fixture paths resolve; its prompt names the
 absolute repository root before the scenario text; its disposable `VIBE_HOME`
@@ -654,6 +660,8 @@ transcript and counts as progress activity for the watchdog window, so periodic
 events keep a live run inside the window while a genuinely silent run still
 hits it. The window is the `120000` ms default doubled to `240000` ms by the
 leg's `budgetMultiplier: 2`, which also doubles the hard budget.
+`opencode-go-flash` declares the same `budgetMultiplier: 2`, and a fresh file
+`mtime` under `.skilled/skills/.state/deep-loop` also resets the watchdog.
 `extractPiEventText` parses each line and extracts assistant text and tool
 execution events into the lines the marker, refusal, dispatch and scoring checks
 read; unknown or non-JSON lines pass through unchanged. `openscale-slot.sh`

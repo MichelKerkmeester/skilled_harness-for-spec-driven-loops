@@ -126,6 +126,7 @@ async function main() {
   assert.equal(typeof bench.stageOutcomeFixture, 'function');
   assert.equal(typeof bench.buildProvenance, 'function');
   assert.equal(typeof bench.effectiveTimeouts, 'function', 'the effective timeout helper is exported');
+  assert.equal(typeof bench.watchdogActivityMs, 'function', 'the watchdog activity helper is exported');
   assert.deepEqual(Object.keys(bench.LEG_TABLE).sort(), [
     'claude-cli', 'deepseek', 'glm-max', 'gpt-fast-high', 'gpt-fast-med',
     'opencode-go-flash', 'pi-openscale-flash', 'vibe-flash',
@@ -153,9 +154,49 @@ async function main() {
   assert.ok(opencodeGoArgs.includes('--format'), 'the OpenCode Go leg uses opencode JSON format');
   assert.equal(
     opencodeGoLaunch.budgetMultiplier,
-    1,
-    'a leg without a budget multiplier keeps the base run budget',
+    2,
+    'the OpenCode Go launch descriptor doubles the run budget for its silent subagents',
   );
+
+  // A subagent writes iteration state under the shared deep-loop state folder
+  // instead of the watched fixture, so a fresh mtime there counts as activity.
+  const watchdogRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'bench-watchdog-activity-'));
+  try {
+    const stateFile = path.join(
+      watchdogRoot,
+      '.skilled',
+      'skills',
+      '.state',
+      'deep-loop',
+      'run-1',
+      'review',
+      'iterations',
+      'iteration-001.md',
+    );
+    fs.mkdirSync(path.dirname(stateFile), { recursive: true });
+    fs.writeFileSync(stateFile, '# iteration\n', 'utf8');
+    const stateMtime = fs.statSync(stateFile).mtimeMs;
+    const activity = bench.watchdogActivityMs({
+      fixtureDir: path.join(watchdogRoot, 'fixture'),
+      repoRoot: watchdogRoot,
+      lastDataActivityMs: 1,
+    });
+    assert.ok(
+      activity >= stateMtime && activity > 1,
+      'the watchdog activity clock counts a fresh mtime under the deep-loop state folder',
+    );
+    assert.equal(
+      bench.watchdogActivityMs({
+        fixtureDir: null,
+        repoRoot: path.join(watchdogRoot, 'no-state-root'),
+        lastDataActivityMs: 12345,
+      }),
+      12345,
+      'a missing deep-loop state folder keeps the last data activity time',
+    );
+  } finally {
+    fs.rmSync(watchdogRoot, { recursive: true, force: true });
+  }
 
   const vibeArgsLaunch = launchFor('vibe-flash');
   const vibeArgs = vibeArgsLaunch.argv;

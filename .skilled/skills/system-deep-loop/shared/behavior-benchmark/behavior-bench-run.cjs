@@ -155,6 +155,9 @@ const PI_SLOT_WAIT_MAX_SECONDS = 420;
 // Pi waits behind the machine-wide two-slot OpenScale lock and streams its
 // events slower, so a fixed direct-leg budget would cut a live run off.
 const PI_BUDGET_MULTIPLIER = 2;
+// OpenCode Go deep-review subagents write iteration state without emitting on
+// the parent event stream, so the route needs the same doubled window.
+const OPENCODE_GO_BUDGET_MULTIPLIER = 2;
 const DEFAULT_BUDGET_MULTIPLIER = 1;
 const LEG_LAUNCH = {};
 
@@ -390,6 +393,18 @@ function piLaunchDescriptor() {
 // for a real launch and also carries the bounded slot wait.
 piLaunchDescriptor.budgetMultiplier = PI_BUDGET_MULTIPLIER;
 LEG_LAUNCH['pi-openscale-flash'] = piLaunchDescriptor;
+
+/**
+ * Build the OpenCode Go launch descriptor: the route keeps the repository root
+ * and parent environment, and declares the doubled budget multiplier.
+ *
+ * @returns {{budgetMultiplier: number}} The OpenCode Go launch overrides.
+ */
+function opencodeGoLaunchDescriptor() {
+  return { budgetMultiplier: OPENCODE_GO_BUDGET_MULTIPLIER };
+}
+opencodeGoLaunchDescriptor.budgetMultiplier = OPENCODE_GO_BUDGET_MULTIPLIER;
+LEG_LAUNCH['opencode-go-flash'] = opencodeGoLaunchDescriptor;
 
 /**
  * Resolve the prompt and its start mode for one leg and scenario. A prompt-kind
@@ -2453,6 +2468,78 @@ function scanNewestMtime(dir) {
   return newest;
 }
 
+// Subagent state writes land under the shared deep-loop state folder, so the
+// watchdog counts its newest mtime when the folder exists. The walk is bounded
+// because the folder can grow across runs and fixtures.
+const DEEP_LOOP_STATE_PARENT = ['.skilled', 'skills', '.state', 'deep-loop'];
+const DEEP_LOOP_STATE_SCAN_MAX_DEPTH = 6;
+const DEEP_LOOP_STATE_SCAN_MAX_ENTRIES = 2000;
+
+/**
+ * Scan a directory tree for the newest file mtime within fixed walk bounds so
+ * a watchdog tick stays cheap on a large or deep state folder.
+ *
+ * @param {string|null} dir - Directory to scan.
+ * @param {{maxDepth: number, maxEntries: number}} limits - Walk bounds.
+ * @returns {number} Newest file mtime in epoch milliseconds, or 0 when none.
+ */
+function scanNewestMtimeBounded(dir, limits) {
+  let newest = 0;
+  let visited = 0;
+  const walk = (current, depth) => {
+    if (!current || depth > limits.maxDepth || visited >= limits.maxEntries) return;
+    let entries;
+    try {
+      entries = fs.readdirSync(current, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const e of entries) {
+      if (visited >= limits.maxEntries) return;
+      visited += 1;
+      const full = path.join(current, e.name);
+      let st;
+      try {
+        st = fs.statSync(full);
+      } catch {
+        continue;
+      }
+      if (st.isDirectory()) {
+        walk(full, depth + 1);
+      } else if (st.isFile() && st.mtimeMs > newest) {
+        newest = st.mtimeMs;
+      }
+    }
+  };
+  walk(dir, 0);
+  return newest;
+}
+
+/**
+ * Resolve the watchdog activity clock: the newest child output time, the newest
+ * file mtime in the watched fixture, or the newest mtime under the repository's
+ * deep-loop state folder. A subagent writing iteration state there is making
+ * progress even while the parent event stream stays silent.
+ *
+ * @param {Object} input - Activity inputs.
+ * @param {string|null} input.fixtureDir - Fixture directory the run watches.
+ * @param {string} input.repoRoot - Repository root holding the deep-loop state folder.
+ * @param {number} input.lastDataActivityMs - Last child output time in epoch milliseconds.
+ * @returns {number} The newest activity timestamp in epoch milliseconds.
+ */
+function watchdogActivityMs({ fixtureDir, repoRoot, lastDataActivityMs }) {
+  let activity = Number.isFinite(lastDataActivityMs) ? lastDataActivityMs : 0;
+  const newestFixture = scanNewestMtime(fixtureDir);
+  if (newestFixture > activity) activity = newestFixture;
+  const stateDir = repoRoot ? path.join(repoRoot, ...DEEP_LOOP_STATE_PARENT) : null;
+  const newestState = scanNewestMtimeBounded(stateDir, {
+    maxDepth: DEEP_LOOP_STATE_SCAN_MAX_DEPTH,
+    maxEntries: DEEP_LOOP_STATE_SCAN_MAX_ENTRIES,
+  });
+  if (newestState > activity) activity = newestState;
+  return activity;
+}
+
 function collectRouteProof(fixtureDir) {
   const records = [];
   if (!fixtureDir) return records;
@@ -3532,10 +3619,9 @@ async function runStagedOnce(args, contract, keyTreeStage, privateDir) {
     done();
   });
 
-  // Watchdog: every 5s, stale-on-activity (data or fixture mtime) -> kill the tree.
+  // Watchdog: every 5s, stale-on-activity (data, fixture mtime or deep-loop state mtime) -> kill the tree.
   const watchdogTimer = setInterval(() => {
-    const newestMtime = scanNewestMtime(fixtureDir);
-    const activity = newestMtime > 0 ? Math.max(lastDataActivityMs, newestMtime) : lastDataActivityMs;
+    const activity = watchdogActivityMs({ fixtureDir, repoRoot, lastDataActivityMs });
     if (Date.now() - activity > watchdogMs) terminate('watchdog');
   }, WATCHDOG_TICK_MS);
 
@@ -3965,6 +4051,7 @@ module.exports = {
   matchMarkers,
   extractRenderedBlock,
   extractPiEventText,
+  watchdogActivityMs,
   buildBudgetEdgeSignals,
   summarizeProgressCadence,
   buildStuckNoProgressRate,
