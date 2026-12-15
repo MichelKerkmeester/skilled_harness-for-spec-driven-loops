@@ -73,7 +73,31 @@ const FACTS_SCENARIO_ROOT = 'behavior-benchmark/scenarios';
 const OUTCOME_KEYS_ROOT = `${FACTS_SKILL_ROOT}/shared/behavior-benchmark/outcome-keys`;
 const OUTCOME_KEY_PATH_RULE = 'OUTCOME_KEY_PATH_LITERAL';
 const OUTCOME_KEY_SCAN_SKIP_DIRS = new Set(['node_modules', '.git']);
-const OUTCOME_KEY_BENCHMARK_TESTS_PREFIX = 'behavior-benchmark/tests/';
+// Code and test files can carry a literal key path just as a doc can, so the
+// scan reads both alongside Markdown.
+const OUTCOME_KEY_SCAN_EXTENSIONS = new Set([
+  '.md',
+  '.ts',
+  '.tsx',
+  '.mts',
+  '.cts',
+  '.js',
+  '.jsx',
+  '.cjs',
+  '.mjs',
+  '.sh',
+  '.py',
+]);
+// The benchmark runner and scorer build `outcome-keys/<key_id>` at run time, so
+// their source is the only code allowed to mention the tree with a key segment.
+const OUTCOME_KEY_RUNNER_FILES = new Set([
+  `${FACTS_SKILL_ROOT}/shared/behavior-benchmark/behavior-bench-run.cjs`,
+  `${FACTS_SKILL_ROOT}/shared/behavior-benchmark/outcome-score.cjs`,
+]);
+// Evidence folders hold captured run transcripts that may quote a key path, so
+// the scan skips them rather than flagging artifacts the repository did not author.
+const OUTCOME_KEY_EVIDENCE_ROOT = 'specs/';
+const OUTCOME_KEY_EVIDENCE_SEGMENT = 'evidence';
 // A doc names a repository path, except in the benchmark README, which names its own
 // archive folders from the hub root.
 const FACTS_NAMED_PATH_PREFIXES = ['.skilled/', '.opencode/', '.github/', 'specs/'];
@@ -1113,19 +1137,28 @@ function committedOutcomeKeyNames(root) {
     .sort();
 }
 
-/** Lists the Markdown docs the outcome-key path rule reads, skipping installed dependencies, VCS state and benchmark test fixtures that may spell key paths to exercise the leak guard. */
-function collectOutcomeKeyPathDocs(root) {
+/** Reports whether a relative path is the benchmark key tree, a benchmark runner file or an evidence folder under the specs tree, which the outcome-key path rule skips. */
+function isOutcomeKeyPathExcluded(relativePath) {
+  if (relativePath === OUTCOME_KEYS_ROOT || relativePath.startsWith(`${OUTCOME_KEYS_ROOT}/`)) return true;
+  if (OUTCOME_KEY_RUNNER_FILES.has(relativePath)) return true;
+  if (!relativePath.startsWith(OUTCOME_KEY_EVIDENCE_ROOT)) return false;
+  return relativePath.split('/').includes(OUTCOME_KEY_EVIDENCE_SEGMENT);
+}
+
+/** Lists the Markdown, code and test files the outcome-key path rule reads, skipping installed dependencies, VCS state, the key tree itself, specs evidence folders and the benchmark runner files that compose the path at run time. */
+function collectOutcomeKeyPathFiles(root) {
   const files = [];
   function walk(folder) {
     for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
       if (OUTCOME_KEY_SCAN_SKIP_DIRS.has(entry.name)) continue;
       const child = path.join(folder, entry.name);
+      const relativePath = factsRelative(root, child);
+      if (isOutcomeKeyPathExcluded(relativePath)) continue;
       if (entry.isDirectory()) {
         walk(child);
         continue;
       }
-      if (!entry.isFile() || !entry.name.endsWith('.md')) continue;
-      if (factsRelative(root, child).includes(OUTCOME_KEY_BENCHMARK_TESTS_PREFIX)) continue;
+      if (!entry.isFile() || !OUTCOME_KEY_SCAN_EXTENSIONS.has(path.extname(entry.name))) continue;
       files.push(child);
     }
   }
@@ -1133,14 +1166,14 @@ function collectOutcomeKeyPathDocs(root) {
   return files;
 }
 
-/** Reports each Markdown line that spells a literal committed outcome key path, because a subject that reads the doc can echo the path and void its own run. */
+/** Reports each line that spells a literal committed outcome key path, because a subject that reads the file can echo the path and void its own run. */
 function factsOutcomeKeyPathErrors(root) {
   const names = committedOutcomeKeyNames(root);
   if (names.length === 0) return [];
   const escaped = names.map((name) => name.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&'));
   const literal = new RegExp(`outcome-keys/(?:${escaped.join('|')})(?![A-Za-z0-9_-])`, 'gu');
   const errors = [];
-  for (const filePath of collectOutcomeKeyPathDocs(root)) {
+  for (const filePath of collectOutcomeKeyPathFiles(root)) {
     const relativeFile = factsRelative(root, filePath);
     const content = read(filePath);
     if (!content.includes('outcome-keys/')) continue;

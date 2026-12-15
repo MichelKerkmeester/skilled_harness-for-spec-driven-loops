@@ -10,7 +10,8 @@
 // marker against the declaration or line span it quotes, every countable-fact
 // span against the count its key names, every path a facts doc, the
 // benchmark README or a behavior-benchmark scenario names, and every literal
-// committed outcome key path in a Markdown doc outside the benchmark tests.
+// committed outcome key path in Markdown, code and test files outside the key
+// tree, specs evidence folders and benchmark runner files.
 // Facts cases build a fixture root and spawn the real script with --facts, so
 // the tested surface is the CLI the operator runs. The packet-count case spawns the
 // same CLI with --mismatch, and the live-tree case records the state the later
@@ -60,7 +61,12 @@ const CLAIM_DOC_REL = '.skilled/skills/system-deep-loop/deep-research/count-clai
 const MODE_REGISTRY_REL = '.skilled/skills/system-deep-loop/mode-registry.json';
 const OUTCOME_KEYS_REL =
   '.skilled/skills/system-deep-loop/shared/behavior-benchmark/outcome-keys';
+const OUTCOME_KEY_SAMPLE_ID = 'ofx-sample-999';
 const OUTCOME_KEY_DOC_REL = 'specs/example/outcome-key-paths.md';
+const OUTCOME_KEY_BENCHMARK_RUNNER_REL =
+  '.skilled/skills/system-deep-loop/shared/behavior-benchmark/behavior-bench-run.cjs';
+const OUTCOME_KEY_BENCHMARK_SCORER_REL =
+  '.skilled/skills/system-deep-loop/shared/behavior-benchmark/outcome-score.cjs';
 const OUTCOME_KEY_BENCHMARK_TEST_DOC_REL =
   '.skilled/skills/system-deep-loop/shared/behavior-benchmark/tests/fixtures/leak-note.md';
 const INCLUDE_SOURCE = [
@@ -1054,34 +1060,71 @@ describe('check-documentation-drift.cjs OUTCOME_KEY_PATH_LITERAL', () => {
   it('reports a Markdown doc that spells a literal committed outcome key path and names the doc and line', () => {
     withFixture(
       {
-        [`${OUTCOME_KEYS_REL}/ofx-review-001/key.json`]: '{}\n',
+        [`${OUTCOME_KEYS_REL}/${OUTCOME_KEY_SAMPLE_ID}/key.json`]: '{}\n',
         [OUTCOME_KEY_DOC_REL]:
-          '# Keys\n\nRead `outcome-keys/ofx-review-001/key.json` before the run.\n',
+          `# Keys\n\nRead \`outcome-keys/${OUTCOME_KEY_SAMPLE_ID}/key.json\` before the run.\n`,
       },
       (root) => {
         const result = runFacts(root);
         expect(result.status).toBe(1);
         expect(factsErrors(result)).toContain(
           `facts: ${OUTCOME_KEY_DOC_REL}:3: OUTCOME_KEY_PATH_LITERAL names literal key path `
-            + 'outcome-keys/ofx-review-001; write outcome-keys/<key_id>',
+            + `outcome-keys/${OUTCOME_KEY_SAMPLE_ID}; write outcome-keys/<key_id>`,
         );
       },
     );
   });
 
-  it('accepts placeholder and wildcard forms and skips non-doc files and benchmark test fixtures', () => {
+  it('reports code and test files that spell a literal committed outcome key path', () => {
     withFixture(
       {
-        [`${OUTCOME_KEYS_REL}/ofx-review-001/key.json`]: '{}\n',
+        [`${OUTCOME_KEYS_REL}/${OUTCOME_KEY_SAMPLE_ID}/key.json`]: '{}\n',
+        'tools/note.cjs': `const literal = 'outcome-keys/${OUTCOME_KEY_SAMPLE_ID}/key.json';\n`,
+        '.skilled/skills/system-deep-loop/runtime/tests/unit/example.vitest.ts':
+          `const literal = 'outcome-keys/${OUTCOME_KEY_SAMPLE_ID}/key.json';\n`,
+        [OUTCOME_KEY_BENCHMARK_TEST_DOC_REL]:
+          `Fixture note naming outcome-keys/${OUTCOME_KEY_SAMPLE_ID}/key.json.\n`,
+      },
+      (root) => {
+        const result = runFacts(root);
+        expect(result.status).toBe(1);
+        const errors = factsErrors(result);
+        expect(errors).toContain(
+          `facts: tools/note.cjs:1: OUTCOME_KEY_PATH_LITERAL names literal key path `
+            + `outcome-keys/${OUTCOME_KEY_SAMPLE_ID}; write outcome-keys/<key_id>`,
+        );
+        expect(errors).toContain(
+          'facts: .skilled/skills/system-deep-loop/runtime/tests/unit/example.vitest.ts:1: '
+            + 'OUTCOME_KEY_PATH_LITERAL names literal key path '
+            + `outcome-keys/${OUTCOME_KEY_SAMPLE_ID}; write outcome-keys/<key_id>`,
+        );
+        expect(errors).toContain(
+          `facts: ${OUTCOME_KEY_BENCHMARK_TEST_DOC_REL}:1: OUTCOME_KEY_PATH_LITERAL names literal key path `
+            + `outcome-keys/${OUTCOME_KEY_SAMPLE_ID}; write outcome-keys/<key_id>`,
+        );
+      },
+    );
+  });
+
+  it('accepts placeholder and wildcard forms and skips the key tree, specs evidence folders and runner files', () => {
+    withFixture(
+      {
+        [`${OUTCOME_KEYS_REL}/${OUTCOME_KEY_SAMPLE_ID}/key.json`]: '{}\n',
+        [`${OUTCOME_KEYS_REL}/${OUTCOME_KEY_SAMPLE_ID}/heldout-check.cjs`]:
+          `const literal = 'outcome-keys/${OUTCOME_KEY_SAMPLE_ID}/key.json';\n`,
         [OUTCOME_KEY_DOC_REL]: [
           '# Keys',
           '',
           'Use `outcome-keys/<key_id>/key.json`, `outcome-keys/*/key.json` or `outcome-keys/ofx-*`.',
           '',
         ].join('\n'),
-        'tools/note.cjs': "const literal = 'outcome-keys/ofx-review-001/key.json';\n",
-        [OUTCOME_KEY_BENCHMARK_TEST_DOC_REL]:
-          'Fixture note naming outcome-keys/ofx-review-001/key.json.\n',
+        [OUTCOME_KEY_BENCHMARK_RUNNER_REL]:
+          `const literal = 'outcome-keys/${OUTCOME_KEY_SAMPLE_ID}/key.json';\n`,
+        [OUTCOME_KEY_BENCHMARK_SCORER_REL]:
+          `const literal = 'outcome-keys/${OUTCOME_KEY_SAMPLE_ID}/key.json';\n`,
+        'specs/example/evidence/run.md': `Read \`outcome-keys/${OUTCOME_KEY_SAMPLE_ID}/key.json\`.\n`,
+        'specs/example/evidence/nested/run.cjs':
+          `const literal = 'outcome-keys/${OUTCOME_KEY_SAMPLE_ID}/key.json';\n`,
       },
       (root) => {
         const result = runFacts(root);
