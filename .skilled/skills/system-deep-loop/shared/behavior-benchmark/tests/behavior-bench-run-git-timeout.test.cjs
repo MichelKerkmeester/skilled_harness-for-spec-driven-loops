@@ -51,7 +51,14 @@ test('git status disables fsmonitor and bounds the call with a timeout', () => {
   assert.equal(gitCalls.length, 1);
   assert.equal(gitCalls[0].file, 'git');
   assert.deepEqual(gitCalls[0].argv.slice(0, 2), ['-c', 'core.fsmonitor=false']);
-  assert.deepEqual(gitCalls[0].argv, ['-c', 'core.fsmonitor=false', '-C', '/tmp/some-repo', 'status', '--porcelain']);
+  assert.deepEqual(gitCalls[0].argv, [
+    '-c', 'core.fsmonitor=false',
+    '-C', '/tmp/some-repo',
+    'status',
+    '--porcelain',
+    '--untracked-files=all',
+    '--ignored=matching',
+  ]);
   assert.equal(gitCalls[0].options.timeout, 20000);
 });
 
