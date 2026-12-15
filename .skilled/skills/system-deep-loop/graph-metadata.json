@@ -66,7 +66,6 @@
     "iterative review",
     "severity findings",
     "review convergence",
-    "audit the diff",
     "iterative investigation workflow",
     "research convergence detection",
     "deep review",
@@ -95,7 +94,21 @@
     "on the fly loop",
     "rotation loop",
     "graph loop",
-    "verified loop"
+    "verified loop",
+    "autonomous research",
+    "research state packet",
+    "citation quote",
+    "verbatim source quote",
+    "resource map coverage gate",
+    "acceptance coverage",
+    "ac_coverage",
+    "second-opinion adjudication",
+    "blinded adjudication",
+    "claim adjudication",
+    "refutation pass",
+    "describing-doc sweep",
+    "ac_coverage validation signal",
+    "research fan-out"
   ],
   "derived": {
     "trigger_phrases": [
@@ -127,7 +140,21 @@
       "on the fly loop",
       "rotation loop",
       "graph loop",
-      "verified loop"
+      "verified loop",
+      "autonomous research",
+      "research state packet",
+      "citation quote",
+      "verbatim source quote",
+      "resource map coverage gate",
+      "acceptance coverage",
+      "ac_coverage",
+      "ac_coverage validation signal",
+      "second-opinion adjudication",
+      "blinded adjudication",
+      "claim adjudication",
+      "refutation pass",
+      "describing-doc sweep",
+      "research fan-out"
     ],
     "key_topics": [
       "system-deep-loop",
@@ -177,7 +204,7 @@
       "runtime/README.md"
     ],
     "created_at": "2026-06-15T00:00:00Z",
-    "last_updated_at": "2026-07-14T00:00:00Z",
+    "last_updated_at": "2026-12-15T00:00:00Z",
     "sanitizer_version": "sanitizeSkillLabel:v2"
   },
   "intent_signals_generated": [
@@ -197,7 +224,6 @@
     "iterative review",
     "severity findings",
     "review convergence",
-    "audit the diff",
     "iterative investigation workflow",
     "research convergence detection",
     "deep review",
@@ -210,6 +236,19 @@
     "review target",
     "this research run",
     "iterative research",
-    "multi-round research"
+    "multi-round research",
+    "autonomous research",
+    "research state packet",
+    "citation quote",
+    "verbatim source quote",
+    "resource map coverage gate",
+    "acceptance coverage",
+    "second-opinion adjudication",
+    "blinded adjudication",
+    "claim adjudication",
+    "refutation pass",
+    "describing-doc sweep",
+    "ac_coverage validation signal",
+    "research fan-out"
   ]
 }

@@ -257,7 +257,7 @@ Each pass runs in a fresh context against state kept on disk. A script, not the 
 
 Two opt-in flags let a loop reach further. `--depth-mode=expansive` keeps a frontier of sub-questions or sub-targets and turns a stop into another pass while one stays open, though never past the iteration cap or the run's duration budget. `--extend=N` reopens a finished single-executor run in the same session with room for N more passes, and `--extend-minutes=M` adds time. It keeps the stop policy the run was created with, so under the default policy it can re-stop at once: create a run you mean to extend with `--convergence-mode=off`, or add research inbox questions before you extend. A single-executor review can also track custom dimensions beside its four defaults, and a fan-out review lineage always reviews the four.
 
-A loop can also spread across several AI CLIs at once. Each executor runs its own lineage, and for a review the strictest verdict wins the merge. A pool caps how many lineages run at once. A stall watchdog stops a lineage that stops making progress, and a cost cap bounds what each one spends. The [Deep Loop README](.skilled/skills/system-deep-loop/README.md) describes all three modes and the shared runtime.
+A loop can also spread across several AI CLIs at once. Each executor runs its own lineage, and for a review the strictest verdict wins the merge. A pool caps how many lineages run at once. A stall watchdog stops a lineage that stops making progress. The [Deep Loop README](.skilled/skills/system-deep-loop/README.md) describes all three modes and the shared runtime.
 
 ### CLI Orchestration
 

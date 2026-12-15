@@ -8,7 +8,7 @@ trigger_phrases:
   - "loop mode"
   - "/deep:loop"
   - "deep-loop hub routing"
-version: 1.6.17.0
+version: 1.6.18.0
 ---
 
 # system-deep-loop
@@ -175,7 +175,7 @@ Expected output: `PASS:` lines for the checked invariants, with `INFO:` lines wh
 node .skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs
 ```
 
-Expected output: a JSON report whose `errors` array currently holds one entry, the known `report index mismatch` for the four unlinked `2026-12-13--manual-testing-playbook--loop-conversations-*` folders under `benchmark/reports/`, so the full run exits 1. The check confirms that every registered packet appears in this README with a trailing slash and that every benchmark report folder is indexed. It also fails on a broken relative link in the hub, packet, runtime and report docs. The gated check is the same script with `--facts`, which prints an empty `errors` array and exits 0.
+Expected output: a JSON report whose `errors` array is empty, so the full run exits 0. The check confirms that every registered packet appears in this README with a trailing slash and that every benchmark report folder is indexed. It also fails on a broken relative link in the hub, packet, runtime and report docs. The gated check is the same script with `--facts`, which prints an empty `errors` array and exits 0.
 
 <!-- verified-by: .skilled/skills/sk-doc/scripts/tests/test_validator.py -->
 ```bash

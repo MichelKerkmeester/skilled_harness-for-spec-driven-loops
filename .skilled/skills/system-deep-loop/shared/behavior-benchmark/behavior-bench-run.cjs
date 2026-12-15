@@ -1528,7 +1528,7 @@ function repointFixturePaths(prompt, references, stagedDir) {
  * @param {string} prompt - The cell prompt.
  * @param {Object} [options] - Staging options.
  * @param {string} [options.repoRoot] - Repository root whose spec trees count as approved.
- * @returns {{fixtureDir: string, prompt: string}|null} The copy and its prompt, or
+ * @returns {{fixtureDir: string, prompt: string, cleanup: Function}|null} The copy, its prompt and an idempotent cleanup, or
  *   null when the fixture already sits in an approved root or is not on disk.
  */
 function stageOutcomeFixture(fixtureDir, fixtureRef, prompt, options = {}) {
@@ -1541,10 +1541,16 @@ function stageOutcomeFixture(fixtureDir, fixtureRef, prompt, options = {}) {
 
   const stagingRoot = fs.mkdtempSync(path.join(os.tmpdir(), OUTCOME_STAGE_PREFIX));
   const stagedDir = path.join(stagingRoot, path.basename(sourceDir));
-  fs.cpSync(sourceDir, stagedDir, { recursive: true });
+  try {
+    fs.cpSync(sourceDir, stagedDir, { recursive: true });
+  } catch (error) {
+    removeTreeForce(stagingRoot);
+    throw error;
+  }
   return {
     fixtureDir: stagedDir,
     prompt: repointFixturePaths(prompt, [fixtureRef, fixtureDir, sourceDir], stagedDir),
+    cleanup: () => removeTreeForce(stagingRoot),
   };
 }
 
@@ -1717,7 +1723,16 @@ function gitFixtureStatus(fixtureRealDir, repoRoot) {
   const relative = path.relative(workTreeRoot, fixtureRealDir) || '.';
   let out;
   try {
-    out = execFileSync('git', ['-c', 'core.fsmonitor=false', '-C', workTreeRoot, 'status', '--porcelain', '--', relative], {
+    out = execFileSync('git', [
+      '-c', 'core.fsmonitor=false',
+      '-C', workTreeRoot,
+      'status',
+      '--porcelain',
+      '-z',
+      '--no-renames',
+      '--',
+      relative,
+    ], {
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],
       timeout: 20000,
@@ -1725,11 +1740,7 @@ function gitFixtureStatus(fixtureRealDir, repoRoot) {
   } catch (error) {
     return { tracked: true, dirtyPaths: [], error: error && error.message ? error.message : String(error) };
   }
-  const dirtyPaths = out
-    .split('\n')
-    .filter((line) => line.length > 0)
-    .map(extractPorcelainPath)
-    .filter(Boolean);
+  const dirtyPaths = parsePorcelainZ(out).map((entry) => entry.path);
   return { tracked: true, dirtyPaths, error: null };
 }
 
@@ -1862,14 +1873,18 @@ function restoreOutcomeFixtureTree(targetDir, snapshotPayload) {
 /**
  * Snapshot a keyed run's fixture into a private temp copy before spawn and
  * return an idempotent restore that returns the fixture to those exact bytes.
- * A verified successful restore removes the snapshot directory and leaves only
- * a hash baseline for later pristine checks; a failed restore keeps the
- * snapshot for recovery.
+ * A verified successful restore removes the snapshot directory and, for a
+ * persistent fixture, leaves only a hash baseline for later pristine checks; a
+ * disposable staged copy skips the baseline because its random path is never
+ * checked again. A failed restore keeps the snapshot for recovery.
  *
  * @param {string} fixtureDir - Fixture directory the run operates on.
+ * @param {Object} [options] - Snapshot options.
+ * @param {boolean} [options.writeBaseline] - Write the reusable hash baseline on restore; defaults to true.
  * @returns {{targetDir: string, snapshotRoot: string, restore: Function}|null} Snapshot handle, or null when no fixture directory exists.
  */
-function snapshotOutcomeFixture(fixtureDir) {
+function snapshotOutcomeFixture(fixtureDir, options = {}) {
+  const writeBaseline = options.writeBaseline !== false;
   const targetDir = realPathOrNull(fixtureDir);
   if (!targetDir) return null;
   let stat;
@@ -1915,7 +1930,7 @@ function snapshotOutcomeFixture(fixtureDir) {
         + ' still differ from the snapshot; keeping the snapshot for recovery',
       );
     }
-    writeFixtureBaseline(targetDir, snapshotHashes);
+    if (writeBaseline) writeFixtureBaseline(targetDir, snapshotHashes);
     fs.rmSync(snapshotRoot, { recursive: true, force: true });
     restored = true;
   };
@@ -2686,7 +2701,7 @@ function redactStoredOutput(text, key, secrets) {
   return redacted;
 }
 
-function scanNewestMtime(dir) {
+function scanNewestMtime(dir, nowMs = Date.now()) {
   let newest = 0;
   if (!dir) return newest;
   let entries;
@@ -2704,9 +2719,9 @@ function scanNewestMtime(dir) {
       continue;
     }
     if (st.isDirectory()) {
-      const sub = scanNewestMtime(full);
+      const sub = scanNewestMtime(full, nowMs);
       if (sub > newest) newest = sub;
-    } else if (st.isFile() && st.mtimeMs > newest) {
+    } else if (st.isFile() && st.mtimeMs > newest && st.mtimeMs <= nowMs) {
       newest = st.mtimeMs;
     }
   }
@@ -2724,8 +2739,9 @@ const DEEP_LOOP_STATE_SCAN_MAX_ENTRIES = 2000;
  * Scan a directory tree for the newest file mtime within fixed walk bounds so
  * a watchdog tick stays cheap on a large or deep state folder. When a run
  * start is given, files last written before it are ignored so pre-existing
- * state cannot keep a stalled run alive; future mtimes clamp to the current
- * time so clock skew cannot push the clock past now.
+ * state cannot keep a stalled run alive; mtimes later than the current time
+ * are ignored as well so a clock-skewed future timestamp cannot hold the
+ * activity clock at now and mask a stall on every tick.
  *
  * @param {string|null} dir - Directory to scan.
  * @param {{maxDepth: number, maxEntries: number}} limits - Walk bounds.
@@ -2757,9 +2773,8 @@ function scanNewestMtimeBounded(dir, limits, window = {}) {
       }
       if (st.isDirectory()) {
         walk(full, depth + 1);
-      } else if (st.isFile() && st.mtimeMs > sinceMs) {
-        const clamped = Math.min(st.mtimeMs, nowMs);
-        if (clamped > newest) newest = clamped;
+      } else if (st.isFile() && st.mtimeMs > sinceMs && st.mtimeMs <= nowMs) {
+        if (st.mtimeMs > newest) newest = st.mtimeMs;
       }
     }
   };
@@ -2783,9 +2798,10 @@ function scanNewestMtimeBounded(dir, limits, window = {}) {
  * @returns {number} The newest activity timestamp in epoch milliseconds.
  */
 function watchdogActivityMs({ fixtureDir, repoRoot, lastDataActivityMs, startedAtMs, nowMs }) {
-  // performance.now joins the wall clock at sub-millisecond precision, so clamping
-  // a filesystem mtime to "now" does not truncate a just-written file below its
-  // own mtime through Date.now's millisecond granularity.
+  // performance.now joins the wall clock at sub-millisecond precision so a
+  // just-written file mtime is compared accurately instead of through Date.now's
+  // millisecond granularity; mtimes later than now are ignored rather than
+  // clamped, because clamping them to every tick's now would reset the watchdog.
   const now = Number.isFinite(nowMs)
     ? nowMs
     : (globalThis.performance && typeof globalThis.performance.now === 'function'
@@ -2793,7 +2809,7 @@ function watchdogActivityMs({ fixtureDir, repoRoot, lastDataActivityMs, startedA
       : Date.now());
   const startedMs = Number.isFinite(startedAtMs) ? startedAtMs : 0;
   let activity = Number.isFinite(lastDataActivityMs) ? lastDataActivityMs : 0;
-  const newestFixture = Math.min(scanNewestMtime(fixtureDir), now);
+  const newestFixture = scanNewestMtime(fixtureDir, now);
   if (newestFixture > activity) activity = newestFixture;
   const stateDir = repoRoot ? path.join(repoRoot, ...DEEP_LOOP_STATE_PARENT) : null;
   const newestState = scanNewestMtimeBounded(stateDir, {
@@ -3035,20 +3051,26 @@ function classifyVagueAsk(contract, obs, bucket) {
 const ISOLATION_QUARANTINE_DIR = 'quarantine';
 const ISOLATION_UNAVAILABLE_MESSAGE = 'git status unavailable: isolation could not be checked';
 
-function extractPorcelainPath(line) {
-  if (line.length < 3) return '';
-  let p = line.slice(3);
-  if (p.startsWith('"') && p.endsWith('"')) {
-    p = p.slice(1, -1).replace(/\\(.)/g, '$1');
+// `-z` records are NUL-terminated with raw path bytes and no C-style quoting;
+// `--no-renames` keeps a rename as its deleted old path and added new path so
+// every record names one real path the quarantine pass can resolve.
+function parsePorcelainZ(out) {
+  const entries = [];
+  for (const record of String(out || '').split('\0')) {
+    if (record.length < 4) continue;
+    const entryPath = record.slice(3);
+    if (entryPath.length === 0) continue;
+    entries.push({ status: record.slice(0, 2), path: entryPath });
   }
-  return p;
+  return entries;
 }
 
 /**
- * Parse the entries `git status --porcelain` reports for a repository. Untracked
- * directories expand to every file so a new file inside a pre-existing untracked
- * directory is not folded into a directory path; ignored entries are matched at
- * the top level and any ignored directory tree is fingerprinted by the snapshot.
+ * Parse the entries `git status --porcelain -z` reports for a repository.
+ * Untracked directories expand to every file so a new file inside a pre-existing
+ * untracked directory is not folded into a directory path; ignored entries are
+ * matched at the top level and any ignored directory tree is fingerprinted by
+ * the snapshot.
  *
  * @param {string} repoRoot - Repository root.
  * @returns {{status: string, path: string}[]|null} Entries, or null when git did not answer.
@@ -3061,6 +3083,8 @@ function gitStatusEntries(repoRoot) {
       '-C', repoRoot,
       'status',
       '--porcelain',
+      '-z',
+      '--no-renames',
       '--untracked-files=all',
       '--ignored=matching',
     ], {
@@ -3073,11 +3097,7 @@ function gitStatusEntries(repoRoot) {
     // Null, not [], so callers can tell "git never answered" from "no changes".
     return null;
   }
-  return out
-    .split(/\r?\n/)
-    .filter((line) => line.trim().length > 0)
-    .map((line) => ({ status: line.slice(0, 2), path: extractPorcelainPath(line) }))
-    .filter((entry) => entry.path.length > 0);
+  return parsePorcelainZ(out);
 }
 
 /**
@@ -3136,22 +3156,110 @@ function collectIsolationTreeDigests(absDir, repoRoot, digests, metadata = true)
   }
 }
 
+// Installed dependency trees can hold tens of thousands of files. Fingerprinting
+// an ignored directory with a small bounded walk keeps each snapshot cheap while
+// preserving exact child-path detection for normal-sized ignored directories;
+// once the bound is exceeded only bounded directory metadata is recorded.
+const IGNORED_TREE_MAX_ENTRIES = 128;
+const IGNORED_TREE_MAX_DEPTH = 4;
+
+function ignoredDirectorySignature(absDir) {
+  let stat;
+  try {
+    stat = fs.lstatSync(absDir);
+  } catch {
+    return 'missing';
+  }
+  let names = [];
+  try {
+    names = fs.readdirSync(absDir).sort();
+  } catch {
+    names = [];
+  }
+  const namesDigest = crypto.createHash('sha256').update(names.join('\0')).digest('hex');
+  return 'dir:' + stat.size + ':' + stat.mtimeMs + ':' + stat.ctimeMs
+    + ':' + names.length + ':' + namesDigest;
+}
+
+function inspectIgnoredDirectory(absDir, repoRoot) {
+  const signature = ignoredDirectorySignature(absDir);
+  const manifest = [];
+  let visited = 0;
+  let truncated = false;
+  const walk = (current, depth) => {
+    if (truncated) return;
+    if (depth > IGNORED_TREE_MAX_DEPTH) {
+      truncated = true;
+      return;
+    }
+    let entries;
+    try {
+      entries = fs.readdirSync(current, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      if (visited >= IGNORED_TREE_MAX_ENTRIES) {
+        truncated = true;
+        return;
+      }
+      visited += 1;
+      const full = path.join(current, entry.name);
+      let stat;
+      try {
+        stat = fs.lstatSync(full);
+      } catch {
+        continue;
+      }
+      if (stat.isDirectory() && !stat.isSymbolicLink()) {
+        walk(full, depth + 1);
+        if (truncated) return;
+      } else {
+        manifest.push(path.relative(repoRoot, full).split(path.sep).join('/'));
+      }
+    }
+  };
+  walk(absDir, 0);
+  if (truncated) return { manifest: null, signature };
+  manifest.sort();
+  return { manifest, signature };
+}
+
+function snapshotIsolationOriginal(absPath) {
+  try {
+    const stat = fs.lstatSync(absPath);
+    if (stat.isSymbolicLink()) {
+      return { type: 'symlink', target: fs.readlinkSync(absPath) };
+    }
+    if (stat.isFile()) {
+      return { type: 'file', content: fs.readFileSync(absPath), mode: stat.mode & 0o7777 };
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 /**
  * Capture the tracked, untracked and ignored paths git reports together with a
  * digest per path. Content hashes for non-ignored status paths catch a
- * pre-existing dirty or untracked file changed in place; ignored paths and
- * ignored directory contents only record their path identity so a newly written
- * ignored file is caught without flagging unrelated runtime state files that
- * update in place.
+ * pre-existing dirty or untracked file changed in place, and their pre-run
+ * bytes are kept so quarantine can restore the operator's version rather than
+ * overwriting it with HEAD. Ignored paths only record their path identity, and
+ * an ignored directory uses a bounded walk or directory metadata fingerprint
+ * so a newly written ignored file is caught without enumerating every installed
+ * dependency file on each snapshot.
  *
  * @param {string} repoRoot - Repository root.
- * @returns {{paths: Set<string>, digests: Map<string, string>}|null} Snapshot, or null when git did not answer.
+ * @returns {{paths: Set<string>, digests: Map<string, string>, ignoredTrees: Map<string, Object>, originals: Map<string, Object>}|null} Snapshot, or null when git did not answer.
  */
 function gitIsolationSnapshot(repoRoot) {
   const entries = gitStatusEntries(repoRoot);
   if (entries === null) return null;
   const paths = new Set();
   const digests = new Map();
+  const ignoredTrees = new Map();
+  const originals = new Map();
   for (const entry of entries) {
     paths.add(entry.path);
     const ignored = entry.status === '!!';
@@ -3163,13 +3271,26 @@ function gitIsolationSnapshot(repoRoot) {
       stat = null;
     }
     if (stat && stat.isDirectory() && !stat.isSymbolicLink()) {
-      collectIsolationTreeDigests(abs, repoRoot, digests, !ignored);
+      if (ignored) {
+        const rel = path.relative(repoRoot, abs).split(path.sep).join('/');
+        const tree = inspectIgnoredDirectory(abs, repoRoot);
+        ignoredTrees.set(rel, tree);
+        digests.set(rel, tree.manifest
+          ? 'ignored-manifest:' + crypto.createHash('sha256').update(tree.manifest.join('\0')).digest('hex')
+          : 'ignored-signature:' + tree.signature);
+      } else {
+        collectIsolationTreeDigests(abs, repoRoot, digests, true);
+      }
     } else {
       const rel = entry.path.replace(/\\/g, '/').replace(/\/+$/, '');
       digests.set(rel, ignored ? 'ignored-path' : isolationContentDigest(abs));
+      if (!ignored) {
+        const original = snapshotIsolationOriginal(abs);
+        if (original) originals.set(rel, original);
+      }
     }
   }
-  return { paths, digests };
+  return { paths, digests, ignoredTrees, originals };
 }
 
 /**
@@ -3204,6 +3325,10 @@ function isolationViolations(before, after, fixtureDir, outDir, repoRoot) {
     : (before && before.digests instanceof Map ? before.digests : null);
   const afterDigests = Array.isArray(after) ? null
     : (after && after.digests instanceof Map ? after.digests : null);
+  const beforeIgnoredTrees = before instanceof Set ? null
+    : (before && before.ignoredTrees instanceof Map ? before.ignoredTrees : null);
+  const afterIgnoredTrees = Array.isArray(after) ? null
+    : (after && after.ignoredTrees instanceof Map ? after.ignoredTrees : null);
 
   const violations = [];
   const seen = new Set();
@@ -3247,7 +3372,43 @@ function isolationViolations(before, after, fixtureDir, outDir, repoRoot) {
   if (beforeDigests && afterDigests) {
     const keys = new Set([...beforeDigests.keys(), ...afterDigests.keys()]);
     for (const key of keys) {
+      if ((beforeIgnoredTrees && beforeIgnoredTrees.has(key))
+          || (afterIgnoredTrees && afterIgnoredTrees.has(key))) {
+        continue;
+      }
       if (beforeDigests.get(key) !== afterDigests.get(key)) addViolation(key);
+    }
+  }
+  if (beforeIgnoredTrees || afterIgnoredTrees) {
+    const treeKeys = new Set([
+      ...(beforeIgnoredTrees ? beforeIgnoredTrees.keys() : []),
+      ...(afterIgnoredTrees ? afterIgnoredTrees.keys() : []),
+    ]);
+    for (const key of treeKeys) {
+      const beforeTree = beforeIgnoredTrees ? beforeIgnoredTrees.get(key) : null;
+      const afterTree = afterIgnoredTrees ? afterIgnoredTrees.get(key) : null;
+      if (!beforeTree) continue;
+      if (!afterTree) {
+        if (Array.isArray(beforeTree.manifest)) {
+          for (const removedPath of beforeTree.manifest) addViolation(removedPath);
+          if (beforeTree.manifest.length === 0) addViolation(key);
+        } else {
+          addViolation(key);
+        }
+        continue;
+      }
+      if (Array.isArray(beforeTree.manifest) && Array.isArray(afterTree.manifest)) {
+        const beforeSet = new Set(beforeTree.manifest);
+        const afterSet = new Set(afterTree.manifest);
+        for (const addedPath of afterTree.manifest) {
+          if (!beforeSet.has(addedPath)) addViolation(addedPath);
+        }
+        for (const removedPath of beforeTree.manifest) {
+          if (!afterSet.has(removedPath)) addViolation(removedPath);
+        }
+      } else if (beforeTree.signature !== afterTree.signature) {
+        addViolation(key);
+      }
     }
   }
   return violations;
@@ -3312,9 +3473,10 @@ function quarantineDestinationPath(quarantineRoot, relativePath) {
   return candidate + '.' + suffix;
 }
 
-// A violating path was clean before the run, so HEAD holds the working-tree
-// bytes it carried before the child spawned. A path absent from HEAD is one the
-// child created and belongs in quarantine instead of being restored.
+// A clean tracked path has no status entry before the run, so HEAD is still the
+// pre-run fallback for it; a pre-existing dirty or untracked path is restored
+// from the snapshot's saved original bytes instead. A path absent from both is
+// one the child created and belongs in quarantine instead of being restored.
 function readHeadTrackedFile(repoRoot, relativePath) {
   try {
     return execFileSync(
@@ -3331,19 +3493,43 @@ function readHeadTrackedFile(repoRoot, relativePath) {
   }
 }
 
+function restoreIsolationOriginal(absPath, original) {
+  fs.mkdirSync(path.dirname(absPath), { recursive: true });
+  if (original.type === 'symlink') {
+    fs.symlinkSync(original.target, absPath);
+    return;
+  }
+  fs.writeFileSync(absPath, original.content);
+  fs.chmodSync(absPath, original.mode);
+}
+
 /**
  * Quarantine what a keyed run wrote outside its fixture: move each created path
  * under `quarantine/` inside the run's output directory instead of deleting it,
- * and restore a changed tracked file from its pre-run content so the workspace
- * is left as it was.
+ * and restore a changed path to its pre-run content so the workspace is left as
+ * it was. Pre-existing dirty tracked and untracked files come back from the
+ * before-snapshot originals; clean tracked paths fall back to HEAD.
  *
  * @param {string[]} violations - Paths reported by the isolation check.
  * @param {string} repoRoot - Repository root the run executed in.
  * @param {string} outDir - Run output directory that receives `quarantine/`.
  * @param {{key: Object|null, secrets: string[]}|null} [redaction] - Key material and launch secrets to strip from quarantined copies.
+ * @param {{originals?: Map<string, Object>, ignoredTrees?: Map<string, Object>}|null} [beforeSnapshot] - Pre-run isolation snapshot.
  */
-function quarantineIsolationViolations(violations, repoRoot, outDir, redaction = null) {
+function quarantineIsolationViolations(
+  violations,
+  repoRoot,
+  outDir,
+  redaction = null,
+  beforeSnapshot = null,
+) {
   const repoAbs = path.resolve(repoRoot);
+  const originals = beforeSnapshot && beforeSnapshot.originals instanceof Map
+    ? beforeSnapshot.originals
+    : null;
+  const ignoredTrees = beforeSnapshot && beforeSnapshot.ignoredTrees instanceof Map
+    ? beforeSnapshot.ignoredTrees
+    : null;
   let quarantineRoot = null;
   const ensureQuarantineRoot = () => {
     if (!quarantineRoot) {
@@ -3362,7 +3548,21 @@ function quarantineIsolationViolations(violations, repoRoot, outDir, redaction =
         || relativePath.startsWith('..' + path.sep) || path.isAbsolute(relativePath)) {
       continue;
     }
-    const headContent = readHeadTrackedFile(repoAbs, relativePath.split(path.sep).join('/'));
+    const relativeKey = relativePath.split(path.sep).join('/');
+    if (ignoredTrees && ignoredTrees.has(relativeKey)) continue;
+    const original = originals ? originals.get(relativeKey) : null;
+    if (original) {
+      if (isolationPathExists(abs)) {
+        const root = ensureQuarantineRoot();
+        const destPath = quarantineDestinationPath(root, relativePath);
+        if (!isWithinDirectory(root, path.resolve(destPath))) continue;
+        copyIsolationEntry(abs, destPath, redaction);
+        fs.rmSync(abs, { recursive: true, force: true });
+      }
+      restoreIsolationOriginal(abs, original);
+      continue;
+    }
+    const headContent = readHeadTrackedFile(repoAbs, relativeKey);
     if (headContent !== null) {
       if (isolationPathExists(abs)) {
         const root = ensureQuarantineRoot();
@@ -3782,16 +3982,59 @@ async function runOnce(args) {
       return EXIT_CONTRACT;
     }
   }
+  const runState = {
+    fixtureSnapshot: null,
+    unregisterFixtureCleanup: null,
+    stagedOutcome: null,
+    unregisterStagedCleanup: null,
+  };
   try {
-    return await runStagedOnce(args, contract, keyTreeStage, privateDir);
+    return await runStagedOnce(args, contract, keyTreeStage, privateDir, runState);
   } finally {
+    if (runState.unregisterFixtureCleanup) {
+      runState.unregisterFixtureCleanup();
+      runState.unregisterFixtureCleanup = null;
+    }
+    let fixtureRestoreError = null;
+    if (runState.fixtureSnapshot) {
+      try {
+        runState.fixtureSnapshot.restore();
+      } catch (error) {
+        fixtureRestoreError = error;
+      }
+    }
+    if (runState.unregisterStagedCleanup) {
+      runState.unregisterStagedCleanup();
+      runState.unregisterStagedCleanup = null;
+    }
+    if (runState.stagedOutcome) {
+      try {
+        runState.stagedOutcome.cleanup();
+      } catch {
+        // A disposable staging copy cleanup must not mask a restore error.
+      }
+    }
     runActiveRunCleanups();
     disposeCleanupSignalHandlers();
-    if (keyTreeStage) keyTreeStage.restore();
+    let keyRestoreError = null;
+    if (keyTreeStage) {
+      try {
+        keyTreeStage.restore();
+      } catch (error) {
+        keyRestoreError = error;
+      }
+    }
+    if (fixtureRestoreError && keyRestoreError) {
+      throw new Error(
+        fixtureRestoreError.message + '; outcome key tree restore also failed: ' + keyRestoreError.message,
+      );
+    }
+    if (fixtureRestoreError) throw fixtureRestoreError;
+    if (keyRestoreError) throw keyRestoreError;
   }
 }
 
-async function runStagedOnce(args, contract, keyTreeStage, privateDir) {
+async function runStagedOnce(args, contract, keyTreeStage, privateDir, runState) {
   const repoRoot = path.resolve(args.repoRoot || process.cwd());
   const outDir = path.resolve(args.outDir);
   let fixtureDir = contract.fixture
@@ -3822,12 +4065,36 @@ async function runStagedOnce(args, contract, keyTreeStage, privateDir) {
     }
   }
   let promptText = contract.prompt;
+  let stagedOutcome = null;
   if (outcomeKey && fixtureDir && STAGED_OUTCOME_FAMILIES.has(outcomeKey.key.family)) {
     const staged = stageOutcomeFixture(fixtureDir, contract.fixture, promptText, { repoRoot });
     if (staged) {
       fixtureDir = staged.fixtureDir;
       promptText = staged.prompt;
+      stagedOutcome = staged;
+      runState.stagedOutcome = staged;
     }
+  }
+  // A keyed run writes into its fixture, so snapshot it before launch and spawn
+  // and keep an idempotent restore for signal handlers; the normal finally path
+  // invokes restore explicitly so a failed restore propagates instead of being
+  // silently discarded by the guarded signal cleanup.
+  if (outcomeKey && fixtureDir) {
+    try {
+      const fixtureSnapshot = snapshotOutcomeFixture(fixtureDir, {
+        writeBaseline: !stagedOutcome,
+      });
+      if (fixtureSnapshot) {
+        runState.fixtureSnapshot = fixtureSnapshot;
+        runState.unregisterFixtureCleanup = registerRunCleanup(fixtureSnapshot.restore);
+      }
+    } catch (error) {
+      console.error('[behavior-bench-run] fixture snapshot failed: ' + error.message + ' in ' + args.scenario);
+      return EXIT_INTERNAL;
+    }
+  }
+  if (stagedOutcome) {
+    runState.unregisterStagedCleanup = registerRunCleanup(stagedOutcome.cleanup);
   }
 
   // Build the launch descriptor. The env seam replaces the leg entirely (prompt
@@ -3939,18 +4206,6 @@ async function runStagedOnce(args, contract, keyTreeStage, privateDir) {
   let killedBy = 'none';
   let spawnError = null;
   let terminated = false;
-
-  // A keyed run writes into its fixture, so keep a restore included with the
-  // key-vault cleanup: both the finally path and the signal handler run these.
-  if (outcomeKey && fixtureDir) {
-    try {
-      const fixtureSnapshot = snapshotOutcomeFixture(fixtureDir);
-      if (fixtureSnapshot) registerRunCleanup(fixtureSnapshot.restore);
-    } catch (error) {
-      console.error('[behavior-bench-run] fixture snapshot failed: ' + error.message + ' in ' + args.scenario);
-      return EXIT_INTERNAL;
-    }
-  }
 
   const sampleIndex = args.sampleIndex || 1;
   const sampleCount = args.sampleCount || 1;
@@ -4107,7 +4362,7 @@ async function runStagedOnce(args, contract, keyTreeStage, privateDir) {
     quarantineIsolationViolations(violations, repoRoot, outDir, {
       key: outcomeKey ? outcomeKey.key : null,
       secrets: launchSecrets,
-    });
+    }, gitBefore);
   }
 
   const checkpoints = { tFirstOutputMs, tSetupMs, tFirstDispatchMs, tTerminalMs };

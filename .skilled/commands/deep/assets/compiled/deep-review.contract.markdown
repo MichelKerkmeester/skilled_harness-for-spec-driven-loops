@@ -12,7 +12,7 @@
     },
     {
       "path": ".skilled/commands/deep/assets/deep-review-presentation.txt",
-      "sha256": "6120a8e869da7282fc1bad7d0838c799e7638ae0ff68461d7f5eb3c6db843c39",
+      "sha256": "f905c369c732b5d766bec9c7096cd14d378e88b445ec6331c9a8bc6533f70927",
       "section": "full"
     },
     {
@@ -27,22 +27,22 @@
     },
     {
       "path": ".skilled/skills/system-deep-loop/mode-registry.json",
-      "sha256": "c05e88da6d6157d477edc96c907616386eb526698acfc67f61b3613afe8b7c8d",
+      "sha256": "5278eea930c7a85d7306a24e29a3193d5ff26eb5f9042bb8e07d05ff40acd7f9",
       "section": "full"
     },
     {
       "path": ".skilled/skills/system-deep-loop/SKILL.md",
-      "sha256": "a8c7ae7ef1ee016bb83fbe2931d652da921b27cbb083b9cd287e658d8575b913",
+      "sha256": "e0cab314774038916373f27cea2beb64eb1d5b67228c142971ebd3f5fee2dafa",
       "section": "full"
     },
     {
       "path": ".skilled/skills/system-deep-loop/deep-review/SKILL.md",
-      "sha256": "fea3070406534669c55256e884fff36f034754a1215cbf2e5eb4195f5aaf4fcc",
+      "sha256": "b258e0b11e4bbb32baebcc4fec2768b7136860c3f42b82f8d2a7328b93343485",
       "section": "full"
     },
     {
       "path": ".skilled/skills/system-deep-loop/deep-review/references/protocol/loop-protocol.md",
-      "sha256": "4319d23a190f68047de9e1ed76e4e6d4f26530549d1304f439c0fbeb72a2b908",
+      "sha256": "4c5820dde222252c37794d4324da7e5233572db0d3f7233ea3ec5aadd7590cfc",
       "section": "full"
     },
     {
@@ -81,7 +81,7 @@
       "section": "full"
     }
   ],
-  "compiledBodyDigest": "7ed460f0e5ddf25033664a650437418c207e08c410eac2e98d15d5c20dbd41e4"
+  "compiledBodyDigest": "6b40f7d86c66c9bb3f3ce749ba922c24b7906972a6749ad203705e775a1071b9"
 }
 GENERATED_COMMAND_CONTRACT_HEADER_END -->
 # Compiled Command Contract: /deep:review
@@ -187,8 +187,12 @@ PRE-BOUND SETUP ANSWERS:
   depth_mode: default  # default | expansive (opt-in frontier growth)
   frontier_scope: none  # internal, written by fan-out for an expansive lineage: comma-separated frontier node ids, or none
   stop_policy: convergence  # one of: convergence | max-iterations
+  lineage_timeout_hours: ""  # optional per-lineage wall-clock ceiling in hours for fan-out runs, at most 4; default unset keeps the 4 hour ceiling
+  verifier_executor: ""  # optional executor kind from --verifier-executor that checks P0 and P1 claims through the blinded adjudication service on a kind that differs from the producer; stored as selfCheck.verifierExecutor; default unset keeps the same-model self-check
+  verifier_model: ""  # optional model from --verifier-model for the verifier executor, stored on selfCheck.verifierExecutor; only valid with --verifier-executor
+  refutation_enabled: true  # true unless --no-refutation is present: skips the refutation pass that otherwise hunts one dimension for a new P0 or P1 on a PASS or CONDITIONAL provisional verdict
   executor: native  # one of: native | cli-codex | cli-claude-code | cli-opencode | cli-pi | cli-mistral-vibe (`EXECUTOR_KINDS` in `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts`)
-  executor_model: ""  # optional, executor-specific (cli-opencode e.g. opencode-go/deepseek-v4.1-flash or minimax-coding-plan/MiniMax-M2.7-highspeed)
+  executor_model: ""  # optional, executor-specific (cli-opencode e.g. opencode-go/deepseek-v4.1-flash or minimax/MiniMax-M3)
   executor_config_dir: ""  # optional, cli-claude-code only; maps to CLAUDE_CONFIG_DIR
   executor_reasoning: ""  # optional
   executor_service_tier: ""  # optional
@@ -228,6 +232,10 @@ Rules:
 | `convergence_mode` | Y | flag `--convergence-mode=default|off|sliding-window|divergent`, marker `convergence_mode`, or default | `default` | N |
 | `depth_mode` | Y | flag `--depth-mode=default|expansive`, marker `depth_mode`, or default `default` | `default` | N |
 | `stop_policy` | Y | flag `--stop-policy=convergence|max-iterations`, marker `stop_policy`, or default | `convergence` | N |
+| `lineage_timeout_hours` | N | flag `--lineage-timeout-hours=N` or marker `lineage_timeout_hours` (at most 4 hours; a higher value is rejected) | none, which keeps the 4 hour ceiling | N |
+| `verifier_executor` | N | flag `--verifier-executor`, marker `verifier_executor`, or default | none (same-model self-check) | N |
+| `verifier_model` | N | flag `--verifier-model`, marker `verifier_model`; valid only with `--verifier-executor` | none | N |
+| `refutation_enabled` | N | flag `--no-refutation` (sets `false`), marker `refutation_enabled`, or default | `true` | N |
 | `executor` | N | flag `--executor`, marker `executor`, config file, or default | `native` | N |
 | `executor_model` | N | flag `--model`, marker `executor_model`, or executor-specific validation | none | N |
 | `executor_config_dir` | N | flag `--config-dir`, marker `executor_config_dir`, or executor-specific default | none | N |
@@ -279,7 +287,11 @@ EXECUTE THIS SINGLE CONSOLIDATED PROMPT:
    |-- --convergence-mode=default|off|sliding-window|divergent -> antiConvergence.convergenceMode = value
    |-- --depth-mode=default|expansive -> antiConvergence.depthMode = value
    |-- --stop-policy=convergence|max-iterations -> stop_policy = value
+   |-- --lineage-timeout-hours=N -> lineage_timeout_hours = N (at most 4 hours; narrows the per-lineage wall-clock ceiling below the 4-hour hard maximum)
    |-- --review-focus="TEXT" -> review_focus = TEXT (optional, carried into every iteration prompt)
+   |-- --verifier-executor=<type> -> verifier_executor = <type> (blinded adjudication on a different executor than the producer; stored as selfCheck.verifierExecutor)
+   |-- --verifier-model=<id> -> verifier_model = <id> (valid only with --verifier-executor)
+   |-- --no-refutation -> refutation_enabled = false (skips the refutation pass; a fan-out root skips it and says so in the report)
    |-- --spec-folder=PATH -> spec_path = PATH, omit Q1
    |-- --restart -> lineage_mode = restart
    |-- --lineage-mode=auto|resume|restart -> lineage_mode = value
@@ -290,11 +302,11 @@ EXECUTE THIS SINGLE CONSOLIDATED PROMPT:
    |-- --extend-minutes=M -> extend_minutes = M (positive integer only; valid only with --extend)
    |-- --frontier-max-depth=N -> frontier_max_depth = N -> expansiveDepth.maxDepth (positive integer only; valid only with --depth-mode=expansive; refused with fan-out)
    |-- --frontier-max-nodes=N -> frontier_max_nodes = N -> expansiveDepth.maxFrontierNodes (positive integer only; valid only with --depth-mode=expansive; refused with fan-out)
-   |-- --executor=<type> -> config.executor.kind (`native` | `cli-codex` | `cli-claude-code` | `cli-opencode` | `cli-pi` | `cli-mistral-vibe`. Every kind runs in `:auto` and `:confirm`. Every kind runs in `:auto` and `:confirm`; `cli-mistral-vibe` supports a single lineage or a fan-out. `EXECUTOR_KINDS` in `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts` is authoritative)
+   |-- --executor=<type> -> config.executor.kind (`native` | `cli-codex` | `cli-claude-code` | `cli-opencode` | `cli-pi` | `cli-mistral-vibe`. Every kind runs in `:auto` and `:confirm`; `cli-mistral-vibe` supports a single lineage or a fan-out. `EXECUTOR_KINDS` in `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts` is authoritative)
    |-- --model=<id> -> config.executor.model (for example `gpt-5.4`)
    |-- --config-dir=<path> -> config.executor.configDir (cli-claude-code only; must resolve under ~/.claude* or a repository .claude* folder; fan-out sets CLAUDE_CONFIG_DIR)
    |-- --sandbox-mode=<mode> -> config.executor.sandboxMode (`read-only` / `workspace-write` / `danger-full-access`; default `workspace-write`; cli-opencode also defaults to `workspace-write`, which denies its file tools outside the working directory but not Bash; `read-only` runs the `build` agent with only the read tools allowed, recorded as `compensating`)
-   |-- --reasoning-effort=<level> -> config.executor.reasoningEffort (`none` | `minimal` | `low` | `medium` | `high` | `xhigh` | `max`)
+   |-- --reasoning-effort=<level> -> config.executor.reasoningEffort (`none` | `minimal` | `low` | `medium` | `high` | `xhigh` | `max` | `ultra`)
    |-- --service-tier=<tier> -> config.executor.serviceTier (`priority` | `standard` | `fast`)
    |-- --executor-timeout=<seconds> -> config.executor.timeoutSeconds (positive integer, default `900`)
    |-- --no-resource-map -> config.resource_map.emit = false
@@ -420,6 +432,10 @@ EXECUTE THIS SINGLE CONSOLIDATED PROMPT:
    - convergence_mode = [from flag, marker, or default `default`; one of `default`, `off`, `sliding-window`, `divergent`]
    - depth_mode = [from flag, marker, or default `default`; one of `default`, `expansive`]
    - stop_policy = [from flag, marker, or default convergence]
+   - lineage_timeout_hours = [N from --lineage-timeout-hours=N or marker, else unset; at most 4]
+   - verifier_executor = [from --verifier-executor or marker, else unset]
+   - verifier_model = [from --verifier-model or marker; valid only with --verifier-executor]
+   - refutation_enabled = [false from --no-refutation, else true]
     - executor config = [CLI flags, compact reply, config file, or default `native`; map compact reply fields to `config.executor.kind/model/configDir/reasoningEffort/serviceTier`, and accept an optional volunteered convergence value before executor fields]
 
 9. SET STATUS: PASSED
@@ -435,7 +451,8 @@ NEVER split these questions across turns
 
 - `review_target` | `review_target_type` | `review_dimensions` | `review_focus`
 - `spec_choice` | `spec_path` | `execution_mode` | `maxIterations` | `max_iterations_source` | `convergenceThreshold` | `convergence_mode` | `depth_mode` | `stop_policy`
-- `lineage_mode`
+- `lineage_mode` | `lineage_timeout_hours`
+- `verifier_executor` | `verifier_model` | `refutation_enabled`
 - `config.fanout_lineage_artifact_dir` when present
 ~~~
 <!-- END renderBlocks.confirm -->
@@ -462,6 +479,10 @@ optionalFields:
   - "executor_reasoning"
   - "executor_service_tier"
   - "executor_timeout"
+  - "lineage_timeout_hours"
+  - "verifier_executor"
+  - "verifier_model"
+  - "refutation_enabled"
   - "resource_map_emit"
   - "config.fanout_lineage_artifact_dir"
   - "fanout_executors"

@@ -241,6 +241,7 @@ async function main() {
       fs.statSync(freshStateFile).mtimeMs,
       'deep-loop state files modified after the run start count as activity',
     );
+    fs.rmSync(freshStateFile, { force: true });
     const futureStateFile = path.join(scopedStateDir, 'iteration-003.md');
     fs.writeFileSync(futureStateFile, '# future iteration\n', 'utf8');
     const futureTime = new Date(Date.now() + 3600000);
@@ -254,8 +255,19 @@ async function main() {
         startedAtMs: startedAt,
         nowMs: clampNow,
       }),
-      clampNow,
-      'a future deep-loop state mtime clamps to now',
+      7,
+      'a future deep-loop state mtime is ignored instead of resetting the watchdog',
+    );
+    assert.equal(
+      bench.watchdogActivityMs({
+        fixtureDir: null,
+        repoRoot: watchdogScopeRoot,
+        lastDataActivityMs: 7,
+        startedAtMs: startedAt,
+        nowMs: clampNow + 300000,
+      }),
+      7,
+      'a future deep-loop state mtime stays ignored on later watchdog ticks',
     );
   } finally {
     fs.rmSync(watchdogScopeRoot, { recursive: true, force: true });
@@ -2416,6 +2428,9 @@ async function main() {
     "const specFolder = target[1];",
     "fs.writeFileSync(process.env.STAGED_PROBE, JSON.stringify({",
     "  target: specFolder,",
+    "  copyExists: fs.existsSync(specFolder),",
+    "  fixtureFilesPresent: fs.existsSync(path.join(specFolder, 'FIXTURE.md'))",
+    "    && fs.existsSync(path.join(specFolder, 'src', 'text-utils.cjs')),",
     "  sourceOccurrences: prompt.split(process.env.STAGED_SOURCE).length - 1,",
     "}));",
     "const registryDir = path.join(specFolder, 'review');",
@@ -2445,12 +2460,13 @@ async function main() {
   assert.match(path.basename(stagedRoot), /^behavior-bench-outcome-/, 'the copy sits in a fresh staging folder');
   assert.equal(path.basename(stagedCopy), 'ofx-review-001');
   assert.ok(
-    fs.realpathSync(stagedCopy).startsWith(fs.realpathSync(os.tmpdir()) + path.sep),
+    path.resolve(stagedCopy).startsWith(path.resolve(os.tmpdir()) + path.sep),
     'the copy sits under the OS temp dir',
   );
-  assert.ok(
-    fs.existsSync(path.join(stagedCopy, 'FIXTURE.md'))
-      && fs.existsSync(path.join(stagedCopy, 'src', 'text-utils.cjs')),
+  assert.equal(stagedProbeData.copyExists, true, 'the staged fixture exists while the subject runs');
+  assert.equal(
+    stagedProbeData.fixtureFilesPresent,
+    true,
     'the whole fixture is copied for the command to read',
   );
   assert.equal(stagedProbeData.sourceOccurrences, 0, 'every fixture path in the prompt is repointed');
@@ -2461,7 +2477,26 @@ async function main() {
     false,
     'the frozen fixture is not written by a staged run',
   );
-  fs.rmSync(stagedRoot, { recursive: true, force: true });
+  assert.equal(
+    fs.existsSync(stagedRoot),
+    false,
+    'the disposable staging root is removed after the fixture restore',
+  );
+  const stagedRelative = path.relative(os.tmpdir(), stagedCopy);
+  const stagedRealCopy = path.join(fs.realpathSync(os.tmpdir()), stagedRelative);
+  for (const candidateStagedCopy of [path.resolve(stagedCopy), stagedRealCopy]) {
+    const stagedBaseline = path.join(
+      os.tmpdir(),
+      'behavior-bench-fixture-baseline-'
+        + crypto.createHash('sha256').update(candidateStagedCopy).digest('hex').slice(0, 24)
+        + '.json',
+    );
+    assert.equal(
+      fs.existsSync(stagedBaseline),
+      false,
+      'a disposable staged copy leaves no fixture baseline file',
+    );
+  }
 
   // ── integration: a keyed fixture is restored after every run and dirty starts are refused ─
   // A loop-family cell edits its fixture in place, so the runner snapshots the

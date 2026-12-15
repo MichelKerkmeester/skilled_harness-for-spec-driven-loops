@@ -54,7 +54,6 @@
       ".skilled/skills/system-deep-loop/shared/behavior-benchmark/README.md",
       "tests/README.md",
       "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/010-outcome-quality-fixtures/tasks.md",
-      ".skilled/skills/system-cli-orchestration/cli-pi/scripts/openscale-slot.sh",
       "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/evidence/README.md",
       ".skilled/commands/deep/loop.md",
       ".skilled/skills/system-deep-loop/shared/behavior-benchmark/framework.md"
@@ -112,12 +111,6 @@
         "name": "behavior-bench-run.test.cjs",
         "kind": "file",
         "path": ".skilled/skills/system-deep-loop/shared/behavior-benchmark/tests/behavior-bench-run.test.cjs",
-        "source": "derived"
-      },
-      {
-        "name": "openscale-slot.sh",
-        "kind": "script",
-        "path": ".skilled/skills/system-cli-orchestration/cli-pi/scripts/openscale-slot.sh",
         "source": "derived"
       },
       {
@@ -203,11 +196,17 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The behavior benchmark's `LEGTABLE` holds five legs, `deepseek`, `glm-max`, `gpt-fast-med`, `gpt-fast-high` and `claude-cli`, and none of them is DeepSeek V4.1 Flash [SOURCE: .skilled/skills/system-deep-loop/shared/behavior-benchmark/behavior-bench-run.cjs:62-68]",
     "created_at": "2026-12-14T12:50:20Z",
-    "last_save_at": "2026-12-15T10:15:13.872Z",
+    "last_save_at": "2026-12-15T16:03:51.483Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -217,13 +216,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:9d2e62666464d3fcb94460fefd4dab137892c184081f896b962dc90a9ba153ee",
+    "source_fingerprint": "sha256:1296267e405721d1a851733dc04357324b7106bfd8733c09556fb30fda160311",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "bc701530b9e71ae63d0ae996f31946496aac887522050945b3706106bbdf25f8",
-      "plan.md": "aa78a9565db1601dcfed03c0913012903824cb1d31a53dc204ae467b67f54340",
-      "tasks.md": "8bf80d2921cc8380e3a164721a7457ef17e5b710ae32b0db3c0cdd6f078a9507",
-      "implementation-summary.md": "8a2a24982c28add1c339df754bf65ed11787299cf4c4e6a71f6250d7c69939bf"
+      "spec.md": "cf9b6196b9acec0094fcceed71558b7eff3e57bf3e05afc1c7132cd8cc23e1b8",
+      "plan.md": "12c770d0315d58bf4cddb375a79856dee57fb774dc0e699af7221af04495e7ee",
+      "tasks.md": "c3ad3d4faa15bcc8ccd521dd091b7cfe44266994e7ab6bce784d7d551f1f63fa",
+      "implementation-summary.md": "208c64a8570a1b0dc9abb7835feef458ec8d7840238ccfab90872c2cf0697b53"
     },
     "last_active_at": null
   }

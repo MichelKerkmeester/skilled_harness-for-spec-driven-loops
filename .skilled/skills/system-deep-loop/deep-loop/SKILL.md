@@ -2,7 +2,7 @@
 name: deep-loop
 description: Builds bounded, verified work loops from a situation and records progress in the packet that owns it.
 argument-hint: "[situation]"
-version: 1.0.0.0
+version: 1.0.1.0
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob, Task]
 ---
 

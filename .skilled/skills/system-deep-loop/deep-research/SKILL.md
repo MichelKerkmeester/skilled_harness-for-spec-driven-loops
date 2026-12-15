@@ -3,7 +3,7 @@ name: deep-research
 description: "Autonomous deep-research loop: iterative investigation, externalized state, convergence detection, fresh context per pass."
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob, Task, WebFetch]
 argument-hint: "[topic] [:auto|:confirm] [--max-iterations=N] [--convergence=N] [--depth-mode=default|expansive] [--extend=N]"
-version: 1.16.0.0
+version: 1.16.1.0
 ---
 
 # Autonomous Deep Research Loop
@@ -52,7 +52,7 @@ Use deep-research for multi-round technical investigation, source triangulation,
 
 ## 2. SMART ROUTING
 
-The `system-deep-loop` hub routes the `research` mode here: the request names autoresearch, a deep research loop, iterative investigation, research convergence or a research state packet, and the hub's `research` signal selects this packet.
+The `system-deep-loop` hub routes the `research` mode here: the request names autoresearch, autonomous research, a deep research loop, iterative investigation, research convergence, a research state packet or a citation quote, and the hub's `research` signal selects this packet.
 `/deep:research:auto` or `/deep:research:confirm` is the entry, and the command YAML owns state, dispatch, convergence and synthesis.
 
 `references/guides/quick-reference.md` loads first on every invocation.

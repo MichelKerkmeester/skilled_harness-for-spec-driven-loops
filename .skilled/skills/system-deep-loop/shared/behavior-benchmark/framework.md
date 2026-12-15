@@ -272,9 +272,9 @@ file `mtime` change arrive from any of these sources:
 - the run's `fixture`, or
 - the repository's `.skilled/skills/.state/deep-loop` folder when it exists,
   walked with bounded depth (`6`) and entry count (`2000`); only files last
-  modified after the run started count, and future mtimes clamp to the current
-  time, because subagent iteration state lands there without emitting on the
-  parent event stream and stale state must not keep a stalled run alive.
+  modified after the run started count, and future mtimes are ignored, because
+  subagent iteration state lands there without emitting on the parent event
+  stream and stale or skewed state must not keep a stalled run alive.
 
 Any of these signals alone resets the watchdog. A run that hits the hard budget
 while still producing events or writing artifacts or state is instead classified
@@ -369,7 +369,8 @@ keyed run spawns, the runner snapshots the fixture directory into a private temp
 copy and restores it exactly in the same cleanup path that restores the key
 vault: it rewrites changed files, deletes files the run created and recreates
 files or directories it deleted, so every leg starts from the same fixture
-bytes. Before a keyed run starts, the runner refuses a fixture that is not
+bytes; a disposable staged copy is deleted after that restore and writes no
+fixture baseline. Before a keyed run starts, the runner refuses a fixture that is not
 pristine with exit `4` and an `outcome fixture is not pristine` diagnostic: in a
 git checkout `git status --porcelain -- <fixture>` must be empty; outside git
 the previous run's snapshot is the comparison when one exists.
@@ -511,8 +512,9 @@ prompt, scenario or `FIXTURE.md` names the key tree or describes a planted
 answer. If the isolation check finds paths written outside the fixture and
 output directory during a keyed run, the runner voids the outcome with
 `reason: "isolation_violation"`, moves each created path under
-`--out-dir/quarantine/` instead of deleting it, and restores any changed tracked
-file from its pre-run content.
+`--out-dir/quarantine/` instead of deleting it, and restores any changed file to
+its pre-run content, including pre-existing uncommitted tracked or untracked
+bytes rather than HEAD.
 
 Docs, code and test files outside the key tree write `outcome-keys/<key_id>` and
 never a literal committed key directory name. The `OUTCOME_KEY_PATH_LITERAL`

@@ -12,7 +12,7 @@
     },
     {
       "path": ".skilled/commands/deep/assets/deep-research-presentation.txt",
-      "sha256": "9289c7303779e72ebc37bcb3f692fc9262148b27b713a2bd01fee14328ffbd70",
+      "sha256": "7d17065661163e4d9b4b7cd4f5d4d59a151026fc332ca5d7cc79661c7e70581e",
       "section": "full"
     },
     {
@@ -27,17 +27,17 @@
     },
     {
       "path": ".skilled/skills/system-deep-loop/mode-registry.json",
-      "sha256": "c05e88da6d6157d477edc96c907616386eb526698acfc67f61b3613afe8b7c8d",
+      "sha256": "5278eea930c7a85d7306a24e29a3193d5ff26eb5f9042bb8e07d05ff40acd7f9",
       "section": "full"
     },
     {
       "path": ".skilled/skills/system-deep-loop/SKILL.md",
-      "sha256": "a8c7ae7ef1ee016bb83fbe2931d652da921b27cbb083b9cd287e658d8575b913",
+      "sha256": "e0cab314774038916373f27cea2beb64eb1d5b67228c142971ebd3f5fee2dafa",
       "section": "full"
     },
     {
       "path": ".skilled/skills/system-deep-loop/deep-research/SKILL.md",
-      "sha256": "afdceadc818893ff45886245ab5d650dc315fab954450f54293c179116987435",
+      "sha256": "94375b88dd85e246f0ab51849f1977f2123a9938992086ff5a0d2af61d354ee1",
       "section": "full"
     },
     {
@@ -86,7 +86,7 @@
       "section": "full"
     }
   ],
-  "compiledBodyDigest": "477f54afa954ec2de57e4593ffa90c1798022e4b82455287ec1308e1da3715d2"
+  "compiledBodyDigest": "da5ff4507030558473f8d63cbf17c712b46add333543efcc806a153a0de1a1e9"
 }
 GENERATED_COMMAND_CONTRACT_HEADER_END -->
 # Compiled Command Contract: /deep:research
@@ -196,8 +196,9 @@ PRE-BOUND SETUP ANSWERS:
   extend_minutes: ""  # optional positive integer M from --extend-minutes=M: minutes added to the later of the prior budget and the minutes elapsed, default the prior budget
   frontier_max_depth: ""  # optional positive integer N from --frontier-max-depth=N, expansive depth only: expansiveDepth.maxDepth, default 3
   frontier_max_nodes: ""  # optional positive integer N from --frontier-max-nodes=N, expansive depth only: expansiveDepth.maxFrontierNodes, default half the iteration budget
+  lineage_timeout_hours: ""  # optional per-lineage wall-clock ceiling in hours for fan-out runs, at most 4; default unset keeps the 4 hour ceiling
   executor: native  # native | cli-codex | cli-claude-code | cli-opencode | cli-pi | cli-mistral-vibe (`EXECUTOR_KINDS` in `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts`)
-  executor_model: ""  # optional executor-specific model id (cli-opencode e.g. opencode-go/deepseek-v4.1-flash or minimax-coding-plan/MiniMax-M2.7-highspeed)
+  executor_model: ""  # optional executor-specific model id (cli-opencode e.g. opencode-go/deepseek-v4.1-flash or minimax/MiniMax-M3)
   executor_config_dir: ""  # optional, cli-claude-code only; maps to CLAUDE_CONFIG_DIR
   executor_reasoning: ""  # optional reasoning effort
   executor_service_tier: ""  # optional service tier
@@ -224,6 +225,7 @@ Rules: see `auto-mode-contract.md` §2 (unspecified fields fall back to default;
 | `extend_minutes` | N | flag `--extend-minutes=M` (positive integer), valid only with `--extend` | the prior `maxDurationMinutes` | N |
 | `frontier_max_depth` | N | flag `--frontier-max-depth=N` or marker `frontier_max_depth` (positive integer), valid only with `--depth-mode=expansive` on a single-executor run; written to `expansiveDepth.maxDepth` | `3` | N |
 | `frontier_max_nodes` | N | flag `--frontier-max-nodes=N` or marker `frontier_max_nodes` (positive integer), valid only with `--depth-mode=expansive` on a single-executor run; written to `expansiveDepth.maxFrontierNodes` | `null`, half the iteration budget | N |
+| `lineage_timeout_hours` | N | flag `--lineage-timeout-hours=N` or marker `lineage_timeout_hours` (at most 4 hours; a higher value is rejected) | none, which keeps the 4 hour ceiling | N |
 | `executor`              | N        | flag `--executor`, marker `executor`, config file, or default                                                                                                                                          | `native`                           | N                                                       |
 | `executor_model`        | N        | flag `--model`, marker `executor_model`, or executor-specific validation                                                                                                                               | none                               | N                                                       |
 | `executor_config_dir`   | N        | flag `--config-dir`, marker `executor_config_dir`, or executor-specific default                                                                                                                        | none                               | N                                                       |
@@ -276,11 +278,12 @@ EXECUTE THIS SINGLE CONSOLIDATED PROMPT:
    |-- --extend-minutes=M -> extend_minutes = M (positive integer only; valid only with --extend)
    |-- --frontier-max-depth=N -> frontier_max_depth = N -> expansiveDepth.maxDepth (positive integer only; valid only with --depth-mode=expansive; refused with fan-out)
    |-- --frontier-max-nodes=N -> frontier_max_nodes = N -> expansiveDepth.maxFrontierNodes (positive integer only; valid only with --depth-mode=expansive; refused with fan-out)
+   |-- --lineage-timeout-hours=N -> lineage_timeout_hours = N (at most 4 hours; narrows the per-lineage wall-clock ceiling below the 4-hour hard maximum)
    |-- --executor=<type> -> config.executor.kind (`native` | `cli-codex` | `cli-claude-code` | `cli-opencode` | `cli-pi` | `cli-mistral-vibe`. Every kind runs in `:auto` and `:confirm`; `cli-mistral-vibe` supports a single lineage or a fan-out. `EXECUTOR_KINDS` in `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts` is authoritative)
    |-- --model=<id> -> config.executor.model (for example `gpt-5.4`)
    |-- --config-dir=<path> -> config.executor.configDir (cli-claude-code only; must resolve under ~/.claude* or a repository .claude* folder; fan-out sets CLAUDE_CONFIG_DIR)
    |-- --sandbox-mode=<mode> -> config.executor.sandboxMode (`read-only` / `workspace-write` / `danger-full-access`; default `workspace-write`; cli-opencode also defaults to `workspace-write`, which denies its file tools outside the working directory but not Bash; `read-only` runs the `build` agent with only the read tools allowed, recorded as `compensating`)
-   |-- --reasoning-effort=<level> -> config.executor.reasoningEffort (`none` | `minimal` | `low` | `medium` | `high` | `xhigh` | `max`)
+   |-- --reasoning-effort=<level> -> config.executor.reasoningEffort (`none` | `minimal` | `low` | `medium` | `high` | `xhigh` | `max` | `ultra`)
    |-- --service-tier=<tier> -> config.executor.serviceTier (`priority` | `standard` | `fast`)
    |-- --executor-timeout=<seconds> -> config.executor.timeoutSeconds (positive integer, default `900`)
    |-- --no-resource-map -> config.resource_map.emit = false
@@ -376,6 +379,7 @@ EXECUTE THIS SINGLE CONSOLIDATED PROMPT:
    - extend_minutes = [M from --extend-minutes=M, else unset; valid only with --extend]
    - frontier_max_depth = [N from --frontier-max-depth=N or marker, else unset; valid only with depth_mode `expansive`]
    - frontier_max_nodes = [N from --frontier-max-nodes=N or marker, else unset; valid only with depth_mode `expansive`]
+   - lineage_timeout_hours = [N from --lineage-timeout-hours=N or marker, else unset; at most 4]
    - maxIterations = [from Q3 or flag or default 10]; a Q3 answer that changes the offered value sets max_iterations_source = setup, a marker sets it to marker, and accepting the default keeps it default
    - convergenceThreshold = [from flag or default 0.05]
    - convergence_mode = [from flag, marker, or default `default`; one of `default`, `off`, `sliding-window`, `divergent`]
@@ -394,6 +398,7 @@ NEVER split these questions across turns
 **Phase Output:**
 - `research_topic` | `spec_choice` | `spec_path`
 - `execution_mode` | `maxIterations` | `max_iterations_source` | `convergenceThreshold` | `convergence_mode` | `depth_mode`
+- `lineage_timeout_hours`
 ~~~
 <!-- END renderBlocks.confirm -->
 
@@ -416,6 +421,7 @@ optionalFields:
   - "executor_reasoning"
   - "executor_service_tier"
   - "executor_timeout"
+  - "lineage_timeout_hours"
   - "resource_map_emit"
   - "fanout_executors"
   - "fanout_concurrency"

@@ -1,7 +1,7 @@
 ---
 title: "deep-research: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, integrated review/orchestration guidance, execution expectations, and per-feature validation files for the deep-research skill."
-version: 1.16.15.0
+version: 1.16.16.0
 ---
 
 # deep-research: Manual Testing Playbook
@@ -22,6 +22,7 @@ Canonical package artifacts:
 - `synthesis-save-and-guardrails/`
 - `command-flow-stress-tests/`
 - `fanout/`
+- `intra-routing-recall/`
 
 ### Result persistence
 
@@ -1131,13 +1132,13 @@ Expected signals: `RESOURCE_MAP` is the dominant intent; the loaded resource set
 
 ---
 
-## 15. AUTOMATED TEST CROSS-REFERENCE
+## 17. AUTOMATED TEST CROSS-REFERENCE
 
 - `.skilled/skills/system-spec-kit/runtime/cli/tests/deep-research-contract-parity.vitest.ts`: runtime mirror alignment, capability matrix coverage, and artifact naming.
 - `.skilled/skills/system-spec-kit/runtime/cli/tests/deep-research-reducer.vitest.ts`: reducer idempotency, question resolution, finding counts, convergence score, and dashboard content.
 
 ---
 
-## 15. FEATURE CATALOG CROSS-REFERENCE INDEX
+## 18. FEATURE CATALOG CROSS-REFERENCE INDEX
 
 The deep-research feature catalog is at [`../feature-catalog/feature-catalog.md`](../feature-catalog/feature-catalog.md). Use the live source anchors inside each per-feature file as the canonical implementation cross-reference surface.

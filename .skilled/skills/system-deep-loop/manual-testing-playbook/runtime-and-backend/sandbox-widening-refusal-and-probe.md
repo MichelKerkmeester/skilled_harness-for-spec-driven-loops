@@ -7,7 +7,7 @@ description: "Verify the strict sandbox-widening policy refuses a cli-pi write l
 expected_intent: research
 expected_workflow_mode: research
 expected_leaf_resources: []
-version: "1.0.0.0"
+version: "1.0.1.0"
 ---
 
 # RB-005: Widened Sandbox Refusal and Conformance Probe
@@ -48,7 +48,7 @@ targets. The probe writes one row per confining mode and exits non-zero only whe
 
 **Why this is expected**:
 
-- `sandboxWideningRefusal` refuses a `cli-devin` or `cli-pi` `workspace-write` request and any
+- `sandboxWideningRefusal` refuses a `cli-pi` `workspace-write` request and any
   `cli-mistral-vibe` request other than `read-only` from the lineage's kind and requested mode
   alone, and refuses a built config that carries `sandboxWidenedFrom`.
 - The fan-out preflight runs over every lineage once the config is parsed, above the `--preview`
@@ -73,8 +73,8 @@ targets. The probe writes one row per confining mode and exits non-zero only whe
 3. `<spec-folder>` is a spec packet the run may write into, and `<artifact-dir>` sits inside its
    `research/` tree, which the runner requires of every `--base-artifact-dir`.
 4. One kind whose binary resolves on PATH is available for step 5, chosen from the probe's
-   supported list: `cli-codex`, `cli-claude-code`, `cli-opencode`, `cli-cursor`, `cli-devin`,
-   `cli-pi`, `cli-deepseek-harness` or `cli-mistral-vibe`. The probe prints that list when
+   supported list: `cli-codex`, `cli-claude-code`, `cli-opencode`,
+   `cli-pi` or `cli-mistral-vibe`. The probe prints that list when
    `--kinds` names anything else.
 5. Step 6 spends one live model call per confining mode and allows up to six minutes, so run it
    only when the opt-in is intended. Step 5 does the same and needs no environment variable.
