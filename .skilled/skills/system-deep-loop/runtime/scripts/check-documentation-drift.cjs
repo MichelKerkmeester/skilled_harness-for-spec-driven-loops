@@ -95,9 +95,13 @@ const OUTCOME_KEY_RUNNER_FILES = new Set([
   `${FACTS_SKILL_ROOT}/shared/behavior-benchmark/outcome-score.cjs`,
 ]);
 // Evidence folders hold captured run transcripts that may quote a key path, so
-// the scan skips them rather than flagging artifacts the repository did not author.
+// the scan skips machine run artifacts there while still reading authored Markdown.
 const OUTCOME_KEY_EVIDENCE_ROOT = 'specs/';
 const OUTCOME_KEY_EVIDENCE_SEGMENT = 'evidence';
+const OUTCOME_KEY_EVIDENCE_ARTIFACT_EXTENSIONS = new Set(['.json', '.jsonl', '.txt', '.log']);
+// The runner copies a scored run's raw outputs into a sibling folder ending this way.
+const OUTCOME_KEY_EVIDENCE_ARTIFACT_SUFFIX = '-artifacts';
+const OUTCOME_KEY_EVIDENCE_ARTIFACT_FOLDER = 'artifacts';
 // A doc names a repository path, except in the benchmark README, which names its own
 // archive folders from the hub root.
 const FACTS_NAMED_PATH_PREFIXES = ['.skilled/', '.opencode/', '.github/', 'specs/'];
@@ -1137,15 +1141,23 @@ function committedOutcomeKeyNames(root) {
     .sort();
 }
 
-/** Reports whether a relative path is the benchmark key tree, a benchmark runner file or an evidence folder under the specs tree, which the outcome-key path rule skips. */
+/** Reports whether a relative path is the benchmark key tree, a benchmark runner file or a machine run artifact under a specs evidence folder, which the outcome-key path rule skips. */
 function isOutcomeKeyPathExcluded(relativePath) {
   if (relativePath === OUTCOME_KEYS_ROOT || relativePath.startsWith(`${OUTCOME_KEYS_ROOT}/`)) return true;
   if (OUTCOME_KEY_RUNNER_FILES.has(relativePath)) return true;
   if (!relativePath.startsWith(OUTCOME_KEY_EVIDENCE_ROOT)) return false;
-  return relativePath.split('/').includes(OUTCOME_KEY_EVIDENCE_SEGMENT);
+  const segments = relativePath.split('/');
+  const evidenceIndex = segments.indexOf(OUTCOME_KEY_EVIDENCE_SEGMENT);
+  if (evidenceIndex === -1) return false;
+  const artifactSegment = segments.slice(evidenceIndex + 1).find(
+    (segment) => segment === OUTCOME_KEY_EVIDENCE_ARTIFACT_FOLDER
+      || segment.endsWith(OUTCOME_KEY_EVIDENCE_ARTIFACT_SUFFIX),
+  );
+  if (artifactSegment !== undefined) return true;
+  return OUTCOME_KEY_EVIDENCE_ARTIFACT_EXTENSIONS.has(path.extname(relativePath).toLowerCase());
 }
 
-/** Lists the Markdown, code and test files the outcome-key path rule reads, skipping installed dependencies, VCS state, the key tree itself, specs evidence folders and the benchmark runner files that compose the path at run time. */
+/** Lists the Markdown, code and test files the outcome-key path rule reads, skipping installed dependencies, VCS state, the key tree itself, machine run artifacts under specs evidence folders and the benchmark runner files that compose the path at run time. */
 function collectOutcomeKeyPathFiles(root) {
   const files = [];
   function walk(folder) {

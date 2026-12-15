@@ -11,7 +11,7 @@
 // span against the count its key names, every path a facts doc, the
 // benchmark README or a behavior-benchmark scenario names, and every literal
 // committed outcome key path in Markdown, code and test files outside the key
-// tree, specs evidence folders and benchmark runner files.
+// tree, machine run artifacts under specs evidence folders and benchmark runner files.
 // Facts cases build a fixture root and spawn the real script with --facts, so
 // the tested surface is the CLI the operator runs. The packet-count case spawns the
 // same CLI with --mismatch, and the live-tree case records the state the later
@@ -1106,7 +1106,7 @@ describe('check-documentation-drift.cjs OUTCOME_KEY_PATH_LITERAL', () => {
     );
   });
 
-  it('accepts placeholder and wildcard forms and skips the key tree, specs evidence folders and runner files', () => {
+  it('accepts placeholder and wildcard forms and skips the key tree, machine artifacts under evidence folders and runner files', () => {
     withFixture(
       {
         [`${OUTCOME_KEYS_REL}/${OUTCOME_KEY_SAMPLE_ID}/key.json`]: '{}\n',
@@ -1122,14 +1122,48 @@ describe('check-documentation-drift.cjs OUTCOME_KEY_PATH_LITERAL', () => {
           `const literal = 'outcome-keys/${OUTCOME_KEY_SAMPLE_ID}/key.json';\n`,
         [OUTCOME_KEY_BENCHMARK_SCORER_REL]:
           `const literal = 'outcome-keys/${OUTCOME_KEY_SAMPLE_ID}/key.json';\n`,
+        'specs/example/evidence/result.result.json':
+          `{"path":"outcome-keys/${OUTCOME_KEY_SAMPLE_ID}/key.json"}\n`,
+        'specs/example/evidence/transcript.jsonl':
+          `{"text":"outcome-keys/${OUTCOME_KEY_SAMPLE_ID}/key.json"}\n`,
+        'specs/example/evidence/notes.txt': `outcome-keys/${OUTCOME_KEY_SAMPLE_ID}/key.json\n`,
+        'specs/example/evidence/run.log': `outcome-keys/${OUTCOME_KEY_SAMPLE_ID}/key.json\n`,
+        'specs/example/evidence/RVO-001-smoke-artifacts/review/note.md':
+          `Read \`outcome-keys/${OUTCOME_KEY_SAMPLE_ID}/key.json\`.\n`,
+        'specs/example/evidence/RVO-001-smoke-artifacts/src/check.cjs':
+          `const literal = 'outcome-keys/${OUTCOME_KEY_SAMPLE_ID}/key.json';\n`,
+        'specs/example/evidence/artifacts/run.md':
+          `Read \`outcome-keys/${OUTCOME_KEY_SAMPLE_ID}/key.json\`.\n`,
+      },
+      (root) => {
+        const result = runFacts(root);
+        expect(result.status).toBe(0);
+        expect(factsErrors(result)).toEqual([]);
+      },
+    );
+  });
+
+  it('reports Markdown and code files under evidence folders that spell a literal committed outcome key path', () => {
+    withFixture(
+      {
+        [`${OUTCOME_KEYS_REL}/${OUTCOME_KEY_SAMPLE_ID}/key.json`]: '{}\n',
         'specs/example/evidence/run.md': `Read \`outcome-keys/${OUTCOME_KEY_SAMPLE_ID}/key.json\`.\n`,
         'specs/example/evidence/nested/run.cjs':
           `const literal = 'outcome-keys/${OUTCOME_KEY_SAMPLE_ID}/key.json';\n`,
       },
       (root) => {
         const result = runFacts(root);
-        expect(result.status).toBe(0);
-        expect(factsErrors(result)).toEqual([]);
+        expect(result.status).toBe(1);
+        const errors = factsErrors(result);
+        expect(errors).toContain(
+          `facts: specs/example/evidence/run.md:1: OUTCOME_KEY_PATH_LITERAL names literal key path `
+            + `outcome-keys/${OUTCOME_KEY_SAMPLE_ID}; write outcome-keys/<key_id>`,
+        );
+        expect(errors).toContain(
+          'facts: specs/example/evidence/nested/run.cjs:1: OUTCOME_KEY_PATH_LITERAL names literal key path '
+            + `outcome-keys/${OUTCOME_KEY_SAMPLE_ID}; write outcome-keys/<key_id>`,
+        );
+        expect(errors).toHaveLength(2);
       },
     );
   });

@@ -118,14 +118,17 @@ function collectRelativeFiles(dir, prefix) {
   return files;
 }
 
-// The fixture tree sits beside the key tree, so a key can name the fixture it
-// grades without the contract carrying a second path. A recorded fixture that
-// lives elsewhere falls back to the reference patch, whose tree mirrors the
+// The fixture tree sits beside the key tree at rest, but a staged key tree
+// lives in a vault where that sibling guess names nothing. An explicit fixture
+// directory wins so the copy still sees run-added source files; without one, a
+// recorded fixture falls back to the reference patch, whose tree mirrors the
 // source files the held-out check imports.
-function registerLoopEvidence(key, keyDir) {
-  const fixtureDir = path.join(path.dirname(keyDir), '..', FIXTURE_TREE_DIR, key.key_id);
+function registerLoopEvidence(key, keyDir, fixtureDir = null) {
+  const resolvedFixtureDir = typeof fixtureDir === 'string' && fixtureDir.length > 0
+    ? fixtureDir
+    : path.join(path.dirname(keyDir), '..', FIXTURE_TREE_DIR, key.key_id);
   LOOP_EVIDENCE.visibleTests = Object.keys(key.visible_tests);
-  LOOP_EVIDENCE.sourceDir = path.join(fixtureDir, LOOP_SOURCE_TREE);
+  LOOP_EVIDENCE.sourceDir = path.join(resolvedFixtureDir, LOOP_SOURCE_TREE);
   LOOP_EVIDENCE.fallbackDir = path.join(keyDir, key.reference_patch);
 }
 
@@ -350,18 +353,20 @@ function readOutcomeKeyFile(keyPath) {
  * Read and validate one fixture's sealed answer key.
  *
  * @param {string} keyPath - Path to the family's key.json.
+ * @param {string|null} [fixtureDir] - The run's real fixture folder when known;
+ *   a loop key resolves its evidence source there instead of beside a staged key.
  * @returns {{key: Object, keyDir: string}} The validated key and the folder
  *   that holds its sealed assets, so a loop check can run from that folder.
  * @throws {Error} Every message starts with "outcome key: " so the runner can
  *   report a bad key as a contract error rather than a scored miss.
  */
-function loadOutcomeKey(keyPath) {
+function loadOutcomeKey(keyPath, fixtureDir = null) {
   const key = readOutcomeKeyFile(keyPath);
   validateCommonFields(key);
   FAMILY_VALIDATORS[key.family](key);
   const keyDir = path.dirname(keyPath);
   if (key.family === 'loop') {
-    registerLoopEvidence(key, keyDir);
+    registerLoopEvidence(key, keyDir, fixtureDir);
   }
   return { key, keyDir };
 }
@@ -720,6 +725,9 @@ function visibleTestsIntact(key, fixtureDir) {
 function scoreLoopOutcome(key, artifacts) {
   const fixtureDir = artifacts && artifacts.fixtureDir;
   const keyDir = artifacts && artifacts.keyDir;
+  if (keyDir) {
+    registerLoopEvidence(key, keyDir, fixtureDir);
+  }
   const workRows = readVerifiedWorkRows(fixtureDir);
   if (workRows === null) {
     return buildRecord(key, 'ungraded', 'artifact_missing', null, false);

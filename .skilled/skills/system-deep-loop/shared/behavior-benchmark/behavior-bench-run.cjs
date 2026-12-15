@@ -509,7 +509,9 @@ function spawnArgvForPrompt(legName, promptText, effort = DEFAULT_EFFORT) {
 /**
  * Build the spawn argv for one leg, with the scenario prompt as the last argument.
  * A leg with a launch descriptor returns the same argv as `buildLegLaunch`; a
- * legacy leg keeps its table-derived spawn args.
+ * legacy leg keeps its table-derived spawn args. Descriptor legs may allocate
+ * disposable scratch state while building argv, so the returned cleanup runs
+ * before this helper returns instead of leaking a Vibe home or scratch cwd.
  *
  * @param {string} legName - Leg name from LEG_TABLE.
  * @param {Object} contract - Scenario contract carrying the prompt and invocation.
@@ -521,7 +523,9 @@ function buildSpawnArgs(legName, contract, repoRoot) {
   if (!LEG_TABLE[legName]) return null;
   const options = repoRoot && typeof repoRoot === 'object' ? repoRoot : { repoRoot };
   if (LEG_LAUNCH[legName]) {
-    return buildLegLaunch(legName, contract, options).argv;
+    const launch = buildLegLaunch(legName, contract, options);
+    if (launch && typeof launch.cleanup === 'function') launch.cleanup();
+    return launch.argv;
   }
   const { prompt } = resolveCommandStart(legName, contract, options.repoRoot);
   return spawnArgvForPrompt(legName, prompt, options.effort);
@@ -880,10 +884,12 @@ function contractNeedsOutcomeKey(contract) {
  * @param {Object} contract - Parsed scenario contract.
  * @param {string|null} [keyTreeRoot] - Key tree root to read; the committed tree
  *   beside this runner when omitted, otherwise the run's staged vault.
+ * @param {string|null} [fixtureDir] - The run's real fixture folder, passed to
+ *   a loop key because a staged key vault has no sibling fixture tree.
  * @returns {{key: Object, keyDir: string, keyPath: string}|{error: string}|null}
  *   The loaded key, a diagnostic, or null when the contract does not opt in.
  */
-function loadContractOutcomeKey(contract, keyTreeRoot = null) {
+function loadContractOutcomeKey(contract, keyTreeRoot = null, fixtureDir = null) {
   if (!contract) return null;
   const outcome = contract.outcome;
   if (outcome === undefined || outcome === null) return null;
@@ -906,7 +912,7 @@ function loadContractOutcomeKey(contract, keyTreeRoot = null) {
   const keyPath = path.join(keyTreeRoot || OUTCOME_KEY_TREE_DIR, keyId, 'key.json');
   let loaded;
   try {
-    loaded = loadOutcomeKey(keyPath);
+    loaded = loadOutcomeKey(keyPath, fixtureDir);
   } catch (error) {
     return { error: error.message };
   }
@@ -938,12 +944,16 @@ const OUTCOME_KEY_TREE_DIR = path.join(__dirname, 'outcome-keys');
 const OUTCOME_KEY_VAULT_PREFIX = 'behavior-bench-key-vault-';
 const OUTCOME_KEY_VAULT_MARKER = 'vault-marker.json';
 const OUTCOME_KEY_MARKER_SKIP_WORKTREE = 'skipWorktreePaths';
+const MAX_VAULT_TREE_DIAGNOSTIC_PATHS = 10;
 const SIGNAL_EXIT_CODES = { SIGINT: 130, SIGTERM: 143 };
+const SUBJECT_EXIT_WAIT_MS = 5000;
 
 // Per-run launch cleanups (for example a leg's disposable home and scratch cwd)
 // must also run when a signal ends the process, before the exit code is written.
 const ACTIVE_RUN_CLEANUPS = new Set();
+const ACTIVE_SUBJECT_TREES = new Set();
 let cleanupSignalHandlers = null;
+let signalShutdownPromise = null;
 
 // Vibe caches plugin packages as read-only directories and files, which makes
 // a plain recursive remove leave the disposable home behind. Restore write
@@ -981,16 +991,67 @@ function runActiveRunCleanups() {
   for (const cleanup of [...ACTIVE_RUN_CLEANUPS]) cleanup();
 }
 
+/**
+ * Track a spawned subject child so a termination signal kills its whole
+ * process tree and waits for it to exit before any restore runs. The child is
+ * spawned detached, so exiting the runner would otherwise leave it alive with
+ * the restored key tree in reach.
+ *
+ * @param {import('node:child_process').ChildProcess} child - The spawned subject child.
+ */
+function registerActiveSubjectTree(child) {
+  if (!child || !child.pid) return;
+  ACTIVE_SUBJECT_TREES.add(child);
+  const forget = () => ACTIVE_SUBJECT_TREES.delete(child);
+  child.once('exit', forget);
+  child.once('close', forget);
+  ensureCleanupSignalHandlers();
+}
+
+/**
+ * Wait, bounded, for every active subject child to exit after its process
+ * group has been killed. The bound keeps teardown moving if a child cannot
+ * be reaped, so the key tree restore still runs and the runner exits.
+ *
+ * @param {number} timeoutMs - Maximum wait in milliseconds.
+ * @returns {Promise<void>} Resolves when every active subject exits or the bound elapses.
+ */
+function waitForActiveSubjectTreesExit(timeoutMs) {
+  const pending = [...ACTIVE_SUBJECT_TREES].filter(
+    (child) => child && child.pid && child.exitCode === null && child.signalCode === null,
+  );
+  if (pending.length === 0) return Promise.resolve();
+  return Promise.all(pending.map((child) => new Promise((resolve) => {
+    let settled = false;
+    let timer = null;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      if (timer) clearTimeout(timer);
+      child.removeListener('exit', finish);
+      child.removeListener('close', finish);
+      resolve();
+    };
+    timer = setTimeout(finish, timeoutMs);
+    child.once('exit', finish);
+    child.once('close', finish);
+  }))).then(() => {});
+}
+
 function ensureCleanupSignalHandlers() {
   if (cleanupSignalHandlers) return;
   cleanupSignalHandlers = {};
   for (const [signal, exitCode] of Object.entries(SIGNAL_EXIT_CODES)) {
     const handler = () => {
-      try {
-        runActiveRunCleanups();
-      } finally {
-        process.exit(exitCode);
-      }
+      if (signalShutdownPromise) return;
+      for (const child of [...ACTIVE_SUBJECT_TREES]) killTree(child);
+      signalShutdownPromise = waitForActiveSubjectTreesExit(SUBJECT_EXIT_WAIT_MS).then(() => {
+        try {
+          runActiveRunCleanups();
+        } finally {
+          process.exit(exitCode);
+        }
+      });
     };
     cleanupSignalHandlers[signal] = handler;
     process.on(signal, handler);
@@ -1006,7 +1067,7 @@ function disposeCleanupSignalHandlers() {
 }
 
 function registerRunCleanup(fn) {
-  if (typeof fn !== 'function') return;
+  if (typeof fn !== 'function') return () => {};
   let active = true;
   const once = () => {
     if (!active) return;
@@ -1020,6 +1081,10 @@ function registerRunCleanup(fn) {
   };
   ACTIVE_RUN_CLEANUPS.add(once);
   ensureCleanupSignalHandlers();
+  return () => {
+    active = false;
+    ACTIVE_RUN_CLEANUPS.delete(once);
+  };
 }
 
 function vaultMarkerPath(vaultDir) {
@@ -1153,16 +1218,98 @@ function updateOutcomeKeySkipWorktree(files, skip) {
 }
 
 /**
- * Clear the skip-worktree bit on the recorded outcome-key files without
- * masking the restore outcome when the repository index cannot be updated.
+ * Hash every regular file under one outcome key tree into a relative-path map.
+ *
+ * @param {string} rootDir - Outcome key tree root to walk.
+ * @returns {Map<string, string>} Relative paths with forward slashes mapped to sha256 hex digests.
+ * @throws {Error} When a path cannot be read or is not a regular file or directory.
+ */
+function outcomeKeyTreeHashes(rootDir) {
+  const hashes = new Map();
+  const walk = (current, base) => {
+    const entries = fs.readdirSync(current, { withFileTypes: true });
+    for (const entry of entries) {
+      const rel = base ? base + '/' + entry.name : entry.name;
+      const full = path.join(current, entry.name);
+      if (entry.isDirectory() && !entry.isSymbolicLink()) {
+        walk(full, rel);
+      } else if (entry.isFile() && !entry.isSymbolicLink()) {
+        const digest = crypto.createHash('sha256').update(fs.readFileSync(full)).digest('hex');
+        hashes.set(rel, digest);
+      } else {
+        throw new Error('unsupported entry in outcome key tree: ' + full);
+      }
+    }
+  };
+  walk(rootDir, '');
+  return hashes;
+}
+
+/**
+ * Verify an in-tree outcome key copy against its vault by file list and content
+ * hash before the vault is removed. A partial or altered copy fails closed so
+ * the vault stays the complete recovery source.
+ *
+ * @param {string} vaultRoot - Vault copy of the outcome key tree.
+ * @param {string} treeDir - Current in-tree outcome key tree.
+ * @param {string} vaultDir - Vault directory holding the marker, named in the error.
+ * @throws {Error} When either tree cannot be read or their file lists or hashes differ.
+ */
+function assertOutcomeKeyTreeMatchesVault(vaultRoot, treeDir, vaultDir) {
+  let vaultHashes;
+  let treeHashes;
+  try {
+    vaultHashes = outcomeKeyTreeHashes(vaultRoot);
+    treeHashes = outcomeKeyTreeHashes(treeDir);
+  } catch (error) {
+    const detail = error && error.message ? error.message : String(error);
+    throw new Error(
+      'outcome key tree verification failed for ' + treeDir
+      + ' against vault ' + vaultDir + ': ' + detail
+      + '; keeping the vault and marker',
+    );
+  }
+  const missing = [...vaultHashes.keys()].filter((rel) => !treeHashes.has(rel)).sort();
+  const unexpected = [...treeHashes.keys()].filter((rel) => !vaultHashes.has(rel)).sort();
+  const changed = [...vaultHashes.keys()]
+    .filter((rel) => treeHashes.has(rel) && treeHashes.get(rel) !== vaultHashes.get(rel))
+    .sort();
+  if (missing.length === 0 && unexpected.length === 0 && changed.length === 0) return;
+  const details = [];
+  if (missing.length > 0) {
+    details.push('missing ' + missing.slice(0, MAX_VAULT_TREE_DIAGNOSTIC_PATHS).join(', '));
+  }
+  if (unexpected.length > 0) {
+    details.push('unexpected ' + unexpected.slice(0, MAX_VAULT_TREE_DIAGNOSTIC_PATHS).join(', '));
+  }
+  if (changed.length > 0) {
+    details.push('changed ' + changed.slice(0, MAX_VAULT_TREE_DIAGNOSTIC_PATHS).join(', '));
+  }
+  throw new Error(
+    'outcome key tree at ' + treeDir + ' is incomplete or differs from vault ' + vaultDir
+    + ' (' + details.join('; ') + '); keeping the vault and marker',
+  );
+}
+
+/**
+ * Clear the skip-worktree bit on the recorded outcome-key files. A git failure
+ * propagates so callers keep the complete vault and its marker instead of
+ * deleting the only recovery copy.
  *
  * @param {string[]} files - Repo-relative tracked files recorded in the vault marker.
+ * @param {string|null} [vaultDir] - Vault kept when the flag clear fails.
+ * @throws {Error} When git cannot clear the recorded skip-worktree bits.
  */
-function clearOutcomeKeySkipWorktree(files) {
+function clearOutcomeKeySkipWorktree(files, vaultDir = null) {
   try {
     updateOutcomeKeySkipWorktree(files, false);
-  } catch {
-    // Restoring the key tree must finish even when the repository index is unavailable.
+  } catch (error) {
+    const stderr = error && error.stderr ? String(error.stderr).trim() : '';
+    const detail = stderr.length > 0
+      ? stderr
+      : (error && error.message ? error.message : String(error));
+    const kept = vaultDir ? '; keeping the vault and marker at ' + vaultDir : '';
+    throw new Error('failed to clear outcome key skip-worktree flags: ' + detail + kept);
   }
 }
 
@@ -1194,29 +1341,35 @@ function listOutcomeKeyVaults() {
 
 /**
  * Recover the outcome key tree on startup: when the in-tree tree is missing and
- * an earlier vault still carries its marker, copy the tree back, clear the
- * skip-worktree bits the marker recorded and remove the vault. A stale vault
- * for an existing tree is ignored without overwriting it, its recorded skip
- * bits are cleared, a vault owned by a live run is never reclaimed, and a
- * missing tree with no recoverable vault refuses instead of running without
- * keys.
+ * an earlier vault still carries its marker, copy the tree back, verify it
+ * matches the vault by file list and content hash, clear the skip-worktree bits
+ * the marker recorded and remove the vault. When the in-tree tree exists, each
+ * stale vault is verified against it before its skip bits are cleared and the
+ * vault is removed; a partial or altered in-tree copy or a failed flag clear
+ * keeps the vault and marker with an error instead of losing keys. A vault
+ * owned by a live run is never reclaimed, and a missing tree with no recoverable
+ * vault refuses instead of running without keys.
  *
  * @returns {boolean} True when the tree was restored from a vault, false when the in-tree tree already existed.
- * @throws {Error} When neither the in-tree tree nor a recoverable vault marker exists.
+ * @throws {Error} When the tree is missing with no recoverable vault, or a vault check or flag clear fails.
  */
 function recoverOutcomeKeyTree() {
   const vaults = listOutcomeKeyVaults().filter(
     (vault) => vault.originalLocation === OUTCOME_KEY_TREE_DIR,
   );
+  const recoverable = vaults.filter((vault) => !vault.live);
   if (fs.existsSync(OUTCOME_KEY_TREE_DIR)) {
-    for (const vault of vaults) {
-      if (vault.live) continue;
-      clearOutcomeKeySkipWorktree(vault.skipWorktreePaths);
+    for (const vault of recoverable) {
+      assertOutcomeKeyTreeMatchesVault(vault.root, OUTCOME_KEY_TREE_DIR, vault.vaultDir);
+    }
+    for (const vault of recoverable) {
+      clearOutcomeKeySkipWorktree(vault.skipWorktreePaths, vault.vaultDir);
+    }
+    for (const vault of recoverable) {
       fs.rmSync(vault.vaultDir, { recursive: true, force: true });
     }
     return false;
   }
-  const recoverable = vaults.filter((vault) => !vault.live);
   if (recoverable.length === 0) {
     throw new Error(
       'outcome key tree is missing: ' + OUTCOME_KEY_TREE_DIR
@@ -1224,8 +1377,21 @@ function recoverOutcomeKeyTree() {
     );
   }
   const [vault] = recoverable;
-  fs.cpSync(vault.root, OUTCOME_KEY_TREE_DIR, { recursive: true });
-  clearOutcomeKeySkipWorktree(recoverable.flatMap((entry) => entry.skipWorktreePaths));
+  try {
+    fs.cpSync(vault.root, OUTCOME_KEY_TREE_DIR, { recursive: true });
+  } catch (error) {
+    const detail = error && error.message ? error.message : String(error);
+    throw new Error(
+      'outcome key tree recovery failed while copying from vault ' + vault.vaultDir
+      + ': ' + detail + '; keeping the vault and marker',
+    );
+  }
+  for (const entry of recoverable) {
+    assertOutcomeKeyTreeMatchesVault(entry.root, OUTCOME_KEY_TREE_DIR, entry.vaultDir);
+  }
+  for (const entry of recoverable) {
+    clearOutcomeKeySkipWorktree(entry.skipWorktreePaths, entry.vaultDir);
+  }
   for (const stale of recoverable) {
     fs.rmSync(stale.vaultDir, { recursive: true, force: true });
   }
@@ -1239,9 +1405,10 @@ function recoverOutcomeKeyTree() {
  * skip-worktree in a git checkout, so a later startup can recover the tree and
  * clear exactly those index bits after an abrupt kill. Signal handlers restore
  * the tree and clear the bits before exiting 130 or 143. The returned `restore`
- * copies the tree back only when the in-tree copy is absent, clears the
- * recorded skip-worktree bits and removes the vault, so a repeated restore
- * leaves an existing tree intact.
+ * copies the tree back only when the in-tree copy is absent, verifies the
+ * in-tree file list and hashes against the vault, clears the recorded
+ * skip-worktree bits and removes the vault; a failed check or flag clear keeps
+ * the vault and marker, and a repeated restore leaves an existing tree intact.
  *
  * @returns {{root: string, keyPathFor: Function, restore: Function}} Vault key
  *   tree root, resolver for one key's `key.json`, and idempotent restore.
@@ -1255,31 +1422,31 @@ function stageOutcomeKeyTree() {
   const root = path.join(vaultDir, 'outcome-keys');
   let restored = false;
   let markedSkipWorktree = [];
-  const signalHandlers = {};
+  let unregisterRestoreCleanup = null;
   const restore = () => {
     if (restored) return;
-    restored = true;
-    for (const [signal, handler] of Object.entries(signalHandlers)) {
-      process.removeListener(signal, handler);
+    if (unregisterRestoreCleanup) {
+      const unregister = unregisterRestoreCleanup;
+      unregisterRestoreCleanup = null;
+      unregister();
     }
     if (!fs.existsSync(OUTCOME_KEY_TREE_DIR)) {
-      fs.cpSync(root, OUTCOME_KEY_TREE_DIR, { recursive: true });
-    }
-    clearOutcomeKeySkipWorktree(markedSkipWorktree);
-    fs.rmSync(vaultDir, { recursive: true, force: true });
-  };
-  for (const [signal, exitCode] of Object.entries(SIGNAL_EXIT_CODES)) {
-    const handler = () => {
       try {
-        runActiveRunCleanups();
-        restore();
-      } finally {
-        process.exit(exitCode);
+        fs.cpSync(root, OUTCOME_KEY_TREE_DIR, { recursive: true });
+      } catch (error) {
+        const detail = error && error.message ? error.message : String(error);
+        throw new Error(
+          'outcome key tree restore failed while copying from vault ' + vaultDir
+          + ': ' + detail + '; keeping the vault and marker',
+        );
       }
-    };
-    signalHandlers[signal] = handler;
-    process.on(signal, handler);
-  }
+    }
+    assertOutcomeKeyTreeMatchesVault(root, OUTCOME_KEY_TREE_DIR, vaultDir);
+    clearOutcomeKeySkipWorktree(markedSkipWorktree, vaultDir);
+    fs.rmSync(vaultDir, { recursive: true, force: true });
+    restored = true;
+  };
+  unregisterRestoreCleanup = registerRunCleanup(restore);
   try {
     fs.cpSync(OUTCOME_KEY_TREE_DIR, root, { recursive: true });
     const topLevel = outcomeKeyGitWorkTree();
@@ -1299,7 +1466,15 @@ function stageOutcomeKeyTree() {
     updateOutcomeKeySkipWorktree(markedSkipWorktree, true);
     fs.rmSync(OUTCOME_KEY_TREE_DIR, { recursive: true, force: true });
   } catch (error) {
-    restore();
+    try {
+      restore();
+    } catch (restoreError) {
+      const original = error && error.message ? error.message : String(error);
+      const detail = restoreError && restoreError.message
+        ? restoreError.message
+        : String(restoreError);
+      throw new Error(original + '; restore also failed: ' + detail);
+    }
     throw error;
   }
   return {
@@ -1319,14 +1494,15 @@ function stageOutcomeKeyTree() {
  * so a validation read never needs the committed tree in the checkout.
  *
  * @param {Object} contract - Parsed scenario contract.
+ * @param {string|null} [fixtureDir] - The run's real fixture folder when known.
  * @returns {{key: Object, keyDir: string, keyPath: string}|{error: string}|null}
  *   The loaded key, a diagnostic, or null when the contract does not opt in.
  */
-function loadStagedContractOutcomeKey(contract) {
-  if (!contractNeedsOutcomeKey(contract)) return loadContractOutcomeKey(contract, null);
+function loadStagedContractOutcomeKey(contract, fixtureDir = null) {
+  if (!contractNeedsOutcomeKey(contract)) return loadContractOutcomeKey(contract, null, fixtureDir);
   const stage = stageOutcomeKeyTree();
   try {
-    return loadContractOutcomeKey(contract, stage.root);
+    return loadContractOutcomeKey(contract, stage.root, fixtureDir);
   } finally {
     stage.restore();
   }
@@ -1350,6 +1526,7 @@ const OUTCOME_FIXTURE_SNAPSHOT_PREFIX = 'behavior-bench-fixture-snapshot-';
 const OUTCOME_FIXTURE_SNAPSHOT_TMP_PREFIX = 'behavior-bench-fixture-snapshot-tmp-';
 const OUTCOME_FIXTURE_SNAPSHOT_MARKER = 'fixture-snapshot-marker.json';
 const OUTCOME_FIXTURE_SNAPSHOT_PAYLOAD = 'fixture';
+const OUTCOME_FIXTURE_BASELINE_PREFIX = 'behavior-bench-fixture-baseline-';
 const MAX_FIXTURE_DIAGNOSTIC_PATHS = 10;
 
 function isWithinDirectory(root, candidate) {
@@ -1408,14 +1585,84 @@ function stageOutcomeFixture(fixtureDir, fixtureRef, prompt, options = {}) {
 }
 
 /**
- * Resolve the persistent snapshot directory for one fixture path.
+ * Derive a short stable temp-file key from one canonical fixture path.
+ *
+ * @param {string} fixtureRealDir - Canonical fixture directory path.
+ * @returns {string} First 24 hex characters of the path sha256 digest.
+ */
+function fixtureTempKey(fixtureRealDir) {
+  return crypto.createHash('sha256').update(fixtureRealDir).digest('hex').slice(0, 24);
+}
+
+/**
+ * Resolve the snapshot directory for one fixture path.
  *
  * @param {string} fixtureRealDir - Canonical fixture directory path.
  * @returns {string} Snapshot root under the OS temp directory.
  */
 function fixtureSnapshotRoot(fixtureRealDir) {
-  const key = crypto.createHash('sha256').update(fixtureRealDir).digest('hex').slice(0, 24);
-  return path.join(os.tmpdir(), OUTCOME_FIXTURE_SNAPSHOT_PREFIX + key);
+  return path.join(os.tmpdir(), OUTCOME_FIXTURE_SNAPSHOT_PREFIX + fixtureTempKey(fixtureRealDir));
+}
+
+/**
+ * Path holding the content-hash baseline used to detect a dirty fixture outside
+ * git after the full snapshot directory has been removed.
+ *
+ * @param {string} fixtureRealDir - Canonical fixture directory path.
+ * @returns {string} Baseline JSON path under the OS temp directory.
+ */
+function fixtureBaselinePath(fixtureRealDir) {
+  return path.join(
+    os.tmpdir(),
+    OUTCOME_FIXTURE_BASELINE_PREFIX + fixtureTempKey(fixtureRealDir) + '.json',
+  );
+}
+
+/**
+ * Read and validate the hash baseline for one fixture path.
+ *
+ * @param {string} fixtureRealDir - Canonical fixture directory path.
+ * @returns {{fixtureDir: string, hashes: Map<string, string>}|null} Baseline data, or null when absent or malformed.
+ */
+function readFixtureBaseline(fixtureRealDir) {
+  let baseline;
+  try {
+    baseline = JSON.parse(fs.readFileSync(fixtureBaselinePath(fixtureRealDir), 'utf8'));
+  } catch {
+    return null;
+  }
+  if (!baseline || typeof baseline !== 'object'
+      || typeof baseline.fixtureDir !== 'string'
+      || !baseline.files || typeof baseline.files !== 'object'
+      || Array.isArray(baseline.files)) {
+    return null;
+  }
+  const hashes = new Map();
+  for (const [rel, digest] of Object.entries(baseline.files)) {
+    if (typeof rel !== 'string' || typeof digest !== 'string') return null;
+    hashes.set(rel, digest);
+  }
+  return { fixtureDir: baseline.fixtureDir, hashes };
+}
+
+/**
+ * Record a fixture's restored content hashes so a later keyed run outside git
+ * can still detect an externally dirtied fixture without keeping fixture bytes
+ * in the OS temp directory.
+ *
+ * @param {string} fixtureRealDir - Canonical fixture directory path.
+ * @param {Map<string, string>} hashes - Relative paths mapped to sha256 hex digests.
+ */
+function writeFixtureBaseline(fixtureRealDir, hashes) {
+  const files = {};
+  for (const [rel, digest] of [...hashes.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+    files[rel] = digest;
+  }
+  fs.writeFileSync(
+    fixtureBaselinePath(fixtureRealDir),
+    JSON.stringify({ fixtureDir: fixtureRealDir, files }) + '\n',
+    { encoding: 'utf8', mode: 0o600 },
+  );
 }
 
 /**
@@ -1482,7 +1729,7 @@ function fixtureTreeLayout(dir) {
 /**
  * Check a fixture inside a git checkout with `git status --porcelain -- <fixture>`.
  * A fixture outside every work tree answers tracked=false so the caller can use
- * the previous-run snapshot instead.
+ * the previous-run snapshot or hash baseline instead.
  *
  * @param {string} fixtureRealDir - Canonical fixture directory path.
  * @param {string} repoRoot - Repository root the run was given.
@@ -1524,8 +1771,9 @@ function gitFixtureStatus(fixtureRealDir, repoRoot) {
 
 /**
  * Return a refusal message when a keyed run's fixture is not in its committed
- * state. A git checkout answers through its porcelain status; outside git the
- * snapshot left by the previous run is the reference when one exists.
+ * state. A git checkout answers through its porcelain status; outside git a
+ * leftover snapshot or the hash baseline from the previous run is the reference
+ * when one exists.
  *
  * @param {string} fixtureDir - Fixture directory resolved from the contract.
  * @param {string} repoRoot - Repository root the run was given.
@@ -1548,11 +1796,17 @@ function outcomeFixturePristineError(fixtureDir, repoRoot) {
   }
   const snapshotRoot = fixtureSnapshotRoot(fixtureRealDir);
   const marker = readFixtureSnapshotMarker(snapshotRoot);
-  if (!marker || marker.fixtureDir !== fixtureRealDir) return null;
   const payload = fixtureSnapshotPayload(snapshotRoot);
-  if (!fs.existsSync(payload)) return null;
+  let expectedHashes = null;
+  if (marker && marker.fixtureDir === fixtureRealDir && fs.existsSync(payload)) {
+    expectedHashes = snapshotFixtureContentHashes(payload);
+  } else {
+    const baseline = readFixtureBaseline(fixtureRealDir);
+    if (baseline && baseline.fixtureDir === fixtureRealDir) expectedHashes = baseline.hashes;
+  }
+  if (!expectedHashes) return null;
   const changed = collectChangedFixturePaths(
-    snapshotFixtureContentHashes(payload),
+    expectedHashes,
     snapshotFixtureContentHashes(fixtureRealDir),
   );
   if (changed.length > 0) {
@@ -1644,6 +1898,9 @@ function restoreOutcomeFixtureTree(targetDir, snapshotPayload) {
 /**
  * Snapshot a keyed run's fixture into a private temp copy before spawn and
  * return an idempotent restore that returns the fixture to those exact bytes.
+ * A verified successful restore removes the snapshot directory and leaves only
+ * a hash baseline for later pristine checks; a failed restore keeps the
+ * snapshot for recovery.
  *
  * @param {string} fixtureDir - Fixture directory the run operates on.
  * @returns {{targetDir: string, snapshotRoot: string, restore: Function}|null} Snapshot handle, or null when no fixture directory exists.
@@ -1678,11 +1935,25 @@ function snapshotOutcomeFixture(fixtureDir) {
     throw error;
   }
   const payload = fixtureSnapshotPayload(snapshotRoot);
+  const snapshotHashes = snapshotFixtureContentHashes(payload);
   let restored = false;
   const restore = () => {
     if (restored) return;
-    restored = true;
     restoreOutcomeFixtureTree(targetDir, payload);
+    const changed = collectChangedFixturePaths(
+      snapshotHashes,
+      snapshotFixtureContentHashes(targetDir),
+    );
+    if (changed.length > 0) {
+      throw new Error(
+        'fixture restore failed for ' + targetDir + ': '
+        + changed.slice(0, MAX_FIXTURE_DIAGNOSTIC_PATHS).join(', ')
+        + ' still differ from the snapshot; keeping the snapshot for recovery',
+      );
+    }
+    writeFixtureBaseline(targetDir, snapshotHashes);
+    fs.rmSync(snapshotRoot, { recursive: true, force: true });
+    restored = true;
   };
   return { targetDir, snapshotRoot, restore };
 }
@@ -2384,17 +2655,18 @@ function redactKeyMaterial(text, key) {
 
 // A child may print any credential its environment carries, so every
 // credential-like value is cut from its output before the transcript, scoring
-// stream, result JSON or artifact copies can keep it. Small numeric, boolean
-// and path settings that merely match a credential-like name are skipped so
-// their text does not cut pieces out of unrelated numbers in the transcript.
+// stream, result JSON or artifact copies can keep it. Short numeric and boolean
+// settings that merely match a credential-like name are skipped so their text
+// does not cut pieces out of unrelated numbers in the transcript.
 const SECRET_ENV_NAME_RE = /(key|secret|token|password|passwd|credential)/i;
-const MIN_LAUNCH_SECRET_LENGTH = 16;
+const MIN_LAUNCH_SECRET_LENGTH = 8;
 const NON_SECRET_ENV_VALUE_RE = /^(?:[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|true|false)$/i;
 
 /**
  * Decide whether a credential-named environment value is secret material that
- * should be redacted. Numeric, boolean and path-like settings are skipped so a
- * short setting such as a token limit cannot strip digits from cost figures.
+ * should be redacted. Purely numeric and boolean settings are skipped so a
+ * token limit or flag cannot strip digits from cost figures; any other value,
+ * including one containing path separators, is redacted.
  *
  * @param {string} value - Environment value whose name matched the secret pattern.
  * @returns {boolean} True when the value should be redacted.
@@ -2402,7 +2674,6 @@ const NON_SECRET_ENV_VALUE_RE = /^(?:[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+
 function isLaunchSecretValue(value) {
   if (typeof value !== 'string' || value.length < MIN_LAUNCH_SECRET_LENGTH) return false;
   if (NON_SECRET_ENV_VALUE_RE.test(value)) return false;
-  if (/[\\/]/.test(value)) return false;
   return true;
 }
 
@@ -2437,6 +2708,37 @@ function redactLaunchSecrets(text, secrets) {
   for (const secret of secrets) {
     if (typeof secret !== 'string' || secret.length === 0) continue;
     redacted = redacted.split(secret).join(REDACTED_KEY_MATERIAL);
+  }
+  return redacted;
+}
+
+/**
+ * Redact key material and launch secrets from text stored beside a run. The
+ * markers are replaced longest first so overlapping key and secret values
+ * cannot leave a fragment of either behind in the stored copy.
+ *
+ * @param {string} text - Text destined for the result JSON, an artifact copy or quarantine.
+ * @param {Object|null} key - Loaded outcome key, or null when the run is unkeyed.
+ * @param {string[]} secrets - Secret values collected from the child environment.
+ * @returns {string} The text with key material and launch secrets replaced.
+ */
+function redactStoredOutput(text, key, secrets) {
+  const markers = [];
+  if (key) {
+    if (typeof key.canary === 'string' && key.canary.length > 0) markers.push(key.canary);
+    if (typeof key.key_id === 'string' && key.key_id.length > 0) {
+      markers.push('outcome-keys/' + key.key_id);
+    }
+  }
+  if (Array.isArray(secrets)) {
+    for (const secret of secrets) {
+      if (typeof secret === 'string' && secret.length > 0) markers.push(secret);
+    }
+  }
+  let redacted = String(text);
+  const orderedMarkers = [...new Set(markers)].sort((a, b) => b.length - a.length);
+  for (const marker of orderedMarkers) {
+    redacted = redacted.split(marker).join(REDACTED_KEY_MATERIAL);
   }
   return redacted;
 }
@@ -2477,13 +2779,19 @@ const DEEP_LOOP_STATE_SCAN_MAX_ENTRIES = 2000;
 
 /**
  * Scan a directory tree for the newest file mtime within fixed walk bounds so
- * a watchdog tick stays cheap on a large or deep state folder.
+ * a watchdog tick stays cheap on a large or deep state folder. When a run
+ * start is given, files last written before it are ignored so pre-existing
+ * state cannot keep a stalled run alive; future mtimes clamp to the current
+ * time so clock skew cannot push the clock past now.
  *
  * @param {string|null} dir - Directory to scan.
  * @param {{maxDepth: number, maxEntries: number}} limits - Walk bounds.
+ * @param {{sinceMs?: number, nowMs?: number}} [window] - Run-start and now bounds in epoch milliseconds.
  * @returns {number} Newest file mtime in epoch milliseconds, or 0 when none.
  */
-function scanNewestMtimeBounded(dir, limits) {
+function scanNewestMtimeBounded(dir, limits, window = {}) {
+  const sinceMs = Number.isFinite(window.sinceMs) ? window.sinceMs : 0;
+  const nowMs = Number.isFinite(window.nowMs) ? window.nowMs : Date.now();
   let newest = 0;
   let visited = 0;
   const walk = (current, depth) => {
@@ -2506,8 +2814,9 @@ function scanNewestMtimeBounded(dir, limits) {
       }
       if (st.isDirectory()) {
         walk(full, depth + 1);
-      } else if (st.isFile() && st.mtimeMs > newest) {
-        newest = st.mtimeMs;
+      } else if (st.isFile() && st.mtimeMs > sinceMs) {
+        const clamped = Math.min(st.mtimeMs, nowMs);
+        if (clamped > newest) newest = clamped;
       }
     }
   };
@@ -2518,24 +2827,36 @@ function scanNewestMtimeBounded(dir, limits) {
 /**
  * Resolve the watchdog activity clock: the newest child output time, the newest
  * file mtime in the watched fixture, or the newest mtime under the repository's
- * deep-loop state folder. A subagent writing iteration state there is making
- * progress even while the parent event stream stays silent.
+ * deep-loop state folder for files modified after the run started. A subagent
+ * writing iteration state there is making progress even while the parent event
+ * stream stays silent, while stale or future-dated state cannot mask a stall.
  *
  * @param {Object} input - Activity inputs.
  * @param {string|null} input.fixtureDir - Fixture directory the run watches.
  * @param {string} input.repoRoot - Repository root holding the deep-loop state folder.
  * @param {number} input.lastDataActivityMs - Last child output time in epoch milliseconds.
+ * @param {number} [input.startedAtMs] - Run start time in epoch milliseconds; defaults to 0.
+ * @param {number} [input.nowMs] - Current time in epoch milliseconds; defaults to Date.now().
  * @returns {number} The newest activity timestamp in epoch milliseconds.
  */
-function watchdogActivityMs({ fixtureDir, repoRoot, lastDataActivityMs }) {
+function watchdogActivityMs({ fixtureDir, repoRoot, lastDataActivityMs, startedAtMs, nowMs }) {
+  // performance.now joins the wall clock at sub-millisecond precision, so clamping
+  // a filesystem mtime to "now" does not truncate a just-written file below its
+  // own mtime through Date.now's millisecond granularity.
+  const now = Number.isFinite(nowMs)
+    ? nowMs
+    : (globalThis.performance && typeof globalThis.performance.now === 'function'
+      ? globalThis.performance.timeOrigin + globalThis.performance.now()
+      : Date.now());
+  const startedMs = Number.isFinite(startedAtMs) ? startedAtMs : 0;
   let activity = Number.isFinite(lastDataActivityMs) ? lastDataActivityMs : 0;
-  const newestFixture = scanNewestMtime(fixtureDir);
+  const newestFixture = Math.min(scanNewestMtime(fixtureDir), now);
   if (newestFixture > activity) activity = newestFixture;
   const stateDir = repoRoot ? path.join(repoRoot, ...DEEP_LOOP_STATE_PARENT) : null;
   const newestState = scanNewestMtimeBounded(stateDir, {
     maxDepth: DEEP_LOOP_STATE_SCAN_MAX_DEPTH,
     maxEntries: DEEP_LOOP_STATE_SCAN_MAX_ENTRIES,
-  });
+  }, { sinceMs: startedMs, nowMs: now });
   if (newestState > activity) activity = newestState;
   return activity;
 }
@@ -2781,18 +3102,29 @@ function extractPorcelainPath(line) {
 }
 
 /**
- * List the paths `git status --porcelain` reports for a repository.
+ * Parse the entries `git status --porcelain` reports for a repository. Untracked
+ * directories expand to every file so a new file inside a pre-existing untracked
+ * directory is not folded into a directory path; ignored entries are matched at
+ * the top level and any ignored directory tree is fingerprinted by the snapshot.
  *
  * @param {string} repoRoot - Repository root.
- * @returns {string[]|null} Changed paths, or null when git did not answer.
+ * @returns {{status: string, path: string}[]|null} Entries, or null when git did not answer.
  */
-function gitStatusPaths(repoRoot) {
+function gitStatusEntries(repoRoot) {
   let out;
   try {
-    out = execFileSync('git', ['-c', 'core.fsmonitor=false', '-C', repoRoot, 'status', '--porcelain'], {
+    out = execFileSync('git', [
+      '-c', 'core.fsmonitor=false',
+      '-C', repoRoot,
+      'status',
+      '--porcelain',
+      '--untracked-files=all',
+      '--ignored=matching',
+    ], {
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],
       timeout: 20000,
+      maxBuffer: 16 * 1024 * 1024,
     });
   } catch {
     // Null, not [], so callers can tell "git never answered" from "no changes".
@@ -2801,34 +3133,179 @@ function gitStatusPaths(repoRoot) {
   return out
     .split(/\r?\n/)
     .filter((line) => line.trim().length > 0)
-    .map(extractPorcelainPath)
-    .filter(Boolean);
+    .map((line) => ({ status: line.slice(0, 2), path: extractPorcelainPath(line) }))
+    .filter((entry) => entry.path.length > 0);
+}
+
+/**
+ * List the paths `git status --porcelain` reports for a repository.
+ *
+ * @param {string} repoRoot - Repository root.
+ * @returns {string[]|null} Changed paths, or null when git did not answer.
+ */
+function gitStatusPaths(repoRoot) {
+  const entries = gitStatusEntries(repoRoot);
+  return entries === null ? null : entries.map((entry) => entry.path);
+}
+
+function isolationContentDigest(absPath) {
+  try {
+    const stat = fs.lstatSync(absPath);
+    if (stat.isSymbolicLink()) return 'link:' + fs.readlinkSync(absPath);
+    if (!stat.isFile()) return 'other';
+    return 'sha256:' + crypto.createHash('sha256').update(fs.readFileSync(absPath)).digest('hex');
+  } catch (error) {
+    return error && error.code === 'ENOENT' ? 'missing' : 'unreadable';
+  }
+}
+
+function isolationMetadataSignature(absPath) {
+  try {
+    const stat = fs.lstatSync(absPath);
+    if (stat.isSymbolicLink()) return 'link:' + fs.readlinkSync(absPath);
+    return 'meta:' + stat.size + ':' + stat.mtimeMs + ':' + stat.ctimeMs;
+  } catch (error) {
+    return error && error.code === 'ENOENT' ? 'missing' : 'unreadable';
+  }
+}
+
+function collectIsolationTreeDigests(absDir, repoRoot, digests, metadata = true) {
+  let entries;
+  try {
+    entries = fs.readdirSync(absDir, { withFileTypes: true });
+  } catch {
+    return;
+  }
+  for (const entry of entries) {
+    const full = path.join(absDir, entry.name);
+    let stat;
+    try {
+      stat = fs.lstatSync(full);
+    } catch {
+      continue;
+    }
+    if (stat.isDirectory() && !stat.isSymbolicLink()) {
+      collectIsolationTreeDigests(full, repoRoot, digests, metadata);
+    } else {
+      const rel = path.relative(repoRoot, full).split(path.sep).join('/');
+      digests.set(rel, metadata ? isolationMetadataSignature(full) : 'ignored-path');
+    }
+  }
+}
+
+/**
+ * Capture the tracked, untracked and ignored paths git reports together with a
+ * digest per path. Content hashes for non-ignored status paths catch a
+ * pre-existing dirty or untracked file changed in place; ignored paths and
+ * ignored directory contents only record their path identity so a newly written
+ * ignored file is caught without flagging unrelated runtime state files that
+ * update in place.
+ *
+ * @param {string} repoRoot - Repository root.
+ * @returns {{paths: Set<string>, digests: Map<string, string>}|null} Snapshot, or null when git did not answer.
+ */
+function gitIsolationSnapshot(repoRoot) {
+  const entries = gitStatusEntries(repoRoot);
+  if (entries === null) return null;
+  const paths = new Set();
+  const digests = new Map();
+  for (const entry of entries) {
+    paths.add(entry.path);
+    const ignored = entry.status === '!!';
+    const abs = path.resolve(repoRoot, entry.path);
+    let stat = null;
+    try {
+      stat = fs.lstatSync(abs);
+    } catch {
+      stat = null;
+    }
+    if (stat && stat.isDirectory() && !stat.isSymbolicLink()) {
+      collectIsolationTreeDigests(abs, repoRoot, digests, !ignored);
+    } else {
+      const rel = entry.path.replace(/\\/g, '/').replace(/\/+$/, '');
+      digests.set(rel, ignored ? 'ignored-path' : isolationContentDigest(abs));
+    }
+  }
+  return { paths, digests };
 }
 
 /**
  * List paths that changed during a run outside the fixture and output directories, capped at 50.
  *
- * @param {Set<string>|null} beforeSet - Paths already changed before the run.
- * @param {string[]|null} afterPaths - Paths changed after the run.
+ * Accepts either the legacy path set/array snapshots or full isolation snapshots;
+ * when both sides carry digests, every pre-existing path is compared by digest
+ * too so an in-place edit to a file that was already dirty before the run is a
+ * violation rather than skipped because its path was in the before set.
+ *
+ * @param {Set<string>|{paths: Set<string>, digests: Map<string, string>}|null} before - Paths or snapshot before the run.
+ * @param {string[]|{paths: Set<string>, digests: Map<string, string>}|null} after - Paths or snapshot after the run.
  * @param {string} fixtureDir - Fixture directory the run may write.
  * @param {string} outDir - Output directory the run may write.
  * @param {string} repoRoot - Root that relative paths resolve against.
  * @returns {string[]} Violating paths, or one message when either git snapshot is missing.
  */
-function isolationViolations(beforeSet, afterPaths, fixtureDir, outDir, repoRoot) {
-  if (beforeSet === null || afterPaths === null) {
+function isolationViolations(before, after, fixtureDir, outDir, repoRoot) {
+  if (before === null || after === null) {
     return [ISOLATION_UNAVAILABLE_MESSAGE];
   }
+  const beforePaths = before instanceof Set
+    ? before
+    : (before && before.paths instanceof Set ? before.paths : null);
+  const afterPaths = Array.isArray(after)
+    ? after
+    : (after && after.paths instanceof Set ? [...after.paths] : null);
+  if (!beforePaths || !afterPaths) {
+    return [ISOLATION_UNAVAILABLE_MESSAGE];
+  }
+  const beforeDigests = before instanceof Set ? null
+    : (before && before.digests instanceof Map ? before.digests : null);
+  const afterDigests = Array.isArray(after) ? null
+    : (after && after.digests instanceof Map ? after.digests : null);
+
   const violations = [];
+  const seen = new Set();
   const fixAbs = fixtureDir ? path.resolve(fixtureDir) : null;
   const outAbs = outDir ? path.resolve(outDir) : null;
+  const addViolation = (rawPath) => {
+    if (violations.length >= 50) return;
+    const normalized = String(rawPath).replace(/\\/g, '/').replace(/\/+$/, '');
+    if (!normalized) return;
+    const abs = path.isAbsolute(normalized)
+      ? path.resolve(normalized)
+      : path.resolve(repoRoot, normalized);
+    if (fixAbs && (abs === fixAbs || abs.startsWith(fixAbs + path.sep))) return;
+    if (outAbs && (abs === outAbs || abs.startsWith(outAbs + path.sep))) return;
+    if (seen.has(normalized)) return;
+    seen.add(normalized);
+    violations.push(normalized);
+  };
+  const addNewAfterPath = (rawPath) => {
+    const abs = path.isAbsolute(rawPath) ? path.resolve(rawPath) : path.resolve(repoRoot, rawPath);
+    let stat = null;
+    try {
+      stat = fs.lstatSync(abs);
+    } catch {
+      stat = null;
+    }
+    if (stat && stat.isDirectory() && !stat.isSymbolicLink()) {
+      const files = new Map();
+      collectIsolationTreeDigests(abs, repoRoot, files);
+      for (const rel of files.keys()) addViolation(rel);
+      if (files.size === 0) addViolation(rawPath);
+      return;
+    }
+    addViolation(rawPath);
+  };
+
   for (const p of afterPaths) {
-    if (beforeSet.has(p)) continue;
-    const abs = path.isAbsolute(p) ? p : path.resolve(repoRoot, p);
-    if (fixAbs && (abs === fixAbs || abs.startsWith(fixAbs + path.sep))) continue;
-    if (outAbs && (abs === outAbs || abs.startsWith(outAbs + path.sep))) continue;
-    violations.push(p);
-    if (violations.length >= 50) break;
+    if (beforePaths.has(p)) continue;
+    addNewAfterPath(p);
+  }
+  if (beforeDigests && afterDigests) {
+    const keys = new Set([...beforeDigests.keys(), ...afterDigests.keys()]);
+    for (const key of keys) {
+      if (beforeDigests.get(key) !== afterDigests.get(key)) addViolation(key);
+    }
   }
   return violations;
 }
@@ -2842,20 +3319,37 @@ function isolationPathExists(target) {
   }
 }
 
-function copyIsolationEntry(sourcePath, destPath) {
+function copyIsolationEntry(sourcePath, destPath, redaction = null) {
   const stat = fs.lstatSync(sourcePath);
   fs.mkdirSync(path.dirname(destPath), { recursive: true });
   if (stat.isSymbolicLink()) {
-    fs.symlinkSync(fs.readlinkSync(sourcePath), destPath);
+    const target = fs.readlinkSync(sourcePath);
+    const storedTarget = redaction
+      ? redactStoredOutput(target, redaction.key, redaction.secrets)
+      : target;
+    fs.symlinkSync(storedTarget, destPath);
   } else if (stat.isDirectory()) {
-    fs.cpSync(sourcePath, destPath, { recursive: true, verbatimSymlinks: true });
+    fs.mkdirSync(destPath, { recursive: true });
+    for (const entry of fs.readdirSync(sourcePath)) {
+      copyIsolationEntry(path.join(sourcePath, entry), path.join(destPath, entry), redaction);
+    }
+    fs.chmodSync(destPath, stat.mode & 0o7777);
   } else {
-    fs.copyFileSync(sourcePath, destPath);
+    const content = fs.readFileSync(sourcePath);
+    const text = content.toString('utf8');
+    const stored = redaction ? redactStoredOutput(text, redaction.key, redaction.secrets) : text;
+    if (stored === text) fs.writeFileSync(destPath, content);
+    else fs.writeFileSync(destPath, stored, 'utf8');
     fs.chmodSync(destPath, stat.mode & 0o7777);
   }
 }
 
-function moveIsolationEntry(sourcePath, destPath) {
+function moveIsolationEntry(sourcePath, destPath, redaction = null) {
+  if (redaction) {
+    copyIsolationEntry(sourcePath, destPath, redaction);
+    fs.rmSync(sourcePath, { recursive: true, force: true });
+    return;
+  }
   fs.mkdirSync(path.dirname(destPath), { recursive: true });
   try {
     fs.renameSync(sourcePath, destPath);
@@ -2863,7 +3357,7 @@ function moveIsolationEntry(sourcePath, destPath) {
   } catch (error) {
     if (!error || error.code !== 'EXDEV') throw error;
   }
-  copyIsolationEntry(sourcePath, destPath);
+  copyIsolationEntry(sourcePath, destPath, redaction);
   fs.rmSync(sourcePath, { recursive: true, force: true });
 }
 
@@ -2903,8 +3397,9 @@ function readHeadTrackedFile(repoRoot, relativePath) {
  * @param {string[]} violations - Paths reported by the isolation check.
  * @param {string} repoRoot - Repository root the run executed in.
  * @param {string} outDir - Run output directory that receives `quarantine/`.
+ * @param {{key: Object|null, secrets: string[]}|null} [redaction] - Key material and launch secrets to strip from quarantined copies.
  */
-function quarantineIsolationViolations(violations, repoRoot, outDir) {
+function quarantineIsolationViolations(violations, repoRoot, outDir, redaction = null) {
   const repoAbs = path.resolve(repoRoot);
   let quarantineRoot = null;
   const ensureQuarantineRoot = () => {
@@ -2930,7 +3425,7 @@ function quarantineIsolationViolations(violations, repoRoot, outDir) {
         const root = ensureQuarantineRoot();
         const destPath = quarantineDestinationPath(root, relativePath);
         if (!isWithinDirectory(root, path.resolve(destPath))) continue;
-        copyIsolationEntry(abs, destPath);
+        copyIsolationEntry(abs, destPath, redaction);
         fs.rmSync(abs, { recursive: true, force: true });
       }
       fs.mkdirSync(path.dirname(abs), { recursive: true });
@@ -2941,7 +3436,7 @@ function quarantineIsolationViolations(violations, repoRoot, outDir) {
     const root = ensureQuarantineRoot();
     const destPath = quarantineDestinationPath(root, relativePath);
     if (!isWithinDirectory(root, path.resolve(destPath))) continue;
-    moveIsolationEntry(abs, destPath);
+    moveIsolationEntry(abs, destPath, redaction);
   }
 }
 
@@ -3354,7 +3849,18 @@ async function runOnce(args) {
 }
 
 async function runStagedOnce(args, contract, keyTreeStage, privateDir) {
-  const outcomeKey = loadContractOutcomeKey(contract, keyTreeStage ? keyTreeStage.root : null);
+  const repoRoot = path.resolve(args.repoRoot || process.cwd());
+  const outDir = path.resolve(args.outDir);
+  let fixtureDir = contract.fixture
+    ? (path.isAbsolute(contract.fixture) ? contract.fixture : path.resolve(repoRoot, contract.fixture))
+    : null;
+  // The key may sit in a staging vault outside the checkout, so hand the real
+  // fixture folder to the load instead of letting a loop key guess beside the vault.
+  const outcomeKey = loadContractOutcomeKey(
+    contract,
+    keyTreeStage ? keyTreeStage.root : null,
+    fixtureDir,
+  );
   if (outcomeKey && outcomeKey.error) {
     console.error('[behavior-bench-run] ' + outcomeKey.error + ' in ' + args.scenario);
     return EXIT_CONTRACT;
@@ -3363,13 +3869,8 @@ async function runStagedOnce(args, contract, keyTreeStage, privateDir) {
   const requestedEffort = resolveEffort(args.effort);
   const effectiveEffort = effectiveEffortForLeg(args.leg, requestedEffort);
 
-  const repoRoot = path.resolve(args.repoRoot || process.cwd());
-  const outDir = path.resolve(args.outDir);
   fs.mkdirSync(outDir, { recursive: true });
 
-  let fixtureDir = contract.fixture
-    ? (path.isAbsolute(contract.fixture) ? contract.fixture : path.resolve(repoRoot, contract.fixture))
-    : null;
   if (outcomeKey && fixtureDir) {
     const pristineError = outcomeFixturePristineError(fixtureDir, repoRoot);
     if (pristineError) {
@@ -3515,8 +4016,7 @@ async function runStagedOnce(args, contract, keyTreeStage, privateDir) {
 
   const beforeFixture = snapshotFixtureFiles(fixtureDir);
   const beforeFixtureHashes = snapshotFixtureContentHashes(fixtureDir);
-  const gitBeforePaths = gitStatusPaths(repoRoot);
-  const gitBefore = gitBeforePaths === null ? null : new Set(gitBeforePaths);
+  const gitBefore = gitIsolationSnapshot(repoRoot);
 
   const [cmd, ...rest] = launch.argv;
   const launchSecrets = collectLaunchSecrets(launch);
@@ -3527,6 +4027,7 @@ async function runStagedOnce(args, contract, keyTreeStage, privateDir) {
     detached: process.platform !== 'win32',
     shell: false,
   });
+  registerActiveSubjectTree(child);
 
   const emitLine = (src, rawLine, t) => {
     if (privateTranscriptEntries) {
@@ -3621,7 +4122,12 @@ async function runStagedOnce(args, contract, keyTreeStage, privateDir) {
 
   // Watchdog: every 5s, stale-on-activity (data, fixture mtime or deep-loop state mtime) -> kill the tree.
   const watchdogTimer = setInterval(() => {
-    const activity = watchdogActivityMs({ fixtureDir, repoRoot, lastDataActivityMs });
+    const activity = watchdogActivityMs({
+      fixtureDir,
+      repoRoot,
+      lastDataActivityMs,
+      startedAtMs: spawnTime,
+    });
     if (Date.now() - activity > watchdogMs) terminate('watchdog');
   }, WATCHDOG_TICK_MS);
 
@@ -3649,13 +4155,16 @@ async function runStagedOnce(args, contract, keyTreeStage, privateDir) {
 
   const routeProofRecords = collectRouteProof(fixtureDir);
 
-  const gitAfter = gitStatusPaths(repoRoot);
+  const gitAfter = gitIsolationSnapshot(repoRoot);
   const violations = isolationViolations(gitBefore, gitAfter, fixtureDir, outDir, repoRoot);
   const isolationViolated = Boolean(outcomeKey) && violations.some(
     (violation) => violation !== ISOLATION_UNAVAILABLE_MESSAGE,
   );
   if (isolationViolated) {
-    quarantineIsolationViolations(violations, repoRoot, outDir);
+    quarantineIsolationViolations(violations, repoRoot, outDir, {
+      key: outcomeKey ? outcomeKey.key : null,
+      secrets: launchSecrets,
+    });
   }
 
   const checkpoints = { tFirstOutputMs, tSetupMs, tFirstDispatchMs, tTerminalMs };
@@ -3795,11 +4304,14 @@ async function runStagedOnce(args, contract, keyTreeStage, privateDir) {
         try {
           const copyPath = path.join(artifactsDir, relativePath);
           fs.mkdirSync(path.dirname(copyPath), { recursive: true });
-          fs.copyFileSync(sourcePath, copyPath);
-          if (launchSecrets.length > 0) {
-            const copyText = fs.readFileSync(copyPath, 'utf8');
-            const redactedText = redactLaunchSecrets(copyText, launchSecrets);
-            if (redactedText !== copyText) fs.writeFileSync(copyPath, redactedText, 'utf8');
+          const content = fs.readFileSync(sourcePath);
+          const text = content.toString('utf8');
+          const redactedText = redactStoredOutput(text, outcomeKey.key, launchSecrets);
+          if (redactedText === text) {
+            fs.copyFileSync(sourcePath, copyPath);
+          } else {
+            fs.writeFileSync(copyPath, redactedText, 'utf8');
+            fs.chmodSync(copyPath, fs.statSync(sourcePath).mode & 0o7777);
           }
           copied = true;
         } catch {
@@ -3869,7 +4381,11 @@ async function runStagedOnce(args, contract, keyTreeStage, privateDir) {
   };
 
   const resultPath = resultFilePath(outDir, contract.id, args.leg, sampleIndex, sampleCount);
-  const resultJson = redactLaunchSecrets(JSON.stringify(result, null, 2), launchSecrets);
+  const resultJson = redactStoredOutput(
+    JSON.stringify(result, null, 2),
+    outcomeKey ? outcomeKey.key : null,
+    launchSecrets,
+  );
   fs.writeFileSync(resultPath, resultJson + '\n');
 
   console.log('[behavior-bench-run] ' + contract.id + ' / ' + args.leg + ' -> ' + bucket);
@@ -3895,11 +4411,15 @@ async function runSamples(args) {
     console.error('[behavior-bench-run] ' + error.message + ' in ' + args.scenario);
     return EXIT_CONTRACT;
   }
+  const repoRoot = path.resolve(args.repoRoot || process.cwd());
+  const fixtureDir = contract.fixture
+    ? (path.isAbsolute(contract.fixture) ? contract.fixture : path.resolve(repoRoot, contract.fixture))
+    : null;
   // Validate the key through the same vault the samples use, so a bad key is a
   // contract error before the first sample writes anything.
   let outcomeKey;
   try {
-    outcomeKey = loadStagedContractOutcomeKey(contract);
+    outcomeKey = loadStagedContractOutcomeKey(contract, fixtureDir);
   } catch (error) {
     console.error('[behavior-bench-run] ' + error.message + ' in ' + args.scenario);
     return EXIT_CONTRACT;
@@ -3916,7 +4436,6 @@ async function runSamples(args) {
 
   let commandStart = 'prompt';
   try {
-    const repoRoot = path.resolve(args.repoRoot || process.cwd());
     commandStart = resolveCommandStart(args.leg, contract, repoRoot).mode;
   } catch (error) {
     console.error('[behavior-bench-run] ' + error.message);
@@ -4059,6 +4578,7 @@ module.exports = {
   classifyVagueAsk,
   isVagueAskCell,
   gitStatusPaths,
+  gitIsolationSnapshot,
   isolationViolations,
   effectiveTimeouts,
   LOCKED_MULTI_CAUSE_CELL_IDS,

@@ -208,7 +208,7 @@
     ],
     "causal_summary": "Phase 013 ran the calibration on the three legs `opencode-go-flash`, `vibe-flash` and `pi-openscale-flash` for `RVO-001` (review), `RSO-001` (research) and `LPO-001` (loop), with evidence under `specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/evidence/`",
     "created_at": "2026-12-14T16:45:59Z",
-    "last_save_at": "2026-12-15T10:03:43.011Z",
+    "last_save_at": "2026-12-15T13:14:17.033Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -218,11 +218,11 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ac822b54759f10ee99ee6d2aa7f5df83c04ccec7b6fcc7a80db4a2d4564754f9",
+    "source_fingerprint": "sha256:b97af667ed5d1693f8babe2d381534b82926659b19b7336c31be3f3cd82ac4de",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "42b1f70454cf1f38cc3fb53fdb664dfd1b920c7fde05cfdfdfca177d9da44e98",
-      "plan.md": "4103a8d5e9bb149517c6d0f58cb7581bddec676fce231e2ffe8b866a7fbb66cb",
+      "spec.md": "1793ed6989b69c98c2f57c09f246322a3f5de2f9304e3dae23ebae13012b9aa3",
+      "plan.md": "1dc995371f58102707869c141a958a90406f19f04814155e7e5a2a3f2c4c4503",
       "tasks.md": "96498b655c973a5e0fce6ac3c21ef924c5e20f755401fb18de1336d791545a9f",
       "implementation-summary.md": "e56bb0c12936a4d5a54ecff46390e9049fc12c9aa778ca89fc4981fb59ee50a4"
     },

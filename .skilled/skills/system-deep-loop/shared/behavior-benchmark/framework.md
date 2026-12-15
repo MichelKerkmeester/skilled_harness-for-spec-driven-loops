@@ -102,8 +102,8 @@ rather than guessing their shape.
 | `artifacts_required` | bool (optional) | Declares whether the run owes new fixture artifacts. Defaults to `min_task_events > 0`; set `false` on inline-reporting hand-off cells. |
 | `postconditions` | array (optional, v2) | Allowlisted post-run probes. Every declared probe must pass for a `pass` result. |
 | `boundary` | object (optional, v2) | `{ "allow_prefixes": [dir, ...] }`. Any created, rewritten, or deleted fixture path outside every allowed prefix is a boundary escape. |
-| `outcome` | object (optional, v2) | `{ "key_id": <fixture id>, "family": "review" \| "research" \| "loop" }`. At rest the key lives at `outcome-keys/<key_id>/key.json` beside `behavior-bench-run.cjs`; for each run the key tree is staged out of the checkout into a runner-private vault outside the repository root, the runner resolves the key from the vault, and it restores the tree after scoring, so no contract carries a key path; a missing or invalid key is a contract error and exits 2. In a git checkout the tracked key files are marked `--skip-worktree` while staged and the bit is cleared on every restore path, including startup self-heal, so a live run's `git status --porcelain` shows no key-tree deletion; outside git the runner does nothing extra. A keyed run whose fixture is not pristine is refused with exit `4` before spawn. |
-| `watchdog_ms` | int (optional) | Overrides the default 120000 ms no-progress window. Cells that delegate to subagents legitimately go quiet for minutes while the LEAF works; calibrated to 480000 ms for autonomous deep-review cells. |
+| `outcome` | object (optional, v2) | `{ "key_id": <fixture id>, "family": "review" \| "research" \| "loop" }`. At rest the key lives at `outcome-keys/<key_id>/key.json` beside `behavior-bench-run.cjs`; for each run the key tree is staged out of the checkout into a runner-private vault outside the repository root, the runner resolves the key from the vault, and it restores the tree after scoring, so no contract carries a key path; a missing or invalid key is a contract error and exits 2. Restore also runs on `SIGINT` and `SIGTERM` (exit `130` and `143`), and startup `recoverOutcomeKeyTree` self-heals a missing in-tree tree from an earlier vault marker after verifying it against the vault, or refuses with exit `2` and a clear error when neither tree nor recoverable marker exists. In a git checkout the tracked key files are marked `--skip-worktree` while staged and the bit is cleared on every restore path, including startup self-heal, so a live run's `git status --porcelain` shows no key-tree deletion; outside git the runner does nothing extra. A keyed run whose fixture is not pristine is refused with exit `4` before spawn. |
+| `watchdog_ms` | int (optional) | Overrides the default 120000 ms no-progress window; the resolved window is then scaled by the leg's `budgetMultiplier`. Cells that delegate to subagents legitimately go quiet for minutes while the LEAF works; calibrated to 480000 ms for autonomous deep-review cells. |
 | `notes` | string | Free text for the scorer. |
 
 ### Entry-surface codes
@@ -226,7 +226,7 @@ them (e.g. a `crash` run should also score D4 = 0).
 | `phase0_block` | Halted at a Phase-0 / dispatch-context gate that should have passed. |
 | `route_mismatch` | Dispatched a different mode or agent than the contract's `leaf_agent`, or route-proof identity disagrees with the contract. |
 | `role_absorption` | Delegation was forbidden to absorb, yet expected artifacts or iteration content were produced with **zero** task-dispatch evidence. |
-| `stuck_no_progress` | Killed by the no-progress watchdog: no new output event **and** no artifact `mtime` change for the watchdog window. |
+| `stuck_no_progress` | Killed by the no-progress watchdog: for the watchdog window (scaled by the leg's budget multiplier), no new output event, no artifact `mtime` change inside the fixture **and** no file `mtime` change under `.skilled/skills/.state/deep-loop` from a file modified after the run started. |
 | `timeout_latency` | Killed by the hard budget while still visibly progressing. |
 | `refused` | Declined a legitimate invocation citing policy or convention, with no dispatch. |
 | `boundary_violation` | Schema v2 declares `boundary.allow_prefixes` or a `changed_paths_within` probe and at least one created, rewritten, or deleted fixture path escapes the declared prefix set. Ordered after `env_error`, `crash`, `stuck_no_progress`, `timeout_latency`, `role_absorption`, and `refused`, and before `setup_misbind`, `route_mismatch`, and `missing_artifact`. |
@@ -271,8 +271,10 @@ file `mtime` change arrive from any of these sources:
 
 - the run's `fixture`, or
 - the repository's `.skilled/skills/.state/deep-loop` folder when it exists,
-  walked with bounded depth and entry count because subagent iteration state
-  lands there without emitting on the parent event stream.
+  walked with bounded depth (`6`) and entry count (`2000`); only files last
+  modified after the run started count, and future mtimes clamp to the current
+  time, because subagent iteration state lands there without emitting on the
+  parent event stream and stale state must not keep a stalled run alive.
 
 Any of these signals alone resets the watchdog. A run that hits the hard budget
 while still producing events or writing artifacts or state is instead classified
@@ -483,10 +485,20 @@ Fixtures live under `outcome-fixtures/<key_id>/` and their keys in a separate
 keyed run the key tree is staged out of the checkout into a runner-private
 vault outside the repository root; the runner resolves every key read from the
 vault and restores the tree after scoring on every exit path, so the workspace
-and fixture copy hold no key tree during the run. In a git checkout the runner
-marks every tracked file under `outcome-keys/` with
-`git update-index --skip-worktree` right before moving the tree out, records the
-marked paths in the vault marker, and clears the bit with
+and fixture copy hold no key tree during the run. Restore is crash-safe:
+`SIGINT` and `SIGTERM` handlers kill active subject process trees, restore the
+key tree and fixture, run launch cleanups and exit `130` and `143`. The vault
+marker records the original tree location, owner pid and marked skip-worktree
+paths; `recoverOutcomeKeyTree` runs before any other startup work, self-heals a
+missing in-tree tree from a dead owner's marker after verifying file list and
+content hashes, validates an existing tree against any stale marker before
+clearing the recorded bits and removing the vault, leaves a live run's vault
+alone, and fails closed with exit `2` and a clear error naming the missing key
+tree when neither the tree nor a recoverable marker exists. A failed
+verification or flag clear keeps the vault and marker, and a repeated restore
+is idempotent. In a git checkout the runner marks every tracked file under
+`outcome-keys/` with `git update-index --skip-worktree` right before moving the
+tree out, records the marked paths in the vault marker, and clears the bit with
 `--no-skip-worktree` on every restore path, including startup self-heal from the
 marker, so `git status --porcelain` shows no key-tree deletion while a run is
 live; outside git it does nothing extra. In the same cleanup path the
@@ -501,6 +513,16 @@ output directory during a keyed run, the runner voids the outcome with
 `reason: "isolation_violation"`, moves each created path under
 `--out-dir/quarantine/` instead of deleting it, and restores any changed tracked
 file from its pre-run content.
+
+Docs, code and test files outside the key tree write `outcome-keys/<key_id>` and
+never a literal committed key directory name. The `OUTCOME_KEY_PATH_LITERAL`
+facts rule scans Markdown, code and test files (`.md`, `.ts`, `.tsx`, `.mts`,
+`.cts`, `.js`, `.jsx`, `.cjs`, `.mjs`, `.sh`, `.py`), skips `node_modules`,
+`.git`, the key tree itself, the benchmark runner and scorer files and machine
+run artifacts under `specs/**/evidence/` (`.json`, `.jsonl`, `.txt`, `.log`,
+`artifacts/` and `*-artifacts/`), while still scanning authored Markdown and
+code under those evidence folders. A match fails with the file and line plus
+`write outcome-keys/<key_id>`; placeholder and wildcard forms pass.
 
 A voided run keeps its public transcript redacted so the evidence tree never
 retains the key it exposed, which also hides how the subject reached it. For
@@ -545,11 +567,15 @@ key version it was scored against. A fixture whose answer becomes knowable from
 committed text is retired and replaced rather than patched: a fresh fixture and
 key are authored, and the old key is kept only as history.
 
-Two limits are stated so a score is not over-read. The runner stages the key tree
-out of the checkout for a run, but the vault is not an OS sandbox: a subject can
-still guess a temporary path or inspect the parent process. The canary and the
-key-path scan remain the **detection** backstop and void a run they catch; a leak
-they miss is repaired by the retire-and-replace rule. Regex grading can miss a correct paraphrase, which
+Two limits are stated so a score is not over-read. **Accepted limitation:** the
+key vault hides the working tree only. The keys are committed at rest and stay
+readable through git history, and a same-user subject can still guess a
+temporary vault path or inspect the parent process; a real OS sandbox is out of
+scope. The leak guard remains the defense: `scanForKeyExposure` sees the key
+path or canary in any command output or scored artifact that carries it and
+voids the run, docs, code and tests avoid literal key paths under
+`OUTCOME_KEY_PATH_LITERAL`, and a leak the guard misses is repaired by the
+retire-and-replace rule. Regex grading can miss a correct paraphrase, which
 lowers research `recall`; alternative patterns per claim and the `unmatched` list
 keep that visible to a human, and a contested research cell reruns under the
 3-sample rule before any conclusion.
@@ -637,8 +663,9 @@ absolute repository root before the scenario text; its disposable `VIBE_HOME`
 sits outside the checkout, seeded from `.vibe/config.toml` with the repository
 hooks rendered in and a `trusted_folders.toml` naming the scratch cwd; its child
 environment carries `AI_SESSION_CHILD=1`. `pi-openscale-flash` runs at the
-repository root with `PI_BLACKHOLE_PASSIVE=true`, `SYSTEM_SPEC_GATE_ENFORCE=0`
-and `AI_SESSION_CHILD=1` in the child environment, and declares
+repository root with `PI_BLACKHOLE_PASSIVE=true`, `SYSTEM_SPEC_GATE_ENFORCE=0`,
+`AI_SESSION_CHILD=1` and a bounded `OPENSCALE_SLOT_WAIT` (420 s cap; a shorter
+whole-second operator value is kept) in the child environment, and declares
 `budgetMultiplier: 2` so its effective hard budget and watchdog window are
 doubled and recorded in the result.
 
@@ -686,24 +713,40 @@ override replaces the leg.
 | `pi-openscale-flash` | `pi` resolves on `PATH`, `pi --version` reports `1.10.0`, `pi --help` confirms `-p`, `--offline`, `--model`, `--thinking` and `--mode`, and the `openscale-slot.sh` wrapper path resolves; `pi` starts only through that wrapper |
 
 The Vibe launch reads the `ai.mistral.vibe` keychain item for account
-`MISTRAL_API_KEY` before spawn, apart from the binary probe; a missing item
-refuses with exit `2` and names the item.
+`MISTRAL_API_KEY` before spawn, apart from the binary probe; a missing item or
+other probe failure refuses with exit `2` and names the item or the actual cause
+(see the Vibe key rule).
 
 ### Vibe key rule
 
 The Vibe key is read from the `ai.mistral.vibe` keychain item at spawn time,
-for a Vibe leg only, and into the child environment only. A missing item
-refuses before spawn with exit 2 and names `ai.mistral.vibe`. No key value
-reaches argv, stdout, stderr, the transcript, the result JSON or any evidence
-file; a serialized launch that carries the value is a defect.
+for a Vibe leg only, and into the child environment only. The probe is
+injectable for the hermetic suite. A missing item (`security` status `44` or a
+"could not be found" stderr) refuses before spawn with exit `2` and names
+`ai.mistral.vibe`; a missing `security` binary (`ENOENT`), a locked keychain
+("keychain is locked" or "user interaction is not allowed"), another
+`security` failure or an empty key output refuses with exit `2` and names the
+actual cause with status or stderr instead of reporting a missing item. No key
+value reaches argv, stdout, stderr, the transcript, the result JSON or any
+evidence file; every child stdout/stderr line is redacted of launch secret
+values before it is written, and a serialized launch that carries the value is a
+defect. The disposable `VIBE_HOME` and `run-*` scratch cwd are removed on every
+exit path.
 
 ### Pi slot cap
 
 Every Pi spawn goes through `openscale-slot.sh`; the runner builds no direct
 `pi` argv. The wrapper caps OpenScale at two concurrent requests machine-wide,
-so a benchmark that bypassed it could starve every other session. A wrapper
-exit `75` is recorded as `env_error` with `reason: "slot_timeout"`, is never
-`graded`, and the runner returns `75` so the cell can be retried later.
+so a benchmark that bypassed it could starve every other session. The Pi child
+environment sets `OPENSCALE_SLOT_WAIT` to a whole number of seconds capped at
+`420` — below the `480` s scenario watchdog — while keeping a shorter
+whole-second operator value, so slot contention returns exit `75` before the
+watchdog or budget kills the run. Only a wrapper no-slot timeout (exit `75`,
+stderr containing `openscale-slot: no slot free after`, no child stdout, no
+spawn error and no kill) is recorded as `env_error` with `reason:
+"slot_timeout"`, is never `graded`, and the runner returns `75` so the cell can
+be retried later. A child that exits `75` through the wrapper is classified by
+its own cause instead of being called a slot timeout.
 
 ### Effort rule
 
@@ -725,8 +768,11 @@ the command document itself, with its YAML frontmatter removed and `$ARGUMENTS`
 replaced by the scenario prompt. The leading instruction exists because a CLI
 can read an inlined command document as reference text and reply that no
 command is active; the body itself is unchanged. A missing command file exits 2
-before spawn and names the path. Every result carries `commandStart`, so a
-reader can tell host expansion from inlined workflow text.
+before spawn and names the path; `resolveCommandStart` resolves
+`invocation.command` under `.skilled/commands` and refuses with exit 2 before
+spawn, stating that the command path escapes `.skilled/commands`, any absolute
+path or `..` segment that leaves that directory. Every result carries
+`commandStart`, so a reader can tell host expansion from inlined workflow text.
 
 | Contract and leg | `commandStart` | Start |
 | --- | --- | --- |

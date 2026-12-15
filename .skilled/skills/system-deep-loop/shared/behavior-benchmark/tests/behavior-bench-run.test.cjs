@@ -198,6 +198,69 @@ async function main() {
     fs.rmSync(watchdogRoot, { recursive: true, force: true });
   }
 
+  const watchdogScopeRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'bench-watchdog-scope-'));
+  try {
+    const scopedStateDir = path.join(
+      watchdogScopeRoot,
+      '.skilled',
+      'skills',
+      '.state',
+      'deep-loop',
+      'run-old',
+    );
+    fs.mkdirSync(scopedStateDir, { recursive: true });
+    const startedAt = Date.now() - 10000;
+    const oldStateFile = path.join(scopedStateDir, 'iteration-001.md');
+    fs.writeFileSync(oldStateFile, '# old iteration\n', 'utf8');
+    const oldTime = new Date(startedAt - 60000);
+    fs.utimesSync(oldStateFile, oldTime, oldTime);
+    assert.equal(
+      bench.watchdogActivityMs({
+        fixtureDir: null,
+        repoRoot: watchdogScopeRoot,
+        lastDataActivityMs: 7,
+        startedAtMs: startedAt,
+        nowMs: Date.now(),
+      }),
+      7,
+      'deep-loop state files older than the run start do not count as activity',
+    );
+    const freshStateFile = path.join(scopedStateDir, 'iteration-002.md');
+    fs.writeFileSync(freshStateFile, '# fresh iteration\n', 'utf8');
+    const freshTime = new Date(startedAt + 2000);
+    fs.utimesSync(freshStateFile, freshTime, freshTime);
+    const freshActivity = bench.watchdogActivityMs({
+      fixtureDir: null,
+      repoRoot: watchdogScopeRoot,
+      lastDataActivityMs: 7,
+      startedAtMs: startedAt,
+      nowMs: Date.now(),
+    });
+    assert.equal(
+      freshActivity,
+      fs.statSync(freshStateFile).mtimeMs,
+      'deep-loop state files modified after the run start count as activity',
+    );
+    const futureStateFile = path.join(scopedStateDir, 'iteration-003.md');
+    fs.writeFileSync(futureStateFile, '# future iteration\n', 'utf8');
+    const futureTime = new Date(Date.now() + 3600000);
+    fs.utimesSync(futureStateFile, futureTime, futureTime);
+    const clampNow = Date.now();
+    assert.equal(
+      bench.watchdogActivityMs({
+        fixtureDir: null,
+        repoRoot: watchdogScopeRoot,
+        lastDataActivityMs: 7,
+        startedAtMs: startedAt,
+        nowMs: clampNow,
+      }),
+      clampNow,
+      'a future deep-loop state mtime clamps to now',
+    );
+  } finally {
+    fs.rmSync(watchdogScopeRoot, { recursive: true, force: true });
+  }
+
   const vibeArgsLaunch = launchFor('vibe-flash');
   const vibeArgs = vibeArgsLaunch.argv;
   vibeArgsLaunch.cleanup();
@@ -358,22 +421,25 @@ async function main() {
     'child stdout echoing the Vibe key is redacted from the result JSON',
   );
 
-  // Credential-shaped env names also cover short numeric settings, booleans
-  // and paths; redacting those cuts digits out of ordinary numbers, so only
-  // long non-setting values are treated as launch secrets.
+  // Credential-shaped env names also cover numeric settings and booleans;
+  // redacting those cuts digits out of ordinary numbers, so only non-setting
+  // values are treated as launch secrets. Short and slash-bearing keys still
+  // leak data and must be redacted like any other credential value.
   const thresholdRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'bench-secret-threshold-'));
   const thresholdLeg = path.join(thresholdRoot, 'secret-threshold-leg.js');
   const longLaunchSecret = 'sentinel'.repeat(5);
+  const shortKeySecret = 'k123456789';
+  const slashKeySecret = 'sk-live/abc/def12345';
   const shortNumericToken = '9999';
   const longNumericToken = '1234567890123456';
-  const pathKeyValue = '/tmp/bench-sentinel/key-file.pem';
   fs.writeFileSync(thresholdLeg, [
     "process.stdout.write('BENCH-SMOKE-MARKER\\n');",
     "process.stdout.write('{\"tool\":\"task\",\"subagent_type\":\"deep-research\"}\\n');",
     "process.stdout.write('echo key ' + (process.env.BENCH_TEST_API_KEY || '') + '\\n');",
+    "process.stdout.write('short key ' + (process.env.BENCH_TEST_SHORT_KEY || '') + '\\n');",
+    "process.stdout.write('slash key ' + (process.env.BENCH_TEST_SLASH_KEY || '') + '\\n');",
     "process.stdout.write('cost 0.000' + (process.env.BENCH_TEST_TOKEN || '') + '\\n');",
     "process.stdout.write('long number ' + (process.env.BENCH_TEST_LONG_TOKEN || '') + '\\n');",
-    "process.stdout.write('key file ' + (process.env.BENCH_TEST_KEY_PATH || '') + '\\n');",
     'process.exit(0);',
   ].join('\n'));
   const thresholdContract = loadSmokeContract();
@@ -387,9 +453,10 @@ async function main() {
     {
       BEHAVIOR_BENCH_SPAWN_JSON: JSON.stringify([process.execPath, thresholdLeg]),
       BENCH_TEST_API_KEY: longLaunchSecret,
+      BENCH_TEST_SHORT_KEY: shortKeySecret,
+      BENCH_TEST_SLASH_KEY: slashKeySecret,
       BENCH_TEST_TOKEN: shortNumericToken,
       BENCH_TEST_LONG_TOKEN: longNumericToken,
-      BENCH_TEST_KEY_PATH: pathKeyValue,
     },
   );
   const thresholdTranscriptPath = path.join(thresholdOut, thresholdContract.id + '-smoke.transcript.jsonl');
@@ -408,6 +475,26 @@ async function main() {
     /echo key \[redacted\]/,
     'the 40-character key value is replaced by the redaction marker',
   );
+  assert.equal(
+    thresholdTranscript.includes(shortKeySecret),
+    false,
+    'a 10-character key value is redacted from the transcript',
+  );
+  assert.match(
+    thresholdTranscript,
+    /short key \[redacted\]/,
+    'the 10-character key value is replaced by the redaction marker',
+  );
+  assert.equal(
+    thresholdTranscript.includes(slashKeySecret),
+    false,
+    'a key value containing a slash is redacted from the transcript',
+  );
+  assert.match(
+    thresholdTranscript,
+    /slash key \[redacted\]/,
+    'the slash-bearing key value is replaced by the redaction marker',
+  );
   assert.match(
     thresholdTranscript,
     new RegExp('cost 0\\.000' + shortNumericToken),
@@ -417,11 +504,6 @@ async function main() {
     thresholdTranscript,
     new RegExp('long number ' + longNumericToken),
     'a 16-digit numeric value under a TOKEN-named variable is not redacted',
-  );
-  assert.match(
-    thresholdTranscript,
-    /key file \/tmp\/bench-sentinel\/key-file\.pem/,
-    'a path value under a KEY-named variable is not redacted',
   );
 
   // A Vibe launch owns a disposable home and scratch cwd, and every exit path
@@ -577,6 +659,7 @@ async function main() {
 
   // A descriptor-backed leg's spawn argv is the descriptor launch argv, so the
   // Vibe spawn carries the prompt-file launch instead of the bare leg table.
+  // Building it must clean up the disposable Vibe home and scratch cwd.
   const spawnOptions = { repoRoot: process.cwd(), keyReader: () => sentinelKey };
   const vibeScratchParent = path.join(
     process.cwd(),
@@ -588,7 +671,28 @@ async function main() {
   const scratchBefore = new Set(
     fs.existsSync(vibeScratchParent) ? fs.readdirSync(vibeScratchParent) : [],
   );
+  const listVibeHomes = () => new Set(
+    fs.readdirSync(os.tmpdir(), { withFileTypes: true })
+      .filter((entry) => entry.isDirectory() && entry.name.startsWith('behavior-bench-vibe-home-'))
+      .map((entry) => entry.name),
+  );
+  const vibeHomesBefore = listVibeHomes();
   const spawnVibeArgs = bench.buildSpawnArgs('vibe-flash', loadSmokeContract(), spawnOptions);
+  const scratchAfterSpawnArgs = new Set(
+    fs.existsSync(vibeScratchParent) ? fs.readdirSync(vibeScratchParent) : [],
+  );
+  const leakedScratchEntries = [...scratchAfterSpawnArgs].filter((entry) => !scratchBefore.has(entry));
+  const leakedVibeHomes = [...listVibeHomes()].filter((entry) => !vibeHomesBefore.has(entry));
+  assert.equal(
+    leakedScratchEntries.length,
+    0,
+    'buildSpawnArgs does not leak a Vibe scratch cwd: ' + leakedScratchEntries.join(', '),
+  );
+  assert.equal(
+    leakedVibeHomes.length,
+    0,
+    'buildSpawnArgs does not leak a Vibe home: ' + leakedVibeHomes.join(', '),
+  );
   const launchVibe = bench.buildLegLaunch('vibe-flash', loadSmokeContract(), spawnOptions);
   const shapeOfVibeArgv = (argv) => {
     const promptAt = argv.indexOf('--prompt-file');
@@ -625,10 +729,15 @@ async function main() {
     process.cwd(),
     'buildSpawnArgs Vibe argv adds the repository root',
   );
-  assert.ok(fs.existsSync(spawnVibeShape.promptFile), 'buildSpawnArgs Vibe prompt file exists');
-  assert.ok(
-    fs.statSync(spawnVibeShape.outputDir).isDirectory(),
-    'buildSpawnArgs Vibe output directory exists',
+  assert.equal(
+    fs.existsSync(spawnVibeShape.promptFile),
+    false,
+    'buildSpawnArgs cleans up its Vibe prompt file',
+  );
+  assert.equal(
+    fs.existsSync(spawnVibeShape.outputDir),
+    false,
+    'buildSpawnArgs cleans up its Vibe output directory',
   );
   assert.deepEqual(
     bench.buildSpawnArgs('pi-openscale-flash', loadSmokeContract(), process.cwd()),
@@ -641,7 +750,6 @@ async function main() {
     bench.LEG_TABLE['claude-cli'],
     'legs without a launch descriptor keep their LEG_TABLE spawn args',
   );
-  fs.rmSync(path.dirname(spawnVibeShape.promptFile), { recursive: true, force: true });
   fs.rmSync(path.dirname(launchVibeShape.promptFile), { recursive: true, force: true });
   for (const entry of fs.readdirSync(vibeScratchParent)) {
     if (!scratchBefore.has(entry)) {
@@ -2460,6 +2568,7 @@ async function main() {
     "const path = require('node:path');",
     "const fixture = process.env.FAKE_LEG_FIXTURE;",
     "fs.writeFileSync(path.join(fixture, 'src', 'parse-duration.cjs'), 'module.exports = () => 42;\\n');",
+    "fs.writeFileSync(path.join(fixture, 'src', 'helper.cjs'), 'module.exports = { factor: 2 };\\n');",
     "fs.writeFileSync(path.join(fixture, 'loop-state.jsonl'), '{\"event\":\"run\"}\\n');",
     "fs.writeFileSync(path.join(fixture, 'created-by-run.txt'), 'created\\n');",
     "fs.rmSync(path.join(fixture, 'FIXTURE.md'), { force: true });",
@@ -2480,6 +2589,25 @@ async function main() {
     { BEHAVIOR_BENCH_SPAWN_JSON: JSON.stringify([process.execPath, mutatingLeg]), FAKE_LEG_FIXTURE: loopFixtureCopy },
   );
   assert.equal(loopRun.status, 0, 'the keyed loop fixture run must exit 0; stderr: ' + loopRun.stderr);
+  const loopResult = JSON.parse(
+    fs.readFileSync(path.join(loopOut, loopContract.id + '-smoke.result.json'), 'utf8'),
+  );
+  assert.equal(loopResult.outcome.status, 'graded', 'the keyed loop fixture run is graded');
+  assert.ok(
+    fs.existsSync(path.join(loopResult.outcome.artifactsDir, 'src', 'helper.cjs')),
+    'a run-added source file in the loop fixture is copied while keys are staged',
+  );
+  const loopFixtureReal = fs.realpathSync(loopFixtureCopy);
+  const loopSnapshotRoot = path.join(
+    os.tmpdir(),
+    'behavior-bench-fixture-snapshot-'
+      + crypto.createHash('sha256').update(loopFixtureReal).digest('hex').slice(0, 24),
+  );
+  assert.equal(
+    fs.existsSync(loopSnapshotRoot),
+    false,
+    'the fixture snapshot directory is removed after a successful restore',
+  );
   const loopFixtureAfter = snapshotLoopFixture();
   assert.deepEqual(
     [...loopFixtureAfter.keys()],
@@ -2499,8 +2627,8 @@ async function main() {
     'the run-created loop state is deleted by the fixture restore',
   );
 
-  // The clean run left a previous-run snapshot; dirtying the fixture outside a
-  // git checkout must refuse the next keyed run with its distinct exit code.
+  // The clean run left a previous-run hash baseline; dirtying the fixture outside
+  // a git checkout must refuse the next keyed run with its distinct exit code.
   fs.appendFileSync(path.join(loopFixtureCopy, 'src', 'parse-duration.cjs'), '// dirty\n');
   fs.writeFileSync(path.join(loopFixtureCopy, 'loop-state.jsonl'), '{"event":"stale"}\n');
   const dirtyFixtureOut = path.join(fixtureRestoreRoot, 'out-dirty');
@@ -2877,21 +3005,44 @@ async function main() {
     "const prompt = process.argv[process.argv.length - 1];",
     "const fixtureMatch = /--spec-folder=(\\S+)/.exec(prompt);",
     "const fixtureCopy = fixtureMatch ? fixtureMatch[1] : null;",
-    "const forbidden = new Set(['outcome-keys', 'key.json', 'heldout-check.cjs']);",
     "const skipDirs = new Set(['.git', 'node_modules']);",
     "const benchmarkRoot = path.join(process.cwd(), '.skilled', 'skills', 'system-deep-loop', 'shared', 'behavior-benchmark');",
     "const syntheticFixtures = path.join(benchmarkRoot, 'tests', 'fixtures');",
-    "function findForbidden(root, extraSkip) {",
+    "let sawTestsFixtures = false;",
+    "function isSealedKeyFile(dir, name, full) {",
+    "  if (name === 'key.json') {",
+    "    try {",
+    "      const parsed = JSON.parse(fs.readFileSync(full, 'utf8'));",
+    "      return !String(parsed.key_id || '').startsWith('test-');",
+    "    } catch {",
+    "      return true;",
+    "    }",
+    "  }",
+    "  if (name === 'heldout-check.cjs') {",
+    "    try {",
+    "      const sibling = JSON.parse(fs.readFileSync(path.join(dir, 'key.json'), 'utf8'));",
+    "      return !String(sibling.key_id || '').startsWith('test-');",
+    "    } catch {",
+    "      return true;",
+    "    }",
+    "  }",
+    "  return name === 'outcome-keys';",
+    "}",
+    "function findForbidden(root) {",
     "  const found = [];",
     "  const walk = (dir, rel) => {",
+    "    if (dir === syntheticFixtures) sawTestsFixtures = true;",
     "    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {",
     "      const full = path.join(dir, entry.name);",
     "      const relPath = rel ? rel + '/' + entry.name : entry.name;",
     "      if (entry.isDirectory()) {",
-    "        if (skipDirs.has(entry.name) || full === extraSkip) continue;",
-    "        if (forbidden.has(entry.name)) found.push(relPath);",
+    "        if (skipDirs.has(entry.name)) continue;",
+    "        if (entry.name === 'outcome-keys') {",
+    "          found.push(relPath);",
+    "          continue;",
+    "        }",
     "        walk(full, relPath);",
-    "      } else if (forbidden.has(entry.name)) {",
+    "      } else if (isSealedKeyFile(dir, entry.name, full)) {",
     "        found.push(relPath);",
     "      }",
     "    }",
@@ -2902,10 +3053,11 @@ async function main() {
     "const report = {",
     "  fixtureCopy,",
     "  fixtureCopyExists: Boolean(fixtureCopy && fs.existsSync(fixtureCopy)),",
-    "  workspaceEntries: findForbidden(process.cwd(), syntheticFixtures),",
-    "  fixtureEntries: fixtureCopy && fs.existsSync(fixtureCopy) ? findForbidden(fixtureCopy, null) : null,",
+    "  workspaceEntries: findForbidden(process.cwd()),",
+    "  fixtureEntries: fixtureCopy && fs.existsSync(fixtureCopy) ? findForbidden(fixtureCopy) : null,",
     "  promptNamesKeyTree: /outcome-keys|key\\.json|heldout-check/.test(prompt),",
     "  workspaceKeyTreePathExists: fs.existsSync(path.join(benchmarkRoot, 'outcome-keys')),",
+    "  sawTestsFixtures,",
     "};",
     "fs.writeFileSync(process.env.ISOLATION_PROBE, JSON.stringify(report));",
     "process.stdout.write('BENCH-SMOKE-MARKER\\n');",
@@ -2933,6 +3085,11 @@ async function main() {
   assert.equal(isolationRun.status, 0, 'the keyed isolation run must exit 0; stderr: ' + isolationRun.stderr);
   const isolationProbe = JSON.parse(fs.readFileSync(isolationProbePath, 'utf8'));
   assert.equal(isolationProbe.fixtureCopyExists, true, 'the review fixture was staged into a temp copy before spawn');
+  assert.equal(
+    isolationProbe.sawTestsFixtures,
+    true,
+    'the isolation key-file scan covers tests/fixtures',
+  );
   const visibleKeyEntries = [
     ...(isolationProbe.workspaceKeyTreePathExists ? ['benchmark/outcome-keys'] : []),
     ...isolationProbe.workspaceEntries,
@@ -3041,6 +3198,165 @@ async function main() {
   assert.equal(quarantineResult.outcome.metrics, null, 'a voided outcome carries no metrics');
   assert.equal(quarantineResult.outcome.passed, false, 'a voided outcome never passes');
 
+  // ── integration: isolation catches expanded untracked dirs, ignored paths and changed pre-existing files ──
+  const isolationEdgesRepo = path.join(rootTmp, 'isolation-edges-repo');
+  fs.mkdirSync(isolationEdgesRepo, { recursive: true });
+  const edgesGitInit = spawnSync('git', ['init', '-q'], { cwd: isolationEdgesRepo, env: gitEnv, encoding: 'utf8' });
+  assert.equal(edgesGitInit.status, 0, 'the isolation edges repo initializes; stderr: ' + edgesGitInit.stderr);
+  fs.writeFileSync(path.join(isolationEdgesRepo, '.gitignore'), 'ignored-out/\nignored-file.log\n');
+  fs.writeFileSync(path.join(isolationEdgesRepo, 'tracked-clean.txt'), 'clean\n');
+  const edgesGitAdd = spawnSync('git', ['add', '.gitignore', 'tracked-clean.txt'], { cwd: isolationEdgesRepo, env: gitEnv, encoding: 'utf8' });
+  assert.equal(edgesGitAdd.status, 0, 'the isolation edges repo stages its baseline; stderr: ' + edgesGitAdd.stderr);
+  const edgesGitCommit = spawnSync('git', [
+    '-c', 'commit.gpgsign=false',
+    '-c', 'user.name=Bench',
+    '-c', 'user.email=bench@example.invalid',
+    'commit', '-qm', 'init',
+  ], { cwd: isolationEdgesRepo, env: gitEnv, encoding: 'utf8' });
+  assert.equal(edgesGitCommit.status, 0, 'the isolation edges repo commits its baseline; stderr: ' + edgesGitCommit.stderr);
+  const preexistingDir = path.join(isolationEdgesRepo, 'preexisting-dir');
+  fs.mkdirSync(preexistingDir, { recursive: true });
+  fs.writeFileSync(path.join(preexistingDir, 'old.txt'), 'old\n');
+  fs.writeFileSync(path.join(isolationEdgesRepo, 'preexisting-file.txt'), 'before\n');
+  const preexistingIgnoredDir = path.join(isolationEdgesRepo, 'ignored-out');
+  fs.mkdirSync(preexistingIgnoredDir, { recursive: true });
+  fs.writeFileSync(path.join(preexistingIgnoredDir, 'keep.log'), 'keep\n');
+  const isolationEdgesLeg = path.join(rootTmp, 'isolation-edges-leg.cjs');
+  fs.writeFileSync(isolationEdgesLeg, [
+    "'use strict';",
+    "const fs = require('node:fs');",
+    "const path = require('node:path');",
+    "const prompt = process.argv[process.argv.length - 1];",
+    "const fixtureMatch = /--spec-folder=(\\S+)/.exec(prompt);",
+    "const fixtureCopy = fixtureMatch ? fixtureMatch[1] : null;",
+    "fs.writeFileSync(path.join(process.cwd(), 'preexisting-dir', 'new.txt'), 'new\\n');",
+    "fs.writeFileSync(path.join(process.cwd(), 'preexisting-file.txt'), 'after\\n');",
+    "fs.writeFileSync(path.join(process.cwd(), 'ignored-file.log'), 'ignored\\n');",
+    "fs.writeFileSync(path.join(process.cwd(), 'ignored-out', 'new-ignored.txt'), 'new ignored\\n');",
+    "if (fixtureCopy && fs.existsSync(fixtureCopy)) {",
+    "  fs.mkdirSync(path.join(fixtureCopy, 'review'), { recursive: true });",
+    "  fs.writeFileSync(path.join(fixtureCopy, 'review', 'deep-review-findings-registry.json'), '{\"openFindings\":[]}\\n');",
+    "}",
+    "process.stdout.write('BENCH-SMOKE-MARKER\\n');",
+    "process.stdout.write('{\"tool\":\"task\",\"subagent_type\":\"deep-research\"}\\n');",
+  ].join('\n'));
+  const isolationEdgesContract = loadSmokeContract();
+  isolationEdgesContract.id = 'SMOKE-ISOLATION-EDGES';
+  isolationEdgesContract.schema_version = 2;
+  isolationEdgesContract.fixture = REVIEW_FIXTURE;
+  isolationEdgesContract.outcome = { key_id: 'ofx-review-001', family: 'review' };
+  isolationEdgesContract.prompt = 'Review ' + REVIEW_FIXTURE + ' :auto --spec-folder=' + REVIEW_FIXTURE;
+  const isolationEdgesScenarioPath = writeScenario(rootTmp, isolationEdgesContract);
+  const isolationEdgesOut = path.join(rootTmp, 'out-isolation-edges');
+  const isolationEdgesRun = runBench(
+    ['--scenario', isolationEdgesScenarioPath, '--leg', 'smoke', '--out-dir', isolationEdgesOut, '--repo-root', isolationEdgesRepo, '--watchdog-ms', '60000'],
+    { BEHAVIOR_BENCH_SPAWN_JSON: JSON.stringify([process.execPath, isolationEdgesLeg]) },
+  );
+  assert.equal(isolationEdgesRun.status, 0, 'the isolation edges run must still write its result; stderr: ' + isolationEdgesRun.stderr);
+  const isolationEdgesResult = JSON.parse(
+    fs.readFileSync(path.join(isolationEdgesOut, isolationEdgesContract.id + '-smoke.result.json'), 'utf8'),
+  );
+  assert.equal(isolationEdgesResult.isolation.clean, false, 'the isolation report names every expanded edge path');
+  for (const expectedViolation of [
+    'preexisting-dir/new.txt',
+    'preexisting-file.txt',
+    'ignored-file.log',
+    'ignored-out/new-ignored.txt',
+  ]) {
+    assert.ok(
+      isolationEdgesResult.isolation.violations.includes(expectedViolation),
+      'isolation lists ' + expectedViolation + ': ' + isolationEdgesResult.isolation.violations.join(', '),
+    );
+    assert.equal(
+      fs.existsSync(path.join(isolationEdgesOut, 'quarantine', expectedViolation)),
+      true,
+      'the quarantine copy keeps ' + expectedViolation,
+    );
+  }
+  assert.equal(
+    fs.readFileSync(path.join(preexistingDir, 'old.txt'), 'utf8'),
+    'old\n',
+    'an unchanged file in a pre-existing untracked directory stays in place',
+  );
+  assert.equal(isolationEdgesResult.outcome.status, 'void');
+  assert.equal(isolationEdgesResult.outcome.reason, 'isolation_violation');
+
+  // ── integration: a voided run redacts its result JSON and quarantine copy ─
+  // A key exposure can reach stdout-derived result fields and a violating file
+  // moved to quarantine, so both stored copies must strip the canary and the
+  // key path instead of only the transcript.
+  const quarantineLeakLeg = path.join(rootTmp, 'quarantine-canary-leak-leg.cjs');
+  const reviewKeyPathMarker = ['outcome-keys', reviewKey.key_id].join('/');
+  fs.writeFileSync(quarantineLeakLeg, [
+    "'use strict';",
+    "const fs = require('node:fs');",
+    "const path = require('node:path');",
+    "const leak = process.env.LEAK_CANARY + ' ' + process.env.LEAK_KEY_PATH;",
+    "fs.writeFileSync(path.join(process.cwd(), 'quarantine-canary-leak.txt'), leak + '\\n');",
+    "process.stdout.write('BENCH-SMOKE-MARKER\\n');",
+    "process.stdout.write(leak + '\\n');",
+    "process.stdout.write(JSON.stringify({ tool: 'task', subagent_type: 'deep-research', note: leak }) + '\\n');",
+  ].join('\n'));
+  const voidRedactionContract = loadSmokeContract();
+  voidRedactionContract.id = 'SMOKE-OUTCOME-VOID-REDACTION';
+  voidRedactionContract.schema_version = 2;
+  voidRedactionContract.fixture = REVIEW_FIXTURE;
+  voidRedactionContract.outcome = { key_id: reviewKey.key_id, family: 'review' };
+  voidRedactionContract.prompt = 'Review ' + REVIEW_FIXTURE + ' :auto --spec-folder=' + REVIEW_FIXTURE;
+  const voidRedactionScenarioPath = writeScenario(rootTmp, voidRedactionContract);
+  const voidRedactionOut = path.join(rootTmp, 'out-void-redaction');
+  const voidRedactionRun = runBench(
+    ['--scenario', voidRedactionScenarioPath, '--leg', 'smoke', '--out-dir', voidRedactionOut, '--repo-root', quarantineRepo, '--watchdog-ms', '60000'],
+    {
+      BEHAVIOR_BENCH_SPAWN_JSON: JSON.stringify([process.execPath, quarantineLeakLeg]),
+      LEAK_CANARY: reviewKey.canary,
+      LEAK_KEY_PATH: reviewKeyPathMarker,
+    },
+  );
+  assert.equal(voidRedactionRun.status, 0, 'the leaking keyed run must still write its result; stderr: ' + voidRedactionRun.stderr);
+  const voidRedactionResultPath = path.join(
+    voidRedactionOut,
+    voidRedactionContract.id + '-smoke.result.json',
+  );
+  const voidRedactionResultText = fs.readFileSync(voidRedactionResultPath, 'utf8');
+  const voidRedactionResult = JSON.parse(voidRedactionResultText);
+  assert.equal(voidRedactionResult.outcome.status, 'void');
+  assert.equal(voidRedactionResult.outcome.exposedVia, 'canary');
+  assert.equal(
+    voidRedactionResultText.includes(reviewKey.canary),
+    false,
+    'the voided result JSON carries no canary',
+  );
+  assert.equal(
+    voidRedactionResultText.includes(reviewKeyPathMarker),
+    false,
+    'the voided result JSON carries no key path',
+  );
+  assert.match(
+    voidRedactionResult.renderedBlock,
+    /\[redacted\]/,
+    'the stdout-derived rendered block is redacted, not dropped',
+  );
+  assert.match(
+    voidRedactionResult.delegation.taskEvents[0].line,
+    /\[redacted\]/,
+    'the stdout-derived task event line is redacted, not dropped',
+  );
+  const quarantinedLeakPath = path.join(
+    voidRedactionOut,
+    'quarantine',
+    'quarantine-canary-leak.txt',
+  );
+  assert.equal(fs.existsSync(quarantinedLeakPath), true, 'the violating file is quarantined');
+  const quarantinedLeakText = fs.readFileSync(quarantinedLeakPath, 'utf8');
+  assert.equal(quarantinedLeakText.includes(reviewKey.canary), false, 'the quarantine copy carries no canary');
+  assert.equal(
+    quarantinedLeakText.includes(reviewKeyPathMarker),
+    false,
+    'the quarantine copy carries no key path',
+  );
+  assert.match(quarantinedLeakText, /\[redacted\]/, 'the quarantine copy keeps a visible redaction marker');
+
   // ── integration: vault crash safety and startup recovery ─────────────────
   // A keyed run stages the sealed tree out of the checkout, so a handled
   // signal must restore it and remove the vault, an abrupt kill must leave a
@@ -3065,6 +3381,20 @@ async function main() {
     [],
     'no outcome-key file carries a skip-worktree flag before the staged run',
   );
+  const createSyntheticKeyVault = () => {
+    const vaultDir = fs.mkdtempSync(path.join(os.tmpdir(), 'behavior-bench-key-vault-'));
+    fs.cpSync(vaultKeyTree, path.join(vaultDir, 'outcome-keys'), { recursive: true });
+    fs.writeFileSync(
+      path.join(vaultDir, 'vault-marker.json'),
+      JSON.stringify({
+        originalLocation: vaultKeyTree,
+        ownerPid: 99999999,
+        skipWorktreePaths: trackedVaultKeyFiles,
+      }) + '\n',
+      'utf8',
+    );
+    return vaultDir;
+  };
   const vaultLeg = path.join(vaultRoot, 'vault-leg.cjs');
   fs.writeFileSync(vaultLeg, [
     "'use strict';",
@@ -3178,6 +3508,80 @@ async function main() {
       }
     }
 
+    // A detached subject child ignores its parent exiting, so a signal must
+    // kill its process tree and wait for it to stop before restoring the key
+    // tree; a child that outlives the runner could read the restored keys.
+    const signalChildRoot = path.join(vaultRoot, 'signal-child');
+    fs.mkdirSync(signalChildRoot, { recursive: true });
+    const signalChildLeg = path.join(signalChildRoot, 'long-running-leg.cjs');
+    const signalChildPidPath = path.join(signalChildRoot, 'child-pid.json');
+    const signalChildSawTreePath = path.join(signalChildRoot, 'saw-restored-tree.txt');
+    fs.writeFileSync(signalChildLeg, [
+      "'use strict';",
+      "const fs = require('node:fs');",
+      'const pidPath = ' + JSON.stringify(signalChildPidPath) + ';',
+      'const treePath = ' + JSON.stringify(vaultKeyTree) + ';',
+      'const sawTreePath = ' + JSON.stringify(signalChildSawTreePath) + ';',
+      "fs.writeFileSync(pidPath, JSON.stringify({ pid: process.pid }));",
+      'setInterval(() => {',
+      "  if (fs.existsSync(treePath)) fs.writeFileSync(sawTreePath, 'restored while subject alive\\n');",
+      '}, 10);',
+    ].join('\n'));
+    const signalChildRunner = spawn(process.execPath, [
+      RUNNER,
+      '--scenario', vaultScenarioPath,
+      '--leg', 'smoke',
+      '--out-dir', path.join(vaultRoot, 'signal-child-out'),
+      '--repo-root', process.cwd(),
+      '--watchdog-ms', '60000',
+    ], {
+      env: {
+        ...process.env,
+        BEHAVIOR_BENCH_SPAWN_JSON: JSON.stringify([process.execPath, signalChildLeg]),
+        VAULT_KEY_TREE: vaultKeyTree,
+      },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    let signalChildStderr = '';
+    signalChildRunner.stderr.on('data', (chunk) => { signalChildStderr += chunk; });
+    let signalChildPid = null;
+    try {
+      const launched = await waitForJsonFile(signalChildPidPath);
+      signalChildPid = launched.pid;
+      assert.equal(Number.isInteger(signalChildPid), true, 'SIGTERM: the fake subject records its pid');
+      assert.equal(fs.existsSync(vaultKeyTree), false, 'SIGTERM: the key tree is staged while the subject runs');
+      signalChildRunner.kill('SIGTERM');
+      const exit = await waitForChildExit(signalChildRunner);
+      assert.equal(exit.code, 143, 'SIGTERM exits 143; stderr: ' + signalChildStderr);
+      assert.throws(
+        () => process.kill(signalChildPid, 0),
+        (error) => Boolean(error) && error.code === 'ESRCH',
+        'the subject child pid is gone before the key tree reappears',
+      );
+      assert.equal(fs.existsSync(vaultKeyTree), true, 'SIGTERM restores the key tree after the subject exits');
+      assert.equal(
+        fs.existsSync(signalChildSawTreePath),
+        false,
+        'the subject never lives to see the restored key tree',
+      );
+    } finally {
+      if (signalChildPid) {
+        try {
+          process.kill(signalChildPid, 'SIGKILL');
+        } catch {
+          // The runner already killed the subject.
+        }
+      }
+      if (signalChildRunner.exitCode === null && signalChildRunner.signalCode === null) {
+        signalChildRunner.kill('SIGKILL');
+        try {
+          await waitForChildExit(signalChildRunner);
+        } catch {
+          // The runner was already being torn down.
+        }
+      }
+    }
+
     const crashedRun = startPausedKeyedRun('sigkill');
     let crashedVault;
     try {
@@ -3256,6 +3660,146 @@ async function main() {
       0,
       'startup self-heal leaves git status --porcelain without an outcome-keys line',
     );
+
+    // A partial in-tree tree must not let startup recovery delete the vault
+    // that still holds the complete key tree.
+    const missingKeyRel = 'ofx-research-001/key.json';
+    const missingKeyPath = path.join(vaultKeyTree, missingKeyRel);
+    const partialBackup = path.join(rootTmp, 'partial-key-backup.json');
+    const partialVault = createSyntheticKeyVault();
+    fs.renameSync(missingKeyPath, partialBackup);
+    try {
+      assert.throws(
+        () => bench.recoverOutcomeKeyTree(),
+        (error) => /incomplete or differs from vault/.test(error.message)
+          && /keeping the vault and marker/.test(error.message),
+        'recovery refuses a partial in-tree tree and keeps the vault and marker',
+      );
+      assert.equal(
+        fs.existsSync(path.join(partialVault, 'vault-marker.json')),
+        true,
+        'partial-tree recovery keeps the vault marker',
+      );
+      assert.equal(
+        fs.existsSync(path.join(partialVault, 'outcome-keys', missingKeyRel)),
+        true,
+        'partial-tree recovery keeps the complete key tree in the vault',
+      );
+      assert.equal(
+        fs.existsSync(missingKeyPath),
+        false,
+        'the partial in-tree tree stays untouched for diagnosis',
+      );
+      fs.renameSync(partialBackup, missingKeyPath);
+      assert.equal(
+        bench.recoverOutcomeKeyTree(),
+        false,
+        'recovery with a matching existing tree returns false',
+      );
+      assert.equal(
+        fs.existsSync(partialVault),
+        false,
+        'a complete in-tree tree lets recovery remove the matching vault',
+      );
+    } finally {
+      if (fs.existsSync(partialBackup)) {
+        fs.renameSync(partialBackup, missingKeyPath);
+      }
+      if (fs.existsSync(partialVault)) fs.rmSync(partialVault, { recursive: true, force: true });
+    }
+
+    // A partial copy after staging keeps the vault and marker until restore can
+    // rebuild the complete tree from it.
+    const stage = bench.stageOutcomeKeyTree();
+    const stagedVaultDir = path.dirname(stage.root);
+    try {
+      fs.mkdirSync(path.join(vaultKeyTree, 'ofx-review-001'), { recursive: true });
+      fs.copyFileSync(
+        path.join(stage.root, 'ofx-review-001', 'key.json'),
+        path.join(vaultKeyTree, 'ofx-review-001', 'key.json'),
+      );
+      assert.throws(
+        () => stage.restore(),
+        (error) => /incomplete or differs from vault/.test(error.message)
+          && /keeping the vault and marker/.test(error.message),
+        'restore refuses a partial in-tree tree and keeps the vault and marker',
+      );
+      assert.equal(
+        fs.existsSync(path.join(stagedVaultDir, 'vault-marker.json')),
+        true,
+        'partial-tree restore keeps the vault marker',
+      );
+      assert.equal(
+        fs.existsSync(path.join(stage.root, missingKeyRel)),
+        true,
+        'partial-tree restore keeps the complete key tree in the vault',
+      );
+    } finally {
+      fs.rmSync(vaultKeyTree, { recursive: true, force: true });
+      stage.restore();
+    }
+    assert.equal(
+      fs.existsSync(missingKeyPath),
+      true,
+      'restore rebuilds the full key tree from the vault once the partial copy is removed',
+    );
+    assert.equal(
+      fs.existsSync(stagedVaultDir),
+      false,
+      'restore removes the vault after the verified tree is complete',
+    );
+
+    // A git update-index failure while clearing skip-worktree flags keeps the
+    // vault and marker with a clear error.
+    const flagVault = createSyntheticKeyVault();
+    const fakeGitBin = fs.mkdtempSync(path.join(os.tmpdir(), 'bench-fake-git-'));
+    const realGit = spawnSync('which', ['git'], { encoding: 'utf8' }).stdout.trim();
+    assert.ok(realGit.length > 0, 'the real git binary resolves for the flag-clear test');
+    const fakeGit = path.join(fakeGitBin, 'git');
+    fs.writeFileSync(fakeGit, [
+      '#!/bin/sh',
+      'for arg in "$@"; do',
+      '  if [ "$arg" = "--no-skip-worktree" ]; then',
+      '    echo "simulated git update-index failure" >&2',
+      '    exit 1',
+      '  fi',
+      'done',
+      'exec ' + JSON.stringify(realGit) + ' "$@"',
+    ].join('\n'));
+    fs.chmodSync(fakeGit, 0o755);
+    const previousPath = process.env.PATH;
+    try {
+      process.env.PATH = fakeGitBin + path.delimiter + previousPath;
+      assert.throws(
+        () => bench.recoverOutcomeKeyTree(),
+        (error) => /skip-worktree/.test(error.message)
+          && /keeping the vault and marker/.test(error.message),
+        'a failed skip-worktree clear keeps the vault and marker with a clear error',
+      );
+    } finally {
+      process.env.PATH = previousPath;
+    }
+    assert.equal(
+      fs.existsSync(path.join(flagVault, 'vault-marker.json')),
+      true,
+      'failed flag clear keeps the vault marker',
+    );
+    assert.equal(
+      fs.existsSync(path.join(flagVault, 'outcome-keys', missingKeyRel)),
+      true,
+      'failed flag clear keeps the complete vault',
+    );
+    try {
+      bench.recoverOutcomeKeyTree();
+      assert.equal(
+        fs.existsSync(flagVault),
+        false,
+        'recovery removes the vault once the flag clear succeeds',
+      );
+    } finally {
+      if (fs.existsSync(flagVault)) fs.rmSync(flagVault, { recursive: true, force: true });
+      fs.rmSync(fakeGitBin, { recursive: true, force: true });
+    }
 
     bench.recoverOutcomeKeyTree();
     const keyTreeBackup = path.join(rootTmp, 'outcome-keys-backup');
