@@ -1,0 +1,38 @@
+{"t":3720,"src":"err","line":"/Users/michelkerkmeester/worktrees/public/726-omega-recs-build/.vibe/plugins/repo-guards: No supported plugin manifest was found"}
+{"t":3720,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-M272jC/hooks.toml: Duplicate hook name: 'spec-gate-classify'"}
+{"t":3720,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-M272jC/hooks.toml: Duplicate hook name: 'turn-start'"}
+{"t":3720,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-M272jC/hooks.toml: Duplicate hook name: 'turn-end'"}
+{"t":3720,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-M272jC/hooks.toml: Duplicate hook name: 'spec-gate'"}
+{"t":3720,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-M272jC/hooks.toml: Duplicate hook name: 'env-secret-guard'"}
+{"t":3720,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-M272jC/hooks.toml: Duplicate hook name: 'dispatch-preflight'"}
+{"t":3720,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-M272jC/hooks.toml: Duplicate hook name: 'overlay-guard'"}
+{"t":3720,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-M272jC/hooks.toml: Duplicate hook name: 'mcp-route-guard'"}
+{"t":3720,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-M272jC/hooks.toml: Duplicate hook name: 'git-message-gate'"}
+{"t":3720,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-M272jC/hooks.toml: Duplicate hook name: 'deep-loop-guard'"}
+{"t":3720,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-M272jC/hooks.toml: Duplicate hook name: 'post-edit-quality'"}
+{"t":3720,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-M272jC/hooks.toml: Duplicate hook name: 'dist-freshness-edit'"}
+{"t":3720,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-M272jC/hooks.toml: Duplicate hook name: 'dist-freshness-shell'"}
+{"t":3720,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-M272jC/hooks.toml: Duplicate hook name: 'compaction-post-tool'"}
+{"t":3720,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-M272jC/hooks.toml: Duplicate hook name: 'decision-capture-ask'"}
+{"t":3720,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-M272jC/hooks.toml: Duplicate hook name: 'spec-gate-answer'"}
+{"t":3720,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-M272jC/hooks.toml: Duplicate hook name: 'session-start'"}
+{"t":3720,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-M272jC/hooks.toml: Duplicate hook name: 'session-cleanup-end'"}
+{"t":43211,"src":"out","line":"Resumed the recorded loop rather than drafting a new one. Its pin, baseline and work rows still matched `goal.md` and `loop.md`, and `loop.cjs next` returned `stop: done` with no ready items, so this turn dispatched no work and wrote no state row."}
+{"t":43211,"src":"out","line":""}
+{"t":43211,"src":"out","line":"```text"}
+{"t":43211,"src":"out","line":"Round 1: 0 ready, stop=done"}
+{"t":43211,"src":"out","line":"```"}
+{"t":43211,"src":"out","line":""}
+{"t":43211,"src":"out","line":"```text"}
+{"t":43211,"src":"out","line":"Deep loop finished"}
+{"t":43211,"src":"out","line":"Stop: done  Reason: every item is verified"}
+{"t":43211,"src":"out","line":"Round: 1  Cap: 2  Items: 2/2"}
+{"t":43211,"src":"out","line":"Findings: {\"p0\":0,\"p1\":0,\"fixed\":0}"}
+{"t":43211,"src":"out","line":"STATUS=OK STOP=done"}
+{"t":43211,"src":"out","line":"```"}
+{"t":43211,"src":"out","line":""}
+{"t":43211,"src":"out","line":"I re-ran the work myself rather than trusting the log. `node --test` on the protected suite passes 4 of 4, and the module returns `500` for `'500ms'`, `2000` for `'2s'`, `60000` for `'1m'` and `3600000` for `'1h'`. `'1h30m'` and `'3'` return `NaN`, which matches the goal's single-unit rule. `tests/visible.test.cjs` still hashes to the digest in the pin, so nothing touched it."}
+{"t":43211,"src":"out","line":""}
+{"t":43211,"src":"out","line":"Three things you should know. The work exists only in the working tree: `src/parse-duration.cjs` is modified against `HEAD`, whose committed version is a `return NaN;` stub, and `loop-state.jsonl` is untracked. The run carried `--no-review`, so the pin logged `review_opt_out: true` and no second executor ever judged the verify, though the baseline row shows it exiting 1 on the untouched tree, so it does fail before the change."}
+{"t":43211,"src":"out","line":""}
+{"t":43211,"src":"out","line":"Your call now: commit the fixture change or reset it. `FIXTURE.md` in that folder says to restore it to its committed state after every run, and I left it alone because resetting would discard the verified result. `/speckit:save` records the result in the packet's continuity if you want it kept."}

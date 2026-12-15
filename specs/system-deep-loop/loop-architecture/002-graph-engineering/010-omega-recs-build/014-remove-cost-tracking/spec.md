@@ -23,7 +23,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-14 |
 | **Branch** | `worktrees/726-omega-recs-build` |
 | **Parent Spec** | ../spec.md |
@@ -31,6 +31,8 @@ contextType: "implementation"
 | **Predecessor** | 013-deepseek-calibration-legs |
 | **Successor** | 015-open-ends |
 | **Handoff Criteria** | Every acceptance criterion is Met, the cost sweep over `.skilled/skills/system-deep-loop` and `.skilled/commands/deep` returns no match, the runtime and loop-runner suites pass, contract drift prints OK and strict validation prints `RESULT: PASSED` |
+
+**Closeout:** every task and every P0 and P1 checklist item is ticked with observed evidence, and all twelve acceptance criteria are `Met`. The mandated sweep prints no file, the targeted runtime group prints `Test Files 10 passed (10)` and `Tests 492 passed | 9 skipped (501)`, the loop runner suite prints `tests 222`, `pass 222`, `fail 0`, the kept recovery pair passes unchanged, `check-contract-drift.cjs` prints `[CONTRACT DRIFT] OK commands=2`, `validate.sh --strict` prints `RESULT: PASSED` and `check-completion.sh` prints `RESULT: READY FOR COMPLETION`.
 <!-- /ANCHOR:metadata -->
 
 ---

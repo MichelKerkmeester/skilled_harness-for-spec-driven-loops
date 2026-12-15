@@ -94,11 +94,11 @@ Two shell variables shorten the commands below. `DL` is `.skilled/skills/system-
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] The sweep prints no file over `.skilled/skills/system-deep-loop` and `.skilled/commands/deep`
-- [ ] The runtime and loop-runner suites pass and `check-contract-drift.cjs` prints OK
-- [ ] Strict validation prints `RESULT: PASSED`
+- [x] All tasks marked `[x]` (T001 to T028 are `[x]`; re-read on 2026-12-15)
+- [x] No `[B]` blocked tasks remaining (no task line carries `[B]`)
+- [x] The sweep prints no file over `.skilled/skills/system-deep-loop` and `.skilled/commands/deep` (`rg -l -i ...` printed no line and exited 1 on 2026-12-15)
+- [x] The runtime and loop-runner suites pass and `check-contract-drift.cjs` prints OK (target group `Test Files 10 passed (10)` and `Tests 492 passed | 9 skipped (501)`; loop `tests 222`, `pass 222`, `fail 0`; `[CONTRACT DRIFT] OK commands=2`)
+- [x] Strict validation prints `RESULT: PASSED` (`validate.sh --strict` printed `RESULT: PASSED`; `check-completion.sh` printed `RESULT: READY FOR COMPLETION`)
 <!-- /ANCHOR:completion -->
 
 ---
@@ -132,9 +132,9 @@ A blocked task gets `[B]` and a one-line reason naming the file, dependency or c
 <!-- ANCHOR:pre-impl -->
 ## Pre-Implementation
 
-- [ ] CHK-001 [P0] The 44-file survey is saved in `scratch/sweep.txt` before the first edit. Verify: `wc -l < specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/014-remove-cost-tracking/scratch/sweep.txt` prints `44`.
-- [ ] CHK-002 [P0] The targeted runtime and runner baselines are recorded in `scratch/baseline.txt` before the first edit. Verify: the file holds the `Tests` line from T002 and the `tests`, `pass` and `fail` lines from the runner.
-- [ ] CHK-003 [P1] The phase 007 cap code and phases 008 to 012 provider cost code are present. Verify: T003 prints both paths and the three workflow steps.
+- [x] CHK-001 [P0] The 44-file survey is saved in `scratch/sweep.txt` before the first edit. Verify: `wc -l < specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/014-remove-cost-tracking/scratch/sweep.txt` prints `44`. [EVIDENCE: 2026-12-15 `wc -l < .../scratch/sweep.txt` printed `44`, and `ls -A .../scratch` lists `.gitkeep`, `baseline.txt` and `sweep.txt`.]
+- [x] CHK-002 [P0] The targeted runtime and runner baselines are recorded in `scratch/baseline.txt` before the first edit. Verify: the file holds the `Tests` line from T002 and the `tests`, `pass` and `fail` lines from the runner. [EVIDENCE: read on 2026-12-15: the file holds `Test Files  10 passed (10)`, `Tests  502 passed | 9 skipped (511)` and the runner lines `tests 222`, `pass 222`, `fail 0`.]
+- [x] CHK-003 [P1] The phase 007 cap code and phases 008 to 012 provider cost code are present. Verify: T003 prints both paths and the three workflow steps. [EVIDENCE: T003 recorded `ls` printing both cap paths at exit 0 and `rg -c` printing `4` for the three step definitions plus one prose mention, so all anchors were present before deletion (historical pre-edit check).]
 <!-- /ANCHOR:pre-impl -->
 
 ---
@@ -142,10 +142,10 @@ A blocked task gets `[B]` and a one-line reason naming the file, dependency or c
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] `node --check` exits 0 for every edited CommonJS script. Verify: `node --check` over `run-index.cjs`, `dispatch-iteration.cjs`, `fanout-run.cjs`, `fanout-merge.cjs`, `fanout-salvage.cjs`, `bench-fanout-overhead.cjs`, `loop.cjs` and `lifecycle-taxonomy.cjs` exits 0.
-- [ ] CHK-011 [P0] The runtime type check exits 0. Verify: `npm --prefix DL/runtime run typecheck` exits 0 with no diagnostics.
-- [ ] CHK-012 [P1] No new comment carries a task id, requirement id, finding id or spec path. Verify: the comment-hygiene checker over every edited code file prints no violation.
-- [ ] CHK-013 [P1] Every edited YAML file still parses. Verify: `python3 -c "import yaml,sys; [yaml.safe_load(open(p)) for p in sys.argv[1:]]" .skilled/commands/deep/assets/deep-research.yaml .skilled/commands/deep/assets/deep-review.yaml` exits 0.
+- [x] CHK-010 [P0] `node --check` exits 0 for every edited CommonJS script. Verify: `node --check` over `run-index.cjs`, `dispatch-iteration.cjs`, `fanout-run.cjs`, `fanout-merge.cjs`, `fanout-salvage.cjs`, `bench-fanout-overhead.cjs`, `loop.cjs` and `lifecycle-taxonomy.cjs` exits 0. [EVIDENCE: 2026-12-15 `node --check` over those eight scripts exited 0 with no output.]
+- [x] CHK-011 [P0] The runtime type check exits 0. Verify: `npm --prefix DL/runtime run typecheck` exits 0 with no diagnostics. [EVIDENCE: 2026-12-15 `npm --prefix .skilled/skills/system-deep-loop/runtime run typecheck` exited 0 with no diagnostics.]
+- [x] CHK-012 [P1] No new comment carries a task id, requirement id, finding id or spec path. Verify: the comment-hygiene checker over every edited code file prints no violation. [EVIDENCE: 2026-12-15 `rg -n "(T0[0-9]{2}|REQ-|ADR-|specs/)"` over the eight edited scripts printed nothing, and `validate.sh --strict` prints `COMMENT_HYGIENE_MARKER: No ephemeral comment-hygiene markers found`.]
+- [x] CHK-013 [P1] Every edited YAML file still parses. Verify: `python3 -c "import yaml,sys; [yaml.safe_load(open(p)) for p in sys.argv[1:]]" .skilled/commands/deep/assets/deep-research.yaml .skilled/commands/deep/assets/deep-review.yaml` exits 0. [EVIDENCE: 2026-12-15 the YAML parse of both workflow assets exited 0.]
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -153,11 +153,11 @@ A blocked task gets `[B]` and a one-line reason naming the file, dependency or c
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] REQ-001 is met: the cap module, CLI, config key, workflow steps and stop value are gone. Verify: T004, T005, T006 and T007 print their empty results and their tests pass.
-- [ ] CHK-021 [P0] REQ-002 is met: no provider dollar figure is written or read. Verify: T011 to T018 print their empty results and their tests pass.
-- [ ] CHK-022 [P1] REQ-003 is met: the taxonomy and both YAML enum lists agree without `maxCostReached`. Verify: the two parity tests pass in T023.
-- [ ] CHK-023 [P1] REQ-004 and REQ-006 are met: the docs, playbook, catalogs and contracts are clean and the sweep is empty. Verify: T020 and T022 print their expected results.
-- [ ] CHK-024 [P0] REQ-005 is met: the state-log digest and retry lineage still pass. Verify: T027 exits 0 and prints their wiring.
+- [x] CHK-020 [P0] REQ-001 is met: the cap module, CLI, config key, workflow steps and stop value are gone. Verify: T004, T005, T006 and T007 print their empty results and their tests pass. [EVIDENCE: 2026-12-15 `ls` exited 1 on `run-cost-budget.ts`, `cost-budget.cjs` and `run-cost-budget.vitest.ts`; `grep -c "maxCostUsd"` printed `0`; the two YAML files had no `maxCost`, `costUnknown`, `cost-budget` or cost-step match; the lifecycle taxonomy and YAML parity tests passed in the target group (`Test Files 10 passed (10)`, `Tests 492 passed | 9 skipped (501)`).]
+- [x] CHK-021 [P0] REQ-002 is met: no provider dollar figure is written or read. Verify: T011 to T018 print their empty results and their tests pass. [EVIDENCE: 2026-12-15 the scoped `rg` checks over fan-out run and merge, dispatch, executor config, salvage, bench and run-index printed nothing and exited 1; the target ten-file group printed `Test Files 10 passed (10)` and `Tests 492 passed | 9 skipped (501)` at exit 0.]
+- [x] CHK-022 [P1] REQ-003 is met: the taxonomy and both YAML enum lists agree without `maxCostReached`. Verify: the two parity tests pass in T023. [EVIDENCE: 2026-12-15 `rg -n -e maxCostReached -e costUnknown` over both trees printed nothing and exited 1, and `lifecycle-taxonomy.vitest.ts` plus `lifecycle-taxonomy-yaml-parity.vitest.ts` passed inside the target group (`Test Files 10 passed (10)`).]
+- [x] CHK-023 [P1] REQ-004 and REQ-006 are met: the docs, playbook, catalogs and contracts are clean and the sweep is empty. Verify: T020 and T022 print their expected results. [EVIDENCE: 2026-12-15 the eight-file runtime doc `rg` and three-file review doc `rg` printed nothing; `check-contract-drift.cjs` printed `[CONTRACT DRIFT] OK commands=2`; the sweep printed no file and exited 1; the playbook counts `rg` printed lines 37 and 565; no DR-079 or scenario link matched.]
+- [x] CHK-024 [P0] REQ-005 is met: the state-log digest and retry lineage still pass. Verify: T027 exits 0 and prints their wiring. [EVIDENCE: 2026-12-15 `npm --prefix .skilled/skills/system-deep-loop/runtime test -- tests/unit/state-log-index.vitest.ts tests/unit/dispatch-iteration.vitest.ts` printed `Test Files 2 passed (2)` and `Tests 58 passed | 9 skipped (67)` at exit 0; the wiring `rg` printed `state-log-index.cjs` and the `retryOf`/`maxDispatchAttempts` lines.]
 <!-- /ANCHOR:testing -->
 
 ---
@@ -165,13 +165,13 @@ A blocked task gets `[B]` and a one-line reason naming the file, dependency or c
 <!-- ANCHOR:fix-completeness -->
 ## FIX ADDENDUM: FIX COMPLETENESS
 
-- [ ] CHK-FIX-001 [P0] Every removed symbol has a finding class: cap code and stop reasons `cross-consumer`, provider readers and run row `cross-consumer`, docs and playbook `instance-only`.
-- [ ] CHK-FIX-002 [P0] The same-class producer inventory is complete before the first removal. Verify: the plan's `rg` inventory lists every cap and provider cost producer, and the T001 sweep holds 44 files.
-- [ ] CHK-FIX-003 [P0] The consumer inventory is complete for `sumProviderCostFromLog`, `readLineageProviderCostUsd`, `summarizeProviderCost`, `appendFanoutRunRow` and `STOP_REASONS`. Verify: `rg -n` over each symbol before its deletion prints only the callers the tasks remove.
-- [ ] CHK-FIX-004 [P0] The old-artifact case is covered: a run index row that still carries `cost_usd` folds without error, and an old summary that still carries `provider_cost_usd` is read and the field ignored. Verify: the run-index old-row fixture and the fan-out summary reader case pass in T023.
-- [ ] CHK-FIX-005 [P1] The matrix is listed before completion: config, workflow step, module, CLI, summary, sidecar, run index, adapter, bench, catalog, playbook, README, reference and contract, each for new and old artifacts.
-- [ ] CHK-FIX-006 [P1] No test is deleted beyond `run-cost-budget.vitest.ts`, `fanout-provider-cost.vitest.ts` and the DR-079 scenario. Verify: the final diff names only those three deletions.
-- [ ] CHK-FIX-007 [P1] Evidence names the commit and the command output, not a moving branch. Verify: the closeout records the phase commit and the last sweep line.
+- [x] CHK-FIX-001 [P0] Every removed symbol has a finding class: cap code and stop reasons `cross-consumer`, provider readers and run row `cross-consumer`, docs and playbook `instance-only`. [EVIDENCE: this item records the classes and they match `plan.md` Architecture and Survey inventory: the cap steps and stop reasons cross config, two workflow YAMLs and the taxonomy; the provider cost readers and run row cross fan-out run, merge, dispatch, salvage, run-index and bench; the docs and playbook rows are single-file edits.]
+- [x] CHK-FIX-002 [P0] The same-class producer inventory is complete before the first removal. Verify: the plan's `rg` inventory lists every cap and provider cost producer, and the T001 sweep holds 44 files. [EVIDENCE: 2026-12-15 `wc -l < .../scratch/sweep.txt` printed `44`; `plan.md` Survey inventory names the 44 files plus the seven wider-sweep files and four phase 007 note files, and its Same-class producers line names the full `rg` pattern.]
+- [x] CHK-FIX-003 [P0] The consumer inventory is complete for `sumProviderCostFromLog`, `readLineageProviderCostUsd`, `summarizeProviderCost`, `appendFanoutRunRow` and `STOP_REASONS`. Verify: `rg -n` over each symbol before its deletion prints only the callers the tasks remove. [EVIDENCE: T011 to T016 recorded each caller removal before the reader export left, and on 2026-12-15 `rg -n -e sumProviderCostFromLog -e readLineageProviderCostUsd -e summarizeProviderCost` over `.skilled/skills/system-deep-loop` and `.skilled/commands/deep` printed nothing and exited 1; the enum parity tests pass.]
+- [x] CHK-FIX-004 [P0] The old-artifact case is covered: a run index row that still carries `cost_usd` folds without error, and an old summary that still carries `provider_cost_usd` is read and the field ignored. Verify: the run-index old-row fixture and the fan-out summary reader case pass in T023. [EVIDENCE: 2026-12-15 `run-index.vitest.ts:237` (`folds a row written before the run cost field was removed`) builds the retired key from parts and passes inside the target group; `fanout-merge.cjs:190` parses the summary with generic `JSON.parse` and reads only named fields (`:2487`, `:2574`, `:2625`), so an old key is ignored, and `fanout-run.vitest.ts` passed in the same group.]
+- [x] CHK-FIX-005 [P1] The matrix is listed before completion: config, workflow step, module, CLI, summary, sidecar, run index, adapter, bench, catalog, playbook, README, reference and contract, each for new and old artifacts. [EVIDENCE: `plan.md:168` lists the matrix axes: surface (config, workflow step, module, CLI, summary, sidecar, run index, adapter, bench, catalog, playbook, README, reference, contract), artifact age (new, old with the field) and mode (research, review, loop, fan-out).]
+- [x] CHK-FIX-006 [P1] No test is deleted beyond `run-cost-budget.vitest.ts`, `fanout-provider-cost.vitest.ts` and the DR-079 scenario. Verify: the final diff names only those three deletions. [EVIDENCE: commit `5273bca5fcc` stat names the three test or scenario deletions `run-cost-budget.vitest.ts`, `fanout-provider-cost.vitest.ts` and `capped-run-cost-stop.md`; its other two deletions are the removed `run-cost-budget.ts` module and `cost-budget.cjs` CLI called for by the plan.]
+- [x] CHK-FIX-007 [P1] Evidence names the commit and the command output, not a moving branch. Verify: the closeout records the phase commit and the last sweep line. [EVIDENCE: `implementation-summary.md` names commit `5273bca5fcc` and the fresh sweep result (no file, exit 1), alongside the target group `Test Files 10 passed (10)`, `Tests 492 passed | 9 skipped (501)`, loop `tests 222`, `pass 222`, `fail 0` and `[CONTRACT DRIFT] OK commands=2`.]
 <!-- /ANCHOR:fix-completeness -->
 
 ---
@@ -179,9 +179,9 @@ A blocked task gets `[B]` and a one-line reason naming the file, dependency or c
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-030 [P0] No removed path writes a cost, a provider payload or a ledger path after the edits. Verify: the sweep in T022 is empty and the runtime suite passes.
-- [ ] CHK-031 [P0] The command parser accepts no removed flag. Verify: `node DL/runtime/scripts/run-index.cjs append --cost-usd 1` exits 2 with an unknown-option message.
-- [ ] CHK-032 [P1] Input validation on the surviving run-index flags still works. Verify: `node DL/runtime/scripts/run-index.cjs list --limit nope` exits 2.
+- [x] CHK-030 [P0] No removed path writes a cost, a provider payload or a ledger path after the edits. Verify: the sweep in T022 is empty and the runtime suite passes. [EVIDENCE: 2026-12-15 the sweep printed no file and exited 1; the targeted runtime group printed `Test Files 10 passed (10)` and `Tests 492 passed | 9 skipped (501)` at exit 0 and the loop runner suite printed `tests 222`, `pass 222`, `fail 0`; the recorded full suite passed (`4466 passed, 0 failed`).]
+- [x] CHK-031 [P0] The command parser accepts no removed flag. Verify: `node DL/runtime/scripts/run-index.cjs append --cost-usd 1` exits 2 with an unknown-option message. [EVIDENCE: 2026-12-15 the command exited 2 and printed `[run-index] unknown flag: --cost-usd`.]
+- [x] CHK-032 [P1] Input validation on the surviving run-index flags still works. Verify: `node DL/runtime/scripts/run-index.cjs list --limit nope` exits 2. [EVIDENCE: 2026-12-15 the command exited 2 and printed `[run-index] --limit must be a non-negative integer, got nope`.]
 <!-- /ANCHOR:security -->
 
 ---
@@ -189,9 +189,9 @@ A blocked task gets `[B]` and a one-line reason naming the file, dependency or c
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] `spec.md`, `plan.md` and `tasks.md` name the same surfaces and no cost feature as current. Verify: `rg -n -i "maxCostUsd|provider_cost_usd|cost_usd"` over the three docs prints only removal statements.
-- [ ] CHK-041 [P1] The playbook index and the catalog indexes agree with the deleted files. Verify: T009 prints the two corrected counts, and no link points at `capped-run-cost-stop.md`.
-- [ ] CHK-042 [P2] The phase 007 docs carry the removal note with no status change. Verify: T021 prints `4`.
+- [x] CHK-040 [P1] `spec.md`, `plan.md` and `tasks.md` name the same surfaces and no cost feature as current. Verify: `rg -n -i "maxCostUsd|provider_cost_usd|cost_usd"` over the three docs prints only removal statements. [EVIDENCE: 2026-12-15 the `rg` over the three docs matched only removal statements, the plan survey rows and baseline or verify command patterns; no current claim remains.]
+- [x] CHK-041 [P1] The playbook index and the catalog indexes agree with the deleted files. Verify: T009 prints the two corrected counts, and no link points at `capped-run-cost-stop.md`. [EVIDENCE: 2026-12-15 the counts `rg` printed lines 37 and 565; `ls` on the deleted scenario exited 1; `rg -n -e DR-079 -e capped-run-cost-stop` over the playbook printed nothing; `check-documentation-drift.cjs --facts` printed `{"errors": []}` at exit 0.]
+- [x] CHK-042 [P2] The phase 007 docs carry the removal note with no status change. Verify: T021 prints `4`. [EVIDENCE: 2026-12-15 the note count command printed `4`; all four phase 007 docs carry the `Later change` note and `007-run-budgets-and-recovery/spec.md:27` still reads `Status` Complete with no task-state change.]
 <!-- /ANCHOR:docs -->
 
 ---
@@ -199,8 +199,8 @@ A blocked task gets `[B]` and a one-line reason naming the file, dependency or c
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Scratch files live only under this packet's `scratch/`. Verify: `ls -A specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/014-remove-cost-tracking/scratch` lists `sweep.txt`, `baseline.txt` and `.gitkeep` only.
-- [ ] CHK-051 [P1] No deleted file leaves an empty directory or a dangling symlink. Verify: `find .skilled/skills/system-deep-loop/runtime/lib/deep-loop .skilled/skills/system-deep-loop/runtime/scripts -maxdepth 1 -type d -empty` prints nothing.
+- [x] CHK-050 [P1] Scratch files live only under this packet's `scratch/`. Verify: `ls -A specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/014-remove-cost-tracking/scratch` lists `sweep.txt`, `baseline.txt` and `.gitkeep` only. [EVIDENCE: 2026-12-15 `ls -A .../scratch` printed `.gitkeep`, `baseline.txt` and `sweep.txt` only.]
+- [x] CHK-051 [P1] No deleted file leaves an empty directory or a dangling symlink. Verify: `find .skilled/skills/system-deep-loop/runtime/lib/deep-loop .skilled/skills/system-deep-loop/runtime/scripts -maxdepth 1 -type d -empty` prints nothing. [EVIDENCE: 2026-12-15 the `find` command printed nothing, and the deleted paths sit in existing script or test directories with no empty directory left behind.]
 <!-- /ANCHOR:file-org -->
 
 ---
@@ -210,11 +210,11 @@ A blocked task gets `[B]` and a one-line reason naming the file, dependency or c
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 12 | 0/12 |
-| P1 Items | 14 | 0/14 |
-| P2 Items | 1 | 0/1 |
+| P0 Items | 13 | 13/13 |
+| P1 Items | 13 | 13/13 |
+| P2 Items | 1 | 1/1 |
 
-**Verification Date**: 2026-12-14
+**Verification Date**: 2026-12-15
 <!-- /ANCHOR:summary -->
 
 ---

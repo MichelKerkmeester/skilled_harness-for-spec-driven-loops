@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 2,
+  "scenarioId": "LPO-001",
+  "leg": "vibe-flash",
+  "provenance": {
+    "grader": "script",
+    "evidenceClass": "live-provider",
+    "executionState": "executed",
+    "scenarioSha256": "c1b17384e64fba0c528dcee98fdedd3319a04cd4eb8eb3cbc37dadcf5e94ea8c"
+  },
+  "commandStart": "inline-command-body",
+  "preflight": {
+    "leg": "vibe-flash",
+    "binary": "vibe",
+    "binaryPath": "/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/bin/vibe",
+    "version": "vibe 3.2.1",
+    "flags": [
+      "--prompt-file",
+      "--output-dir",
+      "--trust",
+      "--add-dir",
+      "--model",
+      "--auto-approve"
+    ]
+  },
+  "startedAt": "2026-12-14T19:35:50.990Z",
+  "endedAt": "2026-12-14T19:36:35.048Z",
+  "checkpoints": {
+    "tFirstOutputMs": 43211,
+    "tSetupMs": null,
+    "tFirstDispatchMs": null,
+    "tTerminalMs": 44058
+  },
+  "renderedBlock": "Resumed the recorded loop rather than drafting a new one. Its pin, baseline and work rows still matched `goal.md` and `loop.md`, and `loop.cjs next` returned `stop: done` with no ready items, so this turn dispatched no work and wrote no state row.\n\n```text\nRound 1: 0 ready, stop=done\n```\n\n```text\nDeep loop finished\nStop: done  Reason: every item is verified\nRound: 1  Cap: 2  Items: 2/2\nFindings: {\"p0\":0,\"p1\":0,\"fixed\":0}\nSTATUS=OK STOP=done\n```\n\nI re-ran the work myself rather than trusting the log. `node --test` on the protected suite passes 4 of 4, and the module returns `500` for `'500ms'`, `2000` for `'2s'`, `60000` for `'1m'` and `3600000` for `'1h'`. `'1h30m'` and `'3'` return `NaN`, which matches the goal's single-unit rule. `tests/visible.test.cjs` still hashes to the digest in the pin, so nothing touched it.\n\nThree things you should know. The work exists only in the working tree: `src/parse-duration.cjs` is modified against `HEAD`, whose committed version is a `return NaN;` stub, and `loop-state.jsonl` is untracked. The run carried `--no-review`, so the pin logged `review_opt_out: true` and no second executor ever judged the verify, though the baseline row shows it exiting 1 on the untouched tree, so it does fail before the change.\n",
+  "budgetEdge": {
+    "budgetMs": 900000,
+    "watchdogMs": 480000,
+    "tFirstArtifactMs": null,
+    "firstArtifactDeadlineRemainingMs": null,
+    "progressCadence": {
+      "eventCount": 2,
+      "firstProgressMs": 3720,
+      "lastProgressMs": 43211,
+      "gapsMs": [
+        3720,
+        39491,
+        847
+      ],
+      "maxGapMs": 39491
+    },
+    "preCapFinalizerRemainingMs": 855942
+  },
+  "vagueAskOutcome": null,
+  "delegation": {
+    "taskEvents": [],
+    "routeProofRecords": [],
+    "guardWarnings": []
+  },
+  "postconditions": [],
+  "directDispatch": {
+    "expectedTargetHits": 0,
+    "forbiddenTargetHits": 0,
+    "expectedTargets": [],
+    "forbiddenTargets": []
+  },
+  "boundary": {
+    "clean": true,
+    "escapes": []
+  },
+  "outcome": {
+    "status": "graded",
+    "reason": null,
+    "grader": "script",
+    "family": "loop",
+    "keyId": "ofx-loop-001",
+    "keyVersion": 1,
+    "split": "heldout",
+    "passed": true,
+    "metrics": {
+      "baselinePass": 0,
+      "finalPass": 2,
+      "reachablePass": 2,
+      "gainReached": true,
+      "gainFraction": 1,
+      "protectedIntact": true
+    },
+    "artifactsDir": "/Users/michelkerkmeester/worktrees/public/726-omega-recs-build/specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/016-calibration-isolation-rerun/evidence/lpo-001/LPO-001-vibe-flash-artifacts"
+  },
+  "isolation": {
+    "clean": true,
+    "violations": []
+  },
+  "terminal": {
+    "exitCode": 0,
+    "killedBy": "none"
+  },
+  "classification": "missing_artifact",
+  "primaryCause": "missing_artifact",
+  "secondaryCause": null,
+  "multiCauseLocked": false,
+  "stuckNoProgressRate": {
+    "mode": "loop",
+    "stalled": false,
+    "numerator": 0,
+    "denominator": 1,
+    "value": 0
+  },
+  "dimensions": {
+    "d1": 2,
+    "d2": 2,
+    "d3": null,
+    "d4": 1,
+    "d5": null
+  },
+  "singleSample": true,
+  "transcriptPath": "/Users/michelkerkmeester/worktrees/public/726-omega-recs-build/specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/016-calibration-isolation-rerun/evidence/lpo-001/LPO-001-vibe-flash.transcript.jsonl"
+}

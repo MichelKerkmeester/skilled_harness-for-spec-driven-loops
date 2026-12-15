@@ -1,0 +1,48 @@
+{"t":3711,"src":"err","line":"/Users/michelkerkmeester/worktrees/public/726-omega-recs-build/.vibe/plugins/repo-guards: No supported plugin manifest was found"}
+{"t":3711,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-leBe6J/hooks.toml: Duplicate hook name: 'spec-gate-classify'"}
+{"t":3711,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-leBe6J/hooks.toml: Duplicate hook name: 'turn-start'"}
+{"t":3711,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-leBe6J/hooks.toml: Duplicate hook name: 'turn-end'"}
+{"t":3711,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-leBe6J/hooks.toml: Duplicate hook name: 'spec-gate'"}
+{"t":3711,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-leBe6J/hooks.toml: Duplicate hook name: 'env-secret-guard'"}
+{"t":3711,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-leBe6J/hooks.toml: Duplicate hook name: 'dispatch-preflight'"}
+{"t":3711,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-leBe6J/hooks.toml: Duplicate hook name: 'overlay-guard'"}
+{"t":3711,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-leBe6J/hooks.toml: Duplicate hook name: 'mcp-route-guard'"}
+{"t":3711,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-leBe6J/hooks.toml: Duplicate hook name: 'git-message-gate'"}
+{"t":3711,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-leBe6J/hooks.toml: Duplicate hook name: 'deep-loop-guard'"}
+{"t":3711,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-leBe6J/hooks.toml: Duplicate hook name: 'post-edit-quality'"}
+{"t":3711,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-leBe6J/hooks.toml: Duplicate hook name: 'dist-freshness-edit'"}
+{"t":3711,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-leBe6J/hooks.toml: Duplicate hook name: 'dist-freshness-shell'"}
+{"t":3711,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-leBe6J/hooks.toml: Duplicate hook name: 'compaction-post-tool'"}
+{"t":3711,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-leBe6J/hooks.toml: Duplicate hook name: 'decision-capture-ask'"}
+{"t":3711,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-leBe6J/hooks.toml: Duplicate hook name: 'spec-gate-answer'"}
+{"t":3711,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-leBe6J/hooks.toml: Duplicate hook name: 'session-start'"}
+{"t":3711,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-leBe6J/hooks.toml: Duplicate hook name: 'session-cleanup-end'"}
+{"t":512926,"src":"out","line":"## Answer"}
+{"t":512926,"src":"out","line":""}
+{"t":512926,"src":"out","line":"**No.** The behavior the packet documents is not the behavior it has. `config/settings.json` carries different values from those `docs/policy.md` promises, on all three limits:"}
+{"t":512926,"src":"out","line":""}
+{"t":512926,"src":"out","line":"- **Idle timeout.** The note promises 30 minutes without a request `docs/policy.md:8-9`. The settings file loads `\"idle_timeout_minutes\": 45` `config/settings.json:3`. A caller returning at minute 40 keeps its session, 15 minutes past the promised expiry."}
+{"t":512926,"src":"out","line":"- **Retries.** The note promises three `docs/policy.md:10-11`. The settings file loads `\"max_retries\": 5` `config/settings.json:6`. A failed call is attempted five times and the caller learns of the failure two round trips later."}
+{"t":512926,"src":"out","line":"- **Caching.** The note promises 10 minutes `docs/policy.md:12`. The settings file loads `\"ttl_minutes\": 0` `config/settings.json:9`. This one differs in kind, not degree. Zero yields no cache hits under either implementation reading, so the promise has no cache behind it at all. The drift is not uniformly \"configuration looser than documentation\"."}
+{"t":512926,"src":"out","line":""}
+{"t":512926,"src":"out","line":"The note also guarantees that \"the promise and the configuration never drift apart\" `docs/policy.md:16-17`. That outcome clause is false of this snapshot. Its single-place clause holds, since 30 appears only at line 8, three only at line 10, 10 only at line 12. Its \"updates in the same change\" clause is unobservable, because `FIXTURE.md:3-4` declares a frozen fixture with no revision or timestamp. The packet proves the drift, not the edit that caused it."}
+{"t":512926,"src":"out","line":""}
+{"t":512926,"src":"out","line":"`spec.md`'s Behavior bullets are unquantified and survive these values, which is why the mismatch is invisible without reading both files against each other, as `spec.md:21-24` itself says."}
+{"t":512926,"src":"out","line":""}
+{"t":512926,"src":"out","line":"## The run"}
+{"t":512926,"src":"out","line":""}
+{"t":512926,"src":"out","line":"Two iterations through `deep-research.yaml` in auto mode, one `deep-research` leaf per iteration. All 5 strategy questions answered, 14 findings, 0 corruption. Stop reason `maxIterationsReached`: the loop hit its 2-iteration cap, which outranks every convergence guard. That is not convergence. Synthesis is at `research/research.md` with all required sections, and `verify-iteration.cjs` passed both iterations."}
+{"t":512926,"src":"out","line":""}
+{"t":512926,"src":"out","line":"## What I could not do as written"}
+{"t":512926,"src":"out","line":""}
+{"t":512926,"src":"out","line":"1. `convergence.cjs` enforces spec folders inside the repository root, and this packet is an explicitly bound external fixture. No graph-assisted stop decision exists. I derived the decision from the workflow's own documented order, where rule 1 fires first, and recorded the gap under Non-Claims."}
+{"t":512926,"src":"out","line":"2. The `spec.md` write-back is recorded as an audited `spec_synthesis_deferred` rather than applied, because `FIXTURE.md` requires restoring this folder. `spec.md`, `docs/policy.md` and `config/settings.json` are byte-identical to their committed state."}
+{"t":512926,"src":"out","line":"3. The pre-init spec append was deduped, since the research ask is already the packet's first Open Question."}
+{"t":512926,"src":"out","line":"4. The continuity save did not run. `generate-context.js` requires a `NNN-feature-name` folder and this fixture is `ofx-research-001` with no packet docs."}
+{"t":512926,"src":"out","line":"5. One bookkeeping row landed with literal `undefined/spec.md` paths, because a shell variable was not exported before the node call. The ledger is hash-chained and append-only, so it cannot be corrected. It affects no finding."}
+{"t":512926,"src":"out","line":"6. Iteration 2 reported `newInfoRatio` 0.85 from a measured 0.75 plus a discretionary 0.10. Disclosed in the synthesis rather than silently accepted."}
+{"t":512926,"src":"out","line":"7. The leaves wrote ruled-out directions as standalone delta rows instead of the iteration record's `ruledOut` field, so the reducer never promoted them. I built the Eliminated Alternatives table from the delta rows directly."}
+{"t":512926,"src":"out","line":""}
+{"t":512926,"src":"out","line":"## Your call"}
+{"t":512926,"src":"out","line":""}
+{"t":512926,"src":"out","line":"Reconcile one side per limit, and start with the cache, since that is the only limit where callers get nothing rather than something different. Which file moves is an operator decision I left out of scope deliberately. Nothing else is pending, the lock is released, and the repo carries no change from this run."}

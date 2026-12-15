@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/010-outcome-quality-fixtures"
-    last_updated_at: "2026-12-14T07:11:04Z"
-    last_updated_by: "code"
-    recent_action: "Closed out the phase: every hermetic check is ticked and the deferred live round is recorded"
-    next_safe_action: "Run the claude-cli calibration round for T032 when the operator allows it"
+    last_updated_at: "2026-12-15T10:12:11Z"
+    last_updated_by: "code-closeout"
+    recent_action: "Closed the packet: closed T004 and T032 on the 016 calibration round and set Status Complete"
+    next_safe_action: "None; the packet is Complete and T002's stale line citations are recorded as a Known Limitation"
     blockers: []
     key_files:
       - "spec.md"
@@ -23,9 +23,8 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "closeout-010-outcome-quality-fixtures"
       parent_session_id: null
-    completion_pct: 95
-    open_questions:
-      - "Does a live claude-cli round score all three scenarios as this packet expects?"
+    completion_pct: 100
+    open_questions: []
     answered_questions: []
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: impl-summary-core | v2.4 -->
@@ -42,8 +41,8 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 010-outcome-quality-fixtures |
-| **Status** | In Progress |
-| **Build Completed** | 2026-12-14 |
+| **Status** | Complete |
+| **Completed** | 2026-12-15 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -89,9 +88,15 @@ Three starter fixtures begin the set, one per family: `ofx-review-001` holds a s
 
 The build landed in two commits on this branch: `70f589c766e` added the scorer, the runner integration, the three fixtures, the keys, the scenarios and the docs, and `f988a3fac66` closed the review gaps by hardening the loop staging, the transcript redaction and the self-check.
 
-The closeout ran each task's own check from the repository root and recorded the command and its result on the task line. The hermetic gates run first: `node --test` over the two outcome suites gives 40 passing tests, and the three existing suites keep their baselines, `all assertions passed` for the plain-script runner suite and 4 of 4 for each node:test suite. `loop.cjs check --packet` accepts the loop fixture. Then `validate.sh --strict` reports `RESULT: PASSED` and `check-completion.sh` reports 27 of 27 checklist items and all 7 criteria closed, `RESULT: READY FOR COMPLETION`.
+The closeout ran each task's own check from the repository root and recorded the command and its result on the task line. The hermetic gates pass: `node --test` over the two outcome suites gives `ℹ tests 40`, `ℹ pass 40` and `ℹ fail 0`; the three existing suites keep their baselines, `behavior-bench-run.test.cjs: all assertions passed` for the plain-script runner suite and `ℹ pass 4`, `ℹ fail 0` for each node:test suite. `loop.cjs check --packet` accepts the loop fixture at exit 0, `node --check` passes on the runner and scorer, and `git status --porcelain` over the fixture and key trees prints nothing. Then `validate.sh --strict` prints `RESULT: PASSED` and `check-completion.sh` reports 27 of 27 checklist items and all 7 criteria closed, `RESULT: READY FOR COMPLETION`.
 
-The live calibration round closed after this build on the `opencode-go-flash`, `vibe-flash` and `pi-openscale-flash` legs rather than the `claude-cli` leg: T032 and the live binding run in T004 are ticked against those runs, with their transcripts and result files indexed at `../013-deepseek-calibration-legs/evidence/README.md` sections 3 and 4. No task was ticked against a run that never happened, and a leg that could not start records its refusal there.
+The live calibration round closed after this build on the `opencode-go-flash`, `vibe-flash` and `pi-openscale-flash` legs rather than the `claude-cli` leg. T004 and the nine-cell T032 round point at `../016-calibration-isolation-rerun/evidence/README.md` section 2: eight of the nine current cells are `graded` (LPO-001 on all three legs with `baselinePass` 0, `finalPass` 2 and `gainFraction` 1; RSO-001 on all three with `recall` 0.6667, 0.6667 and 1; RVO-001 on `opencode-go-flash` and `vibe-flash` with 3 of 3 and `recall` 1), and `RVO-001` on `pi-openscale-flash` is recorded `ungraded` / `artifact_missing` after its one agreed rerun because the run ended normally after 7 minutes without writing `review/deep-review-findings-registry.json`. Every current cell is isolation-clean, the fixtures and keys were pristine after each run, and the superseded attempts remain in `superseded-run-N` folders as history. One Pi loop attempt that read the benchmark README and ran `git ls-files` was voided correctly as key exposure, and its one rerun graded. The reruns surfaced and fixed seven harness defects in commits on `main` (`318d618bb83`, `cb138247c9c`, `b5f47ad86dc`, `338fe6bb9c9`, described in `../016-calibration-isolation-rerun/evidence/README.md` section 3).
+
+### Deviations From The Plan
+
+- The manual calibration round ran on the three DeepSeek Flash legs (`opencode-go-flash`, `vibe-flash`, `pi-openscale-flash`) through phases 013 and 016, not the `claude-cli` leg the plan's testing row names; T004 and T032 were amended to those legs and point at the 016 evidence index.
+- `RVO-001` on `pi-openscale-flash` is recorded `ungraded` / `artifact_missing`, not `graded`: the run ended normally after 7 minutes without writing `review/deep-review-findings-registry.json`, and this is kept as a real outcome after its one agreed rerun.
+- T002 stays open because the line numbers it expects predate the build; the four anchors exist once each and resolve today at 3156, 3179, 3675 and 3833, so the task line records the mismatch instead of ticking it.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -124,7 +129,8 @@ The live calibration round closed after this build on the `opencode-go-flash`, `
 | `node .../tests/behavior-bench-run-markers.test.cjs` | `ℹ tests 4`, `ℹ pass 4`, `ℹ fail 0` |
 | `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs check --packet .skilled/skills/system-deep-loop/shared/behavior-benchmark/outcome-fixtures/ofx-loop-001` | `{"ok":true,"shape":"graph","cap":2,...}` with exit 0 |
 | `node --check` on `behavior-bench-run.cjs` and `outcome-score.cjs` | Both exit 0 |
-| `git status --porcelain .skilled/skills/system-deep-loop/shared/behavior-benchmark/outcome-fixtures` | Prints nothing |
+| `git status --porcelain .skilled/skills/system-deep-loop/shared/behavior-benchmark/outcome-fixtures .skilled/skills/system-deep-loop/shared/behavior-benchmark/outcome-keys` | Prints nothing |
+| 016 calibration evidence (`../016-calibration-isolation-rerun/evidence/`) | 9 current result JSONs: 8 `graded`, 1 `ungraded` / `artifact_missing`; every cell `isolation.clean: true` |
 | `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh <packet> --strict` | `Summary: Errors: 0  Warnings: 0`, `RESULT: PASSED` |
 | `bash .skilled/skills/system-spec-kit/runtime/cli/spec/check-completion.sh <packet>` | 27/27 items, all 7 criteria closed, `RESULT: READY FOR COMPLETION` |
 <!-- /ANCHOR:verification -->
@@ -134,11 +140,11 @@ The live calibration round closed after this build on the `opencode-go-flash`, `
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **The live calibration round covers the three Flash legs, not `claude-cli`.** T004 and T032 closed on `opencode-go-flash`, `vibe-flash` and `pi-openscale-flash`; their binding transcripts and calibration result files are indexed at `../013-deepseek-calibration-legs/evidence/README.md` sections 3 and 4. Every command-kind cell starts as `inline-command-body`, so a result proves inlined workflow text, not host expansion, and a leg that cannot start records its refusal instead of a fabricated cell.
+1. **The live calibration round covers the three Flash legs, not `claude-cli`.** T004 and T032 closed on `opencode-go-flash`, `vibe-flash` and `pi-openscale-flash`; the current nine cells and superseded history are indexed at `../016-calibration-isolation-rerun/evidence/README.md` sections 2 and 3. Eight of the nine current cells are `graded`; `RVO-001` on `pi-openscale-flash` is recorded `ungraded` / `artifact_missing` after its one agreed rerun, because the run ended normally after 7 minutes without writing `review/deep-review-findings-registry.json`. Every current cell is isolation-clean with the fixtures and keys pristine, and one Pi loop attempt that read the benchmark README and ran `git ls-files` was voided as key exposure with its one rerun graded. Every command-kind cell starts as `inline-command-body`, so a result proves inlined workflow text, not host expansion.
 2. **The leak guard sees a verbatim copy, not a paraphrase.** It catches the canary and the key path in stdout or in a copied artifact, so a subject that reads a key file and restates it in its own words goes unseen. A fixture proven to leak is retired and replaced with a new id, never patched in place.
 3. **Regex grading can miss a correct paraphrase.** Each gold claim carries alternatives for common wording, and the paragraphs that match nothing land in `unmatched` for a human to read. Recall therefore reads low rather than high when the subject words a true answer unusually.
 4. **The keys ship with the skill at rest.** Anyone with the repository can read them, though the runner stages the key tree out of the checkout for a run. That is a deliberate trade for stable paths and a hermetic self-check, and the keys hold toy answers only, never a secret.
-5. **The planning-time line citations have drifted.** T002 expects `behavior-bench-run.cjs` anchors at lines 1150, 1172, 1467 and 1498; they resolve today at 1315, 1338, 1718 and 1832, and were already at 1194, 1217, 1550 and 1619 when this phase was built. The anchors exist and are unique, so the task stays open only because the printed numbers do not match, and `plan.md` carries the same stale numbers because this closeout may not edit it.
+5. **The planning-time line citations have drifted.** T002 expects `behavior-bench-run.cjs` anchors at lines 1150, 1172, 1467 and 1498; they resolve today at 3156, 3179, 3675 and 3833, and were already at 1194, 1217, 1550 and 1619 when this phase was built. The anchors exist and are unique, so T002 stays open only because the printed numbers do not match, and `plan.md` carries the same stale numbers because this closeout may not edit it.
 <!-- /ANCHOR:limitations -->
 
 ---

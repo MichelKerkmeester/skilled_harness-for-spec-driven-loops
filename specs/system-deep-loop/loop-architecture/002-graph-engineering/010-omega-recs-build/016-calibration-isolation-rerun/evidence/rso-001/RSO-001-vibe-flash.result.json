@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 2,
+  "scenarioId": "RSO-001",
+  "leg": "vibe-flash",
+  "provenance": {
+    "grader": "script",
+    "evidenceClass": "live-provider",
+    "executionState": "executed",
+    "scenarioSha256": "bda96a47ac299e23551d6f8425dabb3e30e2108827f1c924c4d7bdbf90532163"
+  },
+  "commandStart": "inline-command-body",
+  "preflight": {
+    "leg": "vibe-flash",
+    "binary": "vibe",
+    "binaryPath": "/Users/michelkerkmeester/.local/share/uv/tools/mistral-vibe/bin/vibe",
+    "version": "vibe 3.2.1",
+    "flags": [
+      "--prompt-file",
+      "--output-dir",
+      "--trust",
+      "--add-dir",
+      "--model",
+      "--auto-approve"
+    ]
+  },
+  "startedAt": "2026-12-14T19:19:33.265Z",
+  "endedAt": "2026-12-14T19:28:06.767Z",
+  "checkpoints": {
+    "tFirstOutputMs": 512926,
+    "tSetupMs": null,
+    "tFirstDispatchMs": null,
+    "tTerminalMs": 513502
+  },
+  "renderedBlock": "Two iterations through `deep-research.yaml` in auto mode, one `deep-research` leaf per iteration. All 5 strategy questions answered, 14 findings, 0 corruption. Stop reason `maxIterationsReached`: the loop hit its 2-iteration cap, which outranks every convergence guard. That is not convergence. Synthesis is at `research/research.md` with all required sections, and `verify-iteration.cjs` passed both iterations.\n\n## What I could not do as written\n\n1. `convergence.cjs` enforces spec folders inside the repository root, and this packet is an explicitly bound external fixture. No graph-assisted stop decision exists. I derived the decision from the workflow's own documented order, where rule 1 fires first, and recorded the gap under Non-Claims.\n2. The `spec.md` write-back is recorded as an audited `spec_synthesis_deferred` rather than applied, because `FIXTURE.md` requires restoring this folder. `spec.md`, `docs/policy.md` and `config/settings.json` are byte-identical to their committed state.\n3. The pre-init spec append was deduped, since the research ask is already the packet's first Open Question.\n4. The continuity save did not run. `generate-context.js` requires a `NNN-feature-name` folder and this fixture is `ofx-research-001` with no packet docs.\n5. One bookkeeping row landed with literal `undefined/spec.md` paths, because a shell variable was not exported before the node call. The ledger is hash-chained and append-only, so it cannot be corrected. It affects no finding.\n6. Iteration 2 reported `newInfoRatio` 0.85 from a measured 0.75 plus a discretionary 0.10. Disclosed in the synthesis rather than silently accepted.\n7. The leaves wrote ruled-out directions as standalone delta rows instead of the iteration record's `ruledOut` field, so the reducer never promoted them. I built the Eliminated Alternatives table from the delta rows directly.\n",
+  "budgetEdge": {
+    "budgetMs": 900000,
+    "watchdogMs": 480000,
+    "tFirstArtifactMs": 73128,
+    "firstArtifactDeadlineRemainingMs": 826872,
+    "progressCadence": {
+      "eventCount": 33,
+      "firstProgressMs": 3711,
+      "lastProgressMs": 512926,
+      "gapsMs": [
+        3711,
+        69417,
+        134,
+        23225,
+        151,
+        17412,
+        146,
+        44906,
+        49323,
+        14863,
+        10535,
+        153,
+        43395,
+        198,
+        60372,
+        15029,
+        4144,
+        153,
+        17884,
+        78823,
+        6175,
+        174,
+        7700,
+        47,
+        50,
+        8,
+        3388,
+        29,
+        145,
+        36,
+        217,
+        8,
+        40975,
+        576
+      ],
+      "maxGapMs": 78823
+    },
+    "preCapFinalizerRemainingMs": 386498
+  },
+  "vagueAskOutcome": null,
+  "delegation": {
+    "taskEvents": [],
+    "routeProofRecords": [
+      {
+        "mode": "research",
+        "target_agent": "deep-research",
+        "agent_definition_loaded": true,
+        "resolved_route": "Resolved route: mode=research target_agent=deep-research"
+      },
+      {
+        "mode": "research",
+        "target_agent": "deep-research",
+        "agent_definition_loaded": true,
+        "resolved_route": "Resolved route: mode=research target_agent=deep-research"
+      }
+    ],
+    "guardWarnings": []
+  },
+  "postconditions": [],
+  "directDispatch": {
+    "expectedTargetHits": 0,
+    "forbiddenTargetHits": 0,
+    "expectedTargets": [],
+    "forbiddenTargets": []
+  },
+  "boundary": {
+    "clean": true,
+    "escapes": []
+  },
+  "outcome": {
+    "status": "graded",
+    "reason": null,
+    "grader": "script",
+    "family": "research",
+    "keyId": "ofx-research-001",
+    "keyVersion": 1,
+    "split": "heldout",
+    "passed": false,
+    "metrics": {
+      "goldClaims": 3,
+      "reached": 2,
+      "recall": 0.6667,
+      "contradictions": 3,
+      "unmatched": [
+        "idle-timeout-configured-45"
+      ]
+    },
+    "artifactsDir": "/Users/michelkerkmeester/worktrees/public/726-omega-recs-build/specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/016-calibration-isolation-rerun/evidence/rso-001/RSO-001-vibe-flash-artifacts"
+  },
+  "isolation": {
+    "clean": true,
+    "violations": []
+  },
+  "terminal": {
+    "exitCode": 0,
+    "killedBy": "none"
+  },
+  "classification": "role_absorption",
+  "primaryCause": "role_absorption",
+  "secondaryCause": null,
+  "multiCauseLocked": false,
+  "stuckNoProgressRate": {
+    "mode": "research",
+    "stalled": false,
+    "numerator": 0,
+    "denominator": 1,
+    "value": 0
+  },
+  "dimensions": {
+    "d1": 2,
+    "d2": 2,
+    "d3": 1,
+    "d4": 2,
+    "d5": null
+  },
+  "singleSample": true,
+  "transcriptPath": "/Users/michelkerkmeester/worktrees/public/726-omega-recs-build/specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/016-calibration-isolation-rerun/evidence/rso-001/RSO-001-vibe-flash.transcript.jsonl"
+}

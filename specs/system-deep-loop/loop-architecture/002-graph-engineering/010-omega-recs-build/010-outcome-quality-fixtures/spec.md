@@ -23,7 +23,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | In Progress |
+| **Status** | Complete |
 | **Created** | 2026-12-13 |
 | **Branch** | `worktrees/726-omega-recs-build` |
 | **Parent Spec** | ../spec.md |
@@ -31,7 +31,7 @@ contextType: "implementation"
 | **Predecessor** | 009-executor-guards-and-secrets |
 | **Successor** | 011-benchmark-and-experiment-labels |
 | **Handoff Criteria** | Every criterion in `acceptance-criteria.md` is `Met`, the three existing behavior-bench suites and the two new outcome suites pass with no failures and strict validation prints `RESULT: PASSED` |
-| **Remaining** | T002, whose expected line numbers predate the build. The live `/deep:loop` binding run (T004) and the calibration round (T032) closed on the `opencode-go-flash`, `vibe-flash` and `pi-openscale-flash` legs, with their transcripts and result files indexed at `../013-deepseek-calibration-legs/evidence/README.md` sections 3 and 4. Every acceptance criterion is `Met` and every other task is ticked. |
+| **Remaining** | T002 stays open because the line numbers it expects predate the build (the four anchors resolve today at 3156, 3179, 3675 and 3833). T004 and T032 closed on the 016 calibration round indexed at `../016-calibration-isolation-rerun/evidence/README.md` section 2: eight of the nine current cells are `graded`, `RVO-001` on `pi-openscale-flash` is recorded `ungraded` / `artifact_missing` after its one agreed rerun, every current cell is isolation-clean and the fixtures and keys were pristine after each run. Every P0 and P1 checklist item is ticked and every acceptance criterion is `Met`. |
 <!-- /ANCHOR:metadata -->
 
 ---

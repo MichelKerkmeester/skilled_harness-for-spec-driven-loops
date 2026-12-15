@@ -3,6 +3,7 @@
   "packet_id": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/010-outcome-quality-fixtures",
   "spec_folder": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/010-outcome-quality-fixtures",
   "parent_id": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build",
+  "status_review_required": true,
   "children_ids": [],
   "manual": {
     "depends_on": [],
@@ -39,7 +40,7 @@
       "scoring"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -177,12 +178,6 @@
         "source": "derived"
       },
       {
-        "name": "In Progress",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
         "name": "Parent Spec",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -205,11 +200,17 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The behavior benchmark scores five dimensions and all five are process: D1 checks the interaction, D2 the presentation markers, D3 delegation, D4 terminal state and artifact presence and D5 latency [SOURCE: .skilled/skills/system-deep-loop/shared/behavior-benchmark/framework.md:150-199]",
     "created_at": "2026-12-13T06:28:34Z",
-    "last_save_at": "2026-12-14T18:24:44.773Z",
+    "last_save_at": "2026-12-15T10:16:27.255Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -220,14 +221,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:228cc1d5b2fb067ebc9460083f7eebf8387f9a2f14dade24729a5d3b623d0f18",
+    "source_fingerprint": "sha256:6390434d478ae05025234aceb0aee06d83cacebacf07dad00e28b561c9b87a73",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "8e213637c32809fd31a41fa8f20dd764c9398cca38a4fd30d128fd872696359a",
+      "spec.md": "06c437ca05e7a88888779934cfa90b58108d6ab102bb54cda48669346b45e4d7",
       "plan.md": "842ee66112b24bf82ab116047eb9a137a125a75ce5b12eb4ebd708255e12d292",
-      "tasks.md": "0b0ba95c0e13da5dc7f8c329cbaf8936fed60ba7d8c01a946076a874bbdcbdc3",
+      "tasks.md": "69abd7034deab790fef0c4d71bd566baa9691c2fe057efa76d554648edc62f58",
       "decision-record.md": "dc240750a12409afe7948bc7bdaac2fbaa32c6e31b7c87c60f6b28e7d649a655",
-      "implementation-summary.md": "9cfde230925e0bb18aeca4b955b4beb4f9b982ef55ea8cc55ae3451dbc3832e0"
+      "implementation-summary.md": "9ef4f748306432450018298de8100f13693c7666b539a8137929d40a37cb19cd"
     },
     "last_active_at": null
   }

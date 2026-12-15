@@ -23,7 +23,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-14 |
 | **Branch** | `worktrees/726-omega-recs-build` |
 | **Parent Spec** | ../spec.md |
@@ -31,6 +31,8 @@ contextType: "implementation"
 | **Predecessor** | 012-doc-truth-and-run-scheduling |
 | **Successor** | 014-remove-cost-tracking |
 | **Handoff Criteria** | Every criterion in `acceptance-criteria.md` is `Met`, the behavior-benchmark suites pass at or above their recorded baseline, the T004 binding transcripts and the nine-cell calibration results exist under the packet's `evidence/` folder, phase 010's T004 and T032 are closed with that evidence, and strict validation prints `RESULT: PASSED` |
+
+**Closeout:** every task and every P0 and P1 checklist item is ticked with its observed evidence, and all nine acceptance criteria are `Met`. This packet's calibration round left one of nine cells graded and produced three findings — all three `opencode-go-flash` cells `void` / `key_exposure`, all three `vibe-flash` cells `ungraded` / `artifact_missing` after a headless approval refusal, and `pi-openscale-flash` `RVO-001` and `RSO-001` `ungraded` / `killed` by the watchdog — plus overlapping run windows. Child `016-calibration-isolation-rerun` resolves all of them; its isolated sequential rerun is indexed at `../016-calibration-isolation-rerun/evidence/README.md`. In that rerun `LPO-001` graded on all three legs (`baselinePass` 0, `finalPass` 2, `gainFraction` 1), `RSO-001` graded on all three (`recall` 0.6667, 0.6667, 1.0), `RVO-001` graded on `opencode-go-flash` (3 of 3, `recall` 1, on a 60-minute budget after a 30-minute run hit the hard timeout mid-iteration-2) and `vibe-flash` (3 of 3), and `RVO-001` on `pi-openscale-flash` is recorded `ungraded` / `artifact_missing` after the run ended normally at 7 minutes without writing `review/deep-review-findings-registry.json`, a real outcome after its one agreed rerun. Every current cell is isolation-clean with fixtures and keys pristine; one genuine `void` (a Pi loop attempt that read the benchmark README and ran `git ls-files`) stays as history in `superseded-run-3` and its rerun graded. The harness defects found and fixed during the reruns are listed in that index's section 3. Strict validation prints `RESULT: PASSED` on this packet and on phase 010.
 <!-- /ANCHOR:metadata -->
 
 ---

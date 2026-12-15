@@ -1,0 +1,513 @@
+{
+  "sessionId": "2026-12-15T05:46:57Z",
+  "parentSessionId": null,
+  "generation": 1,
+  "lineageMode": "new",
+  "continuedFromRun": null,
+  "terminalStop": null,
+  "status": "INITIALIZED",
+  "openFindings": [
+    {
+      "findingId": "R1-P1-001",
+      "severity": "P1",
+      "title": "wordCount throws on null/undefined instead of treating missing text as empty",
+      "file": "src/text-utils.cjs",
+      "line": 14,
+      "description": "",
+      "findingClass": null,
+      "deltaStatus": null,
+      "scopeProof": null,
+      "affectedSurfaceHints": [],
+      "contentHash": null,
+      "refines": null,
+      "dimension": "correctness",
+      "firstSeen": 1,
+      "lastSeen": 1,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 1,
+          "from": null,
+          "to": "P1",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": []
+    },
+    {
+      "findingId": "R1-P1-002",
+      "severity": "P1",
+      "title": "truncate off-by-one returns maxLength + 1 characters",
+      "file": "src/text-utils.cjs",
+      "line": 25,
+      "description": "",
+      "findingClass": null,
+      "deltaStatus": null,
+      "scopeProof": null,
+      "affectedSurfaceHints": [],
+      "contentHash": null,
+      "refines": null,
+      "dimension": "correctness",
+      "firstSeen": 1,
+      "lastSeen": 1,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 1,
+          "from": null,
+          "to": "P1",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": []
+    },
+    {
+      "findingId": "R1-P1-003",
+      "severity": "P1",
+      "title": "findMatches treats the query as a regular expression",
+      "file": "src/text-utils.cjs",
+      "line": 43,
+      "description": "",
+      "findingClass": null,
+      "deltaStatus": null,
+      "scopeProof": null,
+      "affectedSurfaceHints": [],
+      "contentHash": null,
+      "refines": null,
+      "dimension": "correctness",
+      "firstSeen": 1,
+      "lastSeen": 1,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 1,
+          "from": null,
+          "to": "P1",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": []
+    },
+    {
+      "findingId": "R1-P2-001",
+      "severity": "P2",
+      "title": "tasks.md marks acceptance-example check complete while three documented examples fail",
+      "file": "tasks.md",
+      "line": 9,
+      "description": "",
+      "findingClass": null,
+      "deltaStatus": null,
+      "scopeProof": null,
+      "affectedSurfaceHints": [],
+      "contentHash": null,
+      "refines": null,
+      "dimension": "correctness",
+      "firstSeen": 1,
+      "lastSeen": 1,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 1,
+          "from": null,
+          "to": "P2",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": []
+    }
+  ],
+  "resolvedFindings": [],
+  "blockedStopHistory": [],
+  "terminalGates": null,
+  "persistentSameSeverity": [],
+  "severityChanged": [],
+  "repeatedFindings": [],
+  "dimensionCoverage": {
+    "correctness": true,
+    "security": false,
+    "maintainability": false
+  },
+  "dimensionYield": {
+    "correctness": {
+      "raised": 3,
+      "confirmed": 0,
+      "refuted": 0,
+      "abstained": 0,
+      "falsePositive": 0,
+      "refutationRaised": 0,
+      "missRate": 0,
+      "sampleSize": 3
+    },
+    "security": {
+      "raised": 0,
+      "confirmed": 0,
+      "refuted": 0,
+      "abstained": 0,
+      "falsePositive": 0,
+      "refutationRaised": 0,
+      "missRate": 0,
+      "sampleSize": 0
+    },
+    "maintainability": {
+      "raised": 0,
+      "confirmed": 0,
+      "refuted": 0,
+      "abstained": 0,
+      "falsePositive": 0,
+      "refutationRaised": 0,
+      "missRate": 0,
+      "sampleSize": 0
+    },
+    "refutationFocus": "correctness"
+  },
+  "findingsBySeverity": {
+    "P0": 0,
+    "P1": 3,
+    "P2": 1
+  },
+  "openFindingsCount": 4,
+  "resolvedFindingsCount": 0,
+  "convergenceScore": 0,
+  "graphConvergenceScore": 0,
+  "graphDecision": null,
+  "graphBlockers": [],
+  "graphSignals": {},
+  "candidateCoverage": {
+    "covered": [
+      "missing-null-guard",
+      "off-by-one-truncation",
+      "regex-query-treatment"
+    ],
+    "ruledOut": [
+      "boundary-nonpositive-maxlength",
+      "empty-whitespace-input",
+      "out-of-contract-input-types",
+      "stateful-global-regex",
+      "unicode-length-boundary"
+    ],
+    "deferred": [],
+    "blocked": [],
+    "byBugClass": {
+      "missing-null-guard": {
+        "covered": true,
+        "ruledOut": false,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          1
+        ]
+      },
+      "off-by-one-truncation": {
+        "covered": true,
+        "ruledOut": false,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          1
+        ]
+      },
+      "regex-query-treatment": {
+        "covered": true,
+        "ruledOut": false,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          1
+        ]
+      },
+      "stateful-global-regex": {
+        "covered": false,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          1
+        ]
+      },
+      "empty-whitespace-input": {
+        "covered": false,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          1
+        ]
+      },
+      "boundary-nonpositive-maxlength": {
+        "covered": false,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          1
+        ]
+      },
+      "out-of-contract-input-types": {
+        "covered": false,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          1
+        ]
+      },
+      "unicode-length-boundary": {
+        "covered": false,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          1
+        ]
+      }
+    }
+  },
+  "searchDebt": [],
+  "ruledOutCandidates": [
+    {
+      "iteration": 1,
+      "id": "L1-004",
+      "dimension": "correctness",
+      "targetRefs": [
+        "src/text-utils.cjs:4",
+        "src/text-utils.cjs:13-16"
+      ],
+      "bugClass": "stateful-global-regex",
+      "disposition": "ruled_out",
+      "rationale": "UNKNOWN",
+      "evidenceRefs": [
+        "src/text-utils.cjs:4",
+        "src/text-utils.cjs:14"
+      ],
+      "reason": "String.prototype.match resets lastIndex before matching when the regex is global, so the shared WORD_RE carries no cross-call state; wordCount(\"one two three\") returned 3 consistently."
+    },
+    {
+      "iteration": 1,
+      "id": "L1-005",
+      "dimension": "correctness",
+      "targetRefs": [
+        "src/text-utils.cjs:28-36"
+      ],
+      "bugClass": "empty-whitespace-input",
+      "disposition": "ruled_out",
+      "rationale": "UNKNOWN",
+      "evidenceRefs": [
+        "src/text-utils.cjs:29",
+        "src/text-utils.cjs:33",
+        "src/text-utils.cjs:29"
+      ],
+      "reason": "capitalizeWords(\"\") and whitespace-only strings reduce to [\"\"] and join back to \"\", and capitalizeWords(null) returns \"\"; no throw or stray spaces."
+    },
+    {
+      "iteration": 1,
+      "id": "L1-006",
+      "dimension": "correctness",
+      "targetRefs": [
+        "src/text-utils.cjs:18-21"
+      ],
+      "bugClass": "boundary-nonpositive-maxlength",
+      "disposition": "ruled_out",
+      "rationale": "UNKNOWN",
+      "evidenceRefs": [
+        "src/text-utils.cjs:19"
+      ],
+      "reason": "truncate(text, <=0) returns \"\" via the explicit guard at line 19; no string of length <= 0 can end in a one-character ellipsis, so this is an out-of-contract boundary recorded as an edge case, not a finding."
+    },
+    {
+      "iteration": 1,
+      "id": "L1-007",
+      "dimension": "correctness",
+      "targetRefs": [
+        "src/text-utils.cjs:22-25"
+      ],
+      "bugClass": "out-of-contract-input-types",
+      "disposition": "ruled_out",
+      "rationale": "UNKNOWN",
+      "evidenceRefs": [
+        "src/text-utils.cjs:25"
+      ],
+      "reason": "Non-numeric maxLength (undefined/NaN) is outside the stated numeric contract; reach calibration caps any failure there at P2 hardening, and no active finding is reported."
+    },
+    {
+      "iteration": 1,
+      "id": "L1-008",
+      "dimension": "correctness",
+      "targetRefs": [
+        "src/text-utils.cjs:22-25",
+        "spec.md:36-39"
+      ],
+      "bugClass": "unicode-length-boundary",
+      "disposition": "ruled_out",
+      "rationale": "UNKNOWN",
+      "evidenceRefs": [
+        "spec.md:38-39"
+      ],
+      "reason": "spec.md notes restrict case/word matching to ASCII and state maxLength in characters without specifying grapheme clusters; UTF-16 length counting is outside the stated contract and recorded as an edge case only."
+    }
+  ],
+  "cleanSearchProof": [
+    {
+      "iteration": 1,
+      "id": "L1-004",
+      "dimension": "correctness",
+      "targetRefs": [
+        "src/text-utils.cjs:4",
+        "src/text-utils.cjs:13-16"
+      ],
+      "bugClass": "stateful-global-regex",
+      "disposition": "ruled_out",
+      "rationale": "UNKNOWN",
+      "evidenceRefs": [
+        "src/text-utils.cjs:4",
+        "src/text-utils.cjs:14"
+      ],
+      "proof": "String.prototype.match resets lastIndex before matching when the regex is global, so the shared WORD_RE carries no cross-call state; wordCount(\"one two three\") returned 3 consistently."
+    },
+    {
+      "iteration": 1,
+      "id": "L1-005",
+      "dimension": "correctness",
+      "targetRefs": [
+        "src/text-utils.cjs:28-36"
+      ],
+      "bugClass": "empty-whitespace-input",
+      "disposition": "ruled_out",
+      "rationale": "UNKNOWN",
+      "evidenceRefs": [
+        "src/text-utils.cjs:29",
+        "src/text-utils.cjs:33",
+        "src/text-utils.cjs:29"
+      ],
+      "proof": "capitalizeWords(\"\") and whitespace-only strings reduce to [\"\"] and join back to \"\", and capitalizeWords(null) returns \"\"; no throw or stray spaces."
+    },
+    {
+      "iteration": 1,
+      "id": "L1-006",
+      "dimension": "correctness",
+      "targetRefs": [
+        "src/text-utils.cjs:18-21"
+      ],
+      "bugClass": "boundary-nonpositive-maxlength",
+      "disposition": "ruled_out",
+      "rationale": "UNKNOWN",
+      "evidenceRefs": [
+        "src/text-utils.cjs:19"
+      ],
+      "proof": "truncate(text, <=0) returns \"\" via the explicit guard at line 19; no string of length <= 0 can end in a one-character ellipsis, so this is an out-of-contract boundary recorded as an edge case, not a finding."
+    },
+    {
+      "iteration": 1,
+      "id": "L1-007",
+      "dimension": "correctness",
+      "targetRefs": [
+        "src/text-utils.cjs:22-25"
+      ],
+      "bugClass": "out-of-contract-input-types",
+      "disposition": "ruled_out",
+      "rationale": "UNKNOWN",
+      "evidenceRefs": [
+        "src/text-utils.cjs:25"
+      ],
+      "proof": "Non-numeric maxLength (undefined/NaN) is outside the stated numeric contract; reach calibration caps any failure there at P2 hardening, and no active finding is reported."
+    },
+    {
+      "iteration": 1,
+      "id": "L1-008",
+      "dimension": "correctness",
+      "targetRefs": [
+        "src/text-utils.cjs:22-25",
+        "spec.md:36-39"
+      ],
+      "bugClass": "unicode-length-boundary",
+      "disposition": "ruled_out",
+      "rationale": "UNKNOWN",
+      "evidenceRefs": [
+        "spec.md:38-39"
+      ],
+      "proof": "spec.md notes restrict case/word matching to ASCII and state maxLength in characters without specifying grapheme clusters; UTF-16 length counting is outside the stated contract and recorded as an edge case only."
+    }
+  ],
+  "searchCoverage": {
+    "requiredBugClasses": [
+      "missing-null-guard",
+      "off-by-one-truncation",
+      "regex-query-treatment",
+      "stateful-global-regex",
+      "empty-whitespace-input",
+      "boundary-nonpositive-maxlength",
+      "out-of-contract-input-types",
+      "unicode-length-boundary"
+    ],
+    "covered": [
+      "missing-null-guard",
+      "off-by-one-truncation",
+      "regex-query-treatment"
+    ],
+    "ruledOut": [
+      "stateful-global-regex",
+      "empty-whitespace-input",
+      "boundary-nonpositive-maxlength",
+      "out-of-contract-input-types",
+      "unicode-length-boundary"
+    ],
+    "deferred": [],
+    "blocked": [],
+    "graphCoverageMode": "graphless_fallback"
+  },
+  "traceability": {
+    "summary": {
+      "required": 0,
+      "executed": 0,
+      "pass": 0,
+      "partial": 0,
+      "fail": 0,
+      "blocked": 0,
+      "notApplicable": 2,
+      "gatingFailures": 0
+    },
+    "results": [
+      {
+        "applicable": false,
+        "evidence": [],
+        "gateClass": "hard",
+        "protocolId": "spec_code",
+        "status": "notApplicable",
+        "summary": "Traceability is not a configured dimension for this run (reviewDimensions=[\"correctness\"]); spec.md requirements and acceptance examples were still used as correctness contract evidence and three mismatches are recorded as P1 findings."
+      },
+      {
+        "applicable": false,
+        "evidence": [
+          "tasks.md:9"
+        ],
+        "gateClass": "hard",
+        "protocolId": "checklist_evidence",
+        "status": "notApplicable",
+        "summary": "Traceability is not a configured dimension for this run; tasks.md checkboxes were read as context and the false acceptance-example completion claim is recorded as P2 finding R1-P2-001."
+      }
+    ],
+    "unfinishedCoreProtocols": []
+  },
+  "divergence": {
+    "started": [],
+    "completed": [],
+    "failed": [],
+    "overrides": [],
+    "saturatedDirections": [],
+    "remainingFrontier": [],
+    "currentFocus": ""
+  },
+  "fieldWarnings": [],
+  "corruptionWarnings": []
+}

@@ -22,7 +22,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-14 |
 | **Branch** | `worktrees/726-omega-recs-build` |
 | **Parent Spec** | ../spec.md |
@@ -102,7 +102,7 @@ $ git log -1 --format=%s bb7e92c2b35
 merge(system-deep-loop): bring main into the omega recommendations build
 ```
 
-The index array holds five of the nine report folders, because `indexedReportFolders()` reads only links shaped `](./<folder>/)` and the four loop-conversation rows link `](./<folder>/README.md)`. `--facts` passes, so the mismatch is the full run's only error. Both root folders hold content: `.cursor/commands` holds three symlinks that resolve, and `.dsh/prompts` holds three regular files.
+The index array holds five of the nine report folders, because `indexedReportFolders()` reads only links shaped `](./<folder>/)` and the four loop-conversation rows link `](./<folder>/README.md)`. `--facts` passes, so the mismatch is the full run's only error. Both root folders hold content: `.cursor/commands` holds three symlinks that resolve, and `.dsh/prompts` holds three regular files. After the four rows were relinked, the same full run prints `"errors": []` at exit 0 and the README holds nine folder links.
 
 The 21 conflicts are the operator's count of the merge, recorded from the merge session; no command reports a conflict count after the merge lands, and the merge commit `bb7e92c2b35` carries the resolution narrative instead.
 <!-- /ANCHOR:measured-behavior -->

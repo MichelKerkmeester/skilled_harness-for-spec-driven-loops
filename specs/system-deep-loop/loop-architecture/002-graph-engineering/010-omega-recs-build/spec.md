@@ -45,7 +45,7 @@ _memory:
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | In Progress |
+| **Status** | Complete |
 | **Created** | 2026-12-13 |
 | **Branch** | `main` |
 | **Parent Spec** | `../spec.md` |
@@ -53,7 +53,7 @@ _memory:
 | **Predecessor** | [009-omega-study](../009-omega-study/spec.md) |
 | **Successor** | None |
 | **Handoff Criteria** | Every child phase passes its tests, `validate.sh --strict` and its review, and closes through its own `acceptance-criteria.md` |
-| **Remaining** | T004 and T032 closed on the three Flash legs with the 016 calibration evidence (`016-calibration-isolation-rerun/evidence/README.md`), and the operator-excluded `claude-cli` leg no longer blocks phase 010. |
+| **Remaining** | None. All sixteen children are Complete; phase 010 closed on the 016 calibration (`016-calibration-isolation-rerun/evidence/README.md`): eight of nine cells graded, Pi review recorded as a real outcome. |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -157,13 +157,13 @@ Audit summary of the files more than one phase edits. Per-phase detail lives in 
 | 7 | [007-run-budgets-and-recovery/](007-run-budgets-and-recovery/spec.md) | A money cap for single-executor research, uncertain-write reporting, retry lineage and a state log digest | R17, R36, R37, R38 | Complete |
 | 8 | [008-fanout-merge-and-pool/](008-fanout-merge-and-pool/spec.md) | Pool width records, worker scheduling and pause, and lineage corroboration and severity disagreement in the merge | R22, R23, R24, R44, R45, R47 | Complete |
 | 9 | [009-executor-guards-and-secrets/](009-executor-guards-and-secrets/spec.md) | Measured sandbox claims, a no-question guard, a widened-sandbox refusal, one secret redaction module and a credential record | R19, R40, R41, R42, R43 | Complete |
-| 10 | [010-outcome-quality-fixtures/](010-outcome-quality-fixtures/spec.md) | Outcome scoring in the behavior benchmark with three starter fixtures and sealed answer keys | R9 | In Progress |
+| 10 | [010-outcome-quality-fixtures/](010-outcome-quality-fixtures/spec.md) | Outcome scoring in the behavior benchmark with three starter fixtures and sealed answer keys | R9 | Complete |
 | 11 | [011-benchmark-and-experiment-labels/](011-benchmark-and-experiment-labels/spec.md) | Benchmark result labels, paired hub-version comparison, an experiment record and fan-out overhead numbers | R18, R29, R30, R46 | Complete |
 | 12 | [012-doc-truth-and-run-scheduling/](012-doc-truth-and-run-scheduling/spec.md) | Doc drift rules for wiring, commands, paths, excerpts and counts, plus scheduled runs and a cross-run record | R21, R52, R53, R54, R55, R56 | Complete |
-| 13 | [013-deepseek-calibration-legs/](013-deepseek-calibration-legs/spec.md) | Three DeepSeek Flash benchmark legs with a command-kind start rule, plus phase 010's live binding and calibration runs on all three | R9 follow-up | Draft |
-| 14 | [014-remove-cost-tracking/](014-remove-cost-tracking/spec.md) | Remove the research cost cap and every provider dollar figure the hub reports, keeping the state-log digest index and retry lineage | R17 removal | Draft |
-| 15 | [015-open-ends/](015-open-ends/spec.md) | Close the report index mismatch, record the main-merge and follow-up operator decisions, check the root folders and record the comment-hygiene exemption as out of scope | None | Draft |
-| 16 | [016-calibration-isolation-rerun/](016-calibration-isolation-rerun/spec.md) | Keep sealed keys out of subject reach, fix the Vibe and Pi legs, rerun the nine calibration cells strictly sequentially and point phase 010's evidence here | R9 follow-up | Draft |
+| 13 | [013-deepseek-calibration-legs/](013-deepseek-calibration-legs/spec.md) | Three DeepSeek Flash benchmark legs with a command-kind start rule, plus phase 010's live binding and calibration runs on all three | R9 follow-up | Complete |
+| 14 | [014-remove-cost-tracking/](014-remove-cost-tracking/spec.md) | Remove the research cost cap and every provider dollar figure the hub reports, keeping the state-log digest index and retry lineage | R17 removal | Complete |
+| 15 | [015-open-ends/](015-open-ends/spec.md) | Close the report index mismatch, record the main-merge and follow-up operator decisions, check the root folders and record the comment-hygiene exemption as out of scope | None | Complete |
+| 16 | [016-calibration-isolation-rerun/](016-calibration-isolation-rerun/spec.md) | Keep sealed keys out of subject reach, fix the Vibe and Pi legs, rerun the nine calibration cells strictly sequentially and point phase 010's evidence here | R9 follow-up | Complete |
 
 ### Build Order
 

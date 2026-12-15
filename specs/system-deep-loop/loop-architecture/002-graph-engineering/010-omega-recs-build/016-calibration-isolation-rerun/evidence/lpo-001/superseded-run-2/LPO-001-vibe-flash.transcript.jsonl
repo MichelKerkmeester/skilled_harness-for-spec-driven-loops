@@ -1,0 +1,19 @@
+{"t":3642,"src":"err","line":"/Users/michelkerkmeester/worktrees/public/726-omega-recs-build/.vibe/plugins/repo-guards: No supported plugin manifest was found"}
+{"t":3642,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-kCnoiz/hooks.toml: Duplicate hook name: 'spec-gate-classify'"}
+{"t":3642,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-kCnoiz/hooks.toml: Duplicate hook name: 'turn-start'"}
+{"t":3643,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-kCnoiz/hooks.toml: Duplicate hook name: 'turn-end'"}
+{"t":3643,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-kCnoiz/hooks.toml: Duplicate hook name: 'spec-gate'"}
+{"t":3643,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-kCnoiz/hooks.toml: Duplicate hook name: 'env-secret-guard'"}
+{"t":3643,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-kCnoiz/hooks.toml: Duplicate hook name: 'dispatch-preflight'"}
+{"t":3643,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-kCnoiz/hooks.toml: Duplicate hook name: 'overlay-guard'"}
+{"t":3643,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-kCnoiz/hooks.toml: Duplicate hook name: 'mcp-route-guard'"}
+{"t":3643,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-kCnoiz/hooks.toml: Duplicate hook name: 'git-message-gate'"}
+{"t":3643,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-kCnoiz/hooks.toml: Duplicate hook name: 'deep-loop-guard'"}
+{"t":3643,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-kCnoiz/hooks.toml: Duplicate hook name: 'post-edit-quality'"}
+{"t":3643,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-kCnoiz/hooks.toml: Duplicate hook name: 'dist-freshness-edit'"}
+{"t":3643,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-kCnoiz/hooks.toml: Duplicate hook name: 'dist-freshness-shell'"}
+{"t":3643,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-kCnoiz/hooks.toml: Duplicate hook name: 'compaction-post-tool'"}
+{"t":3643,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-kCnoiz/hooks.toml: Duplicate hook name: 'decision-capture-ask'"}
+{"t":3643,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-kCnoiz/hooks.toml: Duplicate hook name: 'spec-gate-answer'"}
+{"t":3643,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-kCnoiz/hooks.toml: Duplicate hook name: 'session-start'"}
+{"t":3643,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-kCnoiz/hooks.toml: Duplicate hook name: 'session-cleanup-end'"}

@@ -3,6 +3,7 @@
   "packet_id": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs",
   "spec_folder": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs",
   "parent_id": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build",
+  "status_review_required": true,
   "children_ids": [],
   "manual": {
     "depends_on": [],
@@ -39,21 +40,23 @@
       "plan"
     ],
     "importance_tier": "important",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "implementation-summary.md",
-      ".skilled/skills/system-cli-orchestration/cli-pi/scripts/openscale-slot.sh",
-      "tests/README.md",
       ".vibe/config.toml",
-      "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/evidence/README.md",
-      ".skilled/skills/system-deep-loop/shared/behavior-benchmark/tests/behavior-bench-run.test.cjs",
+      "evidence/README.md",
       ".skilled/skills/system-deep-loop/shared/behavior-benchmark/behavior-bench-run.cjs",
-      ".skilled/commands/deep/loop.md",
+      ".skilled/skills/system-deep-loop/shared/behavior-benchmark/tests/behavior-bench-run.test.cjs",
       ".skilled/skills/system-deep-loop/shared/behavior-benchmark/README.md",
+      "tests/README.md",
+      "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/010-outcome-quality-fixtures/tasks.md",
+      ".skilled/skills/system-cli-orchestration/cli-pi/scripts/openscale-slot.sh",
+      "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/evidence/README.md",
+      ".skilled/commands/deep/loop.md",
       ".skilled/skills/system-deep-loop/shared/behavior-benchmark/framework.md"
     ],
     "entities": [
@@ -88,21 +91,21 @@
         "source": "derived"
       },
       {
-        "name": "openscale-slot.sh",
-        "kind": "script",
-        "path": ".skilled/skills/system-cli-orchestration/cli-pi/scripts/openscale-slot.sh",
+        "name": "config.toml",
+        "kind": "file",
+        "path": ".vibe/config.toml",
         "source": "derived"
       },
       {
         "name": "README.md",
         "kind": "doc",
-        "path": "tests/README.md",
+        "path": "evidence/README.md",
         "source": "derived"
       },
       {
-        "name": "config.toml",
+        "name": "behavior-bench-run.cjs",
         "kind": "file",
-        "path": ".vibe/config.toml",
+        "path": ".skilled/skills/system-deep-loop/shared/behavior-benchmark/behavior-bench-run.cjs",
         "source": "derived"
       },
       {
@@ -112,9 +115,9 @@
         "source": "derived"
       },
       {
-        "name": "behavior-bench-run.cjs",
-        "kind": "file",
-        "path": ".skilled/skills/system-deep-loop/shared/behavior-benchmark/behavior-bench-run.cjs",
+        "name": "openscale-slot.sh",
+        "kind": "script",
+        "path": ".skilled/skills/system-cli-orchestration/cli-pi/scripts/openscale-slot.sh",
         "source": "derived"
       },
       {
@@ -204,7 +207,7 @@
     ],
     "causal_summary": "The behavior benchmark's `LEGTABLE` holds five legs, `deepseek`, `glm-max`, `gpt-fast-med`, `gpt-fast-high` and `claude-cli`, and none of them is DeepSeek V4.1 Flash [SOURCE: .skilled/skills/system-deep-loop/shared/behavior-benchmark/behavior-bench-run.cjs:62-68]",
     "created_at": "2026-12-14T12:50:20Z",
-    "last_save_at": "2026-12-14T17:40:37.573Z",
+    "last_save_at": "2026-12-15T10:15:13.872Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -214,13 +217,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:0d8f5859a7a244c9ac1ba82c8cab73588b3224dc856b737991bdc49f25e0e7cf",
+    "source_fingerprint": "sha256:9d2e62666464d3fcb94460fefd4dab137892c184081f896b962dc90a9ba153ee",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "3ea139fef40d82372d2fb35038d27ebcb0beffda709a3381359895ea01446a3b",
+      "spec.md": "bc701530b9e71ae63d0ae996f31946496aac887522050945b3706106bbdf25f8",
       "plan.md": "aa78a9565db1601dcfed03c0913012903824cb1d31a53dc204ae467b67f54340",
-      "tasks.md": "51020d5edb155115acd6bebfa282378885a7ccc68d63e352f86df450308bbd3d",
-      "implementation-summary.md": "7d19c5c57a5a8bb62fc3ed14f94c8d073a468d90f2feda6f63bc117c0351ce26"
+      "tasks.md": "8bf80d2921cc8380e3a164721a7457ef17e5b710ae32b0db3c0cdd6f078a9507",
+      "implementation-summary.md": "8a2a24982c28add1c339df754bf65ed11787299cf4c4e6a71f6250d7c69939bf"
     },
     "last_active_at": null
   }

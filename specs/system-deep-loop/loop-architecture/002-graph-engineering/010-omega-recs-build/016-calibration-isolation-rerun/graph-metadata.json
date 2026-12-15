@@ -39,14 +39,20 @@
       "evidence"
     ],
     "importance_tier": "important",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "implementation-summary.md",
+      ".skilled/skills/system-deep-loop/shared/behavior-benchmark/behavior-bench-run.cjs",
+      ".skilled/skills/system-deep-loop/shared/behavior-benchmark/tests/behavior-bench-run.test.cjs",
+      ".skilled/skills/system-deep-loop/shared/behavior-benchmark/README.md",
       "tests/README.md",
+      ".skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs",
+      ".skilled/skills/system-deep-loop/runtime/feature-catalog/feature-catalog.md",
+      "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/003-loop-scorer-isolation/spec.md",
       "evidence/README.md",
       ".skilled/skills/system-deep-loop/shared/behavior-benchmark/tests/README.md",
       "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/spec.md",
@@ -86,9 +92,33 @@
         "source": "derived"
       },
       {
+        "name": "behavior-bench-run.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/shared/behavior-benchmark/behavior-bench-run.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "behavior-bench-run.test.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/shared/behavior-benchmark/tests/behavior-bench-run.test.cjs",
+        "source": "derived"
+      },
+      {
         "name": "README.md",
         "kind": "doc",
-        "path": "tests/README.md",
+        "path": ".skilled/skills/system-deep-loop/shared/behavior-benchmark/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "check-documentation-drift.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "feature-catalog.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/runtime/feature-catalog/feature-catalog.md",
         "source": "derived"
       },
       {
@@ -174,35 +204,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Add Pi",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Fix Phase",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "Phase 013 ran the calibration on the three legs `opencode-go-flash`, `vibe-flash` and `pi-openscale-flash` for `RVO-001` (review), `RSO-001` (research) and `LPO-001` (loop), with evidence under `specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/evidence/`",
     "created_at": "2026-12-14T16:45:59Z",
-    "last_save_at": "2026-12-14T18:21:54.114Z",
+    "last_save_at": "2026-12-15T10:03:43.011Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -212,13 +218,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:5ecad534a4d3012502f11f5e89d60ca802af31c4a88c635b6107bcb45eb42ec6",
+    "source_fingerprint": "sha256:ac822b54759f10ee99ee6d2aa7f5df83c04ccec7b6fcc7a80db4a2d4564754f9",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "72ea6b9d4185f9f562a4240600be42eb59dc9ba7fc1c778fc847b4d424630661",
+      "spec.md": "42b1f70454cf1f38cc3fb53fdb664dfd1b920c7fde05cfdfdfca177d9da44e98",
       "plan.md": "4103a8d5e9bb149517c6d0f58cb7581bddec676fce231e2ffe8b866a7fbb66cb",
-      "tasks.md": "f0fc3add950d2ee76f2583cd9dfc6daa94331f627c677f7d788af06405421476",
-      "implementation-summary.md": "9f33577896ca2195ff021d77fa01500a09283cfeea828d88375f7cb96ae59885"
+      "tasks.md": "96498b655c973a5e0fce6ac3c21ef924c5e20f755401fb18de1336d791545a9f",
+      "implementation-summary.md": "e56bb0c12936a4d5a54ecff46390e9049fc12c9aa778ca89fc4981fb59ee50a4"
     },
     "last_active_at": null
   }
