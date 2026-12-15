@@ -1,0 +1,21 @@
+{
+  "specFolder": "system-skilled-advisor/routing-and-scoring/015-doctor-env-change-setting-routing",
+  "description": "Add natural-language change-setting triggers for /doctor:env",
+  "keywords": [
+    "natural-language",
+    "change-setting",
+    "triggers",
+    "doctor",
+    "env"
+  ],
+  "lastUpdated": "2026-12-15T21:36:30.367Z",
+  "specId": "015",
+  "folderSlug": "doctor-env-change-setting-routing",
+  "parentChain": [
+    "system-skilled-advisor",
+    "routing-and-scoring"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

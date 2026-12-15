@@ -2483,7 +2483,7 @@ GENERATED_COMMAND_BRIDGES = {
     "command-doctor-env": {
         "description": "",
         "slash_markers": ["/doctor:env list"],
-        "lead_phrases": ["check my environment variables"],
+        "lead_phrases": ["check my environment variables", "change a setting", "change my setting", "change an environment variable", "change a config value", "change session handover threshold", "change my session handover threshold", "change a preference", "change a skill setting"],
         "inventory_id": "command-doctor-env",
         "command": "/doctor:env",
         "skill_id": "system-skilled-doctor",

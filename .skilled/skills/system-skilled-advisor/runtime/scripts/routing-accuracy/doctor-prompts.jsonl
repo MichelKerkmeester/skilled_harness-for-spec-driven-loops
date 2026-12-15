@@ -76,3 +76,11 @@
 {"id":"doctor-b-helper-handoff-02","prompt":"my deep research run never converges","expected_top":"system-deep-loop","expected_second":"command-doctor-deep-loop","wave":"B-helper-handoff"}
 {"id":"doctor-b-helper-handoff-03","prompt":"Use the deep-research workflow, not a manual loop, to investigate routing drift.","expected_top":"system-deep-loop","expected_second":null,"wave":"B-helper-handoff"}
 {"id":"doctor-b-helper-handoff-04","prompt":"which doctor checks are failing in my setup","expected_top":"command-doctor-setup","expected_second":null,"wave":"B-helper-handoff"}
+{"id":"doctor-b-env-change-01","prompt":"change a setting","expected_top":"command-doctor-env","expected_second":null,"wave":"B-env-change"}
+{"id":"doctor-b-env-change-02","prompt":"change my setting","expected_top":"command-doctor-env","expected_second":null,"wave":"B-env-change"}
+{"id":"doctor-b-env-change-03","prompt":"change an environment variable","expected_top":"command-doctor-env","expected_second":null,"wave":"B-env-change"}
+{"id":"doctor-b-env-change-04","prompt":"change a config value","expected_top":"command-doctor-env","expected_second":null,"wave":"B-env-change"}
+{"id":"doctor-b-env-change-05","prompt":"change session handover threshold","expected_top":"command-doctor-env","expected_second":null,"wave":"B-env-change"}
+{"id":"doctor-b-env-change-06","prompt":"change my session handover threshold to 0.7","expected_top":"command-doctor-env","expected_second":null,"wave":"B-env-change"}
+{"id":"doctor-b-env-change-07","prompt":"change a preference","expected_top":"command-doctor-env","expected_second":null,"wave":"B-env-change"}
+{"id":"doctor-b-env-change-08","prompt":"change a skill setting","expected_top":"command-doctor-env","expected_second":null,"wave":"B-env-change"}
