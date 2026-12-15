@@ -1,5 +1,5 @@
 {
-  "corpusHash": "7c422d54086a6e3b57cfcab7a45605d6f4addd5fcce6b532b5af57afa05f6dd4",
+  "corpusHash": "73dfe67797c5517ce0c9919222feb71ec76155f87f6702f828f434f73abfcb88",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31160,
+  "includedPathCount": 31165,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -7208,6 +7208,7 @@
     ".skilled/skills/system-deep-loop/changelog/v2.3.0.2.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.0.3.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.1.0.md",
+    ".skilled/skills/system-deep-loop/changelog/v2.3.2.0.md",
     ".skilled/skills/system-deep-loop/deep-loop/README.md",
     ".skilled/skills/system-deep-loop/deep-loop/ROUTER.md",
     ".skilled/skills/system-deep-loop/deep-loop/SKILL.md",
@@ -7215,6 +7216,7 @@
     ".skilled/skills/system-deep-loop/deep-loop/behavior-benchmark/behavior-benchmark.md",
     ".skilled/skills/system-deep-loop/deep-loop/behavior-benchmark/scenarios/LPO-001-reachable-gain.md",
     ".skilled/skills/system-deep-loop/deep-loop/changelog/v1.0.0.0.md",
+    ".skilled/skills/system-deep-loop/deep-loop/changelog/v1.0.1.0.md",
     ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/command-surface/deep-loop-command.md",
     ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/command-surface/execution-modes.md",
     ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/command-surface/setup-and-result-presentation.md",
@@ -7319,6 +7321,7 @@
     ".skilled/skills/system-deep-loop/deep-research/changelog/v1.15.8.0.md",
     ".skilled/skills/system-deep-loop/deep-research/changelog/v1.15.9.0.md",
     ".skilled/skills/system-deep-loop/deep-research/changelog/v1.16.0.0.md",
+    ".skilled/skills/system-deep-loop/deep-research/changelog/v1.16.1.0.md",
     ".skilled/skills/system-deep-loop/deep-research/changelog/v1.2.0.0.md",
     ".skilled/skills/system-deep-loop/deep-research/changelog/v1.2.1.0.md",
     ".skilled/skills/system-deep-loop/deep-research/changelog/v1.2.2.0.md",
@@ -7501,6 +7504,7 @@
     ".skilled/skills/system-deep-loop/deep-review/changelog/v1.11.9.0.md",
     ".skilled/skills/system-deep-loop/deep-review/changelog/v1.12.0.0.md",
     ".skilled/skills/system-deep-loop/deep-review/changelog/v1.13.0.0.md",
+    ".skilled/skills/system-deep-loop/deep-review/changelog/v1.13.1.0.md",
     ".skilled/skills/system-deep-loop/deep-review/changelog/v1.2.0.0.md",
     ".skilled/skills/system-deep-loop/deep-review/changelog/v1.3.0.0.md",
     ".skilled/skills/system-deep-loop/deep-review/changelog/v1.3.1.0.md",
@@ -7666,6 +7670,7 @@
     ".skilled/skills/system-deep-loop/runtime/changelog/v1.0.0.0.md",
     ".skilled/skills/system-deep-loop/runtime/changelog/v1.1.0.0.md",
     ".skilled/skills/system-deep-loop/runtime/changelog/v1.10.0.0.md",
+    ".skilled/skills/system-deep-loop/runtime/changelog/v1.10.1.0.md",
     ".skilled/skills/system-deep-loop/runtime/changelog/v1.2.0.0.md",
     ".skilled/skills/system-deep-loop/runtime/changelog/v1.3.0.0.md",
     ".skilled/skills/system-deep-loop/runtime/changelog/v1.4.0.0.md",
@@ -31184,7 +31189,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "1d32429cc8e182bf03b89ea182de808e9db9b9312e4a5ba5ab646f0d355cb039",
+  "manifestHash": "989ca665263cf43be7ac8ccf3e67091c7a7e3f69f17f5af3e6a6eebdd9c0bdf7",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
