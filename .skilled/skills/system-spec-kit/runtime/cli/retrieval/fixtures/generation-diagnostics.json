@@ -1,11 +1,11 @@
 {
   "counts": {
     "duplicate-phrase": 50,
-    "missing-frontmatter": 7467,
-    "ok": 22065,
+    "missing-frontmatter": 7471,
+    "ok": 22074,
     "valid-empty-list": 1583
   },
-  "documentsScanned": 31165,
+  "documentsScanned": 31178,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "989ca665263cf43be7ac8ccf3e67091c7a7e3f69f17f5af3e6a6eebdd9c0bdf7",
+  "manifestHash": "091e9a92c02e941faa2dcb543171e107a3702e2a05f0f18aa302c68e74e9a580",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 29,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 48414,
+      "ok": 48426,
       "prose-sentence": 23,
       "single-token": 154,
       "stop-word-only": 1,
@@ -32762,6 +32762,18 @@
     },
     {
       "category": "missing-frontmatter",
+      "line": 1,
+      "path": ".skilled/skills/system-skilled-doctor/benchmark/reports/2026-12-15--manual-testing-playbook--doctor-env-change-setting-conversation/README.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": ".skilled/skills/system-skilled-doctor/benchmark/reports/2026-12-15--manual-testing-playbook--doctor-env-change-setting-conversation/source.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
       "line": 2,
       "path": ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/README.md",
       "reason": "no trigger_phrases key in frontmatter"
@@ -32824,6 +32836,12 @@
       "category": "missing-frontmatter",
       "line": 2,
       "path": ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-deep-loop-scope.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-env-change-setting-conversation.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {
@@ -32944,6 +32962,12 @@
       "category": "missing-frontmatter",
       "line": 2,
       "path": ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-mcp-unknown-flag.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-routing-change-setting-prompt.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {
@@ -59051,6 +59075,10 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/059-handover-max-tokens/scratch",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/research/lineages",
       "reason": "excluded directory"
     },
@@ -65264,6 +65292,10 @@
     },
     {
       "path": "specs/system-skilled-advisor/routing-and-scoring/014-lexical-anchor-narrowing/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-advisor/routing-and-scoring/015-doctor-env-change-setting-routing/scratch",
       "reason": "excluded directory"
     },
     {
