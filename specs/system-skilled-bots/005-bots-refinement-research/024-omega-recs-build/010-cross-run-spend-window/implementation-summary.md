@@ -69,11 +69,11 @@ The gateway's merged ledger is keyed by request id or run id and carries `key`, 
 | `.skilled/skills/system-skilled-bots/runtime/lib/status.ts` | Modified | `spend-paused` and `paused` row states ahead of `held` and their flags |
 | `.skilled/bin/bots.cjs` | Modified | `bots resume` dismisses the window notice and records the floor before clearing the switch |
 | `.skilled/skills/system-skilled-bots/USER-GUIDE.md` | Modified | Section 5.3.1 documents both keys, subscription rule, one-run overshoot, `spend-paused`, `bots resume` and a troubleshooting row |
-| `.skilled/skills/system-skilled-bots/runtime/tests/spend-window.vitest.ts` | Created | 16 fixture, sum, pause, idempotence, fail-closed, floor, secret, mode, runner and timing cases |
+| `.skilled/skills/system-skilled-bots/runtime/tests/spend-window.vitest.ts` | Created | 17 fixture, sum, pause, long-run, idempotence, fail-closed, floor, secret, mode, runner and warmed timing cases |
 | `.skilled/skills/system-skilled-bots/runtime/tests/definition.vitest.ts` | Modified | Two cases for the keys and their three refusals |
 | `.skilled/skills/system-skilled-bots/runtime/tests/run-cost.vitest.ts` | Modified | Basis reader cases on every producer form |
 | `.skilled/skills/system-skilled-bots/runtime/tests/status.vitest.ts` | Modified | Two cases for `spend-paused`, `paused`, flags, open notice priority and expired notice |
-| `.skilled/skills/system-skilled-bots/runtime/tests/cli-run.vitest.ts` | Modified | Resume-after-window and manual-pause-beside-window CLI cases |
+| `.skilled/skills/system-skilled-bots/runtime/tests/cli-run.vitest.ts` | Modified | Resume-after-window, repeated-resume floor and manual-pause-beside-window CLI cases |
 | `spec.md`, `tasks.md`, `goal.md`, `acceptance-criteria.md`, `implementation-summary.md` | Modified | Phase state, evidence, deviations and closure |
 <!-- /ANCHOR:what-built -->
 
@@ -86,7 +86,7 @@ The gate grep exited 0 before any edit. The baseline ran the eight pre-existing 
 
 Tests were written first: the new spend-window file failed on `Cannot find module '../lib/spend-window.js'`, `definition.vitest.ts -t 'spend window'` failed on `unknown-key`, `run-cost.vitest.ts -t 'basis of a cost source'` failed on `costSourceBasis is not a function`, `status.vitest.ts -t 'paused'` failed on the undefined `spendWindows` path, and `cli-run.vitest.ts` failed on the missing module import. Implementation then added the parser keys, basis reader, state path, gateway read, spend-window module, runner seam, status states, CLI resume step and guide section.
 
-The spend-window suite first ran 14 passed and 2 failed: the secret case asserted three files after resume had cleared the switch, and the timing case measured 5.6 s only because it ran beside heavy parallel suites. The secret assertion was corrected to expect two files after resume, the record scan was folded into one pass, and the suite then passed alone (`Tests 16 passed (16)`, exit 0), with the timing filter passing repeatedly (`elapsed < 200`). The eight non-spend targeted files printed `Test Files 8 passed (8)`, `Tests 317 passed (317)`, 0 failed, exit 0, including command-assets and the unchanged golden output. None of the golden output changed.
+The spend-window suite first ran 14 passed and 2 failed: the secret case asserted three files after resume had cleared the switch, and the timing case measured 5.6 s only because it ran beside heavy parallel suites. The secret assertion was corrected to expect two files after resume, the record scan was folded into one pass, and the suite then passed alone (`Tests 16 passed (16)`, exit 0), with the timing filter passing repeatedly (`elapsed < 200`). The eight non-spend targeted files printed `Test Files 8 passed (8)`, `Tests 317 passed (317)`, 0 failed, exit 0, including command-assets and the unchanged golden output. None of the golden output changed. After adversarial review, F-01 (dispatch-anchored window), F-02 (no floor move on repeated resume) and F-08 (warmed best-of-three timing) were fixed; the spend-window suite holds 17 tests and the required five-file combined run printed `Test Files 5 passed (5)`, `Tests 231 passed (231)`, 0 failed, exit 0.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -114,7 +114,8 @@ The spend-window suite first ran 14 passed and 2 failed: the secret case asserte
 
 | Check | Result |
 |-------|--------|
-| `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run --no-coverage tests/spend-window.vitest.ts)` | `Test Files 1 passed (1)`, `Tests 16 passed (16)`, 0 failed, exit 0 |
+| `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run --no-coverage tests/spend-window.vitest.ts)` | `Test Files 1 passed (1)`, `Tests 17 passed (17)`, 0 failed, exit 0 |
+| `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run --no-coverage tests/spend-window.vitest.ts tests/status.vitest.ts tests/cli-run.vitest.ts tests/definition.vitest.ts tests/run-cost.vitest.ts)` | `Test Files 5 passed (5)`, `Tests 231 passed (231)`, 0 failed, exit 0 |
 | `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run --no-coverage tests/status.vitest.ts tests/cli-run.vitest.ts tests/definition.vitest.ts tests/run-cost.vitest.ts tests/request-queue.vitest.ts tests/routine-state.vitest.ts tests/command-assets.vitest.ts tests/cli-golden-output.vitest.ts)` | `Test Files 8 passed (8)`, `Tests 317 passed (317)`, 0 failed, exit 0 |
 | Baseline before any edit (same eight files) | `Test Files 8 passed (8)`, `Tests 310 passed (310)`, 0 failed, exit 0; delta +7 from the new definition, run-cost, status and cli-run cases |
 | `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/spend-window.vitest.ts tests/status.vitest.ts tests/cli-run.vitest.ts tests/definition.vitest.ts tests/run-cost.vitest.ts tests/request-queue.vitest.ts tests/routine-state.vitest.ts)` | `Test Files 7 passed (7)`, `Tests 321 passed (321)`, 0 failed, exit 0 |

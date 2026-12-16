@@ -3162,6 +3162,7 @@ async function runSeeded(
       budget: definition.budget,
       expiryDays: context.config.needsYou.expiryDays,
       runId,
+      dispatchedAt: new Date(seed.dispatchedAt),
       now: new Date(),
     });
     if (spendWindow.ok && spendWindow.value.paused) {

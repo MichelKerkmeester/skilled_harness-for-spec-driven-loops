@@ -18,7 +18,7 @@
 // ledger fails closed to paused rather than reading as zero.
 
 import { randomBytes } from 'node:crypto';
-import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loop/atomic-state.js';
@@ -81,6 +81,8 @@ export interface WindowSpendInput {
   botId: string;
   windowHours: number;
   now?: Date;
+  /** The instant the window starts windowHours before; defaults to now. */
+  anchorAt?: Date;
 }
 
 /** What evaluateSpendWindow reads to check a bot's window after a run. */
@@ -94,6 +96,8 @@ export interface EvaluateSpendWindowInput {
   expiryDays: number;
   /** The run that triggered this evaluation, used in a new notice id. */
   runId?: string;
+  /** The triggering run's dispatch instant, so a run longer than the window still counts. */
+  dispatchedAt?: Date;
   now?: Date;
 }
 
@@ -299,7 +303,9 @@ export function windowSpend(input: WindowSpendInput): Result<number> {
   const floorAt = stateRead.state.floorAt;
   const floorMs = floorAt === null ? null : Date.parse(floorAt);
   if (floorAt !== null && Number.isNaN(floorMs)) return { ok: false, reason: 'spend-window-state-damaged', detail: 'floorAt' };
-  const windowStartMs = now.getTime() - input.windowHours * 3_600_000;
+  const anchorAt = input.anchorAt;
+  const anchorMs = anchorAt !== undefined && Number.isFinite(anchorAt.getTime()) ? anchorAt.getTime() : now.getTime();
+  const windowStartMs = anchorMs - input.windowHours * 3_600_000;
   const inWindow = (iso: string): boolean => {
     const at = Date.parse(iso);
     if (!Number.isFinite(at)) return false;
@@ -454,7 +460,14 @@ export function evaluateSpendWindow(input: EvaluateSpendWindowInput): Result<Spe
     return { ok: true, value: { paused: true, itemId: paused.value, spentUsd: null, unreadable: true } };
   }
 
-  const spent = windowSpend({ stateRoot: input.stateRoot, identity: input.identity, botId: input.botId, windowHours, now });
+  const spent = windowSpend({
+    stateRoot: input.stateRoot,
+    identity: input.identity,
+    botId: input.botId,
+    windowHours,
+    now,
+    ...(input.dispatchedAt !== undefined ? { anchorAt: input.dispatchedAt } : {}),
+  });
 
   // An already paused bot stays paused until the operator resumes it, even if the window has since rolled past.
   if (stateRead.state.pausedAt !== null) {
@@ -520,15 +533,15 @@ export function evaluateSpendWindow(input: EvaluateSpendWindowInput): Result<Spe
 
 /**
  * Record that the operator resumed a bot, setting the floor to now and clearing the window pause.
- * A bot that never had a spend-window state file gets none, so a resume on a manual pause or a bot
- * with no window leaves no state behind.
+ * A bot whose state record is undamaged and not window-paused gets no write, so a manual pause or a
+ * repeated resume never advances the floor or erases counted spend.
  *
  * @returns The state file path, null when there was nothing to record, or a write refusal.
  */
 export function recordSpendResume(stateRoot: string, identity: string, botId: string, now: Date = new Date()): Result<string | null> {
   if (!isSafeSegment(botId)) return { ok: false, reason: 'bot-id-invalid' };
   const read = readSpendWindowState(stateRoot, identity, botId);
-  if (!read.damaged && !existsSync(spendWindowFile(stateRoot, identity, botId))) return { ok: true, value: null };
+  if (!read.damaged && read.state.pausedAt === null) return { ok: true, value: null };
   const written = writeSpendWindowState(stateRoot, identity, botId, {
     schemaVersion: SPEND_WINDOW_SCHEMA_VERSION,
     pausedAt: null,

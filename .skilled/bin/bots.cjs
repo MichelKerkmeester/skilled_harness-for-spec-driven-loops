@@ -5548,26 +5548,28 @@ async function main(argv) {
     // A window pause is dismissed and gets its floor before the switch clears, so the next run counts only later spend.
     const spendWindow = await runtimeModule('spend-window');
     const spendState = spendWindow.readSpendWindowState(stateRoot, identity, parsed.id);
-    if (!spendState.damaged && spendState.state.itemId !== null) {
-      const answered = rt.answer.answerItem({
-        checkoutRoot,
-        itemId: spendState.state.itemId,
-        text: 'dismiss',
-        env: process.env,
-        resolveEnv,
-        surface: 'terminal',
-        resume: false,
-      });
-      if (!answered.ok && answered.reason !== 'item-expired' && answered.reason !== 'item-unknown') {
-        process.stderr.write(`${describeRefusal(answered)}\n`);
+    if (spendState.damaged || spendState.state.pausedAt !== null) {
+      if (!spendState.damaged && spendState.state.itemId !== null) {
+        const answered = rt.answer.answerItem({
+          checkoutRoot,
+          itemId: spendState.state.itemId,
+          text: 'dismiss',
+          env: process.env,
+          resolveEnv,
+          surface: 'terminal',
+          resume: false,
+        });
+        if (!answered.ok && answered.reason !== 'item-expired' && answered.reason !== 'item-unknown') {
+          process.stderr.write(`${describeRefusal(answered)}\n`);
+          return runner.EXIT_CODES.refused;
+        }
+        if (!answered.ok) process.stderr.write(`bots: item ${spendState.state.itemId} expired; not answered\n`);
+      }
+      const recorded = spendWindow.recordSpendResume(stateRoot, identity, parsed.id);
+      if (!recorded.ok) {
+        process.stderr.write(`${describeRefusal(recorded)}\n`);
         return runner.EXIT_CODES.refused;
       }
-      if (!answered.ok) process.stderr.write(`bots: item ${spendState.state.itemId} expired; not answered\n`);
-    }
-    const recorded = spendWindow.recordSpendResume(stateRoot, identity, parsed.id);
-    if (!recorded.ok) {
-      process.stderr.write(`${describeRefusal(recorded)}\n`);
-      return runner.EXIT_CODES.refused;
     }
   }
   const result = set

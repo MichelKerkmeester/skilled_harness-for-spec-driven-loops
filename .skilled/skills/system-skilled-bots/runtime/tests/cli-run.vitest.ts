@@ -30,7 +30,7 @@ import { EXIT_CODES, newRunId, REFUSAL_CAUSES, runBot } from '../lib/runner.js';
 import { proposalFile } from '../lib/skill-proposal.js';
 import { recordScheduledFire } from '../lib/slot-accounting.js';
 import { drainBackoffFile, identityStatePaths, installFile, PINNED_STATE_ROOT_ENV, slotSnapshotFile, writeStateFile } from '../lib/state-root.js';
-import { evaluateSpendWindow, readSpendWindowState } from '../lib/spend-window.js';
+import { evaluateSpendWindow, readSpendWindowState, windowSpend } from '../lib/spend-window.js';
 import { activityReport } from '../lib/status.js';
 import { readSwitch, setSwitch } from '../lib/switches.js';
 import { drain, entries, queueOf, records, writeItem } from './queue-support.js';
@@ -2202,6 +2202,65 @@ describe('the write verbs under --json', () => {
       (entry) => entry.item.botId === 'spender' && entry.state === 'open',
     );
     expect(openSpendNotices).toHaveLength(0);
+  }, 120_000);
+
+  it('manual pause and resume after a window resume leaves the floor and counted spend unchanged', async () => {
+    const world = botWorld();
+    writeBot(
+      world,
+      'spender',
+      ['---', 'id: spender', 'trigger: {kind: manual}', 'runtime: {kind: cli-codex}', 'isolation: shared', 'budget: {maxWindowCostUsd: 1, windowHours: 24}', '---', 'Tidy the notes.', ''].join('\n'),
+    );
+    const now = new Date();
+    writeMeteredRecord(world, 'spender', 'spend-1', new Date(now.getTime() - 60 * 60 * 1000).toISOString(), 1.2);
+    const paused = evaluateSpendWindow({
+      stateRoot: world.stateRoot,
+      identity: IDENTITY,
+      botId: 'spender',
+      budget: { maxWindowCostUsd: 1, windowHours: 24 },
+      expiryDays: 7,
+      runId: 'spend-1',
+      now,
+    });
+    expect(paused).toMatchObject({ ok: true, value: { paused: true } });
+
+    const resumed = runCli(world, ['resume', 'spender']);
+    expect(resumed.status, resumed.stderr).toBe(0);
+    const floorState = readSpendWindowState(world.stateRoot, IDENTITY, 'spender').state;
+    expect(floorState.floorAt).not.toBeNull();
+    const floorMs = Date.parse(floorState.floorAt as string);
+    writeMeteredRecord(world, 'spender', 'spend-2', new Date(floorMs + 1).toISOString(), 1.2);
+    const beforeSum = windowSpend({
+      stateRoot: world.stateRoot,
+      identity: IDENTITY,
+      botId: 'spender',
+      windowHours: 24,
+      now: new Date(floorMs + 2_000),
+    });
+    expect(beforeSum).toEqual({ ok: true, value: 1.2 });
+
+    // Let the clock pass the recorded spend so the later manual resume can only keep the old floor
+    // if it leaves the spend-window state alone.
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    const pause = runCli(world, ['pause', 'spender']);
+    expect(pause.status, pause.stderr).toBe(0);
+    const manualResume = runCli(world, ['resume', 'spender']);
+    expect(manualResume.status, manualResume.stderr).toBe(0);
+
+    expect(readSpendWindowState(world.stateRoot, IDENTITY, 'spender').state.floorAt).toBe(floorState.floorAt);
+    const afterNow = new Date();
+    expect(windowSpend({ stateRoot: world.stateRoot, identity: IDENTITY, botId: 'spender', windowHours: 24, now: afterNow })).toEqual(beforeSum);
+    const next = evaluateSpendWindow({
+      stateRoot: world.stateRoot,
+      identity: IDENTITY,
+      botId: 'spender',
+      budget: { maxWindowCostUsd: 1, windowHours: 24 },
+      expiryDays: 7,
+      runId: 'spend-2',
+      now: afterNow,
+    });
+    expect(next).toMatchObject({ ok: true, value: { paused: true, spentUsd: 1.2 } });
+    expect(readSwitch(world.stateRoot, IDENTITY, 'spender', 'paused')).not.toBeNull();
   }, 120_000);
 
   it('resume also lifts an operator pause set beside a passed window with one command', () => {
