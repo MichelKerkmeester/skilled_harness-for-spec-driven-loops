@@ -123,7 +123,7 @@ verbs:
                  prints both keys as one document
   host role active|standby
                  set whether this host fires schedules and drains; a standby host
-                 refuses an unattended fire or drain with host-not-active, while a
+                 refuses an unattended fire or drain with host-not-active or host-file-invalid, while a
                  manual bots run still runs
   host redeploy [--dry-run] [--json]
                  reinstall every installed bot whose approval or skill pins no longer

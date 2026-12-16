@@ -8,37 +8,45 @@
 // is touched.
 
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { createHmac } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { hostname } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { adapterFor } from '../lib/event-adapters.js';
+import { handleIntakeEvent } from '../lib/event-intake.js';
 import { listDriftedBots, redeploy } from '../lib/host-deploy.js';
-import { installSchedule } from '../lib/installer.js';
+import { enableSchedule, installSchedule, readDrainBackoff, readInstallRecord } from '../lib/installer.js';
+import { FULL_ACCESS_ENV } from '../lib/plist-render.js';
 import { drainQueue } from '../lib/request-drain.js';
-import { enqueueFromCheckout, listInbox, queueFolders } from '../lib/request-queue.js';
+import { claimRequest, enqueueFromCheckout, listInbox, queueFolders } from '../lib/request-queue.js';
 import { runBot } from '../lib/runner.js';
-import { hostFile, installFile, readHost, setHostRole, writeHost } from '../lib/state-root.js';
+import { drainBackoffFile, hostFile, identityStatePaths, installFile, readHost, setHostRole, writeHost } from '../lib/state-root.js';
 import { approveBots, botWorld, BOTS_CLI, commitAll, IDENTITY, runCli, stubRunCount, writeBot } from './runner-support.js';
-import { cleanupTemp, isolatedEnv, tempDir } from './support.js';
+import { cleanupTemp, isolatedEnv, tempDir, writeConfig } from './support.js';
 
-import type { CommandResult, InstallerSeams } from '../lib/installer.js';
+import type { CommandResult, InstallerSeams, InstallInput } from '../lib/installer.js';
 import type { BotWorld } from './runner-support.js';
 
 afterEach(cleanupTemp);
 
 const DOMAIN = 'gui/501';
+const INTERCEPT = resolve(import.meta.dirname, 'fixtures', 'launchctl-intercept.cjs');
 
 /** An in-memory scheduler that records calls and never reaches launchd. */
 class FakeScheduler {
   loaded = new Set<string>();
   disabled = new Map<string, boolean>();
   calls: string[][] = [];
+  failures = new Map<string, number>();
 
   launchctl = (args: string[]): CommandResult => {
     this.calls.push(['launchctl', ...args]);
     const [verb = '', target = '', path = ''] = args;
+    const forced = this.failures.get(verb);
+    if (forced !== undefined) return { status: forced, stdout: '', stderr: `forced ${verb} failure` };
     const label = target.split('/').slice(2).join('/');
     switch (verb) {
       case 'print-disabled': {
@@ -94,6 +102,14 @@ function cronBot(id: string, skill?: string): string {
 interface HostWorld {
   world: BotWorld;
   seams: Partial<InstallerSeams>;
+  scheduler: FakeScheduler;
+}
+
+function plutilSeam(): InstallerSeams['plutil'] {
+  return (args) => {
+    const run = spawnSync('/usr/bin/plutil', args, { encoding: 'utf8' });
+    return { status: run.status, stdout: run.stdout, stderr: run.stderr };
+  };
 }
 
 function hostWorld(bots: Array<{ id: string; skill?: string }>, skillBody = 'Read the digest.\n'): HostWorld {
@@ -110,22 +126,20 @@ function hostWorld(bots: Array<{ id: string; skill?: string }>, skillBody = 'Rea
     accountHome: world.home,
     domain: DOMAIN,
     launchctl: scheduler.launchctl,
-    plutil: (args) => {
-      const run = spawnSync('/usr/bin/plutil', args, { encoding: 'utf8' });
-      return { status: run.status, stdout: run.stdout, stderr: run.stderr };
-    },
+    plutil: plutilSeam(),
     checker: () => ({ exitCode: 0, lines: [] }),
   };
-  return { world, seams };
+  return { world, seams, scheduler };
 }
 
-function installBot(host: HostWorld, botId: string): void {
+function installBot(host: HostWorld, botId: string, extra: Partial<InstallInput> = {}): void {
   const result = installSchedule({
     checkoutRoot: host.world.checkoutRoot,
     skilledTree: host.world.skilledTree,
     botId,
     env: host.world.env,
     seams: host.seams,
+    ...extra,
   });
   if (!result.ok) throw new Error(`${result.reason}: ${result.detail ?? ''}`);
 }
@@ -137,6 +151,31 @@ function spawnCli(world: BotWorld, args: string[], extraEnv: NodeJS.ProcessEnv =
     encoding: 'utf8',
     timeout: 60_000,
   });
+}
+
+/** Run the CLI with the scheduler and account home intercepted, so no real host is touched. */
+function spawnCliIntercepted(world: BotWorld, args: string[], extraEnv: NodeJS.ProcessEnv = {}) {
+  const log = join(tempDir('bots-launchctl-log-'), 'calls.jsonl');
+  const run = spawnSync(process.execPath, ['--require', INTERCEPT, BOTS_CLI, ...args, '--repo', world.checkoutRoot, '--skilled-tree', world.skilledTree], {
+    cwd: world.checkoutRoot,
+    env: { ...world.env, BOTS_TEST_LAUNCHCTL_LOG: log, BOTS_TEST_ACCOUNT_HOME: world.home, ...extraEnv },
+    encoding: 'utf8',
+    timeout: 60_000,
+  });
+  const calls = existsSync(log)
+    ? readFileSync(log, 'utf8')
+        .trim()
+        .split('\n')
+        .filter((line) => line !== '')
+        .map((line) => JSON.parse(line) as string[])
+    : [];
+  return { ...run, calls };
+}
+
+/** Every lease file or sidecar under a world's state root, if the folder exists yet. */
+function leaseEntries(world: BotWorld): string[] {
+  const leases = identityStatePaths(world.stateRoot, IDENTITY).leases;
+  return existsSync(leases) ? readdirSync(leases) : [];
 }
 
 /** The changed-and-drifted fixture world used by the listing and reinstall cases. */
@@ -295,7 +334,13 @@ describe('host redeploy reinstall', () => {
       stateRoot: host.world.stateRoot,
       identity: IDENTITY,
       env: host.world.env,
-      seams: host.seams,
+      seams: {
+        ...host.seams,
+        checker: (_checkoutRoot, _env, botId) =>
+          botId === 'good-bot'
+            ? { exitCode: 0, lines: [] }
+            : { exitCode: 1, lines: ['FAIL: definition.unknown-key: bots/bad-bot/BOT.md: unknown_key'] },
+      },
     });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
@@ -306,6 +351,166 @@ describe('host redeploy reinstall', () => {
     const bad = result.value.bots[0];
     expect(bad.refusal).not.toBeNull();
     expect((await runBot(host.world.input('good-bot', { request: { kind: 'scheduled', scheduleIndex: 0 } }))).kind).toBe('completed');
+  });
+});
+
+describe('host redeploy keeps install grants and metered consent', () => {
+  it('keeps a drifted cron bot full-access grant in the record and rendered job', () => {
+    const host = hostWorld([{ id: 'access-bot' }]);
+    installBot(host, 'access-bot', { fullAccess: true });
+    writeFileSync(join(host.world.checkoutRoot, 'bots', 'access-bot', 'BOT.md'), cronBot('access-bot').replace('Do the access-bot work.', 'Do the access-bot work after the pull.'));
+
+    const result = redeploy({
+      checkoutRoot: host.world.checkoutRoot,
+      skilledTree: host.world.skilledTree,
+      stateRoot: host.world.stateRoot,
+      identity: IDENTITY,
+      env: host.world.env,
+      seams: host.seams,
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.bots).toMatchObject([{ botId: 'access-bot', ok: true }]);
+    const record = readInstallRecord(host.world.stateRoot, IDENTITY, 'access-bot');
+    expect(record?.fullAccess).toBe(true);
+    const plist = readFileSync(record?.plistPaths[0] as string, 'utf8');
+    expect(plist).toContain(`<key>${FULL_ACCESS_ENV}</key>`);
+    expect(plist).toContain('<string>1</string>');
+  });
+
+  it('reinstalls a non-cron recorded-only full-access bot', () => {
+    const host = hostWorld([]);
+    const manual = ['---', 'id: grant-bot', 'trigger: {kind: manual}', 'runtime: {kind: cli-codex}', 'isolation: shared', '---', 'Do the grant-bot work.', ''].join('\n');
+    writeBot(host.world, 'grant-bot', manual);
+    commitAll(host.world.checkoutRoot);
+    const installed = installSchedule({
+      checkoutRoot: host.world.checkoutRoot,
+      skilledTree: host.world.skilledTree,
+      botId: 'grant-bot',
+      env: host.world.env,
+      seams: host.seams,
+      fullAccess: true,
+    });
+    expect(installed.ok).toBe(true);
+    if (!installed.ok) return;
+    expect(installed.value.recordedOnly).toEqual({ triggerKind: 'manual' });
+    writeFileSync(join(host.world.checkoutRoot, 'bots', 'grant-bot', 'BOT.md'), manual.replace('Do the grant-bot work.', 'Do the grant-bot work after the pull.'));
+
+    const result = redeploy({
+      checkoutRoot: host.world.checkoutRoot,
+      skilledTree: host.world.skilledTree,
+      stateRoot: host.world.stateRoot,
+      identity: IDENTITY,
+      env: host.world.env,
+      seams: host.seams,
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.bots).toMatchObject([{ botId: 'grant-bot', ok: true }]);
+    expect(readInstallRecord(host.world.stateRoot, IDENTITY, 'grant-bot')).toMatchObject({ fullAccess: true, labels: [] });
+  });
+
+  it('keeps metered consent on a drifted bot when the scheduler holds a metered key', () => {
+    const host = hostWorld([{ id: 'metered-bot' }]);
+    const meteredSeams = { ...host.seams, schedulerEnvironment: () => ({ OPENAI_API_KEY: 'metered-value-never-read' }) };
+    installBot(host, 'metered-bot', { metered: true, seams: meteredSeams });
+    writeFileSync(join(host.world.checkoutRoot, 'bots', 'metered-bot', 'BOT.md'), cronBot('metered-bot').replace('Do the metered-bot work.', 'Do the metered-bot work after the pull.'));
+
+    const result = redeploy({
+      checkoutRoot: host.world.checkoutRoot,
+      skilledTree: host.world.skilledTree,
+      stateRoot: host.world.stateRoot,
+      identity: IDENTITY,
+      env: host.world.env,
+      seams: meteredSeams,
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.bots).toMatchObject([{ botId: 'metered-bot', ok: true }]);
+    const record = readInstallRecord(host.world.stateRoot, IDENTITY, 'metered-bot');
+    expect(record?.metered).toBe(true);
+    expect(existsSync(record?.plistPaths[0] as string)).toBe(true);
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────
+// FAILED REINSTALL AFTER BOOTOUT
+// ───────────────────────────────────────────────────────────────────
+
+describe('a failed reinstall after bootout', () => {
+  it('names the left state in the redeploy row with the restore command', () => {
+    const host = hostWorld([{ id: 'half-bot' }]);
+    installBot(host, 'half-bot');
+    const enabled = enableSchedule({
+      checkoutRoot: host.world.checkoutRoot,
+      skilledTree: host.world.skilledTree,
+      botId: 'half-bot',
+      env: host.world.env,
+      seams: host.seams,
+    });
+    expect(enabled.ok).toBe(true);
+    const label = readInstallRecord(host.world.stateRoot, IDENTITY, 'half-bot')?.labels[0] as string;
+    expect(host.scheduler.loaded.has(label)).toBe(true);
+    writeFileSync(join(host.world.checkoutRoot, 'bots', 'half-bot', 'BOT.md'), cronBot('half-bot').replace('Do the half-bot work.', 'Do the half-bot work after the pull.'));
+    host.scheduler.failures.set('bootstrap', 5);
+
+    const result = redeploy({
+      checkoutRoot: host.world.checkoutRoot,
+      skilledTree: host.world.skilledTree,
+      stateRoot: host.world.stateRoot,
+      identity: IDENTITY,
+      env: host.world.env,
+      seams: host.seams,
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.bots[0]).toMatchObject({
+      botId: 'half-bot',
+      ok: false,
+      refusal: { reason: 'install-step-failed' },
+      leftState: 'old job stopped, new job not loaded',
+      restoreCommand: 'bots schedule install half-bot',
+    });
+    expect(host.scheduler.loaded.has(label)).toBe(false);
+  });
+
+  it('prints the bots install command that restores it from bots host redeploy', () => {
+    const world = botWorld();
+    addRunnerTree(world.checkoutRoot);
+    writeBot(world, 'half-bot', cronBot('half-bot'));
+    commitAll(world.checkoutRoot);
+    const scheduler = new FakeScheduler();
+    const seams: Partial<InstallerSeams> = {
+      agentsDir: join(world.home, 'Library', 'LaunchAgents'),
+      accountHome: world.home,
+      domain: DOMAIN,
+      launchctl: scheduler.launchctl,
+      plutil: plutilSeam(),
+      checker: () => ({ exitCode: 0, lines: [] }),
+    };
+    const installed = installSchedule({
+      checkoutRoot: world.checkoutRoot,
+      skilledTree: world.skilledTree,
+      botId: 'half-bot',
+      env: world.env,
+      seams,
+    });
+    expect(installed.ok).toBe(true);
+    const enabled = enableSchedule({
+      checkoutRoot: world.checkoutRoot,
+      skilledTree: world.skilledTree,
+      botId: 'half-bot',
+      env: world.env,
+      seams,
+    });
+    expect(enabled.ok).toBe(true);
+    writeFileSync(join(world.checkoutRoot, 'bots', 'half-bot', 'BOT.md'), cronBot('half-bot').replace('Do the half-bot work.', 'Do the half-bot work after the pull.'));
+
+    const run = spawnCliIntercepted(world, ['host', 'redeploy'], { BOTS_TEST_LAUNCHCTL_FAIL_BOOTSTRAP: '1' });
+    expect(run.status, run.stderr).toBe(1);
+    expect(run.stderr).toContain('half-bot not reinstalled');
+    expect(run.stderr).toContain('old job stopped, new job not loaded');
+    expect(run.stderr).toContain('bots schedule install half-bot');
   });
 });
 
@@ -329,6 +534,7 @@ describe('a standby host', () => {
       const record = JSON.parse(readFileSync(fired.recordPath as string, 'utf8')) as { exit: { reason: string; refusal: { cause: string } } };
       expect(record.exit.refusal.cause).toBe('host-not-active');
     }
+    expect(leaseEntries(world)).toEqual([]);
 
     const sent = enqueueFromCheckout(world.checkoutRoot, { workflowId: 'tick', source: 'test', eventId: 'evt-standby', prompt: '' }, world.env);
     expect(sent.ok).toBe(true);
@@ -342,20 +548,134 @@ describe('a standby host', () => {
     expect(stubRunCount(world)).toBe(0);
     const folders = queueFolders(world.stateRoot, IDENTITY);
     expect(listInbox(folders)).toHaveLength(1);
+    expect(leaseEntries(world)).toEqual([]);
 
     const cliFire = spawnCli(world, ['run', 'tick', '--schedule-index', '0'], { SKILLED_BOTS_SCHEDULED_FIRE: '1' });
     expect(cliFire.status, cliFire.stderr).toBe(4);
     expect(cliFire.stderr).toContain('host-not-active');
     expect(stubRunCount(world)).toBe(0);
+    expect(leaseEntries(world)).toEqual([]);
 
     const cliDrain = spawnCli(world, ['drain']);
     expect(cliDrain.status, cliDrain.stderr).toBe(4);
     expect(cliDrain.stderr).toContain('host-not-active');
     expect(listInbox(folders)).toHaveLength(1);
+    expect(leaseEntries(world)).toEqual([]);
 
     const manual = await runBot(world.input('tick'));
     expect(manual.kind).toBe('completed');
     expect(stubRunCount(world)).toBe(1);
+  });
+
+  it('refuses bots drain --scheduled with host-not-active and opens no backoff window', () => {
+    const world = botWorld();
+    writeBot(world, 'tick', cronBot('tick'));
+    commitAll(world.checkoutRoot);
+    approveBots(world);
+    setHostRole(world.stateRoot, 'standby');
+    const sent = enqueueFromCheckout(world.checkoutRoot, { workflowId: 'tick', source: 'test', eventId: 'evt-scheduled', prompt: '' }, world.env);
+    expect(sent.ok).toBe(true);
+
+    const run = spawnCliIntercepted(world, ['drain', '--scheduled']);
+    expect(run.status, run.stderr).toBe(4);
+    expect(run.stderr).toContain('host-not-active');
+    expect(readDrainBackoff(world.stateRoot, IDENTITY)).toBeNull();
+    expect(existsSync(drainBackoffFile(world.stateRoot, IDENTITY))).toBe(false);
+    expect(listInbox(queueFolders(world.stateRoot, IDENTITY))).toHaveLength(1);
+    expect(leaseEntries(world)).toEqual([]);
+    expect(stubRunCount(world)).toBe(0);
+  });
+
+  it('leaves a claimed recovery request in claimed/ and starts no executor', async () => {
+    const world = botWorld();
+    writeBot(world, 'tick', cronBot('tick'));
+    commitAll(world.checkoutRoot);
+    approveBots(world);
+    setHostRole(world.stateRoot, 'standby');
+    const sent = enqueueFromCheckout(world.checkoutRoot, { workflowId: 'tick', source: 'test', eventId: 'evt-claimed', prompt: '' }, world.env);
+    expect(sent.ok).toBe(true);
+    if (!sent.ok) return;
+    const folders = queueFolders(world.stateRoot, IDENTITY);
+    const name = `${sent.value.requestId}.json`;
+    const inboxPath = join(folders.inbox, name);
+    const stored = JSON.parse(readFileSync(inboxPath, 'utf8')) as Record<string, unknown>;
+    writeFileSync(inboxPath, JSON.stringify({ ...stored, recovery: { runId: null, at: [new Date().toISOString()] } }));
+    expect(claimRequest(folders, name).ok).toBe(true);
+
+    const drained = await drainQueue({
+      checkoutRoot: world.checkoutRoot,
+      skilledTree: world.skilledTree,
+      env: world.env,
+      runOptions: { guard: { ancestryCmdlines: [], statePaths: [] } },
+    });
+    expect(drained).toMatchObject({ ok: false, reason: 'host-not-active' });
+    expect(existsSync(join(folders.claimed, name))).toBe(true);
+    expect(existsSync(join(folders.quarantine, name))).toBe(false);
+    expect(listInbox(folders)).toEqual([]);
+    expect(leaseEntries(world)).toEqual([]);
+    expect(stubRunCount(world)).toBe(0);
+  });
+
+  it('refuses a chat and listener drain pass without claiming either request', async () => {
+    const world = botWorld();
+    writeBot(world, 'tick', cronBot('tick'));
+    commitAll(world.checkoutRoot);
+    approveBots(world);
+    setHostRole(world.stateRoot, 'standby');
+    const chat = enqueueFromCheckout(world.checkoutRoot, { workflowId: 'tick', source: 'chat', eventId: 'msg-1', prompt: 'hi', conversationId: 'notes-1' }, world.env);
+    const listener = enqueueFromCheckout(world.checkoutRoot, { workflowId: 'tick', source: 'chat', eventId: 'msg-2', prompt: 'hey', origin: 'channel slack C1', conversationId: 'notes-2' }, world.env);
+    expect(chat.ok).toBe(true);
+    expect(listener.ok).toBe(true);
+    const folders = queueFolders(world.stateRoot, IDENTITY);
+
+    const drained = await drainQueue({
+      checkoutRoot: world.checkoutRoot,
+      skilledTree: world.skilledTree,
+      env: world.env,
+      runOptions: { guard: { ancestryCmdlines: [], statePaths: [] } },
+    });
+    expect(drained).toMatchObject({ ok: false, reason: 'host-not-active' });
+    expect(listInbox(folders)).toHaveLength(2);
+    expect(readdirSync(folders.claimed)).toEqual([]);
+    expect(leaseEntries(world)).toEqual([]);
+    expect(stubRunCount(world)).toBe(0);
+  });
+
+  it('keeps an intake-enqueued request in the inbox with zero stub runs', async () => {
+    const world = botWorld();
+    writeBot(world, 'review-bot', readFileSync(resolve(import.meta.dirname, 'fixtures', 'event-intake', 'review-bot.md'), 'utf8'));
+    commitAll(world.checkoutRoot);
+    setHostRole(world.stateRoot, 'standby');
+    const body = readFileSync(resolve(import.meta.dirname, 'fixtures', 'event-intake', 'clickup-task-status.json'));
+    const secret = 'host-deploy-intake-secret';
+    const answer = handleIntakeEvent(
+      {
+        adapter: adapterFor('clickup'),
+        checkoutRoot: world.checkoutRoot,
+        identity: IDENTITY,
+        stateRoot: world.stateRoot,
+        secret,
+        now: () => new Date('2026-12-01T12:00:00.000Z'),
+      },
+      body,
+      { 'x-signature': createHmac('sha256', secret).update(body).digest('hex') },
+    );
+    expect(answer.status).toBe(200);
+    expect((answer.body.bots as Array<{ outcome: string }>)[0]?.outcome).toBe('enqueued');
+    const folders = queueFolders(world.stateRoot, IDENTITY);
+    expect(listInbox(folders)).toHaveLength(1);
+
+    const drained = await drainQueue({
+      checkoutRoot: world.checkoutRoot,
+      skilledTree: world.skilledTree,
+      env: world.env,
+      runOptions: { guard: { ancestryCmdlines: [], statePaths: [] } },
+    });
+    expect(drained).toMatchObject({ ok: false, reason: 'host-not-active' });
+    expect(listInbox(folders)).toHaveLength(1);
+    expect(readdirSync(folders.claimed)).toEqual([]);
+    expect(leaseEntries(world)).toEqual([]);
+    expect(stubRunCount(world)).toBe(0);
   });
 });
 
@@ -400,5 +720,131 @@ describe('the host verb', () => {
     }
     expect(readHost(world.stateRoot)).toEqual({ name: hostname(), role: 'active' });
     expect(existsSync(hostFile(world.stateRoot))).toBe(false);
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────
+// INVALID HOST FILE
+// ───────────────────────────────────────────────────────────────────
+
+describe('an invalid host file', () => {
+  const INVALID: Array<[string, string]> = [
+    ['malformed JSON', '{not json'],
+    ['empty file', ''],
+    ['unknown role', JSON.stringify({ name: 'box', role: 'standby ' })],
+    ['wrong-typed role', JSON.stringify({ name: 'box', role: 1 })],
+  ];
+
+  it('refuses scheduled fires and drains with host-file-invalid, reports status invalid, and role rewrites it', async () => {
+    const world = botWorld();
+    writeBot(world, 'tick', cronBot('tick'));
+    commitAll(world.checkoutRoot);
+    approveBots(world);
+    const folders = queueFolders(world.stateRoot, IDENTITY);
+
+    for (const [name, content] of INVALID) {
+      writeFileSync(hostFile(world.stateRoot), content);
+      const fired = await runBot(world.input('tick', { request: { kind: 'scheduled', scheduleIndex: 0 } }));
+      expect(fired, name).toMatchObject({ kind: 'refused', cause: 'host-file-invalid' });
+      if (fired.kind === 'refused') {
+        expect(fired.recordPath, name).not.toBeNull();
+        const record = JSON.parse(readFileSync(fired.recordPath as string, 'utf8')) as { exit: { refusal: { cause: string } } };
+        expect(record.exit.refusal.cause, name).toBe('host-file-invalid');
+      }
+      const sent = enqueueFromCheckout(
+        world.checkoutRoot,
+        { workflowId: 'tick', source: 'test', eventId: `evt-invalid-${name.replace(/\s+/g, '-')}`, prompt: '' },
+        world.env,
+      );
+      expect(sent.ok, name).toBe(true);
+      const drained = await drainQueue({
+        checkoutRoot: world.checkoutRoot,
+        skilledTree: world.skilledTree,
+        env: world.env,
+        runOptions: { guard: { ancestryCmdlines: [], statePaths: [] } },
+      });
+      expect(drained, name).toMatchObject({ ok: false, reason: 'host-file-invalid' });
+      if (sent.ok) expect(listInbox(folders), name).toContain(`${sent.value.requestId}.json`);
+
+      const status = spawnCliIntercepted(world, ['host', 'status', '--json']);
+      expect(status.status, name).toBe(4);
+      expect(status.stdout, name).toBe('');
+      expect(status.stderr, name).toContain('host-file-invalid');
+      if (name === 'malformed JSON') {
+        const prose = spawnCliIntercepted(world, ['host', 'status']);
+        expect(prose.status, prose.stderr).toBe(4);
+        expect(prose.stderr).toContain('host-file-invalid');
+      }
+
+      expect(leaseEntries(world), name).toEqual([]);
+      expect(stubRunCount(world), name).toBe(0);
+      const role = spawnCliIntercepted(world, ['host', 'role', 'standby']);
+      expect(role.status, name).toBe(0);
+      expect(JSON.parse(readFileSync(hostFile(world.stateRoot), 'utf8')), name).toEqual({ name: hostname(), role: 'standby' });
+    }
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────
+// HOST FILE PLACEMENT
+// ───────────────────────────────────────────────────────────────────
+
+describe('a host file inside the checkout', () => {
+  it('refuses a config stateRoot inside the checkout and writes nothing there', () => {
+    const world = botWorld();
+    const inside = join(world.checkoutRoot, '.bots-state');
+    writeConfig(world.checkoutRoot, { identity: IDENTITY, stateRoot: inside });
+    const run = spawnCliIntercepted(world, ['host', 'role', 'standby']);
+    expect(run.status, run.stderr).toBe(4);
+    expect(run.stderr).toContain('host-file-in-checkout');
+    expect(existsSync(join(inside, 'host.json'))).toBe(false);
+    expect(existsSync(hostFile(world.stateRoot))).toBe(false);
+  });
+
+  it('refuses an env-pinned state root inside the checkout and writes nothing there', () => {
+    const world = botWorld();
+    const inside = join(world.checkoutRoot, '.pinned-state');
+    const run = spawnCliIntercepted(world, ['host', 'role', 'standby'], { SKILLED_BOTS_STATE_ROOT: inside });
+    expect(run.status, run.stderr).toBe(4);
+    expect(run.stderr).toContain('host-file-in-checkout');
+    expect(existsSync(join(inside, 'host.json'))).toBe(false);
+    expect(existsSync(hostFile(world.stateRoot))).toBe(false);
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────
+// CLI REDEPLOY ENVIRONMENT
+// ───────────────────────────────────────────────────────────────────
+
+describe('host redeploy under the job environment', () => {
+  it('reinstalls under the pinned job state root when the shell resolves another root', async () => {
+    const world = botWorld();
+    addRunnerTree(world.checkoutRoot);
+    writeBot(world, 'def-bot', cronBot('def-bot'));
+    commitAll(world.checkoutRoot);
+    const seams: Partial<InstallerSeams> = {
+      agentsDir: join(world.home, 'Library', 'LaunchAgents'),
+      accountHome: world.home,
+      domain: DOMAIN,
+      launchctl: new FakeScheduler().launchctl,
+      plutil: plutilSeam(),
+      checker: () => ({ exitCode: 0, lines: [] }),
+    };
+    const installed = installSchedule({
+      checkoutRoot: world.checkoutRoot,
+      skilledTree: world.skilledTree,
+      botId: 'def-bot',
+      env: world.env,
+      seams,
+    });
+    expect(installed.ok).toBe(true);
+    writeFileSync(join(world.checkoutRoot, 'bots', 'def-bot', 'BOT.md'), cronBot('def-bot').replace('Do the def-bot work.', 'Do the def-bot work after the pull.'));
+
+    const otherHome = tempDir('bots-shell-state-');
+    const run = spawnCliIntercepted(world, ['host', 'redeploy'], { XDG_STATE_HOME: otherHome });
+    expect(run.status, run.stderr).toBe(0);
+    expect(run.stdout, run.stderr).toContain('def-bot reinstalled');
+    expect(existsSync(join(otherHome, 'system-skilled-bots'))).toBe(false);
+    expect((await runBot(world.input('def-bot', { request: { kind: 'scheduled', scheduleIndex: 0 } }))).kind).toBe('completed');
   });
 });

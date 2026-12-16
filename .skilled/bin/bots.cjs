@@ -105,7 +105,7 @@ const USAGE = [
   '                 prints both keys as one document',
   '  host role active|standby',
   '                 set whether this host fires schedules and drains; a standby host',
-  '                 refuses an unattended fire or drain with host-not-active, while a',
+  '                 refuses an unattended fire or drain with host-not-active or host-file-invalid, while a',
   '                 manual bots run still runs',
   '  host redeploy [--dry-run] [--json]',
   '                 reinstall every installed bot whose approval or skill pins no longer',
@@ -1377,7 +1377,10 @@ async function drainVerb(rt, checkoutRoot, skilledTree, scheduled, resolveEnv) {
     // An empty pass would load the runner and the job environment only to report nothing.
     const context = rt.runner.resolveBotContext({ checkoutRoot, skilledTree, env: resolveEnv });
     const stateRootModule = context.ok ? await runtimeModule('state-root') : null;
-    if (context.ok && stateRootModule !== null && stateRootModule.readHost(context.value.stateRoot).role === 'standby') {
+    const host = context.ok && stateRootModule !== null ? stateRootModule.readHostResult(context.value.stateRoot) : null;
+    if (host !== null && !host.ok) {
+      result = { ok: false, reason: host.reason, ...(host.detail !== undefined ? { detail: host.detail } : {}) };
+    } else if (host !== null && host.value.role === 'standby') {
       result = { ok: false, reason: 'host-not-active', detail: "this host's role is standby; set it active with bots host role active to drain queued requests" };
     } else {
       if (context.ok) {
@@ -5086,17 +5089,26 @@ async function hostVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
     const stateRoot = rt.stateRoot.userStateRoot(config.value, resolveEnv);
     if (sub === 'role') {
       try {
-        const host = rt.stateRoot.setHostRole(stateRoot, parsed.args[1]);
+        const host = rt.stateRoot.setHostRole(stateRoot, parsed.args[1], checkoutRoot);
         process.stdout.write(`bots: host ${host.name} role ${host.role}\n`);
         return 0;
       } catch (error) {
-        process.stderr.write(`bots: host-role-invalid: ${error instanceof Error ? error.message : String(error)}\n`);
+        const message = error instanceof Error ? error.message : String(error);
+        if (message === 'host-file-in-checkout') {
+          writeRefusal(process.stderr, rt, { ok: false, reason: message, detail: `refusing to write ${rt.stateRoot.hostFile(stateRoot)} inside the checkout ${checkoutRoot}` }, json);
+          return rt.runner.EXIT_CODES.refused;
+        }
+        process.stderr.write(`bots: host-role-invalid: ${message}\n`);
         return rt.runner.EXIT_CODES.refused;
       }
     }
-    const host = rt.stateRoot.readHost(stateRoot);
-    if (json) process.stdout.write(`${JSON.stringify({ version: 1, name: host.name, role: host.role })}\n`);
-    else process.stdout.write(`bots: host ${host.name} role ${host.role}\n`);
+    const host = rt.stateRoot.readHostResult(stateRoot);
+    if (!host.ok) {
+      writeRefusal(process.stderr, rt, host, json);
+      return rt.runner.EXIT_CODES.refused;
+    }
+    if (json) process.stdout.write(`${JSON.stringify({ version: 1, name: host.value.name, role: host.value.role })}\n`);
+    else process.stdout.write(`bots: host ${host.value.name} role ${host.value.role}\n`);
     return 0;
   }
   const context = rt.runner.resolveBotContext({ checkoutRoot, skilledTree, env: resolveEnv });
@@ -5111,7 +5123,7 @@ async function hostVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
     skilledTree,
     stateRoot,
     identity,
-    env: process.env,
+    env: resolveEnv,
     ...(parsed.options['dry-run'] === true ? { dryRun: true } : {}),
   });
   if (!result.ok) {
@@ -5125,6 +5137,7 @@ async function hostVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
       reason: row.reason,
       detail: row.detail,
       ...(dryRun ? {} : { ok: row.ok, ...(row.refusal === null ? {} : { refusal: row.refusal }) }),
+      ...(row.leftState === undefined ? {} : { leftState: row.leftState, restoreCommand: row.restoreCommand }),
     }));
     process.stdout.write(`${JSON.stringify({ version: 1, dryRun, bots: rows })}\n`);
   } else if (dryRun) {
@@ -5140,6 +5153,9 @@ async function hostVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
       } else {
         const refusal = row.refusal === null ? row.reason : `${row.refusal.reason}${row.refusal.detail ? `: ${row.refusal.detail}` : ''}`;
         process.stderr.write(`bots: ${row.botId} not reinstalled: ${row.reason}; ${refusal}\n`);
+        if (row.leftState !== undefined) {
+          process.stderr.write(`bots: ${row.botId} left: ${row.leftState}; restore with: ${row.restoreCommand}\n`);
+        }
       }
     }
   }

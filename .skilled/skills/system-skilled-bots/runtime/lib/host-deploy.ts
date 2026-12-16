@@ -12,7 +12,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 
 import { checkApproval, digestOf } from './approval.js';
 import { definitionPath, parseDefinition } from './definition.js';
-import { installSchedule, readInstallRecord } from './installer.js';
+import { INSTALL_STEP_FAILED, installSchedule, readInstallRecord, runChecker } from './installer.js';
 import { loadSkills } from './skills.js';
 import { identityStatePaths, isSafeSegment } from './state-root.js';
 
@@ -55,6 +55,10 @@ export interface RedeployRefusal {
 export interface RedeployRow extends DriftedBot {
   ok: boolean;
   refusal: RedeployRefusal | null;
+  /** What a failed transaction left behind, when it stopped after booting out the previous job. */
+  leftState?: string;
+  /** The install command an operator runs to restore a half-installed bot. */
+  restoreCommand?: string;
 }
 
 /** What one redeploy run reports. */
@@ -127,6 +131,16 @@ export function listDriftedBots(input: DriftInput): DriftedBot[] {
 // 3. REINSTALL
 // ───────────────────────────────────────────────────────────────────
 
+/** What a failed transaction left behind when it stopped after booting out the old job. */
+function leftStateOf(result: Result<unknown>): string | null {
+  if (result.ok || result.reason !== INSTALL_STEP_FAILED) return null;
+  const detail = result.detail ?? '';
+  if (detail.includes('the old job is booted out') || detail.includes('the job file is in place')) {
+    return 'old job stopped, new job not loaded';
+  }
+  return null;
+}
+
 /**
  * Reinstall every drifted bot, re-approving its definition and re-pinning its
  * skills, unless `dryRun`. A refused reinstall is reported and the remaining
@@ -139,23 +153,37 @@ export function redeploy(input: RedeployInput): Result<RedeployReport> {
   }
   const bots: RedeployRow[] = [];
   for (const bot of drifted) {
+    const previous = readInstallRecord(input.stateRoot, input.identity, bot.botId);
+    const baseChecker = input.seams?.checker ?? runChecker;
+    const seams: Partial<InstallerSeams> = {
+      ...(input.seams ?? {}),
+      checker: (checkoutRoot, env) => baseChecker(checkoutRoot, env, bot.botId),
+    };
     let result: Result<unknown>;
     try {
       result = installSchedule({
         checkoutRoot: input.checkoutRoot,
         skilledTree: input.skilledTree,
         botId: bot.botId,
+        ...(previous?.fullAccess === true ? { fullAccess: true } : {}),
+        ...(previous?.metered === true ? { metered: true } : {}),
         ...(input.env === undefined ? {} : { env: input.env }),
-        ...(input.seams === undefined ? {} : { seams: input.seams }),
+        seams,
       });
     } catch (error: unknown) {
       result = { ok: false, reason: 'install-error', detail: error instanceof Error ? error.message : String(error) };
     }
-    bots.push(
-      result.ok
-        ? { ...bot, ok: true, refusal: null }
-        : { ...bot, ok: false, refusal: { reason: result.reason, detail: result.detail ?? null } },
-    );
+    if (result.ok) {
+      bots.push({ ...bot, ok: true, refusal: null });
+    } else {
+      const leftState = previous !== null && previous.labels.length > 0 ? leftStateOf(result) : null;
+      bots.push({
+        ...bot,
+        ok: false,
+        refusal: { reason: result.reason, detail: result.detail ?? null },
+        ...(leftState === null ? {} : { leftState, restoreCommand: `bots schedule install ${bot.botId}` }),
+      });
+    }
   }
   return { ok: true, value: { dryRun: false, bots } };
 }

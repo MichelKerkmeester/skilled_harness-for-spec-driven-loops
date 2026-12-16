@@ -198,7 +198,7 @@
     ],
     "causal_summary": "An unattended run runs only the bytes an operator approved, and installs pin each named skill, so every `git pull` or `/doctor:update` on the host leaves the bots it touched refused with `definition-drifted` or `skill-changed` until someone reinstalls each one by hand",
     "created_at": "2026-12-12T19:16:23Z",
-    "last_save_at": "2026-12-16T08:01:59.427Z",
+    "last_save_at": "2026-12-16T09:04:59.290Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -209,13 +209,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:5f897ae0d84155307ab1514cf0b86abd5514fbfe566da55e2d2230b03bb839c9",
+    "source_fingerprint": "sha256:ecfcfe473def2817d28a2cbf2ff8f59cd8fe270df40653a3fd930c7063c367f6",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "888e9eb41c36a5502c3f98259bad6e2795bb6fdb14abdead7a82385192a6eb68",
       "plan.md": "fb2221a3dc3357e18f7c0bf7161550636f66641eff8daf7a2e4fa7900dc3e1b8",
       "tasks.md": "499b4116f39f3f0a22ea38a317f8aee2a22cb4a5b6817e9cfabd04a527592043",
-      "implementation-summary.md": "af10b4c267c2b67a728f53fe873e4d2ea30b5db9237b5ea5d188266e1d8a212e"
+      "implementation-summary.md": "5c03ac3f91db6b77e5ec5c5ad52585574871fd7558b21e196c202e9b654b0c29"
     },
     "last_active_at": null
   }

@@ -61,5 +61,15 @@ Verification run in `.skilled/skills/system-skilled-bots/runtime` with throwaway
 - **Docs**: `INSTALL-GUIDE.md:770` says "Both read the state root, never the checkout" about `host redeploy --dry-run` and `host redeploy`. Both actually read the checkout (`BOT.md`, `bots/config.json`, skill bodies) and the real redeploy writes scheduler job files into the agents folder; only the host file itself lives under the state root and never in the checkout. The sentence should say the host file, not both verbs.
 - **Other gaps**: NFR-P01's "50 fixture bots under 2 s" dry-run bound has no test or measurement. `listDriftedBots` skips an unreadable/corrupt install record silently (`readInstallRecord` returns null) rather than surfacing it. The library `redeploy` returns `ok: true` even when every row failed; the CLI does convert rows to a non-zero exit (`bots.cjs:5146`).
 
-Review status: changes-needed
-COUNTS p0=0 p1=3 p2=4
+## Fixes
+
+- F-01 fixed: redeploy restores the previous record's `fullAccess` and metered consent, and the install record stores both grants (`.skilled/skills/system-skilled-bots/runtime/lib/host-deploy.ts:168-169`, `.skilled/skills/system-skilled-bots/runtime/lib/installer.ts:1326-1328,1420-1422,1451,1545,1700-1702`).
+- F-02 fixed: redeploy passes a bot-scoped checker seam so `installSchedule` runs `bot-check --bot <id>` for one reinstall while install still checks the whole checkout (`.skilled/skills/system-skilled-bots/runtime/lib/host-deploy.ts:157-161`, `.skilled/skills/system-skilled-bots/runtime/lib/installer.ts:516-520`).
+- F-03 fixed: invalid host files refuse scheduled fires and drains with `host-file-invalid`, status reports the invalid file, and role rewrites it (`.skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:207-264`, `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1726-1727`, `.skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:639-643`, `.skilled/skills/system-skilled-bots/runtime/lib/installer.ts:2202-2213`, `.skilled/bin/bots.cjs:1380-1384,5105-5112`, `.skilled/skills/system-skilled-bots/runtime/lib/run-context.ts:57`).
+- F-04 fixed: a host file resolving inside the checkout is refused with `host-file-in-checkout` before writing (`.skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:195-199,249-264`, `.skilled/bin/bots.cjs:5092-5100`).
+- F-05 fixed: a failed post-bootout reinstall reports `old job stopped, new job not loaded` and the `bots schedule install <id>` restore command without changing the install transaction (`.skilled/skills/system-skilled-bots/runtime/lib/host-deploy.ts:134-142,179-184`, `.skilled/bin/bots.cjs:5155-5158`).
+- F-06 fixed: standby tests cover `bots drain --scheduled`, a claimed recovery request, chat/listener passes, an intake-enqueued request, and no lease/executor side files (`.skilled/skills/system-skilled-bots/runtime/tests/host-deploy.vitest.ts:570-680`).
+- F-07 fixed: `bots host redeploy` passes the resolved job environment into redeploy and a CLI non-dry-run case proves the pinned job root (`.skilled/bin/bots.cjs:5126`, `.skilled/skills/system-skilled-bots/runtime/lib/host-deploy.ts:170`, `.skilled/skills/system-skilled-bots/runtime/tests/host-deploy.vitest.ts:820`).
+
+Review status: clean
+COUNTS p0=0 p1=0 p2=0
