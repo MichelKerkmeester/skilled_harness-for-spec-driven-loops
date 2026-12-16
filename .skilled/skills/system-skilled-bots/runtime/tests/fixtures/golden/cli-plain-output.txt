@@ -55,11 +55,13 @@ usage: bots <verb> [id] [--repo <path>] [--skilled-tree <path>]
        bots with no verb opens the screen on a terminal and prints bots list otherwise
 
 verbs:
-  run <id> [--schedule-index <n>] [--as <name>] [--json]
+  run <id> [--schedule-index <n>] [--as <name>] [--json] [--acceptance [--yes]]
                  run one bot now, in the shared checkout or, for a worktree
                  bot, in its own worktree; only the installed schedule passes
                  --schedule-index, so the run records the slot it fired for; --json prints
-                 the outcome as one document
+                 the outcome as one document; --acceptance runs the bot's own
+                 acceptance.json once, after naming what the run costs, and
+                 --yes is the confirmation only an operator can give
   disable <id>   stop every run of a bot until enabled, and its installed schedule
   enable <id>    lift a disable; for an installed schedule, recheck it and let it fire
   pause <id>     hold a bot's runs after the lease until resumed
@@ -286,11 +288,13 @@ rungs 2 to 4 are not implemented, because no store supplies them.
 
 $ bots help run
 --- stdout
-  run <id> [--schedule-index <n>] [--as <name>] [--json]
+  run <id> [--schedule-index <n>] [--as <name>] [--json] [--acceptance [--yes]]
                  run one bot now, in the shared checkout or, for a worktree
                  bot, in its own worktree; only the installed schedule passes
                  --schedule-index, so the run records the slot it fired for; --json prints
-                 the outcome as one document
+                 the outcome as one document; --acceptance runs the bot's own
+                 acceptance.json once, after naming what the run costs, and
+                 --yes is the confirmation only an operator can give
 --- stderr
 --- exit 0
 
