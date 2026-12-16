@@ -89,7 +89,7 @@ Command-only runtimes keep their entries outside this folder.
 
 ## 6. CONFIGURATION
 
-Flags resolve from the environment or the optional `.skilled/hooks/hook-flags.env` file. An environment value takes precedence. With no enable flag set, Claude Code is on by default and other supported runtimes are off. Truthy values are `1`, `true`, `yes` or `on`, without case sensitivity.
+Flags resolve from the environment or the optional `.skilled/hooks/hook-flags.env` file. An environment value takes precedence. With no enable flag set, Claude Code, OpenCode and Pi are on by default and other supported runtimes are off. Truthy values are `1`, `true`, `yes` or `on`, without case sensitivity.
 
 | Switch | Effect |
 |---|---|
@@ -97,7 +97,8 @@ Flags resolve from the environment or the optional `.skilled/hooks/hook-flags.en
 | `SYSTEM_SESSION_HANDOVER_<RUNTIME>_ENABLED` | Enables or disables one runtime. `<RUNTIME>` is `CLAUDE`, `CODEX`, `PI`, `OPENCODE` or `VIBE`. |
 | `SYSTEM_SESSION_HANDOVER_DISABLED` | Disables this concern even when an enable flag is set. |
 | `SYSTEM_HOOKS_DISABLED` | Disables repository hooks across runtimes. |
-| `SESSION_HANDOVER_THRESHOLD` | Context fill ratio for the first nudge. Defaults to `0.80` and accepts values above 0 through 1. |
+| `SESSION_HANDOVER_THRESHOLD` | Context fill ratio for the first nudge. Defaults to `0.70` and accepts values above 0 through 1. |
+| `SESSION_HANDOVER_MAX_TOKENS` | Hard ceiling on the context window the ratio is measured against. Defaults to `500000`; unset, invalid or non-positive uses the default, and a larger positive value raises the ceiling. With `0.70` and `500000`, a 1M-window model nudges at 350000 tokens. |
 
 ---
 

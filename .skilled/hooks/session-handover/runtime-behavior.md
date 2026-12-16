@@ -93,7 +93,7 @@ Each of those four rows, like the session-handover rows in the Claude settings f
 
 ## 5. RUNTIME BEHAVIOR AND LIMITS
 
-`SESSION_HANDOVER_THRESHOLD` controls when each session is nudged. Keep the threshold well above a fresh session's startup fill plus its remaining work. Codex live runs at `0.12` chained hop after hop because each new session reached about 10% on startup alone. `SESSION_HANDOVER_MAX_HOPS` caps completed relaunches and stops the chain once that limit is reached.
+`SESSION_HANDOVER_THRESHOLD` controls when each session is nudged, with a default of `0.70`. Keep the threshold well above a fresh session's startup fill plus its remaining work. Codex live runs at `0.12` chained hop after hop because each new session reached about 10% on startup alone. `SESSION_HANDOVER_MAX_TOKENS` caps the resolved window before the ratio is taken, so a large-window model nudges at the same token budget as a smaller one; its default is `500000`, which with the default `0.70` threshold puts the first nudge at 350000 tokens. `SESSION_HANDOVER_MAX_HOPS` caps completed relaunches and stops the chain once that limit is reached.
 
 This repository's Pi setup needs `-ne -e` and the [.pi/extensions/session-handover.ts](../../../.pi/extensions/session-handover.ts) extension. Two installed Pi extensions both register `--fast`, so the default startup conflicts. The wrapper carries the selected extension flags across hops.
 
@@ -144,7 +144,7 @@ A wrapper runs the code it read when it started, so a change to `.skilled/bin/sk
 
 It also appends a `wrapper-changed` line with the loop id to `relaunch.log`, so an unattended hop that scrolls the note away still leaves a record. A checksum that comes back empty, because a checkout replaced the file for a moment, is not a change and prints and logs nothing. The hop still goes ahead on the code the loop started with. Exit the session and start the runtime again to pick the change up.
 
-In every other case the function runs `command <binary> "$@"`. `skilled_loop_resolve <runtime> [args...]` prints the wrapper path the shim would use, or nothing. It skips the terminal check, so you can call it from a script to see the decision. Claude then hops on its own near the context threshold, and Pi, OpenCode, Codex and Vibe do too once their `SYSTEM_SESSION_HANDOVER_<RUNTIME>_ENABLED` or `SYSTEM_SESSION_HANDOVER_ENABLED` flag is on.
+In every other case the function runs `command <binary> "$@"`. `skilled_loop_resolve <runtime> [args...]` prints the wrapper path the shim would use, or nothing. It skips the terminal check, so you can call it from a script to see the decision. Claude, OpenCode and Pi hop on their own near the context threshold, and Codex and Vibe do too once their `SYSTEM_SESSION_HANDOVER_<RUNTIME>_ENABLED` or `SYSTEM_SESSION_HANDOVER_ENABLED` flag is on.
 
 An alias with the same name still takes precedence over the function, so remove a `claude` alias before you rely on the shim. Agent tool shells, such as Claude Code's, are rebuilt from a function snapshot that drops names starting with a single underscore. So every helper the shim's functions call keeps a plain `skilled_loop_` name.
 

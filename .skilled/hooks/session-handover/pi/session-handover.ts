@@ -61,6 +61,11 @@ const CORE_FUNCTIONS = [
 ] as const;
 
 interface ContextUsageModule {
+  capWindow(
+    windowTokens: number,
+    config?: Record<string, unknown>,
+    env?: NodeJS.ProcessEnv,
+  ): number;
   fillFromPiUsage(usage: unknown): number;
   fillRatio(fillTokens: number, windowTokens: number): number;
 }
@@ -533,7 +538,10 @@ export default function sessionHandover(pi: ExtensionAPI): void {
       if (windowTokens === null) return;
 
       const fillTokens = modules.contextUsage.fillFromPiUsage(event.message.usage);
-      const ratio = modules.contextUsage.fillRatio(fillTokens, windowTokens);
+      const ratio = modules.contextUsage.fillRatio(
+        fillTokens,
+        modules.contextUsage.capWindow(windowTokens, config, process.env),
+      );
       const decision = modules.nudge.nudgeDecision({
         ratio,
         threshold: modules.nudge.relaunchThreshold(config),

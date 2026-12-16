@@ -1192,13 +1192,29 @@
             "which environment variable switches are set",
             "skilled environment switch values",
             "environment switch inventory",
-            "which environment switches are set and where"
+            "which environment switches are set and where",
+            "change a setting",
+            "change my setting",
+            "change an environment variable",
+            "change a config value",
+            "change session handover threshold",
+            "change my session handover threshold",
+            "change a preference",
+            "change a skill setting"
           ],
           "intentSignals": [
             "/doctor:env list"
           ],
           "leadPhrases": [
-            "check my environment variables"
+            "check my environment variables",
+            "change a setting",
+            "change my setting",
+            "change an environment variable",
+            "change a config value",
+            "change session handover threshold",
+            "change my session handover threshold",
+            "change a preference",
+            "change a skill setting"
           ],
           "domains": [
             "doctor",
@@ -1215,7 +1231,15 @@
             "/doctor:env list"
           ],
           "leadPhrases": [
-            "check my environment variables"
+            "check my environment variables",
+            "change a setting",
+            "change my setting",
+            "change an environment variable",
+            "change a config value",
+            "change session handover threshold",
+            "change my session handover threshold",
+            "change a preference",
+            "change a skill setting"
           ]
         }
       }

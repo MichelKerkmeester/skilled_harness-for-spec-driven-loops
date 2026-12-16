@@ -175,6 +175,34 @@ test('context-nudge fires at threshold once and again at threshold plus 0.05', a
   assert.match(nextOutput.hookSpecificOutput.additionalContext, /prepare --handoff.*--runtime 'codex'/);
 });
 
+test('context-nudge measures the threshold against the hard token ceiling', async (t) => {
+  const sandbox = createSandbox(t);
+  sandbox.env.SKILLED_LOOP_ID = 'codex-nudge-loop-0001';
+  sandbox.env.SESSION_HANDOVER_THRESHOLD = '0.70';
+  sandbox.env.SESSION_HANDOVER_WINDOW_TOKENS = '1000000';
+  sandbox.env.SESSION_HANDOVER_MAX_TOKENS = '500000';
+  const payload = {
+    ...USER_PROMPT_SUBMIT,
+    hook_event_name: 'PostToolUse',
+    prompt: undefined,
+    session_id: SESSION_ID,
+    transcript_path: writeRollout(sandbox, 349999, 1_000_000),
+    cwd: sandbox.repoRoot,
+  };
+
+  const below = await runAdapter(sandbox, CONTEXT_NUDGE_PATH, payload);
+  assert.equal(below.code, 0, below.stderr);
+  assert.equal(below.stdout, '');
+
+  writeRollout(sandbox, 350000, 1_000_000);
+  const at = await runAdapter(sandbox, CONTEXT_NUDGE_PATH, payload);
+  assert.equal(at.code, 0, at.stderr);
+  assert.match(
+    JSON.parse(at.stdout.trim()).hookSpecificOutput.additionalContext,
+    /prepare --handoff.*--runtime 'codex'/,
+  );
+});
+
 test('context-nudge stays quiet while another hook holds the session nudge claim', async (t) => {
   const sandbox = createSandbox(t);
   sandbox.env.SKILLED_LOOP_ID = 'codex-nudge-loop-0001';

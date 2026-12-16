@@ -17,7 +17,8 @@
     "system-skilled-advisor/routing-and-scoring/011-surfacing-scorer-follow-ups",
     "system-skilled-advisor/routing-and-scoring/012-deep-loop-command-offers",
     "system-skilled-advisor/routing-and-scoring/013-deep-loop-offer-in-hint",
-    "system-skilled-advisor/routing-and-scoring/014-lexical-anchor-narrowing"
+    "system-skilled-advisor/routing-and-scoring/014-lexical-anchor-narrowing",
+    "system-skilled-advisor/routing-and-scoring/015-doctor-env-change-setting-routing"
   ],
   "manual": {
     "depends_on": [],

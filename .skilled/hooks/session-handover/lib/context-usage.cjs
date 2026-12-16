@@ -22,6 +22,9 @@ const MAX_TAIL_BYTES = 16 * 1024 * 1024;
 // Provider model names announce the million-token window with this marker.
 const LARGE_WINDOW_MARKER = '[1m]';
 const LARGE_WINDOW_TOKENS = 1000000;
+// A percentage alone lands far later in absolute tokens on a million-token window, so
+// the budget is capped here unless the operator raises it.
+const DEFAULT_MAX_TOKENS = 500000;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 3. HELPERS
@@ -527,6 +530,28 @@ function resolveWindow({
 }
 
 /**
+ * Clamp a resolved context window to the configured hard token ceiling.
+ *
+ * A percentage alone lands far later in absolute tokens on a large-window model than on a
+ * smaller one, so the ceiling caps the budget the threshold ratio is measured against. The
+ * environment wins over the flags file, the same order the threshold resolves in, and the
+ * built-in ceiling applies when neither holds a positive value.
+ *
+ * @param {number|null} windowTokens - Resolved context window, or null when unknown.
+ * @param {Object} [config={}] - Flags file values.
+ * @param {NodeJS.ProcessEnv} [env=process.env] - Runtime environment.
+ * @returns {number|null} The capped window, or the window itself when it is unknown.
+ */
+function capWindow(windowTokens, config = {}, env = process.env) {
+  const windowSize = positiveNumber(windowTokens);
+  if (windowSize === null) return windowTokens;
+  const ceiling = positiveNumber(env?.SESSION_HANDOVER_MAX_TOKENS)
+    ?? positiveNumber(config?.SESSION_HANDOVER_MAX_TOKENS)
+    ?? DEFAULT_MAX_TOKENS;
+  return Math.min(windowSize, ceiling);
+}
+
+/**
  * Divide observed fill by the configured context window.
  *
  * @param {number} fillTokens - Observed main-chain assistant token fill.
@@ -566,6 +591,7 @@ module.exports = {
   readCodexSettings,
   readOpenCodeSettings,
   resolveWindow,
+  capWindow,
   fillRatio,
   fillFromPiUsage,
   fillFromOpenCodeTokens,

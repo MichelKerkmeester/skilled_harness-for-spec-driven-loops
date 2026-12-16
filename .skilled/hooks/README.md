@@ -24,7 +24,7 @@ A hook reads a runtime event and answers in one of four ways. It adds context fo
 
 Current state:
 
-- A concern is on by default. Session handover and the Claude user-hook sync are the exceptions: handover is on for Claude Code only, and the sync waits for its own enable switch.
+- A concern is on by default. Session handover and the Claude user-hook sync are the exceptions: handover is on for Claude Code, OpenCode and Pi, and the sync waits for its own enable switch.
 - Every concern except `git-message-gate` can be silenced. The message gate has no switch, because the commit, PR and branch rules carry no bypass on any surface.
 - The folder is also the browsable index of the hooks the repository installs. A concern whose logic is the owning skill's engine keeps its code in that skill and holds a relative link per runtime here.
 - Hooks stay out of the way of the work they guard. A host that never closes a payload stream gets an answer at the adapter's deadline rather than no answer.
@@ -62,7 +62,7 @@ Two switches silence a concern: the master `SYSTEM_HOOKS_DISABLED` and the conce
 | `session-cleanup` | `SYSTEM_SESSION_CLEANUP_DISABLED` | none | enabled | teardown | wired |
 | `hook-install` | `SYSTEM_HOOK_INSTALL_DISABLED` | none | enabled | cleanup / check | wired |
 | `git-commit-hooks` | `SYSTEM_GIT_COMMIT_HOOKS_DISABLED` | none | enabled | deny | wired |
-| `session-handover` | `SYSTEM_SESSION_HANDOVER_DISABLED` | `SYSTEM_IN_SESSION_HANDOVER_DISABLED` and the same second spelling of each enable switch, read only while the main switch is unset or blank | on for Claude Code and off elsewhere, set with `SYSTEM_SESSION_HANDOVER_ENABLED`, per runtime with `SYSTEM_SESSION_HANDOVER_<RUNTIME>_ENABLED` | inject / arm | wired |
+| `session-handover` | `SYSTEM_SESSION_HANDOVER_DISABLED` | `SYSTEM_IN_SESSION_HANDOVER_DISABLED` and the same second spelling of each enable switch, read only while the main switch is unset or blank | on for Claude Code, OpenCode and Pi and off elsewhere, set with `SYSTEM_SESSION_HANDOVER_ENABLED`, per runtime with `SYSTEM_SESSION_HANDOVER_<RUNTIME>_ENABLED` | inject / arm | wired |
 
 The switch name follows the concern key, not the folder it sits in.
 

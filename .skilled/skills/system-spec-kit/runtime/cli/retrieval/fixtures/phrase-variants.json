@@ -1,5 +1,5 @@
 {
-  "manifestHash": "f9f08f92ff6e71723fc81873aba3b9045a657e3267c40daf24a699a5029306e1",
+  "manifestHash": "0d825664aa06d059b1b339f7ffc7c6acc27423913d241ea7fe8fe8187cb9aac1",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -8959,6 +8959,9 @@
     ],
     "add manual testing scenarios checkpoint enrichment frontproxy worktree": [
       "add manual testing scenarios checkpoint enrichment frontproxy worktree"
+    ],
+    "add natural language change setting triggers for doctor": [
+      "add natural language change setting triggers for doctor"
     ],
     "add on removal": [
       "add-on removal"
@@ -45884,6 +45887,21 @@
     "doctor env": [
       "/doctor:env"
     ],
+    "doctor env change setting routing": [
+      "doctor env change setting routing"
+    ],
+    "doctor env change setting routing acceptance criteria": [
+      "doctor env change setting routing acceptance criteria"
+    ],
+    "doctor env change setting routing implementation summary": [
+      "doctor env change setting routing implementation summary"
+    ],
+    "doctor env change setting routing plan": [
+      "doctor env change setting routing plan"
+    ],
+    "doctor env change setting routing tasks": [
+      "doctor env change setting routing tasks"
+    ],
     "doctor env command": [
       "doctor env command"
     ],
@@ -61526,6 +61544,18 @@
     ],
     "handover goal and model carry over": [
       "handover goal and model carry-over"
+    ],
+    "handover max tokens": [
+      "handover max tokens"
+    ],
+    "handover max tokens implementation summary": [
+      "handover max tokens implementation summary"
+    ],
+    "handover max tokens plan": [
+      "handover max tokens plan"
+    ],
+    "handover max tokens tasks": [
+      "handover max tokens tasks"
     ],
     "handover outranking continuity fixed": [
       "handover outranking continuity fixed"
@@ -90497,6 +90527,9 @@
     "phase 59 cross cli map refresh": [
       "phase 59 cross cli map refresh"
     ],
+    "phase 59 handover max tokens": [
+      "phase 59 handover max tokens"
+    ],
     "phase 6 acceptance criteria": [
       "phase 6 acceptance criteria"
     ],
@@ -113725,6 +113758,9 @@
     ],
     "session handover tests": [
       "session handover tests"
+    ],
+    "session handover token ceiling": [
+      "session handover token ceiling"
     ],
     "session handover troubleshooting": [
       "session handover troubleshooting"

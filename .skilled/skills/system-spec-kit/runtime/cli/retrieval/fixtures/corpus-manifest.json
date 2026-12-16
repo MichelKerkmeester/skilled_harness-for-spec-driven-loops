@@ -1,5 +1,5 @@
 {
-  "corpusHash": "4dc83c79688751bf63a73f1c1ad8ee0115a6044bb44b5769968b35724f69c822",
+  "corpusHash": "3b342184a49881d7b342d78a07683b4df070688659766454daee24f343e4b1fd",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31165,
+  "includedPathCount": 31178,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -8441,6 +8441,8 @@
     ".skilled/skills/system-skilled-doctor/ROUTER.md",
     ".skilled/skills/system-skilled-doctor/SKILL.md",
     ".skilled/skills/system-skilled-doctor/benchmark/README.md",
+    ".skilled/skills/system-skilled-doctor/benchmark/reports/2026-12-15--manual-testing-playbook--doctor-env-change-setting-conversation/README.md",
+    ".skilled/skills/system-skilled-doctor/benchmark/reports/2026-12-15--manual-testing-playbook--doctor-env-change-setting-conversation/source.md",
     ".skilled/skills/system-skilled-doctor/benchmark/reports/README.md",
     ".skilled/skills/system-skilled-doctor/changelog/v1.0.0.0.md",
     ".skilled/skills/system-skilled-doctor/changelog/v1.1.0.0.md",
@@ -8470,6 +8472,7 @@
     ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-deep-loop-empty-no-source.md",
     ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-deep-loop-lazy-init.md",
     ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-deep-loop-scope.md",
+    ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-env-change-setting-conversation.md",
     ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-env-inspect.md",
     ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-env-save-preference.md",
     ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-env-secret-and-per-invocation.md",
@@ -8490,6 +8493,7 @@
     ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-mcp-install.md",
     ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-mcp-target-menu.md",
     ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-mcp-unknown-flag.md",
+    ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-routing-change-setting-prompt.md",
     ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-routing-contested-second-line.md",
     ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-routing-env-prompt.md",
     ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-routing-helper-handoff.md",
@@ -11907,6 +11911,10 @@
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/058-ignore-artifact-watch-tasks/plan.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/058-ignore-artifact-watch-tasks/spec.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/058-ignore-artifact-watch-tasks/tasks.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/059-handover-max-tokens/implementation-summary.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/059-handover-max-tokens/plan.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/059-handover-max-tokens/spec.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/059-handover-max-tokens/tasks.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/decision-record.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/goal.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/research/research.md",
@@ -20606,6 +20614,11 @@
     "specs/system-skilled-advisor/routing-and-scoring/014-lexical-anchor-narrowing/spec.md",
     "specs/system-skilled-advisor/routing-and-scoring/014-lexical-anchor-narrowing/tasks.md",
     "specs/system-skilled-advisor/routing-and-scoring/014-lexical-anchor-narrowing/timeline.md",
+    "specs/system-skilled-advisor/routing-and-scoring/015-doctor-env-change-setting-routing/acceptance-criteria.md",
+    "specs/system-skilled-advisor/routing-and-scoring/015-doctor-env-change-setting-routing/implementation-summary.md",
+    "specs/system-skilled-advisor/routing-and-scoring/015-doctor-env-change-setting-routing/plan.md",
+    "specs/system-skilled-advisor/routing-and-scoring/015-doctor-env-change-setting-routing/spec.md",
+    "specs/system-skilled-advisor/routing-and-scoring/015-doctor-env-change-setting-routing/tasks.md",
     "specs/system-skilled-advisor/runtime-lifecycle/001-codex-node-runtime-alignment/implementation-summary.md",
     "specs/system-skilled-advisor/runtime-lifecycle/001-codex-node-runtime-alignment/plan.md",
     "specs/system-skilled-advisor/runtime-lifecycle/001-codex-node-runtime-alignment/spec.md",
@@ -31189,7 +31202,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "f9f08f92ff6e71723fc81873aba3b9045a657e3267c40daf24a699a5029306e1",
+  "manifestHash": "0d825664aa06d059b1b339f7ffc7c6acc27423913d241ea7fe8fe8187cb9aac1",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -33969,6 +33982,10 @@
     },
     {
       "path": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/058-ignore-artifact-watch-tasks/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/059-handover-max-tokens/scratch",
       "reason": "excluded directory"
     },
     {
@@ -40185,6 +40202,10 @@
     },
     {
       "path": "specs/system-skilled-advisor/routing-and-scoring/014-lexical-anchor-narrowing/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-advisor/routing-and-scoring/015-doctor-env-change-setting-routing/scratch",
       "reason": "excluded directory"
     },
     {

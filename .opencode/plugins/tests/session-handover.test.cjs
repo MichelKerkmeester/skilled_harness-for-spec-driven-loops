@@ -42,6 +42,7 @@ const ENV_KEYS = [
   'MK_HOOKS_DISABLED',
   'SESSION_HANDOVER_THRESHOLD',
   'SESSION_HANDOVER_WINDOW_TOKENS',
+  'SESSION_HANDOVER_MAX_TOKENS',
   'SESSION_HANDOVER_MAX_AGE_MIN',
   'SESSION_HANDOVER_MAX_HOPS',
   'SESSION_HANDOVER_REPO_ROOT',
@@ -70,6 +71,7 @@ function setupEnv(t) {
   delete process.env.SYSTEM_HOOKS_DISABLED;
   delete process.env.MK_HOOKS_DISABLED;
   delete process.env.SESSION_HANDOVER_WINDOW_TOKENS;
+  delete process.env.SESSION_HANDOVER_MAX_TOKENS;
   delete process.env.SKILLED_LOOP_ID;
   delete process.env.SKILLED_LOOP_HOPS;
   delete process.env.SKILLED_LOOP_NAME;
@@ -207,6 +209,24 @@ async function startLoopNudge(t, sessionID) {
   assert.equal(active.length, 1);
   return { root, loopId, hooks, active, notePath: notePathFromNudge(active[0]) };
 }
+
+test('nudge measures the threshold against the hard token ceiling', async (t) => {
+  setupEnv(t);
+  stubSpawn(t);
+  process.env.SESSION_HANDOVER_WINDOW_TOKENS = '1000000';
+  process.env.SESSION_HANDOVER_THRESHOLD = '0.70';
+  process.env.SESSION_HANDOVER_MAX_TOKENS = '500000';
+  process.env.SKILLED_LOOP_ID = 'opencode-cap-loop-0001';
+  const hooks = await loadPlugin({ directory: '/workspace/opencode' });
+
+  const belowId = 'ses-cap-below-0001';
+  await hooks.event(assistantEvent(belowId, 'assistant-below', 349999));
+  assert.deepEqual(await transform(hooks, belowId), []);
+
+  const atId = 'ses-cap-at-0001';
+  await hooks.event(assistantEvent(atId, 'assistant-at', 350000));
+  assert.equal((await transform(hooks, atId)).length, 1);
+});
 
 test('kill switch stops an active OpenCode nudge', async (t) => {
   setupEnv(t);

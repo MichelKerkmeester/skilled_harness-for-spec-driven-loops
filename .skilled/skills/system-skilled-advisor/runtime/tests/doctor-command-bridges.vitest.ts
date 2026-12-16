@@ -206,7 +206,17 @@ describe('doctor command bridges', () => {
 
     expect(failures).toEqual([]);
     const envBridge = GENERATED_COMMAND_BRIDGES.find((entry) => entry.id === 'command-doctor-env');
-    expect(envBridge?.leadPhrases).toEqual(['check my environment variables']);
+    expect(envBridge?.leadPhrases).toEqual([
+      'check my environment variables',
+      'change a setting',
+      'change my setting',
+      'change an environment variable',
+      'change a config value',
+      'change session handover threshold',
+      'change my session handover threshold',
+      'change a preference',
+      'change a skill setting',
+    ]);
   });
 
   it('every active TypeScript doctor bridge is read-only exactly when its manifest route is', () => {

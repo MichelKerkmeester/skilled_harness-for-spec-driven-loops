@@ -1,0 +1,16 @@
+Baseline routing captured 2026-12-15 before editing .skilled/commands/doctor/_routes.yaml
+
+$ for p in "change a setting" "change my setting" "change session handover threshold" "change an environment variable"; do
+    printf '%s\t' "$p"
+    printf '{"prompt":"%s"}' "$p" | node .skilled/bin/skill-advisor.cjs advisor_recommend --json - --format json 2>/dev/null | ...
+  done
+change a setting	ambiguous=false recommendations=
+change my setting	ambiguous=false recommendations=
+change session handover threshold	ambiguous=false recommendations=system-spec-kit confidence=0.95; command-speckit-handoff command=/speckit:handoff confidence=0.84; sk-doc confidence=0.82
+change an environment variable	ambiguous=false recommendations=system-spec-kit confidence=0.82
+
+$ bash .skilled/commands/doctor/scripts/route-validate.sh | tail -1
+OK: route-validate — 32 routes validated, 11 warnings
+
+$ node .skilled/commands/doctor/scripts/doctor-phrase-reach.cjs | tail -1
+STATUS=OK phrases=272 bridges=36

@@ -26,7 +26,7 @@ The protocol runs in one order. The nudge names the note and the prepare command
 
 ### The Context Nudge
 
-Claude's `context-nudge` handles `PostToolUse` and `UserPromptSubmit`. It reads the latest main-chain assistant usage from the Claude transcript. It compares the fill ratio with the configured threshold. The default threshold is 0.80. One more nudge fires 0.05 above that level. Each level fires once. A withdrawn or cancelled hand-over earns one extra nudge.
+Claude's `context-nudge` handles `PostToolUse` and `UserPromptSubmit`. It reads the latest main-chain assistant usage from the Claude transcript. It compares the fill ratio with the configured threshold. The default threshold is 0.70. One more nudge fires 0.05 above that level. Each level fires once. A withdrawn or cancelled hand-over earns one extra nudge.
 
 The adapter accepts session ids matching `[A-Za-z0-9_-]{1,128}`. Transcript read errors produce no usage. The reader starts with the last 256 KiB of the transcript. When that tail holds no assistant row, it widens the read up to 16 MiB before it reports no usage. The Codex reader widens the same way. Failed Claude settings reads are treated as absent.
 
