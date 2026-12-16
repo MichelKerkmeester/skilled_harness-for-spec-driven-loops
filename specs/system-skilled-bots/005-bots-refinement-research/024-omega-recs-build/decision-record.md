@@ -40,6 +40,8 @@ D002 carries the operator's instruction. D001, D003 and D004 are planning decisi
 | D002 | Builders are a DeepSeek Flash swarm at max thinking, dispatched by the coordinator through cli-mistral-vibe (`deepseek-flash`), one task per dispatch, each in its child's numbered worktree off the integration branch. Workers never commit: the coordinator reads each diff, runs the gates and commits. Reviewers were first opus-high; on 2026-12-13 the operator set the executor rule "we need to use only deepseek flash max from here on out through cli opencode with opencode go or cli vibe or use swe-2.1 through cli devin at high, extra high or max. for ui work however you can keep using opus medium", so reviewers are DeepSeek Flash max or SWE-2.1 priority, and Opus medium for UI children. The same day the operator approved the loop edit that names those executors and makes each merge verify run only the suites its child touched (answer "Approve both (Recommended)"), because the runner caps a verify at 120 s and the full suite could not finish under load; the full suite still runs as the coordinator's merge gate. On 2026-12-16 the operator narrowed the rule again: "we only use deepseek flash 1214 high or max workers from here, dont use native claude agents at all unless absolutely neccesary", and chose the route "OpenCode Go v4.1-flash (Recommended)", so builders and reviewers, UI children included, are DeepSeek V4.1 Flash at high or max through cli-opencode with OpenCode Go, and the operator approved amending the executor columns of the 020, 021, 022 and 024 loops to say so (answer "Amend and rebind (Recommended)"). | The operator first asked for opus medium, then the same day asked to implement with a DeepSeek Flash max swarm through cli vibe or cli opencode go. Vibe was chosen because its binary matches the skill's version pin, while OpenCode 2.5.1 drifts from the 2.3.2 pin, which the skill says needs approval first. This supersedes the per-child requests for an opus-high builder (005, 006, 007, 012). | Opus builders (the first instruction, superseded) | specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/loop.md |
 | D003 | Ranks 1 and 2 go into `022-cloud-hosting-build/010-credential-gateway`, not into a 024 child. A cost-capped run is never retried, the spend ledger is keyed by request id, and an unpriced model is refused under a cap. | 022/010 was not built yet and owns `cost-capped`. A separate child would build the same ledger twice. | The research's ranks 1 and 2 as separate work | specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/010-credential-gateway/spec.md |
 | D004 | Omega's 60 s late-fire default stays out. 020/011 keeps its `run` default. | 60 s is stricter than the bots 120 s grace (`runtime/lib/slot-accounting.ts:43-45`), so it would skip normal launchd jitter and every fire after a laptop wake. | v1's part of rank 5 | specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/spec.md |
+| Q001 | Amend the executor columns of the 020, 021, 022 and 024 loops and D002 to DeepSeek V4.1 Flash at high or max through cli-opencode with OpenCode Go, and rebind each loop. | Not stated. | D002's earlier executor mix (cli-mistral-vibe, SWE-2.1 via cli-devin, Opus medium for UI) | D002, loop.md executor columns in 020, 021, 022 and 024 |
+| Q002 | Add baseline skips for merge-002 to merge-005 in the 024 loop and rebind, because those merges landed before a baseline was recorded. | Not stated. | none | loop.md baseline lines |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -60,4 +62,44 @@ The operator's follow-up the same day, which replaced the builder choice:
 ```text
 Implement whenndone using deepseek flash max swarm cli vibe or cli opencode go
 ```
+
+### Q001
+<!-- source: claude:649c5e9f-93ba-4068-ab77-d6f8ccdf1db4:toolu_01UoVW8vAnGaDVnDov98xJm9:1 -->
+
+Question:
+```text
+Your standing rule is "we only use deepseek flash 1214 high or max workers from here, dont use native claude agents at all unless absolutely neccesary." The executor columns in the 020, 021, 022 and 024 loop.md files and 024's decision D002 still name the earlier mix: cli-mistral-vibe, SWE-2.1 via cli-devin, and Opus medium for UI. Should I amend them to DeepSeek V4.1 Flash, high or max, via cli-opencode with OpenCode Go, quote your rule, and rebind each loop?
+```
+
+Options:
+```text
+Amend and rebind (Recommended)
+Amend 024 only
+Leave as is
+```
+
+Answer:
+```text
+Amend and rebind (Recommended)
+```
+
+### Q002
+<!-- source: claude:649c5e9f-93ba-4068-ab77-d6f8ccdf1db4:toolu_01UoVW8vAnGaDVnDov98xJm9:0 -->
+
+Question:
+```text
+In the 024 loop, merge-002 to merge-005 are merged and their verifies pass when I run them, but the loop refuses to record them as verified. Their baselines were taken after the merges, so they already pass. Should I add four lines to 024's loop.md, each reading `baseline: skip merge-00N because it was merged into the integration branch before a baseline was recorded`, rebind, and then record them with `record --run`?
+```
+
+Options:
+```text
+Add the skips (Recommended)
+Leave them unrecorded
+```
+
+Answer:
+```text
+Add the skips (Recommended)
+```
+
 <!-- /ANCHOR:operator-answers-verbatim -->

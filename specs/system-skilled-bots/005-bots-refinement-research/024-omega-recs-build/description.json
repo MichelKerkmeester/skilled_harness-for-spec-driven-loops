@@ -1,18 +1,21 @@
 {
+  "level": "2",
   "specFolder": "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build",
   "description": "Omega recommendations build",
   "keywords": [
     "omega",
     "recommendations"
   ],
-  "lastUpdated": "2026-12-13T08:27:15.893Z",
+  "lastUpdated": "2026-12-16T06:01:00.855Z",
   "specId": "024",
   "folderSlug": "omega-recs-build",
   "parentChain": [
     "system-skilled-bots",
     "005-bots-refinement-research"
   ],
-  "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "2"
+  "memorySequence": 2,
+  "memoryNameHistory": [
+    "16-12-26_07-00__collected-deepseek-worker-results-verified-each.md",
+    "16-12-26_07-00__records-the-operator-decision-to-skip-the.md"
+  ]
 }

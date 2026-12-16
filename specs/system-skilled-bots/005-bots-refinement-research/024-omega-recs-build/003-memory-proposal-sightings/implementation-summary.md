@@ -8,20 +8,31 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/003-memory-proposal-sightings"
-    last_updated_at: "2026-12-13T12:52:00Z"
-    last_updated_by: "phase-3-verification"
-    recent_action: "Recorded the gates, the acceptance evidence and the event's move to the sink's own key set"
-    next_safe_action: "Conductor commits the phase and closes it"
-    blockers: []
+    last_updated_at: "2026-12-16T06:02:10Z"
+    last_updated_by: "generate-context"
+    recent_action: "Merged 003 into 679 after a clean fix round"
+    next_safe_action: "Resolve the merge-003 verify cap with the operator"
+    packet_purpose: "Purpose: A repeated proposal of the same fact raises a count on the existing open item and names the last run and its source, so the operator weighs repeats when deciding, while confirming the fact stays the operator's act alone."
+    blockers:
+      - "merge-003 verify exceeds 120 s loop cap"
     key_files:
-      - ".skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts"
-      - ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts"
-      - ".skilled/bin/bots.cjs"
+      - "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/003-memory-proposal-sightings/review/review.md"
+      - "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/loop.md"
+      - "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/decision-record.md"
+      - ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts"
+      - ".skilled/skills/system-skilled-bots/runtime/tests/command-assets.vitest.ts"
     session_dedup:
-      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      fingerprint: "sha256:86b7db694b317653122038918be3cca81241e2e472ff4cdbd412403c4679a2af"
       session_id: "phase-3-memory-proposal-sightings"
       parent_session_id: null
-    completion_pct: 100
+    session_ref:
+      runtime: "claude"
+      sessionId: "649c5e9f-93ba-4068-ab77-d6f8ccdf1db4"
+      workspace: "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match"
+      savedAt: "2026-12-16T06:02:10Z"
+      locatorKind: "transcript_path"
+      version: 1
+    completion_pct: 40
     open_questions: []
     answered_questions: []
 ---
