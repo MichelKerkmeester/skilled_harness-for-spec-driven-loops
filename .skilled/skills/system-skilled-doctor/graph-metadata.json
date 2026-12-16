@@ -95,7 +95,11 @@
     "doctor peekaboo check",
     "check the peekaboo manual",
     "peekaboo permissions check",
-    "peekaboo registration"
+    "peekaboo registration",
+    "mcp doctor",
+    "run the mcp doctor",
+    "doctor mcp",
+    "doctor:mcp"
   ],
   "derived": {
     "trigger_phrases": [
