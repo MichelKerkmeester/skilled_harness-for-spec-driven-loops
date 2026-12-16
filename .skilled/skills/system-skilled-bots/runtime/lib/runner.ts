@@ -647,6 +647,16 @@ function writeTerminal(stateRoot: string, record: RunRecord): string | null {
   return written.ok ? written.value : null;
 }
 
+/**
+ * The refusal detail with any failed approval release appended. An approval spent
+ * before dispatch is given back when no child started; if that rollback fails the
+ * refusal must still name it, since the nonce stays spent.
+ */
+function withReleaseFailure(detail: string | null, releaseFailure: string | null): string | null {
+  if (releaseFailure === null) return detail;
+  return detail !== null ? `${detail}; ${releaseFailure}` : releaseFailure;
+}
+
 function refusalRecord(
   stateRoot: string,
   seed: RecordSeed,
@@ -2570,7 +2580,8 @@ async function runSeeded(
       };
       if (delegated.state === 'unavailable') {
         settleUnusedTree(seed, tree, parkedTree !== null && parkedTree.value !== null, context.checkoutRoot, env);
-        return refusalRecord(context.stateRoot, seed, 'delegate-unavailable', delegated.reason ?? outcome.detail ?? 'vendor CLI unavailable', null, nonce);
+        const detail = withReleaseFailure(delegated.reason ?? outcome.detail ?? 'vendor CLI unavailable', releaseFailure);
+        return refusalRecord(context.stateRoot, seed, 'delegate-unavailable', detail, null, nonce);
       }
     }
 
@@ -2579,12 +2590,13 @@ async function runSeeded(
     if (outcome.reason === READ_ONLY_UNCONFINED) {
       // The tree was made before the builder could refuse, and no child touched it.
       settleUnusedTree(seed, tree, parkedTree !== null && parkedTree.value !== null, context.checkoutRoot, env);
-      return refusalRecord(context.stateRoot, seed, 'read-only-unconfined', outcome.detail, null, nonce);
+      return refusalRecord(context.stateRoot, seed, 'read-only-unconfined', withReleaseFailure(outcome.detail, releaseFailure), null, nonce);
     }
     // The child would have started with a metered provider key the bot did not choose, so no child was started.
     if (outcome.reason === VIBE_METERED_KEY || outcome.reason === METERED_KEY_IN_RUN) {
       settleUnusedTree(seed, tree, parkedTree !== null && parkedTree.value !== null, context.checkoutRoot, env);
-      return refusalRecord(context.stateRoot, seed, outcome.reason as RefusalCause, outcome.detail, null, nonce);
+      const detail = withReleaseFailure(outcome.detail, releaseFailure);
+      return refusalRecord(context.stateRoot, seed, outcome.reason as RefusalCause, detail, null, nonce);
     }
 
     const postRunCauses: PostRunCause[] = [];
@@ -2798,7 +2810,7 @@ async function runSeeded(
     } else {
       const reason = outcome.reason ?? 'error';
       const detail = DETAILED_EXITS.has(reason) && outcome.detail !== null
-        ? (releaseFailure !== null ? `${outcome.detail}; ${releaseFailure}` : outcome.detail)
+        ? withReleaseFailure(outcome.detail, releaseFailure)
         : releaseFailure;
       exit = { reason, class: outcome.class, needsYouItemId: null, refusal: null, ...(detail !== null ? { detail } : {}) };
       result = { kind: 'failed', reason, class: outcome.class, runId, recordPath: null, recursionGuard: outcome.runnerExit === EXIT_CODES.recursionGuard };
@@ -3082,7 +3094,7 @@ async function runSeeded(
     observe(seed, 'terminal', 'stopped', {
       reason: exit.reason,
       duration_ms: outcome.elapsedMs,
-      ...(outcome.detail !== null ? { detail: outcome.detail } : {}),
+      ...(exit.detail !== undefined && exit.detail !== null ? { detail: exit.detail } : {}),
     });
     const recordPath = writeTerminal(
       context.stateRoot,

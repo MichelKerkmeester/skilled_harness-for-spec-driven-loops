@@ -421,6 +421,39 @@ describe('approval binding on the runner resume path', () => {
       expect(read.value.record.exit.detail).toBe('approval release failed: approval-unreadable');
       const raw = readFileSync(recordFile(world.stateRoot, IDENTITY, failed.runId as string), 'utf8');
       expect(raw).not.toContain('RAW-PROBE-OUTPUT');
+      const stream = read.value.record.evidence.observabilityStream;
+      if (stream === null) throw new Error('expected the run to have an observability stream');
+      const observed = readFileSync(stream, 'utf8');
+      expect(observed).not.toContain('RAW-PROBE-OUTPUT');
+      expect(observed).toContain('approval release failed');
+    } finally {
+      chmodSync(folder, 0o700);
+    }
+  }, 30_000);
+
+  it('records the release failure on the read-only-unconfined refusal after the spend', async () => {
+    const world = botWorld();
+    const item = await park(world, `[NEEDS-DECISION] ${SEND_QUESTION}\n[ARGS] ${SEND_ARGS}\n`);
+    approve(world, item.id);
+    const folder = identityStatePaths(world.stateRoot, IDENTITY).needsYou;
+    const builder: CommandBuilder = () => {
+      chmodSync(folder, 0o500);
+      const error = new Error('READONLY-RAW');
+      error.name = 'OpencodeReadOnlyUnconfinedError';
+      throw error;
+    };
+    try {
+      const refused = await runBot(world.input('manual-ok', {
+        buildCommand: builder,
+        request: { kind: 'resume', requestId: 'rq-approval-readonly-release-refused', itemId: item.id },
+      }));
+
+      if (refused.kind !== 'refused') throw new Error(`expected a refused run, got ${refused.kind}`);
+      expect(refused.cause).toBe('read-only-unconfined');
+      expect(refused.detail).toBe('READONLY-RAW; approval release failed: approval-unreadable');
+      const read = readRunRecord(world.stateRoot, IDENTITY, refused.runId as string);
+      if (!read.ok) throw new Error(read.reason);
+      expect(read.value.record.exit.refusal?.detail).toBe('READONLY-RAW; approval release failed: approval-unreadable');
     } finally {
       chmodSync(folder, 0o700);
     }
