@@ -173,6 +173,45 @@ describe('rejected definitions', () => {
     expect(parseDefinition(bot('gateway: "yes"'))).toMatchObject({ reason: 'gateway-invalid' });
   });
 
+  it('spend window: parses maxWindowCostUsd with a 24 hour default and a windowHours choice', () => {
+    const bot = (budget: string) => `---\nid: b\ntrigger: {kind: manual}\nbudget: ${budget}\n---\nbody\n`;
+    expect(parseDefinition(bot('{maxWindowCostUsd: 5}'))).toMatchObject({
+      ok: true,
+      value: { budget: { ...DEFAULT_BUDGET, maxWindowCostUsd: 5, windowHours: 24 } },
+    });
+    expect(parseDefinition(bot('{maxWindowCostUsd: 5, windowHours: 1}'))).toMatchObject({
+      ok: true,
+      value: { budget: { maxWindowCostUsd: 5, windowHours: 1 } },
+    });
+    expect(parseDefinition(bot('{maxWindowCostUsd: 0.25, windowHours: 720}'))).toMatchObject({
+      ok: true,
+      value: { budget: { maxWindowCostUsd: 0.25, windowHours: 720 } },
+    });
+    // A bot with neither key parses as it always did, with no extra budget fields.
+    const plain = parseDefinition(bot('{maxIterations: 2}'));
+    if (!plain.ok) throw new Error(plain.reason);
+    expect(plain.value.budget).toEqual({ ...DEFAULT_BUDGET, maxIterations: 2 });
+    expect('windowHours' in plain.value.budget).toBe(false);
+  });
+
+  it('spend window: refuses bad maxWindowCostUsd, bad windowHours and windowHours without a window', () => {
+    const bot = (budget: string) => `---\nid: b\ntrigger: {kind: manual}\nbudget: ${budget}\n---\nbody\n`;
+    for (const value of ['0', '-1', '"5"', '.inf', '.nan', 'null']) {
+      expect(parseDefinition(bot(`{maxWindowCostUsd: ${value}}`)), value).toMatchObject({
+        ok: false,
+        reason: 'budget.maxWindowCostUsd-invalid',
+      });
+    }
+    for (const value of ['0', '721', '1.5', '"24"', 'null']) {
+      expect(parseDefinition(bot(`{maxWindowCostUsd: 5, windowHours: ${value}}`)), value).toMatchObject({
+        ok: false,
+        reason: 'budget.windowHours-invalid',
+      });
+    }
+    expect(parseDefinition(bot('{windowHours: 24}'))).toMatchObject({ ok: false, reason: 'budget.windowHours-without-window' });
+    expect(parseDefinition(bot('{windowHours: 0}'))).toMatchObject({ ok: false, reason: 'budget.windowHours-invalid' });
+  });
+
   it('refuses a cap the price table cannot count, in the words the run ends on', () => {
     const capped = (model: string | null) => ({ runtime: { kind: 'cli-codex', ...(model === null ? {} : { model }) }, budget: { ...DEFAULT_BUDGET, maxCostUsd: 1 } });
     expect(checkCostCap(capped('gpt-6-sol'))).toEqual({ ok: true, value: null });

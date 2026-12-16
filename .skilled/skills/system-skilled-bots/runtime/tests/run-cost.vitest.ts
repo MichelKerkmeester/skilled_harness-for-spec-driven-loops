@@ -17,7 +17,7 @@ import { join, resolve } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { billingBasis, costFor, PRICE_TABLE, priceUsage, readRunCost, STDOUT_READ_BYTES, unpricedSource, VIBE_EXPORT_FILE } from '../lib/run-cost.js';
+import { billingBasis, costFor, costSourceBasis, PRICE_TABLE, priceUsage, readRunCost, STDOUT_READ_BYTES, unpricedSource, VIBE_EXPORT_FILE } from '../lib/run-cost.js';
 import { cleanupTemp, tempDir } from './support.js';
 
 afterEach(cleanupTemp);
@@ -69,6 +69,27 @@ describe('a zero printed beside real tokens is not a known cost', () => {
 
   it('takes a vibe cost the record reported', () => {
     expect(costFor('cli-mistral-vibe', '{"cost_usd":0.0123,"usage":{"input_tokens":10,"output_tokens":2}}', null, 'metered')).toEqual({ costUsd: 0.0123, costSource: 'executor@metered' });
+  });
+});
+
+describe('basis of a cost source', () => {
+  it('names metered, subscription, unknown or gateway from every producer form and null for a missing figure', () => {
+    expect(costSourceBasis('executor@metered')).toBe('metered');
+    expect(costSourceBasis('executor@subscription')).toBe('subscription');
+    expect(costSourceBasis('executor@unknown')).toBe('unknown');
+    expect(costSourceBasis(`tokens@${PRICE_TABLE.pricedAt}@metered`)).toBe('metered');
+    expect(costSourceBasis(`tokens@${PRICE_TABLE.pricedAt}@subscription`)).toBe('subscription');
+    expect(costSourceBasis(`tokens@${PRICE_TABLE.pricedAt}@unknown`)).toBe('unknown');
+    expect(costSourceBasis('gateway')).toBe('gateway');
+    expect(costSourceBasis('unreported')).toBeNull();
+    expect(costSourceBasis('unpriced:claude-test-model')).toBeNull();
+    expect(costSourceBasis('parse-error')).toBeNull();
+    expect(costSourceBasis(null)).toBeNull();
+    expect(costSourceBasis(undefined)).toBeNull();
+    expect(costSourceBasis('')).toBeNull();
+    expect(costSourceBasis('executor@other')).toBeNull();
+    expect(costSourceBasis('tokens@not-a-date@metered')).toBeNull();
+    expect(costSourceBasis('executor')).toBeNull();
   });
 });
 

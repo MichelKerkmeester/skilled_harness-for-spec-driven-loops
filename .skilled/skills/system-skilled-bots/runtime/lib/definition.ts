@@ -72,6 +72,10 @@ export interface Budget {
    * declared, and only on a bot that routes through the credential gateway, which counts it.
    */
   maxCostUsd?: number;
+  /** The most metered and gateway spend, in US dollars, one bot may reach across runs in its window. */
+  maxWindowCostUsd?: number;
+  /** Length of the rolling spend window in whole hours, 1 to 720; defaults to 24 when a window cap is set. */
+  windowHours?: number;
 }
 
 /**
@@ -450,9 +454,16 @@ function parseBudget(raw: unknown): Result<Budget> {
   const budget = { ...DEFAULT_BUDGET } as Record<string, number>;
   for (const [key, value] of Object.entries(raw)) {
     // A spend cap is dollars, so it takes a fraction where the other limits are whole counts.
-    if (key === 'maxCostUsd') {
+    if (key === 'maxCostUsd' || key === 'maxWindowCostUsd') {
       if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
-        return { ok: false, reason: 'budget.maxCostUsd-invalid', detail: 'expected a positive number of US dollars' };
+        return { ok: false, reason: `budget.${key}-invalid`, detail: 'expected a positive number of US dollars' };
+      }
+      budget[key] = value;
+      continue;
+    }
+    if (key === 'windowHours') {
+      if (typeof value !== 'number' || !Number.isInteger(value) || value < 1 || value > 720) {
+        return { ok: false, reason: 'budget.windowHours-invalid', detail: 'expected a whole number of hours from 1 to 720' };
       }
       budget[key] = value;
       continue;
@@ -463,6 +474,10 @@ function parseBudget(raw: unknown): Result<Budget> {
     }
     budget[key] = value;
   }
+  if (budget.windowHours !== undefined && budget.maxWindowCostUsd === undefined) {
+    return { ok: false, reason: 'budget.windowHours-without-window', detail: 'windowHours needs maxWindowCostUsd beside it' };
+  }
+  if (budget.maxWindowCostUsd !== undefined && budget.windowHours === undefined) budget.windowHours = 24;
   return { ok: true, value: budget as unknown as Budget };
 }
 

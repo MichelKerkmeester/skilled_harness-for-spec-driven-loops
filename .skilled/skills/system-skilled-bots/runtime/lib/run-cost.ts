@@ -419,6 +419,28 @@ export function costFor(kind: ExecutorKind, output: string, model: string | null
   }
 }
 
+/** The billing basis a `costSource` names, or `gateway` for the credential gateway's own figure. */
+export type CostSourceBasis = BillingBasis | 'gateway';
+
+/**
+ * Name the billing basis of one `costSource` string, beside the producer that writes its forms.
+ * A figure the executor reported reads `executor@<basis>`, one priced from tokens reads
+ * `tokens@<date>@<basis>`, and the gateway's settled figure reads `gateway`. A source naming
+ * why the cost is null has no basis.
+ *
+ * @param source - The record's `costSource`, or null when the run started no child.
+ * @returns The basis, or null for a null-cost source or an unrecognised form.
+ */
+export function costSourceBasis(source: string | null | undefined): CostSourceBasis | null {
+  if (typeof source !== 'string') return null;
+  if (source === 'gateway') return 'gateway';
+  const isBasis = (value: string | undefined): value is BillingBasis => value === 'subscription' || value === 'metered' || value === 'unknown';
+  const parts = source.split('@');
+  if (parts.length === 2 && parts[0] === 'executor' && isBasis(parts[1])) return parts[1];
+  if (parts.length === 3 && parts[0] === 'tokens' && /^\d{4}-\d{2}-\d{2}$/.test(parts[1] ?? '') && isBasis(parts[2])) return parts[2];
+  return null;
+}
+
 /**
  * The keys whose presence moves a kind off its subscription onto per-token
  * billing: an API key, or a switch or endpoint for a cloud that bills the
