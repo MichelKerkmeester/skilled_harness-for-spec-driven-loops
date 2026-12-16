@@ -26,9 +26,9 @@ contextType: "implementation"
 | **Created** | 2026-12-14 |
 | **Branch** | `worktrees/726-omega-recs-build` |
 | **Parent Spec** | ../spec.md |
-| **Phase** | 15 of 15 |
+| **Phase** | 15 of 16 |
 | **Predecessor** | 014-remove-cost-tracking |
-| **Successor** | None |
+| **Successor** | 016-calibration-isolation-rerun |
 | **Handoff Criteria** | `check-documentation-drift.cjs` exits 0 on the live tree, the four operator decisions and their verbatim answers are in `decision-record.md`, the root folder check is recorded, no comment-hygiene gate file changed, and strict validation prints `RESULT: PASSED` |
 <!-- /ANCHOR:metadata -->
 

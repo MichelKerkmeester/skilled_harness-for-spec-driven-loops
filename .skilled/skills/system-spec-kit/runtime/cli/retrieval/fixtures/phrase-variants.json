@@ -1,5 +1,5 @@
 {
-  "manifestHash": "1d32429cc8e182bf03b89ea182de808e9db9b9312e4a5ba5ab646f0d355cb039",
+  "manifestHash": "f9f08f92ff6e71723fc81873aba3b9045a657e3267c40daf24a699a5029306e1",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -34269,6 +34269,15 @@
     "cosine trigger matching": [
       "cosine trigger matching"
     ],
+    "cost sidecar claim removed": [
+      "cost sidecar claim removed"
+    ],
+    "cost tracking removal": [
+      "cost tracking removal"
+    ],
+    "cost usd field removed": [
+      "cost_usd field removed"
+    ],
     "costsource executor tokens unreported": [
       "costSource executor tokens unreported"
     ],
@@ -38131,6 +38140,9 @@
     "deep command contracts recompiled": [
       "deep command contracts recompiled"
     ],
+    "deep command cost removal": [
+      "deep command cost removal"
+    ],
     "deep command presentation separation": [
       "deep command presentation separation"
     ],
@@ -38459,6 +38471,9 @@
     "deep loop 1 0 0 0": [
       "deep-loop 1.0.0.0"
     ],
+    "deep loop 1 0 1 0": [
+      "deep-loop 1.0.1.0"
+    ],
     "deep loop agent state jsonl bypass": [
       "deep-loop agent state jsonl bypass"
     ],
@@ -38623,6 +38638,9 @@
     ],
     "deep loop core helpers": [
       "deep-loop core helpers"
+    ],
+    "deep loop cost tracking removed": [
+      "deep-loop cost tracking removed"
     ],
     "deep loop cutover state disposition": [
       "deep-loop cutover state disposition"
@@ -39237,6 +39255,9 @@
     "deep loop runtime 1 10 0 0": [
       "deep-loop-runtime 1.10.0.0"
     ],
+    "deep loop runtime 1 10 1 0": [
+      "deep-loop-runtime 1.10.1.0"
+    ],
     "deep loop runtime 1 2 0 0": [
       "deep-loop-runtime 1.2.0.0"
     ],
@@ -39359,6 +39380,9 @@
     ],
     "deep loop runtime v1 10 0 0": [
       "deep-loop-runtime v1.10.0.0"
+    ],
+    "deep loop runtime v1 10 1 0": [
+      "deep-loop-runtime v1.10.1.0"
     ],
     "deep loop runtime v1 2 0 0": [
       "deep-loop-runtime v1.2.0.0"
@@ -39612,6 +39636,9 @@
     "deep loop v1 0 0 0": [
       "deep-loop v1.0.0.0"
     ],
+    "deep loop v1 0 1 0": [
+      "deep-loop v1.0.1.0"
+    ],
     "deep loop version drift fixture plan": [
       "deep-loop version drift fixture plan"
     ],
@@ -39858,6 +39885,9 @@
     ],
     "deep research 1 16 0 0": [
       "deep-research 1.16.0.0"
+    ],
+    "deep research 1 16 1 0": [
+      "deep-research 1.16.1.0"
     ],
     "deep research 1 2 0 0": [
       "deep-research 1.2.0.0"
@@ -40563,6 +40593,9 @@
     "deep research v1 16 0 0": [
       "deep-research v1.16.0.0"
     ],
+    "deep research v1 16 1 0": [
+      "deep-research v1.16.1.0"
+    ],
     "deep research v1 2 0 0": [
       "deep-research v1.2.0.0"
     ],
@@ -40698,6 +40731,9 @@
     ],
     "deep review 1 13 0 0": [
       "deep-review 1.13.0.0"
+    ],
+    "deep review 1 13 1 0": [
+      "deep-review 1.13.1.0"
     ],
     "deep review 1 2 0 0": [
       "deep-review 1.2.0.0"
@@ -41563,6 +41599,9 @@
     ],
     "deep review v1 13 0 0": [
       "deep-review v1.13.0.0"
+    ],
+    "deep review v1 13 1 0": [
+      "deep-review v1.13.1.0"
     ],
     "deep review v1 2 0 0": [
       "deep-review v1.2.0.0"
@@ -70307,6 +70346,9 @@
     "loop repeat state": [
       "loop repeat state"
     ],
+    "loop run row cost removed": [
+      "loop run row cost removed"
+    ],
     "loop runner hardening": [
       "loop runner hardening"
     ],
@@ -71495,6 +71537,12 @@
     ],
     "max secondary clients 64": [
       "max secondary clients 64"
+    ],
+    "maxcostreached removed": [
+      "maxCostReached removed"
+    ],
+    "maxcostusd removed": [
+      "maxCostUsd removed"
     ],
     "maxcouncilseatoutputs": [
       "maxCouncilSeatOutputs"
@@ -96615,6 +96663,9 @@
     "provider adapter redesign plan": [
       "provider adapter redesign plan"
     ],
+    "provider cost fields removed": [
+      "provider cost fields removed"
+    ],
     "provider coverage matrix": [
       "provider coverage matrix"
     ],
@@ -104580,6 +104631,9 @@
     "research convergence trend": [
       "research convergence trend"
     ],
+    "research cost cap removed": [
+      "research cost cap removed"
+    ],
     "research coverage graph signals": [
       "research coverage graph signals"
     ],
@@ -106779,6 +106833,9 @@
     ],
     "review core reference": [
       "review-core reference"
+    ],
+    "review cost stop removed": [
+      "review cost stop removed"
     ],
     "review count source": [
       "review count source"
@@ -110241,6 +110298,9 @@
     ],
     "runtime config parity tasks": [
       "runtime config parity tasks"
+    ],
+    "runtime cost tracking removed": [
+      "runtime cost tracking removed"
     ],
     "runtime council removal": [
       "runtime council removal"
@@ -132899,6 +132959,9 @@
     "system deep loop 2 3 1 0": [
       "system-deep-loop 2.3.1.0"
     ],
+    "system deep loop 2 3 2 0": [
+      "system-deep-loop 2.3.2.0"
+    ],
     "system deep loop advisor": [
       "system-deep-loop advisor"
     ],
@@ -133192,6 +133255,9 @@
     ],
     "system deep loop v2 3 1 0": [
       "system-deep-loop v2.3.1.0"
+    ],
+    "system deep loop v2 3 2 0": [
+      "system-deep-loop v2.3.2.0"
     ],
     "system deep research bugs": [
       "system deep research bugs"

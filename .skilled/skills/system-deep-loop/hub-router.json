@@ -39,13 +39,13 @@
       "keywords": ["deep-research", "deep research", "research loop", "iterative investigation workflow", "research summary", "research convergence detection", "autoresearch", "iterative-research", "iterative investigation", "investigate why", "research convergence", "find out everything", "this research run", "follow-up question frontier", "frontier of follow-up questions", "iterative research", "multi-round research", "autonomous research", "research state packet", "citation quote", "verbatim source quote", "research fan-out"]
     },
     "review-aliases": {
-      "keywords": ["deep-review", "deep review", "before running deep review", "review request", "review loop", "iterative review loop", "severity weighted findings", "convergence review", "release-readiness", "deep-review wave", "release readiness", "deep review of", "iterative review", "severity findings", "review convergence", "findings stop changing", "review target", "sub-targets", "resource map coverage gate", "AC_COVERAGE", "ac_coverage validation signal", "acceptance coverage", "second-opinion adjudication", "blinded adjudication", "claim adjudication", "refutation pass", "describing-doc sweep"]
+      "keywords": ["deep-review", "deep review", "before running deep review", "review request", "review loop", "iterative review loop", "severity weighted findings", "convergence review", "release-readiness", "deep-review wave", "release readiness", "deep review of", "iterative review", "severity findings", "review convergence", "findings stop changing", "review target", "sub-targets", "resource map coverage gate", "AC_COVERAGE", "ac_coverage validation signal", "acceptance coverage", "second-opinion adjudication", "blinded adjudication", "claim adjudication", "refutation pass", "describing-doc sweep", "docs describing the change sweep", "deep review of the spec folder"]
     },
     "loop-aliases": {
       "keywords": ["deep loop mode", "/deep:loop", "dynamic loop", "loop mode", "bounded loop", "loop contract", "loop.md", "build a loop", "on the fly loop", "rotation loop", "graph loop", "verified loop"]
     },
     "hub-identity": {
-      "keywords": ["system-deep-loop", "deep-loop-workflows", "deep loop workflows", "deep loop workflow", "depth-capped frontier"]
+      "keywords": ["system-deep-loop", "deep-loop-workflows", "deep loop workflows", "deep loop workflow", "depth-capped frontier", "behavior benchmark runner", "behavior-bench-run", "benchmark-harness", "behavior benchmark leg", "opencode-go-flash", "vibe-flash", "pi-opencode-go-flash", "effort override", "outcome-key vault", "isolation quarantine", "behavior_bench_private_dir"]
     }
   }
 }

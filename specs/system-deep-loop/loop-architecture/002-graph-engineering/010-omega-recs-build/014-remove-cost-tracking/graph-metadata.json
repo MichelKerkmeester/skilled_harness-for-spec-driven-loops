@@ -210,7 +210,7 @@
     ],
     "causal_summary": "Phase 007 added an optional `maxCostUsd` cap for single-executor research [SOURCE: .skilled/skills/system-deep-loop/deep-research/assets/deep-research-config.json:19] and enforced it through `runtime/lib/deep-loop/run-cost-budget.ts` and `runtime/scripts/cost-budget.cjs` [SOURCE: .skilled/commands/deep/assets/deep-research.yaml:1105-1124] [SOURCE: .skilled/commands/deep/assets/deep-research.yaml:1812-1822]",
     "created_at": "2026-12-14T12:50:21Z",
-    "last_save_at": "2026-12-15T09:54:56.447Z",
+    "last_save_at": "2026-12-16T04:37:42.379Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -220,10 +220,10 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:9d8aa54f25d5d0483f96a81038687dba15c23bf019e50d3e6aec3aba221b11b6",
+    "source_fingerprint": "sha256:17bb53a4a0440dc7049bfe37f0ce43a6b20c1ba1db41e57fca787410072975d4",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "088610f8fc7789234efdce96d2626d26292582da7504b7a85a96bdfddc3d30cd",
+      "spec.md": "bb0a64eaba33676125bfbfe70fae0e5be978f3b64afe5db3a405bead5d4cf444",
       "plan.md": "ce5c66f83a27a2396e471cf4c9d6544c30c98c0bad2943ec1ec2d0bcdd9ab706",
       "tasks.md": "1e4fea2c29d49a05dba96fe9e89771e0a6b5877537ad9264311e73b328dd57c6",
       "implementation-summary.md": "0343fe339bd8d9a1d042f285aeac58e0ce99297899502bab263cb2aa0ea3d6b4"

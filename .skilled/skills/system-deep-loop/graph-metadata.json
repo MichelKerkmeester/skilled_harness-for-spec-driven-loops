@@ -15,7 +15,7 @@
     "enhances": [
       {
         "target": "system-spec-kit",
-        "weight": 0.6,
+        "weight": 0.3,
         "context": "research and review modes provide bounded context outputs for spec-kit planning and implementation workflows"
       }
     ],
@@ -43,7 +43,8 @@
     "convergence",
     "coverage-graph",
     "mode-registry",
-    "runtime"
+    "runtime",
+    "behavior-benchmark"
   ],
   "intent_signals": [
     "deep loop workflow",
@@ -108,7 +109,28 @@
     "refutation pass",
     "describing-doc sweep",
     "ac_coverage validation signal",
-    "research fan-out"
+    "research fan-out",
+    "docs describing the change sweep",
+    "deep review of the spec folder",
+    "behavior benchmark runner",
+    "behavior benchmark harness",
+    "benchmark-harness",
+    "behavior-bench-run",
+    "behavior benchmark leg",
+    "benchmark leg",
+    "opencode-go-flash",
+    "vibe-flash",
+    "pi-opencode-go-flash",
+    "flash calibration legs",
+    "effort override",
+    "benchmark effort override",
+    "outcome-key vault",
+    "outcome key vault",
+    "outcome-key scoring",
+    "outcome fixture",
+    "isolation quarantine",
+    "isolation violation",
+    "behavior_bench_private_dir"
   ],
   "derived": {
     "trigger_phrases": [
@@ -154,7 +176,28 @@
       "claim adjudication",
       "refutation pass",
       "describing-doc sweep",
-      "research fan-out"
+      "docs describing the change sweep",
+      "deep review of the spec folder",
+      "research fan-out",
+      "behavior benchmark runner",
+      "behavior benchmark harness",
+      "benchmark-harness",
+      "behavior-bench-run",
+      "behavior benchmark leg",
+      "benchmark leg",
+      "opencode-go-flash",
+      "vibe-flash",
+      "pi-opencode-go-flash",
+      "flash calibration legs",
+      "effort override",
+      "benchmark effort override",
+      "outcome-key vault",
+      "outcome key vault",
+      "outcome-key scoring",
+      "outcome fixture",
+      "isolation quarantine",
+      "isolation violation",
+      "behavior_bench_private_dir"
     ],
     "key_topics": [
       "system-deep-loop",
@@ -164,7 +207,13 @@
       "backendKind",
       "research-mode",
       "review-mode",
-      "runtime-infrastructure"
+      "runtime-infrastructure",
+      "behavior-benchmark",
+      "benchmark-harness",
+      "benchmark-runner",
+      "outcome-scoring",
+      "flash-calibration-leg",
+      "isolation-quarantine"
     ],
     "key_files": [
       ".skilled/skills/system-deep-loop/SKILL.md",
@@ -172,7 +221,10 @@
       ".skilled/skills/system-deep-loop/deep-research/SKILL.md",
       ".skilled/skills/system-deep-loop/deep-review/SKILL.md",
       ".skilled/skills/system-deep-loop/shared/synthesis/resource-map.cjs",
-      ".skilled/skills/system-deep-loop/runtime/README.md"
+      ".skilled/skills/system-deep-loop/runtime/README.md",
+      ".skilled/skills/system-deep-loop/shared/behavior-benchmark/behavior-bench-run.cjs",
+      ".skilled/skills/system-deep-loop/shared/behavior-benchmark/outcome-score.cjs",
+      ".skilled/skills/system-deep-loop/shared/behavior-benchmark/framework.md"
     ],
     "entities": [
       {
@@ -194,7 +246,7 @@
         "source": "derived"
       }
     ],
-    "causal_summary": "system-deep-loop is the single public skill that merges active deep-loop persona modes (deep-research, deep-review) into one advisor identity with active mode packets, routed by workflowMode through mode-registry.json over a nested runtime/ infrastructure layer (frozen, MCP-free; formerly the separate deep-loop-runtime skill, merged 2026-07-08). @context owns one-shot retrieval while research and review carry bounded context snapshots. Per-mode convergence, state, artifacts, and tool-permission contracts are preserved unflattened; the three-tier discriminator (workflowMode / runtimeLoopType / backendKind)keeps graph-backed modes distinct. The prior deep-loop-workflows <-> deep-loop-runtime inter-skill relationship is now intra-skill structure; runtime/ has no graph-metadata.json of its own and is not independently advisor-routable.",
+    "causal_summary": "system-deep-loop is the single public skill that merges active deep-loop persona modes (deep-research, deep-review, deep-loop) into one advisor identity with active mode packets, routed by workflowMode through mode-registry.json over a nested runtime/ infrastructure layer (frozen, MCP-free; formerly the separate deep-loop-runtime skill, merged 2026-07-08). @context owns one-shot retrieval while research and review carry bounded context snapshots. Per-mode convergence, state, artifacts, and tool-permission contracts are preserved unflattened; the three-tier discriminator (workflowMode / runtimeLoopType / backendKind) keeps graph-backed modes distinct. The hub also owns the shared behavior benchmark runner: behavior-bench-run.cjs scores one scenario on one executor leg, including the DeepSeek V4.1 Flash legs opencode-go-flash, vibe-flash and pi-opencode-go-flash, the --effort override, the staged outcome-key vault, isolation quarantine and the BEHAVIOR_BENCH_PRIVATE_DIR voided-run copy. The prior deep-loop-workflows <-> deep-loop-runtime inter-skill relationship is now intra-skill structure; runtime/ has no graph-metadata.json of its own and is not independently advisor-routable.",
     "source_docs": [
       "SKILL.md",
       "README.md",
@@ -204,7 +256,7 @@
       "runtime/README.md"
     ],
     "created_at": "2026-06-15T00:00:00Z",
-    "last_updated_at": "2026-12-15T00:00:00Z",
+    "last_updated_at": "2026-12-16T00:00:00Z",
     "sanitizer_version": "sanitizeSkillLabel:v2"
   },
   "intent_signals_generated": [
@@ -249,6 +301,8 @@
     "refutation pass",
     "describing-doc sweep",
     "ac_coverage validation signal",
-    "research fan-out"
+    "research fan-out",
+    "docs describing the change sweep",
+    "deep review of the spec folder"
   ]
 }

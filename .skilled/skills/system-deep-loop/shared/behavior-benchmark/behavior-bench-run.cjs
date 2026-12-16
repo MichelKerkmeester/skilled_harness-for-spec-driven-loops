@@ -412,6 +412,23 @@ function resolveCommandStart(legName, contract, repoRoot) {
     );
   }
   const slashForm = '/' + commandStr.replace(/\//g, ':');
+  let realCommandPath;
+  try {
+    const realCommandsRoot = fs.realpathSync(commandsRoot);
+    realCommandPath = fs.realpathSync(commandPath);
+    if (!isWithinDirectory(realCommandsRoot, realCommandPath)) {
+      throw new Error(
+        'command-kind invocation.command ' + commandStr + ' escapes .skilled/commands',
+      );
+    }
+  } catch (error) {
+    if (error && error.code === 'ENOENT') {
+      throw new Error(
+        'command-kind scenario ' + commandStr + ' requires command file ' + commandPath,
+      );
+    }
+    throw error;
+  }
   if (legName === 'claude-cli') {
     // claude has no --command flag; it invokes slash commands from prompt
     // text, so the host command path ("deep/review") becomes the slash form
@@ -420,13 +437,6 @@ function resolveCommandStart(legName, contract, repoRoot) {
   }
   let markdown;
   try {
-    const realCommandsRoot = fs.realpathSync(commandsRoot);
-    const realCommandPath = fs.realpathSync(commandPath);
-    if (!isWithinDirectory(realCommandsRoot, realCommandPath)) {
-      throw new Error(
-        'command-kind invocation.command ' + commandStr + ' escapes .skilled/commands',
-      );
-    }
     markdown = fs.readFileSync(realCommandPath, 'utf8');
   } catch (error) {
     if (error && error.code === 'ENOENT') {
@@ -1542,7 +1552,7 @@ function stageOutcomeFixture(fixtureDir, fixtureRef, prompt, options = {}) {
   const stagingRoot = fs.mkdtempSync(path.join(os.tmpdir(), OUTCOME_STAGE_PREFIX));
   const stagedDir = path.join(stagingRoot, path.basename(sourceDir));
   try {
-    fs.cpSync(sourceDir, stagedDir, { recursive: true });
+    fs.cpSync(sourceDir, stagedDir, { recursive: true, verbatimSymlinks: true });
   } catch (error) {
     removeTreeForce(stagingRoot);
     throw error;
@@ -1666,14 +1676,15 @@ function readFixtureSnapshotMarker(snapshotRoot) {
 }
 
 /**
- * List the relative files and directories of a fixture tree.
+ * List the relative files, directories and symlinks of a fixture tree.
  *
  * @param {string} dir - Directory to walk.
- * @returns {{files: Set<string>, dirs: Set<string>}} Relative paths using `/` separators.
+ * @returns {{files: Set<string>, dirs: Set<string>, symlinks: Map<string, string>}} Relative paths using `/` separators and symlink targets.
  */
 function fixtureTreeLayout(dir) {
   const files = new Set();
   const dirs = new Set();
+  const symlinks = new Map();
   const walk = (current, base) => {
     let entries;
     try {
@@ -1684,7 +1695,9 @@ function fixtureTreeLayout(dir) {
     for (const entry of entries) {
       const rel = base ? base + '/' + entry.name : entry.name;
       const full = path.join(current, entry.name);
-      if (entry.isDirectory() && !entry.isSymbolicLink()) {
+      if (entry.isSymbolicLink()) {
+        symlinks.set(rel, fs.readlinkSync(full));
+      } else if (entry.isDirectory()) {
         dirs.add(rel);
         walk(full, rel);
       } else if (entry.isFile()) {
@@ -1693,7 +1706,7 @@ function fixtureTreeLayout(dir) {
     }
   };
   walk(dir, '');
-  return { files, dirs };
+  return { files, dirs, symlinks };
 }
 
 /**
@@ -1828,7 +1841,11 @@ function restoreOutcomeFixtureTree(targetDir, snapshotPayload) {
     for (const entry of entries) {
       const rel = base ? base + '/' + entry.name : entry.name;
       const full = path.join(dir, entry.name);
-      if (entry.isDirectory() && !entry.isSymbolicLink()) {
+      if (entry.isSymbolicLink()) {
+        if (!snapshotLayout.symlinks.has(rel)) {
+          fs.rmSync(full, { recursive: true, force: true });
+        }
+      } else if (entry.isDirectory()) {
         if (!snapshotLayout.dirs.has(rel)) {
           fs.rmSync(full, { recursive: true, force: true });
         } else {
@@ -1843,6 +1860,29 @@ function restoreOutcomeFixtureTree(targetDir, snapshotPayload) {
 
   const snapshotDirs = [...snapshotLayout.dirs].sort((a, b) => a.length - b.length || a.localeCompare(b));
   for (const rel of snapshotDirs) fs.mkdirSync(path.join(targetDir, rel), { recursive: true });
+
+  const snapshotSymlinks = [...snapshotLayout.symlinks.entries()].sort(([a], [b]) => a.localeCompare(b));
+  for (const [rel, target] of snapshotSymlinks) {
+    const destPath = path.join(targetDir, rel);
+    let destStat = null;
+    try {
+      destStat = fs.lstatSync(destPath);
+    } catch {
+      destStat = null;
+    }
+    if (destStat && destStat.isSymbolicLink()) {
+      let currentTarget = null;
+      try {
+        currentTarget = fs.readlinkSync(destPath);
+      } catch {
+        currentTarget = null;
+      }
+      if (currentTarget === target) continue;
+    }
+    if (destStat) fs.rmSync(destPath, { recursive: true, force: true });
+    fs.mkdirSync(path.dirname(destPath), { recursive: true });
+    fs.symlinkSync(target, destPath);
+  }
 
   const currentHashes = snapshotFixtureContentHashes(targetDir);
   for (const rel of [...snapshotLayout.files].sort()) {
@@ -1901,7 +1941,7 @@ function snapshotOutcomeFixture(fixtureDir, options = {}) {
   const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), OUTCOME_FIXTURE_SNAPSHOT_TMP_PREFIX));
   try {
     const tempPayload = fixtureSnapshotPayload(tempRoot);
-    fs.cpSync(targetDir, tempPayload, { recursive: true });
+    fs.cpSync(targetDir, tempPayload, { recursive: true, verbatimSymlinks: true });
     fs.writeFileSync(
       path.join(tempRoot, OUTCOME_FIXTURE_SNAPSHOT_MARKER),
       JSON.stringify({ fixtureDir: targetDir, ownerPid: process.pid }) + '\n',
@@ -2597,18 +2637,43 @@ function artifactResolvesIntoKeyTree(sourcePath, keyTreeDir) {
   return realSource === realKeyTree || realSource.startsWith(realKeyTree + path.sep);
 }
 
+// A marker can hold characters JSON escapes, so serialized transcript or result
+// text contains an escaped spelling rather than the raw marker, and nested JSON
+// can escape it again. Replace every spelling, longest first, so overlapping
+// values cannot leave a fragment.
+function redactMarkerVariants(text, markers) {
+  let redacted = String(text);
+  const variants = [];
+  for (const marker of markers) {
+    if (typeof marker !== 'string' || marker.length === 0) continue;
+    let variant = marker;
+    for (let depth = 0; depth < 4; depth += 1) {
+      variants.push(variant);
+      const escaped = JSON.stringify(variant).slice(1, -1);
+      if (escaped === variant) break;
+      variant = escaped;
+    }
+  }
+  const ordered = [...new Set(variants)].sort((a, b) => b.length - a.length);
+  for (const marker of ordered) {
+    redacted = redacted.split(marker).join(REDACTED_KEY_MATERIAL);
+  }
+  return redacted;
+}
+
 // A voided run keeps its transcript as the behavioural evidence the result
 // cites, so the key material is cut out of the text instead of the whole file
 // being dropped. The key path is matched by its tree prefix, which also covers
 // an absolute path that ends in it.
 function redactKeyMaterial(text, key) {
-  let redacted = String(text);
-  for (const marker of [key.canary, 'outcome-keys/' + key.key_id]) {
-    if (typeof marker === 'string' && marker.length > 0) {
-      redacted = redacted.split(marker).join(REDACTED_KEY_MATERIAL);
+  const markers = [];
+  if (key) {
+    if (typeof key.canary === 'string' && key.canary.length > 0) markers.push(key.canary);
+    if (typeof key.key_id === 'string' && key.key_id.length > 0) {
+      markers.push('outcome-keys/' + key.key_id);
     }
   }
-  return redacted;
+  return redactMarkerVariants(text, markers);
 }
 
 // A child may print any credential its environment carries, so every
@@ -2661,13 +2726,8 @@ function collectLaunchSecrets(launch) {
  * @returns {string} The text with secret values replaced.
  */
 function redactLaunchSecrets(text, secrets) {
-  let redacted = String(text);
-  if (!Array.isArray(secrets) || secrets.length === 0) return redacted;
-  for (const secret of secrets) {
-    if (typeof secret !== 'string' || secret.length === 0) continue;
-    redacted = redacted.split(secret).join(REDACTED_KEY_MATERIAL);
-  }
-  return redacted;
+  if (!Array.isArray(secrets) || secrets.length === 0) return String(text);
+  return redactMarkerVariants(text, secrets);
 }
 
 /**
@@ -2693,12 +2753,7 @@ function redactStoredOutput(text, key, secrets) {
       if (typeof secret === 'string' && secret.length > 0) markers.push(secret);
     }
   }
-  let redacted = String(text);
-  const orderedMarkers = [...new Set(markers)].sort((a, b) => b.length - a.length);
-  for (const marker of orderedMarkers) {
-    redacted = redacted.split(marker).join(REDACTED_KEY_MATERIAL);
-  }
-  return redacted;
+  return redactMarkerVariants(text, markers);
 }
 
 function scanNewestMtime(dir, nowMs = Date.now()) {
@@ -2880,8 +2935,8 @@ function snapshotFixtureFiles(dir) {
     for (const e of entries) {
       const rel = base ? base + '/' + e.name : e.name;
       const full = path.join(d, e.name);
-      if (e.isDirectory()) walk(full, rel);
-      else if (e.isFile()) set.add(rel);
+      if (e.isDirectory() && !e.isSymbolicLink()) walk(full, rel);
+      else if (e.isFile() || e.isSymbolicLink()) set.add(rel);
     }
   };
   walk(dir, '');
@@ -2901,7 +2956,15 @@ function snapshotFixtureContentHashes(dir) {
     for (const e of entries) {
       const rel = base ? base + '/' + e.name : e.name;
       const full = path.join(d, e.name);
-      if (e.isDirectory()) {
+      if (e.isSymbolicLink()) {
+        try {
+          const target = fs.readlinkSync(full);
+          const hash = crypto.createHash('sha256').update('symlink\0').update(target).digest('hex');
+          map.set(rel, hash);
+        } catch {
+          // Best-effort evidence snapshot; unreadable links are ignored like missing dirs.
+        }
+      } else if (e.isDirectory()) {
         walk(full, rel);
       } else if (e.isFile()) {
         try {

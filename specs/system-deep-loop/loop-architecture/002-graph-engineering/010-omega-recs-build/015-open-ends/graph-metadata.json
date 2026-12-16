@@ -206,7 +206,7 @@
     ],
     "causal_summary": "The full documentation drift run exits 1 on one `report index mismatch`: `benchmark/reports/` holds four 2026-12-13 loop-conversation folders, and `benchmark/reports/README.md` lists each one only through its inner `README.md`, a link target the index parser does not read",
     "created_at": "2026-12-14T12:50:22Z",
-    "last_save_at": "2026-12-15T09:45:35.421Z",
+    "last_save_at": "2026-12-16T04:37:43.889Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -216,10 +216,10 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:a43b3040b91c9cfd245225e44e1ebedb366b763671533bd7767747b76f707a37",
+    "source_fingerprint": "sha256:3cccb5c33e7c1461e10106a57b00df87f0be450d0b9fa8dd6461fe8439daeea8",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "7047a03ef88a30992eb172ac83c7c28b9d258f3efe32ad985c746bb935e82cc6",
+      "spec.md": "05191664c1283af9c8fc99e181954f0e7f9b4645acc283818cf50100a57cfe5b",
       "plan.md": "39ca07a56b07d8894585cf800862e21c2f52cb69245831d5901fa7c780623aba",
       "tasks.md": "3e21f36796b307825ebc4ee6758d5a5bbd7119508de6f9415b81626e963bd866",
       "implementation-summary.md": "32ec166f7f3298a503afa3b543a87bb3d0ed843b79d89b0928570aa28c8551d8"

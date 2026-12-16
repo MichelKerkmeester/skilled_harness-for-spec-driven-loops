@@ -259,6 +259,10 @@ Two opt-in flags let a loop reach further. `--depth-mode=expansive` keeps a fron
 
 A loop can also spread across several AI CLIs at once. Each executor runs its own lineage, and for a review the strictest verdict wins the merge. A pool caps how many lineages run at once. A stall watchdog stops a lineage that stops making progress. The [Deep Loop README](.skilled/skills/system-deep-loop/README.md) describes all three modes and the shared runtime.
 
+Research and review also share a behavior benchmark that scores a live run on a review, research or loop fixture. It runs eight executor legs, including three DeepSeek V4.1 Flash routes: `opencode-go-flash`, `vibe-flash` and `pi-opencode-go-flash`. `--effort max|high` sets the Flash reasoning effort, default `max`, and every result records its command start: `prompt`, `prompt-slash` on Claude Code or `inline-command-body` elsewhere.
+
+A keyed benchmark run stages its sealed answer keys out of the checkout into a runner-private vault and restores them after scoring. A run that writes outside its fixture and output folder is voided as an isolation violation, its stray paths move to `--out-dir/quarantine/`, and changed files are restored. Setting `BEHAVIOR_BENCH_PRIVATE_DIR` to an absolute path outside the repository keeps an unredacted transcript and raw stdout copy of a voided run there for diagnosis.
+
 ### CLI Orchestration
 
 Your main CLI does not have to handle every task itself. The CLI orchestration hub hands a task to another AI CLI on the same machine and reads the result back. The agent you are talking to stays in charge. It writes the brief, waits for the answer and checks it before using it.
@@ -289,7 +293,7 @@ Fourteen skills ship with Skilled. Gate 2 loads one when the advisor matches it 
 
 **[sk-design](.skilled/skills/sk-design/SKILL.md)** turns one design identity into an artifact. Its three modes extract a measured style reference from a live site, draw a diagram and build a chart.
 
-**[system-deep-loop](.skilled/skills/system-deep-loop/README.md)** runs the autonomous loops. Its three modes lead with the dynamic loop that `/deep:loop` builds on demand in the packet that owns the work, as a bounded, verified list, rotation or graph loop with its own runner. Deep research and deep review follow, and those two share one runtime.
+**[system-deep-loop](.skilled/skills/system-deep-loop/README.md)** runs the autonomous loops. Its three modes lead with the dynamic loop that `/deep:loop` builds on demand in the packet that owns the work, as a bounded, verified list, rotation or graph loop with its own runner. Deep research and deep review follow, and those two share one runtime and a behavior benchmark across eight executor legs, three of them DeepSeek V4.1 Flash routes.
 
 **[system-cli-orchestration](.skilled/skills/system-cli-orchestration/README.md)** hands work to another AI CLI. Its five modes are bridges to OpenCode, Claude Code, Codex, Pi and Mistral Vibe.
 

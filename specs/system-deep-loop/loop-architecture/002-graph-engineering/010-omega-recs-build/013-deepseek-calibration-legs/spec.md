@@ -27,7 +27,7 @@ contextType: "implementation"
 | **Created** | 2026-12-14 |
 | **Branch** | `worktrees/726-omega-recs-build` |
 | **Parent Spec** | ../spec.md |
-| **Phase** | 13 of 15 |
+| **Phase** | 13 of 16 |
 | **Predecessor** | 012-doc-truth-and-run-scheduling |
 | **Successor** | 014-remove-cost-tracking |
 | **Handoff Criteria** | Every criterion in `acceptance-criteria.md` is `Met`, the behavior-benchmark suites pass at or above their recorded baseline, the T004 binding transcripts and the nine-cell calibration results exist under the packet's `evidence/` folder, phase 010's T004 and T032 are closed with that evidence, and strict validation prints `RESULT: PASSED` |

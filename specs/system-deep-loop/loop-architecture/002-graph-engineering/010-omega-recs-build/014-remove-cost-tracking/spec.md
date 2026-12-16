@@ -27,7 +27,7 @@ contextType: "implementation"
 | **Created** | 2026-12-14 |
 | **Branch** | `worktrees/726-omega-recs-build` |
 | **Parent Spec** | ../spec.md |
-| **Phase** | 14 of 15 |
+| **Phase** | 14 of 16 |
 | **Predecessor** | 013-deepseek-calibration-legs |
 | **Successor** | 015-open-ends |
 | **Handoff Criteria** | Every acceptance criterion is Met, the cost sweep over `.skilled/skills/system-deep-loop` and `.skilled/commands/deep` returns no match, the runtime and loop-runner suites pass, contract drift prints OK and strict validation prints `RESULT: PASSED` |
