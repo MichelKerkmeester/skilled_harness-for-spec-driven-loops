@@ -8,18 +8,29 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/009-bot-readiness-report"
-    last_updated_at: "2026-12-16T18:15:00Z"
-    last_updated_by: "deepseek-v4.1-flash"
-    recent_action: "Fixed round 4 F-012 and F-013; verified 173 tests"
-    next_safe_action: "Commit the phase; the coordinator runs the merge gate"
+    last_updated_at: "2026-12-16T18:42:44Z"
+    last_updated_by: "generate-context"
+    recent_action: "Merged 024/009 into 679 (c53f6543c0e)"
+    next_safe_action: "Rerun 020 and 021 merge-013 records"
+    packet_purpose: "Purpose: One command answers \"can this bot run unattended now, and if not, what exactly is missing and which command fixes it\", for every bot of the checkout."
     blockers: []
     key_files:
+      - ".skilled/bin/bots.cjs"
       - ".skilled/skills/system-skilled-bots/runtime/lib/readiness.ts"
       - ".skilled/skills/system-skilled-bots/runtime/tests/readiness.vitest.ts"
+      - ".skilled/skills/system-skilled-bots/USER-GUIDE.md"
+      - "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/009-bot-readiness-report/review/review.md"
     session_dedup:
-      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      fingerprint: "sha256:5f264afea94579203e68ab6c958ad9998bc1232f5b03a8b5d7f9b4ac52c9b0fe"
       session_id: "scaffold-009-bot-readiness-report"
       parent_session_id: null
+    session_ref:
+      runtime: "claude"
+      sessionId: "7d58c14b-26b1-46df-9d9a-cd6ab20ec7c6"
+      workspace: "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match"
+      savedAt: "2026-12-16T18:42:44Z"
+      locatorKind: "transcript_path"
+      version: 1
     completion_pct: 100
     open_questions: []
     answered_questions: []

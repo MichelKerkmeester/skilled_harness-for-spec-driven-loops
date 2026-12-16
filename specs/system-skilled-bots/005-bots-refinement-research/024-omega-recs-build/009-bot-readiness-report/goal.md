@@ -81,6 +81,7 @@ and findings belong here.
 | Baseline | Done | T002, before any edit: `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run --no-coverage tests/status.vitest.ts tests/setup-steps.vitest.ts tests/delivery.vitest.ts tests/cli-golden-output.vitest.ts)` printed `Test Files 4 passed (4)`, `Tests 110 passed (110)`, exit 0 |
 | Build | Done | `lib/readiness.ts` created; `targetLinkedWhereRequired` exported unchanged; `provenKinds` added; `bots status --ready [--bot <id>]` wired; doctor assets and USER-GUIDE updated |
 | Phase 3 verification | Done | Targeted 5-file run printed `Test Files 5 passed (5)`, `Tests 124 passed (124)`, exit 0; `npm run typecheck` exit 0; `validate.sh --strict` passed |
+| 024/009 closeout and merge into 679 | done | re-review 5 clean, validate PASSED, merge c53f6543c0e, suite 3283 passed |
 
 ### Deviations and findings
 
