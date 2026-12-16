@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import * as dispatchModule from '../lib/dispatch.js';
+import * as egressModule from '../lib/egress.js';
 import { routeOutcome } from '../lib/request-drain.js';
 import { enqueueCommit, enqueueFromCheckout, listInbox, supersedeRewritten, SUPERSEDED_REASON } from '../lib/request-queue.js';
 import { buildRequest, eventDigest } from '../lib/request-record.js';
@@ -464,6 +465,8 @@ describe('routeOutcome', () => {
     { reason: 'cost-capped', route: 'quarantine' },
     // A gateway that did not answer is the host's to bring back, so the request waits with no attempt counted.
     { reason: 'gateway-unavailable', route: 'defer' },
+    // A proxy endpoint dispatch cannot use is retried within the attempt bound, like other host faults.
+    { reason: 'egress-unavailable', route: 'retry' },
     // A nested seatbelt or a host that cannot apply one fails the same way on every attempt.
     { reason: 'seatbelt-nested', route: 'quarantine' },
     { reason: 'seatbelt-unavailable', route: 'quarantine' },
@@ -517,7 +520,7 @@ describe('routeOutcome', () => {
   it('lists every reason dispatch, the runner and the audited executor runner can name', () => {
     // A reason left off the list would fall through to the default retry unseen, so a new one fails here first.
     const lib = resolve(import.meta.dirname, '..', 'lib');
-    const constants: Record<string, unknown> = { ...dispatchModule, ...runRecordModule, ...seatbeltModule };
+    const constants: Record<string, unknown> = { ...dispatchModule, ...egressModule, ...runRecordModule, ...seatbeltModule };
     const named = new Set<string>();
     for (const file of ['dispatch.ts', 'runner.ts']) {
       const text = readFileSync(join(lib, file), 'utf8');

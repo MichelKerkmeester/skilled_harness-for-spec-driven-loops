@@ -40,7 +40,6 @@ import { createServer } from 'node:http';
 import { connect as netConnect, isIP } from 'node:net';
 import { dirname, join } from 'node:path';
 
-import { isSafeSegment } from './state-root.js';
 
 import type { IncomingHttpHeaders, Server } from 'node:http';
 import type { Duplex } from 'node:stream';
@@ -69,6 +68,17 @@ const MAX_REFUSALS_BYTES = 1024 * 1024;
 const MAX_REFUSAL_LINE_BYTES = 1024;
 const MAX_REFUSALS_READ = 1000;
 const MAX_REFUSAL_HOST_CHARS = 255;
+
+/**
+ * The state root's path-segment grammar, kept here rather than imported: the state
+ * root reaches the repository config, which reads the allowlist grammar from this
+ * module, so an import back would close a load cycle.
+ */
+const SAFE_RUN_ID = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+
+function isSafeRunId(value: string): boolean {
+  return SAFE_RUN_ID.test(value) && !value.includes('..');
+}
 
 /** A final token record's name: the SHA-256 hex of the token plus `.json`, never a temp or other entry. */
 const TOKEN_FILE_NAME = /^[0-9a-f]{64}\.json$/;
@@ -381,7 +391,7 @@ export function egressPaths(identityBase: string): EgressPaths {
 
 /** The refusal evidence file of one run, under the identity's egress refusals folder. */
 export function egressRefusalsFile(paths: EgressPaths, runId: string): string {
-  if (!isSafeSegment(runId)) throw new Error('run-id-invalid');
+  if (!isSafeRunId(runId)) throw new Error('run-id-invalid');
   return join(paths.refusals, `${runId}.jsonl`);
 }
 

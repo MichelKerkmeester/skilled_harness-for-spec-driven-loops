@@ -54,7 +54,7 @@ import { resolveApps, restoreTreeUtcpConfig, UTCP_CONFIG_NAME, writeRunUtcpConfi
 import { CHAT_SOURCE } from './conversation.js';
 import { definitionPath, delegateOf, parseDefinition, readAgentsFile } from './definition.js';
 import { deliverRecord, resolveDeliveryEntries } from './delivery.js';
-import { buildEgressAllowlist, egressPaths, egressRefusalsFile, mintEgressToken, readEgressRefusalsChecked, revokeEgressToken, sweepEgressTokens, withEgressCredentials } from './egress.js';
+import { buildEgressAllowlist, EGRESS_UNAVAILABLE, egressPaths, egressRefusalsFile, mintEgressToken, readEgressRefusalsChecked, revokeEgressToken, sweepEgressTokens, withEgressCredentials } from './egress.js';
 import {
   buildBotPrompt,
   checkoutLine,
@@ -358,6 +358,7 @@ export const FAILED_RUN_REASONS: readonly string[] = Object.freeze([
   RUNNER_KILLED,
   COST_CAPPED,
   GATEWAY_UNAVAILABLE,
+  EGRESS_UNAVAILABLE,
 ]);
 
 /** The outcome of one run, which is a refusal, a failure, a completed run or a parked run. */
