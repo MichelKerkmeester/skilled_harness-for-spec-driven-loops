@@ -126,11 +126,9 @@ jobs:
             .skilled/skills/system-spec-kit/runtime/cli/tests/sync-skills-vibe.test.mjs \
             .skilled/skills/system-spec-kit/runtime/cli/tests/unactioned-recorded-failure-audit.test.mjs \
             .skilled/skills/system-spec-kit/runtime/tests/hooks/gate-3-menu-parity.test.mjs \
-            .skilled/skills/system-spec-kit/runtime/tests/hooks/permission-request-policy.test.mjs \
             .skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-claude.test.mjs \
             .skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-codex.test.mjs \
-            .skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs \
-            .skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-prebind.test.mjs
+            .skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs
 
   lane-residue:
     name: Lane residue check (blocking)

@@ -1,20 +1,20 @@
 ---
 title: "Mistral Vibe Dispatch Mode"
-description: "`cli-mistral-vibe` is the fifth workflow mode. It composes and checks a one-task `vibe -p` print-mode dispatch over a closed two-alias DeepSeek and GLM roster, and it remains experimental. Print mode is pinned on vibe 3.2.1 from captures in this repository; both roster rows are hand-written, `allowed_models` closes the roster by model name, and ACP (`vibe-acp`) is deferred."
+description: "`cli-mistral-vibe` is the fifth workflow mode. It composes and checks a one-task `vibe -p` print-mode dispatch over a closed two-alias DeepSeek V4.1 Flash roster, and it remains experimental. Print mode is pinned on vibe 3.2.1 from captures in this repository; both roster rows are hand-written, `allowed_models` closes the roster by model name, and ACP (`vibe-acp`) is deferred."
 trigger_phrases:
   - "Mistral Vibe Dispatch Mode"
   - "mistral vibe"
   - "vibe print mode"
   - "delegate to vibe"
   - "cli-mistral-vibe"
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # Mistral Vibe Dispatch Mode (vibe)
 
 ## 1. OVERVIEW
 
-`cli-mistral-vibe` is the fifth workflow mode. It composes and checks a one-task `vibe -p` print-mode dispatch over a closed two-alias DeepSeek and GLM roster, and it remains experimental. Print mode is pinned on vibe 3.2.1 from captures in this repository; both roster rows are hand-written, `allowed_models` closes the roster by model name, and ACP (`vibe-acp`) is deferred.
+`cli-mistral-vibe` is the fifth workflow mode. It composes and checks a one-task `vibe -p` print-mode dispatch over a closed two-alias DeepSeek V4.1 Flash roster, and it remains experimental. Print mode is pinned on vibe 3.2.1 from captures in this repository; both roster rows are hand-written, `allowed_models` closes the roster by model name, and ACP (`vibe-acp`) is deferred.
 
 Vibe picks its model and its reasoning effort from a config row. Vibe 3.2.1 added a `--thinking` flag that overrides the row, so the packet fixes the model through a hand-written roster row, keeps the row at `max` and has the closed-roster rule refuse any other level. A caller reaches the mode through the hub like any sibling.
 

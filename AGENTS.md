@@ -138,7 +138,7 @@ Trigger: Claiming "done", "complete", "finished", "works"
 #### MEMORY SAVE RULE [HARD] BLOCK
 Trigger: "save context", "save memory", `/speckit:save`
 - If spec folder established at Gate 3 or by a spec-integrated command's setup → USE IT (don't re-ask). Carry-over applies ONLY to memory saves
-- If NO folder and Gate 3 never answered → HARD BLOCK → Ask user, except in command-only mode with no command invoked: do not ask and save without a packet
+- If NO folder and Gate 3 never answered → HARD BLOCK → Ask user, or in command-only mode let `/speckit:save` ask in its setup
 - The save runs the continuity writer `generate-context.js` through `/speckit:save`. Composition, what the writer touches and the post-save review are `system-spec-kit/references/memory/save-workflow.md`'s. HIGH review issues are patched by hand.
 
 #### GOAL POSTURE RULE [ALWAYS ON]

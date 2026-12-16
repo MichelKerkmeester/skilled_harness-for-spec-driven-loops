@@ -87,7 +87,7 @@ $ rg -n 'SYSTEM_SPEC_GATE_COMMAND_ONLY' --hidden -g '!specs/**' -g '!node_module
 ### Out of Scope
 - `gate-3-classifier.ts` - classification is a pure prompt-text function with no environment access, so the switch does not belong there.
 - Command detection - the research ships pure suppression first, and detection stays a later option.
-- `SYSTEM_SPEC_GATE_ENFORCE` - it stays process-environment-only, and command-only mode never implies enforcement is off.
+- `SYSTEM_SPEC_GATE_ENFORCE` - it stays process-environment-only, and command-only mode never changes how it is read, though with the switch on the hook allows every write.
 
 ### Files to Change
 
@@ -156,7 +156,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 - **NFR-P01**: The helper adds one object lookup per call, and the file is parsed once per process by the resolver's existing cache.
 
 ### Security
-- **NFR-S01**: The switch never turns enforcement off. `SYSTEM_SPEC_GATE_ENFORCE` keeps its process-environment-only reading.
+- **NFR-S01**: With the switch on, the hook allows every write, even with `SYSTEM_SPEC_GATE_ENFORCE=1`. The switch never changes how `SYSTEM_SPEC_GATE_ENFORCE` is read, and that variable still comes only from the process environment.
 
 ### Reliability
 - **NFR-R01**: A resolver load failure reads as off, matching the fail-open shape of `specGateConcernDisabled()`.

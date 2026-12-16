@@ -8,7 +8,7 @@ trigger_phrases:
   - "what does spec kit do"
   - "spec kit capability inventory"
 last_updated: "2026-11-15"
-version: 2.1.52.0
+version: 2.1.52.1
 ---
 
 # Spec Kit: Feature Catalog
@@ -1262,3 +1262,19 @@ Answers are queued live on Claude, Pi and OpenCode. At save time a runtime sweep
 #### Source Files
 
 See [`ux-hooks/operator-decision-capture.md`](ux-hooks/operator-decision-capture.md) for full implementation and test file listings.
+
+---
+
+### Spec mutation gate
+
+#### Description
+
+Asks which spec folder a session's file changes belong to before the first change, remembers the answer, advises by default and denies only under an opt-in, with a command-only mode that leaves the question to each spec-kit command.
+
+#### Current Reality
+
+One runtime-neutral core serves Claude Code, Codex, OpenCode, Pi and Mistral Vibe through thin adapters. `SYSTEM_SPEC_GATE_ENFORCE=1` turns the advisory into a deny, `SYSTEM_SPEC_GATE_DISABLED=1` makes the gate a no-op, and `SYSTEM_SPEC_GATE_COMMAND_ONLY=1` silences the question on ordinary turns and allows every write.
+
+#### Source Files
+
+See [`ux-hooks/spec-mutation-gate.md`](ux-hooks/spec-mutation-gate.md) for full implementation and test file listings.

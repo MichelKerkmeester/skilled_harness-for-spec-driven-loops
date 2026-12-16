@@ -145,7 +145,7 @@ RESULT: PASSED
 
 ### Out of Scope
 - Runtime code changes to the resolver, spec-gate core, adapters or command assets. Phases 001 to 005 own those and this phase only confirms and configures rollout.
-- Changing `SYSTEM_SPEC_GATE_ENFORCE`. It stays process-environment-only and command-only mode never turns enforcement off.
+- Changing `SYSTEM_SPEC_GATE_ENFORCE`. It stays process-environment-only, and command-only mode never changes how it is read, though with the switch on the hook allows every write.
 - Command detection in the hook. Pure suppression ships first.
 - A committed defaults file or any Skilled-wide ON default. The source stays off.
 - Adding a second `SYSTEM_SPEC_GATE_COMMAND_ONLY` row or prose block to `ENV-REFERENCE.md`. The phase 002 row at line 256 is the single row.
@@ -243,7 +243,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 - **NFR-P01**: No runtime code changes. The rollout adds documentation, one env line in an overlay file and manifest hash values, so runtime cost is unchanged.
 
 ### Security
-- **NFR-S01**: Command-only mode never turns `SYSTEM_SPEC_GATE_ENFORCE` off. It stays process-environment-only, and the new guidance repeats that boundary without claiming denial changed.
+- **NFR-S01**: With the switch on, the hook allows every write, even with `SYSTEM_SPEC_GATE_ENFORCE=1`. The switch never changes how `SYSTEM_SPEC_GATE_ENFORCE` is read, and that variable still comes only from the process environment.
 - **NFR-S02**: No secret or credential is read or written. The phase touches docs, one overlay switch file and manifest hashes only.
 
 ### Reliability

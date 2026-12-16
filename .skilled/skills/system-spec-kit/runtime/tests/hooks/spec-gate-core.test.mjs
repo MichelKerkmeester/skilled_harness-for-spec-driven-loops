@@ -22,6 +22,14 @@ const CORE_SOURCE_PATH = fileURLToPath(new URL('../../hooks/lib/spec-gate/spec-g
 const CORE_MODULE_URL = new URL('../../hooks/lib/spec-gate/spec-gate-core.mjs', import.meta.url).href;
 const CLASSIFIER_MODULE_PATH = fileURLToPath(new URL('../../../shared/dist/gate-3-classifier.js', import.meta.url));
 
+// Pin command-only mode off for the whole suite. An exported switch or a flag-file line
+// would otherwise close every gate these tests open, so the resolver reads an empty file.
+delete process.env.SYSTEM_SPEC_GATE_COMMAND_ONLY;
+const PINNED_FLAGS_DIR = mkdtempSync(join(tmpdir(), 'spec-gate-flags-pin-'));
+process.env.HOOK_FLAGS_CONFIG = join(PINNED_FLAGS_DIR, 'hook-flags.env');
+writeFileSync(process.env.HOOK_FLAGS_CONFIG, '');
+process.on('exit', () => rmSync(PINNED_FLAGS_DIR, { recursive: true, force: true }));
+
 function makeWorkspace(base = tmpdir()) {
   const root = mkdtempSync(join(base, 'spec-gate-test-'));
   const folderRel = '.opencode/specs/999-test-folder';
