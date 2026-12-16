@@ -2849,6 +2849,7 @@ function redactKeyMaterial(text, key) {
     if (typeof key.canary === 'string' && key.canary.length > 0) markers.push(key.canary);
     if (typeof key.key_id === 'string' && key.key_id.length > 0) {
       markers.push('outcome-keys/' + key.key_id);
+      markers.push('outcome-keys\\' + key.key_id);
     }
   }
   return redactMarkerVariants(text, markers);
@@ -2860,7 +2861,6 @@ function redactKeyMaterial(text, key) {
 // settings that merely match a credential-like name are skipped so their text
 // does not cut pieces out of unrelated numbers in the transcript.
 const SECRET_ENV_NAME_RE = /(key|secret|token|password|passwd|credential)/i;
-const MIN_LAUNCH_SECRET_LENGTH = 8;
 const NON_SECRET_ENV_VALUE_RE = /^(?:[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|true|false)$/i;
 
 /**
@@ -2873,7 +2873,7 @@ const NON_SECRET_ENV_VALUE_RE = /^(?:[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+
  * @returns {boolean} True when the value should be redacted.
  */
 function isLaunchSecretValue(value) {
-  if (typeof value !== 'string' || value.length < MIN_LAUNCH_SECRET_LENGTH) return false;
+  if (typeof value !== 'string' || value.length === 0) return false;
   if (NON_SECRET_ENV_VALUE_RE.test(value)) return false;
   return true;
 }
@@ -2924,6 +2924,7 @@ function redactStoredOutput(text, key, secrets) {
     if (typeof key.canary === 'string' && key.canary.length > 0) markers.push(key.canary);
     if (typeof key.key_id === 'string' && key.key_id.length > 0) {
       markers.push('outcome-keys/' + key.key_id);
+      markers.push('outcome-keys\\' + key.key_id);
     }
   }
   if (Array.isArray(secrets)) {
@@ -3797,7 +3798,8 @@ function pruneEmptyIsolationParents(absPath, repoAbs, beforeSnapshot) {
       break;
     }
     if (!stat.isDirectory() || stat.isSymbolicLink()) break;
-    if (capturedAtMs !== null && stat.birthtimeMs > 0 && stat.birthtimeMs < capturedAtMs) break;
+    // An unknown birth time cannot prove the directory was created by the run.
+    if (capturedAtMs !== null && (stat.birthtimeMs <= 0 || stat.birthtimeMs < capturedAtMs)) break;
     try {
       if (fs.readdirSync(current).length > 0) break;
       fs.rmdirSync(current);

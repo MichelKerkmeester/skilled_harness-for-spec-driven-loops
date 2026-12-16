@@ -76,8 +76,9 @@ describe('executor-config', () => {
   });
 
   it('rejects reasoningEffort and every write-capable sandboxMode for cli-mistral-vibe', () => {
-    // Vibe has no reasoning flag — thinking is pinned on the roster row — and no OS
-    // sandbox flag. Read-only narrows its tools, so that one sandbox value is carried.
+    // Vibe 3.2.1 has `--thinking`, but dispatches omit it and the closed-roster rule
+    // refuses any level except max, so parseExecutorConfig rejects reasoningEffort. It
+    // has no OS sandbox flag. Read-only narrows its tools, so that one sandbox value is carried.
     expect(() => parseExecutorConfig({ kind: 'cli-mistral-vibe', model: 'deepseek-flash', reasoningEffort: 'high' }))
       .toThrowError(/reasoningEffort.*not supported by executor kind 'cli-mistral-vibe'/);
     expect(parseExecutorConfig({ kind: 'cli-mistral-vibe', model: 'deepseek-flash', sandboxMode: 'read-only' }).sandboxMode)
