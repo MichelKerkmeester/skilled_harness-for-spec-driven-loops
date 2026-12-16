@@ -32,7 +32,7 @@ _memory:
 <!-- ANCHOR:operator-decisions -->
 ## Operator Decisions
 
-D002 carries the operator's instruction. D001, D003 and D004 are planning decisions made while turning the research into phases. Each names why, so the coordinator can overturn one with a reason.
+D002 and D005 carry the operator's instructions. D001, D003 and D004 are planning decisions, and D006 to D012 are recommended options taken under D005 made while turning the research into phases. Each names why, so the coordinator can overturn one with a reason.
 
 | ID | Decided | Why | Supersedes | Carried by |
 |----|---------|-----|------------|------------|
@@ -52,6 +52,15 @@ D002 carries the operator's instruction. D001, D003 and D004 are planning decisi
 | Q010 | 022/011's nftables recipe runs the gateway and runner in one OS account, with the owner-match rule aimed at the executor child only; the guide is rewritten to say so. | Not stated. | A cross-account token and refusal design | 022/011 INSTALL-GUIDE.md egress section |
 | Q011 | Each remaining bots child (022/012-015, 021/018 onward, 024/006, 007 and 009-012, 019/008) is built in its own sk-git numbered worktree off the integration branch and merged into it, as 022/009 and 022/011 were. | Not stated. | Asking before each child's workspace; building children directly on the integration branch | The worktree-versus-branch choice for the rest of the wave |
 | Q012 | 022/009 accepts the fail-closed crash window: a bots runner that dies between spending a one-time approval and starting its child loses that approval, and the operator approves again; spec.md Out of Scope is amended to say so. | Not stated. | Recording the claiming request id with the spend so the same request can finish its claim after a crash | 022/009 spec.md Out of Scope, review-4 R3-001 |
+| Q013 | Resolve the 024/006 merge's lone USER-GUIDE.md frontmatter version conflict by raising the merged guide to 1.2.125.0. | Not stated. | Keeping 1.2.124.0; aborting the merge | Merge commit cd900322f37 |
+| D005 | Until 06:00 on 2026-12-17 the coordinator takes the recommended option at every decision instead of asking, and records each here. Merging the integration branch into main and pushing to origin still wait for the operator. | The operator's directive before sleeping on 2026-12-16: "dont stop and wait for me to answer questions untill i wake up at 06:00 do as recced untill than get whole scope of work complete epic and remainingphases to perfect implementation, verified, tested and alligned". | Asking at each decision overnight | This record, D006 to D011 |
+| D006 | 022/015 builds now: merge-014 is dropped from build-015's `after` in the 022 loop.md and the loop is rebound. | The spec orders 015 after 014 for research reasons only, and the two phases share no file. Taken as recommended under D005. | Building 015 after 014 merges | specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/loop.md |
+| D007 | 022/014's worktree is created from the review-clean 022/013 branch, not from the integration branch. | 014 modifies the state-service file 013 creates, and stacking removes 013's merge and suite from 014's critical path. Taken as recommended under D005. | Waiting for 013's merge | The 014 worktree base |
+| D008 | Child worktrees commit with `SPECKIT_SKIP_DOC_VERSION_BUMP=1`, and skill-doc versions are raised once at the final gate on the integration branch. | Each child raising the same USER-GUIDE version line made every merge conflict on it. Taken as recommended under D005. | Raising versions in every child commit | Child commits; the final-gate version raise |
+| D009 | Standing approval for two mechanical merge conflicts: a lone frontmatter version line takes the integration branch's side, and the CLI help golden is regenerated. Every other conflict halts. | Branches built before D008 already carry raised versions. Taken as recommended under D005. | Asking per conflict | Merge batches into the integration branch |
+| D010 | Workers keep running on opencode 2.5.1 and vibe 3.2.4, the deep-loop runtime's pin; amending the cli skill docs' version text is a follow-up. | Every build this session ran on those binaries, and the runtime pins vibe 3.2.4. Taken as recommended under D005. | Halting dispatch until the binaries match the skill-doc pins | Dispatch routes |
+| D011 | 024/011 adds an exported `verifiedByErrors(paths)` wrapper to the deep-loop documentation drift checker, a behavior-preserving split of its verified-by rule, and its spec's Out of Scope is amended to say so. | The rule was not callable over a file list, which blocked the phase; the split keeps one rule for both skills instead of a copy in the bots test. Taken as recommended under D005. | Stopping the phase as blocked; copying the rule into the bots test | 024/011 spec.md Out of Scope, check-documentation-drift.cjs |
+| D012 | Two whole-suite flakes are fixed at the test: the vault's same-name race asserts that one whole value wins instead of deriving the winner from finish stamps, and the spend-window timing case takes the fastest of five calls instead of three, keeping its 200 ms bound. | Both failed 022 merge-012's whole-suite verify at load 20 and pass alone. The race oracle cannot know the last committer from stamps taken after each write returns. Taken as recommended under D005. | Raising the timing bound; skipping either test | runtime/tests/secrets.vitest.ts, runtime/tests/spend-window.vitest.ts |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -305,6 +314,26 @@ Claim by request id
 Answer:
 ```text
 Accept fail-closed (Recommended)
+```
+
+### Q013
+<!-- source: claude:8449096b-a64d-4a3a-ae73-c011dc6901ff:toolu_01SWcAjvB2gn5QQywbtPk9MC:0 -->
+
+Question:
+```text
+Merging 024/006 (tool-result scan, worktree 759) into the 679 integration branch hit one conflict: only the USER-GUIDE.md frontmatter version line. 679 has 1.2.124.0 (raised when 022/012 merged), the branch has 1.2.123.0. The guide body merged cleanly. How should I resolve it?
+```
+
+Options:
+```text
+Bump to 1.2.125.0 (Recommended)
+Keep 1.2.124.0
+Abort the merge
+```
+
+Answer:
+```text
+Bump to 1.2.125.0 (Recommended)
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->
