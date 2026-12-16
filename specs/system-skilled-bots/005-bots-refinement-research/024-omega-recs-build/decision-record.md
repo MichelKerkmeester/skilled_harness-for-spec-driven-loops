@@ -51,6 +51,7 @@ D002 carries the operator's instruction. D001, D003 and D004 are planning decisi
 | Q009 | 022/011 keeps the proxy token in the `/usr/bin/env` argv and documents the same-account trust assumption in the INSTALL-GUIDE. | Not stated. | Moving the token into the spawn env through the deep-loop dispatch-env contract | 022/011 INSTALL-GUIDE.md egress section |
 | Q010 | 022/011's nftables recipe runs the gateway and runner in one OS account, with the owner-match rule aimed at the executor child only; the guide is rewritten to say so. | Not stated. | A cross-account token and refusal design | 022/011 INSTALL-GUIDE.md egress section |
 | Q011 | Each remaining bots child (022/012-015, 021/018 onward, 024/006, 007 and 009-012, 019/008) is built in its own sk-git numbered worktree off the integration branch and merged into it, as 022/009 and 022/011 were. | Not stated. | Asking before each child's workspace; building children directly on the integration branch | The worktree-versus-branch choice for the rest of the wave |
+| Q012 | 022/009 accepts the fail-closed crash window: a bots runner that dies between spending a one-time approval and starting its child loses that approval, and the operator approves again; spec.md Out of Scope is amended to say so. | Not stated. | Recording the claiming request id with the spend so the same request can finish its claim after a crash | 022/009 spec.md Out of Scope, review-4 R3-001 |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -285,6 +286,25 @@ Work on 679 directly
 Answer:
 ```text
 Worktree per child (Recommended)
+```
+
+### Q012
+<!-- source: claude:68db28e7-5c1e-42ec-97e7-9d620d8fc508:toolu_01PxGWp14MgkYzvUwBiYmdV4:0 -->
+
+Question:
+```text
+022/009 approval narrowing, review-4: if the bots runner process dies between spending a one-time approval and starting its child, the approval stays spent, so the operator must approve again and no action runs twice. The reviewer flags this as still open against spec.md's "one approval releases exactly one resumed run". Which way?
+```
+
+Options:
+```text
+Accept fail-closed (Recommended)
+Claim by request id
+```
+
+Answer:
+```text
+Accept fail-closed (Recommended)
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->

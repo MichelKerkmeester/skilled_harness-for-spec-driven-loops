@@ -208,7 +208,7 @@
     ],
     "causal_summary": "When a run's reply proposes a fact that an open memory proposal of the same bot already holds, `memoryProposalBlock` returns `fact-proposed` (`runtime/lib/runner.ts:585-588`) and the runner only records a skip event on that run (`runtime/lib/runner.ts:2531-2536`)",
     "created_at": "2026-12-13T08:27:20Z",
-    "last_save_at": "2026-12-16T12:57:25.204Z",
+    "last_save_at": "2026-12-16T15:00:36.763Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -220,14 +220,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ce4a6c3eb259314c6eebd162169485995506e2cd516f912eafe39ca6aaa3a8fa",
+    "source_fingerprint": "sha256:ebab0f49ce28422acd740f7669521c2775f5fb7535699e5eb2cbd66155f653e6",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "33d5a809155a7b32d7c582c15de413f8f359241e7cbb505a25890425a9651ec2",
       "plan.md": "63d27b8817959962cc202276b760b6151504b64124ecdc2014085a3c591f2d06",
       "tasks.md": "40d1ae29d7f9dee2fb2cb2612b59b134112794a02928465d7c93a7132bfca407",
       "decision-record.md": "49111b2c0dcb5e68245f93ff97a4f585617f36d28e783534ef8ec44a2bbd7ca3",
-      "implementation-summary.md": "42e508b51522a89962242fddf2c4873293136ef0ea307741c8578a420cee3b6d"
+      "implementation-summary.md": "b3d821238d27d723eb5ba2382b0fc5b0c94a46cd240798229e716afba1ccf42d"
     },
     "last_active_at": null
   }
