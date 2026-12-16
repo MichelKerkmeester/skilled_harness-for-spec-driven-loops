@@ -119,6 +119,7 @@ The baseline of the existing alignment suites came first: 110 tests, 107 passing
 
 1. **Workflow progress lines still use the old names.** Each scope's presentation contract prints `/local-skilled-alignment` or `/local-doc-alignment` in its progress and result lines. The router's own scope line says `/local-alignment`, so a run is still clear about which command started it.
 2. **`--with-topics` was not run live.** Its topic lookup is tested and ran on a real `scope.json`, but no full chained run with lanes was executed.
+3. **The two aliases are retired (2026-12-16).** `/local-skilled-alignment` and `/local-doc-alignment` were removed at the operator's request: both `.skilled/commands/` files, their `.claude/commands/` and `.opencode/commands/` symlinks and their `.pi/`, `.codex/` and `.vibe/` prompts, plus the alias lines in `local-alignment.md` and `command-contract.json`. These command files are gitignored (`/.skilled/commands/local-*`), so git cannot restore them. Copies remain in worktree 752. The asset folders keep their names because `resolve-mode.cjs` loads the workflows from them, so limitation 1 still applies.
 <!-- /ANCHOR:limitations -->
 
 ---
