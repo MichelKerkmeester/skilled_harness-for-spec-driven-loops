@@ -17,6 +17,7 @@
       "alignment fixes plan",
       "alignment fixes tasks",
       "alignment fixes acceptance criteria",
+      "005-alignment-fixes operator decisions",
       "alignment fixes implementation summary"
     ],
     "key_topics": [
@@ -28,10 +29,10 @@
       "tasks",
       "acceptance",
       "criteria",
-      "implementation",
-      "summary",
-      "route",
-      "shipped"
+      "005-alignment-fixes",
+      "operator",
+      "decisions",
+      "implementation"
     ],
     "importance_tier": "normal",
     "status": "complete",
@@ -40,6 +41,7 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "decision-record.md",
       "implementation-summary.md",
       ".skilled/skills/mcp-browser-use/shared/scripts/headless-profile.sh",
       ".skilled/skills/mcp-browser-use/shared/scripts/tests/headless-profile.test.sh",
@@ -70,6 +72,12 @@
         "name": "acceptance-criteria.md",
         "kind": "doc",
         "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
         "source": "derived"
       },
       {
@@ -185,17 +193,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The headless route shipped with failure paths that exit 0 or leave a browser running, and with no automated test",
     "created_at": "2026-12-16T15:06:05Z",
-    "last_save_at": "2026-12-16T16:20:20.023Z",
+    "last_save_at": "2026-12-16T16:42:13.413Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -203,15 +205,17 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:28910df2bb755bd05adb8dd84594218a4d7c6431fc58b65492d66a711656501d",
+    "source_fingerprint": "sha256:614dfd1a74e1386b95212b0a4d4c489bfb5c6090265c520a468f11517cdece61",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "ae70e0e446dfcabbfc67ef7cc33ba24849822aacaac87bb6ead97dee130eac1a",
       "plan.md": "02b085296ec2fcb9c55f75540c4fc7e37b9be664234cb749bf24566eea9b4a34",
       "tasks.md": "82b852b3467a32e8f56dd86e66debfc374b6bd455da753154ad2a350309ffda0",
-      "implementation-summary.md": "00c4bbc944cd6741963ab33f5a6ed27ebb7d5195e2e5ec8999b02ad948889c7c"
+      "decision-record.md": "11330c88c8eae1bde38baf79ede4a7b194d87b9b001c287a0b0431d4fb160000",
+      "implementation-summary.md": "6b363761de2c83fdbfb4396625642c505a46319db15b0d58c92debc352c9d716"
     },
     "last_active_at": null
   }
