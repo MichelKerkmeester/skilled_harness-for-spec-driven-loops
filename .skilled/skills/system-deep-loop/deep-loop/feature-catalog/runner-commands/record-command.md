@@ -6,7 +6,7 @@ trigger_phrases:
   - "loop.cjs record"
   - "record loop result"
   - "verified record"
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # Record command (loop.cjs record)
@@ -33,7 +33,7 @@ If the baseline has `verify.exit` 0 and `verify.timed_out` is false, a later ver
 
 ### Verified And Repaired Records
 
-`record --run` runs the declared verify, or the latest repaired row's `repair.new_cmd`, from the project root under a 120-second timeout. That repaired command must match the item's declared `verify`. Exit zero writes `verified`. A nonzero exit, timeout or signal kill writes `failed` with the observed exit, `timed_out` and an `output_tail` of at most 2000 characters. `LOOP_VERIFY_TIMEOUT_MS` can lower the 120-second timeout for a test run but cannot raise it. The command exits 0 when it appends a row, so a failed verify is recorded output rather than a command failure. Read the row's `status` for the outcome.
+`record --run` runs the declared verify, or the latest repaired row's `repair.new_cmd`, from the project root under a 120-second timeout. That repaired command must match the item's declared `verify`. Exit zero writes `verified`. A nonzero exit, timeout or signal kill writes `failed` with the observed exit, `timed_out` and an `output_tail` of at most 2000 characters. `LOOP_VERIFY_TIMEOUT_MS` can lower the 120-second timeout for a test run, or raise it up to 30 minutes for a verify that runs a whole suite. The command exits 0 when it appends a row, so a failed verify is recorded output rather than a command failure. Read the row's `status` for the outcome.
 
 A failed run row also stores `verify.failure_signature`, a 16-character SHA-256 prefix of the whole normalized output tail. Lowercasing, replacing hex and integer runs and collapsing whitespace makes a repeat failure with only changed addresses or counts hash the same, while a timeout is hashed apart from a plain failure. `status` reports two consecutive failures with the same signature in `stalls`; the signature refuses nothing and changes no stop. A failed row recorded without a tail gets no signature.
 

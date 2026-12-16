@@ -8,7 +8,7 @@ trigger_phrases:
   - "loop state JSONL"
 importance_tier: important
 contextType: reference
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # Loop Contract
@@ -236,7 +236,7 @@ A start is refused with `start requires a ready item; <unit> is not ready, ready
 
 Run `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs record --packet <dir> --item <id> --run [--area <name>] [--p0 <n> --p1 <n> --fixed <n>] [--note <text>]` from the project root. The runner executes the item's declared `verify` in the project root under a 120-second timeout, and appends one JSON line holding the exit code it observed plus `timed_out`, `output_tail` and `duration_ms`. The row also carries `producer` with the item's `executor` cell and `model` null, `verify.source` with `from` set to `loop.md` or `repair` and `approved_line`, and, on a run, `tree` with the Git `head` and the `scope_sha256` of the item's files. A failed run row stores `verify.failure_signature`, a 16-character digest of the normalised output tail, with a timeout hashed apart from a plain failure. Exit zero appends a `verified` row. Any other exit appends a `failed` row. A timeout appends a `failed` row with `exit` set to `null` and `timed_out` set to `true`, and a command killed by a signal appends a `failed` row with `exit` set to `null`. The command exits `0` whenever it appended a row, so read the printed row's `status` for the outcome. A refusal exits `1` and a usage error exits `2`. If `record --run` has to capture a missing baseline, it appends that baseline row before running the recorded verify, even when it later refuses a successful result.
 
-The project root is the Git top level of the packet. Outside a Git repository it is the directory `record` is invoked from. `LOOP_VERIFY_TIMEOUT_MS` lowers the 120-second ceiling for a test run and cannot raise it. A timeout stops the command the runner started, so a verify that launches a background process has to stop it itself.
+The project root is the Git top level of the packet. Outside a Git repository it is the directory `record` is invoked from. `LOOP_VERIFY_TIMEOUT_MS` lowers the 120-second default for a test run, or raises it up to a fixed 30-minute ceiling for a verify that runs a whole suite. A timeout stops the command the runner started, so a verify that launches a background process has to stop it itself.
 
 Every record is refused at a `done`, `capped` or `no_progress` stop, which keeps a cap and a no-progress exit in force at the write. Every record is also refused for a unit that is not ready, so an item waits for its `after` items to be verified. A `blocked` stop still accepts records, because that is how the loop is recovered. The unit whose latest row is `failed` or `repaired` remains recordable, which is the way back out of `blocked`. A mutating unit is refused while another ready mutating unit is still open, so a second writer cannot be closed before the first. A dispatched writer with no started row still shows up as a ready unit with no row, and that readiness is what the writer guard reads. A started row does not narrow the guard, because its lease is advisory.
 

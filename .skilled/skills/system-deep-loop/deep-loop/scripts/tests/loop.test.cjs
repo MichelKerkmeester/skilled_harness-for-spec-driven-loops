@@ -3200,3 +3200,28 @@ test('a started unit past a tiny lease reports an expired lease', (t) => {
   assert.equal(status.items_done, 0);
   assert.equal(status.stop, 'continue');
 });
+
+test('the verify timeout can be raised by the environment up to a fixed ceiling', (t) => {
+  const { verifyTimeoutMs } = require('../loop.cjs');
+  const saved = process.env.LOOP_VERIFY_TIMEOUT_MS;
+  t.after(() => {
+    if (saved === undefined) delete process.env.LOOP_VERIFY_TIMEOUT_MS;
+    else process.env.LOOP_VERIFY_TIMEOUT_MS = saved;
+  });
+  const cases = [
+    [undefined, 120000],
+    ['300', 300],
+    ['600000', 600000],
+    ['1800000', 1800000],
+    ['1800001', 1800000],
+    ['0', 120000],
+    ['-5', 120000],
+    ['1.5', 120000],
+    ['soon', 120000],
+  ];
+  for (const [value, expected] of cases) {
+    if (value === undefined) delete process.env.LOOP_VERIFY_TIMEOUT_MS;
+    else process.env.LOOP_VERIFY_TIMEOUT_MS = value;
+    assert.equal(verifyTimeoutMs(), expected, 'LOOP_VERIFY_TIMEOUT_MS=' + value);
+  }
+});
