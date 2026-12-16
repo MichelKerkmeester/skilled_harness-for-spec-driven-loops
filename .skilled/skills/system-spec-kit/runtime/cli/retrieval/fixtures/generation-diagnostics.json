@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 51,
     "missing-frontmatter": 7465,
-    "ok": 22130,
+    "ok": 22134,
     "valid-empty-list": 1583
   },
-  "documentsScanned": 31229,
+  "documentsScanned": 31233,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "89b7ad0ee224965ad5272d68658f3c1f66c7535cf82b04e7236c594c2cec8200",
+  "manifestHash": "5c24d83dee6ebb350f5852dc27de1035f2f5d9244688ebe33497fac812afcf3a",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 48332,
+      "ok": 48337,
       "prose-sentence": 23,
       "single-token": 152,
       "stop-word-only": 1,
@@ -66571,6 +66571,10 @@
     },
     {
       "path": "specs/system-skilled-bots/005-bots-refinement-research/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/006-ordered-keyword-hyphen-parity/scratch",
       "reason": "excluded directory"
     },
     {

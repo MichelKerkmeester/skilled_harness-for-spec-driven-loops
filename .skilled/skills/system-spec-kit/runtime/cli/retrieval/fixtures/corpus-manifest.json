@@ -1,5 +1,5 @@
 {
-  "corpusHash": "8f933e5c0f9e53ab450ea0378982f75e9aa19397bb78a867206ea75db385fccd",
+  "corpusHash": "309c07ea7dd2f4b61f7def68b34f01d3037673a3688469050e6c5647c6c5e63a",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31229,
+  "includedPathCount": 31233,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -22207,6 +22207,10 @@
     "specs/system-skilled-bots/005-bots-refinement-research/research/research.md",
     "specs/system-skilled-bots/005-bots-refinement-research/spec.md",
     "specs/system-skilled-bots/005-bots-refinement-research/tasks.md",
+    "specs/system-skilled-bots/006-ordered-keyword-hyphen-parity/implementation-summary.md",
+    "specs/system-skilled-bots/006-ordered-keyword-hyphen-parity/plan.md",
+    "specs/system-skilled-bots/006-ordered-keyword-hyphen-parity/spec.md",
+    "specs/system-skilled-bots/006-ordered-keyword-hyphen-parity/tasks.md",
     "specs/system-skilled-doctor/001-skill-and-overlay-build/001-skill-and-tag-move/acceptance-criteria.md",
     "specs/system-skilled-doctor/001-skill-and-overlay-build/001-skill-and-tag-move/decision-record.md",
     "specs/system-skilled-doctor/001-skill-and-overlay-build/001-skill-and-tag-move/goal.md",
@@ -31253,7 +31257,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "89b7ad0ee224965ad5272d68658f3c1f66c7535cf82b04e7236c594c2cec8200",
+  "manifestHash": "5c24d83dee6ebb350f5852dc27de1035f2f5d9244688ebe33497fac812afcf3a",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -41561,6 +41565,10 @@
     },
     {
       "path": "specs/system-skilled-bots/005-bots-refinement-research/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/006-ordered-keyword-hyphen-parity/scratch",
       "reason": "excluded directory"
     },
     {
