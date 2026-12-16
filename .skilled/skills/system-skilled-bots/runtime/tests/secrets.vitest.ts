@@ -628,8 +628,13 @@ describe('write rule', () => {
       const [c, d] = await Promise.all([third, fourth]);
       expect(c.ok).toBe(true);
       expect(d.ok).toBe(true);
-      const winner = c.finishedAt > d.finishedAt ? 'value-from-first-racer' : 'value-from-second-racer';
-      expect(valueOf(resolveSecret(v.root, v.identity, 'same'))).toBe(winner);
+      // Which racer committed last cannot be read from outside: each stamps its finish only after
+      // its write returns, so a racer paused between the two flips any order taken from the stamps.
+      // The write rule is that one whole value wins and nothing is torn or lost to a half write.
+      expect(['value-from-first-racer', 'value-from-second-racer']).toContain(
+        valueOf(resolveSecret(v.root, v.identity, 'same')),
+      );
+      expect(valueOf(listSecrets(v.root, v.identity)).map((row) => row.name)).toEqual(['one', 'same', 'two']);
     },
     60_000,
   );

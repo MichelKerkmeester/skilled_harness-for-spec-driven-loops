@@ -699,13 +699,13 @@ describe('spend window evaluation', () => {
       expiryDays: 7,
       now: NOW,
     };
-    // Warm the filesystem cache and JIT once before timing, then take the fastest of three calls
+    // Warm the filesystem cache and JIT once before timing, then take the fastest of five calls
     // so competing parallel test files cannot make one unlucky pause fail a real bound.
     const warm = evaluateSpendWindow(input);
     expect(warm).toMatchObject({ ok: true, value: { paused: false, spentUsd: 0.0035 } });
     let best = Number.POSITIVE_INFINITY;
     let result = warm;
-    for (let attempt = 0; attempt < 3; attempt += 1) {
+    for (let attempt = 0; attempt < 5; attempt += 1) {
       const started = performance.now();
       result = evaluateSpendWindow(input);
       const elapsed = performance.now() - started;
