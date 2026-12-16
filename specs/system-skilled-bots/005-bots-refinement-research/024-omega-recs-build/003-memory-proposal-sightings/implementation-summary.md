@@ -8,27 +8,26 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/003-memory-proposal-sightings"
-    last_updated_at: "2026-12-16T11:23:08Z"
+    last_updated_at: "2026-12-16T12:57:25Z"
     last_updated_by: "generate-context"
-    recent_action: "Built 022/005 and 022/008; merged main, gateway and bot tabs"
-    next_safe_action: "Run the merge of worktree 749 into 679 with the full bots suite"
+    recent_action: "022/009 and 022/011 fix rounds committed in worktrees 754 and 753"
+    next_safe_action: "Verify 009 fix round C and 011 review-3"
     packet_purpose: "Purpose: A repeated proposal of the same fact raises a count on the existing open item and names the last run and its source, so the operator weighs repeats when deciding, while confirming the fact stays the operator's act alone."
     blockers: []
     key_files:
-      - "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/loop.md"
-      - ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs"
+      - "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/decision-record.md"
     session_dedup:
-      fingerprint: "sha256:8d6cc6466659eb7c224410467098bb4f3835ea0eb181b9510b7dc09a9f159a2b"
+      fingerprint: "sha256:ef3b8228a22a07e3965bc3d01506fd8bd3cab5f46d3901efcef1efa8ce443498"
       session_id: "phase-3-memory-proposal-sightings"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "82df7f2e-fbc4-4bf9-ad3b-a32887f9d0e0"
+      sessionId: "53f72577-8c04-46c1-94fe-9be09b0a6f6e"
       workspace: "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match"
-      savedAt: "2026-12-16T11:23:08Z"
+      savedAt: "2026-12-16T12:57:25Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 70
+    completion_pct: 60
     open_questions: []
     answered_questions: []
 ---

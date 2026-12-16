@@ -47,6 +47,9 @@ D002 carries the operator's instruction. D001, D003 and D004 are planning decisi
 | Q005 | Add baseline skips for 020 merge-012, merge-013 and merge-014, 021 merge-013 and 024 merge-008, rebind those loops, and record each with its full-suite verify, because each branch was merged into the integration branch before a baseline was recorded. | Not stated. | Leaving them unrecorded; reverting and redoing each merge | loop.md baseline lines in 020, 021 and 024 |
 | Q006 | Widen 022/009 now: wire the argument binding into the run path (an `[ARGS]` line on a parked question, bind at park, spend the nonce at resume) inside the phase, adding dispatch.ts, runner.ts and USER-GUIDE.md to its files. | Not stated. | A new follow-up phase; holding 009 unmerged | 022/009 spec.md scope, REQ-006, REQ-007 |
 | Q007 | Keep the safer grant behavior in 022/009: a standing grant no longer auto-answers a question that also names merge or deploy, and REQ-004 and AC-004 are amended to say so, with tests. | Not stated. | Restoring exact grant matching | 022/009 spec.md REQ-004, acceptance-criteria.md AC-004 |
+| Q008 | 022/011 excludes delegated vendor runs from the egress proxy: REQ-003 and AC-003 are amended to say so, and the runner mints no egress token for a delegated run. | Not stated. | Routing the delegate child through the proxy | 022/011 spec.md REQ-003, acceptance-criteria.md AC-003 |
+| Q009 | 022/011 keeps the proxy token in the `/usr/bin/env` argv and documents the same-account trust assumption in the INSTALL-GUIDE. | Not stated. | Moving the token into the spawn env through the deep-loop dispatch-env contract | 022/011 INSTALL-GUIDE.md egress section |
+| Q010 | 022/011's nftables recipe runs the gateway and runner in one OS account, with the owner-match rule aimed at the executor child only; the guide is rewritten to say so. | Not stated. | A cross-account token and refusal design | 022/011 INSTALL-GUIDE.md egress section |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -204,6 +207,63 @@ Restore exact behavior
 Answer:
 ```text
 Keep it, amend REQ-004 (Recommended)
+```
+
+### Q008
+<!-- source: claude:53f72577-8c04-46c1-94fe-9be09b0a6f6e:toolu_01GCzrg8CXUkHddzggVxvvnc:0 -->
+
+Question:
+```text
+022/011 egress review F-008: with egress.enforce on, delegated vendor runs (delegate: claude-cloud / codex-cloud) never get the proxy, while the runner still mints a token. REQ-003 says every executor child carries the proxy. Which way?
+```
+
+Options:
+```text
+Amend spec, skip mint (Recommended)
+Proxy the delegate child
+```
+
+Answer:
+```text
+Amend spec, skip mint (Recommended)
+```
+
+### Q009
+<!-- source: claude:53f72577-8c04-46c1-94fe-9be09b0a6f6e:toolu_01GCzrg8CXUkHddzggVxvvnc:1 -->
+
+Question:
+```text
+022/011 review F-005: the per-run proxy token goes into /usr/bin/env argv, so other local users can see it in ps for the short exec window. Moving it into the spawn env means extending the shared deep-loop dispatch-env contract. Which way?
+```
+
+Options:
+```text
+Keep argv, document (Recommended)
+Move to spawn env
+```
+
+Answer:
+```text
+Keep argv, document (Recommended)
+```
+
+### Q010
+<!-- source: claude:53f72577-8c04-46c1-94fe-9be09b0a6f6e:toolu_01GCzrg8CXUkHddzggVxvvnc:2 -->
+
+Question:
+```text
+022/011 review F-011: the INSTALL-GUIDE nftables recipe puts the gateway and executor on separate OS accounts, but token and refusal files are 0600/0700 runner-owned, so a split-account gateway gets 407 on every CONNECT. Which way?
+```
+
+Options:
+```text
+Same account, fix guide (Recommended)
+Cross-account design
+```
+
+Answer:
+```text
+Same account, fix guide (Recommended)
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->
