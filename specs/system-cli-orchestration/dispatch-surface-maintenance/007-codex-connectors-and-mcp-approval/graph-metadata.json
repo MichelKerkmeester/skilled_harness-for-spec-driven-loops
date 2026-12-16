@@ -18,6 +18,7 @@
       "codex connectors and mcp approval plan",
       "codex connectors and mcp approval tasks",
       "codex connectors and mcp approval goal",
+      "007-codex-connectors-and-mcp-approval operator decisions",
       "codex connectors and mcp approval implementation summary"
     ],
     "key_topics": [
@@ -41,6 +42,7 @@
       "plan.md",
       "tasks.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md",
       ".codex/config.toml",
       ".skilled/hooks/cli-dispatch/lib/dispatch-audit.mjs",
@@ -74,6 +76,12 @@
         "name": "goal.md",
         "kind": "doc",
         "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
         "source": "derived"
       },
       {
@@ -189,17 +197,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "A user signed into ChatGPT who runs Codex in this repo sends every linked app connector's full tool schemas with each request, so a one-word prompt cost 426,833 input tokens",
     "created_at": "2026-12-16T15:48:29Z",
-    "last_save_at": "2026-12-16T15:50:28.100Z",
+    "last_save_at": "2026-12-16T18:28:18.863Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -207,14 +209,16 @@
       "plan.md",
       "tasks.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:39c47ec12290b5bf46f479508d43d294a06c82c0742dadcdec7e7a2c28e99c61",
+    "source_fingerprint": "sha256:0901f9379e0b6b308a27a83a5cddd736a445246e2b4b5353e49fcf7fb3cfee28",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "47eaad85ab17c3dc40efd223adf7ce8c9c8bdae2e97389ee7864cccc23da41a0",
       "plan.md": "90eacbf467fa151e31dbfdc808a1c586d8014ca02035e9b991ef83fd4a0325fe",
       "tasks.md": "9d458a5c8dd4405252f4e80a3c9ec780276e673f6dbbfa396d5ebce1825dfcf1",
+      "decision-record.md": "ac9767ba6dbaae74144222eb3e5a9d3afa3e1627afa833098cf65380f7130e44",
       "implementation-summary.md": "43d3c3575a6ea7ecbdcb1832a1fabd6a2a830ff6e4bddd05296e505b67cb5369"
     },
     "last_active_at": null
