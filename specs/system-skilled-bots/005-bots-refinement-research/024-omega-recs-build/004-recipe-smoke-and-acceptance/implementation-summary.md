@@ -102,7 +102,7 @@ Every bots path in these runs used a throwaway `HOME` and `SKILLED_BOTS_STATE_RO
 | The deep-loop recipe is smoked for admission only | A `/deep:*` run is not reproducible, so comparing its answer with a recording would fail for reasons the smoke does not control |
 | A stub runs only through `bots run <id> --acceptance --yes` | A schedule, drain, chain, checker or create path that could reach a stub would turn a paid run into a side effect of something else |
 | The cost line prints before the `--yes` gate | The operator sees what the run bills as before deciding, and a refusal names the missing flag rather than running first |
-| Loopback stays open under the Node guard | The guard's job is the off-host address; closing loopback as well would break a child's own local ports for no security gain, so its label says it covers Node children only |
+| Loopback stays open under the Node guard | The guard's job is the off-host address; closing loopback as well would break a child's own local ports for no security gain, so its label says it covers the one process it wraps only |
 <!-- /ANCHOR:decisions -->
 
 ---
@@ -156,7 +156,7 @@ Read from the worktree root and from `$R`, which is `.skilled/skills/system-skil
 ## Known Limitations
 
 1. **A stub compares text, not intent.** A stub that names only an outcome passes a run whose answer is unrelated. Add `answerContains` lines when the answer's content matters.
-2. **The fallback guard reaches Node children only.** On a host with neither `sandbox-exec` nor `unshare -rn`, a non-Node executor's own subprocesses keep their network. The label the smoke prints says so, so a run is never claimed to be more contained than it was. The fallback itself is now executed on every run of the file rather than only on a host that needs it: one case runs a recipe to completion under the guard.
+2. **The fallback guard wraps only the one process it is loaded into.** On a host with neither `sandbox-exec` nor `unshare -rn`, the executor the smoke dispatches and any subprocess it starts keep their network, because `--require` patches only the process it is loaded into and the dispatch env does not pass it on. The label the smoke prints says so, so a run is never claimed to be more contained than it was. The fallback itself is now executed on every run of the file rather than only on a host that needs it: one case runs a recipe to completion under the guard.
 3. **The smoke proves admission and completion.** A recipe that runs and ends `completed` with its posture and receipt in place is not proven to have done anything useful, and the `/deep:*` recipe is not compared with any recording.
 4. **One spec edge case has no counterpart.** The spec expects a recipe whose trigger kind refuses a manual run to be driven as a queued request. Every shipped recipe runs as a manual run and none is refused by its trigger kind, so no such case exists here.
 <!-- /ANCHOR:limitations -->

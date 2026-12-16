@@ -116,7 +116,7 @@ interface NetworkMode {
   command: string;
   /** The arguments that wrap a child command line. */
   args: string[];
-  /** Whether the mode covers every process the child starts, or Node children alone. */
+  /** Whether the mode covers every process the child starts, or only the one process it wraps. */
   wholeTree: boolean;
   /**
    * Whether the arguments come before the program to exec. The two OS sandboxes
@@ -138,7 +138,7 @@ const SANDBOX_EXEC: NetworkMode = {
 const UNSHARE: NetworkMode = { name: 'unshare', label: 'unshare -rn', command: 'unshare', args: ['-rn'], wholeTree: true, wrapsProgram: true };
 const NODE_GUARD: NetworkMode = {
   name: 'node-guard',
-  label: 'node-guard (node children only)',
+  label: 'node-guard (the process it wraps only)',
   command: process.execPath,
   args: ['--require', DENY_NET],
   wholeTree: false,
@@ -443,9 +443,9 @@ describe('network-off probe', () => {
       // because the listener it would reach is on this host.
       expect(chosenResult.loopback.startsWith('refused'), chosenResult.loopback).toBe(true);
     } else {
-      // The guard's reach stops at Node children, and loopback stays open so a
-      // child's own local ports keep working. The label says so.
-      expect(mode.label).toBe('node-guard (node children only)');
+      // The guard's reach stops at the one process it wraps, and loopback stays
+      // open so a child's own local ports keep working. The label says so.
+      expect(mode.label).toBe('node-guard (the process it wraps only)');
       expect(chosenResult.loopback).toBe('connected');
     }
     expect(printed).toBe(mode.label);
@@ -548,9 +548,11 @@ describe('every shipped recipe survives one run through the stub', () => {
     // A recipe is held to every condition its own body carries, in the one run
     // it was given, so a recipe matching two conditions still runs once.
     const claims = claimsOf(run.definition);
-    // The fill must not change which conditions apply. One that silently
-    // stopped matching would leave its claim unasserted and read as a pass.
-    expect(claims, name).toEqual(claimsOf(readFileSync(join(RECIPES, name, RECIPE_DEFINITION), 'utf8')));
+    // The fill must not drop a condition the shipped body carries. One that
+    // silently stopped matching would leave its claim unasserted and read as a
+    // pass. Claims the fill adds are exercised below rather than refused.
+    const shipped = claimsOf(readFileSync(join(RECIPES, name, RECIPE_DEFINITION), 'utf8'));
+    for (const claim of shipped) expect(claims, name).toContain(claim);
     if (claims.includes('deep-loop')) admissionClaim(run);
     if (claims.includes('secret')) noLeakClaim(run);
   }, 120_000);
