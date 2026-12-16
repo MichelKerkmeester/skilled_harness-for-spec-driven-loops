@@ -6,7 +6,7 @@
     "phase",
     "alignment-fixes"
   ],
-  "lastUpdated": "2026-12-16T15:49:49.961Z",
+  "lastUpdated": "2026-12-16T16:20:20.023Z",
   "specId": "005",
   "folderSlug": "alignment-fixes",
   "parentChain": [
@@ -14,9 +14,10 @@
     "mcp-browser-use",
     "003-signed-in-headless-browser"
   ],
-  "memorySequence": 2,
+  "memorySequence": 3,
   "memoryNameHistory": [
     "16-12-26_16-17__alignment-fix-pass-for-the-shipped-headless.md",
-    "16-12-26_16-49__validated-phases-001-to-004-with-full-ac-coverage.md"
+    "16-12-26_16-49__validated-phases-001-to-004-with-full-ac-coverage.md",
+    "16-12-26_17-20__validated-phases-001-to-004-with-full-ac-coverage.md"
   ]
 }

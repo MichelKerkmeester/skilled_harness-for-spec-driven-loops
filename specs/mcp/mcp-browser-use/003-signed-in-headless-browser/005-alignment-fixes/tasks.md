@@ -65,7 +65,7 @@ contextType: "implementation"
 - [x] T016 Probe the advisor on a scratch copy of the Skilled database patched with this tree's three metadata files. Verify: the headless and `set up Peekaboo` probes go top-1 to mcp-browser-use (0.95) and mcp-code-mode (0.85). Evidence: both routed, and the screenshot and TypeScript controls stayed on mcp-browser-use and sk-code. The doctor probe still goes to sk-code, see the implementation summary.
 - [x] T017 Rebuild the skill graph and check freshness. Verify: `skill-graph-freshness.cjs --strict` prints SIGNAL DRIFT none. Evidence: none.
 - [x] T018 Rerun the router signal check, the battery and the alignment check. Verify: no in-scope finding open. Evidence: `generate-router-intent-signals.cjs --check --hub mcp-browser-use` printed missing 0, orphans 0. The battery rerun found three rows this change had broken (stale `mcp-code-mode` and `system-skilled-doctor` leaf manifests and aliases, a stale `mcp-tooling` compiled route) plus two mode README paths, all fixed, with `XDG_STATE_HOME` listed in `.env.example`. `/local-alignment :auto --recheck` wrote `/Users/michelkerkmeester/.local/state/local-skilled-alignment/.scratch-skilled-space/20261216T154746Z/recheck.md`: 4 resolved, 0 new, and the 2 open findings are C-02 and D-5, both out of scope. Every open battery row is pre-existing or needs a file the sparse clone leaves out.
-- [ ] T019 Validate this phase and the parent, then save continuity. Verify: `RESULT: PASSED` for both.
+- [x] T019 Validate this phase and the parent, then save continuity. Verify: `RESULT: PASSED` for both. Evidence: both passed after the rebase, and the save wrote 005's continuity. Skilled main took the fix as `bcd41c47a83`, Product Owner re-pinned to it as `14dc3c9f` and Barter carried that as `c5274bd70`.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -73,7 +73,7 @@ contextType: "implementation"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
+- [x] All tasks marked `[x]`
 - [x] No `[B]` blocked tasks remaining
 - [x] Manual verification passed, shown by the alignment rerun in T018
 <!-- /ANCHOR:completion -->
@@ -147,7 +147,7 @@ A finding left unfixed carries its reason in `spec.md` Out of Scope.
 - [x] CHK-FIX-004 [P0] Process-signal fix includes adversarial cases Evidence: the suite covers a stale pid file naming an unrelated process, which reads as stopped and is never signaled.
 - [x] CHK-FIX-005 [P1] Matrix axes and row count listed Evidence: plan addendum.
 - [x] CHK-FIX-006 [P1] Hostile env variant executed Evidence: every run passes its own `SKILLED_HEADLESS_STATE` through `env` (`tests/headless-profile.test.sh:69`).
-- [ ] CHK-FIX-007 [P1] Evidence pinned to a fix SHA Evidence pending: the commit does not exist until the push.
+- [x] CHK-FIX-007 [P1] Evidence pinned to a fix SHA Evidence: Skilled `bcd41c47a83`.
 <!-- /ANCHOR:fix-completeness -->
 
 ---
@@ -176,7 +176,7 @@ A finding left unfixed carries its reason in `spec.md` Out of Scope.
 ## File Organization
 
 - [x] CHK-050 [P1] Temp files in scratch/ only Evidence: `scratch/checkpoint-20261216T1520.patch`.
-- [ ] CHK-051 [P1] scratch/ cleaned before completion
+- [x] CHK-051 [P1] scratch/ cleaned before completion Evidence: only `.gitkeep` is left, and the checkpoint patch moved to the alignment run folder.
 <!-- /ANCHOR:file-org -->
 
 ---
@@ -187,7 +187,7 @@ A finding left unfixed carries its reason in `spec.md` Out of Scope.
 | Category | Total | Verified |
 |----------|-------|----------|
 | P0 Items | 12 | 12/12 |
-| P1 Items | 13 | 11/13 |
+| P1 Items | 13 | 13/13 |
 | P2 Items | 1 | 1/1 |
 
 **Verification Date**: 2026-12-16

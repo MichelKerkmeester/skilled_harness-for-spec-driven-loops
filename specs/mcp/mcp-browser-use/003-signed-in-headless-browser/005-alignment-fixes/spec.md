@@ -21,7 +21,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | In Progress |
+| **Status** | Complete |
 | **Created** | 2026-12-16 |
 | **Branch** | `publish` (scratch clone of Skilled main) |
 | **Parent Spec** | ../spec.md |
