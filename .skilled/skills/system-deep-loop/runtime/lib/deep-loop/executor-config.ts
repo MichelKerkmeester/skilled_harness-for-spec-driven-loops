@@ -337,12 +337,11 @@ export function isPiModelAllowed(model: string): model is PiSupportedModel {
 
 /**
  * Vibe selects a model by the alias on its roster row, not by the provider's own model
- * name: the roster maps `deepseek-flash` onto the 2026-10-17 row and `deepseek-flash-1214`
- * onto the 2026-12-14 row, which waits on Mistral serving it. A row without a max thinking
- * pin is off-roster. Vibe has no reasoning flag, so the pin lives on the row and the config
- * never carries a reasoningEffort.
+ * name: the roster maps `deepseek-flash` onto the `deepseek-v4-1-flash-1017` row. A row
+ * without a max thinking pin is off-roster. Vibe has no reasoning flag, so the pin lives
+ * on the row and the config never carries a reasoningEffort.
  */
-export const VIBE_SUPPORTED_MODELS = ['deepseek-flash', 'deepseek-flash-1214'] as const;
+export const VIBE_SUPPORTED_MODELS = ['deepseek-flash'] as const;
 export type VibeSupportedModel = typeof VIBE_SUPPORTED_MODELS[number];
 
 /** True when `model` is in the enforced cli-mistral-vibe allowlist. */

@@ -1,12 +1,12 @@
 ---
 title: cli-mistral-vibe
-description: "Give one bounded task a fixed dispatch route and a written verdict from the export.json record, for Mistral Vibe print-mode runs under a pinned version, a closed two-alias roster and seven fail-closed rules."
+description: "Give one bounded task a fixed dispatch route and a written verdict from the export.json record, for Mistral Vibe print-mode runs under a pinned version, a closed single-alias roster and seven fail-closed rules."
 trigger_phrases:
   - "mistral vibe"
   - "vibe print mode"
   - "delegate to vibe"
   - "vibe cli"
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # cli-mistral-vibe
@@ -28,7 +28,7 @@ version: 1.0.11.0
 
 ### What It Does
 
-This packet gives you a fixed route for one bounded task through Mistral Vibe (`vibe`) in print mode, plus a written verdict you can check. It fixes the command shape, names the two aliases that may carry `--model`, says where Vibe state may land and states how to judge the result. The [runtime instructions](./SKILL.md) hold the contract, and the [machine router](./ROUTER.md) maps a request to the file that answers it.
+This packet gives you a fixed route for one bounded task through Mistral Vibe (`vibe`) in print mode, plus a written verdict you can check. It fixes the command shape, names the one alias that may carry `--model`, says where Vibe state may land and states how to judge the result. The [runtime instructions](./SKILL.md) hold the contract, and the [machine router](./ROUTER.md) maps a request to the file that answers it.
 
 A Vibe run can look clean and still be wrong. `--output` carries no exit code, and a tool call that Vibe denied returns to the model as a tool error while the turn continues. The verdict is the pair `exit_code` and `outcome` in the `export.json` record that `--output-dir` writes on every exit. The [CLI reference](./references/cli-reference.md) holds the record fields and the exit codes, with the payload shapes beside them.
 
@@ -47,7 +47,7 @@ cp "$REPO/.vibe/config.toml" "$VIBE_HOME/config.toml"
 node "$REPO/.vibe/plugins/repo-guards/render-home-hooks.cjs" "$VIBE_HOME"
 ```
 
-Expected output: the renderer prints the absolute path of the `hooks.toml` it wrote, which ends in `/.vibe-home/hooks.toml`. The copied config brings the two roster rows and the `allowed_models` close with it.
+Expected output: the renderer prints the absolute path of the `hooks.toml` it wrote, which ends in `/.vibe-home/hooks.toml`. The copied config brings the roster row and the `allowed_models` close with it.
 
 **Step 2: Probe the binary.**
 
@@ -64,7 +64,7 @@ Expected output: the first line prints the path of the `vibe` executable on PATH
 cd "$RUN_DIR" && node "$REPO/.vibe/plugins/repo-guards/render-home-hooks.cjs" "$RUN_DIR/.vibe-home" && AI_SESSION_CHILD=1 VIBE_SPEC_FOLDER="$REPO/$SPEC_FOLDER" VIBE_HOME="$RUN_DIR/.vibe-home" vibe -p "$PROMPT" --model deepseek-flash --output-dir "$RUN_DIR/out" </dev/null
 ```
 
-`SPEC_FOLDER` is the task's packet path inside the checkout. Swap `deepseek-flash` for `deepseek-flash-1214` to use the other alias, and drop `VIBE_SPEC_FOLDER` when the task is bound to no packet. Expected output: Vibe prints its answer on stdout, and the run writes `out/export.json` plus the session journal into the output folder. The printed text is not the verdict.
+`SPEC_FOLDER` is the task's packet path inside the checkout. `deepseek-flash` is the roster alias, and no other alias is allowed; drop `VIBE_SPEC_FOLDER` when the task is bound to no packet. Expected output: Vibe prints its answer on stdout, and the run writes `out/export.json` plus the session journal into the output folder. The printed text is not the verdict.
 
 **Step 4: Read the outcome record.**
 
@@ -131,7 +131,7 @@ Every part of the line carries a rule. `cd "$RUN_DIR"` keeps the checkout's root
 | [`ROUTER.md`](./ROUTER.md) | The intent map, the resource map and the loading levels a router parses |
 | [`hard-rules.json`](./hard-rules.json) | The seven fail-closed rules at severity `error`, with the message each check carries |
 | [`references/cli-reference.md`](./references/cli-reference.md) | The version pin, the prompt sources, the flag set, the four budgets, the dispatch shape, the payloads, the record fields and the exit codes |
-| [`references/providers-and-models.md`](./references/providers-and-models.md) | The `mistral` provider row, the two model rows, the `allowed_models` close and the billing split |
+| [`references/providers-and-models.md`](./references/providers-and-models.md) | The `mistral` provider row, the model row, the `allowed_models` close and the billing split |
 | [`references/runtime-folder-and-sync.md`](./references/runtime-folder-and-sync.md) | The `.vibe/` folder, the trust gate, the three generators and `VIBE_HOME` isolation |
 | [`references/guards-and-hooks.md`](./references/guards-and-hooks.md) | The seven hook types, where a hook is declared, when it loads and the captured wire format |
 | [`assets/prompt-quality-card.md`](./assets/prompt-quality-card.md) | The delegator to the canonical prompt card, plus the Vibe print-mode addenda |
@@ -146,7 +146,7 @@ Every part of the line carries a rule. `cd "$RUN_DIR"` keeps the checkout's root
 
 Reach for this packet when a request names Mistral Vibe or `vibe -p` and the work is one bounded task. A read-only review fits. So does a single scoped implementation, where the brief names the file to change and the check that proves it. An independent second opinion fits when you want an answer from outside the calling runtime. A roster check fits as well, where you prove an alias resolves before a model call.
 
-Stay out when the work needs an interactive session, because an unattended run has no terminal. Stay out when it needs ACP or a persistent client, which print mode does not provide. Stay out when it needs a model outside the two aliases, because the roster is closed. A run whose only working directory is the repository root is refused, so create a scratch directory instead.
+Stay out when the work needs an interactive session, because an unattended run has no terminal. Stay out when it needs ACP or a persistent client, which print mode does not provide. Stay out when it needs a model outside the roster alias, because the roster is closed. A run whose only working directory is the repository root is refused, so create a scratch directory instead.
 
 ### Related Skills
 
@@ -183,7 +183,7 @@ Effort is the model row's `thinking` field, and `max` is a property of that row.
 
 ### Why copy `config.toml` into the run's home?
 
-A fresh home with no config offers only catalog rows, so `--model deepseek-flash` exits 1 with `usage_error` and lists `Available: deepseek-v4-1-flash-1017, mistral-large-4-0, zai-glm-5-3, zai-glm-5-3-flash`. The copy adds the two roster rows and the `allowed_models` list of their model names.
+A fresh home with no config offers only catalog rows, so `--model deepseek-flash` exits 1 with `usage_error` and lists `Available: deepseek-v4-1-flash-1017, mistral-large-4-0, zai-glm-5-3, zai-glm-5-3-flash`. The copy adds the roster row and the `allowed_models` list of its model name.
 
 ### Does a clean stdout mean the run worked?
 
@@ -232,7 +232,7 @@ Expected output: `Document type: readme` followed by `Total issues: 0`, and exit
 | [`ROUTER.md`](./ROUTER.md) | Machine router: intent map, resource map and loading levels |
 | [`hard-rules.json`](./hard-rules.json) | The seven fail-closed dispatch rules |
 | [`references/cli-reference.md`](./references/cli-reference.md) | The version pin, the flags, the dispatch shape and the exit codes |
-| [`references/providers-and-models.md`](./references/providers-and-models.md) | The provider row, the two model rows and the `allowed_models` close |
+| [`references/providers-and-models.md`](./references/providers-and-models.md) | The provider row, the model row and the `allowed_models` close |
 | [`references/runtime-folder-and-sync.md`](./references/runtime-folder-and-sync.md) | The `.vibe/` folder, the trust gate and `VIBE_HOME` isolation |
 | [`references/guards-and-hooks.md`](./references/guards-and-hooks.md) | Hook types, hook declaration and the captured wire format |
 | [`assets/prompt-quality-card.md`](./assets/prompt-quality-card.md) | The prompt card delegator and the print-mode addenda |

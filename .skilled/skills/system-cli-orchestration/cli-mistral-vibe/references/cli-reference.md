@@ -9,7 +9,7 @@ trigger_phrases:
   - "vibe prompt sources"
 importance_tier: important
 contextType: implementation
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # Mistral Vibe CLI - Print-Mode Command Reference
@@ -110,7 +110,7 @@ The export echoes the effective configuration, so a caller confirms what a tool 
 
 `--model` takes an alias, and an alias resolves only against a model row in the run's config. With a fresh empty `VIBE_HOME` and no `config.toml`, an alias exits 1 with `Error: Unknown model: <id>. Available: deepseek-v4-1-flash-1017, mistral-large-4-0, zai-glm-5-3, zai-glm-5-3-flash` on vibe 3.2.1, where vibe 3.2.1 listed only `mistral-medium-3.5` (`catalog.md`, `025-vibe-3-2-1-repin/evidence/capture-notes.md`).
 
-So the selectable set is the hand-written aliases plus the catalog rows, and closing it to the roster takes `allowed_models`. A dispatch names `deepseek-flash` or `deepseek-flash-1214`, and the roster detail lives in [providers-and-models.md](./providers-and-models.md).
+So the selectable set is the hand-written alias plus the catalog rows, and closing it to the roster takes `allowed_models`. A dispatch names `deepseek-flash`, and the roster detail lives in [providers-and-models.md](./providers-and-models.md).
 
 ### Budgets
 
@@ -271,7 +271,7 @@ A recursion guard therefore matches `vibe-rs` and `vibe-app-server`. A guard tha
 
 The captured dispatch shows the redirect working. Its `config.session_logging.save_dir` points at `<temp run dir>/logs/session`, not at a home directory (`export.json`), so the journal and the session log both landed inside the disposable run directory.
 
-Isolation also isolates the model roster. A fresh empty `VIBE_HOME` with no `config.toml` offers only catalog rows, which is why both roster ids failed in the catalog probe (`catalog.md`). A dispatch that names a roster alias needs a `config.toml` in that home, and the mirror that supplies it is [runtime-folder-and-sync.md](./runtime-folder-and-sync.md).
+Isolation also isolates the model roster. A fresh empty `VIBE_HOME` with no `config.toml` offers only catalog rows, which is why the roster alias failed in the catalog probe (`catalog.md`). A dispatch that names a roster alias needs a `config.toml` in that home, and the mirror that supplies it is [runtime-folder-and-sync.md](./runtime-folder-and-sync.md).
 
 ---
 
@@ -285,7 +285,7 @@ The runner also sets `SPECKIT_DIST_AUTO_REBUILD=0` for the lineage. Every Vibe l
 
 ## 10. RELATED
 
-- [providers-and-models.md](./providers-and-models.md) - the `mistral` provider row, the two roster models with `thinking = "max"`, and `allowed_models`.
+- [providers-and-models.md](./providers-and-models.md) - the `mistral` provider row, the roster model with `thinking = "max"`, and `allowed_models`.
 - [runtime-folder-and-sync.md](./runtime-folder-and-sync.md) - the `.vibe/` layout and the generated mirror a dispatch's `VIBE_HOME` carries.
 - [guards-and-hooks.md](./guards-and-hooks.md) - the hook types and which of them accept `strict`.
 - [../hard-rules.json](../hard-rules.json) - the seven rules the dispatch shape satisfies.

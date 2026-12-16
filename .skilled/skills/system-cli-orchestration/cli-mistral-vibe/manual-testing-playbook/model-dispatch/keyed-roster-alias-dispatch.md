@@ -1,7 +1,7 @@
 ---
 title: "VIB-MOD-001 -- Keyed roster alias dispatch"
 description: "This scenario validates that a keyed Vibe lineage on the deepseek-flash alias resolves the roster row, finishes, and records exit_code 0 with outcome finished."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # VIB-MOD-001 -- Keyed roster alias dispatch
@@ -16,7 +16,7 @@ This scenario validates model dispatch on one roster alias. It focuses on the al
 
 ### Why This Matters
 
-The roster is closed by `allowed_models`, which matches each `[[models]]` row's `name` and not its alias. A dispatch names `deepseek-flash` or `deepseek-flash-1214`. The row behind that alias carries `thinking = "max"` and the provider `mistral`. Vibe's catalog rows, `mistral-large-4-0` among them, stay selectable beside the roster unless the config closes them. A caller that only checks that a reply arrived cannot tell which row answered, and a row without the `max` pin is not the contract the packet promises.
+The roster is closed by `allowed_models`, which matches each `[[models]]` row's `name` and not its alias. A dispatch names `deepseek-flash`. The row behind that alias carries `thinking = "max"` and the provider `mistral`. Vibe's catalog rows, `mistral-large-4-0` among them, stay selectable beside the roster unless the config closes them. A caller that only checks that a reply arrived cannot tell which row answered, and a row without the `max` pin is not the contract the packet promises.
 
 ---
 
@@ -52,7 +52,7 @@ node -e 'const m=require("./specs/system-cli-orchestration/runtime-lifecycle/004
 
 | Feature ID | Feature Name | Scenario Name / Objective | Exact Prompt | Exact Command Sequence | Expected Signals | Evidence | Pass/Fail Criteria | Failure Triage |
 |---|---|---|---|---|---|---|---|---|
-| VIB-MOD-001 | Keyed roster alias dispatch | Prove deepseek-flash resolves the roster row and finishes | `Read the file named by the lineage prompt, report the single line it contains, and stop. Use no other tool.` | 1. confirm the key and `vibe 3.2.1` -> 2. run one keyed dispatch or lineage with `--model deepseek-flash` and `--output-dir` -> 3. read `export.json` with the `node -e` reader -> 4. read `invocation-metadata.json` | Step 3: `exit_code` `0`, `outcome` `finished`, `active_model` `deepseek-flash`, row `name` `deepseek-v4-1-flash-1017`, `thinking` `max`. Step 4: `model` `deepseek-flash`, `executable` `vibe` | The saved record `specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/009-deep-loop-executor-kind/research/keyed-lineage-run/lineages/vibe-1/vibe-output/export.json` and its `invocation-metadata.json` | PASS if the pair is `0`/`finished` and both the record and the metadata name `deepseek-flash` on the `max` row. FAIL if another alias or row answered, or the pair differs | 1. Read `config.active_model` before stdout. 2. If it names a catalog alias, the home did not carry `allowed_models`. 3. If `usage_error` appears, confirm the home carried both roster rows |
+| VIB-MOD-001 | Keyed roster alias dispatch | Prove deepseek-flash resolves the roster row and finishes | `Read the file named by the lineage prompt, report the single line it contains, and stop. Use no other tool.` | 1. confirm the key and `vibe 3.2.1` -> 2. run one keyed dispatch or lineage with `--model deepseek-flash` and `--output-dir` -> 3. read `export.json` with the `node -e` reader -> 4. read `invocation-metadata.json` | Step 3: `exit_code` `0`, `outcome` `finished`, `active_model` `deepseek-flash`, row `name` `deepseek-v4-1-flash-1017`, `thinking` `max`. Step 4: `model` `deepseek-flash`, `executable` `vibe` | The saved record `specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/009-deep-loop-executor-kind/research/keyed-lineage-run/lineages/vibe-1/vibe-output/export.json` and its `invocation-metadata.json` | PASS if the pair is `0`/`finished` and both the record and the metadata name `deepseek-flash` on the `max` row. FAIL if another alias or row answered, or the pair differs | 1. Read `config.active_model` before stdout. 2. If it names a catalog alias, the home did not carry `allowed_models`. 3. If `usage_error` appears, confirm the home carried the roster row |
 
 ### Failure Triage
 
@@ -71,14 +71,14 @@ node -e 'const m=require("./specs/system-cli-orchestration/runtime-lifecycle/004
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Command notation, evidence rules and verdict policy |
 | [SKILL.md](../../SKILL.md) | Closed roster, alias selection and the completion pair |
-| [providers-and-models.md](../../references/providers-and-models.md) | The `mistral` provider row, the two aliases and the `allowed_models` close |
+| [providers-and-models.md](../../references/providers-and-models.md) | The `mistral` provider row, the roster alias and the `allowed_models` close |
 | [cli-reference.md](../../references/cli-reference.md) | `export.json` fields, the exit taxonomy and the reasoning-effort note |
 
 ### Implementation And Test Anchors
 
 | File | Role |
 |---|---|
-| `.vibe/config.toml` | The two hand-written rows and the `allowed_models` list |
+| `.vibe/config.toml` | The hand-written row and the `allowed_models` list |
 | `.skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs` | Builds the lineage command and its effective config |
 | `specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/009-deep-loop-executor-kind/research/keyed-lineage-run/lineages/vibe-1/vibe-output/export.json` | Recorded outcome record for the cited lineage |
 | `specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/009-deep-loop-executor-kind/research/keyed-lineage-run/lineages/vibe-1/invocation-metadata.json` | Recorded model and executable for the cited lineage |

@@ -4681,7 +4681,7 @@ function buildPiLineageCommand(lineage, prompt, resolvedSandbox, resolvedPermiss
 const VIBE_VERSION = '3.2.1';
 // Mirrors VIBE_SUPPORTED_MODELS in lib/deep-loop/executor-config.ts; the runner and the
 // config validator must refuse the same aliases, and a test asserts the copies agree.
-const VIBE_ALLOWED_MODELS = new Set(['deepseek-flash', 'deepseek-flash-1214']);
+const VIBE_ALLOWED_MODELS = new Set(['deepseek-flash']);
 // The one builtin read tool vibe 3.2.1 accepts in `--enabled-tools`: it reports `grep` there
 // as matching no tool, because the agent searches through `bash`. Every other builtin can
 // write a file, run a command, start an agent or reach the network.

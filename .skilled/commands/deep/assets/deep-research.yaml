@@ -1656,7 +1656,7 @@ workflow:
             - "The prompt opens with a REPOSITORY ROOT line, because the prompt pack's paths and gateway call are repo-relative while Vibe starts in the artifact directory"
             - "The child timeout is 30 s under the step timeout (at least half of it), so the finally block removes the home before any outer kill"
             - "validateVibeCompletion judges a clean exit from export.json, so a run whose record is not exit_code 0 and finished records a crash dispatch_failure"
-            - "Fails closed when vibe is absent (exit 64) or off 3.2.1, or the model is not deepseek-flash or deepseek-flash-1214 (buildLineageCommand throws, exit non-zero). A requested cli-mistral-vibe executor never degrades to native"
+            - "Fails closed when vibe is absent (exit 64) or off 3.2.1, or the model is not the deepseek-flash roster alias (buildLineageCommand throws, exit non-zero). A requested cli-mistral-vibe executor never degrades to native"
         if_cli_claude_code:
           command: |
             node .skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs --executor cli-claude-code {cli_dispatch_args}{optional_claude_config_dir_flag}  # adds --claude-config-dir "<dir>" only when config.executor.configDir is set
