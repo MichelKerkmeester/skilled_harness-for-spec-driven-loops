@@ -28,6 +28,8 @@ import {
   resolveClaudePermissionMode,
 } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
 
+import { isDelegateKind } from './definition.js';
+import { runDelegate } from './delegate.js';
 import { prepareGatewayRun } from './gateway.js';
 import { ANSWER_SOURCE } from './request-record.js';
 import { VIBE_EXPORT_FILE } from './run-cost.js';
@@ -42,6 +44,8 @@ import type {
   ExecutorLogFormat,
   SandboxMode,
 } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
+import type { DelegateKind } from './definition.js';
+import type { DelegateResult } from './delegate.js';
 import type { GatewayRoute } from './gateway.js';
 import type { Result } from './repo-config.js';
 import type { RunCost } from './run-cost.js';
@@ -177,6 +181,8 @@ export interface DispatchOutcome {
   model?: string | null;
   /** What a run routed through the credential gateway spent, as the gateway counted it; absent for a direct run. */
   gatewayCost?: RunCost | null;
+  /** What a delegated vendor task did; present only for a run that declared a delegate. */
+  delegate?: DelegateResult;
 }
 
 /** Holds everything one headless dispatch needs: the executor, the prompt, the working folder, the run identity, the bound and the paths it writes. */
@@ -217,6 +223,12 @@ export interface DispatchInput {
   platform?: NodeJS.Platform;
   /** Present when the bot routes through the credential gateway: the child then holds a run token, never a real key. */
   gateway?: GatewayRoute;
+  /** The vendor cloud sandbox this run delegates to; absent for a local run. */
+  delegate?: DelegateKind | null;
+  /** The bot's duration budget in milliseconds for a delegated run. */
+  delegateMaxMs?: number;
+  /** The run's local branch, kept as the delegated record's branch fallback. */
+  delegateBranch?: string | null;
 }
 
 /** Whether a run starts a harness session of its own or reopens the one an earlier run left. */
@@ -1023,7 +1035,38 @@ function readFailureRows(stateLogPath: string): FailureRow[] {
  * process group and the event loop stays free while it works.
  */
 export async function dispatchHeadless(input: DispatchInput): Promise<DispatchOutcome> {
+  const fromExecutor = (input.executor as unknown as { delegate?: unknown }).delegate;
+  const delegateKind = isDelegateKind(input.delegate) ? input.delegate : isDelegateKind(fromExecutor) ? fromExecutor : null;
+  if (delegateKind !== null) return dispatchDelegate(input, delegateKind);
   return input.gateway === undefined ? dispatchDirect(input) : dispatchThroughGateway(input, input.gateway);
+}
+
+async function dispatchDelegate(input: DispatchInput, kind: DelegateKind): Promise<DispatchOutcome> {
+  const started = Date.now();
+  const result = await runDelegate({
+    kind,
+    task: input.prompt,
+    env: input.parentEnv,
+    cwd: input.cwd,
+    branch: input.delegateBranch ?? null,
+    ...(input.delegateMaxMs !== undefined ? { maxDurationMs: input.delegateMaxMs } : {}),
+  });
+  const elapsedMs = Date.now() - started;
+  const clean = result.state === 'finished';
+  const reason = clean ? null : result.state === 'timeout' ? 'timeout' : result.state === 'failed' || result.state === 'started-unknown' ? 'error' : null;
+  const failureClass = clean ? null : result.state === 'timeout' || result.state === 'failed' || result.state === 'started-unknown' ? 'environment' : null;
+  return {
+    clean,
+    reason,
+    detail: clean ? null : result.reason ?? (result.state === 'started-unknown' ? 'started-unknown' : null),
+    class: failureClass,
+    runnerExit: 0,
+    stdout: '',
+    stderr: '',
+    elapsedMs,
+    dispatched: result.sent,
+    delegate: result,
+  };
 }
 
 /**

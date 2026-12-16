@@ -146,6 +146,10 @@ export interface BotDefinition {
   specValidate: boolean;
   /** The pull request a completed run's commits are delivered as. Absent for a bot that does not opt in. */
   pullRequest?: PullRequestDelivery;
+  /** The vendor cloud sandbox that runs this bot's task instead of a local executor. Absent when off. */
+  delegate?: DelegateKind;
+  /** The normalized executor block when a definition declared one. Present only with a delegate. */
+  executor?: { delegate: DelegateKind };
   /**
    * Present only when the file declares no runtime block. The parse still fills the default kind so a
    * reader can show the bot, and posture names the omission instead of the kind the author never wrote.
@@ -179,6 +183,29 @@ export interface PullRequestDelivery {
 /** The one value the `deliver` key takes. */
 export const DELIVER_PULL_REQUEST = 'pull-request';
 
+/** The vendor cloud sandbox executors a bot may delegate its task to. */
+export const DELEGATE_KINDS = ['claude-cloud', 'codex-cloud'] as const;
+
+/** One of the vendor delegate kinds. */
+export type DelegateKind = (typeof DELEGATE_KINDS)[number];
+
+/** Whether a value names a vendor delegate kind. */
+export function isDelegateKind(value: unknown): value is DelegateKind {
+  return typeof value === 'string' && (DELEGATE_KINDS as readonly string[]).includes(value);
+}
+
+/** The local executor kind a delegated run reports when its definition declares none. */
+export function delegateBaseKind(delegate: DelegateKind): string {
+  return delegate === 'claude-cloud' ? 'cli-claude-code' : 'cli-codex';
+}
+
+/** The delegate kind a definition or runtime block carries, or null when it delegates nothing. */
+export function delegateOf(definition: { delegate?: unknown; runtime?: unknown }): DelegateKind | null {
+  if (isDelegateKind(definition.delegate)) return definition.delegate;
+  const runtime = definition.runtime;
+  return isPlainObject(runtime) && isDelegateKind(runtime.delegate) ? runtime.delegate : null;
+}
+
 /** The literal that sends nothing anywhere. */
 export const LOCAL_ONLY = 'local-only';
 
@@ -211,7 +238,7 @@ export const SECRET_NAME_MAX = 64;
  * The keys a runtime block may hold. Posture forwards exactly the three past `kind` to the
  * executor, so any other key would be dropped without a word and is refused instead.
  */
-export const RUNTIME_KEYS = ['kind', 'model', 'reasoningEffort', 'serviceTier'] as const;
+export const RUNTIME_KEYS = ['kind', 'model', 'reasoningEffort', 'serviceTier', 'delegate'] as const;
 
 /** The folder under the checkout a bound spec folder must sit in. */
 export const SPECS_DIR = 'specs';
@@ -263,6 +290,8 @@ const FRONTMATTER_KEYS = new Set([
   'spec_validate',
   'deliver',
   'base',
+  'delegate',
+  'executor',
   // The document edition sk-doc stamps on every authored asset, the template
   // included. It describes the file, not the bot, so it is checked and dropped.
   'version',
@@ -394,7 +423,7 @@ function nearestKey(key: string, allowed: readonly string[]): string | null {
 
 function parseRuntime(raw: unknown): Result<RuntimeBlock> {
   if (raw === undefined) return { ok: true, value: { ...DEFAULT_RUNTIME } };
-  if (!isPlainObject(raw) || !nonEmptyString(raw.kind)) {
+  if (!isPlainObject(raw) || (!nonEmptyString(raw.kind) && !('delegate' in raw))) {
     return { ok: false, reason: 'runtime-invalid', detail: 'expected an object with a kind' };
   }
   const unknown = Object.keys(raw).find((key) => !(RUNTIME_KEYS as readonly string[]).includes(key));
@@ -402,7 +431,8 @@ function parseRuntime(raw: unknown): Result<RuntimeBlock> {
     const near = nearestKey(unknown, RUNTIME_KEYS);
     return { ok: false, reason: 'unknown-key', detail: near === null ? `runtime.${unknown}` : `runtime.${unknown}; did you mean ${near}?` };
   }
-  return { ok: true, value: { ...raw, kind: raw.kind } };
+  const kind = nonEmptyString(raw.kind) ? raw.kind : isDelegateKind(raw.delegate) ? delegateBaseKind(raw.delegate) : 'native';
+  return { ok: true, value: { ...raw, kind } };
 }
 
 function parseBudget(raw: unknown): Result<Budget> {
@@ -592,7 +622,33 @@ export function collectDefinition(text: string): DefinitionCheck {
   const body = (match[2] ?? '').trim();
   if (body === '') refuse('empty-body');
 
-  const runtime = take(parseRuntime(raw.runtime));
+  let runtime = take(parseRuntime(raw.runtime));
+  let executorDelegate: unknown = undefined;
+  if (raw.executor !== undefined) {
+    if (!isPlainObject(raw.executor)) {
+      refuse('executor-invalid', 'expected an object with delegate');
+    } else {
+      for (const key of Object.keys(raw.executor)) {
+        if (key !== 'delegate') refuse('unknown-key', `executor.${key}`);
+      }
+      executorDelegate = raw.executor.delegate;
+    }
+  }
+  let delegate: DelegateKind | null = null;
+  let delegateInvalid = false;
+  for (const value of [raw.delegate, executorDelegate, isPlainObject(raw.runtime) ? raw.runtime.delegate : undefined]) {
+    if (value === undefined || value === null) continue;
+    if (!isDelegateKind(value)) {
+      if (!delegateInvalid) refuse('delegate-invalid', `expected one of ${DELEGATE_KINDS.join(', ')}`);
+      delegateInvalid = true;
+      continue;
+    }
+    if (delegate === null) delegate = value;
+  }
+  if (delegate !== null && runtime !== null) {
+    if (raw.runtime === undefined) runtime = { kind: delegateBaseKind(delegate) };
+    runtime = { ...runtime, kind: raw.runtime === undefined ? delegateBaseKind(delegate) : runtime.kind, delegate };
+  }
   const budget = take(parseBudget(raw.budget));
   const delivery = take(parseDelivery(raw.delivery));
   // does: tell sends nothing, and a delivery key beside it would name a second policy.
@@ -715,7 +771,9 @@ export function collectDefinition(text: string): DefinitionCheck {
       specFolder: strings.spec_folder ?? null,
       specValidate: raw.spec_validate === true,
       ...(pullRequest !== null ? { pullRequest } : {}),
-      ...(raw.runtime === undefined ? { runtimeUndeclared: true as const } : {}),
+      ...(delegate !== null ? { delegate } : {}),
+      ...(delegate !== null && raw.executor !== undefined ? { executor: { delegate } } : {}),
+      ...(raw.runtime === undefined && delegate === null ? { runtimeUndeclared: true as const } : {}),
       body,
     },
   };

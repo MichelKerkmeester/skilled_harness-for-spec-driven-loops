@@ -18,7 +18,7 @@ import {
   parseExecutorConfig,
   resolveSandboxMode,
 } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
-import { RUNTIME_KEYS, resolveIsolation } from './definition.js';
+import { RUNTIME_KEYS, delegateBaseKind, delegateOf, resolveIsolation } from './definition.js';
 import { READABLE_LOG_FORMATS } from './dispatch.js';
 import { SEATBELT_UNAVAILABLE, kindMayBeConfined } from './seatbelt.js';
 
@@ -43,7 +43,7 @@ const SANDBOX_VALUES: readonly SandboxMode[] = ['read-only', 'workspace-write', 
 const READ_ONLY_GATE_SURFACES = new Set(['permission-mode', 'tool-allowlist', 'permission-config']);
 
 /** Runtime keys the runner forwards to the executor config: every key the parser allows past `kind`, so the two never drift. */
-const FORWARDED_RUNTIME_KEYS = RUNTIME_KEYS.filter((key) => key !== 'kind');
+const FORWARDED_RUNTIME_KEYS = RUNTIME_KEYS.filter((key) => key !== 'kind' && key !== 'delegate');
 
 // A body that hands a deep-loop command an executor names the kind the workflow
 // then treats as itself. A kind that differs from the bot's own would start that
@@ -114,7 +114,7 @@ export function kindConfinable(kind: ExecutorKind, sandbox: SandboxMode): boolea
  *   `executor-runtime-mismatch`, `posture-unhonorable` or `seatbelt-unavailable`.
  */
 export function validatePosture(
-  definition: Pick<BotDefinition, 'posture' | 'runtime' | 'budget' | 'runtimeUndeclared'> & { readonly body?: string },
+  definition: Pick<BotDefinition, 'posture' | 'runtime' | 'budget' | 'runtimeUndeclared'> & { readonly body?: string; readonly delegate?: unknown },
   config: Pick<RepoConfig, 'defaultIsolation' | 'allowedExecutorKinds'> & { readonly seatbelt?: SeatbeltMode },
   access: { fullAccess: boolean } = { fullAccess: false },
   platform: NodeJS.Platform = process.platform,
@@ -124,7 +124,9 @@ export function validatePosture(
   const isolation = resolveIsolation(definition, config);
   if (!isolation.ok) return isolation;
 
-  const kind = definition.runtime.kind;
+  const delegate = delegateOf(definition);
+  let kind = definition.runtime.kind;
+  if (delegate !== null && (!isExecutorKind(kind) || kind === 'native')) kind = delegateBaseKind(delegate);
   if (!isExecutorKind(kind)) return { ok: false, reason: 'executor-kind-unknown', detail: kind };
   if (kind === 'native') {
     // The parse fills native for a file with no runtime block, and a refusal naming a kind the author never wrote would send them looking for it.
@@ -152,23 +154,27 @@ export function validatePosture(
   const requested = resolveSandboxMode(declared as SandboxMode | null);
   // A definition cannot grant itself full access: only the operator's install-time flag can.
   const sandbox: SandboxMode = requested === 'danger-full-access' && !access.fullAccess ? 'workspace-write' : requested;
-  // A gate-only kind's write run is admitted only because the wrapper confines it, and
-  // only where a seatbelt exists: a host without one refuses rather than run unconfined.
-  const confine = config.seatbelt === 'required' && kindConfinable(kind, sandbox);
-  if (!confine && !kindHonorsSandbox(kind, sandbox)) {
-    const honoring = kindsHonoring(sandbox);
-    return {
-      ok: false,
-      reason: 'posture-unhonorable',
-      detail: `${kind} cannot honor sandbox ${sandbox}; kinds that can: ${honoring.length > 0 ? honoring.join(', ') : 'none'}`,
-    };
-  }
-  if (confine && platform !== 'darwin') {
-    return {
-      ok: false,
-      reason: SEATBELT_UNAVAILABLE,
-      detail: `${kind} needs the macOS seatbelt wrapper to honor sandbox ${sandbox}, and this host is ${platform}`,
-    };
+  // A delegated run starts in the vendor's sandbox, so the host sandbox gate does not apply to it.
+  let confine = false;
+  if (delegate === null) {
+    // A gate-only kind's write run is admitted only because the wrapper confines it, and
+    // only where a seatbelt exists: a host without one refuses rather than run unconfined.
+    confine = config.seatbelt === 'required' && kindConfinable(kind, sandbox);
+    if (!confine && !kindHonorsSandbox(kind, sandbox)) {
+      const honoring = kindsHonoring(sandbox);
+      return {
+        ok: false,
+        reason: 'posture-unhonorable',
+        detail: `${kind} cannot honor sandbox ${sandbox}; kinds that can: ${honoring.length > 0 ? honoring.join(', ') : 'none'}`,
+      };
+    }
+    if (confine && platform !== 'darwin') {
+      return {
+        ok: false,
+        reason: SEATBELT_UNAVAILABLE,
+        detail: `${kind} needs the macOS seatbelt wrapper to honor sandbox ${sandbox}, and this host is ${platform}`,
+      };
+    }
   }
 
   // A child that asks a question and exits 0 must park, so a kind whose

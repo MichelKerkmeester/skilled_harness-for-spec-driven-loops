@@ -21,10 +21,12 @@ import { buildIntakeLabel, parseLabel } from '../lib/label.js';
 import { defaultRepoConfig } from '../lib/repo-config.js';
 import { enqueueRequest, queueFolders, queuePaths } from '../lib/request-queue.js';
 import { buildRequest, eventDigest } from '../lib/request-record.js';
+import { pullRequestLine, readRunRecord, writeRunRecord } from '../lib/run-record.js';
 import { setSecret } from '../lib/secrets.js';
 import { identityStatePaths, installFile, userStateRoot } from '../lib/state-root.js';
 import { setSwitch } from '../lib/switches.js';
 import { botWorld, IDENTITY, writeBot } from './runner-support.js';
+import { writeRecord } from './status-support.js';
 import { cleanupTemp, isolatedEnv, tempDir, tempRepo, tempSkilledTree, writeConfig } from './support.js';
 
 import type { IntakeProvider } from '../lib/event-adapters.js';
@@ -393,6 +395,76 @@ describe('WF-09 github verifies raw bytes and limits the body', () => {
     });
     expect(answer.status).toBe(401);
     expect(answer.body.reason).toBe('intake-signature-invalid');
+  });
+});
+
+describe('delegated pull_request maps to the run on its head branch', () => {
+  /** Write one delegated run record whose vendor branch is the branch it reports. */
+  function delegatedRun(world: BotWorld, runId: string, branch: string): void {
+    const base = writeRecord(world.stateRoot, {
+      identity: IDENTITY,
+      botId: 'delegate-claude',
+      runId,
+      dispatchedAt: '2026-12-01T11:00:00.000Z',
+      repositoryPath: world.checkoutRoot,
+      skilledTree: world.skilledTree,
+      delivery: [{ channel: 'local-only', target: 'local', state: 'not-attempted', evidence: null }],
+    });
+    const written = writeRunRecord(world.stateRoot, {
+      ...base,
+      evidence: {
+        ...base.evidence,
+        branch,
+        vendorTaskId: 'session_01FAKECLOUDSPIKE0001',
+        vendorUrl: 'https://claude.ai/code/session_01FAKECLOUDSPIKE0001',
+        vendorBranch: branch,
+        pullRequest: { state: 'pending', reason: null, detail: null, branch, base: 'main', pushed: false, number: null, url: null },
+      },
+    });
+    if (!written.ok) throw new Error(`${written.reason} ${written.detail ?? ''}`);
+  }
+
+  function readDelegated(world: BotWorld, runId: string) {
+    const read = readRunRecord(world.stateRoot, IDENTITY, runId);
+    if (!read.ok) throw new Error(read.reason);
+    return read.value.record;
+  }
+
+  const headers = {
+    'x-github-event': 'pull_request',
+    'x-github-delivery': '72d3162e-cc78-11e3-81ab-4c9367dc0958',
+  };
+
+  it('adds the pull request URL to the matching delegated run and leaves another branch alone', () => {
+    const w = eventWorld();
+    delegatedRun(w, 'run-match', 'fix-parser');
+    delegatedRun(w, 'run-other', 'fix-other');
+    const body = fixture('github-pull-request.json');
+    const answer = handleIntakeEvent(contextFor(w, 'github'), body, { ...headers, 'x-hub-signature-256': `sha256=${sign(body)}` });
+    expect(answer.status).toBe(200);
+    expect(answer.body.event).toBe('pull_request');
+
+    const matched = readDelegated(w, 'run-match');
+    expect(matched.evidence.pullRequest).toMatchObject({
+      state: 'opened',
+      number: 7,
+      branch: 'fix-parser',
+      url: 'https://github.com/acme/tool/pull/7',
+    });
+    expect(pullRequestLine(matched.evidence.pullRequest!)).toBe('pr: opened #7 https://github.com/acme/tool/pull/7');
+
+    const untouched = readDelegated(w, 'run-other');
+    expect(untouched.evidence.pullRequest).toMatchObject({ state: 'pending', number: null, url: null });
+  });
+
+  it('changes no run when the opened pull request head branch matches none of them', () => {
+    const w = eventWorld();
+    delegatedRun(w, 'run-unmatched', 'fix-other');
+    const before = JSON.stringify(readDelegated(w, 'run-unmatched'));
+    const body = fixture('github-pull-request.json');
+    const answer = handleIntakeEvent(contextFor(w, 'github'), body, { ...headers, 'x-hub-signature-256': `sha256=${sign(body)}` });
+    expect(answer.status).toBe(200);
+    expect(JSON.stringify(readDelegated(w, 'run-unmatched'))).toBe(before);
   });
 });
 

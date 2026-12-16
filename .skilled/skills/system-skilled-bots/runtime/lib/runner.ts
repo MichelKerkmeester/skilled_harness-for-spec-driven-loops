@@ -52,7 +52,7 @@ import { decideApproval } from './approval-ladder.js';
 import { approveDefinition, checkApproval, digestOf, driftedFiles, unpinnedReferenceReads } from './approval.js';
 import { resolveApps, restoreTreeUtcpConfig, UTCP_CONFIG_NAME, writeRunUtcpConfig } from './apps.js';
 import { CHAT_SOURCE } from './conversation.js';
-import { definitionPath, parseDefinition, readAgentsFile } from './definition.js';
+import { definitionPath, delegateOf, parseDefinition, readAgentsFile } from './definition.js';
 import { deliverRecord, resolveDeliveryEntries } from './delivery.js';
 import {
   buildBotPrompt,
@@ -99,7 +99,7 @@ import { SCHEDULED_FIRE_ENV } from './plist-render.js';
 import { validatePosture } from './posture.js';
 import { CONFIG_CHANGED, CONFIG_CHANGED_NOTICE_SUFFIX, configBaseline, deliverPullRequest, readConfigBaseline, removeConfigBaseline, sharedConfigChanges, sweepConfigBaselines, writeConfigBaseline } from './pull-request.js';
 import { markProcessStopping, processStopping } from './process-stop.js';
-import { readRepoConfig } from './repo-config.js';
+import { delegateEnabled, readRepoConfig } from './repo-config.js';
 import { enqueueRequest } from './request-queue.js';
 import { buildRequest } from './request-record.js';
 import { openResultLedger, resultEventKey, sendResultEvent } from './result-ledger.js';
@@ -1738,6 +1738,14 @@ async function runSeeded(
     return refusalRecord(context.stateRoot, seed, 'definition-malformed', detail, null, null);
   }
 
+  const delegateKind = delegateOf(definition);
+  if (delegateKind !== null) {
+    if (!delegateEnabled(context.config)) {
+      return refusalRecord(context.stateRoot, seed, 'delegate-disabled', `${delegateKind} needs delegate.enabled: true in bots/config.json`, null, null);
+    }
+    seed.evidence = { ...seed.evidence, vendorTaskId: null, vendorUrl: null, vendorBranch: null, vendorState: null };
+  }
+
   if (request.kind === 'manual') {
     // A manual run still approves a drifted definition, but never unseen: the operator is told
     // which files changed and the run's evidence keeps it, since an edited precheck or
@@ -2409,6 +2417,13 @@ async function runSeeded(
           : {}),
         // The posture already decided the boundary, so dispatch only wraps what it was handed.
         ...(posture.value.posture.confinement !== undefined ? { confinement: posture.value.posture.confinement } : {}),
+        ...(delegateKind !== null
+          ? {
+              delegate: delegateKind,
+              delegateMaxMs: definition.budget.maxDurationMinutes * minuteMs,
+              delegateBranch: branch,
+            }
+          : {}),
         boundSeconds,
         boundIsBudget,
         stateLogPath: join(evidence.ledgerDir as string, 'state.jsonl'),
@@ -2456,6 +2471,21 @@ async function runSeeded(
     // the queue gives it. A repeated tool error stays stuck even when a provider word shows up elsewhere in the output.
     const providerKept = why?.reason === STUCK_REPEATING_ERROR && stuckByExecutor && outcome.reason === PROVIDER_UNAVAILABLE;
     if (why !== null && !providerKept) outcome = { ...outcome, clean: false, reason: why.reason, class: why.class, detail: why.detail };
+
+    const delegated = outcome.delegate;
+    if (delegated !== undefined) {
+      seed.evidence = {
+        ...seed.evidence,
+        vendorTaskId: delegated.id,
+        vendorUrl: delegated.url,
+        vendorBranch: delegated.branch ?? branch ?? seed.evidence.branch ?? null,
+        vendorState: delegated.state,
+      };
+      if (delegated.state === 'unavailable') {
+        settleUnusedTree(seed, tree, parkedTree !== null && parkedTree.value !== null, context.checkoutRoot, env);
+        return refusalRecord(context.stateRoot, seed, 'delegate-unavailable', delegated.reason ?? outcome.detail ?? 'vendor CLI unavailable', null, nonce);
+      }
+    }
 
     // The builder resolved the agent a read-only OpenCode child would run and found a
     // write action left open, so no child was started: a refusal, not a failed run.
@@ -2804,7 +2834,20 @@ async function runSeeded(
     // An opted-in bot's completed work becomes a pull request before its tree is settled, because
     // the push reads the tree's refs. Whatever the step meets, the run keeps its own exit.
     const pullRequest = definition.pullRequest;
-    if (pullRequest !== undefined) {
+    if (delegateKind !== null) {
+      const pending: PullRequestEvidence = {
+        state: 'pending',
+        reason: null,
+        detail: null,
+        branch: seed.evidence.vendorBranch ?? seed.evidence.branch ?? null,
+        base: pullRequest?.base ?? '',
+        pushed: false,
+        number: null,
+        url: null,
+      };
+      seed.evidence = { ...seed.evidence, pullRequest: pending };
+      observe(seed, 'pull-request', 'pending', { reason: null, number: null });
+    } else if (pullRequest !== undefined) {
       const base = pullRequest.base;
       let pull: PullRequestEvidence;
       if (result.kind !== 'completed') {

@@ -8,17 +8,19 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/008-vendor-sandbox-delegate"
-    last_updated_at: "2026-12-12T20:30:00Z"
-    last_updated_by: "claude-opus-5-5"
-    recent_action: "Authored the acceptance criteria for this phase"
-    next_safe_action: "Build the phase in its own worktree, then meet each criterion"
+    last_updated_at: "2026-12-16T09:40:00Z"
+    last_updated_by: "opencode-worker"
+    recent_action: "Built the delegated executor and met every criterion with observed test evidence"
+    next_safe_action: "Review and merge into the integration branch"
     blockers: []
-    key_files: []
+    key_files:
+      - ".skilled/skills/system-skilled-bots/runtime/lib/delegate.ts"
+      - ".skilled/skills/system-skilled-bots/runtime/tests/delegate.vitest.ts"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-      session_id: "plan-022-008"
+      session_id: "build-022-008"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -38,8 +40,8 @@ _memory:
 
 **Packet:** 008-vendor-sandbox-delegate
 **Level:** 2
-**Status:** Draft
-**Date:** 2026-12-12
+**Status:** Complete
+**Date:** 2026-12-16
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -51,13 +53,13 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver |
 |-------|-----|---------------------|--------------|--------|--------|
-| AC-001 | REQ-001 | Given the claude fake, When the delegated bot runs, Then the record holds the id and URL and ends finished | `(cd $R && npx vitest run tests/delegate.vitest.ts)` prints 0 failed, the claude case included | Unmet | - |
-| AC-002 | REQ-002 | Given the codex fake, When the delegated bot runs, Then the record holds the task id and ends finished | The codex case prints 0 failed | Unmet | - |
-| AC-003 | REQ-003 | Given a fake stuck in running, When the bound passes, Then the run ends timeout and the lease is free | The timeout case prints 0 failed with a fake clock | Unmet | - |
-| AC-004 | REQ-004 | Given a recorded delegated run, When a matching and an unmatched event arrive, Then only the match updates | `(cd $R && npx vitest run tests/event-intake.vitest.ts)` prints 0 failed, both cases included | Unmet | - |
-| AC-005 | REQ-005 | Given each vendor argv, When asserted, Then no bypass flag and no foreign provider appear | The argv case prints 0 failed | Unmet | - |
-| AC-006 | REQ-006 | Given no switch, When the bot runs, Then it is refused and the fake records no call | The disabled case prints 0 failed | Unmet | - |
-| AC-007 | REQ-007 | Given an existing fixture bot, When it runs, Then the dispatch suite is unchanged | `(cd $R && npx vitest run tests/runner.vitest.ts)` prints 0 failed unchanged | Unmet | - |
+| AC-001 | REQ-001 | Given the claude fake, When the delegated bot runs, Then the record holds the id and URL and ends finished | `(cd $R && npx vitest run tests/delegate.vitest.ts)` prints 0 failed, the claude case included. Observed: 13 passed (13), exit 0; "claude-cloud: records the vendor session id and URL and ends finished with pr pending" passed, recording `session_01FAKECLOUDSPIKE0001` and `https://claude.ai/code/session_01FAKECLOUDSPIKE0001` with `pr: pending` and an empty lease folder | Met | - |
+| AC-002 | REQ-002 | Given the codex fake, When the delegated bot runs, Then the record holds the task id and ends finished | The codex case prints 0 failed. Observed: "codex-cloud: starts with codex exec --cloud, records the task id and URL and ends finished" passed, recording `task_e_fakecloudspike0001` and `https://chatgpt.com/codex/tasks/task_e_fakecloudspike0001` with `pr: pending` and an empty lease folder | Met | - |
+| AC-003 | REQ-003 | Given a fake stuck in running, When the bound passes, Then the run ends timeout and the lease is free | The timeout case prints 0 failed with a fake clock. Observed: the claude and codex timeout cases passed with `minuteMs: 100`, and "timeout: ends at the poll bound with a fake clock when the reply never appears" passed with `now`/`sleep` seams, `state: "timeout"`, `polls: 2`, `now: 30000`; `leases(world)` was empty after each | Met | - |
+| AC-004 | REQ-004 | Given a recorded delegated run, When a matching and an unmatched event arrive, Then only the match updates | `(cd $R && npx vitest run tests/event-intake.vitest.ts)` prints 0 failed, both cases included. Observed: 48 passed (48), exit 0; the matching `fix-parser` event wrote `pr: opened #7 https://github.com/acme/tool/pull/7` and a delivered `pull-request` entry to that run, leaving the other branch pending; the unmatched event left the record byte-for-byte unchanged | Met | - |
+| AC-005 | REQ-005 | Given each vendor argv, When asserted, Then no bypass flag and no foreign provider appear | The argv case prints 0 failed. Observed: both argv/env cases passed; claude argv carried `--cloud=<task>` and `--output-format json`, codex argv began `exec --cloud`, carried `--env=env-fake`, `--` and the task, with no retired `cloud` subcommand, no provider/model/DevPass flag, no bypass flag, and no GitHub token or helper in the child environment | Met | - |
+| AC-006 | REQ-006 | Given no switch, When the bot runs, Then it is refused and the fake records no call | The disabled case prints 0 failed. Observed: "disabled: refuses delegate-disabled and starts no vendor binary when the switch is absent or false" passed for absent and false; the probe recorded no call, the outcome was refused `delegate-disabled`, and no lease was held | Met | - |
+| AC-007 | REQ-007 | Given an existing fixture bot, When it runs, Then the dispatch suite is unchanged | `(cd $R && npx vitest run tests/runner.vitest.ts)` prints 0 failed unchanged. Observed: 98 passed (98), 0 failed, exit 0, with `tests/runner.vitest.ts` unmodified | Met | - |
 
 ### Status values
 
@@ -82,7 +84,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-Every row is Unmet until the phase is built in its own worktree and each criterion's command prints the stated result there.
+Every row is Met in worktree `750-r022-008` on 2026-12-16, each by a case observed passing in the named test file. The whole bots vitest suite is the coordinator's merge gate under the builder brief, so this phase ran the named acceptance files plus `tests/command-assets.vitest.ts` and `tests/cli-golden-output.vitest.ts`.
 <!-- /ANCHOR:closure -->

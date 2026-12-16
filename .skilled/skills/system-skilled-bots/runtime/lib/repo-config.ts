@@ -62,6 +62,12 @@ export interface NeedsYouConfig {
   expiryDays: number;
 }
 
+/** The repository's vendor delegation switch. */
+export interface DelegateConfig {
+  /** Whether a bot in this repository may hand its task to a vendor cloud sandbox. Absent reads as false. */
+  enabled: boolean;
+}
+
 /** The GitHub App a run pushes as: which App, which installation, and where its key and API live. */
 export interface GithubConfig {
   /** The App id, or its client id, that signs as the JWT issuer. */
@@ -102,6 +108,8 @@ export interface RepoConfig {
   github?: GithubConfig;
   /** The seatbelt wrapper's mode. Absent means `off`, so every run behaves as it did before the key. */
   seatbelt?: SeatbeltMode;
+  /** The delegate switch. Absent is off, so no delegated bot runs until the operator turns it on. */
+  delegate?: DelegateConfig;
 }
 
 /** The shape of sk-code's repository-identity.cjs, imported and never copied. */
@@ -163,6 +171,7 @@ const TOP_LEVEL_KEYS = new Set([
   'drainLanes',
   'github',
   'seatbelt',
+  'delegate',
 ]);
 
 /** The most bots one drain pass may run side by side. */
@@ -238,6 +247,20 @@ function isApiBase(value: unknown): value is string {
   if (url.protocol === 'https:') return true;
   const host = url.hostname;
   return url.protocol === 'http:' && (host === '[::1]' || (isIP(host) === 4 && host.startsWith('127.')));
+}
+
+/** Whether the repository config lets a bot delegate its run to a vendor sandbox. */
+export function delegateEnabled(config: Pick<RepoConfig, 'delegate'>): boolean {
+  return config.delegate?.enabled === true;
+}
+
+function readDelegateBlock(raw: unknown): Result<DelegateConfig> {
+  if (!isPlainObject(raw)) return invalid('delegate', 'expected an object');
+  for (const key of Object.keys(raw)) {
+    if (key !== 'enabled') return { ok: false, reason: 'unknown-key', detail: `delegate.${key}` };
+  }
+  if (typeof raw.enabled !== 'boolean') return invalid('delegate.enabled', 'expected true or false');
+  return { ok: true, value: { enabled: raw.enabled } };
 }
 
 function readGithubBlock(raw: unknown): Result<GithubConfig> {
@@ -367,6 +390,12 @@ export function parseRepoConfig(raw: unknown): Result<RepoConfig> {
       return invalid('seatbelt', `expected one of ${SEATBELT_MODES.join(', ')}`);
     }
     config.seatbelt = mode as SeatbeltMode;
+  }
+
+  if ('delegate' in raw) {
+    const block = readDelegateBlock(raw.delegate);
+    if (!block.ok) return block;
+    config.delegate = block.value;
   }
 
   if ('skilledTree' in raw) {
