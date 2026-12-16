@@ -1,0 +1,108 @@
+#!/bin/sh
+# Fake `claude` for the cloud spike harness. It answers only the cloud-session
+# calls, with the shapes the Claude Code docs publish: `{ok, session_id, url}`
+# with --output-format json, and the `Session ID:` and `View:` lines without it.
+#
+# `--cloud <task>` starts a session. `--cloud <session_id>` queues a follow-up
+# into that session. When BOTS_SPIKE_REPLY_DIR is set, a start also writes
+# `<session_id>.txt` there, standing in for the Stop hook a real cloud session
+# runs when its turn ends.
+#
+# Like a strict option parser, it reads a separate value that starts with `-`
+# as a flag, not as the task, so only `--cloud=<task>` carries such a task.
+#
+# Test switches: FAKE_CLOUD_FAIL=1 exits 1 with an error line on stderr, as a
+# disabled organization policy does. FAKE_CLOUD_NO_REPLY=1 starts a session
+# that never finishes. FAKE_CLOUD_BAD_ID=1 exits 0 but prints a session id
+# with characters no real id has. FAKE_CLOUD_HANG=1 prints the started
+# session, then hangs as a slow upload would, until the harness kills it.
+# FAKE_CLOUD_BACKGROUND=1 leaves a helper holding stdout open after the fake
+# exits, so only a process-group kill closes the pipe.
+# FAKE_CLOUD_EXIT=<code> prints the started session, then exits with that code,
+# and FAKE_CLOUD_CRASH=1 prints it, then dies by SIGSEGV, as a CLI that fails
+# after the session was created would. FAKE_CLOUD_REFUSE=1 prints the
+# `ok: false` line the docs give for a failed session creation and exits 1.
+# FAKE_PROBE_FILE=<path> writes the task it received and whether the trigger
+# token reached it. FAKE_CHILD_PID_FILE=<path> records the fake's own pid.
+set -eu
+
+if [ -n "${FAKE_CHILD_PID_FILE:-}" ]; then
+  printf '%s\n' "$$" > "$FAKE_CHILD_PID_FILE"
+fi
+if [ -n "${FAKE_CLOUD_BACKGROUND:-}" ]; then
+  # The helper inherits stdout and outlives this script unless its group is killed.
+  sleep 30 &
+fi
+
+cloud=""
+format="text"
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --cloud=*)
+      cloud="${1#--cloud=}"
+      shift
+      ;;
+    --cloud)
+      [ "$#" -ge 2 ] || { echo "Error: --cloud needs a task or a session id" >&2; exit 1; }
+      case "$2" in
+        -*) echo "Error: --cloud needs a task or a session id, got the flag $2" >&2; exit 1 ;;
+      esac
+      cloud="$2"
+      shift 2
+      ;;
+    --output-format)
+      [ "$#" -ge 2 ] || { echo "Error: --output-format needs a value" >&2; exit 1; }
+      format="$2"
+      shift 2
+      ;;
+    *)
+      shift
+      ;;
+  esac
+done
+
+if [ -n "${FAKE_CLOUD_FAIL:-}" ]; then
+  echo "Error: Cloud sessions are disabled by your organization's policy." >&2
+  exit 1
+fi
+[ -n "$cloud" ] || { echo "Error: this fake answers only --cloud calls" >&2; exit 1; }
+if [ -n "${FAKE_PROBE_FILE:-}" ]; then
+  printf 'task=%s\ntoken=%s\n' "$cloud" "${BOTS_SPIKE_ROUTINE_TOKEN:+present}" > "$FAKE_PROBE_FILE"
+fi
+if [ -n "${FAKE_CLOUD_REFUSE:-}" ]; then
+  printf '{"ok":false,"error":"Session creation failed"}\n'
+  exit 1
+fi
+if [ -n "${FAKE_CLOUD_BAD_ID:-}" ]; then
+  printf '{"ok":true,"session_id":"../session 01FAKE","url":"https://claude.ai/code/session_01FAKEBADID"}\n'
+  exit 0
+fi
+
+case "$cloud" in
+  session_*|cse_*)
+    session="$cloud"
+    ;;
+  *)
+    session="session_01FAKECLOUDSPIKE0001"
+    if [ -n "${BOTS_SPIKE_REPLY_DIR:-}" ] && [ -z "${FAKE_CLOUD_NO_REPLY:-}" ]; then
+      printf 'done\n' > "$BOTS_SPIKE_REPLY_DIR/$session.txt"
+    fi
+    ;;
+esac
+url="https://claude.ai/code/$session"
+
+if [ "$format" = "json" ]; then
+  printf '{"ok":true,"session_id":"%s","url":"%s"}\n' "$session" "$url"
+else
+  printf 'Sent to cloud session.\nSession ID: %s\nView: %s?from=cli&m=0\n' "$session" "$url"
+fi
+if [ -n "${FAKE_CLOUD_CRASH:-}" ]; then
+  kill -s SEGV "$$"
+fi
+if [ -n "${FAKE_CLOUD_EXIT:-}" ]; then
+  exit "$FAKE_CLOUD_EXIT"
+fi
+if [ -n "${FAKE_CLOUD_HANG:-}" ]; then
+  # exec, so the kill reaches the sleeping process and no orphan holds the output pipe open.
+  exec sleep 30
+fi

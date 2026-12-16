@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.114.0
+version: 1.2.115.0
 ---
 
 # Skilled Bots User Guide
@@ -180,7 +180,7 @@ A bot that parks a question adds a second row, `needs-you`, with the item id, th
 
 ## 3. WRITE A BOT
 
-A `BOT.md` carries one frontmatter key per decision. The key set is closed at 24 names: `id`, `alias`, `trigger`, `routine`, `runtime`, `budget`, `enabled`, `memory`, `cursor`, `recovery`, `delivery`, `isolation`, `sandbox`, `secrets`, `apps`, `skills`, `precheck`, `postcheck`, `stall_minutes`, `stuck_repeats`, `max_output_mib`, `catch_up`, `spec_folder` and `version`. A name outside the list is refused with the bare name as the detail:
+A `BOT.md` carries one frontmatter key per decision. The key set is closed at 25 names: `id`, `alias`, `trigger`, `routine`, `runtime`, `budget`, `enabled`, `memory`, `cursor`, `recovery`, `delivery`, `delegate`, `isolation`, `sandbox`, `secrets`, `apps`, `skills`, `precheck`, `postcheck`, `stall_minutes`, `stuck_repeats`, `max_output_mib`, `catch_up`, `spec_folder` and `version`. A name outside the list is refused with the bare name as the detail:
 
 ```text
 FAIL: definition.unknown-key: bots/digest/BOT.md: unknown-key (maxTokens)
@@ -191,7 +191,7 @@ This section takes the decisions one at a time and names the refusal you meet wh
 - `enabled` defaults to `true`. With `false` and an installed schedule, `bots enable` refuses `bots: definition-disabled: digest's BOT.md says enabled: false` and exits 4. With no installed schedule, `bots enable` still approves the definition and clears the `disabled` switch. A hand-typed `bots run` still runs.
 - `cursor` is covered in 3.8.
 - `spec_folder` holds a non-empty string, refused `FAIL: definition.spec_folder-invalid: bots/digest/BOT.md: spec_folder-invalid (expected a non-empty string)`. The child reads `Bound spec folder: <path>. Treat it as the answer to the spec folder question.`, or `Bound spec folder: none. Write no spec documents.` when the key is absent.
-- Three more refusals name a setting that would run nothing. A runtime key other than `kind`, `model`, `reasoningEffort` and `serviceTier` is refused `unknown-key` as `runtime.<key>`, with `did you mean <key>?` when an allowed key is close. A `git-hook` bot fails `trigger.git-hook-disabled` until `bots/config.json` sets `gitHookTrigger` to true. A `spec_folder` fails `spec-folder-missing` unless it is a folder under `specs/` that holds `spec.md`, and an absolute path, a `..` segment or a control character is refused `spec_folder-invalid` at parse.
+- Three more refusals name a setting that would run nothing. A runtime key other than `kind`, `model`, `reasoningEffort`, `serviceTier` and `delegate` is refused `unknown-key` as `runtime.<key>`, with `did you mean <key>?` when an allowed key is close. A `git-hook` bot fails `trigger.git-hook-disabled` until `bots/config.json` sets `gitHookTrigger` to true. A `spec_folder` fails `spec-folder-missing` unless it is a folder under `specs/` that holds `spec.md`, and an absolute path, a `..` segment or a control character is refused `spec_folder-invalid` at parse.
 - `version` holds `X.Y.Z.W`, refused `FAIL: definition.version-invalid: bots/digest/BOT.md: version-invalid (expected X.Y.Z.W)`. It describes the file and not the bot, so it is checked and dropped.
 
 `alias` gives the bot a nickname. It takes the id's characters, lowercase letters, digits and hyphens, at most 32, and anything else is refused `alias-invalid`. The CLI reply, the working and waiting notices, the chat loop and the terminal chat show it in place of the id, and `@<alias>` addresses the bot wherever `@<id>` does. It must be unique in the checkout and equal no bot id, or the checker prints `FAIL: duplicate-alias: bots/<id>/BOT.md reuses alias <alias> from bots/<other>/BOT.md` or `FAIL: alias-id-clash: bots/<id>/BOT.md: alias <alias> is the id of another bot`. An id always wins, and a message to an alias two bots share is refused `alias-ambiguous`. Run records, memory and approvals stay keyed by the id.
@@ -1949,7 +1949,7 @@ One limit shapes every recipe below, so read it first. A bot cannot start, queue
 
 The thirteen `Yes` rows are the parts you build with. The two `No` rows are the shapes people ask for first. A standing grant covers one kind of action for a while, and a workflow file chains bots from the drain.
 
-A `BOT.md` holds twenty-four frontmatter keys and none of them names a second bot: `id`, `alias`, `trigger`, `routine`, `runtime`, `budget`, `enabled`, `memory`, `cursor`, `recovery`, `delivery`, `isolation`, `sandbox`, `secrets`, `apps`, `skills`, `precheck`, `postcheck`, `stall_minutes`, `stuck_repeats`, `max_output_mib`, `catch_up`, `spec_folder` and `version`. A key outside that set is refused `unknown-key`. A workflow is not a `BOT.md` key at all: it is a separate file at `bots/<workflow-id>.workflow.yaml`.
+A `BOT.md` holds twenty-five frontmatter keys and none of them names a second bot: `id`, `alias`, `trigger`, `routine`, `runtime`, `budget`, `enabled`, `memory`, `cursor`, `recovery`, `delivery`, `delegate`, `isolation`, `sandbox`, `secrets`, `apps`, `skills`, `precheck`, `postcheck`, `stall_minutes`, `stuck_repeats`, `max_output_mib`, `catch_up`, `spec_folder` and `version`. A key outside that set is refused `unknown-key`. A workflow is not a `BOT.md` key at all: it is a separate file at `bots/<workflow-id>.workflow.yaml`.
 
 The refusal is the same for every verb that would change another bot's state. `answer`, `enable`, `skill`, `run`, `disable`, `pause`, `resume`, `stop`, `enqueue`, `drain` and `schedule` print `bots: child-write-refused` and exit 2 when they are called from inside a run. `setup`, `intake`, `grants`, `workflow approve`, `channel`, `remember`, `chat`, `status --unregister`, `status --rebuild` and `secret` add their own detail after the same name, such as `bots: child-write-refused: remember runs no write inside a bot run`. `intake` is refused by its own check first, so it always prints the detail form. The read forms stay open, so a bot can still read `bots status`, `bots status --json`, `bots status --all`, `bots inbox`, `bots remember --list`, `bots chat --transcript`, `bots chat --list`, `bots chat --search`, `bots secret list`, `bots channel list` and `bots workflow check`. `bots grants list` is refused, list form included.
 
@@ -2876,6 +2876,30 @@ A refused or failed step never changes the run's own outcome, and the commits st
 | `pr-failed: github-unconfigured` | `bots/config.json` has no `github` block | Add the block from section 9.4 |
 | `pr-failed: github-app-key-missing` and the other mint causes | No token could be minted | See the mint causes in section 9.4 |
 | `pr-failed: pr-step-threw: <message>` | The step itself broke, such as a token file that could not be written | Read the message. The run's own outcome stands |
+
+### 9.6 Delegate a run to a vendor cloud sandbox
+
+A PR-only bot with no secrets can hand its task to Claude Code cloud or Codex cloud instead of starting a local executor. Delegation is per bot and off until you turn it on. It suits a bot whose work becomes a pull request through the vendor's own GitHub connection; bots keeps the schedule, chat, approvals, inbox and records, and never passes a GitHub credential to the vendor.
+
+Turn the repository switch `delegate.enabled` on only after the live spike (OA6) has passed. `bots/config.json` carries the switch, default off, so a delegated bot runs only when `delegate.enabled` is `true`:
+
+```json
+{
+  "delegate": { "enabled": true }
+}
+```
+
+The bot opts in with one field in `BOT.md`, and may also write it inside the `runtime` block or as `executor: { delegate: ... }`:
+
+```yaml
+delegate: claude-cloud   # or codex-cloud
+```
+
+A delegated bot with the switch absent or false is refused `delegate-disabled` before any vendor binary runs. A missing vendor CLI is refused `delegate-unavailable` with the reason, and no lease is left held. Both vendors start with a bounded task and no bypass or skip-permission flag: Claude runs `claude --cloud=<task> --output-format json` and reads its session id and URL, then waits for the Stop-hook reply file under `BOTS_SPIKE_REPLY_DIR` (or a reply file the harness writes) while polling every 30 seconds, never faster than once per 10 seconds; Codex runs `codex exec --cloud --env=<id> -- <task>` with the validated environment id from `BOTS_DELEGATE_CODEX_ENV`, and only the OpenAI provider is used. The task text that starts with `-` is bound to its own flag or follows `--`, so it is never read as a vendor flag.
+
+A run polls up to the bot's `maxDurationMinutes` and ends `finished`, `failed` or `timeout`; a timeout ends the run as `timeout` and releases its lease, and the lease keeps one active run per bot as today. A vendor status error is retried with backoff and fails with the last error after five tries. The run record keeps the vendor's id, URL and branch in `evidence.vendorTaskId`, `evidence.vendorUrl` and `evidence.vendorBranch`; until its pull request event arrives the record shows `pr: pending`.
+
+When GitHub sends an opened `pull_request` event through intake to a GitHub listener (`bots intake listen github`), the handler matches the event's head branch against each delegated run's recorded vendor branch. A matching run records `pr: opened #<number> <url>` in `evidence.pullRequest` and its delivery gets the pull request URL marked delivered; an event on any other branch changes no run. The vendor VM does not enforce the bot's local posture, which is why this opt-in is for PR-only bots with no secrets and no provider keys.
 
 ---
 

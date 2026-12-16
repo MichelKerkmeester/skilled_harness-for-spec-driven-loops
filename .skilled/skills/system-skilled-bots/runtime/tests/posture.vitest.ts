@@ -8,7 +8,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { EXECUTOR_KINDS } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
-import { DEFAULT_BUDGET } from '../lib/definition.js';
+import { DEFAULT_BUDGET, parseDefinition } from '../lib/definition.js';
 import { validatePosture } from '../lib/posture.js';
 import { defaultRepoConfig } from '../lib/repo-config.js';
 
@@ -171,6 +171,41 @@ describe('seatbelt key', () => {
     expect(validatePosture(definition('cli-claude-code', 'danger-full-access'), REQUIRED, { fullAccess: false }, 'darwin')).toMatchObject({
       ok: true,
       value: { posture: { sandbox: 'workspace-write', confinement: 'seatbelt' } },
+    });
+  });
+});
+
+describe('delegated runtime kind', () => {
+  it('refuses a declared runtime kind that is not native or the delegate base kind', () => {
+    const refused = validatePosture({ ...definition('cli-codex', 'read-only'), delegate: 'claude-cloud' }, defaultRepoConfig());
+    expect(refused).toMatchObject({ ok: false, reason: 'delegate-runtime-mismatch' });
+    if (!refused.ok) expect(refused.detail).toContain('cli-claude-code');
+  });
+
+  it('uses the delegate base kind for a matching, native or missing runtime block', () => {
+    for (const kind of ['cli-claude-code', 'native']) {
+      expect(validatePosture({ ...definition(kind, 'read-only'), delegate: 'claude-cloud' }, defaultRepoConfig())).toMatchObject({
+        ok: true,
+        value: { posture: { executorKind: 'cli-claude-code' } },
+      });
+    }
+
+    const parsed = parseDefinition([
+      '---',
+      'id: b',
+      'trigger: {kind: manual}',
+      'delegate: claude-cloud',
+      'sandbox: read-only',
+      'isolation: shared',
+      '---',
+      'body',
+      '',
+    ].join('\n'));
+    if (!parsed.ok) throw new Error(parsed.reason);
+    expect(parsed.value.runtime).toEqual({ kind: 'cli-claude-code', delegate: 'claude-cloud' });
+    expect(validatePosture(parsed.value, defaultRepoConfig())).toMatchObject({
+      ok: true,
+      value: { posture: { executorKind: 'cli-claude-code', sandbox: 'read-only' }, executor: { kind: 'cli-claude-code' } },
     });
   });
 });

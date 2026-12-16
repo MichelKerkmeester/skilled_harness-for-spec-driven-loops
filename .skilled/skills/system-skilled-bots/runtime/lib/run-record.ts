@@ -271,12 +271,20 @@ export interface EvidenceLocations {
   branch: string | null;
   /** What became of the bot worktree; present only for a run that made one. */
   worktree?: WorktreeEvidence | null;
-  /** What the pull request step did; present only for a bot that declares `deliver: pull-request`. */
+  /** What the pull request step did; present only for a bot that declares `deliver: pull-request`, or a delegated run awaiting its vendor pull request. */
   pullRequest?: PullRequestEvidence;
+  /** The vendor cloud task the delegated run started; absent on a local run. */
+  vendorTaskId?: string | null;
+  /** The vendor cloud task page; absent on a local run. */
+  vendorUrl?: string | null;
+  /** The branch the vendor reported for the task, which intake matches a pull_request event against. */
+  vendorBranch?: string | null;
+  /** The delegated vendor's last state (`finished`, `failed`, `timeout`, `started-unknown` or `unavailable`). */
+  vendorState?: string | null;
 }
 
 /** The ends a pull request step can reach. */
-export const PULL_REQUEST_STATES = ['opened', 'updated', 'none', 'skipped', 'refused', 'failed'] as const;
+export const PULL_REQUEST_STATES = ['pending', 'opened', 'updated', 'none', 'skipped', 'refused', 'failed'] as const;
 
 /** One of the ends a pull request step can reach. */
 export type PullRequestState = (typeof PULL_REQUEST_STATES)[number];
@@ -309,6 +317,7 @@ export interface PullRequestEvidence {
  */
 export function pullRequestLine(pull: PullRequestEvidence): string {
   const cause = `${pull.reason ?? 'unknown'}${pull.detail !== null && pull.detail !== '' ? `: ${pull.detail}` : ''}`;
+  if (pull.state === 'pending') return 'pr: pending';
   if (pull.state === 'opened' || pull.state === 'updated') return `pr: ${pull.state} #${pull.number ?? '?'} ${pull.url ?? ''}`.trimEnd();
   if (pull.state === 'none') return `pr: none (${(pull.reason ?? 'nothing to push').replace(/-/g, ' ')})`;
   return `pr-${pull.state}${pull.pushed ? ' (branch pushed)' : ''}: ${cause}`;
@@ -656,6 +665,13 @@ export function validateRunRecord(raw: unknown): Result<RunRecord> {
       || !isNullableString(pull.url)
     ) {
       return { ok: false, reason: 'record-field-invalid', detail: 'evidence.pullRequest' };
+    }
+  }
+
+  for (const key of ['vendorTaskId', 'vendorUrl', 'vendorBranch', 'vendorState'] as const) {
+    const value = (record.evidence as unknown as Record<string, unknown>)[key];
+    if (value !== undefined && !isNullableString(value)) {
+      return { ok: false, reason: 'record-field-invalid', detail: `evidence.${key}` };
     }
   }
 
