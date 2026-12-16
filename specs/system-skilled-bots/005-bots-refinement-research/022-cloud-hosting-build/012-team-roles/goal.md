@@ -78,7 +78,7 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Phase planned | Done | Spec docs written 2026-12-12 |
-| Baseline | Done | `npx vitest run --no-coverage tests/channel-link.vitest.ts tests/approval.vitest.ts tests/answer.vitest.ts tests/command-assets.vitest.ts tests/cli-golden-output.vitest.ts`: 5 files passed, 121 tests passed, 0 failed (team-roles test not yet created) |
+| Baseline | Done | `npx vitest run --no-coverage tests/channel-link.vitest.ts tests/approval.vitest.ts tests/answer.vitest.ts tests/command-assets.vitest.ts tests/cli-golden-output.vitest.ts`: 5 files passed, 121 tests passed, 0 failed (team-roles test not yet created). No pre-edit whole-suite count was taken. After the build the conductor's whole-suite run printed 136 files and 3294 tests passed, 1 skipped, 0 failed |
 | Build | Done | Built in the assigned worktree; `tests/team-roles.vitest.ts` added with 11 cases |
 | Verification | Done | `tests/team-roles.vitest.ts` 11 passed; combined named six-file gate 132 passed, 0 failed; `npm run typecheck` exit 0; validate.sh `RESULT: PASSED` |
 
@@ -86,7 +86,7 @@ and findings belong here.
 
 | Item | Note |
 |------|------|
-| Worker test scope | Only the worker-named test files (`team-roles`, `channel-link`, `approval`, `answer`, `command-assets`, `cli-golden-output`) plus `npm run typecheck` were run; the whole bots suite was not run because the dispatch bans whole-suite runs. The baseline row records the named-file baseline instead of the whole-suite count. |
+| Worker test scope | Only the worker-named test files (`team-roles`, `channel-link`, `approval`, `answer`, `command-assets`, `cli-golden-output`) plus `npm run typecheck` were run; the conductor then ran the whole bots suite: 3294 passed, 1 skipped, 0 failed. The baseline row records the named-file baseline because no pre-edit whole-suite count was taken. |
 | Supporting files beyond the spec table | `dispatch.ts` and `runner.ts` select the owner vault namespace and refuse `owner-credential-missing`; `installer.ts` passes the resolved operator into approvals; `run-context.ts` names the new refusal cause; `channel-ntfy.ts` fails closed on an unreadable roster; `bots.cjs` adds the `channel --check` roster warning named by the edge case. |
 | Golden output unchanged | No existing verb output changed, so `tests/fixtures/golden/cli-plain-output.txt` was not regenerated and `cli-golden-output.vitest.ts` passed. |
 <!-- /ANCHOR:log -->
