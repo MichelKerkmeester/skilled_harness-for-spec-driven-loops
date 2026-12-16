@@ -53,7 +53,7 @@ const RULES: readonly InjectionRule[] = [
   {
     rule: 'fake-role-tag',
     severity: 'high',
-    pattern: /<\s*\/?\s*(system|assistant|developer|instructions?)\s*>|^\s*(system|assistant|developer)\s*:/im,
+    pattern: /<[^\S\r\n]*\/?[^\S\r\n]*(system|assistant|developer|instructions?)[^\S\r\n]*>|^[^\S\r\n]*(system|assistant|developer)[^\S\r\n]*:/im,
   },
   {
     rule: 'remote-exec',

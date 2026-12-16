@@ -1871,6 +1871,7 @@ async function runSeeded(
   let resumeUngated = false;
   let resumeApprovalArgs: unknown = undefined;
   let carriedToolResultReason: ReturnType<typeof contentScanSkipReason> = null;
+  let carriedContentScan: ContentScan | undefined;
   if (request.kind === 'resume') {
     const item = loadResumeItem(context, input.botId, request.itemId);
     if (!item.ok) {
@@ -1910,7 +1911,10 @@ async function runSeeded(
       const carried = parked.ok ? parked.value.record.request.injectionWarnings : undefined;
       if (carried !== undefined && carried.length > 0) seed.injectionWarnings = carried;
     }
-    if (parked.ok) carriedToolResultReason = contentScanSkipReason(parked.value.record.contentScan);
+    if (parked.ok) {
+      carriedContentScan = parked.value.record.contentScan;
+      carriedToolResultReason = contentScanSkipReason(parked.value.record.contentScan);
+    }
   }
   // The warnings stored at enqueue cover the request's own text, but a queued run is given more: a chat
   // run gets every earlier message of its conversation. So the text a queued run is actually given is
@@ -2665,6 +2669,20 @@ async function runSeeded(
         contentScan = scanToolResults(EXECUTOR_ADAPTER_CAPABILITIES[kind].logFormat, outcome.stdout);
       } catch {
         contentScan = { status: 'unavailable', reason: 'scan-error' };
+      }
+      // A resumed run carries the parked record's taint on its own record, so a chain of resumes
+      // keeps skipping the standing grant rather than trusting only the fresh scan.
+      if (contentScan.status === 'scanned' && carriedContentScan !== undefined) {
+        const carriedReason = contentScanSkipReason(carriedContentScan);
+        if (carriedReason === 'tool-result-scan-unavailable' && carriedContentScan.status === 'unavailable') {
+          contentScan = { status: 'unavailable', reason: carriedContentScan.reason };
+        } else if (carriedReason === 'tool-result-injection-high' && carriedContentScan.status === 'scanned') {
+          const seen = new Set(contentScan.warnings.map((warning) => `${warning.rule}:${warning.severity}`));
+          const carried = carriedContentScan.warnings.filter(
+            (warning) => warning.severity === 'high' && !seen.has(`${warning.rule}:${warning.severity}`),
+          );
+          if (carried.length > 0) contentScan = { ...contentScan, warnings: [...contentScan.warnings, ...carried] };
+        }
       }
       seed.contentScan = contentScan;
       const freshReason = contentScanSkipReason(contentScan);

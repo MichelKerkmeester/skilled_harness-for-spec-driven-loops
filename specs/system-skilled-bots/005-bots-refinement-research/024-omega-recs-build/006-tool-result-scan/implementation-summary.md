@@ -51,8 +51,8 @@ A `cli-claude-code` run whose saved, redacted stream holds a high-trip web or fe
 
 ### Phase 6: tool-result-scan
 
-- **Scan module.** `tool-result-scan.ts` reads `claude-stream-json` streams only, pairs each `tool_result` with an earlier `tool_use` by id, and runs the existing `scanInboundText` rules over `WebFetch`, `WebSearch` and `mcp__` tools whose name contains `fetch` only. Result content may be a string or an array of text blocks; image and other blocks are ignored. Malformed lines are skipped, an empty input returns `results: 0`, and a non-empty stream with no parseable event records `unavailable` with reason `stream-unreadable`. A thrown scan records `scan-error`. Other formats return `unavailable` with `no-tool-results-in-stream`.
-- **Runner hook.** After `scanRunOutput` redacts stdout, `runner.ts` calls the scan on the redacted stdout, writes `contentScan` on the seed for every dispatched run (stopped and failed runs included), and carries a parked run's high `contentScan` warning into its resume. The grant guard treats a high hit or an unreadable/failed scan as flagged, keeping the request-text reason first when both flags are high.
+- **Scan module.** `tool-result-scan.ts` reads `claude-stream-json` streams only, pairs each `tool_result` with an earlier `tool_use` by id, and runs the existing `scanInboundText` rules over `WebFetch`, `WebSearch` and `mcp__` tools whose name contains `fetch` only. Result content may be a string or an array of text blocks; image and other blocks are ignored. Interior malformed lines are skipped, an empty input returns `results: 0`, and a stream whose final non-empty line does not parse or that carries no `result` event records `unavailable` with reason `stream-unreadable`. A thrown scan records `scan-error`. Other formats return `unavailable` with `no-tool-results-in-stream`.
+- **Runner hook.** After `scanRunOutput` redacts stdout, `runner.ts` calls the scan on the redacted stdout, writes `contentScan` on the seed for every dispatched run (stopped and failed runs included), and carries a parked run's high `contentScan` warning or unavailable taint into its resume and the resume's own record (high warnings merged and de-duplicated) so every later resume keeps skipping the standing grant. The grant guard treats a high hit or an unreadable/failed scan as flagged, keeping the request-text reason first when both flags are high.
 - **Record field.** `run-record.ts` adds `ContentScan`, the optional `contentScan` field and validation refusing malformed values with `record-field-invalid` detail `contentScan`; records without the field read unchanged.
 - **Claude stub and fixtures.** `claude-stub.cjs` gained `STUB:tool-result=<tool>|<text>`, which prints one `tool_use` and its `tool_result` before the answer. Saved-shape fixtures cover a web high hit, non-web high hit, medium hit, malformed lines and a 5 MB large stream.
 - **Docs.** `lib/README.md`, `ARCHITECTURE.md` and `USER-GUIDE.md` state the scan's reach, the unavailable kinds and that it acts after the run, only stops a standing grant and undoes nothing.
@@ -62,10 +62,12 @@ A `cli-claude-code` run whose saved, redacted stream holds a high-trip web or fe
 | File | Action | Purpose |
 |------|--------|---------|
 | `.skilled/skills/system-skilled-bots/runtime/lib/tool-result-scan.ts` | Created | Stream pairing, web/fetch filter, content shapes, unavailable and fail-closed results, skip-reason helper |
-| `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | Modified | Calls the scan after redaction, writes `contentScan`, carries the resume flag, feeds the grant-skip guard |
+| `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | Modified | Calls the scan after redaction, writes `contentScan`, persists the carried resume taint on each resumed record, feeds the grant-skip guard |
+| `.skilled/skills/system-skilled-bots/runtime/lib/injection-scan.ts` | Modified | Made `fake-role-tag` whitespace classes line-local so repeated newline-space input scans in linear time |
 | `.skilled/skills/system-skilled-bots/runtime/lib/run-record.ts` | Modified | `ContentScan` type, optional record field and validation |
-| `.skilled/skills/system-skilled-bots/runtime/tests/tool-result-scan.vitest.ts` | Created | Unit cases for format, tool filter, pairing, content shapes, malformed lines, unavailable kinds, scan-error, 5 MB timing |
-| `.skilled/skills/system-skilled-bots/runtime/tests/runner.vitest.ts` | Modified | Ten `tool result scan` integration cases |
+| `.skilled/skills/system-skilled-bots/runtime/tests/tool-result-scan.vitest.ts` | Created | Unit cases for format, tool filter, pairing, content shapes, malformed lines, truncated tail and no result event, unavailable kinds, scan-error, 5 MB timing |
+| `.skilled/skills/system-skilled-bots/runtime/tests/runner.vitest.ts` | Modified | Eleven `tool result scan` integration cases, including two-hop resume carry |
+| `.skilled/skills/system-skilled-bots/runtime/tests/injection-scan.vitest.ts` | Modified | Fake-role-tag role-form and 200 KB newline-space timing cases |
 | `.skilled/skills/system-skilled-bots/runtime/tests/run-record.vitest.ts` | Modified | `contentScan` round-trip, absent-field compatibility and malformed refusal |
 | `.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor/claude-stub.cjs` | Modified | `STUB:tool-result=<tool>|<text>` directive |
 | `.skilled/skills/system-skilled-bots/runtime/tests/fixtures/tool-results/` | Created | Five saved-shape `claude-stream-json` fixtures (`web-hit`, `non-web-hit`, `medium-hit`, `malformed-lines`, `large-stream`) |
@@ -84,6 +86,7 @@ A `cli-claude-code` run whose saved, redacted stream holds a high-trip web or fe
 2. Failing tests and fixtures were written first and run: 3 files failed, 11 tests failed (10 runner cases and the malformed record case), `tool-result-scan.vitest.ts` failed to import its missing module, and 120 passed with no old failure.
 3. The stub directive, scan module, record field, runner hook and docs were built; each targeted suite passed.
 4. Targeted gates and typecheck ran on the final state; `command-assets.vitest.ts` and `cli-golden-output.vitest.ts` stayed green without regenerating the golden output.
+5. Review findings F-001, F-002 and F-003 were fixed test-first, with the new cases observed failing before the implementation passed the six-file verification run (165 passed, 0 failed).
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -107,13 +110,13 @@ A `cli-claude-code` run whose saved, redacted stream holds a high-trip web or fe
 
 | Check | Result |
 |-------|--------|
-| `(cd $R && npx vitest run --no-coverage tests/tool-result-scan.vitest.ts tests/runner.vitest.ts tests/run-record.vitest.ts)` | 3 files passed, 142 passed, 0 failed |
-| `(cd $R && npx vitest run --no-coverage tests/runner.vitest.ts -t 'tool result')` | 10 passed, 98 skipped, 0 failed |
-| `(cd $R && npx vitest run --no-coverage tests/tool-result-scan.vitest.ts)` | 11 passed, 0 failed |
-| `(cd $R && npx vitest run --no-coverage tests/run-record.vitest.ts)` | 23 passed, 0 failed |
-| `(cd $R && npx vitest run --no-coverage tests/command-assets.vitest.ts tests/cli-golden-output.vitest.ts)` | 2 files passed, 12 passed, 0 failed; golden output unchanged |
+| `(cd $R && npx vitest run --no-coverage tests/tool-result-scan.vitest.ts tests/runner.vitest.ts tests/run-record.vitest.ts tests/injection-scan.vitest.ts tests/command-assets.vitest.ts tests/cli-golden-output.vitest.ts)` | 6 files passed, 165 passed, 0 failed |
+| `(cd $R && npx vitest run --no-coverage tests/runner.vitest.ts -t 'tool result')` | 11 passed, 98 skipped, 0 failed |
+| `(cd $R && npx vitest run --no-coverage tests/tool-result-scan.vitest.ts)` | 13 passed, 0 failed |
+| `(cd $R && npx vitest run --no-coverage tests/injection-scan.vitest.ts)` | 8 passed, 0 failed |
+| `(cd $R && npx vitest run --no-coverage tests/run-record.vitest.ts tests/command-assets.vitest.ts tests/cli-golden-output.vitest.ts)` | 3 files passed, 35 passed, 0 failed; golden output unchanged |
 | `npm --prefix $R run typecheck` | exit 0 |
-| 5 MB timing case | 13.77 ms for 5,200,298 bytes, 1,010 web results, under 200 ms |
+| 5 MB timing case | passed in the 13-passed tool-result-scan run; 200 KB newline-space case passed under 200 ms in the 8-passed injection-scan run |
 | Open questions | `goal.md` section 4 holds 7 per-kind rows and replay counts (44 streams, 31 high-hit results of 2,167 all, 0 of 18 web/fetch) |
 | `validate.sh --strict` | RESULT: PASSED (0 errors, 0 warnings) |
 <!-- /ANCHOR:verification -->

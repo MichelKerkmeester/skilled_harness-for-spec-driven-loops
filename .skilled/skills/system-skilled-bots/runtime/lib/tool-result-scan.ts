@@ -69,7 +69,8 @@ function scanClaudeStream(stdout: string): ContentScan {
   const toolNames = new Map<string, string>();
   const webTexts: string[] = [];
   let results = 0;
-  let events = 0;
+  let lastLineParsed = false;
+  let sawResult = false;
   for (const rawLine of stdout.split('\n')) {
     const line = rawLine.trim();
     if (line === '') continue;
@@ -77,10 +78,15 @@ function scanClaudeStream(stdout: string): ContentScan {
     try {
       parsed = JSON.parse(line);
     } catch {
+      lastLineParsed = false;
       continue;
     }
-    if (!isRecord(parsed)) continue;
-    events += 1;
+    if (!isRecord(parsed)) {
+      lastLineParsed = false;
+      continue;
+    }
+    lastLineParsed = true;
+    if (parsed.type === 'result') sawResult = true;
     for (const block of blocksOf(parsed)) {
       if (!isRecord(block)) continue;
       if (block.type === 'tool_use' && typeof block.id === 'string' && typeof block.name === 'string') {
@@ -94,7 +100,7 @@ function scanClaudeStream(stdout: string): ContentScan {
       }
     }
   }
-  if (events === 0) return { status: 'unavailable', reason: 'stream-unreadable' };
+  if (!lastLineParsed || !sawResult) return { status: 'unavailable', reason: 'stream-unreadable' };
   const warnings: InjectionWarning[] = scanInboundText(webTexts.join('\n'));
   return { status: 'scanned', scope: WEB_SCOPE, results, warnings };
 }
