@@ -988,6 +988,14 @@ describe('seatbelt confinement', () => {
     expect(receiptFacts(world.receiptDir)).toMatchObject({ command: '/bin/sh', args: ['-c', 'echo ran-ok'] });
   });
 
+  it('a command that cannot be spawned reports dispatched false', async () => {
+    const world = dispatchInput(() => ({ command: '/nonexistent-skilled-bots-executor/run', args: [] }));
+
+    const outcome = await dispatchHeadless(world.input);
+
+    expect(outcome, JSON.stringify(outcome)).toMatchObject({ clean: false, reason: 'crash', dispatched: false });
+  });
+
   darwinIt('seatbelt wrapped: a confined run spawns sandbox-exec and still writes inside its working folder', async () => {
     const world = dispatchInput(() => ({ command: '/bin/sh', args: ['-c', 'echo in > inside.txt && echo wrapped-ok'] }));
 

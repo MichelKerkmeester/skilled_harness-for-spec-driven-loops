@@ -180,6 +180,7 @@ export interface DispatchOutcome {
   /** The child's captured stderr, empty when no child ran, held here so the runner can redact it before it is written anywhere. */
   stderr: string;
   elapsedMs: number;
+  /** True only when a child process actually started; false when the builder or spawn failed before a pid existed. */
   dispatched: boolean;
   /** The model the builder resolved, the pinned one or the kind's default; absent when no command was built. */
   model?: string | null;
@@ -1290,6 +1291,7 @@ async function dispatchInLineage(input: DispatchInput, lineageDir: string | null
 
   let stdout = '';
   let stderr = '';
+  let spawned = false;
   const runnerExit = await runAuditedExecutorCommandAsync({
     command: built.command,
     args: built.args,
@@ -1318,7 +1320,10 @@ async function dispatchInLineage(input: DispatchInput, lineageDir: string | null
     timeoutGraceMs: DISPATCH_KILL_GRACE_MS,
     ...(input.abortSignal !== undefined ? { abortSignal: input.abortSignal } : {}),
     ...(input.onActivity !== undefined ? { onStderrActivity: input.onActivity } : {}),
-    ...(input.onSpawn !== undefined ? { onSpawn: input.onSpawn } : {}),
+    onSpawn: (pid) => {
+      spawned = true;
+      input.onSpawn?.(pid);
+    },
   });
   const elapsedMs = Date.now() - started;
   // The output is kept with the model it was produced by, so the runner can price a kind that prints token counts only.
@@ -1327,7 +1332,7 @@ async function dispatchInLineage(input: DispatchInput, lineageDir: string | null
   const failures = readFailureRows(input.stateLogPath);
   const last = failures.at(-1);
   if (runnerExit !== 0) {
-    return { clean: false, reason: last?.reason ?? 'recursion-guard', detail: null, class: 'hub', runnerExit, stdout, stderr, elapsedMs, model, dispatched: false };
+    return { clean: false, reason: last?.reason ?? 'recursion-guard', detail: null, class: 'hub', runnerExit, stdout, stderr, elapsedMs, model, dispatched: spawned };
   }
   if (last === undefined) {
     // Vibe can exit 0 from a run its export record says did not finish, so a clean
@@ -1335,10 +1340,10 @@ async function dispatchInLineage(input: DispatchInput, lineageDir: string | null
     if (input.executor.kind === 'cli-mistral-vibe' && lineageDir !== null) {
       const unfinished = fanoutModule().validateVibeCompletion(0, lineageDir);
       if (unfinished !== null) {
-        return { clean: false, reason: VIBE_RUN_UNFINISHED, detail: unfinished, class: 'environment', runnerExit, stdout, stderr, elapsedMs, model, dispatched: true };
+        return { clean: false, reason: VIBE_RUN_UNFINISHED, detail: unfinished, class: 'environment', runnerExit, stdout, stderr, elapsedMs, model, dispatched: spawned };
       }
     }
-    return { clean: true, reason: null, detail: null, class: null, runnerExit, stdout, stderr, elapsedMs, model, dispatched: true };
+    return { clean: true, reason: null, detail: null, class: null, runnerExit, stdout, stderr, elapsedMs, model, dispatched: spawned };
   }
   // A child that applied a seatbelt of its own and then failed exited under a boundary it
   // could not start, which its stderr states and no failure row can: the run ends under the
@@ -1346,19 +1351,19 @@ async function dispatchInLineage(input: DispatchInput, lineageDir: string | null
   // tool call inside a completed run keeps its answer instead of being recorded as a nesting
   // failure of its own.
   if (input.confinement === 'seatbelt' && isNestedSandboxFailure(stderr)) {
-    return { clean: false, reason: SEATBELT_NESTED, detail: null, class: 'environment', runnerExit, stdout, stderr, elapsedMs, model, dispatched: true };
+    return { clean: false, reason: SEATBELT_NESTED, detail: null, class: 'environment', runnerExit, stdout, stderr, elapsedMs, model, dispatched: spawned };
   }
   // A provider outage, a rate limit or an empty quota is the provider's fault, not the bot's, so it
   // keeps its own reason and the marker the runner matched. A timeout keeps its own class first.
   if (last.reason !== 'timeout' && last.matchedMarker !== null) {
-    return { clean: false, reason: PROVIDER_UNAVAILABLE, detail: last.matchedMarker, class: 'environment', runnerExit, stdout, stderr, elapsedMs, model, dispatched: true };
+    return { clean: false, reason: PROVIDER_UNAVAILABLE, detail: last.matchedMarker, class: 'environment', runnerExit, stdout, stderr, elapsedMs, model, dispatched: spawned };
   }
   if (last.reason === 'timeout') {
     return input.boundIsBudget
-      ? { clean: false, reason: 'maxDurationReached', detail: null, class: 'budget', runnerExit, stdout, stderr, elapsedMs, model, dispatched: true }
-      : { clean: false, reason: 'timeout', detail: null, class: 'environment', runnerExit, stdout, stderr, elapsedMs, model, dispatched: true };
+      ? { clean: false, reason: 'maxDurationReached', detail: null, class: 'budget', runnerExit, stdout, stderr, elapsedMs, model, dispatched: spawned }
+      : { clean: false, reason: 'timeout', detail: null, class: 'environment', runnerExit, stdout, stderr, elapsedMs, model, dispatched: spawned };
   }
-  return { clean: false, reason: last.reason, detail: null, class: 'environment', runnerExit, stdout, stderr, elapsedMs, model, dispatched: true };
+  return { clean: false, reason: last.reason, detail: null, class: 'environment', runnerExit, stdout, stderr, elapsedMs, model, dispatched: spawned };
 }
 
 // ───────────────────────────────────────────────────────────────────

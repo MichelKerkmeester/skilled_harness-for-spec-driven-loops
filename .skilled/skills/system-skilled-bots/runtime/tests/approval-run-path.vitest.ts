@@ -17,9 +17,9 @@ import { readNeedsYouItem } from '../lib/needs-you.js';
 import { requestStop } from '../lib/run-control.js';
 import { readRunRecord } from '../lib/run-record.js';
 import { leaseFile, leaseKey, runBot } from '../lib/runner.js';
-import { identityStatePaths, needsYouFile } from '../lib/state-root.js';
+import { identityStatePaths, needsYouFile, recordFile } from '../lib/state-root.js';
 import { approveBots, botWorld, IDENTITY, writeBot } from './runner-support.js';
-import { cleanupTemp } from './support.js';
+import { cleanupTemp, tempDir } from './support.js';
 
 import type { CommandBuilder } from '../lib/dispatch.js';
 import type { NeedsYouItem } from '../lib/needs-you.js';
@@ -309,6 +309,49 @@ describe('approval binding on the runner resume path', () => {
     expect(typeof spent.value.nonceSpentAt).toBe('string');
   }, 30_000);
 
+  it('keeps the parked worktree and records zero iterations when a bound resume cannot spawn and the retry starts one child', async () => {
+    const world = botWorld({ SPECKIT_WORKTREE_BASE: tempDir('bots-wt-base-') });
+    writeBot(world, 'manual-ok', [
+      '---',
+      'id: manual-ok',
+      'trigger: {kind: manual}',
+      'runtime: {kind: cli-codex}',
+      'isolation: worktree',
+      'spec_folder: specs/demo/001-tidy',
+      '---',
+      'Tidy the notes folder. FIXTURE-PROMPT-TEXT-7f3a',
+      '',
+    ].join('\n'));
+    const item = await park(world, `[NEEDS-DECISION] ${SEND_QUESTION}\n[ARGS] ${SEND_ARGS}\n`);
+    const parked = readRunRecord(world.stateRoot, IDENTITY, item.runId);
+    if (!parked.ok) throw new Error(parked.reason);
+    const tree = parked.value.record.evidence.worktreePath as string;
+    expect(typeof tree).toBe('string');
+    expect(existsSync(tree)).toBe(true);
+    approve(world, item.id);
+
+    const missing: CommandBuilder = () => ({ command: '/nonexistent-skilled-bots-executor/run', args: [] });
+    const failed = await runBot(world.input('manual-ok', {
+      buildCommand: missing,
+      request: { kind: 'resume', requestId: 'rq-approval-worktree-spawn', itemId: item.id },
+    }));
+
+    expect(failed).toMatchObject({ kind: 'failed', reason: 'crash' });
+    const failedRecord = readRunRecord(world.stateRoot, IDENTITY, failed.runId as string);
+    if (!failedRecord.ok) throw new Error(failedRecord.reason);
+    expect(failedRecord.value.record.budget.measured.iterations).toBe(0);
+    expect(failedRecord.value.record.evidence.worktree).toMatchObject({ disposition: 'kept', keptReason: 'awaiting-decision' });
+    expect(existsSync(tree)).toBe(true);
+
+    const prompts: string[] = [];
+    const retry = await runBot(world.input('manual-ok', {
+      buildCommand: speak('done\n', prompts),
+      request: { kind: 'resume', requestId: 'rq-approval-worktree-spawn', itemId: item.id },
+    }));
+    expect(retry.kind).toBe('completed');
+    expect(prompts).toHaveLength(1);
+  }, 60_000);
+
   it('releases the nonce when the bound resume dispatch throws before spawn on a refused env key', async () => {
     const world = botWorld();
     const item = await park(world, `[NEEDS-DECISION] ${SEND_QUESTION}\n[ARGS] ${SEND_ARGS}\n`);
@@ -350,6 +393,34 @@ describe('approval binding on the runner resume path', () => {
       const read = readRunRecord(world.stateRoot, IDENTITY, failed.runId as string);
       if (!read.ok) throw new Error(read.reason);
       expect(read.value.record.exit.detail).toContain('approval release failed');
+    } finally {
+      chmodSync(folder, 0o700);
+    }
+  }, 30_000);
+
+  it('records only the release failure when a builder throws raw executor output and release fails', async () => {
+    const world = botWorld();
+    const item = await park(world, `[NEEDS-DECISION] ${SEND_QUESTION}\n[ARGS] ${SEND_ARGS}\n`);
+    approve(world, item.id);
+    const folder = identityStatePaths(world.stateRoot, IDENTITY).needsYou;
+    const builder: CommandBuilder = () => {
+      chmodSync(folder, 0o500);
+      const error = new Error('RAW-PROBE-OUTPUT');
+      error.name = 'ExecutorUnavailableError';
+      throw error;
+    };
+    try {
+      const failed = await runBot(world.input('manual-ok', {
+        buildCommand: builder,
+        request: { kind: 'resume', requestId: 'rq-approval-release-detail', itemId: item.id },
+      }));
+
+      expect(failed).toMatchObject({ kind: 'failed', reason: 'executor-unavailable' });
+      const read = readRunRecord(world.stateRoot, IDENTITY, failed.runId as string);
+      if (!read.ok) throw new Error(read.reason);
+      expect(read.value.record.exit.detail).toBe('approval release failed: approval-unreadable');
+      const raw = readFileSync(recordFile(world.stateRoot, IDENTITY, failed.runId as string), 'utf8');
+      expect(raw).not.toContain('RAW-PROBE-OUTPUT');
     } finally {
       chmodSync(folder, 0o700);
     }

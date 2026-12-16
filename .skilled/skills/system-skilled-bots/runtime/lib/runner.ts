@@ -2558,10 +2558,6 @@ async function runSeeded(
     // the queue gives it. A repeated tool error stays stuck even when a provider word shows up elsewhere in the output.
     const providerKept = why?.reason === STUCK_REPEATING_ERROR && stuckByExecutor && outcome.reason === PROVIDER_UNAVAILABLE;
     if (why !== null && !providerKept) outcome = { ...outcome, clean: false, reason: why.reason, class: why.class, detail: why.detail };
-    // A release refusal never replaces the run's own outcome; it is recorded beside its detail.
-    if (releaseFailure !== null) {
-      outcome = { ...outcome, detail: outcome.detail === null ? releaseFailure : `${outcome.detail}; ${releaseFailure}` };
-    }
 
     const delegated = outcome.delegate;
     if (delegated !== undefined) {
@@ -2801,7 +2797,10 @@ async function runSeeded(
       if (result.kind === 'completed' && answer !== null && parseNoUpdateMarker(answer)) seed.noUpdate = true;
     } else {
       const reason = outcome.reason ?? 'error';
-      exit = { reason, class: outcome.class, needsYouItemId: null, refusal: null, ...((DETAILED_EXITS.has(reason) || releaseFailure !== null) && outcome.detail !== null ? { detail: outcome.detail } : {}) };
+      const detail = DETAILED_EXITS.has(reason) && outcome.detail !== null
+        ? (releaseFailure !== null ? `${outcome.detail}; ${releaseFailure}` : outcome.detail)
+        : releaseFailure;
+      exit = { reason, class: outcome.class, needsYouItemId: null, refusal: null, ...(detail !== null ? { detail } : {}) };
       result = { kind: 'failed', reason, class: outcome.class, runId, recordPath: null, recursionGuard: outcome.runnerExit === EXIT_CODES.recursionGuard };
     }
 
