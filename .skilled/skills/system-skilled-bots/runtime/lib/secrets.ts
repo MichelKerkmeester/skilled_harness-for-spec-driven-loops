@@ -40,6 +40,7 @@ import { join } from 'node:path';
 
 import { identityStatePaths, isSafeSegment, STATE_DIR_MODE, STATE_FILE_MODE } from './state-root.js';
 
+import type { Dirent } from 'node:fs';
 import type { Result } from './repo-config.js';
 
 // ───────────────────────────────────────────────────────────────────
@@ -1049,6 +1050,48 @@ export function knownSecretValues(
     const read = io.read(name);
     if (read.kind === 'value') values.set(`${VAULT_KEY_PREFIX}${name}`, read.value);
     else if (read.kind === 'error') return unreadable(read.detail);
+  }
+  return { ok: true, value: values };
+}
+
+/**
+ * Read every stored value in the shared vault and every owner namespace,
+ * keyed `vault:<name>` for the shared vault and `vault:owners/<owner>/<name>`
+ * for an owner row. Every owner token joins the map so a value in any
+ * namespace is caught by the same secret-literal scan.
+ *
+ * An owners folder that cannot be listed, or any owner namespace whose index
+ * or value cannot be read, refuses the whole read rather than dropping that
+ * owner's tokens from the map.
+ *
+ * @returns Every value the store holds across namespaces, or a refusal naming why one could not be read.
+ */
+export function knownOwnerSecretValues(
+  stateRoot: string,
+  identity: string,
+  options: SecretStoreOptions = {},
+): Result<Map<string, string>> {
+  const shared = knownSecretValues(stateRoot, identity, options);
+  if (!shared.ok) return shared;
+  const values = new Map(shared.value);
+  const ownersFolder = join(identityStatePaths(stateRoot, identity).secrets, 'owners');
+  let entries: Dirent[];
+  try {
+    entries = readdirSync(ownersFolder, { withFileTypes: true });
+  } catch (error: unknown) {
+    const code = errorCode(error);
+    if (code === 'ENOENT') return { ok: true, value: values };
+    return unreadable(`owners folder unreadable: ${code}: ${ownersFolder}`);
+  }
+  for (const entry of entries) {
+    if (!entry.isDirectory()) continue;
+    const owner = entry.name;
+    if (!isSafeSegment(owner)) return unreadable(`owner namespace unreadable: invalid owner ${owner}`);
+    const owned = knownSecretValues(stateRoot, identity, { ...options, owner });
+    if (!owned.ok) return owned;
+    for (const [key, value] of owned.value) {
+      values.set(`${VAULT_KEY_PREFIX}owners/${owner}/${key.slice(VAULT_KEY_PREFIX.length)}`, value);
+    }
   }
   return { ok: true, value: values };
 }

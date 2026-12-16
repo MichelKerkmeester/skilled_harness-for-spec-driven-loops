@@ -24,7 +24,7 @@ import { runBot } from '../lib/runner.js';
 import { forgetSecret, ownerSecretsFolder, resolveSecret, setSecret } from '../lib/secrets.js';
 import { approvalFile, identityStatePaths, operatorsFile, userStateRoot } from '../lib/state-root.js';
 import { writeItem } from './queue-support.js';
-import { botWorld, IDENTITY, runCli, stubReceipt, stubRunCount } from './runner-support.js';
+import { botWorld, IDENTITY, runCli, stubReceipt, stubRunCount, writeBot } from './runner-support.js';
 import { cleanupTemp, isolatedEnv, tempDir, tempRepo, tempSkilledTree, writeConfig } from './support.js';
 
 import type { InstallerSeams } from '../lib/installer.js';
@@ -359,5 +359,96 @@ describe('per-owner executor credentials', () => {
     expect(outcome.kind).toBe('completed');
     if (outcome.kind !== 'completed') throw new Error('completed-expected');
     expect(stubReceipt(world, outcome.runId)?.env.CLAUDE_CODE_OAUTH_TOKEN).toBe(shared);
+  }, 60_000);
+
+  it('refuses a torn roster before dispatch even when the shared vault holds a token', async () => {
+    const world = botWorld();
+    const shared = 'shared-host-credential-value-006';
+    expect(setSecret({ stateRoot: world.stateRoot, identity: IDENTITY, name: 'claude-code-oauth-token', value: shared, store: 'file', setBy: 'ada' }).ok).toBe(true);
+    const path = operatorsFile(world.stateRoot, IDENTITY);
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, '{"schemaVersion": 2, "owner": "ada", "bots": {');
+    const before = stubRunCount(world);
+    const refused = await runBot(world.input('claude-ok'));
+    expect(refused).toMatchObject({ kind: 'refused', cause: 'roster-unreadable' });
+    expect(stubRunCount(world)).toBe(before);
+  }, 60_000);
+
+  it('scans owner namespace secrets in answers and fails closed when an owner index is unreadable', () => {
+    const world = sharedWorld();
+    const aliceToken = 'alice-owner-secret-value-007';
+    expect(
+      setSecret({ stateRoot: world.stateRoot, identity: IDENTITY, name: 'claude-code-oauth-token', value: aliceToken, store: 'file', setBy: 'alice', owner: 'alice' }).ok,
+    ).toBe(true);
+    const item = writeItem(world, 'manual-ok', { question: SEND_QUESTION });
+    const refused = answerItem({
+      checkoutRoot: world.checkoutRoot,
+      itemId: item.id,
+      text: `The token is ${aliceToken}`,
+      env: world.env,
+      surface: 'channel',
+      actor: 'alice',
+    });
+    expect(refused).toMatchObject({ ok: false, reason: 'answer-secret' });
+
+    writeFileSync(join(ownerSecretsFolder(world.stateRoot, IDENTITY, 'alice'), 'index.json'), '{ not json');
+    const unreadable = answerItem({
+      checkoutRoot: world.checkoutRoot,
+      itemId: item.id,
+      text: 'approve',
+      env: world.env,
+      surface: 'channel',
+      actor: 'alice',
+    });
+    expect(unreadable).toMatchObject({ ok: false, reason: 'secret-store-unreadable' });
+  });
+
+  it('strips a host-exported provider key from a multi-owner child env', async () => {
+    const world = botWorld();
+    writeRoster(world, {
+      schemaVersion: 2,
+      owner: 'ada',
+      members: ['alice', 'bob'],
+      bots: {
+        'claude-ok': { owner: 'alice', approvers: {} },
+        'manual-ok': { owner: 'bob', approvers: {} },
+      },
+    });
+    const aliceToken = 'alice-owner-credential-value-008';
+    expect(
+      setSecret({ stateRoot: world.stateRoot, identity: IDENTITY, name: 'claude-code-oauth-token', value: aliceToken, store: 'file', setBy: 'alice', owner: 'alice' }).ok,
+    ).toBe(true);
+    world.env.ANTHROPIC_API_KEY = 'host-exported-anthropic-key-009';
+    const outcome = await runBot(world.input('claude-ok'));
+    expect(outcome.kind).toBe('completed');
+    if (outcome.kind !== 'completed') throw new Error('completed-expected');
+    const env = stubReceipt(world, outcome.runId)?.env;
+    expect(env?.CLAUDE_CODE_OAUTH_TOKEN).toBe(aliceToken);
+    expect(env?.ANTHROPIC_API_KEY).toBeUndefined();
+  }, 60_000);
+
+  it('refuses an unmapped executor kind on a multi-owner host naming the kind', async () => {
+    const world = botWorld();
+    writeBot(
+      world,
+      'opencode-ok',
+      ['---', 'id: opencode-ok', 'trigger: {kind: manual}', 'runtime: {kind: cli-opencode}', 'isolation: shared', 'sandbox: read-only', '---', 'Review the notes.', ''].join('\n'),
+    );
+    writeRoster(world, {
+      schemaVersion: 2,
+      owner: 'ada',
+      members: ['alice', 'bob'],
+      bots: {
+        'claude-ok': { owner: 'alice', approvers: {} },
+        'manual-ok': { owner: 'bob', approvers: {} },
+        'opencode-ok': { owner: 'alice', approvers: {} },
+      },
+    });
+    const before = stubRunCount(world);
+    const refused = await runBot(world.input('opencode-ok'));
+    expect(refused).toMatchObject({ kind: 'refused', cause: 'owner-credential-missing' });
+    if (refused.kind !== 'refused') throw new Error('refusal-expected');
+    expect(refused.detail).toContain('cli-opencode');
+    expect(stubRunCount(world)).toBe(before);
   }, 60_000);
 });

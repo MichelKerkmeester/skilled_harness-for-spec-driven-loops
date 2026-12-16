@@ -20,6 +20,7 @@ import { channelLockFile, channelVerbCheck, CONFIGURED_CHANNELS, readChannelConf
 import { channelFolder, ensureChannelState, operatorsFile, writeStateFile } from './state-root.js';
 
 import type { ChannelDescriptor, ChannelResult, ChannelVerb, ConfiguredChannel } from './channel.js';
+import type { Result } from './repo-config.js';
 
 // ───────────────────────────────────────────────────────────────────
 // 1. ROSTER
@@ -235,14 +236,19 @@ export function ownerForBot(roster: Roster, botId: string): string {
  * The owner whose vault namespace a bot's executor credentials come from, or
  * null when the host has one owner and the shared vault still applies. Only a
  * schema 2 roster with more than one distinct owner namespaces credentials.
+ * A torn roster refuses `roster-unreadable` instead of reading like a missing
+ * or single-owner roster, so a damaged file never falls back to shared keys.
  */
-export function credentialOwnerFor(stateRoot: string, identity: string, botId: string): string | null {
+export function credentialOwnerFor(stateRoot: string, identity: string, botId: string): Result<string | null> {
   const read = readRosterResult(stateRoot, identity);
-  if (!read.ok) return null;
+  if (!read.ok) {
+    if (read.reason === 'roster-missing') return { ok: true, value: null };
+    return { ok: false, reason: read.reason, detail: read.detail };
+  }
   const roster = read.value;
-  if (roster.schemaVersion !== OPERATORS_ROLES_SCHEMA_VERSION) return null;
-  if (rosterOwners(roster).length <= 1) return null;
-  return ownerForBot(roster, botId);
+  if (roster.schemaVersion !== OPERATORS_ROLES_SCHEMA_VERSION) return { ok: true, value: null };
+  if (rosterOwners(roster).length <= 1) return { ok: true, value: null };
+  return { ok: true, value: ownerForBot(roster, botId) };
 }
 
 /** Warnings for schema 2 roster entries that name a bot this checkout does not hold. */

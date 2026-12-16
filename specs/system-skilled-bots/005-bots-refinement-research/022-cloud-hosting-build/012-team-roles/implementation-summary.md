@@ -32,7 +32,7 @@ _memory:
       savedAt: "2026-12-16T20:48:50Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 70
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -50,7 +50,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 012-team-roles |
-| **Status** | Implemented |
+| **Status** | Complete |
 | **Completed** | 2026-12-16 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
@@ -99,7 +99,7 @@ Roster schema 2 now names a per-bot owner and approver lists per action kind, wh
 | `.skilled/skills/system-skilled-bots/runtime/lib/installer.ts` | Modified | Install and enable approvals pass the resolved operator |
 | `.skilled/skills/system-skilled-bots/runtime/lib/run-context.ts` | Modified | `owner-credential-missing` refusal cause |
 | `.skilled/skills/system-skilled-bots/runtime/lib/channel-ntfy.ts` | Modified | Fails closed on an unreadable roster |
-| `.skilled/skills/system-skilled-bots/runtime/tests/team-roles.vitest.ts` | Created | 11 cases covering approvers, schema 1 default, edge cases, actors and owner keys |
+| `.skilled/skills/system-skilled-bots/runtime/tests/team-roles.vitest.ts` | Created | 15 cases covering approvers, schema 1 default, edge cases, actors, owner keys, torn-roster refusal, owner-namespace secret scanning, host-key stripping and unmapped kinds |
 | `.skilled/bin/bots.cjs` | Modified | `bots channel --check` roster warning |
 | `.skilled/skills/system-skilled-bots/USER-GUIDE.md` | Modified | Team roles documentation |
 <!-- /ANCHOR:what-built -->
@@ -113,10 +113,10 @@ Built in the assigned worktree. The baseline ran before any edit: the named requ
 
 Verification on the final state:
 
-- `npx vitest run tests/team-roles.vitest.ts`: 1 file passed, 11 tests passed, 0 failed, exit 0.
+- `npx vitest run --no-coverage tests/team-roles.vitest.ts`: 1 file passed, 15 tests passed, 0 failed, exit 0.
 - `npx vitest run tests/channel-link.vitest.ts`: 1 file passed, 17 tests passed, 0 failed, exit 0.
 - `npx vitest run tests/approval.vitest.ts`: 1 file passed, 13 tests passed, 0 failed, exit 0.
-- `npx vitest run tests/team-roles.vitest.ts tests/channel-link.vitest.ts tests/approval.vitest.ts tests/answer.vitest.ts tests/command-assets.vitest.ts tests/cli-golden-output.vitest.ts --no-coverage`: 6 files passed, 132 tests passed, 0 failed, exit 0.
+- `npx vitest run --no-coverage tests/team-roles.vitest.ts tests/channel-link.vitest.ts tests/approval.vitest.ts tests/answer.vitest.ts tests/runner.vitest.ts tests/dispatch.vitest.ts tests/secrets.vitest.ts tests/command-assets.vitest.ts tests/cli-golden-output.vitest.ts`: 9 files passed, 350 tests passed (1 skipped), 0 failed, exit 0.
 - `npm run typecheck`: exit 0, no diagnostics.
 - `rg -n -i 'approvers' .skilled/skills/system-skilled-bots/USER-GUIDE.md`: 3 matching lines (1641, 1643, 1653), exit 0.
 - CHK-011, CHK-013 and CHK-030 greps printed nothing on the runtime, CLI and guide changes; the new untracked test file was grepped directly with no match.
@@ -149,10 +149,10 @@ No whole-suite vitest run was performed because the dispatched worker bans whole
 | Check | Result |
 |-------|--------|
 | Baseline before edits (named required files) | 5 files, 121 passed, 0 failed, exit 0 |
-| `tests/team-roles.vitest.ts` | 11 passed, 0 failed, exit 0 |
+| `tests/team-roles.vitest.ts` | 15 passed, 0 failed, exit 0 |
 | `tests/channel-link.vitest.ts` | 17 passed, 0 failed, exit 0 |
 | `tests/approval.vitest.ts` | 13 passed, 0 failed, exit 0 |
-| Combined named six-file gate | 6 files, 132 passed, 0 failed, exit 0 |
+| Combined named nine-file gate | 9 files, 350 passed (1 skipped), 0 failed, exit 0 |
 | `npm run typecheck` | exit 0 |
 | Golden output | Unchanged; `tests/cli-golden-output.vitest.ts` passed |
 | AC-005 grep | 3 matching lines in `USER-GUIDE.md` |
@@ -172,7 +172,7 @@ No whole-suite vitest run was performed because the dispatched worker bans whole
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Whole bots suite not run.** The worker brief bans whole-suite vitest runs. The six named files passed 132 tests and typecheck exited 0; the coordinator's merge gate runs the whole suite.
+1. **Whole bots suite not run.** The worker brief bans whole-suite vitest runs. The nine named files passed 350 tests (1 skipped) and typecheck exited 0; the coordinator's merge gate runs the whole suite.
 2. **Owner namespace has no CLI store flag yet.** `setSecret`/`resolveSecret`/`listSecrets`/`forgetSecret` take the owner scope in the runtime, and the guide names the `secrets/owners/<owner>/` folder; the `bots secret` CLI still writes the shared vault unless a later phase adds an owner flag.
 3. **Gateway keys are not owner-scoped.** The multi-owner lookup covers the executor credential injected into a run (Claude OAuth token and Codex API key); a gateway-routed run still uses the host gateway's key table.
 4. **Schema 2 roster writing is by file edit.** The existing `bots channel roster` verbs preserve a schema 2 roster but do not yet add per-kind approver flags.

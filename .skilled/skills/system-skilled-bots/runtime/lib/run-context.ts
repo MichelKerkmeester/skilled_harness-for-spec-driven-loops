@@ -84,6 +84,7 @@ export const REFUSAL_CAUSES = Object.freeze({
   'secret-unknown': { reason: 'secret-unknown', class: 'operator' },
   'secret-store-unreadable': { reason: 'secret-store-unreadable', class: 'environment' },
   'owner-credential-missing': { reason: 'owner-credential-missing', class: 'operator' },
+  'roster-unreadable': { reason: 'roster-unreadable', class: 'operator' },
   'cursor-unreadable': { reason: 'cursor-unreadable', class: 'operator' },
   'skill-unknown': { reason: 'skill-unknown', class: 'author' },
   'skill-unreadable': { reason: 'skill-unreadable', class: 'environment' },
