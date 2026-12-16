@@ -1,5 +1,5 @@
 {
-  "manifestHash": "5cb40e1f6d5a4c109f5b67c6dc21922420de98c00e561e788b248f85939efa27",
+  "manifestHash": "b90acc8f32288d678f30c92492173f80073ad0d869e6c1e5f0d0c69ae8736568",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -14128,6 +14128,9 @@
     "ascii flowchart worked example": [
       "ascii flowchart worked example"
     ],
+    "asd 031": [
+      "asd-031"
+    ],
     "aside": [
       "aside"
     ],
@@ -14298,6 +14301,12 @@
     ],
     "aside har": [
       "aside har"
+    ],
+    "aside headless": [
+      "aside headless"
+    ],
+    "aside headless catalog": [
+      "aside headless catalog"
     ],
     "aside history search": [
       "aside history search"
@@ -14565,6 +14574,9 @@
     ],
     "aside web vitals": [
       "aside web vitals"
+    ],
+    "aside without a window": [
+      "aside without a window"
     ],
     "aside workflow scripts": [
       "aside workflow scripts"
@@ -16216,8 +16228,14 @@
     "bayesian scorer ts": [
       "bayesian-scorer.ts"
     ],
+    "bb 016": [
+      "bb-016"
+    ],
     "bdg": [
       "bdg"
+    ],
+    "bdg 023": [
+      "bdg-023"
     ],
     "bdg cdp command": [
       "bdg cdp command"
@@ -17056,6 +17074,9 @@
     "bladebro named sessions": [
       "bladebro named sessions"
     ],
+    "bladebro no window catalog": [
+      "bladebro no-window catalog"
+    ],
     "bladebro npm package": [
       "bladebro npm package"
     ],
@@ -17115,6 +17136,9 @@
     ],
     "bladebro rb use": [
       "bladebro rb use"
+    ],
+    "bladebro rb visible off": [
+      "bladebro rb visible off"
     ],
     "bladebro real browser": [
       "bladebro real browser"
@@ -23068,6 +23092,15 @@
     "chrome devtools frontmatter complete": [
       "chrome devtools frontmatter complete"
     ],
+    "chrome devtools headless": [
+      "chrome_devtools_headless"
+    ],
+    "chrome devtools headless aside": [
+      "chrome_devtools_headless aside"
+    ],
+    "chrome devtools headless catalog": [
+      "chrome devtools headless catalog"
+    ],
     "chrome devtools headless manual": [
       "chrome_devtools_headless manual"
     ],
@@ -27774,6 +27807,12 @@
     ],
     "cluster validate formatters tests": [
       "cluster validate formatters tests"
+    ],
+    "cm 028": [
+      "cm-028"
+    ],
+    "cm 029": [
+      "cm-029"
     ],
     "coaching marker waiver adr": [
       "coaching marker waiver adr"
@@ -44911,6 +44950,9 @@
     "doc 331 finished run clause": [
       "doc-331 finished run clause"
     ],
+    "doc 413": [
+      "doc-413"
+    ],
     "doc alignment check": [
       "doc alignment check"
     ],
@@ -61984,6 +62026,9 @@
     "headless bots first build phase parent spec": [
       "headless bots first build phase parent spec"
     ],
+    "headless browser alignment fixes": [
+      "headless browser alignment fixes"
+    ],
     "headless colour scheme": [
       "headless colour scheme"
     ],
@@ -62028,6 +62073,12 @@
     ],
     "headless profile test tasks": [
       "headless profile test tasks"
+    ],
+    "headless script hardening": [
+      "headless script hardening"
+    ],
+    "headless signed in chrome": [
+      "headless signed-in chrome"
     ],
     "heal cli and compat yaml simplification": [
       "heal cli and compat yaml simplification"
@@ -71832,6 +71883,9 @@
     "mcp aside devtools 2 0 2 0": [
       "mcp-aside-devtools 2.0.2.0"
     ],
+    "mcp aside devtools 2 0 3 0": [
+      "mcp-aside-devtools 2.0.3.0"
+    ],
     "mcp aside devtools benchmark reports": [
       "mcp-aside-devtools benchmark reports"
     ],
@@ -71907,6 +71961,9 @@
     "mcp aside devtools v2 0 2 0": [
       "mcp-aside-devtools v2.0.2.0"
     ],
+    "mcp aside devtools v2 0 3 0": [
+      "mcp-aside-devtools v2.0.3.0"
+    ],
     "mcp aside devtools workflow mode": [
       "mcp-aside-devtools workflow mode"
     ],
@@ -71940,6 +71997,9 @@
     "mcp bladebro 1 2 3 0": [
       "mcp-bladebro 1.2.3.0"
     ],
+    "mcp bladebro 1 2 4 0": [
+      "mcp-bladebro 1.2.4.0"
+    ],
     "mcp bladebro benchmark reports": [
       "mcp-bladebro benchmark reports"
     ],
@@ -71966,6 +72026,9 @@
     ],
     "mcp bladebro v1 2 3 0": [
       "mcp-bladebro v1.2.3.0"
+    ],
+    "mcp bladebro v1 2 4 0": [
+      "mcp-bladebro v1.2.4.0"
     ],
     "mcp browser use": [
       "mcp-browser-use"
@@ -71999,6 +72062,9 @@
     ],
     "mcp browser use 1 2 2 0": [
       "mcp-browser-use 1.2.2.0"
+    ],
+    "mcp browser use 1 2 3 0": [
+      "mcp-browser-use 1.2.3.0"
     ],
     "mcp browser use advisor routing": [
       "mcp-browser-use advisor routing"
@@ -72065,6 +72131,9 @@
     ],
     "mcp browser use v1 2 2 0": [
       "mcp-browser-use v1.2.2.0"
+    ],
+    "mcp browser use v1 2 3 0": [
+      "mcp-browser-use v1.2.3.0"
     ],
     "mcp child restart needed": [
       "mcp child restart needed"
@@ -72152,6 +72221,9 @@
     ],
     "mcp chrome devtools 1 0 30 0": [
       "mcp-chrome-devtools 1.0.30.0"
+    ],
+    "mcp chrome devtools 1 0 31 0": [
+      "mcp-chrome-devtools 1.0.31.0"
     ],
     "mcp chrome devtools 1 0 7 0": [
       "mcp-chrome-devtools 1.0.7.0"
@@ -72266,6 +72338,9 @@
     ],
     "mcp chrome devtools v1 0 30 0": [
       "mcp-chrome-devtools v1.0.30.0"
+    ],
+    "mcp chrome devtools v1 0 31 0": [
+      "mcp-chrome-devtools v1.0.31.0"
     ],
     "mcp chrome devtools v1 0 7 0": [
       "mcp-chrome-devtools v1.0.7.0"
@@ -72615,6 +72690,9 @@
     "mcp code mode 1 0 21 0": [
       "mcp-code-mode 1.0.21.0"
     ],
+    "mcp code mode 1 0 22 0": [
+      "mcp-code-mode 1.0.22.0"
+    ],
     "mcp code mode 1 0 3 0": [
       "mcp-code-mode 1.0.3.0"
     ],
@@ -72740,6 +72818,9 @@
     ],
     "mcp code mode v1 0 21 0": [
       "mcp-code-mode v1.0.21.0"
+    ],
+    "mcp code mode v1 0 22 0": [
+      "mcp-code-mode v1.0.22.0"
     ],
     "mcp code mode v1 0 3 0": [
       "mcp-code-mode v1.0.3.0"
@@ -86592,6 +86673,12 @@
     "peekaboo doctor check": [
       "peekaboo doctor check"
     ],
+    "peekaboo scenario": [
+      "peekaboo scenario"
+    ],
+    "peekaboo warn": [
+      "peekaboo warn"
+    ],
     "peer adapter benchmark": [
       "peer adapter benchmark"
     ],
@@ -90475,6 +90562,9 @@
     ],
     "phase 5 advisor negation and routing": [
       "phase 5 advisor negation and routing"
+    ],
+    "phase 5 alignment fixes": [
+      "phase 5 alignment fixes"
     ],
     "phase 5 alignment report fixes": [
       "phase 5 alignment report fixes"
@@ -116117,7 +116207,8 @@
       "signal wire notes"
     ],
     "signed in headless browser": [
-      "signed in headless browser"
+      "signed in headless browser",
+      "signed-in headless browser"
     ],
     "signed in headless browser phase parent spec": [
       "signed in headless browser phase parent spec"
@@ -134522,6 +134613,9 @@
     "system skilled doctor 2 0 2 0": [
       "system-skilled-doctor 2.0.2.0"
     ],
+    "system skilled doctor 2 0 3 0": [
+      "system-skilled-doctor 2.0.3.0"
+    ],
     "system skilled doctor benchmark": [
       "system-skilled-doctor benchmark"
     ],
@@ -134614,6 +134708,9 @@
     ],
     "system skilled doctor v2 0 2 0": [
       "system-skilled-doctor v2.0.2.0"
+    ],
+    "system skilled doctor v2 0 3 0": [
+      "system-skilled-doctor v2.0.3.0"
     ],
     "system spec gate": [
       "system-spec-gate"
