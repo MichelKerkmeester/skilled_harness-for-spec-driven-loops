@@ -45,6 +45,8 @@ D002 carries the operator's instruction. D001, D003 and D004 are planning decisi
 | Q003 | LOOP_VERIFY_TIMEOUT_MS may raise the loop verify timeout up to a fixed 30-minute ceiling, so whole-suite merge and test-all verifies can record. | Not stated. | None | loop.md merge-003..005 and test-all, loop.cjs verifyTimeoutMs |
 | Q004 | Add a baseline skip for merge-005 in the 022 loop and rebind, because the host deploy merge was committed before its baseline was captured, so the baseline ran on the merged tree. | Not stated. | Leaving merge-005 at baseline; reverting and redoing the merge | 022 loop.md baseline line |
 | Q005 | Add baseline skips for 020 merge-012, merge-013 and merge-014, 021 merge-013 and 024 merge-008, rebind those loops, and record each with its full-suite verify, because each branch was merged into the integration branch before a baseline was recorded. | Not stated. | Leaving them unrecorded; reverting and redoing each merge | loop.md baseline lines in 020, 021 and 024 |
+| Q006 | Widen 022/009 now: wire the argument binding into the run path (an `[ARGS]` line on a parked question, bind at park, spend the nonce at resume) inside the phase, adding dispatch.ts, runner.ts and USER-GUIDE.md to its files. | Not stated. | A new follow-up phase; holding 009 unmerged | 022/009 spec.md scope, REQ-006, REQ-007 |
+| Q007 | Keep the safer grant behavior in 022/009: a standing grant no longer auto-answers a question that also names merge or deploy, and REQ-004 and AC-004 are amended to say so, with tests. | Not stated. | Restoring exact grant matching | 022/009 spec.md REQ-004, acceptance-criteria.md AC-004 |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -163,6 +165,45 @@ Revert and redo
 Answer:
 ```text
 Add all five (Recommended)
+```
+
+### Q006
+<!-- source: claude:82df7f2e-fbc4-4bf9-ad3b-a32887f9d0e0:toolu_01P5YYLZDKAznhurDb3FMpYX:0 -->
+
+Question:
+```text
+The 022/009 review's P0: the argument-bound, one-use approval check exists but nothing calls it, because bots never executes the send, merge or deploy itself. The executor CLI does it after the run resumes. Making it binding needs a new protocol in which the resumed child presents the arguments and the nonce before it acts. That's outside 009's frozen file list (runner.ts, resume path, executor prompt). How should I handle it?
+```
+
+Options:
+```text
+New follow-up phase (Recommended)
+Widen 009 now
+Hold 009 unmerged
+```
+
+Answer:
+```text
+Widen 009 now
+```
+
+### Q007
+<!-- source: claude:82df7f2e-fbc4-4bf9-ad3b-a32887f9d0e0:toolu_01P5YYLZDKAznhurDb3FMpYX:1 -->
+
+Question:
+```text
+Review finding F-005 on 022/009: adding merge and deploy as kinds means a question like 'Pay the invoice for the server deployment?' now names two kinds, so an existing pay grant no longer auto-answers it. That breaks REQ-004's 'other kinds behave exactly as before'. The new behavior is safer, because a send grant can no longer approve a deploy. Which way?
+```
+
+Options:
+```text
+Keep it, amend REQ-004 (Recommended)
+Restore exact behavior
+```
+
+Answer:
+```text
+Keep it, amend REQ-004 (Recommended)
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->

@@ -8,7 +8,7 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/003-memory-proposal-sightings"
-    last_updated_at: "2026-12-16T09:06:52Z"
+    last_updated_at: "2026-12-16T11:23:08Z"
     last_updated_by: "generate-context"
     recent_action: "Built 022/005 and 022/008; merged main, gateway and bot tabs"
     next_safe_action: "Run the merge of worktree 749 into 679 with the full bots suite"
@@ -18,14 +18,14 @@ _memory:
       - "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/loop.md"
       - ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs"
     session_dedup:
-      fingerprint: "sha256:3cadada3034af5a2491711771b583fc19dfca163473466e1c712c2fea0cd6f94"
+      fingerprint: "sha256:8d6cc6466659eb7c224410467098bb4f3835ea0eb181b9510b7dc09a9f159a2b"
       session_id: "phase-3-memory-proposal-sightings"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "c626e54f-0281-4c53-81b1-8b32c75a61b5"
+      sessionId: "82df7f2e-fbc4-4bf9-ad3b-a32887f9d0e0"
       workspace: "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match"
-      savedAt: "2026-12-16T09:06:52Z"
+      savedAt: "2026-12-16T11:23:08Z"
       locatorKind: "transcript_path"
       version: 1
     completion_pct: 70
