@@ -14,7 +14,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-`.skilled/hooks/cli-dispatch/pi/` holds the Pi adapters for the dispatch concern. The preflight checks that the operator's own request authorizes a `bash` dispatch, then checks the target skill's hard rules. The audit records a finished dispatch.
+`.skilled/hooks/cli-dispatch/pi/` holds the Pi adapters for the dispatch concern. The preflight checks that the operator's own request authorizes a `bash` dispatch, then checks the target skill's hard rules. A natural name authorizes as well as the skill name, such as `use Claude Code` or `have codex review it`, but a one-word name needs an intent verb before it and a path never counts. The audit records a finished dispatch.
 
 Pi discovers the adapters through `.pi/extensions/dispatch-preflight-lint.ts` and `.pi/extensions/dispatch-audit.ts`. Each entry file imports the adapter from this folder. The preflight calls `pi.on('input', ...)` and `pi.on('tool_call', ...)`. The audit calls `pi.on('tool_result', ...)`.
 

@@ -1,0 +1,19 @@
+{
+  "specFolder": "system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/006-sandbox-and-barter-rollout",
+  "description": "Phase 6: sandbox-and-barter-rollout",
+  "keywords": [
+    "phase",
+    "sandbox-and-barter-rollout"
+  ],
+  "lastUpdated": "2026-12-16T07:57:48.509Z",
+  "specId": "006",
+  "folderSlug": "sandbox-and-barter-rollout",
+  "parentChain": [
+    "system-speckit",
+    "spec-authoring-and-continuity",
+    "009-command-only-spec-gate"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

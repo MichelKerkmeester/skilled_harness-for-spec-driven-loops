@@ -12,7 +12,7 @@ Thin router for canonical continuity saves.
 
 Inputs:
 - `$ARGUMENTS` may contain an explicit spec folder.
-- If `$ARGUMENTS` is empty, resolve the active spec folder using Gate 3 carry-over first, session file evidence second, and a targeted user question only when ambiguous.
+- If `$ARGUMENTS` is empty, resolve the active spec folder using the folder already bound in this session first, session file evidence second, and a targeted user question only when ambiguous.
 
 Outputs:
 - Default response is a save plan: target route, proposed edits, blockers, advisories, and follow-up actions.

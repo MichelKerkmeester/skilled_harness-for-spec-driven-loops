@@ -1,5 +1,5 @@
 {
-  "manifestHash": "802ee2bd2cbc2a021969071168c4d8fa6e307d00c1eacebd8175fe1d03d79ecd",
+  "manifestHash": "9512ffd4680a36bd09c46aab630e07a62183ee751406b3fd850c87c41e00716d",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -1290,6 +1290,9 @@
     ],
     "004 memory save rewrite": [
       "004-memory-save-rewrite"
+    ],
+    "004 natural executor mentions operator decisions": [
+      "004-natural-executor-mentions operator decisions"
     ],
     "004 node security patch update operator decisions": [
       "004-node-security-patch-update operator decisions"
@@ -11902,6 +11905,21 @@
     "agents md verification tasks": [
       "agents md verification tasks"
     ],
+    "agents md wording": [
+      "agents md wording"
+    ],
+    "agents md wording acceptance criteria": [
+      "agents md wording acceptance criteria"
+    ],
+    "agents md wording implementation summary": [
+      "agents md wording implementation summary"
+    ],
+    "agents md wording plan": [
+      "agents md wording plan"
+    ],
+    "agents md wording tasks": [
+      "agents md wording tasks"
+    ],
     "aggregate suite double registration": [
       "aggregate suite double registration"
     ],
@@ -12438,6 +12456,9 @@
     ],
     "alignment fixes for private skill guards": [
       "alignment fixes for private skill guards"
+    ],
+    "alignment fixes goal": [
+      "alignment fixes goal"
     ],
     "alignment fixes implementation summary": [
       "alignment fixes implementation summary"
@@ -26153,6 +26174,9 @@
     "cli opencode 2 0 5 0": [
       "cli-opencode 2.0.5.0"
     ],
+    "cli opencode 2 0 6 0": [
+      "cli-opencode 2.0.6.0"
+    ],
     "cli opencode authoring complete": [
       "cli-opencode authoring complete"
     ],
@@ -26438,6 +26462,9 @@
     "cli opencode v2 0 5 0": [
       "cli-opencode v2.0.5.0"
     ],
+    "cli opencode v2 0 6 0": [
+      "cli-opencode v2.0.6.0"
+    ],
     "cli opencode version detection": [
       "cli-opencode version detection"
     ],
@@ -26563,6 +26590,9 @@
     ],
     "cli pi 1 5 24 0": [
       "cli-pi 1.5.24.0"
+    ],
+    "cli pi 1 5 25 0": [
+      "cli-pi 1.5.25.0"
     ],
     "cli pi 1 5 3 0": [
       "cli-pi 1.5.3.0"
@@ -26789,6 +26819,9 @@
     ],
     "cli pi v1 5 24 0": [
       "cli-pi v1.5.24.0"
+    ],
+    "cli pi v1 5 25 0": [
+      "cli-pi v1.5.25.0"
     ],
     "cli pi v1 5 3 0": [
       "cli-pi v1.5.3.0"
@@ -30742,8 +30775,20 @@
     "command offer fit guards tasks": [
       "command offer fit guards tasks"
     ],
+    "command only alignment fixes": [
+      "command-only alignment fixes"
+    ],
     "command only mentioned": [
       "command only mentioned"
+    ],
+    "command only mode": [
+      "command-only mode"
+    ],
+    "command only spec gate": [
+      "command-only spec gate"
+    ],
+    "command only spec gate phase parent spec": [
+      "command only spec gate phase parent spec"
     ],
     "command parity chart diagram": [
       "command parity chart diagram"
@@ -30930,6 +30975,21 @@
     ],
     "command vs skill vs agent": [
       "command vs skill vs agent"
+    ],
+    "command wording": [
+      "command wording"
+    ],
+    "command wording acceptance criteria": [
+      "command wording acceptance criteria"
+    ],
+    "command wording implementation summary": [
+      "command wording implementation summary"
+    ],
+    "command wording plan": [
+      "command wording plan"
+    ],
+    "command wording tasks": [
+      "command wording tasks"
     ],
     "command yaml alignment": [
       "command yaml alignment"
@@ -55425,6 +55485,21 @@
     "flag read root cause": [
       "flag read root cause"
     ],
+    "flag registry and docs": [
+      "flag registry and docs"
+    ],
+    "flag registry and docs acceptance criteria": [
+      "flag registry and docs acceptance criteria"
+    ],
+    "flag registry and docs implementation summary": [
+      "flag registry and docs implementation summary"
+    ],
+    "flag registry and docs plan": [
+      "flag registry and docs plan"
+    ],
+    "flag registry and docs tasks": [
+      "flag registry and docs tasks"
+    ],
     "flag sunset and audit": [
       "flag sunset and audit"
     ],
@@ -57569,6 +57644,9 @@
     ],
     "gate 3 delivery residue tasks": [
       "gate 3 delivery residue tasks"
+    ],
+    "gate 3 hook": [
+      "gate 3 hook"
     ],
     "gate 3 hook coverage": [
       "gate 3 hook coverage"
@@ -62908,6 +62986,21 @@
     ],
     "hook contract remediation": [
       "hook contract remediation"
+    ],
+    "hook core flag": [
+      "hook core flag"
+    ],
+    "hook core flag acceptance criteria": [
+      "hook core flag acceptance criteria"
+    ],
+    "hook core flag implementation summary": [
+      "hook core flag implementation summary"
+    ],
+    "hook core flag plan": [
+      "hook core flag plan"
+    ],
+    "hook core flag tasks": [
+      "hook core flag tasks"
     ],
     "hook coverage rationale": [
       "hook coverage rationale"
@@ -79569,6 +79662,21 @@
     "natural checkpoint": [
       "natural checkpoint"
     ],
+    "natural executor mentions": [
+      "natural executor mentions"
+    ],
+    "natural executor mentions goal": [
+      "natural executor mentions goal"
+    ],
+    "natural executor mentions implementation summary": [
+      "natural executor mentions implementation summary"
+    ],
+    "natural executor mentions plan": [
+      "natural executor mentions plan"
+    ],
+    "natural executor mentions tasks": [
+      "natural executor mentions tasks"
+    ],
     "natural human vs rcaf": [
       "natural human vs rcaf"
     ],
@@ -87590,6 +87698,9 @@
     "phase 1 honest checker": [
       "phase 1 honest checker"
     ],
+    "phase 1 hook core flag": [
+      "phase 1 hook core flag"
+    ],
     "phase 1 hook stdin deadlines": [
       "phase 1 hook stdin deadlines"
     ],
@@ -88877,6 +88988,9 @@
     "phase 2 exempt and rewrite guard": [
       "phase 2 exempt and rewrite guard"
     ],
+    "phase 2 flag registry and docs": [
+      "phase 2 flag registry and docs"
+    ],
     "phase 2 fresh clone onboarding": [
       "phase 2 fresh clone onboarding"
     ],
@@ -89498,6 +89612,9 @@
     "phase 3 agent mirror checker relocation": [
       "phase 3 agent mirror checker relocation"
     ],
+    "phase 3 agents md wording": [
+      "phase 3 agents md wording"
+    ],
     "phase 3 alignment fixes": [
       "phase 3 alignment fixes"
     ],
@@ -90004,6 +90121,9 @@
     ],
     "phase 4 command meaning matching": [
       "phase 4 command meaning matching"
+    ],
+    "phase 4 command wording": [
+      "phase 4 command wording"
     ],
     "phase 4 commands and runtime mirrors": [
       "phase 4 commands and runtime mirrors"
@@ -90533,6 +90653,9 @@
     "phase 5 runtime plugin readmes": [
       "phase 5 runtime plugin readmes"
     ],
+    "phase 5 runtime tests": [
+      "phase 5 runtime tests"
+    ],
     "phase 5 seatbelt nesting spike": [
       "phase 5 seatbelt nesting spike"
     ],
@@ -90866,6 +90989,9 @@
     "phase 6 runtime libraries and tests": [
       "phase 6 runtime libraries and tests"
     ],
+    "phase 6 sandbox and barter rollout": [
+      "phase 6 sandbox and barter rollout"
+    ],
     "phase 6 save search handoff contracts": [
       "phase 6 save search handoff contracts"
     ],
@@ -90985,6 +91111,9 @@
     ],
     "phase 7 agents md link target": [
       "phase 7 agents md link target"
+    ],
+    "phase 7 alignment fixes": [
+      "phase 7 alignment fixes"
     ],
     "phase 7 barter review fixes": [
       "phase 7 barter review fixes"
@@ -92581,6 +92710,9 @@
     "pi dispatch directive tasks": [
       "pi dispatch directive tasks"
     ],
+    "pi dispatch gate natural names": [
+      "pi dispatch gate natural names"
+    ],
     "pi dispatch hardening plan": [
       "Pi dispatch hardening plan"
     ],
@@ -92929,6 +93061,9 @@
     ],
     "pi opencode go deepseek route": [
       "pi opencode-go deepseek route"
+    ],
+    "pi opencode go default": [
+      "pi opencode-go default"
     ],
     "pi opencode history lookup": [
       "pi opencode history lookup"
@@ -98442,6 +98577,9 @@
     ],
     "read only figma inspect": [
       "read-only figma inspect"
+    ],
+    "read only gate phrase match": [
+      "read-only gate phrase match"
     ],
     "read only goal corpus scan": [
       "read-only goal corpus scan"
@@ -106213,6 +106351,9 @@
     "retired magicpath and vision": [
       "retired magicpath and vision"
     ],
+    "retired model ids": [
+      "retired model ids"
+    ],
     "retired prefix criterion restated": [
       "retired prefix criterion restated"
     ],
@@ -111052,6 +111193,21 @@
     "runtime test suites": [
       "runtime test suites"
     ],
+    "runtime tests": [
+      "runtime tests"
+    ],
+    "runtime tests acceptance criteria": [
+      "runtime tests acceptance criteria"
+    ],
+    "runtime tests implementation summary": [
+      "runtime tests implementation summary"
+    ],
+    "runtime tests plan": [
+      "runtime tests plan"
+    ],
+    "runtime tests tasks": [
+      "runtime tests tasks"
+    ],
     "runtime trio goal binding": [
       "runtime trio goal binding"
     ],
@@ -111366,6 +111522,21 @@
     ],
     "sample cli opencode model": [
       "sample cli-opencode model"
+    ],
+    "sandbox and barter rollout": [
+      "sandbox and barter rollout"
+    ],
+    "sandbox and barter rollout acceptance criteria": [
+      "sandbox and barter rollout acceptance criteria"
+    ],
+    "sandbox and barter rollout implementation summary": [
+      "sandbox and barter rollout implementation summary"
+    ],
+    "sandbox and barter rollout plan": [
+      "sandbox and barter rollout plan"
+    ],
+    "sandbox and barter rollout tasks": [
+      "sandbox and barter rollout tasks"
     ],
     "sandbox clean flag": [
       "sandbox clean flag"
@@ -115900,6 +116071,9 @@
     "sigterm shutdown": [
       "sigterm shutdown"
     ],
+    "silence gate 3 outside commands": [
+      "silence gate 3 outside commands"
+    ],
     "silent catch now logs": [
       "silent catch now logs"
     ],
@@ -117478,6 +117652,9 @@
     "sk code quality 1 13 21 0": [
       "sk-code-quality 1.13.21.0"
     ],
+    "sk code quality 1 13 22 0": [
+      "sk-code-quality 1.13.22.0"
+    ],
     "sk code quality 1 13 3 0": [
       "sk-code-quality 1.13.3.0"
     ],
@@ -117636,6 +117813,9 @@
     ],
     "sk code quality v1 13 21 0": [
       "sk-code-quality v1.13.21.0"
+    ],
+    "sk code quality v1 13 22 0": [
+      "sk-code-quality v1.13.22.0"
     ],
     "sk code quality v1 13 3 0": [
       "sk-code-quality v1.13.3.0"
@@ -127460,6 +127640,12 @@
     "spec gate codex hook": [
       "spec gate codex hook"
     ],
+    "spec gate command only docs": [
+      "spec gate command only docs"
+    ],
+    "spec gate core command only": [
+      "spec gate core command only"
+    ],
     "spec gate core port": [
       "spec gate core port"
     ],
@@ -132349,6 +132535,9 @@
     "sweet search verdict criteria": [
       "sweet search verdict criteria"
     ],
+    "swift comment hygiene": [
+      "swift comment hygiene"
+    ],
     "swimlane architecture diagram": [
       "swimlane architecture diagram"
     ],
@@ -134108,6 +134297,9 @@
     "system skilled advisor 2 1 4 0": [
       "system-skilled-advisor 2.1.4.0"
     ],
+    "system skilled advisor 2 1 5 0": [
+      "system-skilled-advisor 2.1.5.0"
+    ],
     "system skilled advisor cli trusted": [
       "SYSTEM_SKILLED_ADVISOR_CLI_TRUSTED"
     ],
@@ -134155,6 +134347,9 @@
     ],
     "system skilled advisor v2 1 4 0": [
       "system-skilled-advisor v2.1.4.0"
+    ],
+    "system skilled advisor v2 1 5 0": [
+      "system-skilled-advisor v2.1.5.0"
     ],
     "system skilled bots": [
       "system-skilled-bots"
@@ -134356,6 +134551,9 @@
     ],
     "system spec gate": [
       "system-spec-gate"
+    ],
+    "system spec gate command only flag": [
+      "system spec gate command only flag"
     ],
     "system spec gate enforce": [
       "SYSTEM_SPEC_GATE_ENFORCE"
@@ -137691,6 +137889,9 @@
     "three way isolation finalize": [
       "three-way isolation finalize"
     ],
+    "three word intent signal routing": [
+      "three-word intent signal routing"
+    ],
     "three write boundary checks one": [
       "three write boundary checks one"
     ],
@@ -140694,6 +140895,9 @@
     ],
     "upstream rebase spike summary": [
       "upstream rebase spike summary"
+    ],
+    "use claude code dispatch denied": [
+      "use claude code dispatch denied"
     ],
     "use strict checklist": [
       "use strict checklist"

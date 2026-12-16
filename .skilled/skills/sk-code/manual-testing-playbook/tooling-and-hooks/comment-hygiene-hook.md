@@ -1,7 +1,7 @@
 ---
 title: "TH-002: check-comment-hygiene.sh wiring into claude-posttooluse.sh"
 description: "Verify that an Edit introducing a forbidden ephemeral-artifact comment makes the legacy PostToolUse hook print a COMMENT HYGIENE WARNING banner to stdout while always exiting 0, and that the direct check-comment-hygiene.sh checker returns rc=1 on the offending file and rc=0 once the comment is rewritten as a durable WHY."
-version: 1.5.5.0
+version: 1.5.6.0
 ---
 
 # TH-002: check-comment-hygiene.sh wiring into claude-posttooluse.sh
@@ -116,7 +116,7 @@ Evidence: `/tmp/th002-hook-stdout.txt` (full hook stdout), `/tmp/th002-direct-pr
 ### Failure Triage
 
 1. **Banner missing, stderr shows `Permission denied` on `check-comment-hygiene.sh`**: the checker's executable bit was stripped — the same class of gap TH-001 documented for its sibling. Fix: `chmod +x .skilled/skills/sk-code/sk-code-quality/scripts/check-comment-hygiene.sh` (it ships `-rwxr-xr-x`), then re-run step 3.
-2. **Banner missing, no stderr, checker returned rc=2 (skip) or rc=0 (clean)**: the comment did not register as a violation. Confirm the comment sits on a comment line, matches a `VIOLATION_PATTERN`, carries no `hygiene-ok` escape, and is not pre-empted by an `ALLOWED_PATTERN` (`CWE-`, `RFC`, `POSIX`, `HTTP <ddd>`, `V<d>:`); and that the file has a checked extension (`.ts`, `.tsx`, `.js`, `.mjs`, `.cjs`, `.py`, `.sh`, `.bash`, `.jsonc`) and does not sit under `/dist/`, `/node_modules/`, or `/.git/` (those exit rc=2, silently skipped). Verify with `python3 .../check-comment-hygiene.sh "$SRC"; echo rc=$?`.
+2. **Banner missing, no stderr, checker returned rc=2 (skip) or rc=0 (clean)**: the comment did not register as a violation. Confirm the comment sits on a comment line, matches a `VIOLATION_PATTERN`, carries no `hygiene-ok` escape, and is not pre-empted by an `ALLOWED_PATTERN` (`CWE-`, `RFC`, `POSIX`, `HTTP <ddd>`, `V<d>:`); and that the file has a checked extension (`.ts`, `.tsx`, `.js`, `.mjs`, `.cjs`, `.py`, `.sh`, `.bash`, `.jsonc`, `.swift`) and does not sit under `/dist/`, `/node_modules/`, or `/.git/` (those exit rc=2, silently skipped). Verify with `python3 .../check-comment-hygiene.sh "$SRC"; echo rc=$?`.
 3. **Banner missing yet the direct checker returns rc=1**: inspect the hook's `if result.returncode == 1 and result.stdout.strip():` guard in `claude-posttooluse.sh` — both conditions must hold for the banner to print.
 4. **Hook exits non-zero**: this breaks the warn-only contract and is a regression — inspect the outer `try`/`except` around the comment-checker `subprocess.run` call; it must never propagate a checker failure (or a violation rc) as a hook failure. The hook's final `sys.exit(0)` is unconditional by design.
 

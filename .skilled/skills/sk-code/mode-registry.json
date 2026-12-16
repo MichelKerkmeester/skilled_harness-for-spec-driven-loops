@@ -34,7 +34,7 @@
       "packet": "sk-code-quality",
       "packetSkillName": "sk-code-quality",
       "grandfatheredFolderMismatch": false,
-      "aliases": ["quality gate", "code quality", "comment hygiene check", "surface checklist", "p0 p1 p2 author check", "stack-specific code quality gate", "quality check", "check before done", "author quality gate", "pre-verification quality check", "yagni", "simplest solution", "over-engineering check"],
+      "aliases": ["quality gate", "code quality", "comment hygiene check", "swift comment hygiene", "swift comment check", "check comments in swift files", "surface checklist", "p0 p1 p2 author check", "stack-specific code quality gate", "quality check", "check before done", "author quality gate", "pre-verification quality check", "yagni", "simplest solution", "over-engineering check"],
       "advisorRouting": {
         "routingClass": "metadata"
       }

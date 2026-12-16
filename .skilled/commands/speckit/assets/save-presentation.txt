@@ -9,7 +9,7 @@ Use the shortest prompt that resolves the target folder.
 | Situation | Display |
 | --- | --- |
 | Explicit folder in `$ARGUMENTS` | No startup question. Validate the folder and continue. |
-| Gate 3 carry-over exists | Announce `Using active spec folder from this session: <folder>` and continue. |
+| A folder is bound in this session | Announce `Using active spec folder from this session: <folder>` and continue. |
 | One clear session folder from touched files | Ask `Save context to <folder>? [Y/n]`. |
 | Multiple plausible folders | Ask `Which spec folder should receive this save?` and list only the candidate folders. |
 | No plausible folder | Ask for a target spec folder and stop until answered. |

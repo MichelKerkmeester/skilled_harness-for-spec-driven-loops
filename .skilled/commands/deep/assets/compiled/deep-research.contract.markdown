@@ -7,12 +7,12 @@
   "sourceDigests": [
     {
       "path": ".skilled/commands/deep/research.md",
-      "sha256": "a671742a4ac31f837416811f9fee8577f4004ed118a1d3c7c5aec537bf708964",
+      "sha256": "af66c122a79559b74ff9ece5b1193e59ac9e9c66baea1f58fce60f42ad7970a2",
       "section": "full"
     },
     {
       "path": ".skilled/commands/deep/assets/deep-research-presentation.txt",
-      "sha256": "7d17065661163e4d9b4b7cd4f5d4d59a151026fc332ca5d7cc79661c7e70581e",
+      "sha256": "7746ab96eb8f62a6762eefd006b37a829b13d894a0586044a0c55e9f818124ad",
       "section": "full"
     },
     {

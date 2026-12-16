@@ -22,6 +22,14 @@ const CORE_SOURCE_PATH = fileURLToPath(new URL('../../hooks/lib/spec-gate/spec-g
 const CORE_MODULE_URL = new URL('../../hooks/lib/spec-gate/spec-gate-core.mjs', import.meta.url).href;
 const CLASSIFIER_MODULE_PATH = fileURLToPath(new URL('../../../shared/dist/gate-3-classifier.js', import.meta.url));
 
+// Pin command-only mode off for the whole suite. An exported switch or a flag-file line
+// would otherwise close every gate these tests open, so the resolver reads an empty file.
+delete process.env.SYSTEM_SPEC_GATE_COMMAND_ONLY;
+const PINNED_FLAGS_DIR = mkdtempSync(join(tmpdir(), 'spec-gate-flags-pin-'));
+process.env.HOOK_FLAGS_CONFIG = join(PINNED_FLAGS_DIR, 'hook-flags.env');
+writeFileSync(process.env.HOOK_FLAGS_CONFIG, '');
+process.on('exit', () => rmSync(PINNED_FLAGS_DIR, { recursive: true, force: true }));
+
 function makeWorkspace(base = tmpdir()) {
   const root = mkdtempSync(join(base, 'spec-gate-test-'));
   const folderRel = '.opencode/specs/999-test-folder';
@@ -4426,6 +4434,168 @@ test('missing tool input keeps the existing notice', () => {
     const result = runMeasuredMutation(root, sessionID, undefined);
     assert.equal(result.decision, 'advise');
     assert.equal(result.detail, core.GATE_3_MUTATION_NOTICE);
+  } finally {
+    cleanup(root);
+  }
+});
+
+// ───────────────────────────────────────────────────────────────────
+// Command-only mode
+// ───────────────────────────────────────────────────────────────────
+
+const commandOnlyOn = { [core.COMMAND_ONLY_ENV]: '1' };
+
+test('command-only: exports the switch name', () => {
+  assert.equal(core.COMMAND_ONLY_ENV, 'SYSTEM_SPEC_GATE_COMMAND_ONLY');
+});
+
+test('command-only: a write prompt closes without a question and writes no state', () => {
+  const { root } = makeWorkspace();
+  try {
+    const sessionID = nextSessionID();
+    const classified = core.classifyIntent({
+      prompt: 'Add a line to notes.txt saying hello.',
+      sessionID,
+      projectDir: root,
+      env: commandOnlyOn,
+    });
+    assert.deepEqual(classified, { status: 'closed', question: null });
+    const stateDir = core.resolveGuardPaths(root).stateDir;
+    assert.notEqual(core.readGateState(stateDir, sessionID).status, 'open');
+
+    const off = core.classifyIntent({
+      prompt: 'Add a line to notes.txt saying hello.',
+      sessionID: nextSessionID(),
+      projectDir: root,
+      env: { [core.COMMAND_ONLY_ENV]: '0' },
+    });
+    assert.equal(off.status, 'open', 'an explicit off value keeps the hook asking');
+  } finally {
+    cleanup(root);
+  }
+});
+
+test('command-only: a gate opened before the switch was set allows writes, even under enforce', () => {
+  const { root } = makeWorkspace();
+  try {
+    const sessionID = nextSessionID();
+    openGateOn(root, sessionID);
+    const denied = core.evaluateMutation({
+      tool: 'Write', filePath: 'src/login.ts', sessionID, projectDir: root,
+      env: { [core.ENFORCE_ENV]: '1' },
+    });
+    assert.equal(denied.decision, 'deny', 'baseline: the open gate denies without the switch');
+
+    const allowed = core.evaluateMutation({
+      tool: 'Write', filePath: 'src/login.ts', sessionID, projectDir: root,
+      env: { ...commandOnlyOn, [core.ENFORCE_ENV]: '1' },
+    });
+    assert.equal(allowed.decision, 'allow');
+    assert.equal(allowed.detail, null);
+    assert.equal(allowed.wouldDeny, false);
+  } finally {
+    cleanup(root);
+  }
+});
+
+test('command-only: the three delivery helpers are no-ops on an open gate', () => {
+  const { root } = makeWorkspace();
+  try {
+    const sessionID = nextSessionID();
+    openGateOn(root, sessionID);
+    assert.equal(core.shouldDeliverGate3Deferral({ sessionID, projectDir: root, env: commandOnlyOn }).deliver, false);
+    assert.equal(core.recordGate3NoticeDelivered({ sessionID, projectDir: root, env: commandOnlyOn, channel: 'test' }), false);
+    assert.equal(core.rearmGate3NoticeDelivery({ sessionID, projectDir: root, env: commandOnlyOn }), false);
+    assert.equal(core.shouldDeliverGate3Deferral({ sessionID, projectDir: root, env: {} }).deliver, true,
+      'the switch left the open gate untouched for when it is turned off');
+  } finally {
+    cleanup(root);
+  }
+});
+
+test('command-only: both answer binders still accept a folder answer', () => {
+  const { root, folderRel } = makeWorkspace();
+  try {
+    const bindSession = nextSessionID();
+    openGateOn(root, bindSession);
+    const bound = core.bindGate3Answer({
+      answer: { type: 'binding', path: folderRel }, sessionID: bindSession, projectDir: root, env: commandOnlyOn,
+    });
+    assert.equal(bound.accepted, true);
+    assert.equal(bound.status, 'satisfied');
+
+    const toolSession = nextSessionID();
+    const viaTool = core.bindQuestionToolAnswer({
+      questionText: 'Which spec folder should this live in?',
+      answerText: `A) ${folderRel}`,
+      sessionID: toolSession,
+      projectDir: root,
+      env: commandOnlyOn,
+    });
+    assert.equal(viaTool.accepted, true);
+  } finally {
+    cleanup(root);
+  }
+});
+
+test('command-only: a child session with the switch on stays closed', () => {
+  const { root } = makeWorkspace();
+  try {
+    const classified = core.classifyIntent({
+      prompt: 'Add a line to notes.txt saying hello.',
+      sessionID: nextSessionID(),
+      projectDir: root,
+      env: { ...commandOnlyOn, [core.CHILD_SESSION_ENV]: '1' },
+    });
+    assert.deepEqual(classified, { status: 'closed', question: null });
+  } finally {
+    cleanup(root);
+  }
+});
+
+// The resolver caches the parsed flag file once per process, so the file route runs in a
+// fresh process pointed at a temporary file through HOOK_FLAGS_CONFIG.
+function classifyInChild(root, configLine, envValue) {
+  const flagsDir = mkdtempSync(join(tmpdir(), 'spec-gate-flags-'));
+  try {
+    const configPath = join(flagsDir, 'hook-flags.env');
+    writeFileSync(configPath, configLine ? `${configLine}\n` : '');
+    const env = { ...process.env, HOOK_FLAGS_CONFIG: configPath };
+    delete env[core.COMMAND_ONLY_ENV];
+    delete env[core.CHILD_SESSION_ENV];
+    delete env[core.DISABLED_ENV];
+    if (envValue !== undefined) env[core.COMMAND_ONLY_ENV] = envValue;
+    const script = `
+      const core = await import(${JSON.stringify(CORE_MODULE_URL)});
+      const result = core.classifyIntent({
+        prompt: 'Add a line to notes.txt saying hello.',
+        sessionID: 'command-only-child',
+        projectDir: ${JSON.stringify(root)},
+      });
+      process.stdout.write(result.status);
+    `;
+    return execFileSync(process.execPath, ['--input-type=module', '-e', script], {
+      env, encoding: 'utf8', timeout: 20000,
+    }).trim();
+  } finally {
+    rmSync(flagsDir, { recursive: true, force: true });
+  }
+}
+
+test('command-only: the switch saved only in hook-flags.env turns the mode on', () => {
+  const { root } = makeWorkspace();
+  try {
+    assert.equal(classifyInChild(root, `${core.COMMAND_ONLY_ENV}=1`), 'closed');
+    assert.equal(classifyInChild(root, ''), 'open');
+  } finally {
+    cleanup(root);
+  }
+});
+
+test('command-only: an explicit off value in the environment beats 1 in the file', () => {
+  const { root } = makeWorkspace();
+  try {
+    assert.equal(classifyInChild(root, `${core.COMMAND_ONLY_ENV}=1`, '0'), 'open');
   } finally {
     cleanup(root);
   }

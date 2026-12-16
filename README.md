@@ -421,7 +421,7 @@ These hooks ask for a spec folder, check each edit and hold the agent to its pro
 
 #### Spec Gate
 
-Before the first file change of a session, this hook asks which spec folder the work belongs to and remembers the answer. It advises by default. An opt-in switch turns the question into a hard stop, and Mistral Vibe always enforces it.
+Before the first file change of a session, this hook asks which spec folder the work belongs to and remembers the answer. It advises by default. An opt-in switch turns the question into a hard stop, and Mistral Vibe always enforces it. A second opt-in, command-only mode, silences the question on ordinary turns and lets each spec-kit command ask for its folder in its own setup.
 
 Read more in the [spec gate README](.skilled/hooks/spec-gate/README.md).
 

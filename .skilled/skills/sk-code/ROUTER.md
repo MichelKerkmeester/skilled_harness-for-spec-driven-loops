@@ -9,7 +9,7 @@ trigger_phrases:
   - "unknown surface fallback"
 importance_tier: important
 contextType: general
-version: 2.3.29.0
+version: 2.3.30.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -256,7 +256,7 @@ DEFAULT_RESOURCE = [
 
 INTENT_SIGNALS = {
     "IMPLEMENTATION":     {"weight": 1, "keywords": ["implement", "build", "create", "feature", "component", "module", "authoring"]},
-    "CODE_QUALITY":       {"weight": 1, "keywords": ["lint", "format", "quality gate", "naming", "standards", "code smell", "comment hygiene", "restraint", "yagni", "simplify", "over-engineering", "bloat", "skipped_untrusted", "untrusted repository check", "trustrepochecks", "quality config", "repository/quality.json", "configured check", "unverified"]},
+    "CODE_QUALITY":       {"weight": 1, "keywords": ["lint", "format", "quality gate", "naming", "standards", "code smell", "comment hygiene", "swift comment hygiene", "swift comment check", "check comments in swift files", "restraint", "yagni", "simplify", "over-engineering", "bloat", "skipped_untrusted", "untrusted repository check", "trustrepochecks", "quality config", "repository/quality.json", "configured check", "unverified"]},
     "DEBUGGING":          {"weight": 1, "keywords": ["debug", "broken", "failing", "stack trace", "console error", "regression"]},
     "VERIFICATION":       {"weight": 1, "keywords": ["verify", "passing", "type-check", "alignment drift", "completion claim"]},
     "HOOKS":              {"weight": 1, "keywords": ["session-prime", "user-prompt-submit", "pre-tool-use", "post-tool-use"]},

@@ -1,0 +1,19 @@
+{
+  "specFolder": "system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/005-runtime-tests",
+  "description": "Phase 5: runtime-tests",
+  "keywords": [
+    "phase",
+    "runtime-tests"
+  ],
+  "lastUpdated": "2026-12-16T07:57:47.667Z",
+  "specId": "005",
+  "folderSlug": "runtime-tests",
+  "parentChain": [
+    "system-speckit",
+    "spec-authoring-and-continuity",
+    "009-command-only-spec-gate"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}
