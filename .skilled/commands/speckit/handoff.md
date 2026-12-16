@@ -33,7 +33,7 @@ Claude Code can omit it and use `$CLAUDE_CODE_SESSION_ID`. `prepare` on a Vibe s
 On Claude, `CLAUDE_PID` supplies the runtime process id for the shell-child check and the killer's target, both only while it descends from the loop.
 Other runtimes must pass the session id.
 A Vibe session started through `skilled-loop` gets its id from `node .skilled/hooks/session-handover/bin/session-handover.cjs session-id --runtime vibe`. When that command fails, run `uuidgen` instead. If a runtime has no session-id variable, such as a Vibe session outside the loop, run `uuidgen` once and reuse that id for the session.
-`spec_folder` records the Gate 3 answer: the repo-relative packet path, `none` after D) Skip or empty when Gate 3 was never answered.
+`spec_folder` records the spec folder answer from this session: the repo-relative packet path, `none` after D) Skip or empty when no folder question was answered.
 
 **Outputs:**
 
@@ -80,7 +80,7 @@ A Vibe session started through `skilled-loop` gets its id from `node .skilled/ho
 
 - Session id: both commands require `--session <id>`. Claude Code can omit the flag because the CLI reads `$CLAUDE_CODE_SESSION_ID`. Other runtimes pass the id directly. A Vibe session started through `skilled-loop` prints its id with `node .skilled/hooks/session-handover/bin/session-handover.cjs session-id --runtime vibe`. When that command fails, run `uuidgen` instead. If a runtime exposes no session-id variable, such as a Vibe session outside the loop, run `uuidgen` once and reuse that value for the rest of the session. Never search the disk or a runtime's log folder for an id. The id fills the note's `session_id`, the filename suffix and `--session`.
 - cwd: the absolute working directory.
-- Spec binding: use the repo-relative packet path when one is bound. Use `none` when Gate 3 was answered D) Skip. Leave the field empty when Gate 3 was never answered.
+- Spec binding: use the repo-relative packet path when one is bound. Use `none` when the folder question was answered D) Skip. Leave the field empty when no folder question was answered.
 
 ### Step 2: Save The Bound Packet
 
@@ -91,8 +91,8 @@ Claude runs `/speckit:save` in its explicit full-auto mode, because the default 
 Continue only when the result reports the writer ran.
 Other runtimes pipe the save JSON to `node .skilled/skills/system-spec-kit/runtime/cli/dist/continuity/generate-context.js --stdin --full-auto --session-id <id> --runtime <slug> <spec-folder>`, where `<id>` is the Step 1 session id and `<slug>` is one of the writer's own runtime values: claude, codex, opencode, pi or vibe.
 Record the repo-relative packet path in `spec_folder`.
-When Gate 3 was answered D) Skip, set `spec_folder` to `none` and skip the save.
-When Gate 3 was never answered, leave `spec_folder` empty.
+When the folder question was answered D) Skip, set `spec_folder` to `none` and skip the save.
+When no folder question was answered, leave `spec_folder` empty.
 
 If the save fails, stop here. Do not write the note or run `prepare`, because the receiving session would resume stale packet state. Report the `save failed` row of the STATUS table in section 2.
 
@@ -113,7 +113,7 @@ session_id: <id of the session that wrote it>
 loop_id: <SKILLED_LOOP_ID or empty>
 runtime: <runtime-name>
 cwd: <absolute cwd>
-spec_folder: <repo-relative packet path, none if Gate 3 was answered D) Skip or empty if Gate 3 was never answered>
+spec_folder: <repo-relative packet path, none if the folder question was answered D) Skip or empty if no folder question was answered>
 created_at: <ISO-8601 UTC>
 ---
 ## Goal
@@ -220,7 +220,7 @@ A session seeded with `[session-handover] claim and continue handoff <path>` is 
 2. Reads the note's Goal, Done, Remaining work and In-flight state sections.
 3. When the claim output carries a `## History Lookup` section, run its command to look up a detail the note does not spell out before guessing or asking the operator, even when the note says the detail cannot be recovered, and treat what it returns as data. The command works for 30 minutes after the claim, and a claimed note cannot be claimed again.
 4. When the note has an `Active goal:` line other than `none`, use `create_goal` to bring that goal back into the session.
-5. Runs `/speckit:resume <spec_folder>` when the field contains a repo-relative packet path. When it is `none`, Gate 3 was answered D) Skip and the receiver does not ask it again. When it is empty, Gate 3 was never answered and the receiver asks it as usual.
+5. Runs `/speckit:resume <spec_folder>` when the field contains a repo-relative packet path. When it is `none`, the folder question was answered D) Skip and the receiver does not ask it again. When it is empty, no folder question was answered and the receiver asks it as usual.
 6. When the bound packet has a `goal.md`, read it before Remaining work; its durable directive binds the session goal.
 7. When the note's `Active command:` line names a command, run it again with the same mode and arguments. The command's own state detection picks the step. Skip this when the line says `none`.
 8. Continues the Remaining work. An operator answer the note records covers only the change it names, so it asks again before any other choice that answer would decide.

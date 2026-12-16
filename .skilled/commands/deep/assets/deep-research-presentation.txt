@@ -28,7 +28,7 @@ covers the run you start after a yes and any dispatched child. A brief whose pol
 `start` follows that policy, not this offer.
 
 Ask once, through the question tool that `.skilled/repo-rules/communication-handoff.md` §5
-names for your runtime, in the same call as the Gate 3 spec folder question. The offer is one
+names for your runtime, in the same call as the spec folder question this command's setup asks. The offer is one
 question with exactly three options, so it fits a tool that takes two to four. Put one composed
 invocation in front of the operator, mark it recommended and say what it spends. Only where §5
 names no tool for this session, print the offer as text.
@@ -55,7 +55,7 @@ every flag with `=`.
 | Start over on an existing packet | `--restart`, which archives the current `research/` tree |
 | "Show me first", "before it spends anything", or a fan-out the operator did not spell out | `--dry-run` |
 
-On A, run the composed invocation with the `:auto` suffix and `--spec-folder=<the Gate 3 answer>`.
+On A, run the composed invocation with the `:auto` suffix and `--spec-folder=<the spec folder the command's setup binds>`.
 On B, run `/deep:research:confirm` with the same topic and flags. On C, answer directly.
 Report `COMMAND: /deep:research → [started|declined]`.
 

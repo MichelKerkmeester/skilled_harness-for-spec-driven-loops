@@ -1,0 +1,19 @@
+{
+  "specFolder": "system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/004-command-wording",
+  "description": "Phase 4: command-wording",
+  "keywords": [
+    "phase",
+    "command-wording"
+  ],
+  "lastUpdated": "2026-12-16T07:57:46.757Z",
+  "specId": "004",
+  "folderSlug": "command-wording",
+  "parentChain": [
+    "system-speckit",
+    "spec-authoring-and-continuity",
+    "009-command-only-spec-gate"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

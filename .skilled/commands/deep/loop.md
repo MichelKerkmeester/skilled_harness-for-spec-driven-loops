@@ -21,7 +21,7 @@ Thin router for building and running a bounded, verified loop in its owning pack
 
 - Bind `<situation>` through the mandatory input gate before anything else runs.
 - Resume a recorded loop before drafting a new one. When `goal.md` carries the Loop row, `loop.md` exists, `loop-state.jsonl` exists and holds a `rebind` row, and `loop.cjs status` exits 0, drafting and the confirmation gate are skipped. Only a `rebind` row approves a contract, so a log that holds review, baseline or work rows and no pin is not a resume.
-- Resolve the owning spec folder through Gate 3. Treat `--spec-folder` as the candidate path when supplied.
+- Resolve the owning spec folder in this command's setup. Treat `--spec-folder` as the candidate path when supplied and let the setup folder question bind the folder when none is bound.
 - Keep `goal.md`, `loop.md` and `loop-state.jsonl` in that owning packet.
 - The AI dispatches ready items. Never use `loop.cjs` as the executor or worker dispatcher.
 - Do not load the workflow until the situation, owner folder and execution mode are resolved. A resume needs the owner folder and the mode only, because the recorded contract already names the work.

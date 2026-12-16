@@ -28,7 +28,7 @@ offer: that covers the run you start after a yes and any dispatched child. A bri
 is `run` or `start` follows that policy, not this offer.
 
 Ask once, through the question tool that `.skilled/repo-rules/communication-handoff.md` §5
-names for your runtime, in the same call as the Gate 3 spec folder question. The offer is one
+names for your runtime, in the same call as the spec folder question this command's setup asks. The offer is one
 question with exactly three options, so it fits a tool that takes two to four. Put one composed
 invocation in front of the operator, mark it recommended and say what it spends. Only where §5
 names no tool for this session, print the offer as text.
@@ -57,7 +57,7 @@ every flag with `=`.
 | Review again after fixing a review's findings, or review until clean | `--rereview`, which opens the next capped generation scoped to what changed plus the prior P0 and P1 finding files. Never repeat plain runs until clean: the chain stops on its cap, default 3 generations, or when the distinct P0 and P1 count stops falling |
 | "Show me first", "before it spends anything", or a fan-out the operator did not spell out | `--dry-run` |
 
-On A, run the composed invocation with the `:auto` suffix and `--spec-folder=<the Gate 3 answer>`.
+On A, run the composed invocation with the `:auto` suffix and `--spec-folder=<the spec folder the command's setup binds>`.
 On B, run `/deep:review:confirm` with the same target and flags. On C, review it directly.
 Report `COMMAND: /deep:review → [started|declined]`.
 

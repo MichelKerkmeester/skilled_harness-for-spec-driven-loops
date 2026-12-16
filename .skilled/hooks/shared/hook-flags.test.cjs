@@ -421,6 +421,40 @@ test("hook_flag_on reads a named switch from the environment first, then the con
   }
 });
 
+// The spec-gate core reads its command-only switch through isFlagOn, so a value saved
+// in the file has to count and a set environment value, even an off one, has to win.
+test("SYSTEM_SPEC_GATE_COMMAND_ONLY resolves environment over file in the CJS resolver", () => {
+  const name = "SYSTEM_SPEC_GATE_COMMAND_ONLY";
+  assert.equal(isFlagOn(name, {}, { [name]: "1" }), true); // saved only in the file
+  assert.equal(isFlagOn(name, { [name]: "0" }, { [name]: "1" }), false);
+  assert.equal(isFlagOn(name, { [name]: "" }, { [name]: "1" }), false);
+  for (const on of ["1", "true", "YES", "On"]) assert.equal(isFlagOn(name, { [name]: on }), true, on);
+  assert.equal(isFlagOn(name, {}, {}), false); // unset stays off
+});
+
+test("SYSTEM_SPEC_GATE_COMMAND_ONLY resolves environment over file in the shell mirror", () => {
+  const { spawnSync } = require("node:child_process");
+  const name = "SYSTEM_SPEC_GATE_COMMAND_ONLY";
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "hook-flags-command-only-"));
+  try {
+    const cfg = path.join(dir, "hook-flags.env");
+    fs.writeFileSync(cfg, `${name}=1\n`);
+    const probe = (envValue) => {
+      const env = { ...process.env, HOOK_FLAGS_CONFIG: cfg };
+      delete env[name];
+      if (envValue !== undefined) env[name] = envValue;
+      const script = `. "$1"; hook_flag_on "$2" && echo on || echo off`;
+      return spawnSync("bash", ["-c", script, "probe", path.join(__dirname, "hook-flags.sh"), name], { env, encoding: "utf8" }).stdout.trim();
+    };
+    assert.equal(probe(), "on");
+    assert.equal(probe("0"), "off");
+    assert.equal(probe(""), "off");
+    assert.equal(probe("yes"), "on");
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 // Two skills read the file with their own Python parser: sk-doc's validation
 // switch and sk-code's dist checker. Each is asked where the checkout carries
 // it, so this suite still runs without them.

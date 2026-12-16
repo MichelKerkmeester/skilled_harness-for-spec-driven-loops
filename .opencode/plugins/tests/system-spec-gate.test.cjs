@@ -20,6 +20,7 @@ const { test } = require('node:test');
 const { pathToFileURL } = require('node:url');
 
 const DISABLED_ENV = 'SYSTEM_SPEC_GATE_DISABLED';
+const COMMAND_ONLY_ENV = 'SYSTEM_SPEC_GATE_COMMAND_ONLY';
 const pluginUrl = pathToFileURL(path.join(__dirname, '..', 'system-spec-gate.js')).href;
 const coreUrl = pathToFileURL(path.join(
   __dirname,
@@ -573,6 +574,93 @@ test('an answered question call binds the session to the chosen spec folder', as
       assert.deepEqual(state.boundSpecFolder, { path: folderRel, source: 'prior_answer' });
       assert.equal(output.output, 'User has answered your questions.', 'the tool result is left as it was');
     }));
+  } finally {
+    fs.rmSync(projectDir, { recursive: true, force: true });
+  }
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Command-only mode: ordinary turns never raise Gate 3, so the adapter neither
+// relays the deferral nor opens, logs or denies. Spec-kit commands ask for the
+// folder in their own setup instead.
+// ─────────────────────────────────────────────────────────────────────────────
+
+async function commandOnlyFixture(projectDir, sessionID) {
+  const guardCore = await loadCore();
+  const { stateDir } = guardCore.resolveGuardPaths(projectDir);
+  fs.mkdirSync(path.join(projectDir, 'src'), { recursive: true });
+  fs.writeFileSync(path.join(projectDir, 'src', 'login.ts'), '// placeholder\n');
+  return {
+    guardCore,
+    stateDir,
+    statePath: path.join(stateDir, `${guardCore.sessionStateKey(sessionID)}.json`),
+    warningLogPath: path.join(stateDir, 'spec-gate-warnings.log'),
+  };
+}
+
+test('command-only mode: no deferral, no state, no telemetry and no deny on an open gate', async () => {
+  const { default: MkSpecGatePlugin } = await loadPlugin();
+  const projectDir = makeProjectDir();
+  try {
+    await withEnv(COMMAND_ONLY_ENV, '1', () => withEnv('SYSTEM_SPEC_GATE_ENFORCE', '1', () => withEnv('AI_SESSION_CHILD', undefined, async () => {
+      const sessionID = 'command-only-session';
+      const { guardCore, stateDir, statePath, warningLogPath } = await commandOnlyFixture(projectDir, sessionID);
+      const hooks = await MkSpecGatePlugin.factory({ directory: projectDir });
+
+      const output = {};
+      await hooks['experimental.chat.system.transform']({ prompt: 'fix the login bug', sessionID }, output);
+      assert.deepEqual(output.system, [], 'command-only mode must not relay the Gate 3 deferral');
+      assert.equal(fs.existsSync(statePath), false, 'classify must not open gate state in command-only mode');
+
+      // A gate opened before the switch was turned on must not keep denying writes.
+      assert.equal(guardCore.writeGateStateAtomic(stateDir, sessionID, { status: 'open', askedAtMs: 1 }), true);
+      await assert.doesNotReject(
+        hooks['tool.execute.before']({ tool: 'write', sessionID }, { args: { filePath: 'src/login.ts' } }),
+      );
+      assert.equal(fs.existsSync(warningLogPath), false, 'command-only mode must not emit gate telemetry');
+    })));
+  } finally {
+    fs.rmSync(projectDir, { recursive: true, force: true });
+  }
+});
+
+test('command-only mode set to 0: the deferral is relayed and the gate opens as usual', async () => {
+  const { default: MkSpecGatePlugin } = await loadPlugin();
+  const projectDir = makeProjectDir();
+  try {
+    await withEnv(COMMAND_ONLY_ENV, '0', () => withEnv('AI_SESSION_CHILD', undefined, async () => {
+      const sessionID = 'command-only-off-session';
+      const { guardCore, statePath } = await commandOnlyFixture(projectDir, sessionID);
+      const hooks = await MkSpecGatePlugin.factory({ directory: projectDir });
+
+      const output = {};
+      await hooks['experimental.chat.system.transform']({ prompt: 'fix the login bug', sessionID }, output);
+      assert.deepEqual(output.system, [guardCore.GATE_3_DEFERRED_INSTRUCTION]);
+      assert.equal(JSON.parse(fs.readFileSync(statePath, 'utf8')).status, 'open');
+    }));
+  } finally {
+    fs.rmSync(projectDir, { recursive: true, force: true });
+  }
+});
+
+test('command-only mode in an autonomous child session stays a silent no-op', async () => {
+  const { default: MkSpecGatePlugin } = await loadPlugin();
+  const projectDir = makeProjectDir();
+  try {
+    await withEnv(COMMAND_ONLY_ENV, '1', () => withEnv('SYSTEM_SPEC_GATE_ENFORCE', '1', () => withEnv('AI_SESSION_CHILD', '1', async () => {
+      const sessionID = 'command-only-child-session';
+      const { statePath, warningLogPath } = await commandOnlyFixture(projectDir, sessionID);
+      const hooks = await MkSpecGatePlugin.factory({ directory: projectDir });
+
+      const output = {};
+      await hooks['experimental.chat.system.transform']({ prompt: 'fix the login bug', sessionID }, output);
+      assert.deepEqual(output.system, []);
+      await assert.doesNotReject(
+        hooks['tool.execute.before']({ tool: 'write', sessionID }, { args: { filePath: 'src/login.ts' } }),
+      );
+      assert.equal(fs.existsSync(statePath), false);
+      assert.equal(fs.existsSync(warningLogPath), false);
+    })));
   } finally {
     fs.rmSync(projectDir, { recursive: true, force: true });
   }

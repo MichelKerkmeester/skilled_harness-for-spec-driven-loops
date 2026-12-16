@@ -359,7 +359,7 @@ workflow:
       inline_start_intake:
         execution_mode: "{execution_mode}"
         prompt_mode: "single_consolidated_prompt"
-        modes: { confirm: "ask the intake questions in the one consolidated setup prompt", auto: "resolve each field as the auto resolution table of the presentation file states and list each default under Defaults taken. The spec folder question is Gate 3 and is still put to the operator when no folder is bound", autopilot: "resolve each field from the pre-bound setup answers and the defaults. A required field with neither ends with reason uncertainty_blocked before any write" }
+        modes: { confirm: "ask the intake questions in the one consolidated setup prompt", auto: "resolve each field as the auto resolution table of the presentation file states and list each default under Defaults taken. The command's setup asks the spec folder question and still puts it to the operator when no folder is bound", autopilot: "resolve each field from the pre-bound setup answers and the defaults. A required field with neither ends with reason uncertainty_blocked before any write" }
         questions:
           - "Questions from `.skilled/skills/system-spec-kit/references/workflows/intake-contract.md` §5 (Q0-Q4+) are absorbed inline into the parent setup prompt"
         bind_fields:
@@ -700,7 +700,7 @@ termination:
     CRITICAL: If user requests implementation via free text (e.g., "implement this plan",
     "go ahead and build it", "start coding"), you MUST:
     1. Route through /speckit:implement command (do NOT implement directly)
-    2. Re-evaluate Gate 3 (spec folder confirmation for implementation phase)
+    2. Let the /speckit:implement setup ask for and bind the spec folder confirmation for the implementation phase
     3. NEVER skip gates because they were passed during the plan phase
     Plan and implementation are SEPARATE gate-checked workflows.
   child_dispatch: "When child_dispatch applies, Gate 3 is pre-resolved to the bound lineage directory, so the child records the free-text implement request there and stops planning without asking."

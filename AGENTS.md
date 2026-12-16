@@ -73,7 +73,8 @@ Trigger: EACH new user message (re-evaluate even in ongoing conversations)
 #### GATE 3: SPEC FOLDER QUESTION [HARD] BLOCK — THE HOOK ASKS
 Every write, to a file or to continuity state, lives in a spec folder or a recorded skip. **The spec-gate hook decides when to ask, not you:** never run this gate yourself, and never ask on a turn it left quiet, except for new work as below. Its machine contract is `system-spec-kit/shared/gate-3-classifier.ts` (`classifyPrompt()`). Read-only turns never open it.
 
-- **Act on the hook:** a notice starting `SPEC FOLDER QUESTION` or a denied write gets one ask, one option recommended. A notice starting `SPEC GATE: bound` gets a one-line announce ("Using `<path>`, say otherwise"), then continue. A one-file edit of 10 lines or fewer is a logged skip. With no live hook (`/doctor:setup` reports it), ask once before the session's first write.
+- **Command-only mode:** with `SYSTEM_SPEC_GATE_COMMAND_ONLY` enabled, the hook is silent on ordinary turns: assume no spec folder and ask nothing. A spec-integrated command (`/speckit:plan`, `/speckit:complete`, `/speckit:implement`, `/speckit:ai-council`, `/speckit:resume`, `/deep:research`, `/deep:review`, `/deep:loop`, `/create:feature-catalog`, `/create:manual-testing-playbook`, `/create:sk-skill` or `/create:skill-parent`) asks and binds the folder in its setup. With the flag off the hook owns the question.
+- **Act on the hook:** a notice starting `SPEC FOLDER QUESTION` or a denied write gets one ask, one option recommended. A notice starting `SPEC GATE: bound` gets a one-line announce ("Using `<path>`, say otherwise"), then continue. A one-file edit of 10 lines or fewer is a logged skip. With no live hook (`/doctor:setup` reports it), ask once before the session's first write, except in command-only mode.
 - **Options (question names the spec folder; stable labels, recommend one, paths in A-C labels, D as `D) Skip`), via the `communication-handoff.md` §5 tool:**
   - **A) Existing** - Continue in the detected/current spec or its current phase child when the work fits. **Reply with the folder path.**
   - **B) New** - A new top-level packet, only when no existing one suits. Decide independently whether it is standard or phased. **Reply with a new folder path.**
@@ -96,10 +97,10 @@ Trigger: before EVERY substantive reply, read-only turns included.
 - Open a full rule when its card does not settle the question.
 
 #### CONSOLIDATED QUESTION PROTOCOL
-Consolidate multiple questions into a SINGLE prompt. A Gate 3 question the hook raised is asked first; any other question waits until you have read what could answer it, and comes before the work its answer would change. **Bypass phrases:** "skip context" / "fresh start" / "skip memory" / [skip] for memory loading.
+Consolidate multiple questions into a SINGLE prompt. A Gate 3 question the hook raised is asked first. With `SYSTEM_SPEC_GATE_COMMAND_ONLY` enabled the command's setup question goes first and ordinary turns ask none. Any other question waits until you have read what could answer it, and comes before the work its answer would change. **Bypass phrases:** "skip context" / "fresh start" / "skip memory" / [skip] for memory loading.
 
 #### VIOLATION RECOVERY [SELF-CORRECTION]
-Trigger: You wrote past a spec-gate notice or denied write without asking, or with no live hook are about to write before asking once, and neither a session answer nor the child-dispatch exemption covers it → STOP → STATE: "Before I proceed, I need to ask about documentation:" → ASK Gate 3 (A/B/C/D) → WAIT. Any other skipped gate: run it before the next tool call.
+Trigger: You wrote past a spec-gate notice or denied write without asking, or with no live hook are about to write before asking once, and neither a session answer nor the child-dispatch exemption covers it → STOP → STATE: "Before I proceed, I need to ask about documentation:" → ASK Gate 3 (A/B/C/D) → WAIT. In command-only mode with no command invoked, do not ask and continue. Any other skipped gate: run it before the next tool call.
 
 ---
 
@@ -136,8 +137,8 @@ Trigger: Claiming "done", "complete", "finished", "works"
 
 #### MEMORY SAVE RULE [HARD] BLOCK
 Trigger: "save context", "save memory", `/speckit:save`
-- If spec folder established at Gate 3 → USE IT (don't re-ask). Carry-over applies ONLY to memory saves
-- If NO folder and Gate 3 never answered → HARD BLOCK → Ask user
+- If spec folder established at Gate 3 or by a spec-integrated command's setup → USE IT (don't re-ask). Carry-over applies ONLY to memory saves
+- If NO folder and Gate 3 never answered → HARD BLOCK → Ask user, except in command-only mode with no command invoked: do not ask and save without a packet
 - The save runs the continuity writer `generate-context.js` through `/speckit:save`. Composition, what the writer touches and the post-save review are `system-spec-kit/references/memory/save-workflow.md`'s. HIGH review issues are patched by hand.
 
 #### GOAL POSTURE RULE [ALWAYS ON]
@@ -232,7 +233,7 @@ The roster lives in the runtime configs and `.utcp_config.json`, never in this d
 
 ## 6. 📝 SPEC FOLDER DOCUMENTATION
 
-Every conversation that modifies files MUST have a spec folder, at `specs/[track]/[###-short-name]/`. The only exemptions are a trivial fix of a few characters in one file and a one-file edit of 10 lines or fewer that the spec-gate hook logs as a skip.
+Every conversation that modifies files MUST have a spec folder, at `specs/[track]/[###-short-name]/`. With `SYSTEM_SPEC_GATE_COMMAND_ONLY` enabled and no spec-integrated command invoked, assume no spec folder and do not ask. A spec-integrated command that is invoked asks for and binds its folder in its own setup. The only other exemptions are a trivial fix of a few characters in one file and a one-file edit of 10 lines or fewer that the spec-gate hook logs as a skip.
 
 The mechanics below are `system-spec-kit`'s. Go to the owner rather than a summary here.
 
