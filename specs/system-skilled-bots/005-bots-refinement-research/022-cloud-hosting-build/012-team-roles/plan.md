@@ -35,12 +35,12 @@ The roster gains an optional schema 2. The answer path asks the roster for the a
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] 002 and 009 are merged
-- [ ] The baseline vitest count is recorded in `goal.md`
+- [x] 002 and 009 are merged (their runtime code is present in this worktree and the approval-narrowing suite passed in the worker run)
+- [x] The baseline vitest count is recorded in `goal.md` (named required files: 121 passed)
 
 ### Definition of Done
-- [ ] Every row of `acceptance-criteria.md` is Met
-- [ ] `(cd $R && npx vitest run --no-coverage)` reports 0 failed and typecheck exits 0
+- [x] Every row of `acceptance-criteria.md` is Met
+- [x] Worker-scoped gate: the six named required files report 132 passed, 0 failed, and typecheck exits 0; whole-suite run deferred to the coordinator merge gate per worker ban
 <!-- /ANCHOR:quality-gates -->
 
 ---

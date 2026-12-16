@@ -28,6 +28,7 @@ import {
   resolveClaudePermissionMode,
 } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
 
+import { credentialOwnerFor } from './channel-link.js';
 import { isDelegateKind } from './definition.js';
 import { runDelegate } from './delegate.js';
 import { EGRESS_UNAVAILABLE, egressProxyEnv } from './egress.js';
@@ -37,7 +38,7 @@ import { VIBE_EXPORT_FILE } from './run-cost.js';
 import { COST_CAPPED, GATEWAY_UNAVAILABLE, PROVIDER_UNAVAILABLE } from './run-record.js';
 import { SEATBELT_NESTED, SEATBELT_UNAVAILABLE, SANDBOX_EXEC, buildSeatbeltProfile, gitConfinement, isNestedSandboxFailure, kindWritablePaths, wrapCommand } from './seatbelt.js';
 import { createSecretMatcher, encodedSecretForms, unwrapEncodedRuns } from './secret-matcher.js';
-import { knownSecretValues, resolveSecret, VAULT_KEY_PREFIX } from './secrets.js';
+import { knownOwnerSecretValues, resolveSecret, VAULT_KEY_PREFIX } from './secrets.js';
 
 import type {
   ExecutorConfig,
@@ -474,7 +475,7 @@ export function collectKnownSecrets(env: NodeJS.ProcessEnv, checkoutRoot: string
 export function collectAllKnownSecrets(env: NodeJS.ProcessEnv, checkoutRoot: string | null, stateRoot: string, identity: string | null): Result<Map<string, string>> {
   const known = collectKnownSecrets(env, checkoutRoot);
   if (identity === null) return { ok: true, value: known };
-  const vault = knownSecretValues(stateRoot, identity, { env });
+  const vault = knownOwnerSecretValues(stateRoot, identity, { env });
   if (!vault.ok) return vault;
   for (const [key, value] of vault.value) known.set(key, value);
   return { ok: true, value: known };
@@ -1441,6 +1442,17 @@ export const LOGIN_TOKEN_SECRETS: Readonly<Partial<Record<ExecutorKind, { vaultN
   'cli-claude-code': { vaultName: 'claude-code-oauth-token', env: 'CLAUDE_CODE_OAUTH_TOKEN' },
 });
 
+/**
+ * The vault name each kind's executor credential is stored under on a host
+ * with more than one owner, and the variable the child reads it from. Each
+ * owner keeps their own copy in their vault namespace so no login or key is
+ * shared between people.
+ */
+export const OWNER_CREDENTIAL_SECRETS: Readonly<Partial<Record<ExecutorKind, { vaultName: string; env: string }>>> = Object.freeze({
+  'cli-claude-code': { vaultName: 'claude-code-oauth-token', env: 'CLAUDE_CODE_OAUTH_TOKEN' },
+  'cli-codex': { vaultName: 'openai-api-key', env: 'OPENAI_API_KEY' },
+});
+
 /** What one login probe found. `detail` is a fixed word or a refusal name, never executor output. */
 export interface LoginProbeResult {
   kind: string;
@@ -1512,6 +1524,60 @@ export function withLoginToken(
   if (present !== undefined && present.trim() !== '') return { ...env };
   const stored = resolveSecret(vault.stateRoot, vault.identity, login.vaultName, vault.options ?? { env });
   return stored.ok ? { ...env, [login.env]: stored.value } : { ...env };
+}
+
+const OWNER_STRIPPED_PROVIDER_PREFIXES = ['ANTHROPIC_', 'OPENAI_', 'CODEX_', 'AZURE_OPENAI_'] as const;
+const OWNER_STRIPPED_PROVIDER_KEYS = new Set(['CLAUDE_CODE_OAUTH_TOKEN', 'MISTRAL_API_KEY']);
+
+/** A copy of env with every exported provider credential removed, so only the owner credential remains. */
+function withoutProviderCredentials(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  const stripped: NodeJS.ProcessEnv = {};
+  for (const [key, value] of Object.entries(env)) {
+    if (OWNER_STRIPPED_PROVIDER_KEYS.has(key)) continue;
+    if (OWNER_STRIPPED_PROVIDER_PREFIXES.some((prefix) => key.startsWith(prefix))) continue;
+    stripped[key] = value;
+  }
+  return stripped;
+}
+
+/**
+ * The environment a dispatch of one kind starts from when the host may have
+ * several owners. A single-owner host keeps the shared vault as withLoginToken
+ * does. On a multi-owner host the bot owner's vault namespace is the only
+ * credential source, exported provider credentials are stripped before the
+ * owner value is set, and a kind with no owner mapping or a missing owner
+ * credential refuses `owner-credential-missing`.
+ */
+export function withOwnerLoginToken(
+  kind: string,
+  env: NodeJS.ProcessEnv,
+  vault: { stateRoot: string; identity: string | null; options?: SecretStoreOptions; botId?: string | null },
+): Result<NodeJS.ProcessEnv> {
+  if (vault.identity === null) return { ok: true, value: { ...env } };
+  if (vault.botId === undefined || vault.botId === null) return { ok: true, value: withLoginToken(kind, env, vault) };
+  const owner = credentialOwnerFor(vault.stateRoot, vault.identity, vault.botId);
+  if (!owner.ok) return owner;
+  if (owner.value === null) return { ok: true, value: withLoginToken(kind, env, vault) };
+  const credential = OWNER_CREDENTIAL_SECRETS[kind as ExecutorKind];
+  if (credential === undefined) {
+    return {
+      ok: false,
+      reason: 'owner-credential-missing',
+      detail: `owner-scoped credentials are not supported for executor kind ${kind}`,
+    };
+  }
+  const stored = resolveSecret(vault.stateRoot, vault.identity, credential.vaultName, { ...(vault.options ?? { env }), owner: owner.value });
+  if (!stored.ok) {
+    if (stored.reason === 'secret-unknown') {
+      return {
+        ok: false,
+        reason: 'owner-credential-missing',
+        detail: `${owner.value} has no ${credential.vaultName} in their vault namespace`,
+      };
+    }
+    return stored;
+  }
+  return { ok: true, value: { ...withoutProviderCredentials(env), [credential.env]: stored.value } };
 }
 
 /** The fixed word a failed probe reports, read from how the dispatch ended and what the child printed. */

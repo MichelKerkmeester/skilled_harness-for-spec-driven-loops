@@ -419,7 +419,8 @@ export function linkNtfyReplyTopic(input: {
   if (check === 'roster-missing') {
     return { ok: false, reason: 'channel-roster-missing', detail: 'add an owner first: run bots channel roster add <name> --role owner' };
   }
-  if (check === 'not-approver' || input.actor === null) return { ok: false, reason: 'answer-not-approver', detail: input.actor ?? 'unknown' };
+  if (check === 'roster-unreadable') return { ok: false, reason: 'roster-unreadable', detail: 'the roster file cannot be read' };
+  if (check === 'not-approver' || check === 'not-approver-for-kind' || input.actor === null) return { ok: false, reason: 'answer-not-approver', detail: input.actor ?? 'unknown' };
   const actor = input.actor.trim();
   const now = input.now ?? new Date();
 

@@ -83,7 +83,7 @@ import {
   sessionIdFor,
   VIBE_METERED_KEY,
   VIBE_RUN_UNFINISHED,
-  withLoginToken,
+  withOwnerLoginToken,
   WORKING_PLACE_BRANCH_CLAUSE,
   WORKING_PLACE_FOLDER_MARKER,
   WORKING_PLACE_PREFIX,
@@ -1812,7 +1812,7 @@ async function runSeeded(
     }
     let approved = false;
     try {
-      approveDefinition({ ...approval, by: 'manual-run', skillReferences: definition.skillReferences });
+      approveDefinition({ ...approval, by: 'manual-run', actor: seed.actor, skillReferences: definition.skillReferences });
       approved = true;
     } catch (error: unknown) {
       // The manual run itself needs no approval; an unattended run left unapproved refuses visibly.
@@ -2110,6 +2110,14 @@ async function runSeeded(
       secretEnv[secretEnvKey(secretName)] = resolved.value;
       seed.posture = { ...seed.posture, secretsUsed: [secretName] };
     }
+    // On a multi-owner host the bot owner's vault namespace is the only executor credential source.
+    const credentialEnv = withOwnerLoginToken(posture.value.executor.kind, env, {
+      stateRoot: context.stateRoot,
+      identity: context.identity,
+      options: { env },
+      botId: input.botId,
+    });
+    if (!credentialEnv.ok) return refusalRecord(context.stateRoot, seed, credentialEnv.reason as RefusalCause, credentialEnv.detail ?? null, null, nonce);
 
     // Only the bot that asked for a cursor is handed one, and only a value a completed run stored.
     // A cursor file that does not read refuses the fire, so the file is never replaced.
@@ -2521,8 +2529,8 @@ async function runSeeded(
         prompt,
         cwd: workDir,
         runId,
-        // A headless login token kept in the vault reaches the child the way an exported one would.
-        parentEnv: withLoginToken(posture.value.executor.kind, env, { stateRoot: context.stateRoot, identity: context.identity, options: { env } }),
+        // The owner namespace or the shared vault already filled the executor credential into this environment.
+        parentEnv: credentialEnv.value,
         metered: definition.metered,
         // A routed bot's child reaches its model only through the gateway. Its spend is counted against the
         // request it serves, and a resume counts against the run it continues, so no attempt gets a fresh cap.
