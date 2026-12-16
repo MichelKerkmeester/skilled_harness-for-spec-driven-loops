@@ -1,7 +1,7 @@
 ---
 title: "deep-research: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, integrated review/orchestration guidance, execution expectations, and per-feature validation files for the deep-research skill."
-version: 1.16.16.0
+version: 1.16.17.0
 ---
 
 # deep-research: Manual Testing Playbook
@@ -1019,7 +1019,7 @@ Expected signals: The round-robin, store-before-spawn and default-path cases pas
 
 ---
 
-## 16. INTRA ROUTING RECALL
+## 15. INTRA ROUTING RECALL
 
 This category covers 8 scenarios validating the `deep-research` packet's own intra-packet
 smart router ([ROUTER.md](../ROUTER.md) §3 `MACHINE ROUTER`): each scenario confirms one

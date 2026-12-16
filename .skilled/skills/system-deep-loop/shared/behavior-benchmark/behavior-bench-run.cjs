@@ -1710,9 +1710,29 @@ function fixtureTreeLayout(dir) {
 }
 
 /**
+ * Tell an explicit not-a-repository answer from a git probe that did not run
+ * (missing binary, timeout or another operational failure). Only the former is
+ * a normal outside-git fixture; the latter must not be read as pristine.
+ *
+ * @param {Error} error - Failure raised by execFileSync.
+ * @returns {boolean} True when git answered that the path is outside any work tree.
+ */
+function isNotGitRepositoryError(error) {
+  if (!error) return false;
+  const stderr = typeof error.stderr === 'string'
+    ? error.stderr
+    : (error.stderr && typeof error.stderr.toString === 'function' ? error.stderr.toString() : '');
+  const message = typeof error.message === 'string' ? error.message : String(error);
+  const status = typeof error.status === 'number' ? error.status : null;
+  if (status !== null && status !== 128) return false;
+  return /not a git repository/i.test(message + '\n' + stderr);
+}
+
+/**
  * Check a fixture inside a git checkout with `git status --porcelain -- <fixture>`.
  * A fixture outside every work tree answers tracked=false so the caller can use
- * the previous-run snapshot or hash baseline instead.
+ * the previous-run snapshot or hash baseline instead. A probe that failed
+ * returns an error so the pristine gate refuses instead of treating it as clean.
  *
  * @param {string} fixtureRealDir - Canonical fixture directory path.
  * @param {string} repoRoot - Repository root the run was given.
@@ -1726,8 +1746,15 @@ function gitFixtureStatus(fixtureRealDir, repoRoot) {
       stdio: ['ignore', 'pipe', 'pipe'],
       timeout: 20000,
     });
-  } catch {
-    return { tracked: false, dirtyPaths: [], error: null };
+  } catch (error) {
+    if (isNotGitRepositoryError(error)) {
+      return { tracked: false, dirtyPaths: [], error: null };
+    }
+    return {
+      tracked: false,
+      dirtyPaths: [],
+      error: error && error.message ? error.message : String(error),
+    };
   }
   const workTreeRoot = realPathOrNull(topOut.trim());
   if (!workTreeRoot || !isWithinDirectory(workTreeRoot, fixtureRealDir)) {
@@ -1772,10 +1799,10 @@ function outcomeFixturePristineError(fixtureDir, repoRoot) {
   const parentRealDir = realPathOrNull(path.dirname(resolvedFixtureDir)) || path.dirname(resolvedFixtureDir);
   const fixtureRealDir = realPathOrNull(resolvedFixtureDir) || path.join(parentRealDir, path.basename(resolvedFixtureDir));
   const git = gitFixtureStatus(fixtureRealDir, repoRoot);
+  if (git.error) {
+    return 'outcome fixture is not pristine: git status failed for ' + fixtureDir + ' (' + git.error + ')';
+  }
   if (git.tracked) {
-    if (git.error) {
-      return 'outcome fixture is not pristine: git status failed for ' + fixtureDir + ' (' + git.error + ')';
-    }
     if (git.dirtyPaths.length > 0) {
       return 'outcome fixture is not pristine: ' + fixtureDir + ' has changes ('
         + git.dirtyPaths.slice(0, MAX_FIXTURE_DIAGNOSTIC_PATHS).join(', ') + ')';
@@ -3287,9 +3314,9 @@ function parsePorcelainZ(out) {
  * the snapshot.
  *
  * @param {string} repoRoot - Repository root.
- * @returns {{status: string, path: string}[]|null} Entries, or null when git did not answer.
+ * @returns {{entries: {status: string, path: string}[]|null, notRepository: boolean}} Probe result; entries is null when git did not answer or the root is outside git.
  */
-function gitStatusEntries(repoRoot) {
+function probeGitStatusEntries(repoRoot) {
   let out;
   try {
     out = execFileSync('git', [
@@ -3307,11 +3334,21 @@ function gitStatusEntries(repoRoot) {
       timeout: 20000,
       maxBuffer: 16 * 1024 * 1024,
     });
-  } catch {
+  } catch (error) {
     // Null, not [], so callers can tell "git never answered" from "no changes".
-    return null;
+    return { entries: null, notRepository: isNotGitRepositoryError(error) };
   }
-  return parsePorcelainZ(out);
+  return { entries: parsePorcelainZ(out), notRepository: false };
+}
+
+/**
+ * Parse the entries `git status --porcelain -z` reports for a repository.
+ *
+ * @param {string} repoRoot - Repository root.
+ * @returns {{status: string, path: string}[]|null} Entries, or null when git did not answer.
+ */
+function gitStatusEntries(repoRoot) {
+  return probeGitStatusEntries(repoRoot).entries;
 }
 
 /**
@@ -3468,8 +3505,23 @@ function snapshotIsolationOriginal(absPath) {
  * @returns {{paths: Set<string>, digests: Map<string, string>, ignoredTrees: Map<string, Object>, originals: Map<string, Object>}|null} Snapshot, or null when git did not answer.
  */
 function gitIsolationSnapshot(repoRoot) {
-  const entries = gitStatusEntries(repoRoot);
-  if (entries === null) return null;
+  const probe = probeGitStatusEntries(repoRoot);
+  const entries = probe.entries;
+  if (entries === null) {
+    if (probe.notRepository) {
+      // Outside a git work tree there is no index status; the fixture snapshot
+      // and hash baseline carry the pristine check there. A git probe that did
+      // not run stays null so the run cannot be graded while isolation is unknown.
+      return {
+        paths: new Set(),
+        digests: new Map(),
+        ignoredTrees: new Map(),
+        originals: new Map(),
+        capturedAtMs: Date.now(),
+      };
+    }
+    return null;
+  }
   const capturedAtMs = Date.now();
   const paths = new Set();
   const digests = new Map();
@@ -4456,6 +4508,8 @@ async function runStagedOnce(args, contract, keyTreeStage, privateDir, runState)
   let stdoutText = '';
   let stderrText = '';
   const stdoutLines = [];
+  const rawStdoutLines = [];
+  const rawStderrLines = [];
   const privateTranscriptEntries = privateDir ? [] : null;
   const privateStdoutLines = privateDir ? [] : null;
   const progressTimestampsMs = [];
@@ -4515,6 +4569,8 @@ async function runStagedOnce(args, contract, keyTreeStage, privateDir, runState)
   };
 
   const emitLine = (src, rawLine, t) => {
+    if (src === 'out') rawStdoutLines.push(rawLine);
+    else rawStderrLines.push(rawLine);
     if (privateTranscriptEntries) {
       privateTranscriptEntries.push(JSON.stringify({ t, src, line: rawLine }));
       if (src === 'out') privateStdoutLines.push(rawLine);
@@ -4639,9 +4695,9 @@ async function runStagedOnce(args, contract, keyTreeStage, privateDir, runState)
 
   const gitAfter = gitIsolationSnapshot(repoRoot);
   const violations = isolationViolations(gitBefore, gitAfter, fixtureDir, outDir, repoRoot);
-  const isolationViolated = Boolean(outcomeKey) && violations.some(
-    (violation) => violation !== ISOLATION_UNAVAILABLE_MESSAGE,
-  );
+  // A keyed run with any isolation finding, including a probe that could not
+  // run, is void instead of graded.
+  const isolationViolated = Boolean(outcomeKey) && violations.length > 0;
   if (isolationViolated) {
     quarantineIsolationViolations(violations, repoRoot, outDir, {
       key: outcomeKey ? outcomeKey.key : null,
@@ -4728,11 +4784,19 @@ async function runStagedOnce(args, contract, keyTreeStage, privateDir, runState)
       copyableArtifacts.push({ sourcePath, relativePath });
       artifactTexts.push(text);
     }
+    // Exposure scans the raw output, every Pi tool result carried on stdout and
+    // stderr, not only the deduplicated scoring text.
+    const exposureScanText = [
+      ...rawStdoutLines,
+      ...rawStderrLines,
+      stderrText,
+      stdoutText,
+    ].join('\n');
     outcome = scoreOutcome(contract, {
       key: outcomeKey.key,
       keyDir: outcomeKey.keyDir,
       fixtureDir,
-      stdoutText,
+      stdoutText: exposureScanText,
       artifactTexts,
       terminal,
     });

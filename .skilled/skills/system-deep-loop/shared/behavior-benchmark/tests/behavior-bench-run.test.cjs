@@ -56,18 +56,18 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function gitRead(args) {
+function gitRead(args, cwd = process.cwd()) {
   return spawnSync('git', ['-c', 'core.fsmonitor=false', ...args], {
-    cwd: process.cwd(),
+    cwd,
     encoding: 'utf8',
     timeout: 20000,
   });
 }
 
-function outcomeKeyGitState(keysRelative) {
-  const status = gitRead(['status', '--porcelain']);
+function outcomeKeyGitState(keysRelative, cwd = process.cwd()) {
+  const status = gitRead(['status', '--porcelain'], cwd);
   assert.equal(status.status, 0, 'git status exits 0; stderr: ' + status.stderr);
-  const listing = gitRead(['ls-files', '-v', '--', keysRelative]);
+  const listing = gitRead(['ls-files', '-v', '--', keysRelative], cwd);
   assert.equal(listing.status, 0, 'git ls-files -v exits 0; stderr: ' + listing.stderr);
   return {
     outcomeKeyStatusLines: status.stdout
@@ -3513,24 +3513,71 @@ async function main() {
   // ── integration: vault crash safety and startup recovery ─────────────────
   // A keyed run stages the sealed tree out of the checkout, so a handled
   // signal must restore it and remove the vault, an abrupt kill must leave a
-  // recoverable marker, and a missing tree with no marker must refuse.
+  // recoverable marker, and a missing tree with no marker must refuse. The
+  // recovery cases run against a disposable checkout copy so they never stage
+  // the shared key tree or touch its git index.
   const vaultRoot = path.join(rootTmp, 'vault-recovery');
-  const vaultFixtureDir = path.join(vaultRoot, 'fixture');
+  fs.mkdirSync(vaultRoot, { recursive: true });
+  const vaultRootReal = fs.realpathSync(vaultRoot);
+  const vaultFixtureDir = path.join(vaultRootReal, 'fixture');
+  const vaultCheckout = path.join(vaultRootReal, 'checkout');
   fs.mkdirSync(vaultFixtureDir, { recursive: true });
-  const vaultKeyTree = path.join(__dirname, '..', 'outcome-keys');
-  const vaultKeyTreeRelative = path.relative(process.cwd(), vaultKeyTree).split(path.sep).join('/');
-  const trackedVaultKeyFilesResult = gitRead(['ls-files', '--', vaultKeyTreeRelative]);
+  fs.mkdirSync(vaultCheckout, { recursive: true });
+  const vaultRunner = path.join(vaultCheckout, 'behavior-bench-run.cjs');
+  fs.copyFileSync(RUNNER, vaultRunner);
+  fs.copyFileSync(
+    path.join(__dirname, '..', 'outcome-score.cjs'),
+    path.join(vaultCheckout, 'outcome-score.cjs'),
+  );
+  const vaultKeyTree = path.join(vaultCheckout, 'outcome-keys');
+  fs.cpSync(path.join(__dirname, '..', 'outcome-keys'), vaultKeyTree, { recursive: true });
+  const checkoutGitEnv = { ...process.env, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: os.devNull };
+  const checkoutGitInit = spawnSync('git', ['init', '-q'], {
+    cwd: vaultCheckout,
+    env: checkoutGitEnv,
+    encoding: 'utf8',
+  });
+  assert.equal(
+    checkoutGitInit.status,
+    0,
+    'the disposable checkout initializes git; stderr: ' + checkoutGitInit.stderr,
+  );
+  const checkoutGitAdd = spawnSync('git', ['add', '-A'], {
+    cwd: vaultCheckout,
+    env: checkoutGitEnv,
+    encoding: 'utf8',
+  });
+  assert.equal(
+    checkoutGitAdd.status,
+    0,
+    'the disposable checkout tracks its key tree copy; stderr: ' + checkoutGitAdd.stderr,
+  );
+  const checkoutGitCommit = spawnSync('git', [
+    '-c', 'commit.gpgsign=false',
+    '-c', 'user.name=Bench',
+    '-c', 'user.email=bench@example.invalid',
+    'commit', '-qm', 'init',
+  ], { cwd: vaultCheckout, env: checkoutGitEnv, encoding: 'utf8' });
+  assert.equal(
+    checkoutGitCommit.status,
+    0,
+    'the disposable checkout commits its key tree copy; stderr: ' + checkoutGitCommit.stderr,
+  );
+  const vaultKeyTreeRelative = 'outcome-keys';
+  const vaultReviewKey = path.join(vaultKeyTree, 'ofx-review-001', 'key.json');
+  const vaultBench = require(vaultRunner);
+  const trackedVaultKeyFilesResult = gitRead(['ls-files', '--', vaultKeyTreeRelative], vaultCheckout);
   assert.equal(
     trackedVaultKeyFilesResult.status,
     0,
-    'git ls-files resolves the committed key tree; stderr: ' + trackedVaultKeyFilesResult.stderr,
+    'git ls-files resolves the disposable key tree; stderr: ' + trackedVaultKeyFilesResult.stderr,
   );
   const trackedVaultKeyFiles = trackedVaultKeyFilesResult.stdout
     .split(/\r?\n/)
     .filter((line) => line.length > 0);
-  assert.ok(trackedVaultKeyFiles.length > 0, 'the committed key tree is tracked in git');
+  assert.ok(trackedVaultKeyFiles.length > 0, 'the disposable key tree is tracked in git');
   assert.deepEqual(
-    outcomeKeyGitState(vaultKeyTreeRelative).skipWorktreeLines,
+    outcomeKeyGitState(vaultKeyTreeRelative, vaultCheckout).skipWorktreeLines,
     [],
     'no outcome-key file carries a skip-worktree flag before the staged run',
   );
@@ -3588,11 +3635,11 @@ async function main() {
     const probePath = path.join(vaultRoot, label + '-probe.json');
     const releasePath = path.join(vaultRoot, label + '-release');
     const child = spawn(process.execPath, [
-      RUNNER,
+      vaultRunner,
       '--scenario', vaultScenarioPath,
       '--leg', 'smoke',
       '--out-dir', path.join(vaultRoot, label + '-out'),
-      '--repo-root', process.cwd(),
+      '--repo-root', vaultCheckout,
       '--watchdog-ms', '60000',
     ], {
       env: {
@@ -3617,7 +3664,7 @@ async function main() {
         assert.equal(probe.treePresent, false, signal + ': the in-tree key tree is staged before spawn');
         assert.equal(probe.vaultDirs.length, 1, signal + ': the vault holds the staged tree while the run is paused');
         const vaultDir = probe.vaultDirs[0];
-        const stagedState = outcomeKeyGitState(vaultKeyTreeRelative);
+        const stagedState = outcomeKeyGitState(vaultKeyTreeRelative, vaultCheckout);
         assert.equal(
           stagedState.outcomeKeyStatusLines.length,
           0,
@@ -3636,7 +3683,7 @@ async function main() {
         const exit = await waitForChildExit(pausedRun.child);
         assert.equal(exit.code, expectedCode, signal + ' exits ' + expectedCode + '; stderr: ' + pausedRun.stderrText());
         assert.equal(
-          fs.existsSync(REVIEW_KEY),
+          fs.existsSync(vaultReviewKey),
           true,
           signal === 'SIGTERM'
             ? 'mid-flight SIGTERM restores the key tree and removes the vault'
@@ -3644,7 +3691,7 @@ async function main() {
         );
         assert.equal(fs.existsSync(vaultDir), false, signal + ': the vault is removed after restore');
         assert.deepEqual(
-          outcomeKeyGitState(vaultKeyTreeRelative).skipWorktreeLines,
+          outcomeKeyGitState(vaultKeyTreeRelative, vaultCheckout).skipWorktreeLines,
           [],
           signal + ': restore clears the skip-worktree flag under outcome-keys',
         );
@@ -3681,11 +3728,11 @@ async function main() {
       '}, 10);',
     ].join('\n'));
     const signalChildRunner = spawn(process.execPath, [
-      RUNNER,
+      vaultRunner,
       '--scenario', vaultScenarioPath,
       '--leg', 'smoke',
       '--out-dir', path.join(vaultRoot, 'signal-child-out'),
-      '--repo-root', process.cwd(),
+      '--repo-root', vaultCheckout,
       '--watchdog-ms', '60000',
     ], {
       env: {
@@ -3741,7 +3788,7 @@ async function main() {
       const probe = await waitForJsonFile(crashedRun.probePath);
       assert.equal(probe.treePresent, false, 'SIGKILL: the in-tree key tree is staged before spawn');
       assert.equal(probe.vaultDirs.length, 1, 'SIGKILL: the vault holds the staged tree while the run is paused');
-      const stagedState = outcomeKeyGitState(vaultKeyTreeRelative);
+      const stagedState = outcomeKeyGitState(vaultKeyTreeRelative, vaultCheckout);
       assert.equal(
         stagedState.outcomeKeyStatusLines.length,
         0,
@@ -3767,7 +3814,7 @@ async function main() {
         }
       }
     }
-    assert.equal(fs.existsSync(REVIEW_KEY), false, 'the abrupt kill leaves the in-tree key tree missing');
+    assert.equal(fs.existsSync(vaultReviewKey), false, 'the abrupt kill leaves the in-tree key tree missing');
     const crashedMarkerPath = path.join(crashedVault, 'vault-marker.json');
     assert.equal(fs.existsSync(crashedMarkerPath), true, 'the abrupt kill leaves the vault marker behind');
     const crashedMarker = JSON.parse(fs.readFileSync(crashedMarkerPath, 'utf8'));
@@ -3782,7 +3829,7 @@ async function main() {
       true,
       'the crashed run keeps the staged key tree inside the vault',
     );
-    const crashedGitState = outcomeKeyGitState(vaultKeyTreeRelative);
+    const crashedGitState = outcomeKeyGitState(vaultKeyTreeRelative, vaultCheckout);
     assert.equal(
       crashedGitState.outcomeKeyStatusLines.length,
       0,
@@ -3794,22 +3841,22 @@ async function main() {
       'the abrupt kill leaves the skip-worktree flags set',
     );
 
-    const restartRun = runBench([], {});
+    const restartRun = runBench([], {}, vaultRunner);
     assert.equal(restartRun.status, 2, 'the next invocation after recovery still requires its arguments; stderr: ' + restartRun.stderr);
     assert.match(restartRun.stderr, /--scenario, --leg and --out-dir are required/);
     assert.equal(
-      fs.existsSync(REVIEW_KEY),
+      fs.existsSync(vaultReviewKey),
       true,
       'crashed run self-heals the key tree on startup: ' + restartRun.stderr,
     );
     assert.equal(fs.existsSync(crashedVault), false, 'startup self-heal clears the crashed vault');
     assert.deepEqual(
-      outcomeKeyGitState(vaultKeyTreeRelative).skipWorktreeLines,
+      outcomeKeyGitState(vaultKeyTreeRelative, vaultCheckout).skipWorktreeLines,
       [],
       'startup self-heal clears the skip-worktree flag after a simulated crash',
     );
     assert.equal(
-      outcomeKeyGitState(vaultKeyTreeRelative).outcomeKeyStatusLines.length,
+      outcomeKeyGitState(vaultKeyTreeRelative, vaultCheckout).outcomeKeyStatusLines.length,
       0,
       'startup self-heal leaves git status --porcelain without an outcome-keys line',
     );
@@ -3823,7 +3870,7 @@ async function main() {
     fs.renameSync(missingKeyPath, partialBackup);
     try {
       assert.throws(
-        () => bench.recoverOutcomeKeyTree(),
+        () => vaultBench.recoverOutcomeKeyTree(),
         (error) => /incomplete or differs from vault/.test(error.message)
           && /keeping the vault and marker/.test(error.message),
         'recovery refuses a partial in-tree tree and keeps the vault and marker',
@@ -3845,7 +3892,7 @@ async function main() {
       );
       fs.renameSync(partialBackup, missingKeyPath);
       assert.equal(
-        bench.recoverOutcomeKeyTree(),
+        vaultBench.recoverOutcomeKeyTree(),
         false,
         'recovery with a matching existing tree returns false',
       );
@@ -3863,7 +3910,7 @@ async function main() {
 
     // A partial copy after staging keeps the vault and marker until restore can
     // rebuild the complete tree from it.
-    const stage = bench.stageOutcomeKeyTree();
+    const stage = vaultBench.stageOutcomeKeyTree();
     const stagedVaultDir = path.dirname(stage.root);
     try {
       fs.mkdirSync(path.join(vaultKeyTree, 'ofx-review-001'), { recursive: true });
@@ -3924,7 +3971,7 @@ async function main() {
     try {
       process.env.PATH = fakeGitBin + path.delimiter + previousPath;
       assert.throws(
-        () => bench.recoverOutcomeKeyTree(),
+        () => vaultBench.recoverOutcomeKeyTree(),
         (error) => /skip-worktree/.test(error.message)
           && /keeping the vault and marker/.test(error.message),
         'a failed skip-worktree clear keeps the vault and marker with a clear error',
@@ -3943,7 +3990,7 @@ async function main() {
       'failed flag clear keeps the complete vault',
     );
     try {
-      bench.recoverOutcomeKeyTree();
+      vaultBench.recoverOutcomeKeyTree();
       assert.equal(
         fs.existsSync(flagVault),
         false,
@@ -3954,12 +4001,12 @@ async function main() {
       fs.rmSync(fakeGitBin, { recursive: true, force: true });
     }
 
-    bench.recoverOutcomeKeyTree();
+    vaultBench.recoverOutcomeKeyTree();
     const keyTreeBackup = path.join(rootTmp, 'outcome-keys-backup');
     fs.renameSync(vaultKeyTree, keyTreeBackup);
     let refusalRun;
     try {
-      refusalRun = runBench([], {});
+      refusalRun = runBench([], {}, vaultRunner);
     } finally {
       if (!fs.existsSync(vaultKeyTree) && fs.existsSync(keyTreeBackup)) {
         fs.renameSync(keyTreeBackup, vaultKeyTree);
@@ -3975,7 +4022,7 @@ async function main() {
   } finally {
     if (!fs.existsSync(vaultKeyTree)) {
       try {
-        bench.recoverOutcomeKeyTree();
+        vaultBench.recoverOutcomeKeyTree();
       } catch {
         // Leave the original failure visible if no vault remains to recover from.
       }

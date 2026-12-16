@@ -4256,8 +4256,8 @@ function buildClaudeLineageCommand(lineage, prompt, resolvedSandbox, resolvedPer
     model,
     '--permission-mode',
     resolvedPermission,
-    // One JSON event per line gives the log its tool calls, their timestamps and the
-    // session cost; print mode refuses stream-json without --verbose.
+    // One JSON event per line gives the log its tool calls and their timestamps;
+    // print mode refuses stream-json without --verbose.
     '--output-format',
     'stream-json',
     '--verbose',

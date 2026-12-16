@@ -723,7 +723,7 @@ export const CHECKS = {
     });
   },
   // Vibe resolves `--model` against a model row, and its built-in catalog keeps
-  // rows selectable beside the two hand-written rows, so a value outside the
+  // rows selectable beside the one hand-written row, so a value outside the
   // roster runs a model the dispatch never approved. An unexpanded variable is refused for the
   // same reason: command text cannot prove which row it names. The roster is closed at max
   // thinking, and `--thinking` overrides the row's level, so a level other than `max` runs a
