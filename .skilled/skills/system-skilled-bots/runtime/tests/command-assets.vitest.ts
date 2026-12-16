@@ -102,6 +102,8 @@ const WAIVERS: Waiver[] = [
   { verb: 'stop', option: 'json', reason: 'the route quotes the lines the CLI prints, not the json document' },
   { verb: 'schedule', option: 'json', reason: 'the route quotes the preview lines the CLI prints, not the json document' },
   { verb: 'runs', option: 'all', reason: 'the route reads the checkout own identity' },
+  { verb: 'status', option: 'ready', reason: 'the readiness report is routed by /doctor:bots, whose readiness leg runs it' },
+  { verb: 'status', option: 'bot', reason: 'it only narrows the readiness report, which /doctor:bots routes' },
   { verb: 'answer', option: 'as', reason: 'the answer records the OS user as the person who answered' },
   { verb: 'chat', option: 'conversation', reason: 'the route sends or reads one conversation, which the bot id names' },
   { verb: 'chat', option: 'json', reason: 'the route renders the text the operator reads, not the json document' },
@@ -343,6 +345,26 @@ describe('command assets', () => {
     const grown: VerbSpecs = { ...VERB_SPECS, teleport: { ids: 1, options: [] } };
     const problems = problemsFor(REAL, grown);
     expect(problems.some((problem) => problem.startsWith('teleport'))).toBe(true);
+  });
+});
+
+describe('the /doctor:bots readiness leg', () => {
+  const DOCTOR = join(ROOT, '.skilled', 'commands', 'doctor', 'assets');
+  const DOCTOR_WORKFLOWS = ['doctor-bots-auto.yaml', 'doctor-bots-confirm.yaml'];
+
+  it('labels bots from their ready field, so an open host gap never shows a bot as ready', () => {
+    for (const name of DOCTOR_WORKFLOWS) {
+      const text = readFileSync(join(DOCTOR, name), 'utf8');
+      expect(text, name).not.toContain('show each bot with no gap as ready');
+      expect(text, name).toContain('ready: true');
+      expect(text, name).toContain('ready: false');
+    }
+    const presentation = readFileSync(join(DOCTOR, 'doctor-bots-presentation.txt'), 'utf8');
+    expect(presentation).not.toContain('show each bot with no gap as ready');
+    expect(presentation).toContain('host-blocked');
+    const router = readFileSync(join(ROOT, '.skilled', 'commands', 'doctor', 'bots.md'), 'utf8');
+    expect(router).not.toContain('showing each bot with no gap as ready');
+    expect(router).toContain('ready: false');
   });
 });
 

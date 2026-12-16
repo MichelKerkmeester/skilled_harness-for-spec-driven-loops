@@ -551,6 +551,25 @@ export function provenDetail(kinds: string[]): string {
 }
 
 /**
+ * The executor kinds a recorded login proof names, the inverse of provenDetail.
+ *
+ * A detail that does not carry the proof prefix, or names no kind, proves none,
+ * so a missing or damaged record never reads as every kind proven.
+ *
+ * @param detail - The recorded step detail, or null when none was recorded.
+ * @returns The kind names in the order the detail names them.
+ */
+export function provenKinds(detail: string | null | undefined): string[] {
+  const prefix = 'proven for ';
+  if (typeof detail !== 'string' || !detail.startsWith(prefix)) return [];
+  return detail
+    .slice(prefix.length)
+    .split(',')
+    .map((kind) => kind.trim())
+    .filter((kind) => kind !== '');
+}
+
+/**
  * Probe every kind in turn, one line each.
  *
  * A failed or thrown probe never stops the others, so one run of setup names

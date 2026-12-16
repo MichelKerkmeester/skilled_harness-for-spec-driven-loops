@@ -17,6 +17,8 @@ import {
   checkDocument,
   checkExit,
   checkSteps,
+  provenDetail,
+  provenKinds,
   readSetupRecord,
   removalPlan,
   runSteps,
@@ -361,4 +363,16 @@ describe('CS-02 the setup record and resume', () => {
     },
     20_000,
   );
+});
+
+describe('executor login proof helpers', () => {
+  it('round-trips the proven kinds detail and reads other details as none', () => {
+    const kinds = ['cli-claude-code', 'cli-codex'];
+    expect(provenKinds(provenDetail(kinds))).toEqual(kinds);
+    expect(provenDetail(provenKinds(provenDetail(kinds)))).toBe(provenDetail(kinds));
+    expect(provenKinds('not proven: cli-codex')).toEqual([]);
+    expect(provenKinds('proven for ')).toEqual([]);
+    expect(provenKinds(null)).toEqual([]);
+    expect(provenKinds(undefined)).toEqual([]);
+  });
 });

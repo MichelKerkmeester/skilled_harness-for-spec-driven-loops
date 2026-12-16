@@ -36,7 +36,7 @@
       "tasks"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -44,8 +44,20 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/runtime/lib/readiness.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/delivery.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/setup-steps.ts",
       ".skilled/bin/bots.cjs",
-      ".skilled/commands/doctor/bots.md"
+      ".skilled/skills/system-skilled-bots/runtime/tests/readiness.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/setup-steps.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/fixtures/golden/cli-plain-output.txt",
+      ".skilled/skills/system-skilled-bots/runtime/tests/command-assets.vitest.ts",
+      ".skilled/commands/doctor/assets/doctor-bots-auto.yaml",
+      ".skilled/commands/doctor/assets/doctor-bots-confirm.yaml",
+      ".skilled/commands/doctor/assets/doctor-bots-presentation.txt",
+      ".skilled/commands/doctor/bots.md",
+      ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+      "scratch/.gitkeep"
     ],
     "entities": [
       {
@@ -85,15 +97,87 @@
         "source": "derived"
       },
       {
+        "name": "readiness.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/readiness.ts",
+        "source": "derived"
+      },
+      {
+        "name": "delivery.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/delivery.ts",
+        "source": "derived"
+      },
+      {
+        "name": "setup-steps.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/setup-steps.ts",
+        "source": "derived"
+      },
+      {
         "name": "bots.cjs",
         "kind": "file",
         "path": ".skilled/bin/bots.cjs",
         "source": "derived"
       },
       {
+        "name": "readiness.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/readiness.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "setup-steps.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/setup-steps.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "cli-plain-output.txt",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/fixtures/golden/cli-plain-output.txt",
+        "source": "derived"
+      },
+      {
+        "name": "command-assets.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/command-assets.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "doctor-bots-auto.yaml",
+        "kind": "config",
+        "path": ".skilled/commands/doctor/assets/doctor-bots-auto.yaml",
+        "source": "derived"
+      },
+      {
+        "name": "doctor-bots-confirm.yaml",
+        "kind": "config",
+        "path": ".skilled/commands/doctor/assets/doctor-bots-confirm.yaml",
+        "source": "derived"
+      },
+      {
+        "name": "doctor-bots-presentation.txt",
+        "kind": "file",
+        "path": ".skilled/commands/doctor/assets/doctor-bots-presentation.txt",
+        "source": "derived"
+      },
+      {
         "name": "bots.md",
         "kind": "doc",
         "path": ".skilled/commands/doctor/bots.md",
+        "source": "derived"
+      },
+      {
+        "name": "USER-GUIDE.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+        "source": "derived"
+      },
+      {
+        "name": ".gitkeep",
+        "kind": "file",
+        "path": "scratch/.gitkeep",
         "source": "derived"
       },
       {
@@ -119,83 +203,11 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "In Review",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Data Flow Checkout",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Gap Adapters",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Current Role",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "Each readiness fact has its own check, and no report joins them per bot",
     "created_at": "2026-12-13T08:27:40Z",
-    "last_save_at": "2026-12-13T08:48:31.685Z",
+    "last_save_at": "2026-12-16T18:29:14.340Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -206,13 +218,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:b219edca1bba7f8d0326250fb6df46e3c8805f97c62c044d17572ade33bee340",
+    "source_fingerprint": "sha256:e463502188502749bd4be9368fe7457e51e88e2f62f23b32687ff8582de29d76",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "f85869e07340ba49662de125776f20becabf964411196d8f98c87158b545f844",
+      "spec.md": "c360f1d6961ca45b61831b162260bcd08e804a38b85582c0d674862e98987309",
       "plan.md": "334b164291560337a08821b5c43e82e4c650deda00fe999c7ca0742d7e5d8bfb",
-      "tasks.md": "6a92373198570a138e9872843d175a5d69256468dadc9a40570c8cfa33bbbaa5",
-      "implementation-summary.md": "a85ec51df205fbd3c10f7e9a1b019d53861467b956e3526398a26eaf8221218c"
+      "tasks.md": "dc1a6d22f6ba15e979bcef2c03c82e85f616146941441a6b8a43939b8e692346",
+      "implementation-summary.md": "8c097040dd51a6c716732f5eae452842a2228af28934d370afc3dada1f32e3e6"
     },
     "last_active_at": null
   }

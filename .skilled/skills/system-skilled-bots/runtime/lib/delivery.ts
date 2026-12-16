@@ -82,7 +82,7 @@ function isChatChannel(channel: string): channel is ChatChannel {
  * the send. iMessage is weakly proven too, but a post costs nothing and its own
  * path decides what a handle may hold, so it is left to that path.
  */
-function targetLinkedWhereRequired(stateRoot: string, identity: string, channel: ChatChannel, conversation: string): boolean {
+export function targetLinkedWhereRequired(stateRoot: string, identity: string, channel: ChatChannel, conversation: string): boolean {
   if (channel !== 'sms') return true;
   const links = readLinks(stateRoot, identity);
   if (!links.ok) return false;

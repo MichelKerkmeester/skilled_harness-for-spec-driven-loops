@@ -245,7 +245,7 @@ verbs:
                  only for https://github.com and the one repository it was minted for, and
                  nothing otherwise. store and erase keep nothing. The state root and identity
                  come only from SKILLED_BOTS_STATE_ROOT and SKILLED_BOTS_IDENTITY. Refused inside a bot run
-  status [--json] [--rebuild] [--all] [--unregister <owner/name>]
+  status [--json] [--ready [--bot <id>]] [--rebuild] [--all] [--unregister <owner/name>]
                  show every installed bot, its last run and delivery, and open
                  needs-you items, from the status index; --rebuild rebuilds the
                  index from run records, --unregister hides an identity's rows
