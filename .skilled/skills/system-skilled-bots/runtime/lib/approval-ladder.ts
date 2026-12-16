@@ -12,7 +12,12 @@
 // I/O. An answer itself still records once or deny. The module is pure,
 // so it does no I/O and prints nothing.
 
+import { createHash, randomBytes } from 'node:crypto';
+
+import { isUngatedActionKind } from './action-kind.js';
+
 import type { ActionKind } from './action-kind.js';
+import type { Result } from './repo-config.js';
 
 // ───────────────────────────────────────────────────────────────────
 // 1. RUNGS
@@ -103,4 +108,117 @@ export function grantScopeFor(text: string, given?: GrantScope | null): GrantSco
   const answer = text.trim().toLowerCase();
   if ((NO_ANSWERS as readonly string[]).includes(answer)) return 'deny';
   return given ?? 'once';
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 5. APPROVAL BINDING
+// ───────────────────────────────────────────────────────────────────
+
+/** How many random bytes a one-time approval nonce carries. */
+export const APPROVAL_NONCE_BYTES = 16;
+
+/** The digest prefix and shape an approved argument set carries. */
+const ARGS_DIGEST_PATTERN = /^sha256:[0-9a-f]{64}$/;
+
+/** The shape of a stored approval nonce: 128 random bits as hex. */
+const APPROVAL_NONCE_PATTERN = /^[0-9a-f]{32}$/;
+
+/**
+ * Serialize action arguments with object keys sorted recursively, so two
+ * objects that differ only in key order produce the same text. No arguments
+ * and null both read as the empty object, because an action with no arguments
+ * still covers one.
+ *
+ * @param args - The arguments an action will run with.
+ * @returns The canonical JSON text.
+ */
+export function canonicalArguments(args: unknown = {}): string {
+  const source = args === undefined || args === null ? {} : args;
+  const text = JSON.stringify(source, (_key, value: unknown) => {
+    if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
+      const record = value as Record<string, unknown>;
+      const sorted: Record<string, unknown> = {};
+      for (const key of Object.keys(record).sort()) sorted[key] = record[key];
+      return sorted;
+    }
+    return value;
+  });
+  return text ?? '{}';
+}
+
+/**
+ * The sha256 digest of an action's canonical arguments. The digest covers the
+ * whole argument value, however large, so a changed argument can never hash
+ * the same.
+ */
+export function argsDigestOf(args: unknown = {}): string {
+  return `sha256:${createHash('sha256').update(canonicalArguments(args)).digest('hex')}`;
+}
+
+/** A fresh 128-bit one-time approval nonce, as 32 lower-case hex characters. */
+export function newApprovalNonce(): string {
+  return randomBytes(APPROVAL_NONCE_BYTES).toString('hex');
+}
+
+/** The stored approval fields the use-time check reads from an item. */
+export interface ApprovalUseItem {
+  /** The grant written beside the item's answer, if any. */
+  grants?: { kind: ActionKind; scope: string | null } | null;
+  /** The item's answer, null while the operator has not approved it. */
+  answer?: { scope?: GrantScope } | null;
+  /** The digest of the arguments the approval covers. */
+  argsDigest?: string | null;
+  /** The one-time nonce issued with the item. */
+  nonce?: string | null;
+  /** When the nonce was spent, absent or null until one use claims it. */
+  nonceSpentAt?: string | null;
+}
+
+/** What the use-time check reads: the item, its kind, the action's arguments and the presented nonce. */
+export interface ApprovalUseCheckInput {
+  item: ApprovalUseItem;
+  kind: ActionKind;
+  args: unknown;
+  nonce?: string;
+}
+
+/** Whether a use may proceed, and whether the kind was bound at all. */
+export interface ApprovalUseCheck {
+  kind: ActionKind;
+  /** True for an ungated kind whose approval must now be recorded spent. */
+  checked: boolean;
+}
+
+/**
+ * Check an approval at the point of use before the action runs. A gated kind
+ * is outside the binding and passes unchanged. For an ungated kind the item
+ * must be approved once, the presented nonce must be the stored one and
+ * unspent, and the arguments must hash to the approved digest. A refusal
+ * spends nothing, so the caller can retry the same approval with the right
+ * arguments.
+ *
+ * @returns The check result, or the refusal naming why the use is blocked.
+ */
+export function checkApprovalUse(input: ApprovalUseCheckInput): Result<ApprovalUseCheck> {
+  if (!isUngatedActionKind(input.kind)) return { ok: true, value: { kind: input.kind, checked: false } };
+  const { item } = input;
+  if (item.answer === null || item.answer === undefined) return { ok: false, reason: 'approval-unapproved' };
+  if ((item.answer.scope ?? 'once') !== 'once' || item.grants?.scope === 'deny') return { ok: false, reason: 'approval-denied' };
+  const digest = item.argsDigest ?? null;
+  const storedNonce = item.nonce ?? null;
+  if (
+    digest === null ||
+    !ARGS_DIGEST_PATTERN.test(digest) ||
+    storedNonce === null ||
+    !APPROVAL_NONCE_PATTERN.test(storedNonce)
+  ) {
+    return { ok: false, reason: 'approval-unreadable', detail: 'the item carries no usable approval binding' };
+  }
+  if (typeof input.nonce !== 'string' || !APPROVAL_NONCE_PATTERN.test(input.nonce)) {
+    return { ok: false, reason: 'approval-nonce-invalid', detail: 'a use needs the 128-bit approval nonce' };
+  }
+  if (input.nonce !== storedNonce) return { ok: false, reason: 'approval-nonce-invalid' };
+  if (item.nonceSpentAt !== undefined && item.nonceSpentAt !== null) return { ok: false, reason: 'approval-reused' };
+  if (argsDigestOf(input.args) !== digest) return { ok: false, reason: 'approval-args-mismatch' };
+  return { ok: true, value: { kind: input.kind, checked: true } };
 }

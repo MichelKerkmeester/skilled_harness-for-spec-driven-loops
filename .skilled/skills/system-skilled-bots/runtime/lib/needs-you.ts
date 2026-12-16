@@ -13,9 +13,9 @@ import { chmodSync, closeSync, existsSync, linkSync, openSync, readdirSync, read
 import { join } from 'node:path';
 
 import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loop/atomic-state.js';
-import { ACTION_MAX, ALL_ACTION_KINDS, classifyAction, clipAction } from './action-kind.js';
+import { ACTION_MAX, ALL_ACTION_KINDS, classifyAction, clipAction, isUngatedActionKind } from './action-kind.js';
 import { ACTOR_PATTERN } from './actor.js';
-import { decideApproval, GRANT_RUNGS } from './approval-ladder.js';
+import { argsDigestOf, canonicalArguments, checkApprovalUse, decideApproval, GRANT_RUNGS, newApprovalNonce } from './approval-ladder.js';
 import { CHANNEL_NAMES } from './channel.js';
 import { DEFAULT_NEEDS_YOU, IDENTITY_PATTERN } from './repo-config.js';
 import { ANSWER_SOURCE, buildRequest } from './request-record.js';
@@ -138,6 +138,12 @@ export interface NeedsYouItem {
   lastSightingSource?: string | null;
   /** What the item asks approval for. Absent or null on an item written before items carried one. */
   grants?: NeedsYouGrant | null;
+  /** The sha256 digest of the canonical arguments an ungated-kind approval covers. Absent on gated kinds and older items. */
+  argsDigest?: string | null;
+  /** The 128-bit one-time nonce binding an ungated-kind approval to one use. Absent on gated kinds and older items. */
+  nonce?: string | null;
+  /** When the nonce was spent by its one use. Absent or null until then. */
+  nonceSpentAt?: string | null;
   /** The conversation the parked run came from, so its resumed answer is appended there. Absent or null on a run from no conversation. */
   conversationId?: string | null;
   /** The chat the parked run answers, `<channel>:<chat>[#<thread>]`, so the resumed run tells that chat alone. Absent or null on a run no chat started. */
@@ -171,6 +177,9 @@ const ITEM_KEYS = [
   'lastSightingRunId',
   'lastSightingSource',
   'grants',
+  'argsDigest',
+  'nonce',
+  'nonceSpentAt',
   'conversationId',
   'replyTarget',
   'askedMessageId',
@@ -336,6 +345,27 @@ export function validateNeedsYouItem(raw: unknown): Result<NeedsYouItem> {
   if (raw.grants !== undefined && !validGrant(raw.grants, raw.answer)) {
     return { ok: false, reason: 'item-field-invalid', detail: 'grants' };
   }
+  if (raw.argsDigest !== undefined && raw.argsDigest !== null) {
+    if (typeof raw.argsDigest !== 'string' || !/^sha256:[0-9a-f]{64}$/.test(raw.argsDigest)) {
+      return { ok: false, reason: 'item-field-invalid', detail: 'argsDigest' };
+    }
+  }
+  if (raw.nonce !== undefined && raw.nonce !== null) {
+    if (typeof raw.nonce !== 'string' || !/^[0-9a-f]{32}$/.test(raw.nonce)) {
+      return { ok: false, reason: 'item-field-invalid', detail: 'nonce' };
+    }
+  }
+  if (raw.nonceSpentAt !== undefined && raw.nonceSpentAt !== null && !isInstant(raw.nonceSpentAt)) {
+    return { ok: false, reason: 'item-field-invalid', detail: 'nonceSpentAt' };
+  }
+  const boundDigest = raw.argsDigest !== undefined && raw.argsDigest !== null;
+  const boundNonce = raw.nonce !== undefined && raw.nonce !== null;
+  if (boundDigest !== boundNonce) {
+    return { ok: false, reason: 'item-field-invalid', detail: boundDigest ? 'nonce' : 'argsDigest' };
+  }
+  if ((raw.nonceSpentAt !== undefined && raw.nonceSpentAt !== null) && !boundNonce) {
+    return { ok: false, reason: 'item-field-invalid', detail: 'nonceSpentAt' };
+  }
   return { ok: true, value: raw as unknown as NeedsYouItem };
 }
 
@@ -366,6 +396,71 @@ export function needsYouState(item: Pick<NeedsYouItem, 'answer' | 'expiresAt'>, 
  */
 export function needsYouExpiry(createdAt: Date, expiryDays: number): string {
   return new Date(createdAt.getTime() + expiryDays * DAY_MS).toISOString();
+}
+
+/**
+ * The kind an item's approval covers: the grant written beside its answer when
+ * one exists, else the kind the question classifies to.
+ */
+function approvalKindOf(item: Pick<NeedsYouItem, 'grants' | 'question'>): ActionKind {
+  if (item.grants !== null && item.grants !== undefined) return item.grants.kind;
+  const classified = classifyAction(item.question);
+  return classified.ok ? classified.value : 'other';
+}
+
+/** The most argument text a question shows for chat, in UTF-8 bytes. */
+export const APPROVAL_ARGS_PREVIEW_BYTES = 2048;
+
+/** The first whole characters of a string that fit in a byte bound. */
+function previewOf(text: string, maxBytes: number): string {
+  let out = '';
+  let used = 0;
+  for (const character of text) {
+    const size = Buffer.byteLength(character, 'utf8');
+    if (used + size > maxBytes) break;
+    out += character;
+    used += size;
+  }
+  return out;
+}
+
+/**
+ * Render a question with the canonical arguments an ungated approval covers,
+ * so the operator reads exactly what the digest binds. Arguments larger than
+ * 2 KB show their first 2 KB with a count and a truncation note; the digest
+ * still covers every byte.
+ *
+ * @param question - The question as the bot asked it.
+ * @param args - The action's arguments.
+ * @returns The chat text showing both.
+ */
+export function renderApprovalQuestion(question: string, args: unknown = {}): string {
+  const text = canonicalArguments(args);
+  const bytes = Buffer.byteLength(text, 'utf8');
+  if (bytes <= APPROVAL_ARGS_PREVIEW_BYTES) return `${question}\nArguments: ${text}`;
+  return `${question}\nArguments (first 2 KB of ${bytes} bytes, truncated): ${previewOf(text, APPROVAL_ARGS_PREVIEW_BYTES)}…`;
+}
+
+/**
+ * Bind an ungated-kind item at ask time to a digest of its arguments and a
+ * fresh one-time nonce, and show the arguments in its question. A gated kind
+ * is returned unchanged, and an item that already carries a binding is not
+ * bound twice.
+ *
+ * @param item - The item a parked run raised.
+ * @param args - The arguments the action will run with.
+ * @returns The bound item, or the same item for a gated kind.
+ */
+export function prepareApprovalItem(item: NeedsYouItem, args: unknown = {}): NeedsYouItem {
+  if (!isUngatedActionKind(approvalKindOf(item))) return item;
+  if ((item.argsDigest ?? null) !== null || (item.nonce ?? null) !== null) return item;
+  return {
+    ...item,
+    question: renderApprovalQuestion(item.question, args),
+    argsDigest: argsDigestOf(args),
+    nonce: newApprovalNonce(),
+    nonceSpentAt: null,
+  };
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -699,6 +794,55 @@ function answerByGrantLocked(input: {
   if (!again.ok) return again;
   writeGenerationStamp(input.stateRoot, item.identity, now);
   return { ok: true, value: resumed };
+}
+
+/** The arguments one use of an approval presents at the point of use. */
+export interface ApprovalUseInput {
+  stateRoot: string;
+  identity: string;
+  itemId: string;
+  /** The action's current arguments; their digest must equal the approved one. */
+  args: unknown;
+  /** The one-time nonce issued with the item. Ignored for a gated kind. */
+  nonce?: string;
+  now?: Date;
+}
+
+/**
+ * Use an approval at the point of use. A gated kind passes unchanged. For an
+ * ungated kind the item is read under its lock, checked against the presented
+ * nonce and the digest of the current arguments, and marked spent in one
+ * atomic write before the action may run. A second use or any refusal writes
+ * nothing, so the nonce stays unspent until a matching use claims it.
+ *
+ * @returns The item with its nonce marked spent, or the refusal.
+ */
+export function useApproval(input: ApprovalUseInput): Result<NeedsYouItem> {
+  if (!isSafeSegment(input.itemId)) return { ok: false, reason: 'approval-unreadable', detail: 'item id' };
+  const lock = acquireItemLock(input.stateRoot, input.identity, input.itemId);
+  if (!lock.ok) {
+    return lock.reason === 'item-unknown' ? { ok: false, reason: 'approval-unreadable', detail: lock.detail ?? input.itemId } : lock;
+  }
+  try {
+    const read = readNeedsYouItem(input.stateRoot, input.identity, input.itemId);
+    if (!read.ok) return { ok: false, reason: 'approval-unreadable', detail: read.reason };
+    const item = read.value;
+    const check = checkApprovalUse({
+      item,
+      kind: approvalKindOf(item),
+      args: input.args,
+      ...(input.nonce !== undefined ? { nonce: input.nonce } : {}),
+    });
+    if (!check.ok) return check;
+    if (!check.value.checked) return { ok: true, value: item };
+    const now = input.now ?? new Date();
+    const spent: NeedsYouItem = { ...item, nonceSpentAt: now.toISOString() };
+    const written = writeNeedsYouItem(input.stateRoot, spent);
+    if (!written.ok) return { ok: false, reason: 'approval-unreadable', detail: written.reason };
+    return { ok: true, value: spent };
+  } finally {
+    releaseItemLock(lock.value);
+  }
 }
 
 /** Write the open item back after a refused resume and return that refusal, whatever the write-back did. */

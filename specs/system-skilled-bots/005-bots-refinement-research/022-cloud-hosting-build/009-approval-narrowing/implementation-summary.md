@@ -1,0 +1,124 @@
+---
+title: "Implementation Summary: Phase 9: approval-narrowing"
+description: "Approvals for action kinds with no later gate now carry an argument digest and a one-time nonce, refuse reuse or argument mismatch at the point of use, and take a standing grant only from the terminal."
+trigger_phrases:
+  - "approval narrowing implementation summary"
+importance_tier: "normal"
+contextType: "implementation"
+_memory:
+  continuity:
+    packet_pointer: "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/009-approval-narrowing"
+    last_updated_at: "2026-12-16T11:55:00Z"
+    last_updated_by: "opencode"
+    recent_action: "Built approval binding, the use-time check and the terminal-only standing grant"
+    next_safe_action: "Review and merge into the integration branch, then run the coordinator's full gate"
+    blockers: []
+    key_files:
+      - ".skilled/skills/system-skilled-bots/runtime/lib/action-kind.ts"
+      - ".skilled/skills/system-skilled-bots/runtime/lib/approval-ladder.ts"
+      - ".skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts"
+      - ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts"
+      - ".skilled/skills/system-skilled-bots/runtime/tests/approval-narrowing.vitest.ts"
+    session_dedup:
+      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      session_id: "build-022-009"
+      parent_session_id: null
+    completion_pct: 100
+    open_questions: []
+    answered_questions: []
+---
+# Implementation Summary
+
+<!-- SPECKIT_LEVEL: 2 -->
+<!-- SPECKIT_TEMPLATE_SOURCE: impl-summary-core | v2.2 -->
+
+---
+
+<!-- ANCHOR:metadata -->
+## Metadata
+
+| Field | Value |
+|-------|-------|
+| **Spec Folder** | 009-approval-narrowing |
+| **Completed** | 2026-12-16 |
+| **Level** | 2 |
+| **Status** | Complete |
+
+<!-- /ANCHOR:metadata -->
+---
+
+<!-- ANCHOR:what-built -->
+## What Was Built
+
+An approval for an action kind with no later gate is now bound to the exact arguments it approved and to one use, while gated kinds keep their existing behaviour.
+
+- `action-kind.ts` exports `UNGATED_ACTION_KINDS = ['send', 'merge', 'deploy', 'credentials']`, `UngatedActionKind` and `isUngatedActionKind`. `send` covers external send and `credentials` covers secret use. `merge` and `deploy` join `ALL_ACTION_KINDS` with whole-word classification, while `ACTION_KINDS` keeps its six existing entries in their order. The existing classifier and golden action-kind suites are unchanged.
+- `approval-ladder.ts` exports `canonicalArguments` (stable JSON with object keys sorted recursively; `undefined` and `null` read as `{}`), `argsDigestOf` (`sha256:` plus the hex SHA-256 of the canonical JSON), `newApprovalNonce` (16 random bytes as 32 lower-case hex characters) and `checkApprovalUse`. The check passes gated kinds unchanged; for an ungated kind it requires an approved once-only answer, a valid stored digest and nonce, the presented stored nonce, an unspent nonce and an argument digest that matches. Refusals are `approval-unapproved`, `approval-denied`, `approval-unreadable`, `approval-nonce-invalid`, `approval-reused` and `approval-args-mismatch`. A refusal spends nothing.
+- `needs-you.ts` adds optional `argsDigest`, `nonce` and `nonceSpentAt` item fields with validation: a digest has the `sha256:<64 hex>` shape, a nonce has the 32-hex shape, `nonceSpentAt` is an instant and the digest and nonce travel together. Existing items with none of the fields still validate and read. `renderApprovalQuestion` appends the canonical arguments to the question; above 2 KB in UTF-8 bytes it shows the first 2 KB with the total byte count and a truncation note while the digest covers all bytes. `prepareApprovalItem` binds an ungated item at ask time to the argument digest, a fresh nonce and `nonceSpentAt: null`, and returns a gated item unchanged. `useApproval` takes the existing item lock, reads the item, maps a torn or missing item to `approval-unreadable`, runs `checkApprovalUse`, and writes the item with `nonceSpentAt` set in one atomic `writeNeedsYouItem` call before returning the spent item. Gated kinds pass unchanged without a spend.
+- `answer.ts` carries the surface class through `LockedContext` and refuses an `always` answer for an ungated kind from any channel surface (`channel` or `channel:<name>`) with `grant-terminal-only` before anything is written. The terminal surface still writes the standing grant as before, and a gated kind from a channel still works as before.
+- `tests/approval-narrowing.vitest.ts` holds 12 cases: the ungated list and classification, canonical JSON and digest, nonce shape and freshness, ask-time binding and chat rendering, the 2 KB preview of arguments over 64 KB, empty arguments, nonce reuse, argument mismatch without spending, unknown nonce, unapproved item, denied item, torn approval file, legacy unbound item, gated-kind pass-through at ask and use, terminal-only standing grants from both channel forms, and the gated-kind channel grant still working.
+- `tests/answer.vitest.ts` was left unchanged so existing answer and channel approval tests stay as they were.
+
+### Files Changed
+
+| File | Action | Purpose |
+|------|--------|---------|
+| `.skilled/skills/system-skilled-bots/runtime/lib/action-kind.ts` | Modified | The ungated kinds, the `merge` and `deploy` kinds and their words |
+| `.skilled/skills/system-skilled-bots/runtime/lib/approval-ladder.ts` | Modified | Canonical arguments, digest, nonce and the use-time check |
+| `.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts` | Modified | The item fields, ask-time binding, question rendering and locked atomic spend |
+| `.skilled/skills/system-skilled-bots/runtime/lib/answer.ts` | Modified | Terminal-only `always` for ungated kinds from channels |
+| `.skilled/skills/system-skilled-bots/runtime/tests/approval-narrowing.vitest.ts` | Created | The 12 approval-narrowing cases |
+
+<!-- /ANCHOR:what-built -->
+---
+
+<!-- ANCHOR:how-delivered -->
+## How It Was Delivered
+
+I recorded the named-file baseline before any edit: `answer`, `needs-you`, `approval-ladder` and `action-kind` passed 140 tests (140) across four files; `tests/approval-narrowing.vitest.ts` did not exist. The builder brief bars the whole vitest suite, so the baseline and final run use the named files only. I then wrote the new test file first and ran it: 11 failed, 1 passed (12). The one passing case was the gated-kind channel grant, which already worked and is kept as a regression. The failures named each missing behaviour and missing export. I implemented the four library changes, reran the file and saw 11 passed; the large-argument case failed because its assertion counted the JSON prefix outside the 2 KB preview, so I corrected the assertion to compare the first 2,048 bytes of the canonical text. The file then passed 12 (12). The named five-file run passed 152 (152) and `npm run typecheck` exited 0. No real channel, message, account, key or network call is used: the tests work in temp worlds and fakes only.
+
+<!-- /ANCHOR:how-delivered -->
+---
+
+<!-- ANCHOR:decisions -->
+## Key Decisions
+
+| Decision | Rationale |
+|----------|-----------|
+| Map external send to `send` and secret use to `credentials`; add `merge` and `deploy` as extra kinds | The existing six classification kinds and their golden order stay frozen; the two named actions with no kind get their own words and classifier entries |
+| `argsDigest` is `sha256:` plus SHA-256 of canonical JSON | Matches the repository's existing digest format and binds reordered objects to the same digest |
+| Null and undefined arguments digest as `{}` | An action with no arguments still has one empty argument set to bind |
+| Store the spend time in `nonceSpentAt` | A spent nonce is visible in the item file, and the atomic item write records when it was claimed |
+| Put the pure check in `approval-ladder.ts` and the locked I/O wrapper in `needs-you.ts` | Avoids an import cycle with the item store and reuses the existing item lock and atomic writer; the lock covers concurrent answers and uses |
+| Show arguments in the question with a 2 KB preview note | The chat renders `item.question`; the digest still covers every byte, including arguments over 64 KB |
+| Refuse ungated `always` from channels as `grant-terminal-only` before any write | The item stays open and no grant is written; the terminal keeps the existing grant path |
+| Leave `tests/answer.vitest.ts` and `runner.ts` untouched | The spec's success criteria require existing answer tests unchanged; `runner.ts` is outside the phase's Files to Change |
+
+<!-- /ANCHOR:decisions -->
+---
+
+<!-- ANCHOR:verification -->
+## Verification
+
+| Test Type | Status | Notes |
+|-----------|--------|-------|
+| Baseline, before | Pass | Named files `answer`, `needs-you`, `approval-ladder`, `action-kind`: 140 passed (140), 4 files, exit 0 |
+| New tests, before | Fail as expected | `tests/approval-narrowing.vitest.ts`: 11 failed, 1 passed (12), exit 1 |
+| New tests, after | Pass | `tests/approval-narrowing.vitest.ts`: 12 passed (12), exit 0 |
+| Named regression set | Pass | Five files (`approval-narrowing`, `answer`, `needs-you`, `approval-ladder`, `action-kind`): 152 passed (152), exit 0; the four existing files held their 140 passed |
+| Typecheck | Pass | `npm run typecheck` exit 0 from the final state |
+| Whole suite and channel approval | Not run | Reserved for the coordinator's gate under the builder brief, which restricts this run to the named files |
+| Diff hygiene | Pass | Lib/tests diff and new-test scan print nothing for labels, bypass flags and hardcoded secret patterns |
+| Spec validator | Pass | `validate.sh ... --strict` prints `RESULT: PASSED` from the final state |
+
+<!-- /ANCHOR:verification -->
+---
+
+<!-- ANCHOR:deviations -->
+## Deviations
+
+- The whole vitest suite and `tests/channel-approval.vitest.ts` were not run because the builder brief limits tests to the named files; their green state is left to the coordinator's merge gate.
+- `USER-GUIDE.md` was edited outside the phase's Files to Change to close `CHK-041`: it now names the four ungated kinds and their refusals, and its section 4.3 example no longer says `deploy` is in no word list, which this phase made false.
+- `runner.ts` does not yet call `prepareApprovalItem` or `useApproval`; the phase's Files to Change omit it, so the library seam is ready for the runner integration that follows.
+
+<!-- /ANCHOR:deviations -->

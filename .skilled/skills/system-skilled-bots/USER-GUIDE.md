@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.115.0
+version: 1.2.116.0
 ---
 
 # Skilled Bots User Guide
@@ -784,6 +784,8 @@ Each refusal below prints one line and exits 4:
 
 `--scope conversation` is refused at the command line instead: `bots: grant-scope-unsupported: a conversation scope is not supported, answer with --scope once, deny or always` and the usage text, then exit 2. `--expires` beside any other scope is refused `bots: --expires needs --scope always`, and any other scope `bots: --scope takes once, deny or always`, each with the usage text and exit 2.
 
+Four kinds have no gate after the approval: `send`, `merge`, `deploy` and `credentials`. A question of one of these shows the arguments the action will run with, the first 2 KB when they are longer, and the approval holds for exactly those arguments and one use, bound by a one-time nonce. A second use is refused `approval-reused`, and a use with different arguments is refused `approval-args-mismatch` and spends nothing. A standing grant for one of these kinds comes only from the terminal: `--scope always` from a chat is refused `grant-terminal-only`.
+
 `bots inbox --json` names where each answer came from. The `answer` object carries `surface`, which reads `terminal` for an answer typed at the CLI and `channel:<name>` for one given in a chat, such as `channel:telegram`. The terminal transport's own answers read `channel:terminal`. The field is absent on an answer stored before answers named a surface, and the text row never shows it.
 
 Three items are reviews rather than questions. A memory proposal and a skill proposal accept `confirm`, or one of `reject`, `deny`, `no` and `n`, each of which rejects the proposal. A failure notice takes `dismiss` alone. Any other text is refused `bots: review-answer-invalid: <text>` with exit 4. A review settles in place and queues no run, so its line names the kind that settled it. A confirmed skill proposal adds a second line:
@@ -808,9 +810,9 @@ rungs 2 to 4 are not implemented, because no store supplies them.
 
 Rung 1 is the only rung that decides. Rungs 2 to 4 are not implemented, because no store supplies a rule, an auto-review switch or an extra-vigilant switch. A grant records the rung the ladder decided, which is `kind` or `bot`.
 
-The six kinds are tested in table order over the whole question, and the first kind found wins. A payment that also deletes reads as `pay`. A question with no kind reads `other` and asks at the `bot` rung, which is where the ladder ends rather than a fifth rung.
+The six kinds are tested in table order over the whole question, then `merge` and `deploy`, and the first kind found wins. A payment that also deletes reads as `pay`. A question with no kind reads `other` and asks at the `bot` rung, which is where the ladder ends rather than a fifth rung.
 
-A standing grant answers a question for you only when the question's words name exactly one kind under the word lists, and that kind is the granted one. A question with options, a second kind named in any form, a declaration token for another kind and a kind reached only through `order`, `transfer`, `charge`, `upgrade` or `release` all go to you. A second action named by a word outside the lists can still be answered. Under a `send` grant, `Send the report and deploy the build?` is answered, because `deploy` is in no list. Grants are opt-in, per bot and per kind, so give one only for a bot and a kind where that is acceptable.
+A standing grant answers a question for you only when the question's words name exactly one kind under the word lists, and that kind is the granted one. A question with options, a second kind named in any form, a declaration token for another kind and a kind reached only through `order`, `transfer`, `charge`, `upgrade` or `release` all go to you. A second action named by a word outside the lists can still be answered. Under a `send` grant, `Send the report and rebuild the site?` is answered, because `rebuild` is in no list. `Send the report and deploy the build?` goes to you, because `deploy` names its own kind. Grants are opt-in, per bot and per kind, so give one only for a bot and a kind where that is acceptable.
 
 ### 4.4 Chat with a bot
 
