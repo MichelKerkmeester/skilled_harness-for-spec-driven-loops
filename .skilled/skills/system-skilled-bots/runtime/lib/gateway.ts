@@ -32,11 +32,13 @@ import { createServer, request as httpRequest } from 'node:http';
 import { request as httpsRequest } from 'node:https';
 import { join } from 'node:path';
 
+import { buildEgressAllowlist, egressPaths, startEgressProxy } from './egress.js';
 import { COST_CAPPED, GATEWAY_UNAVAILABLE } from './run-record.js';
 import { priceUsage, unpricedSource } from './run-cost.js';
 import { identityStatePaths, isSafeSegment, STATE_DIR_MODE, STATE_FILE_MODE } from './state-root.js';
 
 import type { IncomingHttpHeaders, IncomingMessage, OutgoingHttpHeaders, Server, ServerResponse } from 'node:http';
+import type { RunningEgressProxy } from './egress.js';
 import type { Result } from './repo-config.js';
 import type { RunCost, TokenUsage } from './run-cost.js';
 
@@ -141,10 +143,11 @@ export interface GatewayPaths {
   runs: string;
 }
 
-/** What the running gateway writes so dispatch can find it and tell it from another process on the port. */
+/** What the running gateway writes so dispatch can find it, its egress proxy and tell it from another process on the port. */
 interface EndpointFile {
   host: string;
   port: number;
+  proxyPort: number;
   instance: string;
   pid: number;
   startedAt: string;
@@ -232,13 +235,19 @@ export interface GatewayOptions {
   upstreams?: Partial<Record<GatewayProvider, string>>;
   /** Replaces the clock the token expiry is read against; only tests use it. */
   now?: () => Date;
+  /** A fixed egress allowlist for tests; absent reads per-run proxy tokens from the state root. */
+  egress?: { allow?: readonly string[] };
+  /** The port the egress proxy binds; defaults to a free loopback port. */
+  proxyPort?: number;
 }
 
-/** A listening gateway. */
+/** A listening gateway, with the egress proxy it hosts. */
 export interface RunningGateway {
   host: string;
   port: number;
   baseUrl: string;
+  proxyPort: number;
+  proxyUrl: string;
   close: () => Promise<void>;
 }
 
@@ -250,6 +259,20 @@ export interface RunningGateway {
 export function gatewayPaths(stateRoot: string, identity: string): GatewayPaths {
   const root = join(identityStatePaths(stateRoot, identity).base, 'gateway');
   return { root, endpoint: join(root, 'endpoint.json'), tokens: join(root, 'tokens'), spend: join(root, 'spend'), runs: join(root, 'runs') };
+}
+
+/**
+ * The loopback base URL of the egress proxy the running gateway service hosts,
+ * or null when no service endpoint names one. Dispatch reads this to build its
+ * per-run proxy URL; a missing endpoint refuses an enforced run rather than
+ * opening a direct path.
+ */
+export function gatewayProxyUrl(stateRoot: string, identity: string): string | null {
+  const raw = readJson(gatewayPaths(stateRoot, identity).endpoint);
+  if (!isObject(raw) || raw.host !== GATEWAY_HOST || typeof raw.proxyPort !== 'number' || !Number.isInteger(raw.proxyPort) || raw.proxyPort <= 0 || raw.proxyPort > 65535) {
+    return null;
+  }
+  return `http://${GATEWAY_HOST}:${raw.proxyPort}`;
 }
 
 function ensureFolders(paths: GatewayPaths): void {
@@ -888,10 +911,29 @@ export async function startGateway(options: GatewayOptions): Promise<Result<Runn
   });
   if (!listening.ok) return listening;
   const port = listening.value;
+
+  const identityBase = identityStatePaths(options.stateRoot, options.identity).base;
+  const proxy = await startEgressProxy({
+    ...(options.egress?.allow !== undefined
+      ? { allow: buildEgressAllowlist({ extra: options.egress.allow }) }
+      : { tokensDir: egressPaths(identityBase).tokens }),
+    port: options.proxyPort ?? 0,
+    now,
+  });
+  if (!proxy.ok) {
+    await new Promise<void>((resolveClose) => {
+      server.close(() => resolveClose());
+      server.closeAllConnections();
+    });
+    return { ok: false, reason: proxy.reason, detail: proxy.detail };
+  }
+  const runningProxy: RunningEgressProxy = proxy.value;
+
   ensureFolders(paths);
-  writePrivate(paths.endpoint, { host, port, instance, pid: process.pid, startedAt: now().toISOString() } satisfies EndpointFile);
+  writePrivate(paths.endpoint, { host, port, proxyPort: runningProxy.port, instance, pid: process.pid, startedAt: now().toISOString() } satisfies EndpointFile);
 
   const close = async (): Promise<void> => {
+    await runningProxy.close();
     await new Promise<void>((resolveClose) => {
       server.close(() => resolveClose());
       server.closeAllConnections();
@@ -900,7 +942,7 @@ export async function startGateway(options: GatewayOptions): Promise<Result<Runn
     const current = readJson(paths.endpoint);
     if (isObject(current) && current.instance === instance) rmSync(paths.endpoint, { force: true });
   };
-  return { ok: true, value: { host, port, baseUrl: `http://${host}:${port}`, close } };
+  return { ok: true, value: { host, port, baseUrl: `http://${host}:${port}`, proxyPort: runningProxy.port, proxyUrl: runningProxy.url, close } };
 }
 
 /** Send one checked call upstream with the real key, pass the answer back as it arrives, and record what it cost. */

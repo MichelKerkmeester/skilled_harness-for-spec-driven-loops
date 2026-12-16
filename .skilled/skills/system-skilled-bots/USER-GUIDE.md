@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.115.0
+version: 1.2.116.0
 ---
 
 # Skilled Bots User Guide
@@ -193,6 +193,7 @@ This section takes the decisions one at a time and names the refusal you meet wh
 - `spec_folder` holds a non-empty string, refused `FAIL: definition.spec_folder-invalid: bots/digest/BOT.md: spec_folder-invalid (expected a non-empty string)`. The child reads `Bound spec folder: <path>. Treat it as the answer to the spec folder question.`, or `Bound spec folder: none. Write no spec documents.` when the key is absent.
 - Three more refusals name a setting that would run nothing. A runtime key other than `kind`, `model`, `reasoningEffort`, `serviceTier` and `delegate` is refused `unknown-key` as `runtime.<key>`, with `did you mean <key>?` when an allowed key is close. A `git-hook` bot fails `trigger.git-hook-disabled` until `bots/config.json` sets `gitHookTrigger` to true. A `spec_folder` fails `spec-folder-missing` unless it is a folder under `specs/` that holds `spec.md`, and an absolute path, a `..` segment or a control character is refused `spec_folder-invalid` at parse.
 - `version` holds `X.Y.Z.W`, refused `FAIL: definition.version-invalid: bots/digest/BOT.md: version-invalid (expected X.Y.Z.W)`. It describes the file and not the bot, so it is checked and dropped.
+- `egress.allow` lists hosts this bot may reach beside the repository list, used only when `bots/config.json` turns `egress.enforce` on. It takes exact host names, optional `host:port` entries and `*.example.com` wildcards, and a bad entry is refused `egress-invalid`. The approval covers it, so a run that edits it drifts the approval. INSTALL-GUIDE.md section 3.13 sets up the proxy.
 
 `alias` gives the bot a nickname. It takes the id's characters, lowercase letters, digits and hyphens, at most 32, and anything else is refused `alias-invalid`. The CLI reply, the working and waiting notices, the chat loop and the terminal chat show it in place of the id, and `@<alias>` addresses the bot wherever `@<id>` does. It must be unique in the checkout and equal no bot id, or the checker prints `FAIL: duplicate-alias: bots/<id>/BOT.md reuses alias <alias> from bots/<other>/BOT.md` or `FAIL: alias-id-clash: bots/<id>/BOT.md: alias <alias> is the id of another bot`. An id always wins, and a message to an alias two bots share is refused `alias-ambiguous`. Run records, memory and approvals stay keyed by the id.
 

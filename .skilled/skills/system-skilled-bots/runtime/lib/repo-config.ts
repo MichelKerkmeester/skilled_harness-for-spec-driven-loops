@@ -14,6 +14,8 @@ import { createRequire } from 'node:module';
 import { isIP } from 'node:net';
 import { isAbsolute, join } from 'node:path';
 
+import { isValidEgressEntry } from './egress.js';
+
 // ───────────────────────────────────────────────────────────────────
 // 1. TYPES & CONSTANTS
 // ───────────────────────────────────────────────────────────────────
@@ -68,6 +70,14 @@ export interface DelegateConfig {
   enabled: boolean;
 }
 
+/** The repository's executor egress policy: whether children route through the proxy, and the hosts they may reach. */
+export interface EgressConfig {
+  /** Whether every executor child gets the loopback proxy variables. Absent reads as false. */
+  enforce: boolean;
+  /** Host names (or host:port entries, or `*.example.com` wildcards) the proxy lets through. */
+  allow: string[];
+}
+
 /** The GitHub App a run pushes as: which App, which installation, and where its key and API live. */
 export interface GithubConfig {
   /** The App id, or its client id, that signs as the JWT issuer. */
@@ -110,6 +120,8 @@ export interface RepoConfig {
   seatbelt?: SeatbeltMode;
   /** The delegate switch. Absent is off, so no delegated bot runs until the operator turns it on. */
   delegate?: DelegateConfig;
+  /** The executor egress policy. Absent is off, so no child is routed through the proxy. */
+  egress?: EgressConfig;
 }
 
 /** The shape of sk-code's repository-identity.cjs, imported and never copied. */
@@ -172,6 +184,7 @@ const TOP_LEVEL_KEYS = new Set([
   'github',
   'seatbelt',
   'delegate',
+  'egress',
 ]);
 
 /** The most bots one drain pass may run side by side. */
@@ -261,6 +274,27 @@ function readDelegateBlock(raw: unknown): Result<DelegateConfig> {
   }
   if (typeof raw.enabled !== 'boolean') return invalid('delegate.enabled', 'expected true or false');
   return { ok: true, value: { enabled: raw.enabled } };
+}
+
+function readEgressBlock(raw: unknown): Result<EgressConfig> {
+  if (!isPlainObject(raw)) return invalid('egress', 'expected an object');
+  for (const key of Object.keys(raw)) {
+    if (key !== 'enforce' && key !== 'allow') return { ok: false, reason: 'unknown-key', detail: `egress.${key}` };
+  }
+  let enforce = false;
+  if ('enforce' in raw) {
+    if (typeof raw.enforce !== 'boolean') return invalid('egress.enforce', 'expected true or false');
+    enforce = raw.enforce;
+  }
+  let allow: string[] = [];
+  if ('allow' in raw) {
+    const list = raw.allow;
+    if (!Array.isArray(list) || list.some((entry) => !isValidEgressEntry(entry))) {
+      return invalid('egress.allow', 'expected a list of host names, optional :port and *. wildcard');
+    }
+    allow = [...(list as string[])];
+  }
+  return { ok: true, value: { enforce, allow } };
 }
 
 function readGithubBlock(raw: unknown): Result<GithubConfig> {
@@ -396,6 +430,12 @@ export function parseRepoConfig(raw: unknown): Result<RepoConfig> {
     const block = readDelegateBlock(raw.delegate);
     if (!block.ok) return block;
     config.delegate = block.value;
+  }
+
+  if ('egress' in raw) {
+    const block = readEgressBlock(raw.egress);
+    if (!block.ok) return block;
+    config.egress = block.value;
   }
 
   if ('skilledTree' in raw) {

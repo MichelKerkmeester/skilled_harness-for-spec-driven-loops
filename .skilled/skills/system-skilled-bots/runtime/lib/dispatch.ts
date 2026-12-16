@@ -30,6 +30,7 @@ import {
 
 import { isDelegateKind } from './definition.js';
 import { runDelegate } from './delegate.js';
+import { EGRESS_UNAVAILABLE, egressProxyEnv } from './egress.js';
 import { prepareGatewayRun } from './gateway.js';
 import { ANSWER_SOURCE } from './request-record.js';
 import { VIBE_EXPORT_FILE } from './run-cost.js';
@@ -46,6 +47,7 @@ import type {
 } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
 import type { DelegateKind } from './definition.js';
 import type { DelegateResult } from './delegate.js';
+import type { EgressProxyEnvironment } from './egress.js';
 import type { GatewayRoute } from './gateway.js';
 import type { Result } from './repo-config.js';
 import type { RunCost } from './run-cost.js';
@@ -223,6 +225,8 @@ export interface DispatchInput {
   platform?: NodeJS.Platform;
   /** Present when the bot routes through the credential gateway: the child then holds a run token, never a real key. */
   gateway?: GatewayRoute;
+  /** The egress switch and loopback proxy URL the child's proxy variables are built from. */
+  egress?: DispatchEgress;
   /** The vendor cloud sandbox this run delegates to; absent for a local run. */
   delegate?: DelegateKind | null;
   /** The bot's duration budget in milliseconds for a delegated run. */
@@ -233,6 +237,29 @@ export interface DispatchInput {
 
 /** Whether a run starts a harness session of its own or reopens the one an earlier run left. */
 export type SessionPhase = 'start' | 'resume';
+
+/** The egress switch for one dispatch: when enforced, the child gets the loopback proxy variables. */
+export interface DispatchEgress {
+  enforce: boolean;
+  /** The loopback proxy origin, with the run's proxy credentials when the shared proxy keys by token. */
+  proxyUrl?: string;
+}
+
+/** The environment keys a child must never inherit unless egress enforcement set them. */
+const PROXY_ENV_KEYS = ['HTTPS_PROXY', 'HTTP_PROXY', 'NO_PROXY', 'https_proxy', 'http_proxy', 'no_proxy'] as const;
+
+/** The POSIX environment launcher a child is wrapped in to receive enforced proxy variables. */
+const ENV_EXEC_PATH = '/usr/bin/env';
+
+function egressEnvFor(egress: DispatchEgress | undefined): { ok: true; value: EgressProxyEnvironment | null } | { ok: false; detail: string } {
+  if (egress === undefined || !egress.enforce) return { ok: true, value: null };
+  if (egress.proxyUrl === undefined || egress.proxyUrl.trim() === '') {
+    return { ok: false, detail: 'egress.enforce is on, but no egress proxy is running for this repository' };
+  }
+  const env = egressProxyEnv(egress.proxyUrl.trim());
+  if (!env.ok) return { ok: false, detail: env.detail ?? 'the egress proxy URL is not a loopback http origin' };
+  return { ok: true, value: env.value };
+}
 
 /**
  * The executor kinds that let the caller name the harness session on the command line, so a run
@@ -1110,11 +1137,15 @@ async function dispatchDirect(input: DispatchInput): Promise<DispatchOutcome> {
   if (metered !== null) {
     return { clean: false, reason: metered.reason, detail: metered.detail, class: 'environment', runnerExit: 0, stdout: '', stderr: '', elapsedMs: 0, dispatched: false };
   }
+  const egress = egressEnvFor(input.egress);
+  if (!egress.ok) {
+    return { clean: false, reason: EGRESS_UNAVAILABLE, detail: egress.detail, class: 'environment', runnerExit: 0, stdout: '', stderr: '', elapsedMs: 0, dispatched: false };
+  }
   const lineageDir = LINEAGE_FOLDER_KINDS.has(input.executor.kind as ExecutorKind)
     ? mkdtempSync(join(input.parentEnv.TMPDIR ?? tmpdir(), 'skilled-bot-lineage-'))
     : null;
   try {
-    return await dispatchInLineage(input, lineageDir);
+    return await dispatchInLineage(input, lineageDir, egress.value);
   } finally {
     if (lineageDir !== null) {
       keepVibeExport(lineageDir, input.receiptDir);
@@ -1167,8 +1198,10 @@ function keepVibeExport(lineageDir: string, receiptDir: string): void {
   }
 }
 
-async function dispatchInLineage(input: DispatchInput, lineageDir: string | null): Promise<DispatchOutcome> {
+async function dispatchInLineage(input: DispatchInput, lineageDir: string | null, proxyEnv: EgressProxyEnvironment | null): Promise<DispatchOutcome> {
   const guardEnv = buildGuardEnv(input.parentEnv, input.runId);
+  // With egress off, no child inherits an operator proxy variable it was never switched onto.
+  for (const key of PROXY_ENV_KEYS) delete guardEnv[key];
   const started = Date.now();
   let built: BuiltCommand;
   try {
@@ -1239,6 +1272,23 @@ async function dispatchInLineage(input: DispatchInput, lineageDir: string | null
     if (!profile.ok) return refuse(profile.reason, profile.detail ?? null);
     const wrapped = wrapCommand(built, profile.value, sandboxExecPath);
     built = { ...built, command: wrapped.command, args: wrapped.args };
+  }
+
+  // The deep-loop environment filter drops proxy keys, so an enforced child gets them through
+  // the POSIX env launcher, which sets them for the spawned process alone. With enforcement
+  // off, the wrapper is absent and the child sees none of the three.
+  if (proxyEnv !== null) {
+    built = {
+      ...built,
+      command: ENV_EXEC_PATH,
+      args: [
+        `HTTPS_PROXY=${proxyEnv.HTTPS_PROXY}`,
+        `HTTP_PROXY=${proxyEnv.HTTP_PROXY}`,
+        `NO_PROXY=${proxyEnv.NO_PROXY}`,
+        built.command,
+        ...built.args,
+      ],
+    };
   }
 
   // The caller's keys travel with the kind's own, and the gate is told which ones the caller named.
