@@ -50,6 +50,7 @@ D002 carries the operator's instruction. D001, D003 and D004 are planning decisi
 | Q008 | 022/011 excludes delegated vendor runs from the egress proxy: REQ-003 and AC-003 are amended to say so, and the runner mints no egress token for a delegated run. | Not stated. | Routing the delegate child through the proxy | 022/011 spec.md REQ-003, acceptance-criteria.md AC-003 |
 | Q009 | 022/011 keeps the proxy token in the `/usr/bin/env` argv and documents the same-account trust assumption in the INSTALL-GUIDE. | Not stated. | Moving the token into the spawn env through the deep-loop dispatch-env contract | 022/011 INSTALL-GUIDE.md egress section |
 | Q010 | 022/011's nftables recipe runs the gateway and runner in one OS account, with the owner-match rule aimed at the executor child only; the guide is rewritten to say so. | Not stated. | A cross-account token and refusal design | 022/011 INSTALL-GUIDE.md egress section |
+| Q011 | Each remaining bots child (022/012-015, 021/018 onward, 024/006, 007 and 009-012, 019/008) is built in its own sk-git numbered worktree off the integration branch and merged into it, as 022/009 and 022/011 were. | Not stated. | Asking before each child's workspace; building children directly on the integration branch | The worktree-versus-branch choice for the rest of the wave |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -264,6 +265,26 @@ Cross-account design
 Answer:
 ```text
 Same account, fix guide (Recommended)
+```
+
+### Q011
+<!-- source: claude:68db28e7-5c1e-42ec-97e7-9d620d8fc508:toolu_014UZzaGGAN8kuH78R77he5p:1 -->
+
+Question:
+```text
+The bots build wave has more children to build after 022/009 merges: 022/012-015 (serial), 021/018 onward, 024 build-009..012 plus 006/007, and 019/008. The handoff goal says each child gets its own worktree, but AGENTS.md says the worktree-or-branch choice must be answered per change, never by a handoff note. How should I place these remaining children?
+```
+
+Options:
+```text
+Worktree per child (Recommended)
+Ask per child
+Work on 679 directly
+```
+
+Answer:
+```text
+Worktree per child (Recommended)
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->
