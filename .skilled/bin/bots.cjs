@@ -3922,6 +3922,11 @@ async function inboxVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv, io =
       expiresAt: item.expiresAt,
       answer: item.answer,
       grants: item.grants ?? null,
+      // The count is printed only on an item that carries one, so a row for an item nobody has
+      // repeated keeps the shape every existing reader already reads.
+      ...(typeof item.sightings === 'number'
+        ? { sightings: item.sightings, lastSightingRunId: item.lastSightingRunId ?? null, lastSightingSource: item.lastSightingSource ?? null }
+        : {}),
     }));
     io.stdout.write(`${JSON.stringify({ version: 1, items: payload }, null, 2)}\n`);
   } else {
@@ -3937,6 +3942,9 @@ async function inboxVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv, io =
       const grantScope = grant === null || grant.scope === null ? '-' : grant.scope;
       io.stdout.write(`${state}\t${item.id}\t${item.botId}\t${grantKind}\t${grantRung}\t${grantScope}\tcreated ${item.createdAt}\texpires ${item.expiresAt}\n`);
       io.stdout.write(`\t${item.question}\n`);
+      // A repeated proposal says how often it came back and what last asked for it, so the operator
+      // weighs the count beside the question before confirming the fact.
+      if (typeof item.sightings === 'number') io.stdout.write(`\tproposed ${item.sightings} times, last by run ${item.lastSightingRunId} from ${item.lastSightingSource}\n`);
       for (const option of item.options ?? []) io.stdout.write(`\t- ${option}\n`);
       // An answer a standing grant gave names that grant, so the operator can tell it from one they typed.
       if (state === 'answered') io.stdout.write(`\tanswered ${item.answer.answeredAt} by ${item.answer.by ?? '-'} scope ${item.answer.scope}${item.answer.grantId ? ` grant ${item.answer.grantId}` : ''}\n`);

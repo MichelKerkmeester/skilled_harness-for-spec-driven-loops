@@ -926,6 +926,41 @@ describe('memory proposal answer', () => {
     expect(cli.stdout).toContain(`bots: item ${second.id} answered; memory-proposal review recorded`);
   }, 120_000);
 
+  it('confirm on a counted proposal writes one entry naming the first run', () => {
+    const world = botWorld();
+    const counted = proposal(world, { sightings: 3, lastSightingRunId: 'run-later', lastSightingSource: 'schedule' });
+    const path = botMemoryFile(world.stateRoot, IDENTITY, 'manual-ok');
+    if (!path.ok) throw new Error(path.reason);
+
+    const answered = answerItem({ checkoutRoot: world.checkoutRoot, itemId: counted.id, text: 'confirm', env: world.env, surface: 'terminal', actor: 'ada' });
+    expect(answered).toMatchObject({ ok: true, value: { status: 'reviewed', kind: 'memory-proposal', itemId: counted.id } });
+    // The repeats only counted: the fact lands once, under the run that first proposed it.
+    const appended = readMemoryFile(path.value).entries;
+    expect(appended).toHaveLength(1);
+    expect(appended[0]).toMatchObject({
+      type: 'user',
+      actor: 'ada',
+      text: 'Prefers ISO dates.',
+      source: `bot:manual-ok (run ${counted.runId})`,
+    });
+
+    // A second confirm appends nothing, because the entry already names the item's first run.
+    const again = answerItem({ checkoutRoot: world.checkoutRoot, itemId: counted.id, text: 'confirm', env: world.env, surface: 'terminal', actor: 'ada' });
+    expect(again).toMatchObject({ ok: true, value: { status: 'reviewed' } });
+    expect(readMemoryFile(path.value).entries).toHaveLength(1);
+    expect(appended[0]?.source).not.toContain('run-later');
+
+    // The count stays on the answered item, so a reader still learns how often the fact came back.
+    const stored = readNeedsYouItem(world.stateRoot, IDENTITY, counted.id);
+    if (!stored.ok) throw new Error(stored.reason);
+    expect(stored.value).toMatchObject({
+      answer: { text: 'confirm' },
+      sightings: 3,
+      lastSightingRunId: 'run-later',
+      lastSightingSource: 'schedule',
+    });
+  }, 60_000);
+
   it('reject', () => {
     const world = botWorld();
     const path = botMemoryFile(world.stateRoot, IDENTITY, 'manual-ok');

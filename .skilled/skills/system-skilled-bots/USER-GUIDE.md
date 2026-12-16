@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.110.0
+version: 1.2.111.0
 ---
 
 # Skilled Bots User Guide
@@ -2347,6 +2347,8 @@ bots: item <item-id> answered; memory-proposal review recorded
 ```
 
 A `[REMEMBER] <type> <fact>` line is a proposal and nothing more, and a line with no type word records `remember-type-invalid` and raises no item. Only a completed run may propose a fact, so a parked or failed run raises no item. The runtime reads the first one in the reply, raises one item per message and writes no fact until you answer `confirm`. The inbox above holds the first of two, because each of the two messages printed the line. The kind and rung columns are read from the question the item asks, `Remember this fact for <bot-id>: <fact>`, so yours may read `other` and `bot`. `bots remember` is the other path: it writes at once under your name and prints the entry count and the byte count against the file's bounds of 60 entries and 3,600 bytes.
+
+A later run that proposes a fact an open proposal already holds is a sighting, never a second item. The open item keeps its question, its options and its expiry, and only its count moves: `bots inbox` prints `proposed <n> times, last by run <run-id> from <source>` under the question, and `--json` adds `sightings`, `lastSightingRunId` and `lastSightingSource` to that one row. A proposal nobody has repeated carries none of the three, and an absent count reads as one. The count writes no fact, so however many runs keep asking, memory stays as it was until you answer `confirm`.
 
 `bots remember --list` prints the file, its counts and one tab-separated row per entry: the entry id, its type, the date, who wrote it, the source and the text. `--type` takes `user`, `general`, `feedback` or `reference`, and `--forget <entry-id>` removes one. Leave `--bot` off to write the shared file every bot reads.
 
