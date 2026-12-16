@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 51,
     "missing-frontmatter": 7479,
-    "ok": 22187,
+    "ok": 22197,
     "valid-empty-list": 1583
   },
-  "documentsScanned": 31300,
+  "documentsScanned": 31310,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "eb1b5e5ae878dbcdd556ebc775ddc45a41a16bdce819f8e3d6bec84225731d1f",
+  "manifestHash": "c0ea336b068eb6178bcd3ce8a8e58e44773daa2cb68271bdf7c91fe898900140",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 29,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 48602,
+      "ok": 48622,
       "prose-sentence": 23,
       "single-token": 154,
       "stop-word-only": 1,
@@ -62579,6 +62579,10 @@
     },
     {
       "path": "specs/system-cli-orchestration/dispatch-surface-maintenance/006-classifier-removal-and-hub-rename/004-rebuild-and-verify/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-cli-orchestration/dispatch-surface-maintenance/007-codex-connectors-and-mcp-approval/scratch",
       "reason": "excluded directory"
     },
     {

@@ -1,5 +1,5 @@
 {
-  "corpusHash": "96633484c4972f017c10f026eb168302cf072f611bf773ba4316a0793cdd0580",
+  "corpusHash": "6ebf10d6bce1c989b5506d66bb532903accf5d613e5b4105665213c955445818",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31300,
+  "includedPathCount": 31310,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -516,6 +516,7 @@
     ".skilled/skills/mcp-code-mode/changelog/v1.0.20.0.md",
     ".skilled/skills/mcp-code-mode/changelog/v1.0.21.0.md",
     ".skilled/skills/mcp-code-mode/changelog/v1.0.22.0.md",
+    ".skilled/skills/mcp-code-mode/changelog/v1.0.23.0.md",
     ".skilled/skills/mcp-code-mode/changelog/v1.0.3.0.md",
     ".skilled/skills/mcp-code-mode/changelog/v1.0.4.0.md",
     ".skilled/skills/mcp-code-mode/changelog/v1.0.5.0.md",
@@ -1343,6 +1344,7 @@
     ".skilled/skills/sk-code/changelog/v3.12.10.0.md",
     ".skilled/skills/sk-code/changelog/v3.12.11.0.md",
     ".skilled/skills/sk-code/changelog/v3.12.12.0.md",
+    ".skilled/skills/sk-code/changelog/v3.12.13.0.md",
     ".skilled/skills/sk-code/changelog/v3.12.2.0.md",
     ".skilled/skills/sk-code/changelog/v3.12.3.0.md",
     ".skilled/skills/sk-code/changelog/v3.12.4.0.md",
@@ -8490,6 +8492,7 @@
     ".skilled/skills/system-skilled-doctor/changelog/v2.0.1.0.md",
     ".skilled/skills/system-skilled-doctor/changelog/v2.0.2.0.md",
     ".skilled/skills/system-skilled-doctor/changelog/v2.0.3.0.md",
+    ".skilled/skills/system-skilled-doctor/changelog/v2.0.4.0.md",
     ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/README.md",
     ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-agents-md-check.md",
     ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-agents-md-embed-restore.md",
@@ -12086,6 +12089,7 @@
     "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/007-stale-limitation-records/plan.md",
     "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/007-stale-limitation-records/spec.md",
     "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/007-stale-limitation-records/tasks.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/decision-record.md",
     "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/spec.md",
     "specs/mcp/mcp-browser-use/001-mcp-browser-use-hub/001-research/goal.md",
     "specs/mcp/mcp-browser-use/001-mcp-browser-use-hub/001-research/implementation-summary.md",
@@ -12263,6 +12267,7 @@
     "specs/mcp/mcp-browser-use/003-signed-in-headless-browser/004-publish-and-repin/spec.md",
     "specs/mcp/mcp-browser-use/003-signed-in-headless-browser/004-publish-and-repin/tasks.md",
     "specs/mcp/mcp-browser-use/003-signed-in-headless-browser/005-alignment-fixes/acceptance-criteria.md",
+    "specs/mcp/mcp-browser-use/003-signed-in-headless-browser/005-alignment-fixes/decision-record.md",
     "specs/mcp/mcp-browser-use/003-signed-in-headless-browser/005-alignment-fixes/implementation-summary.md",
     "specs/mcp/mcp-browser-use/003-signed-in-headless-browser/005-alignment-fixes/plan.md",
     "specs/mcp/mcp-browser-use/003-signed-in-headless-browser/005-alignment-fixes/spec.md",
@@ -16339,6 +16344,11 @@
     "specs/system-cli-orchestration/dispatch-surface-maintenance/006-classifier-removal-and-hub-rename/alignment/skilled-alignment/report.md",
     "specs/system-cli-orchestration/dispatch-surface-maintenance/006-classifier-removal-and-hub-rename/alignment/skilled-recheck/recheck.md",
     "specs/system-cli-orchestration/dispatch-surface-maintenance/006-classifier-removal-and-hub-rename/spec.md",
+    "specs/system-cli-orchestration/dispatch-surface-maintenance/007-codex-connectors-and-mcp-approval/goal.md",
+    "specs/system-cli-orchestration/dispatch-surface-maintenance/007-codex-connectors-and-mcp-approval/implementation-summary.md",
+    "specs/system-cli-orchestration/dispatch-surface-maintenance/007-codex-connectors-and-mcp-approval/plan.md",
+    "specs/system-cli-orchestration/dispatch-surface-maintenance/007-codex-connectors-and-mcp-approval/spec.md",
+    "specs/system-cli-orchestration/dispatch-surface-maintenance/007-codex-connectors-and-mcp-approval/tasks.md",
     "specs/system-cli-orchestration/model-rosters/001-union-alpha-dual-provider-roster/implementation-summary.md",
     "specs/system-cli-orchestration/model-rosters/001-union-alpha-dual-provider-roster/plan.md",
     "specs/system-cli-orchestration/model-rosters/001-union-alpha-dual-provider-roster/spec.md",
@@ -31324,7 +31334,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "eb1b5e5ae878dbcdd556ebc775ddc45a41a16bdce819f8e3d6bec84225731d1f",
+  "manifestHash": "c0ea336b068eb6178bcd3ce8a8e58e44773daa2cb68271bdf7c91fe898900140",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -37556,6 +37566,10 @@
     },
     {
       "path": "specs/system-cli-orchestration/dispatch-surface-maintenance/006-classifier-removal-and-hub-rename/004-rebuild-and-verify/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-cli-orchestration/dispatch-surface-maintenance/007-codex-connectors-and-mcp-approval/scratch",
       "reason": "excluded directory"
     },
     {

@@ -1,5 +1,5 @@
 {
-  "manifestHash": "eb1b5e5ae878dbcdd556ebc775ddc45a41a16bdce819f8e3d6bec84225731d1f",
+  "manifestHash": "c0ea336b068eb6178bcd3ce8a8e58e44773daa2cb68271bdf7c91fe898900140",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -1492,6 +1492,9 @@
     "005 aggregator tasks": [
       "005 aggregator tasks"
     ],
+    "005 alignment fixes operator decisions": [
+      "005-alignment-fixes operator decisions"
+    ],
     "005 alignment report fixes operator decisions": [
       "005-alignment-report-fixes operator decisions"
     ],
@@ -1890,6 +1893,9 @@
     ],
     "006 narrow layout review": [
       "006-narrow-layout review"
+    ],
+    "006 open gaps fixes operator decisions": [
+      "006-open-gaps-fixes operator decisions"
     ],
     "006 operator tooling changelog index": [
       "006-operator-tooling changelog index"
@@ -29849,6 +29855,9 @@
     "codex apply patch quality": [
       "codex apply patch quality"
     ],
+    "codex apps false project config": [
+      "codex apps false project config"
+    ],
     "codex availability probe": [
       "codex availability probe"
     ],
@@ -29921,6 +29930,24 @@
     "codex config toml": [
       "codex config toml"
     ],
+    "codex connectors and mcp approval": [
+      "codex connectors and mcp approval"
+    ],
+    "codex connectors and mcp approval goal": [
+      "codex connectors and mcp approval goal"
+    ],
+    "codex connectors and mcp approval implementation summary": [
+      "codex connectors and mcp approval implementation summary"
+    ],
+    "codex connectors and mcp approval plan": [
+      "codex connectors and mcp approval plan"
+    ],
+    "codex connectors and mcp approval tasks": [
+      "codex connectors and mcp approval tasks"
+    ],
+    "codex connectors off and code mode approval": [
+      "codex connectors off and code_mode approval"
+    ],
     "codex conversation scenario": [
       "Codex conversation scenario"
     ],
@@ -29977,6 +30004,9 @@
     ],
     "codex exec command reference": [
       "codex exec command reference"
+    ],
+    "codex exec mcp approval policy never": [
+      "codex exec mcp approval policy never"
     ],
     "codex exec model reasoning effort": [
       "codex exec model reasoning effort"
@@ -65810,6 +65840,9 @@
     "install guide live check": [
       "install guide live check"
     ],
+    "install guide manual table": [
+      "install guide manual table"
+    ],
     "install guide review": [
       "install guide review"
     ],
@@ -72693,6 +72726,9 @@
     "mcp code mode 1 0 22 0": [
       "mcp-code-mode 1.0.22.0"
     ],
+    "mcp code mode 1 0 23 0": [
+      "mcp-code-mode 1.0.23.0"
+    ],
     "mcp code mode 1 0 3 0": [
       "mcp-code-mode 1.0.3.0"
     ],
@@ -72821,6 +72857,9 @@
     ],
     "mcp code mode v1 0 22 0": [
       "mcp-code-mode v1.0.22.0"
+    ],
+    "mcp code mode v1 0 23 0": [
+      "mcp-code-mode v1.0.23.0"
     ],
     "mcp code mode v1 0 3 0": [
       "mcp-code-mode v1.0.3.0"
@@ -73057,6 +73096,9 @@
     ],
     "mcp doctor removal plan": [
       "mcp doctor removal plan"
+    ],
+    "mcp doctor routing": [
+      "mcp doctor routing"
     ],
     "mcp doctor stale server": [
       "mcp doctor stale server"
@@ -73988,6 +74030,9 @@
     ],
     "mcp shared dependency startup fix": [
       "mcp shared dependency startup fix"
+    ],
+    "mcp signal narrowed": [
+      "mcp signal narrowed"
     ],
     "mcp smoke test": [
       "mcp smoke test"
@@ -116672,6 +116717,9 @@
     "sk code 3 12 12 0": [
       "sk-code 3.12.12.0"
     ],
+    "sk code 3 12 13 0": [
+      "sk-code 3.12.13.0"
+    ],
     "sk code 3 12 2 0": [
       "sk-code 3.12.2.0"
     ],
@@ -118984,6 +119032,9 @@
     ],
     "sk code v3 12 12 0": [
       "sk-code v3.12.12.0"
+    ],
+    "sk code v3 12 13 0": [
+      "sk-code v3.12.13.0"
     ],
     "sk code v3 12 2 0": [
       "sk-code v3.12.2.0"
@@ -131048,6 +131099,9 @@
     "stdin late write coverage tasks": [
       "stdin late write coverage tasks"
     ],
+    "stdin redirect hook variable target": [
+      "stdin redirect hook variable target"
+    ],
     "stdio lifecycle plan": [
       "stdio lifecycle plan"
     ],
@@ -134616,6 +134670,9 @@
     "system skilled doctor 2 0 3 0": [
       "system-skilled-doctor 2.0.3.0"
     ],
+    "system skilled doctor 2 0 4 0": [
+      "system-skilled-doctor 2.0.4.0"
+    ],
     "system skilled doctor benchmark": [
       "system-skilled-doctor benchmark"
     ],
@@ -134711,6 +134768,9 @@
     ],
     "system skilled doctor v2 0 3 0": [
       "system-skilled-doctor v2.0.3.0"
+    ],
+    "system skilled doctor v2 0 4 0": [
+      "system-skilled-doctor v2.0.4.0"
     ],
     "system spec gate": [
       "system-spec-gate"
