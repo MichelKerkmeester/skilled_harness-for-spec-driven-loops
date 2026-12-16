@@ -70,7 +70,7 @@ Each run's proxy token is a 256-bit value stored under the identity's egress tok
 
 ### Dispatch and child environment
 
-`dispatchHeadless` takes an optional `egress` switch (`{enforce, proxyUrl}`). When enforce is on and a loopback proxy URL is known, `HTTPS_PROXY` and `HTTP_PROXY` are set to that URL and `NO_PROXY` to `127.0.0.1,localhost,::1`. The deep-loop environment filter drops proxy keys, so the child is launched through `/usr/bin/env` with the three assignments; when enforce is off or absent the wrapper is absent and the child inherits none of the proxy keys. An enforced run with no loopback proxy URL is refused `egress-unavailable` before any folder is made or child spawned. Delegated vendor children keep their own environment and are not changed.
+`dispatchHeadless` takes an optional `egress` switch (`{enforce, proxyUrl}`). When enforce is on and a loopback proxy URL is known, `HTTPS_PROXY` and `HTTP_PROXY` are set to that URL and `NO_PROXY` to `127.0.0.1,localhost,::1`. The deep-loop environment filter drops proxy keys, so the child is launched through `/usr/bin/env` with the three assignments; when enforce is off or absent the wrapper is absent and the child inherits none of the proxy keys. An enforced run with no loopback proxy URL is refused `egress-unavailable` before any child is spawned; the run folder and precheck already exist by then. Delegated vendor children keep their own environment, are not routed through the proxy, and the runner mints no egress token for them.
 
 ### Config, definition and approval
 
@@ -163,6 +163,8 @@ No whole-suite vitest run was performed because the dispatched worker bans whole
 3. **Proxy variables are advisory for tools that ignore them.** The guide names the nftables owner-match recipe as the host-level boundary for the VM executor account; bots does not apply it.
 4. **Per-run proxy tokens live under the state root.** Like the gateway token table, their integrity depends on the state root staying outside a run's writable sandbox.
 5. **The proxy only handles CONNECT.** Plain HTTP absolute-form proxy requests get 405; the spec covers CONNECT only.
+6. **Refusal evidence is capped.** The refusal file stops growing at 1 MiB, a line over 1 KiB is dropped, and a read returns at most 1000 refusals, so a flood of refused CONNECTs is recorded only up to the cap. The file still lives in the run folder, which a child sharing the OS account can write; a symlink or non-regular file there is refused rather than followed.
+7. **The proxy token assumes one trusted account.** It reaches the child through a `/usr/bin/env` wrapper, so it sits in the process table until that wrapper starts the child and in the child's environment for the run. The INSTALL-GUIDE states the assumption.
 <!-- /ANCHOR:limitations -->
 
 ---
@@ -176,3 +178,4 @@ No whole-suite vitest run was performed because the dispatched worker bans whole
 | Whole-suite gates (T001, T008) | Named required test files plus typecheck | Worker brief bans whole-suite runs; baseline and final counts recorded for the required files |
 | Fixed proxy port | Free loopback port recorded in endpoint file; `EGRESS_PORT` constant exported | Avoids test/worktree collisions while keeping the endpoint discoverable by the runner |
 | Child env set directly through deep-loop env | `/usr/bin/env` wrapper in `dispatch.ts` | Deep-loop filter drops proxy keys and its caller-key regex is outside allowed write paths |
+| Review fix round | The proxy survives client resets on refusal paths, bounds and hardens refusal evidence, rejects empty-label hosts, closes established tunnels when their token is revoked or expires, never writes 502 into an established tunnel, validates the endpoint port, revokes a minted token on any throw, sweeps expired token files, and mints none for a delegated run | The adversarial review found two P1 and nine P2 defects; the operator chose to scope delegated runs out of REQ-003 and to keep the argv token and a same-account guide recipe |

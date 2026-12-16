@@ -55,11 +55,13 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 |-------|-----|---------------------|--------------|--------|--------|
 | AC-001 | REQ-001 | Given an allowlisted fake host, When the child connects through the proxy, Then the reply arrives | `(cd $R && npx vitest run tests/egress.vitest.ts)` prints 0 failed; `.skilled/skills/system-skilled-bots/runtime/tests/egress.vitest.ts:326` | Met | - |
 | AC-002 | REQ-002 | Given a non-listed host, When the child connects, Then it gets 403 and the record names the host | The refused case prints 0 failed; `.skilled/skills/system-skilled-bots/runtime/tests/egress.vitest.ts:341` | Met | - |
-| AC-003 | REQ-003 | Given enforce on and off, When a child is built, Then the variables follow the switch | The env cases print 0 failed; `.skilled/skills/system-skilled-bots/runtime/tests/egress.vitest.ts:555` | Met | - |
-| AC-004 | REQ-004 | Given a run that edits its BOT.md allowlist, When the next fire runs, Then it is refused definition-drifted | The drift case prints 0 failed; `.skilled/skills/system-skilled-bots/runtime/tests/egress.vitest.ts:497` | Met | - |
+| AC-003 | REQ-003 | Given enforce on and off, When a local child is built, Then the variables follow the switch, and Given a delegated run with enforce on, Then no egress token is minted | The env cases and the delegated no-mint case print 0 failed; `.skilled/skills/system-skilled-bots/runtime/tests/egress.vitest.ts:555`, `:960` | Met | - |
+| AC-004 | REQ-004 | Given a run that edits its BOT.md allowlist, When the next fire runs, Then it is refused definition-drifted | The drift case and the end-to-end runBot refusal print 0 failed; `.skilled/skills/system-skilled-bots/runtime/tests/egress.vitest.ts:497`, `:932` | Met | - |
 | AC-005 | REQ-005 | Given the guide, When grepped, Then the recipe and the caveat are present | `rg -n -e 'nftables' -e 'ignore' $S/INSTALL-GUIDE.md` prints at least two lines; `.skilled/skills/system-skilled-bots/INSTALL-GUIDE.md:588` | Met | - |
 
 Observed 2026-12-16: `npx vitest run tests/egress.vitest.ts --no-coverage` printed `Test Files 1 passed (1)`, `Tests 19 passed (19)`, 0 failed (exit 0), covering the allowed tunnel (AC-001), 403 refusal plus run-record evidence (AC-002), enforce on/off child environment (AC-003), and approval drift after a BOT.md allowlist edit (AC-004). `rg -n -e 'nftables' -e 'ignore' .skilled/skills/system-skilled-bots/INSTALL-GUIDE.md` printed 3 matching lines (AC-005).
+
+Observed 2026-12-16 after the review fix round: the six files `egress`, `gateway`, `dispatch`, `repo-config`, `definition` and `run-record` printed `Test Files 6 passed (6)`, `Tests 210 passed (210)` (exit 0), and `npm run typecheck` exited 0. On the pre-fix library, 11 of the 13 new egress tests failed and the client-reset test's run exited 1 with three unhandled `write EPIPE` errors; the end-to-end drift test passes on both, because that refusal already existed.
 
 ### Status values
 

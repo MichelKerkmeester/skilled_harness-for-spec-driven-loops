@@ -8,10 +8,11 @@
 // and definition fields, the approval drift and the run record evidence are
 // all proved against local fakes and temp folders.
 
-import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createServer as createHttpServer, type Server as HttpServer } from 'node:http';
-import { connect, type Socket } from 'node:net';
-import { dirname, join } from 'node:path';
+import { connect, createServer as createNetServer, type Socket } from 'node:net';
+import { delimiter, dirname, join, resolve } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -24,14 +25,17 @@ import {
   EGRESS_BIND_REFUSED,
   EGRESS_REFUSALS_FILE,
   EGRESS_UNAVAILABLE,
+  appendEgressRefusal,
   buildEgressAllowlist,
   egressPaths,
   egressProxyEnv,
   isValidEgressEntry,
   mintEgressToken,
   readEgressRefusals,
+  readEgressToken,
   revokeEgressToken,
   startEgressProxy,
+  sweepEgressTokens,
   withEgressCredentials,
 } from '../lib/egress.js';
 import { gatewayProxyUrl, gatewayPaths, startGateway } from '../lib/gateway.js';
@@ -40,7 +44,7 @@ import { readRunRecord, validateRunRecord, writeRunRecord } from '../lib/run-rec
 import { runBot } from '../lib/runner.js';
 import { identityStatePaths } from '../lib/state-root.js';
 import { parseExecutorConfig } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
-import { approveBots, botWorld, writeBot } from './runner-support.js';
+import { STUB_DIR, approveBots, botWorld, stubRunCount, waitFor, writeBot } from './runner-support.js';
 import { cleanupTemp, tempDir, TEST_MARKER_ENV, writeConfig } from './support.js';
 
 import type { EgressRefusal } from '../lib/egress.js';
@@ -173,6 +177,31 @@ function connectViaProxy(proxyPort: number, authority: string, auth?: string): P
       const lines = [`CONNECT ${authority} HTTP/1.1`, `Host: ${authority}`];
       if (auth !== undefined) lines.push(`Proxy-Authorization: ${auth}`);
       socket.write(`${lines.join('\r\n')}\r\n\r\n`);
+    });
+  });
+}
+
+/** Send a raw CONNECT and reset the client socket as soon as the request is written. */
+function resetAfterConnectWrite(proxyPort: number, request: string): Promise<void> {
+  return new Promise((resolve) => {
+    const socket = connect({ host: '127.0.0.1', port: proxyPort });
+    let settled = false;
+    const finish = (): void => {
+      if (settled) return;
+      settled = true;
+      resolve();
+    };
+    socket.on('error', finish);
+    socket.once('close', finish);
+    socket.once('connect', () => {
+      socket.write(request, () => {
+        try {
+          if (!socket.destroyed) socket.resetAndDestroy();
+        } catch {
+          // The proxy may already have closed the refusal response.
+        }
+        finish();
+      });
     });
   });
 }
@@ -310,6 +339,24 @@ describe('the egress allowlist matcher', () => {
       expect(isValidEgressEntry(bad), bad).toBe(false);
     }
   });
+
+  it('refuses wildcard matches with empty labels and keeps bracketed IPv6 and trailing-dot hosts', () => {
+    const wildcard = buildEgressAllowlist({ extra: ['*.example.com'] });
+    expect(wildcard.allows('a.example.com', 443)).toBe(true);
+    expect(wildcard.allows('a.example.com.', 443)).toBe(true);
+    for (const bad of ['.example.com', '..example.com', 'a..example.com', '.a.example.com', 'a.example.com..']) {
+      expect(wildcard.allows(bad, 443), bad).toBe(false);
+    }
+    expect(wildcard.allows('example.com', 443)).toBe(false);
+    expect(wildcard.allows('example.com.', 443)).toBe(false);
+
+    const hosts = buildEgressAllowlist({ extra: ['[::1]', 'trailing.example'] });
+    expect(hosts.allows('[::1]', 443)).toBe(true);
+    expect(hosts.allows('::1', 443)).toBe(true);
+    expect(hosts.allows('trailing.example', 443)).toBe(true);
+    expect(hosts.allows('trailing.example.', 443)).toBe(true);
+    expect(hosts.allows('trailing.example..', 443)).toBe(false);
+  });
 });
 
 // ───────────────────────────────────────────────────────────────────
@@ -427,6 +474,186 @@ describe('the loopback CONNECT proxy', () => {
     const afterRevoke = await connectViaProxy(proxy.value.port, `127.0.0.1:${upstream.port}`, basicAuth('run-token-1', token));
     expect(afterRevoke.status).toBe(407);
     afterRevoke.socket.destroy();
+  });
+
+  it('survives client resets after 400, 407 and 403 CONNECT answers and keeps answering', async () => {
+    const upstream = await fakeUpstream('still-answering');
+    closers.push(upstream.close);
+    const request = (authority: string): string => `CONNECT ${authority} HTTP/1.1\r\nHost: ${authority}\r\n\r\n`;
+
+    const staticProxy = await startEgressProxy({ allow: buildEgressAllowlist({ extra: ['127.0.0.1'] }), port: 0 });
+    if (!staticProxy.ok) throw new Error(staticProxy.detail ?? staticProxy.reason);
+    closers.push(staticProxy.value.close);
+    await resetAfterConnectWrite(staticProxy.value.port, request('blocked.example'));
+    await resetAfterConnectWrite(staticProxy.value.port, request('blocked.example:443'));
+    const laterStatic = await connectViaProxy(staticProxy.value.port, `127.0.0.1:${upstream.port}`);
+    expect(laterStatic.status).toBe(200);
+    laterStatic.socket.destroy();
+
+    const stateRoot = tempDir('bots-egress-reset-');
+    const paths = egressPaths(identityStatePaths(stateRoot, IDENTITY).base);
+    const token = mintEgressToken(paths, { runId: 'reset-run', allow: ['127.0.0.1'] });
+    const tokenProxy = await startEgressProxy({ tokensDir: paths.tokens, port: 0 });
+    if (!tokenProxy.ok) throw new Error(tokenProxy.detail ?? tokenProxy.reason);
+    closers.push(tokenProxy.value.close);
+    await resetAfterConnectWrite(tokenProxy.value.port, request('blocked.example:443'));
+    const laterToken = await connectViaProxy(tokenProxy.value.port, `127.0.0.1:${upstream.port}`, basicAuth('reset-run', token));
+    expect(laterToken.status).toBe(200);
+    laterToken.socket.destroy();
+  });
+
+  it('closes an established tunnel once its token is revoked without waiting for another CONNECT', async () => {
+    const upstream = await fakeUpstream('held-open');
+    closers.push(upstream.close);
+    const stateRoot = tempDir('bots-egress-revoke-');
+    const paths = egressPaths(identityStatePaths(stateRoot, IDENTITY).base);
+    const token = mintEgressToken(paths, {
+      runId: 'revoked-run',
+      allow: ['127.0.0.1'],
+      expiresAt: new Date(Date.now() + 60_000).toISOString(),
+    });
+    const proxy = await startEgressProxy({ tokensDir: paths.tokens, port: 0 });
+    if (!proxy.ok) throw new Error(proxy.detail ?? proxy.reason);
+    closers.push(proxy.value.close);
+
+    const reply = await connectViaProxy(proxy.value.port, `127.0.0.1:${upstream.port}`, basicAuth('revoked-run', token));
+    expect(reply.status).toBe(200);
+    let closed = false;
+    reply.socket.once('close', () => {
+      closed = true;
+    });
+    reply.socket.resume();
+    revokeEgressToken(paths, token);
+
+    const deadline = Date.now() + 3_000;
+    while (!closed && Date.now() < deadline) await new Promise((resolve) => setTimeout(resolve, 25));
+    expect(closed).toBe(true);
+  });
+
+  it('destroys an established tunnel when the upstream resets instead of writing 502 into it', async () => {
+    const accepted: Socket[] = [];
+    const resetServer = createNetServer((sock) => {
+      accepted.push(sock);
+      sock.on('error', () => {});
+      setTimeout(() => sock.resetAndDestroy(), 100);
+    });
+    await new Promise<void>((resolveListen) => resetServer.listen(0, '127.0.0.1', () => resolveListen()));
+    closers.push(async () => {
+      for (const sock of accepted) sock.destroy();
+      await new Promise<void>((resolveClose) => resetServer.close(() => resolveClose()));
+    });
+    const address = resetServer.address();
+    if (address === null || typeof address === 'string') throw new Error('expected a loopback port');
+    const upstreamPort = address.port;
+
+    const proxy = await startEgressProxy({ allow: buildEgressAllowlist({ extra: ['127.0.0.1'] }), port: 0 });
+    if (!proxy.ok) throw new Error(proxy.detail ?? proxy.reason);
+    closers.push(proxy.value.close);
+
+    const reply = await connectViaProxy(proxy.value.port, `127.0.0.1:${upstreamPort}`);
+    expect(reply.status).toBe(200);
+    let text = reply.rest;
+    const ended = await new Promise<boolean>((resolveEnded) => {
+      const timer = setTimeout(() => {
+        reply.socket.destroy();
+        resolveEnded(false);
+      }, 3_000);
+      const done = (): void => {
+        clearTimeout(timer);
+        resolveEnded(true);
+      };
+      reply.socket.on('data', (chunk: Buffer) => {
+        text += chunk.toString('utf8');
+      });
+      reply.socket.once('end', done);
+      reply.socket.once('close', done);
+      reply.socket.once('error', done);
+      reply.socket.resume();
+    });
+    expect(ended).toBe(true);
+    expect(text).not.toContain('502');
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────
+// REFUSAL EVIDENCE FILE
+// ───────────────────────────────────────────────────────────────────
+
+describe('the refusal evidence file', () => {
+  const at = '2026-12-16T00:00:00.000Z';
+
+  it('reads a 5 MiB refusal file bounded to 1 MiB and skips appends once over 1 MiB', () => {
+    const file = join(tempDir('bots-egress-refusals-'), EGRESS_REFUSALS_FILE);
+    const buffer = Buffer.alloc(5 * 1024 * 1024, 0x0a);
+    const first = JSON.stringify({ host: 'first.example', port: 443, at });
+    const beyond = JSON.stringify({ host: 'beyond.example', port: 443, at });
+    buffer.write(`${first}\n`, 0, 'utf8');
+    buffer.write(`${beyond}\n`, 4 * 1024 * 1024, 'utf8');
+    writeFileSync(file, buffer);
+
+    const refusals = readEgressRefusals(file);
+    expect(refusals).toMatchObject([{ host: 'first.example', port: 443 }]);
+    expect(refusals.some((entry) => entry.host === 'beyond.example')).toBe(false);
+
+    const before = statSync(file).size;
+    appendEgressRefusal(file, { host: 'after.example', port: 443, at });
+    expect(statSync(file).size).toBe(before);
+  });
+
+  it('drops refusal lines over 1 KiB and caps a written host at 255 characters', () => {
+    const dir = tempDir('bots-egress-lines-');
+    const file = join(dir, EGRESS_REFUSALS_FILE);
+    const huge = JSON.stringify({ host: 'a'.repeat(2000), port: 443, at });
+    expect(Buffer.byteLength(huge, 'utf8')).toBeGreaterThan(1024);
+    writeFileSync(file, `${huge}\n${JSON.stringify({ host: 'ok.example', port: 443, at })}\n`);
+    expect(readEgressRefusals(file)).toMatchObject([{ host: 'ok.example', port: 443 }]);
+
+    const cappedFile = join(dir, 'capped.jsonl');
+    appendEgressRefusal(cappedFile, { host: 'h'.repeat(500), port: 443, at });
+    const capped = readEgressRefusals(cappedFile);
+    expect(capped).toHaveLength(1);
+    expect(capped[0]?.host).toHaveLength(255);
+  });
+
+  it('returns at most 1000 entries from a file holding 2000 refusals', () => {
+    const file = join(tempDir('bots-egress-many-'), EGRESS_REFUSALS_FILE);
+    for (let index = 0; index < 2000; index += 1) {
+      appendEgressRefusal(file, { host: `host-${index}.example`, port: 443, at });
+    }
+    const refusals = readEgressRefusals(file);
+    expect(refusals).toHaveLength(1000);
+    expect(refusals[0]).toMatchObject({ host: 'host-0.example' });
+  });
+
+  it('refuses symlink, directory and FIFO refusal files without touching a target', () => {
+    const dir = tempDir('bots-egress-special-');
+    const refusal: EgressRefusal = { host: 'evil.example', port: 443, at };
+
+    const target = join(dir, 'target.jsonl');
+    writeFileSync(target, '');
+    const link = join(dir, 'link.jsonl');
+    symlinkSync(target, link);
+    expect(() => appendEgressRefusal(link, refusal)).toThrow();
+    expect(readFileSync(target, 'utf8')).toBe('');
+    expect(readEgressRefusals(link)).toEqual([]);
+
+    const folder = join(dir, 'folder.jsonl');
+    mkdirSync(folder);
+    expect(() => appendEgressRefusal(folder, refusal)).toThrow();
+    expect(readEgressRefusals(folder)).toEqual([]);
+
+    const fifo = join(dir, 'fifo.jsonl');
+    execFileSync('mkfifo', [fifo]);
+    expect(() => appendEgressRefusal(fifo, refusal)).toThrow();
+    expect(readEgressRefusals(fifo)).toEqual([]);
+  });
+
+  it('repairs a torn tail before appending so the next refusal is read', () => {
+    const file = join(tempDir('bots-egress-torn-'), EGRESS_REFUSALS_FILE);
+    writeFileSync(file, '{"host":"torn.example","port":44');
+    appendEgressRefusal(file, { host: 'valid.example', port: 443, at });
+    expect(readFileSync(file, 'utf8')).toContain('\n{"host":"valid.example"');
+    expect(readEgressRefusals(file)).toMatchObject([{ host: 'valid.example', port: 443, at }]);
   });
 });
 
@@ -644,4 +871,125 @@ describe('proxy variables on the executor child', () => {
     expect(egressProxyEnv('http://192.168.1.20:47811')).toMatchObject({ ok: false, reason: EGRESS_UNAVAILABLE });
     expect(egressProxyEnv('not a url')).toMatchObject({ ok: false, reason: EGRESS_UNAVAILABLE });
   });
+});
+
+// ───────────────────────────────────────────────────────────────────
+// TOKEN LIFECYCLE & REPOSITORY REFUSALS
+// ───────────────────────────────────────────────────────────────────
+
+describe('egress token lifecycle and endpoint validation', () => {
+  it('refuses a gateway proxy port outside 1..65535 and keeps a valid one', () => {
+    const stateRoot = tempDir('bots-egress-endpoint-');
+    const paths = gatewayPaths(stateRoot, IDENTITY);
+    mkdirSync(paths.root, { recursive: true });
+    const endpoint = (proxyPort: number) => JSON.stringify({
+      host: '127.0.0.1',
+      port: 47810,
+      proxyPort,
+      instance: 'test-instance',
+      pid: 1,
+      startedAt: '2026-12-16T00:00:00.000Z',
+    });
+    for (const proxyPort of [0, 65536, 99999, 1.5]) {
+      writeFileSync(paths.endpoint, endpoint(proxyPort));
+      expect(gatewayProxyUrl(stateRoot, IDENTITY), String(proxyPort)).toBeNull();
+    }
+    writeFileSync(paths.endpoint, endpoint(65535));
+    expect(gatewayProxyUrl(stateRoot, IDENTITY)).toBe('http://127.0.0.1:65535');
+  });
+
+  it('sweeps expired and corrupt egress token files and keeps a live one', () => {
+    const stateRoot = tempDir('bots-egress-sweep-');
+    const paths = egressPaths(identityStatePaths(stateRoot, IDENTITY).base);
+    const now = new Date('2026-12-16T12:00:00.000Z');
+    const expired = mintEgressToken(paths, {
+      runId: 'expired-run',
+      allow: ['127.0.0.1'],
+      expiresAt: new Date(now.getTime() - 1_000).toISOString(),
+    });
+    const live = mintEgressToken(paths, {
+      runId: 'live-run',
+      allow: ['127.0.0.1'],
+      expiresAt: new Date(now.getTime() + 60_000).toISOString(),
+    });
+    const corrupt = join(paths.tokens, 'corrupt.json');
+    const malformed = join(paths.tokens, 'malformed.json');
+    writeFileSync(corrupt, '{not json');
+    writeFileSync(malformed, JSON.stringify({ runId: 5, allow: 'not-an-array' }));
+    expect(readEgressToken(paths, expired)).not.toBeNull();
+
+    sweepEgressTokens(paths, now);
+
+    expect(readEgressToken(paths, expired)).toBeNull();
+    expect(existsSync(corrupt)).toBe(false);
+    expect(existsSync(malformed)).toBe(false);
+    expect(readEgressToken(paths, live)).toMatchObject({ runId: 'live-run' });
+    expect(readdirSync(paths.tokens)).toHaveLength(1);
+  });
+});
+
+describe('egress allowlist drift and delegated runs', () => {
+  it('refuses a queued run with definition-drifted after the bot edits its BOT.md allowlist', async () => {
+    const world = botWorld();
+    const base = [
+      '---',
+      'id: egress-drift',
+      'trigger: {kind: scheduled, expression: "*/5 * * * *"}',
+      'runtime: {kind: cli-codex}',
+      'isolation: shared',
+      'egress: {allow: ["bot.example"]}',
+      '---',
+      'Do the work.',
+      '',
+    ].join('\n');
+    writeBot(world, 'egress-drift', base);
+    approveBots(world);
+    writeBot(world, 'egress-drift', base.replace('allow: ["bot.example"]', 'allow: ["bot.example", "evil.example"]'));
+
+    const outcome = await runBot(world.input('egress-drift', {
+      request: { kind: 'queued', requestId: 'rq-egress-drift', source: 'test', firedSlot: null, prompt: '' },
+    }));
+    expect(outcome).toMatchObject({
+      kind: 'refused',
+      cause: 'definition-drifted',
+      detail: expect.stringContaining('bots/egress-drift/BOT.md'),
+    });
+    expect(stubRunCount(world)).toBe(0);
+  }, 60_000);
+
+  it('mints no egress token when the run delegates to a vendor even with enforce on', async () => {
+    const fakes = resolve(import.meta.dirname, 'fixtures', 'cloud-spike-fakes');
+    const probeFile = join(tempDir('bots-egress-delegate-probe-'), 'probe.txt');
+    const world = botWorld({
+      PATH: [fakes, STUB_DIR, dirname(process.execPath), '/usr/bin', '/bin'].join(delimiter),
+      FAKE_CLOUD_NO_REPLY: '1',
+      FAKE_PROBE_FILE: probeFile,
+    });
+    writeConfig(world.checkoutRoot, {
+      identity: IDENTITY,
+      delegate: { enabled: true },
+      egress: { enforce: true, allow: ['127.0.0.1'] },
+    });
+    writeBot(world, 'delegate-egress', [
+      '---',
+      'id: delegate-egress',
+      'trigger: {kind: manual}',
+      'runtime: {kind: cli-claude-code}',
+      'delegate: claude-cloud',
+      'isolation: shared',
+      'budget: {maxDurationMinutes: 1, timeoutSeconds: 60}',
+      '---',
+      'Hand the task to the fake vendor.',
+      '',
+    ].join('\n'));
+    const gateway = await startGateway({ stateRoot: world.stateRoot, identity: IDENTITY, keys: {}, port: 0 });
+    if (!gateway.ok) throw new Error(`${gateway.reason}: ${gateway.detail ?? ''}`);
+    closers.push(gateway.value.close);
+
+    const pending = runBot(world.input('delegate-egress', { minuteMs: 1000 }));
+    await waitFor(() => existsSync(probeFile), 5_000);
+    const tokens = egressPaths(identityStatePaths(world.stateRoot, IDENTITY).base).tokens;
+    expect(existsSync(tokens) ? readdirSync(tokens) : []).toEqual([]);
+    expect(await pending).toMatchObject({ kind: 'failed', reason: 'timeout' });
+  }, 60_000);
 });

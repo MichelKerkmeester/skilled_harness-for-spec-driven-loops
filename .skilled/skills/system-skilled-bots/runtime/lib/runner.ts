@@ -54,7 +54,7 @@ import { resolveApps, restoreTreeUtcpConfig, UTCP_CONFIG_NAME, writeRunUtcpConfi
 import { CHAT_SOURCE } from './conversation.js';
 import { definitionPath, delegateOf, parseDefinition, readAgentsFile } from './definition.js';
 import { deliverRecord, resolveDeliveryEntries } from './delivery.js';
-import { EGRESS_REFUSALS_FILE, buildEgressAllowlist, egressPaths, mintEgressToken, readEgressRefusals, revokeEgressToken, withEgressCredentials } from './egress.js';
+import { EGRESS_REFUSALS_FILE, buildEgressAllowlist, egressPaths, mintEgressToken, readEgressRefusals, revokeEgressToken, sweepEgressTokens, withEgressCredentials } from './egress.js';
 import {
   buildBotPrompt,
   checkoutLine,
@@ -2420,24 +2420,25 @@ async function runSeeded(
     let postcheckChild: RunChild | null = null;
     let egress: DispatchEgress | undefined;
     let egressToken: { paths: EgressPaths; token: string } | null = null;
-    if (ended === null && context.config.egress?.enforce === true) {
-      const proxyBase = gatewayProxyUrl(context.stateRoot, context.identity);
-      if (proxyBase === null) {
-        egress = { enforce: true };
-      } else {
-        const allow = buildEgressAllowlist({ config: context.config.egress, bot: definition.egress });
-        const paths = egressPaths(identityStatePaths(context.stateRoot, context.identity).base);
-        const token = mintEgressToken(paths, {
-          runId,
-          allow: allow.entries,
-          refusalsFile: join(runFolderPath, EGRESS_REFUSALS_FILE),
-          expiresAt: new Date(Date.now() + boundSeconds * 1000 + DISPATCH_KILL_GRACE_MS).toISOString(),
-        });
-        egressToken = { paths, token };
-        egress = { enforce: true, proxyUrl: withEgressCredentials(proxyBase, runId, token) };
-      }
-    }
     try {
+      if (ended === null && context.config.egress?.enforce === true && delegateKind === null) {
+        const proxyBase = gatewayProxyUrl(context.stateRoot, context.identity);
+        if (proxyBase === null) {
+          egress = { enforce: true };
+        } else {
+          const allow = buildEgressAllowlist({ config: context.config.egress, bot: definition.egress });
+          const paths = egressPaths(identityStatePaths(context.stateRoot, context.identity).base);
+          sweepEgressTokens(paths, new Date());
+          const token = mintEgressToken(paths, {
+            runId,
+            allow: allow.entries,
+            refusalsFile: join(runFolderPath, EGRESS_REFUSALS_FILE),
+            expiresAt: new Date(Date.now() + boundSeconds * 1000 + DISPATCH_KILL_GRACE_MS).toISOString(),
+          });
+          egressToken = { paths, token };
+          egress = { enforce: true, proxyUrl: withEgressCredentials(proxyBase, runId, token) };
+        }
+      }
       // A stop that landed before the child started ends the run here, with no child.
       outcome = ended !== null ? { clean: false, reason: null, detail: null, class: null, runnerExit: 0, stdout: '', stderr: '', elapsedMs: 0, dispatched: false } : await dispatchHeadless({
         executor: posture.value.executor,

@@ -111,7 +111,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 |----|-------------|
 | REQ-001 | A child routed through the proxy connects to an allowlisted loopback upstream and gets its reply. |
 | REQ-002 | A CONNECT to a host not on the list is answered 403 and recorded in the run record with host and port. |
-| REQ-003 | With `egress.enforce` on, every executor child carries `HTTPS_PROXY`, `HTTP_PROXY` and a loopback `NO_PROXY`; with it off, none is set. |
+| REQ-003 | With `egress.enforce` on, every local executor child carries `HTTPS_PROXY`, `HTTP_PROXY` and a loopback `NO_PROXY`; with it off, none is set. A run delegated to a vendor sandbox is not routed through the proxy, and no egress token is minted for it. |
 | REQ-004 | A per-bot allowlist addition takes effect only through the approved definition: an edit by a run drifts the approval and the run is refused. |
 
 ### P1 - Required (complete OR user-approved deferral)

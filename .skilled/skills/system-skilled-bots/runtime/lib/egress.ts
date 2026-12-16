@@ -20,7 +20,22 @@
 // in CONNECT and tunnels the bytes untouched.
 
 import { createHash, randomBytes } from 'node:crypto';
-import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  closeSync,
+  constants,
+  existsSync,
+  fstatSync,
+  lstatSync,
+  mkdirSync,
+  openSync,
+  readFileSync,
+  readSync,
+  readdirSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+  writeSync,
+} from 'node:fs';
 import { createServer } from 'node:http';
 import { connect as netConnect, isIP } from 'node:net';
 import { dirname, join } from 'node:path';
@@ -46,6 +61,15 @@ export const EGRESS_UNAVAILABLE = 'egress-unavailable';
 
 /** The file under a run folder that holds each refused CONNECT, one JSON object per line. */
 export const EGRESS_REFUSALS_FILE = 'egress-refusals.jsonl';
+
+/** Bounds for refusal evidence: 1 MiB on disk and per read, 1 KiB per line, 1000 entries per read. */
+const MAX_REFUSALS_BYTES = 1024 * 1024;
+const MAX_REFUSAL_LINE_BYTES = 1024;
+const MAX_REFUSALS_READ = 1000;
+const MAX_REFUSAL_HOST_CHARS = 255;
+
+/** How often the proxy re-checks established tunnels against their token files. */
+const TUNNEL_SWEEP_MS = 1000;
 
 /** The loopback destinations a child never sends through the proxy. */
 export const DEFAULT_NO_PROXY = '127.0.0.1,localhost,::1';
@@ -254,6 +278,7 @@ function compile(entries: readonly string[]): { allowlist: EgressAllowlist; comp
       if (normalized.startsWith('[') && normalized.endsWith(']')) normalized = normalized.slice(1, -1);
       if (normalized.endsWith('.')) normalized = normalized.slice(0, -1);
       if (normalized === '' || normalized.includes('*')) return false;
+      if (isIP(normalized) === 0 && !HOST_LABEL.test(normalized)) return false;
       if (compiled.exactAny.has(normalized)) return true;
       if (compiled.exactPorts.get(normalized)?.has(port) === true) return true;
       const labels = normalized.split('.');
@@ -384,6 +409,36 @@ export function revokeEgressToken(paths: EgressPaths, token: string): void {
   rmSync(tokenFile(paths.tokens, token), { force: true });
 }
 
+/**
+ * Remove proxy token files that can no longer authorize anything: those whose
+ * expiry has passed and those whose contents do not parse as a token record.
+ */
+export function sweepEgressTokens(paths: EgressPaths, now: Date | number = new Date()): void {
+  let names: string[];
+  try {
+    names = readdirSync(paths.tokens);
+  } catch {
+    return;
+  }
+  const nowMs = typeof now === 'number' ? now : now.getTime();
+  for (const name of names) {
+    const file = join(paths.tokens, name);
+    try {
+      const raw = JSON.parse(readFileSync(file, 'utf8')) as unknown;
+      if (!isTokenRecord(raw)) {
+        rmSync(file, { force: true });
+        continue;
+      }
+      if (raw.expiresAt !== undefined && raw.expiresAt !== null) {
+        const expires = Date.parse(raw.expiresAt);
+        if (!Number.isFinite(expires) || expires <= nowMs) rmSync(file, { force: true });
+      }
+    } catch {
+      rmSync(file, { force: true });
+    }
+  }
+}
+
 function isTokenRecord(value: unknown): value is EgressTokenRecord {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) return false;
   const record = value as Partial<EgressTokenRecord>;
@@ -423,32 +478,108 @@ function isRefusal(value: unknown): value is EgressRefusal {
     && (entry.runId === undefined || typeof entry.runId === 'string');
 }
 
+function writeAll(fd: number, data: string): void {
+  const buffer = Buffer.from(data, 'utf8');
+  let offset = 0;
+  while (offset < buffer.length) {
+    offset += writeSync(fd, buffer, offset, buffer.length - offset);
+  }
+}
+
+function endsWithNewline(file: string, size: number): boolean {
+  if (size === 0) return true;
+  let fd: number | null = null;
+  try {
+    fd = openSync(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+    const stat = fstatSync(fd);
+    if (!stat.isFile() || stat.size === 0) return true;
+    const last = Buffer.alloc(1);
+    const read = readSync(fd, last, 0, 1, stat.size - 1);
+    return read === 1 && last[0] === 0x0a;
+  } catch {
+    return false;
+  } finally {
+    if (fd !== null) {
+      try {
+        closeSync(fd);
+      } catch {
+        // A close that fails has nothing left to repair.
+      }
+    }
+  }
+}
+
 /** Append one refusal to a JSONL evidence file, creating its folder when needed. */
 export function appendEgressRefusal(file: string, refusal: EgressRefusal): void {
   mkdirSync(dirname(file), { recursive: true });
-  appendFileSync(file, `${JSON.stringify(refusal)}\n`, { encoding: 'utf8', mode: 0o600 });
+  const fd = openSync(
+    file,
+    constants.O_WRONLY | constants.O_APPEND | constants.O_CREAT | constants.O_NOFOLLOW | constants.O_NONBLOCK,
+    0o600,
+  );
+  try {
+    const stat = fstatSync(fd);
+    if (!stat.isFile()) {
+      throw new Error('the egress refusal file is not a regular file');
+    }
+    if (stat.size >= MAX_REFUSALS_BYTES) return;
+    const host = refusal.host.length > MAX_REFUSAL_HOST_CHARS ? refusal.host.slice(0, MAX_REFUSAL_HOST_CHARS) : refusal.host;
+    const line = JSON.stringify({ ...refusal, host });
+    if (Buffer.byteLength(line, 'utf8') > MAX_REFUSAL_LINE_BYTES) return;
+    const prefix = stat.size > 0 && !endsWithNewline(file, stat.size) ? '\n' : '';
+    const chunk = `${prefix}${line}\n`;
+    if (stat.size + Buffer.byteLength(chunk, 'utf8') > MAX_REFUSALS_BYTES) return;
+    writeAll(fd, chunk);
+  } finally {
+    closeSync(fd);
+  }
 }
 
-/** Read the refusals a run's proxy wrote; absent or damaged lines read as none. */
+/** Read the refusals a run's proxy wrote; absent, damaged, oversized or non-regular files read as none. */
 export function readEgressRefusals(file: string): EgressRefusal[] {
-  if (!existsSync(file)) return [];
-  let text: string;
+  let fd: number;
   try {
-    text = readFileSync(file, 'utf8');
+    const info = lstatSync(file);
+    if (info.isSymbolicLink() || !info.isFile()) return [];
+    fd = openSync(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
   } catch {
     return [];
   }
-  const out: EgressRefusal[] = [];
-  for (const line of text.split('\n')) {
-    if (line.trim() === '') continue;
+  try {
+    const stat = fstatSync(fd);
+    if (!stat.isFile()) return [];
+    const size = Math.min(stat.size, MAX_REFUSALS_BYTES);
+    if (size <= 0) return [];
+    const buffer = Buffer.alloc(size);
+    let offset = 0;
+    while (offset < size) {
+      const read = readSync(fd, buffer, offset, size - offset, offset);
+      if (read <= 0) break;
+      offset += read;
+    }
+    const text = buffer.subarray(0, offset).toString('utf8');
+    const out: EgressRefusal[] = [];
+    for (const line of text.split('\n')) {
+      if (out.length >= MAX_REFUSALS_READ) break;
+      if (line.trim() === '') continue;
+      if (Buffer.byteLength(line, 'utf8') > MAX_REFUSAL_LINE_BYTES) continue;
+      try {
+        const parsed = JSON.parse(line) as unknown;
+        if (isRefusal(parsed)) out.push(parsed);
+      } catch {
+        // A torn line from a crash is not a refusal this reader can trust.
+      }
+    }
+    return out;
+  } catch {
+    return [];
+  } finally {
     try {
-      const parsed = JSON.parse(line) as unknown;
-      if (isRefusal(parsed)) out.push(parsed);
+      closeSync(fd);
     } catch {
-      // A torn line from a crash is not a refusal this reader can trust.
+      // Closing a descriptor that is already gone changes no result.
     }
   }
-  return out;
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -503,6 +634,15 @@ interface ResolvedRoute {
   runId: string | null;
   allow: EgressAllowlist;
   refusalsFile: string | null;
+  tokenHash: string | null;
+  expiresAt: number | null;
+}
+
+interface TrackedTunnel {
+  socket: Duplex;
+  upstream: Duplex;
+  tokenHash: string | null;
+  expiresAt: number | null;
 }
 
 /**
@@ -525,27 +665,45 @@ export async function startEgressProxy(options: EgressProxyOptions): Promise<Egr
 
   const resolveRoute = (headers: IncomingHttpHeaders): ResolvedRoute | null => {
     if (staticAllow !== null) {
-      return { runId: null, allow: staticAllow, refusalsFile: options.refusalsFile ?? null };
+      return { runId: null, allow: staticAllow, refusalsFile: options.refusalsFile ?? null, tokenHash: null, expiresAt: null };
     }
     if (tokensDir === null) {
-      return { runId: null, allow: buildEgressAllowlist(), refusalsFile: options.refusalsFile ?? null };
+      return { runId: null, allow: buildEgressAllowlist(), refusalsFile: options.refusalsFile ?? null, tokenHash: null, expiresAt: null };
     }
     const credentials = proxyCredentials(headers);
     if (credentials === null) return null;
     const record = readTokenFromDir(tokensDir, credentials.token);
     if (record === null || record.runId !== credentials.runId) return null;
+    let expiresAt: number | null = null;
     if (record.expiresAt !== undefined && record.expiresAt !== null) {
       const expires = Date.parse(record.expiresAt);
       if (!Number.isFinite(expires) || expires <= now().getTime()) return null;
+      expiresAt = expires;
     }
     return {
       runId: record.runId,
       allow: buildEgressAllowlist({ extra: record.allow }),
       refusalsFile: record.refusalsFile ?? options.refusalsFile ?? null,
+      tokenHash: digest(credentials.token),
+      expiresAt,
     };
   };
 
   const sockets = new Set<Duplex>();
+  const tunnels = new Set<TrackedTunnel>();
+  const sweepTunnels = (): void => {
+    const nowMs = now().getTime();
+    for (const tunnel of tunnels) {
+      const revoked = tunnel.tokenHash !== null
+        && tokensDir !== null
+        && !existsSync(join(tokensDir, `${tunnel.tokenHash}.json`));
+      const expired = tunnel.expiresAt !== null && tunnel.expiresAt <= nowMs;
+      if (!revoked && !expired) continue;
+      tunnel.socket.destroy();
+      tunnel.upstream.destroy();
+      tunnels.delete(tunnel);
+    }
+  };
   const server: Server = createServer((_req, res) => {
     res.writeHead(405, { 'content-type': 'application/json', 'content-length': Buffer.byteLength('{"error":"method-not-allowed"}') });
     res.end('{"error":"method-not-allowed"}');
@@ -553,17 +711,22 @@ export async function startEgressProxy(options: EgressProxyOptions): Promise<Egr
 
   server.on('connect', (req, clientSocket, head) => {
     const socket = clientSocket as Duplex;
+    let upstream: ReturnType<typeof netConnect> | null = null;
+    socket.on('error', () => {
+      upstream?.destroy();
+    });
     sockets.add(socket);
     socket.once('close', () => sockets.delete(socket));
+    sweepTunnels();
 
     const target = parseConnectAuthority(req.url ?? '');
     if (target === null) {
-      socket.end('HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\nConnection: close\r\n\r\n');
+      if (!socket.destroyed) socket.end('HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\nConnection: close\r\n\r\n');
       return;
     }
     const route = resolveRoute(req.headers);
     if (route === null) {
-      socket.end('HTTP/1.1 407 Proxy Authentication Required\r\nProxy-Authenticate: Basic realm="skilled-bots-egress"\r\nContent-Length: 0\r\nConnection: close\r\n\r\n');
+      if (!socket.destroyed) socket.end('HTTP/1.1 407 Proxy Authentication Required\r\nProxy-Authenticate: Basic realm="skilled-bots-egress"\r\nContent-Length: 0\r\nConnection: close\r\n\r\n');
       return;
     }
     if (!route.allow.allows(target.host, target.port)) {
@@ -585,33 +748,41 @@ export async function startEgressProxy(options: EgressProxyOptions): Promise<Egr
           // A refusal file that cannot be written does not turn a 403 into an open tunnel.
         }
       }
-      socket.end('HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n');
+      if (!socket.destroyed) socket.end('HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n');
       return;
     }
 
-    const upstream = netConnect({ host: target.host, port: target.port });
-    sockets.add(upstream);
-    upstream.once('close', () => sockets.delete(upstream));
-    upstream.once('connect', () => {
+    const upstreamSocket = netConnect({ host: target.host, port: target.port });
+    upstream = upstreamSocket;
+    sockets.add(upstreamSocket);
+    upstreamSocket.once('close', () => sockets.delete(upstreamSocket));
+    let established = false;
+    upstreamSocket.once('connect', () => {
       if (socket.destroyed) {
-        upstream.destroy();
+        upstreamSocket.destroy();
         return;
       }
+      established = true;
+      const tunnel: TrackedTunnel = { socket, upstream: upstreamSocket, tokenHash: route.tokenHash, expiresAt: route.expiresAt };
+      tunnels.add(tunnel);
+      socket.once('close', () => tunnels.delete(tunnel));
       socket.write('HTTP/1.1 200 Connection Established\r\n\r\n');
-      if (head.length > 0) upstream.write(head);
-      socket.pipe(upstream);
-      upstream.pipe(socket);
+      if (head.length > 0) upstreamSocket.write(head);
+      socket.pipe(upstreamSocket);
+      upstreamSocket.pipe(socket);
     });
-    upstream.once('error', () => {
-      if (socket.destroyed) return;
-      if (!socket.writableEnded) {
-        socket.end('HTTP/1.1 502 Bad Gateway\r\nContent-Length: 0\r\nConnection: close\r\n\r\n');
-      } else {
+    upstreamSocket.once('error', () => {
+      if (established) {
         socket.destroy();
+        upstreamSocket.destroy();
+        return;
       }
+      if (!socket.destroyed) {
+        socket.end('HTTP/1.1 502 Bad Gateway\r\nContent-Length: 0\r\nConnection: close\r\n\r\n');
+      }
+      upstreamSocket.destroy();
     });
-    socket.once('error', () => upstream.destroy());
-    socket.once('close', () => upstream.destroy());
+    socket.once('close', () => upstreamSocket.destroy());
   });
 
   const requestedPort = options.port ?? 0;
@@ -626,7 +797,11 @@ export async function startEgressProxy(options: EgressProxyOptions): Promise<Egr
   });
   if (!listening.ok) return listening;
   const port = listening.value;
+  const sweepTimer = setInterval(sweepTunnels, TUNNEL_SWEEP_MS);
+  sweepTimer.unref();
   const close = async (): Promise<void> => {
+    clearInterval(sweepTimer);
+    tunnels.clear();
     for (const socket of sockets) socket.destroy();
     sockets.clear();
     await new Promise<void>((resolveClose) => {

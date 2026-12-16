@@ -269,7 +269,7 @@ export function gatewayPaths(stateRoot: string, identity: string): GatewayPaths 
  */
 export function gatewayProxyUrl(stateRoot: string, identity: string): string | null {
   const raw = readJson(gatewayPaths(stateRoot, identity).endpoint);
-  if (!isObject(raw) || raw.host !== GATEWAY_HOST || typeof raw.proxyPort !== 'number' || !Number.isInteger(raw.proxyPort) || raw.proxyPort <= 0) {
+  if (!isObject(raw) || raw.host !== GATEWAY_HOST || typeof raw.proxyPort !== 'number' || !Number.isInteger(raw.proxyPort) || raw.proxyPort <= 0 || raw.proxyPort > 65535) {
     return null;
   }
   return `http://${GATEWAY_HOST}:${raw.proxyPort}`;

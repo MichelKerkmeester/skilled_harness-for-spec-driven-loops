@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots runtime, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.40.0
+version: 1.1.41.0
 ---
 
 # Skilled Bots Install Guide
@@ -585,17 +585,22 @@ Executor runs can reach any domain unless their traffic goes through the loopbac
 - The proxy is started by the kept-alive gateway service `bots gateway serve`, binds `127.0.0.1` only, and tunnels only listed hosts and ports. A non-listed host gets `403`; a CONNECT with no port gets `400`. Each refusal is written to the run record's `evidence.egressRefusals` with `host`, `port` and `at` (ISO time), and a run whose enforcement is on is refused before any child starts when no gateway service endpoint names a proxy.
 - The proxy never intercepts TLS: it sees only the target host name and port.
 
-**Proxy variables are advisory.** They reach only tools that honour `HTTPS_PROXY`, `HTTP_PROXY` and `NO_PROXY`. No executor CLI in this repository documents proxy-variable support, so whether a tool ignores them is UNKNOWN for all five kinds (`cli-claude-code`, `cli-codex`, `cli-opencode`, `cli-pi`, `cli-mistral-vibe`); a tool that ignores the variables would otherwise reach the network directly. On the VM, hold the dedicated executor account to loopback with an nftables owner-match rule, which matches sockets by owning user and therefore binds tools that ignore proxy variables:
+**Proxy variables are advisory.** They reach only tools that honour `HTTPS_PROXY`, `HTTP_PROXY` and `NO_PROXY`. No executor CLI in this repository documents proxy-variable support, so whether a tool ignores them is UNKNOWN for all five kinds (`cli-claude-code`, `cli-codex`, `cli-opencode`, `cli-pi`, `cli-mistral-vibe`); a tool that ignores the variables would otherwise reach the network directly. On the VM, run the gateway service and the runner in the same OS account, because the runner writes each run's proxy token and refusal file owner-only (`0600` files in `0700` folders) and the gateway must read them. An owner-match rule on that account would also drop the gateway's own provider calls, so the rule below lets the gateway's own cgroup through and holds every other socket of the account to loopback, which binds executor tools that ignore proxy variables:
 
 ```bash
+# Read the gateway unit's cgroup path; set <level> to the number of segments in it.
+systemctl --user show -p ControlGroup <gateway-unit>
 sudo nft add table inet bots_egress
 sudo nft 'add chain inet bots_egress output { type filter hook output priority 0; policy accept; }'
-# Substitute the dedicated executor account. The gateway service must not run as this account.
-sudo nft add rule inet bots_egress output meta skuid <executor-user> ip daddr 127.0.0.1 accept
-sudo nft add rule inet bots_egress output meta skuid <executor-user> drop
+sudo nft add rule inet bots_egress output meta skuid <bots-user> ip daddr 127.0.0.1 accept
+sudo nft add rule inet bots_egress output meta skuid <bots-user> ip6 daddr ::1 accept
+sudo nft add rule inet bots_egress output meta skuid <bots-user> socket cgroupv2 level <level> '"<gateway-cgroup-path>"' accept
+sudo nft add rule inet bots_egress output meta skuid <bots-user> drop
 ```
 
-This nftables recipe is written here for the operator to apply on the VM after OA1; bots never applies it for you. If the gateway service and executors share one OS account, give the executor account its own login or leave the host rule to the operator, because an owner-match rule on the shared account would also drop the gateway's own provider calls.
+This nftables recipe is written here for the operator to apply on the VM after OA1; bots never applies it for you, and it is documented, not run here. `socket cgroupv2` needs a cgroup v2 host, which current Ubuntu LTS releases are. `<gateway-unit>` is the systemd user unit that runs `bots gateway serve`.
+
+**The proxy token assumes one trusted account.** The runner hands each child its proxy URL, token included, through a `/usr/bin/env` wrapper, so the token is in the process table for the moment before `/usr/bin/env` starts the child, and in the child's environment for the whole run. Any process of the same OS account can read it there. Run bots in an account no other person or service shares; a second account on the host cannot read the token after that first moment.
 
 **Check:** `rg -n -e 'nftables' -e 'ignore' .skilled/skills/system-skilled-bots/INSTALL-GUIDE.md` prints this module's caveat and recipe lines.
 
