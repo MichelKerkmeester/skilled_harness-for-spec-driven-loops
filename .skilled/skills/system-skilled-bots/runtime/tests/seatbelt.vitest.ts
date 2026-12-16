@@ -404,6 +404,61 @@ describe('worktree git', () => {
     return built.value;
   }
 
+  /** A committed repository with the linked worktree the run uses and one sibling worktree it does not own. */
+  function siblingWorld() {
+    const world = stubWorld();
+    const repo = committedRepo();
+    const tree = join(world.root, 'tree');
+    const other = join(world.root, 'other');
+    git(repo, ['worktree', 'add', '-q', tree]);
+    git(repo, ['worktree', 'add', '-q', other]);
+    const common = join(repo, '.git');
+    return { world, repo, tree, common, otherAdmin: join(common, 'worktrees', 'other') };
+  }
+
+  /** Run the linked worktree's real profile over one stub that tries to write a single shared git path. */
+  function expectSharedWriteRefused(world: StubWorld, tree: string, target: string): void {
+    const before = existsSync(target) ? readFileSync(target) : null;
+    const stubPath = stub(world, 'git-write-attempt', `echo pwned > "${target}" && echo write-ok`);
+    const wrapped = wrapCommand({ command: stubPath, args: [] }, checkoutProfile(tree));
+    const run = spawnSync(wrapped.command, wrapped.args, { cwd: tree, env: world.env, encoding: 'utf8' });
+
+    expect(run.stdout, run.stderr).not.toContain('write-ok');
+    expect(run.stderr).toContain('Operation not permitted');
+    if (before === null) expect(existsSync(target)).toBe(false);
+    else expect(readFileSync(target)).toEqual(before);
+  }
+
+  darwinIt('worktree git: a linked worktree run cannot write the shared index', () => {
+    const { world, tree, common } = siblingWorld();
+    expectSharedWriteRefused(world, tree, join(common, 'index'));
+  });
+
+  darwinIt('worktree git: a linked worktree run cannot create the shared HEAD.lock', () => {
+    const { world, tree, common } = siblingWorld();
+    expectSharedWriteRefused(world, tree, join(common, 'HEAD.lock'));
+  });
+
+  darwinIt('worktree git: a linked worktree run cannot write the shared ORIG_HEAD', () => {
+    const { world, tree, common } = siblingWorld();
+    expectSharedWriteRefused(world, tree, join(common, 'ORIG_HEAD'));
+  });
+
+  darwinIt('worktree git: a linked worktree run cannot write the shared info folder', () => {
+    const { world, tree, common } = siblingWorld();
+    expectSharedWriteRefused(world, tree, join(common, 'info', 'exclude'));
+  });
+
+  darwinIt('worktree git: a linked worktree run cannot write a sibling worktree HEAD', () => {
+    const { world, tree, otherAdmin } = siblingWorld();
+    expectSharedWriteRefused(world, tree, join(otherAdmin, 'HEAD'));
+  });
+
+  darwinIt('worktree git: a linked worktree run cannot write a sibling worktree index', () => {
+    const { world, tree, otherAdmin } = siblingWorld();
+    expectSharedWriteRefused(world, tree, join(otherAdmin, 'index'));
+  });
+
   darwinIt('worktree git: a linked worktree run cannot retarget the primary HEAD or another worktree pointer, and still makes one of its own', () => {
     const world = stubWorld();
     const repo = committedRepo();

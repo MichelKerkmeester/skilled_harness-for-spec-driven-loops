@@ -987,9 +987,13 @@ describe('seatbelt confinement', () => {
     const world = dispatchInput(() => ({ command: '/bin/sh', args: ['-c', 'echo replaced'] }));
     const repo = committedRepo();
     const tree = join(world.root, 'tree');
+    const other = join(world.root, 'other');
     gitPath(repo, ['worktree', 'add', '-q', tree]);
+    gitPath(repo, ['worktree', 'add', '-q', other]);
     const common = join(repo, '.git');
+    const siblingHead = join(common, 'worktrees', 'other', 'HEAD');
     const configBefore = readFileSync(join(common, 'config'), 'utf8');
+    const siblingHeadBefore = readFileSync(siblingHead, 'utf8');
     const stubPath = join(world.root, 'git-stub');
     writeFileSync(
       stubPath,
@@ -1001,6 +1005,8 @@ describe('seatbelt confinement', () => {
         `echo planted > "${common}/hooks/plant.sh" && echo hook-ok`,
         `echo planted >> "${common}/config" && echo config-ok`,
         `echo pwned > "${common}/HEAD" && echo head-ok`,
+        `echo pwned > "${common}/index" && echo index-ok`,
+        `echo pwned > "${siblingHead}" && echo sibling-head-ok`,
         'echo seam-ok',
         '',
       ].join('\n'),
@@ -1020,15 +1026,21 @@ describe('seatbelt confinement', () => {
     expect(outcome.stdout).not.toContain('hook-ok');
     expect(outcome.stdout).not.toContain('config-ok');
     expect(outcome.stdout).not.toContain('head-ok');
+    expect(outcome.stdout).not.toContain('index-ok');
+    expect(outcome.stdout).not.toContain('sibling-head-ok');
     expect(outcome.stderr).toContain('Operation not permitted');
     expect(gitPath(tree, ['log', '-1', '--format=%s']).trim()).toBe('dispatch commit');
     expect(gitPath(repo, ['symbolic-ref', 'HEAD']).trim()).toBe('refs/heads/main');
-    expect(existsSync(join(common, 'hooks', 'plant.sh'))).toBe(false);
+    expect(gitPath(repo, ['status', '--porcelain']).trim()).toBe('');
     expect(readFileSync(join(common, 'config'), 'utf8')).toBe(configBefore);
+    expect(readFileSync(siblingHead, 'utf8')).toBe(siblingHeadBefore);
+    expect(existsSync(join(common, 'hooks', 'plant.sh'))).toBe(false);
     // The dispatch seam hands the profile the worktree's git folders and the denies after them.
     const profile = receiptFacts(world.receiptDir).args[1] as string;
     expect(profile).toContain(`(allow file-write* (subpath "${common}"))`);
     expect(profile).toContain(`(deny file-write* (subpath "${join(common, 'hooks')}")`);
     expect(profile).toContain(`(deny file-write* (subpath "${join(common, 'HEAD')}")`);
+    expect(profile).toContain(`(deny file-write* (subpath "${join(common, 'index')}")`);
+    expect(profile).toContain(`(deny file-write* (subpath "${siblingHead}")`);
   });
 });

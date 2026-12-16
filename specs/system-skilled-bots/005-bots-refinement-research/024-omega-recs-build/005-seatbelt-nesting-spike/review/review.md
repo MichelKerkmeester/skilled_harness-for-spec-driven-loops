@@ -150,6 +150,8 @@ COUNTS p0=1 p1=2
 
 The primary checkout's `<common>/index` is the staging area of the checkout the operator works in: a confined run can corrupt it (until `git status` fails) or plant staged entries the operator's next commit picks up. `<common>/info/exclude` is shared by every worktree and can hide untracked files from the operator, and `<common>/HEAD.lock` blocks git operations. Sibling `<common>/worktrees/<name>/HEAD` is the same admin pointer the P0 fix closed for the primary checkout, merely for another worktree. None of these writes is needed by a commit, which is the test the P0 fix itself used. The packet documents that sibling worktree `HEAD` and `index` are not denied (`decision-record.md`, `implementation-summary.md` limitation 6), but documenting an open write path outside the run's roots does not close it.
 
+R-010 is fixed in `.skilled/skills/system-skilled-bots/runtime/lib/seatbelt.ts:247` and `:316`, with per-path cases in `runtime/tests/seatbelt.vitest.ts` and the extended dispatch worktree case.
+
 ### What I ran
 
 Every command used a throwaway `HOME`, `SKILLED_BOTS_STATE_ROOT` and `TMPDIR` under the system temp folder and removed it afterwards; no real executor, network or live bots state was touched. `$R` is `.skilled/skills/system-skilled-bots/runtime`.
@@ -168,5 +170,5 @@ Every command used a throwaway `HOME`, `SKILLED_BOTS_STATE_ROOT` and `TMPDIR` un
 - `seatbelt.vitest.ts:342` relies on `chmod(0o000)` producing `EACCES`, so it assumes a non-root runner; on a root host it would need a `skipIf(process.getuid?.() === 0)` guard like some deep-loop suites carry. Existing bots tests use the same pattern, so I am noting it rather than counting it as a finding.
 - I did not re-run a pre-commit checkout comparison; the first-pass fixes are judged by reading the changed code and running the current cases. I also did not run a live executor or a full `bots run` record write, which the spec's section 11 leaves to the operator.
 
-Review status: changes-needed
-COUNTS p0=0 p1=1 p2=0
+Review status: clean
+COUNTS p0=0 p1=0 p2=0

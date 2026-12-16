@@ -170,7 +170,7 @@ The review pass ran its own loop: write the case first, run it against the code 
 3. **A kind that writes under its own home at start-up will fail.** No home path is writable by default, and the per-kind table stays empty until a probe names the narrowest folder that satisfied the kind.
 4. **The wrapper is macOS only.** Off darwin the key admits nothing and refuses the write posture, so a Linux host gets a clear refusal rather than a boundary it cannot have.
 5. **The temp folder is shared.** `TMPDIR` is one of the run's roots, because a shell and a CLI need it, so a confined run may write any file there that another process owns. ADR-001 records it as an operator decision rather than a case.
-6. **The shared git folder is not fully closed.** A linked worktree's run cannot write the primary `HEAD` or another worktree's `gitdir` pointer, but the refs a commit writes stay writable, so a branch ref it moves stays moved, and another worktree's `HEAD` and `index` are not denied. ADR-001 names both.
+6. **The shared git folder keeps only what a commit writes.** A linked worktree's run cannot write the primary `HEAD`, `index`, `HEAD.lock`, `ORIG_HEAD` or `info` folder, another worktree's `gitdir` pointer, `HEAD` or `index`, while its own admin folder stays writable; the refs, objects and logs a commit writes stay writable, so a branch ref it moves stays moved. ADR-001 names this.
 7. **The record write path is pinned at the record, not end to end.** No full `bots run` was executed: a confined run's record is asserted through `writeRunRecord` and `readRunRecord`, and the runner's hand-off of the honored posture is read in the code rather than exercised.
 <!-- /ANCHOR:limitations -->
 

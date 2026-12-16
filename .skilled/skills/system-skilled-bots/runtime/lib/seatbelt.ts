@@ -235,16 +235,23 @@ function gitProtectedPaths(gitDir: string): string[] {
 
 /**
  * The paths a linked worktree's child must never write in the shared git
- * folder, which it otherwise needs whole: the `HEAD` of the primary checkout,
- * which names the branch that checkout is on, and each worktree's `gitdir`
- * pointer, which is how a folder finds its own admin folder.
+ * folder, which it otherwise needs whole: the primary checkout's `HEAD`,
+ * `index`, `HEAD.lock`, `ORIG_HEAD` and `info` folder, each worktree's `gitdir`
+ * pointer, which is how a folder finds its own admin folder, and the `HEAD`
+ * and `index` of every worktree other than the run's own.
  *
- * A commit writes objects, refs and logs in the shared folder and neither of
- * these, so both stay denied while the folder that holds them stays writable
- * for a run that makes a worktree of its own.
+ * A commit writes objects, refs and logs in the shared folder and the run's
+ * own admin folder, and none of these, so they stay denied while the folder
+ * that holds them stays writable for a run that makes a worktree of its own.
  */
-function sharedCheckoutProtectedPaths(common: string): string[] {
-  const paths = [join(common, 'HEAD')];
+function sharedCheckoutProtectedPaths(common: string, ownGitDir: string): string[] {
+  const paths = [
+    join(common, 'HEAD'),
+    join(common, 'index'),
+    join(common, 'HEAD.lock'),
+    join(common, 'ORIG_HEAD'),
+    join(common, 'info'),
+  ];
   let entries: Dirent[];
   try {
     entries = readdirSync(join(common, 'worktrees'), { withFileTypes: true });
@@ -252,8 +259,13 @@ function sharedCheckoutProtectedPaths(common: string): string[] {
     // No worktree admin folder means no pointer to protect.
     return paths;
   }
+  const own = resolve(ownGitDir);
   for (const entry of entries) {
-    if (entry.isDirectory()) paths.push(join(common, 'worktrees', entry.name, 'gitdir'));
+    if (!entry.isDirectory()) continue;
+    const adminDir = join(common, 'worktrees', entry.name);
+    paths.push(join(adminDir, 'gitdir'));
+    if (resolve(adminDir) === own) continue;
+    paths.push(join(adminDir, 'HEAD'), join(adminDir, 'index'));
   }
   return paths;
 }
@@ -301,6 +313,6 @@ export function gitConfinement(checkout: string): GitConfinement {
   if (common === gitDir) return { roots: [gitDir], protectedPaths: gitProtectedPaths(gitDir) };
   return {
     roots: [gitDir, common],
-    protectedPaths: [...gitProtectedPaths(common), ...gitProtectedPaths(gitDir), ...sharedCheckoutProtectedPaths(common)],
+    protectedPaths: [...gitProtectedPaths(common), ...gitProtectedPaths(gitDir), ...sharedCheckoutProtectedPaths(common, gitDir)],
   };
 }
