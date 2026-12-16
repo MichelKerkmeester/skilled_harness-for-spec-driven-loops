@@ -109,6 +109,7 @@ import { cronExpressions } from './routine.js';
 import { readRunCost } from './run-cost.js';
 import { AWAITING_DECISION, OUTPUT_CAPPED, POSTCHECK_FAILED, PROVIDER_UNAVAILABLE, readRunRecord, RESULT_EVENT_UNRECORDED, RUNNER_KILLED, STALLED, STOPPED_BY_OPERATOR, streakExempt, STUCK_REPEATING_ERROR, writeRunRecord } from './run-record.js';
 import { childGroupAlive, endChildGroup, readStopRequest, settleRunChild, stopFile } from './run-control.js';
+import { SEATBELT_NESTED, SEATBELT_UNAVAILABLE } from './seatbelt.js';
 import { createSecretMatcher, encodedSecretForms, unwrapEncodedRuns } from './secret-matcher.js';
 import { resolveSecret, secretEnvKey } from './secrets.js';
 import { loadSkillReferences, loadSkills, renderSkillsPrompt, resolveSkillPins } from './skills.js';
@@ -323,6 +324,8 @@ export const FAILED_RUN_REASONS: readonly string[] = Object.freeze([
   'executor-unavailable',
   'executor-command-invalid',
   READ_ONLY_UNCONFINED,
+  SEATBELT_NESTED,
+  SEATBELT_UNAVAILABLE,
   'recursion-guard',
   'recursion-guard-lineage',
   'recursion-guard-stack',
