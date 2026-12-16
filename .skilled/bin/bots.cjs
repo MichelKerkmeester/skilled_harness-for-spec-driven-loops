@@ -4261,24 +4261,52 @@ async function statusVerb(rt, parsed, checkoutRoot, resolveEnv, io = { stdout: p
     return rt.runner.EXIT_CODES.runFailure;
   }
   const config = repoConfig.readRepoConfig(checkoutRoot);
-  if (!config.ok) {
+  const unreadableConfigForReady = !config.ok && config.reason === 'config-unreadable' && options.ready === true;
+  if (!config.ok && !unreadableConfigForReady) {
     writeRefusal(io.stderr, rt, config, options.json === true);
     return rt.runner.EXIT_CODES.refused;
   }
+  const pathConfig = config.ok ? config.value : repoConfig.defaultRepoConfig();
   // The state root the installed jobs use, resolved under the job's environment like every other verb.
-  const stateRoot = stateRootModule.userStateRoot(config.value, resolveEnv);
+  const stateRoot = stateRootModule.userStateRoot(pathConfig, resolveEnv);
   if (options.ready === true) {
     const skilledTree = skilledTreeFor(rt, parsed, checkoutRoot);
-    const context = rt.runner.resolveBotContext({ checkoutRoot, skilledTree, env: resolveEnv });
-    if (!context.ok) {
-      writeRefusal(io.stderr, rt, context, options.json === true);
-      return rt.runner.EXIT_CODES.refused;
+    let identity;
+    if (config.ok) {
+      const context = rt.runner.resolveBotContext({ checkoutRoot, skilledTree, env: resolveEnv });
+      if (!context.ok) {
+        writeRefusal(io.stderr, rt, context, options.json === true);
+        return rt.runner.EXIT_CODES.refused;
+      }
+      identity = context.value.identity;
+    } else {
+      const identityModule = await runtimeModule('identity');
+      const resolved = identityModule.resolveIdentity({ checkoutRoot, config: pathConfig, env: resolveEnv });
+      if (!resolved.ok) {
+        // Without an identity the per-bot checks cannot read state, so the unreadable config
+        // becomes the report's one host gap instead of refusing the whole command.
+        const readiness = await runtimeModule('readiness');
+        const report = {
+          version: 1,
+          host: [{
+            kind: 'host',
+            reason: 'config-unreadable',
+            detail: `bots/config.json could not be read (${config.detail ?? 'unknown error'})`,
+            fix: 'make bots/config.json readable',
+          }],
+          bots: [],
+        };
+        if (options.json === true) io.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
+        else for (const line of readiness.formatReadiness(report)) io.stdout.write(`${line}\n`);
+        return readiness.readinessExit(report);
+      }
+      identity = resolved.value.identity;
     }
     const readiness = await runtimeModule('readiness');
     const report = await readiness.botReadiness({
       checkoutRoot,
       stateRoot,
-      identity: context.value.identity,
+      identity,
       skilledTree,
       env: process.env,
       platform: process.platform,

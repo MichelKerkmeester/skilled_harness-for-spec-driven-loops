@@ -267,7 +267,7 @@ function approvalGaps(context: ReportContext, botId: string, definition: BotDefi
       kind: 'approval',
       reason: 'approval-check-unreadable',
       detail: `the approval check could not read bots/config.json (${errorCode(error)})`,
-      fix: `bots enable ${botId}`,
+      fix: `make bots/config.json readable, then run bots enable ${botId}`,
     }];
   }
   if (refusal === null) return [];

@@ -20,7 +20,7 @@ import { definitionPath } from '../lib/definition.js';
 import { botReadiness, formatReadiness, readinessExit } from '../lib/readiness.js';
 import { setSecret } from '../lib/secrets.js';
 import { provenDetail } from '../lib/setup-steps.js';
-import { identityStatePaths, installFile, setupFile, writeStateFile } from '../lib/state-root.js';
+import { identityStatePaths, installFile, setupFile, userStateRoot, writeStateFile } from '../lib/state-root.js';
 import { cleanupTemp, tempDir, TEST_MARKER_ENV } from './support.js';
 import { fakeInstall, statusCheckout, statusWorld } from './status-support.js';
 import { BOTS_CLI, IDENTITY } from './runner-support.js';
@@ -724,6 +724,7 @@ describe('botReadiness', () => {
         reason: 'approval-check-unreadable',
       }));
       expect(approved?.gaps[0]?.detail).toContain('EACCES');
+      expect(approved?.gaps[0]?.fix).toBe('make bots/config.json readable, then run bots enable approved-bot');
       expect(unapproved?.gaps).toContainEqual(expect.objectContaining({
         kind: 'approval',
         reason: 'definition-unapproved',
@@ -853,6 +854,98 @@ describe('bots status --ready cli', () => {
     const emptyJson = cli(empty, ['status', '--ready', '--json']);
     expect(emptyJson.status).toBe(0);
     expect(JSON.parse(emptyJson.stdout)).toEqual({ version: 1, host: [], bots: [] });
+  });
+
+  it('cli reports unreadable bots/config.json as a config-unreadable host gap and exits 1 when identity cannot resolve', () => {
+    const world = makeWorld();
+    putBot(world, 'approved-bot');
+    approve(world, 'approved-bot');
+    putBot(world, 'unapproved-bot');
+    const configPath = join(world.checkout, 'bots', 'config.json');
+    chmodSync(configPath, 0o000);
+    try {
+      const plain = cli(world, ['status', '--ready']);
+      expect(plain.status).toBe(1);
+      expect(plain.stdout).toContain('host\tconfig-unreadable\t');
+      expect(plain.stdout).toContain('EACCES');
+      expect(plain.stdout).toContain('fix make bots/config.json readable');
+
+      const json = cli(world, ['status', '--ready', '--json']);
+      expect(json.status).toBe(1);
+      const document = JSON.parse(json.stdout) as {
+        version: number;
+        host: Array<{ kind: string; reason: string; detail: string; fix: string }>;
+        bots: unknown[];
+      };
+      expect(document.version).toBe(1);
+      expect(document.bots).toEqual([]);
+      expect(document.host).toEqual([
+        {
+          kind: 'host',
+          reason: 'config-unreadable',
+          detail: expect.stringContaining('EACCES'),
+          fix: 'make bots/config.json readable',
+        },
+      ]);
+    } finally {
+      chmodSync(configPath, 0o600);
+    }
+  });
+
+  it('cli reports approval-check-unreadable per bot when bots/config.json is unreadable but identity resolves', () => {
+    const world = makeWorld();
+    putBot(world, 'approved-bot');
+    putBot(world, 'also-approved-bot');
+    const remote = spawnSync('git', ['-C', world.checkout, 'remote', 'add', 'origin', 'https://github.com/acme/tool.git'], {
+      encoding: 'utf8',
+      env: { PATH: process.env.PATH ?? '', HOME: world.home, GIT_CONFIG_NOSYSTEM: '1' },
+    });
+    expect(remote.status).toBe(0);
+    const fallbackRoot = userStateRoot({ stateRoot: null }, { HOME: world.home });
+    for (const id of ['approved-bot', 'also-approved-bot']) {
+      approveDefinition({
+        stateRoot: fallbackRoot,
+        identity: world.identity,
+        checkoutRoot: world.checkout,
+        botId: id,
+        skilledTree: world.status.skilledTree,
+        definitionDigest: digestOf(readFileSync(definitionPath(world.checkout, id))),
+        by: 'enable',
+      });
+    }
+    const configPath = join(world.checkout, 'bots', 'config.json');
+    chmodSync(configPath, 0o000);
+    try {
+      const plain = cli(world, ['status', '--ready']);
+      expect(plain.status).toBe(1);
+      for (const id of ['approved-bot', 'also-approved-bot']) {
+        expect(plain.stdout).toContain(`${id}\tapproval\tapproval-check-unreadable\t`);
+        expect(plain.stdout).toContain(`fix make bots/config.json readable, then run bots enable ${id}`);
+      }
+
+      const json = cli(world, ['status', '--ready', '--json']);
+      expect(json.status).toBe(1);
+      const document = JSON.parse(json.stdout) as {
+        version: number;
+        host: unknown[];
+        bots: Array<{ botId: string; ready: boolean; gaps: Array<{ kind: string; reason: string; detail: string; fix: string }> }>;
+      };
+      expect(document.host).toEqual([]);
+      expect(document.bots.map((bot) => bot.botId)).toEqual(['also-approved-bot', 'approved-bot']);
+      for (const bot of document.bots) {
+        expect(bot.ready).toBe(false);
+        expect(bot.gaps).toEqual([
+          {
+            kind: 'approval',
+            reason: 'approval-check-unreadable',
+            detail: expect.stringContaining('EACCES'),
+            fix: `make bots/config.json readable, then run bots enable ${bot.botId}`,
+          },
+        ]);
+      }
+    } finally {
+      chmodSync(configPath, 0o600);
+    }
   });
 
   it('status unchanged without --ready keeps the status header and the existing json keys', () => {

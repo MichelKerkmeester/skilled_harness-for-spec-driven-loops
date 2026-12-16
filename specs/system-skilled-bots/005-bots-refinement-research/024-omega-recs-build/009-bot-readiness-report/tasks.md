@@ -99,6 +99,19 @@ Each fix wrote its failing regression test first. The combined first run of `tes
 
 ---
 
+<!-- ANCHOR:phase-6 -->
+## Phase 6: Review Round 3 Fixes
+
+The round 3 regression tests were written first. The filtered readiness run before the production edits printed `Test Files 1 failed (1)`, `Tests 2 failed | 21 skipped (23)`, exit 1: the direct `approval-check-unreadable` case failed on the old `bots enable approved-bot` fix line and the new CLI host-gap case failed with exit 4.
+
+- [x] T031 Fix the CLI side of F-010: on `--ready` only, an unreadable `bots/config.json` resolves identity and state root with defaults when possible and runs `botReadiness` so approved bots get `approval-check-unreadable`; when identity cannot be resolved, print one report-level `config-unreadable` host gap naming the error code with fix `make bots/config.json readable` in plain host-line and JSON form, exit 1; other status paths keep the exit 4 refusal (`$B`). Verify: `(cd $R && npx vitest run --no-coverage tests/readiness.vitest.ts -t "config-unreadable host gap")` and `-t "identity resolves"` each print 0 failed. Evidence: before the fix the CLI host-gap case failed with `expected 4 to be 1`; after the fix the `config.json` filter printed `3 passed | 20 skipped (23)`, exit 0, and the host-gap filter printed `1 passed | 22 skipped (23)`, exit 0.
+- [x] T032 Fix O-8: change the `approval-check-unreadable` fix line to `make bots/config.json readable, then run bots enable <id>` (`$L/readiness.ts`). Verify: `(cd $R && npx vitest run --no-coverage tests/readiness.vitest.ts -t "approval-check-unreadable")` prints 0 failed. Evidence: the direct case failed first with `expected 'bots enable approved-bot' to be 'make bots/config.json readable, then run bots enable approved-bot'`; after the fix the filter printed `2 passed | 21 skipped (23)`, exit 0.
+- [x] T033 Fix O-7: qualify `spec.md` REQ-007 so an unknown id is a usage refusal when `bots/` can be read while an unreadable `bots/` root reports the requested id with the `bots-unreadable` definition gap and exits 1, matching the USER-GUIDE and AC-022, and document the unreadable-config CLI behavior and updated fix line in the guide (`spec.md`, `$S/USER-GUIDE.md`). Verify: `rg -n "an unknown id is a usage refusal when" spec.md` prints the REQ-007 line. Evidence: printed the updated REQ-007 line; the guide documents the report-level `config-unreadable` gap and the `make bots/config.json readable, then run bots enable <id>` fix.
+- [x] T034 Run the round 3 targeted gates and validation (`$R`). Verify: every named test file prints 0 failed, `npm run typecheck` exits 0, and `validate.sh --strict` prints `RESULT: PASSED`. Evidence: final round 3 runs with throwaway `HOME` and `SKILLED_BOTS_STATE_ROOT` under `$TMPDIR`: readiness 23 passed, cli-golden-output 1 passed, delivery 36 passed, setup-steps 20 passed, status 54 passed, command-assets 11 passed, cli-setup 21 passed, hub-routing 4 passed, all exit 0 (170 total); `npm run typecheck` exited 0 with no diagnostic; `validate.sh --strict` printed `RESULT: PASSED`.
+<!-- /ANCHOR:phase-6 -->
+
+---
+
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
@@ -108,6 +121,7 @@ Each fix wrote its failing regression test first. The combined first run of `tes
 - [x] `bots status --ready --json` on the fake world lists each gap kind once with its fix
 - [x] Review findings F-001 through F-009 fixed with failing-then-passing regression tests
 - [x] Review findings F-010 and F-011 fixed with failing-then-passing regression tests, O-3 wording corrected, and O-1/O-2 reply-path limitation documented
+- [x] Review round 3: F-010 CLI `--ready` unreadable-config path fixed with report-level or per-bot gaps, O-8 fix line updated, and O-7 spec sentence qualified
 <!-- /ANCHOR:completion -->
 
 ---
@@ -163,9 +177,9 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [x] CHK-020 [P0] All acceptance criteria met. Verify: every row of `acceptance-criteria.md` reads `Met`. Evidence: AC-001 through AC-020 each read `Met` with observed results and `Closeable: Yes`.
-- [x] CHK-021 [P0] The targeted suites pass. Verify: the T016 command prints 0 failed. Evidence: round 2 final runs of the eight named files each printed 0 failed and exit 0 (readiness 21 passed, cli-golden-output 1 passed, delivery 36 passed, setup-steps 20 passed, status 54 passed, command-assets 11 passed, cli-setup 21 passed, hub-routing 4 passed; 168 total); typecheck exited 0.
-- [x] CHK-022 [P1] The four edge cases in spec.md each have a test, plus the round 1 and round 2 regression cases. Verify: `tests/readiness.vitest.ts` holds one case per edge case and prints 0 failed. Evidence: the no-bots CLI case prints `bots: no bots defined`; the 50-bot case prints one line per gap and exits 1; the `secret-store-unreadable` case keeps other bots unaffected; the desktop-off-macOS case carries `desktop unavailable on linux`; the readiness suite printed 21 passed (21), including the round 1 regression cases for F-001 through F-009 and the round 2 cases for F-010 and F-011.
+- [x] CHK-020 [P0] All acceptance criteria met. Verify: every row of `acceptance-criteria.md` reads `Met`. Evidence: AC-001 through AC-025 each read `Met` with observed results and `Closeable: Yes`.
+- [x] CHK-021 [P0] The targeted suites pass. Verify: the T016 command prints 0 failed. Evidence: round 3 final runs of the eight named files each printed 0 failed and exit 0 (readiness 23 passed, cli-golden-output 1 passed, delivery 36 passed, setup-steps 20 passed, status 54 passed, command-assets 11 passed, cli-setup 21 passed, hub-routing 4 passed; 170 total); typecheck exited 0.
+- [x] CHK-022 [P1] The four edge cases in spec.md each have a test, plus the round 1, round 2 and round 3 regression cases. Verify: `tests/readiness.vitest.ts` holds one case per edge case and prints 0 failed. Evidence: the no-bots CLI case prints `bots: no bots defined`; the 50-bot case prints one line per gap and exits 1; the `secret-store-unreadable` case keeps other bots unaffected; the desktop-off-macOS case carries `desktop unavailable on linux`; the readiness suite printed 23 passed (23), including the round 1 regression cases for F-001 through F-009, the round 2 cases for F-010 and F-011, and the round 3 CLI unreadable-config cases.
 - [x] CHK-023 [P1] No test touches a real account, network service or host. Verify: `rg -n -e 'https://' -e 'api\.' $T/readiness.vitest.ts` prints nothing a test calls. Evidence: the search printed nothing (exit 1).
 <!-- /ANCHOR:testing -->
 
@@ -174,7 +188,7 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 <!-- ANCHOR:fix-completeness -->
 ## FIX ADDENDUM: FIX COMPLETENESS
 
-Review round 1 findings F-001 through F-009 and review round 2 findings F-010 and F-011 are all fixed, each with a regression test that failed before the production edit and passed after it; the round 2 observation O-3 wording is corrected and O-1/O-2 are recorded as a known limitation.
+Review round 1 findings F-001 through F-009, review round 2 findings F-010 and F-011, and review round 3's remaining F-010 CLI path and observations O-7 and O-8 are all fixed, each regression test failing before the production edit and passing after it; the round 2 observation O-3 wording is corrected and O-1/O-2 are recorded as a known limitation.
 
 | Finding | Class | Status | Evidence |
 |---------|-------|--------|----------|
@@ -187,9 +201,11 @@ Review round 1 findings F-001 through F-009 and review round 2 findings F-010 an
 | F-007 | P2 | Fixed | Empty chat address reports `channel-conversation-missing` with `edit bots/<id>/BOT.md`; `empty channel address` case 1 passed, 18 skipped (19), exit 0 |
 | F-008 | P1 | Fixed | `formatReadiness` branches on `bot.ready` and prints `host-blocked` under an open host gap; `host leg` case 1 passed, 18 skipped (19), exit 0 |
 | F-009 | P2 | Fixed | Doctor YAML, presentation and router label bots from `ready: true`/`ready: false` and document host-blocked; command-assets readiness case 1 passed, 10 skipped (11), exit 0 |
-| F-010 | P1 | Fixed | Guarded `checkApproval` turns unreadable `bots/config.json` into one `approval-check-unreadable` approval gap with the error code (`EACCES`), leaves other bots reported, and never throws; `approval-check-unreadable` case 1 passed, 20 skipped (21), exit 0 |
-| F-011 | P2 | Fixed | With `--bot` and an unreadable `bots/` root the report names only the requested id with the `bots-unreadable` gap; the CLI unknown-id refusal matches the requested id so a readable root still exits 2; `requested id` case 1 passed, 20 skipped (21), exit 0 |
+| F-010 | P1 | Fixed | Guarded `checkApproval` turns unreadable `bots/config.json` into one `approval-check-unreadable` approval gap with the error code (`EACCES`), and the CLI `--ready` path exits 1 with per-bot `approval-check-unreadable` gaps when identity resolves or one host `config-unreadable` gap when it cannot; `config.json` filter 3 passed, 20 skipped (23), exit 0 |
+| F-011 | P2 | Fixed | With `--bot` and an unreadable `bots/` root the report names only the requested id with the `bots-unreadable` gap; the CLI unknown-id refusal matches the requested id so a readable root still exits 2; `requested id` case 1 passed, 22 skipped (23), exit 0 |
 | O-3 | Observation | Fixed | USER-GUIDE says an empty checkout with an open host gap prints only the host lines and exits 1, and names `approval-check-unreadable` and the unreadable-root `--bot` behavior; O-1/O-2 recorded as a known limitation in USER-GUIDE and `implementation-summary.md` |
+| O-7 | Observation | Fixed | `spec.md` REQ-007 qualifies the unknown-id usage refusal with the readable-root condition and names the unreadable-root requested-id gap, matching the USER-GUIDE and AC-022 |
+| O-8 | Observation | Fixed | `approval-check-unreadable` fix reads `make bots/config.json readable, then run bots enable <id>`; `approval-check-unreadable` filter 2 passed, 21 skipped (23), exit 0 |
 <!-- /ANCHOR:fix-completeness -->
 
 ---

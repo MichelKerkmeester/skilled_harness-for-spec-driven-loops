@@ -8,9 +8,9 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/009-bot-readiness-report"
-    last_updated_at: "2026-12-16T17:00:00Z"
+    last_updated_at: "2026-12-16T17:30:00Z"
     last_updated_by: "deepseek-v4.1-flash"
-    recent_action: "Fixed round 2 findings F-010 and F-011 and updated the guide"
+    recent_action: "Fixed round 3 F-010 CLI path and observations O-7/O-8; verified 170 tests"
     next_safe_action: "Commit the phase; the coordinator runs the merge gate"
     blockers: []
     key_files:
@@ -65,15 +65,19 @@ Round 2 review findings F-010 and F-011 were fixed with failing-then-passing reg
 
 `bots status --ready` prints one line per ready bot or gap, `--json` prints `{version: 1, host, bots}` and `--bot <id>` limits the report. The exit is 0 when every reported bot is ready and no host gap is open, else 1; unknown bots and incompatible options are usage refusals at exit 2. The `/doctor:bots` workflows gained a fourth read-only readiness leg and the presentation contract shows its block without changing STATUS. The guide documents the option with one example per gap kind.
 
+### Review Round 3 Fixes
+
+Round 3 closed the CLI side of F-010 and observations O-7 and O-8 with failing-then-passing regression tests. On the `--ready` path only, an unreadable `bots/config.json` no longer exits 4 with an empty report: when identity resolves without the config (from a pinned identity or the origin remote), the CLI runs `botReadiness` with the default state root so approved bots carry `approval-check-unreadable`; when identity cannot resolve, it prints one report-level `config-unreadable` host gap naming the error code `EACCES` with fix `make bots/config.json readable`, in plain host-line form and in the JSON `host` array, and exits 1. Other status paths keep the exit 4 refusal. The `approval-check-unreadable` fix now reads `make bots/config.json readable, then run bots enable <id>` (O-8), and `spec.md` REQ-007 qualifies the unknown-id usage refusal with the readable-root condition and names the unreadable-root requested-id gap, matching the user guide and AC-022 (O-7). The user guide documents the unreadable-config behavior and the updated fix line.
+
 ### Files Changed
 
 | File | Action | Purpose |
 |------|--------|---------|
-| `.skilled/skills/system-skilled-bots/runtime/lib/readiness.ts` | Created | `Gap` types, the per-bot adapters, host leg, `botReadiness`, `formatReadiness` and `readinessExit`; round 2 guards the approval check and attaches an unreadable root gap to a requested id |
+| `.skilled/skills/system-skilled-bots/runtime/lib/readiness.ts` | Created | `Gap` types, the per-bot adapters, host leg, `botReadiness`, `formatReadiness` and `readinessExit`; round 2 guards the approval check and attaches an unreadable root gap to a requested id; round 3 updates the `approval-check-unreadable` fix line |
 | `.skilled/skills/system-skilled-bots/runtime/lib/delivery.ts` | Modified | Exports `targetLinkedWhereRequired` with its body unchanged |
 | `.skilled/skills/system-skilled-bots/runtime/lib/setup-steps.ts` | Modified | Adds `provenKinds`, the inverse of `provenDetail` |
-| `.skilled/bin/bots.cjs` | Modified | Adds `--ready` and `--bot` to `status`, the flag tables and the status usage line; round 2 matches the unknown-id refusal to the requested id |
-| `.skilled/skills/system-skilled-bots/runtime/tests/readiness.vitest.ts` | Created | Gap cases, edge cases, CLI cases, no-leak and no-write snapshot cases, plus round 1 and round 2 regression cases |
+| `.skilled/bin/bots.cjs` | Modified | Adds `--ready` and `--bot` to `status`, the flag tables and the status usage line; round 2 matches the unknown-id refusal to the requested id; round 3 keeps `--ready` reporting when `bots/config.json` is unreadable |
+| `.skilled/skills/system-skilled-bots/runtime/tests/readiness.vitest.ts` | Created | Gap cases, edge cases, CLI cases, no-leak and no-write snapshot cases, plus round 1, round 2 and round 3 regression cases |
 | `.skilled/skills/system-skilled-bots/runtime/tests/setup-steps.vitest.ts` | Modified | Round-trip case for `provenKinds` |
 | `.skilled/skills/system-skilled-bots/runtime/tests/fixtures/golden/cli-plain-output.txt` | Modified | The `--help all` status usage line gains `--ready` and `--bot` |
 | `.skilled/skills/system-skilled-bots/runtime/tests/command-assets.vitest.ts` | Modified | Readiness asset regression case checks bots are labelled from their `ready` field |
@@ -81,7 +85,7 @@ Round 2 review findings F-010 and F-011 were fixed with failing-then-passing reg
 | `.skilled/commands/doctor/assets/doctor-bots-confirm.yaml` | Modified | Adds the same readiness leg after the listener leg |
 | `.skilled/commands/doctor/assets/doctor-bots-presentation.txt` | Modified | Readiness Check block and wording |
 | `.skilled/commands/doctor/bots.md` | Modified | Owned-assets row and workflow summary line |
-| `.skilled/skills/system-skilled-bots/USER-GUIDE.md` | Modified | Section 13 documents `bots status --ready` with examples of each gap kind, the round 2 wording and the reply-path known limitation |
+| `.skilled/skills/system-skilled-bots/USER-GUIDE.md` | Modified | Section 13 documents `bots status --ready` with examples of each gap kind, the round 2 wording, the reply-path known limitation and the round 3 unreadable-config behavior and fix line |
 | `spec.md`, `plan.md`, `tasks.md`, `goal.md`, `acceptance-criteria.md`, `implementation-summary.md` | Modified | Phase state, evidence and closure |
 <!-- /ANCHOR:what-built -->
 
@@ -97,6 +101,8 @@ The implementation followed in small steps: the delivery export, `provenKinds`, 
 For review round 1, the regression tests for F-001 through F-009 were written first and the combined readiness and command-assets run failed with `Tests 9 failed | 21 passed (30)`, exit 1, one failure per finding. After the fixes, the eight named files printed `Test Files 8 passed (8)`, `Tests 166 passed (166)`, 0 failed, exit 0, with `HOME` and `SKILLED_BOTS_STATE_ROOT` pointed at a throwaway folder under `$TMPDIR` that was removed afterward, and `npm run typecheck` exited 0.
 
 For review round 2, the regression tests for F-010 and F-011 were written first and the filtered readiness run printed `Test Files 1 failed (1)`, `Tests 2 failed | 19 skipped (21)`, exit 1: the unreadable-config case threw `EACCES` from `fileDigest` through `configDigest`, `changedSince` and `checkApproval`, and the unreadable-root `--bot` case failed with `expected [ 'bots' ] to deeply equal [ 'wanted' ]`. After the fixes the same filter printed `Test Files 1 passed (1)`, `Tests 2 passed | 19 skipped (21)`, exit 0, and the exact filters `approval-check-unreadable` and `requested id` each printed `Tests 1 passed | 20 skipped (21)`, exit 0. The final round 2 runs of the eight named files each passed with throwaway folders under `$TMPDIR` (readiness 21, cli-golden-output 1, delivery 36, setup-steps 20, status 54, command-assets 11, cli-setup 21, hub-routing 4; 168 total), `npm run typecheck` exited 0 with no diagnostic, and `validate.sh --strict` printed `RESULT: PASSED`.
+
+For review round 3, the regression assertions for the CLI path, O-8 and the identity-resolving path were written first. The filtered readiness run before the production edits printed `Test Files 1 failed (1)`, `Tests 2 failed | 21 skipped (23)`, exit 1: the direct case failed on the old `bots enable approved-bot` fix line and the host-gap CLI case failed with exit 4 instead of 1. After routing the `--ready` unreadable-config path through `resolveIdentity` and `botReadiness` (or the report-level host gap) and updating the fix line, the `config.json` filter printed `3 passed | 20 skipped (23)`, exit 0, and the host-gap filter printed `1 passed | 22 skipped (23)`, exit 0. The final round 3 runs of the eight named files each passed with throwaway folders under `$TMPDIR` (readiness 23, cli-golden-output 1, delivery 36, setup-steps 20, status 54, command-assets 11, cli-setup 21, hub-routing 4; 170 total), `npm run typecheck` exited 0 with no diagnostic, and `validate.sh --strict` printed `RESULT: PASSED`.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -112,6 +118,7 @@ For review round 2, the regression tests for F-010 and F-011 were written first 
 | Check approval for every bot | A queued request can target a manual-trigger bot, so omitting its approval check would report ready while a queued run refuses it |
 | Turn unreadable sources into typed gaps | An unreadable bots root, bot folder, links file, installs folder, agents folder or `bots/config.json` must appear as a named gap with exit 1, never vanish or throw out of the report |
 | Emit `approval-check-unreadable` from the guarded approval check | An unreadable `bots/config.json` is another unreadable source that must become a typed gap for the approved bots it concerns, never abort the report and hide the other bots |
+| Keep the `--ready` report whole when the config cannot be read | When `bots/config.json` is unreadable, resolving identity decides whether each bot still gets its approval gap or the report carries one host `config-unreadable` gap with exit 1, while other status paths keep the exit 4 refusal |
 | Attach the unreadable-root gap to the requested id | With `--bot` the report must name only that id even when `bots/` cannot be read, while a readable root still refuses an unknown id at exit 2 |
 | Display bots from their `ready` field | A host gap makes every bot unready, so plain output and the doctor assets must never label a bot with no own gap as ready while the host has an open gap |
 | Treat host gaps as a report-level list | A host problem breaks every unattended run on that host, so one unsettled row makes every bot unready without repeating the gap per bot |
@@ -126,8 +133,13 @@ For review round 2, the regression tests for F-010 and F-011 were written first 
 
 | Check | Result |
 |-------|--------|
-| `(cd .skilled/skills/system-skilled-bots/runtime && HOME=$TMP/home SKILLED_BOTS_STATE_ROOT=$TMP/state npx vitest run --no-coverage tests/readiness.vitest.ts tests/cli-golden-output.vitest.ts tests/delivery.vitest.ts tests/setup-steps.vitest.ts tests/status.vitest.ts tests/command-assets.vitest.ts tests/cli-setup.vitest.ts tests/hub-routing.vitest.ts)` | Round 1 final: `Test Files 8 passed (8)`, `Tests 166 passed (166)`, 0 failed, exit 0 |
+| `(cd .skilled/skills/system-skilled-bots/runtime && HOME=$TMP/home SKILLED_BOTS_STATE_ROOT=$TMP/state npx vitest run --no-coverage tests/readiness.vitest.ts tests/cli-golden-output.vitest.ts tests/delivery.vitest.ts tests/setup-steps.vitest.ts tests/status.vitest.ts tests/command-assets.vitest.ts tests/cli-setup.vitest.ts tests/hub-routing.vitest.ts)` | Round 3 final named files each run with a fresh throwaway folder: readiness 23 passed, cli-golden-output 1 passed, delivery 36 passed, setup-steps 20 passed, status 54 passed, command-assets 11 passed, cli-setup 21 passed, hub-routing 4 passed; 0 failed, exit 0, 170 tests total |
+| Round 1 final named files | `Test Files 8 passed (8)`, `Tests 166 passed (166)`, 0 failed, exit 0 |
 | `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run --no-coverage tests/readiness.vitest.ts tests/command-assets.vitest.ts)` before round 1 fixes | `Test Files 2 failed (2)`, `Tests 9 failed | 21 passed (30)`, exit 1, one failure per F-001 through F-009 |
+| `(cd .skilled/skills/system-skilled-bots/runtime && HOME=$TMP/home SKILLED_BOTS_STATE_ROOT=$TMP/state npx vitest run --no-coverage tests/readiness.vitest.ts -t "unreadable bots/config.json")` before round 3 fixes | `Test Files 1 failed (1)`, `Tests 2 failed | 21 skipped (23)`, exit 1: direct fix line mismatch and CLI host-gap case received exit 4 |
+| Round 3 `-t "config.json"` after fixes | `Test Files 1 passed (1)`, `Tests 3 passed | 20 skipped (23)`, 0 failed, exit 0 |
+| Round 3 `-t "config-unreadable host gap"` after fixes | `Test Files 1 passed (1)`, `Tests 1 passed | 22 skipped (23)`, 0 failed, exit 0 |
+| Round 3 `-t "approval-check-unreadable"` after fixes | `Test Files 1 passed (1)`, `Tests 2 passed | 21 skipped (23)`, 0 failed, exit 0 |
 | `(cd .skilled/skills/system-skilled-bots/runtime && HOME=$TMP/home SKILLED_BOTS_STATE_ROOT=$TMP/state npx vitest run --no-coverage tests/readiness.vitest.ts -t "approval-check-unreadable|--bot on an unreadable")` before round 2 fixes | `Test Files 1 failed (1)`, `Tests 2 failed | 19 skipped (21)`, exit 1, one failure per F-010 and F-011 |
 | Same round 2 filter after fixes | `Test Files 1 passed (1)`, `Tests 2 passed | 19 skipped (21)`, 0 failed, exit 0 |
 | Round 2 exact filters `-t "approval-check-unreadable"` and `-t "requested id"` | Each `Test Files 1 passed (1)`, `Tests 1 passed | 20 skipped (21)`, 0 failed, exit 0 |
