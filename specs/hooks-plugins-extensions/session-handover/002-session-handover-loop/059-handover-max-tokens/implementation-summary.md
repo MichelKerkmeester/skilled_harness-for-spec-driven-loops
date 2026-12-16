@@ -8,9 +8,9 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "hooks-plugins-extensions/session-handover/002-session-handover-loop/059-handover-max-tokens"
-    last_updated_at: "2026-12-15T21:55:00Z"
+    last_updated_at: "2026-12-16T05:06:00Z"
     last_updated_by: "implementer"
-    recent_action: "Recorded Pi default-on, 0.7/500k defaults, Barter opt-out, doctor route"
+    recent_action: "Recorded OpenCode default-on nudge check"
     next_safe_action: "Carry the Barter opt-out and the pinned-overlay merges into the next Barter re-pin"
     packet_purpose: "Purpose: Clamp the session handover context window at a hard token ceiling so the percentage threshold nudges large-window models on time."
     blockers: []
@@ -59,7 +59,7 @@ Session handover now takes a hard token ceiling as well as a percentage. The def
 
 The live `.skilled/hooks/hook-flags.env` also replaced its retired `SYSTEM_SESSION_RELAUNCH_*` enable and notice names with the current `SYSTEM_SESSION_HANDOVER_*` and `SESSION_HANDOVER_NOTIFY_HOPS` names, enabled Pi handover, and set both the 0.70 threshold and the 500000 ceiling.
 
-`DEFAULT_ON_RUNTIMES` in `hook-flags.cjs` and `hook-flags.sh` now lists `pi` with `claude` and `opencode`, so a clone with no flags file gets Pi handover on. The docs across the README, hook READMEs, flags example, `.env.example`, ENV-REFERENCE, feature catalogs and playbooks state the three default-on runtimes and the 0.70/500000 defaults. The Barter overlay keeps Pi off through `SYSTEM_SESSION_HANDOVER_PI_ENABLED=0`, documented in Barter's overlay READMEs and manifest, and the Barter overlay status passes. Plain-language change-setting prompts now reach `/doctor:env` through added route trigger phrases, scorer projections and user docs, with the detailed routing packet in 015-doctor-env-change-setting-routing.
+`DEFAULT_ON_RUNTIMES` in `hook-flags.cjs` and `hook-flags.sh` now lists `pi` with `claude` and `opencode`, so a clone with no flags file gets Pi handover on. The docs across the README, hook READMEs, flags example, `.env.example`, ENV-REFERENCE, feature catalogs and playbooks state the three default-on runtimes and the 0.70/500000 defaults. The manual playbooks now record the built-in defaults and token ceiling, add a Pi CLI headless default-on nudge check verified with both `pi` and `pi-bolt` and the token-ceiling cases, and fix the Vibe default from 0.80 to 0.70. README, ENV-REFERENCE, the doctor README and the `/doctor:env` router now use working live-hook examples (`change my setting`, `change session handover threshold to 0.70`), while the doctor playbook adds the plain-language change-setting routing probe DOC-411 and the change-setting conversation DOC-412. The Barter overlay keeps Pi off through `SYSTEM_SESSION_HANDOVER_PI_ENABLED=0`, documented in Barter's overlay READMEs and manifest, and the Barter overlay status passes. Plain-language change-setting prompts now reach `/doctor:env` through added route trigger phrases, scorer projections and user docs, with the detailed routing packet in 015-doctor-env-change-setting-routing.
 
 ### Files Changed
 
@@ -83,7 +83,10 @@ The live `.skilled/hooks/hook-flags.env` also replaced its retired `SYSTEM_SESSI
 | `.skilled/hooks/hook-flags.env` | Modified | Enable Pi handover, current names, threshold 0.7, ceiling 500000 (gitignored). |
 | `.skilled/hooks/shared/hook-flags.cjs`, `hook-flags.sh`, `hook-flags.test.cjs` | Modified | Add `pi` to the default-on runtimes and cover the default answer. |
 | `.skilled/hooks/session-handover/lib/nudge.cjs`, `tests/nudge.test.cjs`, `tests/context-usage.test.cjs`, `tests/session-handover-cli.test.cjs` | Modified | Default threshold 0.70, default ceiling 500000, Pi default-on CLI cases. |
-| `README.md`, `.skilled/hooks/README.md`, `shared/README.md`, `injection-contract.md`, `.pi/extensions/README.md`, feature catalogs and manual playbooks | Modified | State the three default-on runtimes and the new defaults. |
+| `README.md`, `.skilled/hooks/README.md`, `shared/README.md`, `injection-contract.md`, `.pi/extensions/README.md`, feature catalogs and manual playbooks | Modified | State the three default-on runtimes and the new defaults, and add the built-in defaults, token ceiling and Pi CLI default-on nudge checks. |
+| `.skilled/skills/system-spec-kit/manual-testing-playbook/manual-testing-playbook.md`, handover playbooks and feature catalog | Modified | Index the new Pi checks, fix the Vibe threshold default, and name the token-ceiling cases. |
+| `.skilled/skills/system-skilled-doctor/manual-testing-playbook/` (`DOC-411`, `DOC-412`, README, root) and `system-skilled-advisor/feature-catalog/scorer-fusion/doctor-command-routing.md` | Modified | Cover plain-language setting-change routing and the conversation path. |
+| `README.md`, `.skilled/skills/system-spec-kit/runtime/ENV-REFERENCE.md`, `.skilled/skills/system-skilled-doctor/README.md`, `.skilled/commands/doctor/env.md` | Modified | Use live-hook working example phrases for the plain-language route. |
 | `.skilled/commands/doctor/_routes.yaml`, advisor projections and routing prompts | Modified | Route plain-language change-setting prompts to `/doctor:env` (015 packet). |
 | `barter/ai-speckit/overlays/framework/hooks/hook-flags.env`, `.skilled/hooks/hook-flags.env`, `overlays/sync-state.json`, Barter READMEs and `overlay-manifest.json` | Modified | Keep Pi handover off across Barter and record the opt-out. |
 <!-- /ANCHOR:what-built -->
@@ -93,7 +96,7 @@ The live `.skilled/hooks/hook-flags.env` also replaced its retired `SYSTEM_SESSI
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Ran the Node handover suite, the hook-flags suite and the Pi Vitest suite, then the targeted cap tests per adapter. Resolved the live flags and the empty-config defaults with Node probes to confirm Pi handover returns `reason: "default"`, threshold defaults to 0.7 and the capped window to 500000. Ran the new resolver against Barter's flags to confirm Pi resolves off with `SYSTEM_SESSION_HANDOVER_PI_ENABLED`, ran the Barter overlay status, and checked the `/doctor:env` route and phrase reach. Validated the packet strict.
+Ran the Node handover suite, the hook-flags suite and the Pi Vitest suite, then the targeted cap tests per adapter. Resolved the live flags and the empty-config defaults with Node probes to confirm Pi handover returns `reason: "default"`, threshold defaults to 0.7 and the capped window to 500000. Ran the new resolver against Barter's flags to confirm Pi resolves off with `SYSTEM_SESSION_HANDOVER_PI_ENABLED`, ran the Barter overlay status, and checked the `/doctor:env` route and phrase reach. Refreshed the manual playbooks and docs, confirmed the built-in defaults probe and the named Pi and OpenCode token-ceiling cases, verified the OpenCode default-on nudge in a two-turn OpenCode 2.5.1 TUI run with empty flags, and ran DOC-411's hook brief and recommend command. Validated the packet strict.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -132,6 +135,12 @@ Ran the Node handover suite, the hook-flags suite and the Pi Vitest suite, then 
 | Barter resolver with its flags | `{"enabled":false,"key":"SYSTEM_SESSION_HANDOVER_PI_ENABLED","reason":"runtime"}` |
 | Barter overlay status | PASS, `in-sync=928`, `RESULT: PASSED` |
 | Doctor phrase reach | PASS, `STATUS=OK phrases=280 bridges=36` |
+| Built-in defaults playbook probe | PASS, `default_pi={"enabled":true,"key":null,"reason":"default"}`, `threshold=0.7`, `cap_1m=500000`, `cap_200k=200000` |
+| Pi CLI default-on nudge (`pi` and `pi-bolt`) | PASS, both exited 0 and each session JSONL contained `[session-handover]` |
+| OpenCode CLI default-on nudge | PASS, two-turn OpenCode 2.5.1 TUI with empty flags and no enable variable quoted `[session-handover] Context is past the configured window (over 100% full).` on the second turn (driven directly in tmux because the conversation runner's pre-launch `specs/` snapshot timed out on this checkout's 23GB tree) |
+| Pi token-ceiling case | PASS, `1 passed` (`nudges at the threshold of the hard token ceiling, not of the model window`) |
+| OpenCode token-ceiling case | PASS, `pass 1`, `fail 0` |
+| DOC-411 hook brief and recommend | PASS, brief first line `Advisor: live; use system-skilled-doctor → /doctor:env list (run) 0.92/0.12 pass.`, recommend first hit `command-doctor-env` `/doctor:env list` |
 | `validate.sh ... --strict --quiet` | PASS, `RESULT: PASSED (errors=0 warnings=0)` |
 <!-- /ANCHOR:verification -->
 

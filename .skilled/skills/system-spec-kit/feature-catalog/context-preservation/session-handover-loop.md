@@ -16,7 +16,7 @@ trigger_phrases:
   - "context handoff to a fresh session"
   - "skilled-loop shell shim"
   - "symlinked .skilled relaunch"
-version: 1.0.45.0
+version: 1.0.46.0
 ---
 
 # Session handover loop (skilled-loop)
@@ -143,9 +143,9 @@ Both ways grant the session exactly one more context nudge, whatever level it ha
 | .skilled/hooks/session-handover/tests/codex-adapters.test.cjs | Node test | Checks Codex seed, threshold, arming and registration behavior. |
 | .skilled/hooks/session-handover/tests/nudge.test.cjs | Node test | Checks the shared nudge text, levels and seed parsing. |
 | .skilled/hooks/session-handover/tests/withdraw.test.cjs | Node test | Checks the shared withdraw helper and its follow-ups. |
-| .skilled/hooks/session-handover/pi/session-handover.test.ts | Vitest | Checks Pi nudge, seed injection and agent-settled arming. |
-| .opencode/plugins/tests/session-handover.test.cjs | Node test | Checks OpenCode event handling, transform injection and idle arming. |
-| .skilled/hooks/session-handover/tests/context-usage.test.cjs | Node test | Checks transcript parsing, runtime usage calculations and window resolution. |
+| .skilled/hooks/session-handover/pi/session-handover.test.ts | Vitest | Checks Pi nudge, seed injection, agent-settled arming and the hard token ceiling. |
+| .opencode/plugins/tests/session-handover.test.cjs | Node test | Checks OpenCode event handling, transform injection, idle arming and the hard token ceiling. |
+| .skilled/hooks/session-handover/tests/context-usage.test.cjs | Node test | Checks transcript parsing, runtime usage calculations, window resolution and token-ceiling clamping. |
 | .skilled/hooks/session-handover/tests/killer.test.cjs | Node test | Checks process supervision, timeout and lock behavior. |
 | .skilled/hooks/session-handover/tests/relaunch-core.test.cjs | Node test | Checks note states and relaunch decisions. |
 | .skilled/hooks/session-handover/tests/session-handover-cli.test.cjs | Node test | Checks prepare, claim, complete and CLI refusal paths. |
