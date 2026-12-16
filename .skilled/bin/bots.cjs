@@ -4983,12 +4983,19 @@ async function acceptanceRunVerb(rt, parsed, checkoutRoot, skilledTree, resolveE
     return rt.runner.EXIT_CODES.usage;
   }
 
-  // The cost line names the kind the bot will run on and who pays for it, taken from the same
-  // billing read the recorded cost uses, so the two can never disagree.
+  // The cost line names the kind the bot will run on and who pays for it. A gateway run always
+  // bills metered through the gateway against its maxCostUsd cap; a direct bot's basis is read
+  // from the host environment it runs in.
   const known = definition.readDefinition(path.join(botDir, 'BOT.md'));
   const kind = known.ok ? known.value.runtime.kind : null;
-  const basis = kind === null ? 'unknown' : runCost.billingBasis(kind, process.env);
-  process.stdout.write(`COST: ${botId} runs once on ${kind ?? 'a runtime that does not read'}; the run bills as ${basis}\n`);
+  let billing;
+  if (known.ok && known.value.gateway === true) {
+    const cap = known.value.budget.maxCostUsd;
+    billing = `metered through the gateway (maxCostUsd ${cap === undefined ? 'none' : cap})`;
+  } else {
+    billing = kind === null ? 'unknown' : runCost.billingBasis(kind, process.env);
+  }
+  process.stdout.write(`COST: ${botId} runs once on ${kind ?? 'a runtime that does not read'}; the run bills as ${billing}\n`);
   if (parsed.options.yes !== true) {
     process.stderr.write('REFUSED: acceptance-needs-yes\n');
     return rt.runner.EXIT_CODES.usage;

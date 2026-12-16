@@ -617,13 +617,18 @@ export async function prepareGatewayRun(input: { route: GatewayRoute; kind: stri
   const token = mintRunToken(paths, { runId: input.runId, provider, ledgerKey, maxCostUsd: input.route.maxCostUsd, expiresAt });
   const env = routedChildEnv(input.env, provider, probed.value, input.runId, token);
   const settle = (): GatewaySettlement => {
+    const at = now();
     revokeRunToken(paths, token);
+    const before = readLedger(paths, ledgerKey);
+    const heldByRun = Object.values(liveHolds(before, at)).some((hold) => hold.runId === input.runId);
     // The run is over, so the room its calls held is not its to keep: a hold left by a call that
     // died with its gateway would otherwise refuse the request's next run a cap it has not spent.
-    releaseRunHolds(paths, ledgerKey, input.runId, now());
+    releaseRunHolds(paths, ledgerKey, input.runId, at);
     const ledger = readLedger(paths, ledgerKey);
     const spend = ledger.runs[input.runId];
     const capped = spend !== undefined && spend.refused > 0 ? ledger.capped?.reason ?? 'cap-reached' : null;
+    // A call still holding room when the child ends may have been billed, so its figure is unknown.
+    if (heldByRun) return { cost: { costUsd: null, costSource: 'unreported' }, capped };
     // Every call a routed child makes passes here, so a run that made none spent nothing.
     if (spend === undefined) return { cost: { costUsd: 0, costSource: 'gateway' }, capped };
     if (spend.unpriced !== null) return { cost: { costUsd: null, costSource: spend.unpriced }, capped };

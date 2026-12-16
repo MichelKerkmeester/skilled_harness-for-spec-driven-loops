@@ -125,5 +125,9 @@ Re-read `git diff worktrees/679-bots-claude-code-dark-match..HEAD` and the integ
 | `npm run typecheck` | no output | 0 |
 | Abort/output-ceiling probes and confined routed `runBot` probe (fake upstream, fake child, real `/usr/bin/sandbox-exec`, throwaway folders) | reproduced R1 (output-capped record $0 vs ledger unreported 1; 3/8 abort rounds), R2 (`bills as subscription`), R3 (`seatbelt-unavailable` with $0 gateway cost); confined route returned 200 with state-root write `EPERM` and no token/base URL in state root/receipts/record | 0 |
 
-Review status: changes-needed
-COUNTS p0=0 p1=0 p2=3
+- R1: fixed in `.skilled/skills/system-skilled-bots/runtime/lib/gateway.ts:623-631` (settle checks live holds for the run before releasing them and returns `costUsd: null`, `costSource: 'unreported'`).
+- R2: fixed in `.skilled/bin/bots.cjs:4986-4997` (gateway bots preview `metered through the gateway` with their `maxCostUsd` cap, direct bots keep `billingBasis`).
+- R3: fixed in `.skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:1083` (gateway cost attached only when the outcome dispatched).
+
+Review status: clean
+COUNTS p0=0 p1=0 p2=0

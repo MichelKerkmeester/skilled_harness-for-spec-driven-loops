@@ -24,6 +24,7 @@ import {
   ledgerKeyFor,
   loadGatewayKeys,
   mintRunToken,
+  prepareGatewayRun,
   probeGateway,
   readLedger,
   routedChildEnv,
@@ -567,6 +568,46 @@ describe('a routed dispatch', () => {
     expect(childSaw(stale.home)).toBeNull();
     expect([...upstream.calls, ...stopped.upstream.calls]).toEqual([]);
   }, 60_000);
+
+  it('refuses a routed run as seatbelt-unavailable without attaching a gateway cost', async () => {
+    const w = await world();
+    const input = routedInput(w.stateRoot, { runId: 'run-seatbelt', prompt: 'CALLS=1' });
+    const outcome = await dispatchHeadless({ ...input, confinement: 'seatbelt', sandboxExecPath: join(input.cwd, 'absent-sandbox-exec') });
+    expect(outcome, JSON.stringify(outcome)).toMatchObject({ clean: false, reason: 'seatbelt-unavailable', dispatched: false });
+    expect(outcome.gatewayCost).toBeUndefined();
+    expect(childSaw(input.home)).toBeNull();
+    expect(w.upstream.calls).toEqual([]);
+  }, 30_000);
+
+  it('settles a run whose call is still held as unreported, not $0, in agreement with the ledger', async () => {
+    const w = await world({ delayMs: 600 });
+    const prepared = await prepareGatewayRun({
+      route: { stateRoot: w.stateRoot, identity: IDENTITY, requestId: null, resumedRunId: null, maxCostUsd: 1, model: PRICED },
+      kind: 'cli-codex',
+      runId: 'run-held',
+      boundSeconds: 60,
+      env: {},
+    });
+    expect(prepared.kind).toBe('routed');
+    if (prepared.kind !== 'routed') return;
+    const controller = new AbortController();
+    const pending = fetch(`${prepared.env.OPENAI_BASE_URL as string}/responses`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${prepared.env.OPENAI_API_KEY as string}` },
+      body: JSON.stringify({ model: PRICED, input: 'hello' }),
+      signal: controller.signal,
+    }).then((answer) => answer.text()).catch(() => null);
+    await until(() => w.upstream.calls.length === 1
+      && Object.values(readLedger(w.paths, 'run-run-held').inflight).some((hold) => hold.runId === 'run-held'));
+
+    const settled = prepared.settle();
+    expect(settled.cost).toEqual({ costUsd: null, costSource: 'unreported' });
+
+    controller.abort();
+    await pending;
+    await until(() => readLedger(w.paths, 'run-run-held').runs['run-held']?.unreported === 1);
+    expect(readLedger(w.paths, 'run-run-held')).toMatchObject({ inflight: {}, runs: { 'run-held': { unreported: 1, spentUsd: 0 } } });
+  }, 30_000);
 });
 
 // ───────────────────────────────────────────────────────────────────
@@ -663,6 +704,39 @@ describe('a routed bot run', () => {
     const again = await runBot(w.input('capped', { request }));
     expect(again).toMatchObject({ kind: 'failed', reason: 'cost-capped' });
     expect(upstream.calls).toHaveLength(2);
+  }, 120_000);
+
+  it('records a routed run refused before any child starts with null cost, not $0', async () => {
+    const bin = fakeCodexDir();
+    const w = botWorld({ PATH: [bin, dirname(process.execPath), '/usr/bin', '/bin'].join(':') });
+    writeBot(w, 'refused', [
+      '---',
+      'id: refused',
+      'trigger: {kind: manual}',
+      `runtime: {kind: cli-codex, model: ${PRICED}}`,
+      'isolation: shared',
+      'metered: true',
+      'gateway: true',
+      '---',
+      'Answer the question.',
+      '',
+    ].join('\n'));
+    approveBots(w);
+    const upstream = await fakeUpstream();
+    closers.push(upstream.close);
+    const gateway = must(await startGateway({ stateRoot: w.stateRoot, identity: IDENTITY, keys: KEYS, port: 0, upstreams: { openai: upstream.url } }));
+    closers.push(gateway.close);
+
+    const outcome = await runBot(w.input('refused', {
+      buildCommand: () => {
+        throw new Error('refused before any child starts');
+      },
+    }));
+    expect(outcome).toMatchObject({ kind: 'failed', reason: 'executor-command-invalid' });
+    if (outcome.kind !== 'failed') throw new Error('expected a failed run');
+    const record = must(readRunRecord(w.stateRoot, IDENTITY, outcome.runId)).record;
+    expect(record.budget.measured).toMatchObject({ costUsd: null, costSource: null });
+    expect(upstream.calls).toEqual([]);
   }, 120_000);
 });
 

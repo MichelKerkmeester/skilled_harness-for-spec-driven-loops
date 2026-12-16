@@ -1080,7 +1080,7 @@ async function dispatchThroughGateway(input: DispatchInput, route: GatewayRoute)
     throw error;
   }
   const settled = prepared.settle();
-  const counted = { ...outcome, gatewayCost: settled.cost };
+  const counted = outcome.dispatched ? { ...outcome, gatewayCost: settled.cost } : outcome;
   if (settled.capped !== null) return { ...counted, clean: false, reason: COST_CAPPED, detail: settled.capped, class: 'budget' };
   return counted;
 }
