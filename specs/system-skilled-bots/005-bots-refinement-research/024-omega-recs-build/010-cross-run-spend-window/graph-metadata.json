@@ -207,7 +207,7 @@
     ],
     "causal_summary": "Bots measures what each run cost, but nothing adds those figures up across runs",
     "created_at": "2026-12-13T08:27:42Z",
-    "last_save_at": "2026-12-16T21:27:46.905Z",
+    "last_save_at": "2026-12-16T21:36:48.594Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -218,13 +218,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:0762a033ce7cfe8b6cb7371a3e7805cfcc26fca13db599388318085d1c2d0343",
+    "source_fingerprint": "sha256:a9a8eed294b99048e9d18e8b7dff2f94cce6d0ba50d4a3f4f13f53212516c4e1",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "f8e2242427f617647cbbaa0eab4f066c22c6dc67c35f8594db306cb2de5c759f",
+      "spec.md": "f4f8c6d2b2a52e00ac6eae305c8c3ec20f901a4a228c5d8e2315a41b190b3d24",
       "plan.md": "d0f6b46bf309c8f2f8e417f90d48b9efacd549fe207bf907b35348dd50fe535a",
       "tasks.md": "35e1c10ee664bbded7a99b15324f71ed2de3197e73b6570a5185a9e2e11627b1",
-      "implementation-summary.md": "390637c848c94c1f53b7a30b177bab560bde43428d65252c66b1887484bece3d"
+      "implementation-summary.md": "997980a93e2b61e180cafbeee6ecf027abb9eff82c151fb56206ec2f85775cf9"
     },
     "last_active_at": null
   }

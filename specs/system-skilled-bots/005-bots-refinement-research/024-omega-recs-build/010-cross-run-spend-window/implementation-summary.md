@@ -38,7 +38,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 010-cross-run-spend-window |
-| **Status** | Implemented |
+| **Status** | Complete |
 | **Completed** | 2026-12-16 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
