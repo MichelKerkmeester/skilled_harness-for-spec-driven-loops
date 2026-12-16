@@ -37,14 +37,28 @@
       "tasks"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
-      "implementation-summary.md"
+      "implementation-summary.md",
+      "lib/README.md",
+      ".skilled/skills/system-skilled-bots/runtime/lib/tool-result-scan.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/injection-scan.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/tool-result-scan.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/runner.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/injection-scan.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/run-record.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor/claude-stub.cjs",
+      ".skilled/skills/system-skilled-bots/runtime/lib/README.md",
+      ".skilled/skills/system-skilled-bots/ARCHITECTURE.md",
+      ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+      "specs/system-skilled-bots/005-bots-refinement-research/001-opus-followup/research/iterations/iteration-001.out"
     ],
     "entities": [
       {
@@ -84,6 +98,84 @@
         "source": "derived"
       },
       {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "lib/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "tool-result-scan.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/tool-result-scan.ts",
+        "source": "derived"
+      },
+      {
+        "name": "runner.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
+        "source": "derived"
+      },
+      {
+        "name": "injection-scan.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/injection-scan.ts",
+        "source": "derived"
+      },
+      {
+        "name": "run-record.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts",
+        "source": "derived"
+      },
+      {
+        "name": "tool-result-scan.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/tool-result-scan.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "runner.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/runner.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "injection-scan.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/injection-scan.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "run-record.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/run-record.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "claude-stub.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor/claude-stub.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "ARCHITECTURE.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/ARCHITECTURE.md",
+        "source": "derived"
+      },
+      {
+        "name": "USER-GUIDE.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+        "source": "derived"
+      },
+      {
+        "name": "iteration-001.out",
+        "kind": "file",
+        "path": "specs/system-skilled-bots/005-bots-refinement-research/001-opus-followup/research/iterations/iteration-001.out",
+        "source": "derived"
+      },
+      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -112,89 +204,11 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Claude Code",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Pattern Post",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Data Flow Child",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Checklist",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Protocol",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Each Verification",
-        "kind": "proper_noun",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The high injection flag that stops a standing grant from answering is computed once, before the child starts, from the request and prompt text only (`runtime/lib/runner.ts:1716-1724`)",
     "created_at": "2026-12-13T08:27:26Z",
-    "last_save_at": "2026-12-13T08:48:21.684Z",
+    "last_save_at": "2026-12-16T22:12:39.857Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -205,13 +219,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:23ea9ee703aeed47f39f4ee59e2313c90ab35d7ea7018d8f9d2bb019aaba4cd6",
+    "source_fingerprint": "sha256:ceefb1e94bf509283a871b253618497c7787a3597172d76b33e42450273f55d2",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "a282f2be4efb01cd11a7225b9fe0365deba48c59844cae9557d4375adfbadc37",
+      "spec.md": "cb821f77f87d0574a3473d01c12dd9406c7a464a083fca63ceeccd029744f1de",
       "plan.md": "0dd2ffe21261dcd4c316c5b41d6d45f66c56f16af8cc652011d287efc10b1b49",
-      "tasks.md": "540fbaa13fcd8de18cbdc6c5b5a3d374da4197df7e4e27f154998bf3b554b66d",
-      "implementation-summary.md": "7019c850e9b0b6f45db2224fd9550c4fcf7cc0563f2dd3a6a582a118d2c6eddf"
+      "tasks.md": "cc29a3fb9baa0c0b462c72432bff9fc5e2a20c6754dbdbb9d261b22ad10a8c46",
+      "implementation-summary.md": "b15d8460abf9696cef62969df381c7502955de864fe5f8af3b6fbe0cf0662bf3"
     },
     "last_active_at": null
   }

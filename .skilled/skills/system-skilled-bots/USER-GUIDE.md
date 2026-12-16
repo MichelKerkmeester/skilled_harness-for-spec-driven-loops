@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.124.0
+version: 1.2.125.0
 ---
 
 # Skilled Bots User Guide
@@ -814,6 +814,8 @@ Rung 1 is the only rung that decides. Rungs 2 to 4 are not implemented, because 
 The six kinds are tested in table order over the whole question, then `merge` and `deploy`, and the first kind found wins. A payment that also deletes reads as `pay`. A question with no kind reads `other` and asks at the `bot` rung, which is where the ladder ends rather than a fifth rung.
 
 A standing grant answers a question for you only when the question's words name exactly one kind under the word lists, and that kind is the granted one. A question with options, a second kind named in any form, a declaration token for another kind and a kind reached only through `order`, `transfer`, `charge`, `upgrade` or `release` all go to you. A second action named by a word outside the lists can still be answered. Under a `send` grant, `Send the report and rebuild the site?` is answered, because `rebuild` is in no list. `Send the report and deploy the build?` goes to you, because `deploy` names its own kind. Grants are opt-in, per bot and per kind, so give one only for a bot and a kind where that is acceptable.
+
+After the run, bots scans the saved, redacted `claude-stream-json` child stream for web and fetch tool results — `WebFetch`, `WebSearch` and an `mcp__` tool whose name contains `fetch` — and records `contentScan` on the run record. The scan acts after the run, only stops a standing grant from answering the run's question when a result trips a high injection rule (or the stream cannot be read), and undoes nothing the child already did. It records scanned with the count of web results and the tripped rules, or unavailable with a reason; every kind other than `cli-claude-code` (`cli-codex`, `cli-opencode`, `cli-pi`, `cli-mistral-vibe` and native) records `unavailable` with reason `no-tool-results-in-stream` and its grants answer as before. The record holds only rule ids, severities, a count and the reason, never tool-result text.
 
 ### 4.4 Chat with a bot
 

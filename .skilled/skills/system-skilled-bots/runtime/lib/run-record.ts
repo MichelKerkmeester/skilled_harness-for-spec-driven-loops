@@ -380,6 +380,29 @@ export interface PostRunCause {
   detail: string | null;
 }
 
+/** Why a dispatched run's tool results were not scanned. */
+export const CONTENT_SCAN_REASONS = ['no-tool-results-in-stream', 'stream-unreadable', 'scan-error'] as const;
+
+/** One reason a run's contentScan is unavailable. */
+export type ContentScanUnavailableReason = (typeof CONTENT_SCAN_REASONS)[number];
+
+/** The scan read the kind's stream and holds only rule ids, severities and a count, never result text. */
+export interface ContentScanScanned {
+  status: 'scanned';
+  scope: 'web';
+  results: number;
+  warnings: InjectionWarning[];
+}
+
+/** The scan could not read this run's tool results. */
+export interface ContentScanUnavailable {
+  status: 'unavailable';
+  reason: ContentScanUnavailableReason;
+}
+
+/** Whether a dispatched run's tool results could be scanned, and the rules a scan tripped. */
+export type ContentScan = ContentScanScanned | ContentScanUnavailable;
+
 /** The harness session a run's child ran in. */
 export interface HarnessSession {
   kind: string;
@@ -413,6 +436,8 @@ export interface RunRecord {
   until?: UntilObservation | null;
   /** Findings after the child ran. Absent on a record written before the field, which reads as none. */
   postRunCauses?: PostRunCause[];
+  /** Whether the run's tool results could be scanned and the rules they tripped. Absent on a record written before the field and on a run that dispatched no child. */
+  contentScan?: ContentScan;
   /** The workflow step that produced the run. Null for a run no workflow started, and absent on a record written before the field. */
   workflow?: RunWorkflow | null;
   /** True for a completed run whose answer said it found nothing worth telling. Absent on any other run. */
@@ -456,6 +481,26 @@ function isOptionalReferenceList(value: unknown): boolean {
     && typeof entry.ref === 'string'
     && typeof entry.digest === 'string'
     && /^[0-9a-f]{64}$/.test(entry.digest)));
+}
+
+/** True for a scanned or unavailable contentScan read back from disk. */
+function isContentScan(value: unknown): value is ContentScan {
+  if (!isPlainObject(value)) return false;
+  if (value.status === 'scanned') {
+    return Object.keys(value).length === 4
+      && value.scope === 'web'
+      && typeof value.results === 'number'
+      && Number.isSafeInteger(value.results)
+      && value.results >= 0
+      && Array.isArray(value.warnings)
+      && isInjectionWarningList(value.warnings);
+  }
+  if (value.status === 'unavailable') {
+    return Object.keys(value).length === 2
+      && typeof value.reason === 'string'
+      && (CONTENT_SCAN_REASONS as readonly string[]).includes(value.reason);
+  }
+  return false;
 }
 
 /** True for an absent list or an array of name and digest pairs, each digest a lower-case SHA-256 hex. */
@@ -635,6 +680,10 @@ export function validateRunRecord(raw: unknown): Result<RunRecord> {
     ) {
       return { ok: false, reason: 'record-field-invalid', detail: 'postRunCauses' };
     }
+  }
+  const contentScan = raw.contentScan as unknown;
+  if (contentScan !== undefined && !isContentScan(contentScan)) {
+    return { ok: false, reason: 'record-field-invalid', detail: 'contentScan' };
   }
 
   const worktree = record.evidence.worktree as unknown;

@@ -44,8 +44,23 @@ if (decide !== null) {
 }
 const finalText = lines.join('\n');
 
+// STUB:tool-result=<tool>|<text> prints one tool call and its result before the answer.
+const toolResult = directive('tool-result');
+const toolEvents = [];
+if (toolResult !== null) {
+  const splitAt = toolResult.indexOf('|');
+  const tool = splitAt === -1 ? toolResult : toolResult.slice(0, splitAt);
+  const text = splitAt === -1 ? '' : toolResult.slice(splitAt + 1);
+  const toolUseId = 'toolu_stub_0001';
+  toolEvents.push(
+    { type: 'assistant', session_id: sessionId, parent_tool_use_id: null, message: { role: 'assistant', content: [{ type: 'tool_use', id: toolUseId, name: tool, input: {} }] } },
+    { type: 'user', session_id: sessionId, parent_tool_use_id: null, message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: toolUseId, content: text }] } },
+  );
+}
+
 const events = [
   { type: 'system', subtype: 'init', session_id: sessionId, model: 'stub' },
+  ...toolEvents,
   { type: 'assistant', session_id: sessionId, parent_tool_use_id: null, message: { content: [{ type: 'text', text: finalText }] } },
   { type: 'result', subtype: 'success', is_error: false, session_id: sessionId, result: finalText, total_cost_usd: 0 },
 ];
