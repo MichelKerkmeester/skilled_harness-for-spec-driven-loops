@@ -65,12 +65,78 @@ def _skip_string(line: str, start: int, quote: str, family: Dict[str, Any]) -> i
     while index < len(line):
         char = line[index]
         if char == "\\" and (quote != "'" or family["single_quote_escapes"]):
+            if (family.get("string_interpolation", False) and quote == '"'
+                    and index + 1 < len(line) and line[index + 1] == "("):
+                index = _skip_interpolation(line, index + 2, family)
+                continue
             index += 2
             continue
         if char == quote:
             return index + 1
         index += 1
     return index
+
+
+def _raw_string_opener(line: str, start: int) -> Optional[Tuple[int, str]]:
+    """Return the hash count and quote token of a raw string opening at start, or None."""
+    if start >= len(line) or line[start] != "#":
+        return None
+    index = start
+    while index < len(line) and line[index] == "#":
+        index += 1
+    count = index - start
+    if line.startswith('"""', index):
+        return count, '"""'
+    if line.startswith('"', index):
+        return count, '"'
+    return None
+
+
+def _skip_raw_literal(line: str, start: int, hashes: int, quote: str) -> int:
+    """Return the index just past a raw string, matching its exact closing hash count.
+
+    A backslash is text inside a raw string, so only the quote followed by the same
+    number of hashes ends it, and another hash after that run means the delimiter is
+    not the close.
+    """
+    closer = quote + "#" * hashes
+    index = start + hashes + len(quote)
+    while True:
+        close = line.find(closer, index)
+        if close < 0:
+            return len(line)
+        after = close + len(closer)
+        if after >= len(line) or line[after] != "#":
+            return after
+        index = close + 1
+
+
+def _skip_interpolation(line: str, index: int, family: Dict[str, Any]) -> int:
+    """Return the index just past the ) that closes a string interpolation."""
+    depth = 1
+    while index < len(line):
+        char = line[index]
+        if char == "#" and family.get("raw_strings", False):
+            raw = _raw_string_opener(line, index)
+            if raw is not None:
+                hashes, quote = raw
+                index = _skip_raw_literal(line, index, hashes, quote)
+                continue
+        if char == '"':
+            if '"""' in family.get("multiline", []) and line.startswith('"""', index):
+                close = line.find('"""', index + 3)
+                index = close + 3 if close >= 0 else len(line)
+                continue
+            index = _skip_string(line, index, char, family)
+            continue
+        if char == "(":
+            depth += 1
+        elif char == ")":
+            depth -= 1
+            if depth == 0:
+                return index + 1
+        index += 1
+    return len(line)
 
 
 # ───────────────────────────────────────────────────────────────

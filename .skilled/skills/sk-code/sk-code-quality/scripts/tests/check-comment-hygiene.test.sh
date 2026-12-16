@@ -115,6 +115,17 @@ run_case 1 "toml_violation" "toml" "key = \"v\" # ADR-12 x"
 run_case 0 "toml_clean" "toml" "key = \"a # ADR-12\" # a normal comment"
 run_case 1 "sql_violation" "sql" "SELECT 1; -- ADR-12 x"
 run_case 0 "sql_clean" "sql" "SELECT '-- ADR-12'; -- a normal comment"
+# Swift uses double-quoted strings, triple-quoted and hash-raw strings, nested block
+# comments and interpolation that can hold its own nested quotes.
+run_case 1 "swift_line_violation" "swift" "// T123 stale task reference"
+run_case 0 "swift_clean_comment" "swift" "// Keeps the fixture stable."
+run_case 1 "swift_nested_block_after_inner_close" "swift" "/* outer /* inner */ T123 still inside */"
+run_case 1 "swift_nested_block_lines" "swift" $'/* outer\n/* inner */\nT123 still inside\n*/'
+run_case 0 "swift_raw_string" "swift" 'let s = #"// T123 not a comment"#'
+run_case 0 "swift_raw_hashed_string" "swift" 'let s = ##"a "# // T123"##'
+run_case 0 "swift_multiline_string" "swift" $'let note = """\n// T123 not a comment\n"""'
+run_case 0 "swift_raw_multiline_string" "swift" $'let note = #"""\n/* T123 not a comment */\n"""#'
+run_case 0 "swift_interpolation_quotes" "swift" $'let s = "value \\(name("// T123"))"\n// keeps the fixture stable'
 
 # A URL is removed from the comment before the patterns run, so the rest of the line is still checked.
 run_case 1 "url_beside_spec_path" "js" "// see https://example.test/a and specs/042-foo/x.md"

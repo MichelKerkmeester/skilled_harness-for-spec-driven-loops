@@ -23,7 +23,9 @@ from .constructs import (
     HEREDOC_OPENER,
     _arithmetic_scan,
     _heredoc_closes,
+    _raw_string_opener,
     _regex_opens,
+    _skip_raw_literal,
     _skip_regex,
     _skip_string,
     _yaml_block_base,
@@ -59,14 +61,14 @@ class ScanState:
     """What one line leaves open for the next.
 
     contexts holds the constructs that run past the end of a line, the innermost last. A
-    frame is ("block",) inside a block comment, ("string", closer, is_comment, templated)
-    inside a string that spans lines, ("code", depth) inside a template literal's
-    interpolation, whose brace depth counts from 1, or ("arith", depth) inside an arithmetic
-    construct, whose paren depth does. scalar_base is the column a YAML block scalar's text
-    must be deeper than, and heredocs holds the words of the bodies still open. The rest
-    serve the families that read string statements: the open bracket depth, the code of the
-    unfinished logical line, what that line holds so far, and the text of its literals,
-    which stays here until the logical line ends.
+    frame is ("block", depth) inside a block comment, ("string", closer, is_comment,
+    templated, raw_hashes) inside a string that spans lines, ("code", depth) inside a
+    template literal's interpolation, whose brace depth counts from 1, or ("arith", depth)
+    inside an arithmetic construct, whose paren depth does. scalar_base is the column a
+    YAML block scalar's text must be deeper than, and heredocs holds the words of the
+    bodies still open. The rest serve the families that read string statements: the open
+    bracket depth, the code of the unfinished logical line, what that line holds so far,
+    and the text of its literals, which stays here until the logical line ends.
     """
 
     def __init__(self) -> None:
@@ -155,18 +157,31 @@ def _end_logical_line(state: ScanState) -> List[str]:
 # 5. LINE SCANNING
 # ───────────────────────────────────────────────────────────────
 
-def _find_closer(line: str, start: int, closer: str, escapes: bool, opener: Optional[str] = None) -> int:
+def _find_closer(line: str, start: int, closer: str, escapes: bool,
+                  opener: Optional[str] = None, raw_hashes: int = 0) -> int:
     """Return the index where the string's text ends, or -1 when it runs past this line.
 
     A backslash before a candidate escapes it only in the families whose language reads
-    escapes in a string that spans lines, so a Go raw string ends at its first backtick. An
-    opener ends the text too, a template literal's interpolation, and the caller tells the
-    two apart by reading the token at the index returned. Whichever comes first ends the
-    text, and reading on past an escaped candidate leaves it as text.
+    escapes in a string that spans lines, so a Go raw string ends at its first backtick. A
+    raw family closes only at the quote followed by its own hash count. An opener ends the
+    text too, a template literal's interpolation, and the caller tells the two apart by
+    reading the token at the index returned. Whichever comes first ends the text, and
+    reading on past an escaped candidate leaves it as text.
     """
     index = start
     while True:
-        close = line.find(closer, index)
+        if raw_hashes:
+            hashes = "#" * raw_hashes
+            close = line.find(closer, index)
+            while close >= 0:
+                after = close + len(closer)
+                if line.startswith(hashes, after):
+                    end = after + raw_hashes
+                    if end >= len(line) or line[end] != "#":
+                        break
+                close = line.find(closer, close + 1)
+        else:
+            close = line.find(closer, index)
         if opener:
             opened = line.find(opener, index)
             if 0 <= opened and (close < 0 or opened < close):
@@ -230,6 +245,32 @@ def _skip_arithmetic(line: str, index: int, family: Dict[str, Any], state: ScanS
     return end
 
 
+def _block_comment_end(
+    line: str, index: int, opener: str, closer: str, depth: int, nested: bool
+) -> Tuple[int, int]:
+    """Return the index past the closer that ends the comment and the depth left open.
+
+    The depth counts openers still unmatched, so a nested family keeps the text after an
+    inner closer inside the outer comment. A scan that reaches the line end returns the
+    line length and the depth still open, which the next line carries.
+    """
+    while index < len(line):
+        close = line.find(closer, index)
+        if nested:
+            opened = line.find(opener, index)
+            if 0 <= opened and (close < 0 or opened < close):
+                depth += 1
+                index = opened + len(opener)
+                continue
+        if close < 0:
+            return len(line), depth
+        depth -= 1
+        index = close + len(closer)
+        if depth == 0:
+            return index, 0
+    return index, depth
+
+
 def _scan_line(line: str, family: Dict[str, Any], state: ScanState) -> List[str]:
     """Split one line into comment segments, updating state in place.
 
@@ -257,17 +298,21 @@ def _scan_line(line: str, family: Dict[str, Any], state: ScanState) -> List[str]
                 index = close
                 continue
             if context[0] == "block":
-                close = line.find(block[1], index)
-                if close < 0:
-                    segments.append(line[index:])
+                depth = context[1] if len(context) > 1 else 1
+                end, remaining = _block_comment_end(
+                    line, index, block[0], block[1], depth,
+                    family.get("nested_block_comments", False))
+                segments.append(line[index:end])
+                if remaining:
+                    state.set_depth(remaining)
                     return segments
-                segments.append(line[index:close + len(block[1])])
-                index = close + len(block[1])
+                index = end
                 state.leave()
                 continue
-            _, closer, is_comment, templated = context
-            close = _find_closer(line, index, closer, family["multiline_escapes"],
-                                 INTERPOLATION_OPENER if templated else None)
+            _, closer, is_comment, templated, raw_hashes = context
+            escapes = family["multiline_escapes"] and not raw_hashes
+            close = _find_closer(line, index, closer, escapes,
+                                 INTERPOLATION_OPENER if templated else None, raw_hashes)
             if close < 0:
                 if is_comment:
                     segments.append(line[index:])
@@ -280,11 +325,22 @@ def _scan_line(line: str, family: Dict[str, Any], state: ScanState) -> List[str]
                 state.enter(("code", 1))
                 index = close + len(INTERPOLATION_OPENER)
                 continue
-            index = close + len(closer)
+            index = close + len(closer) + raw_hashes
             state.leave()
             continue
 
         char = line[index]
+        # A raw string opener carries its hashes before the quote, so it is read before the
+        # plain quote tokens. Only a matching hash run after the quote closes it.
+        raw = _raw_string_opener(line, index) if family.get("raw_strings", False) else None
+        if raw is not None:
+            hashes, delimiter = raw
+            if delimiter == '"""':
+                state.enter(("string", delimiter, False, False, hashes))
+                index += hashes + len(delimiter)
+            else:
+                index = _skip_raw_literal(line, index, hashes, delimiter)
+            continue
         # A triple quote or a backtick opens a string that spans lines, and its body holds data
         # unless it opens a bare string statement.
         token = next((t for t in family["multiline"] if line.startswith(t, index)), None)
@@ -293,7 +349,7 @@ def _scan_line(line: str, family: Dict[str, Any], state: ScanState) -> List[str]
             if tracks_statements:
                 state.line_kind = "strings" if is_comment else "code"
             templated = family["template_interpolation"] and token == TEMPLATE_DELIMITER
-            state.enter(("string", token, is_comment, templated))
+            state.enter(("string", token, is_comment, templated, 0))
             index += len(token)
             continue
         if family["char_literals"] and char == "'":
@@ -331,13 +387,14 @@ def _scan_line(line: str, family: Dict[str, Any], state: ScanState) -> List[str]
         # escaped slash in a regex literal never opens a block comment.
         if block and line.startswith(block[0], index) and (
                 index == 0 or line[index - 1].isspace() or line[index - 1] in BLOCK_OPENER_AFTER):
-            close = line.find(block[1], index + len(block[0]))
-            if close < 0:
-                segments.append(line[index:])
-                state.enter(("block",))
+            end, remaining = _block_comment_end(
+                line, index + len(block[0]), block[0], block[1], 1,
+                family.get("nested_block_comments", False))
+            segments.append(line[index:end])
+            if remaining:
+                state.enter(("block", remaining))
                 return segments
-            segments.append(line[index:close + len(block[1])])
-            index = close + len(block[1])
+            index = end
             continue
         if _line_comment_at(line, index, family):
             segments.append(line[index:])
