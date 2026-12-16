@@ -45,7 +45,7 @@ if ! [[ "$ALARM" =~ ^[1-9][0-9]*$ ]]; then
   echo "RUN_ALARM must be a whole number of seconds: $ALARM" >&2
   exit 2
 fi
-MODEL="llmgateway/deepseek-v4.1-flash-1017#high"
+MODEL="opencode-go/deepseek-v4.1-flash#high"
 echo "running in $ROOT" >&2
 # Evidence must stay inside this checkout, so a run never writes into another tree.
 ROOT_REAL="$(cd "$ROOT" && pwd -P)" || exit 2
@@ -110,10 +110,11 @@ if [[ ! -f "$CAPTURE.ready" ]]; then
   exit 2
 fi
 
-# The inline config points the llmgateway provider at the proxy and leaves every
-# other setting to the checkout's own configuration.
+# The inline config points the opencode-go provider at the proxy and leaves every
+# other setting to the checkout's own configuration. The proxy forwards the request
+# path unchanged, so the base URL carries the provider's /zen/go/v1 prefix.
 CONFIG="$(PORT="$PORT" node -e '
-  const base = { provider: { llmgateway: { options: { baseURL: `http://127.0.0.1:${process.env.PORT}/v1` } } } };
+  const base = { provider: { 'opencode-go': { options: { baseURL: `http://127.0.0.1:${process.env.PORT}/zen/go/v1` } } } };
   const extra = process.env.CFG_EXTRA ? JSON.parse(process.env.CFG_EXTRA) : {};
   process.stdout.write(JSON.stringify({ ...extra, ...base }));
 ')"

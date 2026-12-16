@@ -681,8 +681,7 @@ test('the provider pre-flight block checks OpenCode 2 through a standalone listi
 
   // Each provider is checked against its own anchored prefix into its own variable, so a check
   // on one provider can never report another one present. DEFAULT_OK is copied from
-  // OPENSCALE_OK, and LLM Gateway, the deep-loop fan-out default, keeps its own check here.
-  // opencode-go is the other provider OpenCode 2 can list, and it keeps its own variable.
+  // OPENCODE_GO_OK, because opencode-go carries both the direct and the fan-out default.
   const goIndex = providerCheckIndex(standalone, 'opencode-go', 'OPENCODE_GO_OK');
   assert.notEqual(
     goIndex,
@@ -694,19 +693,6 @@ test('the provider pre-flight block checks OpenCode 2 through a standalone listi
     goProblem,
     null,
     `the OpenCode 2 pre-flight block must set OPENCODE_GO_OK from the standalone "opencode models --standalone" listing filtered for the anchored ^opencode-go/ prefix; ${goProblem}:\n${standalone[goIndex]}`,
-  );
-
-  const llmIndex = providerCheckIndex(standalone, 'llmgateway', 'LLMGATEWAY_OK');
-  assert.notEqual(
-    llmIndex,
-    -1,
-    `the OpenCode 2 pre-flight block must set LLMGATEWAY_OK from a listing filtered for the anchored ^llmgateway/ prefix, but it does not:\n${standalone.join('\n')}`,
-  );
-  const llmProblem = standaloneListingProblem(standalone, llmIndex);
-  assert.equal(
-    llmProblem,
-    null,
-    `the OpenCode 2 pre-flight block must set LLMGATEWAY_OK from the standalone "opencode models --standalone" listing filtered for the anchored ^llmgateway/ prefix; ${llmProblem}:\n${standalone[llmIndex]}`,
   );
 });
 
@@ -746,7 +732,7 @@ test('the shell comment stripper is quote-aware', () => {
     'a # inside a word is not a comment',
   );
 
-  const substitution = 'V2=$(opencode models --standalone)#x; printf \'%s\\n\' "$V2" | grep \'^llmgateway/\' >/dev/null && LLMGATEWAY_OK=1';
+  const substitution = 'V2=$(opencode models --standalone)#x; printf \'%s\\n\' "$V2" | grep \'^opencode-go/\' >/dev/null && OPENCODE_GO_OK=1';
   assert.deepEqual(
     stripped(substitution),
     [substitution],
@@ -762,7 +748,7 @@ test('the shell comment stripper is quote-aware', () => {
 test('a prefix grep that reads another listing does not count', () => {
   const fromStandalone = [
     'V2_MODELS=$(opencode models --standalone 2>/dev/null)',
-    "printf '%s\\n' \"$V2_MODELS\" | grep '^llmgateway/' >/dev/null && LLMGATEWAY_OK=1",
+    "printf '%s\\n' \"$V2_MODELS\" | grep '^opencode-go/' >/dev/null && OPENCODE_GO_OK=1",
   ];
   assert.equal(
     standaloneListingProblem(fromStandalone, 1),
@@ -772,7 +758,7 @@ test('a prefix grep that reads another listing does not count', () => {
 
   const fromProviders = [
     'OTHER=$(opencode providers list)',
-    "printf '%s\\n' \"$OTHER\" | grep '^llmgateway/' >/dev/null && LLMGATEWAY_OK=1",
+    "printf '%s\\n' \"$OTHER\" | grep '^opencode-go/' >/dev/null && OPENCODE_GO_OK=1",
   ];
   assert.match(
     standaloneListingProblem(fromProviders, 1),
@@ -781,7 +767,7 @@ test('a prefix grep that reads another listing does not count', () => {
   );
 
   const direct = [
-    "opencode models --standalone 2>/dev/null | grep '^llmgateway/' >/dev/null && LLMGATEWAY_OK=1",
+    "opencode models --standalone 2>/dev/null | grep '^opencode-go/' >/dev/null && OPENCODE_GO_OK=1",
   ];
   assert.equal(
     standaloneListingProblem(direct, 0),
@@ -791,7 +777,7 @@ test('a prefix grep that reads another listing does not count', () => {
 
   const quotedPipe = [
     'V2=$(opencode models --standalone 2>/dev/null)',
-    "printf '%s|\\n' \"$V2\" | grep '^llmgateway/' >/dev/null && LLMGATEWAY_OK=1",
+    "printf '%s|\\n' \"$V2\" | grep '^opencode-go/' >/dev/null && OPENCODE_GO_OK=1",
   ];
   assert.equal(
     standaloneListingProblem(quotedPipe, 1),
@@ -810,7 +796,7 @@ test('a prefix grep that reads another listing does not count', () => {
 
   const quotedEcho = [
     'V2_MODELS=$(opencode models --standalone 2>/dev/null)',
-    'echo "printf x | grep \'^llmgateway/\' >/dev/null && LLMGATEWAY_OK=1"',
+    'echo "printf x | grep \'^opencode-go/\' >/dev/null && OPENCODE_GO_OK=1"',
   ];
   assert.notEqual(
     standaloneListingProblem(quotedEcho, 1),
@@ -821,7 +807,7 @@ test('a prefix grep that reads another listing does not count', () => {
   const reassigned = [
     'V2_MODELS=$(opencode models --standalone 2>/dev/null)',
     'V2_MODELS=$(opencode providers list)',
-    'printf \'%s\\n\' "$V2_MODELS" | grep \'^llmgateway/\' >/dev/null && LLMGATEWAY_OK=1',
+    'printf \'%s\\n\' "$V2_MODELS" | grep \'^opencode-go/\' >/dev/null && OPENCODE_GO_OK=1',
   ];
   assert.match(
     standaloneListingProblem(reassigned, 2),
@@ -831,7 +817,7 @@ test('a prefix grep that reads another listing does not count', () => {
 
   const fakeListing = [
     "V2=$(opencode models --standalone 2>/dev/null; printf 'opencode-go/fake\\n')",
-    "printf '%s\\n' \"$V2\" | grep '^llmgateway/' >/dev/null && LLMGATEWAY_OK=1",
+    "printf '%s\\n' \"$V2\" | grep '^opencode-go/' >/dev/null && OPENCODE_GO_OK=1",
   ];
   assert.match(
     standaloneListingProblem(fakeListing, 1),
@@ -841,7 +827,7 @@ test('a prefix grep that reads another listing does not count', () => {
 
   const quotedListing = [
     'V2="$(opencode models --standalone 2>/dev/null)"',
-    "printf '%s\\n' \"$V2\" | grep '^llmgateway/' >/dev/null && LLMGATEWAY_OK=1",
+    "printf '%s\\n' \"$V2\" | grep '^opencode-go/' >/dev/null && OPENCODE_GO_OK=1",
   ];
   assert.equal(
     standaloneListingProblem(quotedListing, 1),
@@ -854,7 +840,7 @@ test('a backslash-newline pair joins two words with nothing in between', () => {
   const continued = [
     'V2=$(opencode models --standalone 2>/dev/null)',
     'echo x\\',
-    "#y; printf '%s\\n' \"$V2\" | grep '^llmgateway/' >/dev/null && LLMGATEWAY_OK=1",
+    "#y; printf '%s\\n' \"$V2\" | grep '^opencode-go/' >/dev/null && OPENCODE_GO_OK=1",
   ];
   const active = activeBlockLines(continued);
 
@@ -862,12 +848,12 @@ test('a backslash-newline pair joins two words with nothing in between', () => {
     active,
     [
       'V2=$(opencode models --standalone 2>/dev/null)',
-      "echo x#y; printf '%s\\n' \"$V2\" | grep '^llmgateway/' >/dev/null && LLMGATEWAY_OK=1",
+      "echo x#y; printf '%s\\n' \"$V2\" | grep '^opencode-go/' >/dev/null && OPENCODE_GO_OK=1",
     ],
     'a `#` joined onto the previous word is not a comment, so its line stays active',
   );
   assert.ok(
-    active.some((line) => line.includes("grep '^llmgateway/'")),
+    active.some((line) => line.includes("grep '^opencode-go/'")),
     'the listing check after the joined word must remain an active line',
   );
 });
@@ -876,7 +862,7 @@ test('a continued assignment is stripped after its lines are joined', () => {
   const continued = [
     'V2=$(opencode models --standalone 2>/dev/null) \\',
     '#suffix',
-    "printf '%s\\n' \"$V2\" | grep '^llmgateway/' >/dev/null && LLMGATEWAY_OK=1",
+    "printf '%s\\n' \"$V2\" | grep '^opencode-go/' >/dev/null && OPENCODE_GO_OK=1",
   ];
   const active = activeBlockLines(continued);
 
@@ -884,7 +870,7 @@ test('a continued assignment is stripped after its lines are joined', () => {
     active,
     [
       'V2=$(opencode models --standalone 2>/dev/null)',
-      "printf '%s\\n' \"$V2\" | grep '^llmgateway/' >/dev/null && LLMGATEWAY_OK=1",
+      "printf '%s\\n' \"$V2\" | grep '^opencode-go/' >/dev/null && OPENCODE_GO_OK=1",
     ],
     'a comment on the continued line must not be read as the start of a physical line',
   );
@@ -911,7 +897,7 @@ test('unquotedListingCommands flags prose forms and accepts quoted or fenced one
     'an inline code span is the place for a prose command',
   );
   assert.deepEqual(
-    unquotedListingCommands(['```bash', 'opencode models llmgateway', '```'].join('\n')),
+    unquotedListingCommands(['```bash', 'opencode models opencode-go', '```'].join('\n')),
     [],
     'a fenced block is a transcript, not prose',
   );
@@ -957,7 +943,7 @@ test('unprefixedListingNotes flags a note that omits what to look for', () => {
     'a grep in an unrelated span must not clear the note',
   );
   assert.deepEqual(
-    unprefixedListingNotes("`opencode models --standalone | grep '^llmgateway/'` confirms it."),
+    unprefixedListingNotes("`opencode models --standalone | grep '^opencode-go/'` confirms it."),
     [],
     'a span holding the filtered listing is the check itself',
   );

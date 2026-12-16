@@ -4,7 +4,7 @@
 # reuses a configured model's name and takes its own alias. No explicit
 # compaction threshold: Vibe raises any value below the window's floor, and the
 # default for this window is the floor.
-allowed_models = ["deepseek-v4-1-flash-1017", "zai-glm-5-3-flash"]
+allowed_models = ["deepseek-v4-1-flash-1017"]
 
 [[providers]]
 name = "mistral"
@@ -16,12 +16,6 @@ backend = "mistral"
 name = "deepseek-v4-1-flash-1017"
 provider = "mistral"
 alias = "deepseek-flash"
-thinking = "max"
-
-[[models]]
-name = "zai-glm-5-3-flash"
-provider = "mistral"
-alias = "glm-flash"
 thinking = "max"
 
 [[models]]

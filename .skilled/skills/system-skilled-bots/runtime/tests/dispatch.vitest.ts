@@ -165,16 +165,6 @@ describe('final answer reader', () => {
     });
   });
 
-  it('reads the DeepSeek Harness final event text, in the observed --json shape', () => {
-    const stream = [
-      { type: 'session', sessionId: 'session-1', cwd: '/tmp/x' },
-      { type: 'text', text: 'partial' },
-      { type: 'status', phase: 'turn_end', turn: 1, reason: { kind: 'completed' } },
-      { type: 'final', sessionId: 'session-1', reason: { kind: 'completed' }, text: marker },
-    ].map((event) => JSON.stringify(event)).join('\n');
-    expect(finalAnswerText('cli-deepseek-harness', stream)).toBe(marker);
-  });
-
   it('reads the OpenCode json stream: the text parts of the last message that printed any', () => {
     // The event and part shape of a committed real capture: step_start, text, tool_use and
     // step_finish events, each carrying its part with the message id.

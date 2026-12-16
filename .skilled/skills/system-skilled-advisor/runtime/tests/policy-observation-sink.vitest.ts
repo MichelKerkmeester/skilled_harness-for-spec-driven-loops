@@ -122,7 +122,7 @@ describe('policy observation sink', () => {
       artifactDigest: record!.binding.artifactDigest,
     };
     const mismatchedCell = {
-      runtime: 'Cursor',
+      runtime: 'Codex',
       candidate: '004',
       contentHash,
       lifecycleEpoch: 2,

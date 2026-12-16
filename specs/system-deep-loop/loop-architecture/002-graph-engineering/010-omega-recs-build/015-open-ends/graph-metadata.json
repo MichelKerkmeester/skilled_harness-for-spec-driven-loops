@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/015-open-ends",
+  "spec_folder": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/015-open-ends",
+  "parent_id": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "open ends",
+      "phase 15 open ends",
+      "report index mismatch",
+      "main merge operator decision",
+      "open ends plan",
+      "report index fix plan",
+      "main merge decision record plan",
+      "open ends tasks",
+      "report index tasks",
+      "main merge decision tasks",
+      "open ends acceptance criteria",
+      "report index acceptance"
+    ],
+    "key_topics": [
+      "open",
+      "ends",
+      "phase",
+      "report",
+      "index",
+      "mismatch",
+      "main",
+      "merge",
+      "operator",
+      "decision",
+      "plan",
+      "record"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "benchmark/reports/README.md",
+      ".skilled/skills/system-deep-loop/benchmark/reports/README.md",
+      "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/decision-record.md",
+      ".skilled/skills/sk-code/sk-code-quality/scripts/check-comment-hygiene.sh",
+      "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/015-open-ends/acceptance-criteria.md",
+      "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/015-open-ends/spec.md",
+      "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/015-open-ends/tasks.md",
+      "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/015-open-ends/implementation-summary.md",
+      "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/015-open-ends/description.json",
+      ".skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs",
+      "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/015-open-ends/scratch/open-ends-facts.txt"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/015-open-ends/spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/015-open-ends/tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/015-open-ends/acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/015-open-ends/implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "benchmark/reports/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "check-comment-hygiene.sh",
+        "kind": "script",
+        "path": ".skilled/skills/sk-code/sk-code-quality/scripts/check-comment-hygiene.sh",
+        "source": "derived"
+      },
+      {
+        "name": "description.json",
+        "kind": "config",
+        "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/015-open-ends/description.json",
+        "source": "derived"
+      },
+      {
+        "name": "check-documentation-drift.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "open-ends-facts.txt",
+        "kind": "file",
+        "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/015-open-ends/scratch/open-ends-facts.txt",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Four Markdown",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Single",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Data Flow",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The full documentation drift run exits 1 on one `report index mismatch`: `benchmark/reports/` holds four 2026-12-13 loop-conversation folders, and `benchmark/reports/README.md` lists each one only through its inner `README.md`, a link target the index parser does not read",
+    "created_at": "2026-12-14T12:50:22Z",
+    "last_save_at": "2026-12-16T04:37:43.889Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:3cccb5c33e7c1461e10106a57b00df87f0be450d0b9fa8dd6461fe8439daeea8",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "05191664c1283af9c8fc99e181954f0e7f9b4645acc283818cf50100a57cfe5b",
+      "plan.md": "39ca07a56b07d8894585cf800862e21c2f52cb69245831d5901fa7c780623aba",
+      "tasks.md": "3e21f36796b307825ebc4ee6758d5a5bbd7119508de6f9415b81626e963bd866",
+      "implementation-summary.md": "32ec166f7f3298a503afa3b543a87bb3d0ed843b79d89b0928570aa28c8551d8"
+    },
+    "last_active_at": null
+  }
+}

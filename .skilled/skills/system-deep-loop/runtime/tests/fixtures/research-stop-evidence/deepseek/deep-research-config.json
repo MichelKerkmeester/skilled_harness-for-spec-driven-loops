@@ -28,7 +28,7 @@
   "executionMode": "auto",
   "executor": {
     "kind": "cli-opencode",
-    "model": "llmgateway/deepseek-v4.1-flash-1017",
+    "model": "opencode-go/deepseek-v4.1-flash",
     "reasoningEffort": "max",
     "serviceTier": null,
     "sandboxMode": "danger-full-access",

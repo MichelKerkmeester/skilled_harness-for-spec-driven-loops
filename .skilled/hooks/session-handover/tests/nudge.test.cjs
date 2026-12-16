@@ -434,7 +434,7 @@ test('handoff text keeps /speckit:save for the claude runtime only', () => {
   assert.ok(claude.includes('`/speckit:save`'));
   assert.equal(claude.includes('generate-context.js'), false);
 
-  for (const runtime of ['pi', 'opencode', 'codex', 'cursor', 'devin']) {
+  for (const runtime of ['pi', 'opencode', 'codex']) {
     const text = handoffText({
       notePath: NOTE_PATH,
       sessionId: SESSION_ID,
@@ -930,9 +930,9 @@ test('resolveRepoRoot ignores the generic REPO_ROOT and an empty override', (t) 
   assert.equal(planned.startsWith(`${temporaryDirectory}${path.sep}`), false);
 });
 
-test('relaunchThreshold honors env over config, accepts (0, 1], else 0.8', () => {
+test('relaunchThreshold honors env over config, accepts (0, 1], else 0.7', () => {
   assert.strictEqual(typeof relaunchThreshold, 'function');
-  assert.equal(relaunchThreshold({}, {}), 0.8);
+  assert.equal(relaunchThreshold({}, {}), 0.7);
   assert.equal(relaunchThreshold({ SESSION_HANDOVER_THRESHOLD: '0.5' }, {}), 0.5);
   assert.equal(
     relaunchThreshold(
@@ -946,12 +946,12 @@ test('relaunchThreshold honors env over config, accepts (0, 1], else 0.8', () =>
       { SESSION_HANDOVER_THRESHOLD: '0.5' },
       { SESSION_HANDOVER_THRESHOLD: 'bogus' },
     ),
-    0.8,
+    0.7,
   );
-  assert.equal(relaunchThreshold({}, { SESSION_HANDOVER_THRESHOLD: '0' }), 0.8);
+  assert.equal(relaunchThreshold({}, { SESSION_HANDOVER_THRESHOLD: '0' }), 0.7);
   assert.equal(relaunchThreshold({}, { SESSION_HANDOVER_THRESHOLD: '1' }), 1);
-  assert.equal(relaunchThreshold({}, { SESSION_HANDOVER_THRESHOLD: '1.5' }), 0.8);
-  assert.equal(relaunchThreshold({ SESSION_HANDOVER_THRESHOLD: 0.7 }, {}), 0.7);
+  assert.equal(relaunchThreshold({}, { SESSION_HANDOVER_THRESHOLD: '1.5' }), 0.7);
+  assert.equal(relaunchThreshold({ SESSION_HANDOVER_THRESHOLD: 0.8 }, {}), 0.8);
 });
 
 test('notePathFromSeed returns the raw absolute path or null', () => {

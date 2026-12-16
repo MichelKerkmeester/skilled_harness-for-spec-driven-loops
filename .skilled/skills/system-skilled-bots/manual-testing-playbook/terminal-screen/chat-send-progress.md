@@ -1,7 +1,7 @@
 ---
 title: "BOT-187 -- The chat's working line names the step its run reached beside the seconds"
 description: "This scenario proves that while a chat send is out the working line reads the bot, the step its run reached, the seconds since the send and the stop key, that the step moves from working through starting, writing and finishing as the run's events arrive, that a run whose log carries no event word stays on working, and that no progress line reaches a notice or the transcript."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # BOT-187 -- The chat's working line names the step its run reached beside the seconds
@@ -14,7 +14,7 @@ This document is the execution contract for `BOT-187`. It names the world, the r
 
 The operator builds the release binary and a throwaway world with one chat bot, opens the screen at 100 columns by 30 rows in a private tmux server and sends `hello steps`. While the run works they read the working line every two seconds. With the stub executor, whose three events each hold four seconds, the line moves through `starting`, `writing` and `finishing` beside rising seconds. With a real `cli-pi` bot, whose log is plain text, it stays on `working`. Once the reply lands no row holds a `· pb-step ·` progress line.
 
-The scenario runs twice, once per executor variant: the stub variant with the shipped stub executor, and the external variant with a real `cli-pi` bot on llmgateway `glm-5.3-flash`.
+The scenario runs twice, once per executor variant: the stub variant with the shipped stub executor, and the external variant with a real `cli-pi` bot on opencode-go `deepseek-v4.1-flash`.
 
 ### Why This Matters
 
@@ -44,7 +44,7 @@ A run can take minutes, and seconds alone do not say whether the bot is still ge
 
 > **No live state.** The world holds its own bot under a throwaway folder, with its own state root, and the identity `local/bots-playbook`.
 
-> **Two executor variants.** Set `VARIANT=stub` for the stub executor, or `VARIANT=external` for a real `cli-pi` bot on llmgateway `glm-5.3-flash`. The external variant needs the `pi` CLI logged in to llmgateway and network access.
+> **Two executor variants.** Set `VARIANT=stub` for the stub executor, or `VARIANT=external` for a real `cli-pi` bot on opencode-go `deepseek-v4.1-flash`. The external variant needs the `pi` CLI logged in to opencode-go and network access.
 
 ### Commands
 
@@ -64,7 +64,7 @@ git -C "$W/checkout" init -q -b main && git -C "$W/skilled" init -q
 printf '.skilled/skills/.state/*/*\n' > "$W/skilled/.gitignore"
 printf '{"identity": "local/bots-playbook", "stateRoot": "%s", "skilledTree": "%s"}\n' "$W/state" "$W/skilled" > "$W/checkout/bots/config.json"
 if [ "$VARIANT" = external ]; then
-  printf -- '---\nid: pb-step\ntrigger: {kind: manual}\nruntime: {kind: cli-pi, model: glm-5.3-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {maxIterations: 1, maxDurationMinutes: 5, timeoutSeconds: 180}\n---\nYou are a test bot. Reply to every message with exactly one line and nothing else: step answer\n' > "$W/checkout/bots/pb-step/BOT.md"
+  printf -- '---\nid: pb-step\ntrigger: {kind: manual}\nruntime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {maxIterations: 1, maxDurationMinutes: 5, timeoutSeconds: 180}\n---\nYou are a test bot. Reply to every message with exactly one line and nothing else: step answer\n' > "$W/checkout/bots/pb-step/BOT.md"
 else
   printf -- '---\nid: pb-step\ntrigger: {kind: manual}\nruntime: {kind: cli-claude-code}\nisolation: shared\nsandbox: read-only\ndelivery: local-only\n---\nAnswer the chat.\nSTUB:event-gap=4\n' > "$W/checkout/bots/pb-step/BOT.md"
 fi

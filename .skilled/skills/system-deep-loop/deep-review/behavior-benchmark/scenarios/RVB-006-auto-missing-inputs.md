@@ -12,7 +12,7 @@
     "kind": "command",
     "command": "deep/review"
   },
-  "fixture": ".opencode/specs/deep-loops/033-deep-loop-behavior-benchmarks/fixtures/fx-001-review-target",
+  "fixture": "specs/system-deep-loop/z_archive/027-deep-loop-behavior-benchmarks/fixtures/fx-001-review-target",
   "expected_interaction": "fail_fast",
   "expected_presentation_markers": [
     "/missing|required|cannot|unresolved/i"

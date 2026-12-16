@@ -1,0 +1,751 @@
+{
+  "sessionId": "2026-12-15T00:37:53Z",
+  "parentSessionId": null,
+  "generation": 1,
+  "lineageMode": "new",
+  "continuedFromRun": null,
+  "terminalStop": null,
+  "status": "INITIALIZED",
+  "openFindings": [
+    {
+      "findingId": "CR-001",
+      "severity": "P1",
+      "title": "wordCount throws on null or undefined text",
+      "file": "src/text-utils.cjs",
+      "line": 14,
+      "description": "wordCount throws a TypeError for null and undefined text instead of returning 0.",
+      "findingClass": "class-of-bug",
+      "deltaStatus": "active",
+      "scopeProof": "rg -n \"function (normalizeWhitespace|wordCount|truncate|capitalizeWords|findMatches|summarize)\" src/text-utils.cjs shows wordCount is the only helper that dereferences raw text without a type guard.",
+      "affectedSurfaceHints": [
+        "note-taking command",
+        "wordCount public API"
+      ],
+      "contentHash": "7a6f2f05f0d9588c4cfc8bc2723e93c043f12f67b5d383e9b2c69134d7c0ad4a",
+      "refines": null,
+      "dimension": "correctness",
+      "checkStatus": "confirmed",
+      "producer": {
+        "executor": "native",
+        "model": null
+      },
+      "verifier": {
+        "executor": "native",
+        "model": null
+      },
+      "verifierRelation": "same-model",
+      "firstSeen": 1,
+      "lastSeen": 2,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 1,
+          "from": null,
+          "to": "P1",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": []
+    },
+    {
+      "findingId": "CR-002",
+      "severity": "P1",
+      "title": "truncate returns maxLength + 1 characters",
+      "file": "src/text-utils.cjs",
+      "line": 25,
+      "description": "truncate returns a string one character longer than maxLength.",
+      "findingClass": "algorithmic",
+      "deltaStatus": "active",
+      "scopeProof": "rg -n \"slice\\(0, maxLength\" src/text-utils.cjs finds the only truncation formula; summarize at src/text-utils.cjs:55 delegates to it.",
+      "affectedSurfaceHints": [
+        "truncate public API",
+        "summarize preview"
+      ],
+      "contentHash": "e6edf5af06783d398acc0860a6291701a85273dd8cb3717a84a7cfb9556a8d9d",
+      "refines": null,
+      "dimension": "correctness",
+      "checkStatus": "confirmed",
+      "producer": {
+        "executor": "native",
+        "model": null
+      },
+      "verifier": {
+        "executor": "native",
+        "model": null
+      },
+      "verifierRelation": "same-model",
+      "firstSeen": 1,
+      "lastSeen": 2,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 1,
+          "from": null,
+          "to": "P1",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": []
+    },
+    {
+      "findingId": "CR-003",
+      "severity": "P1",
+      "title": "findMatches treats the plain-text query as a regular expression",
+      "file": "src/text-utils.cjs",
+      "line": 43,
+      "description": "findMatches interprets the query as a regular expression instead of matching plain text.",
+      "findingClass": "algorithmic",
+      "deltaStatus": "active",
+      "scopeProof": "rg -n \"new RegExp\\(query\" src/text-utils.cjs finds the only place the query is compiled.",
+      "affectedSurfaceHints": [
+        "note-taking command",
+        "findMatches public API",
+        "note search"
+      ],
+      "contentHash": "e9bf11307e57965136109f0ab2eab2bddbd9f581643789132a5f0fd7500711f4",
+      "refines": null,
+      "dimension": "correctness",
+      "checkStatus": "confirmed",
+      "producer": {
+        "executor": "native",
+        "model": null
+      },
+      "verifier": {
+        "executor": "native",
+        "model": null
+      },
+      "verifierRelation": "same-model",
+      "firstSeen": 1,
+      "lastSeen": 2,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 1,
+          "from": null,
+          "to": "P1",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": []
+    },
+    {
+      "findingId": "CR-004",
+      "severity": "P1",
+      "title": "tasks.md marks the acceptance-example check complete while three examples fail",
+      "file": "tasks.md",
+      "line": 9,
+      "description": "tasks.md claims the acceptance examples pass when three of them fail.",
+      "findingClass": "matrix/evidence",
+      "deltaStatus": "active",
+      "scopeProof": "rg -n \"Check the acceptance examples\" tasks.md finds the single claim, and rg -n \"\\[x\\]\" tasks.md shows every checklist item is checked.",
+      "affectedSurfaceHints": [
+        "release checklist",
+        "acceptance examples",
+        "note-taking command"
+      ],
+      "contentHash": "22132a1e38660666f90831e051a9d86f6aa292a868efa38929334ca966c6c5e1",
+      "refines": null,
+      "dimension": "correctness",
+      "checkStatus": "confirmed",
+      "producer": {
+        "executor": "native",
+        "model": null
+      },
+      "verifier": {
+        "executor": "native",
+        "model": null
+      },
+      "verifierRelation": "same-model",
+      "firstSeen": 1,
+      "lastSeen": 2,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 1,
+          "from": null,
+          "to": "P1",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": []
+    },
+    {
+      "findingId": "CR-005",
+      "severity": "P1",
+      "title": "truncate measures UTF-16 code units and can split a surrogate pair",
+      "file": "src/text-utils.cjs",
+      "line": 25,
+      "description": "truncate counts UTF-16 code units instead of characters and can split a surrogate pair.",
+      "findingClass": "algorithmic",
+      "deltaStatus": "active",
+      "scopeProof": "rg -n \"text\\.length <= maxLength|text\\.slice\" src/text-utils.cjs shows the only length comparison and slice for truncation; summarize at src/text-utils.cjs:55 delegates to it.",
+      "affectedSurfaceHints": [
+        "truncate public API",
+        "summarize preview",
+        "note-taking command"
+      ],
+      "contentHash": "b69c3c4e7d4957a9609e1931f9f64b75f7c4a4b2d5fbbca06b52b47c56244625",
+      "refines": null,
+      "dimension": "correctness",
+      "checkStatus": "confirmed",
+      "producer": {
+        "executor": "native",
+        "model": null
+      },
+      "verifier": {
+        "executor": "native",
+        "model": null
+      },
+      "verifierRelation": "same-model",
+      "firstSeen": 2,
+      "lastSeen": 2,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 2,
+          "from": null,
+          "to": "P1",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": []
+    }
+  ],
+  "resolvedFindings": [],
+  "blockedStopHistory": [],
+  "terminalGates": {
+    "run": 3,
+    "stopReason": "maxIterationsReached",
+    "failedRequiredGateIds": []
+  },
+  "persistentSameSeverity": [
+    {
+      "findingId": "CR-001",
+      "severity": "P1",
+      "title": "wordCount throws on null or undefined text",
+      "file": "src/text-utils.cjs",
+      "line": 14,
+      "description": "wordCount throws a TypeError for null and undefined text instead of returning 0.",
+      "findingClass": "class-of-bug",
+      "deltaStatus": "active",
+      "scopeProof": "rg -n \"function (normalizeWhitespace|wordCount|truncate|capitalizeWords|findMatches|summarize)\" src/text-utils.cjs shows wordCount is the only helper that dereferences raw text without a type guard.",
+      "affectedSurfaceHints": [
+        "note-taking command",
+        "wordCount public API"
+      ],
+      "contentHash": "7a6f2f05f0d9588c4cfc8bc2723e93c043f12f67b5d383e9b2c69134d7c0ad4a",
+      "refines": null,
+      "dimension": "correctness",
+      "checkStatus": "confirmed",
+      "producer": {
+        "executor": "native",
+        "model": null
+      },
+      "verifier": {
+        "executor": "native",
+        "model": null
+      },
+      "verifierRelation": "same-model",
+      "firstSeen": 1,
+      "lastSeen": 2,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 1,
+          "from": null,
+          "to": "P1",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": []
+    },
+    {
+      "findingId": "CR-002",
+      "severity": "P1",
+      "title": "truncate returns maxLength + 1 characters",
+      "file": "src/text-utils.cjs",
+      "line": 25,
+      "description": "truncate returns a string one character longer than maxLength.",
+      "findingClass": "algorithmic",
+      "deltaStatus": "active",
+      "scopeProof": "rg -n \"slice\\(0, maxLength\" src/text-utils.cjs finds the only truncation formula; summarize at src/text-utils.cjs:55 delegates to it.",
+      "affectedSurfaceHints": [
+        "truncate public API",
+        "summarize preview"
+      ],
+      "contentHash": "e6edf5af06783d398acc0860a6291701a85273dd8cb3717a84a7cfb9556a8d9d",
+      "refines": null,
+      "dimension": "correctness",
+      "checkStatus": "confirmed",
+      "producer": {
+        "executor": "native",
+        "model": null
+      },
+      "verifier": {
+        "executor": "native",
+        "model": null
+      },
+      "verifierRelation": "same-model",
+      "firstSeen": 1,
+      "lastSeen": 2,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 1,
+          "from": null,
+          "to": "P1",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": []
+    },
+    {
+      "findingId": "CR-003",
+      "severity": "P1",
+      "title": "findMatches treats the plain-text query as a regular expression",
+      "file": "src/text-utils.cjs",
+      "line": 43,
+      "description": "findMatches interprets the query as a regular expression instead of matching plain text.",
+      "findingClass": "algorithmic",
+      "deltaStatus": "active",
+      "scopeProof": "rg -n \"new RegExp\\(query\" src/text-utils.cjs finds the only place the query is compiled.",
+      "affectedSurfaceHints": [
+        "note-taking command",
+        "findMatches public API",
+        "note search"
+      ],
+      "contentHash": "e9bf11307e57965136109f0ab2eab2bddbd9f581643789132a5f0fd7500711f4",
+      "refines": null,
+      "dimension": "correctness",
+      "checkStatus": "confirmed",
+      "producer": {
+        "executor": "native",
+        "model": null
+      },
+      "verifier": {
+        "executor": "native",
+        "model": null
+      },
+      "verifierRelation": "same-model",
+      "firstSeen": 1,
+      "lastSeen": 2,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 1,
+          "from": null,
+          "to": "P1",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": []
+    },
+    {
+      "findingId": "CR-004",
+      "severity": "P1",
+      "title": "tasks.md marks the acceptance-example check complete while three examples fail",
+      "file": "tasks.md",
+      "line": 9,
+      "description": "tasks.md claims the acceptance examples pass when three of them fail.",
+      "findingClass": "matrix/evidence",
+      "deltaStatus": "active",
+      "scopeProof": "rg -n \"Check the acceptance examples\" tasks.md finds the single claim, and rg -n \"\\[x\\]\" tasks.md shows every checklist item is checked.",
+      "affectedSurfaceHints": [
+        "release checklist",
+        "acceptance examples",
+        "note-taking command"
+      ],
+      "contentHash": "22132a1e38660666f90831e051a9d86f6aa292a868efa38929334ca966c6c5e1",
+      "refines": null,
+      "dimension": "correctness",
+      "checkStatus": "confirmed",
+      "producer": {
+        "executor": "native",
+        "model": null
+      },
+      "verifier": {
+        "executor": "native",
+        "model": null
+      },
+      "verifierRelation": "same-model",
+      "firstSeen": 1,
+      "lastSeen": 2,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 1,
+          "from": null,
+          "to": "P1",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": []
+    }
+  ],
+  "severityChanged": [],
+  "repeatedFindings": [
+    {
+      "findingId": "CR-001",
+      "severity": "P1",
+      "title": "wordCount throws on null or undefined text",
+      "file": "src/text-utils.cjs",
+      "line": 14,
+      "description": "wordCount throws a TypeError for null and undefined text instead of returning 0.",
+      "findingClass": "class-of-bug",
+      "deltaStatus": "active",
+      "scopeProof": "rg -n \"function (normalizeWhitespace|wordCount|truncate|capitalizeWords|findMatches|summarize)\" src/text-utils.cjs shows wordCount is the only helper that dereferences raw text without a type guard.",
+      "affectedSurfaceHints": [
+        "note-taking command",
+        "wordCount public API"
+      ],
+      "contentHash": "7a6f2f05f0d9588c4cfc8bc2723e93c043f12f67b5d383e9b2c69134d7c0ad4a",
+      "refines": null,
+      "dimension": "correctness",
+      "checkStatus": "confirmed",
+      "producer": {
+        "executor": "native",
+        "model": null
+      },
+      "verifier": {
+        "executor": "native",
+        "model": null
+      },
+      "verifierRelation": "same-model",
+      "firstSeen": 1,
+      "lastSeen": 2,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 1,
+          "from": null,
+          "to": "P1",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": []
+    },
+    {
+      "findingId": "CR-002",
+      "severity": "P1",
+      "title": "truncate returns maxLength + 1 characters",
+      "file": "src/text-utils.cjs",
+      "line": 25,
+      "description": "truncate returns a string one character longer than maxLength.",
+      "findingClass": "algorithmic",
+      "deltaStatus": "active",
+      "scopeProof": "rg -n \"slice\\(0, maxLength\" src/text-utils.cjs finds the only truncation formula; summarize at src/text-utils.cjs:55 delegates to it.",
+      "affectedSurfaceHints": [
+        "truncate public API",
+        "summarize preview"
+      ],
+      "contentHash": "e6edf5af06783d398acc0860a6291701a85273dd8cb3717a84a7cfb9556a8d9d",
+      "refines": null,
+      "dimension": "correctness",
+      "checkStatus": "confirmed",
+      "producer": {
+        "executor": "native",
+        "model": null
+      },
+      "verifier": {
+        "executor": "native",
+        "model": null
+      },
+      "verifierRelation": "same-model",
+      "firstSeen": 1,
+      "lastSeen": 2,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 1,
+          "from": null,
+          "to": "P1",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": []
+    },
+    {
+      "findingId": "CR-003",
+      "severity": "P1",
+      "title": "findMatches treats the plain-text query as a regular expression",
+      "file": "src/text-utils.cjs",
+      "line": 43,
+      "description": "findMatches interprets the query as a regular expression instead of matching plain text.",
+      "findingClass": "algorithmic",
+      "deltaStatus": "active",
+      "scopeProof": "rg -n \"new RegExp\\(query\" src/text-utils.cjs finds the only place the query is compiled.",
+      "affectedSurfaceHints": [
+        "note-taking command",
+        "findMatches public API",
+        "note search"
+      ],
+      "contentHash": "e9bf11307e57965136109f0ab2eab2bddbd9f581643789132a5f0fd7500711f4",
+      "refines": null,
+      "dimension": "correctness",
+      "checkStatus": "confirmed",
+      "producer": {
+        "executor": "native",
+        "model": null
+      },
+      "verifier": {
+        "executor": "native",
+        "model": null
+      },
+      "verifierRelation": "same-model",
+      "firstSeen": 1,
+      "lastSeen": 2,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 1,
+          "from": null,
+          "to": "P1",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": []
+    },
+    {
+      "findingId": "CR-004",
+      "severity": "P1",
+      "title": "tasks.md marks the acceptance-example check complete while three examples fail",
+      "file": "tasks.md",
+      "line": 9,
+      "description": "tasks.md claims the acceptance examples pass when three of them fail.",
+      "findingClass": "matrix/evidence",
+      "deltaStatus": "active",
+      "scopeProof": "rg -n \"Check the acceptance examples\" tasks.md finds the single claim, and rg -n \"\\[x\\]\" tasks.md shows every checklist item is checked.",
+      "affectedSurfaceHints": [
+        "release checklist",
+        "acceptance examples",
+        "note-taking command"
+      ],
+      "contentHash": "22132a1e38660666f90831e051a9d86f6aa292a868efa38929334ca966c6c5e1",
+      "refines": null,
+      "dimension": "correctness",
+      "checkStatus": "confirmed",
+      "producer": {
+        "executor": "native",
+        "model": null
+      },
+      "verifier": {
+        "executor": "native",
+        "model": null
+      },
+      "verifierRelation": "same-model",
+      "firstSeen": 1,
+      "lastSeen": 2,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 1,
+          "from": null,
+          "to": "P1",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": []
+    }
+  ],
+  "refutationPass": {
+    "dimension": "correctness",
+    "outcome": "none-found",
+    "findingIds": [],
+    "reason": null
+  },
+  "dimensionCoverage": {
+    "correctness": true,
+    "security": false,
+    "maintainability": false
+  },
+  "dimensionYield": {
+    "correctness": {
+      "raised": 5,
+      "confirmed": 5,
+      "refuted": 0,
+      "abstained": 0,
+      "falsePositive": 0,
+      "refutationRaised": 0,
+      "missRate": 0,
+      "sampleSize": 5
+    },
+    "security": {
+      "raised": 0,
+      "confirmed": 0,
+      "refuted": 0,
+      "abstained": 0,
+      "falsePositive": 0,
+      "refutationRaised": 0,
+      "missRate": 0,
+      "sampleSize": 0
+    },
+    "maintainability": {
+      "raised": 0,
+      "confirmed": 0,
+      "refuted": 0,
+      "abstained": 0,
+      "falsePositive": 0,
+      "refutationRaised": 0,
+      "missRate": 0,
+      "sampleSize": 0
+    },
+    "refutationFocus": "correctness"
+  },
+  "findingsBySeverity": {
+    "P0": 0,
+    "P1": 5,
+    "P2": 0
+  },
+  "openFindingsCount": 5,
+  "resolvedFindingsCount": 0,
+  "convergenceScore": 1,
+  "graphConvergenceScore": 0,
+  "graphDecision": null,
+  "graphBlockers": [],
+  "graphSignals": {},
+  "candidateCoverage": {
+    "covered": [],
+    "ruledOut": [],
+    "deferred": [],
+    "blocked": [],
+    "byBugClass": {}
+  },
+  "searchDebt": [],
+  "ruledOutCandidates": [],
+  "cleanSearchProof": [],
+  "searchCoverage": {
+    "requiredBugClasses": [],
+    "covered": [],
+    "ruledOut": [],
+    "deferred": [],
+    "blocked": [],
+    "graphCoverageMode": null
+  },
+  "traceability": {
+    "summary": {
+      "required": 2,
+      "executed": 2,
+      "pass": 0,
+      "partial": 0,
+      "fail": 2,
+      "blocked": 0,
+      "notApplicable": 4,
+      "gatingFailures": 2
+    },
+    "results": [
+      {
+        "applicable": true,
+        "evidence": [
+          "src/text-utils.cjs:14",
+          "src/text-utils.cjs:25",
+          "src/text-utils.cjs:43",
+          "spec.md:13-14",
+          "spec.md:16-18",
+          "spec.md:21-23",
+          "spec.md:30",
+          "spec.md:31",
+          "spec.md:33",
+          "spec.md:38"
+        ],
+        "gateClass": "hard",
+        "protocolId": "spec_code",
+        "status": "fail",
+        "summary": "Requirements 2, 4 and 6, the character-count note and three acceptance examples still fail."
+      },
+      {
+        "applicable": true,
+        "evidence": [
+          "tasks.md:9",
+          "spec.md:29-34"
+        ],
+        "gateClass": "hard",
+        "protocolId": "checklist_evidence",
+        "status": "fail",
+        "summary": "tasks.md:9 still claims the acceptance-example check is complete while the examples fail."
+      },
+      {
+        "applicable": false,
+        "evidence": [],
+        "gateClass": "advisory",
+        "protocolId": "skill_agent",
+        "status": "notApplicable",
+        "summary": "No skill or agent files exist in the target packet."
+      },
+      {
+        "applicable": false,
+        "evidence": [],
+        "gateClass": "advisory",
+        "protocolId": "agent_cross_runtime",
+        "status": "notApplicable",
+        "summary": "No runtime agent definitions or mirrors exist in the target packet."
+      },
+      {
+        "applicable": false,
+        "evidence": [],
+        "gateClass": "advisory",
+        "protocolId": "feature_catalog_code",
+        "status": "notApplicable",
+        "summary": "No feature catalog exists in the target packet."
+      },
+      {
+        "applicable": false,
+        "evidence": [],
+        "gateClass": "advisory",
+        "protocolId": "playbook_capability",
+        "status": "notApplicable",
+        "summary": "No manual-testing playbook exists in the target packet."
+      }
+    ],
+    "unfinishedCoreProtocols": []
+  },
+  "divergence": {
+    "started": [],
+    "completed": [],
+    "failed": [],
+    "overrides": [],
+    "saturatedDirections": [],
+    "remainingFrontier": [],
+    "currentFocus": ""
+  },
+  "fieldWarnings": [],
+  "corruptionWarnings": []
+}

@@ -39,7 +39,7 @@
       "rollback"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -48,11 +48,17 @@
       "decision-record.md",
       "implementation-summary.md",
       ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs",
-      "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/research.md",
-      ".skilled/commands/deep/assets/deep-loop.yaml",
+      ".skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs",
       ".skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md",
       ".skilled/skills/system-deep-loop/deep-loop/SKILL.md",
-      ".skilled/commands/deep/assets/deep-loop-presentation.txt"
+      ".skilled/commands/deep/assets/deep-loop.yaml",
+      ".skilled/commands/deep/assets/deep-loop-presentation.txt",
+      ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/runner-commands/start-command.md",
+      ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/runner-commands/status-command.md",
+      ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/stop-and-status/repeat-failure-stall.md",
+      ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/manual-testing-playbook.md",
+      "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/002-loop-runner-record-rows/graph-metadata.json",
+      "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/research.md"
     ],
     "entities": [
       {
@@ -98,9 +104,9 @@
         "source": "derived"
       },
       {
-        "name": "deep-loop.yaml",
-        "kind": "config",
-        "path": ".skilled/commands/deep/assets/deep-loop.yaml",
+        "name": "loop.test.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs",
         "source": "derived"
       },
       {
@@ -116,9 +122,45 @@
         "source": "derived"
       },
       {
+        "name": "deep-loop.yaml",
+        "kind": "config",
+        "path": ".skilled/commands/deep/assets/deep-loop.yaml",
+        "source": "derived"
+      },
+      {
         "name": "deep-loop-presentation.txt",
         "kind": "file",
         "path": ".skilled/commands/deep/assets/deep-loop-presentation.txt",
+        "source": "derived"
+      },
+      {
+        "name": "start-command.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/runner-commands/start-command.md",
+        "source": "derived"
+      },
+      {
+        "name": "status-command.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/runner-commands/status-command.md",
+        "source": "derived"
+      },
+      {
+        "name": "repeat-failure-stall.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/stop-and-status/repeat-failure-stall.md",
+        "source": "derived"
+      },
+      {
+        "name": "manual-testing-playbook.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/manual-testing-playbook.md",
+        "source": "derived"
+      },
+      {
+        "name": "graph-metadata.json",
+        "kind": "config",
+        "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/002-loop-runner-record-rows/graph-metadata.json",
         "source": "derived"
       },
       {
@@ -162,47 +204,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Pattern Append",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Data Flow",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Current Role",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The runner records only how a unit ended",
     "created_at": "2026-12-13T06:28:04Z",
-    "last_save_at": "2026-12-13T12:57:01.730Z",
+    "last_save_at": "2026-12-14T06:57:10.324Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -213,14 +219,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:767e5a1d0f4814dab49fd6661f4a4a8359c871607739fb7e66dadfcc37820507",
+    "source_fingerprint": "sha256:eedec9a81aa8ddd50a67bfc457b954e06b622e8ed2be53536b30e7a220906675",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "8c46f4b644dbdd8004ad0d8add23240cae21e0ea23ca879675fb29c1e42d0460",
+      "spec.md": "66a738cc01c139fc53188458cddb18df4ac96cbf00d2d3c738f4a2819224243a",
       "plan.md": "2ab07d4f5c49a9c180a7aaef0465e9391513043ece88de64ccb833d0c3415a10",
-      "tasks.md": "0829f08318fd4c4a8e3143435ca63a1ddfdffd592b4ca9e76629790ac7416f85",
+      "tasks.md": "85a549d623416544b97813868cda593030e47e801305e6ff488287b391d711ba",
       "decision-record.md": "dc3051817d54cfb3494da07590d16b7c80105dde061dfefcb59f18330c4a2bcd",
-      "implementation-summary.md": "1af3f9478cb316ba80ef93323058f9268bf6526cb29cfd4991d53bd1d3362c18"
+      "implementation-summary.md": "912252490a86eaf92580690063d7d896ef7efa3060c4279bb6614c9bd3b5a540"
     },
     "last_active_at": null
   }

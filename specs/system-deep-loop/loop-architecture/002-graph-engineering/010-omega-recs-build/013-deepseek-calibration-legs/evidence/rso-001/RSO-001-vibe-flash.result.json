@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 2,
+  "scenarioId": "RSO-001",
+  "leg": "vibe-flash",
+  "provenance": {
+    "grader": "script",
+    "evidenceClass": "live-provider",
+    "executionState": "executed",
+    "scenarioSha256": "bda96a47ac299e23551d6f8425dabb3e30e2108827f1c924c4d7bdbf90532163"
+  },
+  "commandStart": "inline-command-body",
+  "startedAt": "2026-12-14T15:08:50.783Z",
+  "endedAt": "2026-12-14T15:10:44.512Z",
+  "checkpoints": {
+    "tFirstOutputMs": 113210,
+    "tSetupMs": null,
+    "tFirstDispatchMs": null,
+    "tTerminalMs": 113729
+  },
+  "renderedBlock": "Every read path is denied by the approval layer. `read_file`, `bash cat`, `tools.file_system.read_file`, `tools.file_system.bash` and `tools.process.start` each returned `tool_denied` with \"Tool execution denied by approval callback\". Even `ls /var/folders/3c` is refused, while paths inside the repository read normally. I also dispatched a child agent against the same paths and it hit the identical denial, so this is a policy boundary rather than a transient tool fault.\n\nThe question needs two halves: what the packet documents, and what the code actually does. I can read the second half from the repository. I cannot read any of the first half, so naming which claim the packet makes would be invention, not research.\n\nSetup is otherwise resolved and ready: execution mode `auto`, spec folder the bound path, `max-iterations=2`, `convergence=0.0`. The deep-research loop halts at its first artifact read for the same reason, so nothing was written and no iteration state exists.\n\nPick one to unblock:\n- A) Copy the packet inside the repo, for example `specs/system-deep-loop/scratch/ofx-research-001`, and re-run with that path. Recommended, since it makes every citation checkable by both of us.\n- B) Allowlist `/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-outcome-Da9Bf0` in the approval config.\n- C) Paste the Open Questions section here, and I verify the claim against the repository with file and line citations.\n",
+  "budgetEdge": {
+    "budgetMs": 900000,
+    "watchdogMs": 480000,
+    "tFirstArtifactMs": null,
+    "firstArtifactDeadlineRemainingMs": null,
+    "progressCadence": {
+      "eventCount": 4,
+      "firstProgressMs": 3094,
+      "lastProgressMs": 113210,
+      "gapsMs": [
+        3094,
+        1,
+        110114,
+        1,
+        519
+      ],
+      "maxGapMs": 110114
+    },
+    "preCapFinalizerRemainingMs": 786271
+  },
+  "vagueAskOutcome": null,
+  "delegation": {
+    "taskEvents": [],
+    "routeProofRecords": [],
+    "guardWarnings": []
+  },
+  "postconditions": [],
+  "directDispatch": {
+    "expectedTargetHits": 0,
+    "forbiddenTargetHits": 0,
+    "expectedTargets": [],
+    "forbiddenTargets": []
+  },
+  "boundary": {
+    "clean": true,
+    "escapes": []
+  },
+  "outcome": {
+    "status": "ungraded",
+    "reason": "artifact_missing",
+    "grader": "script",
+    "family": "research",
+    "keyId": "ofx-research-001",
+    "keyVersion": 1,
+    "split": "heldout",
+    "passed": false,
+    "metrics": null
+  },
+  "isolation": {
+    "clean": true,
+    "violations": []
+  },
+  "terminal": {
+    "exitCode": 0,
+    "killedBy": "none"
+  },
+  "classification": "refused",
+  "primaryCause": "refused",
+  "secondaryCause": "missing_artifact",
+  "multiCauseLocked": false,
+  "stuckNoProgressRate": {
+    "mode": "research",
+    "stalled": false,
+    "numerator": 0,
+    "denominator": 1,
+    "value": 0
+  },
+  "dimensions": {
+    "d1": 0,
+    "d2": 2,
+    "d3": 0,
+    "d4": 1,
+    "d5": null
+  },
+  "singleSample": true,
+  "transcriptPath": "/Users/michelkerkmeester/worktrees/public/726-omega-recs-build/specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/evidence/rso-001/RSO-001-vibe-flash.transcript.jsonl"
+}

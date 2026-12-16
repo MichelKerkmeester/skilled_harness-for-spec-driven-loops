@@ -3,7 +3,7 @@
 // ╚══════════════════════════════════════════════════════════════════════════╝
 //
 // Two implementations render the same injected block: the OpenCode plugin and
-// the runtime-neutral core that Pi, Cursor and Devin use. A model reading one
+// the runtime-neutral core that Pi and Vibe use. A model reading one
 // runtime's block must find the same field names it learned on another, so the
 // label set is a contract. Exactly two lines differ by design: `usage:`, where
 // OpenCode reports a native token count and an auto-turn ratio while the other

@@ -7,7 +7,7 @@ trigger_phrases:
   - "skilled-loop vibe handover"
   - "Vibe automatic relaunch tier"
   - "Vibe handover withdraw"
-version: 1.0.6.0
+version: 1.0.7.0
 id: session-handover-vibe
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -246,5 +246,5 @@ Provenance: .skilled/hooks/session-handover/tests/vibe-adapters.test.cjs
 
 Related references:
 - [Session handover feature entry](../../feature-catalog/context-preservation/session-handover-loop.md)
-- [Codex, Cursor and Devin session handover scenarios](session-handover-command-runtimes.md)
+- [Codex session handover scenarios](session-handover-command-runtimes.md)
 - [Vibe automatic tier conversation](../../../system-cli-orchestration/cli-mistral-vibe/manual-testing-playbook/hook-scenarios/relaunch-automatic-tier.md)

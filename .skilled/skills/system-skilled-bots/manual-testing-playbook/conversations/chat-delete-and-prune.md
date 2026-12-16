@@ -1,7 +1,7 @@
 ---
 title: "BOT-116 -- Chat delete removes one conversation and prune removes only the old ones"
-description: "This scenario validates the conversations for `BOT-116`. It holds two shell conversations and seeds one 400 days old, proves `--prune` refuses a missing or bad day count with exit 2 before anything is removed and a bot run may not prune, then removes only the old conversation with `--older-than 30` and one named conversation with `--delete`, on the stub executor and on pi GLM 5.3 Flash."
-version: 1.0.6.0
+description: "This scenario validates the conversations for `BOT-116`. It holds two shell conversations and seeds one 400 days old, proves `--prune` refuses a missing or bad day count with exit 2 before anything is removed and a bot run may not prune, then removes only the old conversation with `--older-than 30` and one named conversation with `--delete`, on the stub executor and on pi DeepSeek V4.1 Flash."
+version: 1.0.7.0
 ---
 
 # BOT-116 -- Chat delete removes one conversation and prune removes only the old ones
@@ -44,7 +44,7 @@ Operators run the exact prompt and command sequence for `BOT-116` and confirm th
 
 > **The transport's local stand-in.** `standin` runs `runtime/tests/fixtures/chat-standin.ts`, which links one chat and feeds each typed line through the transport's own inbound path with the platform replaced in process, so no call leaves loopback and no chat account is needed. It prints `conversation=<id>`, `requests=<n>` and one `chat-hears=<text>` line per reply queued for the chat. The run itself is the real `bots drain`.
 
-> **Two executors.** Run the block once as it stands (`VARIANT=stub`), where `pbots` puts the shipped test executor first on PATH and every run answers `stub done`, and once with `VARIANT=external`, where the bot declares `runtime: {kind: cli-pi, model: glm-5.3-flash}` and `sandbox: read-only`, the cli-pi builder composes `llmgateway/glm-5.3-flash`, and each drain is one short model call. The external run keeps `HOME`, because `pi` reads its llmgateway login from there; the two checks before the first send must print a path and `1`, or the external run is a SKIP naming the missing login.
+> **Two executors.** Run the block once as it stands (`VARIANT=stub`), where `pbots` puts the shipped test executor first on PATH and every run answers `stub done`, and once with `VARIANT=external`, where the bot declares `runtime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}` and `sandbox: read-only`, the cli-pi builder composes `opencode-go/deepseek-v4.1-flash`, and each drain is one short model call. The external run keeps `HOME`, because `pi` reads its opencode-go login from there; the two checks before the first send must print a path and `1`, or the external run is a SKIP naming the missing login.
 
 ### Commands
 
@@ -63,7 +63,7 @@ git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
 printf '.skilled/skills/.state/*/*\n' > "$W/skilled/.gitignore"
 printf '{"identity": "local/bots-playbook", "stateRoot": "%s"}\n' "$W/state" > "$W/checkout/bots/config.json"
 if [ "$VARIANT" = external ]; then
-  printf -- '---\nid: pb-chat\ntrigger: {kind: manual}\nruntime: {kind: cli-pi, model: glm-5.3-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {timeoutSeconds: 120}\n---\nYou are a test chat bot. Answer the newest chat message in one short sentence, using the earlier lines of the conversation when the message refers back to them. Do not run tools or edit files.\n' > "$W/checkout/bots/pb-chat/BOT.md"
+  printf -- '---\nid: pb-chat\ntrigger: {kind: manual}\nruntime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {timeoutSeconds: 120}\n---\nYou are a test chat bot. Answer the newest chat message in one short sentence, using the earlier lines of the conversation when the message refers back to them. Do not run tools or edit files.\n' > "$W/checkout/bots/pb-chat/BOT.md"
 else
   printf -- '---\nid: pb-chat\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\ndelivery: local-only\n---\nAnswer the newest chat message in one short sentence.\n' > "$W/checkout/bots/pb-chat/BOT.md"
 fi
@@ -71,7 +71,7 @@ git -C "$W/checkout" -c user.email=playbook@example.invalid -c user.name=playboo
 git -C "$W/checkout" -c user.email=playbook@example.invalid -c user.name=playbook commit -q --no-verify -m "chat world"
 if [ "$VARIANT" = external ]; then
   command -v pi; echo "pi: exit=$?"
-  pi --list-models glm-5.3-flash 2>/dev/null | grep -c '^llmgateway'; echo "models: exit=$?"
+  pi --list-models deepseek-v4.1-flash 2>/dev/null | grep -c '^opencode-go'; echo "models: exit=$?"
   pbots() { PATH="$(dirname "$NODE"):$(dirname "$(command -v pi)"):/usr/bin:/bin" "$NODE" "$BOTS_CLI" "$@" --repo "$W/checkout" --skilled-tree "$W/skilled"; }
 else
   pbots() { HOME="$W/acct" PATH="$STUB_DIR:$(dirname "$NODE"):/usr/bin:/bin" "$NODE" "$BOTS_CLI" "$@" --repo "$W/checkout" --skilled-tree "$W/skilled"; }
@@ -137,7 +137,7 @@ Both sends, the first list, every refusal line with its exit, the file count, th
 
 - **Pass**: every refusal exits 2 before any remove, the in-run prune is refused, and the prune and the delete remove exactly what they name.
 - **Fail**: a refused prune removes a file, a bot run prunes, a fresh conversation is pruned, or a delete removes the wrong conversation.
-- **Skip**: only when node, git or the runtime dependencies are missing, when the recursion guard failed a run, which a drain or a chat send reports as a failed run and never as exit 3, or, for the external variant, when `pi` or its llmgateway login is missing, naming that blocker.
+- **Skip**: only when node, git or the runtime dependencies are missing, when the recursion guard failed a run, which a drain or a chat send reports as a failed run and never as exit 3, or, for the external variant, when `pi` or its opencode-go login is missing, naming that blocker.
 
 ### Failure Triage
 

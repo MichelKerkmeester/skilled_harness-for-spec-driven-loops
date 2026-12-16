@@ -67,8 +67,6 @@ function runnerEnvironment(fixture) {
     HOME: fixture.homeDir,
     CLAUDE_PROJECT_DIR: fixture.repoRoot,
     CODEX_PROJECT_DIR: fixture.repoRoot,
-    CURSOR_PROJECT_DIR: fixture.repoRoot,
-    DEVIN_PROJECT_DIR: fixture.repoRoot,
     SYSTEM_NATIVE_MCP_ADVISORY_DISABLED: '0',
     SYSTEM_HOOKS_DISABLED: '0',
   };
@@ -104,12 +102,6 @@ test('scans each runtime project config shape and filters internal servers', (t)
     '.codex/config.toml',
     '[mcp_servers.code_mode]\ncommand = "node"\n[mcp_servers.codex_extra]\ncommand = "node"\nurl = "https://example.test/mcp"\n[mcp_servers.codex_extra.env]\nTOKEN = "DO_NOT_READ"\nurl = "https://ignored.example/mcp"\n[mcp_servers."quoted-name"]\ncommand = "node"\n',
   );
-  writeJson(fixture.repoRoot, '.cursor/mcp.json', {
-    mcpServers: { code_mode: { command: 'node' }, cursor_extra: { command: 'node' } },
-  });
-  writeJson(fixture.repoRoot, '.devin/mcp_config.json', {
-    mcpServers: { code_mode: { command: 'node' }, devin_extra: { command: 'node' } },
-  });
   writeJson(fixture.repoRoot, '.pi/mcp.json', {
     mcpServers: { code_mode: { command: 'node' }, pi_extra: { command: 'node' } },
   });
@@ -118,8 +110,6 @@ test('scans each runtime project config shape and filters internal servers', (t)
     claude: ['claude_root', 'claude_shared', 'claude_second'],
     opencode: ['opencode_json', 'opencode_jsonc'],
     codex: ['codex_extra', 'quoted-name'],
-    cursor: ['cursor_extra'],
-    devin: ['devin_extra'],
     pi: ['pi_extra'],
   };
 
@@ -161,19 +151,14 @@ test('reads Claude top-level and current-project user servers', (t) => {
   assert.ok(findings.every((finding) => finding.scope === 'user'));
 });
 
-test('reads documented user files, including the Devin user file', (t) => {
+test('reads documented Codex, OpenCode and Pi user files', (t) => {
   const fixture = makeFixture(t);
   writeText(fixture.homeDir, '.codex/config.toml', '[mcp_servers.codex_user]\ncommand = "node"\n');
-  writeJson(fixture.homeDir, '.cursor/mcp.json', { mcpServers: { cursor_user: { command: 'node' } } });
   writeJson(fixture.homeDir, '.config/opencode/opencode.json', { mcp: { opencode_user: { type: 'local' } } });
   writeJson(fixture.homeDir, '.pi/agent/mcp.json', { mcpServers: { pi_user: { command: 'node' } } });
-  writeJson(fixture.homeDir, '.config/devin/mcp_config.json', { mcpServers: { devin_user: { transport: 'http', url: 'https://example.test/mcp' } } });
-  writeJson(fixture.homeDir, '.devin/mcp_config.json', { mcpServers: { devin_undocumented: { command: 'node' } } });
 
   for (const [runtime, expected] of [
     ['codex', 'codex_user'],
-    ['devin', 'devin_user'],
-    ['cursor', 'cursor_user'],
     ['opencode', 'opencode_user'],
     ['pi', 'pi_user'],
   ]) {
@@ -181,25 +166,6 @@ test('reads documented user files, including the Devin user file', (t) => {
     assert.deepEqual(findings.map((finding) => finding.server), [expected]);
     assert.equal(findings[0].scope, 'user');
   }
-  const devin = scan('devin', fixture)[0];
-  assert.equal(devin.file, '~/.config/devin/mcp_config.json');
-  assert.equal(devin.remote, true);
-});
-
-test('lets the uncommitted Devin local file override the shared one', (t) => {
-  const fixture = makeFixture(t);
-  writeJson(fixture.repoRoot, '.devin/mcp_config.json', {
-    mcpServers: { shared: { command: 'node' }, shared_only: { command: 'node' } },
-  });
-  writeJson(fixture.repoRoot, '.devin/mcp_config.local.json', {
-    mcpServers: { shared: { url: 'https://example.test/mcp' } },
-  });
-
-  const findings = scan('devin', fixture);
-  assert.deepEqual(findings.map(({ server, file, remote }) => ({ server, file, remote })), [
-    { server: 'shared', file: '.devin/mcp_config.local.json', remote: true },
-    { server: 'shared_only', file: '.devin/mcp_config.json', remote: false },
-  ]);
 });
 
 test('names the most specific manual when several manual names prefix a server', (t) => {
@@ -430,12 +396,9 @@ test('renders instruction-like server names as config data', () => {
 // 5. RUNNER TESTS
 // ─────────────────────────────────────────────────────────────────────────────
 
-test('runner prints Codex additionalContext and Cursor agent_message envelopes', (t) => {
+test('runner prints the Codex additionalContext envelope', (t) => {
   const fixture = makeFixture(t);
   writeText(fixture.repoRoot, '.codex/config.toml', '[mcp_servers.codex_runner_server]\ncommand = "node"\n');
-  writeJson(fixture.repoRoot, '.cursor/mcp.json', {
-    mcpServers: { cursor_runner_server: { command: 'node' } },
-  });
 
   const codex = spawnSync(process.execPath, [RUNNER_PATH, '--runtime', 'codex'], {
     cwd: fixture.repoRoot,
@@ -448,16 +411,6 @@ test('runner prints Codex additionalContext and Cursor agent_message envelopes',
   assert.equal(codexOutput.hookSpecificOutput.hookEventName, 'SessionStart');
   assert.match(codexOutput.hookSpecificOutput.additionalContext, /codex_runner_server/);
 
-  const cursor = spawnSync(process.execPath, [RUNNER_PATH, '--runtime', 'cursor'], {
-    cwd: fixture.repoRoot,
-    env: runnerEnvironment(fixture),
-    encoding: 'utf8',
-    timeout: 5000,
-  });
-  assert.equal(cursor.status, 0, cursor.stderr);
-  const cursorOutput = JSON.parse(cursor.stdout);
-  assert.equal(cursorOutput.permission, 'allow');
-  assert.match(cursorOutput.agent_message, /cursor_runner_server/);
 });
 
 test('runner decline command writes one repository-local confirmation', (t) => {
@@ -478,9 +431,9 @@ test('runner decline command writes one repository-local confirmation', (t) => {
 test('home-relative and dot-prefixed config paths render unwithheld', () => {
   const advisory = renderAdvisory([
     { server: 'figma-remote', file: '~/.claude.json', scope: 'user', label: 'candidate', remote: false },
-    { server: 'linear', file: '.cursor/mcp.json', scope: 'project', label: 'candidate', remote: false },
+    { server: 'linear', file: '.runtime/mcp.json', scope: 'project', label: 'candidate', remote: false },
   ]);
   assert.match(advisory, /`~\/\.claude\.json`/);
-  assert.match(advisory, /`\.cursor\/mcp\.json`/);
+  assert.match(advisory, /`\.runtime\/mcp\.json`/);
   assert.doesNotMatch(advisory, /withheld/);
 });

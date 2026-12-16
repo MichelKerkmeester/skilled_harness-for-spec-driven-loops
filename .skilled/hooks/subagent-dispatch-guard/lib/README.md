@@ -14,7 +14,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-`lib/` holds the runtime-neutral policy that the Task Dispatch adapters load. `subagent-dispatch-guard.cjs` is the only module here. An adapter hands it the dispatch it intercepted, then surfaces the returned decision in its own protocol. Cursor's own proxy, `../cursor/task-dispatch-guard.mjs`, spawns the Claude adapter instead of loading the core.
+`lib/` holds the runtime-neutral policy that the Task Dispatch adapters load. `subagent-dispatch-guard.cjs` is the only module here. An adapter hands it the dispatch it intercepted, then surfaces the returned decision in its own protocol.
 
 Current state:
 
@@ -36,8 +36,7 @@ An adapter that loads the core enters at `evaluateDispatch`. The mode check read
 
 ┌─────────────────────────────────┐
 │ Runtime adapters                │
-│ claude, devin, dsh, pi,         │
-│ opencode and vibe               │
+│ claude, pi, opencode and vibe   │
 └─────────────────────────────────┘
                │ evaluateDispatch(request)
                ▼
@@ -168,11 +167,6 @@ node --check .skilled/hooks/subagent-dispatch-guard/lib/subagent-dispatch-guard.
 Expected result: no output and exit 0.
 
 ```bash
-node --test .skilled/hooks/subagent-dispatch-guard/tests/dsh-task-dispatch-guard.test.mjs
-```
-
-Expected result: the run exits 0 and the summary shows `pass 2` and `fail 0`. The parity test compares the core's decision with the DSH adapter's on one unknown identity. The throw test asserts the adapter allows and logs when its core throws.
-
 The [Claude adapter suite](../../../../.opencode/plugins/tests/claude-task-dispatch-guard.test.cjs) drives the core through the hook process. It prints `claude-task-dispatch-guard.test.cjs: all assertions passed` and exits 0.
 
 ---
@@ -180,8 +174,6 @@ The [Claude adapter suite](../../../../.opencode/plugins/tests/claude-task-dispa
 ## 7. RELATED
 
 - [Task Dispatch Guard](../README.md): the concern overview, including its runtime table.
-- [Task Dispatch Guard tests](../tests/README.md): the DSH adapter suite.
 - [Claude adapter](../claude/task-dispatch-guard.cjs): one adapter over this core.
-- [DSH adapter](../dsh/task-dispatch-guard.mjs): the bundle adapter the parity test drives.
 - [shared switch resolver](../../shared/README.md): the kill-switch rules each adapter applies.
 - [hooks index](../../README.md): the hook coverage matrix and switch index.

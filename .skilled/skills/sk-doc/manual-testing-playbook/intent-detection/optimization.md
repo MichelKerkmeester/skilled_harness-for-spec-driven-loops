@@ -13,7 +13,7 @@ expected_leaf_resources:
     leaf_resource_id: references/optimization.md
   - workflow_mode: sk-create-quality-control
     leaf_resource_id: assets/llmstxt-templates.md
-version: 2.1.2.0
+version: 2.1.3.0
 ---
 
 # SD-016: OPTIMIZATION Intent Detection
@@ -95,7 +95,7 @@ Re-read `ROUTER.md` section 3 `INTENT_SIGNALS` / `RESOURCE_MAP` and intent keywo
 **Cross-CLI Variants**
 
 - **cli-opencode (gpt-5.5/high/fast)**: short-to-medium prompt; expect concise structured output naming both resources.
-- **cli-opencode (opencode-go/deepseek-v4-pro)**: invoke directly; expect concise output with both resource paths.
+- **cli-opencode (opencode-go/deepseek-v4.1-flash)**: invoke directly; expect concise output with both resource paths.
 
 **Success Criteria**
 

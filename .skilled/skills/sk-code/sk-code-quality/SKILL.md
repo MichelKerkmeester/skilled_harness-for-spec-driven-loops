@@ -138,7 +138,7 @@ The config's additions, such as a ticket prefix, reach the runner alone, so the 
 The write-time warning still applies every core rule, and it never blocks.
 `references/quality-config.md` holds the key's rules.
 
-The write-time warning is one adapter of the shared router in `.skilled/hooks/post-edit-quality/`, which runs after every edit through one adapter per runtime (Claude Code, Codex, Devin, Cursor, Pi and OpenCode) and reports findings before the model's next turn.
+The write-time warning is one adapter of the shared router in `.skilled/hooks/post-edit-quality/`, which runs after every edit through one adapter per runtime (Claude Code, Codex, Pi and OpenCode) and reports findings before the model's next turn.
 The pre-commit block can be bypassed for one commit with `SPECKIT_SKIP_COMMENT_HYGIENE=1 git commit`, and the CI block re-checks every PR to main, which `--no-verify` cannot skip.
 The live `.skilled/scripts/git-hooks/pre-commit` also runs the agent-mirror-sync gate and other repository gates, independent of comment hygiene, documented in `.skilled/scripts/git-hooks/README.md`.
 The older `scripts/hooks/claude-posttooluse.sh` is a compatibility helper kept for direct tests. It is not an installed hook.

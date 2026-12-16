@@ -8,7 +8,7 @@ trigger_phrases:
   - "coverage graph script exit codes"
 importance_tier: important
 contextType: implementation
-version: 1.4.7.0
+version: 1.4.11.0
 ---
 
 # Deep Loop Runtime Script Interface Contract
@@ -83,24 +83,26 @@ The matrix above is the `classifyExitCode` set in `scripts/lib/cli-guards.cjs`, 
 | Script | Exit codes |
 |---|---|
 | `convergence.cjs`, `query.cjs`, `status.cjs`, `upsert.cjs` | The 0/1/2/3 matrix. A failed `convergence.cjs --record-blocked-stop` exits with the append gateway's code, or 1 when the record step throws, after the decision is printed. |
-| `fanout-run.cjs` | 0 when every lineage succeeded, 2 when some failed and 3 when all failed. `--stop` exits 2 when a lineage survived or a stop was refused. A thrown error goes through the 0/1/2/3 matrix, so 3 means either input validation or all lineages failed. A forwarded signal exits 130 for `SIGINT`, 129 for `SIGHUP` and 143 for `SIGTERM`. |
+| `fanout-run.cjs` | 0 when every lineage succeeded, 2 when some failed and 3 when all failed. `--stop` exits 2 when a lineage survived or a stop was refused. `--preempt` exits 3 for a missing label, a label that fails the lineage label pattern or a label that is not live, and writes nothing in each case. A thrown error goes through the 0/1/2/3 matrix, so 3 means either input validation or all lineages failed. A forwarded signal exits 130 for `SIGINT`, 129 for `SIGHUP` and 143 for `SIGTERM`. |
 | `fanout-merge.cjs`, `loop-lock.cjs` | 3 on input validation, 1 on any other error. Neither uses the classifier, so neither exits 2. |
 | `append-mode-event.cjs` | 2 when authority is denied, the cutover binding cannot be resolved or the gateway refuses the append, such as a reused key with other content. 1 when the event JSON cannot be read or on a runtime error, 3 on input validation. A signal ends the re-exec with 130 for `SIGINT` and 143 for `SIGTERM`. |
 | `append-state-record.cjs` | 2 for a missing, flag-shaped or surplus target. 1 for an escaping target, an empty record, invalid JSON or a refused iteration record. |
-| `dispatch-iteration.cjs` | 64 for a usage error, an unknown or `native` executor, a missing executor binary or an artifact dir outside the git worktree. 3 when the recursion guard refuses the dispatch. Otherwise the executor's own exit status. |
+| `dispatch-iteration.cjs` | 64 for a usage error, an unknown or `native` executor, a missing executor binary or an artifact dir outside the git worktree. 3 when the recursion guard refuses the dispatch. 75 when a research dispatch is refused before any receipt because `--max-dispatch-attempts` or `--max-retries-per-focus` is used up, after `retry_limit_exceeded` is printed to stderr. Otherwise the executor's own exit status. |
 | `divergent-pivot.cjs` | 64 for a usage error, 1 for any other thrown error. |
 | `iteration-graph-upsert.cjs` | 64 for a usage error. 0 when the iteration has no graph events and no finding rows. Otherwise the exit status of `upsert.cjs`, with 1 when it has none. |
 | `loop-heartbeat.cjs` | 64 for a usage error. |
 | `run-now-sentinel.cjs` | 64 for a usage error. Otherwise the status of `append-mode-event.cjs` draining the staged events, raised to 1 when staging failed and the drain returned 0. |
+| `run-index.cjs` | 0 when the subcommand ran. 2 for a usage error, which is an unknown subcommand, an unknown flag, a flag the subcommand does not read, a repeated flag, a missing required flag, a `--limit` that is not a non-negative integer or a `--since` that is not an ISO-8601 timestamp. 2 also when the index cannot be read. |
 | `reduce-state.cjs` | 2 on state corruption. 3 on a bad argument, a missing spec folder, input validation or any other reducer failure. |
 | `workflow-steps.cjs` | 2 for an unknown subcommand, a failing step program and a gateway refusal during `replay-legacy-review`. 1 when `prior-lineage` cannot read an existing old config. See the source for each step's own paths. |
 | `verify-iteration.cjs` | 2 for a usage error, 1 when the iteration fails verification. |
 | `review-verdict.cjs`, `terminal-gates.cjs`, `frontier-admit.cjs` | 2 on any error. |
 | `synthesis-closeout.cjs` | 2 when a research synthesis fails its completeness invariant, 1 on any other error. |
 | `score-fanout-pairs.cjs` | 2 for a usage error, a missing `--out` or a pair sheet or labels file that cannot be written, read or parsed. 1 for any other thrown error. |
+| `state-log-index.cjs` | 0 for every status `check` reports and for a `record` it could not write, which prints a note instead of failing. 1 when the state log cannot be read. 2 for a usage error. |
 | `codex-dispatch.cjs` | 2 for an unknown option, 1 when the Codex dispatch returns a non-zero status. |
 | `check-contract-drift.cjs` | 2 when drift is found, 1 on a script error. |
-| `check-documentation-drift.cjs` | 1 when checks report errors. 2 for an unknown option or a fatal facts error. |
+| `check-documentation-drift.cjs` | 1 when checks report errors. 2 for an unknown option or a fatal facts error. The facts run also takes `--wiring`, which prints one entry per library domain with its first caller, `--claims`, which prints each marked count with its current value, and `--fix`, which rewrites a marked fence body from its source. |
 | `check-direct-append.cjs` | 2 when the legacy file is missing, the watermark is unreadable or a direct append is detected. 1 for a bad argument or a runtime error. A signal ends the re-exec with 130 for `SIGINT` and 143 for `SIGTERM`. |
 | `check-protocol-append-sites.cjs`, `check-projection-coverage.cjs` | 2 on violations or an unknown option, 1 on a script error. |
 | `check-ledger-stem-producers.cjs` | 2 on violations, 1 on a bad argument or a script error. |
@@ -163,6 +165,16 @@ Additional args: `--read-only`.
 Workflow-facing fields: `schemaVersion`, `rowCount`, counts, breakdowns, signals.
 
 Behavior: Reports clean empty state with null signals when no nodes exist.
+
+### run-index.cjs
+
+Source: `.skilled/skills/system-deep-loop/runtime/scripts/run-index.cjs`
+
+Subcommands: `list [--since <iso>] [--spec-folder <path>] [--status <value>] [--limit <n>]` and `append --status <value> --loop-type <type> --runner <fanout|single|loop> --spec-folder <path> [--run-id <id>] [--stop-reason <reason>] [--pid <pid>] [--lock-path <path>]`. `append` takes the run id of a `loop` runner from the packet's first `loop-state.jsonl` timestamp when `--run-id` is absent, and refuses to run without it for the other two runners.
+
+Workflow-facing fields: `path`, `runs` and `skipped_lines` for `list`; `path`, `row` and `written` for `append`.
+
+Behavior: One row per run event, appended in a single write to `.skilled/skills/.state/deep-loop/run-index.jsonl` under the git toplevel, or to `DEEP_LOOP_RUN_INDEX` when set. `trigger` comes from `SKILLED_BOT_RUN_ID` when the run fires inside a bot. `list` folds by `run_id`, keeps the latest finished row, prints newest first and narrows the set with its four filters.
 
 ---
 

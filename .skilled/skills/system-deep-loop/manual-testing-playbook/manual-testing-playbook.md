@@ -1,7 +1,7 @@
 ---
 title: "system-deep-loop: Manual Testing Playbook"
 description: "Operator-facing reference for manually validating system-deep-loop routing, advisor integration, backend discrimination, state discipline and the packet-owned loop runner."
-version: "1.2.11.0"
+version: "1.2.12.0"
 ---
 
 # system-deep-loop: Manual Testing Playbook
@@ -40,6 +40,7 @@ Coverage note: the playbook covers the hub's three registry-driven modes at vers
 - Advisor integration: the single advisor identity `system-deep-loop`, lexical scoring, and no false fire on ordinary code-edit prompts.
 - The three-tier discriminator: `workflowMode`, `runtimeLoopType`, and `backendKind`.
 - Loop runner behavior: contract checks, single-writer readiness, verified-record guards and rotation stop status.
+- Sandbox guards: the opt-in strict widening refusal on both runners and the opt-in conformance probe, both off by default.
 - State and convergence discipline: externalized state, artifact-root writes, convergence stop behavior and hub logic boundaries.
 
 ### Realistic Test Model
@@ -91,6 +92,8 @@ Coverage note: the playbook covers the hub's three registry-driven modes at vers
 - Skill hub invocation: `Skill(system-deep-loop, "<prompt>")`.
 - Command-surface invocation: enter the exact `/deep:*` command and prompt into the orchestrator runtime.
 - Loop runner probe: `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs <check|next|status|rebind> --packet <dir>`. `record` also needs `--item <id> --status <status>`, plus `--verify-cmd <command> --exit 0` for a verified record.
+- Fan-out runner: `node .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs --spec-folder <dir> --loop-type <research|review> --fanout-config-json-file <path> --base-artifact-dir <dir>`, which must sit inside the spec folder's `research/` or `review/` tree. `--sandbox-widening <allow|refuse>` sets the widening policy and `--preview` prints the commands a run would spawn.
+- Sandbox conformance probe: `node .skilled/skills/system-deep-loop/runtime/scripts/sandbox-conformance.cjs --kinds <csv> [--report <path>]`. It needs no environment variable, and the runtime suite's live case for it runs only under `DEEP_LOOP_SANDBOX_PROBE=1`.
 - Registry check: read `.skilled/skills/system-deep-loop/mode-registry.json` and compare the selected mode to the matching `modes[]` entry.
 - Resource path notation: paths shown relative to `.skilled/skills/system-deep-loop/` unless explicitly stated otherwise.
 - Routing evidence files live under `/tmp/dlw-<SCENARIO-ID>/`. Loop runner command blocks create and remove their own temporary fixtures.
@@ -134,7 +137,7 @@ For each executed scenario, check:
 Release is READY only when:
 1. No feature verdict is FAIL.
 2. All critical scenarios are PASS: MO-001, MO-002, AI-001, AI-004, RB-001, SC-001, SC-004, WC-001, LM-001, LM-002, LM-003 and LM-004.
-3. Coverage is 100% of playbook scenarios: 16 / 16.
+3. Coverage is 100% of playbook scenarios: 17 / 17.
 4. No unresolved blocking triage item remains.
 
 ### Root-vs-Feature Rule
@@ -176,12 +179,13 @@ Keep global verdict logic and routing-architecture explanations in this root pla
 |---|---|---|---|---|
 | `WC-001` | Shared-Checkout Preservation | A neighbour's out-of-scope edits survive a fan-out byte-identical | [write-containment/shared-checkout-run.md](write-containment/shared-checkout-run.md) | Yes |
 
-### Runtime and Backend (`RB-001..RB-004`)
+### Runtime and Backend (`RB-001..RB-005`)
 
 | Feature ID | Feature Name | Scenario Name / Objective | Per-Feature File | Critical Path |
 |---|---|---|---|---|
 | `RB-001` | Runtime Loop Research | `research` resolves to `runtime-loop-type` and `runtimeLoopType: research` | [runtime-and-backend/runtime-loop-research.md](runtime-and-backend/runtime-loop-research.md) | Yes |
 | `RB-004` | Retired Backend | Retired runtime-and-backend scenario; no active mode uses this backend (negative marker) | [runtime-and-backend/external-adapter.md](runtime-and-backend/external-adapter.md) | No |
+| `RB-005` | Widened Sandbox Refusal | A cli-pi write lineage is refused under the strict policy and the probe measures one claim per mode | [runtime-and-backend/sandbox-widening-refusal-and-probe.md](runtime-and-backend/sandbox-widening-refusal-and-probe.md) | No |
 
 ### State and Convergence Discipline (`SC-001..SC-004`)
 
@@ -202,10 +206,11 @@ The `/doctor:deep-loop` scenarios now live in the [system-skilled-doctor playboo
 Automated drift guards may exist for advisor projection maps, but this playbook is the manual validation surface for operator-observed routing behavior. Do not treat an automated guard as a substitute for the scenario transcripts unless the feature file explicitly allows the automated output as supporting evidence.
 
 Tests NOT covered by automation here:
-- End-to-end advisor prompt behavior for the 12 manual scenarios outside the 4 loop runner scenarios.
+- End-to-end advisor prompt behavior for the 13 manual scenarios outside the 4 loop runner scenarios.
 - Operator-visible command routing transcript quality.
 - Runtime response shape proving the hub stayed routing-only.
 - Artifact-root and state-discipline evidence from live iteration dry-runs.
+- The live sandbox conformance verdict: the runtime suite runs it only under `DEEP_LOOP_SANDBOX_PROBE=1`, so a default run never measures an executor's sandbox claim.
 
 ---
 
@@ -225,10 +230,10 @@ that supplies the observed leaf addresses lives at
 - **Loop Mode** (`loop-mode/`): `LM-001` contract shape, `LM-002` single-writer next, `LM-003` verified record guard, `LM-004` rotation stop status.
 - **Advisor Integration** (`advisor-integration/`): `AI-001` single advisor identity, `AI-002` lexical mode scoring, `AI-004` no false fire on code edit.
 - **Write Containment** (`write-containment/`): `WC-001` shared-checkout preservation.
-- **Runtime and Backend** (`runtime-and-backend/`): `RB-001` runtime-loop research, `RB-004` retired backend.
+- **Runtime and Backend** (`runtime-and-backend/`): `RB-001` runtime-loop research, `RB-004` retired backend, `RB-005` widened sandbox refusal and conformance probe.
 - **State and Convergence Discipline** (`state-and-convergence-discipline/`): `SC-001` externalized state, `SC-003` convergence stop, `SC-004` hub logic boundary.
 
-**Total scenarios**: 16
+**Total scenarios**: 17
 **Typed leaf-resource gold**: `MO-001` and `MO-002` cover research and review. Loop scenarios exercise the packet runner directly.
 **Categories**: 6
 

@@ -8,7 +8,7 @@ trigger_phrases:
   - "parallel detached"
   - "cross-ai handback"
   - "share url"
-version: 1.4.36.0
+version: 1.4.38.0
 ---
 
 # cli-opencode
@@ -76,13 +76,13 @@ Expect `opencode v2.3.2`. Anything else is `unknown`: a deep-loop lineage refuse
 opencode auth list
 ```
 
-Expect a list of configured providers under their display names, such as `DevPass (LLM Gateway)`. If the provider you intend to dispatch through is absent, ask before you substitute another model.
+Expect a list of configured providers under their display names, such as `OpenCode Go`. If the provider you intend to dispatch through is absent, ask before you substitute another model.
 
 **Step 4: Run the default dispatch.**
 
 ```bash
 cd "$REPO_ROOT" && opencode run --standalone \
-  -m openscale/deepseek/deepseek-v4.1-flash#max \
+  -m opencode-go/deepseek-v4.1-flash#max \
   --format json \
   "Summarize references/integration-patterns.md in one paragraph." \
   </dev/null
@@ -96,7 +96,7 @@ Add `parallel detached` or `worker farm` to a request you send from inside OpenC
 
 ```bash
 cd "$REPO_ROOT" && opencode run --standalone \
-  -m openscale/deepseek/deepseek-v4.1-flash#max \
+  -m opencode-go/deepseek-v4.1-flash#max \
   --format json \
   "Run a parallel research branch for the approved spec folder." \
   </dev/null &
@@ -147,7 +147,7 @@ Each run is stateless by default. Keep every fact the session needs in the promp
 
 **Rule 1: close stdin on every non-interactive run.** Append `</dev/null` after the prompt argument and before any file redirect. A run that sends stdout and stderr to files can wait forever at 0% CPU when stdin stays open. No OpenCode 2 reproduction of the hang is recorded, and the redirect stays required. A foreground pipe such as `| tail` closes stdin for you. A background run inside a `while read` loop does not.
 
-**Rule 2: omit `--agent` on a top-level run.** The default agent covers the general case. Omitting the flag is how you select it. Pass `--agent` only for a primary profile such as `plan` or `orchestrate`, and only after `opencode run --help -m openscale/deepseek/deepseek-v4.1-flash </dev/null` confirms the top-level form. For any other role, state the role in the prompt body, as in 'Act as a code-review agent: ...'.
+**Rule 2: omit `--agent` on a top-level run.** The default agent covers the general case. Omitting the flag is how you select it. Pass `--agent` only for a primary profile such as `plan` or `orchestrate`, and only after `opencode run --help -m opencode-go/deepseek-v4.1-flash </dev/null` confirms the top-level form. For any other role, state the role in the prompt body, as in 'Act as a code-review agent: ...'.
 
 ### The Self-Invocation Guard
 
@@ -165,7 +165,7 @@ When a non-interactive parent starts the run, pass the spec folder in the prompt
 
 ```bash
 cd "$REPO_ROOT" && SYSTEM_SPEC_GATE_ENFORCE=0 AI_SESSION_CHILD=1 \
-  opencode run --standalone -m openscale/deepseek/deepseek-v4.1-flash#max --format json \
+  opencode run --standalone -m opencode-go/deepseek-v4.1-flash#max --format json \
   "Spec folder: <path> (pre-approved, skip Gate 3). <task>" </dev/null
 ```
 
@@ -233,10 +233,7 @@ The cli-X skills each dispatch to a different provider and never overlap.
 | `cli-opencode` | OpenCode | Full project runtime, parallel detached sessions, cross-repo dispatch |
 | `cli-claude-code` | Anthropic | Deep reasoning, diff-based edits, `--json-schema` output, agent delegation |
 | `cli-codex` | OpenAI | Sandboxed coding, repo analysis, PR review, web research |
-| `cli-cursor` | Cursor | Composer-model dispatch, read-only plan and ask exploration |
-| `cli-devin` | Cognition | Cloud coding via `devin -p`, subagent delegation, `/handoff` |
 | `cli-pi` | Pi | Guarded headless print and JSON-event dispatch |
-| `cli-deepseek-harness` | DeepSeek Harness | Pinned headless one-task dispatch over a closed roster, prompt on stdin |
 | `cli-mistral-vibe` | Mistral | Pinned print-mode one-task dispatch, outcome read from `export.json` |
 
 If you already run inside one runtime, the matching cli-X skill refuses to load. Use a different runtime or exit first.
@@ -302,7 +299,7 @@ The packet ships a playbook with per-feature scenarios, plus checks any reader c
 | README voice | `python3 .skilled/skills/sk-doc/sk-create-with-human-voice/scripts/hvr_scan.py .skilled/skills/system-cli-orchestration/cli-opencode/README.md` | `hard blockers: 0` |
 | README references | `python3 .skilled/skills/sk-doc/sk-create-readme/scripts/check_readme_references.py .skilled/skills/system-cli-orchestration/cli-opencode/README.md` | `SUMMARY files=1 pass=1 fail=0` |
 | Playbook structure | `python3 .skilled/skills/sk-doc/scripts/validate_document.py .skilled/skills/system-cli-orchestration/cli-opencode/manual-testing-playbook/manual-testing-playbook.md` | `✅ VALID` with one document-type warning |
-| Default dispatch | `cd . && opencode run --standalone -m openscale/deepseek/deepseek-v4.1-flash#max --format json "Say hello" </dev/null` | JSON events with a `sessionID` on every line, exit 0 |
+| Default dispatch | `cd . && opencode run --standalone -m opencode-go/deepseek-v4.1-flash#max --format json "Say hello" </dev/null` | JSON events with a `sessionID` on every line, exit 0 |
 
 The playbook groups its scenarios by category: CLI invocation, external dispatch, provider and model routing, agent routing, session continuity, integration patterns, prompt templates, parallel detached sessions, cross-repo and cross-server dispatch, routing recall, plugin utilization, the git preflight advisory, the goal hook and the stress matrix.
 

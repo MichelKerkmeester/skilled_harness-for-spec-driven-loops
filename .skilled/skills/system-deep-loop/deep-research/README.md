@@ -8,7 +8,7 @@ trigger_phrases:
   - "iterative research"
   - "autonomous research"
   - "/deep:research"
-version: 1.14.31.0
+version: 1.14.36.0
 ---
 
 # deep-research
@@ -65,6 +65,7 @@ Expected output: the loop stops at the six-round cap or when the legal-stop gate
 
 **Step 3: Rebuild the derived files.**
 
+<!-- verified-by: .skilled/skills/system-deep-loop/runtime/tests/unit/deep-research-reduce-state.vitest.ts -->
 ```bash
 node .skilled/skills/system-deep-loop/deep-research/scripts/reduce-state.cjs <spec-folder>
 ```
@@ -132,10 +133,12 @@ Every run keeps continuity under `{spec_folder}/research/`. A root spec writes t
 | `deep-research-config.json` | Workflow | Loop parameters and lineage. Read-only after init, apart from the terminal status flip, an `--extend=N` rewrite and the derived expansive budget. A fan-out run writes it in `step_fanout_root_config` |
 | `deep-research-state.jsonl` | Append gateway | Config record, iteration records and typed events |
 | `deep-research-strategy.md` | Reducer | Key questions, next focus, what worked and what failed |
-| `findings-registry.json` | Reducer | Question state, key findings, ruled-out directions and blocked-stop history |
-| `deep-research-dashboard.md` | Reducer | Iteration table, trend, dead ends and active risks |
+| `findings-registry.json` | Reducer | Question state, key findings, ruled-out directions, blocked-stop history and the `evidenceIntegrity` block of drifted and `quote_not_found` citations, tier-ordered findings and contaminated iterations |
+| `deep-research-dashboard.md` | Reducer | Iteration table, trend, dead ends, active risks and the Citation Integrity and Evidence Contamination warning sections |
 | `iterations/iteration-NNN.md` | Agent | One round of cited findings |
 | `deltas/iter-NNN.jsonl` | Agent | The structured delta for that round |
+| `evidence/iter-NNN.json` | Capture step | The runner-computed sidecar for one accepted iteration: citation hashes and statuses, the seal, read coverage, finding oracle kinds and trust tiers and the evidence-use declaration |
+| `source-snapshots/iter-NNN/` | Agent, then capture | The leaf-written page copies behind URL citations, truncated at 256 KB, redacted and rewritten in place before hashing, with the root gitignored |
 | `research.md` | Workflow | The canonical synthesis of the run |
 | `resource-map.md` | Workflow | The optional evidence-derived map of cited files |
 | `.deep-research-pause` | Operator | The pause sentinel checked before each dispatch |
@@ -144,7 +147,7 @@ Every run keeps continuity under `{spec_folder}/research/`. A root spec writes t
 | `frontier-focus.txt` | Workflow | The one-line focus the workflow writes before each dispatch for `frontier-admit.cjs block --focus-file`, absent on a default run |
 | `frontier-graph-events.json` | Workflow | The frontier graph events each expansive iteration mirrors into the coverage graph, absent on a default run |
 
-The workflow owns the config and the synthesis. The agent writes its iteration file and delta, plus any progressive synthesis contribution the config allows. The reducer owns the strategy sections and the registry. It redraws the dashboard. Because every artifact is on disk, a crashed run resumes from the packet files.
+The workflow owns the config and the synthesis. The agent writes its iteration file and delta, plus any progressive synthesis contribution the config allows. The capture step writes the evidence sidecar, masks the narrative and redacts the snapshots it hashes. The reducer owns the strategy sections and the registry. It redraws the dashboard. Because every artifact is on disk, a crashed run resumes from the packet files.
 
 ### Convergence
 
@@ -261,12 +264,12 @@ The skill ships a feature catalog and a manual testing playbook. The checks belo
 
 ### Manual Testing Playbook
 
-`manual-testing-playbook/manual-testing-playbook.md` holds 74 deterministic scenarios across 9 categories. The playbook states the global preconditions, and each scenario names its expected signals and its verdict rule. Release readiness depends on complete coverage and no unresolved blocking contradiction.
+`manual-testing-playbook/manual-testing-playbook.md` holds 77 deterministic scenarios across 9 categories. The playbook states the global preconditions, and each scenario names its expected signals and its verdict rule. Release readiness depends on complete coverage and no unresolved blocking contradiction.
 
 | Check | Result |
 |---|---|
 | README structure | `python3 .skilled/skills/sk-doc/scripts/validate_document.py .skilled/skills/system-deep-loop/deep-research/README.md --type readme` prints `✅ VALID` and `Total issues: 0` |
-| Workflow script paths | `bash .skilled/skills/system-deep-loop/deep-research/scripts/verify-yaml-script-paths.sh` prints `PASS checked 27 script references across 2 workflow YAMLs` |
+| Workflow script paths | `bash .skilled/skills/system-deep-loop/deep-research/scripts/verify-yaml-script-paths.sh` prints `PASS checked 38 script references across 2 workflow YAMLs` |
 | Packet contract parity | `deep-research-contract-parity.vitest.ts` checks that the primary docs name the canonical state log, the findings registry, the pause sentinel and `completed-continue`, and that both runtime mirrors name all of them except the pause sentinel |
 | Manual scenarios | Every scenario in the playbook returns PASS |
 
@@ -299,7 +302,7 @@ The skill ships a feature catalog and a manual testing playbook. The checks belo
 | [`assets/prompt-pack-iteration.md.tmpl`](./assets/prompt-pack-iteration.md.tmpl) | Per-round prompt template dispatched to the agent |
 | [`assets/runtime-capabilities.json`](./assets/runtime-capabilities.json) | Declared capability manifest checked at runtime |
 | [`feature-catalog/`](./feature-catalog/) | 30 features across four categories |
-| [`manual-testing-playbook/`](./manual-testing-playbook/) | 74 scenarios with expected signals and verdict rules |
+| [`manual-testing-playbook/`](./manual-testing-playbook/) | 77 scenarios with expected signals and verdict rules |
 | [`behavior-benchmark/`](./behavior-benchmark/) | Behavior benchmark for the command surface under realistic prompts |
 | [`research.md`](../../../commands/deep/research.md) | The command entry that resolves setup and loads the workflow |
 | [`deep-research.yaml`](../../../commands/deep/assets/deep-research.yaml) | The workflow that owns init, dispatch, convergence and synthesis |
@@ -311,6 +314,8 @@ allow-ref research/research.md | a research packet writes it inside its own spec
 allow-ref research.md | the workflow writes it inside a run's research packet
 allow-ref findings-registry.json | the reducer creates it inside a run's research packet
 allow-ref iterations/iteration-NNN.md | a round writes it inside a run's research packet
+allow-ref evidence/iter-NNN.json | the capture step writes it inside a run's research packet
+allow-ref source-snapshots/iter-NNN/ | the leaf writes page copies there, and the capture step rewrites them, inside the run's research packet
 allow-ref frontier-seed.json | the seed step of an expansive run writes it inside the run's research packet
 allow-ref frontier-focus.txt | the block step of an expansive run reads the focus line from inside the run's research packet
 allow-ref frontier-graph-events.json | the graph upsert of an expansive run writes it inside the run's research packet

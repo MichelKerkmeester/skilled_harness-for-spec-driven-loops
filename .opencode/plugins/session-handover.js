@@ -183,7 +183,10 @@ function queueNudge(state, sessionID, fillTokens, windowTokens, directory) {
     return;
   }
 
-  const ratio = contextUsage.fillRatio(fillTokens, windowTokens);
+  const ratio = contextUsage.fillRatio(
+    fillTokens,
+    contextUsage.capWindow(windowTokens, flagsConfig(), process.env),
+  );
   const threshold = nudge.relaunchThreshold(flagsConfig());
   state.pendingUsage = null;
   if (ratio < threshold) return;

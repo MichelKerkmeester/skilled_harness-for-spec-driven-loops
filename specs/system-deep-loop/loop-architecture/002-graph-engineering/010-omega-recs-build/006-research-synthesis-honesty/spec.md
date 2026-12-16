@@ -23,7 +23,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P2 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-13 |
 | **Branch** | `worktrees/726-omega-recs-build` |
 | **Parent Spec** | ../spec.md |
@@ -31,6 +31,8 @@ contextType: "implementation"
 | **Predecessor** | 005-citation-and-evidence-integrity |
 | **Successor** | 007-run-budgets-and-recovery |
 | **Handoff Criteria** | Every acceptance criterion is `Met`, the runtime vitest suites named in `plan.md` pass with no fewer tests than their baseline and strict validation prints `RESULT: PASSED` |
+
+**Closed at closeout:** The whole runtime suite is green: `npm test` printed `Test Files 251 passed | 1 skipped (252)` and `Tests 4633 passed | 15 skipped (4648)` at exit 0, above the 4258-test baseline and with no failed file. Every suite `plan.md` §5 names for this phase is green at or above its baseline, every acceptance criterion is `Met`, `tasks.md` T024 is closed, and strict validation prints `RESULT: PASSED`.
 <!-- /ANCHOR:metadata -->
 
 ---

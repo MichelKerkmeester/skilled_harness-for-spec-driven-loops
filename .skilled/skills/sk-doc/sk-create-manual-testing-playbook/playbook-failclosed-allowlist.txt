@@ -14,8 +14,6 @@
 # red build green — fix the package instead.
 .skilled/skills/system-cli-orchestration/cli-claude-code/manual-testing-playbook
 .skilled/skills/system-cli-orchestration/cli-codex/manual-testing-playbook
-.skilled/skills/system-cli-orchestration/cli-cursor/manual-testing-playbook
-.skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook
 .skilled/skills/system-cli-orchestration/cli-opencode/manual-testing-playbook
 .skilled/skills/system-cli-orchestration/cli-pi/manual-testing-playbook
 .skilled/skills/system-cli-orchestration/manual-testing-playbook

@@ -1,0 +1,112 @@
+{
+  "sessionId": "2026-12-15T01:27:12.000Z",
+  "parentSessionId": null,
+  "generation": 1,
+  "lineageMode": "new",
+  "continuedFromRun": null,
+  "terminalStop": null,
+  "status": "INITIALIZED",
+  "openFindings": [],
+  "resolvedFindings": [],
+  "blockedStopHistory": [],
+  "terminalGates": null,
+  "persistentSameSeverity": [],
+  "severityChanged": [],
+  "repeatedFindings": [],
+  "dimensionCoverage": {
+    "correctness": false,
+    "security": false,
+    "maintainability": false
+  },
+  "dimensionYield": {
+    "correctness": {
+      "raised": 0,
+      "confirmed": 0,
+      "refuted": 0,
+      "abstained": 0,
+      "falsePositive": 0,
+      "refutationRaised": 0,
+      "missRate": 0,
+      "sampleSize": 0
+    },
+    "security": {
+      "raised": 0,
+      "confirmed": 0,
+      "refuted": 0,
+      "abstained": 0,
+      "falsePositive": 0,
+      "refutationRaised": 0,
+      "missRate": 0,
+      "sampleSize": 0
+    },
+    "maintainability": {
+      "raised": 0,
+      "confirmed": 0,
+      "refuted": 0,
+      "abstained": 0,
+      "falsePositive": 0,
+      "refutationRaised": 0,
+      "missRate": 0,
+      "sampleSize": 0
+    },
+    "refutationFocus": "correctness"
+  },
+  "findingsBySeverity": {
+    "P0": 0,
+    "P1": 0,
+    "P2": 0
+  },
+  "openFindingsCount": 0,
+  "resolvedFindingsCount": 0,
+  "convergenceScore": 0,
+  "graphConvergenceScore": 0,
+  "graphDecision": null,
+  "graphBlockers": [],
+  "graphSignals": {},
+  "candidateCoverage": {
+    "covered": [],
+    "ruledOut": [],
+    "deferred": [],
+    "blocked": [],
+    "byBugClass": {}
+  },
+  "searchDebt": [],
+  "ruledOutCandidates": [],
+  "cleanSearchProof": [],
+  "searchCoverage": {
+    "requiredBugClasses": [],
+    "covered": [],
+    "ruledOut": [],
+    "deferred": [],
+    "blocked": [],
+    "graphCoverageMode": null
+  },
+  "traceability": {
+    "summary": {
+      "required": 0,
+      "executed": 0,
+      "pass": 0,
+      "partial": 0,
+      "fail": 0,
+      "blocked": 0,
+      "notApplicable": 0,
+      "gatingFailures": 0
+    },
+    "results": [],
+    "unfinishedCoreProtocols": [
+      "spec_code",
+      "checklist_evidence"
+    ]
+  },
+  "divergence": {
+    "started": [],
+    "completed": [],
+    "failed": [],
+    "overrides": [],
+    "saturatedDirections": [],
+    "remainingFrontier": [],
+    "currentFocus": ""
+  },
+  "fieldWarnings": [],
+  "corruptionWarnings": []
+}

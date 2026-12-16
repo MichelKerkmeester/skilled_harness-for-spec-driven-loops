@@ -6,7 +6,7 @@
 // 1. IMPORTS
 // ───────────────────────────────────────────────────────────────────
 
-import { randomBytes } from 'node:crypto';
+import { createHmac, randomBytes } from 'node:crypto';
 import { spawn, spawnSync } from 'node:child_process';
 import {
   closeSync,
@@ -22,6 +22,7 @@ import {
   statSync,
   writeFileSync,
 } from 'node:fs';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -29,6 +30,13 @@ import { fileURLToPath } from 'node:url';
 import type { ExecutorConfig, ExecutorKind } from './executor-config.js';
 import { appendJsonlRecord as appendJsonlRecordSafe, repairJsonlTail } from './jsonl-repair.js';
 import { deriveReceiptKey, signReceipt } from './receipt-crypto.js';
+
+// Credential shapes are held in one module, so the facts a receipt signs are masked by the
+// same table that masks a narrative, a state row and a mode event.
+const require = createRequire(import.meta.url);
+const { redactJsonStrings } = require('./secret-redaction.cjs') as {
+  redactJsonStrings: (value: unknown) => unknown;
+};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. TYPE DEFINITIONS
@@ -45,6 +53,11 @@ export const HOST_SESSION_EXECUTOR_ENV = 'SPECKIT_ALLOW_HOST_SESSION_EXECUTOR' a
 // a clean dispatch to the caller, so it exits distinctly from success (0) and from the
 // executor-missing fail-closed path, which the dispatcher reports as a usage error (64).
 export const RECURSION_GUARD_EXIT_CODE = 3;
+
+// A flag value the dispatch cannot honour is the operator's to correct, so it leaves with the
+// status the dispatcher gives a rejected flag. A throw instead reached that dispatcher's crash
+// path, where a mistyped key read as a runner bug and printed a stack.
+export const USAGE_EXIT_CODE = 64;
 
 export type DispatchFailureReason =
   | 'timeout'
@@ -87,12 +100,7 @@ const EXECUTOR_BINARY_BY_KIND: Partial<Record<ExecutorKind, string | readonly st
   'cli-codex': 'codex',
   'cli-claude-code': 'claude',
   'cli-opencode': 'opencode',
-  // 'agent' is an alias symlink to the same binary on this CLI, never the
-  // dispatch target — always resolve the canonical name.
-  'cli-cursor': 'cursor-agent',
-  'cli-devin': 'devin',
   'cli-pi': 'pi',
-  'cli-deepseek-harness': 'dsh',
   // A running Vibe shows as its Rust binary or its app server in the ancestor walk,
   // so every name it can appear under is listed rather than the launcher alone.
   'cli-mistral-vibe': ['vibe', 'vibe-rs', 'vibe-app-server'],
@@ -105,25 +113,13 @@ const EXECUTOR_SESSION_ENV_BY_KIND: Partial<Record<ExecutorKind, string>> = {
   'cli-codex': 'CODEX_SESSION_ID',
   'cli-claude-code': 'CLAUDE_CODE_SESSION_ID',
   'cli-opencode': 'OPENCODE_SESSION_ID',
-  // Confirmed live 2026-07-24: `cursor-agent -p` sets CURSOR_CONVERSATION_ID in
-  // its own subprocess env, matching the --output-format json `session_id` field.
-  'cli-cursor': 'CURSOR_CONVERSATION_ID',
 };
 
 const EXECUTOR_STATE_ENV_BY_KIND: Partial<Record<ExecutorKind, string[]>> = {
   'cli-codex': ['SPECKIT_CODEX_STATE_DIR', 'CODEX_HOME'],
   'cli-claude-code': ['SPECKIT_CLAUDE_CODE_STATE_DIR', 'CLAUDE_CODE_HOME', 'CLAUDE_HOME'],
   'cli-opencode': ['SPECKIT_OPENCODE_STATE_DIR', 'OPENCODE_HOME'],
-  // No CURSOR_HOME-style override is documented or present in `cursor-agent
-  // --help` (checked live) — only the repo-owned detection var is listed, never
-  // a fabricated CLI-native one.
-  'cli-cursor': ['SPECKIT_CURSOR_STATE_DIR'],
-  // `devin --help` exposes DEVIN_MODEL, DEVIN_PERMISSION_MODE, and DEVIN_SANDBOX
-  // only (checked live) — no DEVIN_HOME-style state-dir override exists, so the
-  // repo-owned detection var is the sole entry rather than a fabricated one.
-  'cli-devin': ['SPECKIT_DEVIN_STATE_DIR'],
   'cli-pi': ['SPECKIT_PI_STATE_DIR'],
-  'cli-deepseek-harness': ['SPECKIT_DEEPSEEK_HARNESS_STATE_DIR', 'DSH_HOME'],
   // Vibe reads its own home override, so an inherited VIBE_HOME is lineage state and not
   // a pass-through variable.
   'cli-mistral-vibe': ['SPECKIT_MISTRAL_VIBE_STATE_DIR', 'VIBE_HOME'],
@@ -133,10 +129,7 @@ const EXECUTOR_DEFAULT_HOME_DIR_BY_KIND: Partial<Record<ExecutorKind, string>> =
   'cli-codex': '.codex',
   'cli-claude-code': '.claude',
   'cli-opencode': '.opencode',
-  'cli-cursor': '.cursor',
-  'cli-devin': '.devin',
   'cli-pi': '.pi',
-  'cli-deepseek-harness': '.dsh',
   'cli-mistral-vibe': '.vibe',
 };
 
@@ -176,26 +169,8 @@ const EXECUTOR_ENV_PREFIXES_BY_KIND: Partial<Record<ExecutorKind, string[]>> = {
   'cli-codex': ['CODEX_', 'OPENAI_', 'AZURE_OPENAI_'],
   'cli-claude-code': ['CLAUDE_', 'CLAUDE_CODE_', 'ANTHROPIC_'],
   'cli-opencode': ['OPENCODE_'],
-  // Confirmed live: auth vars (CURSOR_API_KEY/CURSOR_AUTH_TOKEN/
-  // CURSOR_API_ENDPOINT) and subprocess env (CURSOR_CONVERSATION_ID/
-  // CURSOR_AGENT/CURSOR_INVOKED_AS/CURSOR_RIPGREP_PATH) all share this prefix.
-  'cli-cursor': ['CURSOR_'],
-  // Confirmed live: DEVIN_MODEL / DEVIN_PERMISSION_MODE / DEVIN_SANDBOX all
-  // share this prefix. No session-id env var is documented or observed, so
-  // cli-devin is deliberately absent from EXECUTOR_SESSION_ENV_BY_KIND rather
-  // than carrying a guessed name.
-  'cli-devin': ['DEVIN_'],
-  // Pi authenticates most providers from ~/.pi/agent/auth.json, a file, so they need no env
-  // pass-through. The exception is the config-only provider declared in .pi/models.json,
-  // llmgateway (DevPass). On a machine that keeps its key in the macOS Keychain, the provider's
-  // apiKey is a `!security` command that pi runs at request time, so no key variable is needed.
-  // On a machine still on an exported ${LLMGATEWAY_API_KEY}, the key keys on that env reference,
-  // so the prefix stays for it. That prefix is confirmed by an observed failure, not inferred by
-  // analogy: with it filtered out and the env-var setup in use, a fan-out dispatch reaches pi
-  // and dies on "No API key found for llmgateway" while the identical direct dispatch succeeds.
-  // Add a prefix here only with the same standard of evidence.
-  'cli-pi': ['LLMGATEWAY_'],
-  'cli-deepseek-harness': ['LLMGATEWAY_'],
+  // Pi authenticates its providers from ~/.pi/agent/auth.json or a Keychain `!security` command,
+  // so it needs no env pass-through prefix.
   // Vibe's provider key and its own runtime variables share this prefix; VIBE_HOME also
   // matches it, so the deny table below keeps an inherited home out.
   'cli-mistral-vibe': ['VIBE_'],
@@ -209,11 +184,8 @@ const EXECUTOR_ENV_KEYS_BY_KIND: Partial<Record<ExecutorKind, string[]>> = {
   // This variable switches the package to passive, and the cli-pi skill tells
   // dispatchers to set it, so the filter must not drop it on the way to the child.
   'cli-pi': ['PI_BLACKHOLE_PASSIVE'],
-  // DSH_HOME is absent on purpose: the runner gives every lineage a fresh home, and an
-  // inherited one would point a leaf at the operator's harness state.
-  'cli-deepseek-harness': ['OPENCODE_API_KEY'],
   // Vibe authenticates its provider with this one key; VIBE_HOME is absent on purpose,
-  // for the same reason DSH_HOME is.
+  // because the runner gives each lineage its own home.
   'cli-mistral-vibe': ['MISTRAL_API_KEY'],
 };
 
@@ -225,6 +197,11 @@ const EXECUTOR_ENV_DENY_KEYS_BY_KIND: Partial<Record<ExecutorKind, readonly stri
   // gives every lineage its own home.
   'cli-mistral-vibe': ['VIBE_HOME'],
 };
+
+// A grant reports the keys a child held a value for, so it is a property of the name rather
+// than of the kind: the kind filter has already decided which names reach the child, and a
+// name that says which credential it is can be reported without the value behind it.
+const CREDENTIAL_ENV_KEY_PATTERN = /(?:API_?KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL|PRIVATE_KEY)/i;
 
 // Two separate Mistral budgets stand behind one variable name: a key minted by the Vibe
 // browser sign-in bills the Vibe budget, and any other Mistral key bills the API budget.
@@ -276,9 +253,11 @@ type RunAuditedExecutorCommandInput = {
   // optional; the engine generates a filename-safe unique one when omitted.
   receiptDir?: string;
   dispatchId?: string;
-  // Keys a single-lineage branch must set on the child itself. The cli-deepseek-harness
-  // home and spec-folder marker are keys the per-kind allowlist drops on purpose, and the
-  // cli-opencode workspace-write deny replaces any inherited inline config. They are merged
+  // sha256 of the trimmed focus text this dispatch works on. INTENT only: the
+  // digest names the focus without putting the focus text into a receipt.
+  focusDigest?: string;
+  // Keys a single-lineage branch must set on the child itself. The cli-opencode
+  // workspace-write deny replaces any inherited inline config. These are merged
   // after the filter, so the value the caller names is the one the child sees. Another kind
   // that needs a key widens its allowlist instead. The allowed keys are those in DISPATCH_ENV_KEYS
   // for the kind and those the caller lists in the field below. Any other key is refused before a receipt is written or
@@ -288,6 +267,11 @@ type RunAuditedExecutorCommandInput = {
   // the bounded caller namespace the gate checks, so a key built from a bot-controlled name
   // cannot reach a child by being listed here.
   dispatchEnvKeys?: string[];
+  // The only credential keys this dispatch may hand the child. Every other credential name the
+  // kind filter admits is dropped, so a run can be limited to the keys its work needs. Unset
+  // keeps the whole kind filter, and a listed key the dispatch cannot carry at all is refused
+  // before the INTENT receipt rather than read as a narrower grant than the caller asked for.
+  envGrant?: string[];
   // The harness prints a JSON event stream the orchestrator never reads, so a caller can
   // keep that stream off the terminal and record only how many bytes it held.
   echoStdout?: boolean;
@@ -765,6 +749,13 @@ type ReceiptContext = {
   key: string;
   intentPath: string;
   completionPath: string;
+  attempt: number;
+  retryOf: string | null;
+};
+
+type ReceiptLineage = {
+  attempt: number;
+  retryOf: string | null;
 };
 
 function generateDispatchId(input: RunAuditedExecutorCommandInput): string {
@@ -797,14 +788,54 @@ function writeReceiptAtomic(receiptPath: string, record: object): void {
   renameSync(tmpPath, receiptPath);
 }
 
-function buildReceiptFacts(input: RunAuditedExecutorCommandInput): Record<string, unknown> {
-  return {
+// The receipt reports the environment the spawn is about to hand the child, so the receipt
+// and the spawn read this one build: a second copy of the expression would let a grant name
+// keys the child never received. The narrowing runs inside that build for the same reason.
+function dispatchEnvFor(input: RunAuditedExecutorCommandInput): Record<string, string | undefined> {
+  const dispatchEnv = {
+    ...buildExecutorDispatchEnv(input.executor, input.guardContext?.env ?? process.env),
+    ...input.dispatchEnv,
+  };
+  return input.envGrant === undefined ? dispatchEnv : narrowDispatchEnv(dispatchEnv, input.envGrant);
+}
+
+// A grant list is the whole credential set the child keeps, so every other credential name the
+// filter admitted goes. Keys outside that set stay: PATH and the caller's own markers are what
+// let the child run and find its work, and none of them is a secret worth refusing.
+function narrowDispatchEnv(
+  dispatchEnv: Record<string, string | undefined>,
+  grant: readonly string[],
+): Record<string, string | undefined> {
+  const narrowed: Record<string, string | undefined> = {};
+  for (const [key, value] of Object.entries(dispatchEnv)) {
+    if (!CREDENTIAL_ENV_KEY_PATTERN.test(key) || grant.includes(key)) {
+      narrowed[key] = value;
+    }
+  }
+  return narrowed;
+}
+
+function buildReceiptFacts(
+  input: RunAuditedExecutorCommandInput,
+  lineage: ReceiptLineage,
+  focusDigest?: string,
+): Record<string, unknown> {
+  const facts = {
     command: input.command,
     args: input.args,
     cwd: input.cwd,
     executor: buildExecutorAuditRecord(input.executor, input.lineageId),
     iteration: input.iteration,
+    attempt: lineage.attempt,
+    retryOf: lineage.retryOf,
+    envGrant: describeDispatchEnvGrant(getExecutorKind(input.executor), dispatchEnvFor(input), getRunMasterSecret()),
+    ...(focusDigest === undefined ? {} : { focusDigest }),
   };
+  // A model quotes what it was handed, so a fact can carry the key or the token its child
+  // read. The mask runs over the assembled facts, so INTENT and COMPLETION hold the same
+  // masked bytes and the intent binding still compares equal, and it runs before the record
+  // is signed, so the mac covers the bytes a reader sees.
+  return redactJsonStrings(facts) as Record<string, unknown>;
 }
 
 function buildReceiptRecord(
@@ -863,45 +894,61 @@ function tryWriteReceipt(
   }
 }
 
+// Filename of an archived attempt's receipt. The archive names and the retryOf
+// fact must agree, so both build the name here.
+function archivedReceiptName(dispatchId: string, attempt: number, phase: ReceiptPhase): string {
+  return `dispatch-${dispatchId}.attempt-${attempt}.${phase}.json`;
+}
+
 // A workflow re-dispatches a failed iteration under the same dispatch id, so the
 // retry's receipts would overwrite the only record of the first attempt's exit.
 // Earlier pairs move to `dispatch-<id>.attempt-<n>.*` names, keeping the base
 // names for the latest attempt, which is the pair validators read. A rename that
-// fails leaves the old pair in place to be overwritten, as before.
-function archivePriorAttempt(receiptDir: string, dispatchId: string): void {
+// fails leaves the old pair in place to be overwritten, as before. The returned
+// number is the archive slot the earlier pair now occupies, so the new receipts
+// can name the attempt they follow; null means there was no pair to archive.
+function archivePriorAttempt(receiptDir: string, dispatchId: string): number | null {
   const current = receiptPaths(receiptDir, dispatchId);
   if (!existsSync(current.intentPath) && !existsSync(current.completionPath)) {
-    return;
+    return null;
   }
   let attempt = 1;
-  while (existsSync(join(receiptDir, `dispatch-${dispatchId}.attempt-${attempt}.intent.json`))
-    || existsSync(join(receiptDir, `dispatch-${dispatchId}.attempt-${attempt}.completion.json`))) {
+  while (existsSync(join(receiptDir, archivedReceiptName(dispatchId, attempt, 'intent')))
+    || existsSync(join(receiptDir, archivedReceiptName(dispatchId, attempt, 'completion')))) {
     attempt += 1;
   }
+  let archived = false;
   for (const phase of ['intent', 'completion'] as const) {
     const from = phase === 'intent' ? current.intentPath : current.completionPath;
     if (!existsSync(from)) continue;
     try {
-      renameSync(from, join(receiptDir, `dispatch-${dispatchId}.attempt-${attempt}.${phase}.json`));
+      renameSync(from, join(receiptDir, archivedReceiptName(dispatchId, attempt, phase)));
+      archived = true;
     } catch {
       // Overwriting the old receipt is the pre-existing behaviour; never block a dispatch on it.
     }
   }
+  return archived ? attempt : null;
 }
 
 // Pre-dispatch: write the INTENT receipt (engine-signed, no child id yet). The
 // dispatch has not happened, so the facts carry only what the engine intends.
+// The first dispatch is attempt 1; a redispatch follows the attempt its earlier
+// pair was archived under, which is the lineage a reader follows backwards.
 function beginReceipt(input: RunAuditedExecutorCommandInput): ReceiptContext | null {
   if (!input.receiptDir) {
     return null;
   }
   const dispatchId = input.dispatchId ?? generateDispatchId(input);
   const key = deriveReceiptKey(getRunMasterSecret(), dispatchId);
-  archivePriorAttempt(input.receiptDir, dispatchId);
+  const archivedAttempt = archivePriorAttempt(input.receiptDir, dispatchId);
+  const attempt = archivedAttempt === null ? 1 : archivedAttempt + 1;
+  const retryOf = archivedAttempt === null ? null : archivedReceiptName(dispatchId, archivedAttempt, 'intent');
   const paths = receiptPaths(input.receiptDir, dispatchId);
-  const record = buildReceiptRecord('intent', dispatchId, buildReceiptFacts(input), key);
+  const facts = buildReceiptFacts(input, { attempt, retryOf }, input.focusDigest);
+  const record = buildReceiptRecord('intent', dispatchId, facts, key);
   tryWriteReceipt(input.stateLogPath, input.executor, input.iteration, 'intent', paths.intentPath, record, input.sessionId);
-  return { dispatchId, key, intentPath: paths.intentPath, completionPath: paths.completionPath };
+  return { dispatchId, key, intentPath: paths.intentPath, completionPath: paths.completionPath, attempt, retryOf };
 }
 
 // Post-dispatch: countersign a COMPLETION receipt with the facts the audited
@@ -921,7 +968,7 @@ function completeReceipt(
   completion: CompletionFacts,
 ): void {
   const facts = {
-    ...buildReceiptFacts(input),
+    ...buildReceiptFacts(input, { attempt: ctx.attempt, retryOf: ctx.retryOf }),
     childPid: completion.childPid,
     exitStatus: completion.exitStatus,
     signal: completion.signal,
@@ -1104,24 +1151,6 @@ export function validateExecutorDispatchAllowed(
     }
   }
 
-  // The switch does not reach this check: an inherited harness state env points a leaf at
-  // the operator's harness state, which is a lineage hazard, not a sign of the host session.
-  if (
-    kind === 'cli-deepseek-harness'
-    && (EXECUTOR_STATE_ENV_BY_KIND[kind] ?? [])
-      .some((name) => {
-        const value = env[name];
-        return typeof value === 'string' && value.trim() !== '';
-      })
-  ) {
-    return {
-      allowed: false,
-      layer: 'env',
-      reason: recursionReasonForLayer('env'),
-      detail: 'dsh state environment is set for cli-deepseek-harness',
-    };
-  }
-
   const statePaths = context.statePaths ?? getDefaultStatePaths(kind, env);
   if (!selfPresenceExempt && detectFromLockfile(kind, statePaths)) {
     return {
@@ -1187,6 +1216,30 @@ export function buildExecutorDispatchEnv(
   }
   nextEnv[CLI_DISPATCH_STACK_ENV] = [...splitDispatchStack(parentEnv[CLI_DISPATCH_STACK_ENV]), kind].join(':');
   return nextEnv;
+}
+
+/**
+ * Describe the credentials a dispatched child received, by key name only.
+ *
+ * A spawned child keeps whatever it was handed, so the engine cannot revoke a key and can
+ * only record which ones went out. The record names the keys and binds every granted value
+ * into one digest keyed by the per-process receipt key: a per-key value digest would confirm
+ * a guess at a leaked key, and this one covers the whole set at once. The keyed digest also
+ * makes the grant id unreproducible outside the process that wrote the receipt.
+ *
+ * @param kind - The executor kind the child ran as.
+ * @param dispatchEnv - The environment the child received, already filtered by kind.
+ * @param receiptKey - The per-process receipt key the grant id is keyed under.
+ * @returns The sorted credential key names and the hex grant id.
+ */
+export function describeDispatchEnvGrant(
+  kind: ExecutorKind,
+  dispatchEnv: Record<string, string | undefined>,
+  receiptKey: string,
+): { keys: string[]; grantId: string } {
+  const keys = Object.keys(dispatchEnv).filter((key) => CREDENTIAL_ENV_KEY_PATTERN.test(key)).sort();
+  const material = JSON.stringify([kind, keys.map((key) => [key, dispatchEnv[key] ?? ''])]);
+  return { keys, grantId: createHmac('sha256', receiptKey).update(material).digest('hex') };
 }
 
 /**
@@ -1519,11 +1572,10 @@ export function classifyExecutorUnavailable(stdout: string, stderr: string): str
 // and the caller namespace below are the only places that say which keys a caller may name. A kind with no
 // entry allows none: a caller that needs one widens this list for that kind first.
 const DISPATCH_ENV_KEYS: Readonly<Partial<Record<ExecutorKind, readonly string[]>>> = {
-  'cli-deepseek-harness': ['DSH_HOME', 'DSH_SPEC_FOLDER', 'SYSTEM_SPEC_GATE_DISABLED', 'AI_SESSION_CHILD'],
   'cli-opencode': ['OPENCODE_CONFIG_CONTENT'],
   // The Vibe builder names a lineage-local home, which the per-kind filter drops when
   // inherited, and turns off the session-start rebuild for a read-only lineage. A single
-  // iteration also names its packet and the child markers, as the harness does.
+  // iteration also names its packet and the child markers.
   'cli-mistral-vibe': [
     'VIBE_HOME',
     'SPECKIT_DIST_AUTO_REBUILD',
@@ -1554,6 +1606,26 @@ function assertDispatchEnvAllowed(input: RunAuditedExecutorCommandInput): void {
       throw new Error(`dispatchEnv key ${key} is not allowed for ${kind}`);
     }
   }
+}
+
+// A grant narrows the credentials a dispatch keeps, so a key this dispatch could never hand the
+// child is refused here instead of quietly missing from the env the receipt describes as the
+// whole grant. A key the dispatch sets itself counts as carried: the kind filter drops those on
+// purpose and the runner re-injects them. Returns the refusal to report, or null to go ahead.
+function envGrantRefusal(input: RunAuditedExecutorCommandInput): string | null {
+  const grant = input.envGrant;
+  if (grant === undefined) {
+    return null;
+  }
+  const kind = getExecutorKind(input.executor);
+  const allowed = DISPATCH_ENV_KEYS[kind] ?? [];
+  const named = input.dispatchEnvKeys ?? [];
+  for (const key of grant) {
+    if (!isAllowedExecutorEnvKey(key, kind) && !allowed.includes(key) && !named.includes(key)) {
+      return `envGrant key ${key} is outside the ${kind} kind filter`;
+    }
+  }
+  return null;
 }
 
 // The checks after a dispatch read at most this much of the end of the stdout file, so a
@@ -1607,8 +1679,9 @@ function echoStdoutFile(filePath: string): void {
  * them into typed dispatch_failure JSONL events.
  *
  * @param requested - Command input with executor config and state log path.
- * @returns 0 for executor outcomes (failures are logged, not thrown), or
- *   RECURSION_GUARD_EXIT_CODE when the recursion guard refused before spawn.
+ * @returns 0 for executor outcomes (failures are logged, not thrown),
+ *   RECURSION_GUARD_EXIT_CODE when the recursion guard refused before spawn, or
+ *   USAGE_EXIT_CODE when the grant names a key this dispatch cannot carry.
  */
 export function runAuditedExecutorCommand(requested: RunAuditedExecutorCommandInput): number {
   let input = requested;
@@ -1623,9 +1696,16 @@ export function runAuditedExecutorCommand(requested: RunAuditedExecutorCommandIn
   }
   input = applyHostSessionRelaxation(input, dispatchAllowed);
 
-  // A refused key must fail before the INTENT receipt, so no receipt records a dispatch
-  // whose environment the runner would not have allowed.
+  // A refused key, and a granted key the dispatch cannot carry, must fail before the INTENT
+  // receipt, so no receipt records a dispatch whose environment the runner would not allow.
   assertDispatchEnvAllowed(input);
+  // The grant names keys an operator typed, so a key this dispatch cannot carry leaves with the
+  // status a rejected flag gets rather than a stack that reads as a runner bug.
+  const grantRefusal = envGrantRefusal(input);
+  if (grantRefusal !== null) {
+    process.stderr.write(`${grantRefusal}\n`);
+    return USAGE_EXIT_CODE;
+  }
 
   // Pre-dispatch INTENT receipt (engine-signed, no child id yet). Null when the
   // caller did not opt into receipts.
@@ -1649,7 +1729,7 @@ export function runAuditedExecutorCommand(requested: RunAuditedExecutorCommandIn
         cwd: input.cwd,
         encoding: 'utf8',
         timeout: timeoutMs,
-        env: { ...buildExecutorDispatchEnv(input.executor, input.guardContext?.env ?? process.env), ...input.dispatchEnv },
+        env: dispatchEnvFor(input),
         stdio: ['pipe', stdoutFd, 'pipe'],
         maxBuffer: 10 * 1024 * 1024,
         ...(typeof input.input === 'string' ? { input: input.input } : {}),
@@ -1798,8 +1878,9 @@ export function runAuditedExecutorCommand(requested: RunAuditedExecutorCommandIn
  * child's process group so a timeout escalates SIGTERM to SIGKILL after the grace.
  *
  * @param requested - Command input with executor config and state log path.
- * @returns Promise resolving to 0 after the process completes, or
- *   RECURSION_GUARD_EXIT_CODE when the recursion guard refused before spawn.
+ * @returns Promise resolving to 0 after the process completes,
+ *   RECURSION_GUARD_EXIT_CODE when the recursion guard refused before spawn, or
+ *   USAGE_EXIT_CODE when the grant names a key this dispatch cannot carry.
  */
 export async function runAuditedExecutorCommandAsync(requested: RunAuditedExecutorCommandInput): Promise<number> {
   let input = requested;
@@ -1811,9 +1892,16 @@ export async function runAuditedExecutorCommandAsync(requested: RunAuditedExecut
   }
   input = applyHostSessionRelaxation(input, dispatchAllowed);
 
-  // A refused key must fail before the INTENT receipt, so no receipt records a dispatch
-  // whose environment the runner would not have allowed.
+  // A refused key, and a granted key the dispatch cannot carry, must fail before the INTENT
+  // receipt, so no receipt records a dispatch whose environment the runner would not allow.
   assertDispatchEnvAllowed(input);
+  // The grant names keys an operator typed, so a key this dispatch cannot carry leaves with the
+  // status a rejected flag gets rather than a stack that reads as a runner bug.
+  const grantRefusal = envGrantRefusal(input);
+  if (grantRefusal !== null) {
+    process.stderr.write(`${grantRefusal}\n`);
+    return USAGE_EXIT_CODE;
+  }
 
   // Pre-dispatch INTENT receipt (engine-signed, no child id yet).
   const receiptCtx = beginReceipt(input);
@@ -1846,7 +1934,7 @@ export async function runAuditedExecutorCommandAsync(requested: RunAuditedExecut
       child = spawn(input.command, input.args, {
         cwd: input.cwd,
         detached: process.platform !== 'win32',
-        env: { ...buildExecutorDispatchEnv(input.executor, input.guardContext?.env ?? process.env), ...input.dispatchEnv },
+        env: dispatchEnvFor(input),
         stdio: ['pipe', stdoutFd, 'pipe'],
       });
     } finally {

@@ -7,9 +7,8 @@
 // deadline, exits 0 and prints its fail-open output. A second group of tests
 // pins the payload path of the adapters that no other suite spawns; the goal,
 // Codex dispatch and Fable adapters already have payload suites of their
-// own (goal-cursor.test.mjs,
-// goal-devin.test.mjs, codex-shell-tool.test.mjs and the Fable subagent guard
-// test under .opencode/plugins/tests).
+// own (the goal adapter suites, the Codex shell-tool suite and the Fable
+// subagent guard test under .opencode/plugins/tests).
 // ───────────────────────────────────────────────────────────────────
 
 import assert from 'node:assert/strict';
@@ -25,28 +24,18 @@ const REPO_ROOT = path.resolve(HOOKS_ROOT, '..', '..');
 
 // The shared reader waits 3000 ms. A hook blocked on an open stdin cannot exit
 // before that, so the lower bound shows the hook reached the read at all; the
-// upper bound is the deadline plus room for start-up with eighteen processes
-// running at once; the kill timer only stops a regression from hanging the run.
+// upper bound is the deadline plus room for startup with the hooks running
+// concurrently; the kill timer only stops a regression from hanging the run.
 const EARLIEST_EXIT_MS = 2900;
 const LATEST_EXIT_MS = 8000;
 const KILL_AFTER_MS = 12000;
 
-const ALLOW = '{"permission":"allow"}';
-
 const HOOKS = [
   { id: 'decision-capture/claude', file: 'decision-capture/claude/decision-capture-posttooluse.mjs', failOpen: '' },
-  { id: 'decision-capture/devin', file: 'decision-capture/devin/decision-capture-posttooluse.mjs', failOpen: '' },
   { id: 'cli-dispatch/claude preflight', file: 'cli-dispatch/claude/dispatch-preflight-lint.mjs', failOpen: '' },
   { id: 'cli-dispatch/codex preflight', file: 'cli-dispatch/codex/dispatch-preflight-lint.mjs', failOpen: '' },
-  { id: 'cli-dispatch/cursor preflight', file: 'cli-dispatch/cursor/dispatch-preflight-lint.mjs', failOpen: ALLOW },
-  { id: 'cli-dispatch/devin preflight', file: 'cli-dispatch/devin/dispatch-preflight-lint.mjs', failOpen: '' },
   { id: 'cli-dispatch/claude audit', file: 'cli-dispatch/claude/dispatch-audit-posttooluse.mjs', failOpen: '' },
   { id: 'cli-dispatch/codex audit', file: 'cli-dispatch/codex/dispatch-audit-posttooluse.mjs', failOpen: '' },
-  { id: 'cli-dispatch/devin audit', file: 'cli-dispatch/devin/dispatch-audit-posttooluse.mjs', failOpen: '' },
-  { id: 'goal/cursor', file: 'goal/cursor/goal-inject.mjs', failOpen: ALLOW },
-  { id: 'goal/devin', file: 'goal/devin/goal-inject.mjs', failOpen: '{}' },
-  { id: 'mcp-route-guard/cursor', file: 'mcp-route-guard/cursor/mcp-route-guard.mjs', failOpen: ALLOW },
-  { id: 'subagent-dispatch-guard/cursor', file: 'subagent-dispatch-guard/cursor/task-dispatch-guard.mjs', failOpen: ALLOW },
   { id: 'subagent-dispatch-guard/claude fable', file: 'subagent-dispatch-guard/claude/fable-subagent-guard.mjs', failOpen: '' },
   { id: 'git-preflight/shared', file: 'git-preflight/shared/git-preflight-advisory.mjs', failOpen: '' },
   { id: 'git-message-gate/shared', file: 'git-message-gate/shared/git-message-gate.mjs', failOpen: '' },
@@ -126,7 +115,7 @@ function recordedAuditLine(projectDir) {
   return JSON.parse(fs.readFileSync(logPath, 'utf8').trim().split('\n').pop());
 }
 
-test('the Claude and Devin preflight lints still flag a dispatch sent on a normal payload', (t) => {
+test('the Claude preflight lint still flags a dispatch sent on a normal payload', (t) => {
   const claude = runWithPayload(
     'cli-dispatch/claude/dispatch-preflight-lint.mjs',
     { tool_name: 'Bash', cwd: REPO_ROOT, tool_input: { command: FLAGGED_DISPATCH } },
@@ -136,65 +125,19 @@ test('the Claude and Devin preflight lints still flag a dispatch sent on a norma
   assert.equal(JSON.parse(claude.stdout).hookSpecificOutput.hookEventName, 'PreToolUse');
   assert.ok(claude.stdout.includes(RULE_ID));
 
-  const devin = runWithPayload(
-    'cli-dispatch/devin/dispatch-preflight-lint.mjs',
-    { tool_name: 'exec', cwd: REPO_ROOT, tool_input: { command: FLAGGED_DISPATCH } },
-    pinnedOpencodeEnv(t),
-  );
-  assert.equal(devin.status, 0, devin.stderr);
-  assert.equal(JSON.parse(devin.stdout).hookSpecificOutput.hookEventName, 'PreToolUse');
-  assert.ok(devin.stdout.includes(RULE_ID));
 });
 
-test('the Claude and Devin dispatch audits still record a dispatch sent on a normal payload', (t) => {
-  for (const { file, tool, runtime } of [
-    { file: 'cli-dispatch/claude/dispatch-audit-posttooluse.mjs', tool: 'Bash', runtime: 'claude' },
-    { file: 'cli-dispatch/devin/dispatch-audit-posttooluse.mjs', tool: 'exec', runtime: 'devin' },
-  ]) {
-    const projectDir = fs.mkdtempSync(path.join(os.tmpdir(), `${runtime}-dispatch-audit-`));
-    t.after(() => fs.rmSync(projectDir, { recursive: true, force: true }));
-    const result = runWithPayload(file, {
-      tool_name: tool,
-      cwd: projectDir,
-      session_id: 'stdin-deadline-session',
-      tool_input: { command: FLAGGED_DISPATCH },
-      tool_response: { stdout: 'done\n', stderr: '' },
-    });
-    assert.equal(result.status, 0, result.stderr);
-    assert.equal(result.stdout, '');
-    assert.equal(recordedAuditLine(projectDir).runtime, runtime);
-  }
-});
-
-test('the Cursor preflight, MCP route and Task guards still answer a normal payload', (t) => {
-  const lint = runWithPayload('cli-dispatch/cursor/dispatch-preflight-lint.mjs', {
-    tool_name: 'Shell',
-    workspace_roots: [REPO_ROOT],
+test('the Claude dispatch audit records a dispatch sent on a normal payload', (t) => {
+  const projectDir = fs.mkdtempSync(path.join(os.tmpdir(), 'claude-dispatch-audit-'));
+  t.after(() => fs.rmSync(projectDir, { recursive: true, force: true }));
+  const result = runWithPayload('cli-dispatch/claude/dispatch-audit-posttooluse.mjs', {
+    tool_name: 'Bash',
+    cwd: projectDir,
+    session_id: 'stdin-deadline-session',
     tool_input: { command: FLAGGED_DISPATCH },
-  }, pinnedOpencodeEnv(t));
-  assert.equal(lint.status, 0, lint.stderr);
-  assert.equal(JSON.parse(lint.stdout).permission, 'allow');
-  assert.ok(JSON.parse(lint.stdout).agent_message.includes(RULE_ID));
-
-  const mcp = runWithPayload(
-    'mcp-route-guard/cursor/mcp-route-guard.mjs',
-    { mcp_server_name: 'external-example', tool_name: 'lookup', workspace_roots: [REPO_ROOT] },
-    { MCP_ROUTE_GUARD_BROAD_MODE: '1' },
-  );
-  assert.equal(mcp.status, 0, mcp.stderr);
-  assert.equal(JSON.parse(mcp.stdout).permission, 'allow');
-  assert.ok(JSON.parse(mcp.stdout).agent_message.includes('native call to "external-example"'));
-
-  const task = runWithPayload(
-    'subagent-dispatch-guard/cursor/task-dispatch-guard.mjs',
-    {
-      tool_name: 'Task',
-      workspace_roots: [REPO_ROOT],
-      tool_input: { subagent_type: 'deep-review', prompt: 'mode=research do the thing' },
-    },
-    { SYSTEM_DEEP_LOOP_GUARD_REJECT: '1' },
-  );
-  assert.equal(task.status, 2, task.stderr);
-  assert.equal(JSON.parse(task.stdout).permission, 'deny');
-  assert.match(JSON.parse(task.stdout).agent_message, /Deep Route mode mismatch/);
+    tool_response: { stdout: 'done\n', stderr: '' },
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, '');
+  assert.equal(recordedAuditLine(projectDir).runtime, 'claude');
 });

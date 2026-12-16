@@ -22,8 +22,8 @@ import { isHookEnabled } from '../hooks/shared/hook-flags.mjs';
 import { definePlugin } from './lib/v2-bridge.js';
 
 const require = createRequire(import.meta.url);
-// The policy is a .cjs core so the command hooks, Pi, DSH and this plugin run
-// the same rules.
+// The policy is a .cjs core so the command hooks, Pi and this plugin run the
+// same rules.
 const guardCore = require('../hooks/overlay-guard/lib/overlay-guard.cjs');
 
 // ─────────────────────────────────────────────────────────────────────────────

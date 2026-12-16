@@ -537,6 +537,52 @@ describe('prompt budget', () => {
     });
   });
 
+  it('counts the report line before deciding the whole prompt is over its budget', () => {
+    withTempTemplate(BUDGET_TEMPLATE, (templatePath) => {
+      const variables = budgetVariables();
+      const noNoteRender = renderPromptPack(templatePath, variables, {
+        budget: promptBudget({ maxSectionBytes: 400, maxPromptBytes: 1_000_000 }),
+      });
+      const reportLine = noNoteRender
+        .split('\n')
+        .find((line) => line.startsWith('[prompt budget]'));
+
+      expect(reportLine).toBeDefined();
+      expect(reportLine).not.toContain('over whole-prompt budget');
+
+      const plainPromptBytes = Buffer.byteLength(
+        noNoteRender.replace(`\n${reportLine}`, ''),
+        'utf8',
+      );
+      const rendered = renderPromptPack(templatePath, variables, {
+        budget: promptBudget({ maxSectionBytes: 400, maxPromptBytes: plainPromptBytes }),
+      });
+
+      expect(rendered).toContain('over whole-prompt budget');
+      expect(Buffer.byteLength(rendered, 'utf8')).toBeGreaterThan(plainPromptBytes);
+    });
+  });
+
+  it('measures by the template heading, not by a heading line inside a cuttable variable', () => {
+    withTempTemplate(BUDGET_TEMPLATE, (templatePath) => {
+      const variables = budgetVariables();
+      variables.state_summary = [
+        '## Embedded Heading',
+        `${LONG_LINE} alpha`,
+        `${LONG_LINE} beta`,
+      ].join('\n');
+
+      const rendered = renderPromptPack(templatePath, variables, {
+        budget: promptBudget({ maxSectionBytes: 400 }),
+      });
+
+      expect(rendered).toContain('[prompt budget] ## STATE');
+      const match = rendered.match(/\[prompt budget\] ## STATE (\d+) -> /);
+      expect(match).not.toBeNull();
+      expect(Number((match as RegExpMatchArray)[1])).toBeGreaterThan(400);
+    });
+  });
+
   it('never cuts a variable outside the cut order', () => {
     withTempTemplate(BUDGET_TEMPLATE, (templatePath) => {
       const rendered = renderPromptPack(templatePath, budgetVariables(), {

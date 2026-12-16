@@ -9,7 +9,7 @@ trigger_phrases:
   - "composite convergence vote"
 importance_tier: important
 contextType: implementation
-version: 1.11.32.0
+version: 1.11.33.0
 ---
 
 # Deep Review Convergence
@@ -614,7 +614,7 @@ Stuck-recovery strategies, the convergence report format, and graph-aware review
 }
 ```
 
-- `status` is `evaluated` when the dimension facts were read, and `notEvaluated` when they are absent, so no dimension could be tied to a verifier.
+- `status` is `evaluated` whenever the dimension facts are present. `dimensionVerifiers` always returns an object, so a review with no record that names a dimension reports `evaluated` with an empty `perKey`. `notEvaluated` appears only when the input carries no dimension facts at all, so no dimension could be tied to a verifier.
 - `perKey` maps each dimension to the count of distinct identities behind it.
 - `multiIdentityShare` is the share of keys with two or more identities, and `0` when there are no keys.
 - `singleIdentityKeys` lists the sorted keys with exactly one identity.

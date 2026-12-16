@@ -31,19 +31,17 @@ import {
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CLI_ORCHESTRATION = path.resolve(HERE, '../../../skills/system-cli-orchestration');
 const GOVERNED = new Set(DISPATCH_SHAPES.map((shape) => shape.packetPath));
+// Only the packets a dispatch can resolve to are governed: a folder no shape routes to
+// declares rules the engine never reads, so it is not part of this guard's roster.
 const packetSkillDocs = () =>
   fs.readdirSync(CLI_ORCHESTRATION, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && entry.name.startsWith('cli-'))
     .map((entry) => path.join(CLI_ORCHESTRATION, entry.name, 'SKILL.md'))
-    .filter((md) => fs.existsSync(md));
+    .filter((md) => fs.existsSync(md))
+    .filter((md) => GOVERNED.has(path.relative(path.resolve(CLI_ORCHESTRATION, '..'), path.dirname(md))));
 const CO = path.join(CLI_ORCHESTRATION, 'cli-opencode/SKILL.md');
 const CC = path.join(CLI_ORCHESTRATION, 'cli-claude-code/SKILL.md');
-const DSH = path.join(CLI_ORCHESTRATION, 'cli-deepseek-harness/SKILL.md');
-const DSH_REPO_ROOT = path.resolve(HERE, '../../../..');
-// dsh starts in `.dsh/plugins`, a checkout folder without a `.env`, so the relative patch paths
-// resolve to the repository's own patch files whatever directory the test runner uses.
-const DSH_START = `cd ${path.join(DSH_REPO_ROOT, '.dsh', 'plugins')} && `;
-const DSH_FULL_DISPATCH = `${DSH_START}printf prompt | DSH_HOME=/tmp/dsh-home dsh --profile headless --patch ../patches/route-llmgateway-deepseek.patch.yml --patch ../patches/lineage.patch.yml --patch ../patches/guards.patch.yml --approval-policy never --json -`;
+const CHECKOUT_ROOT = path.resolve(HERE, '../../../..');
 const VERSION_CORPUS = JSON.parse(
   fs.readFileSync(path.join(HERE, 'opencode-version-corpus.json'), 'utf8'),
 );
@@ -80,7 +78,7 @@ test('reads the real hard rules from the sidecar beside each SKILL.md', () => {
 test('CI GUARD: every declared check id maps to a known check (a typo fails loudly)', () => {
   const packets = packetSkillDocs();
 
-  assert.ok(packets.length >= 8, `expected every cli-* packet to be scanned, saw ${packets.length}`);
+  assert.ok(packets.length >= 5, `expected every governed cli-* packet to be scanned, saw ${packets.length}`);
   for (const md of packets) {
     for (const rule of readHardRules(md)) {
       assert.ok(KNOWN_CHECKS.includes(rule.check), `unknown check "${rule.check}" in ${md}`);
@@ -94,8 +92,6 @@ test('stdin-redirect-required covers every headless CLI shape, not just opencode
     'pi -p "task"',
     'claude -p "task"',
     'codex exec "task"',
-    'devin -p "task"',
-    'cursor-agent -p "task"',
   ];
   for (const cmd of shapes) {
     assert.equal(CHECKS['stdin-redirect-required'](cmd), false, `unredirected: ${cmd}`);
@@ -657,8 +653,6 @@ test('every runtime with a preflight adapter has it registered', () => {
   const adapters = {
     claude: '.skilled/hooks/cli-dispatch/claude/dispatch-preflight-lint.mjs',
     codex: '.skilled/hooks/cli-dispatch/codex/dispatch-preflight-lint.mjs',
-    devin: '.skilled/hooks/cli-dispatch/devin/dispatch-preflight-lint.mjs',
-    cursor: '.skilled/hooks/cli-dispatch/cursor/dispatch-preflight-lint.mjs',
   };
   for (const [runtime, rel] of Object.entries(adapters)) {
     assert.ok(fs.existsSync(path.join(REPO, rel)), `${runtime} preflight adapter missing: ${rel}`);
@@ -681,9 +675,9 @@ test('pi dispatches need --offline and a provider-qualified model', () => {
   const CP = path.join(CLI_ORCHESTRATION, 'cli-pi/SKILL.md');
   const rules = readHardRules(CP).filter((r) => r.check !== 'command-v-pi-required');
   const ids = (cmd) => evaluateV2(cmd, rules).map((v) => v.id).sort();
-  assert.deepEqual(ids('pi -p --offline --model llmgateway/glm-5.3-flash "task" </dev/null'), []);
-  assert.deepEqual(ids('pi -p --model llmgateway/glm-5.3-flash "task" </dev/null'), ['pi-offline-required']);
-  assert.deepEqual(ids('pi -p --offline --model glm-5.3-flash "task" </dev/null'), ['pi-provider-qualified-model']);
+  assert.deepEqual(ids('pi -p --offline --model opencode-go/deepseek-v4.1-flash "task" </dev/null'), []);
+  assert.deepEqual(ids('pi -p --model opencode-go/deepseek-v4.1-flash "task" </dev/null'), ['pi-offline-required']);
+  assert.deepEqual(ids('pi -p --offline --model deepseek-v4.1-flash "task" </dev/null'), ['pi-provider-qualified-model']);
   // No --model at all is the model rule's silence, not a qualification failure.
   assert.deepEqual(ids('pi -p --offline "task" </dev/null'), []);
   assert.deepEqual(ids('git status'), []); // not a pi dispatch
@@ -721,174 +715,6 @@ test('predicate bypasses: equals-form flags and unquoted slash prompts are caugh
   assert.deepEqual(ids('opencode run -m p/m "read /tmp/x:y" </dev/null'), []);
 });
 
-test('dsh prompt text does not hide another headless runtime missing stdin handling', () => {
-  const stdin = CHECKS['stdin-redirect-required'];
-  assert.equal(stdin('opencode run "explain dsh --profile headless"'), false);
-  assert.equal(stdin('claude -p "explain dsh --profile headless"'), false);
-  assert.equal(stdin('npx -y @deepseek-ai/dsh@0.2.2-rc.3 --profile headless --json -'), false);
-  assert.equal(stdin('cat prompt.md | npx -y @deepseek-ai/dsh@0.2.2-rc.3 --profile headless --json -'), true);
-});
-
-test('dsh hard rules refuse the retired Mistral route', () => {
-  const rules = readHardRules(DSH).filter((r) => r.check !== 'command-v-dsh-required');
-  const mistral = DSH_FULL_DISPATCH.replace('route-llmgateway-deepseek', 'route-mistral-deepseek');
-  assert.notDeepEqual(evaluate(mistral, rules), []);
-  // Two roster routes in one dispatch are still refused: a dispatch names exactly one route.
-  const twoRoutes = DSH_FULL_DISPATCH.replace(' --json -', ' --patch ../patches/route-opencode-go-deepseek.patch.yml --json -');
-  assert.notDeepEqual(evaluate(twoRoutes, rules), []);
-});
-
-test('dsh hard rules accept a complete isolated, pipe-fed dispatch', () => {
-  // The availability rule reads this machine's PATH, so it is exercised by the fixture table instead.
-  const rules = readHardRules(DSH).filter((r) => r.check !== 'command-v-dsh-required');
-  assert.equal(resolveDispatchPacket(DSH_FULL_DISPATCH)?.skill, 'cli-deepseek-harness');
-  assert.deepEqual(evaluate(DSH_FULL_DISPATCH, rules), []);
-  assert.equal(CHECKS['stdin-redirect-required'](DSH_FULL_DISPATCH), true);
-  assert.equal(CHECKS['stdin-redirect-required']('dsh --profile headless --json -'), false);
-  assert.equal(CHECKS['no-repo-root-dotenv'](DSH_FULL_DISPATCH), true);
-  // A separator glued to the previous word still puts the scratch `cd` in command position.
-  assert.equal(CHECKS['no-repo-root-dotenv'](
-    'W=$(mktemp -d); T=$(mktemp -d); cd "$W" && printf x | DSH_HOME="$T" dsh --profile headless --json -',
-    { cwd: DSH_REPO_ROOT, repoRoot: DSH_REPO_ROOT },
-  ), true);
-});
-
-test('each dsh hard rule refuses its own violating command', () => {
-  const insideCheckout = path.join(DSH_REPO_ROOT, '.dsh', 'home');
-  const failingCases = [
-    ['headless-only', DSH_FULL_DISPATCH.replace('--profile headless', '--profile web')],
-    ['stdin-dash-required', DSH_FULL_DISPATCH.replace(/ -$/, '')],
-    ['route-patch-required', DSH_FULL_DISPATCH.replace(' --patch ../patches/route-llmgateway-deepseek.patch.yml', '')],
-    ['closed-roster', DSH_FULL_DISPATCH.replace(' --approval-policy never', ' --patch ../patches/route-unapproved.patch.yml --approval-policy never')],
-    ['approval-never-required', DSH_FULL_DISPATCH.replace('--approval-policy never', '--approval-policy ask')],
-    ['approval-never-required', DSH_FULL_DISPATCH.replace('--approval-policy never', '--approval-policy never --approval-policy ask')],
-    ['dsh-home-isolated', DSH_FULL_DISPATCH.replace('/tmp/dsh-home', insideCheckout)],
-    ['lineage-patch-required', DSH_FULL_DISPATCH.replace(' --patch ../patches/lineage.patch.yml', '')],
-    ['json-final-and-exit-required', DSH_FULL_DISPATCH.replace(' --json', '')],
-    ['pinned-version-required', 'npx @deepseek-ai/dsh@0.2.2 --profile headless --json -'],
-    ['no-repo-root-dotenv', DSH_FULL_DISPATCH.replace(DSH_START, ''), { cwd: DSH_REPO_ROOT, repoRoot: DSH_REPO_ROOT }],
-    ['no-repo-root-dotenv', DSH_FULL_DISPATCH.replace(DSH_START, `cd ${DSH_REPO_ROOT} && `), { cwd: os.tmpdir() }],
-    ['no-repo-root-dotenv', DSH_FULL_DISPATCH.replace(DSH_START, 'echo cd && '), { cwd: DSH_REPO_ROOT, repoRoot: DSH_REPO_ROOT }],
-    ['guards-patch-required', DSH_FULL_DISPATCH.replace(' --patch ../patches/guards.patch.yml', '')],
-    ['closed-roster', DSH_FULL_DISPATCH.replace('../patches/route-llmgateway', '/tmp/x/route-llmgateway')],
-    ['closed-roster', DSH_FULL_DISPATCH.replace(' --json -', ' --patch /tmp/x/anything.patch.yml --json -')],
-    ['dsh-home-isolated', DSH_FULL_DISPATCH.replace('/tmp/dsh-home', path.join(os.homedir(), '.dsh'))],
-    ['dsh-home-isolated', DSH_FULL_DISPATCH.replace('/tmp/dsh-home', '$PWD')],
-    ['dsh-home-isolated', DSH_FULL_DISPATCH.replace('/tmp/dsh-home', '$(pwd)')],
-    ['dsh-home-isolated', DSH_FULL_DISPATCH.replace('/tmp/dsh-home', '$HOME/./.dsh')],
-    // The packet defines REPO as the checkout, so a home or start folder built on it is the checkout.
-    ['dsh-home-isolated', DSH_FULL_DISPATCH.replace('/tmp/dsh-home', '$REPO/.dsh-home'), { repoRoot: DSH_REPO_ROOT }],
-    ['dsh-home-isolated', DSH_FULL_DISPATCH.replace('/tmp/dsh-home', '"${REPO}/x"'), { repoRoot: DSH_REPO_ROOT }],
-    ['no-repo-root-dotenv', DSH_FULL_DISPATCH.replace(DSH_START, 'cd "$REPO" && '), { cwd: os.tmpdir(), repoRoot: DSH_REPO_ROOT }],
-    ['mcp-opt-in-only', DSH_FULL_DISPATCH.replace(' --json -', ' --patch ../patches/mcp-extra.patch.yml --json -')],
-  ];
-
-  for (const [id, command, context] of failingCases) {
-    assert.equal(CHECKS[id](command, context), false, `${id} accepted its violating command`);
-  }
-});
-
-test('dsh profile, stdin and home rules reject invalid variants', () => {
-  const noHome = DSH_FULL_DISPATCH.replace('DSH_HOME=/tmp/dsh-home ', '');
-  const defaultHome = DSH_FULL_DISPATCH.replace('/tmp/dsh-home', '$HOME/.dsh');
-  const clearedHome = DSH_FULL_DISPATCH.replace('DSH_HOME=/tmp/dsh-home ', 'env -i ');
-  const mixedTaskArgument = DSH_FULL_DISPATCH.replace('--json -', '--json task -');
-
-  assert.equal(CHECKS['dsh-home-isolated'](noHome), false);
-  assert.equal(CHECKS['dsh-home-isolated'](defaultHome), false);
-  assert.equal(CHECKS['dsh-home-isolated'](clearedHome), false);
-  assert.equal(CHECKS['stdin-dash-required'](mixedTaskArgument), false);
-  assert.equal(CHECKS['headless-only']('dsh --profile web --json -'), false);
-});
-
-test('expanded dsh patch values fail the roster checks through evaluateDispatch', () => {
-  const skillsRoot = path.resolve(HERE, '../../../skills');
-  const commands = [
-    'DSH_HOME="$RUN_DIR/.dsh-home" dsh --profile headless --patch "$ROUTE_PATCH" '
-      + '--patch "$LINEAGE_PATCH" --json --approval-policy never -',
-    'dsh --profile web --patch "$P" -',
-  ];
-  const requiredChecks = ['route-patch-required', 'lineage-patch-required', 'closed-roster'];
-
-  for (const command of commands) {
-    const dsh = evaluateDispatch(command, skillsRoot).find(({ skill }) => skill === 'cli-deepseek-harness');
-    assert.ok(dsh, `dsh dispatch did not resolve: ${command}`);
-    for (const check of requiredChecks) {
-      const violation = dsh.violations.find((item) => item.check === check);
-      assert.ok(violation, `${check} accepted an expanded patch value: ${command}`);
-      assert.match(violation.message, /literal .*\.dsh\/patches\//);
-    }
-  }
-
-  assert.equal(
-    CHECKS['dsh-home-isolated']('DSH_HOME=/tmp/dsh dsh --profile headless --json -'),
-    true,
-  );
-});
-
-test('launch wrappers, a variable binary and an invented dump flag still meet the dsh rules', () => {
-  for (const command of [
-    'exec dsh --profile headless --json -',
-    'echo x | xargs dsh --profile headless --json -',
-    'echo x | xargs -n 1 dsh --profile headless --json -',
-    'sudo -u root dsh --profile headless --json -',
-    'nice -n 10 dsh --profile headless --json -',
-    'D=dsh; $D --profile headless --json -',
-    'dsh --profile headless --dump-trace -',
-  ]) {
-    assert.equal(resolveDispatchPacket(command)?.skill, 'cli-deepseek-harness', `not governed: ${command}`);
-    assert.equal(CHECKS['route-patch-required'](command), false, `unpatched dispatch passed: ${command}`);
-  }
-  assert.equal(resolveDispatchPacket('dsh --profile headless --dump-config'), null);
-});
-
-test('a variable directory with a literal patch file name and a variable DSH_HOME pass every dsh rule', () => {
-  const skillsRoot = path.resolve(HERE, '../../../skills');
-  const command = 'cd "$W" && printf \'x\' | env -i PATH="$PATH" HOME="$T" DSH_HOME="$T" dsh --profile headless '
-    + '--patch "$REPO/.dsh/patches/route-llmgateway-deepseek.patch.yml" '
-    + '--patch "$REPO/.dsh/patches/lineage.patch.yml" --patch "$REPO/.dsh/patches/guards.patch.yml" '
-    + '--json --approval-policy never -';
-  // The binary rule reads PATH, so a stub dsh keeps this case about the command shape on a
-  // machine that has no DeepSeek Harness installed, such as a CI runner.
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-dsh-bin-'));
-  const previousPath = process.env.PATH;
-  try {
-    writeExecutable(directory, 'dsh', ['exit 0']);
-    process.env.PATH = [directory, previousPath].filter(Boolean).join(path.delimiter);
-    // evaluateDispatch reports only dispatches with violations, so a clean dsh dispatch is absent.
-    const dsh = evaluateDispatch(command, skillsRoot).find(({ skill }) => skill === 'cli-deepseek-harness');
-    assert.deepEqual((dsh?.violations ?? []).map(({ check }) => check), []);
-    assert.ok(evaluateDispatch(command.replace('--approval-policy never ', ''), skillsRoot)
-      .some(({ skill }) => skill === 'cli-deepseek-harness'), 'the same dispatch did not resolve as dsh');
-  } finally {
-    if (previousPath === undefined) delete process.env.PATH;
-    else process.env.PATH = previousPath;
-    fs.rmSync(directory, { recursive: true, force: true });
-  }
-
-  assert.equal(CHECKS['dsh-home-isolated']('DSH_HOME="$RUN_DIR/.dsh-home" dsh --profile headless --json -'), true);
-  assert.equal(CHECKS['dsh-home-isolated']('DSH_HOME="$HOME/.dsh" dsh --profile headless --json -'), false);
-  assert.equal(
-    CHECKS['closed-roster']('DSH_HOME=/tmp/h dsh --profile headless --patch "$REPO/.dsh/patches/route-other.patch.yml" --json -'),
-    false,
-  );
-});
-
-test('pinned-version-required evaluates npx DSH dispatches and rejects other versions', () => {
-  const skillsRoot = path.resolve(HERE, '../../../skills');
-  const pinned = 'npx -y @deepseek-ai/dsh@0.2.2-rc.3 --profile headless --json -';
-  const violations = (command) => evaluateDispatch(command, skillsRoot)
-    .flatMap(({ violations: dispatchViolations }) => dispatchViolations)
-    .filter(({ check }) => check === 'pinned-version-required');
-
-  assert.deepEqual(violations(pinned), []);
-  for (const version of ['0.2.2', '0.2.2-rc.1', '0.2.2-rc.2', 'latest']) {
-    const command = `npx -y @deepseek-ai/dsh@${version} --profile headless --json -`;
-    assert.equal(violations(command).length, 1, version);
-  }
-  assert.equal(violations('npx -y @deepseek-ai/dsh --profile headless --json -').length, 1);
-});
-
 test('print-mode-only refuses interactive vibe and vibe-acp dispatches', () => {
   const check = CHECKS['print-mode-only'];
   for (const command of [
@@ -918,7 +744,7 @@ test('isolated-vibe-home requires a disposable VIBE_HOME outside the checkout', 
     'VIBE_HOME=$HOME/.vibe vibe -p hi </dev/null',
     'VIBE_HOME=$PWD/.vibe vibe -p hi </dev/null',
     'VIBE_HOME= vibe -p hi </dev/null',
-    `VIBE_HOME=${path.join(DSH_REPO_ROOT, '.vibe-home')} vibe -p hi </dev/null`,
+    `VIBE_HOME=${path.join(CHECKOUT_ROOT, '.vibe-home')} vibe -p hi </dev/null`,
     // One run's home cannot answer for the run that follows it.
     'VIBE_HOME=/tmp/h vibe -p a </dev/null && vibe -p b </dev/null',
   ]) {
@@ -948,12 +774,12 @@ test('isolated-vibe-home resolves a relative home from the folder the run starts
   // does for `output-dir-required`; the caller's cwd is only the base when no
   // `cd` names one.
   assert.equal(
-    check('cd /tmp && VIBE_HOME=vibe-home vibe -p hi </dev/null', { cwd: DSH_REPO_ROOT }),
+    check('cd /tmp && VIBE_HOME=vibe-home vibe -p hi </dev/null', { cwd: CHECKOUT_ROOT }),
     true,
     'refused a relative home that a cd places outside the checkout',
   );
   assert.equal(
-    check(`cd ${DSH_REPO_ROOT} && VIBE_HOME=vibe-home vibe -p hi </dev/null`, { cwd: '/tmp' }),
+    check(`cd ${CHECKOUT_ROOT} && VIBE_HOME=vibe-home vibe -p hi </dev/null`, { cwd: '/tmp' }),
     false,
     'accepted a relative home that a cd places inside the checkout',
   );
@@ -964,7 +790,7 @@ test('output-dir-required requires a non-empty output folder outside the checkou
   for (const command of [
     'VIBE_HOME=/tmp/h vibe -p hi </dev/null',
     'VIBE_HOME=/tmp/h vibe -p hi --output-dir= </dev/null',
-    `VIBE_HOME=/tmp/h vibe -p hi --output-dir ${path.join(DSH_REPO_ROOT, '.vibe-out')} </dev/null`,
+    `VIBE_HOME=/tmp/h vibe -p hi --output-dir ${path.join(CHECKOUT_ROOT, '.vibe-out')} </dev/null`,
     // One run's output folder cannot answer for the run that follows it.
     'VIBE_HOME=/tmp/h vibe -p a --output-dir /tmp/o </dev/null && VIBE_HOME=/tmp/h vibe -p b </dev/null',
   ]) {
@@ -1030,6 +856,7 @@ test('vibe-closed-roster refuses a model that is not a roster alias', () => {
     'VIBE_HOME=/tmp/h vibe -p hi </dev/null',
     'VIBE_HOME=/tmp/h vibe -p hi --model mistral-medium-3.5 </dev/null',
     'VIBE_HOME=/tmp/h vibe -p hi --model deepseek-v4-1-flash-1017 </dev/null',
+    'VIBE_HOME=/tmp/h vibe -p hi --model=glm-flash </dev/null',
     'VIBE_HOME=/tmp/h vibe -p hi --model "$M" </dev/null',
   ]) {
     assert.equal(check(command), false, `accepted a model outside the roster: ${command}`);
@@ -1046,7 +873,7 @@ test('vibe-closed-roster refuses a model that is not a roster alias', () => {
 
   for (const command of [
     'VIBE_HOME=/tmp/h vibe -p hi --model deepseek-flash </dev/null',
-    'VIBE_HOME=/tmp/h vibe -p hi --model=glm-flash </dev/null',
+    'VIBE_HOME=/tmp/h vibe -p hi --model=deepseek-flash-1214 </dev/null',
     'VIBE_HOME=/tmp/h vibe -p hi --model deepseek-flash --thinking max </dev/null',
     'VIBE_HOME=/tmp/h vibe -p hi --model=deepseek-flash --thinking=max </dev/null',
     'vibe --version',
@@ -1141,8 +968,6 @@ test('every runtime dispatch shape resolves to its skill (mutation-proof)', () =
     ['opencode run --model x "task" </dev/null', 'cli-opencode'],
     ['claude -p "task" </dev/null', 'cli-claude-code'],
     ['codex exec --model gpt-5.5 -c approval_policy=never --sandbox workspace-write "task" </dev/null', 'cli-codex'],
-    ['devin -p "task" </dev/null', 'cli-devin'],
-    ['cursor-agent -p "task" </dev/null', 'cli-cursor'],
     ['pi -p --offline "task" </dev/null', 'cli-pi'],
   ];
   for (const [cmd, skill] of documented) {
@@ -1189,12 +1014,12 @@ const CHECK_FIXTURES = {
     violated: 'opencode run -m p/m "task" --share=public </dev/null',
   },
   'pi-offline-required': {
-    satisfied: 'pi -p --offline --model llmgateway/glm-5.3-flash "task" </dev/null',
-    violated: 'pi -p --model llmgateway/glm-5.3-flash "task" </dev/null',
+    satisfied: 'pi -p --offline --model opencode-go/deepseek-v4.1-flash "task" </dev/null',
+    violated: 'pi -p --model opencode-go/deepseek-v4.1-flash "task" </dev/null',
   },
   'pi-provider-qualified-model': {
-    satisfied: 'pi -p --offline --model llmgateway/glm-5.3-flash "task" </dev/null',
-    violated: 'pi -p --offline --model glm-5.3-flash "task" </dev/null',
+    satisfied: 'pi -p --offline --model opencode-go/deepseek-v4.1-flash "task" </dev/null',
+    violated: 'pi -p --offline --model deepseek-v4.1-flash "task" </dev/null',
   },
   'non-interactive-permission-mode-risk': {
     satisfied: 'claude -p "task" --dangerously-skip-permissions </dev/null',
@@ -1203,60 +1028,7 @@ const CHECK_FIXTURES = {
   // An availability check can only refuse when PATH conclusively lacks the binary, so its
   // violating case is exercised against an empty PATH rather than a different command.
   'command-v-codex-required': { satisfied: 'npm test', violated: 'codex exec "task"', emptyPath: true },
-  'command-v-cursor-agent-required': { satisfied: 'npm test', violated: 'cursor-agent -p "task"', emptyPath: true },
-  'command-v-devin-required': { satisfied: 'npm test', violated: 'devin -p "task"', emptyPath: true },
   'command-v-pi-required': { satisfied: 'npm test', violated: 'pi -p "task"', emptyPath: true },
-  'command-v-dsh-required': { satisfied: 'ls .dsh/patches', violated: 'printf x | dsh --profile headless --json -', emptyPath: true },
-  'headless-only': {
-    satisfied: DSH_FULL_DISPATCH,
-    violated: DSH_FULL_DISPATCH.replace('--profile headless', '--profile web'),
-  },
-  'stdin-dash-required': {
-    satisfied: DSH_FULL_DISPATCH,
-    violated: DSH_FULL_DISPATCH.replace(/ -$/, ''),
-  },
-  'route-patch-required': {
-    satisfied: DSH_FULL_DISPATCH,
-    violated: DSH_FULL_DISPATCH.replace(' --patch ../patches/route-llmgateway-deepseek.patch.yml', ''),
-  },
-  'closed-roster': {
-    satisfied: DSH_FULL_DISPATCH,
-    violated: DSH_FULL_DISPATCH.replace(' --approval-policy never', ' --patch ../patches/route-unapproved.patch.yml --approval-policy never'),
-  },
-  'approval-never-required': {
-    satisfied: DSH_FULL_DISPATCH,
-    violated: DSH_FULL_DISPATCH.replace('--approval-policy never', '--approval-policy ask'),
-  },
-  'dsh-home-isolated': {
-    satisfied: DSH_FULL_DISPATCH,
-    violated: DSH_FULL_DISPATCH.replace('/tmp/dsh-home', path.join(DSH_REPO_ROOT, '.dsh', 'home')),
-  },
-  'lineage-patch-required': {
-    satisfied: DSH_FULL_DISPATCH,
-    violated: DSH_FULL_DISPATCH.replace(' --patch ../patches/lineage.patch.yml', ''),
-  },
-  'json-final-and-exit-required': {
-    satisfied: DSH_FULL_DISPATCH,
-    violated: DSH_FULL_DISPATCH.replace(' --json', ''),
-  },
-  'pinned-version-required': {
-    satisfied: 'npx @deepseek-ai/dsh@0.2.2-rc.3 --profile headless --json -',
-    violated: 'npx @deepseek-ai/dsh@0.2.2 --profile headless --json -',
-  },
-  'guards-patch-required': {
-    satisfied: DSH_FULL_DISPATCH,
-    violated: DSH_FULL_DISPATCH.replace(' --patch ../patches/guards.patch.yml', ''),
-  },
-  'no-repo-root-dotenv': {
-    satisfied: DSH_FULL_DISPATCH,
-    satisfiedContext: undefined,
-    violated: DSH_FULL_DISPATCH.replace(DSH_START, ''),
-    violatedContext: { cwd: DSH_REPO_ROOT, repoRoot: DSH_REPO_ROOT },
-  },
-  'mcp-opt-in-only': {
-    satisfied: DSH_FULL_DISPATCH.replace(' --json -', ' --patch ../patches/mcp-code-mode.patch.yml --json -'),
-    violated: DSH_FULL_DISPATCH.replace(' --json -', ' --patch ../patches/mcp-extra.patch.yml --json -'),
-  },
   'print-mode-only': {
     satisfied: 'vibe -p hi </dev/null',
     violated: 'vibe',
@@ -1280,7 +1052,7 @@ const CHECK_FIXTURES = {
   'no-repo-root-cwd': {
     satisfied: 'cd /tmp/run && VIBE_HOME=/tmp/run/h vibe -p hi </dev/null',
     violated: 'VIBE_HOME=/tmp/h vibe -p hi </dev/null',
-    violatedContext: { cwd: DSH_REPO_ROOT, repoRoot: DSH_REPO_ROOT },
+    violatedContext: { cwd: CHECKOUT_ROOT, repoRoot: CHECKOUT_ROOT },
   },
 };
 
@@ -1289,12 +1061,12 @@ const CHECK_FIXTURES = {
 // quoting one -- was refused as if it were one. Enforcement must read the command, not
 // the characters in it, while still seeing a dispatch a shell wrapper hides.
 test('a dispatch is resolved from the command, not from text that merely contains one', () => {
-  const dispatch = 'pi -p --offline --model llmgateway/glm-5.3-flash task.md';
+  const dispatch = 'pi -p --offline --model opencode-go/deepseek-v4.1-flash task.md';
   const govern = [
     ['plain', `${dispatch} </dev/null`],
     ['wrapped in bash -c', `bash -c "${dispatch} </dev/null"`],
     ['wrapped in sh -c', `sh -c '${dispatch} </dev/null'`],
-    ['prompt piped in', 'cat p.md | pi -p --offline --model llmgateway/glm-5.3-flash'],
+    ['prompt piped in', 'cat p.md | pi -p --offline --model opencode-go/deepseek-v4.1-flash'],
     // Exec wrappers run the real command in their own process, so the tokenizer reads the
     // wrapper as the executor and stops. These are the shapes this repo actually dispatches
     // through: every playbook scenario uses the perl one as its portable timeout, so missing
@@ -1378,7 +1150,7 @@ test('ENFORCEMENT GUARD: every check names a command it accepts and one it refus
 // early when a skill declares none -- which reads exactly like a clean dispatch.
 test('ENFORCEMENT GUARD: every cli packet declares at least one rule', () => {
   const packets = packetSkillDocs().map((md) => [path.basename(path.dirname(md)), md]);
-  assert.ok(packets.length >= 8, `expected every cli packet, saw ${packets.length}`);
+  assert.ok(packets.length >= 5, `expected every governed cli packet, saw ${packets.length}`);
   for (const [name, md] of packets) {
     const rules = readHardRules(md);
     assert.ok(rules.length > 0, `${name} declares no hard rules, so its preflight enforces nothing`);
@@ -1429,16 +1201,12 @@ const VIBE_SKILLS_ROOT = path.resolve(HERE, '../../../skills');
 const VIBE_RENDER = 'node /repo/.vibe/plugins/repo-guards/render-home-hooks.cjs /tmp/run/h';
 const VIBE_FULL_DISPATCH = `${VIBE_RENDER} && cd /tmp/run && VIBE_HOME=/tmp/run/h vibe -p hi --model deepseek-flash --output-dir /tmp/run/out </dev/null`;
 
-// The dsh packet owns `closed-roster`, so a vibe rule that borrowed the id would pass the CI
-// guard above (the id is known) while enforcing another runtime's roster.
 function assertVibeRuleChecks(rules) {
   const unknown = rules.filter((rule) => !KNOWN_CHECKS.includes(rule.check)).map((rule) => rule.check);
   assert.deepEqual(unknown, [], `unknown check ids: ${unknown.join(', ')}`);
-  const borrowed = rules.filter((rule) => rule.check === 'closed-roster').map((rule) => rule.id);
-  assert.deepEqual(borrowed, [], `dsh-only closed-roster rules: ${borrowed.join(', ')}`);
 }
 
-test('every vibe hard rule names an implemented check and never borrows the dsh roster check', () => {
+test('every vibe hard rule names an implemented check', () => {
   const rules = readHardRules(MV);
   assert.ok(rules.length > 0, 'cli-mistral-vibe declares no hard rules');
   assertVibeRuleChecks(rules);
@@ -1447,11 +1215,6 @@ test('every vibe hard rule names an implemented check and never borrows the dsh 
     () => assertVibeRuleChecks(rules.map((rule, index) => (
       index === 0 ? { ...rule, check: 'no-such-check' } : rule))),
     /unknown check ids: no-such-check/,
-  );
-  assert.throws(
-    () => assertVibeRuleChecks(rules.map((rule, index) => (
-      index === 0 ? { ...rule, check: 'closed-roster' } : rule))),
-    /dsh-only closed-roster rules/,
   );
 });
 
@@ -1462,7 +1225,7 @@ test('each vibe hard rule refuses its own violation through evaluateDispatch', (
     ['rendered-home-hooks', VIBE_FULL_DISPATCH.replace(`${VIBE_RENDER} && `, '')],
     ['output-dir-required', VIBE_FULL_DISPATCH.replace(' --output-dir /tmp/run/out', '')],
     ['vibe-closed-roster', VIBE_FULL_DISPATCH.replace('--model deepseek-flash', '--model mistral-medium-3.5')],
-    ['no-repo-root-cwd', VIBE_FULL_DISPATCH.replace('cd /tmp/run', `cd ${DSH_REPO_ROOT}`)],
+    ['no-repo-root-cwd', VIBE_FULL_DISPATCH.replace('cd /tmp/run', `cd ${CHECKOUT_ROOT}`)],
     ['stdin-redirect-required', VIBE_FULL_DISPATCH.replace(' </dev/null', '')],
   ];
 

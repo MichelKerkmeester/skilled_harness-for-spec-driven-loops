@@ -5,14 +5,33 @@
 
 const crypto = require('node:crypto');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const childProcess = require('node:child_process');
 const { LOOP_EXIT_PATTERN, findLoopCap } = require('./loop-patterns.cjs');
+const { compareTrials } = require('./trial-stats.cjs');
+const { appendRunIndexRow, loopRunId } = require('../../runtime/scripts/run-index.cjs');
 
 const EXPECTED_COLUMNS = ['id', 'after', 'executor', 'mutates', 'evidence bar', 'verify'];
 const ID_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 const DEFAULT_FAILURE_CAP = 3;
 const DEFAULT_LEASE_MS = 600000;
+const TRIALS_MIN_RUNS = 4;
+const TRIALS_MAX_RUNS = 20;
+const PINNED_STORE_REFERENCE = /\$(?:LOOP_PINNED_DIR|\{LOOP_PINNED_DIR\})/;
+const PINNED_STORE_DIRNAME = '.loop-pinned';
+const WORKSPACE_PREFIX = 'loop-workspace-';
+// The copy is a private repository built from an explicit file list, so neither
+// the operator's hooks, identity or signing settings nor their global ignore
+// file may reach its base commit: a global pattern such as a packet folder
+// would otherwise hide copied files from the copy's own index.
+const WORKSPACE_GIT_CONFIG = [
+  '-c', 'core.hooksPath=/dev/null',
+  '-c', 'core.excludesFile=/dev/null',
+  '-c', 'user.name=deep-loop',
+  '-c', 'user.email=deep-loop@localhost',
+  '-c', 'commit.gpgsign=false',
+];
 
 // A review is answered by a second executor, so only the cli modes that can
 // dispatch one are accepted. The list is kept here rather than read from the
@@ -21,10 +40,7 @@ const REVIEW_EXECUTOR_KINDS = [
   'cli-codex',
   'cli-claude-code',
   'cli-opencode',
-  'cli-cursor',
-  'cli-devin',
   'cli-pi',
-  'cli-deepseek-harness',
   'cli-mistral-vibe',
 ];
 // The reviewer answers one line per mutating item with three fixed questions. A
@@ -410,6 +426,101 @@ function parseBaselineSkips(loopText, items, errors) {
   return skips;
 }
 
+// Repeated runs are what make a noisy verify answer trustworthy, so a trials
+// line is limited to a mutating item the baseline also runs and to a run count
+// that can move the Wilson bound: 4 is the smallest count whose clean flip
+// clears the baseline interval, and 20 caps the cost at one verify ceiling.
+function parseTrials(loopText, items, errors) {
+  const lines = loopText.split(/\r?\n/).filter((line) => /^\s*trials\s*:/i.test(line));
+  if (lines.length === 0) return {};
+
+  const itemsById = new Map(items.map((item) => [item.id, item]));
+  const baselineSkipped = new Set();
+  for (const line of loopText.split(/\r?\n/)) {
+    const skip = /^\s*baseline:\s*skip\s+([a-z0-9][a-z0-9-]*)\b/i.exec(line);
+    if (skip) baselineSkipped.add(skip[1]);
+  }
+
+  const trials = {};
+  const seen = new Set();
+  for (const line of lines) {
+    const value = line.replace(/^\s*trials\s*:/i, '').trim();
+    const match = /^([a-z0-9][a-z0-9-]*)(?:\s+(\S+))?$/.exec(value);
+    if (!match) {
+      addError(errors, 'loop.md trials line must use "trials: <id> <n>" with a run count');
+      continue;
+    }
+    const [, itemId, countText] = match;
+    if (seen.has(itemId)) {
+      addError(errors, 'loop.md trials line names item id "' + itemId + '" more than once');
+      continue;
+    }
+    seen.add(itemId);
+
+    const item = itemsById.get(itemId);
+    if (!item) {
+      addError(errors, 'loop.md trials line names unknown item id "' + itemId + '"');
+    }
+    if (countText === undefined) {
+      addError(errors, 'loop.md trials line for "' + itemId + '" must include a run count');
+      continue;
+    }
+    const runs = Number(countText);
+    if (!/^\d+$/.test(countText) || runs < TRIALS_MIN_RUNS || runs > TRIALS_MAX_RUNS) {
+      addError(errors, 'loop.md trials line for "' + itemId + '" must use a run count from '
+        + TRIALS_MIN_RUNS + ' to ' + TRIALS_MAX_RUNS);
+      continue;
+    }
+    if (item && !item.mutates) {
+      addError(errors, 'loop.md trials line names read-only item "' + itemId + '"');
+    }
+    if (baselineSkipped.has(itemId)) {
+      addError(errors, 'loop.md trials line names item "' + itemId + '" that its baseline skip excludes');
+    }
+    trials[itemId] = runs;
+  }
+  return trials;
+}
+
+// An isolated item runs in a throwaway copy and its diff is applied only after a
+// pass, so naming a read-only item or a typo would copy a tree whose verify can
+// never land; the line is refused here instead of at the first start.
+function parseIsolate(loopText, items, errors) {
+  const lines = loopText.split(/\r?\n/).filter((line) => /^\s*isolate\s*:/i.test(line));
+  if (lines.length > 1) {
+    addError(errors, 'loop.md may contain only one isolate line');
+  }
+  if (lines.length === 0) return null;
+
+  const value = lines[0].replace(/^\s*isolate\s*:/i, '').trim();
+  const itemsById = new Map(items.map((item) => [item.id, item]));
+  const isolate = [];
+  const seen = new Set();
+  for (const part of value.split(',')) {
+    const itemId = part.trim();
+    if (itemId.length === 0) {
+      addError(errors, 'loop.md isolate line must use "isolate: <id>, <id>" with at least one item id');
+      continue;
+    }
+    if (seen.has(itemId)) {
+      addError(errors, 'loop.md isolate line names item id "' + itemId + '" more than once');
+      continue;
+    }
+    seen.add(itemId);
+
+    const item = itemsById.get(itemId);
+    if (!item) {
+      addError(errors, 'loop.md isolate line names unknown item id "' + itemId + '"');
+      continue;
+    }
+    if (!item.mutates) {
+      addError(errors, 'loop.md isolate line names read-only item "' + itemId + '"');
+    }
+    isolate.push(itemId);
+  }
+  return isolate;
+}
+
 function parseFailureCap(loopText, errors) {
   const lines = loopText.split(/\r?\n/).filter((line) => /^\s*failure\s+cap\s*:/i.test(line));
   if (lines.length > 1) {
@@ -424,6 +535,39 @@ function parseFailureCap(loopText, errors) {
     return DEFAULT_FAILURE_CAP;
   }
   return cap;
+}
+
+// Pinned mode changes which bytes a verify grades, so the line takes exactly one
+// known value: a typo or a second line would otherwise run the wrong scorer.
+function parseVerifyFrom(loopText, errors) {
+  const lines = loopText.split(/\r?\n/).filter((line) => /^\s*verify\s+from\s*:/i.test(line));
+  if (lines.length > 1) {
+    addError(errors, 'loop.md may contain only one verify from line');
+  }
+  if (lines.length === 0) return null;
+
+  const value = lines[0].replace(/^\s*verify\s+from\s*:/i, '').trim();
+  if (value !== 'pinned') {
+    addError(errors, 'loop.md verify from must be "verify from: pinned"');
+    return null;
+  }
+  return 'pinned';
+}
+
+// A pinned store with no protected file to fill it, or a mutating verify that
+// reads the live tree, would grade bytes the operator never approved, so the
+// contract is refused here rather than at the first run.
+function checkPinnedContract(verifyFrom, protectedFiles, items, errors) {
+  if (verifyFrom !== 'pinned') return;
+  if (protectedFiles.length === 0) {
+    addError(errors, 'loop.md verify from: pinned requires a protected line');
+  }
+  for (const item of items) {
+    if (!item.mutates) continue;
+    if (!PINNED_STORE_REFERENCE.test(item.verify)) {
+      addError(errors, 'loop.md item "' + item.id + '" verify must reference $LOOP_PINNED_DIR in pinned mode');
+    }
+  }
 }
 
 // The final verify runs once after the loop's done condition holds, so it is
@@ -487,6 +631,12 @@ function parseScopes(loopText, items, errors) {
       if (path.isAbsolute(file)) {
         addError(errors, 'scope path "' + file + '" must be relative to the project root');
       }
+      // The fingerprint fallback walks and reads each scope path, so one that
+      // normalizes above the project root would be read outside it.
+      const normalized = path.posix.normalize(file.replace(/\\/g, '/'));
+      if (normalized === '..' || normalized.startsWith('../')) {
+        addError(errors, 'scope path "' + file + '" must stay inside the project root');
+      }
     }
     scopes[itemId] = paths.filter((file) => file.length > 0);
   }
@@ -498,13 +648,19 @@ function parseLoop(loopText) {
   const tableBlocks = collectPipeBlocks(loopText);
   if (tableBlocks.length === 0) {
     addError(errors, 'loop.md must contain one six-column markdown table');
+    const protectedFiles = parseProtectedFiles(loopText, errors);
+    const verifyFrom = parseVerifyFrom(loopText, errors);
+    checkPinnedContract(verifyFrom, protectedFiles, [], errors);
     return {
       items: [],
       repeat: null,
       hasRepeatLine: false,
-      protectedFiles: parseProtectedFiles(loopText, errors),
+      protectedFiles,
       baselineSkips: {},
+      trials: parseTrials(loopText, [], errors),
+      isolate: parseIsolate(loopText, [], errors),
       failureCap: parseFailureCap(loopText, errors),
+      verifyFrom,
       finalVerify: parseFinalVerify(loopText, errors),
       scopes: null,
       errors,
@@ -612,10 +768,27 @@ function parseLoop(loopText) {
 
   const protectedFiles = parseProtectedFiles(loopText, errors);
   const baselineSkips = parseBaselineSkips(loopText, items, errors);
+  const trials = parseTrials(loopText, items, errors);
+  const isolate = parseIsolate(loopText, items, errors);
   const failureCap = parseFailureCap(loopText, errors);
+  const verifyFrom = parseVerifyFrom(loopText, errors);
+  checkPinnedContract(verifyFrom, protectedFiles, items, errors);
   const finalVerify = parseFinalVerify(loopText, errors);
   const scopes = parseScopes(loopText, items, errors);
-  return { items, repeat, hasRepeatLine, protectedFiles, baselineSkips, failureCap, finalVerify, scopes, errors };
+  return {
+    items,
+    repeat,
+    hasRepeatLine,
+    protectedFiles,
+    baselineSkips,
+    trials,
+    isolate,
+    failureCap,
+    verifyFrom,
+    finalVerify,
+    scopes,
+    errors,
+  };
 }
 
 function checkPacket(packetDir, projectRoot) {
@@ -698,6 +871,9 @@ function checkPacket(packetDir, projectRoot) {
   };
   if (loop.protectedFiles.length > 0) result.protectedFiles = loop.protectedFiles;
   if (Object.keys(loop.baselineSkips).length > 0) result.baselineSkips = loop.baselineSkips;
+  if (Object.keys(loop.trials).length > 0) result.trials = loop.trials;
+  if (loop.isolate !== null) result.isolate = loop.isolate;
+  if (loop.verifyFrom !== null) result.verifyFrom = loop.verifyFrom;
   if (loop.failureCap !== DEFAULT_FAILURE_CAP) result.failureCap = loop.failureCap;
   if (loop.finalVerify !== null) result.finalVerify = loop.finalVerify;
   if (loop.scopes !== null) result.scopes = loop.scopes;
@@ -870,6 +1046,8 @@ function listScopeFiles(root, scopePaths) {
       return;
     }
     if (stat.isDirectory()) {
+      // Git metadata changes on ordinary commands and is never scoped content.
+      if (path.basename(absolutePath) === '.git') return;
       let children = [];
       try {
         children = fs.readdirSync(absolutePath);
@@ -894,29 +1072,25 @@ function listScopeFiles(root, scopePaths) {
   return [...files];
 }
 
-// Tracked and untracked files are both listed, because a scoped item often
-// owns a file its first pass created and never added to the index.
-function scopeSha256(projectRoot, scopePaths) {
-  if (!Array.isArray(scopePaths) || scopePaths.length === 0) return null;
-  const root = path.resolve(projectRoot);
-  let files;
+// The packet log lives inside the tree a scope may name, so it has to be
+// dropped from the scoped content. Both sides are resolved first, because a
+// symlinked temp root can spell the same directory another way.
+function stateRelativePath(root, statePath) {
   try {
-    files = childProcess.execFileSync(
-      'git',
-      ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', ...scopePaths],
-      {
-        cwd: root,
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'ignore'],
-        maxBuffer: 8 * 1024 * 1024,
-      },
-    ).split('\0').filter((file) => file.length > 0);
+    const absolute = path.resolve(statePath);
+    const realParent = fs.realpathSync(path.dirname(absolute));
+    const realRoot = fs.realpathSync(path.resolve(root));
+    return path.relative(realRoot, path.join(realParent, path.basename(absolute))).split(path.sep).join('/');
   } catch (error) {
-    files = listScopeFiles(root, scopePaths);
+    return null;
   }
+}
 
+// Files are hashed by name and content in sorted order, and a file that cannot
+// be read is hashed as deleted so a vanished file still moves the digest.
+function digestListedFiles(root, files) {
   const digest = crypto.createHash('sha256');
-  for (const file of [...new Set(files)].sort()) {
+  for (const file of [...files].sort()) {
     digest.update(file);
     digest.update('\0');
     let content = null;
@@ -935,10 +1109,253 @@ function scopeSha256(projectRoot, scopePaths) {
   return digest.digest('hex');
 }
 
-function treeFingerprint(projectRoot, paths) {
+// Tracked and untracked files are both listed, because a scoped item often
+// owns a file its first pass created and never added to the index. The git
+// listing skips ignored files, so whatever is on disk under a scope path is
+// added to it rather than trusting the index to be exhaustive.
+function scopeSha256(projectRoot, scopePaths, statePath) {
+  if (!Array.isArray(scopePaths) || scopePaths.length === 0) return null;
+  const root = path.resolve(projectRoot);
+  let files;
+  try {
+    files = childProcess.execFileSync(
+      'git',
+      ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', ...scopePaths],
+      {
+        cwd: root,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+        maxBuffer: 8 * 1024 * 1024,
+      },
+    ).split('\0').filter((file) => file.length > 0);
+  } catch (error) {
+    files = [];
+  }
+
+  const listed = new Set(files);
+  for (const file of listScopeFiles(root, scopePaths)) listed.add(file);
+  // The runner writes the log after every fingerprint, so a scope that names
+  // the packet folder would otherwise read stale against its own row.
+  if (typeof statePath === 'string') {
+    const stateRelative = stateRelativePath(root, statePath);
+    if (stateRelative !== null) listed.delete(stateRelative);
+  }
+
+  return digestListedFiles(root, listed);
+}
+
+function treeFingerprint(projectRoot, paths, statePath) {
   return {
     head: gitHead(projectRoot),
-    scope_sha256: scopeSha256(projectRoot, paths),
+    scope_sha256: scopeSha256(projectRoot, paths, statePath),
+  };
+}
+
+// The packet's log and pinned store are runner-owned, so a copy that carried
+// them would hold state the copy's own runs never wrote. Both are excluded from
+// the copy and from the fingerprint that decides whether the live tree moved. A
+// packet outside the project root has neither inside the copy, and git refuses
+// an exclusion pathspec that climbs out of the repository.
+function workspaceExcludedPaths(projectRoot, packetPath) {
+  const root = path.resolve(projectRoot);
+  const packetDir = path.resolve(root, packetPath === undefined || packetPath === null ? '.' : packetPath);
+  const relativePath = path.relative(root, packetDir);
+  if (relativePath.startsWith('..') || path.isAbsolute(relativePath)) return [];
+  const relative = relativePath.split(path.sep).join('/');
+  const prefix = relative.length === 0 || relative === '.' ? '' : relative.replace(/\/+$/, '') + '/';
+  return [prefix + 'loop-state.jsonl', prefix + PINNED_STORE_DIRNAME];
+}
+
+function isWorkspaceExcluded(file, excludedPaths) {
+  return excludedPaths.some((excludedPath) => file === excludedPath || file.startsWith(excludedPath + '/'));
+}
+
+// The exclusion travels as a pathspec instead of a filter after listing, so the
+// whole tree is listed once and the list is never passed back to git as one
+// argument per file.
+function listWorkspaceFiles(projectRoot, packetPath) {
+  const excludedPaths = workspaceExcludedPaths(projectRoot, packetPath);
+  const pathspecs = ['.', ...excludedPaths.map((excludedPath) => ':(exclude)' + excludedPath)];
+  const listed = childProcess.execFileSync(
+    'git',
+    [...WORKSPACE_GIT_CONFIG, 'ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', ...pathspecs],
+    {
+      cwd: path.resolve(projectRoot),
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+      maxBuffer: 8 * 1024 * 1024,
+    },
+  ).split('\0').filter((file) => file.length > 0);
+  return listed.filter((file) => !isWorkspaceExcluded(file, excludedPaths));
+}
+
+// A scoped item reads only its declared paths, while an unscoped one compares
+// the whole listed tree. Both use the same digest, so a later run can tell
+// whether the live tree still holds the bytes this copy was taken from.
+function liveTreeFingerprint(projectRoot, packetPath, scopePaths) {
+  const root = path.resolve(projectRoot);
+  if (Array.isArray(scopePaths) && scopePaths.length > 0) {
+    const packetDir = path.resolve(root, packetPath === undefined || packetPath === null ? '.' : packetPath);
+    return treeFingerprint(root, scopePaths, path.join(packetDir, 'loop-state.jsonl'));
+  }
+  return {
+    head: gitHead(root),
+    scope_sha256: digestListedFiles(root, listWorkspaceFiles(root, packetPath)),
+  };
+}
+
+// The copy is a private repository, so every git call carries the config that
+// keeps the operator's hooks, identity and signing settings out of it.
+function runWorkspaceGit(workspacePath, args) {
+  return childProcess.execFileSync('git', [...WORKSPACE_GIT_CONFIG, ...args], {
+    cwd: workspacePath,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'ignore'],
+  });
+}
+
+// An isolated item's verify runs in a throwaway copy, so a failed edit never
+// reaches the live tree. The copy carries committed and uncommitted files
+// alike, and one private commit records the tree it started from so the diff
+// later holds only the item's own edits. The commit is forced, because a copied
+// ignore pattern would otherwise leave a listed file out of the base and every
+// later diff would report it as unchanged.
+function createWorkspace(projectRoot, packetPath, item) {
+  const root = path.resolve(projectRoot);
+  const scopePaths = item && Array.isArray(item.scope) ? item.scope : [];
+  const files = listWorkspaceFiles(root, packetPath);
+  const workspacePath = fs.mkdtempSync(path.join(os.tmpdir(), WORKSPACE_PREFIX));
+  let base;
+  try {
+    for (const file of files) {
+      const source = path.join(root, file);
+      const destination = path.resolve(workspacePath, file);
+      const relative = path.relative(workspacePath, destination);
+      if (relative.startsWith('..') || path.isAbsolute(relative)) continue;
+      let stat;
+      try {
+        stat = fs.lstatSync(source);
+      } catch (error) {
+        // A tracked file deleted from the live tree stays absent in the copy, so
+        // an earlier deletion is not revived from the index.
+        continue;
+      }
+      fs.mkdirSync(path.dirname(destination), { recursive: true });
+      if (stat.isSymbolicLink()) {
+        fs.symlinkSync(fs.readlinkSync(source), destination);
+      } else if (stat.isFile()) {
+        fs.copyFileSync(source, destination);
+      }
+    }
+    runWorkspaceGit(workspacePath, ['init', '-q']);
+    runWorkspaceGit(workspacePath, ['add', '-A', '-f']);
+    runWorkspaceGit(workspacePath, ['commit', '--no-verify', '-q', '-m', 'base']);
+    // The base commit is named on the row, because the diff must be read against
+    // the tree the copy started from rather than whatever HEAD later holds.
+    base = runWorkspaceGit(workspacePath, ['rev-parse', 'HEAD']).trim();
+  } catch (error) {
+    fs.rmSync(workspacePath, { recursive: true, force: true });
+    throw error;
+  }
+  return {
+    path: workspacePath,
+    base,
+    live_fingerprint: liveTreeFingerprint(root, packetPath, scopePaths),
+  };
+}
+
+// A unit's earlier copy is removed before a new start, because its base commit
+// describes an older live tree. Only a directory this runner named under the
+// temp root is removed, so a hand-edited log cannot point the runner elsewhere.
+function isWorkspaceDir(candidate) {
+  if (typeof candidate !== 'string' || candidate.length === 0) return false;
+  const resolved = path.resolve(candidate);
+  return path.dirname(resolved) === path.resolve(os.tmpdir())
+    && path.basename(resolved).startsWith(WORKSPACE_PREFIX);
+}
+
+function removeUnitWorkspace(rows, itemId, area) {
+  for (const row of rows) {
+    if (row.kind !== 'started' || row.item !== itemId || unitArea(row) !== area) continue;
+    const workspacePath = row.workspace && row.workspace.path;
+    if (!isWorkspaceDir(workspacePath)) continue;
+    fs.rmSync(path.resolve(workspacePath), { recursive: true, force: true });
+  }
+}
+
+// The diff is read as a buffer because a path in it need not be valid UTF-8,
+// and git is handed the same bytes back. The name list is what the row reports,
+// so a reader can see the write set without parsing the patch. The base commit
+// is named, so a commit the executor made in the copy stays in the diff instead
+// of vanishing into the copy's new HEAD.
+function workspaceDiff(workspacePath, base) {
+  const diff = childProcess.execFileSync('git', [...WORKSPACE_GIT_CONFIG, 'diff', '--cached', '--binary', base], {
+    cwd: workspacePath,
+    stdio: ['ignore', 'pipe', 'ignore'],
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  const files = childProcess.execFileSync('git', [...WORKSPACE_GIT_CONFIG, 'diff', '--cached', '--name-only', '-z', base], {
+    cwd: workspacePath,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'ignore'],
+    maxBuffer: 8 * 1024 * 1024,
+  }).split('\0').filter((file) => file.length > 0);
+  return { diff, files };
+}
+
+// A pass lands only while the live tree still holds the bytes the copy was
+// taken from, so a concurrent edit is refused instead of overwritten. A diff
+// the live tree will not take is refused the same way, and both refusals keep
+// the copy so the work it holds can still be inspected. A pass that changed
+// nothing has no patch to hand git and is applied as the empty write set.
+function applyWorkspace(workspace, projectRoot, item) {
+  const root = path.resolve(projectRoot);
+  const copy = workspace.path;
+  const scopePaths = item && Array.isArray(item.scope) ? item.scope : [];
+  const packetPath = item && item.packet_path !== undefined ? item.packet_path : '.';
+  if (typeof workspace.base !== 'string' || workspace.base.length === 0) {
+    throw new RefusalError(
+      'isolated item ' + item.id + ' is refused: its workspace records no base commit; run start again',
+      ['workspace copy kept at ' + copy],
+    );
+  }
+  runWorkspaceGit(copy, ['add', '-A', '-f']);
+  const { diff, files } = workspaceDiff(copy, workspace.base);
+
+  const expected = workspace.live_fingerprint || {};
+  const current = liveTreeFingerprint(root, packetPath, scopePaths);
+  if (current.head !== (expected.head === undefined ? null : expected.head)
+    || current.scope_sha256 !== (expected.scope_sha256 === undefined ? null : expected.scope_sha256)) {
+    throw new RefusalError(
+      'isolated item ' + item.id + ' is refused: the live tree changed since start',
+      ['workspace copy kept at ' + copy],
+    );
+  }
+
+  if (diff.length > 0) {
+    try {
+      childProcess.execFileSync('git', ['apply', '--check', '-'], {
+        cwd: root,
+        input: diff,
+        stdio: ['pipe', 'ignore', 'ignore'],
+      });
+      childProcess.execFileSync('git', ['apply', '--binary', '-'], {
+        cwd: root,
+        input: diff,
+        stdio: ['pipe', 'ignore', 'ignore'],
+      });
+    } catch (error) {
+      throw new RefusalError(
+        'isolated item ' + item.id + ' is refused: its diff does not apply to the live tree',
+        ['workspace copy kept at ' + copy],
+      );
+    }
+  }
+
+  fs.rmSync(copy, { recursive: true, force: true });
+  return {
+    diff_sha256: crypto.createHash('sha256').update(diff).digest('hex'),
+    files,
   };
 }
 
@@ -973,6 +1390,71 @@ function contractChangeReason(approved, current) {
   return changedPath === undefined
     ? null
     : 'protected file "' + changedPath + '" changed since the loop was approved; run rebind to re-approve';
+}
+
+function pinnedStoreDir(packetDir) {
+  return path.join(path.resolve(packetDir), PINNED_STORE_DIRNAME);
+}
+
+// The packet path is stored relative to the project root, so the store sits
+// beside the packet while the protected paths stay relative to the project root.
+function packetDirFor(binding) {
+  return path.resolve(binding.project_root, binding.packet_path);
+}
+
+// A protected path is resolved below the store, so a path that normalizes above
+// it is treated as absent and fails closed at the digest check.
+function pinnedCopyPath(storeDir, protectedFile) {
+  const copyPath = path.resolve(storeDir, protectedFile);
+  const relative = path.relative(storeDir, copyPath);
+  return relative.startsWith('..') || path.isAbsolute(relative) ? null : copyPath;
+}
+
+function contractProtectedFiles(contract) {
+  return contract && Array.isArray(contract.protectedFiles) ? contract.protectedFiles : [];
+}
+
+// The store is filled once from the live protected files and a copy that already
+// exists is never rewritten, so an edit made after approval is caught by the next
+// run instead of being healed from the live tree. A rebind has just approved the
+// live bytes, so it asks for a refresh: without one the store keeps the old bytes
+// and every later run refuses with advice the rebind cannot act on.
+function ensurePinnedCopy(packetDir, contract, digests, options = {}) {
+  if (!contract || contract.verifyFrom !== 'pinned') return;
+  const storeDir = pinnedStoreDir(packetDir);
+  const projectRoot = resolveBinding(packetDir).project_root;
+  if (options.refresh === true) {
+    fs.rmSync(storeDir, { recursive: true, force: true });
+  }
+  for (const protectedFile of contractProtectedFiles(contract)) {
+    const copyPath = pinnedCopyPath(storeDir, protectedFile);
+    if (copyPath === null || fs.existsSync(copyPath)) continue;
+    fs.mkdirSync(path.dirname(copyPath), { recursive: true });
+    fs.copyFileSync(path.resolve(projectRoot, protectedFile), copyPath);
+  }
+}
+
+// A missing or edited store copy refuses the run before it starts, because the
+// command would otherwise grade bytes the operator never approved. The refusal
+// names the relative path so the changed file is easy to find.
+function assertPinnedCopy(packetDir, contract, digests) {
+  if (!contract || contract.verifyFrom !== 'pinned') return;
+  const approved = (digests && digests.protected_sha256) || contract.protected_sha256 || {};
+  const storeDir = pinnedStoreDir(packetDir);
+  for (const protectedFile of contractProtectedFiles(contract)) {
+    const copyPath = pinnedCopyPath(storeDir, protectedFile);
+    let actual = null;
+    if (copyPath !== null) {
+      try {
+        actual = sha256File(copyPath);
+      } catch (error) {
+        actual = null;
+      }
+    }
+    if (actual === null || actual !== approved[protectedFile]) {
+      throw new RefusalError('pinned copy "' + protectedFile + '" differs from the approved digest; run rebind to re-approve');
+    }
+  }
 }
 
 // The shape digest leaves every verify out, so a passing review can authorize a
@@ -1053,9 +1535,10 @@ function printResult(result) {
 }
 
 class RefusalError extends Error {
-  constructor(message) {
+  constructor(message, details) {
     super(message);
     this.name = 'RefusalError';
+    this.details = Array.isArray(details) ? details : [];
   }
 }
 
@@ -1540,7 +2023,7 @@ function isNonRepeatDone(latestByItem, itemId) {
 // A verified item is stale only when its row recorded a scoped fingerprint and
 // the current content no longer matches it. An unscoped item and a row written
 // before fingerprints existed have nothing to compare, so they cost no read.
-function staleItems(contract, latestByItem, projectRoot) {
+function staleItems(contract, latestByItem, projectRoot, statePath) {
   const scopes = contract.scopes;
   if (!scopes || typeof projectRoot !== 'string') return [];
   const stale = [];
@@ -1551,7 +2034,7 @@ function staleItems(contract, latestByItem, projectRoot) {
     if (!row || row.status !== 'verified') continue;
     const recorded = row.tree && row.tree.scope_sha256;
     if (typeof recorded !== 'string') continue;
-    if (scopeSha256(projectRoot, scopePaths) === recorded) continue;
+    if (scopeSha256(projectRoot, scopePaths, statePath) === recorded) continue;
     const line = rowLineNumbers.get(row);
     stale.push({ item: item.id, line: line === undefined ? null : line });
   }
@@ -1611,11 +2094,47 @@ function inFlightUnits(contract, rows, now = Date.now()) {
   return inFlight;
 }
 
+// A stopped loop must name the writes it finished and the ones it may have left
+// half done. The inventory comes from rows the log already holds, so it never
+// becomes a second truth, and a unit still working in an isolated copy reports
+// that copy because the live tree never saw its writes.
+function writeInventory(contract, rows, inFlight) {
+  const repeatSet = repeatItemSet(contract);
+  const completed = [];
+  const uncertain = [];
+  for (const item of contract.items) {
+    if (!item.mutates) continue;
+    const areas = repeatSet.has(item.id) ? contract.repeat.areas : [null];
+    for (const area of areas) {
+      const latest = latestUnitRowFor(rows, item.id, area);
+      const settled = latest !== null
+        && (latest.status === 'verified' || latest.status === 'failed' || latest.kind === 'rollback');
+      if (settled) {
+        completed.push({ item: item.id, area });
+        continue;
+      }
+      // A start with no later work row is the precise signal; a baseline with no
+      // work row after it keeps a log written before started rows conservative.
+      const open = inFlight.some((unit) => unit.item === item.id && unit.area === area);
+      const baselineOnly = latest === null && baselineFor(rows, item.id, area) !== null;
+      if (!open && !baselineOnly) continue;
+      const entry = { item: item.id, area };
+      const start = latestOpenStart(rows, item.id, area);
+      if (start !== null && start.row.workspace && typeof start.row.workspace.path === 'string') {
+        entry.workspace_path = start.row.workspace.path;
+      }
+      uncertain.push(entry);
+    }
+  }
+  return { completed, uncertain };
+}
+
 // The final verify covers the whole loop, so it decides `done` only once every
 // unit is finished. A final row written before the latest work row describes a
 // tree that has changed since, and a rollback takes a final row back with the
-// line it names, so neither can hold `done`. Repeated failures count under the
-// same cap as unit failures.
+// line it names, so neither can hold `done`. Only the failures after that row
+// count under the same cap as unit failures, because a failure from before it
+// tested a tree the recovery has already replaced.
 function finalVerifyGate(rows, failureCap) {
   let latestWorkLine = 0;
   for (const row of rows) {
@@ -1630,15 +2149,18 @@ function finalVerifyGate(rows, failureCap) {
     if (row.kind !== 'final') continue;
     const line = rowLineNumbers.get(row);
     if (line === undefined || supersededLines.has(line)) continue;
+    if (line <= latestWorkLine) continue;
     if (row.status === 'failed') failedFinals += 1;
-    if (line > latestWorkLine && (latestFinal === null || line > latestFinal.line)) {
-      latestFinal = { line, row };
-    }
+    if (latestFinal === null || line > latestFinal.line) latestFinal = { line, row };
   }
 
   if (latestFinal === null) {
     return { stop: 'continue', reason: 'the final verify has not passed' };
   }
+  // A passing final row closes the loop even when earlier final rows failed:
+  // that is the state the rollback and re-record recovery produces, and the
+  // cap must not keep it open.
+  if (latestFinal.row.status === 'passed') return null;
   if (failedFinals >= failureCap) {
     return {
       stop: 'no_progress',
@@ -1648,11 +2170,10 @@ function finalVerifyGate(rows, failureCap) {
   if (latestFinal.row.status === 'failed') {
     return { stop: 'blocked', reason: 'final verify failed' };
   }
-  if (latestFinal.row.status === 'passed') return null;
   return { stop: 'continue', reason: 'the final verify has not passed' };
 }
 
-function getStatus(contract, rows, projectRoot) {
+function getStatus(contract, rows, projectRoot, statePath) {
   const latestByItem = latestRowsByItem(rows);
   const repeatSet = repeatItemSet(contract);
   const failedItem = contract.items.find((item) => {
@@ -1752,7 +2273,8 @@ function getStatus(contract, rows, projectRoot) {
     }
   }
 
-  return {
+  const inFlight = inFlightUnits(contract, rows);
+  const status = {
     shape: contract.shape,
     cap: contract.cap,
     round,
@@ -1765,9 +2287,15 @@ function getStatus(contract, rows, projectRoot) {
     final_gate: finalGate,
     completedRounds: completed,
     stalls: stalledUnits(contract, rows),
-    in_flight: inFlightUnits(contract, rows),
-    stale: staleItems(contract, latestByItem, projectRoot),
+    in_flight: inFlight,
+    stale: staleItems(contract, latestByItem, projectRoot, statePath),
   };
+  // A continue loop is still running, so its writes are not a recovery question
+  // yet; only a stop is worth the completed and uncertain split.
+  if (stop !== 'continue') {
+    status.writes = writeInventory(contract, rows, inFlight);
+  }
+  return status;
 }
 
 function dependencyIsDone(contract, rows, dependencyId, round, area) {
@@ -1872,10 +2400,14 @@ function failureSignature(tail, timedOut) {
 // commands address the work the project owns. A killed or timed out command has
 // no exit code, so the row stores null and marks the timeout. The start time is
 // read before the spawn so the row records how long the verify held the loop.
-function runVerify(command, projectRoot) {
+// A pinned store is rehashed immediately before the command starts, so the bytes
+// it reads are the bytes the contract approved.
+function runVerify(command, options) {
+  if (typeof options.beforeRun === 'function') options.beforeRun();
   const startedAtMs = Date.now();
   const result = childProcess.spawnSync(command, {
-    cwd: projectRoot,
+    cwd: options.cwd,
+    env: options.env,
     shell: true,
     encoding: 'utf8',
     timeout: verifyTimeoutMs(),
@@ -1892,6 +2424,85 @@ function runVerify(command, projectRoot) {
   };
 }
 
+// A live verify reads the project root and must not inherit a pinned store from
+// the operator's shell, because a verify pointed at one would grade bytes that
+// this packet never approved. An isolated item reads its copy instead, so the
+// edits the executor made there are the bytes under test. In pinned mode the
+// store path is handed to the command and the copy is rehashed before every run.
+function verifyOptions(contract, binding, item, digests, workspacePath) {
+  const env = { ...process.env };
+  delete env.LOOP_PINNED_DIR;
+  const cwd = typeof workspacePath === 'string' ? workspacePath : binding.project_root;
+  const options = { cwd, env };
+  if (contract.verifyFrom === 'pinned') {
+    const packetDir = packetDirFor(binding);
+    env.LOOP_PINNED_DIR = pinnedStoreDir(packetDir);
+    options.beforeRun = () => assertPinnedCopy(packetDir, contract, digests);
+  }
+  return options;
+}
+
+// The scorer field says which bytes decided the run, apart from the source that
+// supplied the command, so a pinned row is readable without the store.
+function pinnedScorer(contract) {
+  return contract && contract.verifyFrom === 'pinned' ? { scorer: 'pinned' } : {};
+}
+
+// A noisy verify can pass or fail by luck on one run, so a trials item runs the
+// same command n times. The last failing tail is kept because it is what a
+// reader would see, and a timed out run has no exit code and counts as a failure.
+function runTrials(command, runs, options = {}) {
+  const exits = [];
+  let passes = 0;
+  let lastTail = '';
+  let failedTail = null;
+  let durationMs = 0;
+  for (let index = 0; index < runs; index += 1) {
+    const observed = runVerify(command, options);
+    exits.push(observed.exit);
+    lastTail = observed.output_tail;
+    durationMs += observed.duration_ms;
+    if (observed.exit === 0 && !observed.timed_out) {
+      passes += 1;
+    } else {
+      failedTail = observed.output_tail;
+    }
+  }
+  return {
+    runs: exits.length,
+    passes,
+    exits,
+    output_tail: failedTail === null ? lastTail : failedTail,
+    duration_ms: durationMs,
+  };
+}
+
+// A trials row keeps one exit code so every existing reader still parses it, and
+// the counts are what the next record compares against its baseline.
+function trialVerify(observed) {
+  const lastExit = observed.exits.length === 0 ? null : observed.exits[observed.exits.length - 1];
+  return {
+    exit: lastExit,
+    timed_out: lastExit === null,
+    output_tail: observed.output_tail,
+    duration_ms: observed.duration_ms,
+    trials: {
+      runs: observed.runs,
+      passes: observed.passes,
+      exits: observed.exits,
+    },
+  };
+}
+
+// A trials count is read only as an own key, so an item id that happens to match
+// an Object property name never reads as a declared trials item.
+function trialRunsFor(contract, itemId) {
+  if (!contract.trials || !Object.prototype.hasOwnProperty.call(contract.trials, itemId)) {
+    return undefined;
+  }
+  return contract.trials[itemId];
+}
+
 function baselineFor(rows, itemId, area) {
   let baseline = null;
   for (const row of rows) {
@@ -1902,14 +2513,44 @@ function baselineFor(rows, itemId, area) {
   return baseline;
 }
 
+// A baseline stands as the comparison point only when it measured the same thing
+// the item is graded by. A trials item needs trial counts on both sides, so a
+// baseline row written before its trials line, which holds one run, holds nothing
+// to compare and a fresh one is captured instead.
+function usableBaselineFor(contract, rows, itemId, area) {
+  const baseline = baselineFor(rows, itemId, area);
+  if (baseline === null) return null;
+  if (trialRunsFor(contract, itemId) === undefined) return baseline;
+  return baseline.verify && baseline.verify.trials ? baseline : null;
+}
+
 function captureBaselineIfNeeded(contract, rows, unit, round, statePath, binding, digests) {
   if (!unit.mutates || Object.prototype.hasOwnProperty.call(contract.baselineSkips || {}, unit.id)) return null;
-  const existingBaseline = baselineFor(rows, unit.id, unit.area);
+  const existingBaseline = usableBaselineFor(contract, rows, unit.id, unit.area);
   if (existingBaseline !== null) return existingBaseline;
 
   const item = contract.items.find((candidate) => candidate.id === unit.id);
   const command = effectiveVerifyCommand(item, rows, unit.area);
-  const observed = runVerify(command, binding.project_root);
+  const trialRuns = trialRunsFor(contract, unit.id);
+  let verify;
+  if (trialRuns === undefined) {
+    const observed = runVerify(command, verifyOptions(contract, binding, item, digests));
+    verify = {
+      cmd: command,
+      exit: observed.exit,
+      timed_out: observed.timed_out,
+      output_tail: observed.output_tail,
+      duration_ms: observed.duration_ms,
+      ...pinnedScorer(contract),
+    };
+  } else {
+    const observed = runTrials(command, trialRuns, verifyOptions(contract, binding, item, digests));
+    verify = {
+      cmd: command,
+      ...trialVerify(observed),
+      ...pinnedScorer(contract),
+    };
+  }
   const row = {
     ts: new Date().toISOString(),
     packet_path: binding.packet_path,
@@ -1919,13 +2560,7 @@ function captureBaselineIfNeeded(contract, rows, unit, round, statePath, binding
     area: unit.area,
     kind: 'baseline',
     status: 'baseline',
-    verify: {
-      cmd: command,
-      exit: observed.exit,
-      timed_out: observed.timed_out,
-      output_tail: observed.output_tail,
-      duration_ms: observed.duration_ms,
-    },
+    verify,
     contract: digests,
   };
 
@@ -1942,7 +2577,7 @@ function captureBaselineIfNeeded(contract, rows, unit, round, statePath, binding
 // closed by a command that only passed once.
 function appendFinalVerifyRow(contract, rows, statePath, binding, digests) {
   const command = contract.finalVerify;
-  const observed = runVerify(command, binding.project_root);
+  const observed = runVerify(command, verifyOptions(contract, binding, null, digests));
   const row = {
     ts: new Date().toISOString(),
     packet_path: binding.packet_path,
@@ -1955,6 +2590,7 @@ function appendFinalVerifyRow(contract, rows, statePath, binding, digests) {
       timed_out: observed.timed_out,
       output_tail: observed.output_tail,
       duration_ms: observed.duration_ms,
+      ...pinnedScorer(contract),
     },
     contract: digests,
   };
@@ -1969,6 +2605,32 @@ function appendFinalVerifyRow(contract, rows, statePath, binding, digests) {
   rowLineNumbers.set(row, lineNumber);
   rows.push(row);
   return row;
+}
+
+// A loop run has no process an index could probe, so the only proof that it ended
+// is the row that ends it. The record and the final verify are the two commands
+// that append such a row, and each writes the row here; a rollback that reopens
+// the loop lets the next stop write a later one.
+function appendFinishedRunRow(packetDir, specFolder, status) {
+  if (!['done', 'capped', 'no_progress'].includes(status.stop)) return;
+  try {
+    appendRunIndexRow({
+      run_id: loopRunId(packetDir),
+      loop_type: 'loop',
+      runner: 'loop',
+      spec_folder: specFolder,
+      status: 'finished',
+      stop_reason: status.reason,
+      pid: null,
+      lock_path: null,
+    });
+  } catch (error) {
+    // The state row that ends the loop is already on disk, and a refused retry
+    // would leave the index without it, so a bookkeeping failure is reported and
+    // the command keeps the outcome it recorded.
+    const message = error instanceof Error ? error.message : String(error);
+    process.stderr.write(`loop: run index row not written: ${message}\n`);
+  }
 }
 
 function unitArea(row) {
@@ -2008,6 +2670,18 @@ function latestOpenStart(rows, itemId, area) {
 function latestOpenStartLine(rows, itemId, area) {
   const open = latestOpenStart(rows, itemId, area);
   return open === null ? null : open.line;
+}
+
+// The record that follows a start reads the copy from that start, so a start
+// already closed by a work row, or one whose directory is gone, leaves the
+// item with nothing it may verify against.
+function openWorkspaceFor(rows, itemId, area) {
+  const open = latestOpenStart(rows, itemId, area);
+  if (open === null) return null;
+  const workspace = open.row.workspace;
+  if (!workspace || !isWorkspaceDir(workspace.path)) return null;
+  if (!fs.existsSync(path.resolve(workspace.path))) return null;
+  return workspace;
 }
 
 function unitLabel(itemId, area) {
@@ -2201,13 +2875,22 @@ function runRunner(command, argv) {
       }
     }
 
+    // The store is filled only once the approved contract matches the live
+    // files, and a copy that is already stored is left alone, so a tampered store
+    // is refused rather than rewritten from bytes no one approved. A rebind is
+    // the one command that may replace it, because its row approves the live
+    // bytes it just read.
+    if (command === 'next' || command === 'record' || command === 'start') {
+      ensurePinnedCopy(options.packet, contract, digests);
+    }
+
     if (command === 'status') {
-      const { completedRounds: completed, final_gate: finalGate, ...status } = getStatus(contract, rows, binding.project_root);
+      const { completedRounds: completed, final_gate: finalGate, ...status } = getStatus(contract, rows, binding.project_root, statePath);
       printResult(status);
       return 0;
     }
     if (command === 'next') {
-      let status = getStatus(contract, rows, binding.project_root);
+      let status = getStatus(contract, rows, binding.project_root, statePath);
       const ready = getReadyItems(contract, rows, status);
       if (ready.length > 0 && ready[0].mutates) {
         captureBaselineIfNeeded(contract, rows, ready[0], status.round, statePath, binding, digests);
@@ -2217,7 +2900,8 @@ function runRunner(command, argv) {
         // carries no work status, and the recomputed status is what the caller
         // reads: done only when the command passed.
         appendFinalVerifyRow(contract, rows, statePath, binding, digests);
-        status = getStatus(contract, rows, binding.project_root);
+        status = getStatus(contract, rows, binding.project_root, statePath);
+        appendFinishedRunRow(options.packet, binding.packet_path, status);
       }
       printResult({ round: status.round, ready, stop: status.stop, in_flight: status.in_flight });
       return 0;
@@ -2263,6 +2947,11 @@ function runRunner(command, argv) {
       assertRegularStateFile(statePath);
       ensureTrailingNewline(statePath);
       fs.appendFileSync(statePath, JSON.stringify(row) + '\n', 'utf8');
+      // The row now approves the current protected bytes, so the store is
+      // refreshed from them for the runs that follow, after every refusal
+      // passed. Only this branch replaces an existing copy, because every other
+      // caller must still see a tampered store as a refusal.
+      ensurePinnedCopy(options.packet, contract, digests, { refresh: true });
       printResult(row);
       return 0;
     }
@@ -2279,7 +2968,7 @@ function runRunner(command, argv) {
     // what a record would and never writes a work row of its own.
     if (command === 'start') {
       const { item } = validateUnitOptions(contract, options);
-      const status = getStatus(contract, rows, binding.project_root);
+      const status = getStatus(contract, rows, binding.project_root, statePath);
       const area = options.area === undefined ? null : options.area;
       assertRecordAllowed(contract, rows, status, item, area, 'start');
       const row = {
@@ -2295,6 +2984,28 @@ function runRunner(command, argv) {
         contract: digests,
       };
       assertRegularStateFile(statePath);
+      // An isolated item gets its copy only after every refusal passed, so a
+      // refused start writes no row and leaves no directory behind. The copy
+      // replaces an earlier one for the unit, whose base commit is already old.
+      if (Array.isArray(contract.isolate) && contract.isolate.includes(item.id)) {
+        // The baseline is captured before the copy, so the fingerprint taken with
+        // the copy covers the runner's own baseline run. A baseline run afterwards
+        // would move the live tree and make every later apply refuse a good pass.
+        captureBaselineIfNeeded(
+          contract,
+          rows,
+          { id: item.id, area, mutates: item.mutates },
+          status.round,
+          statePath,
+          binding,
+          digests,
+        );
+        removeUnitWorkspace(rows, item.id, area);
+        row.workspace = createWorkspace(binding.project_root, binding.packet_path, {
+          ...item,
+          scope: contract.scopes && contract.scopes[item.id] ? contract.scopes[item.id] : [],
+        });
+      }
       ensureTrailingNewline(statePath);
       fs.appendFileSync(statePath, JSON.stringify(row) + '\n', 'utf8');
       printResult(row);
@@ -2307,15 +3018,22 @@ function runRunner(command, argv) {
     // failure cap and the vacuity guard count.
     if (command === 'rollback') {
       const contents = fs.existsSync(statePath) ? fs.readFileSync(statePath, 'utf8') : '';
-      const lineTexts = contents.split(/\r?\n/);
+      const lineTexts = contents === '' ? [] : contents.split(/\r?\n/);
+      // A final newline leaves one empty entry after the last line, and an empty
+      // or missing log holds no line at all, so both stand past the end.
+      if (contents.endsWith('\n')) {
+        lineTexts.pop();
+      }
       const lineText = lineTexts[options.line - 1];
       const target = rows.find((row) => rowLineNumbers.get(row) === options.line);
       const refuse = (why) => new RefusalError('rollback refuses line ' + options.line + ': ' + why);
+      // readState skips blank physical lines, so the target lookup alone reports
+      // one as past the end. The physical line text is what decides.
+      if (lineText !== undefined && lineText.trim().length === 0) {
+        throw refuse('the line is blank');
+      }
       if (target === undefined) {
         throw refuse('it is past the end of loop-state.jsonl');
-      }
-      if (lineText === undefined || lineText.trim().length === 0) {
-        throw refuse('the line is blank');
       }
       if (supersededLines.has(options.line)) {
         throw refuse('a rollback row already supersedes it');
@@ -2336,7 +3054,9 @@ function runRunner(command, argv) {
         kind: 'rollback',
         supersedes_line: options.line,
         supersedes_sha256: crypto.createHash('sha256').update(lineText).digest('hex'),
-        item: target.item,
+        // A final row names no unit, so its rollback states the absence rather
+        // than dropping the key every rollback reader expects to find.
+        item: target.item === undefined ? null : target.item,
         area: unitArea(target),
         reason: options.reason,
         contract: digests,
@@ -2349,9 +3069,20 @@ function runRunner(command, argv) {
     }
 
     const { item, isRepeat } = validateRecordOptions(contract, rows, options);
-    const status = getStatus(contract, rows, binding.project_root);
+    const status = getStatus(contract, rows, binding.project_root, statePath);
     const area = options.area === undefined ? null : options.area;
     assertRecordAllowed(contract, rows, status, item, area);
+
+    // An isolated item's edits live in the copy its start made, so a record
+    // that has no open start has nothing to verify and must not run the live
+    // tree in its place.
+    const isolated = Array.isArray(contract.isolate) && contract.isolate.includes(item.id);
+    const workspace = isolated && options.run ? openWorkspaceFor(rows, item.id, area) : null;
+    if (isolated && options.run && workspace === null) {
+      throw new RefusalError('isolated item ' + item.id + ' has no open workspace; run start first');
+    }
+    const workspacePath = workspace === null ? undefined : workspace.path;
+    const scopePaths = contract.scopes && contract.scopes[item.id] ? contract.scopes[item.id] : [];
 
     let recordedStatus = options.status;
     const verifySource = {
@@ -2363,34 +3094,64 @@ function runRunner(command, argv) {
       exit: options.exit === undefined ? null : options.exit,
       source: verifySource,
     };
+    const trialRuns = trialRunsFor(contract, item.id);
     let tree = null;
     if (options.run) {
       if (item.mutates) {
+        // An isolated item's baseline has to exist already, because running one
+        // now would move the live tree its copy's fingerprint was taken from.
+        // start captures it before the copy for that reason.
+        const baselineSkipped = Object.prototype.hasOwnProperty.call(contract.baselineSkips || {}, item.id);
+        if (isolated && !baselineSkipped && usableBaselineFor(contract, rows, item.id, area) === null) {
+          throw new RefusalError('isolated item ' + item.id + ' has no baseline for its workspace; run next to capture it, then start again');
+        }
         captureBaselineIfNeeded(contract, rows, { id: item.id, area, mutates: item.mutates }, status.round, statePath, binding, digests);
       }
       const command = effectiveVerifyCommand(item, rows, area);
-      const observed = runVerify(command, binding.project_root);
-      recordedStatus = observed.exit === 0 && !observed.timed_out ? 'verified' : 'failed';
-      verify = {
-        cmd: command,
-        exit: observed.exit,
-        timed_out: observed.timed_out,
-        output_tail: observed.output_tail,
-        duration_ms: observed.duration_ms,
-        source: verifySource,
-      };
+      if (trialRuns === undefined) {
+        const observed = runVerify(command, verifyOptions(contract, binding, item, digests, workspacePath));
+        recordedStatus = observed.exit === 0 && !observed.timed_out ? 'verified' : 'failed';
+        verify = {
+          cmd: command,
+          exit: observed.exit,
+          timed_out: observed.timed_out,
+          output_tail: observed.output_tail,
+          duration_ms: observed.duration_ms,
+          source: verifySource,
+          ...pinnedScorer(contract),
+        };
+      } else {
+        // One lucky pass cannot stand in for a real change, so a trials item is
+        // graded by its pass rate against the baseline counts instead.
+        const observed = runTrials(command, trialRuns, verifyOptions(contract, binding, item, digests, workspacePath));
+        const baseline = usableBaselineFor(contract, rows, item.id, area);
+        // A baseline without counts can never be cleared, so it refuses the
+        // record by name instead of writing a failure the runs did not earn.
+        if (baseline === null) {
+          throw new RefusalError('trials item ' + item.id + ' has no baseline with trial counts; run next to capture one');
+        }
+        const passed = compareTrials(
+          { passes: observed.passes, runs: observed.runs },
+          { passes: baseline.verify.trials.passes, runs: baseline.verify.trials.runs },
+        ).passed;
+        recordedStatus = passed ? 'verified' : 'failed';
+        verify = {
+          cmd: command,
+          ...trialVerify(observed),
+          source: verifySource,
+          ...pinnedScorer(contract),
+        };
+      }
       // Only a failed run can repeat, so only that row stores the signature a
       // later status compares. A verified row has nothing to compare.
       if (recordedStatus === 'failed') {
-        verify.failure_signature = failureSignature(observed.output_tail, observed.timed_out);
+        verify.failure_signature = failureSignature(verify.output_tail, verify.timed_out);
       }
-      // The fingerprint is taken after the verify, so it names the content the
-      // observed result actually covered rather than the tree it started on.
-      const scopePaths = contract.scopes && contract.scopes[item.id] ? contract.scopes[item.id] : [];
-      tree = treeFingerprint(binding.project_root, scopePaths);
     }
 
-    if (recordedStatus === 'verified' && item.mutates
+    // A trials item is graded by its pass rate, so only a single-run item is
+    // refused when its one baseline run already passed.
+    if (recordedStatus === 'verified' && item.mutates && trialRuns === undefined
       && !Object.prototype.hasOwnProperty.call(contract.baselineSkips || {}, item.id)) {
       const baseline = baselineFor(rows, item.id, area);
       if (baseline && baseline.verify && baseline.verify.exit === 0 && baseline.verify.timed_out !== true) {
@@ -2402,6 +3163,41 @@ function runRunner(command, argv) {
       options.p0 === undefined || options.p1 === undefined || options.fixed === undefined
     )) {
       throw new RefusalError('verified rotation record requires --p0, --p1 and --fixed');
+    }
+
+    // The diff lands only after every other refusal passed, so a recorded
+    // failure or a refused verify never moves the live tree. A failed verify
+    // keeps its copy until the row naming it is written.
+    let workspaceRow = null;
+    if (options.run && workspace !== null) {
+      if (recordedStatus === 'verified') {
+        const applied = applyWorkspace(workspace, binding.project_root, {
+          ...item,
+          scope: scopePaths,
+          packet_path: binding.packet_path,
+        });
+        workspaceRow = {
+          ...workspace,
+          diff_sha256: applied.diff_sha256,
+          files: applied.files,
+          applied: true,
+        };
+      } else {
+        workspaceRow = {
+          ...workspace,
+          diff_sha256: null,
+          files: [],
+          applied: false,
+        };
+      }
+    }
+    if (options.run) {
+      // The fingerprint is taken from the live root after the verify and after
+      // an isolated apply, never from the copy the item ran in, so it names the
+      // content the observed result actually covered rather than the tree it
+      // started on. A failed verify leaves that root untouched and is read here
+      // the same way, because a refused apply writes no row at all.
+      tree = treeFingerprint(binding.project_root, scopePaths, statePath);
     }
 
     const repairProvided = options.oldCmd !== undefined && options.reason !== undefined && options.newCmd !== undefined;
@@ -2435,10 +3231,25 @@ function runRunner(command, argv) {
     if (options.run) {
       row.tree = tree;
     }
+    if (workspaceRow !== null) {
+      row.workspace = workspaceRow;
+    }
 
     assertRegularStateFile(statePath);
     ensureTrailingNewline(statePath);
+    const lineCount = fs.existsSync(statePath) ? fs.readFileSync(statePath, 'utf8').split(/\r?\n/).length : 1;
     fs.appendFileSync(statePath, JSON.stringify(row) + '\n', 'utf8');
+    // A failed verify's copy is spent once the row that names it is written;
+    // a refused apply throws above and keeps its copy for inspection.
+    if (workspaceRow !== null && workspaceRow.applied === false) {
+      fs.rmSync(path.resolve(workspaceRow.path), { recursive: true, force: true });
+    }
+    // This row may be the one that ends the run, and the stop is read the way the
+    // next `status` reads it: with the new row's line known, so a passed final row
+    // above it stops holding the loop closed.
+    rowLineNumbers.set(row, lineCount);
+    rows.push(row);
+    appendFinishedRunRow(options.packet, binding.packet_path, getStatus(contract, rows, binding.project_root, statePath));
     printResult(row);
     return 0;
   } catch (error) {
@@ -2447,7 +3258,7 @@ function runRunner(command, argv) {
       return 2;
     }
     if (error instanceof RefusalError) {
-      printResult({ ok: false, errors: [error.message] });
+      printResult({ ok: false, errors: [error.message, ...(error.details || [])] });
       return 1;
     }
     printResult({ ok: false, errors: ['unable to run loop ' + command + ': ' + (error && error.message ? error.message : String(error))] });
@@ -2477,7 +3288,7 @@ function main(args) {
       return 2;
     }
     if (error instanceof RefusalError) {
-      printResult({ ok: false, errors: [error.message] });
+      printResult({ ok: false, errors: [error.message, ...(error.details || [])] });
       return 1;
     }
     printResult({ ok: false, errors: ['unable to check packet: ' + (error && error.message ? error.message : String(error))] });

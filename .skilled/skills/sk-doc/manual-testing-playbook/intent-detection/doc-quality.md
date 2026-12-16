@@ -19,7 +19,7 @@ expected_leaf_resources:
     leaf_resource_id: references/core-standards.md
   - workflow_mode: sk-create-quality-control
     leaf_resource_id: references/evergreen-packet-id-rule.md
-version: 2.1.2.0
+version: 2.1.3.0
 ---
 
 # SD-001: DOC_QUALITY Intent Detection
@@ -103,7 +103,7 @@ Re-read `ROUTER.md` section 3 `INTENT_SIGNALS` / `RESOURCE_MAP` and intent keywo
 **Cross-CLI Variants**
 
 - **cli-opencode (gpt-5.5/high/fast)**: short prompt fits inline; default foreground dispatch is fine.
-- **cli-opencode (opencode-go/deepseek-v4-pro)**: invoke directly; expect concise structured output.
+- **cli-opencode (opencode-go/deepseek-v4.1-flash)**: invoke directly; expect concise structured output.
 
 **Success Criteria**
 

@@ -6,7 +6,7 @@ trigger_phrases:
   - "/deep:loop"
   - "deep loop router"
   - "bounded loop request"
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # Deep loop command (/deep:loop)
@@ -31,7 +31,7 @@ The owning spec folder is resolved through the repository's Gate 3 process. A `-
 
 ### Resume
 
-Before it drafts, the router looks for a recorded loop. When `goal.md` carries the Loop row, `loop.md` and `loop-state.jsonl` are both present and `loop.cjs status` exits 0, the run resumes at `next` and skips the setup prompt, the draft step, the contract check and the approval gate. A resume writes no packet file and binds no new situation, because the recorded Loop row and `loop.md` already name the work. A `status` refusal that names a changed contract, or a different packet or worktree, is reported as Contract refused and never as a resume, and its repair is a `rebind` after the operator approves the edit or the move. In `:auto`, three failed contract checks stop the run as Contract refused instead of drafting a fourth version.
+Before it drafts, the router looks for a recorded loop. When `goal.md` carries the Loop row, `loop.md` and `loop-state.jsonl` are both present, the log holds a `rebind` row, and `loop.cjs status` exits 0, the run resumes at `next` and skips the setup prompt, the draft step, the contract check and the approval gate. Only a `rebind` row approves a contract, so a log that holds work rows and no pin is not a resume. A resume writes no packet file and binds no new situation, because the recorded Loop row and `loop.md` already name the work. A `status` refusal that names a changed contract, or a different packet or worktree, is reported as Contract refused and never as a resume, and its repair is a `rebind` after the operator approves the edit or the move. In `:auto`, three failed contract checks stop the run as Contract refused instead of drafting a fourth version.
 
 ### Dispatch Boundary
 

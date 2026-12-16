@@ -7,7 +7,7 @@ trigger_phrases:
   - "skill-advisor architectural deferrals"
 importance_tier: "normal"
 contextType: "general"
-version: 0.8.3.0
+version: 0.8.4.0
 ---
 
 # Deferred Decisions (Tier D)
@@ -39,56 +39,11 @@ Deferred decisions stay visible until they are explicitly resolved, superseded o
 
 ---
 
-## 2. F4: `.devin/hooks.v1.json` MIGRATION
-
-> **CLOSED — SUPERSEDED by the cli-devin deprecation (packet `142-cli-devin-deprecation`, 2026-06-08).** Devin was fully removed from the framework: `.devin/hooks.v1.json`, the skill-advisor and spec-kit `hooks/devin/` sources + dist, and the `'devin'` runtime enum were all deleted. The migration described below is moot — no Devin hook is wired anymore. The text is retained as a historical record of the decision; do not act on its migration steps.
-
-### Status: DONE as of 2026-05-16 in packet `008-tier-d-execution`
-
-
-
-### Original-current state (preserved for history)
-
-`.devin/hooks.v1.json` registers two hooks:
-
-1. `UserPromptSubmit` pointing to `.skilled/skills/system-spec-kit/runtime/dist/system-spec-kit/runtime/hooks/devin/user-prompt-submit.js`
-2. `SessionStart` pointing to `.skilled/skills/system-spec-kit/runtime/dist/system-spec-kit/runtime/hooks/devin/session-start.js`
-
-Both paths point to the OLD `system-spec-kit` location. The NEW location at `.skilled/skills/system-skilled-advisor/runtime/dist/system-skilled-advisor/hooks/devin/` exists plus contains a compiled `user-prompt-submit.js` but lacks `session-start.js`.
-
-### Blocker
-
-A complete migration of both hooks requires building `session-start.js` at the NEW location. The source TypeScript may not exist yet in the NEW package, OR the build script does not yet compile it. Verification needed before migration.
-
-### Recommended actions (in priority order)
-
-**Option A (preferred)**: Build the missing `session-start.js` at the NEW location, then migrate both hook entries in one commit:
-
-1. Verify `.skilled/skills/system-skilled-advisor/hooks/devin/session-start.ts` exists. If not, copy from system-spec-kit OLD location plus update import paths.
-2. Add it to the package build (typically `tsc -p tsconfig.build.json` will pick it up if it is in `include[]`).
-3. Run `npm --prefix .skilled/skills/system-skilled-advisor/runtime run build`.
-4. Verify `.skilled/skills/system-skilled-advisor/runtime/dist/system-skilled-advisor/hooks/devin/session-start.js` exists.
-5. Edit `.devin/hooks.v1.json` to point both hooks to the NEW paths in one atomic edit.
-6. Restart Devin or have the operator restart their Devin session to pick up the new config.
-
-**Option B**: Partial migration. Update only the `UserPromptSubmit` entry, leave `SessionStart` on OLD with a documented exception. Adds risk that maintainers later forget the OLD location still has live consumers.
-
-**Option C**: Status quo. Leave both hooks on OLD. Acceptable if the OLD location is not deprecated yet (see F6 below). No action.
-
-### Risks
-
-- `.devin/hooks.v1.json` is runtime config consumed by Devin. A wrong path produces silent hook failure plus the operator may not notice until skill-advisor surface stops appearing in Devin output.
-- The disable-flag interaction (per `INSTALL-GUIDE.md` §8): Devin hook checks `SYSTEM_SKILL_ADVISOR_HOOK_DISABLED` first plus falls back to `SPECKIT_SKILL_ADVISOR_HOOK_DISABLED`. Migration does not change this contract.
-
----
-
-## 3. F6: DUAL HOOK LOCATION RESOLUTION
+## 2. F6: DUAL HOOK LOCATION RESOLUTION
 
 ### Status: DEPRECATION BANNERS IN PLACE as of 2026-05-16 in packet `008-tier-d-execution`
 
-> **Update (2026-06-08).** The Devin runtime was subsequently removed from the framework entirely (see the F4 supersession note above): the `hooks/devin/` sources + dist and `.devin/hooks.v1.json` no longer exist. All Devin rows and steps below are retained as historical record only; the remaining F6 removal scope concerns the claude/opencode entries.
-
-All 4 OLD hook READMEs (`system-spec-kit/runtime/hooks/{claude,opencode,devin}/README.md`) now carry the 2026-05-16 deprecation banner with a 2026-08-16 removal target (90-day window). `devin/README.md` was created (it was missing). Operators have a clear migration deadline. Actual OLD-location removal stays out of scope: it requires the 90-day window to elapse plus a verification pass that no remaining runtime consumers point at OLD paths.
+The OLD hook READMEs (`system-spec-kit/runtime/hooks/{claude,opencode}/README.md`) now carry the 2026-05-16 deprecation banner with a 2026-08-16 removal target (90-day window). Operators have a clear migration deadline. Actual OLD-location removal stays out of scope: it requires the 90-day window to elapse plus a verification pass that no remaining runtime consumers point at OLD paths.
 
 ### F6 audit progress (2026-05-18)
 
@@ -101,24 +56,23 @@ Mid-window audit while preparing for the 2026-08-16 removal:
 - Cross-runtime grep for `system-spec-kit/runtime/hooks/`: zero hits in active runtime config files. Two hits in documentation (`README.md` lines 767, 769 and `DEPLOYMENT.md` line 7). Remaining hits are historical research/impl logs.
 
 **Compiled NEW dist is self-contained:**
-- Imports in `.skilled/skills/system-skilled-advisor/runtime/dist/system-skilled-advisor/hooks/devin/user-prompt-submit.js` only resolve to `../../runtime/lib/*.js` (skill-internal). No imports from OLD `system-spec-kit/runtime/hooks/` in the compiled output.
+- Imports in the compiled adapters under `.skilled/skills/system-skilled-advisor/runtime/dist/system-skilled-advisor/hooks/` only resolve to `../../runtime/lib/*.js` (skill-internal). No imports from OLD `system-spec-kit/runtime/hooks/` in the compiled output.
 - `grep -rE "system-spec-kit/runtime/hooks" .skilled/skills/system-skilled-advisor/runtime/dist` returns zero hits.
 
 **OLD location contents that DO have non-hook consumers — must not be removed naively:**
 
 | OLD path | Still in use by | Disposition for 2026-08-16 |
 |---|---|---|
-| `system-spec-kit/runtime/hooks/{claude,opencode,devin}/user-prompt-submit.ts` | Nothing at runtime (NEW dist is self-contained) | Safe to delete after 2026-08-16 |
-| `system-spec-kit/runtime/hooks/{claude,opencode,devin}/README.md` | Operators migrating away | Safe to delete after 2026-08-16 |
+| `system-spec-kit/runtime/hooks/{claude,opencode}/user-prompt-submit.ts` | Nothing at runtime (NEW dist is self-contained) | Safe to delete after 2026-08-16 |
+| `system-spec-kit/runtime/hooks/{claude,opencode}/README.md` | Operators migrating away | Safe to delete after 2026-08-16 |
 | `system-spec-kit/runtime/hooks/claude/hook-state.ts` | Documented in `DEPLOYMENT.md` L7 as the project-hash source. | Keep until separate migration packet. |
 | `system-spec-kit/runtime/hooks/opencode/lib/freshness-smoke-check.ts` | Documented in `README.md` L769 as the canonical helper. | Keep until separate migration packet. |
-| `system-spec-kit/runtime/hooks/devin/session-prime.ts` + `session-start.ts` | Code-graph SKILL.md §8.2 explicitly documents these as still-in-use under spec-kit (ADR-001 hook ownership asymmetry). | Keep — not in scope for the F6 90-day removal. |
 | `system-spec-kit/runtime/hooks/{shared,session-stop,claude-transcript,compact-inject}.ts` | Unverified consumers. | Audit case-by-case in the removal packet. |
 
 **Revised F6 removal scope (after 2026-08-16):**
 
 The removal at 2026-08-16 should be limited to:
-- The 4 per-runtime entry-point files `system-spec-kit/runtime/hooks/{claude,opencode,devin}/user-prompt-submit.ts` + each runtime's `README.md`.
+- The per-runtime entry-point files `system-spec-kit/runtime/hooks/{claude,opencode}/user-prompt-submit.ts` + each runtime's `README.md`.
 
 NOT included in the F6 removal:
 - `hook-state.ts` (per DEPLOYMENT.md consumer)
@@ -132,8 +86,8 @@ A future packet (`006-skill-advisor/010-old-hooks-helper-migration` or similar) 
 
 Hooks exist at TWO locations:
 
-- OLD: `.skilled/skills/system-spec-kit/runtime/hooks/{claude,opencode,devin}/` with source TS plus compiled JS
-- NEW: `.skilled/skills/system-skilled-advisor/hooks/{claude,opencode,devin}/` with source TS, plus `.skilled/skills/system-skilled-advisor/runtime/dist/system-skilled-advisor/hooks/{claude,opencode}/` with compiled JS (devin missing session-start.js per F4)
+- OLD: `.skilled/skills/system-spec-kit/runtime/hooks/{claude,opencode}/` with source TS plus compiled JS
+- NEW: `.skilled/skills/system-skilled-advisor/hooks/{claude,opencode}/` with source TS, plus `.skilled/skills/system-skilled-advisor/runtime/dist/system-skilled-advisor/hooks/{claude,opencode}/` with compiled JS
 
 No README or doc explains which location is canonical or when OLD will deprecate.
 
@@ -144,7 +98,7 @@ Mark OLD as deprecated with a 90-day migration window. Concrete steps:
 1. Add a top-banner deprecation note to every README under `.skilled/skills/system-spec-kit/runtime/hooks/*/README.md`:
 
    ```markdown
-   > **DEPRECATED 2026-05-16.** This hook location is being migrated to `.skilled/skills/system-skilled-advisor/hooks/`. Update any runtime config (e.g. `.devin/hooks.v1.json`) before 2026-08-16. After that date this location may be removed without further notice.
+   > **DEPRECATED 2026-05-16.** This hook location is being migrated to `.skilled/skills/system-skilled-advisor/hooks/`. Update any runtime config before 2026-08-16. After that date this location may be removed without further notice.
    ```
 
 2. Track migration completeness per runtime in a tracker doc or this doc's appendix:
@@ -153,20 +107,18 @@ Mark OLD as deprecated with a 90-day migration window. Concrete steps:
    |---|---|---|---|
    | Claude | `.claude/settings.local.json` hooks block | yes | Update Claude config |
    | OpenCode | `opencode.json` hooks section | yes | Update OpenCode config |
-   | Devin | `.devin/hooks.v1.json` | partial (session-start.js missing) | Resolve F4 first |
    | OpenCode plugin | `.opencode/plugins/system-skilled-advisor.js` | n/a (plugin owns its loading) | No change needed |
 
 3. After all runtime configs are migrated plus the 90-day window passes, delete the OLD location in a separate cleanup packet.
 
 ### Risks
 
-- Premature deletion of OLD breaks Devin hook (until F4 resolves).
 - Forgetting to update one runtime's config leaves it silently using the OLD location.
 - The OLD `system-spec-kit/runtime/hooks/` directory may have other consumers (test harnesses, internal scripts) beyond the visible runtime configs. Verify before delete.
 
 ---
 
-## 4. F34: PLAYBOOK TEST EXECUTION STRUCTURE DEVIATION
+## 3. F34: PLAYBOOK TEST EXECUTION STRUCTURE DEVIATION
 
 ### Current state
 
@@ -191,7 +143,7 @@ None. Status quo. If a future sk-doc template revision broadens the canonical st
 
 ---
 
-## 5. F35: CATALOG TOC NUMBERING MISMATCH
+## 4. F35: CATALOG TOC NUMBERING MISMATCH
 
 ### Current state
 
@@ -212,7 +164,7 @@ Both options are worse than the current explanatory-note approach. Leave as-is.
 
 ---
 
-## 6. F36: HOOKS-AND-PLUGIN FILE NUMBERING GAP
+## 5. F36: HOOKS-AND-PLUGIN FILE NUMBERING GAP
 
 ### Current state
 
@@ -230,7 +182,7 @@ Pick A unless a maintainer reports operator confusion from the gap.
 
 ---
 
-## 7. F37: CATALOG/PLAYBOOK COVERAGE ASYMMETRY
+## 6. F37: CATALOG/PLAYBOOK COVERAGE ASYMMETRY
 
 ### Status: DONE as of 2026-05-16 in packet `008-tier-d-execution`
 
@@ -254,7 +206,7 @@ Status: documentation update planned for a future packet. Low urgency.
 
 ---
 
-## 8. RELATED
+## 7. RELATED
 
 - `001-audit-and-research/research/research.md` §4 Open Questions, original Tier D items
 - `002-bug-fixes/implementation-summary.md` Known Limitations, F4/F6 first surfaced

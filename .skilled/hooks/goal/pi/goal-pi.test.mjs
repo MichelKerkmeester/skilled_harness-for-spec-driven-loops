@@ -224,7 +224,7 @@ test('two Pi input contexts inject only their own active goal', async () => {
   const core = (await import(pathToFileURL(CORE_PATH).href)).default;
   core.setGoal({ objective: 'Pi goal A', runtimeLabel: 'Pi' }, opts('session-a'));
   core.setGoal({ objective: 'Pi goal B', runtimeLabel: 'Pi' }, opts('session-b'));
-  core.setGoal({ objective: 'Cursor collision canary' }, opts('session-a', 'cursor'));
+  core.setGoal({ objective: 'Other runtime collision canary' }, opts('session-a', 'claude'));
 
   const mod = await import(pathToFileURL(REAL_EXTENSION_PATH).href);
   const pi = fakePi();
@@ -236,7 +236,7 @@ test('two Pi input contexts inject only their own active goal', async () => {
   assert.equal(resultA.action, 'transform');
   assert.match(resultA.text, /objective: Pi goal A/);
   assert.doesNotMatch(resultA.text, /Pi goal B/);
-  assert.doesNotMatch(resultA.text, /Cursor collision canary/);
+  assert.doesNotMatch(resultA.text, /Other runtime collision canary/);
   assert.equal(resultB.action, 'transform');
   assert.match(resultB.text, /objective: Pi goal B/);
   assert.doesNotMatch(resultB.text, /Pi goal A/);
@@ -467,13 +467,13 @@ test('native binding overrides user-supplied scope flags', async () => {
   const pi = fakePi();
   mod.default(pi);
   await pi.commands['goal-pi'].handler(
-    'set Session A goal --runtime cursor --session session-b --workspace /tmp',
+    'set Session A goal --runtime codex --session session-b --workspace /tmp',
     commandContext(pi, 'session-a'),
   );
 
   assert.equal(core.showGoal(opts('session-a')).objective, 'Session A goal');
   assert.equal(readFileSync(sessionBPath, 'utf8'), before);
-  assert.equal(core.showGoal(opts('session-b', 'cursor')), null);
+  assert.equal(core.showGoal(opts('session-b', 'codex')), null);
 });
 
 test('native goal-pi management rejects missing identity without writing', async () => {

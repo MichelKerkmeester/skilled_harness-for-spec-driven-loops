@@ -1,0 +1,7 @@
+Root folder check: find .cursor .dsh \( -type f -o -type l \) | wc -l -> 6
+.cursor: 3 entries (3 symlinks under .cursor/commands: local-alignment.md, local-doc-alignment.md, local-skilled-alignment.md)
+.dsh: 3 entries (3 regular files under .dsh/prompts: local-alignment.md, local-doc-alignment.md, local-skilled-alignment.md)
+Removal: neither .cursor nor .dsh has a zero count, so rmdir was not run; both folders stay.
+Comment-hygiene exemption: the proposal to make the closure suite's comment-hygiene stage ignore merged-in main content is out of scope; the gate ships from the shared toolchain and checks the staged blobs of every commit, so no repository-local exemption is implemented and neither gate file is edited.
+Gate files untouched: git status --porcelain .skilled/skills/sk-code/sk-code-quality/scripts/check-comment-hygiene.sh .skilled/scripts/git-hooks/pre-commit -> no output (exit 0).
+Comment-hygiene run over this phase's Markdown: ./.skilled/skills/sk-code/sk-code-quality/scripts/check-comment-hygiene.sh -- .skilled/skills/system-deep-loop/benchmark/reports/README.md specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/decision-record.md -> exit 2, no finding line (every input skipped; pre-commit treats exit 2 as pass).

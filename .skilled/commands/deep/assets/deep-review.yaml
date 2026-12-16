@@ -69,6 +69,8 @@ user_inputs:
   frontier_max_depth: "[FRONTIER_MAX_DEPTH] - Positive integer N from --frontier-max-depth=N, written to expansiveDepth.maxDepth: the deepest level the frontier may grow to. Only valid with --depth-mode=expansive. Default: unset, which keeps 3."
   frontier_max_nodes: "[FRONTIER_MAX_NODES] - Positive integer N from --frontier-max-nodes=N, written to expansiveDepth.maxFrontierNodes: the run-wide frontier node cap. Only valid with --depth-mode=expansive. Default: unset, which keeps null, so the cap derives as half the iteration budget."
   stop_policy: "[convergence|max-iterations] - Stop behavior. Default: convergence. max-iterations treats convergence as telemetry until the hard iteration ceiling."
+  verifier_executor: "[VERIFIER_EXECUTOR] - Executor kind from --verifier-executor that checks the P0 and P1 claims through the blinded adjudication service, on a kind that differs from the producer. Stored as selfCheck.verifierExecutor in the config. Default: unset, which keeps the same-model self-check."
+  verifier_model: "[VERIFIER_MODEL] - Model from --verifier-model for the verifier executor, stored as the model of selfCheck.verifierExecutor with null when absent. Only valid with --verifier-executor. Default: unset."
   no_refutation: "[NO_REFUTATION] - Boolean from --no-refutation. Skips the refutation pass that otherwise hunts one dimension for a new P0 or P1 on a PASS or CONDITIONAL provisional verdict, and appends a skipped event with its reason. Default: false."
   dry_run: "[DRY_RUN] - Boolean pre-flight flag. Default: false."
   lineage_timeout_hours: "[LINEAGE_TIMEOUT_HOURS] - Optional per-lineage wall-clock ceiling in hours for fan-out runs, at most 4. Default: unset, which keeps the 4 hour ceiling."
@@ -958,6 +960,8 @@ workflow:
           status: "initialized"
           releaseReadinessState: "in-progress"
           executionMode: "{execution_mode}"
+          # The self-check reads the verifier back from this block; null keeps the same-model check.
+          selfCheck.verifierExecutor: "The object {kind, model} when verifier_executor is bound: kind is {verifier_executor}, model is {verifier_model} when bound and null otherwise; null when verifier_executor is unbound."
         output: "{state_paths.config}"
 
       step_frontier_scope:
@@ -1017,6 +1021,18 @@ workflow:
           - frontier_growth_slots: "growthSlots from the JSON output"
         on_success: "Print 'Expansive budget: <derivedMaxIterations> iterations, <growthSlots> growth slots past depth 1', and print the warning when the output carries one."
         on_failure: "Halt with the command's stderr line. The config keeps the defaulted budget."
+
+      step_record_run_started:
+        action: "Append this run's started row to the cross-run index"
+        dry_run_boundary: "state-mutation"
+        skip_when: "config.fanout_lineage_artifact_dir is present or {state_paths.state_log} sits under a lineages/ folder"
+        skip_reason: "A fan-out run is indexed by fanout-run.cjs alone, under the run id it mints: a lineage's own row would report one run as several, and the root never reaches this phase."
+        command: "node .skilled/skills/system-deep-loop/runtime/scripts/run-index.cjs append --status started --run-id {session_id_init} --loop-type review --runner single --spec-folder {spec_folder} --lock-path {state_paths.lock_file}"
+        working_directory: "{repo_root}"
+        outputs:
+          - run_index_row: "The JSON the command prints: path, row, and written, which is false when this run id already holds a started row"
+        note: "The row lands once the config holds the session id and the lock describes the packet, so the index names a run an operator can find and probe. It is bookkeeping, so the run continues when it cannot be written, and append writes no second started row for the same run id, so a resume adds none."
+        on_failure: "Print the command's stderr line and continue. An index that cannot be written says nothing about the review, so it never stops the run."
 
       step_create_state_log:
         action: "Open the run in the ledger: record deep_review.run_initialized through the append gateway, which writes the state log's first row"
@@ -1822,20 +1838,6 @@ workflow:
             context_source: "rendered_prompt_pack"
           timeout_seconds: "{config.executor.timeoutSeconds}"
           wait_for_completion: true
-        if_cli_deepseek_harness:
-          command: |
-            node .skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs --executor cli-deepseek-harness {cli_dispatch_args} --spec-folder "{spec_folder}"
-          working_directory: "{repo_root}"
-          timeout_seconds: "{config.executor.timeoutSeconds}"
-          wait_for_completion: true
-          notes:
-            - "cli-deepseek-harness single-executor: builds through the shared fan-out command builder (buildLineageCommand), so the pinned harness release, the model allowlist and the route, lineage and guards patches stay one source of truth. runAuditedExecutorCommand emits INTENT + COMPLETION receipts"
-            - "The harness starts in the artifact directory, never the repository root, with a fresh DSH_HOME outside the checkout. DSH_HOME, DSH_SPEC_FOLDER, SYSTEM_SPEC_GATE_DISABLED and AI_SESSION_CHILD reach the child through dispatchEnv, and the home is removed in a finally block. The event stream is judged and counted, not echoed"
-            - "The prompt opens with a REPOSITORY ROOT line, because the prompt pack's paths and gateway call are repo-relative while the harness starts in the artifact directory"
-            - "The child timeout is 30 s under the step timeout (at least half of it), so the finally block removes the home before any outer kill"
-            - "validateDshCompletion judges a clean exit, so a plugin that did not activate or a missing final event records a crash dispatch_failure"
-            - "Fails closed when the harness binary is absent, off its pinned release or the model is off the allowlist (buildLineageCommand throws, exit non-zero). A requested cli-deepseek-harness executor never degrades to native"
-            - "The command text never names the harness binary as a bare word, because the ancestry recursion guard reads the parent shell's command line"
         if_cli_mistral_vibe:
           command: |
             node .skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs --executor cli-mistral-vibe {cli_dispatch_args} --spec-folder "{spec_folder}"
@@ -1848,7 +1850,7 @@ workflow:
             - "The prompt opens with a REPOSITORY ROOT line, because the prompt pack's paths and gateway call are repo-relative while Vibe starts in the artifact directory"
             - "The child timeout is 30 s under the step timeout (at least half of it), so the finally block removes the home before any outer kill"
             - "validateVibeCompletion judges a clean exit from export.json, so a run whose record is not exit_code 0 and finished records a crash dispatch_failure"
-            - "Fails closed when vibe is absent (exit 64) or off 3.2.1, or the model is not deepseek-flash or glm-flash (buildLineageCommand throws, exit non-zero). A requested cli-mistral-vibe executor never degrades to native"
+            - "Fails closed when vibe is absent (exit 64) or off 3.2.1, or the model is not deepseek-flash or deepseek-flash-1214 (buildLineageCommand throws, exit non-zero). A requested cli-mistral-vibe executor never degrades to native"
         if_cli_claude_code:
           command: |
             node .skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs --executor cli-claude-code {cli_dispatch_args} --claude-config-dir "{optional_claude_config_dir}"
@@ -1862,7 +1864,7 @@ workflow:
           notes:
             - "Routed through runAuditedExecutorCommand so claude-code produces INTENT + COMPLETION dispatch receipts; recursion guard + env allowlist enforced via buildExecutorDispatchEnv"
             - "CLAUDE_CONFIG_DIR is forwarded through guardContext.env (CLAUDE_ prefix is allowlisted) so account-specific Claude Code routing is preserved"
-            - "Builds through buildLineageCommand: --output-format stream-json --verbose, kept off the terminal; the session cost is written to {artifact_dir}/iterations/iteration-{NNN}.cost.json (providerCostUsd, null when the stream reports none); an unset model resolves to the builder's CLAUDE_DEFAULT_MODEL"
+            - "Builds through buildLineageCommand: --output-format stream-json --verbose, kept off the terminal; an unset model resolves to the builder's CLAUDE_DEFAULT_MODEL"
             - "sandboxMode maps to permission-mode: read-only -> plan, workspace-write or unset -> acceptEdits, danger-full-access -> bypassPermissions"
             - "claude-code has no serviceTier flag"
             - "claude-code supports --effort for reasoning depth"
@@ -1893,24 +1895,6 @@ workflow:
             - "Builds through the shared fan-out builder (buildLineageCommand), which throws when the codex binary is absent, before any receipt; codex routing never degrades to native"
             - "codex exec reads the iteration prompt from stdin via the trailing '-' (input: promptBody); '-c model_reasoning_effort=' maps reasoning depth, default medium; '-c service_tier=' forwarded when configured"
             - "--sandbox follows the requested sandbox mode and defaults to workspace-write when none is set, so the iteration can write its own iteration file/delta/state record (a requested read-only is passed through and fails the post-dispatch artifact gate); -c approval_policy=never keeps it non-interactive; an unset model resolves to the builder's CODEX_DEFAULT_MODEL"
-        if_cli_cursor:
-          command: |
-            node .skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs --executor cli-cursor {cli_dispatch_args}
-          working_directory: "{repo_root}"
-          timeout_seconds: "{config.executor.timeoutSeconds}"
-          wait_for_completion: true
-          notes:
-            - "cli-cursor single-executor: dispatches per-iteration through the shared fan-out command builder (buildLineageCommand) so the enforced cli-cursor model allowlist + headless write flags stay one source of truth; runAuditedExecutorCommand emits INTENT + COMPLETION receipts"
-            - "Fails closed when cursor-agent is absent or the model is off the allowlist (buildLineageCommand throws, exit non-zero) — a requested cli-cursor executor never degrades to native"
-        if_cli_devin:
-          command: |
-            node .skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs --executor cli-devin {cli_dispatch_args}
-          working_directory: "{repo_root}"
-          timeout_seconds: "{config.executor.timeoutSeconds}"
-          wait_for_completion: true
-          notes:
-            - "cli-devin single-executor: dispatches per-iteration through the shared fan-out command builder (buildLineageCommand) so the enforced cli-devin model allowlist + headless write flags stay one source of truth; runAuditedExecutorCommand emits INTENT + COMPLETION receipts"
-            - "Fails closed when devin is absent or the model is off the allowlist (buildLineageCommand throws, exit non-zero) — a requested cli-devin executor never degrades to native"
         if_cli_pi:
           command: |
             node .skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs --executor cli-pi {cli_dispatch_args}
@@ -1920,7 +1904,6 @@ workflow:
           notes:
             - "cli-pi single-executor: dispatches per-iteration through the shared fan-out command builder (buildLineageCommand) so the enforced cli-pi model allowlist + headless write flags stay one source of truth; runAuditedExecutorCommand emits INTENT + COMPLETION receipts"
             - "Fails closed when pi is absent or the model is off the allowlist (buildLineageCommand throws, exit non-zero) — a requested cli-pi executor never degrades to native"
-            - "cli-deepseek-harness has its own single-executor branch, if_cli_deepseek_harness above, built through the same buildLineageCommand. Fan-out also runs the kind"
         post_dispatch_validate:
           validator: ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/post-dispatch-validate.ts#validateIterationOutputs"
           command: "node .skilled/skills/system-deep-loop/runtime/scripts/verify-iteration.cjs --loop-type review --artifact-dir {artifact_dir} --iteration {current_iteration}"
@@ -2448,7 +2431,6 @@ workflow:
             - refutation_enabled: "The `refutation_enabled` setup value, which is `false` when `--no-refutation` was present and `true` otherwise"
             - refutation_iteration_count: "Count of {state_paths.state_log} lines whose type is 'iteration' and whose kind is not 'refutation'; the pass's own row never counts toward its admission"
             - refutation_dimension: "registry.dimensionYield.refutationFocus from {state_paths.findings_registry}, the dimension with the highest share of refuted plus abstained checks among its P0 and P1 claims, with ties broken by the canonical order; when the registry carries no yield or an empty focus, the first canonical dimension present in {review_dimensions}, in the order correctness, security, traceability, maintainability, else `correctness`, so a custom dimension never leads the pass"
-            - refutation_finding_ids: "The P0 and P1 finding ids the pass raised as a JSON array, [] when it raised none"
           outputs:
             - refutation_report_line: "One Executive Summary line naming what the pass did, or why it was skipped"
           branch_on: "refutation_enabled == false"
@@ -2485,12 +2467,16 @@ workflow:
                   When it raised one or more, bind refutation_outcome to `finding-raised`, run the
                   typed packet check of step_post_iteration_claim_adjudication and the check of
                   step_adversarial_selfcheck on exactly those findings, then refresh the reducer
-                  again so step_derive_verdict reads a registry that holds them.
+                  again so step_derive_verdict reads a registry that holds them. In both cases bind
+                  refutation_finding_ids to the `id` of each P0 or P1 entry in the pass's
+                  `findingDetails`, [] when it raised none.
                   An iteration that times out or fails writes no finding: bind
                   refutation_skip_reason to `pass-failed: <cause>` and append the skipped event,
                   never bind `none-found`, and never retry the pass.
                 after_dispatch:
                   bind:
+                    # The extraction ran before the dispatch, so the pass's own iteration row is the only source of what it raised.
+                    refutation_finding_ids: "The `id` of every `findingDetails` entry at P0 or P1 in the newest iteration row of {state_paths.state_log} whose `kind` is `refutation`, as a JSON array, [] when the pass raised none"
                     refutation_outcome: "`finding-raised` when the pass raised a P0 or P1, else `none-found`"
                     refutation_report_line: "`Refutation pass: none-found in {refutation_dimension}` or `Refutation pass: raised {refutation_finding_ids} in {refutation_dimension}`"
                   command: |

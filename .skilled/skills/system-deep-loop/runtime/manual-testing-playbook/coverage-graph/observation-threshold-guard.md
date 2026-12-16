@@ -1,7 +1,7 @@
 ---
 title: "DLR-041 -- Observation-threshold guard"
 description: "Manual validation scenario for Observation-threshold guard in the runtime/ skill."
-version: 1.4.0.15
+version: 1.4.1.0
 ---
 
 # DLR-041 -- Observation-threshold guard
@@ -99,6 +99,6 @@ Observation-threshold guard matches the documented current reality, the source a
 - Feature catalog entry: `feature-catalog/coverage-graph/observation-threshold-guard.md`
 - Scenario file path: `manual-testing-playbook/coverage-graph/observation-threshold-guard.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
-- Source phase: `.opencode/specs/system-deep-loop/030-deep-loop-improved/002-runtime//012-observation-threshold-guard`
+- Source phase: `specs/system-deep-loop/z_archive/024-deep-loop-improved/002-deep-loop-runtime/012-observation-threshold-guard`
 - Expected verdict mode: GREEN when current tests and source anchors agree
 - Wall-time estimate: 5-15 min

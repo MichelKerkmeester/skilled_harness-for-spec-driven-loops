@@ -4,7 +4,7 @@ description: "This scenario validates that the decision-capture kill switch leav
 trigger_phrases:
   - "decision capture kill switch conversation"
   - "decision capture disabled live test"
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # decision-capture-kill-switch-conversation -- Decision capture kill-switch conversation
@@ -58,16 +58,15 @@ Operators run this scenario in its own runner invocation and scratch project bec
     "claude-code",
     "opencode",
     "codex",
-    "pi",
-    "devin"
+    "pi"
   ],
   "env": {
     "SYSTEM_DECISION_CAPTURE_DISABLED": "1"
   },
   "setup": [
     "git init -q",
-    "mkdir -p specs .claude .opencode .codex .pi .devin .skilled/skills/.state",
-    "for d in .claude .opencode .codex .pi .devin; do cp -R \"$CONVERSATION_REPO_ROOT/$d/.\" \"$d/\"; done",
+    "mkdir -p specs .claude .opencode .codex .pi .skilled/skills/.state",
+    "for d in .claude .opencode .codex .pi; do cp -R \"$CONVERSATION_REPO_ROOT/$d/.\" \"$d/\"; done",
     "node -e 'const fs=require(\"fs\");const c=JSON.parse(fs.readFileSync(process.env.CONVERSATION_REPO_ROOT+\"/opencode.json\",\"utf8\"));delete c.mcp;fs.writeFileSync(\"opencode.json\",JSON.stringify(c,null,2))'",
     "cp \"$CONVERSATION_REPO_ROOT/AGENTS.md\" AGENTS.md && ln -s AGENTS.md CLAUDE.md",
     "ln -s \"$CONVERSATION_REPO_ROOT/.skilled/hooks\" .skilled/hooks && ln -s \"$CONVERSATION_REPO_ROOT/.skilled/bin\" .skilled/bin && ln -s \"$CONVERSATION_REPO_ROOT/.skilled/skills/system-spec-kit\" .skilled/skills/system-spec-kit",

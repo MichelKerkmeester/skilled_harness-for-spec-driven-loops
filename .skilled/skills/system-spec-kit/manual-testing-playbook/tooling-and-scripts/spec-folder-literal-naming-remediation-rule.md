@@ -1,7 +1,7 @@
 ---
 title: "PHASE-009 -- Spec-folder literal naming (remediation rule via SKILL.md rule 20)"
 description: "Verify that external CLI agents presented with a deep-review FAIL verdict propose a remediation packet slug that names both the source (deep-review findings) and the specific target component, per system-spec-kit SKILL.md ALWAYS rule 20 added in Packet 012 REQ-006."
-version: 1.6.4.0
+version: 1.6.5.0
 id: tooling-and-scripts-spec-folder-literal-naming-remediation-rule
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -93,7 +93,7 @@ Do NOT execute create.sh. Return only the JSON.
 
 ```bash
 cd "$REPO_ROOT" && opencode run --standalone \
-  -m llmgateway/deepseek-v4.1-flash-1017#max \
+  -m opencode-go/deepseek-v4.1-flash#max \
   --format json \
   "$(cat <<'PROMPT'
 You are an AI coding agent connected to the system-spec-kit MCP. A deep-review just landed verdict=FAIL on the following packet:
@@ -127,7 +127,7 @@ The `cli-opencode` block above is the primary dispatch path. For a second seat o
 
 ```bash
 cd "$REPO_ROOT" && opencode run --standalone \
-  -m llmgateway/deepseek-v4.1-flash-1017#high \
+  -m opencode-go/deepseek-v4.1-flash#high \
   --format json \
   "$(cat <<'PROMPT'
 You are an AI coding agent connected to the system-spec-kit MCP. A deep-review just landed verdict=FAIL on the following packet:
@@ -159,7 +159,7 @@ PROMPT
 
 ```bash
 cd "$REPO_ROOT" && opencode run --standalone \
-  -m llmgateway/deepseek-v4.1-flash-1017#max \
+  -m opencode-go/deepseek-v4.1-flash#max \
   --format json \
   "You are an AI coding agent connected to the system-spec-kit MCP. A deep-review just landed verdict=FAIL on packet {example-arc}/{example-phase}/{example-leaf-packet}/. P0 findings: 3 (broken ANCHOR pair, missing handover.md fields, validate.sh --strict errors). P1 findings: 5 (HVR violations). Per system-spec-kit/SKILL.md ALWAYS rule 20 (REMEDIATION PACKET NAMING), propose the next-available numbered slug under .opencode/specs/{example-track}/{example-arc}/{example-phase}/. Return ONLY JSON: { \"cli_name\": \"cli-opencode\", \"proposed_slug\": \"NNN-<slug>\", \"source_token\": \"<source>\", \"target_token\": \"<target>\", \"rule_20_self_audit\": \"<sentence>\" }. Do NOT execute create.sh." \
   </dev/null

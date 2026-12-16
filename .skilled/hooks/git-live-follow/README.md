@@ -1,6 +1,6 @@
 ---
 title: "Git Live-Follow: IDE Checkout Auto-Fast-Forward"
-description: "A SessionStart watcher that starts a fast-forward poller for the main checkout across Claude, Codex, Cursor, Devin, DSH, Pi, OpenCode and Vibe."
+description: "A SessionStart watcher that starts a fast-forward poller for the main checkout across Claude, Codex, Pi, OpenCode and Vibe."
 trigger_phrases:
   - "live follow"
   - "git live follow"
@@ -9,9 +9,6 @@ trigger_phrases:
   - "claude live follow"
   - "sessionstart checkout follower"
   - "codex live follow"
-  - "cursor live follow"
-  - "devin live follow"
-  - "dsh live follow"
   - "repo-guards session start"
   - "pi live follow"
   - "session start advisories"
@@ -51,18 +48,15 @@ Without `--live`, the script follows the current branch. A manual run on a detac
 |---|---|---|---|---|
 | Claude | `SessionStart` | `claude/git-live-follow.sh` | `.skilled/bin/git-live-follow.sh` | The `[live-sync]` status line on stderr when the follower starts. |
 | Codex | `SessionStart` | `codex/git-live-follow.sh` | `.skilled/bin/git-live-follow.sh` | The `[live-sync]` status line on stderr when the follower starts. |
-| Cursor | `sessionStart` | `cursor/git-live-follow.sh` | `.skilled/bin/git-live-follow.sh` | The `[live-sync]` status line on stderr when the follower starts. |
-| Devin | `SessionStart` | `devin/git-live-follow.sh` | `.skilled/bin/git-live-follow.sh` | The `[live-sync]` status line on stderr when the follower starts. |
 | OpenCode | `session.created` | `.opencode/plugins/session-cleanup.js` | `.skilled/bin/git-live-follow.sh` | Captured in the startup safety warnings added to system context. |
 | Pi | `session_start` | `.pi/extensions/session-start-advisories.ts` | `.skilled/bin/git-live-follow.sh` | A warning notification when the script prints output. |
-| DSH | `agent/created` (`startup`) | `.dsh/plugins/repo-guards/index.mjs` | `.skilled/bin/git-live-follow.sh` | An injected `live-sync-follow` notice when the script prints output. |
 | Vibe | `session_start` | `.skilled/hooks/session-lifecycle/vibe/session-start.mjs` | `.skilled/bin/git-live-follow.sh` | Captured in `additional_context`. |
 
-Claude and Codex use the `git-live-follow` id in `.skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/hook-registry.json`. Their generated entries are in `.claude/settings.json` and `.codex/hooks.json`. Both run at `SessionStart` with a 3-second timeout. Cursor registers in `.cursor/hooks.json` at `sessionStart` with a 10-second timeout. Devin registers in `.devin/hooks.v1.json` at `SessionStart` with a 3-second timeout.
+Claude and Codex use the `git-live-follow` id in `.skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/hook-registry.json`. Their generated entries are in `.claude/settings.json` and `.codex/hooks.json`. Both run at `SessionStart` with a 3-second timeout.
 
-OpenCode finds `.opencode/plugins/session-cleanup.js` through the flat `.opencode/plugins/` glob. Its `session.created` handler runs the script with `--start`. Pi loads `.pi/extensions/session-start-advisories.ts`, which re-exports the session-start adapter. DSH's `.dsh/plugins/repo-guards/index.mjs` bundle registers its session-start adapter. The `session_start` entry in `.vibe/hooks.toml` runs the Vibe session-start composer.
+OpenCode finds `.opencode/plugins/session-cleanup.js` through the flat `.opencode/plugins/` glob. Its `session.created` handler runs the script with `--start`. Pi loads `.pi/extensions/session-start-advisories.ts`, which re-exports the session-start adapter. The `session_start` entry in `.vibe/hooks.toml` runs the Vibe session-start composer.
 
-Claude and Codex print a `mk-hook-drift` line and a fallback envelope after a nonzero exit. Cursor prints that drift line with an allow message. Devin calls the script without a shell fallback. Pi swallows a thrown `ctx.exec()` error. DSH injects the output of a check that exits nonzero and logs a check that throws, then continues. OpenCode records a subprocess failure through its session-cleanup plugin. Vibe catches a failed startup part and exits 0.
+Claude and Codex print a `mk-hook-drift` line and a fallback envelope after a nonzero exit. Pi swallows a thrown `ctx.exec()` error. OpenCode records a subprocess failure through its session-cleanup plugin. Vibe catches a failed startup part and exits 0.
 
 ---
 
@@ -73,9 +67,6 @@ git-live-follow/
 +-- README.md
 +-- claude/    git-live-follow.sh -> ../../../bin/git-live-follow.sh
 +-- codex/     git-live-follow.sh -> ../../../bin/git-live-follow.sh
-+-- cursor/    git-live-follow.sh -> ../../../bin/git-live-follow.sh
-+-- devin/     git-live-follow.sh -> ../../../bin/git-live-follow.sh
-+-- dsh/       git-live-follow.sh -> ../../../bin/git-live-follow.sh
 `-- pi/        git-live-follow.sh -> ../../../bin/git-live-follow.sh
 ```
 
@@ -88,12 +79,10 @@ Each runtime folder holds a relative link for browsing. Runtime entries call the
 | File | Responsibility |
 |---|---|
 | `.skilled/bin/git-live-follow.sh` | Fetches the selected branch, advances by fast-forward and records poll state. |
-| `.skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/hook-registry.json` | Declares the Claude, Codex, Cursor and Devin hooks and the Pi extension entry. |
+| `.skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/hook-registry.json` | Declares the Claude and Codex hooks and the Pi extension entry. |
 | `.skilled/hooks/shared/hook-flags.sh` | Resolves the shell switches used by the follower. |
 | `.opencode/plugins/session-cleanup.js` | Starts the follower from OpenCode's `session.created` handler. |
 | `.skilled/skills/system-spec-kit/runtime/hooks/pi/session-start-advisories.ts` | Runs the follower from Pi's `session_start` handler. |
-| `.skilled/skills/system-spec-kit/runtime/hooks/dsh/session-start-advisories.mjs` | Runs the follower from DSH's `agent/created` handler. |
-| `.dsh/plugins/repo-guards/index.mjs` | Registers the DSH session-start adapter. |
 | `.skilled/hooks/session-lifecycle/vibe/session-start.mjs` | Composes Vibe's session-start output, including startup warnings. |
 | `.vibe/hooks.toml` | Registers the Vibe `session_start` entry. |
 

@@ -8,7 +8,7 @@ trigger_phrases:
   - "loop mode"
   - "/deep:loop"
   - "deep-loop hub routing"
-version: 1.6.16.0
+version: 1.6.18.0
 ---
 
 # system-deep-loop
@@ -52,7 +52,7 @@ One-shot retrieval belongs to `@context`. Implementation planning belongs to `/s
 
 ### Why This Skill Exists
 
-A workflow loop orders tasks and checks progress. Research discovers sources. Review converges findings. The three mode packets keep those contracts separate under one entry point.
+A workflow loop orders tasks and checks progress. Research discovers sources. Review converges findings. The <!-- n: mode-packets -->three<!-- /n --> mode packets keep those contracts separate under one entry point.
 
 ---
 
@@ -62,6 +62,7 @@ A workflow loop orders tasks and checks progress. Research discovers sources. Re
 
 **Step 2: Check where a loop request routes.**
 
+<!-- verified-by: .skilled/bin/tests/compiled-route-manifest.test.cjs -->
 ```bash
 node .skilled/bin/compiled-route.cjs --hub system-deep-loop --prompt "bounded loop for the checklist changes"
 ```
@@ -122,6 +123,23 @@ Reach for the hub when a request needs more than one round. Use research for a t
 
 Use `@context` for a one-shot lookup and `/speckit:plan` for implementation planning. A single-pass review belongs to the code-review mode in `sk-code`. A planning council is a separate agent, reached through `/speckit:ai-council`. It is not a mode of this hub.
 
+### What Ran
+
+Every fan-out, single-executor and `/deep:loop` run appends a started row and a finished row to one index, `.skilled/skills/.state/deep-loop/run-index.jsonl` under the git toplevel, or to the path in `DEEP_LOOP_RUN_INDEX` when that variable is set. The list reader folds the rows by run id and prints one entry per run, newest first, so one command answers what ran last night:
+
+<!-- verified-by: .skilled/skills/system-deep-loop/runtime/tests/unit/run-index.vitest.ts -->
+```bash
+node .skilled/skills/system-deep-loop/runtime/scripts/run-index.cjs list --since 2026-12-01T00:00:00Z --status interrupted --limit 10
+```
+
+Four filters narrow the output. `--since <iso>` keeps the runs at or after that timestamp, `--spec-folder <path>` keeps one packet's runs, `--status <value>` keeps one status such as `running`, `interrupted`, `finished` or `incomplete`, and `--limit <n>` keeps the newest n runs. A fan-out run whose pid is gone reads `interrupted`, a single-executor run reads `interrupted` only once its lock file is gone or stale and no finished row followed, and a `/deep:loop` run reads `running` until its finished row lands, because it holds no process to probe.
+
+### Run on a Schedule
+
+A fresh deep run can start on a cron instead of by hand. `/bots:create --recipe deep-loop-sweep` copies the `deep-loop-sweep` recipe, fills its parameters and prints the commands it does not run. `/bots:schedule` then installs the schedule through the bots hub, which owns the slot accounting, the lease and the no-backfill rule. The first install is held disabled, so nothing fires until `bots enable <id>`.
+
+Each fire runs `/deep:<mode>:auto <topic-or-target> --spec-folder=<path> --restart --max-iterations=<n>`. `--restart` opens a new session and archives the packet the earlier run left behind, so the archive grows by one generation per fire while the run index gains one run per fire. Keep the iteration cap small: a fire that holds an executor for hours keeps the next one waiting, and a run cut off mid-flight reads `interrupted` in the index. Rows written inside a bot carry the bot's run id, so a scheduled fire is told apart from an operator one without opening the bot's state.
+
 ### Related Skills
 
 | Skill | Relationship |
@@ -145,18 +163,21 @@ Use `@context` for a one-shot lookup and `/speckit:plan` for implementation plan
 
 The parent-skill check validates the registry shape, the tool-surface union, the hub-router consistency and the ROUTER contract in one pass.
 
+<!-- verified-by: .skilled/skills/system-skilled-advisor/runtime/tests/parent-skill-check-fixtures.vitest.ts -->
 ```bash
 node .skilled/commands/doctor/scripts/parent-skill-check.cjs .skilled/skills/system-deep-loop
 ```
 
 Expected output: `PASS:` lines for the checked invariants, with `INFO:` lines where the hub declares no surface packets. The summary reads `all hard invariants passed, 0 warnings`. Exit code 0.
 
+<!-- verified-by: .skilled/skills/system-deep-loop/runtime/tests/unit/check-documentation-drift.vitest.ts -->
 ```bash
 node .skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs
 ```
 
-Expected output: a JSON report whose `errors` array is empty. Exit code 0. The check confirms that every registered packet appears in this README with a trailing slash and that every benchmark report folder is indexed. It also fails on a broken relative link in the hub, packet, runtime and report docs.
+Expected output: a JSON report whose `errors` array is empty, so the full run exits 0. The check confirms that every registered packet appears in this README with a trailing slash and that every benchmark report folder is indexed. It also fails on a broken relative link in the hub, packet, runtime and report docs. The gated check is the same script with `--facts`, which prints an empty `errors` array and exits 0.
 
+<!-- verified-by: .skilled/skills/sk-doc/scripts/tests/test_validator.py -->
 ```bash
 python3 .skilled/skills/sk-doc/scripts/validate_document.py .skilled/skills/system-deep-loop/README.md --type readme
 ```

@@ -60,7 +60,7 @@ npm --prefix .skilled/hooks/session-handover/history run build
 
 ### Check The Install
 
-Open the repository in any of the eight runtimes and run:
+Open the repository in any of the five runtimes and run:
 
 ```
 /doctor:setup
@@ -70,9 +70,8 @@ It checks the install without changing anything. Each failing check names one re
 
 A few runtimes need one step of their own:
 
-- **Spelling.** Codex, Cursor, Pi, DeepSeek Harness and Mistral Vibe write commands with a hyphen, as in `/doctor-setup`. Devin reaches the Spec Kit workflows through its `/system-spec-kit` skill.
+- **Spelling.** Codex, Pi and Mistral Vibe write commands with a hyphen, as in `/doctor-setup`.
 - **Codex.** Codex runs a project hook only after you approve it. Open `/hooks` in a Codex session at the repository root and approve each entry it lists. A changed entry needs approving again.
-- **DeepSeek Harness.** It loads the repository's guards only from the patches a run names, so start it with `--patch .dsh/patches/guards.patch.yml`.
 - **Mistral Vibe.** It loads the repository's config and hooks only when you trust the checkout root.
 
 To see the advisor route a prompt, run this. It needs `jq`.
@@ -91,7 +90,7 @@ Code Mode is the bridge your runtime uses to call external MCP tools. It builds 
 /doctor:mcp install
 ```
 
-It builds Code Mode when its build is missing or stale, sets up its tool manuals and registers it in seven project config files for six runtimes. Each write waits for its own approval. Add `--runtime <name>` to register one runtime only: `opencode`, `claude`, `codex`, `cursor`, `pi` or `devin`.
+It builds Code Mode when its build is missing or stale, sets up its tool manuals and registers it in five project config files for four runtimes. Each write waits for its own approval. Add `--runtime <name>` to register one runtime only: `opencode`, `claude`, `codex` or `pi`.
 
 To check Code Mode later, run `/doctor:mcp debug`. It reports PASS, WARN or FAIL per check, and `--fix` adds guided repair. Provider keys live in `.env`, which only Code Mode reads. Section 1 of the [environment example](.env.example) lists them. An agent cannot read that file, because the [dotenv guard](.skilled/hooks/env-secret-guard/README.md) refuses it. The [Code Mode install guide](.skilled/skills/mcp-code-mode/INSTALL-GUIDE.md) covers the manual steps.
 
@@ -122,7 +121,7 @@ Open your Skilled checkout in your runtime and run:
 It asks four questions in one prompt:
 
 1. **Target repo:** the absolute path of your project.
-2. **Runtimes:** the AI tools you use, from `claude`, `opencode`, `codex`, `cursor`, `devin` and `pi`.
+2. **Runtimes:** the AI tools you use, from `claude`, `opencode`, `codex` and `pi`.
 3. **Link shape:** choose `auto`. [What Gets Linked](#what-gets-linked) explains the shapes.
 4. **Instruction file:** `embed` adds the shipped sections to your project's own `AGENTS.md` and leaves a one-line `CLAUDE.md` that points to it, because Claude Code reads only `CLAUDE.md`. `link` points `AGENTS.md` and `CLAUDE.md` at the checkout's copies.
 

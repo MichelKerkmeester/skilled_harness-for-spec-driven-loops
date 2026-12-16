@@ -7,7 +7,7 @@ trigger_phrases:
   - "pi.dev cli"
   - "delegate to pi"
   - "pi coding agent"
-version: 1.5.10.0
+version: 1.5.12.0
 ---
 
 # cli-pi
@@ -73,7 +73,7 @@ Expect one version string. This machine printed `1.5.2`. Record what yours print
 ```bash
 PI_BLACKHOLE_PASSIVE=true \
   pi -p "Review src/auth/session.ts for injection risks. Do not edit files. Return findings with file and line evidence." \
-  --model openscale/deepseek/deepseek-v4.1-flash \
+  --model opencode-go/deepseek-v4.1-flash \
   --thinking max --mode text --offline --tools read,grep,find,ls \
   </dev/null > stdout.log 2> stderr.log
 ```
@@ -84,7 +84,7 @@ Expect `stdout.log` to hold the findings as the final assistant message. Read `s
 
 ```bash
 pi --mode json "Summarize the changed files" \
-  --model openscale/deepseek/deepseek-v4.1-flash \
+  --model opencode-go/deepseek-v4.1-flash \
   --thinking max --offline </dev/null
 ```
 
@@ -167,7 +167,7 @@ The roster is closed and per provider. Only the ids in [the provider reference](
 
 ### What Loads In The Child
 
-A dispatched child inherits the operator's Pi packages. One of them, pi-blackhole, can replace what the child has read with a structural summary mid-run at its `compactAfterTokens` threshold, which is 272,000 here. A child still reading when that fires can start again and loop without editing. Set `PI_BLACKHOLE_PASSIVE=true` in the child's environment to switch off the package's background workers and auto-compaction. The fan-out's cli-pi environment filter passes that variable and the `LLMGATEWAY_` variables through, and strips every variable outside its allowlist. Pi's own compaction is off in `.pi/settings.json`, so the child keeps its full context window.
+A dispatched child inherits the operator's Pi packages. One of them, pi-blackhole, can replace what the child has read with a structural summary mid-run at its `compactAfterTokens` threshold, which is 272,000 here. A child still reading when that fires can start again and loop without editing. Set `PI_BLACKHOLE_PASSIVE=true` in the child's environment to switch off the package's background workers and auto-compaction. The fan-out's cli-pi environment filter passes that variable through, and strips every variable outside its allowlist. Pi's own compaction is off in `.pi/settings.json`, so the child keeps its full context window.
 
 ### What Is In The Packet
 
@@ -210,9 +210,6 @@ Each sibling dispatches to its own CLI. A request that names one of them routes 
 | `cli-opencode` | OpenCode, with the project's plugins, skills, MCP servers and instruction file loaded |
 | `cli-claude-code` | Claude Code, for deep reasoning, diff-based edits and structured output |
 | `cli-codex` | Codex, for sandboxed coding, repo analysis, PR review and web research |
-| `cli-cursor` | Cursor, for Composer work and read-only plan or ask exploration |
-| `cli-devin` | Devin, for multi-model coding, subagents and cloud handoff |
-| `cli-deepseek-harness` | DeepSeek Harness, with a pinned binary and a closed two-route roster |
 | `cli-mistral-vibe` | Mistral Vibe print mode, with the outcome read from `export.json` |
 
 ### Related Skills

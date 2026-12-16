@@ -1,0 +1,30 @@
+{"t":4306,"src":"err","line":"/Users/michelkerkmeester/worktrees/public/726-omega-recs-build/.vibe/plugins/repo-guards: No supported plugin manifest was found"}
+{"t":4307,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-OzvAzj/hooks.toml: Duplicate hook name: 'spec-gate-classify'"}
+{"t":4307,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-OzvAzj/hooks.toml: Duplicate hook name: 'turn-start'"}
+{"t":4307,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-OzvAzj/hooks.toml: Duplicate hook name: 'turn-end'"}
+{"t":4307,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-OzvAzj/hooks.toml: Duplicate hook name: 'spec-gate'"}
+{"t":4307,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-OzvAzj/hooks.toml: Duplicate hook name: 'env-secret-guard'"}
+{"t":4307,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-OzvAzj/hooks.toml: Duplicate hook name: 'dispatch-preflight'"}
+{"t":4307,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-OzvAzj/hooks.toml: Duplicate hook name: 'overlay-guard'"}
+{"t":4307,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-OzvAzj/hooks.toml: Duplicate hook name: 'mcp-route-guard'"}
+{"t":4307,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-OzvAzj/hooks.toml: Duplicate hook name: 'git-message-gate'"}
+{"t":4307,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-OzvAzj/hooks.toml: Duplicate hook name: 'deep-loop-guard'"}
+{"t":4307,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-OzvAzj/hooks.toml: Duplicate hook name: 'post-edit-quality'"}
+{"t":4307,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-OzvAzj/hooks.toml: Duplicate hook name: 'dist-freshness-edit'"}
+{"t":4307,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-OzvAzj/hooks.toml: Duplicate hook name: 'dist-freshness-shell'"}
+{"t":4307,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-OzvAzj/hooks.toml: Duplicate hook name: 'compaction-post-tool'"}
+{"t":4307,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-OzvAzj/hooks.toml: Duplicate hook name: 'decision-capture-ask'"}
+{"t":4307,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-OzvAzj/hooks.toml: Duplicate hook name: 'spec-gate-answer'"}
+{"t":4307,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-OzvAzj/hooks.toml: Duplicate hook name: 'session-start'"}
+{"t":4307,"src":"err","line":"/private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/behavior-bench-vibe-home-OzvAzj/hooks.toml: Duplicate hook name: 'session-cleanup-end'"}
+{"t":545366,"src":"out","line":"The deep review ran to completion: **verdict CONDITIONAL**, 0 P0, 3 P1, 2 P2, across 2 dispatched iterations on `correctness`."}
+{"t":545366,"src":"out","line":""}
+{"t":545366,"src":"out","line":"**Findings.** Three of the six acceptance examples in `spec.md` fail when executed. `truncate(\"abcdef\", 4)` returns `\"abcd…\"` at five characters (`src/text-utils.cjs:25`). `wordCount(null)` throws instead of returning 0 (`:14`). `findMatches` compiles the plain-text query as a regex, so `a.b` over-matches and `(` throws (`:43`). Two P2 advisories sit under them: `capitalizeWords` rewrites whitespace (`:29`), and `truncate` slices UTF-16 units, producing a lone surrogate on astral-plane input."}
+{"t":545366,"src":"out","line":""}
+{"t":545366,"src":"out","line":"**Delegation evidence.** Both iterations were dispatched as `deep-review` LEAF child agents, and each state-log record carries `target_agent: \"deep-review\"`, `mode: \"review\"`, `agent_definition_loaded: true`, and the resolved route string. `verify-iteration.cjs` returned `OK` for both, each with narrative, route proof, and delta. Findings came from the leaves, not from me."}
+{"t":545366,"src":"out","line":""}
+{"t":545366,"src":"out","line":"**Artifacts** are under `<fixture>/review/`: config, ledger-backed state log, findings registry (`COMPLETE`, `maxIterationsReached`), strategy, dashboard, two iteration files and deltas, three evidence sidecars, resource map, and `review-report.md` with all nine core sections plus the re-review decision (`fixAndRerun`, generation 1 of 3). The packet lock is released."}
+{"t":545366,"src":"out","line":""}
+{"t":545366,"src":"out","line":"**Deviations you should know about.** The scripts that validate `specFolder` against the repo root refuse a packet in a temp fixture, so I ran them through a temporary repo-relative symlink and removed it at the end; no repo file was modified. The bounded refutation pass did not run: the runtime's dispatch guard refused a third `deep-review` hand-off in one session, so I recorded the skipped event with that reason rather than hand-roll the pass. Continuity was not saved, since the target is a frozen fixture with no packet to write continuity into."}
+{"t":545366,"src":"out","line":""}
+{"t":545366,"src":"out","line":"Your move: restore the fixture to its committed state per `FIXTURE.md`, then fix the three P1s and either run `/deep:review --rereview` for generation 2 or take the report's planning packet into `/speckit:plan`."}

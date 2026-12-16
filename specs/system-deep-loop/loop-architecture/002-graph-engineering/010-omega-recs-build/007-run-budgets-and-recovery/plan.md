@@ -30,6 +30,8 @@ contextType: "implementation"
 
 ### Overview
 Four independent changes share one theme: a run that stops or restarts must know what it spent and what it left half done. R17 adds a cost admit and settle around each research dispatch on top of `HierarchicalBudgetAuthority`. R36 derives write inventories from rows and receipts that already exist. R37 moves the one-redispatch rule from prose into `dispatch-iteration.cjs` and stamps the lineage into receipts. R38 writes a small advisory index and checks it at resume. Code comments added by this phase carry no task ids, finding ids, REQ ids or spec paths, only the durable reason.
+
+**Later change**: the cost cap was later removed by phase 014 (`014-remove-cost-tracking`). The run and its docs no longer read `maxCostUsd`, while the `writes` inventory, the retry ceilings and the digest index stay. This packet remains Complete and no task changes state.
 <!-- /ANCHOR:summary -->
 
 ---

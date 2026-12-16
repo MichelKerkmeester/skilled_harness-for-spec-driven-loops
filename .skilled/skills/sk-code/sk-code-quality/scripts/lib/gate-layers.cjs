@@ -32,7 +32,7 @@ const HYGIENE_REFERENCE = /check-comment-hygiene\.sh\b/;
 // default puts a brace pair in the prefix, and a plain path carries no prefix at all.
 const PATH_CHARACTER = /[A-Za-z0-9_.\/-]/;
 const SOURCE_ROOTS = Object.freeze(['', '.skilled', '.opencode']);
-const POST_EDIT_CONFIGS = Object.freeze(['.claude/settings.json', '.codex/hooks.json', '.cursor/hooks.json', '.devin/hooks.v1.json']);
+const POST_EDIT_CONFIGS = Object.freeze(['.claude/settings.json', '.codex/hooks.json']);
 const POST_EDIT_PATH = /[A-Za-z0-9_./-]*post-edit-quality[A-Za-z0-9_./-]*\.(?:cjs|mjs|js|sh)\b/g;
 
 // ─────────────────────────────────────────────────────────────────────────────

@@ -73,17 +73,4 @@ describe('registered host lifecycle coupling', () => {
     expect(notifyDirectiveLifecycleBoundary({ sessionId: 's-fail', boundary: 'resume' })).toBe(false);
   });
 
-  it('post-compaction uses the same canonical boundary bridge', () => {
-    const received = runBoundaryOwner('hooks/devin/post-compaction.cjs', {
-      session_id: 's-post',
-      summary: 'resume safely',
-      cwd: join(repoRoot, '.opencode'),
-    });
-    expect(received).toMatchObject({ session_id: 's-post', boundary: 'post-compact' });
-  });
-
-  it('post-compaction globally invalidates malformed payloads', () => {
-    const received = runBoundaryOwner('hooks/devin/post-compaction.cjs', '{not-json');
-    expect(received).toMatchObject({ session_id: null, boundary: 'post-compact' });
-  });
 });

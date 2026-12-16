@@ -39,7 +39,7 @@
       "scheduled"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -48,17 +48,19 @@
       "decision-record.md",
       "implementation-summary.md",
       "runtime/lib/README.md",
-      "benchmark/reports/README.md",
-      "runtime/tests/README.md",
-      "runtime/scripts/README.md",
-      ".skilled/commands/deep/assets/deep-research-presentation.txt",
-      ".skilled/commands/deep/assets/deep-review-presentation.txt",
-      ".skilled/commands/deep/assets/deep-loop.yaml",
+      ".skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs",
+      ".skilled/skills/system-deep-loop/runtime/tests/unit/check-documentation-drift.vitest.ts",
+      ".skilled/skills/system-deep-loop/runtime/tests/unit/typo-flags.vitest.ts",
+      ".skilled/skills/system-deep-loop/runtime/lib/README.md",
+      ".skilled/skills/system-deep-loop/runtime/references/state-format.md",
+      ".skilled/skills/system-deep-loop/README.md",
+      ".skilled/skills/system-deep-loop/benchmark/README.md",
+      ".skilled/skills/system-deep-loop/runtime/scripts/run-index.cjs",
+      ".skilled/skills/system-deep-loop/runtime/tests/unit/run-index.vitest.ts",
+      ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
+      ".skilled/skills/system-deep-loop/runtime/scripts/synthesis-closeout.cjs",
       ".skilled/commands/deep/assets/deep-research.yaml",
-      ".skilled/commands/deep/assets/deep-review.yaml",
-      ".skilled/skills/system-skilled-bots/runtime/tests/recipe-gate.vitest.ts",
-      ".skilled/skills/system-skilled-bots/assets/recipes/README.md",
-      ".skilled/skills/system-skilled-bots/USER-GUIDE.md"
+      ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs"
     ],
     "entities": [
       {
@@ -104,21 +106,51 @@
         "source": "derived"
       },
       {
-        "name": "deep-research-presentation.txt",
+        "name": "check-documentation-drift.cjs",
         "kind": "file",
-        "path": ".skilled/commands/deep/assets/deep-research-presentation.txt",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs",
         "source": "derived"
       },
       {
-        "name": "deep-review-presentation.txt",
-        "kind": "file",
-        "path": ".skilled/commands/deep/assets/deep-review-presentation.txt",
+        "name": "check-documentation-drift.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/unit/check-documentation-drift.vitest.ts",
         "source": "derived"
       },
       {
-        "name": "deep-loop.yaml",
-        "kind": "config",
-        "path": ".skilled/commands/deep/assets/deep-loop.yaml",
+        "name": "typo-flags.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/unit/typo-flags.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "state-format.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/runtime/references/state-format.md",
+        "source": "derived"
+      },
+      {
+        "name": "run-index.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/run-index.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "run-index.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/unit/run-index.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "fanout-run.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "synthesis-closeout.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/synthesis-closeout.cjs",
         "source": "derived"
       },
       {
@@ -128,21 +160,9 @@
         "source": "derived"
       },
       {
-        "name": "deep-review.yaml",
-        "kind": "config",
-        "path": ".skilled/commands/deep/assets/deep-review.yaml",
-        "source": "derived"
-      },
-      {
-        "name": "recipe-gate.vitest.ts",
-        "kind": "test",
-        "path": ".skilled/skills/system-skilled-bots/runtime/tests/recipe-gate.vitest.ts",
-        "source": "derived"
-      },
-      {
-        "name": "USER-GUIDE.md",
-        "kind": "doc",
-        "path": ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+        "name": "loop.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs",
         "source": "derived"
       },
       {
@@ -164,6 +184,12 @@
         "source": "derived"
       },
       {
+        "name": "Test Files",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
         "name": "Phase Context This",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -176,31 +202,7 @@
         "source": "derived"
       },
       {
-        "name": "Problem Statement The",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
         "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Pattern One",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
@@ -208,7 +210,7 @@
     ],
     "causal_summary": "The runtime library index describes 40 domains with no wiring status [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/README.md:67-71], and an import trace from the scripts reaches only 15 of them, so the docs credit 25 libraries that never load",
     "created_at": "2026-12-13T06:28:38Z",
-    "last_save_at": "2026-12-13T07:58:28.469Z",
+    "last_save_at": "2026-12-14T08:01:53.168Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -219,14 +221,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:6493d646ed72f6df9121439cf5b027ad057c5f2ac2f56880b8d9f540a018ff6e",
+    "source_fingerprint": "sha256:5c302598346ba59998292efe6797a6ad207bf8b6e164274874a87079e1faae44",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "154c97f9d7d2af6ffd379d83f326e64304b9ba0ee34e8ceed9d4fc025c7b956e",
+      "spec.md": "f8d014711791c7d29706e18c0ba5e374222be485c5e09d0094a210f050e9bcd3",
       "plan.md": "16c32b4773c661d44f32537ac722a01383094b10ff3e1a43b777df58e912c8c9",
-      "tasks.md": "a8713ceec5715ee80186e54d38ccbf8991b671ffc2e01c1f68ce91b41d446790",
+      "tasks.md": "5cdc1118d0cff13c66e461fefe6aac72dd611b4a69953f6e5535c31717e6000c",
       "decision-record.md": "c641c5791e29f44141a787b1a688b46242a2a89f36d666bff5128ce022a74f35",
-      "implementation-summary.md": "e4e272b23816680cec265a05249f77114551db02ac2e125eff33ca74b54f204f"
+      "implementation-summary.md": "ac4d9a5b9faf0883de5477026900464fcbbdd45b2d5fbe99a3ac687d889f6de2"
     },
     "last_active_at": null
   }

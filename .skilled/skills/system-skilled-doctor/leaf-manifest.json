@@ -3,9 +3,7 @@
     {
       "leaves": [
         "manual-testing-playbook/doctor-commands/README.md",
-        "manual-testing-playbook/doctor-commands/doctor-agents-md-block-devin-quote.md",
         "manual-testing-playbook/doctor-commands/doctor-agents-md-check.md",
-        "manual-testing-playbook/doctor-commands/doctor-agents-md-cursor-mirror-load.md",
         "manual-testing-playbook/doctor-commands/doctor-agents-md-embed-restore.md",
         "manual-testing-playbook/doctor-commands/doctor-ci-report.md",
         "manual-testing-playbook/doctor-commands/doctor-ci-scaffold.md",
@@ -15,6 +13,7 @@
         "manual-testing-playbook/doctor-commands/doctor-deep-loop-empty-no-source.md",
         "manual-testing-playbook/doctor-commands/doctor-deep-loop-lazy-init.md",
         "manual-testing-playbook/doctor-commands/doctor-deep-loop-scope.md",
+        "manual-testing-playbook/doctor-commands/doctor-env-change-setting-conversation.md",
         "manual-testing-playbook/doctor-commands/doctor-env-inspect.md",
         "manual-testing-playbook/doctor-commands/doctor-env-save-preference.md",
         "manual-testing-playbook/doctor-commands/doctor-env-secret-and-per-invocation.md",
@@ -35,6 +34,7 @@
         "manual-testing-playbook/doctor-commands/doctor-mcp-install.md",
         "manual-testing-playbook/doctor-commands/doctor-mcp-target-menu.md",
         "manual-testing-playbook/doctor-commands/doctor-mcp-unknown-flag.md",
+        "manual-testing-playbook/doctor-commands/doctor-routing-change-setting-prompt.md",
         "manual-testing-playbook/doctor-commands/doctor-routing-contested-second-line.md",
         "manual-testing-playbook/doctor-commands/doctor-routing-env-prompt.md",
         "manual-testing-playbook/doctor-commands/doctor-routing-helper-handoff.md",

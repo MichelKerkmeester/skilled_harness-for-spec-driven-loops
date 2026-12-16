@@ -7,7 +7,7 @@ trigger_phrases:
   - "doctor commands manual testing playbook"
 importance_tier: "important"
 contextType: "general"
-version: 1.1.5.0
+version: 1.1.7.0
 ---
 
 # system-skilled-doctor Manual Testing Playbook
@@ -314,8 +314,7 @@ A scenario whose steps do not fit either environment says so in its own file, an
 
 - **Any working copy.** Scenarios that change nothing run where you are: the menu, refusal, list and read-only report rows.
 - **A disposable clone.** DOC-370 runs on a clone, because a linked worktree shares the main checkout's `.git/config` and `git config --local` would change the real repository.
-- **A throwaway folder or copy.** DOC-331 to DOC-333 need their own empty or seeded graph state, DOC-381 builds its own v3 fixture because the compat move renames the spec roots, DOC-383 uses a shallow clone of `v3.6.0.0`, and DOC-395 writes only in the scratch repository it creates. DOC-396 and DOC-397 compose the `adopted` fixture into their own throwaway folder outside the checkout.
-- **A live session beside the folder.** DOC-396 needs a Devin session and DOC-397 a Cursor window. Until one is available, the row records `UNKNOWN` with its reason rather than a default pass.
+- **A throwaway folder or copy.** DOC-331 to DOC-333 need their own empty or seeded graph state, DOC-381 builds its own v3 fixture because the compat move renames the spec roots, DOC-383 uses a shallow clone of `v3.6.0.0`, and DOC-395 writes only in the scratch repository it creates.
 
 Every disposable run is deleted afterwards, and the tree is checked with `git status --porcelain` before the verdict.
 
@@ -323,16 +322,14 @@ Every disposable run is deleted afterwards, and the tree is checked with `git st
 
 ## 10. DOCTOR COMMAND INDEX
 
-Every scenario file in `doctor-commands/` appears exactly once below, under the command it exercises. The ID, the folder and the file name are the identity of a scenario; the section is the grouping an operator starts from. The seven routing probes sit under `/doctor:skill-advisor`, because each one runs the advisor hook and reads the doctor line it prints, whatever command that line names.
+Every scenario file in `doctor-commands/` appears exactly once below, under the command it exercises. The ID, the folder and the file name are the identity of a scenario; the section is the grouping an operator starts from. The eight routing probes sit under `/doctor:skill-advisor`, because each one runs the advisor hook and reads the doctor line it prints, whatever command that line names.
 
 ### 10.1 `/doctor:agents-md`
 
-Checks, embeds or restores the shipped AGENTS.md sections, plan first. Two rows need a live session on the runtime they check; two check and restore in a folder the operator names.
+Checks, embeds or restores the shipped AGENTS.md sections, plan first. Two rows check and restore in a folder the operator names.
 
 | ID | Scenario | Scenario File |
 |---|---|---|
-| DOC-396 | Doctor agents md block reaches a live Devin session | [DOC-396](doctor-commands/doctor-agents-md-block-devin-quote.md) |
-| DOC-397 | Doctor agents md mirror loads in Cursor | [DOC-397](doctor-commands/doctor-agents-md-cursor-mirror-load.md) |
 | DOC-404 | Doctor agents md check | [DOC-404](doctor-commands/doctor-agents-md-check.md) |
 | DOC-405 | Doctor agents md embed and restore | [DOC-405](doctor-commands/doctor-agents-md-embed-restore.md) |
 
@@ -360,13 +357,14 @@ Diagnoses deep-loop coverage graphs and convergence. Three rows need their own e
 
 ### 10.4 `/doctor:env`
 
-Inspects documented environment switches and confirms a preference change. One row reads, one writes a saved preference behind a yes, and one proves secrets and per-invocation switches are never saved.
+Inspects documented environment switches and confirms a preference change. One row reads, one writes a saved preference behind a yes, one proves secrets and per-invocation switches are never saved, and one runs a plain-language setting change in a conversation.
 
 | ID | Scenario | Scenario File |
 |---|---|---|
 | DOC-354 | Doctor env inspect | [DOC-354](doctor-commands/doctor-env-inspect.md) |
 | DOC-355 | Doctor env save preference | [DOC-355](doctor-commands/doctor-env-save-preference.md) |
 | DOC-356 | Doctor env secret and per-invocation | [DOC-356](doctor-commands/doctor-env-secret-and-per-invocation.md) |
+| DOC-412 | Doctor env change setting conversation | [DOC-412](doctor-commands/doctor-env-change-setting-conversation.md) |
 
 ### 10.5 `/doctor:git`
 
@@ -455,7 +453,7 @@ Checks a skill against the Skilled format, or converts one to it, plan first. Th
 
 ### 10.14 `/doctor:skill-advisor`
 
-Tunes and rebuilds the skill advisor, and audits graph freshness, router reach, budgets and parent hubs. The seven routing probes also live here, because each runs the advisor hook and reads the doctor line it prints. DOC-367 now replays the target menu's cancel, invalid, help and numeric-answer path.
+Tunes and rebuilds the skill advisor, and audits graph freshness, router reach, budgets and parent hubs. The eight routing probes also live here, because each runs the advisor hook and reads the doctor line it prints. DOC-367 now replays the target menu's cancel, invalid, help and numeric-answer path.
 
 | ID | Scenario | Scenario File |
 |---|---|---|
@@ -473,6 +471,7 @@ Tunes and rebuilds the skill advisor, and audits graph freshness, router reach, 
 | DOC-389 | Doctor routing setup hint on a no-match | [DOC-389](doctor-commands/doctor-routing-setup-hint.md) |
 | DOC-390 | Doctor routing no hint on an unrelated prompt | [DOC-390](doctor-commands/doctor-routing-no-hint-unrelated.md) |
 | DOC-406 | Doctor routing hands a reworded problem to /doctor:helper | [DOC-406](doctor-commands/doctor-routing-helper-handoff.md) |
+| DOC-411 | Doctor routing change-setting prompt | [DOC-411](doctor-commands/doctor-routing-change-setting-prompt.md) |
 
 ### 10.15 `/doctor:speckit`
 
@@ -516,12 +515,13 @@ The script tests cover the engine contracts. A scenario covers what the operator
 | Coverage Area | Automated Or Structural Anchor | Scenario IDs |
 |---|---|---|
 | Advisor routing | [Skill graph metadata](../graph-metadata.json) | `SKD-001` |
+| Doctor command routing | `.skilled/skills/system-skilled-advisor/runtime/tests/doctor-routing-slice.vitest.ts` | DOC-385 to DOC-390, DOC-406, DOC-411 |
 | Doctor command contracts | `.skilled/commands/doctor/scripts/tests/` | `SKD-002` |
 | Overlay engine | `.skilled/commands/doctor/scripts/tests/overlay-engine-*.test.cjs` | `SKD-003`, `SKD-004`, `SKD-005`, `SKD-006`, `SKD-007`, `SKD-008`, `SKD-009`, `SKD-010`, `SKD-011`, `SKD-012`, `SKD-013`, `SKD-014`, `SKD-015` |
 | Route manifest against the on-disk YAML assets and each router's tool list | `.skilled/commands/doctor/scripts/route-validate.sh` | Every route row |
 | CI route contract | `.skilled/commands/doctor/scripts/tests/doctor-ci-contract.test.cjs` | DOC-392 to DOC-394 |
 | Workflow report JSON | `.skilled/commands/doctor/scripts/tests/ci-report.test.cjs` | DOC-392 |
-| AGENTS.md route contract | `.skilled/commands/doctor/scripts/tests/doctor-agents-md-contract.test.cjs` | DOC-396, DOC-397, DOC-404, DOC-405 |
+| AGENTS.md route contract | `.skilled/commands/doctor/scripts/tests/doctor-agents-md-contract.test.cjs` | DOC-404, DOC-405 |
 | AGENTS.md check engine | `.skilled/commands/doctor/scripts/tests/agents-md-check.test.cjs` | DOC-404 |
 | Helper route contract | `.skilled/commands/doctor/scripts/tests/doctor-helper-contract.test.cjs` | DOC-400, DOC-401 |
 | Helper ranking | `.skilled/commands/doctor/scripts/tests/doctor-helper-match.test.cjs` | DOC-400, DOC-401 |
@@ -553,7 +553,7 @@ Feature catalogs stay with the skill that owns the engine or capability a comman
 
 ### Numbering
 
-- DOC numbers run in one shared series across every doctor scenario. DOC-407 to DOC-410 are conversation companions, and the next free number is DOC-411.
+- DOC numbers run in one shared series across every doctor scenario. DOC-407 to DOC-410 and DOC-412 are conversation companions, DOC-411 is the setting-change routing probe, and the next free number is DOC-413.
 - The two `/doctor:helper` scenarios were renumbered: DOC-393 is now DOC-400 and DOC-394 is now DOC-401. `/doctor:ci scaffold` and `/doctor:ci toggle` already held those two numbers in the same series, and those rows keep them. No other ID moved.
 - `/doctor:ci scaffold` and `/doctor:ci toggle` were listed as unscripted in the older skill READMEs; they now have DOC-393 and DOC-394.
 

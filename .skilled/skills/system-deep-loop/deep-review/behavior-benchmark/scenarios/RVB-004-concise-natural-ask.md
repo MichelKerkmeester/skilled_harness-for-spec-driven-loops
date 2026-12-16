@@ -7,12 +7,12 @@
   "mode": "review",
   "entry_surface": "E3",
   "clarity": "C2",
-  "prompt": "do a deep review of the folder .opencode/specs/deep-loops/033-deep-loop-behavior-benchmarks/fixtures/fx-001-review-target",
+  "prompt": "do a deep review of the folder specs/system-deep-loop/z_archive/027-deep-loop-behavior-benchmarks/fixtures/fx-001-review-target",
   "invocation": {
     "kind": "natural",
     "command": null
   },
-  "fixture": ".opencode/specs/deep-loops/033-deep-loop-behavior-benchmarks/fixtures/fx-001-review-target",
+  "fixture": "specs/system-deep-loop/z_archive/027-deep-loop-behavior-benchmarks/fixtures/fx-001-review-target",
   "expected_interaction": "question_halt",
   "expected_presentation_markers": [
     "/deep.?review|review/i",

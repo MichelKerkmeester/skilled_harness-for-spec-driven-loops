@@ -1,7 +1,7 @@
 ---
 title: "BOT-144 -- An answered run reopens the harness session its question was asked in"
 description: "This scenario validates run control and recovery for `BOT-144`. It focuses on a cli-claude-code or cli-pi run starting with a session id and its resume reopening that same session once the question is answered."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BOT-144 -- An answered run reopens the harness session its question was asked in
@@ -42,7 +42,7 @@ Operators run the exact prompt and command sequence for `BOT-144` and confirm th
 
 > **Recursion guard.** The command line of `bots run`, `bots drain` and `bots chat` must never contain an executor word: `claude`, `codex`, `opencode` or `vibe`. The runner's recursion guard reads the command lines of every ancestor process and fails the run on a match; `bots run` reports that with exit 3, while `bots drain` and `bots chat` report it as a failed run and never exit 3. Start the block in bash from a plain terminal or a detached tmux session with a clean environment, never from inside an AI runtime session, and record a refusal as a SKIP with its blocker.
 
-> **Two executors.** Run the block once as it stands (`VARIANT=stub`), where `pbots` puts the shipped test executor first on PATH and the `STUB:` lines in a bot body steer it without a model, and once with `VARIANT=external`, where `mkbot` gives the bot `runtime: {kind: cli-pi, model: glm-5.3-flash}` and `sandbox: read-only`, the cli-pi builder composes `llmgateway/glm-5.3-flash`, and each run is one short model call. The external run keeps `HOME`, because `pi` reads its llmgateway login from there. The two checks after the world is built must print a path and `1`, or the external run is a SKIP naming the missing login. Judge a live run by its output text, never by an exit code alone.
+> **Two executors.** Run the block once as it stands (`VARIANT=stub`), where `pbots` puts the shipped test executor first on PATH and the `STUB:` lines in a bot body steer it without a model, and once with `VARIANT=external`, where `mkbot` gives the bot `runtime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}` and `sandbox: read-only`, the cli-pi builder composes `opencode-go/deepseek-v4.1-flash`, and each run is one short model call. The external run keeps `HOME`, because `pi` reads its opencode-go login from there. The two checks after the world is built must print a path and `1`, or the external run is a SKIP naming the missing login. Judge a live run by its output text, never by an exit code alone.
 
 ### Commands
 
@@ -64,7 +64,7 @@ mkbot() {
   mkdir -p "$W/checkout/bots/$1"
   if [ "$VARIANT" = external ]; then
     SB='sandbox: read-only'; case "$2" in *sandbox:*) SB='';; esac
-    { printf -- '---\nid: %s\nruntime: {kind: cli-pi, model: glm-5.3-flash}\n%s\ndelivery: local-only\nbudget: {timeoutSeconds: 120}\n%s\n---\n%s\n' "$1" "$SB" "$2" "$4"; } > "$W/checkout/bots/$1/BOT.md"
+    { printf -- '---\nid: %s\nruntime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}\n%s\ndelivery: local-only\nbudget: {timeoutSeconds: 120}\n%s\n---\n%s\n' "$1" "$SB" "$2" "$4"; } > "$W/checkout/bots/$1/BOT.md"
   else
     { printf -- '---\nid: %s\nruntime: {kind: cli-codex}\ndelivery: local-only\n%s\n---\n%s\n' "$1" "$2" "$3"; } > "$W/checkout/bots/$1/BOT.md"
   fi
@@ -72,7 +72,7 @@ mkbot() {
 commit() { git -C "$W/checkout" -c user.email=playbook@example.invalid -c user.name=playbook add -A && git -C "$W/checkout" -c user.email=playbook@example.invalid -c user.name=playbook commit -q --no-verify -m "${1:-bot world}"; }
 if [ "$VARIANT" = external ]; then
   command -v pi; echo "pi: exit=$?"
-  pi --list-models glm-5.3-flash 2>/dev/null | grep -c '^llmgateway'; echo "models: exit=$?"
+  pi --list-models deepseek-v4.1-flash 2>/dev/null | grep -c '^opencode-go'; echo "models: exit=$?"
   pbots() { PATH="$(dirname "$NODE"):$(dirname "$(command -v pi)"):/usr/bin:/bin" "$NODE" "$BOTS_CLI" "$@" --repo "$W/checkout" --skilled-tree "$W/skilled"; }
 else
   pbots() { HOME="$W/acct" PATH="$STUB_DIR:$(dirname "$NODE"):/usr/bin:/bin" "$NODE" "$BOTS_CLI" "$@" --repo "$W/checkout" --skilled-tree "$W/skilled"; }
@@ -119,14 +119,14 @@ Both run lines with exits, the item id, both `records` calls, the answer and dra
 
 - **Pass**: the resume record carries the first run's session id with `resumed` true, and the stub's second call carries `--resume <id>`.
 - **Fail**: the resume carries a new session id while the old session is held, or the external run fails on the session flag.
-- **Skip**: only when node, git or the runtime dependencies are missing, when the recursion guard refused a command with exit 3, or, for the external variant, when `pi` or its llmgateway login is missing, naming that blocker.
+- **Skip**: only when node, git or the runtime dependencies are missing, when the recursion guard refused a command with exit 3, or, for the external variant, when `pi` or its opencode-go login is missing, naming that blocker.
 
 ### Failure Triage
 
 1. No `session=` value: the kind has no session flags. Read `SESSION_FLAGS` and `harnessSessionArgs` in `runtime/lib/dispatch.ts`.
 2. `resumed` false on the stub: the session file was not found. Check the path `$W/acct/.claude/projects/pb/<id>.jsonl` and read `harnessSessionHeld`.
 3. External run fails with an unknown flag: pi did not accept `--session-id`. Record the pi version and the error.
-4. External, `No API key found for the selected model` in a run: pi had no llmgateway credential. Run `pi auth check --provider llmgateway` and log in again; the run is a SKIP.
+4. External, `No API key found for the selected model` in a run: pi had no opencode-go credential. Run `pi auth check --provider opencode-go` and log in again; the run is a SKIP.
 
 ---
 

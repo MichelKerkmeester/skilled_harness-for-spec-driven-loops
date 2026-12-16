@@ -39,7 +39,7 @@
       "unread"
     ],
     "importance_tier": "important",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -52,7 +52,8 @@
       ".skilled/commands/deep/assets/deep-review.yaml",
       ".skilled/skills/system-deep-loop/deep-research/assets/prompt-pack-iteration.md.tmpl",
       ".skilled/skills/system-deep-loop/deep-research/references/state/state-jsonl.md",
-      ".skilled/skills/system-deep-loop/deep-research/SKILL.md"
+      ".skilled/skills/system-deep-loop/deep-research/SKILL.md",
+      "scratch/.gitkeep"
     ],
     "entities": [
       {
@@ -128,6 +129,12 @@
         "source": "derived"
       },
       {
+        "name": ".gitkeep",
+        "kind": "file",
+        "path": "scratch/.gitkeep",
+        "source": "derived"
+      },
+      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -192,17 +199,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "Deep-research tells every finding to cite a URL or a file and line [SOURCE: .skilled/skills/system-deep-loop/deep-research/SKILL.md:205], and the only check, the spec-kit `SOURCETAGS` rule, proves that the path and line exist and \"never says the lines support the claim\" [SOURCE: .skilled/skills/system-spec-kit/runtime/cli/rules/check-source-tags.sh:11-13]",
     "created_at": "2026-12-13T06:28:15Z",
-    "last_save_at": "2026-12-13T12:01:05.524Z",
+    "last_save_at": "2026-12-14T07:16:36.165Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -213,14 +214,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:c53210167ad011164b075646c1fd69435887a2a27574fdb8820062dd7046a385",
+    "source_fingerprint": "sha256:c35a8560f55cf9978c782f900dfd9e46f0c310066bb1ef587f28cf596e2fcc2e",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "5e31c9396f6c3fa78747adc7242889371b1b9f5715c3eda6510abbef7c3d8fc4",
+      "spec.md": "44b7eb711a771ada59a66ae5a7ccf600948a228c7500faf69161c6871df03b73",
       "plan.md": "6578b4a724a56f9d96e866373c839ab8de76319e701fb4d3de3bb683837d2919",
-      "tasks.md": "b938112b5c93be76cba8a118b19c78bd82e77b45fc710aa805662c226946d432",
+      "tasks.md": "e16ae6c35393f8642207e4789c61e2d82d9d2e57810b8b0440781e413a90e633",
       "decision-record.md": "460fdd78280b10dc0c0a749a351993345cb679c284ab0cb50d2587aace3524b6",
-      "implementation-summary.md": "44e5247de7f28acf1da0ba7a7239955e95923b37f000492dc5cd4debede514e3"
+      "implementation-summary.md": "ac7386c69171c75968cd6c75f1a3bfe62cb1fd933d0a7fb220e46b3eed2ce62e"
     },
     "last_active_at": null
   }

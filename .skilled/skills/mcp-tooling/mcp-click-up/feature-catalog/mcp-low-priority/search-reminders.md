@@ -5,7 +5,7 @@ trigger_phrases:
   - "clickup_search_reminders"
   - "my reminders"
   - "overdue reminders"
-version: 1.0.0.0
+version: 1.0.1.0
 importance_tier: "normal"
 contextType: "implementation"
 ---
@@ -29,7 +29,7 @@ Search and list your reminders. Supports filtering by type, status, completion, 
 | `is_overdue` | boolean | no | Filter to show only overdue reminders |
 | `is_completed` | boolean | no | Filter to show only completed or incomplete reminders |
 | `limit` | number | no | Maximum number of reminders to return per page (default: 25, max: 100) |
-| `cursor` | string | no | Cursor for pagination. Use the next_cursor value from the previous response to fetch the next page of results |
+| `cursor` | string | no | cursor for pagination. Use the next_cursor value from the previous response to fetch the next page of results |
 | `since` | string | no | Filter reminders updated since this date in YYYY-MM-DD format or date-time in YYYY-MM-DD HH:MM format (e.g., '2025-01-01' or '2025-01-01 09:00') |
 | `workspace_id` | string | no | Workspace ID (digits only). Only needed when you have multiple workspaces. |
 

@@ -9,7 +9,7 @@ trigger_phrases:
   - "review graph events"
 importance_tier: important
 contextType: implementation
-version: 1.11.11.0
+version: 1.11.13.0
 ---
 
 # Deep Review State Log Records

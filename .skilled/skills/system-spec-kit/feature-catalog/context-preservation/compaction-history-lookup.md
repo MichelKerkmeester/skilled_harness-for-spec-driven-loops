@@ -7,7 +7,7 @@ trigger_phrases:
   - "opaque history handle"
   - "history lookup CLI"
   - "handoff history lookup"
-version: 2.0.5.0
+version: 2.0.6.0
 ---
 
 # Handoff history lookup
@@ -20,7 +20,7 @@ The history lookup lets a model search, browse and load earlier turns of a sessi
 
 The lookup is offered when a handoff note is claimed. `claim` mints a locator for the sending session with provenance source `handover` and prints one small `## History Lookup` section after the note body. The section names the handle and one runnable command, then the sentence "Use it for a detail this note does not spell out, before you guess or ask the operator, even when the note says the detail cannot be recovered."
 
-A compaction no longer offers the lookup on any runtime. The Claude, Pi, DSH, Devin and Vibe compaction hooks mint no locator and print no lookup section, and the OpenCode plugin that did is gone. Compaction summaries and the `/speckit:resume` pointer are unchanged.
+A compaction no longer offers the lookup on any runtime. The Claude, Pi and Vibe compaction hooks mint no locator and print no lookup section, and the OpenCode plugin that did is gone. Compaction summaries and the `/speckit:resume` pointer are unchanged.
 
 The offer is conditional in both directions. Only a Claude Code, Codex, Vibe, Pi or OpenCode sender gets a locator, and the section is withheld when the sender left no transcript, when the note names another runtime, when the sender ran in another checkout, when the transcript records a folder outside the receiver's checkout or when the engine is not built. The claim then prints what it printed before. Before the claim-time offer, no receiver in six measured Claude Code hops attempted a lookup.
 
@@ -87,7 +87,7 @@ A missing, malformed, stale, foreign or unsupported locator produces no reply an
 | `.skilled/hooks/session-handover/history/tests/history-projection.vitest.ts` | Vitest | Thinking, signature and paging removal before any entry reaches a caller. |
 | `.skilled/hooks/session-handover/history/tests/history-search-browse.vitest.ts` | Vitest | BM25 search, anchored browse and window navigation. |
 | `.skilled/hooks/session-handover/history/tests/history-search-analyzer.vitest.ts` | Vitest | Fragment search: identifier parts, full-width text, Han pairs, match-centered previews, empty queries and the reference file cap. |
-| `.skilled/hooks/session-handover/history/tests/history-cursor-reconstruction.vitest.ts` | Vitest | Cursor handling across pages and partial reads. |
+| `.skilled/hooks/session-handover/history/tests/history-cursor-reconstruction.vitest.ts` | Vitest | Pagination handling across pages and partial reads. |
 | `.skilled/hooks/session-handover/history/tests/history-entry-contract.vitest.ts` | Vitest | The entry shape and the published schema. |
 | `.skilled/hooks/shared/tests/session-readers/matrix.test.mjs` | Node test | The reader readiness matrix and the reader refusal envelope. |
 | `.skilled/hooks/shared/tests/session-readers/side-effects.test.mjs` | Node test | Readers stay read-only and write nothing. |

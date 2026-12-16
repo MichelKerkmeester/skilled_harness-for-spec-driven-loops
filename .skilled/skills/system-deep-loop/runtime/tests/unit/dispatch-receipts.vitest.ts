@@ -218,7 +218,7 @@ function resolvedInvocation(
   }> = {},
 ): ResolvedAdapterInvocation {
   const prompt = overrides.prompt ?? 'bounded dispatch prompt';
-  const model = overrides.model ?? 'opencode-go/glm-5.1';
+  const model = overrides.model ?? 'opencode-go/deepseek-v4.1-flash';
   const effectiveConfig = {
     kind: 'cli-opencode',
     executable: 'opencode',
@@ -290,10 +290,10 @@ function resolvedInvocationForKind(
           }
         : {
             adapterIdentity: 'fanout-run-cli-opencode',
-            args: ['run', '--model', 'opencode-go/glm-5.1', prompt],
+            args: ['run', '--model', 'opencode-go/deepseek-v4.1-flash', prompt],
             command: 'opencode',
             input: '',
-            model: 'opencode-go/glm-5.1',
+            model: 'opencode-go/deepseek-v4.1-flash',
             promptArgIndexes: [3],
             reasoningEffort: 'high',
           };

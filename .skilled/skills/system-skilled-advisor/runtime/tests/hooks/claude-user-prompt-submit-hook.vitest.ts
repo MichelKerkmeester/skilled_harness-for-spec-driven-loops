@@ -232,7 +232,6 @@ describe('Claude UserPromptSubmit advisor hook', () => {
   it.each([
     { runtime: 'claude' as const, label: 'Claude Code' },
     { runtime: 'pi' as const, label: 'pi' },
-    { runtime: 'dsh' as const, label: 'dsh' },
     { runtime: 'vibe' as const, label: 'vibe' },
     { environmentRuntime: 'codex', label: 'codex' },
   ])('labels a recorded policy observation for $label', async ({ label, runtime, environmentRuntime }) => {

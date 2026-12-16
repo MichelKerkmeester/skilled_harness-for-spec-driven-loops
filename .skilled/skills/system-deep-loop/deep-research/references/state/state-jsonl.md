@@ -10,7 +10,7 @@ trigger_phrases:
   - "research event records"
 importance_tier: normal
 contextType: implementation
-version: 1.14.8.0
+version: 1.14.9.0
 ---
 
 # Deep Research JSONL State Reference
@@ -425,9 +425,10 @@ A delta file, `deltas/iter-NNN.jsonl`, holds the iteration's own records: the it
 
 ```json
 {"sidecarVersion":1,"iteration":3,"loopType":"research",
- "seal":{"binding":{},"files":{"narrative":"<sha256>","delta":"<sha256>"}},
- "citations":[{"findingId":"f-iter003-001","ref":"src/retry.ts:12-14","excerptSha256":"<sha256>","status":"bound"}],
- "readCoverage":{"status":"supported","logFormat":"claude-stream-json","unreadCitations":[],"uncertain":false},
+ "seal":{"binding":{},"files":{"narrative":"<sha256>","delta":"<sha256>"},"material":{}},
+ "citations":[{"findingId":"f-iter003-001","ref":"src/retry.ts:12-14","excerptSha256":"<sha256>","status":"bound"},
+              {"findingId":"f-iter003-001","ref":"https://example.test/retry","snapshotPath":"source-snapshots/iter-003/page.html","excerptSha256":"<sha256>","status":"bound"}],
+ "readCoverage":{"status":"supported","logFormat":"claude-stream-json","unreadCitations":[],"unchecked":[],"uncertain":false},
  "findings":[{"findingId":"f-iter003-001","oracleKind":"citation","trustTier":"weak"}],
  "evidenceUse":{"benchmarkGold":false,"privateData":false}}
 ```
@@ -437,11 +438,15 @@ A delta file, `deltas/iter-NNN.jsonl`, holds the iteration's own records: the it
 | `sidecarVersion` | `1` |
 | `iteration` | The iteration the sidecar was captured for |
 | `loopType` | `research` or `review` |
-| `seal` | `{binding, files}`. `files` holds the sha256 of the iteration narrative and of its delta, and `binding` is the reference derived from those digests |
-| `citations` | `[{findingId, ref, excerptSha256, status}]`, one entry per finding citation. `excerptSha256` is the sha256 of the cited lines, or of the redacted snapshot for a URL ref. `status` is `bound`, `quote_not_found`, `unresolved`, `unbound` or `unverifiable` |
-| `readCoverage` | `{status, logFormat, unreadCitations, uncertain}`. `status` is `supported`, `deferred` or `unsupported`. A fan-out lineage records `deferred`, because its log is written after capture and the merge computes its unread citations |
+| `seal` | `{binding, files, material}`. `files` holds the sha256 of the iteration narrative and of its delta, `binding` is the reference derived from those digests, and `material` is the parser material it was derived from, recorded so a reader can inspect the fixed ids beside the two digests. Verify compares `files` and the merge re-derives `binding` from the bytes on disk, so a recorded `material` never outranks the files it names |
+| `citations` | `[{findingId, ref, excerptSha256, status, snapshotPath?}]`, one entry per finding citation. `excerptSha256` is the sha256 of the cited lines, or of the truncated, masked snapshot for a URL ref. `status` is `bound`, `quote_not_found`, `unresolved`, `unbound` or `unverifiable`. `snapshotPath` is the artifact-relative path of the rewritten snapshot, and it appears only on a URL ref whose snapshot bound |
+| `readCoverage` | `{status, logFormat, unreadCitations?, unchecked?, uncertain?, reason?}`. `status` is `supported`, `deferred` or `unsupported`. A `supported` row lists the file citations no read covered in `unreadCitations`, the URL citations in `unchecked` because a read log cannot check a web page, and sets `uncertain` when a shell read, a citation under a folder the pass only searched, or a log the parser cannot time leaves a miss unproven. `unsupported` carries `reason: "log_missing"` when the format has a parser but the log is absent, and no `reason` when the format has none. A fan-out lineage records `deferred` with its log format only, because its log is written after capture and the merge computes its unread citations |
 | `findings` | `[{findingId, oracleKind, trustTier}]`. `trustTier` is runner-derived as `strong`, `medium`, `weak` or `unrated`, and a leaf-written tier is ignored |
 | `evidenceUse` | The iteration row's declaration, copied for readers that never open the delta |
+
+### What Capture Rewrites
+
+Capture rewrites the two inputs it can mask before it hashes either. A leaf snapshot is cut at 256 KB, masked with `redactSecrets` when that library resolves and with `redactProviderText` until it does, and written back in place, so the hash covers the truncated, masked bytes on disk and a later verify re-hashes that same file; the snapshot root stays ignored by git. The narrative is masked with `redactSecrets` only, never the provider mask, which would replace the URLs its citations need, and the masked text is renamed over the file so a crash leaves the previous complete one. The seal is then derived over the masked narrative, so its digest covers the bytes a reader sees, and a rerun on an already masked narrative writes no bytes and derives the same reference.
 
 ### Warnings
 

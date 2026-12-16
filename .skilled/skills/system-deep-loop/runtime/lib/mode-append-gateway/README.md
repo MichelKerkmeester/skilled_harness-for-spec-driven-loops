@@ -32,7 +32,7 @@ Flat folder, so the inventory is the full file list.
 
 | File | Responsibility |
 |---|---|
-| `append-mode-event.ts` | `appendModeEvent()`, the six-stage pipeline, the mode-to-surface and legacy-path helpers, the default research and review projection contracts and the `ModeAppendGatewayErrorCodes` vocabulary |
+| `append-mode-event.ts` | `appendModeEvent()`, the seven-stage pipeline, the mode-to-surface and legacy-path helpers, the default research and review projection contracts and the `ModeAppendGatewayErrorCodes` vocabulary |
 | `resolve-cutover-binding.ts` | `resolveCutoverBinding()`, `createDefaultEnvironment()`, `CutoverBindingError` and the `CutoverBindingErrorCodes` vocabulary (`IDENTITY_UNRESOLVED`, `COMMIT_UNRESOLVED`, `COMMIT_UNKNOWN`). It derives identity and commit from the environment and never asserts one it could not establish. The authorization stage still checks the result against the request's own claim |
 | `index.ts` | Public API barrel, re-exporting the gateway and cutover-binding functions, constants and types |
 
@@ -47,6 +47,8 @@ options: mode, runDirectory, eventRecord, policy, ledger, ...
   2 authority      admitCanonicalWrite at the durable authority root  -> AUTHORITY_DENIED
                    AUTHORITY_ADMITTED_MODES membership checked first
   3 envelope       registered policy digest resolved from the registry
+  3a credentials   payload credential shapes masked, then the canonical
+                   bytes and digest rebuilt from the masked payload
   3b provenance    state log opens with a config row, ledger holds    -> STATE_LOG_UNATTRIBUTED
                    no run-open event (checked before any append)
   3c idempotency   ledger holds this key, same kind and same content   -> original receipt, no new

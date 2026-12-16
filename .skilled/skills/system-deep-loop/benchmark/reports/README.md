@@ -24,10 +24,10 @@ Each row below is one run folder. Rows are written by the benchmark harness at t
 
 | Executed | Folder | Runtime | Result | Verdict | Source |
 |---|---|---|---|---|---|
-| 2026-12-13 | [`2026-12-13--manual-testing-playbook--loop-conversations-final-runner/`](./2026-12-13--manual-testing-playbook--loop-conversations-final-runner/README.md) | Mistral Vibe 3.2.1, deepseek-flash at max thinking | 15 PASS | **PASS** | `source.md` in the run folder |
-| 2026-12-13 | [`2026-12-13--manual-testing-playbook--loop-conversations-round-3/`](./2026-12-13--manual-testing-playbook--loop-conversations-round-3/README.md) | Mistral Vibe 3.2.1, deepseek-flash at max thinking | 15 PASS | **PASS** | `source.md` in the run folder |
-| 2026-12-13 | [`2026-12-13--manual-testing-playbook--loop-conversations-round-2/`](./2026-12-13--manual-testing-playbook--loop-conversations-round-2/README.md) | Mistral Vibe 3.2.1, deepseek-flash at max thinking | 15 PASS | **PASS** | `source.md` in the run folder |
-| 2026-12-13 | [`2026-12-13--manual-testing-playbook--loop-conversations-round-1/`](./2026-12-13--manual-testing-playbook--loop-conversations-round-1/README.md) | Mistral Vibe 3.2.1, deepseek-flash at max thinking | 15 PASS | **PASS** | `source.md` in the run folder |
+| 2026-12-13 | [`2026-12-13--manual-testing-playbook--loop-conversations-final-runner/`](./2026-12-13--manual-testing-playbook--loop-conversations-final-runner/) | Mistral Vibe 3.2.1, deepseek-flash at max thinking | 15 PASS | **PASS** | `source.md` in the run folder |
+| 2026-12-13 | [`2026-12-13--manual-testing-playbook--loop-conversations-round-3/`](./2026-12-13--manual-testing-playbook--loop-conversations-round-3/) | Mistral Vibe 3.2.1, deepseek-flash at max thinking | 15 PASS | **PASS** | `source.md` in the run folder |
+| 2026-12-13 | [`2026-12-13--manual-testing-playbook--loop-conversations-round-2/`](./2026-12-13--manual-testing-playbook--loop-conversations-round-2/) | Mistral Vibe 3.2.1, deepseek-flash at max thinking | 15 PASS | **PASS** | `source.md` in the run folder |
+| 2026-12-13 | [`2026-12-13--manual-testing-playbook--loop-conversations-round-1/`](./2026-12-13--manual-testing-playbook--loop-conversations-round-1/) | Mistral Vibe 3.2.1, deepseek-flash at max thinking | 15 PASS | **PASS** | `source.md` in the run folder |
 | 2026-11-28 | [`2026-11-28--manual-testing-playbook--executor-audit/`](./2026-11-28--manual-testing-playbook--executor-audit/) | Mistral Vibe deepseek-flash workers on macOS, node 26, no tty | 2 PASS, 1 FAIL | **FAIL** | `source.md` in the run folder |
 | 2026-07-21 | [`compiled-routing/2026-07-21--real--luna-high`](./compiled-routing/2026-07-21--real--luna-high/) | skill-benchmark | complete | PASS | [`source.md`](./compiled-routing/2026-07-21--real--luna-high/source.md) |
 | 2026-07-21 | [`compiled-routing/2026-07-21--verify--luna-high`](./compiled-routing/2026-07-21--verify--luna-high/) | skill-benchmark | complete | PASS | [`source.md`](./compiled-routing/2026-07-21--verify--luna-high/source.md) |
@@ -39,5 +39,7 @@ Each row below is one run folder. Rows are written by the benchmark harness at t
 ## 3. STORAGE RULE
 
 Run folders are named `<YYYY-MM-DD>--<subject>--<variant>`, dated by execution. Keep curated summaries and machine-readable result tables here, and raw transcripts and copied artifacts in the source packet. A run whose result changes gets a new folder rather than overwriting a prior one.
+
+A run's labels, `Grader`, `Evidence class` and `Scenario hash`, live in that run's `source.md` rows, not in this index table, and the index row shape is unchanged.
 
 The grammar and the report file set are owned by `create-benchmark`; this index states them only so the folder reads on its own. Where the two differ, that skill is correct.

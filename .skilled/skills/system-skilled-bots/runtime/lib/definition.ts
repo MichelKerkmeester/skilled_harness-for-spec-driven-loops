@@ -191,7 +191,7 @@ export const DEFAULT_BUDGET: Readonly<Budget> = Object.freeze({
 
 /** The runtime block a definition gets when it declares none. */
 /** Executor kinds whose child writes nothing on stdout or stderr until it ends, so `stall_minutes` cannot judge them. */
-export const STALL_UNJUDGED_KINDS: ReadonlySet<string> = new Set(['native', 'cli-pi', 'cli-cursor', 'cli-devin', 'cli-mistral-vibe']);
+export const STALL_UNJUDGED_KINDS: ReadonlySet<string> = new Set(['native', 'cli-pi', 'cli-mistral-vibe']);
 
 export const DEFAULT_RUNTIME: Readonly<RuntimeBlock> = Object.freeze({ kind: 'native' });
 

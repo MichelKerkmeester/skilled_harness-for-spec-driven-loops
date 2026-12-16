@@ -28,7 +28,7 @@ trigger_phrases:
 
 Skilled authors its skills, rules and testing playbooks once in [`.skilled/`](../.skilled). Claude Code reads `.claude/`, so that folder carries the same files at the paths a session scans. The trees are whole links, each command file is one link, and every hook link sits beside a script that runs from `.skilled/`.
 
-The agents are the exception. Claude declares tools in a `tools:` list, so each agent is a real file in that dialect, held to its `.skilled/agents/` twin by a pre-commit check. Cursor and Devin read the same dialect and link into `agents/`, so those copies serve both runtimes as well.
+The agents are the exception. Claude declares tools in a `tools:` list, so each agent is a real file in that dialect, held to its `.skilled/agents/` twin by a pre-commit check.
 
 ---
 
@@ -81,7 +81,7 @@ node .skilled/bin/check-agent-mirror-sync.cjs --all
 node .skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/sync-hook-registrations.cjs --check
 ```
 
-The first prints a visibility line, then `[runtime-mirror-sync] PASS: 260 mirrors across 10 trees are in sync.`, and exits 0. The second compares each agent's Claude copy without output. It prints a line only for each mirror it does not compare, the OpenCode link and the dsh patch, two per agent, then ends with `OK` and exits 0. The third prints `[hook-registration-sync] PASS: 4 registration files match the 36-hook registry; 22 Pi extensions resolve.` and exits 0. The counts follow the tree each run read, so treat them as the current figure. `/doctor:runtime-mirrors` runs the mirror, generator and roster checks for every runtime at once and writes nothing. It does not run `sync-hook-registrations.cjs --check`, so run that from the shell.
+The first prints a visibility line, then a `[runtime-mirror-sync] PASS: <n> mirrors across <m> trees are in sync.` line, and exits 0. The second compares each agent's Claude copy without output. It prints a line only for each mirror it does not compare, the OpenCode link, one per agent, then ends with `OK` and exits 0. The third prints a `[hook-registration-sync] PASS: <n> registration files match the <m>-hook registry; <p> Pi extensions resolve.` line and exits 0. The counts follow the tree each run read, so treat them as the current figure. `/doctor:runtime-mirrors` runs the mirror, generator and roster checks for every runtime at once and writes nothing. It does not run `sync-hook-registrations.cjs --check`, so run that from the shell.
 
 ---
 
@@ -100,7 +100,7 @@ The first prints a visibility line, then `[runtime-mirror-sync] PASS: 260 mirror
 - [`hooks/README.md`](./hooks/README.md): one row per hook link, with the real path `settings.json` runs
 - [`agents/README.txt`](./agents/README.txt): the agent roster and the dialect contract
 - [`.skilled/hooks/README.md`](../.skilled/hooks/README.md): the hook cores, their switches and the coverage matrix
-- [`.skilled/CROSS-CLI.md`](../.skilled/CROSS-CLI.md): how all eight runtime folders derive from `.skilled/`
+- [`.skilled/CROSS-CLI.md`](../.skilled/CROSS-CLI.md): how all five runtime folders derive from `.skilled/`
 - [`README.md`](../README.md): the repository overview
 
 <!-- readme-check

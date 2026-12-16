@@ -1,6 +1,6 @@
 ---
 title: "system-skilled-bots recipe gallery"
-description: "Seven BOT.md recipes that run on today's runtime, each copied into a new bot by /bots:create --recipe and kept valid by a gate."
+description: "Eight BOT.md recipes that run on today's runtime, each copied into a new bot by /bots:create --recipe and kept valid by a gate."
 trigger_phrases:
   - "recipe gallery"
   - "bot recipes"
@@ -29,6 +29,7 @@ A recipe is copied when a bot is created. The copy replaces every `{{token}}` wi
 | `ci-queue-worker` | queue `ci` | Appends one triage paragraph per failed build event to `triage/notes.md`. | `bots run <bot-id>`, `bots enqueue <bot-id> --source ci --event-id <event-id> --prompt "<what failed>"`, `bots schedule install drain` |
 | `clickup-code-review` | event `clickup` `taskStatusUpdated` | Reviews a ClickUp task once its status moves to the review status you name and writes one review. | `bots secret set clickup-webhook`, `bots enable <bot-id>`, `bots schedule install intake:clickup`, `bots schedule install drain` |
 | `commit-reviewer` | cron `0 * * * *` | Writes one review file per new commit on a branch. | `bots secret set github-token`, `bots schedule install <bot-id>`, `bots enable <bot-id>` |
+| `deep-loop-sweep` | cron `0 3 * * *` | Starts a fresh deep research or deep review run on a bound spec folder at every fire, with the iteration cap kept small so one fire never holds the next one. | `bots schedule install <bot-id>`, `bots enable <bot-id>`, `bots run <bot-id>` |
 | `nightly-report` | cron `0 2 * * *` | Writes a nightly report of merged commits, open pull requests and failing checks. | `bots schedule install <bot-id>`, `bots enable <bot-id>`, `bots status` |
 | `review-then-fix` | manual | Reviews a folder, asks before it fixes anything and applies the fixes after your answer. | `bots run <bot-id>`, `bots inbox`, `bots answer <item-id> yes --scope once`, `bots drain` |
 | `scheduled-deep-review` | cron `0 3 * * *` | Runs one `/deep:review` loop on a folder into the spec folder you name, capped at a few iterations so it ends inside the 3,600 s executor ceiling. | `bots schedule install <bot-id>`, `bots enable <bot-id>`, `bots status` |

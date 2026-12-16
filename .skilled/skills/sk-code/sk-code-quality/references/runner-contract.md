@@ -8,7 +8,7 @@ trigger_phrases:
   - "quality gate exit codes"
 importance_tier: normal
 contextType: implementation
-version: 1.0.13.0
+version: 1.0.14.0
 ---
 
 # Quality Runner Contract
@@ -133,7 +133,7 @@ From an untrusted config, a configured check that would start a command reads `S
 - **Candidates.** Every path in the remaining text ending in `check-comment-hygiene.sh` is a candidate, with or without a prefix: a plain `tools/...`, a `./tools/...` and a path after `sh`, `bash` or `cd ... &&` all count, and a leading `$NAME/`, `${NAME}/`, `${NAME:-default}/` or `$(...)/`, nested substitutions included, is dropped, any quotes around it included, because the probe reads the hook as text and never runs it. A checker path inside an `echo` string, a heredoc or a branch that never runs still counts as a mention for the same reason.
 - **Resolution.** An absolute path with no prefix is tried as it stands, and the rest is joined to the repository root, its `.skilled` and `.opencode` source roots and the root of the repository that owns the hook, read through `git rev-parse --git-common-dir`.
 - **Layer state.** One candidate that is a regular file with the execute bit makes the layer `present`. When no candidate is, the layer is installed but not runnable and reads `broken`, and the repair names the path to install the checker at or to give the execute bit. When the hook carries the `skilled.trustRepoHooks` gate, a hook from another repository is untrusted unless this repository sets that key to true.
-- **CI and post-edit probes.** The CI probe reads `.github/workflows/*.yml` and `*.yaml`. The post-edit probe reads `.claude/settings.json`, `.codex/hooks.json`, `.cursor/hooks.json` and `.devin/hooks.v1.json`, and a named adapter path missing from the repository is broken.
+- **CI and post-edit probes.** The CI probe reads `.github/workflows/*.yml` and `*.yaml`. The post-edit probe reads `.claude/settings.json` and `.codex/hooks.json`, and a named adapter path missing from the repository is broken.
 
 | Error code | Cause |
 | --- | --- |

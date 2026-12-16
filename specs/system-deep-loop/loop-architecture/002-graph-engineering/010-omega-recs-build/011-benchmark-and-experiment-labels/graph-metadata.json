@@ -39,7 +39,7 @@
       "overhead"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -47,7 +47,18 @@
       "acceptance-criteria.md",
       "decision-record.md",
       "implementation-summary.md",
-      "benchmark/reports/README.md",
+      ".skilled/skills/system-deep-loop/shared/behavior-benchmark/behavior-bench-run.cjs",
+      ".skilled/skills/system-deep-loop/shared/behavior-benchmark/tests/behavior-bench-run.test.cjs",
+      ".skilled/skills/system-deep-loop/shared/behavior-benchmark/compare-variants.cjs",
+      ".skilled/skills/system-deep-loop/shared/behavior-benchmark/tests/compare-variants.test.cjs",
+      ".skilled/skills/system-deep-loop/shared/behavior-benchmark/framework.md",
+      ".skilled/skills/system-deep-loop/shared/behavior-benchmark/README.md",
+      ".skilled/skills/system-deep-loop/shared/behavior-benchmark/tests/README.md",
+      ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/record-playbook-run.cjs",
+      ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/tests/record-playbook-run.test.cjs",
+      ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/SKILL.md",
+      ".skilled/skills/system-deep-loop/benchmark/experiments/README.md",
+      ".skilled/skills/system-deep-loop/benchmark/experiments/TEMPLATE.md",
       ".skilled/skills/system-deep-loop/benchmark/README.md",
       ".skilled/skills/system-deep-loop/benchmark/reports/README.md"
     ],
@@ -89,9 +100,63 @@
         "source": "derived"
       },
       {
+        "name": "behavior-bench-run.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/shared/behavior-benchmark/behavior-bench-run.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "behavior-bench-run.test.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/shared/behavior-benchmark/tests/behavior-bench-run.test.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "compare-variants.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/shared/behavior-benchmark/compare-variants.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "compare-variants.test.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/shared/behavior-benchmark/tests/compare-variants.test.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "framework.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/shared/behavior-benchmark/framework.md",
+        "source": "derived"
+      },
+      {
         "name": "README.md",
         "kind": "doc",
-        "path": "benchmark/reports/README.md",
+        "path": ".skilled/skills/system-deep-loop/shared/behavior-benchmark/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "record-playbook-run.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/record-playbook-run.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "record-playbook-run.test.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/tests/record-playbook-run.test.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "SKILL.md",
+        "kind": "doc",
+        "path": ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/SKILL.md",
+        "source": "derived"
+      },
+      {
+        "name": "TEMPLATE.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/benchmark/experiments/TEMPLATE.md",
         "source": "derived"
       },
       {
@@ -141,65 +206,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Overview The",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Pattern Additive",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Checklist",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Protocol",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
-      },
-      {
-        "name": "The Verification",
-        "kind": "proper_noun",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "A behavior-benchmark result records the scenario, the leg, timings, scores and the bucket, but no grader, evidence class, execution state or scenario hash [SOURCE: .skilled/skills/system-deep-loop/shared/behavior-benchmark/behavior-bench-run.cjs:1498-1520]",
     "created_at": "2026-12-13T06:28:36Z",
-    "last_save_at": "2026-12-13T07:58:13.186Z",
+    "last_save_at": "2026-12-14T18:24:44.843Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -210,14 +221,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ad5a50e9b2369ab90d31c42449d262cffcf379d617100d11409401eed1d80757",
+    "source_fingerprint": "sha256:205934033b7a56ecb1516cc1c044556e9c30860eb4f3a1fd1fc716b850201003",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "3d6dc8eabe76682669168a79be58ab5bb77298744f4566f7e4f4ee2b85772122",
+      "spec.md": "85ac60181f0fbfec8955643da2778b457c351f756760e1ff6f07d7aee365a820",
       "plan.md": "19873d01644933c7f0716e39345ccd8c990181e1f584d7d3feb5b2bd1fd5e16b",
-      "tasks.md": "c362140594710e941e476388fd3533a9d00168ddfe69ec8436f5ed93ef365c37",
+      "tasks.md": "89192dee15adce0be61438bf32fe3ef7cde565274becc37f419012d98e5ebb47",
       "decision-record.md": "f134f1b5bd81ee6bb2b2f28927479995150e81059561fdd3cb96bf66db9bf0ef",
-      "implementation-summary.md": "ee0c80bfb7440e460abcc7a11a6b0ab5bbe45b1d0c840ae2a13bb334d30bbe53"
+      "implementation-summary.md": "fa5de98a2448b11f24cfb080bb04a3252ee48dce10ce13429d1b76e63dcee018"
     },
     "last_active_at": null
   }

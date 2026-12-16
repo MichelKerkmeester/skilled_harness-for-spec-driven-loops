@@ -1,7 +1,7 @@
 ---
 title: "BOT-165 -- A Telegram chat addresses a bot by its alias"
 description: "This scenario proves that a Telegram line addressed `@<alias>` through the transport's own inbound path is stored and queued under the bot id, and that the drain answers it."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BOT-165 -- A Telegram chat addresses a bot by its alias
@@ -40,7 +40,7 @@ A chat network transport checks the address itself before it stores a line, so a
 
 > **Recursion guard.** The command line of `bots run`, `bots drain` and `bots chat` must never contain an executor word: `claude`, `codex`, `opencode` or `vibe`. The runner's recursion guard reads the command lines of every ancestor process and fails the run on a match; `bots run` reports that with exit 3, while `bots drain` and `bots chat` report it as a failed run and never exit 3. Start the block in bash from a plain terminal or a detached tmux session with a clean environment, never from inside an AI runtime session, and record a refusal as a SKIP with its blocker.
 
-> **Two executors.** Run the block once as it stands (`VARIANT=stub`), where `pbots` puts the shipped test executor first on PATH so `runtime: {kind: cli-codex}` answers `stub done` without a model, and once with `VARIANT=external`, where `mkbot` gives each bot `runtime: {kind: cli-pi, model: glm-5.3-flash}` and `sandbox: read-only`, the cli-pi builder composes `llmgateway/glm-5.3-flash`, and each run is one short model call. The external run keeps `HOME`, because `pi` reads its llmgateway login from there. Its two checks after the world is built must print a path and `1`, or the external run is a SKIP naming the missing login. Judge a live run by its output text, never by an exit code alone, and never grade the wording of a model's reply beyond what Expected names.
+> **Two executors.** Run the block once as it stands (`VARIANT=stub`), where `pbots` puts the shipped test executor first on PATH so `runtime: {kind: cli-codex}` answers `stub done` without a model, and once with `VARIANT=external`, where `mkbot` gives each bot `runtime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}` and `sandbox: read-only`, the cli-pi builder composes `opencode-go/deepseek-v4.1-flash`, and each run is one short model call. The external run keeps `HOME`, because `pi` reads its opencode-go login from there. Its two checks after the world is built must print a path and `1`, or the external run is a SKIP naming the missing login. Judge a live run by its output text, never by an exit code alone, and never grade the wording of a model's reply beyond what Expected names.
 
 ### Test Conversation
 
@@ -67,7 +67,7 @@ printf '{"identity": "local/bots-playbook", "stateRoot": "%s"}\n' "$W/state" > "
 mkbot() {
   mkdir -p "$W/checkout/bots/$1"
   if [ "$VARIANT" = external ]; then
-    printf -- '---\nid: %s\ntrigger: {kind: manual}\nruntime: {kind: cli-pi, model: glm-5.3-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {timeoutSeconds: 120}\n%s---\n%s\n' "$1" "$2" "$4" > "$W/checkout/bots/$1/BOT.md"
+    printf -- '---\nid: %s\ntrigger: {kind: manual}\nruntime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {timeoutSeconds: 120}\n%s---\n%s\n' "$1" "$2" "$4" > "$W/checkout/bots/$1/BOT.md"
   else
     printf -- '---\nid: %s\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\ndelivery: local-only\n%s---\n%s\n' "$1" "$2" "$3" > "$W/checkout/bots/$1/BOT.md"
   fi
@@ -75,7 +75,7 @@ mkbot() {
 commit() { git -C "$W/checkout" -c user.email=playbook@example.invalid -c user.name=playbook add -A && git -C "$W/checkout" -c user.email=playbook@example.invalid -c user.name=playbook commit -q --no-verify -m "${1:-bot world}"; }
 if [ "$VARIANT" = external ]; then
   command -v pi; echo "pi: exit=$?"
-  pi --list-models glm-5.3-flash 2>/dev/null | grep -c '^llmgateway'; echo "models: exit=$?"
+  pi --list-models deepseek-v4.1-flash 2>/dev/null | grep -c '^opencode-go'; echo "models: exit=$?"
   pbots() { PATH="$(dirname "$NODE"):$(dirname "$(command -v pi)"):/usr/bin:/bin" "$NODE" "$BOTS_CLI" "$@" --repo "$W/checkout" --skilled-tree "$W/skilled"; }
 else
   pbots() { HOME="$W/acct" PATH="$STUB_DIR:$(dirname "$NODE"):/usr/bin:/bin" "$NODE" "$BOTS_CLI" "$@" --repo "$W/checkout" --skilled-tree "$W/skilled"; }
@@ -109,7 +109,7 @@ The setup and send lines, the drain line with its exit and the stored line.
 
 - **Pass**: the alias reaches the bot through the Telegram transport, the drain answers it and both messages name `pb-chat`.
 - **Fail**: the send prints `requests=0`, the chat hears the unknown-bot reply, or a message names `ada`.
-- **Skip**: only when `node` or `git` is missing, or for `VARIANT=external` when `pi` is not on `PATH` or lists no `llmgateway` row for `glm-5.3-flash`, or when the recursion guard refuses the run, naming the blocker.
+- **Skip**: only when `node` or `git` is missing, or for `VARIANT=external` when `pi` is not on `PATH` or lists no `opencode-go` row for `deepseek-v4.1-flash`, or when the recursion guard refuses the run, naming the blocker.
 
 ### Failure Triage
 

@@ -14,6 +14,7 @@ import {
 } from '../../shared/hook-flags.mjs';
 import { appendLog, payloadEventName } from '../lib/relaunch-core.cjs';
 import {
+  capWindow,
   fillRatio,
   readCodexUsage,
   resolveCodexWindow,
@@ -115,7 +116,7 @@ async function main(expectedEvent) {
     return quiet();
   }
 
-  const ratio = fillRatio(usage.fillTokens, windowTokens);
+  const ratio = fillRatio(usage.fillTokens, capWindow(windowTokens, config, process.env));
   const decision = nudge.nudgeDecision({
     ratio,
     threshold: nudge.relaunchThreshold(config),

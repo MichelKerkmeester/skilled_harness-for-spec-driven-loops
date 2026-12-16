@@ -1,1 +1,0 @@
-../../../skills/system-spec-kit/runtime/hooks/devin/session-stop.ts

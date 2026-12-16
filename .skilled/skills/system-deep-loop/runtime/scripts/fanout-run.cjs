@@ -18,6 +18,7 @@ const { createHash } = require('node:crypto');
 
 const { resolveOpencodeBinary } = require('./opencode-version.cjs');
 const { STOP_REASONS } = require('../lib/deep-loop/lifecycle-taxonomy.cjs');
+const { SECRET_PATTERNS } = require('../lib/deep-loop/secret-redaction.cjs');
 
 const {
   classifyExitCode,
@@ -32,10 +33,11 @@ const FANOUT_FLAGS = [
   'specFolder', 'loopType', 'researchTopic', 'reviewFocus', 'reviewTarget', 'reviewTargetType', 'fanoutConfigJson', 'baseArtifactDir',
   'researchTopicFile', 'reviewFocusFile', 'reviewTargetFile', 'fanoutConfigJsonFile', 'reviewScopeFile',
   'convergenceThreshold', 'lineageTimeoutHours', 'stopPolicy', 'convergenceMode', 'depthMode', 'containmentMode',
+  'sandboxWidening',
   'preDispatchWaitMs', 'stallWatchdogMs', 'maxCostUnitsPerLineage',
   'maxAggregateCostUnits', 'maxTokensPerLineage', 'maxTokenBudget', 'maxTokenBudgetPerLineage',
   'costUnitsPerIteration', 'estimatedTokensPerIteration', 'onlyLineage', 'preview', 'status',
-  'stop', 'maxIterations',
+  'stop', 'preempt', 'maxIterations',
 ];
 
 const {
@@ -54,10 +56,10 @@ const {
 const {
   runSalvageSweep,
   extractTextFromOpencodeJson,
-  readLineageProviderCostUsd,
   readLineagePassSummary,
-  summarizeProviderCost,
 } = require('./fanout-salvage.cjs');
+
+const { appendRunIndexRow } = require('./run-index.cjs');
 
 const {
   appendObservabilityEvent,
@@ -671,6 +673,19 @@ function normalizeContainmentMode(raw) {
   return raw;
 }
 
+// A run refuses a sandbox wider than its lineage asked for only when the operator says so, so
+// the default lets every run behave as it does today. An empty or unknown value is a usage
+// error, because either reading of it would silently keep the run permissive.
+function normalizeSandboxWideningPolicy(raw) {
+  if (raw === undefined) {
+    return 'allow';
+  }
+  if (typeof raw !== 'string' || (raw !== 'allow' && raw !== 'refuse')) {
+    throw inputError('sandboxWidening must be allow or refuse');
+  }
+  return raw;
+}
+
 function jsonOut(payload) {
   process.stdout.write(`${JSON.stringify(payload)}\n`);
 }
@@ -761,6 +776,18 @@ function updateLineageSnapshot(snapshots, event) {
     snapshots.set(event.label, { ...existing, status: 'requeued', updated_at_iso: event.at });
     return;
   }
+  if (event.event === 'preempted') {
+    // A preempted attempt returned to the queue with its work kept rather than ending,
+    // so the snapshot reads as queued until the pool dispatches it again.
+    snapshots.set(event.label, { ...existing, status: 'queued', updated_at_iso: event.at });
+    return;
+  }
+  if (event.event === 'preempt_requested' || event.event === 'preempt_expired' || event.event === 'resumed_after_preempt') {
+    // None of these ends an attempt: a request and its expiry both leave the lineage in
+    // its slot, and a resume puts it back in one.
+    snapshots.set(event.label, { ...existing, status: 'running', updated_at_iso: event.at });
+    return;
+  }
   if (event.event === 'progress') {
     snapshots.set(event.label, {
       ...existing,
@@ -788,6 +815,23 @@ function summarizeSnapshots(lineages, snapshots) {
       all_failed: lineages.length > 0 && failed === lineages.length,
     },
   };
+}
+
+/**
+ * Why a run ended, in the one word the run index stores beside the summary it writes.
+ * A stop, a run that lost every lineage, a run that lost some and an empty tick each
+ * name themselves, so a reader of the index can tell them apart without opening the
+ * packet.
+ *
+ * @param {Object} summary - The summary the runner is about to write.
+ * @returns {string} The stop reason stored with that summary.
+ */
+function runSummaryStopReason(summary) {
+  if (summary.stopped === true) return 'stopped';
+  if (summary.all_failed === true) return 'all_failed';
+  if (Number(summary.failed) > 0) return 'failed';
+  const convergenceReason = summary.convergence && summary.convergence.reason;
+  return typeof convergenceReason === 'string' && convergenceReason !== '' ? convergenceReason : 'done';
 }
 
 /**
@@ -841,6 +885,11 @@ function observabilityPathForLedger(ledgerPath) {
  * @returns {string} The row's own status, else the status its event implies, else `unknown`.
  */
 function statusForLedgerEvent(entry) {
+  // A preempt never ends the attempt: a request, its expiry and a resume all arrive while
+  // the lineage still runs, and a preempted attempt is back in the queue with its work
+  // kept. These read before the row's own status, which names the preempt outcome itself.
+  if (entry && entry.event === 'preempted') return 'queued';
+  if (entry && (entry.event === 'preempt_requested' || entry.event === 'preempt_expired' || entry.event === 'resumed_after_preempt')) return 'running';
   if (entry && typeof entry.status === 'string' && entry.status.trim() !== '') {
     return entry.status;
   }
@@ -892,6 +941,15 @@ const LINEAGE_CONFIG_BY_LOOP_TYPE = {
   research: 'deep-research-config.json',
   review: 'deep-review-config.json',
 };
+// Each loop's workflow checks its own pause sentinel between iterations, and a fan-out
+// lineage's artifact dir is its own lineage folder, so the request lands inside that folder.
+const PAUSE_SENTINEL_BY_LOOP_TYPE = {
+  research: '.deep-research-pause',
+  review: '.deep-review-pause',
+};
+// A label names the lineage's folder, so the verb that writes there accepts exactly the
+// shape the fan-out schema accepts for a lineage label.
+const LINEAGE_LABEL_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 const ACTIVE_FANOUT_LOOP_TYPES = new Set(['research', 'review']);
 const DEPRECATED_CONTEXT_FANOUT_MESSAGE = 'loopType must be "research" or "review"; context fan-out is deprecated. Use @context for one-shot retrieval, /deep:research or /deep:review bounded snapshots for iterative work, or /speckit:plan for implementation planning.';
 
@@ -994,10 +1052,7 @@ const SPECKIT_STATE_ENV_BY_KIND = {
   'cli-codex': 'SPECKIT_CODEX_STATE_DIR',
   'cli-claude-code': 'SPECKIT_CLAUDE_CODE_STATE_DIR',
   'cli-opencode': 'SPECKIT_OPENCODE_STATE_DIR',
-  'cli-cursor': 'SPECKIT_CURSOR_STATE_DIR',
-  'cli-devin': 'SPECKIT_DEVIN_STATE_DIR',
   'cli-pi': 'SPECKIT_PI_STATE_DIR',
-  'cli-deepseek-harness': 'SPECKIT_DEEPSEEK_HARNESS_STATE_DIR',
   'cli-mistral-vibe': 'SPECKIT_MISTRAL_VIBE_STATE_DIR',
 };
 
@@ -1588,6 +1643,295 @@ function stoppedLineageRow({ label, pid, argv, signal }) {
   };
 }
 
+/**
+ * Ask one live lineage to pause at its next iteration boundary.
+ *
+ * The pause is cooperative: the loop's own workflow checks the sentinel before it
+ * dispatches, so no signal is sent and the attempt is not ended here. The ledger row is
+ * what the runner reads back to settle the attempt as preempted and what an expiry cancels.
+ *
+ * @param {Object} params - The request inputs.
+ * @param {string} params.label - The live lineage's label.
+ * @param {string} params.loopType - `research` or `review`, which picks the sentinel name.
+ * @param {string} params.ledgerPath - The run's orchestration-status.log.
+ * @param {string} params.lineagesDir - The run's lineages directory.
+ * @returns {{label: string, sentinel_path: string, at: string}} The sentinel and row written.
+ */
+function requestLineagePreempt({ label, loopType, ledgerPath, lineagesDir }) {
+  const sentinelPath = path.join(lineagesDir, label, PAUSE_SENTINEL_BY_LOOP_TYPE[loopType]);
+  fs.mkdirSync(path.dirname(sentinelPath), { recursive: true });
+  // The workflows test the sentinel for existence, so its bytes are never read.
+  fs.writeFileSync(sentinelPath, '');
+  const at = new Date().toISOString();
+  appendFanoutStatusLedger(ledgerPath, { event: 'preempt_requested', label, at });
+  return { label, sentinel_path: sentinelPath, at };
+}
+
+/**
+ * Cancel a preempt request whose pause never landed within its grace.
+ *
+ * The loop reads the sentinel only at an iteration boundary, so a request written during a
+ * long iteration can wait far past the point the operator wanted the slot back. Left in
+ * place, the sentinel would pause the lineage on a later attempt instead, and the request
+ * would settle as a preempt the lineage never answered. Expiring it clears the sentinel and
+ * records the row the settle path reads as "not a preempt". The attempt keeps running and
+ * is never signalled or killed: freeing a slot early is the operator's --stop, not this.
+ *
+ * @param {Object} params - The expiry inputs.
+ * @param {string} params.loopType - `research` or `review`, which pick the sentinel name.
+ * @param {string} params.lineagesDir - The run's lineages directory.
+ * @param {string} params.ledgerPath - The run's orchestration-status.log.
+ * @param {number} params.graceMs - How long a request may wait for its pause.
+ * @param {number} [params.nowMs=Date.now()] - The clock, injectable so a test needs no wait.
+ * @returns {Array<{label: string, at: string}>} The requests this pass expired.
+ */
+function expireStalePreemptRequests({ loopType, lineagesDir, ledgerPath, graceMs, nowMs = Date.now() }) {
+  if (!Number.isFinite(graceMs) || graceMs <= 0) return [];
+  const records = readLedgerRecords(ledgerPath);
+  // Only a running lineage can answer a request, so a request left behind by a finished
+  // one is history rather than something to cancel.
+  const liveLabels = new Set(detectLiveLineages(records).map((lineage) => lineage.label));
+  if (liveLabels.size === 0) return [];
+  const pending = new Map();
+  for (const record of records) {
+    if (!isRecord(record) || typeof record.label !== 'string' || !liveLabels.has(record.label)) continue;
+    if (record.event === 'preempt_requested') pending.set(record.label, record);
+    // A settle or an earlier expiry consumes the request, so only one still standing expires.
+    else if (record.event === 'preempted' || record.event === 'preempt_expired') pending.delete(record.label);
+  }
+  const sentinelName = PAUSE_SENTINEL_BY_LOOP_TYPE[loopType];
+  const expired = [];
+  for (const [label, request] of pending) {
+    const requestedAtMs = Date.parse(request.at);
+    if (!Number.isFinite(requestedAtMs) || nowMs - requestedAtMs < graceMs) continue;
+    fs.rmSync(path.join(lineagesDir, label, sentinelName), { force: true });
+    const at = new Date(nowMs).toISOString();
+    appendFanoutStatusLedger(ledgerPath, {
+      event: 'preempt_expired',
+      label,
+      requested_at: request.at,
+      grace_ms: graceMs,
+      at,
+    });
+    expired.push({ label, at });
+  }
+  return expired;
+}
+
+/**
+ * The latest time the lineage's own pause records carry, or null when its state log holds none.
+ *
+ * Research writes the `userPaused` row itself. Review hands the gateway a
+ * `deep_review.pause_recorded` stem that the state projection writes back as the same
+ * `userPaused` row, so either shape proves the safe point the workflow reached. The latest
+ * row is read, not the first, so an older pause from an earlier attempt cannot mask the one
+ * the pending request produced.
+ *
+ * @param {string} loopType - `research` or `review`, which pick the pause record.
+ * @param {Array<Object>} records - Rows read from the lineage's state log.
+ * @returns {number|null} The newest pause row's time in ms, or null when there is none.
+ */
+function latestPauseRecordAtMs(loopType, records) {
+  let latestMs = null;
+  for (const record of records) {
+    if (!isRecord(record)) continue;
+    const userPaused = record.type === 'event'
+      && record.event === 'userPaused'
+      && (loopType === 'research' || record.stopReason === 'userPaused');
+    const reviewStemPause = loopType === 'review'
+      && record.stem === 'deep_review.pause_recorded'
+      && isRecord(record.data)
+      && record.data.normalizedStopReason === 'userPaused';
+    if (!userPaused && !reviewStemPause) continue;
+    const atMs = Date.parse(record.timestamp);
+    if (Number.isFinite(atMs) && (latestMs === null || atMs > latestMs)) latestMs = atMs;
+  }
+  return latestMs;
+}
+
+/**
+ * The index of the preempt request this attempt has still to answer, or -1 when none stands.
+ *
+ * A request written before the attempt's own `started` row belongs to an earlier attempt,
+ * which is why the scan restarts there, and a `preempted` or `preempt_expired` row after the
+ * request consumes it. Both the settle path and the dispatch that inherits a ledger ask this
+ * question, so the answer is defined once instead of restated at each caller.
+ *
+ * @param {Array<Object>} records - Rows read from the run's orchestration-status.log.
+ * @param {string} label - The lineage's label.
+ * @returns {number} The request row's index, or -1.
+ */
+function openPreemptRequestIndex(records, label) {
+  let startedIndex = -1;
+  let requestIndex = -1;
+  records.forEach((record, index) => {
+    if (!isRecord(record) || record.label !== label) return;
+    if (record.event === 'started') {
+      startedIndex = index;
+      requestIndex = -1;
+      return;
+    }
+    if (record.event === 'preempt_requested' && startedIndex !== -1) requestIndex = index;
+  });
+  if (requestIndex === -1) return -1;
+  for (let index = requestIndex + 1; index < records.length; index += 1) {
+    const record = records[index];
+    if (!isRecord(record) || record.label !== label) continue;
+    // A settle or expiry consumes the request, so the resumed lineage's later exit is its
+    // own verdict; an expiry says the pause never landed, which is also not a preempt.
+    if (record.event === 'preempted' || record.event === 'preempt_expired') return -1;
+  }
+  return requestIndex;
+}
+
+/**
+ * Settle a lineage that stopped at its own pause record as a preempted attempt.
+ *
+ * Only an unconsumed request makes the halt a preempt: the request must follow this
+ * attempt's latest `started` row, no `preempted` or `preempt_expired` row may follow the
+ * request, and the pause record must be stamped after it. Any other halt is the failed
+ * attempt it has always been, so the caller keeps its failure gates for that case.
+ *
+ * @param {Object} params - The settle inputs.
+ * @param {string} params.loopType - `research` or `review`, which pick the pause record.
+ * @param {string} params.label - The lineage's label.
+ * @param {Array<Object>} params.stateRecords - Rows read from the lineage's state log.
+ * @param {string} params.ledgerPath - The run's orchestration-status.log.
+ * @param {number} params.attempt - The one-based attempt this dispatch ran.
+ * @param {string} params.runId - The run id carried on the appended row.
+ * @returns {{label:string, exitCode:number, timedOut:boolean, preempted:boolean}|null}
+ *   The worker output that requeues the lineage, or null when the halt is not a preempt.
+ */
+function settlePreemptedLineage({ loopType, label, stateRecords, ledgerPath, attempt, runId }) {
+  const records = readLedgerRecords(ledgerPath);
+  const requestIndex = openPreemptRequestIndex(records, label);
+  if (requestIndex === -1) return null;
+  const requestAtMs = Date.parse(records[requestIndex].at);
+  if (!Number.isFinite(requestAtMs)) return null;
+  const pausedAtMs = latestPauseRecordAtMs(loopType, stateRecords);
+  if (pausedAtMs === null || pausedAtMs <= requestAtMs) return null;
+  appendFanoutStatusLedger(ledgerPath, {
+    event: 'preempted',
+    status: 'preempted',
+    label,
+    attempt,
+    run_id: runId,
+    at: new Date().toISOString(),
+  });
+  return { label, exitCode: 0, timedOut: false, preempted: true };
+}
+
+/**
+ * The latest ledger row a label wrote before this dispatch, ignoring its own `started` row.
+ *
+ * The pool announces an attempt before the worker runs, so the state the dispatch inherits
+ * is the newest row behind that announcement rather than the newest row overall.
+ *
+ * @param {Array<Object>} records - Rows read from the run's orchestration-status.log.
+ * @param {string} label - The lineage's label.
+ * @returns {Object|null} The newest inherited row, or null when the label has none.
+ */
+function latestPreDispatchLineageRow(records, label) {
+  for (let index = records.length - 1; index >= 0; index -= 1) {
+    const record = records[index];
+    if (!isRecord(record) || record.label !== label) continue;
+    if (record.event === 'started') continue;
+    return record;
+  }
+  return null;
+}
+
+/**
+ * Resume a lineage whose latest attempt settled preempted.
+ *
+ * A cooperative pause leaves the request's sentinel in place, so the next dispatch would stop
+ * at the same boundary before doing any work; clearing it here lets that dispatch run, and the
+ * stored session id keeps the iterations the paused attempt recorded. A pause can land between
+ * an iteration file and its state row, and no later step reconciles the two, so the mismatch is
+ * recorded for the operator instead of being repaired here.
+ *
+ * @param {Object} params - The resume inputs.
+ * @param {string} params.loopType - `research` or `review`, which pick the sentinel and log.
+ * @param {string} params.label - The lineage's label.
+ * @param {string} params.lineageDir - The lineage's artifact directory.
+ * @param {string} params.ledgerPath - The run's orchestration-status.log.
+ * @param {number} params.attempt - The one-based attempt this dispatch runs.
+ * @param {string} params.runId - The run id carried on the appended rows.
+ * @returns {{resumed: boolean, sessionId?: string|null}} Whether the attempt was resumed.
+ */
+function resumePreemptedLineage({ loopType, label, lineageDir, ledgerPath, attempt, runId }) {
+  const previous = latestPreDispatchLineageRow(readLedgerRecords(ledgerPath), label);
+  if (!previous || (previous.event !== 'preempted' && previous.status !== 'preempted')) {
+    return { resumed: false };
+  }
+  const sentinelPath = path.join(lineageDir, PAUSE_SENTINEL_BY_LOOP_TYPE[loopType]);
+  const sentinelRemoved = fs.existsSync(sentinelPath);
+  fs.rmSync(sentinelPath, { force: true });
+  const sessionId = readStoredLineageSessionId(loopType, lineageDir);
+  const stateRead = readLineageStateRecords(loopType, lineageDir);
+  const iterationsOnDisk = iterationNumbersOnDisk(lineageDir).length;
+  const iterationsRecorded = retainIterationRecords(stateRead.records).size;
+  const at = new Date().toISOString();
+  appendFanoutStatusLedger(ledgerPath, {
+    event: 'resumed_after_preempt',
+    status: 'resumed',
+    label,
+    attempt,
+    run_id: runId,
+    session_id: sessionId,
+    sentinel_removed: sentinelRemoved,
+    at,
+  });
+  if (iterationsOnDisk > iterationsRecorded) {
+    appendFanoutStatusLedger(ledgerPath, {
+      event: 'preempt_uncertain',
+      status: 'preempt_uncertain',
+      label,
+      attempt,
+      run_id: runId,
+      iterations_on_disk: iterationsOnDisk,
+      iterations_recorded: iterationsRecorded,
+      at,
+    });
+  }
+  return { resumed: true, sessionId };
+}
+
+/**
+ * Remove a lineage's pause sentinel, reporting whether one was there.
+ *
+ * @param {string} loopType - `research` or `review`, which picks the sentinel name.
+ * @param {string} lineageDir - The lineage's artifact directory.
+ * @returns {boolean} Whether a sentinel was removed.
+ */
+function removeLineagePauseSentinel(loopType, lineageDir) {
+  const sentinelPath = path.join(lineageDir, PAUSE_SENTINEL_BY_LOOP_TYPE[loopType]);
+  if (!fs.existsSync(sentinelPath)) return false;
+  fs.rmSync(sentinelPath, { force: true });
+  return true;
+}
+
+/**
+ * Clear the pause sentinel a finished preempt left behind when no request still stands.
+ *
+ * A cooperative pause leaves the file in place and the resume or the expiry is what removes
+ * it. A stop or a crash between those two writes its own row instead, so both skip the
+ * lineage and the file survives. The attempt that followed would then stop at its first
+ * boundary with no request it could answer, and the settle path would fail it having done no
+ * work, so a sentinel no open request explains must not outlive the dispatch.
+ *
+ * @param {Object} params - The cleanup inputs.
+ * @param {string} params.loopType - `research` or `review`, which picks the sentinel name.
+ * @param {string} params.label - The lineage's label.
+ * @param {string} params.lineageDir - The lineage's artifact directory.
+ * @param {string} params.ledgerPath - The run's orchestration-status.log.
+ * @returns {boolean} Whether a sentinel was removed.
+ */
+function clearPreemptSentinelWithNoRequest({ loopType, label, lineageDir, ledgerPath }) {
+  if (openPreemptRequestIndex(readLedgerRecords(ledgerPath), label) !== -1) return false;
+  return removeLineagePauseSentinel(loopType, lineageDir);
+}
+
 function expectedLineageArtifactPaths(loopType, lineageDir) {
   assertActiveFanoutLoopType(loopType);
   if (loopType === 'review') return [path.join(lineageDir, 'review-report.md')];
@@ -1634,17 +1978,35 @@ function redactTerminalLineageLogs(lineageDir) {
 // so those parts are masked here while the error type, status and retry-after stay.
 // Claude's stream-json also stamps every event with a message uuid and a request id; no
 // reader of a settled log keys on either, so they are masked like the session id.
-const PROVIDER_ID_FIELD_PATTERN = /("(?:workspace|workspace_?id|session_?id|org|org_?id|organization_?id|account_?id|user_?id|email|uuid|request_?id)"\s*:\s*)"[^"]*"/gi;
-const PROVIDER_ID_TOKEN_PATTERN = /\b(?:wrk|ws|org|acct|ses|usr|user|proj|key|sk)_[A-Za-z0-9]{6,}\b/g;
-// An auth refusal can echo the key it refused. A hyphenated key needs sixteen characters and a
-// digit or a capital, so an all-lowercase skill name such as sk-create-manual-testing-playbook
-// stays readable.
-const PROVIDER_KEY_PATTERN = /\b(?:sk|rk|pk)-(?=[A-Za-z0-9_-]*[0-9A-Z])[A-Za-z0-9_-]{16,}|\b(?:sk|rk|pk)_(?:live|test)_[A-Za-z0-9]{6,}/g;
+//
+// Every shape below is a row of the one shared redaction table, compiled here again because a
+// settled lineage log is read with this copy's placeholders rather than the table's own. A row
+// keeps its source and flags rather than a RegExp, so each reader compiles its own and no
+// `lastIndex` carries from one caller to the next.
+function sharedPattern(secretClass, flags) {
+  const rule = SECRET_PATTERNS.find((row) => row.class === secretClass);
+  return new RegExp(rule.source, flags ?? rule.flags);
+}
+
+const PROVIDER_ID_FIELD_PATTERN = sharedPattern('id-field');
+const PROVIDER_ID_PATTERN = sharedPattern('provider-id');
+// An auth refusal can echo the key it refused. The row's digit-or-capital lookahead keeps an
+// all-lowercase skill name such as sk-create-manual-testing-playbook readable.
+const PROVIDER_KEY_PATTERN = sharedPattern('provider-key');
 // HTTP auth schemes are case-insensitive, so a provider may echo `bearer` or `BEARER` too.
-const PROVIDER_BEARER_PATTERN = /\b(Bearer\s+)[A-Za-z0-9._~+\/=-]{8,}/gi;
-const PROVIDER_URL_PATTERN = /\bhttps?:\/\/[^\s"'\\<>)]+/gi;
-const PROVIDER_EMAIL_PATTERN = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/y;
+// The scheme and its spacing stay readable, and the token after them is what gets replaced.
+const PROVIDER_BEARER_PATTERN = sharedPattern('bearer');
+// A provider writes a scheme in either case, so this row is compiled case-insensitively.
+const PROVIDER_URL_PATTERN = sharedPattern('url', 'gi');
+// The address scan steps from the start of each local-part run, so this copy is sticky.
+const PROVIDER_EMAIL_PATTERN = sharedPattern('email', 'y');
 const EMAIL_LOCAL_RUN_PATTERN = /[A-Za-z0-9._%+-]+/g;
+// A refusal body can also carry a GitHub token, an AWS key id or a whole PEM block. Each is
+// masked under its own class name, so a reader can tell which credential was found. The PEM
+// block runs first, because a body of base64 would otherwise be taken apart by the rows below.
+const PROVIDER_GITHUB_TOKEN_PATTERN = sharedPattern('github-token');
+const PROVIDER_AWS_KEY_ID_PATTERN = sharedPattern('aws-key-id');
+const PROVIDER_PEM_KEY_PATTERN = sharedPattern('pem-key');
 
 // A global replace tries the address pattern at every position of a run of local-part
 // characters, which is quadratic on a long run with no '@'. Every position of a run ends
@@ -1670,15 +2032,19 @@ function maskEmailAddresses(text) {
   return masked + text.slice(copied);
 }
 
-/** Masks provider id fields, URLs, email addresses, API keys, bearer tokens and id tokens in a string, and returns a non-string unchanged. */
+/** Masks provider id fields, URLs, email addresses, API keys, bearer tokens, GitHub tokens, AWS key ids and PEM blocks in a string, and returns a non-string unchanged. */
 function redactProviderText(text) {
   if (typeof text !== 'string') return text;
   const unmailed = text
-    .replace(PROVIDER_ID_FIELD_PATTERN, '$1"<redacted>"')
+    .replace(PROVIDER_PEM_KEY_PATTERN, '[redacted:pem-key]')
+    .replace(PROVIDER_GITHUB_TOKEN_PATTERN, '[redacted:github-token]')
+    .replace(PROVIDER_AWS_KEY_ID_PATTERN, '[redacted:aws-key-id]')
+    // The id-field row stops before the closing quote, so only the value between the quotes goes.
+    .replace(PROVIDER_ID_FIELD_PATTERN, '$1<redacted>')
     .replace(PROVIDER_URL_PATTERN, '<url>')
-    .replace(PROVIDER_BEARER_PATTERN, '$1<token>')
+    .replace(PROVIDER_BEARER_PATTERN, (match) => match.replace(/\S+$/, '<token>'))
     .replace(PROVIDER_KEY_PATTERN, '<key>');
-  return maskEmailAddresses(unmailed).replace(PROVIDER_ID_TOKEN_PATTERN, '<id>');
+  return maskEmailAddresses(unmailed).replace(PROVIDER_ID_PATTERN, '<id>');
 }
 
 function hasNonEmptyFile(filePath) {
@@ -2636,6 +3002,24 @@ function collectTimestampAnomalies(results) {
     .map((result) => result.output.timestamp_anomaly);
 }
 
+// The mean in flight divides two live clocks, so its low-order digits follow machine load
+// rather than the pool, and a second run of the same input cannot agree with them.
+const MEAN_IN_FLIGHT_DECIMALS = 1;
+
+/**
+ * Hold the measured width block to digits a rerun of the same input can reproduce.
+ *
+ * @param {Object} concurrency - The pool summary's width block.
+ * @returns {Object} The block with the mean rounded to the reported precision.
+ */
+function stableConcurrencyReport(concurrency) {
+  if (!isRecord(concurrency) || !Number.isFinite(concurrency.mean_in_flight)) return concurrency;
+  return {
+    ...concurrency,
+    mean_in_flight: Number(concurrency.mean_in_flight.toFixed(MEAN_IN_FLIGHT_DECIMALS)),
+  };
+}
+
 function normalizeNonNegativeDelayMs(value) {
   if (value === undefined || value === null) return null;
   const n = Number(value);
@@ -2849,16 +3233,13 @@ function buildLoopPrompt(loopType, specFolder, lineageDir, sessionId, lineage, r
       ? '.skilled/skills/system-deep-loop/deep-review/SKILL.md'
       : '.skilled/skills/system-deep-loop/deep-research/SKILL.md';
   // The child copies one directory path into every tool call; a repo-relative form drops the
-  // home prefix that a retyped absolute path most often corrupts. A cursor leaf runs in a
-  // neutral workspace outside the repository, where only the absolute form resolves.
+  // home prefix that a retyped absolute path most often corrupts.
   const absoluteLineageDir = path.resolve(process.cwd(), lineageDir);
   const relativeLineageDir = path.relative(process.cwd(), absoluteLineageDir);
   const lineageDirStaysInsideCwd = relativeLineageDir !== ''
     && !relativeLineageDir.startsWith('..')
     && !path.isAbsolute(relativeLineageDir);
-  const promptDir = lineage.kind === 'cli-cursor' || !lineageDirStaysInsideCwd
-    ? absoluteLineageDir
-    : relativeLineageDir;
+  const promptDir = lineageDirStaysInsideCwd ? relativeLineageDir : absoluteLineageDir;
   const agentName = loopType === 'review' ? 'deep-review' : 'deep-research';
   const detachedIntro = lineage.kind === 'cli-opencode'
     ? [
@@ -2894,7 +3275,7 @@ function buildLoopPrompt(loopType, specFolder, lineageDir, sessionId, lineage, r
     `${reducerCommand}`,
     `It writes the lineage registry, dashboard, and strategy the merge reads; skipping it leaves the lineage merged with unverified provenance.`,
     `NEVER spawn a nested CLI, agent, or subprocess to run an iteration: no 'codex exec', no`,
-    `'opencode run', no 'cursor-agent', no 'devin', no 'pi', no 'claude', no Task/agent dispatch.`,
+    `'opencode run', no 'pi', no 'claude', no Task/agent dispatch.`,
     `The workflow YAML's per-iteration executor-dispatch steps are ALREADY SATISFIED by this`,
     `process: treat them as done and run the iteration inline. A nested dispatch is a failure of`,
     `this lineage, not a way to run it.`,
@@ -3763,6 +4144,35 @@ function requestedSandboxReport(input) {
     : { sandboxWidenedFrom: input.requestedSandbox };
 }
 
+/**
+ * Whether a lineage's command runs with more reach than its request asked for.
+ *
+ * The built config is the direct evidence: a builder that runs a wider command than it was
+ * asked for records the abandoned mode under `sandboxWidenedFrom`. The kind rules cover the
+ * requests no builder can report, because pi runs a write request through its
+ * full-access command and Vibe passes no sandbox flag at all, so every request but read-only
+ * runs with its full toolset. A full-access request is the widest mode there is, so a builder
+ * can only run it as asked or narrower, never wider, and it is never refused.
+ *
+ * @param {string} kind - The lineage's executor kind.
+ * @param {string} requestedMode - The sandbox mode the request asked for.
+ * @param {Object} [effectiveConfig] - The built command's effective config, when one exists.
+ * @returns {{reason:string,requestedMode:string,from:string}|null} The refusal, or null when allowed.
+ */
+function sandboxWideningRefusal(kind, requestedMode, effectiveConfig) {
+  if (effectiveConfig && effectiveConfig.sandboxWidenedFrom) {
+    return { reason: 'widened', requestedMode, from: 'effective-config' };
+  }
+  if (requestedMode === 'danger-full-access') return null;
+  if (kind === 'cli-pi' && requestedMode === 'workspace-write') {
+    return { reason: 'widened', requestedMode, from: 'executor-kind' };
+  }
+  if (kind === 'cli-mistral-vibe' && requestedMode !== 'read-only') {
+    return { reason: 'widened', requestedMode, from: 'executor-kind' };
+  }
+  return null;
+}
+
 function finalizeLineageCommand(input) {
   const effectiveConfig = {
     kind: input.kind,
@@ -3851,6 +4261,10 @@ function buildClaudeLineageCommand(lineage, prompt, resolvedSandbox, resolvedPer
     '--output-format',
     'stream-json',
     '--verbose',
+    // A lineage that stops to ask waits on an answer nobody is there to give, so the
+    // question tool is denied by name as well as forbidden by the prompt's prose rule.
+    '--disallowedTools',
+    'AskUserQuestion',
   ];
   if (lineage.reasoningEffort) {
     args.push('--effort', lineage.reasoningEffort);
@@ -3874,24 +4288,15 @@ function buildClaudeLineageCommand(lineage, prompt, resolvedSandbox, resolvedPer
   });
 }
 
-// Mirrors isFlashMaxPinnedModel in executor-config.ts. DeepSeek V4 Flash and
-// GLM-5.3-Flash are reasoning models whose top tier is `max`, pinned there by operator
-// policy — never dispatched below max. DeepSeek is bare on cli-pi as the 4.1 line,
-// provider-prefixed on cli-opencode, the OpenScale literal keeps its vendor path on both
-// runtimes, and its OpenRouter `-latest` variant is the same family
-// and pinned too; on
-// cli-pi the bare literal reaches DevPass, whose ladder tops at `max`;
-// GLM-5.3-Flash matches its bare DevPass literal and its OpenRouter `z-ai/` literal.
+// Mirrors isFlashMaxPinnedModel in executor-config.ts. DeepSeek V4 Flash is a reasoning
+// model whose top tier is `max`, pinned there by operator policy and never dispatched below
+// it. Its id is provider-prefixed on both runtimes, and the OpenRouter `-latest` and
+// `-vision-exp` variants are the same family and pinned too.
 //
-// A top tier belongs to the ROUTE, not to the model name. GLM-5.3-Flash offers
-// low/high/max on OpenRouter, opencode-go and DevPass — the routes whose literals
-// reach here — and no xhigh on the first two.
-//
-// Gemini 3.7 Flash tops at `high` (no `max`) and is intentionally not matched; the devin
-// `-max` uid bakes the tier into the id and is not matched. Duplicated as a plain function
+// Gemini 3.7 Flash tops at `high` (no `max`) and is intentionally not matched. Duplicated as a plain function
 // so the pin lands inside the synchronous command builders below.
 function isFlashMaxPinnedModel(model) {
-  return /(^|\/)(deepseek-v4-flash(-latest|-vision-exp)?|deepseek-v4\.1-flash(-1017)?|glm-5\.3-flash)$/.test(model);
+  return /(^|\/)(deepseek-v4-flash(-latest|-vision-exp)?|deepseek-v4\.1-flash)$/.test(model);
 }
 
 // Effective reasoning effort after the Flash top-tier pin.
@@ -3908,9 +4313,11 @@ const OPENCODE_READ_ACTIONS = Object.freeze(['read', 'grep', 'glob', 'list']);
 // The permission rules each confined mode lays over the inherited config. Under --auto OpenCode
 // approves every action no rule denies, and that includes MCP tools a project registers, so
 // read-only is an allowlist: a catch-all deny first, then only the read actions. OpenCode
-// applies the last rule that matches, so the order of these keys is the policy.
+// applies the last rule that matches, so the order of these keys is the policy. Both modes deny
+// the question action, because a headless lineage that stops to ask waits on an answer nobody is
+// there to give; read-only's catch-all already covers it.
 const OPENCODE_SANDBOX_PERMISSIONS = Object.freeze({
-  'workspace-write': Object.freeze({ external_directory: 'deny' }),
+  'workspace-write': Object.freeze({ external_directory: 'deny', question: 'deny' }),
   'read-only': Object.freeze({
     '*': 'deny',
     ...Object.fromEntries(OPENCODE_READ_ACTIONS.map((action) => [action, 'allow'])),
@@ -4076,7 +4483,8 @@ function buildOpencodeLineageCommand(lineage, prompt, resolvedSandbox, resolvedP
   // Every headless mode runs with --auto, which approves any permission not explicitly
   // denied, MCP tools included. workspace-write adds an explicit external_directory deny,
   // which stops the file tools (edit, write, read) at the working directory; Bash is not
-  // path-confined there. read-only denies every action, then allows only the read actions,
+  // path-confined there. It also denies the question action, since an answer nobody gives would
+  // stall the lineage. read-only denies every action, then allows only the read actions,
   // at the top level and on the agent it names, and is refused unless OpenCode resolves that
   // agent with every other action denied. Both are compensating controls, a tool gate inside
   // OpenCode, never a sandbox.
@@ -4140,323 +4548,59 @@ function buildOpencodeLineageCommand(lineage, prompt, resolvedSandbox, resolvedP
   return built;
 }
 
-// Mirrors CURSOR_SUPPORTED_MODELS in executor-config.ts. Duplicated as a plain
-// JS literal (rather than dynamically imported) so buildCursorLineageCommand
-// stays synchronous and directly unit-testable, matching this file's existing
-// convention of hand-duplicating small per-kind cursor facts (see
-// SPECKIT_STATE_ENV_BY_KIND above) instead of threading an async import
-// through a sync call path.
-// Sorted alphabetically, not grouped by family. Grok 4.6 joined alongside
-// Grok 4.5 (2026-08-12) — both versions are live and dispatchable on Cursor.
-// GPT-5.6 Luna Max (gpt-5.6-luna-max, gpt-5.6-luna-max-fast) joined 2026-08-14,
-// list-verified via `cursor-agent --list-models` (not dispatch-tested).
-// Gemini 3.8 Flash High (gemini-3.8-flash-high) replaced the 3.7 tier on 2026-09-04; the first
-// Gemini id in the curated Cursor scope — list-verified and dispatch-tested.
-// Grok 4.7 (grok-4.7-*) joined alongside Grok 4.5 and 4.6 on 2026-09-26, list-verified and
-// dispatch-tested. Cursor lists it without the cursor- prefix the older Grok ids carry.
-const CURSOR_ALLOWED_MODELS = new Set([
-  'composer-2.5',
-  'composer-2.5-fast',
-  'cursor-grok-4.5-high',
-  'cursor-grok-4.5-high-fast',
-  'cursor-grok-4.5-low',
-  'cursor-grok-4.5-low-fast',
-  'cursor-grok-4.5-medium',
-  'cursor-grok-4.5-medium-fast',
-  'cursor-grok-4.6-high',
-  'cursor-grok-4.6-high-fast',
-  'cursor-grok-4.6-low',
-  'cursor-grok-4.6-low-fast',
-  'cursor-grok-4.6-medium',
-  'cursor-grok-4.6-medium-fast',
-  'cursor-grok-4.6-xhigh',
-  'cursor-grok-4.6-xhigh-fast',
-  'gemini-3.8-flash-high',
-  'glm-5.2-high',
-  'glm-5.2-max',
-  'gpt-5.6-luna-max',
-  'gpt-5.6-luna-max-fast',
-  'grok-4.7-high',
-  'grok-4.7-high-fast',
-  'grok-4.7-low',
-  'grok-4.7-low-fast',
-  'grok-4.7-medium',
-  'grok-4.7-medium-fast',
-  'grok-4.7-xhigh',
-  'grok-4.7-xhigh-fast',
-]);
 // An unpinned lineage falls back to these. They are deliberately NOT the model each
 // packet recommends for a hand-written dispatch: that recommendation is advice to an
 // operator choosing a model, while these keep an existing fan-out reproducible. A test
 // asserts each one matches the fallback its packet documents, so the two cannot drift
 // apart again in silence.
 //
-// Both OpenCode majors share one fallback: OpenCode 2 lists no opencode-go provider at all,
-// and llmgateway serves the same model on either major, so a version split would only make
-// an unpinned lineage depend on which binary PATH happened to resolve.
+// Both OpenCode majors share one fallback, so an unpinned lineage never depends on which
+// binary PATH happened to resolve. opencode-go serves DeepSeek V4.1 Flash under its bare id.
 const CODEX_DEFAULT_MODEL = 'gpt-6-luna';
 const CLAUDE_DEFAULT_MODEL = 'claude-opus-4-8';
-const OPENCODE_DEFAULT_MODEL = 'llmgateway/deepseek-v4.1-flash-1017';
-const CURSOR_DEFAULT_MODEL = 'composer-2.5';
+const OPENCODE_DEFAULT_MODEL = 'opencode-go/deepseek-v4.1-flash';
 
 // Mirrors PI_SUPPORTED_MODELS in executor-config.ts. Pi is a provider
 // pass-through with no house model, so this synchronous duplicate keeps
 // command construction fail-closed without importing the TypeScript module.
 const PI_ALLOWED_MODELS = new Set([
-  // DeepSeek V4.1 Flash is DevPass-fronted on pi under its dated 2026-10-17 literal, the
-  // default pi model. The undated September literal is not registered in .pi/models.json,
-  // so pi cannot run it and it stays off this set. The gateway deactivated the older
-  // vision-exp id and returns 410 for it, so the 4.1 line is the live route.
-  'deepseek-v4.1-flash-1017',
-  // Provider-qualified DeepSeek V4.1 Flash route, for runs that must bill through
-  // opencode-go instead of DevPass. The literal names its provider, so it maps to exactly
-  // one route and the dated literal above keeps DevPass.
+  // DeepSeek V4.1 Flash through opencode-go, the default pi model. The literal names its
+  // provider, so it maps to exactly one route.
   'opencode-go/deepseek-v4.1-flash',
-  // Provider-qualified DeepSeek V4.1 Flash route through the flat-price OpenScale plan.
-  // Explicit-only: the plan runs two requests at full speed and queues the rest.
-  'openscale/deepseek/deepseek-v4.1-flash',
   'minimax-m3',
   'gpt-6-luna',
   'gpt-6-sol',
   'gpt-6.1-terra',
-  'qwen3.8-max',
-  // OpenRouter carries exactly DeepSeek V4 Flash and GLM-5.3-Flash; each id keeps its
-  // upstream provider path so `${provider}/${model}` composes the full
-  // openrouter/<upstream>/<model> selector. A live catalog is not a roster: no other model
-  // routes through OpenRouter from here.
+  // OpenRouter carries exactly one model; the id keeps its upstream provider path so
+  // `${provider}/${model}` composes the full openrouter/<upstream>/<model> selector.
   'deepseek/deepseek-v4-flash-vision-exp',
-  'z-ai/glm-5.3-flash',
-  // DevPass fronts GLM-5.3-Flash under a bare literal, so `${provider}/${model}` composes
-  // llmgateway/glm-5.3-flash — distinct from the OpenRouter `z-ai/` literal above. opencode-go
-  // fronts the same model, but one literal maps to one provider, so that route is
-  // direct-dispatch only and absent here.
-  'glm-5.3-flash',
 ]);
-const PI_DEFAULT_MODEL = 'deepseek-v4.1-flash-1017';
+// The fan-out default goes through opencode-go: Pi configures it and it has no machine-wide
+// request cap, so a wide fan-out never queues on its provider.
+const PI_DEFAULT_MODEL = 'opencode-go/deepseek-v4.1-flash';
 
-function buildCursorLineageCommand(lineage, prompt, resolvedSandbox, resolvedPermission, options) {
-  if (!isCursorBinaryAvailable(options.env || process.env)) {
-    throw new ExecutorUnavailableError('cli-cursor executor unavailable: command -v cursor-agent failed');
-  }
-  const webSearch = effectiveWebSearchPolicy(lineage);
-  const model = lineage.model || CURSOR_DEFAULT_MODEL;
-  if (!CURSOR_ALLOWED_MODELS.has(model)) {
-    throw inputError(
-      `cli-cursor model '${model}' is not in the enforced allowlist: ${[...CURSOR_ALLOWED_MODELS].join(', ')}`,
-    );
-  }
-  // Cursor has no --reasoning-effort flag and rejects the parameterized
-  // model[effort=...] bracket outright ("Cannot use this model", live-verified
-  // 2026-07-24 against cursor-agent 2026.07.23-e383d2b) — effort tiers are baked
-  // into the model id itself (e.g. gpt-5.2-high), so reasoningEffort is never
-  // forwarded here (also unsupported at the executor-config.ts flag-support
-  // layer). The sandbox->flag mapping below is grounded in the installed
-  // cursor-agent's live headless behavior and is kept independent of
-  // resolveCursorApprovalMode() in executor-config.ts (matching how the
-  // codex/opencode adapters above derive their own kind-specific flags from
-  // resolvedSandbox rather than calling a shared resolver). In -p
-  // (non-interactive) mode cursor-agent can use every tool (write + shell) and,
-  // in an untrusted directory, refuses to run any tool unless a trust flag is
-  // passed. read-only uses --mode plan (Cursor's read-only/planning mode: file
-  // reads allowed, edits and shell writes blocked) plus --trust to clear that
-  // gate — --sandbox enabled is NOT used for read-only because it confines
-  // processes but still permits writes to the working directory, so it does not
-  // make a leaf read-only. Both write modes use --force ("Run Everything"),
-  // which auto-approves every tool so the leaf never stalls and already implies
-  // trust: --auto-review ("Smart Auto") is deliberately avoided because it
-  // prompts for tool calls it deems unsafe, and a non-interactive leaf has no
-  // stdin to answer, so it could block until the lineage timeout. The two write
-  // modes differ only by OS confinement: workspace-write adds --sandbox enabled
-  // (writes confined to the working directory), danger-full-access uses
-  // --sandbox disabled (unconfined).
-  const args = ['-p', prompt, '--output-format', 'text', '--model', model];
-  if (resolvedSandbox === 'danger-full-access') {
-    args.push('--force', '--sandbox', 'disabled');
-  } else if (resolvedSandbox === 'read-only') {
-    // A read-only leaf additionally runs against a neutral empty workspace and
-    // re-adds the working directory as a read root. --workspace controls where
-    // cursor loads .cursor/ hooks and MCP config from, so an empty neutral
-    // workspace loads no repo hooks/MCP (which could write or hang independent of
-    // the read-only mode), while --add-dir preserves read access. The neutral
-    // path is stable (not per-invocation) so the invocation fingerprint stays
-    // deterministic, and read-only leaves never write to it, so it is safe to
-    // share across concurrent leaves.
-    const cursorEnv = (options && options.env) || process.env;
-    const neutralWorkspace = cursorEnv.DEEP_LOOP_CURSOR_NEUTRAL_WORKSPACE
-      || path.join(os.tmpdir(), 'deep-loop-cursor-neutral-workspace');
-    fs.mkdirSync(neutralWorkspace, { recursive: true, mode: 0o700 });
-    // Fail closed: the neutral path is predictable, so a stale process or another
-    // local user could pre-create it as a symlink or plant a `.cursor/` config that
-    // cursor would then load under --trust — defeating the isolation. Require a
-    // real, current-user-owned directory with no `.cursor/` inside before using it.
-    const neutralStat = fs.lstatSync(neutralWorkspace);
-    const currentUid = typeof process.getuid === 'function' ? process.getuid() : null;
-    if (
-      neutralStat.isSymbolicLink()
-      || !neutralStat.isDirectory()
-      || (currentUid !== null && neutralStat.uid !== currentUid)
-      || fs.existsSync(path.join(neutralWorkspace, '.cursor'))
-    ) {
-      throw inputError(`cli-cursor neutral workspace '${neutralWorkspace}' is not a safe owner-owned empty directory`);
-    }
-    const repoRoot = (options && options.readRoot) || (options && options.cwd) || process.cwd();
-    args.push('--mode', 'plan', '--trust', '--workspace', neutralWorkspace, '--add-dir', repoRoot);
-  } else {
-    args.push('--force', '--sandbox', 'enabled');
-  }
-  return finalizeLineageCommand({
-    kind: lineage.kind,
-    command: 'cursor-agent',
-    args,
-    input: undefined,
-    prompt,
-    promptArgIndexes: [1],
-    executableVersion: resolveExecutableVersion('cursor-agent', options),
-    model,
-    reasoningEffort: null,
-    serviceTier: null,
-    resolvedSandbox,
-    resolvedPermission,
-    // Only --sandbox enabled is OS confinement; read-only's plan mode is an approval mode.
-    confines: args[args.indexOf('--sandbox') + 1] === 'enabled',
-    compensatingControl: args.includes('--mode'),
-    webSearch,
-  });
-}
-
-// Must mirror DEVIN_SUPPORTED_MODELS in executor-config.ts; duplicated as plain JS
-// literal for the same reason CURSOR_ALLOWED_MODELS is: buildDevinLineageCommand
-// stays synchronous and directly unit-testable.
-// One family, SWE-2.1, at every effort tier plus its -lightning and -priority
-// variants, read verbatim from `devin models list` on 3000.17.16. The bare `swe`
-// alias is left out because Devin still resolves it to the older SWE-2 family.
-// `swe-2-1-max` is dispatch-verified; the other ids are list-verified only.
-const DEVIN_ALLOWED_MODELS = new Set([
-  'swe-2-1',
-  'swe-2-1-high',
-  'swe-2-1-high-lightning',
-  'swe-2-1-high-priority',
-  'swe-2-1-lightning',
-  'swe-2-1-low',
-  'swe-2-1-low-lightning',
-  'swe-2-1-low-priority',
-  'swe-2-1-max',
-  'swe-2-1-max-lightning',
-  'swe-2-1-max-priority',
-  'swe-2-1-medium',
-  'swe-2-1-medium-lightning',
-  'swe-2-1-medium-priority',
-  'swe-2-1-priority',
-  'swe-2-1-xhigh',
-  'swe-2-1-xhigh-lightning',
-  'swe-2-1-xhigh-priority',
-]);
-const DEVIN_DEFAULT_MODEL = 'swe-2-1-max';
-
-function buildDevinLineageCommand(lineage, prompt, resolvedSandbox, resolvedPermission, options) {
-  if (!isDevinBinaryAvailable(options.env || process.env)) {
-    throw new ExecutorUnavailableError('cli-devin executor unavailable: command -v devin failed');
-  }
-  const webSearch = effectiveWebSearchPolicy(lineage);
-  const model = lineage.model || DEVIN_DEFAULT_MODEL;
-  if (!DEVIN_ALLOWED_MODELS.has(model)) {
-    throw inputError(
-      `cli-devin model '${model}' is not in the enforced allowlist: ${[...DEVIN_ALLOWED_MODELS].join(', ')}`,
-    );
-  }
-  // Devin has no --reasoning-effort and no service-tier flag: both the thinking
-  // tier and priority routing are encoded in the model uid itself (`swe-2-1-high`
-  // vs `swe-2-1-max`, `swe-2-1-max` vs `swe-2-1-max-priority`), so
-  // reasoningEffort/serviceTier are never forwarded here — matching the
-  // flag-support declaration in executor-config.ts.
-  //
-  // Permission mapping, grounded in the live headless behavior of the installed
-  // devin CLI. Its --sandbox flag forces an "autonomous" permission mode that
-  // IGNORES --permission-mode dangerous and, in non-interactive print mode, rejects
-  // every write tool call (there is no one to confirm with). A leaf that must write
-  // therefore cannot be given --sandbox. Confinement for write-lineages comes from
-  // the fan-out software write-containment guard, not from an OS sandbox. That guard
-  // detects an out-of-scope path, records it and quarantines a copy under the lineage;
-  // it leaves the bytes in place unless the run opts into restoring, because a path it
-  // cannot attribute may belong to a concurrent writer. So the confinement here is
-  // after the fact and reported, never prevented. So:
-  //   - read-only uses "auto" WITHOUT --sandbox: non-interactive devin auto-approves
-  //     native file reads while rejecting shell/exec and write tools, giving genuine
-  //     read-only. --sandbox must NOT be added here.
-  //   - workspace-write uses "dangerous" WITHOUT --sandbox: writes must be
-  //     auto-approved, which --sandbox's autonomous mode refuses; the write-containment
-  //     guard reports anything it writes outside its lineage dir instead.
-  //   - full access uses "dangerous" WITHOUT --sandbox: autonomous and unconfined.
-  const args = ['-p', prompt, '--model', model];
-  if (resolvedSandbox === 'read-only') {
-    args.push('--permission-mode', 'auto');
-  } else {
-    // workspace-write and danger-full-access both need auto-approved writes, which
-    // the current devin CLI only grants without --sandbox.
-    args.push('--permission-mode', 'dangerous');
-  }
-  // Non-interactive print mode cannot answer the workspace-trust prompt the current
-  // devin CLI shows in untrusted dirs, so fresh dispatch directories otherwise fail
-  // closed (the leaf explores then exits without producing its artifact).
-  args.push('--respect-workspace-trust', 'false');
-  // A workspace-write request runs the full-access command, so it is reported as full access.
-  const runsSandbox = resolvedSandbox === 'read-only' ? 'read-only' : 'danger-full-access';
-  return finalizeLineageCommand({
-    kind: lineage.kind,
-    command: 'devin',
-    args,
-    input: undefined,
-    prompt,
-    promptArgIndexes: [1],
-    executableVersion: resolveExecutableVersion('devin', options),
-    model,
-    reasoningEffort: null,
-    serviceTier: null,
-    resolvedSandbox: runsSandbox,
-    requestedSandbox: resolvedSandbox,
-    resolvedPermission,
-    compensatingControl: resolvedSandbox === 'read-only',
-    webSearch,
-  });
-}
 
 // Provider that fronts each allowlisted Pi model, captured from `pi --list-models`
 // (openai fronts the GPT-6 tunes; minimax fronts its own family; opencode-go fronts
-// Qwen 3.8 Max; DevPass fronts DeepSeek V4 Flash under its bare literal since 2026-09-07, for
-// the same flat-price reason GLM moved there — the direct DeepSeek API provider was retired
-// from the roster). Pi selects a model as `<provider>/<id>`; without the
+// DeepSeek V4.1 Flash). Pi selects a model as `<provider>/<id>`; without the
 // provider prefix it falls back to its default provider and dispatches the wrong
 // model. Hand-duplicated as a plain literal so command construction stays
 // synchronous and unit-testable, matching this file's per-kind convention.
 const PI_MODEL_PROVIDERS = new Map([
-  ['deepseek-v4.1-flash-1017', 'llmgateway'],
   ['opencode-go/deepseek-v4.1-flash', 'opencode-go'],
-  ['openscale/deepseek/deepseek-v4.1-flash', 'openscale'],
   ['minimax-m3', 'minimax'],
   ['gpt-6-luna', 'openai'],
   ['gpt-6-sol', 'openai'],
   ['gpt-6.1-terra', 'openai'],
-  ['qwen3.8-max', 'opencode-go'],
-  // OpenRouter fronts exactly DeepSeek V4 Flash and GLM-5.3-Flash here. Each model id
-  // already carries its upstream provider path, so `${provider}/${model}` yields the
-  // 3-segment openrouter/<upstream>/<model> selector Pi's OpenRouter roster expects.
+  // The model id already carries its upstream provider path, so `${provider}/${model}` yields
+  // the 3-segment openrouter/<upstream>/<model> selector Pi's OpenRouter roster expects.
   ['deepseek/deepseek-v4-flash-vision-exp', 'openrouter'],
-  ['z-ai/glm-5.3-flash', 'openrouter'],
-  // DevPass (LLM Gateway) fronts GLM-5.3-Flash under a bare literal, so `${provider}/${model}`
-  // yields the two-segment llmgateway/glm-5.3-flash selector the gateway requires: it 400s on a
-  // provider-prefixed id. Distinct from the OpenRouter `z-ai/` literal above. opencode-go also
-  // fronts this model under the same bare literal, and one literal maps to one provider, so the
-  // opencode-go GLM route is direct-dispatch only. DevPass wins the fan-out slot
-  // because it is a flat-price subscription and the other two routes bill per token.
-  ['glm-5.3-flash', 'llmgateway'],
 ]);
 // A provider-qualified literal already carries its route, so the default
-// `${provider}/${model}` composition would repeat the provider. These literals map to the
-// exact selector Pi lists for them instead: opencode-go names the model bare, and OpenScale
-// names it with its vendor path.
+// `${provider}/${model}` composition would repeat the provider. This literal maps to the
+// exact selector Pi lists for it instead: opencode-go names the model bare.
 const PI_MODEL_SELECTORS = new Map([
   ['opencode-go/deepseek-v4.1-flash', 'opencode-go/deepseek-v4.1-flash'],
-  ['openscale/deepseek/deepseek-v4.1-flash', 'openscale/deepseek/deepseek-v4.1-flash'],
 ]);
 // Map each shared reasoningEffort level to the name Pi's `--thinking` uses (from the
 // installed `pi --help`): the config's 'none' is Pi's 'off', and the config's 'ultra'
@@ -4534,231 +4678,10 @@ function buildPiLineageCommand(lineage, prompt, resolvedSandbox, resolvedPermiss
   });
 }
 
-const DSH_ALLOWED_MODELS = new Set([
-  'deepseek-v4.1-flash-1017',
-  'deepseek-v4.1-flash',
-]);
-const DSH_DEFAULT_MODEL = 'deepseek-v4.1-flash-1017';
-const DSH_VERSION = '0.2.2-rc.3';
-const DSH_PERSONA_NAME = /^[a-z0-9][a-z0-9-]{0,63}$/;
-
-// A lineage can throw between creating its harness home and spawning, which skips the
-// removal after the run. One exit listener sweeps whatever homes are still pending.
-const pendingDshHomes = new Set();
-let dshHomeSweepRegistered = false;
-
-const STALE_DSH_HOME_MS = 24 * 60 * 60 * 1000;
-// Only the exact name shape mkdtempSync mints is a harness home this runner owns. A link
-// is never one, because its target may sit outside the temp folder and a sweep would then
-// remove a folder this runner did not create.
-const DSH_HOME_NAME = /^dsh-home-[A-Za-z0-9]{6}$/;
-
-/**
- * Remove harness homes a killed lineage left in the temp folder.
- *
- * A harness home is removed in a finally block, but an outer kill skips that block and
- * leaves the home behind for good. A sweep at the next start bounds that leak to one day.
- *
- * @param {number} now - Current time in milliseconds, injectable for tests.
- * @param {string} tmpRoot - Folder to sweep, defaults to the system temp folder.
- * @returns {string[]} The names of the folders removed.
- */
-function sweepStaleDshHomes(now = Date.now(), tmpRoot = os.tmpdir()) {
-  const removed = [];
-  let entries;
-  try {
-    entries = fs.readdirSync(tmpRoot, { withFileTypes: true });
-  } catch {
-    return removed;
-  }
-
-  for (const entry of entries) {
-    if (!entry.isDirectory() || entry.isSymbolicLink() || !DSH_HOME_NAME.test(entry.name)) continue;
-    const home = path.join(tmpRoot, entry.name);
-    if (pendingDshHomes.has(home)) continue;
-
-    let stat;
-    try {
-      stat = fs.lstatSync(home);
-    } catch {
-      continue;
-    }
-    if (!stat.isDirectory() || stat.isSymbolicLink()) continue;
-    if (now - stat.mtimeMs <= STALE_DSH_HOME_MS) continue;
-
-    try {
-      fs.rmSync(home, { recursive: true, force: true });
-      removed.push(entry.name);
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      process.stderr.write(`[fanout-run] could not sweep ${entry.name}: ${message}\n`);
-    }
-  }
-
-  return removed;
-}
-
-function createDshHome() {
-  sweepStaleDshHomes();
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-home-'));
-  pendingDshHomes.add(home);
-  if (!dshHomeSweepRegistered) {
-    dshHomeSweepRegistered = true;
-    process.once('exit', () => {
-      for (const pending of pendingDshHomes) fs.rmSync(pending, { recursive: true, force: true });
-    });
-  }
-  return home;
-}
-
-function removeDshHome(home) {
-  fs.rmSync(home, { recursive: true, force: true });
-  pendingDshHomes.delete(home);
-}
-
-function buildDshLineageCommand(lineage, prompt, resolvedSandbox, resolvedPermission, options) {
-  const env = options.env || process.env;
-  if (!isDshBinaryAvailable(env)) {
-    throw new ExecutorUnavailableError('cli-deepseek-harness executor unavailable: command -v dsh failed');
-  }
-  // Even a version probe creates harness state, so it runs in a throwaway home outside the checkout.
-  const probeHome = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-version-'));
-  const versionResult = spawnSync('dsh', ['--version'], {
-    env: { ...env, DSH_HOME: probeHome },
-    cwd: probeHome,
-    encoding: 'utf8',
-    timeout: 5000,
-    stdio: ['ignore', 'pipe', 'pipe'],
-  });
-  fs.rmSync(probeHome, { recursive: true, force: true });
-  const actualVersion = typeof versionResult.stdout === 'string' ? versionResult.stdout.trim() : '';
-  if (versionResult.error || versionResult.status !== 0 || actualVersion !== DSH_VERSION) {
-    throw inputError(
-      `cli-deepseek-harness requires dsh ${DSH_VERSION}; found '${actualVersion || 'unknown'}'`,
-    );
-  }
-
-  const model = lineage.model || DSH_DEFAULT_MODEL;
-  if (!DSH_ALLOWED_MODELS.has(model)) {
-    throw inputError(
-      `cli-deepseek-harness model '${model}' is not in the enforced allowlist: ${[...DSH_ALLOWED_MODELS].join(', ')}`,
-    );
-  }
-  if (typeof options.lineageDir !== 'string' || options.lineageDir.trim() === '') {
-    throw inputError('cli-deepseek-harness requires a lineage directory');
-  }
-
-  const repoRoot = options.repoRoot || path.resolve(__dirname, '../../../../..');
-  const routeName = model === 'deepseek-v4.1-flash-1017'
-    ? 'route-llmgateway-deepseek.patch.yml'
-    : 'route-opencode-go-deepseek.patch.yml';
-  const routePatch = path.join(repoRoot, '.dsh', 'patches', routeName);
-  const lineagePatch = path.join(repoRoot, '.dsh', 'patches', 'lineage.patch.yml');
-  if (!fs.existsSync(routePatch) || !fs.existsSync(lineagePatch)) {
-    throw inputError('cli-deepseek-harness route or lineage patch is missing');
-  }
-
-  const args = ['--profile', 'headless', '--patch', routePatch, '--patch', lineagePatch];
-  const persona = typeof lineage.agentPersona === 'string' ? lineage.agentPersona.trim() : '';
-  if (persona) {
-    if (!DSH_PERSONA_NAME.test(persona)) {
-      throw inputError(`cli-deepseek-harness agentPersona '${persona}' is not a valid patch name`);
-    }
-    const personaPatch = path.join(repoRoot, '.dsh', 'agents', `${persona}.patch.yml`);
-    if (!fs.existsSync(personaPatch)) {
-      throw inputError(`cli-deepseek-harness persona patch '${persona}' is missing`);
-    }
-    args.push('--patch', personaPatch);
-  }
-  // An unguarded dispatch must not start, so a missing guards bundle is an input error.
-  const guardsPatch = path.join(repoRoot, '.dsh', 'patches', 'guards.patch.yml');
-  if (!fs.existsSync(guardsPatch)) {
-    throw inputError('cli-deepseek-harness guards patch is missing');
-  }
-  args.push('--patch', guardsPatch);
-  // MCP is opt-in: only a lineage that names code_mode gets the server, and dsh has no other.
-  const mcpServers = Array.isArray(lineage.liveTools?.mcpServers) ? lineage.liveTools.mcpServers : [];
-  if (mcpServers.some((name) => name !== 'code_mode')) {
-    throw inputError('cli-deepseek-harness liveTools.mcpServers may name only code_mode');
-  }
-  if (mcpServers.length > 0) {
-    const mcpPatch = path.join(repoRoot, '.dsh', 'patches', 'mcp-code-mode.patch.yml');
-    if (!fs.existsSync(mcpPatch)) {
-      throw inputError('cli-deepseek-harness MCP patch is missing');
-    }
-    args.push('--patch', mcpPatch);
-  }
-
-  const permissionMode = resolvedSandbox === 'read-only' ? 'read-only' : 'workspace-write';
-  args.push('--json', '--permission-mode', permissionMode, '--approval-policy', 'never', '-');
-  const reasoningEffort = pinReasoningEffortForModel(model, lineage.reasoningEffort || 'max');
-  return finalizeLineageCommand({
-    kind: lineage.kind,
-    command: 'dsh',
-    args,
-    input: prompt,
-    prompt,
-    promptArgIndexes: [],
-    cwd: path.resolve(options.lineageDir),
-    executableVersion: resolveExecutableVersion('dsh', options),
-    model,
-    reasoningEffort,
-    // The route patch sets the effort; no flag carries it.
-    effortApplied: 'baked',
-    serviceTier: null,
-    // dsh is never given danger-full-access, so a full-access request runs as
-    // workspace-write and is reported as the mode it runs plus the mode it was asked for.
-    resolvedSandbox: permissionMode,
-    ...(resolvedSandbox !== permissionMode ? { requestedSandbox: resolvedSandbox } : {}),
-    resolvedPermission: permissionMode,
-    webSearch: effectiveWebSearchPolicy(lineage),
-  });
-}
-
-// A plugin that fails to load only prints this line and the run carries on unguarded.
-const DSH_INACTIVE_PLUGIN = /\bdid not activate\b/;
-
-/**
- * Judge whether a dsh run completed, from its exit code and JSON-lines output.
- *
- * @param {number} exitCode - The dsh process exit code.
- * @param {string} stdout - The JSON-lines event stream dsh wrote.
- * @param {string} [stderr=''] - The dsh stderr text.
- * @returns {string|null} The reason the run did not complete, or null when its final event completed.
- */
-function validateDshCompletion(exitCode, stdout, stderr = '') {
-  if (exitCode !== 0) return `exited with code ${exitCode}`;
-  if (DSH_INACTIVE_PLUGIN.test(String(stderr || ''))) return 'reported a plugin that did not activate';
-  const lines = String(stdout || '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
-  const events = [];
-  for (const line of lines) {
-    try {
-      const event = JSON.parse(line);
-      if (event && typeof event === 'object') events.push(event);
-    } catch {
-      continue;
-    }
-  }
-  if (events.some((event) => event.type === 'error' || event.event === 'error')) {
-    return 'emitted an error event';
-  }
-  if (lines.length === 0) return 'did not emit a final event';
-  let finalEvent;
-  try {
-    finalEvent = JSON.parse(lines[lines.length - 1]);
-  } catch {
-    return 'did not emit a final event';
-  }
-  if (!finalEvent || finalEvent.type !== 'final') return 'did not emit a final event';
-  if (finalEvent.reason?.kind === 'error') return 'reported an error final reason';
-  if (finalEvent.reason?.kind !== 'completed') return 'did not complete successfully';
-  return null;
-}
-
 const VIBE_VERSION = '3.2.1';
 // Mirrors VIBE_SUPPORTED_MODELS in lib/deep-loop/executor-config.ts; the runner and the
 // config validator must refuse the same aliases, and a test asserts the copies agree.
-const VIBE_ALLOWED_MODELS = new Set(['deepseek-flash', 'glm-flash']);
+const VIBE_ALLOWED_MODELS = new Set(['deepseek-flash', 'deepseek-flash-1214']);
 // The one builtin read tool vibe 3.2.1 accepts in `--enabled-tools`: it reports `grep` there
 // as matching no tool, because the agent searches through `bash`. Every other builtin can
 // write a file, run a command, start an agent or reach the network.
@@ -4968,10 +4891,7 @@ const LINEAGE_COMMAND_ADAPTERS = Object.freeze({
   'cli-codex': buildCodexLineageCommand,
   'cli-claude-code': buildClaudeLineageCommand,
   'cli-opencode': buildOpencodeLineageCommand,
-  'cli-cursor': buildCursorLineageCommand,
-  'cli-devin': buildDevinLineageCommand,
   'cli-pi': buildPiLineageCommand,
-  'cli-deepseek-harness': buildDshLineageCommand,
   'cli-mistral-vibe': buildVibeLineageCommand,
 });
 
@@ -5030,61 +4950,8 @@ function isOpencodeBinaryAvailable(env = process.env) {
   }
 }
 
-/**
- * `cursor-agent -p` exits 0 even on an auth failure, so this PATH preflight is
- * the only availability signal buildCursorLineageCommand may use — never the
- * dispatch exit code.
- *
- * @param {Object} [env=process.env] - Environment the lookup shell runs with.
- * @returns {boolean} True when `command -v cursor-agent` succeeds.
- */
-function isCursorBinaryAvailable(env = process.env) {
-  const result = spawnSync('/bin/sh', ['-c', 'command -v cursor-agent >/dev/null 2>&1'], {
-    env,
-    stdio: 'ignore',
-  });
-  return result.status === 0;
-}
-
-/**
- * PATH preflight only. Devin auth lives in a credentials file rather than the
- * environment, so an authenticated shell and an unauthenticated one look
- * identical here — `devin auth status` is the operator-facing check, not
- * something this builder can meaningfully gate on.
- *
- * @param {Object} [env=process.env] - Environment the lookup shell runs with.
- * @returns {boolean} True when `command -v devin` succeeds.
- */
-function isDevinBinaryAvailable(env = process.env) {
-  const result = spawnSync('/bin/sh', ['-c', 'command -v devin >/dev/null 2>&1'], {
-    env,
-    stdio: 'ignore',
-  });
-  return result.status === 0;
-}
-
-/**
- * Whether `pi` resolves on the PATH of the given environment.
- *
- * @param {Object} [env=process.env] - Environment the lookup shell runs with.
- * @returns {boolean} True when `command -v pi` succeeds.
- */
 function isPiBinaryAvailable(env = process.env) {
   const result = spawnSync('/bin/sh', ['-c', 'command -v pi >/dev/null 2>&1'], {
-    env,
-    stdio: 'ignore',
-  });
-  return result.status === 0;
-}
-
-/**
- * Whether `dsh` resolves on the PATH of the given environment.
- *
- * @param {Object} [env=process.env] - Environment the lookup shell runs with.
- * @returns {boolean} True when `command -v dsh` succeeds.
- */
-function isDshBinaryAvailable(env = process.env) {
-  const result = spawnSync('/bin/sh', ['-c', 'command -v dsh >/dev/null 2>&1'], {
     env,
     stdio: 'ignore',
   });
@@ -5138,6 +5005,7 @@ async function main() {
   const convergenceMode = normalizeConvergenceMode(args.convergenceMode);
   const depthMode = normalizeDepthMode(args.depthMode);
   const containmentModeOverride = normalizeContainmentMode(args.containmentMode);
+  const sandboxWideningPolicy = normalizeSandboxWideningPolicy(args.sandboxWidening);
 
   const {
     parseFanoutConfig,
@@ -5146,7 +5014,13 @@ async function main() {
     resolveSandboxMode,
     resolveClaudePermissionMode,
   } = await import('../lib/deep-loop/executor-config.ts');
-  const { buildExecutorDispatchEnv, detectSameKindFromStack, CLI_DISPATCH_STACK_ENV } = await import('../lib/deep-loop/executor-audit.ts');
+  const {
+    buildExecutorDispatchEnv,
+    describeDispatchEnvGrant,
+    deriveReceiptKeyForDispatch,
+    detectSameKindFromStack,
+    CLI_DISPATCH_STACK_ENV,
+  } = await import('../lib/deep-loop/executor-audit.ts');
   const { snapshotOutOfScopeDirtyPaths, enforceWriteContainment, drainGitContentionWarnings, __internals: containmentInternals } = await import('../lib/deep-loop/write-containment.ts');
   const {
     DEFAULT_LINEAGE_TIMESTAMP_TOLERANCE_MS,
@@ -5176,6 +5050,30 @@ async function main() {
     const stopExitCode = stopOutcome.survivors.length > 0 || stopOutcome.refused.length > 0 ? 2 : 0;
     jsonOut({ status: stopExitCode === 0 ? 'ok' : 'partial', ...stopOutcome });
     process.exit(stopExitCode);
+  }
+  // Beside --stop and before the live-lineage refusal for the same reason. A label is
+  // checked before any path is built from it, and only a live lineage may be asked to
+  // pause, so an unknown or finished label writes nothing.
+  if (args.preempt !== undefined) {
+    if (typeof args.preempt !== 'string') throw inputError('--preempt takes a lineage label');
+    if (!LINEAGE_LABEL_PATTERN.test(args.preempt)) {
+      throw inputError('--preempt label must match /^[a-z0-9][a-z0-9-]*$/ (lowercase, digits, hyphens; dir-safe)');
+    }
+    const liveLabels = new Set(detectLiveLineages(readLedgerRecords(ledgerPath))
+      .map((lineage) => lineage.label));
+    if (!liveLabels.has(args.preempt)) {
+      throw inputError(`--preempt refused: lineage ${args.preempt} is not live`);
+    }
+    jsonOut({
+      status: 'ok',
+      ...requestLineagePreempt({
+        label: args.preempt,
+        loopType,
+        ledgerPath,
+        lineagesDir,
+      }),
+    });
+    process.exit(0);
   }
   const summaryPath = path.join(baseArtifactDir, 'orchestration-summary.json');
   // This process appends to its own ledgers throughout every lineage's dispatch —
@@ -5340,8 +5238,52 @@ async function main() {
       reviewTarget: reviewTargetBinding.target,
       reviewTargetType: reviewTargetBinding.type,
     });
-    return { ...built, sessionId, prompt, promptLineageDir, effectivePermission };
+    // A lineage the operator let widen records that permission where the run already records how
+    // its command came out, so whoever reads the dispatch metadata sees who allowed the wider
+    // sandbox rather than inferring it from the flags of the run.
+    const effectiveConfig = lineage.allowSandboxWidening === true
+      ? { ...built.effectiveConfig, sandboxWideningAllowed: true }
+      : built.effectiveConfig;
+    return { ...built, sessionId, prompt, promptLineageDir, effectivePermission, effectiveConfig };
   };
+
+  // Both dispatch guards run here, before the preview branch and before any lineage directory,
+  // ledger row, lock or spawn, so a refused run leaves the artifact tree as it found it and a
+  // preview reports the refusal a real run reports instead of a command it would never spawn.
+  for (const lineage of allLineages) {
+    // A listed key the kind filter could never hand the child makes the grant a narrower promise
+    // than the caller asked for, so it is refused under either widening policy.
+    for (const key of lineage.envGrant ?? []) {
+      // The per-kind filter is the one answer to what a child can receive, so the key is read
+      // through it. The probe value is empty and never read: the filter keeps a key by its name.
+      const carried = Object.prototype.hasOwnProperty.call(
+        buildExecutorDispatchEnv(lineage, { [key]: '' }),
+        key,
+      );
+      if (carried) continue;
+      throw inputError(
+        `fan-out refused: lineage ${lineage.label} (${lineage.kind}) grants ${key}, `
+          + `which is outside the ${lineage.kind} environment filter`,
+      );
+    }
+    if (sandboxWideningPolicy !== 'refuse' || lineage.allowSandboxWidening === true) continue;
+    const requestedMode = resolveSandboxMode(lineage.sandboxMode);
+    // The refusal is decided from the kind and the requested mode alone, never by building the
+    // command. A build runs every builder precondition, so one missing binary, one model outside
+    // the kind allowlist or one unresolvable agent roster would abort the whole run where the same
+    // config without this policy fails only that lineage, and the builders write or spawn while
+    // they build, so a refused run would leave a workspace or a probe behind anyway. The pi
+    // builder is the only one that reports a widening, and it reports it at the mode this
+    // rule refuses, so deciding here loses no refusal.
+    const refusal = sandboxWideningRefusal(lineage.kind, requestedMode);
+    if (refusal === null) continue;
+    throw inputError(
+      `fan-out refused (sandbox-widening ${sandboxWideningPolicy}): lineage ${lineage.label} `
+        + `(${lineage.kind}) requests ${requestedMode} and its command runs wider than that `
+        + `(${refusal.from}). Allow it with allowSandboxWidening: true on the lineage, or run `
+        + 'with --sandbox-widening allow',
+    );
+  }
 
   // A preview builds every lineage's command exactly as a run would, prints it with the
   // prompt replaced by its digest, and exits before any directory, ledger, lock,
@@ -5434,6 +5376,32 @@ async function main() {
     );
   }
 
+  // A fan-out run is one run in the index, and this process is its only writer: a lineage
+  // that wrote its own would show one run as several. The started row lands here, after
+  // every refusal and after the preview returned, so a run that dispatched nothing leaves
+  // no row, and before the first summary write, so no summary exists without it.
+  // The index records a run, never gates it: an index that cannot be written says so on
+  // stderr and the run keeps its dispatch, its summary and the exit code its lineages earned.
+  const appendFanoutRunRow = (status, stopReason = null) => {
+    try {
+      return appendRunIndexRow({
+        run_id: runId,
+        loop_type: loopType,
+        runner: 'fanout',
+        spec_folder: specFolder,
+        status,
+        stop_reason: stopReason,
+        pid: process.pid,
+        lock_path: null,
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      process.stderr.write(`[fanout-run] run index row not written (${status}): ${message}\n`);
+      return null;
+    }
+  };
+  appendFanoutRunRow('started');
+
   const progressHeartbeatMs = normalizeProgressHeartbeatMs(fanoutConfig.progressHeartbeatSeconds);
   const postExitGraceMs = normalizePostExitGraceMs(rawGuardConfig, progressHeartbeatMs);
   const slotIntervalMs = progressHeartbeatMs;
@@ -5495,6 +5463,7 @@ async function main() {
       total_cli_lineages: 0,
       ...summary,
     });
+    appendFanoutRunRow('finished', runSummaryStopReason(summary));
     jsonOut({ status: 'ok', message: 'no CLI lineages to spawn', run_id: runId, results: [], summary });
     return;
   }
@@ -5581,12 +5550,22 @@ async function main() {
     ]).map(({ label, pid }) => ({ label, pid }));
     const survivorLabels = new Set(survivors.map((survivor) => survivor.label));
     const stoppedAtIso = new Date().toISOString();
-    // Each lineage still running is closed with its own row, so the next run neither
-    // requeues it as an orphan nor charges it a retry, and the summary reads it as stopped.
-    // A survivor gets no row: it is still running, and a later --stop or rerun must see it live.
+    // Each lineage still running, or waiting in the queue after a preempt, is closed with
+    // its own row, so the next run neither requeues it as an orphan nor charges it a retry,
+    // and the summary reads it as stopped. A survivor gets no row: it is still running, and
+    // a later --stop or rerun must see it live.
     for (const lineage of cliLineages) {
       const snapshot = lineageSnapshots.get(lineage.label);
-      if (!snapshot || snapshot.status !== 'running' || survivorLabels.has(lineage.label)) continue;
+      // A preempted attempt is closed in the ledger while its lineage waits in the queue
+      // with its work kept, so a stop closes it too: the ledger's last word on it must be
+      // the stop, not a preempt a later reader would take for a lineage still in flight.
+      const latestRow = ledgerRecords.filter((record) => record
+        && record.label === lineage.label).at(-1);
+      const queuedAfterPreempt = latestRow !== undefined
+        && (latestRow.event === 'preempted' || latestRow.status === 'preempted');
+      const open = queuedAfterPreempt
+        || (snapshot !== undefined && (snapshot.status === 'running' || snapshot.status === 'queued'));
+      if (!open || survivorLabels.has(lineage.label)) continue;
       const spawnedRow = ledgerRecords.filter((record) => record
         && record.event === 'spawned'
         && record.label === lineage.label).at(-1);
@@ -5595,8 +5574,17 @@ async function main() {
         pid: spawnedRow ? Number(spawnedRow.pid) : null,
         signal,
       }));
+      // A preempt's sentinel outlives its attempt by design, because the dispatch that resumes
+      // the lineage is what removes it. A stop ends that dispatch, so the pause file of this
+      // run's preempt goes with the row that closes the lineage: left behind, it would pause a
+      // later attempt at its first boundary without a request that attempt could answer.
+      if (ledgerRecords.some((record) => record
+        && record.label === lineage.label
+        && record.event === 'preempt_requested')) {
+        removeLineagePauseSentinel(loopType, path.join(lineagesDir, lineage.label));
+      }
       redactTerminalLineageLogs(path.join(lineagesDir, lineage.label));
-      lineageSnapshots.set(lineage.label, { ...snapshot, status: 'stopped', stopped_at_iso: stoppedAtIso });
+      lineageSnapshots.set(lineage.label, { ...snapshot, label: lineage.label, status: 'stopped', stopped_at_iso: stoppedAtIso });
     }
     const partial = summarizeSnapshots(cliLineages, lineageSnapshots);
     const gauges = {
@@ -5613,7 +5601,7 @@ async function main() {
       gauges,
       survivors,
     });
-    writeOrchestrationSummary(summaryPath, {
+    const stoppedSummary = {
       run_id: runId,
       loop_type: loopType,
       spec_folder: specFolder,
@@ -5625,10 +5613,15 @@ async function main() {
       stopped_at_iso: stoppedAtIso,
       status: 'partial',
       ...partial.summary,
+      // A stopped run never measured the width it held, so it reports the configured
+      // width alone rather than a peak and a mean the partial run did not observe.
+      concurrency: { configured: fanoutConfig.concurrency },
       gauges,
       survivors,
       results: partial.results,
-    });
+    };
+    writeOrchestrationSummary(summaryPath, stoppedSummary);
+    appendFanoutRunRow('finished', runSummaryStopReason(stoppedSummary));
   };
 
   installFanoutSignalHandlers(writeStoppedSummary);
@@ -5640,6 +5633,8 @@ async function main() {
     items: cliLineages,
     concurrency: fanoutConfig.concurrency,
     maxRetries: fanoutConfig.maxRetries,
+    priorityOf: (lineage) => lineage.priority ?? null,
+    ageUpMs: fanoutConfig.priorityAgeUpMs,
     lagCeilingMs: fanoutConfig.lagCeilingMs,
     postExitGraceMs,
     initialRetryCounts,
@@ -5683,6 +5678,12 @@ async function main() {
         process.stderr.write(`[fanout-run] lineage ${lineage.label} skipped: ${skipReason}\n`);
         return { label: lineage.label, exitCode: 0, timedOut: false, skipped: true, skipReason };
       }
+      const resumed = resumePreemptedLineage({ loopType, label: lineage.label, lineageDir, ledgerPath, attempt, runId });
+      // The resume above answers a settled preempt; a stop or a crash ends one before it can,
+      // and that path leaves the sentinel with no request this attempt could answer.
+      if (!resumed.resumed) {
+        clearPreemptSentinelWithNoRequest({ loopType, label: lineage.label, lineageDir, ledgerPath });
+      }
       if (frontierPartition) writeLineageFrontierStore(lineageDir, frontierPartition[lineage.label] || [], { inbox: loopType !== 'review' });
       const frontierScope = frontierPartition ? (frontierPartition[lineage.label] || []).map((node) => node.nodeId) : [];
 
@@ -5715,11 +5716,6 @@ async function main() {
       const stateDir = path.join(lineageDir, '.executor-state');
       fs.mkdirSync(lineageDir, { recursive: true });
       fs.mkdirSync(stateDir, { recursive: true });
-      // The harness writes profiles and an anonymous id into its home, so the home sits outside
-      // the checkout where nothing can commit it, and it is removed once the lineage settles.
-      const dshHome = lineage.kind === 'cli-deepseek-harness'
-        ? createDshHome()
-        : null;
 
       const {
         sessionId,
@@ -5785,16 +5781,9 @@ async function main() {
         // keeps its own store inside its directory instead.
         DEEP_LOOP_COVERAGE_DB_DIR: path.join(promptLineageDir, 'graph-db'),
         ...(stateEnvKey ? { [stateEnvKey]: stateDir } : {}),
-        ...(dshHome ? { DSH_HOME: dshHome } : {}),
         // The adapter names its own lineage-local home; applying it after the allowlist
         // filter keeps an inherited VIBE_HOME from reaching the child.
         ...(commandEnv || {}),
-        // The repo-guards goal bridge names the packet from this marker. The env allowlist
-        // drops every DSH_ key, and the lineage runs from its own folder, so the path is
-        // re-injected here as an absolute path.
-        ...(lineage.kind === 'cli-deepseek-harness'
-          ? { DSH_SPEC_FOLDER: path.resolve(process.cwd(), specFolder) }
-          : {}),
         // The Vibe session-start hook names the packet from this marker, on the same terms.
         // Every Vibe lineage runs the session-start dist check, and its default self-heal
         // compiles into the checkout; parallel lineages would race that compile, so a
@@ -5827,7 +5816,24 @@ async function main() {
       // buildExecutorDispatchEnv filters the parent env to the per-kind allowlist,
       // so the SPECKIT_* lineage/state-dir keys are applied AFTER the filter to
       // preserve the per-replica lockfile isolation they provide.
-      const dispatchEnv = { ...buildExecutorDispatchEnv(lineage, process.env), ...extraEnv };
+      const kindFilteredEnv = buildExecutorDispatchEnv(lineage, process.env);
+      // A lineage that names a grant keeps only those credential keys, so a seat whose work needs
+      // one token never holds every token its kind admits. The grant removes names from the set the
+      // kind filter already chose and leaves the rest, because PATH and the lineage markers are what
+      // let the child run; the names come from the description the single dispatch writes into its
+      // receipt, so one pattern decides what counts as a credential in both runners.
+      const envGrantKey = deriveReceiptKeyForDispatch(lineage.label);
+      const admittedCredentials = new Set(
+        describeDispatchEnvGrant(lineage.kind, kindFilteredEnv, envGrantKey).keys,
+      );
+      const grantedEnv = lineage.envGrant === null
+        ? kindFilteredEnv
+        : Object.fromEntries(Object.entries(kindFilteredEnv)
+          .filter(([key]) => !admittedCredentials.has(key) || lineage.envGrant.includes(key)));
+      const dispatchEnv = { ...grantedEnv, ...extraEnv };
+      // The row names what the child was handed, read from the env the spawn uses. A fan-out
+      // lineage keeps no executor-audit receipt, so the grant id is never written.
+      const envGrantKeys = describeDispatchEnvGrant(lineage.kind, dispatchEnv, envGrantKey).keys;
 
       const timeoutMs = computeLineageTimeoutMs(lineage, lineageTimeoutHoursOverride);
       let lastLineageEventAtMs = Date.now();
@@ -5984,7 +5990,17 @@ async function main() {
         getGauges: () => latestGauges,
         onProgress: () => {
           sampleSharedCheckoutChurn();
-
+          try {
+            expireStalePreemptRequests({
+              loopType,
+              lineagesDir,
+              ledgerPath,
+              graceMs: fanoutConfig.preemptGraceMs,
+            });
+          } catch {
+            // A bookkeeping beat must not end the run it beats for: a torn ledger or a
+            // sentinel it cannot remove is retried on the next beat by every live lineage.
+          }
         },
         getProgress: () => readLineageProgressFields(lineageDir, liveStdout),
       });
@@ -6019,6 +6035,7 @@ async function main() {
               pid,
               at: new Date().toISOString(),
               status: 'running',
+              env_grant: envGrantKeys,
               ...(processStart ? { process_start: processStart } : {}),
               ...(runnerProcessStart ? { runner_pid: process.pid, runner_start: runnerProcessStart } : {}),
             });
@@ -6161,7 +6178,6 @@ async function main() {
       const savedStderr = typeof result.stderr === 'string' ? result.stderr : '';
       rotateLineageLog(path.join(logsDir, 'fanout-lineage.err'));
       fs.writeFileSync(path.join(logsDir, 'fanout-lineage.err'), savedStderr, 'utf8');
-      if (dshHome) removeDshHome(dshHome);
 
       // A lineage can exit cleanly on a question the operator still owes an answer to. That
       // failure is terminal until answered, so the exit-0 gates below mark it needs_input
@@ -6181,9 +6197,6 @@ async function main() {
       // stall-watchdog / lag-ceiling abort or an external SIGKILL leaves result.status null,
       // so exitCode computes to 0 and the lineage would otherwise be masked as success.
       const killedBySignal = result.signal != null;
-      const dshCompletionFailure = lineage.kind === 'cli-deepseek-harness'
-        ? validateDshCompletion(exitCode, savedStdout, savedStderr)
-        : null;
       const vibeOutcome = lineage.kind === 'cli-mistral-vibe'
         ? resolveVibeLineageOutcome(exitCode, lineageDir)
         : null;
@@ -6201,6 +6214,20 @@ async function main() {
       });
       const gatewayProjectionRefusal = readGatewayProjectionRefusal(lineageDir, slotWindowStartIso);
 
+      // A lineage that stopped at its own pause record after an unconsumed preempt request
+      // kept every iteration it had written, so it frees its slot without counting as a
+      // failure. This runs before every verdict gate below, because the missing-artifact
+      // and terminal-stop checks both read a deliberate pause as an ordinary failed exit.
+      const preempted = settlePreemptedLineage({
+        loopType,
+        label: lineage.label,
+        stateRecords: stateRead.records,
+        ledgerPath,
+        attempt,
+        runId,
+      });
+      if (preempted) return preempted;
+
       // A lineage whose CLI exits non-zero or is killed by the timeout is a FAILURE,
       // not a success. Throw so the pool settles this item as rejected and counts it
       // in summary.failed/all_failed, which drives the process exit code. Returning a
@@ -6213,7 +6240,6 @@ async function main() {
       // is its success gate instead — a genuinely failed pi run produces no artifact and
       // is rejected there. Timeouts and signal kills remain real failures for every kind.
       const exitCodeIsFailure = (exitCode !== 0 && lineage.kind !== 'cli-pi')
-        || dshCompletionFailure !== null
         || vibeCompletionFailure !== null;
       if (outputOverflow || timedOut || killedBySignal || exitCodeIsFailure) {
         const reason = outputOverflow
@@ -6222,11 +6248,9 @@ async function main() {
             ? 'timed out'
             : killedBySignal
               ? `killed by signal ${result.signal}`
-              : dshCompletionFailure
-                ? dshCompletionFailure
-                : vibeCompletionFailure
-                  ? vibeCompletionFailure
-                  : `exited with code ${exitCode}`;
+              : vibeCompletionFailure
+                ? vibeCompletionFailure
+                : `exited with code ${exitCode}`;
         // A provider that refuses the run on an exhausted allowance exits like any crash.
         // Name it and keep its own words, so the roll-up shows an outage the operator can
         // act on instead of an anonymous exit.
@@ -6494,11 +6518,11 @@ async function main() {
   const timestampAnomalies = collectTimestampAnomalies(results);
   const finalSummary = {
     ...summary,
+    // The width block lands in both the summary file and the run envelope, so it is held
+    // to the precision two runs of the same input can share.
+    concurrency: stableConcurrencyReport(summary.concurrency),
     lineages: buildLineageOutcomes(results, { loopType, lineagesDir }),
     ...(timestampAnomalies.length > 0 ? { timestamp_anomalies: timestampAnomalies } : {}),
-    provider_cost_usd: summarizeProviderCost(Object.fromEntries(cliLineages.map((lineage) => (
-      [lineage.label, readLineageProviderCostUsd(path.join(lineagesDir, lineage.label))]
-    )))),
   };
 
   writeOrchestrationSummary(summaryPath, {
@@ -6511,6 +6535,7 @@ async function main() {
     orphaned_lineages: orphanedLineages,
     ...finalSummary,
   });
+  appendFanoutRunRow('finished', runSummaryStopReason(finalSummary));
 
   const exitCode = finalSummary.all_failed ? 3 : finalSummary.failed > 0 ? 2 : 0;
   jsonOut({ status: exitCode === 0 ? 'ok' : 'partial', run_id: runId, results, summary: finalSummary });
@@ -6552,29 +6577,18 @@ module.exports = {
   retainIterationRecords,
   findEmptyLineageRegistry,
   iterationNumbersOnDisk,
-  DEVIN_ALLOWED_MODELS,
-  DEVIN_DEFAULT_MODEL,
-  CURSOR_ALLOWED_MODELS,
-  CURSOR_DEFAULT_MODEL,
   CODEX_DEFAULT_MODEL,
   CLAUDE_DEFAULT_MODEL,
   OPENCODE_DEFAULT_MODEL,
   PI_ALLOWED_MODELS,
   PI_DEFAULT_MODEL,
-  DSH_ALLOWED_MODELS,
-  DSH_DEFAULT_MODEL,
-  DSH_VERSION,
   ExecutorUnavailableError,
   buildLineageCommand,
-  validateDshCompletion,
-  sweepStaleDshHomes,
+  sandboxWideningRefusal,
   buildInvocationFingerprintPayload,
   isCodexBinaryAvailable,
   isOpencodeBinaryAvailable,
-  isCursorBinaryAvailable,
-  isDevinBinaryAvailable,
   isPiBinaryAvailable,
-  isDshBinaryAvailable,
   isVibeBinaryAvailable,
   VIBE_ALLOWED_MODELS,
   VIBE_VERSION,

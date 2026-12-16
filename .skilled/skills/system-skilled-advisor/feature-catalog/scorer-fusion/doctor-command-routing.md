@@ -7,7 +7,7 @@ trigger_phrases:
   - "runnable doctor command line"
   - "doctor setup hint"
   - "/doctor:setup"
-version: 1.0.17.0
+version: 1.0.18.0
 ---
 
 # Doctor Command Routing
@@ -16,7 +16,7 @@ version: 1.0.17.0
 
 Doctor routes from the doctor route manifest become advisor command bridges, so setup and health prompts surface a runnable /doctor:x line.
 
-A passing skill keeps first place on a contested prompt and the doctor command shows as a second line. A doctor phrase listed in its route's `lead_phrases` is the exception: it ranks the doctor command first, which is how `check my environment variables` keeps `/doctor:env` ahead of system-spec-kit. The Python fallback matches a doctor bridge only on a typed slash command.
+A passing skill keeps first place on a contested prompt and the doctor command shows as a second line. A doctor phrase listed in its route's `lead_phrases` is the exception: it ranks the doctor command first, which is how `check my environment variables` keeps `/doctor:env` ahead of system-spec-kit and how change-setting phrases such as `change session handover threshold to 0.70` route a plain request to `/doctor:env`. The Python fallback matches a doctor bridge only on a typed slash command.
 
 ---
 
@@ -66,7 +66,7 @@ The renderer reads a generated lookup of runnable strings, so a doctor bridge sh
 | `.skilled/skills/system-skilled-advisor/runtime/tests/scorer/doctor-ordering.vitest.ts` | Vitest | Phrase anchor and skill-first ordering |
 | `.skilled/skills/system-skilled-advisor/runtime/tests/doctor-brief-render.vitest.ts` | Vitest | Runnable line, second line and sanitizer |
 | `.skilled/skills/system-skilled-advisor/runtime/tests/hooks/doctor-setup-hint.vitest.ts` | Vitest | Setup hint on and off |
-| `Playbook scenarios [DOC-385](../../../system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-routing-setup-onboarding.md) to [DOC-391](../../../system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-setup-run.md).` | Manual playbook | Agent-runnable end-to-end checks |
+| `Playbook scenarios [DOC-385](../../../system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-routing-setup-onboarding.md) to [DOC-391](../../../system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-setup-run.md), [DOC-411](../../../system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-routing-change-setting-prompt.md) and [DOC-412](../../../system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-env-change-setting-conversation.md).` | Manual playbook | Agent-runnable end-to-end checks |
 
 ---
 

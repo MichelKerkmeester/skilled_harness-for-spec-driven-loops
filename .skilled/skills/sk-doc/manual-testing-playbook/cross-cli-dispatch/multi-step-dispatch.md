@@ -31,7 +31,7 @@ expected_leaf_resources:
     leaf_resource_id: references/evergreen-packet-id-rule.md
   - workflow_mode: sk-create-changelog
     leaf_resource_id: assets/changelog-template.md
-version: 2.1.3.0
+version: 2.1.4.0
 ---
 
 # SD-012: Multi-Step Dispatch Stability
@@ -111,7 +111,7 @@ Re-read `ROUTER.md` section 3 `INTENT_SIGNALS` / `RESOURCE_MAP` and intent keywo
 **Cross-CLI Variants**
 
 - **cli-opencode (gpt-5.5/high/fast)**: foreground 3-step; verify session-id reuse.
-- **cli-opencode (opencode-go/deepseek-v4-pro)**: session-scoped state; verify no stale resource bleed.
+- **cli-opencode (opencode-go/deepseek-v4.1-flash)**: session-scoped state; verify no stale resource bleed.
 
 **Success Criteria**
 

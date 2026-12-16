@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots runtime, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.37.0
+version: 1.1.38.0
 ---
 
 # Skilled Bots Install Guide
@@ -58,7 +58,7 @@ By the end you have a `bots` command that runs a bot, one bot that has run and a
 |---|---|---|
 | Node | `^22.23.4 \|\| ^24.22.1 \|\| >=26.12.1`, the range the runtime's `package.json` declares | The runtime and the `bots` CLI |
 | git | Any version that can report a remote. With no `identity` in `bots/config.json`, the runtime reads your identity from `GITHUB_REPOSITORY` in the environment, then from the origin remote. An installed job keeps the identity its install pinned, whatever the config says | Every run |
-| One executor CLI on `PATH` | `runtime.kind` is one of `cli-codex`, `cli-claude-code`, `cli-opencode`, `cli-cursor`, `cli-devin`, `cli-pi`, `cli-deepseek-harness` or `cli-mistral-vibe`. Only `cli-codex`, `cli-cursor` and `cli-deepseek-harness` can write, and the others need `sandbox: read-only`. `native` is refused | Every run |
+| One executor CLI on `PATH` | `runtime.kind` is one of `cli-codex`, `cli-claude-code`, `cli-opencode`, `cli-pi` or `cli-mistral-vibe`. Only `cli-codex` can write, and the others need `sandbox: read-only`. `native` is refused | Every run |
 | Rust | 1.92 or newer, the crate's `rust-version` | The terminal screen only |
 | Homebrew | Optional. `bots setup` and `bots channel setup` install a host tool only through `brew install <formula>`, and only after a typed yes. The three formulas are `signal-cli`, `cloudflared` and `rust`. With no brew the step prints `install <tool> from <page>, then run this again` | The Signal and WhatsApp channels and the screen build |
 | macOS, or Linux with a systemd user manager | On macOS a schedule is a launchd job. On Linux the same install writes systemd user units: a service and a timer for a cron bot (with `Persistent=true`, so a fire missed while the machine was off runs once at the next boot), a path unit on the inbox for the drain job and a restarting service for a kept-alive job, all under `~/.config/systemd/user`, through `systemctl --user` and never root. The job document stays a property list under `~/.config/skilled-bots/jobs`. Off macOS a `desktop` delivery target goes to the first linked chat, or is recorded local-only when none is linked. Section 3.12 runs bots on one always-on Linux VM | Schedules only |
@@ -440,7 +440,7 @@ On macOS several executors log in through the keychain. A Linux host has none, s
 |---|---|---|
 | `cli-claude-code` | Run `claude setup-token` once on a machine with a browser. On a shared host use an API key instead, as the cli-claude-code skill says | The bots vault: `bots secret set claude-code-oauth-token --store file` keeps it as a 0600 file under the state root. A claude run reads it into `CLAUDE_CODE_OAUTH_TOKEN` when the environment carries none, and an exported value wins |
 | `cli-codex` | Copy `~/.codex/auth.json` from a machine where `codex login` ran, or run `codex login --device-auth` on the host | `$CODEX_HOME/auth.json`, else `~/.codex/auth.json`, at mode 0600 |
-| `cli-pi` | The provider key as a `${VAR}` reference instead of the `!security` keychain command | The host environment, such as `LLMGATEWAY_API_KEY`. [.pi/custom-providers.md](../../../.pi/custom-providers.md) section 3 has the host-side form |
+| `cli-pi` | The `opencode-go` credential in pi's own auth store | `~/.pi/agent/auth.json` at mode 0600. [.pi/custom-providers.md](../../../.pi/custom-providers.md) section 3 has the host-side forms |
 | `cli-mistral-vibe` | A plain `MISTRAL_API_KEY`, because the Vibe sign-in key is read from the macOS keychain | The host environment. The key bills the Mistral API budget, so a run is refused `vibe-metered-key` unless its `BOT.md` sets `metered: true` |
 | Any other kind | Its own login in the account's home folder | The kind's own CLI. The check below proves it the same way |
 
@@ -687,11 +687,11 @@ A key the file does not name keeps its default. A key the reader does not know i
 
 ### 5.1 The `seatbelt` key: writing on macOS under a kernel boundary
 
-A bot on cli-claude-code, cli-opencode, cli-devin or cli-pi is admitted for a read-only posture alone, because those kinds confine nothing at the OS level: once the tool gate approves a call, the child may write wherever you may. With `"seatbelt": "required"` on macOS, a `workspace-write` posture for one of those four kinds is admitted, and the dispatch seam puts the child under `/usr/bin/sandbox-exec` with a profile built from the run's roots.
+A bot on cli-claude-code, cli-opencode or cli-pi is admitted for a read-only posture alone, because those kinds confine nothing at the OS level: once the tool gate approves a call, the child may write wherever you may. With `"seatbelt": "required"` on macOS, a `workspace-write` posture for one of those three kinds is admitted, and the dispatch seam puts the child under `/usr/bin/sandbox-exec` with a profile built from the run's roots.
 
 What it confines: every write outside the run's working folder, its lineage folder, the resolved `TMPDIR`, and the git folders a commit needs. A linked worktree's shared object, ref and log folders stay writable while the hook folder and `config` are denied, so a run can commit and cannot plant a hook or a config that outlives it. The device files `/dev/null`, `/dev/tty` and `/dev/fd/*` stay writable, because a shell writes them.
 
-What it leaves open: reads, the Keychain and the network, because the profile starts from `(allow default)` and denies writes only. A kind that applies an OS sandbox of its own (cli-codex, cli-cursor, cli-deepseek-harness) is never wrapped, and cli-mistral-vibe accepts no write mode at all.
+What it leaves open: reads, the Keychain and the network, because the profile starts from `(allow default)` and denies writes only. A kind that applies an OS sandbox of its own (cli-codex) is never wrapped, and cli-mistral-vibe accepts no write mode at all.
 
 Set `required` only for a kind you have probed. A kind that writes under its own home at start-up fails until the narrowest folder it needs is added to the wrapper's per-kind table, and no home path is writable by default. The probe that answers it per kind, and the decision record it fills, live with the seatbelt spike.
 

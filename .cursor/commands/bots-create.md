@@ -1,1 +1,0 @@
-../../.skilled/commands/bots/create.md

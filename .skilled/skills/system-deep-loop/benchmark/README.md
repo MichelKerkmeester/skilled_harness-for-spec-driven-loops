@@ -55,7 +55,9 @@ Every run-label folder on disk holds one run's rendered report pair: a machine-r
 
 ## 3. RE-RUNNING
 
-There is no re-run path. The harness that produced these reports was retired together with its improvement lane, so no run in this folder can be reproduced from the current tree. Its D5 connectivity gate ran first and hard-failed a run on structural breaks, which is why every archived verdict here already carries a resolved connectivity score.
+The harness that produced these reports was retired together with its improvement lane, so no run in this folder can be reproduced from the current tree. Its D5 connectivity gate ran first and hard-failed a run on structural breaks, which is why every archived verdict here already carries a resolved connectivity score.
+
+A new comparison runs under an experiment record opened from [`experiments/TEMPLATE.md`](./experiments/TEMPLATE.md), following the policy in [`experiments/README.md`](./experiments/README.md).
 
 Any future benchmark evidence for this hub belongs in a sibling run-label folder (e.g. `after/`, `live/`) rather than on top of `baseline/`: the baseline stays the frozen comparison anchor.
 
@@ -63,5 +65,5 @@ Any future benchmark evidence for this hub belongs in a sibling run-label folder
 
 ## 4. COMPILED-ROUTING ARCHIVE
 
-Compiled-routing parity runs archive under `benchmark/compiled-routing/<run-label>/`: a durable, fail-closed sibling of the run-labels above. A run never overwrites another, the active serving manifest gates every archive, and the frozen `baseline` label is never repurposed; new parity evidence uses additive `router-compiled-parity-baseline` / `router-compiled-parity-final` siblings. Each archived pair carries repo-relative provenance (no absolute checkout path), and a joined `serving-snapshot.json` records this hub's live compiled-routing state.
+Compiled-routing parity runs archive under `benchmark/reports/compiled-routing/<run-label>/`: a durable, fail-closed sibling of the run-labels above. A run never overwrites another, the active serving manifest gates every archive, and the frozen `baseline` label is never repurposed; new parity evidence uses additive `router-compiled-parity-baseline` / `router-compiled-parity-final` siblings. Each archived pair carries repo-relative provenance (no absolute checkout path), and a joined `serving-snapshot.json` records this hub's live compiled-routing state.
 

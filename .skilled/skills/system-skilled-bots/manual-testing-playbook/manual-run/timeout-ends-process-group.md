@@ -1,7 +1,7 @@
 ---
 title: "BOT-092 -- A run past its timeout ends every process its executor started"
 description: "This scenario validates the manual runner for `BOT-092`. It focuses on a run that outlives `timeoutSeconds` ending the executor and every process it started, not only the direct child."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-092 -- A run past its timeout ends every process its executor started
@@ -48,9 +48,9 @@ Operators run the exact prompt and command sequence for `BOT-092` and confirm th
 
 > **Process group.** The runner dispatches the executor asynchronously, in its own process group. At the bound it sends SIGTERM to the whole group and SIGKILL to the group 5 seconds later, even when the executor itself already exited. The runner process keeps working while the child runs, so its lease heartbeat lands every 15 seconds and the lease lives 10 minutes past the last heartbeat. Before this change the dispatch was a blocking spawn whose timeout signalled the executor alone, so a process the executor had started kept running after the run was recorded as timed out.
 
-> **A live model.** The second block runs `pb-hang` with `runtime: {kind: cli-pi, model: glm-5.3-flash}`, `sandbox: read-only` and a bound of 8 seconds, and each run is one real model call to the route `llmgateway/glm-5.3-flash`. The posture matrix admits `cli-pi` for read-only alone, and its read-only surface is a tool allowlist with no shell, so the model cannot start a command of its own. The body asks for an answer far longer than 8 seconds of output instead, so the live executor is still working at the bound. A watcher finds the runner's child that leads its own process group, which only the detached executor does, and records that group, which is the executor and anything it started, and the check after the run counts the processes left in that group. The call needs network access, and `HOME` is left as it is because the child authenticates from the operator's own Pi config directory.
+> **A live model.** The second block runs `pb-hang` with `runtime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}`, `sandbox: read-only` and a bound of 8 seconds, and each run is one real model call to the route `opencode-go/deepseek-v4.1-flash`. The posture matrix admits `cli-pi` for read-only alone, and its read-only surface is a tool allowlist with no shell, so the model cannot start a command of its own. The body asks for an answer far longer than 8 seconds of output instead, so the live executor is still working at the bound. A watcher finds the runner's child that leads its own process group, which only the detached executor does, and records that group, which is the executor and anything it started, and the check after the run counts the processes left in that group. The call needs network access, and `HOME` is left as it is because the child authenticates from the operator's own Pi config directory.
 
-> **Preconditions.** Run these in the shell that will run the live block, and record each. `command -v pi` prints a path. `pi auth check --provider llmgateway` prints `ready`. `pi --list-models glm-5.3-flash 2>/dev/null | grep -c '^llmgateway'` prints `1`, so that provider's catalog carries the model this bot names.
+> **Preconditions.** Run these in the shell that will run the live block, and record each. `command -v pi` prints a path. `pi auth check --provider opencode-go` prints `ready`. `pi --list-models deepseek-v4.1-flash 2>/dev/null | grep -c '^opencode-go'` prints `1`, so that provider's catalog carries the model this bot names.
 
 ### Commands
 
@@ -93,15 +93,15 @@ mkdir -p "$W/checkout/bots/pb-hang" "$W/state" "$W/skilled/.skilled/skills/.stat
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
 printf '.skilled/skills/.state/*/*\n' > "$W/skilled/.gitignore"
 printf '{"identity": "local/bots-playbook", "stateRoot": "%s"}\n' "$W/state" > "$W/checkout/bots/config.json"
-printf -- '---\nid: pb-hang\ntrigger: {kind: manual}\nruntime: {kind: cli-pi, model: glm-5.3-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {timeoutSeconds: 8}\n---\nWrite every whole number from 1 to 5000 in English words, one per line, and nothing else. Do not run tools or edit files.\n' > "$W/checkout/bots/pb-hang/BOT.md"
+printf -- '---\nid: pb-hang\ntrigger: {kind: manual}\nruntime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {timeoutSeconds: 8}\n---\nWrite every whole number from 1 to 5000 in English words, one per line, and nothing else. Do not run tools or edit files.\n' > "$W/checkout/bots/pb-hang/BOT.md"
 # 2. Commit the world (the run binds its result to HEAD) and define the helper.
 git -C "$W/checkout" -c user.email=playbook@example.invalid -c user.name=playbook add -A
 git -C "$W/checkout" -c user.email=playbook@example.invalid -c user.name=playbook commit -q --no-verify -m "bot world"
 pbots() { PATH="$(dirname "$NODE"):$(dirname "$(command -v pi)"):/usr/bin:/bin" "$NODE" "$BOTS_CLI" "$@" --repo "$W/checkout" --skilled-tree "$W/skilled"; }
 # 3. Run the preconditions and enable the bot.
 command -v pi; echo "exit=$?"
-pi auth check --provider llmgateway; echo "exit=$?"
-pi --list-models glm-5.3-flash 2>/dev/null | grep -c '^llmgateway'; echo "exit=$?"
+pi auth check --provider opencode-go; echo "exit=$?"
+pi --list-models deepseek-v4.1-flash 2>/dev/null | grep -c '^opencode-go'; echo "exit=$?"
 pbots enable pb-hang; echo "exit=$?"
 # 4. Start a watcher that records the process group of the runner's child, then time one run.
 ( for _ in $(seq 1 80); do N=$(pgrep -f -- "--repo $W/checkout" | head -1); for C in ${N:+$(pgrep -P "$N")}; do [ "$(ps -o pgid= -p "$C" | tr -d ' ')" = "$C" ] && echo "$C" > "$W/pgid"; done; if [ -s "$W/pgid" ]; then sleep 1; ps -A -o pid=,pgid=,command= | awk -v g="$(cat "$W/pgid")" '$2==g' > "$W/group.txt"; break; fi; sleep 0.25; done ) &

@@ -1,0 +1,19 @@
+{
+  "specFolder": "system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/002-runtime-hosting-support",
+  "description": "Phase 2: runtime-hosting-support",
+  "keywords": [
+    "phase",
+    "runtime-hosting-support"
+  ],
+  "lastUpdated": "2026-12-13T12:55:30.210Z",
+  "specId": "002",
+  "folderSlug": "runtime-hosting-support",
+  "parentChain": [
+    "system-cli-orchestration",
+    "runtime-lifecycle",
+    "005-cli-devin-cursor-dsh-deprecation"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

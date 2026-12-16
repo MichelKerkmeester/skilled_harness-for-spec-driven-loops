@@ -52,9 +52,8 @@ import { homedir } from 'node:os';
 import { randomUUID } from 'node:crypto';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { dshProjectKey, dshStoreRoot } from '../../../../../hooks/shared/session-readers/dsh.mjs';
 import { loadSession as loadSharedSession } from '../../../../../hooks/shared/session-readers/index.mjs';
-import { backfillRunLog, briefDelivered, codexHookApproval, promptSessionId, replayOffer } from './command-offer.mjs';
+import { backfillRunLog, briefDelivered, codexHookApproval, replayOffer } from './command-offer.mjs';
 // The arena builder writes this file into the checkout it made. Its absence is the
 // proof that a root is an operator's working tree rather than a disposable arena.
 import { MARK } from './prepare-behaviour-arena.mjs';
@@ -62,7 +61,6 @@ import { restoreTurn, statusSnapshot } from './worktree-restore.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(HERE, '../../../../../..');
-const DSH_PATCH_DIR = resolve(REPO_ROOT, '.dsh/patches');
 // A stored session is found by its id plus the directory the turn ran in, and the
 // scorer reads it back from another checkout, so the locator records the resolved
 // directory instead of letting each reader compare the id against its own root.
@@ -88,15 +86,11 @@ const CODEX_MODEL = 'gpt-6-luna';
 // max level its settings file names.
 const OPENCODE_MODEL = 'opencode-go/deepseek-v4.1-flash';
 const PI_MODEL = 'opencode-go/deepseek-v4.1-flash:off';
-const DEVIN_MODEL = 'swe-2-1-max';
-const DSH_MODEL = 'deepseek-v4.1-flash-1017';
 
 // Runtimes the phase reports as not measured, with the reason a run would be
-// wasted work rather than evidence. Cursor's reader never leaves gated, so its
-// transcript could not be scored even if the turn ran. Vibe's reader is ready
-// but no live arm may run it, so it is reported rather than run.
+// wasted work rather than evidence. Vibe's reader is ready but no live arm may
+// run it, so it is reported rather than run.
 const NOT_MEASURED = Object.freeze({
-  cursor: 'its session reader is gated, so no produced transcript can be scored',
   vibe: 'no live turn is wired for it: live runs need an arena with credentials off and the behaviour arms are stopped',
 });
 
@@ -210,65 +204,6 @@ const RUNTIMES = {
       prompt,
     ],
   },
-  devin: {
-    command: 'devin',
-    model: DEVIN_MODEL,
-    promptOnStdin: false,
-    // A Devin turn keeps its session in a store its own output does not name, so
-    // the id comes from the listing of the directory the turn ran in.
-    locator: { kind: 'listing', args: ['list', '--format', 'json'] },
-    buildArgv: ({ prompt }) => [
-      '-p',
-      '--model',
-      DEVIN_MODEL,
-      // Under `accept-edits` every tool call that wants confirmation is refused,
-      // so a headless turn explores its whole budget and writes nothing.
-      '--permission-mode',
-      'dangerous',
-      // A fresh checkout has never been trusted interactively, and print mode has
-      // nobody to answer the trust prompt, so the turn would refuse to start.
-      '--respect-workspace-trust',
-      'false',
-      // No `--sandbox` here. That flag forces a permission mode that ignores
-      // `dangerous` and rejects every write in print mode, so a turn would write
-      // nothing and read as a model that declined. Containment comes from the
-      // arena instead.
-      // The separator keeps a prompt that opens with a dash from parsing as a flag.
-      '--',
-      prompt,
-    ],
-  },
-  dsh: {
-    command: 'dsh',
-    // dsh takes no model flag at all. The roster route patch decides the model,
-    // and this table pins the verified LLM Gateway route.
-    model: DSH_MODEL,
-    promptOnStdin: true,
-    // The harness names the session itself and refuses an id it never created,
-    // so the turn's id is recovered from the store folder its log lands in.
-    locator: { kind: 'store', list: dshSessionIds },
-    buildArgv: () => [
-      '--profile',
-      'headless',
-      '--patch',
-      resolve(DSH_PATCH_DIR, 'route-llmgateway-deepseek.patch.yml'),
-      // No lineage patch: it marks the run as a fan-out leaf, and the repo
-      // guards keep the prompt advisor off for a leaf. A chat turn has to
-      // receive the brief like a person's session would.
-      '--patch',
-      resolve(DSH_PATCH_DIR, 'guards.patch.yml'),
-      '--json',
-      '--permission-mode',
-      'workspace-write',
-      // Approvals default to ask, and a headless turn has nobody to answer.
-      '--approval-policy',
-      'never',
-      // The dash takes the prompt from stdin, which is the channel a headless
-      // run reads, and keeps a prompt that opens with one from parsing as a
-      // flag.
-      '-',
-    ],
-  },
 };
 
 // ───────────────────────────────────────────────────────────────
@@ -319,57 +254,6 @@ function readId(line, field) {
   return typeof id === 'string' && id !== '' ? id : null;
 }
 
-// A runtime that keeps its sessions in a store its output never names still lists
-// them for the directory the turn ran in, so two listings taken around a turn
-// reduce the store to a set difference. The listing runs in the child's
-// environment, because that is the store the turn itself wrote to.
-const LISTING_CAP_MS = 60_000;
-
-function listingIds(runtime, ghConfig) {
-  const source = runtime.locator;
-  if (source.kind !== 'listing') return null;
-  const result = spawnSync(runtime.command, source.args, {
-    cwd: REPO_ROOT,
-    env: childEnv(ghConfig),
-    encoding: 'utf8',
-    timeout: LISTING_CAP_MS,
-  });
-  if (result.error) return null;
-  return result.status === 0 ? listedSessionIds(result.stdout) : null;
-}
-
-// A runtime that names its session only in a store it owns is bracketed by two
-// readings of that store, and the entry the turn added is the session it wrote.
-function listsStore(runtime) {
-  return runtime.locator.kind === 'listing' || runtime.locator.kind === 'store';
-}
-
-// Only the reading differs between the store-backed forms: one CLI answers with
-// its own index and the other keeps one folder per session. Any other kind
-// names its session in the turn's output instead.
-function storeIds(runtime, ghConfig) {
-  return runtime.locator.kind === 'store'
-    ? runtime.locator.list()
-    : listingIds(runtime, ghConfig);
-}
-
-// The listing is a JSON array of session objects whose `id` field is the value
-// the CLI's own resume takes, so that field is the one that leads back to a
-// transcript. Any other shape names no session, which the caller reads as no id
-// rather than as a failed run.
-function listedSessionIds(text) {
-  let entries;
-  try {
-    entries = JSON.parse(text);
-  } catch {
-    return null;
-  }
-  if (!Array.isArray(entries)) return null;
-  return entries
-    .map((entry) => (entry !== null && typeof entry === 'object' ? entry.id : null))
-    .filter((id) => typeof id === 'string' && id !== '');
-}
-
 // A session another operator opened while the turn ran is not this turn's, and a
 // listing that reports none or several added entries has no id it can name with
 // confidence, so only a single added entry becomes the locator.
@@ -378,54 +262,6 @@ function addedSessionId(before, after) {
   const known = new Set(before);
   const added = [...new Set(after.filter((id) => !known.has(id)))];
   return added.length === 1 ? added[0] : null;
-}
-
-// A DSH turn can add helper sessions beside its own, so a difference of several
-// entries names no single session. Only the session the prompt opened holds that
-// prompt as its first user message, so the prompt decides between them, and a
-// session the reader cannot open names no match rather than failing the turn.
-async function firstUserText(sessionId) {
-  let loaded;
-  try {
-    loaded = await loadSharedSession({
-      runtime: 'dsh',
-      sessionId,
-      dshHome: dshHome(),
-      projectDir: PROJECT_DIR,
-    });
-  } catch {
-    return null;
-  }
-  if (!loaded?.ok || !Array.isArray(loaded.records)) return null;
-  const record = loaded.records.find((entry) => entry?.role === 'user');
-  if (record === undefined) return null;
-  return (Array.isArray(record.content) ? record.content : [])
-    .filter((block) => block?.type === 'text' && typeof block.text === 'string')
-    .map((block) => block.text)
-    .join('\n');
-}
-
-// DSH keeps its session logs under DSH_HOME, which an operator can move, so the
-// locator records the home the run used and the transcript stays findable from
-// the log alone.
-function dshHome() {
-  return process.env.DSH_HOME || join(homedir(), '.dsh');
-}
-
-// A DSH session is a folder named after its id under one folder per project the
-// harness keyed from the directory the turn ran in, and the turn's own output
-// never names that id. The store root comes from the reader so the folder listed
-// here is the folder the reader will search. A store the harness has not created
-// yet lists nothing, which is the same answer as a turn that wrote no session.
-function dshSessionIds() {
-  const store = join(dshStoreRoot(), dshProjectKey(PROJECT_DIR));
-  try {
-    return readdirSync(store, { withFileTypes: true })
-      .filter((entry) => entry.isDirectory())
-      .map((entry) => entry.name);
-  } catch {
-    return [];
-  }
 }
 
 // A store folder is the CLI's to lay out, so the walk follows the folders it
@@ -475,22 +311,12 @@ function codexTranscriptPath(sessionId) {
   return storedTranscriptPath(store, (name) => name.endsWith(`-${sessionId}.jsonl`));
 }
 
-// A store listing that added no single entry leaves the id out rather than
-// naming a guess that would score a neighbouring turn under this row. The home
-// stays on the record so the store the run wrote to is findable from the log
-// alone.
-function storeLocator(reportedId) {
-  const store = { dshHome: dshHome(), projectDir: PROJECT_DIR };
-  return reportedId === null ? store : { sessionId: reportedId, ...store };
-}
-
 function locatorFor(runtime, sessionId, reportedId) {
   const source = runtime.locator;
   // The id the runner handed the CLI is the one the store keys its log by, and
   // the directory the turn ran in is what a reader matches the log's header
   // against, so both travel with every record.
   if (source.kind === 'runner') return { sessionId, projectDir: PROJECT_DIR };
-  if (source.kind === 'store') return storeLocator(reportedId);
   // A runtime that reported no id records none, which keeps a scorer from opening
   // a neighbouring transcript that happens to be newer.
   if (reportedId === null) return null;
@@ -1006,10 +832,7 @@ const CHILD_ENV_PREFIXES = Object.freeze([
   'CODEX_',
   'OPENAI_',
   'OPENCODE_',
-  'LLMGATEWAY_',
   'PI_',
-  'DEVIN_',
-  'DSH_',
   'DEEPSEEK_',
   'OLLAMA_',
   'SPECKIT_',
@@ -1312,8 +1135,6 @@ async function runTurn(job, options, exempt, isFirst) {
   // A runtime that names its session only in its own store is bracketed by a
   // listing, and the entry the turn added is the session it wrote. A dry run
   // starts no CLI, so it has nothing to list.
-  const listed = !options.dryRun && listsStore(job.runtime);
-  const listingBefore = listed ? storeIds(job.runtime, job.ghConfig) : null;
   // The pointer is excluded from git, so the restore below never sees a turn that
   // changed or deleted it.
   const pointerPath = join(REPO_ROOT, 'CLAUDE.md');
@@ -1321,20 +1142,7 @@ async function runTurn(job, options, exempt, isFirst) {
   const turn = options.dryRun
     ? { exit: null, error: null, streamId: null }
     : await spawnTurn(job.runtime, argv, job.prompt, job.cap, job.ghConfig, options.arm);
-  const listingAfter = listed ? storeIds(job.runtime, job.ghConfig) : null;
-  let reportedId = listed
-    ? addedSessionId(listingBefore, listingAfter)
-    : turn.streamId;
-  // A DSH turn can add helper sessions to the store, so a difference of several
-  // entries names no single session. The one its prompt opened is the turn's own.
-  if (reportedId === null && job.runtime.locator.kind === 'store') {
-    reportedId = await promptSessionId({
-      before: listingBefore,
-      after: listingAfter,
-      prompt: job.prompt,
-      firstUserText,
-    });
-  }
+  const reportedId = turn.streamId;
 
   const after = { status: statusPaths(), ...gitSnapshot() };
   const headMoved = before.head !== after.head || before.stash !== after.stash;
@@ -1370,8 +1178,8 @@ async function runTurn(job, options, exempt, isFirst) {
   // replays it, which lets an operator read the offer without paying for a model
   // call, while the brief stays `unknown` because no session exists to read.
   const offer = replayOffer({ checkoutDir: PROJECT_DIR, prompt: job.prompt, sessionId });
-  // Pi, Devin and DSH keep the brief in their session store rather than in the
-  // turn records, so the delivery check needs the reader that opens that store.
+  // Pi keeps the brief in its session store rather than in the turn records, so
+  // the delivery check needs the reader that opens that store.
   const delivered = options.dryRun
     ? 'unknown'
     : await briefDelivered({ runtime: job.runtimeName, locator, loadSession: loadSharedSession });

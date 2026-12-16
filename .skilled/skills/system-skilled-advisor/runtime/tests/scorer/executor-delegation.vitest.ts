@@ -135,13 +135,6 @@ describe('executor-delegation resolver (pure detector)', () => {
     expect(decision?.executorSkillId).toBe('cli-opencode');
   });
 
-  it('routes the dsh headless alias to cli-deepseek-harness', () => {
-    const decision = resolveExecutorDelegation('run this task through dsh headless', table);
-    expect(decision).not.toBeNull();
-    expect(decision?.action).toBe('route');
-    expect(decision?.executorSkillId).toBe('cli-deepseek-harness');
-  });
-
   it('routes the vibe alias to cli-mistral-vibe', () => {
     const decision = resolveExecutorDelegation('delegate to vibe', table);
     expect(decision).not.toBeNull();
@@ -225,9 +218,7 @@ describe('executor-delegation resolver (pure detector)', () => {
 
   const runtimeSurfaces = [
     'make the claude code stop hook return a block decision',
-    'add the dsh agent/turn-stopping guard so it steers the agent',
     'write the pi agent_end guard so it sends one follow-up turn',
-    'regenerate the devin hook configs',
   ];
 
   it.each(runtimeSurfaces)('reads a runtime named as a surface owner as no handoff: %s', (prompt) => {

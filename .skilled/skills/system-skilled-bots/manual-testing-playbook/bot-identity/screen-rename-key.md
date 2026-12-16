@@ -1,7 +1,7 @@
 ---
 title: "BOT-175 -- The t key renames the conversation on screen and Esc cancels"
 description: "This scenario proves that `t` on the Chat tab opens a title prompt, that `Enter` renames the conversation through the CLI and the pane title follows, that `Esc` closes the prompt with nothing run, and that the key is listed on the status bar and in help."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-175 -- The t key renames the conversation on screen and Esc cancels
@@ -42,7 +42,7 @@ Renaming a session from the screen saves a trip to the CLI. If the prompt ran on
 
 > **No live state.** The world holds its own bots under a throwaway folder, with its own state root, and the identity `local/bots-playbook`.
 
-> **Two executor variants.** Set `VARIANT=stub` for the shipped stand-in executor, which replies `stub done`, or `VARIANT=external` for real `cli-pi` bots on llmgateway `glm-5.3-flash`. The external variant needs the `pi` CLI logged in to llmgateway and network access, and the wording of a real reply is not graded.
+> **Two executor variants.** Set `VARIANT=stub` for the shipped stand-in executor, which replies `stub done`, or `VARIANT=external` for real `cli-pi` bots on opencode-go `deepseek-v4.1-flash`. The external variant needs the `pi` CLI logged in to opencode-go and network access, and the wording of a real reply is not graded.
 
 > **The world.** Three bots: `pb-chat` carries `alias: helper`, `pb-hal` carries `alias: hal` and `pb-plain` carries no alias.
 
@@ -70,7 +70,7 @@ bot() {
   mkdir -p "$W/checkout/bots/$1"
   if [ "$2" = - ]; then A=''; else A="alias: $2\n"; fi
   if [ "$VARIANT" = external ]; then
-    printf -- "---\nid: %s\n${A}trigger: {kind: manual}\nruntime: {kind: cli-pi, model: glm-5.3-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {maxIterations: 1, maxDurationMinutes: 5, timeoutSeconds: 180}\n---\n%b\n" "$1" "$4" > "$W/checkout/bots/$1/BOT.md"
+    printf -- "---\nid: %s\n${A}trigger: {kind: manual}\nruntime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {maxIterations: 1, maxDurationMinutes: 5, timeoutSeconds: 180}\n---\n%b\n" "$1" "$4" > "$W/checkout/bots/$1/BOT.md"
   else
     printf -- "---\nid: %s\n${A}trigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\ndelivery: local-only\n---\n%b\n" "$1" "$3" > "$W/checkout/bots/$1/BOT.md"
   fi

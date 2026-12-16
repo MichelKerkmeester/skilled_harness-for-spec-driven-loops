@@ -32,7 +32,7 @@ const SPEC_FOLDER_PATTERN =
 const NOTE_STATUSES = Object.freeze(['open', 'claimed', 'done']);
 // The runtimes skilled-loop can launch. The CLI refuses any other, so a runtime the wrapper
 // gains has to be added here or prepare refuses the loops that run it.
-const RUNTIMES = Object.freeze(['claude', 'pi', 'opencode', 'codex', 'cursor', 'devin', 'vibe']);
+const RUNTIMES = Object.freeze(['claude', 'pi', 'opencode', 'codex', 'vibe']);
 // A record disarmed for either reason means the operator kept the session going after its
 // hand-over was prepared, so the note it names stopped matching the work.
 const WITHDRAWN_DISARM_REASONS = new Set(['cancelled', 'user-message']);
@@ -51,10 +51,7 @@ const CLAIM_SEED_PREFIX = '[session-handover] claim and continue handoff ';
 const GOAL_FILENAME = 'goal.md';
 // Runtimes whose goal record names the packet the session is bound to; the lookup differs
 // only in how the record is keyed.
-const GOAL_RECORD_RUNTIMES = Object.freeze(['opencode', 'pi', 'devin', 'cursor']);
-// A manual runtime starts its next session under a fresh native id, so the record the sender
-// wrote never matches. The sender leaves its packet in the hand-over variable instead.
-const HANDOVER_GOAL_RUNTIMES = Object.freeze(['devin', 'cursor']);
+const GOAL_RECORD_RUNTIMES = Object.freeze(['opencode', 'pi']);
 // The packet a Claude goal names is read from a bounded tail of the session log first. A log
 // over the cap whose tail holds no goal entry has the bytes before it read in fixed chunks,
 // so a goal anywhere in the log still counts and a long session costs one more pass only
@@ -87,7 +84,6 @@ const MISSING_EVENT_POLICIES = Object.freeze({
 });
 const RUNTIME_SEED_OPTIONS = Object.freeze({
   opencode: '--prompt',
-  devin: '--',
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1064,29 +1060,6 @@ function vibeSessionFolder(sessionId, env) {
   }
 }
 
-// Cursor writes its current model to one config file for every session, so the file is this
-// session's only when it changed after the wrapper launched this hop. Every switch rewrites
-// `model`, while `selectedModel` holds parameters and is rewritten only for a parameterized
-// choice, so its parameters count only while it names the current model. The result is the
-// id or bracketed form `--model` accepts; the auto model has no such id and is left out.
-function cursorSelectedModel(env) {
-  const launchedAt = Number(env?.SKILLED_LOOP_LAUNCHED_AT);
-  if (!Number.isFinite(launchedAt) || launchedAt <= 0) return '';
-  const configPath = path.join(env?.HOME || os.homedir(), '.cursor', 'cli-config.json');
-  if (fs.statSync(configPath).mtimeMs <= launchedAt) return '';
-  const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
-  const modelId = config?.model?.modelId;
-  if (!nonEmptyString(modelId) || modelId === 'default' || config.model.displayModelId === 'auto') {
-    return '';
-  }
-  const selected = config.selectedModel;
-  if (selected?.modelId !== modelId) return modelId;
-  const parameters = (Array.isArray(selected.parameters) ? selected.parameters : [])
-    .filter((entry) => nonEmptyString(entry?.id) && nonEmptyString(entry?.value))
-    .map((entry) => `${entry.id}=${entry.value}`);
-  return parameters.length === 0 ? modelId : `${modelId}[${parameters.join(',')}]`;
-}
-
 function safeDirectory(directory) {
   try {
     return fs.readdirSync(directory);
@@ -1329,8 +1302,7 @@ function handoverLookupSection({ frontmatter, cwd = process.cwd(), now } = {}) {
 /**
  * Find the model and effort the sending session is using now, so the relaunched session can
  * start on them. Claude is read from the last main-chain assistant entry, Codex from the last
- * turn context, and Cursor from a CLI config change made during this hop, whose effort rides
- * inside the model. OpenCode 2 is read from the last assistant message in its session store,
+ * turn context. OpenCode 2 is read from the last assistant message in its session store,
  * model only. Pi hands its values over when it arms. Every reader fails
  * closed, since a hand-over never fails for want of a setting, and an empty string means the
  * value is not proven.
@@ -1355,8 +1327,6 @@ function resolveSessionSettings({ runtime, sessionId, env = process.env } = {}) 
     } else if (runtime === 'codex') {
       const rolloutPath = codexRolloutPath(sessionId, env);
       found = rolloutPath === null ? null : usage.readCodexSettings(rolloutPath);
-    } else if (runtime === 'cursor') {
-      found = { model: cursorSelectedModel(env), effort: '' };
     } else if (runtime === 'opencode') {
       found = usage.readOpenCodeSettings(openCodeDatabasePath(env), sessionId);
     }
@@ -1434,18 +1404,6 @@ function goalHeadlinePackets({ roots, headline }) {
   return [...matches];
 }
 
-// A manual runtime gets a fresh native id, so its own goal record never matches. The sender
-// leaves the packet it worked under in the environment instead, which is accepted only when
-// it is a real packet and only for the runtimes whose next hop is manual.
-function handoverGoalPacket({ runtime, roots, env }) {
-  if (!HANDOVER_GOAL_RUNTIMES.includes(runtime)) return '';
-  const packet = typeof env?.SESSION_HANDOVER_GOAL_PACKET === 'string'
-    ? env.SESSION_HANDOVER_GOAL_PACKET
-    : '';
-  if (packet === '') return '';
-  return goalPacketProblem(packet, roots) === null ? packet : '';
-}
-
 // Vibe keeps no goal record. Its session_start hook renders the goal from the packet the
 // operator named in VIBE_SPEC_FOLDER, or else from the one a claimed note handed over, so the
 // sender carries whichever of the two its own goal came from, in that order.
@@ -1489,7 +1447,7 @@ function resolveGoalPacketResult({
     if (GOAL_RECORD_RUNTIMES.includes(runtime)) {
       const recorded = recordedGoalPacket({ runtime, sessionId, roots });
       if (recorded !== '') return { ...none, packet: recorded };
-      return { ...none, packet: handoverGoalPacket({ runtime, roots, env }) };
+      return none;
     }
     if (runtime === 'vibe') {
       return { ...none, packet: vibeGoalPacket({ roots, env }) };

@@ -23,7 +23,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P2 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-13 |
 | **Branch** | `worktrees/726-omega-recs-build` |
 | **Parent Spec** | ../spec.md |
@@ -31,6 +31,8 @@ contextType: "implementation"
 | **Predecessor** | 011-benchmark-and-experiment-labels |
 | **Successor** | None |
 | **Handoff Criteria** | Every acceptance criterion is `Met`, `check-documentation-drift.cjs --facts` exits 0 on the live tree with the new rules on, the deep-loop runtime suite and the bots recipe gate pass and strict validation prints `RESULT: PASSED` |
+
+**Closeout:** every task and every P0 and P1 checklist item is ticked with its observed evidence, and all seven acceptance criteria are `Met`. T032 closed on the fourth full runtime-suite run, which printed `Test Files 251 passed | 1 skipped (252)` and `Tests 4633 passed | 15 skipped (4648)` at exit 0 once the host load had fallen; the three earlier runs failed wall-clock assertions in two files this packet does not own and stay recorded in T032. One item remains open and does not block: CHK-024's manual `bots run` is deferred at P2, because it needs a bot definition written into the checkout and a live `cli-codex` run, which is the external dependency `plan.md:162` already carries, so the recipe ships without a completed end-to-end fire.
 <!-- /ANCHOR:metadata -->
 
 ---

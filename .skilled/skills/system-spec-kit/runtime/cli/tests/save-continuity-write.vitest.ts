@@ -527,9 +527,7 @@ describe('save writer session_ref', () => {
 
   it.each([
     ['claude', 'transcript_path'],
-    ['devin', 'transcript_file'],
     ['pi', 'live_branch_or_session_log'],
-    ['dsh', 'session_log'],
     ['vibe', 'transcript_path'],
   ])('mints the canonical %s locator kind directly', async (runtime, locatorKind) => {
     await save(LEAF, { recent_action: 'Minted a runtime-specific pointer' }, true, [
@@ -597,15 +595,18 @@ describe('save writer session_ref', () => {
     expect(stderr).toContain('session_ref skipped: session id does not match the continuity shape');
   });
 
-  it('omits the pointer for a known runtime without a locator', async () => {
-    await save(LEAF, { recent_action: 'Cursor has no locator' }, true, [
-      '--session-id', SESSION_ID,
-      '--runtime', 'cursor',
-    ]);
+  it('rejects an unsupported runtime before writing continuity', async () => {
+    const summaryBefore = read(`${LEAF}/implementation-summary.md`);
+    const graphBefore = read(`${LEAF}/graph-metadata.json`);
 
-    expect(continuityBlock(read(`${LEAF}/implementation-summary.md`))).not.toContain('session_ref:');
-    expect(stderr).toContain('session_ref skipped');
-    expect(stderr).toContain('no supported locator');
+    await expect(save(LEAF, { recent_action: 'Unsupported runtime is rejected' }, true, [
+      '--session-id', SESSION_ID,
+      '--runtime', 'unknown-runtime',
+    ])).rejects.toThrow('EXIT:1');
+
+    expect(read(`${LEAF}/implementation-summary.md`)).toBe(summaryBefore);
+    expect(read(`${LEAF}/graph-metadata.json`)).toBe(graphBefore);
+    expect(stderr).toContain('--runtime requires one of: claude, codex, opencode, pi, vibe');
   });
 
   it('ignores a payload-supplied pointer, names it and mints its own', async () => {

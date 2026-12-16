@@ -242,7 +242,7 @@ The projection then removes what a caller must not see:
 - 4,096 bytes cap one inline part description.
 - 128 characters cap a history id, and 512 characters cap a part pointer.
 - A text page returns at most 2,000 UTF-16 code units, and a page boundary never splits a surrogate pair.
-- 66 characters cap a session id after shell quoting. A plain id may run to 64 characters, which covers the 44-character id DSH issues. The runtime's locator schema keeps its own copy of that bound because the runtime builds before this package, and the locator suite fails when the two copies disagree.
+- 66 characters cap a session id after shell quoting. A plain id may run to 64 characters. The locator schema keeps its own copy of that bound because it builds before this package, and the locator suite fails when the two copies disagree.
 - References and continuation handles are reserved before content spends the same budget.
 - A reference lists at most 6 tool names and 12 paths, and counts the rest in `omittedTools` and `omittedFiles`. `load` returns the full lists.
 - Oversized reference metadata collapses to `{ historyId, detailsDeferred: true }`.

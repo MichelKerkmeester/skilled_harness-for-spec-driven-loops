@@ -7,7 +7,7 @@ trigger_phrases:
   - "check convergence decision"
   - "stop allowed stop blocked"
   - "graph-aware loop convergence"
-version: 1.4.8.0
+version: 1.4.9.0
 ---
 
 # convergence.cjs
@@ -60,6 +60,10 @@ The research quality guard `sourceDiversity` reports `insufficient` with `passed
 
 A BLOCKED decision, from a failed review gate, a failed research quality guard (`reasonDetail` `qualityGuardFailed`) or a graph `STOP_BLOCKED`, becomes STOP with `stopReason` `blockedStop` and `reasonDetail` `blockedStreakReached` once the same sorted blocker set, this pass included, has blocked `stuckThreshold` runs in a row (review 2, research 3). `deriveLoopCounters` builds the streak from the `blocked_stop` rows, one per run, ignoring rows at or after `--iteration`. A different set restarts it at 1. A review pass that records a new finding resets it, and so does a research pass with status `insight` or a `newInfoRatio` at or above the convergence threshold. The cap and stuck recovery are checked first, and the stopping pass records no row.
 
+### Verifier Independence Telemetry
+
+Every stop decision carries `telemetry.verifierIndependence`, the tenth `stop_decision` field after `inputs`. It counts the distinct executor identities behind each key and changes no decision. `status` reads `evaluated` when the facts were read and `notEvaluated` when they were not: a failed graph or a FINDING node with no `iteration` leaves the research facts null, and a review call with no dimension facts has nothing to count. `perKey` maps each answered question or reviewed dimension to its identity count, `multiIdentityShare` is the share of keys with two or more identities (`0` when there are no keys), and `singleIdentityKeys` lists the sorted keys with exactly one. An identity is the iteration's executor kind and model written `<kind>:<model>` in lower case, `<kind>` alone when the executor row names no model, and `native` when the iteration has no executor row or the state log does not map it, so a native-only run reads one identity per answer. No guard, gate or `blockedBy` entry reads the block, so the same input without it produces the same decision.
+
 ### Flag Spellings
 
 Flags are read as `--kebab-case`, which the parser turns into camelCase. A few settings also accept a snake_case flag: `--depth_mode`, `--convergence_mode`, `--sliding_window_size` and `--min_observations`. The observation guard turns on with `--observation-threshold-guard` or `--min-observations-guard`, and the improvement-effect trace with `--improvement-effect`, `--improvement-effect-trace` or `--trace-improvement-effect`. Every accepted spelling is listed in `CONVERGENCE_FLAGS`; any other flag, and any positional argument, is an input error.
@@ -78,7 +82,7 @@ The implementation is source-backed and covered by runtime-owned tests under `.s
 
 | File | Layer | Role |
 |---|---|---|
-| `scripts/convergence.cjs` | Runtime | Direct replacement for `deep_loop_graph_convergence`; emits graph decision bindings. `buildStopDecision` holds the `frontier_drained` candidate, the `minIterationsNotReached` floor and the `frontierOpen` veto; `stopDecisionConfig` reads `depthMode`. |
+| `scripts/convergence.cjs` | Runtime | Direct replacement for `deep_loop_graph_convergence`; emits graph decision bindings. `buildStopDecision` holds the `frontier_drained` candidate, the `minIterationsNotReached` floor and the `frontierOpen` veto; `stopDecisionConfig` reads `depthMode`. `iterationIdentities`, `answeredQuestionVerifiers` and `dimensionVerifiers` derive the verifier facts that `buildStopDecision` reports as `telemetry.verifierIndependence`. |
 
 ### Validation And Tests
 

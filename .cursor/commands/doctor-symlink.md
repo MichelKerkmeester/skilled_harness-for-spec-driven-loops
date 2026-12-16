@@ -1,1 +1,0 @@
-../../.skilled/commands/doctor/symlink.md

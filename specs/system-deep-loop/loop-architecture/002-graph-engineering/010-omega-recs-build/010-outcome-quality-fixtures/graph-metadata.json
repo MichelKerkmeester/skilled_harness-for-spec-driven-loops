@@ -3,6 +3,7 @@
   "packet_id": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/010-outcome-quality-fixtures",
   "spec_folder": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/010-outcome-quality-fixtures",
   "parent_id": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build",
+  "status_review_required": true,
   "children_ids": [],
   "manual": {
     "depends_on": [],
@@ -39,7 +40,7 @@
       "scoring"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -47,8 +48,19 @@
       "acceptance-criteria.md",
       "decision-record.md",
       "implementation-summary.md",
+      ".skilled/skills/system-deep-loop/shared/behavior-benchmark/outcome-score.cjs",
+      ".skilled/skills/system-deep-loop/shared/behavior-benchmark/behavior-bench-run.cjs",
+      ".skilled/skills/system-deep-loop/shared/behavior-benchmark/tests/outcome-score.test.cjs",
+      ".skilled/skills/system-deep-loop/shared/behavior-benchmark/tests/outcome-fixtures-selfcheck.test.cjs",
+      ".skilled/skills/system-deep-loop/shared/behavior-benchmark/tests/behavior-bench-run.test.cjs",
+      ".skilled/skills/system-deep-loop/shared/behavior-benchmark/tests/fixtures/fake-leg.js",
+      ".skilled/skills/system-deep-loop/shared/behavior-benchmark/framework.md",
+      ".skilled/skills/system-deep-loop/shared/behavior-benchmark/README.md",
       "tests/README.md",
-      ".skilled/commands/deep/loop.md"
+      ".skilled/skills/system-deep-loop/deep-review/behavior-benchmark/scenarios/RVO-001-planted-defects.md",
+      ".skilled/skills/system-deep-loop/deep-research/behavior-benchmark/scenarios/RSO-001-gold-answer.md",
+      ".skilled/commands/deep/loop.md",
+      "scratch/.gitkeep"
     ],
     "entities": [
       {
@@ -88,15 +100,75 @@
         "source": "derived"
       },
       {
+        "name": "outcome-score.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/shared/behavior-benchmark/outcome-score.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "behavior-bench-run.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/shared/behavior-benchmark/behavior-bench-run.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "outcome-score.test.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/shared/behavior-benchmark/tests/outcome-score.test.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "outcome-fixtures-selfcheck.test.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/shared/behavior-benchmark/tests/outcome-fixtures-selfcheck.test.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "behavior-bench-run.test.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/shared/behavior-benchmark/tests/behavior-bench-run.test.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "fake-leg.js",
+        "kind": "code",
+        "path": ".skilled/skills/system-deep-loop/shared/behavior-benchmark/tests/fixtures/fake-leg.js",
+        "source": "derived"
+      },
+      {
+        "name": "framework.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/shared/behavior-benchmark/framework.md",
+        "source": "derived"
+      },
+      {
         "name": "README.md",
         "kind": "doc",
-        "path": "tests/README.md",
+        "path": ".skilled/skills/system-deep-loop/shared/behavior-benchmark/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "RVO-001-planted-defects.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/deep-review/behavior-benchmark/scenarios/RVO-001-planted-defects.md",
+        "source": "derived"
+      },
+      {
+        "name": "RSO-001-gold-answer.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/deep-research/behavior-benchmark/scenarios/RSO-001-gold-answer.md",
         "source": "derived"
       },
       {
         "name": "loop.md",
         "kind": "doc",
         "path": ".skilled/commands/deep/loop.md",
+        "source": "derived"
+      },
+      {
+        "name": ".gitkeep",
+        "kind": "file",
+        "path": "scratch/.gitkeep",
         "source": "derived"
       },
       {
@@ -134,71 +206,11 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Pattern Opt",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Data Flow The",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Current Role",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Open Questions",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Research Context",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The behavior benchmark scores five dimensions and all five are process: D1 checks the interaction, D2 the presentation markers, D3 delegation, D4 terminal state and artifact presence and D5 latency [SOURCE: .skilled/skills/system-deep-loop/shared/behavior-benchmark/framework.md:150-199]",
     "created_at": "2026-12-13T06:28:34Z",
-    "last_save_at": "2026-12-13T11:21:21.278Z",
+    "last_save_at": "2026-12-15T10:16:27.255Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -209,14 +221,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:c10161db491d887d8501369dba567429237e6ddd1f5e19bf9642641bfc2f5b60",
+    "source_fingerprint": "sha256:6390434d478ae05025234aceb0aee06d83cacebacf07dad00e28b561c9b87a73",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "5bf2caf8546f7325624bb0ec52ff6dbf722b250092a1b6c5efd4b90a234e5030",
-      "plan.md": "576702033d38aa14e9d1d5ae9a5f9482ecc71f9e458f5bf5969ad59d9274c55b",
-      "tasks.md": "5aac2ce4ba250d28d44b87beb9113fb5baf0cd176e891a7c071787d1e9cf6c52",
-      "decision-record.md": "49579ab470b5f93bb4dd967adc9dfb04dc9209e12bb71d5abba1d704d46de20d",
-      "implementation-summary.md": "d6975385f35ffa4406c3fbc0288bbe36210dbbb9cfa91fd94e7209be379db7b9"
+      "spec.md": "06c437ca05e7a88888779934cfa90b58108d6ab102bb54cda48669346b45e4d7",
+      "plan.md": "842ee66112b24bf82ab116047eb9a137a125a75ce5b12eb4ebd708255e12d292",
+      "tasks.md": "69abd7034deab790fef0c4d71bd566baa9691c2fe057efa76d554648edc62f58",
+      "decision-record.md": "dc240750a12409afe7948bc7bdaac2fbaa32c6e31b7c87c60f6b28e7d649a655",
+      "implementation-summary.md": "9ef4f748306432450018298de8100f13693c7666b539a8137929d40a37cb19cd"
     },
     "last_active_at": null
   }

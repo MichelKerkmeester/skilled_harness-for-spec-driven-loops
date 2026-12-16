@@ -40,7 +40,6 @@ describe('system_skill_advisor decommission invariants', () => {
     const jsonRoots: ReadonlyArray<readonly [string, string]> = [
       ['opencode.json', 'mcp'],
       ['.claude/mcp.json', 'mcpServers'],
-      ['.cursor/mcp.json', 'mcpServers'],
       ['.pi/mcp.json', 'mcpServers'],
     ];
 

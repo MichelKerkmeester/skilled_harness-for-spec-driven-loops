@@ -723,24 +723,6 @@ test('restore recreates a removed file and deletes a file the run created', (t) 
   assert.equal(existsInside(dir, manifest.root_file), false, 'the created file is removed again');
 });
 
-test('restore removes the folders a run created and keeps a folder that was already there', (t) => {
-  const fresh = composeTree(t, 'claude-only');
-  const freshApplied = planAndApply(fresh).applied;
-  assert.equal(freshApplied.code, 0, `${freshApplied.err}${freshApplied.out}`);
-  const freshRestored = run(['restore', `--run=${trackBackup(t, freshApplied.out)}`, '--root', fresh], { input: 'yes\n' });
-  assert.equal(freshRestored.code, 0, `${freshRestored.err}${freshRestored.out}`);
-  assert.equal(existsInside(fresh, '.cursor'), false, 'a folder the run created is gone after the restore');
-
-  const kept = composeTree(t, 'claude-only');
-  fs.mkdirSync(path.join(kept, '.cursor'));
-  const keptApplied = planAndApply(kept).applied;
-  assert.equal(keptApplied.code, 0, `${keptApplied.err}${keptApplied.out}`);
-  const keptRestored = run(['restore', `--run=${trackBackup(t, keptApplied.out)}`, '--root', kept], { input: 'yes\n' });
-  assert.equal(keptRestored.code, 0, `${keptRestored.err}${keptRestored.out}`);
-  assert.equal(existsInside(kept, '.cursor'), true, 'an empty folder that predates the run stays');
-  assert.equal(existsInside(kept, '.cursor/rules'), false, 'the folder the run made inside it is gone');
-});
-
 test('restore refuses a record whose root is not the one it runs against', (t) => {
   const dir = composeTree(t, 'foreign');
   const applied = planAndApply(dir).applied;
@@ -826,7 +808,7 @@ test('every written path is inside the allowlist and a path outside it is refuse
   assert.doesNotThrow(() => embed.assertWritable(dir, manifest.root_file));
   assert.throws(() => embed.assertWritable(dir, '.skilled/repo-rules/scope-discipline.md'), /allowlist/u);
   assert.throws(() => embed.assertWritable(dir, '../outside-the-root.md'), /outside/u);
-  assert.throws(() => embed.assertWritable(dir, '.cursorrules'), /allowlist/u);
+  assert.throws(() => embed.assertWritable(dir, '.gitignore'), /allowlist/u);
 });
 
 // A root document that is a link is the one shape where writing would change a file this
@@ -842,24 +824,6 @@ test('a symlinked root document is refused', (t) => {
   assert.equal(refused.code, 2, refused.out);
   assert.match(refused.err, /symlink/u);
   assert.equal(fs.readFileSync(target, 'utf8'), shared, 'the linked file is untouched');
-});
-
-// The mirror is a write target too, so a link at its path is the same hazard as one at the
-// root document: the write would land on a file this repository does not own.
-test('a symlinked Cursor mirror is refused and its target is untouched', (t) => {
-  const dir = composeTree(t, 'foreign');
-  const ci = path.join(dir, '.github/ci.yml');
-  const ciText = 'name: ci\non: push\n';
-  fs.mkdirSync(path.dirname(ci), { recursive: true });
-  fs.writeFileSync(ci, ciText, 'utf8');
-  fs.mkdirSync(path.join(dir, '.cursor/rules'), { recursive: true });
-  fs.symlinkSync('../../.github/ci.yml', path.join(dir, '.cursor/rules/repo-local.md'));
-
-  const refused = plan(dir);
-  assert.equal(refused.code, 2, `${refused.out}${refused.err}`);
-  assert.match(refused.err, /\.cursor\/rules\/repo-local\.md is a symlink/u, 'the refusal names the link');
-  assert.match(refused.err, /\.\.\/\.\.\/\.github\/ci\.yml/u, 'and the file it points at');
-  assert.equal(fs.readFileSync(ci, 'utf8'), ciText, 'the linked CI file is untouched');
 });
 
 test('.codex/AGENTS.md is folded into the block and then removed', (t) => {
@@ -999,32 +963,9 @@ test('a surviving router is left alone and is not a target', (t) => {
   assert.equal(readInside(dir, 'REPO RULES.md'), router, 'the router is byte for byte what it was');
 });
 
-// ─────────────────────────────────────────────────────────────────────────────
-// 15. THE CURSOR MIRROR
-// ─────────────────────────────────────────────────────────────────────────────
-
-test('.cursor/rules/repo-local.md exists exactly when the block carries content', (t) => {
-  const empty = composeTree(t, 'absent');
-  const emptyApplied = planAndApply(empty).applied;
-  trackBackup(t, emptyApplied.out);
-  assert.equal(emptyApplied.code, 0, `${emptyApplied.err}${emptyApplied.out}`);
-  assert.equal(existsInside(empty, manifest.root_file), true, 'the template arrives');
-  assert.equal(existsInside(empty, '.cursor/rules/repo-local.md'), false, 'an empty block has nothing to mirror');
-  assert.equal(existsInside(empty, 'REPO RULES.md'), false, 'the retired router is never created');
-
-  const carried = composeTree(t, 'foreign');
-  const carriedApplied = planAndApply(carried).applied;
-  trackBackup(t, carriedApplied.out);
-  assert.equal(carriedApplied.code, 0, `${carriedApplied.err}${carriedApplied.out}`);
-  const mirror = readInside(carried, '.cursor/rules/repo-local.md');
-  assert.match(mirror, /^---\nalwaysApply: true\n---\n/u);
-  for (const line of trimmedLines(blockIn(readInside(carried, manifest.root_file)))) {
-    assert.ok(mirror.includes(line), `${line} reaches the mirror`);
-  }
-});
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 16. THE MARKER LINE, AND THE PROOF THAT READS THE DOCUMENT'S OWN LINES
+// 15. THE MARKER LINE, AND THE PROOF THAT READS THE DOCUMENT'S OWN LINES
 // ─────────────────────────────────────────────────────────────────────────────
 
 // A sentence that quotes both markers is how a repository documents the block. Reading
@@ -1120,7 +1061,7 @@ test('a document carrying two blocks is refused by name, not as dropped lines', 
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 17. A CARRIED LINE IS CARRIED VERBATIM
+// 16. A CARRIED LINE IS CARRIED VERBATIM
 // ─────────────────────────────────────────────────────────────────────────────
 
 // The proof compares lines trimmed because a composition may re-place them; the write is
@@ -1146,7 +1087,7 @@ test('a carried line keeps its leading whitespace', (t) => {
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 18. THE DRY RUN AND THE BACKUP DIRECTORY
+// 17. THE DRY RUN AND THE BACKUP DIRECTORY
 // ─────────────────────────────────────────────────────────────────────────────
 
 // An operator passing --dry-run to stay safe gets an answer, not a write.

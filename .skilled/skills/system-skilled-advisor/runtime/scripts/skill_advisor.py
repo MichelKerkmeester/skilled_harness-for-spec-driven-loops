@@ -2283,7 +2283,6 @@ PHRASE_INTENT_BOOSTERS = {
     "detect project stack automatically": [("sk-code", 1.6)],
     "opencode review": [("sk-code", 0.4)],
     "claude code review": [("sk-code", 0.4)],
-    "openscale api key": [("system-cli-orchestration", 2.5)],
     # --- Copilot CLI cross-AI orchestration ---
     # --- Prompt Improver: prompt engineering and enhancement ---
     "improve my prompt": [("sk-prompt", 2.5)],
@@ -2484,7 +2483,7 @@ GENERATED_COMMAND_BRIDGES = {
     "command-doctor-env": {
         "description": "",
         "slash_markers": ["/doctor:env list"],
-        "lead_phrases": ["check my environment variables"],
+        "lead_phrases": ["check my environment variables", "change a setting", "change my setting", "change an environment variable", "change a config value", "change session handover threshold", "change my session handover threshold", "change a preference", "change a skill setting"],
         "inventory_id": "command-doctor-env",
         "command": "/doctor:env",
         "skill_id": "system-skilled-doctor",

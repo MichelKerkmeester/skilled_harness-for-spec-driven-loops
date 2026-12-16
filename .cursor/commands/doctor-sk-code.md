@@ -1,1 +1,0 @@
-../../.skilled/commands/doctor/sk-code.md

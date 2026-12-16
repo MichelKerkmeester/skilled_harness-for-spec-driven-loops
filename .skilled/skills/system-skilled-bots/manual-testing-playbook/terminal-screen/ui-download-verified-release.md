@@ -1,7 +1,7 @@
 ---
 title: "BOT-182 -- bots ui --download installs a verified release binary after a typed yes, and refuses a tampered one with nothing installed"
 description: "This scenario proves that bots ui --download, at a real terminal, names what it will download, check and install, reads a typed yes, installs the binary only when the release speaks the CLI's contract, its SHA-256 matches the release manifest and gh attestation verify ties it to the release workflow, refuses a tampered binary, a failed attestation and a missing gh with nothing installed, and refuses without a terminal."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-182 -- bots ui --download installs a verified release binary after a typed yes, and refuses a tampered one with nothing installed
@@ -40,7 +40,7 @@ A host without cargo could not run the screen. The download is a supply chain st
 
 > **Recursion guard.** The command line of `bots run`, `bots drain` and `bots chat` must never contain an executor word: `claude`, `codex`, `opencode` or `vibe`. The runner's recursion guard reads the command lines of every ancestor process and fails the run on a match; `bots run` reports that with exit 3, while `bots drain` and `bots chat` report it as a failed run and never exit 3. Start the block in bash from a plain terminal or a detached tmux session with a clean environment, never from inside an AI runtime session, and record a refusal as a SKIP with its blocker.
 
-> **Two executors.** Run the block once as it stands (`VARIANT=stub`), where `pbots` puts the shipped test executor first on PATH so `runtime: {kind: cli-codex}` answers `stub done` without a model, and once with `VARIANT=external`, where `mkbot` gives the bot `runtime: {kind: cli-pi, model: glm-5.3-flash}` and `sandbox: read-only` and the last run is one short model call. The download steps are the same in both. The external run keeps `HOME`, because `pi` reads its llmgateway login from there. Its two checks must print a path and `1`, or the external run is a SKIP naming the missing login. Judge a live run by its output text, never by an exit code alone, and never grade the wording of a model's reply.
+> **Two executors.** Run the block once as it stands (`VARIANT=stub`), where `pbots` puts the shipped test executor first on PATH so `runtime: {kind: cli-codex}` answers `stub done` without a model, and once with `VARIANT=external`, where `mkbot` gives the bot `runtime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}` and `sandbox: read-only` and the last run is one short model call. The download steps are the same in both. The external run keeps `HOME`, because `pi` reads its opencode-go login from there. Its two checks must print a path and `1`, or the external run is a SKIP naming the missing login. Judge a live run by its output text, never by an exit code alone, and never grade the wording of a model's reply.
 
 > **macOS only.** A release carries macOS binaries, and the block types the yes through `/usr/bin/expect`. On another host, or with no `expect`, record a SKIP naming the blocker.
 
@@ -103,8 +103,8 @@ BOTS_UI_RELEASE_URL="$W/rel" "$NODE" "$BOTS_CLI" ui --download --repo "$W/checko
 mkdir -p "$W/checkout/bots/pb-ui"
 if [ "$VARIANT" = external ]; then
   command -v pi; echo "pi: exit=$?"
-  pi --list-models glm-5.3-flash 2>/dev/null | grep -c '^llmgateway'; echo "models: exit=$?"
-  printf -- '---\nid: pb-ui\ntrigger: {kind: manual}\nruntime: {kind: cli-pi, model: glm-5.3-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {timeoutSeconds: 120}\n---\nReply with the single word ready and nothing else. Do not ask a question, run tools or edit files.\n' > "$W/checkout/bots/pb-ui/BOT.md"
+  pi --list-models deepseek-v4.1-flash 2>/dev/null | grep -c '^opencode-go'; echo "models: exit=$?"
+  printf -- '---\nid: pb-ui\ntrigger: {kind: manual}\nruntime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {timeoutSeconds: 120}\n---\nReply with the single word ready and nothing else. Do not ask a question, run tools or edit files.\n' > "$W/checkout/bots/pb-ui/BOT.md"
   pbots() { PATH="$(dirname "$NODE"):$(dirname "$(command -v pi)"):/usr/bin:/bin" "$NODE" "$BOTS_CLI" "$@" --repo "$W/checkout" --skilled-tree "$W/skilled"; }
 else
   printf -- '---\nid: pb-ui\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\ndelivery: local-only\n---\nAnswer in one line.\n' > "$W/checkout/bots/pb-ui/BOT.md"
@@ -137,7 +137,7 @@ The offer lines, the verified line with its exit, the gh call, the installed ver
 
 - **Pass**: the verified and attested binary installs and answers its version, gh is asked with the repository, the release workflow and `refs/heads/main`, the tampered binary, the failed attestation and the missing gh each refuse with exit 4 and nothing written, the no-terminal run is refused, and the bot run completes.
 - **Fail**: a typed yes reads as no or fails with `EAGAIN`, a binary installs without gh verifying it, a refusal writes a file, gh is asked about a tampered binary, or the bot run fails.
-- **Skip**: only when `node`, `git` or `expect` is missing or the host is not macOS, when a real `gh` sits in `/usr/bin` or `/bin` so the missing-gh step cannot run, or for `VARIANT=external` when `pi` is not on `PATH` or lists no `llmgateway` row for `glm-5.3-flash`, or when the recursion guard refuses the run, naming the blocker.
+- **Skip**: only when `node`, `git` or `expect` is missing or the host is not macOS, when a real `gh` sits in `/usr/bin` or `/bin` so the missing-gh step cannot run, or for `VARIANT=external` when `pi` is not on `PATH` or lists no `opencode-go` row for `deepseek-v4.1-flash`, or when the recursion guard refuses the run, naming the blocker.
 
 ### Failure Triage
 

@@ -38,9 +38,7 @@ function approve() {
 // truthy non-string in an earlier field would suppress a valid string in a
 // later one and still resolve to undefined. This picks the first field that
 // is actually a non-blank string, confirmed-canonical field first, so a
-// partial/malformed payload never silently masks a real alias. Cursor's own
-// task-dispatch-guard.mjs forwards its payload into this file unchanged, so
-// this fix covers both runtimes.
+// partial/malformed payload never silently masks a real alias.
 function firstNonBlankString(...candidates) {
   for (const candidate of candidates) {
     if (typeof candidate === 'string' && candidate.trim().length > 0) return candidate;

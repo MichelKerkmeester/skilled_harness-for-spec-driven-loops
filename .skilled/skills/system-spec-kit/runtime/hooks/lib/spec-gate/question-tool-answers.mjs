@@ -116,44 +116,6 @@ export function codexQuestionAnswers(toolInput, toolResponse) {
   }));
 }
 
-const DEVIN_ANSWER_PREFIX = 'User answered your questions:';
-
-function devinAnswerText(value) {
-  if (!isObject(value) || value.skipped === true || !Array.isArray(value.selected)) return '';
-  const custom = textOf(value.custom_text);
-  return value.selected
-    .filter((label) => typeof label === 'string' && label)
-    .map((label) => (label === 'Other' && custom ? custom : label))
-    .join(', ');
-}
-
-// The result text carries the answer map after a fixed first line; a refused
-// call carries prose instead and yields nothing.
-function devinAnswerMap(toolInput, toolResponse) {
-  const output = textOf(objectOf(toolResponse)?.output);
-  if (output.startsWith(DEVIN_ANSWER_PREFIX)) {
-    const newline = output.indexOf('\n');
-    const parsed = newline === -1 ? null : objectOf(output.slice(newline + 1));
-    if (parsed) return parsed;
-  }
-  const inputAnswers = objectOf(toolInput)?.answers;
-  return isObject(inputAnswers) ? inputAnswers : null;
-}
-
-/**
- * Devin `ask_user_question`: the answer map is keyed by question text, each
- * value `{ selected: [<label>], custom_text?, skipped }`.
- */
-export function devinQuestionAnswers(toolInput, toolResponse) {
-  const answers = devinAnswerMap(toolInput, toolResponse);
-  if (!answers) return [];
-  return compact(questionsOf(toolInput).map((item) => {
-    const question = textOf(item?.question);
-    if (!question || !Object.hasOwn(answers, question)) return null;
-    return pair(question, devinAnswerText(answers[question]), item);
-  }));
-}
-
 /**
  * OpenCode `question`: `output.metadata.answers` is one label list per
  * question, in the order asked.
@@ -187,28 +149,6 @@ export function piQuestionAnswers(toolName, toolInput, details) {
     if (answer.kind === 'option' || answer.kind === 'custom') return pair(question, textOf(answer.answer), item);
     return null;
   }));
-}
-
-function dshAnswerText(answer) {
-  const labels = Array.isArray(answer?.selected)
-    ? answer.selected.filter((label) => typeof label === 'string' && label)
-    : [];
-  if (typeof answer?.custom === 'string' && answer.custom.trim()) labels.push(answer.custom);
-  return labels.join(', ');
-}
-
-/**
- * DSH `ask_user_question`: answers are keyed by question id, as
- * `{ answers: [{ id, selected: [<label>], custom? }] }`; a timed question
- * reports `pending` until a later reply answers it.
- */
-export function dshQuestionAnswers(args, value) {
-  const result = objectOf(value);
-  if (!result || result.pending === true || !Array.isArray(result.answers)) return [];
-  const byId = new Map(questionsOf(args)
-    .filter((item) => typeof item?.id === 'string')
-    .map((item) => [item.id, item]));
-  return compact(result.answers.map((answer) => pair(byId.get(answer?.id)?.question, dshAnswerText(answer), byId.get(answer?.id))));
 }
 
 /**

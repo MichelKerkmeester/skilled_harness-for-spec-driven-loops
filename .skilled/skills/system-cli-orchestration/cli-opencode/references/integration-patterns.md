@@ -10,7 +10,7 @@ trigger_phrases:
   - "opencode run hang non-interactive"
 importance_tier: important
 contextType: implementation
-version: 1.4.21.0
+version: 1.4.22.0
 ---
 
 # OpenCode CLI - Integration Patterns
@@ -82,14 +82,14 @@ Memory epilogue: include MEMORY_HANDBACK delimiters at the end of the response s
 ```bash
 cd "$REPO_ROOT" && opencode run \
   --standalone \
-  -m openscale/deepseek/deepseek-v4.1-flash#max \
+  -m opencode-go/deepseek-v4.1-flash#max \
   --format json \
   "<prompt-from-template>" </dev/null 2>&1
 ```
 
 The effort level rides the model id as `#max`, and the working directory moves into the `cd`. On OpenCode 2.0.32, `--agent <slug>` runs the session as that agent, and an unknown slug exits 1.
 
-OpenCode 2.0.32 listed no `opencode-go` provider on this machine (2.3.2 listed `opencode-go/` ids on 2026-11-19), so confirm that `opencode models --standalone` lists the `<provider>/` prefix of the model you pass to `-m` first (a 2.0.32 run used `llmgateway/deepseek-v4.1-flash-1017#max`).
+OpenCode 2.0.32 listed no `opencode-go` provider on this machine (2.3.2 listed `opencode-go/` ids on 2026-11-19), so confirm that `opencode models --standalone` lists the `<provider>/` prefix of the model you pass to `-m` first (a 2.0.32 run used `opencode-go/deepseek-v4.1-flash#max`).
 
 ### Why it matters
 
@@ -147,7 +147,7 @@ Success criteria:
 # Start a headless server with `opencode serve`, then dispatch into it
 cd "$REPO_ROOT" && opencode run \
   --server http://127.0.0.1:4096 \
-  -m openscale/deepseek/deepseek-v4.1-flash#max \
+  -m opencode-go/deepseek-v4.1-flash#max \
   --format json \
   "<prompt-from-template>" </dev/null 2>&1
 ```
@@ -207,7 +207,7 @@ Memory epilogue: include MEMORY_HANDBACK delimiters at the end so the calling ru
 ```bash
 cd "$REPO_ROOT" && opencode run \
   --standalone \
-  -m openscale/deepseek/deepseek-v4.1-flash#max \
+  -m opencode-go/deepseek-v4.1-flash#max \
   --format json \
   "<prompt-from-template>" </dev/null 2>&1
 ```
@@ -335,7 +335,7 @@ opencode run -m <provider/model>#max "<prompt>" </dev/null > stdout 2> stderr
 ```bash
 timeout 720 opencode run \
   --standalone \
-  -m openscale/deepseek/deepseek-v4.1-flash#max \
+  -m opencode-go/deepseek-v4.1-flash#max \
   --auto \
   "$(cat prompt.md)" \
   </dev/null \

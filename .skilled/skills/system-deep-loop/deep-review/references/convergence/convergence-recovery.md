@@ -8,7 +8,7 @@ trigger_phrases:
   - "graph aware review convergence"
 importance_tier: normal
 contextType: implementation
-version: 1.11.3.0
+version: 1.11.5.0
 ---
 
 # Deep Review Convergence Recovery and Reporting

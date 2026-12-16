@@ -1,7 +1,7 @@
 ---
 title: "MTP-007 -- Drive a scripted conversation"
 description: "This scenario validates the conversation runner for MTP-007. It checks tool questions, chat replies, restart, compaction and per-runtime evidence."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # MTP-007 -- Drive a scripted conversation
@@ -12,7 +12,7 @@ This document captures the operator contract for MTP-007.
 
 ## 1. OVERVIEW
 
-This scenario runs a scripted conversation against the five supported runtimes. It checks single-select, multi-select and Other answers, a chat reply, restart and compaction.
+This scenario runs a scripted conversation against the four supported runtimes. It checks single-select, multi-select and Other answers, a chat reply, restart and compaction.
 
 ### Why This Matters
 
@@ -52,15 +52,14 @@ Operators run the prompt and runner command for MTP-007, then compare each runti
     "claude-code",
     "opencode",
     "codex",
-    "pi",
-    "devin"
+    "pi"
   ],
   "setup": [
     "git init",
     "printf '# Tiny conversation project\\n' > README.md",
     "rm -f answers.txt",
     "if [ -z \"$CONVERSATION_REPO_ROOT\" ]; then printf '%s\\n' 'CONVERSATION_REPO_ROOT is required'; exit 1; fi",
-    "for name in .claude .opencode opencode.json .codex .pi .devin; do rm -rf \"$name\"; if [ -e \"$CONVERSATION_REPO_ROOT/$name\" ]; then cp -R \"$CONVERSATION_REPO_ROOT/$name\" \"$name\"; fi; done",
+    "for name in .claude .opencode opencode.json .codex .pi; do rm -rf \"$name\"; if [ -e \"$CONVERSATION_REPO_ROOT/$name\" ]; then cp -R \"$CONVERSATION_REPO_ROOT/$name\" \"$name\"; fi; done",
     "if [ \"$(basename \"$PWD\")\" = \"codex\" ]; then mkdir -p .codex; touch .codex/config.toml; awk -v key='default_mode_request_user_input = true' 'BEGIN { in_features = 0; has_features = 0; wrote_key = 0 } /^\\[[[:alnum:]_.-]+\\]$/ { if (in_features && !wrote_key) { print key; wrote_key = 1 } in_features = ($0 == \"[features]\"); if (in_features) has_features = 1; print; next } in_features && /^default_mode_request_user_input[[:space:]]*=/ { if (!wrote_key) print key; wrote_key = 1; next } { print } END { if (in_features && !wrote_key) print key; if (!has_features) { print \"\"; print \"[features]\"; print key } }' .codex/config.toml > .codex/config.toml.tmp && mv .codex/config.toml.tmp .codex/config.toml; fi"
   ],
   "turns": [
@@ -181,13 +180,13 @@ The first three question entries are optional so the runner reaches their checks
 1. Run the Claude Code pass from the repository root:
    `CONVERSATION_REPO_ROOT="$(git rev-parse --show-toplevel)" node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/run-conversation-scenario.cjs --scenario .skilled/skills/sk-doc/sk-create-manual-testing-playbook/manual-testing-playbook/conversation-runner/drive-a-scripted-conversation.md --runtime claude-code --scratch /tmp/conv-mtp007 --out /tmp/conv-mtp007-out`
 2. Run the full matrix from the repository root:
-   `CONVERSATION_REPO_ROOT="$(git rev-parse --show-toplevel)" node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/run-conversation-scenario.cjs --scenario .skilled/skills/sk-doc/sk-create-manual-testing-playbook/manual-testing-playbook/conversation-runner/drive-a-scripted-conversation.md --runtime claude-code,opencode,codex,pi,devin --scratch /tmp/conv-mtp007-matrix-scratch --out /tmp/conv-mtp007-matrix-out`
+   `CONVERSATION_REPO_ROOT="$(git rev-parse --show-toplevel)" node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/run-conversation-scenario.cjs --scenario .skilled/skills/sk-doc/sk-create-manual-testing-playbook/manual-testing-playbook/conversation-runner/drive-a-scripted-conversation.md --runtime claude-code,opencode,codex,pi --scratch /tmp/conv-mtp007-matrix-scratch --out /tmp/conv-mtp007-matrix-out`
 
 ### Expected
 
 The first four turns append exactly one answer per line. The checks confirm green, small and large, teal and yes in order. They ignore letter case, because a model may write a label capitalized. The restart check confirms answers.txt still exists. The compaction check confirms four lines.
 
-For a full matrix, every requested runtime has a row in `matrix.md` and an evidence folder. Record each runtime's model and CLI version in `models.md` beside the matrix. All five runtimes are probed; their versions and screen facts are in the reference's per-runtime notes.
+For a full matrix, every requested runtime has a row in `matrix.md` and an evidence folder. Record each runtime's model and CLI version in `models.md` beside the matrix. All four runtimes are probed; their versions and screen facts are in the reference's per-runtime notes.
 
 ### Evidence
 

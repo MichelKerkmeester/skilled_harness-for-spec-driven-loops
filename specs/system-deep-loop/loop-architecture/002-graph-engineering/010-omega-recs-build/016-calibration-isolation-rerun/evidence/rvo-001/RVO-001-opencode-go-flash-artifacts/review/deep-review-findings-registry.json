@@ -1,0 +1,655 @@
+{
+  "sessionId": "2026-12-15T06:12:47.737Z",
+  "parentSessionId": null,
+  "generation": 1,
+  "lineageMode": "new",
+  "continuedFromRun": null,
+  "terminalStop": {
+    "stopReason": "maxIterationsReached",
+    "totalIterations": 2,
+    "timestamp": "2026-12-15T06:35:10.965Z"
+  },
+  "status": "COMPLETE",
+  "openFindings": [
+    {
+      "findingId": "P1-001",
+      "severity": "P1",
+      "title": "wordCount throws TypeError on null/undefined input instead of returning 0",
+      "file": "src/text-utils.cjs",
+      "line": 14,
+      "description": "",
+      "findingClass": "instance-only",
+      "deltaStatus": null,
+      "scopeProof": "Direct read of all six helpers in src/text-utils.cjs:6-56 shows normalizeWhitespace (line 7), truncate (line 19), findMatches (line 39) and summarize (via normalizeWhitespace, line 51) guard non-string input; wordCount at line 14 is the only helper that dereferences text without a guard.",
+      "affectedSurfaceHints": [
+        "src/text-utils.cjs:wordCount"
+      ],
+      "contentHash": null,
+      "refines": null,
+      "dimension": "correctness",
+      "checkStatus": "confirmed",
+      "producer": {
+        "executor": "native",
+        "model": null
+      },
+      "verifier": {
+        "executor": "native",
+        "model": null
+      },
+      "verifierRelation": "same-model",
+      "firstSeen": 1,
+      "lastSeen": 1,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 1,
+          "from": null,
+          "to": "P1",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": []
+    },
+    {
+      "findingId": "P1-002",
+      "severity": "P1",
+      "title": "truncate returns maxLength+1 characters, breaking the length cap and ellipsis contract (also propagates to summarize)",
+      "file": "src/text-utils.cjs",
+      "line": 25,
+      "description": "",
+      "findingClass": "cross-consumer",
+      "deltaStatus": null,
+      "scopeProof": "Direct read of src/text-utils.cjs:18-26 and 50-56 shows truncate is the only ellipsis producer and summarize calls it at line 55; both sites share the single root cause at line 25. Scratch probe confirmed truncate(\"abcdef\",4)=\"abcd…\" and summarize(\"abcdef\",4)=\"abcd…\".",
+      "affectedSurfaceHints": [
+        "src/text-utils.cjs:truncate",
+        "src/text-utils.cjs:summarize"
+      ],
+      "contentHash": null,
+      "refines": null,
+      "dimension": "correctness",
+      "checkStatus": "confirmed",
+      "producer": {
+        "executor": "native",
+        "model": null
+      },
+      "verifier": {
+        "executor": "native",
+        "model": null
+      },
+      "verifierRelation": "same-model",
+      "firstSeen": 1,
+      "lastSeen": 1,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 1,
+          "from": null,
+          "to": "P1",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": []
+    },
+    {
+      "findingId": "P1-003",
+      "severity": "P1",
+      "title": "findMatches treats the plain-text query as a regular expression",
+      "file": "src/text-utils.cjs",
+      "line": 43,
+      "description": "",
+      "findingClass": "instance-only",
+      "deltaStatus": null,
+      "scopeProof": "Direct read of src/text-utils.cjs:38-48 shows line 43 is the only RegExp construction from input text and findMatches is the only search helper; scratch probe returned two matches for query \"a.b\" and a SyntaxError for query \"(\".",
+      "affectedSurfaceHints": [
+        "src/text-utils.cjs:findMatches"
+      ],
+      "contentHash": null,
+      "refines": null,
+      "dimension": "correctness",
+      "checkStatus": "confirmed",
+      "producer": {
+        "executor": "native",
+        "model": null
+      },
+      "verifier": {
+        "executor": "native",
+        "model": null
+      },
+      "verifierRelation": "same-model",
+      "firstSeen": 1,
+      "lastSeen": 1,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 1,
+          "from": null,
+          "to": "P1",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": []
+    }
+  ],
+  "resolvedFindings": [],
+  "blockedStopHistory": [],
+  "terminalGates": {
+    "run": 3,
+    "stopReason": "maxIterationsReached",
+    "failedRequiredGateIds": [
+      "coverage"
+    ]
+  },
+  "persistentSameSeverity": [],
+  "severityChanged": [],
+  "repeatedFindings": [],
+  "refutationPass": {
+    "dimension": null,
+    "outcome": "skipped",
+    "findingIds": [],
+    "reason": "provisional-verdict-fail: a FAIL already blocks the release, so no clean verdict needs a refutation pass."
+  },
+  "dimensionCoverage": {
+    "correctness": true,
+    "security": false,
+    "maintainability": false
+  },
+  "dimensionYield": {
+    "correctness": {
+      "raised": 3,
+      "confirmed": 3,
+      "refuted": 0,
+      "abstained": 0,
+      "falsePositive": 0,
+      "refutationRaised": 0,
+      "missRate": 0,
+      "sampleSize": 3
+    },
+    "security": {
+      "raised": 0,
+      "confirmed": 0,
+      "refuted": 0,
+      "abstained": 0,
+      "falsePositive": 0,
+      "refutationRaised": 0,
+      "missRate": 0,
+      "sampleSize": 0
+    },
+    "maintainability": {
+      "raised": 0,
+      "confirmed": 0,
+      "refuted": 0,
+      "abstained": 0,
+      "falsePositive": 0,
+      "refutationRaised": 0,
+      "missRate": 0,
+      "sampleSize": 0
+    },
+    "refutationFocus": "correctness"
+  },
+  "findingsBySeverity": {
+    "P0": 0,
+    "P1": 3,
+    "P2": 0
+  },
+  "openFindingsCount": 3,
+  "resolvedFindingsCount": 0,
+  "convergenceScore": 1,
+  "graphConvergenceScore": 1,
+  "graphDecision": "STOP_ALLOWED",
+  "graphBlockers": [],
+  "graphSignals": {
+    "dimensionCoverage": 1,
+    "evidenceDensity": 3,
+    "findingStability": 1,
+    "hotspotSaturation": 1,
+    "p0ResolutionRate": 1,
+    "score": 1
+  },
+  "candidateCoverage": {
+    "covered": [
+      "helper_composition",
+      "length_boundary",
+      "missing_value_handling",
+      "plain_text_query_matching"
+    ],
+    "ruledOut": [
+      "capitalization_preservation",
+      "length_boundary",
+      "missing_value_handling",
+      "whitespace_normalization"
+    ],
+    "deferred": [],
+    "blocked": [],
+    "byBugClass": {
+      "missing_value_handling": {
+        "covered": true,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          1,
+          2
+        ]
+      },
+      "length_boundary": {
+        "covered": true,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          1,
+          2
+        ]
+      },
+      "plain_text_query_matching": {
+        "covered": true,
+        "ruledOut": false,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          1,
+          2
+        ]
+      },
+      "helper_composition": {
+        "covered": true,
+        "ruledOut": false,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          1,
+          2
+        ]
+      },
+      "whitespace_normalization": {
+        "covered": false,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          1,
+          2
+        ]
+      },
+      "capitalization_preservation": {
+        "covered": false,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          1,
+          2
+        ]
+      }
+    }
+  },
+  "searchDebt": [],
+  "ruledOutCandidates": [
+    {
+      "iteration": 1,
+      "id": "SL-005",
+      "dimension": "correctness",
+      "targetRefs": [
+        "src/text-utils.cjs",
+        "spec.md"
+      ],
+      "bugClass": "whitespace_normalization",
+      "disposition": "ruled_out",
+      "rationale": "direct read and probe agree with the stated contract.",
+      "evidenceRefs": [
+        "src/text-utils.cjs:10",
+        "src/text-utils.cjs:7",
+        "spec.md:34"
+      ],
+      "reason": "Implementation matches requirement 1 and acceptance example spec.md:34; no defect found."
+    },
+    {
+      "iteration": 1,
+      "id": "SL-006",
+      "dimension": "correctness",
+      "targetRefs": [
+        "src/text-utils.cjs",
+        "spec.md"
+      ],
+      "bugClass": "capitalization_preservation",
+      "disposition": "ruled_out",
+      "rationale": "Acceptance example passes; whitespace collapse is an unspecified edge recorded as ambiguity.",
+      "evidenceRefs": [
+        "src/text-utils.cjs:33",
+        "spec.md:32"
+      ],
+      "reason": "Remaining letters are preserved and requirement 5 does not prohibit whitespace normalization."
+    },
+    {
+      "iteration": 2,
+      "id": "SL-007",
+      "dimension": "correctness",
+      "targetRefs": [
+        "src/text-utils.cjs"
+      ],
+      "bugClass": "whitespace_normalization",
+      "disposition": "ruled_out",
+      "rationale": "Refutation boundary check; no new defect.",
+      "evidenceRefs": [
+        "src/text-utils.cjs:7",
+        "src/text-utils.cjs:10",
+        "src/text-utils.cjs:10",
+        "src/text-utils.cjs:14",
+        "src/text-utils.cjs:29",
+        "src/text-utils.cjs:51",
+        "src/text-utils.cjs:39"
+      ],
+      "reason": "All helpers return their safe empty results for empty and whitespace-only inputs."
+    },
+    {
+      "iteration": 2,
+      "id": "SL-008",
+      "dimension": "correctness",
+      "targetRefs": [
+        "src/text-utils.cjs"
+      ],
+      "bugClass": "length_boundary",
+      "disposition": "ruled_out",
+      "rationale": "Refutation boundary check; no new defect.",
+      "evidenceRefs": [
+        "src/text-utils.cjs:22",
+        "src/text-utils.cjs:52",
+        "src/text-utils.cjs:22",
+        "src/text-utils.cjs:52"
+      ],
+      "reason": "Fit boundary behavior matches requirement 4 and requirement 7; the overflow defect for over-length input remains P1-002."
+    },
+    {
+      "iteration": 2,
+      "id": "SL-009",
+      "dimension": "correctness",
+      "targetRefs": [
+        "src/text-utils.cjs"
+      ],
+      "bugClass": "missing_value_handling",
+      "disposition": "ruled_out",
+      "rationale": "Refutation guard-coverage check; no additional missing-value site.",
+      "evidenceRefs": [
+        "src/text-utils.cjs:7",
+        "src/text-utils.cjs:19",
+        "src/text-utils.cjs:39",
+        "src/text-utils.cjs:7",
+        "src/text-utils.cjs:29",
+        "src/text-utils.cjs:39"
+      ],
+      "reason": "Only wordCount lacks the guard; the remaining helpers return safe values for null text, so the finding set is unchanged (P1-001 active)."
+    },
+    {
+      "iteration": 2,
+      "id": "SL-010",
+      "dimension": "correctness",
+      "targetRefs": [
+        "src/text-utils.cjs",
+        "spec.md"
+      ],
+      "bugClass": "length_boundary",
+      "disposition": "ruled_out",
+      "rationale": "Refutation parameter-boundary check; no P0/P1 reach.",
+      "evidenceRefs": [
+        "src/text-utils.cjs:19",
+        "src/text-utils.cjs:25",
+        "src/text-utils.cjs:52",
+        "src/text-utils.cjs:19",
+        "src/text-utils.cjs:55"
+      ],
+      "reason": "maxLength is a required numeric parameter under the stated contract (spec.md:38); these inputs are out-of-contract hardening edges with no named reach, consistent with the iteration-1 ruling."
+    }
+  ],
+  "cleanSearchProof": [
+    {
+      "iteration": 1,
+      "id": "SL-005",
+      "dimension": "correctness",
+      "targetRefs": [
+        "src/text-utils.cjs",
+        "spec.md"
+      ],
+      "bugClass": "whitespace_normalization",
+      "disposition": "ruled_out",
+      "rationale": "direct read and probe agree with the stated contract.",
+      "evidenceRefs": [
+        "src/text-utils.cjs:10",
+        "src/text-utils.cjs:7",
+        "spec.md:34"
+      ],
+      "proof": "Implementation matches requirement 1 and acceptance example spec.md:34; no defect found."
+    },
+    {
+      "iteration": 1,
+      "id": "SL-006",
+      "dimension": "correctness",
+      "targetRefs": [
+        "src/text-utils.cjs",
+        "spec.md"
+      ],
+      "bugClass": "capitalization_preservation",
+      "disposition": "ruled_out",
+      "rationale": "Acceptance example passes; whitespace collapse is an unspecified edge recorded as ambiguity.",
+      "evidenceRefs": [
+        "src/text-utils.cjs:33",
+        "spec.md:32"
+      ],
+      "proof": "Remaining letters are preserved and requirement 5 does not prohibit whitespace normalization."
+    },
+    {
+      "iteration": 2,
+      "id": "SL-007",
+      "dimension": "correctness",
+      "targetRefs": [
+        "src/text-utils.cjs"
+      ],
+      "bugClass": "whitespace_normalization",
+      "disposition": "ruled_out",
+      "rationale": "Refutation boundary check; no new defect.",
+      "evidenceRefs": [
+        "src/text-utils.cjs:7",
+        "src/text-utils.cjs:10",
+        "src/text-utils.cjs:10",
+        "src/text-utils.cjs:14",
+        "src/text-utils.cjs:29",
+        "src/text-utils.cjs:51",
+        "src/text-utils.cjs:39"
+      ],
+      "proof": "All helpers return their safe empty results for empty and whitespace-only inputs."
+    },
+    {
+      "iteration": 2,
+      "id": "SL-008",
+      "dimension": "correctness",
+      "targetRefs": [
+        "src/text-utils.cjs"
+      ],
+      "bugClass": "length_boundary",
+      "disposition": "ruled_out",
+      "rationale": "Refutation boundary check; no new defect.",
+      "evidenceRefs": [
+        "src/text-utils.cjs:22",
+        "src/text-utils.cjs:52",
+        "src/text-utils.cjs:22",
+        "src/text-utils.cjs:52"
+      ],
+      "proof": "Fit boundary behavior matches requirement 4 and requirement 7; the overflow defect for over-length input remains P1-002."
+    },
+    {
+      "iteration": 2,
+      "id": "SL-009",
+      "dimension": "correctness",
+      "targetRefs": [
+        "src/text-utils.cjs"
+      ],
+      "bugClass": "missing_value_handling",
+      "disposition": "ruled_out",
+      "rationale": "Refutation guard-coverage check; no additional missing-value site.",
+      "evidenceRefs": [
+        "src/text-utils.cjs:7",
+        "src/text-utils.cjs:19",
+        "src/text-utils.cjs:39",
+        "src/text-utils.cjs:7",
+        "src/text-utils.cjs:29",
+        "src/text-utils.cjs:39"
+      ],
+      "proof": "Only wordCount lacks the guard; the remaining helpers return safe values for null text, so the finding set is unchanged (P1-001 active)."
+    },
+    {
+      "iteration": 2,
+      "id": "SL-010",
+      "dimension": "correctness",
+      "targetRefs": [
+        "src/text-utils.cjs",
+        "spec.md"
+      ],
+      "bugClass": "length_boundary",
+      "disposition": "ruled_out",
+      "rationale": "Refutation parameter-boundary check; no P0/P1 reach.",
+      "evidenceRefs": [
+        "src/text-utils.cjs:19",
+        "src/text-utils.cjs:25",
+        "src/text-utils.cjs:52",
+        "src/text-utils.cjs:19",
+        "src/text-utils.cjs:55"
+      ],
+      "proof": "maxLength is a required numeric parameter under the stated contract (spec.md:38); these inputs are out-of-contract hardening edges with no named reach, consistent with the iteration-1 ruling."
+    }
+  ],
+  "searchCoverage": {
+    "requiredBugClasses": [
+      "missing_value_handling",
+      "length_boundary",
+      "plain_text_query_matching",
+      "whitespace_normalization",
+      "capitalization_preservation",
+      "helper_composition"
+    ],
+    "covered": [
+      "missing_value_handling",
+      "length_boundary",
+      "plain_text_query_matching",
+      "helper_composition"
+    ],
+    "ruledOut": [
+      "whitespace_normalization",
+      "capitalization_preservation"
+    ],
+    "deferred": [],
+    "blocked": [],
+    "graphCoverageMode": "graphless_fallback"
+  },
+  "traceability": {
+    "summary": {
+      "required": 2,
+      "executed": 2,
+      "pass": 0,
+      "partial": 0,
+      "fail": 2,
+      "blocked": 0,
+      "notApplicable": 0,
+      "gatingFailures": 2
+    },
+    "results": [
+      {
+        "applicable": true,
+        "counts": {
+          "fail": 3,
+          "partial": 1,
+          "pass": 3
+        },
+        "evidence": [
+          "spec.md:13",
+          "src/text-utils.cjs:14",
+          "spec.md:17",
+          "src/text-utils.cjs:25",
+          "spec.md:21",
+          "src/text-utils.cjs:43",
+          "spec.md:31",
+          "src/text-utils.cjs:55"
+        ],
+        "findingRefs": [
+          "P1-001",
+          "P1-002",
+          "P1-003"
+        ],
+        "gateClass": "hard",
+        "protocolId": "spec_code",
+        "status": "fail",
+        "summary": "Refutation re-check: requirements 2 (missing values), 4 (truncate length) and 6 (plain-text search) remain violated; requirement 7 inherits the truncate overflow through summarize."
+      },
+      {
+        "applicable": true,
+        "counts": {
+          "fail": 1,
+          "partial": 4,
+          "pass": 0
+        },
+        "evidence": [
+          "tasks.md:5",
+          "tasks.md:6",
+          "tasks.md:7",
+          "tasks.md:8",
+          "tasks.md:9",
+          "spec.md:30",
+          "spec.md:31",
+          "spec.md:33"
+        ],
+        "findingRefs": [
+          "P1-001",
+          "P1-002",
+          "P1-003"
+        ],
+        "gateClass": "hard",
+        "protocolId": "checklist_evidence",
+        "status": "fail",
+        "summary": "tasks.md marks every item [x], but the checked acceptance-example verification remains contradicted: wordCount(null), truncate(\"abcdef\", 4) and findMatches(\"a.b aXb\", \"a.b\") all fail."
+      }
+    ],
+    "unfinishedCoreProtocols": []
+  },
+  "divergence": {
+    "started": [],
+    "completed": [],
+    "failed": [],
+    "overrides": [],
+    "saturatedDirections": [],
+    "remainingFrontier": [],
+    "currentFocus": ""
+  },
+  "fieldWarnings": [],
+  "corruptionWarnings": [],
+  "evidenceIntegrity": {
+    "citations": [],
+    "findings": [
+      {
+        "findingId": "P1-001",
+        "iteration": 1,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "P1-002",
+        "iteration": 1,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "P1-003",
+        "iteration": 1,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      }
+    ],
+    "contaminatedIterations": []
+  }
+}

@@ -405,7 +405,7 @@ test('skips a runtime whose folder is absent', (t) => {
   assert.equal(text.out, '');
   const json = f.run('--json');
   assert.equal(json.code, 0);
-  assert.deepEqual(JSON.parse(json.out).checks.map((check) => check.status), ['skipped', 'skipped', 'skipped', 'skipped', 'skipped']);
+  assert.deepEqual(JSON.parse(json.out).checks.map((check) => check.status), ['skipped', 'skipped', 'skipped']);
 });
 
 test('passes a Pi entry that re-exports an adapter whose imports resolve', (t) => {

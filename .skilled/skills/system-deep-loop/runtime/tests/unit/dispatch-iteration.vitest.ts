@@ -10,6 +10,7 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import {
   chmodSync,
@@ -39,16 +40,12 @@ const dispatcher = requireCjs(SCRIPT) as {
     args: string[];
     echoStdout?: boolean;
     executor: { model: string | null; sandboxMode: string | null };
-    onStdout: (stdout: string) => void;
   };
   buildContext: (values: Record<string, string>) => Record<string, unknown>;
 };
 const {
   CLAUDE_DEFAULT_MODEL,
   CODEX_DEFAULT_MODEL,
-  CURSOR_DEFAULT_MODEL,
-  DEVIN_DEFAULT_MODEL,
-  DSH_DEFAULT_MODEL,
   OPENCODE_DEFAULT_MODEL,
   PI_DEFAULT_MODEL,
 } = requireCjs(
@@ -60,10 +57,7 @@ const EXECUTOR_KINDS = [
   'cli-codex',
   'cli-claude-code',
   'cli-opencode',
-  'cli-cursor',
-  'cli-devin',
   'cli-pi',
-  'cli-deepseek-harness',
   'cli-mistral-vibe',
 ];
 
@@ -91,30 +85,21 @@ describe('dispatch-iteration CLI refusals', () => {
     }
   });
 
-  // Every flag but --spec-folder, so the usage check is the first thing that fails.
-  const harnessFlags = [
-    '--executor', 'cli-deepseek-harness', '--loop-type', 'research', '--repo-root', '.',
+  const dispatchFlags = [
+    '--executor', 'cli-mistral-vibe', '--loop-type', 'research', '--repo-root', '.',
     '--prompt-file', 'prompt.md', '--state-log', 'state.jsonl', '--packet-dir', 'packet',
     '--artifact-dir', 'packet', '--iteration', '1', '--generation', '1', '--session-id', 's',
     '--model', 'null', '--reasoning-effort', 'null', '--service-tier', 'null',
     '--sandbox-mode', 'null', '--timeout-seconds', '60',
   ];
 
-  it('requires --spec-folder for a single cli-deepseek-harness lineage', () => {
-    const result = runScript(harnessFlags);
-
-    expect(result.status).toBe(64);
-    expect(result.stderr).toContain("missing required flag '--spec-folder'");
-    expect(result.stderr).not.toContain('runs only as a fan-out lineage');
-  });
-
-  it('rejects --spec-folder for an executor other than cli-deepseek-harness', () => {
-    const flags = [...harnessFlags];
+  it('rejects --spec-folder for an executor other than cli-mistral-vibe', () => {
+    const flags = [...dispatchFlags];
     flags[1] = 'cli-pi';
     const result = runScript([...flags, '--spec-folder', 'specs/x']);
 
     expect(result.status).toBe(64);
-    expect(result.stderr).toContain("flag '--spec-folder' is only valid with --executor cli-deepseek-harness");
+    expect(result.stderr).toContain("flag '--spec-folder' is only valid with --executor cli-mistral-vibe");
   });
 
   it('exits 64 for native because native dispatch belongs to the orchestrator', () => {
@@ -125,11 +110,22 @@ describe('dispatch-iteration CLI refusals', () => {
   });
 
   it('exits 64 when a real executor kind is missing its required flags', () => {
-    const result = runScript(['--executor', 'cli-cursor', '--loop-type', 'research']);
+    const result = runScript(['--executor', 'cli-pi', '--loop-type', 'research']);
 
     expect(result.status).toBe(64);
     expect(result.stderr).toContain('Usage: dispatch-iteration.cjs');
     expect(result.stderr).toContain("missing required flag '--repo-root'");
+  });
+
+  // A grant is the whole credential set a dispatch keeps, so a value that names no key must
+  // stop the run rather than dispatch under one of the two readings the operator did not pick.
+  it('refuses an empty --env-grant as a usage error', () => {
+    const flags = [...dispatchFlags];
+    flags[1] = 'cli-pi';
+    const result = runScript([...flags, '--env-grant', '']);
+
+    expect(result.status).toBe(64);
+    expect(result.stderr).toContain("flag '--env-grant' must name at least one credential key");
   });
 });
 
@@ -403,22 +399,11 @@ describe('dispatch-iteration Claude dispatch', () => {
     expect(dispatch.echoStdout).toBe(false);
   });
 
-  it('writes the iteration cost sidecar from the last result event', () => {
-    const stream = [
-      JSON.stringify({ type: 'assistant', message: { content: [] } }),
-      JSON.stringify({ type: 'result', subtype: 'success', total_cost_usd: 0.42 }),
-    ].join('\n');
-    claudeDispatch('review').onStdout(stream);
-    const sidecar = join(root, 'artifact', 'iterations', 'iteration-003.cost.json');
-    expect(JSON.parse(readFileSync(sidecar, 'utf8'))).toEqual({ iteration: 3, providerCostUsd: 0.42 });
-  });
-
-  // A stream with no result event, such as a child killed mid-run, has an unknown spend,
-  // which must not read as a free iteration.
-  it('records an unknown cost as null, not zero', () => {
-    claudeDispatch('research', { iteration: '4' }).onStdout('not a json stream\n');
-    const sidecar = join(root, 'artifact', 'iterations', 'iteration-004.cost.json');
-    expect(JSON.parse(readFileSync(sidecar, 'utf8'))).toEqual({ iteration: 4, providerCostUsd: null });
+  it('denies the question tool, so an iteration never stops to ask for an answer', () => {
+    const dispatch = claudeDispatch('research');
+    const denyIndex = dispatch.args.indexOf('--disallowedTools');
+    expect(denyIndex).toBeGreaterThanOrEqual(0);
+    expect(dispatch.args[denyIndex + 1]).toBe('AskUserQuestion');
   });
 });
 
@@ -452,16 +437,8 @@ describe('dispatch-iteration sandbox mode per executor kind', () => {
     const binDir = join(root, 'bin');
     mkdirSync(binDir);
     mkdirSync(join(repo, '.skilled', 'agents'), { recursive: true });
-    mkdirSync(join(repo, '.dsh', 'patches'), { recursive: true });
     mkdirSync(join(repo, 'packet'));
     writeFileSync(join(repo, '.skilled', 'agents', 'deep-research.md'), 'persona\n', 'utf8');
-    for (const patch of [
-      'route-llmgateway-deepseek.patch.yml',
-      'lineage.patch.yml',
-      'guards.patch.yml',
-    ]) {
-      writeFileSync(join(repo, '.dsh', 'patches', patch), '', 'utf8');
-    }
     writeFileSync(join(root, 'prompt.md'), 'fixture prompt\n', 'utf8');
     writeFileSync(join(root, 'state.jsonl'), '', 'utf8');
     spawnSync('git', ['init', '-q', repo], { encoding: 'utf8' });
@@ -623,53 +600,6 @@ describe('dispatch-iteration sandbox mode per executor kind', () => {
     });
   });
 
-  describe.skipIf(detectFromAncestry('cli-devin'))('cli-devin', () => {
-    it('runs a requested read-only lineage under the non-writing permission mode', () => {
-      const run = dispatchArgv('cli-devin', 'devin', 'devin 0.0.0', 'read-only');
-      expect(flagValue(run.argv, '--permission-mode')).toBe('auto');
-    });
-
-    it('keeps the write-approving permission mode when no sandbox mode is set', () => {
-      const run = dispatchArgv('cli-devin', 'devin', 'devin 0.0.0', 'null');
-      expect(flagValue(run.argv, '--permission-mode')).toBe('dangerous');
-    });
-
-    // devin runs a write lineage with the same unconfined command as full access.
-    it('records a workspace-write request as the unconfined mode devin runs', () => {
-      const run = dispatchArgv('cli-devin', 'devin', 'devin 0.0.0', 'workspace-write');
-      expect(flagValue(run.argv, '--permission-mode')).toBe('dangerous');
-      expect(recordedExecutor(run)).toMatchObject({
-        sandboxMode: 'danger-full-access',
-        sandboxWidenedFrom: 'workspace-write',
-        sandboxEnforcement: 'none',
-      });
-    });
-  });
-
-  describe.skipIf(detectFromAncestry('cli-deepseek-harness'))('cli-deepseek-harness', () => {
-    const harnessFlags = ['--spec-folder', 'specs/fixture'];
-
-    it('hands a requested read-only permission mode to the harness', () => {
-      const run = dispatchArgv('cli-deepseek-harness', 'dsh', '0.2.2-rc.3', 'read-only', harnessFlags);
-      expect(flagValue(run.argv, '--permission-mode')).toBe('read-only');
-    });
-
-    it('keeps workspace-write when no sandbox mode is set', () => {
-      const run = dispatchArgv('cli-deepseek-harness', 'dsh', '0.2.2-rc.3', 'null', harnessFlags);
-      expect(flagValue(run.argv, '--permission-mode')).toBe('workspace-write');
-    });
-
-    it('records a full-access request as the workspace-write the harness runs', () => {
-      const run = dispatchArgv('cli-deepseek-harness', 'dsh', '0.2.2-rc.3', 'danger-full-access', harnessFlags);
-      expect(flagValue(run.argv, '--permission-mode')).toBe('workspace-write');
-      expect(recordedExecutor(run)).toMatchObject({
-        sandboxMode: 'workspace-write',
-        sandboxNarrowedFrom: 'danger-full-access',
-        sandboxEnforcement: 'preventive',
-      });
-    });
-  });
-
   // OpenCode has no OS sandbox, so workspace-write reaches it only as an inline config that
   // denies external_directory to its file tools. The deny exists only in the child's
   // environment, so these cases read what the shim saw, not what the builder returned.
@@ -695,7 +625,7 @@ describe('dispatch-iteration sandbox mode per executor kind', () => {
         const run = dispatchArgv('cli-opencode', 'opencode', OPENCODE_VERSION, sandboxMode);
         expect(run.argv).toContain('--auto');
         expect(JSON.parse(childConfigContent(run.fixture.recordPath) as string)).toEqual({
-          permission: { external_directory: 'deny' },
+          permission: { external_directory: 'deny', question: 'deny' },
         });
         expect(receiptSandboxMode(join(run.fixture.repo, 'packet'), 'research-i1-g1')).toBe('workspace-write');
       });
@@ -799,7 +729,7 @@ describe('dispatch-iteration sandbox mode per executor kind', () => {
       });
       expect(existsSync(fixture.recordPath), result.stderr).toBe(true);
       expect(JSON.parse(childConfigContent(fixture.recordPath) as string)).toEqual({
-        permission: { external_directory: 'deny' },
+        permission: { external_directory: 'deny', question: 'deny' },
       });
       expect(receiptSandboxMode(packetDir, 'review-i1-g1')).toBe('workspace-write');
     });
@@ -813,13 +743,6 @@ describe('dispatch-iteration sandbox mode per executor kind', () => {
     const flagModel = (flag: string) => (argv: string[]): string | null => {
       const index = argv.indexOf(flag);
       return index === -1 ? null : argv[index + 1];
-    };
-    // cli-deepseek-harness takes no model flag: the route patch it names pins the model.
-    const routePatchModel = (argv: string[]): string | null => {
-      const route = argv.find((arg) => /route-[\w-]+\.patch\.yml$/.test(arg));
-      if (!route) return null;
-      const patch = readFileSync(join(REPO_ROOT, '.dsh', 'patches', route.split('/').pop() as string), 'utf8');
-      return /id: agent-default-model[\s\S]*?\bmodel: (\S+)/.exec(patch)?.[1] ?? null;
     };
     const DISPATCHABLE: Record<string, {
       command: string;
@@ -837,21 +760,12 @@ describe('dispatch-iteration sandbox mode per executor kind', () => {
         // -m carries the model with the effort the route pins after a '#'.
         argvModel: (argv) => flagModel('-m')(argv)?.split('#')[0] ?? null,
       },
-      'cli-cursor': { command: 'cursor-agent', version: '0.0.0', defaultModel: CURSOR_DEFAULT_MODEL, argvModel: flagModel('--model') },
-      'cli-devin': { command: 'devin', version: 'devin 0.0.0', defaultModel: DEVIN_DEFAULT_MODEL, argvModel: flagModel('--model') },
       'cli-pi': {
         command: 'pi',
         version: '0.0.0',
         defaultModel: PI_DEFAULT_MODEL,
-        // --model carries a provider/model selector.
-        argvModel: (argv) => flagModel('--model')(argv)?.split('/').pop() ?? null,
-      },
-      'cli-deepseek-harness': {
-        command: 'dsh',
-        version: '0.2.2-rc.3',
-        flags: ['--spec-folder', 'specs/fixture'],
-        defaultModel: DSH_DEFAULT_MODEL,
-        argvModel: routePatchModel,
+        // The default is a provider-qualified literal that is also its own --model selector.
+        argvModel: flagModel('--model'),
       },
     };
 
@@ -894,6 +808,61 @@ describe('dispatch-iteration sandbox mode per executor kind', () => {
       for (const row of rows) expect(row.executor?.model).toBe(argvModel);
     });
   });
+
+  // The grant only exists if the audited call received it, so these cases read the signed
+  // intent receipt: it names the keys the child was handed and keeps no value behind them.
+  describe('env grant', () => {
+    function intentReceiptPath(run: { fixture: SandboxFixture }): string {
+      return join(
+        run.fixture.repo,
+        'packet',
+        'dispatch-receipts',
+        'dispatch-research-i1-g1.intent.json',
+      );
+    }
+
+    function grantedKeys(run: { fixture: SandboxFixture }): string[] {
+      return (JSON.parse(readFileSync(intentReceiptPath(run), 'utf8')) as {
+        facts: { envGrant: { keys: string[] } };
+      }).facts.envGrant.keys;
+    }
+
+    // Two admitted credentials are planted, so a dispatch that ignored the list would record
+    // both names and the refusal to narrow could not pass unnoticed.
+    function dispatchWithGrant(...keys: string[]): ReturnType<typeof dispatchArgv> {
+      return dispatchArgv(
+        'cli-claude-code',
+        'claude',
+        '0.0.0',
+        'null',
+        ['--env-grant', keys.join(',')],
+        undefined,
+        {
+          [HOST_SESSION_EXECUTOR_ENV]: '1',
+          CLAUDE_CODE_OAUTH_TOKEN: 'planted-oauth-token',
+          ANTHROPIC_API_KEY: 'planted-api-key',
+        },
+      );
+    }
+
+    it('grants every key the comma-separated list names', () => {
+      const run = dispatchWithGrant('CLAUDE_CODE_OAUTH_TOKEN', 'ANTHROPIC_API_KEY');
+
+      expect(run.status, run.stderr).toBe(0);
+      expect(grantedKeys(run)).toEqual(['ANTHROPIC_API_KEY', 'CLAUDE_CODE_OAUTH_TOKEN']);
+      // A grant is recorded by name, so neither value behind it reaches the stored bytes.
+      const receipt = readFileSync(intentReceiptPath(run), 'utf8');
+      expect(receipt).not.toContain('planted-oauth-token');
+      expect(receipt).not.toContain('planted-api-key');
+    });
+
+    it('drops the credential the granted list leaves out', () => {
+      const run = dispatchWithGrant('CLAUDE_CODE_OAUTH_TOKEN');
+
+      expect(run.status, run.stderr).toBe(0);
+      expect(grantedKeys(run)).toEqual(['CLAUDE_CODE_OAUTH_TOKEN']);
+    });
+  });
 });
 
 // ───────────────────────────────────────────────────────────────────
@@ -904,7 +873,7 @@ describe('dispatch-iteration sandbox mode per executor kind', () => {
 // fan-out lineage log, so a long stream neither crashes the dispatch nor leaks the
 // account ids and the author email a provider echoes into it.
 
-describe.skipIf(detectFromAncestry('cli-devin'))('dispatch-iteration stdout log', () => {
+describe.skipIf(detectFromAncestry('cli-codex'))('dispatch-iteration stdout log', () => {
   const tempDirs: string[] = [];
 
   afterEach(() => {
@@ -913,7 +882,7 @@ describe.skipIf(detectFromAncestry('cli-devin'))('dispatch-iteration stdout log'
     }
   });
 
-  function dispatchDevin(childBody: string): { root: string; packet: string; stderr: string; status: number | null } {
+  function dispatchCodex(childBody: string): { root: string; packet: string; stderr: string; status: number | null } {
     const root = mkdtempSync(join(tmpdir(), 'dispatch-stdout-log-'));
     tempDirs.push(root);
     const repo = join(root, 'repo');
@@ -926,12 +895,12 @@ describe.skipIf(detectFromAncestry('cli-devin'))('dispatch-iteration stdout log'
     writeFileSync(join(root, 'prompt.md'), 'fixture prompt\n', 'utf8');
     writeFileSync(join(root, 'state.jsonl'), '', 'utf8');
     spawnSync('git', ['init', '-q', repo], { encoding: 'utf8' });
-    const shimPath = join(binDir, 'devin');
+    const shimPath = join(binDir, 'codex');
     writeFileSync(
       shimPath,
       '#!/usr/bin/env node\n'
         + "const fs = require('node:fs');\n"
-        + "if (process.argv[2] === '--version') { process.stdout.write('devin 0.0.0\\n'); process.exit(0); }\n"
+        + "if (process.argv[2] === '--version') { process.stdout.write('codex 0.0.0\\n'); process.exit(0); }\n"
         + childBody
         + 'process.exit(0);\n',
       'utf8',
@@ -939,7 +908,7 @@ describe.skipIf(detectFromAncestry('cli-devin'))('dispatch-iteration stdout log'
     chmodSync(shimPath, 0o755);
     const result = spawnSync(process.execPath, [
       SCRIPT,
-      '--executor', 'cli-devin',
+      '--executor', 'cli-codex',
       '--loop-type', 'research',
       '--repo-root', repo,
       '--prompt-file', join(root, 'prompt.md'),
@@ -970,7 +939,7 @@ describe.skipIf(detectFromAncestry('cli-devin'))('dispatch-iteration stdout log'
 
   it('writes a stream past the old 10 MB cap to a masked log beside the iteration', () => {
     const filler = JSON.stringify({ type: 'message', text: 'a line of model prose '.repeat(45) }) + '\n';
-    const run = dispatchDevin(
+    const run = dispatchCodex(
       `const line = ${JSON.stringify(filler)};\n`
         + 'for (let written = 0; written < 12 * 1024 * 1024; written += line.length) fs.writeSync(1, line);\n'
         + `fs.writeSync(1, ${JSON.stringify(JSON.stringify({ type: 'init', session_id: 'abc-123', note: 'author@example.com' }) + '\n')});\n`,
@@ -987,7 +956,7 @@ describe.skipIf(detectFromAncestry('cli-devin'))('dispatch-iteration stdout log'
   });
 
   it('logs a silent child as an empty file, not a missing one', () => {
-    const run = dispatchDevin('');
+    const run = dispatchCodex('');
 
     expect(run.status, run.stderr).toBe(0);
     expect(statSync(join(run.packet, 'iterations', 'iteration-002.out')).size).toBe(0);
@@ -1145,5 +1114,620 @@ describe.skipIf(detectFromAncestry('cli-mistral-vibe'))('dispatch-iteration sing
     expect(run.status).toBe(64);
     expect(run.stderr).toContain("missing required flag '--spec-folder'");
     expect(run.seen).toBeNull();
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Dispatch Iteration Vibe Widening Refusal
+// ───────────────────────────────────────────────────────────────────
+//
+// The Vibe builder writes the home and the prompt into the run folder before it returns, and a
+// refusal keeps no dispatch finally to remove them, so the veto has to precede the build. No
+// child is spawned either way, so this case runs under any host executor.
+
+describe('dispatch-iteration cli-mistral-vibe widening refusal', () => {
+  const tempDirs: string[] = [];
+
+  afterEach(() => {
+    for (const dir of tempDirs.splice(0)) {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('refuses before the builder runs, so the packet keeps no home and no prompt', () => {
+    const root = mkdtempSync(join(tmpdir(), 'dispatch-vibe-widening-'));
+    tempDirs.push(root);
+    const repo = join(root, 'repo');
+    const binDir = join(root, 'bin');
+    const packet = join(repo, 'packet');
+    const probeMarker = join(root, 'version-probe-ran.txt');
+    mkdirSync(binDir);
+    mkdirSync(join(repo, '.skilled', 'agents'), { recursive: true });
+    mkdirSync(packet);
+    writeFileSync(join(repo, '.skilled', 'agents', 'deep-research.md'), 'persona\n', 'utf8');
+    writeFileSync(join(root, 'prompt.md'), 'fixture prompt\n', 'utf8');
+    writeFileSync(join(root, 'state.jsonl'), '', 'utf8');
+    spawnSync('git', ['init', '-q', repo], { encoding: 'utf8' });
+    const shimPath = join(binDir, 'vibe');
+    writeFileSync(
+      shimPath,
+      '#!/usr/bin/env node\n'
+        + "const fs = require('node:fs');\n"
+        // The version probe is the builder's first act, so its marker is the record that the
+        // builder ran at all.
+        + `fs.writeFileSync(${JSON.stringify(probeMarker)}, 'x');\n`
+        + "process.stdout.write('vibe 3.2.1\\n');\n"
+        + 'process.exit(0);\n',
+      'utf8',
+    );
+    chmodSync(shimPath, 0o755);
+
+    const result = spawnSync(process.execPath, [
+      SCRIPT,
+      '--executor', 'cli-mistral-vibe',
+      '--loop-type', 'research',
+      '--repo-root', repo,
+      '--prompt-file', join(root, 'prompt.md'),
+      '--state-log', join(root, 'state.jsonl'),
+      '--packet-dir', packet,
+      '--artifact-dir', packet,
+      '--iteration', '4',
+      '--generation', '1',
+      '--session-id', 's',
+      '--model', 'deepseek-flash',
+      '--reasoning-effort', 'null',
+      '--service-tier', 'null',
+      '--sandbox-mode', 'null',
+      '--timeout-seconds', '60',
+      '--spec-folder', 'packet',
+      '--sandbox-widening', 'refuse',
+    ], {
+      cwd: repo,
+      encoding: 'utf8',
+      timeout: 60_000,
+      env: {
+        PATH: `${binDir}:${process.env.PATH}`,
+        HOME: root,
+        TMPDIR: process.env.TMPDIR,
+      },
+    });
+
+    expect(result.status, result.stderr ?? '').toBe(64);
+    expect(result.stderr).toContain('cli-mistral-vibe');
+    expect(result.stderr).toContain('workspace-write');
+    expect(existsSync(probeMarker)).toBe(false);
+    expect(readdirSync(packet)).toEqual([]);
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Dispatch Iteration Retry Ceilings
+// ───────────────────────────────────────────────────────────────────
+//
+// A research iteration that keeps failing must stop consuming dispatches. Both ceilings
+// are counted from the receipts already on disk, so a refusal has to show up as an
+// unchanged receipt directory rather than as a missing record, and review keeps its own
+// redispatch rule. The focus the ceilings count is never read from the state log: the
+// fixture writes the focus file the workflow writes, and the receipt keeps its digest.
+
+describe.skipIf(detectFromAncestry('cli-pi'))('dispatch-iteration retry ceilings', () => {
+  const tempDirs: string[] = [];
+
+  afterEach(() => {
+    for (const dir of tempDirs.splice(0)) {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  type CeilingFixture = { root: string; packet: string; receipts: string };
+
+  // The shim answers the version probe and exits cleanly, so every spawn writes a real
+  // INTENT/COMPLETION pair through the audited dispatch path.
+  function createCeilingFixture(): CeilingFixture {
+    const root = mkdtempSync(join(tmpdir(), 'dispatch-retry-ceiling-'));
+    tempDirs.push(root);
+    const repo = join(root, 'repo');
+    const binDir = join(root, 'bin');
+    const packet = join(repo, 'packet');
+    mkdirSync(binDir);
+    mkdirSync(join(repo, '.skilled', 'agents'), { recursive: true });
+    mkdirSync(packet);
+    for (const agent of ['deep-research', 'deep-review']) {
+      writeFileSync(join(repo, '.skilled', 'agents', `${agent}.md`), 'persona\n', 'utf8');
+    }
+    writeFileSync(join(root, 'prompt.md'), 'fixture prompt\n', 'utf8');
+    writeFileSync(join(root, 'state.jsonl'), '', 'utf8');
+    spawnSync('git', ['init', '-q', repo], { encoding: 'utf8' });
+    const shimPath = join(binDir, 'pi');
+    writeFileSync(
+      shimPath,
+      '#!/usr/bin/env node\n'
+        + "if (process.argv[2] === '--version') { process.stdout.write('pi 0.0.0\\n'); process.exit(0); }\n"
+        + 'process.exit(0);\n',
+      'utf8',
+    );
+    chmodSync(shimPath, 0o755);
+    return { root, packet, receipts: join(packet, 'dispatch-receipts') };
+  }
+
+  type DispatchOptions = {
+    iteration: number;
+    loopType?: 'research' | 'review';
+    focus?: string;
+    flags?: string[];
+  };
+
+  function dispatch(
+    fixture: CeilingFixture,
+    { iteration, loopType = 'research', focus, flags = [] }: DispatchOptions,
+  ): { status: number | null; stderr: string } {
+    const args = [
+      '--executor', 'cli-pi',
+      '--loop-type', loopType,
+      '--repo-root', join(fixture.root, 'repo'),
+      '--prompt-file', join(fixture.root, 'prompt.md'),
+      '--state-log', join(fixture.root, 'state.jsonl'),
+      '--packet-dir', fixture.packet,
+      '--artifact-dir', fixture.packet,
+      '--iteration', String(iteration),
+      '--generation', '1',
+      '--session-id', 's',
+      '--model', 'null',
+      '--reasoning-effort', 'null',
+      '--service-tier', 'null',
+      '--sandbox-mode', 'null',
+      '--timeout-seconds', '60',
+    ];
+    if (focus !== undefined) {
+      const focusPath = join(fixture.root, 'dispatch-focus.txt');
+      writeFileSync(focusPath, focus, 'utf8');
+      args.push('--focus-file', focusPath);
+    }
+    args.push(...flags);
+    const result = spawnSync(process.execPath, [SCRIPT, ...args], {
+      cwd: join(fixture.root, 'repo'),
+      encoding: 'utf8',
+      timeout: 60_000,
+      env: {
+        PATH: `${join(fixture.root, 'bin')}:${process.env.PATH}`,
+        HOME: fixture.root,
+        TMPDIR: process.env.TMPDIR,
+      },
+    });
+    return { status: result.status, stderr: result.stderr ?? '' };
+  }
+
+  function intentFacts(fixture: CeilingFixture, name: string): Record<string, unknown> {
+    return (JSON.parse(readFileSync(join(fixture.receipts, name), 'utf8')) as {
+      facts: Record<string, unknown>;
+    }).facts;
+  }
+
+  function focusDigestOf(text: string): string {
+    return createHash('sha256').update(text.trim(), 'utf8').digest('hex');
+  }
+
+  function receiptNames(fixture: CeilingFixture): string[] {
+    return readdirSync(fixture.receipts).sort();
+  }
+
+  it('refuses the third dispatch of one research iteration and writes no receipt', () => {
+    const fixture = createCeilingFixture();
+    // The workflow writes the focus verbatim, so the digest is taken over the trimmed text.
+    const focus = '\n  the admit path  \n';
+    expect(dispatch(fixture, { iteration: 1, focus }).status).toBe(0);
+    expect(dispatch(fixture, { iteration: 1, focus }).status).toBe(0);
+    expect(intentFacts(fixture, 'dispatch-research-i1-g1.intent.json')).toMatchObject({
+      attempt: 2,
+      retryOf: 'dispatch-research-i1-g1.attempt-1.intent.json',
+      focusDigest: focusDigestOf('the admit path'),
+    });
+    const before = receiptNames(fixture);
+
+    const refused = dispatch(fixture, { iteration: 1, focus });
+
+    expect(refused.status).toBe(75);
+    expect(refused.stderr).toContain('retry_limit_exceeded');
+    expect(refused.stderr).toContain('--max-dispatch-attempts');
+    expect(receiptNames(fixture)).toEqual(before);
+  });
+
+  it('refuses a retry whose focus text already spent its retries in another iteration', () => {
+    const fixture = createCeilingFixture();
+    const focus = 'the receipt ceiling';
+    const flags = ['--max-dispatch-attempts', '3', '--max-retries-per-focus', '1'];
+    expect(dispatch(fixture, { iteration: 1, focus, flags }).status).toBe(0);
+    // The first iteration's retry spends the only retry this focus text has.
+    expect(dispatch(fixture, { iteration: 1, focus, flags }).status).toBe(0);
+    // A second iteration's first dispatch is not a retry, so the focus ceiling leaves it be.
+    expect(dispatch(fixture, { iteration: 2, focus, flags }).status).toBe(0);
+    const before = receiptNames(fixture);
+
+    const refused = dispatch(fixture, { iteration: 2, focus, flags });
+
+    expect(refused.status).toBe(75);
+    expect(refused.stderr).toContain('retry_limit_exceeded');
+    expect(refused.stderr).toContain('--max-retries-per-focus');
+    expect(receiptNames(fixture)).toEqual(before);
+  });
+
+  it('does not refuse a retry whose focus text is new', () => {
+    const fixture = createCeilingFixture();
+    const flags = ['--max-dispatch-attempts', '3', '--max-retries-per-focus', '1'];
+    expect(dispatch(fixture, { iteration: 1, focus: 'first focus', flags }).status).toBe(0);
+    expect(dispatch(fixture, { iteration: 1, focus: 'second focus', flags }).status).toBe(0);
+    expect(dispatch(fixture, { iteration: 1, focus: 'third focus', flags }).status).toBe(0);
+
+    expect(intentFacts(fixture, 'dispatch-research-i1-g1.intent.json')).toMatchObject({
+      attempt: 3,
+      focusDigest: focusDigestOf('third focus'),
+    });
+    expect(readdirSync(fixture.receipts)).toHaveLength(2 * 3);
+  });
+
+  it('never refuses a review dispatch, whose redispatch rule is its own', () => {
+    const fixture = createCeilingFixture();
+    for (const attempt of [1, 2, 3]) {
+      const run = dispatch(fixture, { loopType: 'review', iteration: 1, focus: 'the review scope' });
+      expect(run.status, `${attempt}: ${run.stderr}`).toBe(0);
+    }
+
+    const facts = intentFacts(fixture, 'dispatch-review-i1-g1.intent.json');
+    expect(facts.attempt).toBe(3);
+    expect(facts).not.toHaveProperty('focusDigest');
+  });
+
+  // An older packet's config carries neither key, so the workflow renders the literal "null",
+  // and a shell may hand over an empty value for the same missing key. Both have to read as
+  // unbound and keep the default, or such a packet cannot dispatch at all.
+  it('reads an absent, empty or rendered-null ceiling value as the documented default', () => {
+    const base = {
+      executor: 'cli-pi',
+      loopType: 'research',
+      repoRoot: '.',
+      promptFile: 'prompt.md',
+      stateLog: 'state.jsonl',
+      packetDir: 'packet',
+      artifactDir: 'packet',
+      iteration: '1',
+      generation: '1',
+      sessionId: 's',
+      model: 'null',
+      reasoningEffort: 'null',
+      serviceTier: 'null',
+      sandboxMode: 'null',
+      timeoutSeconds: '60',
+    };
+
+    for (const ceiling of [undefined, '', 'null']) {
+      const bound: Record<string, string> =
+        ceiling === undefined ? {} : { maxDispatchAttempts: ceiling, maxRetriesPerFocus: ceiling };
+      const context = dispatcher.buildContext({ ...base, ...bound });
+
+      expect(
+        [context.maxDispatchAttempts, context.maxRetriesPerFocus],
+        `ceiling rendered as ${JSON.stringify(ceiling)}`,
+      ).toEqual([2, 2]);
+    }
+  });
+
+  it('dispatches and still enforces the default ceiling when the values render as null', () => {
+    const fixture = createCeilingFixture();
+    const focus = 'the rendered ceiling';
+    const flags = ['--max-dispatch-attempts', 'null', '--max-retries-per-focus', ''];
+    expect(dispatch(fixture, { iteration: 1, focus, flags }).status).toBe(0);
+    expect(dispatch(fixture, { iteration: 1, focus, flags }).status).toBe(0);
+    const before = receiptNames(fixture);
+
+    const refused = dispatch(fixture, { iteration: 1, focus, flags });
+
+    expect(refused.status).toBe(75);
+    expect(refused.stderr).toContain('already used 2 of 2 dispatch attempts');
+    expect(receiptNames(fixture)).toEqual(before);
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Dispatch Iteration Sandbox Widening
+// ───────────────────────────────────────────────────────────────────
+//
+// pi runs a write request through its full-access command, so a refused
+// widening has to stop the iteration before the audit path writes anything: a receipt for
+// a run that never happened would read as a real attempt. The guard decides from the built
+// command, so it can only fire once the builder has resolved the mode it passes.
+
+describe.skipIf(detectFromAncestry('cli-pi'))('dispatch-iteration sandbox widening', () => {
+  const tempDirs: string[] = [];
+
+  afterEach(() => {
+    for (const dir of tempDirs.splice(0)) {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  type WideningFixture = { root: string; packet: string; receipts: string };
+
+  // The shim answers the version probe and exits cleanly, so a dispatch that is not refused
+  // writes the real INTENT/COMPLETION pair the receipt assertions read.
+  function createWideningFixture(): WideningFixture {
+    const root = mkdtempSync(join(tmpdir(), 'dispatch-widening-'));
+    tempDirs.push(root);
+    const repo = join(root, 'repo');
+    const binDir = join(root, 'bin');
+    const packet = join(repo, 'packet');
+    mkdirSync(binDir);
+    mkdirSync(join(repo, '.skilled', 'agents'), { recursive: true });
+    mkdirSync(packet);
+    writeFileSync(join(repo, '.skilled', 'agents', 'deep-research.md'), 'persona\n', 'utf8');
+    writeFileSync(join(root, 'prompt.md'), 'fixture prompt\n', 'utf8');
+    writeFileSync(join(root, 'state.jsonl'), '', 'utf8');
+    spawnSync('git', ['init', '-q', repo], { encoding: 'utf8' });
+    const shimPath = join(binDir, 'pi');
+    writeFileSync(
+      shimPath,
+      '#!/usr/bin/env node\n'
+        + "if (process.argv[2] === '--version') { process.stdout.write('pi 0.0.0\\n'); process.exit(0); }\n"
+        + 'process.exit(0);\n',
+      'utf8',
+    );
+    chmodSync(shimPath, 0o755);
+    return { root, packet, receipts: join(packet, 'dispatch-receipts') };
+  }
+
+  type DispatchOptions = { sandboxMode?: string; flags?: string[] };
+
+  function dispatch(
+    fixture: WideningFixture,
+    { sandboxMode = 'workspace-write', flags = [] }: DispatchOptions = {},
+  ): { status: number | null; stderr: string } {
+    const args = [
+      '--executor', 'cli-pi',
+      '--loop-type', 'research',
+      '--repo-root', join(fixture.root, 'repo'),
+      '--prompt-file', join(fixture.root, 'prompt.md'),
+      '--state-log', join(fixture.root, 'state.jsonl'),
+      '--packet-dir', fixture.packet,
+      '--artifact-dir', fixture.packet,
+      '--iteration', '1',
+      '--generation', '1',
+      '--session-id', 's',
+      '--model', 'null',
+      '--reasoning-effort', 'null',
+      '--service-tier', 'null',
+      '--sandbox-mode', sandboxMode,
+      '--timeout-seconds', '60',
+      ...flags,
+    ];
+    const result = spawnSync(process.execPath, [SCRIPT, ...args], {
+      cwd: join(fixture.root, 'repo'),
+      encoding: 'utf8',
+      timeout: 60_000,
+      env: {
+        PATH: `${join(fixture.root, 'bin')}:${process.env.PATH}`,
+        HOME: fixture.root,
+        TMPDIR: process.env.TMPDIR,
+      },
+    });
+    return { status: result.status, stderr: result.stderr ?? '' };
+  }
+
+  // A refused dispatch leaves no receipt directory at all, so the absence of the folder is
+  // the assertion that nothing reached the audit path.
+  function receiptNames(fixture: WideningFixture): string[] {
+    return existsSync(fixture.receipts) ? readdirSync(fixture.receipts).sort() : [];
+  }
+
+  it('refuses a pi workspace-write dispatch under refuse and writes no receipt', () => {
+    const fixture = createWideningFixture();
+
+    const refused = dispatch(fixture, { flags: ['--sandbox-widening', 'refuse'] });
+
+    expect(refused.status).toBe(64);
+    expect(refused.stderr).toContain('cli-pi');
+    expect(refused.stderr).toContain('workspace-write');
+    expect(existsSync(fixture.receipts)).toBe(false);
+  });
+
+  it('runs the same pi workspace-write dispatch without the flag as today', () => {
+    const fixture = createWideningFixture();
+
+    const run = dispatch(fixture);
+
+    expect(run.status, run.stderr).toBe(0);
+    expect(receiptNames(fixture)).toEqual([
+      'dispatch-research-i1-g1.completion.json',
+      'dispatch-research-i1-g1.intent.json',
+    ]);
+  });
+
+  it('runs the same pi workspace-write dispatch when the flag names allow', () => {
+    const fixture = createWideningFixture();
+
+    const run = dispatch(fixture, { flags: ['--sandbox-widening', 'allow'] });
+
+    expect(run.status, run.stderr).toBe(0);
+    expect(receiptNames(fixture)).toHaveLength(2);
+  });
+
+  it('runs a pi read-only dispatch under refuse, where no widening is reported', () => {
+    const fixture = createWideningFixture();
+
+    const run = dispatch(fixture, { sandboxMode: 'read-only', flags: ['--sandbox-widening', 'refuse'] });
+
+    expect(run.status, run.stderr).toBe(0);
+    expect(receiptNames(fixture)).toHaveLength(2);
+  });
+
+  it('refuses an empty or unknown --sandbox-widening value as a usage error', () => {
+    const fixture = createWideningFixture();
+
+    for (const value of ['', 'sometimes']) {
+      const refused = dispatch(fixture, { flags: ['--sandbox-widening', value] });
+
+      expect(refused.status, value).toBe(64);
+      expect(refused.stderr).toContain("flag '--sandbox-widening' must be allow or refuse");
+      expect(existsSync(fixture.receipts)).toBe(false);
+    }
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Dispatch Iteration Narrative Redaction
+// ───────────────────────────────────────────────────────────────────
+//
+// A leaf writes its own iteration narrative, so a credential it echoed is only reachable
+// after the child settles. The pass masks the credential tier alone: a narrative that lost
+// the URLs it cites would lose the evidence its claims rest on, and the count it reports is
+// the only record that the stored bytes differ from what the leaf wrote.
+
+describe.skipIf(detectFromAncestry('cli-pi'))('dispatch-iteration narrative redaction', () => {
+  const tempDirs: string[] = [];
+
+  afterEach(() => {
+    for (const dir of tempDirs.splice(0)) {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  const PLANTED_TOKEN = 'ghp_0123456789abcdefghij';
+  const CITED_URL = 'https://example.test/report?revision=7';
+
+  it('masks a planted github token in the narrative the child wrote and keeps the URL it cites', () => {
+    const root = mkdtempSync(join(tmpdir(), 'dispatch-narrative-redaction-'));
+    tempDirs.push(root);
+    const repo = join(root, 'repo');
+    const binDir = join(root, 'bin');
+    const packet = join(repo, 'packet');
+    const narrative = join(packet, 'iterations', 'iteration-001.md');
+    mkdirSync(binDir);
+    mkdirSync(join(repo, '.skilled', 'agents'), { recursive: true });
+    mkdirSync(packet);
+    writeFileSync(join(repo, '.skilled', 'agents', 'deep-research.md'), 'persona\n', 'utf8');
+    writeFileSync(join(root, 'prompt.md'), 'fixture prompt\n', 'utf8');
+    writeFileSync(join(root, 'state.jsonl'), '', 'utf8');
+    spawnSync('git', ['init', '-q', repo], { encoding: 'utf8' });
+    const childNarrative = `# Iteration 001\n\nThe child quoted ${PLANTED_TOKEN} and cited ${CITED_URL}.\n`;
+    const shimPath = join(binDir, 'pi');
+    writeFileSync(
+      shimPath,
+      '#!/usr/bin/env node\n'
+        + "const fs = require('node:fs');\n"
+        + "const path = require('node:path');\n"
+        + "if (process.argv[2] === '--version') { process.stdout.write('pi 0.0.0\\n'); process.exit(0); }\n"
+        + `const narrative = ${JSON.stringify(narrative)};\n`
+        + 'fs.mkdirSync(path.dirname(narrative), { recursive: true });\n'
+        + `fs.writeFileSync(narrative, ${JSON.stringify(childNarrative)}, 'utf8');\n`
+        + 'process.exit(0);\n',
+      'utf8',
+    );
+    chmodSync(shimPath, 0o755);
+
+    const result = spawnSync(process.execPath, [
+      SCRIPT,
+      '--executor', 'cli-pi',
+      '--loop-type', 'research',
+      '--repo-root', repo,
+      '--prompt-file', join(root, 'prompt.md'),
+      '--state-log', join(root, 'state.jsonl'),
+      '--packet-dir', packet,
+      '--artifact-dir', packet,
+      '--iteration', '1',
+      '--generation', '1',
+      '--session-id', 's',
+      '--model', 'null',
+      '--reasoning-effort', 'null',
+      '--service-tier', 'null',
+      '--sandbox-mode', 'null',
+      '--timeout-seconds', '60',
+    ], {
+      cwd: repo,
+      encoding: 'utf8',
+      timeout: 60_000,
+      env: {
+        PATH: `${binDir}:${process.env.PATH}`,
+        HOME: root,
+        TMPDIR: process.env.TMPDIR,
+      },
+    });
+
+    expect(result.status, result.stderr ?? '').toBe(0);
+    const stored = readFileSync(narrative, 'utf8');
+    expect(stored).toContain('[redacted:github-token]');
+    expect(stored).not.toContain(PLANTED_TOKEN);
+    expect(stored).toContain(CITED_URL);
+    expect(result.stdout).toContain('"narrativeRedactions":1');
+  });
+
+  // The mask runs in the dispatch finally, once the child has already settled, so its own
+  // failure must not become the dispatch result: the child's exit status and the containment
+  // report both have to survive a narrative the runner cannot rewrite.
+  it.skipIf(process.getuid?.() === 0)('keeps the child result and still reports containment when the narrative cannot be rewritten', () => {
+    const root = mkdtempSync(join(tmpdir(), 'dispatch-narrative-locked-'));
+    tempDirs.push(root);
+    const repo = join(root, 'repo');
+    const binDir = join(root, 'bin');
+    const packet = join(repo, 'packet');
+    const narrative = join(packet, 'iterations', 'iteration-001.md');
+    mkdirSync(binDir);
+    mkdirSync(join(repo, '.skilled', 'agents'), { recursive: true });
+    mkdirSync(join(packet, 'iterations'), { recursive: true });
+    writeFileSync(join(repo, '.skilled', 'agents', 'deep-research.md'), 'persona\n', 'utf8');
+    writeFileSync(join(root, 'prompt.md'), 'fixture prompt\n', 'utf8');
+    writeFileSync(join(root, 'state.jsonl'), '', 'utf8');
+    writeFileSync(narrative, `# Iteration 001\n\nThe child quoted ${PLANTED_TOKEN}.\n`, 'utf8');
+    chmodSync(narrative, 0o444);
+    spawnSync('git', ['init', '-q', repo], { encoding: 'utf8' });
+    const shimPath = join(binDir, 'pi');
+    writeFileSync(
+      shimPath,
+      '#!/usr/bin/env node\n'
+        + "const fs = require('node:fs');\n"
+        + "const path = require('node:path');\n"
+        + "if (process.argv[2] === '--version') { process.stdout.write('pi 0.0.0\\n'); process.exit(0); }\n"
+        // A write outside the artifact folder is what the containment report exists to name.
+        + `fs.writeFileSync(path.join(${JSON.stringify(repo)}, 'leaked.txt'), 'x');\n`
+        + 'process.exit(0);\n',
+      'utf8',
+    );
+    chmodSync(shimPath, 0o755);
+
+    const result = spawnSync(process.execPath, [
+      SCRIPT,
+      '--executor', 'cli-pi',
+      '--loop-type', 'research',
+      '--repo-root', repo,
+      '--prompt-file', join(root, 'prompt.md'),
+      '--state-log', join(root, 'state.jsonl'),
+      '--packet-dir', packet,
+      '--artifact-dir', packet,
+      '--iteration', '1',
+      '--generation', '1',
+      '--session-id', 's',
+      '--model', 'null',
+      '--reasoning-effort', 'null',
+      '--service-tier', 'null',
+      '--sandbox-mode', 'null',
+      '--timeout-seconds', '60',
+    ], {
+      cwd: repo,
+      encoding: 'utf8',
+      timeout: 60_000,
+      env: {
+        PATH: `${binDir}:${process.env.PATH}`,
+        HOME: root,
+        TMPDIR: process.env.TMPDIR,
+      },
+    });
+
+    expect(result.status, result.stderr ?? '').toBe(0);
+    expect(result.stderr).toContain('narrative-mask advisory');
+    expect(result.stderr).toContain(narrative);
+    expect(result.stdout).not.toContain('narrativeRedactions');
+    expect(readFileSync(narrative, 'utf8')).toContain(PLANTED_TOKEN);
+    // Containment reports after the mask, so a row naming the stray path proves the report
+    // still ran once the rewrite failed.
+    const state = readFileSync(join(root, 'state.jsonl'), 'utf8');
+    expect(state).toContain('containment_violation');
+    expect(state).toContain('leaked.txt');
   });
 });

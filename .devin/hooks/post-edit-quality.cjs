@@ -1,1 +1,0 @@
-../../.skilled/hooks/post-edit-quality/devin/post-edit-quality.cjs

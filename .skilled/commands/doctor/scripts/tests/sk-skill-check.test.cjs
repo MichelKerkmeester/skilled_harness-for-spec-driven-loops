@@ -204,7 +204,6 @@ function withoutRuntimeMirrors() {
     path.resolve(REPO_ROOT, '.claude', 'skills'),
     path.resolve(REPO_ROOT, '.opencode', 'skills'),
     path.resolve(REPO_ROOT, '.pi', 'skills'),
-    path.resolve(REPO_ROOT, '.devin', 'skills'),
   ]);
   return new Proxy(fs, {
     get(target, property) {

@@ -39,7 +39,7 @@
       "check"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -48,6 +48,7 @@
       "decision-record.md",
       "implementation-summary.md",
       ".skilled/commands/deep/assets/deep-review.yaml",
+      "scripts/README.md",
       ".skilled/commands/deep/review.md",
       ".claude/commands/deep/review.md",
       ".cursor/commands/deep-review.md",
@@ -96,6 +97,12 @@
         "name": "deep-review.yaml",
         "kind": "config",
         "path": ".skilled/commands/deep/assets/deep-review.yaml",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "scripts/README.md",
         "source": "derived"
       },
       {
@@ -193,17 +200,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Data Flow After",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The final self-check runs Hunter, Skeptic and Referee over active P0 and P1 findings inside the orchestrator that wrote them [SOURCE: .skilled/commands/deep/assets/deep-review.yaml:2279] [SOURCE: .skilled/commands/deep/assets/deep-review.yaml:2283-2286], while a reviewer-blind service that refuses producer self-scoring sits unused [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/blinded-adjudication/README.md:12]",
     "created_at": "2026-12-13T06:28:10Z",
-    "last_save_at": "2026-12-13T10:45:47.713Z",
+    "last_save_at": "2026-12-14T07:49:12.099Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -214,14 +215,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:c6ccec2aadfd9affc650fb174b415777869dd2e2f804baa9a63c969432ffe0d8",
+    "source_fingerprint": "sha256:013f28d54fec428dd60a07b6a2d7d58f14c660a610b3c1a7c72b4b1cad65e6c4",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "798da64392121f6f5a86e069e243f30736e4e03eb22f5cbd029a99edb884324c",
+      "spec.md": "9de8e46f77ac1f0cf4028a72a2ba1e8d86745bf467a77e1100f3d04bd32f86b5",
       "plan.md": "c7900d90f5861f82bc1b51036c270c97c7f20952a3a6b8d0fdf82313998ee82f",
-      "tasks.md": "5c383414931124713b37491bafda5cd0f5cc61270baf5e58acdf075ec2d07b8c",
+      "tasks.md": "3ff78180cc42ca36585673274d5f7f1172f62ed823c6b42ee67f5b5feb78a306",
       "decision-record.md": "8acb5e538a9b68ad170a931c82abf1cbb9111b922f9be40a75f1a9939821796f",
-      "implementation-summary.md": "9e218097bc94defe3ff0ef0b56a4255245ba35befadeb4e15af3898c543cbe5c"
+      "implementation-summary.md": "2c98c7cec2ffa8bbb999d1c5ea944f2345ca00b4d1ff87ea64bc1224421c0386"
     },
     "last_active_at": null
   }

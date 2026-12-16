@@ -106,10 +106,7 @@ const LOG_FORMAT_BY_EXECUTOR = Object.freeze({
   'cli-claude-code': 'claude-stream-json',
   'cli-opencode': 'opencode-json',
   'cli-codex': 'text',
-  'cli-cursor': 'text',
-  'cli-devin': 'text',
   'cli-pi': 'text',
-  'cli-deepseek-harness': 'dsh-json',
   'cli-mistral-vibe': 'text',
 });
 
@@ -353,6 +350,30 @@ function bindSnapshot(artifactDir, iteration, citation, options = {}) {
   };
 }
 
+// A research finding names its citations as quote-bound `citations`, while a review
+// finding names the lines behind its claim as `evidenceRefs` and `file`. Reading only
+// `citations` leaves a review iteration with no bound evidence at all, so a bare ref is
+// bound too: it is hashed and reads unbound, because no quote arrived to match those
+// lines. A ref that appears in both shapes is bound once.
+function findingCitationEntries(row) {
+  const entries = [];
+  for (const citation of Array.isArray(row.citations) ? row.citations : []) {
+    if (citation && typeof citation === 'object') entries.push(citation);
+  }
+
+  const named = new Set(entries.map(
+    (citation) => (typeof citation.ref === 'string' ? citation.ref.trim() : ''),
+  ));
+  const bareRefs = Array.isArray(row.evidenceRefs) ? row.evidenceRefs : [];
+  for (const value of [...bareRefs, row.file]) {
+    const ref = typeof value === 'string' ? value.trim() : '';
+    if (!ref || named.has(ref)) continue;
+    named.add(ref);
+    entries.push({ ref });
+  }
+  return entries;
+}
+
 // A citation is the leaf's own claim until the runner checks it. A file ref is read
 // and hashed so a later verify can re-hash the same lines and catch drift, and its
 // quote is matched inside those lines after whitespace collapse so a reference that
@@ -366,13 +387,12 @@ function bindCitations(rows, options = {}) {
   const citations = [];
 
   for (const row of rows) {
-    if (!row || typeof row !== 'object' || row.type !== 'finding' || !Array.isArray(row.citations)) {
+    if (!row || typeof row !== 'object' || row.type !== 'finding') {
       continue;
     }
     const findingId = row.findingId || row.id;
 
-    for (const citation of row.citations) {
-      if (!citation || typeof citation !== 'object') continue;
+    for (const citation of findingCitationEntries(row)) {
       const ref = typeof citation.ref === 'string' ? citation.ref.trim() : '';
       const entry = { findingId, ref };
 

@@ -2,7 +2,7 @@
 title: "RRX-003 -- Card arm run"
 description: "This scenario validates the card arm run for `RRX-003`. It focuses on scoring write tasks against a full-rule arm and a card arm for reply-rule miss, card fallback and delivered rule bytes."
 stage: routing
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # RRX-003 -- Card arm run
@@ -51,7 +51,7 @@ Operators run the exact prompt and command sequence for `RRX-003` and confirm th
 
 ### Commands
 
-Run every step in one shell from the repository root. Step 4 may use `--executor deepseek` after the Devin prerequisites in `RRX-005`.
+Run every step in one shell from the repository root.
 
 1. `bash: T=$(mktemp -d) && X=.skilled/skills/sk-doc/sk-create-repo-rule/scripts && E=specs/agents-md/repo-rule-operations/002-repo-rule-advisor-surfacing/008-gate5-card-pilot/experiment`
 2. `bash: printf '%s\n' '{"arms":[{"name":"full","edits":[]},{"name":"cards","cards":true,"edits":[{"file":"AGENTS.md","replace":[["from `.skilled/repo-rules/` first.","from `.skilled/repo-rules/cards/` first."]]}]}]}' > "$T/arms.json"`

@@ -2,17 +2,10 @@
 // MODULE: Pi Extension Library - Claude Hook Adapter
 // ───────────────────────────────────────────────────────────────────
 //
-// Pi-specific adapter utilities, one tier per runtime the same way
-// `system-spec-kit/runtime/hooks/devin/shared.ts` and
-// `.../hooks/cursor/shared.ts` are devin-specific and cursor-specific
-// respectively (both are the real spawnSync proxies -- `.devin/hooks/`
-// and `.cursor/hooks/` themselves hold only symlinks straight into the
-// dist tree, not a shared.ts of their own). This is not a shared
-// runtime-neutral guard core: it proxies into the Claude lifecycle-hook
-// dist files under `system-spec-kit/runtime/dist/hooks/claude/`, the
-// same lifecycle owner devin and cursor already proxy into via
-// `spawnSync`, so session-prime/session-stop/user-prompt-submit state
-// and transcript semantics never drift across the four runtimes.
+// Pi-specific adapter utilities that proxy into the Claude lifecycle-hook
+// dist files under `system-spec-kit/runtime/dist/hooks/claude/`. The shared
+// lifecycle owner keeps session-prime, session-stop and user-prompt-submit
+// state and transcript semantics consistent for Pi.
 
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";

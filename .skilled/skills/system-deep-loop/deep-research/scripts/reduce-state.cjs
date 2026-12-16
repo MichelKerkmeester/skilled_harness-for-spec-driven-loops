@@ -2070,10 +2070,10 @@ function normalizeReadSource(rawSource) {
   if (/^https?:\/\//i.test(withoutBackticks)) {
     return withoutBackticks;
   }
-  // A later reader re-reads the file rather than one line of it, so a trailing
-  // line or range locator is dropped; a URL keeps its port because the host is
+  // A later reader re-reads the file rather than one line of it, so the whole
+  // trailing locator list is dropped; a URL keeps its port because the host is
   // still the identity.
-  return withoutBackticks.replace(/:\d+(?:-\d+)?$/, '');
+  return withoutBackticks.replace(/:\d+(?:-\d+)?(?:\s*,\s*:?\d+(?:-\d+)?)*\s*$/, '').trim();
 }
 
 /**

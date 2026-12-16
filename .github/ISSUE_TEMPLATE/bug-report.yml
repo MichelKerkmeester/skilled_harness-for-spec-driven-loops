@@ -18,7 +18,7 @@ body:
     id: runtime
     attributes:
       label: Runtime
-      options: [Claude Code, Codex, OpenCode, Pi Agent, Devin, Cursor CLI, DeepSeek Harness, Mistral Vibe, Other]
+      options: [Claude Code, Codex, OpenCode, Pi Agent, Mistral Vibe, Other]
     validations:
       required: true
   - type: textarea

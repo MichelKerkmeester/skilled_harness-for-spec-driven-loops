@@ -34,6 +34,7 @@ const {
   normalizeFindingKey,
 } = require('../lib/deep-loop/iteration-findings.cjs');
 const { activeReviewSeverityCounts } = require('./review-verdict.cjs');
+const { appendRunIndexRow } = require('./run-index.cjs');
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CONSTANTS
@@ -45,6 +46,20 @@ const FINDING_FIELDS = Object.freeze({
   review: Object.freeze(['findingDetails']),
 });
 const REPOSITORY_ROOT = resolve(__dirname, '../../../../..');
+
+const DISPATCH_RECEIPTS_DIRNAME = 'dispatch-receipts';
+// One receipt file, with the archive slot a retried dispatch moved an earlier
+// pair into.
+const DISPATCH_RECEIPT_FILE = /^dispatch-(.+?)\.(?:attempt-(\d+)\.)?(intent|completion)\.json$/;
+const READ_ONLY_SANDBOX_MODE = 'read-only';
+
+// The lock each workflow takes beside its own artifacts, named by the mode's
+// state_paths entry so a single-executor row points at the packet lock a reader
+// can probe for a stale heartbeat.
+const PACKET_LOCK_FILES = Object.freeze({
+  research: '.deep-research.lock',
+  review: '.deep-review.lock',
+});
 
 const FLAG_KEYS = Object.freeze({
   '--mode': 'mode',
@@ -194,6 +209,73 @@ function lineageStateLogs(artifactDir, mode) {
     });
 }
 
+function factsSandboxMode(facts) {
+  const mode = facts?.executor?.sandboxMode;
+  return typeof mode === 'string' ? mode.trim().toLowerCase() : '';
+}
+
+function receiptAttempt(facts, archiveSlot) {
+  const recorded = Number(facts?.attempt);
+  if (Number.isInteger(recorded) && recorded > 0) return recorded;
+  return archiveSlot === undefined ? 1 : Number(archiveSlot);
+}
+
+// One entry per dispatch attempt: the base receipt names the latest attempt and
+// the archived names hold the ones a retry replaced.
+function receiptSlots(receiptsDir) {
+  let entries;
+  try {
+    entries = readdirSync(receiptsDir, { withFileTypes: true });
+  } catch {
+    // A folder the close cannot list holds nothing the inventory could claim, so
+    // the stop reports no writes instead of failing the synthesis it stages.
+    return [];
+  }
+  const slots = new Map();
+  for (const entry of entries) {
+    if (!entry.isFile()) continue;
+    const match = DISPATCH_RECEIPT_FILE.exec(entry.name);
+    if (match === null) continue;
+    const [, dispatchId, archiveSlot, phase] = match;
+    const key = `${dispatchId}\u0000${archiveSlot ?? ''}`;
+    const slot = slots.get(key) ?? { dispatchId, archiveSlot };
+    slot[phase] = join(receiptsDir, entry.name);
+    slots.set(key, slot);
+  }
+  return [...slots.values()];
+}
+
+// A dispatch's writes are recorded in its receipts and nowhere else, so an intent
+// with no completion, or one whose completion recorded a kill or a failure,
+// leaves writes behind that the stop has to name. A dispatch that ran read-only
+// could not write, so it belongs to neither list, and a receipt naming no sandbox
+// is read as write-capable because it cannot prove otherwise.
+function dispatchWriteInventory(artifactDir) {
+  const completed = [];
+  const uncertain = [];
+  const receiptsDir = join(artifactDir, DISPATCH_RECEIPTS_DIRNAME);
+  if (!existsSync(receiptsDir)) return { completed, uncertain };
+  for (const slot of receiptSlots(receiptsDir)) {
+    const intent = slot.intent === undefined ? null : readJson(slot.intent);
+    const completion = slot.completion === undefined ? null : readJson(slot.completion);
+    const completionFacts = completion?.facts;
+    const mode = factsSandboxMode(intent?.facts) || factsSandboxMode(completionFacts);
+    if (mode === READ_ONLY_SANDBOX_MODE) continue;
+    const entry = {
+      dispatchId: slot.dispatchId,
+      attempt: receiptAttempt(intent?.facts, slot.archiveSlot),
+    };
+    const exitedCleanly = completionFacts !== undefined
+      && completionFacts !== null
+      && completionFacts.exitStatus === 0
+      && (completionFacts.signal === null || completionFacts.signal === undefined);
+    (exitedCleanly ? completed : uncertain).push(entry);
+  }
+  const byDispatch = (left, right) => left.dispatchId.localeCompare(right.dispatchId)
+    || left.attempt - right.attempt;
+  return { completed: completed.sort(byDispatch), uncertain: uncertain.sort(byDispatch) };
+}
+
 function countIterationFindings(record, fields) {
   if (!record || record.type !== 'iteration') return 0;
   const numeric = Number(record.findingsCount);
@@ -319,13 +401,18 @@ function countOnlyFindings(records) {
   }, 0);
 }
 
+// A run's config is written beside the state log it opened, and it is the only
+// record of the session id, the packet and the fan-out role the run began with.
+function runConfig(mode, stateLog) {
+  const configName = mode === 'research' ? 'deep-research-config.json' : 'deep-review-config.json';
+  return readJson(join(dirname(stateLog), configName)) || {};
+}
+
 // A run scopes every row it appends by the session id it opened with, so the
 // close-out reads that id from the run config instead of the folder the
 // artifacts happened to land in. Research records the lineage it inherits
 // beside it, review its own session.
-function runScope(mode, stateLog) {
-  const configName = mode === 'research' ? 'deep-research-config.json' : 'deep-review-config.json';
-  const config = readJson(join(dirname(stateLog), configName)) || {};
+function runScope(mode, stateLog, config) {
   const lineage = config.lineage || config;
   const sessionId = lineage.sessionId;
   // A run whose config is missing or unreadable still needs a run-stable id, and
@@ -338,6 +425,41 @@ function runScope(mode, stateLog) {
     ? lineage.parentSessionId
     : runId;
   return { runId, lineageId: parentSessionId };
+}
+
+// The close-out is where a single-executor run ends, so it is the writer that
+// tells the cross-run index the run finished. A fan-out run is indexed by its
+// runner alone: its root and its lineages would report a run under an id the
+// runner never opened.
+function appendFinishedRunRow(args, config, status) {
+  const stateLogDir = dirname(resolve(args.stateLog));
+  if (basename(dirname(stateLogDir)) === 'lineages') return;
+  const lineageArtifactDir = config.fanout_lineage_artifact_dir;
+  if (typeof lineageArtifactDir === 'string' && lineageArtifactDir !== '') return;
+  if (config.fanout !== undefined && config.fanout !== null) return;
+  const sessionId = (config.lineage || config).sessionId;
+  // The row needs the session it ran under and the packet it ran for, so a config
+  // binding neither describes no run the index could list, and an id invented
+  // from the artifact folder would report a run nobody opened.
+  if (typeof sessionId !== 'string' || sessionId === '') return;
+  if (typeof config.specFolder !== 'string' || config.specFolder === '') return;
+  try {
+    appendRunIndexRow({
+      run_id: sessionId,
+      loop_type: args.mode,
+      runner: 'single',
+      spec_folder: config.specFolder,
+      status,
+      stop_reason: args.stopReason,
+      pid: null,
+      lock_path: join(args.artifactDir, PACKET_LOCK_FILES[args.mode]),
+    });
+  } catch (error) {
+    // The synthesis event is staged before this row, so a bookkeeping failure is
+    // reported and the close-out keeps the outcome it already recorded.
+    const message = error instanceof Error ? error.message : String(error);
+    process.stderr.write(`synthesis-closeout: run index row not written: ${message}\n`);
+  }
 }
 
 // The fan-out runner reads a review lineage's terminal_gates row as its stop and fails a
@@ -395,7 +517,8 @@ function stage(eventDir, scope, mode, eventRecord) {
 function closeOut(args) {
   const mode = args.mode;
   const fields = FINDING_FIELDS[mode];
-  const scope = runScope(mode, args.stateLog);
+  const config = runConfig(mode, args.stateLog);
+  const scope = runScope(mode, args.stateLog, config);
   const registry = readJson(args.registry);
   const evidence = registryEvidence(mode, registry);
   const reviewRegistryFindings = mode === 'review'
@@ -531,11 +654,22 @@ function closeOut(args) {
     // A synthesis that names no supported claims or non-claims hides what the
     // evidence does and does not show, so it cannot close as complete.
     if (hasFile(args.output)) {
-      const synthesis = readFileSync(args.output, 'utf8');
+      let synthesis = '';
+      try {
+        synthesis = readFileSync(args.output, 'utf8');
+      } catch {
+        // A synthesis that vanished or cannot be read cannot show its claim
+        // sections, so it fails the same invariant as the empty text would
+        // instead of aborting before the incomplete event is staged.
+      }
       if (!/^## Supported Claims\s*$/m.test(synthesis) || !/^## Non-Claims\s*$/m.test(synthesis)) {
         invariantFailures.push('missing_claim_sections');
       }
     }
+    // Both stops of a research run name the writes they finished and the ones
+    // they could not account for, so a stop that reports no findings still says
+    // what it may have left half written.
+    const writes = dispatchWriteInventory(args.artifactDir);
     if (invariantFailures.length > 0) {
       stage(args.eventDir, scope, mode, {
         event: 'synthesis_incomplete',
@@ -556,7 +690,9 @@ function closeOut(args) {
         sourceFindingCount: Number.isFinite(sourceFindingCount) ? sourceFindingCount : null,
         reconstructionGapCount: Number.isFinite(reconstructionGapCount) ? reconstructionGapCount : null,
         stateParseFailureCount,
+        writes,
       });
+      appendFinishedRunRow(args, config, 'incomplete');
       // Research incompleteness is an error the workflow must surface.
       process.stderr.write(
         `synthesis-closeout: research synthesis incomplete, invariant failed: ${invariantFailures.join(', ')}\n`,
@@ -570,7 +706,9 @@ function closeOut(args) {
       answeredCount,
       totalQuestions,
       stopReason: args.stopReason,
+      writes,
     });
+    appendFinishedRunRow(args, config, 'finished');
     return;
   }
 
@@ -605,6 +743,7 @@ function closeOut(args) {
       missingStructuredFindingCount,
       stateParseFailureCount,
     });
+    appendFinishedRunRow(args, config, 'incomplete');
     // Review incompleteness is a warning the workflow still records.
     return;
   }
@@ -620,6 +759,7 @@ function closeOut(args) {
     releaseReadinessState: args.releaseReadinessState,
     stopReason: args.stopReason,
   });
+  appendFinishedRunRow(args, config, 'finished');
 }
 
 // ───────────────────────────────────────────────────────────────────

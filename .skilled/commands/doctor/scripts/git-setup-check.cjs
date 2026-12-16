@@ -20,8 +20,8 @@
 //
 // Usage: node git-setup-check.cjs [--repo <dir>] [--tool <name>] [--json]
 //   --repo  repository to inspect (default: the current directory)
-//   --tool  the AI tool running the check: claude, codex, devin, cursor,
-//           opencode, pi or dsh. Without it, claude is assumed when CLAUDECODE is
+//   --tool  the AI tool running the check: claude, codex, opencode or pi.
+//           Without it, claude is assumed when CLAUDECODE is
 //           set; no other environment variable is consulted.
 //   --json  print one JSON object instead of the human report
 // Exit 0 when every check passed or skipped, 3 (DEGRADED) when none failed
@@ -60,24 +60,17 @@ const GIT_HOOK_NAMES = new Set([
 ]);
 
 const SCRIPT_COMMAND = 'node .skilled/commands/doctor/scripts/git-setup-check.cjs';
-const USAGE = 'Usage: node .skilled/commands/doctor/scripts/git-setup-check.cjs [--repo <dir>] [--tool <claude|codex|devin|cursor|opencode|pi|dsh>] [--json]';
+const USAGE = 'Usage: node .skilled/commands/doctor/scripts/git-setup-check.cjs [--repo <dir>] [--tool <claude|codex|opencode|pi>] [--json]';
 
-const TOOLS = ['claude', 'codex', 'devin', 'cursor', 'opencode', 'pi', 'dsh'];
+const TOOLS = ['claude', 'codex', 'opencode', 'pi'];
 
 // Where each runtime reads its git-preflight advisory registration from.
 const TOOL_FILES = {
   claude: '.claude/settings.json',
   codex: '.codex/hooks.json',
-  devin: '.devin/hooks.v1.json',
-  cursor: '.cursor/hooks.json',
   opencode: '.opencode/plugins/sk-git-preflight-advisory.js',
   pi: '.pi/extensions/git-preflight-advisory.ts',
-  dsh: '.dsh/plugins/repo-guards/adapters/git-preflight-advisory.mjs',
 };
-
-// DSH loads one plugin bundle, and an adapter link in it runs only when the bundle
-// entry imports and calls its register function.
-const DSH_BUNDLE = '.dsh/plugins/repo-guards/index.mjs';
 
 // The guard and the gate registry both write PASS and FAIL lines to whichever
 // stream suits them, so both are captured and the buffer is sized for the
@@ -1112,23 +1105,19 @@ function checkSuppression(ctx) {
 const TOOL_EXTRA_FILES = { claude: ['.claude/settings.local.json'] };
 
 // Where each runtime fires its pre-tool hooks and which shell tool names it
-// reports there. Claude reads "*" and an empty matcher as match-all; the other
-// three dispatch only through a matcher that names the shell tool, so a missing
+// reports there. Claude reads "*" and an empty matcher as match-all; Codex
+// dispatches only through a matcher that names the shell tool, so a missing
 // or empty matcher there is not coverage.
 const TOOL_HOOK_EVENTS = {
   claude: { event: 'PreToolUse', names: ['Bash'], allowEmptyMatcher: true },
   codex: { event: 'PreToolUse', names: ['exec', 'Bash'], allowEmptyMatcher: false },
-  devin: { event: 'PreToolUse', names: ['exec'], allowEmptyMatcher: false },
-  cursor: { event: 'preToolUse', names: ['Shell'], allowEmptyMatcher: false },
 };
 
 // Only the hooks section counts, so a mention elsewhere, such as a permissions
-// deny rule, is not read as a registration. Devin keeps its events at the top
-// level, so its whole file is the hooks section.
-//
+// deny rule, is not read as a registration.
 // The event and the matcher both decide whether the advisory ever runs: each
 // runtime fires it only from its own pre-tool event and only for its shell tool
-// (git-preflight-advisory.mjs accepts bash, exec and shell), and Codex sends
+// (git-preflight-advisory.mjs accepts bash and exec), and Codex sends
 // exec or Bash depending on its version, so an entry under another event or
 // behind a matcher that misses a shell tool is not a registration.
 // A registration whose script is missing fails every shell call, so only one whose file exists counts.
@@ -1136,7 +1125,7 @@ function registersAdvisory(tool, body, repoRoot) {
   const runtime = TOOL_HOOK_EVENTS[tool];
   if (!runtime) return { status: 'not-registered' };
   const parsed = JSON.parse(body);
-  const section = tool === 'devin' ? parsed : parsed && parsed.hooks;
+  const section = parsed && parsed.hooks;
   const entries = section && Array.isArray(section[runtime.event]) ? section[runtime.event] : [];
   let missingToken = null;
   for (const entry of entries) {
@@ -1481,75 +1470,17 @@ function stripScriptComments(text) {
   return text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\])\/\/.*$/gm, '$1');
 }
 
-// The DSH adapter is a link into the hook library, and Node resolves a link to its real
-// path before it resolves the adapter's own imports, so the shared rule module is looked
-// up from the real file. Source is read, never executed.
-function dshRegistration(repoRoot, rel) {
-  const adapterPath = path.join(repoRoot, rel);
-  let linkTarget = null;
-  try {
-    const stat = fs.lstatSync(adapterPath);
-    if (stat.isSymbolicLink()) linkTarget = fs.readlinkSync(adapterPath);
-  } catch {
-    return { status: 'absent' };
-  }
-  if (!fs.existsSync(adapterPath)) {
-    return { status: 'broken', detail: `${rel} links to ${linkTarget}, which does not exist` };
-  }
-  const bundle = readRepoFile(path.join(repoRoot, DSH_BUNDLE));
-  if (bundle.text === null) {
-    return { status: 'broken', detail: `cannot read ${DSH_BUNDLE}: ${bundle.problem || 'missing'}` };
-  }
-  const entry = stripScriptComments(bundle.text);
-  const imported = /\bimport\s*\{[^}]*\bregisterGitPreflightAdvisory\b[^}]*\}\s*from\s*['"]\.\/adapters\/git-preflight-advisory\.mjs['"]/.test(entry);
-  if (!imported || !/\bregisterGitPreflightAdvisory\s*\(\s*ctx\b/.test(entry)) {
-    return { status: 'broken', detail: `${DSH_BUNDLE} does not register the git-preflight advisory adapter` };
-  }
-  let realPath;
-  try {
-    realPath = fs.realpathSync(adapterPath);
-  } catch (err) {
-    return { status: 'broken', detail: `cannot resolve ${rel}: ${err.message}` };
-  }
-  const adapter = readRepoFile(realPath);
-  if (adapter.text === null) {
-    return { status: 'broken', detail: `cannot read ${rel}: ${adapter.problem || 'missing'}` };
-  }
-  const code = stripScriptComments(adapter.text);
-  const importMatch = code.match(/(?:\bfrom\s*|\bimport\s*\(\s*)['"]([^'"]*git-rule-checks\.mjs)['"]/);
-  const handler = /\bexport\s+function\s+registerGitPreflightAdvisory\b/.test(code)
-    && /\bctx\.on\(\s*['"]tools\/post-execute['"]/.test(code);
-  if (importMatch === null || !handler) {
-    return { status: 'broken', detail: `${rel} does not register a tools/post-execute handler with git-rule-checks.mjs` };
-  }
-  if (!fs.existsSync(path.resolve(path.dirname(realPath), importMatch[1]))) {
-    return { status: 'broken', detail: `${rel} imports ${importMatch[1]}, which does not exist` };
-  }
-  return { status: 'registered', detail: `registered (${rel})` };
-}
-
 function checkAiToolHooks(ctx) {
   const explicit = typeof ctx.tool === 'string' && ctx.tool !== '';
   const active = explicit ? ctx.tool : process.env.CLAUDECODE ? 'claude' : null;
   const source = active === null
-    ? 'eight adapter files, no active tool detected'
-    : `eight adapter files, active ${active} via ${explicit ? '--tool' : 'CLAUDECODE'}`;
+    ? 'four adapter files, no active tool detected'
+    : `four adapter files, active ${active} via ${explicit ? '--tool' : 'CLAUDECODE'}`;
   const details = [];
   const broken = [];
   for (const tool of TOOLS) {
     const rel = TOOL_FILES[tool];
     const label = tool === active ? `${tool} (active)` : tool;
-    if (tool === 'dsh') {
-      const registration = dshRegistration(ctx.repoRoot, rel);
-      if (registration.status === 'absent') {
-        details.push(`${label}: not set up (${rel})`);
-        if (tool === active) broken.push(tool);
-      } else {
-        details.push(`${label}: ${registration.detail}`);
-        if (registration.status !== 'registered') broken.push(tool);
-      }
-      continue;
-    }
     const present = [rel, ...(TOOL_EXTRA_FILES[tool] || [])]
       .filter((candidate) => fs.existsSync(path.join(ctx.repoRoot, candidate)));
     if (present.length === 0) {
@@ -1665,7 +1596,7 @@ function checkAiToolHooks(ctx) {
   if (broken.length > 0) return fail(source, details, broken.map(advisoryRepair).join(', then '));
   if (active === null) {
     return unknown(source, [
-      'no active AI tool detected: pass --tool <claude|codex|devin|cursor|opencode|pi|dsh>',
+      'no active AI tool detected: pass --tool <claude|codex|opencode|pi>',
       ...details,
     ]);
   }

@@ -1,7 +1,7 @@
 ---
 title: "BOT-093 -- A reused pid leaves an orphaned claim and a stale lease recoverable"
 description: "This scenario validates the request queue for `BOT-093`. It focuses on a claim and a lease whose pid now belongs to a later process reading as orphaned and reclaimable instead of live."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-093 -- A reused pid leaves an orphaned claim and a stale lease recoverable
@@ -113,11 +113,11 @@ mkdir -p "$W/checkout/bots/pb-reuse" "$W/state" "$W/skilled/.skilled/skills/.sta
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
 printf '.skilled/skills/.state/*/*\n' > "$W/skilled/.gitignore"
 printf '{"identity": "local/bots-playbook", "stateRoot": "%s"}\n' "$W/state" > "$W/checkout/bots/config.json"
-printf -- '---\nid: pb-reuse\ntrigger: {kind: manual}\nruntime: {kind: cli-pi, model: glm-5.3-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {timeoutSeconds: 120}\n---\nReply with exactly these words and nothing else: lease check done. Do not run tools or edit files.\n' > "$W/checkout/bots/pb-reuse/BOT.md"
+printf -- '---\nid: pb-reuse\ntrigger: {kind: manual}\nruntime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {timeoutSeconds: 120}\n---\nReply with exactly these words and nothing else: lease check done. Do not run tools or edit files.\n' > "$W/checkout/bots/pb-reuse/BOT.md"
 # 2. Run the three pi preconditions and record each.
 command -v pi
-pi auth check --provider llmgateway; echo "exit=$?"
-pi --list-models glm-5.3-flash 2>/dev/null | grep -c '^llmgateway'
+pi auth check --provider opencode-go; echo "exit=$?"
+pi --list-models deepseek-v4.1-flash 2>/dev/null | grep -c '^opencode-go'
 # 3. Commit the world and define the helper.
 git -C "$W/checkout" -c user.email=playbook@example.invalid -c user.name=playbook add -A
 git -C "$W/checkout" -c user.email=playbook@example.invalid -c user.name=playbook commit -q --no-verify -m "bot world"
@@ -169,7 +169,7 @@ The enable lines, the enqueue line, the drain stderr and stdout lines with their
 
 - **Pass**: the drain quarantines the claim as `claim-orphaned`, the forged-token run completes with exit 0 and the control run is refused `lease-held` naming the live pid.
 - **Fail**: the claim stays in `claimed/` or goes back to the inbox, the forged-token run is refused `lease-held` or the control run is not refused.
-- **Skip**: only when node or git is unavailable, the repository path itself contains an executor word, or in the external variant when `pi` is not on `PATH`, when `pi auth check --provider llmgateway` does not print `ready` or when `pi --list-models glm-5.3-flash` lists no `llmgateway` row, naming the blocker. A run refused with exit 3 hit the recursion guard, which is a skip with the guard named as the blocker.
+- **Skip**: only when node or git is unavailable, the repository path itself contains an executor word, or in the external variant when `pi` is not on `PATH`, when `pi auth check --provider opencode-go` does not print `ready` or when `pi --list-models deepseek-v4.1-flash` lists no `opencode-go` row, naming the blocker. A run refused with exit 3 hit the recursion guard, which is a skip with the guard named as the blocker.
 
 ### Failure Triage
 

@@ -953,7 +953,7 @@ test('plain apply stages a copy, preserves the source, generates metadata, and p
   }
   assert.match(applied.stdout, /I1 advisor discovery: scanned/);
   assert.match(applied.stdout, /I2 compiled skill graph: recompiled/);
-  assert.match(applied.stdout, /I5 runtime mirrors: n\/a - Claude, OpenCode, Pi, Devin are whole-directory links/);
+  assert.match(applied.stdout, /I5 runtime mirrors: n\/a - Claude, OpenCode, Pi are whole-directory links/);
   assert.equal(hashTree(sourceRoot), sourceBefore);
   assert.ok(scaffoldTempParent);
   assert.ok(!fs.existsSync(scaffoldTempParent));
@@ -2466,7 +2466,7 @@ test('the older Skilled apply runs the integration rows, keeps a satisfied one, 
   for (const id of ['I1', 'I2', 'I3', 'I4', 'I5', 'I6']) {
     assert.match(applied.stdout, new RegExp(`^${id} `, 'm'), `the run omits row ${id}`);
   }
-  assert.match(applied.stdout, /I5 runtime mirrors: n\/a - Claude, OpenCode, Pi, Devin are whole-directory links/);
+  assert.match(applied.stdout, /I5 runtime mirrors: n\/a - Claude, OpenCode, Pi are whole-directory links/);
   assert.match(applied.stdout, /I6 changelog: .*already exists and was left as it is/);
   assert.equal(fs.readFileSync(entry, 'utf8'), 'kept entry\n');
 

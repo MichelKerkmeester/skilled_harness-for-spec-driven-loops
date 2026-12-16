@@ -1,5 +1,5 @@
 {
-  "_note": "Canonical hook set: every hook once, with its per-runtime event bindings and script. Generated files: .claude/settings.json hooks key, .codex/hooks.json, .cursor/hooks.json, .devin/hooks.v1.json via sync-hook-registrations.cjs; Pi registers through entry files under .pi/extensions, which the same script renders from one template and verifies.",
+  "_note": "Canonical hook set: every hook once, with its per-runtime event bindings and script. Generated files: .claude/settings.json hooks key and .codex/hooks.json via sync-hook-registrations.cjs; Pi registers through entry files under .pi/extensions, which the same script renders from one template and verifies.",
   "runtimes": {
     "claude": {
       "file": ".claude/settings.json",
@@ -29,37 +29,6 @@
         "PostToolUse",
         "Stop",
         "PreCompact"
-      ]
-    },
-    "cursor": {
-      "file": ".cursor/hooks.json",
-      "shape": "cursor",
-      "defaultMessage": "mk cursor hook could not resolve; rebuild the spec-kit runtime or restore the missing adapter",
-      "eventOrder": [
-        "sessionStart",
-        "sessionEnd",
-        "preToolUse",
-        "postToolUse",
-        "beforeSubmitPrompt",
-        "beforeMCPExecution",
-        "preCompact",
-        "afterAgentResponse"
-      ]
-    },
-    "devin": {
-      "file": ".devin/hooks.v1.json",
-      "shape": "devin",
-      "projectDirEnv": "DEVIN_PROJECT_DIR",
-      "defaultMessage": "mk devin hook could not resolve; run npm run build in the spec-kit runtime package",
-      "eventOrder": [
-        "SessionStart",
-        "UserPromptSubmit",
-        "PreToolUse",
-        "PostToolUse",
-        "PermissionRequest",
-        "Stop",
-        "PostCompaction",
-        "SessionEnd"
       ]
     },
     "pi": {
@@ -97,32 +66,6 @@
             "timeout": 5,
             "fallback": "envelope"
           }
-        ],
-        "cursor": [
-          {
-            "event": "sessionStart",
-            "group": 0,
-            "slot": 4,
-            "matcher": null,
-            "runner": "python3",
-            "script": ".skilled/skills/sk-code/sk-code-quality/scripts/check-dist-staleness.sh",
-            "args": "--all",
-            "timeout": 10,
-            "fallback": "envelope"
-          }
-        ],
-        "devin": [
-          {
-            "event": "SessionStart",
-            "group": 0,
-            "slot": 3,
-            "matcher": "",
-            "runner": "python3",
-            "script": ".skilled/skills/sk-code/sk-code-quality/scripts/check-dist-staleness.sh",
-            "args": "--all",
-            "timeout": 5,
-            "fallback": "none"
-          }
         ]
       },
       "pi": {
@@ -155,30 +98,6 @@
             "script": ".skilled/bin/check-git-hooks.sh",
             "timeout": 3,
             "fallback": "envelope"
-          }
-        ],
-        "cursor": [
-          {
-            "event": "sessionStart",
-            "group": 0,
-            "slot": 3,
-            "matcher": null,
-            "runner": "bash",
-            "script": ".skilled/bin/check-git-hooks.sh",
-            "timeout": 10,
-            "fallback": "envelope"
-          }
-        ],
-        "devin": [
-          {
-            "event": "SessionStart",
-            "group": 0,
-            "slot": 2,
-            "matcher": "",
-            "runner": "bash",
-            "script": ".skilled/bin/check-git-hooks.sh",
-            "timeout": 3,
-            "fallback": "none"
           }
         ]
       },
@@ -246,30 +165,6 @@
             "timeout": 10,
             "fallback": "envelope"
           }
-        ],
-        "cursor": [
-          {
-            "event": "afterAgentResponse",
-            "group": 0,
-            "slot": 0,
-            "matcher": null,
-            "runner": "node",
-            "script": ".skilled/skills/system-spec-kit/runtime/hooks/cursor/completion-evidence-response.mjs",
-            "timeout": 10,
-            "fallback": "envelope"
-          }
-        ],
-        "devin": [
-          {
-            "event": "Stop",
-            "group": 0,
-            "slot": 1,
-            "matcher": "",
-            "runner": "node",
-            "script": ".skilled/skills/system-spec-kit/runtime/hooks/devin/completion-evidence-stop.cjs",
-            "timeout": 10,
-            "fallback": "none"
-          }
         ]
       },
       "pi": {
@@ -290,18 +185,6 @@
             "script": ".skilled/hooks/decision-capture/claude/decision-capture-posttooluse.mjs",
             "timeout": 5,
             "fallback": "envelope"
-          }
-        ],
-        "devin": [
-          {
-            "event": "PostToolUse",
-            "group": 3,
-            "slot": 0,
-            "matcher": "^ask_user_question$",
-            "runner": "node",
-            "script": ".skilled/hooks/decision-capture/devin/decision-capture-posttooluse.mjs",
-            "timeout": 5,
-            "fallback": "none"
           }
         ]
       },
@@ -336,18 +219,6 @@
             "timeout": 5,
             "fallback": "envelope"
           }
-        ],
-        "devin": [
-          {
-            "event": "PostToolUse",
-            "group": 1,
-            "slot": 0,
-            "matcher": "^exec$",
-            "runner": "node",
-            "script": ".skilled/hooks/cli-dispatch/devin/dispatch-audit-posttooluse.mjs",
-            "timeout": 5,
-            "fallback": "none"
-          }
         ]
       },
       "pi": {
@@ -379,30 +250,6 @@
             "runner": "node",
             "script": ".skilled/hooks/cli-dispatch/codex/dispatch-preflight-lint.mjs",
             "timeout": 5,
-            "fallback": "envelope"
-          }
-        ],
-        "devin": [
-          {
-            "event": "PreToolUse",
-            "group": 0,
-            "slot": 0,
-            "matcher": "^exec$",
-            "runner": "node",
-            "script": ".skilled/hooks/cli-dispatch/devin/dispatch-preflight-lint.mjs",
-            "timeout": 5,
-            "fallback": "none"
-          }
-        ],
-        "cursor": [
-          {
-            "event": "preToolUse",
-            "group": 0,
-            "slot": 3,
-            "matcher": "Shell",
-            "runner": "node",
-            "script": ".skilled/hooks/cli-dispatch/cursor/dispatch-preflight-lint.mjs",
-            "timeout": 10,
             "fallback": "envelope"
           }
         ]
@@ -462,32 +309,6 @@
             "timeout": 3,
             "fallback": "envelope"
           }
-        ],
-        "cursor": [
-          {
-            "event": "sessionStart",
-            "group": 0,
-            "slot": 8,
-            "matcher": null,
-            "runner": "bash",
-            "script": ".skilled/bin/git-live-follow.sh",
-            "args": "--start",
-            "timeout": 10,
-            "fallback": "envelope"
-          }
-        ],
-        "devin": [
-          {
-            "event": "SessionStart",
-            "group": 0,
-            "slot": 7,
-            "matcher": "",
-            "runner": "bash",
-            "script": ".skilled/bin/git-live-follow.sh",
-            "args": "--start",
-            "timeout": 3,
-            "fallback": "none"
-          }
         ]
       },
       "pi": {
@@ -520,31 +341,6 @@
             "script": ".skilled/skills/sk-git/scripts/hooks/git-preflight-advisory.mjs",
             "timeout": 5,
             "fallback": "envelope"
-          }
-        ],
-        "cursor": [
-          {
-            "event": "preToolUse",
-            "group": 0,
-            "slot": 2,
-            "matcher": "Shell",
-            "runner": "node",
-            "script": ".skilled/skills/sk-git/scripts/hooks/git-preflight-advisory.mjs",
-            "timeout": 10,
-            "fallback": "envelope"
-          }
-        ],
-        "devin": [
-          {
-            "event": "PreToolUse",
-            "group": 0,
-            "slot": 2,
-            "matcher": "^exec$",
-            "runner": "node",
-            "script": ".skilled/skills/sk-git/scripts/hooks/git-preflight-advisory.mjs",
-            "timeout": 5,
-            "fallback": "envelope",
-            "message": ""
           }
         ]
       },
@@ -579,31 +375,6 @@
             "timeout": 5,
             "fallback": "envelope"
           }
-        ],
-        "cursor": [
-          {
-            "event": "preToolUse",
-            "group": 0,
-            "slot": 4,
-            "matcher": "Shell",
-            "runner": "node",
-            "script": ".skilled/skills/sk-git/scripts/hooks/git-message-gate.mjs",
-            "timeout": 10,
-            "fallback": "envelope"
-          }
-        ],
-        "devin": [
-          {
-            "event": "PreToolUse",
-            "group": 0,
-            "slot": 3,
-            "matcher": "^exec$",
-            "runner": "node",
-            "script": ".skilled/skills/sk-git/scripts/hooks/git-message-gate.mjs",
-            "timeout": 5,
-            "fallback": "envelope",
-            "message": ""
-          }
         ]
       },
       "pi": {
@@ -637,30 +408,6 @@
             "timeout": 3,
             "fallback": "background"
           }
-        ],
-        "cursor": [
-          {
-            "event": "sessionStart",
-            "group": 0,
-            "slot": 7,
-            "matcher": null,
-            "runner": "bash",
-            "script": ".skilled/bin/git-primary-reconcile.sh",
-            "timeout": 10,
-            "fallback": "background"
-          }
-        ],
-        "devin": [
-          {
-            "event": "SessionStart",
-            "group": 0,
-            "slot": 6,
-            "matcher": "",
-            "runner": "bash",
-            "script": ".skilled/bin/git-primary-reconcile.sh",
-            "timeout": 3,
-            "fallback": "background"
-          }
         ]
       },
       "pi": {
@@ -670,42 +417,7 @@
     {
       "id": "goal-inject",
       "concern": "Inject the bound packet's goal and the resend reminder",
-      "bindings": {
-        "cursor": [
-          {
-            "event": "sessionStart",
-            "group": 0,
-            "slot": 6,
-            "matcher": null,
-            "runner": "node",
-            "script": ".skilled/hooks/goal/cursor/goal-inject.mjs",
-            "timeout": 10,
-            "fallback": "envelope"
-          }
-        ],
-        "devin": [
-          {
-            "event": "SessionStart",
-            "group": 0,
-            "slot": 5,
-            "matcher": "",
-            "runner": "node",
-            "script": ".skilled/hooks/goal/devin/goal-inject.mjs",
-            "timeout": 10,
-            "fallback": "envelope"
-          },
-          {
-            "event": "UserPromptSubmit",
-            "group": 0,
-            "slot": 2,
-            "matcher": "",
-            "runner": "node",
-            "script": ".skilled/hooks/goal/devin/goal-inject.mjs",
-            "timeout": 10,
-            "fallback": "envelope"
-          }
-        ]
-      },
+      "bindings": {},
       "pi": {
         "extension": "goal-context.ts"
       }
@@ -726,34 +438,6 @@
             "timeout": 5,
             "fallback": "envelope",
             "silence": true,
-            "message": "[codex-hooks] drift detected - run: node .skilled/bin/install-codex-hooks.mjs --check"
-          }
-        ],
-        "cursor": [
-          {
-            "event": "sessionStart",
-            "group": 0,
-            "slot": 5,
-            "matcher": null,
-            "runner": "node",
-            "script": ".skilled/bin/install-codex-hooks.mjs",
-            "args": "--check",
-            "timeout": 10,
-            "fallback": "envelope",
-            "message": "[codex-hooks] drift detected - run: node .skilled/bin/install-codex-hooks.mjs --check"
-          }
-        ],
-        "devin": [
-          {
-            "event": "SessionStart",
-            "group": 0,
-            "slot": 4,
-            "matcher": "",
-            "runner": "node",
-            "script": ".skilled/bin/install-codex-hooks.mjs",
-            "args": "--check",
-            "timeout": 5,
-            "fallback": "echo",
             "message": "[codex-hooks] drift detected - run: node .skilled/bin/install-codex-hooks.mjs --check"
           }
         ]
@@ -789,30 +473,6 @@
             "timeout": 5,
             "fallback": "envelope"
           }
-        ],
-        "cursor": [
-          {
-            "event": "beforeMCPExecution",
-            "group": 0,
-            "slot": 0,
-            "matcher": null,
-            "runner": "node",
-            "script": ".skilled/hooks/mcp-route-guard/cursor/mcp-route-guard.mjs",
-            "timeout": 10,
-            "fallback": "envelope"
-          }
-        ],
-        "devin": [
-          {
-            "event": "PreToolUse",
-            "group": 3,
-            "slot": 0,
-            "matcher": "^mcp__.*$",
-            "runner": "node",
-            "script": ".skilled/hooks/mcp-route-guard/devin/mcp-route-guard.cjs",
-            "timeout": 5,
-            "fallback": "none"
-          }
         ]
       },
       "pi": {
@@ -846,30 +506,6 @@
             "timeout": 10,
             "fallback": "envelope"
           }
-        ],
-        "cursor": [
-          {
-            "event": "preToolUse",
-            "group": 0,
-            "slot": 5,
-            "matcher": "Write",
-            "runner": "node",
-            "script": ".skilled/hooks/overlay-guard/cursor/overlay-guard.mjs",
-            "timeout": 10,
-            "fallback": "none"
-          }
-        ],
-        "devin": [
-          {
-            "event": "PreToolUse",
-            "group": 1,
-            "slot": 1,
-            "matcher": "^(edit|write)$",
-            "runner": "node",
-            "script": ".skilled/hooks/overlay-guard/devin/overlay-guard.cjs",
-            "timeout": 10,
-            "fallback": "none"
-          }
         ]
       },
       "pi": {
@@ -879,20 +515,7 @@
     {
       "id": "permission-request-policy",
       "concern": "Answer a permission request from the spec gate and dispatch rules",
-      "bindings": {
-        "devin": [
-          {
-            "event": "PermissionRequest",
-            "group": 0,
-            "slot": 0,
-            "matcher": "",
-            "runner": "node",
-            "script": ".skilled/skills/system-spec-kit/runtime/hooks/devin/permission-request-policy.mjs",
-            "timeout": 5,
-            "fallback": "none"
-          }
-        ]
-      },
+      "bindings": {},
       "pi": {
         "extension": null,
         "reason": "Pi's tool_call event already carries the same decision; see .pi/extensions/README.md"
@@ -901,20 +524,7 @@
     {
       "id": "post-compaction",
       "concern": "Recover context after compaction",
-      "bindings": {
-        "devin": [
-          {
-            "event": "PostCompaction",
-            "group": 0,
-            "slot": 0,
-            "matcher": "",
-            "runner": "node",
-            "script": ".skilled/skills/system-spec-kit/runtime/hooks/devin/post-compaction.cjs",
-            "timeout": 5,
-            "fallback": "none"
-          }
-        ]
-      },
+      "bindings": {},
       "pi": {
         "extension": "session-compact-context.ts"
       }
@@ -946,66 +556,10 @@
             "timeout": 10,
             "fallback": "envelope"
           }
-        ],
-        "devin": [
-          {
-            "event": "PostToolUse",
-            "group": 0,
-            "slot": 0,
-            "matcher": "^(edit|write)$",
-            "runner": "node",
-            "script": ".skilled/hooks/post-edit-quality/devin/post-edit-quality.cjs",
-            "timeout": 10,
-            "fallback": "none"
-          }
         ]
       },
       "pi": {
         "extension": "post-edit-quality.ts"
-      }
-    },
-    {
-      "id": "post-tool-use",
-      "concern": "Post-tool spec-kit bookkeeping",
-      "bindings": {
-        "cursor": [
-          {
-            "event": "postToolUse",
-            "group": 0,
-            "slot": 0,
-            "matcher": null,
-            "runner": "node",
-            "script": ".skilled/skills/system-spec-kit/runtime/hooks/cursor/post-tool-use.mjs",
-            "timeout": 10,
-            "fallback": "envelope"
-          }
-        ]
-      },
-      "pi": {
-        "extension": null,
-        "reason": "Cursor's single postToolUse proxy for post-edit quality and the dispatch audit, which Pi registers directly as post-edit-quality.ts and dispatch-audit.ts"
-      }
-    },
-    {
-      "id": "precompact",
-      "concern": "Inject recovery context before compaction",
-      "bindings": {
-        "cursor": [
-          {
-            "event": "preCompact",
-            "group": 0,
-            "slot": 0,
-            "matcher": null,
-            "runner": "node",
-            "script": ".skilled/skills/system-spec-kit/runtime/dist/hooks/cursor/precompact.js",
-            "timeout": 10,
-            "fallback": "envelope"
-          }
-        ]
-      },
-      "pi": {
-        "extension": null,
-        "reason": "Cursor's preCompact recovery inject; Pi injects on session_compact in session-compact-context.ts"
       }
     },
     {
@@ -1036,57 +590,11 @@
             "fallback": "envelope",
             "silence": true
           }
-        ],
-        "cursor": [
-          {
-            "event": "sessionEnd",
-            "group": 0,
-            "slot": 1,
-            "matcher": null,
-            "runner": "bash",
-            "script": ".skilled/scripts/session-cleanup.sh",
-            "timeout": 10,
-            "fallback": "envelope"
-          }
-        ],
-        "devin": [
-          {
-            "event": "SessionEnd",
-            "group": 0,
-            "slot": 0,
-            "matcher": "",
-            "runner": "bash",
-            "script": ".skilled/scripts/session-cleanup.sh",
-            "timeout": 10,
-            "fallback": "none"
-          }
         ]
       },
       "pi": {
         "extension": null,
         "reason": "No Pi counterpart is registered"
-      }
-    },
-    {
-      "id": "session-end",
-      "concern": "Persist session context at session end",
-      "bindings": {
-        "cursor": [
-          {
-            "event": "sessionEnd",
-            "group": 0,
-            "slot": 0,
-            "matcher": null,
-            "runner": "node",
-            "script": ".skilled/skills/system-spec-kit/runtime/dist/hooks/cursor/session-end.js",
-            "timeout": 10,
-            "fallback": "envelope"
-          }
-        ]
-      },
-      "pi": {
-        "extension": null,
-        "reason": "Cursor's sessionEnd persistence; Pi persists on session_shutdown in session-stop-context.ts"
       }
     },
     {
@@ -1230,30 +738,6 @@
             "timeout": 3,
             "fallback": "envelope"
           }
-        ],
-        "cursor": [
-          {
-            "event": "sessionStart",
-            "group": 0,
-            "slot": 0,
-            "matcher": null,
-            "runner": "node",
-            "script": ".skilled/skills/system-spec-kit/runtime/dist/hooks/cursor/session-start.js",
-            "timeout": 10,
-            "fallback": "envelope"
-          }
-        ],
-        "devin": [
-          {
-            "event": "SessionStart",
-            "group": 0,
-            "slot": 0,
-            "matcher": "",
-            "runner": "node",
-            "script": ".skilled/skills/system-spec-kit/runtime/dist/hooks/devin/session-start.js",
-            "timeout": 10,
-            "fallback": "envelope"
-          }
         ]
       },
       "pi": {
@@ -1285,18 +769,6 @@
             "matcher": null,
             "runner": "node",
             "script": ".skilled/skills/system-spec-kit/runtime/dist/hooks/codex/session-stop.js",
-            "fallback": "envelope"
-          }
-        ],
-        "devin": [
-          {
-            "event": "Stop",
-            "group": 0,
-            "slot": 0,
-            "matcher": "",
-            "runner": "node",
-            "script": ".skilled/skills/system-spec-kit/runtime/dist/hooks/devin/session-stop.js",
-            "timeout": 10,
             "fallback": "envelope"
           }
         ]
@@ -1332,18 +804,6 @@
             "timeout": 5,
             "fallback": "envelope"
           }
-        ],
-        "devin": [
-          {
-            "event": "PostToolUse",
-            "group": 3,
-            "slot": 1,
-            "matcher": "^ask_user_question$",
-            "runner": "node",
-            "script": ".skilled/skills/system-spec-kit/runtime/hooks/devin/spec-gate-answer.mjs",
-            "timeout": 5,
-            "fallback": "none"
-          }
         ]
       },
       "pi": {
@@ -1377,30 +837,6 @@
             "script": ".skilled/skills/system-spec-kit/runtime/hooks/codex/spec-gate-classify.mjs",
             "timeout": 3,
             "fallback": "envelope"
-          }
-        ],
-        "cursor": [
-          {
-            "event": "beforeSubmitPrompt",
-            "group": 0,
-            "slot": 0,
-            "matcher": null,
-            "runner": "node",
-            "script": ".skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-classify.mjs",
-            "timeout": 10,
-            "fallback": "envelope"
-          }
-        ],
-        "devin": [
-          {
-            "event": "UserPromptSubmit",
-            "group": 0,
-            "slot": 1,
-            "matcher": "",
-            "runner": "node",
-            "script": ".skilled/skills/system-spec-kit/runtime/hooks/devin/spec-gate-classify.mjs",
-            "timeout": 10,
-            "fallback": "none"
           }
         ]
       },
@@ -1445,40 +881,6 @@
             "timeout": 5,
             "fallback": "envelope"
           }
-        ],
-        "cursor": [
-          {
-            "event": "preToolUse",
-            "group": 0,
-            "slot": 0,
-            "matcher": null,
-            "runner": "node",
-            "script": ".skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-enforce.mjs",
-            "timeout": 10,
-            "fallback": "envelope"
-          }
-        ],
-        "devin": [
-          {
-            "event": "PreToolUse",
-            "group": 0,
-            "slot": 1,
-            "matcher": "^exec$",
-            "runner": "node",
-            "script": ".skilled/skills/system-spec-kit/runtime/hooks/devin/spec-gate-enforce.mjs",
-            "timeout": 5,
-            "fallback": "none"
-          },
-          {
-            "event": "PreToolUse",
-            "group": 1,
-            "slot": 0,
-            "matcher": "^(edit|write)$",
-            "runner": "node",
-            "script": ".skilled/skills/system-spec-kit/runtime/hooks/devin/spec-gate-enforce.mjs",
-            "timeout": 5,
-            "fallback": "none"
-          }
         ]
       },
       "pi": {
@@ -1488,20 +890,7 @@
     {
       "id": "spec-gate-prebind",
       "concern": "Establish Gate 3 state at session start where the prompt event is not delivered",
-      "bindings": {
-        "cursor": [
-          {
-            "event": "sessionStart",
-            "group": 0,
-            "slot": 1,
-            "matcher": null,
-            "runner": "node",
-            "script": ".skilled/skills/system-spec-kit/runtime/hooks/cursor/spec-gate-prebind.mjs",
-            "timeout": 10,
-            "fallback": "envelope"
-          }
-        ]
-      },
+      "bindings": {},
       "pi": {
         "extension": null,
         "reason": "Pi delivers the prompt event, so the workaround is unnecessary; see .pi/extensions/README.md"
@@ -1521,30 +910,6 @@
             "script": ".skilled/hooks/subagent-dispatch-guard/claude/task-dispatch-guard.cjs",
             "timeout": 5,
             "fallback": "envelope"
-          }
-        ],
-        "cursor": [
-          {
-            "event": "preToolUse",
-            "group": 0,
-            "slot": 1,
-            "matcher": "Task",
-            "runner": "node",
-            "script": ".skilled/hooks/subagent-dispatch-guard/cursor/task-dispatch-guard.mjs",
-            "timeout": 10,
-            "fallback": "envelope"
-          }
-        ],
-        "devin": [
-          {
-            "event": "PreToolUse",
-            "group": 2,
-            "slot": 0,
-            "matcher": "^run_subagent$",
-            "runner": "node",
-            "script": ".skilled/hooks/subagent-dispatch-guard/devin/task-dispatch-guard.cjs",
-            "timeout": 5,
-            "fallback": "none"
           }
         ]
       },
@@ -1577,30 +942,6 @@
             "runner": "node",
             "script": ".skilled/skills/system-spec-kit/runtime/dist/hooks/codex/user-prompt-submit.js",
             "timeout": 3,
-            "fallback": "envelope"
-          }
-        ],
-        "cursor": [
-          {
-            "event": "beforeSubmitPrompt",
-            "group": 0,
-            "slot": 1,
-            "matcher": null,
-            "runner": "node",
-            "script": ".skilled/skills/system-spec-kit/runtime/dist/hooks/cursor/user-prompt-submit.js",
-            "timeout": 10,
-            "fallback": "envelope"
-          }
-        ],
-        "devin": [
-          {
-            "event": "UserPromptSubmit",
-            "group": 0,
-            "slot": 0,
-            "matcher": "",
-            "runner": "node",
-            "script": ".skilled/skills/system-spec-kit/runtime/dist/hooks/devin/user-prompt-submit.js",
-            "timeout": 10,
             "fallback": "envelope"
           }
         ]
@@ -1636,30 +977,6 @@
             "timeout": 3,
             "fallback": "envelope"
           }
-        ],
-        "cursor": [
-          {
-            "event": "sessionStart",
-            "group": 0,
-            "slot": 2,
-            "matcher": null,
-            "runner": "bash",
-            "script": ".skilled/bin/worktree-guard.sh",
-            "timeout": 10,
-            "fallback": "envelope"
-          }
-        ],
-        "devin": [
-          {
-            "event": "SessionStart",
-            "group": 0,
-            "slot": 1,
-            "matcher": "",
-            "runner": "bash",
-            "script": ".skilled/bin/worktree-guard.sh",
-            "timeout": 3,
-            "fallback": "none"
-          }
         ]
       },
       "pi": {
@@ -1692,18 +1009,6 @@
             "script": ".skilled/hooks/ask-surface-guard/codex/ask-surface-stop.cjs",
             "timeout": 5,
             "fallback": "envelope"
-          }
-        ],
-        "devin": [
-          {
-            "event": "Stop",
-            "group": 0,
-            "slot": 2,
-            "matcher": "",
-            "runner": "node",
-            "script": ".skilled/hooks/ask-surface-guard/devin/ask-surface-stop.cjs",
-            "timeout": 5,
-            "fallback": "none"
           }
         ]
       },
@@ -1758,50 +1063,6 @@
             "timeout": 10,
             "fallback": "envelope"
           }
-        ],
-        "cursor": [
-          {
-            "event": "preToolUse",
-            "group": 0,
-            "slot": 6,
-            "matcher": null,
-            "runner": "node",
-            "script": ".skilled/hooks/env-secret-guard/command-hook/env-secret-guard.cjs",
-            "timeout": 10,
-            "fallback": "none"
-          },
-          {
-            "event": "postToolUse",
-            "group": 0,
-            "slot": 1,
-            "matcher": null,
-            "runner": "node",
-            "script": ".skilled/hooks/env-secret-guard/command-hook/env-secret-guard-after.cjs",
-            "timeout": 10,
-            "fallback": "none"
-          }
-        ],
-        "devin": [
-          {
-            "event": "PreToolUse",
-            "group": 4,
-            "slot": 0,
-            "matcher": "^(read|edit|write|grep|exec|multiedit|patch|apply_patch|apply-patch|bash|run-command|run_command)$",
-            "runner": "node",
-            "script": ".skilled/hooks/env-secret-guard/command-hook/env-secret-guard.cjs",
-            "timeout": 10,
-            "fallback": "none"
-          },
-          {
-            "event": "PostToolUse",
-            "group": 4,
-            "slot": 0,
-            "matcher": "^(exec|bash|run-command|run_command)$",
-            "runner": "node",
-            "script": ".skilled/hooks/env-secret-guard/command-hook/env-secret-guard-after.cjs",
-            "timeout": 10,
-            "fallback": "none"
-          }
         ]
       },
       "pi": {
@@ -1855,32 +1116,6 @@
             "runner": "node",
             "script": ".skilled/hooks/native-mcp-advisory/cli/native-mcp-advisory.cjs",
             "args": "--runtime codex",
-            "timeout": 5,
-            "fallback": "envelope"
-          }
-        ],
-        "cursor": [
-          {
-            "event": "sessionStart",
-            "group": 0,
-            "slot": 9,
-            "matcher": null,
-            "runner": "node",
-            "script": ".skilled/hooks/native-mcp-advisory/cli/native-mcp-advisory.cjs",
-            "args": "--runtime cursor",
-            "timeout": 5,
-            "fallback": "envelope"
-          }
-        ],
-        "devin": [
-          {
-            "event": "SessionStart",
-            "group": 0,
-            "slot": 8,
-            "matcher": "",
-            "runner": "node",
-            "script": ".skilled/hooks/native-mcp-advisory/cli/native-mcp-advisory.cjs",
-            "args": "--runtime devin",
             "timeout": 5,
             "fallback": "envelope"
           }

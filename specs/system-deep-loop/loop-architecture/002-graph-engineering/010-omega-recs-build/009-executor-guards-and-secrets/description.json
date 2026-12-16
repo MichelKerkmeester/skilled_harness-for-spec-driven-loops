@@ -1,11 +1,11 @@
 {
   "specFolder": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/009-executor-guards-and-secrets",
-  "description": "Phase 9: executor-guards-and-secrets",
+  "description": "Executor sandbox claims go unmeasured, the no-question rule is prose only, widened sandboxes cannot be refused",
   "keywords": [
     "phase",
     "executor-guards-and-secrets"
   ],
-  "lastUpdated": "2026-12-13T06:28:33.696Z",
+  "lastUpdated": "2026-12-14T08:35:00.000Z",
   "specId": "009",
   "folderSlug": "executor-guards-and-secrets",
   "parentChain": [

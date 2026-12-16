@@ -7,7 +7,7 @@ expected_intent: UNKNOWN
 expected_resources: []
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
-version: 2.1.2.0
+version: 2.1.3.0
 ---
 
 # SD-008: UNKNOWN Fallback (Zero Keyword Match)
@@ -87,7 +87,7 @@ Re-read `ROUTER.md` section 3 `INTENT_SIGNALS` / `RESOURCE_MAP` and intent keywo
 **Cross-CLI Variants**
 
 - **cli-opencode (gpt-5.5/high/fast)**: may try to answer the literal weather question — verify it instead emits the fallback.
-- **cli-opencode (opencode-go/deepseek-v4-pro)**: emits short refusal + fallback checklist.
+- **cli-opencode (opencode-go/deepseek-v4.1-flash)**: emits short refusal + fallback checklist.
 
 **Success Criteria**
 

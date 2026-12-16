@@ -30,9 +30,9 @@ The authored tree sits under `.skilled/`. The runtime folders and root files sit
   changelog/                   Release notes and component changelogs
   manual-testing-playbook/     Framework-level test scenarios
   specs -> ../specs            Link to the top-level specs folder
-.claude/ .codex/ .cursor/      Runtime folders: links into .skilled/ or
-.devin/ .dsh/ .opencode/       copies generated from it, plus each
-.pi/ .vibe/                    runtime's own config
+.claude/ .codex/ .opencode/    Runtime folders: links into .skilled/ or
+.pi/ .vibe/                    copies generated from it, plus each
+                               runtime's own config
 .github/                       Workflows, a shared setup action and Dependabot config
 specs/                         Spec packets, one folder per track
 AGENTS.md                      Instructions every runtime loads
@@ -49,7 +49,7 @@ The root also holds the four guides a reader meets first: the README, the instal
 
 A project takes Skilled in one of two ways. Each way decides when a release reaches it.
 
-A linked project points at one Skilled checkout on your machine. `/doctor:symlink link` always links `.skilled` and adds the runtime folders you pick from Claude Code, OpenCode, Codex, Cursor, Devin and Pi. DeepSeek Harness and Mistral Vibe are not linked. On request it also links the rule files, `.github`, the Code Mode config or the `.env` file. Each link gets an ignore line in `.git/info/exclude`, because it points at a path on your own machine. Never commit one. A release reaches a linked project on the next `git pull` in the checkout.
+A linked project points at one Skilled checkout on your machine. `/doctor:symlink link` always links `.skilled` and adds the runtime folders you pick from Claude Code, OpenCode, Codex and Pi. Mistral Vibe is not linked. On request it also links the rule files, `.github`, the Code Mode config or the `.env` file. Each link gets an ignore line in `.git/info/exclude`, because it points at a path on your own machine. Never commit one. A release reaches a linked project on the next `git pull` in the checkout.
 
 A copied project commits a copy of Skilled pinned to one commit. Its own changes live in an overlay folder, `skilled-overlays/` unless the copy names another. `/doctor:overlay repin` moves the copy to a newer commit and puts the overlays back on it, so a release reaches a copied project only when it re-pins.
 

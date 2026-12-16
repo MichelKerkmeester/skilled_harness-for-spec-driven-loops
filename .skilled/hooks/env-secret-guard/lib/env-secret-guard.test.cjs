@@ -323,10 +323,6 @@ test('written content that quotes a patch header is not read as a target', () =>
   assert.equal(core.evaluateToolCall({ tool: 'Write', input, cwd: '/' }).decision, 'allow');
 });
 
-test('devin run_command is judged as a shell', () => {
-  assert.equal(decide('run_command', { command: 'cat .env' }), 'deny');
-});
-
 test('codex sends its shell command as an argv array', () => {
   const result = core.evaluateToolCall({ tool: 'exec', input: { command: ['bash', '-lc', 'cat .env'] }, cwd: '/' });
   assert.equal(result.decision, 'deny');
@@ -442,7 +438,7 @@ function runHook(payload, env = {}) {
   });
 }
 
-test('command hook: claude, codex and devin get the PreToolUse deny envelope', () => {
+test('command hook: claude and codex get the PreToolUse deny envelope', () => {
   for (const payload of [
     { tool_name: 'Read', tool_input: { file_path: '.env' }, cwd: '/' },
     { tool_name: 'exec', tool_input: { command: ['bash', '-lc', 'cat .env'] }, cwd: '/' },
@@ -454,32 +450,6 @@ test('command hook: claude, codex and devin get the PreToolUse deny envelope', (
     assert.equal(out.hookSpecificOutput.permissionDecision, 'deny');
     assert.match(out.hookSpecificOutput.permissionDecisionReason, /dotenv file/);
   }
-});
-
-test('command hook: cursor gets its own permission envelope, on deny and on allow', () => {
-  const denied = runHook({ tool_name: 'Read', tool_input: { target_file: '.env' }, workspace_roots: ['/'] });
-  assert.equal(denied.status, 2);
-  assert.equal(JSON.parse(denied.stdout).permission, 'deny');
-  const allowed = runHook({ tool_name: 'Read', tool_input: { target_file: 'a.ts' }, workspace_roots: ['/'] });
-  assert.equal(allowed.status, 0);
-  assert.equal(JSON.parse(allowed.stdout).permission, 'allow');
-});
-
-test('command hook: a cursor payload without workspace_roots still gets the cursor envelope', () => {
-  for (const marker of [{ hook_event_name: 'preToolUse' }, { conversation_id: 'conv-1' }]) {
-    const proc = runHook({ tool_name: 'Read', tool_input: { path: '.env' }, cwd: '/', ...marker });
-    assert.equal(proc.status, 2);
-    assert.equal(JSON.parse(proc.stdout).permission, 'deny');
-  }
-  const claude = runHook({
-    hook_event_name: 'PreToolUse',
-    tool_name: 'Read',
-    tool_input: { file_path: '.env' },
-    cwd: '/',
-    workspace_roots: ['/'],
-  });
-  assert.equal(claude.status, 0);
-  assert.equal(JSON.parse(claude.stdout).hookSpecificOutput.permissionDecision, 'deny');
 });
 
 test('command hook: an allowed call and an unreadable payload pass silently', () => {

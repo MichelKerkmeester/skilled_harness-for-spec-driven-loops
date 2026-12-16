@@ -1,0 +1,63 @@
+Runtime suite, runner suite and drift-check baseline
+Captured 2026-12-13 before the first edit of phase 012, from the repository root.
+
+Commands are written out here so this file stands alone:
+  DRIFT        node .skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs
+  RT           npm --prefix .skilled/skills/system-deep-loop/runtime
+  DL           .skilled/skills/system-deep-loop
+
+== Drift check (T001) ==
+
+drift --facts command: node .skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs --facts
+drift --facts exit: 1
+drift --facts error count: 3
+drift --facts error 1: facts: .skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/capped-run-cost-stop.md:59: names tests/unit/run-cost-budget.vitest.ts, which does not exist
+drift --facts error 2: facts: .skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/capped-run-cost-stop.md:59: names tests/unit/lifecycle-taxonomy.vitest.ts, which does not exist
+drift --facts error 3: facts: .skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/initialization-and-state-setup/resume-checks-the-state-log-digest-index.md:61: names tests/unit/state-log-index.vitest.ts, which does not exist
+
+drift full run command: node .skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs
+drift full run exit: 1
+drift full run error count: 4
+drift full run 'report index mismatch' count: 1
+drift full run report index mismatch: the four benchmark/reports/ folders 2026-12-13--manual-testing-playbook--loop-conversations-round-1, -round-2, -round-3 and -final-runner are on disk and absent from benchmark/reports/README.md, whose index lists the other five folders
+drift full run taxonomy: families 3, packets deep-research, deep-review, deep-loop
+
+Baseline against the plan: the plan's quality gate states that --facts prints "errors": [] and exits 0, and that the full run reports no error beyond the report index mismatch. On this tree the facts run exits 1 with three named-path errors. Both playbook files and the checker are unchanged from HEAD (e16012e951c), so the three are committed content, not an in-flight edit: each fence runs npx vitest run tests/unit/<file>.vitest.ts behind a cd .skilled/skills/system-deep-loop/runtime && prefix, and the checker's candidate base list holds no runtime/ root. This file records the observed state as the baseline; whether phase 012's named-path rewrite clears the three is the phase's to prove at T033.
+
+== Runtime suite (T002) ==
+
+runtime suite command: npm --prefix .skilled/skills/system-deep-loop/runtime test
+runtime suite exit: 0
+runtime suite test files: 250 passed | 1 skipped (251)
+runtime suite Tests line: Tests  4557 passed | 15 skipped (4572)
+runtime suite passed: 4557
+runtime suite failed: 0
+runtime suite skipped: 15
+runtime suite total: 4572
+runtime suite duration: 314.89s
+
+== /deep:loop runner suite (T002) ==
+
+runner suite command: node --test .skilled/skills/system-deep-loop/deep-loop/scripts/tests/
+runner suite exit: 0
+runner suite ℹ tests 218
+runner suite ℹ pass 218
+runner suite ℹ fail 0
+runner suite ℹ duration_ms 34087.26
+
+== Cited lines (T003) ==
+
+rg -n 'function runFacts|function parseArgs' .skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs
+  check-documentation-drift.cjs:66:function parseArgs(argv) {
+  check-documentation-drift.cjs:401:function runFacts(root = REPO_ROOT) {
+rg -n 'function writeOrchestrationSummary' .skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs
+  fanout-pool.cjs:1245:function writeOrchestrationSummary(summaryPath, summary) {
+parseArgs line: 66
+runFacts line: 401
+writeOrchestrationSummary line: 1245
+
+== Facts run time (T004) ==
+
+facts run real time: 0.21s (time node .skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs --facts)
+facts run real time, first capture: 0.31s (/usr/bin/time -p, same command)
+facts run real time T034 ceiling: 0.42s (twice the recorded 0.21s)

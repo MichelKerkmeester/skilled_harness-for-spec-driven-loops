@@ -9,7 +9,7 @@ trigger_phrases:
   - "pi validation handback"
 importance_tier: important
 contextType: implementation
-version: 1.5.4.0
+version: 1.5.5.0
 ---
 
 # Pi CLI Integration Patterns
@@ -252,13 +252,13 @@ The handback must not claim a successful model run when the output only shows a 
 
 ### Strength Comparison for Task Routing
 
-| Strength Area | Pi CLI | Cursor CLI | Devin CLI |
-|---|---|---|---|
-| Native model | None (multi-provider passthrough) | Composer (`composer-2.5`) | Adaptive router |
-| Persistent bidirectional session | `--mode rpc`, confirmed | No | No (session resume/fork only) |
-| First-party extension system | `.pi/extensions/*.ts`, confirmed | No (external `hooks.json`) | No (external `hooks.v1.json`) |
-| Read-only exploration mode | `--tools read,grep,find,ls` | `--mode ask`/`--mode plan` | `--permission-mode auto` |
-| Subagent delegation | None; Pi dropped the feature and the community package with it | Not native | `run_subagent`, native |
+| Strength Area | Pi CLI |
+|---|---|
+| Native model | None (multi-provider passthrough) |
+| Persistent bidirectional session | `--mode rpc`, confirmed |
+| First-party extension system | `.pi/extensions/*.ts`, confirmed |
+| Read-only exploration mode | `--tools read,grep,find,ls` |
+| Subagent delegation | None; Pi dropped the feature and the community package with it |
 
 ### Cross-Validation Strategies
 

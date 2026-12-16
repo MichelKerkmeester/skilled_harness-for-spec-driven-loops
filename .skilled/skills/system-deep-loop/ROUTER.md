@@ -8,7 +8,7 @@ trigger_phrases:
   - "deep-loop resource map"
 importance_tier: important
 contextType: general
-version: 1.6.15.0
+version: 1.6.17.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -42,6 +42,14 @@ emits leaf paths, and this router never re-decides the mode.
 - **loop leaves** — the bounded workflow contract that the `/deep:loop` runner
   validates and advances.
 
+The hub also owns the shared behavior benchmark harness (`shared/behavior-benchmark/`),
+which is a hub-level capability rather than a fourth mode. `behavior-bench-run.cjs`
+runs one scenario on one executor leg: `opencode-go-flash`, `vibe-flash` and
+`pi-opencode-go-flash` are the three DeepSeek V4.1 Flash legs, `--effort max|high`
+selects reasoning effort, sealed outcome keys are staged into an outcome-key vault
+for the run, an isolation violation voids the cell and quarantines its created paths,
+and `BEHAVIOR_BENCH_PRIVATE_DIR` receives an unredacted private copy of a voided run.
+
 The unqualified phrase "deep loop" alone names no mode, so it fires no intent
 and falls back to the hub default (disambiguation).
 
@@ -62,8 +70,8 @@ a canonical typed pair.
 DEFAULT_RESOURCE = []
 
 INTENT_SIGNALS = {
-    "RESEARCH":          {"weight": 4, "keywords": ["deep research", "iterative investigation", "research loop", "research summary", "investigate why", "autoresearch", "research convergence", "deep-research", "iterative investigation workflow", "research convergence detection", "iterative-research", "find out everything", "this research run", "follow-up question frontier", "frontier of follow-up questions", "iterative research", "multi-round research"]},
-    "REVIEW":            {"weight": 4, "keywords": ["deep-review", "deep review of", "before running deep review", "review request", "review loop", "iterative review", "severity findings", "release readiness", "review convergence", "audit the diff", "deep review", "iterative review loop", "severity weighted findings", "convergence review", "release-readiness", "deep-review wave", "findings stop changing", "review target", "sub-targets"]},
+    "RESEARCH":          {"weight": 4, "keywords": ["deep research", "iterative investigation", "research loop", "research summary", "investigate why", "autoresearch", "research convergence", "deep-research", "iterative investigation workflow", "research convergence detection", "iterative-research", "find out everything", "this research run", "follow-up question frontier", "frontier of follow-up questions", "iterative research", "multi-round research", "autonomous research", "research state packet", "citation quote", "verbatim source quote", "research fan-out"]},
+    "REVIEW":            {"weight": 4, "keywords": ["deep-review", "deep review of", "before running deep review", "review request", "review loop", "iterative review", "severity findings", "release readiness", "review convergence", "deep review", "iterative review loop", "severity weighted findings", "convergence review", "release-readiness", "deep-review wave", "findings stop changing", "review target", "sub-targets", "resource map coverage gate", "AC_COVERAGE", "ac_coverage validation signal", "acceptance coverage", "second-opinion adjudication", "blinded adjudication", "claim adjudication", "refutation pass", "describing-doc sweep", "docs describing the change sweep", "deep review of the spec folder"]},
     "LOOP":              {"weight": 4, "keywords": ["deep loop mode", "/deep:loop", "dynamic loop", "loop mode", "bounded loop", "loop contract", "loop.md", "build a loop", "on the fly loop", "rotation loop", "graph loop", "verified loop"]}
 }
 

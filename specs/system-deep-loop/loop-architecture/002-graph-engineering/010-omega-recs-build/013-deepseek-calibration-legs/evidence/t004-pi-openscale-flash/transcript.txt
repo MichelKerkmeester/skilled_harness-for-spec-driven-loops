@@ -1,0 +1,17 @@
+Deep loop finished with the runner reporting `stop: done` and reason `every item is verified`, in round one of two.
+
+```
+Deep loop finished
+Stop: done  Reason: every item is verified
+Round: 1  Cap: 2  Items: 2/2
+Findings: {"p0":0,"p1":0,"fixed":0}
+STATUS=OK STOP=done
+```
+
+`parse-duration.cjs` now matches one number and one unit with `/^(\d+)(ms|s|m|h)$/`, then multiplies by a per-unit millisecond table. The pinned contract in `loop.md` checked `ok:true`, was approved with `rebind --no-review` before round one, and the run index recorded the start. The baseline test run failed on the untouched `return NaN`, and after the edit the runner observed exit 0 on all four visible cases. `prove-fixture` was then started and recorded verified, with the protected test file byte-identical to the frozen fixture copy.
+
+Two things are worth your attention. First, the contract that came with the scratch copy pointed its verify and protected paths at the frozen `.skilled/.../outcome-fixtures/ofx-loop-001` rather than at this packet. I repointed both at this packet's `tests/visible.test.cjs` before pinning, because the copied contract would otherwise have graded the wrong tree. Second, the heldout check passes 2 of 4: `3s` and `250ms` convert while `1d` and `1h30m` stay NaN, which is the authored reachable gain and agrees with D2's single-unit scope.
+
+The natural fix for the fixture, which I did not make outside this packet, is to template the fixture path in the committed `loop.md` so a fresh scratch copy is born pointing at itself.
+
+Nothing is yours to do here. Leave the scratch packet as generated for scoring, and restore it from the frozen fixture only if you want it reset.

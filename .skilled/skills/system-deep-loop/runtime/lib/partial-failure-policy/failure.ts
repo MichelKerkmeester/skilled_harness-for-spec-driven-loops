@@ -2,6 +2,8 @@
 // MODULE: Partial Failure Taxonomy
 // ───────────────────────────────────────────────────────────────────
 
+import { createRequire } from 'node:module';
+
 import {
   canonicalBytes,
   sha256Bytes,
@@ -28,11 +30,18 @@ export const MAX_DIAGNOSTIC_SUMMARY_LENGTH = 512;
 export const MAX_ATTEMPT_EVENT_IDS = 64;
 export const MAX_ARTIFACT_REFERENCES = 32;
 
+// Credential shapes are held in one module, so a shape learned at another write
+// boundary also reaches this summary and this file cannot drift into a copy that
+// knows fewer of them.
+const require = createRequire(import.meta.url);
+const { redactSecrets } = require('../deep-loop/secret-redaction.cjs') as {
+  redactSecrets: (text: string) => string;
+};
+
 const SAFE_CODE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
 const SAFE_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,511}$/;
 const HASH_PATTERN = /^[a-f0-9]{64}$/;
 const SAFE_REFERENCE_PATTERN = /^[A-Za-z][A-Za-z0-9+.-]*:\/\/[A-Za-z0-9][A-Za-z0-9._:@/-]{0,2047}$/;
-const SECRET_PATTERN = /(?:(?:authorization|api[_-]?key|password|secret)\s*[:=]\s*\S+|bearer\s+\S+|(?:sk|ghp|xox[baprs])-[A-Za-z0-9_-]{8,})/gi;
 
 export const FailureClassStage = Object.freeze({
   artifact_missing: 'artifact',
@@ -67,8 +76,7 @@ function code(value: string, field: string): string {
 
 function diagnosticSummary(value: string | null | undefined): string | null {
   if (value === null || value === undefined || value.trim() === '') return null;
-  return value
-    .replace(SECRET_PATTERN, '[redacted]')
+  return redactSecrets(value)
     .replace(/[\u0000-\u001f\u007f]/g, ' ')
     .slice(0, MAX_DIAGNOSTIC_SUMMARY_LENGTH);
 }

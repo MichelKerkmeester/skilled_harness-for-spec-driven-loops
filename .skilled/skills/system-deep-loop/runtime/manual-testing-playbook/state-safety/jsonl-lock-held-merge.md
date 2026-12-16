@@ -1,7 +1,7 @@
 ---
 title: "DLR-035 -- JSONL lock-held merge"
 description: "Manual validation scenario for JSONL lock-held merge in the runtime/ skill."
-version: 1.4.0.15
+version: 1.4.1.0
 ---
 
 # DLR-035 -- JSONL lock-held merge
@@ -95,6 +95,6 @@ JSONL lock-held merge matches the documented current reality, the source anchors
 - Feature catalog entry: `feature-catalog/state-safety/jsonl-lock-held-merge.md`
 - Scenario file path: `manual-testing-playbook/state-safety/jsonl-lock-held-merge.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
-- Source phase: `.opencode/specs/system-deep-loop/030-deep-loop-improved/002-runtime//006-jsonl-lock-held-merge`
+- Source phase: `specs/system-deep-loop/z_archive/024-deep-loop-improved/002-deep-loop-runtime/006-jsonl-lock-held-merge`
 - Expected verdict mode: GREEN when current tests and source anchors agree
 - Wall-time estimate: 5-15 min

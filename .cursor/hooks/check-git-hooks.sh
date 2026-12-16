@@ -1,1 +1,0 @@
-../../.skilled/bin/check-git-hooks.sh

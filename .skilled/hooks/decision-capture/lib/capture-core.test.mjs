@@ -39,14 +39,12 @@ import {
   takeNudge,
   toolSourceKey,
 } from './capture-core.mjs';
-import { devinAnswerRecords } from '../bin/sweep-devin.mjs';
 import { openCodeAnswerRecords } from '../bin/sweep-opencode.mjs';
 import { recoveredRecords, sweepPiTranscript } from '../bin/sweep-pi.mjs';
 import { sweepTranscript } from '../bin/sweep-transcript.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ADAPTER = join(HERE, '..', 'claude', 'decision-capture-posttooluse.mjs');
-const DEVIN_ADAPTER = join(HERE, '..', 'devin', 'decision-capture-posttooluse.mjs');
 const OPEN_CODE_PLUGIN_URL = pathToFileURL(
   join(HERE, '..', '..', '..', '..', '.opencode', 'plugins', 'decision-capture.js'),
 ).href;
@@ -451,8 +449,7 @@ test('a commit or push option marks a process question only when the question is
   }), true);
 });
 
-// A real Devin session asked the documentation question in its own words, with no
-// lettered menu, so the offer of a new packet is what gives it away.
+// An unlettered offer of a new packet marks the documentation question.
 test('an unlettered offer of a new packet marks the documentation question', () => {
   assert.equal(isProcessQuestion({
     question: 'Where should this work be documented?',
@@ -761,20 +758,6 @@ function piLinesForCall(fixture, callId) {
   return [fixture.lines[0], assistant, result];
 }
 
-function devinPayloadForTranscript(transcript, projectDir) {
-  const [step] = transcript.steps;
-  const [call] = step.tool_calls;
-  const [result] = step.observation.results;
-  return {
-    tool_name: 'ask_user_question',
-    session_id: transcript.session_id,
-    tool_use_id: call.tool_call_id,
-    cwd: projectDir,
-    tool_input: call.arguments,
-    tool_response: { output: result.content },
-  };
-}
-
 test('Claude hook and transcript sweep deduplicate answered and empty calls in either order', () => {
   const fixture = JSON.parse(readFileSync(
     join(HERE, '..', 'claude', 'fixtures', 'claude-posttooluse-askuserquestion.json'),
@@ -963,112 +946,6 @@ test('OpenCode capture keys stay exact for skipped answers and near-miss ids', (
     runOpenCodeHook(projectDir, liveInput(partialPart.callID, 'opencode-other-session'), liveOutput);
     assert.equal(readQueue(projectDir, sessionId).length, 2);
     assert.equal(readQueue(projectDir, 'opencode-other-session').length, 2);
-  });
-});
-
-test('Devin hook and answer reader deduplicate answered and skipped calls in either order', () => {
-  const fixture = JSON.parse(readFileSync(
-    join(HERE, '..', 'bin', 'fixtures', 'devin-transcript.json'),
-    'utf8',
-  ));
-  const sessionId = 'devin-ordering-session';
-  const sourceStep = fixture.steps[1];
-  const answeredTranscript = { session_id: sessionId, steps: [sourceStep] };
-  const answeredRecords = devinAnswerRecords({
-    transcript: answeredTranscript,
-    sessionId,
-    now: NOW,
-  });
-  assert.equal(answeredRecords.length, 1);
-
-  assertBothCaptureOrders({
-    sessionId,
-    expectedKeys: answeredRecords.map((record) => record.key),
-    live: (projectDir) => runAdapter(
-      DEVIN_ADAPTER,
-      devinPayloadForTranscript(answeredTranscript, projectDir),
-    ),
-    reader: (projectDir) => appendRecords(
-      projectDir,
-      sessionId,
-      devinAnswerRecords({ transcript: answeredTranscript, sessionId, now: NOW }),
-    ),
-  });
-
-  const [sourceResult] = sourceStep.observation.results;
-  const newline = sourceResult.content.indexOf('\n');
-  const answerMap = JSON.parse(sourceResult.content.slice(newline + 1));
-  const [question] = sourceStep.tool_calls[0].arguments.questions;
-  const skippedContent = sourceResult.content.slice(0, newline + 1) + JSON.stringify({
-    ...answerMap,
-    [question.question]: { selected: [], skipped: true },
-  });
-  const skippedStep = {
-    ...sourceStep,
-    observation: {
-      ...sourceStep.observation,
-      results: [{ ...sourceResult, content: skippedContent }],
-    },
-  };
-  const skippedTranscript = { session_id: sessionId, steps: [skippedStep] };
-  assert.deepEqual(
-    devinAnswerRecords({ transcript: skippedTranscript, sessionId, now: NOW }),
-    [],
-  );
-
-  assertBothCaptureOrders({
-    sessionId,
-    expectedKeys: [],
-    live: (projectDir) => runAdapter(
-      DEVIN_ADAPTER,
-      devinPayloadForTranscript(skippedTranscript, projectDir),
-    ),
-    reader: (projectDir) => appendRecords(
-      projectDir,
-      sessionId,
-      devinAnswerRecords({ transcript: skippedTranscript, sessionId, now: NOW }),
-    ),
-  });
-});
-
-test('Devin call ids carrying # still give one key the decision-record writer accepts', () => {
-  // The writer's own source-key pattern, mirrored so a key it would reject fails here first.
-  const WRITER_SOURCE_KEY = /^[A-Za-z0-9:._-]+$/u;
-  const fixture = JSON.parse(readFileSync(
-    join(HERE, '..', 'bin', 'fixtures', 'devin-transcript.json'),
-    'utf8',
-  ));
-  const sessionId = 'clover-ceder';
-  const realCallId = 'ask_user_question:0#94b3c0de11aa4f0e9b7d2c5e8f1a3b6d';
-  const sourceStep = fixture.steps[1];
-  const [sourceResult] = sourceStep.observation.results;
-  const step = {
-    ...sourceStep,
-    tool_calls: [{ ...sourceStep.tool_calls[0], tool_call_id: realCallId }],
-    observation: {
-      ...sourceStep.observation,
-      results: [{ ...sourceResult, source_call_id: realCallId }],
-    },
-  };
-  const transcript = { session_id: sessionId, steps: [step] };
-  const records = devinAnswerRecords({ transcript, sessionId, now: NOW });
-
-  assert.equal(records.length, 1);
-  assert.match(records[0].key, WRITER_SOURCE_KEY);
-  assert.equal(records[0].key, `devin:${sessionId}:ask_user_question:0.94b3c0de11aa4f0e9b7d2c5e8f1a3b6d:0`);
-
-  assertBothCaptureOrders({
-    sessionId,
-    expectedKeys: records.map((record) => record.key),
-    live: (projectDir) => runAdapter(
-      DEVIN_ADAPTER,
-      devinPayloadForTranscript(transcript, projectDir),
-    ),
-    reader: (projectDir) => appendRecords(
-      projectDir,
-      sessionId,
-      devinAnswerRecords({ transcript, sessionId, now: NOW }),
-    ),
   });
 });
 

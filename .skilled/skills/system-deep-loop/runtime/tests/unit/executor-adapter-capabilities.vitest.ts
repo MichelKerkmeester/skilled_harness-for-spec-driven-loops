@@ -2,8 +2,8 @@
 // MODULE: Executor adapter capability record conformance
 // ───────────────────────────────────────────────────────────────
 // Each executor kind's capability record must describe the command its builders
-// really emit: the binary, how the prompt travels, the log format the cost reader
-// parses, where an effort and a sandbox mode land, and that no command resumes a
+// really emit: the binary, how the prompt travels, the log format the builder
+// emits, where an effort and a sandbox mode land, and that no command resumes a
 // provider session. One table-driven pass covers every kind.
 
 import { spawnSync } from 'node:child_process';
@@ -21,7 +21,7 @@ import {
   EXECUTOR_KIND_FLAG_SUPPORT,
   resolveClaudePermissionMode,
 } from '../../lib/deep-loop/executor-config.js';
-import type { ExecutorKind, ExecutorLogFormat } from '../../lib/deep-loop/executor-config.js';
+import type { ExecutorKind, ExecutorLogFormat, ExecutorQuestionSurface } from '../../lib/deep-loop/executor-config.js';
 import { detectFromAncestry } from '../../lib/deep-loop/executor-audit.js';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
@@ -42,9 +42,6 @@ const { buildLineageCommand } = requireCjs(join(scriptsDir, 'fanout-run.cjs')) a
     resolvedPermission: string,
     options?: Record<string, unknown>,
   ) => BuiltCommand;
-};
-const { readLineageProviderCostUsd } = requireCjs(join(scriptsDir, 'fanout-salvage.cjs')) as {
-  readLineageProviderCostUsd: (lineageDir: string) => number | null;
 };
 const DISPATCH_SCRIPT = join(scriptsDir, 'dispatch-iteration.cjs');
 const { buildClaudeDispatch } = requireCjs(DISPATCH_SCRIPT) as {
@@ -68,8 +65,8 @@ function makeTempDir(prefix: string): string {
 
 function stubEnv(): NodeJS.ProcessEnv {
   const binDir = makeTempDir('adapter-cap-bin-');
-  const versions: Record<string, string> = { opencode: '2.3.2', dsh: '0.2.2-rc.3', vibe: 'vibe 3.2.1' };
-  for (const name of ['codex', 'claude', 'opencode', 'cursor-agent', 'devin', 'pi', 'dsh', 'vibe']) {
+  const versions: Record<string, string> = { opencode: '2.3.2', vibe: 'vibe 3.2.1' };
+  for (const name of ['codex', 'claude', 'opencode', 'pi', 'vibe']) {
     const probe = versions[name]
       ? `if [ "$1" = "--version" ]; then echo '${versions[name]}'; exit 0; fi\n`
       : '';
@@ -78,7 +75,6 @@ function stubEnv(): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {
     ...process.env,
     PATH: `${binDir}:${process.env.PATH ?? ''}`,
-    DEEP_LOOP_CURSOR_NEUTRAL_WORKSPACE: join(makeTempDir('adapter-cap-cursor-'), 'neutral'),
   };
   delete env.OPENCODE_BIN;
   return env;
@@ -86,16 +82,6 @@ function stubEnv(): NodeJS.ProcessEnv {
 
 function stubRepo(): string {
   const repoRoot = makeTempDir('adapter-cap-repo-');
-  const patchDir = join(repoRoot, '.dsh', 'patches');
-  mkdirSync(patchDir, { recursive: true });
-  for (const name of [
-    'route-llmgateway-deepseek.patch.yml',
-    'route-opencode-go-deepseek.patch.yml',
-    'lineage.patch.yml',
-    'guards.patch.yml',
-  ]) {
-    writeFileSync(join(patchDir, name), 'patch: true\n');
-  }
   mkdirSync(join(repoRoot, '.vibe'), { recursive: true });
   writeFileSync(join(repoRoot, '.vibe', 'config.toml'), '[[providers]]\nname = "mistral"\n');
   writeFileSync(join(repoRoot, '.vibe', 'hooks.toml'), '');
@@ -109,10 +95,7 @@ const PROBE_MODEL: Record<ExecutorKind, string | null> = {
   'cli-codex': 'gpt-6-luna',
   'cli-claude-code': 'claude-opus-4-8',
   'cli-opencode': 'openai/gpt-6-luna',
-  'cli-cursor': 'composer-2.5',
-  'cli-devin': 'swe-2-1-max',
   'cli-pi': 'gpt-6-luna',
-  'cli-deepseek-harness': 'deepseek-v4.1-flash-1017',
   'cli-mistral-vibe': 'deepseek-flash',
 };
 
@@ -167,9 +150,6 @@ function expectLogFormatFlags(kind: string, args: readonly string[], format: Exe
       expect(pairIndex(args, '--output-format', 'stream-json'), kind).toBeGreaterThanOrEqual(0);
       expect(args, kind).toContain('--verbose');
       return;
-    case 'dsh-json':
-      expect(args, kind).toContain('--json');
-      return;
     case 'text': {
       expect(args, kind).not.toContain('--json');
       expect(args, kind).not.toContain('--format');
@@ -183,43 +163,6 @@ function effortTokens(args: readonly string[]): string[] {
   return args.filter((arg) => arg === 'high' || arg.endsWith('=high') || arg.endsWith('#high'));
 }
 
-// One fixture log per format, as the fan-out captures it in logs/fanout-lineage.out.
-const LOG_FIXTURES: Record<ExecutorLogFormat, { text: string; cost: number | null }> = {
-  'opencode-json': {
-    text: [
-      JSON.stringify({ type: 'step_start', part: { type: 'step-start' } }),
-      JSON.stringify({ type: 'step_finish', part: { type: 'step-finish', cost: 0.0125 } }),
-      JSON.stringify({ type: 'step_finish', part: { type: 'step-finish', cost: 0.0075 } }),
-    ].join('\n'),
-    cost: 0.02,
-  },
-  'claude-stream-json': {
-    text: [
-      JSON.stringify({ type: 'system', subtype: 'init' }),
-      JSON.stringify({ type: 'result', subtype: 'success', total_cost_usd: 0.05 }),
-      JSON.stringify({ type: 'result', subtype: 'success', total_cost_usd: 0.125 }),
-    ].join('\n'),
-    cost: 0.125,
-  },
-  'dsh-json': {
-    text: [
-      JSON.stringify({ type: 'message', text: 'working' }),
-      JSON.stringify({ type: 'final', reason: { kind: 'completed' } }),
-    ].join('\n'),
-    cost: null,
-  },
-  text: { text: 'Iteration complete.\nWrote iteration-001.md\n', cost: null },
-};
-
-function writeLineageLog(text: string | null): string {
-  const lineageDir = makeTempDir('adapter-cap-cost-');
-  if (text !== null) {
-    mkdirSync(join(lineageDir, 'logs'));
-    writeFileSync(join(lineageDir, 'logs', 'fanout-lineage.out'), text);
-  }
-  return lineageDir;
-}
-
 describe('executor adapter capability record', () => {
   it('holds one frozen record per executor kind', () => {
     expect(Object.keys(EXECUTOR_ADAPTER_CAPABILITIES).sort()).toEqual([...EXECUTOR_KINDS].sort());
@@ -227,6 +170,49 @@ describe('executor adapter capability record', () => {
     for (const kind of EXECUTOR_KINDS) {
       expect(Object.isFrozen(EXECUTOR_ADAPTER_CAPABILITIES[kind]), kind).toBe(true);
       expect(EXECUTOR_ADAPTER_CAPABILITIES[kind].resume, kind).toBe('artifact');
+    }
+  });
+
+  it('names a question surface from the record vocabulary for every kind', () => {
+    const surfaces: readonly ExecutorQuestionSurface[] = [
+      'deny-flag', 'permission-config', 'native-headless', 'deny-hook', 'absent', 'none',
+    ];
+    for (const kind of EXECUTOR_KINDS) {
+      expect(surfaces, kind).toContain(EXECUTOR_ADAPTER_CAPABILITIES[kind].questionSurface);
+    }
+  });
+
+  // A deny rides only where the record says it does: an argv flag on a kind that ships one, a
+  // permission key in the sandbox inline config otherwise, and neither on a kind with no
+  // question tool.
+  it.each([...EXECUTOR_KINDS])('%s: the question deny rides where the record says', (kind) => {
+    const record = EXECUTOR_ADAPTER_CAPABILITIES[kind];
+    if (record.binary === null) {
+      expect(record.questionSurface, kind).toBe('none');
+      return;
+    }
+    const inlineQuestionRule = (built: BuiltCommand): string | undefined => {
+      const content = (built as BuiltCommand & { env?: Record<string, string> }).env?.OPENCODE_CONFIG_CONTENT;
+      return content === undefined
+        ? undefined
+        : (JSON.parse(content) as { permission?: Record<string, string> }).permission?.question;
+    };
+    const workspace = makeBuilder()(kind, 'workspace-write');
+
+    switch (record.questionSurface) {
+      case 'deny-flag':
+        expect(pairIndex(workspace.args, '--disallowedTools', 'AskUserQuestion'), kind).toBeGreaterThanOrEqual(0);
+        expect(inlineQuestionRule(workspace), kind).toBeUndefined();
+        return;
+      case 'permission-config':
+        expect(inlineQuestionRule(workspace), kind).toBe('deny');
+        expect(workspace.args, kind).not.toContain('--disallowedTools');
+        // Danger-full-access writes no inline config, so no deny can reach that mode.
+        expect(inlineQuestionRule(makeBuilder()(kind, 'danger-full-access')), kind).toBeUndefined();
+        return;
+      default:
+        expect(workspace.args, kind).not.toContain('--disallowedTools');
+        expect(inlineQuestionRule(workspace), kind).toBeUndefined();
     }
   });
 
@@ -348,24 +334,6 @@ describe('executor adapter capability record', () => {
 
     // A config may carry sandboxMode exactly when the command acts on it.
     expect(EXECUTOR_KIND_FLAG_SUPPORT[kind].includes('sandboxMode')).toBe(record.sandboxSurface !== 'none');
-  });
-
-  it.each([...EXECUTOR_KINDS])('%s: the cost reader returns the record\'s cost source from its log format', (kind) => {
-    const record = EXECUTOR_ADAPTER_CAPABILITIES[kind];
-    if (record.logFormat === null) {
-      expect(record.costSource).toBe('none');
-      expect(readLineageProviderCostUsd(writeLineageLog(null))).toBeNull();
-      return;
-    }
-    const fixture = LOG_FIXTURES[record.logFormat];
-    const cost = readLineageProviderCostUsd(writeLineageLog(fixture.text));
-    if (record.costSource === 'log') {
-      expect(fixture.cost).not.toBeNull();
-      expect(cost).toBeCloseTo(fixture.cost as number, 9);
-    } else {
-      // A kind that cannot report a cost reads as unknown, never as free.
-      expect(cost).toBeNull();
-    }
   });
 });
 

@@ -47,7 +47,7 @@ The dependency runs one way. Adapters call `lib/`, and nothing here imports an a
 
 The family set comes from the manifest. It is cached per manifest path, and a changed mtime forces one re-read. An edited manifest therefore widens coverage on the next call, and an unchanged file is not parsed again.
 
-Claude, Codex, Devin, DSH, Pi, OpenCode and Vibe load the core directly. Cursor reaches it through the Claude adapter. [The concern README](../README.md) lists the entry file for each runtime.
+Claude, Codex, Pi, OpenCode and Vibe load the core directly. [The concern README](../README.md) lists the entry file for each runtime.
 
 ---
 
@@ -56,11 +56,11 @@ Claude, Codex, Devin, DSH, Pi, OpenCode and Vibe load the core directly. Cursor 
 | File | Responsibility |
 |---|---|
 | `mcp-route-guard.cjs` | The policy core. It parses a tool name, normalizes the server family, exempts internal names and returns the decision. |
-| `mcp-route-guard.test.cjs` | The suite for the core and for the Claude and Cursor adapters. |
+| `mcp-route-guard.test.cjs` | The suite for the core and the Claude and Codex adapters. |
 
 `mcp-route-guard.cjs` exports `evaluateNativeMcpCall()` and the helpers behind it: `normalizeServerToken()`, `isInternalServerToken()`, `parseClaudeShape()`, `parseOpenCodeShape()`, `resolveManifestPath()` and `loadManifestFamilies()`. It also exports four constants: `MANIFEST_RELATIVE_PATH`, `DISABLED_ENV`, `BROAD_MODE_ENV` and `INTERNAL_RAW_TOKENS`.
 
-`mcp-route-guard.test.cjs` drives the core decisions from a table of tool names. It covers the normalization bridge, the internal exemption, the fail-open paths, the manifest cache and the two switches. Integration cases spawn the Claude and Cursor adapters and assert what each prints.
+`mcp-route-guard.test.cjs` drives the core decisions from a table of tool names. It covers the normalization bridge, the internal exemption, the fail-open paths, the manifest cache and the two switches. Integration cases spawn the Claude and Codex adapters and assert what each prints.
 
 The cache holds one entry per manifest path, so one process can judge calls for more than one project. A failed stat drops that path's entry. A read or parse failure and an oversized file each store an empty family set, which keeps the next call from paying for the same failure.
 
@@ -127,6 +127,5 @@ The suite builds each manifest in a temporary folder and removes it when the run
 ## 7. RELATED
 
 - [the concern README](../README.md): the policy table and the runtime coverage.
-- [the Claude adapter](../claude/mcp-route-guard.cjs): the `PreToolUse` entry that imports this core, and the file Cursor spawns.
-- [the Cursor adapter](../cursor/mcp-route-guard.mjs): the `beforeMCPExecution` entry that packs a name and runs the Claude adapter.
+- [the Claude adapter](../claude/mcp-route-guard.cjs): the `PreToolUse` entry that imports this core.
 - [the hooks tree](../../README.md): the switch index and the coverage matrix.

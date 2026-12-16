@@ -90,7 +90,6 @@ shared/
 +-- hook-flags.test.cjs                # resolver suite
 +-- hook-adapter-shared.test.cjs       # stdin reader suite
 +-- hook-stdin-deadline.test.mjs       # deadline suite over the ESM adapters
-+-- dsh/                               # dsh package loader and the fan-out leaf marker
 +-- session-readers/                   # one read-only reader per runtime
 +-- tests/                             # shared plugin contexts and the suites beside them
 `-- README.md
@@ -114,7 +113,7 @@ shared/
 | `hook-adapter-shared.test.cjs` | Reader suite. It checks that input ending before the deadline comes back whole, that a stream past the cap resolves empty, that the default cap is 64 MiB and that a never-closed stream resolves at the deadline. |
 | `hook-stdin-deadline.test.mjs` | Suite that spawns each listed ESM adapter with stdin left open. Every one exits 0 at the deadline with its fail-open output, and the adapters that no other suite spawns still answer a normal payload. |
 
-`dsh/` holds the loader for the dsh packages and the marker that labels a fan-out leaf. `session-readers/` holds one reader per runtime, a dispatcher, an identity helper and a projection module. `tests/` holds the fake plugin contexts and the suites that sit beside them.
+`session-readers/` holds one reader per runtime, a dispatcher, an identity helper and a projection module. `tests/` holds the suites that sit beside them.
 
 ---
 
@@ -167,7 +166,7 @@ A disabled concern stops at the second box. It never reads a payload.
 
 A truthy value is `1`, `true`, `yes` or `on`, compared without regard to case after trimming. A value that is not a string is false. Every rung reads the environment first and the config file second for the same key.
 
-Two concerns are off until their enable switch is set. They are `session-handover` and `claude-user-hook-sync`. For `session-handover` the caller names its runtime in `options.runtime`, and that runtime's `SYSTEM_SESSION_HANDOVER_<RUNTIME>_ENABLED` answers while it holds a value. With both of those switches blank, `session-handover` is on for Claude Code alone, because `DEFAULT_ON_RUNTIMES` lists `claude`.
+Two concerns are off until their enable switch is set. They are `session-handover` and `claude-user-hook-sync`. For `session-handover` the caller names its runtime in `options.runtime`, and that runtime's `SYSTEM_SESSION_HANDOVER_<RUNTIME>_ENABLED` answers while it holds a value. With both of those switches blank, `session-handover` is on for Claude Code, OpenCode and Pi, because `DEFAULT_ON_RUNTIMES` lists `claude`, `opencode` and `pi`.
 
 A switch also answers to a second spelling. `SYSTEM_SESSION_HANDOVER_*` falls back to `SYSTEM_IN_SESSION_HANDOVER_*` while the main name is blank.
 
@@ -221,7 +220,7 @@ A reader change that alters an export or a return shape leaves its committed dec
 node .skilled/hooks/shared/session-reader-declarations.mjs --check
 ```
 
-Expected output: `STATUS=OK session-reader-declarations: 22 file(s) current`, exit 0. Exit 1 means a declaration is stale, exit 2 means the compiler failed, and exit 3 means the compiler or the Node types are not installed. Run the same command without `--check` to rewrite them.
+Expected output: `STATUS=OK session-reader-declarations: 16 file(s) current`, exit 0. Exit 1 means a declaration is stale, exit 2 means the compiler failed, and exit 3 means the compiler or the Node types are not installed. Run the same command without `--check` to rewrite them.
 
 ---
 
@@ -248,16 +247,10 @@ node --test .skilled/hooks/shared/hook-stdin-deadline.test.mjs
 Expected output: `pass 22` and `fail 0`, after about 4 seconds. Each adapter has to wait out the reader's deadline.
 
 ```bash
-node --test .skilled/hooks/shared/tests/*.test.mjs
-```
-
-Expected output: `pass 4` and `fail 0`. The dsh loader test reports itself skipped when dsh is not installed.
-
-```bash
 node --test .skilled/hooks/shared/tests/session-readers/*.test.mjs
 ```
 
-Expected output: `pass 109` and `fail 0`. That run includes the check that every reader leaves its fixture store untouched.
+Expected output: no failures. That run includes the check that every reader leaves its fixture store untouched.
 
 ---
 
@@ -265,7 +258,6 @@ Expected output: `pass 109` and `fail 0`. That run includes the check that every
 
 - [Hooks hub](../README.md): the kill-switch index and the runtime coverage matrix.
 - [Session readers](./session-readers/README.md): the reader contract and its failure codes.
-- [DSH helpers](./dsh/README.md): the package loader and the fan-out leaf marker.
 - [Shared tests](./tests/README.md): the fake plugin contexts and the suites beside them.
 - [Injection contract](../injection-contract.md): what each runtime injects, stated per runtime.
 - [Config template](../hook-flags.env.example): the operator config file to copy.

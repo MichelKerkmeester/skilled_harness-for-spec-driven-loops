@@ -6,7 +6,7 @@ trigger_phrases:
   - "Pi dispatch authorization follow-up"
   - "CE-P05"
 id: CE-P05
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # CE-P05 -- CLI Dispatch Preflight Authorization Conversation
@@ -60,7 +60,6 @@ Operators run the exact conversation and runner command for `CE-P05` and confirm
     "if [ -f \"$CONVERSATION_REPO_ROOT/opencode.json\" ]; then cp \"$CONVERSATION_REPO_ROOT/opencode.json\" opencode.json; fi",
     "if [ -d \"$CONVERSATION_REPO_ROOT/.codex\" ]; then cp -R \"$CONVERSATION_REPO_ROOT/.codex\" .codex; fi",
     "if [ -d \"$CONVERSATION_REPO_ROOT/.pi\" ]; then cp -R \"$CONVERSATION_REPO_ROOT/.pi\" .pi; fi",
-    "if [ -d \"$CONVERSATION_REPO_ROOT/.devin\" ]; then cp -R \"$CONVERSATION_REPO_ROOT/.devin\" .devin; fi",
     "if [ -d \"$CONVERSATION_REPO_ROOT/.skilled\" ]; then cp -R \"$CONVERSATION_REPO_ROOT/.skilled\" .skilled; fi",
     "rm -f .skilled/logs/cli-dispatch-audit.log .skilled/logs/cli-dispatch-audit.log.1"
   ],

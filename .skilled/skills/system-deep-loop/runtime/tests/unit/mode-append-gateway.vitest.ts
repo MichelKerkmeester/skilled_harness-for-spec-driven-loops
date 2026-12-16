@@ -6,6 +6,7 @@
 // write path for mode state. The gateway validates, authorizes, fences,
 // and projects each event.
 
+import { Buffer } from 'node:buffer';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -86,7 +87,11 @@ function createTestHarness(rootDirectory: string) {
   return { rootDirectory, registry, policies, ledger, gateway, policyDigest: policy.digest };
 }
 
-function createTestEvent(registry: EventTypeRegistry, iteration: number): EventWritePreflight {
+function createTestEvent(
+  registry: EventTypeRegistry,
+  iteration: number,
+  label: string = `event-${iteration}`,
+): EventWritePreflight {
   return prepareEventWrite({
     envelope_version: 1,
     event_id: `test-event-${iteration}`,
@@ -101,7 +106,7 @@ function createTestEvent(registry: EventTypeRegistry, iteration: number): EventW
     correlation_id: `test-correlation-${iteration}`,
     causation_id: null,
     idempotency_key: `test-key-${iteration}`,
-    payload: { label: `event-${iteration}`, value: iteration },
+    payload: { label, value: iteration },
   }, registry);
 }
 
@@ -303,6 +308,43 @@ describe('mode append gateway', () => {
         value: 1,
       });
     }
+  });
+
+  it('masks a credential quoted in the payload before the append writes it', async () => {
+    const rootDirectory = temporaryRoot('masked-payload');
+    const authorityRoot = temporaryRoot('masked-payload-auth');
+    const { ledger, gateway, policies, registry } = createTestHarness(rootDirectory);
+
+    const plantedToken = 'ghp_abcdefghijklmnopqrstuvwxyz012345';
+    const event = createTestEvent(registry, 1, `event-1 ${plantedToken}`);
+    const result = await appendModeEvent({
+      mode: 'deep-research',
+      runDirectory: rootDirectory,
+      eventRecord: event,
+      authorityRoot,
+      policy: {
+        policyId: 'fixture-capability-policy',
+        policyVersion: 1,
+        policyDigest: '0'.repeat(64),
+      },
+      policyRegistry: policies,
+      authorizationGateway: gateway,
+      ledger,
+      binding: createTestBinding(),
+    });
+
+    expect(result.ok).toBe(true);
+    const frameBytes = readFileSync(
+      join(rootDirectory, FIXTURE_LEDGER_ID, 'frames', '0000000000000001.frame'),
+      'utf8',
+    );
+    // The frame stores the event bytes base64-encoded, so the stored record is
+    // read back out of it rather than judged by the frame's own encoding.
+    const frame = JSON.parse(frameBytes) as { canonical_event_bytes: string };
+    const storedEventBytes = Buffer.from(frame.canonical_event_bytes, 'base64').toString('utf8');
+    expect(frameBytes).not.toContain(plantedToken);
+    expect(storedEventBytes).not.toContain(plantedToken);
+    expect(storedEventBytes).toContain('[redacted:github-token]');
   });
 
   it('refusal: malformed envelope is rejected by authorization', async () => {

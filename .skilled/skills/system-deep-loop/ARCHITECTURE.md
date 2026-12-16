@@ -7,7 +7,7 @@ trigger_phrases:
   - "mode append gateway flow"
   - "deep-loop package topology"
 importance_tier: "important"
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # Architecture: system-deep-loop
@@ -135,6 +135,8 @@ Other consumers call the runtime directly: the `/deep:*` workflow YAMLs through 
 **Append discipline.** `check-direct-append.cjs` catches a write to a legacy state file that bypassed the gateway, `check-protocol-append-sites.cjs` fails a workflow asset that records canonical state without the gateway, and `check-ledger-stem-producers.cjs` and `check-projection-coverage.cjs` cover ledger producers and projection coverage.
 
 **Contract drift.** `check-contract-drift.cjs` compares command and runtime contract surfaces, and `check-documentation-drift.cjs` checks the hub, mode READMEs, playbook and benchmark index against the registry.
+
+Its facts rules also hold the docs to the code: the wiring rule behind `--wiring` lists each `runtime/lib` domain with the first caller the import trace reaches and fails a `Wired` cell that disagrees, and the claims rule behind `--claims` fails a marked count that drifted from the source it counts.
 
 **Code style.** `sk-code-skilled/assets/scripts/verify_alignment_drift.py --root runtime --check-sections --check-folders` checks MODULE headers, numbered section dividers, folder READMEs and double-underscore folder names.
 

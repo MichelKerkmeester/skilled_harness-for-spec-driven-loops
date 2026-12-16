@@ -295,7 +295,8 @@ describe('verify-iteration gateway-receipt corroboration', () => {
     const r = verify('review', artifactDir, 1);
     expect(r.ok).toBe(true);
     expect(r.warnings).toBeDefined();
-    expect(r.warnings?.some((w) => w.includes('gateway receipt'))).toBe(true);
+    const warnings: Array<string | Record<string, unknown>> = r.warnings ?? [];
+    expect(warnings.some((w) => typeof w === 'string' && w.includes('gateway receipt'))).toBe(true);
   });
 
   it('surfaces an advisory when enabled and the state log drifted from a published watermark', () => {
@@ -416,7 +417,8 @@ describe('verify-iteration ledger-backing gate (structural, default-on)', () => 
       framesRoot: parentFrames,
       framesRootKind: 'parent-of-lineage',
     });
-    expect(r.warnings?.some((w) => w.includes('parent-of-lineage'))).toBe(true);
+    const warnings: Array<string | Record<string, unknown>> = r.warnings ?? [];
+    expect(warnings.some((w) => typeof w === 'string' && w.includes('parent-of-lineage'))).toBe(true);
   });
 
   it('the kill-switch (DEEP_LOOP_LEDGER_BACKING_GATE=0) disables the gate', () => {
@@ -773,7 +775,7 @@ describe('verify-iteration findings enumeration', () => {
 describe('verify-iteration executor provenance', () => {
   let root: string;
   const previousLineageId = process.env.SPECKIT_FANOUT_LINEAGE_ID;
-  const executor = { kind: 'cli-deepseek-harness', model: 'deepseek-v4.1-flash-1017', executable: 'cli-deepseek-harness' };
+  const executor = { kind: 'cli-pi', model: 'opencode-go/deepseek-v4.1-flash', executable: 'cli-pi' };
 
   beforeEach(() => {
     root = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-iter-executor-'));
@@ -825,7 +827,7 @@ describe('verify-iteration executor provenance', () => {
     const r = verify('review', dir, 1);
     expect(r.ok).toBe(false);
     expect(r.reason).toBe('executor_missing');
-    expect(r.detail).toContain("'cli-deepseek-harness'");
+    expect(r.detail).toContain("'cli-pi'");
   });
 
   it('returns executor_missing only for a landed iteration: removing any artifact changes the reason', () => {
@@ -1149,7 +1151,7 @@ describe('verify-iteration evidence-use declaration', () => {
   }
 
   function evidenceUseWarnings(result: { warnings?: Array<string | Record<string, unknown>> }): Array<Record<string, unknown>> {
-    return (result.warnings ?? []).filter((warning) => typeof warning === 'object'
+    return (result.warnings ?? []).filter((warning): warning is Record<string, unknown> => typeof warning === 'object'
       && warning.code === 'evidence_use_malformed');
   }
 

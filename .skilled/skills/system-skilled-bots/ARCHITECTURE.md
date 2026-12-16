@@ -8,7 +8,7 @@ trigger_phrases:
   - "child-write bar"
   - "bots request queue and drain"
 importance_tier: "important"
-version: 1.0.114.0
+version: 1.0.115.0
 ---
 
 # Architecture: system-skilled-bots
@@ -852,7 +852,7 @@ Every write refusal prints `bots: child-write-refused`, with the verb named in m
 
 **Posture.** A sandbox and isolation pair the executor cannot honor is refused before dispatch (`runtime/lib/posture.ts:83`).
 
-**Seatbelt.** A gate-only kind, which is cli-claude-code, cli-opencode, cli-devin or cli-pi, honors `workspace-write` only where `bots/config.json` sets `seatbelt` to `required`: the dispatch seam then wraps the built command in `/usr/bin/sandbox-exec` with a write-confining profile built from the run's roots, its git folders and the git files a commit never writes, while an absent key leaves every verdict and command line as it was and a host without the launcher refuses that posture rather than running unconfined (`runtime/lib/seatbelt.ts:144`, `runtime/lib/dispatch.ts:1127`, `runtime/lib/repo-config.ts:103`).
+**Seatbelt.** A gate-only kind, which is cli-claude-code, cli-opencode or cli-pi, honors `workspace-write` only where `bots/config.json` sets `seatbelt` to `required`: the dispatch seam then wraps the built command in `/usr/bin/sandbox-exec` with a write-confining profile built from the run's roots, its git folders and the git files a commit never writes, while an absent key leaves every verdict and command line as it was and a host without the launcher refuses that posture rather than running unconfined (`runtime/lib/seatbelt.ts:144`, `runtime/lib/dispatch.ts:1127`, `runtime/lib/repo-config.ts:103`).
 
 **Capability report.** `scripts/capability-report.cjs` joins each catalog feature's "Validation And Tests" rows to a vitest JSON report and a cargo test log and prints one row per feature: `pass` only when every automated test it lists passed, `fail` when one failed, and `not run` for a feature with no automated test or a test missing from the results, never a pass. It runs no test itself and exits 1 when a feature failed (`scripts/capability-report.cjs:116`) `[built: other-recommendations]`. Command: `node .skilled/skills/system-skilled-bots/scripts/capability-report.cjs --vitest <report.json> --cargo <test.log>`.
 

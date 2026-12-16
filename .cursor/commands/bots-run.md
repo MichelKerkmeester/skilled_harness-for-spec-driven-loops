@@ -1,1 +1,0 @@
-../../.skilled/commands/bots/run.md

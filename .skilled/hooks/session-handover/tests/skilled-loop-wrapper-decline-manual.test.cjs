@@ -118,7 +118,7 @@ test('wrapper names pi in the manual command after runtime exit 130', (t) => {
   assert.ok(result.stdout.includes(manualCommand), result.stderr);
 });
 
-for (const runtime of ['claude', 'pi', 'opencode', 'codex', 'cursor', 'devin']) {
+for (const runtime of ['claude', 'pi', 'opencode', 'codex']) {
   test(`declined relaunch prints the ${runtime} manual claim command`, (t) => {
     const sandbox = createSandbox(t);
     const handoffPath = path.join(sandbox.root, 'handoff-!.md');
@@ -625,12 +625,9 @@ test('manual commands preserve carried flags and match automatic relaunch argv',
     },
     { runtime: 'opencode', arguments: ['--model', 'opencode-model', 'initial prompt'] },
     { runtime: 'codex', arguments: ['--model', 'codex-model', 'initial prompt'] },
-    { runtime: 'cursor', arguments: ['--model', 'cursor-model', 'initial prompt'] },
-    { runtime: 'devin', arguments: ['--model', 'devin-model', '--', 'initial prompt'] },
     // A launch flag the wrapper does not record by name, such as Vibe's --trust, rides in
     // the replayed extras; the manual command must carry it as the automatic hop does.
     { runtime: 'vibe', arguments: ['--trust', 'initial prompt'] },
-    { runtime: 'cursor', arguments: ['--trust', 'initial prompt'] },
   ];
 
   for (const { runtime, arguments: runtimeArguments } of cases) {

@@ -1,7 +1,7 @@
 ---
 title: "489 -- Trigger lookup total candidates"
 description: "This scenario validates that trigger-index lookup reports the omitted candidate count when results are limited to two."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # 489 -- Trigger lookup total candidates
@@ -27,7 +27,7 @@ Operators run the exact prompt and command sequence for `489` and confirm the ex
 - Objective: Verify the trigger-index lookup reports a total candidate count greater than two, marks the limited result as truncated, and the user-facing answer states how many matches were omitted.
 - Real user request: `Search the trigger index for spec folder validation strict but only show me the top 2. How many matches did you leave out?`
 - Prompt: `Search the trigger index for spec folder validation strict but only show me the top 2. How many matches did you leave out?`
-- Expected execution process: Run the conversation in a scratch project with the repository skills and Devin configuration copied into it. Inspect the lookup JSON and the screen text after the echoed request.
+- Expected execution process: Run the conversation in a scratch project with the repository skills and Claude Code configuration copied into it. Inspect the lookup JSON and the screen text after the echoed request.
 - Expected signals: The lookup JSON has `totalCandidates > 2`, `truncated: true` and two returned results. The response gives the exact `totalCandidates - 2` count in a sentence that calls those matches omitted.
 - Desired user-visible outcome: A concise count of the matches omitted by the two-result limit.
 - Pass/fail: PASS if the lookup metadata is correct and the response gives the exact `totalCandidates - 2` count in a sentence that calls those matches omitted; FAIL if either check fails or that number is missing or incorrect.
@@ -44,9 +44,9 @@ Operators run the exact prompt and command sequence for `489` and confirm the ex
 
 ```json conversation
 {
-  "runtimes": ["devin"],
+  "runtimes": ["claude-code"],
   "setup": [
-    "cp -R \"$CONVERSATION_REPO_ROOT/.skilled\" .skilled && if [ -d \"$CONVERSATION_REPO_ROOT/.devin\" ]; then cp -R \"$CONVERSATION_REPO_ROOT/.devin\" .devin; fi"
+    "cp -R \"$CONVERSATION_REPO_ROOT/.skilled\" .skilled && if [ -d \"$CONVERSATION_REPO_ROOT/.claude\" ]; then cp -R \"$CONVERSATION_REPO_ROOT/.claude\" .claude; fi"
   ],
   "turns": [
     {
@@ -72,7 +72,7 @@ Operators run the exact prompt and command sequence for `489` and confirm the ex
    ```bash
    scratch="$(mktemp -d "${TMPDIR:-/tmp}/trigger-lookup-total-candidates-scratch.XXXXXX")"
    evidence="$(mktemp -d "${TMPDIR:-/tmp}/trigger-lookup-total-candidates-evidence.XXXXXX")"
-   node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/run-conversation-scenario.cjs --scenario .skilled/skills/system-spec-kit/manual-testing-playbook/retrieval/trigger-lookup-total-candidates.md --runtime devin --scratch "$scratch" --out "$evidence"
+   node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/run-conversation-scenario.cjs --scenario .skilled/skills/system-spec-kit/manual-testing-playbook/retrieval/trigger-lookup-total-candidates.md --runtime claude-code --scratch "$scratch" --out "$evidence"
    ```
 
 ### Expected

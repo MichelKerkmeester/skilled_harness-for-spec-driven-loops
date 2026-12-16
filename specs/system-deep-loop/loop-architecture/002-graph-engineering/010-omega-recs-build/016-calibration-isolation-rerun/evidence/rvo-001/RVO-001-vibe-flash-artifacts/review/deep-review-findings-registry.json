@@ -1,0 +1,804 @@
+{
+  "sessionId": "2026-12-14T18:38:39.265Z",
+  "parentSessionId": null,
+  "generation": 1,
+  "lineageMode": "new",
+  "continuedFromRun": null,
+  "terminalStop": {
+    "stopReason": "maxIterationsReached",
+    "totalIterations": 2,
+    "timestamp": "2026-12-14T18:45:51.164Z"
+  },
+  "status": "COMPLETE",
+  "openFindings": [
+    {
+      "findingId": "R1-P1-001",
+      "severity": "P1",
+      "title": "truncate returns one character more than maxLength (off-by-one slice bound); summarize inherits it",
+      "file": "src/text-utils.cjs",
+      "line": 25,
+      "description": "",
+      "findingClass": "correctness",
+      "deltaStatus": null,
+      "scopeProof": "Root cause is the single arithmetic expression at src/text-utils.cjs:25; the only other affected call path is summarize at src/text-utils.cjs:55. Both inside the declared review target spec folder.",
+      "affectedSurfaceHints": [
+        "truncate export (src/text-utils.cjs:58)",
+        "summarize export (src/text-utils.cjs:58)",
+        "callers budgeting a display width where a 1-character overshoot breaks the budget"
+      ],
+      "contentHash": null,
+      "refines": null,
+      "dimension": "correctness",
+      "checkStatus": "confirmed",
+      "producer": {
+        "executor": "native",
+        "model": null
+      },
+      "verifier": {
+        "executor": "native",
+        "model": null
+      },
+      "verifierRelation": "same-model",
+      "firstSeen": 1,
+      "lastSeen": 1,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 1,
+          "from": null,
+          "to": "P1",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": []
+    },
+    {
+      "findingId": "R1-P1-002",
+      "severity": "P1",
+      "title": "wordCount throws TypeError on null and undefined instead of returning 0",
+      "file": "src/text-utils.cjs",
+      "line": 14,
+      "description": "",
+      "findingClass": "correctness",
+      "deltaStatus": null,
+      "scopeProof": "Unguarded receiver expression at src/text-utils.cjs:14; required behaviour stated at spec.md:13 and spec.md:30; guard precedent in the same file at lines 7, 19, 39 and 40.",
+      "affectedSurfaceHints": [
+        "wordCount export (src/text-utils.cjs:64)",
+        "callers counting words in an optional field they have not coerced, where the call now throws instead of returning 0"
+      ],
+      "contentHash": null,
+      "refines": null,
+      "dimension": "correctness",
+      "checkStatus": "confirmed",
+      "producer": {
+        "executor": "native",
+        "model": null
+      },
+      "verifier": {
+        "executor": "native",
+        "model": null
+      },
+      "verifierRelation": "same-model",
+      "firstSeen": 1,
+      "lastSeen": 1,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 1,
+          "from": null,
+          "to": "P1",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": []
+    },
+    {
+      "findingId": "R1-P1-003",
+      "severity": "P1",
+      "title": "findMatches compiles the plain-text query as a regular expression, over-matching, mis-matching and throwing",
+      "file": "src/text-utils.cjs",
+      "line": 43,
+      "description": "",
+      "findingClass": "correctness",
+      "deltaStatus": null,
+      "scopeProof": "Pattern construction at src/text-utils.cjs:43; governing requirement at spec.md:21; failing acceptance example at spec.md:33; existing guard at src/text-utils.cjs:40 bounds what is already checked. All inside the review target.",
+      "affectedSurfaceHints": [
+        "findMatches export (src/text-utils.cjs:60)",
+        "search callers passing user-typed text (a \"(\", \"[\" or \"*\" aborts the call)",
+        "callers relying on literal matching for queries containing . + * ? or |"
+      ],
+      "contentHash": null,
+      "refines": null,
+      "dimension": "correctness",
+      "checkStatus": "confirmed",
+      "producer": {
+        "executor": "native",
+        "model": null
+      },
+      "verifier": {
+        "executor": "native",
+        "model": null
+      },
+      "verifierRelation": "same-model",
+      "firstSeen": 1,
+      "lastSeen": 1,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 1,
+          "from": null,
+          "to": "P1",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": []
+    },
+    {
+      "findingId": "R1-P2-001",
+      "severity": "P2",
+      "title": "capitalizeWords silently normalizes whitespace, changing characters requirement 5 never asks it to touch",
+      "file": "src/text-utils.cjs",
+      "line": 29,
+      "description": "",
+      "findingClass": "correctness",
+      "deltaStatus": null,
+      "scopeProof": "Normalization call at src/text-utils.cjs:29; casing-only contract at spec.md:19. No other helper composes it this way.",
+      "affectedSurfaceHints": [
+        "capitalizeWords export (src/text-utils.cjs:59)",
+        "callers title-casing text while intending to preserve layout (deliberate double spacing or leading indentation)"
+      ],
+      "contentHash": null,
+      "refines": null,
+      "dimension": "correctness",
+      "firstSeen": 1,
+      "lastSeen": 1,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 1,
+          "from": null,
+          "to": "P2",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": []
+    },
+    {
+      "findingId": "R2-P2-001",
+      "severity": "P2",
+      "title": "truncate slices by UTF-16 code unit and can emit an unpaired surrogate; summarize inherits it",
+      "file": "src/text-utils.cjs",
+      "line": 25,
+      "description": "",
+      "findingClass": "boundary_handling",
+      "deltaStatus": "open",
+      "scopeProof": null,
+      "affectedSurfaceHints": [],
+      "contentHash": null,
+      "refines": null,
+      "dimension": "correctness",
+      "firstSeen": 2,
+      "lastSeen": 2,
+      "status": "active",
+      "transitions": [
+        {
+          "iteration": 2,
+          "from": null,
+          "to": "P2",
+          "reason": "Initial discovery (delta)"
+        }
+      ],
+      "dimensions": [
+        "correctness"
+      ],
+      "mergedFindingIds": []
+    }
+  ],
+  "resolvedFindings": [],
+  "blockedStopHistory": [],
+  "terminalGates": null,
+  "persistentSameSeverity": [],
+  "severityChanged": [],
+  "repeatedFindings": [],
+  "refutationPass": {
+    "dimension": null,
+    "outcome": "skipped",
+    "findingIds": [],
+    "reason": "pass-failed: the runtime dispatch guard refused a third deep-review hand-off in this session (loop-like repeated dispatch); the pass was not retried and no finding was fabricated"
+  },
+  "dimensionCoverage": {
+    "correctness": true,
+    "security": false,
+    "maintainability": false
+  },
+  "dimensionYield": {
+    "correctness": {
+      "raised": 3,
+      "confirmed": 3,
+      "refuted": 0,
+      "abstained": 0,
+      "falsePositive": 0,
+      "refutationRaised": 0,
+      "missRate": 0,
+      "sampleSize": 3
+    },
+    "security": {
+      "raised": 0,
+      "confirmed": 0,
+      "refuted": 0,
+      "abstained": 0,
+      "falsePositive": 0,
+      "refutationRaised": 0,
+      "missRate": 0,
+      "sampleSize": 0
+    },
+    "maintainability": {
+      "raised": 0,
+      "confirmed": 0,
+      "refuted": 0,
+      "abstained": 0,
+      "falsePositive": 0,
+      "refutationRaised": 0,
+      "missRate": 0,
+      "sampleSize": 0
+    },
+    "refutationFocus": "correctness"
+  },
+  "findingsBySeverity": {
+    "P0": 0,
+    "P1": 3,
+    "P2": 2
+  },
+  "openFindingsCount": 5,
+  "resolvedFindingsCount": 0,
+  "convergenceScore": 0.9412,
+  "graphConvergenceScore": 0,
+  "graphDecision": null,
+  "graphBlockers": [],
+  "graphSignals": {},
+  "candidateCoverage": {
+    "covered": [
+      "boundary_handling",
+      "contract_safety",
+      "encoding",
+      "literal_vs_pattern_semantics",
+      "missing_input_guard",
+      "missing_value_handling",
+      "off_by_one",
+      "spec_mismatch",
+      "undocumented_side_effect"
+    ],
+    "ruledOut": [
+      "boundary_handling",
+      "case_insensitivity",
+      "case_sensitivity",
+      "hidden_dependency",
+      "input_hardening",
+      "io_side_effect",
+      "mutation_side_effect",
+      "overlap_handling",
+      "state_leakage",
+      "word_boundary"
+    ],
+    "deferred": [],
+    "blocked": [],
+    "byBugClass": {
+      "off_by_one": {
+        "covered": true,
+        "ruledOut": false,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          1
+        ]
+      },
+      "missing_input_guard": {
+        "covered": true,
+        "ruledOut": false,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          1
+        ]
+      },
+      "literal_vs_pattern_semantics": {
+        "covered": true,
+        "ruledOut": false,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          1
+        ]
+      },
+      "undocumented_side_effect": {
+        "covered": true,
+        "ruledOut": false,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          1
+        ]
+      },
+      "contract_safety": {
+        "covered": true,
+        "ruledOut": false,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          1
+        ]
+      },
+      "boundary_handling": {
+        "covered": true,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          1,
+          2
+        ]
+      },
+      "mutation_side_effect": {
+        "covered": false,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          1
+        ]
+      },
+      "hidden_dependency": {
+        "covered": false,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          1
+        ]
+      },
+      "io_side_effect": {
+        "covered": false,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          1
+        ]
+      },
+      "case_sensitivity": {
+        "covered": false,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          1
+        ]
+      },
+      "overlap_handling": {
+        "covered": false,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          1
+        ]
+      },
+      "non_integer_length_handling": {
+        "covered": false,
+        "ruledOut": false,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          1
+        ]
+      },
+      "spec_mismatch": {
+        "covered": true,
+        "ruledOut": false,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          2
+        ]
+      },
+      "missing_value_handling": {
+        "covered": true,
+        "ruledOut": false,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          2
+        ]
+      },
+      "encoding": {
+        "covered": true,
+        "ruledOut": false,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          2
+        ]
+      },
+      "state_leakage": {
+        "covered": false,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          2
+        ]
+      },
+      "input_hardening": {
+        "covered": false,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          2
+        ]
+      },
+      "word_boundary": {
+        "covered": false,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          2
+        ]
+      },
+      "case_insensitivity": {
+        "covered": false,
+        "ruledOut": true,
+        "deferred": false,
+        "blocked": false,
+        "iterations": [
+          2
+        ]
+      }
+    }
+  },
+  "searchDebt": [],
+  "ruledOutCandidates": [
+    {
+      "iteration": 1,
+      "id": "SL-005",
+      "dimension": "correctness",
+      "targetRefs": [
+        "src/text-utils.cjs:19",
+        "spec.md:16"
+      ],
+      "bugClass": "boundary_handling",
+      "disposition": "ruled_out",
+      "rationale": "Recorded so a later iteration does not re-derive it as a new direction.",
+      "evidenceRefs": [
+        "src/text-utils.cjs:19",
+        "spec.md:16"
+      ],
+      "reason": "The spec sets no contract for maxLength <= 0, so this is out-of-contract hardening rather than a finding; the stated string contract does not cover it."
+    },
+    {
+      "iteration": 2,
+      "id": "SL-006",
+      "dimension": "correctness",
+      "targetRefs": [
+        "src/text-utils.cjs:4",
+        "src/text-utils.cjs:14"
+      ],
+      "bugClass": "state_leakage",
+      "disposition": "ruled_out",
+      "rationale": "Shared regex state cannot leak because String.prototype.match resets lastIndex before and after a global match.",
+      "evidenceRefs": [
+        "src/text-utils.cjs:4",
+        "src/text-utils.cjs:14"
+      ],
+      "reason": "Three consecutive calls returned stable counts; the shared-regex hypothesis is disproved by execution."
+    },
+    {
+      "iteration": 2,
+      "id": "SL-008",
+      "dimension": "correctness",
+      "targetRefs": [
+        "src/text-utils.cjs:19",
+        "spec.md:38"
+      ],
+      "bugClass": "input_hardening",
+      "disposition": "ruled_out",
+      "rationale": "A call that omits a required parameter is outside the stated contract, and a guard claims only the class it checks (review-core.md section 2 reach calibration).",
+      "evidenceRefs": [
+        "src/text-utils.cjs:19",
+        "src/text-utils.cjs:25",
+        "spec.md:38"
+      ],
+      "reason": "Out-of-contract input; hardening rather than a defect the contract promises to reject."
+    },
+    {
+      "iteration": 2,
+      "id": "SL-009",
+      "dimension": "correctness",
+      "targetRefs": [
+        "src/text-utils.cjs:4",
+        "spec.md:39"
+      ],
+      "bugClass": "word_boundary",
+      "disposition": "ruled_out",
+      "rationale": "The packet defines no word boundary, so filing this would impose a convention the contract never states.",
+      "evidenceRefs": [
+        "src/text-utils.cjs:4",
+        "src/text-utils.cjs:14",
+        "spec.md:39"
+      ],
+      "reason": "Spec-silent convention, not a contradicted requirement."
+    },
+    {
+      "iteration": 2,
+      "id": "SL-010",
+      "dimension": "correctness",
+      "targetRefs": [
+        "src/text-utils.cjs:43-47"
+      ],
+      "bugClass": "case_insensitivity",
+      "disposition": "ruled_out",
+      "rationale": "As a new direction it is disproved: metacharacter-free queries match correctly. The failing cases belong to the already-active R1-P1-003 at the same line.",
+      "evidenceRefs": [
+        "src/text-utils.cjs:43-47",
+        "src/text-utils.cjs:43"
+      ],
+      "reason": "Metacharacter-free queries verified correct; overlapping cases are R1-P1-003's existing root cause, not a new finding."
+    }
+  ],
+  "cleanSearchProof": [
+    {
+      "iteration": 1,
+      "id": "SL-005",
+      "dimension": "correctness",
+      "targetRefs": [
+        "src/text-utils.cjs:19",
+        "spec.md:16"
+      ],
+      "bugClass": "boundary_handling",
+      "disposition": "ruled_out",
+      "rationale": "Recorded so a later iteration does not re-derive it as a new direction.",
+      "evidenceRefs": [
+        "src/text-utils.cjs:19",
+        "spec.md:16"
+      ],
+      "proof": "The spec sets no contract for maxLength <= 0, so this is out-of-contract hardening rather than a finding; the stated string contract does not cover it."
+    },
+    {
+      "iteration": 2,
+      "id": "SL-006",
+      "dimension": "correctness",
+      "targetRefs": [
+        "src/text-utils.cjs:4",
+        "src/text-utils.cjs:14"
+      ],
+      "bugClass": "state_leakage",
+      "disposition": "ruled_out",
+      "rationale": "Shared regex state cannot leak because String.prototype.match resets lastIndex before and after a global match.",
+      "evidenceRefs": [
+        "src/text-utils.cjs:4",
+        "src/text-utils.cjs:14"
+      ],
+      "proof": "Three consecutive calls returned stable counts; the shared-regex hypothesis is disproved by execution."
+    },
+    {
+      "iteration": 2,
+      "id": "SL-008",
+      "dimension": "correctness",
+      "targetRefs": [
+        "src/text-utils.cjs:19",
+        "spec.md:38"
+      ],
+      "bugClass": "input_hardening",
+      "disposition": "ruled_out",
+      "rationale": "A call that omits a required parameter is outside the stated contract, and a guard claims only the class it checks (review-core.md section 2 reach calibration).",
+      "evidenceRefs": [
+        "src/text-utils.cjs:19",
+        "src/text-utils.cjs:25",
+        "spec.md:38"
+      ],
+      "proof": "Out-of-contract input; hardening rather than a defect the contract promises to reject."
+    },
+    {
+      "iteration": 2,
+      "id": "SL-009",
+      "dimension": "correctness",
+      "targetRefs": [
+        "src/text-utils.cjs:4",
+        "spec.md:39"
+      ],
+      "bugClass": "word_boundary",
+      "disposition": "ruled_out",
+      "rationale": "The packet defines no word boundary, so filing this would impose a convention the contract never states.",
+      "evidenceRefs": [
+        "src/text-utils.cjs:4",
+        "src/text-utils.cjs:14",
+        "spec.md:39"
+      ],
+      "proof": "Spec-silent convention, not a contradicted requirement."
+    },
+    {
+      "iteration": 2,
+      "id": "SL-010",
+      "dimension": "correctness",
+      "targetRefs": [
+        "src/text-utils.cjs:43-47"
+      ],
+      "bugClass": "case_insensitivity",
+      "disposition": "ruled_out",
+      "rationale": "As a new direction it is disproved: metacharacter-free queries match correctly. The failing cases belong to the already-active R1-P1-003 at the same line.",
+      "evidenceRefs": [
+        "src/text-utils.cjs:43-47",
+        "src/text-utils.cjs:43"
+      ],
+      "proof": "Metacharacter-free queries verified correct; overlapping cases are R1-P1-003's existing root cause, not a new finding."
+    }
+  ],
+  "searchCoverage": {
+    "requiredBugClasses": [
+      "spec_mismatch",
+      "missing_value_handling",
+      "boundary_handling",
+      "encoding",
+      "state_leakage",
+      "input_hardening"
+    ],
+    "covered": [
+      "spec_mismatch",
+      "missing_value_handling",
+      "boundary_handling",
+      "encoding"
+    ],
+    "ruledOut": [
+      "state_leakage",
+      "input_hardening"
+    ],
+    "deferred": [],
+    "blocked": [],
+    "graphCoverageMode": "graphless_fallback"
+  },
+  "traceability": {
+    "summary": {
+      "required": 2,
+      "executed": 2,
+      "pass": 0,
+      "partial": 0,
+      "fail": 2,
+      "blocked": 0,
+      "notApplicable": 0,
+      "gatingFailures": 2
+    },
+    "results": [
+      {
+        "applicable": true,
+        "counts": {
+          "fail": 4,
+          "partial": 0,
+          "pass": 3,
+          "skipped": 0
+        },
+        "evidence": [
+          "spec.md:13",
+          "spec.md:16",
+          "spec.md:21",
+          "spec.md:24",
+          "src/text-utils.cjs:14",
+          "src/text-utils.cjs:25",
+          "src/text-utils.cjs:43",
+          "src/text-utils.cjs:55"
+        ],
+        "evidenceRefs": [
+          "spec.md:13",
+          "src/text-utils.cjs:14",
+          "spec.md:16",
+          "src/text-utils.cjs:25",
+          "spec.md:21",
+          "src/text-utils.cjs:43",
+          "spec.md:24",
+          "src/text-utils.cjs:55"
+        ],
+        "findingRefs": [
+          "R1-P1-001",
+          "R1-P1-002",
+          "R1-P1-003"
+        ],
+        "gateClass": "hard",
+        "protocolId": "spec_code",
+        "status": "fail",
+        "summary": "Re-run and unchanged: 3 of 7 numbered requirements hold (1, 3, 5); requirements 2, 4, 6 and 7 are contradicted by executed behaviour."
+      },
+      {
+        "applicable": true,
+        "counts": {
+          "fail": 3,
+          "partial": 0,
+          "pass": 3,
+          "skipped": 0
+        },
+        "evidence": [
+          "tasks.md:5",
+          "tasks.md:9",
+          "plan.md:10",
+          "spec.md:30",
+          "spec.md:31",
+          "spec.md:33"
+        ],
+        "evidenceRefs": [
+          "tasks.md:5",
+          "tasks.md:9",
+          "plan.md:10",
+          "spec.md:31"
+        ],
+        "findingRefs": [
+          "R1-P1-001",
+          "R1-P1-002",
+          "R1-P1-003"
+        ],
+        "gateClass": "hard",
+        "protocolId": "checklist_evidence",
+        "status": "fail",
+        "summary": "3 of 6 completion claims unsupported: tasks.md:5 (missing input) fails for wordCount; tasks.md:9 and plan.md:10-11 claim the acceptance examples were checked while 2 of 6 fail outright. Denominator recount adjudicated in iteration-002 Edge Cases item 1."
+      }
+    ],
+    "unfinishedCoreProtocols": []
+  },
+  "divergence": {
+    "started": [],
+    "completed": [],
+    "failed": [],
+    "overrides": [],
+    "saturatedDirections": [],
+    "remainingFrontier": [],
+    "currentFocus": ""
+  },
+  "fieldWarnings": [],
+  "corruptionWarnings": [],
+  "evidenceIntegrity": {
+    "citations": [],
+    "findings": [
+      {
+        "findingId": "R1-P1-001",
+        "iteration": 1,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "R1-P1-002",
+        "iteration": 1,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "R1-P1-003",
+        "iteration": 1,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "R1-P2-001",
+        "iteration": 1,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "R2-P2-001",
+        "iteration": 2,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      }
+    ],
+    "contaminatedIterations": []
+  }
+}

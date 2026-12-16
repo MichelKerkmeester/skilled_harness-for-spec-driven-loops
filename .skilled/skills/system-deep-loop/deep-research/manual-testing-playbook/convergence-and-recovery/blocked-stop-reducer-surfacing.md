@@ -1,7 +1,7 @@
 ---
 title: "DR-032 -- Research reducer surfaces blocked-stop history across registry, dashboard, and next-focus"
 description: "Verify that blocked_stop events become reducer-owned blockedStopHistory, render in the dashboard, and rewrite the strategy next-focus anchor with recovery guidance."
-version: 1.14.0.13
+version: 1.14.1.0
 ---
 
 # DR-032 -- Research reducer surfaces blocked-stop history across registry, dashboard, and next-focus
@@ -25,7 +25,7 @@ Blocked-stop events are only useful if operators can see them in all reducer-own
 Operators should run this as a real orchestrator-led check rather than a synthetic command-matrix exercise. The scenario is only complete when the operator can explain the behavior back to a user in plain language.
 
 - Title: Research reducer surfaces blocked-stop history across registry, dashboard, and next-focus.
-- Given: A research packet with at least one `blocked_stop` event, using `.skilled/skills/system-deep-loop/deep-research/scripts/tests/fixtures/interrupted-session/` once T048 lands or a hand-constructed minimal example that includes `blockedBy`, `gateResults`, `recoveryStrategy`, and `timestamp`.
+- Given: A research packet whose `research/deep-research-state.jsonl` holds at least one `blocked_stop` event with `blockedBy`, `recoveryStrategy` and `timestamp`, and whose `research/deep-research-strategy.md` carries the `next-focus` anchor. `.skilled/skills/system-deep-loop/runtime/tests/fixtures/research-stop-evidence/opus/` holds a config and a state log with such an event at its fifth iteration, and the reducer records `gateResults` as an empty object for an event that omits it.
 - When: The operator runs `node .skilled/skills/system-deep-loop/deep-research/scripts/reduce-state.cjs <spec-folder>`.
 - Then: `findings-registry.json` exposes `blockedStopHistory` entries, `deep-research-dashboard.md` renders a `Blocked Stops` section for each entry, and the `ANCHOR:next-focus` block in `deep-research-strategy.md` contains the blocked-stop recovery strategy.
 - Real user request: If research STOP gets vetoed, where can I see that decision afterward and what guidance does the reducer surface so I know how to recover?

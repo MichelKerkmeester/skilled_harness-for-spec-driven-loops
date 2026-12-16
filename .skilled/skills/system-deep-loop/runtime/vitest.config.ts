@@ -18,6 +18,7 @@ const TEARDOWN_TIMEOUT_MS = 1_000;
 const SERIAL_FILES = [
   'tests/stress/**/*.{vitest,test}.ts',
   'tests/lifecycle/**/*.{vitest,test}.ts',
+  'tests/unit/bench-fanout-overhead.vitest.ts',
   'tests/unit/fanout-run.vitest.ts',
   'tests/unit/lineage-timestamp-window.vitest.ts',
   'tests/integration/deep-research-postflip-fanout.vitest.ts',

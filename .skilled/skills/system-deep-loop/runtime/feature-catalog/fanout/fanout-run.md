@@ -7,7 +7,7 @@ trigger_phrases:
   - "spawn fanout lineages"
   - "per-kind state-dir isolation"
   - "cli subprocess fanout dispatch"
-version: 1.4.33.0
+version: 1.4.38.0
 ---
 
 # Fan-out CLI lineage driver
@@ -37,7 +37,7 @@ the post-subprocess salvage step.
 
 ## 2. HOW IT WORKS
 
-Fully shipped. Supports every CLI executor kind (`EXECUTOR_KINDS` in `lib/deep-loop/executor-config.ts`): `cli-codex`, `cli-claude-code`, `cli-opencode`, `cli-cursor`, `cli-devin`, `cli-pi`, and `cli-deepseek-harness` (experimental).
+Fully shipped. Supports every CLI executor kind (`EXECUTOR_KINDS` in `lib/deep-loop/executor-config.ts`): `cli-codex`, `cli-claude-code`, `cli-opencode`, `cli-pi`, and `cli-mistral-vibe`.
 Per-lineage subprocess timeout = `min(iterations *
 timeoutSeconds * 2, 4h)`. A lineage's stdout is capped at 20 MB: past it the process
 group is stopped and the lineage fails with `stdout passed the <n>-byte cap`, even when
@@ -68,16 +68,6 @@ lineage is refused with exit 3 before any lineage directory or process exists, n
 offending labels: `native fan-out lineages are not supported`. `native` stays the single,
 in-session executor, so the default `native` executor with `--count` greater than 1 is
 refused the same way, and every fan-out lineage needs a `cli-*` kind.
-
-A `cli-deepseek-harness` lineage is built by `buildDshLineageCommand`. It first checks that
-`dsh --version` prints the pinned release, running that probe in a throwaway home outside the
-checkout. It then maps the model to one of the two route patches in `.dsh/patches/` and adds
-the lineage patch, an optional persona patch and the guards patch, which is required. A lineage
-that names `code_mode` in `liveTools.mcpServers` also gets the MCP patch. The prompt goes in on
-stdin, the cwd is the lineage directory and every lineage gets a fresh `DSH_HOME`.
-`validateDshCompletion` passes a run only when it exits 0, ends on a `final` event whose reason
-is `completed`, and its stderr has no "did not activate" line. That line is the only sign of a
-guards bundle that failed to load.
 
 The driver also carries an optional per-lineage progress-heartbeat gauge.
 `startLineageProgressHeartbeat` emits periodic progress events at the configured cadence so a
@@ -115,7 +105,7 @@ characters in operator text never reach a shell. The inline flags still work, an
 forms of one flag is refused with a usage error.
 
 A `cli-claude-code` lineage runs `claude -p` with `--output-format stream-json --verbose`, so its
-log is one JSON event per line: tool calls with their timestamps and the session cost. The
+log is one JSON event per line: tool calls with their timestamps. The
 pending-question and quota checks read that log's final answer, the last `result` event's text,
 so a completion marker or quota phrase quoted inside a tool result does not decide them.
 
@@ -167,6 +157,33 @@ prints `{status, stopped, survivors, refused, spared}`, each `stopped` and `surv
 `{label, pid}`, and exits 0 with `status: ok`, or 2 with `status: partial` when a lineage still
 answers or was refused. The pool reads a `stopped` row as a closed
 lineage, so its rerun is not requeued as an orphan or charged a retry.
+
+### Preempt
+
+`--preempt <label>` pauses one live lineage at its next iteration boundary. A label that is
+not live is refused. Pass it with the run's own arguments, because it is handled after the
+run's inputs are validated, so `--spec-folder`, `--loop-type`, `--fanout-config-json` and
+`--base-artifact-dir` must each be present and valid; a call that carries only
+`--base-artifact-dir` exits as an input error and writes nothing. `--preempt` takes one label.
+The verb writes that lineage's own pause sentinel
+(`lineages/<label>/.deep-research-pause` for research, `.deep-review-pause` for review) and
+appends a `preempt_requested` row naming the label. No preempt path sends a signal: the
+lineage checks the sentinel at each iteration boundary and stops itself there.
+
+A lineage whose state log then holds its loop's pause record (`event: "userPaused"` for
+research, a `deep_review.pause_recorded` row with `data.normalizedStopReason: "userPaused"`
+for review) settles as `preempted`. That outcome is not counted failed and keeps its retry
+count; the pool requeues it, and its next dispatch removes the sentinel, writes
+`resumed_after_preempt` and resumes its stored session with its iterations kept. A `preempted`
+row consumes its request, so a later exit of the resumed lineage settles as usual, and it
+closes the attempt for the ledger readers, so a restart neither marks the lineage orphaned nor
+charges it a retry.
+
+The running runner reads `preempt_requested` rows for its live lineages on each progress
+heartbeat. Once `preemptGraceMs` has passed since a request with no `preempted` row after it,
+it removes the sentinel and appends `preempt_expired`; the lineage is never killed. When a
+preempt lands after an iteration was written but before it was recorded, the runner appends
+`preempt_uncertain` to record the gap for the operator rather than repair it.
 
 The bootstrap forwards SIGHUP beside SIGINT and SIGTERM, the signal a closed terminal or a
 dropped SSH session sends. The runner stops its lineages and exits 129 on SIGHUP, 130 on SIGINT
@@ -244,7 +261,31 @@ The seed step prints no whole-seed budget for such a run, so this line is the ru
 
 ### Completion, Preview and Diagnostics
 
-`--preview` builds every lineage command without writing: it prints the redacted argv (each prompt replaced by its digest), cwd, session id, iterations, frontier scope, the Claude config dir when set and the model, reasoning effort and sandbox mode, then exits before any directory, ledger or store exists. In `effective_config`, `sandboxMode` is the mode the command runs. When that differs from the requested mode, the requested one is kept as `sandboxNarrowedFrom` (dsh runs a `danger-full-access` request as `workspace-write`) or `sandboxWidenedFrom` (cli-devin and cli-pi run a `workspace-write` request with their full-access command, so it reads `danger-full-access`). `permissionMode` is the value the command passes after `--permission-mode`, or null for a kind that passes none (cli-codex, cli-cursor, cli-opencode, cli-pi), `sandboxEnforcement` is `preventive` when the executor's own confinement is on, `compensating` when the builder emits a non-OS restriction and otherwise `none`, and `effortApplied` is `flag`, `baked` (dsh, whose route patch sets the effort) or `none`. The preview JSON also carries `dry_run_halt`, the `child-spawn` halt event for `step_fanout_spawn` that the workflow prints when a dry run halts there, and `topic_digest`, the SHA-256 of the collapsed research topic, null for review. A `cli-mistral-vibe` lineage prints no command, and a matrix the real run would refuse prints that refusal.
+`--preview` builds every lineage command without writing: it prints the redacted argv (each prompt replaced by its digest), cwd, session id, iterations, frontier scope, the Claude config dir when set and the model, reasoning effort and sandbox mode, then exits before any directory, ledger or store exists. In `effective_config`, `sandboxMode` is the mode the command runs. When that differs from the requested mode, the requested one is kept as `sandboxNarrowedFrom` or `sandboxWidenedFrom` (cli-pi runs a `workspace-write` request with its full-access command, so it reads `danger-full-access`). `permissionMode` is the value the command passes after `--permission-mode`, or null for a kind that passes none (cli-codex, cli-opencode, cli-pi), `sandboxEnforcement` is `preventive` when the executor's own confinement is on, `compensating` when the builder emits a non-OS restriction and otherwise `none`, and `effortApplied` is `flag` or `none`. The preview JSON also carries `dry_run_halt`, the `child-spawn` halt event for `step_fanout_spawn` that the workflow prints when a dry run halts there, and `topic_digest`, the SHA-256 of the collapsed research topic, null for review. A `cli-mistral-vibe` lineage prints no command, and a matrix the real run would refuse prints that refusal.
+
+`--sandbox-widening` takes `allow` or `refuse` and defaults to `allow`; any other value, or the
+flag with no value, is a usage error. Under `refuse`, one preflight over every lineage, run after
+the config is parsed and before the preview branch and before any lineage directory, ledger row,
+lock or spawn, refuses a lineage whose command runs wider than the sandbox it asked for: a
+`cli-pi` `workspace-write` request, which that kind runs through its full-access command, or a
+`cli-mistral-vibe` request other than `read-only`. A `danger-full-access` request is never
+refused, because no builder runs it wider than that. The message names the lineage, its kind,
+the requested mode and that the kind rule refused it. The preflight decides from the kind and the
+requested mode alone, never by building the command, so one missing binary, one model outside its
+allowlist or one unresolvable agent roster cannot abort a refused run and no builder leaves a
+workspace or probe behind. A lineage with `allowSandboxWidening: true` passes, and its
+`effective_config` carries `sandboxWideningAllowed: true`, which the preview prints and
+`invocation-metadata.json` keeps.
+
+`envGrant` narrows one lineage to the credential keys it names, inside the kind filter: a
+credential key the kind filter would hand the child and the list omits is dropped, while every
+non-credential key, PATH and the lineage markers among them, is kept so the child still runs. It
+is a lineage config field; `--env-grant` is the single-dispatch flag and is refused here as an
+unknown flag. A listed key the kind filter could never hand the child is refused in the same
+preflight under either policy, so a grant is never a narrower promise than the caller asked for.
+The `spawned` ledger row carries `env_grant`, the sorted credential key names read from the
+environment the spawn uses, and no grant id, because a fan-out lineage keeps no executor-audit
+receipt.
 
 The preview's `aggregate_budget` carries a `units` legend for its cost numbers. `upper_bound.estimated_cost_units` is the sum of every lineage's `base_cost_units`, one attempt each, and it is the spend the aggregate cap gates on. A lineage's `base_cost_units` is its iterations times the cost units per iteration for one attempt, and its own `estimated_cost_units` is `base_cost_units x (retries + 1)`, the worst case if every retry runs, which is reported and never gated.
 
@@ -254,7 +295,7 @@ A fatally failed lineage prints one stderr line at once with its label and failu
 
 The stdout summary and `orchestration-summary.json` carry `lineages`, one `{label, status, failure_class, exit_code, rerun_command}` row per lineage. `status` is `succeeded`, `skipped_complete` or `failed`. A failed lineage's `failure_class` is its class, or `exit` when the failure names none, and its `rerun_command` is the run's own argv, with any earlier `--only-lineage` pair dropped, plus `--only-lineage LABEL`, so the lineage keeps its share of the matrix. The runner path in it is absolute, and so are the values of `--base-artifact-dir` and the `*-file` flags (`--research-topic-file`, `--review-focus-file`, `--review-target-file`, `--fanout-config-json-file`); the other arguments stay as given, so run it from the original working directory. A succeeded or `skipped_complete` lineage has a null `failure_class` and no rerun command, because a rerun would skip it as finished. A failed lineage whose config is `complete` cannot be rerun in place either, so its `rerun_command` is null and a `rerun_note` says to archive its `lineages/<label>/` folder first and names the command to run after.
 
-`orchestration-summary.json` carries `provider_cost_usd: {total, by_lineage}`, each CLI lineage's provider cost in USD over its live and rotated logs: the sum of an opencode log's `step_finish` costs, or, for a cli-claude-code stream-json log, the last `result` event's `total_cost_usd`, which is already the attempt's whole spend. A log with no cost record, such as a cli-cursor lineage's text log, makes that lineage's cost null (unknown), and the total stays null while any lineage is unknown.
+Those two carriers also hold `concurrency`, the width block `{configured, observed_peak, mean_in_flight}` the pool builds, and a top-level `preempted` count. `preempted` counts preemption events rather than lineages, so a lineage preempted twice in one run counts twice. A stopped run's summary carries `concurrency: {configured}` alone.
 
 ---
 
@@ -266,7 +307,7 @@ The stdout summary and `orchestration-summary.json` carry `lineages`, one `{labe
 |---|---|
 | `scripts/fanout-run.cjs` | Main entry: CLI arg parsing, per-kind command construction, pool orchestration, stdout capture and salvage call, plus the per-lineage progress heartbeat via `startLineageProgressHeartbeat`; expansive depth via `normalizeDepthMode`, `partitionFrontierNodes`, `writeLineageFrontierStore`, `expansiveLineageBudgets`, `expansiveLineageBudgetNotes` and `writeRootConfigBudget`; per-lineage `DEEP_LOOP_COVERAGE_DB_DIR`; progress-row fields via `readLineageProgressFields`; `--status` via `formatFanoutStatusTable`; `--stop` via `stopLiveFanoutRun`; signal forwarding and `watchBootstrapParent`; the lineage block via `readRootLineageValues` and `writeLineageValues` |
 | `scripts/frontier-admit.cjs` | `readNodeStore`, `expansiveBudget` and `LOOP_DEFAULT_MAX_ITERATIONS` used for the frontier partition and lineage budgets, and the node counts on each progress row |
-| `scripts/fanout-salvage.cjs` | Called post-subprocess for write-failure recovery; `readLineagePassSummary` for the progress-row iterations, last commit and flagged passes; the provider cost readers |
+| `scripts/fanout-salvage.cjs` | Called post-subprocess for write-failure recovery; `readLineagePassSummary` for the progress-row iterations, last commit and flagged passes |
 | `scripts/lib/cli-guards.cjs` | `readClaudeStreamFinalText`, which the pending-question and quota checks read a claude stream-json log through |
 | `scripts/fanout-pool.cjs` | `runCappedPool` for concurrency cap + ledger; reads a `stopped` row as a closed lineage |
 | `lib/deep-loop/executor-config.ts` | `parseFanoutConfig`, `expandLineages` imported via TSX |
@@ -283,7 +324,7 @@ The stdout summary and `orchestration-summary.json` carry `lineages`, one `{labe
 | `tests/unit/fanout-stop.vitest.ts` | SIGHUP stops the lineages and exits 129, a SIGKILL of the bootstrap stops them, `--stop` ends a live run from a second process with a rerun per stopped lineage, and leaves a process alone when its lineage is not live in the ledger |
 | `tests/unit/fanout-stop-identity.vitest.ts` | `--stop` signals only a pid whose start time matches its `spawned` row, signals an exited leader's newer members and spares an older one, and a runner stopped by a signal spares the same member and leaves a lineage that ignores SIGTERM open under `survivors` |
 | `tests/unit/fanout-lineage-config.vitest.ts` | The lineage block written from the root config for research and review, after a non-zero exit too, and left alone without a root config |
-| `tests/unit/fanout-claude-stream-json.vitest.ts` | The claude stream-json argv, its last-result cost, and the pending-question and quota checks reading the final answer |
+| `tests/unit/fanout-claude-stream-json.vitest.ts` | The claude stream-json argv and the pending-question and quota checks reading the final answer |
 | `tests/unit/fanout-pool.vitest.ts` | A `stopped` row closes a lineage rather than leaving it to be requeued as an orphan |
 | `manual-testing-playbook/fanout/fanout-run-cli-lineage-spawn.md` | DLR-025: lineage spawn and isolation, plus the `--status` table and the `--stop` control |
 | `manual-testing-playbook/fanout/fanout-expansive-lineage-budget.md` | DLR-066: the seed-share lineage budget, the loop-default floor and the stderr budget notes |

@@ -24,7 +24,7 @@ A hook reads a runtime event and answers in one of four ways. It adds context fo
 
 Current state:
 
-- A concern is on by default. Session handover and the Claude user-hook sync are the exceptions: handover is on for Claude Code only, and the sync waits for its own enable switch.
+- A concern is on by default. Session handover and the Claude user-hook sync are the exceptions: handover is on for Claude Code, OpenCode and Pi, and the sync waits for its own enable switch.
 - Every concern except `git-message-gate` can be silenced. The message gate has no switch, because the commit, PR and branch rules carry no bypass on any surface.
 - The folder is also the browsable index of the hooks the repository installs. A concern whose logic is the owning skill's engine keeps its code in that skill and holds a relative link per runtime here.
 - Hooks stay out of the way of the work they guard. A host that never closes a payload stream gets an answer at the adapter's deadline rather than no answer.
@@ -39,9 +39,8 @@ Two switches silence a concern: the master `SYSTEM_HOOKS_DISABLED` and the conce
 | `spec-gate` | `SYSTEM_SPEC_GATE_DISABLED` | `SPECKIT_SPEC_GATE_DISABLED` | enabled | notice / deny | wired |
 | `completion` | `SYSTEM_COMPLETION_DISABLED` | `SYSTEM_COMPLETION_SENTINEL_DISABLED`, `SYSTEM_SPECKIT_COMPLETION_DISABLED` | enabled | warn | wired |
 | `decision-capture` | `SYSTEM_DECISION_CAPTURE_DISABLED` | none | enabled | queue (local, for the next save) | wired |
-| `ask-surface` | `SYSTEM_ASK_SURFACE_DISABLED` | none | enabled | re-prompt (Claude, DSH, OpenCode, Pi, Vibe) / warn (Codex, Devin) | wired |
+| `ask-surface` | `SYSTEM_ASK_SURFACE_DISABLED` | none | enabled | re-prompt (Claude, OpenCode, Pi, Vibe) / warn (Codex) | wired |
 | `codex-watchdog` | `CODEX_HOOKS_WATCHDOG_DISABLED` | `CODEX_WATCHDOG_DISABLED` | enabled | warn | wired |
-| `permission-policy` | `SYSTEM_PERMISSION_POLICY_DISABLED` | none | enabled | deny | wired |
 | `directive-lifecycle` | `SYSTEM_DIRECTIVE_LIFECYCLE_DISABLED` | none | enabled | inject cadence | wired |
 | `dispatch` | `CLI_DISPATCH_AUDIT_DISABLED` | `SYSTEM_DISPATCH_DISABLED` (both concerns) | enabled | audit | wired |
 | `dispatch-guard` | `SYSTEM_DISPATCH_GUARD_DISABLED` | `SYSTEM_DISPATCH_DISABLED` (both concerns) | enabled | deny (preflight) | wired |
@@ -63,7 +62,7 @@ Two switches silence a concern: the master `SYSTEM_HOOKS_DISABLED` and the conce
 | `session-cleanup` | `SYSTEM_SESSION_CLEANUP_DISABLED` | none | enabled | teardown | wired |
 | `hook-install` | `SYSTEM_HOOK_INSTALL_DISABLED` | none | enabled | cleanup / check | wired |
 | `git-commit-hooks` | `SYSTEM_GIT_COMMIT_HOOKS_DISABLED` | none | enabled | deny | wired |
-| `session-handover` | `SYSTEM_SESSION_HANDOVER_DISABLED` | `SYSTEM_IN_SESSION_HANDOVER_DISABLED` and the same second spelling of each enable switch, read only while the main switch is unset or blank | on for Claude Code and off elsewhere, set with `SYSTEM_SESSION_HANDOVER_ENABLED`, per runtime with `SYSTEM_SESSION_HANDOVER_<RUNTIME>_ENABLED` | inject / arm | wired |
+| `session-handover` | `SYSTEM_SESSION_HANDOVER_DISABLED` | `SYSTEM_IN_SESSION_HANDOVER_DISABLED` and the same second spelling of each enable switch, read only while the main switch is unset or blank | on for Claude Code, OpenCode and Pi and off elsewhere, set with `SYSTEM_SESSION_HANDOVER_ENABLED`, per runtime with `SYSTEM_SESSION_HANDOVER_<RUNTIME>_ENABLED` | inject / arm | wired |
 
 The switch name follows the concern key, not the folder it sits in.
 
@@ -156,7 +155,6 @@ hooks/
 +-- mcp-route-guard/                 # native MCP call routing advisory
 +-- native-mcp-advisory/             # native MCP migration advisory at session start
 +-- overlay-guard/                   # refusal of edits to overlay-owned files
-+-- permission-policy/               # Devin permission-request decisions
 +-- post-edit-quality/               # comment hygiene and dist checks on write
 +-- session-cleanup/                 # teardown cleanup and OpenCode startup guards
 +-- session-handover/                # hand-over to a fresh session
@@ -173,10 +171,9 @@ Each runtime points at those files in its own way.
 
 - Pi discovers `.pi/extensions/`, whose entry files import the adapters under `<concern>/pi/` here or under the owning skill's `pi/` folder. Each adapter therefore loads from its own folder, and the imports Pi resolves are relative to that folder.
 - OpenCode loads real modules from `.opencode/plugins/`. The `<concern>/opencode/` folder holds a relative link back into it for browsability, and nothing loads through that link, because the loader scans only its own folder.
-- DSH reaches the adapters through `.dsh/plugins/repo-guards/adapters/`, which holds one relative link per adapter. The bundle entry imports each adapter through its link.
 - Vibe runs the entries in `.vibe/hooks.toml`, which start the scripts in `.vibe/plugins/repo-guards/` and the adapters under `<concern>/vibe/`.
 
-Node resolves a link to its real path before it resolves that file's imports, so a linked adapter's imports are written for its real folder. `sync-runtime-mirrors.cjs --check` derives one expected DSH link per `.mjs` file in a `dsh/` folder here, and reports a missing link, a stale one or a real file in its place.
+Node resolves a link to its real path before it resolves that file's imports, so a linked adapter's imports are written for its real folder.
 
 ---
 
@@ -199,7 +196,7 @@ Each concern folder carries its own README. A larger nested folder carries one t
 |---|---|
 | Ownership | A core belongs here only when it has no real dependency on a specific skill's other content. If a future core develops one, move it back out. |
 | Imports | Cores import Node builtins and files inside this tree, or run an unmoved checker script by project-root-relative path. An adapter imports its concern's own `lib/` one level up and, where needed, `shared/hook-adapter-shared.cjs` two levels up. |
-| Runtime wiring | Each runtime's own config points its command string at the file here. The four discovery mirrors (`.claude/hooks/`, `.cursor/hooks/`, `.devin/hooks/` and `.codex/hooks/`) hold a relative link to the same file for browsability only. Pi, OpenCode and DSH are wired through their plugin trees, and Vibe through its hook table. |
+| Runtime wiring | Each runtime's own config points its command string at the file here. The Claude and Codex discovery mirrors (`.claude/hooks/` and `.codex/hooks/`) hold a relative link to the same file for browsability only. Pi, OpenCode and Vibe are wired through their plugin trees or hook table. |
 | Tests | Tests sit in the concern's own `tests/` folder, and some cores keep one beside their code in `lib/`. |
 
 ### Configuration
@@ -225,43 +222,42 @@ This matrix is the coverage authority for the intentionally uneven runtime surfa
 
 For the why behind each absence, see [the coverage rationale](./coverage-rationale.md).
 
-| Concern | Claude | Codex | Cursor | Devin | OpenCode | Pi | DSH | Vibe |
-|---|---|---|---|---|---|---|---|---|
-| `codex-watchdog` | by-design: OpenCode plugin audits Codex hook installation | by-design: OpenCode plugin audits Codex hook installation | by-design: OpenCode plugin audits Codex hook installation | by-design: OpenCode plugin audits Codex hook installation | ✓ covered | by-design: one `install-codex-hooks.mjs --check` at session start, no long-lived poll | by-design: one `install-codex-hooks.mjs --check` at session start, no long-lived poll | by-design: Vibe reads no `~/.codex/hooks.json` |
-| `ask-surface` | ✓ covered | ~ partial: advisory only, Codex Stop documents no block | n/a: Cursor has no question tool | ~ partial: advisory only, Devin Stop documents no block | ✓ covered | ✓ covered | ✓ covered | ✓ covered |
-| `completion` | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered |
-| `decision-capture` | ✓ covered | by-design: the save-time rollout sweep already reads every answer, so a live hook would add a mapping for a reminder only | unverified: no answered question tool call was found to probe | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered |
-| `directive-lifecycle` | ✓ covered | by-design: embedded in the shared `user-prompt-submit` lifecycle | by-design: embedded in the shared `user-prompt-submit` lifecycle | by-design: embedded in the shared `user-prompt-submit` lifecycle | by-design: embedded in `system-skilled-advisor` lifecycle state | by-design: embedded in `prompt-advisor.ts` directive de-dup | by-design: embedded in `prompt-advisor.mjs` directive de-dup | by-design: embedded in the Vibe turn-start advisor part |
-| `dispatch` | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered |
-| `dist-freshness` | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered | by-design: runs `check-dist-staleness.sh --all` bundled into `session-start-advisories.ts` | by-design: runs `check-dist-staleness.sh --all` bundled into `session-start-advisories.mjs` | ✓ covered |
-| `git-message-gate` | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered |
-| `git-preflight` | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered | by-design: the rules stay in sk-git's skill docs, as the plugin classification records |
-| `env-secret-guard` | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered |
-| `goal` | by-design: native host goal command, and the packet goal reaches it through the speckit workflows | by-design: native host goal command, as for Claude | ✓ covered (injection + packet read) | ✓ covered (injection only) | ✓ covered | ✓ covered | ✓ covered | ✓ covered |
-| `mcp-route-guard` | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered |
-| `native-mcp-advisory` | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered | n/a: DSH mounts only `code_mode` through an opt-in patch | n/a: Vibe has no native MCP config section |
-| `overlay-guard` | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered |
-| `permission-policy` | by-design: permission via `PreToolUse` decision, no dedicated permission-request adapter | n/a: fires no permission event at all, so no approval hook exists | by-design: no dedicated permission-request adapter | ✓ covered | by-design: no dedicated permission-request adapter | by-design: no separate approval event beyond `tool_call` | by-design: `tools/pre-execute` already carries the spec-gate and dispatch decisions, and `approval/request` carries no tool arguments to judge | by-design: the dispatch runs `--auto-approve` behind the strict rendered guards |
-| `post-edit-quality` | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered |
-| `session-lifecycle` | ✓ covered | ✓ covered | ✓ covered | ✓ covered | by-design: session events run inside the concern plugins (`system-skilled-advisor`, `opencode-goal`, `session-cleanup`) | ✓ covered | ✓ covered | ✓ covered |
-| `session-handover` | ✓ covered | ✓ covered | by-design: `/speckit-handoff` command trigger, no automatic hop because no usage signal is verified | by-design: `/speckit:handoff` command trigger, no automatic hop because no usage signal is verified | ✓ covered | ✓ covered | by-design: `/speckit-handoff` prompt trigger only, because `skilled-loop` launches no DSH session | ✓ covered |
-| `skill-advisor` | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered |
-| `spec-gate` | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered |
-| `task-dispatch` | ✓ covered | n/a: codex-cli 0.160 fires `PreToolUse` on `spawn_agent` (as `collaborationspawn_agent`), but a captured payload carries the spawn message encrypted, so no prompt or target reaches a hook | ✓ covered | ✓ covered | ✓ covered | ~ partial: intercepts direct `subagent` calls, but not yet workflow-nested (`runs.run`) dispatches | ~ partial: guards `subagent` and `subagent_fork` at `tools/pre-execute`, but only logs and never denies | ✓ covered |
+| Concern | Claude | Codex | OpenCode | Pi | Vibe |
+|---|---|---|---|---|
+| `codex-watchdog` | by-design: OpenCode plugin audits Codex hook installation | by-design: OpenCode plugin audits Codex hook installation | ✓ covered | by-design: one `install-codex-hooks.mjs --check` at session start, no long-lived poll | by-design: Vibe reads no `~/.codex/hooks.json` |
+| `ask-surface` | ✓ covered | ~ partial: advisory only, Codex Stop documents no block | ✓ covered | ✓ covered | ✓ covered |
+| `completion` | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered |
+| `decision-capture` | ✓ covered | by-design: the save-time rollout sweep already reads every answer, so a live hook would add a mapping for a reminder only | ✓ covered | ✓ covered | ✓ covered |
+| `directive-lifecycle` | ✓ covered | by-design: embedded in the shared `user-prompt-submit` lifecycle | by-design: embedded in `system-skilled-advisor` lifecycle state | by-design: embedded in `prompt-advisor.ts` directive de-dup | by-design: embedded in the Vibe turn-start advisor part |
+| `dispatch` | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered |
+| `dist-freshness` | ✓ covered | ✓ covered | ✓ covered | by-design: runs `check-dist-staleness.sh --all` bundled into `session-start-advisories.ts` | ✓ covered |
+| `git-message-gate` | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered |
+| `git-preflight` | ✓ covered | ✓ covered | ✓ covered | ✓ covered | by-design: the rules stay in sk-git's skill docs, as the plugin classification records |
+| `env-secret-guard` | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered |
+| `goal` | by-design: native host goal command, and the packet goal reaches it through the speckit workflows | by-design: native host goal command, as for Claude | ✓ covered | ✓ covered | ✓ covered |
+| `mcp-route-guard` | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered |
+| `native-mcp-advisory` | ✓ covered | ✓ covered | ✓ covered | ✓ covered | n/a: Vibe has no native MCP config section |
+| `overlay-guard` | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered |
+| `post-edit-quality` | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered |
+| `session-lifecycle` | ✓ covered | ✓ covered | by-design: session events run inside the concern plugins (`system-skilled-advisor`, `opencode-goal`, `session-cleanup`) | ✓ covered | ✓ covered |
+| `session-handover` | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered |
+| `skill-advisor` | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered |
+| `spec-gate` | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered |
+| `task-dispatch` | ✓ covered | n/a: codex-cli 0.160 fires `PreToolUse` on `spawn_agent` (as `collaborationspawn_agent`), but a captured payload carries the spawn message encrypted, so no prompt or target reaches a hook | ✓ covered | ~ partial: intercepts direct `subagent` calls, but not yet workflow-nested (`runs.run`) dispatches | ✓ covered |
 
 Beyond the guard-core concerns above, the hub also indexes the remaining repo-authored hooks as link-only folders. Their real code lives in `.skilled/bin/`, in `.skilled/scripts/` or in an OpenCode plugin, and four of them have no OpenCode folder because `.opencode/plugins/session-cleanup.js` runs them.
 
 | Concern | Runtimes | Real home |
 |---|---|---|
-| `git-worktree-guard` | claude, codex, cursor, devin, vibe + opencode plugin (pi and dsh run it inside `session-start-advisories`) | `.skilled/bin/worktree-guard.sh` |
-| `git-hooks-check` | claude, codex, cursor, devin, vibe + opencode plugin (pi and dsh run it inside `session-start-advisories`) | `.skilled/bin/check-git-hooks.sh` |
-| `git-primary-reconcile` | claude, codex, cursor, devin, pi, dsh, vibe + opencode plugin | `.skilled/bin/git-primary-reconcile.sh` |
-| `live-sync` (`git-live-follow`) | claude, codex, cursor, devin, pi, dsh, vibe + opencode plugin | `.skilled/bin/git-live-follow.sh` |
-| `session-cleanup` | claude, codex, cursor, devin, vibe + opencode plugin | `.skilled/scripts/session-cleanup.sh`, `.opencode/plugins/session-cleanup.js`, `.vibe/plugins/repo-guards/session-cleanup.mjs` |
-| `hook-install` | claude, cursor, devin + opencode plugin (Codex's user-global file is the cleanup target), plus pi and dsh through `session-start-advisories` | `.skilled/bin/install-codex-hooks.mjs` |
-| `dist-freshness` (per-runtime `.sh`) | claude, codex, cursor, devin (pi and dsh run it inside `session-start-advisories`) | `.skilled/skills/sk-code/sk-code-quality/scripts/check-dist-staleness.sh` |
+| `git-worktree-guard` | claude, codex, vibe + opencode plugin (pi runs it inside `session-start-advisories`) | `.skilled/bin/worktree-guard.sh` |
+| `git-hooks-check` | claude, codex, vibe + opencode plugin (pi runs it inside `session-start-advisories`) | `.skilled/bin/check-git-hooks.sh` |
+| `git-primary-reconcile` | claude, codex, pi, vibe + opencode plugin | `.skilled/bin/git-primary-reconcile.sh` |
+| `live-sync` (`git-live-follow`) | claude, codex, pi, vibe + opencode plugin | `.skilled/bin/git-live-follow.sh` |
+| `session-cleanup` | claude, codex, vibe + opencode plugin | `.skilled/scripts/session-cleanup.sh`, `.opencode/plugins/session-cleanup.js`, `.vibe/plugins/repo-guards/session-cleanup.mjs` |
+| `hook-install` | claude + opencode plugin (Codex's user-global file is the cleanup target), plus pi through `session-start-advisories` | `.skilled/bin/install-codex-hooks.mjs` |
+| `dist-freshness` (per-runtime `.sh`) | claude, codex (pi runs it inside `session-start-advisories`) | `.skilled/skills/sk-code/sk-code-quality/scripts/check-dist-staleness.sh` |
 
-The `session-lifecycle/` and `skill-advisor/` folders for Claude, Codex, Cursor and Devin also carry the deployed `.js` entrypoint beside its `.ts` source, as a relative link into `system-spec-kit`'s built `dist/hooks/`. Those links resolve after a build, exactly like the deployed `.<runtime>/hooks/*.js` links the runtimes already use.
+The `session-lifecycle/` and `skill-advisor/` folders for Claude and Codex also carry the deployed `.js` entrypoint beside its `.ts` source, as a relative link into `system-spec-kit`'s built `dist/hooks/`. Those links resolve after a build, exactly like the deployed `.<runtime>/hooks/*.js` links the runtimes already use.
 
 ---
 
@@ -320,6 +316,6 @@ Expected result: `Test Files  1 passed (1)` and `Tests  133 passed (133)`. The d
 - [The coverage rationale](./coverage-rationale.md): why a runtime lacks a concern, by concern.
 - Per-concern detail: [the shared helpers](./shared/README.md), [CLI dispatch](./cli-dispatch/README.md), [the MCP route guard](./mcp-route-guard/README.md), [the native MCP advisory](./native-mcp-advisory/README.md), [the overlay guard](./overlay-guard/README.md), [the env secret guard](./env-secret-guard/README.md), [post-edit quality](./post-edit-quality/README.md), [task dispatch](./subagent-dispatch-guard/README.md), [session handover](./session-handover/README.md) and [goal](./goal/README.md).
 - [The primary git-hooks installer](../scripts/git-hooks/README.md), whose `pre-commit` carries its own comment-hygiene gate.
-- Runtime discovery mirrors: [Claude](../../.claude/hooks/README.md), [Cursor](../../.cursor/hooks/README.md), [Devin](../../.devin/hooks/README.md) and [Codex](../../.codex/hooks/README.md).
-- Runtime plugin trees: [OpenCode plugins](../../.opencode/plugins/README.md), [Pi extensions](../../.pi/extensions/README.md), [the DSH bundle](../../.dsh/plugins/repo-guards/README.md) and [Vibe](../../.vibe/README.md).
+- Runtime discovery mirrors: [Claude](../../.claude/hooks/README.md) and [Codex](../../.codex/hooks/README.md).
+- Runtime plugin trees: [OpenCode plugins](../../.opencode/plugins/README.md), [Pi extensions](../../.pi/extensions/README.md) and [Vibe](../../.vibe/README.md).
 - [The repository README](../../README.md).

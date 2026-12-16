@@ -1,7 +1,7 @@
 ---
 title: "DLR-051 -- Record-replay cassette harness"
 description: "Manual validation scenario for Record-replay cassette harness in the runtime/ skill."
-version: 1.4.0.15
+version: 1.4.1.0
 ---
 
 # DLR-051 -- Record-replay cassette harness
@@ -96,6 +96,6 @@ Record-replay cassette harness matches the documented current reality, the sourc
 - Feature catalog entry: `feature-catalog/testing/record-replay-cassette-harness.md`
 - Scenario file path: `manual-testing-playbook/testing/record-replay-cassette-harness.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
-- Source phase: `.opencode/specs/system-deep-loop/030-deep-loop-improved/007-testing/002-record-replay-cassette-harness`
+- Source phase: `specs/system-deep-loop/z_archive/024-deep-loop-improved/007-testing/002-record-replay-cassette-harness`
 - Expected verdict mode: GREEN when current tests and source anchors agree
 - Wall-time estimate: 5-15 min

@@ -23,7 +23,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P2 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-13 |
 | **Branch** | `worktrees/726-omega-recs-build` |
 | **Parent Spec** | ../spec.md |
@@ -74,21 +74,22 @@ A reader can tell a script from a judge and a fixture from a live run, a hub cha
 ```text
 $ node .skilled/skills/system-deep-loop/shared/behavior-benchmark/tests/behavior-bench-run.test.cjs
 behavior-bench-run.test.cjs: all assertions passed
-$ node --test .skilled/skills/system-deep-loop/shared/behavior-benchmark/tests/behavior-bench-run-git-timeout.test.cjs .skilled/skills/system-deep-loop/shared/behavior-benchmark/tests/behavior-bench-run-markers.test.cjs
-ℹ tests 8
-ℹ pass 8
+$ node --test .skilled/skills/system-deep-loop/shared/behavior-benchmark/tests/behavior-bench-run-git-timeout.test.cjs .skilled/skills/system-deep-loop/shared/behavior-benchmark/tests/behavior-bench-run-markers.test.cjs .skilled/skills/system-deep-loop/shared/behavior-benchmark/tests/compare-variants.test.cjs
+ℹ tests 24
+ℹ pass 24
 ℹ fail 0
-$ rg -c "provenance|grader|evidenceClass|executionState|scenarioSha256" .skilled/skills/system-deep-loop/shared/behavior-benchmark/behavior-bench-run.cjs
-(no output, exit 1)
+$ rg -c 'provenance' .skilled/skills/system-deep-loop/shared/behavior-benchmark/behavior-bench-run.cjs
+3
 $ node .skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs
-"report index mismatch: folders=[...the four 2026-12-13 folders...] index=[...without them...]"
+"report index mismatch: folders=[...nine report folders...] index=[...five of them...]"
 exit 1
 $ ls .skilled/skills/system-deep-loop/benchmark
 README.md
+experiments
 reports
 ```
 
-The runner writes no provenance field today. The drift check already fails at HEAD because its link regex does not match the recorder's `./folder/README.md` link form [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs:124]. That failure is not this phase's to fix, so this phase requires the same single error and no new one. No `experiments` folder exists under `benchmark/`. With dependencies installed, the recorder test passes in this worktree (five PASS lines: happy path 8, refusals 8, hub reports 14, runner hand-off 9, edge cases 11 assertions). The fanout pool suite passes 43 tests in this worktree.
+Before the build the same probes found no provenance field (that grep exited 1 with no output), no `experiments` folder and a `node:test` pair of 8 cases. The block above records the closing state on 2026-12-14: the runner carries its three `provenance` references, the three `node:test` files hold 24 cases, and `benchmark/` gained its `experiments` folder. The drift check still fails on the same pre-existing cause, that its link regex does not match the recorder's `./folder/README.md` link form [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs:124]. That failure is not this phase's to fix, so this phase required the same single error and no new one, and that is what it reports. With dependencies installed, the recorder test passes in this worktree (five PASS lines: happy path 15, refusals 8, hub reports 14, runner hand-off 9, edge cases 11 assertions) and the fanout pool suite passes 56 tests.
 <!-- /ANCHOR:measured-behavior -->
 
 ---

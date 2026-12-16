@@ -6,7 +6,7 @@ trigger_phrases:
   - "loop.cjs rollback"
   - "supersede a verified row"
   - "reopen a done loop"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Rollback command (loop.cjs rollback)
@@ -29,7 +29,7 @@ Only a verified work row or a passed final row may be superseded, and never one 
 
 ### What It Writes
 
-The command appends one row with `ts`, `packet_path`, `worktree`, `kind` set to `rollback`, `supersedes_line`, `supersedes_sha256`, `item`, `area`, `reason` and `contract`. `supersedes_sha256` is the SHA-256 of the target line's physical text, so a later reader can prove the line it takes back has not changed. For the readers that follow a unit's latest row, the rollback row stands as that unit's latest row. Rows of the unit before the rollback no longer make it verified or failed, while its failed rows still count toward the failure cap.
+The command appends one row with `ts`, `packet_path`, `worktree`, `kind` set to `rollback`, `supersedes_line`, `supersedes_sha256`, `item`, `area`, `reason` and `contract`. A rollback of a final row names no unit, so its `item` and `area` are `null`. `supersedes_sha256` is the SHA-256 of the target line's physical text, so a later reader can prove the line it takes back has not changed. For the readers that follow a unit's latest row, the rollback row stands as that unit's latest row. Rows of the unit before the rollback no longer make it verified or failed, while its failed rows still count toward the failure cap.
 
 ### Effect On The Loop
 
@@ -39,7 +39,7 @@ After a verified work row is rolled back, `status` reports `continue`, the unit 
 
 A successful rollback exits 0 and prints the row. A target refusal exits 1 with an `ok: false` errors array that begins `rollback refuses line <n>:`. The reasons name a line past the end of the log, a blank line, an already superseded line, a row kind that cannot be taken back and a final row that is not passed. A usage error exits 2: a missing or non-positive `--line`, and a missing or empty `--reason`.
 
-If a hand edit changes a superseded line so it no longer hashes to its recorded value, every runner command refuses the log with `loop-state.jsonl line <n> rolls back line <m>, whose text no longer matches its recorded sha256`, or names the line as missing. Each refusal leaves the state file unchanged.
+If a hand edit changes a superseded line so it no longer hashes to its recorded value, every runner command that reads the log refuses it with `loop-state.jsonl line <n> rolls back line <m>, whose text no longer matches its recorded sha256`, or names the line as missing. Each refusal leaves the state file unchanged.
 
 ---
 
@@ -51,7 +51,8 @@ If a hand edit changes a superseded line so it no longer hashes to its recorded 
 |---|---|---|
 | `.skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs` | Script | Implements the rollback target rules, the superseded line set and the written row. |
 | `.skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md` | Contract | Documents the rollback row, the superseded line hash and the reading rules. |
-| `.skilled/commands/deep/assets/deep-loop.yaml` | Workflow | Routes a wrong verified row to `rollback` before another dispatch. |
+| `.skilled/skills/system-deep-loop/deep-loop/SKILL.md` | Skill | Names `rollback` at the close as the way to reopen a verified row that turns out wrong, including after a failed final verify. |
+| `.skilled/commands/deep/assets/deep-loop-presentation.txt` | Presentation | Names `rollback` in the Final Verify Failed repair line. |
 
 ### Validation And Tests
 

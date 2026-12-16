@@ -55,7 +55,11 @@ const {
     lineageData: LineageDataFixture[],
     options?: { enableNearDuplicateDedup?: boolean; frontierPartition?: Record<string, string[]> | null },
   ) => Record<string, unknown>;
-  buildAttributionMd: (lineageData: unknown[], loopType: string) => string;
+  buildAttributionMd: (
+    lineageData: unknown[],
+    loopType: string,
+    options?: { refusedLineages?: string[]; mergedRegistry?: Record<string, unknown> | null },
+  ) => string;
   reconstructReviewRegistryFromState: (
     stateRecords: Array<Record<string, unknown>>,
     label: string,
@@ -135,7 +139,9 @@ function runSynthesisInvariant(
     `${JSON.stringify({ keyFindings: registryFindings.map((title, index) => ({ id: `F${index + 1}`, title })) })}\n`,
     'utf8',
   );
-  writeFileSync(researchPath, '# Research\n', 'utf8');
+  // A research synthesis closes only when it states what the evidence shows and what it
+  // does not, so the fixture carries both headings a complete closeout requires.
+  writeFileSync(researchPath, '# Research\n\n## Supported Claims\n\n## Non-Claims\n', 'utf8');
   writeFileSync(dashboardPath, '# Dashboard\n', 'utf8');
 
   for (const [label, finding] of [['alpha', 'alpha finding'], ['beta', 'beta finding']]) {
@@ -575,8 +581,8 @@ describe('mergeResearchRegistries', () => {
       {
         label: 'beta',
         registry: { keyFindings: [{ id: 'F2', title: 'Beta finding' }], openQuestions: [], ruledOutDirections: [] },
-        kind: 'cli-devin',
-        model: 'swe-2-1-max',
+        kind: 'cli-pi',
+        model: 'minimax-m3',
         reasoningEffort: null,
       },
       {
@@ -590,7 +596,7 @@ describe('mergeResearchRegistries', () => {
 
     expect(result.lineageExecutors).toEqual({
       alpha: { kind: 'cli-codex', model: 'gpt-6-luna', reasoningEffort: 'max' },
-      beta: { kind: 'cli-devin', model: 'swe-2-1-max', reasoningEffort: null },
+      beta: { kind: 'cli-pi', model: 'minimax-m3', reasoningEffort: null },
     });
   });
 });
@@ -1106,14 +1112,286 @@ describe('mergeReviewRegistries — strongest-restriction', () => {
 
   it('publishes per-lineage executor provenance alongside the verdict for a review merge', () => {
     const result = mergeReviewRegistries([
-      { label: 'glm', registry: { openFindings: [] }, kind: 'cli-opencode', model: 'llmgateway/glm-5.3-flash', reasoningEffort: 'max' },
+      { label: 'glm', registry: { openFindings: [] }, kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', reasoningEffort: 'max' },
       { label: 'bare', registry: { openFindings: [] } },
     ]);
 
     expect(result.lineageExecutors).toEqual({
       bare: { kind: 'unknown', model: 'unknown', reasoningEffort: null },
-      glm: { kind: 'cli-opencode', model: 'llmgateway/glm-5.3-flash', reasoningEffort: 'max' },
+      glm: { kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', reasoningEffort: 'max' },
     });
+  });
+});
+
+// ─── Review merge unit tests (severity disagreements) ─────────────────────
+
+describe('mergeReviewRegistries — severity disagreements', () => {
+  it('keeps the strongest severity, lists both calls and keeps the verdict FAIL when lineages split P0 and P1 on one id', () => {
+    const result = mergeReviewRegistries([
+      { label: 'a', registry: { openFindings: [{ findingId: 'F1', severity: 'P0', status: 'active', title: 'Auth bypass exists' }] } },
+      { label: 'b', registry: { openFindings: [{ findingId: 'F1', severity: 'P1', status: 'active', title: 'Auth bypass exists' }] } },
+    ]);
+
+    const findings = result.openFindings as Array<{ findingId: string; severity: string; _severity_by_lineage: Record<string, string> }>;
+    expect(findings).toHaveLength(1);
+    expect(findings[0].severity).toBe('P0');
+    expect(findings[0]._severity_by_lineage).toEqual({ a: 'P0', b: 'P1' });
+    expect(result.severityDisagreements).toEqual([
+      { id: 'F1', kept: 'P0', calls: { a: 'P0', b: 'P1' } },
+    ]);
+    expect(result.mergedVerdict).toBe('FAIL');
+  });
+
+  it('lists nothing when every lineage agrees on the severity', () => {
+    const result = mergeReviewRegistries([
+      { label: 'a', registry: { openFindings: [{ findingId: 'F1', severity: 'P1', status: 'active', title: 'Auth bypass exists' }] } },
+      { label: 'b', registry: { openFindings: [{ findingId: 'F1', severity: 'P1', status: 'active', title: 'Auth bypass exists' }] } },
+    ]);
+
+    const findings = result.openFindings as Array<{ _severity_by_lineage: Record<string, string> }>;
+    expect(findings[0]._severity_by_lineage).toEqual({ a: 'P1', b: 'P1' });
+    expect(result.severityDisagreements).toEqual([]);
+    expect(result.mergedVerdict).toBe('CONDITIONAL');
+  });
+
+  it('lists a split across two ids of one identity once under the identity key', () => {
+    const file = 'src/auth/session.ts';
+    const result = mergeReviewRegistries([
+      {
+        label: 'a',
+        registry: {
+          openFindings: [{ findingId: 'A-1', severity: 'P0', status: 'active', file, title: 'Session token never expires after logout' }],
+        },
+      },
+      {
+        label: 'b',
+        registry: {
+          openFindings: [{ findingId: 'B-1', severity: 'P1', status: 'active', file, title: 'Session token never expires after a logout call' }],
+        },
+      },
+    ]);
+
+    const identities = result.findingIdentities as Array<{ identityKey: string; findingIds: string[] }>;
+    expect(identities).toHaveLength(1);
+    expect([...identities[0].findingIds].sort()).toEqual(['A-1', 'B-1']);
+
+    const disagreements = result.severityDisagreements as Array<{
+      identityKey: string;
+      kept: string;
+      calls: Record<string, string>;
+    }>;
+    expect(disagreements).toHaveLength(1);
+    expect(disagreements[0].identityKey).toBe(identities[0].identityKey);
+    expect(disagreements[0].kept).toBe('P0');
+    expect(disagreements[0].calls).toEqual({ a: 'P0', b: 'P1' });
+    expect(result.mergedVerdict).toBe('FAIL');
+  });
+});
+
+describe('merge registries — cross-lineage clusters', () => {
+  type ClusteredFinding = {
+    id?: string;
+    findingId?: string;
+    _lineages?: string[];
+    _cluster_id?: string;
+    _corroboration?: number;
+    _uncorroborated?: boolean;
+    _untrusted?: Array<{ lineage: string; reason: string }>;
+  };
+
+  const sharedAnchor = 'specs/demo/report.md:42';
+
+  function researchRestatement(label: string, id: string, title: string, extra: Record<string, unknown> = {}) {
+    return {
+      label,
+      registry: {
+        keyFindings: [{ id, title, sources: [sharedAnchor], addedAtIteration: 1, ...extra }],
+        openQuestions: [],
+        ruledOutDirections: [],
+      },
+    };
+  }
+
+  it('joins two lineages restating one gap on a shared anchor into a cluster of lineage count 2', () => {
+    const result = mergeResearchRegistries([
+      researchRestatement('alpha', 'F1', 'The merge counts a repeated finding from four reviewers as four'),
+      researchRestatement('beta', 'F2', 'The merge counts a repeated finding from four reviewers as one'),
+    ]);
+
+    const findings = result.keyFindings as ClusteredFinding[];
+    const clusters = result.findingClusters as Array<{
+      clusterKey: string;
+      lineageCount: number;
+      lineages: string[];
+      findingKeys: string[];
+    }>;
+
+    expect(findings).toHaveLength(2);
+    expect(clusters).toHaveLength(1);
+    expect(clusters[0].clusterKey).toMatch(/^fcl-[0-9a-f]{12}$/);
+    expect(clusters[0].lineageCount).toBe(2);
+    expect(clusters[0].lineages).toEqual(['alpha', 'beta']);
+    expect(clusters[0].findingKeys).toEqual(['F1', 'F2']);
+
+    for (const finding of findings) {
+      expect(finding._cluster_id).toBe(clusters[0].clusterKey);
+      expect(finding._corroboration).toBe(2);
+      expect(finding._uncorroborated).toBeUndefined();
+    }
+  });
+
+  it('counts a record two lineages filed as one corroborated cluster and raises no candidate against it', () => {
+    // A line range is no anchor, so the pair rule cannot join the record to itself.
+    const rangeAnchor = 'scripts/fanout-pool.cjs:45-51';
+    const result = mergeResearchRegistries([
+      researchRestatement('alpha', 'F1', 'The pool clamps a bad width to one without a word', {
+        sources: [rangeAnchor],
+      }),
+      researchRestatement('beta', 'F1', 'The pool clamps a bad width to one without a word', {
+        sources: [rangeAnchor],
+      }),
+    ]);
+
+    const findings = result.keyFindings as ClusteredFinding[];
+    const clusters = result.findingClusters as Array<{
+      lineageCount: number;
+      lineages: string[];
+      findingKeys: string[];
+    }>;
+
+    expect(findings).toHaveLength(1);
+    expect(findings[0]._lineages).toEqual(['alpha', 'beta']);
+    expect(clusters).toHaveLength(1);
+    expect(clusters[0].lineageCount).toBe(2);
+    expect(clusters[0].lineages).toEqual(['alpha', 'beta']);
+    expect(clusters[0].findingKeys).toEqual(['F1']);
+    expect(findings[0]._corroboration).toBe(2);
+    expect(findings[0]._uncorroborated).toBeUndefined();
+    expect(result.clusterCandidates).toEqual([]);
+  });
+
+  it('marks a finding only one lineage raised as uncorroborated', () => {
+    const result = mergeResearchRegistries([
+      researchRestatement('alpha', 'F1', 'Cache invalidation is missing from the writer'),
+    ]);
+
+    const findings = result.keyFindings as ClusteredFinding[];
+    expect(findings).toHaveLength(1);
+    expect(findings[0]._corroboration).toBe(1);
+    expect(findings[0]._uncorroborated).toBe(true);
+    expect((result.findingClusters as Array<{ lineageCount: number }>)[0].lineageCount).toBe(1);
+  });
+
+  it('publishes both cluster fields on an empty merge for research and review', () => {
+    const research = mergeResearchRegistries([
+      { label: 'alpha', registry: { keyFindings: [], openQuestions: [], ruledOutDirections: [] } },
+    ]);
+    expect(research.findingClusters).toEqual([]);
+    expect(research.clusterCandidates).toEqual([]);
+
+    const review = mergeReviewRegistries([{ label: 'alpha', registry: { openFindings: [] } }]);
+    expect(review.findingClusters).toEqual([]);
+    expect(review.clusterCandidates).toEqual([]);
+  });
+
+  it('lets a rejected lineage join the cluster without raising the corroboration count', () => {
+    const result = mergeResearchRegistries([
+      {
+        ...researchRestatement('alpha', 'F1', 'The merge counts a repeated finding from four reviewers as four'),
+        trust: { runnerStatus: 'succeeded', failureClass: null, unexaminedPasses: {} },
+      },
+      {
+        ...researchRestatement('beta', 'F2', 'The merge counts a repeated finding from four reviewers as one'),
+        trust: { runnerStatus: 'failed', failureClass: 'exit', unexaminedPasses: {} },
+      },
+    ]);
+
+    const findings = result.keyFindings as ClusteredFinding[];
+    const clusters = result.findingClusters as Array<{ lineageCount: number; lineages: string[] }>;
+    expect(findings).toHaveLength(2);
+    expect(clusters).toHaveLength(1);
+    expect(clusters[0].lineages).toEqual(['alpha', 'beta']);
+    expect(clusters[0].lineageCount).toBe(2);
+    for (const finding of findings) {
+      expect(finding._corroboration).toBe(1);
+      expect(finding._uncorroborated).toBeUndefined();
+    }
+  });
+
+  it('leaves the corroboration count at 1 when the second lineage reports from an untrusted pass', () => {
+    const result = mergeResearchRegistries([
+      {
+        ...researchRestatement('alpha', 'F1', 'The merge counts a repeated finding from four reviewers as four'),
+        trust: { runnerStatus: 'succeeded', failureClass: null, unexaminedPasses: {} },
+      },
+      {
+        ...researchRestatement('beta', 'F2', 'The merge counts a repeated finding from four reviewers as one', {
+          addedAtIteration: 2,
+        }),
+        trust: { runnerStatus: 'succeeded', failureClass: null, unexaminedPasses: { 2: ['batched_commit'] } },
+      },
+    ]);
+
+    const findings = result.keyFindings as ClusteredFinding[];
+    expect(findings).toHaveLength(2);
+    expect(findings.map((finding) => finding._corroboration)).toEqual([1, 1]);
+    // The untrusted report still joins the cluster, so the finding keeps its member and its mark.
+    expect(new Set(findings.map((finding) => finding._cluster_id)).size).toBe(1);
+    expect(findings.find((finding) => finding.id === 'F1')!._untrusted).toBeUndefined();
+    expect(findings.find((finding) => finding.id === 'F2')!._untrusted).toEqual([
+      { lineage: 'beta', reason: 'unexamined_pass:2:batched_commit' },
+    ]);
+  });
+
+  it('annotates review rows by the same rule while identity and verdict keep their rule', () => {
+    const file = 'src/auth/session.ts';
+    const result = mergeReviewRegistries([
+      {
+        label: 'alpha',
+        registry: {
+          openFindings: [{
+            findingId: 'A-1',
+            severity: 'P1',
+            status: 'active',
+            file,
+            line: 42,
+            title: 'Session token never expires after logout',
+          }],
+        },
+      },
+      {
+        label: 'beta',
+        registry: {
+          openFindings: [{
+            findingId: 'B-1',
+            severity: 'P1',
+            status: 'active',
+            file: './src/auth/session.ts',
+            line: 42,
+            title: 'Session token never expires after a logout call',
+          }],
+        },
+      },
+    ]);
+
+    const findings = result.openFindings as ClusteredFinding[];
+    const clusters = result.findingClusters as Array<{
+      clusterKey: string;
+      lineageCount: number;
+      lineages: string[];
+      findingKeys: string[];
+    }>;
+    expect(findings).toHaveLength(2);
+    expect(clusters).toHaveLength(1);
+    expect(clusters[0].lineageCount).toBe(2);
+    expect(clusters[0].lineages).toEqual(['alpha', 'beta']);
+    expect(clusters[0].findingKeys).toEqual(['A-1', 'B-1']);
+    for (const finding of findings) {
+      expect(finding._cluster_id).toBe(clusters[0].clusterKey);
+      expect(finding._corroboration).toBe(2);
+    }
+    expect((result.findingIdentities as unknown[])).toHaveLength(1);
+    expect(result.mergedVerdict).toBe('CONDITIONAL');
   });
 });
 
@@ -1416,6 +1694,118 @@ describe('buildAttributionMd — active-disposition verdict', () => {
     const md = buildAttributionMd(lineageData, 'review');
     expect(md).toContain('| stale-counts | cli | test-model | 0 | n/a | 0 | PASS |');
     expect(md).not.toContain('FAIL');
+  });
+});
+
+describe('buildAttributionMd — severity disagreements', () => {
+  const reviewAttribution = (labels: string[]) => labels.map((label) => ({
+    label,
+    registry: { openFindings: [] },
+    stateRecords: [],
+    kind: 'cli',
+    model: 'test-model',
+  }));
+
+  it('prints the kept severity and both lineage calls when handed a review merge with a split', () => {
+    const mergedRegistry = mergeReviewRegistries([
+      { label: 'a', registry: { openFindings: [{ findingId: 'F1', severity: 'P0', status: 'active', title: 'Auth bypass exists' }] } },
+      { label: 'b', registry: { openFindings: [{ findingId: 'F1', severity: 'P1', status: 'active', title: 'Auth bypass exists' }] } },
+    ]);
+
+    const md = buildAttributionMd(reviewAttribution(['a', 'b']), 'review', { mergedRegistry });
+
+    expect(md).toContain('## Severity disagreements');
+    expect(md).toContain('- F1: kept P0; calls: a=P0, b=P1');
+  });
+
+  it('prints the none line when every lineage agrees on the severity', () => {
+    const mergedRegistry = mergeReviewRegistries([
+      { label: 'a', registry: { openFindings: [{ findingId: 'F1', severity: 'P1', status: 'active', title: 'Auth bypass exists' }] } },
+      { label: 'b', registry: { openFindings: [{ findingId: 'F1', severity: 'P1', status: 'active', title: 'Auth bypass exists' }] } },
+    ]);
+
+    const md = buildAttributionMd(reviewAttribution(['a', 'b']), 'review', { mergedRegistry });
+
+    expect(md).toContain('## Severity disagreements');
+    expect(md).toContain('- none recorded');
+    expect(md).not.toContain('calls:');
+  });
+
+  it('prints no section for a two-argument caller', () => {
+    const md = buildAttributionMd(reviewAttribution(['a', 'b']), 'review');
+
+    expect(md).not.toContain('Severity disagreements');
+  });
+});
+
+describe('buildAttributionMd — corroboration', () => {
+  const sharedAnchor = 'specs/demo/report.md:42';
+
+  const researchAttribution = (labels: string[]) => labels.map((label) => ({
+    label,
+    registry: { keyFindings: [] },
+    stateRecords: [],
+    kind: 'cli',
+    model: 'test-model',
+  }));
+
+  const researchFinding = (label: string, id: string, title: string) => ({
+    label,
+    registry: {
+      keyFindings: [{ id, title, sources: [sharedAnchor], addedAtIteration: 1 }],
+      openQuestions: [],
+      ruledOutDirections: [],
+    },
+  });
+
+  it('prints the cluster and finding counts and the top cluster when handed a merge', () => {
+    const mergedRegistry = mergeResearchRegistries([
+      researchFinding('alpha', 'F1', 'The merge counts a repeated finding from four reviewers as four'),
+      researchFinding('beta', 'F2', 'The merge counts a repeated finding from four reviewers as one'),
+      researchFinding('gamma', 'F3', 'Cache invalidation is missing from the writer'),
+    ]);
+
+    const md = buildAttributionMd(researchAttribution(['alpha', 'beta', 'gamma']), 'research', { mergedRegistry });
+
+    expect(md).toContain('## Corroboration');
+    expect(md).toContain('lineages, not executor identities');
+    expect(md).toContain('- Clusters: 2');
+    expect(md).toContain('- Findings: 3 (corroborated: 2)');
+    expect(md).toContain('- Uncorroborated: 1 (not corroborated by this rule)');
+    expect(md).toContain('2 lineages (alpha, beta)');
+  });
+
+  it('prints the near-miss candidates the rule left unjoined', () => {
+    const mergedRegistry = mergeResearchRegistries([
+      researchFinding('alpha', 'F1', 'The merge counts a repeated finding from four reviewers as four'),
+      researchFinding('beta', 'F2', 'Cache invalidation is missing from the merge writer'),
+    ]);
+
+    expect(mergedRegistry.clusterCandidates).toHaveLength(1);
+    const md = buildAttributionMd(researchAttribution(['alpha', 'beta']), 'research', { mergedRegistry });
+
+    expect(md).toContain('Near-miss candidates (one signal, not both):');
+    expect(md).toContain('- F1 / F2: overlap 0.11 (alpha, beta)');
+  });
+
+  it('prints the none line when no near-miss candidate is left', () => {
+    const mergedRegistry = mergeResearchRegistries([
+      researchFinding('alpha', 'F1', 'The pool clamps a bad width to one without a word'),
+      researchFinding('beta', 'F1', 'The pool clamps a bad width to one without a word'),
+    ]);
+
+    expect(mergedRegistry.clusterCandidates).toEqual([]);
+    const md = buildAttributionMd(researchAttribution(['alpha', 'beta']), 'research', { mergedRegistry });
+
+    expect(md).toContain('Near-miss candidates (one signal, not both):\n\n- none recorded');
+  });
+
+  it('prints no corroboration section for a two-argument caller', () => {
+    const md = buildAttributionMd(researchAttribution(['alpha', 'beta']), 'research');
+
+    expect(md).not.toContain('Corroboration');
+    expect(md).not.toContain('not corroborated by this rule');
+    expect(md).not.toContain('Near-miss candidates');
   });
 });
 

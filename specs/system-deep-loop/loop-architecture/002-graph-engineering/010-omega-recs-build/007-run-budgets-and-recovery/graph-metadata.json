@@ -39,7 +39,7 @@
       "retry"
     ],
     "importance_tier": "important",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -47,9 +47,20 @@
       "acceptance-criteria.md",
       "decision-record.md",
       "implementation-summary.md",
-      "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/research.md",
+      ".skilled/skills/system-deep-loop/runtime/scripts/state-log-index.cjs",
+      ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/lifecycle-taxonomy.cjs",
+      ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts",
+      ".skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs",
+      ".skilled/skills/system-deep-loop/runtime/scripts/synthesis-closeout.cjs",
+      ".skilled/skills/system-deep-loop/runtime/lib/deep-research-ledger-schema/deep-research-ledger-schema.ts",
+      ".skilled/skills/system-deep-loop/runtime/lib/deep-research-ledger-schema/deep-research-ledger-types.ts",
+      ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs",
+      ".skilled/skills/system-deep-loop/deep-research/assets/deep-research-config.json",
       ".skilled/commands/deep/assets/deep-research.yaml",
-      ".skilled/commands/deep/assets/deep-review.yaml"
+      ".skilled/commands/deep/assets/deep-review.yaml",
+      ".skilled/commands/deep/assets/compiled/deep-research.contract.markdown",
+      ".skilled/commands/deep/assets/compiled/deep-review.contract.markdown",
+      ".skilled/skills/system-deep-loop/runtime/tests/unit/state-log-index.vitest.ts"
     ],
     "entities": [
       {
@@ -89,6 +100,60 @@
         "source": "derived"
       },
       {
+        "name": "state-log-index.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/state-log-index.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "lifecycle-taxonomy.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/lifecycle-taxonomy.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "executor-audit.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts",
+        "source": "derived"
+      },
+      {
+        "name": "dispatch-iteration.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "synthesis-closeout.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/synthesis-closeout.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "deep-research-ledger-schema.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-deep-loop/runtime/lib/deep-research-ledger-schema/deep-research-ledger-schema.ts",
+        "source": "derived"
+      },
+      {
+        "name": "deep-research-ledger-types.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-deep-loop/runtime/lib/deep-research-ledger-schema/deep-research-ledger-types.ts",
+        "source": "derived"
+      },
+      {
+        "name": "loop.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "deep-research-config.json",
+        "kind": "config",
+        "path": ".skilled/skills/system-deep-loop/deep-research/assets/deep-research-config.json",
+        "source": "derived"
+      },
+      {
         "name": "deep-research.yaml",
         "kind": "config",
         "path": ".skilled/commands/deep/assets/deep-research.yaml",
@@ -98,6 +163,24 @@
         "name": "deep-review.yaml",
         "kind": "config",
         "path": ".skilled/commands/deep/assets/deep-review.yaml",
+        "source": "derived"
+      },
+      {
+        "name": "deep-research.contract.markdown",
+        "kind": "file",
+        "path": ".skilled/commands/deep/assets/compiled/deep-research.contract.markdown",
+        "source": "derived"
+      },
+      {
+        "name": "deep-review.contract.markdown",
+        "kind": "file",
+        "path": ".skilled/commands/deep/assets/compiled/deep-review.contract.markdown",
+        "source": "derived"
+      },
+      {
+        "name": "state-log-index.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/unit/state-log-index.vitest.ts",
         "source": "derived"
       },
       {
@@ -123,83 +206,11 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview Four",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Pattern Additive",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Data Flow Research",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Supported Claims",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "A single-executor research run is bounded only by `maxIterations` and `maxDurationMinutes` [SOURCE: .skilled/skills/system-deep-loop/deep-research/assets/deep-research-config.json:3] [SOURCE: .skilled/skills/system-deep-loop/deep-research/assets/deep-research-config.json:18], and only the Claude branch writes a per-iteration cost file, which a redispatch overwrites [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs:469] [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs:485-492]",
     "created_at": "2026-12-13T06:28:23Z",
-    "last_save_at": "2026-12-13T07:32:57.834Z",
+    "last_save_at": "2026-12-14T16:10:11.673Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -210,14 +221,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:7563695b03323a7a57e594881aede2298e26244802bd9252869124412d8b06eb",
+    "source_fingerprint": "sha256:3e70268f68079fd8904f99ed020f5d8a4a15b07947509ecadb2c59d9ffb8fd12",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "c6781804488a805e3aff7a7a77b4602d771f0c0dd25b0957fc594632e7bcedbf",
-      "plan.md": "c10876bafe20e25cb6fcabd1da392d4f568c23d8d4f3c0f2c478ef5738c2e157",
-      "tasks.md": "3b8f2bf9fa928d86dfed60b2c6cf1f326cc372f976adf8dd18b5bb2184609654",
+      "spec.md": "56a302ff09d6ae2d13852cc78571898b86c0d6e5d417cab54602d7b0078ef7d4",
+      "plan.md": "dad5075a66917e85d733af4aee1ea1821967c32309518e394265fbbddb18aa4d",
+      "tasks.md": "b3ef667b0b4fb4580c95a32c2937a2c7307ef2522fbb76f484d2c852dcfc299e",
       "decision-record.md": "92a6b4c358666f4d6a20216f8c3d750c87ad0ae3d3b8d20eba1b92f459f499e5",
-      "implementation-summary.md": "703716dfe56d34d1f825c7cfb61565635822113da8b7bfdf2d9132416c9e86a5"
+      "implementation-summary.md": "ff50755bbfa3cc4c61dc7788c40569e7b262d1627cc1c281e8b4682ae5e0c755"
     },
     "last_active_at": null
   }

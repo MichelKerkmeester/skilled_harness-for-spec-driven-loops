@@ -1,6 +1,6 @@
 ---
 title: "Session Readers: Read One Session by Exact Id"
-description: "The read-only session reader package: one exact-id reader per runtime, the shared failure envelope, the capability table and the projection to the HistoryEntry list."
+description: "The read-only session reader package: one exact-id reader per supported runtime, the shared failure envelope, the capability table and the projection to the HistoryEntry list."
 trigger_phrases:
   - "session readers"
   - "read session history"
@@ -30,7 +30,7 @@ Current state:
 
 ## 2. ARCHITECTURE
 
-`index.mjs` is the only entry point a caller needs. It checks the id, picks the reader for the named runtime and passes the neutral records to `project.mjs`. `identity.mjs` holds the id and path guards every reader except Cursor and Vibe calls. No reader imports another reader.
+`index.mjs` is the only entry point a caller needs. It checks the id, picks the reader for the named runtime and passes the neutral records to `project.mjs`. `identity.mjs` holds the id and path guards every reader except Vibe calls. No reader imports another reader.
 
 ```text
 ╭──────────────────────────────────────────────────────────────────────────────╮
@@ -65,12 +65,7 @@ Each runtime reader exports its loader. A reader that resolves its own store als
 | Codex | `ready` | `transcript_path` | `$CODEX_HOME/sessions` |
 | Pi | `ready` | `live_branch_or_session_log` | `~/.pi/agent/sessions` |
 | OpenCode | `ready` | `session-store` | `$XDG_DATA_HOME/opencode/opencode.db` |
-| Devin | `ready` | `transcript_file` | `$XDG_DATA_HOME/devin/cli/sessions.db` |
-| DSH | `ready` | `session_log` | `$DSH_HOME/sessions` |
-| Cursor | `gated` | `capability_flag` | `(unconfirmed)` |
 | Vibe | `ready` | `transcript_path` | `$VIBE_HOME/logs/session/unified/<session_id>` |
-
-Cursor is the gated runtime. Its reader returns `capability_gated` while `SYSTEM_SESSION_READERS_CURSOR_ENABLED` is off. With the switch on it returns `locator_unavailable`, because no store path is proven yet.
 
 ---
 
@@ -87,20 +82,11 @@ Every file in this folder sits at one level. Each runtime reader has a committed
 | `codex.mjs` | Codex rollout reader. The `session_meta` payload id outranks the file name. |
 | `pi.mjs` | Pi reader. It reads the live branch in process, then the session log on disk. |
 | `opencode.mjs` | OpenCode SQLite reader. A named project folder must match the session row's `directory` when the table carries one. |
-| `devin.mjs` | Devin `sessions.db` reader. A session with no turn rows falls back to its transcript file. |
-| `dsh.mjs` | DSH session log reader. It decodes the Zstandard frame chain before it reads events. |
 | `vibe.mjs` | Vibe journal reader, with the reply, tool call, compaction and turn helpers. |
-| `cursor.mjs` | The Cursor gate. It returns before it touches any file. |
 | `claude.d.mts` | The committed declaration for `claude.mjs`. |
 | `claude.d.mts.map` | The source map for `claude.d.mts`. |
 | `codex.d.mts` | The committed declaration for `codex.mjs`. |
 | `codex.d.mts.map` | The source map for `codex.d.mts`. |
-| `cursor.d.mts` | The committed declaration for `cursor.mjs`. |
-| `cursor.d.mts.map` | The source map for `cursor.d.mts`. |
-| `devin.d.mts` | The committed declaration for `devin.mjs`. |
-| `devin.d.mts.map` | The source map for `devin.d.mts`. |
-| `dsh.d.mts` | The committed declaration for `dsh.mjs`. |
-| `dsh.d.mts.map` | The source map for `dsh.d.mts`. |
 | `identity.d.mts` | The committed declaration for `identity.mjs`. |
 | `identity.d.mts.map` | The source map for `identity.d.mts`. |
 | `index.d.mts` | The committed declaration for `index.mjs`. |
@@ -114,7 +100,7 @@ Every file in this folder sits at one level. Each runtime reader has a committed
 | `vibe.d.mts` | The committed declaration for `vibe.mjs`. |
 | `vibe.d.mts.map` | The source map for `vibe.d.mts`. |
 
-Each reader checks the recorded id when the caller names one. Claude Code and Codex decide containment before they open a file. Pi and DSH compare the header `cwd` with the named folder. Devin walks the main chain and, through each compaction `summarized_from` link, the threads before it. OpenCode proves the session row before it selects a part.
+Each reader checks the recorded id when the caller names one. Claude Code and Codex decide containment before they open a file. Pi compares the header `cwd` with the named folder. OpenCode proves the session row before it selects a part.
 
 ---
 
@@ -122,7 +108,7 @@ Each reader checks the recorded id when the caller names one. Claude Code and Co
 
 | Boundary | Rule |
 |---|---|
-| Imports | `index.mjs` imports every reader and `project.mjs`. The Claude, Codex, Devin, DSH, OpenCode and Pi readers import `identity.mjs` and `project.mjs`. The Vibe reader imports `project.mjs` only, and `cursor.mjs` reads `../hook-flags.cjs`. Everything else is a Node built-in. |
+| Imports | `index.mjs` imports every reader and `project.mjs`. The Claude, Codex, OpenCode and Pi readers import `identity.mjs` and `project.mjs`. The Vibe reader imports `project.mjs` only. Everything else is a Node built-in. |
 | Exports | `index.mjs` exports the dispatcher. Each runtime file exports its loader, plus a store-root helper where it resolves its own store. |
 | Ownership | One runtime per file. Knowledge of a store layout stays in that runtime's file. |
 | Writes | None. A read touches nothing writable. Database handles open read-only. |
@@ -165,19 +151,17 @@ Main flow:
 | Code | Meaning |
 |---|---|
 | `locator_unavailable` | The id is empty or the runtime has no locator to resolve. An unsafe id returns `session_mismatch`. |
-| `capability_gated` | No reader exists for the runtime or its switch is off. |
+| `capability_gated` | No reader exists for the runtime. |
 | `session_not_found` | No store record matches the id. |
 | `session_mismatch` | A record was found, but its recorded id or path does not match. |
 | `session_ambiguous` | More than one record claims the id. |
-| `store_unreadable` | The store could not be read or projected. For Devin, an open or projection failure falls back to the transcript first, so this code means the transcript failed too. |
+| `store_unreadable` | The store could not be read or projected. |
 | `unsupported_format` | The journal holds no record shape the reader knows, so the read fails instead of returning an empty session. |
 
-Four runtimes also report context that a hook or the runtime added to the session, apart from the operator turns.
+Two runtimes also report context that a hook or the runtime added to the session, apart from the operator turns.
 
 - Claude Code reports an attachment entry of type `hook_additional_context`, one entry per attachment.
 - Pi reports the entry custom type such as `session-start-context` and falls back to `custom_message`.
-- Devin reports `system` for a system node and `unflagged-user` for a user node without the input flag. The transcript fallback uses the step's own source.
-- DSH reports the event source kind such as `repo-guards` and falls back to `unknown`. A `user/message` with no source stays injected and never becomes a record.
 
 The Vibe store adds one layer. An interactive session folds its journal into a snapshot generation at each quiet point, then restarts the journal. The reader starts from the generation that the `CURRENT` file names and its chunk files, then applies the journal tail after that generation's `snapshot_sequence`. A compaction folded into a snapshot keeps the snapshot's sequence.
 
@@ -191,9 +175,9 @@ The history package CLI at `../../session-handover/history/lib/cli.ts` is the on
 |---|---|---|
 | `readSession` | Function | Resolve one session and return the projected `HistoryEntry` list. |
 | `loadSession` | Function | Resolve one session and return its raw neutral records, with `injected` when the runtime carries it. |
-| `capabilities` | Constant | One row per runtime: `status`, `locatorKind`, `storeRoot` and a `reason` on the gated row. |
-| Per-runtime loaders | Functions | `loadClaudeSession`, `loadCodexSession`, `loadPiSession`, `loadOpenCodeSession`, `loadDevinSession`, `loadDshSession`, `loadCursorSession` and `loadVibeSession`. |
-| Store-root helpers | Functions | `claudeStoreRoot`, `codexStoreRoot`, `piStoreRoot`, `openCodeStoreRoot`, `dshStoreRoot` and `devinDataDirectory`, plus `devinTranscriptRoot`, `openCodeDatabasePath` and `devinDatabasePath`. |
+| `capabilities` | Constant | One row per supported runtime: `status`, `locatorKind` and `storeRoot`. |
+| Per-runtime loaders | Functions | `loadClaudeSession`, `loadCodexSession`, `loadPiSession`, `loadOpenCodeSession` and `loadVibeSession`. |
+| Store-root helpers | Functions | `claudeStoreRoot`, `codexStoreRoot`, `piStoreRoot` and `openCodeStoreRoot`. |
 | `projectEntries` | Function | Pair each tool result with its call and fail the whole read on a broken pairing. |
 | `guardSessionPath` | Function | Prove the id shape and the path containment, then compare the recorded id. |
 | `resolveInside` | Function | Resolve both spellings and refuse a path that leaves the store. |
@@ -214,9 +198,9 @@ Run from the repository root.
 node --test .skilled/hooks/shared/tests/session-readers/
 ```
 
-Expected result: the run ends with `ℹ pass 109` and `ℹ fail 0`.
+Expected result: the run ends with no failures.
 
-The matrix suite covers seven runtimes by store state, and the Vibe reader suite covers Vibe. The projection suite checks every projected entry against the history core's published JSON Schema. The side-effect suite hashes each store file before and after a read, then compares the full folder listing. The declaration suite rebuilds each committed declaration and compares it with the file on disk. The injected text suite covers the context a runtime adds to a turn. The Vibe reader suite covers the journal, the snapshot, the compaction lookup and the reply helpers.
+The matrix suite covers Claude, Codex, Pi and OpenCode by store state. The Vibe reader suite covers Vibe. The projection suite checks every projected entry against the history core's published JSON Schema. The side-effect suite hashes each store file before and after a read, then compares the full folder listing. The declaration suite rebuilds each committed declaration and compares it with the file on disk. The injected text suite covers the context a runtime adds to a turn. The Vibe reader suite also covers the journal, the snapshot, the compaction lookup and the reply helpers.
 
 ---
 

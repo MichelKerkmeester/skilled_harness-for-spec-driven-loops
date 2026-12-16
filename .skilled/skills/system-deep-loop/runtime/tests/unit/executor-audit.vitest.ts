@@ -3,7 +3,6 @@
 // ───────────────────────────────────────────────────────────────────
 import { describe, expect, it, vi } from 'vitest';
 
-import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -12,10 +11,12 @@ import {
   CLI_DISPATCH_STACK_ENV,
   FANOUT_LINEAGE_ENV,
   RECURSION_GUARD_EXIT_CODE,
+  USAGE_EXIT_CODE,
   appendExecutorAuditToLastRecord,
   buildExecutorAuditRecord,
   buildExecutorDispatchEnv,
   classifyExecutorUnavailable,
+  describeDispatchEnvGrant,
   detectFromAncestry,
   detectFromFanoutLineage,
   detectFromLockfile,
@@ -29,10 +30,6 @@ import {
   writeFirstRecordExecutor,
 } from '../../lib/deep-loop/executor-audit.js';
 import type { ExecutorConfig } from '../../lib/deep-loop/executor-config.js';
-
-const { sumProviderCostFromLog } = createRequire(import.meta.url)('../../scripts/fanout-salvage.cjs') as {
-  sumProviderCostFromLog: (stdout: string) => number | null;
-};
 
 /**
  * Creates a temporary state log with initial content for executor-audit tests.
@@ -485,7 +482,6 @@ describe('executor-audit', () => {
     expect(detectFromAncestry('cli-claude-code', ['/usr/local/bin/node worker.js', '/opt/homebrew/bin/claude -p'])).toBe(true);
     expect(detectFromAncestry('cli-claude-code', ['/usr/local/bin/node worker.js', '/opt/homebrew/bin/opencode'])).toBe(false);
     expect(detectFromAncestry('cli-codex', ['/usr/local/bin/node worker.js', '/opt/homebrew/bin/codex exec'])).toBe(true);
-    expect(detectFromAncestry('cli-cursor', ['/usr/local/bin/node worker.js', '/Users/x/.local/bin/cursor-agent -p'])).toBe(true);
     expect(detectFromAncestry('cli-pi', ['/usr/local/bin/node worker.js', '/Users/x/.local/bin/pi --print'])).toBe(true);
   });
 
@@ -500,8 +496,6 @@ describe('executor-audit', () => {
     expect(detectFromRuntimeEnv('cli-claude-code', { CLAUDE_CODE_SESSION_ID: 'session-1' })).toBe(true);
     expect(detectFromRuntimeEnv('cli-claude-code', { OPENCODE_SESSION_ID: 'session-1' })).toBe(false);
     expect(detectFromRuntimeEnv('cli-codex', { CODEX_SESSION_ID: 'session-1' })).toBe(true);
-    expect(detectFromRuntimeEnv('cli-cursor', { CURSOR_CONVERSATION_ID: 'session-1' })).toBe(true);
-    expect(detectFromRuntimeEnv('cli-cursor', { CODEX_SESSION_ID: 'session-1' })).toBe(false);
     expect(detectFromRuntimeEnv('cli-pi', { PI_SESSION_ID: 'session-1', PI_CODING_AGENT_DIR: '/tmp/pi' })).toBe(false);
     expect(detectFromRuntimeEnv('native', { CLAUDE_CODE_SESSION_ID: 'session-1' })).toBe(false);
   });
@@ -664,24 +658,6 @@ describe('executor-audit', () => {
     expect(nextEnv.ANTHROPIC_API_KEY).toBeUndefined();
   });
 
-  it('buildExecutorDispatchEnv preserves only Cursor provider state and credentials', () => {
-    const executor = { ...cliClaudeExecutor(), kind: 'cli-cursor' as const, model: 'auto' };
-    const nextEnv = buildExecutorDispatchEnv(executor, {
-      PATH: '/usr/bin',
-      CURSOR_CONVERSATION_ID: 'conversation-1',
-      CURSOR_API_KEY: 'cursor-secret',
-      OPENAI_API_KEY: 'wrong-provider',
-    });
-
-    expect(nextEnv).toMatchObject({
-      PATH: '/usr/bin',
-      CURSOR_CONVERSATION_ID: 'conversation-1',
-      CURSOR_API_KEY: 'cursor-secret',
-      SPECKIT_CLI_DISPATCH_STACK: 'cli-cursor',
-    });
-    expect(nextEnv.OPENAI_API_KEY).toBeUndefined();
-  });
-
   it('runAuditedExecutorCommand emits a typed dispatch_failure when the guard rejects before spawn', () => {
     withTempStateLog('{"type":"event","event":"start"}\n', (stateLogPath) => {
       const exitCode = runAuditedExecutorCommand({
@@ -799,11 +775,11 @@ describe('executor-audit', () => {
     });
   }
 
-  it('runAuditedExecutorCommand logs a stream past the old 10 MB capture cap and still reads its cost', () => {
+  it('runAuditedExecutorCommand logs a stream past the old 10 MB capture cap and hands over its last line', () => {
     withTempStateLog('', (stateLogPath) => {
       const logPath = join(dirname(stateLogPath), 'iterations', 'iteration-004.out');
       const seen: string[] = [];
-      const finalLine = JSON.stringify({ type: 'result', subtype: 'success', total_cost_usd: 0.42 });
+      const finalLine = JSON.stringify({ type: 'result', subtype: 'success' });
       auditedRun(stateLogPath, streamingChild(12 * 1024 * 1024, [finalLine], 0), {
         stdoutLogPath: logPath,
         onStdout: (stdout: string) => { seen.push(stdout); },
@@ -814,7 +790,7 @@ describe('executor-audit', () => {
       expect(readFileSync(stateLogPath, 'utf8')).toBe('');
       expect(statSync(logPath).size).toBeGreaterThan(12 * 1024 * 1024);
       expect(seen).toHaveLength(1);
-      expect(sumProviderCostFromLog(seen[0])).toBe(0.42);
+      expect(seen[0].trimEnd().endsWith(finalLine)).toBe(true);
     });
   });
 
@@ -976,9 +952,6 @@ describe('executor-audit recursion guard: pi self-presence exemption', () => {
     ['cli-codex', '/opt/homebrew/bin/codex exec -p'],
     ['cli-claude-code', '/opt/homebrew/bin/claude -p'],
     ['cli-opencode', '/opt/homebrew/bin/opencode run'],
-    ['cli-cursor', '/opt/homebrew/bin/cursor-agent -p'],
-    ['cli-devin', '/opt/homebrew/bin/devin -p'],
-    ['cli-deepseek-harness', '/opt/homebrew/bin/dsh --profile headless -'],
   ];
 
   it('allows a cli-pi dispatch whose only signal is the pi binary in process ancestry', () => {
@@ -1047,43 +1020,6 @@ describe('executor-audit recursion guard: pi self-presence exemption', () => {
     }
   });
 
-  it.each(['SPECKIT_DEEPSEEK_HARNESS_STATE_DIR', 'DSH_HOME'])('refuses a cli-deepseek-harness dispatch when %s is set', (key) => {
-    expect(
-      validateExecutorDispatchAllowed(executorOfKind('cli-deepseek-harness'), {
-        env: { [key]: '/tmp/dsh-state' },
-        ancestryCmdlines: [],
-        statePaths: [],
-      }),
-    ).toMatchObject({
-      allowed: false,
-      layer: 'env',
-      reason: 'recursion-guard-env',
-    });
-  });
-
-  it('detects cli-deepseek-harness lockfiles under the default .dsh home', () => {
-    const tempHome = mkdtempSync(join(tmpdir(), 'executor-guard-dsh-home-'));
-
-    try {
-      const dshHome = join(tempHome, '.dsh');
-      mkdirSync(dshHome, { recursive: true });
-      writeFileSync(join(dshHome, 'dsh.lock'), 'pid=123\n', 'utf8');
-
-      expect(
-        validateExecutorDispatchAllowed(executorOfKind('cli-deepseek-harness'), {
-          env: { HOME: tempHome },
-          ancestryCmdlines: [],
-        }),
-      ).toMatchObject({
-        allowed: false,
-        layer: 'lockfile',
-        reason: 'recursion-guard-lockfile',
-      });
-    } finally {
-      rmSync(tempHome, { recursive: true, force: true });
-    }
-  });
-
   // Being inside Pi is now allowed; being inside a spawn chain is not, and the exemption
   // must not have reached the two layers that bound one.
   it('still refuses a cli-pi dispatch from inside a fan-out lineage', () => {
@@ -1132,7 +1068,7 @@ describe('executor-audit: cli-pi environment filter', () => {
     const nextEnv = buildExecutorDispatchEnv(cliPiExecutor(), {
       PATH: '/usr/bin',
       PI_BLACKHOLE_PASSIVE: 'true',
-      LLMGATEWAY_API_KEY: 'gateway-secret',
+      PROVIDER_API_KEY: 'provider-secret',
       PI_BLACKHOLE_PASSIVE_EXTRA: 'not-listed',
       UNLISTED_PROBE_VAR: 'should-not-pass',
     });
@@ -1140,9 +1076,9 @@ describe('executor-audit: cli-pi environment filter', () => {
     expect(nextEnv).toMatchObject({
       PATH: '/usr/bin',
       PI_BLACKHOLE_PASSIVE: 'true',
-      LLMGATEWAY_API_KEY: 'gateway-secret',
       SPECKIT_CLI_DISPATCH_STACK: 'cli-pi',
     });
+    expect(nextEnv.PROVIDER_API_KEY).toBeUndefined();
     expect(nextEnv.PI_BLACKHOLE_PASSIVE_EXTRA).toBeUndefined();
     expect(nextEnv.UNLISTED_PROBE_VAR).toBeUndefined();
   });
@@ -1189,47 +1125,6 @@ describe('executor-audit: cli-pi environment filter', () => {
     });
 
     expect(childEnv).toEqual({ passive: 'true', unlisted: null });
-  });
-});
-
-describe('executor-audit: cli-deepseek-harness environment filter', () => {
-  const executor: ExecutorConfig = {
-    kind: 'cli-deepseek-harness',
-    model: null,
-    configDir: null,
-    reasoningEffort: null,
-    serviceTier: null,
-    sandboxMode: null,
-    timeoutSeconds: 900,
-  };
-
-  it('passes only its gateway prefix and named provider key, never an inherited DSH_HOME', () => {
-    const nextEnv = buildExecutorDispatchEnv(executor, {
-      PATH: '/usr/bin',
-      LLMGATEWAY_API_KEY: 'gateway-secret',
-      LLMGATEWAY_REGION: 'eu',
-      DSH_HOME: 'must-drop',
-      OPENCODE_API_KEY: 'opencode-secret',
-      DEEPSEEK_API_KEY: 'must-drop',
-      DSH_TELEMETRY_OTLP_URL: 'must-drop',
-      DSH_FOO: 'must-drop',
-      OPENCODE_FOO: 'must-drop',
-      UNRELATED_TOKEN: 'must-drop',
-    });
-
-    expect(nextEnv).toMatchObject({
-      PATH: '/usr/bin',
-      LLMGATEWAY_API_KEY: 'gateway-secret',
-      LLMGATEWAY_REGION: 'eu',
-      OPENCODE_API_KEY: 'opencode-secret',
-      [CLI_DISPATCH_STACK_ENV]: 'cli-deepseek-harness',
-    });
-    expect(nextEnv).not.toHaveProperty('DEEPSEEK_API_KEY');
-    expect(nextEnv).not.toHaveProperty('DSH_HOME');
-    expect(nextEnv).not.toHaveProperty('DSH_TELEMETRY_OTLP_URL');
-    expect(nextEnv).not.toHaveProperty('DSH_FOO');
-    expect(nextEnv).not.toHaveProperty('OPENCODE_FOO');
-    expect(nextEnv).not.toHaveProperty('UNRELATED_TOKEN');
   });
 });
 
@@ -1493,5 +1388,207 @@ describe('dispatch receipt write failure detail', () => {
       ['intent', 'null'],
       ['completion', 'null'],
     ]);
+  });
+});
+
+describe('executor-audit: dispatch env grant', () => {
+  it('names only the credential keys the child received, sorted, with no value beside them', () => {
+    const env = buildExecutorDispatchEnv(cliClaudeExecutor(), {
+      PATH: '/usr/bin',
+      HOME: '/tmp/home',
+      UNRELATED_PROBE_VAR: 'plain-value',
+      CLAUDE_CODE_OAUTH_TOKEN: 'oauth-token-value',
+      ANTHROPIC_API_KEY: 'anthropic-key-value',
+    });
+
+    const grant = describeDispatchEnvGrant('cli-claude-code', env, 'receipt-key');
+
+    expect(grant.keys).toEqual(['ANTHROPIC_API_KEY', 'CLAUDE_CODE_OAUTH_TOKEN']);
+    expect(grant.grantId).toMatch(/^[0-9a-f]{64}$/);
+    expect(JSON.stringify(grant)).not.toContain('anthropic-key-value');
+    expect(JSON.stringify(grant)).not.toContain('oauth-token-value');
+  });
+
+  it('keys the grant id by the receipt key, the kind and every granted value', () => {
+    const env = { ANTHROPIC_API_KEY: 'value-a', PATH: '/usr/bin' };
+    const grant = describeDispatchEnvGrant('cli-claude-code', env, 'first-key');
+
+    expect(describeDispatchEnvGrant('cli-claude-code', env, 'first-key').grantId).toBe(grant.grantId);
+    expect(describeDispatchEnvGrant('cli-claude-code', env, 'second-key').grantId).not.toBe(grant.grantId);
+    expect(describeDispatchEnvGrant('cli-codex', env, 'first-key').grantId).not.toBe(grant.grantId);
+    expect(describeDispatchEnvGrant('cli-claude-code', { ...env, ANTHROPIC_API_KEY: 'value-b' }, 'first-key').grantId)
+      .not.toBe(grant.grantId);
+  });
+
+  it('lists no key and still returns a grant id for an environment that holds no credential', () => {
+    const grant = describeDispatchEnvGrant('cli-opencode', { PATH: '/usr/bin', HOME: '/tmp/home' }, 'receipt-key');
+
+    expect(grant.keys).toEqual([]);
+    expect(grant.grantId).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  // The parent env is hostile: one credential the kind filter admits, one it drops and one that
+  // belongs to another tenant. Only the admitted key can be granted, so only it is reported.
+  it('names only the admitted credential key when the parent env also carries a dropped and a bot-secret key', () => {
+    const env = buildExecutorDispatchEnv(cliClaudeExecutor(), {
+      PATH: '/usr/bin',
+      CLAUDE_CODE_OAUTH_TOKEN: 'oauth-token-value',
+      OPENCODE_API_KEY: 'other-kind-key-value',
+      SKILLED_BOT_SECRET_DEPLOY_TOKEN: 'bot-secret-value',
+    });
+
+    const grant = describeDispatchEnvGrant('cli-claude-code', env, 'receipt-key');
+
+    expect(grant.keys).toEqual(['CLAUDE_CODE_OAUTH_TOKEN']);
+    expect(JSON.stringify(grant)).not.toContain('other-kind-key-value');
+    expect(JSON.stringify(grant)).not.toContain('bot-secret-value');
+  });
+
+  it('narrows the child env to the listed credential key and keeps the keys the child runs on', () => {
+    withTempStateLog('', (stateLogPath) => {
+      const seen: string[] = [];
+      runAuditedExecutorCommand({
+        command: 'node',
+        args: ['-e', "process.stdout.write(JSON.stringify({"
+          + 'granted:process.env.CLAUDE_CODE_OAUTH_TOKEN??null,'
+          + 'dropped:process.env.ANTHROPIC_API_KEY??null,'
+          + 'path:process.env.PATH??null}))'],
+        cwd: tmpdir(),
+        timeoutSeconds: 5,
+        stateLogPath,
+        executor: cliClaudeExecutor(),
+        iteration: 1,
+        guardContext: {
+          env: {
+            PATH: process.env.PATH,
+            CLAUDE_CODE_OAUTH_TOKEN: 'granted-token-value',
+            ANTHROPIC_API_KEY: 'unlisted-key-value',
+            [CLI_DISPATCH_STACK_ENV]: '',
+          },
+          ancestryCmdlines: [],
+          statePaths: [],
+        },
+        envGrant: ['CLAUDE_CODE_OAUTH_TOKEN'],
+        echoStdout: false,
+        onStdout: (stdout: string) => { seen.push(stdout); },
+      });
+
+      expect(JSON.parse(seen.join(''))).toEqual({
+        granted: 'granted-token-value',
+        dropped: null,
+        path: process.env.PATH,
+      });
+    });
+  });
+
+  it('keeps the whole kind filter when no grant is listed', () => {
+    withTempStateLog('', (stateLogPath) => {
+      const seen: string[] = [];
+      runAuditedExecutorCommand({
+        command: 'node',
+        args: ['-e', "process.stdout.write(JSON.stringify({"
+          + 'first:process.env.CLAUDE_CODE_OAUTH_TOKEN??null,'
+          + 'second:process.env.ANTHROPIC_API_KEY??null}))'],
+        cwd: tmpdir(),
+        timeoutSeconds: 5,
+        stateLogPath,
+        executor: cliClaudeExecutor(),
+        iteration: 1,
+        guardContext: {
+          env: {
+            PATH: process.env.PATH,
+            CLAUDE_CODE_OAUTH_TOKEN: 'first-token-value',
+            ANTHROPIC_API_KEY: 'second-key-value',
+            [CLI_DISPATCH_STACK_ENV]: '',
+          },
+          ancestryCmdlines: [],
+          statePaths: [],
+        },
+        echoStdout: false,
+        onStdout: (stdout: string) => { seen.push(stdout); },
+      });
+
+      expect(JSON.parse(seen.join(''))).toEqual({
+        first: 'first-token-value',
+        second: 'second-key-value',
+      });
+    });
+  });
+
+  // The grant names keys an operator typed, so the refusal reads as a rejected flag: a usage
+  // status and one line naming the key and the filter, not a stack a caller would debug.
+  it('refuses a listed key the kind filter would drop with the usage status before any INTENT receipt exists', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'executor-audit-grant-'));
+    const stderrLines: string[] = [];
+    const stderrSpy = vi.spyOn(process.stderr, 'write').mockImplementation((chunk: unknown) => {
+      stderrLines.push(String(chunk));
+      return true;
+    });
+
+    try {
+      const stateLogPath = join(dir, 'state.jsonl');
+      writeFileSync(stateLogPath, '', 'utf8');
+      const receiptDir = join(dir, 'dispatch-receipts');
+
+      const status = runAuditedExecutorCommand({
+        command: 'node',
+        args: ['-e', 'process.stdout.write("must-not-run")'],
+        cwd: tmpdir(),
+        timeoutSeconds: 5,
+        stateLogPath,
+        executor: cliClaudeExecutor(),
+        iteration: 1,
+        guardContext: {
+          env: { PATH: process.env.PATH, [CLI_DISPATCH_STACK_ENV]: '' },
+          ancestryCmdlines: [],
+          statePaths: [],
+        },
+        receiptDir,
+        dispatchId: 'grant-refused',
+        envGrant: ['OPENCODE_API_KEY'],
+      });
+
+      expect(status).toBe(USAGE_EXIT_CODE);
+      expect(stderrLines.join('')).toContain(
+        'envGrant key OPENCODE_API_KEY is outside the cli-claude-code kind filter',
+      );
+      expect(existsSync(join(receiptDir, 'dispatch-grant-refused.intent.json'))).toBe(false);
+      expect(existsSync(join(receiptDir, 'dispatch-grant-refused.completion.json'))).toBe(false);
+      expect(readFileSync(stateLogPath, 'utf8')).toBe('');
+    } finally {
+      stderrSpy.mockRestore();
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  // The runner re-injects the keys the filter drops on purpose, so a grant that names one of
+  // them is a key the child does receive and is not refused.
+  it('accepts a listed key the dispatch sets itself even though the kind filter drops it', () => {
+    withTempStateLog('', (stateLogPath) => {
+      const seen: string[] = [];
+      runAuditedExecutorCommand({
+        command: 'node',
+        args: ['-e', "process.stdout.write(process.env.VIBE_HOME??'missing')"],
+        cwd: tmpdir(),
+        timeoutSeconds: 5,
+        stateLogPath,
+        executor: {
+          ...cliClaudeExecutor(),
+          kind: 'cli-mistral-vibe',
+        },
+        iteration: 1,
+        guardContext: {
+          env: { PATH: process.env.PATH, [CLI_DISPATCH_STACK_ENV]: '' },
+          ancestryCmdlines: [],
+          statePaths: [],
+        },
+        dispatchEnv: { VIBE_HOME: 'fixture-vibe-home' },
+        envGrant: ['VIBE_HOME'],
+        echoStdout: false,
+        onStdout: (stdout: string) => { seen.push(stdout); },
+      });
+
+      expect(seen.join('')).toBe('fixture-vibe-home');
+    });
   });
 });

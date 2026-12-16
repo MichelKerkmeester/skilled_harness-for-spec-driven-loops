@@ -51,7 +51,7 @@ function runWithOpenStdin(runtime) {
   });
 }
 
-for (const [runtime, tool] of [['codex', 'request_user_input'], ['devin', 'ask_user_question']]) {
+for (const [runtime, tool] of [['codex', 'request_user_input']]) {
   test(`${runtime}: a prose menu logs an advisory naming ${tool} and never blocks`, () => {
     const { status, stdout, stderr } = run(runtime, { stop_hook_active: false, last_assistant_message: menu });
     assert.equal(status, 0);

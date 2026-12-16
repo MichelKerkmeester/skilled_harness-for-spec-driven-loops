@@ -2,7 +2,7 @@
 name: sk-prompt
 description: "Prompt engineering: turns a request into a structured, checked AI prompt, with a component skeleton and CLEAR screening."
 allowed-tools: [Read, Write, Edit, Bash, Glob, Grep]
-version: 4.0.5.0
+version: 4.0.6.0
 ---
 
 <!-- Keywords: prompt-engineering, prompt-improvement, improve prompt, improve this prompt, improve the prompt, enhance prompt, prompt improvement, improvement-checklist, early-exit, CLEAR-scoring, framework-selection, RCAF, COSTAR, CRAFT, TIDD-EC, CRISPE -->
@@ -241,15 +241,14 @@ Dispatch `@prompt-improver`, or run this skill inline, only on an eligible (mode
 | `cli-codex` | GPT Luna | Yes | — |
 | `cli-pi` | any model except Luna | Yes | — |
 | `cli-opencode` | any model except Luna | Yes | — |
-| `cli-deepseek-harness` | DeepSeek V4.1 Flash through the LLM Gateway or OpenCode Go route patch | No | Experimental mode: no pair is admitted yet. The LLM Gateway route answered a keyed run on 2026-11-06 and OpenCode Go answered one on 2026-11-07. The roster is closed at these two routes, and neither is Luna, Opus or Fable |
-| `cli-mistral-vibe` | DeepSeek V4.1 Flash or GLM Flash through the `mistral` provider roster | No | Experimental mode: no pair is admitted yet. Print mode is pinned on `vibe 3.2.1`, the roster is closed at `deepseek-flash` and `glm-flash`, and neither is Luna, Opus or Fable |
+| `cli-mistral-vibe` | DeepSeek V4.1 Flash through the `mistral` provider roster | No | Experimental mode: no pair is admitted yet. Print mode is pinned on `vibe 3.2.1`, the roster is closed at `deepseek-flash` and `deepseek-flash-1214`, and neither is Luna, Opus or Fable |
 | `cli-pi` or `cli-opencode` | Luna | No | Intentional asymmetry: Luna is eligible through `cli-codex` only |
 
 The denied list outranks the allowance list: Opus and Fable stay denied even where an allowance clause would otherwise admit them, such as Opus reached through `cli-opencode`.
 
 The Luna asymmetry is intentional: Luna is eligible through `cli-codex` and not eligible through `cli-pi` or `cli-opencode`; do not "correct" it.
 
-The allowance list is closed (default-deny). A pair that matches no allowance clause is not eligible; for example, Gemini reached through `cli-cursor` is not eligible.
+The allowance list is closed (default-deny). A pair that matches no allowance clause is not eligible; for example, Fable reached through `cli-pi` is not eligible.
 
 An ineligible model must refuse the prompt-improve work, name the rule that denied it, and name an eligible (model, route) pair in its place, whether it was reached through this skill inline or through the agent. It must not do the work anyway with a caveat.
 

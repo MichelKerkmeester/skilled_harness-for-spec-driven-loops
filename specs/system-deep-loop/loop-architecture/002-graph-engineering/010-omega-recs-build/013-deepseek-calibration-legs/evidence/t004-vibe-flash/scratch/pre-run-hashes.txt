@@ -1,0 +1,2 @@
+668cea209f7a1acb6a71b9e9ff70eec68bb3a917e2a40bb182b93666c9f5fa47  specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/evidence/t004-vibe-flash/scratch/ofx-loop-001/loop.md
+5b18c5f7f11a94fc641c8bd20b85e958ba82f48de3efb0e4c05384ea9329ab84  specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/evidence/t004-vibe-flash/scratch/ofx-loop-001/goal.md

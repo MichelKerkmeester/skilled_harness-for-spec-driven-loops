@@ -54,7 +54,7 @@ const WITHDRAWN_NOTICE = '[session-handover] The prepared hand-over was withdraw
   + ' note no longer matches the work, and one more context nudge will come once the context'
   + ' fills further. That nudge is when to update the note and hand over again. Do not run'
   + ' consume or claim by hand.';
-const DEFAULT_THRESHOLD = 0.8;
+const DEFAULT_THRESHOLD = 0.7;
 // The wrapper's own ceiling on completed hops, used when no cap is configured.
 const DEFAULT_MAX_HOPS = core.DEFAULT_MAX_HOPS;
 const SESSION_ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/;

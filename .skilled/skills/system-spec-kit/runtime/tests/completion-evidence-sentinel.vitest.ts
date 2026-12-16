@@ -137,15 +137,6 @@ describe('completion-evidence-sentinel core', () => {
     expect(sentinelCore.detectCompletionClaim('The status is complete.')).toBe(true);
   });
 
-  it('wires Cursor afterAgentResponse to the completion adapter', () => {
-    const cursorHooks = JSON.parse(
-      readFileSync(new URL('../../../../../.cursor/hooks.json', import.meta.url), 'utf8'),
-    ) as { hooks: { afterAgentResponse?: { command: string }[] } };
-
-    expect(cursorHooks.hooks.afterAgentResponse?.some(({ command }) =>
-      command.includes('runtime/hooks/cursor/completion-evidence-response.mjs'))).toBe(true);
-  });
-
   it('documents Pi advisory delivery as model-visible on the next turn', () => {
     const readme = readFileSync(new URL('../../../../hooks/completion-evidence/README.md', import.meta.url), 'utf8');
     const injectionContract = readFileSync(new URL('../../../../hooks/injection-contract.md', import.meta.url), 'utf8');

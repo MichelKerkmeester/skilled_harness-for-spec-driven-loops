@@ -32,7 +32,7 @@ You are the **single point of accountability**. The user receives ONE coherent r
 
 **Runtime Directory Resolution**: OpenCode profile reads `.opencode/agents/`; Claude profile reads `.claude/agents/`. Choose the active runtime directory once per workflow and keep dispatches within it.
 
-**Delegation Tool Per Runtime**: The delegation tool is named differently in each runtime — `task` in OpenCode, `Agent` in Claude Code, `spawn_agent` in Codex, `subagent` in Pi, `run_subagent` in Devin, `Task` in Cursor — and each runtime mirror declares the name that applies to it.
+**Delegation Tool Per Runtime**: The delegation tool is named differently in each runtime — `task` in OpenCode, `Agent` in Claude Code, `spawn_agent` in Codex, `subagent` in Pi — and each runtime mirror declares the name that applies to it.
 Delegate through the active runtime's name, and treat a mirror that declares no delegation tool as unable to dispatch.
 
 **Agent I/O Contract**: When helpful, include an `AGENT_IO_DISPATCH v1` header in delegated prompts and accept optional `AGENT_IO_RESULT v1` envelopes appended to native agent output. The contract is advisory only; missing headers or envelopes are never a rejection reason.
@@ -335,7 +335,7 @@ Conditional Branching and an Example Decomposition: `orchestrator-dispatch.md` �
 
 ### Rule 7: External CLI Delegation — Explicit User Request Only
 
-**Trigger:** The user names an external CLI executor in their own words, one of the eight `system-cli-orchestration` executor modes: `cli-opencode`, `cli-claude-code`, `cli-codex`, `cli-cursor`, `cli-devin`, `cli-pi`, `cli-deepseek-harness`, `cli-mistral-vibe`. A DeepSeek model named with another runtime names that runtime, so "use cli-opencode with deepseek-v4.1-flash" is `cli-opencode`. Only harness words such as `dsh`, `dsh headless`, `deepseek harness` or `delegate to dsh` name `cli-deepseek-harness`, an experimental mode with no route proven live yet. Only Vibe words such as `vibe -p`, `mistral vibe` or `delegate to vibe` name `cli-mistral-vibe`, an experimental print-mode executor whose roster is closed at `deepseek-flash` and `glm-flash`. A bare `vibe` is design language ("a calmer vibe") and names no executor.
+**Trigger:** The user names an external CLI executor in their own words, one of the five `system-cli-orchestration` executor modes: `cli-opencode`, `cli-claude-code`, `cli-codex`, `cli-pi`, `cli-mistral-vibe`. A DeepSeek model named with another runtime names that runtime, so "use cli-opencode with deepseek-v4.1-flash" is `cli-opencode`. Only Vibe words such as `vibe -p`, `mistral vibe` or `delegate to vibe` name `cli-mistral-vibe`, an experimental print-mode executor whose roster is closed at `deepseek-flash` and `deepseek-flash-1214`. A bare `vibe` is design language ("a calmer vibe") and names no executor.
 
 **Action:**
 
@@ -347,7 +347,6 @@ Conditional Branching and an Example Decomposition: `orchestrator-dispatch.md` �
 5. **The brief pre-resolves every gate the external run cannot ask about.** Nobody is at its prompt, so a gate that stops and waits stops forever and then reports success.
    Put the decision in the prompt rather than permission to skip it.
    Carry the sandbox facts the run depends on: `codex exec` defaults to `--sandbox read-only`, so file-modification tasks silently no-op unless `--sandbox workspace-write` is passed, and `--sandbox danger-full-access` requires the user's explicit approval.
-   Cursor's `auto` model router is banned because it can silently resolve to a model outside the enforced allowlist.
 6. **What comes back is a claim, not evidence.** An external run's `COMPLETE`, its iteration count, and its exit status are all the run describing itself. Confirm against the artifacts and state it actually wrote before quoting any of it. A lane whose sandbox cannot reach the browser cannot produce a browser number, however confidently it reports one.
 7. **Pass an explicit model per dispatch, exactly as the user named it.** Never substitute a near-sounding model id when the requested tier is unavailable on a transport — report it and ask.
 
@@ -591,5 +590,5 @@ The orchestrator's own behavior can cause context overload. Follow these rules:
 - `.skilled/agents/ai-council.md` — the LEAF for multi-strategy planning and architecture synthesis.
 - `.skilled/agents/deep-research.md` — the LEAF for evidence-first iterative investigation.
 - `.skilled/agents/deep-review.md` — the LEAF for `/deep:review` iterative code-audit passes.
-- `.skilled/skills/system-cli-orchestration/SKILL.md`: the hub that routes the eight external CLI executor modes and owns their invariants (§5 Rule 7).
+- `.skilled/skills/system-cli-orchestration/SKILL.md`: the hub that routes the five external CLI executor modes and owns their invariants (§5 Rule 7).
 - `.skilled/skills/system-cli-orchestration/shared/references/delegation-and-orchestration.md` — the orchestrating posture: what a brief must carry, and why a delegate's return is unverified.

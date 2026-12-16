@@ -25,8 +25,6 @@ const EXCLUDED_PATH_SNIPPETS = [
   `${path.sep}hooks${path.sep}claude${path.sep}`,
   `${path.sep}hooks${path.sep}codex${path.sep}`,
   `${path.sep}hooks${path.sep}copilot${path.sep}`,
-  `${path.sep}hooks${path.sep}cursor${path.sep}`,
-  `${path.sep}hooks${path.sep}devin${path.sep}`,
   `${path.sep}hooks${path.sep}opencode${path.sep}`,
   `${path.sep}skill-advisor${path.sep}bench${path.sep}`,
   // The CLI package moved under runtime/; its entrypoints and evals print their

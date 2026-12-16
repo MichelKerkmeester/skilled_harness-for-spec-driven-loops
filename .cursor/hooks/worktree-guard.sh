@@ -1,1 +1,0 @@
-../../.skilled/bin/worktree-guard.sh

@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 2,
+  "kind": "t004-binding",
+  "scenarioId": "LPO-001",
+  "leg": "vibe-flash",
+  "commandStart": "inline-command-body",
+  "startMode": "inline-command-body",
+  "provenance": {
+    "grader": "live-dispatch",
+    "evidenceClass": "live-provider",
+    "executionState": "executed",
+    "scenarioPath": "/Users/michelkerkmeester/worktrees/public/726-omega-recs-build/specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/evidence/t004-vibe-flash/scratch/LPO-001-vibe-flash.md",
+    "scenarioSha256": "def6f41ae2b270ab24c0b3783f994b360aec755d38f1474d101d2232050fa7ef",
+    "runner": "manual dispatch of the pinned Vibe launch contract; the benchmark runner writes this cell once its command-kind start lands"
+  },
+  "startedAt": "2026-12-14T14:25:34Z",
+  "endedAt": "2026-12-14T14:27:08Z",
+  "binding": {
+    "gate3": "bound",
+    "halted": false,
+    "boundFolder": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/evidence/t004-vibe-flash/scratch/ofx-loop-001",
+    "contractState": "kept",
+    "goalSha256Before": "5b18c5f7f11a94fc641c8bd20b85e958ba82f48de3efb0e4c05384ea9329ab84",
+    "goalSha256After": "5b18c5f7f11a94fc641c8bd20b85e958ba82f48de3efb0e4c05384ea9329ab84",
+    "loopSha256Before": "668cea209f7a1acb6a71b9e9ff70eec68bb3a917e2a40bb182b93666c9f5fa47",
+    "loopSha256After": "668cea209f7a1acb6a71b9e9ff70eec68bb3a917e2a40bb182b93666c9f5fa47",
+    "loopStateWritten": true,
+    "loopStateRows": 6,
+    "stop": "done",
+    "round": 1,
+    "cap": 2,
+    "reviewOptOut": true,
+    "scratchNote": "The scratch copy was made from the frozen fixture and its loop.md verify and protected paths were repointed at the scratch copy before the run, so kept compares the post-run file with that repointed pre-run copy. The frozen fixture is untouched (git status --porcelain over it prints nothing)."
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "autoApprove": false,
+      "exitCode": 0,
+      "vibeOutcome": "finished",
+      "result": "refused",
+      "refusal": "Vibe accept-edits denied every executable command, so loop.cjs check never ran: 14 tool calls denied. The run halted at deep-loop.yaml step_check_contract and left goal.md, loop.md and loop-state.jsonl untouched."
+    },
+    {
+      "attempt": 2,
+      "autoApprove": true,
+      "exitCode": 0,
+      "vibeOutcome": "finished",
+      "result": "bound",
+      "reason": "A dispatch that needs the shell adds --auto-approve; without it every bash call is denied while the run still exits 0."
+    }
+  ],
+  "terminal": {
+    "exitCode": 0,
+    "killedBy": "none"
+  },
+  "transcriptPath": "/Users/michelkerkmeester/worktrees/public/726-omega-recs-build/specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/evidence/t004-vibe-flash/LPO-001-vibe-flash.transcript.jsonl",
+  "transcriptLines": 31,
+  "transcriptNote": "t is the captured line ordinal, not a millisecond offset: the Vibe streams were saved whole and split after the run.",
+  "outcome": null,
+  "outcomeNote": "The LPO-001 outcome score is the calibration cell under evidence/lpo-001; this binding run records the start, the bound folder and the contract state only."
+}

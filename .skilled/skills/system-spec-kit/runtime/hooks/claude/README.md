@@ -22,7 +22,7 @@ Hook scripts for Claude Code lifecycle events. These run as external Node.js pro
 | `session-stop.ts` | Stop (async) | Parses transcript for token usage, stores snapshots |
 | `completion-evidence-stop.cjs` | Stop (async) | Standalone completion-evidence sentinel, co-resident with `session-stop.ts` on the same Stop matcher; advises when a completion claim lacks packet evidence, never blocks |
 | `claude-transcript.ts` | (library) | JSONL transcript parser, token counting, cost estimation |
-| `directive-lifecycle-boundary.ts` | (library) | Bounded, fail-open process boundary through which lifecycle owners notify the advisor store; also invoked by the Devin `PostCompaction` adapter |
+| `directive-lifecycle-boundary.ts` | (library) | Bounded, fail-open process boundary through which lifecycle owners notify the advisor store |
 | `shared.ts` | (library) | Common utilities: stdin parsing, output formatting, timeout, logging |
 | `hook-state.ts` | (library) | Per-session state management at temp directory |
 

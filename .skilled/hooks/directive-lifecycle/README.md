@@ -38,7 +38,7 @@ The shared decision core checks the advisor context and the session record.
 
 The file-backed store tracks up to 64 sessions and evicts older entries. A boundary with a session id advances that session's epoch. A boundary without an id advances the store generation, which invalidates older records.
 
-The shared prompt-submit adapters use the decision core. OpenCode keeps its lifecycle state in the plugin. Pi uses an in-memory repeat check. DSH applies a local receipt after the shared handler. Vibe uses the shared handler with a separate file-backed receipt for the advisor text before the directive block.
+The shared prompt-submit adapters use the decision core. OpenCode keeps its lifecycle state in the plugin. Pi uses an in-memory repeat check. Vibe uses the shared handler with a separate file-backed receipt for the advisor text before the directive block.
 
 ---
 
@@ -48,14 +48,11 @@ The shared prompt-submit adapters use the decision core. OpenCode keeps its life
 |---|---|---|---|---|
 | Claude | `UserPromptSubmit` | `.skilled/skills/system-spec-kit/runtime/dist/hooks/claude/user-prompt-submit.js` | `.skilled/skills/system-spec-kit/runtime/hooks/claude/user-prompt-submit.ts` | Shared decision core |
 | Codex | `UserPromptSubmit` | `.skilled/skills/system-spec-kit/runtime/dist/hooks/codex/user-prompt-submit.js` | `.skilled/skills/system-spec-kit/runtime/hooks/codex/user-prompt-submit.ts` | Shared decision core |
-| Cursor | `beforeSubmitPrompt` | `.skilled/skills/system-spec-kit/runtime/dist/hooks/cursor/user-prompt-submit.js` | `.skilled/skills/system-spec-kit/runtime/hooks/cursor/user-prompt-submit.ts` | Adapter is registered. Its source marks event delivery as unconfirmed. |
-| Devin | `UserPromptSubmit` | `.skilled/skills/system-spec-kit/runtime/dist/hooks/devin/user-prompt-submit.js` | `.skilled/skills/system-spec-kit/runtime/hooks/devin/user-prompt-submit.ts` | Shared decision core |
 | OpenCode | `experimental.chat.system.transform` | `.opencode/plugins/system-skilled-advisor.js` | `.opencode/plugins/system-skilled-advisor.js` | Plugin lifecycle state |
 | Pi | `input` | `.pi/extensions/prompt-advisor.ts` | `.skilled/skills/system-skilled-advisor/hooks/pi/prompt-advisor.ts` | In-memory repeat check |
-| DSH | `agent/pre-step` | `.dsh/plugins/repo-guards/adapters/prompt-advisor.mjs` | `.skilled/skills/system-skilled-advisor/hooks/dsh/prompt-advisor.mjs` | Shared handler with a local receipt |
 | Vibe | `pre_agent` | `.skilled/hooks/session-lifecycle/vibe/turn-start.mjs` | `.skilled/skills/system-skilled-advisor/hooks/vibe/prompt-advisor.mjs` | Shared handler with a file-backed receipt |
 
-Claude registers its hooks in `.claude/settings.json`. Codex uses `.codex/hooks.json`. Cursor uses `.cursor/hooks.json`. Devin uses `.devin/hooks.v1.json`. OpenCode loads plugins through the `.opencode/plugins/` glob. Pi uses the `.pi/extensions/prompt-advisor.ts` extension entry. DSH loads the guard bundle from `.dsh/patches/guards.patch.yml`. Vibe registers turn-start hooks in `.vibe/hooks.toml`.
+Claude registers its hooks in `.claude/settings.json`. Codex uses `.codex/hooks.json`. OpenCode loads plugins through the `.opencode/plugins/` glob. Pi uses the `.pi/extensions/prompt-advisor.ts` extension entry. Vibe registers turn-start hooks in `.vibe/hooks.toml`.
 
 ---
 
@@ -81,7 +78,6 @@ directive-lifecycle/
 | `.skilled/skills/system-skilled-advisor/hooks/claude/directive-lifecycle-boundary.ts` | Canonical boundary adapter |
 | `.skilled/skills/system-spec-kit/runtime/hooks/claude/directive-lifecycle-boundary.ts` | Spec-Kit bridge to the compiled adapter |
 | `.skilled/skills/system-skilled-advisor/hooks/pi/prompt-advisor.ts` | Pi prompt handling |
-| `.skilled/skills/system-skilled-advisor/hooks/dsh/prompt-advisor.mjs` | DSH prompt handling |
 | `.skilled/skills/system-skilled-advisor/hooks/vibe/prompt-advisor.mjs` | Vibe prompt handling |
 | `.opencode/plugins/system-skilled-advisor.js` | OpenCode prompt and lifecycle handling |
 
@@ -93,7 +89,7 @@ The `claude/` entries in this folder are relative symlinks to the two boundary a
 
 | Setting | Effect |
 |---|---|
-| `SYSTEM_DIRECTIVE_LIFECYCLE_DISABLED=1` | Disables boundary updates through the shared boundary bridge and the DSH local receipt. It does not replace the prompt deduplication setting. OpenCode, Vibe and Pi advance or reset their lifecycle state on their own paths, which this setting does not reach. |
+| `SYSTEM_DIRECTIVE_LIFECYCLE_DISABLED=1` | Disables boundary updates through the shared boundary bridge. It does not replace the prompt deduplication setting. OpenCode, Vibe and Pi advance or reset their lifecycle state on their own paths, which this setting does not reach. |
 | `SYSTEM_HOOKS_DISABLED=1` | Disables hooks through the shared hook resolver. |
 | `SPECKIT_DIRECTIVE_LIFECYCLE_DEDUP=0` | Turns off shared prompt-submit deduplication. |
 | `SPECKIT_PI_DIRECTIVE_DEDUP=0` | Turns off Pi's in-memory repeat check. |

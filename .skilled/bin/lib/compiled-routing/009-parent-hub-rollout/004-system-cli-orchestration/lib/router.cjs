@@ -127,9 +127,10 @@ function detectorWords(detector) {
 }
 
 // A one-word executor name inside another mode's longer phrase is part of that
-// phrase, not a second request: "the OpenCode Go route" names a DeepSeek Harness
-// route, not an OpenCode dispatch. The word still counts when it also appears
-// outside every such phrase, so a prompt that names both executors still bundles.
+// phrase, not a second request: a phrase that routes to one mode can contain the
+// name of another executor without also dispatching to it. The word still counts
+// when it also appears outside every such phrase, so a prompt that names both
+// executors still bundles.
 function withoutSubsumedWords(snapshot, text, matchedIds) {
   const modesByDetector = new Map();
   for (const selector of snapshot.policy.selectors) {

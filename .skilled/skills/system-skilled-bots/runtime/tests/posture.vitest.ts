@@ -34,10 +34,7 @@ describe('posture matrix', () => {
     'cli-codex': { readOnly: 'honored', write: 'honored' },
     'cli-claude-code': { readOnly: 'honored', write: 'posture-unhonorable' },
     'cli-opencode': { readOnly: 'honored', write: 'posture-unhonorable' },
-    'cli-cursor': { readOnly: 'honored', write: 'honored' },
-    'cli-devin': { readOnly: 'honored', write: 'posture-unhonorable' },
     'cli-pi': { readOnly: 'honored', write: 'posture-unhonorable' },
-    'cli-deepseek-harness': { readOnly: 'honored', write: 'honored' },
     'cli-mistral-vibe': { readOnly: 'honored', write: 'posture-unhonorable' },
   };
 
@@ -103,7 +100,7 @@ describe('posture matrix', () => {
   });
 
   it('refuses a kind the repository config does not allow', () => {
-    const config = { ...defaultRepoConfig(), allowedExecutorKinds: ['cli-cursor'] };
+    const config = { ...defaultRepoConfig(), allowedExecutorKinds: ['cli-opencode'] };
     expect(validatePosture(definition('cli-codex', null), config)).toMatchObject({ ok: false, reason: 'executor-kind-not-allowed' });
   });
 
@@ -141,7 +138,7 @@ describe('seatbelt key', () => {
   });
 
   it('seatbelt required: each gate-only kind writes on darwin under confinement, and no other kind is confined', () => {
-    for (const kind of ['cli-claude-code', 'cli-opencode', 'cli-devin', 'cli-pi']) {
+    for (const kind of ['cli-claude-code', 'cli-opencode', 'cli-pi']) {
       expect(validatePosture(definition(kind, 'workspace-write'), REQUIRED, { fullAccess: false }, 'darwin')).toMatchObject({
         ok: true,
         value: { posture: { sandbox: 'workspace-write', executorKind: kind, confinement: 'seatbelt' } },
@@ -152,7 +149,7 @@ describe('seatbelt key', () => {
     }
 
     // A kind that applies its own OS sandbox is never wrapped, and Vibe has no write mode at all.
-    for (const kind of ['cli-codex', 'cli-cursor', 'cli-deepseek-harness']) {
+    for (const kind of ['cli-codex']) {
       const result = validatePosture(definition(kind, 'workspace-write'), REQUIRED, { fullAccess: false }, 'darwin');
       expect(result.ok, kind).toBe(true);
       expect(result.ok && result.value.posture.confinement, kind).toBeUndefined();

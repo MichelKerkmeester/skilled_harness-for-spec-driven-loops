@@ -1,7 +1,7 @@
 ---
 title: "BOT-112 -- A Signal chat follows its own conversation across three turns"
-description: "This scenario validates the conversations for `BOT-112`. It sends a three-line fixture conversation through the Signal transport's local stand-in, runs each line with the real drain on the stub executor and on pi GLM 5.3 Flash, and proves each later run was handed the earlier lines and their replies."
-version: 1.0.3.0
+description: "This scenario validates the conversations for `BOT-112`. It sends a three-line fixture conversation through the Signal transport's local stand-in, runs each line with the real drain on the stub executor and on pi DeepSeek V4.1 Flash, and proves each later run was handed the earlier lines and their replies."
+version: 1.0.4.0
 ---
 
 # BOT-112 -- A Signal chat follows its own conversation across three turns
@@ -44,7 +44,7 @@ Operators run the exact prompt and command sequence for `BOT-112` and confirm th
 
 > **The transport's local stand-in.** `standin` runs `runtime/tests/fixtures/chat-standin.ts`, which links one chat and feeds each typed line through the transport's own inbound path with the platform replaced in process, so no call leaves loopback and no chat account is needed. It prints `conversation=<id>`, `requests=<n>` and one `chat-hears=<text>` line per reply queued for the chat. The run itself is the real `bots drain`.
 
-> **Two executors.** Run the block once as it stands (`VARIANT=stub`), where `pbots` puts the shipped test executor first on PATH and every run answers `stub done`, and once with `VARIANT=external`, where the bot declares `runtime: {kind: cli-pi, model: glm-5.3-flash}` and `sandbox: read-only`, the cli-pi builder composes `llmgateway/glm-5.3-flash`, and each drain is one short model call. The external run keeps `HOME`, because `pi` reads its llmgateway login from there; the two checks before the first send must print a path and `1`, or the external run is a SKIP naming the missing login.
+> **Two executors.** Run the block once as it stands (`VARIANT=stub`), where `pbots` puts the shipped test executor first on PATH and every run answers `stub done`, and once with `VARIANT=external`, where the bot declares `runtime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}` and `sandbox: read-only`, the cli-pi builder composes `opencode-go/deepseek-v4.1-flash`, and each drain is one short model call. The external run keeps `HOME`, because `pi` reads its opencode-go login from there; the two checks before the first send must print a path and `1`, or the external run is a SKIP naming the missing login.
 
 ### Commands
 
@@ -63,7 +63,7 @@ git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
 printf '.skilled/skills/.state/*/*\n' > "$W/skilled/.gitignore"
 printf '{"identity": "local/bots-playbook", "stateRoot": "%s"}\n' "$W/state" > "$W/checkout/bots/config.json"
 if [ "$VARIANT" = external ]; then
-  printf -- '---\nid: pb-chat\ntrigger: {kind: manual}\nruntime: {kind: cli-pi, model: glm-5.3-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {timeoutSeconds: 120}\n---\nYou are a test chat bot. Answer the newest chat message in one short sentence, using the earlier lines of the conversation when the message refers back to them. Do not run tools or edit files.\n' > "$W/checkout/bots/pb-chat/BOT.md"
+  printf -- '---\nid: pb-chat\ntrigger: {kind: manual}\nruntime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {timeoutSeconds: 120}\n---\nYou are a test chat bot. Answer the newest chat message in one short sentence, using the earlier lines of the conversation when the message refers back to them. Do not run tools or edit files.\n' > "$W/checkout/bots/pb-chat/BOT.md"
 else
   printf -- '---\nid: pb-chat\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\ndelivery: local-only\n---\nAnswer the newest chat message in one short sentence.\n' > "$W/checkout/bots/pb-chat/BOT.md"
 fi
@@ -71,7 +71,7 @@ git -C "$W/checkout" -c user.email=playbook@example.invalid -c user.name=playboo
 git -C "$W/checkout" -c user.email=playbook@example.invalid -c user.name=playbook commit -q --no-verify -m "chat world"
 if [ "$VARIANT" = external ]; then
   command -v pi; echo "pi: exit=$?"
-  pi --list-models glm-5.3-flash 2>/dev/null | grep -c '^llmgateway'; echo "models: exit=$?"
+  pi --list-models deepseek-v4.1-flash 2>/dev/null | grep -c '^opencode-go'; echo "models: exit=$?"
   pbots() { PATH="$(dirname "$NODE"):$(dirname "$(command -v pi)"):/usr/bin:/bin" "$NODE" "$BOTS_CLI" "$@" --repo "$W/checkout" --skilled-tree "$W/skilled"; }
 else
   pbots() { HOME="$W/acct" PATH="$STUB_DIR:$(dirname "$NODE"):/usr/bin:/bin" "$NODE" "$BOTS_CLI" "$@" --repo "$W/checkout" --skilled-tree "$W/skilled"; }
@@ -140,7 +140,7 @@ The setup and send lines, each drain line with its exit, each `roles:` line, the
 
 - **Pass**: three answered pairs in one conversation, with the stub counts 3 and 2, or live replies that name teal and Ada, and no quarantine.
 - **Fail**: a send that prints no `conversation=` or no `requests=`, a drain that quarantines, a roles line other than three answered pairs, a stub count below 3 or 2, or a live reply that ignores the earlier turn while the stub variant passed.
-- **Skip**: only when node, git or the runtime dependencies are missing, when the recursion guard failed a run, which a drain or a chat send reports as a failed run and never as exit 3, or, for the external variant, when `pi` is missing or its llmgateway login lists no `glm-5.3-flash`, naming that blocker.
+- **Skip**: only when node, git or the runtime dependencies are missing, when the recursion guard failed a run, which a drain or a chat send reports as a failed run and never as exit 3, or, for the external variant, when `pi` is missing or its opencode-go login lists no `deepseek-v4.1-flash`, naming that blocker.
 
 ### Failure Triage
 
@@ -149,7 +149,7 @@ The setup and send lines, each drain line with its exit, each `roles:` line, the
 3. The stub count `prompts holding a reply` reads `0`: the drain ran on the send-time block. Read `promptAtDispatch` in `runtime/lib/request-drain.ts`.
 4. A drain prints `quarantined`: read the reason, then the run record under `$W/state`.
 5. A drain line reads `<request-id> quarantined: recursion-guard-<layer>`: the recursion guard failed the run, which a drain reports as a failed run and never as exit 3. Start the block from a clean shell.
-6. External, `No API key found for llmgateway`: the login is missing. Judge the run by its text, never by its exit alone.
+6. External, `No API key found for the selected model`: the opencode-go login is missing. Judge the run by its text, never by its exit alone.
 
 ---
 

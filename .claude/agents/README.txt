@@ -2,8 +2,7 @@ AGENTS DIRECTORY
 ================
 
 This directory contains agent definitions for the Claude Code runtime.
-Each .md file carries a `tools:` frontmatter line and behavioral instructions, and is
-symlinked to by the .cursor and .devin trees.
+Each .md file carries a `tools:` frontmatter line and behavioral instructions.
 
 Sibling runtime: .skilled/agents/ (.md)
 Inventory rule: if an agent file is not present in this directory, it is not a live runtime surface here.

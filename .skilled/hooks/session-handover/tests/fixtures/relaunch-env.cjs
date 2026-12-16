@@ -35,8 +35,14 @@ const RELAUNCH_SWITCH_KEYS = Object.freeze([
 const GOAL_SWITCH_KEYS = Object.freeze([concernFlag('goal'), ...(LEGACY_ALIASES.goal || [])]);
 
 // The flags file can hold the same switches, so an inherited path to the developer's
-// file leaks them too. A sandbox that needs a flags file sets its own path.
-const HERMETIC_DROP_KEYS = Object.freeze([...RELAUNCH_SWITCH_KEYS, ...GOAL_SWITCH_KEYS, 'HOOK_FLAGS_CONFIG']);
+// file leaks them too. A sandbox that needs a flags file sets its own path. The hard
+// window ceiling is not an enable switch but it moves the nudge the same way.
+const HERMETIC_DROP_KEYS = Object.freeze([
+  ...RELAUNCH_SWITCH_KEYS,
+  ...GOAL_SWITCH_KEYS,
+  'SESSION_HANDOVER_MAX_TOKENS',
+  'HOOK_FLAGS_CONFIG',
+]);
 
 /**
  * Copy an environment without any inherited relaunch switch or flags file path.

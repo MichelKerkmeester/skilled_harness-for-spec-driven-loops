@@ -1,7 +1,7 @@
 ---
 title: "DOC-380 -- Doctor mcp unknown flag"
 description: "Manual scenario validating that /doctor:mcp refuses a flag neither sub-action accepts with the unknown-flag error before any workflow loads, while a flag owned by the other sub-action keeps the cross-sub-action error."
-version: 1.0.0.0
+version: 1.0.1.0
 id: doctor-commands-doctor-mcp-unknown-flag
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -42,7 +42,7 @@ Install Code Mode for the server runtime.
 
 ### Commands
 
-1. Record the baselines: `git status --porcelain` and `shasum -a 256 .utcp_config.json opencode.json .mcp.json .claude/mcp.json .codex/config.toml .cursor/mcp.json .pi/mcp.json .devin/mcp_config.json`.
+1. Record the baselines: `git status --porcelain` and `shasum -a 256 .utcp_config.json opencode.json .mcp.json .claude/mcp.json .codex/config.toml .pi/mcp.json`.
 2. Run `/doctor:mcp install --server` through the real runtime and capture the output.
 3. Run `/doctor:mcp debug --verbose` and capture the output.
 4. Run `/doctor:mcp install --fix` and capture the output.

@@ -194,7 +194,7 @@ const launch: VerifiedLaunchFacts = Object.freeze({
     executable: 'opencode',
     executableVersion: 'sha256:fixture',
     kind: 'cli-opencode',
-    model: 'opencode-go/glm-5.1',
+    model: 'opencode-go/deepseek-v4.1-flash',
     permissionMode: 'acceptEdits',
     reasoningEffort: 'high',
     sandboxMode: 'workspace-write',

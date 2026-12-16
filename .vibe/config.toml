@@ -4,7 +4,7 @@
 
 # allowed_models matches each row's `name`, not its alias. An alias list only
 # warns and leaves every configured model selectable, mistral-medium-3.5 included.
-allowed_models = ["deepseek-v4-1-flash-1017", "zai-glm-5-3-flash"]
+allowed_models = ["deepseek-v4-1-flash-1017", "deepseek-v4-1-flash-1214"]
 
 [[providers]]
 name = "mistral"
@@ -20,8 +20,10 @@ provider = "mistral"
 alias = "deepseek-flash"
 thinking = "max"
 
+# The 2026-12-14 release, registered before Mistral serves it. Until then a dispatch on this
+# alias gets `400 Invalid model` from the API (exit 2), and deepseek-flash stays the DeepSeek route.
 [[models]]
-name = "zai-glm-5-3-flash"
+name = "deepseek-v4-1-flash-1214"
 provider = "mistral"
-alias = "glm-flash"
+alias = "deepseek-flash-1214"
 thinking = "max"

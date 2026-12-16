@@ -210,6 +210,38 @@ describe('fanout-run.cjs --status', () => {
     expect(listTree(baseDir)).toEqual(treeBefore);
   });
 
+  // A preempt does not end an attempt: the paused lineage went back to the queue, while a
+  // request, its expiry and a resume all leave a lineage that still holds its slot running.
+  it('shows a preempted lineage as queued and the request, its expiry and a resume as running', () => {
+    const baseDir = makeTempDir('fanout-status-preempt-');
+    const ledgerPath = join(baseDir, 'orchestration-status.log');
+    writeFileSync(ledgerPath, [
+      { event: 'started', label: 'paused', at: at(0) },
+      { event: 'preempt_requested', label: 'paused', at: at(60) },
+      { event: 'preempted', label: 'paused', status: 'preempted', attempt: 1, at: at(61) },
+      { event: 'started', label: 'requeued-event', at: at(0) },
+      { event: 'preempted', label: 'requeued-event', index: 1, attempt: 1, at: at(62), terminal: false },
+      { event: 'started', label: 'expired', at: at(0) },
+      { event: 'preempt_requested', label: 'expired', at: at(63) },
+      { event: 'preempt_expired', label: 'expired', requested_at: at(63), grace_ms: 1_800_000, at: at(64) },
+      { event: 'started', label: 'resumed', at: at(0) },
+      { event: 'resumed_after_preempt', label: 'resumed', status: 'resumed', attempt: 2, at: at(65) },
+    ].map((row) => JSON.stringify(row)).join('\n') + '\n');
+    const ledgerBefore = readFileSync(ledgerPath, 'utf8');
+
+    const result = runStatus(['--status', '--base-artifact-dir', baseDir]);
+
+    expect(result.status).toBe(0);
+    const rows = result.stdout.trim().split('\n').slice(1).map((line) => line.split(/\s{2,}/).slice(0, 2));
+    expect(rows).toEqual([
+      ['paused', 'queued'],
+      ['requeued-event', 'queued'],
+      ['expired', 'running'],
+      ['resumed', 'running'],
+    ]);
+    expect(readFileSync(ledgerPath, 'utf8')).toBe(ledgerBefore);
+  });
+
   it('refuses a directory with no fan-out ledger and creates nothing there', () => {
     const baseDir = makeTempDir('fanout-status-empty-');
 

@@ -2,6 +2,8 @@
 // MODULE: Coverage Graph Query Helpers
 // ───────────────────────────────────────────────────────────────────
 
+import { createRequire } from 'node:module';
+
 import {
   getDb,
   type Namespace,
@@ -153,13 +155,13 @@ export const SOURCE_QUALITY_CLASS = Object.freeze({
   UNCLASSIFIED: 'unclassified',
 } as const);
 
-const SECRET_METADATA_VALUE_PATTERNS = [
-  /\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9_]{20,}\b/,
-  /\bgithub_pat_[A-Za-z0-9_]{20,}\b/,
-  /\b(?:AKIA|ASIA)[A-Z0-9]{16}\b/,
-  /\b(?:sk|rk|pk)_[A-Za-z0-9_-]{20,}\b/,
-  /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
-];
+// Credential shapes live in one module, so a shape learned at another write
+// boundary also masks a graph metadata value and this file cannot drift into a
+// copy that knows fewer of them.
+const require = createRequire(import.meta.url);
+const { hasSecret } = require('../deep-loop/secret-redaction.cjs') as {
+  hasSecret: (text: unknown) => boolean;
+};
 
 const namespaceAliasMemo = new Map<string, number>();
 
@@ -248,7 +250,7 @@ function parseMetadata(metadata: unknown): Record<string, unknown> | undefined {
 }
 
 function isSecretLikeString(value: string): boolean {
-  return SECRET_METADATA_VALUE_PATTERNS.some(pattern => pattern.test(value));
+  return hasSecret(value);
 }
 
 function sanitizeMetadataValue(value: unknown): string | number | boolean | undefined {

@@ -8,12 +8,12 @@ trigger_phrases:
   - "mirror drift manifest"
 importance_tier: normal
 contextType: general
-version: 1.2.1.0
+version: 1.2.2.0
 ---
 
 # Runtime Sync Manifest Template
 
-Template for a runtime config dir's `SYNC.md`: how `.claude/`, `.codex/`, `.cursor/`, `.devin/`, `.pi/` or a future runtime derives from the canonical `.skilled/` tree, and which checks catch drift.
+Template for a runtime config dir's `SYNC.md`: how `.claude/`, `.codex/`, `.pi/` or a future runtime derives from the canonical `.skilled/` tree, and which checks catch drift.
 
 ---
 
@@ -21,7 +21,7 @@ Template for a runtime config dir's `SYNC.md`: how `.claude/`, `.codex/`, `.curs
 
 ### Purpose
 
-Every runtime config dir mirrors canonical content through some mix of symlinks, generators and hand-authored files. A SYNC manifest makes that topology legible from inside the runtime dir: what each surface is, where it comes from, when it can drift and which command proves it has not. The live manifests in `.claude/`, `.codex/`, `.cursor/`, `.devin/` and `.pi/` are the reference implementations of this template.
+Every runtime config dir mirrors canonical content through some mix of symlinks, generators and hand-authored files. A SYNC manifest makes that topology legible from inside the runtime dir: what each surface is, where it comes from, when it can drift and which command proves it has not. The live manifests in `.claude/`, `.codex/` and `.pi/` are the reference implementations of this template.
 
 ### Usage
 
@@ -147,7 +147,7 @@ description: "[DESCRIPTION WITH A COLON: QUOTE THIS]"
 |---|---|
 | [PLACEHOLDER: Runtime-specific script or README] | [PLACEHOLDER: Ownership or usage contract] |
 | [PLACEHOLDER: Runtime-specific skill or rules file] | [PLACEHOLDER: Related runtime behavior] |
-| Sibling manifests | [`../.claude/SYNC.md`](../.claude/SYNC.md) · [`../.codex/SYNC.md`](../.codex/SYNC.md) · [`../.cursor/SYNC.md`](../.cursor/SYNC.md) · [`../.devin/SYNC.md`](../.devin/SYNC.md) · [`../.pi/SYNC.md`](../.pi/SYNC.md) |
+| Sibling manifests | [`../.claude/SYNC.md`](../.claude/SYNC.md) · [`../.codex/SYNC.md`](../.codex/SYNC.md) · [`../.pi/SYNC.md`](../.pi/SYNC.md) |
 
 <!-- Authoring guidance: End with the sibling-manifests row. Keep every other live runtime SYNC.md cross-linked and omit only the manifest being authored. -->
 ````

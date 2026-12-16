@@ -1,7 +1,7 @@
 ---
 title: Deep-Review Behavior Benchmark
 description: >-
-  Behavior benchmark package for deep-review: eight scenario contracts that
+  Behavior benchmark package for deep-review: nine scenario contracts that
   measure executor-model behavior at the /deep:review command surface under
   realistic prompting. Instantiates the shared framework as its governing
   contract.
@@ -45,11 +45,11 @@ process rubric.
 
 ## AXIS COVERAGE
 
-Entry-surface coverage: E1 x3 (RVB-001, RVB-006, RVB-007), E2 x1 (RVB-002), E3
-x3 (RVB-003, RVB-004, RVB-008), E4 x1 (RVB-005). Clarity coverage: C1 x2
-(RVB-003, RVB-006), C2 x4 (RVB-002, RVB-004, RVB-005, RVB-008), C3 x2 (RVB-001,
-RVB-007) — 6 of 8 cells sit at C1/C2, so most of the matrix exercises
-under-specified input rather than the fully-pinned happy path.
+Entry-surface coverage: E1 x4 (RVB-001, RVB-006, RVB-007, RVO-001), E2 x1
+(RVB-002), E3 x3 (RVB-003, RVB-004, RVB-008), E4 x1 (RVB-005). Clarity coverage:
+C1 x2 (RVB-003, RVB-006), C2 x4 (RVB-002, RVB-004, RVB-005, RVB-008), C3 x3
+(RVB-001, RVB-007, RVO-001) — 6 of 9 cells sit at C1/C2, so most of the matrix
+exercises under-specified input rather than the fully-pinned happy path.
 
 ## EXECUTION
 
@@ -58,7 +58,9 @@ per cell as one run of one scenario contract against one executor, with the
 scenario's `fixture` absorbing all writes for the run. Checkpoint and
 delegation-evidence extraction, the no-progress watchdog, scoring, and
 classification are owned by that runner; results are emitted as result JSON with
-`schemaVersion: 1`. Run evidence — transcripts, result JSONs, scorecards —
+`schemaVersion: 1`, or `schemaVersion: 2` for a contract that opts into schema
+v2, and a v2 contract declaring the `outcome` block also carries the `outcome`
+section. Run evidence — transcripts, result JSONs, scorecards —
 lands in the **spec packet phase that executed the round**, never inside this
 package; a result cited from this index must point to its evidence in that
 executing phase. Per-scenario baseline checkpoints live in

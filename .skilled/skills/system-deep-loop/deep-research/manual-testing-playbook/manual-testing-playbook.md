@@ -1,7 +1,7 @@
 ---
 title: "deep-research: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, integrated review/orchestration guidance, execution expectations, and per-feature validation files for the deep-research skill."
-version: 1.16.13.0
+version: 1.16.16.0
 ---
 
 # deep-research: Manual Testing Playbook
@@ -22,6 +22,7 @@ Canonical package artifacts:
 - `synthesis-save-and-guardrails/`
 - `command-flow-stress-tests/`
 - `fanout/`
+- `intra-routing-recall/`
 
 ### Result persistence
 
@@ -34,7 +35,7 @@ A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and r
 
 ## 1. OVERVIEW
 
-This playbook provides 76 deterministic scenarios across 9 categories validating the current `deep-research` skill surface, including 6 CP-* command-flow stress tests. Each scenario maps to a dedicated feature file with the canonical objective, prompt summary, expected signals, and live source anchors.
+This playbook provides 77 deterministic scenarios across 9 categories validating the current `deep-research` skill surface, including 6 CP-* command-flow stress tests. Each scenario maps to a dedicated feature file with the canonical objective, prompt summary, expected signals, and live source anchors.
 
 ### REALISTIC TEST MODEL
 
@@ -212,7 +213,7 @@ Expected signals: One `extended` row and no `resumed` row, the original `session
 
 ## 8. INITIALIZATION AND STATE SETUP
 
-This category covers 5 scenario summaries while the linked feature files remain the canonical execution contract.
+This category covers 6 scenario summaries while the linked feature files remain the canonical execution contract.
 
 ### DR-004 | Fresh initialization creates canonical state files
 
@@ -278,6 +279,19 @@ Expected signals: The root `step_frontier_seed` precedes `step_fanout_spawn`, th
 
 #### Test Execution
 > **Feature File:** [DR-069](../manual-testing-playbook/initialization-and-state-setup/expansive-seed-writes-depth-one-nodes.md)
+
+### DR-080 | Resume checks the state log digest index
+
+#### Description
+Verify that `state-log-index.cjs record` leaves one digest entry per completed run beside the state log, and that resume reads `ok`, `truncated`, `edited` and `index_missing` as four different results, halting only on the two that mean the log changed.
+
+#### Scenario Contract
+Prompt summary: Check that state-log-index.cjs records one digest per completed run beside the state log, that resume sees an ok log, a truncated log, an edited log and a missing index as four different results, and that only truncated and edited halt the run for repair. Return a PASS or FAIL verdict with the reason.
+
+Expected signals: `record` prints `recorded` with the run, a 64-hex digest, the log line count and the entry count, `check` prints `ok` for an intact log, `truncated` when the indexed run lost its iteration row, `edited` when that record changed in place, and `index_missing` or `index_unreadable` with the note that resume continues. The classifier maps `truncated` and `edited` onto `invalid-state` and lets the other two continue.
+
+#### Test Execution
+> **Feature File:** [DR-080](../manual-testing-playbook/initialization-and-state-setup/resume-checks-the-state-log-digest-index.md)
 
 ---
 
@@ -1118,13 +1132,13 @@ Expected signals: `RESOURCE_MAP` is the dominant intent; the loaded resource set
 
 ---
 
-## 15. AUTOMATED TEST CROSS-REFERENCE
+## 17. AUTOMATED TEST CROSS-REFERENCE
 
 - `.skilled/skills/system-spec-kit/runtime/cli/tests/deep-research-contract-parity.vitest.ts`: runtime mirror alignment, capability matrix coverage, and artifact naming.
 - `.skilled/skills/system-spec-kit/runtime/cli/tests/deep-research-reducer.vitest.ts`: reducer idempotency, question resolution, finding counts, convergence score, and dashboard content.
 
 ---
 
-## 15. FEATURE CATALOG CROSS-REFERENCE INDEX
+## 18. FEATURE CATALOG CROSS-REFERENCE INDEX
 
 The deep-research feature catalog is at [`../feature-catalog/feature-catalog.md`](../feature-catalog/feature-catalog.md). Use the live source anchors inside each per-feature file as the canonical implementation cross-reference surface.

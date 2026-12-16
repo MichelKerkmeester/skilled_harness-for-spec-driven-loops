@@ -35,9 +35,8 @@ const FILE_TOOLS = new Set([
   'patch', 'apply_patch', 'apply-patch',
   'grep',
 ]);
-// Pi registers `powershell` in place of `bash` on Windows, and Devin names its
-// shell `run-command` or `run_command` beside `exec`.
-const SHELL_TOOLS = new Set(['bash', 'exec', 'shell', 'powershell', 'run-command', 'run_command']);
+// Pi registers `powershell` in place of `bash` on Windows.
+const SHELL_TOOLS = new Set(['bash', 'exec', 'shell', 'powershell']);
 // The file tools that change a file, as opposed to reading or searching one.
 const WRITE_TOOLS = new Set([
   'write', 'edit', 'multiedit', 'notebookedit', 'delete', 'patch', 'apply_patch', 'apply-patch',

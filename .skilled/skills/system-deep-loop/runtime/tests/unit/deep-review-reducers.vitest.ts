@@ -31,6 +31,7 @@ import {
 } from '../../lib/event-envelope/index.js';
 
 import type {
+  DeepReviewEventEnvelope,
   DeepReviewEventInput,
   DeepReviewEventStem,
   DeepReviewLedgerEvent,
@@ -116,7 +117,7 @@ function event<TStem extends DeepReviewEventStem>(
   data: DeepReviewPayloadMap[TStem],
   previousHash = digest(`ledger-tail:${index - 1}`),
   identity: EventIdentityOptions = {},
-): DeepReviewLedgerEvent {
+): DeepReviewEventEnvelope<TStem> {
   const eventId = identity.eventId ?? `event-${index}`;
   const streamSequence = identity.streamSequence ?? index;
   const input: DeepReviewEventInput<TStem> = {
@@ -136,10 +137,10 @@ function event<TStem extends DeepReviewEventStem>(
     causationId: streamSequence === 1 ? null : `event-${streamSequence - 1}`,
     idempotencyKey: `deep-review-reducer-${eventId}`,
   };
-  return prepareDeepReviewEvent(input, registry).envelope as DeepReviewLedgerEvent;
+  return prepareDeepReviewEvent(input, registry).envelope as DeepReviewEventEnvelope<TStem>;
 }
 
-function runInitialized(index = 1): DeepReviewLedgerEvent {
+function runInitialized(index = 1): DeepReviewEventEnvelope<'deep_review.run_initialized'> {
   return event(
     'deep_review.run_initialized',
     index,
@@ -161,7 +162,7 @@ function runInitialized(index = 1): DeepReviewLedgerEvent {
   );
 }
 
-function scopeResolved(index = 2): DeepReviewLedgerEvent {
+function scopeResolved(index = 2): DeepReviewEventEnvelope<'deep_review.scope_resolved'> {
   return event(
     'deep_review.scope_resolved',
     index,
@@ -183,7 +184,9 @@ function scopeResolved(index = 2): DeepReviewLedgerEvent {
   );
 }
 
-function dimensionOrdered(index = 3): DeepReviewLedgerEvent {
+function dimensionOrdered(
+  index = 3,
+): DeepReviewEventEnvelope<'deep_review.dimension_ordered'> {
   return event(
     'deep_review.dimension_ordered',
     index,
@@ -197,7 +200,9 @@ function dimensionOrdered(index = 3): DeepReviewLedgerEvent {
   );
 }
 
-function passStarted(index = 4): DeepReviewLedgerEvent {
+function passStarted(
+  index = 4,
+): DeepReviewEventEnvelope<'deep_review.dimension_pass_started'> {
   return event(
     'deep_review.dimension_pass_started',
     index,
@@ -219,7 +224,9 @@ function passStarted(index = 4): DeepReviewLedgerEvent {
   );
 }
 
-function passCompleted(index = 5): DeepReviewLedgerEvent {
+function passCompleted(
+  index = 5,
+): DeepReviewEventEnvelope<'deep_review.dimension_pass_completed'> {
   return event(
     'deep_review.dimension_pass_completed',
     index,
@@ -242,7 +249,9 @@ function passCompleted(index = 5): DeepReviewLedgerEvent {
   );
 }
 
-function blockedStop(index = 6): DeepReviewLedgerEvent {
+function blockedStop(
+  index = 6,
+): DeepReviewEventEnvelope<'deep_review.blocked_stop_recorded'> {
   return event(
     'deep_review.blocked_stop_recorded',
     index,
@@ -273,7 +282,7 @@ function terminalGates(
   index = 10,
   failedGateIds: readonly string[] = [],
   stopReason: 'converged' | 'maxIterationsReached' = 'converged',
-): DeepReviewLedgerEvent {
+): DeepReviewEventEnvelope<'deep_review.terminal_gates_recorded'> {
   return event(
     'deep_review.terminal_gates_recorded',
     index,
@@ -381,10 +390,14 @@ interface EventIdentityOptions {
   readonly streamSequence?: number;
 }
 
+// The mode-reducer contract takes JSON-object state and the projection type has
+// no index signature, so this is the lowered state type the surface accepts.
+type ReducerState = Parameters<typeof reduceDeepReviewVerifiedEvent>[1];
+
 function findingCandidate(
   index = 6,
   options: CandidateOptions = {},
-): DeepReviewLedgerEvent {
+): DeepReviewEventEnvelope<'deep_review.finding_candidate_emitted'> {
   return event(
     'deep_review.finding_candidate_emitted',
     index,
@@ -419,7 +432,7 @@ function findingCandidate(
 function evidenceObserved(
   index = 7,
   options: EvidenceOptions = {},
-): DeepReviewLedgerEvent {
+): DeepReviewEventEnvelope<'deep_review.evidence_observed'> {
   return event(
     'deep_review.evidence_observed',
     index,
@@ -460,7 +473,7 @@ function evidenceObserved(
 function evidenceReconciled(
   index = 8,
   options: EvidenceReconciliationOptions = {},
-): DeepReviewLedgerEvent {
+): DeepReviewEventEnvelope<'deep_review.evidence_reconciled'> {
   return event(
     'deep_review.evidence_reconciled',
     index,
@@ -486,7 +499,7 @@ function evidenceReconciled(
 function adjudication(
   index = 8,
   options: AdjudicationOptions = {},
-): DeepReviewLedgerEvent {
+): DeepReviewEventEnvelope<'deep_review.claim_adjudication_recorded'> {
   const adjudicationOutcome = options.adjudicationOutcome ?? 'accepted';
   return event(
     'deep_review.claim_adjudication_recorded',
@@ -521,7 +534,7 @@ function adjudication(
 function findingLineage(
   index = 9,
   options: FindingLineageOptions = {},
-): DeepReviewLedgerEvent {
+): DeepReviewEventEnvelope<'deep_review.finding_lineage_recorded'> {
   return event(
     'deep_review.finding_lineage_recorded',
     index,
@@ -547,7 +560,7 @@ function findingLineage(
 function reviewDepth(
   index = 9,
   options: ReviewDepthOptions = {},
-): DeepReviewLedgerEvent {
+): DeepReviewEventEnvelope<'deep_review.review_depth_recorded'> {
   return event(
     'deep_review.review_depth_recorded',
     index,
@@ -576,7 +589,7 @@ function reviewDepth(
 function convergence(
   index = 10,
   options: ConvergenceOptions = {},
-): DeepReviewLedgerEvent {
+): DeepReviewEventEnvelope<'deep_review.convergence_evaluated'> {
   return event(
     'deep_review.convergence_evaluated',
     index,
@@ -603,7 +616,9 @@ function convergence(
   );
 }
 
-function synthesisStarted(index = 11): DeepReviewLedgerEvent {
+function synthesisStarted(
+  index = 11,
+): DeepReviewEventEnvelope<'deep_review.synthesis_started'> {
   return event(
     'deep_review.synthesis_started',
     index,
@@ -619,7 +634,9 @@ function synthesisStarted(index = 11): DeepReviewLedgerEvent {
   );
 }
 
-function reportCommitted(index = 12): DeepReviewLedgerEvent {
+function reportCommitted(
+  index = 12,
+): DeepReviewEventEnvelope<'deep_review.review_report_committed'> {
   return event(
     'deep_review.review_report_committed',
     index,
@@ -641,7 +658,9 @@ function reportCommitted(index = 12): DeepReviewLedgerEvent {
   );
 }
 
-function continuityRequested(index = 13): DeepReviewLedgerEvent {
+function continuityRequested(
+  index = 13,
+): DeepReviewEventEnvelope<'deep_review.continuity_save_requested'> {
   return event(
     'deep_review.continuity_save_requested',
     index,
@@ -656,7 +675,9 @@ function continuityRequested(index = 13): DeepReviewLedgerEvent {
   );
 }
 
-function continuityCompleted(index = 14): DeepReviewLedgerEvent {
+function continuityCompleted(
+  index = 14,
+): DeepReviewEventEnvelope<'deep_review.continuity_save_completed'> {
   return event(
     'deep_review.continuity_save_completed',
     index,
@@ -676,7 +697,7 @@ function continuityCompleted(index = 14): DeepReviewLedgerEvent {
 function runCompleted(
   index = 15,
   options: RunCompletedOptions = {},
-): DeepReviewLedgerEvent {
+): DeepReviewEventEnvelope<'deep_review.run_completed'> {
   const previousHash = digest(`ledger-tail:${index - 1}`);
   const terminalStatus = options.terminalStatus ?? 'completed';
   return event(
@@ -728,7 +749,7 @@ function terminalEvents(
   ];
 }
 
-function pauseRecorded(index = 2): DeepReviewLedgerEvent {
+function pauseRecorded(index = 2): DeepReviewEventEnvelope<'deep_review.pause_recorded'> {
   return event(
     'deep_review.pause_recorded',
     index,
@@ -754,7 +775,7 @@ function pauseRecorded(index = 2): DeepReviewLedgerEvent {
 function findingFixed(
   index = 9,
   options: FindingStateOptions = {},
-): DeepReviewLedgerEvent {
+): DeepReviewEventEnvelope<'deep_review.finding_state_changed'> {
   return event(
     'deep_review.finding_state_changed',
     index,
@@ -800,6 +821,7 @@ function verifiedEvent(typedEvent: DeepReviewLedgerEvent): VerifiedLedgerEvent {
       request_digest: hash,
       policy_digest: hash,
       authority_epoch: 1,
+      fence_token: 1,
     },
     receipt: {
       ledger_id: 'deep-review-shadow',
@@ -2742,8 +2764,8 @@ describe('deep-review reducers and projections', () => {
     expect(fullReplay.projection.artifactIndex).toEqual(
       incremental.projection.artifactIndex,
     );
-    expect(canonicalBytes(repeatedReplay.projection.artifactIndex as JsonObject)).toEqual(
-      canonicalBytes(fullReplay.projection.artifactIndex as JsonObject),
+    expect(canonicalBytes(repeatedReplay.projection.artifactIndex)).toEqual(
+      canonicalBytes(fullReplay.projection.artifactIndex),
     );
   });
 
@@ -3110,7 +3132,7 @@ describe('deep-review reducers and projections', () => {
 
   it('drives the verified-event reducer surface to the pure-fold oracle', () => {
     const events = successfulEvents();
-    const initial = createDeepReviewProjectionState();
+    const initial = createDeepReviewProjectionState() as ReducerState;
     const verified = verifiedEvent(events[0]);
 
     expect(() => verifyDeepReviewReducerSurface(
@@ -3165,8 +3187,8 @@ describe('deep-review reducers and projections', () => {
     expect(first.outcome).toBe('projected');
     expect(repeated.outcome).toBe('projected');
     if (first.outcome !== 'projected' || repeated.outcome !== 'projected') return;
-    expect(canonicalBytes(repeated.projection as JsonObject)).toEqual(
-      canonicalBytes(first.projection as JsonObject),
+    expect(canonicalBytes(repeated.projection)).toEqual(
+      canonicalBytes(first.projection),
     );
     expect(repeated.integrityDigest).toBe(first.integrityDigest);
     expect(reordered).toEqual({

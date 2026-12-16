@@ -16,12 +16,11 @@ import { afterAll, describe, expect, it } from 'vitest';
 const SCRIPT = path.resolve(__dirname, '..', 'runtime-mirrors', 'sync-hook-registrations.cjs');
 const REGISTRY = path.resolve(__dirname, '..', 'runtime-mirrors', 'hook-registry.json');
 const REPO_ROOT = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
-const { renderCursorCommand, renderProjectDirCommand, renderPiEntry } = createRequire(__filename)(SCRIPT) as {
-  renderCursorCommand: (config: { defaultMessage: string }, binding: Record<string, unknown>) => string;
+const { renderProjectDirCommand, renderPiEntry } = createRequire(__filename)(SCRIPT) as {
   renderProjectDirCommand: (runtime: string, config: Record<string, unknown>, binding: Record<string, unknown>) => string;
   renderPiEntry: (entry: string, adapterSpecifier: string) => string;
 };
-const FILES = ['.claude/settings.json', '.codex/hooks.json', '.cursor/hooks.json', '.devin/hooks.v1.json'];
+const FILES = ['.claude/settings.json', '.codex/hooks.json'];
 
 function run(root: string, ...args: string[]): { status: number | null; stdout: string; stderr: string } {
   const result = spawnSync('node', [SCRIPT, '--root', root, ...args], { encoding: 'utf8' });
@@ -29,7 +28,7 @@ function run(root: string, ...args: string[]): { status: number | null; stdout: 
 }
 
 /**
- * A copy of the repository's four registration files plus a Pi extensions
+ * A copy of the repository's two registration files plus a Pi extensions
  * directory whose entries all resolve: the adapters live under `real/` and
  * each entry is the rendered template naming its adapter there.
  */
@@ -62,7 +61,7 @@ describe('sync-hook-registrations.cjs', () => {
     for (const file of FILES) expect(fs.readFileSync(path.join(root, file), 'utf8'), file).toBe(before[file]);
     const check = run(root, '--check');
     expect(check.status, check.stderr).toBe(0);
-    expect(check.stdout).toMatch(/PASS: 4 registration files/u);
+    expect(check.stdout).toMatch(/PASS: 2 registration files/u);
   });
 
   it('points every drift message at the spec-kit runtime build, not at an installer', () => {
@@ -136,11 +135,11 @@ describe('sync-hook-registrations.cjs', () => {
     const registry = JSON.parse(fs.readFileSync(REGISTRY, 'utf8')) as { runtimes: Record<string, unknown>; hooks: Array<{ id: string; bindings: Record<string, Array<Record<string, unknown>>> }> };
     const enforce = registry.hooks.find((hook) => hook.id === 'spec-gate-enforce');
     expect(enforce).toBeDefined();
-    for (const runtime of ['claude', 'codex', 'cursor', 'devin']) {
+    for (const runtime of ['claude', 'codex']) {
       expect(enforce!.bindings[runtime]?.length, runtime).toBeGreaterThan(0);
     }
     const bindingCount = registry.hooks.reduce((total, hook) => total + Object.values(hook.bindings).reduce((sum, list) => sum + list.length, 0), 0);
-    expect(bindingCount).toBe(124);
+    expect(bindingCount).toBe(66);
   });
 
   it('guards a runtime that names a required tree, so its user-level copy is quiet elsewhere', () => {
@@ -234,37 +233,5 @@ describe('sync-hook-registrations.cjs', () => {
     }
   });
 
-  it('detaches a background binding on Cursor the way the project-dir runtimes do', () => {
-    const binding = { event: 'sessionStart', group: 0, slot: 0, matcher: null, runner: 'bash', script: '.skilled/bin/git-primary-reconcile.sh', timeout: 10, fallback: 'background' };
-    expect(renderCursorCommand({ defaultMessage: 'unused' }, binding)).toBe('bash .skilled/bin/git-primary-reconcile.sh >/dev/null 2>&1 &');
-    expect(() => renderCursorCommand({ defaultMessage: 'unused' }, { ...binding, fallback: 'echo' })).toThrow(/none, background or envelope/u);
-    const registry = JSON.parse(fs.readFileSync(REGISTRY, 'utf8')) as { hooks: Array<{ id: string; bindings: Record<string, Array<Record<string, unknown>>> }> };
-    const reconcile = registry.hooks.find((hook) => hook.id === 'git-primary-reconcile')?.bindings.cursor?.[0];
-    expect(reconcile, 'registry cursor binding for git-primary-reconcile').toBeDefined();
-    expect(renderCursorCommand({ defaultMessage: 'unused' }, reconcile!)).toMatch(/ >\/dev\/null 2>&1 &$/u);
-  });
 
-  it('Devin edit-path bindings also match write', () => {
-    const registry = JSON.parse(fs.readFileSync(REGISTRY, 'utf8')) as {
-      hooks: Array<{ id: string; bindings: Record<string, Array<{ matcher?: string | null; script?: string }>> }>;
-    };
-    const editPathScripts = [
-      'post-edit-quality/devin/post-edit-quality.cjs',
-      'hooks/devin/spec-gate-enforce.mjs',
-    ];
-    const checked: string[] = [];
-    for (const hook of registry.hooks) {
-      for (const binding of hook.bindings.devin ?? []) {
-        const { matcher: rawMatcher, script } = binding;
-        if (!rawMatcher || !script) continue;
-        if (!editPathScripts.some((suffix) => script.endsWith(suffix))) continue;
-        const matcher = new RegExp(rawMatcher);
-        if (!matcher.test('edit')) continue;
-        checked.push(`${hook.id}:${rawMatcher}`);
-        expect(matcher.test('write'), `${hook.id} ${rawMatcher} should match write`).toBe(true);
-        expect(matcher.test('rewrite'), `${hook.id} ${rawMatcher} should not match rewrite`).toBe(false);
-      }
-    }
-    expect(checked.length, 'edit-path Devin bindings whose matcher matches "edit"').toBeGreaterThanOrEqual(2);
-  });
 });

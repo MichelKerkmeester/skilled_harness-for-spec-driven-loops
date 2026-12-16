@@ -117,15 +117,16 @@ const DEFAULT_OFF = {
 // enable switch, SYSTEM_SESSION_HANDOVER_<RUNTIME>_ENABLED, which answers before
 // the global one whenever it holds a value. A caller names its runtime explicitly;
 // the resolver never guesses it from the environment.
-const RUNTIMES = Object.freeze(["claude", "codex", "pi", "opencode", "cursor", "devin", "vibe"]);
+const RUNTIMES = Object.freeze(["claude", "codex", "pi", "opencode", "vibe"]);
 
 // concern -> the runtimes where a default-off concern is on when neither its runtime
-// switch nor its global switch holds a value. Claude Code's hand-over needs no extra
-// wiring beyond the hooks every install registers, so a project gets it without
-// finding the switch; the other runtimes still wait for their owner to opt in. A set
-// value, the master switch and the kill switches all answer before this default.
+// switch nor its global switch holds a value. Claude Code, OpenCode and Pi's hand-over
+// needs no extra wiring beyond the hooks or plugin every install loads, so a project
+// gets it without finding the switch; the other runtimes still wait for their owner to
+// opt in. A set value, the master switch and the kill switches all answer before this
+// default.
 const DEFAULT_ON_RUNTIMES = Object.freeze({
-  "session-handover": Object.freeze(["claude"]),
+  "session-handover": Object.freeze(["claude", "opencode", "pi"]),
 });
 
 // Main switch prefix -> the second spelling also read for it. People call the hand-over

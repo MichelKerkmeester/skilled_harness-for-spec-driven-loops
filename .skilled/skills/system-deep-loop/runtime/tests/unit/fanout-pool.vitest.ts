@@ -10,6 +10,16 @@ import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
+// The pool hands each worker the item it queued, unchanged, so the item shape is part of
+// the worker contract rather than an opaque value the test has to re-narrow.
+type PoolItem = { label: string };
+type PoolWorkerContext = {
+  index: number;
+  signal?: AbortSignal;
+  attempt?: number;
+  reportProgress?: () => void;
+};
+
 const require = createRequire(import.meta.url);
 const {
   runCappedPool,
@@ -24,10 +34,13 @@ const {
   writeOrchestrationSummary,
 } = require('../../scripts/fanout-pool.cjs') as {
   runCappedPool: (options: {
-    items: Array<{ label?: string } | unknown>;
-    concurrency: number;
-    worker: (item: unknown, ctx: { index: number; signal?: AbortSignal; attempt?: number; reportProgress?: () => void }) => Promise<unknown>;
+    items: PoolItem[];
+    concurrency?: number;
+    worker: (item: PoolItem, ctx: PoolWorkerContext) => Promise<unknown>;
     onEvent?: (event: Record<string, unknown>) => void;
+    priorityOf?: (item: unknown, index: number) => number | null;
+    ageUpMs?: number;
+    nowMs?: () => number;
     maxRetries?: number;
     initialRetryCounts?: Record<string, number>;
     lagCeilingMs?: number;
@@ -59,13 +72,21 @@ const {
       failed: number;
       all_failed: boolean;
       completed_with_containment_advisory: number;
+      concurrency: { configured: number; observed_peak: number; mean_in_flight: number };
+      preempted: number;
       gauges: { lag: number; pending: number; failed: number };
       failure_classes: { timeout: number; exit: number; salvage_miss: number; artifact_miss: number; projection_refusal: number; unattributed_state_log: number; needs_input: number; quota: number };
     };
   }>;
-  buildPoolSummary: (results: Array<Record<string, unknown>>) => {
+  buildPoolSummary: (
+    results: Array<Record<string, unknown>>,
+    widthRecord?: { configured: number; peakActive: number; occupancyMs: number; wallMs: number },
+    preempted?: number,
+  ) => {
     summary: {
       completed_with_containment_advisory: number;
+      concurrency: { configured: number; observed_peak: number; mean_in_flight: number };
+      preempted: number;
       failure_classes: { timeout: number; exit: number; salvage_miss: number; artifact_miss: number; projection_refusal: number; unattributed_state_log: number; needs_input: number; quota: number };
     };
   };
@@ -77,13 +98,16 @@ const {
     capConcurrentGroups: () => never;
     planWave: () => never;
   };
-  detectOrphanedLineages: (records: Array<Record<string, unknown>>) => Array<{ label: string }>;
+  detectOrphanedLineages: (
+    records: Array<Record<string, unknown>>,
+    options?: { isAlive?: (pid: number) => boolean },
+  ) => Array<{ label: string }>;
   detectLiveLineages: (
     records: Array<Record<string, unknown>>,
     options?: { isAlive?: (pid: number) => boolean },
   ) => Array<{ label: string; pid: number; started_at_iso: string | null }>;
   isLineageAlive: (pid: unknown, options?: { kill?: (target: number, signal: number) => void }) => boolean;
-  markOrphanedLineages: (ledgerPath: string, options?: { now?: () => Date | string }) => Array<{ label: string }>;
+  markOrphanedLineages: (ledgerPath: string, options?: { now?: () => Date | string; isAlive?: (pid: number) => boolean }) => Array<{ label: string }>;
   appendStatusLedger: (ledgerPath: string, entry: Record<string, unknown>) => void;
   readRetryCountsFromLedger: (ledgerPath: string) => Record<string, number>;
   writeOrchestrationSummary: (summaryPath: string, summary: Record<string, unknown>) => void;
@@ -268,18 +292,287 @@ describe('runCappedPool', () => {
       failed: 0,
       all_failed: false,
       completed_with_containment_advisory: 0,
+      concurrency: { configured: 2, observed_peak: 0, mean_in_flight: 0 },
+      preempted: 0,
       gauges: { lag: 0, pending: 0, failed: 0 },
       failure_classes: { timeout: 0, exit: 0, salvage_miss: 0, artifact_miss: 0, projection_refusal: 0, unattributed_state_log: 0, needs_input: 0, quota: 0 },
     });
   });
 
-  it('clamps a concurrency below 1 up to 1 and still completes', async () => {
+  it('records the configured width and the peak slots actually held', async () => {
+    // Two items under a width of three fill exactly two slots, so the configured width
+    // and the observed peak must stay distinguishable in the summary.
     const result = await runCappedPool({
       items: [{ label: 'a' }, { label: 'b' }],
-      concurrency: 0,
-      worker: async (item: { label: string }) => ({ label: item.label }),
+      concurrency: 3,
+      worker: async () => {
+        await sleep(5);
+        return {};
+      },
     });
-    expect(result.summary).toMatchObject({ total: 2, succeeded: 2 });
+
+    expect(result.summary.concurrency).toMatchObject({ configured: 3, observed_peak: 2 });
+    expect(result.summary.preempted).toBe(0);
+  });
+
+  it('records peak 1 and a mean in flight near 1 for a serial worker under a wider width', async () => {
+    // One item at a time keeps a single slot busy for the whole run, so the peak stays
+    // below the configured width and the mean tracks that one held slot.
+    const result = await runCappedPool({
+      items: [{ label: 'serial' }],
+      concurrency: 4,
+      worker: async () => {
+        await sleep(20);
+        return {};
+      },
+    });
+
+    expect(result.summary.concurrency.configured).toBe(4);
+    expect(result.summary.concurrency.observed_peak).toBe(1);
+    expect(result.summary.concurrency.mean_in_flight).toBeCloseTo(1, 1);
+  });
+
+  it('refuses a concurrency that cannot be a width before any worker runs', async () => {
+    const cases: Array<{ name: string; concurrency: unknown; received: string }> = [
+      { name: 'zero', concurrency: 0, received: '0' },
+      { name: 'a negative width', concurrency: -1, received: '-1' },
+      { name: 'a fractional width', concurrency: 2.5, received: '2.5' },
+      { name: 'NaN', concurrency: Number.NaN, received: 'NaN' },
+      { name: 'a numeric string', concurrency: '3', received: '"3"' },
+    ];
+
+    for (const { name, concurrency, received } of cases) {
+      let calls = 0;
+      let caught: unknown = null;
+      try {
+        await runCappedPool({
+          items: [{ label: 'a' }, { label: 'b' }],
+          concurrency: concurrency as number,
+          worker: async () => {
+            calls += 1;
+            return {};
+          },
+        });
+      } catch (error) {
+        caught = error;
+      }
+
+      expect(caught, name).toBeInstanceOf(TypeError);
+      expect((caught as Error).message, name).toContain('concurrency must be a positive integer');
+      expect((caught as Error).message, name).toContain(received);
+      expect(calls, name).toBe(0);
+    }
+  });
+
+  it('runs one item at a time when no concurrency is set', async () => {
+    const gated = makeGatedWorker();
+    const run = runCappedPool({
+      items: [{ label: 'a' }, { label: 'b' }, { label: 'c' }],
+      worker: gated.worker,
+    });
+
+    await flush();
+    expect(gated.inFlight()).toEqual(['a']);
+    gated.release('a');
+    await flush();
+    expect(gated.inFlight()).toEqual(['b']);
+    gated.release('b');
+    await flush();
+    expect(gated.inFlight()).toEqual(['c']);
+    gated.release('c');
+
+    const result = await run;
+    expect(result.summary).toMatchObject({ total: 3, succeeded: 3, failed: 0 });
+    expect(gated.entered()).toEqual(['a', 'b', 'c']);
+    expect(gated.maxActive()).toBe(1);
+  });
+
+  it('starts lineages in index order when no queued priority is set', async () => {
+    const gated = makeGatedWorker();
+    const run = runCappedPool({
+      items: [{ label: 'a' }, { label: 'b' }, { label: 'c' }],
+      concurrency: 1,
+      worker: gated.worker,
+      priorityOf: () => null,
+      nowMs: () => 0,
+    });
+
+    await flush();
+    expect(gated.inFlight()).toEqual(['a']);
+    gated.release('a');
+    await flush();
+    expect(gated.inFlight()).toEqual(['b']);
+    gated.release('b');
+    await flush();
+    expect(gated.inFlight()).toEqual(['c']);
+    gated.release('c');
+
+    const result = await run;
+    expect(gated.entered()).toEqual(['a', 'b', 'c']);
+    expect(result.summary).toMatchObject({ total: 3, succeeded: 3, failed: 0 });
+  });
+
+  it('starts the most urgent lineage first and tags the started event with its rank', async () => {
+    const events: Array<Record<string, unknown>> = [];
+    const gated = makeGatedWorker();
+    const priorities = [5, 0, 5];
+    const run = runCappedPool({
+      items: [{ label: 'a' }, { label: 'b' }, { label: 'c' }],
+      concurrency: 1,
+      worker: gated.worker,
+      priorityOf: (_item, index) => priorities[index],
+      nowMs: () => 0,
+      onEvent: (event) => events.push(event),
+    });
+
+    await flush();
+    expect(gated.inFlight()).toEqual(['b']);
+    gated.release('b');
+    await flush();
+    expect(gated.inFlight()).toEqual(['a']);
+    gated.release('a');
+    await flush();
+    expect(gated.inFlight()).toEqual(['c']);
+    gated.release('c');
+
+    const result = await run;
+    expect(gated.entered()).toEqual(['b', 'a', 'c']);
+    expect(events
+      .filter((event) => event.event === 'started')
+      .map((event) => ({ index: event.index, priority: event.priority, effective_rank: event.effective_rank })))
+      .toEqual([
+        { index: 1, priority: 0, effective_rank: 0 },
+        { index: 0, priority: 5, effective_rank: 5 },
+        { index: 2, priority: 5, effective_rank: 5 },
+      ]);
+    expect(result.summary).toMatchObject({ total: 3, succeeded: 3, failed: 0 });
+  });
+
+  it('ranks an unset priority as 5 when another lineage sets one', async () => {
+    const events: Array<Record<string, unknown>> = [];
+    const gated = makeGatedWorker();
+    const priorities: Array<number | null> = [null, 0, null];
+    const run = runCappedPool({
+      items: [{ label: 'a' }, { label: 'b' }, { label: 'c' }],
+      concurrency: 1,
+      worker: gated.worker,
+      priorityOf: (_item, index) => priorities[index] ?? null,
+      nowMs: () => 0,
+      onEvent: (event) => events.push(event),
+    });
+
+    await flush();
+    expect(gated.inFlight()).toEqual(['b']);
+    gated.release('b');
+    await flush();
+    expect(gated.inFlight()).toEqual(['a']);
+    gated.release('a');
+    await flush();
+    expect(gated.inFlight()).toEqual(['c']);
+    gated.release('c');
+
+    await run;
+    expect(gated.entered()).toEqual(['b', 'a', 'c']);
+    // The pick that started b ran in rank mode, so its started row records the priority
+    // and the rank it won with; the later plain-path picks carry neither.
+    const startedForB = events.find((event) => event.event === 'started' && event.label === 'b');
+    expect(startedForB).toMatchObject({ priority: 0, effective_rank: 0 });
+    const startedForA = events.find((event) => event.event === 'started' && event.label === 'a');
+    expect(startedForA).not.toHaveProperty('effective_rank');
+  });
+
+  it('floors every aged rank to 0 after nine age-up windows so index order decides', async () => {
+    const ageUpMs = 1_000;
+    let clockReads = 0;
+    // The pool reads the clock once when it queues the items and again when it picks a
+    // slot, so the first read fixes the enqueue instant and every later read is nine
+    // windows on: priority 9 at index 0 and priority 2 at index 1 both floor to rank 0.
+    const nowMs = () => {
+      clockReads += 1;
+      return clockReads === 1 ? 0 : 9 * ageUpMs;
+    };
+    const gated = makeGatedWorker();
+    const priorities = [9, 2];
+    const run = runCappedPool({
+      items: [{ label: 'a' }, { label: 'b' }],
+      concurrency: 1,
+      worker: gated.worker,
+      priorityOf: (_item, index) => priorities[index],
+      ageUpMs,
+      nowMs,
+    });
+
+    await flush();
+    expect(gated.inFlight()).toEqual(['a']);
+    gated.release('a');
+    await flush();
+    expect(gated.inFlight()).toEqual(['b']);
+    gated.release('b');
+
+    await run;
+    expect(gated.entered()).toEqual(['a', 'b']);
+  });
+
+  it('keeps the first enqueue time when a failed entry is requeued for a retry', async () => {
+    const ageUpMs = 1_000;
+    let clockMs = 0;
+    const calls: string[] = [];
+    const events: Array<Record<string, unknown>> = [];
+    const run = runCappedPool({
+      items: [{ label: 'a' }, { label: 'b' }],
+      concurrency: 1,
+      maxRetries: 1,
+      priorityOf: () => 4,
+      ageUpMs,
+      nowMs: () => clockMs,
+      worker: async (item: { label: string }) => {
+        calls.push(item.label);
+        if (item.label === 'a' && calls.filter((label) => label === 'a').length === 1) {
+          // Three windows pass inside the first attempt, so the retried entry ages from
+          // its original enqueue instant instead of restarting its wait at rank 4.
+          clockMs = 3 * ageUpMs;
+          const error = new Error('temporary timeout') as Error & { timedOut?: boolean };
+          error.timedOut = true;
+          throw error;
+        }
+        return { label: item.label };
+      },
+      onEvent: (event) => events.push(event),
+    });
+
+    const result = await run;
+    expect(calls).toEqual(['a', 'a', 'b']);
+    expect(events
+      .filter((event) => event.event === 'started' && event.label === 'a')
+      .map((event) => event.effective_rank))
+      .toEqual([4, 1]);
+    expect(result.summary).toMatchObject({ total: 2, succeeded: 2, failed: 0 });
+  });
+
+  it('breaks an equal-rank tie by item index rather than queue position', async () => {
+    const calls: string[] = [];
+    const run = runCappedPool({
+      items: [{ label: 'a' }, { label: 'b' }],
+      concurrency: 1,
+      maxRetries: 1,
+      priorityOf: () => 3,
+      nowMs: () => 0,
+      worker: async (item: { label: string }) => {
+        calls.push(item.label);
+        if (item.label === 'a' && calls.filter((label) => label === 'a').length === 1) {
+          const error = new Error('temporary timeout') as Error & { timedOut?: boolean };
+          error.timedOut = true;
+          throw error;
+        }
+        return { label: item.label };
+      },
+    });
+
+    const result = await run;
+    // The retried entry sits at the queue tail, so only the index tie-break can pick it
+    // before the untouched sibling that shares its rank.
+    expect(calls).toEqual(['a', 'a', 'b']);
+    expect(result.summary).toMatchObject({ total: 2, succeeded: 2, failed: 0 });
   });
 
   it('emits started + completed/failed ledger events per item', async () => {
@@ -896,6 +1189,86 @@ describe('runCappedPool', () => {
     expect(events.filter((event) => event.event === 'retry_scheduled')).toHaveLength(2);
   });
 
+  it('requeues a preempted attempt without spending a retry and succeeds on its next turn', async () => {
+    const events: Array<Record<string, unknown>> = [];
+    let calls = 0;
+    const result = await runCappedPool({
+      items: [{ label: 'paused' }],
+      concurrency: 1,
+      maxRetries: 1,
+      worker: async () => {
+        calls += 1;
+        return calls === 1 ? { preempted: true } : { ok: true };
+      },
+      onEvent: (event) => events.push(event),
+    });
+
+    expect(result.results[0]).toMatchObject({
+      status: 'fulfilled',
+      retry_attempts: 0,
+      output: { ok: true },
+    });
+    expect(calls).toBe(2);
+    expect(events.filter((event) => event.event === 'preempted')).toEqual([
+      expect.objectContaining({ label: 'paused', index: 0, attempt: 1, terminal: false }),
+    ]);
+    expect(events.filter((event) => event.event === 'retry_scheduled')).toEqual([]);
+    expect(result.summary).toMatchObject({ total: 1, succeeded: 1, failed: 0, preempted: 1 });
+  });
+
+  it('counts one lineage preempted twice as one preempted lineage', async () => {
+    const events: Array<Record<string, unknown>> = [];
+    let calls = 0;
+    const result = await runCappedPool({
+      items: [{ label: 'paused-twice' }],
+      concurrency: 1,
+      worker: async () => {
+        calls += 1;
+        return calls <= 2 ? { preempted: true } : { ok: true };
+      },
+      onEvent: (event) => events.push(event),
+    });
+
+    expect(calls).toBe(3);
+    expect(events.filter((event) => event.event === 'preempted')).toHaveLength(2);
+    expect(result.summary).toMatchObject({ total: 1, succeeded: 1, failed: 0, preempted: 1 });
+  });
+
+  it('settles a lineage rejected once its preempt requeues pass the cap', async () => {
+    const events: Array<Record<string, unknown>> = [];
+    let calls = 0;
+    const result = await runCappedPool({
+      items: [{ label: 'always-paused' }],
+      concurrency: 1,
+      maxRetries: 5,
+      worker: async () => {
+        calls += 1;
+        return { preempted: true };
+      },
+      onEvent: (event) => events.push(event),
+    });
+
+    // Three requeues then a rejected settlement: a worker that never stops preempting has
+    // made no progress, so the run has to end rather than requeue it for the rest of the day.
+    expect(calls).toBe(4);
+    expect(events.filter((event) => event.event === 'preempted')).toHaveLength(3);
+    expect(result.results[0]).toMatchObject({
+      status: 'rejected',
+      retry_attempts: 0,
+      error: { message: expect.stringContaining('requeue cap'), failure_class: 'exit' },
+    });
+    expect(result.summary).toMatchObject({
+      total: 1,
+      succeeded: 0,
+      failed: 1,
+      all_failed: true,
+      // The lineage was preempted and requeued three times before the cap rejected it, so it
+      // counts once as preempted and once as the failure it ended on.
+      preempted: 1,
+    });
+    expect(result.summary.failure_classes.exit).toBe(1);
+  });
+
   it('does not retry unknown or fatal exit failures', async () => {
     let calls = 0;
     const result = await runCappedPool({
@@ -1008,6 +1381,27 @@ describe('runCappedPool', () => {
     ], { isAlive: () => false })).toEqual([
       { label: 'open', index: null, started_at_iso: '2026-06-19T00:00:02.000Z' },
     ]);
+  });
+
+  it('treats a preempted row as closing the attempt with no orphan and no retry charge', () => {
+    // A preempted attempt stopped at its pause point with its work kept and went back to
+    // the queue, so restart readers must leave it closed: an orphan row here would charge
+    // the resumed attempt a retry it never failed.
+    const dir = freshTmpDir();
+    const ledger = join(dir, 'orchestration-status.log');
+    appendStatusLedger(ledger, { event: 'started', label: 'paused-event', index: 0, at: '2026-06-19T00:00:00.000Z' });
+    appendStatusLedger(ledger, { event: 'spawned', label: 'paused-event', attempt: 1, pid: 999991, at: '2026-06-19T00:00:01.000Z' });
+    appendStatusLedger(ledger, { event: 'preempted', label: 'paused-event', index: 0, attempt: 1, at: '2026-06-19T00:00:02.000Z' });
+    appendStatusLedger(ledger, { event: 'started', label: 'paused-status', index: 1, at: '2026-06-19T00:00:03.000Z' });
+    appendStatusLedger(ledger, { event: 'spawned', label: 'paused-status', attempt: 1, pid: 999992, at: '2026-06-19T00:00:04.000Z' });
+    appendStatusLedger(ledger, { label: 'paused-status', index: 1, status: 'preempted', at: '2026-06-19T00:00:05.000Z' });
+
+    const rows = readFileSync(ledger, 'utf8').trim().split('\n').map((line) => JSON.parse(line));
+    // Both rows answer as alive, so only the preempted row can keep them out of the live set.
+    expect(detectLiveLineages(rows, { isAlive: () => true })).toEqual([]);
+    expect(markOrphanedLineages(ledger, { isAlive: () => false, now: () => '2026-06-19T00:00:06.000Z' })).toEqual([]);
+    expect(readRetryCountsFromLedger(ledger)).toEqual({});
+    expect(rows.filter((row) => row.event === 'orphan_requeued')).toEqual([]);
   });
 
   it('throws on invalid items or worker', () => {

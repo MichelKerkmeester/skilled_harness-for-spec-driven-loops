@@ -1,0 +1,55 @@
+{
+  "name": "deep-loop-sweep",
+  "version": "1.0.0.0",
+  "summary": "A cron bot that starts a fresh deep research or deep review run on a bound spec folder every fire, using the bots schedule for the firing and the deep loop for the work.",
+  "parameters": [
+    {
+      "name": "bot_id",
+      "prompt": "Bot id: lowercase letters, digits and hyphens",
+      "required": true
+    },
+    {
+      "name": "mode",
+      "prompt": "Which deep command each fire runs: research or review",
+      "required": false
+    },
+    {
+      "name": "topic_or_target",
+      "prompt": "The research topic or the review target the run starts on; the command refuses to start without one",
+      "required": true
+    },
+    {
+      "name": "spec_folder",
+      "prompt": "The spec folder the run is bound to, relative to the repository root",
+      "required": true
+    },
+    {
+      "name": "schedule",
+      "prompt": "When it runs, as a five-field cron expression that fires at most every 15 minutes",
+      "required": false
+    },
+    {
+      "name": "max_iterations",
+      "prompt": "The iteration cap of each scheduled run, kept small because every fire starts a new one",
+      "required": false
+    }
+  ],
+  "defaults": {
+    "mode": "research",
+    "schedule": "0 3 * * *",
+    "max_iterations": "3"
+  },
+  "samples": {
+    "bot_id": "deep-loop-sweep",
+    "mode": "research",
+    "topic_or_target": "deep-loop run scheduling",
+    "spec_folder": "specs/my-track/001-my-packet",
+    "schedule": "0 3 * * *",
+    "max_iterations": "3"
+  },
+  "commands": [
+    "bots schedule install {{bot_id}}",
+    "bots enable {{bot_id}}",
+    "bots run {{bot_id}}"
+  ]
+}

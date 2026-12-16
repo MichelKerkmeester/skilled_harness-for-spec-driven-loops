@@ -3,7 +3,7 @@ name: deep-research
 description: "Autonomous deep-research loop: iterative investigation, externalized state, convergence detection, fresh context per pass."
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob, Task, WebFetch]
 argument-hint: "[topic] [:auto|:confirm] [--max-iterations=N] [--convergence=N] [--depth-mode=default|expansive] [--extend=N]"
-version: 1.16.0.0
+version: 1.16.1.0
 ---
 
 # Autonomous Deep Research Loop
@@ -52,7 +52,7 @@ Use deep-research for multi-round technical investigation, source triangulation,
 
 ## 2. SMART ROUTING
 
-The `system-deep-loop` hub routes the `research` mode here: the request names autoresearch, a deep research loop, iterative investigation, research convergence or a research state packet, and the hub's `research` signal selects this packet.
+The `system-deep-loop` hub routes the `research` mode here: the request names autoresearch, autonomous research, a deep research loop, iterative investigation, research convergence, a research state packet or a citation quote, and the hub's `research` signal selects this packet.
 `/deep:research:auto` or `/deep:research:confirm` is the entry, and the command YAML owns state, dispatch, convergence and synthesis.
 
 `references/guides/quick-reference.md` loads first on every invocation.
@@ -107,7 +107,7 @@ Do not invoke the same CLI from within itself, and do not assume auth propagates
 
 The executor kinds are the `EXECUTOR_KINDS` array in `runtime/lib/deep-loop/executor-config.ts`.
 The research YAML carries an inline branch for every kind. `native` dispatches the `@deep-research` agent.
-`cli-codex`, `cli-claude-code`, `cli-opencode`, `cli-cursor`, `cli-devin`, `cli-pi`, `cli-deepseek-harness` and `cli-mistral-vibe` each run one iteration through `runtime/scripts/dispatch-iteration.cjs`, and the last two also pass `--spec-folder`.
+`cli-codex`, `cli-claude-code`, `cli-opencode`, `cli-pi` and `cli-mistral-vibe` each run one iteration through `runtime/scripts/dispatch-iteration.cjs`; Vibe also passes `--spec-folder`.
 Flag compatibility remains in [loop-protocol.md §3](references/protocol/loop-protocol.md).
 
 Executor invariants:
@@ -164,7 +164,7 @@ Child-phase and sub-phase targets use **flat-first** placement: a first run with
 A `pt-NN` subfolder (`{basename(spec_folder)}-pt-{NN}`) is allocated only when prior content already exists for a non-matching target, which avoids the unnecessary `pt-01` wrapper on first runs.
 Worked examples, the ownership model and the file-protection table live in [state-format.md §2](references/state/state-format.md).
 
-State files include `deep-research-config.json`, `deep-research-state.jsonl`, `deep-research-strategy.md`, `findings-registry.json`, `deep-research-dashboard.md`, `.deep-research-pause`, `.deep-research.lock`, `resource-map.md`, `research.md`, and `iterations/iteration-NNN.md`, plus `frontier-nodes.jsonl`, `frontier-seed.json`, `frontier-focus.txt` and `frontier-graph-events.json` on an expansive run.
+State files include `deep-research-config.json`, `deep-research-state.jsonl`, `deep-research-state.index.json`, `deep-research-strategy.md`, `findings-registry.json`, `deep-research-dashboard.md`, `.deep-research-pause`, `.deep-research.lock`, `resource-map.md`, `research.md`, and `iterations/iteration-NNN.md`, plus `frontier-nodes.jsonl`, `frontier-seed.json`, `frontier-focus.txt` and `frontier-graph-events.json` on an expansive run.
 
 ### Core Innovation: Fresh Context Per Iteration
 

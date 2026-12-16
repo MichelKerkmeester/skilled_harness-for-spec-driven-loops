@@ -7,7 +7,7 @@ trigger_phrases:
   - "doctor deep-loop"
 importance_tier: normal
 contextType: implementation
-version: 1.4.5.0
+version: 1.4.6.0
 ---
 
 # Deep Loop Runtime Integration Points
@@ -154,7 +154,7 @@ The following consumers were surfaced by a deep-research audit and were absent f
 | # | Consumer | Path | Integration Shape |
 |---|----------|------|-------------------|
 | 3 | `/doctor:deep-loop` route manifest | `.skilled/commands/doctor/_routes.yaml:58-74` | Deep-loop entry has 3 `script_invocations` and 4 `trigger_phrases`. All three calls use `--read-only` |
-| 6 | Legacy MCP server READMEs | `.skilled/skills/system-spec-kit/runtime/lib/deep-loop/README.md:25-68` + `.../handlers/coverage-graph/README.md` | Original-location stubs documenting the runtime move |
+| 6 | Runtime library docs | `.skilled/skills/system-deep-loop/runtime/lib/README.md` + `.skilled/skills/system-deep-loop/runtime/lib/coverage-graph/README.md` | Domain index and per-domain doc for `deep-loop/` and `coverage-graph/`, which replaced the MCP server stubs |
 
 ### Note: cross-package test discovery
 

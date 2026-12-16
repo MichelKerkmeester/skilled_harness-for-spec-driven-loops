@@ -45,14 +45,29 @@ function makeTempRoots(t) {
 
 test('git status disables fsmonitor and bounds the call with a timeout', () => {
   gitCalls.length = 0;
-  gitOutcome = '?? a.txt\n';
+  gitOutcome = '?? a.txt\0';
   const paths = bench.gitStatusPaths('/tmp/some-repo');
   assert.deepEqual(paths, ['a.txt']);
   assert.equal(gitCalls.length, 1);
   assert.equal(gitCalls[0].file, 'git');
   assert.deepEqual(gitCalls[0].argv.slice(0, 2), ['-c', 'core.fsmonitor=false']);
-  assert.deepEqual(gitCalls[0].argv, ['-c', 'core.fsmonitor=false', '-C', '/tmp/some-repo', 'status', '--porcelain']);
+  assert.deepEqual(gitCalls[0].argv, [
+    '-c', 'core.fsmonitor=false',
+    '-C', '/tmp/some-repo',
+    'status',
+    '--porcelain',
+    '-z',
+    '--no-renames',
+    '--untracked-files=all',
+    '--ignored=matching',
+  ]);
   assert.equal(gitCalls[0].options.timeout, 20000);
+});
+
+test('git status -z keeps rename sides and non-ASCII paths literal', () => {
+  gitCalls.length = 0;
+  gitOutcome = 'A  new.txt\0D  old.txt\0?? café.txt\0';
+  assert.deepEqual(bench.gitStatusPaths('/tmp/some-repo'), ['new.txt', 'old.txt', 'café.txt']);
 });
 
 test('a failed git status returns null rather than an empty list', () => {

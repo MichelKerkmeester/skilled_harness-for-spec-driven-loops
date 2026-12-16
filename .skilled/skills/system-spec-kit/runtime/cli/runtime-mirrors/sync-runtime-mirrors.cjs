@@ -2,7 +2,7 @@
 // MODULE: Sync Runtime Mirrors
 // ───────────────────────────────────────────────────────────────────
 //
-// Claude, Cursor, Devin and OpenCode discover agents and commands by file convention,
+// Claude and OpenCode discover agents and commands by file convention,
 // each at its own path and in its own shape. Rather than fork the content, every
 // entry is a symlink back to one canonical file, so a mirror cannot drift from
 // what it mirrors. This script owns those symlink trees.
@@ -37,16 +37,6 @@ const EXCLUDED_COMMAND_DIRS = new Set(['assets', 'scripts', 'fixtures']);
 // named skill.md, in any capitalisation, turn its folder into one skill that
 // hides the other commands, so no command file may carry that name.
 
-// Cursor and Devin parse the Claude agent dialect (`tools:`), not OpenCode's
-// `permission:` block, so agents deliberately source from .claude/agents.
-// Commands have no dialect split and source from .skilled directly.
-const CLAUDE_AGENTS = '.claude/agents';
-
-// Agents that exist only because Claude Code resolves a subagent by exact name and
-// lets a user or project file replace its built-in. No other runtime has that
-// built-in, and a mirrored copy would register a second, unrelated agent there.
-// Keep in step with the same list in the /doctor agent-roster check.
-const CLAUDE_ONLY_AGENTS = new Set(['Explore']);
 const CLAUDE_COMMANDS = '.claude/commands';
 const CANONICAL_COMMANDS = '.skilled/commands';
 // OpenCode reads the canonical tree in its own shape, so it mirrors each top-level
@@ -58,8 +48,6 @@ const REAL_COMMAND_ROOTS = [CLAUDE_COMMANDS, OPENCODE_COMMANDS];
 const HOOK_CONFIGS = [
   { runtime: 'claude', config: '.claude/settings.json', mirror: '.claude/hooks' },
   { runtime: 'codex', config: '.codex/hooks.json', mirror: '.codex/hooks' },
-  { runtime: 'cursor', config: '.cursor/hooks.json', mirror: '.cursor/hooks' },
-  { runtime: 'devin', config: '.devin/hooks.v1.json', mirror: '.devin/hooks' },
 ];
 
 // ───────────────────────────────────────────────────────────────────
@@ -74,18 +62,6 @@ function parseArguments(argv) {
     return { check: true };
   }
   throw new Error('Usage: node sync-runtime-mirrors.cjs [--check]');
-}
-
-function listAgentNames(repoRoot = REPO_ROOT) {
-  const dir = path.join(repoRoot, CLAUDE_AGENTS);
-  if (!fs.existsSync(dir)) {
-    throw new Error(`No canonical agents found at ${CLAUDE_AGENTS}`);
-  }
-  return fs.readdirSync(dir, { withFileTypes: true })
-    .filter((e) => e.isFile() && e.name.endsWith('.md'))
-    .map((e) => e.name.slice(0, -3))
-    .filter((name) => !CLAUDE_ONLY_AGENTS.has(name))
-    .sort();
 }
 
 function listCommandPaths(repoRoot = REPO_ROOT) {
@@ -131,50 +107,6 @@ function listCommandRootEntries(repoRoot = REPO_ROOT) {
     .sort();
 }
 
-// `create/agent.md` -> `create-agent`: both runtimes expose a flat namespace,
-// so the directory separator collapses into the name.
-function toFlatName(relativePath) {
-  return relativePath.replace(/\.md$/, '').split('/').join('-');
-}
-
-// Every path the runtime's own config actually invokes is a path its discovery
-// mirror should expose. Reading the raw text keeps this indifferent to the four
-// mutually incompatible config shapes.
-// DSH loads one plugin bundle whose adapters folder holds a relative link per
-// adapter, the shape .pi/extensions has. Each real adapter lives in the hook
-// library's <concern>/dsh/ folder, or in its owning skill with an index link
-// there, so the expectations derive from those folders and a new adapter needs
-// no list edit. A checkout without the bundle expects no links.
-const DSH_BUNDLE_ENTRY = '.dsh/plugins/repo-guards/index.mjs';
-const DSH_ADAPTERS = '.dsh/plugins/repo-guards/adapters';
-const HOOK_LIBRARY = '.skilled/hooks';
-
-/** The DSH adapter links a checkout's hook library implies, each aimed at its real file. */
-function dshAdapterLinks(repoRoot = REPO_ROOT) {
-  if (!fs.existsSync(path.join(repoRoot, DSH_BUNDLE_ENTRY))) return [];
-  const realRoot = fs.realpathSync(repoRoot);
-  const links = [];
-  for (const concern of fs.readdirSync(path.join(repoRoot, HOOK_LIBRARY), { withFileTypes: true })) {
-    if (!concern.isDirectory()) continue;
-    const dir = path.join(repoRoot, HOOK_LIBRARY, concern.name, 'dsh');
-    if (!fs.existsSync(dir)) continue;
-    for (const name of fs.readdirSync(dir).sort()) {
-      if (!name.endsWith('.mjs') || name.endsWith('.test.mjs')) continue;
-      const entry = path.join(dir, name);
-      // An index link names the skill-owned file; the adapter link aims straight at it.
-      let real;
-      try {
-        real = fs.realpathSync(entry);
-      } catch {
-        real = entry;
-      }
-      const source = path.relative(real.startsWith(realRoot) ? realRoot : repoRoot, real).split(path.sep).join('/');
-      links.push({ tree: 'dsh-adapters', mirror: `${DSH_ADAPTERS}/${name}`, source });
-    }
-  }
-  return links.sort((left, right) => left.mirror.localeCompare(right.mirror));
-}
-
 function hookSourcesFromConfig(configRelative, repoRoot = REPO_ROOT) {
   const absolute = path.join(repoRoot, configRelative);
   if (!fs.existsSync(absolute)) return [];
@@ -187,23 +119,14 @@ function hookSourcesFromConfig(configRelative, repoRoot = REPO_ROOT) {
 /** Derive mirror expectations using the ignore rules of the given repository. */
 function buildExpectedLinks(repoRoot = REPO_ROOT) {
   const links = [];
-  const agents = listAgentNames(repoRoot);
   const commands = listCommandPaths(repoRoot);
-
-  for (const name of agents) {
-    const source = `${CLAUDE_AGENTS}/${name}.md`;
-    links.push({ tree: 'cursor-agents', mirror: `.cursor/agents/${name}.md`, source });
-    links.push({ tree: 'devin-agents', mirror: `.devin/agents/${name}/AGENT.md`, source });
-  }
 
   for (const relativePath of commands) {
     // Runtime-exclusive commands (the goal triggers) are not cross-mirrored; each
     // runtime carries only its own hand-authored native command instead.
     if (isCanonicalMirrorExcluded(relativePath)) continue;
     const source = `${CANONICAL_COMMANDS}/${relativePath}`;
-    const flat = toFlatName(relativePath);
     links.push({ tree: 'claude-commands', mirror: `${CLAUDE_COMMANDS}/${relativePath}`, source });
-    links.push({ tree: 'cursor-commands', mirror: `.cursor/commands/${flat}.md`, source });
   }
 
   for (const name of listCommandRootEntries(repoRoot)) {
@@ -215,8 +138,6 @@ function buildExpectedLinks(repoRoot = REPO_ROOT) {
       links.push({ tree: `${runtime}-hooks`, mirror: `${mirror}/${path.posix.basename(source)}`, source });
     }
   }
-
-  links.push(...dshAdapterLinks(repoRoot));
 
   if (links.length === 0) throw new Error('No expected mirrors were derived');
   return links;
@@ -233,8 +154,7 @@ function expectedTarget(mirrorRelative, sourceRelative, repoRoot = REPO_ROOT) {
 /**
  * Count the commands each runtime actually shows. Claude Code resolves a folder
  * holding a file named skill.md, in any capitalisation, as one skill, so its
- * siblings disappear. Cursor reads every command under a flat name, so nothing
- * is hidden there.
+ * siblings disappear.
  */
 function commandVisibility(expectedLinks) {
   const folders = new Map();
@@ -254,7 +174,7 @@ function commandVisibility(expectedLinks) {
     const hidesSiblings = names.some((name) => name.toLowerCase() === 'skill.md');
     visible += hidesSiblings ? 1 : names.length;
   }
-  return { claude: { visible, total }, cursor: { visible: total, total } };
+  return { claude: { visible, total } };
 }
 
 /** Folders where a file named skill.md, in any capitalisation, hides the folder's other commands from Claude Code. */
@@ -325,33 +245,12 @@ function findOrphans(expectedLinks, repoRoot = REPO_ROOT) {
       // A local-* entry is private to one checkout and git-ignored, so it is neither
       // drift nor an orphan to prune.
       if (entry.name.startsWith('local-')) continue;
-      // Nested trees (devin) hold one dir per item; flat trees hold files/symlinks.
+      // Runtime trees may hold directories for native entries; their files are not mirrors.
       if (entry.isDirectory()) continue;
       // A runtime's own hand-authored native command is deliberately not a mirror.
       if (isRuntimeNativeCommand(dir, entry.name)) continue;
       const mirror = path.posix.join(dir, entry.name);
       if (!names.has(entry.name) && !isGitIgnored(mirror, repoRoot)) orphans.push(mirror);
-    }
-  }
-
-  // Devin nests each item in its own directory, so an orphan there is a whole dir.
-  for (const parent of ['.devin/agents', '.devin/skills']) {
-    const absoluteParent = path.join(repoRoot, parent);
-    if (!fs.existsSync(absoluteParent)) continue;
-    // A parent that is itself a symlink points at a canonical tree, not a mirror
-    // tree; pruning through it would delete the canonical files.
-    if (fs.lstatSync(absoluteParent).isSymbolicLink()) continue;
-    const leaf = parent.endsWith('agents') ? 'AGENT.md' : 'SKILL.md';
-    const wanted = new Set(
-      expectedLinks
-        .filter((l) => l.mirror.startsWith(`${parent}/`))
-        .map((l) => l.mirror.split('/')[2]),
-    );
-    for (const entry of fs.readdirSync(absoluteParent, { withFileTypes: true })) {
-      if (!entry.isDirectory() || entry.name.startsWith('.')) continue;
-      // A hand-authored native skill in this tree is not a mirror.
-      if (isRuntimeNativeCommand(parent, entry.name)) continue;
-      if (!wanted.has(entry.name)) orphans.push(`${parent}/${entry.name}/${leaf}`);
     }
   }
 
@@ -392,7 +291,7 @@ function checkMirrors(expectedLinks, repoRoot = REPO_ROOT) {
 
   const visibility = commandVisibility(expectedLinks);
   const trees = new Set(expectedLinks.map((l) => l.tree));
-  console.log(`[runtime-mirror-sync] visibility claude ${visibility.claude.visible}/${visibility.claude.total}, cursor ${visibility.cursor.visible}/${visibility.cursor.total}`);
+  console.log(`[runtime-mirror-sync] visibility claude ${visibility.claude.visible}/${visibility.claude.total}`);
   console.log(`[runtime-mirror-sync] PASS: ${expectedLinks.length} mirrors across ${trees.size} trees are in sync.`);
   return true;
 }
@@ -429,11 +328,6 @@ function writeMirrors(expectedLinks, repoRoot = REPO_ROOT) {
   for (const orphan of findOrphans(expectedLinks, repoRoot)) {
     const absolute = path.join(repoRoot, orphan);
     fs.rmSync(absolute, { force: true });
-    // Devin's per-item directory is meaningless once its only entry is gone.
-    const parent = path.dirname(absolute);
-    if (/\.devin\/(agents|skills)\//.test(orphan) && fs.existsSync(parent) && fs.readdirSync(parent).length === 0) {
-      fs.rmdirSync(parent);
-    }
     removed += 1;
   }
 
@@ -463,4 +357,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { buildExpectedLinks, checkMirrors, collapseDrift, commandVisibility, dshAdapterLinks, findOrphans, writeMirrors };
+module.exports = { buildExpectedLinks, checkMirrors, collapseDrift, commandVisibility, findOrphans, writeMirrors };

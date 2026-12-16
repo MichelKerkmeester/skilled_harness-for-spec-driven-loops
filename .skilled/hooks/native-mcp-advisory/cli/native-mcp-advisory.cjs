@@ -18,12 +18,10 @@ const path = require('node:path');
 // 2. CONSTANTS
 // ─────────────────────────────────────────────────────────────────────────────
 
-const RUNTIMES = new Set(['claude', 'codex', 'cursor', 'devin', 'pi', 'opencode']);
+const RUNTIMES = new Set(['claude', 'codex', 'pi', 'opencode']);
 const PROJECT_ROOT_ENV = Object.freeze({
   claude: 'CLAUDE_PROJECT_DIR',
   codex: 'CODEX_PROJECT_DIR',
-  cursor: 'CURSOR_PROJECT_DIR',
-  devin: 'DEVIN_PROJECT_DIR',
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -52,11 +50,8 @@ function resolveRepoRoot(runtime, env) {
 }
 
 function responseFor(runtime, text) {
-  if (runtime === 'cursor') {
-    return text ? { permission: 'allow', agent_message: text } : { permission: 'allow' };
-  }
   if (!text) return null;
-  if (runtime === 'codex' || runtime === 'devin') {
+  if (runtime === 'codex') {
     return {
       hookSpecificOutput: {
         hookEventName: 'SessionStart',

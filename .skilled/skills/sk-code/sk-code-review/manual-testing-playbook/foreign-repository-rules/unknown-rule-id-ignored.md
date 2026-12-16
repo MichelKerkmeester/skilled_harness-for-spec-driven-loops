@@ -1,7 +1,7 @@
 ---
 title: "CR-035 -- Repository rule naming no review rule is ignored"
 description: "This scenario validates the Ignored outcome of the rule-override contract for `CR-035`. It focuses on a repository checklist whose override row names a rule id that parses but matches no review lens, floor or hygiene rule, and on the review recording it under Ignored rather than applying or refusing it."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # CR-035 -- Repository rule naming no review rule is ignored
@@ -84,7 +84,7 @@ cat > "$SCRATCH/.skilled/skills/sk-code/sk-code-quality/repository/quality.json"
   ]
 }
 JSON
-mkdir -p "$SCRATCH/.devin/skills" && cp -R "$HUB" "$SCRATCH/.devin/skills/sk-code"
+mkdir -p "$SCRATCH/.opencode/skills" && cp -R "$HUB" "$SCRATCH/.opencode/skills/sk-code"
 echo "$SCRATCH"
 ```
 

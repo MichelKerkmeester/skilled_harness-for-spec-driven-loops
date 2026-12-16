@@ -6,14 +6,14 @@ trigger_phrases:
   - "research.md allowed write"
   - "Recommended Next Focus heading"
   - "research prompt pack"
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # Research prompt pack contract
 
 ## 1. OVERVIEW
 
-The research prompt pack is the rendered per-iteration instruction set for research runs. It matches the research agent definition on two points: a conditional allowed write for the run's `research/research.md`, and the `Recommended Next Focus` heading that the reducer parses to choose the next focus.
+The research prompt pack is the rendered per-iteration instruction set for research runs. It matches the research agent definition on two points: a conditional allowed write for the run's `research/research.md`, and the `Recommended Next Focus` heading that the reducer parses to choose the next focus. A third contract point ties the pack to the strategy the reducer writes: one CONSTRAINTS line sends the leaf to the strategy's `SOURCES ALREADY READ` and `CONFIRMED CLAIMS` sections before it reads a source again or re-proves a claim.
 
 ---
 
@@ -27,9 +27,13 @@ The pack's allowed-write list carries the run's `research/research.md` as one co
 
 The pack names the `Recommended Next Focus` heading, the heading the reducer reads from the latest leaf when it derives the next focus. The heading is part of the contract the reducer depends on.
 
+### Sources And Claims Constraint
+
+One CONSTRAINTS line tells the leaf to check `SOURCES ALREADY READ` and `CONFIRMED CLAIMS` in the strategy file before it re-reads a source or re-proves a claim, and to skip work an earlier iteration already covered unless the current focus needs a different part of it. The reducer writes both sections, so the line stops the leaf repeating a read or a confirmation the run already holds.
+
 ### Rendering
 
-`runtime/lib/deep-loop/prompt-pack.ts` renders the pack by plain token substitution and throws on a missing variable. The conditional entry is carried in the template text, so the command YAMLs need no new render variable.
+`runtime/lib/deep-loop/prompt-pack.ts` renders the pack by token substitution and throws on a missing variable. The research `render_prompt_pack` step in `.skilled/commands/deep/assets/deep-research.yaml` passes an `options.budget` for the `## STATE` section. Under the budget the render is byte-identical to a render with no budget. Over it, the renderer drops whole lines from the end of the `last_3_summaries`, `carried_forward_open_questions` and `state_summary` variables in that order, never a line that starts with a must-keep marker, and ends the section with one `[prompt budget]` line that names the byte change, the line count and the cut variables, adding the whole-prompt note when the whole render is still over its own budget. That line is the record of the trimmed content and the only trace a cut leaves in the prompt file. The conditional entry is carried in the template text, so the command YAMLs need no new render variable.
 
 ---
 
@@ -39,15 +43,16 @@ The pack names the `Recommended Next Focus` heading, the heading the reducer rea
 
 | File | Layer | Role |
 |---|---|---|
-| `.skilled/skills/system-deep-loop/deep-research/assets/prompt-pack-iteration.md.tmpl` | Template | Carries the conditional allowed-write entry for `research.md`. |
-| `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/prompt-pack.ts` | Shared | Renders the pack by token substitution. |
+| `.skilled/skills/system-deep-loop/deep-research/assets/prompt-pack-iteration.md.tmpl` | Template | Carries the conditional allowed-write entry for `research.md` and the sources-and-claims constraint line. |
+| `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/prompt-pack.ts` | Shared | Renders the pack by token substitution and trims the budgeted `## STATE` section. |
+| `.skilled/commands/deep/assets/deep-research.yaml` | Command workflow | The `render_prompt_pack` step's `budget` block, passed to the renderer as `options.budget`. |
 | `.skilled/agents/deep-research.md` | Agent contract | The rule the rendered pack must match. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-deep-loop/runtime/tests/unit/prompt-pack.vitest.ts` | Vitest | Rendered-pack case for the research write entry and the agent and pack lockstep case. |
+| `.skilled/skills/system-deep-loop/runtime/tests/unit/prompt-pack.vitest.ts` | Vitest | Rendered-pack case for the research write entry, the agent and pack lockstep case, and the prompt budget cases. |
 | `.skilled/skills/system-deep-loop/runtime/manual-testing-playbook/prompt-rendering/research-prompt-pack-contract.md` | Manual playbook | DLR-060: the conditional research.md write path and the Recommended Next Focus heading. |
 
 ---

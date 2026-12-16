@@ -388,7 +388,7 @@ expected_leaf_resources:
     leaf_resource_id: references/scope-and-exemptions.md
   - workflow_mode: sk-create-with-human-voice
     leaf_resource_id: references/scoring-and-verification.md
-version: 2.1.2.0
+version: 2.1.3.0
 ---
 
 # SD-015: Max-Load Token Cost (Ceiling)
@@ -474,7 +474,7 @@ The legacy machine-readable router in `../../ROUTER.md` declares the `FULL_INVEN
 If the ceiling is ever measured, run it on:
 
 - **cli-opencode (gpt-5.5/high/fast)**: stress-tests context window; record peak input tokens.
-- **cli-opencode (opencode-go/deepseek-v4-pro)**: may truncate output; record peak input tokens.
+- **cli-opencode (opencode-go/deepseek-v4.1-flash)**: may truncate output; record peak input tokens.
 
 **Ceiling Measurement (only where fan-out exists)**
 

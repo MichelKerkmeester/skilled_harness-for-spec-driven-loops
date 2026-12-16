@@ -1,7 +1,7 @@
 ---
 title: "BOT-089 -- A failed send's line returns only to the conversation it was sent from"
 description: "This scenario proves that a chat line whose run fails after the operator moved to another conversation of the same bot goes into no draft there, the resend key stays with the originating conversation, `Up` still recalls the line from the bot's history and both conversation files keep what each send appended."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-089 -- A failed send's line returns only to the conversation it was sent from
@@ -14,7 +14,7 @@ This document is the execution contract for `BOT-089`. It names the send, the ke
 
 The operator builds the release binary and makes a throwaway world holding one chat bot, `pb-chat`, with a second named conversation, `side`, seeded by one CLI send before the screen opens. The screen opens on the Chat tab on `pb-chat`'s own conversation. The operator types `run the report` and presses `Enter`, waits for the run to fail, then moves to conversation `side` through the command menu. The line was written for `pb-chat`'s own conversation, so it must not land in the composer on `side`, where the next `Enter` would send it to a conversation it was never written for. The notice row still names the failure, and `Up` still recalls the line, because the composer history belongs to the bot.
 
-The scenario runs twice, once per executor variant. The stub variant writes a stand-in `codex` that sleeps four seconds and exits 1. The external variant makes `pb-chat` a `cli-pi` bot on `glm-5.3-flash` with a four second budget and a prompt that asks for a long answer, so the real run is stopped by its own timeout and fails.
+The scenario runs twice, once per executor variant. The stub variant writes a stand-in `codex` that sleeps four seconds and exits 1. The external variant makes `pb-chat` a `cli-pi` bot on `opencode-go/deepseek-v4.1-flash` with a four second budget and a prompt that asks for a long answer, so the real run is stopped by its own timeout and fails.
 
 ### Why This Matters
 
@@ -44,7 +44,7 @@ Before this fix the send's reply named only its bot, so a failed line came back 
 
 > **No live state.** The world holds one chat bot of its own under a throwaway folder, with its own state root, so nothing here touches the operator's own bots or conversations. The identity is `local/bots-playbook`.
 
-> **Two executor variants.** Set `VARIANT=stub` for the stand-in that sleeps and exits 1, or `VARIANT=external` for a real `pi` run on llmgateway `glm-5.3-flash`, which its four second budget stops. The external variant needs the `pi` CLI logged in to llmgateway and network access.
+> **Two executor variants.** Set `VARIANT=stub` for the stand-in that sleeps and exits 1, or `VARIANT=external` for a real `pi` run on opencode-go `deepseek-v4.1-flash`, which its four second budget stops. The external variant needs the `pi` CLI logged in to opencode-go and network access.
 
 > **Wait for the failure, then switch.** The send keeps the composer's keys, where `Esc` is `Esc stop`, so press `Esc` only once the notice row draws, about four seconds after the send. Then `Ctrl+P`, `conv` and `Enter` choose `side`.
 
@@ -67,7 +67,7 @@ git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
 printf '.skilled/skills/.state/*/*\n' > "$W/skilled/.gitignore"
 printf '{"identity": "local/bots-playbook", "stateRoot": "%s", "skilledTree": "%s"}\n' "$W/state" "$W/skilled" > "$W/checkout/bots/config.json"
 if [ "$VARIANT" = external ]; then
-  printf -- '---\nid: pb-chat\ntrigger: {kind: manual}\nruntime: {kind: cli-pi, model: glm-5.3-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {maxIterations: 1, maxDurationMinutes: 5, timeoutSeconds: 4}\n---\nYou are a test chat bot. Answer every message with an essay of at least 800 words. Do not run tools or edit files.\n' > "$W/checkout/bots/pb-chat/BOT.md"
+  printf -- '---\nid: pb-chat\ntrigger: {kind: manual}\nruntime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {maxIterations: 1, maxDurationMinutes: 5, timeoutSeconds: 4}\n---\nYou are a test chat bot. Answer every message with an essay of at least 800 words. Do not run tools or edit files.\n' > "$W/checkout/bots/pb-chat/BOT.md"
   penv() { env SKILLED_BOTS_STATE_ROOT="$W/state" "$@"; }
 else
   printf -- '---\nid: pb-chat\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\ndelivery: local-only\n---\nAnswer the chat.\n' > "$W/checkout/bots/pb-chat/BOT.md"

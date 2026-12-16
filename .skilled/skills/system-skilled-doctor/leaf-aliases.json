@@ -6,18 +6,8 @@
   },
   {
     "workflowMode": "system-skilled-doctor",
-    "leafResourceId": "manual-testing-playbook/doctor-commands/doctor-agents-md-block-devin-quote.md",
-    "diskPath": "manual-testing-playbook/doctor-commands/doctor-agents-md-block-devin-quote.md"
-  },
-  {
-    "workflowMode": "system-skilled-doctor",
     "leafResourceId": "manual-testing-playbook/doctor-commands/doctor-agents-md-check.md",
     "diskPath": "manual-testing-playbook/doctor-commands/doctor-agents-md-check.md"
-  },
-  {
-    "workflowMode": "system-skilled-doctor",
-    "leafResourceId": "manual-testing-playbook/doctor-commands/doctor-agents-md-cursor-mirror-load.md",
-    "diskPath": "manual-testing-playbook/doctor-commands/doctor-agents-md-cursor-mirror-load.md"
   },
   {
     "workflowMode": "system-skilled-doctor",
@@ -63,6 +53,11 @@
     "workflowMode": "system-skilled-doctor",
     "leafResourceId": "manual-testing-playbook/doctor-commands/doctor-deep-loop-scope.md",
     "diskPath": "manual-testing-playbook/doctor-commands/doctor-deep-loop-scope.md"
+  },
+  {
+    "workflowMode": "system-skilled-doctor",
+    "leafResourceId": "manual-testing-playbook/doctor-commands/doctor-env-change-setting-conversation.md",
+    "diskPath": "manual-testing-playbook/doctor-commands/doctor-env-change-setting-conversation.md"
   },
   {
     "workflowMode": "system-skilled-doctor",
@@ -163,6 +158,11 @@
     "workflowMode": "system-skilled-doctor",
     "leafResourceId": "manual-testing-playbook/doctor-commands/doctor-mcp-unknown-flag.md",
     "diskPath": "manual-testing-playbook/doctor-commands/doctor-mcp-unknown-flag.md"
+  },
+  {
+    "workflowMode": "system-skilled-doctor",
+    "leafResourceId": "manual-testing-playbook/doctor-commands/doctor-routing-change-setting-prompt.md",
+    "diskPath": "manual-testing-playbook/doctor-commands/doctor-routing-change-setting-prompt.md"
   },
   {
     "workflowMode": "system-skilled-doctor",

@@ -1,7 +1,7 @@
 ---
 title: "DLR-039 -- Fixed-rate overrun accounting"
 description: "Manual validation scenario for Fixed-rate overrun accounting in the runtime/ skill."
-version: 1.4.1.0
+version: 1.4.2.0
 ---
 
 # DLR-039 -- Fixed-rate overrun accounting
@@ -95,6 +95,6 @@ Fixed-rate overrun accounting matches the documented current reality, the source
 - Feature catalog entry: `feature-catalog/fanout/fixed-rate-overrun-accounting.md`
 - Scenario file path: `manual-testing-playbook/fanout/fixed-rate-overrun-accounting.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
-- Source phase: `.opencode/specs/system-deep-loop/030-deep-loop-improved/002-runtime//010-fixed-rate-overrun-accounting`
+- Source phase: `specs/system-deep-loop/z_archive/024-deep-loop-improved/002-deep-loop-runtime/010-fixed-rate-overrun-accounting`
 - Expected verdict mode: GREEN when current tests and source anchors agree
 - Wall-time estimate: 5-15 min

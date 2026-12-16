@@ -1,0 +1,236 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/004-regeneration-changelog-and-sweep",
+  "spec_folder": "system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation/004-regeneration-changelog-and-sweep",
+  "parent_id": "system-cli-orchestration/runtime-lifecycle/005-cli-devin-cursor-dsh-deprecation",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "regeneration changelog and sweep",
+      "phase 4 regeneration changelog and sweep",
+      "regeneration changelog and sweep plan",
+      "regenerate after devin cursor dsh removal",
+      "regeneration changelog and sweep tasks",
+      "regenerate and record the devin cursor dsh removal",
+      "regeneration changelog and sweep acceptance criteria",
+      "acceptance criteria for the devin cursor dsh regeneration phase",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding"
+    ],
+    "key_topics": [
+      "regeneration",
+      "changelog",
+      "sweep",
+      "phase",
+      "plan",
+      "regenerate",
+      "devin",
+      "cursor",
+      "dsh",
+      "removal",
+      "tasks",
+      "record"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      ".skilled/changelog/skilled/v4.2.2.0.md",
+      ".skilled/skills/system-skilled-bots/changelog/v1.0.1.0.md",
+      ".skilled/skills/sk-prompt/changelog/v4.0.6.0.md",
+      ".skilled/skills/system-spec-kit/runtime/data/trigger-index.json",
+      ".skilled/skills/system-skilled-advisor/runtime/scripts/skill-graph.json",
+      ".skilled/bin/lib/compiled-route-layout.cjs",
+      ".skilled/changelog/skilled/README.md",
+      ".skilled/skills/sk-doc/sk-create-changelog/SKILL.md",
+      ".skilled/skills/system-cli-orchestration/changelog/v2.1.4.0.md",
+      ".skilled/skills/system-spec-kit/changelog/v2.18.1.0.md",
+      ".skilled/skills/system-skilled-advisor/changelog/v2.1.4.0.md",
+      ".skilled/skills/system-cli-orchestration/README.md",
+      ".skilled/skills/system-cli-orchestration/feature-catalog/mistral-vibe-dispatch-mode/mistral-vibe-dispatch-mode.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "v4.2.2.0.md",
+        "kind": "doc",
+        "path": ".skilled/changelog/skilled/v4.2.2.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "v1.0.1.0.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/changelog/v1.0.1.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "v4.0.6.0.md",
+        "kind": "doc",
+        "path": ".skilled/skills/sk-prompt/changelog/v4.0.6.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "trigger-index.json",
+        "kind": "config",
+        "path": ".skilled/skills/system-spec-kit/runtime/data/trigger-index.json",
+        "source": "derived"
+      },
+      {
+        "name": "skill-graph.json",
+        "kind": "config",
+        "path": ".skilled/skills/system-skilled-advisor/runtime/scripts/skill-graph.json",
+        "source": "derived"
+      },
+      {
+        "name": "compiled-route-layout.cjs",
+        "kind": "file",
+        "path": ".skilled/bin/lib/compiled-route-layout.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": ".skilled/changelog/skilled/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "SKILL.md",
+        "kind": "doc",
+        "path": ".skilled/skills/sk-doc/sk-create-changelog/SKILL.md",
+        "source": "derived"
+      },
+      {
+        "name": "v2.1.4.0.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-cli-orchestration/changelog/v2.1.4.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "v2.18.1.0.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-spec-kit/changelog/v2.18.1.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "mistral-vibe-dispatch-mode.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-cli-orchestration/feature-catalog/mistral-vibe-dispatch-mode/mistral-vibe-dispatch-mode.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement After",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "After the source edits, the derived layers still describe the removed integrations",
+    "created_at": "2026-12-13T12:55:34Z",
+    "last_save_at": "2026-12-14T11:15:31.947Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:c90829c3d27a9f7035504ae8e6187077333ad3d1991c2ad9bcbfb48eefc8fe64",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "669edbcf57d665103535af39c86ae4c311b66564d3357d95914623426387c0b8",
+      "plan.md": "1bd6ae48dca36b98019e4318b2fe51eeb3a2bcbb276098e78e2e1b264e757801",
+      "tasks.md": "d10c36e16328d36396a9546e115c2968603ec10c58be52b941bd6fe4a40577cf",
+      "decision-record.md": "68f7c1c54a119086c67fcd917424d36833800ae446d4448737ece656abe2d528",
+      "implementation-summary.md": "eaf3ddf08be9e25e95a10452f2c616ebd9cd30a67f3cae622ec595541837ea8d"
+    },
+    "last_active_at": null
+  }
+}

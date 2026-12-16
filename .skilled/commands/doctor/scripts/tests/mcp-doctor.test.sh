@@ -92,7 +92,7 @@ new_root() {
   root="$(mktemp -d "$WORK/root.XXXXXX")"
   server="$root/.skilled/skills/mcp-code-mode/mcp-server"
   mkdir -p "$root/.opencode" "$root/.skilled/bin/lib" "$server/dist" "$server/node_modules" \
-    "$root/.claude" "$root/.codex" "$root/.cursor" "$root/.pi" "$root/.devin"
+    "$root/.claude" "$root/.codex" "$root/.pi"
   printf '// launcher stub\n' > "$root/.skilled/bin/mcp-code-mode-launcher.cjs"
   cat > "$root/.skilled/bin/lib/node-engine-resolver.cjs" <<'JS'
 'use strict';
@@ -109,7 +109,7 @@ JS
   local wired='{"mcpServers":{"code_mode":{"command":"node","args":[".skilled/bin/mcp-code-mode-launcher.cjs"],"env":{"UTCP_CONFIG_FILE":".utcp_config.json"}}}}'
   printf '{"mcp":{"code_mode":{"command":["node",".skilled/bin/mcp-code-mode-launcher.cjs"],"environment":{"UTCP_CONFIG_FILE":".utcp_config.json"}}}}\n' > "$root/opencode.json"
   local cfg
-  for cfg in .mcp.json .claude/mcp.json .cursor/mcp.json .pi/mcp.json .devin/mcp_config.json; do
+  for cfg in .mcp.json .claude/mcp.json .pi/mcp.json; do
     printf '%s\n' "$wired" > "$root/$cfg"
   done
   cat > "$root/.codex/config.toml" <<'TOML'

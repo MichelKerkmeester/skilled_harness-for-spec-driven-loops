@@ -1,7 +1,7 @@
 ---
 title: "BOT-091 -- A request for a busy bot waits for the bot instead of going to quarantine"
 description: "This scenario validates the request queue for `BOT-091`. It focuses on a request queued while the bot is inside another run being deferred with no attempt counted until the bot is free, then run by a later drain."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-091 -- A request for a busy bot waits for the bot instead of going to quarantine
@@ -94,11 +94,11 @@ The same steps with the bot on a real executor, so the busy bot is a live model 
 
 > **A real terminal only.** Run this from a real interactive terminal, never from inside an AI runtime session, because the recursion guard refuses a run whose ancestry names an executor.
 
-> **A live model.** `pb-busy` declares `runtime: {kind: cli-pi, model: glm-5.3-flash}`, and the cli-pi command builder maps that id to the provider `llmgateway` and composes the two segment selector `llmgateway/glm-5.3-flash`, so each run is one short model call to that route. The call needs network access, and the whole run sits well inside `timeoutSeconds: 120`. What the model answers is not graded beyond `done`.
+> **A live model.** `pb-busy` declares `runtime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}`, and the cli-pi command builder maps that id to the provider `opencode-go` and composes the two segment selector `opencode-go/deepseek-v4.1-flash`, so each run is one short model call to that route. The call needs network access, and the whole run sits well inside `timeoutSeconds: 120`. What the model answers is not graded beyond `done`.
 
 > **The operator's own login.** In this variant the world helper keeps `HOME` as it is, because the child authenticates from the operator's own Pi config directory, which the runtime's env filter passes through. So a real login is used and `pi` may write its own session files where it keeps them, while the queue state and the run folders land under `$W`.
 
-> **Preconditions.** Run these in the shell that will run the steps, and record each. `command -v pi` prints a path. `pi auth check --provider llmgateway` prints `ready`. `pi --list-models glm-5.3-flash 2>/dev/null | grep -c '^llmgateway'` prints `1`, so that provider's catalog carries the model this bot names. Judge the run itself by its output text and never by an exit code alone, because an unauthenticated cli-pi dispatch has exited `0` on one run and `1` on another, and a run that prints `No API key found for the selected model` never reached a model.
+> **Preconditions.** Run these in the shell that will run the steps, and record each. `command -v pi` prints a path. `pi auth check --provider opencode-go` prints `ready`. `pi --list-models deepseek-v4.1-flash 2>/dev/null | grep -c '^opencode-go'` prints `1`, so that provider's catalog carries the model this bot names. Judge the run itself by its output text and never by an exit code alone, because an unauthenticated cli-pi dispatch has exited `0` on one run and `1` on another, and a run that prints `No API key found for the selected model` never reached a model.
 
 ```bash
 # 1. Build a throwaway world with the same bot on a real executor.
@@ -110,13 +110,13 @@ mkdir -p "$W/checkout/bots/pb-busy" "$W/state" "$W/skilled/.skilled/skills/.stat
 git -C "$W/checkout" init -q && git -C "$W/skilled" init -q
 printf '.skilled/skills/.state/*/*\n' > "$W/skilled/.gitignore"
 printf '{"identity": "local/bots-playbook", "stateRoot": "%s"}\n' "$W/state" > "$W/checkout/bots/config.json"
-printf -- '---\nid: pb-busy\ntrigger: {kind: manual}\nruntime: {kind: cli-pi, model: glm-5.3-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {timeoutSeconds: 120}\n---\nWrite every whole number from 1 to 400 in English words, one per line, and nothing else. Do not run tools or edit files.\n' > "$W/checkout/bots/pb-busy/BOT.md"
+printf -- '---\nid: pb-busy\ntrigger: {kind: manual}\nruntime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}\nsandbox: read-only\nisolation: shared\ndelivery: local-only\nbudget: {timeoutSeconds: 120}\n---\nWrite every whole number from 1 to 400 in English words, one per line, and nothing else. Do not run tools or edit files.\n' > "$W/checkout/bots/pb-busy/BOT.md"
 # 2. Commit the world, run the three preconditions and define two helpers.
 git -C "$W/checkout" -c user.email=playbook@example.invalid -c user.name=playbook add -A
 git -C "$W/checkout" -c user.email=playbook@example.invalid -c user.name=playbook commit -q --no-verify -m "busy bot world"
 command -v pi; echo "exit=$?"
-pi auth check --provider llmgateway; echo "exit=$?"
-pi --list-models glm-5.3-flash 2>/dev/null | grep -c '^llmgateway'; echo "exit=$?"
+pi auth check --provider opencode-go; echo "exit=$?"
+pi --list-models deepseek-v4.1-flash 2>/dev/null | grep -c '^opencode-go'; echo "exit=$?"
 pbots() { PATH="$(dirname "$NODE"):$(dirname "$(command -v pi)"):/usr/bin:/bin" "$NODE" "$BOTS_CLI" "$@" --repo "$W/checkout" --skilled-tree "$W/skilled"; }
 records() { "$NODE" -e 'const fs=require("fs"),p=require("path");for(const d of process.argv.slice(1))for(const f of fs.readdirSync(d)){const r=JSON.parse(fs.readFileSync(p.join(d,f),"utf8"));console.log([r.identity.runId,r.identity.botId,r.exit.reason,String(r.exit.class),JSON.stringify(r.delivery),String(r.evidence.worktreePath),JSON.stringify(r.evidence.worktree??null)].join(" | "))}' "$W"/state/*/records; }
 # 3. Approve the bot, then start one run in the background and let it take the lease.
@@ -177,7 +177,7 @@ The enable lines, the line in `$W/run.log`, the enqueue line, all three drains w
 6. The third drain still prints nothing and exits 1: the not-before time had not come. Compare `"notBefore"` with the time of that drain and raise the `sleep 35`.
 7. Exit 3: the recursion guard fired. Check the shell ancestry and the temp path.
 8. External executor, first drain prints `ran`: the first run had already finished, so the bot was never busy. Read `$W/run.log`, then raise the count in the body. Without the `holder still running` line the external run is a SKIP for timing, never a FAIL.
-9. External executor, `$W/run.log` holds `No API key found for the selected model`: the child reached pi and pi had no credential for `llmgateway`. Read the run's own output text, never the exit code, then run `pi auth check --provider llmgateway` and log in again.
+9. External executor, `$W/run.log` holds `No API key found for the selected model`: the child reached pi and pi had no credential for `opencode-go`. Read the run's own output text, never the exit code, then run `pi auth check --provider opencode-go` and log in again.
 10. External executor, a failed run naming `cli-pi model ... is not in the enforced allowlist`, `executor-kind-not-allowed`, `posture-unhonorable` or `executor-config-invalid`: the bot's runtime or sandbox is refused before any model call. Read `$W/checkout/bots/pb-busy/BOT.md` against the roster and the sandbox values the runtime accepts.
 
 ---

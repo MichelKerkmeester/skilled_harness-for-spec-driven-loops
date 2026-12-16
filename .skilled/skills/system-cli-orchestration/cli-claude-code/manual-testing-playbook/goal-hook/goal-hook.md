@@ -1,14 +1,14 @@
 ---
 title: "CC-029 -- Claude Code repository goal discovery boundary"
 description: "Validates that Claude Code cannot discover the OpenCode-only goal command through this repository."
-version: 1.6.5.0
+version: 1.6.6.0
 ---
 
 # CC-029 -- Claude Code repository goal discovery boundary
 
 ## 1. OVERVIEW
 
-The runtime-neutral goal core does not register a Claude Code adapter or command. Claude's repository command tree is a filtered per-file mirror that excludes the OpenCode-only goal router. OpenCode's `opencode_goal` tools and the Pi/Cursor sibling core are different systems and must not be invoked as substitutes. This repository boundary does not prove whether a live Claude product version exposes a separate native goal feature.
+The runtime-neutral goal core does not register a Claude Code adapter or command. Claude's repository command tree is a filtered per-file mirror that excludes the OpenCode-only goal router. OpenCode's `opencode_goal` tools and the Pi sibling core are different systems and must not be invoked as substitutes. This repository boundary does not prove whether a live Claude product version exposes a separate native goal feature.
 
 ---
 

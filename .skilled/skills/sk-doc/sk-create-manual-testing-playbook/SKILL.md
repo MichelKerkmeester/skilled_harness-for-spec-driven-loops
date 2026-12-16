@@ -226,15 +226,21 @@ Save a run from the repository root as soon as it ends. Put the verdicts in a CS
 ```bash
 node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/record-playbook-run.cjs \
   --playbook .skilled/skills/<skill-id>/manual-testing-playbook --results <verdicts.csv> \
-  --label manual-testing-playbook--<variant> --executor "<runtime and model>"
+  --label manual-testing-playbook--<variant> --executor "<runtime and model>" \
+  --grader "<who judged the scenarios>" --evidence-class "<what the evidence stands for>"
 ```
 
 A conversation run is saved from the runner's evidence folder. The runner prints this command when it ends:
 
 ```bash
 node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/record-playbook-run.cjs \
-  --runner-out <evidence dir> --label manual-testing-playbook--<variant> --executor "<runtime and model>"
+  --runner-out <evidence dir> --label manual-testing-playbook--<variant> --executor "<runtime and model>" \
+  --grader "<who judged the scenarios>" --evidence-class "<what the evidence stands for>"
 ```
+
+Both commands fill the run's `Grader` and `Evidence class` rows in `source.md` from `--grader` and
+`--evidence-class`. `Scenario hash` is a sha256 over the contents of the recorded scenarios' files, read in
+sorted path order, so an edit to any of them changes it, and a flag the run leaves out renders `not recorded`.
 
 A mode packet with no `benchmark/` of its own saves into its hub's report tree. Add
 `--reports .skilled/skills/<hub-id>/benchmark/reports` to either command, and pass the same `--reports` to
@@ -319,7 +325,7 @@ Apply these questions in order and stop at the first yes:
 
 Question 1 comes first because a conversation turn passes only when its check exits 0. When a multi-turn behavior also needs a judged verdict, script the turns a check can decide, and leave the judged part to the operator in the Pass/Fail Criteria, read from that turn's `screen.txt`.
 
-A conversation also needs a runtime the runner drives (`claude-code`, `opencode`, `codex`, `pi` or `devin`), tmux, that runtime installed and logged in and quota to spend. One pass of the runner's own six-turn scenario on all five runtimes took about 11 minutes. The write sandbox needs macOS. Elsewhere the run records `sandbox: unavailable` and the subject runs unsandboxed. When any of these is missing, write a single prompt, or keep the conversation and record `SKIP` with the missing piece as its blocker.
+A conversation also needs a runtime the runner drives (`claude-code`, `opencode`, `codex` or `pi`), tmux, that runtime installed and logged in and quota to spend. One pass of the runner's own six-turn scenario on all four runtimes took about 11 minutes. The write sandbox needs macOS. Elsewhere the run records `sandbox: unavailable` and the subject runs unsandboxed. When any of these is missing, write a single prompt, or keep the conversation and record `SKIP` with the missing piece as its blocker.
 
 A conversation catches failures that a single exchange never reaches. The runner's own live passes caught a start-up dialog that redrew before it settled (`LAUNCH_TIMEOUT`), a check that failed on one runtime only because of letter case, a spent usage limit (`QUOTA_EXHAUSTED`) and another process writing into the repository during the run (`REPO_CHANGED`). A single prompt costs no runner setup and works with any runtime, so keep it for routing checks, one command's output and anything a reader must judge.
 

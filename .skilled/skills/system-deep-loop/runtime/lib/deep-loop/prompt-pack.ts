@@ -22,7 +22,7 @@ export type PromptPackVariables = Record<string, string | number>;
  * never silently shorten content its caller needs for the iteration.
  */
 export interface PromptBudget {
-  /** Heading line that opens the measured section, exactly as it renders. */
+  /** Heading line that opens the measured section, matched against the template. */
   section: string;
   maxSectionBytes: number;
   maxPromptBytes: number;
@@ -45,6 +45,8 @@ const PROMPT_PACK_TOKEN_PATTERN = /\{([a-zA-Z_][a-zA-Z0-9_]*)\}/g;
 const promptPackVariableNameSchema = z.string().regex(/^[a-zA-Z_][a-zA-Z0-9_]*$/);
 const SECTION_HEADING_PREFIX = '## ';
 const PROMPT_BUDGET_REPORT_PREFIX = '[prompt budget]';
+const PROMPT_BUDGET_SECTION_START = '\u0000prompt-budget-section-start\u0000';
+const PROMPT_BUDGET_SECTION_END = '\u0000prompt-budget-section-end\u0000';
 
 // ───────────────────────────────────────────────────────────────────
 // 4. DOMAIN ERRORS
@@ -108,7 +110,18 @@ interface PromptPackSectionSpan {
   contentEnd: number;
 }
 
-/** Locate a section by its exact heading line; its content ends at the next `## ` heading. */
+interface PromptPackSectionBounds {
+  bodyStart: number;
+  bodyEnd: number;
+}
+
+/**
+ * Locate a section in a template by its exact heading line.
+ *
+ * The end comes from the next template line that starts with `## `, never from
+ * a rendered line: a variable value can open a line with `## ` and must not
+ * end the section that is being measured.
+ */
 function findPromptPackSection(lines: string[], section: string): PromptPackSectionSpan | null {
   const headingIndex = lines.indexOf(section);
   if (headingIndex === -1) {
@@ -124,8 +137,43 @@ function findPromptPackSection(lines: string[], section: string): PromptPackSect
   return { headingIndex, contentEnd: lines.length };
 }
 
-function measurePromptPackSectionBytes(lines: string[], span: PromptPackSectionSpan): number {
-  return Buffer.byteLength(lines.slice(span.headingIndex + 1, span.contentEnd).join('\n'), 'utf8');
+/**
+ * Wrap the measured section's body in sentinel lines so a later render can be
+ * measured without guessing which `## ` line is the template's next heading.
+ *
+ * Returns null when the template has no line that is exactly the section
+ * heading, which leaves the render untouched.
+ */
+function markPromptPackSection(template: string, section: string): string | null {
+  const templateLines = template.split('\n');
+  const span = findPromptPackSection(templateLines, section);
+
+  if (!span) {
+    return null;
+  }
+
+  const markedLines = [...templateLines];
+  markedLines.splice(span.headingIndex, 0, PROMPT_BUDGET_SECTION_START);
+  markedLines.splice(span.contentEnd + 1, 0, PROMPT_BUDGET_SECTION_END);
+
+  return markedLines.join('\n');
+}
+
+/** Locate the marked section body in a render; null when a sentinel line is absent. */
+function findPromptPackSectionBounds(lines: string[]): PromptPackSectionBounds | null {
+  const startIndex = lines.indexOf(PROMPT_BUDGET_SECTION_START);
+  const endIndex = lines.indexOf(PROMPT_BUDGET_SECTION_END);
+
+  if (startIndex === -1 || endIndex === -1 || endIndex <= startIndex) {
+    return null;
+  }
+
+  // The start sentinel sits directly above the heading, so the body begins two lines down.
+  return { bodyStart: startIndex + 2, bodyEnd: endIndex };
+}
+
+function measurePromptPackSectionBytes(lines: string[], bounds: PromptPackSectionBounds): number {
+  return Buffer.byteLength(lines.slice(bounds.bodyStart, bounds.bodyEnd).join('\n'), 'utf8');
 }
 
 /**
@@ -150,16 +198,6 @@ function dropLastDroppableLine(value: string, mustKeep: string[]): string | null
   }
 
   return null;
-}
-
-function findPromptPackSectionInsertIndex(lines: string[], span: PromptPackSectionSpan): number {
-  for (let index = span.contentEnd - 1; index > span.headingIndex; index -= 1) {
-    if (lines[index].trim() !== '') {
-      return index + 1;
-    }
-  }
-
-  return span.headingIndex + 1;
 }
 
 /**
@@ -237,14 +275,22 @@ export function applyPromptBudget(
   budget: PromptBudget,
 ): string {
   const rendered = renderPromptPackText(template, variables);
-  const renderedLines = rendered.split('\n');
-  const span = findPromptPackSection(renderedLines, budget.section);
+  const markedTemplate = markPromptPackSection(template, budget.section);
 
-  if (!span) {
+  if (markedTemplate === null) {
     return rendered;
   }
 
-  const beforeBytes = measurePromptPackSectionBytes(renderedLines, span);
+  let currentRender = renderPromptPackText(markedTemplate, variables);
+  let currentPlainRender = rendered;
+  let currentLines = currentRender.split('\n');
+  const initialBounds = findPromptPackSectionBounds(currentLines);
+
+  if (!initialBounds) {
+    return rendered;
+  }
+
+  const beforeBytes = measurePromptPackSectionBytes(currentLines, initialBounds);
   if (beforeBytes <= budget.maxSectionBytes) {
     return rendered;
   }
@@ -252,19 +298,33 @@ export function applyPromptBudget(
   const trimmedVariables: PromptPackVariables = { ...variables };
   const cutVariables: string[] = [];
   let cutLineCount = 0;
-  let currentRender = rendered;
-  let currentLines = renderedLines;
   let currentBytes = beforeBytes;
   let cutOrderIndex = 0;
 
-  const reportLineFor = (afterBytes: number): string => buildPromptBudgetReportLine(
-    budget,
-    beforeBytes,
-    afterBytes,
-    cutLineCount,
-    cutVariables,
-    Buffer.byteLength(currentRender, 'utf8') > budget.maxPromptBytes,
-  );
+  const reportLineFor = (afterBytes: number): string => {
+    const report = buildPromptBudgetReportLine(
+      budget,
+      beforeBytes,
+      afterBytes,
+      cutLineCount,
+      cutVariables,
+      false,
+    );
+    // The line is not in the render yet, so count the newline and the line itself
+    // before deciding whether the report must say the whole prompt is over budget.
+    const wholePromptBytes = Buffer.byteLength(currentPlainRender, 'utf8')
+      + 1
+      + Buffer.byteLength(report, 'utf8');
+
+    return buildPromptBudgetReportLine(
+      budget,
+      beforeBytes,
+      afterBytes,
+      cutLineCount,
+      cutVariables,
+      wholePromptBytes > budget.maxPromptBytes,
+    );
+  };
   const fitsWithReport = (afterBytes: number): boolean => {
     const reportBytes = Buffer.byteLength(reportLineFor(afterBytes), 'utf8');
     return afterBytes + 1 + reportBytes <= budget.maxSectionBytes;
@@ -301,19 +361,20 @@ export function applyPromptBudget(
       break;
     }
 
-    currentRender = renderPromptPackText(template, trimmedVariables);
+    currentRender = renderPromptPackText(markedTemplate, trimmedVariables);
+    currentPlainRender = renderPromptPackText(template, trimmedVariables);
     currentLines = currentRender.split('\n');
-    const currentSpan = findPromptPackSection(currentLines, budget.section);
-    currentBytes = currentSpan ? measurePromptPackSectionBytes(currentLines, currentSpan) : 0;
+    const currentBounds = findPromptPackSectionBounds(currentLines);
+    currentBytes = currentBounds ? measurePromptPackSectionBytes(currentLines, currentBounds) : 0;
   }
 
-  const finalSpan = findPromptPackSection(currentLines, budget.section);
-  if (!finalSpan) {
-    return currentRender;
+  const finalBounds = findPromptPackSectionBounds(currentLines);
+  if (!finalBounds) {
+    return currentPlainRender;
   }
 
-  const insertIndex = findPromptPackSectionInsertIndex(currentLines, finalSpan);
-  currentLines.splice(insertIndex, 0, reportLineFor(currentBytes));
+  currentLines.splice(finalBounds.bodyEnd, 1, reportLineFor(currentBytes));
+  currentLines.splice(finalBounds.bodyStart - 2, 1);
 
   return currentLines.join('\n');
 }

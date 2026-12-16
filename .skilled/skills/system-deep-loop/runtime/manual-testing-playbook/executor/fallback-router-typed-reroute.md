@@ -1,7 +1,7 @@
 ---
 title: "DLR-044 -- Fallback-router typed reroute"
 description: "Manual validation scenario for Fallback-router typed reroute in the runtime/ skill."
-version: 1.4.0.15
+version: 1.4.1.0
 ---
 
 # DLR-044 -- Fallback-router typed reroute
@@ -93,6 +93,6 @@ Fallback-router typed reroute matches the documented current reality, the source
 - Feature catalog entry: `feature-catalog/executor/fallback-router-typed-reroute.md`
 - Scenario file path: `manual-testing-playbook/executor/fallback-router-typed-reroute.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
-- Source phase: `.opencode/specs/system-deep-loop/030-deep-loop-improved/002-runtime//015-fallback-router-typed-reroute`
+- Source phase: `specs/system-deep-loop/z_archive/024-deep-loop-improved/002-deep-loop-runtime/015-fallback-router-typed-reroute`
 - Expected verdict mode: GREEN when current tests and source anchors agree
 - Wall-time estimate: 5-15 min

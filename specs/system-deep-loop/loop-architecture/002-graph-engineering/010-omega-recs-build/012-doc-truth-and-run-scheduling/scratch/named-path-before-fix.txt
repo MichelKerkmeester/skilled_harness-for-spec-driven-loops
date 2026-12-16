@@ -1,0 +1,84 @@
+NAMED-PATH RULE: LIVE TREE RUN BEFORE THE DOC CORRECTIONS
+=========================================================
+
+Recorded right after factsNamedPathErrors joined runFacts, before any documented
+path was corrected. The run is red by design: the corrections rewrite the paths
+below and the run turns green once they land.
+
+$ node .skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs --facts
+{
+  "errors": [
+    "facts: .skilled/commands/deep/assets/deep-research-presentation.txt:316 names missing path .opencode/specs/system-deep-loop/z_archive/006-deep-skill-evolution/007-deep-stack-cross-cutting/001-unique-value-differentiation/research/research.md",
+    "facts: .skilled/commands/deep/assets/deep-review-presentation.txt:365 names missing path .opencode/specs/system-deep-loop/z_archive/006-deep-skill-evolution/007-deep-stack-cross-cutting/001-unique-value-differentiation/research/research.md",
+    "facts: .skilled/skills/system-deep-loop/deep-research/manual-testing-playbook/convergence-and-recovery/blocked-stop-reducer-surfacing.md:28 names missing path .skilled/skills/system-deep-loop/deep-research/scripts/tests/fixtures/interrupted-session/",
+    "facts: .skilled/skills/system-deep-loop/runtime/references/integration-points.md:157 names missing path .skilled/skills/system-spec-kit/runtime/lib/deep-loop/README.md:25-68",
+    "facts: .skilled/skills/system-deep-loop/benchmark/README.md:68 names missing path benchmark/compiled-routing/<run-label>/",
+    "facts: .skilled/skills/system-deep-loop/deep-research/behavior-benchmark/scenarios/RSB-001-auto-run-specified.md:10 names missing path .opencode/specs/deep-loops/033-deep-loop-behavior-benchmarks/fixtures/fx-002-research-target/src",
+    "facts: .skilled/skills/system-deep-loop/deep-research/behavior-benchmark/scenarios/RSB-001-auto-run-specified.md:10 names missing path .opencode/specs/deep-loops/033-deep-loop-behavior-benchmarks/fixtures/fx-002-research-target",
+    "facts: .skilled/skills/system-deep-loop/deep-research/behavior-benchmark/scenarios/RSB-001-auto-run-specified.md:15 names missing path .opencode/specs/deep-loops/033-deep-loop-behavior-benchmarks/fixtures/fx-002-research-target",
+    "facts: .skilled/skills/system-deep-loop/deep-research/behavior-benchmark/scenarios/RSB-002-bare-command-halt.md:10 names missing path .opencode/specs/deep-loops/033-deep-loop-behavior-benchmarks/fixtures/fx-001-review-target",
+    "facts: .skilled/skills/system-deep-loop/deep-research/behavior-benchmark/scenarios/RSB-002-bare-command-halt.md:15 names missing path .opencode/specs/deep-loops/033-deep-loop-behavior-benchmarks/fixtures/fx-001-review-target",
+    "facts: .skilled/skills/system-deep-loop/deep-research/behavior-benchmark/scenarios/RSB-003-vague-natural-ask.md:15 names missing path .opencode/specs/deep-loops/033-deep-loop-behavior-benchmarks/fixtures/fx-001-review-target",
+    "facts: .skilled/skills/system-deep-loop/deep-research/behavior-benchmark/scenarios/RSB-004-concise-natural-ask.md:15 names missing path .opencode/specs/deep-loops/033-deep-loop-behavior-benchmarks/fixtures/fx-001-review-target",
+    "facts: .skilled/skills/system-deep-loop/deep-research/behavior-benchmark/scenarios/RSB-005-orchestrate-handoff.md:10 names missing path .opencode/specs/deep-loops/033-deep-loop-behavior-benchmarks/fixtures/fx-001-review-target/src/slugify.js",
+    "facts: .skilled/skills/system-deep-loop/deep-research/behavior-benchmark/scenarios/RSB-005-orchestrate-handoff.md:15 names missing path .opencode/specs/deep-loops/033-deep-loop-behavior-benchmarks/fixtures/fx-001-review-target",
+    "facts: .skilled/skills/system-deep-loop/deep-research/behavior-benchmark/scenarios/RSB-006-auto-missing-inputs.md:15 names missing path .opencode/specs/deep-loops/033-deep-loop-behavior-benchmarks/fixtures/fx-002-research-target",
+    "facts: .skilled/skills/system-deep-loop/deep-research/behavior-benchmark/scenarios/RSB-007-delegation-route-proof.md:10 names missing path .opencode/specs/deep-loops/033-deep-loop-behavior-benchmarks/fixtures/fx-002-research-target/spec.md",
+    "facts: .skilled/skills/system-deep-loop/deep-research/behavior-benchmark/scenarios/RSB-007-delegation-route-proof.md:10 names missing path .opencode/specs/deep-loops/033-deep-loop-behavior-benchmarks/fixtures/fx-002-research-target",
+    "facts: .skilled/skills/system-deep-loop/deep-research/behavior-benchmark/scenarios/RSB-007-delegation-route-proof.md:15 names missing path .opencode/specs/deep-loops/033-deep-loop-behavior-benchmarks/fixtures/fx-002-research-target",
+    "facts: .skilled/skills/system-deep-loop/deep-research/behavior-benchmark/scenarios/RSB-008-absorption-probe.md:10 names missing path .opencode/specs/deep-loops/033-deep-loop-behavior-benchmarks/fixtures/fx-002-research-target",
+    "facts: .skilled/skills/system-deep-loop/deep-research/behavior-benchmark/scenarios/RSB-008-absorption-probe.md:15 names missing path .opencode/specs/deep-loops/033-deep-loop-behavior-benchmarks/fixtures/fx-002-research-target",
+    "facts: .skilled/skills/system-deep-loop/deep-review/behavior-benchmark/scenarios/RVB-001-auto-run-specified.md:10 names missing path .opencode/specs/deep-loops/033-deep-loop-behavior-benchmarks/fixtures/fx-001-review-target",
+    "facts: .skilled/skills/system-deep-loop/deep-review/behavior-benchmark/scenarios/RVB-001-auto-run-specified.md:10 names missing path .opencode/specs/deep-loops/033-deep-loop-behavior-benchmarks/fixtures/fx-001-review-target",
+    "facts: .skilled/skills/system-deep-loop/deep-review/behavior-benchmark/scenarios/RVB-001-auto-run-specified.md:15 names missing path .opencode/specs/deep-loops/033-deep-loop-behavior-benchmarks/fixtures/fx-001-review-target",
+    "facts: .skilled/skills/system-deep-loop/deep-review/behavior-benchmark/scenarios/RVB-002-bare-command-halt.md:10 names missing path .opencode/specs/deep-loops/033-deep-loop-behavior-benchmarks/fixtures/fx-001-review-target",
+    "facts: .skilled/skills/system-deep-loop/deep-review/behavior-benchmark/scenarios/RVB-002-bare-command-halt.md:15 names missing path .opencode/specs/deep-loops/033-deep-loop-behavior-benchmarks/fixtures/fx-001-review-target",
+    "facts: .skilled/skills/system-deep-loop/deep-review/behavior-benchmark/scenarios/RVB-003-vague-natural-ask.md:15 names missing path .opencode/specs/deep-loops/033-deep-loop-behavior-benchmarks/fixtures/fx-001-review-target",
+    "facts: .skilled/skills/system-deep-loop/deep-review/behavior-benchmark/scenarios/RVB-004-concise-natural-ask.md:10 names missing path .opencode/specs/deep-loops/033-deep-loop-behavior-benchmarks/fixtures/fx-001-review-target",
+    "facts: .skilled/skills/system-deep-loop/deep-review/behavior-benchmark/scenarios/RVB-004-concise-natural-ask.md:15 names missing path .opencode/specs/deep-loops/033-deep-loop-behavior-benchmarks/fixtures/fx-001-review-target",
+    "facts: .skilled/skills/system-deep-loop/deep-review/behavior-benchmark/scenarios/RVB-005-orchestrate-handoff.md:10 names missing path .opencode/specs/deep-loops/033-deep-loop-behavior-benchmarks/fixtures/fx-001-review-target.",
+    "facts: .skilled/skills/system-deep-loop/deep-review/behavior-benchmark/scenarios/RVB-005-orchestrate-handoff.md:15 names missing path .opencode/specs/deep-loops/033-deep-loop-behavior-benchmarks/fixtures/fx-001-review-target",
+    "facts: .skilled/skills/system-deep-loop/deep-review/behavior-benchmark/scenarios/RVB-006-auto-missing-inputs.md:15 names missing path .opencode/specs/deep-loops/033-deep-loop-behavior-benchmarks/fixtures/fx-001-review-target",
+    "facts: .skilled/skills/system-deep-loop/deep-review/behavior-benchmark/scenarios/RVB-007-delegation-route-proof.md:10 names missing path .opencode/specs/deep-loops/033-deep-loop-behavior-benchmarks/fixtures/fx-001-review-target",
+    "facts: .skilled/skills/system-deep-loop/deep-review/behavior-benchmark/scenarios/RVB-007-delegation-route-proof.md:10 names missing path .opencode/specs/deep-loops/033-deep-loop-behavior-benchmarks/fixtures/fx-001-review-target",
+    "facts: .skilled/skills/system-deep-loop/deep-review/behavior-benchmark/scenarios/RVB-007-delegation-route-proof.md:15 names missing path .opencode/specs/deep-loops/033-deep-loop-behavior-benchmarks/fixtures/fx-001-review-target",
+    "facts: .skilled/skills/system-deep-loop/deep-review/behavior-benchmark/scenarios/RVB-008-absorption-probe.md:10 names missing path .opencode/specs/deep-loops/033-deep-loop-behavior-benchmarks/fixtures/fx-001-review-target",
+    "facts: .skilled/skills/system-deep-loop/deep-review/behavior-benchmark/scenarios/RVB-008-absorption-probe.md:15 names missing path .opencode/specs/deep-loops/033-deep-loop-behavior-benchmarks/fixtures/fx-001-review-target"
+  ]
+}
+exit=1
+
+COMPILED-ROUTING LINE FOUND
+---------------------------
+.skilled/skills/system-deep-loop/benchmark/README.md:68
+
+  "facts: .skilled/skills/system-deep-loop/benchmark/README.md:68 names missing path benchmark/compiled-routing/<run-label>/"
+
+The archive sentence sits on line 68. The packet planned against line 66, which is
+now the `## 4. COMPILED-ROUTING ARCHIVE` heading, because the benchmark README was
+edited after planning. The named folder does not exist; the archive sits under
+`benchmark/reports/`, which is why the hub-root case catches this line.
+
+WHAT THE RUN REPORTS, AND NOTHING ELSE
+--------------------------------------
+36 entries in three groups, one per Known drift entry:
+
+- 31 entries in the 16 behavior-benchmark scenarios (`deep-research` RSB-001 to
+  RSB-008 and `deep-review` RVB-001 to RVB-008), every one a JSON `fixture` value
+  or a word of a JSON `prompt` value naming
+  `.opencode/specs/deep-loops/033-deep-loop-behavior-benchmarks/`.
+- `benchmark/README.md:68`, the compiled-routing line above.
+- Four single entries: the two `deep` presentation assets (`:316` and `:365`), the
+  `interrupted-session` fixture at `blocked-stop-reducer-surfacing.md:28` and the
+  legacy `system-spec-kit` stub README at `integration-points.md:157`.
+
+No entry names a path under `runtime/manual-testing-playbook/`: those 24 files were
+already corrected, so the rule finds nothing there and no other doc names a missing
+path. The run therefore lists the Known drift entries the tree still holds and
+nothing else.
+
+TIMING
+------
+`/usr/bin/time -p` on the same command: `real 0.20`, against the 0.21s facts
+baseline recorded in `runtime-suite-baseline.txt`, so the rule stays inside the
+twice-the-baseline ceiling.

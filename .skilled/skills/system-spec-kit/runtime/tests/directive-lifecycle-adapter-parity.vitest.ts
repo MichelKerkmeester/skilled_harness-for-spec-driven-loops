@@ -21,23 +21,8 @@ function targetStub(): string {
   return path;
 }
 
-function runtimeCase(runtime: 'claude' | 'codex' | 'cursor' | 'devin') {
+function runtimeCase(runtime: 'claude' | 'codex') {
   const hookPath = join(packageRoot, 'dist', 'hooks', runtime, 'user-prompt-submit.js');
-  if (runtime === 'cursor') {
-    return {
-      hookPath,
-      payload: {
-        hook_event_name: 'beforeSubmitPrompt',
-        prompt: 'implement feature',
-        session_id: 's1',
-        transcript_path: '/tmp/transcript.jsonl',
-        workspace_roots: [repoRoot],
-      },
-      contextFrom(output: Record<string, unknown>) {
-        return output.agent_message;
-      },
-    };
-  }
   return {
     hookPath,
     payload: {
@@ -54,7 +39,7 @@ function runtimeCase(runtime: 'claude' | 'codex' | 'cursor' | 'devin') {
 }
 
 function invokeResult(
-  runtime: 'claude' | 'codex' | 'cursor' | 'devin',
+  runtime: 'claude' | 'codex',
   context: string,
   options: { mode?: string; payload?: Record<string, unknown> } = {},
 ) {
@@ -81,7 +66,7 @@ function invokeResult(
   };
 }
 
-function invoke(runtime: 'claude' | 'codex' | 'cursor' | 'devin', context: string): string {
+function invoke(runtime: 'claude' | 'codex', context: string): string {
   const result = invokeResult(runtime, context);
   expect(result.status, result.stderr).toBe(0);
   return result.context;
@@ -93,7 +78,7 @@ afterEach(() => {
 });
 
 describe('registered adapter payload and envelope parity', () => {
-  it.each(['claude', 'codex', 'cursor', 'devin'] as const)(
+  it.each(['claude', 'codex'] as const)(
     '%s preserves full, route-only, and boundary-full context',
     (runtime) => {
       expect(invoke(runtime, FULL)).toBe(FULL);
@@ -102,7 +87,7 @@ describe('registered adapter payload and envelope parity', () => {
     },
   );
 
-  it.each(['claude', 'codex', 'cursor', 'devin'] as const)(
+  it.each(['claude', 'codex'] as const)(
     '%s fails open on malformed and timed-out advisor children',
     (runtime) => {
       const malformed = invokeResult(runtime, FULL, { mode: 'malformed' });
@@ -115,7 +100,7 @@ describe('registered adapter payload and envelope parity', () => {
     20_000,
   );
 
-  it.each(['claude', 'codex', 'cursor', 'devin'] as const)(
+  it.each(['claude', 'codex'] as const)(
     '%s handles missing native fields without malformed model context',
     (runtime) => {
       const result = invokeResult(runtime, FULL, { payload: {} });
@@ -124,7 +109,7 @@ describe('registered adapter payload and envelope parity', () => {
     },
   );
 
-  it.each(['claude', 'codex', 'cursor', 'devin'] as const)(
+  it.each(['claude', 'codex'] as const)(
     '%s answers when run through its mirror symlink, like a direct invocation',
     (runtime) => {
       const mirror = join(repoRoot, `.${runtime}`, 'hooks', 'user-prompt-submit.js');
@@ -141,12 +126,7 @@ describe('registered adapter payload and envelope parity', () => {
         env: { ...process.env, SPECKIT_USER_PROMPT_TARGET: targetStub(), DIRECTIVE_TEST_CONTEXT: 'discovery context' },
       });
       expect(direct.status, direct.stderr).toBe(0);
-      // Every adapter answers through the mirror, including the three that used to stay silent.
-      // Their entry check compared the path they were invoked with against the location they
-      // resolve for themselves, and a symlink makes those two differ, so the module loaded and
-      // did nothing while still exiting 0. The claude adapter carries no such check and always
-      // answered here, which is the behaviour the other three now match.
-      expect(direct.stdout).toContain(runtime === 'cursor' ? 'permission' : 'hookSpecificOutput');
+      expect(direct.stdout).toContain('hookSpecificOutput');
     },
   );
 });

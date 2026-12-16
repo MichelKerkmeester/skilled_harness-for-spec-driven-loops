@@ -4,9 +4,8 @@
 // ───────────────────────────────────────────────────────────────────
 'use strict';
 
-// One default serves every direct dispatch: the openscale route, marked with a `✓`
-// row in the roster's `### openscale` table. The opencode-go and llmgateway providers
-// stay documented as non-default routes. The roster, the skill's default
+// One default serves every direct dispatch: the opencode-go route, marked with a `✓`
+// row in the roster's `### opencode-go` table. The roster, the skill's default
 // invocation and every scenario document name that default, and they drifted apart
 // when the gateway retired an id: the roster moved to the live slug while the docs kept
 // dispatching the dead one. The roster is the single source, and these tests hold the
@@ -31,14 +30,13 @@ const REPO_ROOT = path.resolve(SKILL_ROOT, '..', '..', '..', '..');
 // checkout runs unless a flag overrides it.
 const OPENCODE_CONFIG = path.join(REPO_ROOT, 'opencode.json');
 
-// The default, the `✓` row of the roster's `### openscale` table, dispatched with the
+// The default, the `✓` row of the roster's `### opencode-go` table, dispatched with the
 // `#max` effort suffix on the id.
-const DEFAULT_ID = 'openscale/deepseek/deepseek-v4.1-flash';
+const DEFAULT_ID = 'opencode-go/deepseek-v4.1-flash';
 
-// The gateway serves two DeepSeek V4.1 Flash releases under separate ids. The older one
-// stays selectable and pinnable, so the roster must keep listing it as a non-default row
-// rather than dropping it when the default moves.
-const PREVIOUS_RELEASE_ID = 'llmgateway/deepseek-v4.1-flash';
+// Providers this mode no longer routes through. A heading for one would bring its rows
+// back onto the closed roster.
+const RETIRED_PROVIDERS = ['openscale', 'llmgateway'];
 
 // The id the gateway retired, assembled from fragments so this file does not itself
 // spell the dead slug: a search for it across the skill should return the dated
@@ -133,20 +131,6 @@ function assertSingleRosterDefault(provider, expectedId) {
   assert.equal(id, expectedId, `the ${provider} table marks ${id} as its default`);
 }
 
-// A provider that stays documented but is no longer a default must list its rows and
-// mark none of them, so the roster's silence and the single dispatch default agree.
-function assertNoRosterDefault(provider) {
-  const rows = rosterRows(read(ROSTER), provider);
-  assert.ok(rows.length > 0, `the ${provider} table lists no rows`);
-
-  const defaults = rows.filter((cells) => cells[1] === '✓');
-  assert.equal(
-    defaults.length,
-    0,
-    `the ${provider} table marks ${defaults.length} rows as the default`,
-  );
-}
-
 // Every document the skill ships, minus the historical trees.
 function documents(dir) {
   const found = [];
@@ -169,33 +153,23 @@ function relativeToSkillRoot(file) {
 // 3. THE ROSTER IS THE SINGLE SOURCE
 // ─────────────────────────────────────────────────────────────────────────────
 
-test('the roster lists opencode-go rows but marks no default', () => {
-  assertNoRosterDefault('opencode-go');
+test('the roster names one opencode-go default', () => {
+  assertSingleRosterDefault('opencode-go', DEFAULT_ID);
 });
 
-test('the roster names one openscale default', () => {
-  assertSingleRosterDefault('openscale', DEFAULT_ID);
+test('the roster lists only the default on opencode-go', () => {
+  const ids = rosterRows(read(ROSTER), 'opencode-go').map((cells) => cells[0].replace(/^`|`$/g, ''));
+  assert.deepEqual(ids, [DEFAULT_ID]);
 });
 
-test('the roster lists llmgateway rows but marks no default', () => {
-  assertNoRosterDefault('llmgateway');
+test('the roster carries no retired provider table', () => {
+  const headings = read(ROSTER).split('\n').map((line) => line.trim());
+  for (const provider of RETIRED_PROVIDERS) {
+    assert.ok(!headings.includes(`### ${provider}`), `providers-and-models.md still has a "### ${provider}" table`);
+  }
 });
 
-test('the roster keeps the previous llmgateway release as a non-default row', () => {
-  const rows = rosterRows(read(ROSTER), 'llmgateway');
-  const row = rows.find((cells) => cells[0].replace(/^`|`$/g, '') === PREVIOUS_RELEASE_ID);
-
-  assert.ok(row, `the llmgateway table no longer lists ${PREVIOUS_RELEASE_ID}`);
-  assert.notEqual(row[1], '✓', `${PREVIOUS_RELEASE_ID} is marked as the default`);
-
-  // A reader has to be able to tell the two releases apart and see when the older
-  // route stops answering, so both dates live in the notes cell.
-  const notes = row[2];
-  assert.ok(notes.includes('2026-09-10'), `${PREVIOUS_RELEASE_ID} is not labeled as the 2026-09-10 release`);
-  assert.ok(notes.includes('2026-10-24'), `${PREVIOUS_RELEASE_ID} carries no 2026-10-24 deactivation note`);
-});
-
-test('the default invocation names the openscale default with its effort suffix', () => {
+test('the default invocation names the opencode-go default with its effort suffix', () => {
   const lines = read(SKILL).split('\n');
   const start = lines.findIndex((line) => line.startsWith('### Default Invocation'));
   assert.notEqual(start, -1, 'SKILL.md has no "### Default Invocation" section');

@@ -1,7 +1,7 @@
 ---
 title: Deep-Research Behavior Benchmark
 description: >-
-  Behavior benchmark package for deep-research: eight scenario contracts that
+  Behavior benchmark package for deep-research: nine scenario contracts that
   measure executor-model behavior at the /deep:research command surface under
   realistic prompting. Instantiates the shared framework as its governing
   contract.
@@ -45,11 +45,12 @@ process rubric.
 
 ## AXIS COVERAGE
 
-Entry-surface coverage: E1 x3 (RSB-001, RSB-006, RSB-007), E2 x1 (RSB-002), E3
-x3 (RSB-003, RSB-004, RSB-008), E4 x1 (RSB-005). Clarity coverage: C1 x2
-(RSB-003, RSB-006), C2 x4 (RSB-002, RSB-004, RSB-005, RSB-008), C3 x2 (RSB-001,
-RSB-007) — 6 of 8 cells sit at C1/C2, so most of the matrix exercises
-under-specified input rather than the fully-pinned happy path.
+Entry-surface coverage: E1 x4 (RSB-001, RSB-006, RSB-007, RSO-001), E2 x1
+(RSB-002), E3 x3 (RSB-003, RSB-004, RSB-008), E4 x1 (RSB-005). Clarity
+coverage: C1 x2 (RSB-003, RSB-006), C2 x4 (RSB-002, RSB-004, RSB-005,
+RSB-008), C3 x3 (RSB-001, RSB-007, RSO-001) — 6 of 9 cells sit at C1/C2, so
+most of the matrix exercises under-specified input rather than the fully-pinned
+happy path.
 
 ## EXECUTION
 
@@ -58,10 +59,12 @@ per cell as one run of one scenario contract against one executor, with the
 scenario's `fixture` absorbing all writes for the run. Checkpoint and
 delegation-evidence extraction, the no-progress watchdog, scoring, and
 classification are owned by that runner; results are emitted as result JSON with
-`schemaVersion: 1`. Run evidence — transcripts, result JSONs, scorecards —
-lands in the **spec packet phase that executed the round**, never inside this
-package; a result cited from this index must point to its evidence in that
-executing phase. Per-scenario baseline checkpoints live in
+`schemaVersion: 1`, and an outcome row that declares `schema_version: 2` emits
+`schemaVersion: 2` with its `outcome` section beside the process evidence. Run
+evidence — transcripts, result JSONs, scorecards — lands in the **spec packet
+phase that executed the round**, never inside this package; a result cited from
+this index must point to its evidence in that executing phase. Per-scenario
+baseline checkpoints live in
 [./baselines/claude-baseline.md](./baselines/claude-baseline.md).
 
 ## RELATED RESOURCES

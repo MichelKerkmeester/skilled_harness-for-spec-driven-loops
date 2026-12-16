@@ -15,7 +15,7 @@ trigger_phrases:
 
 `.pi/extensions/lib/` holds the shared utilities the session-lifecycle extension bridges in the parent directory import. Pi only auto-discovers `*.ts` files at the top of `.pi/extensions/`, so files in this subdirectory are plain modules, never extension factories. Unlike the extension entries beside it, which are real one-line files, `claude-hook-adapter.ts` here is a relative symlink; the real file lives at `.skilled/skills/system-spec-kit/runtime/hooks/pi/lib/claude-hook-adapter.ts`.
 
-The single module here mirrors what `system-spec-kit/runtime/hooks/devin/shared.ts` and `hooks/cursor/shared.ts` do for their runtimes: it spawns the Claude lifecycle-hook dist files with a synthesized payload on stdin, so session-prime, session-stop, and user-prompt-submit state semantics stay owned by one lifecycle implementation across all four runtimes.
+The single module here spawns the Claude lifecycle-hook dist files with a synthesized payload on stdin, so session-prime, session-stop and user-prompt-submit state semantics stay owned by one lifecycle implementation across every runtime that loads them.
 
 ---
 

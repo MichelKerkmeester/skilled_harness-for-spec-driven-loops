@@ -29,8 +29,6 @@ const INTERACTIVE = {
   pi: [[], ['--model', 'sonnet:high', 'Read package.json'], ['--continue']],
   opencode: [[], ['-m', 'provider/model'], ['--prompt', 'hello']],
   codex: [[], ['-m', 'o3', 'explain this repo'], ['resume', '--last'], ['-p', 'work-profile']],
-  devin: [[], ['--model', 'opus'], ['--', 'fix the bug']],
-  cursor: [[], ['agent', 'hello'], ['--model', 'gpt-5', 'hello'], ['resume']],
   vibe: [[], ['fix the failing test'], ['-c'], ['--resume'], ['--agent', 'accept-edits']],
 };
 
@@ -50,8 +48,6 @@ const PASSTHROUGH = {
     ['exec', 'hi'], ['e', 'hi'], ['review'], ['login'], ['--version'], ['-V'], ['--help'],
     ['migrate-nfs-db'],
   ],
-  devin: [['-p', 'hi'], ['--print'], ['doctor'], ['some/path'], ['-V'], ['--cloud']],
-  cursor: [['-p', 'hi'], ['--print'], ['login'], ['status'], ['--list-models'], ['-v']],
   vibe: [['-p', 'hi'], ['--prompt-file', 'task.txt'], ['--version'], ['-h'], ['mcp', 'list'], ['config'], ['update'], ['--setup']],
 };
 
@@ -286,7 +282,7 @@ for (const shell of SHELLS) {
 
   test(`${shell.name}: an unknown runtime resolves nothing`, (t) => {
     const box = sandbox(t);
-    assert.equal(resolve(shell, box.repo, 'cursor-agent', []), '');
+    assert.equal(resolve(shell, box.repo, 'unknown-agent', []), '');
     assert.equal(resolve(shell, box.repo, 'gemini', []), '');
   });
 
@@ -332,7 +328,6 @@ function stubBin(root) {
     bash: 'printf "WRAPPED %s\\n" "$*"',
     claude: 'printf "DIRECT claude %s\\n" "$*"',
     pi: 'printf "DIRECT pi %s\\n" "$*"',
-    'cursor-agent': 'printf "DIRECT cursor-agent %s\\n" "$*"',
   };
   for (const [name, body] of Object.entries(stubs)) {
     fs.writeFileSync(path.join(bin, name), `#!/bin/sh\n${body}\n`, { mode: 0o755 });
@@ -442,13 +437,11 @@ for (const shell of SHELLS) {
       shell,
       box,
       bin,
-      'claude --model opus; claude -p hi; cursor-agent --model gpt-5; cursor-agent login',
+      'claude --model opus; claude -p hi',
       { tty: true },
     );
     assert.match(output, new RegExp(`^WRAPPED ${fs.realpathSync(box.wrapper)} claude --model opus$`, 'm'));
     assert.match(output, /^DIRECT claude -p hi$/m);
-    assert.match(output, new RegExp(`^WRAPPED ${fs.realpathSync(box.wrapper)} cursor --model gpt-5$`, 'm'));
-    assert.match(output, /^DIRECT cursor-agent login$/m);
   });
 
   test(`${shell.name}: runtime functions still work after a snapshot drops single-underscore functions`, (t) => {

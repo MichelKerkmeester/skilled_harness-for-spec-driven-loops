@@ -78,6 +78,14 @@ function combinedOutput(result: SpawnResult): string {
 const requireFromTest = createRequire(import.meta.url);
 const cliGuards = requireFromTest(join(RUNTIME_SCRIPTS, 'lib', 'cli-guards.cjs')) as Record<string, unknown>;
 
+// Each accepted drift flag reads one source fact and prints it under its own key,
+// so the key proves the flag reached its branch rather than the full run.
+const ACCEPTED_DRIFT_FLAGS: ReadonlyArray<[string, string]> = [
+  ['--wiring', 'domains'],
+  ['--claims', 'claims'],
+  ['--fix', 'written'],
+];
+
 describe('deep-loop CLI flag rejection', () => {
   it('convergence.cjs rejects a misspelled --read-only', () => {
     const result = runScript(join(RUNTIME_SCRIPTS, 'convergence.cjs'), [
@@ -187,6 +195,31 @@ describe('deep-loop CLI flag rejection', () => {
     expect(result.status).toBe(2);
     expect(combinedOutput(result)).toContain('--bogus-xyz');
   });
+
+  it.each(ACCEPTED_DRIFT_FLAGS)('check-documentation-drift.cjs accepts %s', (flag, payloadKey) => {
+    // An empty facts root keeps the run off the live tree, and keeps the --fix
+    // case from writing into the checkout.
+    withTempDir((dir) => {
+      const result = runScript(join(RUNTIME_SCRIPTS, 'check-documentation-drift.cjs'), [
+        flag,
+        `--facts-root=${dir}`,
+      ]);
+
+      expect(result.status).toBe(0);
+      const payload = JSON.parse(result.stdout.trim()) as Record<string, unknown>;
+      expect(Object.keys(payload)).toContain(payloadKey);
+    });
+  });
+
+  it.each(['--wirng', '--claim', '--fixx'] as const)(
+    'check-documentation-drift.cjs refuses the near miss %s at exit 2',
+    (flag) => {
+      const result = runScript(join(RUNTIME_SCRIPTS, 'check-documentation-drift.cjs'), [flag]);
+
+      expect(result.status).toBe(2);
+      expect(result.stderr).toContain(`unknown option: ${flag}`);
+    },
+  );
 
   it('check-projection-coverage.cjs rejects an unknown flag', () => {
     const result = runScript(join(RUNTIME_SCRIPTS, 'check-projection-coverage.cjs'), ['--bogus-xyz']);

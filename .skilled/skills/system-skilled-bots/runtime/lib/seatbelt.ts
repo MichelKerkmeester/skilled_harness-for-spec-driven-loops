@@ -65,7 +65,6 @@ export interface ConfinedCommand {
 export const SEATBELT_WRAPPABLE_KINDS: readonly ExecutorKind[] = Object.freeze([
   'cli-claude-code',
   'cli-opencode',
-  'cli-devin',
   'cli-pi',
 ]);
 

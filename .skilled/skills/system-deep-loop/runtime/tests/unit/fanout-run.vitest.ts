@@ -14,7 +14,6 @@ import {
   realpathSync,
   rmSync,
   symlinkSync,
-  utimesSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -36,18 +35,12 @@ import {
   type SpawnCjsResult,
 } from '../helpers/spawn-cjs';
 import { detectSameKindFromStack } from '../../lib/deep-loop/executor-audit.js';
-import { VIBE_ROSTER_ALIASES } from '../../../../../hooks/cli-dispatch/lib/dispatch-rule-checks.mjs';
 import { gatewayAppendShell } from '../helpers/gateway-backed-lineage';
 import {
-  CURSOR_DEFAULT_MODEL as TS_CURSOR_DEFAULT_MODEL,
-  CURSOR_SUPPORTED_MODELS,
-  DEVIN_DEFAULT_MODEL as TS_DEVIN_DEFAULT_MODEL,
-  DEVIN_SUPPORTED_MODELS,
   PI_DEFAULT_MODEL as TS_PI_DEFAULT_MODEL,
   PI_SUPPORTED_MODELS,
-  DSH_DEFAULT_MODEL as TS_DSH_DEFAULT_MODEL,
-  DSH_SUPPORTED_MODELS,
   VIBE_SUPPORTED_MODELS,
+  parseFanoutConfig,
 } from '../../lib/deep-loop/executor-config.js';
 
 const tempDirs: string[] = [];
@@ -75,38 +68,6 @@ describe('fanout-run.cjs — withAgentPersona', () => {
     const repoRoot = makeTempDir('fanout-persona-missing-');
     expect(() => withAgentPersona('deep-research', 'iteration prompt', repoRoot))
       .toThrow(`Agent persona file not found: ${join(repoRoot, '.skilled', 'agents', 'deep-research.md')}`);
-  });
-});
-
-describe('fanout-run.cjs — stale harness home sweep', () => {
-  it('removes only an old default home, keeping a young home, a named home and a link', () => {
-    const { sweepStaleDshHomes } = requireCjs('../../scripts/fanout-run.cjs') as {
-      sweepStaleDshHomes: (now?: number, tmpRoot?: string) => string[];
-    };
-    const now = Date.now();
-    const hour = 60 * 60 * 1000;
-    const tmpRoot = makeTempDir('fanout-stale-homes-');
-    const targetRoot = makeTempDir('fanout-stale-home-target-');
-    const oldHome = join(tmpRoot, 'dsh-home-AbC123');
-    const youngHome = join(tmpRoot, 'dsh-home-XyZ789');
-    const namedHome = join(tmpRoot, 'dsh-home-archive');
-    const linkHome = join(tmpRoot, 'dsh-home-Lnk456');
-    const linkTarget = join(targetRoot, 'kept-target');
-
-    for (const dir of [oldHome, youngHome, namedHome, linkTarget]) mkdirSync(dir);
-    symlinkSync(linkTarget, linkHome);
-    utimesSync(oldHome, new Date(now - 25 * hour), new Date(now - 25 * hour));
-    utimesSync(youngHome, new Date(now - hour), new Date(now - hour));
-    utimesSync(namedHome, new Date(now - 25 * hour), new Date(now - 25 * hour));
-    // An old link target proves the sweep never follows the link to judge its age.
-    utimesSync(linkTarget, new Date(now - 25 * hour), new Date(now - 25 * hour));
-
-    expect(sweepStaleDshHomes(now, tmpRoot)).toEqual(['dsh-home-AbC123']);
-    expect(existsSync(oldHome)).toBe(false);
-    expect(existsSync(youngHome)).toBe(true);
-    expect(existsSync(namedHome)).toBe(true);
-    expect(lstatSync(linkHome).isSymbolicLink()).toBe(true);
-    expect(existsSync(linkTarget)).toBe(true);
   });
 });
 
@@ -226,11 +187,8 @@ function writeStubBinary(binDir: string, name: string): string {
     [
       '#!/bin/sh',
       ...(name === 'opencode' ? [OPENCODE_VERSION_PROBE] : []),
-      ...(name === 'dsh' ? ['if [ "$1" = "--version" ]; then echo 0.2.2-rc.3; exit 0; fi'] : []),
       'write_fanout_artifacts',
-      ...(name === 'dsh'
-        ? ['printf \'{"type":"final","reason":{"kind":"completed"}}\\n\'']
-        : ['echo "stub-done"']),
+      'echo "stub-done"',
       'exit 0',
       '',
     ].join('\n')
@@ -467,7 +425,7 @@ function shellQuote(value: string): string {
 function writeFanoutArtifactsShell({ completedState = true }: { completedState?: boolean } = {}): string {
   return [
     'lineage_dir=""',
-    'for state_dir in "$SPECKIT_OPENCODE_STATE_DIR" "$SPECKIT_CLAUDE_CODE_STATE_DIR" "$SPECKIT_DEEPSEEK_HARNESS_STATE_DIR"; do',
+    'for state_dir in "$SPECKIT_OPENCODE_STATE_DIR" "$SPECKIT_CLAUDE_CODE_STATE_DIR"; do',
     '  if [ -n "$state_dir" ]; then',
     '    lineage_dir=$(dirname "$state_dir")',
     '    break',
@@ -569,6 +527,7 @@ afterEach(() => {
 });
 
 const fanoutRunScript = resolve(runtimeRoot, 'scripts', 'fanout-run.cjs');
+const runIndexScript = resolve(runtimeRoot, 'scripts', 'run-index.cjs');
 const {
   withAgentPersona,
   buildLoopPrompt,
@@ -743,7 +702,7 @@ describe('fanout-run.cjs — max-iterations stop-reason tolerance', () => {
       writeFileSync(join(dir, 'iterations', `iteration-${String(i).padStart(3, '0')}.md`), 'x');
     }
     if (withReport) writeFileSync(join(dir, 'research.md'), 'synthesis');
-    const records = [
+    const records: Array<Record<string, unknown>> = [
       ...Array.from({ length: iterations }, (_, index) => ({ type: 'iteration', iteration: index + 1 })),
       { type: 'event', event: 'maxIterationsReached', stopReason: 'maxIterationsReached' },
     ];
@@ -975,6 +934,7 @@ describe('fanout-run.cjs — per-lineage budget guard helpers', () => {
     evaluateLineageBudgetCap: (input: {
       lineage?: { iterations?: number | null };
       guards?: Record<string, unknown>;
+      maxRetries?: number;
     }) => { continue_allowed: boolean; stop_reasons: string[]; upper_bound: Record<string, number> };
   };
 
@@ -1338,19 +1298,17 @@ describe('fanout-run.cjs — cli-codex adapter', () => {
     expect(omitted.invocationFingerprint).toBe(inherited.invocationFingerprint);
   });
 
-  it('returns the complete adapter contract for every executor kind', () => {
+  it('returns the shared adapter contract for codex, claude-code and opencode', () => {
     const binDir = makeTempDir('fanout-run-adapter-contract-');
     writeStubBinary(binDir, 'codex');
     writeStubBinary(binDir, 'claude');
     writeStubBinary(binDir, 'opencode');
-    writeStubBinary(binDir, 'cursor-agent');
     const cases = [
       { kind: 'cli-codex', label: 'codex', model: 'gpt-6-sol', sandbox: 'workspace-write' },
       { kind: 'cli-claude-code', label: 'claude', model: 'claude-fable-5', sandbox: 'workspace-write' },
       // cli-opencode has no OS-level sandbox; this case pins the plain --auto mode, and
       // read-only fails closed because its Bash tool can write anywhere.
-      { kind: 'cli-opencode', label: 'opencode', model: 'opencode-go/glm-5.1', sandbox: 'danger-full-access' },
-      { kind: 'cli-cursor', label: 'cursor', model: 'composer-2.5', sandbox: 'workspace-write' },
+      { kind: 'cli-opencode', label: 'opencode', model: 'opencode-go/deepseek-v4.1-flash', sandbox: 'danger-full-access' },
     ];
     for (const { sandbox, ...lineage } of cases) {
       const command = buildLineageCommand(
@@ -1391,7 +1349,7 @@ describe('fanout-run.cjs — cli-codex adapter', () => {
     }) as typeof process.stderr.write;
     try {
       buildLineageCommand(
-        { kind: 'cli-opencode', label: 'opencode', model: 'opencode-go/glm-5.1' },
+        { kind: 'cli-opencode', label: 'opencode', model: 'opencode-go/deepseek-v4.1-flash' },
         'contract prompt',
         'danger-full-access',
         'acceptEdits',
@@ -1500,336 +1458,61 @@ describe('fanout-run.cjs — cli-codex adapter', () => {
   });
 });
 
-describe('fanout-run.cjs — cli-cursor adapter', () => {
-  const { buildLineageCommand, isCursorBinaryAvailable } = requireCjs(fanoutRunScript) as {
+describe('fanout-run.cjs — question-tool deny', () => {
+  const { buildLineageCommand } = requireCjs(fanoutRunScript) as {
     buildLineageCommand: (
       lineage: Record<string, unknown>,
       prompt: string,
       resolvedSandbox: string,
       resolvedPermission: string,
       options?: { env?: NodeJS.ProcessEnv; executableVersion?: string },
-    ) => {
-      command: string;
-      args: string[];
-      input?: string;
-      effectiveConfig: Record<string, unknown>;
-      invocationFingerprint: string;
-    };
-    isCursorBinaryAvailable: (env?: NodeJS.ProcessEnv) => boolean;
+    ) => { command: string; args: string[]; input?: string };
   };
 
-  it('builds the non-interactive cursor-agent command for workspace-write (force + sandbox enabled)', () => {
-    const binDir = makeTempDir('fanout-run-cursor-');
-    writeStubBinary(binDir, 'cursor-agent');
+  it('denies the question tool by name, so a lineage never stops to ask', () => {
+    const binDir = makeTempDir('fanout-run-claude-question-');
+    writeStubBinary(binDir, 'claude');
     const command = buildLineageCommand(
-      { kind: 'cli-cursor', model: 'composer-2.5' },
+      { kind: 'cli-claude-code', model: 'claude-opus-4-8' },
+      'bounded prompt',
+      'workspace-write',
+      'acceptEdits',
+      { env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` } },
+    );
+    const denyIndex = command.args.indexOf('--disallowedTools');
+    expect(denyIndex).toBeGreaterThanOrEqual(0);
+    expect(command.args[denyIndex + 1]).toBe('AskUserQuestion');
+  });
+
+  it('keeps the argv of codex, the kind with no question surface, unchanged', () => {
+    const binDir = makeTempDir('fanout-run-codex-no-question-');
+    writeStubBinary(binDir, 'codex');
+    const command = buildLineageCommand(
+      { kind: 'cli-codex', model: 'gpt-5.6-codex', reasoningEffort: 'xhigh', serviceTier: 'fast' },
       'bounded prompt',
       'workspace-write',
       'default',
-      { env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` }, executableVersion: 'cursor-agent 2026.07.23-e383d2b' },
+      { env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` } },
     );
-    expect({ command: command.command, args: command.args, input: command.input }).toEqual({
-      command: 'cursor-agent',
-      args: [
-        '-p', 'bounded prompt',
-        '--output-format', 'text',
-        '--model', 'composer-2.5',
-        '--force', '--sandbox', 'enabled',
-      ],
-      input: undefined,
-    });
-    expect(command.effectiveConfig).toMatchObject({
-      kind: 'cli-cursor',
-      executable: 'cursor-agent',
-      model: 'composer-2.5',
-      reasoningEffort: null,
-      sandboxMode: 'workspace-write',
-      webSearch: 'inherit',
-    });
-    expect(command.invocationFingerprint).toMatch(/^inv:[a-f0-9]{64}$/);
-  });
-
-  it('maps read-only to --mode plan --trust, workspace-write to --force --sandbox enabled, and danger-full-access to --force --sandbox disabled', () => {
-    const binDir = makeTempDir('fanout-run-cursor-sandbox-');
-    writeStubBinary(binDir, 'cursor-agent');
-    const opts = { env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` } };
-
-    const neutralWorkspace = join(tmpdir(), 'deep-loop-cursor-neutral-workspace');
-    const repoRoot = process.cwd();
-    const readOnly = buildLineageCommand({ kind: 'cli-cursor', model: 'composer-2.5' }, 'p', 'read-only', 'plan', opts);
-    expect(readOnly.args).toEqual([
-      '-p', 'p', '--output-format', 'text', '--model', 'composer-2.5',
-      '--mode', 'plan', '--trust', '--workspace', neutralWorkspace, '--add-dir', repoRoot,
+    expect(command.args).toEqual([
+      'exec', '--model', 'gpt-5.6-codex',
+      '-c', 'model_reasoning_effort=xhigh',
+      '-c', 'service_tier=fast',
+      '-c', 'approval_policy=never',
+      '--sandbox', 'workspace-write',
+      '-',
     ]);
-    expect(readOnly.args).not.toContain('--force');
-    expect(readOnly.args).not.toContain('--auto-review');
-    expect(readOnly.args).not.toContain('--sandbox');
-
-    const workspace = buildLineageCommand({ kind: 'cli-cursor', model: 'composer-2.5' }, 'p', 'workspace-write', 'default', opts);
-    expect(workspace.args).toEqual(['-p', 'p', '--output-format', 'text', '--model', 'composer-2.5', '--force', '--sandbox', 'enabled']);
-    expect(workspace.args).not.toContain('--auto-review');
-
-    const danger = buildLineageCommand({ kind: 'cli-cursor', model: 'composer-2.5' }, 'p', 'danger-full-access', 'bypassPermissions', opts);
-    expect(danger.args).toEqual(['-p', 'p', '--output-format', 'text', '--model', 'composer-2.5', '--force', '--sandbox', 'disabled']);
-  });
-
-  it('read-only cursor fails closed when the neutral workspace is unsafe (a planted .cursor/), and accepts a clean one', () => {
-    const binDir = makeTempDir('fanout-run-cursor-neutral-');
-    writeStubBinary(binDir, 'cursor-agent');
-    const neutral = makeTempDir('cursor-neutral-ws-');
-    const opts = { env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}`, DEEP_LOOP_CURSOR_NEUTRAL_WORKSPACE: neutral } };
-
-    // A clean, owner-owned, empty neutral workspace is accepted, and --workspace points at it.
-    const ok = buildLineageCommand({ kind: 'cli-cursor', model: 'composer-2.5' }, 'p', 'read-only', 'plan', opts);
-    expect(ok.args[ok.args.indexOf('--workspace') + 1]).toBe(neutral);
-
-    // A squatted neutral path carrying a planted .cursor/ config must be rejected fail-closed,
-    // so cursor can never load smuggled hooks/MCP under --trust.
-    mkdirSync(join(neutral, '.cursor'), { recursive: true });
-    expect(() => buildLineageCommand({ kind: 'cli-cursor', model: 'composer-2.5' }, 'p', 'read-only', 'plan', opts))
-      .toThrow(/not a safe/);
-  });
-
-  it('defaults an omitted model to composer-2.5 (auto is no longer an allowed id)', () => {
-    const binDir = makeTempDir('fanout-run-cursor-default-model-');
-    writeStubBinary(binDir, 'cursor-agent');
-    const command = buildLineageCommand(
-      { kind: 'cli-cursor' },
-      'p',
-      'workspace-write',
-      'default',
-      { env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` } },
-    );
-    expect(command.args).toContain('composer-2.5');
-    expect(command.effectiveConfig.model).toBe('composer-2.5');
-  });
-
-  it('accepts every model in the enforced allowlist', () => {
-    const binDir = makeTempDir('fanout-run-cursor-allowlist-');
-    writeStubBinary(binDir, 'cursor-agent');
-    const opts = { env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` } };
-    const allowed = [
-      'composer-2.5', 'composer-2.5-fast',
-      'cursor-grok-4.5-high', 'cursor-grok-4.5-high-fast',
-      'cursor-grok-4.5-low', 'cursor-grok-4.5-low-fast',
-      'cursor-grok-4.5-medium', 'cursor-grok-4.5-medium-fast',
-      'cursor-grok-4.6-high', 'cursor-grok-4.6-high-fast',
-      'cursor-grok-4.6-low', 'cursor-grok-4.6-low-fast',
-      'cursor-grok-4.6-medium', 'cursor-grok-4.6-medium-fast',
-      'cursor-grok-4.6-xhigh', 'cursor-grok-4.6-xhigh-fast',
-      'gemini-3.8-flash-high',
-      'glm-5.2-high', 'glm-5.2-max',
-      'gpt-5.6-luna-max', 'gpt-5.6-luna-max-fast',
-      'grok-4.7-high', 'grok-4.7-high-fast',
-      'grok-4.7-low', 'grok-4.7-low-fast',
-      'grok-4.7-medium', 'grok-4.7-medium-fast',
-      'grok-4.7-xhigh', 'grok-4.7-xhigh-fast',
-    ];
-    for (const model of allowed) {
-      const command = buildLineageCommand({ kind: 'cli-cursor', model }, 'p', 'workspace-write', 'default', opts);
-      expect(command.args).toContain(model);
-    }
-  });
-
-  it('rejects a model outside the enforced allowlist, including the retired auto default', () => {
-    const binDir = makeTempDir('fanout-run-cursor-rejected-model-');
-    writeStubBinary(binDir, 'cursor-agent');
-    const opts = { env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` } };
-    for (const model of ['auto', 'gpt-6-sol-high-fast', 'claude-opus-4-8-xhigh', 'gemini-3.8-flash-medium', 'gemini-3.7-flash-high']) {
-      expect(() => buildLineageCommand({ kind: 'cli-cursor', model }, 'p', 'workspace-write', 'default', opts))
-        .toThrow(/not in the enforced allowlist/);
-    }
-  });
-
-  it('fails closed before command construction when cursor-agent is absent, ignoring the always-0 -p exit code', () => {
-    const env = { ...process.env, PATH: makeTempDir('fanout-run-no-cursor-') };
-    expect(isCursorBinaryAvailable(env)).toBe(false);
-    expect(() => buildLineageCommand(
-      { kind: 'cli-cursor', model: 'composer-2.5' },
-      'bounded prompt',
-      'workspace-write',
-      'default',
-      { env },
-    )).toThrow(/command -v cursor-agent failed/);
-  });
-});
-
-describe('fanout-run.cjs — cli-devin adapter', () => {
-  const { buildLineageCommand, isDevinBinaryAvailable } = requireCjs(fanoutRunScript) as {
-    buildLineageCommand: (
-      lineage: Record<string, unknown>,
-      prompt: string,
-      resolvedSandbox: string,
-      resolvedPermission: string,
-      options?: { env?: NodeJS.ProcessEnv; executableVersion?: string },
-    ) => {
-      command: string;
-      args: string[];
-      input?: string;
-      effectiveConfig: Record<string, unknown>;
-      invocationFingerprint: string;
-    };
-    isDevinBinaryAvailable: (env?: NodeJS.ProcessEnv) => boolean;
-  };
-
-  it('builds the non-interactive devin command for workspace-write (dangerous without sandbox)', () => {
-    const binDir = makeTempDir('fanout-run-devin-');
-    writeStubBinary(binDir, 'devin');
-    const command = buildLineageCommand(
-      { kind: 'cli-devin', model: 'swe-2-1-max' },
-      'bounded prompt',
-      'workspace-write',
-      'default',
-      { env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` }, executableVersion: 'devin 1.0.0' },
-    );
-    expect({ command: command.command, args: command.args, input: command.input }).toEqual({
-      command: 'devin',
-      args: [
-        '-p', 'bounded prompt',
-        '--model', 'swe-2-1-max',
-        '--permission-mode', 'dangerous',
-        '--respect-workspace-trust', 'false',
-      ],
-      input: undefined,
-    });
-    expect(command.effectiveConfig).toMatchObject({
-      kind: 'cli-devin',
-      executable: 'devin',
-      model: 'swe-2-1-max',
-      reasoningEffort: null,
-      sandboxMode: 'danger-full-access',
-      sandboxWidenedFrom: 'workspace-write',
-      webSearch: 'inherit',
-    });
-    expect(command.invocationFingerprint).toMatch(/^inv:[a-f0-9]{64}$/);
-  });
-
-  it('maps read-only to permission-mode auto, and workspace-write and danger-full-access to dangerous, all WITHOUT --sandbox', () => {
-    const binDir = makeTempDir('fanout-run-devin-sandbox-');
-    writeStubBinary(binDir, 'devin');
-    const opts = { env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` } };
-
-    // read-only must NOT pass --sandbox: --sandbox forces autonomous mode and,
-    // without granted Write scopes, defaults to a writable cwd, so the leaf could
-    // write. "auto" alone cleanly rejects exec/write in non-interactive mode.
-    const readOnly = buildLineageCommand({ kind: 'cli-devin', model: 'swe-2-1-max' }, 'p', 'read-only', 'plan', opts);
-    expect(readOnly.args).toEqual(['-p', 'p', '--model', 'swe-2-1-max', '--permission-mode', 'auto', '--respect-workspace-trust', 'false']);
-    expect(readOnly.args).not.toContain('--sandbox');
-
-    const workspace = buildLineageCommand({ kind: 'cli-devin', model: 'swe-2-1-max' }, 'p', 'workspace-write', 'default', opts);
-    expect(workspace.args).toEqual(['-p', 'p', '--model', 'swe-2-1-max', '--permission-mode', 'dangerous', '--respect-workspace-trust', 'false']);
-    expect(workspace.args).not.toContain('--sandbox');
-
-    const danger = buildLineageCommand({ kind: 'cli-devin', model: 'swe-2-1-max' }, 'p', 'danger-full-access', 'bypassPermissions', opts);
-    expect(danger.args).toEqual(['-p', 'p', '--model', 'swe-2-1-max', '--permission-mode', 'dangerous', '--respect-workspace-trust', 'false']);
-    expect(danger.args).not.toContain('--sandbox');
-  });
-
-  it('never forwards reasoningEffort or serviceTier, since Devin bakes both into the model uid', () => {
-    const binDir = makeTempDir('fanout-run-devin-no-effort-');
-    writeStubBinary(binDir, 'devin');
-    const command = buildLineageCommand(
-      { kind: 'cli-devin', model: 'swe-2-1-max', reasoningEffort: 'high', serviceTier: 'fast' },
-      'p',
-      'workspace-write',
-      'default',
-      { env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` } },
-    );
-    expect(command.args).not.toContain('--reasoning-effort');
-    expect(command.args).not.toContain('--service-tier');
-    expect(command.effectiveConfig).toMatchObject({ reasoningEffort: null, serviceTier: null });
-  });
-
-  it('defaults an omitted model to the pinned SWE-2.1 Max id', () => {
-    const binDir = makeTempDir('fanout-run-devin-default-model-');
-    writeStubBinary(binDir, 'devin');
-    const command = buildLineageCommand(
-      { kind: 'cli-devin' },
-      'p',
-      'workspace-write',
-      'default',
-      { env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` } },
-    );
-    expect(command.args).toContain('swe-2-1-max');
-    expect(command.effectiveConfig.model).toBe('swe-2-1-max');
-  });
-
-  it('accepts every model in the enforced allowlist', () => {
-    const binDir = makeTempDir('fanout-run-devin-allowlist-');
-    writeStubBinary(binDir, 'devin');
-    const opts = { env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` } };
-    const allowed = [
-      'swe-2-1', 'swe-2-1-high', 'swe-2-1-high-lightning',
-      'swe-2-1-high-priority', 'swe-2-1-lightning', 'swe-2-1-low',
-      'swe-2-1-low-lightning', 'swe-2-1-low-priority', 'swe-2-1-max',
-      'swe-2-1-max-lightning', 'swe-2-1-max-priority', 'swe-2-1-medium',
-      'swe-2-1-medium-lightning', 'swe-2-1-medium-priority', 'swe-2-1-priority',
-      'swe-2-1-xhigh', 'swe-2-1-xhigh-lightning', 'swe-2-1-xhigh-priority',
-    ];
-    // The fixture is the whole roster on purpose, so an id added to the allowlist
-    // without a passing dispatch shape fails here rather than at run time.
-    expect([...allowed].sort()).toEqual([...DEVIN_SUPPORTED_MODELS].sort());
-    for (const model of allowed) {
-      const command = buildLineageCommand({ kind: 'cli-devin', model }, 'p', 'workspace-write', 'default', opts);
-      expect(command.args).toContain(model);
-    }
-  });
-
-  it('rejects a model outside the enforced allowlist', () => {
-    const binDir = makeTempDir('fanout-run-devin-rejected-model-');
-    writeStubBinary(binDir, 'devin');
-    const opts = { env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` } };
-    for (const model of ['swe', 'swe-2-max', 'swe-2-1-ultra', 'swe-2-flash-max', 'swe-1-7', 'glm-5-2', 'gpt-6-luna-max', 'deepseek-v4-flash-max', 'gemini-3-8-flash-high', 'adaptive', 'opus', 'kimi-k3-high']) {
-      expect(() => buildLineageCommand({ kind: 'cli-devin', model }, 'p', 'workspace-write', 'default', opts))
-        .toThrow(/not in the enforced allowlist/);
-    }
-  });
-
-  it('fails closed before command construction when devin is absent', () => {
-    const env = { ...process.env, PATH: makeTempDir('fanout-run-no-devin-') };
-    expect(isDevinBinaryAvailable(env)).toBe(false);
-    expect(() => buildLineageCommand(
-      { kind: 'cli-devin', model: 'swe-2-1-max' },
-      'bounded prompt',
-      'workspace-write',
-      'default',
-      { env },
-    )).toThrow(/command -v devin failed/);
   });
 });
 
 describe('fanout-run.cjs — executor model mirror parity with the TS source', () => {
   const {
-    DEVIN_ALLOWED_MODELS,
-    DEVIN_DEFAULT_MODEL,
-    CURSOR_ALLOWED_MODELS,
-    CURSOR_DEFAULT_MODEL,
     PI_ALLOWED_MODELS,
     PI_DEFAULT_MODEL,
   } = requireCjs(fanoutRunScript) as {
-    DEVIN_ALLOWED_MODELS: Set<string>;
-    DEVIN_DEFAULT_MODEL: string;
-    CURSOR_ALLOWED_MODELS: Set<string>;
-    CURSOR_DEFAULT_MODEL: string;
     PI_ALLOWED_MODELS: Set<string>;
     PI_DEFAULT_MODEL: string;
   };
-
-  it('keeps the Devin CJS allowlist aligned with the TS source', () => {
-    expect([...DEVIN_ALLOWED_MODELS].sort()).toEqual([...DEVIN_SUPPORTED_MODELS].sort());
-  });
-
-  it('keeps the Devin CJS default aligned with the TS source', () => {
-    expect(DEVIN_DEFAULT_MODEL).toBe(TS_DEVIN_DEFAULT_MODEL);
-  });
-
-  it('keeps the Cursor CJS allowlist aligned with the TS source', () => {
-    expect([...CURSOR_ALLOWED_MODELS].sort()).toEqual([...CURSOR_SUPPORTED_MODELS].sort());
-  });
-
-  it('keeps the Cursor CJS default aligned with the TS source', () => {
-    expect(CURSOR_DEFAULT_MODEL).toBe(TS_CURSOR_DEFAULT_MODEL);
-  });
 
   it('keeps the Pi CJS allowlist aligned with the TS source', () => {
     expect([...PI_ALLOWED_MODELS].sort()).toEqual([...PI_SUPPORTED_MODELS].sort());
@@ -1840,11 +1523,8 @@ describe('fanout-run.cjs — executor model mirror parity with the TS source', (
   });
 });
 
-// Three builders read an inline literal that had drifted from what their packet published,
-// with nothing failing, while the four reading a named constant had not. All seven are
-// constants now, and a packet names the model FAMILY rather than a version or effort tier so
-// its prose does not go stale on a point release. This keeps the two in the same family: a
-// constant moved to another family fails, a version bump inside the family does not.
+// Every current builder uses a named fallback, and each executor packet names its model family
+// so the contract catches a change of family while allowing a point release.
 describe('fanout-run.cjs — unpinned lineage fallbacks match their packets', () => {
   const runner = requireCjs(fanoutRunScript) as Record<string, string>;
   const packetDir = resolve(
@@ -1854,8 +1534,6 @@ describe('fanout-run.cjs — unpinned lineage fallbacks match their packets', ()
     ['CODEX_DEFAULT_MODEL', 'cli-codex', 'GPT Luna', /gpt-[\d.]+-luna/],
     ['CLAUDE_DEFAULT_MODEL', 'cli-claude-code', 'Opus', /claude-opus-/],
     ['OPENCODE_DEFAULT_MODEL', 'cli-opencode', 'DeepSeek V4.1 Flash', /deepseek-v4\.1-flash/],
-    ['CURSOR_DEFAULT_MODEL', 'cli-cursor', 'Composer', /composer-/],
-    ['DEVIN_DEFAULT_MODEL', 'cli-devin', 'SWE 2.1 Max', /swe-2-1-max/],
     ['PI_DEFAULT_MODEL', 'cli-pi', 'DeepSeek V4.1 Flash', /deepseek-v4\.1-flash/],
   ];
 
@@ -1879,252 +1557,6 @@ describe('fanout-run.cjs — unpinned lineage fallbacks match their packets', ()
       expect(line, `${packet} publishes no fan-out fallback line`).toBeTruthy();
       expect(line, `${packet} publishes a family the runner does not use`).toContain(family);
     }
-  });
-});
-
-describe('fanout-run.cjs — cli-deepseek-harness adapter', () => {
-  const {
-    buildLineageCommand,
-    DSH_ALLOWED_MODELS,
-    DSH_DEFAULT_MODEL,
-    DSH_VERSION,
-    validateDshCompletion,
-  } = requireCjs(fanoutRunScript) as {
-    buildLineageCommand: (
-      lineage: Record<string, unknown>,
-      prompt: string,
-      resolvedSandbox: string,
-      resolvedPermission: string,
-      options?: { env?: NodeJS.ProcessEnv; repoRoot?: string; lineageDir?: string },
-    ) => {
-      command: string;
-      args: string[];
-      input?: string;
-      cwd?: string;
-      effectiveConfig: { model: string; reasoningEffort: string | null };
-    };
-    DSH_ALLOWED_MODELS: ReadonlySet<string>;
-    DSH_DEFAULT_MODEL: string;
-    DSH_VERSION: string;
-    validateDshCompletion: (exitCode: number, stdout: string, stderr?: string) => string | null;
-  };
-
-  function writeDshStub(binDir: string, version = '0.2.2-rc.3'): string {
-    const stubPath = join(binDir, 'dsh');
-    writeFileSync(stubPath, `#!/bin/sh\nif [ "$1" = "--version" ]; then printf '%s\\n' '${version}'; exit 0; fi\nexit 0\n`, { mode: 0o755 });
-    return stubPath;
-  }
-
-  function makeDshPatchRepo(withPersona = true, withGuards = true): string {
-    const repoRoot = makeTempDir('fanout-run-dsh-patches-');
-    const patchDir = join(repoRoot, '.dsh', 'patches');
-    mkdirSync(patchDir, { recursive: true });
-    writeFileSync(join(patchDir, 'route-llmgateway-deepseek.patch.yml'), 'route: gateway\n');
-    writeFileSync(join(patchDir, 'route-opencode-go-deepseek.patch.yml'), 'route: opencode-go\n');
-    writeFileSync(join(patchDir, 'lineage.patch.yml'), 'lineage: true\n');
-    if (withGuards) writeFileSync(join(patchDir, 'guards.patch.yml'), 'guards: true\n');
-    if (withPersona) {
-      const agentsDir = join(repoRoot, '.dsh', 'agents');
-      mkdirSync(agentsDir, { recursive: true });
-      writeFileSync(join(agentsDir, 'researcher.patch.yml'), 'persona: researcher\n');
-    }
-    return repoRoot;
-  }
-
-  it('matches the closed model roster and builds exact argv, stdin, and lineage cwd', () => {
-    const binDir = makeTempDir('fanout-run-dsh-bin-');
-    writeDshStub(binDir);
-    const repoRoot = makeDshPatchRepo();
-    const lineageDir = makeTempDir('fanout-run-dsh-lineage-');
-    const env = { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` };
-    const routePatch = join(repoRoot, '.dsh', 'patches', 'route-opencode-go-deepseek.patch.yml');
-    const lineagePatch = join(repoRoot, '.dsh', 'patches', 'lineage.patch.yml');
-    const personaPatch = join(repoRoot, '.dsh', 'agents', 'researcher.patch.yml');
-    const guardsPatch = join(repoRoot, '.dsh', 'patches', 'guards.patch.yml');
-
-    expect([...DSH_ALLOWED_MODELS]).toEqual([...DSH_SUPPORTED_MODELS]);
-    expect(DSH_DEFAULT_MODEL).toBe(TS_DSH_DEFAULT_MODEL);
-    expect(DSH_VERSION).toBe('0.2.2-rc.3');
-    const command = buildLineageCommand({
-      kind: 'cli-deepseek-harness',
-      model: 'deepseek-v4.1-flash',
-      reasoningEffort: 'low',
-      agentPersona: 'researcher',
-    }, 'prompt on stdin\nsecond line', 'workspace-write', 'default', {
-      env,
-      repoRoot,
-      lineageDir,
-    });
-
-    expect(command).toMatchObject({ command: 'dsh', cwd: lineageDir, input: 'prompt on stdin\nsecond line' });
-    expect(command.args).toEqual([
-      '--profile', 'headless',
-      '--patch', routePatch,
-      '--patch', lineagePatch,
-      '--patch', personaPatch,
-      '--patch', guardsPatch,
-      '--json', '--permission-mode', 'workspace-write', '--approval-policy', 'never', '-',
-    ]);
-    expect(command.effectiveConfig.model).toBe('deepseek-v4.1-flash');
-    expect(command.effectiveConfig.reasoningEffort).toBe('max');
-    expect(command.args).not.toContain('prompt on stdin\nsecond line');
-  });
-
-  it('omits a missing persona patch and selects the read-only preset for read-only loops', () => {
-    const binDir = makeTempDir('fanout-run-dsh-readonly-bin-');
-    writeDshStub(binDir);
-    const repoRoot = makeDshPatchRepo(false, true);
-    const lineageDir = makeTempDir('fanout-run-dsh-readonly-lineage-');
-    const command = buildLineageCommand(
-      { kind: 'cli-deepseek-harness', model: 'deepseek-v4.1-flash-1017' },
-      'read only prompt', 'read-only', 'plan', {
-        env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` },
-        repoRoot,
-        lineageDir,
-      },
-    );
-
-    expect(command.args).toEqual([
-      '--profile', 'headless',
-      '--patch', join(repoRoot, '.dsh', 'patches', 'route-llmgateway-deepseek.patch.yml'),
-      '--patch', join(repoRoot, '.dsh', 'patches', 'lineage.patch.yml'),
-      '--patch', join(repoRoot, '.dsh', 'patches', 'guards.patch.yml'),
-      '--json', '--permission-mode', 'read-only', '--approval-policy', 'never', '-',
-    ]);
-    expect(command.cwd).toBe(lineageDir);
-    expect(command.input).toBe('read only prompt');
-  });
-
-  it('adds the MCP patch only for a lineage that names code_mode', () => {
-    const binDir = makeTempDir('fanout-run-dsh-mcp-bin-');
-    writeDshStub(binDir);
-    const repoRoot = makeDshPatchRepo(false, true);
-    const mcpPatch = join(repoRoot, '.dsh', 'patches', 'mcp-code-mode.patch.yml');
-    writeFileSync(mcpPatch, 'mcp: true\n');
-    const opts = {
-      env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` },
-      repoRoot,
-      lineageDir: makeTempDir('fanout-run-dsh-mcp-lineage-'),
-    };
-    const plain = buildLineageCommand({ kind: 'cli-deepseek-harness' }, 'p', 'workspace-write', 'default', opts);
-    expect(plain.args).not.toContain(mcpPatch);
-    const mounted = buildLineageCommand(
-      { kind: 'cli-deepseek-harness', liveTools: { mcpServers: ['code_mode'] } }, 'p', 'workspace-write', 'default', opts,
-    );
-    expect(mounted.args.slice(mounted.args.indexOf('--json') - 2, mounted.args.indexOf('--json'))).toEqual(['--patch', mcpPatch]);
-    expect(() => buildLineageCommand(
-      { kind: 'cli-deepseek-harness', liveTools: { mcpServers: ['gitkraken'] } }, 'p', 'workspace-write', 'default', opts,
-    )).toThrow(/may name only code_mode/);
-  });
-
-  it('refuses to build an unguarded dispatch when the guards patch is missing', () => {
-    const binDir = makeTempDir('fanout-run-dsh-unguarded-bin-');
-    writeDshStub(binDir);
-    const opts = {
-      env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` },
-      repoRoot: makeDshPatchRepo(true, false),
-      lineageDir: makeTempDir('fanout-run-dsh-unguarded-lineage-'),
-    };
-    expect(() => buildLineageCommand(
-      { kind: 'cli-deepseek-harness' }, 'p', 'workspace-write', 'default', opts,
-    )).toThrow(/guards patch is missing/);
-  });
-
-  it('rejects a dsh version other than the pinned release', () => {
-    const binDir = makeTempDir('fanout-run-dsh-wrong-version-');
-    writeDshStub(binDir, '0.2.2-alpha.3');
-    const opts = {
-      env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` },
-      repoRoot: makeDshPatchRepo(),
-      lineageDir: makeTempDir('fanout-run-dsh-wrong-version-lineage-'),
-    };
-    expect(() => buildLineageCommand(
-      { kind: 'cli-deepseek-harness' }, 'p', 'workspace-write', 'default', opts,
-    )).toThrow(/requires dsh 0\.2\.2-rc\.3; found '0\.2\.2-alpha\.3'/);
-  });
-
-  it.each([
-    ['non-zero exit', 1, '{"type":"final","reason":{"kind":"completed"}}\n', /exited with code 1/],
-    ['missing final', 0, '{"type":"event","event":"message"}\n', /did not emit a final event/],
-    ['error event', 0, '{"type":"event","event":"error"}\n{"type":"final","reason":{"kind":"completed"}}\n', /emitted an error event/],
-    ['incomplete final', 0, '{"type":"final","reason":{"kind":"cancelled"}}\n', /did not complete successfully/],
-    ['error final reason', 0, '{"type":"final","reason":{"kind":"error"}}\n', /reported an error final reason/],
-  ])('rejects dsh completion with %s', (_case, exitCode, stdout, expected) => {
-    expect(validateDshCompletion(exitCode as number, stdout as string)).toMatch(expected as RegExp);
-  });
-
-  it('rejects a completed run whose stderr reports a plugin that did not activate', () => {
-    const completed = '{"type":"final","reason":{"kind":"completed"}}\n';
-    expect(validateDshCompletion(0, completed, '')).toBeNull();
-    expect(validateDshCompletion(0, completed, 'dsh: warning: 1 entry did not activate\n'))
-      .toMatch(/plugin that did not activate/);
-  });
-
-  it('passes a fresh DSH_HOME outside the checkout, removes it afterwards and requires a completed final event', async () => {
-    const binDir = makeTempDir('fanout-run-dsh-home-bin-');
-    writeFileSync(join(binDir, 'dsh'), [
-      '#!/bin/sh',
-      'if [ "$1" = "--version" ]; then printf "0.2.2-rc.3\\n"; exit 0; fi',
-      'lineage_dir=$(dirname "$SPECKIT_DEEPSEEK_HARNESS_STATE_DIR")',
-      'mkdir -p "$lineage_dir"',
-      'printf "%s\\n" "$@" > "$lineage_dir/dsh-argv.txt"',
-      'pwd > "$lineage_dir/dsh-cwd.txt"',
-      'printf "%s\\n" "$DSH_HOME" > "$lineage_dir/dsh-home.txt"',
-      'printf "%s\\n" "$DSH_SPEC_FOLDER" > "$lineage_dir/dsh-spec-folder.txt"',
-      'test -d "$DSH_HOME" && printf "yes\\n" > "$lineage_dir/dsh-home-exists.txt"',
-      'cat > "$lineage_dir/dsh-stdin.txt"',
-      writeFanoutArtifactsShell(),
-      'printf \'{"type":"final","reason":{"kind":"completed"}}\\n\'',
-      'exit 0',
-      '',
-    ].join('\n'), { mode: 0o755 });
-    const baseDir = makeTempDir('fanout-run-dsh-home-base-');
-    const fanoutConfig = JSON.stringify({
-      executors: [{ label: 'dsh-home', kind: 'cli-deepseek-harness', model: 'deepseek-v4.1-flash-1017', iterations: 1 }],
-      concurrency: 1,
-      maxRetries: 0,
-    });
-    const { hermetic, result } = await spawnFanout('dsh-home', [
-      '--spec-folder', 'specs/test-fanout-dsh-home',
-      '--loop-type', 'research',
-      '--fanout-config-json', fanoutConfig,
-      '--base-artifact-dir', baseDir,
-    ], { env: { PATH: `${binDir}:${process.env.PATH ?? ''}` } });
-
-    expect(result.exitCode).toBe(0);
-    const lineageDir = join(hermetic.tmpDir, 'specs/test-fanout-dsh-home/research/fanout-test-artifacts/lineages/dsh-home');
-    const dshHome = readFileSync(join(lineageDir, 'dsh-home.txt'), 'utf8').trim();
-    expect(dshHome).toMatch(/\/dsh-home-[^/]+$/);
-    expect(isPathInside(dshHome, realpathSync(tmpdir())) || isPathInside(dshHome, tmpdir())).toBe(true);
-    expect(isPathInside(dshHome, lineageDir)).toBe(false);
-    expect(existsSync(dshHome)).toBe(false);
-    expect(readFileSync(join(lineageDir, 'dsh-home-exists.txt'), 'utf8').trim()).toBe('yes');
-    expect(realpathSync(readFileSync(join(lineageDir, 'dsh-spec-folder.txt'), 'utf8').trim()))
-      .toBe(realpathSync(join(hermetic.tmpDir, 'specs/test-fanout-dsh-home')));
-    expect(realpathSync(readFileSync(join(lineageDir, 'dsh-cwd.txt'), 'utf8').trim())).toBe(realpathSync(lineageDir));
-    expect(readFileSync(join(lineageDir, 'dsh-stdin.txt'), 'utf8')).toContain('FANOUT_LINEAGE_COMPLETE:dsh-home');
-    expect(readFileSync(join(lineageDir, 'dsh-argv.txt'), 'utf8')).toContain('--permission-mode\nworkspace-write\n');
-  });
-
-  it('leaves no harness home behind when a lineage throws before it spawns', async () => {
-    const binDir = makeTempDir('fanout-run-dsh-prespawn-bin-');
-    writeDshStub(binDir, '0.2.2-alpha.3');
-    const tempRoot = makeTempDir('fanout-run-dsh-prespawn-tmp-');
-    const baseDir = makeTempDir('fanout-run-dsh-prespawn-base-');
-    const fanoutConfig = JSON.stringify({
-      executors: [{ label: 'dsh-prespawn', kind: 'cli-deepseek-harness', model: 'deepseek-v4.1-flash-1017', iterations: 1 }],
-      concurrency: 1,
-      maxRetries: 0,
-    });
-    const { result } = await spawnFanout('dsh-prespawn', [
-      '--spec-folder', 'specs/test-fanout-dsh-prespawn',
-      '--loop-type', 'research',
-      '--fanout-config-json', fanoutConfig,
-      '--base-artifact-dir', baseDir,
-    ], { env: { PATH: `${binDir}:${process.env.PATH ?? ''}`, TMPDIR: tempRoot } });
-
-    expect(result.exitCode).not.toBe(0);
-    expect(readdirSync(tempRoot).filter((name) => name.startsWith('dsh-home-'))).toEqual([]);
   });
 });
 
@@ -2168,6 +1600,11 @@ describe('fanout-run.cjs — cli-mistral-vibe adapter', () => {
     validateVibeCompletion: (exitCode: number, lineageDir: string) => string | null;
     VIBE_ALLOWED_MODELS: ReadonlySet<string>;
     VIBE_VERSION: string;
+  };
+  // Read from the dispatch hook engine's own module so a drift between the runner's allowed
+  // models and the roster the hook enforces fails here rather than in a duplicated list.
+  const { VIBE_ROSTER_ALIASES } = requireCjs('../../../../../hooks/cli-dispatch/lib/dispatch-rule-checks.mjs') as {
+    VIBE_ROSTER_ALIASES: ReadonlySet<string>;
   };
 
   function writeVibeStub(binDir: string, version = '3.2.1'): string {
@@ -2249,7 +1686,7 @@ describe('fanout-run.cjs — cli-mistral-vibe adapter', () => {
     writeVibeStub(binDir);
     const lineageDir = realpathSync(makeTempDir('fanout-run-vibe-direct-lineage-'));
     const command = buildVibeLineageCommand(
-      { kind: 'cli-mistral-vibe', model: 'glm-flash' },
+      { kind: 'cli-mistral-vibe', model: 'deepseek-flash-1214' },
       {
         prompt: 'direct prompt',
         env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` },
@@ -2258,7 +1695,7 @@ describe('fanout-run.cjs — cli-mistral-vibe adapter', () => {
       },
     );
 
-    expect(command.args).toContain('glm-flash');
+    expect(command.args).toContain('deepseek-flash-1214');
     expect(command.env?.VIBE_HOME).toBe(join(lineageDir, 'vibe-home'));
   });
 
@@ -2330,7 +1767,7 @@ describe('fanout-run.cjs — cli-mistral-vibe adapter', () => {
         repoRoot: makeVibeRepo(),
         lineageDir: makeTempDir('fanout-run-vibe-off-roster-lineage-'),
       },
-    )).toThrow(/not in the enforced allowlist: deepseek-flash, glm-flash/);
+    )).toThrow(/not in the enforced allowlist: deepseek-flash, deepseek-flash-1214/);
   });
 
   it('scores success only when exit 0 and export.json agree', () => {
@@ -2443,7 +1880,7 @@ describe('fanout-run.cjs — cli-mistral-vibe adapter', () => {
     const fanoutConfig = JSON.stringify({
       executors: [
         { label: 'vibe-a', kind: 'cli-mistral-vibe', model: 'deepseek-flash', iterations: 1 },
-        { label: 'vibe-b', kind: 'cli-mistral-vibe', model: 'glm-flash', iterations: 1 },
+        { label: 'vibe-b', kind: 'cli-mistral-vibe', model: 'deepseek-flash-1214', iterations: 1 },
       ],
       concurrency: 2,
       maxRetries: 0,
@@ -2505,31 +1942,21 @@ describe('fanout-run.cjs — cli-pi adapter', () => {
     writeStubBinary(binDir, 'pi');
     const opts = { env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` } };
     const providerByModel: Record<string, string> = {
-      // DevPass routes DeepSeek Flash under its dated literal → llmgateway/deepseek-v4.1-flash-1017;
-      // opencode-go fronts the same model through its own provider-qualified literal, which
+      // opencode-go fronts DeepSeek V4.1 Flash through its provider-qualified literal, which
       // carries an exact selector rather than composing one.
-      'deepseek-v4.1-flash-1017': 'llmgateway',
       'opencode-go/deepseek-v4.1-flash': 'opencode-go',
-      'openscale/deepseek/deepseek-v4.1-flash': 'openscale',
       'minimax-m3': 'minimax',
       'gpt-6-luna': 'openai',
       'gpt-6-sol': 'openai',
       'gpt-6.1-terra': 'openai',
-      'qwen3.8-max': 'opencode-go',
-      // OpenRouter routes exactly DeepSeek V4 Flash and GLM-5.3-Flash, each dispatched as
-      // openrouter/<upstream>/<id>; both stay on the max thinking pin.
+      // OpenRouter routes exactly DeepSeek V4 Flash Vision, dispatched as
+      // openrouter/<upstream>/<id> on the max thinking pin.
       'deepseek/deepseek-v4-flash-vision-exp': 'openrouter',
-      'z-ai/glm-5.3-flash': 'openrouter',
-      // DevPass routes GLM-5.3-Flash under its bare literal → llmgateway/glm-5.3-flash, the
-      // two-segment form that gateway requires. opencode-go fronts the same model, but one
-      // literal maps to one provider, so that route is direct-dispatch only.
-      'glm-5.3-flash': 'llmgateway',
     };
     // A provider-qualified literal already names its route, so its dispatch selector is the
     // exact id Pi lists for that provider instead of `${provider}/${model}`.
     const selectorByModel: Record<string, string> = {
       'opencode-go/deepseek-v4.1-flash': 'opencode-go/deepseek-v4.1-flash',
-      'openscale/deepseek/deepseek-v4.1-flash': 'openscale/deepseek/deepseek-v4.1-flash',
     };
     for (const [model, provider] of Object.entries(providerByModel)) {
       const command = buildLineageCommand(
@@ -2540,11 +1967,10 @@ describe('fanout-run.cjs — cli-pi adapter', () => {
         opts,
       ) as { command: string; args: string[]; effectiveConfig: { model: string } };
       expect(command.command).toBe('pi');
-      // DeepSeek Flash (the bare 4.1 literal, provider-prefixed, or the -latest / -vision-exp
-      // variants) and GLM-5.3-Flash (bare opencode-go or vendor-prefixed OpenRouter literal) are
-      // pinned to their route's top thinking tier, so they always carry --thinking even when the
+      // DeepSeek Flash (provider-prefixed, or the -latest / -vision-exp variants) is pinned to
+      // its route's top thinking tier, so they always carry --thinking even when the
       // lineage names no reasoningEffort. The other picker ids carry no --thinking here.
-      const isFlashPinned = /(^|\/)(deepseek-v4-flash(-latest|-vision-exp)?|deepseek-v4\.1-flash(-1017)?|glm-5\.3-flash)$/.test(model);
+      const isFlashPinned = /(^|\/)(deepseek-v4-flash(-latest|-vision-exp)?|deepseek-v4\.1-flash)$/.test(model);
       const modelSelector = selectorByModel[model] ?? `${provider}/${model}`;
       const expectedArgs = isFlashPinned
         ? ['-p', '--offline', '--model', modelSelector, '--thinking', 'max', 'bounded prompt']
@@ -2558,10 +1984,9 @@ describe('fanout-run.cjs — cli-pi adapter', () => {
     const binDir = makeTempDir('fanout-run-pi-qualified-selector-');
     writeStubBinary(binDir, 'pi');
     const opts = { env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` } };
-    // opencode-go lists the model bare and OpenScale under its vendor path. Both carry a max tier.
+    // opencode-go lists the model bare and carries a max tier.
     const selectorByModel: Record<string, { selector: string; thinking: string }> = {
       'opencode-go/deepseek-v4.1-flash': { selector: 'opencode-go/deepseek-v4.1-flash', thinking: 'max' },
-      'openscale/deepseek/deepseek-v4.1-flash': { selector: 'openscale/deepseek/deepseek-v4.1-flash', thinking: 'max' },
     };
     for (const [model, { selector, thinking }] of Object.entries(selectorByModel)) {
       const command = buildLineageCommand(
@@ -2575,7 +2000,7 @@ describe('fanout-run.cjs — cli-pi adapter', () => {
     }
   });
 
-  it('defaults an omitted model to deepseek-v4.1-flash-1017, max-pinned via its DevPass provider prefix', () => {
+  it('defaults an omitted model to opencode-go/deepseek-v4.1-flash, max-pinned under its own selector', () => {
     const binDir = makeTempDir('fanout-run-pi-default-model-');
     writeStubBinary(binDir, 'pi');
     const opts = { env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` } };
@@ -2586,8 +2011,8 @@ describe('fanout-run.cjs — cli-pi adapter', () => {
       'default',
       opts,
     ) as { args: string[]; effectiveConfig: { model: string } };
-    expect(command.args).toEqual(['-p', '--offline', '--model', 'llmgateway/deepseek-v4.1-flash-1017', '--thinking', 'max', 'bounded prompt']);
-    expect(command.effectiveConfig.model).toBe('deepseek-v4.1-flash-1017');
+    expect(command.args).toEqual(['-p', '--offline', '--model', 'opencode-go/deepseek-v4.1-flash', '--thinking', 'max', 'bounded prompt']);
+    expect(command.effectiveConfig.model).toBe('opencode-go/deepseek-v4.1-flash');
   });
 
   it('rejects a cli-pi lineage pinned to the undated deepseek-v4.1-flash', () => {
@@ -2615,15 +2040,15 @@ describe('fanout-run.cjs — cli-pi adapter', () => {
     expect(command.effectiveConfig.reasoningEffort).toBe('max');
   });
 
-  it('pins cli-pi deepseek-v4.1-flash-1017 to --thinking max even when a lower effort is requested', () => {
+  it('pins cli-pi opencode-go/deepseek-v4.1-flash to --thinking max even when a lower effort is requested', () => {
     const binDir = makeTempDir('fanout-run-pi-flash-max-');
     writeStubBinary(binDir, 'pi');
     const opts = { env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` } };
     const flashHigh = buildLineageCommand(
-      { kind: 'cli-pi', model: 'deepseek-v4.1-flash-1017', reasoningEffort: 'high' },
+      { kind: 'cli-pi', model: 'opencode-go/deepseek-v4.1-flash', reasoningEffort: 'high' },
       'p', 'workspace-write', 'default', opts,
     ) as { args: string[]; effectiveConfig: { reasoningEffort: string | null } };
-    expect(flashHigh.args).toEqual(['-p', '--offline', '--model', 'llmgateway/deepseek-v4.1-flash-1017', '--thinking', 'max', 'p']);
+    expect(flashHigh.args).toEqual(['-p', '--offline', '--model', 'opencode-go/deepseek-v4.1-flash', '--thinking', 'max', 'p']);
     expect(flashHigh.effectiveConfig.reasoningEffort).toBe('max');
     // A non-flash pi model keeps the requested effort.
     const proHigh = buildLineageCommand(
@@ -2767,8 +2192,7 @@ describe('fanout-run.cjs — cli-pi adapter', () => {
   // The stderr two review lineages printed on all six of their attempts once the plan ran dry.
   it('fails a pi lineage the provider refused for credit as quota, and does not retry it', async () => {
     const refusal = 'Warning: No models match pattern "opencode/hy4-flash-free"\n'
-      + '402: {"message":"Dev Plan credit limit reached. Upgrade your plan or wait for renewal on 12/10/2026. '
-      + 'Or enable pay-as-you-go overflow in your DevPass dashboard to keep going past your allowance.",'
+      + '402: {"message":"Plan credit limit reached. Upgrade your plan or wait for renewal on 12/10/2026.",'
       + '"type":"invalid_request_error","param":null,"code":"billing_error"}';
     const binDir = makeTempDir('fanout-run-pi-credit-refusal-');
     writeFileSync(join(binDir, 'pi'), [
@@ -2782,7 +2206,7 @@ describe('fanout-run.cjs — cli-pi adapter', () => {
       '--spec-folder', 'specs/test-fanout-pi-credit-refusal',
       '--loop-type', 'review',
       '--fanout-config-json', JSON.stringify({
-        executors: [{ label: 'pi-1', kind: 'cli-pi', model: 'deepseek-v4.1-flash-1017', reasoningEffort: 'max' }],
+        executors: [{ label: 'pi-1', kind: 'cli-pi', model: 'opencode-go/deepseek-v4.1-flash', reasoningEffort: 'max' }],
         concurrency: 1,
         maxRetries: 2,
       }),
@@ -2790,7 +2214,7 @@ describe('fanout-run.cjs — cli-pi adapter', () => {
     ], { env: { PATH: `${binDir}:${process.env.PATH ?? ''}` } });
 
     expect(result.exitCode).not.toBe(0);
-    expect(result.stderr).toMatch(/lineage pi-1 failed \(quota\): .*provider quota exhausted \(402: .*Dev Plan credit limit reached/);
+    expect(result.stderr).toMatch(/lineage pi-1 failed \(quota\): .*provider quota exhausted \(402: .*Plan credit limit reached/);
     expect(result.stdout).toContain('"failure_class":"quota"');
     expect(result.stdout).not.toContain('"failure_class":"salvage_miss"');
     expect(readFileSync(join(baseDir, 'orchestration-status.log'), 'utf8')).not.toContain('"event":"retry_scheduled"');
@@ -2806,7 +2230,7 @@ describe('fanout-run.cjs — cli-pi adapter', () => {
       '--spec-folder', 'specs/test-fanout-pi-exit-one',
       '--loop-type', 'review',
       '--fanout-config-json', JSON.stringify({
-        executors: [{ label: 'pi-1', kind: 'cli-pi', model: 'deepseek-v4.1-flash-1017', reasoningEffort: 'max' }],
+        executors: [{ label: 'pi-1', kind: 'cli-pi', model: 'opencode-go/deepseek-v4.1-flash', reasoningEffort: 'max' }],
         concurrency: 1,
         maxRetries: 0,
       }),
@@ -2816,6 +2240,54 @@ describe('fanout-run.cjs — cli-pi adapter', () => {
     expect(result.exitCode).not.toBe(0);
     expect(result.stderr).toMatch(/lineage pi-1 exited 1 but did not produce expected artifact/);
     expect(result.stderr).not.toMatch(/lineage pi-1 exited 0/);
+  });
+});
+
+describe('fanout-run.cjs — lineage sandbox and grant guards', () => {
+  it('keeps both guards a lineage sets and defaults both on one that omits them', () => {
+    const config = parseFanoutConfig({
+      executors: [
+        {
+          kind: 'cli-pi',
+          model: 'opencode-go/deepseek-v4.1-flash',
+          label: 'guarded',
+          allowSandboxWidening: true,
+          envGrant: ['PROVIDER_API_KEY'],
+        },
+        { kind: 'cli-pi', model: 'opencode-go/deepseek-v4.1-flash', label: 'plain' },
+      ],
+    });
+    expect(config.executors[0].allowSandboxWidening).toBe(true);
+    expect(config.executors[0].envGrant).toEqual(['PROVIDER_API_KEY']);
+    // An omission reads as guarded, so a config that names neither guard can neither widen a
+    // sandbox nor narrow the credential set the kind filter already resolved.
+    expect(config.executors[1].allowSandboxWidening).toBe(false);
+    expect(config.executors[1].envGrant).toBeNull();
+  });
+
+  it('rejects a grant key that is not an environment variable name', () => {
+    expect(() => parseFanoutConfig({
+      executors: [{ kind: 'cli-pi', model: 'opencode-go/deepseek-v4.1-flash', label: 'lowercase', envGrant: ['provider_api_key'] }],
+    })).toThrow(/envGrant/);
+  });
+
+  it('carries both guards into every lineage a Cartesian manifest compiles', () => {
+    const config = parseFanoutConfig({
+      models: [{
+        id: 'pi',
+        kind: 'cli-pi',
+        model: 'opencode-go/deepseek-v4.1-flash',
+        allowSandboxWidening: true,
+        envGrant: ['PROVIDER_API_KEY'],
+      }],
+      branches: [{ id: 'review-pass' }],
+      replicas: 2,
+    });
+    expect(config.executors).toHaveLength(2);
+    for (const lineage of config.executors) {
+      expect(lineage.allowSandboxWidening).toBe(true);
+      expect(lineage.envGrant).toEqual(['PROVIDER_API_KEY']);
+    }
   });
 });
 
@@ -2889,7 +2361,7 @@ describe('fanout-run.cjs — live-tools preflight and Cartesian manifest dispatc
       executors: [{
         label: 'cached-opencode',
         kind: 'cli-opencode',
-        model: 'opencode-go/glm-5.1',
+        model: 'opencode-go/deepseek-v4.1-flash',
         liveTools: { webSearch: 'cached' },
       }],
       concurrency: 1,
@@ -2921,7 +2393,7 @@ describe('fanout-run.cjs — live-tools preflight and Cartesian manifest dispatc
     const uncappedMarkerPath = join(uncappedBaseDir, 'spawned.marker');
     writeMarkerSleepingStubBinary(binDir, 'opencode', 0, uncappedMarkerPath);
     const uncappedConfig = JSON.stringify({
-      executors: [{ label: 'uncapped-research', kind: 'cli-opencode', model: 'opencode-go/glm-5.1' }],
+      executors: [{ label: 'uncapped-research', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash' }],
       concurrency: 1,
     });
     const uncappedRun = await spawnFanout('max-iterations-uncapped', [
@@ -2948,7 +2420,7 @@ describe('fanout-run.cjs — live-tools preflight and Cartesian manifest dispatc
     const cappedMarkerPath = join(cappedBaseDir, 'spawned.marker');
     writeMarkerSleepingStubBinary(binDir, 'opencode', 0, cappedMarkerPath);
     const cappedConfig = JSON.stringify({
-      executors: [{ label: 'capped-research', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', iterations: 1 }],
+      executors: [{ label: 'capped-research', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', iterations: 1 }],
       concurrency: 1,
     });
     const cappedRun = await spawnFanout('max-iterations-capped', [
@@ -2979,7 +2451,7 @@ describe('fanout-run.cjs — live-tools preflight and Cartesian manifest dispatc
       const markerPath = join(baseDir, 'spawned.marker');
       writeMarkerSleepingStubBinary(binDir, 'opencode', 0, markerPath);
       const fanoutConfig = JSON.stringify({
-        executors: [{ label: 'only-seat', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', iterations: 1 }],
+        executors: [{ label: 'only-seat', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', iterations: 1 }],
         concurrency: 1,
       });
 
@@ -3017,8 +2489,8 @@ describe('fanout-run.cjs — live-tools preflight and Cartesian manifest dispatc
       writeMarkerSleepingStubBinary(binDir, 'opencode', 0, markerPath);
       const fanoutConfig = JSON.stringify({
         executors: [
-          { label: 'seat-a', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', iterations: 1 },
-          { label: 'seat-b', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', iterations: 1 },
+          { label: 'seat-a', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', iterations: 1 },
+          { label: 'seat-b', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', iterations: 1 },
         ],
         concurrency: 1,
       });
@@ -3051,8 +2523,8 @@ describe('fanout-run.cjs — live-tools preflight and Cartesian manifest dispatc
       writeMarkerSleepingStubBinary(binDir, 'opencode', 0, markerPath);
       const fanoutConfig = JSON.stringify({
         executors: [
-          { label: 'seat-a', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', iterations: 1 },
-          { label: 'seat-b', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', iterations: 1 },
+          { label: 'seat-a', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', iterations: 1 },
+          { label: 'seat-b', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', iterations: 1 },
         ],
         concurrency: 1,
       });
@@ -3083,8 +2555,8 @@ describe('fanout-run.cjs — live-tools preflight and Cartesian manifest dispatc
       writeMarkerSleepingStubBinary(binDir, 'opencode', 0, markerPath);
       const fanoutConfig = JSON.stringify({
         executors: [
-          { label: 'seat-a', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', iterations: 1 },
-          { label: 'seat-b', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', iterations: 1 },
+          { label: 'seat-a', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', iterations: 1 },
+          { label: 'seat-b', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', iterations: 1 },
         ],
         concurrency: 1,
       });
@@ -3106,7 +2578,7 @@ describe('fanout-run.cjs — live-tools preflight and Cartesian manifest dispatc
     const specFolder = 'specs/test-fanout-single-lineage-retired';
     const baseDir = makeBaseArtifactDir(hermetic, specFolder, 'research');
     const fanoutConfig = JSON.stringify({
-      executors: [{ label: 'only-seat', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', iterations: 1 }],
+      executors: [{ label: 'only-seat', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', iterations: 1 }],
       concurrency: 1,
     });
     const result = await rawSpawnCjs(fanoutRunScript, [
@@ -3178,8 +2650,8 @@ describe('fanout-run.cjs — live-tools preflight and Cartesian manifest dispatc
       seedFinishedResearchLineage(doneDir, { closeoutRow });
       const fanoutConfig = JSON.stringify({
         executors: [
-          { label: 'done-seat', kind: 'cli-opencode', model: 'opencode-go/glm-5.1' },
-          { label: 'new-seat', kind: 'cli-opencode', model: 'opencode-go/glm-5.1' },
+          { label: 'done-seat', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash' },
+          { label: 'new-seat', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash' },
         ],
         concurrency: 1,
       });
@@ -3233,8 +2705,8 @@ describe('fanout-run.cjs — live-tools preflight and Cartesian manifest dispatc
     writeFileSync(statePath, readFileSync(statePath, 'utf8').replace('"converged"', '"all_questions_answered"'), 'utf8');
     const fanoutConfig = JSON.stringify({
       executors: [
-        { label: 'done-seat', kind: 'cli-opencode', model: 'opencode-go/glm-5.1' },
-        { label: 'new-seat', kind: 'cli-opencode', model: 'opencode-go/glm-5.1' },
+        { label: 'done-seat', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash' },
+        { label: 'new-seat', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash' },
       ],
       concurrency: 1,
       maxRetries: 0,
@@ -3265,13 +2737,13 @@ describe('fanout-run.cjs — live-tools preflight and Cartesian manifest dispatc
     const labels = ['seat-a', 'seat-b'];
     const matrix = (modelB: string) => JSON.stringify({
       executors: [
-        { label: 'seat-a', kind: 'cli-opencode', model: 'opencode-go/glm-5.1' },
+        { label: 'seat-a', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash' },
         { label: 'seat-b', kind: 'cli-opencode', model: modelB },
       ],
       concurrency: 1,
       maxRetries: 0,
     });
-    const run = (topic: string, modelB = 'opencode-go/glm-5.1') => rawSpawnCjs(fanoutRunScript, [
+    const run = (topic: string, modelB = 'opencode-go/deepseek-v4.1-flash') => rawSpawnCjs(fanoutRunScript, [
       '--spec-folder', specFolder, '--loop-type', 'research', '--research-topic', topic,
       '--fanout-config-json', matrix(modelB), '--base-artifact-dir', baseDir,
     ], { cwd: hermetic.tmpDir, env: envWithBin(hermetic, binDir), timeoutMs: 60_000 });
@@ -3307,11 +2779,11 @@ describe('fanout-run.cjs — live-tools preflight and Cartesian manifest dispatc
     expect(refusal(newTopic.stdout).error).toMatch(/finished_lineage_mismatch[^\n]*seat-a[^\n]*topic[^\n]*--restart/);
     expect(readFileSync(summaryPath, 'utf8')).toBe(summaryBefore);
 
-    const newModel = await run('OLD topic', 'opencode-go/kimi-k2.5');
+    const newModel = await run('OLD topic', 'minimax-coding-plan/MiniMax-M2.7-highspeed');
     expect(newModel.exitCode, newModel.stdout).toBe(3);
     expect(spawned()).toEqual([]);
     const modelError = String(refusal(newModel.stdout).error);
-    expect(modelError).toMatch(/seat-b[^\n]*executor[^\n]*--restart[^\n]*model "opencode-go\/glm-5.1" -> "opencode-go\/kimi-k2.5"/);
+    expect(modelError).toMatch(/seat-b[^\n]*executor[^\n]*--restart[^\n]*model "opencode-go\/deepseek-v4.1-flash" -> "minimax-coding-plan\/MiniMax-M2.7-highspeed"/);
     expect(modelError).not.toContain('lineage seat-a');
     expect(readFileSync(summaryPath, 'utf8')).toBe(summaryBefore);
   });
@@ -3340,8 +2812,8 @@ describe('fanout-run.cjs — live-tools preflight and Cartesian manifest dispatc
     );
     const fanoutConfig = JSON.stringify({
       executors: [
-        { label: 'slow-seat', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', iterations: 1, timeoutSeconds: 1 },
-        { label: 'other-seat', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', iterations: 1, timeoutSeconds: 1 },
+        { label: 'slow-seat', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', iterations: 1, timeoutSeconds: 1 },
+        { label: 'other-seat', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', iterations: 1, timeoutSeconds: 1 },
       ],
       concurrency: 2,
       maxRetries: 1,
@@ -3393,8 +2865,8 @@ describe('fanout-run.cjs — live-tools preflight and Cartesian manifest dispatc
     ];
     const fanoutConfig = JSON.stringify({
       models: [
-        { id: 'sol', kind: 'cli-opencode', model: 'opencode-go/sol', liveTools: { webSearch: 'live' } },
-        { id: 'glm', kind: 'cli-opencode', model: 'opencode-go/glm', liveTools: { webSearch: 'live' } },
+        { id: 'sol', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', liveTools: { webSearch: 'live' } },
+        { id: 'glm', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', liveTools: { webSearch: 'live' } },
       ],
       branches: [
         { id: 'discover', iterations: 1 },
@@ -3439,7 +2911,12 @@ describe('fanout-run.cjs — buildLoopPrompt identity wording', () => {
       sessionId: string,
       lineage: { kind: 'cli-opencode'; label: string; model?: string },
       researchTopic?: string,
-      options?: { stopPolicy?: string; convergenceThreshold?: number },
+      options?: {
+        stopPolicy?: string;
+        convergenceThreshold?: number;
+        reviewTarget?: string;
+        reviewTargetType?: string;
+      },
     ) => string;
   };
 
@@ -3453,7 +2930,7 @@ describe('fanout-run.cjs — buildLoopPrompt identity wording', () => {
         'specs/test-fanout-loop-identity',
         `/tmp/fanout-${loopType}-lineage`,
         `fanout-${loopType}-run-123`,
-        { kind: 'cli-opencode', label: `${loopType}-seat`, model: 'opencode-go/glm-5.1' },
+        { kind: 'cli-opencode', label: `${loopType}-seat`, model: 'opencode-go/deepseek-v4.1-flash' },
         loopType === 'research' ? 'test research topic' : undefined,
       );
 
@@ -3470,7 +2947,7 @@ describe('fanout-run.cjs — buildLoopPrompt identity wording', () => {
 
   it('binds a review lineage to the named target and keeps the spec folder as the default', () => {
     const lineageDir = 'specs/test-fanout-target/review/lineages/seat';
-    const seat = { kind: 'cli-opencode', label: 'seat', model: 'opencode-go/glm-5.1' };
+    const seat = { kind: 'cli-opencode' as const, label: 'seat', model: 'opencode-go/deepseek-v4.1-flash' };
     const named = buildLoopPrompt(
       'review', 'specs/test-fanout-target', lineageDir, 'fanout-review-run-123', seat, undefined,
       { reviewTarget: '.skilled/skills/sk-git', reviewTargetType: 'skill' },
@@ -3490,7 +2967,7 @@ describe('fanout-run.cjs — buildLoopPrompt identity wording', () => {
     const lineageDir = 'specs/test-fanout-steer/research/lineages/seat';
     const cliPrompt = buildLoopPrompt(
       'research', 'specs/test-fanout-steer', lineageDir, 'fanout-research-run-123',
-      { kind: 'cli-opencode', label: 'seat', model: 'opencode-go/glm-5.1' }, 'test research topic',
+      { kind: 'cli-opencode', label: 'seat', model: 'opencode-go/deepseek-v4.1-flash' }, 'test research topic',
     );
     expect(cliPrompt).toContain(
       `Before init, before each iteration, and before resolving any conflict, read ${lineageDir}/steer.md when it exists.`,
@@ -3501,7 +2978,7 @@ describe('fanout-run.cjs — buildLoopPrompt identity wording', () => {
     const lineageDir = 'specs/test-fanout-persona/research/lineages/seat';
     const cliPrompt = buildLoopPrompt(
       'research', 'specs/test-fanout-persona', lineageDir, 'fanout-research-run-123',
-      { kind: 'cli-opencode', label: 'seat', model: 'opencode-go/glm-5.1' }, 'persona test topic',
+      { kind: 'cli-opencode', label: 'seat', model: 'opencode-go/deepseek-v4.1-flash' }, 'persona test topic',
     );
 
     expect(cliPrompt.indexOf('GATE 3 IS PRE-RESOLVED. DO NOT ASK THE DOCUMENTATION-SCOPE QUESTION.'))
@@ -3517,7 +2994,7 @@ describe('fanout-run.cjs — buildLoopPrompt identity wording', () => {
       'specs/test-fanout-loop-identity',
       '/tmp/fanout-context-lineage',
       'fanout-context-run-123',
-      { kind: 'cli-opencode', label: 'context-seat', model: 'opencode-go/glm-5.1' },
+      { kind: 'cli-opencode', label: 'context-seat', model: 'opencode-go/deepseek-v4.1-flash' },
     )).toThrow(/context fan-out is deprecated/);
   });
 });
@@ -3541,7 +3018,7 @@ describe('fanout-run.cjs — buildLoopPrompt child-dispatch preamble and path fo
       'specs/test-fanout-preamble',
       'specs/test-fanout-preamble/research/lineages/seat',
       'fanout-research-run-123',
-      { kind: 'cli-opencode', label: 'seat', model: 'opencode-go/glm-5.1' },
+      { kind: 'cli-opencode', label: 'seat', model: 'opencode-go/deepseek-v4.1-flash' },
       'preamble test topic',
     );
 
@@ -3569,7 +3046,7 @@ describe('fanout-run.cjs — buildLoopPrompt child-dispatch preamble and path fo
       'specs/test-fanout-absolute-fallback',
       relativeOutsideDir,
       'fanout-research-run-123',
-      { kind: 'cli-opencode', label: 'seat', model: 'opencode-go/glm-5.1' },
+      { kind: 'cli-opencode', label: 'seat', model: 'opencode-go/deepseek-v4.1-flash' },
       'absolute fallback topic',
     );
 
@@ -3604,7 +3081,7 @@ describe('fanout-run.cjs — module basics', () => {
     const config = JSON.stringify({
       executors: [
         { label: 'native-a', kind: 'native', count: 1 },
-        { label: 'opencode-a', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 },
+        { label: 'opencode-a', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 },
       ],
       concurrency: 2,
     });
@@ -3627,18 +3104,18 @@ describe('fanout-run.cjs — module basics', () => {
     expect(existsSync(join(baseDir, 'lineages', 'opencode-a'))).toBe(false);
   });
 
-  it('exits 0 with ok JSON and reads a lineage log with no cost record as unknown cost', async () => {
-    const binDir = makeTempDir('fanout-run-cost-bin-');
+  it('exits 0 with ok JSON for a single lineage', async () => {
+    const binDir = makeTempDir('fanout-run-single-bin-');
     writeStubBinary(binDir, 'opencode');
-    const baseDir = makeTempDir('fanout-run-cost-');
+    const baseDir = makeTempDir('fanout-run-single-');
     const config = JSON.stringify({
-      executors: [{ label: 'opencode-a', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 }],
+      executors: [{ label: 'opencode-a', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 }],
       concurrency: 1,
     });
 
-    const { result } = await spawnFanout('module-cost-unknown', [
+    const { result } = await spawnFanout('module-single-lineage', [
       '--spec-folder',
-      'specs/test-fanout-run-cost-unknown',
+      'specs/test-fanout-run-single-lineage',
       '--loop-type',
       'research',
       '--fanout-config-json',
@@ -3651,9 +3128,6 @@ describe('fanout-run.cjs — module basics', () => {
     const json = JSON.parse(result.stdout.split('\n').filter(Boolean).at(-1) ?? '{}') as Record<string, unknown>;
     expect(json.status).toBe('ok');
     expect(json.summary).toMatchObject({ total: 1, succeeded: 1, failed: 0, all_failed: false });
-    // The stub prints plain text, so its log carries no cost record and both the lineage
-    // cost and the run total read as unknown rather than zero.
-    expect(json.summary).toMatchObject({ provider_cost_usd: { total: null, by_lineage: { 'opencode-a': null } } });
   });
 
   it('logs and falls back to flat_pool when wave assignment is requested', async () => {
@@ -3666,7 +3140,7 @@ describe('fanout-run.cjs — module basics', () => {
         {
           label: 'wave-seat',
           kind: 'cli-opencode',
-          model: 'opencode-go/glm-5.1',
+          model: 'opencode-go/deepseek-v4.1-flash',
           assignment_model: 'wave',
           depends_on: ['prep'],
           touches: ['.skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs'],
@@ -3737,7 +3211,7 @@ describe('fanout-run.cjs — module basics', () => {
     const cassetteDir = makeTempDir('fanout-run-cassette-dir-');
     const cassetteId = 'fanout-opencode-empty';
     const fanoutConfig = JSON.stringify({
-      executors: [{ label: 'opencode-a', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 }],
+      executors: [{ label: 'opencode-a', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 }],
       concurrency: 2,
     });
     const args = [
@@ -3846,7 +3320,7 @@ describe('fanout-run.cjs — module basics', () => {
   it('exits 3 (INPUT_VALIDATION) when --lineage-timeout-hours exceeds the 4-hour hard ceiling', async () => {
     const baseDir = makeTempDir('fanout-run-lineage-timeout-ceiling-');
     const fanoutConfig = JSON.stringify({
-      executors: [{ label: 'opencode-a', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 }],
+      executors: [{ label: 'opencode-a', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 }],
       concurrency: 1,
     });
 
@@ -3876,8 +3350,8 @@ describe('fanout-run.cjs — pool integration with stub binaries', () => {
 
     const fanoutConfig = JSON.stringify({
       executors: [
-        { label: 'lineage-a', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 },
-        { label: 'lineage-b', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 },
+        { label: 'lineage-a', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 },
+        { label: 'lineage-b', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 },
       ],
       concurrency: 2,
     });
@@ -3947,7 +3421,7 @@ describe('fanout-run.cjs — pool integration with stub binaries', () => {
 
     // No sandboxMode set at all: this is the ordinary caller shape for a cli-opencode lineage.
     const fanoutConfig = JSON.stringify({
-      executors: [{ label: 'default-sandbox', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 }],
+      executors: [{ label: 'default-sandbox', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 }],
       concurrency: 1,
     });
 
@@ -3984,7 +3458,7 @@ describe('fanout-run.cjs — pool integration with stub binaries', () => {
     const stateDir = join(baseDir, 'lineages', 'default-sandbox', '.executor-state');
     expect(readFileSync(join(stateDir, 'argv'), 'utf8').split('\n')).toContain('--auto');
     expect(JSON.parse(readFileSync(join(stateDir, 'config-content'), 'utf8'))).toEqual({
-      permission: { external_directory: 'deny' },
+      permission: { external_directory: 'deny', question: 'deny' },
     });
   });
 
@@ -3996,10 +3470,17 @@ describe('fanout-run.cjs — pool integration with stub binaries', () => {
         effectiveConfig: Record<string, unknown>;
       };
     };
+    // An unconfined lineage returns no env at all, so a missing config here means the merge
+    // never ran rather than that the assertion is comparing against an empty config.
+    const configOf = (env: Record<string, string> | undefined): string => {
+      const config = env?.OPENCODE_CONFIG_CONTENT;
+      if (config === undefined) throw new Error('buildLineageCommand returned no OPENCODE_CONFIG_CONTENT');
+      return config;
+    };
     const binDir = makeTempDir('fanout-run-opencode-config-merge-');
     writeStubBinary(binDir, 'opencode');
     const build = (sandbox: string, extraEnv: NodeJS.ProcessEnv = {}) => buildLineageCommand(
-      { kind: 'cli-opencode', label: 'merge', model: 'opencode-go/glm-5.1' },
+      { kind: 'cli-opencode', label: 'merge', model: 'opencode-go/deepseek-v4.1-flash' },
       'merge prompt',
       sandbox,
       'acceptEdits',
@@ -4030,9 +3511,9 @@ describe('fanout-run.cjs — pool integration with stub binaries', () => {
       }),
     });
     expect(merged.args).toContain('--auto');
-    expect(JSON.parse(merged.env.OPENCODE_CONFIG_CONTENT)).toEqual({
+    expect(JSON.parse(configOf(merged.env))).toEqual({
       model: 'kept/model',
-      permission: { bash: 'allow', external_directory: 'deny' },
+      permission: { bash: 'allow', external_directory: 'deny', question: 'deny' },
     });
 
     expect(() => build('workspace-write', { OPENCODE_CONFIG_CONTENT: '{not json' }))
@@ -4058,7 +3539,7 @@ describe('fanout-run.cjs — pool integration with stub binaries', () => {
     expect(readOnly.args).toContain('--auto');
     expect(readOnly.args.slice(-3, -1)).toEqual(['--agent', 'build']);
     const allowlist = { '*': 'deny', read: 'allow', grep: 'allow', glob: 'allow', list: 'allow', external_directory: 'deny' };
-    const readOnlyConfig = JSON.parse(readOnly.env.OPENCODE_CONFIG_CONTENT);
+    const readOnlyConfig = JSON.parse(configOf(readOnly.env));
     expect(readOnlyConfig).toEqual({
       model: 'kept/model',
       permission: { bash: 'allow', ...allowlist },
@@ -4093,9 +3574,11 @@ describe('fanout-run.cjs — pool integration with stub binaries', () => {
     // A tool gate inside OpenCode, recorded as a compensating control and never as an OS boundary.
     expect(readOnly.effectiveConfig).toMatchObject({ sandboxMode: 'read-only', sandboxEnforcement: 'compensating' });
 
-    // workspace-write is unchanged: the one external_directory deny, nothing more.
+    // workspace-write is unchanged: the one external_directory deny and the question deny, nothing more.
     const workspace = build('workspace-write');
-    expect(JSON.parse(workspace.env.OPENCODE_CONFIG_CONTENT)).toEqual({ permission: { external_directory: 'deny' } });
+    expect(JSON.parse(configOf(workspace.env))).toEqual({
+      permission: { external_directory: 'deny', question: 'deny' },
+    });
     expect(workspace.effectiveConfig).toMatchObject({ sandboxMode: 'workspace-write', sandboxEnforcement: 'compensating' });
   });
 
@@ -4115,8 +3598,8 @@ describe('fanout-run.cjs — pool integration with stub binaries', () => {
 
     const fanoutConfig = JSON.stringify({
       executors: [
-        { label: 'alpha', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 },
-        { label: 'beta', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 },
+        { label: 'alpha', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 },
+        { label: 'beta', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 },
       ],
       concurrency: 1,
     });
@@ -4167,7 +3650,7 @@ describe('fanout-run.cjs — pool integration with stub binaries', () => {
     // A SINGLE executor with count:2 — the actual same-kind-replica path via
     // expandLineages' `${label}-${replica}` suffixing.
     const fanoutConfig = JSON.stringify({
-      executors: [{ label: 'rep', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 2 }],
+      executors: [{ label: 'rep', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 2 }],
       concurrency: 1,
     });
 
@@ -4228,7 +3711,7 @@ describe('fanout-run.cjs — pool integration with stub binaries', () => {
       );
       const baseDir = makeTempDir('fanout-run-graph-db-base-');
       const fanoutConfig = JSON.stringify({
-        executors: [{ label: 'graph', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 }],
+        executors: [{ label: 'graph', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 }],
         concurrency: 1,
       });
 
@@ -4269,7 +3752,7 @@ describe('fanout-run.cjs — non-zero CLI exit is a fan-out failure', () => {
     const baseDir = makeTempDir('fanout-run-fail-base-');
 
     const fanoutConfig = JSON.stringify({
-      executors: [{ label: 'lineage-fail', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 }],
+      executors: [{ label: 'lineage-fail', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 }],
       concurrency: 2,
     });
 
@@ -4309,7 +3792,7 @@ describe('fanout-run.cjs — non-zero CLI exit is a fan-out failure', () => {
     writeFlakySalvageMissStubBinary(binDir, 'opencode', join(baseDir, 'opencode.counter'));
 
     const fanoutConfig = JSON.stringify({
-      executors: [{ label: 'flaky', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 }],
+      executors: [{ label: 'flaky', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 }],
       concurrency: 1,
       maxRetries: 1,
     });
@@ -4369,7 +3852,7 @@ describe('fanout-run.cjs — non-zero CLI exit is a fan-out failure', () => {
     writeNoArtifactStubBinary(binDir, 'opencode');
 
     const fanoutConfig = JSON.stringify({
-      executors: [{ label: 'noart', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 }],
+      executors: [{ label: 'noart', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 }],
       concurrency: 1,
       maxRetries: 1,
     });
@@ -4421,7 +3904,7 @@ describe('fanout-run.cjs — non-zero CLI exit is a fan-out failure', () => {
     writePendingQuestionStubBinary(binDir, 'opencode');
 
     const fanoutConfig = JSON.stringify({
-      executors: [{ label: 'question', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 }],
+      executors: [{ label: 'question', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 }],
       concurrency: 1,
       maxRetries: 5,
     });
@@ -4492,7 +3975,7 @@ describe('fanout-run.cjs — non-zero CLI exit is a fan-out failure', () => {
     writeProjectionRefusalStubBinary(binDir, 'opencode');
 
     const fanoutConfig = JSON.stringify({
-      executors: [{ label: 'projection-refusal', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 }],
+      executors: [{ label: 'projection-refusal', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 }],
       concurrency: 1,
       maxRetries: 5,
     });
@@ -4560,7 +4043,7 @@ describe('fanout-run.cjs — non-zero CLI exit is a fan-out failure', () => {
     });
 
     const fanoutConfig = JSON.stringify({
-      executors: [{ label: 'provenance-refusal', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 }],
+      executors: [{ label: 'provenance-refusal', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 }],
       concurrency: 1,
       maxRetries: 5,
     });
@@ -4631,7 +4114,7 @@ describe('fanout-run.cjs — non-zero CLI exit is a fan-out failure', () => {
     );
 
     const fanoutConfig = JSON.stringify({
-      executors: [{ label: 'unledgered', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 }],
+      executors: [{ label: 'unledgered', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 }],
       concurrency: 1,
       maxRetries: 5,
     });
@@ -4690,7 +4173,7 @@ describe('fanout-run.cjs — non-zero CLI exit is a fan-out failure', () => {
 
     const fanoutConfig = JSON.stringify({
       executors: [
-        { label: 'fails', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 },
+        { label: 'fails', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 },
         { label: 'passes', kind: 'cli-claude-code', model: 'claude-opus-4-8', count: 1 },
       ],
       concurrency: 2,
@@ -4768,7 +4251,7 @@ describe('fanout-run.cjs — a containment finding does not fail a lineage that 
     );
 
     const fanoutConfig = JSON.stringify({
-      executors: [{ label: 'contained', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 }],
+      executors: [{ label: 'contained', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 }],
       concurrency: 1,
     });
 
@@ -4859,7 +4342,7 @@ describe('fanout-run.cjs — an out-of-packet untracked write settles as an advi
     );
 
     const fanoutConfig = JSON.stringify({
-      executors: [{ label: 'contained', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 }],
+      executors: [{ label: 'contained', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 }],
       concurrency: 1,
     });
 
@@ -4944,7 +4427,7 @@ describe('fanout-run.cjs — a concurrent operator edit is reported as contested
     );
 
     const fanoutConfig = JSON.stringify({
-      executors: [{ label: 'contained', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 }],
+      executors: [{ label: 'contained', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 }],
       concurrency: 1,
     });
 
@@ -5051,7 +4534,7 @@ describe('fanout-run.cjs — containment mode is an explicit opt-in', () => {
       );
 
       const fanoutConfig = JSON.stringify({
-        executors: [{ label: 'contained', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 }],
+        executors: [{ label: 'contained', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 }],
         concurrency: 1,
         containment: { mode: 'restore' },
       });
@@ -5082,7 +4565,7 @@ describe('fanout-run.cjs — containment mode is an explicit opt-in', () => {
       [
         '--spec-folder', 'specs/test-fanout-run-containment-mode',
         '--loop-type', 'research',
-        '--fanout-config-json', JSON.stringify({ executors: [{ label: 'contained', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 }] }),
+        '--fanout-config-json', JSON.stringify({ executors: [{ label: 'contained', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 }] }),
         '--base-artifact-dir', 'specs/test-fanout-run-containment-mode/research/artifacts',
         '--containment-mode', 'revert',
       ],
@@ -5150,7 +4633,7 @@ describe('fanout-run.cjs — containment runs for failed lanes', () => {
     // One attempt, so the ledger and the quarantine record each describe exactly one pass
     // over the lane regardless of how the failure would otherwise classify for retry.
     const fanoutConfig = JSON.stringify({
-      executors: [{ label: 'contained', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 }],
+      executors: [{ label: 'contained', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 }],
       concurrency: 1,
       maxRetries: 0,
     });
@@ -5302,7 +4785,7 @@ describe('fanout-run.cjs — shared-checkout churn forces preserve', () => {
     );
 
     const fanoutConfig = JSON.stringify({
-      executors: [{ label: 'contained', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 }],
+      executors: [{ label: 'contained', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 }],
       concurrency: 1,
       progressHeartbeatSeconds: 0.2,
       containment: {
@@ -5412,8 +4895,8 @@ describe('fanout-run.cjs — lineages run concurrently (not serialized by spawnS
       const baseDir = makeTempDir(`fanout-run-parallel-base-c${concurrency}-`);
       const fanoutConfig = JSON.stringify({
         executors: [
-          { label: 'sleep-a', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 },
-          { label: 'sleep-b', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 },
+          { label: 'sleep-a', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 },
+          { label: 'sleep-b', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 },
         ],
         concurrency,
       });
@@ -5464,7 +4947,7 @@ describe('fanout-run.cjs — graceful self-stop', () => {
     writeMarkerSleepingStubBinary(binDir, 'opencode', 10, markerPath);
 
     const fanoutConfig = JSON.stringify({
-      executors: [{ label: 'slow', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 }],
+      executors: [{ label: 'slow', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 }],
       concurrency: 1,
     });
 
@@ -5534,7 +5017,7 @@ describe('fanout-run.cjs — persisted wait checkpoint', () => {
     waitMs?: number;
   }): ReturnType<typeof spawn> {
     const fanoutConfig = JSON.stringify({
-      executors: [{ label: 'delayed', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 }],
+      executors: [{ label: 'delayed', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 }],
       concurrency: 1,
     });
     const hermetic = useHermeticEnv(args.testId);
@@ -5684,7 +5167,7 @@ describe('fanout-run.cjs — progress heartbeat', () => {
     const baseDir = makeTempDir('fanout-run-stall-watchdog-base-');
 
     const fanoutConfig = JSON.stringify({
-      executors: [{ label: 'quiet', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 }],
+      executors: [{ label: 'quiet', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 }],
       concurrency: 1,
       stallWatchdogMs: 40,
     });
@@ -5744,7 +5227,7 @@ describe('fanout-run.cjs — progress heartbeat', () => {
         {
           label: 'quiet-with-heartbeats',
           kind: 'cli-opencode',
-          model: 'opencode-go/glm-5.1',
+          model: 'opencode-go/deepseek-v4.1-flash',
           count: 1,
         },
       ],
@@ -5795,7 +5278,7 @@ describe('fanout-run.cjs — progress heartbeat', () => {
     const baseDir = makeTempDir('fanout-run-progress-base-');
 
     const fanoutConfig = JSON.stringify({
-      executors: [{ label: 'slow', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 }],
+      executors: [{ label: 'slow', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 }],
       concurrency: 1,
       progressHeartbeatSeconds: 0.05,
     });
@@ -5840,7 +5323,7 @@ describe('fanout-run.cjs — progress heartbeat', () => {
     const baseDir = makeTempDir('fanout-run-progress-disabled-base-');
 
     const fanoutConfig = JSON.stringify({
-      executors: [{ label: 'slow', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 }],
+      executors: [{ label: 'slow', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 }],
       concurrency: 1,
     });
 
@@ -5881,7 +5364,7 @@ describe('fanout-run.cjs — per-lineage budget cap', () => {
     writeMarkerSleepingStubBinary(binDir, 'opencode', 0, markerPath);
 
     const fanoutConfig = JSON.stringify({
-      executors: [{ label: 'expensive', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1, iterations: 5 }],
+      executors: [{ label: 'expensive', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1, iterations: 5 }],
       concurrency: 1,
       maxCostUnitsPerLineage: 3,
     });
@@ -5955,7 +5438,7 @@ describe('fanout-run.cjs — aggregate budget cap', () => {
       // over the 288 aggregate cap. Proves the aggregate check is independent of
       // (and fires ahead of) the unrelated per-lineage cap, and that it gates on
       // guaranteed base spend rather than the worst-case retry ladder.
-      executors: [{ label: 'expensive', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 5, iterations: 60 }],
+      executors: [{ label: 'expensive', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 5, iterations: 60 }],
       concurrency: 1,
     });
 
@@ -6002,6 +5485,168 @@ describe('fanout-run.cjs — aggregate budget cap', () => {
   });
 });
 
+describe('fanout-run.cjs — run index rows', () => {
+  // Every row this runner writes lands in the file this variable names, so a case reads
+  // back exactly what the run indexed and never the checkout's own index.
+  function runIndexFile(testId: string): string {
+    return join(makeTempDir(`fanout-run-index-${testId}-`), 'run-index.jsonl');
+  }
+
+  function readRunIndexRows(file: string): Array<Record<string, unknown>> {
+    if (!existsSync(file)) return [];
+    return readFileSync(file, 'utf8').trim().split('\n').filter(Boolean)
+      .map((line) => JSON.parse(line) as Record<string, unknown>);
+  }
+
+  function twoLineageConfig(): string {
+    return JSON.stringify({
+      executors: [
+        { label: 'alpha', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash' },
+        { label: 'beta', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash' },
+      ],
+      concurrency: 2,
+      maxRetries: 0,
+    });
+  }
+
+  async function spawnIndexedRun(
+    testId: string,
+    options: { config: string; indexFile: string; extraArgs?: string[]; bin?: string },
+  ): Promise<{ hermetic: HermeticEnv; result: SpawnCjsResult }> {
+    const binDir = makeTempDir(`fanout-run-index-${testId}-bin-`);
+    writeStubBinary(binDir, options.bin ?? 'opencode');
+    const hermetic = useHermeticEnv(`run-index-${testId}`);
+    const specFolder = `specs/test-fanout-run-index-${testId}`;
+    const baseDir = makeBaseArtifactDir(hermetic, specFolder, 'research');
+    const result = await spawnCjs(
+      fanoutRunScript,
+      [
+        '--spec-folder', specFolder,
+        '--loop-type', 'research',
+        '--fanout-config-json', options.config,
+        '--base-artifact-dir', baseDir,
+        ...(options.extraArgs ?? []),
+      ],
+      {
+        cwd: hermetic.tmpDir,
+        env: { ...envWithBin(hermetic, binDir), DEEP_LOOP_RUN_INDEX: options.indexFile },
+        timeoutMs: 60_000,
+      },
+    );
+    return { hermetic, result };
+  }
+
+  it('writes one started and one finished row for a run with two lineages, and the index lists one run', async () => {
+    const indexFile = runIndexFile('two-lineages');
+    const { hermetic, result } = await spawnIndexedRun('two-lineages', {
+      config: twoLineageConfig(),
+      indexFile,
+    });
+
+    expect(result.exitCode, `${result.stdout}${result.stderr}`).toBe(0);
+    const rows = readRunIndexRows(indexFile);
+    expect(rows).toHaveLength(2);
+    const [started, finished] = rows;
+    expect(started).toMatchObject({
+      loop_type: 'research',
+      runner: 'fanout',
+      status: 'started',
+      lock_path: null,
+    });
+    expect(started.spec_folder).toContain('test-fanout-run-index-two-lineages');
+    expect(started.pid).toBeGreaterThan(0);
+    expect(finished).toMatchObject({
+      run_id: started.run_id,
+      runner: 'fanout',
+      status: 'finished',
+      stop_reason: 'done',
+      lock_path: null,
+    });
+    // Two lineages are one run: a lineage writing its own row would fold into two runs.
+    const listed = await spawnCjs(runIndexScript, ['list'], {
+      cwd: hermetic.tmpDir,
+      env: { ...hermetic.env, DEEP_LOOP_RUN_INDEX: indexFile },
+      timeoutMs: 30_000,
+    });
+    expect(listed.exitCode).toBe(0);
+    const payload = JSON.parse(listed.stdout.trim().split('\n').at(-1) ?? '{}') as {
+      runs?: Array<Record<string, unknown>>;
+      skipped_lines?: number;
+    };
+    expect(payload.runs).toHaveLength(1);
+    expect(payload.runs?.[0]).toMatchObject({
+      run_id: started.run_id,
+      status: 'finished',
+      stop_reason: 'done',
+    });
+    expect(payload.skipped_lines).toBe(0);
+  });
+
+  it('keeps its dispatch and exit code when the index cannot be written', async () => {
+    // A directory at the index path fails the started write and the finished write, so one
+    // run proves the index record never gates the run it describes.
+    const indexDir = makeTempDir('fanout-run-index-blocked-');
+    const { result } = await spawnIndexedRun('blocked-index', {
+      config: twoLineageConfig(),
+      indexFile: indexDir,
+    });
+
+    expect(result.exitCode, `${result.stdout}${result.stderr}`).toBe(0);
+    expect(result.stderr).toContain('run index row not written (started)');
+    expect(result.stderr).toContain('run index row not written (finished)');
+    // The summary still reaches stdout: an index failure must not divert the run into the
+    // error envelope and its non-zero exit.
+    expect(JSON.parse(result.stdout.split('\n').filter(Boolean).at(-1) ?? '{}'))
+      .toMatchObject({ status: 'ok', summary: { total: 2, succeeded: 2 } });
+  });
+
+  it('writes no row for a --preview run', async () => {
+    const indexFile = runIndexFile('preview');
+    const { result } = await spawnIndexedRun('preview', {
+      config: twoLineageConfig(),
+      indexFile,
+      extraArgs: ['--preview'],
+    });
+
+    expect(result.exitCode, `${result.stdout}${result.stderr}`).toBe(0);
+    expect(JSON.parse(result.stdout.split('\n').filter(Boolean).at(-1) ?? '{}')).toMatchObject({ status: 'preview' });
+    expect(existsSync(indexFile)).toBe(false);
+  });
+
+  it('writes no row for a run the aggregate budget refuses', async () => {
+    const indexFile = runIndexFile('aggregate-budget');
+    // Five replicas of 60 iterations exceed the 288 aggregate cap before any lineage spawns.
+    const { result } = await spawnIndexedRun('aggregate-budget', {
+      config: JSON.stringify({
+        executors: [{ label: 'expensive', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 5, iterations: 60 }],
+        concurrency: 1,
+      }),
+      indexFile,
+    });
+
+    expect(result.exitCode).toBe(3);
+    expect(result.stdout).toContain('fan-out aggregate budget exceeded');
+    expect(existsSync(indexFile)).toBe(false);
+  });
+
+  it('writes no row for a run the sandbox-widening policy refuses', async () => {
+    const indexFile = runIndexFile('sandbox-widening');
+    const { result } = await spawnIndexedRun('sandbox-widening', {
+      config: JSON.stringify({
+        executors: [{ label: 'pi-write', kind: 'cli-pi', count: 1 }],
+        concurrency: 1,
+      }),
+      indexFile,
+      extraArgs: ['--sandbox-widening', 'refuse'],
+      bin: 'pi',
+    });
+
+    expect(result.exitCode).toBe(3);
+    expect(result.stdout).toContain('fan-out refused (sandbox-widening refuse)');
+    expect(existsSync(indexFile)).toBe(false);
+  });
+});
+
 describe('fanout-run.cjs — slot overrun accounting', () => {
   it('records skippedCount 0 and slotDurationMs for a fast completed lineage', async () => {
     const binDir = makeTempDir('fanout-run-fast-slot-bin-');
@@ -6009,7 +5654,7 @@ describe('fanout-run.cjs — slot overrun accounting', () => {
     const baseDir = makeTempDir('fanout-run-fast-slot-base-');
 
     const fanoutConfig = JSON.stringify({
-      executors: [{ label: 'fast', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 }],
+      executors: [{ label: 'fast', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 }],
       concurrency: 1,
       progressHeartbeatSeconds: 1,
     });
@@ -6062,7 +5707,7 @@ describe('fanout-run.cjs — slot overrun accounting', () => {
     const baseDir = makeTempDir('fanout-run-overrun-slot-base-');
 
     const fanoutConfig = JSON.stringify({
-      executors: [{ label: 'overrun', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 }],
+      executors: [{ label: 'overrun', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 }],
       concurrency: 1,
       progressHeartbeatSeconds: 2,
     });
@@ -6126,7 +5771,7 @@ describe('fanout-run.cjs — buildLineageCommand / buildLoopPrompt via echo stub
     writeEchoStubBinary(binDir, 'opencode');
 
     const fanoutConfig = JSON.stringify({
-      executors: [{ ...lineage, kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 }],
+      executors: [{ kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', ...lineage, count: 1 }],
       concurrency: 1,
     });
 
@@ -6162,16 +5807,16 @@ describe('fanout-run.cjs — buildLineageCommand / buildLoopPrompt via echo stub
   }
 
   it('passes the bare model to opencode when reasoningEffort is unset', async () => {
-    const { stdout } = await runOpencodeEcho({ label: 'no-effort' }, 'research');
+    const { stdout } = await runOpencodeEcho({ label: 'no-effort', model: 'opencode/hy4-flash-free' }, 'research');
     const argvLine = stdout.split('\n').find((l) => l.startsWith('ARGV:')) ?? '';
-    expect(argvLine).toContain('-m opencode-go/glm-5.1 ');
-    expect(argvLine).not.toContain('opencode-go/glm-5.1#');
+    expect(argvLine).toContain('-m opencode/hy4-flash-free ');
+    expect(argvLine).not.toContain('opencode/hy4-flash-free#');
   });
 
   it('suffixes the model with the effort when reasoningEffort is set', async () => {
-    const { stdout } = await runOpencodeEcho({ label: 'with-effort', reasoningEffort: 'high' }, 'research');
+    const { stdout } = await runOpencodeEcho({ label: 'with-effort', model: 'opencode/hy4-flash-free', reasoningEffort: 'high' }, 'research');
     const argvLine = stdout.split('\n').find((l) => l.startsWith('ARGV:')) ?? '';
-    expect(argvLine).toContain('-m opencode-go/glm-5.1#high');
+    expect(argvLine).toContain('-m opencode/hy4-flash-free#high');
   });
 
   it('adds config.maxIterations to the prompt when lineage.iterations is set (A3)', async () => {
@@ -6233,7 +5878,7 @@ describe('fanout-run.cjs — buildLineageCommand / buildLoopPrompt via echo stub
       JSON.stringify({ lineage: { sessionId: 'dr-interrupted-321' }, status: 'initialized' }),
     );
     const fanoutConfig = JSON.stringify({
-      executors: [{ label, kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 }],
+      executors: [{ label, kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 }],
       concurrency: 1,
     });
 
@@ -6331,7 +5976,7 @@ describe('fanout-run.cjs — recursion-guard dispatch stack (SPECKIT_CLI_DISPATC
     const baseDir = makeTempDir('fanout-run-stack-base-');
 
     const fanoutConfig = JSON.stringify({
-      executors: [{ label: 'seat-a', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 }],
+      executors: [{ label: 'seat-a', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 }],
       concurrency: 1,
     });
 
@@ -6395,6 +6040,357 @@ describe('fanout-run.cjs — recursion-guard dispatch stack (SPECKIT_CLI_DISPATC
 
     expect(detectSameKindFromStack(stack, 'cli-opencode')).toBe(true);
     expect(detectSameKindFromStack(stack, 'cli-claude-code')).toBe(false);
+  });
+});
+
+describe('fanout-run.cjs — granted credential keys at the lineage env build', () => {
+  /**
+   * Write a stub seat that reports whether each credential reached it, never the value, so
+   * the assertion reads presence and no planted value can reach a log or the ledger.
+   */
+  function writeGrantProbeStub(binDir: string): string {
+    const stubPath = join(binDir, 'opencode');
+    writeFileSync(
+      stubPath,
+      '#!/bin/sh\n' + OPENCODE_VERSION_PROBE + '\n'
+        + 'echo "SEES_OPENCODE_API_KEY=$([ -n "$OPENCODE_API_KEY" ] && echo yes || echo no)"\n'
+        + 'echo "SEES_OPENCODE_GITHUB_TOKEN=$([ -n "$OPENCODE_GITHUB_TOKEN" ] && echo yes || echo no)"\n'
+        + 'echo "SEES_PATH=$([ -n "$PATH" ] && echo yes || echo no)"\n'
+        + `${writeFanoutArtifactsShell()}\nexit 0\n`,
+      { mode: 0o755 },
+    );
+    return stubPath;
+  }
+
+  async function runProbeSeat(lineage: Record<string, unknown>, testId: string): Promise<{
+    seatLog: string;
+    spawned: Record<string, unknown>;
+  }> {
+    const binDir = makeTempDir(`fanout-run-grant-bin-${testId}`);
+    writeGrantProbeStub(binDir);
+    const baseDir = makeTempDir(`fanout-run-grant-base-${testId}`);
+    const fanoutConfig = JSON.stringify({
+      executors: [{ label: 'grant-seat', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1, ...lineage }],
+      concurrency: 1,
+    });
+    const hermetic = useHermeticEnv(`grant-${testId}`);
+    const env = envWithBin(hermetic, binDir);
+    // A credential the developer's own shell exports under this kind's prefix would join the
+    // admitted set, so the run starts from the two keys the test plants.
+    for (const key of Object.keys(env)) {
+      if (key.startsWith('OPENCODE_')) delete env[key];
+    }
+    env['OPENCODE_API_KEY'] = 'planted-api-key-value';
+    env['OPENCODE_GITHUB_TOKEN'] = 'planted-github-token-value';
+
+    const result = await spawnCjs(
+      fanoutRunScript,
+      [
+        '--spec-folder',
+        'specs/test-fanout-run-env-grant',
+        '--loop-type',
+        'research',
+        '--fanout-config-json',
+        fanoutConfig,
+        '--base-artifact-dir',
+        baseDir,
+      ],
+      { cwd: hermetic.tmpDir, env, timeoutMs: 30_000 },
+    );
+
+    expect(result.exitCode, result.stderr).toBe(0);
+    const spawned = readFileSync(join(baseDir, 'orchestration-status.log'), 'utf8')
+      .trim()
+      .split('\n')
+      .map((line) => JSON.parse(line) as Record<string, unknown>)
+      .find((row) => row.event === 'spawned' && row.label === 'grant-seat');
+    return {
+      seatLog: readFileSync(join(baseDir, 'lineages', 'grant-seat', 'logs', 'fanout-lineage.out'), 'utf8'),
+      spawned: spawned ?? {},
+    };
+  }
+
+  it('spawns with only the keys the lineage grants and records them on the spawned row', async () => {
+    const { seatLog, spawned } = await runProbeSeat({ envGrant: ['OPENCODE_API_KEY'] }, 'narrowed');
+
+    expect(seatLog).toContain('SEES_OPENCODE_API_KEY=yes');
+    expect(seatLog).toContain('SEES_OPENCODE_GITHUB_TOKEN=no');
+    // The grant narrows credentials only: the keys that let the child run are still there.
+    expect(seatLog).toContain('SEES_PATH=yes');
+    expect(spawned['env_grant']).toEqual(['OPENCODE_API_KEY']);
+    expect(JSON.stringify(spawned)).not.toContain('planted-');
+  });
+
+  it('records every admitted credential name when the lineage names no grant', async () => {
+    const { seatLog, spawned } = await runProbeSeat({}, 'ungranted');
+
+    expect(seatLog).toContain('SEES_OPENCODE_API_KEY=yes');
+    expect(seatLog).toContain('SEES_OPENCODE_GITHUB_TOKEN=yes');
+    expect(spawned['env_grant']).toEqual(['OPENCODE_API_KEY', 'OPENCODE_GITHUB_TOKEN']);
+  });
+
+  it('refuses a granted key outside the kind filter before any lineage directory exists', async () => {
+    const binDir = makeTempDir('fanout-run-grant-refused-bin-');
+    writeGrantProbeStub(binDir);
+    const baseDir = makeTempDir('fanout-run-grant-refused-base-');
+    const fanoutConfig = JSON.stringify({
+      executors: [
+        {
+          label: 'grant-seat',
+          kind: 'cli-opencode',
+          model: 'opencode-go/deepseek-v4.1-flash',
+          count: 1,
+          envGrant: ['OPENCODE_API_KEY', 'CLAUDE_CODE_OAUTH_TOKEN'],
+        },
+      ],
+      concurrency: 1,
+    });
+    const hermetic = useHermeticEnv('grant-refused');
+
+    const result = await spawnCjs(
+      fanoutRunScript,
+      [
+        '--spec-folder',
+        'specs/test-fanout-run-grant-refused',
+        '--loop-type',
+        'research',
+        '--fanout-config-json',
+        fanoutConfig,
+        '--base-artifact-dir',
+        baseDir,
+      ],
+      { cwd: hermetic.tmpDir, env: envWithBin(hermetic, binDir), timeoutMs: 30_000 },
+    );
+
+    expect(result.exitCode).toBe(3);
+    expect(`${result.stdout}${result.stderr}`).toContain(
+      'lineage grant-seat (cli-opencode) grants CLAUDE_CODE_OAUTH_TOKEN, '
+        + 'which is outside the cli-opencode environment filter',
+    );
+    // No widening flag was passed, so the grant refusal holds under the default policy too.
+    expect(readdirSync(baseDir)).toEqual([]);
+  });
+});
+
+describe('fanout-run.cjs — sandbox widening policy', () => {
+  /**
+   * Write a stub pi seat that settles its own lineage, so a run the preflight lets through
+   * completes and a refused run never reaches the executor at all.
+   */
+  function writePiSeatStub(binDir: string): void {
+    writeFileSync(
+      join(binDir, 'pi'),
+      [
+        '#!/bin/sh',
+        'lineage_dir=$(dirname "$SPECKIT_PI_STATE_DIR")',
+        'mkdir -p "$lineage_dir"',
+        'printf "ok\\n" > "$lineage_dir/research.md"',
+        completedLineageStateShell,
+        'echo "stub-done"',
+        'exit 0',
+        '',
+      ].join('\n'),
+      { mode: 0o755 },
+    );
+  }
+
+  async function runPiWriteLineage(
+    testId: string,
+    lineage: Record<string, unknown> = {},
+    extraArgs: string[] = [],
+  ): Promise<{ baseDir: string; result: SpawnCjsResult }> {
+    const binDir = makeTempDir(`fanout-run-widening-bin-${testId}`);
+    writePiSeatStub(binDir);
+    const baseDir = makeTempDir(`fanout-run-widening-base-${testId}`);
+    const hermetic = useHermeticEnv(`widening-${testId}`);
+    const result = await spawnCjs(
+      fanoutRunScript,
+      [
+        '--spec-folder',
+        `specs/test-fanout-run-widening-${testId}`,
+        '--loop-type',
+        'research',
+        '--fanout-config-json',
+        JSON.stringify({
+          executors: [{ label: 'pi-write', kind: 'cli-pi', count: 1, ...lineage }],
+          concurrency: 1,
+        }),
+        '--base-artifact-dir',
+        baseDir,
+        ...extraArgs,
+      ],
+      { cwd: hermetic.tmpDir, env: envWithBin(hermetic, binDir), timeoutMs: 30_000 },
+    );
+    return { baseDir, result };
+  }
+
+  it('refuses a cli-pi workspace-write lineage and leaves no lineage directory, ledger row, lock or receipt', async () => {
+    const { baseDir, result } = await runPiWriteLineage('refused', {}, ['--sandbox-widening', 'refuse']);
+
+    expect(result.exitCode).toBe(3);
+    expect(result.stdout).toContain(
+      'lineage pi-write (cli-pi) requests workspace-write and its command runs wider than that (executor-kind)',
+    );
+    expect(existsSync(join(baseDir, 'lineages'))).toBe(false);
+    expect(existsSync(join(baseDir, 'orchestration-status.log'))).toBe(false);
+    expect(existsSync(join(baseDir, 'orchestration-summary.json'))).toBe(false);
+    // The whole artifact directory is still empty, which is what leaves no ledger lock behind.
+    expect(readdirSync(baseDir)).toEqual([]);
+  });
+
+  it('runs the same lineage when the run allows a widened sandbox', async () => {
+    const { baseDir, result } = await runPiWriteLineage('allowed', {}, ['--sandbox-widening', 'allow']);
+
+    expect(result.exitCode, `${result.stdout}${result.stderr}`).toBe(0);
+    expect(existsSync(join(baseDir, 'lineages', 'pi-write', 'research.md'))).toBe(true);
+  });
+
+  it('passes a lineage that allows its own widening and records the allowance in its effective config', async () => {
+    const { baseDir, result } = await runPiWriteLineage(
+      'allowance',
+      { allowSandboxWidening: true },
+      ['--sandbox-widening', 'refuse'],
+    );
+
+    expect(result.exitCode, `${result.stdout}${result.stderr}`).toBe(0);
+    const metadata = parseJsonFile<{ effectiveConfig: Record<string, unknown> }>(
+      join(baseDir, 'lineages', 'pi-write', 'invocation-metadata.json'),
+    );
+    expect(metadata.effectiveConfig['sandboxWideningAllowed']).toBe(true);
+    expect(metadata.effectiveConfig['sandboxMode']).toBe('danger-full-access');
+  });
+
+  it('previews the refusal instead of a command the run would never spawn', async () => {
+    const { baseDir, result } = await runPiWriteLineage(
+      'preview',
+      {},
+      ['--sandbox-widening', 'refuse', '--preview'],
+    );
+
+    expect(result.exitCode).toBe(3);
+    expect(result.stdout).toContain('lineage pi-write (cli-pi) requests workspace-write');
+    expect(result.stdout).not.toContain('"status":"preview"');
+    expect(readdirSync(baseDir)).toEqual([]);
+  });
+
+  it('leaves a widened lineage running as it does today when no mode is named', async () => {
+    const { baseDir, result } = await runPiWriteLineage('unset');
+
+    expect(result.exitCode, `${result.stdout}${result.stderr}`).toBe(0);
+    expect(existsSync(join(baseDir, 'lineages', 'pi-write', 'research.md'))).toBe(true);
+  });
+
+  it('refuses a named widening mode that is neither allow nor refuse', async () => {
+    const unknown = await runPiWriteLineage('unknown', {}, ['--sandbox-widening', 'strict']);
+    const empty = await runPiWriteLineage('empty', {}, ['--sandbox-widening', '']);
+
+    for (const { result } of [unknown, empty]) {
+      expect(result.exitCode).toBe(3);
+      expect(result.stdout).toContain('sandboxWidening must be allow or refuse');
+    }
+  });
+
+  /** A codex seat that settles its own lineage, so a run keeps the lineages it can spawn. */
+  function writeCodexSeatStub(binDir: string): void {
+    writeFileSync(
+      join(binDir, 'codex'),
+      [
+        '#!/bin/sh',
+        'lineage_dir=$(dirname "$SPECKIT_CODEX_STATE_DIR")',
+        'mkdir -p "$lineage_dir"',
+        'printf "ok\\n" > "$lineage_dir/research.md"',
+        completedLineageStateShell,
+        'exit 0',
+        '',
+      ].join('\n'),
+      { mode: 0o755 },
+    );
+  }
+
+  it('fails only the lineage whose executor is missing instead of aborting the run', async () => {
+    const binDir = makeTempDir('fanout-run-refuse-missing-bin-');
+    writeCodexSeatStub(binDir);
+    const baseDir = makeTempDir('fanout-run-refuse-missing-base-');
+    const hermetic = useHermeticEnv('refuse-missing');
+
+    // No pi stub sits on PATH, and a read-only pi request passes the widening rule, so the
+    // missing binary is the pool's to report, exactly as it is with no policy named.
+    const baseEnv = envWithBin(hermetic, binDir);
+    const result = await spawnCjs(
+      fanoutRunScript,
+      [
+        '--spec-folder',
+        'specs/test-fanout-run-refuse-missing',
+        '--loop-type',
+        'research',
+        '--fanout-config-json',
+        JSON.stringify({
+          executors: [
+            { label: 'pi-read', kind: 'cli-pi', count: 1, sandboxMode: 'read-only' },
+            { label: 'codex-read', kind: 'cli-codex', count: 1, sandboxMode: 'read-only' },
+          ],
+          concurrency: 1,
+          maxRetries: 0,
+        }),
+        '--base-artifact-dir',
+        baseDir,
+        '--sandbox-widening',
+        'refuse',
+      ],
+      // The system folders keep ps and sh reachable while every executor binary stays absent.
+      { cwd: hermetic.tmpDir, env: { ...baseEnv, PATH: `${binDir}:/usr/bin:/bin` }, timeoutMs: 30_000 },
+    );
+
+    expect(result.exitCode, `${result.stdout}${result.stderr}`).toBe(2);
+    expect(result.stderr).toContain('lineage pi-read failed');
+    const summary = parseJsonFile<{ total: number; succeeded: number; failed: number }>(
+      join(baseDir, 'orchestration-summary.json'),
+    );
+    expect(summary).toMatchObject({ total: 2, succeeded: 1, failed: 1 });
+    expect(existsSync(join(baseDir, 'lineages', 'codex-read', 'research.md'))).toBe(true);
+  });
+
+  it('refuses a widened lineage without building the commands ahead of it', async () => {
+    const binDir = makeTempDir('fanout-run-refuse-nobuild-bin-');
+    const baseDir = makeTempDir('fanout-run-refuse-nobuild-base-');
+    const hermetic = useHermeticEnv('refuse-nobuild');
+
+    const result = await spawnCjs(
+      fanoutRunScript,
+      [
+        '--spec-folder',
+        'specs/test-fanout-run-refuse-nobuild',
+        '--loop-type',
+        'research',
+        '--fanout-config-json',
+        JSON.stringify({
+          executors: [
+            { label: 'vibe-read', kind: 'cli-mistral-vibe', model: 'deepseek-flash', count: 1, sandboxMode: 'read-only' },
+            { label: 'pi-write', kind: 'cli-pi', count: 1 },
+          ],
+          concurrency: 1,
+        }),
+        '--base-artifact-dir',
+        baseDir,
+        '--sandbox-widening',
+        'refuse',
+      ],
+      {
+        cwd: hermetic.tmpDir,
+        env: {
+          ...envWithBin(hermetic, binDir),
+          PATH: `${binDir}:/usr/bin:/bin`,
+        },
+        timeoutMs: 30_000,
+      },
+    );
+
+    expect(result.exitCode).toBe(3);
+    expect(result.stdout).toContain('lineage pi-write (cli-pi) requests workspace-write');
+    // The Vibe builder creates its lineage folder and home as it builds, so an absent folder
+    // proves the preflight refused before the first builder ran.
+    expect(existsSync(join(baseDir, 'lineages', 'vibe-read'))).toBe(false);
+    expect(readdirSync(baseDir)).toEqual([]);
   });
 });
 
@@ -6518,8 +6514,8 @@ describe('fanout-run.cjs — no packet metadata refresh', () => {
     const baseDir = makeBaseArtifactDir(hermetic, specFolder, 'research');
     const fanoutConfig = JSON.stringify({
       executors: [
-        { label: 'seat-a', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', iterations: 1 },
-        { label: 'seat-b', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', iterations: 1 },
+        { label: 'seat-a', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', iterations: 1 },
+        { label: 'seat-b', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', iterations: 1 },
       ],
       concurrency: 1,
     });
@@ -6621,7 +6617,7 @@ describe('fanout-run.cjs — a containment snapshot that loses to index.lock is 
     );
 
     const fanoutConfig = JSON.stringify({
-      executors: [{ label: 'contained', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 }],
+      executors: [{ label: 'contained', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 }],
       concurrency: 1,
       progressHeartbeatSeconds: 30,
     });
@@ -6694,7 +6690,7 @@ describe('fanout-run.cjs — a fulfilled lane whose deltas carry findings but wh
     );
 
     const fanoutConfig = JSON.stringify({
-      executors: [{ label: 'empty-registry', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 }],
+      executors: [{ label: 'empty-registry', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 }],
       concurrency: 1,
     });
 
@@ -6767,7 +6763,7 @@ describe('fanout-run.cjs — the empty-registry advisory reads the registry shap
     );
 
     const fanoutConfig = JSON.stringify({
-      executors: [{ label: 'review-registry', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 }],
+      executors: [{ label: 'review-registry', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 }],
       concurrency: 1,
     });
 
@@ -6831,7 +6827,7 @@ describe('fanout-run.cjs — the empty-registry advisory reads the registry shap
     );
 
     const fanoutConfig = JSON.stringify({
-      executors: [{ label: 'research-registry', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 }],
+      executors: [{ label: 'research-registry', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 }],
       concurrency: 1,
     });
 
@@ -7469,7 +7465,7 @@ describe('fanout-run.cjs — per-lineage expansive budget', () => {
     const config = JSON.stringify({
       executors: [
         { label: 'native-a', kind: 'native', count: 1 },
-        { label: 'opencode-a', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 },
+        { label: 'opencode-a', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 },
       ],
       concurrency: 2,
     });
@@ -7514,8 +7510,8 @@ describe('fanout-run.cjs — per-lineage expansive budget', () => {
       '--loop-type', 'research',
       '--fanout-config-json', JSON.stringify({
         executors: [
-          { label: 'a', kind: 'cli-opencode', model: 'llmgateway/deepseek-v4.1-flash-1017' },
-          { label: 'b', kind: 'cli-opencode', model: 'llmgateway/deepseek-v4.1-flash-1017' },
+          { label: 'a', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash' },
+          { label: 'b', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash' },
         ],
         concurrency: 2,
         maxRetries: 0,
@@ -7595,7 +7591,7 @@ describe('fanout-run.cjs — a fatal provider refusal is announced and redacted'
         '--spec-folder', 'specs/test-fanout-run-refusal',
         '--loop-type', 'research',
         '--fanout-config-json', JSON.stringify({
-          executors: [{ label: 'quota', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 }],
+          executors: [{ label: 'quota', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 }],
           concurrency: 1,
           maxRetries: 0,
         }),
@@ -7764,7 +7760,7 @@ describe('fanout-run.cjs — --preview builds every lineage command without writ
         '--fanout-config-json', JSON.stringify({
           executors: [
             { label: 'opus', kind: 'cli-claude-code', model: 'claude-opus-4-8', reasoningEffort: 'high' },
-            { label: 'deepseek', kind: 'cli-opencode', model: 'llmgateway/deepseek-v4.1-flash-1017', reasoningEffort: 'max' },
+            { label: 'deepseek', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', reasoningEffort: 'max' },
           ],
           concurrency: 2,
         }),
@@ -7833,8 +7829,8 @@ describe('fanout-run.cjs — --preview builds every lineage command without writ
         '--loop-type', 'research',
         '--fanout-config-json', JSON.stringify({
           executors: [
-            { label: 'a', kind: 'cli-opencode', model: 'llmgateway/deepseek-v4.1-flash-1017' },
-            { label: 'b', kind: 'cli-opencode', model: 'llmgateway/deepseek-v4.1-flash-1017' },
+            { label: 'a', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash' },
+            { label: 'b', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash' },
           ],
           concurrency: 2,
         }),
@@ -7936,7 +7932,7 @@ describe('fanout-run.cjs — a terminal stop row does not prove completion on it
         '--spec-folder', 'specs/test-fanout-run-late-iteration',
         '--loop-type', 'research',
         '--fanout-config-json', JSON.stringify({
-          executors: [{ label: 'late', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 }],
+          executors: [{ label: 'late', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 }],
           concurrency: 1,
           maxRetries: 0,
         }),
@@ -8027,3 +8023,563 @@ describe('fanout-run.cjs — research post-attempt stop rows', () => {
       .toMatchObject({ complete: false, failure: 'max_iterations_unproven' });
   });
 });
+
+// ─────────────────────────────────────────────────────────────────────────────
+// --preempt asks a lineage to pause at its own iteration boundary, so the verb
+// writes the sentinel and its request row and nothing else; it never signals.
+// ─────────────────────────────────────────────────────────────────────────────
+
+describe('fanout-run.cjs — --preempt asks one live lineage to pause', () => {
+  // Every entry under the tree keyed by its relative path: a directory's marker or a
+  // file's bytes' hash. Comparing two snapshots names exactly what a command changed.
+  function snapshotTree(root: string): Map<string, string> {
+    const entries = new Map<string, string>();
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir).sort()) {
+        const full = join(dir, name);
+        const rel = relative(root, full);
+        if (lstatSync(full).isDirectory()) {
+          entries.set(rel, 'dir');
+          walk(full);
+        } else {
+          entries.set(rel, createHash('sha256').update(readFileSync(full)).digest('hex'));
+        }
+      }
+    };
+    walk(root);
+    return entries;
+  }
+
+  function changedPaths(before: Map<string, string>, after: Map<string, string>): string[] {
+    const changed = [...after.keys()].filter((rel) => before.get(rel) !== after.get(rel));
+    for (const rel of before.keys()) {
+      if (!after.has(rel)) changed.push(rel);
+    }
+    return changed.sort();
+  }
+
+  function liveRows(label: string): Array<Record<string, unknown>> {
+    const at = new Date().toISOString();
+    // The test worker's own pid answers the liveness probe, so the ledger names a
+    // lineage that is really still running without starting a second process.
+    return [
+      { event: 'started', label, index: 0, attempt: 1, at },
+      { event: 'spawned', label, attempt: 1, pid: process.pid, at, status: 'running' },
+    ];
+  }
+
+  function writeLedger(ledgerPath: string, rows: Array<Record<string, unknown>>): void {
+    writeFileSync(ledgerPath, rows.map((row) => `${JSON.stringify(row)}\n`).join(''));
+  }
+
+  function preemptRun(testId: string, loopType: 'research' | 'review') {
+    const hermetic = useHermeticEnv(testId);
+    const specFolder = `specs/test-fanout-run-${testId}`;
+    const baseDir = makeBaseArtifactDir(hermetic, specFolder, loopType);
+    return {
+      baseDir,
+      ledgerPath: join(baseDir, 'orchestration-status.log'),
+      run: (label: string) => spawnCjs(fanoutRunScript, [
+        '--spec-folder', specFolder,
+        '--loop-type', loopType,
+        '--fanout-config-json', JSON.stringify({
+          executors: [
+            { label: 'alpha', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash' },
+            { label: 'beta', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash' },
+          ],
+          concurrency: 2,
+        }),
+        '--base-artifact-dir', baseDir,
+        '--preempt', label,
+      ], { cwd: hermetic.tmpDir, env: hermetic.env, timeoutMs: 15_000 }),
+    };
+  }
+
+  it('refuses a label that escapes the lineages directory and writes nothing', async () => {
+    const fixture = preemptRun('preempt-traversal', 'research');
+    writeLedger(fixture.ledgerPath, liveRows('alpha'));
+    const before = snapshotTree(fixture.baseDir);
+
+    const result = await fixture.run('../x');
+
+    expect(result.exitCode, result.stderr).toBe(3);
+    expect(result.stdout).toContain('--preempt label must match');
+    expect(changedPaths(before, snapshotTree(fixture.baseDir))).toEqual([]);
+    expect(existsSync(join(fixture.baseDir, 'x'))).toBe(false);
+  });
+
+  it('refuses an empty label and writes nothing', async () => {
+    const fixture = preemptRun('preempt-empty', 'research');
+    writeLedger(fixture.ledgerPath, liveRows('alpha'));
+    const before = snapshotTree(fixture.baseDir);
+
+    const result = await fixture.run('');
+
+    expect(result.exitCode, result.stderr).toBe(3);
+    expect(result.stdout).toContain('--preempt label must match');
+    expect(changedPaths(before, snapshotTree(fixture.baseDir))).toEqual([]);
+  });
+
+  it('refuses an unknown label and writes nothing', async () => {
+    const fixture = preemptRun('preempt-unknown', 'research');
+    writeLedger(fixture.ledgerPath, liveRows('alpha'));
+    const before = snapshotTree(fixture.baseDir);
+
+    const result = await fixture.run('gamma');
+
+    expect(result.exitCode, result.stderr).toBe(3);
+    expect(result.stdout).toContain('lineage gamma is not live');
+    expect(changedPaths(before, snapshotTree(fixture.baseDir))).toEqual([]);
+  });
+
+  it('refuses a finished label and writes nothing', async () => {
+    const fixture = preemptRun('preempt-finished', 'research');
+    writeLedger(fixture.ledgerPath, [
+      ...liveRows('alpha'),
+      { event: 'completed', label: 'alpha', attempt: 1, at: new Date().toISOString(), status: 'completed' },
+    ]);
+    const before = snapshotTree(fixture.baseDir);
+
+    const result = await fixture.run('alpha');
+
+    expect(result.exitCode, result.stderr).toBe(3);
+    expect(result.stdout).toContain('lineage alpha is not live');
+    expect(changedPaths(before, snapshotTree(fixture.baseDir))).toEqual([]);
+  });
+
+  it('writes a research lineage its sentinel and one request row and changes nothing else', async () => {
+    const fixture = preemptRun('preempt-research', 'research');
+    mkdirSync(join(fixture.baseDir, 'lineages', 'alpha'), { recursive: true });
+    writeLedger(fixture.ledgerPath, liveRows('alpha'));
+    const before = snapshotTree(fixture.baseDir);
+
+    const result = await fixture.run('alpha');
+
+    expect(result.exitCode, result.stderr).toBe(0);
+    const payload = JSON.parse(result.stdout.split('\n').filter(Boolean).at(-1) ?? '{}') as Record<string, unknown>;
+    const sentinelPath = join(fixture.baseDir, 'lineages', 'alpha', '.deep-research-pause');
+    expect(payload).toMatchObject({ status: 'ok', label: 'alpha', sentinel_path: sentinelPath });
+    expect(existsSync(sentinelPath)).toBe(true);
+    expect(readFileSync(sentinelPath, 'utf8')).toBe('');
+
+    const ledgerRows = readFileSync(fixture.ledgerPath, 'utf8').split('\n').filter(Boolean)
+      .map((line) => JSON.parse(line) as Record<string, unknown>);
+    expect(ledgerRows).toHaveLength(3);
+    expect(ledgerRows.at(-1)).toMatchObject({ event: 'preempt_requested', label: 'alpha' });
+    expect(String(ledgerRows.at(-1)?.at)).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
+
+    const events = readFileSync(join(fixture.baseDir, 'observability-events.jsonl'), 'utf8')
+      .split('\n').filter(Boolean).map((line) => JSON.parse(line) as Record<string, unknown>);
+    expect(events).toHaveLength(1);
+    expect(events.at(-1)).toMatchObject({
+      event: 'preempt_requested',
+      subject: expect.objectContaining({ label: 'alpha' }),
+    });
+
+    // The sentinel and the two append-only streams are the whole write set.
+    expect(changedPaths(before, snapshotTree(fixture.baseDir))).toEqual([
+      'lineages/alpha/.deep-research-pause',
+      'observability-events.jsonl',
+      'orchestration-status.log',
+    ]);
+  });
+
+  it('writes the review sentinel for a review lineage', async () => {
+    const fixture = preemptRun('preempt-review', 'review');
+    mkdirSync(join(fixture.baseDir, 'lineages', 'alpha'), { recursive: true });
+    writeLedger(fixture.ledgerPath, liveRows('alpha'));
+
+    const result = await fixture.run('alpha');
+
+    expect(result.exitCode, result.stderr).toBe(0);
+    expect(existsSync(join(fixture.baseDir, 'lineages', 'alpha', '.deep-review-pause'))).toBe(true);
+    expect(existsSync(join(fixture.baseDir, 'lineages', 'alpha', '.deep-research-pause'))).toBe(false);
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// A preempt request is honoured only while it is unconsumed: the lineage stops at
+// its own pause record after the request, keeps its iterations and goes back to
+// the queue instead of settling as the failed exit a halted lineage otherwise is.
+// ─────────────────────────────────────────────────────────────────────────────
+
+describe('fanout-run.cjs — a preempt request consumes itself at the lineage pause record', () => {
+  type PauseStubOptions = {
+    loopType: 'research' | 'review';
+    request: boolean;
+    extraIterationFile?: boolean;
+  };
+
+  // The stub halts like a real lineage: it records its iteration, then its loop's own
+  // pause record, and exits without a terminal stop row. A requeued dispatch finishes the
+  // way a resumed lineage does.
+  function writePauseStubBinary(binDir: string, options: PauseStubOptions): string {
+    const { loopType, request, extraIterationFile = false } = options;
+    const stateLog = loopType === 'research' ? 'deep-research-state.jsonl' : 'deep-review-state.jsonl';
+    const report = loopType === 'research' ? 'research.md' : 'review-report.md';
+    const config = loopType === 'research' ? 'deep-research-config.json' : 'deep-review-config.json';
+    const sentinel = loopType === 'research' ? '.deep-research-pause' : '.deep-review-pause';
+    // Distinct from the id a fresh dispatch mints, so a resumed attempt reusing it proves
+    // the stored session was read back rather than built again.
+    const storedSessionId = 'session-alpha-stored';
+    const pauseRow = loopType === 'research'
+      ? "{ type: 'event', event: 'userPaused', stopReason: 'userPaused',"
+        + ' timestamp: new Date(now + 1000).toISOString() }'
+      : "{ stem: 'deep_review.pause_recorded',"
+        + ' scope: { runId: label, sessionId: label, generation: 1 },'
+        + " data: { normalizedStopReason: 'userPaused' },"
+        + ' timestamp: new Date(now + 1000).toISOString() }';
+    const stubPath = join(binDir, 'opencode');
+    writeFileSync(
+      stubPath,
+      [
+        '#!/usr/bin/env node',
+        OPENCODE_NODE_VERSION_PROBE,
+        'const fs = require("node:fs");',
+        'const path = require("node:path");',
+        'const lineageDir = path.dirname(process.env.SPECKIT_OPENCODE_STATE_DIR);',
+        'const label = process.env.SPECKIT_FANOUT_LINEAGE_ID;',
+        'const baseDir = path.dirname(path.dirname(lineageDir));',
+        'const marker = path.join(lineageDir, ".pause-once");',
+        `const statePath = path.join(lineageDir, ${JSON.stringify(stateLog)});`,
+        'fs.writeFileSync(path.join(lineageDir, "dispatch-prompt.txt"), process.argv[process.argv.length - 1] || "");',
+        'if (!fs.existsSync(marker)) {',
+        '  fs.writeFileSync(marker, "");',
+        '  fs.mkdirSync(path.join(lineageDir, "iterations"), { recursive: true });',
+        '  fs.writeFileSync(path.join(lineageDir, "iterations", "iteration-001.md"), "# Iteration 1\\n");',
+        ...(extraIterationFile
+          ? ['  fs.writeFileSync(path.join(lineageDir, "iterations", "iteration-002.md"), "# Iteration 2\\n");']
+          : []),
+        `  fs.writeFileSync(path.join(lineageDir, ${JSON.stringify(config)}), `
+          + `JSON.stringify({ status: "active", sessionId: ${JSON.stringify(storedSessionId)} }) + "\\n");`,
+        '  const now = Date.now();',
+        '  fs.writeFileSync(statePath, [',
+        '    { type: "config", timestamp: new Date(now - 2000).toISOString() },',
+        '    { type: "iteration", iteration: 1, run: 1, status: "complete",'
+          + ' timestamp: new Date(now - 1000).toISOString() },',
+        '  ].map((row) => JSON.stringify(row)).join("\\n") + "\\n");',
+        ...(request
+          ? [
+            `  fs.writeFileSync(path.join(lineageDir, ${JSON.stringify(sentinel)}), "");`,
+            '  fs.appendFileSync(path.join(baseDir, "orchestration-status.log"), '
+              + '`${JSON.stringify({ event: "preempt_requested", label, at: new Date(now).toISOString() })}\\n`);',
+          ]
+          : []),
+        `  fs.appendFileSync(statePath, JSON.stringify(${pauseRow}) + "\\n");`,
+        '  console.log("paused");',
+        '  process.exit(0);',
+        '}',
+        `fs.writeFileSync(path.join(lineageDir, ${JSON.stringify(report)}), "ok\\n");`,
+        `require(${JSON.stringify(completedLineageStateHelper)}).writeCompletedLineageState(lineageDir, `
+          + `[${JSON.stringify(loopType)}]);`,
+        'console.log("finished");',
+        'process.exit(0);',
+        '',
+      ].join('\n'),
+      { mode: 0o755 },
+    );
+    return stubPath;
+  }
+
+  function readLedgerRows(baseDir: string): Array<Record<string, unknown>> {
+    return readFileSync(join(baseDir, 'orchestration-status.log'), 'utf8')
+      .split('\n')
+      .filter(Boolean)
+      .map((line) => JSON.parse(line) as Record<string, unknown>);
+  }
+
+  function pauseRun(testId: string, options: PauseStubOptions) {
+    const binDir = makeTempDir(`fanout-run-${testId}-bin-`);
+    writePauseStubBinary(binDir, options);
+    const specFolder = `specs/test-fanout-run-${testId}`;
+    const hermetic = useHermeticEnv(testId);
+    const baseDir = makeBaseArtifactDir(hermetic, specFolder, options.loopType);
+    return {
+      baseDir,
+      run: () => spawnCjs(fanoutRunScript, [
+        '--spec-folder', specFolder,
+        '--loop-type', options.loopType,
+        '--fanout-config-json', JSON.stringify({
+          executors: [{ label: 'alpha', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 }],
+          concurrency: 1,
+          maxRetries: 0,
+        }),
+        '--base-artifact-dir', baseDir,
+      ], {
+        cwd: hermetic.tmpDir,
+        env: envWithBin(hermetic, binDir),
+        timeoutMs: 20_000,
+      }),
+    };
+  }
+
+  it('settles a halted research lineage as preempted and keeps its iteration files', async () => {
+    const fixture = pauseRun('preempt-settle-research', { loopType: 'research', request: true });
+
+    const result = await fixture.run();
+
+    expect(result.exitCode, result.stderr).toBe(0);
+    const rows = readLedgerRows(fixture.baseDir);
+    expect(rows.filter((row) => row.event === 'started' && row.label === 'alpha')).toHaveLength(2);
+    expect(rows.some((row) => row.event === 'preempted' && row.label === 'alpha')).toBe(true);
+    expect(existsSync(join(fixture.baseDir, 'lineages', 'alpha', 'iterations', 'iteration-001.md'))).toBe(true);
+
+    // The requeued dispatch clears the request's sentinel, records the resume and runs on
+    // the session the paused attempt stored, so its iterations stay in one lineage.
+    const resumed = rows.find((row) => row.event === 'resumed_after_preempt' && row.label === 'alpha');
+    expect(resumed).toMatchObject({ session_id: 'session-alpha-stored', sentinel_removed: true });
+    expect(existsSync(join(fixture.baseDir, 'lineages', 'alpha', '.deep-research-pause'))).toBe(false);
+    expect(rows.some((row) => row.event === 'preempt_uncertain')).toBe(false);
+    expect(readFileSync(join(fixture.baseDir, 'lineages', 'alpha', 'dispatch-prompt.txt'), 'utf8'))
+      .toContain('session_id: session-alpha-stored');
+
+    const payload = JSON.parse(result.stdout.split('\n').filter(Boolean).at(-1) ?? '{}') as {
+      results?: Array<{ status?: string; retry_attempts?: number }>;
+    };
+    expect(payload.results?.[0]).toMatchObject({ status: 'fulfilled', retry_attempts: 0 });
+    const summary = parseJsonFile<{ preempted?: number; failed?: number; succeeded?: number }>(
+      join(fixture.baseDir, 'orchestration-summary.json'),
+    );
+    expect(summary).toMatchObject({ preempted: 1, failed: 0, succeeded: 1 });
+  });
+
+  it('records preempt_uncertain when iteration files outnumber the state rows', async () => {
+    const fixture = pauseRun('preempt-uncertain', { loopType: 'research', request: true, extraIterationFile: true });
+
+    const result = await fixture.run();
+
+    expect(result.exitCode, result.stderr).toBe(0);
+    const rows = readLedgerRows(fixture.baseDir);
+    expect(rows).toContainEqual(expect.objectContaining({
+      event: 'preempt_uncertain',
+      label: 'alpha',
+      iterations_on_disk: 2,
+      iterations_recorded: 1,
+    }));
+    expect(existsSync(join(fixture.baseDir, 'lineages', 'alpha', 'iterations', 'iteration-002.md'))).toBe(true);
+  });
+
+  it('settles a halted review lineage as preempted and keeps its iteration files', async () => {
+    const fixture = pauseRun('preempt-settle-review', { loopType: 'review', request: true });
+
+    const result = await fixture.run();
+
+    expect(result.exitCode, result.stderr).toBe(0);
+    const rows = readLedgerRows(fixture.baseDir);
+    expect(rows.filter((row) => row.event === 'started' && row.label === 'alpha')).toHaveLength(2);
+    expect(rows.some((row) => row.event === 'preempted' && row.label === 'alpha')).toBe(true);
+    expect(existsSync(join(fixture.baseDir, 'lineages', 'alpha', 'iterations', 'iteration-001.md'))).toBe(true);
+    expect(rows.some((row) => row.event === 'resumed_after_preempt' && row.label === 'alpha')).toBe(true);
+    expect(existsSync(join(fixture.baseDir, 'lineages', 'alpha', '.deep-review-pause'))).toBe(false);
+
+    const summary = parseJsonFile<{ preempted?: number; failed?: number; succeeded?: number }>(
+      join(fixture.baseDir, 'orchestration-summary.json'),
+    );
+    expect(summary).toMatchObject({ preempted: 1, failed: 0, succeeded: 1 });
+  });
+
+  it('settles a paused lineage with no preempt request exactly as today', async () => {
+    const fixture = pauseRun('preempt-settle-sentinel', { loopType: 'research', request: false });
+
+    const result = await fixture.run();
+
+    expect(result.exitCode, result.stderr).toBe(3);
+    const rows = readLedgerRows(fixture.baseDir);
+    expect(rows.some((row) => row.event === 'preempted')).toBe(false);
+    expect(existsSync(join(fixture.baseDir, 'lineages', 'alpha', 'iterations', 'iteration-001.md'))).toBe(true);
+
+    const payload = JSON.parse(result.stdout.split('\n').filter(Boolean).at(-1) ?? '{}') as {
+      results?: Array<{ status?: string }>;
+    };
+    expect(payload.results?.[0]).toMatchObject({ status: 'rejected' });
+    const summary = parseJsonFile<{ preempted?: number; failed?: number; all_failed?: boolean }>(
+      join(fixture.baseDir, 'orchestration-summary.json'),
+    );
+    expect(summary).toMatchObject({ preempted: 0, failed: 1, all_failed: true });
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// A request the lineage never answers stops asking: once its grace passes the
+// sentinel is cleared and the expiry recorded, while the attempt runs on and is
+// never signalled.
+// ─────────────────────────────────────────────────────────────────────────────
+
+describe('fanout-run.cjs — a preempt request expires when its grace passes unanswered', () => {
+  // The stub asks to be paused, then keeps working long enough for several progress
+  // heartbeats to pass the grace, and finally finishes the way a live lineage does.
+  function writeExpiringStubBinary(binDir: string): string {
+    const stubPath = join(binDir, 'opencode');
+    writeFileSync(
+      stubPath,
+      [
+        '#!/usr/bin/env node',
+        OPENCODE_NODE_VERSION_PROBE,
+        'const fs = require("node:fs");',
+        'const path = require("node:path");',
+        'const lineageDir = path.dirname(process.env.SPECKIT_OPENCODE_STATE_DIR);',
+        'const baseDir = path.dirname(path.dirname(lineageDir));',
+        'const label = process.env.SPECKIT_FANOUT_LINEAGE_ID;',
+        // The expiry must leave the attempt alone, so any signal it could receive leaves
+        // a marker instead of ending the run silently.
+        'for (const signal of ["SIGTERM", "SIGINT"]) {',
+        '  process.on(signal, () => fs.writeFileSync(path.join(lineageDir, ".signalled"), signal));',
+        '}',
+        'fs.mkdirSync(path.join(lineageDir, "iterations"), { recursive: true });',
+        'fs.writeFileSync(path.join(lineageDir, "iterations", "iteration-001.md"), "# Iteration 1\\n");',
+        'const now = Date.now();',
+        'fs.writeFileSync(path.join(lineageDir, "deep-research-state.jsonl"), [',
+        '  { type: "config", timestamp: new Date(now - 2000).toISOString() },',
+        '  { type: "iteration", iteration: 1, run: 1, status: "complete",'
+          + ' timestamp: new Date(now - 1000).toISOString() },',
+        '].map((row) => JSON.stringify(row)).join("\\n") + "\\n");',
+        'fs.writeFileSync(path.join(lineageDir, ".deep-research-pause"), "");',
+        'fs.appendFileSync(path.join(baseDir, "orchestration-status.log"), '
+          + '`${JSON.stringify({ event: "preempt_requested", label, at: new Date(now - 60000).toISOString() })}\\n`);',
+        'setTimeout(() => {',
+        '  fs.writeFileSync(path.join(lineageDir, "research.md"), "ok\\n");',
+        `  require(${JSON.stringify(completedLineageStateHelper)}).writeCompletedLineageState(lineageDir, ["research"]);`,
+        '  console.log("finished");',
+        '}, 1200);',
+        '',
+      ].join('\n'),
+      { mode: 0o755 },
+    );
+    return stubPath;
+  }
+
+  it('clears the sentinel and records one expiry without signalling the lineage', async () => {
+    const binDir = makeTempDir('fanout-run-preempt-expiry-bin-');
+    writeExpiringStubBinary(binDir);
+    const specFolder = 'specs/test-fanout-run-preempt-expiry';
+    const hermetic = useHermeticEnv('preempt-expiry');
+    const baseDir = makeBaseArtifactDir(hermetic, specFolder, 'research');
+
+    const result = await spawnCjs(fanoutRunScript, [
+      '--spec-folder', specFolder,
+      '--loop-type', 'research',
+      '--fanout-config-json', JSON.stringify({
+        executors: [{ label: 'alpha', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 }],
+        concurrency: 1,
+        maxRetries: 0,
+        progressHeartbeatSeconds: 0.1,
+        preemptGraceMs: 200,
+      }),
+      '--base-artifact-dir', baseDir,
+    ], {
+      cwd: hermetic.tmpDir,
+      env: envWithBin(hermetic, binDir),
+      timeoutMs: 20_000,
+    });
+
+    expect(result.exitCode, result.stderr).toBe(0);
+    const rows = readFileSync(join(baseDir, 'orchestration-status.log'), 'utf8')
+      .split('\n').filter(Boolean).map((line) => JSON.parse(line) as Record<string, unknown>);
+    const requested = rows.find((row) => row.event === 'preempt_requested' && row.label === 'alpha');
+    expect(requested).toBeDefined();
+    // Every beat after the first finds the request consumed, so it is cancelled once.
+    const expired = rows.filter((row) => row.event === 'preempt_expired' && row.label === 'alpha');
+    expect(expired).toHaveLength(1);
+    expect(expired[0]).toMatchObject({ requested_at: requested?.at, grace_ms: 200 });
+
+    // The pause the request asked for is gone, and the lineage's later exit is its own
+    // verdict rather than a preempt it never answered.
+    expect(existsSync(join(baseDir, 'lineages', 'alpha', '.deep-research-pause'))).toBe(false);
+    expect(rows.some((row) => row.event === 'preempted')).toBe(false);
+
+    const payload = JSON.parse(result.stdout.split('\n').filter(Boolean).at(-1) ?? '{}') as {
+      results?: Array<{ status?: string }>;
+    };
+    expect(payload.results?.[0]).toMatchObject({ status: 'fulfilled' });
+    const summary = parseJsonFile<{ preempted?: number; failed?: number; succeeded?: number }>(
+      join(baseDir, 'orchestration-summary.json'),
+    );
+    expect(summary).toMatchObject({ preempted: 0, failed: 0, succeeded: 1 });
+
+    // No signal reached the lineage: the expiry only cancelled the request.
+    expect(existsSync(join(baseDir, 'lineages', 'alpha', '.signalled'))).toBe(false);
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// A sentinel outlives the attempt it paused by design, and the resume or the expiry
+// removes it. A stop between those two writes its own row instead, so neither runs,
+// and the file must not pause a dispatch that has no request it could answer.
+// ─────────────────────────────────────────────────────────────────────────────
+
+describe('fanout-run.cjs — a sentinel a stop left behind never pauses the next dispatch', () => {
+  it('clears the sentinel and runs the lineage to completion', async () => {
+    const binDir = makeTempDir('fanout-run-preempt-leftover-bin-');
+    // The stub pauses before its work whenever the sentinel stands, as the loop's workflow
+    // does, and finishes the way a live lineage does once none does.
+    writeFileSync(
+      join(binDir, 'opencode'),
+      [
+        '#!/usr/bin/env node',
+        OPENCODE_NODE_VERSION_PROBE,
+        'const fs = require("node:fs");',
+        'const path = require("node:path");',
+        'const lineageDir = path.dirname(process.env.SPECKIT_OPENCODE_STATE_DIR);',
+        'if (fs.existsSync(path.join(lineageDir, ".deep-research-pause"))) {',
+        '  console.log("paused");',
+        '  process.exit(0);',
+        '}',
+        'fs.writeFileSync(path.join(lineageDir, "research.md"), "ok\\n");',
+        `require(${JSON.stringify(completedLineageStateHelper)}).writeCompletedLineageState(lineageDir, ["research"]);`,
+        'console.log("finished");',
+        'process.exit(0);',
+        '',
+      ].join('\n'),
+      { mode: 0o755 },
+    );
+    const specFolder = 'specs/test-fanout-run-preempt-leftover';
+    const hermetic = useHermeticEnv('preempt-leftover');
+    const baseDir = makeBaseArtifactDir(hermetic, specFolder, 'research');
+    const lineageDir = join(baseDir, 'lineages', 'alpha');
+    mkdirSync(lineageDir, { recursive: true });
+    const at = new Date().toISOString();
+    // The ledger a stopped run leaves: the request was answered by the preempt, the stop
+    // closed the lineage, and the sentinel the pause left is still on disk.
+    writeFileSync(join(baseDir, 'orchestration-status.log'), [
+      { event: 'started', status: 'running', label: 'alpha', attempt: 1, at },
+      { event: 'preempt_requested', label: 'alpha', at },
+      { event: 'preempted', status: 'preempted', label: 'alpha', attempt: 1, at },
+      { event: 'stopped', status: 'stopped', label: 'alpha', at },
+    ].map((row) => `${JSON.stringify(row)}\n`).join(''));
+    writeFileSync(join(lineageDir, '.deep-research-pause'), '');
+
+    const result = await spawnCjs(fanoutRunScript, [
+      '--spec-folder', specFolder,
+      '--loop-type', 'research',
+      '--fanout-config-json', JSON.stringify({
+        executors: [{ label: 'alpha', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 }],
+        concurrency: 1,
+        maxRetries: 0,
+      }),
+      '--base-artifact-dir', baseDir,
+    ], {
+      cwd: hermetic.tmpDir,
+      env: envWithBin(hermetic, binDir),
+      timeoutMs: 20_000,
+    });
+
+    expect(result.exitCode, result.stderr).toBe(0);
+    const rows = readFileSync(join(baseDir, 'orchestration-status.log'), 'utf8')
+      .split('\n').filter(Boolean).map((line) => JSON.parse(line) as Record<string, unknown>);
+    // The stop wrote the row the ledger ends on, so the resume path never fires and only the
+    // dispatch cleaning up a sentinel it cannot answer lets this attempt do its work.
+    expect(rows.some((row) => row.event === 'resumed_after_preempt')).toBe(false);
+    expect(rows.some((row) => row.event === 'preempted' && row.attempt === 2)).toBe(false);
+    expect(existsSync(join(lineageDir, '.deep-research-pause'))).toBe(false);
+
+    const payload = JSON.parse(result.stdout.split('\n').filter(Boolean).at(-1) ?? '{}') as {
+      results?: Array<{ status?: string }>;
+    };
+    expect(payload.results?.[0]).toMatchObject({ status: 'fulfilled' });
+    const summary = parseJsonFile<{ preempted?: number; failed?: number; succeeded?: number }>(
+      join(baseDir, 'orchestration-summary.json'),
+    );
+    expect(summary).toMatchObject({ preempted: 0, failed: 0, succeeded: 1 });
+  });
+});
+

@@ -228,8 +228,6 @@ export const HISTORY_LOCATOR_KINDS = {
   claude: 'transcript_path',
   codex: 'transcript_path',
   pi: 'live_branch_or_session_log',
-  devin: 'transcript_file',
-  dsh: 'session_log',
   opencode: 'session-store',
   vibe: 'transcript_path',
 } as const;
@@ -237,7 +235,7 @@ export const HISTORY_LOCATOR_KINDS = {
 export type HistoryLocatorRuntime = keyof typeof HISTORY_LOCATOR_KINDS;
 export type HistoryLocatorKind = (typeof HISTORY_LOCATOR_KINDS)[HistoryLocatorRuntime];
 
-const HISTORY_LOCATOR_RUNTIMES = ['claude', 'codex', 'pi', 'devin', 'dsh', 'opencode', 'vibe'] as const;
+const HISTORY_LOCATOR_RUNTIMES = ['claude', 'codex', 'pi', 'opencode', 'vibe'] as const;
 const HISTORY_LOCATOR_KIND_VALUES = [
   'transcript_path',
   'live_branch_or_session_log',
@@ -342,8 +340,8 @@ export type HistoryLocator = z.output<typeof HistoryLocatorSchema>;
 
 /**
  * The Claude adapter also serves Codex, and the transport labels which runtime
- * invoked it. Any other label (Devin, Cursor) has no locator contract,
- * so it stays unlabeled rather than minting a Claude locator it cannot own.
+ * invoked it. Any other label has no locator contract, so it stays unlabeled
+ * rather than minting a Claude locator it cannot own.
  */
 export function detectHistoryRuntime(
   runtime: string | undefined = process.env.SPECKIT_RUNTIME,

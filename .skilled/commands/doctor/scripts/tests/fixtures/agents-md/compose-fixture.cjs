@@ -14,8 +14,8 @@
 // Composition reads the manifest the template ships, never a stored copy of it, so a
 // fixture is a statement about what is shipped today. That is also why a fixture cannot
 // describe a template the manifest does not ship: the bodies come from the manifest's
-// derived sections and its release history, the block shape from the manifest's markers,
-// and the two runtime mirrors from the generators that own them.
+// derived sections and its release history, and the block shape from the manifest's
+// markers.
 //
 // Composing by hand is supported, because "run the check against this defect" is the
 // first thing a reader wants to do with a fixture:
@@ -32,12 +32,6 @@ const SCRIPTS_DIR = path.resolve(__dirname, '../../..');
 const REPO_ROOT = path.resolve(SCRIPTS_DIR, '../../../..');
 const FIXTURES = __dirname;
 const MANIFEST_PATH = path.join(SCRIPTS_DIR, '../assets/agents-md-manifest.json');
-const POINTER_SYNC = path.join(
-  REPO_ROOT,
-  '.skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/sync-gate1-pointers.cjs',
-);
-
-const { TARGETS, applyBlock, readGateOneLine, renderBlock } = require(POINTER_SYNC);
 
 const TAG = '[compose-fixture]';
 const USAGE = `Usage: node ${path.relative(REPO_ROOT, __filename)} <fixture> <empty-folder>`;
@@ -152,38 +146,11 @@ function moveBlockBefore(text, headingPrefix) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 3. THE RUNTIME MIRRORS
+// 3. THE TREE A RECIPE DESCRIBES
 // ─────────────────────────────────────────────────────────────────────────────
 
-// The Cursor rule every runtime mirror is generated from. Writing it with the sync's own
-// renderer is what makes the fixture a repository that has run the generator, instead of
-// one carrying a hand-copied block that would only prove the copy.
-function writePointerMirror(dir) {
-  const line = readGateOneLine(dir);
-  if (!line) return null;
-  const target = path.join(dir, TARGETS[0].file);
-  fs.mkdirSync(path.dirname(target), { recursive: true });
-  fs.writeFileSync(target, applyBlock('', renderBlock(TARGETS[0].intro, line)), 'utf8');
-  return path.relative(dir, target).split(path.sep).join('/');
-}
-
-// Devin never sees past the delivery prefix of the root document, so a repository with a
-// non-empty block is expected to carry the generated mirror of it.
-function writeRepoLocalMirror(dir, recipe) {
-  if (!recipe.block || recipe.block.markers === 'reversed') return null;
-  const target = path.join(dir, '.cursor/rules/repo-local.md');
-  fs.mkdirSync(path.dirname(target), { recursive: true });
-  fs.writeFileSync(target, `---\nalwaysApply: true\n---\n${blockText(recipe)}\n`, 'utf8');
-  return path.relative(dir, target).split(path.sep).join('/');
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// 4. THE TREE A RECIPE DESCRIBES
-// ─────────────────────────────────────────────────────────────────────────────
-
-// The root document, the files the recipe adds, and the two runtime mirrors a repository
-// that ran its generators would carry. Returns the relative path of every file written,
-// so a caller can report what it composed.
+// The root document and the files the recipe adds. Returns the relative path of every
+// file written, so a caller can report what it composed.
 function composeFixture(name, dir) {
   const recipe = loadRecipe(name);
   const written = [];
@@ -200,14 +167,11 @@ function composeFixture(name, dir) {
     fs.writeFileSync(target, content, 'utf8');
     written.push(relative);
   }
-  for (const relative of [writePointerMirror(dir), writeRepoLocalMirror(dir, recipe)]) {
-    if (relative) written.push(relative);
-  }
   return written;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 5. MAIN
+// 4. MAIN
 // ─────────────────────────────────────────────────────────────────────────────
 
 function main(argv) {

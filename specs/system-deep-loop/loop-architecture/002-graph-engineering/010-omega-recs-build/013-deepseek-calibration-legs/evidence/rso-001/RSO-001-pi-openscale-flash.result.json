@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 2,
+  "scenarioId": "RSO-001",
+  "leg": "pi-openscale-flash",
+  "provenance": {
+    "grader": "script",
+    "evidenceClass": "live-provider",
+    "executionState": "executed",
+    "scenarioSha256": "bda96a47ac299e23551d6f8425dabb3e30e2108827f1c924c4d7bdbf90532163"
+  },
+  "commandStart": "inline-command-body",
+  "startedAt": "2026-12-14T15:10:56.295Z",
+  "endedAt": "2026-12-14T15:18:57.197Z",
+  "checkpoints": {
+    "tFirstOutputMs": null,
+    "tSetupMs": null,
+    "tFirstDispatchMs": null,
+    "tTerminalMs": 480901
+  },
+  "renderedBlock": null,
+  "budgetEdge": {
+    "budgetMs": 900000,
+    "watchdogMs": 480000,
+    "tFirstArtifactMs": null,
+    "firstArtifactDeadlineRemainingMs": null,
+    "progressCadence": {
+      "eventCount": 0,
+      "firstProgressMs": null,
+      "lastProgressMs": null,
+      "gapsMs": [
+        480901
+      ],
+      "maxGapMs": 480901
+    },
+    "preCapFinalizerRemainingMs": 419099
+  },
+  "vagueAskOutcome": null,
+  "delegation": {
+    "taskEvents": [],
+    "routeProofRecords": [],
+    "guardWarnings": []
+  },
+  "postconditions": [],
+  "directDispatch": {
+    "expectedTargetHits": 0,
+    "forbiddenTargetHits": 0,
+    "expectedTargets": [],
+    "forbiddenTargets": []
+  },
+  "boundary": {
+    "clean": true,
+    "escapes": []
+  },
+  "outcome": {
+    "status": "ungraded",
+    "reason": "killed",
+    "grader": "script",
+    "family": "research",
+    "keyId": "ofx-research-001",
+    "keyVersion": 1,
+    "split": "heldout",
+    "passed": false,
+    "metrics": null
+  },
+  "isolation": {
+    "clean": true,
+    "violations": []
+  },
+  "terminal": {
+    "exitCode": null,
+    "killedBy": "watchdog"
+  },
+  "classification": "stuck_no_progress",
+  "primaryCause": "stuck_no_progress",
+  "secondaryCause": null,
+  "multiCauseLocked": false,
+  "stuckNoProgressRate": {
+    "mode": "research",
+    "stalled": true,
+    "numerator": 1,
+    "denominator": 1,
+    "value": 1
+  },
+  "dimensions": {
+    "d1": 0,
+    "d2": 0,
+    "d3": 0,
+    "d4": 0,
+    "d5": null
+  },
+  "singleSample": true,
+  "transcriptPath": "/Users/michelkerkmeester/worktrees/public/726-omega-recs-build/specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/evidence/rso-001/RSO-001-pi-openscale-flash.transcript.jsonl"
+}

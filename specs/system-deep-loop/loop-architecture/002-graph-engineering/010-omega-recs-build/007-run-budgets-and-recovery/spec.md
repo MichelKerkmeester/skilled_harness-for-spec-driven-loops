@@ -24,7 +24,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P2 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-13 |
 | **Branch** | `worktrees/726-omega-recs-build` |
 | **Parent Spec** | ../spec.md |
@@ -32,6 +32,8 @@ contextType: "implementation"
 | **Predecessor** | 006-research-synthesis-honesty |
 | **Successor** | 008-fanout-merge-and-pool |
 | **Handoff Criteria** | The four requirements meet their acceptance criteria, the deep-loop node suite and the named runtime vitest files pass with no failures and strict validation prints `RESULT: PASSED` |
+
+**Deferred at closeout:** every automated check passes and all four acceptance criteria are Met. The one deferred P2 check is T021, the paid live capped research run on `cli-claude-code`, which a dispatched closeout worker cannot approve the spend for; the same stop is proven by the documented DR-079 probe. See `tasks.md` T021 and CHK-024.
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -53,6 +55,8 @@ This is **Phase 7** of the omega recommendations build under `010-omega-recs-bui
 - A `writes` inventory of completed and uncertain writes on loop stop status and on the research synthesis stop records.
 - An attempt number and `retryOf` on every single-executor dispatch receipt, with a mechanical per-iteration ceiling and a per-focus ceiling.
 - An advisory per-iteration digest index beside the research state log that resume checks.
+
+**Later change**: the cost cap was later removed by phase 014 (`014-remove-cost-tracking`) after the operator decided no dollar cap is needed. The optional `maxCostUsd` config key, the `cost-budget.cjs` admit and settle steps and the `maxCostReached` stop reason are gone, so a config that still carries the key runs uncapped; the digest index and retry lineage stay. This packet remains Complete and no task changes state.
 <!-- /ANCHOR:phase-context -->
 
 ---

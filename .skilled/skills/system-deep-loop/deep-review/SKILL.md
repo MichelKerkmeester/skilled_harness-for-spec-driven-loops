@@ -2,7 +2,7 @@
 name: deep-review
 description: "Autonomous iterative code-review loop with externalized state, convergence detection, P0/P1/P2 findings, fresh context per pass."
 argument-hint: "[target] [:auto|:confirm] [--max-iterations=N] [--convergence=N] [--stop-policy=convergence|max-iterations] [--depth-mode=default|expansive] [--extend=N]"
-version: 1.13.0.0
+version: 1.13.1.0
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob, Task]
 ---
 <!-- Note: Task is for the command executor (loop management); @deep-review agent is LEAF-only (no Task). No WebFetch: review is code-only. -->
@@ -45,7 +45,7 @@ This skill is invoked EXCLUSIVELY through the `/deep:review` command. The comman
 
 **NEVER:**
 - Write a custom bash/shell dispatcher to parallelize iterations (ad-hoc shell fan-out)
-- Invoke any CLI executor (cli-codex, cli-claude-code, cli-opencode, cli-cursor, cli-devin, cli-pi, cli-deepseek-harness) directly in a loop to simulate iterations
+- Invoke any CLI executor (cli-codex, cli-claude-code, cli-opencode, cli-pi, cli-mistral-vibe) directly in a loop to simulate iterations
 - Manually write iteration prompts to `/tmp` and dispatch them via `copilot -p`
 - Dispatch the `@deep-review` LEAF agent via the Task tool for iteration loops (the agent is LEAF, a single iteration, and MUST be driven by the command's workflow)
 - Skip the state machine: `deep-review-state.jsonl`, `deep-review-config.json`, `deltas/`, `prompts/`, `logs/`
@@ -76,7 +76,7 @@ This skill is invoked EXCLUSIVELY through the `/deep:review` command. The comman
 ## 2. SMART ROUTING
 
 The `system-deep-loop` hub routes an iterative review loop here, and its `review` mode signal selects this packet.
-The signal fires when a request names a deep review, a convergence review, a review loop, a release readiness check or a request to audit the diff.
+The signal fires when a request names a deep review, a convergence review, a review loop, a release readiness check, a resource map coverage gate, an acceptance-coverage signal, a second-opinion adjudication, a refutation pass or a describing-doc sweep.
 The loop runs only through `/deep:review`, whose workflow owns state, dispatch and convergence.
 
 `references/protocol/quick-reference.md` loads first on every invocation.

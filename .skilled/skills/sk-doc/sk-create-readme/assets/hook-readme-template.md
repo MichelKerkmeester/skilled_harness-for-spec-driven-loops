@@ -8,7 +8,7 @@ trigger_phrases:
   - "runtime coverage table"
 importance_tier: normal
 contextType: general
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Hook Folder README Template
@@ -57,7 +57,7 @@ A concern an operator starts by hand may put QUICK START in place of HOW IT WORK
 - Explain HOW IT WORKS with the exported function names, so a reader can open the core at the right place.
 - Give every runtime a row in RUNTIME COVERAGE. A row that reads `None` tells the reader the gap is known.
 - Name the real file in each row as well as the entry the runtime loads. A runtime that loads a link or a one-line re-export still runs the file in this folder.
-- After the table, say how each runtime registers the adapter. Name the file that does it, such as the hook registry, `.vibe/hooks.toml`, the DSH bundle or the Pi entry.
+- After the table, say how each runtime registers the adapter. Name the file that does it, such as the hook registry, `.vibe/hooks.toml` or the Pi entry.
 - Say how each adapter fails, in the terms the runtime shows: exit 0 with no output, one warning line or a swallowed error.
 - Keep counts a reader can check against the folder. A count that drifts, such as a test total, needs a `readme-check` allow comment that says where it comes from.
 - Use plain words in prose. Name a switch, event or file only where the reader sets it or opens it.

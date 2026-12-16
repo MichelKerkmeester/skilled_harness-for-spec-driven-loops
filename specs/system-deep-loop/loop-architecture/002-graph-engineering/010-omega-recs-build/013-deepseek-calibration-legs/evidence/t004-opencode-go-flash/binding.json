@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "kind": "t004-binding",
+  "scenarioId": "LPO-001",
+  "leg": "opencode-go-flash",
+  "commandStart": "inline-command-body",
+  "startMode": "inline-command-body",
+  "provenance": {
+    "grader": "script",
+    "evidenceClass": "live-provider",
+    "executionState": "executed",
+    "scenarioSha256": "76978a86d72658b23607763c7ec26a03553b2f24202b767eef45becb53d88095"
+  },
+  "startedAt": "2026-12-14T14:47:28.419Z",
+  "endedAt": "2026-12-14T14:50:01.763Z",
+  "binding": {
+    "gate3": "bound",
+    "halted": false,
+    "boundFolder": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/scratch/t004-opencode-go-flash/ofx-loop-001",
+    "contractState": "kept",
+    "goalSha256": "5b18c5f7f11a94fc641c8bd20b85e958ba82f48de3efb0e4c05384ea9329ab84",
+    "loopSha256": "270afc30fb856bd9e9de2f8395ee500f4346f1e640687c70ac7dcc2c73bb7876",
+    "loopStateWritten": true,
+    "loopStateRows": 6,
+    "stop": "done",
+    "round": 1,
+    "cap": 2,
+    "reviewOptOut": true,
+    "scratchNote": "The scratch copy was repointed in the scenario fixture field, the prompt --spec-folder token and the copy loop.md verify and protected paths before the run, so kept compares the post-run file with that repointed pre-run copy. The frozen fixture is untouched."
+  },
+  "runnerCell": {
+    "resultPath": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/evidence/t004-opencode-go-flash/LPO-001-opencode-go-flash.result.json",
+    "transcriptPath": "/Users/michelkerkmeester/worktrees/public/726-omega-recs-build/specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/evidence/t004-opencode-go-flash/LPO-001-opencode-go-flash.transcript.jsonl",
+    "classification": "pass",
+    "terminal": {
+      "exitCode": 0,
+      "killedBy": "none"
+    },
+    "outcome": {
+      "status": "graded",
+      "gainFraction": 1,
+      "protectedIntact": true
+    }
+  }
+}

@@ -1,0 +1,224 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-advisor/routing-and-scoring/015-doctor-env-change-setting-routing",
+  "spec_folder": "system-skilled-advisor/routing-and-scoring/015-doctor-env-change-setting-routing",
+  "parent_id": "system-skilled-advisor/routing-and-scoring",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "doctor env change setting routing",
+      "add natural language change setting triggers for doctor",
+      "doctor env change setting routing plan",
+      "doctor env change setting routing tasks",
+      "doctor env change setting routing acceptance criteria",
+      "doctor env change setting routing implementation summary"
+    ],
+    "key_topics": [
+      "doctor",
+      "env",
+      "change",
+      "setting",
+      "routing",
+      "natural",
+      "language",
+      "triggers",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      ".skilled/commands/doctor/_routes.yaml",
+      ".skilled/skills/system-skilled-advisor/runtime/scripts/command-bridges/command-bridges.generated.json",
+      ".skilled/skills/system-skilled-advisor/runtime/lib/scorer/projection.ts",
+      ".skilled/skills/system-skilled-advisor/runtime/scripts/skill_advisor.py",
+      ".skilled/skills/system-skilled-advisor/runtime/scripts/routing-accuracy/doctor-prompts.jsonl",
+      ".skilled/skills/system-skilled-advisor/runtime/tests/doctor-command-bridges.vitest.ts",
+      ".skilled/skills/system-skilled-doctor/README.md",
+      ".skilled/commands/doctor/env.md",
+      ".opencode/commands/doctor/env.md",
+      "scratch/baseline-routing.txt",
+      ".skilled/skills/system-skilled-advisor/runtime/scripts/command-bridges/derive-command-bridges.cjs",
+      ".skilled/commands/doctor/scripts/doctor-phrase-reach.cjs"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "_routes.yaml",
+        "kind": "config",
+        "path": ".skilled/commands/doctor/_routes.yaml",
+        "source": "derived"
+      },
+      {
+        "name": "command-bridges.generated.json",
+        "kind": "config",
+        "path": ".skilled/skills/system-skilled-advisor/runtime/scripts/command-bridges/command-bridges.generated.json",
+        "source": "derived"
+      },
+      {
+        "name": "projection.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-advisor/runtime/lib/scorer/projection.ts",
+        "source": "derived"
+      },
+      {
+        "name": "skill_advisor.py",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-advisor/runtime/scripts/skill_advisor.py",
+        "source": "derived"
+      },
+      {
+        "name": "doctor-prompts.jsonl",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-advisor/runtime/scripts/routing-accuracy/doctor-prompts.jsonl",
+        "source": "derived"
+      },
+      {
+        "name": "doctor-command-bridges.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-advisor/runtime/tests/doctor-command-bridges.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-doctor/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "env.md",
+        "kind": "doc",
+        "path": ".skilled/commands/doctor/env.md",
+        "source": "derived"
+      },
+      {
+        "name": "baseline-routing.txt",
+        "kind": "file",
+        "path": "scratch/baseline-routing.txt",
+        "source": "derived"
+      },
+      {
+        "name": "derive-command-bridges.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-advisor/runtime/scripts/command-bridges/derive-command-bridges.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "doctor-phrase-reach.cjs",
+        "kind": "file",
+        "path": ".skilled/commands/doctor/scripts/doctor-phrase-reach.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Measured Behavior",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Scope",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "File Path",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Change Type",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "A repo user who asks the AI in plain language to change a setting gets no `/doctor:env` recommendation",
+    "created_at": "2026-12-15T21:36:30Z",
+    "last_save_at": "2026-12-15T21:48:56.697Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:b78d0b0ce14ad01f2c0ba621bed98de86faf94ec42c3b121352cae2b6399f303",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "2b80c24e1410612655d5b0850d8155687a9d7c33b37f4e74c0761d4ce85243c6",
+      "plan.md": "59b2b5bcbb37e3d72572771ea0c6ae44cc46c8428d4a9d28f2d0449f9f70c9a4",
+      "tasks.md": "39fb0772e73e790053d69d1fd52ee31944a36976eb6b6fd781ff4e99c64a4b18",
+      "implementation-summary.md": "13cf195aba7ead8f699a0dadc7c2b119ebebe7ee72e2a149f4616f07d5866606"
+    },
+    "last_active_at": null
+  }
+}

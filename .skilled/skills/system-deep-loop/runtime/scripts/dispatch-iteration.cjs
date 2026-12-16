@@ -22,10 +22,7 @@ const EXECUTOR_KIND_NAMES = Object.freeze([
   'cli-codex',
   'cli-claude-code',
   'cli-opencode',
-  'cli-cursor',
-  'cli-devin',
   'cli-pi',
-  'cli-deepseek-harness',
   'cli-mistral-vibe',
 ]);
 
@@ -42,7 +39,9 @@ function usageLine(kinds) {
     + ' --loop-type research|review --repo-root <dir> --prompt-file <path> --state-log <path>'
     + ' --packet-dir <dir> --artifact-dir <dir> --iteration <n> --generation <n> --session-id <id>'
     + ' --model <m|null> --reasoning-effort <e|null> --service-tier <t|null> --sandbox-mode <s|null>'
-    + ' --timeout-seconds <n> [--claude-config-dir <dir>] [--spec-folder <dir>]';
+    + ' --timeout-seconds <n> [--claude-config-dir <dir>] [--spec-folder <dir>]'
+    + ' [--focus-file <path>] [--max-dispatch-attempts <n>] [--max-retries-per-focus <n>]'
+    + ' [--env-grant <KEY,KEY>] [--sandbox-widening <allow|refuse>]';
 }
 
 /**
@@ -79,8 +78,8 @@ if (require.main === module) {
 // ───────────────────────────────────────────────────────────────────
 
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
+const { createHash } = require('node:crypto');
 const { execFileSync, spawnSync } = require('node:child_process');
 
 require('tsx/cjs');
@@ -100,18 +99,17 @@ const {
   enforceWriteContainment,
   snapshotOutOfScopeDirtyPaths,
 } = require('../lib/deep-loop/write-containment.ts');
+const { redactSecrets } = require('../lib/deep-loop/secret-redaction.cjs');
 const {
   ExecutorUnavailableError,
   buildLineageCommand,
   rotateLineageLog,
-  sweepStaleDshHomes,
+  sandboxWideningRefusal,
   validateClaudeConfigDir,
-  validateDshCompletion,
   validateVibeCompletion,
   withAgentPersona,
   writeRedactedLineageLog,
 } = require('./fanout-run.cjs');
-const { sumProviderCostFromLog } = require('./fanout-salvage.cjs');
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CONSTANTS
@@ -134,9 +132,14 @@ const FLAG_NAMES = [
   'reasoning-effort',
   'service-tier',
   'sandbox-mode',
+  'sandbox-widening',
   'timeout-seconds',
   'claude-config-dir',
   'spec-folder',
+  'focus-file',
+  'max-dispatch-attempts',
+  'max-retries-per-focus',
+  'env-grant',
 ];
 
 const REQUIRED_FLAGS = [
@@ -165,6 +168,23 @@ const REVIEW_PREAMBLE =
   + 'state_source=externalized_files; do_not_switch_mode=true';
 
 const REVIEW_BASELINE_PREFIX = 'deep-review-baseline.';
+
+// A refused dispatch is a route decision rather than an executor outcome: it must not read
+// as a clean dispatch, and it is not a usage error the operator fixes by retyping a flag,
+// so it exits distinctly from success (0), from a usage error (64) and from the recursion
+// guard's own refusal (3).
+const RETRY_LIMIT_EXIT_CODE = 75;
+
+// One redispatch is the default: an iteration may run, fail and be run once more, and a
+// focus that keeps failing may spend two retries across the whole run.
+const DEFAULT_MAX_DISPATCH_ATTEMPTS = 2;
+const DEFAULT_MAX_RETRIES_PER_FOCUS = 2;
+
+const RECEIPT_INTENT_SUFFIX = '.intent.json';
+
+// Every mask the redaction module writes starts with this marker, so counting markers is how
+// the narrative pass reports how many matches it replaced.
+const REDACTION_MARK = '[redacted:';
 
 const FLAG_KEY_BY_NAME = new Map(
   FLAG_NAMES.map((name) => [name, name.replace(/-([a-z])/g, (_, char) => char.toUpperCase())]),
@@ -230,13 +250,13 @@ function validateFlags(values) {
   }
   // Both kinds start the child outside the repository root, so the packet its hooks read
   // must be named rather than found from the working directory.
-  const specFolderKind = values.executor === 'cli-deepseek-harness' || values.executor === 'cli-mistral-vibe';
+  const specFolderKind = values.executor === 'cli-mistral-vibe';
   if (specFolderKind && !hasFlag(values, 'specFolder')) {
     throw new UsageError("missing required flag '--spec-folder'");
   }
   if (!specFolderKind && hasFlag(values, 'specFolder')) {
     throw new UsageError(
-      "flag '--spec-folder' is only valid with --executor cli-deepseek-harness or cli-mistral-vibe",
+      "flag '--spec-folder' is only valid with --executor cli-mistral-vibe",
     );
   }
 }
@@ -246,6 +266,43 @@ function usageExit(reason) {
   return 64;
 }
 
+// The workflow renders a config key the packet does not carry as "null", and a caller may hand
+// over an empty value for the same missing key. Both mean the ceiling was never bound, so they
+// take the default: a packet written before the key existed must still dispatch.
+/** Reads a count flag, defaulting when it is absent, empty or the literal `null`. A value that is not a positive integer is a usage error, so a ceiling is never silently off. */
+function positiveIntegerFlag(value, flag, fallback) {
+  if (value === undefined || value === '' || value === 'null') return fallback;
+  const count = Number(value);
+  if (!Number.isInteger(count) || count < 1) {
+    throw new UsageError(`flag '--${flag}' must be a positive integer, got '${value}'`);
+  }
+  return count;
+}
+
+// A grant names the whole credential set a dispatch keeps, so an empty value has two readings
+// that disagree: keep every credential, or drop them all. It is refused rather than read either
+// way.
+/** Reads the comma-separated `--env-grant` key list, leaving the dispatch unnarrowed when the flag is absent. */
+function envGrantFlag(value, flag) {
+  if (value === undefined) return undefined;
+  const keys = value.split(',').map((key) => key.trim()).filter(Boolean);
+  if (keys.length === 0) {
+    throw new UsageError(`flag '--${flag}' must name at least one credential key, got '${value}'`);
+  }
+  return keys;
+}
+
+// A widening policy is a choice between two named behaviors, so a value that names neither,
+// including the empty one, is refused rather than read as the permissive default.
+/** Reads `--sandbox-widening`, keeping today's permissive behavior when the flag is absent. */
+function sandboxWideningFlag(value, flag) {
+  if (value === undefined) return 'allow';
+  if (value !== 'allow' && value !== 'refuse') {
+    throw new UsageError(`flag '--${flag}' must be allow or refuse, got '${value}'`);
+  }
+  return value;
+}
+
 // ───────────────────────────────────────────────────────────────────
 // 4. SHARED HELPERS
 // ───────────────────────────────────────────────────────────────────
@@ -253,6 +310,51 @@ function usageExit(reason) {
 // The orchestrator renders an unset config value as the literal string "null".
 function nullable(value) {
   return value === 'null' ? null : value;
+}
+
+// The focus file is written by the workflow before the dispatch, and only its digest
+// reaches a receipt: the audit record names what the iteration was asked to pursue
+// without carrying the focus text into the run's files.
+function readFocusDigest(focusFile) {
+  let text;
+  try {
+    text = fs.readFileSync(focusFile, 'utf8');
+  } catch (error) {
+    throw new UsageError(`flag '--focus-file' could not be read: ${error.message}`);
+  }
+  return createHash('sha256').update(text.trim(), 'utf8').digest('hex');
+}
+
+// Every attempt of one dispatch id leaves one intent receipt: under the base name while it
+// is the current attempt and under `.attempt-<n>.` once a retry archives it.
+function intentReceiptNames(receiptDir) {
+  try {
+    return fs.readdirSync(receiptDir)
+      .filter((name) => name.startsWith('dispatch-') && name.endsWith(RECEIPT_INTENT_SUFFIX));
+  } catch {
+    return [];
+  }
+}
+
+/** Counts the attempts one dispatch id already spent, read from its current intent receipt and its archived ones. */
+function countDispatchAttempts(receiptDir, dispatchId) {
+  const prefix = `dispatch-${dispatchId}.`;
+  return intentReceiptNames(receiptDir).filter((name) => name.startsWith(prefix)).length;
+}
+
+/** Counts the retries this focus text already spent in the run, across every iteration, since a focus that keeps failing must stop consuming dispatches. */
+function countFocusRetries(receiptDir, focusDigest) {
+  let retries = 0;
+  for (const name of intentReceiptNames(receiptDir)) {
+    try {
+      const { facts = {} } = JSON.parse(fs.readFileSync(path.join(receiptDir, name), 'utf8'));
+      if (Number(facts.attempt) > 1 && facts.focusDigest === focusDigest) retries += 1;
+    } catch {
+      // An intent this process cannot read carries no focus to match; its attempt still
+      // counts in the dispatch id's own total.
+    }
+  }
+  return retries;
 }
 
 /** Turns validated flag values into the dispatch context the executors read, deriving the leaf agent from the loop type. */
@@ -279,6 +381,24 @@ function buildContext(values) {
     specFolder: hasFlag(values, 'specFolder') ? values.specFolder : '',
     dispatchId: `${loopType}-i${values.iteration}-g${values.generation}`,
     receiptDir: `${values.packetDir}/dispatch-receipts`,
+    maxDispatchAttempts: positiveIntegerFlag(
+      values.maxDispatchAttempts,
+      'max-dispatch-attempts',
+      DEFAULT_MAX_DISPATCH_ATTEMPTS,
+    ),
+    maxRetriesPerFocus: positiveIntegerFlag(
+      values.maxRetriesPerFocus,
+      'max-retries-per-focus',
+      DEFAULT_MAX_RETRIES_PER_FOCUS,
+    ),
+    envGrant: envGrantFlag(values.envGrant, 'env-grant'),
+    sandboxWidening: sandboxWideningFlag(values.sandboxWidening, 'sandbox-widening'),
+    // Both ceilings are the research loop's, so only a research dispatch names the focus it
+    // works on. A review dispatch through this script keeps its own redispatch rule and
+    // ignores the flag, so its receipts never carry a focus digest.
+    focusDigest: loopType === 'research' && hasFlag(values, 'focusFile')
+      ? readFocusDigest(values.focusFile)
+      : null,
   };
 }
 
@@ -399,6 +519,42 @@ function iterationFilePath(artifactDir, iteration, suffix) {
   return path.join(artifactDir, 'iterations', `iteration-${String(iteration).padStart(3, '0')}${suffix}`);
 }
 
+// The mask is the only trace of what it replaced, so counting the placeholders is how the
+// runner says how much of the narrative it changed.
+function countRedactionMarks(text) {
+  return text.split(REDACTION_MARK).length - 1;
+}
+
+// The leaf writes its own narrative, so a credential it echoed survives the dispatch unless
+// the file is rewritten once the child settles. Only the credential tier runs: a narrative
+// that lost the URLs it cites would lose the evidence its claims rest on. Masking is
+// idempotent, so an already masked narrative comes back unchanged and a rerun rewrites
+// nothing. The count is reported because the stored bytes no longer match what the leaf
+// wrote. This runs in the dispatch finally, so a rewrite that fails leaves the narrative as
+// the leaf wrote it and says so on stderr: a throw here would replace the child's result with
+// its own and skip the containment report that follows.
+function maskIterationNarrative(artifactDir, iteration) {
+  const narrativePath = iterationFilePath(artifactDir, iteration, '.md');
+  let text;
+  try {
+    text = fs.readFileSync(narrativePath, 'utf8');
+  } catch {
+    return 0;
+  }
+  const masked = redactSecrets(text);
+  if (typeof masked !== 'string' || masked === text) return 0;
+  try {
+    fs.writeFileSync(narrativePath, masked, 'utf8');
+  } catch (error) {
+    console.error(
+      `narrative-mask advisory: could not rewrite ${narrativePath}, so it stays as the leaf `
+        + `wrote it, unmasked: ${error instanceof Error ? error.message : String(error)}`,
+    );
+    return 0;
+  }
+  return countRedactionMarks(masked) - countRedactionMarks(text);
+}
+
 // The child's stdout lands beside the iteration, named like a fan-out lineage log. An
 // earlier attempt's log is kept under the next free number, since it may be the only
 // record of why that attempt failed. The artifact directory is committed and a provider
@@ -412,6 +568,10 @@ function runWithStdoutLog(dispatch, artifactDir, iteration) {
     return runAuditedExecutorCommand({ ...dispatch, stdoutLogPath });
   } finally {
     if (fs.existsSync(stdoutLogPath)) writeRedactedLineageLog(stdoutLogPath, stdoutLogPath);
+    const narrativeRedactions = maskIterationNarrative(artifactDir, iteration);
+    if (narrativeRedactions > 0) {
+      process.stdout.write(JSON.stringify({ narrativeRedactions }) + '\n');
+    }
   }
 }
 
@@ -442,6 +602,24 @@ function dispatchWithContainment({
 // 5. EXECUTOR HANDLERS
 // ───────────────────────────────────────────────────────────────────
 
+// The built command is the only record of the mode it actually passes, so a handler that can
+// run wider than it was asked refuses from its effective config once the command exists. A
+// handler whose builder writes into the artifact folder before it returns refuses from the kind
+// and the requested mode first, because its refusal path has no dispatch finally to remove
+// those writes. Either way the guard runs outside the audit path: a refusal leaves no receipt,
+// no lineage directory and no state row, exactly as if the iteration never ran. The message
+// names the kind and the mode it asked for, because that is the pair the operator changes to
+// run it.
+function refuseWidenedSandbox(context, requestedMode, effectiveConfig = null) {
+  if (context.sandboxWidening !== 'refuse') return;
+  const refusal = sandboxWideningRefusal(context.executorKind, requestedMode, effectiveConfig);
+  if (refusal === null) return;
+  throw new UsageError(
+    `--sandbox-widening refuse refused a ${context.executorKind} dispatch at `
+      + `${refusal.requestedMode}: its built command runs wider than the mode it was asked for`,
+  );
+}
+
 // The dispatch for one Claude iteration. Both loops validate the config dir before the
 // prompt is read, so an unusable config directory fails before any prompt or persona file
 // is touched.
@@ -466,7 +644,7 @@ function buildClaudeDispatch(context) {
     resolvedPermission,
     { env: parentEnv, cwd: context.repoRoot },
   );
-  const costPath = iterationFilePath(context.artifactDir, context.iteration, '.cost.json');
+  refuseWidenedSandbox(context, sandboxMode, effectiveConfig);
   return {
     command,
     args,
@@ -479,18 +657,9 @@ function buildClaudeDispatch(context) {
     receiptDir: context.receiptDir,
     dispatchId: context.dispatchId,
     sessionId: context.sessionId,
-    // The stream-json log is read here for its cost, not by the orchestrator.
+    envGrant: context.envGrant,
+    focusDigest: context.focusDigest ?? undefined,
     echoStdout: false,
-    // Written whatever the exit, since a failed iteration still spent. A stream with no
-    // result event records null: its spend is unknown, not zero.
-    onStdout: (stdout) => {
-      fs.mkdirSync(path.dirname(costPath), { recursive: true });
-      fs.writeFileSync(
-        costPath,
-        JSON.stringify({ iteration: context.iteration, providerCostUsd: sumProviderCostFromLog(stdout) }) + '\n',
-        'utf8',
-      );
-    },
   };
 }
 
@@ -514,8 +683,8 @@ function runLineageBuiltin(context) {
 
   const repoRoot = context.repoRoot;
   const promptBody = readPrompt(context);
-  // cursor-agent/devin/pi have no single-executor branch of their own, so without this
-  // they silently degrade to native. The command builder is the same one the fan-out
+  // Pi has no single-executor branch of its own, so without this it silently degrades to
+  // native. The command builder is the same one the fan-out
   // lineage path uses, so the enforced model allowlist, headless write-mode flags and
   // binary preflight stay one source of truth. It throws (fail closed) when the binary is
   // absent or the model is off the allowlist, so a requested CLI executor never becomes
@@ -527,6 +696,7 @@ function runLineageBuiltin(context) {
     resolvedPermission,
     { env: process.env, cwd: repoRoot },
   );
+  refuseWidenedSandbox(context, sandboxMode, effectiveConfig);
 
   return dispatchWithContainment({
     dispatch: {
@@ -541,6 +711,8 @@ function runLineageBuiltin(context) {
       receiptDir: context.receiptDir,
       dispatchId: context.dispatchId,
       sessionId: context.sessionId,
+      envGrant: context.envGrant,
+      focusDigest: context.focusDigest ?? undefined,
     },
     repoRoot,
     artifactDir: context.artifactDir,
@@ -567,6 +739,7 @@ function runResearchOpencode(context) {
     resolvedPermission,
     { env: process.env, cwd: repoRoot, directoryRoot: repoRoot },
   );
+  refuseWidenedSandbox(context, sandboxMode, effectiveConfig);
 
   return dispatchWithContainment({
     dispatch: {
@@ -583,6 +756,8 @@ function runResearchOpencode(context) {
       receiptDir: context.receiptDir,
       dispatchId: context.dispatchId,
       sessionId: context.sessionId,
+      envGrant: context.envGrant,
+      focusDigest: context.focusDigest ?? undefined,
     },
     repoRoot,
     artifactDir: context.artifactDir,
@@ -591,85 +766,6 @@ function runResearchOpencode(context) {
     label: context.dispatchId,
     sessionId: context.sessionId,
   });
-}
-
-function runDeepseekHarness(context) {
-  const { lineage, executor, sandboxMode, resolvedPermission } = singleIterationLineage(context);
-  const timeoutSeconds = executor.timeoutSeconds;
-
-  const repoRoot = context.repoRoot;
-  const artifactDir = context.artifactDir;
-  // The prompt pack says every path is relative to the repo root and calls the append
-  // gateway by a repo-relative path, but the harness starts in the artifact folder, so
-  // the prompt names the root and tells the leaf to run commands from it.
-  const promptBody = 'REPOSITORY ROOT: ' + repoRoot + '. Resolve every relative path in this prompt '
-    + 'against it and run every command as `cd ' + repoRoot + ' && <command>`.\n\n'
-    + readPrompt(context);
-  // The command builder is the one the fan-out lineage path uses, so the pinned harness
-  // release, the model allowlist, the route, lineage and guards patches and the headless
-  // write flags stay one source of truth. It throws (fail closed) when the harness binary
-  // is absent or off its pinned release, or the model is off the allowlist, so a requested
-  // harness executor never becomes native. The headless harness reads the dotenv file in
-  // its working directory and the repository root holds one, so the builder starts it in
-  // the artifact folder and the dispatch runs from the cwd it returns.
-  const { command, args, input, cwd, effectiveConfig } = buildLineageCommand(
-    lineage,
-    promptBody,
-    sandboxMode,
-    resolvedPermission,
-    { env: process.env, cwd: repoRoot, lineageDir: artifactDir, repoRoot },
-  );
-  // The step timeout equals the executor timeout, so the child gets a shorter one. An
-  // outer kill while the child still runs would skip the finally block and strand the home.
-  const dispatchTimeoutSeconds = Math.max(Math.ceil(timeoutSeconds / 2), timeoutSeconds - 30);
-  const preDispatchDirtyPaths = snapshotOutOfScopeDirtyPaths({ repoRoot, artifactDir });
-  // The harness writes profiles and an anonymous id into its home, so every run gets a
-  // fresh one outside the checkout, removed once the run settles. The env allowlist drops
-  // every DSH_ key, so the home and the absolute spec folder the repo-guards goal bridge
-  // reads ride in dispatchEnv. DSH_HOME on this process would instead trip the
-  // nested-dispatch guard.
-  sweepStaleDshHomes();
-  const dshHome = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-home-'));
-  let dispatchExit;
-  try {
-    dispatchExit = runWithStdoutLog({
-      command,
-      args,
-      cwd,
-      timeoutSeconds: dispatchTimeoutSeconds,
-      stateLogPath: context.stateLogPath,
-      executor: executorAsBuilt(executor, effectiveConfig),
-      iteration: context.iteration,
-      input,
-      receiptDir: context.receiptDir,
-      dispatchId: context.dispatchId,
-      sessionId: context.sessionId,
-      dispatchEnv: {
-        DSH_HOME: dshHome,
-        DSH_SPEC_FOLDER: path.resolve(repoRoot, context.specFolder),
-        // The leaf has no user turn to answer the spec gate, and ENFORCE=0 alone only stops
-        // the deny, so DISABLED makes classify and enforce no-ops, as in fan-out.
-        SYSTEM_SPEC_GATE_DISABLED: '1',
-        AI_SESSION_CHILD: '1',
-      },
-      // The harness can exit 0 after a guard plugin failed to load, so its event stream
-      // and stderr are judged as well as its exit code.
-      completionCheck: validateDshCompletion,
-      echoStdout: false,
-    }, artifactDir, context.iteration);
-  } finally {
-    fs.rmSync(dshHome, { recursive: true, force: true });
-  }
-  reportWriteContainment({
-    preDispatchDirtyPaths,
-    repoRoot,
-    artifactDir,
-    stateLogPath: context.stateLogPath,
-    iteration: context.iteration,
-    label: context.dispatchId,
-    sessionId: context.sessionId,
-  });
-  return dispatchExit;
 }
 
 // What a Vibe run writes into the folder it runs from. The home and the export hold the
@@ -728,6 +824,11 @@ function runMistralVibe(context) {
     + readPrompt(context);
   // A leftover home from a killed run would carry its trust store and journal into this one.
   removeVibeRunEntries(artifactDir);
+  // Vibe passes no sandbox flag and its builder never reports a widened mode, so the kind and
+  // the mode it was asked for are what decide this. The check comes before the builder, which
+  // writes the home and the prompt into the artifact folder, because this path has no dispatch
+  // finally to remove them.
+  refuseWidenedSandbox(context, sandboxMode);
   // The builder is the one the fan-out lineage path uses, so the version pin, the two-alias
   // roster and the hook rendering stay one source of truth, and a missing binary, another
   // release or an alias off the roster fails closed before any child starts. No repoRoot is
@@ -765,6 +866,8 @@ function runMistralVibe(context) {
       receiptDir: context.receiptDir,
       dispatchId: context.dispatchId,
       sessionId: context.sessionId,
+      envGrant: context.envGrant,
+      focusDigest: context.focusDigest ?? undefined,
       // The env filter replaces an inherited VIBE_HOME, so the builder's home and the
       // absolute packet path the session-start hook reads ride in after it.
       dispatchEnv: {
@@ -939,6 +1042,8 @@ function stageAndDispatchReviewOpencode(context, eventDir) {
     receiptDir: context.receiptDir,
     dispatchId: context.dispatchId,
     sessionId: context.sessionId,
+    envGrant: context.envGrant,
+    focusDigest: context.focusDigest ?? undefined,
   };
   // The caller reports containment after the staged-event drain: the gateway rewrites
   // the state log from its ledger, so a row appended before the drain is lost.
@@ -1059,6 +1164,7 @@ function runCodex(context) {
     resolvedPermission,
     { env: process.env, cwd: context.repoRoot },
   );
+  refuseWidenedSandbox(context, sandboxMode, effectiveConfig);
 
   return dispatchWithContainment({
     dispatch: {
@@ -1073,6 +1179,8 @@ function runCodex(context) {
       receiptDir: context.receiptDir,
       dispatchId: context.dispatchId,
       sessionId: context.sessionId,
+      envGrant: context.envGrant,
+      focusDigest: context.focusDigest ?? undefined,
     },
     repoRoot: context.repoRoot,
     artifactDir: context.artifactDir,
@@ -1087,13 +1195,34 @@ function runCodex(context) {
 // 9. MAIN
 // ───────────────────────────────────────────────────────────────────
 
+// Both research ceilings are counted from the receipts already on disk, before any handler
+// runs: the handler that would run next archives the iteration's current receipt pair and
+// writes a fresh intent, so a refusal here is what leaves the receipt directory untouched.
+// A review dispatch keeps its own redispatch rule and is never refused by either ceiling.
+function retryLimitRefusal(context) {
+  const attempts = countDispatchAttempts(context.receiptDir, context.dispatchId);
+  if (attempts >= context.maxDispatchAttempts) {
+    return `retry_limit_exceeded: ${context.dispatchId} already used ${attempts} of `
+      + `${context.maxDispatchAttempts} dispatch attempts (--max-dispatch-attempts)`;
+  }
+  // The first dispatch of an iteration spends no retry, so there is nothing to count yet.
+  if (context.focusDigest === null || attempts === 0) return null;
+  const retries = countFocusRetries(context.receiptDir, context.focusDigest);
+  if (retries < context.maxRetriesPerFocus) return null;
+  return `retry_limit_exceeded: focus ${context.focusDigest.slice(0, 12)} already used ${retries} of `
+    + `${context.maxRetriesPerFocus} retries (--max-retries-per-focus)`;
+}
+
 function runDispatch(values) {
   const context = buildContext(values);
+  const refusal = context.loopType === 'research' ? retryLimitRefusal(context) : null;
+  if (refusal !== null) {
+    console.error(refusal);
+    return RETRY_LIMIT_EXIT_CODE;
+  }
   switch (context.executorKind) {
     case 'cli-claude-code':
       return runClaude(context);
-    case 'cli-cursor':
-    case 'cli-devin':
     case 'cli-pi':
       return runLineageBuiltin(context);
     case 'cli-opencode':
@@ -1102,8 +1231,6 @@ function runDispatch(values) {
         : runResearchOpencode(context);
     case 'cli-codex':
       return runCodex(context);
-    case 'cli-deepseek-harness':
-      return runDeepseekHarness(context);
     case 'cli-mistral-vibe':
       return runMistralVibe(context);
     default:
@@ -1142,13 +1269,15 @@ function main(argv) {
     throw error;
   }
 
-  // A missing executor binary and an artifact dir outside the git worktree are both refused
-  // before any child spawns, and both are fixed by the operator's setup, so they exit as usage
-  // errors. Every other throw stays a crash with its stack.
+  // A missing executor binary, an artifact dir outside the git worktree and a focus file that
+  // cannot be read are all refused before any child spawns, and all are fixed by the operator's
+  // setup, so they exit as usage errors. Every other throw stays a crash with its stack.
   try {
     return runDispatch(values);
   } catch (error) {
-    if (error instanceof ExecutorUnavailableError || error?.code === 'ARTIFACT_OUTSIDE_WORKTREE') {
+    if (error instanceof ExecutorUnavailableError
+      || error instanceof UsageError
+      || error?.code === 'ARTIFACT_OUTSIDE_WORKTREE') {
       return usageExit(error.message);
     }
     throw error;

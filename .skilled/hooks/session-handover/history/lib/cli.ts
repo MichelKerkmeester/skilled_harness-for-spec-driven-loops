@@ -424,7 +424,7 @@ async function locateTranscript(
 /**
  * Resolve a post-compaction locator through the runtime reader.
  *
- * Pi, Devin, DSH and OpenCode mint the digest from the session identity alone, so the
+ * Pi and OpenCode mint the digest from the session identity alone, so the
  * reader is asked for that exact id and workspace. Enumerating the store would
  * reintroduce the newest-in-project fallback those adapters refuse.
  */
@@ -507,7 +507,7 @@ function currentRuntime(): HistoryLocatorRuntime | null {
   const detected = detectHistoryRuntime();
   if (detected !== null) return detected;
   const label = process.env.SPECKIT_RUNTIME;
-  return label === 'pi' || label === 'devin' || label === 'dsh' || label === 'opencode' || label === 'vibe'
+  return label === 'pi' || label === 'opencode' || label === 'vibe'
     ? label
     : null;
 }

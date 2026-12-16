@@ -2,7 +2,7 @@
 title: "RRX-005 -- Executor failure triage"
 description: "This scenario validates executor failure triage for `RRX-005`. It focuses on recognizing fast-failing runs by their recorded exit and error tail, removing them before resuming because resume skips every recorded job, and knowing how the scorer treats them."
 stage: routing
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # RRX-005 -- Executor failure triage
@@ -17,7 +17,7 @@ This scenario validates executor failure triage for `RRX-005`. It focuses on rec
 
 ### Why This Matters
 
-The harness resumes by skipping every (arm, prompt, rep) already written to the runs file, and it writes failed runs too. So a batch that hits an exhausted quota or a missing trust entry does not stop. It burns through the rest of its schedule in about a second per job and records each one as done. Resuming without cleaning the file retries nothing. In one observed case a Devin run hit `daily usage quota has been exhausted` and recorded 243 failed rows before anyone looked.
+The harness resumes by skipping every (arm, prompt, rep) already written to the runs file, and it writes failed runs too. So a batch that hits an exhausted quota or a missing trust entry does not stop. It burns through the rest of its schedule in about a second per job and records each one as done. Resuming without cleaning the file retries nothing. In one observed case a run hit `daily usage quota has been exhausted` and recorded 243 failed rows before anyone looked.
 
 The scorer then hides the damage in two ways. Inside an arm that has at least one good run, failed runs show up only as an `unscorable` count. An arm whose every run failed is dropped from the output entirely, with no `runs=0` line to notice.
 
@@ -47,7 +47,7 @@ Operators run the exact prompt and command sequence for `RRX-005` and confirm th
 
 | Feature ID | Feature Name | Scenario Name / Objective | Exact Prompt | Exact Command Sequence | Expected Signals | Evidence | Pass/Fail Criteria | Failure Triage |
 |---|---|---|---|---|---|---|---|---|
-| RRX-005 | Executor failure triage | Verify fast-failing runs are found by their error tail, removed before resuming, and rerun alone | `A batch of experiment runs failed within a second each. Find out why, clean the runs file and resume without losing the runs that did succeed.` | 1. `bash: X=.skilled/skills/sk-doc/sk-create-repo-rule/scripts && E=specs/agents-md/repo-rule-operations/002-repo-rule-advisor-surfacing/007-table-wording-experiment/experiment && R="$T/runs.jsonl"` -> 2. `bash: grep -c '"error"' "$R"` -> 3. `bash: grep -m 3 '"error"' "$R"` -> 4. `bash: python3 "$X/rule-experiment.py" run --arms "$E/arms.json" --envs "$T/envs" --prompts "$E/prompts.json" --executor deepseek --out "$R" --limit 8` -> 5. `bash: cp "$R" "$R.bak"` -> 6. `bash: python3 -c 'import json,sys; p=sys.argv[1]; keep=[l for l in open(p) if json.loads(l)["exit"] == 0]; open(p, "w").writelines(keep)' "$R"` -> 7. `bash: grep -c '"error"' "$R"` -> 8. `agent: Fix the cause named in step 3, then rerun the step 4 command` | Step 2: a count above 0. Step 3: error tails with `"exit": 1` or another non-zero code and `seconds` near 1. Step 4 before cleanup: `0 runs to do (8 already recorded)` when all eight jobs are recorded. Step 7: `0`, exit 1. Step 8: `<removed> runs to do (<kept> already recorded)` | Step 2 count, step 3 error tails, step 4 line, step 7 count, the step 8 first line, and the backup path | PASS if the cause is named from step 3, step 4 proves resume skips failed rows, step 7 prints 0, and step 8 schedules exactly the removed jobs. FAIL if the run is resumed before cleanup, good rows are lost, or rates are reported without the unscorable count | 1. Read the error tail before anything else, since it carries the executor's own reason. 2. If step 8 still exits in about a second, the cause is not fixed, so stop and restore from `$R.bak` before the file fills with failures again. 3. Timeouts record `"exit": "timeout"` with no error tail, so step 2 misses them while step 6 still removes them |
+| RRX-005 | Executor failure triage | Verify fast-failing runs are found by their error tail, removed before resuming, and rerun alone | `A batch of experiment runs failed within a second each. Find out why, clean the runs file and resume without losing the runs that did succeed.` | 1. `bash: X=.skilled/skills/sk-doc/sk-create-repo-rule/scripts && E=specs/agents-md/repo-rule-operations/002-repo-rule-advisor-surfacing/007-table-wording-experiment/experiment && R="$T/runs.jsonl"` -> 2. `bash: grep -c '"error"' "$R"` -> 3. `bash: grep -m 3 '"error"' "$R"` -> 4. `bash: python3 "$X/rule-experiment.py" run --arms "$E/arms.json" --envs "$T/envs" --prompts "$E/prompts.json" --executor luna --out "$R" --limit 8` -> 5. `bash: cp "$R" "$R.bak"` -> 6. `bash: python3 -c 'import json,sys; p=sys.argv[1]; keep=[l for l in open(p) if json.loads(l)["exit"] == 0]; open(p, "w").writelines(keep)' "$R"` -> 7. `bash: grep -c '"error"' "$R"` -> 8. `agent: Fix the cause named in step 3, then rerun the step 4 command` | Step 2: a count above 0. Step 3: error tails with `"exit": 1` or another non-zero code and `seconds` near 1. Step 4 before cleanup: `0 runs to do (8 already recorded)` when all eight jobs are recorded. Step 7: `0`, exit 1. Step 8: `<removed> runs to do (<kept> already recorded)` | Step 2 count, step 3 error tails, step 4 line, step 7 count, the step 8 first line, and the backup path | PASS if the cause is named from step 3, step 4 proves resume skips failed rows, step 7 prints 0, and step 8 schedules exactly the removed jobs. FAIL if the run is resumed before cleanup, good rows are lost, or rates are reported without the unscorable count | 1. Read the error tail before anything else, since it carries the executor's own reason. 2. If step 8 still exits in about a second, the cause is not fixed, so stop and restore from `$R.bak` before the file fills with failures again. 3. Timeouts record `"exit": "timeout"` with no error tail, so step 2 misses them while step 6 still removes them |
 
 ### Commands
 
@@ -56,7 +56,7 @@ Run from the repository root in the shell that ran the failing batch, so `$T` st
 1. `bash: X=.skilled/skills/sk-doc/sk-create-repo-rule/scripts && E=specs/agents-md/repo-rule-operations/002-repo-rule-advisor-surfacing/007-table-wording-experiment/experiment && R="$T/runs.jsonl"`
 2. `bash: grep -c '"error"' "$R"`
 3. `bash: grep -m 3 '"error"' "$R"`
-4. `bash: python3 "$X/rule-experiment.py" run --arms "$E/arms.json" --envs "$T/envs" --prompts "$E/prompts.json" --executor deepseek --out "$R" --limit 8`
+4. `bash: python3 "$X/rule-experiment.py" run --arms "$E/arms.json" --envs "$T/envs" --prompts "$E/prompts.json" --executor luna --out "$R" --limit 8`
 5. `bash: cp "$R" "$R.bak"`
 6. `bash: python3 -c 'import json,sys; p=sys.argv[1]; keep=[l for l in open(p) if json.loads(l)["exit"] == 0]; open(p, "w").writelines(keep)' "$R"`
 7. `bash: grep -c '"error"' "$R"`
@@ -72,7 +72,6 @@ Step 6 keeps only rows with exit 0, which also drops `timeout` rows. Step 7 then
 
 Executor prerequisites, checked before any rerun:
 
-- Devin needs each run directory's parent, `$T/envs/<arm>/runs`, listed under `trusted_paths` in `~/.local/share/devin/cli/trusted_workspaces.json`, and needs stdin from `/dev/null`. The harness already passes `/dev/null` as stdin to every executor.
 - Every run sets `AI_SESSION_CHILD=1` and `SYSTEM_SPEC_GATE_ENFORCE=0`, which mark it as a non-interactive child whose Gate 3 answer is already settled. The harness sets both in each child's environment. A run reproduced by hand outside the harness must set both and redirect stdin itself.
 
 How the scorer treats failed rows: a row with a non-zero exit or no transcript is unscorable. Inside an arm with at least one scored run it adds to `unscorable=<n>` on the arm's first line and to no rate. An arm with no scored run at all is absent from both the text and `--json` output, so count failed rows from the runs file rather than from the score.

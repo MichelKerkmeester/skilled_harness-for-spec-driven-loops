@@ -8,8 +8,8 @@
 # is truthy (1/true/yes/on, case-insensitive). Default-on, dependency-free, except
 # session-handover, which also needs SYSTEM_SESSION_HANDOVER_ENABLED truthy, or, when
 # the caller names its runtime, SYSTEM_SESSION_HANDOVER_<RUNTIME>_ENABLED, which answers
-# first whenever it holds a value. With both blank, the claude runtime is on, as in
-# DEFAULT_ON_RUNTIMES in hook-flags.cjs.
+# first whenever it holds a value. With both blank, the claude, opencode and pi runtimes
+# are on, as in DEFAULT_ON_RUNTIMES in hook-flags.cjs.
 # Flags resolve from the live environment first, then an optional operator config
 # file (hook-flags.env); the environment always wins so a persisted default can
 # still be overridden per session.
@@ -113,7 +113,7 @@ hook_enabled() {
       __hf_rt=${__hf_rt#"${__hf_rt%%[![:space:]]*}"}
       __hf_rt=${__hf_rt%"${__hf_rt##*[![:space:]]}"}
       case "$__hf_rt" in
-        claude|codex|pi|opencode|cursor|devin|vibe)
+        claude|codex|pi|opencode|vibe)
           __hf_rv=$(__hook_flags_resolve_switch "SYSTEM_SESSION_HANDOVER_$(printf '%s' "$__hf_rt" | tr 'a-z' 'A-Z')_ENABLED")
           __hf_rv_trim=${__hf_rv#"${__hf_rv%%[![:space:]]*}"}
           if [ -n "$__hf_rv_trim" ]; then
@@ -129,8 +129,10 @@ hook_enabled() {
         return
       fi
       # Neither enable switch holds a value: on only where DEFAULT_ON_RUNTIMES says so.
-      [ "$__hf_rt" = claude ]
-      return
+      case "$__hf_rt" in
+        claude|opencode|pi) return 0 ;;
+        *) return 1 ;;
+      esac
       ;;
   esac
   return 0

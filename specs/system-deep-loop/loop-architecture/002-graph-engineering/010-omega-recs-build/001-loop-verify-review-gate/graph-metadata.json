@@ -39,7 +39,7 @@
       "require"
     ],
     "importance_tier": "important",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -48,12 +48,19 @@
       "decision-record.md",
       "implementation-summary.md",
       ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs",
-      "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/research.md",
+      ".skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs",
+      ".skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md",
+      ".skilled/skills/system-deep-loop/deep-loop/SKILL.md",
+      ".skilled/skills/system-deep-loop/deep-loop/README.md",
       ".skilled/commands/deep/loop.md",
       ".skilled/commands/deep/assets/deep-loop.yaml",
       ".skilled/commands/deep/assets/deep-loop-presentation.txt",
-      ".skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md",
-      ".skilled/skills/system-deep-loop/deep-loop/SKILL.md"
+      ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/feature-catalog.md",
+      ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/runner-commands/review-command.md",
+      ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/safety-guards/verify-review-gate.md",
+      ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/runner-commands/rebind-command.md",
+      ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/command-surface/execution-modes.md",
+      ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/manual-testing-playbook.md"
     ],
     "entities": [
       {
@@ -99,6 +106,30 @@
         "source": "derived"
       },
       {
+        "name": "loop.test.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "loop-contract.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md",
+        "source": "derived"
+      },
+      {
+        "name": "SKILL.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/deep-loop/SKILL.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/deep-loop/README.md",
+        "source": "derived"
+      },
+      {
         "name": "loop.md",
         "kind": "doc",
         "path": ".skilled/commands/deep/loop.md",
@@ -117,15 +148,39 @@
         "source": "derived"
       },
       {
-        "name": "loop-contract.md",
+        "name": "feature-catalog.md",
         "kind": "doc",
-        "path": ".skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md",
+        "path": ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/feature-catalog.md",
         "source": "derived"
       },
       {
-        "name": "SKILL.md",
+        "name": "review-command.md",
         "kind": "doc",
-        "path": ".skilled/skills/system-deep-loop/deep-loop/SKILL.md",
+        "path": ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/runner-commands/review-command.md",
+        "source": "derived"
+      },
+      {
+        "name": "verify-review-gate.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/safety-guards/verify-review-gate.md",
+        "source": "derived"
+      },
+      {
+        "name": "rebind-command.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/runner-commands/rebind-command.md",
+        "source": "derived"
+      },
+      {
+        "name": "execution-modes.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/command-surface/execution-modes.md",
+        "source": "derived"
+      },
+      {
+        "name": "manual-testing-playbook.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/manual-testing-playbook.md",
         "source": "derived"
       },
       {
@@ -151,59 +206,11 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement In",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview The",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Pattern Runner",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Data Flow",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "In `:auto`, `stepautoready` proceeds to the pin as soon as `stepcheckcontract` exits 0 [SOURCE: .skilled/commands/deep/assets/deep-loop.yaml:52-54] and the command doc says the same [SOURCE: .skilled/commands/deep/loop.md:74]",
     "created_at": "2026-12-13T06:28:01Z",
-    "last_save_at": "2026-12-13T10:17:16.127Z",
+    "last_save_at": "2026-12-14T07:08:46.741Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -214,14 +221,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:374307be150b2b000c1d60c4459bd99da73345f36e256273c228751ad45e58b5",
+    "source_fingerprint": "sha256:1664d469fe2cb002d0924aba3a36f13b454daf9131bb8519a62c90ae1d978f51",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "df898f1db833ee5ec4b1561c7f46a21b16c03e463fdc2806e4370597fa3c29f7",
+      "spec.md": "35a40ae525ea14f580be50f017235c93ebf9be3663a6af9fa95161c7b9a3ea5e",
       "plan.md": "0cc4c8ae118d36bac58837cd08dd8400b1050d672ff2f4c54f3b00cad83ba3ac",
-      "tasks.md": "092d979606e98e0b3cd9ce1fe06a5a905daec96afa89d24b307d0bc3288f0a1d",
+      "tasks.md": "33ac91b06ecc8bc5cbc40fb6ae85fc63c283adfc4e4c7b66bae06d4ce5d9b3f7",
       "decision-record.md": "d3c338bbe0e465f31f4aeedff2a9e0642dfb39d02c97376e1d82af269f089732",
-      "implementation-summary.md": "a680fa126b5b679344eefcd2f969147dc5de68b5232ef545c8b76f7ba2812762"
+      "implementation-summary.md": "172d9eda57250db8f6536a74093422f823b3bf012c2f1fca6a0bb27f41169e4f"
     },
     "last_active_at": null
   }

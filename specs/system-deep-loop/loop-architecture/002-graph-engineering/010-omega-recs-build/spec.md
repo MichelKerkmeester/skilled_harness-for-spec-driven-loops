@@ -45,7 +45,7 @@ _memory:
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-13 |
 | **Branch** | `main` |
 | **Parent Spec** | `../spec.md` |
@@ -53,6 +53,7 @@ _memory:
 | **Predecessor** | [009-omega-study](../009-omega-study/spec.md) |
 | **Successor** | None |
 | **Handoff Criteria** | Every child phase passes its tests, `validate.sh --strict` and its review, and closes through its own `acceptance-criteria.md` |
+| **Remaining** | None. All sixteen children are Complete; phase 010 closed on the 016 calibration (`016-calibration-isolation-rerun/evidence/README.md`): eight of nine cells graded, Pi review recorded as a real outcome. |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -147,18 +148,22 @@ Audit summary of the files more than one phase edits. Per-phase detail lives in 
 
 | Phase | Folder | Focus | R ids | Status |
 |-------|--------|-------|-------|--------|
-| 1 | [001-loop-verify-review-gate/](001-loop-verify-review-gate/spec.md) | A second-executor review of every mutating verify before the :auto pin and on every verify swap | R5 (and the open half of R2) | Draft |
-| 2 | [002-loop-runner-record-rows/](002-loop-runner-record-rows/spec.md) | Started, final and rollback rows plus duration, producer and tree fingerprint fields in the loop state log | R11, R12, R13, R32, R34 | Draft |
-| 3 | [003-loop-scorer-isolation/](003-loop-scorer-isolation/spec.md) | Repeated scorer trials, an isolated scorer root, split diagnose and confirm data and rollback of failed edits | R27, R28, R33, R35 | Draft |
-| 4 | [004-review-second-opinion/](004-review-second-opinion/spec.md) | Blinded adjudication by a second executor, a refutation pass, a check status, per-dimension yield and a truthful security banner | R6, R7, R15, R20, R26, R49 | Draft |
-| 5 | [005-citation-and-evidence-integrity/](005-citation-and-evidence-integrity/spec.md) | A runner-computed evidence sidecar, sealed iteration files, trust tiers and answer-key warnings | R8, R16, R25, R39, R48 | Draft |
-| 6 | [006-research-synthesis-honesty/](006-research-synthesis-honesty/spec.md) | Independent confirmation counts, claim and non-claim sections with a closeout check, a source-read index and a prompt budget with must-keep markers and a cut report | R14, R31, R50, R51 | Draft |
-| 7 | [007-run-budgets-and-recovery/](007-run-budgets-and-recovery/spec.md) | A money cap for single-executor research, uncertain-write reporting, retry lineage and a state log digest | R17, R36, R37, R38 | Draft |
-| 8 | [008-fanout-merge-and-pool/](008-fanout-merge-and-pool/spec.md) | Pool width records, worker scheduling and pause, and lineage corroboration and severity disagreement in the merge | R22, R23, R24, R44, R45, R47 | Draft |
-| 9 | [009-executor-guards-and-secrets/](009-executor-guards-and-secrets/spec.md) | Measured sandbox claims, a no-question guard, a widened-sandbox refusal, one secret redaction module and a credential record | R19, R40, R41, R42, R43 | Draft |
-| 10 | [010-outcome-quality-fixtures/](010-outcome-quality-fixtures/spec.md) | Outcome scoring in the behavior benchmark with three starter fixtures and sealed answer keys | R9 | Draft |
-| 11 | [011-benchmark-and-experiment-labels/](011-benchmark-and-experiment-labels/spec.md) | Benchmark result labels, paired hub-version comparison, an experiment record and fan-out overhead numbers | R18, R29, R30, R46 | Draft |
-| 12 | [012-doc-truth-and-run-scheduling/](012-doc-truth-and-run-scheduling/spec.md) | Doc drift rules for wiring, commands, paths, excerpts and counts, plus scheduled runs and a cross-run record | R21, R52, R53, R54, R55, R56 | Draft |
+| 1 | [001-loop-verify-review-gate/](001-loop-verify-review-gate/spec.md) | A second-executor review of every mutating verify before the :auto pin and on every verify swap | R5 (and the open half of R2) | Complete |
+| 2 | [002-loop-runner-record-rows/](002-loop-runner-record-rows/spec.md) | Started, final and rollback rows plus duration, producer and tree fingerprint fields in the loop state log | R11, R12, R13, R32, R34 | Complete |
+| 3 | [003-loop-scorer-isolation/](003-loop-scorer-isolation/spec.md) | Repeated scorer trials, an isolated scorer root, split diagnose and confirm data and rollback of failed edits | R27, R28, R33, R35 | Complete |
+| 4 | [004-review-second-opinion/](004-review-second-opinion/spec.md) | Blinded adjudication by a second executor, a refutation pass, a check status, per-dimension yield and a truthful security banner | R6, R7, R15, R20, R26, R49 | Complete |
+| 5 | [005-citation-and-evidence-integrity/](005-citation-and-evidence-integrity/spec.md) | A runner-computed evidence sidecar, sealed iteration files, trust tiers and answer-key warnings | R8, R16, R25, R39, R48 | Complete |
+| 6 | [006-research-synthesis-honesty/](006-research-synthesis-honesty/spec.md) | Independent confirmation counts, claim and non-claim sections with a closeout check, a source-read index and a prompt budget with must-keep markers and a cut report | R14, R31, R50, R51 | Complete |
+| 7 | [007-run-budgets-and-recovery/](007-run-budgets-and-recovery/spec.md) | A money cap for single-executor research, uncertain-write reporting, retry lineage and a state log digest | R17, R36, R37, R38 | Complete |
+| 8 | [008-fanout-merge-and-pool/](008-fanout-merge-and-pool/spec.md) | Pool width records, worker scheduling and pause, and lineage corroboration and severity disagreement in the merge | R22, R23, R24, R44, R45, R47 | Complete |
+| 9 | [009-executor-guards-and-secrets/](009-executor-guards-and-secrets/spec.md) | Measured sandbox claims, a no-question guard, a widened-sandbox refusal, one secret redaction module and a credential record | R19, R40, R41, R42, R43 | Complete |
+| 10 | [010-outcome-quality-fixtures/](010-outcome-quality-fixtures/spec.md) | Outcome scoring in the behavior benchmark with three starter fixtures and sealed answer keys | R9 | Complete |
+| 11 | [011-benchmark-and-experiment-labels/](011-benchmark-and-experiment-labels/spec.md) | Benchmark result labels, paired hub-version comparison, an experiment record and fan-out overhead numbers | R18, R29, R30, R46 | Complete |
+| 12 | [012-doc-truth-and-run-scheduling/](012-doc-truth-and-run-scheduling/spec.md) | Doc drift rules for wiring, commands, paths, excerpts and counts, plus scheduled runs and a cross-run record | R21, R52, R53, R54, R55, R56 | Complete |
+| 13 | [013-deepseek-calibration-legs/](013-deepseek-calibration-legs/spec.md) | Three DeepSeek Flash benchmark legs with a command-kind start rule, plus phase 010's live binding and calibration runs on all three | R9 follow-up | Complete |
+| 14 | [014-remove-cost-tracking/](014-remove-cost-tracking/spec.md) | Remove the research cost cap and every provider dollar figure the hub reports, keeping the state-log digest index and retry lineage | R17 removal | Complete |
+| 15 | [015-open-ends/](015-open-ends/spec.md) | Close the report index mismatch, record the main-merge and follow-up operator decisions, check the root folders and record the comment-hygiene exemption as out of scope | None | Complete |
+| 16 | [016-calibration-isolation-rerun/](016-calibration-isolation-rerun/spec.md) | Keep sealed keys out of subject reach, fix the Vibe and Pi legs, rerun the nine calibration cells strictly sequentially and point phase 010's evidence here | R9 follow-up | Complete |
 
 ### Build Order
 

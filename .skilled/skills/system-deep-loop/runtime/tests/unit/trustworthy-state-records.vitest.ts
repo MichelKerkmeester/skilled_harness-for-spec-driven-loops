@@ -170,3 +170,28 @@ describe('an iteration record the log cannot use is refused at the gateway', () 
     expect(rec.run).toBe(5);
   });
 });
+
+describe('a state record carries no credential into the log', () => {
+  // A record quotes what its producer read: the key in its environment, the argv
+  // it printed. The append is the one path every state row travels, so a token
+  // reaching disk here would reach every consumer downstream.
+  const PLANTED_TOKEN = `ghp_${'a1b2c3d4e5f6'.repeat(3)}`;
+
+  it('masks a credential the record quotes before the bytes reach disk', () => {
+    const log = path.join(tempDir('state-'), 'state.jsonl');
+    append(log, { type: 'event', event: 'synthesis_complete', summary: `cloned with ${PLANTED_TOKEN}` });
+
+    const bytes = logBytes(log);
+    expect(bytes).not.toContain(PLANTED_TOKEN);
+    expect(bytes).toContain('[redacted:github-token]');
+  });
+
+  it('leaves a cited URL readable', () => {
+    const log = path.join(tempDir('state-'), 'state.jsonl');
+    const url = 'https://example.test/paper.pdf?page=3';
+    append(log, { type: 'event', event: 'synthesis_complete', summary: `read ${url}` });
+
+    const [rec] = readRecords(log);
+    expect(rec.summary).toBe(`read ${url}`);
+  });
+});

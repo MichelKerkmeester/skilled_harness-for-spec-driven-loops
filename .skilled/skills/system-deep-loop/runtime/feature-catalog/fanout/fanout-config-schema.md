@@ -7,7 +7,7 @@ trigger_phrases:
   - "configure fanout executors"
   - "lineage executor schema"
   - "expand lineages label collision"
-version: 1.4.0.3
+version: 1.4.1.0
 ---
 
 # Fan-out config schema
@@ -24,6 +24,13 @@ null), `fanoutConfigSchema` (`executors[]` min 1, `concurrency` int≥1 default 
 `parseExecutorConfig` — reuses all kind/model/flag rules — then enforces unique labels and
 collision-safe count expansion), and `expandLineages` (count=1 keeps base label; count>1
 yields `label-1…label-N`, each with count:1).
+
+A lineage may set `priority` from 0 (most urgent) to 9, which the pool uses to pick among
+queued lineages; an unset priority ranks as 5 while any queued lineage sets one. The fan-out
+control shape adds two positive-integer durations: `priorityAgeUpMs` (default 600000), the wait
+after which a queued lineage's rank drops by one, and `preemptGraceMs` (default 1800000), how
+long a preempt request may stand before it expires. `parseFanoutConfig` passes both through,
+and a manifest branch and its replicas carry `priority`.
 
 ### Why This Matters
 

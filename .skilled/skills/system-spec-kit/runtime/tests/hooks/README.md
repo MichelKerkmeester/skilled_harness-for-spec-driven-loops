@@ -48,16 +48,13 @@ Dependency direction: suite ───▶ hook adapter ───▶ lib/spec-gate
 
 ## 3. FILES
 
-The four adapter suites share the same row shape: fail-open input, disabled and child sessions, gate open, one advise at the first mutation, deny while the gate is open, allow once the gate is satisfied, and path field precedence.
+The Claude and Codex adapter suites share the same row shape: fail-open input, disabled and child sessions, gate open, one advise at the first mutation, deny while the gate is open, allow once the gate is satisfied, and path field precedence.
 
 | File | Responsibility |
 |---|---|
 | `spec-gate-core.test.mjs` | In-process coverage of the shared core: `classifyIntent()`, `evaluateMutation()`, `answerParse()`, `runEnforceGate()`, path and symlink resolution, the delivery suppression flag, and the once-per-session notice state. |
 | `spec-gate-claude.test.mjs` | Spawns the Claude classify and enforce pair, and adds the `CLAUDE_PROJECT_DIR` fallback for a payload with no `cwd`. |
 | `spec-gate-codex.test.mjs` | Same matrix for the Codex pair, and adds `apply_patch` patch-header resolution plus the `CODEX_PROJECT_DIR` fallback. |
-| `spec-gate-devin.test.mjs` | Same matrix for the Devin pair, and adds whitespace-only `cwd` handling plus the `DEVIN_PROJECT_DIR` fallback. |
-| `spec-gate-prebind.test.mjs` | Cursor `SessionStart` prebind rows: a declared folder satisfies the gate, a declaration outside the tree never does, terminal state survives repeated startup, a padded session id is kept verbatim, and the consumer reads the same state key. |
-| `permission-request-policy.test.mjs` | Devin `PermissionRequest` decision matrix: allow and deny rows for write and exec, unclassifiable tools, malformed input, and missing identity. |
 | `gate-3-menu-parity.test.mjs` | Drift guard for the Gate 3 spec-folder menu. It checks that each of the twelve presentation and compiled contract files under `.skilled/commands/` carries the canonical option C wording from `GATE_3_CHOICE_RELATED`, and a failure names the file, the drifting line and the expected text. |
 
 ---
@@ -126,4 +123,3 @@ Expected result: every suite exits 0 with no assertion failures.
 - [`../README.md`](../README.md)
 - [`../../hooks/README.md`](../../hooks/README.md)
 - [`../../hooks/lib/spec-gate/README.md`](../../hooks/lib/spec-gate/README.md)
-- [`../../hooks/devin/README.md`](../../hooks/devin/README.md)

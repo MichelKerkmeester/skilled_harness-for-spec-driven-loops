@@ -9,7 +9,7 @@ trigger_phrases:
   - "research packet location"
 importance_tier: important
 contextType: implementation
-version: 1.14.10.0
+version: 1.14.12.0
 ---
 
 # State Format Reference
@@ -44,6 +44,7 @@ The deep-research loop persists continuity in packet files so each iteration can
 |------|--------|---------|------------|
 | `deep-research-config.json` | JSON | Loop parameters and lineage | Created at init, or on a fan-out run by `step_fanout_root_config` before any lineage spawns; afterwards only the workflow writes it, through the terminal status flip, an `--extend=N` rewrite and the derived expansive budget |
 | `deep-research-state.jsonl` | JSONL | Append-only structured log | Append-only |
+| `deep-research-state.index.json` | JSON | Advisory digest of the iteration records, checked at resume | Append-only, one entry per run through `state-log-index.cjs record` |
 | `deep-research-strategy.md` | Markdown | Current research plan and next focus | Reducer-managed sections |
 | `deep-research-findings-registry.json` / `findings-registry.json` | JSON | Reducer-owned findings and question state | Auto-generated |
 | `deep-research-dashboard.md` | Markdown | Operator summary | Auto-generated |
@@ -153,3 +154,53 @@ The canonical dotted stems for this mode live in `.skilled/skills/system-deep-lo
 The projection folds only registered stems, and its `run_initialized` arm rebuilds a thin config row: `type`, `topic`, `maxIterations`, `generation`, `timestamp`. A pre-flip config row written by the workflow carries more — `convergenceThreshold`, `minIterations`, `minIdeaObservations`, `antiConvergence`, `sessionId`, `executor`, `specFolder`, `createdAt` — and a refresh cannot rebuild those keys.
 
 Because losing them silently would look like a complete projection, a replace that would drop keys from an existing `type: "config"` first row is refused with `ATTRIBUTION_COLLAPSE` (invariant `no-attribution-loss-on-replace`) before any bytes are written. An operator who hits it either migrates the attribution into a registered `deep_research.run_initialized` payload or moves the legacy file aside to accept the loss deliberately.
+
+---
+
+## 8. RUN EVIDENCE FILES
+
+These files and fields record what a run spent and what it left half done, rather than what it knows. None of them is a state source: each is read as evidence and never replayed into the packet.
+
+### Digest Index (`deep-research-state.index.json`)
+
+`runtime/scripts/state-log-index.cjs record` appends one entry per run after that iteration passes its post-dispatch check. The index sits beside the log it describes and is named after it, so a lineage whose log is not the default research name still gets its own index.
+
+```json
+{
+  "version": 1,
+  "entries": [{ "run": 3, "recordDigest": "<64 hex characters>", "lineCount": 412 }]
+}
+```
+
+`recordDigest` is the sha256 of the run's latest iteration record in canonical JSON, so a record a later write reordered or reindented still matches. `lineCount` is the state log's line count when the entry was written. A redispatch that records the same run again replaces its earlier entry, and the file keeps the newest 500 entries, because resume compares recent runs rather than every generation a long-lived packet ever appended. A record that cannot be written prints a note and exits 0, so the index can never fail an iteration.
+
+`state-log-index.cjs check` runs in the resume branch of session classification and reports one of five results.
+
+| Result | Meaning | Resume |
+|--------|---------|--------|
+| `ok` | Every indexed run still matches its record | Continue |
+| `truncated` | An indexed run has no iteration record, or its record changed while the log lost lines | Session is `invalid-state` |
+| `edited` | An indexed run's record changed and the log is no shorter | Session is `invalid-state` |
+| `index_missing` | No index sits beside the log | Note, then continue |
+| `index_unreadable` | The index is not JSON, has no `entries` array, or holds an entry that is not `{ run, recordDigest, lineCount }` | Note, then continue |
+
+Only indexed runs are compared, so rows a later run appended are not a divergence. A divergence names the first run that diverged. The index is advisory in one more way: nothing rebuilds a projection, a count or a stop from it, and the ledger stays the only source a projection is replayed from.
+
+### Dispatch Receipt Facts
+
+Every single-executor dispatch writes `dispatch-<dispatch id>.intent.json` before the spawn and `dispatch-<dispatch id>.completion.json` after it, under `{packet_dir}/dispatch-receipts/`. A retry first archives the earlier pair as `dispatch-<id>.attempt-<n>.intent.json` and `.completion.json`, so a failed attempt keeps the record of its exit.
+
+Both facts carry the retry lineage.
+
+| Fact | Value |
+|------|-------|
+| `attempt` | `1` on the first dispatch of an iteration, and one more than the attempt it archived on a retry. It is read from the receipts on disk, so it survives a crash between dispatch and completion. |
+| `retryOf` | The archived intent receipt of the attempt before this one, `dispatch-<id>.attempt-<n>.intent.json`, or null on the first dispatch. |
+
+A research dispatch also carries `focusDigest` in its INTENT facts: the sha256 of the trimmed text of the `--focus-file` the workflow wrote, which is `{artifact_dir}/dispatch-focus.txt`. It is a digest, never the focus text, and a review dispatch through the same script carries none.
+
+### Synthesis Write Inventory
+
+`deep_research.synthesis_complete` and `deep_research.synthesis_incomplete` take an optional `writes` object, built at closeout from those receipts rather than from any log row. It holds `completed` and `uncertain`, the same two keys the loop's own `status` prints at a stop.
+
+`completed` holds a dispatch whose intent has a completion that exited 0. `uncertain` holds a dispatch whose intent has no completion, or one whose completion recorded a signal or a non-zero exit under a write-capable sandbox. A dispatch that ran under a read-only sandbox appears in neither list, because it could not write. The field is optional in the schema, so a ledger written before it existed still replays.

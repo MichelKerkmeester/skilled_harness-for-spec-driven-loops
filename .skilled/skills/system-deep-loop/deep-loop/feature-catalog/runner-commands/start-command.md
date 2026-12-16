@@ -6,7 +6,7 @@ trigger_phrases:
   - "loop.cjs start"
   - "started row"
   - "in flight loop item"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Start command (loop.cjs start)
@@ -29,7 +29,7 @@ The command accepts only a unit `record` would accept. The item must exist, a re
 
 ### What It Writes
 
-The command appends one row with `started_at`, `packet_path`, `worktree`, `kind` set to `started`, `item`, `area`, `owner`, `lease_ms`, `takes_over` and `contract`. `owner` is null when `--owner` is absent. `takes_over` names the line of an earlier start of the same unit that has no work row after it, or null when the start is fresh, so a second start replaces the open one instead of leaving two. The command prints the row it wrote, and the state log stays append-only.
+The command appends one row with `started_at`, `packet_path`, `worktree`, `kind` set to `started`, `item`, `area`, `owner`, `lease_ms`, `takes_over` and `contract`. `owner` is null when `--owner` is absent. `takes_over` names the line of an earlier start of the same unit that has no work row after it, or null when the start is fresh, so a second start replaces the open one instead of leaving two. An item on the `isolate:` line also carries `workspace` with `path` and `live_fingerprint`. For it the command removes any earlier copy still on disk for the unit, copies the live tree's tracked and untracked files into a throwaway directory under the system temp directory, leaving out the packet's `loop-state.jsonl` and `.loop-pinned/`, and records the copied tree as `live_fingerprint`. The copy is made only after every refusal passes, so a refused start writes no row and leaves no directory behind, and `path` in the printed row is where the executor works instead of the live tree. The command prints the row it wrote, and the state log stays append-only.
 
 ### In Flight Reporting
 

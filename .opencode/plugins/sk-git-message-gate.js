@@ -3,7 +3,7 @@
 // ───────────────────────────────────────────────────────────────────
 'use strict';
 
-// OpenCode transport over the same message-contract gate Claude, Codex, Cursor and Devin run as
+// OpenCode transport over the same message-contract gate Claude, Codex, Pi and Vibe run as
 // a PreToolUse hook. Before a bash call runs, it refuses a `git commit` message, a `gh pr`
 // description or a new branch name that breaks the repository's own sk-git templates. A refusal
 // is a thrown error, which OpenCode turns into the tool result the model reads. Anything the

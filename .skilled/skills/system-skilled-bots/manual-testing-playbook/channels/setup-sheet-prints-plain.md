@@ -1,7 +1,7 @@
 ---
 title: "BOT-184 -- Channel setup prints its step sheet without inline code marks"
 description: "This scenario proves that `bots channel setup telegram` at a terminal prints the Telegram sheet's manual steps with the BotFather address bare, `https://t.me/BotFather`, and no backtick on any printed sheet line, while the shipped sheet keeps the address in backticks for the markdown checks, and that the run changes nothing when the first prompt gets no answer."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # BOT-184 -- Channel setup prints its step sheet without inline code marks
@@ -38,7 +38,7 @@ The sheet is the one thing setup cannot do for the operator, so it has to read c
 
 - Prompt: `Set up Telegram for my bots and show me the steps I have to do myself.`
 
-> **Two executor variants.** Set `VARIANT=stub` for a bot on the shipped stand-in executor, or `VARIANT=external` for a bot on real `cli-pi` with llmgateway `glm-5.3-flash`. Setup starts no bot run, so both variants print the same lines; the variant only changes the bot the world defines.
+> **Two executor variants.** Set `VARIANT=stub` for a bot on the shipped stand-in executor, or `VARIANT=external` for a bot on real `cli-pi` with opencode-go `deepseek-v4.1-flash`. Setup starts no bot run, so both variants print the same lines; the variant only changes the bot the world defines.
 
 > **A pseudo-terminal.** Setup prints the sheet only when it may ask for a token, which needs a terminal. The block runs it through macOS `script -q <file> <command>`, so stdin stays closed and the prompt reads end of input. On Linux the form is `script -q -c "<command>" <file>`.
 
@@ -59,7 +59,7 @@ W="$(d="$(mktemp -d)" && cd "$d" && pwd -P)" && test -n "$W" && echo "world: $W"
 mkdir -p "$W/checkout/bots/pb-sheet" "$W/state"
 git -C "$W/checkout" init -q
 printf '{"identity": "local/bots-playbook", "stateRoot": "%s"}\n' "$W/state" > "$W/checkout/bots/config.json"
-if [ "$VARIANT" = external ]; then RUNTIME='runtime: {kind: cli-pi, model: glm-5.3-flash}'; else RUNTIME='runtime: {kind: cli-codex}'; fi
+if [ "$VARIANT" = external ]; then RUNTIME='runtime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}'; else RUNTIME='runtime: {kind: cli-codex}'; fi
 printf -- "---\nid: pb-sheet\ntrigger: {kind: manual}\n$RUNTIME\nisolation: shared\ndelivery: local-only\n---\nAnswer the chat.\n" > "$W/checkout/bots/pb-sheet/BOT.md"
 git -C "$W/checkout" -c user.email=playbook@example.invalid -c user.name=playbook add -A
 git -C "$W/checkout" -c user.email=playbook@example.invalid -c user.name=playbook commit -q --no-verify -m "playbook bot"

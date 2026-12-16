@@ -238,7 +238,7 @@ Capture this live edit now? [yes/no]
 
 ## 6. Adopt Plan and Approval
 
-With `--adopt <path>`, the run brings one vendored file or folder that no overlay owns under a new manifest entry, then applies. The path sits under `.skilled` or under a runtime folder, or is a root file named in `repin.rootFiles`. The runtime folders are the ones `repin.runtimeFolders` lists, or `.claude`, `.codex`, `.cursor`, `.devin`, `.dsh`, `.opencode`, `.pi` and `.vibe` when the manifest lists none. A path under `repin.exclude` is adopted only from an overlay copy that already exists. The plan is the status report plus that path.
+With `--adopt <path>`, the run brings one vendored file or folder that no overlay owns under a new manifest entry, then applies. The path sits under `.skilled` or under a runtime folder, or is a root file named in `repin.rootFiles`. The runtime folders are the ones `repin.runtimeFolders` lists, or `.claude`, `.codex`, `.opencode`, `.pi` and `.vibe` when the manifest lists none. A path under `repin.exclude` is adopted only from an overlay copy that already exists. The plan is the status report plus that path.
 
 ```text
 OVERLAY ADOPT PLAN

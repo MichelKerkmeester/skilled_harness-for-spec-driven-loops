@@ -1,0 +1,13 @@
+# Baselines captured before the first edit of phase 14 (remove-cost-tracking).
+# Command and its output lines, copied from the run at the planning HEAD.
+
+$ npm --prefix .skilled/skills/system-deep-loop/runtime test -- tests/unit/run-index.vitest.ts tests/unit/fanout-run.vitest.ts tests/unit/lifecycle-taxonomy.vitest.ts tests/unit/lifecycle-taxonomy-yaml-parity.vitest.ts tests/unit/dispatch-iteration.vitest.ts tests/unit/executor-config.vitest.ts tests/unit/executor-adapter-capabilities.vitest.ts tests/unit/bench-fanout-overhead.vitest.ts tests/unit/fanout-claude-stream-json.vitest.ts tests/unit/synthesis-closeout-run-identity.vitest.ts
+exit 0
+ Test Files  10 passed (10)
+      Tests  502 passed | 9 skipped (511)
+
+$ node --test .skilled/skills/system-deep-loop/deep-loop/scripts/tests/
+exit 0
+ℹ tests 222
+ℹ pass 222
+ℹ fail 0

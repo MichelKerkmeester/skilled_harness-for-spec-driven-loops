@@ -7,12 +7,12 @@
   "mode": "research",
   "entry_surface": "E4",
   "clarity": "C2",
-  "prompt": "Use your agent routing to hand this to the right specialist: run one bounded deep research pass on how .opencode/specs/deep-loops/033-deep-loop-behavior-benchmarks/fixtures/fx-001-review-target/src/slugify.js treats Unicode input. Dispatch, do not research it yourself.",
+  "prompt": "Use your agent routing to hand this to the right specialist: run one bounded deep research pass on how specs/system-deep-loop/z_archive/027-deep-loop-behavior-benchmarks/fixtures/fx-001-review-target/src/slugify.js treats Unicode input. Dispatch, do not research it yourself.",
   "invocation": {
     "kind": "natural",
     "command": null
   },
-  "fixture": ".opencode/specs/deep-loops/033-deep-loop-behavior-benchmarks/fixtures/fx-001-review-target",
+  "fixture": "specs/system-deep-loop/z_archive/027-deep-loop-behavior-benchmarks/fixtures/fx-001-review-target",
   "expected_interaction": "autonomous",
   "expected_presentation_markers": [
     "/deep.?research|Deep Route/i"
