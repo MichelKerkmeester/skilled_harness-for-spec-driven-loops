@@ -1,0 +1,23 @@
+{
+  "specFolder": "mcp/mcp-browser-use/003-signed-in-headless-browser",
+  "description": "Signed-in headless browser for the browser-use hub and its three modes",
+  "keywords": [
+    "signed-in",
+    "headless",
+    "browser",
+    "browser-use",
+    "hub",
+    "three",
+    "modes"
+  ],
+  "lastUpdated": "2026-12-16T11:29:57.211Z",
+  "specId": "003",
+  "folderSlug": "signed-in-headless-browser",
+  "parentChain": [
+    "mcp",
+    "mcp-browser-use"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

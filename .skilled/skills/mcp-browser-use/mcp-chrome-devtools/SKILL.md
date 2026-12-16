@@ -2,7 +2,7 @@
 name: mcp-chrome-devtools
 description: "Chrome DevTools orchestrator: routes between bdg CLI (fast, token-efficient) and Code Mode MCP (multi-tool integration)."
 allowed-tools: [Bash, Edit, Glob, Grep, mcp__code_mode__call_tool_chain, Read, Write]
-version: 1.0.29.0
+version: 1.0.30.0
 ---
 
 # Chrome DevTools Orchestrator - CLI + MCP Integration
@@ -88,6 +88,15 @@ Configure one or more Chrome DevTools MCP entries in `.utcp_config.json` with `-
 - **Setup, once:** the user turns on remote debugging at `chrome://inspect/#remote-debugging`. Chrome must be open, and it may ask the user to allow each new connection.
 - **Stay out of the user's way:** open pages with `new_page({ url, background: true })`, which keeps the user's view as it is and selects the new tab for later calls. Close only the tab you opened, found by the page ID that appeared in `list_pages` after your `new_page`, never by URL, since the user may have the same page open. Never navigate, press keys in or close a tab you did not open.
 - **Fallback, not default:** the isolated instances stay the default for every other MCP task.
+
+#### Headless Instance (Signed In, No Window)
+
+`chrome_devtools_headless` runs `chrome-devtools-mcp --browserUrl http://127.0.0.1:9333`. It drives the headless browser that the hub script `shared/scripts/headless-profile.sh` starts, so signed-in work can run without touching any screen. Start the browser before the first call. The manual fails to connect while nothing listens on port 9333.
+
+- **Aside profile:** `headless-profile.sh start --browser aside` runs a copy of the Aside profile with all of the user's Aside logins.
+- **Chrome profile:** branded Chrome gives a copied data folder a different cookie key, so the script keeps a dedicated Chrome agent profile. The user signs it in once with `headless-profile.sh login --browser chrome --url <site>`, which is the one step that opens a window. After that, `start --browser chrome` runs it headless.
+- **CLI:** `bdg --chrome-ws-url <page websocket from /json/list>` attaches the CLI to the same browser.
+- **One at a time:** both profiles default to port 9333. The script refuses to start a second browser on a busy port. Run `stop` when the task ends.
 
 #### Configuration Check
 

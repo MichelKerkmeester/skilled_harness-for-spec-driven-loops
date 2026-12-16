@@ -309,6 +309,40 @@ diagnose_code_mode() {
   fi
 }
 
+# Peekaboo is optional, so a missing manual is reported as a skip with its
+# fix, never as a warning that would change the exit code of every Mac.
+diagnose_peekaboo() {
+  local srv="peekaboo"
+  local utcp_config="$PROJECT_ROOT/.utcp_config.json"
+  local permission_check="npx -y --package=@steipete/peekaboo@4.9.10 peekaboo permissions --no-remote"
+
+  _log log_header "Peekaboo"
+
+  if [[ "$(uname -s)" != "Darwin" ]]; then
+    record_skip "$srv" "manual" "Peekaboo runs on macOS only"
+    _log log_skip "not macOS: Peekaboo is macOS only"
+    return
+  fi
+  if [[ "$HAS_NODE" != true || ! -f "$utcp_config" ]]; then
+    record_skip "$srv" "manual" "Node.js or .utcp_config.json not available"
+    _log log_skip "Node.js or .utcp_config.json not available"
+    return
+  fi
+
+  if node -e '
+    const cfg = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+    const list = Array.isArray(cfg && cfg.manual_call_templates) ? cfg.manual_call_templates : [];
+    process.exit(list.some((m) => m && m.name === "peekaboo") ? 0 : 1);
+  ' "$utcp_config" >/dev/null 2>&1; then
+    record_pass "$srv" "manual" "peekaboo manual registered; grant Screen Recording and Accessibility, then confirm with: $permission_check"
+    _log log_pass "peekaboo manual registered"
+    _log log_info "Permissions: grant Screen Recording and Accessibility to the app that runs your agent, then run: $permission_check"
+  else
+    record_skip "$srv" "manual" "Not registered. Add the peekaboo manual from mcp-code-mode INSTALL-GUIDE.md to use macOS screen automation"
+    _log log_skip "peekaboo manual not registered: optional, see the mcp-code-mode INSTALL-GUIDE.md Peekaboo section"
+  fi
+}
+
 # ───────────────────────────────────────────────────────────────
 # 4. CONFIG WIRING
 # ───────────────────────────────────────────────────────────────
@@ -352,6 +386,7 @@ detect_and_check_configs() {
 # ───────────────────────────────────────────────────────────────
 
 diagnose_code_mode
+diagnose_peekaboo
 detect_and_check_configs
 
 EXIT_CODE=0
