@@ -1145,7 +1145,6 @@ pub(super) fn restore_failed_text(
     let here = state.chat_view.bot.as_ref() == Some(bot)
         && state.chat_view.conversation.as_ref() == conversation;
     if !here {
-        state.chat_view.history_index = None;
         // A send whose tab went to the background puts its line back in that tab's own draft,
         // so the shown draft never takes a line written for another bot.
         if let Some(page) = state.tabs.page_mut(bot) {

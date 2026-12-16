@@ -4635,8 +4635,41 @@ fn tabs_ctrl_w_deletes_a_word_while_typing() {
     assert_eq!(shown(&state).as_deref(), Some("nightly-report"));
 }
 
-/// The footer names the tab keys only where they run: both with two tabs at rest, no switch key
-/// with one tab, and no close key while the message box is typing.
+/// Ctrl+Right and Ctrl+Left move through the whole tab order and wrap while the message box is
+/// typing, and Alt+B keeps stepping the caret by a word.
+#[test]
+fn tabs_ctrl_arrows_switch_while_typing() {
+    let mut state = tabs_state(120, 32);
+    press(&mut state, Key::Enter);
+    for id in ["digest", "hello", "nightly-report"] {
+        bots_tui::update::tabs::open_or_focus(&mut state, id);
+        if state.chat_view.mode != ChatMode::Typing {
+            press(&mut state, Key::Enter);
+        }
+        assert_eq!(shown(&state).as_deref(), Some(id));
+        assert_eq!(state.chat_view.mode, ChatMode::Typing);
+    }
+    for expected in ["digest", "hello", "nightly-report"] {
+        assert_eq!(state.chat_view.mode, ChatMode::Typing);
+        press(&mut state, Key::CtrlRight);
+        assert_eq!(shown(&state).as_deref(), Some(expected));
+    }
+    for expected in ["hello", "digest", "nightly-report"] {
+        assert_eq!(state.chat_view.mode, ChatMode::Typing);
+        press(&mut state, Key::CtrlLeft);
+        assert_eq!(shown(&state).as_deref(), Some(expected));
+    }
+    for c in "one two".chars() {
+        press(&mut state, Key::Char(c));
+    }
+    press(&mut state, Key::Alt('b'));
+    assert_eq!(state.chat_view.caret, 4);
+    assert_eq!(shown(&state).as_deref(), Some("nightly-report"));
+}
+
+/// The footer names the tab keys only where they run: both with two tabs at rest, both with two
+/// tabs while typing, no switch key with one tab, and no close key while the message box is
+/// typing. The help panel lists the tab keys and Alt+B/F word motion, never a Ctrl word move.
 #[test]
 fn tabs_footer_names_only_the_keys_that_run() {
     let mut state = tabs_state(120, 32);
@@ -4646,6 +4679,18 @@ fn tabs_footer_names_only_the_keys_that_run() {
     press(&mut state, Key::Enter);
     let typing = draw(&state, 120, 32)[31].clone();
     assert!(!typing.contains("Ctrl+W close"), "{typing}");
+    assert!(typing.contains("Ctrl+\u{2190}\u{2192} tabs"), "{typing}");
+    press(&mut state, Key::Char('?'));
+    let shown_help = draw(&state, 120, 32).join("\n");
+    assert!(
+        shown_help.contains("Ctrl+\u{2190}\u{2192} tabs"),
+        "{shown_help}"
+    );
+    let help = bots_tui::state::help_lines(&state).join("\n");
+    assert!(help.contains("Alt+B/F word"), "{help}");
+    assert!(help.contains("Ctrl+\u{2190}\u{2192} tabs"), "{help}");
+    assert!(!help.contains("Ctrl+\u{2190}\u{2192} word"), "{help}");
+    press(&mut state, Key::Esc);
     press(&mut state, Key::Esc);
     let mut one = shell(120, 32);
     one.status.rows.rows = vec![StatusRow {

@@ -50,6 +50,8 @@ theme look into `strip_at`, or make `strip_at`/`strip_at`'s caller construct the
 and with a tab count that sits on the width boundary, asserting that clicking the drawn `×`
 closes the tab and clicking the drawn name activates it.
 
+**Fixed:** the strip click look is titled by `state.title_row()` at `src/update/mod.rs:554`; `click_tab_on_titled_frame_matches_the_drawn_strip` covers 80x24 and 120x32 at `tests/panes/tabs.rs:456`.
+
 ### F-002 (P1): Ctrl+Left and Ctrl+Right do not switch tabs while typing, despite REQ-003
 
 **File:** `src/keys/chat.rs:407-424`, `src/keys/shell.rs:442-459`,
@@ -77,6 +79,8 @@ Ctrl+Right/Ctrl+Left in typing mode and asserting the active tab changes and the
 If word motion inside typing is actually desired, that is a spec change requiring an amendment to
 REQ-003/acceptance; it cannot be treated as implied by the current spec.
 
+**Fixed:** Composer CtrlRight/CtrlLeft now bind NextTab/PrevTab under `TabsMany` at `src/keys/chat.rs:409` and `src/keys/chat.rs:418`, with Alt+B/F kept for word motion; `tabs_ctrl_arrows_switch_while_typing` and `tabs_footer_names_only_the_keys_that_run` are at `tests/render_keys.rs:4641` and `tests/render_keys.rs:4674`.
+
 ### F-003 (P2): A refused background send clears the active tab's history cursor
 
 **File:** `src/update/chat.rs:1147-1160`
@@ -95,6 +99,8 @@ history walk. The code already clears `page.history_index` for the background pa
 `page.history_index` inside the `if let Some(page) = state.tabs.page_mut(bot)` branch (and keep
 the active-view reset in the `here` path below). Add a test with `hello` holding a recalled
 history index while `digest`'s background send is refused.
+
+**Fixed:** the unconditional history reset is removed from `restore_failed_text` at `src/update/chat.rs:1147`; `tabs_background_refusal_keeps_the_shown_history_index` is at `tests/panes/tabs.rs:356`.
 
 ### F-004 (P2): `tabs_size_sweep` does not enforce AC-007's no-clipping / no-overflow claim
 
@@ -116,6 +122,8 @@ every drawn tab is either whole with its trailing ` ×` or ends in the ellipsis 
 ` ×`; assert the row's display width is at most the pane text width; add a fixed overlong and
 wide-character bot name case at 24x8, 59x14, 60x14, 80x24 and 200x60 in every tier. Keep the
 budget test (`two_thousand_bots_draw_the_panel_under_16ms`) as the frame-budget check.
+
+**Fixed:** `tabs_size_sweep` now asserts whole tabs or ellipsis cuts, the strip row inside the pane text width, and overlong and wide-character names at every size and tier at `tests/panes/tabs.rs:641`, through the helpers at `tests/panes/tabs.rs:84` and `tests/panes/tabs.rs:98`.
 
 ## Observations
 
@@ -178,5 +186,5 @@ budget test (`two_thousand_bots_draw_the_panel_under_16ms`) as the frame-budget 
   `tabs_removed_when_a_board_read_leaves_the_bot_out`, not a size/overflow test. These do not
   affect runtime behavior but weaken the evidence trail.
 
-Review status: changes-needed
-COUNTS p0=0 p1=2 p2=2
+Review status: clean
+COUNTS p0=0 p1=0 p2=0

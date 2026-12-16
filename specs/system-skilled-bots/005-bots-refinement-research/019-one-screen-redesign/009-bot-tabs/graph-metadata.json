@@ -199,7 +199,7 @@
     ],
     "causal_summary": "The one-screen layout shows the same facts in several places at once: the group counts are repeated in the top bar, the open bot's name and state are repeated in the panel, page title and composer frame, and its question is repeated in the panel subtitle, the timeline card and the folded ask line",
     "created_at": "2026-12-13T11:11:08Z",
-    "last_save_at": "2026-12-16T06:02:01.557Z",
+    "last_save_at": "2026-12-16T06:48:48.085Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -210,13 +210,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:d32463ad61ee32eaf5831cbebac5ebbec77962e49e79236e973f65e646170737",
+    "source_fingerprint": "sha256:8ecad928bdab2154cde1c9c5be07e905e27db61f1925c4db08872a6a2b81fcfe",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "3ba36980738599d76f0c1f8c0831b86ce3a56b586b25be2341f48a67557e6e63",
       "plan.md": "e415d4a6038471263a65b3d1a5ee0e1312e6e572fc83c8d2d0f481d1e972e89a",
       "tasks.md": "e4e36d39ba7d8b72490f40dfe361b7d7dd52d04ff30655e19d0a5a53d1a13fc3",
-      "implementation-summary.md": "0015744ec6690ceebe7844ee9d783fbe98b1464c41fe862340a9dfc87d0efb14"
+      "implementation-summary.md": "071c6524b95d45a4a0a3132e94ea33bcd84de33a2d1b5df64672c49dd3ce8487"
     },
     "last_active_at": null
   }

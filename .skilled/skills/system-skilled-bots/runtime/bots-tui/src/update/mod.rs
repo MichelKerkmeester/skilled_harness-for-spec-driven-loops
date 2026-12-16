@@ -551,7 +551,7 @@ fn on_click(state: &mut State, column: u16, row: u16) -> Vec<Effect> {
         && !state.chat_detail
     {
         let area = crate::layout::frame::body_rect(state);
-        let look = plain_look();
+        let look = plain_look().titled(state.title_row());
         if let Some(hit) = crate::screens::bot_page::strip_at(state, &look, area, column, row) {
             return match hit {
                 crate::components::tab_strip::TabHit::Show(bot) => {
