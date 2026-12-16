@@ -3292,6 +3292,7 @@ function classifyVagueAsk(contract, obs, bucket) {
 
 const ISOLATION_QUARANTINE_DIR = 'quarantine';
 const ISOLATION_UNAVAILABLE_MESSAGE = 'git status unavailable: isolation could not be checked';
+const ISOLATION_REPORT_MAX_VIOLATIONS = 50;
 
 // `-z` records are NUL-terminated with raw path bytes and no C-style quoting;
 // `--no-renames` keeps a rename as its deleted old path and added new path so
@@ -3384,6 +3385,29 @@ function isolationMetadataSignature(absPath) {
   }
 }
 
+function isolationIgnoredFileDigest(absPath) {
+  try {
+    const stat = fs.lstatSync(absPath);
+    if (stat.isSymbolicLink()) return 'link:' + fs.readlinkSync(absPath);
+    if (!stat.isFile()) return 'other:' + stat.mode;
+    const content = crypto.createHash('sha256').update(fs.readFileSync(absPath)).digest('hex');
+    return 'ignored-file:' + content + ':' + stat.size + ':' + stat.mode;
+  } catch (error) {
+    return error && error.code === 'ENOENT' ? 'missing' : 'unreadable';
+  }
+}
+
+function isolationIgnoredMemberDigest(absPath, knownStat = null) {
+  try {
+    const stat = knownStat || fs.lstatSync(absPath);
+    if (stat.isSymbolicLink()) return 'link:' + fs.readlinkSync(absPath);
+    if (!stat.isFile()) return 'other:' + stat.mode;
+    return 'ignored-meta:' + stat.mode + ':' + stat.size + ':' + stat.mtimeMs + ':' + stat.ctimeMs;
+  } catch (error) {
+    return error && error.code === 'ENOENT' ? 'missing' : 'unreadable';
+  }
+}
+
 function collectIsolationTreeDigests(absDir, repoRoot, digests, metadata = true) {
   let entries;
   try {
@@ -3412,7 +3436,7 @@ function collectIsolationTreeDigests(absDir, repoRoot, digests, metadata = true)
 // an ignored directory with a small bounded walk keeps each snapshot cheap while
 // preserving exact child-path detection for normal-sized ignored directories;
 // once the bound is exceeded only bounded directory metadata is recorded.
-const IGNORED_TREE_MAX_ENTRIES = 128;
+const IGNORED_TREE_MAX_ENTRIES = 256;
 const IGNORED_TREE_MAX_DEPTH = 4;
 
 function ignoredDirectorySignature(absDir) {
@@ -3428,18 +3452,64 @@ function ignoredDirectorySignature(absDir) {
   } catch {
     names = [];
   }
-  const namesDigest = crypto.createHash('sha256').update(names.join('\0')).digest('hex');
+  const entrySignatures = names.map((name) => {
+    const full = path.join(absDir, name);
+    try {
+      const entryStat = fs.lstatSync(full);
+      const kind = entryStat.isSymbolicLink() ? 'l'
+        : entryStat.isDirectory() ? 'd'
+          : entryStat.isFile() ? 'f' : 'o';
+      return name + ':' + kind + ':' + entryStat.mode + ':' + entryStat.size
+        + ':' + entryStat.mtimeMs + ':' + entryStat.ctimeMs;
+    } catch {
+      return name + ':missing';
+    }
+  });
+  const namesDigest = crypto.createHash('sha256').update(entrySignatures.join('\0')).digest('hex');
   return 'dir:' + stat.size + ':' + stat.mtimeMs + ':' + stat.ctimeMs
     + ':' + names.length + ':' + namesDigest;
 }
 
-function inspectIgnoredDirectory(absDir, repoRoot) {
-  const signature = ignoredDirectorySignature(absDir);
+function inspectIgnoredDirectory(absDir, repoRoot, originals = null) {
+  const rootSignature = ignoredDirectorySignature(absDir);
   const manifest = [];
+  const digests = new Map();
+  const pendingOriginals = [];
+  const visitedMetadata = [];
   let visited = 0;
   let truncated = false;
+  const recordVisited = (full, stat) => {
+    let kind = 'o';
+    if (stat.isSymbolicLink()) kind = 'l';
+    else if (stat.isDirectory()) kind = 'd';
+    else if (stat.isFile()) kind = 'f';
+    let linkTarget = '';
+    if (kind === 'l') {
+      try {
+        linkTarget = fs.readlinkSync(full);
+      } catch {
+        linkTarget = 'unreadable';
+      }
+    }
+    visitedMetadata.push([
+      path.relative(repoRoot, full).split(path.sep).join('/'),
+      kind,
+      stat.mode,
+      stat.size,
+      stat.mtimeMs,
+      stat.ctimeMs,
+      linkTarget,
+    ].join('\0'));
+  };
   const walk = (current, depth) => {
     if (truncated) return;
+    let currentStat = null;
+    try {
+      currentStat = fs.lstatSync(current);
+    } catch {
+      currentStat = null;
+    }
+    if (currentStat) recordVisited(current, currentStat);
     if (depth > IGNORED_TREE_MAX_DEPTH) {
       truncated = true;
       return;
@@ -3463,18 +3533,36 @@ function inspectIgnoredDirectory(absDir, repoRoot) {
       } catch {
         continue;
       }
+      recordVisited(full, stat);
       if (stat.isDirectory() && !stat.isSymbolicLink()) {
         walk(full, depth + 1);
         if (truncated) return;
       } else {
-        manifest.push(path.relative(repoRoot, full).split(path.sep).join('/'));
+        const rel = path.relative(repoRoot, full).split(path.sep).join('/');
+        manifest.push(rel);
+        digests.set(rel, isolationIgnoredMemberDigest(full, stat));
+        if (originals) pendingOriginals.push({ rel, full });
       }
     }
   };
   walk(absDir, 0);
-  if (truncated) return { manifest: null, signature };
+  const visitedDigest = crypto.createHash('sha256').update(visitedMetadata.join('\n')).digest('hex');
+  const signature = rootSignature + ':' + visitedDigest;
   manifest.sort();
-  return { manifest, signature };
+  if (originals) {
+    for (const { rel, full } of pendingOriginals) {
+      const original = snapshotIsolationOriginal(full);
+      if (!original) continue;
+      originals.set(rel, original);
+      if (original.type === 'file') {
+        const contentHash = crypto.createHash('sha256').update(original.content).digest('hex');
+        digests.set(rel, 'ignored-file:' + contentHash + ':' + original.content.length + ':' + original.mode);
+      } else if (original.type === 'symlink') {
+        digests.set(rel, 'link:' + original.target);
+      }
+    }
+  }
+  return { manifest, digests, signature, truncated };
 }
 
 function snapshotIsolationOriginal(absPath) {
@@ -3497,10 +3585,11 @@ function snapshotIsolationOriginal(absPath) {
  * digest per path. Content hashes for non-ignored status paths catch a
  * pre-existing dirty or untracked file changed in place, and their pre-run
  * bytes are kept so quarantine can restore the operator's version rather than
- * overwriting it with HEAD. Ignored paths only record their path identity, and
- * an ignored directory uses a bounded walk or directory metadata fingerprint
- * so a newly written ignored file is caught without enumerating every installed
- * dependency file on each snapshot.
+ * overwriting it with HEAD. Ignored paths fingerprint content and metadata too
+ * and keep their originals, while an ignored directory records member digests
+ * in a bounded walk or a directory-and-visited-entry metadata signature once
+ * truncated, so writes inside dependency trees stay visible without enumerating
+ * every installed file on each snapshot.
  *
  * @param {string} repoRoot - Repository root.
  * @returns {{paths: Set<string>, digests: Map<string, string>, ignoredTrees: Map<string, Object>, originals: Map<string, Object>}|null} Snapshot, or null when git did not answer.
@@ -3541,7 +3630,7 @@ function gitIsolationSnapshot(repoRoot) {
     if (stat && stat.isDirectory() && !stat.isSymbolicLink()) {
       if (ignored) {
         const rel = path.relative(repoRoot, abs).split(path.sep).join('/');
-        const tree = inspectIgnoredDirectory(abs, repoRoot);
+        const tree = inspectIgnoredDirectory(abs, repoRoot, originals);
         ignoredTrees.set(rel, tree);
         digests.set(rel, tree.manifest
           ? 'ignored-manifest:' + crypto.createHash('sha256').update(tree.manifest.join('\0')).digest('hex')
@@ -3551,18 +3640,19 @@ function gitIsolationSnapshot(repoRoot) {
       }
     } else {
       const rel = entry.path.replace(/\\/g, '/').replace(/\/+$/, '');
-      digests.set(rel, ignored ? 'ignored-path' : isolationContentDigest(abs));
-      if (!ignored) {
-        const original = snapshotIsolationOriginal(abs);
-        if (original) originals.set(rel, original);
-      }
+      digests.set(
+        rel,
+        ignored ? isolationIgnoredFileDigest(abs) : isolationContentDigest(abs),
+      );
+      const original = snapshotIsolationOriginal(abs);
+      if (original) originals.set(rel, original);
     }
   }
   return { paths, digests, ignoredTrees, originals, capturedAtMs };
 }
 
 /**
- * List paths that changed during a run outside the fixture and output directories, capped at 50.
+ * List every path that changed during a run outside the fixture and output directories.
  *
  * Accepts either the legacy path set/array snapshots or full isolation snapshots;
  * when both sides carry digests, every pre-existing path is compared by digest
@@ -3603,7 +3693,6 @@ function isolationViolations(before, after, fixtureDir, outDir, repoRoot) {
   const fixAbs = fixtureDir ? path.resolve(fixtureDir) : null;
   const outAbs = outDir ? path.resolve(outDir) : null;
   const addViolation = (rawPath) => {
-    if (violations.length >= 50) return;
     const normalized = String(rawPath).replace(/\\/g, '/').replace(/\/+$/, '');
     if (!normalized) return;
     const abs = path.isAbsolute(normalized)
@@ -3673,6 +3762,20 @@ function isolationViolations(before, after, fixtureDir, outDir, repoRoot) {
         }
         for (const removedPath of beforeTree.manifest) {
           if (!afterSet.has(removedPath)) addViolation(removedPath);
+        }
+        const beforeMemberDigests = beforeTree.digests instanceof Map ? beforeTree.digests : null;
+        const afterMemberDigests = afterTree.digests instanceof Map ? afterTree.digests : null;
+        if (beforeMemberDigests && afterMemberDigests) {
+          for (const memberPath of afterTree.manifest) {
+            if (!beforeSet.has(memberPath)) continue;
+            if (beforeMemberDigests.get(memberPath) !== afterMemberDigests.get(memberPath)) {
+              addViolation(memberPath);
+            }
+          }
+        }
+        if ((beforeTree.truncated || afterTree.truncated)
+            && beforeTree.signature !== afterTree.signature) {
+          addViolation(key);
         }
       } else if (beforeTree.signature !== afterTree.signature) {
         addViolation(key);
@@ -4907,7 +5010,10 @@ async function runStagedOnce(args, contract, keyTreeStage, privateDir, runState)
     delegation: { taskEvents, routeProofRecords, guardWarnings },
     ...(isV2 ? { postconditions, directDispatch, boundary } : {}),
     ...(outcome ? { outcome } : {}),
-    isolation: { clean: violations.length === 0, violations },
+    isolation: {
+      clean: violations.length === 0,
+      violations: violations.slice(0, ISOLATION_REPORT_MAX_VIOLATIONS),
+    },
     terminal: { exitCode, killedBy },
     classification: bucket,
     primaryCause,

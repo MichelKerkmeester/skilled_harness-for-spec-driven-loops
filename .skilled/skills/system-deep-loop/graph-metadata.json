@@ -157,7 +157,12 @@
     "second-executor review gate",
     "verify review gate",
     "loop verify step",
-    "verify cell swap"
+    "verify cell swap",
+    "create a deep loop",
+    "create a loop",
+    "verification command and clear stop condition",
+    "verification command and stop condition",
+    "clear stop condition"
   ],
   "derived": {
     "trigger_phrases": [
@@ -251,7 +256,12 @@
       "second-executor review gate",
       "verify review gate",
       "loop verify step",
-      "verify cell swap"
+      "verify cell swap",
+      "create a deep loop",
+      "create a loop",
+      "verification command and clear stop condition",
+      "verification command and stop condition",
+      "clear stop condition"
     ],
     "key_topics": [
       "system-deep-loop",
@@ -383,6 +393,11 @@
     "second-executor review gate",
     "verify review gate",
     "loop verify step",
-    "verify cell swap"
+    "verify cell swap",
+    "create a deep loop",
+    "create a loop",
+    "verification command and clear stop condition",
+    "verification command and stop condition",
+    "clear stop condition"
   ]
 }

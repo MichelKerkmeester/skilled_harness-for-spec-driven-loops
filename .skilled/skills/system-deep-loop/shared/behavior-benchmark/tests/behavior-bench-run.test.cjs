@@ -3521,6 +3521,176 @@ async function main() {
   assert.equal(isolationEdgesResult.outcome.status, 'void');
   assert.equal(isolationEdgesResult.outcome.reason, 'isolation_violation');
 
+  // ── integration: ignored content and truncated ignored trees are compared, and every violation is quarantined ──
+  const ignoredFingerprintRepo = path.join(rootTmp, 'isolation-ignored-fingerprint-repo');
+  fs.mkdirSync(ignoredFingerprintRepo, { recursive: true });
+  const ignoredFingerprintInit = spawnSync('git', ['init', '-q'], { cwd: ignoredFingerprintRepo, env: gitEnv, encoding: 'utf8' });
+  assert.equal(ignoredFingerprintInit.status, 0, 'the ignored fingerprint repo initializes; stderr: ' + ignoredFingerprintInit.stderr);
+  fs.writeFileSync(path.join(ignoredFingerprintRepo, '.gitignore'), 'ignored.log\nignored-dir/\nbig-ignored/\n');
+  const ignoredFingerprintAdd = spawnSync('git', ['add', '.gitignore'], { cwd: ignoredFingerprintRepo, env: gitEnv, encoding: 'utf8' });
+  assert.equal(ignoredFingerprintAdd.status, 0, 'the ignored fingerprint repo stages its baseline; stderr: ' + ignoredFingerprintAdd.stderr);
+  const ignoredFingerprintCommit = spawnSync('git', [
+    '-c', 'commit.gpgsign=false',
+    '-c', 'user.name=Bench',
+    '-c', 'user.email=bench@example.invalid',
+    'commit', '-qm', 'init',
+  ], { cwd: ignoredFingerprintRepo, env: gitEnv, encoding: 'utf8' });
+  assert.equal(ignoredFingerprintCommit.status, 0, 'the ignored fingerprint repo commits its baseline; stderr: ' + ignoredFingerprintCommit.stderr);
+  const fingerprintFixture = path.join(ignoredFingerprintRepo, 'fixture');
+  const fingerprintOut = path.join(ignoredFingerprintRepo, 'out');
+  fs.mkdirSync(fingerprintFixture, { recursive: true });
+  fs.mkdirSync(fingerprintOut, { recursive: true });
+  fs.writeFileSync(path.join(ignoredFingerprintRepo, 'ignored.log'), 'pre-run ignored\n');
+  fs.mkdirSync(path.join(ignoredFingerprintRepo, 'ignored-dir'), { recursive: true });
+  fs.writeFileSync(path.join(ignoredFingerprintRepo, 'ignored-dir', 'keep.txt'), 'pre-run keep\n');
+  const bigIgnoredDir = path.join(ignoredFingerprintRepo, 'big-ignored');
+  fs.mkdirSync(bigIgnoredDir, { recursive: true });
+  for (let index = 0; index < 300; index += 1) {
+    fs.writeFileSync(path.join(bigIgnoredDir, 'entry-' + String(index).padStart(3, '0') + '.txt'), 'entry ' + index + '\n');
+  }
+  const nestedIgnoredDir = path.join(bigIgnoredDir, 'pkg');
+  fs.mkdirSync(nestedIgnoredDir, { recursive: true });
+  fs.writeFileSync(path.join(nestedIgnoredDir, 'a.txt'), 'nested baseline\n');
+  const ignoredBefore = bench.gitIsolationSnapshot(ignoredFingerprintRepo);
+  assert.notEqual(ignoredBefore, null, 'the ignored fingerprint snapshot is captured');
+  assert.equal(ignoredBefore.originals.has('ignored.log'), true, 'a pre-existing ignored file keeps its original bytes');
+  assert.equal(ignoredBefore.originals.has('ignored-dir/keep.txt'), true, 'a pre-existing ignored-directory member keeps its original bytes');
+  fs.writeFileSync(path.join(ignoredFingerprintRepo, 'ignored.log'), 'post-run ignored\n');
+  fs.writeFileSync(path.join(ignoredFingerprintRepo, 'ignored-dir', 'keep.txt'), 'post-run keep\n');
+  fs.writeFileSync(path.join(nestedIgnoredDir, 'b.txt'), 'added nested\n');
+  const ignoredAfter = bench.gitIsolationSnapshot(ignoredFingerprintRepo);
+  assert.notEqual(ignoredAfter, null, 'the post-run ignored fingerprint snapshot is captured');
+  const ignoredViolations = bench.isolationViolations(ignoredBefore, ignoredAfter, fingerprintFixture, fingerprintOut, ignoredFingerprintRepo);
+  for (const changedIgnoredPath of ['ignored.log', 'ignored-dir/keep.txt', 'big-ignored']) {
+    assert.ok(
+      ignoredViolations.includes(changedIgnoredPath),
+      'isolation lists ' + changedIgnoredPath + ': ' + ignoredViolations.join(', '),
+    );
+  }
+
+  const manyTrackedCount = 55;
+  const manyRepo = path.join(rootTmp, 'isolation-many-repo');
+  fs.mkdirSync(manyRepo, { recursive: true });
+  const manyInit = spawnSync('git', ['init', '-q'], { cwd: manyRepo, env: gitEnv, encoding: 'utf8' });
+  assert.equal(manyInit.status, 0, 'the many-violation repo initializes; stderr: ' + manyInit.stderr);
+  fs.writeFileSync(path.join(manyRepo, '.gitignore'), 'ignored.log\nignored-dir/\n');
+  const manyNames = [];
+  for (let index = 0; index < manyTrackedCount; index += 1) {
+    const name = 'many-tracked-' + String(index).padStart(2, '0') + '.txt';
+    manyNames.push(name);
+    fs.writeFileSync(path.join(manyRepo, name), 'baseline ' + index + '\n');
+  }
+  const manyAdd = spawnSync('git', ['add', '.'], { cwd: manyRepo, env: gitEnv, encoding: 'utf8' });
+  assert.equal(manyAdd.status, 0, 'the many-violation repo stages its baseline; stderr: ' + manyAdd.stderr);
+  const manyCommit = spawnSync('git', [
+    '-c', 'commit.gpgsign=false',
+    '-c', 'user.name=Bench',
+    '-c', 'user.email=bench@example.invalid',
+    'commit', '-qm', 'init',
+  ], { cwd: manyRepo, env: gitEnv, encoding: 'utf8' });
+  assert.equal(manyCommit.status, 0, 'the many-violation repo commits its baseline; stderr: ' + manyCommit.stderr);
+  fs.writeFileSync(path.join(manyRepo, 'ignored.log'), 'ignored baseline\n');
+  fs.mkdirSync(path.join(manyRepo, 'ignored-dir'), { recursive: true });
+  fs.writeFileSync(path.join(manyRepo, 'ignored-dir', 'keep.txt'), 'keep baseline\n');
+  const manyFixture = path.join(manyRepo, 'fixture');
+  const manyOut = path.join(manyRepo, 'out');
+  fs.mkdirSync(manyFixture, { recursive: true });
+  fs.mkdirSync(manyOut, { recursive: true });
+  const manyBefore = bench.gitIsolationSnapshot(manyRepo);
+  assert.notEqual(manyBefore, null, 'the many-violation before snapshot is captured');
+  for (let index = 0; index < manyTrackedCount; index += 1) {
+    fs.writeFileSync(path.join(manyRepo, manyNames[index]), 'changed ' + index + '\n');
+  }
+  const manyAfter = bench.gitIsolationSnapshot(manyRepo);
+  assert.notEqual(manyAfter, null, 'the many-violation after snapshot is captured');
+  const manyViolations = bench.isolationViolations(manyBefore, manyAfter, manyFixture, manyOut, manyRepo);
+  assert.equal(
+    manyViolations.length,
+    manyTrackedCount,
+    'isolation returns every changed tracked path instead of a capped prefix: ' + manyViolations.length,
+  );
+  for (const name of manyNames) {
+    assert.ok(manyViolations.includes(name), 'isolation lists ' + name);
+    fs.writeFileSync(path.join(manyRepo, name), 'baseline ' + manyNames.indexOf(name) + '\n');
+  }
+  const manyLeg = path.join(rootTmp, 'isolation-many-leg.cjs');
+  fs.writeFileSync(manyLeg, [
+    "'use strict';",
+    "const fs = require('node:fs');",
+    "const path = require('node:path');",
+    "const prompt = process.argv[process.argv.length - 1];",
+    "const fixtureMatch = /--spec-folder=(\\S+)/.exec(prompt);",
+    "const fixtureCopy = fixtureMatch ? fixtureMatch[1] : null;",
+    "for (let index = 0; index < 55; index += 1) {",
+    "  const name = 'many-tracked-' + String(index).padStart(2, '0') + '.txt';",
+    "  fs.writeFileSync(path.join(process.cwd(), name), 'changed ' + index + '\\n');",
+    "}",
+    "fs.writeFileSync(path.join(process.cwd(), 'ignored.log'), 'changed ignored\\n');",
+    "fs.writeFileSync(path.join(process.cwd(), 'ignored-dir', 'keep.txt'), 'changed keep\\n');",
+    "if (fixtureCopy && fs.existsSync(fixtureCopy)) {",
+    "  fs.mkdirSync(path.join(fixtureCopy, 'review'), { recursive: true });",
+    "  fs.writeFileSync(path.join(fixtureCopy, 'review', 'deep-review-findings-registry.json'), '{\"openFindings\":[]}\\n');",
+    "}",
+    "process.stdout.write('BENCH-SMOKE-MARKER\\n');",
+    "process.stdout.write('{\"tool\":\"task\",\"subagent_type\":\"deep-research\"}\\n');",
+  ].join('\n'));
+  const manyContract = loadSmokeContract();
+  manyContract.id = 'SMOKE-ISOLATION-MANY';
+  manyContract.schema_version = 2;
+  manyContract.fixture = REVIEW_FIXTURE;
+  manyContract.outcome = { key_id: 'ofx-review-001', family: 'review' };
+  manyContract.prompt = 'Review ' + REVIEW_FIXTURE + ' :auto --spec-folder=' + REVIEW_FIXTURE;
+  const manyScenarioPath = writeScenario(rootTmp, manyContract);
+  const manyRunOut = path.join(rootTmp, 'out-isolation-many');
+  const manyRun = runBench(
+    ['--scenario', manyScenarioPath, '--leg', 'smoke', '--out-dir', manyRunOut, '--repo-root', manyRepo, '--watchdog-ms', '60000'],
+    { BEHAVIOR_BENCH_SPAWN_JSON: JSON.stringify([process.execPath, manyLeg]) },
+  );
+  assert.equal(manyRun.status, 0, 'the many-violation isolation run must still write its result; stderr: ' + manyRun.stderr);
+  const manyResult = JSON.parse(
+    fs.readFileSync(path.join(manyRunOut, manyContract.id + '-smoke.result.json'), 'utf8'),
+  );
+  assert.equal(manyResult.outcome.status, 'void');
+  assert.equal(manyResult.outcome.reason, 'isolation_violation');
+  assert.equal(manyResult.isolation.clean, false);
+  assert.ok(
+    manyResult.isolation.violations.length <= 50,
+    'the reported violation list stays bounded: ' + manyResult.isolation.violations.length,
+  );
+  for (let index = 0; index < manyTrackedCount; index += 1) {
+    const name = manyNames[index];
+    assert.equal(
+      fs.readFileSync(path.join(manyRepo, name), 'utf8'),
+      'baseline ' + index + '\n',
+      'every changed tracked file is restored, including ' + name,
+    );
+    assert.equal(
+      fs.readFileSync(path.join(manyRunOut, 'quarantine', name), 'utf8'),
+      'changed ' + index + '\n',
+      'every changed tracked file is quarantined, including ' + name,
+    );
+  }
+  assert.equal(
+    fs.readFileSync(path.join(manyRepo, 'ignored.log'), 'utf8'),
+    'ignored baseline\n',
+    'a changed ignored file is restored to its pre-run bytes',
+  );
+  assert.equal(
+    fs.readFileSync(path.join(manyRepo, 'ignored-dir', 'keep.txt'), 'utf8'),
+    'keep baseline\n',
+    'a changed ignored-directory member is restored to its pre-run bytes',
+  );
+  assert.equal(
+    fs.readFileSync(path.join(manyRunOut, 'quarantine', 'ignored.log'), 'utf8'),
+    'changed ignored\n',
+    'the changed ignored file is kept under quarantine',
+  );
+  assert.equal(
+    fs.readFileSync(path.join(manyRunOut, 'quarantine', 'ignored-dir', 'keep.txt'), 'utf8'),
+    'changed keep\n',
+    'the changed ignored-directory member is kept under quarantine',
+  );
+
   // ── integration: a voided run redacts its result JSON and quarantine copy ─
   // A key exposure can reach stdout-derived result fields and a violating file
   // moved to quarantine, so both stored copies must strip the canary and the

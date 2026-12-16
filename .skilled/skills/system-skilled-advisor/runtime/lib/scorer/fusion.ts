@@ -668,17 +668,22 @@ export function readOnlyRouteAllowed(
   // answers that question, so the floor would abstain on the one prompt the
   // skill exists for. A single word is what an unrelated question also carries,
   // and a CI workflow inventory is the doctor's ci-report, so neither lifts. A
-  // generic two-word signal such as "task list" or "decision tree" is what many
-  // prompts carry, so the signal must also name the noun the skill's id ends in.
-  // A read-only command bridge that already lifts on the same prompt is the
-  // route that answers the question, so the skill steps aside for it. The verb
-  // may also close the prompt, the order a CLI takes ("bots grants list"),
-  // because the explainer floor fires on the verb wherever it stands.
+  // signal of three or more words is specific enough on its own, matched at
+  // phrase boundaries. A generic two-word signal such as "task list" or
+  // "decision tree" is what many prompts carry, so a shorter signal must also
+  // name the noun the skill's id ends in. A read-only command bridge that
+  // already lifts on the same prompt is the route that answers the question, so
+  // the skill steps aside for it. The verb may also close the prompt, the order
+  // a CLI takes ("bots grants list"), because the explainer floor fires on the
+  // verb wherever it stands.
   if (!readOnlyBridgeLifts && skill.kind === 'skill' && LIST_OR_SHOW_AT_EDGE.test(promptLower)
     && !/\b(ci workflow|github actions|workflow switch)/.test(promptLower)
-    && skill.intentSignals.some((phrase) => /\s/.test(phrase.trim())
-      && matchesPhraseBoundary(promptLower, phrase.toLowerCase())
-      && intentSignalNamesIdNoun(phrase.toLowerCase(), skillId))) {
+    && skill.intentSignals.some((phrase) => {
+      const normalized = phrase.trim().toLowerCase();
+      const words = normalized.split(/\s+/).filter(Boolean).length;
+      return matchesPhraseBoundary(promptLower, normalized)
+        && (words >= 3 || (words > 1 && intentSignalNamesIdNoun(normalized, skillId)));
+    })) {
     return true;
   }
   if (skillId === 'sk-code' && /\b(compare|audit|review)\b/.test(promptLower)
