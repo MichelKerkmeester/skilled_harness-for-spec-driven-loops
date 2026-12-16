@@ -1,11 +1,11 @@
 {
   "counts": {
     "duplicate-phrase": 51,
-    "missing-frontmatter": 7486,
-    "ok": 22203,
+    "missing-frontmatter": 7465,
+    "ok": 22130,
     "valid-empty-list": 1583
   },
-  "documentsScanned": 31323,
+  "documentsScanned": 31229,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,27 +17,27 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "cc27ec3fb47e7ffaae01c2336a79580a48cf24e667560f2d9b2abc1d976ecb50",
+  "manifestHash": "89b7ad0ee224965ad5272d68658f3c1f66c7535cf82b04e7236c594c2cec8200",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
       "editor-fallback": 1,
-      "folder-token-fallback": 45,
+      "folder-token-fallback": 44,
       "generic-workflow-word": 71,
       "numeric-only": 38,
       "prose-sentence": 14,
-      "single-token": 348,
+      "single-token": 346,
       "stop-word-only": 9,
       "template-default": 22
     },
     "phrases": {
       "editor-fallback": 1,
-      "folder-token-fallback": 29,
+      "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 48636,
+      "ok": 48332,
       "prose-sentence": 23,
-      "single-token": 154,
+      "single-token": 152,
       "stop-word-only": 1,
       "template-default": 19
     }
@@ -972,6 +972,18 @@
     {
       "category": "missing-frontmatter",
       "line": 1,
+      "path": ".skilled/skills/mcp-code-mode/benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory-final/README.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": ".skilled/skills/mcp-code-mode/benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory-final/source.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
       "path": ".skilled/skills/mcp-code-mode/benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory-rerun/README.md",
       "reason": "no opening frontmatter delimiter"
     },
@@ -1165,6 +1177,12 @@
     {
       "category": "missing-frontmatter",
       "line": 2,
+      "path": ".skilled/skills/mcp-code-mode/manual-testing-playbook/third-party-via-cm/mobbin-list-collections.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
       "path": ".skilled/skills/mcp-code-mode/manual-testing-playbook/third-party-via-cm/notion-search-workspace.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
@@ -1177,7 +1195,7 @@
     {
       "category": "missing-frontmatter",
       "line": 2,
-      "path": ".skilled/skills/mcp-code-mode/manual-testing-playbook/third-party-via-cm/webflow-list-sites.md",
+      "path": ".skilled/skills/mcp-code-mode/manual-testing-playbook/third-party-via-cm/refero-search-sites.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {
@@ -1411,12 +1429,6 @@
     {
       "category": "missing-frontmatter",
       "line": 2,
-      "path": ".skilled/skills/mcp-tooling/manual-testing-playbook/hub-routing/holdout-knowledge-base.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
       "path": ".skilled/skills/mcp-tooling/manual-testing-playbook/hub-routing/holdout-mobile-pattern-research.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
@@ -1442,12 +1454,6 @@
       "category": "missing-frontmatter",
       "line": 2,
       "path": ".skilled/skills/mcp-tooling/manual-testing-playbook/hub-routing/notion-workspace-data.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/mcp-tooling/manual-testing-playbook/hub-routing/obsidian-note-management.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {
@@ -2264,144 +2270,6 @@
       "category": "missing-frontmatter",
       "line": 2,
       "path": ".skilled/skills/mcp-tooling/mcp-notion/manual-testing-playbook/users/retrieve-bot-user.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/mcp-tooling/mcp-obsidian/INSTALL-GUIDE.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/mcp-tooling/mcp-obsidian/SKILL.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/mcp-tooling/mcp-obsidian/manual-testing-playbook/headless-notes/create-and-read.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/mcp-tooling/mcp-obsidian/manual-testing-playbook/headless-notes/daily-note.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/mcp-tooling/mcp-obsidian/manual-testing-playbook/headless-notes/delete-note.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/mcp-tooling/mcp-obsidian/manual-testing-playbook/headless-notes/frontmatter.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/mcp-tooling/mcp-obsidian/manual-testing-playbook/headless-notes/move-note.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/mcp-tooling/mcp-obsidian/manual-testing-playbook/headless-notes/search-notes.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/mcp-tooling/mcp-obsidian/manual-testing-playbook/headless-vaults/vault-preflight.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/mcp-tooling/mcp-obsidian/manual-testing-playbook/headless-vaults/vault-registration.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/mcp-tooling/mcp-obsidian/manual-testing-playbook/manual-testing-playbook.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/mcp-tooling/mcp-obsidian/manual-testing-playbook/mcp-roundtrip/delete-throwaway-note.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/mcp-tooling/mcp-obsidian/manual-testing-playbook/mcp-roundtrip/manage-tags.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/mcp-tooling/mcp-obsidian/manual-testing-playbook/mcp-roundtrip/read-write-roundtrip.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/mcp-tooling/mcp-obsidian/manual-testing-playbook/mcp-roundtrip/search-live-vault.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/mcp-tooling/mcp-obsidian/manual-testing-playbook/mcp-verification/prerequisite-boundary.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/mcp-tooling/mcp-obsidian/manual-testing-playbook/mcp-verification/tool-inventory.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/mcp-tooling/mcp-obsidian/manual-testing-playbook/official-cli/open-app-action.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/mcp-tooling/mcp-obsidian/manual-testing-playbook/official-cli/register-and-help.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/mcp-tooling/mcp-obsidian/manual-testing-playbook/plugin-tie-ins/health-md-data.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/mcp-tooling/mcp-obsidian/manual-testing-playbook/plugin-tie-ins/iconic-rules.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/mcp-tooling/mcp-obsidian/manual-testing-playbook/plugin-tie-ins/theme-activation.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/mcp-tooling/mcp-obsidian/scripts/README.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {
@@ -30676,6 +30544,12 @@
       "category": "missing-frontmatter",
       "line": 2,
       "path": ".skilled/skills/system-deep-loop/manual-testing-playbook/mode-routing/review-routing.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-deep-loop/manual-testing-playbook/runtime-and-backend/behavior-benchmark-legs-effort-vault-quarantine.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {
@@ -59505,6 +59379,10 @@
     },
     {
       "path": "specs/mcp/mcp-tooling/mcp-obsidian/002-obsidian-plugin-reduction/003-hub-routing-and-validation/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/mcp/mcp-tooling/mcp-obsidian/003-retire-obsidian-and-webflow-manuals/scratch",
       "reason": "excluded directory"
     },
     {
