@@ -911,7 +911,7 @@ export function releaseItemLock(lock: ItemLock): void {
  * item lock every answer takes, because an operator may have answered it between the caller's
  * check and this write, and a count must never overwrite their answer.
  *
- * @returns The new count, or the lock (`item-busy`), read or state refusal that stopped it.
+ * @returns The new count, or the source, lock (`item-busy`), read, state or write refusal that stopped it.
  */
 export function recordProposalSighting(
   stateRoot: string,
@@ -920,7 +920,17 @@ export function recordProposalSighting(
   runId: string,
   source: string,
 ): Result<number> {
-  const lock = acquireItemLock(stateRoot, identity, itemId);
+  // The item validator bounds the source, but refusing it here keeps an out-of-shape source from
+  // taking the lock only to fail the write as a field error the caller cannot tell from the item.
+  if (source.length > SIGHTING_SOURCE_MAX || !SIGHTING_SOURCE_PATTERN.test(source)) {
+    return { ok: false, reason: 'source-invalid', detail: 'expected a lower-case word of at most 64 characters' };
+  }
+  let lock: Result<ItemLock>;
+  try {
+    lock = acquireItemLock(stateRoot, identity, itemId);
+  } catch (error: unknown) {
+    return { ok: false, reason: 'item-unwritable', detail: error instanceof Error ? error.message : String(error) };
+  }
   if (!lock.ok) return lock;
   try {
     const read = readNeedsYouItem(stateRoot, identity, itemId);
@@ -934,8 +944,15 @@ export function recordProposalSighting(
     const written = writeNeedsYouItem(stateRoot, { ...item, sightings, lastSightingRunId: runId, lastSightingSource: source });
     if (!written.ok) return written;
     return { ok: true, value: sightings };
+  } catch (error: unknown) {
+    // A sighting is evidence on an item, not the item itself, so a failed write is a refusal and never a throw.
+    return { ok: false, reason: 'item-unwritable', detail: error instanceof Error ? error.message : String(error) };
   } finally {
-    releaseItemLock(lock.value);
+    try {
+      releaseItemLock(lock.value);
+    } catch {
+      // A lock that cannot be read or removed is reclaimed by the stale rule, so it never escapes a finished write.
+    }
   }
 }
 

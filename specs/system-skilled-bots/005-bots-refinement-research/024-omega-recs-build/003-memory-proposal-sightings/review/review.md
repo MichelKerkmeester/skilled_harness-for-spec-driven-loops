@@ -52,3 +52,16 @@ All commands were run from `/Users/michelkerkmeester/worktrees/public/740-r024-0
 
 Review status: changes-needed
 COUNTS p0=0 p1=1 p2=4
+
+## Fix round
+
+- **R-001 (P1)**: fixed. `recordProposalSighting` catches lock and write exceptions and returns `item-unwritable` with detail (`.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:928-956`), and the runner call site catches any remaining throw so the event carries the refusal without changing the completed outcome or exit (`.skilled/skills/system-skilled-bots/runtime/lib/runner.ts:2651-2658`). Tests: `returns item-unwritable when the item folder cannot be written instead of throwing` (`.skilled/skills/system-skilled-bots/runtime/tests/needs-you.vitest.ts:535`) and `memory proposal: an unwritable needs-you folder skips the count and the run still completes` (`.skilled/skills/system-skilled-bots/runtime/tests/runner.vitest.ts:1654`).
+- **R-002 (P2)**: fixed. `recordProposalSighting` validates `source` against `SIGHTING_SOURCE_PATTERN` and `SIGHTING_SOURCE_MAX` first and returns `source-invalid` (`.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:923-927`). Test: `refuses a source that is too long or not the lower-case word shape` (`.skilled/skills/system-skilled-bots/runtime/tests/needs-you.vitest.ts:520`).
+- **R-003 (P2)**: fixed. AC-005 now states the cited case's values: `sightings` 3, `lastSightingRunId` `run-second`, `lastSightingSource` `schedule`, and `proposed 3 times, last by run run-second from schedule` (`.skilled/skills/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/003-memory-proposal-sightings/acceptance-criteria.md:60`).
+- **R-004 (P2)**: fixed. Added an exact-key assertion for the counted JSON inbox row without regenerating the payload-shapes fixture (`.skilled/skills/system-skilled-bots/runtime/tests/cli-run.vitest.ts:534-549`).
+- **R-005 (P2)**: fixed. ADR-001 records the sink allowlist constraint and the narrowed repeat event contract (`.skilled/skills/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/003-memory-proposal-sightings/decision-record.md:34-66`), and REQ-006 lists every refusal word the helper can emit, including `source-invalid` and `item-unwritable` (`.skilled/skills/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/003-memory-proposal-sightings/spec.md:151`).
+
+Fix-round verification: `npx vitest run tests/needs-you.vitest.ts tests/answer.vitest.ts tests/payload-contract.vitest.ts tests/cli-run.vitest.ts tests/runner.vitest.ts` with a throwaway HOME and state root printed `Test Files 5 passed (5)`, `Tests 261 passed (261)`, 0 failed, exit 0; `npm run typecheck` in the runtime folder exited 0 with no output.
+
+Review status: clean
+COUNTS p0=0 p1=0 p2=0

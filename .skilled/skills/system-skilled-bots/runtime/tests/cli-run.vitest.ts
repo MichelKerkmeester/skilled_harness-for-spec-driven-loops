@@ -523,12 +523,30 @@ describe('bots inbox', () => {
     const json = runCli(world, ['inbox', '--json']);
     expect(json.status).toBe(0);
     const payload = JSON.parse(json.stdout) as { version: number; items: Record<string, unknown>[] };
-    expect(payload.items.find((row) => row.id === counted.id)).toMatchObject({
+    const countedRow = payload.items.find((row) => row.id === counted.id);
+    expect(countedRow).toMatchObject({
       kind: 'memory-proposal',
       sightings: 3,
       lastSightingRunId: 'run-second',
       lastSightingSource: 'schedule',
     });
+    // A counted row adds the three sighting keys and nothing else to the uncounted row shape.
+    expect(Object.keys(countedRow ?? {}).sort()).toEqual([
+      'answer',
+      'at',
+      'botId',
+      'createdAt',
+      'expiresAt',
+      'grants',
+      'id',
+      'kind',
+      'lastSightingRunId',
+      'lastSightingSource',
+      'options',
+      'question',
+      'sightings',
+      'state',
+    ]);
     // An item with no count keeps the row shape the screen already read, so no key is added.
     const uncounted = payload.items.find((row) => row.id === bare.id);
     expect(uncounted).not.toHaveProperty('sightings');

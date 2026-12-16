@@ -1651,6 +1651,30 @@ describe('memory in a run', () => {
     }
   }, 120_000);
 
+  it('memory proposal: an unwritable needs-you folder skips the count and the run still completes', async () => {
+    const world = botWorld();
+    const first = await runBot(world.input('manual-ok', { buildCommand: speak('done\n[REMEMBER] user Prefers ISO dates.\n') }));
+    expect(first.kind).toBe('completed');
+    const folder = identityStatePaths(world.stateRoot, IDENTITY).needsYou;
+    chmodSync(folder, 0o500);
+    try {
+      const again = await runBot(world.input('manual-ok', { buildCommand: speak('done\n[REMEMBER] user Prefers  ISO dates.\n') }));
+      expect(again.kind).toBe('completed');
+      expect(exitCodeFor(again)).toBe(EXIT_CODES.completed);
+      const rec = record(world, again);
+      expect(rec.exit).toMatchObject({ reason: 'converged', class: null });
+      const items = listNeedsYouItems(world.stateRoot, IDENTITY).items;
+      expect(items).toHaveLength(1);
+      expect(items[0]?.item).not.toHaveProperty('sightings');
+      const stream = readFileSync(rec.evidence.observabilityStream as string, 'utf8');
+      expect(stream).toContain('"reason":"item-unwritable"');
+      expect(stream).not.toContain('"reason":"runner-error"');
+      expect(rec.postRunCauses).toEqual([]);
+    } finally {
+      chmodSync(folder, 0o700);
+    }
+  }, 120_000);
+
   it('memory proposal: the same fact from another bot counts on that bot own item', async () => {
     const world = botWorld();
     writeBot(world, 'other-ok', ['---', 'id: other-ok', 'trigger: {kind: manual}', 'runtime: {kind: cli-codex}', 'isolation: shared', '---', 'Tidy the notes folder.', ''].join('\n'));

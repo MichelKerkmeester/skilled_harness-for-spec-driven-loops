@@ -2646,11 +2646,16 @@ async function runSeeded(
           // already waits, so no review item is raised and the reason is kept where status reads it.
           skippedProposal = blocked.reason;
           // A repeat counts on the item the operator already has, so a fact every run keeps naming is
-          // visible as one question asked often rather than one question asked once.
-          const sighting =
-            blocked.reason === 'fact-proposed' && blocked.itemId !== null
-              ? recordProposalSighting(context.stateRoot, context.identity, blocked.itemId, runId, seed.source)
-              : null;
+          // visible as one question asked often rather than one question asked once. The result is
+          // already complete and its event sent, so even an unexpected throw here stays a sighting refusal.
+          let sighting: Result<number> | null = null;
+          if (blocked.reason === 'fact-proposed' && blocked.itemId !== null) {
+            try {
+              sighting = recordProposalSighting(context.stateRoot, context.identity, blocked.itemId, runId, seed.source);
+            } catch (error: unknown) {
+              sighting = { ok: false, reason: 'item-unwritable', detail: error instanceof Error ? error.message : String(error) };
+            }
+          }
           // The sink keeps a fixed key set owned by the loop that writes it, so the repeat rides the
           // keys that sink already has: the count it reached, the word that stopped the count when
           // one did, and the item it belongs to. A count with no word beside it is the count that

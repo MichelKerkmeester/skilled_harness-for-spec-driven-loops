@@ -516,6 +516,36 @@ describe('memory proposal sightings', () => {
     });
     expect(needsYou.recordProposalSighting(root, IDENTITY, decision.id, 'run-2', 'manual')).toMatchObject({ ok: false, reason: 'not-a-proposal' });
   });
+
+  it('refuses a source that is too long or not the lower-case word shape', () => {
+    const root = stateRoot();
+    const written = write(root);
+    // The item validator bounds the source, so the helper refuses an out-of-shape source before taking the lock.
+    expect(needsYou.recordProposalSighting(root, IDENTITY, written.id, 'run-2', 'a'.repeat(65))).toMatchObject({ ok: false, reason: 'source-invalid' });
+    for (const bad of ['Manual', 'a_b', '1manual', 'a b', '']) {
+      expect(needsYou.recordProposalSighting(root, IDENTITY, written.id, 'run-2', bad)).toMatchObject({ ok: false, reason: 'source-invalid' });
+    }
+    const read = readNeedsYouItem(root, IDENTITY, written.id);
+    if (!read.ok) throw new Error(read.reason);
+    expect(read.value).not.toHaveProperty('sightings');
+    // The 64-character boundary matches the one validation enforces.
+    expect(needsYou.recordProposalSighting(root, IDENTITY, written.id, 'run-2', 'a'.repeat(64))).toEqual({ ok: true, value: 2 });
+  });
+
+  it('returns item-unwritable when the item folder cannot be written instead of throwing', () => {
+    const root = stateRoot();
+    const written = write(root);
+    const folder = identityStatePaths(root, IDENTITY).needsYou;
+    chmodSync(folder, 0o500);
+    try {
+      expect(needsYou.recordProposalSighting(root, IDENTITY, written.id, 'run-2', 'manual')).toMatchObject({ ok: false, reason: 'item-unwritable' });
+    } finally {
+      chmodSync(folder, 0o700);
+    }
+    const read = readNeedsYouItem(root, IDENTITY, written.id);
+    if (!read.ok) throw new Error(read.reason);
+    expect(read.value).not.toHaveProperty('sightings');
+  });
 });
 
 describe('IO-03 failure notice kind', () => {
