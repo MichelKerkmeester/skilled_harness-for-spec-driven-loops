@@ -310,7 +310,8 @@ diagnose_code_mode() {
 }
 
 # Peekaboo is optional, so a missing manual is reported as a skip with its
-# fix, never as a warning that would change the exit code of every Mac.
+# fix, never as a warning that would change the exit code of every Mac. An
+# entry that is registered but cannot launch is a real defect, so it warns.
 diagnose_peekaboo() {
   local srv="peekaboo"
   local utcp_config="$PROJECT_ROOT/.utcp_config.json"
@@ -329,18 +330,40 @@ diagnose_peekaboo() {
     return
   fi
 
-  if node -e '
+  # The node check exits 0 for a usable entry, 1 when no entry is named
+  # peekaboo, and 2 with the reason on stdout when the entry is broken.
+  local peekaboo_status=0 peekaboo_issue=""
+  peekaboo_issue="$(node -e '
     const cfg = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
     const list = Array.isArray(cfg && cfg.manual_call_templates) ? cfg.manual_call_templates : [];
-    process.exit(list.some((m) => m && m.name === "peekaboo") ? 0 : 1);
-  ' "$utcp_config" >/dev/null 2>&1; then
-    record_pass "$srv" "manual" "peekaboo manual registered; grant Screen Recording and Accessibility, then confirm with: $permission_check"
-    _log log_pass "peekaboo manual registered"
-    _log log_info "Permissions: grant Screen Recording and Accessibility to the app that runs your agent, then run: $permission_check"
-  else
-    record_skip "$srv" "manual" "Not registered. Add the peekaboo manual from mcp-code-mode INSTALL-GUIDE.md to use macOS screen automation"
-    _log log_skip "peekaboo manual not registered: optional, see the mcp-code-mode INSTALL-GUIDE.md Peekaboo section"
-  fi
+    const entry = list.find((m) => m && m.name === "peekaboo");
+    if (!entry) process.exit(1);
+    const servers = entry.config && entry.config.mcpServers;
+    const launchers = servers && typeof servers === "object" ? Object.values(servers) : [];
+    let issue = "";
+    if (typeof entry.call_template_type !== "string" || entry.call_template_type.trim() === "") {
+      issue = "missing call_template_type";
+    } else if (!launchers.some((s) => s && typeof s.command === "string" && s.command.trim() !== "")) {
+      issue = "no config.mcpServers entry with a command";
+    }
+    if (issue) { process.stdout.write(issue); process.exit(2); }
+  ' "$utcp_config" 2>/dev/null)" || peekaboo_status=$?
+
+  case "$peekaboo_status" in
+    0)
+      record_pass "$srv" "manual" "peekaboo manual registered; grant Screen Recording and Accessibility, then confirm with: $permission_check"
+      _log log_pass "peekaboo manual registered"
+      _log log_info "Permissions: grant Screen Recording and Accessibility to the app that runs your agent, then run: $permission_check"
+      ;;
+    2)
+      record_warn "$srv" "manual" "peekaboo manual is registered but broken: ${peekaboo_issue}. Copy the entry from the mcp-code-mode INSTALL-GUIDE.md Peekaboo section"
+      _log log_warn "peekaboo manual is registered but broken: ${peekaboo_issue}"
+      ;;
+    *)
+      record_skip "$srv" "manual" "Not registered. Add the peekaboo manual from mcp-code-mode INSTALL-GUIDE.md to use macOS screen automation"
+      _log log_skip "peekaboo manual not registered: optional, see the mcp-code-mode INSTALL-GUIDE.md Peekaboo section"
+      ;;
+  esac
 }
 
 # ───────────────────────────────────────────────────────────────

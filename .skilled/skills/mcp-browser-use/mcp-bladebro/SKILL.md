@@ -2,7 +2,7 @@
 name: mcp-bladebro
 description: "Bladebro browser driver: CLI first, MCP via Code Mode as fallback; owned agent-browser default, gated real-browser lanes."
 allowed-tools: [Read, Write, Edit, Bash, Glob, Grep, mcp__code_mode__call_tool_chain]
-version: 1.2.3.0
+version: 1.2.4.0
 ---
 
 # Bladebro Browser Driver - CLI + MCP Integration

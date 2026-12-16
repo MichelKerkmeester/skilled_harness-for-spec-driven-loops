@@ -1,7 +1,7 @@
 ---
 title: "MCP Aside Devtools: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, review/orchestration guidance, execution expectations, and per-feature validation files for the mcp-aside-devtools skill."
-version: 1.1.2.0
+version: 1.1.3.0
 ---
 
 # MCP Aside Devtools: Manual Testing Playbook
@@ -107,7 +107,7 @@ This playbook provides deterministic scenarios across the operator categories pl
 
 - **Wave 1 (read-only CLI)**: ASD-001 install/version, ASD-002 help fixture, ASD-003 account status, ASD-027 site skills browse, ASD-029 host list and status, ASD-030 memory and history search.
 - **Wave 2 (browser lanes)**: ASD-004 direct task, ASD-005 session continuation, ASD-022 session inspect and stop, ASD-023 JSON result shape, ASD-006 REPL open tab, ASD-007 screenshot artifact, ASD-028 Sub-profile. Use a single writer and run this wave sequentially on one profile.
-- **Wave 3 (MCP transport)**: ASD-008 handshake, ASD-009 tools/list discovery, ASD-010 profile binding, ASD-011 Code Mode discovery (needs a code_mode session, and SKIP is valid without one), ASD-024 four-tool inventory, ASD-025 memory-mode discovery.
+- **Wave 3 (MCP transport)**: ASD-008 handshake, ASD-009 tools/list discovery, ASD-010 profile binding, ASD-011 Code Mode discovery (needs a code_mode session, and SKIP is valid without one), ASD-024 four-tool inventory, ASD-025 memory-mode discovery, ASD-031 headless signed-in run (needs a code_mode session and the Aside app, and SKIP is valid without them).
 - **Wave 4 (guarded probes)**: ASD-012 console probe, ASD-013 network probe. A fail-closed outcome is a valid PASS.
 - **Wave 4b (DevTools parity)**: ASD-016 DOM query, ASD-017 screenshot+PDF, ASD-018 console+network capture, ASD-019 cookies+storage, ASD-020 performance timing, ASD-021 navigation+multi-tab, ASD-026 console log capture. All need a bound authorized session, so they are SKIP-valid without one. Use a single writer per profile and run this wave sequentially.
 - **Wave 5 (failure injection)**: ASD-014 missing binary, ASD-015 dead MCP process. Run this wave last and verify no leaked processes after.
@@ -304,7 +304,7 @@ Expected signals: Step 1: `aside guide repl` runs once. Step 2: one `aside repl 
 
 ## 10. MCP TRANSPORT
 
-This category covers 6 scenario summaries while the linked feature files remain the canonical execution contract.
+This category covers 7 scenario summaries while the linked feature files remain the canonical execution contract.
 
 ### ASD-008 | MCP stdio handshake
 
@@ -383,6 +383,19 @@ Expected signals: Step 1: `aside --version` prints a 2.x build. Step 2: `initial
 
 #### Test Execution
 > **Feature File:** [ASD-025](mcp-transport/memory-mode-discovery.md)
+
+### ASD-031 | Headless signed-in run
+
+#### Description
+Verify a headless copy of the Aside profile, started with `headless-profile.sh start --browser aside`, opens a page the operator is signed in to as signed in through `chrome_devtools_headless`, with no window on any screen, and that `stop` ends it.
+
+#### Scenario Contract
+Prompt summary: Start the headless Aside copy, read a signed-in page through chrome_devtools_headless in Code Mode, confirm the signed-in marker and that no window opened, then stop the copy. Return a concise user-facing pass/fail verdict with the main reason.
+
+Expected signals: Step 1: the start JSON carries `"state":"running"` and `"browserUrl":"http://127.0.0.1:9333"`. Step 2: the chain returns page text with no `[ERROR] Code execution failed` line. Step 3: a signed-in marker is present and no window opened. Step 4: `stop` exits 0. One run on 2026-12-16 opened a ClickUp task page signed in with no window.
+
+#### Test Execution
+> **Feature File:** [ASD-031](mcp-transport/headless-signed-in-run.md)
 
 ---
 
@@ -594,6 +607,7 @@ Routing-recall contracts validate that the ROUTER.md Smart Router's intent model
 - ASD-011: [Code Mode discovery](mcp-transport/code-mode-discovery.md)
 - ASD-024: [Four-tool default inventory](mcp-transport/four-tool-inventory.md)
 - ASD-025: [Memory-mode discovery](mcp-transport/memory-mode-discovery.md)
+- ASD-031: [Headless signed-in run](mcp-transport/headless-signed-in-run.md)
 
 ### PROBES AND GAPS
 

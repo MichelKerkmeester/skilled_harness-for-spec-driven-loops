@@ -7,7 +7,7 @@ trigger_phrases:
   - "aside cli"
   - "aside mcp"
   - "browser agent task"
-version: 2.0.1.0
+version: 2.0.2.0
 ---
 
 # mcp-aside-devtools
@@ -47,6 +47,7 @@ Browser work arrives in two shapes. A goal such as sign in and download wants an
 | **Read-only memory and history** | `aside memory search`, `list`, `show` and `path`, plus `aside history search` and `read`. Both groups are read-only, and history returns results only while Context Awareness is on |
 | **MCP composition path** | four tools over local stdio (`exec`, `repl`, `browser_profiles`, `memory_search`) for chaining browser work with other Code Mode tools |
 | **DevTools parity** | DOM read through `snapshot(page)`, screenshot and PDF through the `page` API, and navigation through `openTab(url)`. Console lines come from `page.console.logs()`, because `page.on('console')` throws. Network events arrive through `page.on('request')` and `page.on('response')`. There is no native HAR export |
+| **Headless signed-in runs** | a headless copy of the Aside profile with every login, started by `headless-profile.sh start --browser aside` and driven through the `chrome_devtools_headless` manual, so signed-in work opens no window. Aside memory, history and Vault autofill stay in the app |
 
 ---
 

@@ -189,7 +189,7 @@
     ],
     "causal_summary": "Every change from phases 1 to 3 sits uncommitted in the scratch clone, so no Skilled user and no AI System can use it",
     "created_at": "2026-12-16T11:29:59Z",
-    "last_save_at": "2026-12-16T12:05:42.917Z",
+    "last_save_at": "2026-12-16T15:39:48.517Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -199,10 +199,10 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:16b12787267b1bb655742212bdb3be54b01be13c4d75f0af3049595c47a1b1b2",
+    "source_fingerprint": "sha256:9e4560b2db562a91ecb95cdac6ddc6f5b2ccd66d1b2d8406ca2b98b3be1943bb",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "464b6b5d14dbf9297d938b7c455af65f2a3fb7c2656e1671f0b384a7810de871",
+      "spec.md": "3f25604546d7c8b3d6bca019ebdc0a6f3e07d70ec551f928835831b05a67525f",
       "plan.md": "24afc7fb4989e752c3c7d71891c3e72fb246826827a64e02c6c9b0fd8e369ff6",
       "tasks.md": "36cf985017eeb7bcf4533c8d6cab893c008a923fc83adb430229405f789cf777",
       "implementation-summary.md": "ae77a4bc7b01abe179f5bf150ac968ad0b044551fc94174123566d1b5c5e28b7"

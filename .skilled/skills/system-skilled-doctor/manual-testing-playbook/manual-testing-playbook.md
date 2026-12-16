@@ -7,7 +7,7 @@ trigger_phrases:
   - "doctor commands manual testing playbook"
 importance_tier: "important"
 contextType: "general"
-version: 1.1.7.0
+version: 1.1.8.0
 ---
 
 # system-skilled-doctor Manual Testing Playbook
@@ -401,7 +401,7 @@ Gets the ordered steps that put Skilled into a project repo. One row covers the 
 
 ### 10.8 `/doctor:mcp`
 
-Installs or debugs Code Mode, its UTCP configuration and runtime registration. Two rows stop before any workflow loads and run in any working copy; the other three need the shipped tree.
+Installs or debugs Code Mode, its UTCP configuration and runtime registration. Two rows stop before any workflow loads and run in any working copy; the other four need the shipped tree.
 
 | ID | Scenario | Scenario File |
 |---|---|---|
@@ -410,6 +410,7 @@ Installs or debugs Code Mode, its UTCP configuration and runtime registration. T
 | DOC-377 | Doctor mcp debug fix | [DOC-377](doctor-commands/doctor-mcp-debug-fix.md) |
 | DOC-378 | Doctor mcp target menu | [DOC-378](doctor-commands/doctor-mcp-target-menu.md) |
 | DOC-380 | Doctor mcp unknown flag | [DOC-380](doctor-commands/doctor-mcp-unknown-flag.md) |
+| DOC-413 | Doctor mcp Peekaboo check | [DOC-413](doctor-commands/doctor-mcp-peekaboo.md) |
 
 ### 10.9 `/doctor:overlay`
 
@@ -553,7 +554,7 @@ Feature catalogs stay with the skill that owns the engine or capability a comman
 
 ### Numbering
 
-- DOC numbers run in one shared series across every doctor scenario. DOC-407 to DOC-410 and DOC-412 are conversation companions, DOC-411 is the setting-change routing probe, and the next free number is DOC-413.
+- DOC numbers run in one shared series across every doctor scenario. DOC-407 to DOC-410 and DOC-412 are conversation companions, DOC-411 is the setting-change routing probe, and the next free number is DOC-414.
 - The two `/doctor:helper` scenarios were renumbered: DOC-393 is now DOC-400 and DOC-394 is now DOC-401. `/doctor:ci scaffold` and `/doctor:ci toggle` already held those two numbers in the same series, and those rows keep them. No other ID moved.
 - `/doctor:ci scaffold` and `/doctor:ci toggle` were listed as unscripted in the older skill READMEs; they now have DOC-393 and DOC-394.
 

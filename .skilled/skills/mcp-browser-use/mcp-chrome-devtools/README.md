@@ -7,7 +7,7 @@ trigger_phrases:
   - "bdg"
   - "screenshot"
   - "browser automation"
-version: 1.0.27.0
+version: 1.0.28.0
 ---
 
 # mcp-chrome-devtools
@@ -92,6 +92,7 @@ Expected:
 chrome_devtools_1
 chrome_devtools_live
 chrome_devtools_2
+chrome_devtools_headless
 ```
 
 Then run browser work inside a `call_tool_chain()` block:
@@ -163,7 +164,7 @@ The counts and names come from the protocol schema bundled with `browser-debugge
 
 ### The MCP path
 
-Each manual launches the same server through `npx`. `chrome_devtools_1` and `chrome_devtools_2` pass `--isolated=true`, so each starts its own browser with its own cookie and storage state. That is what makes parallel work possible. `chrome_devtools_live` passes `--autoConnect` and attaches to the Chrome you already have open, which is the only manual that reaches a signed-in page.
+Each manual launches the same server through `npx`. `chrome_devtools_1` and `chrome_devtools_2` pass `--isolated=true`, so each starts its own browser with its own cookie and storage state. That is what makes parallel work possible. `chrome_devtools_live` passes `--autoConnect` and attaches to the Chrome you already have open. `chrome_devtools_headless` passes `--browserUrl http://127.0.0.1:9333` and drives the headless signed-in browser that the hub script `../shared/scripts/headless-profile.sh` starts, so signed-in work runs with no window. Those two are the manuals that reach a signed-in page.
 
 The server exposes 29 tools per instance. These names come from the packet's own files. Code Mode discovery settles any name you are unsure of.
 
@@ -226,7 +227,7 @@ The skill is not a cross-browser test framework. It drives Chromium-based browse
 
 ### Are both paths needed?
 
-No. The CLI covers inspection on its own and needs only the `bdg` binary. The MCP path needs Code Mode configured in `.utcp_config.json` with the manuals registered there. In this repository all three manuals are already registered.
+No. The CLI covers inspection on its own and needs only the `bdg` binary. The MCP path needs Code Mode configured in `.utcp_config.json` with the manuals registered there. In this repository all four manuals are already registered.
 
 ### When is the MCP path worth the extra tokens?
 
@@ -234,7 +235,7 @@ When browser work chains with other Code Mode tools or when two pages must be in
 
 ### Can I drive a page I am already signed in to?
 
-Only through `chrome_devtools_live`, which attaches to your open Chrome with `--autoConnect`. An isolated manual starts logged out on every run. Turn on remote debugging once at `chrome://inspect/#remote-debugging`, then open pages with `new_page({ url, background: true })` and close only the tab you opened.
+Through `chrome_devtools_live`, which attaches to your open Chrome with `--autoConnect`, or through `chrome_devtools_headless`, which drives a headless signed-in browser with no window. Start that browser first with `bash .skilled/skills/mcp-browser-use/shared/scripts/headless-profile.sh start --browser aside` or `--browser chrome`. An isolated manual starts logged out on every run. Turn on remote debugging once at `chrome://inspect/#remote-debugging`, then open pages with `new_page({ url, background: true })` and close only the tab you opened.
 
 ### Where does a capture end up?
 
@@ -248,7 +249,7 @@ Only through WSL. Native Windows shells are not supported. bdg 0.6.10 needs Node
 
 ## 7. VERIFICATION
 
-Run the checks from the repository root. The manual playbook runs 22 scenarios across 6 categories. The critical path is install and session start. A failed screenshot capture also blocks release.
+Run the checks from the repository root. The manual playbook runs 23 scenarios across 6 categories. The critical path is install and session start. A failed screenshot capture also blocks release.
 
 | Check | What a pass looks like |
 |---|---|
@@ -277,11 +278,11 @@ Expected: `✅ VALID` with `Total issues: 0`.
 | [`references/session-management.md`](./references/session-management.md) | Session lifecycle, retry and cleanup patterns |
 | [`references/troubleshooting.md`](./references/troubleshooting.md) | Error reference, diagnostic sequence and platform fixes |
 | [`feature-catalog/feature-catalog.md`](./feature-catalog/feature-catalog.md) | Inventory of 31 CLI and MCP features across 7 domains |
-| [`manual-testing-playbook/manual-testing-playbook.md`](./manual-testing-playbook/manual-testing-playbook.md) | The 22 manual scenarios that validate the skill's surface |
+| [`manual-testing-playbook/manual-testing-playbook.md`](./manual-testing-playbook/manual-testing-playbook.md) | The 23 manual scenarios that validate the skill's surface |
 | [`examples/README.md`](./examples/README.md) | Guide to the three example scripts and their CI use |
 | [`scripts/README.md`](./scripts/README.md) | What the install and diagnostic scripts change and print |
 | [`scripts/install.sh`](./scripts/install.sh) | Installer for `bdg` with Chrome detection |
 | [`scripts/doctor.sh`](./scripts/doctor.sh) | Read-only environment diagnostics |
 | [`mcp-servers/bdg-cli/README.md`](./mcp-servers/bdg-cli/README.md) | Install pointer for the `bdg` CLI, nothing vendored |
 | [`mcp-servers/chrome-devtools-mcp/README.md`](./mcp-servers/chrome-devtools-mcp/README.md) | The Code Mode server behind the manuals |
-| [`assets/utcp-chrome-devtools-manuals.md`](./assets/utcp-chrome-devtools-manuals.md) | Snapshot of the three registered manual entries |
+| [`assets/utcp-chrome-devtools-manuals.md`](./assets/utcp-chrome-devtools-manuals.md) | Snapshot of the four registered manual entries |

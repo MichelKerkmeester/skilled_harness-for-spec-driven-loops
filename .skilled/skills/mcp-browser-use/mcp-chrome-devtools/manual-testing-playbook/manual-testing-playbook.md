@@ -1,7 +1,7 @@
 ---
 title: "MCP Chrome DevTools: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, integrated review/orchestration guidance, execution expectations, and per-feature validation files for the mcp-chrome-devtools skill."
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # MCP Chrome DevTools: Manual Testing Playbook
@@ -291,7 +291,7 @@ Expected signals: Step 1: `bdg network har /tmp/bdg.har` exits 0; Step 2: file `
 
 ## 11. MCP PARALLEL INSTANCES
 
-This category covers 5 scenario summaries while the linked feature files remain the canonical execution contract. All scenarios in this category invoke Chrome via Code Mode and require the manual-namespace contract from CM-005..CM-007 to hold.
+This category covers 6 scenario summaries while the linked feature files remain the canonical execution contract. All scenarios in this category invoke Chrome via Code Mode and require the manual-namespace contract from CM-005..CM-007 to hold.
 
 ### BDG-014 | chrome_devtools_1 navigate via Code Mode
 
@@ -357,6 +357,19 @@ Expected signals: Step 1: cookie set in instance 1 via `evaluate_script` succeed
 
 #### Test Execution
 > **Feature File:** [BDG-018](../manual-testing-playbook/mcp-parallel-instances/page-context-isolation.md)
+
+### BDG-023 | Headless signed-in instance
+
+#### Description
+Verify `chrome_devtools_headless` drives the headless signed-in browser that `headless-profile.sh` starts, with no window and a clean stop.
+
+#### Scenario Contract
+Prompt summary: As a manual-testing orchestrator, start the headless signed-in browser with headless-profile.sh, then navigate chrome_devtools_headless to a site the operator is signed in to through Code Mode. Verify the page shows a signed-in marker and that no browser window opened. Stop the browser afterwards. Return a concise user-facing pass/fail verdict with the main reason.
+
+Expected signals: Step 1: the start JSON reports `running` on `http://127.0.0.1:9333`. Step 2: the chain returns the signed-in marker with no `[ERROR] Code execution failed` log line. Step 3: no window appears. Step 4: `stop` exits 0 and leaves no pid file.
+
+#### Test Execution
+> **Feature File:** [BDG-023](../manual-testing-playbook/mcp-parallel-instances/headless-instance.md)
 
 ---
 
@@ -424,8 +437,9 @@ Expected signals: Step 1: pre-session Chrome count baseline; Step 2: post-sessio
 |---|---|---|
 | `bdg --version` (built-in) | Install verification | BDG-001 |
 | Chrome DevTools Protocol catalog (live) | Domain + method discovery | BDG-005..BDG-007 |
+| `shared/scripts/tests/headless-profile.test.sh` | Headless signed-in browser script against a fake browser | BDG-023 |
 
-> Note: most Chrome DevTools behavior is exercised end-to-end through the live browser, not through dedicated unit tests. The playbook scenarios serve as the primary regression surface. Cross-skill scenarios (BDG-014..BDG-018) depend on the CM playbook for the manual-namespace and `call_tool_chain` contracts.
+> Note: most Chrome DevTools behavior is exercised end-to-end through the live browser, not through dedicated unit tests. The playbook scenarios serve as the primary regression surface. Cross-skill scenarios (BDG-014..BDG-018 and BDG-023) depend on the CM playbook for the manual-namespace and `call_tool_chain` contracts.
 
 ---
 
@@ -463,6 +477,7 @@ Expected signals: Step 1: pre-session Chrome count baseline; Step 2: post-sessio
 - BDG-016: [Close + select page](../manual-testing-playbook/mcp-parallel-instances/close-and-select-page.md)
 - BDG-017: [Multi-tab same instance](../manual-testing-playbook/mcp-parallel-instances/multi-tab-same-instance.md)
 - BDG-018: [Page-context isolation cross-instance](../manual-testing-playbook/mcp-parallel-instances/page-context-isolation.md)
+- BDG-023: [Headless signed-in instance](../manual-testing-playbook/mcp-parallel-instances/headless-instance.md)
 
 ### RECOVERY AND FAILURE
 

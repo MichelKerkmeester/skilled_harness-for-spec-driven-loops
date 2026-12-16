@@ -4,6 +4,7 @@
       "leaves": [
         "assets/config-template.md",
         "assets/env-template.md",
+        "manual-testing-playbook/clickup-and-chrome-via-cm/chrome-headless-manual.md",
         "manual-testing-playbook/clickup-and-chrome-via-cm/chrome-navigate-screenshot.md",
         "manual-testing-playbook/clickup-and-chrome-via-cm/clickup-create-read-delete.md",
         "manual-testing-playbook/clickup-and-chrome-via-cm/sibling-pair-handover.md",
@@ -32,6 +33,7 @@
         "manual-testing-playbook/third-party-via-cm/github-list-user-repos.md",
         "manual-testing-playbook/third-party-via-cm/myservice-list-sites.md",
         "manual-testing-playbook/third-party-via-cm/notion-search-workspace.md",
+        "manual-testing-playbook/third-party-via-cm/peekaboo-permissions-check.md",
         "references/architecture.md",
         "references/configuration.md",
         "references/naming-convention.md",

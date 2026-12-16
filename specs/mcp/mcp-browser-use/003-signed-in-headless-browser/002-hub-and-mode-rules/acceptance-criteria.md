@@ -57,13 +57,13 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver |
 |-------|-----|---------------------|--------------|--------|--------|
-| AC-001 | REQ-001 | Given the hub `SKILL.md`, When it is searched, Then the subsection, the capability row and the NEVER rule are present | `tasks.md` T003 | Met | - |
-| AC-002 | REQ-002 | Given each mode `SKILL.md`, When it is searched, Then its no-window section is present | `tasks.md` T006, T007 and T008 | Met | - |
-| AC-003 | REQ-003 | Given the hub, When `parent-skill-check.cjs` runs, Then it prints `OK: parent-skill-check` | `tasks.md` T011 | Met | - |
-| AC-004 | REQ-004 | Given the version change, When admission and freshness run, Then they print pass and `"fresh":true` | `tasks.md` T010 and T012 | Met | - |
-| AC-005 | REQ-005 | Given the hub, When the drift check runs, Then it prints `Findings: 0` | `tasks.md` T013 | Met | - |
-| AC-006 | REQ-006 | Given each changed doc, When `validate_document.py --blocking-only` runs, Then it prints `Total issues: 0`, and each SKILL.md is under 5000 words | `tasks.md` T014 | Met | - |
-| AC-007 | REQ-007 | Given the four changelog entries, When `check_changelog_shape.py` runs, Then each prints PASS | `tasks.md` T009 | Met | - |
+| AC-001 | REQ-001 | Given the hub `SKILL.md`, When it is searched, Then the subsection, the capability row and the NEVER rule are present | `tasks.md` T003. Recorded at tasks.md:48 | Met | - |
+| AC-002 | REQ-002 | Given each mode `SKILL.md`, When it is searched, Then its no-window section is present | `tasks.md` T006, T007 and T008. Recorded at tasks.md:51, tasks.md:52 and tasks.md:53 | Met | - |
+| AC-003 | REQ-003 | Given the hub, When `parent-skill-check.cjs` runs, Then it prints `OK: parent-skill-check` | `tasks.md` T011. Recorded at tasks.md:64 | Met | - |
+| AC-004 | REQ-004 | Given the version change, When admission and freshness run, Then they print pass and `"fresh":true` | `tasks.md` T010 and T012. Recorded at tasks.md:55 and tasks.md:65 | Met | - |
+| AC-005 | REQ-005 | Given the hub, When the drift check runs, Then it prints `Findings: 0` | `tasks.md` T013. Recorded at tasks.md:66 | Met | - |
+| AC-006 | REQ-006 | Given each changed doc, When `validate_document.py --blocking-only` runs, Then it prints `Total issues: 0`, and each SKILL.md is under 5000 words | `tasks.md` T014. Recorded at tasks.md:67 | Met | - |
+| AC-007 | REQ-007 | Given the four changelog entries, When `check_changelog_shape.py` runs, Then each prints PASS | `tasks.md` T009. Recorded at tasks.md:54 | Met | - |
 <!-- /ANCHOR:criteria -->
 
 ---

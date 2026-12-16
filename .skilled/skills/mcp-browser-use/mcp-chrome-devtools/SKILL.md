@@ -2,7 +2,7 @@
 name: mcp-chrome-devtools
 description: "Chrome DevTools orchestrator: routes between bdg CLI (fast, token-efficient) and Code Mode MCP (multi-tool integration)."
 allowed-tools: [Bash, Edit, Glob, Grep, mcp__code_mode__call_tool_chain, Read, Write]
-version: 1.0.30.0
+version: 1.0.31.0
 ---
 
 # Chrome DevTools Orchestrator - CLI + MCP Integration
@@ -226,7 +226,7 @@ In shell scripts, install a trap so `bdg stop 2>&1` runs on exit.
 
 The router discovers Markdown resources dynamically from `references/` and `assets/` when those directories exist.
 This skill currently routes over the flat reference set: `references/cdp-patterns.md`, `references/session-management.md` and `references/troubleshooting.md`.
-The asset [`assets/utcp-chrome-devtools-manuals.md`](assets/utcp-chrome-devtools-manuals.md) is the registered-state snapshot of the `chrome_devtools_1` and `chrome_devtools_2` Code Mode manuals. Check `.utcp_config.json` first and add only the entries it lacks.
+The asset [`assets/utcp-chrome-devtools-manuals.md`](assets/utcp-chrome-devtools-manuals.md) is the registered-state snapshot of the `chrome_devtools_1`, `chrome_devtools_2`, `chrome_devtools_live` and `chrome_devtools_headless` Code Mode manuals. Check `.utcp_config.json` first and add only the entries it lacks.
 
 Scripts: `scripts/install.sh` and `scripts/doctor.sh`, both documented in `scripts/README.md`.
 

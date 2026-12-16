@@ -59,11 +59,28 @@ LOG_FILE=""
 # ───────────────────────────────────────────────────────────────
 # 2. OUTPUT HELPERS
 # ───────────────────────────────────────────────────────────────
+# Paths come from the environment and may hold any byte, so every control
+# character is escaped, not only the quote and the backslash.
 json_escape() {
-    local str="$1"
-    str="${str//\\/\\\\}"
-    str="${str//\"/\\\"}"
-    printf '%s' "$str"
+    local str="$1" out="" char code i
+    for (( i = 0; i < ${#str}; i++ )); do
+        char="${str:i:1}"
+        case "$char" in
+            "\\") out+="\\\\" ;;
+            '"') out+='\"' ;;
+            $'\n') out+='\n' ;;
+            $'\r') out+='\r' ;;
+            $'\t') out+='\t' ;;
+            *)
+                printf -v code '%d' "'$char"
+                if (( code >= 0 && code < 32 )); then
+                    printf -v char '\\u%04x' "$code"
+                fi
+                out+="$char"
+                ;;
+        esac
+    done
+    printf '%s' "$out"
 }
 
 # Prints the result as text or as one JSON object. Arguments: state, message.
@@ -92,6 +109,12 @@ usage() {
 # ───────────────────────────────────────────────────────────────
 # 3. ARGUMENTS
 # ───────────────────────────────────────────────────────────────
+# A missing option value is a usage error, so it exits 2 like every other
+# one. Arguments: the option, the number of words left including it.
+need_value() {
+    [[ "$2" -ge 2 ]] || die "$1 needs a value" 2
+}
+
 parse_args() {
     [[ $# -gt 0 ]] || { usage; exit 2; }
     case "$1" in -h|--help) usage; exit 0 ;; esac
@@ -99,18 +122,20 @@ parse_args() {
     shift
     while [[ $# -gt 0 ]]; do
         case "$1" in
-            --browser) BROWSER="${2:?--browser needs a value}"; shift 2 ;;
-            --profile) PROFILE="${2:?--profile needs a value}"; shift 2 ;;
-            --source-dir) SOURCE_DIR="${2:?--source-dir needs a value}"; shift 2 ;;
-            --binary) BINARY="${2:?--binary needs a value}"; shift 2 ;;
-            --port) PORT="${2:?--port needs a value}"; shift 2 ;;
-            --url) LOGIN_URL="${2:?--url needs a value}"; shift 2 ;;
+            --browser) need_value "$1" "$#"; BROWSER="$2"; shift 2 ;;
+            --profile) need_value "$1" "$#"; PROFILE="$2"; shift 2 ;;
+            --source-dir) need_value "$1" "$#"; SOURCE_DIR="$2"; shift 2 ;;
+            --binary) need_value "$1" "$#"; BINARY="$2"; shift 2 ;;
+            --port) need_value "$1" "$#"; PORT="$2"; shift 2 ;;
+            --url) need_value "$1" "$#"; LOGIN_URL="$2"; shift 2 ;;
             --json) JSON_MODE=true; shift ;;
             -h|--help) usage; exit 0 ;;
             *) die "unknown option: $1" 2 ;;
         esac
     done
-    [[ "$PORT" =~ ^[0-9]+$ ]] || die "--port must be a number" 2
+    if [[ ! "$PORT" =~ ^[1-9][0-9]{0,4}$ ]] || (( PORT > 65535 )); then
+        die "--port must be a port number from 1 to 65535" 2
+    fi
     case "$COMMAND" in
         start|status|stop|refresh|login|wipe) ;;
         *) die "unknown command: $COMMAND" 2 ;;
@@ -148,11 +173,15 @@ resolve_browser() {
 # ───────────────────────────────────────────────────────────────
 # The pid file holds "<pid> <port>", so a browser on another port is never
 # mistaken for this one. Sets RUNNING_PORT when the recorded pid is alive.
+# After a crash or a reboot the recorded pid can belong to an unrelated
+# process, so a pid only counts when its command line names this data folder.
 running_pid() {
-    local pid recorded_port
+    local pid recorded_port command_line
     [[ -f "$PID_FILE" ]] || return 1
     read -r pid recorded_port <"$PID_FILE" || true
     [[ "$pid" =~ ^[0-9]+$ ]] && kill -0 "$pid" 2>/dev/null || return 1
+    command_line="$(ps -ww -p "$pid" -o command= 2>/dev/null || true)"
+    [[ "$command_line" == *"--user-data-dir=$DATA_DIR"* ]] || return 1
     RUNNING_PORT="${recorded_port:-$PORT}"
     printf '%s' "$pid"
 }
@@ -251,8 +280,15 @@ cmd_start() {
         about:blank >"$LOG_FILE" 2>&1 &
     printf '%s %s\n' "$!" "$PORT" >"$PID_FILE"
     while ! port_answers; do
-        running_pid >/dev/null || die "browser exited during startup; see $LOG_FILE"
-        [[ $waited -lt $STARTUP_WAIT_SECONDS ]] || die "debug port $PORT did not answer within ${STARTUP_WAIT_SECONDS}s"
+        if ! running_pid >/dev/null; then
+            rm -f "$PID_FILE"
+            die "browser exited during startup; see $LOG_FILE"
+        fi
+        # A browser that never answers would otherwise keep running unseen.
+        if [[ $waited -ge $STARTUP_WAIT_SECONDS ]]; then
+            stop_browser
+            die "debug port $PORT did not answer within ${STARTUP_WAIT_SECONDS}s; see $LOG_FILE"
+        fi
         sleep 1
         waited=$((waited + 1))
     done
@@ -281,7 +317,9 @@ cmd_login() {
     [[ -x "$BINARY" ]] || die "browser binary not found: $BINARY"
     stop_browser
     ensure_data_dir
-    "$BINARY" --user-data-dir="$DATA_DIR" --no-first-run --no-default-browser-check "$LOGIN_URL" >"$LOG_FILE" 2>&1 || true
+    local status=0
+    "$BINARY" --user-data-dir="$DATA_DIR" --no-first-run --no-default-browser-check "$LOGIN_URL" >"$LOG_FILE" 2>&1 || status=$?
+    [[ "$status" -eq 0 ]] || die "login browser exited with status $status; see $LOG_FILE"
     report stopped "login window closed; start runs this profile headless"
 }
 

@@ -5,7 +5,7 @@ trigger_phrases:
   - "lighthouse audit"
   - "performance trace"
   - "core web vitals"
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # Lighthouse and Performance Trace (MCP)
@@ -37,7 +37,7 @@ Call the tools through `call_tool_chain()` with the manual namespace, for exampl
 | File | Layer | Role |
 |------|-------|------|
 | `SKILL.md` | MCP | Lane choice: the CLI first, the MCP for capabilities the CLI does not ship |
-| `assets/utcp-chrome-devtools-manuals.md` | Config | Registered `chrome_devtools_1`, `chrome_devtools_2` and `chrome_devtools_live` manuals |
+| `assets/utcp-chrome-devtools-manuals.md` | Config | Registered `chrome_devtools_1`, `chrome_devtools_2`, `chrome_devtools_live` and `chrome_devtools_headless` manuals |
 | `../mcp-aside-devtools/references/discovery-fixture-2026-07-16.json` | Evidence | A `list_tools()` snapshot that lists `lighthouse_audit` and the three trace tools |
 
 ### Validation And Tests

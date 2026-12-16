@@ -1,0 +1,219 @@
+{
+  "schema_version": 1,
+  "packet_id": "mcp/mcp-browser-use/003-signed-in-headless-browser/005-alignment-fixes",
+  "spec_folder": "mcp/mcp-browser-use/003-signed-in-headless-browser/005-alignment-fixes",
+  "parent_id": "mcp/mcp-browser-use/003-signed-in-headless-browser",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "alignment fixes",
+      "phase 5 alignment fixes",
+      "headless browser alignment fixes",
+      "alignment fixes plan",
+      "alignment fixes tasks",
+      "alignment fixes acceptance criteria",
+      "alignment fixes implementation summary"
+    ],
+    "key_topics": [
+      "alignment",
+      "phase",
+      "headless",
+      "browser",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "implementation",
+      "summary",
+      "route",
+      "shipped"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      ".skilled/skills/mcp-browser-use/shared/scripts/headless-profile.sh",
+      ".skilled/skills/mcp-browser-use/shared/scripts/tests/headless-profile.test.sh",
+      ".skilled/commands/doctor/scripts/mcp-doctor.sh",
+      ".skilled/changelog/skilled/v4.2.2.0.md",
+      ".skilled/commands/doctor/assets/doctor-mcp-debug.yaml",
+      "scratch/checkpoint-20261216T1520.patch"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "headless-profile.sh",
+        "kind": "script",
+        "path": ".skilled/skills/mcp-browser-use/shared/scripts/headless-profile.sh",
+        "source": "derived"
+      },
+      {
+        "name": "headless-profile.test.sh",
+        "kind": "script",
+        "path": ".skilled/skills/mcp-browser-use/shared/scripts/tests/headless-profile.test.sh",
+        "source": "derived"
+      },
+      {
+        "name": "mcp-doctor.sh",
+        "kind": "script",
+        "path": ".skilled/commands/doctor/scripts/mcp-doctor.sh",
+        "source": "derived"
+      },
+      {
+        "name": "v4.2.2.0.md",
+        "kind": "doc",
+        "path": ".skilled/changelog/skilled/v4.2.2.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "doctor-mcp-debug.yaml",
+        "kind": "config",
+        "path": ".skilled/commands/doctor/assets/doctor-mcp-debug.yaml",
+        "source": "derived"
+      },
+      {
+        "name": "checkpoint-20261216T1520.patch",
+        "kind": "file",
+        "path": "scratch/checkpoint-20261216T1520.patch",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Progress",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Fix",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Fix",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Data Flow",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The headless route shipped with failure paths that exit 0 or leave a browser running, and with no automated test",
+    "created_at": "2026-12-16T15:06:05Z",
+    "last_save_at": "2026-12-16T15:49:49.961Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:e06462b05dc863dec1bb52585f112d3238effbf3bb50c5ed836fd2e6c52a7892",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "4610159e3408c15ff6af0f15d7f68da22612264dd38d5a3982c61a4c90d2ae85",
+      "plan.md": "02b085296ec2fcb9c55f75540c4fc7e37b9be664234cb749bf24566eea9b4a34",
+      "tasks.md": "2f7c1ec56ca4bec3378733700737b4af9efff14e0c97304a60c59642277b0964",
+      "implementation-summary.md": "f3601bfeb62b8e73187e9248f5267a06318cb52066d2bfb58df25e02613fb2cc"
+    },
+    "last_active_at": null
+  }
+}

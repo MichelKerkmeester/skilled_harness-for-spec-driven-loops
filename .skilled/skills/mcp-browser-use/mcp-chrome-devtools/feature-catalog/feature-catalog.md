@@ -1,7 +1,7 @@
 ---
 title: "mcp-chrome-devtools: Feature Catalog"
 description: "Unified feature inventory for the mcp-chrome-devtools skill: the bdg CLI (primary, 300+ CDP methods across 53 domains) and the Chrome DevTools MCP via Code Mode (fallback, 29 exposed tools, dual isolated instances plus a live instance in the user's own Chrome)."
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # mcp-chrome-devtools: Feature Catalog
@@ -15,9 +15,9 @@ Complete feature inventory for both approaches in the mcp-chrome-devtools skill.
 The mcp-chrome-devtools skill routes browser debugging between two complementary approaches:
 
 - **bdg CLI** (`npm install -g browser-debugger-cli@0.6.10`) — the primary surface. Direct, fast, token-efficient terminal access to the Chrome DevTools Protocol: 300+ CDP methods across 53 domains, self-documenting via `--list` / `--describe` / `--search`, Unix-pipe composable. One global session lifecycle (`bdg <url>` / `bdg status` / `bdg stop`) with no session selector, so sessions run sequentially.
-- **Chrome DevTools MCP via Code Mode**: the fallback for multi-tool integration and parallel browsers. Two isolated manuals (`chrome_devtools_1`, `chrome_devtools_2`) are registered in `.utcp_config.json`, each launching `chrome-devtools-mcp` over stdio via `npx` with `--isolated=true`, invoked through `call_tool_chain()` with the naming `{instance}.{instance}_{tool_name}`. A third manual, `chrome_devtools_live`, runs with `--autoConnect` and attaches to the user's own Chrome for signed-in work.
+- **Chrome DevTools MCP via Code Mode**: the fallback for multi-tool integration and parallel browsers. Two isolated manuals (`chrome_devtools_1`, `chrome_devtools_2`) are registered in `.utcp_config.json`, each launching `chrome-devtools-mcp` over stdio via `npx` with `--isolated=true`, invoked through `call_tool_chain()` with the naming `{instance}.{instance}_{tool_name}`. A third manual, `chrome_devtools_live`, runs with `--autoConnect` and attaches to the user's own Chrome for signed-in work. A fourth, `chrome_devtools_headless`, runs with `--browserUrl http://127.0.0.1:9333` and drives the headless signed-in browser that the hub script `shared/scripts/headless-profile.sh` starts, so signed-in work runs with no window.
 
-> **Verification note.** MCP tool names are a subset of CDP (29 exposed tools from `tools/list` on the pinned chrome-devtools-mcp@0.26.0) and must be confirmed with Code Mode discovery (`list_tools()` / `tool_info()`) before invocation — never guess a tool name. The registered-state snapshot of all three manuals lives in `../assets/utcp-chrome-devtools-manuals.md`.
+> **Verification note.** MCP tool names are a subset of CDP (29 exposed tools from `tools/list` on the pinned chrome-devtools-mcp@0.26.0) and must be confirmed with Code Mode discovery (`list_tools()` / `tool_info()`) before invocation — never guess a tool name. The registered-state snapshot of all four manuals lives in `../assets/utcp-chrome-devtools-manuals.md`.
 
 Routing is **capability-based**: prefer the CLI when it fits (SKILL.md Rule "Check CLI availability first"), and use MCP when browser work must chain with other Code Mode tools or run in parallel isolated instances.
 
@@ -26,7 +26,7 @@ Routing is **capability-based**: prefer the CLI when it fits (SKILL.md Rule "Che
 | CLI CDP surface | 300+ methods across 53 domains (self-discovered, never hardcoded) |
 | MCP exposed tools | 29 (via Code Mode; confirm names with discovery) |
 | CLI install | `npm install -g browser-debugger-cli@0.6.10` |
-| MCP manuals | `chrome_devtools_1` + `chrome_devtools_2` in `.utcp_config.json`, both `--isolated=true`, plus `chrome_devtools_live` with `--autoConnect` for signed-in work in the user's own Chrome |
+| MCP manuals | `chrome_devtools_1` + `chrome_devtools_2` in `.utcp_config.json`, both `--isolated=true`, plus `chrome_devtools_live` with `--autoConnect` for signed-in work in the user's own Chrome and `chrome_devtools_headless` with `--browserUrl` for signed-in work with no window |
 | MCP invocation | `chrome_devtools_N.chrome_devtools_N_<tool_name>` via `call_tool_chain()` |
 | Platforms | macOS and Linux native; Windows via WSL only |
 
@@ -133,7 +133,7 @@ See [`console-and-network/har-export.md`](console-and-network/har-export.md)
 
 ## 6. MCP PARALLEL INSTANCES
 
-7 features covering the Code Mode fallback: invocation contract, parallel isolated browsers, page management, isolation, cleanup, the live instance in the user's own Chrome, and the Lighthouse and performance-trace audits.
+8 features covering the Code Mode fallback: invocation contract, parallel isolated browsers, page management, isolation, cleanup, the live instance in the user's own Chrome, the headless signed-in instance, and the Lighthouse and performance-trace audits.
 
 ### Code Mode invocation
 `chrome_devtools_1.chrome_devtools_1_<tool>({ ... })` inside `call_tool_chain()` — the manual-namespace contract for all MCP browser operations.
@@ -164,6 +164,11 @@ See [`mcp-parallel-instances/session-cleanup.md`](mcp-parallel-instances/session
 `chrome_devtools_live` with `--autoConnect`: attaches to the user's own signed-in Chrome, opens background pages and closes only the page ID it opened.
 
 See [`mcp-parallel-instances/live-instance.md`](mcp-parallel-instances/live-instance.md)
+
+### Headless instance
+`chrome_devtools_headless` with `--browserUrl http://127.0.0.1:9333`: drives the headless signed-in browser that `headless-profile.sh` starts from a copy of the Aside profile or a dedicated Chrome agent profile, so signed-in work never touches a screen.
+
+See [`mcp-parallel-instances/headless-instance.md`](mcp-parallel-instances/headless-instance.md)
 
 ### Lighthouse and performance trace
 `lighthouse_audit` for accessibility, SEO and best-practice scores, which excludes performance, and `performance_start_trace` / `performance_stop_trace` / `performance_analyze_insight` for Core Web Vitals. MCP lane only: `bdg` ships no Lighthouse command.
@@ -237,7 +242,7 @@ See [`recovery-and-troubleshooting/cleanup-leak.md`](recovery-and-troubleshootin
 | Protocol Discovery | 4 |
 | DOM and Screenshot | 4 |
 | Console and Network | 3 |
-| MCP Parallel Instances | 7 |
+| MCP Parallel Instances | 8 |
 | Automation and Performance | 4 |
 | Recovery and Troubleshooting | 5 |
-| **TOTAL** | **31** |
+| **TOTAL** | **32** |

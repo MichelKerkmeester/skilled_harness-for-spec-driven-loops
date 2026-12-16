@@ -11,6 +11,11 @@
   },
   {
     "workflowMode": "mcp-code-mode",
+    "leafResourceId": "manual-testing-playbook/clickup-and-chrome-via-cm/chrome-headless-manual.md",
+    "diskPath": "manual-testing-playbook/clickup-and-chrome-via-cm/chrome-headless-manual.md"
+  },
+  {
+    "workflowMode": "mcp-code-mode",
     "leafResourceId": "manual-testing-playbook/clickup-and-chrome-via-cm/chrome-navigate-screenshot.md",
     "diskPath": "manual-testing-playbook/clickup-and-chrome-via-cm/chrome-navigate-screenshot.md"
   },
@@ -148,6 +153,11 @@
     "workflowMode": "mcp-code-mode",
     "leafResourceId": "manual-testing-playbook/third-party-via-cm/notion-search-workspace.md",
     "diskPath": "manual-testing-playbook/third-party-via-cm/notion-search-workspace.md"
+  },
+  {
+    "workflowMode": "mcp-code-mode",
+    "leafResourceId": "manual-testing-playbook/third-party-via-cm/peekaboo-permissions-check.md",
+    "diskPath": "manual-testing-playbook/third-party-via-cm/peekaboo-permissions-check.md"
   },
   {
     "workflowMode": "mcp-code-mode",

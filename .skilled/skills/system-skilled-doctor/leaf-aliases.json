@@ -151,6 +151,11 @@
   },
   {
     "workflowMode": "system-skilled-doctor",
+    "leafResourceId": "manual-testing-playbook/doctor-commands/doctor-mcp-peekaboo.md",
+    "diskPath": "manual-testing-playbook/doctor-commands/doctor-mcp-peekaboo.md"
+  },
+  {
+    "workflowMode": "system-skilled-doctor",
     "leafResourceId": "manual-testing-playbook/doctor-commands/doctor-mcp-target-menu.md",
     "diskPath": "manual-testing-playbook/doctor-commands/doctor-mcp-target-menu.md"
   },
