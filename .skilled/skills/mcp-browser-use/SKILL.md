@@ -2,7 +2,7 @@
 name: mcp-browser-use
 description: "Parent hub for three browser modes: Aside, Bladebro and Chrome DevTools. Routes by workflowMode through mode-registry.json."
 allowed-tools: [Read, Write, Edit, Bash, Glob, Grep, mcp__code_mode__call_tool_chain]
-version: 1.2.1.0
+version: 1.2.2.0
 metadata:
   family: mcp
 ---
@@ -43,6 +43,7 @@ Each mode owns a distinct band. A row marked **MCP lane only** runs through Code
 | Lighthouse audit | Not offered | Not offered | `lighthouse_audit`, **MCP lane only**; excludes performance |
 | Performance trace | Performance API timing only | Not offered | `performance_start_trace` / `performance_stop_trace` / `performance_analyze_insight`, **MCP lane only** |
 | Signed-in profile | Signed-in account by default, with a browser profile per run | Attach to, clone or profile the caller's browser | `chrome_devtools_live --autoConnect` |
+| Signed-in run with no window | A headless clone of the Aside profile, driven through `chrome_devtools_headless` | `rb` clone lane with `bladebro rb visible off`, Chrome profiles only | A headless Chrome agent profile, driven through `chrome_devtools_headless` or `bdg` |
 | Session control, memory and history | `aside session`, `aside memory` and `aside history`. Memory and history are read-only | Not offered | Not offered |
 | Stealth | Not offered | Stealth browsing | Not offered |
 
@@ -112,6 +113,21 @@ mcp-browser-use/
 
 The router is a static scorer and does not test the machine. The selected Aside mode runs `command -v aside` first. When that fails, or the Aside app is unreachable or signed out, the request goes to Bladebro. When Bladebro is unavailable too, it goes to Chrome DevTools. Say which mode took the request and why. A fallback never changes account, profile or permission mode without saying so.
 
+### Signed-in browsing that leaves the screens alone
+
+Agent browsing must not change any screen the user is looking at. Aside's agent and REPL work in the visible Aside app, and macOS refuses to move another app's window to a different Desktop while System Integrity Protection is on. So the route that keeps every screen still is a headless browser that is signed in. [`shared/scripts/headless-profile.sh`](shared/scripts/headless-profile.sh) starts one and prints the address a DevTools client connects to:
+
+```bash
+bash .skilled/skills/mcp-browser-use/shared/scripts/headless-profile.sh start --browser aside --json
+```
+
+- **Aside: clone model.** The script copies the real Aside profile with an instant APFS copy and runs it as `--headless=new` on `127.0.0.1:9333`. Every login the user has in Aside works at once. After the user signs in to a new site in Aside, `refresh` takes a fresh copy. The real profile is only read.
+- **Chrome: agent model.** Branded Chrome gives a copied data folder a different cookie key, so a copy arrives signed out. The script keeps a dedicated Chrome agent profile instead. The user runs `login --browser chrome --url <site>` once, signs in in the window it opens and closes it. Every later `start --browser chrome` runs that profile headless.
+- **Driving it.** The `chrome_devtools_headless` Code Mode manual runs `chrome-devtools-mcp --browserUrl http://127.0.0.1:9333`. `bdg --chrome-ws-url <page websocket>` works too. Bladebro cannot drive headless Aside, because Aside opens no page target that Bladebro's launcher accepts. Bladebro's own no-window route is its `rb` clone lane with `rb visible off`.
+- **Cleanup.** `stop` ends the browser and keeps the profile folder. `wipe` deletes it. Both folders hold live session cookies, so they live under a `0700` state folder outside every repository.
+
+`login` is the one command that shows a window, so only the user runs it. An agent never switches Desktops, moves the pointer or focuses a window to set up a browser. Peekaboo can do all three, so it stays out of browser setup. Its install and permission steps are in the `mcp-code-mode` INSTALL-GUIDE.
+
 ### Mode boundaries
 
 Each mode keeps its own safety contract in its packet. This hub does not restate those contracts, so a reader who needs a mode's rules opens that mode's `SKILL.md`.
@@ -126,6 +142,7 @@ Each mode keeps its own safety contract in its packet. This hub does not restate
 - Keep this hub thin. Command and tool behavior belongs in the nested packet.
 - Keep registry modes and router signal keys bidirectionally aligned.
 - Replay positive and negative routing cases whenever aliases or signal classes change.
+- Run signed-in work that should stay off the user's screens through the headless route above, and stop the headless browser when the task ends.
 
 ### NEVER
 
@@ -133,6 +150,7 @@ Each mode keeps its own safety contract in its packet. This hub does not restate
 - Never send Chrome-only work to Aside or Bladebro: raw CDP, Lighthouse, performance traces, HAR export and the user's own Chrome stay on Chrome DevTools.
 - Never fall back from Aside without running the availability check and naming the mode that took the request.
 - Never move `mcp-code-mode` into this hub.
+- Never switch the user's Desktop, move the pointer or focus a window to place an agent browser.
 
 ### ESCALATE IF
 

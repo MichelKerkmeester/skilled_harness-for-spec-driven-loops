@@ -1,6 +1,6 @@
 ---
 title: "Chrome DevTools Code Mode Manuals - registered-state snapshot"
-description: "Registered-state snapshot of the chrome_devtools_1, chrome_devtools_2 and chrome_devtools_live manual entries in .utcp_config.json, with the dual-manual-for-parallelism rationale. Verify, don't re-add."
+description: "Registered-state snapshot of the chrome_devtools_1, chrome_devtools_2, chrome_devtools_live and chrome_devtools_headless manual entries in .utcp_config.json, with the dual-manual-for-parallelism rationale. Verify, don't re-add."
 trigger_phrases:
   - "chrome devtools utcp config"
   - "chrome_devtools_1 manual"
@@ -9,7 +9,7 @@ trigger_phrases:
   - "chrome devtools code mode snapshot"
 importance_tier: normal
 contextType: implementation
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # Chrome DevTools Code Mode Manuals - registered-state snapshot
@@ -22,7 +22,7 @@ Registered-state snapshot of all three Chrome DevTools manual entries in the Ski
 
 ### Purpose
 
-The MCP fallback path of mcp-chrome-devtools runs through Code Mode: three manuals, `chrome_devtools_1`, `chrome_devtools_2` and `chrome_devtools_live`, each launching the `chrome-devtools-mcp` server over stdio via `npx`. This asset captures the exact registered entries so agents can verify the live config against a known-good snapshot instead of re-deriving (or worse, duplicating) them.
+The MCP fallback path of mcp-chrome-devtools runs through Code Mode: four manuals, `chrome_devtools_1`, `chrome_devtools_2`, `chrome_devtools_live` and `chrome_devtools_headless`, each launching the `chrome-devtools-mcp` server over stdio via `npx`. This asset captures the exact registered entries so agents can verify the live config against a known-good snapshot instead of re-deriving (or worse, duplicating) them.
 
 ### Usage
 
@@ -49,9 +49,9 @@ Per SKILL.md §3, the isolated instances use `--isolated=true` so each runs in i
 ## 2. REGISTERED ENTRIES (byte-true from .utcp_config.json)
 
 **Key points:**
-- All three entries are `call_template_type: "mcp"`, transport `stdio`, launched via `npx`.
+- All four entries are `call_template_type: "mcp"`, transport `stdio`, launched via `npx`.
 - The npm package is pinned (`chrome-devtools-mcp@0.26.0` as of this snapshot) — note that `INSTALL-GUIDE.md` §4 shows `chrome-devtools-mcp@latest` as the generic install snippet; the live registration pins the version. The live config wins.
-- `chrome_devtools_1` and `chrome_devtools_2` carry `--isolated=true` (the parallelism prerequisite). `chrome_devtools_live` carries `--autoConnect` and attaches to the user's own Chrome. All three have an empty `env` (no credentials needed).
+- `chrome_devtools_1` and `chrome_devtools_2` carry `--isolated=true` (the parallelism prerequisite). `chrome_devtools_live` carries `--autoConnect` and attaches to the user's own Chrome. `chrome_devtools_headless` carries `--browserUrl http://127.0.0.1:9333` and drives the headless signed-in browser. All four have an empty `env` (no credentials needed).
 - Tool naming follows `{manual_name}.{manual_name}_{tool_name}`, e.g. `chrome_devtools_1.chrome_devtools_1_navigate_page`.
 
 ### chrome_devtools_1
@@ -92,6 +92,31 @@ Attaches to the user's own running Chrome instead of starting a browser, for sig
         "args": [
           "chrome-devtools-mcp@0.26.0",
           "--autoConnect"
+        ],
+        "env": {}
+      }
+    }
+  }
+}
+```
+
+### chrome_devtools_headless
+
+Connects to the headless signed-in browser that `mcp-browser-use/shared/scripts/headless-profile.sh` starts on port 9333, instead of launching one. See SKILL.md §3 Headless Instance.
+
+```json
+{
+  "name": "chrome_devtools_headless",
+  "call_template_type": "mcp",
+  "config": {
+    "mcpServers": {
+      "chrome_devtools_headless": {
+        "transport": "stdio",
+        "command": "npx",
+        "args": [
+          "chrome-devtools-mcp@0.26.0",
+          "--browserUrl",
+          "http://127.0.0.1:9333"
         ],
         "env": {}
       }
