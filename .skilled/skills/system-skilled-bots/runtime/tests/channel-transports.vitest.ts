@@ -5111,8 +5111,11 @@ describe('the degradation ladder sends each part in the best form its channel sh
     const path = stateFile(world, 'report.txt', 'report');
     const big = stateFile(world, 'huge.bin', '');
     truncateSync(big, 50 * 1024 * 1024 + 1);
-    enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key: 'send-file-refused', channel: 'telegram', conversationId: '81234567', text: 'Report', rich: { kind: 'file', fallback: `Report: ${path}`, path } });
-    enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key: 'send-file-huge', channel: 'telegram', conversationId: '81234568', text: 'Huge', rich: { kind: 'file', fallback: `Huge: ${big}`, path: big } });
+    // The queue sends in enqueue order and breaks a same-millisecond tie by key, which would put huge first,
+    // so the two stamps are set apart to keep the order this test reads.
+    const enqueuedAt = Date.now();
+    enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key: 'send-file-refused', channel: 'telegram', conversationId: '81234567', text: 'Report', rich: { kind: 'file', fallback: `Report: ${path}`, path }, now: new Date(enqueuedAt - 2) });
+    enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key: 'send-file-huge', channel: 'telegram', conversationId: '81234568', text: 'Huge', rich: { kind: 'file', fallback: `Huge: ${big}`, path: big }, now: new Date(enqueuedAt - 1) });
     const uploads: Upload[] = [];
     const platform = fakePlatform('telegram');
     // The link goes out as a message over the fake platform, and the upload over the scripted one.
