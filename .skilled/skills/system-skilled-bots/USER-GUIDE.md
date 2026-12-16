@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.113.0
+version: 1.2.114.0
 ---
 
 # Skilled Bots User Guide
@@ -1177,6 +1177,17 @@ Answer it with `dismiss` alone, as in `bots answer <item-id> dismiss`. The line 
 The failure stop raises a second item. `bots/config.json` sets `fatigueThreshold`, a positive integer that defaults to 10, and any other value is refused `bots: fatigueThreshold-invalid: expected a positive integer`. At that many failed runs in a row the runtime raises one needs-you item and sets the `disabled` switch. The question reads `This bot failed <n> runs in a row, most often <reason>. Enable it again?`, and it drops the `, most often <reason>` part when no reason is known. A later run is refused `bots: <id> refused before dispatch (routine-fatigued)`.
 
 `bots enable <id>` answers the fatigue question with the text `enabled`, clears the `disabled` switch, clears the fatigue record and restarts the count. A fatigue question takes no standing grant, so `bots answer <item-id> yes --scope always --expires <hours>` is refused `bots: grant-item-unsupported: fatigue` with exit 4.
+
+### 5.8 One active host per bot
+
+A bot's schedule and queue drain are local to one machine, and enabling the same bot on your laptop and on a VM makes both hosts fire it. The host file under the state root records the machine's name and role. It is never in the checkout or `bots/config.json`, so a run with checkout write access cannot change it.
+
+- `bots host status` prints the host name and role, and `bots host status --json` prints both keys as one document.
+- `bots host role active|standby` sets the role. With no host file a host counts as `active` with its own hostname, so today's behaviour holds until you set it to `standby`.
+
+A standby host refuses a scheduled fire or a drain with `host-not-active` and starts no executor, so keep the laptop `standby` for every bot the VM runs. A manual `bots run <bot>` still runs on a standby host.
+
+After a pull or `/doctor:update`, the bots it touched refuse their next unattended fire `definition-drifted` or `skill-changed`. Run `bots host redeploy --dry-run` to list each drifted bot and its reason, then `bots host redeploy` to reinstall exactly those bots, re-approving and re-pinning them. Unchanged bots are left alone, and a bot run cannot call the `host` verbs.
 
 ---
 

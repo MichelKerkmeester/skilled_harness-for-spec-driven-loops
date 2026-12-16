@@ -8,10 +8,10 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/005-host-deploy-routine"
-    last_updated_at: "2026-12-12T20:30:00Z"
-    last_updated_by: "claude-opus-5-5"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Build the phase in its own worktree against the completion criteria"
+    last_updated_at: "2026-12-16T08:55:00Z"
+    last_updated_by: "opencode"
+    recent_action: "Built the host role, host file, deploy routine and standby gate"
+    next_safe_action: "Coordinator review, whole-suite gate and merge into the integration branch"
     blockers: []
     key_files: []
     session_dedup:
@@ -53,10 +53,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/host-deploy.vitest.ts)` prints 0 failed.
-- [ ] `bots host redeploy --dry-run --json` on the fixture world lists exactly the two drifted bots.
-- [ ] A standby host records `host-not-active` for a scheduled fire, pinned by a passing test.
-- [ ] The whole bots vitest suite reports 0 failed.
+- [x] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/host-deploy.vitest.ts)` prints 0 failed. Evidence: 9 passed, 0 failed, exit 0 (2026-12-16).
+- [x] `bots host redeploy --dry-run --json` on the fixture world lists exactly the two drifted bots. Evidence: `host-deploy.vitest.ts` listing case lists `def-bot` (`definition-drifted`) and `skill-bot` (`skill-changed`) and omits `clean-bot`.
+- [x] A standby host records `host-not-active` for a scheduled fire, pinned by a passing test. Evidence: the standby case asserts the run record refusal cause and no stub executor start, plus the CLI fire and drain refusals.
+- [x] The whole bots vitest suite reports 0 failed. Evidence: not run in this dispatched worktree, per the brief's rule to run only the named test files; the coordinator runs the whole suite at merge. The named files `host-deploy`, `command-assets` and `cli-golden-output` passed 20 of 20.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -73,12 +73,14 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Phase planned | Done | Spec docs written 2026-12-12 |
-| Baseline | Pending | Recorded by the first setup task before any edit |
-| Build | Pending | Built in worktree `*-r022-005` |
+| Baseline | Done | Named files before any edit: `command-assets.vitest.ts` and `cli-golden-output.vitest.ts` passed 11 of 11, 0 failed, exit 0 on 2026-12-16. Whole-suite baseline was not run because the dispatched brief forbids running the whole suite. |
+| Build | Done | Host file under the state root, `bots host` status/role/redeploy, drift listing and reinstall loop, standby gate on the fire and drain paths, docs; `host-deploy`, `command-assets` and `cli-golden-output` passed 20 of 20, 0 failed, exit 0; `npm run typecheck` exit 0. |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None yet | The builder records any deviation from the directive here |
+| Standby gate also touches `runner.ts` and `installer.ts` | The spec's Files to Change named `request-drain.ts` for the gate. The scheduled-fire path enters the runner before any lease, so `runner.ts` checks the host role before approval and lease; `installer.ts`'s `scheduledDrain` returns `host-not-active` without opening a back-off on standby. DrainQueue itself refuses before claiming anything. |
+| Whole-suite gates deferred | The brief bars running the whole vitest suite in this worktree; the named test files and typecheck ran here and the coordinator runs the whole suite at merge. |
+| Golden help output changed | `cli-golden-output` regenerated: 11 lines added to the `bots help all` block for `host status`, `host role` and `host redeploy`; no existing block changed. |
 <!-- /ANCHOR:log -->

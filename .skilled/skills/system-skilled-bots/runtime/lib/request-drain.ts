@@ -79,7 +79,7 @@ import { settleRunChild, sideFilesNaming } from './run-control.js';
 import { resolveBotContext, runBot as defaultRunBot } from './runner.js';
 import { SEATBELT_NESTED, SEATBELT_UNAVAILABLE } from './seatbelt.js';
 import { definitionPath, readDefinition, resolveIsolation } from './definition.js';
-import { identityStatePaths, isSafeSegment, readWorkflowApproval } from './state-root.js';
+import { identityStatePaths, isSafeSegment, readHostResult, readWorkflowApproval } from './state-root.js';
 
 import type { ChainLink, ChainProgress, WorkflowRead } from './chain.js';
 import type { ConversationMessage } from './conversation.js';
@@ -273,6 +273,7 @@ export function routeOutcome(outcome: RunOutcome, options: RouteOptions = {}): R
     case 'refused': {
       const cause: string = outcome.cause;
       if (cause === 'awaiting-decision-hold') return { kind: 'quarantine', reason: HELD_REASON, detail: outcome.detail };
+      if (cause === 'host-not-active' || cause === 'host-file-invalid') return { kind: 'stop', detail: `${cause}${outcome.detail !== null ? `: ${outcome.detail}` : ''}` };
       if (ENVIRONMENT_CAUSES.has(cause) && outcome.runId === null) {
         return { kind: 'stop', detail: `${cause}${outcome.detail !== null ? `: ${outcome.detail}` : ''}` };
       }
@@ -632,6 +633,14 @@ export async function drainQueue(input: DrainInput): Promise<Result<DrainReport>
   const context = resolveBotContext({ checkoutRoot: input.checkoutRoot, skilledTree: input.skilledTree, env: input.resolveEnv ?? env });
   if (!context.ok) return context;
   const { stateRoot, identity } = context.value;
+  // A standby host claims nothing and starts no executor, so every request
+  // waits for the host whose role is active. A host file that does not read
+  // refuses the same way rather than counting as active.
+  const host = readHostResult(stateRoot);
+  if (!host.ok) return { ok: false, reason: host.reason, ...(host.detail !== undefined ? { detail: host.detail } : {}) };
+  if (host.value.role === 'standby') {
+    return { ok: false, reason: 'host-not-active', detail: "this host's role is standby; set it active with bots host role active to drain queued requests" };
+  }
   const folders = queueFolders(stateRoot, identity);
   const chainContext: ChainContext = {
     checkoutRoot: input.checkoutRoot,

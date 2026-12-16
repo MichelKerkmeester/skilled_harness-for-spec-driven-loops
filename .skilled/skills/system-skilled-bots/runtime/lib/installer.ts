@@ -81,6 +81,7 @@ import {
   identityStatePaths,
   installFile,
   PINNED_STATE_ROOT_ENV,
+  readHostResult,
   readRegisteredRoots,
   registerRoot,
   REQUEST_FOLDERS,
@@ -325,8 +326,8 @@ export interface InstallerSeams {
   domain: string;
   launchctl(args: string[]): CommandResult;
   plutil(args: string[]): CommandResult;
-  /** Runs the definition checker over a checkout. */
-  checker(checkoutRoot: string, env: NodeJS.ProcessEnv): { exitCode: number; lines: string[] };
+  /** Runs the definition checker over a checkout, or over one bot when a bot id is given. */
+  checker(checkoutRoot: string, env: NodeJS.ProcessEnv, botId?: string): { exitCode: number; lines: string[] };
   /**
    * The variables the scheduler gives every job it starts beside the job file's own, or null when they
    * cannot be read. systemd's user manager hands its whole environment to every user unit. launchd hands
@@ -405,6 +406,8 @@ export interface InstallRecord {
   operator?: string | null;
   /** True only when the operator installed the bot with full access. Absent reads as false, so a declared danger-full-access is capped. */
   fullAccess?: boolean;
+  /** True when the operator chose metered billing at install. Preserved on reinstall so the consent is not lost. */
+  metered?: boolean;
   /** The SHA-256 hex of every skill body the definition names, read at install, keyed by skill name. A run whose body differs refuses skill-changed. Absent on the drain job and on a record written before the field. */
   skillDigests?: Record<string, string>;
 }
@@ -510,8 +513,9 @@ function runCommand(file: string, args: string[]): CommandResult {
   };
 }
 
-function runChecker(checkoutRoot: string, env: NodeJS.ProcessEnv): { exitCode: number; lines: string[] } {
-  const run = spawnSync(process.execPath, [CHECKER_PATH, checkoutRoot], { env, encoding: 'utf8', timeout: CHECKER_TIMEOUT_MS });
+export function runChecker(checkoutRoot: string, env: NodeJS.ProcessEnv, botId?: string): { exitCode: number; lines: string[] } {
+  const args = botId === undefined ? [CHECKER_PATH, checkoutRoot] : [CHECKER_PATH, checkoutRoot, '--bot', botId];
+  const run = spawnSync(process.execPath, args, { env, encoding: 'utf8', timeout: CHECKER_TIMEOUT_MS });
   const lines = (typeof run.stdout === 'string' ? run.stdout : '').split('\n').filter((line) => line !== '');
   return { exitCode: run.status ?? 2, lines };
 }
@@ -1319,6 +1323,9 @@ export function installSchedule(input: InstallInput): Result<InstallReport> {
   const checked = preflight(input, seams);
   if (!checked.ok) return checked;
   const pre = checked.value;
+  const previousRecord = readInstallRecord(pre.stateRoot, pre.identity, input.botId);
+  // Only the operator's flag grants metered billing; redeploy carries a recorded consent forward by passing it.
+  const meteredConsent = input.metered === true;
   // Both service jobs run a host tool the job file pins by absolute path: launchd starts a job with
   // a bare PATH, so a bare name would resolve another version, or nothing at all. A verb that names
   // no path pins the tool the installing shell finds, and a tunnel that names no spec keeps the kind
@@ -1411,6 +1418,7 @@ export function installSchedule(input: InstallInput): Result<InstallReport> {
       enabledAt: null,
       operator,
       fullAccess: true,
+      metered: meteredConsent,
       skillDigests: pre.skillDigests ?? {},
     };
     writeStateAtomic(installFile(pre.stateRoot, pre.identity, recordKey(input.botId)), record);
@@ -1534,7 +1542,7 @@ export function installSchedule(input: InstallInput): Result<InstallReport> {
   if (!rendered.ok) return rendered;
   // A job that runs bots must never move them to metered billing unless the operator said so, and
   // the refusal lands before any file is written. A host tool's job and the gateway's run no executor, so they are not read.
-  if (pre.agent !== 'daemon' && pre.agent !== 'tunnel' && pre.agent !== 'gateway' && input.metered !== true) {
+  if (pre.agent !== 'daemon' && pre.agent !== 'tunnel' && pre.agent !== 'gateway' && !meteredConsent) {
     const scheduler = seams.schedulerEnvironment === undefined ? {} : seams.schedulerEnvironment();
     if (scheduler === null) {
       return {
@@ -1568,7 +1576,7 @@ export function installSchedule(input: InstallInput): Result<InstallReport> {
 
   const disabled = disabledLabels(seams);
   if (!disabled.ok) return disabled;
-  const previous = readInstallRecord(pre.stateRoot, pre.identity, input.botId);
+  const previous = previousRecord;
   // A record with no labels is a grant recorded for a bot with no job file, so it answers like no record at all.
   const previousJob = previous !== null && previous.labels.length > 0 ? previous : null;
   const labelDisabled = disabled.value.get(pre.label) === true;
@@ -1690,6 +1698,7 @@ export function installSchedule(input: InstallInput): Result<InstallReport> {
     enabledAt: previous?.enabledAt ?? null,
     operator,
     fullAccess,
+    metered: meteredConsent,
     ...(pre.agent === 'bot' ? { skillDigests: pre.skillDigests ?? {} } : {}),
   };
   writeStateAtomic(installFile(pre.stateRoot, pre.identity, recordKey(input.botId)), record);
@@ -2189,6 +2198,20 @@ export async function scheduledDrain(input: DrainInput & { now?: Date; drain?: (
   // resolves under the job's environment; the runs it dispatches keep the caller's.
   const resolveEnv = jobEnv({ checkoutRoot: input.checkoutRoot, botId: DRAIN_ID, env: input.env });
   const context = installContext(input.checkoutRoot, resolveEnv);
+  if (context.ok) {
+    const host = readHostResult(context.value.stateRoot);
+    if (!host.ok) {
+      return { kind: 'refused', reason: host.reason, detail: host.detail ?? null, backoffUntil: null };
+    }
+    if (host.value.role === 'standby') {
+      return {
+        kind: 'refused',
+        reason: 'host-not-active',
+        detail: "this host's role is standby; set it active with bots host role active to drain queued requests",
+        backoffUntil: null,
+      };
+    }
+  }
   if (context.ok) {
     const current = readDrainBackoff(context.value.stateRoot, context.value.identity);
     if (current !== null && Date.parse(current.until) > now.getTime()) {

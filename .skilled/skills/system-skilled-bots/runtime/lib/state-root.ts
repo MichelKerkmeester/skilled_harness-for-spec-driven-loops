@@ -18,8 +18,8 @@
 import { randomBytes } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { appendFileSync, chmodSync, closeSync, constants, existsSync, fstatSync, ftruncateSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, realpathSync, renameSync, rmSync, unlinkSync, writeFileSync, writeSync } from 'node:fs';
-import { homedir } from 'node:os';
-import { dirname, isAbsolute, join, resolve } from 'node:path';
+import { homedir, hostname } from 'node:os';
+import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
 
 import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loop/atomic-state.js';
 import { ALL_ACTION_KINDS } from './action-kind.js';
@@ -151,6 +151,116 @@ export function identityStatePaths(stateRoot: string, identity: string): Identit
     proposals: join(base, 'proposals'),
     conversations: join(base, 'conversations'),
   };
+}
+
+/** The roles a host may hold: only an active host fires schedules and drains. */
+export const HOST_ROLES = ['active', 'standby'] as const;
+
+/** One of the roles a host may hold. */
+export type HostRole = (typeof HOST_ROLES)[number];
+
+/** What the host file holds: the machine's name and whether it fires schedules and drains. */
+export interface HostRecord {
+  name: string;
+  role: HostRole;
+}
+
+/**
+ * The host file under the state root, shared by every identity on this machine.
+ * It never lives in a checkout, because a directory a run can write could
+ * change which host may fire a schedule.
+ */
+export function hostFile(stateRoot: string): string {
+  return join(stateRoot, 'host.json');
+}
+
+/** Resolve symlinks on the existing parts of a path, so a link cannot hide where a write lands. */
+function canonicalPath(path: string): string {
+  const absolute = resolve(path);
+  const tail: string[] = [];
+  let current = absolute;
+  for (;;) {
+    try {
+      const real = realpathSync(current);
+      return tail.length === 0 ? real : join(real, ...tail.reverse());
+    } catch {
+      const parent = dirname(current);
+      if (parent === current) return absolute;
+      tail.push(basename(current));
+      current = parent;
+    }
+  }
+}
+
+/** Whether the host file a state root names resolves inside a checkout. */
+export function hostFileInsideCheckout(stateRoot: string, checkoutRoot: string): boolean {
+  const rel = relative(canonicalPath(checkoutRoot), canonicalPath(hostFile(stateRoot)));
+  return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel));
+}
+
+/**
+ * Read this host's name and role. A missing file counts as an active host with
+ * its own hostname, so every host behaves as it did before a role was recorded.
+ * A file that does not parse, is not an object or names an unknown role is a
+ * named refusal rather than a silent fallback to active.
+ */
+export function readHostResult(stateRoot: string): Result<HostRecord> {
+  const fallback: HostRecord = { name: hostname(), role: 'active' };
+  let text: string;
+  try {
+    text = readFileSync(hostFile(stateRoot), 'utf8');
+  } catch (error: unknown) {
+    if ((error as NodeJS.ErrnoException | null)?.code === 'ENOENT') return { ok: true, value: fallback };
+    return { ok: false, reason: 'host-file-invalid', detail: 'host.json cannot be read' };
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return { ok: false, reason: 'host-file-invalid', detail: 'host.json is not valid JSON' };
+  }
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+    return { ok: false, reason: 'host-file-invalid', detail: 'host.json is not an object' };
+  }
+  const record = parsed as { name?: unknown; role?: unknown };
+  if (record.role !== 'active' && record.role !== 'standby') {
+    return { ok: false, reason: 'host-file-invalid', detail: 'host.json role must be active or standby' };
+  }
+  const name = typeof record.name === 'string' && record.name.trim() !== '' ? record.name.trim() : fallback.name;
+  return { ok: true, value: { name, role: record.role } };
+}
+
+/**
+ * Read this host's name and role for callers that already know the file is
+ * valid. A missing file is active; invalid content throws `host-file-invalid`.
+ */
+export function readHost(stateRoot: string): HostRecord {
+  const result = readHostResult(stateRoot);
+  if (!result.ok) throw new Error(result.reason);
+  return result.value;
+}
+
+/**
+ * Write the host file atomically at mode 0600 under the state root.
+ *
+ * @throws Error when the role is neither active nor standby, or when a
+ *   checkout is given and the host file resolves inside it.
+ */
+export function writeHost(stateRoot: string, host: HostRecord, checkoutRoot?: string): HostRecord {
+  if (!(HOST_ROLES as readonly string[]).includes(host.role)) throw new Error('host-role-invalid');
+  if (checkoutRoot !== undefined && hostFileInsideCheckout(stateRoot, checkoutRoot)) throw new Error('host-file-in-checkout');
+  const name = typeof host.name === 'string' && host.name.trim() !== '' ? host.name.trim() : hostname();
+  const record: HostRecord = { name, role: host.role };
+  writeStateFile(hostFile(stateRoot), record);
+  return record;
+}
+
+/** Set this host's role and keep the name the host file already carries. An invalid file is rewritten. */
+export function setHostRole(stateRoot: string, role: HostRole, checkoutRoot?: string): HostRecord {
+  if (!(HOST_ROLES as readonly string[]).includes(role)) throw new Error('host-role-invalid');
+  if (checkoutRoot !== undefined && hostFileInsideCheckout(stateRoot, checkoutRoot)) throw new Error('host-file-in-checkout');
+  const current = readHostResult(stateRoot);
+  return writeHost(stateRoot, { name: current.ok ? current.value.name : hostname(), role }, checkoutRoot);
 }
 
 /** Name the entries shared by every identity. Creates nothing. */

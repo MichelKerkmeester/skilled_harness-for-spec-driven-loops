@@ -118,6 +118,17 @@ verbs:
   schedule preview <id> [--json]
                  print a cron bot's next five fire times in the local zone; writes nothing;
                  --json prints them as one document
+  host status [--json]
+                 print this host's name and whether it is active or standby; --json
+                 prints both keys as one document
+  host role active|standby
+                 set whether this host fires schedules and drains; a standby host
+                 refuses an unattended fire or drain with host-not-active or host-file-invalid, while a
+                 manual bots run still runs
+  host redeploy [--dry-run] [--json]
+                 reinstall every installed bot whose approval or skill pins no longer
+                 match the checkout, re-approving and re-pinning it; --dry-run lists
+                 each bot and why and writes nothing; --json prints one document
   answer <item-id> <text> [--as <name>] [--scope once|deny|always] [--expires <hours>] [--target <type>:<value>] [--json]
                  answer a needs-you item and queue the run that continues it, or
                  confirm or reject a memory or skill proposal, or dismiss a failure
