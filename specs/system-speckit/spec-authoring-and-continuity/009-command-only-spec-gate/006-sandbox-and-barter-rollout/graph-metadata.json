@@ -16,6 +16,10 @@
       "sandbox and barter rollout plan",
       "sandbox and barter rollout tasks",
       "sandbox and barter rollout acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
       "sandbox and barter rollout implementation summary"
     ],
     "key_topics": [
@@ -27,20 +31,23 @@
       "tasks",
       "acceptance",
       "criteria",
-      "implementation",
-      "summary",
-      "switch",
-      "documented"
+      "packet",
+      "goal",
+      "durable",
+      "directive"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "goal.md",
       "implementation-summary.md",
       ".skilled/hooks/README.md",
+      "barter/ai-speckit/overlays/framework/hooks/hook-flags.env",
+      "barter/ai-speckit/.skilled/hooks/hook-flags.env",
       ".skilled/commands/doctor/assets/agents-md-manifest.json",
       ".skilled/commands/deep/research.md",
       ".skilled/commands/deep/review.md",
@@ -48,13 +55,10 @@
       ".skilled/commands/deep/assets/deep-review-presentation.txt",
       ".skilled/commands/doctor/overlay.md",
       ".skilled/hooks/hook-flags.env",
-      "barter/ai-speckit/overlays/framework/hooks/hook-flags.env",
       "barter/ai-speckit/overlays/overlay-manifest.json",
       "barter/ai-speckit/overlays/root/AGENTS.md",
       "barter/ai-speckit/overlays/framework/hooks/README.md",
-      "barter/ai-speckit/overlays/framework/hooks/hook-flags.env.example",
-      "barter/ai-speckit/overlays/framework/skills/system-spec-kit/runtime/ENV-REFERENCE.md",
-      "barter/ai-speckit/overlays/framework/commands/deep/research.md"
+      "barter/ai-speckit/overlays/framework/hooks/hook-flags.env.example"
     ],
     "entities": [
       {
@@ -82,6 +86,12 @@
         "source": "derived"
       },
       {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
@@ -91,6 +101,12 @@
         "name": "README.md",
         "kind": "doc",
         "path": ".skilled/hooks/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "hook-flags.env",
+        "kind": "file",
+        "path": "barter/ai-speckit/overlays/framework/hooks/hook-flags.env",
         "source": "derived"
       },
       {
@@ -124,12 +140,6 @@
         "source": "derived"
       },
       {
-        "name": "hook-flags.env",
-        "kind": "file",
-        "path": ".skilled/hooks/hook-flags.env",
-        "source": "derived"
-      },
-      {
         "name": "overlay-manifest.json",
         "kind": "config",
         "path": "barter/ai-speckit/overlays/overlay-manifest.json",
@@ -148,13 +158,13 @@
         "source": "derived"
       },
       {
-        "name": "ENV-REFERENCE.md",
-        "kind": "doc",
-        "path": "barter/ai-speckit/overlays/framework/skills/system-spec-kit/runtime/ENV-REFERENCE.md",
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
         "source": "derived"
       },
       {
-        "name": "Feature Specification",
+        "name": "In Progress",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -184,12 +194,6 @@
         "source": "derived"
       },
       {
-        "name": "Problem Statement The",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
         "name": "Implementation Plan",
         "kind": "proper_noun",
         "path": "plan.md",
@@ -204,7 +208,7 @@
     ],
     "causal_summary": "The switch is built, documented and tested after phases 001 to 005, but nothing rolls it out",
     "created_at": "2026-12-16T07:57:47Z",
-    "last_save_at": "2026-12-16T10:02:56.449Z",
+    "last_save_at": "2026-12-16T10:17:07.100Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -212,15 +216,16 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:757fd544eb2fd06d829fe2ab14663db135624394c58f8d2b1b8f4dc559a1571f",
+    "source_fingerprint": "sha256:4b6fa74dca258e7e8e98a84704df536fe7f9b83699e6e16baf82998229cf03e0",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "026239cc8c20164d0b53461dfd989a82f92564ff5ec1c5860d900397b3e65277",
+      "spec.md": "14a9c8a20376520c07b1753acf3f153339892fea8ccd441ced4ac95bb2fe9722",
       "plan.md": "eed29a5fb7d2d6b1c6cff75523af557c0821de05ecdcd7dbac5ea70ded63aae6",
-      "tasks.md": "aaea04b94d95ae01b0e8a1bc722d382c94bfe1ab933a148b40db4a535a61a8fc",
-      "implementation-summary.md": "6d42c7da726404ebfc6736f6382acd9278acba31216e5b52024af978c611ec02"
+      "tasks.md": "8c7f251313b52780df43780bdef49e18f88e862b604a4060321b2eb4a2959dbd",
+      "implementation-summary.md": "a5dd26458f26c968b0f273ce89f56931a6eb4db528492e05a03465d41622231f"
     },
     "last_active_at": null
   }
