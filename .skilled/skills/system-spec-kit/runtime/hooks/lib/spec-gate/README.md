@@ -41,7 +41,7 @@ The core records delivery after an adapter reports that the notice reached its r
 
 ### Asking less
 
-The hook is the only asker. AGENTS.md tells the model to ask the spec-folder question only when a notice starting `SPEC FOLDER QUESTION` or a denied write reaches it. Three behaviors keep that question rare.
+The hook is the only asker, except in command-only mode, where each spec-kit command asks in its setup instead. AGENTS.md tells the model to ask the spec-folder question only when a notice starting `SPEC FOLDER QUESTION` or a denied write reaches it. Three behaviors keep that question rare.
 
 - **Worktree binding.** In a linked worktree, a satisfied answer is also written to `worktree-binding.json` in the gate state directory. A later session there resolves its gate from that file, after revalidating the path through the same check a typed answer gets, and announces the packet once. A tool write to the binding file is not exempt and goes through the gate. The primary checkout never reads or writes the file, because it hosts unrelated work.
 - **Detected packet.** Detection runs only in a linked worktree, on a write that is not bash, while the gate is open. It runs while the notice is undelivered, and once more per open gate after the notice is delivered, which is how a runtime that records a classify deferral still auto-binds. The attempt is keyed to the gate's `askedAtMs` and written before detection runs, so a failed attempt never repeats for that gate. Exactly one changed folder holding a `spec.md` under `specs/` or `.opencode/specs/` binds only if that marker's mtime is earlier than the gate's `askedAtMs`. A marker changed at or after the gate opened never binds. A missing or non-numeric `askedAtMs`, a marker stat error, or zero or several candidates keeps the question. A match returns a notice starting `SPEC GATE: bound` instead of the question, even with enforcement on. The git calls share a 1,500 ms budget and fail open to the question.
@@ -121,11 +121,12 @@ The shared hook-flag resolver treats `1`, `true`, `yes` and `on` as on, in any c
 | `SYSTEM_SPEC_GATE_DISABLED=1` | `spec-gate` | Disables classification and enforcement. |
 | `SYSTEM_HOOKS_DISABLED=1` | Every shared-resolver hook | Disables adapters that use the shared resolver. |
 | `SYSTEM_SPEC_GATE_ENFORCE=1` | `spec-gate` | Denies an open-gate non-exempt write or edit. Vibe sets it when unset. An explicit `0` keeps Vibe advisory. |
+| `SYSTEM_SPEC_GATE_COMMAND_ONLY=1` | `spec-gate` | Command-only mode: an ordinary turn is never asked and never denied, and each spec-kit command asks for and binds its own folder in its setup. Off by default, and the environment wins over the flag file. It allows every write, even with `SYSTEM_SPEC_GATE_ENFORCE=1`, and never changes how that variable is read. |
 | `AI_SESSION_CHILD=1` | Child session | Makes both core entrypoints no-ops. Vibe also treats a nonblank payload `parent_session_id` as a child. |
 | `SYSTEM_SPEC_GATE_3_DELIVERY_SUPPRESSION=0` | `spec-gate` | Repeats in-gate notices on every eligible mutation. `false`, `no` and `off` do the same. |
 | `SYSTEM_SPEC_GATE_TRIVIAL_MAX_LINES` | `spec-gate` | Changed-line limit for the one-file trivial skip. Default `10`. `0` turns the skip off. A non-integer means `10`. |
 
-Set `SYSTEM_SPEC_GATE_DISABLED` or `SYSTEM_HOOKS_DISABLED` in the environment or `.skilled/hooks/hook-flags.env`. The resolver reads that file when present and gives the environment priority. Set `SYSTEM_SPEC_GATE_ENFORCE`, `AI_SESSION_CHILD`, `SYSTEM_SPEC_GATE_3_DELIVERY_SUPPRESSION` and `SYSTEM_SPEC_GATE_TRIVIAL_MAX_LINES` in the environment.
+Set `SYSTEM_SPEC_GATE_DISABLED`, `SYSTEM_SPEC_GATE_COMMAND_ONLY` or `SYSTEM_HOOKS_DISABLED` in the environment or `.skilled/hooks/hook-flags.env`. The resolver reads that file when present and gives the environment priority. Set `SYSTEM_SPEC_GATE_ENFORCE`, `AI_SESSION_CHILD`, `SYSTEM_SPEC_GATE_3_DELIVERY_SUPPRESSION` and `SYSTEM_SPEC_GATE_TRIVIAL_MAX_LINES` in the environment.
 
 ---
 

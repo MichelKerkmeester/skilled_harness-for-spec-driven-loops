@@ -9,7 +9,6 @@ import {
   mkdirSync,
   mkdtempSync,
   rmdirSync,
-  rmSync,
   symlinkSync,
   unlinkSync,
   writeFileSync,

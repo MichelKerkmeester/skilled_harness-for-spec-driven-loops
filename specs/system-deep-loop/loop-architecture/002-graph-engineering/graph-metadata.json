@@ -195,7 +195,7 @@
     ],
     "causal_summary": "The system-deep-loop workflows are iteration-based loops with linear dispatch, externalized JSONL state, and convergence detection",
     "created_at": "2026-08-08T14:32:54.230Z",
-    "last_save_at": "2026-12-13T07:42:35.749Z",
+    "last_save_at": "2026-12-16T06:00:29.428Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -210,7 +210,7 @@
       "research/research.md": "a2fce4de9122c9d23838d284d9db5f2a74f4f998b02531416800442b0e55f2fa",
       "handover.md": "495e56ddc7b0aba3ae149b3a79048aeaa48dcbaccfbf43737d33ac18ca6ebdc2"
     },
-    "last_active_child_id": "system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study",
-    "last_active_at": "2026-12-12T20:43:23.069Z"
+    "last_active_child_id": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build",
+    "last_active_at": "2026-12-16T06:00:29.428Z"
   }
 }

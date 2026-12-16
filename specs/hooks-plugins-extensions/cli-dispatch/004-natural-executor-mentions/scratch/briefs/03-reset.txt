@@ -1,0 +1,46 @@
+TASK: let the reset form and the denial text handle natural executor names. One file changes:
+.skilled/hooks/cli-dispatch/pi/dispatch-preflight-lint.ts
+Apply the four edits below exactly. Each OLD text appears once.
+
+EDIT 1 (comment above RESET_FORM_PATTERN). OLD:
+// The refused name is any single word, because the registry below decides which words are
+// executor spellings (a numbered `opencode<digits>` launcher) and which are not.
+NEW:
+// The refused name is one to three words, so a natural name such as `Claude Code` can be refused,
+// and the registry decides which words are executor spellings (a numbered `opencode<digits>`
+// launcher) and which are not.
+
+EDIT 2 (RESET_FORM_PATTERN). OLD:
+const RESET_FORM_PATTERN = new RegExp(`^not\\s+(\\S+)\\s*(?:,\\s*use\\s+|but\\s+)(\\S.*)$`, 'i');
+NEW:
+const RESET_FORM_PATTERN = new RegExp(`^not\\s+(\\S+(?:\\s+\\S+){0,2}?)\\s*(?:,\\s*use\\s+|but\\s+)(\\S.*)$`, 'i');
+
+EDIT 3 (body of isResetForm; its doc comment stays). OLD (six lines):
+  const match = RESET_FORM_PATTERN.exec(sentence);
+  if (!match) return false;
+  if (match[2].trim().toLowerCase() !== mentionToken.trim().toLowerCase()) return false;
+  const mentioned = MENTION_EXECUTOR_PATTERN.exec(mentionToken)?.[1] ?? mentionToken;
+  const otherSkill = executorSkill(match[1]);
+  const mentionedSkill = executorSkill(mentioned);
+NEW:
+  const match = RESET_FORM_PATTERN.exec(sentence);
+  if (!match) return false;
+  // The sentence's closing stop is not part of either name.
+  const withoutStop = (value: string): string => value.trim().replace(/[.!?]+$/, '');
+  const token = withoutStop(mentionToken);
+  if (withoutStop(match[2]).toLowerCase() !== token.toLowerCase()) return false;
+  const mentioned = MENTION_EXECUTOR_PATTERN.exec(token)?.[1] ?? token;
+  const otherSkill = executorSkill(match[1]) ?? executorMentionSkill(match[1]);
+  const mentionedSkill = executorSkill(mentioned) ?? executorMentionSkill(token);
+
+EDIT 4 (two denial messages in the tool_call handler).
+OLD: not through a variable or alias, and name that executor in the user request.',
+NEW: not through a variable or alias, and ask for that executor in the user request.',
+OLD: reason: `Pi dispatch denied for ${dispatchSkill}. Name the matching executor in the user request.`,
+NEW: reason: `Pi dispatch denied for ${dispatchSkill}. Ask for the matching executor in the user request, by its skill name or a natural name such as "use Claude Code" or "have codex review it".`,
+
+VERIFY (from the repository root):
+.skilled/node_modules/.bin/vitest run --config .skilled/hooks/vitest.config.ts .skilled/hooks/cli-dispatch/pi/dispatch-preflight-lint.test.ts
+Expected: no failures. Report the last 5 lines.
+
+DON'T: edit any other file or function.

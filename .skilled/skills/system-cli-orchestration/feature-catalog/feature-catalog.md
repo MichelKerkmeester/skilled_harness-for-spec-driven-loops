@@ -9,7 +9,7 @@ trigger_phrases:
   - "cross-runtime goal isolation"
   - "Mistral Vibe Dispatch Mode"
 last_updated: "2026-11-19"
-version: 1.7.17.0
+version: 1.7.18.0
 ---
 
 # system-cli-orchestration: Feature Catalog
@@ -70,7 +70,7 @@ One runtime-neutral inspector classifies a Bash command as `direct`, `ambiguous`
 
 #### Current Reality
 
-A quoted command-position executor is normalized as a real dispatch: `"pi" -p x` classifies as `direct cli-pi` (identical to the unquoted form) and is audit-visible, while multi-word quoted prose and quoted arguments correctly stay `none`. Under Pi, a `direct` dispatch is denied unless the user's own request names the matching executor, an `ambiguous` command is denied, and `none` is a no-op. Run the shared inspector suite (`npx vitest run --config .skilled/hooks/vitest.config.ts .skilled/hooks/cli-dispatch/lib/dispatch-audit.test.mjs`) and the Pi preflight suite (`npx vitest run --config .skilled/hooks/vitest.config.ts .skilled/hooks/cli-dispatch/pi/dispatch-preflight-lint.test.ts`). All cases are expected to pass.
+A quoted command-position executor is normalized as a real dispatch: `"pi" -p x` classifies as `direct cli-pi` (identical to the unquoted form) and is audit-visible, while multi-word quoted prose and quoted arguments correctly stay `none`. Under Pi, a `direct` dispatch is denied unless the user's own request asks for the matching executor by skill name or by a natural name such as `use Claude Code`. An `ambiguous` command is denied, and `none` is a no-op. Run the shared inspector suite (`npx vitest run --config .skilled/hooks/vitest.config.ts .skilled/hooks/cli-dispatch/lib/dispatch-audit.test.mjs`) and the Pi preflight suite (`npx vitest run --config .skilled/hooks/vitest.config.ts .skilled/hooks/cli-dispatch/pi/dispatch-preflight-lint.test.ts`). All cases are expected to pass.
 
 #### Source Files
 
@@ -120,11 +120,11 @@ See [`opencode-version-dispatch/opencode-version-dispatch.md`](opencode-version-
 
 #### Description
 
-`cli-mistral-vibe` is the fifth workflow mode. It composes and checks a one-task `vibe -p` print-mode dispatch over a closed two-alias DeepSeek V4.1 Flash roster, and it remains experimental. Print mode is pinned on vibe 3.2.1 from captures in this repository; both roster rows are hand-written, `allowed_models` closes the roster by model name, and ACP (`vibe-acp`) is deferred.
+`cli-mistral-vibe` is the fifth workflow mode. It composes and checks a one-task `vibe -p` print-mode dispatch over a closed single-alias DeepSeek V4.1 Flash roster, and it remains experimental. Print mode is pinned on vibe 3.2.1 from captures in this repository; the roster row is hand-written, `allowed_models` closes the roster by model name, and ACP (`vibe-acp`) is deferred.
 
 #### Current Reality
 
-The mode routes on Vibe vocabulary only: `mistral vibe`, `vibe -p`, `vibe print mode` and `delegate to vibe`. The bare word "vibe" stays ordinary design language and selects nothing. A dispatch runs from a scratch cwd with a disposable `VIBE_HOME`, names one of `deepseek-flash` and `deepseek-flash-1214`, and counts as complete only when `export.json` records `exit_code` 0 and `outcome` `finished`. The shared dispatch inspector classifies a Vibe print run as `direct cli-mistral-vibe`, and the rule engine judges it against the packet's seven hard rules before it spawns.
+The mode routes on Vibe vocabulary only: `mistral vibe`, `vibe -p`, `vibe print mode` and `delegate to vibe`. The bare word "vibe" stays ordinary design language and selects nothing. A dispatch runs from a scratch cwd with a disposable `VIBE_HOME`, names the roster alias `deepseek-flash`, and counts as complete only when `export.json` records `exit_code` 0 and `outcome` `finished`. The shared dispatch inspector classifies a Vibe print run as `direct cli-mistral-vibe`, and the rule engine judges it against the packet's seven hard rules before it spawns.
 
 #### Source Files
 

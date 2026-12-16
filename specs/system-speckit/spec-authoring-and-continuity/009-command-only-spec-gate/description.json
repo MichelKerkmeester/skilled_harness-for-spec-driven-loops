@@ -1,0 +1,24 @@
+{
+  "level": "2",
+  "specFolder": "system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate",
+  "description": "Command-only spec gate flag",
+  "keywords": [
+    "command-only",
+    "spec",
+    "gate",
+    "flag"
+  ],
+  "lastUpdated": "2026-12-16T09:39:16.600Z",
+  "specId": "009",
+  "folderSlug": "command-only-spec-gate",
+  "parentChain": [
+    "system-speckit",
+    "spec-authoring-and-continuity"
+  ],
+  "memorySequence": 3,
+  "memoryNameHistory": [
+    "16-12-26_09-20__authored-phase-001-hook-core-flag-plan-md-tasks.md",
+    "16-12-26_10-00__implemented-phases-001-and-002-of-the-command.md",
+    "16-12-26_10-39__closed-phase-003-and-phase-004-of-the-command.md"
+  ]
+}

@@ -53,24 +53,171 @@ HEREDOC_OPENER = re.compile(
     r"<<(?P<dash>-?)[ \t]*(?:'(?P<single>[^'\n]+)'"
     r"|\"(?P<double>[^\"\n]+)\"|(?P<bare>[A-Za-z_][A-Za-z0-9_-]*))"
 )
+# Pathological nesting is malformed source, so the recursive string skippers stop at
+# this depth and treat the rest of the line as text instead of reaching the Python stack
+# limit.
+MAX_NESTING_DEPTH = 64
 
 
 # ───────────────────────────────────────────────────────────────
 # 3. STRINGS
 # ───────────────────────────────────────────────────────────────
 
-def _skip_string(line: str, start: int, quote: str, family: Dict[str, Any]) -> int:
+def _skip_string(line: str, start: int, quote: str, family: Dict[str, Any],
+                 depth: int = 0) -> int:
     """Return the index just past the string that opens at start."""
+    if depth >= MAX_NESTING_DEPTH:
+        return len(line)
     index = start + 1
     while index < len(line):
         char = line[index]
         if char == "\\" and (quote != "'" or family["single_quote_escapes"]):
+            if (family.get("string_interpolation", False) and quote == '"'
+                    and index + 1 < len(line) and line[index + 1] == "("):
+                index = _skip_interpolation(line, index + 2, family, depth + 1)
+                continue
             index += 2
             continue
         if char == quote:
             return index + 1
         index += 1
     return index
+
+
+def _raw_string_opener(line: str, start: int) -> Optional[Tuple[int, str]]:
+    """Return the hash count and quote token of a raw string opening at start, or None."""
+    if start >= len(line) or line[start] != "#":
+        return None
+    index = start
+    while index < len(line) and line[index] == "#":
+        index += 1
+    count = index - start
+    if line.startswith('"""', index):
+        return count, '"""'
+    if line.startswith('"', index):
+        return count, '"'
+    return None
+
+
+def _skip_block_comment(line: str, index: int, family: Dict[str, Any]) -> int:
+    """Return the index just past a block comment body, or the line end when it stays open."""
+    block = family.get("block")
+    if not block:
+        return index
+    depth = 1
+    while index < len(line):
+        close = line.find(block[1], index)
+        if family.get("nested_block_comments", False):
+            opened = line.find(block[0], index)
+            if 0 <= opened and (close < 0 or opened < close):
+                depth += 1
+                index = opened + len(block[0])
+                continue
+        if close < 0:
+            return len(line)
+        depth -= 1
+        index = close + len(block[1])
+        if depth == 0:
+            return index
+    return index
+
+
+def _skip_raw_literal(line: str, start: int, hashes: int, quote: str,
+                      family: Optional[Dict[str, Any]] = None, depth: int = 0) -> int:
+    """Return the index just past a raw string, matching its exact closing hash count.
+
+    A backslash is text inside a raw string, so only the quote followed by the same
+    number of hashes ends it, and another hash after that run means the delimiter is
+    not the close. A family whose language interpolates with the same hash count skips
+    each interpolation body before it compares the closer again.
+    """
+    if depth >= MAX_NESTING_DEPTH:
+        return len(line)
+    interpolation = bool(family and family.get("string_interpolation", False))
+    opener = "\\" + "#" * hashes + "("
+    closer = quote + "#" * hashes
+    index = start + hashes + len(quote)
+    while index < len(line):
+        if interpolation and line.startswith(opener, index):
+            index = _skip_interpolation(line, index + len(opener), family, depth + 1)
+            continue
+        if line.startswith(closer, index):
+            after = index + len(closer)
+            if after >= len(line) or line[after] != "#":
+                return after
+        index += 1
+    return len(line)
+
+
+def _skip_multiline_literal(line: str, start: int, hashes: int,
+                            family: Dict[str, Any], depth: int = 0) -> int:
+    """Return the index just past a triple-quoted literal that opens at start.
+
+    A raw literal defers to the raw skipper with its own hash count. A literal with
+    escapes skips each interpolation or escaped character before it compares the closer.
+    A literal that runs past this line returns the line end, since the caller carries its
+    state across lines.
+    """
+    if depth >= MAX_NESTING_DEPTH:
+        return len(line)
+    if hashes:
+        return _skip_raw_literal(line, start, hashes, '"""', family, depth)
+    index = start + 3
+    interpolation = bool(family.get("string_interpolation", False))
+    while index < len(line):
+        if interpolation and line.startswith("\\(", index):
+            index = _skip_interpolation(line, index + 2, family, depth + 1)
+            continue
+        if family.get("multiline_escapes", False) and line[index] == "\\":
+            index += 2
+            continue
+        if line.startswith('"""', index):
+            return index + 3
+        index += 1
+    return len(line)
+
+
+def _skip_interpolation(line: str, index: int, family: Dict[str, Any],
+                        depth: int = 0) -> int:
+    """Return the index just past the ) that closes a string interpolation.
+
+    Parentheses nest, and a nested string, raw string, multi-line string or comment is
+    skipped whole so a delimiter inside one never ends the interpolation. The depth guard
+    keeps pathological nesting from reaching the Python stack limit.
+    """
+    if depth >= MAX_NESTING_DEPTH:
+        return len(line)
+    parens = 1
+    multiline = family.get("multiline", [])
+    while index < len(line):
+        char = line[index]
+        if char == "#" and family.get("raw_strings", False):
+            raw = _raw_string_opener(line, index)
+            if raw is not None:
+                hashes, quote = raw
+                index = _skip_raw_literal(line, index, hashes, quote, family, depth + 1)
+                continue
+        if char == '"':
+            if '"""' in multiline and line.startswith('"""', index):
+                index = _skip_multiline_literal(line, index, 0, family, depth + 1)
+                continue
+            index = _skip_string(line, index, char, family, depth + 1)
+            continue
+        block = family.get("block")
+        if block and line.startswith(block[0], index):
+            index = _skip_block_comment(line, index + len(block[0]), family)
+            continue
+        for token in family["line"]:
+            if line.startswith(token, index):
+                return len(line)
+        if char == "(":
+            parens += 1
+        elif char == ")":
+            parens -= 1
+            if parens == 0:
+                return index + 1
+        index += 1
+    return len(line)
 
 
 # ───────────────────────────────────────────────────────────────

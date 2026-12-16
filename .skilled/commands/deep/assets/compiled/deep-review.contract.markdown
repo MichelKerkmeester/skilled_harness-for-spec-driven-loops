@@ -7,12 +7,12 @@
   "sourceDigests": [
     {
       "path": ".skilled/commands/deep/review.md",
-      "sha256": "e216d560df929974e51d129cb8a517992f771e5758df4b7f55db6693582fa425",
+      "sha256": "1660bbe9c0c1540ca3f56d3e1a8cdf28e5055c0662cb5b77b86988636268d69e",
       "section": "full"
     },
     {
       "path": ".skilled/commands/deep/assets/deep-review-presentation.txt",
-      "sha256": "f905c369c732b5d766bec9c7096cd14d378e88b445ec6331c9a8bc6533f70927",
+      "sha256": "ac71f912ad03684f5745d5a27cc4f1b06a8dc4da5db387061422bf8d2fd6d018",
       "section": "full"
     },
     {
@@ -22,7 +22,7 @@
     },
     {
       "path": ".skilled/commands/deep/assets/deep-review.yaml",
-      "sha256": "23066c6f1a319814ae126ebf07fa34f15b2079b228870b621f4d608c3b8fff46",
+      "sha256": "0b06992422fbb2ee79c4cf5eb9294b8e57ff15911d90e3703281fec937d3d629",
       "section": "full"
     },
     {

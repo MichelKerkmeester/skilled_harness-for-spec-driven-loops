@@ -52,7 +52,7 @@ workflow:
     description: "Resolve [QUESTION] and [SPEC_FOLDER] before anything is written"
     activities:
       - "Read [QUESTION] from the arguments. If it is empty, ask for it."
-      - "Bind [SPEC_FOLDER] from --spec-folder, from the pre-bound setup answers, or by asking gate_3.standard_question."
+      - "Bind [SPEC_FOLDER] from --spec-folder, from the pre-bound setup answers or by asking the standard Spec Folder question this command's setup defines."
       - "Confirm the folder exists and holds a spec.md. If it does not, stop and point the user to /speckit:plan."
       - "Check whether [SPEC_FOLDER]/ai-council/ already exists, and note it as a continuing run when it does."
     outputs: [question, spec_folder, continuing_run]

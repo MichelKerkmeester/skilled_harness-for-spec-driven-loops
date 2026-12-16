@@ -1,0 +1,19 @@
+{
+  "specFolder": "system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/002-flag-registry-and-docs",
+  "description": "Phase 2: flag-registry-and-docs",
+  "keywords": [
+    "phase",
+    "flag-registry-and-docs"
+  ],
+  "lastUpdated": "2026-12-16T07:57:44.938Z",
+  "specId": "002",
+  "folderSlug": "flag-registry-and-docs",
+  "parentChain": [
+    "system-speckit",
+    "spec-authoring-and-continuity",
+    "009-command-only-spec-gate"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

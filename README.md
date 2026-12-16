@@ -259,7 +259,7 @@ Two opt-in flags let a loop reach further. `--depth-mode=expansive` keeps a fron
 
 A loop can also spread across several AI CLIs at once. Each executor runs its own lineage, and for a review the strictest verdict wins the merge. A pool caps how many lineages run at once. A stall watchdog stops a lineage that stops making progress. The [Deep Loop README](.skilled/skills/system-deep-loop/README.md) describes all three modes and the shared runtime.
 
-Research and review also share a behavior benchmark that scores a live run on a review, research or loop fixture. It runs eight executor legs, including three DeepSeek V4.1 Flash routes: `opencode-go-flash`, `vibe-flash` and `pi-opencode-go-flash`. `--effort max|high` sets the Flash reasoning effort, default `max`, and every result records its command start: `prompt`, `prompt-slash` on Claude Code or `inline-command-body` elsewhere.
+Research and review also share a behavior benchmark that scores a live run on a review, research or loop fixture. It runs eight executor legs, including three DeepSeek V4.1 Flash routes: `opencode-go-flash`, `vibe-flash` and `pi-opencode-go-flash`. `--effort max|high` sets the reasoning effort for `opencode-go-flash` and `pi-opencode-go-flash`, default `max`, while `vibe-flash` stays max-only, and every result records its command start: `prompt`, `prompt-slash` on Claude Code or `inline-command-body` elsewhere.
 
 A keyed benchmark run stages its sealed answer keys out of the checkout into a runner-private vault and restores them after scoring. A run that writes outside its fixture and output folder is voided as an isolation violation, its stray paths move to `--out-dir/quarantine/`, and changed files are restored. Setting `BEHAVIOR_BENCH_PRIVATE_DIR` to an absolute path outside the repository keeps an unredacted transcript and raw stdout copy of a voided run there for diagnosis.
 
@@ -421,7 +421,7 @@ These hooks ask for a spec folder, check each edit and hold the agent to its pro
 
 #### Spec Gate
 
-Before the first file change of a session, this hook asks which spec folder the work belongs to and remembers the answer. It advises by default. An opt-in switch turns the question into a hard stop, and Mistral Vibe always enforces it.
+Before the first file change of a session, this hook asks which spec folder the work belongs to and remembers the answer. It advises by default. An opt-in switch turns the question into a hard stop, and Mistral Vibe always enforces it. A second opt-in, command-only mode, silences the question on ordinary turns and lets each spec-kit command ask for its folder in its own setup.
 
 Read more in the [spec gate README](.skilled/hooks/spec-gate/README.md).
 

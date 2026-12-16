@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "packet_id": "mcp/mcp-browser-use/003-signed-in-headless-browser",
+  "spec_folder": "mcp/mcp-browser-use/003-signed-in-headless-browser",
+  "parent_id": "mcp/mcp-browser-use",
+  "children_ids": [
+    "mcp/mcp-browser-use/003-signed-in-headless-browser/001-headless-profile-test",
+    "mcp/mcp-browser-use/003-signed-in-headless-browser/002-hub-and-mode-rules",
+    "mcp/mcp-browser-use/003-signed-in-headless-browser/003-peekaboo-code-mode",
+    "mcp/mcp-browser-use/003-signed-in-headless-browser/004-publish-and-repin"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "signed in headless browser phase parent spec"
+    ],
+    "key_topics": [
+      "signed",
+      "headless",
+      "browser",
+      "phase",
+      "parent",
+      "spec",
+      "every",
+      "signed-in",
+      "route",
+      "hub",
+      "visible",
+      "window"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      ".skilled/skills/mcp-browser-use/shared/scripts/headless-profile.sh",
+      ".skilled/skills/mcp-browser-use/SKILL.md",
+      ".skilled/skills/mcp-browser-use/mcp-chrome-devtools/INSTALL-GUIDE.md",
+      ".skilled/commands/doctor/scripts/mcp-doctor.sh"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "headless-profile.sh",
+        "kind": "script",
+        "path": ".skilled/skills/mcp-browser-use/shared/scripts/headless-profile.sh",
+        "source": "derived"
+      },
+      {
+        "name": "SKILL.md",
+        "kind": "doc",
+        "path": ".skilled/skills/mcp-browser-use/SKILL.md",
+        "source": "derived"
+      },
+      {
+        "name": "INSTALL-GUIDE.md",
+        "kind": "doc",
+        "path": ".skilled/skills/mcp-browser-use/mcp-chrome-devtools/INSTALL-GUIDE.md",
+        "source": "derived"
+      },
+      {
+        "name": "mcp-doctor.sh",
+        "kind": "script",
+        "path": ".skilled/commands/doctor/scripts/mcp-doctor.sh",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Packet",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Product Owner",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement Every",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Every signed-in route in the browser hub uses a visible window: the Aside app, Chrome's live instance and Bladebro's real-browser lanes",
+    "created_at": "2026-12-16T11:29:57Z",
+    "last_save_at": "2026-12-16T12:05:45.345Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md"
+    ],
+    "source_fingerprint": "sha256:9699f0ddc82ff1e8ed6d11bc58109da5615bc90ea8177c06b0aac6108966c408",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "dafc3947be82ca1a585417cbc5986eb27cb3182255adf23e4f8ad5a82c0d3a8d"
+    },
+    "last_active_at": null
+  }
+}

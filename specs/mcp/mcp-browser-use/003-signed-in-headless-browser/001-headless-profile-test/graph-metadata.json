@@ -1,0 +1,213 @@
+{
+  "schema_version": 1,
+  "packet_id": "mcp/mcp-browser-use/003-signed-in-headless-browser/001-headless-profile-test",
+  "spec_folder": "mcp/mcp-browser-use/003-signed-in-headless-browser/001-headless-profile-test",
+  "parent_id": "mcp/mcp-browser-use/003-signed-in-headless-browser",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "headless profile test",
+      "phase 1 headless profile test",
+      "headless profile test plan",
+      "headless profile test tasks",
+      "headless profile test acceptance criteria",
+      "headless profile test implementation summary"
+    ],
+    "key_topics": [
+      "headless",
+      "profile",
+      "test",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "implementation",
+      "summary",
+      "aside",
+      "agent"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      ".skilled/skills/mcp-browser-use/shared/scripts/headless-profile.sh"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "headless-profile.sh",
+        "kind": "script",
+        "path": ".skilled/skills/mcp-browser-use/shared/scripts/headless-profile.sh",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Status Draft",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Try",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Single",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Data Flow",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Application Support",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Close Buttons",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Drag Handle",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Oversized Sheets",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Aside's agent, its REPL and Chrome's live instance all work in a visible window, and that window can open on a screen the user is looking at",
+    "created_at": "2026-12-16T11:29:57Z",
+    "last_save_at": "2026-12-16T11:41:18.804Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:16d7e94299d8dc3ca99b9e670638103e363f35b7dbbf3268b642bb318c9d325a",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "edeb0a4d37780b7593e72df82eac971d29dc7fab47bbd52b2c740e53c5f9e70f",
+      "plan.md": "02d7d086bc65987762c821d04aae88dff303a0f8a17a407441284b52dd3238a2",
+      "tasks.md": "fa39f631ec761c231b657027992d45933da34fbc5ded0870783c03f84f3468f2",
+      "implementation-summary.md": "d4c9ffe9ca205394de3c4bbde9f40c80adf5d8380a139cb8a5b0cc874d71d163"
+    },
+    "last_active_at": null
+  }
+}

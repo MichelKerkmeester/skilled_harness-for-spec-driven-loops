@@ -2,7 +2,7 @@
 name: mcp-aside-devtools
 description: "Aside AI-browser orchestrator: routes between agent tasks, the REPL, read-only memory and history, and Aside MCP via Code Mode."
 allowed-tools: [Read, Write, Edit, Bash, Glob, Grep, mcp__code_mode__call_tool_chain]
-version: 2.0.1.0
+version: 2.0.2.0
 ---
 
 # Aside Browser Orchestrator - CLI + MCP Integration
@@ -146,6 +146,19 @@ Permission modes are **Read only / Guard (default) / Full access**, layered with
 No isolation guarantee exists for two writers on one profile, and Aside has no `--isolated=true` equivalent. Keep **one** writer per account and profile, and one Code Mode manual. A Sub-profile separates a second account of one site. It does not make two writers on one account safe.
 Open your own tab with `openTab`, work only in it and close it with `closeTab`. Never attach to the user's active tab for a step that changes something.
 To clean up, close the MCP stdio process and stop any agent task you started and no longer need with `aside session stop <id>`. Wrap Code Mode browser calls in `try/finally`.
+
+### Headless Signed-In Runs
+
+`aside exec`, `aside repl` and the Aside MCP always work in the visible Aside app. A task that must leave the user's screens alone runs a headless copy of the Aside profile instead, through the hub script:
+
+```bash
+bash .skilled/skills/mcp-browser-use/shared/scripts/headless-profile.sh start --browser aside --json
+```
+
+- The copy carries every login the user has in Aside. It answers on `http://127.0.0.1:9333` and is driven through the `chrome_devtools_headless` Code Mode manual, with the Chrome DevTools tool set, not Aside's agent.
+- Measured on 2026-12-16: a ClickUp task page opened signed in, in about 2 seconds over CDP and 5 seconds through `chrome-devtools-mcp`. No window reached a screen.
+- After the user signs in to a new site in Aside, run `refresh` so the copy picks up that login. Run `stop` when the task ends, and `wipe` to delete the copy.
+- Aside memory, history, session control and Vault autofill are not available in the copy. A task that needs them runs in the Aside app.
 
 ---
 

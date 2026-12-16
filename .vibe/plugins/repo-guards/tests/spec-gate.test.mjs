@@ -33,6 +33,7 @@ const CORE_PATH = '../../../../.skilled/skills/system-spec-kit/runtime/hooks/lib
 function runHook(script, payload, extraEnv) {
   const env = { ...process.env, ...extraEnv };
   if (!('AI_SESSION_CHILD' in extraEnv)) delete env.AI_SESSION_CHILD;
+  if (!('SYSTEM_SPEC_GATE_COMMAND_ONLY' in extraEnv)) delete env.SYSTEM_SPEC_GATE_COMMAND_ONLY;
   delete env.SYSTEM_SPEC_GATE_ENFORCE;
   delete env.SYSTEM_SPEC_GATE_DISABLED;
   delete env.SYSTEM_SPEC_GATE_3_DELIVERY_SUPPRESSION;
@@ -82,6 +83,28 @@ test('a headless dispatch that inherits AI_SESSION_CHILD=1 is never denied', () 
 
 test('a session whose payload names a parent is never denied', () => {
   const { classify, write } = classifyThenWrite('vibe-test-child-parent', { parent: 'parent-session' });
+  assert.equal(classify, '');
+  assert.equal(write, '');
+});
+
+// Under the command-only switch an ordinary turn never raises the spec-folder
+// question, so neither hook speaks. Each spec-kit command asks in its own setup.
+test('with SYSTEM_SPEC_GATE_COMMAND_ONLY=1 an ordinary turn is never asked or denied', () => {
+  const { classify, write } = classifyThenWrite('vibe-test-command-only-on', { env: { SYSTEM_SPEC_GATE_COMMAND_ONLY: '1' } });
+  assert.equal(classify, '');
+  assert.equal(write, '');
+});
+
+test('with SYSTEM_SPEC_GATE_COMMAND_ONLY=0 the gate asks and denies as it does by default', () => {
+  const { classify, write } = classifyThenWrite('vibe-test-command-only-off', { env: { SYSTEM_SPEC_GATE_COMMAND_ONLY: '0' } });
+  assert.match(classify, /first file mutation/);
+  assert.equal(JSON.parse(write).decision, 'deny');
+});
+
+test('with SYSTEM_SPEC_GATE_COMMAND_ONLY=1 a dispatched child stays silent', () => {
+  const { classify, write } = classifyThenWrite('vibe-test-command-only-child', {
+    env: { SYSTEM_SPEC_GATE_COMMAND_ONLY: '1', AI_SESSION_CHILD: '1' },
+  });
   assert.equal(classify, '');
   assert.equal(write, '');
 });

@@ -8,7 +8,7 @@
 
 import { join } from 'node:path';
 
-import { executorSkill } from '../lib/dispatch-audit.mjs';
+import { EXECUTOR_MENTION_ALIASES, executorMentionSkill, executorSkill, foldExecutorPhrase } from '../lib/dispatch-audit.mjs';
 import { isHookEnabled } from '../../shared/hook-flags.mjs';
 
 import type { ExtensionAPI } from '@earendil-works/pi-coding-agent';
@@ -31,6 +31,12 @@ export interface PiDispatchGuardInput {
   readonly userText?: unknown;
 }
 
+interface NaturalMention {
+  readonly index: number;
+  readonly end: number;
+  readonly skill: string;
+}
+
 // ───────────────────────────────────────────────────────────────────
 // 3. CONSTANTS
 // ───────────────────────────────────────────────────────────────────
@@ -50,9 +56,10 @@ const REFUSAL_PATTERN = /\b(?:\w*n't|do not|don'?t|dont|never|avoid|avoids|avoid
 const EXECUTOR_NAME_SOURCE = '(?:cli-[\\w-]+|opencode|claude|codex|pi)';
 // The only sentences that both refuse and still authorize: `not <other>, use <executor>` and
 // `not <other> but <executor>`, matched whole so a further clause or list item refuses again.
-// The refused name is any single word, because the registry below decides which words are
-// executor spellings (a numbered `opencode<digits>` launcher) and which are not.
-const RESET_FORM_PATTERN = new RegExp(`^not\\s+(\\S+)\\s*(?:,\\s*use\\s+|but\\s+)(\\S.*)$`, 'i');
+// The refused name is one to three words, so a natural name such as `Claude Code` can be refused,
+// and the registry decides which words are executor spellings (a numbered `opencode<digits>`
+// launcher) and which are not.
+const RESET_FORM_PATTERN = new RegExp(`^not\\s+(\\S+(?:\\s+\\S+){0,2}?)\\s*(?:,\\s*use\\s+|but\\s+)(\\S.*)$`, 'i');
 // A mention authorizes the name its token ends with: a `/deep:` phrase ends with the `cli-*`
 // its `--executor` value names.
 const MENTION_EXECUTOR_PATTERN = new RegExp(`(${EXECUTOR_NAME_SOURCE})$`, 'i');
@@ -68,6 +75,40 @@ const CONTRACTION_PATTERNS = [
   /(?<=\b(?:i|you|we|they|he|she|it|that|there|here|what|who|where|how|when|let))'(?=(?:s|re|ve|ll|d|m)\b)/gi,
   /(?<=\b(?:don|doesn|didn|isn|aren|wasn|weren|hasn|haven|hadn|won|can|couldn|shouldn|wouldn|mustn|mightn|needn|ain|shan))'(?=t\b)/gi,
 ];
+
+// Natural executor names (`Claude Code`, `codex`, `Mistral Vibe`), longest first so `claude code`
+// wins over `claude`. The words of a name match across any run of spaces or hyphens. A name that
+// touches a path, file, identifier or assignment character on either side is not prose, so
+// `.skilled/hooks/cli-dispatch/pi/README.md` never names Pi.
+const NATURAL_MENTION_PATTERN = new RegExp(
+  `(?<![\\w./\\\\$=-])(?:${[...EXECUTOR_MENTION_ALIASES]
+    .sort((left, right) => right.phrase.length - left.phrase.length)
+    .map((entry) => entry.phrase.split(' ').join('[\\s-]+'))
+    .join('|')})(?![\\w/\\\\-]|\\.\\w)`,
+  'gi',
+);
+// A natural name followed by one of these nouns is talk about this repository's own surface for
+// that executor (`the pi extension`, `the Claude Code hooks`), not a request to run it.
+const SURFACE_NOUN_PATTERN = /^\s+(?:hooks?|extensions?|adapters?|packets?|skills?|plugins?|folders?|director(?:y|ies)|dirs?|files?|docs?|readmes?|config(?:uration)?s?|settings|tests?|suites?|specs?|scripts?|repo(?:sitory|sitories)?s?|logs?|guards?|gates?|lint(?:er)?s?|mirrors?|runtimes?|integrations?|wrappers?|shims?|sources?|internals|codebase|changelog|playbooks?|catalogs?)\b/i;
+// A one-word name is also an ordinary word and a folder name, so it authorizes only right after
+// an intent verb, optionally with an object, a particle and a preposition between: `use claude`,
+// `have codex`, `delegate it to opencode`, `send the task over to pi`, `via vibe`.
+const INTENT_VERBS = [
+  'use', 'uses', 'using', 'try', 'trying', 'run', 'runs', 'running', 'rerun', 'dispatch', 'dispatching',
+  'delegate', 'delegating', 'send', 'sending', 'hand', 'handing', 'pass', 'passing', 'give', 'giving',
+  'assign', 'assigning', 'offload', 'outsource', 'farm', 'ask', 'asking', 'have', 'let', 'call', 'calling',
+  'invoke', 'invoking', 'launch', 'launching', 'spawn', 'spawning', 'start', 'starting', 'route', 'routing',
+  'switch', 'switching', 'prefer', 'pick', 'choose', 'go', 'employ', 'via', 'through',
+].join('|');
+const INTENT_PREFIX_PATTERN = new RegExp(
+  `(?:^|[^\\w-])(?:${INTENT_VERBS})` +
+  '(?:\\s+(?:it|this|that|them|these|those|(?:the|this|that)\\s+(?:task|tasks|work|job|review|change|changes|fix|prompt|request)))?' +
+  '(?:\\s+(?:off|over|out|up))?' +
+  '(?:\\s+(?:to|with|on|onto|into|via|through|over\\s+to))?' +
+  '(?:\\s+(?:the|a|an))?\\s+$',
+  'i',
+);
+const BARE_MENTION_PHRASES = new Set(EXECUTOR_MENTION_ALIASES.filter((entry) => entry.bare).map((entry) => entry.phrase));
 
 // ───────────────────────────────────────────────────────────────────
 // 4. HELPERS
@@ -355,10 +396,13 @@ function mentionSkill(mentionToken: string): string | null {
 function isResetForm(sentence: string, mentionToken: string): boolean {
   const match = RESET_FORM_PATTERN.exec(sentence);
   if (!match) return false;
-  if (match[2].trim().toLowerCase() !== mentionToken.trim().toLowerCase()) return false;
-  const mentioned = MENTION_EXECUTOR_PATTERN.exec(mentionToken)?.[1] ?? mentionToken;
-  const otherSkill = executorSkill(match[1]);
-  const mentionedSkill = executorSkill(mentioned);
+  // The sentence's closing stop is not part of either name.
+  const withoutStop = (value: string): string => value.trim().replace(/[.!?]+$/, '');
+  const token = withoutStop(mentionToken);
+  if (withoutStop(match[2]).toLowerCase() !== token.toLowerCase()) return false;
+  const mentioned = MENTION_EXECUTOR_PATTERN.exec(token)?.[1] ?? token;
+  const otherSkill = executorSkill(match[1]) ?? executorMentionSkill(match[1]);
+  const mentionedSkill = executorSkill(mentioned) ?? executorMentionSkill(token);
   return otherSkill !== null && mentionedSkill !== null && otherSkill !== mentionedSkill;
 }
 
@@ -390,19 +434,38 @@ function isEnclosedInAnyReading(userText: string, index: number): boolean {
  * quoted is refused whichever form the pair mixes, and an apostrophe that ends a contraction is
  * not a delimiter. The substitution swaps one character for one character, so indexes into the
  * original text still address the same characters. */
-function isUsableMention(userText: string, mentionIndex: number): boolean {
+function isUsableMention(userText: string, mentionIndex: number, natural?: NaturalMention): boolean {
   const text = userText.replace(/[“”„‟]/g, '"').replace(/[‘’‚‛]/g, "'");
   if (isEnclosedInAnyReading(userText, mentionIndex)) return false;
+  if (natural && isEnclosedInAnyReading(userText, natural.end - 1)) return false;
+  const mentionToken = text.slice(mentionIndex, natural?.end ?? mentionTokenEnd(text, mentionIndex));
   const sentence = mentionSentence(text, mentionIndex).trim();
   if (REFUSAL_PATTERN.test(sentence)) {
-    if (!isResetForm(sentence, text.slice(mentionIndex, mentionTokenEnd(text, mentionIndex)))) return false;
+    if (!isResetForm(sentence, mentionToken)) return false;
   }
   const retraction = followingSentence(text, mentionIndex).trim();
   if (retraction === '' || !REFUSAL_PATTERN.test(retraction)) return true;
-  const mention = mentionSkill(text.slice(mentionIndex, mentionTokenEnd(text, mentionIndex)));
+  const mention = natural?.skill ?? mentionSkill(mentionToken);
   if (mention === null) return false;
   const retracted = namedSkills(retraction);
   return retracted.size > 0 && !retracted.has(mention);
+}
+
+/** The natural executor names in the request that resolve to `skill`. A name inside a path or
+ * followed by a surface noun is skipped, and a one-word name counts only right after an intent
+ * verb. Quote, refusal and retraction checks still run on each hit in `isUsableMention`. */
+function naturalMentions(userText: string, skill: string): NaturalMention[] {
+  const mentions: NaturalMention[] = [];
+  const pattern = new RegExp(NATURAL_MENTION_PATTERN.source, NATURAL_MENTION_PATTERN.flags);
+  for (let match = pattern.exec(userText); match; match = pattern.exec(userText)) {
+    const end = match.index + match[0].length;
+    if (executorMentionSkill(match[0]) !== skill) continue;
+    if (SURFACE_NOUN_PATTERN.test(userText.slice(end))) continue;
+    if (BARE_MENTION_PHRASES.has(foldExecutorPhrase(match[0])) &&
+      !INTENT_PREFIX_PATTERN.test(userText.slice(0, match.index))) continue;
+    mentions.push({ index: match.index, end, skill });
+  }
+  return mentions;
 }
 
 function hasExplicitModeOverride(userText: string, skill: string): boolean {
@@ -412,7 +475,7 @@ function hasExplicitModeOverride(userText: string, skill: string): boolean {
   while (cursor < userText.length) {
     pattern.lastIndex = cursor;
     const match = pattern.exec(userText);
-    if (!match) return false;
+    if (!match) break;
     // The match spans one separator plus the skill, and the trailing separator is absent at the
     // end of the text, so the skill's own offset is the only stable way to its first character.
     const mentionIndex = match.index + match[0].indexOf(skill);
@@ -424,7 +487,10 @@ function hasExplicitModeOverride(userText: string, skill: string): boolean {
     if (usable) return true;
     cursor = match.index + match[0].length;
   }
-  return false;
+  return naturalMentions(userText, skill).some((mention) => {
+    const token = userText.slice(tokenStart(userText, mention.index), mention.end);
+    return isUsableMention(userText, mention.index, mention) && !token.includes('=') && !token.startsWith('$');
+  });
 }
 
 function deepLoopExecutors(userText: string): string[] {
@@ -542,12 +608,12 @@ export default function dispatchPreflightLint(pi: ExtensionAPI): void {
         if (effectiveKind !== 'direct') {
           return {
             block: true,
-            reason: 'Pi dispatch denied: the command does not prove one direct executor. Call one executor by its literal name, such as `pi -p` or `codex exec`, not through a variable or alias, and name that executor in the user request.',
+            reason: 'Pi dispatch denied: the command does not prove one direct executor. Call one executor by its literal name, such as `pi -p` or `codex exec`, not through a variable or alias, and ask for that executor in the user request.',
           };
         }
         return {
           block: true,
-          reason: `Pi dispatch denied for ${dispatchSkill}. Name the matching executor in the user request.`,
+          reason: `Pi dispatch denied for ${dispatchSkill}. Ask for the matching executor in the user request, by its skill name or a natural name such as "use Claude Code" or "have codex review it".`,
         };
       }
 

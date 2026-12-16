@@ -9,7 +9,7 @@ trigger_phrases:
   - "tool name lookup"
 importance_tier: normal
 contextType: general
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # Tool Catalog - Configured MCP Manuals
@@ -59,14 +59,17 @@ const info = await tool_info({
 - A manual may be disabled, unauthenticated, or changed between sessions.
 - Discovery is authoritative for the callable inventory.
 
-The current `.utcp_config.json` contains these thirteen manual names:
+The current `.utcp_config.json` contains these sixteen manual names:
 
 | Manual name | Role |
 |---|---|
 | `chrome_devtools_1` | Chrome DevTools instance |
 | `chrome_devtools_2` | Chrome DevTools instance |
 | `chrome_devtools_live` | Chrome DevTools instance |
+| `chrome_devtools_headless` | Chrome DevTools client for the headless signed-in browser on port 9333 |
 | `aside` | Aside MCP bridge |
+| `bladebro` | Bladebro browser driver |
+| `peekaboo` | Peekaboo macOS screen capture and UI automation |
 | `clickup_official` | Official ClickUp MCP |
 | `figma` | Figma MCP |
 | `github` | GitHub MCP |

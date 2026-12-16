@@ -1,7 +1,7 @@
 ---
 title: "sk-code-quality: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, review protocol, execution expectations and per-feature validation files for the sk-code-quality skill."
-version: 1.1.12.0
+version: 1.1.13.0
 ---
 
 # sk-code-quality: Manual Testing Playbook
@@ -578,6 +578,25 @@ Desired user-visible outcome: the operator sees exactly what the gate would appl
 > **Catalog:** [`sk-code-setup-and-quality-doctor.md`](../../feature-catalog/doctor-commands/sk-code-setup-and-quality-doctor.md)
 > **Doctor scenarios:** [system-skilled-doctor playbook](../../../system-skilled-doctor/manual-testing-playbook/manual-testing-playbook.md)
 
+### CQ-024 | Swift comment hygiene flags forbidden comments and skips strings
+
+#### Description
+
+Verify that `scripts/check-comment-hygiene.sh` flags a forbidden id in a seeded `.swift` comment with exit 1 while clean Swift fixtures with a nested block comment, a raw string, a multi-line string and an interpolation exit 0.
+
+#### Scenario Contract
+
+Prompt: `Run the quality gate on my Swift change and tell me whether a forbidden artifact reference in a comment blocks me while strings stay clean.`
+
+Every scenario assumes the hub has already routed the request to `sk-code-quality`. The scenario then runs the checker over the seeded fixture and each clean fixture and reads every exit code.
+
+Desired user-visible outcome: a forbidden comment id in Swift is reported, while Swift strings, nested block comments and interpolation text stay clean.
+
+#### Test Execution
+
+> **Feature File:** [CQ-024](quality-gate/swift-comment-hygiene.md)
+> **Catalog:** [`codebase-agnostic-quality-gate.md`](../../feature-catalog/quality-gate/codebase-agnostic-quality-gate.md)
+
 ---
 
 ## 8. AUTOMATED TEST CROSS-REFERENCE
@@ -601,7 +620,7 @@ Desired user-visible outcome: the operator sees exactly what the gate would appl
 | `scripts/tests/quality-config-validation.test.cjs` | The schema's error list and the merge rule | no scenario replays this module |
 | `scripts/tests/quality-config-hygiene.test.cjs` | The hygiene values a config may not carry, and the `disableRules` cases | CQ-012, CQ-013 |
 | `scripts/tests/quality-config-help.test.cjs` | `--help` and `-h` printing the usage | none |
-| `scripts/tests/check-comment-hygiene.test.sh` | The checker's rules, skips and exit codes | no scenario replays this module; the runner calls the checker in CQ-002 and CQ-017 |
+| `scripts/tests/check-comment-hygiene.test.sh` | The checker's rules, skips and exit codes, including the Swift comment family | [CQ-024](quality-gate/swift-comment-hygiene.md) replays the Swift fixtures, and the runner calls the checker in CQ-002 and CQ-017 |
 | `../../shared/scripts/tests/check-rule-overrides.test.cjs` | The override linter, including the hard-floor refusals | no scenario replays this module; the linter itself runs in CQ-013 |
 | `scripts/tests/fixtures.cjs` | The builder and the snapshot check every fixture scenario runs through | CQ-002, CQ-004, CQ-005, CQ-006, CQ-007, CQ-009, CQ-010, CQ-011, CQ-014, CQ-017, CQ-018, CQ-019, CQ-020, CQ-021, CQ-022 |
 
@@ -638,3 +657,4 @@ Every row names the feature-catalog entry that carries the same capability, or `
 | CQ-021 | Two checklists at one level that disagree leave the rule unverified | QUALITY GATE | [CQ-021](quality-gate/rule-override-conflict.md) | rule-overrides-and-hygiene-policy |
 | CQ-022 | A manifest implies a check the runner suggests and never runs | QUALITY GATE | [CQ-022](quality-gate/manifest-suggestions.md) | repository-quality-config |
 | CQ-023 | The quality doctor shows the seats, the override rows and the disabled rules | QUALITY GATE | [CQ-023](quality-gate/quality-doctor.md) | doctor-commands/sk-code-setup-and-quality-doctor; [system-skilled-doctor playbook](../../../system-skilled-doctor/manual-testing-playbook/manual-testing-playbook.md) |
+| CQ-024 | Swift comment hygiene flags forbidden comments and skips strings | QUALITY GATE | [CQ-024](quality-gate/swift-comment-hygiene.md) | codebase-agnostic-quality-gate |

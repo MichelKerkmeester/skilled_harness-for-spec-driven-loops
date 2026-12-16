@@ -2,7 +2,7 @@
 name: mcp-bladebro
 description: "Bladebro browser driver: CLI first, MCP via Code Mode as fallback; owned agent-browser default, gated real-browser lanes."
 allowed-tools: [Read, Write, Edit, Bash, Glob, Grep, mcp__code_mode__call_tool_chain]
-version: 1.2.2.0
+version: 1.2.3.0
 ---
 
 # Bladebro Browser Driver - CLI + MCP Integration
@@ -84,6 +84,15 @@ The real-browser `rb` lanes (`auto`, `clone`, `profile`, `attach`, plus `pause`/
 | `profile` | Only with the browser closed, and never on a live branded Chrome 136+ |
 
 `rb pause` blocks input, navigation, downloads, collection and tab work while the operator takes over; `rb resume` re-enables it, `rb off` returns to the agent browser and `rb forget` removes an imported clone. Lane detail is in `references/browser-lanes.md`.
+
+#### No-Window Runs
+
+A signed-in task that must leave the user's screens alone uses the `clone` lane with `bladebro rb visible off`, which launches the clone as `--headless=new`. Measured on 2026-12-16 with a Chrome profile: the run opened no window on any screen, and the clone kept the profile's cookies, which a plain copy of a branded Chrome profile loses. Whether a site stays signed in still depends on the source profile holding a live session for it.
+
+- This is still an `rb` lane, so R-SEC-1 applies: run it only on an explicit operator request.
+- Put the lane back afterwards: `rb visible on`, `rb off` and `rb forget`, unless the operator wants the clone kept.
+- Bladebro cannot drive Aside's binary. With `rb use --binary` set to Aside, launches failed twice with `no page target available`. Headless Aside runs through the hub script `shared/scripts/headless-profile.sh` and the Chrome DevTools tool set instead.
+- Where the default agent lane places its window on macOS is UNKNOWN. Do not rely on it for no-window work until a run shows it.
 
 ### Limits and Who Covers Them
 

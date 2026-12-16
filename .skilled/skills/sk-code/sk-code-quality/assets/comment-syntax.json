@@ -27,6 +27,16 @@
       "singleQuoteEscapes": true,
       "charLiterals": true
     },
+    "swift": {
+      "lineComment": ["//"],
+      "blockComment": ["/*", "*/"],
+      "nestedBlockComments": true,
+      "quotes": ["\""],
+      "multilineStrings": ["\"\"\""],
+      "multilineEscapes": true,
+      "stringInterpolation": true,
+      "rawStrings": true
+    },
     "css": {
       "lineComment": [],
       "blockComment": ["/*", "*/"],
@@ -75,6 +85,7 @@
     "jsonc": {"family": "c", "extensions": [".jsonc"]},
     "go": {"family": "go", "extensions": [".go"]},
     "rust": {"family": "rust", "extensions": [".rs"]},
+    "swift": {"family": "swift", "extensions": [".swift"]},
     "css": {"family": "css", "extensions": [".css"]},
     "sql": {"family": "sql", "extensions": [".sql"]},
     "shell": {"family": "hash", "extensions": [".sh", ".bash"], "shebangs": ["sh", "bash", "zsh", "dash", "ksh"]},
