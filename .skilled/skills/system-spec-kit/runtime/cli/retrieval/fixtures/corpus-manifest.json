@@ -1,5 +1,5 @@
 {
-  "corpusHash": "3b342184a49881d7b342d78a07683b4df070688659766454daee24f343e4b1fd",
+  "corpusHash": "0dc8ae22b01faf39c7cacaa85f6e86e9d121dec32c2642173074ca3f0017ac8a",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31178,
+  "includedPathCount": 31179,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -19070,6 +19070,7 @@
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/015-open-ends/spec.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/015-open-ends/tasks.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/016-calibration-isolation-rerun/acceptance-criteria.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/016-calibration-isolation-rerun/decision-record.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/016-calibration-isolation-rerun/evidence/README.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/016-calibration-isolation-rerun/evidence/rso-001/RSO-001-opencode-go-flash-artifacts/research/research.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/016-calibration-isolation-rerun/evidence/rso-001/RSO-001-pi-openscale-flash-artifacts/research/research.md",
@@ -31202,7 +31203,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "0d825664aa06d059b1b339f7ffc7c6acc27423913d241ea7fe8fe8187cb9aac1",
+  "manifestHash": "9bbbb9209469e8b18d2491b50ff4a92518d90d776728b1b183c3a94b3c6c3f44",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [

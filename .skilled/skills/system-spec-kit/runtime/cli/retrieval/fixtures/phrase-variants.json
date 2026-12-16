@@ -1,5 +1,5 @@
 {
-  "manifestHash": "0d825664aa06d059b1b339f7ffc7c6acc27423913d241ea7fe8fe8187cb9aac1",
+  "manifestHash": "9bbbb9209469e8b18d2491b50ff4a92518d90d776728b1b183c3a94b3c6c3f44",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -4268,6 +4268,9 @@
     ],
     "016 013 ollama and bge promotion": [
       "016/013 ollama and bge promotion"
+    ],
+    "016 calibration isolation rerun operator decisions": [
+      "016-calibration-isolation-rerun operator decisions"
     ],
     "016 ci red check repairs operator decisions": [
       "016-ci-red-check-repairs operator decisions"
@@ -143081,9 +143084,6 @@
     ],
     "vibe decision capture tasks": [
       "vibe decision capture tasks"
-    ],
-    "vibe deepseek flash 1214 alias": [
-      "vibe deepseek-flash-1214 alias"
     ],
     "vibe deepseek flash alias": [
       "vibe deepseek-flash alias"
