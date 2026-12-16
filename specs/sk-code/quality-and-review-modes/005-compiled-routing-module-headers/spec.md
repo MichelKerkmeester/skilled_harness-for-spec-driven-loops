@@ -54,10 +54,10 @@ $ for each git ls-files '*.cjs' under .skilled/bin/lib/compiled-routing:
 ### In Scope
 - Add the 67-character `MODULE:` header to the 20 headerless files, after a shebang where one exists
 - Apply the same bytes to each file's authored copy
+- Convert the 24 files that carry the older box header to the same `MODULE:` form, at the operator's request, keeping each box's purpose sentence as a comment after `'use strict'`
 
 ### Out of Scope
-- The 20 files that already carry the older box header - the checklist lets them keep it until they are next rewritten
-- Any code or comment change beyond the header - scope is the P0 header item alone
+- Any code or comment change beyond the header - scope is the header item alone
 
 ### Files to Change
 
@@ -85,6 +85,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | ID | Requirement | Acceptance Criteria |
 |----|-------------|---------------------|
 | REQ-003 | No behavior changes | `node --test .skilled/bin/tests/*.test.cjs` prints `pass 218` and `fail 0` |
+| REQ-004 | No file keeps the older box header | The header scan prints 44 `MODULE:` headers and 0 box headers |
 <!-- /ANCHOR:requirements -->
 
 ---

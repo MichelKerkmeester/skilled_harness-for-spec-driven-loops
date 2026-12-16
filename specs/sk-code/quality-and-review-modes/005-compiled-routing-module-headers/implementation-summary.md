@@ -50,7 +50,7 @@ Every code file in the compiled-routing tree now names its module at the top. Th
 
 ### Add the MODULE header to the headerless compiled-routing code files
 
-Twenty files gained the 67-character `MODULE:` header, placed after the shebang where a file has one. Each authored copy took the same bytes, so the sync check still holds. The other 24 files keep the header they already had.
+Twenty files gained the 67-character `MODULE:` header, placed after the shebang where a file has one. A follow-up commit converted the other 24 from the older box header to the same form, keeping the three purpose sentences those boxes held as comments after `'use strict'`. Each authored copy took the same bytes, so the sync check still holds.
 
 ### Files Changed
 
@@ -75,7 +75,7 @@ One script wrote both copies, checking each matched before the write. The routin
 
 | Decision | Why |
 |----------|-----|
-| Leave the 24 files that already had a header alone | The checklist lets a file keep an existing header until it is next rewritten |
+| Convert the 24 box headers too | The operator asked for one header form across the tree, beyond what the checklist requires |
 | Name each module by hub and role | Many files share a base name, such as `router.cjs`, so the hub name tells them apart |
 <!-- /ANCHOR:decisions -->
 

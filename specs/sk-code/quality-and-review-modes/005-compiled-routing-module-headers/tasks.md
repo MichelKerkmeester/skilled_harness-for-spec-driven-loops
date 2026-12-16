@@ -51,6 +51,7 @@ contextType: "general"
 - [x] T004 Syntax-check every changed file (`git diff --name-only`). Verify: `node --check` prints nothing for all 40.
 - [x] T005 Rerun the routing gates (`.skilled/bin/`). Verify: the guard prints all hubs fresh and the sync check prints all 63 copies matching.
 - [x] T006 Rerun the bin test gate (`.skilled/bin/tests/`). Verify: it prints `pass 218` and `fail 0`.
+- [x] T007 Convert the 24 box headers to the `MODULE:` form in both copies, keeping purpose sentences (`**/*.cjs`). Verify: the header scan prints 44 `MODULE:` and 0 box, and the T004 to T006 checks pass again.
 <!-- /ANCHOR:phase-3 -->
 
 ---

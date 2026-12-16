@@ -187,7 +187,7 @@
     ],
     "causal_summary": "The SKILLED JavaScript checklist requires every `.js` and `.cjs` file to open with the `MODULE:` header, or to keep an older box header it already carries",
     "created_at": "2026-12-16T22:15:19Z",
-    "last_save_at": "2026-12-16T22:16:08.894Z",
+    "last_save_at": "2026-12-16T22:24:09.685Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -196,13 +196,13 @@
       "tasks.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:889197ce9eb00dbb8e19d270b9e2f9abfdf68aee7d2dd46ea47137c74421c81e",
+    "source_fingerprint": "sha256:f9e18fe3fbb82330005fa3695c909d1d819cc8d20cd9cbcc99848856104b0bdd",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "d7a7a9c9c7dd72b4183271e1b1f74f35863bd8fedaffb6952be941f1be0f9845",
+      "spec.md": "e261967d92c0f3bd152916c248c064df570442cb396819e83a7100a6057c53fd",
       "plan.md": "572e88387afb7433b33be70450bb9d4a0f0d4761fa035a8f71a46ce222e85878",
-      "tasks.md": "a262a77c30ab022c7c687b6bb5f982d139ad3c387cf1e15f71453f2f6dff7304",
-      "implementation-summary.md": "dd7032ce7488545861cebcbd677c729c87f3d471eb2aa67462fd9cb48aeb888b"
+      "tasks.md": "000a388104b16044a1a81bf36b13dc9a0e59ac5af411359ff7924e469a16e11e",
+      "implementation-summary.md": "67cd889c17f35f95b68cb37ef92a7ed31cb97da732ca187e07aa4b1b5e35b65e"
     },
     "last_active_at": null
   }
