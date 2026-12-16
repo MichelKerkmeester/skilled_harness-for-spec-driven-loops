@@ -1,0 +1,108 @@
+TASK: teach the Pi dispatch gate to accept natural executor names. One file changes:
+.skilled/hooks/cli-dispatch/pi/dispatch-preflight-lint.ts
+Apply the six edits below exactly. Each OLD text appears once in the file.
+
+EDIT 1 (import, line 11).
+OLD: import { executorSkill } from '../lib/dispatch-audit.mjs';
+NEW: import { EXECUTOR_MENTION_ALIASES, executorMentionSkill, executorSkill, foldExecutorPhrase } from '../lib/dispatch-audit.mjs';
+
+EDIT 2 (type). Directly after the closing `}` of `export interface PiDispatchGuardInput { ... }`, insert one blank line and:
+interface NaturalMention {
+  readonly index: number;
+  readonly end: number;
+  readonly skill: string;
+}
+
+EDIT 3 (constants). Directly after the closing `];` of `const CONTRACTION_PATTERNS = [ ... ];`, insert one blank line and this block verbatim:
+// Natural executor names (`Claude Code`, `codex`, `Mistral Vibe`), longest first so `claude code`
+// wins over `claude`. The words of a name match across any run of spaces or hyphens. A name that
+// touches a path, file, identifier or assignment character on either side is not prose, so
+// `.skilled/hooks/cli-dispatch/pi/README.md` never names Pi.
+const NATURAL_MENTION_PATTERN = new RegExp(
+  `(?<![\\w./\\\\$=-])(?:${[...EXECUTOR_MENTION_ALIASES]
+    .sort((left, right) => right.phrase.length - left.phrase.length)
+    .map((entry) => entry.phrase.split(' ').join('[\\s-]+'))
+    .join('|')})(?![\\w/\\\\-]|\\.\\w)`,
+  'gi',
+);
+// A natural name followed by one of these nouns is talk about this repository's own surface for
+// that executor (`the pi extension`, `the Claude Code hooks`), not a request to run it.
+const SURFACE_NOUN_PATTERN = /^\s+(?:hooks?|extensions?|adapters?|packets?|skills?|plugins?|folders?|director(?:y|ies)|dirs?|files?|docs?|readmes?|config(?:uration)?s?|settings|tests?|suites?|specs?|scripts?|repo(?:sitory|sitories)?s?|logs?|guards?|gates?|lint(?:er)?s?|mirrors?|runtimes?|integrations?|wrappers?|shims?|sources?|internals|codebase|changelog|playbooks?|catalogs?)\b/i;
+// A one-word name is also an ordinary word and a folder name, so it authorizes only right after
+// an intent verb, optionally with an object, a particle and a preposition between: `use claude`,
+// `have codex`, `delegate it to opencode`, `send the task over to pi`, `via vibe`.
+const INTENT_VERBS = [
+  'use', 'uses', 'using', 'try', 'trying', 'run', 'runs', 'running', 'rerun', 'dispatch', 'dispatching',
+  'delegate', 'delegating', 'send', 'sending', 'hand', 'handing', 'pass', 'passing', 'give', 'giving',
+  'assign', 'assigning', 'offload', 'outsource', 'farm', 'ask', 'asking', 'have', 'let', 'call', 'calling',
+  'invoke', 'invoking', 'launch', 'launching', 'spawn', 'spawning', 'start', 'starting', 'route', 'routing',
+  'switch', 'switching', 'prefer', 'pick', 'choose', 'go', 'employ', 'via', 'through',
+].join('|');
+const INTENT_PREFIX_PATTERN = new RegExp(
+  `(?:^|[^\\w-])(?:${INTENT_VERBS})` +
+  '(?:\\s+(?:it|this|that|them|these|those|(?:the|this|that)\\s+(?:task|tasks|work|job|review|change|changes|fix|prompt|request)))?' +
+  '(?:\\s+(?:off|over|out|up))?' +
+  '(?:\\s+(?:to|with|on|onto|into|via|through|over\\s+to))?' +
+  '(?:\\s+(?:the|a|an))?\\s+$',
+  'i',
+);
+const BARE_MENTION_PHRASES = new Set(EXECUTOR_MENTION_ALIASES.filter((entry) => entry.bare).map((entry) => entry.phrase));
+
+EDIT 4 (isUsableMention). Replace the whole function `function isUsableMention(userText: string, mentionIndex: number): boolean { ... }` (its doc comment above stays) with:
+function isUsableMention(userText: string, mentionIndex: number, natural?: NaturalMention): boolean {
+  const text = userText.replace(/[“”„‟]/g, '"').replace(/[‘’‚‛]/g, "'");
+  if (isEnclosedInAnyReading(userText, mentionIndex)) return false;
+  if (natural && isEnclosedInAnyReading(userText, natural.end - 1)) return false;
+  const mentionToken = text.slice(mentionIndex, natural?.end ?? mentionTokenEnd(text, mentionIndex));
+  const sentence = mentionSentence(text, mentionIndex).trim();
+  if (REFUSAL_PATTERN.test(sentence)) {
+    if (!isResetForm(sentence, mentionToken)) return false;
+  }
+  const retraction = followingSentence(text, mentionIndex).trim();
+  if (retraction === '' || !REFUSAL_PATTERN.test(retraction)) return true;
+  const mention = natural?.skill ?? mentionSkill(mentionToken);
+  if (mention === null) return false;
+  const retracted = namedSkills(retraction);
+  return retracted.size > 0 && !retracted.has(mention);
+}
+
+/** The natural executor names in the request that resolve to `skill`. A name inside a path or
+ * followed by a surface noun is skipped, and a one-word name counts only right after an intent
+ * verb. Quote, refusal and retraction checks still run on each hit in `isUsableMention`. */
+function naturalMentions(userText: string, skill: string): NaturalMention[] {
+  const mentions: NaturalMention[] = [];
+  const pattern = new RegExp(NATURAL_MENTION_PATTERN.source, NATURAL_MENTION_PATTERN.flags);
+  for (let match = pattern.exec(userText); match; match = pattern.exec(userText)) {
+    const end = match.index + match[0].length;
+    if (executorMentionSkill(match[0]) !== skill) continue;
+    if (SURFACE_NOUN_PATTERN.test(userText.slice(end))) continue;
+    if (BARE_MENTION_PHRASES.has(foldExecutorPhrase(match[0])) &&
+      !INTENT_PREFIX_PATTERN.test(userText.slice(0, match.index))) continue;
+    mentions.push({ index: match.index, end, skill });
+  }
+  return mentions;
+}
+
+EDIT 5 (inside hasExplicitModeOverride).
+OLD:     if (!match) return false;
+NEW:     if (!match) break;
+
+EDIT 6 (end of hasExplicitModeOverride). OLD (four lines):
+    if (usable) return true;
+    cursor = match.index + match[0].length;
+  }
+  return false;
+NEW:
+    if (usable) return true;
+    cursor = match.index + match[0].length;
+  }
+  return naturalMentions(userText, skill).some((mention) => {
+    const token = userText.slice(tokenStart(userText, mention.index), mention.end);
+    return isUsableMention(userText, mention.index, mention) && !token.includes('=') && !token.startsWith('$');
+  });
+
+VERIFY (from the repository root):
+.skilled/node_modules/.bin/vitest run --config .skilled/hooks/vitest.config.ts .skilled/hooks/cli-dispatch/pi/dispatch-preflight-lint.test.ts
+Expected: no failures. Report the last 5 lines.
+
+DON'T: edit any other file or any other function. Leave isResetForm and the denial messages alone; a later task changes them.

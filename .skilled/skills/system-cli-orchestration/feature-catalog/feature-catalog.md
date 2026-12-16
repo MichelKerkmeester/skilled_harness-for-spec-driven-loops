@@ -9,7 +9,7 @@ trigger_phrases:
   - "cross-runtime goal isolation"
   - "Mistral Vibe Dispatch Mode"
 last_updated: "2026-11-19"
-version: 1.7.17.0
+version: 1.7.18.0
 ---
 
 # system-cli-orchestration: Feature Catalog
@@ -70,7 +70,7 @@ One runtime-neutral inspector classifies a Bash command as `direct`, `ambiguous`
 
 #### Current Reality
 
-A quoted command-position executor is normalized as a real dispatch: `"pi" -p x` classifies as `direct cli-pi` (identical to the unquoted form) and is audit-visible, while multi-word quoted prose and quoted arguments correctly stay `none`. Under Pi, a `direct` dispatch is denied unless the user's own request names the matching executor, an `ambiguous` command is denied, and `none` is a no-op. Run the shared inspector suite (`npx vitest run --config .skilled/hooks/vitest.config.ts .skilled/hooks/cli-dispatch/lib/dispatch-audit.test.mjs`) and the Pi preflight suite (`npx vitest run --config .skilled/hooks/vitest.config.ts .skilled/hooks/cli-dispatch/pi/dispatch-preflight-lint.test.ts`). All cases are expected to pass.
+A quoted command-position executor is normalized as a real dispatch: `"pi" -p x` classifies as `direct cli-pi` (identical to the unquoted form) and is audit-visible, while multi-word quoted prose and quoted arguments correctly stay `none`. Under Pi, a `direct` dispatch is denied unless the user's own request asks for the matching executor by skill name or by a natural name such as `use Claude Code`. An `ambiguous` command is denied, and `none` is a no-op. Run the shared inspector suite (`npx vitest run --config .skilled/hooks/vitest.config.ts .skilled/hooks/cli-dispatch/lib/dispatch-audit.test.mjs`) and the Pi preflight suite (`npx vitest run --config .skilled/hooks/vitest.config.ts .skilled/hooks/cli-dispatch/pi/dispatch-preflight-lint.test.ts`). All cases are expected to pass.
 
 #### Source Files
 

@@ -1,0 +1,105 @@
+TASK: add a natural executor name resolver to one file and its test file. Two files change, no others.
+
+FILE 1: .skilled/hooks/cli-dispatch/lib/dispatch-audit.mjs
+Find the existing function `export function executorSkill(name) {` (about line 119). Its body ends with the line `  return EXECUTOR_SKILLS.get(value) ?? null;` followed by `}`.
+Directly after that closing `}`, insert one blank line and then this block verbatim:
+
+// The names an operator writes for an executor in prose, keyed by a folded spelling: lower case,
+// with every run of spaces or hyphens read as one space. A multi-word name is specific enough to
+// authorize wherever a skill name does. A one-word name is also an ordinary word or a folder
+// name, so `bare` tells a caller to demand more context before reading it as a request.
+export const EXECUTOR_MENTION_ALIASES = Object.freeze([
+  { phrase: 'cli claude code', skill: 'cli-claude-code', bare: false },
+  { phrase: 'claude code cli', skill: 'cli-claude-code', bare: false },
+  { phrase: 'claude code', skill: 'cli-claude-code', bare: false },
+  { phrase: 'claude', skill: 'cli-claude-code', bare: true },
+  { phrase: 'cli codex', skill: 'cli-codex', bare: false },
+  { phrase: 'codex cli', skill: 'cli-codex', bare: false },
+  { phrase: 'codex', skill: 'cli-codex', bare: true },
+  { phrase: 'cli opencode', skill: 'cli-opencode', bare: false },
+  { phrase: 'opencode cli', skill: 'cli-opencode', bare: false },
+  { phrase: 'opencode', skill: 'cli-opencode', bare: true },
+  { phrase: 'cli pi', skill: 'cli-pi', bare: false },
+  { phrase: 'pi cli', skill: 'cli-pi', bare: false },
+  { phrase: 'pi', skill: 'cli-pi', bare: true },
+  { phrase: 'cli mistral vibe', skill: 'cli-mistral-vibe', bare: false },
+  { phrase: 'mistral vibe', skill: 'cli-mistral-vibe', bare: false },
+  { phrase: 'vibe cli', skill: 'cli-mistral-vibe', bare: false },
+  { phrase: 'vibe', skill: 'cli-mistral-vibe', bare: true },
+].map((entry) => Object.freeze(entry)));
+
+/**
+ * Fold an executor phrase to the spelling `EXECUTOR_MENTION_ALIASES` is keyed by.
+ * @param {string} phrase - the name as the operator wrote it.
+ * @returns {string} the lower-case phrase with each run of spaces or hyphens as one space.
+ */
+export function foldExecutorPhrase(phrase) {
+  return phrase.trim().toLowerCase().replace(/[\s-]+/g, ' ');
+}
+
+/**
+ * Resolve a natural executor name (`Claude Code`, `mistral-vibe`, `cli codex`) to its skill,
+ * falling back to `executorSkill` for a binary, skill or packet spelling, so every way of naming
+ * one CLI lands on one skill.
+ * @param {unknown} phrase - executor name as the operator wrote it.
+ * @returns {string | null} the owning skill name, or null when the phrase names no executor.
+ */
+export function executorMentionSkill(phrase) {
+  if (typeof phrase !== 'string') return null;
+  const folded = foldExecutorPhrase(phrase);
+  if (folded === '') return null;
+  const alias = EXECUTOR_MENTION_ALIASES.find((entry) => entry.phrase === folded);
+  if (alias) return alias.skill;
+  return executorSkill(folded.replace(/ /g, '-'));
+}
+
+FILE 2: .skilled/hooks/cli-dispatch/lib/dispatch-audit.test.mjs
+Change A: in the import list near the top, the line `  executorSkill,` becomes these two lines:
+  executorMentionSkill,
+  executorSkill,
+and the line `  DISPATCH_SHAPES,` becomes these two lines:
+  DISPATCH_SHAPES,
+  EXECUTOR_MENTION_ALIASES,
+Change B: find the line `// ── extractDispatchMeta ──` (about line 636). Directly ABOVE it, insert this block verbatim, followed by one blank line:
+
+describe('executorMentionSkill', () => {
+  it('maps natural names, in any case and with spaces or hyphens, to one skill', () => {
+    const cases = [
+      ['Claude Code', 'cli-claude-code'],
+      ['cli claude code', 'cli-claude-code'],
+      ['CLI-Claude  Code', 'cli-claude-code'],
+      ['claude', 'cli-claude-code'],
+      ['Codex', 'cli-codex'],
+      ['codex cli', 'cli-codex'],
+      ['OpenCode', 'cli-opencode'],
+      ['opencode9', 'cli-opencode'],
+      ['Pi', 'cli-pi'],
+      ['Mistral Vibe', 'cli-mistral-vibe'],
+      ['mistral-vibe', 'cli-mistral-vibe'],
+      ['cli-mistral-vibe', 'cli-mistral-vibe'],
+      ['vibe', 'cli-mistral-vibe'],
+    ];
+    for (const [phrase, skill] of cases) expect(executorMentionSkill(phrase), phrase).toBe(skill);
+  });
+
+  it('returns null for a phrase that names no executor', () => {
+    expect(executorMentionSkill('git')).toBeNull();
+    expect(executorMentionSkill('code')).toBeNull();
+    expect(executorMentionSkill('mistral')).toBeNull();
+    expect(executorMentionSkill('')).toBeNull();
+    expect(executorMentionSkill(undefined)).toBeNull();
+  });
+
+  it('names only skills the registry itself resolves', () => {
+    for (const entry of EXECUTOR_MENTION_ALIASES) {
+      expect(executorSkill(entry.skill), entry.phrase).toBe(entry.skill);
+      expect(entry.bare, entry.phrase).toBe(!entry.phrase.includes(' '));
+    }
+  });
+});
+
+VERIFY (run from the repository root):
+.skilled/node_modules/.bin/vitest run --config .skilled/hooks/vitest.config.ts .skilled/hooks/cli-dispatch/lib/dispatch-audit.test.mjs
+Expected: `Test Files  1 passed (1)` and no failures. Report the last 5 lines.
+
+DON'T: edit any other file, change `executorSkill` or `EXECUTOR_SKILLS`, or reformat existing code.
