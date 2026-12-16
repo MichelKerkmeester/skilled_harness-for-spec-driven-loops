@@ -112,3 +112,10 @@ All test commands ran with a fresh throwaway `HOME` and `SKILLED_BOTS_STATE_ROOT
 
 Review status: changes-needed
 COUNTS p0=0 p1=2 p2=9
+
+## Superseded
+
+The findings above were re-checked in `review-2.md` and `review-3.md`, and `review-3.md` holds the current verdict: no P0 or P1 open, two P2. After it, R3-001 was fixed in `84e8d1937f8` (the sweeper skips a token over its read bound) and R3-002 is recorded as a known limitation in `implementation-summary.md`. The counts below repeat `review-3.md` unchanged.
+
+Review status: changes-needed
+COUNTS p0=0 p1=0 p2=2
