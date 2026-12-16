@@ -383,6 +383,11 @@ async function runCheck(checkoutRoot, options = {}) {
     if (bounds.ok) pass('executor-bounds', `${shown}: runtime ${bot.runtime.kind} within the executor's bounds`);
     else fail(bounds.reason, describe(shown, bounds));
 
+    // The run's own cap check, so a capped bot whose model has no price fails here in the words its runs would end on.
+    const cap = runtime.definition.checkCostCap(bot);
+    if (!cap.ok) fail(cap.reason, describe(shown, cap));
+    else if (bot.budget.maxCostUsd !== undefined) pass('cost-cap', `${shown}: each request spends at most $${bot.budget.maxCostUsd} through the gateway`);
+
     if (config.ok) {
       const isolation = runtime.definition.resolveIsolation(bot, config.value);
       if (isolation.ok) pass('isolation', `${shown}: ${isolation.value}`);

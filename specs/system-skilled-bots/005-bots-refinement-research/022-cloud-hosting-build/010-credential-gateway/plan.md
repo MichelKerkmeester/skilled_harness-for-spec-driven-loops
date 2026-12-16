@@ -113,7 +113,8 @@ Follow the ordered tasks in `tasks.md`. It owns the Setup, Implementation and Ve
 ## 7. ROLLBACK PLAN
 
 - **Trigger**: A run not routed through the gateway changes, or a key appears in a written file.
-- **Procedure**: Revert with `git revert <sha>`; with no routed executor the gateway is never asked.
+- **Switch**: the BOT.md key `gateway: true`, beside `metered: true`. Absent reads as false, so a bot without it runs exactly as before and never asks the gateway, and removing it from one bot takes that bot off the gateway.
+- **Procedure**: Remove `gateway: true` and `budget.maxCostUsd` from the routed bots, or revert with `git revert <sha>`; with no routed bot the gateway is never asked.
 <!-- /ANCHOR:rollback -->
 
 ---

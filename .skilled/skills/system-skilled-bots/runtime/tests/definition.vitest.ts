@@ -15,7 +15,7 @@ import fc from 'fast-check';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { executorConfigSchema } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
-import { DEFAULT_BUDGET, DEFAULT_RUNTIME, EVENT_SOURCES, TRIGGER_KINDS, checkExecutorBounds, checkSpecFolder, collectDefinition, parseDefinition, parseTrigger, readDefinition, readDefinitionCollecting, resolveIsolation } from '../lib/definition.js';
+import { DEFAULT_BUDGET, DEFAULT_RUNTIME, EVENT_SOURCES, TRIGGER_KINDS, checkCostCap, checkExecutorBounds, checkSpecFolder, collectDefinition, parseDefinition, parseTrigger, readDefinition, readDefinitionCollecting, resolveIsolation } from '../lib/definition.js';
 import { validatePosture } from '../lib/posture.js';
 import { defaultRepoConfig } from '../lib/repo-config.js';
 import { cleanupTemp, tempDir } from './support.js';
@@ -60,6 +60,7 @@ describe('worked shapes', () => {
       cursor: false,
       recovery: false,
       metered: false,
+      gateway: false,
       retryTimeout: false,
       skills: [],
       skillReferences: [],
@@ -157,6 +158,28 @@ describe('rejected definitions', () => {
     expect(parseDefinition(bot('enabled: "no"'))).toMatchObject({ reason: 'enabled-invalid' });
     expect(parseDefinition(bot('version: 1.0.0.0'))).toMatchObject({ ok: true });
     expect(parseDefinition(bot('version: 2'))).toMatchObject({ reason: 'version-invalid' });
+  });
+
+  it('takes a spend cap in dollars only on a metered bot routed through the gateway', () => {
+    const bot = (extra: string) => `---\nid: b\ntrigger: {kind: manual}\n${extra}\n---\nbody\n`;
+    const routed = 'runtime: {kind: cli-codex, model: gpt-6-sol}\nmetered: true\ngateway: true';
+    expect(parseDefinition(bot(`${routed}\nbudget: {maxCostUsd: 0.25}`))).toMatchObject({ ok: true, value: { gateway: true, budget: { ...DEFAULT_BUDGET, maxCostUsd: 0.25 } } });
+    expect(parseDefinition(bot(`${routed}\nbudget: {maxCostUsd: 0}`))).toMatchObject({ reason: 'budget.maxCostUsd-invalid' });
+    expect(parseDefinition(bot(`${routed}\nbudget: {maxCostUsd: "5"}`))).toMatchObject({ reason: 'budget.maxCostUsd-invalid' });
+    // The cap is counted at the gateway, so a bot that bypasses it cannot declare one.
+    expect(parseDefinition(bot('runtime: {kind: cli-codex}\nbudget: {maxCostUsd: 1}'))).toMatchObject({ reason: 'max-cost-needs-gateway' });
+    expect(parseDefinition(bot('runtime: {kind: cli-codex}\ngateway: true'))).toMatchObject({ reason: 'gateway-needs-metered' });
+    expect(parseDefinition(bot('runtime: {kind: cli-opencode}\nmetered: true\ngateway: true'))).toMatchObject({ reason: 'gateway-kind-unsupported' });
+    expect(parseDefinition(bot('gateway: "yes"'))).toMatchObject({ reason: 'gateway-invalid' });
+  });
+
+  it('refuses a cap the price table cannot count, in the words the run ends on', () => {
+    const capped = (model: string | null) => ({ runtime: { kind: 'cli-codex', ...(model === null ? {} : { model }) }, budget: { ...DEFAULT_BUDGET, maxCostUsd: 1 } });
+    expect(checkCostCap(capped('gpt-6-sol'))).toEqual({ ok: true, value: null });
+    expect(checkCostCap(capped('claude-test-model'))).toEqual({ ok: false, reason: 'cost-capped', detail: 'unpriced:claude-test-model' });
+    expect(checkCostCap(capped(null))).toEqual({ ok: false, reason: 'cost-capped', detail: 'unpriced:unknown' });
+    // With no cap an unpriced model runs as it always has.
+    expect(checkCostCap({ runtime: { kind: 'cli-codex', model: 'claude-test-model' }, budget: DEFAULT_BUDGET })).toEqual({ ok: true, value: null });
   });
 });
 

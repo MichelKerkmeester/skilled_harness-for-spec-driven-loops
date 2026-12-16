@@ -177,6 +177,20 @@ export interface IntakePlistInput {
   pinned?: PinnedJobValues | null;
 }
 
+/** The fields the kept-alive credential gateway job is rendered from. */
+export interface GatewayPlistInput {
+  label: string;
+  interpreter: string;
+  runnerPath: string;
+  checkoutRoot: string;
+  skilledTree: string;
+  logPath: string;
+  /** Least seconds between two starts of the job. */
+  throttleSeconds: number;
+  stateHome?: string | null;
+  pinned?: PinnedJobValues | null;
+}
+
 /** The fields a kept-alive Signal daemon job is rendered from. */
 export interface DaemonPlistInput {
   label: string;
@@ -286,6 +300,14 @@ export function intakeProgramArguments(input: Pick<IntakePlistInput, 'interprete
     input.skilledTree,
     ...(typeof input.team === 'string' ? ['--team', input.team] : []),
   ];
+}
+
+/**
+ * The argument vector of the credential gateway job. It names no key: the gateway reads the
+ * provider keys from the vault by name when it starts.
+ */
+export function gatewayProgramArguments(input: Pick<GatewayPlistInput, 'interpreter' | 'runnerPath' | 'checkoutRoot' | 'skilledTree'>): string[] {
+  return [input.interpreter, input.runnerPath, 'gateway', 'serve', '--repo', input.checkoutRoot, '--skilled-tree', input.skilledTree];
 }
 
 /**
@@ -551,6 +573,44 @@ export function renderIntakePlist(input: IntakePlistInput): Result<string> {
   const top: Record<string, PlistValue> = {
     Label: input.label,
     ProgramArguments: intakeProgramArguments(input),
+    WorkingDirectory: input.checkoutRoot,
+    RunAtLoad: true,
+    KeepAlive: true,
+  };
+  const environment = environmentValue(input.stateHome, input.pinned, false);
+  if (environment !== null) top.EnvironmentVariables = environment;
+  top.ThrottleInterval = input.throttleSeconds;
+  top.StandardOutPath = input.logPath;
+  top.StandardErrorPath = input.logPath;
+  return { ok: true, value: renderDocument(top) };
+}
+
+/**
+ * Render the kept-alive job of the credential gateway. It is the same kept-alive job as an
+ * intake's, RunAtLoad and KeepAlive with no schedule, so the gateway outlives a crash and a
+ * reboot; while it is down a routed run is refused, never sent direct. The job names no key.
+ *
+ * @returns The property-list text, or `path-not-absolute` naming the field or `throttle-invalid`.
+ */
+export function renderGatewayPlist(input: GatewayPlistInput): Result<string> {
+  const checked = checkPaths(
+    withStateHome(
+      {
+        interpreter: input.interpreter,
+        runnerPath: input.runnerPath,
+        checkoutRoot: input.checkoutRoot,
+        skilledTree: input.skilledTree,
+        logPath: input.logPath,
+      },
+      input.stateHome,
+      input.pinned,
+    ),
+  );
+  if (!checked.ok) return checked;
+  if (!Number.isSafeInteger(input.throttleSeconds) || input.throttleSeconds < 1) return { ok: false, reason: 'throttle-invalid' };
+  const top: Record<string, PlistValue> = {
+    Label: input.label,
+    ProgramArguments: gatewayProgramArguments(input),
     WorkingDirectory: input.checkoutRoot,
     RunAtLoad: true,
     KeepAlive: true,

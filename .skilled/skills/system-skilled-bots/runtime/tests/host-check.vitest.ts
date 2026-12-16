@@ -262,7 +262,7 @@ describe('the host group in the setup walk', () => {
     const plain = options('linux', fakeReads());
     const plainChecked = await checkFirstRun(plain);
     if (!plainChecked.ok) throw new Error(plainChecked.reason);
-    expect(plainChecked.value.rows.find((row) => row.id === 'host:loopback')?.detail).toBe('no bots port listens outside loopback (8080, 8787, 8788, 8789, 8790, 47800)');
+    expect(plainChecked.value.rows.find((row) => row.id === 'host:loopback')?.detail).toBe('no bots port listens outside loopback (8080, 8787, 8788, 8789, 8790, 47810, 47800)');
 
     const recorded = options('linux', fakeReads());
     const file = installFile(recorded.stateRoot, recorded.identity, 'intake.github');
@@ -270,6 +270,6 @@ describe('the host group in the setup walk', () => {
     writeFileSync(file, JSON.stringify({ schemaVersion: 1, agent: 'intake', botId: 'intake:github', identity: recorded.identity, labels: [], port: 48123 }));
     const recordedChecked = await checkFirstRun(recorded);
     if (!recordedChecked.ok) throw new Error(recordedChecked.reason);
-    expect(recordedChecked.value.rows.find((row) => row.id === 'host:loopback')?.detail).toBe('no bots port listens outside loopback (8080, 8787, 8788, 8789, 8790, 48123)');
+    expect(recordedChecked.value.rows.find((row) => row.id === 'host:loopback')?.detail).toBe('no bots port listens outside loopback (8080, 8787, 8788, 8789, 8790, 47810, 48123)');
   });
 });

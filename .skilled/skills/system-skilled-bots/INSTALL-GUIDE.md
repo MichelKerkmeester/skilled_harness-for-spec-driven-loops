@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots runtime, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.36.0
+version: 1.1.37.0
 ---
 
 # Skilled Bots Install Guide
@@ -61,7 +61,7 @@ By the end you have a `bots` command that runs a bot, one bot that has run and a
 | One executor CLI on `PATH` | `runtime.kind` is one of `cli-codex`, `cli-claude-code`, `cli-opencode`, `cli-cursor`, `cli-devin`, `cli-pi`, `cli-deepseek-harness` or `cli-mistral-vibe`. Only `cli-codex`, `cli-cursor` and `cli-deepseek-harness` can write, and the others need `sandbox: read-only`. `native` is refused | Every run |
 | Rust | 1.92 or newer, the crate's `rust-version` | The terminal screen only |
 | Homebrew | Optional. `bots setup` and `bots channel setup` install a host tool only through `brew install <formula>`, and only after a typed yes. The three formulas are `signal-cli`, `cloudflared` and `rust`. With no brew the step prints `install <tool> from <page>, then run this again` | The Signal and WhatsApp channels and the screen build |
-| macOS, or Linux with a systemd user manager | On macOS a schedule is a launchd job. On Linux the same install writes systemd user units: a service and a timer for a cron bot (with `Persistent=true`, so a fire missed while the machine was off runs once at the next boot), a path unit on the inbox for the drain job and a restarting service for a kept-alive job, all under `~/.config/systemd/user`, through `systemctl --user` and never root. The job document stays a property list under `~/.config/skilled-bots/jobs`. Off macOS a `desktop` delivery target goes to the first linked chat, or is recorded local-only when none is linked. Section 3.11 runs bots on one always-on Linux VM | Schedules only |
+| macOS, or Linux with a systemd user manager | On macOS a schedule is a launchd job. On Linux the same install writes systemd user units: a service and a timer for a cron bot (with `Persistent=true`, so a fire missed while the machine was off runs once at the next boot), a path unit on the inbox for the drain job and a restarting service for a kept-alive job, all under `~/.config/systemd/user`, through `systemctl --user` and never root. The job document stays a property list under `~/.config/skilled-bots/jobs`. Off macOS a `desktop` delivery target goes to the first linked chat, or is recorded local-only when none is linked. Section 3.12 runs bots on one always-on Linux VM | Schedules only |
 | `signal-cli`, `cloudflared` and an HTTPS tunnel | Only for Signal and WhatsApp. Signal reads a local `signal-cli` daemon on loopback. WhatsApp binds `127.0.0.1:8787` and the `tunnel:whatsapp` job runs `cloudflared` as the public side: the named `skilled-bots` tunnel by default, or a quick tunnel on request. The intake binds `127.0.0.1:47800` by default, and `bots schedule install intake:<provider>` keeps it running | The Signal and WhatsApp channels and the intake |
 
 Check the two tools every install needs:
@@ -459,7 +459,48 @@ bots: login cli-codex: failed (not logged in)
 
 A failed kind fails the step and setup exits 1, and every other kind is still probed. A passed probe is recorded with the kinds it covered, so `bots setup --check` reads it as done until the set of kinds changes. With no executor in use the step prints `bots: no executors in use` and passes. No probe line, record or log holds a credential.
 
-### 3.11 Hosting on one Linux VM (optional)
+### 3.11 Route API-key runs through the credential gateway (optional)
+
+Skip this section while every bot signs in to a plan. The gateway is for a bot you chose to run on an API key, where the key would otherwise sit in the executor's environment for any tool the agent runs to read.
+
+The gateway is one process on `127.0.0.1:47810`. It holds the real keys, and a routed run's child gets a base URL on loopback and a token that opens only that run's calls. It fronts `cli-claude-code` through the Anthropic Messages API and `cli-codex` through the OpenAI Responses API. GPT models go to the OpenAI API only, never through another provider.
+
+1. Store each key in the vault under the name the gateway reads. A value comes from a prompt with echo off, never from an argument:
+
+   ```bash
+   bots secret set anthropic-api-key --store file
+   bots secret set openai-api-key --store file
+   ```
+
+   The gateway reads these two names and no other. A Claude `setup-token` login is never loaded, even when it is stored under one of them.
+
+2. Install and enable the kept-alive job. It runs `bots gateway serve` and names no key:
+
+   ```bash
+   bots schedule install gateway
+   bots enable gateway
+   ```
+
+   On Linux it is a user service with `Restart=always`, and on macOS a launchd job with `KeepAlive`. A bot child that runs `bots gateway` is refused `child-write-refused`.
+
+3. Route a bot. Its `BOT.md` sets `metered: true` and `gateway: true`, and may cap what one request spends:
+
+   ```yaml
+   runtime: {kind: cli-codex, model: gpt-6-sol}
+   metered: true
+   gateway: true
+   budget: {maxCostUsd: 0.50}
+   ```
+
+**The gateway fails closed.** When no gateway answers, a routed run starts no child and ends `gateway-unavailable`. A queued request waits for the gateway with no attempt counted. A routed run never falls back to a key in the environment, and the child's environment holds no provider key, base URL or login of its own.
+
+**Remote Control is off behind the gateway.** Claude Code turns Remote Control off when `ANTHROPIC_BASE_URL` points away from the Anthropic API. Bots approvals never use it, so a routed bot loses only live steering from the Claude app.
+
+**Check it.** Run a routed bot once with `bots run <id>`, then read `bots runs show <run-id> --json`: its `costSource` is `gateway`. With the gateway stopped, the same run ends `gateway-unavailable` before any child starts.
+
+To turn routing off, remove `gateway: true` and `budget.maxCostUsd` from the bot, and its runs go back to the environment's own login. A bot without `gateway: true` never asks the gateway anything.
+
+### 3.12 Hosting on one Linux VM (optional)
 
 Bots runs unchanged on one always-on Linux VM, so your schedules keep firing with the laptop shut. Any VPS that runs a systemd Ubuntu LTS release will do, and nothing in bots depends on the provider. This section takes a fresh VM to a passing host check, then proves the move with a 7-day soak and a reboot drill. Documented, not run here: it needs a rented host.
 

@@ -222,6 +222,32 @@ describe('bots run --acceptance', () => {
     expect(stubRunCount(world)).toBe(0);
   }, 120_000);
 
+  it('preview: a gateway bot names metered billing through the gateway and its maxCostUsd cap', () => {
+    const world = botWorld();
+    writeBot(world, 'gwbot', [
+      '---',
+      'id: gwbot',
+      'trigger: {kind: manual}',
+      'runtime: {kind: cli-codex, model: gpt-6-sol}',
+      'isolation: shared',
+      'metered: true',
+      'gateway: true',
+      'budget: {maxCostUsd: 0.01}',
+      '---',
+      'Answer the question.',
+      '',
+    ].join('\n'));
+    writeFileSync(join(world.checkoutRoot, 'bots', 'gwbot', ACCEPTANCE_FILE), JSON.stringify({ expect: { outcome: 'completed' } }));
+    approveBots(world);
+    const run = runCli(world, ['run', 'gwbot', '--acceptance']);
+
+    expect(run.status).toBe(EXIT_CODES.usage);
+    expect(run.stdout).toContain('the run bills as metered through the gateway');
+    expect(run.stdout).toContain('maxCostUsd 0.01');
+    expect(run.stderr).toContain('REFUSED: acceptance-needs-yes');
+    expect(stubRunCount(world)).toBe(0);
+  }, 120_000);
+
   it('pass verdict: runs the bot once and prints ACCEPTANCE: PASS', () => {
     const world = stubWorld({ prompt: 'Review the last commit.', expect: { outcome: 'completed', answerContains: ['stub done'] } });
     const run = runCli(world, ['run', 'manual-ok', '--acceptance', '--yes']);

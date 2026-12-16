@@ -15,9 +15,12 @@ import { parse as parseYaml } from 'yaml';
 
 import { EXECUTOR_KINDS, executorConfigSchema } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
 
+import { GATEWAY_KINDS } from './gateway.js';
 import { ISOLATION_VALUES } from './repo-config.js';
 import { EVENT_FIELD_PATH_PATTERN } from './request-record.js';
 import { parseRoutine, renderTrigger, routineDelivery } from './routine.js';
+import { unpricedSource } from './run-cost.js';
+import { COST_CAPPED } from './run-record.js';
 import { parseSkillEntries } from './skills.js';
 
 import type { Isolation, RepoConfig, Result } from './repo-config.js';
@@ -63,6 +66,11 @@ export interface Budget {
   maxIterations: number;
   maxDurationMinutes: number;
   timeoutSeconds: number;
+  /**
+   * The most one request may spend, in US dollars, across every run of it. Present only when
+   * declared, and only on a bot that routes through the credential gateway, which counts it.
+   */
+  maxCostUsd?: number;
 }
 
 /**
@@ -110,6 +118,8 @@ export interface BotDefinition {
   recovery: boolean;
   /** Whether the operator chose metered billing for this bot, so a plain provider key may stand in for a plan sign-in. Absent reads as false. */
   metered: boolean;
+  /** Whether the bot's runs reach their model only through the loopback credential gateway, holding a run token and no key. Absent reads as false. */
+  gateway: boolean;
   /** Whether a queued run that timed out is dispatched again within the attempt bound. Absent reads as false, so a timeout is quarantined. */
   retryTimeout: boolean;
   /** The skill folders whose SKILL.md this bot's prompt carries, in list order. Absent reads as none. */
@@ -235,6 +245,7 @@ const FRONTMATTER_KEYS = new Set([
   'cursor',
   'recovery',
   'metered',
+  'gateway',
   'retry_timeout',
   'delivery',
   'isolation',
@@ -399,6 +410,14 @@ function parseBudget(raw: unknown): Result<Budget> {
   if (!isPlainObject(raw)) return { ok: false, reason: 'budget-invalid', detail: 'expected an object' };
   const budget = { ...DEFAULT_BUDGET } as Record<string, number>;
   for (const [key, value] of Object.entries(raw)) {
+    // A spend cap is dollars, so it takes a fraction where the other limits are whole counts.
+    if (key === 'maxCostUsd') {
+      if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
+        return { ok: false, reason: 'budget.maxCostUsd-invalid', detail: 'expected a positive number of US dollars' };
+      }
+      budget[key] = value;
+      continue;
+    }
     if (!(key in DEFAULT_BUDGET)) return { ok: false, reason: 'unknown-key', detail: `budget.${key}` };
     if (typeof value !== 'number' || !Number.isInteger(value) || value <= 0) {
       return { ok: false, reason: `budget.${key}-invalid`, detail: 'expected a positive integer' };
@@ -582,8 +601,17 @@ export function collectDefinition(text: string): DefinitionCheck {
   if (raw.version !== undefined && !(typeof raw.version === 'string' && DOC_VERSION_PATTERN.test(raw.version))) {
     refuse('version-invalid', 'expected X.Y.Z.W');
   }
-  for (const key of ['enabled', 'memory', 'recovery', 'metered', 'retry_timeout', 'cursor', 'spec_validate']) {
+  for (const key of ['enabled', 'memory', 'recovery', 'metered', 'gateway', 'retry_timeout', 'cursor', 'spec_validate']) {
     if (raw[key] !== undefined && typeof raw[key] !== 'boolean') refuse(`${key}-invalid`, 'expected true or false');
+  }
+  // The gateway fronts the API-key path of two executors, so routing is a metered choice for one of them.
+  if (raw.gateway === true && raw.metered !== true) refuse('gateway-needs-metered', 'a gateway run bills an API key, so set metered: true beside gateway: true');
+  if (raw.gateway === true && runtime !== null && !GATEWAY_KINDS.includes(runtime.kind)) {
+    refuse('gateway-kind-unsupported', `the gateway fronts ${GATEWAY_KINDS.join(' and ')} only, not ${runtime.kind}`);
+  }
+  // Only the gateway counts spend while a run works, so a cap on a bot that bypasses it would never stop anything.
+  if (budget?.maxCostUsd !== undefined && raw.gateway !== true) {
+    refuse('max-cost-needs-gateway', 'budget.maxCostUsd is counted by the credential gateway, so set gateway: true to declare it');
   }
   // A cursor marks where the last poll stopped, and only a cron fire comes back to read it.
   if (raw.cursor === true && trigger !== null && trigger.kind !== 'cron') {
@@ -667,6 +695,7 @@ export function collectDefinition(text: string): DefinitionCheck {
       cursor: raw.cursor === true,
       recovery: raw.recovery === true,
       metered: raw.metered === true,
+      gateway: raw.gateway === true,
       retryTimeout: raw.retry_timeout === true,
       skills: (skills as SkillEntries).names,
       skillReferences: (skills as SkillEntries).references,
@@ -889,4 +918,19 @@ export function checkExecutorBounds(definition: Pick<BotDefinition, 'runtime' | 
     };
   }
   return { ok: true, value: null };
+}
+
+/**
+ * Whether a capped bot's model can be counted against its cap. A spend cap needs a priced
+ * model, so a capped bot whose pinned model has no price, or that pins none, is refused here in
+ * the same words the run is refused in, `cost-capped` with `unpriced:<model>`. A bot with no
+ * cap passes whatever its model.
+ *
+ * @returns Nothing when the cap can be counted, or `cost-capped` naming the unpriced model.
+ */
+export function checkCostCap(definition: Pick<BotDefinition, 'runtime' | 'budget'>): Result<null> {
+  if (definition.budget.maxCostUsd === undefined) return { ok: true, value: null };
+  const model = typeof definition.runtime.model === 'string' ? definition.runtime.model : null;
+  const unpriced = unpricedSource(model);
+  return unpriced === null ? { ok: true, value: null } : { ok: false, reason: COST_CAPPED, detail: unpriced };
 }

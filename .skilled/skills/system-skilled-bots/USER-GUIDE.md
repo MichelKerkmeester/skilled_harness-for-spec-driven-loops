@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.111.0
+version: 1.2.112.0
 ---
 
 # Skilled Bots User Guide
@@ -500,13 +500,14 @@ A run with nothing to report answers with a line that starts `[NO-UPDATE]`, for 
 
 ### 3.7 Set its limits
 
-`budget` holds three limits, and each one has a default:
+`budget` holds three limits, and each one has a default, plus one spend cap with none:
 
 | Key | Default | What it bounds |
 |---|---|---|
 | `maxIterations` | 10 | how many iterations one run may take |
 | `maxDurationMinutes` | 120 | how long one run may last, in minutes |
 | `timeoutSeconds` | 900 | one executor call, at most 3600 |
+| `maxCostUsd` | none | what one request may spend in US dollars, counted by the credential gateway |
 
 A value that is not an object is refused:
 
@@ -531,6 +532,17 @@ A `timeoutSeconds` over 3600 is refused:
 ```text
 FAIL: budget.timeoutSeconds-out-of-bounds: bots/digest/BOT.md: budget.timeoutSeconds-out-of-bounds (Too big: expected number to be <=3600)
 ```
+
+`maxCostUsd` is counted only by the credential gateway, so it needs `gateway: true` and `metered: true` beside it. Without them the checker refuses it `max-cost-needs-gateway`. The INSTALL-GUIDE section on the credential gateway sets the gateway up. The cap works like this:
+
+- The gateway adds each answered call's usage at the price table's rate. Once a request has spent its cap, its next call is refused and the run ends `cost-capped`.
+- Calls that overlap cannot spend the cap twice. Before a call is forwarded it reserves what it may cost, priced from its prompt and the answer budget it declares, and the reserve is replaced by the real cost when its answer ends. A call that does not fit beside the calls already in flight is refused and the run ends `cost-capped` with the detail `cap-in-flight: 2 calls in flight reserve $0.018 of $0.01`. Six calls that each reserve about a cent under a one-cent cap therefore forward one, where a cap read only from the settled figure would forward all six.
+- A request can still pass its cap by one call: the call that was already in flight when the settled figure crossed the cap, and a call that costs more than it reserved. The overspend no longer grows with the executor's fan-out width, because the calls that would widen it are refused.
+- A reserve never outlives its run. It is released when the answer ends, when the call fails or when the child gives up on the answer, and it lapses at the run token's expiry, so a call that died with its gateway leaves the request free rather than blocked.
+- A capped run is final. The drain quarantines it at once and never retries it.
+- A capped request stays capped too, even after you raise `maxCostUsd`, because the ledger keeps the first reason it refused. To let the request run again, delete its ledger file, `<state root>/<identity folder>/gateway/spend/request-<request id>.json`, or `run-<run id>.json` for a run with no request. Deleting it forgets every figure that request spent and clears a cap and an `unpriced:<model>` refusal alike.
+- Every run of one request draws on one cap: its retries, its recovery and the resume after you answer its question. A request already at its cap is refused `cost-capped` before any child starts. A run with no request, `bots run` or a scheduled fire, has a cap of its own.
+- A cap needs a priced model. A capped bot whose pinned model is not in the price table, or that pins no model, is refused before the run starts. The run ends `cost-capped` with the detail `unpriced:<model>`, and the checker prints the same refusal: `FAIL: cost-capped: bots/digest/BOT.md: cost-capped (unpriced:claude-opus-5)`. The table prices OpenAI models only, so a capped Claude bot is refused until it lists Claude prices. Without a cap the same model runs, and its record names `unpriced:<model>`.
 
 A run that reaches its bound ends the executor and every process the executor started. The executor runs in a process group of its own, so the group gets SIGTERM at the bound and SIGKILL five seconds later, and a CLI that started a child of its own leaves nothing running. `bots run` waits out those five seconds before it exits when the run timed out, so the SIGKILL still lands on a child that ignored SIGTERM. The run then records a failure, `maxDurationReached` when the budget was the bound and `timeout` when `timeoutSeconds` was.
 
@@ -891,7 +903,9 @@ The run record keeps where its cost came from in `budget.measured.costSource`, a
 - **The basis** says who pays. `subscription` is a Claude Code or Codex run with no API key in its environment, so the figure is an equivalent and not a charge. `metered` is a run that bills per token: Claude Code with `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, `CLAUDE_CODE_USE_BEDROCK`, `CLAUDE_CODE_USE_VERTEX`, `ANTHROPIC_BEDROCK_BASE_URL` or `ANTHROPIC_VERTEX_PROJECT_ID` set, Codex with `OPENAI_API_KEY`, `CODEX_API_KEY`, `AZURE_OPENAI_API_KEY` or `OPENAI_BASE_URL` set, or Vibe off macOS. Only whether a variable is set and non-blank is read, never its value. `unknown` is every other case, where the provider decides.
 - **A null cost names why.** `unreported` is output with no usage figure, such as the plain text of Cursor, Devin, pi or a Codex run without its JSON stream, or a Claude Code zero beside real tokens. `unpriced:<model>` is token counts for a model the price table does not list. An executor that prints `0` beside real tokens, or with no token counts at all, has no price for its model, so that zero is never recorded as a free run; a zero is kept only beside token counts that are all zero. A summed stream, from OpenCode, Codex or DeepSeek Harness, longer than the 20 MB the runner reads back is `unreported` rather than a smaller sum. `parse-error` is a stream with a line inside it that did not read. A torn last line, which a killed run leaves, ends the stream instead.
 
-A run that never started a child keeps both fields null. No cost caps a run yet.
+- **`gateway`** is the credential gateway's count for a routed run, the sum of the calls it forwarded. Every call a routed child makes goes through the gateway, so a routed run that made no call records `0`. A routed run that called an unpriced model records `unpriced:<model>`.
+
+A run that never started a child keeps both fields null. A run of a bot with `gateway: true` stops at its `budget.maxCostUsd`, as section 3.7 describes.
 
 `bots runs --json` prints `{version: 1, runs: [...], skipped: [...]}`. Each run carries `identity`, `botId`, `runId`, `dispatchedAt`, `exitReason`, `exitClass`, `durationMinutes`, `costUsd` and `costSource`.
 
@@ -2063,7 +2077,7 @@ A quick tunnel is one command, `cloudflared tunnel --url http://127.0.0.1:47800`
 
 The listener binds `127.0.0.1` only, so the tunnel is the public side and the signature check is what guards it. Every post that arrives through the tunnel still has to carry a signature the stored secret produces. A post that does not is answered 401 and enqueues nothing.
 
-The `tunnel:whatsapp` job forwards to `http://127.0.0.1:8787`, the WhatsApp listener, so it is not the intake's. The intake's own job is `tunnel:intake`: `bots schedule install tunnel:intake` runs the named `skilled-bots-intake` tunnel and sends every request to the intake's port, 47800 or the one `--port` names. [INSTALL-GUIDE.md section 3.11](./INSTALL-GUIDE.md) walks it on a Linux host.
+The `tunnel:whatsapp` job forwards to `http://127.0.0.1:8787`, the WhatsApp listener, so it is not the intake's. The intake's own job is `tunnel:intake`: `bots schedule install tunnel:intake` runs the named `skilled-bots-intake` tunnel and sends every request to the intake's port, 47800 or the one `--port` names. [INSTALL-GUIDE.md section 3.12](./INSTALL-GUIDE.md) walks it on a Linux host.
 
 ### Recipe 1: A nightly job that ends itself
 

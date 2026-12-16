@@ -62,8 +62,9 @@ import { DEFAULT_INTAKE_PORT, pollStartExpressions } from './event-intake.js';
 import { CLICKUP_TEAM_ID_PATTERN } from './event-poll-clickup.js';
 import { findOnPath, HOST_TOOLS } from './host-tools.js';
 import { identityGuard, identityKey, PINNED_IDENTITY_ENV, shellIdentityGuard } from './identity.js';
-import { buildBotLabel, buildDaemonLabel, buildDrainLabel, buildIntakeLabel, buildListenLabel, buildTunnelLabel, LABEL_PREFIX, parseLabel, RESERVED_BOT_IDS } from './label.js';
-import { FULL_ACCESS_ENV, pinnedFromPlist, QUICK_TUNNEL_WARNING, renderBotPlist, renderDaemonPlist, renderDrainPlist, renderIntakePlist, renderListenPlist, renderTunnelPlist, sameSchedule, scheduleFromPlist, SIGNAL_DAEMON_ADDRESS, stateHomeFromPlist, SMS_LISTEN_PORT, TEAMS_LISTEN_PORT, TUNNEL_NAME, TUNNEL_NAME_PATTERN, WEBPUSH_LISTEN_PORT, WHATSAPP_LISTEN_PORT } from './plist-render.js';
+import { buildBotLabel, buildDaemonLabel, buildDrainLabel, buildGatewayLabel, buildIntakeLabel, buildListenLabel, buildTunnelLabel, GATEWAY_SUFFIX, LABEL_PREFIX, parseLabel, RESERVED_BOT_IDS } from './label.js';
+import { FULL_ACCESS_ENV, pinnedFromPlist, QUICK_TUNNEL_WARNING, renderBotPlist, renderDaemonPlist, renderDrainPlist, renderGatewayPlist, renderIntakePlist, renderListenPlist, renderTunnelPlist, sameSchedule, scheduleFromPlist, SIGNAL_DAEMON_ADDRESS, stateHomeFromPlist, SMS_LISTEN_PORT, TEAMS_LISTEN_PORT, TUNNEL_NAME, TUNNEL_NAME_PATTERN, WEBPUSH_LISTEN_PORT, WHATSAPP_LISTEN_PORT } from './plist-render.js';
+import { GATEWAY_PORT } from './gateway.js';
 import { validatePosture } from './posture.js';
 import { processStopping } from './process-stop.js';
 import { readRepoConfig } from './repo-config.js';
@@ -108,6 +109,9 @@ import type { DrainInput, DrainReport } from './request-drain.js';
 /** The id an install, enable or uninstall uses for the repository's queue-drain job. */
 export const DRAIN_ID = RESERVED_BOT_IDS[0] as string;
 
+/** The id an install, enable or uninstall uses for the repository's kept-alive credential gateway job. */
+export const GATEWAY_ID = GATEWAY_SUFFIX;
+
 /** The prefix of the id an install, enable or uninstall uses for one channel listener's kept-alive job, as in `listen:telegram`. */
 export const LISTEN_ID_PREFIX = 'listen:';
 
@@ -147,6 +151,7 @@ export const SERVICE_PORTS: ReadonlyArray<readonly [number, string]> = Object.fr
   [SMS_LISTEN_PORT, 'the SMS listener'],
   [WEBPUSH_LISTEN_PORT, 'the web push page server'],
   [TEAMS_LISTEN_PORT, 'the Teams listener'],
+  [GATEWAY_PORT, 'the credential gateway'],
 ] as const);
 
 /** The same ports as a lookup. A list feeds it, so a duplicate port stays visible to a test instead of being folded into one key. */
@@ -182,7 +187,7 @@ export type { TunnelSpec } from './plist-render.js';
  * ids are bots, so a new job kind is added here and nowhere else.
  */
 export function isBotId(botId: string): boolean {
-  return botId !== DRAIN_ID && listenChannel(botId) === null && serviceJob(botId) === null && intakeProvider(botId) === null;
+  return botId !== DRAIN_ID && botId !== GATEWAY_ID && listenChannel(botId) === null && serviceJob(botId) === null && intakeProvider(botId) === null;
 }
 
 /**
@@ -202,6 +207,7 @@ function recordKey(botId: string): string {
 /** The id a parsed hub label stands for: a bot id, `drain`, `listen:<channel>`, `daemon:<channel>`, `tunnel:<channel>` or `intake:<provider>`. */
 function idOfLabel(parsed: ParsedLabel): string {
   if (parsed.kind === 'drain') return DRAIN_ID;
+  if (parsed.kind === 'gateway') return GATEWAY_ID;
   if (parsed.kind === 'listen') return `${LISTEN_ID_PREFIX}${parsed.channel}`;
   if (parsed.kind === 'daemon') return `${DAEMON_ID_PREFIX}${parsed.channel}`;
   if (parsed.kind === 'tunnel') return `${TUNNEL_ID_PREFIX}${parsed.channel}`;
@@ -212,6 +218,7 @@ function idOfLabel(parsed: ParsedLabel): string {
 /** The label an id is installed under for one identity: a bot's first schedule, the drain job, a listener job, a service job or an event intake job. */
 function labelFor(identity: string, botId: string): Result<string> {
   if (botId === DRAIN_ID) return buildDrainLabel(identity);
+  if (botId === GATEWAY_ID) return buildGatewayLabel(identity);
   const channel = listenChannel(botId);
   if (channel !== null) return buildListenLabel(identity, channel);
   const provider = intakeProvider(botId);
@@ -345,7 +352,7 @@ export interface SkilledTreeInfo {
 /** One install record per bot, one for the drain job, one per channel listener job, one per service job and one per event intake job. */
 export interface InstallRecord {
   schemaVersion: 1;
-  agent: 'bot' | 'drain' | 'listen' | 'daemon' | 'tunnel' | 'intake';
+  agent: 'bot' | 'drain' | 'gateway' | 'listen' | 'daemon' | 'tunnel' | 'intake';
   botId: string;
   identity: string;
   labels: string[];
@@ -467,7 +474,7 @@ export interface InstallCheck {
 }
 
 interface Preflight {
-  agent: 'bot' | 'drain' | 'listen' | 'daemon' | 'tunnel' | 'intake';
+  agent: 'bot' | 'drain' | 'gateway' | 'listen' | 'daemon' | 'tunnel' | 'intake';
   identity: string;
   stateRoot: string;
   /**
@@ -697,7 +704,7 @@ function preflight(input: InstallInput, seams: InstallerSeams): Result<Preflight
   const env = input.env ?? process.env;
   const checkoutRoot = resolve(input.checkoutRoot);
   const service = serviceJob(input.botId);
-  const agent: Preflight['agent'] = input.botId === DRAIN_ID ? 'drain' : listenChannel(input.botId) !== null ? 'listen' : intakeProvider(input.botId) !== null ? 'intake' : service !== null ? service.kind : 'bot';
+  const agent: Preflight['agent'] = input.botId === DRAIN_ID ? 'drain' : input.botId === GATEWAY_ID ? 'gateway' : listenChannel(input.botId) !== null ? 'listen' : intakeProvider(input.botId) !== null ? 'intake' : service !== null ? service.kind : 'bot';
 
   const config = readRepoConfig(checkoutRoot);
   if (!config.ok) return config;
@@ -830,6 +837,11 @@ function preflight(input: InstallInput, seams: InstallerSeams): Result<Preflight
     if (listenChannel(input.botId) === 'imessage' && seams.domain === SYSTEMD_DOMAIN) {
       return { ok: false, reason: 'listen-platform-refused', detail: 'listen:imessage runs only under launchd on a Mac signed in to Messages, never on a Linux host. Nothing changed' };
     }
+    return { ok: true, value: { ...base, definition: null, definitionDigest: null, skillDigests: null, translation: null, label: label.value } };
+  }
+  if (agent === 'gateway') {
+    const label = buildGatewayLabel(identity.value.identity);
+    if (!label.ok) return label;
     return { ok: true, value: { ...base, definition: null, definitionDigest: null, skillDigests: null, translation: null, label: label.value } };
   }
   if (agent === 'intake') {
@@ -1463,6 +1475,19 @@ export function installSchedule(input: InstallInput): Result<InstallReport> {
       stateHome: pre.stateHome,
       pinned,
     });
+  } else if (pre.agent === 'gateway') {
+    // The gateway is the same kept-alive job as a listener, and it names no key: it reads its keys from the vault by name.
+    rendered = renderGatewayPlist({
+      label: pre.label,
+      interpreter: pre.interpreter,
+      runnerPath,
+      checkoutRoot: pre.checkoutRoot,
+      skilledTree: pre.skilledTree,
+      logPath,
+      throttleSeconds: LISTEN_THROTTLE_SECONDS,
+      stateHome: pre.stateHome,
+      pinned,
+    });
   } else if (pre.agent === 'intake') {
     // The intake reuses the listener's throttle, since it is the same kept-alive job.
     rendered = renderIntakePlist({
@@ -1508,8 +1533,8 @@ export function installSchedule(input: InstallInput): Result<InstallReport> {
   }
   if (!rendered.ok) return rendered;
   // A job that runs bots must never move them to metered billing unless the operator said so, and
-  // the refusal lands before any file is written. A host tool's job runs no executor, so it is not read.
-  if (pre.agent !== 'daemon' && pre.agent !== 'tunnel' && input.metered !== true) {
+  // the refusal lands before any file is written. A host tool's job and the gateway's run no executor, so they are not read.
+  if (pre.agent !== 'daemon' && pre.agent !== 'tunnel' && pre.agent !== 'gateway' && input.metered !== true) {
     const scheduler = seams.schedulerEnvironment === undefined ? {} : seams.schedulerEnvironment();
     if (scheduler === null) {
       return {

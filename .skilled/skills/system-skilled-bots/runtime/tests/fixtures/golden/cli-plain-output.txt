@@ -97,6 +97,7 @@ verbs:
                  install a cron bot's schedule, held disabled until bots enable;
                  the id drain installs this repository's queue-drain job
                  the id listen:<channel> a kept-alive listener for that channel
+                 the id gateway the kept-alive credential gateway,
                  and the id intake:<provider> a kept-alive webhook listener
                  that binds --port, from 1024 to 65535, else the port its last install
                  recorded, else 47800; a port another installed intake holds is refused
@@ -217,6 +218,10 @@ verbs:
                  or linear; --port defaults to 47800 and --secret names the vault secret
                  that signs each event, <provider>-webhook by default
                  --team, for clickup only, polls that team on the slots of each bot's poll start
+  gateway serve
+                 run the credential gateway on 127.0.0.1 until stopped: it holds the
+                 anthropic-api-key and openai-api-key vault secrets, and a bot with
+                 gateway: true reaches its model only through it, with a run token
   secret set <name> [--store keychain|file]
                  store one secret in the vault, read from a prompt with echo off,
                  or one piped line, and never from an argument; --store picks

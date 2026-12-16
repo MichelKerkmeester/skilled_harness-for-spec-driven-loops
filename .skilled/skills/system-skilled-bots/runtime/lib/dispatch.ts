@@ -28,9 +28,10 @@ import {
   resolveClaudePermissionMode,
 } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
 
+import { prepareGatewayRun } from './gateway.js';
 import { ANSWER_SOURCE } from './request-record.js';
 import { VIBE_EXPORT_FILE } from './run-cost.js';
-import { PROVIDER_UNAVAILABLE } from './run-record.js';
+import { COST_CAPPED, GATEWAY_UNAVAILABLE, PROVIDER_UNAVAILABLE } from './run-record.js';
 import { SEATBELT_NESTED, SEATBELT_UNAVAILABLE, SANDBOX_EXEC, buildSeatbeltProfile, gitConfinement, isNestedSandboxFailure, kindWritablePaths, wrapCommand } from './seatbelt.js';
 import { createSecretMatcher, encodedSecretForms, unwrapEncodedRuns } from './secret-matcher.js';
 import { knownSecretValues, resolveSecret, VAULT_KEY_PREFIX } from './secrets.js';
@@ -41,7 +42,9 @@ import type {
   ExecutorLogFormat,
   SandboxMode,
 } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
+import type { GatewayRoute } from './gateway.js';
 import type { Result } from './repo-config.js';
+import type { RunCost } from './run-cost.js';
 import type { FailureClass } from './run-record.js';
 import type { SecretStoreOptions } from './secrets.js';
 
@@ -172,6 +175,8 @@ export interface DispatchOutcome {
   dispatched: boolean;
   /** The model the builder resolved, the pinned one or the kind's default; absent when no command was built. */
   model?: string | null;
+  /** What a run routed through the credential gateway spent, as the gateway counted it; absent for a direct run. */
+  gatewayCost?: RunCost | null;
 }
 
 /** Holds everything one headless dispatch needs: the executor, the prompt, the working folder, the run identity, the bound and the paths it writes. */
@@ -210,6 +215,8 @@ export interface DispatchInput {
   sandboxExecPath?: string;
   /** The host platform the metered-key guard reads, defaulting to the running one. */
   platform?: NodeJS.Platform;
+  /** Present when the bot routes through the credential gateway: the child then holds a run token, never a real key. */
+  gateway?: GatewayRoute;
 }
 
 /** Whether a run starts a harness session of its own or reopens the one an earlier run left. */
@@ -1046,6 +1053,39 @@ function readFailureRows(stateLogPath: string): FailureRow[] {
  * process group and the event loop stays free while it works.
  */
 export async function dispatchHeadless(input: DispatchInput): Promise<DispatchOutcome> {
+  return input.gateway === undefined ? dispatchDirect(input) : dispatchThroughGateway(input, input.gateway);
+}
+
+/**
+ * Dispatch a run that reaches its model only through the credential gateway. A run its cap or a
+ * missing gateway refuses starts no child. Otherwise the child starts with the gateway's base URL
+ * and a run token in place of every provider key, and once it ends the token is revoked and the
+ * run takes the gateway's count of what it spent. A call refused at the cap ends the run
+ * cost-capped, whatever the child made of the refusal.
+ */
+async function dispatchThroughGateway(input: DispatchInput, route: GatewayRoute): Promise<DispatchOutcome> {
+  const prepared = await prepareGatewayRun({ route, kind: input.executor.kind, runId: input.runId, boundSeconds: input.boundSeconds, env: input.parentEnv });
+  if (prepared.kind === 'refused') {
+    return prepared.reason === COST_CAPPED
+      ? { clean: false, reason: COST_CAPPED, detail: prepared.detail, class: 'budget', runnerExit: 0, stdout: '', stderr: '', elapsedMs: 0, dispatched: false }
+      : { clean: false, reason: GATEWAY_UNAVAILABLE, detail: prepared.detail, class: 'environment', runnerExit: 0, stdout: '', stderr: '', elapsedMs: 0, dispatched: false };
+  }
+  let outcome: DispatchOutcome;
+  try {
+    // The routed child holds a run token and no provider key, and routing is itself the bot's choice of the API-key path.
+    outcome = await dispatchDirect({ ...input, parentEnv: prepared.env, metered: true });
+  } catch (error: unknown) {
+    // A dispatch that throws still revokes its token, so a token never outlives its run.
+    prepared.settle();
+    throw error;
+  }
+  const settled = prepared.settle();
+  const counted = outcome.dispatched ? { ...outcome, gatewayCost: settled.cost } : outcome;
+  if (settled.capped !== null) return { ...counted, clean: false, reason: COST_CAPPED, detail: settled.capped, class: 'budget' };
+  return counted;
+}
+
+async function dispatchDirect(input: DispatchInput): Promise<DispatchOutcome> {
   // Refused before any folder is made or child spawned, so a run that would bill the wrong budget costs nothing.
   const metered = meteredKeyRefusal({
     kind: input.executor.kind,

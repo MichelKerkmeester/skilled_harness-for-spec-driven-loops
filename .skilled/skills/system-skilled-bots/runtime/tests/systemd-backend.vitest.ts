@@ -15,7 +15,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { translateCron } from '../lib/cron-translator.js';
 import { defaultSeams, disableSchedule, enableSchedule, INTAKE_TUNNEL_ID, INTAKE_TUNNEL_NAME, installSchedule, uninstallSchedule } from '../lib/installer.js';
-import { renderBotPlist, renderDrainPlist, renderListenPlist, renderTunnelPlist } from '../lib/plist-render.js';
+import { renderBotPlist, renderDrainPlist, renderGatewayPlist, renderListenPlist, renderTunnelPlist } from '../lib/plist-render.js';
 import { parsePlistXml, renderSystemdUnits, systemdOnCalendar } from '../lib/systemd-render.js';
 import { systemdSeams } from '../lib/systemd-seams.js';
 import { cleanupTemp, isolatedEnv, tempDir, tempRepo, tempSkilledTree, writeConfig } from './support.js';
@@ -89,6 +89,20 @@ describe('systemd unit rendering', () => {
     expect(units.service).not.toContain('Restart=always');
     expect(units.timer).toBeNull();
     expect(units.trigger).toBe('com.skilled.bots.acme-tool.listen-telegram.service');
+  });
+
+  it('renders the credential gateway job as a launchd job and a service restarted after any exit, byte for byte', () => {
+    const plist = must(renderGatewayPlist({ ...FIXED, label: 'com.skilled.bots.acme-tool.gateway', throttleSeconds: 60 }));
+    expect(plist).toBe(golden('gateway.plist'));
+    const units = must(renderSystemdUnits(must(parsePlistXml(plist))));
+    expect(units.service).toBe(golden('gateway.service'));
+    // A gateway that is down refuses every routed run, so systemd starts it again after any exit.
+    expect(units.service).toContain('Restart=always\n');
+    expect(units.timer).toBeNull();
+    expect(units.path).toBeNull();
+    expect(units.trigger).toBe('com.skilled.bots.acme-tool.gateway.service');
+    // The job names the vault, never a key.
+    expect(plist).not.toMatch(/api-key|API_KEY|AUTH_TOKEN/);
   });
 
   it('renders the intake tunnel as a service restarted after any exit that runs the named tunnel to the intake port, byte for byte', () => {
@@ -288,6 +302,22 @@ describe('the installer through systemd seams', () => {
 
     const installed = must(installSchedule(world.input({ metered: true })));
     expect(existsSync(installed.plistPaths[0] as string)).toBe(true);
+  });
+
+  it('installs the gateway job as a kept-alive user service, even where the user manager holds a metered key', () => {
+    const world = linuxWorld();
+    // The gateway runs no executor and reads its keys from the vault, so a key in the manager's environment refuses nothing.
+    world.systemctl.environment = 'HOME=/home/bots\nOPENAI_API_KEY=value-never-read\n';
+    const installed = must(installSchedule(world.input({ botId: 'gateway' })));
+    const label = installed.labels[0] as string;
+    expect(label).toBe('com.skilled.bots.acme_2ftool.gateway');
+    must(enableSchedule(world.input({ botId: 'gateway' })));
+    expect(readdirSync(world.unitDir)).toEqual([`${label}.service`]);
+    const unit = readFileSync(join(world.unitDir, `${label}.service`), 'utf8');
+    expect(unit).toContain('"gateway" "serve" "--repo"');
+    expect(unit).toContain('Restart=always');
+    expect(unit).not.toContain('value-never-read');
+    expect([...world.systemctl.enabled]).toEqual([`${label}.service`]);
   });
 
   it('installs tunnel:intake through systemctl --user, sending to the port its install names', () => {

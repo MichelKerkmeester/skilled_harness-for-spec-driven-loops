@@ -74,7 +74,7 @@ import { identityKey } from './identity.js';
 import { readNeedsYouItem } from './needs-you.js';
 import { PROCESS_STOPPING, processStopping } from './process-stop.js';
 import { buildRequest } from './request-record.js';
-import { OUTPUT_CAPPED, POSTCHECK_FAILED, RESULT_EVENT_UNRECORDED, RUNNER_KILLED, setRunWorkflow, STOPPED_BY_OPERATOR, STUCK_REPEATING_ERROR } from './run-record.js';
+import { COST_CAPPED, GATEWAY_UNAVAILABLE, OUTPUT_CAPPED, POSTCHECK_FAILED, RESULT_EVENT_UNRECORDED, RUNNER_KILLED, setRunWorkflow, STOPPED_BY_OPERATOR, STUCK_REPEATING_ERROR } from './run-record.js';
 import { settleRunChild, sideFilesNaming } from './run-control.js';
 import { resolveBotContext, runBot as defaultRunBot } from './runner.js';
 import { SEATBELT_NESTED, SEATBELT_UNAVAILABLE } from './seatbelt.js';
@@ -206,11 +206,12 @@ const TRANSIENT_CAUSES = new Set(['lease-held', 'awaiting-resume-hold']);
  * started again either. An empty decision marker is the definition's own error and repeats on
  * every attempt. A run ended for repeating one tool error would loop on it again. A run the output
  * ceiling its own bot set ended wrote that output once already, and a second run would write it
- * again. A run whose seatbelt was nested or unavailable fails the same way on every attempt on the
- * same host, so a retry never helps. All are quarantined at once under their own reason, so they
- * stay visible.
+ * again. A run stopped at its spend cap would only meet the same cap again, since every run of one
+ * request draws on one spend ledger, and a retry must never stand in for a fresh cap. A run whose
+ * seatbelt was nested or unavailable fails the same way on every attempt on the same host, so a
+ * retry never helps. All are quarantined at once under their own reason, so they stay visible.
  */
-const NO_RETRY_FAILURES = new Set([RESULT_EVENT_UNRECORDED, 'decision-marker-empty', POSTCHECK_FAILED, STOPPED_BY_OPERATOR, RUNNER_KILLED, STUCK_REPEATING_ERROR, OUTPUT_CAPPED, SEATBELT_NESTED, SEATBELT_UNAVAILABLE]);
+const NO_RETRY_FAILURES = new Set([RESULT_EVENT_UNRECORDED, 'decision-marker-empty', POSTCHECK_FAILED, STOPPED_BY_OPERATOR, RUNNER_KILLED, COST_CAPPED, STUCK_REPEATING_ERROR, OUTPUT_CAPPED, SEATBELT_NESTED, SEATBELT_UNAVAILABLE]);
 
 /**
  * A run that used its whole time budget, often after it edited files, would spend the same
@@ -262,6 +263,8 @@ export function routeOutcome(outcome: RunOutcome, options: RouteOptions = {}): R
     case 'failed':
       // A provider outage is not the request's failure: it waits long, with no attempt counted.
       if (outcome.reason === PROVIDER_UNAVAILABLE) return { kind: 'defer', cause: PROVIDER_UNAVAILABLE, minDelayMs: PROVIDER_WAIT_MIN_MS };
+      // A gateway that did not answer is the host's fault, and its kept-alive job brings it back, so the request waits with no attempt counted.
+      if (outcome.reason === GATEWAY_UNAVAILABLE) return { kind: 'defer', cause: GATEWAY_UNAVAILABLE };
       if (ENVIRONMENT_FAILURES.has(outcome.reason)) return { kind: 'stop', detail: outcome.reason };
       if (NO_RETRY_FAILURES.has(outcome.reason)) return { kind: 'quarantine', reason: outcome.reason, detail: null };
       if (outcome.reason === BUDGET_SPENT) return { kind: 'quarantine', reason: outcome.reason, detail: null };

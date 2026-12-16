@@ -73,12 +73,15 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Phase planned | Done | Spec docs written 2026-12-12 |
-| Baseline | Pending | Recorded by the first setup task before any edit |
-| Build | Pending | Built in worktree `*-r022-010` |
+| Amendment | Done | Coordinator added REQ-008 to REQ-010 from the Omega research, committed alone as `db84f0bb77a` |
+| Baseline | Done | Integration head `3dde91c9091`, before any runtime edit: 12 targeted files, 595 passed, 0 failed, exit 0. The whole suite was not run, per the coordinator's rule |
+| Build | Done | Built in worktree `736-r022-010`; see `implementation-summary.md` for the gate numbers |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None yet | The builder records any deviation from the directive here |
+| Whole-suite gates | T001, T010 and T011 name the whole bots and deep-loop suites. The coordinator's brief replaces them with the targeted files and the type check, and runs the whole suite at merge. No deep-loop file changed |
+| Routing switch | A bot routes through the gateway with `gateway: true` beside `metered: true`, a key the plan did not name. It is the feature switch CHK-120 asks for |
+| Price table | It prices OpenAI models only, so a capped Claude bot is refused `unpriced:<model>` until Claude prices are added |
 <!-- /ANCHOR:log -->

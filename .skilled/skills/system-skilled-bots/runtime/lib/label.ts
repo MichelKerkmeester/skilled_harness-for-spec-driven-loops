@@ -32,6 +32,9 @@ export const LABEL_PREFIX = 'com.skilled.bots.';
 /** The suffix of the one queue-drain agent per repository identity. */
 export const DRAIN_SUFFIX = 'drain';
 
+/** The suffix of the one credential gateway job per repository identity. */
+export const GATEWAY_SUFFIX = 'gateway';
+
 /** The prefix of a channel listener's label part, followed by the channel name. */
 export const LISTEN_PART_PREFIX = 'listen-';
 
@@ -57,12 +60,13 @@ export const MEMORY_PROPOSALS_BOT_ID = 'memory-proposals';
 export const SKILL_PROPOSALS_BOT_ID = 'skill-proposals';
 
 /** Bot ids a definition may not take, because a label part or a review queue already means something else. */
-export const RESERVED_BOT_IDS: readonly string[] = [DRAIN_SUFFIX, MEMORY_PROPOSALS_BOT_ID, SKILL_PROPOSALS_BOT_ID];
+export const RESERVED_BOT_IDS: readonly string[] = [DRAIN_SUFFIX, MEMORY_PROPOSALS_BOT_ID, SKILL_PROPOSALS_BOT_ID, GATEWAY_SUFFIX];
 
-/** The parts a launchd label parses back to: a bot schedule, a repository's queue-drain agent, one channel's kept-alive listener, the Signal daemon job, the WhatsApp tunnel job or the event intake job. */
+/** The parts a launchd label parses back to: a bot schedule, a repository's queue-drain agent, its credential gateway, one channel's kept-alive listener, the Signal daemon job, the WhatsApp tunnel job or the event intake job. */
 export type ParsedLabel =
   | { kind: 'bot'; identity: string; botId: string; scheduleIndex: number }
   | { kind: 'drain'; identity: string }
+  | { kind: 'gateway'; identity: string }
   | { kind: 'listen'; identity: string; channel: ConfiguredChannel }
   | { kind: 'daemon'; identity: string; channel: (typeof DAEMON_CHANNELS)[number] }
   | { kind: 'tunnel'; identity: string; channel: (typeof TUNNEL_CHANNELS)[number] }
@@ -145,6 +149,13 @@ export function buildDrainLabel(identity: string): Result<string> {
   return { ok: true, value: `${LABEL_PREFIX}${slug.value}.${DRAIN_SUFFIX}` };
 }
 
+/** Build the label of a repository's kept-alive credential gateway job. */
+export function buildGatewayLabel(identity: string): Result<string> {
+  const slug = checkIdentity(identity);
+  if (!slug.ok) return slug;
+  return { ok: true, value: `${LABEL_PREFIX}${slug.value}.${GATEWAY_SUFFIX}` };
+}
+
 /**
  * Build the label of one channel listener's kept-alive job.
  *
@@ -208,7 +219,7 @@ export function buildIntakeLabel(identity: string, provider: string): Result<str
 /**
  * Parse a launchd label back to its parts.
  *
- * @returns The bot, drain, listener, daemon, tunnel or intake parts, or `label-not-hub` for a label
+ * @returns The bot, drain, gateway, listener, daemon, tunnel or intake parts, or `label-not-hub` for a label
  *   outside the prefix and `label-invalid` for a hub-prefixed label that does not parse.
  */
 export function parseLabel(label: string): Result<ParsedLabel> {
@@ -218,6 +229,7 @@ export function parseLabel(label: string): Result<ParsedLabel> {
   if (identity === null || !IDENTITY_PATTERN.test(identity)) return { ok: false, reason: 'label-invalid', detail: 'identity' };
 
   if (parts.length === 2 && parts[1] === DRAIN_SUFFIX) return { ok: true, value: { kind: 'drain', identity } };
+  if (parts.length === 2 && parts[1] === GATEWAY_SUFFIX) return { ok: true, value: { kind: 'gateway', identity } };
 
   if (parts.length === 2 && (parts[1] ?? '').startsWith(LISTEN_PART_PREFIX)) {
     const channel = (parts[1] ?? '').slice(LISTEN_PART_PREFIX.length);
@@ -251,5 +263,5 @@ export function parseLabel(label: string): Result<ParsedLabel> {
     if (!INDEX_PATTERN.test(index)) return { ok: false, reason: 'label-invalid', detail: 'schedule index' };
     return { ok: true, value: { kind: 'bot', identity, botId, scheduleIndex: Number(index) } };
   }
-  return { ok: false, reason: 'label-invalid', detail: 'expected identity.bot-id.index or one of identity.drain, identity.listen-channel, identity.daemon-channel, identity.tunnel-channel and identity.intake-provider' };
+  return { ok: false, reason: 'label-invalid', detail: 'expected identity.bot-id.index or one of identity.drain, identity.gateway, identity.listen-channel, identity.daemon-channel, identity.tunnel-channel and identity.intake-provider' };
 }
