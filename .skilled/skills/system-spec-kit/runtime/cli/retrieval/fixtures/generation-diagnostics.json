@@ -1,11 +1,11 @@
 {
   "counts": {
     "duplicate-phrase": 50,
-    "missing-frontmatter": 7472,
-    "ok": 22107,
+    "missing-frontmatter": 7473,
+    "ok": 22158,
     "valid-empty-list": 1583
   },
-  "documentsScanned": 31212,
+  "documentsScanned": 31264,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "866c58d31d48ca36dc7c522f0f89e760924ab332eddbf7303be7b84e452d0341",
+  "manifestHash": "c00ea03bd2c1866d981f2ffc4ec5490b44feebf2ab04cafd825b7deb1e534731",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 29,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 48483,
+      "ok": 48538,
       "prose-sentence": 23,
       "single-token": 154,
       "stop-word-only": 1,
@@ -56028,6 +56028,12 @@
       "reason": "no opening frontmatter delimiter"
     },
     {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/research/research.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
       "category": "valid-empty-list",
       "line": 3,
       "path": "specs/system-speckit/spec-folder-tooling/001-spec-folder-lifecycle/001-spec-root-resolution-hardening/research/research.md",
@@ -57806,6 +57812,10 @@
     },
     {
       "path": "specs/hooks-plugins-extensions/cli-dispatch/003-dispatch-split-cli-name/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/cli-dispatch/004-natural-executor-mentions/scratch",
       "reason": "excluded directory"
     },
     {
@@ -70590,6 +70600,38 @@
     },
     {
       "path": "specs/system-speckit/spec-authoring-and-continuity/008-specloop-learnings-research/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/001-hook-core-flag/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/002-flag-registry-and-docs/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/003-agents-md-wording/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/004-command-wording/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/005-runtime-tests/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/006-sandbox-and-barter-rollout/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/007-alignment-fixes/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/research/lineages",
       "reason": "excluded directory"
     },
     {

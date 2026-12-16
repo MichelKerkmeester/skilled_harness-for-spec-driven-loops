@@ -1,5 +1,5 @@
 {
-  "corpusHash": "cc6aad36711f4d6f87edbf12f2bef010e9543aa5be4f65a4564e9756223fe501",
+  "corpusHash": "8c8650cfbf3ee753935e1e91d91cc2d5dca2c0465bbb78a6b53f6626150c682d",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31212,
+  "includedPathCount": 31264,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -8990,6 +8990,7 @@
     ".skilled/skills/system-spec-kit/feature-catalog/ux-hooks/directive-lifecycle-dedup.md",
     ".skilled/skills/system-spec-kit/feature-catalog/ux-hooks/goal-opencode-plugin.md",
     ".skilled/skills/system-spec-kit/feature-catalog/ux-hooks/operator-decision-capture.md",
+    ".skilled/skills/system-spec-kit/feature-catalog/ux-hooks/spec-mutation-gate.md",
     ".skilled/skills/system-spec-kit/manual-testing-playbook/feature-flag-reference/authored-continuity-snapshot.md",
     ".skilled/skills/system-spec-kit/manual-testing-playbook/feature-flag-reference/completion-freshness-validator.md",
     ".skilled/skills/system-spec-kit/manual-testing-playbook/feature-flag-reference/filter-config-contract.md",
@@ -10190,6 +10191,12 @@
     "specs/hooks-plugins-extensions/cli-dispatch/003-dispatch-split-cli-name/plan.md",
     "specs/hooks-plugins-extensions/cli-dispatch/003-dispatch-split-cli-name/spec.md",
     "specs/hooks-plugins-extensions/cli-dispatch/003-dispatch-split-cli-name/tasks.md",
+    "specs/hooks-plugins-extensions/cli-dispatch/004-natural-executor-mentions/decision-record.md",
+    "specs/hooks-plugins-extensions/cli-dispatch/004-natural-executor-mentions/goal.md",
+    "specs/hooks-plugins-extensions/cli-dispatch/004-natural-executor-mentions/implementation-summary.md",
+    "specs/hooks-plugins-extensions/cli-dispatch/004-natural-executor-mentions/plan.md",
+    "specs/hooks-plugins-extensions/cli-dispatch/004-natural-executor-mentions/spec.md",
+    "specs/hooks-plugins-extensions/cli-dispatch/004-natural-executor-mentions/tasks.md",
     "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/001-decision-capture-build/acceptance-criteria.md",
     "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/001-decision-capture-build/decision-record.md",
     "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/001-decision-capture-build/goal.md",
@@ -30754,6 +30761,51 @@
     "specs/system-speckit/spec-authoring-and-continuity/008-specloop-learnings-research/research/research.md",
     "specs/system-speckit/spec-authoring-and-continuity/008-specloop-learnings-research/spec.md",
     "specs/system-speckit/spec-authoring-and-continuity/008-specloop-learnings-research/tasks.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/001-hook-core-flag/acceptance-criteria.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/001-hook-core-flag/goal.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/001-hook-core-flag/implementation-summary.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/001-hook-core-flag/plan.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/001-hook-core-flag/spec.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/001-hook-core-flag/tasks.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/002-flag-registry-and-docs/acceptance-criteria.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/002-flag-registry-and-docs/goal.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/002-flag-registry-and-docs/implementation-summary.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/002-flag-registry-and-docs/plan.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/002-flag-registry-and-docs/spec.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/002-flag-registry-and-docs/tasks.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/003-agents-md-wording/acceptance-criteria.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/003-agents-md-wording/goal.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/003-agents-md-wording/implementation-summary.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/003-agents-md-wording/plan.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/003-agents-md-wording/spec.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/003-agents-md-wording/tasks.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/004-command-wording/acceptance-criteria.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/004-command-wording/goal.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/004-command-wording/implementation-summary.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/004-command-wording/plan.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/004-command-wording/spec.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/004-command-wording/tasks.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/005-runtime-tests/acceptance-criteria.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/005-runtime-tests/goal.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/005-runtime-tests/implementation-summary.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/005-runtime-tests/plan.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/005-runtime-tests/spec.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/005-runtime-tests/tasks.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/006-sandbox-and-barter-rollout/acceptance-criteria.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/006-sandbox-and-barter-rollout/goal.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/006-sandbox-and-barter-rollout/implementation-summary.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/006-sandbox-and-barter-rollout/plan.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/006-sandbox-and-barter-rollout/spec.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/006-sandbox-and-barter-rollout/tasks.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/007-alignment-fixes/acceptance-criteria.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/007-alignment-fixes/goal.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/007-alignment-fixes/implementation-summary.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/007-alignment-fixes/plan.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/007-alignment-fixes/spec.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/007-alignment-fixes/tasks.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/goal.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/research/research.md",
+    "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/spec.md",
     "specs/system-speckit/spec-folder-tooling/001-spec-folder-lifecycle/001-spec-root-resolution-hardening/001-resolver-registry-and-preflight/plan.md",
     "specs/system-speckit/spec-folder-tooling/001-spec-folder-lifecycle/001-spec-root-resolution-hardening/001-resolver-registry-and-preflight/spec.md",
     "specs/system-speckit/spec-folder-tooling/001-spec-folder-lifecycle/001-spec-root-resolution-hardening/001-resolver-registry-and-preflight/tasks.md",
@@ -31236,7 +31288,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "866c58d31d48ca36dc7c522f0f89e760924ab332eddbf7303be7b84e452d0341",
+  "manifestHash": "c00ea03bd2c1866d981f2ffc4ec5490b44feebf2ab04cafd825b7deb1e534731",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -32744,6 +32796,10 @@
     },
     {
       "path": "specs/hooks-plugins-extensions/cli-dispatch/003-dispatch-split-cli-name/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/cli-dispatch/004-natural-executor-mentions/scratch",
       "reason": "excluded directory"
     },
     {
@@ -45528,6 +45584,38 @@
     },
     {
       "path": "specs/system-speckit/spec-authoring-and-continuity/008-specloop-learnings-research/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/001-hook-core-flag/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/002-flag-registry-and-docs/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/003-agents-md-wording/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/004-command-wording/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/005-runtime-tests/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/006-sandbox-and-barter-rollout/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/007-alignment-fixes/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/research/lineages",
       "reason": "excluded directory"
     },
     {

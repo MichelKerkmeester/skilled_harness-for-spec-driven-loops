@@ -1,5 +1,5 @@
 {
-  "manifestHash": "866c58d31d48ca36dc7c522f0f89e760924ab332eddbf7303be7b84e452d0341",
+  "manifestHash": "c00ea03bd2c1866d981f2ffc4ec5490b44feebf2ab04cafd825b7deb1e534731",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -1290,6 +1290,9 @@
     ],
     "004 memory save rewrite": [
       "004-memory-save-rewrite"
+    ],
+    "004 natural executor mentions operator decisions": [
+      "004-natural-executor-mentions operator decisions"
     ],
     "004 node security patch update operator decisions": [
       "004-node-security-patch-update operator decisions"
@@ -11902,6 +11905,21 @@
     "agents md verification tasks": [
       "agents md verification tasks"
     ],
+    "agents md wording": [
+      "agents md wording"
+    ],
+    "agents md wording acceptance criteria": [
+      "agents md wording acceptance criteria"
+    ],
+    "agents md wording implementation summary": [
+      "agents md wording implementation summary"
+    ],
+    "agents md wording plan": [
+      "agents md wording plan"
+    ],
+    "agents md wording tasks": [
+      "agents md wording tasks"
+    ],
     "aggregate suite double registration": [
       "aggregate suite double registration"
     ],
@@ -12438,6 +12456,9 @@
     ],
     "alignment fixes for private skill guards": [
       "alignment fixes for private skill guards"
+    ],
+    "alignment fixes goal": [
+      "alignment fixes goal"
     ],
     "alignment fixes implementation summary": [
       "alignment fixes implementation summary"
@@ -30742,8 +30763,20 @@
     "command offer fit guards tasks": [
       "command offer fit guards tasks"
     ],
+    "command only alignment fixes": [
+      "command-only alignment fixes"
+    ],
     "command only mentioned": [
       "command only mentioned"
+    ],
+    "command only mode": [
+      "command-only mode"
+    ],
+    "command only spec gate": [
+      "command-only spec gate"
+    ],
+    "command only spec gate phase parent spec": [
+      "command only spec gate phase parent spec"
     ],
     "command parity chart diagram": [
       "command parity chart diagram"
@@ -30930,6 +30963,21 @@
     ],
     "command vs skill vs agent": [
       "command vs skill vs agent"
+    ],
+    "command wording": [
+      "command wording"
+    ],
+    "command wording acceptance criteria": [
+      "command wording acceptance criteria"
+    ],
+    "command wording implementation summary": [
+      "command wording implementation summary"
+    ],
+    "command wording plan": [
+      "command wording plan"
+    ],
+    "command wording tasks": [
+      "command wording tasks"
     ],
     "command yaml alignment": [
       "command yaml alignment"
@@ -55425,6 +55473,21 @@
     "flag read root cause": [
       "flag read root cause"
     ],
+    "flag registry and docs": [
+      "flag registry and docs"
+    ],
+    "flag registry and docs acceptance criteria": [
+      "flag registry and docs acceptance criteria"
+    ],
+    "flag registry and docs implementation summary": [
+      "flag registry and docs implementation summary"
+    ],
+    "flag registry and docs plan": [
+      "flag registry and docs plan"
+    ],
+    "flag registry and docs tasks": [
+      "flag registry and docs tasks"
+    ],
     "flag sunset and audit": [
       "flag sunset and audit"
     ],
@@ -57569,6 +57632,9 @@
     ],
     "gate 3 delivery residue tasks": [
       "gate 3 delivery residue tasks"
+    ],
+    "gate 3 hook": [
+      "gate 3 hook"
     ],
     "gate 3 hook coverage": [
       "gate 3 hook coverage"
@@ -62908,6 +62974,21 @@
     ],
     "hook contract remediation": [
       "hook contract remediation"
+    ],
+    "hook core flag": [
+      "hook core flag"
+    ],
+    "hook core flag acceptance criteria": [
+      "hook core flag acceptance criteria"
+    ],
+    "hook core flag implementation summary": [
+      "hook core flag implementation summary"
+    ],
+    "hook core flag plan": [
+      "hook core flag plan"
+    ],
+    "hook core flag tasks": [
+      "hook core flag tasks"
     ],
     "hook coverage rationale": [
       "hook coverage rationale"
@@ -79569,6 +79650,21 @@
     "natural checkpoint": [
       "natural checkpoint"
     ],
+    "natural executor mentions": [
+      "natural executor mentions"
+    ],
+    "natural executor mentions goal": [
+      "natural executor mentions goal"
+    ],
+    "natural executor mentions implementation summary": [
+      "natural executor mentions implementation summary"
+    ],
+    "natural executor mentions plan": [
+      "natural executor mentions plan"
+    ],
+    "natural executor mentions tasks": [
+      "natural executor mentions tasks"
+    ],
     "natural human vs rcaf": [
       "natural human vs rcaf"
     ],
@@ -87590,6 +87686,9 @@
     "phase 1 honest checker": [
       "phase 1 honest checker"
     ],
+    "phase 1 hook core flag": [
+      "phase 1 hook core flag"
+    ],
     "phase 1 hook stdin deadlines": [
       "phase 1 hook stdin deadlines"
     ],
@@ -88877,6 +88976,9 @@
     "phase 2 exempt and rewrite guard": [
       "phase 2 exempt and rewrite guard"
     ],
+    "phase 2 flag registry and docs": [
+      "phase 2 flag registry and docs"
+    ],
     "phase 2 fresh clone onboarding": [
       "phase 2 fresh clone onboarding"
     ],
@@ -89498,6 +89600,9 @@
     "phase 3 agent mirror checker relocation": [
       "phase 3 agent mirror checker relocation"
     ],
+    "phase 3 agents md wording": [
+      "phase 3 agents md wording"
+    ],
     "phase 3 alignment fixes": [
       "phase 3 alignment fixes"
     ],
@@ -90004,6 +90109,9 @@
     ],
     "phase 4 command meaning matching": [
       "phase 4 command meaning matching"
+    ],
+    "phase 4 command wording": [
+      "phase 4 command wording"
     ],
     "phase 4 commands and runtime mirrors": [
       "phase 4 commands and runtime mirrors"
@@ -90533,6 +90641,9 @@
     "phase 5 runtime plugin readmes": [
       "phase 5 runtime plugin readmes"
     ],
+    "phase 5 runtime tests": [
+      "phase 5 runtime tests"
+    ],
     "phase 5 seatbelt nesting spike": [
       "phase 5 seatbelt nesting spike"
     ],
@@ -90866,6 +90977,9 @@
     "phase 6 runtime libraries and tests": [
       "phase 6 runtime libraries and tests"
     ],
+    "phase 6 sandbox and barter rollout": [
+      "phase 6 sandbox and barter rollout"
+    ],
     "phase 6 save search handoff contracts": [
       "phase 6 save search handoff contracts"
     ],
@@ -90985,6 +91099,9 @@
     ],
     "phase 7 agents md link target": [
       "phase 7 agents md link target"
+    ],
+    "phase 7 alignment fixes": [
+      "phase 7 alignment fixes"
     ],
     "phase 7 barter review fixes": [
       "phase 7 barter review fixes"
@@ -92580,6 +92697,9 @@
     ],
     "pi dispatch directive tasks": [
       "pi dispatch directive tasks"
+    ],
+    "pi dispatch gate natural names": [
+      "pi dispatch gate natural names"
     ],
     "pi dispatch hardening plan": [
       "Pi dispatch hardening plan"
@@ -111052,6 +111172,21 @@
     "runtime test suites": [
       "runtime test suites"
     ],
+    "runtime tests": [
+      "runtime tests"
+    ],
+    "runtime tests acceptance criteria": [
+      "runtime tests acceptance criteria"
+    ],
+    "runtime tests implementation summary": [
+      "runtime tests implementation summary"
+    ],
+    "runtime tests plan": [
+      "runtime tests plan"
+    ],
+    "runtime tests tasks": [
+      "runtime tests tasks"
+    ],
     "runtime trio goal binding": [
       "runtime trio goal binding"
     ],
@@ -111366,6 +111501,21 @@
     ],
     "sample cli opencode model": [
       "sample cli-opencode model"
+    ],
+    "sandbox and barter rollout": [
+      "sandbox and barter rollout"
+    ],
+    "sandbox and barter rollout acceptance criteria": [
+      "sandbox and barter rollout acceptance criteria"
+    ],
+    "sandbox and barter rollout implementation summary": [
+      "sandbox and barter rollout implementation summary"
+    ],
+    "sandbox and barter rollout plan": [
+      "sandbox and barter rollout plan"
+    ],
+    "sandbox and barter rollout tasks": [
+      "sandbox and barter rollout tasks"
     ],
     "sandbox clean flag": [
       "sandbox clean flag"
@@ -115899,6 +116049,9 @@
     ],
     "sigterm shutdown": [
       "sigterm shutdown"
+    ],
+    "silence gate 3 outside commands": [
+      "silence gate 3 outside commands"
     ],
     "silent catch now logs": [
       "silent catch now logs"
@@ -127466,6 +127619,12 @@
     "spec gate codex hook": [
       "spec gate codex hook"
     ],
+    "spec gate command only docs": [
+      "spec gate command only docs"
+    ],
+    "spec gate core command only": [
+      "spec gate core command only"
+    ],
     "spec gate core port": [
       "spec gate core port"
     ],
@@ -134366,6 +134525,9 @@
     "system spec gate": [
       "system-spec-gate"
     ],
+    "system spec gate command only flag": [
+      "system spec gate command only flag"
+    ],
     "system spec gate enforce": [
       "SYSTEM_SPEC_GATE_ENFORCE"
     ],
@@ -140703,6 +140865,9 @@
     ],
     "upstream rebase spike summary": [
       "upstream rebase spike summary"
+    ],
+    "use claude code dispatch denied": [
+      "use claude code dispatch denied"
     ],
     "use strict checklist": [
       "use strict checklist"
