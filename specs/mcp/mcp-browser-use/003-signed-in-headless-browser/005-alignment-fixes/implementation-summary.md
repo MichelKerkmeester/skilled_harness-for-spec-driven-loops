@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "mcp/mcp-browser-use/003-signed-in-headless-browser/005-alignment-fixes"
-    last_updated_at: "2026-12-16T16:42:13Z"
+    last_updated_at: "2026-12-16T18:08:46Z"
     last_updated_by: "generate-context"
-    recent_action: "Recorded the three operator decisions from the closing session"
-    next_safe_action: "None, the phase is complete"
+    recent_action: "Saved SKD-001, SKD-016 and CM-001 runs and fixed the local figma key mapping"
+    next_safe_action: "Fix CM-018 and regenerate the manifest and trigger index in a full clone"
     packet_purpose: "Purpose: Every alignment finding in scope is fixed or recorded with its reason before Skilled main gets the next push."
     blockers: []
     key_files:
@@ -21,14 +21,14 @@ _memory:
       - ".skilled/skills/mcp-browser-use/graph-metadata.json"
       - ".skilled/changelog/skilled/v4.2.2.0.md"
     session_dedup:
-      fingerprint: "sha256:1055d04584db288e593c4de09eaf5c61b6f802e0df73eeeb04e447166d77d129"
+      fingerprint: "sha256:c5d2f8bab47ca1195e1f41ad772a45074ef330cff4fa17b79b214bb81604c244"
       session_id: "scaffold-005-alignment-fixes"
       parent_session_id: null
     session_ref:
       runtime: "claude"
       sessionId: "a1c5d767-7c9f-4156-8669-35df7a3e8b31"
       workspace: "/Users/michelkerkmeester/MEGA/Development/.scratch-skilled-space"
-      savedAt: "2026-12-16T16:42:13Z"
+      savedAt: "2026-12-16T18:08:46Z"
       locatorKind: "transcript_path"
       version: 1
     completion_pct: 100

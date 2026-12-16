@@ -1,7 +1,7 @@
 ---
 title: "CM-007 -- list_tools dot vs underscore"
 description: "This scenario validates the dot-vs-underscore translation for `CM-007`. It focuses on confirming that `list_tools()` returns names in `a.b.c` dot form but the calling syntax requires the dot-to-underscore translation `a.b_c`."
-version: 1.0.1.0
+version: 1.0.1.1
 id: CM-007
 category: manual_namespace_contract
 stage: routing
@@ -78,7 +78,7 @@ Capture the chosen entry literal, the dot-form error, and the underscore-form re
 
 ### Optional Supplemental Checks
 
-- Test multiple manuals (e.g., `figma`, `myservice`) to confirm the rule is uniform across servers.
+- Test multiple manuals (e.g., `figma`, `webflow`) to confirm the rule is uniform across servers.
 
 ---
 

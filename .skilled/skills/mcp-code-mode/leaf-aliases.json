@@ -146,11 +146,6 @@
   },
   {
     "workflowMode": "mcp-code-mode",
-    "leafResourceId": "manual-testing-playbook/third-party-via-cm/myservice-list-sites.md",
-    "diskPath": "manual-testing-playbook/third-party-via-cm/myservice-list-sites.md"
-  },
-  {
-    "workflowMode": "mcp-code-mode",
     "leafResourceId": "manual-testing-playbook/third-party-via-cm/notion-search-workspace.md",
     "diskPath": "manual-testing-playbook/third-party-via-cm/notion-search-workspace.md"
   },
@@ -158,6 +153,11 @@
     "workflowMode": "mcp-code-mode",
     "leafResourceId": "manual-testing-playbook/third-party-via-cm/peekaboo-permissions-check.md",
     "diskPath": "manual-testing-playbook/third-party-via-cm/peekaboo-permissions-check.md"
+  },
+  {
+    "workflowMode": "mcp-code-mode",
+    "leafResourceId": "manual-testing-playbook/third-party-via-cm/webflow-list-sites.md",
+    "diskPath": "manual-testing-playbook/third-party-via-cm/webflow-list-sites.md"
   },
   {
     "workflowMode": "mcp-code-mode",
