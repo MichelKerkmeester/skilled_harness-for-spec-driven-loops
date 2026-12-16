@@ -1,5 +1,5 @@
 {
-  "corpusHash": "309c07ea7dd2f4b61f7def68b34f01d3037673a3688469050e6c5647c6c5e63a",
+  "corpusHash": "450dd0978722cf39f16ce5c5ef649b90140cce6b3f7b10d208e514bfb940e1c3",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31233,
+  "includedPathCount": 31237,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -13945,6 +13945,10 @@
     "specs/sk-code/quality-and-review-modes/004-portable-code-modes/016-repository-config-in-skill/spec.md",
     "specs/sk-code/quality-and-review-modes/004-portable-code-modes/016-repository-config-in-skill/tasks.md",
     "specs/sk-code/quality-and-review-modes/004-portable-code-modes/spec.md",
+    "specs/sk-code/quality-and-review-modes/005-compiled-routing-module-headers/implementation-summary.md",
+    "specs/sk-code/quality-and-review-modes/005-compiled-routing-module-headers/plan.md",
+    "specs/sk-code/quality-and-review-modes/005-compiled-routing-module-headers/spec.md",
+    "specs/sk-code/quality-and-review-modes/005-compiled-routing-module-headers/tasks.md",
     "specs/sk-code/verification-guards/001-code-conformance-alignment/001-conformance-rulings-and-gate-repair/decision-record.md",
     "specs/sk-code/verification-guards/001-code-conformance-alignment/001-conformance-rulings-and-gate-repair/frozen-directory-manifest.md",
     "specs/sk-code/verification-guards/001-code-conformance-alignment/001-conformance-rulings-and-gate-repair/implementation-summary.md",
@@ -31257,7 +31261,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "5c24d83dee6ebb350f5852dc27de1035f2f5d9244688ebe33497fac812afcf3a",
+  "manifestHash": "0c28f42d91bbe7e8bf26e88ed14a38ab0aa628191e6dc21822570f903b44b917",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -35517,6 +35521,10 @@
     },
     {
       "path": "specs/sk-code/quality-and-review-modes/004-portable-code-modes/016-repository-config-in-skill/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-code/quality-and-review-modes/005-compiled-routing-module-headers/scratch",
       "reason": "excluded directory"
     },
     {

@@ -1,3 +1,6 @@
+// ───────────────────────────────────────────────────────────────────
+// MODULE: System Skilled Bots Router
+// ───────────────────────────────────────────────────────────────────
 'use strict';
 
 // This router scores directly against the routingModel that registry-compiler.cjs

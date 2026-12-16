@@ -1,5 +1,5 @@
 {
-  "manifestHash": "5c24d83dee6ebb350f5852dc27de1035f2f5d9244688ebe33497fac812afcf3a",
+  "manifestHash": "0c28f42d91bbe7e8bf26e88ed14a38ab0aa628191e6dc21822570f903b44b917",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -8992,6 +8992,9 @@
     ],
     "add the mistral vibe and dsh runtimes": [
       "add the mistral vibe and dsh runtimes"
+    ],
+    "add the module header to the headerless compiled routing code files": [
+      "add the module header to the headerless compiled routing code files"
     ],
     "add the nine hub router json phrases": [
       "add the nine hub router json phrases"
@@ -31743,6 +31746,18 @@
     ],
     "compiled routing lock recovery": [
       "compiled routing lock recovery"
+    ],
+    "compiled routing module headers": [
+      "compiled routing module headers"
+    ],
+    "compiled routing module headers implementation summary": [
+      "compiled routing module headers implementation summary"
+    ],
+    "compiled routing module headers plan": [
+      "compiled routing module headers plan"
+    ],
+    "compiled routing module headers tasks": [
+      "compiled routing module headers tasks"
     ],
     "compiled routing nine hubs": [
       "compiled routing nine hubs"
