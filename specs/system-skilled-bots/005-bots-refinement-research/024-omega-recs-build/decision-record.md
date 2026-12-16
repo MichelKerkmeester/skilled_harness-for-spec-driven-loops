@@ -42,6 +42,7 @@ D002 carries the operator's instruction. D001, D003 and D004 are planning decisi
 | D004 | Omega's 60 s late-fire default stays out. 020/011 keeps its `run` default. | 60 s is stricter than the bots 120 s grace (`runtime/lib/slot-accounting.ts:43-45`), so it would skip normal launchd jitter and every fire after a laptop wake. | v1's part of rank 5 | specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/spec.md |
 | Q001 | Amend the executor columns of the 020, 021, 022 and 024 loops and D002 to DeepSeek V4.1 Flash at high or max through cli-opencode with OpenCode Go, and rebind each loop. | Not stated. | D002's earlier executor mix (cli-mistral-vibe, SWE-2.1 via cli-devin, Opus medium for UI) | D002, loop.md executor columns in 020, 021, 022 and 024 |
 | Q002 | Add baseline skips for merge-002 to merge-005 in the 024 loop and rebind, because those merges landed before a baseline was recorded. | Not stated. | none | loop.md baseline lines |
+| Q003 | LOOP_VERIFY_TIMEOUT_MS may raise the loop verify timeout up to a fixed 30-minute ceiling, so whole-suite merge and test-all verifies can record. | Not stated. | None | loop.md merge-003..005 and test-all, loop.cjs verifyTimeoutMs |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -100,6 +101,26 @@ Leave them unrecorded
 Answer:
 ```text
 Add the skips (Recommended)
+```
+
+### Q003
+<!-- source: claude:c626e54f-0281-4c53-81b1-8b32c75a61b5:toolu_01FhLGcxxSgRvbbxgRPFz9cL:0 -->
+
+Question:
+```text
+The 024 loop is blocked: merge-003/004/005 verify runs the branch's vitest files (~200 s) but loop.cjs hard-caps any verify at 120 s, and a verify repair may not change the command. test-all (full bots suite + cargo) will hit the same cap. How should I unblock it?
+```
+
+Options:
+```text
+Engine: env may raise cap (Recommended)
+loop.md: narrow merge verifies
+Leave blocked for now
+```
+
+Answer:
+```text
+Engine: env may raise cap (Recommended)
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->

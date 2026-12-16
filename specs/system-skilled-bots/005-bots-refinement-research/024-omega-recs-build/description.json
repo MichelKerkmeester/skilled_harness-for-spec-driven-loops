@@ -6,16 +6,17 @@
     "omega",
     "recommendations"
   ],
-  "lastUpdated": "2026-12-16T06:01:00.855Z",
+  "lastUpdated": "2026-12-16T09:06:52.506Z",
   "specId": "024",
   "folderSlug": "omega-recs-build",
   "parentChain": [
     "system-skilled-bots",
     "005-bots-refinement-research"
   ],
-  "memorySequence": 2,
+  "memorySequence": 3,
   "memoryNameHistory": [
     "16-12-26_07-00__collected-deepseek-worker-results-verified-each.md",
-    "16-12-26_07-00__records-the-operator-decision-to-skip-the.md"
+    "16-12-26_07-00__records-the-operator-decision-to-skip-the.md",
+    "16-12-26_10-06__merged-bot-tabs-and-the-credential-gateway-into.md"
   ]
 }

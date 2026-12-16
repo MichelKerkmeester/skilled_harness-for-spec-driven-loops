@@ -203,7 +203,7 @@
     ],
     "causal_summary": "The Omega research (`../023-omega-research/research/research.md`, sections 1 to 5) ranks seventeen small ideas bots should take from the Omega agent framework",
     "created_at": "2026-12-13T08:27:15Z",
-    "last_save_at": "2026-12-16T06:02:10.760Z",
+    "last_save_at": "2026-12-16T09:06:52.587Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -211,13 +211,13 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:a3a3e4ec080aef4cc9c38c019db3775861878e3ea2d0d29081ed9c5c61f17f1e",
+    "source_fingerprint": "sha256:fcb7266f3a3eb1edc94e20e23157c3071ac0f31f189fcb6b46d8cc581f2db02e",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "ae980c183faf2c390eced7c6d2ae2a74ce102473b02bde4b8244b41d6c9db3f9",
-      "decision-record.md": "647610281a5d62c593d44a7ef950d544ed37f2b10382060cc39ef07f31de4684"
+      "decision-record.md": "b7cdaa85b7a0f9c5b1b6b33444922ed95f60f00c1e7a4e717a03a9e2441d9ecf"
     },
-    "last_active_at": "2026-12-16T06:02:10.760Z",
-    "last_active_child_id": "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/003-memory-proposal-sightings"
+    "last_active_child_id": "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/003-memory-proposal-sightings",
+    "last_active_at": "2026-12-16T09:06:52.587Z"
   }
 }

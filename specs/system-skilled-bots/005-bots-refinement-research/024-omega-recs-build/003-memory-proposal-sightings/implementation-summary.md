@@ -8,31 +8,27 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/003-memory-proposal-sightings"
-    last_updated_at: "2026-12-16T06:02:10Z"
+    last_updated_at: "2026-12-16T09:06:52Z"
     last_updated_by: "generate-context"
-    recent_action: "Merged 003 into 679 after a clean fix round"
-    next_safe_action: "Resolve the merge-003 verify cap with the operator"
+    recent_action: "Built 022/005 and 022/008; merged main, gateway and bot tabs"
+    next_safe_action: "Run the merge of worktree 749 into 679 with the full bots suite"
     packet_purpose: "Purpose: A repeated proposal of the same fact raises a count on the existing open item and names the last run and its source, so the operator weighs repeats when deciding, while confirming the fact stays the operator's act alone."
-    blockers:
-      - "merge-003 verify exceeds 120 s loop cap"
+    blockers: []
     key_files:
-      - "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/003-memory-proposal-sightings/review/review.md"
       - "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/loop.md"
-      - "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/decision-record.md"
-      - ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts"
-      - ".skilled/skills/system-skilled-bots/runtime/tests/command-assets.vitest.ts"
+      - ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs"
     session_dedup:
-      fingerprint: "sha256:86b7db694b317653122038918be3cca81241e2e472ff4cdbd412403c4679a2af"
+      fingerprint: "sha256:3cadada3034af5a2491711771b583fc19dfca163473466e1c712c2fea0cd6f94"
       session_id: "phase-3-memory-proposal-sightings"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "649c5e9f-93ba-4068-ab77-d6f8ccdf1db4"
+      sessionId: "c626e54f-0281-4c53-81b1-8b32c75a61b5"
       workspace: "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match"
-      savedAt: "2026-12-16T06:02:10Z"
+      savedAt: "2026-12-16T09:06:52Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 40
+    completion_pct: 70
     open_questions: []
     answered_questions: []
 ---
