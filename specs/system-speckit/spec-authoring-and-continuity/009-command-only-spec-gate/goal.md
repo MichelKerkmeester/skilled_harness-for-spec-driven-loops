@@ -46,7 +46,7 @@ Frozen choices. Changing one is an amendment.
 |----|----------|
 | D1 | No tracked Skilled file turns the switch on. The source default stays off, and sandboxes turn it on by environment or by their own `hook-flags.env`. |
 | D2 | The hook only suppresses. It does not detect slash commands, and each command's own setup asks for the folder. |
-| D3 | `SYSTEM_SPEC_GATE_ENFORCE` keeps its process-environment-only reading, and the switch never turns enforcement off. The answer binders keep accepting a folder answer with the switch on. |
+| D3 | `SYSTEM_SPEC_GATE_ENFORCE` keeps its process-environment-only reading, and the switch never changes how it is read. With the switch on, the hook allows every write, even with `SYSTEM_SPEC_GATE_ENFORCE=1`. The answer binders keep accepting a folder answer with the switch on. |
 | D4 | Every reworded passage stays true with the switch off and on, and no command gains a second folder-binding step. |
 | D5 | The scope is five runtimes: Claude Code, Codex, OpenCode, Pi and Mistral Vibe. Hermes is out, because it was removed. |
 | D6 | Barter changes go through its overlay sources and `/doctor:overlay` with the operator's yes. No push happens without the operator's go-ahead. |

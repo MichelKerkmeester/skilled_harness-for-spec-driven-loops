@@ -208,7 +208,7 @@
     ],
     "causal_summary": "The switch is built, documented and tested after phases 001 to 005, but nothing rolls it out",
     "created_at": "2026-12-16T07:57:47Z",
-    "last_save_at": "2026-12-16T10:17:07.100Z",
+    "last_save_at": "2026-12-16T14:42:49.226Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -219,10 +219,10 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:4b6fa74dca258e7e8e98a84704df536fe7f9b83699e6e16baf82998229cf03e0",
+    "source_fingerprint": "sha256:21a89ed4590d6f2a318c4d035847153e7940aae2e74e873dae620e9038f91c5d",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "14a9c8a20376520c07b1753acf3f153339892fea8ccd441ced4ac95bb2fe9722",
+      "spec.md": "5fd3198df8f0cb21530d0bb5de33bcd9e83bcf6d24662c33b4b332b1268172e4",
       "plan.md": "eed29a5fb7d2d6b1c6cff75523af557c0821de05ecdcd7dbac5ea70ded63aae6",
       "tasks.md": "8c7f251313b52780df43780bdef49e18f88e862b604a4060321b2eb4a2959dbd",
       "implementation-summary.md": "a5dd26458f26c968b0f273ce89f56931a6eb4db528492e05a03465d41622231f"

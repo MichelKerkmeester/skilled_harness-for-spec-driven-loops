@@ -92,7 +92,7 @@ $ node --test .skilled/hooks/shared/hook-flags.test.cjs 2>&1 | rg "^ℹ (tests|p
 - Record the decision not to edit the local gitignored `.skilled/hooks/hook-flags.env` and correct the parent handoff count from three files to four.
 
 ### Out of Scope
-- Changing `SYSTEM_SPEC_GATE_ENFORCE` or making it file-settable - it stays process-environment-only, and command-only mode never implies enforcement is off.
+- Changing `SYSTEM_SPEC_GATE_ENFORCE` or making it file-settable - it stays process-environment-only, and command-only mode never changes how it is read, though with the switch on the hook allows every write.
 - Rewriting the existing `SYSTEM_SPEC_GATE_DISABLED` row at `ENV-REFERENCE.md:255` - this phase adds the new row with the full truthy rule and leaves the old row for a separate doc cleanup.
 - Adding a `.ts` resolver mirror - `.skilled/hooks/shared/` holds `hook-flags.cjs`, `hook-flags.mjs` and `hook-flags.sh` plus their tests, and no `.ts` mirror exists.
 - Editing `.skilled/hooks/shared/hook-flags.cjs`, `.mjs` or `.sh` - `isFlagOn` and `hook_flag_on` already resolve any named switch.
@@ -161,7 +161,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | Dependency | Generic named-switch resolver `isFlagOn()` at `.skilled/hooks/shared/hook-flags.cjs:311` and `hook_flag_on()` at `.skilled/hooks/shared/hook-flags.sh:73` | Without it the phase would need resolver code and REQ-007 would fail | Keep resolver files untouched and prove behavior through tests with temp config files |
 | Dependency | `/doctor:env` reference parser contract in `.skilled/commands/doctor/env.md:54` and `.skilled/commands/doctor/assets/doctor-env.yaml:37` | A malformed row or duplicate variable with conflicting default or type stops `/doctor:env` with a parse error | Use the exact five-cell modern header shape and one unique row with clear default and type |
 | Risk | Truthy-rule conflict between `README.md:34` (`1`, `true`, `yes` or `on`) and `ENV-REFERENCE.md:255` (`1` only) | Operators could think only `1` works for the new switch | State the full `1`, `true`, `yes` or `on` set in the new row and README prose, matching `isTruthy()` at `hook-flags.cjs:162-166`, and record the old row wording as a separate cleanup |
-| Risk | Agent-writable flag file silences the asking gate | A file-settable switch is not an enforcement boundary | Document in README and the ENV-REFERENCE row that the switch never implies enforcement is off and `SYSTEM_SPEC_GATE_ENFORCE` stays process-environment-only |
+| Risk | Agent-writable flag file silences the asking gate | A file-settable switch is not an enforcement boundary | Document in README and the ENV-REFERENCE row that the switch allows every write even with `SYSTEM_SPEC_GATE_ENFORCE=1`, never changes how that variable is read, and that it stays process-environment-only |
 | Risk | Parent handoff criterion claims three files while the resolver test also contains the switch name | Handoff check could be misread as failing or pass with a missing file | Record the expected count as four in the phase metadata and report the parent count discrepancy |
 | Risk | Long-lived runtimes cache `hook-flags.env` once per process (`hook-flags.cjs:204-213`) | A file change may not take effect in a running service or interactive session | State the restart note in the README paragraph and the ENV-REFERENCE row |
 <!-- /ANCHOR:risks -->
@@ -175,7 +175,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 - **NFR-P01**: No runtime code changes, so resolution cost and the once-per-process file cache stay exactly as in `hook-flags.cjs:204-213`.
 
 ### Security
-- **NFR-S01**: `SYSTEM_SPEC_GATE_ENFORCE` remains process-environment-only and command-only mode never implies enforcement is off. The docs name the agent-writable flag file caveat.
+- **NFR-S01**: With the switch on, the hook allows every write, even with `SYSTEM_SPEC_GATE_ENFORCE=1`. The switch never changes how `SYSTEM_SPEC_GATE_ENFORCE` is read, and that variable still comes only from the process environment. The docs name the agent-writable flag file caveat.
 
 ### Reliability
 - **NFR-R01**: The existing 32 resolver tests keep passing unchanged and the new cases add only temp-file tests cleaned in `finally`, so the suite exits 0 with `ℹ fail 0`.

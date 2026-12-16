@@ -46,7 +46,6 @@ const LATE_WRITE_MS = SHORT_HOST_LATEST_EXIT_MS;
 const SHORT_HOST = { floor: SHORT_HOST_FLOOR_MS, latest: SHORT_HOST_LATEST_EXIT_MS };
 const KILL_AFTER_MS = 15000;
 
-const ALLOW = '{"permission":"allow"}';
 const HOOKS = [
   { file: 'hooks/claude/completion-evidence-stop.cjs', code: 0, stdout: '' },
   { file: 'hooks/codex/completion-evidence-stop.cjs', code: 0, stdout: '' },

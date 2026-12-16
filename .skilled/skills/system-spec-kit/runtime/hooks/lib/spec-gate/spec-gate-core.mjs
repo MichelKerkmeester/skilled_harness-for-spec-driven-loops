@@ -86,8 +86,9 @@ export const ENFORCE_ENV = 'SYSTEM_SPEC_GATE_ENFORCE';
 export const DISABLED_ENV = 'SYSTEM_SPEC_GATE_DISABLED';
 /**
  * Command-only mode: ordinary turns never raise Gate 3, and each spec-kit command asks
- * for and binds its own folder in its setup. It silences the asking side only. It never
- * implies enforcement is off, and the answer binders keep accepting a folder answer.
+ * for and binds its own folder in its setup. With the switch on the gate allows every
+ * write, even with SYSTEM_SPEC_GATE_ENFORCE=1. It never changes how that variable is read,
+ * and the answer binders keep accepting a folder answer.
  */
 export const COMMAND_ONLY_ENV = 'SYSTEM_SPEC_GATE_COMMAND_ONLY';
 /**

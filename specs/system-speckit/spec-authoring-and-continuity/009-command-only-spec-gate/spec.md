@@ -88,7 +88,7 @@ Ship one opt-in switch, `SYSTEM_SPEC_GATE_COMMAND_ONLY`, under which ordinary tu
 ### Out of Scope
 - Command detection in the hook. The research ships pure suppression first, and detection stays a later option.
 - Hermes. The runtime was removed in commit `0eb2881ff65` and has no adapter.
-- Changing `SYSTEM_SPEC_GATE_ENFORCE`. It stays process-environment-only and command-only mode never implies enforcement is off.
+- Changing `SYSTEM_SPEC_GATE_ENFORCE`. It stays process-environment-only, and command-only mode never changes how it is read, though with the switch on the hook allows every write.
 - The cli-mistral-vibe docs that still name the 3.2.1 pin. That drift is tracked separately.
 
 ### Files to Change
@@ -119,6 +119,7 @@ Ship one opt-in switch, `SYSTEM_SPEC_GATE_COMMAND_ONLY`, under which ordinary tu
 | 4 | 004-command-wording/ | Every tracked command passage that hands the folder question to Gate 3 | Pending |
 | 5 | 005-runtime-tests/ | Automated tests on five runtimes plus live smoke, OpenCode in both modes | Pending |
 | 6 | 006-sandbox-and-barter-rollout/ | Off in source, on in sandboxes, on in Barter through overlays | Pending |
+| 7 | 007-alignment-fixes/ | [Phase 7 scope] | Pending |
 
 ### Phase Transition Rules
 
@@ -136,6 +137,7 @@ Ship one opt-in switch, `SYSTEM_SPEC_GATE_COMMAND_ONLY`, under which ordinary tu
 | 003-agents-md-wording | 004-command-wording | AGENTS.md wording is conditional and the manifest check passes | `node .skilled/commands/doctor/scripts/agents-md-check.cjs` exits 0 |
 | 004-command-wording | 005-runtime-tests | No tracked command passage names Gate 3 as the folder-question owner | The phase 004 grep inventory has no row left at `reword` |
 | 005-runtime-tests | 006-sandbox-and-barter-rollout | Flag tests pass on all five runtimes and the live smoke is recorded | Each test command in phase 005 exits 0 |
+| 006-sandbox-and-barter-rollout | 007-alignment-fixes | [Criteria TBD] | [Verification TBD] |
 <!-- /ANCHOR:phase-map -->
 
 ---

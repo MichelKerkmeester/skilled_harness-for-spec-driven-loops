@@ -1,13 +1,13 @@
 ---
 title: "CLI short help and verb aliases"
-description: "The bots CLI's help shows the daily verbs first, its replaced names keep working with one stderr notice, bare bots opens the screen or prints the list, and setup channel is channel setup's new name."
+description: "Shows the daily verbs first in the CLI's help and keeps every replaced verb name working with one stderr notice."
 trigger_phrases:
   - "bots short help"
   - "bots help all"
   - "bots verb aliases"
   - "bots setup channel"
   - "bare bots command"
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # CLI short help and verb aliases

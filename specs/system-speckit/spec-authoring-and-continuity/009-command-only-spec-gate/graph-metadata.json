@@ -9,7 +9,8 @@
     "system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/003-agents-md-wording",
     "system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/004-command-wording",
     "system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/005-runtime-tests",
-    "system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/006-sandbox-and-barter-rollout"
+    "system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/006-sandbox-and-barter-rollout",
+    "system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/007-alignment-fixes"
   ],
   "manual": {
     "depends_on": [],
@@ -58,12 +59,12 @@
       "003-agents-md-wording/goal.md",
       "004-command-wording/goal.md",
       "005-runtime-tests/goal.md",
+      "006-sandbox-and-barter-rollout/goal.md",
       "barter/ai-speckit/overlays/framework/hooks/hook-flags.env",
       ".skilled/hooks/hook-flags.env",
       ".skilled/commands/doctor/scripts/agents-md-manifest.cjs",
       ".skilled/commands/doctor/scripts/agents-md-check.cjs",
-      ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs",
-      ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-claude.test.mjs"
+      ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs"
     ],
     "entities": [
       {
@@ -145,12 +146,6 @@
         "source": "derived"
       },
       {
-        "name": "spec-gate-claude.test.mjs",
-        "kind": "file",
-        "path": ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-claude.test.mjs",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -209,11 +204,17 @@
         "kind": "proper_noun",
         "path": "goal.md",
         "source": "derived"
+      },
+      {
+        "name": "the",
+        "kind": "key_phrase",
+        "path": "goal.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The spec-gate hook raises the Gate 3 spec-folder question on any turn it classifies as a write, so an agent in ordinary conversation stops to ask for a packet before small edits",
     "created_at": "2026-12-16T07:57:42Z",
-    "last_save_at": "2026-12-16T10:11:10.147Z",
+    "last_save_at": "2026-12-16T14:41:30.474Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -221,10 +222,10 @@
       "goal.md",
       "research/research.md"
     ],
-    "source_fingerprint": "sha256:4763804e0d6ec5abf090cccd2130418a27876fd1b915e620e44d8f460d75fb77",
+    "source_fingerprint": "sha256:5d0f35da49078ceac69b6b87adae89caa8665916bf6bc53c4e056e9cbac95f36",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "127583396926ac24fb6a464016a691bc08f8fddf8244dc8004c626b576c1c0a5",
+      "spec.md": "f918eecbeef04b9e5d323c1074ab7a2abbcc3d27e98c78d885ad477543843cbb",
       "research/research.md": "6e005fae59ee40d2cb6b9f430a2f8c49832a94bc5b7d0d72ffa914c935ea4fe0"
     },
     "last_active_child_id": "system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/005-runtime-tests",

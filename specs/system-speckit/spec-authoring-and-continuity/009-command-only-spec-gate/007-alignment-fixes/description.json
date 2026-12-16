@@ -1,0 +1,19 @@
+{
+  "specFolder": "system-speckit/spec-authoring-and-continuity/009-command-only-spec-gate/007-alignment-fixes",
+  "description": "Phase 7: alignment-fixes",
+  "keywords": [
+    "phase",
+    "alignment-fixes"
+  ],
+  "lastUpdated": "2026-12-16T14:05:39.157Z",
+  "specId": "007",
+  "folderSlug": "alignment-fixes",
+  "parentChain": [
+    "system-speckit",
+    "spec-authoring-and-continuity",
+    "009-command-only-spec-gate"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

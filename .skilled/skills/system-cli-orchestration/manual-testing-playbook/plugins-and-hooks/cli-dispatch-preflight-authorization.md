@@ -12,7 +12,7 @@ stage: routing
 expected_intent: UNKNOWN
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
-version: 1.4.4.0
+version: 1.4.5.0
 ---
 
 # CLI Dispatch Preflight Authorization
@@ -80,8 +80,8 @@ NODE_PRESERVE_SYMLINKS=1 npx tsx -e '
 
 ### Expected
 
-- Step 1: `Test Files 1 passed (1)`, `Tests 129 passed (129)`, no failures.
-- Step 2: `Test Files 1 passed (1)`, `Tests 255 passed (255)`, no failures.
+- Step 1: `Test Files 1 passed (1)`, `Tests 132 passed (132)`, no failures.
+- Step 2: `Test Files 1 passed (1)`, `Tests 296 passed (296)`, no failures.
 - Step 3: `"claude" -p "task"`, the env-wrapped quoted `pi`, and the unquoted `claude -p task` each classify as a single `direct` executor and carry a matching non-null `auditSkill`; `"claude -p task"` (one quoted token) and `echo "claude" -p "hi"` (quoted argument) classify as `none` with a null `auditSkill`; the quote-safe `claude` dispatch is `denied:true` with no explicit executor mention, `denied:false` when the user names `cli-claude-code`, and the `pi` dispatch is `denied:false` when the operator named `cli-pi` and `denied:true` when they did not.
 
 ---
@@ -96,7 +96,7 @@ npx vitest run --config .skilled/hooks/vitest.config.ts .skilled/hooks/cli-dispa
 
 ```text
  Test Files  1 passed (1)
-      Tests  129 passed (129)
+      Tests  132 passed (132)
 ```
 
 Pi preflight suite:
@@ -107,7 +107,7 @@ npx vitest run --config .skilled/hooks/vitest.config.ts .skilled/hooks/cli-dispa
 
 ```text
  Test Files  1 passed (1)
-      Tests  255 passed (255)
+      Tests  296 passed (296)
 ```
 
 Live in-process classification + Pi deny decision (real command run against the real modules, output read back verbatim):
