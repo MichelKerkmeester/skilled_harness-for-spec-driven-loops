@@ -15,7 +15,15 @@ import { join } from 'node:path';
 import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loop/atomic-state.js';
 import { ACTION_MAX, ALL_ACTION_KINDS, classifyAction, clipAction, isUngatedActionKind } from './action-kind.js';
 import { ACTOR_PATTERN } from './actor.js';
-import { argsDigestOf, canonicalArguments, checkApprovalUse, decideApproval, GRANT_RUNGS, newApprovalNonce } from './approval-ladder.js';
+import {
+  argsDigestOfCanonicalText,
+  CanonicalArgumentsError,
+  canonicalArguments,
+  checkApprovalUse,
+  decideApproval,
+  GRANT_RUNGS,
+  newApprovalNonce,
+} from './approval-ladder.js';
 import { CHANNEL_NAMES } from './channel.js';
 import { DEFAULT_NEEDS_YOU, IDENTITY_PATTERN } from './repo-config.js';
 import { ANSWER_SOURCE, buildRequest } from './request-record.js';
@@ -140,6 +148,10 @@ export interface NeedsYouItem {
   grants?: NeedsYouGrant | null;
   /** The sha256 digest of the canonical arguments an ungated-kind approval covers. Absent on gated kinds and older items. */
   argsDigest?: string | null;
+  /** The ungated action kind captured before the question was rendered with its arguments. Absent on gated kinds and older items. */
+  approvalKind?: ActionKind | null;
+  /** The full canonical argument JSON text the digest covers. Absent on gated kinds and older items. */
+  approvedArgs?: string | null;
   /** The 128-bit one-time nonce binding an ungated-kind approval to one use. Absent on gated kinds and older items. */
   nonce?: string | null;
   /** When the nonce was spent by its one use. Absent or null until then. */
@@ -178,6 +190,8 @@ const ITEM_KEYS = [
   'lastSightingSource',
   'grants',
   'argsDigest',
+  'approvalKind',
+  'approvedArgs',
   'nonce',
   'nonceSpentAt',
   'conversationId',
@@ -366,6 +380,26 @@ export function validateNeedsYouItem(raw: unknown): Result<NeedsYouItem> {
   if ((raw.nonceSpentAt !== undefined && raw.nonceSpentAt !== null) && !boundNonce) {
     return { ok: false, reason: 'item-field-invalid', detail: 'nonceSpentAt' };
   }
+  if (raw.approvalKind !== undefined && raw.approvalKind !== null) {
+    if (!boundDigest || typeof raw.approvalKind !== 'string' || !isUngatedActionKind(raw.approvalKind)) {
+      return { ok: false, reason: 'item-field-invalid', detail: 'approvalKind' };
+    }
+  }
+  if (raw.approvedArgs !== undefined && raw.approvedArgs !== null) {
+    const approvedArgs = raw.approvedArgs;
+    if (!boundDigest || typeof approvedArgs !== 'string') {
+      return { ok: false, reason: 'item-field-invalid', detail: 'approvedArgs' };
+    }
+    let canonical: string | null = null;
+    try {
+      canonical = canonicalArguments(JSON.parse(approvedArgs));
+    } catch {
+      canonical = null;
+    }
+    if (canonical === null || canonical !== approvedArgs || argsDigestOfCanonicalText(approvedArgs) !== raw.argsDigest) {
+      return { ok: false, reason: 'item-field-invalid', detail: 'approvedArgs' };
+    }
+  }
   return { ok: true, value: raw as unknown as NeedsYouItem };
 }
 
@@ -399,10 +433,12 @@ export function needsYouExpiry(createdAt: Date, expiryDays: number): string {
 }
 
 /**
- * The kind an item's approval covers: the grant written beside its answer when
- * one exists, else the kind the question classifies to.
+ * The kind an item's approval covers: the kind captured before the question
+ * was rendered with arguments, else the grant written beside its answer, else
+ * the kind the question classifies to.
  */
-function approvalKindOf(item: Pick<NeedsYouItem, 'grants' | 'question'>): ActionKind {
+function approvalKindOf(item: Pick<NeedsYouItem, 'approvalKind' | 'grants' | 'question'>): ActionKind {
+  if (item.approvalKind !== undefined && item.approvalKind !== null) return item.approvalKind;
   if (item.grants !== null && item.grants !== undefined) return item.grants.kind;
   const classified = classifyAction(item.question);
   return classified.ok ? classified.value : 'other';
@@ -425,6 +461,16 @@ function previewOf(text: string, maxBytes: number): string {
 }
 
 /**
+ * Render a question with canonical arguments that were already serialized, so
+ * the shown text and the digest cover one canonical text.
+ */
+function renderQuestionWithCanonical(question: string, text: string): string {
+  const bytes = Buffer.byteLength(text, 'utf8');
+  if (bytes <= APPROVAL_ARGS_PREVIEW_BYTES) return `${question}\nArguments: ${text}`;
+  return `${question}\nArguments (first 2 KB of ${bytes} bytes, truncated): ${previewOf(text, APPROVAL_ARGS_PREVIEW_BYTES)}…`;
+}
+
+/**
  * Render a question with the canonical arguments an ungated approval covers,
  * so the operator reads exactly what the digest binds. Arguments larger than
  * 2 KB show their first 2 KB with a count and a truncation note; the digest
@@ -434,32 +480,45 @@ function previewOf(text: string, maxBytes: number): string {
  * @param args - The action's arguments.
  * @returns The chat text showing both.
  */
-export function renderApprovalQuestion(question: string, args: unknown = {}): string {
-  const text = canonicalArguments(args);
-  const bytes = Buffer.byteLength(text, 'utf8');
-  if (bytes <= APPROVAL_ARGS_PREVIEW_BYTES) return `${question}\nArguments: ${text}`;
-  return `${question}\nArguments (first 2 KB of ${bytes} bytes, truncated): ${previewOf(text, APPROVAL_ARGS_PREVIEW_BYTES)}…`;
+export function renderApprovalQuestion(question: string, ...given: [args?: unknown]): string {
+  const text = given.length === 0 ? canonicalArguments() : canonicalArguments(given[0]);
+  return renderQuestionWithCanonical(question, text);
 }
 
 /**
  * Bind an ungated-kind item at ask time to a digest of its arguments and a
  * fresh one-time nonce, and show the arguments in its question. A gated kind
- * is returned unchanged, and an item that already carries a binding is not
- * bound twice.
+ * is returned unchanged, and only an open, unbound, unspent item is bound.
  *
  * @param item - The item a parked run raised.
  * @param args - The arguments the action will run with.
- * @returns The bound item, or the same item for a gated kind.
+ * @returns The bound item, or a refusal naming why the item or arguments were refused.
  */
-export function prepareApprovalItem(item: NeedsYouItem, args: unknown = {}): NeedsYouItem {
-  if (!isUngatedActionKind(approvalKindOf(item))) return item;
-  if ((item.argsDigest ?? null) !== null || (item.nonce ?? null) !== null) return item;
+export function prepareApprovalItem(item: NeedsYouItem, ...given: [args?: unknown]): Result<NeedsYouItem> {
+  const kind = approvalKindOf(item);
+  if (!isUngatedActionKind(kind)) return { ok: true, value: item };
+  if (item.answer !== null) return { ok: false, reason: 'item-answered' };
+  if (item.nonceSpentAt !== undefined && item.nonceSpentAt !== null) return { ok: false, reason: 'approval-reused' };
+  if ((item.argsDigest ?? null) !== null || (item.nonce ?? null) !== null) return { ok: false, reason: 'approval-already-bound' };
+  if (needsYouState(item) !== 'open') return { ok: false, reason: 'item-expired' };
+  let canonical: string;
+  try {
+    canonical = given.length === 0 ? canonicalArguments() : canonicalArguments(given[0]);
+  } catch (error: unknown) {
+    if (error instanceof CanonicalArgumentsError) return { ok: false, reason: 'args-invalid', detail: error.message };
+    throw error;
+  }
   return {
-    ...item,
-    question: renderApprovalQuestion(item.question, args),
-    argsDigest: argsDigestOf(args),
-    nonce: newApprovalNonce(),
-    nonceSpentAt: null,
+    ok: true,
+    value: {
+      ...item,
+      question: renderQuestionWithCanonical(item.question, canonical),
+      approvalKind: kind,
+      approvedArgs: canonical,
+      argsDigest: argsDigestOfCanonicalText(canonical),
+      nonce: newApprovalNonce(),
+      nonceSpentAt: null,
+    },
   };
 }
 

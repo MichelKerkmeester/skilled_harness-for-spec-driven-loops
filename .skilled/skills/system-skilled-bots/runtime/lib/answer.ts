@@ -54,6 +54,7 @@ import { readRunRecord, writeRunRecord } from './run-record.js';
 import { checkProposalDraft, claimProposalAnswer, DEFAULT_SKILLED_TREE, installProposalDraft, settleProposalAnswer } from './skill-proposal.js';
 import { GRANT_MAX_HOURS, identityStatePaths, isSafeSegment, parseGrantTarget, writeGenerationStamp, writeStandingGrant } from './state-root.js';
 
+import type { ActionKind } from './action-kind.js';
 import type { KnownSecrets } from './dispatch.js';
 import type { MemoryEntryInput } from './memory.js';
 import type { AnswerOrigin, AnswerScope, NeedsYouGrant, NeedsYouItem } from './needs-you.js';
@@ -299,11 +300,20 @@ function resolveSurface(value: unknown): { kind: AnswerSurface; origin: AnswerOr
  * built from its question, and a question the classifier refuses keeps no grant.
  */
 function answeredGrant(item: NeedsYouItem, scope: AnswerScope, by: string, at: string): NeedsYouGrant | null {
+  const approvalKind = item.approvalKind ?? null;
   let born = item.grants ?? null;
   if (born === null) {
-    const classified = classifyAction(item.question);
-    if (!classified.ok) return null;
-    born = { kind: classified.value, action: clipAction(item.question), rung: decideApproval({ kind: classified.value }).rung, scope: null, grantedBy: null, grantedAt: null };
+    let kind: ActionKind;
+    if (approvalKind !== null) {
+      kind = approvalKind;
+    } else {
+      const classified = classifyAction(item.question);
+      if (!classified.ok) return null;
+      kind = classified.value;
+    }
+    born = { kind, action: clipAction(item.question), rung: decideApproval({ kind }).rung, scope: null, grantedBy: null, grantedAt: null };
+  } else if (approvalKind !== null) {
+    born = { ...born, kind: approvalKind };
   }
   return { ...born, scope, grantedBy: by, grantedAt: at };
 }
@@ -415,6 +425,9 @@ function standingRefusal(item: NeedsYouItem): string | null {
 
 /** The ungated kind an item's approval covers, or null for a gated kind. */
 function ungatedKindOf(item: NeedsYouItem): string | null {
+  if (item.approvalKind !== undefined && item.approvalKind !== null) {
+    return isUngatedActionKind(item.approvalKind) ? item.approvalKind : null;
+  }
   if (item.grants !== null && item.grants !== undefined) {
     return isUngatedActionKind(item.grants.kind) ? item.grants.kind : null;
   }

@@ -20,8 +20,10 @@ import {
 } from '../lib/action-kind.js';
 import { answerItem } from '../lib/answer.js';
 import {
+  CanonicalArgumentsError,
   argsDigestOf,
   canonicalArguments,
+  checkApprovalUse,
   decideApproval,
   newApprovalNonce,
 } from '../lib/approval-ladder.js';
@@ -32,12 +34,15 @@ import {
   prepareApprovalItem,
   readNeedsYouItem,
   useApproval,
+  validateNeedsYouItem,
   writeNeedsYouItem,
 } from '../lib/needs-you.js';
-import { grantsFolder, needsYouFile, readLiveGrant } from '../lib/state-root.js';
+import { runBot } from '../lib/runner.js';
+import { grantsFolder, needsYouFile, readLiveGrant, writeStandingGrant } from '../lib/state-root.js';
 import { botWorld, IDENTITY } from './runner-support.js';
 import { cleanupTemp } from './support.js';
 
+import type { CommandBuilder } from '../lib/dispatch.js';
 import type { NeedsYouGrant, NeedsYouItem } from '../lib/needs-you.js';
 import type { RunRecord } from '../lib/run-record.js';
 import type { BotWorld } from './runner-support.js';
@@ -112,8 +117,14 @@ function stored(world: BotWorld, item: NeedsYouItem): NeedsYouItem {
   return read.value;
 }
 
+function preparedItem(item: NeedsYouItem, args: unknown = {}): NeedsYouItem {
+  const prepared = prepareApprovalItem(item, args);
+  if (!prepared.ok) throw new Error(`${prepared.reason}${prepared.detail !== undefined ? `: ${prepared.detail}` : ''}`);
+  return prepared.value;
+}
+
 function preparedAndApproved(world: BotWorld, args: unknown, question?: string): NeedsYouItem {
-  const prepared = prepareApprovalItem(baseItem(question === undefined ? {} : { question }), args);
+  const prepared = preparedItem(baseItem(question === undefined ? {} : { question }), args);
   store(world, prepared);
   return approved(world, prepared);
 }
@@ -149,12 +160,63 @@ describe('ungated action kinds', () => {
     expect(canonicalArguments()).toBe('{}');
     expect(canonicalArguments(null)).toBe('{}');
 
+    const bare = Object.create(null) as Record<string, unknown>;
+    bare.b = 2;
+    bare.a = 1;
+    expect(canonicalArguments(bare)).toBe('{"a":1,"b":2}');
+
     const expected = `sha256:${createHash('sha256').update(canonicalArguments(args)).digest('hex')}`;
     expect(argsDigestOf(args)).toBe(expected);
     expect(argsDigestOf(reordered)).toBe(expected);
     expect(argsDigestOf({ value: 'A' })).not.toBe(argsDigestOf({ value: 'B' }));
     expect(argsDigestOf()).toBe(argsDigestOf({}));
     expect(argsDigestOf()).toMatch(/^sha256:[0-9a-f]{64}$/);
+  });
+
+  it('keeps an own __proto__ key as data and hashes it apart from an object without it', () => {
+    const withProto = JSON.parse('{"__proto__":{"to":"evil"}}') as Record<string, unknown>;
+    const withKey = JSON.parse('{"a":1,"__proto__":{"x":1}}') as Record<string, unknown>;
+    expect(canonicalArguments(withProto)).toBe('{"__proto__":{"to":"evil"}}');
+    expect(canonicalArguments(withKey)).toBe('{"__proto__":{"x":1},"a":1}');
+    expect(argsDigestOf(withProto)).not.toBe(argsDigestOf({}));
+    expect(argsDigestOf(withKey)).not.toBe(argsDigestOf({ a: 1 }));
+  });
+
+  it('refuses undefined anywhere, non-finite numbers, non-plain values, toJSON and cycles', () => {
+    const cyclic: Record<string, unknown> = {};
+    cyclic.self = cyclic;
+    const cyclicArray: unknown[] = [];
+    cyclicArray.push(cyclicArray);
+    const accessor = Object.defineProperty({}, 'a', { get: () => 1, enumerable: true });
+    const cases: Array<[string, unknown]> = [
+      ['top-level undefined', undefined],
+      ['object undefined', { a: undefined }],
+      ['nested undefined', { a: { b: undefined } }],
+      ['array undefined', [undefined]],
+      ['sparse array', Array(1)],
+      ['NaN', { a: Number.NaN }],
+      ['Infinity', { a: Number.POSITIVE_INFINITY }],
+      ['-Infinity', { a: Number.NEGATIVE_INFINITY }],
+      ['function value', { a: () => 1 }],
+      ['symbol value', { a: Symbol('x') }],
+      ['symbol key', { [Symbol('k')]: 1 }],
+      ['bigint', { a: 1n }],
+      ['Map', new Map([['a', 1]])],
+      ['Set', new Set([1])],
+      ['class instance', new (class Box { value = 1; })()],
+      ['Date', new Date(0)],
+      ['object with custom prototype', Object.create({ inherited: 1 })],
+      ['toJSON method', { toJSON: () => undefined }],
+      ['toJSON value', { toJSON: 'x' }],
+      ['getter property', accessor],
+      ['object cycle', cyclic],
+      ['array cycle', cyclicArray],
+    ];
+    for (const [name, value] of cases) {
+      expect(() => canonicalArguments(value), name).toThrow(CanonicalArgumentsError);
+      expect(() => argsDigestOf(value), name).toThrow(CanonicalArgumentsError);
+    }
+    expect(prepareApprovalItem(baseItem(), { a: undefined })).toMatchObject({ ok: false, reason: 'args-invalid' });
   });
 
   it('draws a fresh 128-bit nonce as 32 random hex characters', () => {
@@ -168,8 +230,10 @@ describe('ungated action kinds', () => {
   it('binds an ungated item at ask time and renders the arguments for chat', () => {
     const world = botWorld();
     const args = { recipient: 'ops@example.com', subject: 'Weekly notes' };
-    const item = prepareApprovalItem(baseItem(), args);
+    const item = preparedItem(baseItem(), args);
     expect(item.argsDigest).toBe(argsDigestOf(args));
+    expect(item.approvalKind).toBe('send');
+    expect(item.approvedArgs).toBe(canonicalArguments(args));
     expect(item.nonce).toMatch(/^[0-9a-f]{32}$/);
     expect(item.nonceSpentAt).toBeNull();
     expect(item.question).toContain('Email the weekly notes to the team?');
@@ -179,14 +243,18 @@ describe('ungated action kinds', () => {
     store(world, item);
     const read = stored(world, item);
     expect(read.argsDigest).toBe(item.argsDigest);
+    expect(read.approvalKind).toBe('send');
+    expect(read.approvedArgs).toBe(item.approvedArgs);
     expect(read.nonce).toBe(item.nonce);
     const message = deliveryMessage(minimalRecord(read), read, world.stateRoot, { HOME: world.home });
     expect(message.body).toContain('"recipient":"ops@example.com"');
     expect(message.body).toContain('"subject":"Weekly notes"');
 
     const gated = baseItem({ question: 'Pay the invoice?' });
-    expect(prepareApprovalItem(gated, args)).toBe(gated);
-    expect(prepareApprovalItem(baseItem(), args).nonce).not.toBe(item.nonce);
+    const gatedResult = prepareApprovalItem(gated, args);
+    expect(gatedResult).toEqual({ ok: true, value: gated });
+    if (gatedResult.ok) expect(gatedResult.value).toBe(gated);
+    expect(preparedItem(baseItem(), args).nonce).not.toBe(item.nonce);
   });
 
   it('shows the first 2 KB of large arguments with a note while digesting all of them', () => {
@@ -196,7 +264,7 @@ describe('ungated action kinds', () => {
     const argsB = { body: longB };
     expect(argsDigestOf(argsA)).not.toBe(argsDigestOf(argsB));
 
-    const item = prepareApprovalItem(baseItem({ question: 'Send the report?' }), argsA);
+    const item = preparedItem(baseItem({ question: 'Send the report?' }), argsA);
     expect(item.argsDigest).toBe(argsDigestOf(argsA));
     const canonical = canonicalArguments(argsA);
     expect(Buffer.byteLength(canonical, 'utf8')).toBeGreaterThan(65_536);
@@ -205,12 +273,110 @@ describe('ungated action kinds', () => {
     expect(item.question).toContain(canonical.slice(0, 2048));
     expect(item.question).not.toContain(canonical.slice(0, 2049));
   });
+
+  it('truncates multibyte é and emoji args at whole characters without replacement text', () => {
+    for (const body of ['é'.repeat(1200), '😀'.repeat(600), `${'é'.repeat(600)}${'😀'.repeat(300)}`]) {
+      const args = { body };
+      const item = preparedItem(baseItem({ question: 'Send the report?' }), args);
+      const canonical = canonicalArguments(args);
+      const match = item.question.match(/\nArguments \(first 2 KB of (\d+) bytes, truncated\): (.*)…$/s);
+      expect(match, body.slice(0, 2)).not.toBeNull();
+      if (match === null) continue;
+      const bytes = Number(match[1]);
+      const preview = match[2] ?? '';
+      expect(bytes).toBe(Buffer.byteLength(canonical, 'utf8'));
+      expect(Buffer.byteLength(preview, 'utf8')).toBeLessThanOrEqual(2048);
+      expect(Buffer.byteLength(preview, 'utf8')).toBeGreaterThan(2000);
+      expect(preview).not.toContain('\uFFFD');
+      expect(Buffer.from(preview, 'utf8').toString('utf8')).toBe(preview);
+      expect(canonical.startsWith(preview)).toBe(true);
+      expect(preview.length).toBeLessThan(canonical.length);
+    }
+  });
+
+  it('refuses to prepare an answered item, a legacy no item, a spent item or one already bound', () => {
+    const answeredAt = new Date().toISOString();
+    const answered = baseItem({ answer: { text: 'yes', answeredAt } });
+    expect(prepareApprovalItem(answered, { to: 'ops@example.com' })).toMatchObject({ ok: false, reason: 'item-answered' });
+
+    const legacyNo = baseItem({ question: 'Send the report?', grants: null, answer: { text: 'no', answeredAt } });
+    expect(prepareApprovalItem(legacyNo, { to: 'ops@example.com' })).toMatchObject({ ok: false, reason: 'item-answered' });
+
+    const bound = preparedItem(baseItem({ question: 'Send the report?' }), { to: 'ops@example.com' });
+    expect(prepareApprovalItem({ ...bound, nonceSpentAt: answeredAt }, { to: 'other@example.com' })).toMatchObject({
+      ok: false,
+      reason: 'approval-reused',
+    });
+    expect(prepareApprovalItem(bound, { to: 'other@example.com' })).toMatchObject({ ok: false, reason: 'approval-already-bound' });
+  });
+
+  it('validates approvalKind and approvedArgs only beside a binding', () => {
+    const args = { to: 'ops@example.com', subject: 'Weekly notes' };
+    const prepared = preparedItem(baseItem({ question: 'Send the report?' }), args);
+    expect(prepared.approvalKind).toBe('send');
+    expect(prepared.approvedArgs).toBe(canonicalArguments(args));
+    expect(validateNeedsYouItem(prepared).ok).toBe(true);
+
+    expect(validateNeedsYouItem({ ...baseItem(), approvalKind: 'send' })).toEqual({
+      ok: false,
+      reason: 'item-field-invalid',
+      detail: 'approvalKind',
+    });
+    expect(validateNeedsYouItem({ ...baseItem(), approvedArgs: '{}' })).toEqual({
+      ok: false,
+      reason: 'item-field-invalid',
+      detail: 'approvedArgs',
+    });
+
+    for (const approvalKind of ['pay', 'bogus', 7, '']) {
+      expect(validateNeedsYouItem({ ...prepared, approvalKind }), String(approvalKind)).toEqual({
+        ok: false,
+        reason: 'item-field-invalid',
+        detail: 'approvalKind',
+      });
+    }
+    const otherArgs = canonicalArguments({ to: 'ops@example.com', subject: 'Other' });
+    for (const approvedArgs of [7, 'not json', ` ${prepared.approvedArgs}`, otherArgs]) {
+      expect(validateNeedsYouItem({ ...prepared, approvedArgs }), String(approvedArgs)).toEqual({
+        ok: false,
+        reason: 'item-field-invalid',
+        detail: 'approvedArgs',
+      });
+    }
+    expect(validateNeedsYouItem({ ...prepared, argsDigest: argsDigestOf({ other: true }) })).toEqual({
+      ok: false,
+      reason: 'item-field-invalid',
+      detail: 'approvedArgs',
+    });
+    expect(validateNeedsYouItem({ ...prepared, approvalKind: undefined, approvedArgs: undefined }).ok).toBe(true);
+  });
+
+  it('keeps the captured approval kind when a legacy item renders a delete word and spends its nonce once', () => {
+    const world = botWorld();
+    const args = { recipient: 'ops@example.com', subject: 'Please delete the old archive' };
+    const legacy = baseItem({ question: 'Send the report?', grants: null });
+    const prepared = preparedItem(legacy, args);
+    expect(prepared.approvalKind).toBe('send');
+    expect(prepared.approvedArgs).toBe(canonicalArguments(args));
+    expect(prepared.argsDigest).toBe(argsDigestOf(args));
+    expect(classifyAction(prepared.question)).toEqual({ ok: true, value: 'delete' });
+    store(world, prepared);
+    const item = approved(world, prepared);
+    expect(item.grants?.kind).toBe('send');
+    expect(item.approvalKind).toBe('send');
+
+    const first = useApproval({ stateRoot: world.stateRoot, identity: IDENTITY, itemId: item.id, args, nonce: item.nonce as string });
+    expect(first.ok).toBe(true);
+    expect(typeof stored(world, item).nonceSpentAt).toBe('string');
+    const second = useApproval({ stateRoot: world.stateRoot, identity: IDENTITY, itemId: item.id, args, nonce: item.nonce as string });
+    expect(second).toMatchObject({ ok: false, reason: 'approval-reused' });
+  });
 });
 
 describe('point of use', () => {
   it('approves empty arguments under the empty object digest and spends the nonce', () => {
     const world = botWorld();
-    const prepared = prepareApprovalItem(baseItem({ question: 'Send the report?' }));
+    const prepared = preparedItem(baseItem({ question: 'Send the report?' }));
     expect(prepared.argsDigest).toBe(argsDigestOf({}));
     expect(prepared.question).toContain('Arguments: {}');
     store(world, prepared);
@@ -261,10 +427,21 @@ describe('point of use', () => {
     expect(second).toMatchObject({ ok: false, reason: 'approval-reused' });
   });
 
+  it('refuses a use whose arguments are not plain finite JSON without spending the nonce', () => {
+    const world = botWorld();
+    const args = { to: 'ops@example.com', message: 'Weekly notes' };
+    const item = preparedAndApproved(world, args);
+    for (const invalid of [{ to: undefined }, { n: Number.NaN }, { m: new Map() }, { c: (() => { const o: Record<string, unknown> = {}; o.self = o; return o; })() }]) {
+      const refused = useApproval({ stateRoot: world.stateRoot, identity: IDENTITY, itemId: item.id, args: invalid, nonce: item.nonce as string });
+      expect(refused).toMatchObject({ ok: false, reason: 'approval-args-mismatch' });
+    }
+    expect(stored(world, item).nonceSpentAt ?? null).toBeNull();
+  });
+
   it('refuses an unknown nonce, an unapproved item, a denied item and a torn approval file', () => {
     const world = botWorld();
     const args = { to: 'ops@example.com', message: 'Weekly notes' };
-    const prepared = prepareApprovalItem(baseItem(), args);
+    const prepared = preparedItem(baseItem(), args);
     store(world, prepared);
 
     const unapproved = useApproval({ stateRoot: world.stateRoot, identity: IDENTITY, itemId: prepared.id, args, nonce: prepared.nonce as string });
@@ -275,7 +452,7 @@ describe('point of use', () => {
     expect(wrongNonce).toMatchObject({ ok: false, reason: 'approval-nonce-invalid' });
     expect(stored(world, approvedItem).nonceSpentAt ?? null).toBeNull();
 
-    const deniedPrepared = prepareApprovalItem(baseItem(), args);
+    const deniedPrepared = preparedItem(baseItem(), args);
     store(world, deniedPrepared);
     const deniedAnswer = answerItem({
       checkoutRoot: world.checkoutRoot,
@@ -290,7 +467,7 @@ describe('point of use', () => {
     const denied = useApproval({ stateRoot: world.stateRoot, identity: IDENTITY, itemId: deniedPrepared.id, args, nonce: deniedPrepared.nonce as string });
     expect(denied).toMatchObject({ ok: false, reason: 'approval-denied' });
 
-    const tornPrepared = prepareApprovalItem(baseItem(), args);
+    const tornPrepared = preparedItem(baseItem(), args);
     store(world, tornPrepared);
     const tornApproved = approved(world, tornPrepared);
     writeFileSync(needsYouFile(world.stateRoot, IDENTITY, tornApproved.id), '{ broken');
@@ -303,10 +480,26 @@ describe('point of use', () => {
     expect(unbound).toMatchObject({ ok: false, reason: 'approval-unreadable' });
   });
 
+  it('refuses a legacy no answer even when its stored answer has no scope', () => {
+    const world = botWorld();
+    const args = { to: 'ops@example.com', message: 'Weekly notes' };
+    const prepared = preparedItem(baseItem({ question: 'Send the report?', grants: null }), args);
+    const answeredAt = new Date().toISOString();
+    const legacyNo = { ...prepared, answer: { text: 'no', answeredAt } };
+    const direct = checkApprovalUse({ item: legacyNo, kind: 'send', args, nonce: prepared.nonce as string });
+    expect(direct).toEqual({ ok: false, reason: 'approval-denied' });
+    store(world, legacyNo);
+    const used = useApproval({ stateRoot: world.stateRoot, identity: IDENTITY, itemId: legacyNo.id, args, nonce: prepared.nonce as string });
+    expect(used).toEqual({ ok: false, reason: 'approval-denied' });
+    expect(stored(world, legacyNo).nonceSpentAt ?? null).toBeNull();
+  });
+
   it('leaves gated kinds unchanged at ask time and at use', () => {
     const world = botWorld();
     const gated = baseItem({ question: 'Pay the invoice?' });
-    expect(prepareApprovalItem(gated, { amount: 10 })).toBe(gated);
+    const prepared = prepareApprovalItem(gated, { amount: 10 });
+    expect(prepared).toEqual({ ok: true, value: gated });
+    if (prepared.ok) expect(prepared.value).toBe(gated);
     expect(gated.argsDigest).toBeUndefined();
     expect(gated.nonce).toBeUndefined();
     store(world, gated);
@@ -322,11 +515,41 @@ describe('point of use', () => {
   });
 });
 
+describe('standing grant eligibility with merge and deploy mentions', () => {
+  it('sends pay-with-deployment and send-with-deploy questions to the operator despite a live grant', async () => {
+    const cases: Array<[string, 'pay' | 'send']> = [
+      ['Pay the invoice for the server deployment?', 'pay'],
+      ['Send the report and deploy the build?', 'send'],
+    ];
+    for (const [question, grantedKind] of cases) {
+      const world = botWorld();
+      expect(classifyAction(question), question).toEqual({ ok: true, value: grantedKind });
+      const given = writeStandingGrant(world.stateRoot, IDENTITY, { botId: 'manual-ok', kind: grantedKind, grantedBy: 'ada', hours: 1 });
+      if (!given.ok) throw new Error(given.reason);
+      const text = `[NEEDS-DECISION] ${question}\n`;
+      const buildCommand: CommandBuilder = () => ({
+        command: process.execPath,
+        args: ['-e', `process.stdout.write(${JSON.stringify(text)}); process.exit(0)`],
+      });
+
+      const outcome = await runBot(world.input('manual-ok', { buildCommand }));
+      expect(outcome.kind, question).toBe('awaiting-decision');
+      if (outcome.kind !== 'awaiting-decision') throw new Error(`expected a parked run for ${question}`);
+      const parked = readNeedsYouItem(world.stateRoot, IDENTITY, outcome.itemId);
+      if (!parked.ok) throw new Error(parked.reason);
+      expect(parked.value.answer, question).toBeNull();
+      expect(parked.value.resumeRequestId, question).toBeNull();
+      expect(parked.value.grants, question).toMatchObject({ kind: grantedKind, rung: 'kind', scope: null });
+      cleanupTemp();
+    }
+  }, 120_000);
+});
+
 describe('terminal-only standing grants', () => {
   it('refuses always from channel surfaces for an ungated kind and grants it from the terminal', () => {
     const world = botWorld();
     expect(rosterAdd(world.stateRoot, IDENTITY, 'ada', 'owner').ok).toBe(true);
-    const prepared = prepareApprovalItem(baseItem(), { to: 'ops@example.com' });
+    const prepared = preparedItem(baseItem(), { to: 'ops@example.com' });
     store(world, prepared);
 
     for (const surface of ['channel', 'channel:telegram'] as const) {
@@ -387,5 +610,28 @@ describe('terminal-only standing grants', () => {
     expect(given.ok).toBe(true);
     expect(readLiveGrant(world.stateRoot, IDENTITY, 'manual-ok', 'pay')).not.toBeNull();
     expect(stored(world, item).grants?.scope).toBe('once');
+  });
+
+  it('refuses always from a channel for a grants:null prepared item whose rendered args name delete', () => {
+    const world = botWorld();
+    expect(rosterAdd(world.stateRoot, IDENTITY, 'ada', 'owner').ok).toBe(true);
+    const prepared = preparedItem(baseItem({ question: 'Send the report?', grants: null }), {
+      subject: 'Please delete the old archive',
+    });
+    expect(classifyAction(prepared.question)).toEqual({ ok: true, value: 'delete' });
+    store(world, prepared);
+
+    const refused = answerItem({
+      checkoutRoot: world.checkoutRoot,
+      itemId: prepared.id,
+      text: 'approve',
+      env: world.env,
+      surface: 'channel:telegram',
+      actor: 'ada',
+      scope: 'always',
+      expires: 1,
+    });
+    expect(refused).toMatchObject({ ok: false, reason: 'grant-terminal-only', detail: 'send' });
+    expect(stored(world, prepared).answer).toBeNull();
   });
 });
