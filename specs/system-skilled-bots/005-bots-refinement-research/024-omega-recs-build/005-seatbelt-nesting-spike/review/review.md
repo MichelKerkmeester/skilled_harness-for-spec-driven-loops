@@ -123,3 +123,50 @@ No full `bots run` was executed, so the record write path is judged by reading
 exercised only through the injected `platform` parameter, never on a Linux host.
 
 COUNTS p0=1 p1=2
+
+## Re-check
+
+**Verdict**: REQUESTED_CHANGES. Commit `2eb14589a30` closes the first pass's P0, both P1s and all six P2s as written, and the diff stays in scope with clean comments. One P1 remains in the same boundary class as the P0: the shared git folder is still writable as a root with a deny list that stops at `HEAD`, `hooks`, `config`, `config.worktree` and `worktrees/*/gitdir`, so a confined linked-worktree run can still write the primary checkout's `index` and sibling worktree admin files.
+
+### First-pass findings, status
+
+| ID | Sev | Status | What I read and what the current code and tests show |
+|----|-----|--------|-----------------------------------------------------|
+| R-001 | P0 | Fixed as scoped | `runtime/lib/seatbelt.ts:246` adds `sharedCheckoutProtectedPaths`, and `:304` appends it after the git allows when `common !== gitDir`. My own probe under the profile `gitConfinement` builds had `<common>/HEAD` and `<common>/worktrees/other/gitdir` refused `Operation not permitted` with the primary `HEAD` unchanged. Cases at `runtime/tests/seatbelt.vitest.ts:407` and `runtime/tests/dispatch.vitest.ts:986` pass. R-010 below is the part of the same shared folder the deny list still misses |
+| R-002 | P1 | Fixed | `runtime/lib/dispatch.ts:1216` now runs after the clean-exit return at `:1209`. `runtime/tests/dispatch.vitest.ts:949` asserts an exit-0 child that prints the marker stays `clean: true` with its answer; the exit-71 case at `:936` still ends `seatbelt-nested` in class `environment`. The dispatch suite passed 49 tests |
+| R-003 | P1 | Fixed | The dead `honoredConfinement` helper is gone from `runtime/lib/run-record.ts` (`rg -n honoredConfinement` matches only this review file). `runtime/tests/run-record.vitest.ts:113` round-trips the field through the writer and reader, reads a record without the field as none, and pins the validator refusal at `run-record.ts:448`. This is coverage of unchanged writer/reader behavior, not a failing-first regression test; the fix only deletes the unused reader |
+| R-004 | P2 | Fixed | `runtime/lib/seatbelt.ts:273-279`, `:286-290` and `:295-300` guard the `statSync`, `.git` read and `commondir` read and return the empty pair on a throw. `runtime/tests/seatbelt.vitest.ts:342` covers both unreadable cases and passes |
+| R-005 | P2 | Fixed | `runtime/tests/seatbelt.vitest.ts:151` now builds the profile over the checkout, lineage, `TMPDIR`, the real `gitConfinement` roots and its protected denies, and asserts one of the git denies is present. The dispatch receipt cases in `runtime/tests/dispatch.vitest.ts` read the profile back from a real dispatch. These assert the existing seam shape rather than a changed behavior |
+| R-006 | P2 | Fixed | `runtime/tests/dispatch.vitest.ts:986` runs a real `git worktree add` checkout through `dispatchHeadless`, commits, asserts the hook and config writes fail, the primary `HEAD` stays `ref: refs/heads/main`, and the receipt profile carries the `<common>` allow and the `<common>/hooks` and `<common>/HEAD` denies. It passes |
+| R-007 | P2 | Fixed | `goal.md:82` now reads `Done` for Build and leaves the Operator probe row `Pending` |
+| R-008 | P2 | Fixed | `USER-GUIDE.md:403` and `ARCHITECTURE.md:853` both name the `seatbelt` key, its `off` default and the `seatbelt-unavailable` refusal; both frontmatter versions moved one patch step |
+| R-009 | P2 | Fixed | `decision-record.md` ADR-001 names `TMPDIR` as a shared root and the refs and admin files a linked-worktree run may still write |
+
+### Findings
+
+| ID | Sev | File:line | Failure scenario | Fix |
+|----|-----|-----------|------------------|-----|
+| R-010 | P1 | `runtime/lib/seatbelt.ts:246` with `:304` | A confined linked-worktree run still writes files in the shared common git folder that its own worktree does not need and no commit writes: `<common>/index` (the primary checkout's index), `<common>/HEAD.lock`, `<common>/ORIG_HEAD`, `<common>/info/exclude`, and every sibling worktree's `<common>/worktrees/<name>/HEAD` and `index` (the run's own admin folder is the only one it needs to write, and `<common>/HEAD`/`worktrees/*/gitdir` are the only shared paths denied). Probe under the exact profile the dispatch seam builds: writes to `<common>/HEAD`, `<common>/worktrees/other/gitdir` and the repo's `README.md` were refused `Operation not permitted`, while writes to `<common>/HEAD.lock`, `<common>/index`, `<common>/info/exclude`, `<common>/ORIG_HEAD`, `<common>/worktrees/other/HEAD` and `<common>/worktrees/other/index` printed `ok` | `sharedCheckoutProtectedPaths` takes the run's own git admin folder as well as `common`, and adds trailing denies for `<common>/index`, `<common>/HEAD.lock`, `<common>/ORIG_HEAD`, `<common>/info`, and for each `<common>/worktrees/<name>` other than the run's own deny `HEAD`, `index` (and `commondir`, `logs/HEAD` if kept). Keep the run's own admin folder and the refs/objects/logs a commit writes writable, and add one case per denied path plus the dispatch-level worktree case; update ADR-001's "what stays writable" line to match |
+
+The primary checkout's `<common>/index` is the staging area of the checkout the operator works in: a confined run can corrupt it (until `git status` fails) or plant staged entries the operator's next commit picks up. `<common>/info/exclude` is shared by every worktree and can hide untracked files from the operator, and `<common>/HEAD.lock` blocks git operations. Sibling `<common>/worktrees/<name>/HEAD` is the same admin pointer the P0 fix closed for the primary checkout, merely for another worktree. None of these writes is needed by a commit, which is the test the P0 fix itself used. The packet documents that sibling worktree `HEAD` and `index` are not denied (`decision-record.md`, `implementation-summary.md` limitation 6), but documenting an open write path outside the run's roots does not close it.
+
+### What I ran
+
+Every command used a throwaway `HOME`, `SKILLED_BOTS_STATE_ROOT` and `TMPDIR` under the system temp folder and removed it afterwards; no real executor, network or live bots state was touched. `$R` is `.skilled/skills/system-skilled-bots/runtime`.
+
+1. `(cd $R && npx vitest run tests/seatbelt.vitest.ts tests/dispatch.vitest.ts tests/run-record.vitest.ts)`: `Test Files 3 passed (3)`, `Tests 87 passed (87)`, 0 skipped, no failed line, exit 0. That includes every test file the fix commit touches.
+2. `(cd $R && npx vitest run tests/posture.vitest.ts tests/repo-config.vitest.ts tests/cli-golden-output.vitest.ts)`: `Test Files 3 passed (3)`, `Tests 41 passed (41)`, exit 0.
+3. `(cd $R && npx vitest run tests/seatbelt.vitest.ts -t "cannot retarget the primary HEAD|reads a git folder this process cannot open|names no state root")`: `Test Files 1 passed (1)`, `Tests 3 passed | 14 skipped (17)`, exit 0.
+4. `(cd $R && npm run typecheck)`: exit 0, no diagnostics.
+5. R-010 probe: a temp repo with two `git worktree add` trees, the profile built from `gitConfinement(tree)` exactly as `dispatch.ts:1138-1149` builds it, and a stub spawned under `/usr/bin/sandbox-exec` through `wrapCommand`. Observed the refused and allowed paths listed in R-010; the script exited 0 and the primary `HEAD` stayed unchanged.
+6. Comment hygiene over the added lines of `.skilled/skills/system-skilled-bots`: `git diff 2eb14589a30~1..HEAD -- .skilled/skills/system-skilled-bots | rg '^\+.*(024-|005-seatbelt|[Pp]hase [0-9]|T0[0-9]{2}|REQ-0|ADR-0|R-0[0-9]{2})'` printed nothing, exit 1. No bypass flag or credential shape appears in the added lines, and the profile text carries only resolved paths.
+7. Scope: the commit touches only the bots runtime and docs, the packet documents and this review file; no `system-deep-loop` file changed and no unrelated source was edited.
+
+### Observations and limits
+
+- The new `carries the confinement a run was wrapped in` case (`run-record.vitest.ts:113`) and the updated profile cases pin behavior that already worked before the fix; they are coverage for R-003 and R-005, not regression tests that fail on the old code. That is acceptable for those findings, which asked for coverage or deletion of the unused helper.
+- `seatbelt.vitest.ts:342` relies on `chmod(0o000)` producing `EACCES`, so it assumes a non-root runner; on a root host it would need a `skipIf(process.getuid?.() === 0)` guard like some deep-loop suites carry. Existing bots tests use the same pattern, so I am noting it rather than counting it as a finding.
+- I did not re-run a pre-commit checkout comparison; the first-pass fixes are judged by reading the changed code and running the current cases. I also did not run a live executor or a full `bots run` record write, which the spec's section 11 leaves to the operator.
+
+Review status: changes-needed
+COUNTS p0=0 p1=1 p2=0
