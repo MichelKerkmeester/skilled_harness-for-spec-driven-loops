@@ -11,10 +11,21 @@
 # that does not parse; FAKE_CODEX_EXIT=<code> prints the URL then exits that
 # code; FAKE_CODEX_STUCK=1 prints a pending status then sleeps; FAKE_CODEX_FINAL
 # names the final label (READY by default, ERROR or APPLIED or any other value).
+# FAKE_CODEX_BACKGROUND=1 leaves a helper holding stdout open after the fake
+# exits, so only a process-group kill closes the pipe.
+# FAKE_CHILD_PID_FILE=<path> records the fake's own pid.
 # FAKE_CODEX_FINAL=PENDING prints a pending status and exits 0 without a
 # reply, so the delegate polls to its bound. FAKE_CODEX_NO_REPLY=1 suppresses
 # the Stop-hook stand-in file a start writes into BOTS_SPIKE_REPLY_DIR.
 set -eu
+
+if [ -n "${FAKE_CHILD_PID_FILE:-}" ]; then
+  printf '%s\n' "$$" > "$FAKE_CHILD_PID_FILE"
+fi
+if [ -n "${FAKE_CODEX_BACKGROUND:-}" ]; then
+  # The helper inherits stdout and outlives this script unless its group is killed.
+  sleep 30 &
+fi
 
 task_id="task_e_fakecloudspike0001"
 
@@ -67,7 +78,7 @@ fi
 
 if [ -n "${FAKE_PROBE_FILE:-}" ]; then
   if command -v node >/dev/null 2>&1; then
-    node -e 'const fs=require("node:fs"); fs.writeFileSync(process.env.FAKE_PROBE_FILE, JSON.stringify({ task: process.argv[1], env: process.argv[2] || null, argv: process.argv.slice(1), token: process.env.BOTS_SPIKE_ROUTINE_TOKEN ? "present" : "" }));' "$query" "$env_id" "$@"
+    node -e 'const fs=require("node:fs"); fs.writeFileSync(process.env.FAKE_PROBE_FILE, JSON.stringify({ task: process.argv[1], env: process.argv[2] || null, argv: process.argv.slice(1), token: process.env.BOTS_SPIKE_ROUTINE_TOKEN ? "present" : "" }));' -- "$query" "$env_id" "$@"
   else
     printf 'task=%s\nenv=%s\ntoken=%s\n' "$query" "$env_id" "${BOTS_SPIKE_ROUTINE_TOKEN:+present}" > "$FAKE_PROBE_FILE"
   fi

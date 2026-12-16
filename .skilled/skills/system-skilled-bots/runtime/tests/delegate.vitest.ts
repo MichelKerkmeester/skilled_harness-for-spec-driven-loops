@@ -7,16 +7,17 @@
 // reaches a real vendor, account or network: every case works in a temp
 // world and a fake answer decides the run's end.
 
-import { chmodSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, delimiter, join, resolve } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { parseDefinition } from '../lib/definition.js';
-import { runDelegate } from '../lib/delegate.js';
+import { runDelegate, retryStatus } from '../lib/delegate.js';
 import { pullRequestLine, readRunRecord } from '../lib/run-record.js';
 import { readRepoConfig } from '../lib/repo-config.js';
 import { runBot } from '../lib/runner.js';
+import { requestStop, STOPPED_BY_OPERATOR } from '../lib/run-control.js';
 import { identityStatePaths } from '../lib/state-root.js';
 import { botWorld, IDENTITY, STUB_DIR, waitFor, writeBot } from './runner-support.js';
 import { cleanupTemp, tempDir, writeConfig } from './support.js';
@@ -102,7 +103,7 @@ function probeBin(name: string, realBinary: string): { binDir: string; probeFile
     "const { spawnSync } = require('node:child_process');",
     "const fs = require('node:fs');",
     "const argv = process.argv.slice(2);",
-    "const keys = ['GITHUB_TOKEN', 'GH_TOKEN', 'GIT_ASKPASS', 'SKILLED_BOT_SECRET_DEMO', 'BOTS_SPIKE_ROUTINE_TOKEN', 'SKILLED_BOT_RUN_ID', 'AI_SESSION_CHILD'];",
+    "const keys = ['GITHUB_TOKEN', 'GH_TOKEN', 'GIT_ASKPASS', 'SKILLED_BOT_SECRET_DEMO', 'BOTS_SPIKE_ROUTINE_TOKEN', 'SKILLED_BOT_RUN_ID', 'AI_SESSION_CHILD', 'OPENAI_API_KEY', 'OPENAI_BASE_URL', 'ANTHROPIC_API_KEY', 'MISTRAL_API_KEY', 'CODEX_HOME', 'LINEAR_API_KEY', 'CLAUDE_CODE_OAUTH_TOKEN', 'FAKE_TEST_MARKER'];",
     "const env = Object.fromEntries(keys.map((key) => [key, process.env[key] ?? null]));",
     'fs.writeFileSync(process.env.FAKE_DELEGATE_PROBE_FILE, JSON.stringify({ argv, env }));',
     `const run = spawnSync(${JSON.stringify(realBinary)}, argv, { stdio: 'inherit', env: process.env });`,
@@ -151,7 +152,7 @@ describe('delegated runs through the fake vendors', () => {
     expect(record.evidence).toMatchObject({
       vendorTaskId: 'session_01FAKECLOUDSPIKE0001',
       vendorUrl: 'https://claude.ai/code/session_01FAKECLOUDSPIKE0001',
-      vendorBranch: expect.any(String),
+      vendorBranch: null,
     });
     expect(record.evidence.pullRequest).toMatchObject({ state: 'pending', number: null, url: null });
     expect(pullRequestLine(record.evidence.pullRequest!)).toBe('pr: pending');
@@ -166,7 +167,7 @@ describe('delegated runs through the fake vendors', () => {
     expect(record.evidence).toMatchObject({
       vendorTaskId: 'task_e_fakecloudspike0001',
       vendorUrl: 'https://chatgpt.com/codex/tasks/task_e_fakecloudspike0001',
-      vendorBranch: expect.any(String),
+      vendorBranch: null,
     });
     expect(pullRequestLine(record.evidence.pullRequest!)).toBe('pr: pending');
     expect(leases(world)).toEqual([]);
@@ -315,5 +316,341 @@ describe('delegated argv and environment', () => {
     expect(probe.argv.join(' ')).not.toMatch(BYPASS_PATTERN);
     expect(probe.argv.join(' ')).not.toMatch(/--provider|--model|model_provider|devpass/i);
     for (const value of Object.values(probe.env)) expect(value).toBeNull();
+  });
+
+  it('claude-cloud keeps only the allowlisted environment, with its login token and test fake keys', async () => {
+    const { binDir, probeFile } = probeBin('claude', join(FAKES, 'claude'));
+    const world = delegateWorld({
+      enabled: true,
+      extraEnv: {
+        PATH: fakesPath(binDir),
+        BOTS_SPIKE_REPLY_DIR: tempDir('delegate-replies-'),
+        FAKE_DELEGATE_PROBE_FILE: probeFile,
+        FAKE_DELEGATE_REAL_BIN: join(FAKES, 'claude'),
+        FAKE_TEST_MARKER: 'reachable',
+        OPENAI_API_KEY: 'fake-openai-key',
+        OPENAI_BASE_URL: 'https://api.example.invalid/v1',
+        ANTHROPIC_API_KEY: 'fake-anthropic-key',
+        MISTRAL_API_KEY: 'fake-mistral-key',
+        CODEX_HOME: tempDir('delegate-codex-home-'),
+        LINEAR_API_KEY: 'fake-linear-key',
+        CLAUDE_CODE_OAUTH_TOKEN: 'fake-claude-oauth-token',
+      },
+    });
+    const outcome = await runBot(world.input('delegate-claude'));
+    expect(outcome.kind).toBe('completed');
+    const probe = JSON.parse(readFileSync(probeFile, 'utf8')) as { argv: string[]; env: Record<string, string | null> };
+    for (const key of ['OPENAI_API_KEY', 'OPENAI_BASE_URL', 'ANTHROPIC_API_KEY', 'MISTRAL_API_KEY', 'CODEX_HOME', 'LINEAR_API_KEY']) {
+      expect(probe.env[key], key).toBeNull();
+    }
+    expect(probe.env.CLAUDE_CODE_OAUTH_TOKEN).toBe('fake-claude-oauth-token');
+    expect(probe.env.FAKE_TEST_MARKER).toBe('reachable');
+  });
+
+  it('codex-cloud drops provider keys, CODEX_HOME, LINEAR_API_KEY and the Claude login token, keeping fake keys', async () => {
+    const { binDir, probeFile } = probeBin('codex', join(FAKES, 'codex'));
+    const world = delegateWorld({
+      enabled: true,
+      extraEnv: {
+        PATH: fakesPath(binDir),
+        BOTS_SPIKE_REPLY_DIR: tempDir('delegate-replies-'),
+        BOTS_DELEGATE_CODEX_ENV: 'env-fake',
+        FAKE_DELEGATE_PROBE_FILE: probeFile,
+        FAKE_DELEGATE_REAL_BIN: join(FAKES, 'codex'),
+        FAKE_TEST_MARKER: 'reachable',
+        OPENAI_API_KEY: 'fake-openai-key',
+        OPENAI_BASE_URL: 'https://api.example.invalid/v1',
+        ANTHROPIC_API_KEY: 'fake-anthropic-key',
+        MISTRAL_API_KEY: 'fake-mistral-key',
+        CODEX_HOME: tempDir('delegate-codex-home-'),
+        LINEAR_API_KEY: 'fake-linear-key',
+        CLAUDE_CODE_OAUTH_TOKEN: 'fake-claude-oauth-token',
+      },
+    });
+    const outcome = await runBot(world.input('delegate-codex'));
+    expect(outcome.kind).toBe('completed');
+    const probe = JSON.parse(readFileSync(probeFile, 'utf8')) as { argv: string[]; env: Record<string, string | null> };
+    for (const key of ['OPENAI_API_KEY', 'OPENAI_BASE_URL', 'ANTHROPIC_API_KEY', 'MISTRAL_API_KEY', 'CODEX_HOME', 'LINEAR_API_KEY', 'CLAUDE_CODE_OAUTH_TOKEN']) {
+      expect(probe.env[key], key).toBeNull();
+    }
+    expect(probe.env.FAKE_TEST_MARKER).toBe('reachable');
+  });
+
+  it('codex-cloud refuses unavailable when CODEX_HOME config.toml sets a non-openai top-level model_provider', async () => {
+    const codexHome = tempDir('delegate-codex-home-');
+    writeFileSync(join(codexHome, 'config.toml'), 'model = "gpt-5"\nmodel_provider = "devpass"\n[model_providers.devpass]\nbase_url = "https://example.invalid/v1"\n');
+    const world = delegateWorld({ enabled: true, extraEnv: { CODEX_HOME: codexHome } });
+    const outcome = await runBot(world.input('delegate-codex'));
+    expect(outcome).toMatchObject({ kind: 'refused', cause: 'delegate-unavailable' });
+    const detail = (outcome as Extract<RunOutcome, { kind: 'refused' }>).detail ?? '';
+    expect(detail).toContain('model_provider');
+    expect(detail).toContain('devpass');
+    expect(leases(world)).toEqual([]);
+  });
+
+  it('codex-cloud refuses unavailable when $HOME/.codex/config.toml sets a non-openai model_provider', async () => {
+    const world = delegateWorld({ enabled: true });
+    mkdirSync(join(world.home, '.codex'), { recursive: true });
+    writeFileSync(join(world.home, '.codex', 'config.toml'), 'model_provider = "mistral"\n');
+    const outcome = await runBot(world.input('delegate-codex'));
+    expect(outcome).toMatchObject({ kind: 'refused', cause: 'delegate-unavailable' });
+    expect((outcome as Extract<RunOutcome, { kind: 'refused' }>).detail ?? '').toContain('model_provider');
+    expect(leases(world)).toEqual([]);
+  });
+
+  it('codex-cloud still refuses a non-openai HOME config when CODEX_HOME names openai, because the child reads HOME', async () => {
+    const codexHome = tempDir('delegate-codex-home-');
+    writeFileSync(join(codexHome, 'config.toml'), 'model_provider = "openai"\n');
+    const world = delegateWorld({ enabled: true, extraEnv: { CODEX_HOME: codexHome } });
+    mkdirSync(join(world.home, '.codex'), { recursive: true });
+    writeFileSync(join(world.home, '.codex', 'config.toml'), 'model_provider = "devpass"\n');
+    const outcome = await runBot(world.input('delegate-codex'));
+    expect(outcome).toMatchObject({ kind: 'refused', cause: 'delegate-unavailable' });
+    expect((outcome as Extract<RunOutcome, { kind: 'refused' }>).detail ?? '').toContain('devpass');
+    expect(leases(world)).toEqual([]);
+  });
+
+  it('codex-cloud accepts an openai model_provider and ignores a provider inside a profile table', async () => {
+    for (const config of ['model_provider = "openai"\n', '[profiles.devpass]\nmodel_provider = "devpass"\n']) {
+      const codexHome = tempDir('delegate-codex-home-');
+      writeFileSync(join(codexHome, 'config.toml'), config);
+      const world = delegateWorld({ enabled: true, extraEnv: { CODEX_HOME: codexHome } });
+      const outcome = await runBot(world.input('delegate-codex'));
+      expect(outcome.kind, config).toBe('completed');
+      expect(leases(world)).toEqual([]);
+    }
+  });
+});
+
+describe('delegated output handling and aborts', () => {
+  it('claude-cloud FAKE_CLOUD_BAD_ID ends started-unknown, keeping its URL and no usable id', async () => {
+    const world = delegateWorld({ enabled: true, extraEnv: { FAKE_CLOUD_BAD_ID: '1' } });
+    const outcome = await runBot(world.input('delegate-claude'));
+    expect(outcome).toMatchObject({ kind: 'failed', reason: 'error' });
+    const record = recordOf(world, outcome);
+    expect(record.evidence).toMatchObject({
+      vendorState: 'started-unknown',
+      vendorTaskId: null,
+      vendorUrl: 'https://claude.ai/code/session_01FAKEBADID',
+    });
+    expect(leases(world)).toEqual([]);
+  });
+
+  it('codex-cloud FAKE_CODEX_BAD_URL is started-unknown with no id or URL and never finished', async () => {
+    const world = delegateWorld({ enabled: true, extraEnv: { FAKE_CODEX_BAD_URL: '1' } });
+    const outcome = await runBot(world.input('delegate-codex'));
+    expect(outcome).toMatchObject({ kind: 'failed', reason: 'error' });
+    const record = recordOf(world, outcome);
+    expect(record.evidence).toMatchObject({
+      vendorState: 'started-unknown',
+      vendorTaskId: null,
+      vendorUrl: null,
+    });
+    expect(leases(world)).toEqual([]);
+  });
+
+  it('codex-cloud FAKE_CODEX_USAGE refuses delegate-unavailable with the usage reason', async () => {
+    const world = delegateWorld({ enabled: true, extraEnv: { FAKE_CODEX_USAGE: '1' } });
+    const outcome = await runBot(world.input('delegate-codex'));
+    expect(outcome).toMatchObject({ kind: 'refused', cause: 'delegate-unavailable' });
+    expect((outcome as Extract<RunOutcome, { kind: 'refused' }>).detail ?? '').toMatch(/usage error/);
+    expect(leases(world)).toEqual([]);
+  });
+
+  it('started-unknown keeps the vendor id and URL for both vendors', async () => {
+    const claude = delegateWorld({ enabled: true, extraEnv: { FAKE_CLOUD_EXIT: '1' } });
+    const claudeOutcome = await runBot(claude.input('delegate-claude'));
+    expect(claudeOutcome).toMatchObject({ kind: 'failed', reason: 'error' });
+    expect(recordOf(claude, claudeOutcome).evidence).toMatchObject({
+      vendorState: 'started-unknown',
+      vendorTaskId: 'session_01FAKECLOUDSPIKE0001',
+      vendorUrl: 'https://claude.ai/code/session_01FAKECLOUDSPIKE0001',
+    });
+    expect(leases(claude)).toEqual([]);
+
+    const codex = delegateWorld({ enabled: true, extraEnv: { FAKE_CODEX_EXIT: '1' } });
+    const codexOutcome = await runBot(codex.input('delegate-codex'));
+    expect(codexOutcome).toMatchObject({ kind: 'failed', reason: 'error' });
+    expect(recordOf(codex, codexOutcome).evidence).toMatchObject({
+      vendorState: 'started-unknown',
+      vendorTaskId: 'task_e_fakecloudspike0001',
+      vendorUrl: 'https://chatgpt.com/codex/tasks/task_e_fakecloudspike0001',
+    });
+    expect(leases(codex)).toEqual([]);
+  });
+
+  it('a dash-led task reaches both fakes as task text', async () => {
+    const task = '--leading-dash is still task text';
+    const claudeProbe = tempDir('delegate-probe-') + '/claude.txt';
+    const claudeWorld = delegateWorld({ enabled: true });
+    const claude = await runDelegate({
+      kind: 'claude-cloud',
+      task,
+      env: {
+        ...claudeWorld.env,
+        PATH: fakesPath(),
+        BOTS_SPIKE_REPLY_DIR: tempDir('delegate-replies-'),
+        FAKE_PROBE_FILE: claudeProbe,
+      },
+      maxDurationMs: 5_000,
+    });
+    expect(claude.state).toBe('finished');
+    expect(readFileSync(claudeProbe, 'utf8')).toContain(`task=${task}`);
+
+    const codexProbe = tempDir('delegate-probe-') + '/codex.json';
+    const codexWorld = delegateWorld({ enabled: true });
+    const codex = await runDelegate({
+      kind: 'codex-cloud',
+      task,
+      env: {
+        ...codexWorld.env,
+        PATH: fakesPath(join(FAKES)),
+        BOTS_SPIKE_REPLY_DIR: tempDir('delegate-replies-'),
+        FAKE_PROBE_FILE: codexProbe,
+      },
+      maxDurationMs: 5_000,
+    });
+    expect(codex.state).toBe('finished');
+    expect(JSON.parse(readFileSync(codexProbe, 'utf8')) as { task: string }).toMatchObject({ task });
+  });
+
+  it('timeout: a fake whose background child holds stdout open still ends timeout promptly', async () => {
+    const world = delegateWorld({
+      enabled: true,
+      extraEnv: { FAKE_CLOUD_BACKGROUND: '1', FAKE_CLOUD_NO_REPLY: '1' },
+    });
+    const started = Date.now();
+    const outcome = await runBot(world.input('delegate-claude', { minuteMs: 100 }));
+    expect(outcome).toMatchObject({ kind: 'failed', reason: 'timeout' });
+    expect(Date.now() - started).toBeLessThan(5_000);
+    expect(recordOf(world, outcome).evidence).toMatchObject({
+      vendorTaskId: 'session_01FAKECLOUDSPIKE0001',
+      vendorState: 'timeout',
+    });
+    expect(leases(world)).toEqual([]);
+  });
+
+  it('timeout: a codex fake whose background child holds stdout open still ends timeout promptly', async () => {
+    const world = delegateWorld({
+      enabled: true,
+      extraEnv: { FAKE_CODEX_BACKGROUND: '1', FAKE_CODEX_FINAL: 'PENDING' },
+    });
+    const started = Date.now();
+    const outcome = await runBot(world.input('delegate-codex', { minuteMs: 100 }));
+    expect(outcome).toMatchObject({ kind: 'failed', reason: 'timeout' });
+    expect(Date.now() - started).toBeLessThan(5_000);
+    expect(leases(world)).toEqual([]);
+  });
+
+  it('stall bound is not applied to a delegated run, which writes no stdout log', async () => {
+    const world = delegateWorld({ enabled: true, extraEnv: { FAKE_CLOUD_NO_REPLY: '1' } });
+    writeBot(world, 'delegate-stalled', [
+      '---',
+      'id: delegate-stalled',
+      'trigger: {kind: manual}',
+      'runtime: {kind: cli-claude-code}',
+      'delegate: claude-cloud',
+      'isolation: shared',
+      'stall_minutes: 1',
+      'budget: {maxDurationMinutes: 2, timeoutSeconds: 60}',
+      '---',
+      'Work quietly in the cloud.',
+      '',
+    ].join('\n'));
+    const outcome = await runBot(world.input('delegate-stalled', { minuteMs: 100, controlPollMs: 20 }));
+    expect(outcome).toMatchObject({ kind: 'failed', reason: 'timeout' });
+    expect(recordOf(world, outcome).exit.reason).toBe('timeout');
+    expect(leases(world)).toEqual([]);
+  });
+
+  it('stop request aborts a hanging delegated run, kills its child group and frees the lease', async () => {
+    const pidFile = tempDir('delegate-pid-') + '/child.pid';
+    const world = delegateWorld({
+      enabled: true,
+      extraEnv: {
+        FAKE_CLOUD_HANG: '1',
+        FAKE_CLOUD_NO_REPLY: '1',
+        FAKE_CHILD_PID_FILE: pidFile,
+        BOTS_SPIKE_REPLY_DIR: tempDir('delegate-replies-'),
+      },
+    });
+    const running = runBot(world.input('delegate-claude', { minuteMs: 1_000, controlPollMs: 20 }));
+    await waitFor(() => existsSync(pidFile) && leases(world).length > 0);
+    const pid = Number(readFileSync(pidFile, 'utf8').trim());
+    expect(Number.isInteger(pid) && pid > 0).toBe(true);
+    expect(requestStop({ stateRoot: world.stateRoot, identity: IDENTITY, botId: 'delegate-claude', by: 'test-operator' })).toMatchObject({ ok: true });
+    const outcome = await running;
+    expect(outcome).toMatchObject({ kind: 'failed', reason: STOPPED_BY_OPERATOR });
+    expect(leases(world)).toEqual([]);
+    await waitFor(() => {
+      try {
+        process.kill(pid, 0);
+        return false;
+      } catch {
+        return true;
+      }
+    }, 5_000);
+  });
+
+  it('runDelegate aborts promptly, reports its child through onSpawn and kills the group', async () => {
+    const world = delegateWorld({ enabled: true });
+    const controller = new AbortController();
+    let pid: number | null = null;
+    const result = await runDelegate({
+      kind: 'claude-cloud',
+      task: 'hang until aborted',
+      env: {
+        ...world.env,
+        PATH: fakesPath(),
+        FAKE_CLOUD_HANG: '1',
+        FAKE_CLOUD_NO_REPLY: '1',
+        BOTS_SPIKE_REPLY_DIR: tempDir('delegate-replies-'),
+      },
+      maxDurationMs: 60_000,
+      abortSignal: controller.signal,
+      onSpawn: (spawned) => {
+        pid = spawned;
+        controller.abort();
+      },
+    });
+    expect(pid).not.toBeNull();
+    expect(result).toMatchObject({ state: 'timeout', finished: false, reason: 'aborted' });
+    const childPid = Number(pid);
+    expect(childPid).toBeGreaterThan(0);
+    await waitFor(() => {
+      try {
+        process.kill(childPid, 0);
+        return false;
+      } catch {
+        return true;
+      }
+    }, 5_000);
+  });
+});
+
+describe('retryStatus', () => {
+  it('retries a failing status read five times with doubling backoff and names the last error', async () => {
+    const delays: number[] = [];
+    let attempts = 0;
+    const result = await retryStatus(async () => {
+      attempts += 1;
+      throw new Error(`status failure ${attempts}`);
+    }, { sleep: async (ms) => { delays.push(ms); } });
+    expect(attempts).toBe(5);
+    expect(delays).toEqual([1_000, 2_000, 4_000, 8_000]);
+    expect(result).toEqual({ ok: false, reason: 'status-failed', detail: 'status failure 5', attempts: 5 });
+  });
+
+  it('returns the first good value and sleeps only between failures', async () => {
+    const delays: number[] = [];
+    let attempts = 0;
+    const result = await retryStatus(async () => {
+      attempts += 1;
+      if (attempts < 3) throw new Error(`not yet ${attempts}`);
+      return 'ready';
+    }, { sleep: async (ms) => { delays.push(ms); } });
+    expect(attempts).toBe(3);
+    expect(delays).toEqual([1_000, 2_000]);
+    expect(result).toEqual({ ok: true, value: 'ready' });
   });
 });

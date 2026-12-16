@@ -708,3 +708,35 @@ describe('max_output_mib', () => {
       .toMatchObject({ ok: false, reason: 'max_output_mib-unsupported' });
   });
 });
+
+describe('delegate declarations', () => {
+  const bot = (runtime: string, ...lines: string[]) => parseDefinition(
+    ['---', 'id: b', 'trigger: {kind: manual}', `runtime: ${runtime}`, ...lines, '---', 'body', ''].join('\n'),
+  );
+
+  it('refuses an executor block with no delegate or a null delegate', () => {
+    expect(bot('{kind: cli-claude-code}', 'executor: {}')).toMatchObject({ ok: false, reason: 'executor-invalid' });
+    expect(bot('{kind: cli-claude-code}', 'executor: {delegate: null}')).toMatchObject({ ok: false, reason: 'executor-invalid' });
+  });
+
+  it('accepts one delegate value across every key and refuses disagreeing declarations', () => {
+    expect(bot('{kind: cli-codex, delegate: codex-cloud}', 'delegate: codex-cloud', 'executor: {delegate: codex-cloud}'))
+      .toMatchObject({ ok: true, value: { delegate: 'codex-cloud' } });
+
+    const conflicts = [
+      bot('{kind: cli-claude-code, delegate: claude-cloud}', 'delegate: codex-cloud'),
+      bot('{kind: cli-claude-code}', 'delegate: claude-cloud', 'executor: {delegate: codex-cloud}'),
+      bot('{kind: cli-claude-code, delegate: claude-cloud}', 'executor: {delegate: codex-cloud}'),
+    ];
+    for (const conflict of conflicts) {
+      expect(conflict).toMatchObject({ ok: false, reason: 'delegate-invalid' });
+    }
+  });
+
+  it('refuses gateway: true and metered: true beside a delegate', () => {
+    expect(bot('{kind: cli-claude-code}', 'delegate: claude-cloud', 'gateway: true'))
+      .toMatchObject({ ok: false, reason: 'delegate-gateway-conflict' });
+    expect(bot('{kind: cli-claude-code}', 'delegate: claude-cloud', 'metered: true'))
+      .toMatchObject({ ok: false, reason: 'delegate-metered-conflict' });
+  });
+});

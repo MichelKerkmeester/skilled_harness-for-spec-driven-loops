@@ -104,5 +104,20 @@ Reviewed `git diff worktrees/679-bots-claude-code-dark-match..HEAD` in worktree 
 - I did not run the whole bots suite, any live vendor CLI, any network call, or OA6; all vendor behavior is the copied fakes.
 - I did not verify the real Claude `--cloud=<task>` flag form or the real Codex `exec --cloud`/`--env=` output shape against a live CLI; those remain OA6 dependencies.
 
-Review status: changes-needed
-COUNTS p0=0 p1=5 p2=5
+## Fix round
+
+Each finding was checked in code before the fix, and the new tests fail on the old source (22 failed, 142 passed with the old lib files swapped in).
+
+- F-01 fixed: `runDelegate` takes the run's abort signal and spawn observer from `dispatchDelegate` (.skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:1052), and the stall, stuck and output-ceiling judges are skipped for a delegated run (.skilled/skills/system-skilled-bots/runtime/lib/runner.ts:2343).
+- F-02 fixed: the vendor child leads its own process group (.skilled/skills/system-skilled-bots/runtime/lib/delegate.ts:370), and timeout or abort kills the group and settles at once (.skilled/skills/system-skilled-bots/runtime/lib/delegate.ts:297).
+- F-03 fixed: only a single pending run with a recorded vendor branch matches. A fork or missing head repository matches no run without refusing the event, and names compare case-insensitively (.skilled/skills/system-skilled-bots/runtime/lib/event-intake.ts:244, :281).
+- F-04 fixed: the vendor environment is an allowlist (.skilled/skills/system-skilled-bots/runtime/lib/delegate.ts:65), and codex-cloud refuses a non-openai top-level model_provider in either the HOME or the CODEX_HOME config (.skilled/skills/system-skilled-bots/runtime/lib/delegate.ts:623).
+- F-05 fixed: a Codex URL must be https under /codex/tasks/ (.skilled/skills/system-skilled-bots/runtime/lib/delegate.ts:548), and a run with no usable task id ends started-unknown, never finished (.skilled/skills/system-skilled-bots/runtime/lib/delegate.ts:822).
+- F-06 fixed: a delegate beside gateway: true or metered: true is refused at parse time (.skilled/skills/system-skilled-bots/runtime/lib/definition.ts:658).
+- F-07 fixed: a declared runtime kind other than native or the delegate's base kind is refused with delegate-runtime-mismatch (.skilled/skills/system-skilled-bots/runtime/lib/posture.ts:135).
+- F-08 fixed: the dead retry wrapper is gone (.skilled/skills/system-skilled-bots/runtime/lib/delegate.ts:805). retryStatus keeps its own tests, and NFR-R01 has no vendor status read to apply to with the current CLIs.
+- F-09 fixed: an executor block with no delegate or a null one, and two different delegate values, are refused (.skilled/skills/system-skilled-bots/runtime/lib/definition.ts:635, :652).
+- F-10 fixed: the dash-led, started-unknown, bad id, bad URL, usage, held-stdout, abort, environment, provider and intake cases are now tested.
+
+Review status: clean
+COUNTS p0=0 p1=0 p2=0

@@ -33,7 +33,7 @@ import type { AddressInfo } from 'node:net';
 import type { Trigger } from './definition.js';
 import type { EventAdapter, IntakeHeaders, IntakeProvider } from './event-adapters.js';
 import type { Result } from './repo-config.js';
-import type { DeliveryEntry, PullRequestEvidence } from './run-record.js';
+import type { DeliveryEntry, PullRequestEvidence, RunRecord } from './run-record.js';
 import type { SecretStoreOptions } from './secrets.js';
 
 // ───────────────────────────────────────────────────────────────────
@@ -210,8 +210,16 @@ export interface DelegatedPullRequestMatch {
 
 function pullRequestUrl(payload: Record<string, unknown>, identity: string, number: number | null): string | null {
   const pr = isPlainObject(payload.pull_request) ? payload.pull_request : null;
-  const html = typeof pr?.html_url === 'string' && pr.html_url.trim() !== '' ? pr.html_url.trim() : null;
-  if (html !== null) return html;
+  const html = typeof pr?.html_url === 'string' ? pr.html_url.trim() : '';
+  if (html !== '') {
+    try {
+      if (new URL(html).protocol !== 'https:') return null;
+    } catch {
+      return null;
+    }
+    return html;
+  }
+  if (pr?.html_url !== undefined && pr?.html_url !== null && typeof pr?.html_url !== 'string') return null;
   if (number === null) return null;
   const repository = isPlainObject(payload.repository) && typeof payload.repository.full_name === 'string'
     && /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(payload.repository.full_name)
@@ -221,14 +229,25 @@ function pullRequestUrl(payload: Record<string, unknown>, identity: string, numb
 }
 
 /**
- * Close the loop for a delegated run: find every recorded run whose vendor
- * branch is the opened pull request's head branch, write the opened pull
- * request into its evidence and mark the URL delivered on its delivery list.
- * An event with no matching branch reads every record but writes none.
+ * Close the loop for a delegated run: find the single pending run whose
+ * recorded vendor branch is the opened pull request's head branch, write the
+ * opened pull request into its evidence and mark the URL delivered on its
+ * delivery list. A fork or deleted head repository matches no run, an
+ * ambiguous branch updates none, and an event that matches no run reads every record
+ * but writes none.
  */
 export function mapDelegatedPullRequest(context: Pick<IntakeContext, 'stateRoot' | 'identity'>, payload: Record<string, unknown>): Result<DelegatedPullRequestMatch[]> {
   const pr = isPlainObject(payload.pull_request) ? payload.pull_request : null;
   const head = isPlainObject(pr?.head) ? pr.head : null;
+  const headRepo = isPlainObject(head?.repo) ? head.repo : null;
+  const repository = isPlainObject(payload.repository) ? payload.repository : null;
+  // A fork or deleted head never closes a delegated run, but the same event may still start
+  // other bots, so it matches nothing here instead of refusing the event. Hosts treat
+  // owner/name case-insensitively, so every name is compared lower-cased.
+  const headRepoName = typeof headRepo?.full_name === 'string' ? headRepo.full_name.trim().toLowerCase() : '';
+  const repoName = typeof repository?.full_name === 'string' ? repository.full_name.trim().toLowerCase() : '';
+  if (headRepoName === '' || repoName === '' || headRepoName !== repoName) return { ok: true, value: [] };
+
   const branch = typeof head?.ref === 'string' ? head.ref.trim() : '';
   if (branch === '') return { ok: true, value: [] };
   const rawNumber = typeof payload.number === 'number' ? payload.number : pr?.number;
@@ -244,45 +263,44 @@ export function mapDelegatedPullRequest(context: Pick<IntakeContext, 'stateRoot'
   } catch {
     return { ok: true, value: [] };
   }
-  const matches: DelegatedPullRequestMatch[] = [];
+  const candidates: Array<{ record: RunRecord; pull: PullRequestEvidence }> = [];
   for (const name of names) {
     const runId = name.slice(0, -'.json'.length);
     if (!isSafeSegment(runId)) continue;
     const read = readRunRecord(context.stateRoot, context.identity, runId);
     if (!read.ok) continue;
     const record = read.value.record;
+    if (record.identity.repository.toLowerCase() !== repoName) continue;
     const evidence = record.evidence as unknown as Record<string, unknown>;
-    const pendingPull = isPlainObject(evidence.pullRequest) && evidence.pullRequest.state === 'pending';
-    const delegated = pendingPull || ['vendorTaskId', 'vendorUrl', 'vendorBranch', 'vendorState'].some((key) => evidence[key] !== undefined);
-    if (!delegated) continue;
-    const recordedBranch = typeof evidence.vendorBranch === 'string'
-      ? evidence.vendorBranch
-      : typeof evidence.branch === 'string'
-        ? evidence.branch
-        : null;
-    if (recordedBranch !== branch) continue;
-    const existing = record.evidence.pullRequest;
-    const pull: PullRequestEvidence = {
-      state: 'opened',
-      reason: null,
-      detail: null,
-      branch,
-      base: base ?? existing?.base ?? '',
-      pushed: true,
-      number,
-      url,
-    };
-    const delivery = [...record.delivery];
-    const entry: DeliveryEntry = { channel: 'pull-request', target: url, state: 'delivered', evidence: 'pull-request' };
-    const at = delivery.findIndex((item) => item.channel === 'pull-request' && item.target === url);
-    if (at === -1) delivery.push(entry);
-    else delivery[at] = entry;
-    const written = writeRunRecord(context.stateRoot, { ...record, evidence: { ...record.evidence, pullRequest: pull }, delivery });
-    if (!written.ok) return written;
-    writeGenerationStamp(context.stateRoot, context.identity);
-    matches.push({ runId: record.identity.runId, botId: record.identity.botId, url, branch, number });
+    const pull = evidence.pullRequest;
+    if (!isPlainObject(pull) || pull.state !== 'pending') continue;
+    const recordedBranch = typeof evidence.vendorBranch === 'string' ? evidence.vendorBranch.trim() : '';
+    if (recordedBranch === '' || recordedBranch !== branch) continue;
+    candidates.push({ record, pull: pull as unknown as PullRequestEvidence });
   }
-  return { ok: true, value: matches };
+  if (candidates.length !== 1) return { ok: true, value: [] };
+  const candidate = candidates[0] as { record: RunRecord; pull: PullRequestEvidence };
+  const record = candidate.record;
+  const existing = candidate.pull;
+  const pull: PullRequestEvidence = {
+    state: 'opened',
+    reason: null,
+    detail: null,
+    branch,
+    base: base ?? existing.base ?? '',
+    pushed: true,
+    number,
+    url,
+  };
+  const delivery = [...record.delivery];
+  const entry: DeliveryEntry = { channel: 'pull-request', target: url, state: 'delivered', evidence: 'pull-request' };
+  const at = delivery.findIndex((item) => item.channel === 'pull-request' && item.target === url);
+  if (at === -1) delivery.push(entry);
+  else delivery[at] = entry;
+  const written = writeRunRecord(context.stateRoot, { ...record, evidence: { ...record.evidence, pullRequest: pull }, delivery });
+  if (!written.ok) return written;
+  writeGenerationStamp(context.stateRoot, context.identity);
+  return { ok: true, value: [{ runId: record.identity.runId, botId: record.identity.botId, url, branch, number }] };
 }
 
 // ───────────────────────────────────────────────────────────────────

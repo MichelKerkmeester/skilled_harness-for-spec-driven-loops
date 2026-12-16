@@ -631,7 +631,11 @@ export function collectDefinition(text: string): DefinitionCheck {
       for (const key of Object.keys(raw.executor)) {
         if (key !== 'delegate') refuse('unknown-key', `executor.${key}`);
       }
-      executorDelegate = raw.executor.delegate;
+      if (raw.executor.delegate === undefined || raw.executor.delegate === null) {
+        refuse('executor-invalid', 'expected a delegate');
+      } else {
+        executorDelegate = raw.executor.delegate;
+      }
     }
   }
   let delegate: DelegateKind | null = null;
@@ -644,6 +648,18 @@ export function collectDefinition(text: string): DefinitionCheck {
       continue;
     }
     if (delegate === null) delegate = value;
+    else if (delegate !== value && !delegateInvalid) {
+      refuse('delegate-invalid', `delegate declarations disagree: ${delegate} and ${value}`);
+      delegateInvalid = true;
+    }
+  }
+  if (delegate !== null) {
+    if (raw.gateway === true) {
+      refuse('delegate-gateway-conflict', 'a delegated run uses the vendor sandbox instead of the credential gateway');
+    }
+    if (raw.metered === true) {
+      refuse('delegate-metered-conflict', 'a delegated run uses the vendor login, so metered billing cannot be declared');
+    }
   }
   if (delegate !== null && runtime !== null) {
     if (raw.runtime === undefined) runtime = { kind: delegateBaseKind(delegate) };

@@ -23,7 +23,7 @@
 // and ends failed with the last error.
 
 import { spawn } from 'node:child_process';
-import { accessSync, constants, existsSync, mkdtempSync, realpathSync, rmSync, statSync } from 'node:fs';
+import { accessSync, constants, existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 
@@ -61,8 +61,27 @@ const OUTPUT_CAP_BYTES = 64 * 1024;
 /** Session, task and environment ids become file names and argv entries, so only plain id characters pass. */
 export const DELEGATE_ID_PATTERN = /^[A-Za-z0-9_-]{1,200}$/;
 
-/** Environment variables the vendor child must never receive: host GitHub credentials, git helpers and bot secrets. */
-const SENSITIVE_ENV_KEY = /^(?:GH_|GITHUB_|GIT_|SKILLED_BOT_SECRET_|SSH_ASKPASS$|SSH_AUTH_SOCK$|AI_SESSION_CHILD$|SKILLED_BOT_RUN_ID$|SKILLED_BOTS_STATE_ROOT$|SKILLED_BOTS_IDENTITY$|BOTS_SPIKE_ROUTINE_TOKEN$)/i;
+/** Environment variables the vendor child may inherit: only what the CLI needs to start, never host credentials or provider overrides. */
+const ALLOWED_ENV_KEYS: ReadonlySet<string> = new Set([
+  'PATH',
+  'HOME',
+  'USER',
+  'LOGNAME',
+  'SHELL',
+  'TMPDIR',
+  'LANG',
+  'TERM',
+  'TZ',
+]);
+
+/** Whether an environment key may pass to a vendor child; the login token is the one vendor-specific extra. */
+function allowedEnvKey(key: string, kind: DelegateKind | null): boolean {
+  if (ALLOWED_ENV_KEYS.has(key)) return true;
+  if (key.startsWith('LC_')) return true;
+  if (key.startsWith('FAKE_')) return true;
+  if (kind === 'claude-cloud' && key === 'CLAUDE_CODE_OAUTH_TOKEN') return true;
+  return false;
+}
 
 const ANSI = /\u001b\[[0-9;]*m/g;
 
@@ -99,8 +118,6 @@ export interface DelegateInput {
   task: string;
   env: NodeJS.ProcessEnv;
   cwd?: string;
-  /** The run's local branch, kept as vendorBranch when the vendor output names none. */
-  branch?: string | null;
   /** The bot's duration budget in milliseconds. */
   maxDurationMs?: number;
   /** Tests and callers may shorten the polling interval; production clamps it to the minimum. */
@@ -109,6 +126,10 @@ export interface DelegateInput {
   callMs?: number;
   /** The Codex cloud environment id; falls back to the delegate environment variables. */
   codexEnv?: string | null;
+  /** Ends the vendor child and returns promptly; the caller names the reason. */
+  abortSignal?: AbortSignal;
+  /** Called with the vendor child's pid once it is spawned. */
+  onSpawn?: (pid: number) => void;
   now?: () => number;
   sleep?: (ms: number) => Promise<void>;
 }
@@ -120,7 +141,13 @@ interface CommandResult {
   error: string | null;
   spawned: boolean;
   timedOut: boolean;
+  aborted: boolean;
   finalSeen: boolean;
+}
+
+interface CommandControl {
+  abortSignal?: AbortSignal;
+  onSpawn?: (pid: number) => void;
 }
 
 interface Learned {
@@ -163,15 +190,16 @@ function isFakeBinary(binary: string | null): boolean {
 }
 
 /**
- * The vendor CLI's environment: the caller's, minus GitHub credentials, git
- * helpers and bot secret variables, with the reply folder the Stop-hook fake
- * uses added when given. No GitHub credential ever reaches a vendor command.
+ * The vendor CLI's environment: only the allowlisted keys the CLI needs to
+ * start, the vendor's own login token, and test fake keys, with the reply
+ * folder the Stop-hook fake uses added when given. No provider credential,
+ * base URL, Codex home or arbitrary host secret ever reaches a vendor command.
  */
-export function delegateChildEnv(env: NodeJS.ProcessEnv, extras: Record<string, string> = {}): NodeJS.ProcessEnv {
+export function delegateChildEnv(env: NodeJS.ProcessEnv, extras: Record<string, string> = {}, kind: DelegateKind | null = null): NodeJS.ProcessEnv {
   const clean: NodeJS.ProcessEnv = {};
   for (const [key, value] of Object.entries(env)) {
     if (value === undefined) continue;
-    if (SENSITIVE_ENV_KEY.test(key)) continue;
+    if (!allowedEnvKey(key, kind)) continue;
     clean[key] = value;
   }
   return { ...clean, ...extras };
@@ -265,7 +293,26 @@ export async function retryStatus<T>(
   return { ok: false, reason: 'status-failed', detail: lastError, attempts: retries };
 }
 
-/** Run one CLI call with no stdin and a bounded wait; never rejects. */
+/** Signal a vendor child's own process group, falling back to the child itself when the group is gone. */
+function killProcessGroup(child: ReturnType<typeof spawn> | undefined): void {
+  if (child === undefined) return;
+  const pid = child.pid;
+  if (pid !== undefined && process.platform !== 'win32') {
+    try {
+      process.kill(-pid, 'SIGKILL');
+      return;
+    } catch {
+      // The group is already gone; fall back to the direct child.
+    }
+  }
+  try {
+    child.kill('SIGKILL');
+  } catch {
+    // The child already exited.
+  }
+}
+
+/** Run one CLI call with no stdin and a bounded wait; never rejects. The child leads its own process group. */
 function runCommand(
   file: string,
   args: string[],
@@ -273,6 +320,7 @@ function runCommand(
   cwd: string | undefined,
   timeoutMs: number,
   finalPattern?: RegExp,
+  control: CommandControl = {},
 ): Promise<CommandResult> {
   return new Promise((resolve) => {
     const out: CommandResult = {
@@ -282,58 +330,72 @@ function runCommand(
       error: null,
       spawned: false,
       timedOut: false,
+      aborted: false,
       finalSeen: false,
     };
+    const signal = control.abortSignal;
+    const isAborted = (): boolean => signal?.aborted === true;
+    if (isAborted()) {
+      out.aborted = true;
+      out.error = 'aborted before start';
+      resolve(out);
+      return;
+    }
     let settled = false;
-    let child: ReturnType<typeof spawn>;
+    let child: ReturnType<typeof spawn> | undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const cleanup = (): void => {
+      if (timer !== undefined) clearTimeout(timer);
+      signal?.removeEventListener('abort', onAbort);
+      child?.stdout?.destroy();
+      child?.stderr?.destroy();
+    };
     const finish = (): void => {
       if (settled) return;
       settled = true;
+      cleanup();
       resolve(out);
+    };
+    const onAbort = (): void => {
+      out.aborted = true;
+      out.error = 'aborted by signal';
+      killProcessGroup(child);
+      finish();
     };
     try {
       child = spawn(file, args, {
         ...(cwd !== undefined ? { cwd } : {}),
         env,
         stdio: ['ignore', 'pipe', 'pipe'],
+        detached: true,
       });
     } catch (error: unknown) {
       out.error = error instanceof Error ? error.message : String(error);
       finish();
       return;
     }
-    const timer = setTimeout(() => {
-      out.timedOut = true;
-      try {
-        child.kill('SIGKILL');
-      } catch {
-        // The child already exited.
-      }
-    }, Math.max(1, timeoutMs));
+    out.spawned = child.pid !== undefined;
     child.on('spawn', () => {
       out.spawned = true;
     });
+    child.stdout?.on('error', () => {});
+    child.stderr?.on('error', () => {});
     const keep = (key: 'stdout' | 'stderr') => (chunk: unknown): void => {
       const text = String(chunk);
       if (out[key].length < OUTPUT_CAP_BYTES) out[key] += text;
       if (key === 'stdout' && finalPattern !== undefined && !out.finalSeen && finalPattern.test(out.stdout.replace(ANSI, ''))) {
         out.finalSeen = true;
-        try {
-          child.kill('SIGKILL');
-        } catch {
-          // The child already exited.
-        }
+        killProcessGroup(child);
       }
     };
     child.stdout?.on('data', keep('stdout'));
     child.stderr?.on('data', keep('stderr'));
     child.on('error', (error: Error) => {
-      clearTimeout(timer);
-      out.error = error.message;
+      if (out.error === null) out.error = error.message;
       finish();
     });
     child.on('close', (code: number | null, signal: NodeJS.Signals | null) => {
-      clearTimeout(timer);
+      if (settled) return;
       out.code = code;
       if (signal !== null && out.error === null && !out.finalSeen) {
         out.error = out.timedOut ? `killed by ${signal} after ${timeoutMs / 1000}s` : `killed by ${signal}`;
@@ -341,19 +403,67 @@ function runCommand(
       if (out.finalSeen && out.code === null) out.code = 0;
       finish();
     });
+    if (signal !== undefined) signal.addEventListener('abort', onAbort, { once: true });
+    timer = setTimeout(() => {
+      out.timedOut = true;
+      out.error = `killed by SIGKILL after ${timeoutMs / 1000}s`;
+      killProcessGroup(child);
+      finish();
+    }, Math.max(1, timeoutMs));
+    if (child.pid !== undefined) {
+      try {
+        control.onSpawn?.(child.pid);
+      } catch {
+        // A spawn observer never changes what the child does.
+      }
+    }
+    if (!settled && isAborted()) onAbort();
   });
 }
 
-/** Poll `check` now and then every pollMs until it stops returning pending or the deadline passes. */
+/** Wait one poll interval, waking early when the run's abort signal fires. */
+async function waitForPoll(ms: number, sleep: (ms: number) => Promise<void>, signal: AbortSignal | undefined): Promise<boolean> {
+  if (signal === undefined) {
+    await sleep(ms);
+    return false;
+  }
+  if (signal.aborted) return true;
+  let waiting: Promise<void>;
+  try {
+    waiting = Promise.resolve(sleep(ms));
+  } catch {
+    waiting = Promise.resolve();
+  }
+  return new Promise<boolean>((resolve) => {
+    let settled = false;
+    const onAbort = (): void => {
+      if (settled) return;
+      settled = true;
+      signal.removeEventListener('abort', onAbort);
+      resolve(true);
+    };
+    signal.addEventListener('abort', onAbort, { once: true });
+    waiting.then(() => {
+      if (settled) return;
+      settled = true;
+      signal.removeEventListener('abort', onAbort);
+      resolve(false);
+    });
+  });
+}
+
+/** Poll `check` now and then every pollMs until it stops returning pending, the deadline passes or the run aborts. */
 async function pollUntil(
   check: () => { state: 'pending' | 'done' | 'failed'; reason?: string },
   pollMs: number,
   deadline: number,
   now: () => number,
   sleep: (ms: number) => Promise<void>,
+  abortSignal?: AbortSignal,
 ): Promise<{ polls: number; state: 'done' | 'failed' | 'timeout'; reason?: string }> {
   let polls = 0;
   for (;;) {
+    if (abortSignal?.aborted === true) return { polls, state: 'timeout', reason: 'aborted' };
     polls += 1;
     const answer = check();
     if (answer.state === 'done' || answer.state === 'failed') {
@@ -362,7 +472,7 @@ async function pollUntil(
     if (now() + pollMs > deadline) {
       return { polls, state: 'timeout', reason: 'not finished within the duration budget' };
     }
-    await sleep(pollMs);
+    if (await waitForPoll(pollMs, sleep, abortSignal)) return { polls, state: 'timeout', reason: 'aborted' };
   }
 }
 
@@ -434,8 +544,19 @@ function lastLabelStatus(text: string): Learned['status'] {
   return status;
 }
 
-/** The task id at the end of a Codex task URL, or null when the URL does not parse. */
+/** Whether a Codex task URL parses, is https and names a task under /codex/tasks/. */
+function validCodexTaskUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === 'https:' && parsed.pathname.includes('/codex/tasks/');
+  } catch {
+    return false;
+  }
+}
+
+/** The task id at the end of a valid Codex task URL, or null when the URL is not one. */
 function codexTaskId(url: string): string | null {
+  if (!validCodexTaskUrl(url)) return null;
   try {
     return new URL(url).pathname.split('/').filter(Boolean).pop() || null;
   } catch {
@@ -459,7 +580,7 @@ export function parseCodexStart(stdout: string): Learned {
       const parsedId = firstString(parsed.task_id, parsed.taskId, parsed.id, parsed.session_id);
       const parsedUrl = firstString(parsed.url, parsed.task_url, parsed.taskUrl, parsed.session_url);
       if (parsedId !== null) id = parsedId;
-      if (parsedUrl !== null) url = parsedUrl;
+      if (parsedUrl !== null && validCodexTaskUrl(parsedUrl)) url = parsedUrl;
       const parsedBranch = firstString(parsed.branch, parsed.head_branch, parsed.headRef, parsed.branch_name, parsed.git_branch);
       if (parsedBranch !== null) branch = parsedBranch;
       const parsedStatus = statusOf(parsed.status) ?? statusOf(parsed.state);
@@ -469,15 +590,14 @@ export function parseCodexStart(stdout: string): Learned {
     }
   }
   if (url === null) {
-    const urls = text.split('\n').map((line) => line.trim()).filter((line) => /^https?:\/\//.test(line));
-    const chosen = urls.filter((line) => line.includes('/codex/tasks/')).pop() ?? urls.pop() ?? null;
-    url = chosen;
+    const urls = text.split('\n').map((line) => line.trim()).filter((line) => /^https?:\/\//.test(line) && validCodexTaskUrl(line));
+    url = urls.filter((line) => line.includes('/codex/tasks/')).pop() ?? null;
   }
   if (id === null) {
     const match = text.match(/Task ID:\s*(\S+)/);
     if (match) id = match[1] ?? null;
   }
-  if (id === null && url !== null) id = codexTaskId(url);
+  if (url !== null && (id === null || !SAFE_ID.test(id))) id = codexTaskId(url) ?? (id !== null && SAFE_ID.test(id) ? id : null);
   return { id, url, branch, status, okFalse: null };
 }
 
@@ -491,6 +611,46 @@ function makeReplyDir(env: NodeJS.ProcessEnv): { dir: string; temp: boolean } {
   }
   const dir = mkdtempSync(join(env.TMPDIR ?? tmpdir(), 'skilled-bot-delegate-replies-'));
   return { dir, temp: true };
+}
+
+/**
+ * Why the host's Codex config cannot run an OpenAI-only cloud task, or null
+ * when no other provider is configured. Only a top-level model_provider counts;
+ * a provider set inside a profile or provider table is not the active default.
+ * The child never receives CODEX_HOME, so it reads the HOME config: both that
+ * file and the CODEX_HOME one are checked, and either one refuses.
+ */
+function codexProviderRefusal(env: NodeJS.ProcessEnv): string | null {
+  const paths: string[] = [];
+  const codexHome = env.CODEX_HOME?.trim();
+  const home = env.HOME?.trim();
+  if (home !== undefined && home !== '') paths.push(join(home, '.codex', 'config.toml'));
+  if (codexHome !== undefined && codexHome !== '') paths.push(join(codexHome, 'config.toml'));
+  for (const configPath of paths) {
+    const provider = topLevelCodexProvider(configPath);
+    if (provider !== null && provider !== 'openai') {
+      return `codex-cloud needs the openai model provider, but ${configPath} sets model_provider = ${provider === '' ? '""' : provider}`;
+    }
+  }
+  return null;
+}
+
+/** The top-level model_provider one Codex config file sets, or null when it sets none or cannot be read. */
+function topLevelCodexProvider(configPath: string): string | null {
+  let text: string;
+  try {
+    text = readFileSync(configPath, 'utf8');
+  } catch {
+    return null;
+  }
+  for (const rawLine of text.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (line === '' || line.startsWith('#')) continue;
+    if (line.startsWith('[')) return null;
+    const match = /^model_provider\s*=\s*(?:"([^"]*)"|'([^']*)'|([A-Za-z0-9_.-]+))/.exec(line);
+    if (match !== null) return (match[1] ?? match[2] ?? match[3] ?? '').trim();
+  }
+  return null;
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -509,20 +669,49 @@ async function runClaude(input: DelegateInput, now: () => number, sleep: (ms: nu
     const call = await runCommand(
       binary,
       delegateArgv('claude-cloud', input.task),
-      delegateChildEnv(input.env, { BOTS_SPIKE_REPLY_DIR: reply.dir }),
+      delegateChildEnv(input.env, { BOTS_SPIKE_REPLY_DIR: reply.dir }, 'claude-cloud'),
       input.cwd,
       callBudget,
+      undefined,
+      {
+        ...(input.abortSignal !== undefined ? { abortSignal: input.abortSignal } : {}),
+        ...(input.onSpawn !== undefined ? { onSpawn: input.onSpawn } : {}),
+      },
     );
-    if (!call.spawned) return unavailable(base, callFailure('claude --cloud', call));
-    const sent: DelegateResult = { ...base, sent: true };
     const learned = parseClaudeStart(call.stdout);
     const id = usableId(learned.id);
     const url = learned.url;
+    const branch = learned.branch;
     const raw = call.stdout.replace(ANSI, '').trim();
+    if (!call.spawned) {
+      if (call.aborted || input.abortSignal?.aborted === true) {
+        return { ...base, state: 'timeout', finished: false, reason: 'aborted', ...(raw !== '' ? { raw } : {}) };
+      }
+      return unavailable(base, callFailure('claude --cloud', call));
+    }
+    const sent: DelegateResult = { ...base, sent: true };
+    const learnedFields: Partial<DelegateResult> = {
+      ...(id !== null ? { id } : {}),
+      ...(url !== null ? { url } : {}),
+      ...(branch !== null ? { branch } : {}),
+    };
+    if (call.aborted || input.abortSignal?.aborted === true) {
+      return { ...sent, ...learnedFields, state: 'timeout', finished: false, reason: 'aborted', ...(raw !== '' ? { raw } : {}) };
+    }
+    if (call.timedOut) {
+      return {
+        ...sent,
+        ...learnedFields,
+        state: 'timeout',
+        finished: false,
+        reason: `claude --cloud did not finish its start within ${callBudget / 1000}s`,
+        ...(raw !== '' ? { raw } : {}),
+      };
+    }
     const clean = call.error === null && call.code === 0;
     if (!(clean && id !== null)) {
       const reason = clean ? 'claude --cloud exited 0 but printed no usable session id' : callFailure('claude --cloud', call);
-      if (id !== null || url !== null) return startedUnknown({ ...sent, ...(id !== null ? { id } : {}), ...(url !== null ? { url } : {}), ...(learned.branch !== null ? { branch: learned.branch } : {}) }, reason, raw);
+      if (id !== null || url !== null) return startedUnknown({ ...sent, ...learnedFields }, reason, raw);
       if (learned.okFalse !== null) return unavailable(sent, `claude --cloud answered ok: false: ${learned.okFalse}`);
       return startedUnknown(sent, reason, raw);
     }
@@ -530,7 +719,7 @@ async function runClaude(input: DelegateInput, now: () => number, sleep: (ms: nu
       ...sent,
       id,
       url,
-      branch: learned.branch ?? input.branch ?? null,
+      branch,
       polls: 0,
     };
     const replyFile = join(reply.dir, `${id}.txt`);
@@ -540,6 +729,7 @@ async function runClaude(input: DelegateInput, now: () => number, sleep: (ms: nu
       deadline,
       now,
       sleep,
+      input.abortSignal,
     );
     const finalBase: DelegateResult = { ...started, polls: outcome.polls, completion: 'reply-file' };
     if (outcome.state === 'done') return { ...finalBase, state: 'finished', finished: true };
@@ -564,6 +754,8 @@ async function runCodex(input: DelegateInput, now: () => number, sleep: (ms: num
   if (envId !== null && !SAFE_ID.test(envId)) {
     return unavailable(base, 'codex --env takes only letters, digits, _ and -');
   }
+  const providerRefusal = codexProviderRefusal(input.env);
+  if (providerRefusal !== null) return unavailable(base, providerRefusal);
 
   const reply = makeReplyDir(input.env);
   try {
@@ -572,24 +764,37 @@ async function runCodex(input: DelegateInput, now: () => number, sleep: (ms: num
     const call = await runCommand(
       binary,
       delegateArgv('codex-cloud', input.task, { codexEnv: envId }),
-      delegateChildEnv(input.env, { BOTS_SPIKE_REPLY_DIR: reply.dir }),
+      delegateChildEnv(input.env, { BOTS_SPIKE_REPLY_DIR: reply.dir }, 'codex-cloud'),
       input.cwd,
       timeoutMs,
       /\[(?:READY|APPLIED|ERROR|DONE|FAILED|COMPLETED)\]/,
+      {
+        ...(input.abortSignal !== undefined ? { abortSignal: input.abortSignal } : {}),
+        ...(input.onSpawn !== undefined ? { onSpawn: input.onSpawn } : {}),
+      },
     );
-    if (!call.spawned) return unavailable(base, callFailure('codex exec --cloud', call));
-    const sent: DelegateResult = { ...base, sent: true };
     const learned = parseCodexStart(call.stdout);
-    const id = usableId(learned.id);
     const url = learned.url;
+    const id = usableId(learned.id) ?? (url !== null ? usableId(codexTaskId(url)) : null);
+    const branch = learned.branch;
     const raw = call.stdout.replace(ANSI, '').trim();
+    if (!call.spawned) {
+      if (call.aborted || input.abortSignal?.aborted === true) {
+        return { ...base, state: 'timeout', finished: false, reason: 'aborted', ...(raw !== '' ? { raw } : {}) };
+      }
+      return unavailable(base, callFailure('codex exec --cloud', call));
+    }
+    const sent: DelegateResult = { ...base, sent: true };
     const withLearned: DelegateResult = {
       ...sent,
       ...(id !== null ? { id } : {}),
       ...(url !== null ? { url } : {}),
-      branch: learned.branch ?? input.branch ?? null,
+      ...(branch !== null ? { branch } : {}),
       polls: 1,
     };
+    if (call.aborted || input.abortSignal?.aborted === true) {
+      return { ...withLearned, state: 'timeout', finished: false, completion: 'codex-status', reason: 'aborted', ...(raw !== '' ? { raw } : {}) };
+    }
     if (call.timedOut) {
       return { ...withLearned, state: 'timeout', finished: false, completion: 'codex-status', reason: `not finished within ${(input.maxDurationMs ?? timeoutMs) / 1000}s`, ...(raw !== '' ? { raw } : {}) };
     }
@@ -597,23 +802,8 @@ async function runCodex(input: DelegateInput, now: () => number, sleep: (ms: num
       return { ...withLearned, state: 'failed', finished: true, completion: 'codex-status', reason: callFailure('codex exec --cloud', call), ...(raw !== '' ? { raw } : {}) };
     }
     if (learned.status === 'pending' && call.error === null && call.code === 0) {
-      // The task reported pending and the start call exited without a final signal; wait for the bound,
-      // retrying a status error with backoff and failing with the last error after five tries.
-      const checked = await retryStatus(
-        () => pollUntil(() => ({ state: 'pending' as const }), pollMs, deadline, now, sleep),
-        { delayMs: DELEGATE_STATUS_BACKOFF_MS, sleep },
-      );
-      if (!checked.ok) {
-        return {
-          ...withLearned,
-          state: 'failed',
-          finished: true,
-          completion: 'codex-status',
-          reason: checked.detail,
-          ...(raw !== '' ? { raw } : {}),
-        };
-      }
-      const outcome = checked.value;
+      // The Codex CLI has no status read: wait for the bound without a vendor status retry.
+      const outcome = await pollUntil(() => ({ state: 'pending' as const }), pollMs, deadline, now, sleep, input.abortSignal);
       return {
         ...withLearned,
         polls: 1 + outcome.polls,
@@ -626,13 +816,10 @@ async function runCodex(input: DelegateInput, now: () => number, sleep: (ms: num
     }
     const clean = (call.error === null && call.code === 0) || call.finalSeen;
     if (clean) {
-      if (learned.status === 'done' || (id !== null && learned.status === null)) {
+      if (id !== null) {
         return { ...withLearned, state: 'finished', finished: true, completion: 'codex-status', ...(raw !== '' ? { raw } : {}) };
       }
-      if (id === null && url === null) {
-        return startedUnknown(withLearned, 'codex exec --cloud exited 0 but printed no usable task id', raw);
-      }
-      return { ...withLearned, state: 'finished', finished: true, completion: 'codex-status', ...(raw !== '' ? { raw } : {}) };
+      return startedUnknown(withLearned, 'codex exec --cloud exited 0 but printed no usable task id', raw);
     }
     const usageError = call.code === 2 && id === null && url === null;
     if (usageError) {

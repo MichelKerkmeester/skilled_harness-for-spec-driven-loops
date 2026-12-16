@@ -126,7 +126,18 @@ export function validatePosture(
 
   const delegate = delegateOf(definition);
   let kind = definition.runtime.kind;
-  if (delegate !== null && (!isExecutorKind(kind) || kind === 'native')) kind = delegateBaseKind(delegate);
+  if (delegate !== null) {
+    const baseKind = delegateBaseKind(delegate);
+    const declared = typeof definition.runtime.kind === 'string' ? definition.runtime.kind.trim() : '';
+    if (declared !== '' && declared !== 'native' && declared !== baseKind) {
+      return {
+        ok: false,
+        reason: 'delegate-runtime-mismatch',
+        detail: `${delegate} runs through ${baseKind}, but runtime.kind is ${declared}`,
+      };
+    }
+    kind = baseKind;
+  }
   if (!isExecutorKind(kind)) return { ok: false, reason: 'executor-kind-unknown', detail: kind };
   if (kind === 'native') {
     // The parse fills native for a file with no runtime block, and a refusal naming a kind the author never wrote would send them looking for it.

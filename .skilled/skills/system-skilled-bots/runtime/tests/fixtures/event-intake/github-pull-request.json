@@ -4,7 +4,10 @@
   "pull_request": {
     "title": "Fix the parser",
     "head": {
-      "ref": "fix-parser"
+      "ref": "fix-parser",
+      "repo": {
+        "full_name": "acme/tool"
+      }
     }
   },
   "repository": {

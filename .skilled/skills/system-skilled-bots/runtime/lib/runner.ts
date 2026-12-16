@@ -2340,11 +2340,13 @@ async function runSeeded(
     };
     if (watch.ending.aborted) onSignalled();
     else watch.ending.addEventListener('abort', onSignalled, { once: true });
-    const stallMs = definition.stallMinutes === null ? null : definition.stallMinutes * minuteMs;
+    const delegatedRun = delegateKind !== null;
+    const stallMs = delegatedRun || definition.stallMinutes === null ? null : definition.stallMinutes * minuteMs;
     // A ceiling is a byte count, and only the log's size is ever read: the output's text stays out of every record.
-    const outputCeilingBytes = definition.maxOutputMib === null ? null : definition.maxOutputMib * 1024 * 1024;
+    const outputCeilingBytes = delegatedRun || definition.maxOutputMib === null ? null : definition.maxOutputMib * 1024 * 1024;
     // A bot that sets stuck_repeats has its child's output read for the same tool error repeating.
-    const stuckJudge = definition.stuckRepeats === null ? null : createStuckJudge(definition.stuckRepeats);
+    // A delegated run writes no stdout.log, so those stdout-based judges do not apply to it.
+    const stuckJudge = delegatedRun || definition.stuckRepeats === null ? null : createStuckJudge(definition.stuckRepeats);
     let stuckByExecutor = false;
     const stdoutLog = join(runFolderPath, 'stdout.log');
     let lastSize = -1;
@@ -2478,7 +2480,7 @@ async function runSeeded(
         ...seed.evidence,
         vendorTaskId: delegated.id,
         vendorUrl: delegated.url,
-        vendorBranch: delegated.branch ?? branch ?? seed.evidence.branch ?? null,
+        vendorBranch: delegated.branch,
         vendorState: delegated.state,
       };
       if (delegated.state === 'unavailable') {
@@ -2839,7 +2841,7 @@ async function runSeeded(
         state: 'pending',
         reason: null,
         detail: null,
-        branch: seed.evidence.vendorBranch ?? seed.evidence.branch ?? null,
+        branch: seed.evidence.vendorBranch ?? null,
         base: pullRequest?.base ?? '',
         pushed: false,
         number: null,

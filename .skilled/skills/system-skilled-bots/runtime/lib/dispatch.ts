@@ -1048,8 +1048,9 @@ async function dispatchDelegate(input: DispatchInput, kind: DelegateKind): Promi
     task: input.prompt,
     env: input.parentEnv,
     cwd: input.cwd,
-    branch: input.delegateBranch ?? null,
     ...(input.delegateMaxMs !== undefined ? { maxDurationMs: input.delegateMaxMs } : {}),
+    ...(input.abortSignal !== undefined ? { abortSignal: input.abortSignal } : {}),
+    ...(input.onSpawn !== undefined ? { onSpawn: input.onSpawn } : {}),
   });
   const elapsedMs = Date.now() - started;
   const clean = result.state === 'finished';

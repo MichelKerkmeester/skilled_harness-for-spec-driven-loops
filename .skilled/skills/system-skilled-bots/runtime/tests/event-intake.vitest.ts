@@ -22,6 +22,8 @@ import { defaultRepoConfig } from '../lib/repo-config.js';
 import { enqueueRequest, queueFolders, queuePaths } from '../lib/request-queue.js';
 import { buildRequest, eventDigest } from '../lib/request-record.js';
 import { pullRequestLine, readRunRecord, writeRunRecord } from '../lib/run-record.js';
+
+import type { PullRequestEvidence } from '../lib/run-record.js';
 import { setSecret } from '../lib/secrets.js';
 import { identityStatePaths, installFile, userStateRoot } from '../lib/state-root.js';
 import { setSwitch } from '../lib/switches.js';
@@ -400,7 +402,15 @@ describe('WF-09 github verifies raw bytes and limits the body', () => {
 
 describe('delegated pull_request maps to the run on its head branch', () => {
   /** Write one delegated run record whose vendor branch is the branch it reports. */
-  function delegatedRun(world: BotWorld, runId: string, branch: string): void {
+  function delegatedRun(
+    world: BotWorld,
+    runId: string,
+    branch: string,
+    options: {
+      vendorBranch?: string | null;
+      pullRequest?: Partial<PullRequestEvidence>;
+    } = {},
+  ): void {
     const base = writeRecord(world.stateRoot, {
       identity: IDENTITY,
       botId: 'delegate-claude',
@@ -417,8 +427,18 @@ describe('delegated pull_request maps to the run on its head branch', () => {
         branch,
         vendorTaskId: 'session_01FAKECLOUDSPIKE0001',
         vendorUrl: 'https://claude.ai/code/session_01FAKECLOUDSPIKE0001',
-        vendorBranch: branch,
-        pullRequest: { state: 'pending', reason: null, detail: null, branch, base: 'main', pushed: false, number: null, url: null },
+        vendorBranch: options.vendorBranch === undefined ? branch : options.vendorBranch,
+        pullRequest: {
+          state: 'pending',
+          reason: null,
+          detail: null,
+          branch,
+          base: 'main',
+          pushed: false,
+          number: null,
+          url: null,
+          ...(options.pullRequest ?? {}),
+        },
       },
     });
     if (!written.ok) throw new Error(`${written.reason} ${written.detail ?? ''}`);
@@ -434,6 +454,15 @@ describe('delegated pull_request maps to the run on its head branch', () => {
     'x-github-event': 'pull_request',
     'x-github-delivery': '72d3162e-cc78-11e3-81ab-4c9367dc0958',
   };
+
+  function signedGithub(payload: Record<string, unknown>): { body: Buffer; headers: Record<string, string> } {
+    const body = Buffer.from(JSON.stringify(payload));
+    return { body, headers: { ...headers, 'x-hub-signature-256': `sha256=${sign(body)}` } };
+  }
+
+  function fixturePayload(): Record<string, unknown> {
+    return JSON.parse(fixture('github-pull-request.json').toString('utf8')) as Record<string, unknown>;
+  }
 
   it('adds the pull request URL to the matching delegated run and leaves another branch alone', () => {
     const w = eventWorld();
@@ -465,6 +494,144 @@ describe('delegated pull_request maps to the run on its head branch', () => {
     const answer = handleIntakeEvent(contextFor(w, 'github'), body, { ...headers, 'x-hub-signature-256': `sha256=${sign(body)}` });
     expect(answer.status).toBe(200);
     expect(JSON.stringify(readDelegated(w, 'run-unmatched'))).toBe(before);
+  });
+
+  it('updates no run when more than one pending run reports the same vendor branch', () => {
+    const w = eventWorld();
+    delegatedRun(w, 'run-first', 'fix-parser');
+    delegatedRun(w, 'run-second', 'fix-parser');
+    const beforeFirst = JSON.stringify(readDelegated(w, 'run-first'));
+    const beforeSecond = JSON.stringify(readDelegated(w, 'run-second'));
+    const body = fixture('github-pull-request.json');
+
+    const answer = handleIntakeEvent(contextFor(w, 'github'), body, { ...headers, 'x-hub-signature-256': `sha256=${sign(body)}` });
+
+    expect(answer.status).toBe(200);
+    expect(JSON.stringify(readDelegated(w, 'run-first'))).toBe(beforeFirst);
+    expect(JSON.stringify(readDelegated(w, 'run-second'))).toBe(beforeSecond);
+  });
+
+  it('leaves an already-opened run alone', () => {
+    const w = eventWorld();
+    delegatedRun(w, 'run-opened', 'fix-parser', {
+      pullRequest: {
+        state: 'opened',
+        number: 3,
+        url: 'https://github.com/acme/tool/pull/3',
+        pushed: true,
+      },
+    });
+    const before = JSON.stringify(readDelegated(w, 'run-opened'));
+    const body = fixture('github-pull-request.json');
+
+    const answer = handleIntakeEvent(contextFor(w, 'github'), body, { ...headers, 'x-hub-signature-256': `sha256=${sign(body)}` });
+
+    expect(answer.status).toBe(200);
+    expect(JSON.stringify(readDelegated(w, 'run-opened'))).toBe(before);
+  });
+
+  it('updates only the pending run when an older run on the same branch is already opened', () => {
+    const w = eventWorld();
+    delegatedRun(w, 'run-old-opened', 'fix-parser', {
+      pullRequest: {
+        state: 'opened',
+        number: 3,
+        url: 'https://github.com/acme/tool/pull/3',
+        pushed: true,
+      },
+    });
+    delegatedRun(w, 'run-new-pending', 'fix-parser');
+    const beforeOld = JSON.stringify(readDelegated(w, 'run-old-opened'));
+    const body = fixture('github-pull-request.json');
+
+    const answer = handleIntakeEvent(contextFor(w, 'github'), body, { ...headers, 'x-hub-signature-256': `sha256=${sign(body)}` });
+
+    expect(answer.status).toBe(200);
+    expect(JSON.stringify(readDelegated(w, 'run-old-opened'))).toBe(beforeOld);
+    expect(readDelegated(w, 'run-new-pending').evidence.pullRequest).toMatchObject({
+      state: 'opened',
+      number: 7,
+      url: 'https://github.com/acme/tool/pull/7',
+    });
+  });
+
+  it('matches no run for a fork pull request whose head repository differs from the event repository', () => {
+    const w = eventWorld();
+    delegatedRun(w, 'run-fork', 'fix-parser');
+    const before = JSON.stringify(readDelegated(w, 'run-fork'));
+    const payload = fixturePayload();
+    const pull = payload.pull_request as { head: { repo: { full_name: string } } };
+    pull.head.repo.full_name = 'fork/tool';
+    const event = signedGithub(payload);
+
+    const answer = handleIntakeEvent(contextFor(w, 'github'), event.body, event.headers);
+
+    expect(answer.status).toBe(200);
+    expect(JSON.stringify(readDelegated(w, 'run-fork'))).toBe(before);
+  });
+
+  it('matches a run when the event spells the repository in another case', () => {
+    const w = eventWorld();
+    delegatedRun(w, 'run-case', 'fix-parser');
+    const payload = fixturePayload();
+    (payload.repository as { full_name: string }).full_name = 'ACME/Tool';
+    (payload.pull_request as { head: { repo: { full_name: string } } }).head.repo.full_name = 'Acme/TOOL';
+    const event = signedGithub(payload);
+
+    const answer = handleIntakeEvent(contextFor(w, 'github'), event.body, event.headers);
+
+    expect(answer.status).toBe(200);
+    expect(readDelegated(w, 'run-case').evidence.pullRequest).toMatchObject({ state: 'opened', number: 7 });
+  });
+
+  it('matches no run for a pull request with no head repository', () => {
+    const w = eventWorld();
+    delegatedRun(w, 'run-missing-head', 'fix-parser');
+    const before = JSON.stringify(readDelegated(w, 'run-missing-head'));
+    const payload = fixturePayload();
+    const pull = payload.pull_request as { head: { repo?: { full_name: string } } };
+    delete pull.head.repo;
+    const event = signedGithub(payload);
+
+    const answer = handleIntakeEvent(contextFor(w, 'github'), event.body, event.headers);
+
+    expect(answer.status).toBe(200);
+    expect(JSON.stringify(readDelegated(w, 'run-missing-head'))).toBe(before);
+  });
+
+  it('does not fall back to the local branch when the recorded vendor branch is null', () => {
+    const w = eventWorld();
+    delegatedRun(w, 'run-null-vendor', 'fix-parser', { vendorBranch: null });
+    const before = JSON.stringify(readDelegated(w, 'run-null-vendor'));
+    const body = fixture('github-pull-request.json');
+
+    const answer = handleIntakeEvent(contextFor(w, 'github'), body, { ...headers, 'x-hub-signature-256': `sha256=${sign(body)}` });
+
+    expect(answer.status).toBe(200);
+    expect(JSON.stringify(readDelegated(w, 'run-null-vendor'))).toBe(before);
+  });
+
+  it('ignores a non-https pull request URL and accepts an https one', () => {
+    const w = eventWorld();
+    delegatedRun(w, 'run-url', 'fix-parser');
+    const before = JSON.stringify(readDelegated(w, 'run-url'));
+    const payload = fixturePayload();
+    const pull = payload.pull_request as { html_url?: string };
+    pull.html_url = 'http://github.com/acme/tool/pull/7';
+    const insecure = signedGithub(payload);
+
+    const ignored = handleIntakeEvent(contextFor(w, 'github'), insecure.body, insecure.headers);
+    expect(ignored.status).toBe(200);
+    expect(JSON.stringify(readDelegated(w, 'run-url'))).toBe(before);
+
+    pull.html_url = 'https://github.com/acme/tool/pull/7';
+    const secure = signedGithub(payload);
+    const accepted = handleIntakeEvent(contextFor(w, 'github'), secure.body, secure.headers);
+    expect(accepted.status).toBe(200);
+    expect(readDelegated(w, 'run-url').evidence.pullRequest).toMatchObject({
+      state: 'opened',
+      url: 'https://github.com/acme/tool/pull/7',
+    });
   });
 });
 
