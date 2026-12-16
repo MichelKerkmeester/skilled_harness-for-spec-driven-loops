@@ -18,6 +18,7 @@ const MAPPED_HOOKS = new Set([
   'tool.execute.before',
   'tool.execute.after',
   'experimental.chat.system.transform',
+  'experimental.session.idle',
   'tool',
   'dispose',
 ]);
@@ -179,6 +180,31 @@ function toV1Tokens(tokens) {
   if (Object.keys(cache).length > 0) usage.cache = cache;
 
   return usage;
+}
+
+// The newest stored step usage the current window still holds. A completed compaction
+// replaces everything before it, so usage from before one no longer describes the window.
+async function readLatestUsage(ctx, sessionID) {
+  try {
+    if (typeof ctx.session?.context !== 'function') return null;
+    const messages = await ctx.session.context({ sessionID });
+    if (!Array.isArray(messages)) return null;
+    for (let index = messages.length - 1; index >= 0; index -= 1) {
+      const message = messages[index];
+      if (message?.type === 'compaction' && message.status === 'completed') return null;
+      if (
+        message?.type === 'assistant'
+        && typeof message.id === 'string'
+        && message.tokens
+        && typeof message.tokens === 'object'
+      ) {
+        return { messageId: message.id, tokens: toV1Tokens(message.tokens) };
+      }
+    }
+    return null;
+  } catch {
+    return null;
+  }
 }
 
 function requireV2SessionMethod(ctx, method) {
@@ -543,6 +569,10 @@ export function definePlugin(id, factory) {
           const hookOutput = { system: [] };
           const hookInput = { sessionID: event.sessionID };
           if (event.model !== undefined) hookInput.model = event.model;
+          // A step's usage event can reach the plugin after this request is built, so a plugin
+          // that needs the usage now reads it from the stored messages. The read runs only when
+          // called, because every bridged plugin with a transform gets its own context hook.
+          hookInput.readLatestUsage = () => readLatestUsage(ctx, event.sessionID);
           await hooks['experimental.chat.system.transform'](
             hookInput,
             hookOutput,
@@ -552,6 +582,35 @@ export function definePlugin(id, factory) {
           }
         });
         registrations.push(registration);
+      }
+
+      if (typeof hooks['experimental.session.idle'] === 'function') {
+        // A host without the idle hook refuses the registration, and the plugin's other hooks
+        // must still work there, so the refusal is dropped.
+        try {
+          const registration = await ctx.session.hook('experimental.idle', async (event) => {
+            await hooks['experimental.session.idle']({
+              sessionID: event.sessionID,
+              background: Array.isArray(event.background) ? event.background : [],
+              readLatestUsage: () => readLatestUsage(ctx, event.sessionID),
+              // A queued message with resume runs in the same execution, so the host sends its
+              // end-of-execution event only after the continued step.
+              continueSession: ({ text, description } = {}) => {
+                const synthetic = requireV2SessionMethod(ctx, 'synthetic');
+                return synthetic.call(ctx.session, {
+                  sessionID: event.sessionID,
+                  text,
+                  description,
+                  delivery: 'queue',
+                  resume: true,
+                });
+              },
+            });
+          });
+          registrations.push(registration);
+        } catch (_) {
+          // Setup goes on without the idle hook.
+        }
       }
 
       if (hooks.tool) {

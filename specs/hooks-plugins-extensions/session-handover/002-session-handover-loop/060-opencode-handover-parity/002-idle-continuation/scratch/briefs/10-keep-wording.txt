@@ -1,0 +1,9 @@
+Edit one line in /Users/michelkerkmeester/worktrees/public/752-opencode-handover-parity/.skilled/hooks/session-handover/lib/nudge.cjs. Change nothing else in any file.
+
+Old text (exactly once in the file):
+    lines.push(`${step}. Then run: ${command} keep ${noteArguments}`);
+
+New text:
+    lines.push(`${step}. Then run this exact command, unchanged: ${command} keep ${noteArguments}`);
+
+Why: a model read the bare word "keep" as a shell function name and invented one. Naming the line as one exact command stops that. Reply with DONE and the new line.
