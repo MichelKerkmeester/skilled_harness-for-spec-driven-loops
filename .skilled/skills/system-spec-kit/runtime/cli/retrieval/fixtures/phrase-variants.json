@@ -1,5 +1,5 @@
 {
-  "manifestHash": "802ee2bd2cbc2a021969071168c4d8fa6e307d00c1eacebd8175fe1d03d79ecd",
+  "manifestHash": "425b7355fc74c6caa7b33ba755de8d6fe3f3adfd99fc206449a8c22148bea4c9",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -117478,6 +117478,9 @@
     "sk code quality 1 13 21 0": [
       "sk-code-quality 1.13.21.0"
     ],
+    "sk code quality 1 13 22 0": [
+      "sk-code-quality 1.13.22.0"
+    ],
     "sk code quality 1 13 3 0": [
       "sk-code-quality 1.13.3.0"
     ],
@@ -117636,6 +117639,9 @@
     ],
     "sk code quality v1 13 21 0": [
       "sk-code-quality v1.13.21.0"
+    ],
+    "sk code quality v1 13 22 0": [
+      "sk-code-quality v1.13.22.0"
     ],
     "sk code quality v1 13 3 0": [
       "sk-code-quality v1.13.3.0"
@@ -132348,6 +132354,9 @@
     ],
     "sweet search verdict criteria": [
       "sweet search verdict criteria"
+    ],
+    "swift comment hygiene": [
+      "swift comment hygiene"
     ],
     "swimlane architecture diagram": [
       "swimlane architecture diagram"
